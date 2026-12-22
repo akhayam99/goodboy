@@ -63,7 +63,6 @@ export type WorkflowRules = Readonly<{
   spendLimitUsd: number | null;
   spendLimitMode: WorkflowRulesSpendMode;
   limitSource?: 'default' | 'run';
-  spreadByHeadroom: boolean;
   standingGuidance: string;
   guidanceRoles: ReadonlyArray<AgentRole>;
   planApproved?: boolean;
@@ -78,7 +77,6 @@ export type WorkflowRules = Readonly<{
 export const DEFAULT_WORKFLOW_RULES: WorkflowRules = {
   spendLimitUsd: null,
   spendLimitMode: 'pause',
-  spreadByHeadroom: false,
   standingGuidance: '',
   guidanceRoles: ['implementer', 'docs'],
 };
@@ -135,10 +133,6 @@ export const parseWorkflowRules = ({
     ...(value.limitSource === 'default' || value.limitSource === 'run'
       ? { limitSource: value.limitSource }
       : {}),
-    spreadByHeadroom:
-      typeof value.spreadByHeadroom === 'boolean'
-        ? value.spreadByHeadroom
-        : DEFAULT_WORKFLOW_RULES.spreadByHeadroom,
     standingGuidance: typeof value.standingGuidance === 'string' ? value.standingGuidance : '',
     guidanceRoles: rolesOf(value.guidanceRoles),
     ...(value.planApproved === true && { planApproved: true }),

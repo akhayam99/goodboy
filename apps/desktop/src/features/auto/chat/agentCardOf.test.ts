@@ -49,6 +49,8 @@ type CardParams = ResultParams & {
 const cardOf = ({ outcome = 'completed', ...rest }: CardParams = {}) =>
   agentCardOf({
     card: delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: aDelegation({
         key: 'impl',
         role: 'implementer',
@@ -107,7 +109,14 @@ describe('agentCardOf verdict', () => {
       },
     });
 
-    const lines = agentCardOf({ card: delegationCardOf({ delegation, childAgent: null }) });
+    const lines = agentCardOf({
+      card: delegationCardOf({
+        isReplaced: false,
+        isLeadActive: false,
+        delegation,
+        childAgent: null,
+      }),
+    });
 
     expect(lines.verdict?.word).toBe('not ok');
   });
@@ -181,7 +190,14 @@ describe('agentCardOf facts', () => {
       },
     });
 
-    const lines = agentCardOf({ card: delegationCardOf({ delegation, childAgent: null }) });
+    const lines = agentCardOf({
+      card: delegationCardOf({
+        isReplaced: false,
+        isLeadActive: false,
+        delegation,
+        childAgent: null,
+      }),
+    });
 
     expect(lines.changedText).toBe('1 file +25 -1');
   });
@@ -203,7 +219,14 @@ describe('agentCardOf facts', () => {
       },
     });
 
-    const lines = agentCardOf({ card: delegationCardOf({ delegation, childAgent: null }) });
+    const lines = agentCardOf({
+      card: delegationCardOf({
+        isReplaced: false,
+        isLeadActive: false,
+        delegation,
+        childAgent: null,
+      }),
+    });
 
     expect(lines.changedText).toBe('1 file +4 -2');
     expect(lines.changedPaths).toEqual(['src/retry/policy.ts']);
@@ -225,7 +248,14 @@ describe('agentCardOf facts', () => {
       },
     });
 
-    const lines = agentCardOf({ card: delegationCardOf({ delegation, childAgent: null }) });
+    const lines = agentCardOf({
+      card: delegationCardOf({
+        isReplaced: false,
+        isLeadActive: false,
+        delegation,
+        childAgent: null,
+      }),
+    });
 
     expect(lines.changedText).toBe('2 files');
   });
@@ -286,6 +316,8 @@ describe('agentCardOf facts', () => {
 
   it('has nothing for a child that has not ended', () => {
     const card = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: aDelegation({ key: 'impl', role: 'implementer', state: 'running' }),
       childAgent: null,
     });

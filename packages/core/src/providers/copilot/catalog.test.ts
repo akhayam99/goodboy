@@ -13,15 +13,12 @@ describe('COPILOT_CATALOG', () => {
     expect(COPILOT_CATALOG.map((model) => model.cliId).sort()).toEqual(
       [
         'auto',
-        'claude-fable-5',
         'claude-fable-5.1',
         'claude-haiku-4.5',
         'claude-haiku-5.5',
         'claude-opus-5.5',
         'claude-sonnet-5',
         'claude-sonnet-5.5',
-        'gemini-3.8-flash',
-        'gemini-4-argon',
         'gemini-4-hydrogen',
         'gpt-5.3-codex',
         'gpt-5.6-luna',
@@ -34,7 +31,6 @@ describe('COPILOT_CATALOG', () => {
         'gpt-6.2-astra',
         'gpt-6.2-sol',
         'grok-4.5',
-        'kimi-k3',
       ].sort(),
     );
   });
@@ -71,7 +67,7 @@ describe('COPILOT_CATALOG', () => {
   });
 
   it('sends no effort for a model with no reasoning levels', () => {
-    for (const key of ['auto', 'haiku-4.5', 'gemini-3.8-flash', 'gemini-4-hydrogen']) {
+    for (const key of ['auto', 'haiku-4.5', 'gemini-4-hydrogen']) {
       expect(resolveModelArgs({ provider: 'copilot', selection: { key } }).args).toHaveLength(2);
     }
   });

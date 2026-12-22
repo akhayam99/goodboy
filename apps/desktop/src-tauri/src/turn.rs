@@ -39,6 +39,8 @@ pub enum TurnError {
     AdmissionLost(String),
     #[error("{0}")]
     ConfigWithheld(String),
+    #[error("the working folder is missing: {0}")]
+    WorkingDirMissing(String),
 }
 
 crate::util::impl_error_serialize!(TurnError);
@@ -53,6 +55,7 @@ impl TurnError {
             TurnError::DeliveryDuplicate(_) => "delivery_duplicate",
             TurnError::AdmissionLost(_) => "admission_lost",
             TurnError::ConfigWithheld(_) => "config_withheld",
+            TurnError::WorkingDirMissing(_) => "working_dir_missing",
         }
     }
 }
@@ -398,6 +401,7 @@ struct LeasedRun<'a> {
     run_id: &'a str,
     kind: crate::query_bridge::TurnKind,
     scope: crate::query_bridge::TurnScope,
+    role: Option<String>,
 }
 
 fn spawn_leased_child(
@@ -410,6 +414,7 @@ fn spawn_leased_child(
         run_id,
         kind,
         scope,
+        role,
     }: LeasedRun<'_>,
     on_exit: impl Fn(&str) + Send + Clone + 'static,
 ) -> Result<SpawnedTurn, TurnError> {
@@ -442,9 +447,17 @@ fn spawn_leased_child(
     let (child, turn) = crate::query_bridge::spawn_turn(crate::query_bridge::SpawnTurnParams {
         kind,
         scope,
+        role,
         spawn: || spawn_command(command, stdin),
     })?;
     Ok((child, guards, turn))
+}
+
+fn ensure_working_dir(dir: &str) -> Result<(), TurnError> {
+    if std::path::Path::new(dir).is_dir() {
+        return Ok(());
+    }
+    Err(TurnError::WorkingDirMissing(dir.to_string()))
 }
 
 fn spawn_one<E: TurnEmitter>(
@@ -454,6 +467,7 @@ fn spawn_one<E: TurnEmitter>(
     leases: &crate::worktree_writer::WriterLeaseRegistry,
     args: SpawnOneArgs<'_>,
 ) -> Result<String, TurnError> {
+    ensure_working_dir(args.working_dir)?;
     let program = args.acp_run.map_or(args.binary, |run| run.command.as_str());
     let mut command = crate::path_env::command(program);
     command.current_dir(args.working_dir);
@@ -578,6 +592,7 @@ fn spawn_one<E: TurnEmitter>(
                         workspace_id: args.workspace_id.map(str::to_string),
                         session_id: args.session_id.map(str::to_string),
                     },
+                    role: args.confined_role.map(str::to_string),
                 },
                 move |path: &str| {
                     if let Some(holder) = &event_holder {
@@ -1219,6 +1234,7 @@ mod tests {
                     workspace_id: Some("ws-acme".to_string()),
                     session_id: Some("session-acme".to_string()),
                 },
+                role: None,
             },
             |_| {},
         );
@@ -1404,6 +1420,18 @@ mod tests {
             CappedLine::Line
         );
         assert_eq!(buf, b"abcdefgh");
+    }
+
+    #[test]
+    fn a_missing_working_folder_is_a_typed_error() {
+        let dir = std::env::temp_dir().join("goodboy-ledger-core-gone");
+        let _ = std::fs::remove_dir_all(&dir);
+        let error = ensure_working_dir(dir.to_str().unwrap()).unwrap_err();
+        assert_eq!(error.kind(), "working_dir_missing");
+        assert!(error.to_string().contains("goodboy-ledger-core-gone"));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(ensure_working_dir(dir.to_str().unwrap()).is_ok());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

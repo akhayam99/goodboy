@@ -23,6 +23,8 @@ export const agentRingOf = ({ state, fraction }: Params): AgentRing | null => {
     case 'queued':
     case 'done':
     case 'stopped':
+    case 'retried':
+    case 'leadHandling':
       return null;
     default: {
       const exhaustive: never = state;

@@ -16,6 +16,7 @@ export type AutoChildLiveParams = Readonly<{
   delegation: Pick<AutoDelegation, 'state' | 'outcome' | 'reason' | 'result'> &
     Partial<Pick<AutoDelegation, 'request'>>;
   isReplaced: boolean;
+  isLeadActive: boolean;
   turn: TurnState | null;
   agent: Pick<Agent, 'status' | 'stoppedBy' | 'stoppedAt'>;
   lastTool: LastTool | null;
@@ -90,6 +91,7 @@ const WORKING: TailFacts = {
 export const autoChildLive = ({
   delegation,
   isReplaced,
+  isLeadActive,
   turn,
   agent,
   lastTool,
@@ -120,9 +122,17 @@ export const autoChildLive = ({
       return null;
     }
     if (delegation.outcome === 'blocked') {
-      return autoSettledStateOf({ outcome: delegation.outcome, isReplaced }) === 'done'
+      return autoSettledStateOf({
+        outcome: delegation.outcome,
+        isReplaced,
+        isLeadActive,
+      }) === 'done'
         ? null
         : returnedFactsOf({ delegation });
+    }
+    const handled = autoSettledStateOf({ outcome: delegation.outcome, isReplaced, isLeadActive });
+    if (handled === 'retried' || handled === 'leadHandling') {
+      return null;
     }
     const sentence = delegationSentenceOf({ delegation }) ?? FAILURE_SENTENCE[delegation.outcome];
     const word = settledStatusOf({ outcome: delegation.outcome }).word;

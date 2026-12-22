@@ -7,6 +7,7 @@ export type DockFailure = Readonly<{
   runId: ProviderRunId | null;
   isRetrying: boolean;
   retry: (() => void) | null;
+  handoff?: Readonly<{ openLabel: string | null; open: (() => void) | null }>;
 }>;
 
 type Params = {

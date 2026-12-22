@@ -6119,11 +6119,6 @@
       "count": 14
     }
   },
-  "apps/desktop/src/main.tsx": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/shared/components/AgentKindChip/index.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 2
@@ -11760,7 +11755,7 @@
   },
   "packages/types/src/workflow-rules.ts": {
     "@typescript-eslint/naming-convention": {
-      "count": 2
+      "count": 1
     }
   },
   "packages/types/src/workspace.ts": {

@@ -72,9 +72,24 @@ const linkOf = ({ slug, provider, state }: LinkParams): MountPullRequestLink => 
 type StateParams = {
   readonly views: ReadonlyArray<SessionMountView>;
   readonly links: ReadonlyArray<MountPullRequestLink>;
-  readonly threads?: ReadonlyArray<{ readonly state: ResolveThread['state'] }>;
+  readonly threads?: ReadonlyArray<
+    Pick<ResolveThread, 'state' | 'prNumber' | 'projectId' | 'originKind'>
+  >;
   readonly startedAt?: string;
 };
+
+type ThreadParams = {
+  readonly state: ResolveThread['state'];
+  readonly prNumber: number | null;
+  readonly originKind?: ResolveThread['originKind'];
+};
+
+const threadOf = ({ state, prNumber, originKind = 'review_comment' }: ThreadParams) => ({
+  state,
+  prNumber,
+  projectId: null,
+  originKind,
+});
 
 const stateOf = ({ views, links, threads = [], startedAt }: StateParams) => ({
   sessionMounts: { [SESSION]: views },
@@ -150,11 +165,47 @@ describe('sessionSettleOf', () => {
     expect(settleOf(state).isSettled).toBe(false);
   });
 
-  it('is not settled while a review thread waits', () => {
+  it('is not settled while a review thread with no request waits', () => {
     const state = stateOf({
       views: [viewOf({ slug: 'retry' })],
       links: [linkOf({ slug: 'retry', provider: 'github', state: 'merged' })],
-      threads: [{ state: 'needs_answer' }],
+      threads: [threadOf({ state: 'needs_answer', prNumber: null })],
+    });
+
+    expect(settleOf(state).isSettled).toBe(false);
+  });
+
+  it('is settled when the waiting review thread belongs to a merged request', () => {
+    const state = stateOf({
+      views: [viewOf({ slug: 'retry' })],
+      links: [linkOf({ slug: 'retry', provider: 'github', state: 'merged' })],
+      threads: [threadOf({ state: 'needs_answer', prNumber: 12 })],
+    });
+
+    expect(settleOf(state).isSettled).toBe(true);
+  });
+
+  it('is settled when failed threads belong to a closed request of a removed branch', () => {
+    const state = stateOf({
+      views: [viewOf({ slug: 'retry' }), viewOf({ slug: 'split' })],
+      links: [
+        linkOf({ slug: 'retry', provider: 'github', state: 'merged' }),
+        { ...linkOf({ slug: 'split', provider: 'github', state: 'closed' }), prNumber: 63 },
+      ],
+      threads: [
+        threadOf({ state: 'failed', prNumber: 63 }),
+        threadOf({ state: 'failed', prNumber: 63 }),
+      ],
+    });
+
+    expect(settleOf(state)).toEqual({ isSettled: true, settledAt: Date.parse(MERGED_AT) });
+  });
+
+  it('is not settled while a note waits, whatever its request did', () => {
+    const state = stateOf({
+      views: [viewOf({ slug: 'retry' })],
+      links: [linkOf({ slug: 'retry', provider: 'github', state: 'merged' })],
+      threads: [threadOf({ state: 'needs_answer', prNumber: 12, originKind: 'diff_comment' })],
     });
 
     expect(settleOf(state).isSettled).toBe(false);

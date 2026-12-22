@@ -35,9 +35,9 @@ const URL_USERINFO_PATTERN: &str = r"([A-Za-z][A-Za-z0-9+.\-]*://)[^/@\s]+@";
 
 const BEARER_PATTERN: &str = r#"(?i)\b(bearer)(\s+)[^\s"',;&]+"#;
 
-const LABELLED_PATTERN: &str = r#"(?i)(authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|client[_-]?secret|password|passwd|secret)(?:(\s*[:=]\s*)|(\s+))(?:(?:bearer|basic|digest|token|jwt|apikey|negotiate|dpop)\s+)?("[^"\n]*"|'[^'\n]*'|[^\s"',;&]+)"#;
+const SECRET_LABELS: &str = r"authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|client[_-]?secret|secret[_-]?(?:access[_-]?)?key|password|passwd|\bpwd|secret";
 
-const TOKEN_LABEL_PATTERN: &str = r#"(?i)(token|bearer)(\s*[:=]\s*)(?:(?:bearer|basic|token)\s+)?("[^"\n]*"|'[^'\n]*'|[^\s"',;&]+)"#;
+const SECRET_VALUE: &str = r#"\\"(?:[^"\\\n]|\\\\\\"|\\[^"\n])*\\"|\\"[^\s"',;&\\]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^\s"',;&\[{][^\s"',;&]*"#;
 
 const MIN_LOOSE_VALUE: usize = 6;
 
@@ -45,7 +45,7 @@ const HOME_PATH_PATTERN: &str = r"(?:/Users|/home)/[^/\s:]+";
 
 const HOME_MASK: &str = "~";
 
-fn compiled(source: &'static str) -> Regex {
+fn compiled(source: &str) -> Regex {
     Regex::new(source).expect("redaction pattern compiles")
 }
 
@@ -76,17 +76,100 @@ fn bearer() -> &'static Regex {
 
 fn labelled() -> &'static Regex {
     static LABELLED: OnceLock<Regex> = OnceLock::new();
-    LABELLED.get_or_init(|| compiled(LABELLED_PATTERN))
+    LABELLED.get_or_init(|| {
+        compiled(&format!(
+            r#"(?i)((?:{SECRET_LABELS})\\?["']?)(?:(\s*[:=]\s*)|(\s+))(?:(?:bearer|basic|digest|token|jwt|apikey|negotiate|dpop)\s+)?({SECRET_VALUE})"#
+        ))
+    })
 }
 
 fn token_label() -> &'static Regex {
     static TOKEN: OnceLock<Regex> = OnceLock::new();
-    TOKEN.get_or_init(|| compiled(TOKEN_LABEL_PATTERN))
+    TOKEN.get_or_init(|| {
+        compiled(&format!(
+            r#"(?i)((?:token|bearer)\\?["']?)(\s*[:=]\s*)(?:(?:bearer|basic|token)\s+)?({SECRET_VALUE})"#
+        ))
+    })
+}
+
+fn nested() -> &'static Regex {
+    static NESTED: OnceLock<Regex> = OnceLock::new();
+    NESTED.get_or_init(|| {
+        compiled(&format!(
+            r#"(?i)((?:{SECRET_LABELS}|token|bearer)\\?["']?\s*[:=]\s*)[\[{{]"#
+        ))
+    })
 }
 
 fn home_path() -> &'static Regex {
     static HOME: OnceLock<Regex> = OnceLock::new();
     HOME.get_or_init(|| compiled(HOME_PATH_PATTERN))
+}
+
+fn string_end(bytes: &[u8], from: usize, quote: Option<u8>) -> usize {
+    let mut i = from;
+    while i < bytes.len() {
+        let c = bytes[i];
+        let next = bytes.get(i + 1).copied();
+        if c != b'\\' {
+            i += 1;
+            if Some(c) == quote {
+                return i;
+            }
+            continue;
+        }
+        if quote.is_none() && next == Some(b'"') {
+            return i + 2;
+        }
+        i += 2;
+        if quote.is_none() && next == Some(b'\\') {
+            i += usize::from(bytes.get(i) == Some(&b'\\')) + 1;
+        }
+    }
+    bytes.len()
+}
+
+fn subtree_end(bytes: &[u8], open: usize) -> usize {
+    let mut depth = 0usize;
+    let mut i = open;
+    while i < bytes.len() {
+        let c = bytes[i];
+        if c == b'\\' && bytes.get(i + 1) == Some(&b'"') {
+            i = string_end(bytes, i + 2, None);
+            continue;
+        }
+        if c == b'"' || c == b'\'' {
+            i = string_end(bytes, i + 1, Some(c));
+            continue;
+        }
+        i += 1;
+        if c == b'[' || c == b'{' {
+            depth += 1;
+        }
+        if c == b']' || c == b'}' {
+            depth = depth.saturating_sub(1);
+            if depth == 0 {
+                return i;
+            }
+        }
+    }
+    bytes.len()
+}
+
+fn mask_subtrees(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut at = 0;
+    for caps in nested().captures_iter(text) {
+        let label = caps.get(1).expect("label group");
+        if label.start() < at {
+            continue;
+        }
+        out.push_str(&text[at..label.end()]);
+        out.push_str(MASK);
+        at = subtree_end(text.as_bytes(), label.end());
+    }
+    out.push_str(&text[at..]);
+    out
 }
 
 pub(crate) fn redact_output(raw: &str) -> String {
@@ -111,9 +194,8 @@ pub(crate) fn redact_text(raw: &str) -> String {
         }
         format!("{label}{}{MASK}", &caps[3])
     });
-    token_label()
-        .replace_all(&without_labelled, "${1}${2}***")
-        .into_owned()
+    let without_token = token_label().replace_all(&without_labelled, "${1}${2}***");
+    mask_subtrees(&without_token)
 }
 
 #[cfg(test)]

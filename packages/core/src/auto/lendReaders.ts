@@ -1,0 +1,16 @@
+import type { AutoJobName } from './jobs';
+import { autoJobOf, type AutoDelegationRole } from './roles';
+
+type RoleParams = {
+  readonly role: AutoDelegationRole;
+};
+
+export const LEND_READING_JOBS = [
+  'scout',
+  'reviewer',
+] as const satisfies ReadonlyArray<AutoJobName>;
+
+export const LEND_BROWSER_VERBS = ['tabs', 'page', 'console'] as const;
+
+export const isLendReadingRole = ({ role }: RoleParams): boolean =>
+  LEND_READING_JOBS.some((job) => job === autoJobOf({ role }));

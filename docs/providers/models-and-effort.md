@@ -53,6 +53,10 @@ the anthropic catalog is `providers/claude/catalog.ts`.
 - Floors and default efforts follow Claude Code's model config page. Opus 5.5,
   Fable 5.2, Sonnet 5.5 and Haiku 5.5 default to `medium`. Sonnet 5 and Sonnet
   4.6 default to `high`
+- Opus 5.6 and Sonnet 5.6 carry `minCliVersion: '2.1.354'`, the Claude Code
+  release Anthropic names for them, and the prices of the 5.5 pair. The turn
+  default stays Opus 5.5 because it does not read the installed CLI version;
+  Auto takes the 5.6 pair only on a CLI that can run it
 - Sonnet 4.5 left the catalog when Anthropic retired it on November 30, 2026.
   `parseLegacyId` moves a saved pick of it, by key or by cli id, to Sonnet 5.5
 
@@ -73,6 +77,8 @@ the anthropic catalog is `providers/claude/catalog.ts`.
   Codex took GPT-5.6 Sol off its picker on December 2, 2026, so a CLI too old
   for any Sol falls to the older Luna. On OpenRouter `gpt-5.6-sol` stays
   `expensive`
+- `parseLegacyId` moves a saved GPT-5.4, 5.2 or 5.3 Codex pick to `gpt-6.1-terra`
+  and a saved 5.4 mini or 5.3 Codex Spark pick to `gpt-6-luna`
 - A fallback after a failure skips every model the installed CLI cannot run
   (`planTurnFallback` reads `cliGate`)
 - Context windows: 500k for the Sol models from 6.1 on, 272k for the others, not
@@ -86,6 +92,10 @@ the anthropic catalog is `providers/claude/catalog.ts`.
 - Antigravity's plans decide who runs what. Gemini 4 Hydrogen runs on every
   Google plan, Neon and Carbon need Google AI Pro or Ultra, and 3.1 Pro, 3.7
   Flash and 3.6 Flash are Enterprise only, so they are `legacy`
+- Helium (`gemini-helium`, since December 18, 2026) runs on every plan, is a
+  `cheap` model of its own line, and bills 1.50/7.50 as an `assumed` price: Google
+  publishes no Helium rate that was read, and the cache rate is left out. Neon and
+  Helium have a 512k window in Antigravity
 - Hydrogen is the turn default and the `cheap` model. Auto takes it up to the
   Standard rung, Carbon on Hard and Neon on Top
 - Goodboy cannot read the Google plan, and no Antigravity refusal text is
@@ -108,7 +118,15 @@ the anthropic catalog is `providers/claude/catalog.ts`.
 
 - Efforts, context windows and ids of the newest OpenRouter and opencode entries
   come from the models.dev registry that opencode reads
-- A free Zen model that leaves the Zen model page becomes `legacy`
+- A free Zen model that leaves the Zen model page becomes `legacy`, or leaves the
+  catalog when a saved pick can move to Big Pickle through `parseLegacyId`: the
+  three that left in December 2026 (Nemotron 3 Ultra, Ling 3.0 Flash Fin, Muse
+  Spark 1.3) did. Flint 1.1, Muse Ember 1.1 and SubQ Savant 1.4 were added from
+  `opencode models`. Three more ids it lists (`hy4-flash-free`, `iceman-free`,
+  `nemotron-3.5-super-vl-free`) stay out until `opencode models --verbose` has
+  been read for their windows and variants
+- Sonnet 4.5 left the OpenRouter list when Anthropic retired it. A saved pick of
+  it moves to Sonnet 5.5
 
 ### Cheap model
 
@@ -121,8 +139,8 @@ first in the array, so a newer cheap model (Haiku 5.5, GPT-6 Luna) wins.
 - An unsupported level becomes the nearest lower one the model has, else the
   nearest higher one (`clampEffort`), never a failure
 - Only `xhigh` has its own label: **Very high**
-- A model with no published levels (Haiku 4.5; on opencode Big Pickle, MiMo and
-  both Nemotrons) gets no effort flag. opencode Zen lists variants per model, so
+- A model with no published levels (Haiku 4.5; on opencode Big Pickle, MiMo,
+  Nemotron 3.5 Lightning and Flint) gets no effort flag. opencode Zen lists variants per model, so
   each entry carries only those
 - Cursor puts the effort inside the slug and never gets a flag. Its reachable
   levels depend on the Thinking and Fast toggles
@@ -153,7 +171,12 @@ high: the CLI accepts `xhigh` and `max` but publishes no per-model list. Haiku
 the one limit read from a real run. The Sol models are `mid`, at the price of
 Sonnet 5.5. GitHub's plan table leaves them, GPT-6.2 Astra, GPT-6 Astra and Opus
 5.5 out of Copilot Pro, so GPT-6.1 Terra shares the Sol weight and comes first in
-the array: it is the `mid` tier pick. A model GitHub retired is not added. A
+the array: it is the `mid` tier pick. A model GitHub retired is removed: Fable 5, Gemini 3.8 Flash and Gemini 4 Argon
+on December 14, 2026 and Kimi K3 on December 18. `parseLegacyId` moves a saved
+pick of them, by key or by cli id, to Fable 5.1, Gemini 4 Hydrogen and `auto`.
+Haiku 4.5 stays as a `legacy` model because only annual individual plans have it.
+The eleven ids the supported models page lists and no CLI source has named yet
+stay out until `copilot help config` prints them. A
 `minCliVersion` is the changelog release that added the model, and a model whose
 first release the changelog does not name stays out (Grok 4.6 and 4.7).
 
@@ -174,6 +197,39 @@ first release the changelog does not name stays out (Grok 4.6 and 4.7).
   vendor's. Every Haiku 5.5 combo on Cursor needs Max Mode, which Cursor keeps
   only on legacy plans
 - Gemini 4 Carbon carries on Cursor the same post launch rate as on Gemini
+- Claude's `priceFor` reads a short or dressed id (`sonnet-5.5`, a `[1m]` tail, a
+  date tail, an `anthropic/` prefix) as the full `claude-*` key before it falls
+  back to the Sonnet 4.6 rate, so an alias never bills at the wrong model's rate.
+  `costCoverage` reads the same key (`claudePriceOf`), so a priced alias counts
+  as measured
+
+### Cache writes
+
+`priceLevels.ts` bills a cache write at 1.25 times the input rate. Claude has a
+second rate: a write kept for one hour bills at 2 times
+(`ONE_HOUR_CACHE_WRITE_FACTOR` in `claude/cost.ts`).
+
+- `longCacheWriteTokensOf` reads
+  `usage.cache_creation.ephemeral_1h_input_tokens` from a stream result, from each
+  assistant message and from a background task's answer. It travels as
+  `longCacheWriteInputTokens`
+- Only that part bills at the one hour rate, capped at the write total. A usage
+  with no split bills every write at 1.25 times
+- Every other provider bills every write at 1.25 times, split or not
+- A telemetry row keeps the price worked out when it was recorded. A later rate
+  change moves no saved amount
+
+### Gemini price dates
+
+A price row can carry `changes`, a list of dated rates (`ModelPriceChange` in
+`provider-registry.ts`). `priceAt` picks the latest change that has started at the
+turn's time, and `computeGeminiCostUsd` takes that time as `at` (now when absent).
+Gemini 3.6, 3.7 and 3.8 Flash bill 0.75/3.75 per Mtok (cached 0.075) until
+December 31, 2026 and 1.50/7.50 (cached 0.15) from January 1, 2027, both in
+`gemini/cost.ts`. No test depends on the date of the day.
+
+Gemini 4 Carbon carries on Cursor the same post launch rate as on Gemini
+
 - Claude's `priceFor` reads a short or dressed id (`sonnet-5.5`, a `[1m]` tail, a
   date tail, an `anthropic/` prefix) as the full `claude-*` key before it falls
   back to the Sonnet 4.6 rate, so an alias never bills at the wrong model's rate.
@@ -254,12 +310,20 @@ and counts cached tokens.
    account's `plan` and `checkedAt`
    A failed workspace Chat or Ask reply learns the same way
    (`learnFromRefusedChat`), and the Chat reply shows the human sentence from
-   `formatErrorForHumans` with the raw text behind Details
+   `formatErrorForHumans` with the raw text behind Details.
+   The Codex text "not supported when using Codex with a ChatGPT account" is
+   account-wide: `learnAccountModelsUnavailable` writes every Codex model above
+   the cheap tier for that account and plan in one write
 4. `selectBlockedModels` (`store/slices/providers/`) adds the live entries to the
    Settings `hidden` list, so candidates, `checkPick` and the turn fallback skip
-   them. An explicit pin still runs. An entry is live only for the signed-in
-   account, while the plan it was learned on is still the plan, and for 7 days
-   (`UNAVAILABLE_MODEL_TTL_MS`, `selectRefusedModels`)
+   them. A pin the user made still runs, until `routeTurn` finds its model
+   refused for this account: it then says so in one sentence and runs the first
+   model that can (`refusedFallbackModel`), one time. A pin or role choice the
+   app made is skipped silently, in the turn fallback too (`refused` in
+   `planTurnFallback`). An entry is live only for the signed-in account and
+   while the plan it was learned on is still the plan (`selectRefusedModels`).
+   It has no timer: an entry ends on a plan change (`clearModelsOfOtherPlan`
+   runs on every probe), an account change or an accepted run
 5. An accepted run on the model clears the entry in `finalizeTurnStream`
 
 `classifyProviderError` reads a refusal only from text a CLI printed:

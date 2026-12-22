@@ -7,6 +7,7 @@ import {
 } from '@goodboy/core/attention';
 import type { MountId, ResolveThread, SessionId } from '@goodboy/types';
 import type { AppState } from '../../../types';
+import { liveThreadsOf, type LiveThread } from '../../resolve/liveThreads/liveThreadsOf';
 import { gitlabMountOf } from '../../mount-request/requestOf';
 import {
   mountRequestOf,
@@ -21,7 +22,9 @@ export type SessionSettleState = Pick<
 > &
   Pick<AppState, 'sessionPhaseRuns'> &
   Readonly<{
-    sessionResolveThreads?: Readonly<Record<string, ReadonlyArray<Pick<ResolveThread, 'state'>>>>;
+    sessionResolveThreads?: Readonly<
+      Record<string, ReadonlyArray<Pick<ResolveThread, 'state'> & LiveThread>>
+    >;
   }>;
 
 export type SessionSettle = Readonly<{
@@ -71,7 +74,11 @@ export const sessionSettleOf = ({ state, sessionId }: Params): SessionSettle => 
   if (requests.length === 0) {
     return NOT_SETTLED;
   }
-  const threads = state.sessionResolveThreads?.[sessionId] ?? [];
+  const threads = liveThreadsOf({
+    state,
+    sessionId,
+    threads: state.sessionResolveThreads?.[sessionId] ?? [],
+  });
   const agentStartedAts = (state.sessionPhaseRuns[sessionId] ?? []).flatMap((agent) => {
     const startedAt = msOf({ value: agent.startedAt });
     return startedAt === null ? [] : [startedAt];

@@ -5,8 +5,6 @@ import { CODEX_PRICES } from './codex/cost';
 import { CURSOR_PRICES } from './cursor/cost';
 import { GEMINI_PRICES } from './gemini/cost';
 
-const GEMINI_FLASH_PROMO_ENDS = Date.parse('2027-01-01T00:00:00Z');
-
 describe('one price table per provider', () => {
   it('prices every Claude model in the Claude cost table', () => {
     const missing = MODEL_CATALOGS.anthropic
@@ -36,12 +34,5 @@ describe('one price table per provider', () => {
       model.combos.filter((combo) => CURSOR_PRICES[combo.slug] == null).map((combo) => combo.slug),
     );
     expect(missing).toEqual([]);
-  });
-
-  it('turns red when the Gemini Flash launch rate ends, so the table moves to the new rate', () => {
-    expect(
-      Date.now() < GEMINI_FLASH_PROMO_ENDS,
-      'Gemini Flash 3.6 to 3.8 move to 1.50 in and 7.50 out per Mtok on 2027-01-01: update gemini/cost.ts and docs/providers.md',
-    ).toBe(true);
   });
 });

@@ -12,6 +12,7 @@ type ScopeGuardParams = {
   readonly firstLapProject?: Project | null;
   readonly inPlaceFolders?: ReadonlyArray<InPlaceFolder>;
   readonly canWrite: boolean;
+  readonly isAutoChild?: boolean;
 };
 
 type InPlaceFolder = {
@@ -340,6 +341,43 @@ const folderGuard = ({
   ].join('\n');
 };
 
+type ChildScopeParams = {
+  readonly workingDir: string;
+  readonly mounts: ReadonlyArray<SessionProjectMount>;
+  readonly canWrite: boolean;
+};
+
+type ParentParams = {
+  readonly path: string;
+};
+
+const GENERATED_OUTPUT = 'node_modules, dist, build, target, .next';
+
+const siblingFolderOf = ({ path }: ParentParams): string | null => {
+  const cut = path.lastIndexOf('/');
+  return cut > 0 ? path.slice(0, cut) : null;
+};
+
+const childScopeLines = ({
+  workingDir,
+  mounts,
+  canWrite,
+}: ChildScopeParams): ReadonlyArray<string> => {
+  const others = mounts.flatMap((mount) =>
+    mount.worktreePath === workingDir ? [] : [mount.worktreePath],
+  );
+  const parent = siblingFolderOf({ path: workingDir });
+  const siblings = parent === null ? 'any other worktree' : `any other worktree under ${parent}`;
+  return [
+    canWrite
+      ? `Yours, you write here: ${workingDir}.`
+      : `Yours: nothing to write. You start in ${workingDir} and change no file.`,
+    `Read only, you read and never change: ${others.length === 0 ? 'no other mount' : others.join(', ')}, and the base checkout of each project.`,
+    `Never touch: ${siblings} (another session works there), the git directory by hand (it changes only through git commands), and generated output (${GENERATED_OUTPUT}).`,
+    'Run git for a mount as `git -C <that mount root> <verb>`. A git command on any other path is refused. You never push, fork or switch: the Lead and the app do that.',
+  ];
+};
+
 export const buildScopeGuard = ({
   workingDir,
   projects,
@@ -350,6 +388,7 @@ export const buildScopeGuard = ({
   firstLapProject = null,
   inPlaceFolders = [],
   canWrite,
+  isAutoChild = false,
 }: ScopeGuardParams): string => {
   if (firstLapProject !== null) {
     return firstLapGuard({ firstLapProject, workingDir, canWrite });
@@ -367,14 +406,20 @@ export const buildScopeGuard = ({
   const tag = guardTag({ mounts, isSessionDirScope });
   const boundaryLines = canWrite
     ? [...WRITE_BOUNDARY_LINES, ...MOUNT_RULE_LINES, materializeLine({ isBridgeServing })]
-    : [READ_ONLY_ROLE_LINE, ...(isBridgeServing && mounts.length > 0 ? [PLANNED_BRANCH_LINE] : [])];
-  const mountCommands = canWrite ? mountCommandLines({ isBridgeServing, mounts }) : [];
+    : [
+        READ_ONLY_ROLE_LINE,
+        ...(isBridgeServing && mounts.length > 0 && !isAutoChild ? [PLANNED_BRANCH_LINE] : []),
+      ];
+  const mountCommands =
+    canWrite && !isAutoChild ? mountCommandLines({ isBridgeServing, mounts }) : [];
+  const childLines = isAutoChild ? childScopeLines({ workingDir, mounts, canWrite }) : [];
   return [
     `[${tag}]`,
     ...workspaceLines({ projects, mounts }),
     ...executionLines({ tag, workingDir, mounts, projects, activeMountId }),
     ...boundaryLines,
     ...mountCommands,
+    ...childLines,
     `[/${tag}]`,
   ].join('\n');
 };

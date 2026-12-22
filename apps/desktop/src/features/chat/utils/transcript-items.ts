@@ -89,6 +89,7 @@ export type TranscriptItem =
       message: string;
       runId?: ProviderRunId;
       retryable?: boolean;
+      mountId?: string;
       failedToolUseId?: string;
     }
   | { kind: 'decision_note'; key: string; message: string; runId: ProviderRunId }
@@ -464,6 +465,7 @@ export const reduceTranscript = (
           message: event.message,
           runId: event.runId,
           retryable: event.retryable,
+          ...(event.mountId !== undefined && { mountId: event.mountId }),
           ...(failedToolUseId !== null && { failedToolUseId }),
         });
         break;

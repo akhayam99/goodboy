@@ -73,6 +73,7 @@ beforeEach(async () => {
     "UPDATE auto_delegations SET state = 'settled', outcome = 'failed', settled_at = ?",
     [clock.now()],
   );
+  await db.execute("UPDATE auto_trees SET phase = 'stopping'");
   await db.execute(
     'INSERT INTO sessions (id, workspace_id, goal, state_kind, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
     [NORTHWIND, 'workspace-harborline', 'ship notify-relay', 'idle', 0, 0],

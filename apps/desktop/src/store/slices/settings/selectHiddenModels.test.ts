@@ -59,7 +59,7 @@ beforeEach(() => {
 
 describe('a model hidden from the pickers', () => {
   it('leaves the menu, Auto and the orchestrator together', () => {
-    seed({ hidden: { anthropic: ['opus-5.5', 'sonnet-5.5'] } });
+    seed({ hidden: { anthropic: ['opus-5.6', 'opus-5.5', 'sonnet-5.6', 'sonnet-5.5'] } });
     const state = useAppStore.getState();
     const hidden = selectHiddenModels({ state });
 
@@ -69,9 +69,12 @@ describe('a model hidden from the pickers', () => {
       (option) => `${option.provider}/${option.model}`,
     );
 
+    expect(menu).not.toContain('opus-5.6');
     expect(menu).not.toContain('opus-5.5');
+    expect(menu).not.toContain('sonnet-5.6');
     expect(menu).not.toContain('sonnet-5.5');
     expect(planner.model).toBe('sonnet-5');
+    expect(pool).not.toContain('anthropic/opus-5.6');
     expect(pool).not.toContain('anthropic/opus-5.5');
     expect(pool).toContain('anthropic/opus-5');
   });

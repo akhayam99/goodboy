@@ -38,6 +38,8 @@ pub(crate) const TAB_ROW_OWNER: &str = "tab-row-owner";
 pub(crate) const TAB_ROWS_CHANGED: &str = "tab-rows-changed";
 pub(crate) const TAB_ROWS_FAILED: &str = "tab-rows-failed";
 pub(crate) const VISITS_FAILED: &str = "visits-failed";
+pub(crate) const LEND_UNAVAILABLE: &str = "lend-unavailable";
+pub(crate) const TAB_NOT_LIVE: &str = "tab-not-live";
 
 pub(crate) fn refused(code: &str) -> MessageError {
     MessageError::Refused(code.to_string())

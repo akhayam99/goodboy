@@ -19,6 +19,7 @@ const ITALIAN_FORMS: Readonly<Record<string, ReadonlyArray<string>>> = {
   unmount: ['smonta', 'smontala', 'smontalo'],
   run: ['esegui', 'avvia'],
   rebase: ['rebasa', 'rebasala', 'rebasalo'],
+  lend: ['presta', 'prestala', 'prestalo'],
 };
 
 export const confirmVerbsOf = ({ verb }: Params): ReadonlyArray<string> => {

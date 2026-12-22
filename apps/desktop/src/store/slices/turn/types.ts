@@ -32,7 +32,7 @@ export type AutoChildRefusal = 'auto_child_unread' | 'auto_child_off_route' | 'a
 
 export type TurnRefusal = 'provider_limit' | 'folder_busy' | 'turn_running' | AutoChildRefusal;
 
-export type TurnFailureReason = 'model_not_available' | 'authentication';
+export type TurnFailureReason = 'model_not_available' | 'authentication' | 'app_error';
 
 type TurnSettledInfo = Readonly<{
   runId: ProviderRunId;
@@ -110,6 +110,7 @@ export type TurnProgress = {
   readonly plan: string | null;
   streamFailure: string | null;
   failureReason: TurnFailureReason | null;
+  isCopyMissing: boolean;
   providerFailure: ProviderFailureClass | null;
   turnWasCancelled: boolean;
   readonly filesTouchedThisTurn: Set<string>;

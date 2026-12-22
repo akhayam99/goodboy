@@ -302,15 +302,16 @@ stays on the right click menu, which is not bound.
   Show in Finder, which the saved copy block offers), `recordHeaderOnlyOf` (Copy
   key, then Refresh) and `drawerMenuOmitOf` for the comment drawer (Copy link, then
   Agent transcript).
-- The agent, run, session and branch menus list their rows
-  (`AGENT_HEADER_MENU_IDS`, `sessionMenuOf`, `branchMenuRowsOf`).
+- A session, an agent and a port have one list per kind, with no `only` filter:
+  a verb that does not belong takes `placement: 'palette'` on its definition. The
+  run and branch menus list their rows (`branchMenuRowsOf`).
 - Hover row menus list theirs per state. The rail branch row (`onlyOf`,
   `mountRowMenuOf`): open is Open pull request, Open, Copy and Close branch; merged is Open pull request, Open, Copy and Delete local branch; closed is
   Reopen, Copy and Unmount. The commit row (`HISTORY_ROW_MENU_IDS`; Move up, Move
   down and Copy subject stay on right click), the stored worktree row
-  (`WORKTREE_ROW_MENU_IDS`) and the port row (`portRowMenuOf`: a row with a stop
-  control omits Stop and Force stop, a nested row shows Stop, then Force stop once
-  Stop did not end it). Each right click lists every row.
+  (`WORKTREE_ROW_MENU_IDS`) and the port row (a row with a stop
+  control omits Stop; Force stop, Hide and Show command line are in ⌘K). Right
+  click and `⋯` list the same rows.
 - `overflowRows.test.ts` and `overflowRows.drawer.test.tsx` in
   `src/__tests__/actions` walk every state through the real menu code and fail on a
   sixth row.

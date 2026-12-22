@@ -188,6 +188,102 @@
       "input": "the secretary reviewed the passwords policy",
       "leaks": [],
       "keeps": ["the secretary reviewed the passwords policy"]
+    },
+    {
+      "name": "json password field",
+      "input": "{\"user\":\"robin\",\"password\":\"hunter2hunter2\",\"plan\":\"pro\"}",
+      "leaks": ["hunter2hunter2"],
+      "keeps": ["robin", "pro"]
+    },
+    {
+      "name": "json short password field",
+      "input": "{\"password\":\"x\",\"user\":\"robin\"}",
+      "leaks": ["\"x\""],
+      "keeps": ["robin"]
+    },
+    {
+      "name": "json authorization header object",
+      "input": "{\"Authorization\":\"Bearer abcdef0123456789\",\"accept\":\"json\"}",
+      "leaks": ["abcdef0123456789"],
+      "keeps": ["accept"]
+    },
+    {
+      "name": "json api key and client secret",
+      "input": "{\"api_key\":\"k-9f8e7d6c5b4a\",\"client_secret\":\"s3cr3t-value-123\",\"region\":\"cascadia\"}",
+      "leaks": ["k-9f8e7d6c5b4a", "s3cr3t-value-123"],
+      "keeps": ["cascadia"]
+    },
+    {
+      "name": "json token fields",
+      "input": "{\"access_token\":\"tok-abcdef123456\",\"refresh_token\":\"rtok-abcdef123456\",\"token\":\"plain-abcdef\",\"ok\":true}",
+      "leaks": ["tok-abcdef123456", "rtok-abcdef123456", "plain-abcdef"],
+      "keeps": ["ok"]
+    },
+    {
+      "name": "single quoted object key",
+      "input": "{'password': 'hunter2hunter2', 'team': 'northwind'}",
+      "leaks": ["hunter2hunter2"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "escaped json password",
+      "input": "{\\\"password\\\":\\\"hunter2hunter2\\\",\\\"team\\\":\\\"northwind\\\"}",
+      "leaks": ["hunter2hunter2"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "escaped quote inside value",
+      "input": "{\"password\":\"ab\\\"cdefgh-tail\",\"team\":\"northwind\"}",
+      "leaks": ["cdefgh-tail"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "password in array",
+      "input": "{\"password\":[\"hunter2hunter2\"],\"team\":\"northwind\"}",
+      "leaks": ["hunter2hunter2"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "token in nested object",
+      "input": "{\"token\":{\"value\":\"abcdef123456\"},\"team\":\"northwind\"}",
+      "leaks": ["abcdef123456"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "secret key labels",
+      "input": "{\"secret_key\":\"plainsecret-abcdef1234\",\"SecretAccessKey\":\"plainaccess-abcdef5678\",\"pwd\":\"hunter2hunter2\",\"team\":\"northwind\"}",
+      "leaks": ["plainsecret-abcdef1234", "plainaccess-abcdef5678", "hunter2hunter2"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "doubly escaped json with an escaped quote in the value",
+      "input": "\"{\\\"password\\\": \\\"abcdef\\\\\\\"cdefgh-tail\\\", \\\"team\\\": \\\"northwind\\\"}\"",
+      "leaks": ["abcdef", "cdefgh-tail"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "password array with several values",
+      "input": "{\"password\":[\"first-private-value\",\"second-private-value\"],\"team\":\"northwind\"}",
+      "leaks": ["first-private-value", "second-private-value"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "token object nested deeper",
+      "input": "{\"token\":{\"a\":{\"b\":\"deep-private-value\"}},\"team\":\"northwind\"}",
+      "leaks": ["deep-private-value"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "array value with a bracket inside a string",
+      "input": "{\"secret\":[\"part-one]-private\",\"part-two-private\"],\"team\":\"northwind\"}",
+      "leaks": ["part-one", "part-two-private"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "escaped array with an escaped quote",
+      "input": "\"{\\\"password\\\": [\\\"first\\\\\\\"private-value\\\", \\\"second-private-value\\\"], \\\"team\\\": \\\"northwind\\\"}\"",
+      "leaks": ["first", "private-value", "second-private-value"],
+      "keeps": ["northwind"]
     }
   ]
 }

@@ -364,6 +364,9 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Change a setting that has fixed choices or an on and off switch, such as the theme or a default model.',
   'browser.allTabs': 'List every browser tab of this workspace, grouped by session.',
   'browser.showTab': 'Find a browser tab by the words of its title or address and show it.',
+  'browser.lend':
+    'Lend the current browser tab to the Lead so its Scouts can read the page, after confirmation.',
+  'browser.takeBack': 'Take the lent browser tab back from the Lead.',
   'browserTab.sendToAgent':
     'Add the current browser page to the agent message, after confirmation.',
   'calendar.today': 'Jump the calendar to today.',

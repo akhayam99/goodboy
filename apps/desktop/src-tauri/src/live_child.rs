@@ -266,9 +266,11 @@ pub fn run_side_job(
     crate::repo_trust::withhold_config_env(&mut command, binary, working_dir);
     let tag = crate::aux_spawn::tag_spawn(&mut command, kind);
     crate::process_group::isolate(&mut command);
-    if let Some(dir) = working_dir.filter(|dir| !dir.is_empty()) {
-        command.current_dir(dir);
-    }
+    command.current_dir(
+        working_dir
+            .filter(|dir| !dir.is_empty())
+            .unwrap_or(std::path::MAIN_SEPARATOR_STR),
+    );
     command.args(cli_args);
     command.envs(env.iter().map(|(name, value)| (name, value)));
     let Spawned {
@@ -909,6 +911,28 @@ mod tests {
         .expect("the side job runs");
         assert_eq!(output.exit_code, Some(0));
         assert!(output.stdout.len() <= cap);
+    }
+
+    #[test]
+    fn a_side_job_without_a_folder_runs_at_the_root_not_in_the_app_folder() {
+        let registry: LiveChildRegistry = Arc::new(Mutex::new(HashMap::new()));
+        let cli_args = vec!["-c".to_string(), "pwd".to_string()];
+
+        let output = run_side_job(RunSideJobParams {
+            registry: &registry,
+            kind: crate::aux_spawn::SpawnKind::Planner,
+            binary: "/bin/sh",
+            cli_args: &cli_args,
+            working_dir: None,
+            prompt: None,
+            run_id: None,
+            idle: quick_policy(60_000),
+            max_stdout_bytes: 1024,
+            env: &[],
+        })
+        .expect("the side job runs");
+
+        assert_eq!(output.stdout.trim(), "/");
     }
 
     #[test]

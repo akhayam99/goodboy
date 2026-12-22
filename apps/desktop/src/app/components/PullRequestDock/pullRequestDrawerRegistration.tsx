@@ -1,14 +1,25 @@
+import { Suspense } from 'react';
 import type { DrawerRegistration } from '../../../store/slices/drawer/drawerRegistration';
-import { PullRequestDock } from '.';
+import { lazyNamed } from '../../../shared/lib/lazyNamed';
+import { PlaceSkeleton } from '../../../shared/components/PlaceSkeleton';
+
+const PullRequestDock = lazyNamed({
+  load: () => import('.'),
+  pick: ({ PullRequestDock }) => PullRequestDock,
+});
 
 export const pullRequestDrawerRegistration: DrawerRegistration<'pull-request'> = {
   kind: 'pull-request',
   render: ({ drawer, closeDrawer }) => (
-    <PullRequestDock
+    <Suspense
       key={drawer.payload.mountId}
-      sessionId={drawer.sessionId}
-      mountId={drawer.payload.mountId}
-      onClose={closeDrawer}
-    />
+      fallback={<PlaceSkeleton shape="drawer" label="Loading the pull request" />}
+    >
+      <PullRequestDock
+        sessionId={drawer.sessionId}
+        mountId={drawer.payload.mountId}
+        onClose={closeDrawer}
+      />
+    </Suspense>
   ),
 };

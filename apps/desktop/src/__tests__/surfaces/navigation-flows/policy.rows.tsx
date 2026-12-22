@@ -37,7 +37,7 @@ const openModelsPolicy = async (): Promise<void> => {
       ...useAppStore.getState().workspaceOverrides,
       [workspaceId]: {
         ...seeded,
-        workflowRules: { ...DEFAULT_WORKFLOW_RULES, spreadByHeadroom: false },
+        workflowRules: DEFAULT_WORKFLOW_RULES,
       },
     },
   });

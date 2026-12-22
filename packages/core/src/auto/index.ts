@@ -71,6 +71,8 @@ export {
   type AdmissionVerdict,
 } from './admission';
 
+export { LEND_BROWSER_VERBS, LEND_READING_JOBS, isLendReadingRole } from './lendReaders';
+
 export { isAdmissionPlanGateOn } from './isAdmissionPlanGateOn';
 export { startWaitOf, type StartWait } from './startWaitOf';
 export {
@@ -631,10 +633,13 @@ export {
 } from './closeNudge';
 export { composeFailoverKickoff } from './composeFailoverKickoff';
 export {
+  failoverCauseOf,
   failoverClassOf,
   failoverVerdictOf,
   MAX_PROVIDER_MOVES,
+  MODEL_REFUSAL,
   PROVIDER_FAILOVER_CLASSES,
+  type FailoverCause,
   type FailoverVerdict,
 } from './failover';
 export { AUTO_WITHDRAWN_REASON } from './AUTO_WITHDRAWN_REASON';

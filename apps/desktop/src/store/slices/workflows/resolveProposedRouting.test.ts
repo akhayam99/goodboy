@@ -154,7 +154,7 @@ const CASES: ReadonlyArray<Readonly<{ name: string } & OracleParams>> = [
   {
     name: 'a proposal outside the role set',
     role: 'reviewer',
-    fields: { provider: 'anthropic', model: 'claude-opus-5-5', effort: 'high' },
+    fields: { provider: 'anthropic', model: 'claude-opus-5-6', effort: 'high' },
     promptText: 'review the notify-relay change',
   },
   {
@@ -237,7 +237,7 @@ describe('the routing chain shared by the orchestrator and Auto', () => {
       role: 'reviewer',
       fields: {
         provider: 'anthropic',
-        model: 'claude-opus-5-5',
+        model: 'claude-opus-5-6',
         effort: 'high',
         taskType: 'review',
         difficulty: 'heavy',
@@ -286,7 +286,7 @@ describe('the routing chain shared by the orchestrator and Auto', () => {
       }).picks.kindDefault;
 
     expect(run('light')).toMatchObject({ model: 'haiku-5.5', effort: 'medium' });
-    expect(run('heavy')).toMatchObject({ model: 'sonnet-5.5', effort: 'high' });
+    expect(run('heavy')).toMatchObject({ model: 'sonnet-5.6', effort: 'high' });
   });
 
   it('keeps the proposal out when it leaves the role set', () => {

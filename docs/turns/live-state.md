@@ -66,6 +66,15 @@ reads `startedAt` of the running turn state, never the mount time. It never
 shows after an `error`, `auth_required` or `cli_too_old` item, even when the
 turn state was left `running` without a `done` (`isTurnThinking`).
 
+## A Lead between two hops
+
+A session whose Lead waits for its agents is running even while no turn is
+live: `liveWorkOfSession` also reads the session's tree views and counts a tree
+whose `autoTreeWordOf` is live. The dot, the Board card and the stage all read
+that one answer, so none of them flips between the Lead's turn and the next
+child. A turn state left `running` after its process ended is set to idle by
+the watchdog ([recovery.md](./recovery.md)).
+
 ## Live work read
 
 `live_work` (`src-tauri/src/live_work.rs`) answers what each live run of a

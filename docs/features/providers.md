@@ -40,7 +40,7 @@ Goodboy checks every provider on its own, every 15 minutes. A provider out of qu
 
 When a helper of the Lead loses its provider mid-work, the same helper goes on with another provider of the same weight, in the same worktree. The Lead notes the move in one line. Failing tests and code errors never move it.
 
-A pinned model is never moved on its own, and a helper moves at most twice. When no other provider can take the work, you get one notification naming the provider to sign in to. The work goes on by itself once it is back.
+A pinned model is never moved on its own, and a helper moves at most twice. When an account can't run the helper's model, the helper moves once to the next provider in your order, and never a second time. When no other provider can take the work, you get one notification naming the provider to sign in to. The work goes on by itself once it is back.
 
 ### Provider order and weights
 
@@ -48,7 +48,7 @@ Choose which providers a workspace uses and in what order, and which models coun
 
 #### Providers
 
-**Providers** lists the providers the Lead can work on, in order. Set each one to **On**, **Backup only** or **Off**, and drag a row, or press Alt and an arrow, to move it. The first provider that is On is the default for new work, and one past 80% of its limit goes after the others. A provider that only chats sits under **Chat only**, and one you haven't connected sits under **Not connected**, with **Open Connections**.
+**Providers** lists the providers the Lead can work on, in order. Set each one to **On**, **Backup only** or **Off**, and drag a row, or press Alt and an arrow, to move it. The first provider that is On is the default for new work, and one whose usage reading is 80% or more goes after the others. A provider with no usage reading keeps its place. A provider that only chats sits under **Chat only**, and one you haven't connected sits under **Not connected**, with **Open Connections**.
 
 The **Overview** tab of the **Workspace** page repeats what each provider spent against its limit this month, with its role and when the limits reset. The figures are the ones **Impact › Spend** shows.
 
@@ -64,7 +64,7 @@ Move a model with **Move to Heavy**, **Move to Standard** or **Move to Light** i
 
 #### How the Lead picks
 
-No page sets a model or an effort per role. When the Lead hands work to an agent, it asks for a weight, **Heavy** for a hard job and **Light** for a small one. It also asks for an effort that weight offers. Goodboy picks the first model of that weight with room, in your order, and lowers the effort to what that model supports. The agent's page says what it asked, what ran and why. When no model of the weight can run, the Lead hears which weight can.
+No page sets a model or an effort per role. When the Lead hands work to an agent, it asks for a weight, **Heavy** for a hard job and **Light** for a small one. It also asks for an effort that weight offers. Goodboy picks the first model of that weight with room, in your order, and lowers the effort to what that model supports. The agent's page says what it asked, what ran and why. A row without a usage reading says so, and shows no percent. A model your account refused stays hidden until your plan or account changes, or it runs again. When no model of the weight can run, the Lead hears which weight can.
 
 #### Older plan runs
 

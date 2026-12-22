@@ -78,7 +78,7 @@ An agent that you or a restart stopped stays under **Idle** as **Stopped** until
 
 #### On the agent
 
-The role, the task and the mark of the agent's provider share one row with its menu. The menu holds at most five actions: **Rename**, **Send to Lead, read only** (or **Take over from the Lead**, or **Mark finished** on a Lead) and **Delete agent**. **Open in Changes**, **Message this agent**, **Copy name** and **Change model** stay in the right click menu, and the model control stays on the page.
+The role, the task and the mark of the agent's provider share one row with its menu. The menu holds **Rename** and **Delete agent**. Right click lists the same rows. It adds **Open agent**, **Message this agent**, **Stop** and **Change model** when they apply. The other verbs are in the command palette: **Open in Changes**, **Close**, **Reopen**, **Send to Lead, read only**, **Take over from the Lead**, **Mark finished** and **Copy name**. The model control stays on the page.
 
 An agent still named by its role is titled by its brief, and a click on the title opens the full text. A double click on the title renames the agent, a run step or a Lead. A step keeps the new name in that run only. If a save fails, the old name stays and the error shows.
 
@@ -88,7 +88,9 @@ The header never repeats the agent's state or model. The state is the line at th
 
 Open any agent or step on its own page, in every kind of run. The Runs grid, a chat card and a notification all land there.
 
-The page says who the agent is, why it started, what its brief was and what came back. Its composer talks to that agent. The drawer beside a chat reads **Tool calls** and keeps the error that **Failed here** points at. A failed child of a Lead has one **Retry** in the dock.
+The page says who the agent is, why it started, what its brief was and what came back. Its composer talks to that agent. The drawer beside a chat reads **Tool calls** and keeps the error that **Failed here** points at. A failed child of a Lead has one **Retry** in the dock, once the run is at rest.
+
+While the Lead works on a failure, the page reads "The Lead is still working on this step." with no button. After a replacement it reads "The Lead replaced this agent with Debugger 2." with **Open Debugger 2**.
 
 A row of Now opens that agent's page.
 
@@ -144,9 +146,11 @@ Each row starts with the icon of its role in a round node. A thin ring around th
 
 After the role come the logo of the provider and the model the agent ran with ("GPT-5.5"), then the time, the cost and the state. Under them are the task and, once the agent is done, what it said. Its artifacts and any push line sit under that text. A rail joins agents only when one retries or fixes the other. The head shows each provider of the card once.
 
+An agent the Lead replaced reads **Retried**: "The Lead replaced it with Debugger 2." The card folds these into one **2 earlier tries** row, and they leave the "1 of 3 done" count. A failed agent the Lead still works on reads "The Lead is still working on this step." The head reads **Running**, never **Failed**, until the run rests.
+
 While an agent runs, the time reads "1m 40s of ≈ 4m" when Goodboy has seen enough past work like it, and the plain clock when it has not. A finished row keeps its final time. A failed or stopped row says why in a few words. A click opens the agent.
 
-The short messages the Lead writes between starts fold into one faint **Lead** line at the top of the card, with a count. Click it to read them. The Lead's last message of the turn and every question stay in the chat.
+The short messages the Lead writes between starts fold into one faint **Lead** line at the top of the card, with a count. Click it to read them. A line about a start that failed on the provider or model folds there too, even as the last line, when the Lead went on with new agents. A reason code never shows: it reads as a plain sentence. The Lead's last message of the turn and every question stay in the chat.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-dark.webp">
@@ -229,7 +233,7 @@ Everything that needs you sits in one block joined to the box you type in. The h
 
 #### Failed and stopped
 
-- A failed turn keeps **Retry** in the dock and **Failed here** in the chat. **Failed here** opens its explanation in Tool calls, even after a later success.
+- A failed turn keeps **Retry** in the dock and **Failed here** in the chat. A failed child of a Lead shows **Retry** only when the run is at rest or stopped. **Failed here** opens its explanation in Tool calls, even after a later success.
 - A stopped agent reads **Stopped by you. What it wrote is kept.** with a filled **Continue**. A stopped subagent offers **Continue**, never **Retry**.
 - The Lead's limit, failure and project ask sit there too: **Raise to $20.00**, **Retry**, **Use payments-api**. A next step the Lead proposes waits there as well.
 - When a run ends with changes, the dock lists each branch it works on. A row reads **hl/reinstall-deps 2 files changed** or **hl/ledger-sync 10 commits**, and opens that branch's changes.
@@ -515,6 +519,7 @@ This part is for contributors and agents who change the feature.
 - Chat archive and rename: every archive in `features/workspace-chat` goes through `offerArchiveUndo`, the `undoable` toast that restores the chats and opens the open one again in Chat, from any studio. The undo drops itself once the chats left Archived, and selects only a chat that came back (`offerArchiveUndo.test.ts`). `nextChatAfter` picks the chat below, then above, in the list order of `chatOrderOf`, or in the Archived order for an archived chat (`ChatStudio.test.tsx`). A row renames through `useInlineRename` and `TitleField`. The first visit autofocuses only when `isUserActivated` says a click or a key opened it, so a restore at launch leaves the focus alone (`ChatStudio.test.tsx`).
 - Lead: the screens say Lead, the code keeps the engine name auto (role `auto`, `auto_trees`, `features/auto/`); [docs/auto.md](../auto.md#names) maps one to the other. The five words come from `leadStopOf` in `packages/core/src/auto/leadStopOf.ts`, through `autoTreeWordOf`. The ⌘K rows are `leadEntries` over `workRowsOf`, read by `loadWorkLeads` from `listAutoWorkTreesOfWorkspace` in `packages/db/src/queries/auto-work-trees.ts`. A saved `work` studio folds to the Board in `withoutRemovedPages`. Asks are listed by `leadAsksOf`, answered by `answerAsk` and drawn in `AutoDockAsk`.
 - Agents card: `turnAgentsOf` groups the agents by Lead turn and `AutoTurnCard` draws the card over `agentRowsOf`, with the frame, head and row of the Lead trace (`AgentsCardFrame`, `AgentsCardHeader`, `AgentRow`). `agentRingOf` and `Ring` draw the progress, `agentRailsOf` joins a retry chain. A row's time is `DelegationClock`, with the expected part from `workEstimateFor` only when the workspace has history. Its cost is `useAgentSpendById`, worded by `spendTextOf`. The result line is `agentRowFactOf`. The Lead line is `AutoCardLead`, fed by `claimedLeadLinesOf`. Tests: `AgentsCard.test.tsx`, `DelegationClock.test.tsx` and the fourteen `agents-card-*` scenes in dark and light (`agents-card-pushed-*` holds the pushed rows and a run of tool-only turns).
+- Failed child: `isRecoveryLeadLine` folds a recovery line from the results, the delegations after it and the question mark. `autoSettledStateOf` owns the state of a failed child (`retried`, `leadHandling`, `failed`) from `isAutoLeadActiveOf`. `handoffOf` words it for the row and the dock. `withoutReasonCodesOf` runs inside `displayTextOf`. Tests: `leadFailureStatus.test.tsx` and `claimedLeadLinesOf.recovery.test.ts`.
 - App fact lines: `agentRowFactLinesOf` prints start, commit, push and pull request facts under each job. It reads the delegation and its verified result, never a Lead turn.
 - Lead trace: `traceSegmentsOf` builds one block per workflow from the step ids the Lead plan stamps on the agents (`request.step`). `traceFoldOf` folds it by state. Each agent is a node on one rail inside one card (`AgentRow`), and the `agents-trace-*` scenes show it in dark and light (`agents-trace-owner-*` holds a done Scout with a report, a running Implementer that received its handoff, and a planned step). Details in `docs/auto/chat.md`.
 - Lead edit: the `edit` block is applied by `applyLeadEdit` (`store/runtime/auto/edit/`) through the `worktree_lead_edit_apply` command, and the card is `LeadEditCard` over a `lead_edit` turn event. `leadEditBoundsOf` holds the bounds, `applyLeadEditPortOf` the writer lock and `useUndoLeadEdit` the undo, which appends the Undone event only after `worktree_lead_edit_undo` succeeded. Tests: `applyLeadEdit.sqlite.test.ts`, `applyLeadEditPortOf.test.ts`, `LeadEditCard/index.test.tsx` and `worktree/lead_edit/tests.rs`. The rules are in [docs/auto/blocks.md](../auto/blocks.md#edit).
@@ -528,7 +533,7 @@ This part is for contributors and agents who change the feature.
 
 - Model by name: `modelLineOf` is the one formatter for provider, display name and effort word. It keeps the level and the model's axis for the role card's meter (`effortLevel`, `effortLevels`, `modelLineOf.test.ts`). An id the catalog does not know keeps its own words, so a retired model still reads by name. The raw id shows in a tooltip only. "Unknown model" is only for an id with no known provider.
 - Who reads it: the Auto child card; the `u30-model-lines` scene shows the cards.
-- Failure links: a failed turn offers **Open transcript** next to **Retry**. The drawer opens on the failing call when it is known (`TranscriptErrorRow`). A run that stopped on a human call offers it on its tail. An agent page's ⋯ offers **Close** or **Reopen** with its other rows, five at most. The `u30-failure-reason` and `u30-human-call` scenes show the long Auto reason and the run tail.
+- Failure links: a failed turn offers **Open transcript** next to **Retry**. The drawer opens on the failing call when it is known (`TranscriptErrorRow`). A run that stopped on a human call offers it on its tail. A turn whose folder is gone from disk marks that worktree closed and says so by name, with **Reopen** next to **Retry**. An agent page's ⋯ offers **Close** or **Reopen** with its other rows, five at most. The `u30-failure-reason` and `u30-human-call` scenes show the long Auto reason and the run tail.
 - Conversation column: `PAGE_MEASURE.agent` is `measure` (`--measure`, 720px). `ConversationColumn` wraps it for `ChatView`, `ChatInput` and the advance rows; `SessionPageHead` takes the same measure on an agent page (`validate-scenes --only head-height`).
 - Smooth scroll: every transcript row is laid out at its real height, with no `content-visibility` skip, so no row above the reader resizes while they scroll. `useScrollPin` sets state only when a value flips, and `ChatView` hands the rows stable callbacks, so a scroll re-renders no row (`ChatView/index.scroll.test.tsx`).
 - Rhythm: `PANE_RHYTHM.transcript` holds the turn and block gaps. `splitTurns` groups the rows of `TranscriptRows` into one list per turn.

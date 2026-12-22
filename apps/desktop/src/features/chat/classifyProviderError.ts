@@ -5,6 +5,7 @@ type ModelUnavailableAction = 'enable_max_mode' | 'choose_supported_model';
 type ModelUnavailablePattern = {
   readonly pattern: RegExp;
   readonly action: ModelUnavailableAction;
+  readonly isAccountWide?: boolean;
 };
 
 export type ProviderErrorClassification =
@@ -13,6 +14,7 @@ export type ProviderErrorClassification =
       readonly kind: 'model_not_available';
       readonly model: string;
       readonly action: ModelUnavailableAction;
+      readonly isAccountWide?: boolean;
     }
   | {
       readonly kind: 'cli_too_old';
@@ -50,6 +52,7 @@ const MODEL_NOT_AVAILABLE_PATTERNS = [
   {
     pattern: /The '([^']+)' model is not supported when using Codex with a ChatGPT account/i,
     action: 'choose_supported_model',
+    isAccountWide: true,
   },
   {
     pattern: /\bmodel ["']?([^\s"']+)["']? is not available with this [a-z]+ account/i,
@@ -117,6 +120,7 @@ export const classifyProviderError = ({ message }: Params): ProviderErrorClassif
         kind: 'model_not_available',
         model,
         action: entry.action,
+        ...(entry.isAccountWide === true && { isAccountWide: true }),
       };
     }
   }

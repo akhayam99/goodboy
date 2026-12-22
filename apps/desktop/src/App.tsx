@@ -60,6 +60,7 @@ import { shellArrangement } from './app/shellArrangement';
 import { DrawerHost } from './app/components/DrawerHost';
 import { LazyHelpPanel } from './features/help/LazyHelpPanel';
 import { useShellRight } from './app/hooks/useShellRight';
+import { startLiveRunWatch } from './store/runtime/live-work/watchLiveRuns/startLiveRunWatch';
 import { selectIsSessionDraftShown } from './store/slices/sessionDraft/selectIsSessionDraftShown';
 
 const startAutoRuntimeLazily = async (): Promise<() => void> =>
@@ -148,6 +149,7 @@ export const App = () => {
   useAsyncSubscription({ start: listenProjectMaterializeRequests });
   useAsyncSubscription({ start: listenMountCommands });
   useAsyncSubscription({ start: startAutoRuntimeLazily });
+  useAsyncSubscription({ start: startLiveRunWatch });
   useAsyncSubscription({ start: startWorktreeWriterBridge });
   useAsyncSubscription({ start: startPrWriteBridge });
 

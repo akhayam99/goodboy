@@ -188,7 +188,7 @@ describe('the models a Cursor account lists', () => {
     expect(store.getState().unavailableModels).toEqual([]);
   });
 
-  it('learns an unlisted model over a refusal that has expired', async () => {
+  it('keeps an old refusal when the list leaves the model out', async () => {
     store.setState({
       unavailableModels: [
         {
@@ -207,10 +207,10 @@ describe('the models a Cursor account lists', () => {
 
     await store.getState().testProviderConnection({ providerId: 'cursor' });
 
-    expect(unlistedKeys()).toContain(OPUS);
+    expect(unlistedKeys()).not.toContain(OPUS);
     expect(
       store.getState().unavailableModels.filter((entry) => entry.modelKey === OPUS),
-    ).toHaveLength(1);
+    ).toMatchObject([{ source: 'refused' }]);
   });
 
   it('drops a list that arrives after the plan changed', async () => {

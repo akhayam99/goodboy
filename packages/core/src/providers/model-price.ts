@@ -8,6 +8,7 @@ import { CURSOR_PRICES } from './cursor/cost';
 import { MODEL_CATALOGS } from './catalogs';
 import { GEMINI_CATALOG } from './gemini/catalog';
 import { GEMINI_PRICES } from './gemini/cost';
+import { priceAt } from './priceAt';
 
 type ProviderPriceParams = {
   readonly provider: ProviderId;
@@ -23,7 +24,8 @@ const firstPriceIn = ({ table, ids }: TableLookupParams): ModelPrice | null => {
   for (const id of ids) {
     const price = table[id];
     if (price != null) {
-      return { inputPerMtok: price.inputPerMtok, outputPerMtok: price.outputPerMtok };
+      const current = priceAt({ price, at: Date.now() });
+      return { inputPerMtok: current.inputPerMtok, outputPerMtok: current.outputPerMtok };
     }
   }
   return null;

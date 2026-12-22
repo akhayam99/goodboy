@@ -6,7 +6,6 @@ export const OPENROUTER_AGENT_MODEL_IDS = [
   'openrouter/anthropic/claude-opus-4.8',
   'openrouter/anthropic/claude-opus-5',
   'openrouter/anthropic/claude-opus-5.5',
-  'openrouter/anthropic/claude-sonnet-4.5',
   'openrouter/anthropic/claude-sonnet-4.6',
   'openrouter/anthropic/claude-sonnet-5',
   'openrouter/anthropic/claude-sonnet-5.5',

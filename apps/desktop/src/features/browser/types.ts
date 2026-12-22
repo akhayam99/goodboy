@@ -1,5 +1,6 @@
 import type { ProjectId, SessionId } from '@goodboy/types';
 import type { BrowserTab, DevicePresetId } from '../../store/slices/browser/types';
+import type { BrowserLend } from '../../store/slices/browser-lend/types';
 
 export type BrowserTabState = 'live' | 'asleep' | 'closed';
 
@@ -157,6 +158,16 @@ export type BrowserPageSend = {
   readonly retry: () => void;
 };
 
+export type BrowserLendFacts = {
+  readonly shown: BrowserLend | null;
+  readonly canLendShown: boolean;
+  readonly canLendTab: (params: TabParams) => boolean;
+  readonly isLentTab: (params: TabParams) => boolean;
+  readonly lend: (params: TabParams) => void;
+  readonly takeBack: (params: TabParams) => void;
+  readonly dismiss: () => void;
+};
+
 export type BrowserTabFavicon = {
   readonly origin: string;
   readonly src: string | null;
@@ -306,6 +317,7 @@ export type BrowserPaneModel = {
   readonly setDevicePreset: (params: DevicePresetParams) => void;
   readonly pageSend: BrowserPageSend;
   readonly figmaLink: BrowserFigmaLink;
+  readonly lends: BrowserLendFacts;
   readonly showError: (params: ErrorParams) => void;
   readonly shownLiveId: string | null;
 };

@@ -15,6 +15,10 @@ import { isTurnStatePermissionBlocked } from './agent-lifecycle';
 import type { PlaceRequest } from '../../store/slices/navigation/types';
 import { agentHasUnread } from '../../store/slices/agents/agentHasUnread';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
+import {
+  liveThreadsOf,
+  type LiveThreadsState,
+} from '../../store/slices/resolve/liveThreads/liveThreadsOf';
 import { resolveAttentionOf } from '../../store/slices/resolve/resolveAttention';
 import { autoFailedRootsOf } from '../../store/slices/session-view/autoRoots/autoFailedRootsOf';
 import { autoLimitRootsOf } from '../../store/slices/session-view/autoRoots/autoLimitRootsOf';
@@ -33,6 +37,7 @@ type State = AutoWaitState &
     readonly sessionPhaseRuns: Readonly<Record<string, ReadonlyArray<Agent>>>;
     readonly sessionOpenQuestions?: Readonly<Record<string, ReadonlyArray<OpenQuestion>>>;
     readonly sessionResolveThreads?: Readonly<Record<string, ReadonlyArray<ResolveThread>>>;
+    readonly mountPrLinks?: LiveThreadsState['mountPrLinks'];
     readonly sessionResolveAttempts?: Readonly<Record<string, ReadonlyArray<ResolveAttempt>>>;
     readonly sessionProjectMounts?: Readonly<
       Record<
@@ -70,6 +75,24 @@ const mountPathOf = ({ state, sessionId, mountId }: MountPathParams): string | n
   return mount === undefined ? null : (mount.worktreePath ?? mount.lastWorktreePath);
 };
 
+type LiveThreadsInParams = {
+  readonly state: State;
+  readonly sessionId: SessionId;
+};
+
+const liveThreadsIn = ({ state, sessionId }: LiveThreadsInParams): ReadonlyArray<ResolveThread> =>
+  liveThreadsOf({
+    state: {
+      mountGithub: state.mountGithub ?? {},
+      mountRequests: state.mountRequests ?? {},
+      sessionMounts: state.sessionMounts ?? {},
+      sessionProjectMounts: {},
+      mountPrLinks: state.mountPrLinks,
+    },
+    sessionId,
+    threads: state.sessionResolveThreads?.[sessionId] ?? [],
+  });
+
 const latestAgent = ({ agents }: { readonly agents: ReadonlyArray<Agent> }): Agent | null =>
   agents.reduce<Agent | null>(
     (latest, agent) => (latest === null || agent.ordinal > latest.ordinal ? agent : latest),
@@ -83,9 +106,17 @@ export const attentionPlace = ({
   mountId = null,
   subject,
 }: Params): PlaceRequest => {
+  const liveThreads = liveThreadsIn({ state, sessionId });
   const threadMountId =
     mountId ??
-    (reason === null ? null : attentionThreadMountIdOf({ state, sessionId, reason, subject }));
+    (reason === null
+      ? null
+      : attentionThreadMountIdOf({
+          state: { ...state, sessionResolveThreads: { [sessionId]: liveThreads } },
+          sessionId,
+          reason,
+          subject,
+        }));
   const mountPath = mountPathOf({ state, sessionId, mountId: threadMountId });
   if (reason === 'run-paused-at-limit') {
     const session = sessionById(state.sessions, sessionId);
@@ -136,7 +167,7 @@ export const attentionPlace = ({
   }
   if (reason === 'fix-needs-you' || reason === 'fix-couldnt-fix') {
     const attention = resolveAttentionOf({
-      threads: state.sessionResolveThreads?.[sessionId] ?? [],
+      threads: liveThreads,
       attempts: state.sessionResolveAttempts?.[sessionId] ?? [],
     });
     const comments = reason === 'fix-needs-you' ? attention.needsYou : attention.couldntFix;

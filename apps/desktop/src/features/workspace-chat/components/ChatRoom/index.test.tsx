@@ -720,7 +720,7 @@ describe('ChatRoom', () => {
     expect(store.createChat).toHaveBeenCalledWith({
       workspaceId: WORKSPACE_ID,
       provider: 'anthropic',
-      model: 'sonnet-5.5',
+      model: 'sonnet-5.6',
     });
     expect(onCreated).toHaveBeenCalledWith('chat-new');
     expect(store.sendChatMessage).toHaveBeenCalledWith({
@@ -1009,7 +1009,7 @@ describe('ChatRoom', () => {
     expect(store.createChat).toHaveBeenCalledWith({
       workspaceId: WORKSPACE_ID,
       provider: 'anthropic',
-      model: 'sonnet-5.5',
+      model: 'sonnet-5.6',
     });
     expect(store.reportError).toHaveBeenCalled();
   });

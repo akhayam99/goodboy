@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import { Globe, History, SquareArrowOutUpRight, X, type IconGlyph } from '@goodboy/ui/icons';
 import { ICON_SIZE, IconButton, KeyHint, cn } from '@goodboy/ui';
 import { shortcutGlyphs } from '../../../../../shared/keyboard/registry';
+import { useAppStore } from '../../../../../store';
+import { selectIsTabLent } from '../../../../../store/slices/browser-lend/selectIsTabLent';
+import { LENT_MARK } from '../../../lendWords';
 import type { CommandRow } from '../../../types';
 import { BrowserFavicon } from '../BrowserFavicon';
 
@@ -41,9 +44,13 @@ const ICONS = {
   visit: History,
 } satisfies Record<Exclude<CommandRow['kind'], 'tab'>, IconGlyph>;
 
-const commandIconOf = ({ row }: RowParams): ReactNode => {
+type IconParams = RowParams & {
+  readonly isLent: boolean;
+};
+
+const commandIconOf = ({ row, isLent }: IconParams): ReactNode => {
   if (row.kind === 'tab') {
-    return <BrowserFavicon url={row.tab.url} isPin={row.isPin} />;
+    return <BrowserFavicon url={row.tab.url} isPin={row.isPin} isLent={isLent} />;
   }
   const Icon = ICONS[row.kind];
   return <Icon size={ICON_SIZE.control} aria-hidden className="shrink-0 text-muted-foreground" />;
@@ -71,6 +78,11 @@ const commandEndOf = ({ row }: RowParams): ReactNode => {
 };
 
 export const BrowserCommandRow = ({ row, id, isSelected, onHover, onRun, onClose }: Props) => {
+  const isLent = useAppStore((state) =>
+    row.kind === 'tab'
+      ? selectIsTabLent({ state, sessionId: row.sessionId, rowId: row.tab.id })
+      : false,
+  );
   const title = commandTitleOf({ row });
   const detail = commandDetailOf({ row });
   const isCode = row.kind !== 'open' && row.kind !== 'outside';
@@ -79,7 +91,7 @@ export const BrowserCommandRow = ({ row, id, isSelected, onHover, onRun, onClose
       id={id}
       role="option"
       aria-selected={isSelected}
-      aria-label={title}
+      aria-label={isLent ? `${title}, ${LENT_MARK}` : title}
       aria-description={detail}
       data-key={row.key}
       className={cn(
@@ -93,7 +105,7 @@ export const BrowserCommandRow = ({ row, id, isSelected, onHover, onRun, onClose
       }}
     >
       <span aria-hidden className="flex size-5 shrink-0 items-center justify-center">
-        {commandIconOf({ row })}
+        {commandIconOf({ row, isLent })}
       </span>
       <span className="flex min-w-0 flex-1 items-baseline gap-2">
         <span className="min-w-0 truncate text-ui text-foreground">{title}</span>

@@ -58,17 +58,17 @@ describe('the weight columns', () => {
 
     const claudeNames = ({ column }: { readonly column: typeof heavy }) =>
       namesOf({ rows: column.providers.flatMap((entry) => [...entry.current, ...entry.older]) });
-    expect(claudeNames({ column: heavy })).toContain('Opus 5.5');
-    expect(claudeNames({ column: standard })).toContain('Sonnet 5.5');
+    expect(claudeNames({ column: heavy })).toContain('Opus 5.6');
+    expect(claudeNames({ column: standard })).toContain('Sonnet 5.6');
     expect(claudeNames({ column: light })).toContain('Haiku 5.5');
-    expect(claudeNames({ column: heavy })).not.toContain('Sonnet 5.5');
+    expect(claudeNames({ column: heavy })).not.toContain('Sonnet 5.6');
   });
 
   it('keeps only the newest version of a line in view and the rest under older', () => {
     const heavy = columnOf({ weight: 'heavy', providers: ['anthropic'] });
     const claude = heavy.providers[0];
 
-    expect(namesOf({ rows: claude?.current ?? [] })).toContain('Opus 5.5');
+    expect(namesOf({ rows: claude?.current ?? [] })).toContain('Opus 5.6');
     expect(namesOf({ rows: claude?.current ?? [] })).not.toContain('Opus 4.8');
     expect(namesOf({ rows: claude?.older ?? [] })).toContain('Opus 4.8');
   });
@@ -93,12 +93,12 @@ describe('the weight columns', () => {
   });
 
   it('moves a model to the weight the user chose and marks it as moved', () => {
-    const weights = { 'anthropic:opus-5.5': 'light' } as const;
+    const weights = { 'anthropic:opus-5.6': 'light' } as const;
     const heavy = columnOf({ weight: 'heavy', providers: ['anthropic'], weights });
     const light = columnOf({ weight: 'light', providers: ['anthropic'], weights });
 
-    expect(namesOf({ rows: heavy.providers[0]?.current ?? [] })).not.toContain('Opus 5.5');
-    const moved = light.providers[0]?.current.find((row) => row.key === 'opus-5.5');
+    expect(namesOf({ rows: heavy.providers[0]?.current ?? [] })).not.toContain('Opus 5.6');
+    const moved = light.providers[0]?.current.find((row) => row.key === 'opus-5.6');
     expect(moved?.isMoved).toBe(true);
     expect(moved?.weight).toBe('light');
   });

@@ -43,7 +43,7 @@ describe('buildCandidates', () => {
   it('offers the rung for the role and size plus one lighter rung per provider', () => {
     const list = build({ inputs: candidateInputsOf({ on: ['anthropic'] }), need: IMPLEMENTER });
     expect(list.rows.map((row) => [row.model, row.effort, row.rung, row.isLighter])).toEqual([
-      ['sonnet-5.5', 'medium', 'standard', false],
+      ['sonnet-5.6', 'medium', 'standard', false],
       ['haiku-5.5', 'medium', 'light', true],
     ]);
   });
@@ -338,7 +338,7 @@ describe('buildCandidates', () => {
     expect(
       list.rows.map((row) => [row.provider, row.model, row.effort, row.weight, row.rung]),
     ).toEqual([
-      ['anthropic', 'opus-5.5', 'high', 'heavy', null],
+      ['anthropic', 'opus-5.6', 'high', 'heavy', null],
       ['codex', 'gpt-6.3-astra', 'high', 'heavy', null],
     ]);
     expect(list.rows.every((row) => row.isLighter === false)).toBe(true);

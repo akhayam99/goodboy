@@ -43,6 +43,7 @@ export const DrawerColumn = ({
   frame = 'none',
   hasRightInset = false,
   isParked = false,
+  pageMinWidth = 0,
   className,
 }: DrawerColumnProps) => {
   const {
@@ -79,6 +80,7 @@ export const DrawerColumn = ({
     previewDock: preview.previewDock,
     previewDetail: preview.previewDetail,
     solve: solveDock,
+    pageMinWidth,
     resizeLabel,
   });
   const { isOpen, detailWidths, layout } = dock;

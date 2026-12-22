@@ -271,7 +271,13 @@ export const agentsCardSceneOf = ({ count, phase }: SceneParams): AgentsCardScen
   const root = base.agents.find((agent) => agent.id === AUTO_ROOT_ID);
   return {
     base,
-    view: { ...base.view, delegations, artifacts: [], askTimes: [ms({ time: '12:04:00' })] },
+    view: {
+      ...base.view,
+      tree: states.includes('failed') ? { ...base.view.tree, phase: 'answering' } : base.view.tree,
+      delegations,
+      artifacts: [],
+      askTimes: [ms({ time: '12:04:00' })],
+    },
     agents: root === undefined ? children : [root, ...children],
     facts: agentsCardFactsOf({
       phase,

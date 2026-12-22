@@ -34,6 +34,7 @@ import { isFigmaAddress } from '../../../session/figmaLink/isFigmaAddress';
 import { parseFigmaFrameUrl } from '../../../session/figmaLink/parseFigmaFrameUrl';
 import { linkFigmaFrame } from '../../../session/figmaLink/linkFigmaFrame';
 import { useDeviceAgent } from '../useDeviceAgent';
+import { useBrowserLendFacts } from '../useBrowserLendFacts';
 import { useBrowserWorkspaceTabs } from '../../../../shared/hooks/useBrowserWorkspaceTabs';
 import { useTabStates } from '../useTabStates';
 import { useSiteTrail } from '../useSiteTrail';
@@ -241,6 +242,18 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
       }
       return { liveId, url: factOf({ liveId })?.url ?? tab.url };
     },
+  });
+
+  const lends = useBrowserLendFacts({
+    liveSessionId,
+    hostSessionId: sessionId,
+    visitedTabId: visitedTab?.id ?? null,
+    isVisiting: visitedTab !== null,
+    shown: shown?.tab ?? null,
+    liveIdOf: liveOf,
+    urlOf: ({ tab }) => factOf({ liveId: liveOf({ tab }) })?.url ?? tab.url,
+    isAsleep: ({ tab }) => isLiveAsleep({ liveId: liveOf({ tab }) }),
+    setError: ({ text }) => setError(text),
   });
 
   const [isFigmaBusy, setIsFigmaBusy] = useState(false);
@@ -592,6 +605,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
         });
       },
     },
+    lends,
     showError: ({ error: failure }) => setError(browserFailureText({ error: failure })),
     shownLiveId:
       shownLiveId === undefined || isLiveAsleep({ liveId: shownLiveId }) ? null : shownLiveId,

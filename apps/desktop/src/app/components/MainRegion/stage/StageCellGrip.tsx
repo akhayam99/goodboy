@@ -3,7 +3,7 @@ import { cn, IconButton } from '@goodboy/ui';
 import { GripVertical } from '@goodboy/ui/icons';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { noteStageRefusal } from '../../../../shared/navigation/noteStageRefusal';
+import { noteStageOutcome } from '../../../../shared/navigation/noteStageOutcome';
 import { stageMoveKeyOf } from './stageMoveKeyOf';
 
 type LiftParams = {
@@ -52,11 +52,9 @@ export const StageCellGrip = ({
             return;
           }
           event.preventDefault();
-          void moveStageCell({ workspaceId, sessionId, side }).then((outcome) => {
-            if (outcome.sentence !== null) {
-              noteStageRefusal({ workspaceId, sentence: outcome.sentence });
-            }
-          });
+          void moveStageCell({ workspaceId, sessionId, side }).then((outcome) =>
+            noteStageOutcome({ workspaceId, outcome }),
+          );
         }}
         className={cn(
           'pointer-events-auto cursor-grab rotate-90 focus-visible:opacity-100',

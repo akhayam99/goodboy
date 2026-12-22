@@ -114,7 +114,7 @@ export const AgentDetailPane = ({
         agent={agent}
         sessionId={session.id}
         hasStateButton={false}
-        omit={agentHeaderOmitOf({ isAutoRoot })}
+        omit={agentHeaderOmitOf()}
         onDeleted={onBack}
       />
     </>

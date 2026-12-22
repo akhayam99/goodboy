@@ -14,7 +14,9 @@ export type DelegationState =
   | 'blocked'
   | 'returned'
   | 'stopped'
-  | 'timedOut';
+  | 'timedOut'
+  | 'retried'
+  | 'leadHandling';
 
 export type DelegationStatus = Readonly<{
   state: DelegationState;

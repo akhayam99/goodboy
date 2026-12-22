@@ -1,5 +1,13 @@
 import type { ModelPrice, ProviderUsage } from '@goodboy/types';
 import { computeLeveledCostUsd } from '../priceLevels';
+import { priceAt } from '../priceAt';
+
+const FLASH_FROM_2027: NonNullable<ModelPrice['changes']>[number] = {
+  from: '2027-01-01T00:00:00Z',
+  inputPerMtok: 1.5,
+  outputPerMtok: 7.5,
+  cachedInputPerMtok: 0.15,
+};
 
 export const GEMINI_PRICES: Readonly<Record<string, ModelPrice>> = {
   'gemini-4-neon': {
@@ -11,6 +19,11 @@ export const GEMINI_PRICES: Readonly<Record<string, ModelPrice>> = {
     inputPerMtok: 4,
     outputPerMtok: 20,
     cachedInputPerMtok: 0.2,
+  },
+  'gemini-helium': {
+    inputPerMtok: 1.5,
+    outputPerMtok: 7.5,
+    assumed: true,
   },
   'gemini-4-hydrogen': {
     inputPerMtok: 1.5,
@@ -32,16 +45,19 @@ export const GEMINI_PRICES: Readonly<Record<string, ModelPrice>> = {
     inputPerMtok: 0.75,
     outputPerMtok: 3.75,
     cachedInputPerMtok: 0.075,
+    changes: [FLASH_FROM_2027],
   },
   'gemini-3.7-flash': {
     inputPerMtok: 0.75,
     outputPerMtok: 3.75,
     cachedInputPerMtok: 0.075,
+    changes: [FLASH_FROM_2027],
   },
   'gemini-3.6-flash': {
     inputPerMtok: 0.75,
     outputPerMtok: 3.75,
     cachedInputPerMtok: 0.075,
+    changes: [FLASH_FROM_2027],
   },
 };
 
@@ -49,13 +65,23 @@ type Params = {
   readonly usage: ProviderUsage;
   readonly model: string;
   readonly override?: ModelPrice | null;
+  readonly at?: number;
 };
 
-export const computeGeminiCostUsd = ({ usage, model, override }: Params): number => {
+export const computeGeminiCostUsd = ({
+  usage,
+  model,
+  override,
+  at = Date.now(),
+}: Params): number => {
   const price = override ?? GEMINI_PRICES[model];
   if (price == null) {
     return 0;
   }
 
-  return computeLeveledCostUsd({ usage, price, isCacheInInput: true });
+  return computeLeveledCostUsd({
+    usage,
+    price: priceAt({ price, at }),
+    isCacheInInput: true,
+  });
 };

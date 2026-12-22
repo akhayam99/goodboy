@@ -41,7 +41,7 @@ describe('parseLegacyId', () => {
       key: 'gpt-5.6-sol',
     });
     expect(parseLegacyId({ provider: 'codex', id: 'gpt-5.3-codex-spark' })).toEqual({
-      key: 'gpt-5.6-luna',
+      key: 'gpt-6-luna',
     });
     expect(parseLegacyId({ provider: 'opencode', id: 'opencode/minimax-m3-free' })).toEqual({
       key: 'big-pickle',
@@ -84,16 +84,16 @@ describe('parseLegacyId', () => {
 
   it('degrades the codex ids the cli now rejects onto their live price peers', () => {
     for (const id of ['gpt-5.4', 'gpt-5.2', 'gpt-5.3-codex']) {
-      expect(parseLegacyId({ provider: 'codex', id })).toEqual({ key: 'gpt-5.6-terra' });
+      expect(parseLegacyId({ provider: 'codex', id })).toEqual({ key: 'gpt-6.1-terra' });
       expect(resolveStoredModelSelection({ provider: 'codex', id })).toEqual({
-        selection: { key: 'gpt-5.6-terra' },
+        selection: { key: 'gpt-6.1-terra' },
         report: { kind: 'legacy', id },
       });
     }
     for (const id of ['gpt-5.4-mini', 'gpt-5.3-codex-spark']) {
-      expect(parseLegacyId({ provider: 'codex', id })).toEqual({ key: 'gpt-5.6-luna' });
+      expect(parseLegacyId({ provider: 'codex', id })).toEqual({ key: 'gpt-6-luna' });
       expect(resolveStoredModelSelection({ provider: 'codex', id })).toEqual({
-        selection: { key: 'gpt-5.6-luna' },
+        selection: { key: 'gpt-6-luna' },
         report: { kind: 'legacy', id },
       });
     }

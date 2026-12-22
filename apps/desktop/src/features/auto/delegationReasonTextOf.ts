@@ -6,6 +6,7 @@ const REASON_TEXT: ReadonlyMap<string, string> = new Map([
   ['stopped', 'It was stopped.'],
   ['declined', 'You declined this step.'],
   ['process_error', 'The agent ended with an error.'],
+  ['app_error', 'The app hit an internal error and stopped it.'],
   ['model_not_available', "Its model isn't available on this account."],
   ['authentication', 'Its provider needs you to sign in again.'],
   ['delivered_with_note', "Done, with a note on what it couldn't do."],
@@ -27,6 +28,8 @@ const REASON_TEXT: ReadonlyMap<string, string> = new Map([
   ['lost_structure', 'Its new version lost the structure of the plan.'],
   ['stale_base', 'The version it worked on is no longer the latest.'],
 ]);
+
+export const REASON_CODES: ReadonlyArray<string> = [...REASON_TEXT.keys()];
 
 type Params = {
   readonly reason: string | null;

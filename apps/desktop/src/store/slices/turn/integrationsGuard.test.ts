@@ -12,7 +12,7 @@ import type {
 import { QUERY_BRIDGE_VERBS, buildIntegrationsGuard } from './integrationsGuard';
 import { buildScopeGuard } from '../project-mounts/scopeGuard';
 
-const SESSION_SCOPED_PROVIDERS: ReadonlyArray<string> = ['project', 'mount', 'series'];
+const SESSION_SCOPED_PROVIDERS: ReadonlyArray<string> = ['project', 'mount', 'series', 'browser'];
 
 const catalogSource = (): string =>
   readFileSync(resolve(process.cwd(), 'src-tauri/src/query_bridge/protocol.rs'), 'utf8');
@@ -52,6 +52,24 @@ describe('buildIntegrationsGuard', () => {
     expect(guard).toContain('linear: issue,');
     expect(guard).not.toContain('jira:');
     expect(guard).not.toContain('slack:');
+  });
+
+  it('lists no verb a child is refused and no push line', () => {
+    const child = buildIntegrationsGuard({
+      providers: ['github', 'gitlab'],
+      isBridgeServing: true,
+      isAutoChild: true,
+    });
+
+    expect(child).toContain('pr-checks');
+    expect(child).toContain('pr-comments');
+    for (const verb of ['push', 'pr-create', 'pr-merge', 'mr-create', 'mr-merge']) {
+      expect(child).not.toMatch(new RegExp(`[ ,]${verb}(,|$)`, 'm'));
+    }
+    expect(child).not.toContain('act on ONE mount');
+    const hand = buildIntegrationsGuard({ providers: ['github'], isBridgeServing: true });
+    expect(hand).toContain('push,');
+    expect(hand).toContain('act on ONE mount');
   });
 
   it('names the command an agent has to type', () => {

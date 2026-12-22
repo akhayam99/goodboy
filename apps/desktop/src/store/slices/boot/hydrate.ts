@@ -21,6 +21,7 @@ import {
   SETTING_CONTEXT_LEARNINGS,
   SETTING_EDITOR_BINARY,
   SETTING_HIDDEN_MODELS,
+  SETTING_HIDDEN_MODELS_SEEN,
   SETTING_LAST_SESSION_ID,
   SETTING_LAST_WORKSPACE_ID,
   SETTING_PROFILE_NAME,
@@ -60,6 +61,7 @@ const BOOT_SETTING_KEYS = [
   SETTING_LAST_SESSION_ID,
   SETTING_REOPEN_LAST,
   SETTING_HIDDEN_MODELS,
+  SETTING_HIDDEN_MODELS_SEEN,
   SETTING_CONTEXT_LEARNINGS,
   SETTING_CHAT_IMAGES,
   SETTING_UNAVAILABLE_MODELS,
@@ -148,6 +150,9 @@ const readBootSettings = async ({
       }),
     };
   });
+  void get()
+    .followHiddenModelsCatalog()
+    .catch((error: unknown) => console.warn('following the model catalog failed', error));
   return stored;
 };
 

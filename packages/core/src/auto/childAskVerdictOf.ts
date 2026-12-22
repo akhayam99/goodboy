@@ -1,8 +1,11 @@
-import { JOBS, type AutoJobName } from './jobs';
+import { bashGrantMatches } from './bashGrantMatches';
+import type { AutoJobName } from './jobs';
+import { roleToolFlagsOf } from './roleToolFlags';
 
 export type ChildAskVerdict =
   | Readonly<{ kind: 'row'; fact: string }>
   | Readonly<{ kind: 'read'; fact: string }>
+  | Readonly<{ kind: 'bridge'; fact: string }>
   | Readonly<{ kind: 'card' }>;
 
 export type ChildAskVerdictParams = {
@@ -11,30 +14,6 @@ export type ChildAskVerdictParams = {
   readonly input: unknown;
   readonly mountRoots: ReadonlyArray<string>;
 };
-
-const HISTORY_ROW_VERBS: ReadonlySet<string> = new Set([
-  'add',
-  'commit',
-  'rebase',
-  'reset',
-  'cherry-pick',
-  'restore',
-  'switch',
-  'checkout',
-  'branch',
-  'revert',
-  'stash',
-  'merge',
-  'tag',
-  'worktree',
-  'reflog',
-  'update-ref',
-  'status',
-  'log',
-  'diff',
-  'show',
-  'rev-parse',
-]);
 
 const READ_TOOLS: ReadonlySet<string> = new Set(['Read', 'Grep', 'Glob']);
 
@@ -65,44 +44,29 @@ type CommandParams = {
   readonly command: string;
 };
 
-const gitVerbOf = ({ command }: CommandParams): string | null => {
-  if (COMPOUND_SHELL.test(command)) {
-    return null;
-  }
-  const words = command.trim().split(/\s+/);
-  if (words[0] !== 'git') {
-    return null;
-  }
-  let index = 1;
-  while (index < words.length) {
-    const word = words[index] ?? '';
-    if (word === '-C' || word === '-c') {
-      index += 2;
-      continue;
-    }
-    return word.startsWith('-') ? null : word;
-  }
-  return null;
-};
-
-const isForced = ({ command }: CommandParams): boolean =>
-  /(^|\s)(--force\S*|-f)(\s|$)/.test(command);
-
 type RowParams = {
   readonly job: AutoJobName | null;
   readonly command: string;
+  readonly mountRoots: ReadonlyArray<string>;
 };
 
-const isHistoryRowCovering = ({ job, command }: RowParams): boolean => {
-  if (job === null || JOBS[job].set !== 'history') {
+const isGrantedByRole = ({ job, command, mountRoots }: RowParams): boolean => {
+  if (job === null || COMPOUND_SHELL.test(command)) {
     return false;
   }
-  const verb = gitVerbOf({ command });
-  if (verb === null || !HISTORY_ROW_VERBS.has(verb)) {
+  const flags = roleToolFlagsOf({ role: job, mountRoots });
+  const text = command.trim();
+  if (!flags.isGrantOnly) {
     return false;
   }
-  return verb === 'worktree' || !isForced({ command });
+  const isDenied = flags.denied.some((grant) => bashGrantMatches({ grant, command: text }));
+  return !isDenied && flags.allowed.some((grant) => bashGrantMatches({ grant, command: text }));
 };
+
+const GRAPHQL_COMMAND = /^gh\s+api\s+graphql/;
+
+const BRIDGE_READ_FACT =
+  'gh api graphql is not run. Read the pull request, its checks and its review threads with `"$GOODBOY_BIN" query github pr`, `pr-checks` and `pr-comments`. Continue the agent.';
 
 type PathParams = {
   readonly path: string;
@@ -147,10 +111,13 @@ export const childAskVerdictOf = ({
 }: ChildAskVerdictParams): ChildAskVerdict => {
   if (toolName === 'Bash') {
     const command = textOfInput({ input, key: 'command' });
-    if (command !== null && isHistoryRowCovering({ job, command })) {
+    if (command !== null && GRAPHQL_COMMAND.test(command.trim())) {
+      return { kind: 'bridge', fact: BRIDGE_READ_FACT };
+    }
+    if (command !== null && isGrantedByRole({ job, command, mountRoots })) {
       return {
         kind: 'row',
-        fact: `The ${job ?? 'job'} row covers it, so it was not run: ${command}. Continue the agent.`,
+        fact: `The ${job ?? 'job'} grants cover it, so it was not run: ${command}. Continue the agent.`,
       };
     }
     return { kind: 'card' };

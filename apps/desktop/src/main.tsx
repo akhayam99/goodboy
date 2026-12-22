@@ -8,7 +8,6 @@ import {
   type ErrorReportRequest,
 } from '@goodboy/ui';
 import { App } from './App';
-import { CallChipWindow } from './features/calendar/chip/CallChipWindow';
 import { isCallChipWindow } from './features/calendar/chip/isCallChipWindow';
 import { installBackends } from './app/installBackends';
 import { ScrollerStyleProvider } from './shared/components/ScrollerStyleProvider';
@@ -48,6 +47,10 @@ const MockEntry =
       })
     : null;
 
+const CallChipWindow = lazy(async () => ({
+  default: (await import('./features/calendar/chip/CallChipWindow')).CallChipWindow,
+}));
+
 if (MockEntry === null) {
   schemaGate.close();
 }
@@ -61,7 +64,7 @@ const renderCrashReport = ({ error, componentStack }: ErrorReportRequest) => (
 );
 
 const container = document.getElementById('root');
-if (!container) {
+if (container === null) {
   throw new Error('root element not found');
 }
 
@@ -88,7 +91,13 @@ createRoot(container).render(
       >
         <CodeHighlighterContext.Provider value={APP_CODE_HIGHLIGHTER}>
           <ScrollerStyleProvider>
-            {isCallChipWindow() ? <CallChipWindow /> : appRoot}
+            {isCallChipWindow() ? (
+              <Suspense fallback={null}>
+                <CallChipWindow />
+              </Suspense>
+            ) : (
+              appRoot
+            )}
           </ScrollerStyleProvider>
         </CodeHighlighterContext.Provider>
       </RemoteImageLoaderProvider>

@@ -14,7 +14,16 @@ const actionOf = ({
   delegation,
   view = aView({ phase: 'waiting', delegations: [delegation] }),
 }: ActionParams) =>
-  nextActionOf({ view, delegation, card: delegationCardOf({ delegation, childAgent: null }) });
+  nextActionOf({
+    view,
+    delegation,
+    card: delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
+      delegation,
+      childAgent: null,
+    }),
+  });
 
 describe('nextActionOf', () => {
   it('names the primary after the role and keeps at most two alternatives with their roles', () => {

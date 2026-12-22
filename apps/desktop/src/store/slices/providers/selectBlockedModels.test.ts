@@ -8,11 +8,7 @@ import {
   type StoryStore,
 } from '../../storyHarness';
 import { selectBlockedModels } from './selectBlockedModels';
-import {
-  SETTING_UNAVAILABLE_MODELS,
-  UNAVAILABLE_MODEL_TTL_MS,
-  parseUnavailableModels,
-} from './unavailableModelsSetting';
+import { SETTING_UNAVAILABLE_MODELS, parseUnavailableModels } from './unavailableModelsSetting';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../storyHarness')).tauriCoreModuleMock(),
@@ -67,18 +63,18 @@ beforeEach(async () => {
 
 describe('the models routing must avoid', () => {
   it('holds the hidden models and the refused ones of the signed in account', () => {
-    expect(selectBlockedModels({ state: useAppStore.getState(), nowMs: NOW })).toEqual({
+    expect(selectBlockedModels({ state: useAppStore.getState() })).toEqual({
       anthropic: ['haiku-4.5', 'opus-5.5'],
     });
   });
 
-  it('forgets a refusal after seven days', () => {
-    const blocked = selectBlockedModels({
-      state: useAppStore.getState(),
-      nowMs: NOW + UNAVAILABLE_MODEL_TTL_MS,
+  it('keeps a refusal a month old while the account and the plan are the same', () => {
+    useAppStore.setState({
+      unavailableModels: [{ ...REFUSED_OPUS, checkedAt: NOW - 30 * 24 * 60 * 60 * 1000 }],
     });
+    const blocked = selectBlockedModels({ state: useAppStore.getState() });
 
-    expect(blocked).toEqual({ anthropic: ['haiku-4.5'] });
+    expect(blocked).toEqual({ anthropic: ['haiku-4.5', 'opus-5.5'] });
   });
 
   it('forgets a refusal when the account moves to another plan', () => {
@@ -86,7 +82,7 @@ describe('the models routing must avoid', () => {
       authResults: { anthropic: { state: 'connected', identity: ACCOUNT, plan: 'max' } },
     });
 
-    expect(selectBlockedModels({ state: useAppStore.getState(), nowMs: NOW })).toEqual({
+    expect(selectBlockedModels({ state: useAppStore.getState() })).toEqual({
       anthropic: ['haiku-4.5'],
     });
   });
@@ -96,7 +92,7 @@ describe('the models routing must avoid', () => {
       authResults: { anthropic: { state: 'connected', identity: ACCOUNT } },
     });
 
-    expect(selectBlockedModels({ state: useAppStore.getState(), nowMs: NOW })).toEqual({
+    expect(selectBlockedModels({ state: useAppStore.getState() })).toEqual({
       anthropic: ['haiku-4.5', 'opus-5.5'],
     });
   });
@@ -104,7 +100,7 @@ describe('the models routing must avoid', () => {
   it('ignores the refusals of another account', () => {
     useAppStore.setState({ providers: [{ ...claude, identity: 'ops@acme.test' }] });
 
-    expect(selectBlockedModels({ state: useAppStore.getState(), nowMs: NOW })).toEqual({
+    expect(selectBlockedModels({ state: useAppStore.getState() })).toEqual({
       anthropic: ['haiku-4.5'],
     });
   });

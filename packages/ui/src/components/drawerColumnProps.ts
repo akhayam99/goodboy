@@ -23,5 +23,6 @@ export type DrawerColumnProps = {
   readonly frame?: DrawerColumnFrame;
   readonly hasRightInset?: boolean;
   readonly isParked?: boolean;
+  readonly pageMinWidth?: number;
   readonly className?: string;
 };

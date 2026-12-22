@@ -43,7 +43,7 @@ describe('ModelsGroup', () => {
     expect(
       opus.getByRole('button', { name: 'Hidden in the picker 4.6' }).getAttribute('aria-pressed'),
     ).toBe('false');
-    expect(opus.getByRole('button', { name: '5.5' }).getAttribute('aria-pressed')).toBe('true');
+    expect(opus.getByRole('button', { name: '5.6' }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('shows every version with Show all and saves the choice for the app', () => {

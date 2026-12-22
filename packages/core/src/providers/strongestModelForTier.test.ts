@@ -7,7 +7,7 @@ describe('strongestModelForTier', () => {
   it('gives an implementer the strongest expensive model that is not thinker only', () => {
     expect(
       strongestModelForTier({ provider: 'anthropic', tier: 'expensive', wantsThinker: false })?.id,
-    ).toBe('opus-5.5');
+    ).toBe('opus-5.6');
   });
 
   it('gives a thinker the top of the same tier', () => {
@@ -19,7 +19,7 @@ describe('strongestModelForTier', () => {
   it('answers with the top of the requested tier, not the top of the catalogue', () => {
     expect(
       strongestModelForTier({ provider: 'anthropic', tier: 'mid', wantsThinker: false })?.id,
-    ).toBe('sonnet-5.5');
+    ).toBe('sonnet-5.6');
     expect(
       strongestModelForTier({ provider: 'anthropic', tier: 'cheap', wantsThinker: false })?.id,
     ).toBe('haiku-5.5');

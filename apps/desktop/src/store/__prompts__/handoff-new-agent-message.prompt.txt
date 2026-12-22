@@ -31,9 +31,9 @@ Omit the routing fields for an entry you cannot judge; a deterministic selection
 Codes: exp=exploration, pln=planning, imp=implementation, dbg=debugging, rev=review, tst=testing, wrt=writing, gen=general; lt=light, st=standard, hv=heavy, uk=unknown.
 A model marked unassessed has no reviewed routing profile, which is not a statement about how good it is.
 Prices are published rates per million tokens, input then output, and are absent when this build has no rate for that provider.
-anthropic/opus-5.5 efforts low,medium,high,xhigh,max unassessed ctx 1000k $4/$20
+anthropic/opus-5.6 efforts low,medium,high,xhigh,max unassessed ctx 1000k $4/$20
 anthropic/fable-5.2 efforts low,medium,high,xhigh,max unassessed ctx 1000k $8/$40
-anthropic/sonnet-5.5 efforts low,medium,high,xhigh,max unassessed ctx 1000k $2/$10
+anthropic/sonnet-5.6 efforts low,medium,high,xhigh,max unassessed ctx 1000k $2/$10
 anthropic/haiku-5.5 efforts low,medium,high,xhigh,max unassessed ctx 1000k $0.1/$0.5
 
 ## shared context (already loaded by orchestrator, do not re-derive)

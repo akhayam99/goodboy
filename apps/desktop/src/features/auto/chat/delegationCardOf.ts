@@ -37,6 +37,23 @@ export type DelegationCardModel = Readonly<{
 type StatusParams = {
   readonly delegation: AutoDelegation;
   readonly isReplaced: boolean;
+  readonly isLeadActive: boolean;
+};
+
+const RETRIED: DelegationStatus = {
+  state: 'retried',
+  word: autoChildWordOf({ state: 'retried' }),
+  tone: 'neutral',
+  isLive: false,
+  node: 'skipped',
+};
+
+const LEAD_HANDLING: DelegationStatus = {
+  state: 'leadHandling',
+  word: autoChildWordOf({ state: 'leadHandling' }),
+  tone: 'neutral',
+  isLive: false,
+  node: 'skipped',
 };
 
 const RETURNED: DelegationStatus = {
@@ -47,29 +64,48 @@ const RETURNED: DelegationStatus = {
   node: 'skipped',
 };
 
-const settledStatusOfDelegation = ({ delegation, isReplaced }: StatusParams): DelegationStatus => {
+const settledStatusOfDelegation = ({
+  delegation,
+  isReplaced,
+  isLeadActive,
+}: StatusParams): DelegationStatus => {
   const outcome = delegation.outcome ?? 'failed';
+  const state = autoSettledStateOf({ outcome, isReplaced, isLeadActive });
+  if (state === 'retried') {
+    return RETRIED;
+  }
+  if (state === 'leadHandling') {
+    return LEAD_HANDLING;
+  }
   if (outcome !== 'blocked') {
     return settledStatusOf({ outcome });
   }
-  return autoSettledStateOf({ outcome, isReplaced }) === 'done'
-    ? settledStatusOf({ outcome: 'completed' })
-    : RETURNED;
+  return state === 'done' ? settledStatusOf({ outcome: 'completed' }) : RETURNED;
+};
+
+type ResultParams = {
+  readonly delegation: AutoDelegation;
+  readonly isReplaced: boolean;
 };
 
 const resultOutcomeOf = ({
   delegation,
   isReplaced,
-}: StatusParams): AutoOutcome | null | undefined => {
+}: ResultParams): AutoOutcome | null | undefined => {
   if (delegation.outcome !== 'blocked') {
     return undefined;
   }
-  return autoSettledStateOf({ outcome: delegation.outcome, isReplaced }) === 'done'
+  return autoSettledStateOf({ outcome: delegation.outcome, isReplaced, isLeadActive: false }) ===
+    'done'
     ? 'completed'
     : null;
 };
 
-const delegationStatusOf = ({ delegation, isReplaced }: StatusParams): DelegationStatus => {
+const delegationStatusOf = ({
+  delegation,
+  isReplaced,
+  isLeadActive,
+}: StatusParams): DelegationStatus => {
   if (delegation.isStopping && delegation.state !== 'settled') {
     return { state: 'stopping', word: 'Stopping', tone: 'neutral', isLive: true };
   }
@@ -97,7 +133,7 @@ const delegationStatusOf = ({ delegation, isReplaced }: StatusParams): Delegatio
         node: 'question',
       };
     case 'settled':
-      return settledStatusOfDelegation({ delegation, isReplaced });
+      return settledStatusOfDelegation({ delegation, isReplaced, isLeadActive });
     default: {
       const exhaustive: never = delegation.state;
       return exhaustive;
@@ -121,13 +157,15 @@ const stepWordOf = ({ request }: StepParams): string | null =>
 type Params = {
   readonly delegation: AutoDelegation;
   readonly childAgent: Agent | null;
-  readonly isReplaced?: boolean;
+  readonly isReplaced: boolean;
+  readonly isLeadActive: boolean;
 };
 
 export const delegationCardOf = ({
   delegation,
   childAgent,
-  isReplaced = false,
+  isReplaced,
+  isLeadActive,
 }: Params): DelegationCardModel => {
   const role = parseAutoDelegationRole({ role: delegation.role });
   const kind: AgentKind = role === null ? 'generic' : kindForRole({ role });
@@ -135,7 +173,7 @@ export const delegationCardOf = ({
   const model = textField({ source: delegation.routing, key: 'model' });
   const effort = textField({ source: delegation.routing, key: 'effort' });
   const modelLine = modelLineOf({ provider, model, effort });
-  const status = delegationStatusOf({ delegation, isReplaced });
+  const status = delegationStatusOf({ delegation, isReplaced, isLeadActive });
   const decisionLine =
     textField({ source: delegation.routing, key: 'weight' }) === null
       ? null

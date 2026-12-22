@@ -192,7 +192,7 @@ describe('startWorkflowGeneration', () => {
       expect.objectContaining({
         deps: expect.objectContaining({
           providerId: 'anthropic',
-          model: 'sonnet-5.5',
+          model: 'sonnet-5.6',
         }),
       }),
     );
@@ -256,7 +256,7 @@ describe('startWorkflowGeneration', () => {
           expectedOutput: 'Review findings',
           routing: {
             provider: 'anthropic',
-            model: 'opus-5.5',
+            model: 'opus-5.6',
             effort: 'high',
             taskType: 'review',
             difficulty: 'standard',
@@ -394,7 +394,7 @@ describe('startWorkflowGeneration model metadata', () => {
       'Codes: exp=exploration, pln=planning, imp=implementation, dbg=debugging, rev=review, tst=testing, wrt=writing, gen=general; lt=light, st=standard, hv=heavy, uk=unknown.',
     );
     expect(prompt).toContain(
-      'anthropic/opus-5.5 efforts low,medium,high,xhigh,max unassessed ctx 1000k $4/$20',
+      'anthropic/opus-5.6 efforts low,medium,high,xhigh,max unassessed ctx 1000k $4/$20',
     );
     expect(prompt).toContain(
       'anthropic/fable-5.2 efforts low,medium,high,xhigh,max unassessed ctx 1000k $8/$40',

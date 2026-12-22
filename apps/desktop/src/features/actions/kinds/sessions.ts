@@ -79,6 +79,7 @@ export const SESSIONS_KIND: ObjectKindDefinition<SessionsActionTarget, SessionsF
       label: 'Copy titles',
       icon: Copy,
       group: 'copy',
+      placement: 'palette',
       when: () => true,
       run: ({ facts, env }) =>
         env.copyText({
@@ -91,6 +92,7 @@ export const SESSIONS_KIND: ObjectKindDefinition<SessionsActionTarget, SessionsF
       shortLabel: () => 'Mark as read',
       icon: MailOpen,
       group: 'act',
+      placement: 'palette',
       when: ({ facts }) => facts.unread.length > 0,
       run: ({ facts, env }) =>
         env.getState().markSessionsRead({ sessionIds: facts.unread.map((session) => session.id) }),
@@ -101,6 +103,7 @@ export const SESSIONS_KIND: ObjectKindDefinition<SessionsActionTarget, SessionsF
       shortLabel: () => 'Mark as unread',
       icon: Mail,
       group: 'act',
+      placement: 'palette',
       when: ({ facts }) => facts.markable.length > 0,
       run: async ({ facts, env }) => {
         for (const session of facts.markable) {

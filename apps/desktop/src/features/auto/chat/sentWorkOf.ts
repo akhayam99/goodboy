@@ -1,3 +1,5 @@
+import { isAutoInfrastructureReason } from '@goodboy/core/auto/infrastructure-reason';
+import type { AutoDelegation } from '@goodboy/db';
 import type { AgentId, Agent } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { delegationContinueOf } from '../delegationContinueOf';
@@ -19,11 +21,25 @@ export type SentWork = Readonly<{
   beforeMs: number;
 }>;
 
+type FailureParams = {
+  readonly delegation: AutoDelegation;
+};
+
+const isInfrastructureFailure = ({ delegation }: FailureParams): boolean =>
+  delegation.outcome === 'failed' && isAutoInfrastructureReason({ reason: delegation.reason });
+
 export const sentWorkOf = ({ view, agents }: Params): ReadonlyArray<SentWork> => {
   const places = displayPlacesOf({ delegations: view.delegations });
   return view.delegations.flatMap((delegation): ReadonlyArray<SentWork> => {
     const given = delegationContinueOf({ delegation });
     if (given === null || given.from !== 'auto') {
+      return [];
+    }
+    const continued = view.delegations.find((candidate) => candidate.id === delegation.retryOf);
+    if (
+      isInfrastructureFailure({ delegation }) ||
+      (continued !== undefined && isInfrastructureFailure({ delegation: continued }))
+    ) {
       return [];
     }
     const plain = plainTextOf({ text: given.text });
@@ -36,7 +52,12 @@ export const sentWorkOf = ({ view, agents }: Params): ReadonlyArray<SentWork> =>
       {
         key: `sent-work-${delegation.id}`,
         agentId: delegation.childAgentId,
-        name: delegationCardOf({ delegation, childAgent: agent }).roleLabel,
+        name: delegationCardOf({
+          isReplaced: false,
+          isLeadActive: false,
+          delegation,
+          childAgent: agent,
+        }).roleLabel,
         task,
         beforeMs: delegation.createdAt,
       },

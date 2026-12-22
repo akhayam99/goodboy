@@ -52,4 +52,36 @@ describe('sentWorkOf', () => {
       }),
     ).toEqual([]);
   });
+
+  it('says nothing when the attempt it continues failed on infrastructure', () => {
+    const failed = {
+      ...first,
+      state: 'settled' as const,
+      outcome: 'failed' as const,
+      reason: 'model_not_available',
+    };
+    const next = { ...continuedOf({ first: failed, from: 'auto' }), retryOf: failed.id };
+
+    expect(sentWorkOf({ view: aView({ delegations: [failed, next] }), agents })).toEqual([]);
+  });
+
+  it('keeps the line for a failure that is not infrastructure, with no code in it', () => {
+    const failed = {
+      ...first,
+      state: 'settled' as const,
+      outcome: 'failed' as const,
+      reason: 'no_closing_envelope',
+    };
+    const next = {
+      ...continuedOf({ first: failed, from: 'auto' }),
+      retryOf: failed.id,
+      request: {
+        task: 'x',
+        continueWith: { from: 'auto', text: 'Run it again (model_not_available) on ledger-core' },
+      },
+    };
+    const [work] = sentWorkOf({ view: aView({ delegations: [failed, next] }), agents });
+
+    expect(work?.task).toBe('Run it again on ledger-core');
+  });
 });

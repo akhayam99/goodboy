@@ -29,6 +29,8 @@ export const RESOLVE_FAILURE_CAUSES = [
   'capture_failed',
   'no_result',
   'needs_a_run',
+  'app_error',
+  'copy_missing',
 ] as const;
 export type ResolveFailureCause = (typeof RESOLVE_FAILURE_CAUSES)[number];
 export type ResolveThread = Readonly<{

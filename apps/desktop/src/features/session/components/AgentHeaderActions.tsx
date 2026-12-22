@@ -6,7 +6,6 @@ import { ArmedActionPopover } from '../../../shared/components/HeaderConfirm/Arm
 import type { ArmedAction } from '../../../shared/components/HeaderConfirm/armedAction';
 import { useActionEnv } from '../../actions/useActionEnv';
 import { useObjectActions } from '../../actions/useObjectActions';
-import { AGENT_HEADER_MENU_IDS } from './agentHeaderMenuIds';
 
 const STATE_BUTTONS = ['agent.close', 'agent.reopen'];
 const DELETE_ACTION = 'agent.delete';
@@ -68,7 +67,6 @@ export const AgentHeaderActions = ({
               viewing={viewing}
               size="control"
               omit={omit}
-              only={AGENT_HEADER_MENU_IDS}
               hideWhenEmpty={menuLead === undefined}
               lead={menuLead}
               onArm={({ action, run: runAction }) =>
