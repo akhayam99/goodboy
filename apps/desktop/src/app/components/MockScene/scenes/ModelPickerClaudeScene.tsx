@@ -30,13 +30,13 @@ export const ModelPickerClaudeScene = () => {
         <header className="flex flex-col gap-0.5">
           <h2 className="text-heading text-foreground">Claude, family then version</h2>
           <p className="text-meta text-muted-foreground">
-            Sonnet opens on 5.5, the newest version, next to 4.6 and 5
+            Sonnet opens on 5.6, the newest version, with older ones hidden
           </p>
         </header>
         <RoutingPicker
           connectedProviders={CONNECTED}
           provider="anthropic"
-          model="claude-sonnet-5-5"
+          model="claude-sonnet-5-6"
           effort={{ editable: true, value: 'medium' }}
           disabled={false}
           ariaLabel="Claude routing"

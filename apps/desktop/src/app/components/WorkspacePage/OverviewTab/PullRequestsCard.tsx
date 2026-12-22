@@ -38,6 +38,8 @@ export const PullRequestsCard = ({ pullRequests, onOpen, onOpenPullRequest }: Pr
             <OverviewRow
               key={request.sessionId}
               label={`Open ${request.title}`}
+              name={request.title}
+              openLabel="Open pull request"
               onOpen={() => onOpenPullRequest({ sessionId: request.sessionId })}
             >
               <CONCEPT_ICONS.pr size={ICON_SIZE.control} aria-hidden className="shrink-0" />
