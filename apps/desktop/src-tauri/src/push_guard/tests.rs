@@ -118,6 +118,16 @@ fn an_unknown_default_refuses_every_force_push_and_says_how_to_fix_it() {
 }
 
 #[test]
+fn a_known_base_is_enough_when_the_default_is_unknown() {
+    let f = fixture("known-base", false);
+    ok(&f.work, &["update-ref", "-d", "refs/remotes/origin/main"]);
+
+    assert!(lease_refusal(&f.work, "feature", &bases(&["origin/production"])).is_ok());
+    assert!(lease_refusal(&f.work, "production", &bases(&["origin/production"])).is_err());
+    assert!(lease_refusal(&f.work, "feature", &bases(&[" "])).is_err());
+}
+
+#[test]
 fn the_push_path_refuses_main_and_leaves_origin_untouched() {
     let f = fixture("push-main", true);
     let before = ok(&f.remote, &["rev-parse", "refs/heads/main"]);

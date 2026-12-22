@@ -62,7 +62,10 @@ pub(crate) fn lease_refusal(
         ));
     }
     let defaults = protected_defaults(cwd);
-    if defaults.is_empty() {
+    let is_base_known = base_branches
+        .iter()
+        .any(|base| !short_base(base).is_empty());
+    if defaults.is_empty() && !is_base_known {
         return Err(UNKNOWN_DEFAULT_REFUSAL.to_string());
     }
     if defaults

@@ -205,8 +205,9 @@ sent by the page). A plain push is never touched.
   it is missing, every one of `main`, `master`, `develop` and `trunk` that has a
   remote tracking ref counts as a default.
 - When no default can be told (no `origin/HEAD` and none of those names on
-  origin), every force push is refused with "run `git remote set-head origin
---auto` once". A plain push still works.
+  origin), the base branch of the mount is the one protected. With no base
+  either, a force push is refused with "run `git remote set-head origin --auto`
+  once". A plain push still works.
 - The bridge verb no longer sends a bare `--force-with-lease`. It needs a remote
   tracking ref (the branch was pushed before), reads origin with `ls-remote`,
   refuses when origin differs from that ref, and sends
