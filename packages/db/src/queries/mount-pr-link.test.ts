@@ -19,10 +19,10 @@ import {
 } from './mount-pr-link';
 import { insertSessionWorktree } from './session-worktree';
 
-const sessionId = 'session' as SessionId;
-const mountId = 'mount' as MountId;
-const projectId = 'ledger' as ProjectId;
-const at = (ms: number): IsoDateTime => new Date(ms).toISOString() as IsoDateTime;
+const sessionId = brandId<SessionId>({ value: 'session' });
+const mountId = brandId<MountId>({ value: 'mount' });
+const projectId = brandId<ProjectId>({ value: 'ledger' });
+const at = (ms: number): IsoDateTime => brandId<IsoDateTime>({ value: new Date(ms).toISOString() });
 
 const seed = async (): Promise<Database> => {
   const db = await makeMigratedTestDatabase();
@@ -138,7 +138,7 @@ describe('mount pull request merged head', () => {
 });
 
 describe('findWorkspacePullRequestLink', () => {
-  const workspaceId = 'workspace' as WorkspaceId;
+  const workspaceId = brandId<WorkspaceId>({ value: 'workspace' });
 
   it('finds the pull request by repository or project name, in its own workspace only', async () => {
     const db = await seed();
