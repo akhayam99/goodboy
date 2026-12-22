@@ -132,23 +132,26 @@ reason under the header, and a failure with Retry under the control.
 ### One run per target
 
 Runs live in the `action-runs` slice (`store/slices/action-runs/`), one per target.
-`actionRunKeyOf` names a pull request by session and mount and a diff by session and
-worktree, so the Branch header and every surface on that target share one busy mark,
-refuse a second press and show the same result, even after the starting surface
+`actionRunKeyOf` names a pull request by session and mount, a mount and its diff by one
+key per mount, and a session, an agent, a branch and a stored artifact by their ids, so
+the Branch header, the rail row and every other surface on that target share one busy
+mark, refuse a second press and show the same result, even after the starting surface
 unmounts.
 
 - Every mounted controls hook is a surface of its key. A settled run is dropped when
   the last surface unmounts and when its session is deleted; a failure that settles
   with no surface left is logged unread.
 - A pending run older than ten minutes resets when a surface mounts again.
-- Another kind keeps a run per hook instance, dropped on unmount.
+- A kind with no key keeps a run per hook instance, dropped on unmount.
+- A mark never flashes: `usePendingMark` draws nothing for the first 150 ms of a run, so a
+  fast action ends before any busy look appears.
 - A confirm that meets a run another surface started stays open.
 - The Branch overflow runs close and convert to draft through the same controls.
 
 ### Pending and done words
 
 - A button reads `pendingId` through `actionButtonStateOf`: busy, `pendingLabel`,
-  the elapsed seconds after three, disabled.
+  the elapsed seconds after three (`busyWordOf`, also used by `mountGitWorkOf`).
 - A mutating action defines `pendingLabel` and `doneLabel`. When it ends,
   `ActionRunLine` (under `ActionStatusLine`) shows the `doneLabel` sentence with a
   dismiss button until the next action; a run returning `'unchanged'` (a rebase that

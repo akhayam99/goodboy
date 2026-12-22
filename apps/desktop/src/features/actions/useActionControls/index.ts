@@ -5,6 +5,7 @@ import { selectActionRun } from '../../../store/slices/action-runs/selectActionR
 import type { Place } from '../../../store/slices/navigation/types';
 import { useNow } from '../../../shared/hooks/useNow';
 import { actionRunKeyOf } from '../actionRunKeyOf';
+import { usePendingMark } from '../usePendingMark';
 import { pendingSecondsOf } from '../pendingSecondsOf';
 import { useActionEnv } from '../useActionEnv';
 import { useObjectActions } from '../useObjectActions';
@@ -74,7 +75,9 @@ export const useActionControls = ({
   scopeKey = null,
 }: Params): ActionControls => {
   const instanceId = useId();
-  const sharedKey = target === null ? null : actionRunKeyOf({ target });
+  const sharedKey = useAppStore((state) =>
+    target === null ? null : actionRunKeyOf({ target, state }),
+  );
   const runKey = target === null ? null : (sharedKey ?? `instance:${instanceId}:${scopeKey ?? ''}`);
   const sessionId = target !== null && 'sessionId' in target ? target.sessionId : null;
   const hasRunSurface = useCallback(
@@ -85,6 +88,11 @@ export const useActionControls = ({
   const { actions, runWithOutcome } = useObjectActions({ target, env });
   const run = useActionRun({ key: runKey });
   const pending = run !== null && run.phase === 'pending' ? run : null;
+  const isMarked = usePendingMark({
+    startedAt: pending?.startedAt ?? null,
+    token: pending?.token ?? null,
+  });
+  const shown = isMarked ? pending : null;
   const now = useNow(1_000, pending !== null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
@@ -244,8 +252,8 @@ export const useActionControls = ({
     target,
     actions,
     inSlot,
-    pendingId: pending?.actionId ?? null,
-    pendingSeconds: pendingSecondsOf({ startedAt: pending?.startedAt ?? null, now }),
+    pendingId: shown?.actionId ?? null,
+    pendingSeconds: pendingSecondsOf({ startedAt: shown?.startedAt ?? null, now }),
     confirming,
     failure,
     outcome,

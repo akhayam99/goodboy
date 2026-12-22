@@ -1,4 +1,5 @@
 import type { HistoryRun } from '../../store/slices/history/types';
+import { busyWordOf } from '../actions/busyWordOf';
 import { pendingSecondsOf } from '../actions/pendingSecondsOf';
 import type { RebaseJob } from './rebaseJob';
 
@@ -28,15 +29,13 @@ export const mountGitWorkOf = ({ job, run, now }: Params): MountGitWork | null =
     return null;
   }
   const seconds = pendingSecondsOf({ startedAt: run.startedAt ?? null, now });
-  const detail = [job.progress, seconds === null ? null : `${seconds}s`]
-    .filter((part) => part !== null)
-    .join(' · ');
+  const busy = busyWordOf({ word: job.word, step: job.progress, seconds });
   return {
     word: job.word,
     step: job.progress,
     seconds,
-    detail: detail === '' ? null : detail,
-    label: detail === '' ? job.word : `${job.word} ${detail}`,
+    detail: busy.detail,
+    label: busy.label,
     canStop: run.agentId !== null && STOPPABLE_STATES.has(job.state),
   };
 };
