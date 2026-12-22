@@ -13,6 +13,7 @@ import { runTurn } from '../../../features/chat/turn';
 import { cursorMaxModeAdvisory } from '../../../shared/lib/cursorMaxModeAdvisory';
 import { applyAgentTurnState } from '../sessions/sessionMutators';
 import { toRelPath } from './turnHelpers';
+import { recordRenderLoop } from './recordRenderLoop';
 import { selectWritableMounts } from '../project-mounts/selectors';
 import { attachmentReadRoots } from './attachments/attachmentReadRoots';
 import { buildTurnReadRoots } from './turnWritableRoots';
@@ -329,6 +330,7 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       await applyEvent({ rawEvent });
     } catch (error) {
       console.warn('applying a stream event failed, the run keeps reading', error);
+      recordRenderLoop({ error, where: 'applying a stream event' });
     }
   }
   if (progress.streamFailure !== null) {

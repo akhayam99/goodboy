@@ -11,6 +11,7 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { CommandError } from '../../../shared/lib/invokeCommand';
 import { ALREADY_SENT_MESSAGE } from './handDelivery';
 import { appTurnError } from './appTurnError';
+import { recordRenderLoop } from './recordRenderLoop';
 import { settleMissingFolder, type MissingFolder } from './settleMissingFolder';
 import { cancelTurn } from '../../../features/chat/turn';
 import { invokeAgentList } from '../../../features/workflows/workflows';
@@ -114,6 +115,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   const isAppError = appTurnError.is({ error: err });
   if (isAppError) {
     console.warn('Goodboy hit an internal error during a turn', err);
+    recordRenderLoop({ error: err instanceof Error ? err.cause : err, where: 'settling a turn' });
     await cancelTurn(runId).catch((cancelError: unknown) =>
       console.warn('stopping the run after an internal error failed', cancelError),
     );

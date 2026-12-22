@@ -168,6 +168,7 @@ describe('sendTurn on sqlite: an app exception is not a provider failure', () =>
       })(),
     );
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    stubStoryInvoke({ workspaces_with_unread: [], log_render_crash: null });
     let hasThrown = false;
     const unsubscribe = useAppStore.subscribe((state, previous) => {
       if (!hasThrown && state.sessionTelemetry !== previous.sessionTelemetry) {
@@ -186,6 +187,13 @@ describe('sendTurn on sqlite: an app exception is not a provider failure', () =>
       expect.objectContaining({ message: 'Minified React error #185' }),
     );
     warn.mockRestore();
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith(
+      'log_render_crash',
+      expect.objectContaining({
+        message: 'Minified React error #185',
+        componentStack: 'caught by the turn pipeline while applying a stream event',
+      }),
+    );
 
     const runs = await providerRuns();
     expect(runs.map((run) => run.status_kind)).toEqual(['succeeded']);
