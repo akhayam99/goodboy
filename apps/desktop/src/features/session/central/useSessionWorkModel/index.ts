@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useEndedRunIds } from '../../hooks/useEndedRunIds';
+import { useEndedRunIds } from '../../../../shared/hooks/useEndedRunIds';
 import { useOpenStopMountIds } from '../../hooks/useOpenStopMountIds';
 import type { SessionWorktree } from '@goodboy/db';
 import type { Agent, AgentId, Session, SessionEvent, SessionId, TurnState } from '@goodboy/types';

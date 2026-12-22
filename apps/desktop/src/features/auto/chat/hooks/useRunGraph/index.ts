@@ -16,7 +16,7 @@ import { agentEventsOf } from '../../../graph/agentEventsOf';
 import type { RunGraphModel } from '../../../graph/runGraphTypes';
 import { runGraphOf } from '../../../graph/runGraphOf';
 import { descendantAgentsOf } from '../../../../session/descendantAgentsOf';
-import { useEndedRunIds } from '../../../../session/hooks/useEndedRunIds';
+import { useEndedRunIds } from '../../../../../shared/hooks/useEndedRunIds';
 
 type Params = {
   readonly sessionId: SessionId;

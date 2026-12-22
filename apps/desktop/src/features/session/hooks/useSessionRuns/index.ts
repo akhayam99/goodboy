@@ -16,7 +16,7 @@ import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import { autoRootsOf } from '../../../auto/autoRootsOf';
 import { sessionRunsOf, type SessionRun } from '../../sessionRunsOf';
 import { useRunRoutes } from '../useRunRoutes';
-import { useEndedRunIds } from '../useEndedRunIds';
+import { useEndedRunIds } from '../../../../shared/hooks/useEndedRunIds';
 import { useTouchedMountIds } from '../useTouchedMountIds';
 import { useLiveAgentTurns } from '../../../../shared/hooks/useLiveAgentTurns';
 

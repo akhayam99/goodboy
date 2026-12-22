@@ -14,7 +14,7 @@ import { branchBoardOf } from '../../../central/board/branchBoardOf';
 import { runningByRowIdOf } from '../../../central/board/runningByRowIdOf';
 import type { BranchBoard } from '../../../central/board/boardTypes';
 import { sessionKpisOf, type SessionKpis } from '../../../central/board/sessionKpisOf';
-import { useEndedRunIds } from '../../../hooks/useEndedRunIds';
+import { useEndedRunIds } from '../../../../../shared/hooks/useEndedRunIds';
 import { useTouchedMountIds } from '../../../hooks/useTouchedMountIds';
 import { placedAgentsOf } from '../../../placedAgentsOf';
 import { agentOwnSpendById } from '../../../../../shared/utils/agentOwnSpendById';
