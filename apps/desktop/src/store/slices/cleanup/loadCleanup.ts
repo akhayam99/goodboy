@@ -1,5 +1,5 @@
 import { listStorageSessionRefs, type StorageSessionRef } from '@goodboy/db';
-import { brandId, type SessionId } from '@goodboy/types';
+import { brandId, type MountId, type SessionId } from '@goodboy/types';
 import {
   scanCleanup,
   type CleanupCandidate,
@@ -9,6 +9,7 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { formatAge } from '../../../shared/utils/time/formatAge';
 import { settledMountIdsOf } from '../project-mounts/workRecord/settledMountIdsOf';
 import { isMountInUse } from '../branch-cleanup/mountInUse';
+import { leadHoldBlockOf } from '../storage/leadHoldBlockOf';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import type { SliceDeps } from '../../slice-types';
 import type { CleanupFileItem } from './types';
@@ -97,16 +98,41 @@ const fileItemOf = ({ candidate, refs, now }: FileParams): CleanupFileItem | nul
 type ScanRead = {
   readonly scan: CleanupScan;
   readonly refs: ReadonlyArray<StorageSessionRef>;
+  readonly freeMerged: ReadonlyArray<MergedMount>;
 };
 
-const readScan = async (): Promise<ScanRead> => {
+type MergedMount = {
+  readonly sessionId: SessionId;
+  readonly mountId: MountId;
+};
+
+type ReadParams = {
+  readonly get: SliceDeps['get'];
+};
+
+const readFreeMerged = async ({ get }: ReadParams): Promise<ReadonlyArray<MergedMount>> => {
+  const state = get();
+  const merged = state.sessions.flatMap((session) =>
+    settledMountIdsOf({ state, sessionId: session.id, isMergedOnly: true }).map((mountId) => ({
+      sessionId: session.id,
+      mountId,
+    })),
+  );
+  const blocks = await Promise.all(
+    merged.map((mount) => leadHoldBlockOf({ ...mount, isByHand: true })),
+  );
+  return merged.filter((_mount, index) => blocks[index] === null);
+};
+
+const readScan = async ({ get }: ReadParams): Promise<ScanRead> => {
   const scan = await scanCleanup();
   const scratchIds = scan.offered.flatMap((candidate) => {
     const id = scratchSessionOf({ candidate });
     return id === null ? [] : [id];
   });
   const refs = await listStorageSessionRefs({ db: tauriDatabase, sessionIds: scratchIds });
-  return { scan, refs };
+  const freeMerged = await readFreeMerged({ get });
+  return { scan, refs, freeMerged };
 };
 
 const LOAD_KEY = 'cleanup';
@@ -117,8 +143,8 @@ export const loadCleanup = ({ set, get }: SliceDeps) => {
     try {
       await latest.run({
         key: LOAD_KEY,
-        request: readScan,
-        apply: ({ scan, refs }) => {
+        request: () => readScan({ get }),
+        apply: ({ scan, refs, freeMerged }) => {
           const now = Date.now();
           const byId = new Map<string, StorageSessionRef>(refs.map((ref) => [ref.sessionId, ref]));
           const files = scan.offered.flatMap((candidate) => {
@@ -126,11 +152,12 @@ export const loadCleanup = ({ set, get }: SliceDeps) => {
             return item === null ? [] : [item];
           });
           const state = get();
-          const mergedMountIds = state.sessions.flatMap((session) =>
-            settledMountIdsOf({ state, sessionId: session.id, isMergedOnly: true }).filter(
-              (mountId) => !isMountInUse({ state, sessionId: session.id, mountId }),
-            ),
-          );
+          const mergedMountIds = freeMerged
+            .filter(
+              ({ sessionId, mountId }) =>
+                !isMountInUse({ state, sessionId, mountId, isByHand: true }),
+            )
+            .map(({ mountId }) => mountId);
           set({
             cleanupFiles: files,
             cleanupKept: scan.kept,

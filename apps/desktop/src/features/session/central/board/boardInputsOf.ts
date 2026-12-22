@@ -1,6 +1,8 @@
 import type { Agent, AgentId, OpenQuestion, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import { autoTreeWordOf } from '../../../auto/autoTreeWordOf';
+import { runMountIdsOf } from '../../runMountIdsOf';
+import { NO_TOUCHED_MOUNT_IDS, type TouchedMountIds } from '../../touchedMountIdsOf';
 import { agentStateOf } from '../../../workTreeModel/agentStateOf';
 import type { BoardAgent, BoardAsk, BoardLead } from './boardTypes';
 
@@ -12,6 +14,7 @@ type Params = {
   readonly ownSpendByAgentId: ReadonlyMap<AgentId, number>;
   readonly endedAgentIds: ReadonlySet<AgentId>;
   readonly now: number;
+  readonly touchedMountIds?: TouchedMountIds;
 };
 
 type BoardInputs = Readonly<{
@@ -47,6 +50,7 @@ export const boardInputsOf = ({
   ownSpendByAgentId,
   endedAgentIds,
   now,
+  touchedMountIds = NO_TOUCHED_MOUNT_IDS,
 }: Params): BoardInputs => {
   const live = agents.filter((agent) => agent.deletedAt === undefined);
   const agentById = new Map<AgentId, Agent>(live.map((agent) => [agent.id, agent]));
@@ -63,29 +67,6 @@ export const boardInputsOf = ({
     }
     return null;
   };
-  const leads = views.flatMap((view): ReadonlyArray<BoardLead> => {
-    const root = agentById.get(view.tree.rootAgentId);
-    if (root === undefined) {
-      return [];
-    }
-    const { lead, run } = autoTreeWordOf({
-      view,
-      rootTurn: rootTurns[root.id] ?? null,
-      isEnded: endedAgentIds.has(root.id),
-    });
-    const isFailed = lead.reason === 'failed' && run === 'needsYou';
-    return [
-      {
-        id: root.id,
-        primaryMountId: view.tree.primaryMountId ?? root.mountId ?? null,
-        spendUsd: ownSpendByAgentId.get(root.id) ?? 0,
-        elapsedMs: elapsedOf({ agent: root, now }),
-        isRunning: run === 'running',
-        isBlocked: run === 'needsYou' && !isFailed,
-        isFailed,
-      },
-    ];
-  });
   const boardAgents = live
     .filter((agent) => !rootIds.has(agent.id))
     .map((agent): BoardAgent => {
@@ -108,6 +89,36 @@ export const boardInputsOf = ({
         isFailed: run === 'needsYou' && agent.status === 'failed',
       };
     });
+  const leads = views.flatMap((view): ReadonlyArray<BoardLead> => {
+    const root = agentById.get(view.tree.rootAgentId);
+    if (root === undefined) {
+      return [];
+    }
+    const { lead, run } = autoTreeWordOf({
+      view,
+      rootTurn: rootTurns[root.id] ?? null,
+      isEnded: endedAgentIds.has(root.id),
+    });
+    const isFailed = lead.reason === 'failed' && run === 'needsYou';
+    return [
+      {
+        id: root.id,
+        mountIds: runMountIdsOf({
+          root: { id: root.id, mountId: root.mountId ?? null },
+          members: live
+            .filter((agent) => !rootIds.has(agent.id) && leadIdOf({ id: agent.id }) === root.id)
+            .map((agent) => ({ id: agent.id, mountId: agent.mountId ?? null })),
+          delegations: view.delegations,
+          touchedMountIds,
+        }),
+        spendUsd: ownSpendByAgentId.get(root.id) ?? 0,
+        elapsedMs: elapsedOf({ agent: root, now }),
+        isRunning: run === 'running',
+        isBlocked: run === 'needsYou' && !isFailed,
+        isFailed,
+      },
+    ];
+  });
   const asks = questions
     .filter((question) => question.status === 'open')
     .map((question): BoardAsk => {

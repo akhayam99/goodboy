@@ -33,10 +33,6 @@ type LeadParams = {
 const leadMountsOf = ({ autoViews, mounts }: LeadParams): ReadonlyMap<string, MountId> => {
   const leadMounts = new Map<string, MountId>();
   for (const view of autoViews) {
-    const root = knownMountIdOf({ value: view.tree.primaryMountId, mounts });
-    if (root !== null) {
-      leadMounts.set(view.tree.rootAgentId, root);
-    }
     for (const delegation of view.delegations) {
       const child = knownMountIdOf({ value: delegationMountIdOf({ delegation }), mounts });
       if (child !== null) {

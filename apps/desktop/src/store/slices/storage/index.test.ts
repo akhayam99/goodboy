@@ -14,6 +14,9 @@ import type { StorageFolder, StorageRemovalSummary, StorageRestoreTarget } from 
 
 const {
   listArchivedSessionRefs,
+  listAutoTreesOfSession,
+  listAutoDelegations,
+  readAutoTreeRootMountId,
   deleteTurnEventsForSessions,
   vacuumDatabase,
   updateSessionMountLifecycle,
@@ -27,6 +30,9 @@ const {
 } = vi.hoisted(() => ({
   operations: new Map<string, MountOperation>(),
   listArchivedSessionRefs: vi.fn(),
+  listAutoTreesOfSession: vi.fn<() => Promise<ReadonlyArray<unknown>>>(async () => []),
+  listAutoDelegations: vi.fn<() => Promise<ReadonlyArray<unknown>>>(async () => []),
+  readAutoTreeRootMountId: vi.fn<() => Promise<string | null | undefined>>(async () => null),
   deleteTurnEventsForSessions: vi.fn(),
   vacuumDatabase: vi.fn(),
   updateSessionMountLifecycle: vi.fn(),
@@ -44,6 +50,9 @@ const {
 vi.mock('@goodboy/db', async () =>
   (await import('../../../test/dbMock')).createDbMock({
     listArchivedSessionRefs,
+    listAutoTreesOfSession,
+    listAutoDelegations,
+    readAutoTreeRootMountId,
     deleteTurnEventsForSessions,
     updateSessionMountLifecycle,
     deleteWorktreeLedgerEntries,
@@ -210,6 +219,8 @@ const wire = (harness: Harness) => {
 beforeEach(() => {
   vi.clearAllMocks();
   operations.clear();
+  listAutoTreesOfSession.mockResolvedValue([]);
+  listAutoDelegations.mockResolvedValue([]);
   listArchivedSessionRefs.mockResolvedValue([
     { sessionId: ARCHIVED_SESSION, workspaceId: 'workspace-1' },
   ]);
@@ -474,6 +485,49 @@ describe('removeStorageFolders', () => {
     });
 
     expect(summary.kept.map((outcome) => outcome.kind)).toEqual(['failed', 'kept']);
+    expect(removeWorktreeChecked).not.toHaveBeenCalled();
+  });
+
+  it('keeps a folder a live Lead worked in between two delegations and removes nothing', async () => {
+    listAutoTreesOfSession.mockResolvedValue([
+      {
+        id: 'tree-1',
+        rootAgentId: 'agent-lead',
+        phase: 'waiting',
+        stopState: 'none',
+        generation: 1,
+      },
+    ]);
+    listAutoDelegations.mockResolvedValue([
+      { generation: 1, target: { mountId: 'wt-archived' }, state: 'settled', settledAt: 1 },
+    ]);
+    const harness = makeHarness([folder({})]);
+    const { set, get } = wire(harness);
+
+    const summary = await removeStorageFolders(
+      set,
+      get,
+    )({ paths: [folder({}).path], mode: 'safe' });
+
+    expect(summary.removed).toBe(0);
+    expect(summary.kept).toEqual([
+      expect.objectContaining({ kind: 'kept', message: 'A Lead is working on it, so it stayed' }),
+    ]);
+    expect(removeWorktreeChecked).not.toHaveBeenCalled();
+    expect(updateSessionMountLifecycle).not.toHaveBeenCalled();
+  });
+
+  it('keeps every folder when the Lead state cannot be read', async () => {
+    listAutoTreesOfSession.mockRejectedValue(new Error('database is locked'));
+    const harness = makeHarness([folder({})]);
+    const { set, get } = wire(harness);
+
+    const summary = await removeStorageFolders(
+      set,
+      get,
+    )({ paths: [folder({}).path], mode: 'safe' });
+
+    expect(summary.removed).toBe(0);
     expect(removeWorktreeChecked).not.toHaveBeenCalled();
   });
 

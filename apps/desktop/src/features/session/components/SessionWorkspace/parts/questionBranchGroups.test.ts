@@ -121,6 +121,31 @@ describe('questionBranchGroupsOf', () => {
     );
   });
 
+  it('draws a question of an orchestrator on its own branch only', () => {
+    const own = anAgent({
+      sessionId: SESSION,
+      name: 'Orchestrator',
+      branch: 'fix/duplicate-credit',
+      projectId: PAYMENTS.id,
+    });
+    const onRetry = anAgent({ sessionId: SESSION, parentAgentId: own.id, mountId: RETRY.id });
+    const agents = [own, onRetry];
+    const groups = questionBranchGroupsOf({
+      model: buildQuestionsLens({
+        open: [questionOf({ id: 'own', askerId: own.id })],
+        answered: [],
+        agents,
+        staged: [],
+      }),
+      agents,
+      sessionMounts: [DUP, RETRY],
+      projects: PROJECTS,
+      mounts: MOUNT_ROWS,
+    });
+
+    expect(groups.map((group) => group.key)).toEqual([`mount:${DUP.id}`]);
+  });
+
   it('counts a replicated question once in the branch count of the lens', () => {
     const groups = groupsOf({ open: [questionOf({ id: 'shared', askerId: LEAD.id })] });
 

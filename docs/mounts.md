@@ -478,9 +478,13 @@ the Trash (`worktree_cleanup_trash`), and Undo moves both back and registers
 the worktree again (`worktree_cleanup_restore`). A proposal settles when its
 worktree is removed (`settleMountCleanup`). The list never offers a worktree
 that has unpushed commits, changes, an open terminal, a running process or an
-agent still using it (`isMountInUse`, shared with Delete local branch: a tree
-that is not finished or stopped keeps its primary mount and the mounts of its
-delegations, so an agent that can still be continued counts); a worktree in use
+agent still using it (`isMountInUse`, shared with Delete local branch). A live
+Lead holds the folder it works in and every folder a child of its current
+generation worked on, settled or not, also with no primary mount; a Lead that
+only talked holds nothing. The primary mount is never read. The hold is read
+again from the database right before a folder moves or goes, after a merge too
+(`leadHoldBlockOf`, `readHeldMountIds`); state that cannot be read keeps the
+folder. A worktree in use
 is offered only once its pull request is merged. Unmount keeps its own removal,
 since it is the act itself. `Not now` hides the row with Undo
 (the proposal stays pending, keyed by its request ids). Paths that

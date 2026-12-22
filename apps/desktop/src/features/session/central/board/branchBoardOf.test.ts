@@ -101,9 +101,9 @@ const agentOf = (
   isFailed: false,
 });
 
-const leadOf = (id: string, primaryMountId: string | null, spendUsd = 2): BoardLead => ({
+const leadOf = (id: string, mountIds: ReadonlyArray<string>, spendUsd = 2): BoardLead => ({
   id,
-  primaryMountId,
+  mountIds,
   spendUsd,
   elapsedMs: 500,
   isRunning: false,
@@ -213,7 +213,7 @@ describe('branchBoardOf', () => {
     const board = boardOf({
       branches: [branchOf('a'), branchOf('b')],
       agents: [agentOf('g1', 'a'), agentOf('g2', 'b')],
-      leads: [leadOf('lead-1', 'a')],
+      leads: [leadOf('lead-1', ['a'])],
     });
     expect(board.rows.filter((row) => row.leadIds.includes('lead-1'))).toHaveLength(2);
     expect(sessionKpisOf({ board }).leadCount).toBe(1);
@@ -223,7 +223,7 @@ describe('branchBoardOf', () => {
     const board = boardOf({
       branches: [branchOf('a'), branchOf('b')],
       asks: [askOf('q1', 'a'), askOf('q1', 'a')],
-      leads: [leadOf('lead-1', 'a')],
+      leads: [leadOf('lead-1', ['a'])],
     });
     expect(sessionKpisOf({ board }).needsYou.askCount).toBe(1);
   });
@@ -295,7 +295,7 @@ describe('branchBoardOf', () => {
     const board = boardOf({
       branches: [branchOf('a', { state: 'merged' }), branchOf('b', { state: 'merged' })],
       agents: [agentOf('g1', null, 2)],
-      leads: [leadOf('lead-2', null, 1)],
+      leads: [leadOf('lead-2', [], 1)],
     });
     const kpis = sessionKpisOf({ board });
     expect(board.rows.map((row) => row.id)).toEqual(['a', 'b']);
@@ -315,7 +315,7 @@ describe('branchBoardOf', () => {
   });
 
   it('keeps the row for a failed Lead with no branch', () => {
-    const failed = { ...leadOf('lead-2', null), isFailed: true };
+    const failed = { ...leadOf('lead-2', []), isFailed: true };
     const board = boardOf({ branches: [branchOf('a')], leads: [failed] });
     expect(board.rows.map((row) => row.id)).toEqual(['a', 'no-branch']);
   });
@@ -335,7 +335,7 @@ describe('sessionKpisOf', () => {
         ],
         asks: [askOf('q1', 'a'), askOf('q2', 'a'), askOf('q3', null)],
         agents: [agentOf('g1', 'a', 1.5), agentOf('g2', 'b', 2.25), agentOf('g3', 'gone', 0.5)],
-        leads: [leadOf('lead-1', 'a', 3), leadOf('lead-2', null, 1)],
+        leads: [leadOf('lead-1', ['a'], 3), leadOf('lead-2', [], 1)],
       },
     },
     {
@@ -343,7 +343,7 @@ describe('sessionKpisOf', () => {
       inputs: {
         branches: [branchOf('a', { state: 'merged' }), branchOf('b', { state: 'merged' })],
         agents: [agentOf('g1', 'a', 4)],
-        leads: [leadOf('lead-1', 'b', 1)],
+        leads: [leadOf('lead-1', ['b'], 1)],
       },
     },
   ];
@@ -370,11 +370,11 @@ describe('sessionKpisOf', () => {
     );
   });
 
-  it('puts the Lead turns on its primary branch and each agent on its own', () => {
+  it('puts the Lead turns on its one branch and each agent on its own', () => {
     const board = boardOf({
       branches: [branchOf('a'), branchOf('b')],
       agents: [agentOf('g1', 'b', 1)],
-      leads: [leadOf('lead-1', 'a', 3)],
+      leads: [leadOf('lead-1', ['a'], 3)],
     });
     expect(board.rows.find((row) => row.id === 'a')?.spendUsd).toBe(3);
     expect(board.rows.find((row) => row.id === 'b')?.spendUsd).toBe(1);
@@ -400,7 +400,7 @@ describe('sessionKpisOf', () => {
   });
 
   it('shows a running Lead with no children as running on its branch, counted as a Lead', () => {
-    const leads = [{ ...leadOf('lead-1', 'a'), isRunning: true }];
+    const leads = [{ ...leadOf('lead-1', ['a']), isRunning: true }];
     const board = boardOf({ branches: [branchOf('a'), branchOf('b')], leads });
     const kpis = sessionKpisOf({ board });
 
@@ -414,7 +414,7 @@ describe('sessionKpisOf', () => {
   it('puts a failed Lead in the attention of its branch', () => {
     const board = boardOf({
       branches: [branchOf('a'), branchOf('b')],
-      leads: [{ ...leadOf('lead-1', 'a'), isFailed: true }],
+      leads: [{ ...leadOf('lead-1', ['a']), isFailed: true }],
     });
     const a = board.rows.find((row) => row.id === 'a');
 
@@ -427,5 +427,64 @@ describe('sessionKpisOf', () => {
     const board = boardOf({ branches: [branchOf('a'), branchOf('b', { state: 'merged' })] });
     const kpis = sessionKpisOf({ board });
     expect(kpis.branches).toEqual({ merged: 1, total: 2 });
+  });
+});
+
+describe('a Lead that worked on several branches', () => {
+  const branches = [branchOf('a'), branchOf('b')];
+
+  it('sits on every row it worked on and is one Lead', () => {
+    const lead = { ...leadOf('lead-1', ['a', 'b'], 4), isRunning: true };
+    const board = boardOf({
+      branches,
+      agents: [agentOf('g1', 'a'), agentOf('g2', 'b')],
+      leads: [lead],
+    });
+
+    expect(board.rows.map((row) => row.leadIds)).toEqual([['lead-1'], ['lead-1']]);
+    expect(sessionKpisOf({ board }).leadCount).toBe(1);
+    expect(runningByRowIdOf({ rows: board.rows, agents: [], leads: [lead] })).toEqual(
+      new Map([
+        ['a', 1],
+        ['b', 1],
+      ]),
+    );
+  });
+
+  it('keeps its own spend and time off the rows so rows plus the settled line sum to the total', () => {
+    const agents = [agentOf('g1', 'a', 1), agentOf('g2', 'b', 2)];
+    const board = boardOf({ branches, agents, leads: [leadOf('lead-1', ['a', 'b'], 4)] });
+    const kpis = sessionKpisOf({ board });
+
+    expect(board.rows.find((row) => row.id === 'a')?.spendUsd).toBe(1);
+    expect(board.rows.find((row) => row.id === 'b')?.spendUsd).toBe(2);
+    expect(board.settled.spendUsd).toBe(4);
+    expect(kpis.spendUsd).toBeCloseTo(7);
+    expect(kpis.elapsedMs).toBe(2500);
+    expect(board.rows.reduce((sum, row) => sum + row.elapsedMs, board.settled.elapsedMs)).toBe(
+      2500,
+    );
+  });
+
+  it('files the Lead on the child row, not under no branch, when the project came late', () => {
+    const board = boardOf({
+      branches,
+      agents: [agentOf('g1', 'b')],
+      leads: [leadOf('lead-1', ['b'], 3)],
+    });
+
+    expect(board.rows.map((row) => row.id)).toEqual(['a', 'b']);
+    expect(board.rows.find((row) => row.id === 'b')?.spendUsd).toBe(4);
+    expect(board.settled.spendUsd).toBe(0);
+  });
+
+  it('keeps a Lead whose branch was removed under no branch', () => {
+    const board = boardOf({
+      branches,
+      agents: [],
+      leads: [{ ...leadOf('lead-1', ['gone'], 3), isRunning: true }],
+    });
+
+    expect(board.rows.find((row) => row.id === 'no-branch')?.leadIds).toEqual(['lead-1']);
   });
 });
