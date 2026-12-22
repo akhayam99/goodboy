@@ -22,11 +22,13 @@ export const useSessionSignal = ({ session, isArchived }: Params): BoardSignal =
   const mergeRequest = useAppStore((s) => gitlabSessionOf({ state: s, sessionId: id })?.mr ?? null);
   const prFetchState = useSessionPrFetchState(id);
   const requestHost = useSessionRequestHost({ sessionId: id });
-  const runningCount = useAppStore(
-    (s) =>
-      cachedSessionRunStatesOf({ state: s, sessionId: id }).filter(
-        (entry) => entry.run === 'running',
-      ).length,
+  const isRunning = info.isRunning === true;
+  const runningCount = useAppStore((s) =>
+    isRunning
+      ? cachedSessionRunStatesOf({ state: s, sessionId: id }).filter(
+          (entry) => entry.run === 'running',
+        ).length
+      : 0,
   );
   return boardSignalOf({
     info,
