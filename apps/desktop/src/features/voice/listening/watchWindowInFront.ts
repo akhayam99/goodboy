@@ -21,13 +21,13 @@ export const watchWindowInFront = ({ onChange }: Params): (() => void) => {
       window.removeEventListener('blur', onBlur);
     };
   }
-  const watching = getCurrentWindow().onFocusChanged(({ payload: isInFront }) =>
-    onChange({ isInFront }),
-  );
-  watching.catch((error: unknown) =>
-    console.warn(`window focus watch failed: ${formatError(error)}`),
-  );
+  const watching = getCurrentWindow()
+    .onFocusChanged(({ payload: isInFront }) => onChange({ isInFront }))
+    .catch((error: unknown) => {
+      console.warn(`window focus watch failed: ${formatError(error)}`);
+      return null;
+    });
   return () => {
-    void watching.then((stop) => stop()).catch(() => undefined);
+    void watching.then((stop) => stop?.());
   };
 };
