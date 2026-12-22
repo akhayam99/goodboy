@@ -12,6 +12,7 @@ import {
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { ActionListOf, ActionMenuBehavior, ActionViewing, ObjectTarget } from '../../types';
 import type { OnArm } from '../../../../shared/components/HeaderConfirm/armedAction';
+import { useObjectRun } from '../../useObjectRun';
 import { ObjectOverflowList } from './ObjectOverflowList';
 
 const NO_OMISSIONS: ReadonlyArray<string> = [];
@@ -69,6 +70,7 @@ export const ObjectOverflowTrigger = ({
   isHeld,
 }: ObjectOverflowTriggerProps) => {
   const panelEntries = useDockPanelMenuClaim();
+  const isBusy = useObjectRun({ target }) !== null;
   const dropdown = useDropdown({
     disabled,
     side,
@@ -89,6 +91,7 @@ export const ObjectOverflowTrigger = ({
           isOpen={dropdown.open}
           size={size}
           disabled={disabled}
+          isBusy={isBusy}
           className={triggerClassName}
           onClick={(event) => {
             event.stopPropagation();

@@ -52,6 +52,7 @@ export type MenuItemEntry = {
   readonly blockedReason?: string | null;
   readonly isDestructive?: boolean;
   readonly isDisabled?: boolean;
+  readonly isBusy?: boolean;
   readonly shouldStayOpen?: boolean;
   readonly confirm?: MenuConfirm | null;
   readonly choices?: ReadonlyArray<MenuChoice> | null;

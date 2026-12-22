@@ -147,9 +147,15 @@ unmounts.
   `bound.run`, and `claimedRunOf` claims the object's key there for an action that
   defines `pendingLabel`. A caller that already holds the run (`useActionControls`
   sets `isRunClaimed` on its env) is not claimed twice. A second action on a held
-  object returns `unchanged` and does not run. A failure stays on the run while a
-  surface of the key is drawn, and is thrown back to the caller (the menu toast) when
-  none is.
+  object returns `unchanged` and does not run. A failure never stays on a
+  claimed run: it is thrown back to the caller, so the menu says it in its toast where
+  the action started, whether or not another surface of the key is drawn.
+- The wait is drawn where the press happened: the row of the menu reads busy with the
+  pending word (`toMenuEntries` takes `busy` from `useObjectRun`, and an action's own
+  `isBusy` fact counts too), the `⋯` trigger (`ObjectOverflowTrigger`, `BranchOverflow`)
+  takes `isBusy`, the rail row shows a `working` chip, and `ActionStatusLine` says the
+  pending word with the seconds when the running action sits in the menu slot, in the
+  session header too. The Branch `⋯` runs every row through `controls.trigger`.
 - A mark never flashes: `usePendingMark` draws nothing for the first 150 ms of a run, so a
   fast action ends before any busy look appears.
 - A confirm that meets a run another surface started stays open.

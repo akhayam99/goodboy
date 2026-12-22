@@ -4,7 +4,13 @@ import type { ClaimActionRunParams } from './types';
 let nextToken = 0;
 
 export const claimActionRun = ({ set, get }: SliceDeps) => {
-  return ({ key, sessionId = null, actionId, choice }: ClaimActionRunParams): number | null => {
+  return ({
+    key,
+    sessionId = null,
+    actionId,
+    choice,
+    word = null,
+  }: ClaimActionRunParams): number | null => {
     if (get().actionRuns[key]?.phase === 'pending') {
       return null;
     }
@@ -18,6 +24,7 @@ export const claimActionRun = ({ set, get }: SliceDeps) => {
           sessionId,
           actionId,
           choice,
+          word,
           phase: 'pending',
           message: null,
           error: null,

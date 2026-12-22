@@ -9,7 +9,7 @@ vi.mock('@tauri-apps/api/event', () => ({
 }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Ellipsis } from '@goodboy/ui/icons';
 import { findGlyph } from '@goodboy/ui/icons/testing/findGlyph';
 import {
@@ -50,6 +50,29 @@ afterEach(cleanup);
 const TARGET: ObjectTarget = { kind: 'agent', sessionId: SESSION, agentId: AGENT };
 
 describe('ObjectOverflowMenu', () => {
+  it('shows its trigger busy once a run of the object waits, never for a fast one', async () => {
+    const key = `agent:${SESSION}:${AGENT}`;
+    render(<ObjectOverflowMenu target={TARGET} label="More actions" />);
+    const trigger = screen.getByRole('button', { name: 'More actions' });
+    expect(trigger.getAttribute('aria-busy')).toBeNull();
+
+    let token: number | null = null;
+    act(() => {
+      token = useAppStore
+        .getState()
+        .claimActionRun({ key, actionId: 'agent.close', choice: null, word: 'Closing…' });
+    });
+    expect(trigger.getAttribute('aria-busy')).toBeNull();
+    await waitFor(() => expect(trigger.getAttribute('aria-busy')).toBe('true'));
+
+    act(() => {
+      if (token !== null) {
+        useAppStore.getState().finishActionRun({ key, token, result: { kind: 'silent' } });
+      }
+    });
+    await waitFor(() => expect(trigger.getAttribute('aria-busy')).toBeNull());
+  });
+
   it('says More actions in its tooltip, and what a row adds when it is given', () => {
     const { rerender } = render(<ObjectOverflowMenu target={TARGET} label="Actions for agent" />);
     expect(

@@ -4,6 +4,7 @@ import { keepRowFocus } from '../../keepRowFocus';
 import { useActionEnv } from '../../useActionEnv';
 import { useObjectActions } from '../../useObjectActions';
 import { toMenuEntries } from '../../toMenuEntries';
+import { useObjectRun } from '../../useObjectRun';
 import type { ActionListOf, ActionMenuBehavior, ActionViewing, ObjectTarget } from '../../types';
 import type { OnArm } from '../../../../shared/components/HeaderConfirm/armedAction';
 import { readingEntriesOf } from './readingEntriesOf';
@@ -56,6 +57,7 @@ export const ObjectOverflowList = ({
   );
   const env = useMemo(() => ({ ...base, showToast: rowFocus.showToast }), [base, rowFocus]);
   const { actions, reading, run: runAction } = useObjectActions({ target, env });
+  const busy = useObjectRun({ target });
   const run = useCallback(
     async (params: RunParams) => {
       if (track === undefined) {
@@ -77,7 +79,7 @@ export const ObjectOverflowList = ({
   const entries = useMemo((): ReadonlyArray<MenuEntry> => {
     const visible = visibleActionsOf({ actions, omit, only, relabel, onlyOf });
     const drawn = [
-      ...toMenuEntries({ actions: visible, env, run, onPreview, pool: actions }),
+      ...toMenuEntries({ actions: visible, env, run, onPreview, pool: actions, busy }),
       ...readingEntriesOf({ reading, omit, only }),
     ];
     const base =
@@ -115,6 +117,20 @@ export const ObjectOverflowList = ({
         onSelect: () => onArm({ action, run: () => run({ actionId: action.id }) }),
       };
     });
-  }, [actions, env, isHeld, omit, onArm, onPreview, only, onlyOf, reading, relabel, run, trailing]);
+  }, [
+    actions,
+    busy,
+    env,
+    isHeld,
+    omit,
+    onArm,
+    onPreview,
+    only,
+    onlyOf,
+    reading,
+    relabel,
+    run,
+    trailing,
+  ]);
   return <MenuList label={label} entries={entries} onClose={onClose} />;
 };

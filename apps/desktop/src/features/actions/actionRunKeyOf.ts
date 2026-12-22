@@ -1,5 +1,6 @@
 import { selectMountForPath } from '../../store/slices/project-mounts/selectors';
 import type { AppStore } from '../../store/store';
+import { mountRunKeyOf } from './mountRunKeyOf';
 import type { ObjectTarget } from './types';
 
 type Params = {
@@ -7,20 +8,12 @@ type Params = {
   readonly state: AppStore;
 };
 
-type MountKeyParams = {
-  readonly sessionId: string;
-  readonly mountId: string;
-};
-
-const mountKeyOf = ({ sessionId, mountId }: MountKeyParams): string =>
-  `mount:${sessionId}:${mountId}`;
-
 export const actionRunKeyOf = ({ target, state }: Params): string | null => {
   if (target.kind === 'pullRequest') {
     return `pullRequest:${target.sessionId}:${target.mountId ?? ''}`;
   }
   if (target.kind === 'mount') {
-    return mountKeyOf({ sessionId: target.sessionId, mountId: target.mountId });
+    return mountRunKeyOf({ sessionId: target.sessionId, mountId: target.mountId });
   }
   if (target.kind === 'diff') {
     const mount = selectMountForPath({
@@ -30,7 +23,7 @@ export const actionRunKeyOf = ({ target, state }: Params): string | null => {
     });
     return mount?.mountId === undefined
       ? `diff:${target.sessionId}:${target.worktreePath}`
-      : mountKeyOf({ sessionId: target.sessionId, mountId: mount.mountId });
+      : mountRunKeyOf({ sessionId: target.sessionId, mountId: mount.mountId });
   }
   if (target.kind === 'session') {
     return `session:${target.sessionId}`;
@@ -40,6 +33,9 @@ export const actionRunKeyOf = ({ target, state }: Params): string | null => {
   }
   if (target.kind === 'branch') {
     return `branch:${target.facts.name}`;
+  }
+  if (target.kind === 'reviewComment') {
+    return `reviewComment:${target.sessionId}:${target.threadId}`;
   }
   if (target.kind === 'artifact' && target.subject.kind === 'stored') {
     return `artifact:${target.sessionId}:${target.subject.artifactId}`;

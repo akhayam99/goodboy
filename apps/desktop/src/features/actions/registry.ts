@@ -75,7 +75,7 @@ type RunActionParams = {
   readonly choice?: string | null;
 };
 
-type MutatingParams = {
+type PendingWordParams = {
   readonly actionId: string;
 };
 
@@ -88,7 +88,7 @@ export type BoundObject = {
   readonly facts: object;
   readonly reads: FactReads;
   readonly readingOf: (params: ExpiryParams) => ReadonlyArray<ReadingAction>;
-  readonly isMutating: (params: MutatingParams) => boolean;
+  readonly pendingWordOf: (params: PendingWordParams) => string | null;
   readonly resolve: (
     params?: ExpiryParams & {
       readonly viewing?: ActionViewing | null;
@@ -130,8 +130,8 @@ const bind = <T, F extends object>({
     noun: definition.noun,
     facts,
     reads,
-    isMutating: ({ actionId }) =>
-      definitions.find((candidate) => candidate.id === actionId)?.pendingLabel !== undefined,
+    pendingWordOf: ({ actionId }) =>
+      definitions.find((candidate) => candidate.id === actionId)?.pendingLabel?.({ facts }) ?? null,
     readingOf: ({ isExpired = false }) =>
       readingActionsOf({ definitions, reads: isExpired ? expiredReadsOf({ reads }) : reads }),
     resolve: ({ viewing = null, isExpired = false, isForRun = false } = {}) => {

@@ -4,6 +4,7 @@ import type { ActionDefinition } from '../types';
 import { DIFF_KIND } from './diff';
 import { pushDoneLabel } from './gitRuns';
 import { PULL_REQUEST_KIND } from './pullRequest';
+import { allKindActions } from './allKindActions.testing';
 
 const MUTATING: ReadonlyArray<string> = [
   'diff.rebase',
@@ -59,6 +60,116 @@ describe('every mutating button action says what is happening and what happened'
       (action) => action.pendingLabel !== undefined && action.doneLabel === undefined,
     ).map((action) => action.id);
     expect(missing).toEqual([]);
+  });
+});
+
+type Exception = {
+  readonly reason: string;
+  readonly ids: ReadonlyArray<string>;
+};
+
+const FAST_LOCAL_WRITES: ReadonlyArray<Exception> = [
+  {
+    reason: 'a local database write that ends in well under 150 ms',
+    ids: [
+      'agent.detachFromAuto',
+      'agent.markAutoFinished',
+      'agent.model',
+      'artifact.delete',
+      'artifact.deletePermanently',
+      'artifact.restore',
+      'captureLine.delete',
+      'chat.delete',
+      'chats.delete',
+      'mount.forget',
+      'notification.delete',
+      'notification.markRead',
+      'notification.markUnread',
+      'notifications.markAllRead',
+      'port.hide',
+      'port.pin',
+      'port.unpin',
+      'reminder.markDone',
+      'reviewComment.accept',
+      'reviewComment.editReply',
+      'reviewComment.undo',
+      'session.moveAbove',
+      'session.moveBelow',
+      'session.moveLeft',
+      'session.moveRight',
+      'sessions.markUnread',
+      'task.moveTo',
+      'task.takeOff',
+      'task.unlink',
+      'writeReview.deleteDraft',
+      'writeReview.discard',
+    ],
+  },
+  {
+    reason: 'opens, reveals or copies and waits on no host, git or process',
+    ids: [
+      'artifact.copySource',
+      'artifact.edit',
+      'artifact.openInBrowser',
+      'artifact.saveSource',
+      'artifact.showInFinder',
+      'mount.openInTerminalApp',
+      'mount.openPullRequest',
+      'mount.openReview',
+      'port.reveal',
+      'provider.copyCliPath',
+      'session.openBeside',
+      'session.terminalApp',
+      'terminalTab.copyPath',
+    ],
+  },
+  {
+    reason: 'opens a form or a sign in flow, and the form draws its own busy',
+    ids: ['diff.createPullRequest', 'mount.createPullRequest', 'provider.reauth'],
+  },
+  {
+    reason: 'starts or stops an agent and returns; the agent row and its stopping phase say it',
+    ids: [
+      'agent.close',
+      'artifact.newVariant',
+      'artifact.regenerate',
+      'artifact.retry',
+      'artifact.runAgain',
+      'artifact.runPlan',
+      'artifact.stop',
+      'port.stopAll',
+      'reviewComment.addToRun',
+      'reviewComment.sendChangeToRun',
+    ],
+  },
+  {
+    reason: 'archives a batch of sessions, a confirm panel owns its busy and says it in a toast',
+    ids: ['diff.archiveSession', 'doneLane.archiveAll', 'doneLane.archiveOlder'],
+  },
+];
+
+const FAST_LOCAL_IDS: ReadonlyArray<string> = FAST_LOCAL_WRITES.flatMap(({ ids }) => ids);
+
+describe('every kind', () => {
+  const waiting = allKindActions().filter((action) => isAsync(action));
+
+  it('gives a pending word to every async action, or names why it needs none', () => {
+    const unlisted = waiting
+      .filter((action) => action.pendingLabel === undefined && !FAST_LOCAL_IDS.includes(action.id))
+      .map((action) => action.id)
+      .sort();
+    expect(unlisted).toEqual([]);
+  });
+
+  it('keeps the list of exceptions to real actions that still need no word', () => {
+    const stale = FAST_LOCAL_IDS.filter(
+      (id) => !waiting.some((action) => action.id === id && action.pendingLabel === undefined),
+    );
+    expect(stale).toEqual([]);
+  });
+
+  it('gives every exception a reason', () => {
+    expect(FAST_LOCAL_WRITES.filter(({ reason }) => reason === '')).toEqual([]);
   });
 });
 

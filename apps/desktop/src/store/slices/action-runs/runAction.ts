@@ -12,8 +12,15 @@ const resultOf = async ({ task }: Pick<RunActionParams, 'task'>): Promise<Action
 };
 
 export const runAction = ({ get }: Pick<SliceDeps, 'get'>) => {
-  return async ({ key, actionId, choice, task }: RunActionParams): Promise<RunActionStatus> => {
-    const token = get().claimActionRun({ key, actionId, choice });
+  return async ({
+    key,
+    sessionId,
+    actionId,
+    choice,
+    word,
+    task,
+  }: RunActionParams): Promise<RunActionStatus> => {
+    const token = get().claimActionRun({ key, sessionId, actionId, choice, word });
     if (token === null) {
       return 'busy';
     }

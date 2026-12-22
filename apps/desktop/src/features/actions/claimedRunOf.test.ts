@@ -125,7 +125,7 @@ describe('the run funnel claims a run for a menu', () => {
     expect(reopenPr).toHaveBeenCalledTimes(1);
   });
 
-  it('throws the failure to the menu when no surface shows the run', async () => {
+  it('throws the failure back to the menu and keeps no run', async () => {
     store.setState({
       reopenPr: vi.fn<StoreState['reopenPr']>(async () => {
         throw new Error('GitHub said no');
@@ -138,7 +138,7 @@ describe('the run funnel claims a run for a menu', () => {
     expect(store.getState().actionRuns[KEY]).toBeUndefined();
   });
 
-  it('keeps the failure on the run when a surface of the object is drawn', async () => {
+  it('throws the failure to the menu even when a surface of the object is drawn', async () => {
     store.getState().attachActionRunSurface({ key: KEY });
     store.setState({
       reopenPr: vi.fn<StoreState['reopenPr']>(async () => {
@@ -146,9 +146,10 @@ describe('the run funnel claims a run for a menu', () => {
       }),
     });
 
-    await runObjectActionWithOutcome({ target: TARGET, actionId: REOPEN, env: envOf() });
-
-    expect(store.getState().actionRuns[KEY]?.phase).toBe('failed');
+    await expect(
+      runObjectActionWithOutcome({ target: TARGET, actionId: REOPEN, env: envOf() }),
+    ).rejects.toThrow('GitHub said no');
+    expect(store.getState().actionRuns[KEY]).toBeUndefined();
   });
 
   it('claims nothing when the caller already holds the run', async () => {

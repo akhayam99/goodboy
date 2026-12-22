@@ -305,6 +305,7 @@ export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
     },
     {
       id: 'reviewComment.recheck',
+      pendingLabel: () => 'Checking…',
       label: ({ facts }) =>
         facts.verdict === null ? REMOTE_LABEL.recheck : REMOTE_LABEL.lookAgain,
       icon: RefreshCw,
@@ -522,6 +523,7 @@ export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
     },
     {
       id: 'reviewComment.replyOnly',
+      pendingLabel: () => 'Posting…',
       label: 'Reply only',
       icon: CornerDownRight,
       group: 'act',

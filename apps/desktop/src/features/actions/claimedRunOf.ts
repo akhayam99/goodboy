@@ -1,4 +1,3 @@
-import { hasActionRunSurface } from '../../store/slices/action-runs/hasActionRunSurface';
 import type { BoundObject } from './registry';
 import type { ActionRunOutcome } from './types';
 
@@ -18,7 +17,8 @@ export const claimedRunOf =
   ({ bound, runKey, sessionId }: Params): BoundObject['run'] =>
   async (params) => {
     const { actionId, env, choice = null } = params;
-    if (runKey === null || env.isRunClaimed === true || !bound.isMutating({ actionId })) {
+    const word = bound.pendingWordOf({ actionId });
+    if (runKey === null || env.isRunClaimed === true || word === null) {
       return bound.run(params);
     }
     const settled: Settled = { outcome: 'unchanged', hasFailed: false, error: null };
@@ -27,6 +27,7 @@ export const claimedRunOf =
       sessionId,
       actionId,
       choice,
+      word,
       task: async () => {
         try {
           settled.outcome = await bound.run(params);
@@ -34,14 +35,14 @@ export const claimedRunOf =
         } catch (error) {
           settled.hasFailed = true;
           settled.error = error;
-          throw error;
+          return null;
         }
       },
     });
     if (status === 'busy') {
       return 'unchanged';
     }
-    if (settled.hasFailed && !hasActionRunSurface({ state: env.getState(), key: runKey })) {
+    if (settled.hasFailed) {
       throw settled.error;
     }
     return settled.outcome;

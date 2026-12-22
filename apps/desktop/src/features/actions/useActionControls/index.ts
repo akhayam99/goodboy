@@ -131,13 +131,15 @@ export const useActionControls = ({
       if (runKey === null) {
         return { kind: 'skipped' };
       }
-      const doneLabel = actions.find((candidate) => candidate.id === actionId)?.doneLabel ?? null;
+      const action = actions.find((candidate) => candidate.id === actionId);
+      const doneLabel = action?.doneLabel ?? null;
       let settled: ActionSettled = { kind: 'ok' };
       const status = await useAppStore.getState().runAction({
         key: runKey,
         sessionId,
         actionId,
         choice,
+        word: action?.pendingLabel ?? null,
         task: async () => {
           try {
             const result = await runWithOutcome({ actionId, choice });

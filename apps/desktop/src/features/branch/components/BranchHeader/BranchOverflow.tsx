@@ -10,7 +10,6 @@ import {
   useDropdown,
 } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import { runObjectAction } from '../../../actions/registry';
 import { toMenuEntries } from '../../../actions/toMenuEntries';
 import { useActionEnv } from '../../../actions/useActionEnv';
 import type { ActionControls } from '../../../actions/useActionControls';
@@ -26,14 +25,6 @@ type Props = {
 
 const MENU_LABEL = 'Branch actions';
 const PUSH_ID = 'diff.push';
-const HEADER_RUN: ReadonlySet<string> = new Set([
-  PUSH_ID,
-  'pullRequest.merge',
-  'pullRequest.markReady',
-  'pullRequest.reopen',
-  'pullRequest.close',
-  'pullRequest.convertToDraft',
-]);
 
 export const BranchOverflow = ({
   diffControls,
@@ -71,22 +62,22 @@ export const BranchOverflow = ({
       const { target } = controls;
       const actions = candidates
         .filter((action) => rows.has(action.id))
-        .map((action) => (HEADER_RUN.has(action.id) ? { ...action, confirm: null } : action));
+        .map((action) => ({ ...action, confirm: null }));
       return target === null
         ? []
         : toMenuEntries({
             actions,
             env,
-            run: async ({ actionId, choice }) => {
+            busy:
+              controls.pendingId === null
+                ? null
+                : { actionId: controls.pendingId, word: null, seconds: controls.pendingSeconds },
+            run: async ({ actionId }) => {
               if (actionId === PUSH_ID) {
                 onPush();
                 return;
               }
-              if (HEADER_RUN.has(actionId)) {
-                controls.trigger({ actionId });
-                return;
-              }
-              await runObjectAction({ target, actionId, env, choice });
+              controls.trigger({ actionId });
             },
           });
     });
@@ -110,6 +101,7 @@ export const BranchOverflow = ({
           label={MENU_LABEL}
           isOpen={dropdown.open}
           size="control"
+          isBusy={entries.some((entry) => entry.kind === 'item' && entry.isBusy === true)}
           onClick={dropdown.toggle}
         >
           <CONCEPT_ICONS.more size={ICON_SIZE.row} aria-hidden />
