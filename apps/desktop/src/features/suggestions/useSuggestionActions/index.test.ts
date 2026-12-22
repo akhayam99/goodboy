@@ -73,7 +73,7 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
   const bulkUnarchiveTask = vi.fn(async () => ({ succeeded: [] }));
   const requestReviewLaunch = vi.fn();
   const openMountTerminal = vi.fn();
-  const readWorktreeStatus = vi.fn(async (_params: unknown) => null);
+  const readWorktreeStatus = vi.fn(async (_params: unknown): Promise<unknown> => null);
   const phaseRuns: Record<string, ReadonlyArray<unknown>> = {};
   const record = <T>(): Record<string, T> => ({});
   const list = <T>(): ReadonlyArray<T> => [];
@@ -391,18 +391,11 @@ describe('useSuggestionActions', () => {
     expect(spies.rebaseBranch).not.toHaveBeenCalled();
   });
 
-  it('opens the branch page when the fresh read finds uncommitted changes', async () => {
-    spies.readWorktreeStatus.mockResolvedValueOnce(statusWith(3));
-    const actions = actionsFor({ suggestion: rebaseSuggestion({}) });
-
-    await actions.primary?.run();
-
-    expect(spies.openRewriteHistory).toHaveBeenCalledWith(SESSION_ID, '/tmp/web');
-    expect(spies.rebaseBranch).not.toHaveBeenCalled();
-  });
-
-  it('opens the branch page when the fresh read cannot tell', async () => {
-    spies.readWorktreeStatus.mockResolvedValueOnce(null);
+  it.each([
+    ['finds uncommitted changes', statusWith(3)],
+    ['cannot tell', null],
+  ])('opens the branch page when the fresh read %s', async (_name, fresh) => {
+    spies.readWorktreeStatus.mockResolvedValueOnce(fresh);
     const actions = actionsFor({ suggestion: rebaseSuggestion({}) });
 
     await actions.primary?.run();

@@ -142,8 +142,8 @@ describe('RebaseStoppedNotice', () => {
     rebase.isStarting = true;
     renderNotice(statusOf());
 
-    const abort = screen.getByRole('button', { name: 'Abort rebase' }) as HTMLButtonElement;
-    expect(abort.disabled).toBe(true);
+    const abort = screen.getByRole('button', { name: 'Abort rebase' });
+    expect(abort.hasAttribute('disabled')).toBe(true);
     fireEvent.click(abort);
     expect(screen.queryByRole('dialog', { name: 'Abort the rebase?' })).toBeNull();
     expect(worktreeAbortRebase).not.toHaveBeenCalled();
@@ -165,7 +165,7 @@ describe('RebaseStoppedNotice', () => {
 
     await waitFor(() =>
       expect(
-        (screen.getByRole('button', { name: 'Fix with an agent' }) as HTMLButtonElement).disabled,
+        screen.getByRole('button', { name: 'Fix with an agent' }).hasAttribute('disabled'),
       ).toBe(true),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Fix with an agent' }));

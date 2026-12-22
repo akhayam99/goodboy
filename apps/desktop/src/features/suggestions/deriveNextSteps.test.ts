@@ -438,7 +438,7 @@ describe('deriveNextSteps', () => {
       ]);
 
       expect(rebase?.detail).toBe('2 folders behind');
-      expect(rebase?.payload.targets.every((target) => target.dirtyCount > 0)).toBe(true);
+      expect(rebase?.payload.targets.every((target) => (target.dirtyCount ?? 0) > 0)).toBe(true);
     });
 
     it('keeps its fingerprint stable when only local dirty files change', () => {
