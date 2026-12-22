@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ProviderId } from '@goodboy/types';
+import { brandId, type ProviderId } from '@goodboy/types';
 import { policyRowStatus } from './policyRowStatus';
 import type { PolicyRow } from './policyRows';
 
@@ -12,7 +12,7 @@ type RowParams = {
 };
 
 const rowOf = ({ id, state, isDefault = false }: RowParams): PolicyRow => ({
-  id: id as ProviderId,
+  id: brandId<ProviderId>({ value: id }),
   state,
   isNew: false,
   isDefault,

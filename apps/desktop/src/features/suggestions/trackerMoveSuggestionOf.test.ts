@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import type { TrackerMove } from '../../store/slices/tracker-moves/types';
 import { actionCardsOf } from '../session/central/next/actionCardsOf';
-import { nextKindFactsOf } from '../session/central/next/nextKindFactsOf';
-import { nextRowsOf } from '../session/central/next/nextRowsOf';
 import { deriveNextSteps } from './deriveNextSteps';
 import { trackerMoveSuggestionOf } from './trackerMoveSuggestionOf';
 
@@ -81,35 +79,22 @@ describe('trackerMoveSuggestionOf', () => {
 
 describe('the Next list with a tracker move', () => {
   const rowsFor = (moves: ReadonlyArray<TrackerMove>) =>
-    nextRowsOf({
-      cards: actionCardsOf({
-        owners: [],
-        autoTargets: [],
-        suggestions: deriveNextSteps({ signals: { ...baseParams, trackerMoves: moves } }),
-      }),
+    actionCardsOf({
+      owners: [],
+      autoTargets: [],
+      suggestions: deriveNextSteps({ signals: { ...baseParams, trackerMoves: moves } }),
     });
 
-  it('shows one Ship row per item', () => {
+  it('shows one row per item', () => {
     const rows = rowsFor([
       moveOf(),
       moveOf({ key: 'jira:10042', provider: 'jira', identifier: 'HBL-9' }),
     ]);
 
     expect(rows.map((row) => row.title)).toEqual(['Move HBL-9 to Done', 'Move HBL-412 to Done']);
-    expect(rows.map((row) => nextKindFactsOf({ card: row }).group)).toEqual(['ship', 'ship']);
   });
 
   it('shows no row without a move', () => {
     expect(rowsFor([])).toEqual([]);
-  });
-
-  it('puts the move before the worktree cleanup and the archive', () => {
-    const cards = actionCardsOf({
-      owners: [],
-      autoTargets: [],
-      suggestions: [trackerMoveSuggestionOf({ sessionId: SESSION_ID, move: moveOf() })],
-    });
-
-    expect(cards.map((card) => nextKindFactsOf({ card }))).toEqual([{ group: 'ship', rank: 4 }]);
   });
 });

@@ -302,11 +302,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/__tests__/surfaces/navigation-flows/lens-entries.rows.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/__tests__/surfaces/navigation-flows/notes.rows.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 5
@@ -4654,11 +4649,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/AlsoInChip.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
-    }
-  },
   "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/MountActionsMenu.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 9
@@ -6726,11 +6716,6 @@
   "apps/desktop/src/store/runtime/live-work/selectLiveWork.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
-    }
-  },
-  "apps/desktop/src/store/runtime/live-work/selectLiveWork.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
     }
   },
   "apps/desktop/src/store/runtime/worktreeStatuses/cache.test.ts": {
@@ -9600,11 +9585,6 @@
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 8
-    }
-  },
-  "apps/desktop/src/store/slices/turn/turnSettled.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "apps/desktop/src/store/slices/turn/turnStartWindow.test.ts": {

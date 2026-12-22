@@ -304,10 +304,10 @@ describe('ProjectGroups', () => {
 
     const field = screen.getByRole('textbox', { name: 'Description of acme-merchant-notices' });
     expect(field.tagName).toBe('TEXTAREA');
-    expect((field as HTMLTextAreaElement).value).toBe(LONG_DESCRIPTION);
+    expect(field).toHaveProperty('value', LONG_DESCRIPTION);
     fireEvent.change(field, { target: { value: 'Sends notices' } });
     fireEvent.keyDown(field, { key: 'Escape' });
-    expect((field as HTMLTextAreaElement).value).toBe(LONG_DESCRIPTION);
+    expect(field).toHaveProperty('value', LONG_DESCRIPTION);
     fireEvent.change(field, { target: { value: 'Sends notices' } });
     fireEvent.keyDown(field, { key: 'Enter' });
 
