@@ -175,7 +175,7 @@ Every 5 minutes Goodboy fetches origin for each repo. It compares the local base
 - A repo whose base branch has commits of its own reads **Diverged**. Goodboy only fast-forwards, so you merge or rebase it yourself.
 - When origin can't be reached, its row has **Retry**, and there is no toast.
 
-Click the workspace switcher to open **Projects**. Its header row says when origin was last checked. It shows **Pull all** once two or more repos can pull, and a refresh icon. A pull says **Pulling** on its own button. From seven repos a filter field sits under it. The list scrolls inside the popover, with the repos that need attention first.
+Click the workspace switcher to open **Projects**. Its header row says when origin was last checked. It shows **Pull all** once two or more repos can pull, and a refresh icon. A pull says **Pulling** on its own button, and **Pull all** stays and says it until every pull ends. From seven repos a filter field sits under it. The list scrolls inside the popover, with the repos that need attention first.
 
 - A behind repo has **Pull**.
 - A diverged repo has the reason in words.
