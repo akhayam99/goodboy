@@ -3,7 +3,6 @@ import { useShallow } from 'zustand/react/shallow';
 import { Check, RefreshCw } from '@goodboy/ui/icons';
 import {
   Button,
-  cn,
   Disclosure,
   EmptyLine,
   ICON_SIZE,
@@ -214,9 +213,9 @@ export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
           label="Check now"
           tooltip="Check now"
           size="xs"
-          disabled={isChecking}
+          busy={isChecking}
           onClick={recheck}
-          className={cn('shrink-0', isChecking && 'spin-border spin-border-info')}
+          className="shrink-0"
         />
       </div>
       {hasFilter ? (

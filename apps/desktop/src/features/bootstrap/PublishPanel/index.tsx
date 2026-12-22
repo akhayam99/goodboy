@@ -253,12 +253,7 @@ export const PublishPanel = ({
           Cancel
         </Button>
         {remote === null ? null : (
-          <Button
-            type="button"
-            disabled={isBusy}
-            aria-busy={isBusy}
-            onClick={() => void publish(remote)}
-          >
+          <Button type="button" isBusy={isBusy} onClick={() => void publish(remote)}>
             {primaryLabel}
           </Button>
         )}

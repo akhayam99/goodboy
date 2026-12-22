@@ -226,12 +226,7 @@ export const WorkspaceSettingsFlow = ({ workspaceId, scope, mode, onClose }: Pro
                 Back
               </Button>
             ) : null}
-            <Button
-              size="sm"
-              disabled={count === 0 || isBusy}
-              aria-busy={isBusy}
-              onClick={() => void apply()}
-            >
+            <Button size="sm" isBusy={isBusy} disabled={count === 0} onClick={() => void apply()}>
               {mode === 'copy' ? 'Copy' : 'Restore'} {pluralize(count, 'setting')}
             </Button>
           </>
