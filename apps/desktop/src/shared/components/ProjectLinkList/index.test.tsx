@@ -8,6 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 vi.mock('@goodboy/db', async () =>
   (await import('../../../store/storyHarness')).dbModuleMock({
     updateProjectIdentity: vi.fn(async () => undefined),
+    updateProjectDescription: vi.fn(async () => undefined),
   }),
 );
 vi.mock('../../lib/db', async () =>
@@ -23,7 +24,7 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({
 vi.mock('@tauri-apps/api/path', () => ({ homeDir: vi.fn(async () => '/mock') }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { aProject, aWorkspace } from '@goodboy/types/testing';
 import {
   importStore,
@@ -58,6 +59,7 @@ beforeEach(async () => {
       errorKind: null,
     },
     scan_child_repos: [],
+    worktree_repo_default_base_branch: 'develop',
     repo_identity: { rootCommits: [], remoteUrl: null },
     project_git_status: {
       state: 'ready',
@@ -118,5 +120,38 @@ describe('ProjectLinkList', () => {
 
     expect(screen.queryByRole('form', { name: 'Add a folder' })).toBeNull();
     expect(createWorkspaceWithFolders).not.toHaveBeenCalled();
+  });
+
+  it('leaves the focus where you put it after a first description is saved', async () => {
+    const project = aProject({
+      workspaceId: NORTHWIND.id,
+      name: 'notify-relay',
+      rootPath: NOTIFY_RELAY,
+    });
+    useAppStore.setState({ projects: [project] });
+    render(
+      <ProjectLinkList
+        workspaceId={NORTHWIND.id}
+        emptyHint="No folders yet"
+        isRowInitiallyOpen={() => true}
+        focusedProjectId={project.id}
+      />,
+    );
+    const field = await screen.findByRole('textbox', { name: 'Description of notify-relay' });
+    await waitFor(() => expect(document.activeElement).toBe(field));
+
+    fireEvent.change(field, { target: { value: 'Sends the payout notices' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+
+    await waitFor(() =>
+      expect(useAppStore.getState().projects[0]?.description).toBe('Sends the payout notices'),
+    );
+    await screen.findByText('Saved');
+    await act(async () => undefined);
+    expect(document.activeElement).toBe(field);
+
+    fireEvent.change(field, { target: { value: '' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => expect(useAppStore.getState().projects[0]?.description).toBeNull());
   });
 });

@@ -76,6 +76,7 @@ describe('selectLiveWork', () => {
     expect(liveWorkOfSession({ state, session })).toEqual({
       isRunning: false,
       isBlocked: true,
+      runningCount: 0,
     });
     expect(selectLiveWork({ state }).liveSessionIds).toEqual([session.id]);
   });

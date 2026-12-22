@@ -83,26 +83,15 @@ const {
     setAgentVerbosity: (sessionId: string, agentId: string, level: string) => Promise<void>;
     setSessionConfig: (sessionId: string, fields: unknown) => Promise<void>;
     setAgentConfig: (sessionId: string, agentId: string, fields: unknown) => Promise<void>;
-    workspaceOverrides: Record<string, never>;
     providers: ReadonlyArray<{ id: string; connection: string }>;
     cliRequirements: ReadonlyArray<never>;
-    projectScripts: Record<string, never>;
-    scriptRuns: Record<string, never>;
-    sessionProjectMounts: Record<string, never>;
-    discoveredScripts: Record<string, never>;
-    discoveredScriptScans: Record<string, never>;
     sessionWorktrees: Record<string, ReadonlyArray<string>>;
-    providerSpendBreakdown: ReadonlyArray<never>;
-    providerBudgetStatus: Record<string, never>;
     selectedAgentId: Record<string, string>;
-    agentTurnState: Record<string, never>;
-    agentWriterWait: Record<string, never>;
-    autoTreeViews: Record<string, never>;
+    providerSpendBreakdown: ReadonlyArray<never>;
     agentModelOverride: Record<string, string>;
     agentProviderOverride: Record<string, string>;
     agentEffortOverride: Record<string, string>;
     agentKindOverride: Record<string, string>;
-    agentRunHistory: Record<string, never>;
     agentDraft: Record<string, string>;
     agentAttachments: Record<string, ReadonlyArray<never>>;
     outputHandoffs: Record<string, ReadonlyArray<{ id: string; fileName: string; text: string }>>;
@@ -111,7 +100,6 @@ const {
     sessionTelemetry: Record<string, ReadonlyArray<{ kind: string; estimatedCostUsd: number }>>;
     sessionNudges: Record<string, null>;
     sessionPhaseRuns: Record<string, ReadonlyArray<Record<string, unknown>>>;
-    phaseTemplates: Record<string, never>;
     setAgentDraft: (agentId: string, value: string) => void;
     clearAgentDraft: (agentId: string) => void;
     hydrateAgentDraft: () => void;
@@ -137,6 +125,19 @@ const {
     attachWorkflowToSession: () => Promise<void>;
     loadPhaseTemplates: () => Promise<void>;
     loadPhaseRunsForSession: () => Promise<void>;
+    workspaceOverrides: Record<string, never>;
+    projectScripts: Record<string, never>;
+    scriptRuns: Record<string, never>;
+    sessionProjectMounts: Record<string, never>;
+    discoveredScripts: Record<string, never>;
+    discoveredScriptScans: Record<string, never>;
+    agentTurnState: Record<string, never>;
+    agentWriterWait: Record<string, never>;
+    providerBudgetStatus: Record<string, never>;
+    lightAgentSessions: Record<string, never>;
+    phaseTemplates: Record<string, never>;
+    autoTreeViews: Record<string, never>;
+    agentRunHistory: Record<string, never>;
   };
   const store = create<S>((set) => ({
     sendTurn: send,
@@ -157,12 +158,14 @@ const {
     discoveredScripts: {},
     discoveredScriptScans: {},
     sessionWorktrees: {},
-    providerSpendBreakdown: [],
-    providerBudgetStatus: {},
     workspaces: [],
     selectedAgentId: { 'session-1': 'agent-1' },
     agentTurnState: {},
+    providerSpendBreakdown: [],
+    providerBudgetStatus: {},
+    phaseTemplates: {},
     agentWriterWait: {},
+    lightAgentSessions: {},
     autoTreeViews: {},
     agentModelOverride: {},
     agentProviderOverride: {},
@@ -185,8 +188,7 @@ const {
     agentQueue: {},
     sessionTelemetry: {},
     sessionNudges: {},
-    sessionPhaseRuns: {},
-    phaseTemplates: {},
+    sessionPhaseRuns: { 'session-1': [] },
     setAgentDraft: (agentId, value) =>
       set((s) => ({ agentDraft: { ...s.agentDraft, [agentId]: value } })),
     clearAgentDraft: (agentId) =>
@@ -256,7 +258,7 @@ function resetMockStore() {
     agentModelOverride: {},
     agentProviderOverride: {},
     agentEffortOverride: {},
-    sessionPhaseRuns: {},
+    sessionPhaseRuns: { 'session-1': [] },
     sessionWorktrees: {},
     sessionTelemetry: {},
   });
@@ -659,9 +661,7 @@ describe('ChatInput, input wiring', () => {
   });
 
   it('sends cursor when the picker shows cursor even with an anthropic agent model pin', async () => {
-    mockStore.setState({
-      agentModelOverride: { 'agent-1': 'claude-haiku-4-5' },
-    });
+    mockStore.setState({ agentModelOverride: { 'agent-1': 'claude-haiku-4-5' } });
 
     const user = userEvent.setup();
     render(
@@ -1112,9 +1112,7 @@ describe('ChatInput, composer flows', () => {
   });
 
   it('shows the draft of the selected agent only', () => {
-    mockStore.setState({
-      agentDraft: { 'agent-1': 'first draft', 'agent-2': 'second draft' },
-    });
+    mockStore.setState({ agentDraft: { 'agent-1': 'first draft', 'agent-2': 'second draft' } });
     render(<ChatInput session={makeSession()} />);
     expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('first draft');
 

@@ -12,6 +12,7 @@ import type { useTurnRouting } from '../../../../../../shared/hooks/useTurnRouti
 import { ComposerPlusMenu } from '../ComposerPlusMenu';
 import { ComposerRoutingPicker } from '../../../../ComposerRoutingPicker';
 import { SendControl } from '../SendControl';
+import { useIsTurnRead } from '../../hooks/useIsTurnRead';
 
 type Props = {
   readonly session: Session;
@@ -49,6 +50,7 @@ export const ComposerToolbar = ({
   onSendNow,
 }: Props) => {
   const autoTree = agentId === null ? null : autoTreeOfAgent({ views, agentId });
+  const isTurnRead = useIsTurnRead({ sessionId: session.id, agentId });
   return (
     <div data-composer-toolbar="" className="@container min-w-0">
       <ComposerFooter
@@ -87,6 +89,7 @@ export const ComposerToolbar = ({
           <>
             <ComposerRoutingPicker routing={routing} />
             <SendControl
+              isTurnRead={isTurnRead}
               isRunning={isRunning}
               canSend={canSend}
               isDenying={isDenying}

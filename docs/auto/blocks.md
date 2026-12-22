@@ -531,14 +531,19 @@ already holds carries an empty `resumedText`.
   also records `pr_merged` and `pr_closed` when it sees the change on the host, so
   no line names the user. An event the Lead caused itself (`isByLead` in the
   payload, set by the close and drop host actions) is left out. A merged or closed
-  pull request adds "This branch is finished. New work needs a new task: say so in
-  one line and delegate no writer to it." Once a user row of the generation has
+  pull request adds "This branch is finished in ledger-core. New work needs a new
+  task: say so in one line and delegate no writer to ledger-core." It names the
+  repository the act is about, adds "notify-relay is still live: work there goes on
+  as usual." when other mounts are live, and is left out when the same mount has a
+  newer open pull request (`userActsLineOf` `scope`, built by `deliveryPartsOf`
+  from `finishedMountsOf`). Once a user row of the generation has
   `isMergedWaived`, that sentence reads instead "The pull request is merged, the
   user chose to continue on this branch, so do the work here and open a new pull
   request." The window opens at
-  the `at` of the last accepted delivery (stored beside its text) and closes at
-  the `at` of this one, so a retried delivery repeats nothing and the next one
-  starts after it.
+  the `at` of the last accepted delivery (stored beside its text), or the time of
+  that row when it was stored before `at` existed, never the time the tree was
+  made, and closes at the `at` of this one, so a retried delivery repeats nothing
+  and the next one starts after it.
 - A message that could mean more than one artifact carries "ask the user" at
   levels 1 to 3 and "take the newest and say which in one line" at levels 4 and
   5 (`factsLines`).

@@ -173,3 +173,26 @@ describe('a control drawn before a read never changes after it', () => {
     },
   );
 });
+
+describe('a session shown beside the current one', () => {
+  it('reads its own agents and plans, and opens without a click', async () => {
+    const other = brandId<SessionId>({ value: 'session-notify-relay' });
+    useAppStore.setState({
+      currentSessionId: other,
+      sessionPlans: {},
+      lightAgentSessions: { [SESSION_ID]: true },
+    });
+
+    render(
+      <ToastProvider>
+        <ObjectMenuProvider>
+          <OverviewEntryGate session={useAppStore.getState().sessions[0]!} />
+        </ObjectMenuProvider>
+      </ToastProvider>,
+    );
+
+    await waitFor(() => expect(column()).not.toBeNull(), { timeout: 4_000 });
+    expect(useAppStore.getState().lightAgentSessions[SESSION_ID]).toBeUndefined();
+    expect(useAppStore.getState().currentSessionId).toBe(other);
+  });
+});

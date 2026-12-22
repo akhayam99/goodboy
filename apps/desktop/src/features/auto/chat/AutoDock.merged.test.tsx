@@ -132,17 +132,40 @@ describe('AutoDock merged branch card', () => {
     expect(sendNow).not.toHaveBeenCalled();
   });
 
-  it('keeps the message held and says so when the new Lead cannot start', async () => {
-    const reportError = vi.fn(async () => undefined);
-    useAppStore.setState({ reportError });
+  it('takes the message first, and puts it back with an honest error when the new Lead cannot start', async () => {
+    const reportError = vi.fn(async (_report: { error: unknown }) => undefined);
+    const sendTurn = vi.fn(async () => ({ blockedOverBudget: false, isBranchHeld: true }));
+    useAppStore.setState({ reportError, sendTurn });
     vi.mocked(startLeadFromNotes).mockRejectedValue(new Error('This task is no longer here'));
     renderDock(viewOf(true));
 
     fireEvent.click(screen.getByRole('button', { name: 'Start a new Lead' }));
 
     await waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
-    expect(withdraw).not.toHaveBeenCalled();
-    screen.getByRole('button', { name: 'Start a new Lead' });
+    expect(withdraw.mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(startLeadFromNotes).mock.invocationCallOrder[0] ?? 0,
+    );
+    expect(sendTurn).toHaveBeenCalledWith(
+      expect.objectContaining({ content: HELD.text, origin: 'operator' }),
+    );
+    expect(String(reportError.mock.calls[0]?.[0].error)).toContain(
+      'Your messages are held on this branch again.',
+    );
+  });
+
+  it('says the messages were not put back when putting them back fails too', async () => {
+    const reportError = vi.fn(async (_report: { error: unknown }) => undefined);
+    useAppStore.setState({
+      reportError,
+      sendTurn: vi.fn(async () => Promise.reject(new Error('no'))),
+    });
+    vi.mocked(startLeadFromNotes).mockRejectedValue(new Error('This task is no longer here'));
+    renderDock(viewOf(true));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start a new Lead' }));
+
+    await waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
+    expect(String(reportError.mock.calls[0]?.[0].error)).toContain("couldn't be put back");
   });
 
   it('says the pull request is closed when it was closed without a merge', () => {
@@ -190,13 +213,15 @@ describe('AutoDock merged branch card', () => {
     screen.getByRole('button', { name: 'Continue here' });
   });
 
-  it('opens the new task even when taking the message back failed', async () => {
+  it('starts no Lead when taking the message back failed, and leaves it held', async () => {
     withdraw.mockResolvedValue({ kind: 'refused', message: 'The message is busy.' });
-    const openTask = vi.spyOn(realLeadStartPorts, 'openTask').mockImplementation(() => undefined);
+    const sendTurn = vi.fn(async () => ({ blockedOverBudget: false, isBranchHeld: true }));
+    useAppStore.setState({ sendTurn, reportError: vi.fn(async () => undefined) });
     renderDock(viewOf(true));
 
     fireEvent.click(screen.getByRole('button', { name: 'Start a new Lead' }));
 
-    await waitFor(() => expect(openTask).toHaveBeenCalledWith({ sessionId: NEW_TASK }));
+    await waitFor(() => expect(withdraw).toHaveBeenCalledTimes(1));
+    expect(startLeadFromNotes).not.toHaveBeenCalled();
   });
 });

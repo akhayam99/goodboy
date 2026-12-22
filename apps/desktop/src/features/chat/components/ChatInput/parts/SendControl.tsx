@@ -1,4 +1,4 @@
-import { Button } from '@goodboy/ui';
+import { ActionSlotSkeleton, Button } from '@goodboy/ui';
 import { DeliveryActions } from '../../../../../shared/components/DeliveryActions';
 import { SendStopControl } from '../../../../../shared/components/SendStopControl';
 import { formatCombo } from '../../../../../shared/keyboard/formatCombo';
@@ -6,6 +6,7 @@ import { shortcutGlyphs } from '../../../../../shared/keyboard/registry';
 import { NAMES } from '../../../../../shared/utils/names';
 
 type Props = {
+  readonly isTurnRead: boolean;
   readonly isRunning: boolean;
   readonly canSend: boolean;
   readonly isDenying?: boolean;
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export const SendControl = ({
+  isTurnRead,
   isRunning,
   canSend,
   isDenying = false,
@@ -22,6 +24,9 @@ export const SendControl = ({
   onSend,
   onSendNow,
 }: Props) => {
+  if (!isTurnRead) {
+    return <ActionSlotSkeleton gateKey="composer-send" size="sm" words="one" />;
+  }
   if (isRunning) {
     return canSend ? (
       <DeliveryActions
