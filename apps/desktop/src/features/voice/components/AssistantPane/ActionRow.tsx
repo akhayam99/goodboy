@@ -7,8 +7,9 @@ import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { actionViewOf } from '../../actionViewOf';
 import { canRepeatTurnOf } from '../../canRepeatTurnOf';
 import { CONFIRM_EXPIRED } from '../../confirmExpired';
+import { doneTextOf } from '../../doneTextOf';
 import { stepTargetOf } from '../../stepTargetOf';
-import { StepRow } from '../VoicePage/StepRow';
+import { ActionGlyph } from './ActionGlyph';
 
 type Props = {
   readonly turnId: string;
@@ -79,5 +80,24 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
         {isExpired ? 'Ask again' : 'Retry'}
       </Button>
     ) : null;
-  return <StepRow step={view} text={view.text} meta={view.meta} action={retry ?? undo} />;
+  const isLineReplaced = view.status === 'undone' && view.meta !== null;
+  const text = isLineReplaced
+    ? (view.meta ?? view.text)
+    : view.status === 'done'
+      ? (doneTextOf({ text: view.text }) ?? view.text)
+      : view.text;
+  const reason =
+    view.status === 'failed' || view.status === 'skipped' || isExpired ? view.meta : null;
+  return (
+    <li data-voice-step={view.status} className="flex min-w-0 items-start gap-tight">
+      <ActionGlyph status={view.status} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-meta text-muted-foreground">{text}</span>
+        {reason === null ? null : (
+          <span className="truncate text-meta text-faint-foreground">{reason}</span>
+        )}
+      </span>
+      {retry ?? undo}
+    </li>
+  );
 };

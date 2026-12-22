@@ -32,6 +32,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { NAMES } from '../../../../shared/utils/names';
+import type { VoiceHistoryStepEntry } from '../../../../store/slices/voice/state';
 import { turnEntryOf } from '../../turnEntryOf';
 import { CONFIRM_EXPIRED } from '../../confirmExpired';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
@@ -81,6 +82,7 @@ type SeedParams = {
   readonly status?: 'running' | 'done' | 'failed' | 'cancelled';
   readonly place?: VoiceTurnPlace;
   readonly workspaceId?: string | null;
+  readonly steps?: ReadonlyArray<VoiceHistoryStepEntry>;
 };
 
 const seedTurn = ({
@@ -90,6 +92,7 @@ const seedTurn = ({
   status = 'done',
   place = { label: '', refs: [] },
   workspaceId = null,
+  steps = [],
 }: SeedParams): void => {
   const entry = turnEntryOf({
     id,
@@ -97,7 +100,7 @@ const seedTurn = ({
     source: 'typed',
     outcome: 'Answered',
     status,
-    steps: [],
+    steps,
     createdAt: new Date().toISOString(),
     languages: ['en'],
     items,
@@ -160,7 +163,7 @@ describe('the Goodboy pane in the dock', () => {
     expect(store.getState().voiceTurnIds).toEqual([]);
   });
 
-  it('shows a typed phrase as your turn, then its step and the end line', async () => {
+  it('shows a typed phrase as your turn, then its step as one line', async () => {
     render(<AssistantPane onClose={() => undefined} />);
 
     typeAndSend({ text: 'switch to light theme' });
@@ -170,7 +173,7 @@ describe('the Goodboy pane in the dock', () => {
     within(turn).getByText('switch to light theme');
     expect(within(turn).queryByText('Typed')).toBeNull();
     await waitFor(() => expect(document.querySelector('[data-voice-step="done"]')).not.toBeNull());
-    expect(document.querySelector('[data-assistant-end]')).not.toBeNull();
+    expect(document.querySelector('[data-assistant-end]')).toBeNull();
     expect(field().value).toBe('');
   });
 
@@ -505,6 +508,59 @@ describe('the Goodboy pane in the dock', () => {
     fireEvent.contextMenu(bubble);
 
     await screen.findByRole('menuitem', { name: /Copy message/ });
+  });
+
+  it('shows what it did as one line with Undo, and several changes with one Undo all', () => {
+    const stepOf = ({ index, text }: { readonly index: number; readonly text: string }) =>
+      ({
+        index,
+        commandId: 'board.filter',
+        text,
+        status: 'done',
+        reason: null,
+        touched: [],
+        inverse: null,
+        undoId: `undo-${index}`,
+      }) satisfies VoiceHistoryStepEntry;
+    seedTurn({
+      id: 'turn-lone',
+      said: 'filter the board by payments-api',
+      steps: [stepOf({ index: 0, text: 'Filter board by payments-api' })],
+      items: [
+        { kind: 'action', stepIndex: 0 },
+        { kind: 'end', text: 'Done.' },
+      ],
+    });
+    seedTurn({
+      id: 'turn-many',
+      said: 'archive these two',
+      steps: [
+        stepOf({ index: 0, text: 'Archive Rotate the processor' }),
+        stepOf({ index: 1, text: 'Archive Per-tenant limits' }),
+      ],
+      items: [
+        { kind: 'action', stepIndex: 0 },
+        { kind: 'action', stepIndex: 1 },
+        { kind: 'end', text: 'Done, 2 steps.' },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const lone = required({
+      value: document.querySelectorAll<HTMLElement>('[data-assistant-turn]')[0] ?? null,
+      name: 'the lone turn',
+    });
+    expect(within(lone).getAllByRole('button', { name: NAMES.undoVoiceCommand })).toHaveLength(1);
+    expect(within(lone).queryByText('Undo all')).toBeNull();
+    expect(lone.querySelector('[data-assistant-end]')).toBeNull();
+    within(lone).getByText('Filter board by payments-api');
+    const many = required({
+      value: document.querySelectorAll<HTMLElement>('[data-assistant-turn]')[1] ?? null,
+      name: 'the turn with two changes',
+    });
+    expect(within(many).getAllByText('Undo')).toHaveLength(2);
+    expect(within(many).getAllByText('Undo all')).toHaveLength(1);
+    within(many).getByText('Archived Per-tenant limits');
   });
 
   it('shows why a step failed, offers Retry, and runs it again', async () => {

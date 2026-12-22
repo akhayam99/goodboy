@@ -40,6 +40,7 @@ export const TurnItems = ({ turn, ports }: Props) => {
   const reads = items.filter((item) => item.kind === 'read');
   const lastRead = reads[reads.length - 1];
   const hasAnswer = items.some((item) => item.kind === 'answer');
+  const isLoneDone = !isStopped && items.filter((item) => item.kind === 'action').length === 1;
   const isWorking = turn.status === 'running' && !hasAnswer;
   return (
     <>
@@ -69,7 +70,7 @@ export const TurnItems = ({ turn, ports }: Props) => {
           return <AssistantAnswer key={index} answer={item} />;
         }
         if (item.kind === 'end') {
-          return (
+          return isLoneDone ? null : (
             <EndLine
               key={index}
               turnId={turn.id}
