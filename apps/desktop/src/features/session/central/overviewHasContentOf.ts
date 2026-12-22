@@ -1,8 +1,6 @@
 import type { BranchEntry } from './branches/branchStoryOf';
-import type { OverviewCardModel } from './overviewCardsOf';
 
 type Params = {
-  readonly shown: ReadonlyArray<OverviewCardModel>;
   readonly entries: ReadonlyArray<BranchEntry>;
   readonly hasFolders: boolean;
   readonly hasUnassignedNotes: boolean;
@@ -19,7 +17,6 @@ const isWorkedOn = ({ entry }: EntryParams): boolean => {
 };
 
 export const overviewHasContentOf = ({
-  shown,
   entries,
   hasFolders,
   hasUnassignedNotes,
@@ -28,5 +25,4 @@ export const overviewHasContentOf = ({
   hasFolders ||
   hasUnassignedNotes ||
   hasClosedWorktree ||
-  shown.some((card) => card.id !== 'needs-you' || card.count > 0) ||
   entries.some((entry) => isWorkedOn({ entry }));

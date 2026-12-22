@@ -1264,7 +1264,7 @@ card and `before:-inset-x-3` for a row. It never bleeds with a margin, because
 
 How the numbers were chosen. The session Overview column was read from its
 classes: the page body sits on the 24 inset, a `SectionHeader` starts at the
-column edge, and a card (`OVERVIEW_CARD_SURFACE`, `p-4`) fills from the column
+column edge, and a card (`p-4`) fills from the column
 edge, so its text starts 16 in. The heading and the card text are on two x
 today, which this table removes. No browser was available to measure the demo
 scene, and jsdom has no layout, so no test measures pixels. Re-measure the

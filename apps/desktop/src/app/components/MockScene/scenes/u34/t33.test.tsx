@@ -3,7 +3,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MOCK_SCENES } from '../../registry';
-import { overviewCardsOf } from '../../../../../features/session/central/overviewCardsOf';
 import { U34_T33_SCENES } from './t33';
 
 afterEach(cleanup);
@@ -16,27 +15,16 @@ describe('the u34 skeleton scenes', () => {
     expect(MOCK_SCENES['u34-t34-column-loading']).toBe(U34_T33_SCENES['u34-t34-column-loading']);
   });
 
-  it('draws the overview skeleton from the same card list as the real overview', () => {
+  it('names no section before the session is read', () => {
     const Scene = U34_T33_SCENES['u34-t33-overview-loading'];
     const { container } = render(<Scene />);
 
-    const expected = overviewCardsOf({
-      cards: [],
-      waitingCount: 0,
-      runningCount: 1,
-      stuckCount: 0,
-      branchCount: 0,
-      doneCount: 0,
-      isArchived: false,
-    });
-    const drawn = [...container.querySelectorAll('[data-overview-card]')].map((card) =>
-      card.getAttribute('data-overview-card'),
-    );
-    expect(drawn).toEqual(expected.map((card) => card.id));
-    screen.getByRole('heading', { name: 'Needs you' });
+    expect(container.querySelectorAll('[data-skeleton-block]')).toHaveLength(2);
+    expect(screen.queryAllByRole('heading')).toHaveLength(0);
+    expect(screen.queryAllByRole('region')).toHaveLength(0);
   });
 
-  it('draws only a title bar and one meta line above the cards, no pills or banners', () => {
+  it('draws only a title bar and one meta line above the blocks, no pills or banners', () => {
     const Scene = U34_T33_SCENES['u34-t33-overview-loading'];
     const { container } = render(<Scene />);
 
