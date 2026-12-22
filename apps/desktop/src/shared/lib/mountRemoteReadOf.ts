@@ -18,10 +18,13 @@ const fetchReadOf = ({ fetch }: FetchParams): FactRead | null => {
   if (fetch === null) {
     return null;
   }
+  if (fetch.isFetched) {
+    return 'read';
+  }
   if (fetch.hasFailed && !fetch.isLoading) {
     return 'failed';
   }
-  return fetch.isFetched ? 'read' : 'reading';
+  return 'reading';
 };
 
 type GithubFactsParams = {
