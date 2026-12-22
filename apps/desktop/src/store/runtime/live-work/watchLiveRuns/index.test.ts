@@ -116,6 +116,8 @@ const seedAgent = async ({ id, runId, status }: SeedParams): Promise<void> => {
   });
 };
 
+const withoutRunId = ({ runId: _runId, ...rest }: Agent): Agent => rest;
+
 const loadAgents = async (): Promise<ReadonlyArray<Agent>> => {
   const agents = (await listAgentsForSessions(storySqlite(), [SESSION_ID])).get(SESSION_ID) ?? [];
   useAppStore.setState({ sessionPhaseRuns: { [SESSION_ID]: agents } });
@@ -294,6 +296,85 @@ describe('watchLiveRuns', () => {
 
     expect(storeStatusOf('agent-ghost')).toBe('stopped');
     expect(storySpies.cancelTurn).not.toHaveBeenCalled();
+  });
+
+  describe('a run another window started', () => {
+    const takeStoredRowInThisWindow = async (): Promise<void> => {
+      const stored =
+        (await listAgentsForSessions(storySqlite(), [SESSION_ID])).get(SESSION_ID) ?? [];
+      const old = stored.map((agent) => ({
+        ...agent,
+        status: 'completed' as const,
+        runId: brandId<ProviderRunId>({ value: 'run-old' }),
+      }));
+      useAppStore.setState({ sessionPhaseRuns: { [SESSION_ID]: old } });
+      storySpies.invokeAgentList.mockResolvedValue(stored);
+      await useAppStore.getState().refreshRunState({ sessionId: SESSION_ID });
+    };
+
+    it('carries the run id of the stored row into this window', async () => {
+      await seedAgent({ id: 'agent-elsewhere', runId: 'run-elsewhere', status: 'running' });
+      await takeStoredRowInThisWindow();
+
+      const row = useAppStore
+        .getState()
+        .sessionPhaseRuns[SESSION_ID]?.find((agent) => agent.id === 'agent-elsewhere');
+
+      expect(row).toMatchObject({ status: 'running', runId: 'run-elsewhere' });
+    });
+
+    it('settles the row when the run ended and its window never wrote the end', async () => {
+      await seedAgent({ id: 'agent-elsewhere', runId: 'run-elsewhere', status: 'running' });
+      await takeStoredRowInThisWindow();
+      startWatch();
+
+      await tick();
+
+      expect(await dbStatusOf('agent-elsewhere')).toBe('stopped');
+      expect(storeStatusOf('agent-elsewhere')).toBe('stopped');
+    });
+
+    it('never stops a run that is alive in the other window', async () => {
+      await seedAgent({ id: 'agent-elsewhere', runId: 'run-elsewhere', status: 'running' });
+      liveRunIds = ['run-elsewhere'];
+      await takeStoredRowInThisWindow();
+      startWatch();
+
+      await tick();
+      await tick();
+
+      expect(await dbStatusOf('agent-elsewhere')).toBe('running');
+      expect(storeStatusOf('agent-elsewhere')).toBe('running');
+      expect(storySpies.cancelTurn).not.toHaveBeenCalled();
+    });
+
+    it('checks a running row without a run id against the stored row', async () => {
+      await seedAgent({ id: 'agent-bare', runId: 'run-bare', status: 'running' });
+      const stored = await loadAgents();
+      const bare = stored.map(withoutRunId);
+      useAppStore.setState({ sessionPhaseRuns: { [SESSION_ID]: bare } });
+      await storySqlite().execute("UPDATE agents SET status = 'completed' WHERE id = 'agent-bare'");
+      startWatch();
+
+      await tick();
+
+      expect(storeStatusOf('agent-bare')).toBe('completed');
+    });
+
+    it('leaves a running row without a run id alone while the stored run is live', async () => {
+      await seedAgent({ id: 'agent-bare', runId: 'run-bare', status: 'running' });
+      liveRunIds = ['run-bare'];
+      const stored = await loadAgents();
+      useAppStore.setState({
+        sessionPhaseRuns: { [SESSION_ID]: stored.map(withoutRunId) },
+      });
+      startWatch();
+
+      await tick();
+
+      expect(await dbStatusOf('agent-bare')).toBe('running');
+      expect(storeStatusOf('agent-bare')).toBe('running');
+    });
   });
 
   describe('a turn that is still writing its result', () => {

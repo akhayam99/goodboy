@@ -68,8 +68,7 @@ const ghostCandidatesOf = ({ state, liveRunIds }: CandidatesParams) => {
     .filter(
       (agent) =>
         agent.status === 'running' &&
-        agent.runId != null &&
-        !liveRunIds.has(agent.runId) &&
+        (agent.runId == null || !liveRunIds.has(agent.runId)) &&
         !isTurnSettling({ agentId: agent.id, nowMs }),
     );
 };
@@ -125,12 +124,39 @@ const settledElsewhere = async ({ agent }: ElsewhereParams): Promise<ReconciledA
   return row === undefined || row.status === 'running' ? null : { agent: row, waiting: null };
 };
 
+type CheckParams = {
+  readonly agent: Agent;
+  readonly liveRunIds: ReadonlySet<string>;
+};
+
+const storedRowOf = async ({ agent }: ElsewhereParams): Promise<Agent | null> => {
+  const rows = await listAgentsForSessions(tauriDatabase, [agent.sessionId]);
+  return rows.get(agent.sessionId)?.find((candidate) => candidate.id === agent.id) ?? null;
+};
+
+const checkedGhostOf = async ({ agent, liveRunIds }: CheckParams): Promise<Settled | null> => {
+  if (agent.runId != null) {
+    return { before: agent, after: await reconcileLoadedAgent({ agent, liveRunIds }) };
+  }
+  const stored = await storedRowOf({ agent });
+  if (stored === null || stored.status !== 'running') {
+    return stored === null ? null : { before: agent, after: { agent: stored, waiting: null } };
+  }
+  if (stored.runId == null || liveRunIds.has(stored.runId)) {
+    return null;
+  }
+  const after = await reconcileLoadedAgent({ agent: stored, liveRunIds });
+  return after.agent.status === 'running' && after.waiting === null
+    ? null
+    : { before: agent, after };
+};
+
 const settleGhosts = async ({ get, set, liveRunIds }: SettledParams): Promise<void> => {
   const candidates = ghostCandidatesOf({ state: get(), liveRunIds });
   const settled = await Promise.all(
     candidates.map(async (agent): Promise<Settled | null> => {
       try {
-        return { before: agent, after: await reconcileLoadedAgent({ agent, liveRunIds }) };
+        return await checkedGhostOf({ agent, liveRunIds });
       } catch (error) {
         console.error('check the running agent failed', error);
         return null;
