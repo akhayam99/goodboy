@@ -123,7 +123,35 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
   const roleTools = roleToolsOf({ confinedRole, isAutoChild });
   const childGuard = ctx.childTurn?.guard ?? null;
   const launchGuard = childGuard === null ? null : launchGuardRulesOf({ guard: childGuard });
+  const rememberEvent = ({ rawEvent }: ApplyEventParams): void => {
+    if (rawEvent.kind === 'provider_session_init') {
+      progress.providerThreadId = rawEvent.providerSessionId;
+      return;
+    }
+    if (rawEvent.kind === 'error') {
+      progress.receivedProviderError = true;
+      progress.receivedStreamError = true;
+      return;
+    }
+    if (rawEvent.kind === 'assistant_text') {
+      progress.assistantText += rawEvent.delta;
+      resolveCandidateWriter.append({ delta: rawEvent.delta });
+      return;
+    }
+    if (rawEvent.kind === 'file_edit') {
+      filesTouchedThisTurn.add(toRelPath(rawEvent.path, workingDir));
+      editedPathsThisTurn.add(rawEvent.path);
+    }
+  };
   const applyEvent = async ({ rawEvent }: ApplyEventParams): Promise<void> => {
+    const isTerminalStreamFailure =
+      rawEvent.kind === 'error' &&
+      progress.streamFailure === null &&
+      turnFailureReasonOf({ message: rawEvent.message }) !== null;
+    if (isTerminalStreamFailure) {
+      progress.streamFailure = rawEvent.message;
+    }
+    rememberEvent({ rawEvent });
     const maxModeFailure =
       provider === 'cursor' && rawEvent.kind === 'error'
         ? matchCursorMaxModeFailure({ message: rawEvent.message })
@@ -156,10 +184,6 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
                   }),
           }
         : rawEvent;
-    const isTerminalStreamFailure =
-      rawEvent.kind === 'error' &&
-      progress.streamFailure === null &&
-      turnFailureReasonOf({ message: rawEvent.message }) !== null;
     if (rawEvent.kind === 'error') {
       learnFromCliRefusal({
         get,
@@ -169,9 +193,6 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
         model: spawnModel,
         message: rawEvent.message,
       });
-      if (isTerminalStreamFailure) {
-        progress.streamFailure = rawEvent.message;
-      }
       feedAuthRefusal({
         set,
         get,
@@ -199,17 +220,11 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
     if (!isTerminalStreamFailure) {
       get().appendTurnEvent(activeAgentId, sessionId, event);
     }
-    if (event.kind === 'provider_session_init') {
-      progress.providerThreadId = event.providerSessionId;
-    }
-    if (event.kind === 'error') {
-      progress.receivedProviderError = true;
-      progress.receivedStreamError = true;
-    }
     if (event.kind === 'tool_call_end' && event.isError === true) {
       const toolCallFailure = classifyToolCallFailure({ output: event.output });
       const toolCallFailureText = toolCallFailureMessage(toolCallFailure);
       if (toolCallFailureText !== null) {
+        progress.receivedProviderError = true;
         get().appendTurnEvent(activeAgentId, sessionId, {
           kind: 'error',
           runId,
@@ -217,18 +232,8 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
           retryable: true,
           at: now(),
         });
-        progress.receivedProviderError = true;
       }
     }
-    if (event.kind === 'assistant_text') {
-      progress.assistantText += event.delta;
-      resolveCandidateWriter.append({ delta: event.delta });
-    }
-    if (event.kind === 'file_edit') {
-      filesTouchedThisTurn.add(toRelPath(event.path, workingDir));
-      editedPathsThisTurn.add(event.path);
-    }
-
     if (provider === 'anthropic' && event.kind === 'tool_call_start') {
       await auditToolCall({
         event,

@@ -207,6 +207,50 @@ describe('sendTurn on sqlite: an app exception is not a provider failure', () =>
     expect(transcript().some((event) => event.kind === 'error')).toBe(false);
   });
 
+  it('still knows what the run wrote and that the provider failed when showing an event throws', async () => {
+    storySpies.runTurn.mockImplementation(({ runId }: RunArgs) =>
+      streamOf({
+        events: [
+          text({ runId, delta: 'Reading the export. ' }),
+          { kind: 'file_edit', runId, path: 'src/export.ts', editType: 'modify', at: AT },
+          { kind: 'error', runId, message: 'the export could not be read', at: AT },
+        ],
+      })(),
+    );
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    stubStoryInvoke({ workspaces_with_unread: [], log_render_crash: null });
+    const clearModelUnavailable = vi.fn(async () => undefined);
+    useAppStore.setState({ clearModelUnavailable });
+    const unsubscribe = useAppStore.subscribe((state, previous) => {
+      const shown = state.transcripts[agentId] ?? [];
+      const known = previous.transcripts[agentId] ?? [];
+      const last = shown.at(-1)?.kind;
+      if (shown.length > known.length && (last === 'file_edit' || last === 'error')) {
+        throw new Error('Minified React error #185');
+      }
+    });
+    openTurnStartWindow({ agentId });
+    const onSettled = vi.fn();
+
+    await useAppStore
+      .getState()
+      .sendTurn({ sessionId, agentId, content: 'Reconcile the ledger export', onSettled });
+    unsubscribe();
+    const swallowed = warn.mock.calls.filter(([line]) =>
+      String(line).startsWith('applying a stream event failed'),
+    );
+    warn.mockRestore();
+
+    expect(swallowed).toHaveLength(2);
+    expect(onSettled).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        assistantText: 'Reading the export. ',
+        filesTouched: ['src/export.ts'],
+      }),
+    );
+    expect(clearModelUnavailable).not.toHaveBeenCalled();
+  });
+
   it('stops the run by id first, then stores app_error and offers Retry when the settle throws', async () => {
     storySpies.runTurn.mockImplementation(({ runId }: RunArgs) =>
       streamOf({ events: [text({ runId, delta: 'Ledger reconciled.' })] })(),

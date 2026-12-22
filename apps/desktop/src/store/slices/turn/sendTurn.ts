@@ -22,7 +22,6 @@ import { buildTurnSpawn } from './buildTurnSpawn';
 import { readTurnStream } from './readTurnStream';
 import { finalizeTurnStream } from './finalizeTurnStream';
 import { appTurnError } from './ownFailure/appTurnError';
-import { CommandError } from '../../../shared/lib/invokeCommand';
 import { recoverTurnFailure } from './recoverTurnFailure';
 import { closeTurnCapture } from './closeTurnCapture';
 import { discardInPlaceCapture } from './discardInPlaceCapture';
@@ -148,7 +147,7 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
         await readTurnStream({ set, get, ctx, onSpawned });
       }
       await finalizeTurnStream({ set, get, ctx }).catch((error: unknown) => {
-        throw error instanceof CommandError ? error : appTurnError.create({ cause: error });
+        throw appTurnError.create({ cause: error });
       });
     } catch (err) {
       const recovered = await recoverTurnFailure({ set, get, lease, ctx, err, runOnce });
