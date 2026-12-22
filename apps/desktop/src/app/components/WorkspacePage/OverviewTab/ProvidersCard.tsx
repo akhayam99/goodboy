@@ -37,6 +37,8 @@ export const ProvidersCard = ({ rows, onOpen, onOpenProvider }: Props) => {
               <OverviewRow
                 key={row.provider}
                 label={`Open ${row.label}`}
+                name={row.label}
+                openLabel="Open provider"
                 onOpen={() => onOpenProvider({ provider: row.provider })}
                 className="flex flex-col gap-tight px-2 py-1"
               >
