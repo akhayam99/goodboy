@@ -34,6 +34,8 @@ import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import { agentObjectKey } from '../agentObjectKey';
 import { RENAME_REQUEST_EVENT, requestRename } from '../../../shared/utils/renameRequest';
 import { OPEN_AGENT_INTENT } from '../../../shared/utils/openAgentReveal';
+import { factReadOf, type FactRead } from '../../../shared/lib/factRead';
+import { agentProviderOf } from './agentProviderOf';
 import type { ActionEnv, AgentActionTarget, ObjectKindDefinition } from '../types';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { VERBS } from '../../../shared/utils/verbs';
@@ -51,6 +53,7 @@ export type AgentFacts = {
   readonly isWorkflowStep: boolean;
   readonly hasMount: boolean;
   readonly provider: ProviderId;
+  readonly read: FactRead;
   readonly modelKey: string | null;
   readonly hiddenModels: string | null;
   readonly canMoveToAuto: boolean;
@@ -74,6 +77,7 @@ const openAgent = ({ env, facts }: OpenAgentParams) => {
 
 export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
   noun: 'agent',
+  readOf: ({ facts }) => facts.read,
   facts: ({ state, target }) => {
     const agent =
       (state.sessionPhaseRuns[target.sessionId] ?? []).find(
@@ -96,6 +100,12 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
     );
     return {
       agent,
+      read: factReadOf({
+        hasValue:
+          state.sessionOpenQuestions[target.sessionId] !== undefined &&
+          state.lightAgentSessions[target.sessionId] !== true,
+        hasError: false,
+      }),
       sessionId: target.sessionId,
       name: agent.name,
       status,
@@ -109,8 +119,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       provider:
         state.agentProviderOverride[agent.id] ??
         agent.providerOverride ??
-        session?.providerPreference.defaultProvider ??
-        'anthropic',
+        agentProviderOf({ state, session: session ?? null }),
       modelKey: state.agentModelOverride[agent.id] ?? agent.modelOverride ?? null,
       hiddenModels: state.settings?.[SETTING_HIDDEN_MODELS] ?? null,
       canMoveToAuto:
@@ -200,6 +209,8 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       group: 'act',
       placement: 'palette',
       isUndoable: true,
+      isReadNeeded: true,
+      readingSlot: 'inline',
       when: ({ facts }) => facts.isClosable,
       run: async ({ facts, env }) => {
         await env.getState().setAgentDone(facts.sessionId, facts.agent.id);

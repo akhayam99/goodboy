@@ -17,14 +17,17 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  type StoryStore,
 } from '../../../../../store/storyHarness';
 import { FIXTURE_SESSION } from '../../../../auto/testing/autoViewFixtures';
 import { gRootAgent, gView } from '../../../../auto/testing/runGraphFixtures';
 import type { RunView } from '../../../hooks/useRunView';
+import { NAMES } from '../../../../../shared/utils/names';
 import { LeadHeadTail } from '.';
 
 const SESSION = aSession({ id: FIXTURE_SESSION });
 const ROOT = gRootAgent();
+const LIMIT_CHIP = `[data-setting-chip="${NAMES.spendCap}"]`;
 
 const runViewOf = ({ isAgents }: { readonly isAgents: boolean }): RunView => ({
   isAgents,
@@ -36,8 +39,10 @@ const runViewOf = ({ isAgents }: { readonly isAgents: boolean }): RunView => ({
   setOpenKey: vi.fn(),
 });
 
+let useAppStore: StoryStore;
+
 beforeAll(async () => {
-  await importStore();
+  useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -81,7 +86,7 @@ describe('the Lead head tail', () => {
     expect(screen.getByRole('tab', { name: 'Agents' }).getAttribute('aria-selected')).toBe('true');
   });
 
-  it('offers no switch before the run has a tree', () => {
+  it('holds a slot for the switch and the spend until the runs are read', () => {
     render(
       <LeadHeadTail
         session={SESSION}
@@ -93,6 +98,26 @@ describe('the Lead head tail', () => {
       />,
     );
 
+    expect(screen.getAllByRole('status', { name: 'Reading' })).toHaveLength(2);
     expect(screen.queryByRole('tab', { name: 'Agents' })).toBeNull();
+    expect(document.querySelector(LIMIT_CHIP)).toBeNull();
+  });
+
+  it('offers no switch and the limit setting once the read found no run', () => {
+    useAppStore.setState({ autoTreeViews: { [FIXTURE_SESSION]: [] } });
+    render(
+      <LeadHeadTail
+        session={SESSION}
+        agent={ROOT}
+        view={null}
+        stop={null}
+        runView={runViewOf({ isAgents: false })}
+        onDeleted={() => undefined}
+      />,
+    );
+
+    expect(screen.queryAllByRole('status', { name: 'Reading' })).toHaveLength(0);
+    expect(screen.queryByRole('tab', { name: 'Agents' })).toBeNull();
+    expect(document.querySelector(LIMIT_CHIP)).not.toBeNull();
   });
 });
