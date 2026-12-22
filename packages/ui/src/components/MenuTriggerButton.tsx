@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { cn } from '../cn';
 import { BUSY } from '../busyStyle';
 import { FOCUS_RING } from '../focusRing';
@@ -22,6 +22,19 @@ type Props = {
   readonly children: ReactNode;
 };
 
+type ArrowParams = {
+  readonly event: KeyboardEvent<HTMLButtonElement>;
+  readonly isOpen: boolean;
+};
+
+const opensOnArrow = ({ event, isOpen }: ArrowParams) => {
+  if (isOpen || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) {
+    return;
+  }
+  event.preventDefault();
+  event.currentTarget.click();
+};
+
 export const MenuTriggerButton = ({
   label,
   tooltip,
@@ -38,6 +51,7 @@ export const MenuTriggerButton = ({
       <button
         type="button"
         onClick={onClick}
+        onKeyDown={(event) => opensOnArrow({ event, isOpen })}
         aria-busy={isBusy ? true : undefined}
         disabled={disabled && !isBusy}
         aria-label={label}
