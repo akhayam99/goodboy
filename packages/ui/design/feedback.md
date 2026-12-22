@@ -133,7 +133,9 @@ and answers again when the work ends. The product rules live in
   surface of the run is mounted and as an unread row when none is left, and
   its success never toasts. A done line may keep a Follow button when the
   toast it replaced navigated. A slow run adds its elapsed seconds to the
-  busy word after three seconds (`busyWordOf`), and a run under 150 ms never
+  busy word after three seconds (`busyWordOf`), kept out of the live region
+  (`aria-hidden`, and the region never takes `aria-busy`) so a screen reader
+  says the word once and not every tick, and a run under 150 ms never
   draws a busy mark (`usePendingMark`).
 
 The registry buttons run through the `action-runs` slice

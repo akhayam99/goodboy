@@ -16,6 +16,7 @@ type Props = {
   readonly canRetry?: boolean;
   readonly isReservingDone?: boolean;
   readonly pendingWord?: string | null;
+  readonly pendingSeconds?: number | null;
 };
 
 const RESERVED_TEXT = '\u00a0';
@@ -32,12 +33,14 @@ export const ActionRunLine = ({
   canRetry = true,
   isReservingDone = false,
   pendingWord = null,
+  pendingSeconds = null,
 }: Props) => {
   if (run?.phase === 'pending' && pendingWord !== null) {
     return (
       <div className="flex w-full min-w-0 flex-col items-end gap-1 self-stretch text-meta">
-        <p role="status" aria-busy className="min-w-0 truncate text-right text-muted-foreground">
+        <p role="status" className="min-w-0 truncate text-right text-muted-foreground">
           {pendingWord}
+          {pendingSeconds === null ? null : <span aria-hidden>{` ${pendingSeconds}s`}</span>}
         </p>
       </div>
     );
