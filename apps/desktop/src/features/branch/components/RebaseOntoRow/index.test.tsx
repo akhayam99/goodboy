@@ -116,7 +116,7 @@ describe('RebaseOntoRow', () => {
     expect(await screen.findByText('Another action is running here.')).toBeTruthy();
     expect(rebaseBranch).not.toHaveBeenCalled();
     expect(onDone).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Rebase on release/2.4' })).toBeTruthy();
+    screen.getByRole('button', { name: 'Rebase on release/2.4' });
 
     finishPush();
     await push;
