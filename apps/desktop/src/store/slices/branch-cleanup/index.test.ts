@@ -68,6 +68,7 @@ vi.mock('../../../features/worktree/branchCleanup', async (importOriginal) => {
   };
 });
 
+import { withMountsReserved } from '../../runtime/auto/mountGuard/withMountsReserved';
 import { checkMergedThen } from './checkMergedThen';
 import { deleteBranches } from './deleteBranches';
 import { loadProjectBranches } from './loadProjectBranches';
@@ -205,6 +206,34 @@ describe('runAfterMergeCleanup', () => {
       expect(context.store.state.unmountMount).not.toHaveBeenCalled();
     }
     expect(h.deleteBranchChecked).not.toHaveBeenCalled();
+  });
+
+  it('keeps the folder a Lead claims while the cleanup waits for the mount reservation', async () => {
+    let startLead: () => void = () => undefined;
+    const leadGate = new Promise<void>((resolve) => {
+      startLead = resolve;
+    });
+    const leadStart = withMountsReserved({
+      mountIds: [MOUNT_ID],
+      run: async () => {
+        await leadGate;
+        h.listAutoTreesOfSession.mockResolvedValue([liveTree]);
+        h.listAutoDelegations.mockResolvedValue([settledOn(MOUNT_ID)]);
+      },
+    });
+    const context = makeStore();
+
+    const pending = run(context);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    startLead();
+    await leadStart;
+    const outcome = await pending;
+
+    expect(outcome).toEqual({
+      kind: 'ask',
+      keptBecause: `Kept ${BRANCH}: an agent still works in its folder.`,
+    });
+    expect(context.store.state.unmountMount).not.toHaveBeenCalled();
   });
 
   it('removes the folder of a Lead that only talked, whatever its primary mount says', async () => {

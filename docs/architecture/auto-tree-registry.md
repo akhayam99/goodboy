@@ -241,7 +241,11 @@ store getter.
   (`readHeldMountIds`), so a delegation that starts meanwhile is seen, and a
   read that fails keeps the folder. A Lead that is blocked with no run going
   only waits for the user: it still stops the automatic removal after a merge,
-  but not a removal the user asks for (`isByHand`).
+  but not a removal the user asks for (`isByHand`). The Storage removal
+  (`removeStorageFolder.ts`) and the after-merge unmount
+  (`runAfterMergeCleanup.ts`) read it inside the same per-mount reservation as
+  a Lead start and keep it through the removal, so a Lead cannot claim the
+  folder in between. An explicit Unmount does not take the reservation.
 - **The user-turn door.** `registerAutoUserTurnPort`: the first message of a
   new Auto agent (`spawnAgent`, `sendAutoKickoff.ts`) creates the tree on the
   spot with `startAutoTree`, the tick's function, so a race makes one tree,
