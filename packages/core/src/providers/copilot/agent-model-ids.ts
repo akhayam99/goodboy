@@ -18,4 +18,5 @@ export const COPILOT_AGENT_MODEL_IDS = [
   'gpt-6-sol',
   'claude-fable-5.1',
   'grok-4.5',
+  'grok-4.7',
 ] satisfies ReadonlyArray<string>;

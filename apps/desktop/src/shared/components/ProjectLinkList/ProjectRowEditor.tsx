@@ -17,12 +17,20 @@ import { CHECK_STATE, OPEN_FAILED } from '../../../store/slices/notifications/er
 type Props = {
   readonly project: Project;
   readonly busy: boolean;
+  readonly shouldFocusDescription?: boolean;
   readonly onUnlink: () => void;
   readonly ignoreField?: ReactNode;
   readonly scriptsField?: ReactNode;
 };
 
-export const ProjectRowEditor = ({ project, busy, onUnlink, ignoreField, scriptsField }: Props) => {
+export const ProjectRowEditor = ({
+  project,
+  busy,
+  shouldFocusDescription = false,
+  onUnlink,
+  ignoreField,
+  scriptsField,
+}: Props) => {
   const reportError = useAppStore((state) => state.reportError);
   const updateProjectBaseBranch = useAppStore((state) => state.updateProjectBaseBranch);
   const isRepo = project.kind === 'repo';
@@ -63,7 +71,11 @@ export const ProjectRowEditor = ({ project, busy, onUnlink, ignoreField, scripts
     <div className="flex flex-col gap-tight rounded-lg bg-subtle p-default">
       <div className="flex flex-col gap-1">
         <span className="text-meta text-muted-foreground">Description</span>
-        <ProjectDescriptionField project={project} busy={busy} />
+        <ProjectDescriptionField
+          project={project}
+          busy={busy}
+          shouldFocus={shouldFocusDescription}
+        />
       </div>
       {isRepo ? (
         <div className="flex flex-col gap-1">

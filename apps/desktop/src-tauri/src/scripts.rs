@@ -742,7 +742,7 @@ mod tests {
     }
 
     #[cfg(unix)]
-    fn read_background_pid(reader: &mut dyn Read) -> libc::pid_t {
+    fn read_background_pid(mut reader: Box<dyn Read + Send>) -> libc::pid_t {
         let mut seen = String::new();
         let mut buf = [0u8; 256];
         loop {
@@ -754,6 +754,7 @@ mod tests {
                 .filter_map(|line| line.trim().strip_prefix("pid=")?.parse().ok())
                 .next();
             if let Some(pid) = pid {
+                thread::spawn(move || std::io::copy(&mut reader, &mut std::io::sink()));
                 return pid;
             }
         }
@@ -762,8 +763,8 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn stop_run_kills_a_descendant_that_ignores_hangup() {
-        let (run, mut reader) = spawn_pty_run("trap \"\" HUP; sleep 30 & echo pid=$!; wait");
-        let descendant = read_background_pid(&mut reader);
+        let (run, reader) = spawn_pty_run("trap \"\" HUP; sleep 30 & echo pid=$!; wait");
+        let descendant = read_background_pid(reader);
         assert!(crate::proc::signal::exists(descendant as u32));
 
         let signalled = stop_run(run);
@@ -793,8 +794,8 @@ mod tests {
             HELPER_TEST
         );
         let env = vec![(HELPER_FLAG.to_string(), "1".to_string())];
-        let (run, mut reader) = spawn_pty_run_with_env(&body, &env);
-        let orphan = read_background_pid(&mut reader) as u32;
+        let (run, reader) = spawn_pty_run_with_env(&body, &env);
+        let orphan = read_background_pid(reader) as u32;
         std::thread::sleep(std::time::Duration::from_millis(500));
         assert!(is_running(orphan));
 

@@ -6,6 +6,7 @@ import { stageFitHintsOf } from '../../../../store/slices/shellStage/stageFitHin
 import { stageGuestCellsOf } from './stageGuestCellsOf';
 import { stageGuestNameOf } from './stageGuestNameOf';
 import { stageGuestSpotsOf } from './stageGuestSpotsOf';
+import { stagePageWidthOf } from './stagePageWidthOf';
 
 export const STAGE_GUEST_SOURCE: DockStageSource = {
   spotsOf: ({ key }) => {
@@ -21,6 +22,8 @@ export const STAGE_GUEST_SOURCE: DockStageSource = {
       cells: stageGuestCellsOf({ root: surfaces }),
       stage: { x: box.x, y: box.y, width: box.width, height: box.height },
       hints: stageFitHintsOf({ state }),
+      widthOf: ({ tree }) =>
+        stagePageWidthOf({ tree, width: box.width, height: box.height, without: key }),
       nameOf: ({ id }) => stageGuestNameOf({ id, session: sessionById(state.sessions, id) }),
     });
   },

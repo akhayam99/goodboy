@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { cn, type MenuEntry, type MenuPoint } from '@goodboy/ui';
 import { ArrowLeft, ArrowRight, EyeOff } from '@goodboy/ui/icons';
+import { isMenuKey } from '../../../shared/keyboard/isMenuKey';
 import { AppContextMenu } from '../../actions/AppContextMenu';
 import type { ReorderStepParams } from './layoutTypes';
 import type { HomeWidgetId, WidgetSize } from '../grid/homeWidgets';
@@ -49,13 +50,6 @@ type Props = {
 };
 
 const KEYBOARD_INSET = 8;
-
-type KeyParams = {
-  readonly event: KeyboardEvent<HTMLElement>;
-};
-
-const isMenuKey = ({ event }: KeyParams): boolean =>
-  (event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu';
 
 export const HomeWidgetSlot = ({
   id,

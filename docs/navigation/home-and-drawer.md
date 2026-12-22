@@ -192,9 +192,9 @@ inside a pane. Containers, tiers, the push rule, the slot store, focus and Esc a
 [right-drawer.md](right-drawer.md); each kind's content in
 [drawer-kinds.md](drawer-kinds.md).
 
-## The grid saved on the session
+## The dock saved on the window
 
-Each session remembers its dock grid (panels, columns, widths, the split of two
-stacked panels, the focus, the face) in `session_dock_grids`, one row per session.
-A new session starts from the last layout of the window. The rules and the
-failure table are in [dock-grid.md](dock-grid.md#the-grid-saved-on-the-session).
+Each workspace window remembers its dock (open tools, columns, widths, the split of two
+stacked panels, the bottom region, the focus) under `shell.dock` in `workspace_values`.
+A session change moves nothing. The rules and the failure table are in
+[dock-grid.md](dock-grid.md#the-dock-saved-on-the-window).

@@ -17,6 +17,7 @@ type Params = {
   readonly target: PaneDropTarget | null;
   readonly isDropping: boolean;
   readonly keyboard?: { readonly zone: PaneZone | null };
+  readonly held?: PaneZone | null;
 };
 
 export const paneDragViewOf = ({
@@ -31,9 +32,10 @@ export const paneDragViewOf = ({
   target,
   isDropping,
   keyboard,
+  held = null,
 }: Params): PaneDragView => {
   const pointed = target === null ? null : paneZoneAt({ cells, seams: set.seams, x, y, previous });
-  const zone = keyboard === undefined ? pointed : keyboard.zone;
+  const zone = keyboard === undefined ? (held ?? pointed) : keyboard.zone;
   const key = paneZoneKeyOf({ zone });
   const twinId = set.seams.find((seam) => paneZoneKeyOf({ zone: seam.zone }) === key)?.twin
     .anchorId;

@@ -9,6 +9,7 @@ import type { AutoTreeView } from '../auto-view/state';
 import { releaseSourceThread } from '../agentQueue/releaseSourceThread';
 import type { SentToLead } from './state';
 import type { SentKeyParams } from './types';
+import { dropWithdrawn } from './dropWithdrawn';
 import { dropSentIfCurrent, patchSentIfCurrent } from './writeSent';
 
 const NOT_THERE = 'The main window did not answer. Do it from the main window.';
@@ -72,7 +73,7 @@ const withdrawFromLead = async ({ set, get, entry, rootAgentId }: EntryParams): 
       failUndo({ set, get, entry, failure: SEND_TO_LEAD_COPY.notTakenBack });
       return;
     }
-    dropSentIfCurrent({ set, key: entry.key, messageId: entry.messageId });
+    dropWithdrawn({ set, entry });
     return;
   }
   const row = pendingLeadRowOf({
@@ -105,7 +106,7 @@ const withdrawFromLead = async ({ set, get, entry, rootAgentId }: EntryParams): 
       threadId: entry.threadId,
     });
   }
-  dropSentIfCurrent({ set, key: entry.key, messageId: entry.messageId });
+  dropWithdrawn({ set, entry });
 };
 
 export const undoSendToLead = ({ set, get }: SliceDeps) => {

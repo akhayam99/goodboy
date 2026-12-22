@@ -36,10 +36,9 @@ export const storyDbStubs = () => ({
   listSessionDecisions: vi.fn(async () => []),
   getSessionContextSeenAt: vi.fn(async (): Promise<string | null> => null),
   setSessionContextSeenAt: vi.fn(async () => undefined),
-  getSessionDockGrid: vi.fn(
+  getNewestWorkspaceDockGrid: vi.fn(
     async (): Promise<{ readonly grid: string; readonly savedAt: number } | null> => null,
   ),
-  saveSessionDockGrid: vi.fn(async () => undefined),
   listSessionContextItemsForRole: vi.fn(async () => []),
   listSessionContextItems: vi.fn(async () => []),
   listWorkspaceLearnings: vi.fn(async () => []),

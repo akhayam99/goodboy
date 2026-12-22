@@ -3,6 +3,7 @@ import { storedEnvelopeOf, type ChildEnvelope } from './envelope';
 import { AUTO_DELIVERY_UNSIGNED_CHARS, AUTO_DELIVERY_UNSIGNED_TAIL_CHARS } from './limits';
 import { oneLine } from './oneLine';
 import { stripOutcomeLine } from './outcome';
+import { isHookFailureOf } from './publish';
 import type { DelegationResultV1 } from './result';
 
 const VERDICT_WORD = {
@@ -60,7 +61,9 @@ export const reportLinesOf = ({ result }: ResultParams): ReadonlyArray<string> =
   }
   const word = verdictWordOf({
     outcome: result.outcome,
-    checksVerdict: result.verified.checksRun?.verdict ?? null,
+    checksVerdict: isHookFailureOf({ publish: result.verified.publish })
+      ? 'red'
+      : (result.verified.checksRun?.verdict ?? null),
     envelope,
   });
   const said = envelope.said === '' ? '' : `: ${envelope.said}`;

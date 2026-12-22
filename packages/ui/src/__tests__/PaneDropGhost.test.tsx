@@ -130,6 +130,9 @@ describe('PaneDropGhost', () => {
     expect(document.querySelector('[data-drop-chip]')?.textContent).not.toContain('Three sessions');
 
     act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    act(() => {
       vi.advanceTimersByTime(350);
     });
 

@@ -129,9 +129,10 @@ On a conflict or a commit hook, the panel does three things:
 
 - It reads **Rebase on main stopped: 2 files conflict** and **Your branch is as it was**.
 - It lists every file with **Open** (your editor).
-- It offers **Start new Lead**, **Resolve in terminal** and **Abort rebase**, with **Add a hint** for the Lead.
+- It offers **Send to Lead** when the session has a Lead, or **Start new Lead** when it has none.
+- It also offers **Resolve in terminal** and **Abort rebase**, with **Add a hint** for the Lead.
 
-**Start new Lead** starts one Lead run. The run picks the agent and the model, rebases the branch in its worktree and resolves the conflict.
+**Send to Lead** hands the conflict to the Lead of the session as one message. A row with **Undo** shows that it went. **Start new Lead** starts one Lead run. The Lead picks the agent and the model, rebases the branch in its worktree and resolves the conflict.
 
 - It asks you in the session only when a conflict is ambiguous. It never pushes.
 - A failed start keeps your hint and you can try again.
@@ -145,7 +146,7 @@ On a conflict or a commit hook, the panel does three things:
 - **Abort rebase** asks first.
 - A conflict git leaves without markers, such as a binary file or a file that one side deleted, stays open until you stage it with `git add` or `git rm`. The panel says so.
 
-The banner, the panel and the Next row run the same verbs. A hint typed under **Start new Lead** or **Fix with an agent** applies from whichever place you press the verb.
+The banner, the panel and the Next row run the same verbs. A hint typed under **Send to Lead**, **Start new Lead** or **Fix with an agent** applies from whichever place you press the verb.
 
 #### After the rebase
 

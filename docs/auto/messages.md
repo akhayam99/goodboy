@@ -154,6 +154,35 @@ A Lead stopped before the send reads "Not delivered: the Lead stopped" with Star
 new Lead, which starts a run with the item as its ask and no form
 (`startRoutedRun`); Undo while it starts stops that tree.
 
+## A message to a merged branch
+
+When every usable mount of the session has an ended pull request on its current
+branch (`finishedMountsOf`: merged or closed, with no live one after it, on GitHub,
+GitLab or Bitbucket), an operator message is saved as a `dropped` row with reason
+`branch_merged` and `endedAs` (`merged`, or `closed` when none was merged)
+(`submitUserMessage`). No turn starts and the hold of a run is not lifted. A note,
+an answer or a message of origin `continue`, `permission`, `answers` or `system` is
+never held. The row stays in the database, so the card survives a restart.
+
+`readAutoTreeViews` reads every held row of the current generation, oldest first,
+as `mergedHold`, and `AutoDockMerged` draws "This branch is merged." (or "This
+pull request is closed.") and "Your message is waiting. Choose where it goes."
+with two buttons:
+
+- **Continue here** calls the send now port with the oldest row. The runtime first
+  runs `releaseHeldMessage` (every held row of the generation back to `pending`,
+  `isMergedWaived` set), then delivers them as any other. A second press finds
+  pending rows and sends nothing more. Later messages of the tree find a row with
+  `isMergedWaived` and are not held, and the delivery states the choice instead of
+  "This branch is finished" (see `docs/auto/blocks.md`).
+- **Start a new Lead** runs `startLeadFromNotes` with the texts of all held messages
+  as the goal, then withdraws each row through the withdraw port (which takes
+  `branch_merged` rows like `stopped` ones). It opens the new task even when a
+  withdraw failed, which has its own sentence. A message with an attachment stays
+  held, because `startLeadFromNotes` carries text only; when every held message has
+  one, the button is not shown. If the new Lead fails to start, the rows stay held
+  and the error shows.
+
 ## A message the tree cannot take
 
 A `user` row is never sent to a tree that cannot run a turn; it reads "Not

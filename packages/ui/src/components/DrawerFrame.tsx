@@ -160,9 +160,11 @@ export const DrawerFrame = ({
     back === undefined || stepBack === undefined ? null : <DrawerBackLink back={back} />;
   const body =
     scroll === 'self' || isHeaderless ? (
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
+      <div data-pane-body="" className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {children}
+      </div>
     ) : (
-      <ScrollFade className="min-h-0 flex-1" viewportClassName="p-default" fadeSize={24}>
+      <ScrollFade className="min-h-0 flex-1" viewportClassName="p-default" fadeSize={24} isPaneBody>
         {children}
       </ScrollFade>
     );

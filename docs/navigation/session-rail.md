@@ -339,7 +339,26 @@ board card's menu, `⌘K`, every session menu).
   deleted sessions on read (`store/slices/session-pins`).
 - **Move up** and **Move down** (`session.pinnedUp`, `session.pinnedDown`) reorder
   a pin from the card menu and `⌘K` while it can move; `movePin` swaps two
-  neighbours' `at` through the same compare and swap. Dragging is not built.
+  neighbours' `at` through the same compare and swap.
+- **Pin by drag.** A sidebar row (`PinnedSessionRow`, pinned or open) drags onto **Pinned** to pin
+  at that place, inside it to reorder, and onto the **Sessions** section to unpin. The drop line is
+  the `insert` mark of `@goodboy/ui/drop-marks`, unpinning draws the `landing` stroke over the
+  section, and the chip says the result (`pinTargetsOf`, `pinMarksOf`, `PinDropGhost` in
+  `features/workspace/pinDrag/`). The place is named by the pin it lands before (`beforeId`, `null`
+  for the end), never by an index, so a second window that pinned something else keeps its pin
+  (`placePin`, `dragSessionPin` in `store/slices/session-pins`, one compare and swap with one retry).
+  A drop that changes nothing, such as a pin dropped on its own place, writes nothing and offers no
+  Undo; one that changes the list is undone with ⌘Z only if the list is still as the drop left it.
+  A failed write reports "Couldn't move the pinned session" (or "Couldn't unpin the session") and the
+  row stays where it was. While **Pinned** has no pin, the section shows an empty drop place during
+  the drag only.
+- While the pointer is inside `[data-shell-rail]` the sidebar wins: the row's `usePaneDrag.start`
+  gets `isYielded` (`pinDrag.isInSidebar`), so the stage ghost is hidden and a release there never
+  opens beside; outside the sidebar the pane drag runs as before and the pin line is hidden.
+  `onFinish` tells the pin drag when the pane drag ends for any reason (Escape, blur, a second
+  pointer). Shift+Enter on a row lifts it (`pinDrag.lift`), the arrows and Tab choose a place
+  (the unpin place last), Enter drops, Escape cancels, as in the Terminal's shell drag.
+  `pinDrag.sqlite.test.tsx` covers both pointers and keys.
 
 ### Several sessions on one screen
 
@@ -375,7 +394,7 @@ stage stays the dock column. The stage builds the targets with the same marks as
 (`paneMarksOf` fed by `stageToolTreeOf`, the function the drop runs), so a bar is drawn only if the
 drop commits that landing (`stageGuestSpotsOf`, `every-guest-target-commits.test.tsx`). The chip says
 the result: "Between Ledger core and Notify relay", "Left of Ledger core", "Under Ledger core". A
-target that would put the tool in a nested split instead of at the edge it names is not drawn.
+target that would put the tool in a nested split instead of at the edge it names is not drawn. Armed, the cells are laid at the width the stage has once the tool has left the dock, and the dock panes move to the dock without it (`DockStageSpot.pageMinWidth`, `stagePageWidthOf`, `without` of `dockFrameProbe`). A guest dragged back to the dock lets the cells close over its place the same way (`without` of `PaneDropTarget.frames`).
 A guest on the stage has a drag grip like a dock panel (`useStageGuestDrag`, an intake of the dock,
 so every dock zone and every stage target shows with the same marks). Dropping it on a stage target
 moves it on the stage; dropping it on a dock target first returns it (`returnToolFromStage`), then
@@ -432,6 +451,8 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   for 8 px before it changes; the middle holds only over the middle, so an edge
   band of the same cell still arms. The armed bar gives way to the landing, and the
   cells that made room go back to their exact size when the pointer leaves.
+- The cells of a landing are laid at the width the page will have once the drop commits: a new cell raises the stage's minimum width, so the dock can stack a column or float over the page, and the landing reads that from the dock (`dockFrameProbe`, `shellFrameOf`, `stageLandingOf`). With no dock open the measured width stands.
+- While the pointer arms a target, the stage is the next layout, not a drawing of it. The dragged cell travels to its landing at full opacity with its own border, its old place closes because the other cells take their rects (`paneRoomsOf`, now including the lifted cell), and the dock follows: its panes move to the rects the dock solves under the next tree's minimum width (`dockFollowRoomsOf`, `PaneDropTarget.pageMinWidth`, `dockFrameProbe`). The landing outline stays only for a session that has no cell yet (a sidebar row, a Board card). A move to another target waits 80 ms of intent, the same as the dock; the first target of a drag arms at once, and a keyboard step is the intent. A release takes the target under the pointer. While the pointer is in the sidebar, pin by drag owns the drag and the stage shows nothing.
 - A drag ends with nothing written on Esc, a blur, a hidden window, a lost pointer capture,
   a second pointer or a release outside the window (`onDragCancel` in `usePaneDrag`). A
   resize, a closed cell or a changed stage freezes the targets again, and a dragged session

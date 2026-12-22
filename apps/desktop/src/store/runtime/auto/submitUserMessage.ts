@@ -1,11 +1,13 @@
 import {
   EMPTY_USER_FACTS,
   isResultsPayload,
+  isUsableMount,
   storedResultOf,
   waitingPlanOf,
   type UserFacts,
   type UserOrigin,
 } from '@goodboy/core/auto';
+import { AUTO_BRANCH_MERGED_REASON } from '@goodboy/core/auto/branch-merged-reason';
 import {
   getAutoOutboxByJoinKey,
   getAutoTree,
@@ -14,6 +16,9 @@ import {
   type AutoTree,
 } from '@goodboy/db';
 import { brandId, type AutoOutboxId, type MessageAttachment } from '@goodboy/types';
+import { finishedMountsOf } from './branchFacts/finishedMountsOf';
+import { isMergedWaivedOf } from './branchFacts/isMergedWaivedOf';
+import type { PullRequestEnd } from './branchFacts/pullRequestEnd';
 import { liftRunHoldStatement } from '../runGuide/liftRunHoldStatement';
 import { isArtifactReferenced } from './ambiguity/isArtifactReferenced';
 import { readAutoLevel } from './level/readAutoLevel';
@@ -33,7 +38,8 @@ export type SubmitUserMessageParams = Readonly<{
 }>;
 
 export type SubmitUserMessageOutcome =
-  Readonly<{ kind: 'queued'; rowId: string; isRepeat?: boolean }> | Readonly<{ kind: 'lost' }>;
+  | Readonly<{ kind: 'queued'; rowId: string; isRepeat?: boolean; isHeld?: boolean }>
+  | Readonly<{ kind: 'lost' }>;
 
 type JoinKeyParams = Readonly<{
   rowId: string;
@@ -41,6 +47,36 @@ type JoinKeyParams = Readonly<{
 }>;
 
 const joinKeyOf = ({ rowId, deliveryId }: JoinKeyParams): string => `user:${deliveryId ?? rowId}`;
+
+type HeldParams = {
+  readonly ctx: AgentVerbContext;
+  readonly tree: AutoTree;
+  readonly origin: UserOrigin | undefined;
+};
+
+const endHeldOf = async ({ ctx, tree, origin }: HeldParams): Promise<PullRequestEnd | null> => {
+  if (origin !== undefined && origin !== 'operator') {
+    return null;
+  }
+  const mounts = (await ctx.ports.loadMounts({ sessionId: tree.sessionId })).filter((mount) =>
+    isUsableMount({ mount }),
+  );
+  if (mounts.length === 0) {
+    return null;
+  }
+  const finished = await finishedMountsOf({
+    ports: ctx.ports,
+    sessionId: tree.sessionId,
+    mounts,
+  });
+  if (finished.length < mounts.length) {
+    return null;
+  }
+  if (await isMergedWaivedOf({ db: ctx.db, tree })) {
+    return null;
+  }
+  return finished.some((entry) => entry.end === 'merged') ? 'merged' : 'closed';
+};
 
 const MAX_ATTEMPTS = 3;
 const ABORT_GENERATION = 'submit_generation';
@@ -119,6 +155,8 @@ export const submitUserMessage = async ({
       }
     }
     const rowId = ctx.ports.newId();
+    const endedAs = await endHeldOf({ ctx, tree, origin });
+    const isHeld = endedAs !== null;
     const outcome = await ctx.db.transaction({
       statements: [
         {
@@ -142,11 +180,13 @@ export const submitUserMessage = async ({
               ...(permissionOnceAllows.length > 0 && { permissionOnceAllows }),
               ...(origin !== undefined && { origin }),
               ...(userText !== undefined && { userText }),
+              ...(endedAs !== null && { endedAs }),
             },
             nowMs: ctx.now(),
+            ...(isHeld && { droppedReason: AUTO_BRANCH_MERGED_REASON }),
           },
         }),
-        liftRunHoldStatement({ treeId }),
+        ...(isHeld ? [] : [liftRunHoldStatement({ treeId })]),
         {
           sql: 'SELECT 1 FROM auto_outbox WHERE id = ?',
           params: [rowId],
@@ -156,7 +196,7 @@ export const submitUserMessage = async ({
       ],
     });
     if (outcome.status === 'committed') {
-      return { kind: 'queued', rowId };
+      return { kind: 'queued', rowId, ...(isHeld && { isHeld: true }) };
     }
   }
   return { kind: 'lost' };

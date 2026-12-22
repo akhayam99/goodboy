@@ -20,6 +20,20 @@ describe('the mounts line of a delivery', () => {
     );
   });
 
+  it('marks a mount whose pull request ended, so the branch is not offered as live', () => {
+    const line = buildMountsLine({
+      mounts: [
+        mount({ id: 'mount-ledger' }),
+        mount({ id: 'mount-notify', mountName: 'notify-relay', branch: 'ak/notify' }),
+      ],
+      finishedIds: ['mount-ledger'],
+    });
+
+    expect(line).toBe(
+      'MOUNTS: mount-ledger (ledger-core, branch ak/ledger, finished: its pull request ended); mount-notify (notify-relay, branch ak/notify).',
+    );
+  });
+
   it('lists every usable mount and leaves out the detached and missing ones', () => {
     const line = buildMountsLine({
       mounts: [

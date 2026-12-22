@@ -6,6 +6,7 @@ import {
   type ProviderStatuses,
 } from '../../../features/providers/providers';
 import type { AppStore } from '../../store';
+import { accountIdOf } from './accountIdOf';
 import { accountPlanOf } from './accountPlanOf';
 import { clearStaleConnect } from './clearStaleConnect';
 import { logProviderStanding } from './logProviderStanding';
@@ -101,6 +102,17 @@ export const applyProviderProbe = ({
     providerConnect: clearStaleConnect({ connect: state.providerConnect, authResults }),
   });
   for (const id of PROVIDER_IDS) {
+    const accountId = accountIdOf({ providers: get().providers, providerId: id });
+    const isOtherAccount =
+      accountId !== '' &&
+      (get().listedModels ?? []).some(
+        (entry) => entry.providerId === id && entry.accountId !== accountId,
+      );
+    if (isOtherAccount) {
+      void get()
+        .forgetListedModels({ providerId: id })
+        .catch((error: unknown) => console.warn('forgetting the listed models failed', error));
+    }
     const plan = accountPlanOf({ state: get(), providerId: id });
     const isStale =
       plan !== null &&

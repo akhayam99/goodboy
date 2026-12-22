@@ -1,4 +1,4 @@
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import type { PaneNode } from '@goodboy/ui';
 import type { SerialQueue } from '../../runtime/state-writes/serialQueue';
 import type { SliceDeps } from '../../slice-types';
@@ -23,7 +23,6 @@ type GridAfterParams = {
 
 export type StageToolMoveParams = {
   readonly workspaceId: WorkspaceId;
-  readonly sessionId: SessionId | null;
   readonly change: StageChange;
   readonly refusal: StageRefusal;
   readonly gridAfter: (params: GridAfterParams) => DrawerGrid | null;
@@ -81,7 +80,7 @@ export const createStageToolMove = ({ set, get, queue }: Deps) => {
   };
 
   const run = async ({ ...move }: StageToolMoveParams): Promise<StageOutcome> => {
-    const { workspaceId, sessionId, change, refusal } = move;
+    const { workspaceId, change, refusal } = move;
     const gridBefore = get().drawerGrid ?? EMPTY_DRAWER_GRID;
     const gridNext = move.gridAfter({ grid: gridBefore });
     if (gridNext === null) {
@@ -111,7 +110,7 @@ export const createStageToolMove = ({ set, get, queue }: Deps) => {
     const isGridWritten = await committedDockGrid({
       set,
       get,
-      sessionId,
+      workspaceId,
       before: gridBefore,
       next: gridNext,
       failureTitle: move.gridFailureTitle,
@@ -134,7 +133,7 @@ export const createStageToolMove = ({ set, get, queue }: Deps) => {
         const isGridBack = await committedDockGrid({
           set,
           get,
-          sessionId,
+          workspaceId,
           before: gridNext,
           next: gridBefore,
           failureTitle: move.gridFailureTitle,

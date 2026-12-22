@@ -28,7 +28,7 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 
-const infoOf = ({ id }: { readonly id: 'cursor' | 'gemini' }) => {
+const infoOf = ({ id }: { readonly id: 'cursor' | 'gemini' | 'openrouter' }) => {
   const info = store.getState().providers.find((provider) => provider.id === id);
   if (info === undefined) {
     throw new Error(`Missing ${id}`);
@@ -109,12 +109,13 @@ it('knows which providers have an account call to test', () => {
   expect(canTestConnection({ providerId: 'anthropic' })).toBe(true);
   expect(canTestConnection({ providerId: 'codex' })).toBe(true);
   expect(canTestConnection({ providerId: 'cursor' })).toBe(true);
-  expect(canTestConnection({ providerId: 'gemini' })).toBe(false);
+  expect(canTestConnection({ providerId: 'gemini' })).toBe(true);
+  expect(canTestConnection({ providerId: 'openrouter' })).toBe(false);
 });
 
 it('shows no result line for a provider without an account call', () => {
   render(
-    <ConnectionTest info={infoOf({ id: 'gemini' })}>
+    <ConnectionTest info={infoOf({ id: 'openrouter' })}>
       <span>Signed in</span>
     </ConnectionTest>,
   );

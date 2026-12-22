@@ -41,7 +41,6 @@ import type {
   StartChildTurnParams,
 } from './ports';
 import { listAutoChecks } from './listAutoChecks';
-import { setAsidePathsOf } from './finish/setAsidePathsOf';
 import { applyLeadEditPortOf } from './edit/applyLeadEditPortOf';
 import { attachAutoMount } from './mount/attachAutoMount';
 import { mountAutoProject } from './mount/mountAutoProject';
@@ -59,12 +58,14 @@ import { editLivePullRequest } from './livePullRequest/editLivePullRequest';
 import { liveHostOf } from './livePullRequest/liveHostOf';
 import { publishScribePullRequest } from './publishScribePullRequest';
 import { readKnownPullRequest } from './branchFacts/readKnownPullRequest';
+import { readPullRequestEnded } from './branchFacts/readPullRequestEnded';
 import { turnOnRunAutoMerge } from '../reach/turnOnRunAutoMerge';
 import { pushAutoBranch } from './pushAutoBranch';
 import { restoreAutoBackup } from './restoreAutoBackup';
 import { diskBranchOf } from './mount/diskBranchOf';
 import { baseBranchReaderOf, type DefaultBranchReader } from './launchGuard/baseBranchReaderOf';
 import { readHostChanges, type HostChangeReaders } from './launchGuard/readHostChanges';
+import { readOwnPatch } from './launchGuard/readOwnPatch';
 import { readReviewPatch } from './launchGuard/readReviewPatch';
 import { readRemoteHead, type BranchOfParams, type RemoteHeadReaders } from './readRemoteHead';
 import { makeStartAutoTurn } from './startAutoTurn';
@@ -348,7 +349,6 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     readCommittedFiles: async (params) =>
       pathsOfPatch({ patch: await deps.worktreeDiffRange(params) }),
     readCommittedPatch: deps.worktreeDiffRange,
-    setAsidePaths: setAsidePathsOf,
     readHostChanges: readHostChanges({
       readers: {
         baseBranchOf,
@@ -356,6 +356,12 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         diffRange: deps.worktreeDiffRange,
         diffFromMergeBase: deps.worktreeDiffFromMergeBase,
       },
+    }),
+    isAncestor: async ({ worktreePath, sha, head }) =>
+      (await deps.worktreeCommitRange({ worktreePath, base: head, head: sha })).length === 0,
+    readCommitRange: deps.worktreeCommitRange,
+    readOwnPatch: readOwnPatch({
+      readers: { baseBranchOf, diffFromMergeBase: deps.worktreeDiffFromMergeBase },
     }),
     readReviewPatch: readReviewPatch({
       readers: { baseBranchOf, diffFromMergeBase: deps.worktreeDiffFromMergeBase },
@@ -377,11 +383,17 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         }),
         params,
       }),
-    readKnownPullRequest: ({ sessionId, mountId }) =>
+    readKnownPullRequest: ({ sessionId, mountId, branch }) =>
       readKnownPullRequest({
         db: deps.db,
         getState: deps.getState,
-        params: { sessionId, mountId },
+        params: { sessionId, mountId, branch },
+      }),
+    readPullRequestEnded: ({ sessionId, mountId, branch }) =>
+      readPullRequestEnded({
+        db: deps.db,
+        getState: deps.getState,
+        params: { sessionId, mountId, branch },
       }),
     listChecks: (params) => listAutoChecks({ getState: deps.getState, params }),
     runCheck: (params) => runAutoCheckScript({ getState: deps.getState, params }),

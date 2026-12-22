@@ -8,6 +8,9 @@ const toolButton = (): Promise<HTMLElement> => screen.findByTestId('pane-toggle-
 
 const sidePanel = (): HTMLElement => screen.getByRole('complementary', { name: 'Side panel' });
 
+const underThePage = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>('[data-dock-foot-open]');
+
 const pageUnderDrawer = (): HTMLElement => {
   const page = document.querySelector<HTMLElement>('main [data-drawer-main]');
   expect(page).not.toBeNull();
@@ -19,7 +22,7 @@ const scrimOf = (): HTMLElement | null =>
 
 export const DRAWER_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'terminal over a narrow page: the Terminal chord opens it with the page still live, a page click leaves it open, Close closes it and focus leaves the panel',
+    name: 'terminal over a narrow page: the Terminal chord opens it under the page, still live, a page click leaves it open, Close closes it and focus leaves the panel',
     covers: ['key:terminal.studio'],
     open: async () => {
       const tool = await toolButton();
@@ -29,8 +32,9 @@ export const DRAWER_ROWS: ReadonlyArray<Row> = [
       await settle();
       await waitFor(() => {
         expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('terminal');
-        expect(sidePanel().getAttribute('data-drawer-mode')).toBe('overlay');
+        expect(underThePage()).not.toBeNull();
       }, WAIT);
+      expect(sidePanel().getAttribute('data-drawer-mode')).toBe('closed');
       expect(scrimOf()).toBeNull();
       expect(pageUnderDrawer().hasAttribute('inert')).toBe(false);
     },
@@ -38,11 +42,9 @@ export const DRAWER_ROWS: ReadonlyArray<Row> = [
       fireEvent.click(pageUnderDrawer());
       await settle();
       expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('terminal');
-      const card = sidePanel().querySelector<HTMLElement>('[data-drawer-card]');
-      if (card === null) {
-        throw new Error('the terminal card is on screen');
-      }
-      const [close] = within(card).getAllByRole('button', { name: 'Close' });
+      const [close] = within(
+        await screen.findByRole('region', { name: 'Terminal' }, WAIT),
+      ).getAllByRole('button', { name: 'Close' });
       if (close === undefined) {
         throw new Error('the terminal card has a Close button');
       }
@@ -50,10 +52,10 @@ export const DRAWER_ROWS: ReadonlyArray<Row> = [
       await settle();
       await waitFor(() => {
         expect(selectOpenDrawer(useAppStore.getState())).toBeNull();
-        expect(sidePanel().getAttribute('data-drawer-mode')).toBe('closed');
+        expect(underThePage()).toBeNull();
       }, WAIT);
       expect(pageUnderDrawer().hasAttribute('inert')).toBe(false);
-      expect(document.activeElement?.closest('[data-drawer-card]') ?? null).toBeNull();
+      expect(document.activeElement?.closest('[data-dock-pane]') ?? null).toBeNull();
     },
   },
 ];

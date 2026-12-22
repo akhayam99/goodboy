@@ -10,7 +10,7 @@ const BUILDERS = AUTO_DELEGATION_ROLES.filter((role) => !READERS.includes(role))
 const FREE_FROM = {
   approvePlan: 4,
   push: 3,
-  forcePush: 4,
+  forcePush: 3,
   dependencies: 4,
   protectedFiles: 4,
   addProject: 3,

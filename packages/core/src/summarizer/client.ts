@@ -17,7 +17,6 @@ export type ContextSlotDeltaUpsert = Readonly<{ key: SlotKey; value: string }>;
 export type ContextSlotDelta = Readonly<{
   upserts: ReadonlyArray<ContextSlotDeltaUpsert>;
   decisionOps: ReadonlyArray<SummarizerDecisionOp>;
-  newGoal?: string;
 }>;
 
 export type SummarizeMode = 'turn' | 'consolidate';
@@ -216,7 +215,7 @@ function buildUserPrompt(input: SummarizeInput): string {
     '',
     ...headingLine,
     isAgent
-      ? 'Agent turn (the input below was written by the Lead or the app, not by the user: never record it as a user constraint and never set newGoal):'
+      ? 'Agent turn (the input below was written by the Lead or the app, not by the user: never record it as a user constraint):'
       : 'User turn:',
     input.turnInput,
     '',
@@ -277,7 +276,5 @@ const parseDelta = ({ raw, mode }: ParseParams): ContextSlotDelta => {
   }
   const decisionOps =
     mode === 'consolidate' ? ops.ops.filter((op) => CONSOLIDATION_OP_KINDS.has(op.kind)) : ops.ops;
-  const newGoal = mode === 'turn' && 'newGoal' in parsed ? parsed.newGoal : undefined;
-  const goal = typeof newGoal === 'string' ? newGoal.trim() : '';
-  return { upserts, decisionOps, ...(goal !== '' && { newGoal: goal }) };
+  return { upserts, decisionOps };
 };

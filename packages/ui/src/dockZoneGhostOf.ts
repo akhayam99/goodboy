@@ -2,6 +2,7 @@ import type { CanDropParams, DockDropZone } from './dockDropZonesOf';
 import type { DockGridColumnBox } from './dockGridColumnBox';
 import { dockGhostOf, type DockGhost } from './dockGhostOf';
 import { dockIsMerge } from './dockIsMerge';
+import { dockLiveFramesOf } from './dockLiveFramesOf';
 import { dockPaneRectOf } from './dockPaneRectOf';
 import type { DockPress } from './dockPressOf';
 
@@ -11,6 +12,7 @@ type Params = {
   readonly isSwap: boolean;
   readonly boxesOf: (params: CanDropParams) => ReadonlyArray<DockGridColumnBox> | null;
   readonly grid: HTMLDivElement | null;
+  readonly root?: HTMLElement | null;
 };
 
 export const dockZoneGhostOf = ({
@@ -19,6 +21,7 @@ export const dockZoneGhostOf = ({
   isSwap,
   boxesOf,
   grid,
+  root = null,
 }: Params): DockGhost | null => {
   if (zone === null || press === null) {
     return null;
@@ -41,5 +44,7 @@ export const dockZoneGhostOf = ({
     groups: layout.groups,
   });
   const target = dockIsMerge({ zone, isSwap }) ? dockPaneRectOf({ grid, key: zone.paneKey }) : null;
-  return target === null ? ghost : { ...ghost, rect: target };
+  const frames = dockLiveFramesOf({ root, layout, key: press.key });
+  const live = frames.length === 0 ? ghost : { ...ghost, frames };
+  return target === null ? live : { ...live, rect: target };
 };

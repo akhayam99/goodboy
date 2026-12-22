@@ -1,3 +1,4 @@
+import { isLeadPushingOf } from '../../../store/slices/auto-view/isLeadPushingOf';
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { scribeKeyOf } from '../../../store/slices/scribe/scribeKeyOf';
@@ -419,7 +420,10 @@ const useNextStepRead = ({
               projectName: project?.name ?? mount.mountName,
               branch: mount.branch,
               worktreePath: mount.worktreePath,
-              push: status == null ? null : branchPushStateOf({ status }),
+              push:
+                status == null || isLeadPushingOf({ views: autoTreeViews, mountId: mount.mountId })
+                  ? null
+                  : branchPushStateOf({ status }),
               aheadOfBase: status == null ? null : distanceAhead({ distance: status.mainDistance }),
               isClean:
                 status == null ? null : isWorkingTreeClean({ workingTree: status.workingTree }),

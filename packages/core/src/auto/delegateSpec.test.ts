@@ -27,6 +27,20 @@ describe('parsing the spec of an agent delegate call', () => {
     expect(parseDelegateSpec({ text: JSON.stringify([{ ...child, solo: true }]) })).toEqual(normal);
   });
 
+  it('reads more as a boolean only and includes it in the request identity', () => {
+    const child = { role: 'implementer', task: 'fix ledger-core', reason: 'a first part' };
+    const normal = parseDelegateSpec({ text: JSON.stringify([child]) });
+    const more = parseDelegateSpec({ text: JSON.stringify([{ ...child, more: true }]) });
+
+    expect(more).toMatchObject({ kind: 'ok', children: [{ isMore: true }] });
+    expect(more).not.toEqual(normal);
+    for (const value of ['true', 1, 'yes', null]) {
+      expect(parseDelegateSpec({ text: JSON.stringify([{ ...child, more: value }]) })).toEqual(
+        normal,
+      );
+    }
+  });
+
   it('reads the step a child works and includes it in the request identity', () => {
     const child = { role: 'implementer', task: 'fix ledger-core', reason: 'step two' };
     const plain = parseDelegateSpec({ text: JSON.stringify([child]) });
@@ -446,22 +460,29 @@ describe('parsing the spec of an agent delegate call', () => {
     const none = parseDelegateSpec({ text: spec([base]) });
     expect(word).toMatchObject({
       kind: 'ok',
-      children: [{ publish: { mode: 'force', reviewerReportId: null, isContentChanging: false } }],
+      children: [{ publish: { mode: 'force', reviewerReportId: null } }],
     });
     expect(object).toMatchObject({
       kind: 'ok',
       children: [
         {
-          publish: {
-            mode: 'force',
-            reviewerReportId: 'artifact-report-1',
-            isContentChanging: true,
-          },
+          publish: { mode: 'force', reviewerReportId: 'artifact-report-1' },
         },
       ],
     });
     expect(none).toMatchObject({ kind: 'ok', children: [{ publish: null }] });
     expect(word.kind === 'ok' && none.kind === 'ok' && word.hash !== none.hash).toBe(true);
+  });
+
+  it('keeps the hash of a spec with a publish as the earlier releases stored it', () => {
+    const outcome = parseDelegateSpec({
+      text: spec([
+        { role: 'implementer', task: 'fix ledger-core', reason: 'a code change', publish: 'push' },
+      ]),
+    });
+    expect(outcome.kind === 'ok' ? outcome.hash : '').toBe(
+      '768dbdf4a2add8242768e0d2e27540d7f6a08b8597fd64f3605d4e3b950a4d41',
+    );
   });
 
   it('refuses a publish that is not push or force', () => {

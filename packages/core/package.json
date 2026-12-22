@@ -16,6 +16,14 @@
       "types": "./src/auto/index.ts",
       "default": "./src/auto/index.ts"
     },
+    "./auto/user-acts": {
+      "types": "./src/auto/userActsLine.ts",
+      "default": "./src/auto/userActsLine.ts"
+    },
+    "./auto/branch-merged-reason": {
+      "types": "./src/auto/AUTO_BRANCH_MERGED_REASON.ts",
+      "default": "./src/auto/AUTO_BRANCH_MERGED_REASON.ts"
+    },
     "./auto/infrastructure-reason": {
       "types": "./src/auto/infrastructureReason.ts",
       "default": "./src/auto/infrastructureReason.ts"
@@ -23,6 +31,22 @@
     "./auto/lead-eval": {
       "types": "./src/auto/leadEval/leadEvalExpectedFailure.ts",
       "default": "./src/auto/leadEval/leadEvalExpectedFailure.ts"
+    },
+    "./auto/dropped-commits": {
+      "types": "./src/auto/droppedCommitsOf.ts",
+      "default": "./src/auto/droppedCommitsOf.ts"
+    },
+    "./auto/own-diff": {
+      "types": "./src/auto/ownDiffFilesDifferOf.ts",
+      "default": "./src/auto/ownDiffFilesDifferOf.ts"
+    },
+    "./auto/publish": {
+      "types": "./src/auto/publish.ts",
+      "default": "./src/auto/publish.ts"
+    },
+    "./auto/push-kind": {
+      "types": "./src/auto/pushKindOf.ts",
+      "default": "./src/auto/pushKindOf.ts"
     },
     "./auto/role-tool-flags": {
       "types": "./src/auto/roleToolFlags.ts",

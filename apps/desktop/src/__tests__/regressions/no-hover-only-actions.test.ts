@@ -56,11 +56,6 @@ const ALLOWED: Readonly<Record<string, Allowance>> = {
     count: 1,
     reason: 'decorative: the aria-hidden grip of a draggable commit row; the whole row drags',
   },
-  'apps/desktop/src/shared/components/ProjectLinkList/ProjectLinkCompactRow.tsx': {
-    count: 1,
-    reason:
-      'decorative: the "Add a description" hint text; the project name button opens the editor',
-  },
   'packages/ui/src/components/SelectionCheckbox.tsx': {
     count: 1,
     reason:

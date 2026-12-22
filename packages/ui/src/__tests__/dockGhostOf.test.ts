@@ -25,6 +25,9 @@ const boxesOf = ({ layout, folded = {} }: BoxesParams): ReadonlyArray<DockGridCo
     })),
   }));
 
+const originOf = ({ count }: { readonly count: number }): number =>
+  DOCK.x + DOCK.width - (count * 400 + (count - 1) * DRAWER_GUTTER);
+
 const TODAY: DockLayout = { columns: [['terminal'], ['browser'], ['monitoring']], groups: {} };
 
 const PANES = [
@@ -57,7 +60,9 @@ describe('the ghost of the landing slot', () => {
           (key) => key === 'terminal' || zone.layout.groups[key]?.includes('terminal') === true,
         ),
       );
-      expect(ghost.rect?.x).toBe(DOCK.x + column * (400 + DRAWER_GUTTER));
+      expect(ghost.rect?.x).toBe(
+        originOf({ count: zone.layout.columns.length }) + column * (400 + DRAWER_GUTTER),
+      );
       expect(ghost.rect?.width).toBe(400);
     });
   });
@@ -77,17 +82,15 @@ describe('the ghost of the landing slot', () => {
         { key: 'browser', rect: { x: 100, y: 354, width: 400, height: 296 } },
       ],
       places: ghost.places ?? [],
-      liftedKey: 'monitoring',
     });
 
     expect(browser?.rect.y).toBe(DOCK.y);
-    expect(rooms).toEqual([
-      {
-        id: 'browser',
-        from: { x: 100, y: 354, width: 400, height: 296 },
-        to: browser?.rect,
-      },
-    ]);
+    expect(rooms.find((room) => room.id === 'browser')).toEqual({
+      id: 'browser',
+      from: { x: 100, y: 354, width: 400, height: 296 },
+      to: browser?.rect,
+    });
+    expect(rooms.map((room) => room.id)).toContain('monitoring');
   });
 
   it('takes the top row of a stack and the bottom one under it', () => {
@@ -115,7 +118,7 @@ describe('the ghost of the landing slot', () => {
       groups: layout.groups,
     });
 
-    expect(ghost.rect?.x).toBe(DOCK.x + 400 + DRAWER_GUTTER);
+    expect(ghost.rect?.x).toBe(originOf({ count: 2 }) + 400 + DRAWER_GUTTER);
   });
 
   it('does not count the tabs a cell holds by choice as folds', () => {
@@ -208,7 +211,7 @@ describe('the ghost of the landing slot', () => {
       key: 'terminal',
       groups: merge?.layout.groups ?? {},
     });
-    expect(ghost.rect?.x).toBe(panes[0]?.rect.x);
+    expect(ghost.rect?.x).toBe(originOf({ count: 1 }));
     expect(ghost.rect?.width).toBe(panes[0]?.rect.width);
   });
 });

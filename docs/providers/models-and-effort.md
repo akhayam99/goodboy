@@ -122,11 +122,21 @@ the anthropic catalog is `providers/claude/catalog.ts`.
   catalog when a saved pick can move to Big Pickle through `parseLegacyId`: the
   three that left in December 2026 (Nemotron 3 Ultra, Ling 3.0 Flash Fin, Muse
   Spark 1.3) did. Flint 1.1, Muse Ember 1.1 and SubQ Savant 1.4 were added from
-  `opencode models`. Three more ids it lists (`hy4-flash-free`, `iceman-free`,
-  `nemotron-3.5-super-vl-free`) stay out until `opencode models --verbose` has
-  been read for their windows and variants
+  `opencode models`. Hy4 Flash, Iceman and Nemotron 3.5 Super VL were added from
+  `opencode models --verbose`, which prints each window and variant. `none` is
+  not an effort level here, so Hy4 Flash lists High only and Iceman none
 - Sonnet 4.5 left the OpenRouter list when Anthropic retired it. A saved pick of
   it moves to Sonnet 5.5
+
+### Cursor models
+
+- No Cursor slug is added or retired without the CLI naming it. The vendor's
+  Older models set (Opus 5, 4.8 and 4.7, Fable 5 and 5.1, Sonnet 5 and 4.6, Kimi
+  K3 and K2.7 Code, GLM 5.2, Muse Spark 1.3) is `legacy`: still selectable, off by
+  default and out of Auto. The GPT-5.6 rows stay as they were, because a model
+  missing from a vendor page is not proof that its slug stopped running
+- A model the signed-in CLI lists and the catalog does not know reaches the
+  picker through Test connection (see Listed models)
 
 ### Cheap model
 
@@ -177,8 +187,10 @@ pick of them, by key or by cli id, to Fable 5.1, Gemini 4 Hydrogen and `auto`.
 Haiku 4.5 stays as a `legacy` model because only annual individual plans have it.
 The eleven ids the supported models page lists and no CLI source has named yet
 stay out until `copilot help config` prints them. A
-`minCliVersion` is the changelog release that added the model, and a model whose
-first release the changelog does not name stays out (Grok 4.6 and 4.7).
+`minCliVersion` is the changelog release that added the model. A model that
+`copilot help config` prints and the changelog does not date takes the version
+of the CLI that printed it, so Grok 4.7 is gated on 1.0.105 and a Grok 4.6 row
+still waits for a source.
 
 ## Prices
 
@@ -323,7 +335,8 @@ and counts cached tokens.
    `planTurnFallback`). An entry is live only for the signed-in account and
    while the plan it was learned on is still the plan (`selectRefusedModels`).
    It has no timer: an entry ends on a plan change (`clearModelsOfOtherPlan`
-   runs on every probe), an account change or an accepted run
+   runs on every probe), an account change, an accepted run or a passed **Test
+   connection** (`clearRefusedModels`), so the next run asks the provider again
 5. An accepted run on the model clears the entry in `finalizeTurnStream`
 
 `classifyProviderError` reads a refusal only from text a CLI printed:
@@ -342,13 +355,37 @@ account`
   real error subtype, then `result` (`aux-output.ts`), so the user sees the
   provider's reason and never the word `success`
 
-Cursor is the one CLI that lists the account's models. **Test connection**
+Four CLIs list models and one prints its list in help text. **Test connection**
 (`provider_test_connection`, `test_connection.rs`) returns the ids of
-`cursor-agent models`, and `learnListedModels` marks every Cursor catalog model
-the list lacks as `unlisted` for that account, replacing the earlier list. An
-empty list, a list with no id the catalog knows, more than 1,024 ids or an
-answer that arrives after the account changed changes nothing. No other provider
-gets a list command or a paid probe turn.
+`cursor-agent models`, `agy models`, `opencode models` (only `opencode/` ids) and
+the `model` block of `copilot help config`. `learnListedModels` marks every
+catalog model the list lacks as `unlisted` for that account, replacing the
+earlier list. Only Cursor, Gemini and opencode do (flag `hasAccountModelList`):
+`copilot help config` names the models of the installed CLI, not of the account,
+so a Copilot list only feeds the unknown ids and an old CLI is held back by
+`minCliVersion` as before. An empty list, a list with no id the catalog knows, more than 1,024
+ids or an answer that arrives after the account or plan changed changes nothing.
+No provider gets a paid probe turn. The `agy models` parser expects the same
+`Available models` listing as Cursor and fails safe on any other text, because no
+`agy` was available to record its real output.
+
+### Listed models
+
+An id the list prints and the catalog does not know is kept, not dropped
+(`unknownListedIds`, `listedModels` state, setting `provider.listedModels`, one
+entry per provider and account). The provider page says so in one line under
+Models and nothing else.
+
+- Cursor and opencode turn the kept ids into selectable rows at runtime
+  (`live/liveCatalog.ts`). On opencode only a free id (`opencode/<name>-free`)
+  does. The row is light, has a 128k window as a floor, no effort levels, no price
+  (`getProviderModelPrice` answers `null`, so spend reads "not measured"), and
+  the label is the id, capitalized. It is `isRuntime`, so it never enters a weight
+  ranking, Auto or the Lead pool until a curated row replaces it
+- More than 64 unknown ids count as an unparsed list and keep none
+- The entry ends when the signed-in account differs from the one that listed
+  it (`forgetListedModels`), or when a later list no longer names the ids. A
+  saved pick of a runtime row that has gone resolves like any unknown id
 
 - `unavailableModelsWriter` writes the setting one change at a time. Boot reads
   it, dropping keys the catalog no longer has and entries without `checkedAt`

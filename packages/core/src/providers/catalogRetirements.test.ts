@@ -115,6 +115,48 @@ describe('catalog retirements of December 2026', () => {
     );
   });
 
+  it('carries the three free opencode rows read from opencode models --verbose', () => {
+    const rowOf = (cliId: string) => OPENCODE_CATALOG.find((model) => model.cliId === cliId);
+    expect(rowOf('opencode/hy4-flash-free')).toMatchObject({
+      contextWindow: 1_048_576,
+      efforts: ['high'],
+    });
+    expect(rowOf('opencode/iceman-free')).toMatchObject({ contextWindow: 262_144, efforts: [] });
+    expect(rowOf('opencode/nemotron-3.5-super-vl-free')).toMatchObject({
+      contextWindow: 1_048_576,
+      efforts: ['minimal', 'low', 'medium', 'high', 'xhigh'],
+    });
+  });
+
+  it('marks legacy the Cursor models its vendor page moved to Older models, and no GPT-5.6 row', () => {
+    const legacyKeys = MODEL_CATALOGS.cursor
+      .filter((model) => model.legacy === true)
+      .map((model) => model.key);
+    expect(legacyKeys).toEqual(
+      expect.arrayContaining([
+        'opus-5',
+        'opus-4.8',
+        'opus-4.7',
+        'fable-5',
+        'fable-5.1',
+        'sonnet-5',
+        'sonnet-4.6',
+        'kimi-k3',
+        'kimi-k2.7-code',
+        'glm-5.2',
+        'muse-spark-1.3',
+      ]),
+    );
+    for (const key of ['gpt-5.6', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-5.3-codex']) {
+      expect(legacyKeys, key).not.toContain(key);
+    }
+  });
+
+  it('carries Copilot Grok 4.7, read from copilot help config on CLI 1.0.105', () => {
+    const grok = MODEL_CATALOGS.copilot.find((model) => model.key === 'grok-4.7');
+    expect(grok?.minCliVersion).toBe('1.0.105');
+  });
+
   it('gates Opus 5.6 and Sonnet 5.6 on Claude Code 2.1.354 and keeps Opus 5.5 the turn default', () => {
     for (const key of ['opus-5.6', 'sonnet-5.6']) {
       const model = MODEL_CATALOGS.anthropic.find((candidate) => candidate.key === key);

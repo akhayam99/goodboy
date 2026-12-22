@@ -9,10 +9,34 @@ export type PolicyRowStatus = Readonly<{
 
 type Params = {
   readonly row: PolicyRow;
+  readonly rows: ReadonlyArray<PolicyRow>;
   readonly nowMs: number;
 };
 
-const baseText = ({ row }: Pick<Params, 'row'>): string => {
+const PLACE_WORDS = [
+  'Default for new work',
+  'Second',
+  'Third',
+  'Fourth',
+  'Fifth',
+  'Sixth',
+  'Seventh',
+  'Eighth',
+  'Ninth',
+  'Tenth',
+] as const;
+
+const placeText = ({ row, rows }: Pick<Params, 'row' | 'rows'>): string => {
+  if (row.isDefault) {
+    return PLACE_WORDS[0];
+  }
+  const place = rows
+    .filter((candidate) => candidate.state === 'on' && !candidate.isNew)
+    .indexOf(row);
+  return PLACE_WORDS[place] ?? `Number ${place + 1}`;
+};
+
+const baseText = ({ row, rows }: Pick<Params, 'row' | 'rows'>): string => {
   if (row.isNew) {
     return 'Connected just now. Not used until you turn it on.';
   }
@@ -20,12 +44,12 @@ const baseText = ({ row }: Pick<Params, 'row'>): string => {
     return 'Never used';
   }
   if (row.state === 'backup') {
-    return 'Used when no On provider can work';
+    return 'Takes over when none of your On providers can run the work';
   }
-  return row.isDefault ? 'Default for new work' : 'Used in this order';
+  return placeText({ row, rows });
 };
 
-const limitText = ({ row, nowMs }: Params): string | null => {
+const limitText = ({ row, nowMs }: Pick<Params, 'row' | 'nowMs'>): string | null => {
   if (row.isNew || row.state === 'off' || !row.isAtLimit) {
     return null;
   }
@@ -37,8 +61,8 @@ const limitText = ({ row, nowMs }: Params): string | null => {
   return until === '' ? 'At limit' : `At limit until ${until}`;
 };
 
-export const policyRowStatus = ({ row, nowMs }: Params): PolicyRowStatus => ({
-  text: baseText({ row }),
+export const policyRowStatus = ({ row, rows, nowMs }: Params): PolicyRowStatus => ({
+  text: baseText({ row, rows }),
   limit: limitText({ row, nowMs }),
   usage: row.isNew || row.state === 'off' ? null : row.usage,
 });

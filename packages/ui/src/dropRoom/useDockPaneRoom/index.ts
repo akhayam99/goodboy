@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from 'react';
-import type { PaneRect, PaneSide } from '../../pane/paneTree';
+import type { PaneRect } from '../../pane/paneTree';
 import { dockRoomsOf } from '../../dockRoomsOf';
 import type { DockGhostPlace } from '../../dockGhostOf';
-import { dropRoomOf, type DropRoom } from '../dropRoomOf';
+import type { DropRoom } from '../DropRoom';
 import { useDropMakeRoom } from '../useDropMakeRoom';
 
 type PaneCell = {
@@ -12,10 +12,7 @@ type PaneCell = {
 
 type Params = {
   readonly panes: ReadonlyArray<PaneCell> | null;
-  readonly landing: PaneRect | null;
-  readonly side: PaneSide | null;
-  readonly places?: ReadonlyArray<DockGhostPlace>;
-  readonly liftedKey?: string | null;
+  readonly places?: ReadonlyArray<DockGhostPlace> | null;
   readonly isInstantRelease: boolean;
 };
 
@@ -30,28 +27,10 @@ const findPane = ({ id }: FindParams): HTMLElement | null =>
 
 const NO_ROOMS: ReadonlyArray<DropRoom> = [];
 
-export const useDockPaneRoom = ({
-  panes,
-  landing,
-  side,
-  places,
-  liftedKey,
-  isInstantRelease,
-}: Params): void => {
+export const useDockPaneRoom = ({ panes, places = null, isInstantRelease }: Params): void => {
   const rooms = useMemo(
-    () =>
-      panes === null || landing === null
-        ? NO_ROOMS
-        : places !== undefined && liftedKey != null
-          ? dockRoomsOf({ panes, places, liftedKey })
-          : side === null
-            ? NO_ROOMS
-            : dropRoomOf({
-                cells: panes.map((pane) => ({ id: pane.key, rect: pane.rect })),
-                landing,
-                side,
-              }),
-    [panes, landing, side, places, liftedKey],
+    () => (panes === null || places === null ? NO_ROOMS : dockRoomsOf({ panes, places })),
+    [panes, places],
   );
   const find = useCallback(findPane, []);
   useDropMakeRoom({ rooms, find, isInstantRelease, isHandedOff: false });

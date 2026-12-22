@@ -1,4 +1,5 @@
 {
+  "action:browserTab.pin": "one spoken command pins or unpins the tab the menu row acts on",
   "action:exploreFile.ask": "asking about a file is a message to the agent that names the file",
   "action:taskList.manageTools": "the tools list is a page; place.open opens Connections",
   "destination:terminal": "the terminal is a dock tool; dock.open shows it",

@@ -19,6 +19,7 @@ import { dockLayoutKeyOf } from '../dockLayoutKeyOf';
 import { dockRectOf } from '../dockRectOf';
 import { dockPressOf, type DockPress } from '../dockPressOf';
 import { dockFrozenPressOf } from '../dockFrozenPressOf';
+import { dockDragViewOf } from '../dockDragViewOf';
 import { dockStatusOf } from '../dockStatusOf';
 import { dropLiveStore } from '../dropRoom/dropLiveStore';
 import { dockZoneAt } from '../dockZoneAt';
@@ -26,7 +27,7 @@ import { dragHoldsTarget } from '../dragHoldsTarget';
 import { dragPointIsOutside } from '../dragPointIsOutside';
 import { onDragCancel } from '../onDragCancel';
 import { registerEscapeLayer } from '../escape';
-import { SPLIT_DRAG_ATTRIBUTE } from '../splitDragAttribute';
+import { splitDragMove } from '../splitDragMove';
 import { useDockDragKeys, type DockDragKeys } from '../useDockDragKeys';
 import type { DockStageSource } from '../dockStageSpot';
 
@@ -97,6 +98,14 @@ type TargetParams = PointParams & {
   readonly press: DockPress;
 };
 
+type MovedParams = {
+  readonly isMoved: boolean | void;
+};
+
+type SettleParams = {
+  readonly isHandedOff: boolean;
+};
+
 type NoteParams = {
   readonly text: string;
 };
@@ -121,8 +130,6 @@ type DockDrag = {
 const DRAG_THRESHOLD_PX = 4;
 
 const HOVER_INTENT_MS = 80;
-
-const DRAG_AXIS = 'move';
 
 const NOTE_MS = 4000;
 
@@ -174,6 +181,7 @@ export const useDockDrag = ({
   const escapeRef = useRef<(() => void) | null>(null);
   const resizeRef = useRef<AbortController | null>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
+  const droppingRef = useRef<DockDragView | null>(null);
 
   const clearPending = useCallback(() => {
     if (pendingRef.current !== null) {
@@ -186,7 +194,7 @@ export const useDockDrag = ({
     dropLiveStore.say({ text, ms: NOTE_MS });
   }, []);
 
-  const finish = useCallback(() => {
+  const release = useCallback(() => {
     listeners.current?.abort();
     listeners.current = null;
     resizeRef.current?.abort();
@@ -200,16 +208,28 @@ export const useDockDrag = ({
       cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
     }
-    document.body.removeAttribute(SPLIT_DRAG_ATTRIBUTE);
     document.body.style.cursor = '';
     document.body.style.userSelect = '';
     if (restoreRef.current?.isConnected === true) {
       restoreRef.current.focus({ preventScroll: true });
     }
     restoreRef.current = null;
-    store.set({ view: null });
-    setLifted(null);
-  }, [store, clearPending]);
+  }, [clearPending]);
+
+  const settle = useCallback(
+    ({ isHandedOff }: SettleParams): void => {
+      droppingRef.current = null;
+      splitDragMove.end();
+      store.set({ view: null, isHandedOff });
+      setLifted(null);
+    },
+    [store],
+  );
+
+  const finish = useCallback(() => {
+    release();
+    settle({ isHandedOff: false });
+  }, [release, settle]);
 
   useEffect(() => finish, [finish]);
 
@@ -227,8 +247,9 @@ export const useDockDrag = ({
         isSwap,
         boxesOf: latest.current.boxesOf,
         grid: gridRef.current,
+        root: rootRef.current,
       }),
-    [gridRef],
+    [gridRef, rootRef],
   );
 
   const render = useCallback(
@@ -238,38 +259,16 @@ export const useDockDrag = ({
         return;
       }
       const zone = press.zones.find((candidate) => candidate.id === hoverId) ?? null;
-      const before = store.get();
-      const isSame =
-        before !== null &&
-        before.zones === press.zones &&
-        before.hoverId === (zone?.id ?? null) &&
-        before.isSwap === isSwap &&
-        before.position?.index === position?.index;
-      const ghost = isSame ? before.ghost : ghostOf({ zone, isSwap });
-      const view: DockDragView = {
-        key: press.key,
-        title: press.title,
+      const view = dockDragViewOf({
+        press,
         x,
         y,
-        zones: press.zones,
-        panes: press.panes,
-        hoverId: zone?.id ?? null,
-        names: press.names,
-        ghost,
+        zone,
         isSwap,
-        isKeyboard: press.isKeyboard,
         position,
-        status: isSame
-          ? before.status
-          : press.intake?.isOpen === true && zone !== null
-            ? `${press.title} is already open here.`
-            : dockStatusOf({
-                zone,
-                names: press.names,
-                isSwap,
-                position,
-              }),
-      };
+        before: store.get(),
+        ghostOf,
+      });
       hoverRef.current = view.hoverId;
       store.set({ view });
     },
@@ -279,7 +278,9 @@ export const useDockDrag = ({
   const dropOn = useCallback(
     ({ zone, isSwap }: DropParams): void => {
       const press = pressRef.current;
-      finish();
+      if (press === null || zone === null || press.intake !== null) {
+        finish();
+      }
       if (press === null || zone === null) {
         return;
       }
@@ -290,31 +291,45 @@ export const useDockDrag = ({
         return;
       }
       const isSwapped = isSwap && zone.swap !== null && zone.paneKey !== null;
-      const moved = latest.current.onMove?.({
-        key: press.key,
-        unit: isSwapped ? 'cell' : press.unit,
-        target: isSwapped
-          ? ({ at: 'swap', key: zone.paneKey ?? '' } satisfies DockMoveTarget)
-          : zone.target,
-        ...(press.isKeyboard && { isKeyboard: true }),
-      });
-      if (!press.isKeyboard) {
-        return;
+      render({ ...pointRef.current, hoverId: zone.id, isSwap, position: null });
+      const held = store.get();
+      const dropping = held === null ? null : { ...held, isDropping: true };
+      release();
+      droppingRef.current = dropping;
+      if (dropping !== null) {
+        store.set({ view: dropping });
       }
-      const place = dockStatusOf({
-        zone,
-        names: press.names,
-        isSwap,
-        position: null,
-      });
-      void Promise.resolve(moved).then((isMoved) => {
-        announce({
-          text:
-            isMoved === false ? `${press.title} did not move.` : `Moved ${press.title}. ${place}`,
-        });
-      });
+      const place = dockStatusOf({ zone, names: press.names, isSwap, position: null });
+      const finishWith = ({ isMoved }: MovedParams): void => {
+        if (droppingRef.current === dropping) {
+          settle({ isHandedOff: isMoved !== false });
+        }
+        if (isMoved === false) {
+          announce({ text: `${press.title} did not move.` });
+          return;
+        }
+        if (press.isKeyboard) {
+          announce({ text: `Moved ${press.title}. ${place}` });
+        }
+      };
+      void Promise.resolve(
+        latest.current.onMove?.({
+          key: press.key,
+          unit: isSwapped ? 'cell' : press.unit,
+          target: isSwapped
+            ? ({ at: 'swap', key: zone.paneKey ?? '' } satisfies DockMoveTarget)
+            : zone.target,
+          ...(press.isKeyboard && { isKeyboard: true }),
+        }),
+      ).then(
+        (isMoved) => finishWith({ isMoved }),
+        (error: unknown) => {
+          finishWith({ isMoved: false });
+          throw error;
+        },
+      );
     },
-    [announce, finish, gridRef],
+    [announce, finish, gridRef, release, render, settle, store],
   );
 
   const targetAt = useCallback(({ press, x, y }: TargetParams): DockDropZone | null => {
@@ -400,7 +415,7 @@ export const useDockDrag = ({
         },
         { signal: resizeRef.current.signal },
       );
-      document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
+      splitDragMove.begin();
       document.body.style.cursor = 'grabbing';
       document.body.style.userSelect = 'none';
       escapeRef.current = registerEscapeLayer(() => {
@@ -424,7 +439,8 @@ export const useDockDrag = ({
       if (
         root === null ||
         (intake === undefined && latest.current.onMove === null) ||
-        pressRef.current !== null
+        pressRef.current !== null ||
+        droppingRef.current !== null
       ) {
         return;
       }
@@ -473,7 +489,11 @@ export const useDockDrag = ({
 
   const start = useCallback(
     ({ key, unit, event, intake }: StartParams): void => {
-      if (event.button !== 0 || (intake === undefined && latest.current.onMove === null)) {
+      if (
+        event.button !== 0 ||
+        (intake === undefined && latest.current.onMove === null) ||
+        droppingRef.current !== null
+      ) {
         return;
       }
       const root = rootRef.current;

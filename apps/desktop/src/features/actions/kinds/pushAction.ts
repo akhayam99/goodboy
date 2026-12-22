@@ -29,7 +29,8 @@ export const pushAction = <F extends MountFacts>({ id, slot }: Params<F>): Actio
     facts.pr !== 'merged' &&
     !facts.isRebasing &&
     !facts.isClosed &&
-    facts.worktreePath !== null,
+    facts.worktreePath !== null &&
+    facts.isLeadPushing !== true,
   blockedReason: pushBlockedReason,
   confirm: pushConfirm,
   slot,

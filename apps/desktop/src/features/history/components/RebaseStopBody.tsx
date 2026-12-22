@@ -7,6 +7,7 @@ import { RebaseOriginCommits } from '../../../shared/components/RebaseOriginComm
 import type { RebaseJobState } from '../rebaseJob';
 import type { RebaseJobControls } from '../useRebaseJob';
 import { RebaseConflictPrompt } from './RebaseConflictPrompt';
+import { RebaseSentRow } from './RebaseSentRow';
 import { RebaseStopFiles, type OpenFileParams } from './RebaseStopFiles';
 import { PushFixWorkingLine } from '../pushFix/PushFixWorkingLine';
 
@@ -43,13 +44,23 @@ export const RebaseStopBody = ({ sessionId, worktreePath, controls, isBusy }: Pr
         />
       );
     case 'rebasing-here':
-    case 'auto-resolving':
       return (
         <RebaseStopFiles
           label={FILES_LABEL[state] ?? 'Files'}
           files={conflictFiles}
-          onOpen={state === 'rebasing-here' ? openStopFile : null}
+          onOpen={openStopFile}
         />
+      );
+    case 'auto-resolving':
+      return (
+        <>
+          <RebaseSentRow sessionId={sessionId} mountId={mountId} />
+          <RebaseStopFiles
+            label={FILES_LABEL[state] ?? 'Files'}
+            files={conflictFiles}
+            onOpen={null}
+          />
+        </>
       );
     case 'origin-moved':
       return <RebaseOriginCommits commits={originCommits ?? []} />;

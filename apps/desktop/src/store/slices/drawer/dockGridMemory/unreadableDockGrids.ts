@@ -1,17 +1,17 @@
-import type { SessionId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 
-const told = new Set<SessionId>();
+const told = new Set<WorkspaceId>();
 
 type Params = {
-  readonly sessionId: SessionId;
+  readonly workspaceId: WorkspaceId;
 };
 
 export const unreadableDockGrids = {
-  takeNotice: ({ sessionId }: Params): boolean => {
-    if (told.has(sessionId)) {
+  takeNotice: ({ workspaceId }: Params): boolean => {
+    if (told.has(workspaceId)) {
       return false;
     }
-    told.add(sessionId);
+    told.add(workspaceId);
     return true;
   },
 };

@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook } from '@testing-library/react';
 import { useNativeMenuPolicy } from './index';
-import { keepsNativeMenu } from './keepsNativeMenu';
+import { keepsNativeMenu } from '../../../shared/utils/keepsNativeMenu';
 
 afterEach(() => {
   cleanup();

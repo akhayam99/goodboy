@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react';
-import { paneDropRegistry } from '@goodboy/ui';
+import { paneDropRegistry, paneMinWidthOf, paneRectsOf, paneRemoveTool } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { stageFitHintsOf } from '../../../store/slices/shellStage/stageFitHintsOf';
@@ -9,6 +9,8 @@ import { dropOnStage } from '../../components/MainRegion/stage/dropOnStage';
 import { stageCellBoxesOf } from '../../components/MainRegion/stage/stageCellBoxesOf';
 import { stageJudgementOf } from '../../components/MainRegion/stage/stageJudgementOf';
 import { stageLandingOf } from '../../components/MainRegion/stage/stageLandingOf';
+import { stageNextTreeOf } from '../../components/MainRegion/stage/stageNextTreeOf';
+import { stagePageWidthOf } from '../../components/MainRegion/stage/stagePageWidthOf';
 
 type Params = {
   readonly rootRef: RefObject<HTMLElement | null>;
@@ -65,7 +67,37 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
                   origin: { x: box.x, y: box.y },
                   width: box.width,
                   height: box.height,
+                  pageWidthOf: stagePageWidthOf,
                 });
+          },
+          pageMinWidth: ({ id, zone }) => {
+            const state = useAppStore.getState();
+            const next = stageNextTreeOf({ tree: selectStageTree({ state }), draggedId: id, zone });
+            return next === null ? null : paneMinWidthOf({ tree: next });
+          },
+          frames: ({ width, without }) => {
+            const state = useAppStore.getState();
+            const box = rootRef.current
+              ?.querySelector('[data-stage-surfaces]')
+              ?.getBoundingClientRect();
+            if (box === undefined) {
+              return null;
+            }
+            const whole = selectStageTree({ state });
+            const tree =
+              whole === null || without === undefined
+                ? whole
+                : paneRemoveTool({ tree: whole, key: without });
+            const soloId = state.currentSessionId;
+            if (tree === null) {
+              return soloId === null
+                ? null
+                : [{ id: soloId, rect: { x: box.x, y: box.y, width, height: box.height } }];
+            }
+            return paneRectsOf({ tree, width, height: box.height }).map(({ id, ...rect }) => ({
+              id,
+              rect: { ...rect, x: rect.x + box.x, y: rect.y + box.y },
+            }));
           },
           element: ({ id }) =>
             Array.from(

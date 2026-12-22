@@ -26,7 +26,6 @@ export type SummarizerRound = {
     readonly decisions: number;
     readonly summary: boolean;
   };
-  readonly newGoal?: string;
 };
 
 export type SummarizerPending = {
@@ -38,12 +37,10 @@ export type SummariesState = {
   readonly summarizerStatus: Readonly<Record<string, SummarizerSessionStatus>>;
   readonly summarizerRounds: Readonly<Record<string, SummarizerRound>>;
   readonly summarizerPending: Readonly<Record<string, SummarizerPending>>;
-  readonly dismissedNewGoals: Readonly<Record<string, string>>;
 };
 
 export const summariesInitialState: SummariesState = {
   summarizerStatus: {},
   summarizerRounds: {},
   summarizerPending: {},
-  dismissedNewGoals: {},
 };

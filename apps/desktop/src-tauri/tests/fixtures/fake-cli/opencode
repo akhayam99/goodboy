@@ -4,6 +4,18 @@ case "$1" in
   --version)
     fake_version "1.4.2"
     ;;
+  models)
+    case "$fake_mode" in
+      slow)
+        fake_hang
+        ;;
+      empty-models)
+        ;;
+      *)
+        printf 'opencode/big-pickle\nopencode/acme-flash-free\nanthropic/claude-sonnet-5-5\n'
+        ;;
+    esac
+    ;;
   run)
     fake_turn opencode.jsonl "$@"
     ;;

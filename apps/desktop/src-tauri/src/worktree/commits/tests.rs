@@ -61,11 +61,13 @@ fn the_commit_range_lists_subjects_oldest_first() {
         vec![
             RangeCommit {
                 sha: first,
-                subject: "Add retry policy".to_string()
+                subject: "Add retry policy".to_string(),
+                author: "test@example.com".to_string()
             },
             RangeCommit {
                 sha: second,
-                subject: "fixup! Add retry policy".to_string()
+                subject: "fixup! Add retry policy".to_string(),
+                author: "test@example.com".to_string()
             },
         ]
     );

@@ -1,11 +1,14 @@
-import { brandId, type SessionId } from '@goodboy/types';
+import { brandId, type WorkspaceId } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
+import type { Database } from '../client';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { AUTO_SEED_NOW, AUTO_SEED_SESSION, seedAutoSession } from '../test-helpers/auto-seeds';
-import { getSessionDockGrid, saveSessionDockGrid } from './session-dock-grid';
+import { getNewestWorkspaceDockGrid } from './session-dock-grid';
 
-const TERMINAL = '{"version":1,"columns":[["terminal"]]}';
-const BROWSER = '{"version":1,"columns":[["browser"]]}';
+const HARBORLINE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
+const NORTHWIND = brandId<WorkspaceId>({ value: 'workspace-northwind' });
+const TERMINAL = '{"version":3,"columns":[[{"kind":"terminal"}]]}';
+const BROWSER = '{"version":3,"columns":[[{"kind":"browser"}]]}';
 
 const seeded = async () => {
   const db = await makeMigratedTestDatabase();
@@ -13,64 +16,78 @@ const seeded = async () => {
   return db;
 };
 
-describe('the dock grid saved on a session', () => {
-  it('reads nothing for a session that never saved one', async () => {
+type RowParams = {
+  readonly db: Database;
+  readonly sessionId: string;
+  readonly grid: string;
+  readonly at: number;
+};
+
+const saveRow = async ({ db, sessionId, grid, at }: RowParams): Promise<void> => {
+  await db.execute(
+    'INSERT INTO session_dock_grids (id, session_id, grid, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+    [`grid-${sessionId}`, sessionId, grid, at, at],
+  );
+};
+
+type SessionParams = {
+  readonly db: Database;
+  readonly workspaceId: string;
+  readonly sessionId: string;
+};
+
+const addSession = async ({ db, workspaceId, sessionId }: SessionParams): Promise<void> => {
+  await db.execute(
+    'INSERT OR IGNORE INTO workspaces (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+    [workspaceId, workspaceId, workspaceId, AUTO_SEED_NOW, AUTO_SEED_NOW],
+  );
+  await db.execute(
+    'INSERT INTO sessions (id, workspace_id, goal, state_kind, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+    [sessionId, workspaceId, 'ship notify-relay', 'idle', AUTO_SEED_NOW, AUTO_SEED_NOW],
+  );
+};
+
+describe('the newest dock grid saved on a session of a workspace', () => {
+  it('reads nothing for a workspace whose sessions never saved one', async () => {
     const db = await seeded();
 
-    expect(await getSessionDockGrid({ db, sessionId: AUTO_SEED_SESSION })).toBeNull();
+    expect(await getNewestWorkspaceDockGrid({ db, workspaceId: HARBORLINE })).toBeNull();
   });
 
-  it('saves a grid and replaces it with a later one', async () => {
+  it('reads the row saved last among the sessions of the workspace', async () => {
     const db = await seeded();
-
-    await saveSessionDockGrid({
+    await addSession({
       db,
-      sessionId: AUTO_SEED_SESSION,
-      grid: TERMINAL,
-      savedAt: AUTO_SEED_NOW,
+      workspaceId: 'workspace-harborline',
+      sessionId: 'session-payments-api',
     });
-    await saveSessionDockGrid({
+    await saveRow({ db, sessionId: AUTO_SEED_SESSION, grid: TERMINAL, at: AUTO_SEED_NOW });
+    await saveRow({
       db,
-      sessionId: AUTO_SEED_SESSION,
+      sessionId: 'session-payments-api',
       grid: BROWSER,
-      savedAt: AUTO_SEED_NOW + 1,
+      at: AUTO_SEED_NOW + 5,
     });
 
-    expect(await getSessionDockGrid({ db, sessionId: AUTO_SEED_SESSION })).toEqual({
-      grid: BROWSER,
-      savedAt: AUTO_SEED_NOW + 1,
-    });
-    expect(await db.select('SELECT COUNT(*) AS n FROM session_dock_grids')).toEqual([{ n: 1 }]);
-  });
-
-  it('keeps the last write when a second window answers late with an older grid', async () => {
-    const db = await seeded();
-
-    await saveSessionDockGrid({
-      db,
-      sessionId: AUTO_SEED_SESSION,
+    expect(await getNewestWorkspaceDockGrid({ db, workspaceId: HARBORLINE })).toEqual({
       grid: BROWSER,
       savedAt: AUTO_SEED_NOW + 5,
     });
-    await saveSessionDockGrid({
-      db,
-      sessionId: AUTO_SEED_SESSION,
+  });
+
+  it('never reads the row of a session of another workspace', async () => {
+    const db = await seeded();
+    await addSession({ db, workspaceId: 'workspace-northwind', sessionId: 'session-northwind' });
+    await saveRow({ db, sessionId: 'session-northwind', grid: BROWSER, at: AUTO_SEED_NOW + 9 });
+    await saveRow({ db, sessionId: AUTO_SEED_SESSION, grid: TERMINAL, at: AUTO_SEED_NOW });
+
+    expect(await getNewestWorkspaceDockGrid({ db, workspaceId: HARBORLINE })).toEqual({
       grid: TERMINAL,
       savedAt: AUTO_SEED_NOW,
     });
-
-    expect(await getSessionDockGrid({ db, sessionId: AUTO_SEED_SESSION })).toEqual({
+    expect(await getNewestWorkspaceDockGrid({ db, workspaceId: NORTHWIND })).toEqual({
       grid: BROWSER,
-      savedAt: AUTO_SEED_NOW + 5,
+      savedAt: AUTO_SEED_NOW + 9,
     });
-  });
-
-  it('writes nothing for a session another window deleted', async () => {
-    const db = await seeded();
-    const gone = brandId<SessionId>({ value: 'session-notify-relay' });
-
-    await saveSessionDockGrid({ db, sessionId: gone, grid: TERMINAL, savedAt: AUTO_SEED_NOW });
-
-    expect(await getSessionDockGrid({ db, sessionId: gone })).toBeNull();
   });
 });

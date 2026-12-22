@@ -71,21 +71,14 @@ and `last_output_summary` slots (`LEAD_SLOT_KEYS`), each cut at its own budget
   (`lockedHeadingsOf`) only adds the headings you edited before that slot
   existed. The pass keeps your heading verbatim (`keepLockedHeadings`). The
   first write you make into an empty slot leaves a history row for that. The prompt marks both `(yours, do not emit)`.
-- Only a Lead turn from a user message may carry `newGoal`
+- Only a Lead turn from a user message counts as the user's words
   (`userMessagesOfDelivery` cuts your messages out of the delivery and the
   pass reads those, not the rebuilt prompt). An agent turn or a Lead turn with
-  only results is marked as an agent turn: the pass records no constraint and
-  no `newGoal` from it. Turns merged into one pass keep their own origin:
-  each is labeled `(user)` or `(agent)`, and the batch counts as a user turn
-  when any of them is. A pass with `newGoal` leaves the goal slot as it is.
-- The round keeps `newGoal`, and the dock offers **Start a new Lead** or
-  **Keep it here**. **Keep it here** writes the goal and stores the dismissed
-  goal (`dismissedNewGoals`). **Start a new Lead** makes a new task in the
-  same projects with the Lead's level, cap and guidance, whose first message
-  is the new goal plus the notes without their goal (`startLeadFromNotes`).
-  A second tap on the same goal opens the task already made, unless it was
-  deleted; a failed start discards the new task and leaves these notes as
-  they are.
+  only results is marked as an agent turn: the pass records no constraint from
+  it. Turns merged into one pass keep their own origin: each is labeled
+  `(user)` or `(agent)`, and the batch counts as a user turn when any of them
+  is. The goal slot follows your latest message. A pass never offers a new Lead:
+  an old answer that still carries such a field is read without it.
 - The dock shows "Notes updated" with **See notes** when a pass changed the
   goal, a decision or the summary. It opens the `lead-notes` drawer
   (`LeadNotesDrawer`): the five headings and the agents line, each heading
@@ -161,8 +154,8 @@ listed topic. `context.learnings` set to `false` stops new passes.
 ## Under the hood
 
 - `leadNotes.test.ts` (context and summarizer) and `digest.test.ts` prove the
-  notes, the Lead prompt and the grouped agents; `leadNotesNoticeOf.test.ts`
-  proves the dock line and the offer.
+  notes, the Lead prompt and the grouped agents; `isLeadNotesUpdated.test.ts`
+  proves the dock line.
 - `packages/core/src/summarizer/decisions-eval.test.ts` is the fixed eval:
   rewording, merge, contradiction, state dressed as a decision, an Italian
   marker, a list over budget.

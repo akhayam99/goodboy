@@ -39,6 +39,7 @@ import { eligibleReviewThreadCount } from '../../suggestions/eligibleThreads';
 import { BLOCKER_SENTENCE } from '../../session/components/SessionOverviewPane/ProjectMountRows/detachPlan';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import type { ActionDefinition, ObjectKindDefinition, MountActionTarget } from '../types';
+import { isLeadPushingOf } from '../../../store/slices/auto-view/isLeadPushingOf';
 import { abortRebase, rebaseMount, settleRequest } from './gitRuns';
 import { mountFacts, type MountFacts } from './mountFacts';
 import { pushAction } from './pushAction';
@@ -46,6 +47,7 @@ import { offerMountRowUndo } from './offerMountRowUndo';
 import { mountRebaseConflictOf } from './mountRebaseConflictOf';
 import { selectRebaseStop } from '../../../store/slices/history/selectRebaseStop';
 import { autoUnavailableReason } from '../../auto/autoUnavailableReason';
+import { sessionLeadOf } from '../../work/sendToLead/sessionLeadOf';
 import { selectProjectById } from '../../../store/slices/projects/selectProjectById';
 import { captureStartHint } from '../../../store/slices/startHints/captureStartHint';
 import { START_HINT_SCOPES } from '../../../store/slices/startHints/startHintScopes';
@@ -209,7 +211,11 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     icon: GitBranch,
     group: 'act',
     when: ({ facts }) =>
-      isOpen({ facts }) && facts.behind > 0 && !facts.isRebasing && !isAsking({ facts }),
+      isOpen({ facts }) &&
+      facts.behind > 0 &&
+      !facts.isRebasing &&
+      !isAsking({ facts }) &&
+      facts.isLeadPushing !== true,
     blockedReason: ({ facts }) =>
       facts.dirty > 0 ? dirtyTreeSentence({ count: facts.dirty }) : null,
     slot: ({ facts }) => (facts.pr === 'merged' ? 'menu' : 'inline'),
@@ -272,14 +278,15 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.resolveRebaseWithAuto',
-    label: `${NAMES.startNewLead} for the rebase conflicts`,
-    shortLabel: () => NAMES.startNewLead,
+    label: ({ facts }) =>
+      `${facts.hasLead === true ? NAMES.sendToLead : NAMES.startNewLead} for the rebase conflicts`,
+    shortLabel: ({ facts }) => (facts.hasLead === true ? NAMES.sendToLead : NAMES.startNewLead),
     icon: CONCEPT_ICONS.auto,
     group: 'act',
     when: ({ facts }) => isOpen({ facts }) && isAsking({ facts }),
     blockedReason: ({ facts }) => facts.autoBlockedReason,
     slot: () => 'notice',
-    pendingLabel: () => 'Starting the Lead…',
+    pendingLabel: ({ facts }) => (facts.hasLead === true ? 'Sending…' : 'Starting the Lead…'),
     run: async ({ facts, env }) => {
       const state = env.getState();
       const capture = captureStartHint({
@@ -293,7 +300,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
         hint: capture.text,
         onAccepted: () => env.getState().settleStartHint({ capture }),
       });
-      return outcome.kind === 'started' ? 'done' : 'unchanged';
+      return outcome.kind === 'nothing' ? 'unchanged' : 'done';
     },
   },
   {
@@ -517,6 +524,11 @@ export const mountFactsFor = ({
       run: selectRebaseStop({ state, sessionId, mountId })?.run,
     }),
     autoBlockedReason: autoUnavailableReason({ state }),
+    hasLead: sessionLeadOf({ leads: state.workLeads, sessionId }) !== null,
+    isLeadPushing: isLeadPushingOf({
+      views: state.autoTreeViews[sessionId] ?? [],
+      mountId,
+    }),
     overlapCount:
       overlapGroupOf({ mounts: liveMounts.snapshot().mounts, mountId })?.sharedPaths.length ?? 0,
     blockers: mountCleanupBlockers({

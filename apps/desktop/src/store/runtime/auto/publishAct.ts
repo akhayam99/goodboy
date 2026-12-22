@@ -21,12 +21,13 @@ import type {
   PublishResult,
   PublishRowResult,
 } from '../../../features/auto/publishPort';
-import { remoteOf } from './attemptBaseline';
 import { releaseHeldPullRequests } from './asks/releaseHeldPullRequests';
 import { delegationRoleOf } from './attemptEnvelope';
 import { executePublish } from './executePublish';
 import { readChangeRules } from './launchGuard/readChangeRules';
+import { readIsForceRemembered } from './level/readIsForceRemembered';
 import { readIsOwnBranch } from './level/readIsOwnBranch';
+import { writeForceRemembered } from './level/writeForceRemembered';
 import { readPublishPermissions } from './level/readPublishPermissions';
 import { planPublish } from './planPublish';
 import type { PushBranchOutcome, RestoreBackupOutcome } from './ports';
@@ -39,6 +40,7 @@ export type PublishActParams = Readonly<{
   ctx: AgentVerbContext;
   act: PublishAct;
   delegationIds: ReadonlyArray<AutoDelegationId>;
+  isRemembered?: boolean;
 }>;
 
 const ABORT_FENCE_DELEGATION = 'fence_delegation';
@@ -57,6 +59,7 @@ const LOCAL_LEFT = 'The local branch was left as it is:';
 const NOT_SAVED = 'The push was not saved on the card because the result moved on.';
 const STORAGE_FAILED = 'The push ran but the card could not save its result. Saving it is retried';
 const SETTLE_RETRY_MS: ReadonlyArray<number> = [2_000, 10_000, 30_000, 120_000, 600_000];
+const NOT_KEPT = 'This branch always asks, so nothing was kept';
 const UNKNOWN_RESULT =
   'The push ran but its result was not saved. Retry the push to check the branch online';
 
@@ -121,6 +124,7 @@ type RowParams = {
   readonly mountId: string;
   readonly worktreePath: string;
   readonly record: ResultPublish;
+  readonly isRemembered?: boolean;
 };
 
 type PushRowParams = {
@@ -255,6 +259,28 @@ const pushRow = async ({
   return settleRow({ ctx, delegationId: delegation.id, executed, pending });
 };
 
+type RememberParams = {
+  readonly ctx: AgentVerbContext;
+  readonly sessionId: SessionId;
+  readonly mountId: string;
+  readonly branch: string | null;
+};
+
+const rememberOf = async ({
+  ctx,
+  sessionId,
+  mountId,
+  branch,
+}: RememberParams): Promise<string | null> => {
+  const [settled] = await Promise.allSettled([
+    writeForceRemembered({ db: ctx.db, sessionId, mountId, branch, now: ctx.now() }),
+  ]);
+  if (settled?.status === 'rejected') {
+    return formatError(settled.reason);
+  }
+  return settled?.status === 'fulfilled' && settled.value ? null : NOT_KEPT;
+};
+
 const confirmRow = async ({
   ctx,
   delegation,
@@ -262,12 +288,17 @@ const confirmRow = async ({
   mountId,
   worktreePath,
   record,
+  isRemembered = false,
 }: RowParams): Promise<PublishRowResult> => {
   const isPushNow = record.state === 'declined' && record.mode === 'push';
   if (record.state !== 'awaiting_confirm' && !isPushNow) {
     return refused({ delegationId: delegation.id, message: NOT_WAITING });
   }
-  return pushRow({
+  const rememberFailure =
+    isRemembered && record.mode === 'force'
+      ? await rememberOf({ ctx, sessionId, mountId, branch: record.branch })
+      : null;
+  const pushed = await pushRow({
     ctx,
     delegation,
     sessionId,
@@ -276,6 +307,7 @@ const confirmRow = async ({
     toPush: record,
     fromState: record.state,
   });
+  return rememberFailure === null ? pushed : { ...pushed, rememberFailure };
 };
 
 const declineRow = async ({ ctx, delegation, record }: RowParams): Promise<PublishRowResult> => {
@@ -343,15 +375,18 @@ const retryRow = async (params: RowParams): Promise<PublishRowResult> => {
   const ended = attempts.filter((attempt) => attempt.state === 'ended').at(-1) ?? null;
   const baseline = ended?.baseline;
   const ending = endingOf({ result: delegation.result });
-  const remote =
-    record.mode === 'force'
-      ? await remoteNowOf({ ports: ctx.ports, worktreePath, branch: record.branch })
-      : remoteOf({ baseline });
+  const remote = await remoteNowOf({ ports: ctx.ports, worktreePath, branch: record.branch });
   const { push, forcePush } = await readPublishPermissions({
     db: ctx.db,
     treeId: delegation.treeId,
   });
   const isOwnBranch = await readIsOwnBranch({
+    db: ctx.db,
+    sessionId: params.sessionId,
+    mountId: params.mountId,
+    branch: record.branch,
+  });
+  const isForceRemembered = await readIsForceRemembered({
     db: ctx.db,
     sessionId: params.sessionId,
     mountId: params.mountId,
@@ -374,6 +409,7 @@ const retryRow = async (params: RowParams): Promise<PublishRowResult> => {
     push,
     forcePush,
     isOwnBranch,
+    isForceRemembered,
     changes: await readChangeRules({ db: ctx.db, treeId: delegation.treeId, attempt: ended }),
   });
   if (planned.state !== 'pushing') {
@@ -497,9 +533,15 @@ type OneParams = {
   readonly ctx: AgentVerbContext;
   readonly act: PublishAct;
   readonly delegationId: AutoDelegationId;
+  readonly isRemembered: boolean;
 };
 
-const actOnOne = async ({ ctx, act, delegationId }: OneParams): Promise<PublishRowResult> => {
+const actOnOne = async ({
+  ctx,
+  act,
+  delegationId,
+  isRemembered,
+}: OneParams): Promise<PublishRowResult> => {
   const delegation = await getAutoDelegation({ db: ctx.db, delegationId });
   if (delegation === null || delegation.state !== 'settled') {
     return refused({ delegationId, message: GONE });
@@ -535,6 +577,7 @@ const actOnOne = async ({ ctx, act, delegationId }: OneParams): Promise<PublishR
         mountId,
         worktreePath,
         record: current,
+        isRemembered,
       });
     },
   });
@@ -544,10 +587,11 @@ export const publishAct = async ({
   ctx,
   act,
   delegationIds,
+  isRemembered = false,
 }: PublishActParams): Promise<PublishResult> => {
   const rows: PublishRowResult[] = [];
   for (const delegationId of delegationIds) {
-    rows.push(await actOnOne({ ctx, act, delegationId }));
+    rows.push(await actOnOne({ ctx, act, delegationId, isRemembered }));
   }
   await releaseHeldPullRequests({ ctx, rows });
   return { kind: 'done', rows };
