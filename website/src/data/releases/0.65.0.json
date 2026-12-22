@@ -6,7 +6,7 @@
     {
       "title": "Live layout while you drag",
       "area": "app",
-      "copy": "You can now see the final layout while you drag a tool, a session or a pane: everything on screen takes the size it will have after the drop."
+      "copy": "You can now see the final layout while you drag a tool, a session or a pane: everything on screen takes its final size before you drop."
     },
     {
       "title": "Pinned sessions you can order",
