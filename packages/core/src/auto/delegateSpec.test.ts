@@ -460,6 +460,17 @@ describe('parsing the spec of an agent delegate call', () => {
     expect(word.kind === 'ok' && none.kind === 'ok' && word.hash !== none.hash).toBe(true);
   });
 
+  it('keeps the hash of a spec with a publish as the earlier releases stored it', () => {
+    const outcome = parseDelegateSpec({
+      text: spec([
+        { role: 'implementer', task: 'fix ledger-core', reason: 'a code change', publish: 'push' },
+      ]),
+    });
+    expect(outcome.kind === 'ok' ? outcome.hash : '').toBe(
+      '768dbdf4a2add8242768e0d2e27540d7f6a08b8597fd64f3605d4e3b950a4d41',
+    );
+  });
+
   it('refuses a publish that is not push or force', () => {
     const base = { role: 'implementer', task: 'fix ledger-core', reason: 'a code change' };
     for (const publish of ['merge', { mode: 'delete' }, 7]) {

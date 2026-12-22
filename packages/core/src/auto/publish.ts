@@ -25,6 +25,7 @@ export type ResultPublish = Readonly<{
   tries: number;
   reviewerReportId: string | null;
   differingFiles: number | null;
+  unseenCommits: number | null;
 }>;
 
 export const PUBLISH_MAX_TRIES = 2;
@@ -156,16 +157,28 @@ type BranchParams = {
 
 const nameOf = ({ branch }: BranchParams): string => (branch === null ? 'the branch' : branch);
 
-type DifferParams = {
+type FactsParams = {
   readonly publish: ResultPublish;
 };
 
-const differText = ({ publish }: DifferParams): string => {
-  const count = publish.differingFiles;
-  if (count === null || count === 0) {
-    return '';
+export const publishFactsOf = ({ publish }: FactsParams): ReadonlyArray<string> => {
+  const facts: Array<string> = [];
+  const files = publish.differingFiles;
+  if (files !== null && files > 0) {
+    facts.push(`${files} ${files === 1 ? 'file differs' : 'files differ'} from the start`);
   }
-  return `. ${count} ${count === 1 ? 'file differs' : 'files differ'} from the start`;
+  const commits = publish.unseenCommits;
+  if (commits !== null && commits > 0) {
+    facts.push(
+      `${commits} ${commits === 1 ? 'commit' : 'commits'} on origin ${commits === 1 ? 'is' : 'are'} not in this branch`,
+    );
+  }
+  return facts;
+};
+
+const differText = ({ publish }: FactsParams): string => {
+  const facts = publishFactsOf({ publish });
+  return facts.length === 0 ? '' : `. ${facts.join(', ')}`;
 };
 
 export const publishTextOf = ({ publish, reader = 'user' }: PublishTextParams): string => {
@@ -260,6 +273,10 @@ export const publishOfResult = ({ result }: ResultParams): ResultPublish | null 
     differingFiles:
       typeof raw['differingFiles'] === 'number' && Number.isInteger(raw['differingFiles'])
         ? raw['differingFiles']
+        : null,
+    unseenCommits:
+      typeof raw['unseenCommits'] === 'number' && Number.isInteger(raw['unseenCommits'])
+        ? raw['unseenCommits']
         : null,
   };
 };

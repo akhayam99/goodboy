@@ -9,6 +9,7 @@ import {
   publishGateOf,
   publishOfRequest,
   publishOfResult,
+  publishFactsOf,
   publishTextOf,
   type ResultPublish,
 } from './publish';
@@ -27,6 +28,7 @@ const aPublish = (patch: Partial<ResultPublish> = {}): ResultPublish => ({
   tries: 0,
   reviewerReportId: null,
   differingFiles: null,
+  unseenCommits: null,
   ...patch,
 });
 
@@ -122,6 +124,21 @@ describe('what the card and the digest say about a publish', () => {
     expect(publishTextOf({ publish: aPublish({ differingFiles: 0 }) })).toBe(
       'Waiting for you to confirm the force push of harborline/fix-ledger',
     );
+  });
+
+  it('says the files and the commits with one set of words for the row and the digest', () => {
+    const publish = aPublish({ differingFiles: 3, unseenCommits: 2 });
+    expect(publishFactsOf({ publish })).toEqual([
+      '3 files differ from the start',
+      '2 commits on origin are not in this branch',
+    ]);
+    expect(publishTextOf({ publish })).toBe(
+      'Waiting for you to confirm the force push of harborline/fix-ledger. 3 files differ from the start, 2 commits on origin are not in this branch',
+    );
+    expect(publishFactsOf({ publish: aPublish({ unseenCommits: 1 }) })).toEqual([
+      '1 commit on origin is not in this branch',
+    ]);
+    expect(publishFactsOf({ publish: aPublish({ unseenCommits: 0 }) })).toEqual([]);
   });
 
   it('names each state', () => {

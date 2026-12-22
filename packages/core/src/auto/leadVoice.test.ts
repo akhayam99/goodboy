@@ -41,6 +41,7 @@ const publishOf = (state: (typeof PUSH_STATES)[number], mode: 'push' | 'force'):
   tries: 0,
   reviewerReportId: null,
   differingFiles: null,
+  unseenCommits: null,
 });
 
 describe('the Lead voice', () => {

@@ -24,6 +24,10 @@
       "types": "./src/auto/leadEval/leadEvalExpectedFailure.ts",
       "default": "./src/auto/leadEval/leadEvalExpectedFailure.ts"
     },
+    "./auto/dropped-commits": {
+      "types": "./src/auto/droppedCommitsOf.ts",
+      "default": "./src/auto/droppedCommitsOf.ts"
+    },
     "./auto/own-diff": {
       "types": "./src/auto/ownDiffFilesDifferOf.ts",
       "default": "./src/auto/ownDiffFilesDifferOf.ts"
