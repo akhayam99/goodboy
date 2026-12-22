@@ -66,6 +66,7 @@ const { scrollIntoViewMock, state, toastMock } = vi.hoisted(() => {
       resetBackupImport: vi.fn(),
       wipeLocalDatabase: vi.fn(async () => undefined),
       relaunchApp: vi.fn(async () => undefined),
+      voiceLanguage: { choice: 'auto', detected: null, settled: null, spoken: [] },
       loadDetectedEditors: vi.fn(async () => undefined),
       detectedEditors: [] as ReadonlyArray<{ binary: string; label: string }>,
       loadDetectedBrowsers: vi.fn(async () => undefined),
@@ -416,6 +417,18 @@ describe('SettingsStudio', () => {
       screen.getByText(shortcutRangeGlyphs({ first: 'workspace.1', last: 'workspace.9' })),
     ).toBeDefined();
     expect(screen.queryByText('Workspace 2')).toBeNull();
+  });
+
+  it('marks only Voice as experimental next to its title', () => {
+    renderApp({ section: 'voice' });
+
+    screen.getByRole('heading', { name: 'Voice' });
+    screen.getByText('Experimental');
+    cleanup();
+
+    renderApp({ section: 'storage' });
+
+    expect(screen.queryByText('Experimental')).toBeNull();
   });
 
   it('falls back to General for an unknown section', () => {

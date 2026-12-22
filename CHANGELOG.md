@@ -12,6 +12,52 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.66.0
+
+This release turns voice into a chat with Goodboy that can look things up, do several steps and tell you when something happens.
+
+This version updates your data in one direction. To go back to 0.65, restore the backup Goodboy made before updating.
+
+### New
+
+#### A chat with Goodboy
+<!-- gb area=app pr=2920 -->
+
+You can now open Goodboy in the dock with ⌘J and type or say what you want. It can look at a session, a pull request and its checks, your tasks, your calendar and your settings, then act or answer. Every change shows as a step with Undo, and pushing, merging, sending and deleting still wait for your yes.
+
+Voice is still experimental, and its page says so.
+
+#### Dictation
+<!-- gb area=app pr=2920 -->
+
+You can now put the cursor in a message or answer box, hold ⌥ Space and speak: Goodboy writes your words there. It sends nothing, so you read the text and press Enter yourself. The sound never leaves your Mac.
+
+#### Tell me when it happens
+<!-- gb area=app pr=2920 -->
+
+You can now say "tell me when the checks on 318 pass" or "when 318 is approved, ask me to merge it". Goodboy watches checks, approvals, merges, agents and sessions for up to 24 hours, and lists what it is waiting for.
+
+#### More things to say
+<!-- gb area=app pr=2920 -->
+
+You can now say a setting to change, a reminder with a time, a project to filter the board by, a file diff to open or a command to run in the terminal. A terminal command always shows its exact text and folder and asks first.
+
+### Improved
+
+#### The Voice page
+<!-- gb area=app pr=2920 -->
+
+Voice control is now called Voice, and its page shows the same conversation as the chat. You can search what you said earlier, filter it by language and clear the conversation. The speech language moved to Settings, under Voice.
+
+#### Phrases in Italian and English
+<!-- gb area=app pr=2920 -->
+
+Goodboy now follows a phrase that mixes Italian and English, and writes the names of your projects and branches the way you do. While you speak it shows only the words it is sure of.
+
+### Fixed
+
+- Fixed a phrase that could wait forever when a provider gave no answer: Goodboy now moves to the next one in your order after 25 seconds. <!-- gb area=app pr=2920 -->
+
 ## Goodboy v0.65.0
 
 This release shows you the layout before you drop a pane, gives every session one honest state, and lets the Lead force push safely.

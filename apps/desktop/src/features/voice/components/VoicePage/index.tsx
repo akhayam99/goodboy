@@ -1,5 +1,6 @@
 import { PageColumn, PaneShell } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { ExperimentalChip } from '../../../../shared/components/ExperimentalChip';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { NAMES } from '../../../../shared/utils/names';
 import { PageGuideButton } from '../../../help/PageGuideButton';
@@ -34,6 +35,7 @@ export const VoicePage = () => {
       <PaneShell
         page="voice"
         title={NAMES.voiceControl}
+        badge={<ExperimentalChip />}
         actions={
           <span className="flex min-w-0 items-center gap-default">
             <TalkingAbout />

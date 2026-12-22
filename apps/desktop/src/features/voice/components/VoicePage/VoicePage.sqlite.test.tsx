@@ -128,6 +128,12 @@ describe('the Voice page is the full view of the Goodboy thread', () => {
     await within(earlier).findByText('Undone');
   });
 
+  it('marks the page as experimental next to its title', () => {
+    render(<VoicePage />);
+
+    screen.getByText('Experimental');
+  });
+
   it('names every mic state in words', () => {
     render(<VoicePage />);
 
