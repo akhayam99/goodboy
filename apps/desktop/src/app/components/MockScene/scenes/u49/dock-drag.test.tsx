@@ -110,4 +110,17 @@ describe('the dock drag scenes', () => {
     );
     expect(container.querySelectorAll('[data-dock-landed]')).toHaveLength(1);
   });
+
+  it('shows the maximized terminal alone in the dock', async () => {
+    const Scene = U49_DOCK_DRAG_SCENES['dock-live-maximize'];
+    if (Scene === undefined) {
+      throw new Error('the maximize scene is registered');
+    }
+    const { container } = render(<Scene />);
+
+    await waitFor(() =>
+      expect(container.querySelector('[data-dock-pane="terminal"]')).not.toBeNull(),
+    );
+    expect(container.querySelector('[data-dock-pane="monitoring"]')).toBeNull();
+  });
 });

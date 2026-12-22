@@ -472,6 +472,9 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   restores, while the page and not a tool has the focus (`isStageFocused`).
 - With two cells or more the focused cell draws the same `border-focus-ring` as a
   focused dock panel; the others keep `border-frame-edge`. One session draws none.
+- Maximize, Restore, Undo, Close pane and Open beside move the cells with the same motion as
+  a drop (`useLayoutMotion` in `StageSurfaces`: each cell starts at its old box, bodies held),
+  and a gutter drag writes the cell boxes by style with no render per move.
 - Maximize lasts while that session keeps the focus: any move of the focus to another
   session clears it (`useStageMaximizeReset`), so coming back never finds it maximized by
   surprise. While it holds, the session head shows one **Restore the sessions** icon

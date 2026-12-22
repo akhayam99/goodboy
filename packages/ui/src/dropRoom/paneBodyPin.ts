@@ -15,6 +15,7 @@ const BODY_SELECTOR = '[data-pane-body]';
 const pinned = new Map<HTMLElement, Saved>();
 
 export const paneBodyPin = {
+  isHeld: (): boolean => pinned.size > 0,
   hold: (): void => {
     const measured = Array.from(document.querySelectorAll<HTMLElement>(BODY_SELECTOR)).flatMap(
       (element): ReadonlyArray<Measured> => {

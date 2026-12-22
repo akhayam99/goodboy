@@ -21,6 +21,7 @@ const BROWSER: DockGridCell = { key: 'browser', sizing: 'tool', label: 'Browser'
 type RenderParams = {
   readonly isFolded?: boolean;
   readonly isStill?: boolean;
+  readonly isStacked?: boolean;
   readonly isRefused?: boolean;
   readonly scope?: string;
   readonly isMaximized?: boolean;
@@ -29,6 +30,7 @@ type RenderParams = {
 const renderGrid = ({
   isFolded = false,
   isStill = false,
+  isStacked = false,
   isRefused = false,
   scope = 'session-a',
   isMaximized = false,
@@ -65,6 +67,16 @@ const renderGrid = ({
     },
     { width: 400, dragMax: 600, panes: [{ key: 'browser', weight: 1 }] },
   ];
+  const stacked = [
+    {
+      width: 400,
+      dragMax: 600,
+      panes: [
+        { key: 'browser', weight: 1 },
+        { key: 'terminal', weight: 1 },
+      ],
+    },
+  ];
   const ref = createRef<HTMLDivElement>();
   const gridOf = ({ next }: { readonly next: string }) => (
     <DockGridHarness
@@ -90,7 +102,7 @@ const renderGrid = ({
       isFocusShown={false}
       isFloating={false}
       canDrop={() => true}
-      boxesOf={() => (isStill ? boxes : null)}
+      boxesOf={() => (isStacked ? stacked : isStill ? boxes : null)}
     />
   );
   const view = render(gridOf({ next: scope }));
@@ -194,6 +206,57 @@ describe('moving a panel with the keyboard', () => {
     expect(document.querySelector('[data-dock-drop]')).toBeNull();
     expect(noteOf()).toContain('Moved browser');
     expect(noteOf()).toContain('Place left of the dock');
+  });
+
+  it('moves the frames on each arrow step, keeps them on Enter and returns them on Escape', async () => {
+    const { onMove } = renderGrid({ isStacked: true });
+    const head = headOf('browser');
+    const terminal = document.querySelector<HTMLElement>('[data-dock-pane="terminal"]');
+    const browser = document.querySelector<HTMLElement>('[data-dock-pane="browser"]');
+    head.focus();
+    act(() => {
+      fireEvent.keyDown(head, { key: 'Enter' });
+    });
+
+    expect(terminal?.style.transform).toBe('');
+    expect(browser?.hasAttribute('data-dock-landed')).toBe(false);
+
+    keyOnFocus('ArrowRight');
+
+    expect(statusOf()).toMatch(/^Place left of the dock, 1 of \d+/);
+    expect(terminal?.style.transform).not.toBe('');
+    expect(browser?.hasAttribute('data-dock-landed')).toBe(true);
+    expect(browser?.hasAttribute('data-dock-lifted')).toBe(true);
+
+    act(() => {
+      fireEvent.keyDown(window, { key: 'Escape' });
+    });
+
+    expect(terminal?.style.transform).toBe('');
+    expect(browser?.hasAttribute('data-dock-landed')).toBe(false);
+    expect(onMove).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(head);
+  });
+
+  it('keeps the stepped frames while Enter writes the move, then hands them off', async () => {
+    renderGrid({ isStacked: true });
+    const head = headOf('browser');
+    const terminal = document.querySelector<HTMLElement>('[data-dock-pane="terminal"]');
+    head.focus();
+    act(() => {
+      fireEvent.keyDown(head, { key: 'Enter' });
+    });
+    keyOnFocus('ArrowRight');
+    const stepped = terminal?.style.transform;
+
+    keyOnFocus('Enter');
+
+    expect(stepped).not.toBe('');
+    expect(terminal?.style.transform).toBe(stepped);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(terminal?.style.transform).toBe('');
   });
 
   it('drops nothing on Enter before a card is chosen', () => {

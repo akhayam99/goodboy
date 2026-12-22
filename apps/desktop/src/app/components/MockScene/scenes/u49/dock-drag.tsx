@@ -5,6 +5,7 @@ import { DockPanelsScene } from './DockPanelsScene';
 const TERMINAL = '[data-dock-pane="terminal"]';
 
 export const U49_DOCK_DRAG_SCENES: Readonly<Record<string, ComponentType>> = {
+  'dock-live-maximize': () => <DockPanelsScene shape="maximized" />,
   'dock-live-pin': () => <DockPanelsScene shape="pin" />,
   'dock-merged-tabs': () => <DockPanelsScene shape="merged" />,
   'dock-pair': () => <DockPanelsScene shape="pair" />,

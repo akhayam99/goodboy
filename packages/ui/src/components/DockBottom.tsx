@@ -49,7 +49,6 @@ export const DockBottom = ({
   );
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const [room, setRoom] = useState<number | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
   useEffect(() => {
     const node = rootRef.current;
     if (node === null || typeof ResizeObserver === 'undefined') {
@@ -90,7 +89,6 @@ export const DockBottom = ({
         'flex min-w-0 flex-col overflow-hidden',
         isCovering ? 'absolute inset-0 z-30 bg-background' : 'col-start-1 row-start-2',
         isParked && 'invisible',
-        !isDragging && !isCovering && 'motion-safe:transition-[height] motion-safe:duration-quick',
       )}
     >
       <div className="flex h-3 shrink-0 items-center">
@@ -104,7 +102,6 @@ export const DockBottom = ({
               room: room ?? window.innerHeight,
             })}
             ariaLabel="Resize bottom panels"
-            onActivityChange={(activity) => setIsDragging(activity === 'drag')}
             onChange={(size) => {
               wrapRef.current?.style.setProperty('height', `${size + SHELL_GUTTER_PX}px`);
             }}
