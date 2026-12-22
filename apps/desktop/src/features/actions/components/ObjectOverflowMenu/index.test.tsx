@@ -45,7 +45,10 @@ beforeEach(async () => {
   });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const TARGET: ObjectTarget = { kind: 'agent', sessionId: SESSION, agentId: AGENT };
 
@@ -71,6 +74,23 @@ describe('ObjectOverflowMenu', () => {
       }
     });
     await waitFor(() => expect(trigger.getAttribute('aria-busy')).toBeNull());
+  });
+
+  it('stays disabled and shows no busy mark when disabled and a run waits together', () => {
+    vi.useFakeTimers();
+    const key = `agent:${SESSION}:${AGENT}`;
+    render(<ObjectOverflowMenu target={TARGET} label="More actions" disabled />);
+    const trigger = screen.getByRole('button', { name: 'More actions' });
+    act(() => {
+      useAppStore
+        .getState()
+        .claimActionRun({ key, actionId: 'agent.close', choice: null, word: 'Closing…' });
+    });
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(trigger).toHaveProperty('disabled', true);
+    expect(trigger.getAttribute('aria-busy')).toBeNull();
   });
 
   it('says More actions in its tooltip, and what a row adds when it is given', () => {

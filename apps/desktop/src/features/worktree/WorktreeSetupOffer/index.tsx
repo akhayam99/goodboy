@@ -174,7 +174,12 @@ export const WorktreeSetupOffer = ({
         tone="info"
         placement="inline"
         role="status"
-        title={seconds === null ? `Running ${command}…` : `Running ${command}… ${seconds}`}
+        title={
+          <>
+            {`Running ${command}…`}
+            {seconds === null ? null : <span aria-hidden>{` ${seconds}`}</span>}
+          </>
+        }
         className={isRow ? ROW_CLASS : undefined}
         actions={
           <Button

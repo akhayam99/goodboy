@@ -25,6 +25,8 @@ export const MenuConfirmView = ({
   const option = confirm.options?.find((candidate) => candidate.id === optionId) ?? null;
   const notes = option?.notes ?? confirm.notes;
   const Icon = entry.icon;
+  const blockedReason = entry.blockedReason ?? '';
+  const isHeld = entry.isBusy === true || entry.isDisabled === true || blockedReason !== '';
   return (
     <div ref={listRef} data-menu-panel onKeyDown={onKeyDown} className="w-80 max-w-full">
       <InlineConfirm
@@ -33,14 +35,18 @@ export const MenuConfirmView = ({
         title={confirm.title}
         description={option?.description ?? confirm.description}
         confirmLabel={confirm.confirmLabel}
+        isConfirmDisabled={isHeld}
         note={
-          notes === undefined || notes.length === 0 ? undefined : (
-            <ul className="flex min-w-0 flex-col gap-0.5 text-muted-foreground">
-              {notes.map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-          )
+          <>
+            {notes === undefined || notes.length === 0 ? null : (
+              <ul className="flex min-w-0 flex-col gap-0.5 text-muted-foreground">
+                {notes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            )}
+            {blockedReason === '' ? null : <p className="text-muted-foreground">{blockedReason}</p>}
+          </>
         }
         {...(confirm.alt !== undefined && {
           altAction: {

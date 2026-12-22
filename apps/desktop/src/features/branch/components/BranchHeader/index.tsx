@@ -1,6 +1,14 @@
 import { useMemo, type ReactNode } from 'react';
 import { ChevronUp } from '@goodboy/ui/icons';
-import { Button, HeaderActions, ICON_SIZE, Notice, PaneTitleRow, Tooltip } from '@goodboy/ui';
+import {
+  BUSY_MARKED,
+  Button,
+  HeaderActions,
+  ICON_SIZE,
+  Notice,
+  PaneTitleRow,
+  Tooltip,
+} from '@goodboy/ui';
 import type { PullRequestHost, PullRequestState, SessionId } from '@goodboy/types';
 import type { BranchTab } from '../../../../store/slices/navigation/types';
 import { pullRequestKindOf } from '../../../../shared/utils/pullRequestKind';
@@ -86,6 +94,7 @@ export const BranchHeader = ({
         disabled={action.blockedReason !== null}
         aria-expanded={action.isExpanded ?? undefined}
         isBusy={state.isBusy}
+        className={state.isPending ? BUSY_MARKED : undefined}
         busyLabel={state.label}
         onClick={() => controls.press(action)}
       >

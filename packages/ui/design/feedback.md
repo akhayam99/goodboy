@@ -80,9 +80,12 @@ and answers again when the work ends. The product rules live in
   handler cannot run twice. `MenuTriggerButton` is the exception: it only opens a menu and
   never starts work, so it takes `aria-busy` and the ring, drops `aria-disabled`, and still
   opens on click, Enter, Space and the arrow keys while the run of its object waits; the
-  menu rows say what is held. The ring itself waits 150 ms in the CSS of
+  menu rows say what is held. A `disabled` menu trigger wins over busy: it
+  stays disabled, grey and unfocusable, with no ring. The ring itself waits 150 ms in the CSS of
   `spin-border-control`, so a fast local action never flashes it, while
-  `aria-busy` is set and a second press is blocked at once. Under reduced motion the ring holds still and the
+  `aria-busy` is set and a second press is blocked at once. A control whose busy
+  look already waited the 150 ms in `usePendingMark` carries `BUSY_MARKED`, which
+  skips the CSS wait, so the ring is never held twice. Under reduced motion the ring holds still and the
   word carries the state. A real `disabled` still means "cannot be pressed
   now" and keeps the grey look; busy is never drawn as disabled, and it wins
   when a caller passes both. In a group of controls only the pressed one is

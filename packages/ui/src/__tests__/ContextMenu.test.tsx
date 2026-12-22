@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Archive, Cpu, Trash2 } from '../icons';
 import { ContextMenu } from '../components/ContextMenu/ContextMenu';
 import { OverflowMenu } from '../components/OverflowMenu';
-import type { MenuEntry } from '../components/ContextMenu/menuTypes';
+import type { MenuEntry, MenuItemEntry } from '../components/ContextMenu/menuTypes';
 
 afterEach(cleanup);
 
@@ -144,6 +144,53 @@ describe('ContextMenu', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('still running');
     expect(screen.queryByText('Delete session?')).not.toBeNull();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('disables an open confirm once its entry turns busy, disabled or blocked, and keeps Cancel', async () => {
+    const onSelect = vi.fn<Select>();
+    const entryWith = (held: Partial<MenuItemEntry>): MenuItemEntry => ({
+      kind: 'item',
+      key: 'delete',
+      label: 'Delete',
+      icon: Trash2,
+      confirm: {
+        title: 'Delete session?',
+        confirmLabel: 'Delete',
+        role: 'danger',
+      },
+      onSelect,
+      ...held,
+    });
+    const view = (entry: MenuItemEntry) => (
+      <ContextMenu
+        label="Session actions"
+        point={{ x: 20, y: 20 }}
+        entries={[entry]}
+        onClose={vi.fn()}
+      />
+    );
+    const { rerender } = render(view(entryWith({})));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Delete/ }));
+    const confirm = () => screen.getByRole('button', { name: 'Delete' });
+    expect(confirm()).toHaveProperty('disabled', false);
+
+    for (const held of [
+      { isBusy: true },
+      { isDisabled: true },
+      { blockedReason: 'Harborline export is still running' },
+    ]) {
+      rerender(view(entryWith(held)));
+      expect(confirm()).toHaveProperty('disabled', true);
+      expect(screen.getByRole('button', { name: 'Cancel' })).toHaveProperty('disabled', false);
+      await act(async () => {
+        fireEvent.click(confirm());
+      });
+      expect(onSelect).not.toHaveBeenCalled();
+    }
+    screen.getByText('Harborline export is still running');
+
+    rerender(view(entryWith({})));
+    expect(confirm()).toHaveProperty('disabled', false);
   });
 
   it('lets a confirm pick one option and runs the row with it', async () => {
