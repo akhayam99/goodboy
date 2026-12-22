@@ -152,7 +152,7 @@ A finished branch has two moves in **Next**: **Push**, then **Open pull request*
 
 **Push** and **Open pull request** show **Stop** while they run too. A stopped push leaves the branch as it was or fully pushed, and the card reads the real state afterwards.
 
-**Rebase** on a card for one clean branch runs the rebase right there. The card stays and is busy with the word of the run (**Replaying 3 of 7 · 8s**) until it settles. Several branches, uncommitted files or a stopped rebase open the place where you decide.
+**Rebase** on a card for one branch that is known to be clean runs the rebase right there. It reads the folder again first, and a folder it cannot read counts as not clean. The card stays and is busy with the word of the run (**Replaying 3 of 7 · 8s**) until it settles. Several branches, uncommitted files, a folder it cannot read or a stopped rebase open the place where you decide.
 
 A busy button on a card stays busy when you leave the overview and come back, until the work ends. A press that ends in a blink never flashes a busy mark.
 
