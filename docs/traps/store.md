@@ -99,7 +99,7 @@ A write refused because another run owns the session (`writeOwnedSessionState`) 
 
 ### There is one overview
 
-It is the cards of `CentralColumn`, in `overviewCardsOf` order. An old `overview.layout` row is never read, so a stored Classic shows the cards; bring back no reader or switch. The timeline is the Activity page (the `activity` lens, `ActivityPage` around `LogPane`, view `all`); the Overview keeps its last three rows and `session.openLog` opens the page. There is no Log drawer: a stored `session-log` panel opens the Overview (`withoutRemovedPages`).
+It is `CentralColumn`. An old `overview.layout` row is never read, so a stored Classic shows it too; bring back no reader or switch. The timeline is the Activity page (the `activity` lens, `ActivityPage` around `LogPane`, view `all`); the Overview keeps its last three rows and `session.openLog` opens the page. There is no Log drawer: a stored `session-log` panel opens the Overview (`withoutRemovedPages`).
 
 ### A large session must open fast
 
@@ -136,7 +136,7 @@ A null `checks` or `reviewDecision` can mean unread or unreadable. `branchStoryO
 
 ### Board row counts come from the rows drawn
 
-`nextRowCountOf` counts the rows the board draws; never count a second way. Only one board button is filled.
+Only one board button is filled.
 
 ## Hand-maintained lists the compiler does not check
 

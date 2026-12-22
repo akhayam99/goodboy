@@ -1,24 +1,14 @@
-import { PageSkeleton, ScrollFade, SectionLabel, Skeleton, SkeletonText } from '@goodboy/ui';
-import { PANE_RHYTHM } from '@goodboy/ui';
-import { OVERVIEW_CARD_SURFACE } from '../../../central/cards/overviewCardSurface';
-import { overviewCardsOf } from '../../../central/overviewCardsOf';
+import { PageSkeleton, PANE_RHYTHM, ScrollFade, Skeleton, SkeletonText } from '@goodboy/ui';
 
-const CARD_ROWS = [0, 1];
+const FRESH_BLOCKS: ReadonlyArray<number> = [2];
+const WORKED_BLOCKS: ReadonlyArray<number> = [2, 1];
 
 type Props = {
   readonly isFreshLayout: boolean;
 };
 
 export const SessionOverviewSkeleton = ({ isFreshLayout }: Props) => {
-  const cards = overviewCardsOf({
-    cards: [],
-    waitingCount: 0,
-    runningCount: isFreshLayout ? 0 : 1,
-    stuckCount: 0,
-    branchCount: 0,
-    doneCount: 0,
-    isArchived: false,
-  });
+  const blocks = isFreshLayout ? FRESH_BLOCKS : WORKED_BLOCKS;
   return (
     <ScrollFade className="h-full" fadeSize={24}>
       <PageSkeleton page="overview" label="Loading session overview">
@@ -29,27 +19,20 @@ export const SessionOverviewSkeleton = ({ isFreshLayout }: Props) => {
           </div>
 
           <div data-central-column-skeleton="" className={PANE_RHYTHM.stack}>
-            {cards.map((card) => (
-              <section
-                key={card.id}
-                data-overview-card={card.id}
-                aria-label={card.title}
-                className={OVERVIEW_CARD_SURFACE}
-              >
-                <header className="flex min-w-0 items-center justify-between gap-tight">
-                  <SectionLabel
-                    headingLevel={2}
-                    label={card.title}
-                    count={<Skeleton className="h-3 w-4 rounded-sm" />}
-                  />
-                </header>
-                {CARD_ROWS.slice(0, card.id === 'needs-you' ? 2 : 1).map((row) => (
-                  <div key={row} className="flex min-w-0 flex-col gap-tight">
-                    <Skeleton className="h-4 w-2/5" />
-                    <Skeleton className="h-3 w-3/4 rounded-sm" />
-                  </div>
-                ))}
-              </section>
+            {blocks.map((rows, block) => (
+              <div key={block} data-skeleton-block="" className="flex min-w-0 flex-col gap-tight">
+                <span className="flex h-7 items-center">
+                  <Skeleton className="h-3 w-24 rounded-sm" />
+                </span>
+                <div className="flex min-w-0 flex-col gap-default rounded-lg bg-subtle p-default">
+                  {Array.from({ length: rows }, (_, row) => (
+                    <div key={row} className="flex min-w-0 flex-col gap-tight">
+                      <Skeleton className="h-4 w-2/5" />
+                      <Skeleton className="h-3 w-3/4 rounded-sm" />
+                    </div>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </div>
