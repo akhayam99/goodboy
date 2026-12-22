@@ -63,7 +63,7 @@ export const ProjectsCard = ({ projects, work: byProject, onOpen, onOpenProject 
               ],
             })}
           </p>
-          <ul className="grid grid-cols-[auto_fit-content(16rem)_minmax(0,1fr)_auto_auto] gap-x-default gap-y-tight">
+          <ul className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] gap-x-default gap-y-tight">
             {projects.map((project) => {
               const Icon =
                 project.kind === 'repo' ? CONCEPT_ICONS.projectRepo : CONCEPT_ICONS.projectFolder;
@@ -87,20 +87,20 @@ export const ProjectsCard = ({ projects, work: byProject, onOpen, onOpenProject 
                   <span className="flex h-lh items-center self-start text-body">
                     <Icon size={ICON_SIZE.control} aria-hidden className="shrink-0" />
                   </span>
-                  <span className="min-w-0 break-words text-body text-foreground">
-                    {project.name}
+                  <span className="flex min-w-0 flex-col">
+                    <span className="break-words text-body text-foreground">{project.name}</span>
+                    {description === '' ? (
+                      <span className={cn('text-meta', TEXT_ROLE.hint)}>{NO_DESCRIPTION}</span>
+                    ) : (
+                      <TruncatedText
+                        lines={2}
+                        isFocusable
+                        className="min-w-0 text-meta text-muted-foreground"
+                      >
+                        {description}
+                      </TruncatedText>
+                    )}
                   </span>
-                  {description === '' ? (
-                    <span className={cn('text-meta', TEXT_ROLE.hint)}>{NO_DESCRIPTION}</span>
-                  ) : (
-                    <TruncatedText
-                      lines={2}
-                      isFocusable
-                      className="min-w-0 text-body text-muted-foreground"
-                    >
-                      {description}
-                    </TruncatedText>
-                  )}
                   <span
                     className={cn(
                       'text-meta',
