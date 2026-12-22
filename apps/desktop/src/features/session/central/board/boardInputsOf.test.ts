@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { AutoPhase } from '@goodboy/db';
-import { brandId, type AgentId, type AgentStatus } from '@goodboy/types';
+import { brandId, type AgentId, type AgentStatus, type MountId } from '@goodboy/types';
 import { agentFixture } from '../../../../__tests__/helpers/actionFixtures';
-import { FIXTURE_ROOT, aView } from '../../../auto/testing/autoViewFixtures';
+import { FIXTURE_ROOT, aDelegation, aView } from '../../../auto/testing/autoViewFixtures';
 import { boardInputsOf } from './boardInputsOf';
 
 type LeadParams = {
@@ -24,6 +24,8 @@ const leadOf = ({ phase, status }: LeadParams) =>
 
 const HELPER = brandId<AgentId>({ value: 'agent-helper' });
 const NESTED = brandId<AgentId>({ value: 'agent-nested' });
+const LEDGER = brandId<MountId>({ value: 'mount-ledger-core' });
+const NOTIFY = brandId<MountId>({ value: 'mount-notify-relay' });
 
 describe('boardInputsOf', () => {
   it('gives each agent its own spend, so a helper of a helper counts once', () => {
@@ -73,5 +75,70 @@ describe('boardInputsOf', () => {
       isBlocked: false,
       isFailed: false,
     });
+  });
+
+  it('lists the branches its children used and never the routing default', () => {
+    const inputs = boardInputsOf({
+      agents: [
+        agentFixture({ id: FIXTURE_ROOT, status: 'running' }),
+        agentFixture({
+          id: HELPER,
+          status: 'running',
+          parentAgentId: FIXTURE_ROOT,
+          mountId: LEDGER,
+        }),
+        agentFixture({ id: NESTED, status: 'running', parentAgentId: HELPER, mountId: NOTIFY }),
+      ],
+      questions: [],
+      views: [aView({ phase: 'deciding' })],
+      rootTurns: {},
+      ownSpendByAgentId: new Map(),
+      endedAgentIds: new Set(),
+      now: 0,
+    });
+
+    expect(inputs.leads[0]?.mountIds).toEqual([LEDGER, NOTIFY]);
+  });
+
+  it('keeps the branch of an earlier generation and of a delegation target with no mount', () => {
+    const first = aDelegation({ key: 'helper', role: 'implementer', state: 'settled' });
+    const second = aDelegation({ key: 'nested', role: 'implementer', state: 'running' });
+    const inputs = boardInputsOf({
+      agents: [agentFixture({ id: FIXTURE_ROOT, status: 'running', mountId: NOTIFY })],
+      questions: [],
+      views: [
+        aView({
+          phase: 'deciding',
+          delegations: [
+            { ...first, target: { mountId: LEDGER } },
+            { ...second, generation: 2, target: { mountId: NOTIFY } },
+          ],
+        }),
+      ],
+      rootTurns: {},
+      ownSpendByAgentId: new Map(),
+      endedAgentIds: new Set(),
+      now: 0,
+    });
+
+    expect(inputs.leads[0]?.mountIds).toEqual([NOTIFY, LEDGER]);
+  });
+
+  it('adds the worktrees the turns of the run touched', () => {
+    const inputs = boardInputsOf({
+      agents: [
+        agentFixture({ id: FIXTURE_ROOT, status: 'running' }),
+        agentFixture({ id: HELPER, status: 'running', parentAgentId: FIXTURE_ROOT }),
+      ],
+      questions: [],
+      views: [aView({ phase: 'deciding' })],
+      rootTurns: {},
+      ownSpendByAgentId: new Map(),
+      endedAgentIds: new Set(),
+      now: 0,
+      touchedMountIds: new Map([[HELPER, [brandId<MountId>({ value: LEDGER })]]]),
+    });
+
+    expect(inputs.leads[0]?.mountIds).toEqual([LEDGER]);
   });
 });
