@@ -61,7 +61,7 @@ type NamesParams = {
   readonly names: ReadonlyArray<string>;
 };
 
-const namesOf = ({ names }: NamesParams): string => {
+const finishedAreaOf = ({ names }: NamesParams): string => {
   if (names.length <= 1) {
     return names.join('');
   }
@@ -74,11 +74,11 @@ type TailParams = {
 };
 
 const finishedTailOf = ({ names, liveNames }: TailParams): string => {
-  const area = namesOf({ names });
+  const area = finishedAreaOf({ names });
   const live =
     liveNames.length === 0
       ? ''
-      : ` ${namesOf({ names: liveNames })} ${liveNames.length === 1 ? 'is' : 'are'} still live: work there goes on as usual.`;
+      : ` ${finishedAreaOf({ names: liveNames })} ${liveNames.length === 1 ? 'is' : 'are'} still live: work there goes on as usual.`;
   return `This branch is finished in ${area}. New work needs a new task: say so in one line and delegate no writer to ${area}.${live}`;
 };
 

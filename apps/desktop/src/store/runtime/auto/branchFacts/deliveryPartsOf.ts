@@ -24,7 +24,7 @@ type ScopeParams = {
   readonly finishedIds: ReadonlyArray<string>;
 };
 
-const scopeOf = ({ mounts, finishedIds }: ScopeParams): UserActsScope => {
+const actsScopeOf = ({ mounts, finishedIds }: ScopeParams): UserActsScope => {
   const named = mounts
     .filter((mount) => isUsableMount({ mount }))
     .flatMap((mount) => (mount.mountName == null ? [] : [mount]));
@@ -74,7 +74,7 @@ export const deliveryPartsOf = async ({
     divergedLine,
     pullRequests: known.flat(),
     finishedIds,
-    userActsLine: userActsLineOf({ acts, isWaived, scope: scopeOf({ mounts, finishedIds }) }),
+    userActsLine: userActsLineOf({ acts, isWaived, scope: actsScopeOf({ mounts, finishedIds }) }),
     nowMs,
   });
 };
