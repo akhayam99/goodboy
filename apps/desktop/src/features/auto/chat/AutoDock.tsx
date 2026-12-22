@@ -13,6 +13,7 @@ import { AutoDockAttachments } from './AutoDockAttachments';
 import { AutoDockAsk } from './AutoDockAsk';
 import { AutoDockHold } from './AutoDockHold';
 import { AutoDockLive } from './AutoDockLive';
+import { AutoDockMerged } from './AutoDockMerged';
 import { AutoDockNotes } from './AutoDockNotes';
 import { levelGateOf } from '@goodboy/core/auto';
 import { AutoDockPlan } from './AutoDockPlan';
@@ -73,6 +74,7 @@ export const AutoDock = ({
       : asks.first;
   return (
     <div data-auto-dock="" data-dock-row="" className="flex min-w-0 flex-col gap-2 empty:hidden">
+      <AutoDockMerged sessionId={sessionId} view={view} actions={actions} />
       <AutoDockBreaker view={view} actions={actions} />
       {!isHoldShown ? null : (
         <AutoDockHold sessionId={sessionId} view={view} rootAgent={rootAgent} actions={actions} />

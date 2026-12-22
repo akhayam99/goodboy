@@ -170,7 +170,8 @@ describe('the foot preview cell', () => {
     })[0];
     act(() => store.set({ view: viewOf({ zones: zone === undefined ? [] : [zone] }) }));
     const cell = result.container.querySelector('[data-dock-foot-ghost]');
-    expect(cell?.className).toContain('drop-landing');
+    expect(cell?.className).toContain('border-focus-ring');
+    expect(cell?.className).not.toContain('drop-landing');
     expect(cell?.className).not.toContain('border-dashed');
   });
 

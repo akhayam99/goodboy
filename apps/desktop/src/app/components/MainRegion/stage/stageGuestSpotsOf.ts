@@ -2,6 +2,7 @@ import {
   dropBandPxOf,
   paneLeavesOf,
   paneMarksOf,
+  paneMinWidthOf,
   paneRectsOf,
   type DockStageSpot,
   type PaneCellBox,
@@ -20,6 +21,10 @@ type NameParams = {
   readonly id: string;
 };
 
+type WidthParams = {
+  readonly tree: PaneNode;
+};
+
 type Params = {
   readonly tree: PaneNode | null;
   readonly key: string;
@@ -27,6 +32,7 @@ type Params = {
   readonly stage: PaneRect;
   readonly hints: StageFitHints;
   readonly nameOf: (params: NameParams) => string;
+  readonly widthOf?: (params: WidthParams) => number;
 };
 
 type RequestParams = PaneDropRequest;
@@ -70,6 +76,7 @@ export const stageGuestSpotsOf = ({
   stage,
   hints,
   nameOf,
+  widthOf,
 }: Params): ReadonlyArray<DockStageSpot> => {
   if (tree === null || paneLeavesOf({ tree }).length < 2) {
     return [];
@@ -93,7 +100,8 @@ export const stageGuestSpotsOf = ({
     if (next === null || next.tree === null) {
       return null;
     }
-    return paneRectsOf({ tree: next.tree, width: stage.width, height: stage.height }).map(
+    const width = widthOf === undefined ? stage.width : widthOf({ tree: next.tree });
+    return paneRectsOf({ tree: next.tree, width, height: stage.height }).map(
       ({ id, x, y, width, height }) => ({
         id,
         rect: { x: x + stage.x, y: y + stage.y, width, height },
@@ -108,6 +116,7 @@ export const stageGuestSpotsOf = ({
       return [];
     }
     const landed = landing({ id: key, zone }) ?? [];
+    const next = nextOf({ zone })?.tree ?? null;
     const placed = landed.find((entry) => entry.id === key)?.rect;
     if (placed === undefined) {
       return [];
@@ -118,6 +127,7 @@ export const stageGuestSpotsOf = ({
       side: zone.side,
       landing: placed,
       rooms: stageGuestRoomsOf({ cells: others, landed }),
+      ...(next === null ? {} : { pageMinWidth: paneMinWidthOf({ tree: next }) }),
     };
     const seam = mark.isSeam ? seams.find((candidate) => candidate.zone === zone) : undefined;
     if (seam !== undefined) {

@@ -18,6 +18,8 @@ export const createInitialSessionViewState = ({}: Params) => ({
   branchTab: {},
   dismissedCheckProposals: {},
   sessionDismissedNextSteps: {},
+  sessionNextStepOutcomes: {},
+  sessionLiveWork: {},
   branchThreadId: {},
   resolveQueueView: {},
   resolveItemDrafts: {},

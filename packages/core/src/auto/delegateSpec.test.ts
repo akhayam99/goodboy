@@ -27,6 +27,20 @@ describe('parsing the spec of an agent delegate call', () => {
     expect(parseDelegateSpec({ text: JSON.stringify([{ ...child, solo: true }]) })).toEqual(normal);
   });
 
+  it('reads more as a boolean only and includes it in the request identity', () => {
+    const child = { role: 'implementer', task: 'fix ledger-core', reason: 'a first part' };
+    const normal = parseDelegateSpec({ text: JSON.stringify([child]) });
+    const more = parseDelegateSpec({ text: JSON.stringify([{ ...child, more: true }]) });
+
+    expect(more).toMatchObject({ kind: 'ok', children: [{ isMore: true }] });
+    expect(more).not.toEqual(normal);
+    for (const value of ['true', 1, 'yes', null]) {
+      expect(parseDelegateSpec({ text: JSON.stringify([{ ...child, more: value }]) })).toEqual(
+        normal,
+      );
+    }
+  });
+
   it('reads the step a child works and includes it in the request identity', () => {
     const child = { role: 'implementer', task: 'fix ledger-core', reason: 'step two' };
     const plain = parseDelegateSpec({ text: JSON.stringify([child]) });

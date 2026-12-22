@@ -38,7 +38,6 @@
   "apps/desktop/src/features/session/mountQueryBridge/index.ts": 1,
   "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceProjectsSection.tsx": 1,
   "apps/desktop/src/features/storage/components/StoragePage/OtherToolsSection.tsx": 1,
-  "apps/desktop/src/features/suggestions/useNextStepOutcomes/index.ts": 1,
   "apps/desktop/src/features/wireframes/collectWireframeDesignProfile.ts": 1,
   "apps/desktop/src/features/wireframes/hooks/useFrameStage/index.ts": 2,
   "apps/desktop/src/features/wireframes/pinWireframeScoutRoot.ts": 2,

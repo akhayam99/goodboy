@@ -60,6 +60,8 @@ type ShowParams = PointParams & {
 
 const DRAG_THRESHOLD_PX = 4;
 
+const HOVER_INTENT_MS = 80;
+
 type SettleParams = {
   readonly isDone: boolean;
 };
@@ -104,8 +106,20 @@ export const usePaneDrag = (): PaneDrag => {
   const frameRef = useRef<number | null>(null);
   const keyZoneRef = useRef<PaneZone | null>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
+  const pendingRef = useRef<{ key: string; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const intentRef = useRef<string | null>(null);
+  const showRef = useRef<((params: ShowParams) => void) | null>(null);
+
+  const clearPending = useCallback(() => {
+    if (pendingRef.current !== null) {
+      clearTimeout(pendingRef.current.timer);
+      pendingRef.current = null;
+    }
+    intentRef.current = null;
+  }, []);
 
   const release = useCallback(() => {
+    clearPending();
     controllerRef.current?.abort();
     controllerRef.current = null;
     escapeRef.current?.();
@@ -119,7 +133,7 @@ export const usePaneDrag = (): PaneDrag => {
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
     }
-  }, []);
+  }, [clearPending]);
 
   const restoreFocus = useCallback(() => {
     if (restoreRef.current?.isConnected === true) {
@@ -144,27 +158,59 @@ export const usePaneDrag = (): PaneDrag => {
 
   useEffect(() => finish, [finish]);
 
-  const show = useCallback(({ press, x, y }: ShowParams) => {
-    if (press.isYielded?.({ x, y }) === true) {
-      paneDragStore.set({ view: null });
-      return;
-    }
-    paneDragStore.set({
-      view: paneDragViewOf({
+  const show = useCallback(
+    ({ press, x, y }: ShowParams) => {
+      if (press.isYielded?.({ x, y }) === true) {
+        clearPending();
+        paneDragStore.set({ view: null });
+        return;
+      }
+      const shown = paneDragStore.get()?.zone ?? null;
+      const base = {
         id: press.id,
         title: press.title,
         x,
         y,
         cells: press.cells,
         set: press.set,
-        previous: paneDragStore.get()?.zone ?? null,
+        previous: shown,
         isAll: press.isAll,
         target: paneDropRegistry.current(),
         isDropping: false,
         ...(press.isKeyboard && { keyboard: { zone: keyZoneRef.current } }),
-      }),
-    });
-  }, []);
+      };
+      const view = paneDragViewOf(base);
+      const key = paneZoneKeyOf({ zone: view.zone });
+      const isSwitch =
+        !press.isKeyboard &&
+        shown !== null &&
+        view.zone !== null &&
+        key !== paneZoneKeyOf({ zone: shown }) &&
+        intentRef.current !== key;
+      if (!isSwitch) {
+        clearPending();
+        paneDragStore.set({ view });
+        return;
+      }
+      if (pendingRef.current?.key !== key) {
+        clearPending();
+        pendingRef.current = {
+          key,
+          timer: setTimeout(() => {
+            pendingRef.current = null;
+            intentRef.current = key;
+            const live = pressRef.current;
+            if (live !== null) {
+              showRef.current?.({ press: live, ...pointRef.current });
+            }
+          }, HOVER_INTENT_MS),
+        };
+      }
+      paneDragStore.set({ view: paneDragViewOf({ ...base, held: shown }) });
+    },
+    [clearPending],
+  );
+  showRef.current = show;
 
   const refreeze = useCallback(() => {
     const press = pressRef.current;

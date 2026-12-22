@@ -27,6 +27,7 @@ export const unmountMount = (set: SetFn, get: GetFn) => {
     requestId,
     isRemovalRequired = false,
     onKeptFolder = 'detach',
+    isByLead = false,
   }: UnmountMountInput): Promise<UnmountMountResult> => {
     const views = await loadMountViews({ get, sessionId });
     const view = requireMountView({ views, mountId });
@@ -174,6 +175,7 @@ export const unmountMount = (set: SetFn, get: GetFn) => {
             ...(worktreePath !== null ? { worktreePath } : {}),
             kept: removal.kept,
             ...(removal.reason !== null ? { reason: removal.reason } : {}),
+            ...(isByLead && { isByLead }),
           },
         });
         void get()

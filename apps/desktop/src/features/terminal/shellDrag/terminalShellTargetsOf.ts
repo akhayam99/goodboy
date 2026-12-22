@@ -1,4 +1,5 @@
 import type { PaneRect } from '@goodboy/ui';
+import type { DockGhostPlace } from '@goodboy/ui/drop-marks';
 import type { TerminalTabId } from '../../../shared/types/terminal';
 import type { TerminalPanelKey, TerminalPanelSide } from '../../../store/slices/drawer/state';
 import { canSplitTerminalPanel } from '../canSplitTerminalPanel';
@@ -26,6 +27,7 @@ export type TerminalShellStrip = {
 export type TerminalShellLanding = {
   readonly isFitting: boolean;
   readonly rect: PaneRect | null;
+  readonly places?: ReadonlyArray<DockGhostPlace>;
 };
 
 type LandingParams = {
@@ -132,6 +134,7 @@ export const terminalShellTargetsOf = ({
         width: EDGE_BAR_PX,
         height: Math.max(0, cell.height - 64),
       },
+      ...(right.places !== undefined && { places: right.places }),
       landing: right.rect ?? {
         x: cell.x + cell.width / 2,
         y: cell.y,
@@ -156,6 +159,7 @@ export const terminalShellTargetsOf = ({
         width: Math.max(0, cell.width - BAR_INSET_PX * 2),
         height: EDGE_BAR_PX,
       },
+      ...(down.places !== undefined && { places: down.places }),
       landing: down.rect ?? {
         x: cell.x,
         y: cell.y + cell.height / 2,

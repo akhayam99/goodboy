@@ -82,17 +82,15 @@ describe('the ghost of the landing slot', () => {
         { key: 'browser', rect: { x: 100, y: 354, width: 400, height: 296 } },
       ],
       places: ghost.places ?? [],
-      liftedKey: 'monitoring',
     });
 
     expect(browser?.rect.y).toBe(DOCK.y);
-    expect(rooms).toEqual([
-      {
-        id: 'browser',
-        from: { x: 100, y: 354, width: 400, height: 296 },
-        to: browser?.rect,
-      },
-    ]);
+    expect(rooms.find((room) => room.id === 'browser')).toEqual({
+      id: 'browser',
+      from: { x: 100, y: 354, width: 400, height: 296 },
+      to: browser?.rect,
+    });
+    expect(rooms.map((room) => room.id)).toContain('monitoring');
   });
 
   it('takes the top row of a stack and the bottom one under it', () => {

@@ -39,6 +39,7 @@ const LEDGER_PATH = '/work/harborline/ledger-core';
 const START: MountSnapshot = { head: 'base000', entries: [], isPartial: false };
 const END: MountSnapshot = { head: 'abc123', entries: [], isPartial: false };
 const STALE = 'Origin changed. Check again before force pushing.';
+const STALE_SENTENCE = 'Origin changed since the checks. Push again to read it fresh.';
 const PUSHED_LINE =
   'Force pushed ak/ledger-export at abc123, the earlier origin version is kept as a backup';
 
@@ -47,10 +48,11 @@ let world: RuntimeWorld;
 let stopFollowing: () => void = () => undefined;
 const reportError = vi.fn(async () => undefined);
 
-const realPort: PublishPort = ({ act, delegationIds }) =>
+const realPort: PublishPort = ({ act, delegationIds, isRemembered }) =>
   world.runtime.publish({
     act,
     delegationIds: delegationIds.map((value) => brandId<AutoDelegationId>({ value })),
+    ...(isRemembered === undefined ? {} : { isRemembered }),
   });
 
 beforeAll(async () => {
@@ -138,6 +140,22 @@ const delegationIdsOf = (): ReadonlyArray<AutoDelegationId> =>
   viewNow().delegations.map((delegation) => delegation.id);
 
 describe('the force push row, read back through the store', () => {
+  it('says the scope of the remembered answer and shows why a branch that always asks keeps none', async () => {
+    renderFromStore();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Force push, also the next force pushes of ak/ledger-export in this session',
+      }),
+    );
+
+    await findInRow({ text: PUSHED_LINE });
+    await waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Couldn't remember this answer" }),
+    );
+  });
+
   it('shows Pushing at once, then the pushed line in place of the ask', async () => {
     const gate = makeGate();
     registerPublishPort({
@@ -162,7 +180,7 @@ describe('the force push row, read back through the store', () => {
     renderFromStore();
 
     fireEvent.click(screen.getByRole('button', { name: 'Force push' }));
-    await findInRow({ text: `Not pushed: ${STALE}` });
+    await findInRow({ text: STALE_SENTENCE });
     fireEvent.click(screen.getByRole('button', { name: 'Retry push' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Force push' }));
 
@@ -175,12 +193,12 @@ describe('the force push row, read back through the store', () => {
     world.state.ports.setPushOutcomes([{ kind: 'stale', message: STALE }]);
     renderFromStore();
     fireEvent.click(screen.getByRole('button', { name: 'Force push' }));
-    await findInRow({ text: `Not pushed: ${STALE}` });
+    await findInRow({ text: STALE_SENTENCE });
     world.state.ports.setBackupFailure(new Error('the disk is full'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry push' }));
 
-    await findInRow({ text: /a backup of the branch on origin could not be kept/ });
+    await findInRow({ text: /A backup of the branch on origin could not be kept/ });
     expect(world.state.ports.pushes).toHaveLength(1);
     expect(reportError).not.toHaveBeenCalled();
   });

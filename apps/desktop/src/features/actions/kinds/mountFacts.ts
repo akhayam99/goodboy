@@ -48,6 +48,7 @@ export type MountFacts = {
   readonly rebaseConflict: MountRebaseConflict | null;
   readonly autoBlockedReason: string | null;
   readonly hasLead?: boolean;
+  readonly isLeadPushing?: boolean;
   readonly comments: number;
   readonly isScribeWriting: boolean;
   readonly blockers: ReadonlyArray<string>;
@@ -120,6 +121,7 @@ type Params = {
   readonly rebaseConflict: MountRebaseConflict | null;
   readonly autoBlockedReason: string | null;
   readonly hasLead?: boolean;
+  readonly isLeadPushing?: boolean;
   readonly overlapCount?: number;
 };
 
@@ -149,6 +151,7 @@ export const mountFacts = ({
   rebaseConflict,
   autoBlockedReason,
   hasLead = false,
+  isLeadPushing = false,
   overlapCount = 0,
 }: Params): MountFacts => {
   const ahead = status === null ? 0 : (distanceAhead({ distance: status.mainDistance }) ?? 0);
@@ -187,6 +190,7 @@ export const mountFacts = ({
     rebaseConflict: isDone ? null : rebaseConflict,
     autoBlockedReason,
     hasLead,
+    isLeadPushing,
     comments,
     isScribeWriting,
     blockers,

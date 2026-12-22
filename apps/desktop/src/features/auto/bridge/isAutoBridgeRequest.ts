@@ -37,6 +37,7 @@ const isCall = (value: unknown): value is AutoBridgeCall => {
     const ids = value['delegationIds'];
     return (
       PUBLISH_ACTS.some((act) => act === value['act']) &&
+      (value['isRemembered'] === undefined || typeof value['isRemembered'] === 'boolean') &&
       Array.isArray(ids) &&
       ids.length > 0 &&
       ids.every(isText)

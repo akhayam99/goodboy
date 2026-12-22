@@ -39,6 +39,7 @@ import { eligibleReviewThreadCount } from '../../suggestions/eligibleThreads';
 import { BLOCKER_SENTENCE } from '../../session/components/SessionOverviewPane/ProjectMountRows/detachPlan';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import type { ActionDefinition, ObjectKindDefinition, MountActionTarget } from '../types';
+import { isLeadPushingOf } from '../../../store/slices/auto-view/isLeadPushingOf';
 import { abortRebase, rebaseMount, settleRequest } from './gitRuns';
 import { mountFacts, type MountFacts } from './mountFacts';
 import { pushAction } from './pushAction';
@@ -210,7 +211,11 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     icon: GitBranch,
     group: 'act',
     when: ({ facts }) =>
-      isOpen({ facts }) && facts.behind > 0 && !facts.isRebasing && !isAsking({ facts }),
+      isOpen({ facts }) &&
+      facts.behind > 0 &&
+      !facts.isRebasing &&
+      !isAsking({ facts }) &&
+      facts.isLeadPushing !== true,
     blockedReason: ({ facts }) =>
       facts.dirty > 0 ? dirtyTreeSentence({ count: facts.dirty }) : null,
     slot: ({ facts }) => (facts.pr === 'merged' ? 'menu' : 'inline'),
@@ -520,6 +525,10 @@ export const mountFactsFor = ({
     }),
     autoBlockedReason: autoUnavailableReason({ state }),
     hasLead: sessionLeadOf({ state, sessionId }) !== null,
+    isLeadPushing: isLeadPushingOf({
+      views: state.autoTreeViews[sessionId] ?? [],
+      mountId,
+    }),
     overlapCount:
       overlapGroupOf({ mounts: liveMounts.snapshot().mounts, mountId })?.sharedPaths.length ?? 0,
     blockers: mountCleanupBlockers({

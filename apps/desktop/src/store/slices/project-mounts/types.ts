@@ -79,6 +79,7 @@ export type UnmountMountInput = {
   readonly requestId?: string;
   readonly isRemovalRequired?: boolean;
   readonly onKeptFolder?: 'detach' | 'refuse';
+  readonly isByLead?: boolean;
 };
 
 export type MountKeyInput = {

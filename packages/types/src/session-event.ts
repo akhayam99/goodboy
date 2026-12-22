@@ -95,6 +95,7 @@ export type SessionEventPayload = Readonly<{
   onOrigin?: boolean;
   batchId?: string;
   head?: string;
+  isByLead?: boolean;
 }>;
 
 export type SessionEvent = Readonly<{

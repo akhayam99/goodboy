@@ -19,16 +19,28 @@ export type DbHook = {
   readonly before: () => Promise<unknown>;
 };
 
-const state: { db: Database | null; faults: ArmedFault[]; hooks: DbHook[] } = {
+type SqlDelay = {
+  readonly name: string;
+  readonly ms: number;
+};
+
+const state: {
+  db: Database | null;
+  faults: ArmedFault[];
+  hooks: DbHook[];
+  delays: SqlDelay[];
+} = {
   db: null,
   faults: [],
   hooks: [],
+  delays: [],
 };
 
 export const openStorySqlite = async (): Promise<Database> => {
   const { makeMigratedTestDatabase } = await import('@goodboy/db/test-helpers');
   state.faults = [];
   state.hooks = [];
+  state.delays = [];
   state.db = await makeMigratedTestDatabase();
   return state.db;
 };
@@ -38,6 +50,21 @@ export const storySqlite = (): Database => {
     throw new Error('storySqlite: call openStorySqlite() in beforeEach first');
   }
   return state.db;
+};
+
+export const delaySqliteReads = ({ name, ms }: SqlDelay): void => {
+  state.delays.push({ name, ms });
+};
+
+type DelayParams = {
+  readonly sql: string;
+};
+
+const runDelays = async ({ sql }: DelayParams): Promise<void> => {
+  const waits = state.delays
+    .filter((delay) => sql.includes(delay.name))
+    .map((delay) => new Promise<void>((resolve) => setTimeout(resolve, delay.ms)));
+  await Promise.all(waits);
 };
 
 export const injectDbFault = ({
@@ -113,6 +140,7 @@ export const faultingSqliteDatabase: Database = {
     return storySqlite().execute(sql, params);
   },
   async select<T>(sql: string, params?: ReadonlyArray<unknown>) {
+    await runDelays({ sql });
     failOn(sql);
     return storySqlite().select<T>(sql, params);
   },

@@ -575,6 +575,13 @@ second home for them.
   (`shared/components/PlaceSkeleton`) in the shape of what lands: it shows after
   150 ms and only when the code or data is not cached, and a lazy boundary never
   falls back to nothing.
+- **A control waits for its fact, and a list holds still under the pointer.** A
+  button, a label or an intent that depends on a fact is drawn only after the
+  fact is read (rule 20 on the rules card). While the pointer is over the Next
+  or Needs you region, or within 400 ms of a press, the slots keep their order
+  and their place: their text still updates, a move that goes away stays in its
+  place and draws disabled, and a move or a notice that lands later waits until
+  the pointer leaves (`useHeldSlots`, `usePointerHold`).
 - **Disabled is one string.** `DISABLED` from `@goodboy/ui` (the
   `disabled-foreground` label and a not-allowed cursor) styles a disabled
   control. Opacity steps are not a disabled state: `disabled-opacity.test.ts`

@@ -84,7 +84,8 @@ const isPublishRow = (value: unknown): boolean =>
   isRecord(value) &&
   typeof value['delegationId'] === 'string' &&
   PUBLISH_STATES.some((state) => state === value['state']) &&
-  (value['message'] === null || typeof value['message'] === 'string');
+  (value['message'] === null || typeof value['message'] === 'string') &&
+  (value['rememberFailure'] === undefined || typeof value['rememberFailure'] === 'string');
 
 const isPublishResult = (value: unknown): value is PublishResult =>
   isRecord(value) &&
@@ -200,9 +201,14 @@ export const createAutoBridgeClient = async ({
         isResult: isRerunResult,
         waitMs: longTimeoutMs,
       }),
-    publish: ({ act, delegationIds }) =>
+    publish: ({ act, delegationIds, isRemembered }) =>
       ask({
-        call: { kind: 'publish', act, delegationIds },
+        call: {
+          kind: 'publish',
+          act,
+          delegationIds,
+          ...(isRemembered === undefined ? {} : { isRemembered }),
+        },
         isResult: isPublishResult,
         waitMs: longTimeoutMs,
       }),

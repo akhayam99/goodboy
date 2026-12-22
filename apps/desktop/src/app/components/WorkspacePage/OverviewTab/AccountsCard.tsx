@@ -31,6 +31,8 @@ export const AccountsCard = ({ rows, onOpen, onOpenAccount }: Props) => (
           <OverviewRow
             key={row.provider}
             label={`Open ${row.name}`}
+            name={row.name}
+            openLabel="Open account"
             onOpen={() => onOpenAccount({ provider: row.provider })}
           >
             <IntegrationGlyph provider={row.provider} size="sm" />

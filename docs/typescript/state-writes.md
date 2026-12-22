@@ -4,9 +4,9 @@
 > an undo or a retry. **Not for** how to declare a type
 > ([data.md](data.md)) or how to write a test ([../testing.md](../testing.md)).
 
-Seven rules cover the review findings that come back most often. Each has a
+Eight rules cover the review findings that come back most often. Each has a
 helper or a pattern, and a test that shows it working. The rules card in
-[AGENTS.md](../../AGENTS.md) (rules 12 to 16) points here.
+[AGENTS.md](../../AGENTS.md) (rules 12 to 16 and 20) points here.
 
 ## 1. A write names its target
 
@@ -198,3 +198,27 @@ change to it never re-derives. Put such a value in the store first.
 
 The budget is held in `app/shellBudgets.test.tsx`: one derivation and the
 agents of one session when an agent changes state, none on an unrelated write.
+
+## 8. A control waits for its fact
+
+A control whose presence, label or intent depends on a fact is drawn only when
+that fact is read. Unknown is never drawn as no, as zero or as an empty list.
+
+- Helper: `factReadOf({ hasValue, hasError })` in `shared/lib/factRead.ts` gives
+  `reading`, `read` or `failed`. A fact that has a value stays `read` while a
+  newer read runs or fails; it is `failed` only when there is no value to keep.
+  `mountReadOf` folds the git and host reads of one mount into the same type.
+- The entry of a session is one read: `sessionEntryReadOf` in
+  `store/slices/session-view/entry/` folds the full agent rows, the plans, the events,
+  the open questions, the Not now outcomes and the first live work answer. The
+  Overview (`OverviewEntryGate`) draws its skeleton until it is `read`, so the
+  first paint already holds Needs you, Now and the right Next cards. A read
+  keeps the ten second retry of the skeleton.
+- Reads that outlive a screen live in the store, never in component state: a
+  revisit paints from `sessionLiveWork` and `sessionNextStepOutcomes` and
+  changes in place only when the new answer differs.
+- Slow facts (git, host) never gate the page. They own a slot of their own.
+- Test: `__tests__/regressions/no-action-before-read.test.tsx` opens a session
+  with each entry read delayed through `delayReads` of `storyHarness` and checks
+  that no button drawn before a read is absent, renamed, moved or restyled after
+  it.

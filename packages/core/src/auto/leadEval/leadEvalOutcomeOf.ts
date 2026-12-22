@@ -105,7 +105,7 @@ const lastBlockOutcomeOf = ({ reply }: LeadEvalOutcomeParams): LeadEvalOutcome =
     agentCount: spec.children.length,
     roles,
     hasPlan: roles.includes('planner'),
-    move: runMoveOf({ delegations, generation: 0 }),
+    move: runMoveOf({ delegations, generation: 0, userAt: 0 }),
     refusals: refusals.map((refusal) => refusal.message),
     isRefused: false,
   };

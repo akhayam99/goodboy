@@ -51,6 +51,7 @@ export const storyDbStubs = () => ({
   listProviderLimits: vi.fn(async () => []),
   listArtifactsForSession: vi.fn(async () => []),
   listSessionEvents: vi.fn(async () => []),
+  listNudgeEvents: vi.fn(async () => []),
   listSessionTurnSpans: vi.fn(async () => []),
   listWorkspaceTurnSpans: vi.fn(async () => []),
   listTurnSpans: vi.fn(async () => []),

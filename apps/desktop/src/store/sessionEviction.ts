@@ -129,6 +129,8 @@ export const SESSION_EVICTION = [
   { key: 'branchTab', keyedBy: 'session', evictOn: 'archive' },
   { key: 'dismissedCheckProposals', keyedBy: 'session', evictOn: 'archive' },
   { key: 'sessionDismissedNextSteps', keyedBy: 'session', evictOn: 'archive' },
+  { key: 'sessionNextStepOutcomes', keyedBy: 'session', evictOn: 'archive' },
+  { key: 'sessionLiveWork', keyedBy: 'session', evictOn: 'archive' },
   { key: 'checkFixCommits', keyedBy: 'agent', evictOn: 'archive' },
   { key: 'branchThreadId', keyedBy: 'session', evictOn: 'archive' },
   { key: 'sessionCreations', keyedBy: 'session', evictOn: 'archive' },

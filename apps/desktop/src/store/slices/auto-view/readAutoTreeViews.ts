@@ -7,6 +7,7 @@ import {
   isUserPayload,
   mountNoteOf,
 } from '@goodboy/core/auto';
+import { AUTO_BRANCH_MERGED_REASON } from '@goodboy/core/auto/branch-merged-reason';
 import {
   listAutoArtifactLedger,
   listAutoDelegations,
@@ -39,7 +40,13 @@ import { requestMessagesOf } from './requestMessagesOf';
 import { breakerOf } from './breakerOf';
 import { refusalsOf } from './refusalsOf';
 import { sentChangeOf } from './sentChangeOf';
-import type { AutoPendingMessage, AutoPendingRefusal, AutoTreeView } from './state';
+import type {
+  AutoMergedHold,
+  AutoMergedHoldMessage,
+  AutoPendingMessage,
+  AutoPendingRefusal,
+  AutoTreeView,
+} from './state';
 
 type Params = {
   readonly db: Database;
@@ -117,6 +124,36 @@ const claimedMessagesOf = ({ tree, claimed }: ClaimedParams): ReadonlyArray<Auto
       text: echoTextOf({ payload: row.payload }),
       images: userImagesOf({ rows: [row] }),
     }));
+
+const mergedHoldOf = ({ tree, pending }: PendingRefusalParams): AutoMergedHold | null => {
+  const held = pending
+    .filter(
+      (row) =>
+        row.kind === 'user' &&
+        row.state === 'dropped' &&
+        row.droppedReason === AUTO_BRANCH_MERGED_REASON &&
+        row.generation === tree.generation,
+    )
+    .sort((a, b) => a.createdAt - b.createdAt);
+  const payloads = held.flatMap((row) => (isUserPayload(row.payload) ? [row.payload] : []));
+  if (payloads.length === 0) {
+    return null;
+  }
+  return {
+    messages: held.flatMap((row): ReadonlyArray<AutoMergedHoldMessage> =>
+      isUserPayload(row.payload)
+        ? [
+            {
+              rowId: String(row.id),
+              text: row.payload.text,
+              hasAttachments: userImagesOf({ rows: [row] }).length > 0,
+            },
+          ]
+        : [],
+    ),
+    endedAs: payloads.some((payload) => payload.endedAs !== 'closed') ? 'merged' : 'closed',
+  };
+};
 
 const droppedMessageIdsOf = ({ tree, pending }: PendingRefusalParams): ReadonlyArray<string> =>
   pending
@@ -207,6 +244,7 @@ export const readAutoTreeViews = async ({
                 steps: guide.steps,
                 deviations: guide.deviations,
               },
+        mergedHold: mergedHoldOf({ tree, pending }),
         pendingMessages: pendingMessagesOf({ tree, pending }),
         claimedMessages: claimedMessagesOf({ tree, claimed }),
         readMessages: readMessagesOf({ tree, accepted, delegations }),

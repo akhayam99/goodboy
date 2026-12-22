@@ -6,6 +6,7 @@ import type { PublishRow } from './publishRowsOf';
 type ActParams = {
   readonly act: PublishAct;
   readonly delegationIds: ReadonlyArray<string>;
+  readonly isRemembered?: boolean;
 };
 
 type Props = {

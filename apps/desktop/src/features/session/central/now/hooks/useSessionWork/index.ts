@@ -1,15 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../../store';
-import { createLatestOnly } from '../../../../../../store/runtime/state-writes/latestOnly';
 import { usePoll } from '../../../../../../shared/lib/usePoll';
 import { listenWorkChanged } from '../../../../../live-state/listenWorkChanged';
-import { readLiveWork, type LiveWorkRow } from '../../../../../live-state/readLiveWork';
+import type { LiveWorkRow } from '../../../../../live-state/readLiveWork';
 import { workOf, type Work } from '../../../../../live-state/workOf';
 
 const PHRASE_EVERY_MS = 1000;
 const QUIET_EVERY_MS = 5000;
-const READ_KEY = 'now';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -23,9 +21,10 @@ type Result = Readonly<{
 const NO_ROWS: ReadonlyArray<LiveWorkRow> = [];
 
 export const useSessionWork = ({ sessionId }: Params): Result => {
-  const [rows, setRows] = useState<ReadonlyArray<LiveWorkRow>>(NO_ROWS);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const latest = useMemo(() => createLatestOnly(), []);
+  const stored = useAppStore((state) => state.sessionLiveWork[sessionId]);
+  const loadSessionLiveWork = useAppStore((state) => state.loadSessionLiveWork);
+  const rows = stored ?? NO_ROWS;
+  const isLoaded = stored !== undefined;
   const lastAt = useRef(0);
   const mounts = useAppStore((state) => state.sessionProjectMounts[sessionId]);
 
@@ -43,30 +42,22 @@ export const useSessionWork = ({ sessionId }: Params): Result => {
       return;
     }
     lastAt.current = Date.now();
-    const claim = latest.claim({ key: READ_KEY });
     try {
-      const next = await readLiveWork({ sessionId });
-      if (claim.isCurrent()) {
-        setRows(next);
-        setIsLoaded(true);
-      }
+      await loadSessionLiveWork({ sessionId });
     } catch {
       return;
     }
-  }, [latest, sessionId]);
+  }, [loadSessionLiveWork, sessionId]);
 
   useEffect(() => {
-    setRows(NO_ROWS);
-    setIsLoaded(false);
     lastAt.current = 0;
     return () => {
-      latest.cancel({ key: READ_KEY });
       if (trailing.current !== null) {
         clearTimeout(trailing.current);
       }
       trailing.current = null;
     };
-  }, [latest, sessionId]);
+  }, [sessionId]);
 
   useEffect(() => {
     let isActive = true;

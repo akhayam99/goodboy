@@ -36,6 +36,7 @@ export type PlanPublishParams = Readonly<{
   push: LeadPermissionValue<'push'>;
   forcePush: LeadPermissionValue<'forcePush'>;
   isOwnBranch: boolean;
+  isForceRemembered: boolean;
   changes: ChangeRules;
 }>;
 
@@ -274,12 +275,15 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
     state: 'awaiting_confirm',
     message: null,
   };
-  const isAsked = isPublishAskedOf({
-    mode,
-    push: params.push,
-    forcePush: params.forcePush,
-    isOwnBranch: params.isOwnBranch,
-  });
+  const isRemembered = mode === 'force' && params.isForceRemembered;
+  const isAsked =
+    !isRemembered &&
+    isPublishAskedOf({
+      mode,
+      push: params.push,
+      forcePush: params.forcePush,
+      isOwnBranch: params.isOwnBranch,
+    });
   const state = isAsked ? record.state : 'pushing';
   if (kind !== 'lease' || remote === null || remote.kind !== 'sha') {
     return { ...record, state };
