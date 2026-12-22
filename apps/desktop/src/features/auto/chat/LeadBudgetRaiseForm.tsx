@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button, FieldError, formatUsd, Input } from '@goodboy/ui';
 import type { AutoTreeId, SessionId } from '@goodboy/types';
+import { usePressed } from '../../../shared/hooks/usePressed';
 import { undoable } from '../../../shared/utils/undoable';
 import { useAppStore } from '../../../store';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
@@ -35,6 +36,7 @@ type StepLabelParams = {
 };
 
 const INPUT_LABEL = 'New budget in dollars';
+const CUSTOM_KEY = 'custom';
 
 type CentsParams = {
   readonly usd: number;
@@ -55,26 +57,22 @@ export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRai
       ?.budget?.capUsd ?? null;
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [isBusy, setIsBusy] = useState(false);
+  const pressed = usePressed();
+  const isBusy = pressed.pressedKey !== null;
   const parsedRaw = parseSpendLimit(draft);
   const parsed = parsedRaw === null ? null : centsOf({ usd: parsedRaw });
   const isInvalid = draft.trim() !== '' && (parsed === null || parsed <= capUsd);
   const canSet = parsed !== null && parsed > capUsd && !isBusy;
 
   const raise = async ({ usd }: RaiseParams): Promise<void> => {
-    if (isBusy) {
-      return;
-    }
     const sessionFirst = sessionLimitFirstOf({ sessionCapUsd, usd });
     if (sessionFirst !== null) {
       setError(sessionFirst);
       return;
     }
     const previousUsd = capUsd;
-    setIsBusy(true);
     setError(null);
     const failure = await save({ expectedCapUsd: capUsd, capUsd: usd });
-    setIsBusy(false);
     if (failure !== null) {
       setError(failure);
       return;
@@ -98,7 +96,7 @@ export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRai
   const submit = ({ event }: SubmitParams): void => {
     event.preventDefault();
     if (parsed !== null && canSet) {
-      void raise({ usd: parsed });
+      void pressed.press({ key: CUSTOM_KEY, task: () => raise({ usd: parsed }) });
     }
   };
 
@@ -115,8 +113,14 @@ export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRai
               verb: 'raise budget',
               variant: index === 0 ? 'primary' : 'secondary',
             })}
-            isBusy={isBusy}
-            onClick={() => void raise({ usd: raisedCapTotalOf({ capUsd: capUsd, stepUsd }) })}
+            disabled={isBusy}
+            isBusy={pressed.pressedKey === `step-${stepUsd}`}
+            onClick={() =>
+              void pressed.press({
+                key: `step-${stepUsd}`,
+                task: () => raise({ usd: raisedCapTotalOf({ capUsd: capUsd, stepUsd }) }),
+              })
+            }
           >
             {stepLabelOf({ stepUsd })}
           </Button>
@@ -142,6 +146,7 @@ export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRai
           size="sm"
           {...actionButtonLookOf({ verb: 'set budget', variant: 'secondary' })}
           disabled={!canSet}
+          isBusy={pressed.pressedKey === CUSTOM_KEY}
         >
           Set budget
         </Button>
