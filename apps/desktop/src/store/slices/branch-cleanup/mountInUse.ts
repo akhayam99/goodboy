@@ -1,5 +1,5 @@
 import type { AutoDelegation, AutoTree } from '@goodboy/db';
-import type { AgentId, MountId, SessionId } from '@goodboy/types';
+import type { Agent, AgentId, MountId, SessionId } from '@goodboy/types';
 import type { AppState } from '../../types';
 import { leadHeldMountIdsOf } from './leadHeldMountIdsOf';
 
@@ -19,7 +19,7 @@ type Params = {
 };
 
 type RootParams = {
-  readonly agents: ReadonlyArray<{ readonly id: AgentId; readonly mountId?: MountId | null }>;
+  readonly agents: ReadonlyArray<Pick<Agent, 'id' | 'mountId'>>;
   readonly rootAgentId: AgentId;
 };
 

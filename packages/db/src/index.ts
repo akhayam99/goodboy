@@ -749,7 +749,6 @@ export {
   getAutoTree,
   getAutoTreeByRootAgent,
   getAutoTreePermissions,
-  readAutoTreeRootMountId,
   insertAutoTree,
   listAutoTreesOfSession,
   listAutoAgentsWithoutTree,
@@ -771,7 +770,7 @@ export {
   type AutoAgentWithoutTree,
   type NewAutoTree,
 } from './queries/auto-trees';
-export { countLiveAutoTrees } from './queries/auto-live-trees';
+export { countLiveAutoTrees, readAutoTreeRootMountId } from './queries/auto-live-trees';
 export { listAutoWorkTreesOfWorkspace, type AutoWorkTree } from './queries/auto-work-trees';
 export {
   AUTO_ADMISSION_TREE_ABORT,
