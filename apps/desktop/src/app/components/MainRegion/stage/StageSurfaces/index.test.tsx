@@ -188,19 +188,18 @@ describe('StageSurfaces focus border', () => {
     }
     render(viewOf({ tree: row(leaf({ id: a }), leaf({ id: b })), activeId: b, shown: [a, b] }));
     await screen.findByTestId(`probe-${b}`);
-    expect(cellOf(b).className).toContain('border-focus-ring');
-    expect(cellOf(a).className).not.toContain('border-focus-ring');
-    expect(cellOf(a).className).toContain('border-frame-edge');
+    expect(cellOf(b).hasAttribute('data-pane-focused')).toBe(true);
+    expect(cellOf(a).hasAttribute('data-pane-focused')).toBe(false);
   });
 
-  it('draws no focus border on a single session', async () => {
+  it('marks no cell on a single session', async () => {
     const [a] = ids;
     if (a === undefined) {
       throw new Error('the board seed needs a session');
     }
     render(viewOf({ tree: null, activeId: a, shown: [a] }));
     await screen.findByTestId(`probe-${a}`);
-    expect(document.querySelector('.border-focus-ring')).toBeNull();
+    expect(document.querySelector('[data-pane-focused]')).toBeNull();
   });
 });
 
