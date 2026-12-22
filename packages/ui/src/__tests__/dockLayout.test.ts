@@ -35,15 +35,17 @@ type LayoutParams = {
   readonly width: number;
   readonly columns: ReadonlyArray<DockColumn>;
   readonly detail?: DockPane | null;
+  readonly pageMinWidth?: number;
 };
 
-const layoutAt = ({ width, columns, detail = null }: LayoutParams) =>
+const layoutAt = ({ width, columns, detail = null, pageMinWidth }: LayoutParams) =>
   dockLayoutOf({
     windowWidth: width,
     windowHeight: HEIGHT,
     top: TOP,
     detail,
     columns,
+    ...(pageMinWidth !== undefined && { pageMinWidth }),
   });
 
 type Box = {
@@ -123,6 +125,26 @@ describe('the dock solver over the window table', () => {
 
     expect(layout.mode).toBe('over');
     expect(layout.page.width).toBe(1024 - 88);
+  });
+
+  it('keeps the page as wide as the stage needs before it pushes a column', () => {
+    const alone = layoutAt({ width: 1280, columns: NARROW });
+    const crushing = layoutAt({ width: 1280, columns: NARROW, pageMinWidth: 808 });
+    const roomy = layoutAt({ width: 1440, columns: NARROW, pageMinWidth: 808 });
+
+    expect(alone.mode).toBe('push');
+    expect(alone.page.width).toBe(748);
+    expect(crushing.mode).toBe('over');
+    expect(crushing.page.width).toBeGreaterThan(808);
+    expect(roomy.mode).toBe('push');
+    expect(roomy.page.width).toBeGreaterThanOrEqual(808);
+  });
+
+  it('keeps the default reserve when the stage needs less than it', () => {
+    const layout = layoutAt({ width: 1280, columns: NARROW, pageMinWidth: 400 });
+
+    expect(layout.mode).toBe('push');
+    expect(layout.page.width).toBe(748);
   });
 
   it('keeps a detail beside a terminal at 1440 as three columns with no overlay', () => {

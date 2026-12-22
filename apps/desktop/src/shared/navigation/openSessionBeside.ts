@@ -5,7 +5,7 @@ import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import type { StageOutcome } from '../../store/slices/shellStage/types';
 import { sessionTitle } from '../utils/sessionTitle';
 import { focusStageSession } from './focusStageSession';
-import { noteStageRefusal } from './noteStageRefusal';
+import { noteStageOutcome } from './noteStageOutcome';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -44,8 +44,5 @@ export const openSessionBeside = async ({
     focusStageSession({ sessionId });
     return outcome;
   }
-  if (outcome.sentence !== null) {
-    noteStageRefusal({ workspaceId, sentence: outcome.sentence });
-  }
-  return outcome;
+  return noteStageOutcome({ workspaceId, outcome });
 };

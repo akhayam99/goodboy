@@ -37,6 +37,7 @@ export type DockSolveParams = {
   readonly foldOrder?: ReadonlyArray<string>;
   readonly railWidth: number;
   readonly canPush: boolean;
+  readonly pageMinWidth?: number;
   readonly detail: SolvedPane | null;
   readonly columns: ReadonlyArray<{
     readonly panes: ReadonlyArray<SolvedPane>;
@@ -66,6 +67,7 @@ type Params = {
   readonly route: MutableRefObject<Preview>;
   readonly previewDock: Preview;
   readonly solve: (params: DockSolveParams) => SolvedDockFrame;
+  readonly pageMinWidth?: number;
   readonly resizeLabel: string;
 };
 
@@ -113,6 +115,7 @@ export const useDockGrid = ({
   route,
   previewDock,
   solve,
+  pageMinWidth,
   resizeLabel,
 }: Params): DockGridLayout => {
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -132,6 +135,7 @@ export const useDockGrid = ({
           ...(foldOrder !== undefined && { foldOrder }),
           railWidth,
           canPush: placement !== 'overlay',
+          ...(pageMinWidth !== undefined && { pageMinWidth }),
           detail: detail.isShown
             ? { id: DOCK_FOCUS_DETAIL, sizing: detail.sizing, savedWidth: detail.savedWidth }
             : null,

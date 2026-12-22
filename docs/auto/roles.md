@@ -288,7 +288,14 @@ the package managers, `cargo`, `go` and `pytest` (`CHECK_GRANTS`) and, for
 `--disallowedTools` patterns are `git commit` and the other index and history
 commands without `history`, `gh pr edit`, `gh pr comment`, every `gh api` write
 flag and `graphql`, `git --output`, `git push`, `--no-verify`, an interactive
-rebase and `gh pr merge`. `readTurnStream` sends the flags as `roleTools` for an
+rebase and `gh pr merge`. Every `git` pattern also exists as
+`git -C <mount root> <verb>` for each mount of the session, an exact path and
+never a wildcard (`roleToolFlagsOf({ role, mountRoots })`); the role and its
+mounts are the only inputs, never the provider or the model. The kickoff of
+each job lists what it can run, sends a pull request read to the bridge instead
+of `gh api graphql`, and says how to hand a push over (commit, then name the
+branch in the report), so `needs_shell` with no denied command has nothing left
+to ask for. `readTurnStream` sends the flags as `roleTools` for an
 Auto child turn only (`roleToolsOf`); `providers/cli_args.rs` applies them on
 Claude and never for the Lead, and a test there reads the sets from `packages/core/src/auto/jobs.ts`.
 Other CLIs keep their own read-only or write mode and the brief lines.

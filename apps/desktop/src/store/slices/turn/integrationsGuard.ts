@@ -81,12 +81,32 @@ const MOUNT_SCOPE_LINE =
   '`push` defaults to the mount this turn is bound to; pass `--mount <id>` to reach another one. ' +
   '`github pr-create` and `gitlab mr-create` always need an explicit `--mount <id>`.';
 
+const CHILD_REFUSED_VERBS: ReadonlySet<string> = new Set([
+  'push',
+  'pr-create',
+  'pr-ready',
+  'pr-merge',
+  'mr-create',
+  'mr-approve',
+  'mr-unapprove',
+  'mr-merge',
+  'pr-approve',
+  'pr-request-changes',
+  'pr-unrequest-changes',
+  'pr-decline',
+]);
+
 type GuardParams = {
   readonly providers: ReadonlyArray<IntegrationBindingProvider>;
   readonly isBridgeServing: boolean;
+  readonly isAutoChild?: boolean;
 };
 
-export const buildIntegrationsGuard = ({ providers, isBridgeServing }: GuardParams): string => {
+export const buildIntegrationsGuard = ({
+  providers,
+  isBridgeServing,
+  isAutoChild = false,
+}: GuardParams): string => {
   if (!isBridgeServing) {
     return '';
   }
@@ -102,10 +122,15 @@ export const buildIntegrationsGuard = ({ providers, isBridgeServing }: GuardPara
   return [
     '[integrations]',
     'This workspace has live connections you can query by running the Goodboy binary at $GOODBOY_BIN with its `query` subcommand. Goodboy runs the call for you, so there is nothing to authenticate and no MCP server to reach.',
-    ...listed.map((provider) => `${provider}: ${QUERY_BRIDGE_VERBS[provider].join(', ')}`),
+    ...listed.map(
+      (provider) =>
+        `${provider}: ${QUERY_BRIDGE_VERBS[provider]
+          .filter((verb) => !isAutoChild || !CHILD_REFUSED_VERBS.has(verb))
+          .join(', ')}`,
+    ),
     'Call it as `"$GOODBOY_BIN" query <provider> <verb> [arguments]`, for example `"$GOODBOY_BIN" query linear issue ENG-123`. Keep the quotes around it: the path can contain spaces.',
     'Run `"$GOODBOY_BIN" query <provider> --help` for the exact arguments of a verb. Output is plain text; add --json for the raw payload.',
-    ...(listed.some((provider) => MOUNT_SCOPED_PROVIDERS.includes(provider))
+    ...(!isAutoChild && listed.some((provider) => MOUNT_SCOPED_PROVIDERS.includes(provider))
       ? [MOUNT_SCOPE_LINE]
       : []),
     'Prefer it over scraping a web UI, and never invent a verb that is not listed here.',

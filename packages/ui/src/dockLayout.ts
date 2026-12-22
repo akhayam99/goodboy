@@ -56,6 +56,7 @@ type Frame = {
   readonly mainLeft: number;
   readonly mainWidth: number;
   readonly railLeft: number;
+  readonly pageMinWidth: number;
 };
 
 type SumParams = {
@@ -93,6 +94,7 @@ const foldedOf = ({ lanes }: FoldParams): ReadonlyArray<Lane> | null => {
 type FitParams = {
   readonly lanes: ReadonlyArray<Lane>;
   readonly mainWidth: number;
+  readonly pageMinWidth: number;
 };
 
 type Fit = {
@@ -128,13 +130,15 @@ const shrunkOf = ({ lanes, wanted, room }: ShrinkParams): ReadonlyArray<number> 
   ).widths;
 };
 
-const pushFitOf = ({ lanes, mainWidth }: FitParams): Fit | null => {
+const pushFitOf = ({ lanes, mainWidth, pageMinWidth }: FitParams): Fit | null => {
   if (lanes.length === 0) {
     return { widths: [], room: mainWidth };
   }
   const sizing = lanes.every((lane) => lane.sizing === 'side') ? 'side' : 'reader';
   const room =
-    mainWidth - pushReserveOf({ sizing }) - SHELL_GUTTER_PX * Math.max(0, lanes.length - 1);
+    mainWidth -
+    pushReserveOf({ sizing, pageMinPx: pageMinWidth }) -
+    SHELL_GUTTER_PX * Math.max(0, lanes.length - 1);
   const mins = lanes.map((lane) => DRAWER_TIERS[lane.sizing].min);
   if (sumOf({ values: mins }) > room) {
     return null;
@@ -236,7 +240,11 @@ const pushLayoutOf = ({
   isDetailOver,
 }: TryParams): FrameLayout | null => {
   const pushed = detail === null || isDetailOver ? lanes : [detail, ...lanes];
-  const fit = pushFitOf({ lanes: pushed, mainWidth: frame.mainWidth });
+  const fit = pushFitOf({
+    lanes: pushed,
+    mainWidth: frame.mainWidth,
+    pageMinWidth: frame.pageMinWidth,
+  });
   if (fit === null) {
     return null;
   }
@@ -336,6 +344,7 @@ type Params = {
   readonly columns: ReadonlyArray<DockColumn>;
   readonly canPush?: boolean;
   readonly foldOrder?: ReadonlyArray<string>;
+  readonly pageMinWidth?: number;
 };
 
 export const dockLayoutOf = ({
@@ -348,6 +357,7 @@ export const dockLayoutOf = ({
   columns,
   canPush = true,
   foldOrder = [],
+  pageMinWidth = 0,
 }: Params): DockLayout => {
   const railForm = shellRailFormOf({ windowWidth });
   const leftWidth = leftRailWidth ?? SHELL_RAIL_WIDTH_PX[railForm];
@@ -359,6 +369,7 @@ export const dockLayoutOf = ({
     mainLeft: leftWidth,
     mainWidth: Math.max(0, railLeft - leftWidth),
     railLeft,
+    pageMinWidth,
   };
   const rail = {
     x: railLeft,
@@ -431,6 +442,7 @@ export const solveDock = ({
   canPush,
   detail,
   columns,
+  pageMinWidth,
 }: DockSolveParams): SolvedDockFrame =>
   dockLayoutOf({
     windowWidth: columnWidth,
@@ -441,4 +453,5 @@ export const solveDock = ({
     canPush,
     detail,
     columns,
+    ...(pageMinWidth !== undefined && { pageMinWidth }),
   });

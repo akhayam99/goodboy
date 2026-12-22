@@ -2,6 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Agent, IsoDateTime, ProviderRunId, Session, TurnState } from '@goodboy/types';
 import { aSession, anAgent, TEST_NOW } from '@goodboy/types/testing';
+import {
+  aView,
+  FIXTURE_ROOT,
+  FIXTURE_SESSION,
+} from '../../../features/auto/testing/autoViewFixtures';
+import type { AutoTreeView } from '../../slices/auto-view/state';
 import { liveWorkOfSession, selectLiveWork, type LiveWorkState } from './selectLiveWork';
 
 const RUN = 'provider-run-1' as ProviderRunId;
@@ -16,9 +22,10 @@ type Params = {
   readonly sessions?: ReadonlyArray<Session>;
   readonly agents?: ReadonlyArray<Agent>;
   readonly turns?: Readonly<Record<string, TurnState>>;
+  readonly views?: ReadonlyArray<AutoTreeView>;
 };
 
-const stateOf = ({ sessions = [], agents = [], turns = {} }: Params): LiveWorkState => {
+const stateOf = ({ sessions = [], agents = [], turns = {}, views = [] }: Params): LiveWorkState => {
   const byAgents: Record<string, Agent[]> = {};
   for (const agent of agents) {
     byAgents[agent.sessionId] = [...(byAgents[agent.sessionId] ?? []), agent];
@@ -27,6 +34,7 @@ const stateOf = ({ sessions = [], agents = [], turns = {} }: Params): LiveWorkSt
     sessions,
     sessionPhaseRuns: byAgents,
     agentTurnState: turns,
+    autoTreeViews: { [FIXTURE_SESSION]: views },
   };
 };
 
@@ -77,5 +85,29 @@ describe('selectLiveWork', () => {
     const agent = anAgent({ sessionId: session.id, status: 'running' });
     const state = stateOf({ sessions: [session], agents: [agent] });
     expect(liveWorkOfSession({ state, session }).isRunning).toBe(true);
+  });
+
+  describe('a Lead that waits for its agents', () => {
+    const session = aSession({ id: FIXTURE_SESSION });
+    const root = anAgent({ id: FIXTURE_ROOT, sessionId: FIXTURE_SESSION });
+    const leadState = ({ phase, turn }: { phase: 'waiting' | 'done'; turn: TurnState }) =>
+      stateOf({
+        sessions: [session],
+        agents: [root],
+        turns: { [root.id]: turn },
+        views: [aView({ phase })],
+      });
+
+    it('counts as running while the tree waits and no turn is live', () => {
+      const state = leadState({ phase: 'waiting', turn: idle });
+      expect(liveWorkOfSession({ state, session }).isRunning).toBe(true);
+      expect(selectLiveWork({ state }).liveSessionIds).toEqual([session.id]);
+    });
+
+    it('does not count once the tree is done', () => {
+      const state = leadState({ phase: 'done', turn: idle });
+      expect(liveWorkOfSession({ state, session }).isRunning).toBe(false);
+      expect(selectLiveWork({ state }).liveSessionIds).toEqual([]);
+    });
   });
 });

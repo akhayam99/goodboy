@@ -8,4 +8,5 @@ export const PANE_LIMITS = {
   maxCells: 4,
   maxGuests: 2,
   gapPx: 8,
+  fitHysteresisPx: 24,
 } as const;

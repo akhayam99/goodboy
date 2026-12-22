@@ -6,7 +6,7 @@ import { cancelledRunIds } from '../sessions/sessionMutators';
 import { closeUnspawnedRun } from './unstartedTurn/closeUnspawnedRun';
 import { releaseUnstartedTurn } from './unstartedTurn/releaseUnstartedTurn';
 import { closeTurnStartWindow } from './turnStartWindow';
-import { markTurnActive, markTurnSettled, waitTurnSettledFor } from './turnSettled';
+import { bindTurnAgent, markTurnActive, markTurnSettled, waitTurnSettledFor } from './turnSettled';
 import { watchStepEnd } from '../workflows/stepEnd/watchStepEnd';
 import { admitWorkflowTurn } from './runawayBreaker/admitWorkflowTurn';
 import { resetMountContinuationChain } from './mountContinuations';
@@ -121,6 +121,9 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
       );
       return discardUnspawned({ error });
     };
+    if (resolvedAgentId !== null && resolvedAgentId !== startCtx.activeAgentId) {
+      bindTurnAgent({ agentId: startCtx.activeAgentId, boundAgentId: resolvedAgentId });
+    }
     const promptCtx = { ...startCtx, ...started.value };
     const prompt = await buildTurnPrompt({ get, ctx: promptCtx }).catch((error: unknown) =>
       closeThenDiscard({ error }),

@@ -397,6 +397,11 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
 
 - Limits: 400 px wide and 320 px high at least per cell, three in a row, two in a
   column, four sessions in all, and two guests on top. A drop that breaks a limit is not offered.
+- Room: when the saved tree does not fit the measured room, a sidebar, a dock column or a
+  smaller window having taken it, `StageSurfaces` shows the focused cell alone and keeps
+  the tree as it is (`paneIsCrushedOf`, `useStageIsCrushed`). Nothing is written, nothing
+  says anything, no surface remounts. The cells come back once the room is 24 px past
+  the minimum, so a drag never flickers between the two.
 - Focus is `currentSessionId`: the focused cell is the leaf with that id. Tools
   (Terminal, Browser, Scripts, Ports, Ask) stay global edges and follow it, except a
   Terminal or Browser placed among the sessions as a guest.
@@ -443,6 +448,18 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
 - Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell and move the keyboard
   with it; `⌘⇧W` and `⌘⇧↵` close and maximize the focused cell, and `⌘⇧↵` again
   restores, while the page and not a tool has the focus (`isStageFocused`).
+- With two cells or more the focused cell draws the same `border-focus-ring` as a
+  focused dock panel; the others keep `border-frame-edge`. One session draws none.
+- Maximize lasts while that session keeps the focus: any move of the focus to another
+  session clears it (`useStageMaximizeReset`), so coming back never finds it maximized by
+  surprise. While it holds, the session head shows one **Restore the sessions** icon
+  (`SessionRestoreButton`, ⌘⇧↵) and nothing else changes in the head.
+- Every refused stage change says its sentence in one place, the stage notice
+  (`noteStageOutcome` over `noteStageRefusal`): a close, a swap, a show here, a move, an
+  open beside and a guest move all go through it. Following the focus onto a session that is
+  not on the stage shows it in the cell that had the focus (`useStageFollow`): the cell is
+  fixed when the click happens, so two quick clicks replace the focused cell and then the
+  one it became, never a neighbour. The replaced session comes back with ⌘Z, silently.
 - Closing a cell does not stop the session and offers Undo for as long as its toast is
   on screen, a hover included. Undo is refused with a sentence when the panes
   changed since, so with two closes in a row the latest Undo works first. Closing

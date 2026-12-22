@@ -18,6 +18,11 @@ top bar chip, the switcher's "N running", the footer count, the update pill and
 the restart-when-idle check all read it (`selectLiveWork`), so a workspace with
 one agent waiting on a permission is never "idle".
 
+A Lead that waits for its agents counts as running too: while a tree of the
+session reads **Running** (deciding, delegating, waiting or merging, with no
+live turn), the sidebar dot, the Board card and the stage stay running between
+two hops. A tree at rest, done or stopped does not count.
+
 A list never words that agent as running, though. `agentStateOf`
 (`features/workTreeModel/agentStateOf.ts`) is the one table from an agent's
 status, turn and open questions to its phase, word, node and dot, read by the

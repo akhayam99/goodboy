@@ -1,6 +1,6 @@
 import type { DockGridMove } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
-import { noteStageRefusal } from '../../../shared/navigation/noteStageRefusal';
+import { noteStageOutcome } from '../../../shared/navigation/noteStageOutcome';
 import { moveShellPanel } from '../../../shared/shellFocus/moveShellPanel';
 import { dockToolLabelOf } from './dockToolLabelOf';
 
@@ -28,8 +28,5 @@ export const moveDockOrStage = async ({ target, ...rest }: Params): Promise<bool
       ? {}
       : { room: { width: box.width, height: box.height } }),
   });
-  if (!outcome.isDone && outcome.sentence !== null) {
-    noteStageRefusal({ workspaceId, sentence: outcome.sentence });
-  }
-  return outcome.isDone;
+  return noteStageOutcome({ workspaceId, outcome }).isDone;
 };

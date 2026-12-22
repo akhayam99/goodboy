@@ -273,15 +273,20 @@ answer (`retireAsks`, called when the Lead's turn settles), no ask dies unseen.
 `childAskVerdictOf` (`packages/core/src/auto/childAskVerdictOf.ts`) sorts each
 open ask by the job that asked:
 
-1. The job's own row covers it: the git job runs its history commands, among
-   them branch delete and move, `git -C <path>` on a sibling worktree and
-   `git worktree`. A push or a command chained with another is never covered.
+1. The job's own grants cover it. `childAskVerdictOf` reads the very list
+   `roleToolFlagsOf` gives the turn (`bashGrantMatches` is the one matcher), so
+   covered means the grant list holds it and no deny does. Each grant of `git`
+   also exists as `git -C <mount root> <verb>` for every mount of the session,
+   never for another path. A push, a command chained with another, `git
+worktree` and `git -C` on any path that is not a mount are never covered.
+   A `gh api graphql` ask gets the bridge reads (`query github pr`,
+   `pr-checks`, `pr-comments`) as its fact line.
 2. A read outside the mounts (read, grep, glob of an absolute path the mounts do
    not hold), for any path except a key or `.env` file.
 3. Anything else.
 
 Nothing here runs the command: the ask ends as a `deny` made by `engine`, and no
-ask is ever marked allowed or granted. For 1 and 2 the Lead gets one app fact
+ask is ever marked allowed or granted. For 1, 2 and the graphql line the Lead gets one app fact
 line that says the command was not run, why, and to continue the agent. For 3 the
 fact line carries the exact command and says it was denied (a `noted` row,
 `joinKey` `ask-denied:<id>`), so a force push is carded or handed over, never
