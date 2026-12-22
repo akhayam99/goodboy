@@ -85,6 +85,7 @@ const barOf = ({ ask, delegation }: AskParams): AskBar | null => {
   switch (ask.kind) {
     case 'start':
     case 'push':
+    case 'branch_ended':
       return null;
     case 'pull_request':
       return pullRequestBarOf({ ask, delegation });

@@ -41,6 +41,9 @@ export const handRebaseToLead = async ({
     candidate,
   });
   const sent = get().sentToLead[key];
+  if (sent?.phase === 'waiting') {
+    return candidate.rootAgentId;
+  }
   if (sent?.phase !== 'sent') {
     const failure = sent?.failure ?? SEND_TO_LEAD_COPY.notDelivered;
     get().dismissSentToLead({ key });
