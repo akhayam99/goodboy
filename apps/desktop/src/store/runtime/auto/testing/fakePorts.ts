@@ -1,3 +1,4 @@
+import type { RangeCommit } from '../../../../features/worktree/rangeCommit';
 import type {
   CheckReport,
   HostActionOutcome,
@@ -40,6 +41,8 @@ import type {
   ReadBranchFactsParams,
   ReadCommittedFilesParams,
   ReadHostChangesParams,
+  IsAncestorParams,
+  ReadOwnPatchParams,
   SetAsidePathsOutcome,
   SetAsidePathsParams,
   ReadRemoteHeadParams,
@@ -209,6 +212,16 @@ export type FakePorts = AutoPorts &
     setRemoteReads: (path: string, reads: ReadonlyArray<RemoteRead>) => void;
     committedReads: Array<ReadCommittedFilesParams>;
     setCommittedFiles: (path: string, files: ReadonlyArray<string> | Error) => void;
+    ancestryReads: Array<IsAncestorParams>;
+    setAncestry: (path: string, isAncestor: boolean | Error) => void;
+    setCommitRange: (
+      path: string,
+      base: string,
+      head: string,
+      commits: ReadonlyArray<RangeCommit> | Error,
+    ) => void;
+    ownReads: Array<ReadOwnPatchParams>;
+    setOwnPatch: (path: string, head: string, patch: string | Error) => void;
     hostReads: Array<ReadHostChangesParams>;
     setHostChanges: (path: string, files: ReadonlyArray<string> | Error) => void;
     setPatch: (path: string, patch: string) => void;
@@ -284,6 +297,11 @@ export const makeFakePorts = ({
   const branchFacts = new Map<string, BranchFactsParts | Error | 'hang'>();
   const knownPullRequests = new Map<string, KnownPullRequest | null>();
   const committedFiles = new Map<string, ReadonlyArray<string> | Error>();
+  const ancestryReads: Array<IsAncestorParams> = [];
+  const ancestry = new Map<string, boolean | Error>();
+  const commitRanges = new Map<string, ReadonlyArray<RangeCommit> | Error>();
+  const ownReads: Array<ReadOwnPatchParams> = [];
+  const ownPatches = new Map<string, string | Error>();
   const committedReads: Array<ReadCommittedFilesParams> = [];
   const hostChanges = new Map<string, ReadonlyArray<string> | Error>();
   const committedPatches = new Map<string, string>();
@@ -407,6 +425,17 @@ export const makeFakePorts = ({
     committedReads,
     setCommittedFiles: (path, next) => {
       committedFiles.set(path, next);
+    },
+    ancestryReads,
+    setAncestry: (path, next) => {
+      ancestry.set(path, next);
+    },
+    setCommitRange: (path, base, head, commits) => {
+      commitRanges.set(`${path}@${base}..${head}`, commits);
+    },
+    ownReads,
+    setOwnPatch: (path, head, patch) => {
+      ownPatches.set(`${path}@${head}`, patch);
     },
     hostReads,
     setHostChanges: (path, next) => {
@@ -564,6 +593,29 @@ export const makeFakePorts = ({
     readCommittedFiles: async (params) => {
       committedReads.push(params);
       const next = committedFiles.get(params.worktreePath) ?? [];
+      if (next instanceof Error) {
+        throw next;
+      }
+      return next;
+    },
+    isAncestor: async (params) => {
+      ancestryReads.push(params);
+      const next = ancestry.get(params.worktreePath) ?? true;
+      if (next instanceof Error) {
+        throw next;
+      }
+      return next;
+    },
+    readCommitRange: async ({ worktreePath, base, head }) => {
+      const next = commitRanges.get(`${worktreePath}@${base}..${head}`) ?? [];
+      if (next instanceof Error) {
+        throw next;
+      }
+      return next;
+    },
+    readOwnPatch: async (params) => {
+      ownReads.push(params);
+      const next = ownPatches.get(`${params.worktreePath}@${params.head}`) ?? '';
       if (next instanceof Error) {
         throw next;
       }

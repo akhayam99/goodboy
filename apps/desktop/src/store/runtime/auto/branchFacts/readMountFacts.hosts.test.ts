@@ -210,7 +210,9 @@ const briefOf = async (): Promise<string> => {
   const readers = makeBranchFactsReaders({
     getState: useAppStore.getState,
     baseBranchOf: async () => 'main',
-    commitRange: vi.fn(async () => [{ sha: 'abc123def', subject: 'feat: export the ledger' }]),
+    commitRange: vi.fn(async () => [
+      { sha: 'abc123def', subject: 'feat: export the ledger', author: 'ak@harborline.test' },
+    ]),
   });
   const parts = await readBranchFactsOf({
     readers,

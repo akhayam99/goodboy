@@ -250,7 +250,8 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('An agent never pushes');
     expect(prompt).toContain('You push the checked commit once its checks are not red');
     expect(prompt).toContain('"publish":"push"');
-    expect(prompt).toContain('(the user confirms it first)');
+    expect(prompt).toContain('the user confirms a force push');
+    expect(prompt).not.toContain('changesContent');
     expect(prompt).not.toContain('Goodboy pushes');
     expect(
       parseDelegateSpec({

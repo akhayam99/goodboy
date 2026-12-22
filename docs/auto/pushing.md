@@ -60,12 +60,56 @@ the branch moved ([results.md](results.md#remote-watch)).
 
 ## Publish
 
-A delegate child of role implementer or CI fixer may carry `publish`: `"push"`,
-`"force"` or `{"mode","reviewer","changesContent"}` (`parseDelegatePublish`,
-`packages/core/src/auto/publish.ts`). A scribe or read-only role is
+A delegate child of role implementer or CI fixer may carry `publish`: `"push"` or
+`{"mode","reviewer"}` (`parseDelegatePublish`,
+`packages/core/src/auto/publish.ts`). `"force"` and `changesContent` are still
+read and mean nothing: `pushKindOf` (`packages/core/src/auto/pushKindOf.ts`)
+picks the kind from origin, as below. The request hash (`hashDelegateChildren`) keeps a constant `false` in the place
+of the field an earlier release hashed, because a stored hash is compared with a
+fresh one when a request replays after an update (`admit.ts`).
+A scribe or read-only role is
 `spec_invalid`; a retry drops it and keeps the push of its first attempt. It is stored in `request_json.publish`.
 At the settle `planPublish` writes `result_json.verified.publish`
 (`ResultPublish`), outcome still `completed`.
+
+### The kind of push
+
+`planPublish` reads origin (the start read, or a fresh one on a retry) and asks
+`pushKindOf`:
+
+| Origin                                               | Kind                                             | Record `mode` |
+| ---------------------------------------------------- | ------------------------------------------------ | ------------- |
+| no such branch                                       | first push, plain and pinned                     | `push`        |
+| not read                                             | plain push, git refuses what is not fast forward | `push`        |
+| the checked sha, or an ancestor of it (`isAncestor`) | plain push                                       | `push`        |
+| any other commit                                     | lease push on the sha read, with a backup        | `force`       |
+
+It is the same on GitHub, GitLab and Bitbucket: one `git push` for all three. A
+lease push of a branch the run adopted always asks.
+
+The start read of origin names the branch the push will target
+(`delegation.target.branch`), and a plan whose read was for another branch holds,
+retry off, "origin was read for X at the start, but the push targets Y". The
+push always goes to that stored branch, so a branch the agent renamed or
+switched during its run changes neither the target nor the lease.
+
+`droppedCommitsOf` (`packages/core/src/auto/droppedCommitsOf.ts`) judges what a
+lease push would remove from origin, over three ranges read through
+`readCommitRange`: on origin and not in the new head (`sha..origin`), in the new
+head and not on origin (`origin..sha`), and on origin and not in the start head
+(`startHead..origin`). A commit of the first range is carried when the second
+holds one with the same author and subject. Then:
+
+- A commit of another author that is not carried refuses, retry off, "this push
+  would drop commits of another author from origin". That includes a colleague
+  commit that was in the start head and that the agent removed or squashed.
+- A commit by the same author that is on origin, is not in the start head and is
+  not carried always asks, at any level. The record carries `unseenCommits` and
+  the row reads "N commits on origin are not in this branch".
+- Own commits of the start head that were squashed or reworded add no ask: the
+  own diff rule covers them.
+- A range that cannot be read, or an author that cannot be read, asks and never
+  goes free.
 
 ### The gate
 
@@ -107,15 +151,22 @@ such a record. No `startedAt` counts as old.
 
 ### A force push
 
-1. It needs the online sha read at the attempt's start (`baseline_json.remote`;
-   unknown holds).
+A lease push, the only kind that rewrites origin. A branch not online at the
+start is never one: it is a first push, a plain pinned push of the checked sha
+with no backup, no lease, no force card and no **Undo force push**.
+
+1. It needs the online sha read at the attempt's start (`baseline_json.remote`).
 2. It keeps a backup ref of that online sha (`history_backup_create`, kept stamp,
    so the History prune never drops it), and one of the start head when it
    differs. A backup that cannot be kept holds with "Fetch the branch and try
-   again". A branch not online at the start gets no backup and no **Undo force
-   push**.
-3. It refuses a tree that differs from the start (`readCommittedFiles` start to
-   sha) unless `changesContent` is set.
+   again".
+3. It compares the branch's own diff on its base at the start with the own diff
+   at the checked sha (`readOwnPatch`, `ownDiffFilesDifferOf`: the changed lines
+   of each file, so a rebase onto a moved base is the same own diff). Same: the
+   push goes on under the level and the rows. Different: the record carries
+   `differingFiles`, the row reads "N files differ from the start" (`publishFactsOf`,
+   the words of the row and of `publishTextOf`), and the
+   push is always asked, at any level. A diff that cannot be read holds, retryable.
 4. It waits as `awaiting_confirm`: one **Force push** / **Don't push** row per
    batch (`PublishRunRow`, rows from `publishRowsOf`), one `publish` bridge call
    for every id.
@@ -150,7 +201,12 @@ not pushed.
 
 - An unclassified failure reads the online sha back before writing anything. A
   lost lease reads "Origin changed. Check again before force pushing."
-- Any failure is retryable once (`PUBLISH_MAX_TRIES`). **Retry push** plans from
+- A failure whose output is the project's pre-push hook (`isPrePushHookFailureOf`:
+  "failed to push some refs" with no rejected ref, no `fatal:`) is not retryable
+  and is titled "The project's pre-push hook failed", the hook lines under it.
+  The Lead digest adds "Checks red: pre-push hook" and the verdict reads not ok
+  (`isHookFailureOf`), so it sends a fixer.
+- Any other failure is retryable once (`PUBLISH_MAX_TRIES`). **Retry push** plans from
   the record's sha and stored exit, never the head of now. A force retry reads
   origin again, keeps a new backup and waits for a new **Force push**; a plain
   retry pushes the recorded sha again.

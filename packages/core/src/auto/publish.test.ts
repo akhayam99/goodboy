@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   canPutBackPublish,
   canRetryPublish,
+  HOOK_FAILED_TITLE,
+  isHookFailureOf,
+  isPrePushHookFailureOf,
   isPublishAskedOf,
   publishGateOf,
   publishOfRequest,
   publishOfResult,
+  publishFactsOf,
   publishTextOf,
   type ResultPublish,
 } from './publish';
@@ -23,7 +27,8 @@ const aPublish = (patch: Partial<ResultPublish> = {}): ResultPublish => ({
   startedAt: null,
   tries: 0,
   reviewerReportId: null,
-  isContentChanging: false,
+  differingFiles: null,
+  unseenCommits: null,
   ...patch,
 });
 
@@ -70,7 +75,72 @@ describe('which publish waits for you', () => {
   });
 });
 
+describe('a pre-push hook failure', () => {
+  it('is told from a rejected or an unreachable push by its output', () => {
+    expect(
+      isPrePushHookFailureOf({
+        output: "lint: 3 errors\nerror: failed to push some refs to 'origin'",
+      }),
+    ).toBe(true);
+    expect(
+      isPrePushHookFailureOf({
+        output: 'Command failed with exit code 1\nfailed to push some refs',
+      }),
+    ).toBe(true);
+    expect(
+      isPrePushHookFailureOf({
+        output: ' ! [rejected] a -> a (non-fast-forward)\nerror: failed to push some refs',
+      }),
+    ).toBe(false);
+    expect(
+      isPrePushHookFailureOf({
+        output: "fatal: unable to access 'https://x'\nerror: failed to push some refs",
+      }),
+    ).toBe(false);
+    expect(isPrePushHookFailureOf({ output: 'connection reset' })).toBe(false);
+  });
+
+  it('is read from the title of a failed record', () => {
+    expect(
+      isHookFailureOf({
+        publish: aPublish({ state: 'failed', message: `${HOOK_FAILED_TITLE}\nlint` }),
+      }),
+    ).toBe(true);
+    expect(isHookFailureOf({ publish: aPublish({ state: 'failed', message: 'other' }) })).toBe(
+      false,
+    );
+    expect(isHookFailureOf({ publish: undefined })).toBe(false);
+  });
+});
+
 describe('what the card and the digest say about a publish', () => {
+  it('says how many files differ from the start on a force push that waits', () => {
+    expect(publishTextOf({ publish: aPublish({ differingFiles: 3 }) })).toBe(
+      'Waiting for you to confirm the force push of harborline/fix-ledger. 3 files differ from the start',
+    );
+    expect(publishTextOf({ publish: aPublish({ differingFiles: 1 }) })).toContain(
+      '1 file differs from the start',
+    );
+    expect(publishTextOf({ publish: aPublish({ differingFiles: 0 }) })).toBe(
+      'Waiting for you to confirm the force push of harborline/fix-ledger',
+    );
+  });
+
+  it('says the files and the commits with one set of words for the row and the digest', () => {
+    const publish = aPublish({ differingFiles: 3, unseenCommits: 2 });
+    expect(publishFactsOf({ publish })).toEqual([
+      '3 files differ from the start',
+      '2 commits on origin are not in this branch',
+    ]);
+    expect(publishTextOf({ publish })).toBe(
+      'Waiting for you to confirm the force push of harborline/fix-ledger. 3 files differ from the start, 2 commits on origin are not in this branch',
+    );
+    expect(publishFactsOf({ publish: aPublish({ unseenCommits: 1 }) })).toEqual([
+      '1 commit on origin is not in this branch',
+    ]);
+    expect(publishFactsOf({ publish: aPublish({ unseenCommits: 0 }) })).toEqual([]);
+  });
+
   it('names each state', () => {
     expect(publishTextOf({ publish: aPublish() })).toBe(
       'Waiting for you to confirm the force push of harborline/fix-ledger',
@@ -146,7 +216,7 @@ describe('reading a publish back', () => {
       publishOfRequest({
         request: { publish: { mode: 'push', reviewerReportId: 'artifact-report-1' } },
       }),
-    ).toEqual({ mode: 'push', reviewerReportId: 'artifact-report-1', isContentChanging: false });
+    ).toEqual({ mode: 'push', reviewerReportId: 'artifact-report-1' });
     expect(publishOfRequest({ request: { publish: { mode: 'merge' } } })).toBeNull();
     expect(publishOfRequest({ request: {} })).toBeNull();
   });

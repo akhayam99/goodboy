@@ -123,7 +123,9 @@ retry. The `readHostChanges` port (`launchGuard/readHostChanges.ts`) lists the
 paths between the host's branch head (`worktreeRemoteHead`) and the commit to
 push, or, when the branch or its head is not local, from the merge base with the
 mount's base (`worktreeDiffFromMergeBase`, a three dot `worktree_diff_range`,
-`origin/<base>` first), and returns the patch. `baseBranchReaderOf` gives the base
+`origin/<base>` first), and returns the patch. A lease push (a rewrite) lists
+the branch's own diff on that base instead (`readOwnPatch`), so the files a
+rebase brought in from the base are not counted as its changes. `baseBranchReaderOf` gives the base
 set on the mount or its project, else the default branch the repository names in
 `origin/HEAD`; with neither, the push holds. The Lead edit port does not use that
 fallback: in your own folder it still refuses when no base is set. A gated path holds with `so
