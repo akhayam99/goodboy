@@ -1,3 +1,4 @@
+import { brandId, type SessionId } from '@goodboy/types';
 import { ARTIFACT_KIND } from '../../actions/kinds/artifact';
 import type { ArtifactGeneration } from '../../artifacts/artifactCollection';
 import type { AppStore } from '../../../store/store';
@@ -6,8 +7,10 @@ import type { CommandRisk } from '../commandRisk';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromAction } from '../wrap/commandFromAction';
 import { artifactGenerationsOf } from './artifactGenerationsOf';
+import { SEEN_CHANGED } from './seenChanged';
 import type { SessionArg } from './sessionArg';
 import { sessionLabelOf } from './sessionLabelOf';
+import { withSeenGuard } from './withSeenGuard';
 
 type PickParams = {
   readonly generation: ArtifactGeneration;
@@ -39,7 +42,7 @@ export const artifactGenerationCommand = ({
     );
     return found.length === 1 ? (found[0] ?? null) : null;
   };
-  return commandFromAction<SessionArg>({
+  const base = commandFromAction<SessionArg>({
     actions: ARTIFACT_KIND.actions,
     actionId,
     area: 'documents',
@@ -66,5 +69,16 @@ export const artifactGenerationCommand = ({
         : `${verb} "${generation.title}"`;
     },
     touched: ({ args }) => [{ kind: 'session', id: args.session }],
+  });
+  return withSeenGuard({
+    command: base,
+    seenOf: ({ args, state }) => {
+      const session = args['session'];
+      return typeof session === 'string'
+        ? (pickedOf({ args: { session: brandId<SessionId>({ value: session }) }, state })
+            ?.agentId ?? null)
+        : null;
+    },
+    changed: SEEN_CHANGED,
   });
 };

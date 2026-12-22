@@ -5,6 +5,7 @@ import { nearestCommandsOf } from '../../../features/commands/nearestCommandsOf'
 import { verbConfirmOf } from '../../../features/commands/verbConfirmOf';
 import { waitingWordOf } from '../../../features/commands/waitingWordOf';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
+import { planHereOf } from '../../../features/voice/planHereOf';
 import { turnEntryOf } from '../../../features/voice/turnEntryOf';
 import type { WorkspaceId } from '@goodboy/types';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
@@ -106,11 +107,12 @@ export const submitUtterance =
         error: null,
       },
     });
-    const controlSaid = waitingWordOf({ text: said, plan: get().voicePlan });
+    const waiting = planHereOf({ state: get() });
+    const controlSaid = waitingWordOf({ text: said, plan: waiting });
     const control = isPicked
       ? null
       : (controlOf({ text: controlSaid, commands: ports.commands }) ??
-        verbConfirmOf({ text: controlSaid, plan: get().voicePlan }));
+        verbConfirmOf({ text: controlSaid, plan: waiting }));
     const verdict =
       control === null ? 'none' : await get().runControl({ control, said: controlSaid, ports });
     if (verdict !== 'none') {

@@ -5,6 +5,7 @@ import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { actionViewOf } from '../../actionViewOf';
+import { canRepeatTurnOf } from '../../canRepeatTurnOf';
 import { CONFIRM_EXPIRED } from '../../confirmExpired';
 import { stepTargetOf } from '../../stepTargetOf';
 import { StepRow } from '../VoicePage/StepRow';
@@ -21,6 +22,11 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
   const live = useAppStore((state) =>
     state.voicePlan?.id === turnId ? state.voicePlan.steps[stepIndex] : undefined,
   );
+  const canRetry = useAppStore((state) => {
+    const turn = state.voiceTurns[turnId];
+    const isLiveFailure = state.voicePlan?.id === turnId && state.voicePlan.status === 'failed';
+    return isLiveFailure || (turn !== undefined && canRepeatTurnOf({ entry: turn }));
+  });
   const commandId = live?.commandId ?? stored?.commandId;
   const command = ports.commands.find((candidate) => candidate.id === commandId);
   const target = useMemo(
@@ -56,7 +62,7 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
   ) : null;
   const isExpired = (live?.reason ?? stored?.reason) === CONFIRM_EXPIRED;
   const retry =
-    view.status === 'failed' || isExpired ? (
+    canRetry && (view.status === 'failed' || isExpired) ? (
       <Button
         variant="quiet"
         size="sm"

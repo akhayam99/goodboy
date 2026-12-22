@@ -55,6 +55,10 @@ export type RecordVoiceTurnParams = VoiceThreadTargetParams & {
   readonly turn: VoiceTurnInput;
 };
 
+export type LoadVoiceTurnsParams = {
+  readonly workspaceId: WorkspaceId | null;
+};
+
 export type ClearVoiceTurnsParams = {
   readonly workspaceId: WorkspaceId;
 };

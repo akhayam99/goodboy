@@ -21,16 +21,17 @@ type NameParams = {
   readonly text: string;
 };
 
+export type FoundTerminalRunTarget = {
+  readonly isFound: true;
+  readonly line: string;
+  readonly folder: string;
+  readonly projectName: string;
+  readonly mount: SessionProjectMount;
+  readonly saved: ProjectScript | null;
+};
+
 export type TerminalRunTarget =
-  | {
-      readonly isFound: true;
-      readonly line: string;
-      readonly folder: string;
-      readonly projectName: string;
-      readonly mount: SessionProjectMount;
-      readonly saved: ProjectScript | null;
-    }
-  | { readonly isFound: false; readonly reason: string };
+  FoundTerminalRunTarget | { readonly isFound: false; readonly reason: string };
 
 const CONTROL = /[\u0000-\u001f\u007f]/;
 

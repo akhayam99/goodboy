@@ -6,6 +6,8 @@ import { useAppStore } from '../../../../store';
 import { isSpokenControlOn } from '../../isSpokenControlOn';
 import { heldWatchCountOf } from '../../watch/heldWatchCountOf';
 import { openChoiceOf } from '../../openChoiceOf';
+import { openChoiceTurnIdOf } from '../../openChoiceTurnIdOf';
+import { planHereOf } from '../../planHereOf';
 import { ClarifyBlock } from '../VoicePage/ClarifyBlock';
 import { ConfirmCard } from '../VoicePage/ConfirmCard';
 import { MoreWaiting } from './MoreWaiting';
@@ -15,18 +17,16 @@ type Props = {
 };
 
 export const PinnedBlock = ({ ports }: Props) => {
-  const planId = useAppStore((state) =>
-    state.voicePlan?.status === 'needs' ? state.voicePlan.id : null,
-  );
-  const step = useAppStore((state) =>
-    state.voicePlan?.status === 'needs'
-      ? state.voicePlan.steps.find((candidate) => candidate.status === 'needs')
-      : undefined,
-  );
-  const latestId = useAppStore((state) => state.voiceTurnIds[0]);
-  const latest = useAppStore((state) =>
-    latestId === undefined ? undefined : state.voiceTurns[latestId],
-  );
+  const plan = useAppStore((state) => planHereOf({ state }));
+  const planId = plan?.status === 'needs' ? plan.id : null;
+  const step =
+    plan?.status === 'needs'
+      ? plan.steps.find((candidate) => candidate.status === 'needs')
+      : undefined;
+  const latest = useAppStore((state) => {
+    const id = openChoiceTurnIdOf({ state });
+    return id === null ? undefined : state.voiceTurns[id];
+  });
   const open = useMemo(
     () => (latest === undefined ? null : openChoiceOf({ items: latest.items })),
     [latest],

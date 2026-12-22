@@ -4,6 +4,7 @@ import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
+import { canRepeatTurnOf } from '../../canRepeatTurnOf';
 import { historyActionOf } from '../../historyActionOf';
 
 type Props = {
@@ -19,9 +20,15 @@ export const EndLine = ({ turnId, text, isStopped, ports }: Props) => {
     const turn = state.voiceTurns[turnId];
     return turn !== undefined && historyActionOf({ entry: turn }) === 'undo';
   });
-  const canRetry = useAppStore(
-    (state) => state.voiceHeard?.id === turnId && state.voiceHeard.verdict === 'failed',
-  );
+  const canRetry = useAppStore((state) => {
+    const turn = state.voiceTurns[turnId];
+    return (
+      state.voiceHeard?.id === turnId &&
+      state.voiceHeard.verdict === 'failed' &&
+      turn !== undefined &&
+      canRepeatTurnOf({ entry: turn })
+    );
+  });
   return (
     <div
       data-assistant-end={isStopped ? 'stopped' : 'done'}

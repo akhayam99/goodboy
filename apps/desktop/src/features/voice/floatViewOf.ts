@@ -10,8 +10,8 @@ import type {
   VoiceMic,
 } from '../../store/slices/voice/state';
 import { answerOfPlan } from './answerOfPlan';
+import { canRepeatTurnOf } from './canRepeatTurnOf';
 import { historyActionOf } from './historyActionOf';
-import { openChoiceOf } from './openChoiceOf';
 import { NOT_UNDERSTOOD } from './historyOutcomeOf';
 import { pillViewOf } from './pillViewOf';
 import { UNHEARD_LINE } from './unheardLine';
@@ -66,6 +66,7 @@ type Params = {
   readonly dictation: VoiceDictation | null;
   readonly plan: Plan | null;
   readonly history: ReadonlyArray<VoiceTurnEntry>;
+  readonly openChoiceTurnId: string | null;
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
 };
 
@@ -108,20 +109,15 @@ export const floatViewOf = ({
   dictation,
   plan,
   history,
+  openChoiceTurnId,
   commands,
 }: Params): FloatView => {
   const pill = pillViewOf({ floatId, isVoicePage, mic, heard, dictation });
   if (pill !== null || heard === null) {
     return pill ?? NONE;
   }
-  const latest = history[0];
-  if (
-    latest !== undefined &&
-    latest.id === heard.id &&
-    plan?.status !== 'needs' &&
-    openChoiceOf({ items: latest.items }) !== null
-  ) {
-    return { kind: 'choice', turnId: latest.id };
+  if (openChoiceTurnId === heard.id && plan?.status !== 'needs') {
+    return { kind: 'choice', turnId: openChoiceTurnId };
   }
   if ((heard.verdict === 'unheard' || heard.verdict === 'failed') && plan?.status === 'needs') {
     return { kind: 'plan', plan };
@@ -133,7 +129,7 @@ export const floatViewOf = ({
     return { kind: 'line', tone: 'failed', text: heard.error ?? UNHEARD_LINE, action: NO_ACTION };
   }
   if (heard.verdict === 'notUnderstood') {
-    const hasEntry = history.some((entry) => entry.id === heard.id);
+    const canRepeat = history.some((entry) => entry.id === heard.id && canRepeatTurnOf({ entry }));
     return {
       kind: 'line',
       tone: 'failed',
@@ -141,7 +137,7 @@ export const floatViewOf = ({
         heard.question === undefined
           ? `“${heard.said}”: ${NOT_UNDERSTOOD}.`
           : `“${heard.said}”: ${heard.question}`,
-      action: hasEntry ? { kind: 'retryEntry', entryId: heard.id } : NO_ACTION,
+      action: canRepeat ? { kind: 'retryEntry', entryId: heard.id } : NO_ACTION,
       ...(heard.question === undefined && heard.nearest !== undefined
         ? { miss: { heardId: heard.id, said: heard.said, nearest: heard.nearest } }
         : {}),
@@ -160,12 +156,12 @@ export const floatViewOf = ({
     if (!plan.steps.some((step) => step.reason === CONFIRM_EXPIRED)) {
       return NONE;
     }
-    const hasEntry = history.some((entry) => entry.id === plan.id);
+    const canRepeat = history.some((entry) => entry.id === plan.id && canRepeatTurnOf({ entry }));
     return {
       kind: 'line',
       tone: 'failed',
       text: CONFIRM_EXPIRED,
-      action: hasEntry ? { kind: 'askAgain', entryId: plan.id } : NO_ACTION,
+      action: canRepeat ? { kind: 'askAgain', entryId: plan.id } : NO_ACTION,
     };
   }
   const found = plan.status === 'done' ? answerOfPlan({ plan }) : null;

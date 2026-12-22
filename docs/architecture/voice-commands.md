@@ -51,7 +51,11 @@ A command that writes what the user saw declares `seen`: the card computes it
 when it is shown (the plan version, the question, the send count, the limit,
 the agent state) and the step keeps it until the yes. The run compares it with
 the store and refuses in plain words when it changed. A run with no seen value
-refuses instead of reading the store again. An undo is a new decision: both
+refuses instead of reading the store again. Every confirm has a second guard with
+no declaration: the step keeps the text of the question (`askedText`), and
+`gateStep` refuses when the text it would show at the yes is another one. A
+question asked in one workspace is hidden in another (`askedIn`, `planHereOf`).
+An undo is a new decision: both
 undo paths (`registerUndo`, `undoHistoryEntry`) read the inverse's `seen` at
 the moment of the undo and run it under a key of its own (`runInverse`). A command that needs data the
 store loads lazily declares `prepare`, which runs before the arguments
@@ -121,7 +125,7 @@ Yes, no, cancel, the second one, try again and undo that answer a card or the
 plan; they are never part of a plan. `submitUtterance` matches them with
 `controlOf` before the coordinator sees the words and runs them through
 `runControl`: confirm the waiting step, pick a candidate, cancel, retry the
-failed step, undo the latest entry. When nothing waits for them the words go to
+failed step, undo the latest entry of the workspace in front. When nothing waits for them the words go to
 the coordinator as usual. `startPlan` refuses a plan that holds a control
 command. The palette keeps them in the map as commands that refuse to run.
 
@@ -168,7 +172,8 @@ snapshot the step was given, scores it, and decides:
 ## A spoken shell command
 
 `terminal.run` is `confirm` through its declared risk, whatever the phrase
-says, and has no undo. Its card shows the exact line and the folder. The line is
+says, and has no undo. Its card shows the exact line and the folder, and `seen` holds the mount, the
+folder and the line, so a changed mount or saved script refuses. The line is
 one line of text: an empty one or one with a control character fails the step.
 The folder is the mount of the named project, or the mount in front, or a
 failure that asks for a project when the session holds several and none is in
@@ -466,17 +471,16 @@ the inverse of one is the other. The model chooses `then` from `merge` and
 `open`, never a command, so `watchThenOf` builds the step and the model cannot
 plant one.
 
-A condition reads state the app already polls, one pure function each in
-`features/voice/watch/readers/`: `checksPassedOf`, `checksFailedOf`,
-`prApprovedOf`, `prMergedOf`, `sessionNeedsYouOf` and `agentFinishedOf`.
-`watchStateOf` returns `isMet`, `isGone` and the head sha. Nothing here calls the
-host. Time is not a condition: it is `reminder.create`.
+A condition reads state the app already polls. `pullRequestWatchReadOf` answers
+the four pull request conditions, and `sessionNeedsYouOf` and `agentFinishedOf`
+in `features/voice/watch/readers/` the other two. `watchStateOf` returns `isMet`,
+`isGone` and the head sha, and never calls the host. Time is not a condition: it
+is `reminder.create`.
 
 `useVoiceWatches` reads the rows and runs `checkVoiceWatches` once on launch and
 on each window focus, which is how a window learns of a watch another one set.
 `startPoll` repeats it every minute only while a watch waits, and the store
-subscription runs it after the store settles. Every window does this for its own
-workspace. `loadVoiceWatches` leaves the state alone when the rows did not
+subscription runs it after the store settles. `loadVoiceWatches` leaves the state alone when the rows did not
 change. One pass at a time runs
 (`checkVoiceWatches` queues a second call into a rerun). For each waiting watch:
 
@@ -496,6 +500,17 @@ change. One pass at a time runs
    `PlanInputStep.resolved`, and it goes through `runVoicePlan` and every gate.
    `pullRequest.merge` is a confirm step, so it pauses on the pinned confirm card
    with the exact merge. A step that does not need a yes runs and says so.
+
+`checkVoiceWatches` handles the workspace in front. The other workspaces have no
+sessions in the store, so `checkAwayWatches` handles their watches, unless
+another window has that workspace open (`isWatchElsewhere`). It ends the expired
+ones. For a pull request condition it finds the saved link by workspace,
+repository and number and reads that pull request from GitHub
+(`awayPullRequestSnapshotOf`). A met watch with no `thenStep` moves to `fired`,
+writes its line in its own workspace and shows it as a toast or a banner. With a
+`thenStep` it stays `waiting` and is told once, because a plan runs only in the
+workspace it belongs to. Session, agent, GitLab and Bitbucket conditions wait
+until the workspace is in front again.
 
 `watch.create` limits to 10 open watches per workspace, checked in the store and
 again in the database before the save. A watch stays in the open state only

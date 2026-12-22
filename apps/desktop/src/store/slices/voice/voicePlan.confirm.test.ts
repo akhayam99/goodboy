@@ -58,6 +58,27 @@ const askFirst = commandFromStoreWrite<SessionArgs>({
   },
 });
 
+let namedTarget = 'ledger-core';
+
+const askNamed = commandFromStoreWrite<SessionArgs>({
+  command: {
+    id: 'test.askNamed',
+    phrases: { it: ['prova'], en: ['test'] },
+    area: 'test',
+    page: 'anywhere',
+    args: { sessionId: { kind: 'session' } },
+    effect: 'delete',
+    risk: 'confirm',
+    undo: 'none',
+    pre: () => null,
+    describe: () => `Clean up ${namedTarget}`,
+    run: async () => {
+      kit.log.push(`askNamed:${namedTarget}`);
+      return { isOk: true, touched: [] };
+    },
+  },
+});
+
 let askCalls = 0;
 
 const askLate = commandFromStoreWrite<SessionArgs>({
@@ -87,11 +108,37 @@ beforeEach(async () => {
   await resetStoryStore();
   isBusyNow = false;
   askCalls = 0;
+  namedTarget = 'ledger-core';
   store.setState({ sessions: [A, B], currentSessionId: A.id });
-  kit = voiceTestKit({ store, extra: [askFirst, askLate] });
+  kit = voiceTestKit({ store, extra: [askFirst, askLate, askNamed] });
 });
 
 const planOf = () => store.getState().voicePlan;
+
+describe('a yes covers only what the card said', () => {
+  it('refuses when the words of the card changed, then asks with the new words', async () => {
+    const planId = await store.getState().startPlan({
+      utterance: 'clean up',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.askNamed', args: { sessionId: A.id } }],
+    });
+    namedTarget = 'payments-api';
+
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
+
+    expect(kit.log).toEqual([]);
+    expect(planOf()?.steps[0]?.reason).toBe('That changed since you saw it. Say it again.');
+
+    await store.getState().retryStep({ planId, stepIndex: 0 });
+
+    expect(planOf()?.steps[0]?.pending).toMatchObject({ text: 'Clean up payments-api' });
+    expect(kit.log).toEqual([]);
+
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
+
+    expect(kit.log).toEqual(['askNamed:payments-api']);
+  });
+});
 
 describe('a confirm command never runs without an explicit confirm', () => {
   it('stops on the card with the text and verb and runs only after confirmStep', async () => {

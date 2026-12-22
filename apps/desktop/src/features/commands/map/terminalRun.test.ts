@@ -243,4 +243,58 @@ describe('terminal.run', () => {
 
     expect(outcome?.isOk === true ? outcome.inverse : 'missing').toBeUndefined();
   });
+
+  it('refuses the yes when the project in front changed after the card', async () => {
+    const frontOf = ({ name }: { readonly name: string }) => ({
+      sessionActiveMount: { [session.id]: brandId<MountId>({ value: `mount-${name}` }) },
+    });
+    store.setState(frontOf({ name: 'ledger-core' }));
+    const plan = await runStepOf({ command: 'cargo test' });
+    store.setState(frontOf({ name: 'payments-api' }));
+
+    await store.getState().confirmStep({ planId: plan?.id ?? '', stepIndex: 0 });
+
+    expect(prefillsOf()).toEqual([]);
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBe(
+      'That changed since you saw it. Say it again.',
+    );
+  });
+
+  it('refuses the yes when another mount took the folder shown on the card', async () => {
+    const plan = await runStepOf({ command: 'cargo test', project: payments.id });
+    store.setState({
+      sessionProjectMounts: {
+        [session.id]: [
+          {
+            ...mountOf({ name: 'payments-api', projectId: payments.id }),
+            mountId: brandId<MountId>({ value: 'mount-payments-api-new' }),
+          },
+        ],
+      },
+    });
+
+    await store.getState().confirmStep({ planId: plan?.id ?? '', stepIndex: 0 });
+
+    expect(prefillsOf()).toEqual([]);
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+  });
+
+  it('refuses the yes when the saved script was edited, and shows the new one on retry', async () => {
+    const plan = await runStepOf({ command: 'test', project: ledger.id });
+    const planId = plan?.id ?? '';
+    store.setState({
+      projectScripts: { [WORKSPACE]: [{ ...saved, body: 'git clean -fdx' }] },
+    });
+
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
+
+    expect(prefillsOf()).toEqual([]);
+
+    await store.getState().retryStep({ planId, stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.pending).toMatchObject({
+      text: "Run `git clean -fdx` in ledger-core (/work/ledger-core). It can't be undone.",
+    });
+    expect(prefillsOf()).toEqual([]);
+  });
 });

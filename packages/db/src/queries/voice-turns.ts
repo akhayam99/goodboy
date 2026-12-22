@@ -293,17 +293,10 @@ export const listVoiceTurns = async ({
   db,
   workspaceId,
 }: ListParams): Promise<ReadonlyArray<VoiceTurnRecord>> => {
-  const rows =
-    workspaceId === null
-      ? await db.select<VoiceTurnRow>(
-          'SELECT * FROM voice_turns ORDER BY created_at DESC, id DESC LIMIT ?',
-          [KEPT_PER_WORKSPACE],
-        )
-      : await db.select<VoiceTurnRow>(
-          `SELECT * FROM voice_turns WHERE workspace_id = ? OR workspace_id IS NULL
-           ORDER BY created_at DESC, id DESC LIMIT ?`,
-          [workspaceId, KEPT_PER_WORKSPACE],
-        );
+  const rows = await db.select<VoiceTurnRow>(
+    'SELECT * FROM voice_turns WHERE workspace_id IS ? ORDER BY created_at DESC, id DESC LIMIT ?',
+    [workspaceId, KEPT_PER_WORKSPACE],
+  );
   return rows.flatMap((row) => {
     const record = turnRecordOf({ row });
     return record === null ? [] : [record];
@@ -352,10 +345,15 @@ export const saveVoiceTurn = async ({ db, record }: RecordParams): Promise<void>
   );
 };
 
-export const stopRunningVoiceTurns = async ({ db }: DbParams): Promise<void> => {
+type StopRunningParams = DbParams & {
+  readonly before: number;
+};
+
+export const stopRunningVoiceTurns = async ({ db, before }: StopRunningParams): Promise<void> => {
   await db.execute(
-    `UPDATE voice_turns SET status = 'stopped', updated_at = ? WHERE status = 'running'`,
-    [Date.now()],
+    `UPDATE voice_turns SET status = 'stopped', updated_at = ?
+     WHERE status = 'running' AND updated_at < ?`,
+    [Date.now(), before],
   );
 };
 

@@ -1,8 +1,10 @@
+import { SEEN_CHANGED } from '../../../features/commands/map/seenChanged';
 import type { PlanStep } from '../../../features/commands/plan';
 import type { ResolvedArgs } from '../../../features/commands/resolvedArgs';
 import { riskOf } from '../../../features/commands/riskOf';
 import type { StepOutcome } from '../../../features/commands/stepOutcome';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
+import { voiceWorkspaceOf } from '../../../features/voice/voiceWorkspaceOf';
 import { commitAfterConfirm } from '../../runtime/state-writes/commitAfterConfirm';
 import { conditionReasonOf } from './conditionReasonOf';
 import { patchStep } from './patchStep';
@@ -132,6 +134,7 @@ const resolveStep = async ({
       index,
       patch: {
         status: 'needs',
+        askedIn: voiceWorkspaceOf({ state: get() }),
         pending: {
           kind: 'clarify',
           question: result.question,
@@ -194,6 +197,15 @@ const gateStep = ({
       ? { text, verb: confirmVerbOf({ command }) }
       : (command.confirmNow?.({ args, state }) ??
         (isForced ? { text, verb: confirmVerbOf({ command }) } : null));
+  const hasTextChanged =
+    step.isConfirmed &&
+    step.askedText !== undefined &&
+    prompt !== null &&
+    (prompt.text !== step.askedText || text !== step.describe);
+  if (hasTextChanged) {
+    patchStep({ set, planId, index, patch: { describe: text } });
+    return failStep({ set, get, planId, index, run, reason: SEEN_CHANGED });
+  }
   if (prompt === null || step.isConfirmed) {
     patchStep({ set, planId, index, patch: { describe: text } });
     return null;
@@ -204,6 +216,7 @@ const gateStep = ({
     index,
     patch: {
       status: 'needs',
+      askedIn: voiceWorkspaceOf({ state: get() }),
       describe: text,
       pending: {
         kind: 'confirm',

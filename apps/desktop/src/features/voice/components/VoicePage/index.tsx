@@ -5,8 +5,10 @@ import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDe
 import { NAMES } from '../../../../shared/utils/names';
 import { PageGuideButton } from '../../../help/PageGuideButton';
 import { useAssistantInput } from '../../hooks/useAssistantInput';
+import { useVoiceTurnIds } from '../../hooks/useVoiceTurnIds';
 import { useAssistantKeys } from '../../hooks/useAssistantKeys';
-import { openChoiceOf } from '../../openChoiceOf';
+import { openChoiceTurnIdOf } from '../../openChoiceTurnIdOf';
+import { planHereOf } from '../../planHereOf';
 import { AssistantEmpty } from '../AssistantPane/AssistantEmpty';
 import { AssistantInput } from '../AssistantPane/AssistantInput';
 import { AssistantThread } from '../AssistantPane/AssistantThread';
@@ -19,15 +21,9 @@ import { MicNotice } from './MicNotice';
 export const VoicePage = () => {
   const input = useAssistantInput();
   const mic = useAppStore((state) => state.voiceMic);
-  const plan = useAppStore((state) => state.voicePlan);
-  const hasTurns = useAppStore((state) => state.voiceTurnIds.length > 0);
-  const openChoiceTurnId = useAppStore((state) => {
-    const id = state.voiceTurnIds[0];
-    const latest = id === undefined ? undefined : state.voiceTurns[id];
-    return latest !== undefined && openChoiceOf({ items: latest.items }) !== null
-      ? latest.id
-      : null;
-  });
+  const plan = useAppStore((state) => planHereOf({ state }));
+  const hasTurns = useVoiceTurnIds().length > 0;
+  const openChoiceTurnId = useAppStore((state) => openChoiceTurnIdOf({ state }));
   useAssistantKeys({ plan, openChoiceTurnId, ports: input.ports });
 
   return (

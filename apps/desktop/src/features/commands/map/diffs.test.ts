@@ -204,6 +204,24 @@ describe('diff.push', () => {
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
   });
 
+  it('refuses the yes when another mount on the same branch came in front', async () => {
+    const pushBranch = vi.fn(async () => ({ ok: true as const }));
+    store.setState({ pushBranch });
+    await runStep({ step: pushStep });
+    store.setState({
+      sessionProjectMounts: {
+        [session.id]: [{ ...MOUNT, mountId: brandId<MountId>({ value: 'mount-payments-api' }) }],
+      },
+    });
+
+    await confirm();
+
+    expect(pushBranch).not.toHaveBeenCalled();
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBe(
+      'The branch changed since you saw it. Say it again.',
+    );
+  });
+
   it('keeps the branch as it was when the host refuses, and pushes on the retry after a new yes', async () => {
     store.setState({
       pushBranch: vi.fn(async () => ({
@@ -227,6 +245,34 @@ describe('diff.push', () => {
     expect(pushBranch).toHaveBeenCalledTimes(1);
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
   });
+});
+
+describe('the confirms that act on the project in front', () => {
+  it.each(['diff.removeWorktree', 'diff.archiveSession'])(
+    '%s acts only on the mount the card was about',
+    async (id) => {
+      const command = byId({ id });
+      const args = { session: session.id };
+      const seen = command.seen?.({ args, state: store.getState() });
+      const env = voiceTestKit({ store, extra: commandMap, names: {} }).ports.env;
+      store.setState({
+        sessionProjectMounts: {
+          [session.id]: [
+            {
+              ...MOUNT,
+              mountId: brandId<MountId>({ value: 'mount-payments-api' }),
+              worktreePath: '/w/payments-api-rates',
+            },
+          ],
+        },
+      });
+
+      expect(await command.run({ args, env, ...(seen === undefined ? {} : { seen }) })).toEqual({
+        isOk: false,
+        reason: 'The branch changed since you saw it. Say it again.',
+      });
+    },
+  );
 });
 
 describe('mount.rebase', () => {
