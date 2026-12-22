@@ -5,7 +5,7 @@ import { actionIdOf } from './actionIdOf';
 import { agentRowOf } from './agentRowOf';
 import { runMarkOf } from './runMarkOf';
 import { agentRunIdsOf } from './agentRunIdsOf';
-import { runStateOf } from './runStateOf';
+import { workflowRunStateOf } from './workflowRunStateOf';
 import type { WorkspaceScope } from './workspaceScope';
 
 export const RUN_LIMIT = 20;
@@ -37,7 +37,7 @@ const runRowOf = ({ scope, session, run, now }: RunParams): RunRow => {
   const agents = sessionAgents.filter(
     (agent) => agent.workflowRunId === run.id && agent.deletedAt == null,
   );
-  const state = runStateOf({
+  const state = workflowRunStateOf({
     run,
     agents: sessionAgents,
     stepCount: scope.stepCounts?.[run.workflowId],

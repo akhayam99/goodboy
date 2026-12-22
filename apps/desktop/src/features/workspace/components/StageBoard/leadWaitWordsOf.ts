@@ -8,7 +8,6 @@ export type WaitWords = Readonly<{
 
 type Params = {
   readonly lead: LeadStopState;
-  readonly askCount: number;
 };
 
 const OPEN_RUN = 'Open run';
@@ -22,12 +21,9 @@ const WAITING = {
   recovered: null,
 } as const satisfies Readonly<Record<NonNullable<LeadStopState['reason']>, WaitWords | null>>;
 
-export const leadWaitWordsOf = ({ lead, askCount }: Params): WaitWords | null => {
+export const leadWaitWordsOf = ({ lead }: Params): WaitWords | null => {
   if (lead.stop === 'waitsForYou') {
     return WAITING[lead.reason ?? 'ask'];
-  }
-  if (lead.stop === 'resting' && askCount > 0) {
-    return WAITING.ask;
   }
   return null;
 };

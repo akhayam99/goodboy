@@ -1,6 +1,6 @@
 import type { LeadStopState } from '@goodboy/core/auto';
+import type { RunState } from '@goodboy/core/run-state';
 import type { AgentId, AutoTreeId, SessionId, TurnState } from '@goodboy/types';
-import { leadAsksOf } from '../../store/runtime/auto/asks/leadAsksOf';
 import type { WorkFilter, WorkLead } from '../../store/slices/work/state';
 import { autoTreeWordOf } from '../auto/autoTreeWordOf';
 
@@ -15,7 +15,7 @@ export type WorkRow = Readonly<{
   projectIds: ReadonlyArray<string>;
   places: WorkLead['places'];
   lead: LeadStopState;
-  askCount: number;
+  run: RunState;
   agentsRunning: number;
   spentUsd: number;
   updatedAt: number;
@@ -56,7 +56,7 @@ const workRowOf = ({ lead, rootTurns }: RowParams): WorkRow => {
     projectIds: lead.projectIds,
     places: lead.places,
     lead: word.lead,
-    askCount: leadAsksOf({ view }).length,
+    run: word.run,
     agentsRunning: view.delegations.filter(
       (delegation) =>
         delegation.generation === view.tree.generation &&
@@ -73,14 +73,13 @@ type MatchParams = {
 
 type Match = (params: MatchParams) => boolean;
 
-const isOpenLead: Match = ({ row }) => row.lead.stop !== 'finished' && row.lead.stop !== 'stopped';
+const isOpenLead: Match = ({ row }) => row.run !== 'over' && row.run !== 'stopped';
 
 const MATCHES = {
   open: isOpenLead,
-  needsYou: ({ row }) =>
-    isOpenLead({ row }) && (row.lead.stop === 'waitsForYou' || row.askCount > 0),
-  working: ({ row }) => row.lead.stop === 'working',
-  finished: ({ row }) => row.lead.stop === 'finished',
+  needsYou: ({ row }) => row.run === 'needsYou',
+  working: ({ row }) => row.run === 'running',
+  finished: ({ row }) => row.run === 'over',
 } as const satisfies Readonly<Record<WorkFilter, Match>>;
 
 type CountParams = {

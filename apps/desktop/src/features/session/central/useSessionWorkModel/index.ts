@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { useEndedRunIds } from '../../hooks/useEndedRunIds';
 import { useOpenStopMountIds } from '../../hooks/useOpenStopMountIds';
 import type { SessionWorktree } from '@goodboy/db';
-import type { Agent, Session, SessionEvent, SessionId, TurnState } from '@goodboy/types';
+import type { Agent, AgentId, Session, SessionEvent, SessionId, TurnState } from '@goodboy/types';
 import type { AgentKind } from '../../agent-kind';
 import { useSessionWorkLoads } from '../../hooks/useSessionWorkLoads';
 import {
@@ -49,6 +50,7 @@ export type SessionWorkModel = {
   readonly jobFactsByAgentId: ReadonlyMap<string, JobActivityFacts>;
   readonly autoFactsByAgentId: ReadonlyMap<string, AutoRowFacts>;
   readonly turnByAgentId: ReadonlyMap<string, TurnState>;
+  readonly endedAgentIds: ReadonlySet<AgentId>;
   readonly isLoaded: boolean;
 };
 
@@ -135,6 +137,7 @@ export const useSessionWorkModel = ({ session }: Params): SessionWorkModel => {
   );
 
   const turnByAgentId = useLiveAgentTurns({ agents });
+  const endedAgentIds = useEndedRunIds({ sessionId });
 
   const unreadAgentIds = useMemo(
     () => new Set<string>(unreadAgentsOf({ agents }).map((agent) => agent.id)),
@@ -159,6 +162,7 @@ export const useSessionWorkModel = ({ session }: Params): SessionWorkModel => {
           jobFactsByAgentId: jobActivity.factsByAgentId,
           autoFactsByAgentId,
           turnByAgentId,
+          endedAgentIds,
         }),
         entries: model.entries,
         events,
@@ -177,6 +181,7 @@ export const useSessionWorkModel = ({ session }: Params): SessionWorkModel => {
       resolveActivity,
       settledStopIds,
       turnByAgentId,
+      endedAgentIds,
     ],
   );
 
@@ -194,6 +199,7 @@ export const useSessionWorkModel = ({ session }: Params): SessionWorkModel => {
     jobFactsByAgentId: jobActivity.factsByAgentId,
     autoFactsByAgentId,
     turnByAgentId,
+    endedAgentIds,
     isLoaded: hasLoadedEvents && hasLoadedAgents,
   };
 };

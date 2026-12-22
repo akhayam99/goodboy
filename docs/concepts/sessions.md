@@ -23,10 +23,14 @@ session reads **Running** (deciding, delegating, waiting or merging, with no
 live turn), the sidebar dot, the Board card and the stage stay running between
 two hops. A tree at rest, done or stopped does not count.
 
-A list never words that agent as running, though. `agentStateOf`
-(`features/workTreeModel/agentStateOf.ts`) is the one table from an agent's
-status, turn and open questions to its phase, word, node and dot, read by the
-Runs grid, the Runs page count, the Running card and the Agents tree.
+A list never words that agent as running, though. `runStateOf`
+(`packages/core/src/run-state/`) is the one table from a run's status, live
+turn, open asks, close and replacement to one of five states: queued, running,
+needs you, stopped and over. `agentStateOf` and `autoTreeWordOf` word it for the
+Runs grid, the Runs page count, the Running card, the Agents tree and the phone,
+and `sessionStateOf` takes the worst state of a session's runs. A run that failed
+or was stopped is over once a later try replaced it, or, for a stop by the app,
+once its session settled. No row, count or dot compares a status itself.
 
 - A blocked turn is **Needs permission**: a waiting phase, an amber node without
   motion, counted in "N sessions need you" and sorted ahead of what runs. The

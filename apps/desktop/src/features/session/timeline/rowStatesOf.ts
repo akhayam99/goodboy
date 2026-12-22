@@ -32,18 +32,21 @@ const NO_RESOLVE_FACTS: ReadonlyMap<string, ResolveActivityFacts> = new Map();
 const NO_JOB_FACTS: ReadonlyMap<string, JobActivityFacts> = new Map();
 const NO_AUTO_FACTS: ReadonlyMap<string, AutoRowFacts> = new Map();
 const NO_TURNS: ReadonlyMap<string, TurnState> = new Map();
+const NO_ENDED: ReadonlySet<string> = new Set();
 const NO_OPEN_QUESTIONS: ReadonlyArray<OpenQuestion> = [];
 
 type AgentRowStateParams = {
   readonly entry: TimelineAgentEntry;
   readonly questionRowIds?: ReadonlySet<string>;
   readonly turn?: TurnState | null;
+  readonly isEnded?: boolean;
 };
 
 export const agentRowStateOf = ({
   entry,
   questionRowIds = NO_QUESTION_ROWS,
   turn = null,
+  isEnded = false,
 }: AgentRowStateParams): RowState => {
   const state = agentStateOf({
     agent: entry.agent,
@@ -52,6 +55,7 @@ export const agentRowStateOf = ({
       ? NO_OPEN_QUESTIONS
       : entry.openQuestions,
     isMissingArtifact: entry.isMissingArtifact,
+    isEnded,
   }).row;
   const isAskedOnItsQuestionRow =
     state.ask?.kind === 'answer' &&
@@ -112,6 +116,7 @@ type FactsContext = {
   readonly jobFactsByAgentId: ReadonlyMap<string, JobActivityFacts>;
   readonly autoFactsByAgentId: ReadonlyMap<string, AutoRowFacts>;
   readonly turnByAgentId: ReadonlyMap<string, TurnState>;
+  readonly endedAgentIds: ReadonlySet<string>;
 };
 
 type EntryStateParams = {
@@ -129,6 +134,7 @@ const entryRowStateOf = ({
     entry,
     questionRowIds: context.questionRowIds,
     turn: context.turnByAgentId.get(entry.agent.id) ?? null,
+    isEnded: context.endedAgentIds.has(entry.agent.id),
   });
   const isSkippedUnderClosed = isParentClosed && resolved.phase === 'queued';
   return {
@@ -327,6 +333,7 @@ type Params = {
   readonly jobFactsByAgentId?: ReadonlyMap<string, JobActivityFacts>;
   readonly autoFactsByAgentId?: ReadonlyMap<string, AutoRowFacts>;
   readonly turnByAgentId?: ReadonlyMap<string, TurnState>;
+  readonly endedAgentIds?: ReadonlySet<string>;
   readonly shouldShowQuestions?: boolean;
 };
 
@@ -336,6 +343,7 @@ export const rowStatesOf = ({
   jobFactsByAgentId = NO_JOB_FACTS,
   autoFactsByAgentId = NO_AUTO_FACTS,
   turnByAgentId = NO_TURNS,
+  endedAgentIds = NO_ENDED,
   shouldShowQuestions = true,
 }: Params): ReadonlyArray<EntryRowState> => {
   const questionRowIds = shouldShowQuestions
@@ -355,6 +363,7 @@ export const rowStatesOf = ({
     jobFactsByAgentId,
     autoFactsByAgentId,
     turnByAgentId,
+    endedAgentIds,
   };
   const chainRootIds = new Set(
     entries.flatMap((entry) => (entry.kind === 'agent' && entry.chain != null ? [entry.id] : [])),

@@ -348,7 +348,7 @@ describe('sessionRunsOf auto dot', () => {
 
     words.isRenamed = true;
 
-    expect(before).toEqual(['failed', 'running', 'done', 'stopped', 'idle']);
+    expect(before).toEqual(['failed', 'running', 'done', 'stopped', 'done']);
     expect(dotsOf()).toEqual(before);
   });
 });

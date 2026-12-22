@@ -54,20 +54,27 @@ composer tray, with its own Edit and Remove.
 
 ## Lead state words
 
-A Lead reads a word of the shared table (`NAMES`): **Running**, **Needs you**,
-**Idle**, **Stopped**, **Done**, and **Needs approval** when its plan waits.
+A Lead reads one word of the shared table (`NAMES`): **Running**, **Needs you**,
+**Stopped** or **Done**, and **Needs approval** when its plan waits. A Lead has
+no **Idle** word: one at rest with nothing open reads **Done**, at every level.
+A message to it reopens it.
 
 1. `leadStopOf` (`packages/core/src/auto/leadStopOf.ts`) picks only the stop and
-   its reason, from the phase, the Lead's own turn, a waiting plan, a project ask
-   and the limit. Core never imports `NAMES`.
-2. `leadStopWordOf` (`features/session/leadStopWordOf.ts`) is the one desktop
-   function that turns it into a word.
-3. `autoTreeWordOf` calls both for every reader: `LeadHeaderWord`,
-   `sessionRunsOf`.
+   its reason, from the phase, the Lead's own turn, a live child, a waiting plan,
+   a project ask, an open ask and the limit. Core never imports `NAMES`.
+2. `runStateOf` (`packages/core/src/run-state/`) turns the stop into one of five
+   run states: queued, running, needs you, stopped and over. A stopped Lead is
+   over once a later run replaced it. `sessionStateOf` is the worst state of the
+   runs of a session.
+3. `leadStopWordOf` (`features/session/leadStopWordOf.ts`) is the one desktop
+   function that turns the stop into a word.
+4. `autoTreeWordOf` calls all three for every reader: `LeadHeaderWord`,
+   `sessionRunsOf`, `workRowsOf`, `boardInputsOf`, the glance and the phone.
 
 An ask, the limit and a failed turn are the reason beside **Needs you**; Stopping
 reads **Stopped** with reason `stopping`. `leadStopReaders.test.tsx` checks every
-word in every reader.
+word in every reader, and `runStateReaders.test.ts` walks every reader over one
+table of runs.
 
 ## The workspace read
 

@@ -160,7 +160,7 @@ describe('autoGlanceOf', () => {
       sentence: 'Stopped by you. What they wrote is kept.',
     });
     expect(glanceOf('finished')).toMatchObject({ state: 'done', word: 'Done' });
-    expect(glanceOf('done')).toMatchObject({ state: 'idle', word: 'Idle' });
+    expect(glanceOf('done')).toMatchObject({ state: 'done', word: 'Done' });
   });
 
   it('counts settled steps when done', () => {

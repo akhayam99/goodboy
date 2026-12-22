@@ -102,7 +102,9 @@ export const stageInfoOf = (
   const standing = failureStandingOf({
     agents,
     delegations: replacedDelegationsOf({ views: state.autoTreeViews?.[sessionId] ?? [] }),
-    settledAt: agents.some((agent) => agent.status === 'failed') ? settleOf().settledAt : null,
+    settledAt: agents.some((agent) => agent.status === 'failed' || agent.status === 'stopped')
+      ? settleOf().settledAt
+      : null,
   });
   const waits = attentionWaitsOf({
     state,

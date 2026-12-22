@@ -1,5 +1,4 @@
 import type { Agent, Session, SessionAttentionReason } from '@goodboy/types';
-import { leadAsksOf } from '../../../../store/runtime/auto/asks/leadAsksOf';
 import type { AppState } from '../../../../store/types';
 import { autoFailedRootsOf } from '../../../../store/slices/session-view/autoRoots/autoFailedRootsOf';
 import { autoLimitRootsOf } from '../../../../store/slices/session-view/autoRoots/autoLimitRootsOf';
@@ -54,7 +53,7 @@ const leadRunsOf = ({ state, session, roots, fallback }: RootsParams): ReadonlyA
     const wait =
       view.hold != null && lead.stop === 'waitsForYou'
         ? holdWaitWords({ suggestion: view.hold.suggestion })
-        : leadWaitWordsOf({ lead, askCount: leadAsksOf({ view }).length });
+        : leadWaitWordsOf({ lead });
     const title = autoRunTitleOf({ state, sessionId: session.id, agentId: root.id });
     return title === null
       ? []

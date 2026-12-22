@@ -19,6 +19,7 @@ import { clearSendSequences } from '../actions/sendSequence';
 import { decisionOfMove } from './decisionOfMove';
 import { runsFieldsOf } from './runsFieldsOf';
 import type { WorkspaceScope } from './workspaceScope';
+import { aTree, aView } from '../../auto/testing/autoViewFixtures';
 
 const AT = '2026-11-25T10:00:00.000Z';
 
@@ -61,7 +62,8 @@ const scopeOf = (): WorkspaceScope =>
       trees: {
         [SESSION]: [
           {
-            tree: { id: 'tree-1', rootAgentId: LEAD },
+            ...aView({ phase: 'waiting' }),
+            tree: { ...aTree({ phase: 'waiting' }), id: 'tree-1', rootAgentId: LEAD },
             delegations: [],
             hiddenChildIds: [],
             level: 3,

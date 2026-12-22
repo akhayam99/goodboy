@@ -164,6 +164,11 @@ A count, a total or a label on screen comes from one function. A second
 computation drifts. A write path and its read path get one round-trip test:
 write through the action, read through the selector the screen uses, compare.
 
+The state of a run is one case. A dot, a word, a group or a count reads
+`runStateOf` (`packages/core/src/run-state/`) through `agentStateOf` or
+`autoTreeWordOf`, and never compares `status`, a tree phase or the stored session
+word itself. `runStateReaders.test.ts` walks every reader over one table.
+
 ## 7. Derived facts are kept per session
 
 A session's stage and its "needs you" reasons are derived once, by

@@ -40,7 +40,7 @@ const rowOf = ({
   projectIds,
   places,
   lead: { stop, reason: null },
-  askCount: 0,
+  run: 'over',
   agentsRunning: 0,
   spentUsd: 0,
   updatedAt,

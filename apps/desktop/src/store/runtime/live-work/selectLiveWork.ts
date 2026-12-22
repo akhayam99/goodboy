@@ -3,14 +3,12 @@ import {
   isTurnStateLive,
   isTurnStatePermissionBlocked,
 } from '../../../features/session/agent-lifecycle';
-import { autoTreeWordOf } from '../../../features/auto/autoTreeWordOf';
-import { liveAutoViewsOf } from '../../../features/auto/liveAutoViewsOf';
 import type { AppState } from '../../types';
 import type { AutoViewState } from '../../slices/auto-view/state';
-import { runningAgentCountOf } from './runningAgentCountOf';
+import { sessionRunStatesOf } from './sessionRunStatesOf';
 
 export type LiveWorkState = Pick<AppState, 'sessions' | 'sessionPhaseRuns' | 'agentTurnState'> &
-  Partial<Pick<AutoViewState, 'autoTreeViews'>>;
+  Partial<Pick<AppState, 'sessionOpenQuestions'> & Pick<AutoViewState, 'autoTreeViews'>>;
 
 export type SessionLiveWork = Readonly<{
   isRunning: boolean;
@@ -24,7 +22,10 @@ export type LiveWork = Readonly<{
 }>;
 
 type SessionParams = {
-  readonly state: Pick<LiveWorkState, 'sessionPhaseRuns' | 'agentTurnState' | 'autoTreeViews'>;
+  readonly state: Pick<
+    LiveWorkState,
+    'sessionPhaseRuns' | 'agentTurnState' | 'autoTreeViews' | 'sessionOpenQuestions'
+  >;
   readonly session: Session;
 };
 
@@ -32,26 +33,18 @@ type LiveWorkParams = {
   readonly state: LiveWorkState;
 };
 
-const hasLiveLeadOf = ({ state, session }: SessionParams): boolean => {
-  const views = liveAutoViewsOf({
-    views: state.autoTreeViews?.[session.id] ?? [],
-    agents: state.sessionPhaseRuns[session.id] ?? [],
-  });
-  return views.some(
-    (view) =>
-      autoTreeWordOf({ view, rootTurn: state.agentTurnState[view.tree.rootAgentId] ?? null })
-        .isLive,
-  );
-};
+const isStoredRunning = ({ session }: Pick<SessionParams, 'session'>): boolean =>
+  session.state.kind === 'running' || session.state.kind === 'starting';
 
 export const liveWorkOfSession = ({ state, session }: SessionParams): SessionLiveWork => {
-  const runs = state.sessionPhaseRuns[session.id] ?? [];
+  const runs = state.sessionPhaseRuns[session.id];
+  if (runs === undefined) {
+    return { isRunning: isStoredRunning({ session }), isBlocked: false };
+  }
   return {
-    isRunning:
-      session.state.kind === 'running' ||
-      session.state.kind === 'starting' ||
-      runningAgentCountOf({ state, sessionId: session.id }) > 0 ||
-      hasLiveLeadOf({ state, session }),
+    isRunning: sessionRunStatesOf({ state, sessionId: session.id }).some(
+      (entry) => entry.run === 'running',
+    ),
     isBlocked: runs.some((run) =>
       isTurnStatePermissionBlocked({ turnState: state.agentTurnState[run.id] }),
     ),

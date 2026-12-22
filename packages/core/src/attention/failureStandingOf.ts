@@ -95,6 +95,18 @@ export const failureStandingOf = ({
     }
     failures.push({ agentId: failed.id, failedAt });
   }
+  for (const stopped of rows.filter(
+    (agent) => agent.status === 'stopped' && agent.stoppedBy === 'app',
+  )) {
+    const stoppedAt = msOf({ value: stopped.stoppedAt }) ?? completedAtOf({ agent: stopped });
+    const isOver =
+      replaced.has(stopped.id) ||
+      isSlotRerun({ failed: stopped, agents: rows }) ||
+      (stoppedAt !== null && isFailureSettled({ at: stoppedAt, settledAt }));
+    if (isOver) {
+      ended.add(stopped.id);
+    }
+  }
   const known = failures.flatMap((failure) =>
     failure.failedAt === null ? [] : [failure.failedAt],
   );

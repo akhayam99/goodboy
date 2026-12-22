@@ -1,9 +1,10 @@
+import { runStateOf, type RunState } from '@goodboy/core/run-state';
 import type { Agent, AgentStatus, OpenQuestion, TurnState } from '@goodboy/types';
 import type { DotState } from '@goodboy/ui';
 import { NAMES } from '../../shared/utils/names';
 import { isAgentClosedByUser, isTurnStatePermissionBlocked } from '../session/agent-lifecycle';
 import { describeAgentStatus } from '../session/agent-status';
-import { resolveAgentRowState, type RowState } from './rowState';
+import { DONE_ROW_STATE, resolveAgentRowState, type RowState } from './rowState';
 import { NOT_FINISHED, rowStateNode, type RowNode } from './rowStateCopy';
 
 export type AgentState = Readonly<{
@@ -13,6 +14,7 @@ export type AgentState = Readonly<{
   node: RowNode;
   dot: DotState;
   isFinished: boolean;
+  run: RunState;
 }>;
 
 type Params = {
@@ -20,6 +22,7 @@ type Params = {
   readonly turn: TurnState | null | undefined;
   readonly openQuestions: ReadonlyArray<OpenQuestion>;
   readonly isMissingArtifact?: boolean;
+  readonly isEnded?: boolean;
 };
 
 type StatusParams = {
@@ -64,49 +67,38 @@ const withPermissionOf = ({ row, turn }: RowParams): RowState => {
   return NEEDS_PERMISSION_ROW;
 };
 
-type DotParams = {
+type FaceParams = {
+  readonly run: RunState;
   readonly row: RowState;
   readonly status: AgentStatus;
   readonly isClosed: boolean;
 };
 
-const dotOf = ({ row, status, isClosed }: DotParams): DotState => {
-  if (isClosed) {
-    return status === 'completed' ? 'done' : 'stopped';
-  }
-  if (row.reason?.kind === 'question' || row.reason?.kind === 'needsApproval') {
-    return 'needsYou';
-  }
-  switch (status) {
+const dotOf = ({ run, row, status, isClosed }: FaceParams): DotState => {
+  switch (run) {
+    case 'over':
+      return status === 'skipped' || (isClosed && status !== 'completed') ? 'stopped' : 'done';
     case 'running':
       return 'running';
-    case 'completed':
-      return 'done';
-    case 'failed':
-      return 'failed';
-    case 'blocked':
-      return 'needsYou';
-    case 'stopped':
-    case 'skipped':
-      return 'stopped';
-    case 'pending':
+    case 'queued':
       return 'idle';
+    case 'stopped':
+      return 'stopped';
+    case 'needsYou':
+      return status === 'failed' && row.reason?.kind === 'failed' ? 'failed' : 'needsYou';
     default: {
-      const unreachable: never = status;
+      const unreachable: never = run;
       return unreachable;
     }
   }
 };
 
-type WordParams = {
-  readonly row: RowState;
-  readonly status: AgentStatus;
-  readonly isClosed: boolean;
-};
-
-const wordOf = ({ row, status, isClosed }: WordParams): string => {
+const wordOf = ({ run, row, status, isClosed }: FaceParams): string => {
   if (isClosed) {
     return describeAgentStatus({ status }).label;
+  }
+  if (run === 'over' && status !== 'skipped') {
+    return NAMES.done;
   }
   if (row.reason?.kind === 'question') {
     return NAMES.needsYou;
@@ -114,7 +106,7 @@ const wordOf = ({ row, status, isClosed }: WordParams): string => {
   if (row.reason?.kind === 'needsApproval') {
     return NEEDS_PERMISSION_WORD;
   }
-  if (status === 'stopped') {
+  if (run === 'stopped') {
     return row.reason?.kind === 'agentStopped' && row.reason.isCutStep === true
       ? NOT_FINISHED
       : NAMES.stopped;
@@ -127,6 +119,7 @@ export const agentStateOf = ({
   turn,
   openQuestions,
   isMissingArtifact = false,
+  isEnded = false,
 }: Params): AgentState => {
   const status = effectiveAgentStatusOf({ agent, turn });
   const liveAgent = status === agent.status ? agent : { ...agent, status };
@@ -137,14 +130,25 @@ export const agentStateOf = ({
     question: oldestOf({ questions: openQuestions }),
     isMissingArtifact,
   });
-  const row = withPermissionOf({ row: resolved, turn });
-  const isFinished = isClosed || row.phase === 'done' || row.phase === 'skipped';
+  const asked = withPermissionOf({ row: resolved, turn });
+  const run = runStateOf({
+    status,
+    isLive: turn?.kind === 'running',
+    isAsking: asked.reason?.kind === 'question' || asked.reason?.kind === 'needsApproval',
+    isClosed,
+    isEnded,
+    lead: null,
+  });
+  const isReplaced =
+    run === 'over' && !isClosed && asked.phase !== 'done' && asked.phase !== 'skipped';
+  const row = isReplaced ? DONE_ROW_STATE : asked;
   return {
     row,
     status,
-    word: wordOf({ row, status, isClosed }),
+    word: wordOf({ run, row, status, isClosed }),
     node: rowStateNode({ state: row }),
-    dot: dotOf({ row, status, isClosed }),
-    isFinished,
+    dot: dotOf({ run, row, status, isClosed }),
+    isFinished: run === 'over',
+    run,
   };
 };
