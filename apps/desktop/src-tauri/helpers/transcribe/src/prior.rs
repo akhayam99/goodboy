@@ -16,7 +16,9 @@ impl Prior {
 
     pub fn settle(&mut self, heard: &str, is_confident: bool) {
         let Some(current) = self.language.as_deref() else {
-            self.language = Some(heard.to_string());
+            if is_confident {
+                self.language = Some(heard.to_string());
+            }
             return;
         };
         if current == heard {
@@ -55,10 +57,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_first_phrase_sets_the_prior() {
+    fn the_first_sure_phrase_sets_the_prior() {
         let mut prior = Prior::default();
         assert_eq!(prior.language(), None);
-        prior.settle("it", false);
+        prior.settle("it", true);
+        assert_eq!(prior.language(), Some("it"));
+    }
+
+    #[test]
+    fn an_unsure_first_phrase_leaves_the_prior_empty() {
+        let mut prior = Prior::default();
+        prior.settle("es", false);
+        assert_eq!(prior.language(), None);
+        prior.settle("it", true);
         assert_eq!(prior.language(), Some("it"));
     }
 
