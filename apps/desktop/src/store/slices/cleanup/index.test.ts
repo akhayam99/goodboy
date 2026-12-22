@@ -587,7 +587,9 @@ describe('a mounted folder under one reservation', () => {
             order.push('rival');
           },
         });
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        for (let turn = 0; turn < 25; turn += 1) {
+          await Promise.resolve();
+        }
         order.push('copied');
         return { kind: 'trashed', receipt: RECEIPT };
       },
