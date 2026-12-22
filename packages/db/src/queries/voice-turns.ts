@@ -135,6 +135,7 @@ const historyStepOf = ({ value }: ValueParams): VoiceHistoryStep | null => {
     inverse: inverseOf({ value: record.inverse }),
     ...(typeof record.restoredText === 'string' ? { restoredText: record.restoredText } : {}),
     ...(typeof record.keptNoun === 'string' ? { keptNoun: record.keptNoun } : {}),
+    ...(typeof record.askedText === 'string' ? { askedText: record.askedText } : {}),
   };
 };
 

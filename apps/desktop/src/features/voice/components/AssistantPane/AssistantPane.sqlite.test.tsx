@@ -138,8 +138,8 @@ const typeAndSend = ({ text }: { readonly text: string }): void => {
   fireEvent.keyDown(field(), { key: 'Enter' });
 };
 
-const pinned = (): HTMLElement | null =>
-  document.querySelector<HTMLElement>('[data-voice-card="pinned"]');
+const asked = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>('[data-voice-card="message"]');
 
 describe('the Goodboy pane in the dock', () => {
   it('teaches what works by area, and a click fills the composer and runs nothing', () => {
@@ -223,7 +223,7 @@ describe('the Goodboy pane in the dock', () => {
     );
   });
 
-  it('pins a confirm above the composer and Enter runs the step', async () => {
+  it('asks a confirm in the thread with one filled button, and Enter runs the step', async () => {
     const kit = voiceTestKit({ store });
     await store.getState().startPlan({
       utterance: 'send it',
@@ -232,19 +232,68 @@ describe('the Goodboy pane in the dock', () => {
     });
     render(<AssistantPane onClose={() => undefined} />);
 
-    const block = required({ value: pinned(), name: 'the pinned block' });
-    within(block).getByText('Step 1 waits for your yes');
-    const composer = screen.getByTestId('assistant-composer');
-    expect(block.compareDocumentPosition(composer) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    const block = required({ value: asked(), name: 'the confirm message' });
+    expect(block.closest('[data-testid="ask-thread"]')).not.toBeNull();
+    expect(screen.queryByText('Step 1 waits for your yes')).toBeNull();
+    const sentence = required({
+      value: block.querySelector('p')?.textContent ?? null,
+      name: 'the question',
+    });
+    within(block).getByRole('button', { name: NAMES.cancelVoiceSteps });
+    expect(within(block).getAllByRole('button')).toHaveLength(2);
     expect(kit.log).toEqual([]);
 
     fireEvent.keyDown(window, { key: 'Enter', code: 'Enter' });
 
     await waitFor(() => expect(kit.log).toEqual([`send:${B.id}`]));
-    await waitFor(() => expect(pinned()).toBeNull());
+    await waitFor(() => expect(asked()).toBeNull());
+    expect(document.querySelector('[data-assistant-asked]')?.textContent).toBe(sentence);
   });
 
-  it('keeps a due watch behind the pinned confirm, says so, and runs it after the yes', async () => {
+  it('runs the step from a click on its button and keeps the sentence without buttons', async () => {
+    const kit = voiceTestKit({ store });
+    await store.getState().startPlan({
+      utterance: 'send it',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+    const block = required({ value: asked(), name: 'the confirm message' });
+    const sentence = block.querySelector('p')?.textContent ?? '';
+    const [filled] = within(block).getAllByRole('button');
+
+    fireEvent.click(required({ value: filled ?? null, name: 'the filled button' }));
+
+    await waitFor(() => expect(kit.log).toEqual([`send:${B.id}`]));
+    await waitFor(() => expect(asked()).toBeNull());
+    const kept = required({
+      value: document.querySelector<HTMLElement>('[data-assistant-asked]'),
+      name: 'the kept sentence',
+    });
+    expect(kept.textContent).toBe(sentence);
+    expect(within(kept).queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('keeps the sentence after Cancel, with no buttons and nothing run', async () => {
+    const kit = voiceTestKit({ store });
+    await store.getState().startPlan({
+      utterance: 'send it',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+    const sentence = asked()?.querySelector('p')?.textContent ?? '';
+
+    fireEvent.click(screen.getByRole('button', { name: NAMES.cancelVoiceSteps }));
+
+    await waitFor(() => expect(asked()).toBeNull());
+    expect(kit.log).toEqual([]);
+    expect(document.querySelector('[data-assistant-asked]')?.textContent).toBe(sentence);
+    expect(sentence).not.toBe('');
+    expect(screen.queryByRole('button', { name: NAMES.cancelVoiceSteps })).toBeNull();
+  });
+
+  it('keeps a due watch behind the confirm, says so, and runs it after the yes', async () => {
     await storySqlite().execute(
       `INSERT INTO voice_turns (id, workspace_id, origin, source, said, languages, place, status, outcome, is_tainted, steps, items, created_at, updated_at)
        VALUES ('turn-earlier', ?, 'user', 'typed', 'earlier', '[]', '{"label":"","refs":[]}', 'done', 'done', 0, '[]', '[]', 1, 1)`,
@@ -274,7 +323,7 @@ describe('the Goodboy pane in the dock', () => {
     });
     render(<AssistantPane onClose={() => undefined} />);
 
-    within(required({ value: pinned(), name: 'the pinned block' })).getByText('1 more waiting');
+    within(required({ value: asked(), name: 'the message' })).getByText('1 more waiting');
     const held = await checkVoiceWatches({ get: store.getState })({
       ports: kit.ports,
       now: Date.now(),
@@ -284,7 +333,7 @@ describe('the Goodboy pane in the dock', () => {
 
     fireEvent.keyDown(window, { key: 'Enter', code: 'Enter' });
     await waitFor(() => expect(kit.log).toEqual([`send:${B.id}`]));
-    await waitFor(() => expect(pinned()).toBeNull());
+    await waitFor(() => expect(asked()).toBeNull());
 
     const lines = await checkVoiceWatches({ get: store.getState })({
       ports: kit.ports,
@@ -322,7 +371,7 @@ describe('the Goodboy pane in the dock', () => {
     expect(store.getState().voicePlan?.status).toBe('needs');
   });
 
-  it('cancels the pinned confirm with Esc and skips the rest', async () => {
+  it('cancels the confirm with Esc and skips the rest', async () => {
     const kit = voiceTestKit({ store });
     await store.getState().startPlan({
       utterance: 'send then mark',
@@ -338,7 +387,7 @@ describe('the Goodboy pane in the dock', () => {
 
     await waitFor(() => expect(store.getState().voicePlan?.status).toBe('cancelled'));
     expect(kit.log).toEqual([]);
-    await waitFor(() => expect(pinned()).toBeNull());
+    await waitFor(() => expect(asked()).toBeNull());
   });
 
   it('picks an option with the number key, keeps the pick with a check, and runs it', async () => {
@@ -355,7 +404,7 @@ describe('the Goodboy pane in the dock', () => {
       ],
     });
     render(<AssistantPane onClose={() => undefined} />);
-    const block = required({ value: pinned(), name: 'the pinned block' });
+    const block = required({ value: asked(), name: 'the message' });
     within(block).getByRole('option', { name: /switch to light theme/ });
 
     fireEvent.keyDown(window, { key: '2', code: 'Digit2' });
@@ -365,10 +414,10 @@ describe('the Goodboy pane in the dock', () => {
       const picked = store.getState().voiceTurns['turn-choice']?.items[0];
       expect(picked?.kind === 'choice' ? picked.picked : null).toBe(1);
     });
-    await waitFor(() => expect(pinned()).toBeNull());
+    await waitFor(() => expect(asked()).toBeNull());
   });
 
-  it('asks an open question once, above the box, and keeps it in the thread once picked', () => {
+  it('asks an open question once, in the thread, and keeps it in the thread once picked', () => {
     const question = {
       kind: 'choice',
       question: 'Which theme?',
@@ -379,15 +428,15 @@ describe('the Goodboy pane in the dock', () => {
     render(<AssistantPane onClose={() => undefined} />);
 
     expect(screen.getAllByText('Which theme?')).toHaveLength(1);
-    within(required({ value: pinned(), name: 'the pinned block' })).getByText('Which theme?');
+    within(required({ value: asked(), name: 'the message' })).getByText('Which theme?');
 
     act(() => seedTurn({ id: 'turn-newer', said: 'altro', items: [{ kind: 'end', text: 'Ok' }] }));
 
-    expect(pinned()).toBeNull();
+    expect(asked()).toBeNull();
     screen.getByText('Which theme?');
   });
 
-  it('pins only the open question of the workspace on screen, and its number key too', () => {
+  it('shows only the open question of the workspace on screen, and its number key too', () => {
     const pickTurnChoice = vi.fn(async () => true);
     const other = brandId<WorkspaceId>({ value: 'workspace-northwind' });
     store.setState({ pickTurnChoice });
@@ -406,13 +455,13 @@ describe('the Goodboy pane in the dock', () => {
     });
     render(<AssistantPane onClose={() => undefined} />);
 
-    expect(pinned()).toBeNull();
+    expect(asked()).toBeNull();
     fireEvent.keyDown(window, { key: '1', code: 'Digit1' });
     expect(pickTurnChoice).not.toHaveBeenCalled();
 
     act(() => store.setState({ currentSessionId: null, currentWorkspaceId: other }));
 
-    within(required({ value: pinned(), name: 'the pinned block' })).getByText(
+    within(required({ value: asked(), name: 'the message' })).getByText(
       'Which session of Northwind?',
     );
     fireEvent.keyDown(window, { key: '1', code: 'Digit1' });
@@ -428,7 +477,7 @@ describe('the Goodboy pane in the dock', () => {
       workspaceId: A.workspaceId,
     });
     render(<AssistantPane onClose={() => undefined} />);
-    expect(pinned()).not.toBeNull();
+    expect(asked()).not.toBeNull();
 
     act(() =>
       store.setState({
@@ -437,7 +486,7 @@ describe('the Goodboy pane in the dock', () => {
       }),
     );
 
-    expect(pinned()).toBeNull();
+    expect(asked()).toBeNull();
     const verdict = await store
       .getState()
       .runControl({ control: { kind: 'confirm', index: null }, said: 'yes', ports: kit.ports });

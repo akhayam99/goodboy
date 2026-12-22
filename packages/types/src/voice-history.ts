@@ -34,4 +34,5 @@ export type VoiceHistoryStep = {
   readonly inverse: VoiceHistoryInverse | null;
   readonly restoredText?: string;
   readonly keptNoun?: string;
+  readonly askedText?: string;
 };

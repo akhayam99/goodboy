@@ -23,11 +23,11 @@ type Props = {
 export const TurnItems = ({ turn, ports }: Props) => {
   const items = turnItemsOf({ turn });
   const groups = turnItemGroupsOf({ items });
-  const isChoicePinned = useAppStore(
+  const isChoiceOpen = useAppStore(
     (state) =>
       openChoiceTurnIdOf({ state }) === turn.id && planHereOf({ state })?.status !== 'needs',
   );
-  const pinnedChoice = isChoicePinned ? (openChoiceOf({ items })?.choice ?? null) : null;
+  const openChoice = isChoiceOpen ? (openChoiceOf({ items })?.choice ?? null) : null;
   const handoff = askHandoffOf({ turn });
   const hasGivenUp = useAppStore(
     (state) => state.voiceLoop?.id === turn.id && state.voiceLoop.status === 'failed',
@@ -64,7 +64,15 @@ export const TurnItems = ({ turn, ports }: Props) => {
         }
         const { item } = group;
         if (item.kind === 'choice') {
-          return item === pinnedChoice ? null : <ChoiceItem key={index} choice={item} />;
+          return (
+            <ChoiceItem
+              key={index}
+              choice={item}
+              turnId={turn.id}
+              isOpen={item === openChoice}
+              ports={ports}
+            />
+          );
         }
         if (item.kind === 'answer') {
           return <AssistantAnswer key={index} answer={item} />;

@@ -8,8 +8,12 @@ import { actionViewOf } from '../../actionViewOf';
 import { canRepeatTurnOf } from '../../canRepeatTurnOf';
 import { CONFIRM_EXPIRED } from '../../confirmExpired';
 import { doneTextOf } from '../../doneTextOf';
+import { useStepAsk } from '../../hooks/useStepAsk';
 import { stepTargetOf } from '../../stepTargetOf';
 import { ActionGlyph } from './ActionGlyph';
+import { AskedSentence } from './AskedSentence';
+import { ClarifyMessage } from './ClarifyMessage';
+import { ConfirmMessage } from './ConfirmMessage';
 
 type Props = {
   readonly turnId: string;
@@ -28,6 +32,7 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
     const isLiveFailure = state.voicePlan?.id === turnId && state.voicePlan.status === 'failed';
     return isLiveFailure || (turn !== undefined && canRepeatTurnOf({ entry: turn }));
   });
+  const { pending, asked } = useStepAsk({ turnId, stepIndex });
   const commandId = live?.commandId ?? stored?.commandId;
   const command = ports.commands.find((candidate) => candidate.id === commandId);
   const target = useMemo(
@@ -38,6 +43,20 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
     [live, command],
   );
   const view = actionViewOf({ live, stored, command, target });
+  if (pending?.kind === 'confirm' && commandId !== undefined) {
+    return (
+      <ConfirmMessage
+        planId={turnId}
+        stepIndex={stepIndex}
+        commandId={commandId}
+        confirm={pending}
+        ports={ports}
+      />
+    );
+  }
+  if (pending?.kind === 'clarify') {
+    return <ClarifyMessage planId={turnId} stepIndex={stepIndex} clarify={pending} ports={ports} />;
+  }
   if (view === null) {
     return null;
   }
@@ -88,7 +107,7 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
       : view.text;
   const reason =
     view.status === 'failed' || view.status === 'skipped' || isExpired ? view.meta : null;
-  return (
+  const line = (
     <li data-voice-step={view.status} className="flex min-w-0 items-start gap-tight">
       <ActionGlyph status={view.status} />
       <span className="flex min-w-0 flex-1 flex-col">
@@ -99,5 +118,13 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
       </span>
       {retry ?? undo}
     </li>
+  );
+  return asked === null ? (
+    line
+  ) : (
+    <>
+      <AskedSentence text={asked} />
+      {line}
+    </>
   );
 };
