@@ -3,7 +3,7 @@ import { dockSuppressNextClick } from '../../dockSuppressNextClick';
 import { dragPointIsOutside } from '../../dragPointIsOutside';
 import { registerEscapeLayer } from '../../escape';
 import { onDragCancel } from '../../onDragCancel';
-import { SPLIT_DRAG_ATTRIBUTE } from '../../splitDragAttribute';
+import { splitDragMove } from '../../splitDragMove';
 import { dropLiveStore } from '../../dropRoom/dropLiveStore';
 import { dropMeasuredAtRest } from '../../dropRoom/dropRoomRest';
 import { paneDragStore } from '../paneDragStore';
@@ -59,7 +59,6 @@ type ShowParams = PointParams & {
 };
 
 const DRAG_THRESHOLD_PX = 4;
-const DRAG_AXIS = 'move';
 
 type SettleParams = {
   readonly isDone: boolean;
@@ -116,7 +115,7 @@ export const usePaneDrag = (): PaneDrag => {
       frameRef.current = null;
     }
     if (pressRef.current?.isActive === true) {
-      document.body.removeAttribute(SPLIT_DRAG_ATTRIBUTE);
+      splitDragMove.end();
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
     }
@@ -307,7 +306,7 @@ export const usePaneDrag = (): PaneDrag => {
                     }),
             };
             pressRef.current = active;
-            document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
+            splitDragMove.begin();
             document.body.style.cursor = 'grabbing';
             document.body.style.userSelect = 'none';
             escapeRef.current = registerEscapeLayer(finish);
@@ -395,7 +394,7 @@ export const usePaneDrag = (): PaneDrag => {
       restoreRef.current = element;
       const controller = new AbortController();
       controllerRef.current = controller;
-      document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
+      splitDragMove.begin();
       escapeRef.current = registerEscapeLayer(finish);
       window.addEventListener('resize', scheduleRefreeze, { signal: controller.signal });
       const unsubscribe = target.subscribe?.({ listener: scheduleRefreeze });

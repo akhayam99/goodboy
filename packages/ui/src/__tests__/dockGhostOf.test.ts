@@ -25,6 +25,9 @@ const boxesOf = ({ layout, folded = {} }: BoxesParams): ReadonlyArray<DockGridCo
     })),
   }));
 
+const originOf = ({ count }: { readonly count: number }): number =>
+  DOCK.x + DOCK.width - (count * 400 + (count - 1) * DRAWER_GUTTER);
+
 const TODAY: DockLayout = { columns: [['terminal'], ['browser'], ['monitoring']], groups: {} };
 
 const PANES = [
@@ -57,7 +60,9 @@ describe('the ghost of the landing slot', () => {
           (key) => key === 'terminal' || zone.layout.groups[key]?.includes('terminal') === true,
         ),
       );
-      expect(ghost.rect?.x).toBe(DOCK.x + column * (400 + DRAWER_GUTTER));
+      expect(ghost.rect?.x).toBe(
+        originOf({ count: zone.layout.columns.length }) + column * (400 + DRAWER_GUTTER),
+      );
       expect(ghost.rect?.width).toBe(400);
     });
   });
@@ -115,7 +120,7 @@ describe('the ghost of the landing slot', () => {
       groups: layout.groups,
     });
 
-    expect(ghost.rect?.x).toBe(DOCK.x + 400 + DRAWER_GUTTER);
+    expect(ghost.rect?.x).toBe(originOf({ count: 2 }) + 400 + DRAWER_GUTTER);
   });
 
   it('does not count the tabs a cell holds by choice as folds', () => {
@@ -208,7 +213,7 @@ describe('the ghost of the landing slot', () => {
       key: 'terminal',
       groups: merge?.layout.groups ?? {},
     });
-    expect(ghost.rect?.x).toBe(panes[0]?.rect.x);
+    expect(ghost.rect?.x).toBe(originOf({ count: 1 }));
     expect(ghost.rect?.width).toBe(panes[0]?.rect.width);
   });
 });
