@@ -23,7 +23,6 @@ export const dropStageGuest = async ({ toolKey, target }: Params): Promise<boole
   }
   const outcome = await state.returnToolFromStage({
     workspaceId,
-    sessionId: state.currentSessionId,
     key: toolKey,
     title: dockToolLabelOf({ key: toolKey }),
     target,

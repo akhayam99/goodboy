@@ -87,7 +87,7 @@ make room; the head, the tabs and the right rail stay the page's.
 - **Closing the last tool** (its X, ⌘⇧W or ⌘W) leaves the page whole, history
   unchanged.
 - **The window owns the tools.** What is open stays open from one place to the next
-  ([dock-grid.md](dock-grid.md#the-grid-saved-on-the-session)).
+  ([dock-grid.md](dock-grid.md#the-dock-saved-on-the-window)).
 
 ## The sidebar
 

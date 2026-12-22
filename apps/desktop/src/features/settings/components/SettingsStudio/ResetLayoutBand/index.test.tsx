@@ -39,7 +39,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('ResetLayoutBand', () => {
-  it('shows the sidebar and resets the panels of the session it was opened over', async () => {
+  it('shows the sidebar and resets the panels of the window it was opened in', async () => {
     const save = vi.fn().mockResolvedValue(undefined);
     const reset = vi.fn().mockResolvedValue(true);
     store.setState({ currentSessionId: SESSION, saveSetting: save, resetDockGrid: reset });
@@ -47,7 +47,9 @@ describe('ResetLayoutBand', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset panel layout' }));
 
-    await waitFor(() => expect(reset).toHaveBeenCalledWith({ sessionId: SESSION }));
+    await waitFor(() =>
+      expect(reset).toHaveBeenCalledWith({ workspaceId: store.getState().currentWorkspaceId }),
+    );
     expect(save).toHaveBeenCalledWith('sidebar.hidden', '0');
   });
 

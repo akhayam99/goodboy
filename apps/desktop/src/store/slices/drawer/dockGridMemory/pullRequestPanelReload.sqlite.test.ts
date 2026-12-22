@@ -70,9 +70,8 @@ describe('the pull request panel in the dock', () => {
       at: SAVED_AT,
     });
     const isSaved = await state.rememberDockGrid({
-      sessionId: AUTO_SEED_SESSION,
+      workspaceId: WORKSPACE,
       stored: storedDockGridOf({ grid: state.drawerGrid ?? EMPTY_DRAWER_GRID }),
-      savedAt: SAVED_AT,
     });
     expect(isSaved).toBe(true);
 
@@ -84,7 +83,7 @@ describe('the pull request panel in the dock', () => {
       throw new Error('no window layout was saved');
     }
     await store.getState().restoreLocation({ location: layout.location });
-    await store.getState().recallDockGrid({ sessionId: AUTO_SEED_SESSION });
+    await store.getState().recallDockGrid({ workspaceId: WORKSPACE });
 
     expect((store.getState().drawerGrid ?? EMPTY_DRAWER_GRID).columns.flat()).toContainEqual(PANEL);
   });

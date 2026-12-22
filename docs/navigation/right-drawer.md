@@ -105,6 +105,9 @@ The drawer uses the content width after both rails and its tier's reserve
   a new tool stacks or floats over the page before it crushes the cells.
 - The mode reads the committed width; a drag stops at the room and never flips the
   mode.
+- A Terminal or a Browser that would lie over the page opens under it instead, in the bottom
+  region, so a tool never covers the page or its composer when it opens
+  ([dock-grid.md](dock-grid.md#opening-under-the-page)).
 - The centred column slides left beside the drawer; a full-tier work surface keeps
   its left edge.
 - A drawer that must never push, the New drawer, passes `placement="overlay"`

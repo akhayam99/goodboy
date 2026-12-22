@@ -4,6 +4,7 @@ import { dockLandingProbe, type DockLanding, type DockLandingInput } from '../do
 import { dockRectOf } from '../dockRectOf';
 import { useCallback, useEffect, useRef, type MutableRefObject, type RefObject } from 'react';
 import { dockFitProbe } from '../dockFitProbe';
+import { dockFloatProbe, type DockFloatParams } from '../dockFloatProbe';
 import { dockGridFrameOf, type DockGridFrame, type SolvedDockFrame } from '../dockGridFrameOf';
 import type { DockGridColumnBox } from '../dockGridColumnBox';
 import { dockGridSpanOf } from '../dockGridSpanOf';
@@ -126,8 +127,8 @@ export const useDockGrid = ({
   const leadOf = ({ keys }: KeysParams): DrawerSizing =>
     dockLeadSizingOf({ sizings: keys.map((key) => sizingOf.get(key) ?? 'side') });
   const isAnyShown = columns.length > 0 || detail.isShown;
-  const solveColumns = ({ columns: shape }: ColumnsParams): SolvedDockFrame | null =>
-    columnWidth === null || !isAnyShown
+  const solveShape = ({ columns: shape }: ColumnsParams): SolvedDockFrame | null =>
+    columnWidth === null
       ? null
       : solve({
           columnWidth,
@@ -150,6 +151,8 @@ export const useDockGrid = ({
             split: splits[dockSplitKeyOf({ keys: column.map((cell) => cell.key) })],
           })),
         });
+  const solveColumns = ({ columns: shape }: ColumnsParams): SolvedDockFrame | null =>
+    isAnyShown ? solveShape({ columns: shape }) : null;
   const solved = solveColumns({ columns });
   const detailFallback = {
     width: detail.savedWidth,
@@ -241,6 +244,19 @@ export const useDockGrid = ({
       dockLandingProbe.publish({
         probe: ({ columns: keys, groups, key }) =>
           landingRef.current({ columns: keys, groups, key }),
+      }),
+    [],
+  );
+  const floats = ({ columns: cells }: DockFloatParams): boolean => {
+    const next = solveShape({ columns: cells });
+    return next !== null && next.mode === 'over';
+  };
+  const floatsRef = useRef(floats);
+  floatsRef.current = floats;
+  useEffect(
+    () =>
+      dockFloatProbe.publish({
+        probe: ({ columns: cells }) => floatsRef.current({ columns: cells }),
       }),
     [],
   );

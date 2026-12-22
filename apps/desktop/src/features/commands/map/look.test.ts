@@ -272,7 +272,9 @@ describe('menu.resetPanels', () => {
 
     expect(step?.status).toBe('done');
     expect(step?.describe).toBe('Reset the panels');
-    expect(resetDockGrid).toHaveBeenCalledWith({ sessionId: null });
+    expect(resetDockGrid).toHaveBeenCalledWith({
+      workspaceId: store.getState().currentWorkspaceId,
+    });
   });
 });
 

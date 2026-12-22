@@ -36,7 +36,7 @@ edits this section first.
    keeps the 8px inset from the window edges on both sides (`AppShell`).
 9. **The right rail opens the dock on every screen. Holds.** A tool opens beside the
    page, in a session or out of one, and stays open from one place to the next
-   (`watchSessionDockGrid.test.ts`).
+   (`watchWindowDockGrid.test.ts`).
 
 Also guarded today:
 

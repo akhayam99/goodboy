@@ -59,7 +59,7 @@ beforeEach(async () => {
     currentWorkspaceId: HARBORLINE,
     currentSessionId: LEDGER,
   });
-  dockGridOwner.take({ sessionId: LEDGER });
+  dockGridOwner.take({ workspaceId: HARBORLINE });
   useAppStore.getState().openDrawer(BROWSER);
   useAppStore.getState().openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
   await useAppStore.getState().openBesideOnStage({
@@ -71,7 +71,6 @@ beforeEach(async () => {
   });
   await useAppStore.getState().placeToolOnStage({
     workspaceId: HARBORLINE,
-    sessionId: LEDGER,
     key: 'browser',
     anchorId: LEDGER,
     side: 'right',

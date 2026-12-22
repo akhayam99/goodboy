@@ -43,7 +43,7 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 const seedPullRequest = (): void => {
-  dockGridOwner.take({ sessionId: SESSION_ID });
+  dockGridOwner.take({ workspaceId: store.getState().currentWorkspaceId });
   store.setState((state) => {
     const entry = state.mountGithub[POSTINGS_MOUNT];
     if (entry === undefined) {
@@ -209,8 +209,12 @@ describe('dragging an overview branch row to the foot of an empty dock', () => {
     await handleOf({ branch: BRANCH });
     await act(async () => {
       store.getState().openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
+      const workspaceId = store.getState().currentWorkspaceId;
+      if (workspaceId === null) {
+        throw new Error('no workspace');
+      }
       await store.getState().openDockTool({
-        sessionId: SESSION_ID,
+        workspaceId,
         request: {
           kind: 'pull-request',
           sessionId: SESSION_ID,
