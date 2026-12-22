@@ -141,7 +141,7 @@ export const ToolsStep = ({
     <div className="flex flex-col gap-section" onKeyDown={onKeyDown}>
       <StepHeading
         title="Your tools"
-        line="Connect where your code lives and where your tasks come from, so agents can open pull requests and work from issues. Settings has the same page for later."
+        line="Connect where your code lives and where your tasks come from, so agents can open pull requests and work from issues. Connections has the same page for later."
       />
       <ToolsSection label="Code">
         {firstRepo === null || leadHost === undefined ? (

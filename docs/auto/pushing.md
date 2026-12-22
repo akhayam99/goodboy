@@ -191,6 +191,31 @@ The row stays for the life of the push.
 - A failed force row stays once you acted (`isConfirmed` or `tries > 0`). A first
   plan held before anyone was asked shows only the chip.
 
+### The floor under every force push
+
+`lease_refusal` (`apps/desktop/src-tauri/src/push_guard.rs`) runs before any lease push, and fails it, on
+both paths that can send one: `git_push_with_lease` (the UI, History, Branch
+page and `executePublish` all call it) and the bridge verb
+`query github push --force-with-lease`. It refuses when the branch is the
+repository default or the base branch of the mount (`base_branch` of the
+`session_worktrees` rows whose folder is the push folder, read in Rust, never
+sent by the page). A plain push is never touched.
+
+- The default is read without a network call: `refs/remotes/origin/HEAD`. When
+  it is missing, every one of `main`, `master`, `develop` and `trunk` that has a
+  remote tracking ref counts as a default.
+- When no default can be told (no `origin/HEAD` and none of those names on
+  origin), the base branch of the mount is the one protected. With no base
+  either, a force push is refused with "run `git remote set-head origin --auto`
+  once". A plain push still works.
+- The bridge verb no longer sends a bare `--force-with-lease`. It needs a remote
+  tracking ref (the branch was pushed before), reads origin with `ls-remote`,
+  refuses when origin differs from that ref, and sends
+  `--force-with-lease=refs/heads/<branch>:<sha>` with that sha
+  (`expected_origin_sha`).
+- Scope: Goodboy's own paths. A shell that runs the real `git push --force`
+  is not stopped by this floor; there is no `git` shim yet.
+
 ### executePublish
 
 `executePublish` reads the online sha first: already the checked sha means

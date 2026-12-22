@@ -61,7 +61,7 @@ type JobParams = {
   readonly job: AutoJobName;
 };
 
-export type ScopeAction = 'none' | 'note' | 'restore';
+export type ScopeAction = 'none' | 'note';
 
 export const scopeActionOf = ({ job }: JobParams): ScopeAction => {
   const set = JOBS[job].set;

@@ -523,7 +523,6 @@
     "worktree_repo_default_base_branch",
     "worktree_scratch_add",
     "worktree_scratch_remove",
-    "worktree_set_aside_paths",
     "worktree_setup_proposal",
     "worktree_snapshot",
     "worktree_split_candidates",
