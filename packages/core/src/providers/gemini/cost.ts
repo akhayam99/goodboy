@@ -1,8 +1,8 @@
-import type { ModelPrice, ModelPriceChange, ProviderUsage } from '@goodboy/types';
+import type { ModelPrice, ProviderUsage } from '@goodboy/types';
 import { computeLeveledCostUsd } from '../priceLevels';
 import { priceAt } from '../priceAt';
 
-const FLASH_FROM_2027: ModelPriceChange = {
+const FLASH_FROM_2027: NonNullable<ModelPrice['changes']>[number] = {
   from: '2027-01-01T00:00:00Z',
   inputPerMtok: 1.5,
   outputPerMtok: 7.5,

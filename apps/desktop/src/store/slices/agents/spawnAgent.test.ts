@@ -856,7 +856,9 @@ describe('spawnAgent runs what every launch point shows', () => {
   it('never runs a model hidden from the pickers', async () => {
     const { getState, spawn } = buildHarness([]);
     Object.assign(getState(), {
-      settings: { 'providers.hiddenModels': JSON.stringify({ anthropic: ['sonnet-5.5'] }) },
+      settings: {
+        'providers.hiddenModels': JSON.stringify({ anthropic: ['sonnet-5.6', 'sonnet-5.5'] }),
+      },
     });
 
     await spawn(SESSION_ID, { kindOverride: 'implementer' });
