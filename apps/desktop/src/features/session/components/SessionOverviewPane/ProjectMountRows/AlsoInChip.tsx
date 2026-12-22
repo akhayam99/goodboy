@@ -1,26 +1,38 @@
+import { useShallow } from 'zustand/react/shallow';
 import type { ProjectId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { selectAlsoOnBranchSessionId } from '../../../../../store/slices/project-mounts/selectors';
+import { selectAlsoOnBranchProjectIds } from '../../../../../store/slices/project-mounts/selectors';
 import { AlsoInChipContent } from './AlsoInChipContent';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 
-type Props = {
-  readonly sessionId: SessionId;
+type Target = {
   readonly projectId: ProjectId;
+  readonly projectName: string;
   readonly branch: string;
 };
 
-export const AlsoInChip = ({ sessionId, projectId, branch }: Props) => {
-  const otherSessionId = useAppStore((state) =>
-    selectAlsoOnBranchSessionId({ state, sessionId, projectId, branch }),
+type Props = {
+  readonly otherSessionId: SessionId;
+  readonly targets: ReadonlyArray<Target>;
+};
+
+export const AlsoInChip = ({ otherSessionId, targets }: Props) => {
+  const projectIds = useAppStore(
+    useShallow((state) => selectAlsoOnBranchProjectIds({ state, otherSessionId, targets })),
   );
-  const otherSession = useAppStore((state) =>
-    otherSessionId === null ? null : (sessionById(state.sessions, otherSessionId) ?? null),
-  );
+  const otherSession = useAppStore((state) => sessionById(state.sessions, otherSessionId) ?? null);
 
   if (otherSession === null) {
     return null;
   }
 
-  return <AlsoInChipContent session={otherSession} />;
+  const projectNames = [
+    ...new Set(
+      targets
+        .filter((target) => projectIds.includes(target.projectId))
+        .map((target) => target.projectName),
+    ),
+  ];
+
+  return <AlsoInChipContent session={otherSession} projectNames={projectNames} />;
 };

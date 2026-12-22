@@ -3,15 +3,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach } from 'vitest';
-import type { ProjectId, Session, SessionId } from '@goodboy/types';
+import { brandId, type ProjectId, type Session, type SessionId } from '@goodboy/types';
+import { aSession } from '@goodboy/types/testing';
 
-const h = vi.hoisted(() => ({
-  navigate: vi.fn(),
-  store: {
-    sessionProjectMounts: {} as Record<string, ReadonlyArray<unknown>>,
-    sessions: [] as ReadonlyArray<Session>,
-    navigate: vi.fn(),
-  },
+type TestStore = {
+  sessionProjectMounts: Record<string, ReadonlyArray<unknown>>;
+  sessions: ReadonlyArray<Session>;
+  navigate: ReturnType<typeof vi.fn>;
+};
+
+const h = vi.hoisted((): { store: TestStore } => ({
+  store: { sessionProjectMounts: {}, sessions: [], navigate: vi.fn() },
 }));
 
 vi.mock('../../../../../store', () => ({
@@ -22,16 +24,15 @@ vi.mock('../../../session-stage', () => ({
   describeSessionStage: () => ({ label: 'Active', reason: null, tone: 'info', icon: null }),
 }));
 
+import { AlsoInNotices } from '../AlsoInNotices';
+import { aMountRow } from '../../../central/branches/testing/aMountRow';
 import { AlsoInChip } from './AlsoInChip';
 
-const SESSION_ID = 'session-1' as SessionId;
-const OTHER_SESSION_ID = 'session-2' as SessionId;
-const PROJECT_ID = 'project-1' as ProjectId;
+const OTHER_SESSION_ID = brandId<SessionId>({ value: 'session-2' });
+const PROJECT_ID = brandId<ProjectId>({ value: 'project-1' });
+const SECOND_PROJECT_ID = brandId<ProjectId>({ value: 'project-2' });
 
-const otherSession = {
-  id: OTHER_SESSION_ID,
-  goal: 'Statement backfill',
-} as Session;
+const otherSession = aSession({ id: OTHER_SESSION_ID, goal: 'Statement backfill' });
 
 afterEach(() => {
   cleanup();
@@ -40,14 +41,22 @@ afterEach(() => {
   h.store.navigate = vi.fn();
 });
 
+const targets = [
+  { projectId: PROJECT_ID, projectName: 'ledger-core', branch: 'ak/shared' },
+  { projectId: SECOND_PROJECT_ID, projectName: 'notify-relay', branch: 'ak/shared' },
+];
+
+const shared = (sessionId: SessionId) => [
+  { projectId: PROJECT_ID, branch: 'ak/shared', sessionId },
+  { projectId: SECOND_PROJECT_ID, branch: 'ak/shared', sessionId },
+];
+
 describe('AlsoInChip', () => {
-  it('renders nothing when no other session shares this branch', () => {
-    h.store.sessionProjectMounts = {
-      [SESSION_ID]: [{ projectId: PROJECT_ID, branch: 'ak/shared', sessionId: SESSION_ID }],
-    };
+  it('renders nothing while the other session is not loaded', () => {
+    h.store.sessionProjectMounts = { [OTHER_SESSION_ID]: shared(OTHER_SESSION_ID) };
 
     const { container } = render(
-      <AlsoInChip sessionId={SESSION_ID} projectId={PROJECT_ID} branch="ak/shared" />,
+      <AlsoInChip otherSessionId={OTHER_SESSION_ID} targets={targets} />,
     );
 
     expect(container.innerHTML).toBe('');
@@ -55,16 +64,16 @@ describe('AlsoInChip', () => {
 
   it('names the other session and navigates to it on click', () => {
     h.store.sessionProjectMounts = {
-      [SESSION_ID]: [{ projectId: PROJECT_ID, branch: 'ak/shared', sessionId: SESSION_ID }],
       [OTHER_SESSION_ID]: [
         { projectId: PROJECT_ID, branch: 'ak/shared', sessionId: OTHER_SESSION_ID },
       ],
     };
     h.store.sessions = [otherSession];
 
-    render(<AlsoInChip sessionId={SESSION_ID} projectId={PROJECT_ID} branch="ak/shared" />);
+    render(<AlsoInChip otherSessionId={OTHER_SESSION_ID} targets={targets} />);
 
-    expect(screen.getByText('Statement backfill')).toBeDefined();
+    screen.getByText('Statement backfill');
+    expect(screen.queryByText('ledger-core')).toBeNull();
     fireEvent.click(screen.getByRole('button'));
     expect(h.store.navigate).toHaveBeenCalledWith({
       to: {
@@ -73,5 +82,40 @@ describe('AlsoInChip', () => {
         view: { lens: null, agentId: null, target: null },
       },
     });
+  });
+
+  it('names both projects in one chip when the session shares two', () => {
+    h.store.sessionProjectMounts = { [OTHER_SESSION_ID]: shared(OTHER_SESSION_ID) };
+    h.store.sessions = [otherSession];
+
+    render(<AlsoInChip otherSessionId={OTHER_SESSION_ID} targets={targets} />);
+
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    screen.getByText('ledger-core, notify-relay');
+  });
+});
+
+const rowOf = (params: { readonly projectId: ProjectId; readonly projectName: string }) => ({
+  ...aMountRow({ key: params.projectName, projectName: params.projectName, branch: 'ak/shared' }),
+  projectId: params.projectId,
+});
+
+describe('AlsoInNotices', () => {
+  it('draws one row per other session, naming both projects, when two are shared', () => {
+    h.store.sessionProjectMounts = { [OTHER_SESSION_ID]: shared(OTHER_SESSION_ID) };
+    h.store.sessions = [otherSession];
+
+    render(
+      <AlsoInNotices
+        sessionId={brandId<SessionId>({ value: 'session-1' })}
+        rows={[
+          rowOf({ projectId: PROJECT_ID, projectName: 'ledger-core' }),
+          rowOf({ projectId: SECOND_PROJECT_ID, projectName: 'notify-relay' }),
+        ]}
+      />,
+    );
+
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    screen.getByText('ledger-core, notify-relay');
   });
 });

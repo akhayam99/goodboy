@@ -793,7 +793,8 @@ slot (`OverviewNotices`, one `MountNotices` per open mount, the first lap
   **a branch drift decision** (`MountBranchDecision`: `<project> is on another
 branch`, one gray line `Expected <branch>, found <branch>` with each branch in
   truncating mono, `BranchExpectedLine`; the buttons carry the choice) and the
-  **Also in** chip of a branch another session holds (`AlsoInChip`).
+  **Also in** chip of a branch another session holds (`AlsoInNotices`): one
+  chip per other session, with the project names when it holds more than one.
 
 The slot draws nothing when nothing is present.
 

@@ -50,12 +50,30 @@ type ObservationParams = {
   readonly mountId: MountId;
 };
 
-type AlsoOnBranchParams = {
-  readonly state: MountState;
-  readonly sessionId: SessionId;
+export type AlsoOnBranchTarget = {
   readonly projectId: ProjectId;
   readonly branch: string;
 };
+
+type AlsoOnBranchParams = {
+  readonly state: MountState;
+  readonly sessionId: SessionId;
+  readonly targets: ReadonlyArray<AlsoOnBranchTarget>;
+};
+
+type AlsoInSessionParams = {
+  readonly state: MountState;
+  readonly otherSessionId: SessionId;
+  readonly targets: ReadonlyArray<AlsoOnBranchTarget>;
+};
+
+type MatchParams = {
+  readonly mount: SessionProjectMount;
+  readonly targets: ReadonlyArray<AlsoOnBranchTarget>;
+};
+
+const isOnATarget = ({ mount, targets }: MatchParams): boolean =>
+  targets.some((target) => target.projectId === mount.projectId && target.branch === mount.branch);
 
 const isOnDisk = (view: SessionMountView): boolean =>
   view.diskState !== 'missing' && view.diskState !== 'removed';
@@ -141,21 +159,33 @@ export const selectProjectMounts = ({
 }: ProjectParams): ReadonlyArray<SessionProjectMount> =>
   selectWritableMounts({ state, sessionId }).filter((mount) => mount.projectId === projectId);
 
-export const selectAlsoOnBranchSessionId = ({
+export const selectAlsoOnBranchSessionIds = ({
   state,
   sessionId,
-  projectId,
-  branch,
-}: AlsoOnBranchParams): SessionId | null => {
+  targets,
+}: AlsoOnBranchParams): ReadonlyArray<SessionId> => {
   const byOtherSession = Object.entries(
     state.sessionProjectMounts ?? {},
   ) as unknown as ReadonlyArray<[SessionId, ReadonlyArray<SessionProjectMount>]>;
-  const found = byOtherSession.find(
-    ([candidateSessionId, mounts]) =>
-      candidateSessionId !== sessionId &&
-      mounts.some((mount) => mount.projectId === projectId && mount.branch === branch),
-  );
-  return found?.[0] ?? null;
+  return byOtherSession
+    .filter(
+      ([candidateSessionId, mounts]) =>
+        candidateSessionId !== sessionId && mounts.some((mount) => isOnATarget({ mount, targets })),
+    )
+    .map(([candidateSessionId]) => candidateSessionId);
+};
+
+export const selectAlsoOnBranchProjectIds = ({
+  state,
+  otherSessionId,
+  targets,
+}: AlsoInSessionParams): ReadonlyArray<ProjectId> => {
+  const mounts = state.sessionProjectMounts?.[otherSessionId] ?? [];
+  return [
+    ...new Set(
+      mounts.filter((mount) => isOnATarget({ mount, targets })).map((mount) => mount.projectId),
+    ),
+  ];
 };
 
 export const selectUnambiguousProjectMount = ({
