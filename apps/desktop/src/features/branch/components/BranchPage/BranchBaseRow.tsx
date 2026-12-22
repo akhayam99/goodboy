@@ -27,6 +27,7 @@ export const BranchBaseRow = ({ sessionId, controls, ownBranch }: Props) => {
   ) {
     return (
       <RebaseOntoRow
+        key={controls.mountId}
         sessionId={sessionId}
         mountId={controls.mountId}
         repoPath={controls.mountRepoRoot}
