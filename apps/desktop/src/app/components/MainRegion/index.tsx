@@ -15,6 +15,7 @@ import { StageSurfaces } from './stage/StageSurfaces';
 import { StageNotice } from './stage/StageNotice';
 import { useStageDropTarget } from '../../hooks/useStageDropTarget';
 import { useStageFollow } from '../../hooks/useStageFollow';
+import { useStageMaximizeReset } from '../../hooks/useStageMaximizeReset';
 
 const loadDraftPane = () => import('../../../features/session/components/SessionDraftPane');
 const loadWorkSurface = () => import('../KeepAliveWorkSurface');
@@ -88,6 +89,7 @@ export const MainRegion = ({
   const rootRef = useRef<HTMLDivElement | null>(null);
   useStageDropTarget({ rootRef });
   useStageFollow();
+  useStageMaximizeReset();
   const stageTree = useAppStore((state) => selectStageViewTree({ state }));
   const stageIds = useAppStore(useShallow((state) => selectStageSessionIds({ state })));
   const maximizedId = useAppStore((state) => state.shellStageMaximized[workspaceId] ?? null);

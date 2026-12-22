@@ -1,6 +1,7 @@
 import { Maximize, PanelBottom, PanelLeft, PanelRight, X } from '@goodboy/ui/icons';
 import type { PaneSide } from '@goodboy/ui';
 import { closeSessionCell } from '../../../shared/navigation/closeSessionCell';
+import { noteStageOutcome } from '../../../shared/navigation/noteStageOutcome';
 import { openSessionBeside } from '../../../shared/navigation/openSessionBeside';
 import type { ActionDefinition } from '../types';
 import type { SessionFacts } from './session';
@@ -25,7 +26,8 @@ const moveActionOf = ({ id, label, side, icon }: MoveParams): ActionDefinition<S
     if (workspaceId === null) {
       return;
     }
-    await state.moveStageCell({ workspaceId, sessionId: facts.sessionId, side });
+    const outcome = await state.moveStageCell({ workspaceId, sessionId: facts.sessionId, side });
+    noteStageOutcome({ workspaceId, outcome });
   },
 });
 

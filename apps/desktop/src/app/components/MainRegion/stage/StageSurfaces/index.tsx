@@ -15,6 +15,7 @@ import { useAppStore } from '../../../../../store';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 import { sessionTitle } from '../../../../../shared/utils/sessionTitle';
 import { stageLabelOf } from '../stageLabelOf';
+import { useStageIsCrushed } from '../../../../hooks/useStageIsCrushed';
 import { StageSurface } from '../StageSurface';
 import { StageToolCell } from '../StageToolCell';
 
@@ -31,8 +32,14 @@ type ChangeParams = {
 
 const SEPARATOR_LABEL = 'Resize the sessions';
 
-export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
+export const StageSurfaces = ({ workspaceId, tree: savedTree, activeId, ids }: Props) => {
   const size = usePaneSize();
+  const isCrushed = useStageIsCrushed({
+    tree: savedTree,
+    width: size.width,
+    height: size.height,
+  });
+  const tree = isCrushed ? null : savedTree;
   const [draft, setDraft] = useState<PaneNode | null>(null);
   const resize = useAppStore((state) => state.resizeStage);
   const sessions = useAppStore((state) => state.sessions);

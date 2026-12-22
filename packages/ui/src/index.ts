@@ -434,6 +434,8 @@ export { paneWithWeights } from './pane/paneWithWeights';
 export { paneNormalized } from './pane/paneNormalized';
 export { paneRectsOf, type PaneLeafRect } from './pane/paneRectsOf';
 export { paneFitOf } from './pane/paneFitOf';
+export { paneIsCrushedOf } from './pane/paneIsCrushedOf';
+export { paneMinWidthOf } from './pane/paneMinWidthOf';
 export { paneFitSentenceOf } from './pane/paneFitSentenceOf';
 export { paneNeighbourOf } from './pane/paneNeighbourOf';
 export { PANE_LIMITS } from './pane/paneLimits';
