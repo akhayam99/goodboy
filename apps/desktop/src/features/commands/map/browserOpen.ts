@@ -1,4 +1,5 @@
 import type { SessionId } from '@goodboy/types';
+import { isLoopbackHost } from '../../browser/isLoopbackHost';
 import { openLinkOrThrow } from '../../open/openLinkOrThrow';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
@@ -30,6 +31,10 @@ export const BROWSER_OPEN: AnyVoiceCommand = commandFromStoreWrite<OpenArgs>({
     pre: ({ args }) =>
       webAddressOf({ spoken: args.url }) === null ? { reason: NOT_AN_ADDRESS } : null,
     describe: ({ args }) => `Open ${webAddressOf({ spoken: args.url }) ?? args.url}`,
+    isLeaving: ({ args }) => {
+      const url = webAddressOf({ spoken: args.url });
+      return url !== null && !isLoopbackHost({ host: new URL(url).hostname });
+    },
     run: async ({ args }) => {
       const url = webAddressOf({ spoken: args.url });
       if (url === null) {

@@ -22,6 +22,7 @@ import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlist
 import { commandToolsOf } from '../../../features/voice/tools/commandToolsOf';
 import { handleTableOf } from '../../../features/voice/tools/handleTableOf';
 import { lookToolsOf } from '../../../features/voice/tools/look/lookToolsOf';
+import { hasOutsideTitle } from '../../../features/voice/tools/hasOutsideTitle';
 import { runLookTool } from '../../../features/voice/tools/runLookTool';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { addLoopItems } from './addLoopItems';
@@ -38,7 +39,7 @@ import type { LoopParams, GetFn, SetFn } from './types';
 import type { UtteranceRoute } from './utteranceRoute';
 import { noteVoiceAnswer } from './noteVoiceAnswer';
 import { voiceModelComplete } from './voiceModelComplete';
-import { voiceWorkspaceIdOf } from './voiceModelOf';
+import { voiceWorkspaceIdOf } from './voiceWorkspaceIdOf';
 import { createVoicePhrase } from './warm/createVoicePhrase';
 import { voiceWarmPool } from './warm/voiceWarmPool';
 import { closeLoopTurn } from './closeLoopTurn';
@@ -276,7 +277,8 @@ export const runVoiceLoop =
         const isUntrusted = tools.find((tool) => tool.name === call.tool)?.isUntrusted === true;
         const argsLine = JSON.stringify(call.args);
         if (run.isOk) {
-          isTainted = isTainted || isUntrusted;
+          const isOutside = isUntrusted || hasOutsideTitle({ tool: call.tool, data: run.data });
+          isTainted = isTainted || isOutside;
           lastLookAt = now;
           results.push({ tool: call.tool, argsLine, text: JSON.stringify(run.data), isUntrusted });
           add({
@@ -286,7 +288,7 @@ export const runVoiceLoop =
                 tool: call.tool,
                 label: lookLabelOf({ tool: call.tool }),
                 concluded: lookConclusionOf({ tool: call.tool, data: run.data }),
-                isUntrusted,
+                isUntrusted: isOutside,
               },
             ],
           });

@@ -217,6 +217,11 @@ keeps them stable.
   a terminal, a transcript, a page, a diff (`look.checkLog`, `look.terminal`,
   `look.transcript`, `look.page`, `look.diff`). After one of them, the loop asks
   for a yes before every write.
+- **`hasOutsideTitle`** marks a read that found a title somebody else may have
+  written: `look.pullRequest`, `look.session`, `look.tasks` and `look.calendar`
+  when they return a pull request, a task or an event. Those titles and the
+  place of an event come back fenced, and the phrase counts as one that read
+  text from outside.
 
 The look tools are pure readers of the store snapshot they are given, one file
 each in `features/voice/tools/look/`: `lookScreen`, `lookSessions`,
@@ -288,18 +293,17 @@ model lands in `voiceAnsweredBy`.
 and falls back to `runAuxOneShot`. The provider is always the one the user's
 order picks for `voice_coordinator`; speed never changes it. One function,
 `voiceModelOf` (`apps/desktop/src/store/slices/voice/voiceModelOf.ts`), resolves that model for
-the loop, the spare, the folds and the model chip, and `voiceWorkspaceIdOf`
+the loop, the spare, the folds and the model chip, and `voiceWorkspaceIdOf`, in a file of its own,
 gives the look tools the same workspace: the open session's workspace, else
 the phrase's, else the current one. A phrase said on the Board, Home or the
 Voice page follows the order of its workspace, never a default provider. Each provider
 carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 
-| transport        | providers                                                                                                                                                                         | adapter                     |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `streamJson`     | anthropic                                                                                                                                                                         | `voice_warm/stream_json.rs` |
-| `acp`            | cursor, copilot, opencode, openrouter, moonshot                                                                                                                                   | `voice_warm/acp.rs`         |
-| `codexAppServer` | none today (`voice_warm.rs` refuses codex while `IS_CODEX_WARM_ENABLED` is false)                                                                                                 | `voice_warm/codex.rs`       |
-| none (one-shot)  | codex (its app-server can start a read-only command before the turn is stopped), gemini (`agy` ACP not verified), custom and acp (the start carries no endpoint or agent command) |                             |
+| transport       | providers                                                                                                                                                                                                                          | adapter                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `streamJson`    | anthropic                                                                                                                                                                                                                          | `voice_warm/stream_json.rs` |
+| `acp`           | copilot, opencode, openrouter, moonshot                                                                                                                                                                                            | `voice_warm/acp.rs`         |
+| none (one-shot) | cursor (no live run has shown its tools stay off), codex (its app-server can start a read-only command before a stop reaches it), gemini (`agy` ACP not verified), custom and acp (the start carries no endpoint or agent command) |                             |
 
 - **One warm process per phrase.** Rust (`voice_warm.rs`) owns the child and a
   `WarmAdapter` per transport: `open` (handshake), `ask` (one message, one
@@ -312,31 +316,23 @@ carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
   `warm_voice_args`: `--strict-mcp-config`, `--no-session-persistence`,
   `--disable-slash-commands`, `--tools ""`. One user line, then the `result`
   line. The one-shot side jobs carry the same lean flags.
-- **ACP** starts the agent (`opencode acp`, `cursor-agent acp`,
-  `copilot --acp`) in a scratch directory, runs `initialize` and `session/new`,
+- **ACP** starts the agent (`opencode acp`, `copilot --acp`) in a scratch directory, runs `initialize` and `session/new`,
   and keeps the one session for the phrase. ACP has no system prompt field, so
   the persona rides the first `session/prompt` only. After `session/new` the
   adapter sets, from its config options (or the older mode and model lists), the
   read-only mode, the model the user's order picked and the effort when the
   agent exposes one. A model the agent does not offer fails the start. Every
-  `session/request_permission` is answered with a reject option. A change tool
-  (`edit`, `delete`, `move`, `execute`) that runs without asking stops the
-  process. A sign-in error at `session/new` fails the start; the adapter never
-  calls `authenticate`.
-- **Codex app-server** (built, not switched on) starts `codex app-server` in a scratch directory, runs
-  `initialize` and `initialized`, then `thread/start` with `ephemeral`, the
-  `read-only` sandbox, approval policy `never` and the persona as
-  `developerInstructions`. Each ask is one `turn/start`; the text comes from the
-  `item/agentMessage/delta` notifications (first byte is the first delta) and
-  the reply settles on `turn/completed`. Every server request is answered, never
-  accepted: `decline` for command and file change approvals, `denied` for the
-  older approval requests and `decline` for an MCP elicitation, an empty grant
-  for permissions, no answers for user input, a failed result for a dynamic tool
-  call and method not found for the rest. Approval policy `never` means the
-  sandbox runs a command without asking, so any item other than a message, a
-  plan or reasoning (a command, a file change, an MCP or dynamic tool call, a
-  web search) interrupts the turn and closes the process, and the round runs
-  one-shot.
+  `session/request_permission` is answered with a reject option. A sign-in
+  error at `session/new` fails the start; the adapter never calls
+  `authenticate`.
+- **A model that reads your words has no tool of its own.** A round can carry
+  text somebody else wrote, so a CLI must not read a file or open an address
+  for it. Tools are off at launch, warm or one-shot: `--tools ""` for Claude,
+  an empty `--available-tools=` for Copilot, and for the opencode family and
+  Cursor the rules of `tools_off_env`
+  ([cli-flags.md](../providers/cli-flags.md#a-side-job-without-tools)). As a
+  second guard the ACP adapter stops the process on any `tool_call` or
+  `tool_call_update`, whatever its kind, and the round runs one-shot.
 - **Round 1 sends the whole prompt, later rounds the delta.** `buildVoiceTurn`
   returns `followUp` when given `sentResults`: the round line and the results
   the model has not seen. The process keeps the earlier rounds. The retry after
@@ -359,7 +355,7 @@ carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
   `warm/createVoicePhrase.test.ts`, `warm/createWarmPool.test.ts`,
   `warm/isWarmable.test.ts`, `voiceLoop.warm.test.ts` and the `voice_warm` unit
   tests in Rust (`acp_tests.rs` drives a fake agent).
-- **Live probe.** `VOICE_WARM_LIVE=1 VOICE_WARM_LIVE_PROVIDERS=anthropic,codex,opencode cargo test --lib voice_warm::live_probe -- --ignored --nocapture` (from `apps/desktop/src-tauri`; optional `VOICE_WARM_LIVE_MODEL_<PROVIDER>` and `VOICE_WARM_LIVE_ROUNDS`, default 3) times the real adapters against the one-shot path (`voice_warm/live_probe_tests.rs`).
+- **Live probe.** `VOICE_WARM_LIVE=1 VOICE_WARM_LIVE_PROVIDERS=anthropic,opencode cargo test --lib voice_warm::live_probe -- --ignored --nocapture` (from `apps/desktop/src-tauri`; optional `VOICE_WARM_LIVE_MODEL_<PROVIDER>` and `VOICE_WARM_LIVE_ROUNDS`, default 3) times the real adapters against the one-shot path (`voice_warm/live_probe_tests.rs`).
 
 `buildVoiceTurn` writes the round prompt. Its size does not grow with the
 thread: the topic summary, the last 6 turns, the focus refs, the screen, the
@@ -373,7 +369,10 @@ final do calls. One invalid answer gets one retry with the reason.
 - **Looks** of a round all read one snapshot of the store. A look that fails
   becomes a result line, never the end of the phrase. A read of untrusted text
   sets `isTainted` on the loop, and `gateStep` then asks before every do step of the
-  phrase through `PlanRun.isTainted`. Free text fields of a look result (titles)
+  phrase that changes something, through `PlanRun.isTainted`. A step that only
+  opens a place of the app runs at once. `browser.open` asks when `isLeaving`
+  says the address is not on this computer, because an address can carry words
+  out. Free text fields of a look result (titles)
   come back inside `untrustedBlock`.
 - **Dos** become steps of one plan, appended round after round, and run by
   `runVoicePlan` with every gate. `onlyIf` on a step names an earlier step and
@@ -461,9 +460,12 @@ A condition reads state the app already polls, one pure function each in
 `watchStateOf` returns `isMet`, `isGone` and the head sha. Nothing here calls the
 host. Time is not a condition: it is `reminder.create`.
 
-`useVoiceWatches` runs `checkVoiceWatches` once on launch, every minute through
-`startPoll` (which also reloads the rows another window wrote) and after the
-store settles, never on a raw interval. One pass at a time runs
+`useVoiceWatches` reads the rows and runs `checkVoiceWatches` once on launch and
+on each window focus, which is how a window learns of a watch another one set.
+`startPoll` repeats it every minute only while a watch waits, and the store
+subscription runs it after the store settles. Every window does this for its own
+workspace. `loadVoiceWatches` leaves the state alone when the rows did not
+change. One pass at a time runs
 (`checkVoiceWatches` queues a second call into a rerun). For each waiting watch:
 
 1. It stops while `isWatchQuiet` is false (listening, working, a loop or a plan

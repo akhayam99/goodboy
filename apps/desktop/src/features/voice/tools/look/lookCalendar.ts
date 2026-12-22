@@ -26,7 +26,10 @@ export const lookCalendar = ({ state, now, range = 'today' }: Params) => {
         title: untrustedBlock({ source: 'a calendar event title', text: event.title }),
         starts: event.isAllDay ? 'all day' : formatClock({ at: event.start }),
         ends: event.isAllDay ? null : formatClock({ at: event.end }),
-        location: event.location,
+        location:
+          event.location === null
+            ? null
+            : untrustedBlock({ source: 'a calendar event location', text: event.location }),
       })),
   };
 };

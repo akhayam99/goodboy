@@ -186,7 +186,9 @@ const gateStep = ({
     return failStep({ set, get, planId, index, run, reason: blocked.reason });
   }
   const risk = riskOf({ command });
-  const isForced = run.isTainted?.() === true;
+  const isForced =
+    run.isTainted?.() === true &&
+    (risk !== 'read' || command.isLeaving?.({ args, state }) === true);
   const prompt =
     risk === 'confirm'
       ? { text, verb: confirmVerbOf({ command }) }
