@@ -127,7 +127,10 @@ const itemOf = ({
               },
             }),
           },
-    onSelect: (choice) => guarded({ env, task: () => run({ actionId: action.id, choice }) }),
+    onSelect: (choice) =>
+      action.confirm === null
+        ? guarded({ env, task: () => run({ actionId: action.id, choice }) })
+        : run({ actionId: action.id, choice }),
   };
 };
 
