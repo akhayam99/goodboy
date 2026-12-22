@@ -60,7 +60,7 @@ export const PAGE_PROBE = `(async () => {
       const deepest = Math.max(
         ...[...node.querySelectorAll('a, button, p, h1, h2, h3, img, li, code, summary')]
           .map((child) => {
-            let bottom = child.getBoundingClientRect().height > 0 ? child.getBoundingClientRect().bottom : -Infinity;
+            let bottom = child.checkVisibility() && child.getBoundingClientRect().height > 0 ? child.getBoundingClientRect().bottom : -Infinity;
             for (let parent = child.parentElement; parent !== null && parent !== node; parent = parent.parentElement) {
               if (getComputedStyle(parent).overflowY !== 'visible') {
                 bottom = Math.min(bottom, parent.getBoundingClientRect().bottom);

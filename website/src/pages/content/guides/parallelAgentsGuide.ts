@@ -7,7 +7,7 @@ import type { Guide } from '../Guide';
 export const PARALLEL_AGENTS_GUIDE = {
   path: SITE.guides.parallel,
   published: '2026-11-25',
-  updated: '2026-12-12',
+  updated: '2026-12-22',
   title: 'Parallel coding agents: how to run several at once',
   navLabel: GUIDE_NAV.parallel,
   description:
@@ -144,6 +144,7 @@ export const PARALLEL_AGENTS_GUIDE = {
           links: [
             { label: 'Needs you', href: `${SITE.doc('board')}#needs-you` },
             { label: 'Notifications', href: `${SITE.doc('switching')}#notifications` },
+            { label: 'Manage coding agent sessions', href: SITE.guides.sessions },
           ],
         },
         {
@@ -169,24 +170,9 @@ export const PARALLEL_AGENTS_GUIDE = {
     heading: 'Common questions',
     items: [
       {
-        question: 'Can I run multiple Claude Code agents at the same time?',
-        answer:
-          'Yes. Start each one in its own worktree on its own branch. In Goodboy each session runs its own agent, and you can mix Claude Code with other agents in the same workspace.',
-      },
-      {
-        question: 'Do parallel agents need separate git worktrees?',
-        answer:
-          'Yes, when they work in the same repository. Two agents in one checkout write to the same files.',
-      },
-      {
         question: 'How do I keep parallel agents from overwriting each other?',
         answer:
           'Give each agent its own branch in its own worktree, and merge the pull requests one at a time. Two branches that change the same lines still conflict at merge.',
-      },
-      {
-        question: 'How do I see which agent needs me?',
-        answer:
-          'In terminals you check each one. In Goodboy the sessions that wait sit at the top of the Running lane, with the reason and the wait time.',
       },
       {
         question: 'How do I stop parallel agents from running up my bill?',

@@ -160,6 +160,22 @@ export const listVoiceWatches = async ({
   });
 };
 
+type WaitingParams = {
+  readonly db: Database;
+};
+
+export const listWaitingVoiceWatches = async ({
+  db,
+}: WaitingParams): Promise<ReadonlyArray<VoiceWatchRecord>> => {
+  const rows = await db.select<VoiceWatchRow>(
+    "SELECT * FROM voice_watches WHERE state = 'waiting' ORDER BY created_at DESC, id DESC",
+  );
+  return rows.flatMap((row) => {
+    const record = watchRecordOf({ row });
+    return record === null ? [] : [record];
+  });
+};
+
 export const saveVoiceWatch = async ({ db, record }: RecordParams): Promise<void> => {
   await db.execute(
     `INSERT INTO voice_watches (id, turn_id, workspace_id, condition, then_step, state, expires_at, created_at, updated_at)

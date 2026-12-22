@@ -4,11 +4,17 @@ vi.mock('@tauri-apps/api/core', async () =>
 vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../storyHarness')).tauriEventModuleMock(),
 );
+const openWindows = vi.hoisted((): string[] => []);
+vi.mock('@tauri-apps/api/webviewWindow', () => ({
+  getAllWebviewWindows: async () => openWindows.map((label) => ({ label })),
+}));
+vi.mock('@tauri-apps/api/window', () => ({ getCurrentWindow: () => ({ label: 'main' }) }));
 vi.mock('../../../shared/lib/db', async () =>
   (await import('../../storyHarness')).sqliteDbLibModuleMock(),
 );
 
-import { listVoiceTurns } from '@goodboy/db/voice-turns';
+import { listVoiceTurns, saveVoiceTurn } from '@goodboy/db/voice-turns';
+import { brandId, type WorkspaceId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
@@ -25,6 +31,9 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../storyHarness';
+import { CONFIRM_EXPIRED } from '../../../features/voice/confirmExpired';
+import { historyActionOf } from '../../../features/voice/historyActionOf';
+import { knownLaunch } from '../../../shared/lib/knownLaunch';
 import { turnEntryOf } from '../../../features/voice/turnEntryOf';
 import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 import type { VoiceTurnEntry } from './state';
@@ -52,6 +61,9 @@ beforeEach(async () => {
   await resetStoryStore();
   await openStorySqlite();
   resetTheme();
+  openWindows.length = 0;
+  Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
+  knownLaunch.launchId = null;
   archived = [];
   store.setState({
     sessions: [A, B],
@@ -69,11 +81,15 @@ beforeEach(async () => {
   );
 });
 
-const savedRows = () => listVoiceTurns({ db: storySqlite(), workspaceId: null });
+const savedRows = async () => [
+  ...(await listVoiceTurns({ db: storySqlite(), workspaceId: kit.ports.readWorkspace() })),
+  ...(await listVoiceTurns({ db: storySqlite(), workspaceId: null })),
+];
 
 const restart = async (): Promise<void> => {
   store.setState({ voiceTurns: {}, voiceTurnIds: [], voicePlan: null, undoStack: [] });
-  await store.getState().loadVoiceTurns();
+  vi.spyOn(performance, 'timeOrigin', 'get').mockReturnValue(Date.now() + 1);
+  await store.getState().loadVoiceTurns({ workspaceId: kit.ports.readWorkspace() });
 };
 
 const lightTheme = { commandId: 'theme.set', args: { theme: 'light' } };
@@ -81,6 +97,161 @@ const archiveWebhooks = {
   commandId: 'session.archive',
   args: { session: { spoken: 'webhook' } },
 };
+
+type SavedParams = {
+  readonly id: string;
+  readonly workspaceId?: string | null;
+  readonly status?: VoiceTurnEntry['status'];
+  readonly outcome?: string;
+};
+
+const saveRow = ({
+  id,
+  workspaceId = kit.ports.readWorkspace(),
+  status = 'done',
+  outcome = 'Done',
+}: SavedParams): Promise<void> =>
+  saveVoiceTurn({
+    db: storySqlite(),
+    record: turnOf({ id, workspaceId, status, outcome }),
+  });
+
+describe('what a load does to saved turns', () => {
+  it('keeps the saved outcome of a turn with no steps', async () => {
+    await saveRow({ id: 'answered', outcome: 'payments-api#318 is green' });
+    await saveRow({ id: 'silent', status: 'failed', outcome: 'No model answered.' });
+
+    await restart();
+
+    const { voiceTurns } = store.getState();
+    expect(voiceTurns['answered']?.outcome).toBe('payments-api#318 is green');
+    expect(voiceTurns['silent']?.outcome).toBe('No model answered.');
+  });
+
+  it('leaves the running turn of another window alone, and stops one left by an earlier launch', async () => {
+    const launchedAt = Date.now() - 60_000;
+    openWindows.push('main', 'win-second');
+    Reflect.set(window, '__TAURI_INTERNALS__', { metadata: {} });
+    knownLaunch.launchId = `${launchedAt}-77`;
+    await saveRow({ id: 'other-window', status: 'running' });
+    await saveRow({ id: 'earlier-launch', status: 'running' });
+    await storySqlite().execute('UPDATE voice_turns SET updated_at = ? WHERE id = ?', [
+      launchedAt - 1,
+      'earlier-launch',
+    ]);
+
+    await restart();
+
+    const statuses = Object.fromEntries((await savedRows()).map((row) => [row.id, row.status]));
+    expect(statuses).toEqual({ 'other-window': 'running', 'earlier-launch': 'stopped' });
+  });
+
+  it('stops nothing when another window is open and the launch time is unknown', async () => {
+    openWindows.push('main', 'win-second');
+    Reflect.set(window, '__TAURI_INTERNALS__', { metadata: {} });
+    knownLaunch.launchId = 'launch-story';
+    await saveRow({ id: 'other-window', status: 'running' });
+
+    await restart();
+
+    expect((await savedRows())[0]?.status).toBe('running');
+  });
+
+  it('loads each workspace with its own limit and keeps what is already on screen', async () => {
+    await storySqlite().execute(
+      'INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+      ['ws-northwind', 'Northwind', 'northwind', 1, 1],
+    );
+    const rows = Array.from({ length: 1005 }, (_, index) => `('busy-${index}', 'ws-northwind')`);
+    await storySqlite().execute(
+      `INSERT INTO voice_turns (id, workspace_id, source, said, languages, status, outcome, steps, created_at, updated_at)
+       SELECT column1, column2, 'typed', 'busy', '[]', 'done', 'Done', '[]', 9999999999999, 1
+       FROM (VALUES ${rows.join(', ')})`,
+    );
+    await saveRow({ id: 'quiet' });
+    await saveRow({ id: 'unowned', workspaceId: null });
+
+    await restart();
+    expect([...store.getState().voiceTurnIds].sort()).toEqual(['quiet', 'unowned']);
+
+    await store
+      .getState()
+      .loadVoiceTurns({ workspaceId: brandId<WorkspaceId>({ value: 'ws-northwind' }) });
+
+    expect(store.getState().voiceTurnIds).toHaveLength(1002);
+    expect(store.getState().voiceTurns['quiet']).toBeDefined();
+  });
+
+  it('trims only the workspace a new turn was said in', async () => {
+    store.setState({
+      voiceTurns: Object.fromEntries(
+        Array.from({ length: 1000 }, (_, index) => {
+          const id = `busy-${index}`;
+          return [id, turnOf({ id, workspaceId: 'ws-northwind' })];
+        }),
+      ),
+      voiceTurnIds: Array.from({ length: 1000 }, (_, index) => `busy-${index}`),
+    });
+
+    await writeTurn({ set: store.setState, get: store.getState, entry: turnOf({ id: 'mine' }) });
+
+    expect(store.getState().voiceTurnIds).toHaveLength(1001);
+  });
+});
+
+describe('repeating or undoing a turn', () => {
+  it('never says a phrase again when one of its steps is done', async () => {
+    const understand = vi.fn(async () => [lightTheme]);
+    const planId = await store.getState().startPlan({
+      utterance: 'archive the webhook session, then send',
+      ports: kit.ports,
+      steps: [archiveWebhooks, { commandId: 'test.send', args: { sessionId: B.id } }],
+      workspaceId: kit.ports.readWorkspace(),
+    });
+    await store.getState().cancelPlan({ planId, reason: CONFIRM_EXPIRED });
+
+    await store
+      .getState()
+      .retryHistoryEntry({ entryId: planId, ports: { ...kit.ports, understand } });
+
+    expect(archived).toEqual([B.id]);
+    expect(understand).not.toHaveBeenCalled();
+    const entry = store.getState().voiceTurns[planId];
+    expect(entry === undefined ? null : historyActionOf({ entry })).toBe('undo');
+  });
+
+  it('a spoken undo leaves other workspaces and turns with no workspace alone', async () => {
+    const themeStep = {
+      index: 0,
+      commandId: 'theme.set',
+      text: 'Switch to light theme',
+      status: 'done' as const,
+      reason: null,
+      touched: [],
+      inverse: { commandId: 'theme.set', args: { theme: 'light' } },
+      undoId: null,
+    };
+    for (const [id, workspaceId] of [
+      ['elsewhere', 'ws-northwind'],
+      ['unowned', null],
+    ] as const) {
+      store.setState((state) => ({
+        voiceTurns: {
+          ...state.voiceTurns,
+          [id]: turnOf({ id, workspaceId, status: 'done', steps: [themeStep] }),
+        },
+        voiceTurnIds: [id, ...state.voiceTurnIds],
+      }));
+    }
+
+    const verdict = await store
+      .getState()
+      .runControl({ control: { kind: 'undo', index: null }, said: 'undo', ports: kit.ports });
+
+    expect(verdict).toBe('none');
+    expect(themeOf()).toBe('dark');
+  });
+});
 
 describe('voice turns in the database', () => {
   it('saves one row per command with its words, language, steps and undo call', async () => {

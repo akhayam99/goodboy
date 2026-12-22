@@ -31,6 +31,7 @@ export const compiledPatternsOf = ({
           aliases: entry.aliases ?? {},
           schema: command.args,
           maxSlotWords: entry.isDerived === true ? MAX_DERIVED_WORDS : MAX_OBJECT_WORDS,
+          isLeadKept: entry.isLeadKept === true,
         }),
       );
     }

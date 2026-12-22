@@ -3,6 +3,7 @@ import type { SessionId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import { voiceScreenOf } from '../voiceScreenOf';
 import { openWatchLinesOf } from '../watch/openWatchLinesOf';
+import { planHereOf } from '../planHereOf';
 
 type Params = {
   readonly state: AppStore;
@@ -20,7 +21,9 @@ type Params = {
 };
 
 const openConfirmOf = ({ state }: Pick<Params, 'state'>): string | null => {
-  const pending = state.voicePlan?.steps.find((step) => step.pending?.kind === 'confirm')?.pending;
+  const pending = planHereOf({ state })?.steps.find(
+    (step) => step.pending?.kind === 'confirm',
+  )?.pending;
   return pending?.kind === 'confirm' ? pending.text : null;
 };
 

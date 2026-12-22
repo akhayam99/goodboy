@@ -11,6 +11,7 @@ import type {
 import type { Database } from '../client';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import {
+  findWorkspacePullRequestLink,
   listMergedRequestHeads,
   listMountPullRequestLinks,
   listWorkspacePullRequestLinks,
@@ -18,10 +19,10 @@ import {
 } from './mount-pr-link';
 import { insertSessionWorktree } from './session-worktree';
 
-const sessionId = 'session' as SessionId;
-const mountId = 'mount' as MountId;
-const projectId = 'ledger' as ProjectId;
-const at = (ms: number): IsoDateTime => new Date(ms).toISOString() as IsoDateTime;
+const sessionId = brandId<SessionId>({ value: 'session' });
+const mountId = brandId<MountId>({ value: 'mount' });
+const projectId = brandId<ProjectId>({ value: 'ledger' });
+const at = (ms: number): IsoDateTime => brandId<IsoDateTime>({ value: new Date(ms).toISOString() });
 
 const seed = async (): Promise<Database> => {
   const db = await makeMigratedTestDatabase();
@@ -133,5 +134,53 @@ describe('mount pull request merged head', () => {
 
     expect(found.map((entry) => [entry.provider, entry.state])).toEqual([['gitlab', 'merged']]);
     expect(await listMountPullRequestLinks({ db, sessionIds: [] })).toEqual([]);
+  });
+});
+
+describe('findWorkspacePullRequestLink', () => {
+  const workspaceId = brandId<WorkspaceId>({ value: 'workspace' });
+
+  it('finds the pull request by repository or project name, in its own workspace only', async () => {
+    const db = await seed();
+    await upsertMountPullRequestLink({ db, sessionId, link: link({}) });
+
+    const bySlug = await findWorkspacePullRequestLink({
+      db,
+      workspaceId,
+      repo: 'harborline/ledger-core',
+      prNumber: 12,
+    });
+    const byProject = await findWorkspacePullRequestLink({
+      db,
+      workspaceId,
+      repo: 'ledger-core',
+      prNumber: 12,
+    });
+
+    expect(bySlug?.link.repoSlug).toBe('harborline/ledger-core');
+    expect(bySlug?.projectId).toBe(projectId);
+    expect(byProject?.link.mountId).toBe(mountId);
+    expect(
+      await findWorkspacePullRequestLink({
+        db,
+        workspaceId: 'northwind',
+        repo: 'harborline/ledger-core',
+        prNumber: 12,
+      }),
+    ).toBeNull();
+  });
+
+  it('answers nothing when a project name fits two repositories', async () => {
+    const db = await seed();
+    await upsertMountPullRequestLink({ db, sessionId, link: link({}) });
+    await upsertMountPullRequestLink({
+      db,
+      sessionId,
+      link: link({ id: 'link-2', repoSlug: 'northwind/ledger-core' }),
+    });
+
+    expect(
+      await findWorkspacePullRequestLink({ db, workspaceId, repo: 'ledger-core', prNumber: 12 }),
+    ).toBeNull();
   });
 });

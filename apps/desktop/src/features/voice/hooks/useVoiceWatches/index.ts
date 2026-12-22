@@ -3,6 +3,7 @@ import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { startPoll } from '../../../../shared/lib/usePoll/startPoll';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
+import { checkAwayWatches } from '../../watch/checkAwayWatches';
 import { checkVoiceWatches } from '../../watch/checkVoiceWatches';
 import { showWatchBanner } from '../../watch/showWatchBanner';
 import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
@@ -16,17 +17,26 @@ export const useVoiceWatches = (): void => {
   const workspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));
 
   useEffect(() => {
-    if (workspaceId === null) {
-      return;
-    }
     let isGone = false;
     let settle: ReturnType<typeof setTimeout> | null = null;
     const hasWaiting = (): boolean =>
+      Object.values(useAppStore.getState().voiceWatches).some((watch) => watch.state === 'waiting');
+    const hasWaitingHere = (): boolean =>
       Object.values(useAppStore.getState().voiceWatches).some(
         (watch) => watch.workspaceId === workspaceId && watch.state === 'waiting',
       );
+    const checkAway = async (): Promise<void> => {
+      const lines = await checkAwayWatches({ get: useAppStore.getState })({ now: Date.now() });
+      for (const line of lines) {
+        if (document.hasFocus()) {
+          env.showToast({ kind: 'info', message: line });
+          continue;
+        }
+        void showWatchBanner({ line });
+      }
+    };
     const check = async (): Promise<void> => {
-      if (!hasWaiting()) {
+      if (!hasWaitingHere()) {
         return;
       }
       const engine = await loadVoiceEngine().catch((error: unknown) => {
@@ -37,7 +47,6 @@ export const useVoiceWatches = (): void => {
         return;
       }
       const lines = await checkVoiceWatches({ get: useAppStore.getState })({
-        workspaceId,
         ports: engine.portsOf({ env }),
         now: Date.now(),
       });
@@ -52,7 +61,7 @@ export const useVoiceWatches = (): void => {
       void useAppStore
         .getState()
         .loadVoiceWatches({ workspaceId })
-        .then(() => check());
+        .then(() => Promise.all([check(), checkAway()]));
     };
     const pollWaiting = (): void => {
       if (hasWaiting()) {
@@ -68,7 +77,7 @@ export const useVoiceWatches = (): void => {
       isImmediate: false,
     });
     const stopStore = useAppStore.subscribe(() => {
-      if (settle !== null || !hasWaiting()) {
+      if (settle !== null || !hasWaitingHere()) {
         return;
       }
       settle = setTimeout(() => {

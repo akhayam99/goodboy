@@ -1,6 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import { pullRequestReadOf } from '../../../commands/answers/pullRequestReadOf';
-import { sessionPullRequestsOf } from '../../../commands/resolve/sessionPullRequestsOf';
+import { shownPullRequestOf } from '../../../commands/resolve/shownPullRequestOf';
 import type { LookParams } from './lookParams';
 
 type Params = Omit<LookParams, 'now'> & {
@@ -12,10 +12,10 @@ export const pullRequestRefOf = ({ state, handles, sessionId }: Params) => {
   if (read === null) {
     return null;
   }
-  const found = sessionPullRequestsOf({ state, sessionId }).find((pr) => pr.number === read.number);
+  const found = shownPullRequestOf({ state, sessionId, number: read.number });
   return {
     handle:
-      found === undefined
+      found === null
         ? null
         : handles.handleOf({
             kind: 'pullRequest',

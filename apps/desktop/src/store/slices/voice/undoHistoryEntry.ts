@@ -75,7 +75,7 @@ export const undoHistoryEntry =
   ({ set, get }: Deps) =>
   async ({ entryId, ports, stepIndex }: UndoHistoryEntryParams): Promise<boolean> => {
     const entry = get().voiceTurns[entryId];
-    if (entry === undefined || (entry.status !== 'done' && entry.status !== 'failed')) {
+    if (entry === undefined || entry.status === 'running' || entry.status === 'undone') {
       return false;
     }
     const results = new Map<number, Undid>();

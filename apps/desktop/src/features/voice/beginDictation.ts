@@ -24,6 +24,7 @@ export const beginDictation = ({ target, getState }: Params): void => {
     fieldId: target.fieldId,
     element: target.element,
     before: value.slice(0, start),
+    selected: value.slice(start, end),
     after: value.slice(end),
     applied: null,
   };

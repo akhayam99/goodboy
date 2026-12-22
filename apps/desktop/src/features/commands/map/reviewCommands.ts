@@ -116,24 +116,28 @@ const WRITE_REVIEW_SUBMIT = withSeenGuard({
   changed: 'The review changed since you saw it. Say it again.',
 });
 
-const WRITE_REVIEW_DISCARD = commandFromAction<SessionArg>({
-  actions: WRITE_REVIEW_KIND.actions,
-  actionId: 'writeReview.discard',
-  area: 'reviews',
-  page: 'anywhere',
-  args: SESSION_ONLY,
-  effect: 'delete',
-  undo: 'none',
-  unchanged: 'The review is still there.',
-  keptNoun: 'review',
-  phrases: {
-    it: ['butta via la review', 'scarta la review'],
-    en: ['discard the review', 'throw away my review'],
-  },
-  target: ({ args }) => ({ kind: 'writeReview', sessionId: args.session, draftId: null }),
-  describe: ({ args, state }) =>
-    `Discard your unsent review on ${sessionLabelOf({ state, sessionId: args.session })}`,
-  touched: ({ args }) => [{ kind: 'session', id: args.session }],
+const WRITE_REVIEW_DISCARD = withSeenGuard({
+  command: commandFromAction<SessionArg>({
+    actions: WRITE_REVIEW_KIND.actions,
+    actionId: 'writeReview.discard',
+    area: 'reviews',
+    page: 'anywhere',
+    args: SESSION_ONLY,
+    effect: 'delete',
+    undo: 'none',
+    unchanged: 'The review is still there.',
+    keptNoun: 'review',
+    phrases: {
+      it: ['butta via la review', 'scarta la review'],
+      en: ['discard the review', 'throw away my review'],
+    },
+    target: ({ args }) => ({ kind: 'writeReview', sessionId: args.session, draftId: null }),
+    describe: ({ args, state }) =>
+      `Discard your unsent review on ${sessionLabelOf({ state, sessionId: args.session })}`,
+    touched: ({ args }) => [{ kind: 'session', id: args.session }],
+  }),
+  seenOf: writeReviewSeenOf,
+  changed: 'The review changed since you saw it. Say it again.',
 });
 
 export const REVIEW_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [

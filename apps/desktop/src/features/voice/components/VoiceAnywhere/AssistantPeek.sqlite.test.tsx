@@ -13,6 +13,7 @@ vi.mock('../../../../shared/platform', () => ({ currentPlatform: () => 'darwin' 
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { brandId, type WorkspaceId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
   importStore,
@@ -265,6 +266,49 @@ describe('the yes that binds to the pinned confirm', () => {
     store.setState({ submitUtterance: submit });
     fireEvent.click(within(surface).getByRole('button', { name: 'Ask again' }));
     expect(submit).toHaveBeenCalledWith(expect.objectContaining({ text: 'send it' }));
+  });
+
+  it('shows Expired with no Ask again when an earlier step already ran', async () => {
+    const { kit, ports } = sendPorts();
+    renderBar();
+    await speak({
+      text: 'mark it, then send it',
+      ports: {
+        ...ports,
+        understand: async () => [
+          { commandId: 'test.mark', args: { sessionId: B.id } },
+          { commandId: 'test.send', args: { sessionId: B.id } },
+        ],
+      },
+    });
+    const planId = store.getState().voicePlan?.id ?? '';
+    expect(kit.log).toEqual([`mark:${B.id}`]);
+
+    await act(async () => {
+      await store.getState().cancelPlan({ planId, reason: CONFIRM_EXPIRED });
+    });
+
+    const surface = await waitFor(() => peek());
+    within(surface).getByText(CONFIRM_EXPIRED);
+    expect(within(surface).queryByRole('button', { name: 'Ask again' })).toBeNull();
+  });
+
+  it('cancels the waiting confirm and closes the peek when the workspace changes', async () => {
+    const { kit, ports } = sendPorts();
+    renderBar();
+    await speak({ text: 'send it', ports });
+    await waitFor(() => peek());
+
+    act(() =>
+      store.setState({
+        currentSessionId: null,
+        currentWorkspaceId: brandId<WorkspaceId>({ value: 'workspace-northwind' }),
+      }),
+    );
+
+    await waitFor(() => expect(store.getState().voicePlan?.status).toBe('cancelled'));
+    expect(queryPeek()).toBeNull();
+    expect(kit.log).toEqual([]);
   });
 
   it('renews the two minutes when the confirm is shown again', async () => {

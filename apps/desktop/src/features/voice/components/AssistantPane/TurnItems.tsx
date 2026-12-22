@@ -3,6 +3,8 @@ import type { VoiceTurnEntry } from '../../../../store/slices/voice/state';
 import { useAppStore } from '../../../../store';
 import { askHandoffOf } from '../../askHandoffOf';
 import { openChoiceOf } from '../../openChoiceOf';
+import { openChoiceTurnIdOf } from '../../openChoiceTurnIdOf';
+import { planHereOf } from '../../planHereOf';
 import { turnItemGroupsOf } from '../../turnItemGroupsOf';
 import { turnItemsOf } from '../../turnItemsOf';
 import { ActionList } from './ActionList';
@@ -21,7 +23,8 @@ export const TurnItems = ({ turn, ports }: Props) => {
   const items = turnItemsOf({ turn });
   const groups = turnItemGroupsOf({ items });
   const isChoicePinned = useAppStore(
-    (state) => state.voiceTurnIds[0] === turn.id && state.voicePlan?.status !== 'needs',
+    (state) =>
+      openChoiceTurnIdOf({ state }) === turn.id && planHereOf({ state })?.status !== 'needs',
   );
   const pinnedChoice = isChoicePinned ? (openChoiceOf({ items })?.choice ?? null) : null;
   const handoff = askHandoffOf({ turn });

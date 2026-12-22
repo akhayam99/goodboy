@@ -1,11 +1,12 @@
-import { checkGroupOf, checksRunsOf } from '../../../../integrations/github/checksRollup';
+import { checkGroupOf } from '../../../../integrations/github/checksRollup';
 import type { PullRequestRef } from '../../../../commands/resolvedArgs';
-import { branchGithubOf } from '../../../../../store/slices/github/branchGithubOf';
-import { selectDisplayedMount } from '../../../../../store/slices/project-mounts/selectors';
-import { sessionPullRequestOf } from '../../../../../store/slices/review-source/sessionPullRequestOf';
+import { pullRequestAtOf } from '../../../../commands/answers/pullRequestAtOf';
+import {
+  selectDisplayedMount,
+  selectMountById,
+} from '../../../../../store/slices/project-mounts/selectors';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 import type { AppStore } from '../../../../../store/store';
-import { pullRequestOwnerOf } from '../pullRequestOwnerOf';
 import { notAvailableOf } from './notAvailableOf';
 import { tailReadOf } from './tailReadOf';
 import { UNTRUSTED_CAPS } from './untrustedCaps';
@@ -20,12 +21,11 @@ type Params = {
 const SOURCE = 'check log';
 
 export const lookCheckLog = ({ state, pullRequest, check }: Params): UntrustedRead => {
-  const sessionId = pullRequestOwnerOf({ state, pullRequest });
-  const pr = sessionId === null ? null : sessionPullRequestOf({ state, sessionId });
-  if (sessionId === null || pr === null || pr.number !== pullRequest.number) {
+  const found = pullRequestAtOf({ state, pullRequest });
+  if (found === null) {
     return notAvailableOf({ source: SOURCE, reason: "That pull request isn't loaded." });
   }
-  const runs = checksRunsOf({ pr, detail: branchGithubOf({ state, sessionId })?.detail ?? null });
+  const { sessionId, mountId, runs } = found;
   if (runs === null) {
     return notAvailableOf({
       source: SOURCE,
@@ -46,7 +46,10 @@ export const lookCheckLog = ({ state, pullRequest, check }: Params): UntrustedRe
   }
   const reading = state.checkLogs[run.detailsUrl];
   if (reading === undefined) {
-    const mount = selectDisplayedMount({ state, sessionId });
+    const mount =
+      mountId === null
+        ? selectDisplayedMount({ state, sessionId })
+        : selectMountById({ state, sessionId, mountId });
     const workspaceId = sessionById(state.sessions, sessionId)?.workspaceId ?? null;
     if (mount === null || workspaceId === null) {
       return notAvailableOf({

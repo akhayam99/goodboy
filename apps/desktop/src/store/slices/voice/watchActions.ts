@@ -1,4 +1,9 @@
-import { listVoiceWatches, moveVoiceWatch, saveVoiceWatch } from '@goodboy/db/voice-watches';
+import {
+  listVoiceWatches,
+  listWaitingVoiceWatches,
+  moveVoiceWatch,
+  saveVoiceWatch,
+} from '@goodboy/db/voice-watches';
 import type { VoiceWatchRecord, VoiceWatchState, WorkspaceId } from '@goodboy/types';
 import { WATCH_OPEN_LIMIT } from '../../../features/voice/watch/watchLimits';
 import { tauriDatabase } from '../../../shared/lib/db';
@@ -13,7 +18,7 @@ type Deps = {
 };
 
 type LoadParams = {
-  readonly workspaceId: WorkspaceId;
+  readonly workspaceId: WorkspaceId | null;
 };
 
 type OpenParams = {
@@ -29,6 +34,7 @@ type MoveParams = {
 type WatchTurnParams = {
   readonly watch: VoiceWatchRecord;
   readonly line: string;
+  readonly isTold?: boolean;
 };
 
 export type OpenWatchResult =
@@ -39,7 +45,7 @@ const NOT_STARTED = "I couldn't start what comes next.";
 const NOT_SAVED = "Couldn't save the watch. Nothing changed.";
 
 export const createWatchActions = ({ set, get }: Deps) => ({
-  writeWatchTurn: ({ watch, line }: WatchTurnParams): Promise<boolean> =>
+  writeWatchTurn: ({ watch, line, isTold = false }: WatchTurnParams): Promise<boolean> =>
     writeTurn({
       set,
       get,
@@ -47,8 +53,8 @@ export const createWatchActions = ({ set, get }: Deps) => ({
         id: crypto.randomUUID(),
         said: line,
         source: 'typed',
-        outcome: NOT_STARTED,
-        status: 'failed',
+        outcome: isTold ? line : NOT_STARTED,
+        status: isTold ? 'done' : 'failed',
         steps: [],
         createdAt: new Date().toISOString(),
         workspaceId: watch.workspaceId,
@@ -58,13 +64,16 @@ export const createWatchActions = ({ set, get }: Deps) => ({
     }),
   loadVoiceWatches: async ({ workspaceId }: LoadParams): Promise<boolean> => {
     try {
-      const records = await listVoiceWatches({ db: tauriDatabase, workspaceId });
+      const own =
+        workspaceId === null ? [] : await listVoiceWatches({ db: tauriDatabase, workspaceId });
+      const waiting = await listWaitingVoiceWatches({ db: tauriDatabase });
+      const away = waiting.filter((watch) => watch.workspaceId !== workspaceId);
       set((state) => {
         const kept = Object.values(state.voiceWatches).filter(
-          (watch) => watch.workspaceId !== workspaceId,
+          (watch) => watch.workspaceId !== workspaceId && watch.state !== 'waiting',
         );
         const next: Record<string, VoiceWatchRecord> = {};
-        for (const watch of [...kept, ...records]) {
+        for (const watch of [...kept, ...away, ...own]) {
           next[watch.id] = watch;
         }
         const isSame = JSON.stringify(next) === JSON.stringify(state.voiceWatches);

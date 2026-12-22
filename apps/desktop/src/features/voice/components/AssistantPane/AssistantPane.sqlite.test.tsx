@@ -14,7 +14,13 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { aSession } from '@goodboy/types/testing';
 import { saveVoiceWatch } from '@goodboy/db/voice-watches';
-import type { VoiceTurnItem, VoiceTurnPlace, VoiceWatchRecord } from '@goodboy/types';
+import {
+  brandId,
+  type VoiceTurnItem,
+  type VoiceTurnPlace,
+  type VoiceWatchRecord,
+  type WorkspaceId,
+} from '@goodboy/types';
 import {
   importStore,
   openStorySqlite,
@@ -27,6 +33,7 @@ import {
 } from '../../../../store/storyHarness';
 import { NAMES } from '../../../../shared/utils/names';
 import { turnEntryOf } from '../../turnEntryOf';
+import { CONFIRM_EXPIRED } from '../../confirmExpired';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import { checkVoiceWatches } from '../../watch/checkVoiceWatches';
 import { renderRegisteredDrawer } from '../../../../app/components/renderRegisteredDrawer';
@@ -251,7 +258,6 @@ describe('the Goodboy pane in the dock', () => {
 
     within(required({ value: pinned(), name: 'the pinned block' })).getByText('1 more waiting');
     const held = await checkVoiceWatches({ get: store.getState })({
-      workspaceId: A.workspaceId,
       ports: kit.ports,
       now: Date.now(),
     });
@@ -263,7 +269,6 @@ describe('the Goodboy pane in the dock', () => {
     await waitFor(() => expect(pinned()).toBeNull());
 
     const lines = await checkVoiceWatches({ get: store.getState })({
-      workspaceId: A.workspaceId,
       ports: kit.ports,
       now: Date.now(),
     });
@@ -362,6 +367,82 @@ describe('the Goodboy pane in the dock', () => {
 
     expect(pinned()).toBeNull();
     screen.getByText('Which theme?');
+  });
+
+  it('pins only the open question of the workspace on screen, and its number key too', () => {
+    const pickTurnChoice = vi.fn(async () => true);
+    const other = brandId<WorkspaceId>({ value: 'workspace-northwind' });
+    store.setState({ pickTurnChoice });
+    seedTurn({
+      id: 'turn-elsewhere',
+      said: 'apri la sessione dei retry',
+      workspaceId: other,
+      items: [
+        {
+          kind: 'choice',
+          question: 'Which session of Northwind?',
+          options: ['Fix retry backoff', 'Retry queue cleanup'],
+          picked: null,
+        },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    expect(pinned()).toBeNull();
+    fireEvent.keyDown(window, { key: '1', code: 'Digit1' });
+    expect(pickTurnChoice).not.toHaveBeenCalled();
+
+    act(() => store.setState({ currentSessionId: null, currentWorkspaceId: other }));
+
+    within(required({ value: pinned(), name: 'the pinned block' })).getByText(
+      'Which session of Northwind?',
+    );
+    fireEvent.keyDown(window, { key: '1', code: 'Digit1' });
+    expect(pickTurnChoice).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes a waiting confirm off the screen when you leave its workspace', async () => {
+    const kit = voiceTestKit({ store });
+    await store.getState().startPlan({
+      utterance: 'send it',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.send', args: { sessionId: A.id } }],
+      workspaceId: A.workspaceId,
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+    expect(pinned()).not.toBeNull();
+
+    act(() =>
+      store.setState({
+        currentSessionId: null,
+        currentWorkspaceId: brandId<WorkspaceId>({ value: 'workspace-northwind' }),
+      }),
+    );
+
+    expect(pinned()).toBeNull();
+    const verdict = await store
+      .getState()
+      .runControl({ control: { kind: 'confirm', index: null }, said: 'yes', ports: kit.ports });
+    expect(verdict).toBe('none');
+    expect(kit.log).toEqual([]);
+  });
+
+  it('hides Ask again on an expired step when an earlier step is done', async () => {
+    const kit = voiceTestKit({ store });
+    const planId = await store.getState().startPlan({
+      utterance: 'mark it, then send it',
+      ports: kit.ports,
+      steps: [
+        { commandId: 'test.mark', args: { sessionId: A.id } },
+        { commandId: 'test.send', args: { sessionId: A.id } },
+      ],
+      workspaceId: A.workspaceId,
+    });
+    await store.getState().cancelPlan({ planId, reason: CONFIRM_EXPIRED });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    expect(document.querySelector('[data-voice-step="done"]')).not.toBeNull();
+    expect(screen.queryByText('Ask again')).toBeNull();
   });
 
   it('marks a turn that stopped apart from one that worked', () => {

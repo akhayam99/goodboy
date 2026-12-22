@@ -1,7 +1,8 @@
-import type { VoiceWatchRecord, WorkspaceId } from '@goodboy/types';
+import type { VoiceWatchRecord } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import type { PlanInputStep } from '../../commands/plan';
 import type { VoicePorts } from '../../commands/voicePorts';
+import { voiceWorkspaceOf } from '../voiceWorkspaceOf';
 import { changedTextOf } from './changedTextOf';
 import { expiredTextOf } from './expiredTextOf';
 import { firedTextOf } from './firedTextOf';
@@ -14,7 +15,6 @@ type Deps = {
 };
 
 type CheckParams = {
-  readonly workspaceId: WorkspaceId;
   readonly ports: VoicePorts;
   readonly now: number;
 };
@@ -33,18 +33,23 @@ let isRerunWanted = false;
 
 export const checkVoiceWatches =
   ({ get }: Deps) =>
-  async ({ workspaceId, ports, now }: CheckParams): Promise<ReadonlyArray<string>> => {
+  async ({ ports, now }: CheckParams): Promise<ReadonlyArray<string>> => {
     if (inFlight !== null) {
       isRerunWanted = true;
       return [];
     }
     const lines: Array<string> = [];
     const pass = async (): Promise<void> => {
+      const workspaceId = voiceWorkspaceOf({ state: get() });
+      if (workspaceId === null) {
+        return;
+      }
       const waiting = Object.values(get().voiceWatches)
         .filter((watch) => watch.workspaceId === workspaceId && watch.state === 'waiting')
         .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
       for (const watch of waiting) {
-        if (!isWatchQuiet({ state: get() })) {
+        const isStillInFront = voiceWorkspaceOf({ state: get() }) === workspaceId;
+        if (!isStillInFront || !isWatchQuiet({ state: get() })) {
           return;
         }
         const base = {

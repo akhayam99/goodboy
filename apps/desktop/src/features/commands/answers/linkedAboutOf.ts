@@ -1,6 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
-import { sessionPullRequestsOf } from '../resolve/sessionPullRequestsOf';
+import { shownPullRequestOf } from '../resolve/shownPullRequestOf';
 import type { TouchedId } from '../stepOutcome';
 import { trackerPrValueOf } from './trackerPrValueOf';
 import type { TrackerItem } from './trackerItemsOf';
@@ -23,10 +23,8 @@ const sessionPrOf = ({ state, sessionId, prNumber }: SessionPrParams): TouchedId
   if (sessionId === null || prNumber === null) {
     return null;
   }
-  const pr = sessionPullRequestsOf({ state, sessionId }).find(
-    (candidate) => candidate.number === prNumber,
-  );
-  return pr === undefined ? null : { kind: 'pullRequest', id: `${pr.repo}#${pr.number}` };
+  const pr = shownPullRequestOf({ state, sessionId, number: prNumber });
+  return pr === null ? null : { kind: 'pullRequest', id: `${pr.repo}#${pr.number}` };
 };
 
 export const linkedAboutOf = ({

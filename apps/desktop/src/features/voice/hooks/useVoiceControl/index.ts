@@ -14,6 +14,8 @@ import { listenVoiceEvents } from '../../listenVoiceEvents';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 import { recheckMicPermission } from '../../recheckMicPermission';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
+import { planHereOf } from '../../planHereOf';
+import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
 import { toggleAssistant } from '../../toggleAssistant';
 import type { FaultParams } from '../../talkHoldOf';
 import { warmSpeechEngine } from '../../warmSpeechEngine';
@@ -124,9 +126,17 @@ export const useVoiceControl = (): void => {
   );
 
   useEffect(() => {
-    void useAppStore.getState().loadVoiceTurns();
     void useAppStore.getState().loadVoiceLanguage();
   }, []);
+
+  const workspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));
+  useEffect(() => {
+    const state = useAppStore.getState();
+    void state.loadVoiceTurns({ workspaceId });
+    if (state.voicePlan !== null && planHereOf({ state }) === null) {
+      void state.cancelPlan({ planId: state.voicePlan.id });
+    }
+  }, [workspaceId]);
 
   useEffect(() => {
     window.addEventListener('focus', recheckOnFocus);

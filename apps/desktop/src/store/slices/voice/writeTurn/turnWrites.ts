@@ -35,12 +35,14 @@ const showEntry = ({ set, entry }: ShowParams): void =>
   set((state) => {
     const isKnown = state.voiceTurns[entry.id] !== undefined;
     const ids = isKnown ? state.voiceTurnIds : [entry.id, ...state.voiceTurnIds];
-    const kept = ids.slice(0, KEPT);
     const voiceTurns = { ...state.voiceTurns, [entry.id]: entry };
-    for (const id of ids.slice(KEPT)) {
+    const dropped = new Set(
+      ids.filter((id) => voiceTurns[id]?.workspaceId === entry.workspaceId).slice(KEPT),
+    );
+    for (const id of dropped) {
       delete voiceTurns[id];
     }
-    return { voiceTurns, voiceTurnIds: kept };
+    return { voiceTurns, voiceTurnIds: ids.filter((id) => !dropped.has(id)) };
   });
 
 const beginTurnWrite = ({ id }: BeginParams): number => {

@@ -3,13 +3,13 @@ import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { AppStore } from '../../../store/store';
 import { countNoun } from '../../../shared/utils/countNoun';
 import type { Answer, AnswerTarget } from '../answer';
-import { pullRequestSessionOf } from '../map/pullRequestSessionOf';
 import type { PullRequestRef } from '../resolvedArgs';
 import { answerOf } from './answerOf';
 import { linkedAboutOf } from './linkedAboutOf';
 import { openSessionsOf } from './openSessionsOf';
 import { prReadOf, type PullRequestRead } from './prReadOf';
 import { prVerdictOf } from './prVerdictOf';
+import { pullRequestAtOf } from './pullRequestAtOf';
 import { pullRequestReadOf } from './pullRequestReadOf';
 import { trackerAsOfOf } from './trackerAsOfOf';
 import { trackerItemsOf, type TrackerItem } from './trackerItemsOf';
@@ -136,9 +136,21 @@ const sessionAnswerOf = ({ state, sessionId, now }: SessionParams): Answer => {
 };
 
 const namedAnswerOf = ({ state, pullRequest, now }: NamedParams): Answer => {
-  const holder = pullRequestSessionOf({ state, pr: pullRequest });
-  if (holder !== null && pullRequestReadOf({ state, sessionId: holder.sessionId }) !== null) {
-    return sessionAnswerOf({ state, sessionId: holder.sessionId, now });
+  const found = pullRequestAtOf({ state, pullRequest });
+  if (found !== null) {
+    const { sessionId, read } = found;
+    return oneAnswerOf({
+      state,
+      open: {
+        key: sessionId,
+        label: sessionById(state.sessions, sessionId)?.goal ?? 'this session',
+        read,
+        target: { kind: 'pullRequest', sessionId },
+        sessionId,
+        item: null,
+      },
+      now,
+    });
   }
   const item = trackerItemsOf({ state }).find(({ record }) => {
     const value = trackerPrValueOf({ record });

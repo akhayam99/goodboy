@@ -54,7 +54,8 @@ export const stepFromMatch = ({ text, tokens, pattern, slots }: Params): StepFro
     if (first === undefined || last === undefined) {
       return { kind: 'rejected' };
     }
-    const value = trimEdges({ text: text.slice(first.start, last.end) });
+    const lead = pattern.isLeadKept ? tokens[slot.from - 1] : undefined;
+    const value = trimEdges({ text: text.slice((lead ?? first).start, last.end) });
     if (value === '') {
       return { kind: 'rejected' };
     }

@@ -570,7 +570,7 @@
         },
         {
           "title": "Longer phrases",
-          "text": "A short phrase runs at once with no model. A longer one goes to the model you chose for voice commands, and never to another provider.",
+          "text": "A short phrase runs at once with no model. A longer one goes to the first provider in your order, and to the next one when it fails.",
           "group": "Voice control",
           "also": "longer phrases"
         },

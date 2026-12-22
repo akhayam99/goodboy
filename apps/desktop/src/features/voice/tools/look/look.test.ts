@@ -16,6 +16,8 @@ import {
   type CalendarEvent,
   type CalendarSourceId,
   type PrCheckRun,
+  type PullRequestState,
+  type SessionMountView,
 } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
@@ -28,6 +30,9 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import type { PullRequestRef } from '../../../commands/resolvedArgs';
+import { prChecksAnswerOf } from '../../../commands/answers/prChecksAnswerOf';
+import { sessionPullRequestsOf } from '../../../commands/resolve/sessionPullRequestsOf';
+import { pullRequestSnapshotOf } from '../../watch/readers/pullRequestSnapshotOf';
 import { VOICE_SETTINGS } from '../../../commands/map/voiceSettings';
 import { handleTableOf } from '../handleTableOf';
 import { lookBoard } from './lookBoard';
@@ -114,6 +119,13 @@ const failingPullRequest = () => {
       },
     },
   });
+};
+
+type MountEntryParams = {
+  readonly github: ReturnType<typeof githubOf>;
+  readonly mount: SessionMountView;
+  readonly headSha: string;
+  readonly checks: PullRequestState['checks'];
 };
 
 const plainOf = (text: string | undefined): string | undefined =>
@@ -311,6 +323,81 @@ describe('look.pullRequest', () => {
     expect(result.pullRequest?.review).toBe('none');
     expect(result.pullRequest?.dataAge).toBe('2m ago');
     expectNoIds(result);
+  });
+
+  it('reads the pull request of the named repository when two share a number', () => {
+    const inFront = githubOf({ title: 'Round half to even', headBranch: 'nw/rounding' });
+    const behind = githubOf({ title: 'Retry webhooks', headBranch: 'nw/webhook-retry' });
+    const views = store.getState().sessionMounts;
+    const ledgerMount = views[fx.s1.id]?.[0];
+    const paymentsMount = views[fx.s2.id]?.[0];
+    if (ledgerMount === undefined || paymentsMount === undefined) {
+      throw new Error('the fixture has no mounts');
+    }
+    const mountEntryOf = ({ github, mount, headSha, checks }: MountEntryParams) => {
+      const pr = github.pr === null ? null : { ...github.pr, headSha, checks };
+      return {
+        ...github,
+        pr,
+        prs: pr === null ? [] : [pr],
+        links: [],
+        mountId: mount.id,
+        projectId: mount.projectId,
+        revision: 1,
+        repository: mount.repoSlug,
+        host: 'github.com',
+        branch: mount.branch,
+      };
+    };
+    const front = mountEntryOf({
+      github: inFront,
+      mount: ledgerMount,
+      headSha: 'sha-ledger',
+      checks: 'success',
+    });
+    const other = mountEntryOf({
+      github: behind,
+      mount: paymentsMount,
+      headSha: 'sha-payments',
+      checks: 'failure',
+    });
+    store.setState({
+      sessionMounts: { [fx.s2.id]: [ledgerMount, paymentsMount] },
+      sessionActiveMount: { [fx.s2.id]: ledgerMount.id },
+      sessionGithub: { [fx.s2.id]: inFront },
+      mountGithub: { [ledgerMount.id]: front, [paymentsMount.id]: other },
+    });
+    const pullRequest = { repo: 'northwind/payments-api', number: 318 };
+    const state = store.getState();
+
+    const result = lookPullRequest({ state, handles: handleTableOf(), now: NOW, pullRequest });
+
+    expect(plainOf(result.pullRequest?.title)).toBe('Retry webhooks');
+    expect(result.pullRequest?.checksRollup).toBe('failing');
+    const ref = { kind: 'pullRequest', id: 'northwind/payments-api#318', label: '' };
+    expect(pullRequestSnapshotOf({ state, ref })?.headSha).toBe('sha-payments');
+    expect(
+      prChecksAnswerOf({ state, sessionId: null, pullRequest, now: NOW }).facts[0]?.value,
+    ).toBe('#318 · Open');
+    expect(prChecksAnswerOf({ state, sessionId: null, pullRequest, now: NOW }).headline).toMatch(
+      /failing/i,
+    );
+  });
+
+  it('names a pull request after the project in front, not the first one', () => {
+    const ledgerMount = store.getState().sessionMounts[fx.s1.id]?.[0];
+    const paymentsMount = store.getState().sessionMounts[fx.s2.id]?.[0];
+    if (ledgerMount === undefined || paymentsMount === undefined) {
+      throw new Error('the fixture has no mounts');
+    }
+    store.setState({
+      sessionMounts: { [fx.s2.id]: [ledgerMount, paymentsMount] },
+      sessionActiveMount: { [fx.s2.id]: paymentsMount.id },
+    });
+
+    const found = sessionPullRequestsOf({ state: store.getState(), sessionId: fx.s2.id });
+
+    expect(found.map((pr) => `${pr.repo}#${pr.number}`)).toEqual(['northwind/payments-api#318']);
   });
 
   it('reads an unknown pull request as null', () => {

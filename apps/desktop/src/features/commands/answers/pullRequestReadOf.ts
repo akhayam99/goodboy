@@ -3,20 +3,12 @@ import { checksRunsOf } from '../../integrations/github/checksRollup';
 import { branchGithubOf } from '../../../store/slices/github/branchGithubOf';
 import { sessionPullRequestOf } from '../../../store/slices/review-source/sessionPullRequestOf';
 import type { AppStore } from '../../../store/store';
+import { epochOf } from './epochOf';
 import { prReadOf, type PullRequestRead } from './prReadOf';
 
 type Params = {
   readonly state: AppStore;
   readonly sessionId: SessionId;
-};
-
-type TimeParams = {
-  readonly iso: string | null | undefined;
-};
-
-const epochOf = ({ iso }: TimeParams): number | null => {
-  const at = iso == null ? Number.NaN : Date.parse(iso);
-  return Number.isFinite(at) ? at : null;
 };
 
 export const pullRequestReadOf = ({ state, sessionId }: Params): PullRequestRead | null => {

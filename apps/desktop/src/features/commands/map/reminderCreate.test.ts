@@ -29,7 +29,9 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { matchFastLane } from '../fastLane/matchFastLane';
 import type { PlanInputStep } from '../plan';
+import { resolveSpokenArgs } from '../resolve/resolveSpokenArgs';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
@@ -91,6 +93,36 @@ describe('reminder.create', () => {
         }),
       }),
     );
+  });
+
+  it.each([
+    ['ricordami alle tre di chiamare Robin', 15, 0, 'chiamare Robin'],
+    ['remind me at three to call Robin', 15, 0, 'call Robin'],
+    ['remind me at 4:30 pm to call Robin', 16, 30, 'call Robin'],
+    ['ricordami alle 16:30 di chiamare Robin', 16, 30, 'chiamare Robin'],
+    ['metti un promemoria alle tre di chiamare Robin', 15, 0, 'chiamare Robin'],
+  ])('%s keeps the hour from the phrase to the saved row', async (said, hour, minute, text) => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 15, 10, 0), toFake: ['Date'] });
+    const verdict = matchFastLane({ text: said, commands: commandMap });
+    const steps = verdict.kind === 'match' ? verdict.groups[0] : undefined;
+    const kit = voiceTestKit({ store, extra: commandMap });
+
+    await store.getState().startPlan({
+      utterance: said,
+      ports: { ...kit.ports, resolveArgs: resolveSpokenArgs },
+      steps: steps ?? [],
+    });
+
+    expect(db.insertReminderEntry).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        entry: expect.objectContaining({
+          kind: 'reminder',
+          dueAt: new Date(2026, 11, 15, hour, minute).getTime(),
+        }),
+      }),
+    );
+    expect(store.getState().captureEntries[0]?.text).toBe(text);
+    vi.useRealTimers();
   });
 
   it('refuses an empty phrase and writes nothing', async () => {

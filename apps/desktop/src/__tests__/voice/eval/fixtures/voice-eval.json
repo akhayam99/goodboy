@@ -4069,7 +4069,7 @@
       "lang": "it",
       "on": "calendar",
       "said": "ricordami alle tre di chiamare Robin",
-      "plan": [{ "cmd": "reminder.create", "args": { "text": "tre di chiamare Robin" } }],
+      "plan": [{ "cmd": "reminder.create", "args": { "text": "alle tre di chiamare Robin" } }],
       "risk": "reversible"
     },
     {

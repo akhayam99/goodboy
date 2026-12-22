@@ -20,6 +20,7 @@ export type DictationHold = {
   readonly fieldId: string;
   readonly element: DictationElement;
   readonly before: string;
+  readonly selected: string;
   readonly after: string;
   applied: string | null;
 };

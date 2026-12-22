@@ -2,8 +2,12 @@ import type { ProjectId, SessionId } from '@goodboy/types';
 import { runnableOfSaved } from '../../scripts/runnableOfSaved';
 import { openSessionTerminal } from '../../terminal/openSessionTerminal';
 import { startScriptRun } from '../../terminal/startScriptRun';
+import type { ResolvedArgs } from '../resolvedArgs';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
+import { SEEN_CHANGED } from './seenChanged';
+import { seenTextOf } from './seenTextOf';
+import { terminalRunLineOf } from './terminalRunLineOf';
 import { terminalRunTargetOf } from './terminalRunTargetOf';
 
 type Args = {
@@ -34,20 +38,35 @@ export const TERMINAL_RUN: AnyVoiceCommand = commandFromStoreWrite<Args>({
       const target = terminalRunTargetOf({ state, args });
       return target.isFound ? null : { reason: target.reason };
     },
+    seen: ({ args, state }): ResolvedArgs => {
+      const target = terminalRunTargetOf({ state, args });
+      return target.isFound
+        ? {
+            mount: target.mount.mountId,
+            folder: target.folder,
+            line: terminalRunLineOf({ target }),
+          }
+        : {};
+    },
     describe: ({ args, state }) => {
       const target = terminalRunTargetOf({ state, args });
       if (!target.isFound) {
         return 'Run a command in the terminal';
       }
-      const line =
-        target.saved === null ? target.line : runnableOfSaved({ script: target.saved }).invocation;
-      return `Run \`${line}\` in ${target.projectName} (${target.folder}). It can't be undone.`;
+      return `Run \`${terminalRunLineOf({ target })}\` in ${target.projectName} (${target.folder}). It can't be undone.`;
     },
-    run: async ({ args, env }) => {
+    run: async ({ args, env, seen }) => {
       const state = env.getState();
       const target = terminalRunTargetOf({ state, args });
       if (!target.isFound) {
         return { isOk: false, reason: target.reason };
+      }
+      if (
+        seenTextOf({ seen, name: 'mount' }) !== target.mount.mountId ||
+        seenTextOf({ seen, name: 'folder' }) !== target.folder ||
+        seenTextOf({ seen, name: 'line' }) !== terminalRunLineOf({ target })
+      ) {
+        return { isOk: false, reason: SEEN_CHANGED };
       }
       if (target.saved !== null) {
         startScriptRun({

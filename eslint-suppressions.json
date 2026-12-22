@@ -11187,11 +11187,6 @@
       "count": 2
     }
   },
-  "packages/db/src/queries/mount-pr-link.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    }
-  },
   "packages/db/src/queries/mount-pr-link.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 4

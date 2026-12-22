@@ -1,3 +1,4 @@
+import { canRepeatTurnOf } from '../../../features/voice/canRepeatTurnOf';
 import type { GetFn, HistoryEntryActionParams } from './types';
 
 type Deps = {
@@ -16,6 +17,9 @@ export const retryHistoryEntry =
       plan?.id === entryId ? plan.steps.find((step) => step.status === 'failed') : undefined;
     if (plan !== null && failed !== undefined && plan.status === 'failed') {
       await get().retryStep({ planId: plan.id, stepIndex: failed.index });
+      return;
+    }
+    if (!canRepeatTurnOf({ entry })) {
       return;
     }
     await get().submitUtterance({

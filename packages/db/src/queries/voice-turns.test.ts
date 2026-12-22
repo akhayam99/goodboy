@@ -102,16 +102,25 @@ const seedWorkspace = async (): Promise<Awaited<ReturnType<typeof makeMigratedTe
   return db;
 };
 
+type AllParams = {
+  readonly db: Awaited<ReturnType<typeof makeMigratedTestDatabase>>;
+};
+
+const savedTurns = async ({ db }: AllParams): Promise<ReadonlyArray<VoiceTurnRecord>> => [
+  ...(await listVoiceTurns({ db, workspaceId: null })),
+  ...(await listVoiceTurns({ db, workspaceId: WORKSPACE })),
+];
+
 describe('voice turns', () => {
   it('saves a turn with its place, steps and items and reads it back', async () => {
     const db = await seedWorkspace();
     await saveVoiceTurn({ db, record: merge });
     await saveVoiceTurn({ db, record: typed });
 
-    expect(await listVoiceTurns({ db, workspaceId: null })).toEqual([typed, merge]);
+    expect(await savedTurns({ db })).toEqual([typed, merge]);
   });
 
-  it('lists a workspace with its turns and the turns that have no workspace', async () => {
+  it('lists the turns of one workspace, and the turns with no workspace apart', async () => {
     const db = await seedWorkspace();
     await saveVoiceTurn({ db, record: merge });
     await saveVoiceTurn({ db, record: typed });
@@ -124,7 +133,9 @@ describe('voice turns', () => {
     });
 
     const rows = await listVoiceTurns({ db, workspaceId: WORKSPACE });
-    expect(rows.map((record) => record.id)).toEqual(['turn-theme', 'turn-merge']);
+    expect(rows.map((record) => record.id)).toEqual(['turn-merge']);
+    const unowned = await listVoiceTurns({ db, workspaceId: null });
+    expect(unowned.map((record) => record.id)).toEqual(['turn-theme']);
   });
 
   it('writes the same turn once when two windows save it', async () => {
@@ -135,7 +146,7 @@ describe('voice turns', () => {
     ]);
     await saveVoiceTurn({ db, record: merge });
 
-    const rows = await listVoiceTurns({ db, workspaceId: null });
+    const rows = await savedTurns({ db });
     expect(rows).toHaveLength(1);
     expect(rows[0]).toEqual(merge);
   });
@@ -145,7 +156,7 @@ describe('voice turns', () => {
     await saveVoiceTurn({ db, record: { ...merge, isTainted: true } });
     await saveVoiceTurn({ db, record: { ...merge, isTainted: false } });
 
-    expect((await listVoiceTurns({ db, workspaceId: null }))[0]?.isTainted).toBe(true);
+    expect((await savedTurns({ db }))[0]?.isTainted).toBe(true);
   });
 
   it('keeps the workspace a turn was first written with', async () => {
@@ -153,21 +164,22 @@ describe('voice turns', () => {
     await saveVoiceTurn({ db, record: merge });
     await saveVoiceTurn({ db, record: { ...merge, workspaceId: null, threadId: null } });
 
-    const [row] = await listVoiceTurns({ db, workspaceId: null });
+    const [row] = await savedTurns({ db });
     expect(row?.workspaceId).toBe(WORKSPACE);
     expect(row?.threadId).toBe('thread-1');
   });
 
-  it('marks a turn that was running when the app quit as stopped', async () => {
+  it('marks as stopped only a running turn last written before the given time', async () => {
     const db = await seedWorkspace();
     await saveVoiceTurn({ db, record: { ...merge, status: 'running' } });
     await saveVoiceTurn({ db, record: typed });
 
-    await stopRunningVoiceTurns({ db });
+    await stopRunningVoiceTurns({ db, before: Date.now() - 60_000 });
+    expect((await savedTurns({ db })).map((record) => record.status)).toEqual(['done', 'running']);
 
-    const statuses = (await listVoiceTurns({ db, workspaceId: null })).map(
-      (record) => record.status,
-    );
+    await stopRunningVoiceTurns({ db, before: Date.now() + 1 });
+
+    const statuses = (await savedTurns({ db })).map((record) => record.status);
     expect(statuses).toEqual(['done', 'stopped']);
   });
 
@@ -182,7 +194,7 @@ describe('voice turns', () => {
     ]);
     await db.execute('UPDATE voice_turns SET status = ? WHERE id = ?', ['lost', typed.id]);
 
-    const rows = await listVoiceTurns({ db, workspaceId: null });
+    const rows = await savedTurns({ db });
     expect(rows.map((record) => record.id)).toEqual([merge.id]);
     expect(rows[0]?.steps).toEqual([]);
     expect(rows[0]?.items).toEqual([]);
@@ -195,9 +207,7 @@ describe('voice turns', () => {
       JSON.stringify([{ kind: 'unknown' }, { kind: 'end', text: 'Done.' }]),
     ]);
 
-    expect((await listVoiceTurns({ db, workspaceId: null }))[0]?.items).toEqual([
-      { kind: 'end', text: 'Done.' },
-    ]);
+    expect((await savedTurns({ db }))[0]?.items).toEqual([{ kind: 'end', text: 'Done.' }]);
   });
 
   it('keeps the newest 1000 turns per workspace', async () => {
@@ -226,7 +236,7 @@ describe('voice turns', () => {
 
     await deleteVoiceTurnsOfWorkspace({ db, workspaceId: WORKSPACE });
 
-    const rows = await listVoiceTurns({ db, workspaceId: null });
+    const rows = await savedTurns({ db });
     expect(rows.map((record) => record.id).sort()).toEqual(['turn-live', 'turn-old']);
   });
 });

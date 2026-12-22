@@ -7,7 +7,18 @@ import { DEFAULT_SHOT_URL } from './lib/figures.mjs';
 import { BACKDROP_HEIGHT, BACKDROP_WIDTH, TINTS, backdropHtml } from './lib/glassBackdrops.mjs';
 import { capturePass, renderPage } from './lib/glassCapture.mjs';
 import { canvasOf, composeHtml } from './lib/glassCompose.mjs';
-import { hideComposer, hideFloating, hideSettingsChrome, inOrder, pinBelowTop, scrollToText, scrollToTop, selectorRegion, sheetRegion } from './lib/glassSteps.mjs';
+import {
+  hideComposer,
+  hideFloating,
+  hideSettingsChrome,
+  inOrder,
+  pinBelowTop,
+  scrollToText,
+  scrollToTop,
+  selectorRegion,
+  sheetRegion,
+} from './lib/glassSteps.mjs';
+import { writeSiteCapture } from './lib/siteCaptureFiles.mjs';
 
 const ROOT_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const README_PATH = 'docs/readme';
@@ -50,7 +61,11 @@ const SHOTS = [
     window: { width: 1500, height: 760 },
     scale: 4,
     after: inOrder({
-      steps: [hideFloating({ selector: 'section[aria-label="Next step"]' }), hideComposer(), scrollToTop()],
+      steps: [
+        hideFloating({ selector: 'section[aria-label="Next step"]' }),
+        hideComposer(),
+        scrollToTop(),
+      ],
     }),
     region: sheetRegion({ indexes: [1] }),
     site: 'team',
@@ -173,16 +188,22 @@ const frozenAt = frozenAtValue === undefined ? null : Date.parse(frozenAtValue);
 const OUTPUT_ROOT = outDirectory === undefined ? ROOT_DIRECTORY : resolve(outDirectory);
 const README_DIRECTORY = resolve(OUTPUT_ROOT, README_PATH);
 const SITE_DIRECTORY = resolve(OUTPUT_ROOT, SITE_PATH);
-const flagValues = new Set(['--base', '--keep', '--out-dir', '--frozen-at'].map((flag) => argOf({ flag })));
-const requested = process.argv.slice(2).filter((arg) => !arg.startsWith('--') && !flagValues.has(arg));
-const shots = requested.length === 0 ? SHOTS : SHOTS.filter((shot) => requested.includes(shot.name));
+const flagValues = new Set(
+  ['--base', '--keep', '--out-dir', '--frozen-at'].map((flag) => argOf({ flag })),
+);
+const requested = process.argv
+  .slice(2)
+  .filter((arg) => !arg.startsWith('--') && !flagValues.has(arg));
+const shots =
+  requested.length === 0 ? SHOTS : SHOTS.filter((shot) => requested.includes(shot.name));
 
 if (shots.length === 0) {
-  throw new Error(`no shot named ${requested.join(', ')}; names: ${SHOTS.map((shot) => shot.name).join(', ')}`);
+  throw new Error(
+    `no shot named ${requested.join(', ')}; names: ${SHOTS.map((shot) => shot.name).join(', ')}`,
+  );
 }
 
-const webp = ({ input, output, width }) => {
-  const resize = width === undefined ? [] : ['-resize', String(width), '0'];
+const webp = ({ input, output }) => {
   execFileSync('cwebp', [
     '-quiet',
     '-q',
@@ -190,7 +211,6 @@ const webp = ({ input, output, width }) => {
     '-m',
     '6',
     '-sharp_yuv',
-    ...resize,
     input,
     '-o',
     output,
@@ -270,7 +290,7 @@ try {
       mkdirSync(keepDirectory, { recursive: true });
       writeFileSync(join(keepDirectory, `${shot.name}-pass1.png`), readFileSync(shotPng));
     }
-    for (const kind of BACKDROPS.filter((backdrop) => backdrop === 'site' || shot.readme !== undefined)) {
+    for (const kind of BACKDROPS.filter((backdrop) => shot[backdrop] !== undefined)) {
       const composed = await compose({
         workDirectory,
         kind,
@@ -283,7 +303,10 @@ try {
       });
       if (keepDirectory !== undefined) {
         mkdirSync(keepDirectory, { recursive: true });
-        writeFileSync(join(keepDirectory, `${shot.name}-${kind}.png`), readFileSync(composed.output));
+        writeFileSync(
+          join(keepDirectory, `${shot.name}-${kind}.png`),
+          readFileSync(composed.output),
+        );
       }
       if (kind === 'readme') {
         const path = join(README_DIRECTORY, shot.readme);
@@ -291,10 +314,13 @@ try {
         console.log(`wrote ${path} ${composed.width}x${composed.height} ${sizeOf({ path })}`);
         continue;
       }
-      for (const width of [composed.width / 2, composed.width]) {
-        const path = join(SITE_DIRECTORY, `cap-${shot.site}-${width}.webp`);
-        webp({ input: composed.output, output: path, width: width === composed.width ? undefined : width });
-        console.log(`wrote ${path} ${width}x${(composed.height * width) / composed.width} ${sizeOf({ path })}`);
+      const files = writeSiteCapture({
+        input: composed.output,
+        name: shot.site,
+        directory: SITE_DIRECTORY,
+      });
+      for (const { path, quality } of files) {
+        console.log(`wrote ${path} at quality ${quality} ${sizeOf({ path })}`);
       }
     }
   }

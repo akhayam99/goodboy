@@ -73,7 +73,8 @@ const seed = async (): Promise<void> => {
   ]) {
     await saveVoiceTurn({ db: storySqlite(), record });
   }
-  await store.getState().loadVoiceTurns();
+  await store.getState().loadVoiceTurns({ workspaceId: HARBORLINE });
+  await store.getState().loadVoiceTurns({ workspaceId: NORTHWIND });
 };
 
 beforeEach(async () => {
@@ -85,7 +86,15 @@ beforeEach(async () => {
 const idsInStore = () => voiceTurnListOf({ state: store.getState() }).map((entry) => entry.id);
 
 const idsInDatabase = async () =>
-  (await listVoiceTurns({ db: storySqlite(), workspaceId: null })).map((record) => record.id);
+  (
+    await Promise.all(
+      [HARBORLINE, NORTHWIND, null].map((workspaceId) =>
+        listVoiceTurns({ db: storySqlite(), workspaceId }),
+      ),
+    )
+  )
+    .flat()
+    .map((record) => record.id);
 
 describe('clearing the conversation of one workspace', () => {
   it('deletes the turns of the named workspace and keeps every other turn', async () => {

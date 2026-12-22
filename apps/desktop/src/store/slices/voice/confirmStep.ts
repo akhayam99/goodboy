@@ -33,7 +33,12 @@ export const confirmStep =
       set,
       planId,
       index: stepIndex,
-      patch: { status: 'waiting', pending: null, isConfirmed: true },
+      patch: {
+        status: 'waiting',
+        pending: null,
+        isConfirmed: true,
+        askedText: step.pending.text,
+      },
     });
     await runVoicePlan({ set, get, planId, fromIndex: stepIndex, run });
   };
