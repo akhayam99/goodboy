@@ -44,7 +44,7 @@ describe('Lead notes summarizer', () => {
       }),
     );
     expect(SUMMARIZER_LEAD_SYSTEM_PROMPT).toContain('`#### Constraints` and `#### Failed`');
-    expect(SUMMARIZER_LEAD_SYSTEM_PROMPT).toContain('"newGoal"');
+    expect(SUMMARIZER_LEAD_SYSTEM_PROMPT).not.toMatch(/new\s?goal/i);
   });
 
   it('keeps the normal prompt for a session that is not a Lead', async () => {
@@ -59,36 +59,17 @@ describe('Lead notes summarizer', () => {
     );
   });
 
-  it('reads newGoal from a turn and ignores it on a consolidation pass', async () => {
-    const answer = { upserts: [], decisionOps: [], newGoal: ' Add invoices to Harborline. ' };
+  it('ignores a newGoal field that an old answer still carries', async () => {
+    const answer = { upserts: [], decisionOps: [], newGoal: 'Add invoices to Harborline.' };
     const summarizer = new Summarizer({ providerId: 'anthropic', invokeFn: invokeOf({ answer }) });
 
-    const turn = await summarizer.summarize({
+    const result = await summarizer.summarize({
       prevSlots: [],
       turnInput: 'q',
       turnOutput: 'a',
       isLead: true,
     });
-    const consolidation = await summarizer.summarize({
-      prevSlots: [],
-      turnInput: '',
-      turnOutput: '',
-      mode: 'consolidate',
-      isLead: true,
-    });
 
-    expect(turn.delta.newGoal).toBe('Add invoices to Harborline.');
-    expect(consolidation.delta.newGoal).toBeUndefined();
-  });
-
-  it('has no newGoal when the answer carries none', async () => {
-    const summarizer = new Summarizer({
-      providerId: 'anthropic',
-      invokeFn: invokeOf({ answer: { upserts: [], decisionOps: [] } }),
-    });
-
-    const result = await summarizer.summarize({ prevSlots: [], turnInput: 'q', turnOutput: 'a' });
-
-    expect(result.delta.newGoal).toBeUndefined();
+    expect(result.delta).toEqual({ upserts: [], decisionOps: [] });
   });
 });

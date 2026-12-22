@@ -1,12 +1,15 @@
-import type { AgentId, MountId, SessionEventId, SessionId } from '@goodboy/types';
+import type { AgentId } from '@goodboy/types';
 import { readRebasePlan } from '../../../features/history/historyEngine';
 import { rebaseConflictOf } from '../../../features/history/rebaseConflictOf';
+import { sessionLeadOf } from '../../../features/work/sendToLead/sessionLeadOf';
 import { scopedKindRouting } from '../agents/scopedKindRouting';
 import { historyTargetOf } from '../history/historyTargetOf';
 import { selectRebaseStop } from '../history/selectRebaseStop';
-import type { HistoryRun } from '../history/types';
 import { selectResolvedSettings } from '../overrides/selectResolvedSettings';
-import { rebaseAutoGoal, type RebaseAutoBranch, type TidyAutoBranch } from './rebaseAutoGoal';
+import { sessionById } from '../sessions/sessionIndex';
+import { handRebaseToLead } from './handRebaseToLead';
+import { markHanded, type Asked } from './markHanded';
+import { rebaseAutoGoal, type TidyAutoBranch } from './rebaseAutoGoal';
 import type {
   GetFn,
   ResolveRebaseWithAutoInput,
@@ -15,50 +18,6 @@ import type {
 } from './types';
 
 const AUTO_NAME = 'Auto: rebase';
-
-type Asked = {
-  readonly mountId: MountId;
-  readonly run: HistoryRun;
-  readonly eventId: SessionEventId | null;
-  readonly branch: RebaseAutoBranch;
-};
-
-type MarkParams = {
-  readonly set: SetFn;
-  readonly sessionId: SessionId;
-  readonly asked: ReadonlyArray<Asked>;
-  readonly agentId: AgentId;
-};
-
-const markHanded = ({ set, sessionId, asked, agentId }: MarkParams): void => {
-  set((state) => {
-    const next = { ...state.historyRuns };
-    let isChanged = false;
-    for (const { mountId, run, eventId, branch } of asked) {
-      const current = next[mountId];
-      const isStillOpen =
-        eventId !== null &&
-        current === undefined &&
-        selectRebaseStop({ state, sessionId, mountId })?.eventId === eventId;
-      const base = isStillOpen ? run : current;
-      if (base !== run || base.rebaseConflict === undefined) {
-        continue;
-      }
-      next[mountId] = {
-        ...base,
-        rebaseConflict: {
-          ...base.rebaseConflict,
-          ontoRef: branch.ontoRef,
-          head: branch.head,
-          autoAgentId: agentId,
-        },
-        updatedAt: Date.now(),
-      };
-      isChanged = true;
-    }
-    return isChanged ? { historyRuns: next } : {};
-  });
-};
 
 export const resolveRebaseWithAuto = (set: SetFn, get: GetFn) => {
   return async ({
@@ -114,15 +73,33 @@ export const resolveRebaseWithAuto = (set: SetFn, get: GetFn) => {
     if (asked.length === 0 && tidy.length === 0) {
       return { kind: 'nothing' };
     }
-    const routing = scopedKindRouting({
-      state,
-      settings: selectResolvedSettings({ state, sessionId }),
-      kind: 'auto',
-    });
     const goal = rebaseAutoGoal({
       conflicts: asked.map((entry) => entry.branch),
       tidy,
       hint,
+    });
+    const workspaceId = sessionById(state.sessions, sessionId)?.workspaceId ?? null;
+    if (workspaceId !== null) {
+      await get().loadWorkLeads({ workspaceId });
+    }
+    const lead = sessionLeadOf({ leads: get().workLeads, sessionId });
+    if (lead !== null) {
+      const agentId = await handRebaseToLead({
+        set,
+        get,
+        sessionId,
+        candidate: lead,
+        goal,
+        asked,
+        tidyMountIds,
+        onAccepted,
+      });
+      return { kind: 'sent', agentId };
+    }
+    const routing = scopedKindRouting({
+      state,
+      settings: selectResolvedSettings({ state, sessionId }),
+      kind: 'auto',
     });
     const holder: { agentId: AgentId | null; isAccepted: boolean } = {
       agentId: null,

@@ -30,7 +30,7 @@ import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
 import { SentWorkLine } from '../SentWorkLine';
 import { sentWorkOf } from '../sentWorkOf';
 import { dockPlanOf } from '../../dockPlanOf';
-import { leadNotesNoticeOf } from '../leadNotesNoticeOf';
+import { isLeadNotesUpdated } from '../isLeadNotesUpdated';
 import type { ConversationShow } from '../../../../shared/types/conversationStop';
 import { traceInsertionOf } from '../trace/traceInsertionOf';
 import { traceSegmentsOf } from '../trace/traceSegmentsOf';
@@ -167,8 +167,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
   );
 
   const summarizerRound = useAppStore((state) => state.summarizerRounds[session.id] ?? null);
-  const dismissedGoal = useAppStore((state) => state.dismissedNewGoals[session.id] ?? null);
-  const hasNotes = leadNotesNoticeOf({ round: summarizerRound, dismissedGoal }).isUpdated;
+  const hasNotes = isLeadNotesUpdated({ round: summarizerRound });
   const plan = view === null ? null : dockPlanOf({ view });
   const isConsumed =
     view?.level !== undefined &&

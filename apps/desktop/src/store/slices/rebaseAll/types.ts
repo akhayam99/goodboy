@@ -57,7 +57,7 @@ export type ResolveRebaseWithAutoInput = {
   readonly onAccepted?: (params: ResolveAcceptedParams) => void;
 };
 
-type ResolveAcceptedParams = {
+export type ResolveAcceptedParams = {
   readonly agentId: AgentId;
 };
 
@@ -66,4 +66,6 @@ export type SettleStaleRebasesInput = {
 };
 
 export type ResolveRebaseWithAutoOutcome =
-  { readonly kind: 'started'; readonly agentId: AgentId } | { readonly kind: 'nothing' };
+  | { readonly kind: 'started'; readonly agentId: AgentId }
+  | { readonly kind: 'sent'; readonly agentId: AgentId }
+  | { readonly kind: 'nothing' };

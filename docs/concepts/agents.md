@@ -105,7 +105,7 @@ Only three functions guess from a name, so no screen picks a kind its own way:
 
 Goodboy starts it only when an Edit commits plan hits a conflict git cannot
 settle and you press **Rewrite with an agent**. A rebase on main never starts
-it: a conflict there stops and asks, and **Start new Lead** hands it over.
+it: a conflict there stops and asks, and **Send to Lead** hands it to the Lead of the session (**Start new Lead** when there is none).
 
 - It works in a throwaway copy of the branch, never in a mount, with `origin`
   pointed at a push URL that always fails, no GitHub token and no bridge mount.

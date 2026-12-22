@@ -68,7 +68,7 @@ A failed push counts as "remote moved" only when it matches `isRemoteMovedError`
 
 ### Stopped rebase verbs come from one factory
 
-Start new Lead, Resolve in terminal, Abort rebase, Rebase on their commits, Undo rebase, Retry rebase, Fix with an agent and Retry push are built by `rebaseStopVerbs`, called by `useJobBannerActions` (banner and panel) and `useActionCardActions` (Next rows). A new surface calls the factory; a rebuilt verb drops the start hint or the `adoptRebaseStop` step.
+Send to Lead or Start new Lead (by whether the session has an open Lead), Resolve in terminal, Abort rebase, Rebase on their commits, Undo rebase, Retry rebase, Fix with an agent and Retry push are built by `rebaseStopVerbs`, called by `useJobBannerActions` (banner and panel) and `useActionCardActions` (Next rows). A new surface calls the factory; a rebuilt verb drops the start hint or the `adoptRebaseStop` step.
 
 ### A rebase stop never leaves the worktree mid-rebase
 
