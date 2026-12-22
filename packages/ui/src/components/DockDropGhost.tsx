@@ -1,7 +1,8 @@
-import { useCallback, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { DockDragStore } from '../dockDragStore';
 import type { DockDropZone, DockRect } from '../dockDropZonesOf';
+import { dockFollowRoomsOf } from '../dockFollowRoomsOf';
 import { dockTabInsertOf } from '../dockTabInsertOf';
 import { DropChip } from '../dropRoom/DropChip';
 import { DropMarks } from '../dropRoom/DropMarks';
@@ -9,6 +10,7 @@ import { dropQuietIdsOf } from '../dropRoom/dropQuietIdsOf';
 import { dropEdgeBarOf } from '../dropRoom/dropEdgeBarOf';
 import type { DropMarkShape } from '../dropRoom/dropMarkShape';
 import type { DropRoom } from '../dropRoom/DropRoom';
+import { findDockFollowPane } from '../dropRoom/findDockFollowPane';
 import { useDockLiveRooms } from '../dropRoom/useDockLiveRooms';
 import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
 import { paneDropRegistry } from '../pane/paneDropTarget';
@@ -91,6 +93,23 @@ export const DockDropGhost = ({ store }: Props) => {
     find: findCell,
     isInstantRelease: wasDroppingRef.current && isHandedOff,
     isHandedOff,
+  });
+  const followWidth =
+    hoveredZone?.scope === 'stage' && landing !== null ? (hoveredZone.pageMinWidth ?? null) : null;
+  const liftedKey = view?.key ?? null;
+  const followRooms = useMemo(
+    () =>
+      followWidth === null || liftedKey === null
+        ? NO_ROOMS
+        : dockFollowRoomsOf({ pageMinWidth: followWidth, without: liftedKey }),
+    [followWidth, liftedKey],
+  );
+  useDropMakeRoom({
+    rooms: followRooms,
+    find: findDockFollowPane,
+    isInstantRelease: wasDroppingRef.current && isHandedOff,
+    isHandedOff,
+    isSizeGridOwned: true,
   });
   useDropSay({
     text: view === null || (view.isKeyboard && hoveredZone === null) ? null : view.status,

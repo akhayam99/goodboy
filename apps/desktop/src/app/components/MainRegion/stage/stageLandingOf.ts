@@ -1,12 +1,5 @@
-import {
-  paneLeavesOf,
-  paneRectsOf,
-  paneSwap,
-  type PaneDropTarget,
-  type PaneNode,
-  type PaneZone,
-} from '@goodboy/ui';
-import { stageEdgeTreeOf } from './stageEdgeTreeOf';
+import { paneRectsOf, type PaneDropTarget, type PaneNode, type PaneZone } from '@goodboy/ui';
+import { stageNextTreeOf } from './stageNextTreeOf';
 
 type PageWidthParams = {
   readonly tree: PaneNode;
@@ -38,13 +31,7 @@ export const stageLandingOf = ({
   if (anchorId === null) {
     return null;
   }
-  const isOnStage = tree !== null && paneLeavesOf({ tree }).some((leaf) => leaf.id === draggedId);
-  const next =
-    zone.kind === 'edge'
-      ? stageEdgeTreeOf({ tree, anchorId: zone.anchorId, draggedId, side: zone.side })
-      : tree !== null && isOnStage
-        ? paneSwap({ tree, first: zone.targetId, second: draggedId })
-        : null;
+  const next = stageNextTreeOf({ tree, draggedId, zone });
   if (next === null) {
     return null;
   }

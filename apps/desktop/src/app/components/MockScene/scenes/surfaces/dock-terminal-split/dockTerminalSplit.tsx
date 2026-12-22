@@ -11,5 +11,10 @@ export const DOCK_TERMINAL_SPLIT_SCENES = {
       <TerminalSplitScene state="tear" theme="dark" />
     </DockLiveLanded>
   ),
+  'dock-terminal-tear-live-light': () => (
+    <DockLiveLanded selector="[data-dock-pane]:not([data-dock-pane='terminal'])">
+      <TerminalSplitScene state="tear" theme="light" />
+    </DockLiveLanded>
+  ),
   'dock-terminal-tear-light': () => <TerminalSplitScene state="tear" theme="light" />,
 } satisfies Readonly<Record<string, ComponentType>>;

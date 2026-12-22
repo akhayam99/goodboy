@@ -44,7 +44,7 @@ export const dockZoneGhostOf = ({
     groups: layout.groups,
   });
   const target = dockIsMerge({ zone, isSwap }) ? dockPaneRectOf({ grid, key: zone.paneKey }) : null;
-  const frames = dockLiveFramesOf({ root, layout });
+  const frames = dockLiveFramesOf({ root, layout, key: press.key });
   const live = frames.length === 0 ? ghost : { ...ghost, frames };
   return target === null ? live : { ...live, rect: target };
 };

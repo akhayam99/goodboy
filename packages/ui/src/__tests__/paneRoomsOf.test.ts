@@ -41,9 +41,16 @@ describe('paneRoomsOf', () => {
     expect(rooms).toEqual([{ id: 'a', from: LEFT, to: narrow }]);
   });
 
-  it('skips the dragged cell when it is a placed session', () => {
+  it('moves the dragged cell to its landing when it is a placed session', () => {
     const rooms = paneRoomsOf({
       view: { ...viewOf([{ id: 'a', rect: RIGHT }]), id: 'a' },
+    });
+    expect(rooms).toEqual([{ id: 'a', from: LEFT, to: RIGHT }]);
+  });
+
+  it('leaves the dragged cell where it is when its landing is the same place', () => {
+    const rooms = paneRoomsOf({
+      view: { ...viewOf([{ id: 'a', rect: LEFT }]), id: 'a' },
     });
     expect(rooms).toEqual([]);
   });

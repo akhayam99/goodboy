@@ -272,12 +272,21 @@ export const useDockGrid = ({
       }),
     [],
   );
-  const frameOf = ({ pageMinWidth: minWidth, layout }: DockFrameParams): DockFrameAnswer | null => {
+  const frameOf = ({
+    pageMinWidth: minWidth,
+    layout,
+    without,
+  }: DockFrameParams): DockFrameAnswer | null => {
     const element = gridRef.current;
     const now = solved;
+    const kept = columns
+      .map((column) =>
+        column.filter((cell) => cell.key !== without || (cell.tabs?.keys.length ?? 0) > 1),
+      )
+      .filter((column) => column.length > 0);
     const next =
       layout === undefined
-        ? solveShape({ columns, pageMinWidth: minWidth })
+        ? solveShape({ columns: kept, pageMinWidth: minWidth })
         : solveColumns({ columns: layoutCellsOf(layout) });
     if (element === null || now === null || next === null) {
       return null;
@@ -293,8 +302,8 @@ export const useDockGrid = ({
   useEffect(
     () =>
       dockFrameProbe.publish({
-        probe: ({ pageMinWidth: minWidth, layout }) =>
-          frameRef.current({ pageMinWidth: minWidth, layout }),
+        probe: ({ pageMinWidth: minWidth, layout, without }) =>
+          frameRef.current({ pageMinWidth: minWidth, layout, without }),
       }),
     [],
   );
