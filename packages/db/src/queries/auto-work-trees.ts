@@ -58,7 +58,7 @@ export const listAutoWorkTreesOfWorkspace = async ({
        SELECT t.id AS tree_id, w.branch AS branch, w.project_id AS project_id
          FROM auto_trees t
          JOIN sessions s ON s.id = t.session_id
-         JOIN agents a ON a.id = t.root_agent_id
+         JOIN live_agents a ON a.id = t.root_agent_id
          JOIN session_worktrees w ON w.id = a.mount_id
          WHERE ${OPEN_SESSION_SQL}
        ORDER BY 1, 2`,
