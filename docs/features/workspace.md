@@ -246,7 +246,7 @@ Monitoring keeps your search text, the folds you opened and the scroll position 
 
 Stop starts a five second wait. The row says "Stopping node in 5 s" with **Cancel** and, when there is room, **Stop now**. Agent runs stop at once. **Force stop** opens a strip on the row that says it ends the process at once, without letting it save or clean up.
 
-A group's **⋯** menu holds **Stop all N processes**, **Reveal worktree folder** and **Go to session**. A right click on a row opens its menu: Open in browser, Show command line, Reveal, Go to session, Pin or Edit description, Hide or Unpin, Copy URL and Stop.
+A group's **⋯** menu holds **Stop all N processes**, **Reveal worktree folder** and **Open session**. A right click on a row opens its menu: Open in browser, Show command line, Reveal, Open session, Pin or Edit description, Hide or Unpin, Copy URL and Stop.
 
 A refused stop leaves the row and reports why. After a stop the pane says "Stopped node." for a few seconds.
 

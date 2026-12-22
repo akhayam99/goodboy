@@ -154,7 +154,7 @@ Next never merges. You merge on the pull request page when you choose. After the
 
 #### Dismiss a move
 
-**Not now** puts a suggestion away until the situation changes. It says Dismissed with **Undo**, and ⌘Z brings the last one back. You can't put away a question or an approval of your own this way.
+**Not now** puts a suggestion away until the situation changes. One more commit on the branch is not a change. Open pull request, Push and Rebase stay away for that branch. They return when a pull request appears, the branch is merged or the kind of push changes. It says Dismissed with **Undo**, and ⌘Z brings the last one back. You can't put away a question or an approval of your own this way.
 
 #### Checks and scripts
 

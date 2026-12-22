@@ -13,7 +13,6 @@ vi.mock('../../../../worktree/useMountRemoteHostKind', () => ({
   useMountRemoteHostKind: () => null,
 }));
 vi.mock('../ClosedWorktreeNotice', () => ({ ClosedWorktreeNotice: () => <p>closed notice</p> }));
-vi.mock('../ProjectMountRows/AlsoInChip', () => ({ AlsoInChip: () => <p>also in</p> }));
 vi.mock('../ProjectMountRows/ForeignCommitsNotice', () => ({
   ForeignCommitsNotice: () => <p>foreign commits</p>,
 }));
@@ -91,7 +90,6 @@ describe('MountNotices', () => {
 
     screen.getByText('rebase stopped');
     expect(screen.queryByText('foreign commits')).toBeNull();
-    expect(screen.queryByText('also in')).toBeNull();
   });
 
   it('draws the other notices when no rebase is open', () => {
@@ -99,6 +97,5 @@ describe('MountNotices', () => {
 
     expect(screen.queryByText('rebase stopped')).toBeNull();
     expect(screen.queryByText('setup offer')).toBeNull();
-    screen.getByText('also in');
   });
 });

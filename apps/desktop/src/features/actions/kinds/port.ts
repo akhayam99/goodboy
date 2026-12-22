@@ -14,6 +14,7 @@ import {
 import type { SessionId } from '@goodboy/types';
 import type { HiddenPortSource } from '@goodboy/core/monitoring';
 import { revealInFileManager } from '../../../shared/lib/reveal';
+import { NAMES } from '../../../shared/utils/names';
 import { revealLabelOf } from '../../../shared/utils/revealLabelOf';
 import { sessionPlace } from '../../../store/slices/navigation/place';
 import { openWebAction } from '../openWebAction';
@@ -186,7 +187,7 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
     },
     {
       id: 'port.goToSession',
-      label: 'Go to session',
+      label: NAMES.openSession,
       icon: ArrowRight,
       group: 'open',
       when: ({ facts }) => facts.sessionId != null,

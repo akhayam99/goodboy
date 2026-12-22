@@ -26,21 +26,9 @@ Write what you want done and press Start. A Lead runs it: it plans only when the
 - The paperclip, paste and drop attach files and images, whatever the kind. They go with the run to its first agent. A file that can't be attached says why on the box, and the text and the other files stay.
 - Press ↵ to start and ⇧↵ to add a line.
 
-#### How Goodboy picks
-
-The pick is a rule table in the app, with no model call. Goodboy reads it top to bottom until a row holds.
-
-| Order | If                                                                                                 | Goodboy starts                        |
-| ----- | -------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| 1     | You said it: `~Fix a layout`                                                                       | A Lead with that workflow as its plan |
-| 2     | A task is linked, or the ask is a list or names many places ("every page")                         | A Lead                                |
-| 3     | The session's open pull request fails its checks or has changes requested, and the ask is about it | A Lead                                |
-| 4     | A question, a check or one file                                                                    | A Lead                                |
-| 5     | Nothing above                                                                                      | A Lead                                |
+#### What a start makes
 
 - A Lead never follows a workflow you didn't pick.
-- When the ask names a saved workflow, or shares two words of its description and steps, the **Workflow** pill reads "Auto · likely Fix a layout".
-- Picking it from the pill makes it the plan. The Lead may change its steps.
 - A workflow you pick becomes the Lead's plan, with **Keep steps** or **May change steps**. The first message is your ask with the process text the workflow holds, and every turn the Lead reads each step with its brief and its pinned model.
 - A step pinned to a model keeps that model.
 - Every start makes a Lead with the level and the limit you chose. A role name in the text never starts a lone agent.
@@ -57,7 +45,7 @@ The run starts on the picked branch and keeps it for good: it stays under that b
 
 Every place you can start from shows the same form. These are the New session page, a session's Runs page (and so the New menu's **Start**), ⌘K and the setup first task. The comment drawer of the Branch page shows it too.
 
-The form is one box. The goal comes first, and one footer sits inside the box. On the New session page the footer has two rows. The first row says what to work on: files, Pick from Tasks, the projects and the workflow. The second row says how to run it: the initiative, the limit, the hint, the model and Start at the right. A row that runs out of room wraps to the next line and never cuts a label. A session's Runs page keeps one row. There is no summary line and no **Change** button. A new session always opens on the Lead. It doesn't reopen on the plan or workflow you used last.
+The form is one box. The goal comes first, and one footer sits inside the box. On the New session page the footer has two rows. The first row says what to work on: files, Pick from Tasks, the projects and the workflow. The second row says how to run it: the initiative, the limit, the hint once one is set, the model and Start at the right. A row that runs out of room wraps to the next line and never cuts a label. A session's Runs page keeps one row. There is no summary line and no **Change** button. A new session always opens on the Lead. It doesn't reopen on the plan or workflow you used last.
 
 #### From a comment
 
@@ -87,7 +75,7 @@ Each setting shows its value only, such as 3, $8.00 or a branch name. The full s
 **Projects** shows on the New session page, **Branch** on a session's Runs page.
 
 - **Initiative** is the level of the run, from 1 to 5 ([Initiative](#initiative)). It also sets how often the session's agents ask before a tool, before the first agent starts.
-- **Hint** shows on every kind as an icon and its name, with no text. A dot after the name means a hint is set, whether it comes from the workspace or from you.
+- **Hint** shows as an icon and its name, with no text, once a hint is set, whether it comes from the workspace or from you. Until then the form has no Hint chip: **Add a hint** in the **+** menu draws it. A dot after the name means a hint is set.
 - **Limit** shows the amount, or none. A Lead run pauses at its limit.
 - Reply length is a setting on **Workflows › Every run**. The start form has no control for it.
 
