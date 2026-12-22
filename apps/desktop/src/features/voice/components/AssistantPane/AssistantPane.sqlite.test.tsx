@@ -668,6 +668,36 @@ describe('Goodboy follows you', () => {
     expect(screen.queryByRole('button', { name: 'Ask about this session' })).toBeNull();
   });
 
+  it('shows the sessions of an answer as rows with their state, and a click opens one', () => {
+    seedTurn({
+      id: 'turn-rows',
+      said: 'what is running',
+      items: [
+        {
+          kind: 'answer',
+          markdown: 'Two sessions need a look.',
+          refs: [
+            { kind: 'session', id: B.id, label: B.goal },
+            { kind: 'session', id: 'session-retired', label: 'Retire the legacy export' },
+          ],
+          asOf: null,
+        },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-assistant-ref]')];
+    expect(rows).toHaveLength(2);
+    expect(rows[0]?.textContent).toMatch(
+      new RegExp(`^${B.goal}(Needs you|Running|In review|Open|Done) · .+ ago$`),
+    );
+    expect(rows[1]?.textContent).toBe('Retire the legacy export');
+
+    fireEvent.click(required({ value: rows[0] ?? null, name: 'the first row' }));
+
+    expect(store.getState().currentSessionId).toBe(B.id);
+  });
+
   it('opens a handle that is not a session from the answer chips', () => {
     seedTurn({
       id: 'turn-chips',

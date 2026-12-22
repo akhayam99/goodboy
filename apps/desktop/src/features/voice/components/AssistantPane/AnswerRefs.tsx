@@ -1,6 +1,5 @@
 import type { VoiceFocusRef } from '@goodboy/types';
-import { Chip } from '@goodboy/ui';
-import { openFocusRef } from '../../openFocusRef';
+import { AnswerRefRow } from './AnswerRefRow';
 
 type Props = {
   readonly refs: ReadonlyArray<VoiceFocusRef>;
@@ -8,17 +7,9 @@ type Props = {
 
 export const AnswerRefs = ({ refs }: Props) =>
   refs.length === 0 ? null : (
-    <div className="flex min-w-0 flex-wrap items-center gap-1">
-      {refs.map((ref) => (
-        <Chip
-          key={`${ref.kind}:${ref.id}`}
-          kind="reference"
-          as="button"
-          tone="neutral"
-          label={ref.label}
-          ariaLabel={`Open ${ref.label}`}
-          onClick={() => openFocusRef({ ref })}
-        />
+    <div data-assistant-refs="" className="flex min-w-0 flex-col">
+      {refs.map((item) => (
+        <AnswerRefRow key={`${item.kind}:${item.id}`} item={item} />
       ))}
     </div>
   );

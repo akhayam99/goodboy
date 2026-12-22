@@ -37,7 +37,8 @@ export const TurnItems = ({ turn, ports }: Props) => {
     turn.status === 'failed' ||
     turn.status === 'cancelled' ||
     turn.status === 'stopped';
-  const lastRead = items.findLast((item) => item.kind === 'read');
+  const reads = items.filter((item) => item.kind === 'read');
+  const lastRead = reads[reads.length - 1];
   const hasAnswer = items.some((item) => item.kind === 'answer');
   const isWorking = turn.status === 'running' && !hasAnswer;
   return (
