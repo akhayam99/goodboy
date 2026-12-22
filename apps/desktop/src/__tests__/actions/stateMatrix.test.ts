@@ -564,9 +564,7 @@ const seedPullRequest = (
 ): void => {
   seed({});
   if (fields === null) {
-    useAppStore.setState({
-      sessionGithub: { [SESSION]: { pr: null, detail: null } as never },
-    });
+    useAppStore.setState({ sessionGithub: { [SESSION]: { pr: null, detail: null } as never } });
     return;
   }
   const comments = Array.from({ length: fields.openThreads ?? 0 }, (_, index) => ({
@@ -814,12 +812,13 @@ const seedMount = ({
         updatedAt: FIXTURE_NOW,
       })) as never,
     },
-    mountGithub:
-      pr === null
-        ? {}
-        : ({
-            [LEDGER_MOUNT.mountId as string]: {
-              pr: {
+    mountGithub: {
+      [LEDGER_MOUNT.mountId as string]: {
+        fetchedAt: FIXTURE_NOW,
+        pr:
+          pr === null
+            ? null
+            : {
                 number: 482,
                 title: 'Export payouts in one pass',
                 url: 'https://github.com/harborline/ledger-core/pull/482',
@@ -827,27 +826,27 @@ const seedMount = ({
                 isDraft: pr === 'draft',
                 headSha: null,
               },
-              repository: null,
-              host: null,
-              detail: {
-                prNumber: 482,
-                comments: Array.from({ length: openThreads }, (_, index) => ({
-                  id: `c-${index}`,
-                  author: 'kenji-w',
-                  authorAvatarUrl: null,
-                  body: 'Cap the retries',
-                  createdAt: FIXTURE_NOW,
-                  url: `https://github.com/harborline/ledger-core/pull/482#discussion_${index}`,
-                  source: 'review',
-                  resolved: false,
-                  threadId: `PRRT_${index}`,
-                })),
-                reviews: [],
-                reviewRequests: [],
-                checks: [],
-              },
-            },
-          } as never),
+        repository: null,
+        host: null,
+        detail: {
+          prNumber: 482,
+          comments: Array.from({ length: openThreads }, (_, index) => ({
+            id: `c-${index}`,
+            author: 'kenji-w',
+            authorAvatarUrl: null,
+            body: 'Cap the retries',
+            createdAt: FIXTURE_NOW,
+            url: `https://github.com/harborline/ledger-core/pull/482#discussion_${index}`,
+            source: 'review',
+            resolved: false,
+            threadId: `PRRT_${index}`,
+          })),
+          reviews: [],
+          reviewRequests: [],
+          checks: [],
+        },
+      },
+    } as never,
   });
 };
 

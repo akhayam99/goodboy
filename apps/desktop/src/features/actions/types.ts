@@ -140,7 +140,7 @@ export type ActionOrigin = 'menu' | 'overflow' | 'palette' | 'button';
 
 export type ActionPlacement = 'everywhere' | 'palette';
 
-export type ReadNeed = 'git' | 'host' | 'hostSettled';
+export type ReadNeed = 'git' | 'host' | 'hostSettled' | 'record';
 
 export type ActionViewing = {
   readonly kind: 'artifact' | 'agent' | 'selection';
