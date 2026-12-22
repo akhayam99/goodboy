@@ -105,10 +105,10 @@ fn with_selector(mut args: Vec<String>, number: Option<i64>, tail: &[&str]) -> V
     args
 }
 
-fn push_args(branch: &str, force_with_lease: bool) -> Vec<String> {
+fn push_args(branch: &str, expected_origin_sha: Option<&str>) -> Vec<String> {
     let mut args = vec!["push".to_string()];
-    if force_with_lease {
-        args.push("--force-with-lease".to_string());
+    if let Some(sha) = expected_origin_sha {
+        args.push(crate::github::lease_argument(branch, Some(sha)));
     }
     args.push("origin".to_string());
     args.push(branch.to_string());
@@ -648,14 +648,31 @@ pub(super) async fn push(
     })
     .await
     .map_err(|error| error.to_string())??;
-    let args = push_args(&branch, force_with_lease);
     let workspace = ctx.workspace.clone();
     let project = ctx.project.clone();
     let cwd = worktree_path;
+    let base_branches: Vec<String> = ctx.mount.base_branch.clone().into_iter().collect();
+    let push_branch = branch.clone();
     let res = tauri::async_runtime::spawn_blocking(move || {
         let token = read_token(Some(&workspace), project.as_deref())
             .map_err(|error| error.to_string())?
             .filter(|token| !token.is_empty());
+        let expected = match force_with_lease {
+            false => None,
+            true => {
+                crate::push_guard::lease_refusal(
+                    std::path::Path::new(&cwd),
+                    &push_branch,
+                    &base_branches,
+                )?;
+                Some(crate::push_guard::expected_origin_sha(
+                    &cwd,
+                    &push_branch,
+                    token.as_deref(),
+                )?)
+            }
+        };
+        let args = push_args(&push_branch, expected.as_deref());
         let refs: Vec<&str> = args.iter().map(String::as_str).collect();
         run_git_authenticated(&refs, &cwd, token.as_deref()).map_err(|error| error.to_string())
     })
@@ -719,18 +736,23 @@ mod tests {
     #[test]
     fn push_builds_a_plain_push_of_the_mount_branch() {
         assert_eq!(
-            push_args("goodboy/feat-x", false),
+            push_args("goodboy/feat-x", None),
             vec!["push", "origin", "goodboy/feat-x"]
         );
     }
 
     #[test]
-    fn push_knows_only_the_lease_protected_force() {
-        let args = push_args("goodboy/feat-x", true);
+    fn push_knows_only_the_lease_protected_force_with_an_explicit_sha() {
+        let args = push_args("goodboy/feat-x", Some("c81e5aa0f3"));
 
         assert_eq!(
             args,
-            vec!["push", "--force-with-lease", "origin", "goodboy/feat-x"]
+            vec![
+                "push",
+                "--force-with-lease=refs/heads/goodboy/feat-x:c81e5aa0f3",
+                "origin",
+                "goodboy/feat-x"
+            ]
         );
         assert!(!args.contains(&"--force".to_string()));
     }
