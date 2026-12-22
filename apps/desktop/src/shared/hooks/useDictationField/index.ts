@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { useAppStore } from '../../../store';
 import { dictationFields } from '../../dictation/dictationFields';
 import type { DictationTargetName } from '../../dictation/dictationTargets';
 
@@ -11,10 +12,12 @@ type Params = {
 export type DictationAttributes = {
   readonly 'data-dictation-target'?: string;
   readonly 'data-dictation-id'?: string;
+  readonly 'data-dictating'?: '';
 };
 
 export const useDictationField = ({ name, value, onChange }: Params): DictationAttributes => {
   const fieldId = useId();
+  const isDictating = useAppStore((state) => state.voiceDictation?.fieldId === fieldId);
   const valueRef = useRef(value);
   valueRef.current = value;
   const changeRef = useRef(onChange);
@@ -37,5 +40,9 @@ export const useDictationField = ({ name, value, onChange }: Params): DictationA
   if (name === undefined) {
     return {};
   }
-  return { 'data-dictation-target': name, 'data-dictation-id': fieldId };
+  return {
+    'data-dictation-target': name,
+    'data-dictation-id': fieldId,
+    ...(isDictating ? { 'data-dictating': '' as const } : {}),
+  };
 };

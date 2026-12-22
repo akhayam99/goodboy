@@ -33,6 +33,7 @@ Put the cursor in a text field and hold **⌥ Space**. Goodboy writes what you s
 
 - Dictation works in the message and answer boxes of agents and the Lead. It also works in the Ask boxes, the workspace chat and Search or run. The Goodboy box is not a target: a hold there is a spoken turn.
 - The pill reads **Dictating** and the field name. Words Goodboy is not sure of yet show as marks in the pill, and the field gets only the sure words. The peek never opens.
+- The message box reads Listening while you hold. If you change session before the words arrive, nothing is written in any box and Goodboy says so.
 - Let go and the final text stays in the field. The cursor sits after it and the focus never leaves the field.
 - Esc while you hold takes out what this hold wrote and nothing else.
 - Say the punctuation. "punto", "virgola", "a capo" and "punto interrogativo" write `.`, `,`, a new line and `?`. In English say "period", "comma", "new line" and "question mark". A word turns into a mark only at the end of the text or before a joining word such as "poi" or "then". In "il punto di accesso" it stays a word.

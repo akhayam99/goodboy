@@ -93,7 +93,7 @@ plan, a heard phrase or a history row. `hearTranscript` routes each transcript
 to `hearDictation`, which keeps the capture of its own hold (a late answer from
 another capture is dropped), writes the text through the field's setter only
 and ends the hold on a final, an Esc or a fault. A failed final puts the old
-text back and shows the error as a failed line.
+text back and shows the error as a failed line. A final that arrives after the field left the page (a session change unmounts its box) writes nothing anywhere and shows the same line. The field carries `data-dictating` while its hold runs, and `PromptField` reads Listening in place of its placeholder.
 
 The history is one `voice_turns` row per phrase, written at the start of the
 tool loop, after each round and after each outcome through `writeTurn`, the one
@@ -538,8 +538,8 @@ when the answer carries `"final":true` with its do calls, so the loop prompt ask
 for it every time the calls are the whole job.
 
 The model is a plain function (`EvalModel`). It receives the provider, model and
-effort the app picked. The live test passes `askProviderCli`, which has a runner
-for `anthropic` only today, so another provider fails its cases until it has one. `voiceEval.loopReplay.test.ts` passes `replayModelOf`, which answers each
+effort the app picked. The live test passes `askProviderCli`, which spawns `claude` for
+`anthropic`. The one-shot of every other provider is built by `summarize_session` in Rust (`runAuxOneShot`), so its row needs the running app and fails with that message in a plain test run. `voiceEval.loopReplay.test.ts` passes `replayModelOf`, which answers each
 round from the recorded turns of `fixtures/voice-replay.json`, keyed by case id,
 and fails a round nobody recorded. That test runs on every pull request, grades
 the same way and never calls a provider.

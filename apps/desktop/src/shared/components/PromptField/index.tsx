@@ -161,7 +161,7 @@ export const PromptField = ({
         setIsFocused(false);
         onBlur?.(event);
       }}
-      placeholder={placeholder}
+      placeholder={dictation['data-dictating'] === undefined ? placeholder : 'Listening'}
       aria-label={label}
       {...(hints.length > 0 && { 'aria-describedby': hintsId })}
       disabled={disabled}

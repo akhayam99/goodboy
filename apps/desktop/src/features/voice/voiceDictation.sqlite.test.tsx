@@ -11,7 +11,7 @@ vi.mock('../../shared/lib/db', async () =>
 );
 vi.mock('../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
 
-import { createRef } from 'react';
+import { Fragment, createRef } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { CommandCenter } from '../../app/components/AppTopBar/CommandCenter';
@@ -32,6 +32,7 @@ import { NAMES } from '../../shared/utils/names';
 import { VoiceControlBridge } from './components/VoiceControlBridge';
 import { DICTATION_TARGETS } from '../../shared/dictation/dictationTargets';
 import { hearTranscript } from './hearTranscript';
+import { DICTATION_CLOSED_ERROR } from './dictationClosedError';
 import { loadVoiceEngine } from './loadVoiceEngine';
 import type { VoiceTranscript } from './voiceTypes';
 import { voiceTurnListOf } from '../../test/voiceTurnListOf';
@@ -135,6 +136,8 @@ const OUTRO = 'Outro.';
 let store: StoryStore;
 let draft = '';
 let sent: string[] = [];
+let otherDraft = '';
+let isSwitched = false;
 let rerender: () => void = () => undefined;
 
 beforeAll(async () => {
@@ -146,6 +149,8 @@ beforeEach(async () => {
   await resetStoryStore();
   await openStorySqlite();
   draft = '';
+  otherDraft = '';
+  isSwitched = false;
   sent = [];
   stubStoryInvoke({
     voice_capture_start: () => ({ captureId: CAPTURE }),
@@ -235,25 +240,33 @@ const PILL_NAME_OF: Readonly<Record<TargetKind, string>> = {
   palette: DICTATION_TARGETS.paletteSearch,
 };
 
+const viewOf = ({ kind }: FieldParams) => (
+  <>
+    <VoiceControlBridge />
+    <CommandCenter />
+    <button type="button">Outside</button>
+    {isSwitched ? (
+      <PromptField
+        key="other-session"
+        kind="message"
+        label="Message in the other session"
+        value={otherDraft}
+        onChange={(next) => {
+          otherDraft = next;
+          act(() => rerender());
+        }}
+        onSubmit={onSubmit}
+        dictationTarget={DICTATION_TARGETS.agentMessage}
+      />
+    ) : (
+      <Fragment key="first-session">{fieldOf({ kind })}</Fragment>
+    )}
+  </>
+);
+
 const mountField = ({ kind }: FieldParams): HTMLInputElement | HTMLTextAreaElement => {
-  const view = (
-    <>
-      <VoiceControlBridge />
-      <CommandCenter />
-      <button type="button">Outside</button>
-      {fieldOf({ kind })}
-    </>
-  );
-  const { rerender: renderAgain } = render(view);
-  rerender = () =>
-    renderAgain(
-      <>
-        <VoiceControlBridge />
-        <CommandCenter />
-        <button type="button">Outside</button>
-        {fieldOf({ kind })}
-      </>,
-    );
+  const { rerender: renderAgain } = render(viewOf({ kind }));
+  rerender = () => renderAgain(viewOf({ kind }));
   const element = screen.getByRole(kind === 'palette' ? 'combobox' : 'textbox', {
     name: NAME_OF[kind],
   });
@@ -475,6 +488,37 @@ describe('dictating into a focused field', () => {
     expect(draft).toBe(`${INTRO}${OUTRO}`);
     expect(store.getState().voiceDictation).toBeNull();
     expect(store.getState().voiceHeard?.error).toBe('The mic stopped');
+  });
+
+  it('writes nothing into another box when the session changes during the hold', async () => {
+    const element = mountField({ kind: 'message' });
+    placeCaret({ element, value: INTRO, at: INTRO.length });
+    await startHold();
+    await hear({ text: 'aggiungi un test per payments-api poi', isFinal: false });
+    const written = draft;
+
+    isSwitched = true;
+    act(() => rerender());
+    release();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));
+    await hear({ text: 'aggiungi un test per payments-api poi fai il deploy', isFinal: true });
+
+    expect(otherDraft).toBe('');
+    expect(draft).toBe(written);
+    expect(sent).toEqual([]);
+    expect(store.getState().voiceDictation).toBeNull();
+    expect(store.getState().voiceHeard?.error).toBe(DICTATION_CLOSED_ERROR);
+  });
+
+  it('marks the focused field as listening only while the hold runs', async () => {
+    const element = mountField({ kind: 'message' });
+    placeCaret({ element, value: '', at: 0 });
+    expect(element.hasAttribute('data-dictating')).toBe(false);
+    await startHold();
+    expect(element.hasAttribute('data-dictating')).toBe(true);
+    escape();
+    await settleFrame();
+    expect(element.hasAttribute('data-dictating')).toBe(false);
   });
 
   it('leaves the field alone when nothing was heard', async () => {

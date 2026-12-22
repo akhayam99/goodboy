@@ -1,6 +1,8 @@
 import type { AppStore } from '../../store/store';
 import { applyDictation } from './applyDictation';
 import { cancelDictation } from './cancelDictation';
+import { DICTATION_CLOSED_ERROR } from './dictationClosedError';
+import { dictationFields } from '../../shared/dictation/dictationFields';
 import { dictationHoldPort } from './dictationHoldPort';
 import { dictationTextOf } from './dictationTextOf';
 import type { VoiceTranscript } from './voiceTypes';
@@ -51,6 +53,11 @@ export const hearDictation = ({ transcript, getState }: Params): void => {
     if (error !== '') {
       showFailure({ getState, error });
     }
+    return;
+  }
+  if (!dictationFields.has(hold.fieldId)) {
+    cancelDictation({ getState });
+    showFailure({ getState, error: DICTATION_CLOSED_ERROR });
     return;
   }
   applyDictation({ hold, text });

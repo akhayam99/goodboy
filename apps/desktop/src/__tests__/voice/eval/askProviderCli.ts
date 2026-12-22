@@ -65,7 +65,11 @@ export const askProviderCli = ({
 }: Params): Promise<CliAnswer> =>
   new Promise((resolve, reject) => {
     if (providerId !== 'anthropic') {
-      reject(new Error(`the eval has no one-shot runner for ${providerId} yet`));
+      reject(
+        new Error(
+          `${providerId} needs the running app: its one-shot is built by summarize_session in Rust`,
+        ),
+      );
       return;
     }
     const started = Date.now();
