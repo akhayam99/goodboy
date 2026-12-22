@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { TriangleAlert, Folder, FolderGit2 } from '@goodboy/ui/icons';
 import type { Project, WorkspaceGitStatus } from '@goodboy/types';
 import { cn, ICON_SIZE, ROW_INTERACTIVE, Tooltip } from '@goodboy/ui';
@@ -15,6 +15,7 @@ type Props = {
   readonly badge?: ReactNode;
   readonly scripts?: ReactNode;
   readonly isInitiallyOpen?: boolean;
+  readonly isFocused?: boolean;
   readonly onUnlink: (params: { readonly project: Project }) => Promise<void>;
 };
 
@@ -26,6 +27,7 @@ export const ProjectLinkCompactRow = ({
   badge,
   scripts,
   isInitiallyOpen = false,
+  isFocused = false,
   onUnlink,
 }: Props) => {
   const [isEditorOpen, setIsEditorOpen] = useState(isInitiallyOpen);
@@ -34,10 +36,27 @@ export const ProjectLinkCompactRow = ({
   const isFolderMissing = status?.state === 'missing';
   const description = project.description ?? '';
 
+  const rowRef = useRef<HTMLLIElement>(null);
+  const nameRef = useRef<HTMLButtonElement>(null);
+  const shouldFocusDescription = isFocused && description === '';
+
+  useEffect(() => {
+    if (!isFocused) {
+      return;
+    }
+    rowRef.current?.scrollIntoView({ block: 'nearest' });
+    if (!shouldFocusDescription) {
+      nameRef.current?.focus();
+    }
+  }, [isFocused, shouldFocusDescription]);
+
   const toggleEditor = () => setIsEditorOpen((open) => !open);
 
   return (
-    <li className={cn('col-span-full grid grid-cols-subgrid gap-y-1', PROJECT_ROW_GRID)}>
+    <li
+      ref={rowRef}
+      className={cn('col-span-full grid grid-cols-subgrid gap-y-1', PROJECT_ROW_GRID)}
+    >
       <div
         onClick={toggleEditor}
         className={cn(
@@ -56,6 +75,7 @@ export const ProjectLinkCompactRow = ({
         />
         <Tooltip content={project.rootPath} anchorClassName="flex min-w-0">
           <button
+            ref={nameRef}
             type="button"
             aria-expanded={isEditorOpen}
             aria-label={`Edit ${project.name}`}
@@ -73,7 +93,7 @@ export const ProjectLinkCompactRow = ({
             {description !== '' ? (
               description
             ) : (
-              <span className="text-faint-foreground opacity-0 group-hover:opacity-100">
+              <span className="text-faint-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
                 Add a description
               </span>
             )}
@@ -102,6 +122,7 @@ export const ProjectLinkCompactRow = ({
           <ProjectRowEditor
             project={project}
             busy={busy}
+            shouldFocusDescription={shouldFocusDescription}
             onUnlink={() => void onUnlink({ project })}
             ignoreField={editorExtra}
             scriptsField={scripts}

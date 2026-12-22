@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { Project } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
@@ -6,13 +6,15 @@ import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
 type Props = {
   readonly project: Project;
   readonly busy: boolean;
+  readonly shouldFocus?: boolean;
 };
 
 const DESCRIPTION_MAX_LENGTH = 120;
 const COUNTER_THRESHOLD = 20;
 const SAVED_FEEDBACK_MS = 1500;
 
-export const ProjectDescriptionField = ({ project, busy }: Props) => {
+export const ProjectDescriptionField = ({ project, busy, shouldFocus = false }: Props) => {
+  const inputRef = useRef<HTMLInputElement>(null);
   const describeProject = useAppStore((state) => state.describeProject);
   const reportError = useAppStore((state) => state.reportError);
   const description = project.description ?? '';
@@ -20,6 +22,12 @@ export const ProjectDescriptionField = ({ project, busy }: Props) => {
   const [showSaved, setShowSaved] = useState(false);
   const remaining = DESCRIPTION_MAX_LENGTH - draft.length;
   const label = `Description of ${project.name}`;
+
+  useEffect(() => {
+    if (shouldFocus) {
+      inputRef.current?.focus();
+    }
+  }, [shouldFocus]);
 
   const save = async () => {
     const trimmed = draft.trim();
@@ -56,6 +64,7 @@ export const ProjectDescriptionField = ({ project, busy }: Props) => {
   return (
     <div className="flex flex-col gap-1">
       <input
+        ref={inputRef}
         type="text"
         value={draft}
         aria-label={label}

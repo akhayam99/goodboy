@@ -1,15 +1,21 @@
-import type { Project } from '@goodboy/types';
+import type { Project, ProjectId } from '@goodboy/types';
 import { EmptyLine, ICON_SIZE } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import { OverviewCard } from './OverviewCard';
+import { OverviewRow } from './OverviewRow';
 import type { OverviewWork } from './overviewWorkOf';
+
+type OpenProjectParams = {
+  readonly projectId: ProjectId;
+};
 
 type Props = {
   readonly projects: ReadonlyArray<Project>;
   readonly work: OverviewWork['byProject'];
   readonly onOpen: () => void;
+  readonly onOpenProject: (params: OpenProjectParams) => void;
 };
 
 type WorkParams = {
@@ -30,7 +36,7 @@ const workLineOf = ({ project, work }: WorkParams): string => {
   });
 };
 
-export const ProjectsCard = ({ projects, work, onOpen }: Props) => {
+export const ProjectsCard = ({ projects, work, onOpen, onOpenProject }: Props) => {
   const repoCount = projects.filter((project) => project.kind === 'repo').length;
   const folderCount = projects.length - repoCount;
   return (
@@ -59,7 +65,11 @@ export const ProjectsCard = ({ projects, work, onOpen }: Props) => {
                 project.kind === 'repo' ? CONCEPT_ICONS.projectRepo : CONCEPT_ICONS.projectFolder;
               const description = project.description?.trim() ?? '';
               return (
-                <li key={project.id} className="flex min-w-0 items-center gap-default">
+                <OverviewRow
+                  key={project.id}
+                  label={`Edit ${project.name}`}
+                  onOpen={() => onOpenProject({ projectId: project.id })}
+                >
                   <Icon size={ICON_SIZE.control} aria-hidden className="shrink-0" />
                   <span className="w-40 shrink-0 truncate text-body text-foreground">
                     {project.name}
@@ -75,7 +85,7 @@ export const ProjectsCard = ({ projects, work, onOpen }: Props) => {
                       {project.baseBranch}
                     </code>
                   ) : null}
-                </li>
+                </OverviewRow>
               );
             })}
           </ul>

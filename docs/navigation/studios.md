@@ -27,7 +27,7 @@ the content sheet over the page it replaces.
 - **An open studio is a history entry.** Opening a studio, or switching to
   another, pushes an entry over the page underneath (`navigate({ studio })`). Reopening the
   same studio, a Settings scope change and the Tasks' provider and record amend it
-  (`amendStudio`), so Back from Workflows reopens Tasks with its record. Close and
+  (`amendStudio`), so Back from Workflows reopens Tasks with its record. A Workspace address that names a project (`project:{id}` section, opened from an Overview row) is its own entry, so Back returns to Overview. Close and
   Esc fold every studio entry stacked on the same page into that page
   (`closeStudio`): closing ends the side trip, Back is one step.
 - **Navigating closes the studio.** A forward move to a place (another session, a

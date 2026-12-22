@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Plus } from '@goodboy/ui/icons';
 import { Button, ICON_SIZE, SearchField } from '@goodboy/ui';
-import type { Project, WorkspaceId } from '@goodboy/types';
+import type { Project, ProjectId, WorkspaceId } from '@goodboy/types';
 import { useProjectLinking } from '../../hooks/useProjectLinking';
 import { NAMES } from '../../utils/names';
 
@@ -21,6 +21,7 @@ type Props = {
   readonly rowBadge?: (params: { readonly project: Project }) => ReactNode;
   readonly editorScripts?: (params: { readonly project: Project }) => ReactNode;
   readonly isRowInitiallyOpen?: (params: ProjectParams) => boolean;
+  readonly focusedProjectId?: ProjectId | null;
   readonly heading?: (params: { readonly count: number }) => ReactNode;
   readonly hint?: string;
 };
@@ -32,6 +33,7 @@ export const ProjectLinkList = ({
   rowBadge,
   editorScripts,
   isRowInitiallyOpen,
+  focusedProjectId = null,
   heading,
   hint,
 }: Props) => {
@@ -98,6 +100,7 @@ export const ProjectLinkList = ({
           rowBadge={rowBadge}
           editorScripts={editorScripts}
           isRowInitiallyOpen={isRowInitiallyOpen}
+          focusedProjectId={focusedProjectId}
         />
       ) : null}
       {linking.error !== null && (

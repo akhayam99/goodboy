@@ -31,12 +31,25 @@ export const OverviewCards = ({ workspace }: Props) => {
   const month = useOverviewMonth({ workspaceId });
   return (
     <div className="grid grid-cols-1 gap-default lg:grid-cols-3">
-      <ProjectsCard projects={projects} work={work.byProject} onOpen={links.openProjects} />
-      <ProvidersCard rows={spend.rows} onOpen={links.openSpend} />
-      <PullRequestsCard pullRequests={work.pullRequests} onOpen={links.openBoard} />
+      <ProjectsCard
+        projects={projects}
+        work={work.byProject}
+        onOpen={links.openProjects}
+        onOpenProject={links.openProject}
+      />
+      <ProvidersCard
+        rows={spend.rows}
+        onOpen={links.openSpend}
+        onOpenProvider={links.openProvider}
+      />
+      <PullRequestsCard
+        pullRequests={work.pullRequests}
+        onOpen={links.openBoard}
+        onOpenPullRequest={links.openPullRequest}
+      />
       <RulesCard rows={rules} onOpen={links.openRules} />
-      <AccountsCard rows={accounts} onOpen={links.openAccounts} />
-      <WorkersCard rows={workers} onOpen={links.openAboutYou} />
+      <AccountsCard rows={accounts} onOpen={links.openAccounts} onOpenAccount={links.openAccount} />
+      <WorkersCard rows={workers} onOpen={links.openAboutYou} onOpenLead={links.openLead} />
       <MonthCard month={month} spend={spend.month} onOpen={links.openImpact} />
     </div>
   );
