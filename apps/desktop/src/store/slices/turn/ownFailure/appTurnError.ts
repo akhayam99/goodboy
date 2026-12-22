@@ -1,6 +1,6 @@
 const APP_TURN_ERROR_CODE = 'APP_TURN_ERROR';
 
-const MESSAGE = 'Goodboy hit an internal error and stopped this run';
+const MESSAGE = 'The app hit an internal error and stopped this run';
 
 type CreateParams = {
   readonly cause: unknown;

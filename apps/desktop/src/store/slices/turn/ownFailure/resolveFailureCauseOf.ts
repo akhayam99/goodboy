@@ -1,5 +1,5 @@
 import type { ResolveFailureCause } from '@goodboy/types';
-import type { TurnFailureReason } from './types';
+import type { TurnFailureReason } from '../types';
 
 type Params = Readonly<{
   failureReason: TurnFailureReason | null;

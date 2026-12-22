@@ -1,8 +1,8 @@
 import type { MountId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import { markWorktreeMissing } from '../project-mounts/verify/markWorktreeMissing';
-import type { GetFn } from './types';
-import type { TurnContext } from './turnContext';
+import { markWorktreeMissing } from '../../project-mounts/verify/markWorktreeMissing';
+import type { GetFn } from '../types';
+import type { TurnContext } from '../turnContext';
 
 type Params = Readonly<{
   get: GetFn;

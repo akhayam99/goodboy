@@ -24,7 +24,7 @@ import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
 import { NOT_BLOCKED } from './notBlocked';
 import type { TurnContext } from './turnContext';
 import { enqueueLearnings } from './learningQueue';
-import { resolveFailureCauseOf } from './resolveFailureCauseOf';
+import { resolveFailureCauseOf } from './ownFailure/resolveFailureCauseOf';
 import { activePlanOf } from './activePlanOf';
 import { unchangedPlanNote } from './unchangedPlanNote';
 import { WORK_KEPT } from '../notifications/errorRecovery';

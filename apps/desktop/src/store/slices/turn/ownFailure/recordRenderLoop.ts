@@ -1,4 +1,4 @@
-import { logRenderCrash } from '../../../features/bug-report/logRenderCrash';
+import { logRenderCrash } from '../../../../features/bug-report/logRenderCrash';
 
 const LOOP_MARKERS = [
   'Maximum update depth',

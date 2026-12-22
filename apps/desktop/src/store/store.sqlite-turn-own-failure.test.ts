@@ -57,7 +57,7 @@ vi.mock('../features/plans/plans', async () => (await import('./storyHarness')).
 
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const AT = brandId<IsoDateTime>({ value: '2026-09-30T09:00:00.000Z' });
-const SENTENCE = 'Goodboy hit an internal error and stopped this run';
+const SENTENCE = 'The app hit an internal error and stopped this run';
 
 const workspace = buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Harborline', slug: 'harborline' });
 
@@ -218,7 +218,7 @@ describe('sendTurn on sqlite: an app exception is not a provider failure', () =>
     await expect(send()).rejects.toThrow(SENTENCE);
 
     expect(warn).toHaveBeenCalledWith(
-      'Goodboy hit an internal error during a turn',
+      'An internal error stopped a turn',
       expect.objectContaining({ message: SENTENCE }),
     );
     warn.mockRestore();

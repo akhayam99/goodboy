@@ -21,7 +21,7 @@ import { buildTurnPrompt } from './buildTurnPrompt';
 import { buildTurnSpawn } from './buildTurnSpawn';
 import { readTurnStream } from './readTurnStream';
 import { finalizeTurnStream } from './finalizeTurnStream';
-import { appTurnError } from './appTurnError';
+import { appTurnError } from './ownFailure/appTurnError';
 import { CommandError } from '../../../shared/lib/invokeCommand';
 import { recoverTurnFailure } from './recoverTurnFailure';
 import { closeTurnCapture } from './closeTurnCapture';
