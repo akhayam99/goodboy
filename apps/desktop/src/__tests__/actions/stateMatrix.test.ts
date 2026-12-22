@@ -1119,6 +1119,7 @@ const diffTarget = (status: WorktreeStatus | null, patch = 'diff --git a/x b/x')
 });
 
 const DIFF_TOOLS = ['diff.openTerminal menu', 'diff.openInEditor menu'];
+const DIFF_REBASE_ONTO = 'diff.rebaseOnto menu';
 const DIFF_COPIES = ['diff.copyBranch menu', 'diff.copyPatch menu'];
 const DIFF_TAIL_WITH_PR = ['diff.restoreBackup menu', ...DIFF_COPIES];
 const DIFF_TAIL = ['diff.changeBase menu', ...DIFF_TAIL_WITH_PR];
@@ -1130,7 +1131,7 @@ const DIFF_STATES: ReadonlyArray<
     'on origin, PR open',
     'open',
     gitStatus({}),
-    [...DIFF_TOOLS, 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
+    [...DIFF_TOOLS, DIFF_REBASE_ONTO, 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
   ],
   [
     '3 not pushed, no PR',
@@ -1138,6 +1139,7 @@ const DIFF_STATES: ReadonlyArray<
     gitStatus({ ahead: 3, upstream: null }),
     [
       ...DIFF_TOOLS,
+      DIFF_REBASE_ONTO,
       'diff.createPullRequest primary',
       'diff.rewriteHistory secondary',
       ...DIFF_TAIL,
@@ -1147,13 +1149,25 @@ const DIFF_STATES: ReadonlyArray<
     '2 not pushed, PR open',
     'open',
     gitStatus({ ahead: 6, unpushed: 2 }),
-    [...DIFF_TOOLS, 'diff.push primary', 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
+    [
+      ...DIFF_TOOLS,
+      DIFF_REBASE_ONTO,
+      'diff.push primary',
+      'diff.rewriteHistory secondary',
+      ...DIFF_TAIL_WITH_PR,
+    ],
   ],
   [
     'behind main by 4',
     'open',
     gitStatus({ behind: 4 }),
-    [...DIFF_TOOLS, 'diff.rebase primary', 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
+    [
+      ...DIFF_TOOLS,
+      'diff.rebase primary',
+      DIFF_REBASE_ONTO,
+      'diff.rewriteHistory secondary',
+      ...DIFF_TAIL_WITH_PR,
+    ],
   ],
   [
     '2 uncommitted',
@@ -1162,6 +1176,7 @@ const DIFF_STATES: ReadonlyArray<
     [
       ...DIFF_TOOLS,
       "diff.rebase primary (2 files have changes that aren't committed. Commit or stash them first.)",
+      "diff.rebaseOnto menu (2 files have changes that aren't committed. Commit or stash them first.)",
       "diff.rewriteHistory secondary (2 files have changes that aren't committed. Commit or stash them first.)",
       "diff.restoreBackup menu (2 files have changes that aren't committed. Commit or stash them first.)",
       ...DIFF_COPIES,
@@ -1171,7 +1186,13 @@ const DIFF_STATES: ReadonlyArray<
     'diverged',
     'open',
     gitStatus({ unpushed: 1, originAhead: 1 }),
-    [...DIFF_TOOLS, 'diff.push menu', 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
+    [
+      ...DIFF_TOOLS,
+      DIFF_REBASE_ONTO,
+      'diff.push menu',
+      'diff.rewriteHistory secondary',
+      ...DIFF_TAIL_WITH_PR,
+    ],
   ],
   [
     'rebase stopped',
@@ -1190,7 +1211,7 @@ const DIFF_STATES: ReadonlyArray<
     'no changes',
     null,
     gitStatus({ ahead: 0 }),
-    [...DIFF_TOOLS, 'diff.changeBase menu', 'diff.copyBranch menu'],
+    [...DIFF_TOOLS, DIFF_REBASE_ONTO, 'diff.changeBase menu', 'diff.copyBranch menu'],
   ],
 ];
 
