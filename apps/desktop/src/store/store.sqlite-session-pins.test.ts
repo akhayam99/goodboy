@@ -7,7 +7,7 @@ import {
   purgeSessionForDelete,
   setWorkspaceValue,
 } from '@goodboy/db';
-import type { Session, SessionId, WorkspaceId } from '@goodboy/types';
+import { brandId, type Session, type SessionId, type WorkspaceId } from '@goodboy/types';
 import {
   buildStorySession,
   buildStoryWorkspace,
@@ -487,9 +487,9 @@ describe('store on sqlite: a pin that cannot be written', () => {
 
 describe('store on sqlite: dragging pins', () => {
   const state = () => useAppStore.getState();
-  const ledger = LEDGER.id as SessionId;
-  const relay = RELAY.id as SessionId;
-  const payments = PAYMENTS.id as SessionId;
+  const ledger = brandId<SessionId>({ value: LEDGER.id });
+  const relay = brandId<SessionId>({ value: RELAY.id });
+  const payments = brandId<SessionId>({ value: PAYMENTS.id });
 
   it('pins a session at the place it was dropped and keeps it after a reload', async () => {
     await state().pinSession(ledger);

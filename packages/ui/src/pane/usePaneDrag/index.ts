@@ -21,6 +21,8 @@ export type PaneDragStartParams = {
   readonly id: string;
   readonly title: string;
   readonly isShowingAll?: boolean;
+  readonly isYielded?: (params: PointParams) => boolean;
+  readonly onFinish?: () => void;
 };
 
 export type PaneDragLiftParams = {
@@ -48,6 +50,8 @@ type Press = PointParams & {
   readonly set: PaneMarkSet;
   readonly isAll: boolean;
   readonly isKeyboard: boolean;
+  readonly isYielded: ((params: PointParams) => boolean) | null;
+  readonly onFinish: (() => void) | null;
 };
 
 type ShowParams = PointParams & {
@@ -127,6 +131,7 @@ export const usePaneDrag = (): PaneDrag => {
 
   const finish = useCallback(() => {
     const wasKeyboard = pressRef.current?.isKeyboard === true;
+    const onFinish = pressRef.current?.onFinish ?? null;
     release();
     pressRef.current = null;
     keyZoneRef.current = null;
@@ -135,11 +140,16 @@ export const usePaneDrag = (): PaneDrag => {
       dropLiveStore.say({ text: 'Move cancelled.', ms: CANCEL_NOTE_MS });
     }
     restoreFocus();
+    onFinish?.();
   }, [release, restoreFocus]);
 
   useEffect(() => finish, [finish]);
 
   const show = useCallback(({ press, x, y }: ShowParams) => {
+    if (press.isYielded?.({ x, y }) === true) {
+      paneDragStore.set({ view: null });
+      return;
+    }
     paneDragStore.set({
       view: paneDragViewOf({
         id: press.id,
@@ -237,7 +247,7 @@ export const usePaneDrag = (): PaneDrag => {
   );
 
   const start = useCallback(
-    ({ event, id, title, isShowingAll = false }: PaneDragStartParams) => {
+    ({ event, id, title, isShowingAll = false, isYielded, onFinish }: PaneDragStartParams) => {
       if (event.button !== 0 || pressRef.current !== null) {
         return;
       }
@@ -253,6 +263,8 @@ export const usePaneDrag = (): PaneDrag => {
         set: { marks: [], seams: [] },
         isAll: isShowingAll,
         isKeyboard: false,
+        isYielded: isYielded ?? null,
+        onFinish: onFinish ?? null,
       };
       const controller = new AbortController();
       controllerRef.current = controller;
@@ -317,7 +329,10 @@ export const usePaneDrag = (): PaneDrag => {
             finish();
             return;
           }
-          if (dragPointIsOutside({ x: up.clientX, y: up.clientY })) {
+          if (
+            dragPointIsOutside({ x: up.clientX, y: up.clientY }) ||
+            press.isYielded?.({ x: up.clientX, y: up.clientY }) === true
+          ) {
             finish();
             return;
           }
@@ -371,6 +386,8 @@ export const usePaneDrag = (): PaneDrag => {
         set,
         isAll: true,
         isKeyboard: true,
+        isYielded: null,
+        onFinish: null,
       };
       pressRef.current = press;
       pointRef.current = point;

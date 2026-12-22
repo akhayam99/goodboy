@@ -38,6 +38,7 @@ export type SelectableRowProps = {
   readonly selectedIconTone?: Tone;
   readonly ariaHasPopup?: 'dialog' | 'menu';
   readonly dataAttributes?: Readonly<Record<`data-${string}`, string | boolean | undefined>>;
+  readonly onKeyDown?: KeyboardEventHandler<HTMLElement>;
   readonly menu?: {
     readonly onContextMenu: MouseEventHandler<HTMLElement>;
     readonly onKeyDown: KeyboardEventHandler<HTMLElement>;
@@ -74,6 +75,7 @@ export const SelectableRow = ({
   selectedIconTone,
   ariaHasPopup,
   dataAttributes,
+  onKeyDown,
   menu,
 }: SelectableRowProps) => {
   return (
@@ -98,7 +100,12 @@ export const SelectableRow = ({
         onClick={onClickEvent ?? onClick}
         onPointerDown={onPointerDown}
         onContextMenu={menu?.onContextMenu}
-        onKeyDown={menu?.onKeyDown}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          if (!event.defaultPrevented) {
+            menu?.onKeyDown(event);
+          }
+        }}
         className={cn(
           ROW_CLASSES,
           selected &&
