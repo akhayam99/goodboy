@@ -1,4 +1,4 @@
-import type { SessionId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import { dockLayoutAfterMove, type DockMoveTarget } from '@goodboy/ui';
 import type { SliceDeps } from '../../slice-types';
 import { committedDockGrid } from './dockGridMemory/committedDockGrid';
@@ -10,13 +10,13 @@ import { slotAfterOpen } from './slotAfterOpen';
 import { EMPTY_DRAWER_GRID, type DrawerRequest } from './state';
 
 type OpenParams = {
-  readonly sessionId: SessionId;
+  readonly workspaceId: WorkspaceId;
   readonly request: DrawerRequest;
   readonly target: DockMoveTarget | null;
 };
 
 export const openDockTool = ({ set, get }: SliceDeps) => {
-  return async ({ sessionId, request, target }: OpenParams): Promise<boolean> => {
+  return async ({ workspaceId, request, target }: OpenParams): Promise<boolean> => {
     if (!isWorkspaceTool({ content: request })) {
       return false;
     }
@@ -62,7 +62,7 @@ export const openDockTool = ({ set, get }: SliceDeps) => {
     const isApplied = await committedDockGrid({
       set,
       get,
-      sessionId,
+      workspaceId,
       before,
       next,
       slot,
@@ -79,7 +79,7 @@ export const openDockTool = ({ set, get }: SliceDeps) => {
         committedDockGrid({
           set,
           get,
-          sessionId,
+          workspaceId,
           before: next,
           next: before,
           slot: was,

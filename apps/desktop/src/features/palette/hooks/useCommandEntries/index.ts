@@ -166,7 +166,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
   const reportError = useAppStore((s) => s.reportError);
   const markSessionsRead = useAppStore((s) => s.markSessionsRead);
   const dockGrid = useAppStore((s) => s.drawerGrid);
-  const dockSessionId = useAppStore((s) => s.currentSessionId);
+  const dockWorkspaceId = useAppStore((s) => s.currentWorkspaceId);
   const stageTree = useAppStore((s) => selectStageTree({ state: s }));
   const stageMaximizedId = useAppStore((s) =>
     s.currentWorkspaceId === null ? null : (s.shellStageMaximized[s.currentWorkspaceId] ?? null),
@@ -219,7 +219,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     }
 
     out.push(...markAllReadEntries({ sessionIds: unreadSessionIds, markRead: markSessionsRead }));
-    out.push(...dockPanelEntries({ grid: dockGrid, sessionId: dockSessionId }));
+    out.push(...dockPanelEntries({ grid: dockGrid, workspaceId: dockWorkspaceId }));
     out.push(
       ...stagePaneEntries({
         tree: stageTree,
@@ -227,7 +227,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
         maximizedId: stageMaximizedId,
       }),
     );
-    out.push(resetLayoutEntry({ sessionId: dockSessionId }));
+    out.push(resetLayoutEntry());
     if (currentWorkspace !== null) {
       const calendarWorkspaceId = currentWorkspace.id;
       out.push(
@@ -485,7 +485,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     reportError,
     markSessionsRead,
     dockGrid,
-    dockSessionId,
+    dockWorkspaceId,
     stageTree,
     stageMaximizedId,
     unreadSessionIds,

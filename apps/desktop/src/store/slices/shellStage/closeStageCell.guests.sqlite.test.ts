@@ -55,7 +55,7 @@ beforeEach(async () => {
     currentWorkspaceId: HARBORLINE,
     currentSessionId: LEDGER,
   });
-  dockGridOwner.take({ sessionId: LEDGER });
+  dockGridOwner.take({ workspaceId: HARBORLINE });
   useAppStore.getState().openDrawer({ kind: 'browser', sessionId: null, payload: null });
   await useAppStore.getState().openBesideOnStage({
     workspaceId: HARBORLINE,
@@ -66,7 +66,6 @@ beforeEach(async () => {
   });
   await useAppStore.getState().placeToolOnStage({
     workspaceId: HARBORLINE,
-    sessionId: LEDGER,
     key: 'browser',
     anchorId: LEDGER,
     side: 'right',
@@ -105,20 +104,17 @@ describe('retiring a staged extra Terminal panel', () => {
     const store = useAppStore.getState();
     await store.returnToolFromStage({
       workspaceId: HARBORLINE,
-      sessionId: LEDGER,
       key: 'browser',
       title: 'Browser',
     });
     store.openDrawer({ kind: 'terminal', sessionId: null, payload: { terminalId: DEV } });
     await store.splitTerminalShell({
       workspaceId: HARBORLINE,
-      sessionId: LEDGER,
       shellId: LOGS,
       side: 'right',
     });
     const placed = await store.placeToolOnStage({
       workspaceId: HARBORLINE,
-      sessionId: LEDGER,
       key: 'terminal:2',
       anchorId: LEDGER,
       side: 'right',
@@ -129,7 +125,6 @@ describe('retiring a staged extra Terminal panel', () => {
 
     await store.joinTerminalShell({
       workspaceId: HARBORLINE,
-      sessionId: LEDGER,
       shellId: LOGS,
       panelKey: 'terminal',
       index: 0,

@@ -19,7 +19,7 @@ export const announceShellFold = ({ fold, labelOf }: Params): void => {
   }
   const state = useAppStore.getState();
   state.announceDockFold({
-    sessionId: state.currentSessionId,
+    workspaceId: state.currentWorkspaceId,
     opened,
     message: dockFoldMessageOf({ fold, labelOf }),
   });

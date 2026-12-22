@@ -11,17 +11,15 @@ import {
   type TerminalPanelSide,
 } from '../../../store/slices/drawer/state';
 import { terminalPanelsOf } from '../../../store/slices/drawer/terminalPanels/terminalPanelsOf';
-import type { SessionId } from '@goodboy/types';
 import type { PaletteEntry } from '../types';
 
 type Params = {
   readonly grid: DrawerGrid;
-  readonly sessionId: SessionId | null;
 };
 
 const SIDES: ReadonlyArray<TerminalPanelSide> = ['right', 'down'];
 
-export const terminalPanelEntries = ({ grid, sessionId }: Params): ReadonlyArray<PaletteEntry> => {
+export const terminalPanelEntries = ({ grid }: Params): ReadonlyArray<PaletteEntry> => {
   const state = useAppStore.getState();
   const { currentWorkspaceId: workspaceId } = state;
   if (workspaceId === null) {
@@ -76,7 +74,7 @@ export const terminalPanelEntries = ({ grid, sessionId }: Params): ReadonlyArray
               run: () =>
                 void useAppStore
                   .getState()
-                  .closeTerminalPanel({ workspaceId, sessionId, panelKey: panel.key }),
+                  .closeTerminalPanel({ workspaceId, panelKey: panel.key }),
             },
           ];
     return [...splits, ...closes];

@@ -159,7 +159,7 @@ describe('a merged cell with two tabs', () => {
     store.getState().openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
     store.getState().openDrawer({ kind: 'browser', sessionId: null, payload: null });
     await store.getState().moveDockPanel({
-      sessionId: null,
+      workspaceId: null,
       kind: 'browser',
       target: { at: 'tab', key: 'monitoring' },
       unit: 'cell',

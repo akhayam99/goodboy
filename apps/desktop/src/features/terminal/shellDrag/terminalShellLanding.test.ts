@@ -49,7 +49,7 @@ const dockKeysOf = () => {
 describe('the landing of a torn shell', () => {
   beforeEach(async () => {
     await resetStoryStore();
-    dockGridOwner.take({ sessionId: null });
+    dockGridOwner.take({ workspaceId: WORKSPACE });
     store.getState().openDrawer(BROWSER);
     store.getState().openDrawer(TERMINAL);
   });
@@ -66,7 +66,6 @@ describe('the landing of a torn shell', () => {
     stop();
     await store.getState().splitTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: null,
       shellId: TEST,
       side: 'down',
       known: [DEV, TEST],

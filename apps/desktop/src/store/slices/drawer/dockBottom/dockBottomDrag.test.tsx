@@ -75,7 +75,7 @@ const renderDock = () => {
     onFocus: () => undefined,
     onMove: ({ key, target }) => {
       const kind = key === 'monitoring' ? 'monitoring' : 'browser';
-      return store.getState().moveDockPanel({ sessionId: null, kind, target });
+      return store.getState().moveDockPanel({ workspaceId: null, kind, target });
     },
   };
   render(

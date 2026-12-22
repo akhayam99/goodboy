@@ -49,6 +49,7 @@ import { verifyWorkspaceWorktrees } from '../project-mounts/verify/verifyWorkspa
 import { workspaceVerification } from '../project-mounts/verify/workspaceVerification';
 import { clearPendingTurnEvents } from '../transcripts/buffer';
 import { beginWorkspaceSwitch } from './beginWorkspaceSwitch';
+import { slotWithGrid } from '../drawer/slotWithGrid';
 import { clearedWorkspaceState } from './clearedWorkspaceState';
 import { failWorkspaceSwitch } from './failWorkspaceSwitch';
 import { refuseWorkspaceSwitch } from './refuseWorkspaceSwitch';
@@ -485,6 +486,12 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
       clearPendingTurnEvents();
       set((state) => ({
         ...clearedWorkspaceState(),
+        ...slotWithGrid({
+          drawer: null,
+          back: null,
+          grid: state.drawerGrid,
+          knownSessionIds: new Set(sessions.map((session) => session.id)),
+        }),
         currentWorkspaceId: id,
         switchingToWorkspaceId: null,
         workspaceSwitchError: null,

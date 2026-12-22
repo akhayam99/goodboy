@@ -19,7 +19,6 @@ export const moveDockOrStage = async ({ target, ...rest }: Params): Promise<bool
   const box = document.querySelector('[data-stage-surfaces]')?.getBoundingClientRect();
   const outcome = await state.placeToolOnStage({
     workspaceId,
-    sessionId: state.currentSessionId,
     key,
     anchorId: target.anchorId,
     side: target.side,

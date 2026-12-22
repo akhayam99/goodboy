@@ -1,6 +1,6 @@
 # The dock grid
 
-> **Read this when** you change how open tools are laid out in the dock, how a panel is resized, focused, dragged or turned, or how a session saves and restores its grid. **Not for** the drawer slots ([right-drawer.md](right-drawer.md)) or the rail buttons ([session-tools.md](session-tools.md)).
+> **Read this when** you change how open tools are laid out in the dock, how a panel is resized, focused, dragged or turned, or how the window saves and restores its grid. **Not for** the drawer slots ([right-drawer.md](right-drawer.md)) or the rail buttons ([session-tools.md](session-tools.md)).
 
 ## The grid beside the slot
 
@@ -16,7 +16,8 @@ focus (the page, the detail or one tool).
   tool on the stage keeps its panel in `columns`, leaves the dock layout (`layoutOf`) and is
   drawn by `StageSurfaces` ([session-rail.md](session-rail.md#several-sessions-on-one-screen)).
   Closing the tool removes it from `stage` too, and an older build reads it as a dock column.
-- A column-kind tool (Terminal, Browser) opens in a new column next to the rail; a
+- A column-kind tool (Terminal, Browser) opens in a new column next to the rail, or under the
+  page when that column would cover it (see Opening under the page below); a
   row-kind tool (Monitor, Scripts, Ask) stacks in one shared column, taking a new
   column when it is full. With every column full a tool opens under the column with
   fewer panels, the first of them on a tie; a ninth replaces the least recently
@@ -285,61 +286,64 @@ none: its tabs are the head's.
   (`resetLayoutEntry`) and in View (`menu.resetPanels`). Both run `resetShellLayout`,
   which also shows the sidebar and then resets the grid to `gridAtRest`.
 
-## The grid saved on the session
+## The dock saved on the window
 
-The window owns which tools are open: the grid stays open from Home to the Board
-to a session and back, and no place opens or closes a tool. Each session
-remembers the layout of its grid (columns, each tool column's width, the height of
-two stacked panels in an optional `splits` field, the tab choice, the focus) in
-`session_dock_grids` (m244), one row per session, deleted with it. The Board, Home
-and the draft keep the window's grid and save nothing. The row is version 3 since
-the bottom region joined: 0.51.0 reads versions 2 and 3, and stops reading version 2 in 0.53.0
-([versioning.md](../versioning.md#retired-state)). A version 1 row is no longer read and its session opens
-with the default layout, and a build that knows only version 2 shows the default layout.
+The window owns the whole dock: which tools are open, where they sit and how wide they are. The
+grid stays open from Home to the Board to a session and back, and no place opens, closes or moves a
+tool. The dock (columns, each tool column's width, the height of two stacked panels in an optional
+`splits` field, the tab choice, the bottom region, the tools placed among the sessions, the focus) is
+saved as one value under the key `shell.dock` in `workspace_values`, one per workspace, so two windows
+of two workspaces never share a shape. The value is the same version 3 text the session row held, so
+`storedDockGridOf` and `parseStoredDockGrid` read and write it. A build before 0.65.0 keeps reading
+the old `session_dock_grids` rows, which stay in place untouched ([versioning.md](../versioning.md#retired-state)).
 
-- `useSessionDockGrid` (started by `useWindowLayout`) runs `watchSessionDockGrid`,
-  keyed on `currentSessionId`.
-- **Changing place** keeps the grid as it is (`dockAfterPlace`): no panel is rebound,
-  moved or replaced, and a Terminal keeps its shell. A panel of a session that no
-  longer exists drops out (`slotWithGrid`).
-- **Entering a session** reads its row (`recallDockGrid`) and lays the saved sizes,
-  splits, columns and tab choice onto the tools already open (`layoutOntoGrid`). A tool
-  the saved place reopened counts as open (`appliedDockGrid`), so it keeps its saved cell
-  after a restart. The row never opens a tool and never closes one, so a row saved with other tools changes
-  nothing but the layout. That swap is not a change: `watchSessionDockGrid` skips a
-  grid arriving with a new `dockScope`, so a window passing through never writes the
-  row. A Terminal whose tab is gone closes itself (`TerminalDrawer`) and the next save
-  leaves it out.
-- **The newest layout wins.** A move or a reset in this window, on the Board or in any
-  session, stamps the window (`dockPlacedAt`, set by `committedDockGrid`). A row saved
-  before that stamp (`updated_at`) is not laid: the session keeps the window's layout and
-  the watcher writes it on the session (`appliedDockGrid` answers `outdated`). So a
-  terminal moved to the bottom stays there on the Board, in the next session and back. A
-  workspace switch clears the stamp with the grid.
-- **A change** waits 300ms, then `rememberDockGrid` writes it, naming the session it
-  was made on; leaving the session writes the waiting change at once, still on it.
+- `useWindowDockGrid` (started by `useWindowLayout`) runs `watchWindowDockGrid`, keyed on
+  `currentWorkspaceId`. A change of session, of place or of cell reads and writes nothing.
+- **Launch** reads the value (`recallDockGrid`, `readWindowDock`) and shows it whole
+  (`appliedDockGrid`): every saved tool opens in its saved place, including a tool placed among the
+  sessions and a Terminal under the page. A panel of a session that no longer exists drops out
+  (`slotWithGrid`). The focus of the window stays; the saved focus is not applied. A Terminal whose tab
+  is gone closes itself (`TerminalDrawer`) and the next save leaves it out.
+- **The first launch after the update** has no value yet. The window takes the newest saved session row
+  of its workspace (`getNewestWorkspaceDockGrid`) and writes it as its own value at once. After that the
+  old rows are never read again, so a layout another session saves later changes nothing here.
+- **A workspace switch** clears the grid with the rest of the workspace state and reads the value of the
+  new workspace once its sessions are loaded (`dockWorkspaceOf`). Until then the window owns no dock, so
+  the cleared grid is never saved over the one you left. Loading the same workspace again keeps the grid;
+  a read that answers after the switch, or after the user opened or closed a tool, is
+  dropped (`dockGridRecalls`).
+- **A change** waits 300ms, then `rememberDockGrid` writes it under the workspace it was made on;
+  leaving the workspace writes the waiting change at once, still on it.
 - A column handle writes the width on the grid (`resizeDockColumn`), not the old
   shared `goodboy:*-drawer-width:v1` keys, which stopped seeding a column in 0.42.0
   ([versioning.md](../versioning.md#retired-state)). A double click writes the tier
   default, and a column with no saved width starts there. A detail keeps its width
   per kind, so a drag on Ask never moves a Terminal.
-- **A pull request panel is saved** in the row and the saved place since 0.52.0, so it
-  comes back after a restart. 0.51.1 already reads the kind.
-- **No face is saved.** The row has no `face` and no `detail`: a
-  row an older build wrote with them reads as a plain layout, and the next save leaves
-  them out. An older build reads a row without them as the Overview.
+- **No face is saved.** The value has no `face` and no `detail`: one an older build wrote with them
+  reads as a plain layout, and the next save leaves them out.
 
-| Write or read   | What happens                                                                                                                                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Target          | The session the change was made on, read when it happened.                                                                                                                                                   |
-| State change    | The live grid moves at once; the row changes only when the write lands.                                                                                                                                      |
-| Failed save     | The row keeps the grid before it, and `reportError` shows the error on the session. Opening the session again brings that grid back.                                                                         |
-| Retry           | The next change writes the whole grid again.                                                                                                                                                                 |
-| Undo            | ⌘Z after a move writes the earlier layout back and changes nothing once the grid moved again (`moveDockPanel`); Esc during a drag changes nothing.                                                           |
-| Late read       | A row that answers after the window left the session, or after the user opened or closed a tool, is dropped (`dockGridRecalls`).                                                                             |
-| Order           | The writes and the read of one session queue in call order (`dockGridWrites`).                                                                                                                               |
-| Second window   | The last write wins: a write older than the row (`updated_at`) changes nothing. A window taking focus writes its waiting change, then rereads the row, so it shows the newer grid and never one panel twice. |
-| Deleted session | The row goes with the session; a write for it writes nothing.                                                                                                                                                |
+| Write or read   | What happens                                                                                                                                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Target          | The workspace of the window, read when the change was made.                                                                                         |
+| State change    | The live grid moves at once for an edit; a move or a reset changes it only when the write lands.                                                    |
+| Failed save     | The value keeps the grid before it, and `reportError` shows the error on the workspace.                                                             |
+| Retry           | The next change writes the whole grid again.                                                                                                        |
+| Undo            | ⌘Z after a move writes the earlier layout back and changes nothing once the grid moved again (`moveDockPanel`); Esc during a drag changes nothing.  |
+| Late read       | A value that answers after the window left the workspace, or after the user opened or closed a tool, is dropped (`dockGridRecalls`).                |
+| Order           | The writes and the read of one workspace queue in call order (`dockGridWrites`).                                                                    |
+| Second window   | The last write wins. A window taking focus writes its waiting change, then rereads the value, so it shows the newer grid and never one panel twice. |
+| Deleted session | No value names a session. A tool of a session that no longer exists drops out on the next read.                                                     |
+
+## Opening under the page
+
+A Terminal or a Browser that would cover the page opens under it instead. `slotAfterOpen` asks
+`gridAfterOpenUnderPage` for the grid. It lays the tool out as `gridAfterOpen` does, asks the dock
+whether that layout floats over the page (`dockFloatProbe`, published by `useDockGrid` from the same
+solver the frame draws with), and when it does moves the tool to the bottom region. At 1000 px of main
+area a Terminal lands under the page; from 1104 px (the page reserve plus the tool minimum) it opens
+beside. Monitor, Scripts and Ask stack in one column and never cover, so the rule is not asked for
+them. A dock that is not measured yet, or a bottom region that refuses the tool, keeps the column.
+Only an open adds the rule: a tool that is already open stays where it is when the window gets smaller.
 
 ### Move and reset
 
@@ -347,16 +351,15 @@ A move and a reset write the row first and change the grid only after the write
 lands (`moveDockPanel`, `resetDockGrid`, through `committedDockGrid` and
 `commitAfterConfirm`).
 
-- Each names its session and holds a latest-only claim (`dockGridMoves`) that a newer
-  move and a session switch (`watchSessionDockGrid`) cancel, so a late move changes
-  nothing, nor one whose panel already left.
+- Each names its workspace and holds a latest-only claim (`dockGridMoves`) that a newer
+  move and a workspace switch (`watchWindowDockGrid`) cancel, so a late move changes
+  nothing, nor one whose panel already left. A change of session does not cancel it.
 - A failed write leaves the panels and `reportError` says `Couldn't move the panel`
   or `Couldn't reset the panel layout`.
 - A reset puts every tool back where it opens and drops the saved widths and
   heights; its toast `Panel layout reset` has Undo, which writes the earlier layout
   back and changes nothing once the panels moved again.
-- On the Board, with no session, the grid changes and no row is written; the next session
-  entered takes that layout, since its row is older.
+- On the Board the dock is the same as in a session, and a move there is saved under the workspace too.
 
-`watchSessionDockGrid.test.ts`, `storedDockGrid.test.ts`, `session-dock-grid.test.ts`
-and `restore-previous-build.test.ts` cover each row.
+`watchWindowDockGrid.test.ts`, `windowDockReload.sqlite.test.ts`, `gridAfterOpenUnderPage.test.ts`,
+`storedDockGrid.test.ts`, `session-dock-grid.test.ts` and `restore-previous-build.test.ts` cover each row.
