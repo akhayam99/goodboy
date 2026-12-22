@@ -57,6 +57,7 @@ pub(crate) struct TranscriptPayload {
 }
 
 pub(crate) const LISTEN_QUIET_MS: i64 = 60_000;
+pub(crate) const LISTEN_WORDLESS_MS: i64 = 10_000;
 pub(crate) const LISTEN_STEP_MS: u64 = 100;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

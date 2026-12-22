@@ -189,7 +189,7 @@ This part is for contributors and agents who change the feature.
 - The final of a phrase has a `phrase` of `id`, `startedAtMs` and `endedAtMs`. A final with no words and no error after a shown partial means the phrase was nothing, so the interface drops its bubble.
 - Order: a waiting final is decoded before the next partial. A partial still decoding when its phrase ends is dropped.
 - Noise and stops: the endpointer drops short bursts and a steady fan, and the helper drops silence and stock phrases. A pause closes the mic and sends the phrase in progress whole.
-- The quiet minute: sixty seconds without a phrase that gave words end listening. Noise that gives no words does not restart it, and it never ends while a phrase is said or decoded. It keeps counting while paused.
+- The quiet minute: sixty seconds without a phrase that gave words end listening. Noise that gives no words does not restart it, and it never ends while a phrase is said or decoded, unless ten seconds of sound gave no word yet (`LISTEN_WORDLESS_MS`). It keeps counting while paused.
 - Other stops: a lost device, a blocked mic or a second window end it, and `voice-listen-state` says why: `quiet`, `stopped`, `blocked`, `device_lost` or `moved`.
 - Races: a pause made during a hold stays after the hold. A pause that lands while the mic is opening leaves it closed.
 - A stop drops what waits and the answer of a phrase being decoded. A meeting being recorded refuses the start with `meeting_recording`, and the hold works as before. A hold in the same window pauses listening for its length and gives the mic back after.

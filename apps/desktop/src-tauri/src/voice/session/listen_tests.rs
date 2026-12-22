@@ -217,10 +217,30 @@ fn a_phrase_in_progress_keeps_the_minute_from_running_out() {
     let rig = listen_rig();
     let id = listen(&rig, "main").unwrap();
     hear(&rig, silence(50.0));
-    hear(&rig, tone(20.0, 0.3));
-    assert!(rig.captures.listen_step(&id));
+    for _ in 0..20 {
+        hear(&rig, tone(1.0, 0.3));
+        assert!(rig.captures.listen_step(&id));
+    }
     hear(&rig, silence(0.5));
     assert!(rig.captures.listen_step(&id));
+}
+
+#[test]
+fn a_room_that_never_goes_quiet_does_not_keep_it_on() {
+    let rig = listen_rig();
+    *rig.speech.reply.lock().unwrap() = Ok(said(""));
+    let id = listen(&rig, "main").unwrap();
+    hear(&rig, silence(1.0));
+    let mut seconds = 0;
+    while seconds < 100 && rig.captures.listen_step(&id) {
+        hear(&rig, tone(1.0, 0.3));
+        seconds += 1;
+    }
+    assert!((59..=72).contains(&seconds), "stopped after {seconds}");
+    assert_eq!(
+        states_of(&rig, "main").last(),
+        Some(&(ListenState::Stopped, Some(ListenStop::Quiet)))
+    );
 }
 
 #[test]
