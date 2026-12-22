@@ -34,7 +34,7 @@ export const pageHead = ({ page }: Params) => {
   return [
     pageTypeScript({ value: pageType({ kind: page.kind }) }),
     page.kind === 'home'
-      ? `<link rel="preload" as="image" href="${HERO_SOURCES.src}" imagesrcset="${HERO_SOURCES.srcSet}" imagesizes="${HERO_SOURCES.sizes}" fetchpriority="high" />`
+      ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${HERO_SOURCES.avifSrcSet}" imagesizes="${HERO_SOURCES.sizes}" fetchpriority="high" />`
       : null,
     `<title>${escapeHtml(page.title)}</title>`,
     named({ key: 'description', value: page.description }),

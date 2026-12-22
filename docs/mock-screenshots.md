@@ -838,8 +838,8 @@ feature, shot from the scenes in the table under Glass shots. The
 feature-area guide images live in the public
 [goodboy-media](https://github.com/akhayam99/goodboy-media) repo, as dark and
 light `.webp` pairs. The website home page shows the app through captures, the files
-`website/public/home/cap-<name>-<width>.webp`, each at its full size and at
-half. Every other product view on the site is a React mock. Which capture sits
+`website/public/home/cap-<name>-<width>.avif`, each at the widths the page
+shows and none over 100 KB. Every other product view on the site is a React mock. Which capture sits
 where, and how it is cropped, is in `website/README.md` under Product views.
 
 ### Glass shots
@@ -887,9 +887,12 @@ panel on the same wallpaper, with no sidebar and no settings nav:
   teal-slate that fits the page, and `readme`, a muted slate blue. Each shot
   writes both: the README file with the `readme` palette and the site files with
   the `site` one. Nothing is downloaded.
-- Files are encoded with `cwebp` at quality 93 and `-sharp_yuv`, so colored text
-  keeps its edge. App pixels are never resampled, except in the site's half-width
-  file. The hero window is 1640 by 1120 in a 1906 by 1244 canvas, so its file is
+- README files are encoded with `cwebp` at quality 93 and `-sharp_yuv`, so colored
+  text keeps its edge, and their pixels are never resampled. A site file is scaled
+  to each width in `website/src/lib/captureWidths.json` with `ffmpeg`, then encoded
+  with `avifenc` in full color (4:4:4, 10 bit) at the highest quality that stays
+  under 100 KB. `scripts/lib/siteCaptureFiles.mjs` finds that quality. Install both
+  with `brew install ffmpeg libavif`. The hero window is 1640 by 1120 in a 1906 by 1244 canvas, so its README file is
   5718 pixels wide. A feature shot is as wide as its page, about 1160 canvas
   pixels at 3x.
 - `--keep <folder>` saves the pass 1 and the composed PNGs. Name the shots to
