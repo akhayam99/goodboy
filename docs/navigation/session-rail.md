@@ -432,6 +432,7 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   for 8 px before it changes; the middle holds only over the middle, so an edge
   band of the same cell still arms. The armed bar gives way to the landing, and the
   cells that made room go back to their exact size when the pointer leaves.
+- The cells of a landing are laid at the width the page will have once the drop commits: a new cell raises the stage's minimum width, so the dock can stack a column or float over the page, and the landing reads that from the dock (`dockFrameProbe`, `shellFrameOf`, `stageLandingOf`). With no dock open the measured width stands.
 - A drag ends with nothing written on Esc, a blur, a hidden window, a lost pointer capture,
   a second pointer or a release outside the window (`onDragCancel` in `usePaneDrag`). A
   resize, a closed cell or a changed stage freezes the targets again, and a dragged session

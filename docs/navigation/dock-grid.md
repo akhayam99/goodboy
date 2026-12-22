@@ -188,7 +188,7 @@ none: its tabs are the head's.
      in the head (a button, a field, or anything marked `data-dock-control` such as a whole
      browser tab chip), or in a layer it portals out (a menu, the address suggestions),
      never starts one.
-  2. While dragging, `DockDropGhost` draws one landing at the exact rect of the result (`dockGhostOf`), a
+  2. While dragging, `DockDropGhost` draws one landing at the exact rect of the result (`dockGhostOf`, laid by `shellFrameOf`: the dock stays on its right edge, so a layout with more or fewer columns moves every pane, and one row line is shared by every stack, `dockRowsOf`), a
      thin edge bar for every other live place (one bar per landing: two targets with the same
      result share one bar), and makes room: the panes
      the landing overlaps move and shrink aside through `useDockPaneRoom` (`dockRoomsOf` over the places of `dockGhostOf`, else `dropRoomOf`, over the pane
