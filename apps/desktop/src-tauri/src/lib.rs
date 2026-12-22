@@ -606,7 +606,6 @@ pub fn run() {
             worktree::worktree_diff_working,
             worktree::worktree_status,
             worktree::worktree_lead_edit_apply,
-            worktree::worktree_set_aside_paths,
             worktree::worktree_lead_edit_undo,
             branch_remote::worktree_sync_branch_ref,
             thread_git::worktree_fetch_origin_branch,

@@ -138,6 +138,13 @@ describe('ToolsStep', () => {
     expect(tasks().getByRole('button', { name: 'Connect Linear' })).toBeDefined();
   });
 
+  it('names Connections, not Settings, as the page for later', () => {
+    render(step({ workspaceId: ACME, projects: [ACME_WEB] }));
+
+    expect(screen.queryByText(/Connections has the same page for later\./)).not.toBeNull();
+    expect(screen.queryByText(/Settings has the same page/)).toBeNull();
+  });
+
   it('continues with nothing connected, which is the skip', () => {
     const onContinue = vi.fn();
     render(step({ workspaceId: ACME, projects: [ACME_WEB], onContinue }));
