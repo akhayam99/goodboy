@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LeadStop } from '@goodboy/core/auto';
+import type { RunState } from '@goodboy/core/run-state';
 import { brandId, type AgentId, type AutoTreeId, type SessionId } from '@goodboy/types';
 import type { WorkRow } from '../workRowsOf';
 import { leadCandidatesOf, type LeadItem } from './leadCandidatesOf';
@@ -17,7 +18,16 @@ type RowParams = {
   readonly branches?: ReadonlyArray<string>;
   readonly places?: WorkRow['places'];
   readonly stop?: LeadStop;
+  readonly run?: RunState;
   readonly updatedAt?: number;
+};
+
+const RUN_OF: Readonly<Record<LeadStop, RunState>> = {
+  working: 'running',
+  waitsForYou: 'needsYou',
+  resting: 'over',
+  finished: 'over',
+  stopped: 'stopped',
 };
 
 const rowOf = ({
@@ -28,6 +38,7 @@ const rowOf = ({
   branches = [],
   places = branches.map((branch) => ({ projectId: LEDGER, branch })),
   stop = 'working',
+  run = RUN_OF[stop],
   updatedAt = 1,
 }: RowParams): WorkRow => ({
   treeId: brandId<AutoTreeId>({ value: `tree-${id}` }),
@@ -40,7 +51,7 @@ const rowOf = ({
   projectIds,
   places,
   lead: { stop, reason: null },
-  askCount: 0,
+  run,
   agentsRunning: 0,
   spentUsd: 0,
   updatedAt,
@@ -130,6 +141,12 @@ describe('leadCandidatesOf', () => {
     });
 
     expect(choice).toEqual({ kind: 'none' });
+  });
+
+  it('never offers a Lead that failed and was replaced', () => {
+    const replaced = rowOf({ id: 'replaced', stop: 'waitsForYou', run: 'over' });
+
+    expect(leadCandidatesOf({ rows: [replaced], item: item() })).toEqual({ kind: 'none' });
   });
 
   it('offers a Lead waiting for you or resting with its state word', () => {

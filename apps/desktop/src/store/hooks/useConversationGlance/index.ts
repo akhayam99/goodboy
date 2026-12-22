@@ -6,6 +6,7 @@ import { permissionAskTitleOf } from '../../../features/permissions/permissionAs
 import { agentGlanceOf } from '../../../features/session/glance/agentGlanceOf';
 import { conversationAskOf } from '../../../features/session/glance/conversationAskOf';
 import type { Glance } from '../../../features/session/glance/glanceOf';
+import { useEndedRunIds } from '../../../shared/hooks/useEndedRunIds';
 import { useAskerNoun } from '../useAskerNoun';
 import { useConversationAsks } from '../useConversationAsks';
 
@@ -19,6 +20,7 @@ const ASKER_FALLBACK = 'The agent';
 
 export const useConversationGlance = ({ sessionId, agent, autoView }: Params): Glance => {
   const turnState = useAppStore((state) => state.agentTurnState[agent.id] ?? null);
+  const endedAgentIds = useEndedRunIds({ sessionId });
   const { permissions, questions } = useConversationAsks({ sessionId, agentId: agent.id });
   const firstAsk = permissions[0] ?? null;
   const asker = useAskerNoun({ sessionId, agentId: firstAsk?.agentId ?? agent.id });
@@ -37,7 +39,11 @@ export const useConversationGlance = ({ sessionId, agent, autoView }: Params): G
     glance:
       autoView === null
         ? agentGlanceOf({ agent, turnState })
-        : autoGlanceOf({ view: autoView, rootTurn: turnState }),
+        : autoGlanceOf({
+            view: autoView,
+            rootTurn: turnState,
+            isEnded: endedAgentIds.has(agent.id),
+          }),
     askSentence,
   });
 };

@@ -44,6 +44,7 @@ import type { SessionFields } from '../contract/projections';
 import { projectionFieldsOf } from './projectionFieldsOf';
 import { scopeOfState } from './scopeOfState';
 import { shortNameOf } from './shortNameOf';
+import { aTree, aView } from '../../auto/testing/autoViewFixtures';
 
 let useAppStore: StoryStore;
 
@@ -133,7 +134,8 @@ const answered = (): OpenQuestion => ({
 const treeWithPlanAwaitingApproval = (): AutoTreeView =>
   fixtureOf<AutoTreeView>({
     value: {
-      tree: { id: 'tree-1', rootAgentId: LEAD },
+      ...aView({ phase: 'waiting' }),
+      tree: { ...aTree({ phase: 'waiting' }), id: 'tree-1', rootAgentId: LEAD },
       delegations: [],
       hiddenChildIds: [],
       level: 3,

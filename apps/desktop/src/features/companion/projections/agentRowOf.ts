@@ -25,7 +25,12 @@ type Params = {
 };
 
 export const agentRowOf = ({ scope, sessionId, agent, now }: Params): AgentRow => {
-  const state = agentStateOf({ agent, turn: scope.turnStates[agent.id] });
+  const state = agentStateOf({
+    agent,
+    turn: scope.turnStates[agent.id],
+    view: scope.trees[sessionId]?.find((tree) => tree.tree.rootAgentId === agent.id),
+    isEnded: scope.endedAgentIds?.includes(agent.id) === true,
+  });
   const isLead = isLeadAgentOf({ scope, sessionId, agent });
   const facts = agentFactsOf({ scope, sessionId, agent, now });
   const canStop = state === 'running';

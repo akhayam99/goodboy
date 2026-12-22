@@ -740,7 +740,9 @@ describe('StageBoardCard facts moved to the hover card', () => {
     state.sessionExternalTasks = { [SESSION_ID]: [externalTask] };
     state.sessionPins = { [WORKSPACE_ID]: [{ id: SESSION_ID, at: 1 }] };
     state.sessionPhaseRuns = {
-      [SESSION_ID]: [{ id: 'agent-1', name: 'pr review', kind: 'pr-reviewer' }],
+      [SESSION_ID]: [
+        { id: 'agent-1', name: 'pr review', kind: 'pr-reviewer', status: 'completed' },
+      ],
     };
     state.reviewDrafts = { [SESSION_ID]: [{ id: 'draft-1', status: 'draft' }] };
     const updated = aSession({

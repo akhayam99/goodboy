@@ -32,8 +32,8 @@ describe('leadStopWordOf', () => {
     ['waiting', { isAsking: true }, NAMES.needsYou],
     ['waiting', { isPausedAtLimit: true }, NAMES.needsYou],
     ['blocked', {}, NAMES.needsYou],
-    ['done', {}, NAMES.idle],
-    ['answering', {}, NAMES.idle],
+    ['done', {}, NAMES.done],
+    ['answering', {}, NAMES.done],
     ['stopping', {}, NAMES.stopped],
     ['stopped', {}, NAMES.stopped],
     ['finished', {}, NAMES.done],
@@ -53,14 +53,7 @@ describe('leadStopWordOf', () => {
     );
 
     expect([...words].sort()).toEqual(
-      [
-        NAMES.running,
-        NAMES.needsYou,
-        NAMES.needsApproval,
-        NAMES.idle,
-        NAMES.stopped,
-        NAMES.done,
-      ].sort(),
+      [NAMES.running, NAMES.needsYou, NAMES.needsApproval, NAMES.stopped, NAMES.done].sort(),
     );
     for (const retired of ['Working', 'Waits for you', 'Resting', 'Finished', 'Plan is ready']) {
       expect(words.has(retired)).toBe(false);

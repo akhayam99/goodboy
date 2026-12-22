@@ -8,7 +8,7 @@ type Params = {
   readonly stepCount?: number | undefined;
 };
 
-export const runStateOf = ({ run, agents, stepCount }: Params): RunState =>
+export const workflowRunStateOf = ({ run, agents, stepCount }: Params): RunState =>
   runStateFrom({
     run,
     agents: agents.filter((agent) => agent.workflowRunId === run.id),

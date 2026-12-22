@@ -197,7 +197,8 @@ describe('the attention registry, one table for every reason', () => {
       });
       const facts = attentionFactsOf({ ...BASE, hasBlockedAgent: live.isBlocked });
       const isReadingNeedsPermission =
-        agentStateOf({ agent, turn, openQuestions: [] }).word === NEEDS_PERMISSION_WORD;
+        agentStateOf({ agent, turn, openQuestions: [], isEnded: false }).word ===
+        NEEDS_PERMISSION_WORD;
 
       expect(facts.includes('needs-approval')).toBe(isReadingNeedsPermission);
       expect(isReadingNeedsPermission).toBe(turn.kind === 'blocked');

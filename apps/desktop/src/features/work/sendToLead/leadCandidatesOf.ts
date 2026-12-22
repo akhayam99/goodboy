@@ -43,7 +43,9 @@ type RowParams = {
 };
 
 const isOpenRow = ({ row }: Pick<RowParams, 'row'>): boolean =>
-  row.lead.stop !== 'finished' && row.lead.stop !== 'stopped';
+  row.lead.stop !== 'finished' &&
+  row.lead.stop !== 'stopped' &&
+  (row.run !== 'over' || row.lead.stop === 'resting');
 
 const isInProject = ({ row, item }: RowParams): boolean =>
   item.projectId === null

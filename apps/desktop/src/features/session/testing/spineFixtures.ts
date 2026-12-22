@@ -152,6 +152,7 @@ export const spineOfFixture = ({
     resolveFactsByAgentId: new Map(),
     jobFactsByAgentId: new Map(),
     autoFactsByAgentId: new Map(),
+    endedAgentIds: new Set(),
     unreadAgentIds: new Set(unread),
     mounts: [],
     now,

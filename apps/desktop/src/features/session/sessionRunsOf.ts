@@ -1,3 +1,4 @@
+import type { RunState } from '@goodboy/core/run-state';
 import type {
   Agent,
   AgentId,
@@ -14,7 +15,7 @@ import { runKindLineOf } from './startKind/runKindLineOf';
 import type { DotState } from '@goodboy/ui';
 import type { AutoTreeView } from '../../store/slices/auto-view/state';
 import { autoDotOf } from '../auto/autoDotOf';
-import { autoTreeWordOf, type AutoTreeWord } from '../auto/autoTreeWordOf';
+import { autoTreeWordOf } from '../auto/autoTreeWordOf';
 import {
   agentKindPalette,
   classifyAgent,
@@ -49,6 +50,7 @@ export type SessionRun = Readonly<{
   title: string;
   origin: string;
   dot: DotState;
+  run: RunState;
   stateWord: string;
   isInProgress: boolean;
   isWaiting: boolean;
@@ -79,7 +81,10 @@ type Params = {
   readonly routes?: Readonly<Record<string, RunRoute>>;
   readonly commentPlaces?: Readonly<Record<string, string>>;
   readonly touchedMountIds?: TouchedMountIds;
+  readonly endedAgentIds?: ReadonlySet<AgentId>;
 };
+
+const NO_ENDED: ReadonlySet<AgentId> = new Set();
 
 const NO_ROUTES: Readonly<Record<string, RunRoute>> = {};
 
@@ -98,16 +103,6 @@ const originOf = ({ agent, places, fallback }: OriginParams): string =>
 
 const NO_EVENTS: ReadonlyArray<TurnEvent> = [];
 
-const IN_PROGRESS_DOTS: ReadonlySet<DotState> = new Set<DotState>([
-  'running',
-  'needsYou',
-  'failed',
-]);
-
-const WAITING_DOTS: ReadonlySet<DotState> = new Set<DotState>(['needsYou', 'failed']);
-
-const FINISHED_DOTS: ReadonlySet<DotState> = new Set<DotState>(['done', 'stopped']);
-
 type TimeParams = {
   readonly value: string | number | null | undefined;
 };
@@ -124,12 +119,12 @@ const timeOf = ({ value }: TimeParams): number => {
 };
 
 type StateParams = {
-  readonly dot: DotState;
+  readonly run: RunState;
 };
 
-const progressStateOf = ({ dot }: StateParams) => ({
-  isInProgress: IN_PROGRESS_DOTS.has(dot),
-  isWaiting: WAITING_DOTS.has(dot),
+const progressStateOf = ({ run }: StateParams) => ({
+  isInProgress: run === 'running' || run === 'needsYou',
+  isWaiting: run === 'needsYou',
 });
 
 type UnreadParams = {
@@ -156,18 +151,38 @@ type AutoRowParams = {
   readonly rootTurns: Params['rootTurns'];
   readonly route: RunRoute | null;
   readonly places: Readonly<Record<string, string>>;
+  readonly endedAgentIds: ReadonlySet<AgentId>;
 };
 
-type RestingParams = {
-  readonly root: Agent;
+type FaceParams = {
+  readonly dot: DotState;
+  readonly run: RunState;
+  readonly word: string;
 };
 
-const restingWordOf = ({ root }: RestingParams): Pick<AutoTreeWord, 'state' | 'word'> => {
-  if (root.status === 'running') {
-    return { state: 'running', word: NAMES.running };
-  }
-  return { state: 'idle', word: NAMES.idle };
+type RootFaceParams = {
+  readonly agent: Agent;
+  readonly turn: TurnState | undefined;
+  readonly isEnded: boolean;
 };
+
+const agentFaceOf = ({ agent, turn, isEnded }: RootFaceParams): FaceParams => {
+  const { dot, run, word } = agentStateOf({ agent, turn, openQuestions: NO_QUESTIONS, isEnded });
+  return { dot, run, word };
+};
+
+type TreeFaceParams = {
+  readonly view: AutoTreeView;
+  readonly turn: TurnState | null;
+  readonly isEnded: boolean;
+};
+
+const treeFaceOf = ({ view, turn, isEnded }: TreeFaceParams): FaceParams => {
+  const { state, run, word } = autoTreeWordOf({ view, rootTurn: turn, isEnded });
+  return { dot: autoDotOf({ state }), run, word };
+};
+
+const NO_QUESTIONS: ReadonlyArray<OpenQuestion> = [];
 
 const autoRowOf = ({
   root,
@@ -176,13 +191,14 @@ const autoRowOf = ({
   rootTurns,
   route,
   places,
+  endedAgentIds,
 }: AutoRowParams): SessionRunRow => {
   const view = autoViews.find((candidate) => candidate.tree.rootAgentId === root.id);
-  const state =
+  const isEnded = endedAgentIds.has(root.id);
+  const face =
     view === undefined
-      ? restingWordOf({ root })
-      : autoTreeWordOf({ view, rootTurn: rootTurns[root.id] ?? null });
-  const dot = autoDotOf({ state: state.state });
+      ? agentFaceOf({ agent: root, turn: rootTurns[root.id], isEnded })
+      : treeFaceOf({ view, turn: rootTurns[root.id] ?? null, isEnded });
   const children = descendantAgentsOf({ agents, rootId: root.id });
   const agentIds = [root.id, ...children.map((child) => child.id)];
   return {
@@ -196,11 +212,12 @@ const autoRowOf = ({
       fallback: () =>
         runKindLineOf({ line: { kind: 'lead', planName: route?.presetName ?? null } }),
     }),
-    dot,
-    stateWord: state.word,
-    ...progressStateOf({ dot }),
+    dot: face.dot,
+    run: face.run,
+    stateWord: face.word,
+    ...progressStateOf({ run: face.run }),
     isArchived: false,
-    isFinished: FINISHED_DOTS.has(dot),
+    isFinished: face.run === 'over',
     isUnread: isUnreadOf({ agents, agentIds }),
     isRestartStopped: false,
     progress: agentCountLabelOf({
@@ -209,7 +226,7 @@ const autoRowOf = ({
     startedAt: view === undefined ? timeOf({ value: root.startedAt }) : view.tree.createdAt,
     agentIds,
     open: { kind: 'auto', agentId: root.id },
-    verb: dot === 'stopped' ? continueAgentVerbOf({ agent: root }) : null,
+    verb: face.run === 'stopped' || isEnded ? continueAgentVerbOf({ agent: root }) : null,
   };
 };
 
@@ -220,6 +237,7 @@ type AgentRowParams = {
   readonly questions: ReadonlyArray<OpenQuestion>;
   readonly turn: TurnState | undefined;
   readonly places: Readonly<Record<string, string>>;
+  readonly endedAgentIds: ReadonlySet<AgentId>;
 };
 
 const agentRowOf = ({
@@ -229,6 +247,7 @@ const agentRowOf = ({
   questions,
   turn,
   places,
+  endedAgentIds,
 }: AgentRowParams): SessionRunRow => {
   const state = agentStateOf({
     agent,
@@ -236,6 +255,7 @@ const agentRowOf = ({
     openQuestions: questions.filter(
       (question) => question.status === 'open' && question.createdByAgentId === agent.id,
     ),
+    isEnded: endedAgentIds.has(agent.id),
   });
   const children = descendantAgentsOf({ agents, rootId: agent.id });
   const agentIds = [agent.id, ...children.map((child) => child.id)];
@@ -251,17 +271,21 @@ const agentRowOf = ({
         runKindLineOf({ line: { kind: 'agent', role: agentKindPalette({ kind }).label } }),
     }),
     dot: state.dot,
+    run: state.run,
     stateWord: state.word,
-    ...progressStateOf({ dot: state.dot }),
+    ...progressStateOf({ run: state.run }),
     isArchived: false,
     isFinished: state.isFinished,
     isUnread: isUnreadOf({ agents, agentIds }),
-    isRestartStopped: state.status === 'stopped' && !state.isFinished && agent.stoppedBy === 'app',
+    isRestartStopped: state.run === 'stopped' && agent.stoppedBy === 'app',
     progress: agentCountLabelOf({ count: runAgentCountOf({ agentIds }) }),
     startedAt: timeOf({ value: agent.startedAt }),
     agentIds,
     open: { kind: 'agent', agentId: agent.id },
-    verb: state.word === NAMES.stopped ? continueAgentVerbOf({ agent }) : null,
+    verb:
+      (state.run === 'stopped' && state.word === NAMES.stopped) || endedAgentIds.has(agent.id)
+        ? continueAgentVerbOf({ agent })
+        : null,
   };
 };
 
@@ -270,13 +294,13 @@ type RankParams = {
 };
 
 const rankOf = ({ run }: RankParams): number => {
-  if (run.isFinished) {
+  if (run.run === 'over') {
     return run.isUnread ? 3 : 4;
   }
-  if (run.dot === 'needsYou' || run.dot === 'failed') {
+  if (run.run === 'needsYou') {
     return 0;
   }
-  return run.dot === 'running' ? 1 : 2;
+  return run.run === 'running' ? 1 : 2;
 };
 
 const compareRuns = (first: SessionRun, second: SessionRun): number => {
@@ -296,6 +320,7 @@ export const sessionRunsOf = ({
   routes = NO_ROUTES,
   commentPlaces = NO_PLACES,
   touchedMountIds = NO_TOUCHED_MOUNT_IDS,
+  endedAgentIds = NO_ENDED,
 }: Params): ReadonlyArray<SessionRun> => {
   const standalone = agents.filter((agent) => isStandaloneAgent({ agent }));
   const kinds = standalone.map((agent) => ({
@@ -312,6 +337,7 @@ export const sessionRunsOf = ({
         rootTurns,
         route: routes[agent.id] ?? null,
         places: commentPlaces,
+        endedAgentIds,
       }),
     );
   const agentRows = kinds
@@ -324,6 +350,7 @@ export const sessionRunsOf = ({
         questions,
         turn: turnByAgentId.get(agent.id),
         places: commentPlaces,
+        endedAgentIds,
       }),
     );
   const placedAgents = placedAgentsOf({ agents, autoViews, mounts, touchedMountIds });

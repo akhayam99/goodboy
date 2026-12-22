@@ -7,7 +7,7 @@ import {
   aView,
 } from '../../auto/testing/autoViewFixtures';
 import type { WorkLead } from '../../../store/slices/work/state';
-import { sessionLeadOf } from './sessionLeadOf';
+import { sessionLeadOf, type SessionLeadState } from './sessionLeadOf';
 
 type LeadParams = Readonly<{
   phase: AutoPhase;
@@ -24,27 +24,46 @@ const leadOf = ({ phase }: LeadParams): WorkLead => ({
   view: aView({ phase }),
 });
 
+type StateParams = Readonly<{
+  leads: ReadonlyArray<WorkLead>;
+}>;
+
+const stateOf = ({ leads }: StateParams): SessionLeadState => ({
+  workLeads: leads,
+  sessionPhaseRuns: {},
+});
+
 describe('sessionLeadOf', () => {
   it('finds the Lead of the session while it rests or works', () => {
     expect(
-      sessionLeadOf({ leads: [leadOf({ phase: 'done' })], sessionId: FIXTURE_SESSION }),
+      sessionLeadOf({
+        state: stateOf({ leads: [leadOf({ phase: 'done' })] }),
+        sessionId: FIXTURE_SESSION,
+      }),
     ).toMatchObject({
       rootAgentId: FIXTURE_ROOT,
       sessionId: FIXTURE_SESSION,
     });
     expect(
-      sessionLeadOf({ leads: [leadOf({ phase: 'answering' })], sessionId: FIXTURE_SESSION }),
+      sessionLeadOf({
+        state: stateOf({ leads: [leadOf({ phase: 'answering' })] }),
+        sessionId: FIXTURE_SESSION,
+      }),
     ).not.toBeNull();
   });
 
   it.each(['finished', 'stopped'] as const)('finds none once the Lead is %s', (phase) => {
-    expect(sessionLeadOf({ leads: [leadOf({ phase })], sessionId: FIXTURE_SESSION })).toBeNull();
+    expect(
+      sessionLeadOf({ state: stateOf({ leads: [leadOf({ phase })] }), sessionId: FIXTURE_SESSION }),
+    ).toBeNull();
   });
 
   it('finds none when the Lead belongs to another session', () => {
     expect(
       sessionLeadOf({
-        leads: [{ ...leadOf({ phase: 'done' }), sessionId: JSON.parse('"session-other"') }],
+        state: stateOf({
+          leads: [{ ...leadOf({ phase: 'done' }), sessionId: JSON.parse('"session-other"') }],
+        }),
         sessionId: FIXTURE_SESSION,
       }),
     ).toBeNull();

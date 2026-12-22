@@ -1,6 +1,7 @@
 import type { Agent, SessionId } from '@goodboy/types';
 import { Notice } from '@goodboy/ui';
 import { DockStateLine } from '../../../shared/components/DockStateLine';
+import { useEndedRunIds } from '../../../shared/hooks/useEndedRunIds';
 import { useAppStore } from '../../../store';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { autoTreeLive } from '../../live-state/adapters/autoTreeLive';
@@ -17,6 +18,7 @@ type Props = {
 
 export const AutoDockLive = ({ sessionId, view, rootAgent, actions }: Props) => {
   const rootTurn = useAppStore((state) => state.agentTurnState[rootAgent.id] ?? null);
+  const endedAgentIds = useEndedRunIds({ sessionId });
   const isRootLive = rootTurn?.kind === 'running' || rootTurn?.kind === 'starting';
   const facts = isRootLive
     ? null
@@ -27,7 +29,7 @@ export const AutoDockLive = ({ sessionId, view, rootAgent, actions }: Props) => 
   if (!isAttention && !isStoppedUnannounced && actions.failure === null) {
     return null;
   }
-  const glance = autoGlanceOf({ view, rootTurn });
+  const glance = autoGlanceOf({ view, rootTurn, isEnded: endedAgentIds.has(rootAgent.id) });
   return (
     <div data-dock-state="" className="flex min-w-0 flex-col gap-1">
       {facts !== null && isAttention ? (

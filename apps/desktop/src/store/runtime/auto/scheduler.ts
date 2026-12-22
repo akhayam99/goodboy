@@ -13,6 +13,7 @@ import {
   type NewAutoTree,
 } from '@goodboy/db';
 import type { AutoTreeId } from '@goodboy/types';
+import { announceSessionFact } from '../../../shared/lib/dataChanged/announceSessionFact';
 import { admitBatch, type AdmitBatchParams, type AdmitOutcome } from './admit';
 import {
   failRevise,
@@ -71,8 +72,21 @@ export const createAutoScheduler = ({ db, ownerId, now }: SchedulerParams): Auto
   claim: ({ treeId }) =>
     claimAutoTree({ db, treeId, ownerId, nowMs: now(), leaseMs: AUTO_OWNER_LEASE_MS }),
   release: ({ treeId }) => releaseAutoTree({ db, treeId, ownerId }),
-  transition: ({ treeId, expect, to, patch }) =>
-    casAutoTreePhase({ db, treeId, ownerId, nowMs: now(), expect, to, patch }),
+  transition: async ({ treeId, expect, to, patch }) => {
+    const outcome = await casAutoTreePhase({
+      db,
+      treeId,
+      ownerId,
+      nowMs: now(),
+      expect,
+      to,
+      patch,
+    });
+    if (outcome.kind === 'applied') {
+      announceSessionFact({ kind: 'run-state', sessionId: outcome.tree.sessionId });
+    }
+    return outcome;
+  },
   admit: (params) => admitBatch({ ...params, db, ownerId, nowMs: now() }),
   startAttempt: (params) => startAttempt({ ...params, db, ownerId, nowMs: now() }),
   markAttemptRunning: (params) => markAttemptRunning({ ...params, db }),

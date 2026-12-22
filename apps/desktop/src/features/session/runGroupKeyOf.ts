@@ -10,11 +10,19 @@ export const runGroupKeyOf = ({ run }: RunParams): RunGroupKey => {
   if (run.isArchived) {
     return 'archived';
   }
-  if (run.isFinished) {
-    return 'finished';
+  switch (run.run) {
+    case 'over':
+      return 'finished';
+    case 'needsYou':
+      return 'needsYou';
+    case 'running':
+      return 'running';
+    case 'queued':
+    case 'stopped':
+      return 'idle';
+    default: {
+      const exhaustive: never = run.run;
+      return exhaustive;
+    }
   }
-  if (run.dot === 'needsYou' || run.dot === 'failed') {
-    return 'needsYou';
-  }
-  return run.dot === 'running' ? 'running' : 'idle';
 };
