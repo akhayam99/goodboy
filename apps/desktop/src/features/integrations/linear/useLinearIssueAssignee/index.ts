@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ProjectId, WorkspaceId } from '@goodboy/types';
 import { linearUpdateIssueAssignee, type LinearIssue, type LinearIssuePerson } from '../client';
+import { enqueueLinearSave } from '../enqueueLinearSave';
 
 type Params = {
   readonly issue: LinearIssue;
@@ -24,15 +25,16 @@ export const useLinearIssueAssignee = ({ issue, workspaceId, projectId }: Params
   const [saved, setSaved] = useState<Saved | null>(null);
   const issueId = issue.id;
   const assigneeName = issue.assignee?.name ?? null;
-  const issueIdRef = useRef(issueId);
+  const issueIdRef = useRef<string | null>(issueId);
   const confirmedRef = useRef<Saved | null>(null);
   const latestRef = useRef(0);
-  const queueRef = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
     issueIdRef.current = issueId;
     latestRef.current += 1;
-    queueRef.current = Promise.resolve();
+    return () => {
+      issueIdRef.current = null;
+    };
   }, [issueId]);
 
   useEffect(() => {
@@ -49,9 +51,6 @@ export const useLinearIssueAssignee = ({ issue, workspaceId, projectId }: Params
       const sequence = latestRef.current;
       setSaved({ assignee: name === null ? null : { name } });
       const execute = async (): Promise<void> => {
-        if (issueIdRef.current !== issueId) {
-          return;
-        }
         try {
           const next = await linearUpdateIssueAssignee({
             workspaceId,
@@ -73,9 +72,13 @@ export const useLinearIssueAssignee = ({ issue, workspaceId, projectId }: Params
           throw error;
         }
       };
-      const run = queueRef.current.then(execute, execute);
-      queueRef.current = run;
-      return run;
+      return enqueueLinearSave({
+        workspaceId,
+        projectId,
+        issueId,
+        field: 'assignee',
+        run: execute,
+      });
     },
     [workspaceId, issueId, projectId],
   );

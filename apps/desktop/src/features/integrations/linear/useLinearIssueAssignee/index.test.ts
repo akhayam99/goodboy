@@ -97,4 +97,47 @@ describe('useLinearIssueAssignee', () => {
     });
     expect(result.current.assignee).toEqual({ name: 'Ada Harbor' });
   });
+
+  it('keeps writes in order when the view is closed and reopened', async () => {
+    const resolvers: Array<(value: { name: string } | null) => void> = [];
+    updateAssignee.mockImplementation(
+      () =>
+        new Promise((done) => {
+          resolvers.push(done);
+        }),
+    );
+    const closed = renderHook(() =>
+      useLinearIssueAssignee({ issue: ISSUE, workspaceId: WORKSPACE_ID }),
+    );
+    let first: Promise<void> | undefined;
+    act(() => {
+      first = closed.result.current.change?.(MIRA);
+    });
+    closed.unmount();
+
+    const reopened = renderHook(() =>
+      useLinearIssueAssignee({ issue: ISSUE, workspaceId: WORKSPACE_ID }),
+    );
+    let second: Promise<void> | undefined;
+    act(() => {
+      second = reopened.result.current.change?.(NOBODY);
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(updateAssignee).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolvers[0]?.({ name: 'Mira Cascadia' });
+      await first;
+    });
+    expect(updateAssignee).toHaveBeenCalledTimes(2);
+    expect(updateAssignee.mock.calls[1]?.[0].assigneeId).toBeNull();
+
+    await act(async () => {
+      resolvers[1]?.(null);
+      await second;
+    });
+    expect(reopened.result.current.assignee).toBeNull();
+  });
 });
