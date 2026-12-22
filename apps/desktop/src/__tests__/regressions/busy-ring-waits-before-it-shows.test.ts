@@ -20,6 +20,11 @@ describe('the busy ring of a local control', () => {
     expect(rule).toMatch(/@starting-style\s*\{\s*opacity: 0;/);
   });
 
+  it('shows at once on a control whose busy look already waited in usePendingMark', () => {
+    const rule = ruleOf({ selector: '.spin-border-control.spin-border-marked::before' });
+    expect(rule).toContain('transition: none');
+  });
+
   it('is not delayed on the running marks that use the plain spin-border', () => {
     expect(ruleOf({ selector: '.spin-border::before' })).not.toContain('transition');
   });

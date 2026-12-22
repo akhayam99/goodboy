@@ -1951,6 +1951,10 @@ dialog[open]::backdrop {
   }
 }
 
+.spin-border-control.spin-border-marked::before {
+  transition: none;
+}
+
 .spin-border-on-edge::before {
   inset: -1px;
 }
