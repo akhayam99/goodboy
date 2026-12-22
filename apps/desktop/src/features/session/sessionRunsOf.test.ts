@@ -334,6 +334,53 @@ describe('the verb on a stopped or ready run', () => {
   });
 });
 
+describe('the verb on a stopped run that is over', () => {
+  const endedRunsOf = ({ agents, autoViews }: Pick<WorldParams, 'agents' | 'autoViews'>) =>
+    sessionRunsOf({
+      agents: agents ?? [],
+      kindOverride: {},
+      autoViews: autoViews ?? [],
+      questions: [],
+      rootTurns: {},
+      turnByAgentId: new Map(),
+      mounts: [],
+      projects: [PAYMENTS_PROJECT, LEDGER_PROJECT],
+      endedAgentIds: new Set((agents ?? []).map((agent) => agent.id)),
+    });
+
+  it('keeps Continue on a stopped Lead that was settled or replaced', () => {
+    const [row] = endedRunsOf({
+      agents: [autoRoot({ status: 'stopped' })],
+      autoViews: [aView({ phase: 'stopped' })],
+    });
+
+    expect(row).toMatchObject({
+      run: 'over',
+      stateWord: 'Done',
+      verb: { kind: 'continue', agentId: FIXTURE_ROOT },
+    });
+  });
+
+  it('keeps Continue on a stopped agent that was settled or replaced', () => {
+    const stopped = aNowAgent({ key: 'stopped', name: 'Stopped agent', status: 'stopped' });
+    const [row] = endedRunsOf({ agents: [stopped] });
+
+    expect(row).toMatchObject({
+      run: 'over',
+      stateWord: 'Done',
+      verb: { kind: 'continue', agentId: stopped.id },
+    });
+  });
+
+  it('gives a failed agent that was replaced no Continue', () => {
+    const [row] = endedRunsOf({
+      agents: [aNowAgent({ key: 'failed', name: 'Failed agent', status: 'failed' })],
+    });
+
+    expect(row?.verb).toBeNull();
+  });
+});
+
 describe('sessionRunsOf auto dot', () => {
   const dotsOf = () =>
     (['blocked', 'deciding', 'finished', 'stopped', 'done'] as const).map(

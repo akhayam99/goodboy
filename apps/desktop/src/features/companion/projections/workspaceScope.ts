@@ -67,7 +67,7 @@ export type WorkspaceScope = Readonly<{
   trees: Readonly<Record<string, ReadonlyArray<AutoTreeView>>>;
   transcripts: Readonly<Record<string, ReadonlyArray<TurnEvent>>>;
   turnStates: Readonly<Record<string, TurnState | undefined>>;
-  endedAgentIds?: ReadonlyArray<string>;
+  endedAgentIds: ReadonlyArray<string>;
   decisions: Readonly<Record<string, ReadonlyArray<SessionDecision>>>;
   readyLines: ReadonlyArray<ReadyLine>;
   mergeTrain: MergeTrain | null;

@@ -17,15 +17,13 @@ export type AgentRunState = Readonly<{
 type Params = {
   readonly state: RunStatesState;
   readonly sessionId: SessionId;
-  readonly endedAgentIds?: ReadonlySet<AgentId>;
+  readonly endedAgentIds: ReadonlySet<AgentId>;
 };
 
 type AskParams = {
   readonly questions: ReadonlyArray<OpenQuestion>;
   readonly agent: Agent;
 };
-
-const NO_ENDED: ReadonlySet<AgentId> = new Set();
 
 const NO_QUESTIONS: ReadonlyArray<OpenQuestion> = [];
 
@@ -37,7 +35,7 @@ const askedOf = ({ questions, agent }: AskParams): ReadonlyArray<OpenQuestion> =
 export const sessionRunStatesOf = ({
   state,
   sessionId,
-  endedAgentIds = NO_ENDED,
+  endedAgentIds,
 }: Params): ReadonlyArray<AgentRunState> => {
   const agents = (state.sessionPhaseRuns[sessionId] ?? []).filter(
     (agent) => agent.deletedAt === undefined,

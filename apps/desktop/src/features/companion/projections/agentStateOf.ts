@@ -7,7 +7,7 @@ type Params = {
   readonly agent: Agent;
   readonly turn: TurnState | undefined;
   readonly view?: AutoTreeView | undefined;
-  readonly isEnded?: boolean;
+  readonly isEnded: boolean;
 };
 
 export const agentStateOf = ({ agent, turn, view, isEnded }: Params): AgentState =>

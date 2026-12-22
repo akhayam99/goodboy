@@ -11,7 +11,8 @@ import type {
 import type { AppStore } from '../../../store/store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { AgentState, RunState } from '../contract/projections';
-import { agentIdOf } from './ids';
+import { cachedEndedRunIdsOf } from '../../../store/slices/session-view/settle/cachedEndedRunIdsOf';
+import { agentIdOf, sessionIdOf } from './ids';
 import { isRunReadOnly } from '../../workflows/isRunReadOnly';
 import { autoTreeWordOf } from '../../auto/autoTreeWordOf';
 import { agentStateOf as workAgentStateOf } from '../../workTreeModel/agentStateOf';
@@ -139,7 +140,7 @@ type AgentStateFromParams = {
   readonly turn: TurnState | undefined;
   readonly agent: Agent | undefined;
   readonly view?: AutoTreeView | undefined;
-  readonly isEnded?: boolean;
+  readonly isEnded: boolean;
 };
 
 const NO_QUESTIONS: ReadonlyArray<OpenQuestion> = [];
@@ -169,7 +170,7 @@ export const agentStateFrom = ({
   turn,
   agent,
   view,
-  isEnded = false,
+  isEnded,
 }: AgentStateFromParams): AgentState => {
   if (agent === undefined) {
     if (turn?.kind === 'running') {
@@ -205,4 +206,8 @@ export const agentStateOf = ({ store, sessionId, agentId }: AgentParams): AgentS
     view: (store.autoTreeViews?.[sessionId] ?? []).find(
       (tree) => tree.tree.rootAgentId === agentId,
     ),
+    isEnded: cachedEndedRunIdsOf({
+      state: store,
+      sessionId: sessionIdOf({ value: sessionId }),
+    }).includes(agentIdOf({ value: agentId })),
   });

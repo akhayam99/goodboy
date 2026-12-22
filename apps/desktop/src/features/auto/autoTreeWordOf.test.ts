@@ -10,7 +10,7 @@ type PhaseParams = {
 };
 
 const wordOf = ({ phase }: PhaseParams) =>
-  autoTreeWordOf({ view: aView({ phase }), rootTurn: null });
+  autoTreeWordOf({ view: aView({ phase }), rootTurn: null, isEnded: false });
 
 describe('autoTreeWordOf', () => {
   it.each([
@@ -36,7 +36,7 @@ describe('autoTreeWordOf', () => {
       ],
     });
 
-    expect(autoTreeWordOf({ view, rootTurn: null })).toMatchObject({
+    expect(autoTreeWordOf({ view, rootTurn: null, isEnded: false })).toMatchObject({
       state: 'asking',
       word: 'Needs you',
     });
@@ -58,7 +58,7 @@ describe('autoTreeWordOf', () => {
   it('reads a plan that waits as Needs approval with the reason plan ready', () => {
     const view = aView({ phase: 'waiting', artifacts: [aPlanRow()] });
 
-    expect(autoTreeWordOf({ view, rootTurn: null })).toMatchObject({
+    expect(autoTreeWordOf({ view, rootTurn: null, isEnded: false })).toMatchObject({
       state: 'asking',
       word: 'Needs approval',
       lead: { stop: 'waitsForYou', reason: 'planReady' },
@@ -70,7 +70,11 @@ describe('autoTreeWordOf', () => {
     const blockedReason = AUTO_BLOCK_TEXT.budget;
 
     expect(
-      autoTreeWordOf({ view: { ...view, tree: { ...view.tree, blockedReason } }, rootTurn: null }),
+      autoTreeWordOf({
+        view: { ...view, tree: { ...view.tree, blockedReason } },
+        rootTurn: null,
+        isEnded: false,
+      }),
     ).toMatchObject({ state: 'paused', node: 'budget', lead: { reason: 'limit' } });
   });
 
@@ -79,7 +83,11 @@ describe('autoTreeWordOf', () => {
     const blockedReason = AUTO_BLOCK_TEXT.limit_no_progress;
 
     expect(
-      autoTreeWordOf({ view: { ...view, tree: { ...view.tree, blockedReason } }, rootTurn: null }),
+      autoTreeWordOf({
+        view: { ...view, tree: { ...view.tree, blockedReason } },
+        rootTurn: null,
+        isEnded: false,
+      }),
     ).toMatchObject({ state: 'failed', lead: { reason: 'failed' } });
   });
 
@@ -87,6 +95,7 @@ describe('autoTreeWordOf', () => {
     const tree = autoTreeWordOf({
       view: aView({ phase: 'waiting', capUsd: 10, spentUsd: 10 }),
       rootTurn: null,
+      isEnded: false,
     });
 
     expect(tree).toMatchObject({ state: 'paused', node: 'budget', lead: { reason: 'limit' } });

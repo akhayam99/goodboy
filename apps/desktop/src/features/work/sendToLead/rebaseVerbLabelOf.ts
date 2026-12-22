@@ -1,12 +1,12 @@
 import type { SessionId } from '@goodboy/types';
 import { NAMES } from '../../../shared/utils/names';
-import type { WorkLead } from '../../../store/slices/work/state';
+import type { SessionLeadState } from './sessionLeadOf';
 import { sessionLeadOf } from './sessionLeadOf';
 
 type Params = Readonly<{
-  leads: ReadonlyArray<WorkLead>;
+  state: SessionLeadState;
   sessionId: SessionId;
 }>;
 
-export const rebaseVerbLabelOf = ({ leads, sessionId }: Params): string =>
-  sessionLeadOf({ leads, sessionId }) === null ? NAMES.startNewLead : NAMES.sendToLead;
+export const rebaseVerbLabelOf = ({ state, sessionId }: Params): string =>
+  sessionLeadOf({ state, sessionId }) === null ? NAMES.startNewLead : NAMES.sendToLead;

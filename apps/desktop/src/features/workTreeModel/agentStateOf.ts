@@ -22,7 +22,7 @@ type Params = {
   readonly turn: TurnState | null | undefined;
   readonly openQuestions: ReadonlyArray<OpenQuestion>;
   readonly isMissingArtifact?: boolean;
-  readonly isEnded?: boolean;
+  readonly isEnded: boolean;
 };
 
 type StatusParams = {
@@ -119,7 +119,7 @@ export const agentStateOf = ({
   turn,
   openQuestions,
   isMissingArtifact = false,
-  isEnded = false,
+  isEnded,
 }: Params): AgentState => {
   const status = effectiveAgentStatusOf({ agent, turn });
   const liveAgent = status === agent.status ? agent : { ...agent, status };

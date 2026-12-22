@@ -6,6 +6,7 @@ import {
   autoWaitRootsOf,
   type AutoWaitState,
 } from '../../../../store/slices/session-view/autoRoots/autoWaitRootsOf';
+import { cachedEndedRunIdsOf } from '../../../../store/slices/session-view/settle/cachedEndedRunIdsOf';
 import { heldFirstRootsOf } from '../../../../store/slices/session-view/autoRoots/heldFirstRootsOf';
 import { autoTreeWordOf } from '../../../auto/autoTreeWordOf';
 import { autoRunTitleOf } from '../../../session/autoRunTitleOf';
@@ -41,15 +42,20 @@ type RootsParams = {
   readonly fallback: string;
 };
 
-const leadRunsOf = ({ state, session, roots, fallback }: RootsParams): ReadonlyArray<Named> =>
-  roots.flatMap((root) => {
+const leadRunsOf = ({ state, session, roots, fallback }: RootsParams): ReadonlyArray<Named> => {
+  const endedAgentIds = new Set(cachedEndedRunIdsOf({ state, sessionId: session.id }));
+  return roots.flatMap((root) => {
     const view = state.autoTreeViews?.[session.id]?.find(
       (candidate) => candidate.tree.rootAgentId === root.id,
     );
     if (view === undefined) {
       return [];
     }
-    const { lead } = autoTreeWordOf({ view, rootTurn: state.agentTurnState[root.id] ?? null });
+    const { lead } = autoTreeWordOf({
+      view,
+      rootTurn: state.agentTurnState[root.id] ?? null,
+      isEnded: endedAgentIds.has(root.id),
+    });
     const wait =
       view.hold != null && lead.stop === 'waitsForYou'
         ? holdWaitWords({ suggestion: view.hold.suggestion })
@@ -59,6 +65,7 @@ const leadRunsOf = ({ state, session, roots, fallback }: RootsParams): ReadonlyA
       ? []
       : [{ title, words: wait?.words ?? fallback, verb: wait?.verb ?? OPEN_RUN }];
   });
+};
 
 const waitingRunsOf = ({ state, session, reason }: Params): ReadonlyArray<Named> => {
   const agents = state.sessionPhaseRuns[session.id] ?? NO_AGENTS;

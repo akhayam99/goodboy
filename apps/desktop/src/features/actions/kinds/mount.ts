@@ -519,7 +519,7 @@ export const mountFactsFor = ({
       run: selectRebaseStop({ state, sessionId, mountId })?.run,
     }),
     autoBlockedReason: autoUnavailableReason({ state }),
-    hasLead: sessionLeadOf({ leads: state.workLeads, sessionId }) !== null,
+    hasLead: sessionLeadOf({ state, sessionId }) !== null,
     overlapCount:
       overlapGroupOf({ mounts: liveMounts.snapshot().mounts, mountId })?.sharedPaths.length ?? 0,
     blockers: mountCleanupBlockers({

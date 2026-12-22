@@ -340,6 +340,51 @@ describe('a run state written in another window', () => {
     expect(statusOf()).toBe('completed');
   });
 
+  it('keeps a status written here while the read was in flight', async () => {
+    let finishRead: (rows: ReadonlyArray<Agent>) => void = () => undefined;
+    seed([agentOf({ status: 'running' })]);
+    storySpies.invokeAgentList.mockReturnValueOnce(
+      new Promise<ReadonlyArray<Agent>>((done) => {
+        finishRead = done;
+      }),
+    );
+    await listenSessionFactChanges();
+    bus.handlers.forEach((handler) => handler({ kind: 'run-state', sessionId: SESSION_ID }));
+    await vi.waitFor(() => expect(storySpies.invokeAgentList).toHaveBeenCalled());
+
+    seed([agentOf({ status: 'stopped', stoppedAt: T3, stoppedBy: 'app' })]);
+    finishRead([agentOf({ status: 'running' })]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(statusOf()).toBe('stopped');
+    expect(runsOf()[0]?.stoppedBy).toBe('app');
+  });
+
+  it('does not bring back an agent deleted here while the read was in flight', async () => {
+    let finishRead: (rows: ReadonlyArray<Agent>) => void = () => undefined;
+    seed([
+      agentOf({ status: 'running' }),
+      agentOf({ id: SECOND_ID, ordinal: 2, status: 'running' }),
+    ]);
+    storySpies.invokeAgentList.mockReturnValueOnce(
+      new Promise<ReadonlyArray<Agent>>((done) => {
+        finishRead = done;
+      }),
+    );
+    await listenSessionFactChanges();
+    bus.handlers.forEach((handler) => handler({ kind: 'run-state', sessionId: SESSION_ID }));
+    await vi.waitFor(() => expect(storySpies.invokeAgentList).toHaveBeenCalled());
+
+    seed([agentOf({ status: 'running' })]);
+    finishRead([
+      agentOf({ status: 'running' }),
+      agentOf({ id: SECOND_ID, ordinal: 2, status: 'running' }),
+    ]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(runsOf().map((agent) => agent.id)).toEqual([FIRST_ID]);
+  });
+
   it('keeps the old rows and reports it when the stored rows cannot be read', async () => {
     const reportError = vi.fn(async () => undefined);
     seed([agentOf({ status: 'running' })]);

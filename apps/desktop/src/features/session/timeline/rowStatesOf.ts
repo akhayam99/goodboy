@@ -39,14 +39,14 @@ type AgentRowStateParams = {
   readonly entry: TimelineAgentEntry;
   readonly questionRowIds?: ReadonlySet<string>;
   readonly turn?: TurnState | null;
-  readonly isEnded?: boolean;
+  readonly isEnded: boolean;
 };
 
 export const agentRowStateOf = ({
   entry,
   questionRowIds = NO_QUESTION_ROWS,
   turn = null,
-  isEnded = false,
+  isEnded,
 }: AgentRowStateParams): RowState => {
   const state = agentStateOf({
     agent: entry.agent,

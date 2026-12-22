@@ -18,6 +18,7 @@ import { runningRoleNouns } from '../runningRoleNouns';
 type Params = {
   readonly view: AutoTreeView;
   readonly rootTurn: TurnState | null;
+  readonly isEnded: boolean;
 };
 
 type ViewParams = {
@@ -31,16 +32,16 @@ const stepsSentenceOf = ({ view }: ViewParams): string => {
   return stepsCountTextOf(autoStepCountsOf({ view }));
 };
 
-export const autoGlanceOf = ({ view, rootTurn }: Params): Glance => {
+export const autoGlanceOf = ({ view, rootTurn, isEnded }: Params): Glance => {
   const phase = view.tree.phase;
-  const { lead } = autoTreeWordOf({ view, rootTurn });
+  const { lead, run } = autoTreeWordOf({ view, rootTurn, isEnded });
+  if (run === 'over' && lead.stop !== 'resting') {
+    return glanceOf({ state: 'done', sentence: stepsSentenceOf({ view }) });
+  }
   if (lead.stop === 'stopped') {
     return lead.reason === 'stopping'
       ? glanceOf({ state: 'stopping', sentence: '' })
       : glanceOf({ state: 'stopped', sentence: 'Stopped by you. What they wrote is kept.' });
-  }
-  if (lead.stop === 'finished') {
-    return glanceOf({ state: 'done', sentence: stepsSentenceOf({ view }) });
   }
   if (lead.stop === 'resting') {
     return glanceOf({ state: 'done', sentence: 'Write to continue' });
@@ -58,7 +59,7 @@ export const autoGlanceOf = ({ view, rootTurn }: Params): Glance => {
   if (phase === 'done' || phase === 'answering') {
     return lead.stop === 'working'
       ? glanceOf({ state: 'running', sentence: 'The Lead is answering' })
-      : glanceOf({ state: 'waiting', sentence: 'Write to continue' });
+      : glanceOf({ state: 'waiting', sentence: 'The Lead asks' });
   }
   const plan = dockPlanOf({ view });
   if (plan?.kind === 'waiting') {

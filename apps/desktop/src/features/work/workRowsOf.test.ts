@@ -59,7 +59,7 @@ const LEADS = [
 ];
 
 const read = (filter: 'open' | 'needsYou' | 'working' | 'finished') =>
-  workRowsOf({ leads: LEADS, rootTurns: {}, filter });
+  workRowsOf({ leads: LEADS, rootTurns: {}, endedAgentIds: new Set(), filter });
 
 describe('workRowsOf', () => {
   it('shows one row for a Lead on two branches and keeps both branches on it', () => {
@@ -70,7 +70,7 @@ describe('workRowsOf', () => {
   });
 
   it('counts by filter and each count equals the rows of that filter', () => {
-    expect(read('open').counts).toEqual({ open: 2, needsYou: 1, working: 1, finished: 2 });
+    expect(read('open').counts).toEqual({ open: 3, needsYou: 1, working: 1, finished: 2 });
     for (const filter of ['open', 'needsYou', 'working', 'finished'] as const) {
       const { rows, counts } = read(filter);
       expect(rows).toHaveLength(counts[filter]);
@@ -80,8 +80,24 @@ describe('workRowsOf', () => {
   it('leaves a stopped Lead out of every filter and orders rows newest first', () => {
     const open = read('open').rows;
 
-    expect(open.map((row) => row.treeId)).toEqual(['tree-c', 'tree-a']);
+    expect(open.map((row) => row.treeId)).toEqual(['tree-c', 'tree-a', 'tree-b']);
     expect(read('finished').rows.map((row) => row.treeId)).toEqual(['tree-b', 'tree-d']);
+  });
+
+  it('reads a Lead that failed and was replaced as finished, not open', () => {
+    const failed = leadOf({ key: 'f', phase: 'blocked' });
+    const endedAgentIds = new Set([failed.view.tree.rootAgentId]);
+
+    const open = workRowsOf({ leads: [failed], rootTurns: {}, endedAgentIds, filter: 'open' });
+    const finished = workRowsOf({
+      leads: [failed],
+      rootTurns: {},
+      endedAgentIds,
+      filter: 'finished',
+    });
+
+    expect(open.rows).toEqual([]);
+    expect(finished.rows.map((row) => row.treeId)).toEqual(['tree-f']);
   });
 
   it('reads the state word of each Lead from the one owner', () => {

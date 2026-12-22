@@ -226,7 +226,7 @@ const autoRowOf = ({
     startedAt: view === undefined ? timeOf({ value: root.startedAt }) : view.tree.createdAt,
     agentIds,
     open: { kind: 'auto', agentId: root.id },
-    verb: face.run === 'stopped' ? continueAgentVerbOf({ agent: root }) : null,
+    verb: face.run === 'stopped' || isEnded ? continueAgentVerbOf({ agent: root }) : null,
   };
 };
 
@@ -283,7 +283,7 @@ const agentRowOf = ({
     agentIds,
     open: { kind: 'agent', agentId: agent.id },
     verb:
-      state.run === 'stopped' && state.word === NAMES.stopped
+      (state.run === 'stopped' && state.word === NAMES.stopped) || endedAgentIds.has(agent.id)
         ? continueAgentVerbOf({ agent })
         : null,
   };

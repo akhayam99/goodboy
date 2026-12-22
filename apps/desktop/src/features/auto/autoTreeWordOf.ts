@@ -27,7 +27,7 @@ export type AutoTreeWord = Readonly<{
 type Params = {
   readonly view: AutoTreeView;
   readonly rootTurn: TurnState | null;
-  readonly isEnded?: boolean;
+  readonly isEnded: boolean;
 };
 
 const LIVE_CHILD_STATES: ReadonlySet<string> = new Set(['accepted', 'starting', 'running']);
@@ -73,7 +73,7 @@ const autoStateOf = ({ lead }: FaceParams): AutoTreeState => {
   }
 };
 
-export const autoTreeWordOf = ({ view, rootTurn, isEnded = false }: Params): AutoTreeWord => {
+export const autoTreeWordOf = ({ view, rootTurn, isEnded }: Params): AutoTreeWord => {
   const lead = leadStopOf({
     phase: view.tree.phase,
     isRootTurnLive: rootTurn?.kind === 'running' || rootTurn?.kind === 'starting',

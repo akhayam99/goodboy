@@ -3,6 +3,7 @@ import { autoGroupOf } from '../../../../features/auto/autoGroupOf';
 import { autoRootsOf } from '../../../../features/auto/autoRootsOf';
 import { autoTreeWordOf, type AutoTreeState } from '../../../../features/auto/autoTreeWordOf';
 import { liveAutoViewsOf } from '../../../../features/auto/liveAutoViewsOf';
+import { cachedEndedRunIdsOf } from '../settle/cachedEndedRunIdsOf';
 import type { AutoWaitState } from './autoWaitRootsOf';
 
 export type AutoTreeStateEntry = Readonly<{
@@ -33,12 +34,17 @@ export const autoTreeStatesOf = ({
     return [];
   }
   const now = state.autoClockAt ?? NO_CLOCK;
+  const endedAgentIds = new Set(cachedEndedRunIdsOf({ state, sessionId: session.id }));
   return autoRootsOf({ agents, kindOverride: state.agentKindOverride ?? {} }).flatMap((root) => {
     const view = views.find((candidate) => candidate.tree.rootAgentId === root.id);
     if (view === undefined) {
       return [];
     }
-    const tree = autoTreeWordOf({ view, rootTurn: state.agentTurnState[root.id] ?? null });
+    const tree = autoTreeWordOf({
+      view,
+      rootTurn: state.agentTurnState[root.id] ?? null,
+      isEnded: endedAgentIds.has(root.id),
+    });
     return [
       {
         root,

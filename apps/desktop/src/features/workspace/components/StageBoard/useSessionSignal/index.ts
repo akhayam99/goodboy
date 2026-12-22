@@ -6,7 +6,7 @@ import {
   useSessionRequestHost,
   useSessionStageInfo,
 } from '../../../../../store';
-import { sessionRunStatesOf } from '../../../../../store/runtime/live-work/sessionRunStatesOf';
+import { cachedSessionRunStatesOf } from '../../../../../store/runtime/live-work/cachedSessionRunStatesOf';
 import { getLinkedRequest } from '../StageBoardCard/getLinkedRequest';
 import { boardSignalOf, type BoardSignal } from '../boardSignalOf';
 
@@ -24,8 +24,9 @@ export const useSessionSignal = ({ session, isArchived }: Params): BoardSignal =
   const requestHost = useSessionRequestHost({ sessionId: id });
   const runningCount = useAppStore(
     (s) =>
-      sessionRunStatesOf({ state: s, sessionId: id }).filter((entry) => entry.run === 'running')
-        .length,
+      cachedSessionRunStatesOf({ state: s, sessionId: id }).filter(
+        (entry) => entry.run === 'running',
+      ).length,
   );
   return boardSignalOf({
     info,

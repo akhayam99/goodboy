@@ -58,7 +58,7 @@ export const useJobBannerActions = ({ sessionId, worktreePath, agentId }: Params
       mountId === null ? null : rebaseStopVerbs({ get: useAppStore.getState, sessionId, mountId }),
     [mountId, sessionId],
   );
-  const leadLabel = useAppStore((s) => rebaseVerbLabelOf({ leads: s.workLeads, sessionId }));
+  const leadLabel = useAppStore((s) => rebaseVerbLabelOf({ state: s, sessionId }));
   const owner = mountId ?? NO_MOUNT;
   const scope = `${owner}:`;
   const [failures, setFailures] = useState<Readonly<Record<string, JobBannerFailure>>>(NO_FAILURES);

@@ -31,19 +31,25 @@ export type WorkRows = Readonly<{
 type Params = {
   readonly leads: ReadonlyArray<WorkLead>;
   readonly rootTurns: Readonly<Record<string, TurnState | undefined>>;
+  readonly endedAgentIds: ReadonlySet<AgentId>;
   readonly filter: WorkFilter;
 };
 
 type RowParams = {
   readonly lead: WorkLead;
   readonly rootTurns: Params['rootTurns'];
+  readonly endedAgentIds: Params['endedAgentIds'];
 };
 
 const RUNNING_DELEGATION_STATES: ReadonlySet<string> = new Set(['starting', 'running']);
 
-const workRowOf = ({ lead, rootTurns }: RowParams): WorkRow => {
+const workRowOf = ({ lead, rootTurns, endedAgentIds }: RowParams): WorkRow => {
   const { view } = lead;
-  const word = autoTreeWordOf({ view, rootTurn: rootTurns[view.tree.rootAgentId] ?? null });
+  const word = autoTreeWordOf({
+    view,
+    rootTurn: rootTurns[view.tree.rootAgentId] ?? null,
+    isEnded: endedAgentIds.has(view.tree.rootAgentId),
+  });
   const rootAsk = view.rootAsk?.trim() ?? '';
   return {
     treeId: lead.treeId,
@@ -73,7 +79,8 @@ type MatchParams = {
 
 type Match = (params: MatchParams) => boolean;
 
-const isOpenLead: Match = ({ row }) => row.run !== 'over' && row.run !== 'stopped';
+const isOpenLead: Match = ({ row }) =>
+  row.lead.stop === 'resting' || (row.run !== 'over' && row.run !== 'stopped');
 
 const MATCHES = {
   open: isOpenLead,
@@ -90,9 +97,9 @@ type CountParams = {
 const rowCountOf = ({ rows, filter }: CountParams): number =>
   rows.filter((row) => MATCHES[filter]({ row })).length;
 
-export const workRowsOf = ({ leads, rootTurns, filter }: Params): WorkRows => {
+export const workRowsOf = ({ leads, rootTurns, endedAgentIds, filter }: Params): WorkRows => {
   const all = leads
-    .map((lead) => workRowOf({ lead, rootTurns }))
+    .map((lead) => workRowOf({ lead, rootTurns, endedAgentIds }))
     .sort((a, b) => {
       const byUpdate = b.updatedAt - a.updatedAt;
       return byUpdate !== 0 ? byUpdate : a.treeId.localeCompare(b.treeId);

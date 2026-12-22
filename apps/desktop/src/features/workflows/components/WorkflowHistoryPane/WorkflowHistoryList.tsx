@@ -3,6 +3,7 @@ import type { WorkflowRunHistoryRow } from '@goodboy/db';
 import { ListGrid, ListGridRow, SegmentedTabs, StateDot, formatUsd } from '@goodboy/ui';
 import { plainText } from '../../../../shared/utils/plainText';
 import { sessionTitle } from '../../../../shared/utils/sessionTitle';
+import { useEndedSessionsRunIds } from '../../../../shared/hooks/useEndedSessionsRunIds';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
 import { runHistoryState, type RunHistoryStateKey } from '../../runHistoryState';
@@ -35,9 +36,16 @@ const isShownBy = ({ filter, key }: MatchParams): boolean => filter === 'all' ||
 export const WorkflowHistoryList = ({ workflowName, runs, onOpenRun }: Props) => {
   const now = useNow(30_000);
   const [filter, setFilter] = useState<HistoryFilter>('all');
+  const endedAgentIds = useEndedSessionsRunIds({ sessionIds: runs.map((run) => run.sessionId) });
   const hasFilter = runs.length >= FILTER_FROM;
   const rows = runs
-    .map((run) => ({ run, state: runHistoryState({ run }) }))
+    .map((run) => ({
+      run,
+      state: runHistoryState({
+        run,
+        isEnded: run.leadAgentId !== null && endedAgentIds.has(run.leadAgentId),
+      }),
+    }))
     .filter(({ state }) => !hasFilter || isShownBy({ filter, key: state.key }));
   return (
     <div className="flex min-w-0 flex-col gap-default">

@@ -158,6 +158,7 @@ describe('sessionSpineOf', () => {
       resolveFactsByAgentId: new Map(),
       jobFactsByAgentId: new Map([[rewriter.id, facts]]),
       autoFactsByAgentId: new Map(),
+      endedAgentIds: new Set(),
       unreadAgentIds: new Set(),
       mounts: [],
       now: SPINE_NOW,

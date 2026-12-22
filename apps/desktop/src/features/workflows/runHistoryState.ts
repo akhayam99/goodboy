@@ -1,10 +1,10 @@
 import { NAMES } from '../../shared/utils/names';
 import { isAutoBudgetBlock, leadStopOf, type LeadStopState } from '@goodboy/core/auto';
+import { runStateOf } from '@goodboy/core/run-state';
 import type { WorkflowRunHistoryRow, WorkflowRunLeadFacts } from '@goodboy/db';
 import type { DotState } from '@goodboy/ui';
 
-export type RunHistoryStateKey =
-  'running' | 'failed' | 'done' | 'stopped' | 'waiting' | 'queued' | 'idle';
+export type RunHistoryStateKey = 'running' | 'failed' | 'done' | 'stopped' | 'waiting' | 'queued';
 
 export type RunHistoryState = {
   readonly key: RunHistoryStateKey;
@@ -14,6 +14,7 @@ export type RunHistoryState = {
 
 type Params = {
   readonly run: WorkflowRunHistoryRow;
+  readonly isEnded: boolean;
 };
 
 const STATES: Readonly<Record<RunHistoryStateKey, RunHistoryState>> = {
@@ -23,11 +24,14 @@ const STATES: Readonly<Record<RunHistoryStateKey, RunHistoryState>> = {
   stopped: { key: 'stopped', label: 'Stopped', dot: 'idle' },
   waiting: { key: 'waiting', label: NAMES.needsYou, dot: 'needsYou' },
   queued: { key: 'queued', label: 'Not started', dot: 'idle' },
-  idle: { key: 'idle', label: NAMES.idle, dot: 'idle' },
 };
 
 type LeadParams = {
   readonly lead: WorkflowRunLeadFacts;
+};
+
+type EndedParams = LeadParams & {
+  readonly isEnded: boolean;
 };
 
 const isSpent = ({ lead }: LeadParams): boolean =>
@@ -46,36 +50,44 @@ const leadStateOf = ({ lead }: LeadParams): LeadStopState =>
     isPausedAtLimit: isPausedAtLimit({ lead }),
   });
 
-const leadHistoryState = ({ lead }: LeadParams): RunHistoryState => {
+const leadHistoryState = ({ lead, isEnded }: EndedParams): RunHistoryState => {
   const stop = leadStateOf({ lead });
-  switch (stop.stop) {
-    case 'working':
+  const run = runStateOf({
+    status: 'running',
+    isLive: false,
+    isAsking: false,
+    isClosed: false,
+    isEnded,
+    lead: stop,
+  });
+  switch (run) {
+    case 'running':
       return STATES.running;
-    case 'waitsForYou':
+    case 'needsYou':
       return stop.reason === 'failed' ? STATES.failed : STATES.waiting;
-    case 'resting':
-      return STATES.idle;
     case 'stopped':
       return STATES.stopped;
-    case 'finished':
+    case 'over':
       return STATES.done;
+    case 'queued':
+      return STATES.queued;
     default: {
-      const exhaustive: never = stop.stop;
+      const exhaustive: never = run;
       return exhaustive;
     }
   }
 };
 
-const isDone = ({ run }: Params): boolean => {
+const isDone = ({ run }: Pick<Params, 'run'>): boolean => {
   if (run.executionMode === 'dynamic') {
     return run.orchestrationOutcome === 'done';
   }
   return run.stepCount > 0 && run.finishedSteps >= run.stepCount;
 };
 
-export const runHistoryState = ({ run }: Params): RunHistoryState => {
+export const runHistoryState = ({ run, isEnded }: Params): RunHistoryState => {
   if (run.lead !== null) {
-    return leadHistoryState({ lead: run.lead });
+    return leadHistoryState({ lead: run.lead, isEnded });
   }
   if (run.runningSteps > 0) {
     return STATES.running;

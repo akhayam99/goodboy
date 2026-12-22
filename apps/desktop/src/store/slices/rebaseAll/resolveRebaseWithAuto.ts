@@ -82,7 +82,7 @@ export const resolveRebaseWithAuto = (set: SetFn, get: GetFn) => {
     if (workspaceId !== null) {
       await get().loadWorkLeads({ workspaceId });
     }
-    const lead = sessionLeadOf({ leads: get().workLeads, sessionId });
+    const lead = sessionLeadOf({ state: get(), sessionId });
     if (lead !== null) {
       const agentId = await handRebaseToLead({
         set,

@@ -69,7 +69,13 @@ A message to it reopens it.
 3. `leadStopWordOf` (`features/session/leadStopWordOf.ts`) is the one desktop
    function that turns the stop into a word.
 4. `autoTreeWordOf` calls all three for every reader: `LeadHeaderWord`,
-   `sessionRunsOf`, `workRowsOf`, `boardInputsOf`, the glance and the phone.
+   `sessionRunsOf`, `workRowsOf`, `boardInputsOf`, `autoTreeStatesOf` (sidebar and
+   Needs you), the dock, the glance, `runHistoryState` and the phone. Its
+   `isEnded` is required: every reader passes the fact from `endedRunIdsOf`, so a
+   Lead that failed or stopped and was replaced reads **Done** everywhere.
+
+A Lead at rest with an open ask reads **Needs you**, and its glance says **The
+Lead asks**.
 
 An ask, the limit and a failed turn are the reason beside **Needs you**; Stopping
 reads **Stopped** with reason `stopping`. `leadStopReaders.test.tsx` checks every
