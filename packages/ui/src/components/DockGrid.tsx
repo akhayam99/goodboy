@@ -79,7 +79,7 @@ export const DockGrid = ({
     <div
       key={parkedCell.key}
       data-dock-parked={parkedCell.key}
-      aria-hidden="true"
+      inert
       className="pointer-events-none invisible absolute inset-0 flex min-h-0 min-w-0 flex-col overflow-clip"
     >
       {null}
