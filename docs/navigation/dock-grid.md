@@ -216,8 +216,11 @@ none: its tabs are the head's.
      One live region (`DropLiveRegion`, `data-drop-live`, fed by `dropLiveStore`) is mounted once, in `AppShell`, and keeps the words for a
      screen reader, for the dock and for the stage alike. A drag clears its own line when it ends (`useDropSay`), so the next drag with the same result is read again; a timed done or cancel line stays. Under forced colors the landing is a 2px Highlight border; under reduced transparency the
      chip is opaque (`drop-chip`, `drop-landing` in `styles.css`, `drop-chip.test.ts`, `drop-marks.test.ts`).
-  3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move`, so the Browser view hides under
-     its cover.
+  3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move` (`splitDragMove`), so the Browser view hides under
+     its cover, and pins the body of every pane (`data-pane-body`, `paneBodyPin`) at its size until the
+     drop or Esc. The frames take the preview rects and the bodies wait, so a Terminal sends no resize
+     and a page does not rewrap while the frames move; the release frees every body at once. A handle
+     drag pins nothing and a Terminal keeps fitting every frame there.
   4. Esc cancels through the escape stack and puts everything back; pointer up drops through
      `moveDockPanel`, and ⌘Z undoes the move (`app.undo`, silent, no toast). So do a lost
      pointer capture, a blur, a hidden window, a right click, a second pointer and a release

@@ -28,6 +28,7 @@ export type ScrollFadeProps = {
   readonly edge?: 'fade' | 'line';
   readonly isPageScroller?: boolean;
   readonly isUnderPinned?: boolean;
+  readonly isPaneBody?: boolean;
 };
 
 const SPACING_CLASS_PATTERN = /^[wh]-(\d+(?:\.\d+)?)$/;
@@ -83,6 +84,7 @@ export const ScrollFade = ({
   edge: edgeProp,
   isPageScroller: canBePageScroller = true,
   isUnderPinned: isUnderPinnedProp = false,
+  isPaneBody = false,
 }: ScrollFadeProps) => {
   const ownRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -187,7 +189,11 @@ export const ScrollFade = ({
   }, [isPageScroller, reveal, ref]);
 
   return (
-    <div ref={rootRef} className={cn('relative min-h-0', isLineEdge && 'group/edge', className)}>
+    <div
+      ref={rootRef}
+      data-pane-body={isPaneBody ? '' : undefined}
+      className={cn('relative min-h-0', isLineEdge && 'group/edge', className)}
+    >
       <div
         ref={ref}
         onScroll={() => {
