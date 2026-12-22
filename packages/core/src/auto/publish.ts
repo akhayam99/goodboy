@@ -221,6 +221,33 @@ type CanParams = {
 export const canRetryPublish = ({ publish }: CanParams): boolean =>
   publish.state === 'failed' && publish.isRetryable && publish.tries < PUBLISH_MAX_TRIES;
 
+export type InterruptedParams = {
+  readonly publish: ResultPublish;
+  readonly launchStartMs: number | null;
+};
+
+export const INTERRUPTED_PUSH_MESSAGE =
+  'The app closed during the push. Retry the push to check the branch online';
+
+export const isPushInterrupted = ({ publish, launchStartMs }: InterruptedParams): boolean =>
+  publish.state === 'pushing' &&
+  launchStartMs !== null &&
+  publish.startedAt !== null &&
+  publish.startedAt < launchStartMs;
+
+export const readInterruptedPush = ({
+  publish,
+  launchStartMs,
+}: InterruptedParams): ResultPublish =>
+  isPushInterrupted({ publish, launchStartMs })
+    ? {
+        ...publish,
+        state: 'failed',
+        message: INTERRUPTED_PUSH_MESSAGE,
+        isRetryable: true,
+      }
+    : publish;
+
 export const canPutBackPublish = ({ publish }: CanParams): boolean =>
   publish.state === 'pushed' &&
   publish.mode === 'force' &&

@@ -14,8 +14,10 @@ import {
   patchAutoDelegationPublishStatement,
   type AutoDelegation,
 } from '@goodboy/db';
+import { isPushInterrupted } from '@goodboy/core/auto/publish';
 import { brandId, type AutoDelegationId, type SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
+import { knownLaunchStartMs } from '../../../shared/lib/knownLaunchStartMs';
 import type {
   PublishAct,
   PublishResult,
@@ -566,6 +568,19 @@ const actOnOne = async ({
       const current = fresh === null ? null : publishOfResult({ result: fresh.result });
       if (fresh === null || current === null) {
         return refused({ delegationId, message: GONE });
+      }
+      if (isPushInterrupted({ publish: current, launchStartMs: knownLaunchStartMs() })) {
+        return act === 'retry'
+          ? pushRow({
+              ctx,
+              delegation: fresh,
+              sessionId: brandId<SessionId>({ value: sessionId }),
+              mountId,
+              worktreePath,
+              toPush: current,
+              fromState: 'pushing',
+            })
+          : refused({ delegationId, message: CANNOT_RETRY });
       }
       if (current.state === 'pushing' && current.isConfirmed) {
         return refused({ delegationId, message: ALREADY_PUSHING });
