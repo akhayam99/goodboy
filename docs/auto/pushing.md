@@ -150,6 +150,18 @@ margin), since another window may still push it. The sweep scans
 `auto_attempts` once per boot, and once more after that window only when it met
 such a record. No `startedAt` counts as old.
 
+No push of a closed process can be alive. The launch id (`turn_launch_id`) starts
+with the process start in milliseconds, and `knownLaunchStartMs` reads it once
+`startAutoRuntime` has asked for it. A `pushing` record whose `startedAt` is
+before that time is interrupted (`isPushInterrupted`): the sweep settles it at
+once instead of waiting for the window, and every reader sees it through
+`readInterruptedPush` as a failed, retryable push (`leadPushMomentOf`,
+`publishRowsOf`, `publishAct`). So the branch shows Push again, the card offers
+**Retry**, and `publishAct` accepts `retry` on it (any other act is refused).
+The retry reads origin first, so a push that did land reads as pushed. A push
+started after the process start, by any window of it, stays live. While the
+launch time is unknown a record keeps its old reading.
+
 ### A force push
 
 A lease push, the only kind that rewrites origin. A branch not online at the

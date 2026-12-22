@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { AutoPhase } from '@goodboy/db';
 import { aDelegation, aView } from '../../../features/auto/testing/autoViewFixtures';
+import { knownLaunch } from '../../../shared/lib/knownLaunch';
 import { isLeadPushingOf } from './isLeadPushingOf';
 import { leadPushMomentOf } from './leadPushMomentOf';
 
@@ -131,5 +132,37 @@ describe('isLeadPushingOf', () => {
     ];
 
     expect(isLeadPushingOf({ views, mountId: MOUNT_ID })).toBe(false);
+  });
+});
+
+describe('a push left pushing by the previous run of the app', () => {
+  const LAUNCHED_AT = 1_800_000_000_000;
+
+  afterEach(() => {
+    knownLaunch.launchId = null;
+  });
+
+  const pushingAt = (startedAt: number) =>
+    viewOf({ state: 'settled', publish: { ...recordOf('pushing'), isConfirmed: true, startedAt } });
+
+  it('is not pushing any more once the app started after it', () => {
+    knownLaunch.launchId = `${LAUNCHED_AT}-4242`;
+    const views = [pushingAt(LAUNCHED_AT - 60_000)];
+
+    expect(leadPushMomentOf({ views, mountId: MOUNT_ID })).toBeNull();
+    expect(isLeadPushingOf({ views, mountId: MOUNT_ID })).toBe(false);
+  });
+
+  it('is still pushing when this run of the app started it, in any window', () => {
+    knownLaunch.launchId = `${LAUNCHED_AT}-4242`;
+    const views = [pushingAt(LAUNCHED_AT + 5_000)];
+
+    expect(leadPushMomentOf({ views, mountId: MOUNT_ID })).toBe('pushing');
+  });
+
+  it('stays pushing while the launch time of the app is not known', () => {
+    const views = [pushingAt(LAUNCHED_AT - 60_000)];
+
+    expect(leadPushMomentOf({ views, mountId: MOUNT_ID })).toBe('pushing');
   });
 });

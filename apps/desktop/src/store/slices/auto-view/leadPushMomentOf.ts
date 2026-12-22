@@ -1,5 +1,7 @@
 import { publishOfRequest, publishOfResult } from '@goodboy/core/auto';
+import { readInterruptedPush } from '@goodboy/core/auto/publish';
 import type { AutoDelegation } from '@goodboy/db';
+import { knownLaunchStartMs } from '../../../shared/lib/knownLaunchStartMs';
 import type { AutoTreeView } from './state';
 
 export type LeadPushMoment = 'working' | 'waiting' | 'pushing';
@@ -32,10 +34,11 @@ const momentOfDelegation = ({ delegation }: DelegationParams): LeadPushMoment | 
       publishOfRequest({ request: delegation.request }) !== null;
     return isWriting ? 'working' : null;
   }
-  const publish = publishOfResult({ result: delegation.result });
-  if (publish === null) {
+  const stored = publishOfResult({ result: delegation.result });
+  if (stored === null) {
     return null;
   }
+  const publish = readInterruptedPush({ publish: stored, launchStartMs: knownLaunchStartMs() });
   if (publish.state === 'pushing') {
     return 'pushing';
   }
