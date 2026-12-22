@@ -24,7 +24,6 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { hearListenState } from '../../listening/hearListenState';
 import { ListenButton } from '.';
 
@@ -69,11 +68,9 @@ afterEach(() => {
 });
 
 describe('the microphone button', () => {
-  it('is quiet when off and names the action and the key', () => {
+  it('is quiet when off and names the action', () => {
     render(<ListenButton place="bar" />);
-    const mic = screen.getByRole('button', {
-      name: `Start listening (${shortcutGlyphs('voice.talk')})`,
-    });
+    const mic = screen.getByRole('button', { name: 'Start listening' });
 
     expect(mic.getAttribute('aria-pressed')).toBe('false');
     expect(mic.getAttribute('data-listen-button')).toBe('off');
@@ -92,7 +89,7 @@ describe('the microphone button', () => {
     await waitFor(() =>
       expect(buttons().map((mic) => mic.getAttribute('data-listen-button'))).toEqual(['on', 'on']),
     );
-    const stop = `Stop listening (${shortcutGlyphs('voice.talk')})`;
+    const stop = 'Stop listening';
     expect(buttons().map((mic) => mic.getAttribute('aria-label'))).toEqual([stop, stop]);
     expect(callsTo('voice_listen_start')).toHaveLength(1);
     await waitFor(() => expect(store.getState().voiceListening?.listenId).toBe(LISTEN));
