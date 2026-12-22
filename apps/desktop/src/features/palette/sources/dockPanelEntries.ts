@@ -1,4 +1,4 @@
-import type { SessionId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import { dockFitProbe } from '@goodboy/ui';
 import { LayoutGrid, PanelBottom, PanelRight } from '@goodboy/ui/icons';
 import { dockPlaceMoveOf } from '../../../store/slices/drawer/dockPlaceMoveOf';
@@ -16,7 +16,7 @@ import { terminalPanelEntries } from './terminalPanelEntries';
 
 type Params = {
   readonly grid: DrawerGrid;
-  readonly sessionId: SessionId | null;
+  readonly workspaceId: WorkspaceId | null;
 };
 
 type KindParams = {
@@ -33,7 +33,7 @@ type LabelParams = {
 };
 
 type StepParams = ToolParams & {
-  readonly sessionId: SessionId | null;
+  readonly workspaceId: WorkspaceId | null;
 };
 
 const PANEL_NAMES: Readonly<Record<WorkspaceToolKind, string>> = {
@@ -90,7 +90,7 @@ const restoreStepOf = ({ kind }: ToolParams): PaletteStep => ({
   ],
 });
 
-const moveStepOf = ({ kind, sessionId }: StepParams): PaletteStep | null => {
+const moveStepOf = ({ kind, workspaceId }: StepParams): PaletteStep | null => {
   const name = PANEL_NAMES[kind];
   if ((useAppStore.getState().maximizedDock ?? null) !== null) {
     return restoreStepOf({ kind });
@@ -113,13 +113,13 @@ const moveStepOf = ({ kind, sessionId }: StepParams): PaletteStep | null => {
         if (!fittingMovesOf({ kind }).some((move) => JSON.stringify(move.target) === key)) {
           return;
         }
-        void useAppStore.getState().moveDockPanel({ sessionId, kind, target });
+        void useAppStore.getState().moveDockPanel({ workspaceId, kind, target });
       },
     })),
   };
 };
 
-export const dockPanelEntries = ({ grid, sessionId }: Params): ReadonlyArray<PaletteEntry> => {
+export const dockPanelEntries = ({ grid, workspaceId }: Params): ReadonlyArray<PaletteEntry> => {
   const kinds = grid.columns
     .flat()
     .flatMap((panel) => toolOf({ kind: panel.kind }) ?? [])
@@ -130,7 +130,7 @@ export const dockPanelEntries = ({ grid, sessionId }: Params): ReadonlyArray<Pal
     kind: 'page',
     group: 'action',
     icon: LayoutGrid,
-    step: () => moveStepOf({ kind, sessionId }),
+    step: () => moveStepOf({ kind, workspaceId }),
     run: () => undefined,
   }));
   const places: ReadonlyArray<PaletteEntry> = grid.columns.flat().flatMap((panel) => {
@@ -147,9 +147,9 @@ export const dockPanelEntries = ({ grid, sessionId }: Params): ReadonlyArray<Pal
         group: 'action',
         icon: place.to === 'bottom' ? PanelBottom : PanelRight,
         run: () =>
-          void useAppStore.getState().moveDockPanel({ sessionId, kind, target: place.target }),
+          void useAppStore.getState().moveDockPanel({ workspaceId, kind, target: place.target }),
       },
     ];
   });
-  return [...places, ...moves, ...terminalPanelEntries({ grid, sessionId })];
+  return [...places, ...moves, ...terminalPanelEntries({ grid })];
 };

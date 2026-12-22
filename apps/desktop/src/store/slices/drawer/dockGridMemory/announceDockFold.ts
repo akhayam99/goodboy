@@ -1,16 +1,16 @@
-import type { SessionId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import type { SliceDeps } from '../../../slice-types';
 import { dockGridOwner } from '../dockGridWrites';
 import { EMPTY_DRAWER_GRID, type DrawerContent } from '../state';
 
 type Params = {
-  readonly sessionId: SessionId | null;
+  readonly workspaceId: WorkspaceId | null;
   readonly opened: DrawerContent['kind'];
   readonly message: string;
 };
 
 export const announceDockFold = ({ get }: SliceDeps) => {
-  return ({ sessionId, opened, message }: Params): void => {
+  return ({ workspaceId, opened, message }: Params): void => {
     const gridOf = () => get().drawerGrid ?? EMPTY_DRAWER_GRID;
     const entry = gridOf()
       .columns.flat()
@@ -22,7 +22,7 @@ export const announceDockFold = ({ get }: SliceDeps) => {
     get().undoable({
       isSilent: true,
       message,
-      isCurrent: () => dockGridOwner.read() === sessionId && isShown(),
+      isCurrent: () => dockGridOwner.read() === workspaceId && isShown(),
       undo: async () => {
         if (!isShown()) {
           return false;

@@ -1,6 +1,5 @@
 import { useAppStore } from '../../store';
 import { panelFocusKeyOf } from '../../store/slices/drawer/panelFocusKeyOf';
-import { dockGridOwner } from '../../store/slices/drawer/dockGridWrites';
 import { selectGridTool } from '../../store/slices/drawer/selectGridTool';
 import { shellPanelsOf } from '../../store/slices/drawer/shellPanelsOf';
 import { EMPTY_DRAWER_GRID } from '../../store/slices/drawer/state';
@@ -36,7 +35,6 @@ export const toggleTerminalDock = ({ isToggle, shouldFocusFirst = false }: Param
       if (newest !== undefined && newest.key !== 'terminal') {
         void state.closeTerminalPanel({
           workspaceId,
-          sessionId: dockGridOwner.read(),
           panelKey: newest.key,
         });
         return;

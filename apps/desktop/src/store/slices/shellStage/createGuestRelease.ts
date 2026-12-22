@@ -1,11 +1,10 @@
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import { paneToolsOf, type PaneNode } from '@goodboy/ui';
 import type { SliceDeps } from '../../slice-types';
 import { committedDockGrid } from '../drawer/dockGridMemory/committedDockGrid';
 import { dockGridOwner } from '../drawer/dockGridWrites';
 import { gridWithoutStageTool } from '../drawer/dockStage/gridWithoutStageTool';
 import { EMPTY_DRAWER_GRID, type DrawerGrid } from '../drawer/state';
-import { sessionById } from '../sessions/sessionIndex';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -13,7 +12,7 @@ type Params = {
 };
 
 export type GuestRelease = {
-  readonly sessionId: SessionId | null;
+  readonly workspaceId: WorkspaceId;
   readonly before: DrawerGrid;
   readonly next: DrawerGrid;
 };
@@ -21,9 +20,7 @@ export type GuestRelease = {
 export const createGuestRelease =
   ({ set, get }: SliceDeps) =>
   async ({ workspaceId, tree }: Params): Promise<GuestRelease | null> => {
-    const sessionId = dockGridOwner.read();
-    const owner = sessionId === null ? undefined : sessionById(get().sessions, sessionId);
-    if (owner === undefined || owner.workspaceId !== workspaceId) {
+    if (dockGridOwner.read() !== workspaceId) {
       return null;
     }
     const before = get().drawerGrid ?? EMPTY_DRAWER_GRID;
@@ -36,10 +33,10 @@ export const createGuestRelease =
     const isReleased = await committedDockGrid({
       set,
       get,
-      sessionId,
+      workspaceId,
       before,
       next,
       failureTitle: "Couldn't put the panel back in the dock",
     });
-    return isReleased ? { sessionId, before, next } : null;
+    return isReleased ? { workspaceId, before, next } : null;
   };

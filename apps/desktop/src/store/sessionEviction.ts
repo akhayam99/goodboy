@@ -379,7 +379,6 @@ export const NON_SESSION_STATE_KEYS = [
   'terminalPanelView',
   'isShellLayoutUnread',
   'dockScope',
-  'dockPlacedAt',
   'navigation',
   'appStudio',
   'lastSettingsFocus',

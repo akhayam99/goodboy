@@ -190,7 +190,7 @@ describe.each([
     terminalPanelsOf({ grid: store.getState().drawerGrid ?? EMPTY_DRAWER_GRID, known });
 
   beforeEach(() => {
-    dockGridOwner.take({ sessionId: session.id });
+    dockGridOwner.take({ workspaceId: WORKSPACE });
     store.getState().openDrawer({
       kind: 'terminal',
       sessionId: session.id,

@@ -52,7 +52,7 @@ import { useRailTreeOpen } from '../../app/components/SessionRail/SessionLevel/u
 import { PREVIOUS_BUILD_BLOBS } from './previousBuildBlobs';
 import { READER_DRAWER_STORAGE_KEY, RIGHT_DRAWER_STORAGE_KEY } from '@goodboy/ui';
 import { selectGridTool } from '../../store/slices/drawer/selectGridTool';
-import { watchSessionDockGrid } from '../../features/workspace/hooks/useSessionDockGrid/watchSessionDockGrid';
+import { watchWindowDockGrid } from '../../features/workspace/hooks/useWindowDockGrid/watchWindowDockGrid';
 import { ShellLeft } from '../../app/components/ShellLeft';
 import { shellArrangement } from '../../app/shellArrangement';
 
@@ -398,7 +398,7 @@ describe('fold states saved by the previous build', () => {
 
 describe('the dock grid on a database the previous build left', () => {
   it('keeps the Terminal dock of a saved layout on a session that saved no grid', async () => {
-    const stop = watchSessionDockGrid({ store: useAppStore, delayMs: 0 });
+    const stop = watchWindowDockGrid({ store: useAppStore, delayMs: 0 });
     const entry = PREVIOUS_BUILD_BLOBS.drawers.find((blob) => blob.kind === 'terminal');
     if (entry === undefined) {
       throw new Error('no Terminal blob of the previous build');

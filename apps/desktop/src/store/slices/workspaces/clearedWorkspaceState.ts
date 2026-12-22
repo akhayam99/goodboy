@@ -1,5 +1,4 @@
 import { dockScopeInitialState } from '../drawer/dockScopeState';
-import { dockPlacedInitialState } from '../drawer/dockPlacedState';
 import { EMPTY_DRAWER_GRID } from '../drawer/state';
 
 export const clearedWorkspaceState = () => ({
@@ -10,7 +9,6 @@ export const clearedWorkspaceState = () => ({
   drawerBack: null,
   drawerGrid: EMPTY_DRAWER_GRID,
   ...dockScopeInitialState,
-  ...dockPlacedInitialState,
   sessions: [],
   archivedSessions: {},
   sessionSummary: null,

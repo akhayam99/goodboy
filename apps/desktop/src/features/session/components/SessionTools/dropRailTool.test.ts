@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 const db = vi.hoisted(() => ({
-  rows: new Map<string, { readonly grid: string; readonly savedAt: number }>(),
+  values: new Map<string, string>(),
 }));
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -11,20 +11,9 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 vi.mock('@goodboy/db', async () =>
   (await import('../../../../store/storyHarness')).dbModuleMock({
-    getSessionDockGrid: vi.fn(
-      async ({ sessionId }: { readonly sessionId: string }) => db.rows.get(sessionId) ?? null,
-    ),
-    saveSessionDockGrid: vi.fn(
-      async ({
-        sessionId,
-        grid,
-        savedAt,
-      }: {
-        readonly sessionId: string;
-        readonly grid: string;
-        readonly savedAt: number;
-      }) => {
-        db.rows.set(sessionId, { grid, savedAt });
+    setWorkspaceValue: vi.fn(
+      async ({ workspaceId, value }: { readonly workspaceId: string; readonly value: string }) => {
+        db.values.set(workspaceId, value);
       },
     ),
   }),
@@ -43,7 +32,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { BOARD_PLACE, sessionPlace } from '../../../../store/slices/navigation/place';
-import { watchSessionDockGrid } from '../../../workspace/hooks/useSessionDockGrid/watchSessionDockGrid';
+import { watchWindowDockGrid } from '../../../workspace/hooks/useWindowDockGrid/watchWindowDockGrid';
 import { dockPanelEntries } from '../../../palette/sources/dockPanelEntries';
 import { dropRailTool } from './dropRailTool';
 
@@ -82,7 +71,7 @@ const columnKinds = () =>
 
 beforeEach(async () => {
   vi.useFakeTimers();
-  db.rows.clear();
+  db.values.clear();
   await resetStoryStore();
   store.setState({
     currentWorkspaceId: WS,
@@ -96,7 +85,7 @@ beforeEach(async () => {
     },
     selectAgent: async () => undefined,
   });
-  stop = watchSessionDockGrid({ store, delayMs: 0 });
+  stop = watchWindowDockGrid({ store, delayMs: 0 });
   await goTo({ sessionId: LEDGER });
 });
 
@@ -154,7 +143,7 @@ describe('a tool dragged out of the right rail', () => {
     expect(bottomKeys()).toEqual([]);
   });
 
-  it('keeps the tool at the bottom after the Board and back, saved on the session', async () => {
+  it('keeps the tool at the bottom after the Board and back, saved on the window', async () => {
     await dropRailTool({
       pane: 'monitoring',
       sessionId: LEDGER,
@@ -165,7 +154,7 @@ describe('a tool dragged out of the right rail', () => {
     await goTo({ sessionId: LEDGER });
 
     expect(bottomKeys()).toEqual(['monitoring']);
-    expect(JSON.parse(db.rows.get(LEDGER)?.grid ?? '{}')).toMatchObject({
+    expect(JSON.parse(db.values.get(WS) ?? '{}')).toMatchObject({
       bottom: { keys: ['monitoring'] },
     });
   });
@@ -177,7 +166,7 @@ describe('moving a tool to the bottom with the keyboard', () => {
   };
 
   const runEntry = async ({ label }: LabelParams) => {
-    const entry = dockPanelEntries({ grid: state().drawerGrid, sessionId: LEDGER }).find(
+    const entry = dockPanelEntries({ grid: state().drawerGrid, workspaceId: WS }).find(
       (candidate) => candidate.label === label,
     );
     if (entry === undefined) {

@@ -105,8 +105,12 @@ export const DRAWER_CHROME_ROWS: ReadonlyArray<Row> = [
       const terminalId = useAppStore
         .getState()
         .addTerminalTab({ owner: sessionTerminalOwner({ sessionId }), cwd: null });
+      const workspaceId = useAppStore.getState().currentWorkspaceId;
+      if (workspaceId === null) {
+        throw new Error('no workspace');
+      }
       const isOpened = await useAppStore.getState().openDockTool({
-        sessionId,
+        workspaceId,
         request: { kind: 'terminal', sessionId, payload: { terminalId } },
         target: { at: 'bottom', index: 0 },
       });

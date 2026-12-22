@@ -1,7 +1,6 @@
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import { paneToolsOf } from '@goodboy/ui';
 import type { SliceDeps } from '../../../slice-types';
-import { sessionById } from '../../sessions/sessionIndex';
 import { committedDockGrid } from '../dockGridMemory/committedDockGrid';
 import { isExtraTerminalPanelKey } from './isExtraTerminalPanelKey';
 import { EMPTY_DRAWER_GRID, type DrawerGrid } from '../state';
@@ -12,7 +11,6 @@ type GridParams = {
 
 type Params = SliceDeps & {
   readonly workspaceId: WorkspaceId;
-  readonly sessionId: SessionId | null;
   readonly gridAfter: (params: GridParams) => DrawerGrid | null;
   readonly message: string;
   readonly failureTitle: string;
@@ -24,23 +22,25 @@ export const committedTerminalPanels = async ({
   set,
   get,
   workspaceId,
-  sessionId,
   gridAfter,
   message,
   failureTitle,
   undoFailureTitle,
   isUndoable,
 }: Params): Promise<boolean> => {
-  const session = sessionId === null ? null : sessionById(get().sessions, sessionId);
-  if (session !== null && session?.workspaceId !== workspaceId) {
-    return false;
-  }
   const before = get().drawerGrid ?? EMPTY_DRAWER_GRID;
   const next = gridAfter({ grid: before });
   if (next === null) {
     return false;
   }
-  const isCommitted = await committedDockGrid({ set, get, sessionId, before, next, failureTitle });
+  const isCommitted = await committedDockGrid({
+    set,
+    get,
+    workspaceId,
+    before,
+    next,
+    failureTitle,
+  });
   if (!isCommitted) {
     return false;
   }
@@ -64,7 +64,7 @@ export const committedTerminalPanels = async ({
         const isBack = await committedDockGrid({
           set,
           get,
-          sessionId,
+          workspaceId,
           before: next,
           next: before,
           failureTitle: undoFailureTitle,

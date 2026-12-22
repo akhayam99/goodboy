@@ -58,7 +58,7 @@ const openNewTerminal = (): void => {
 };
 
 const resetPanelLayout = (): void => {
-  resetShellLayoutFromCommand({ sessionId: useAppStore.getState().currentSessionId });
+  resetShellLayoutFromCommand();
 };
 
 export const MENU_ACTIONS = {

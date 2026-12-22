@@ -379,7 +379,7 @@ describe('the layout reset and the sidebar setting', () => {
       saveSetting: vi.fn(async () => undefined),
     });
 
-    await resetShellLayout({ sessionId: null });
+    await resetShellLayout();
 
     expect(store.getState().maximizedDock ?? null).toBeNull();
     expect(resetDockGrid).toHaveBeenCalledTimes(1);
@@ -398,7 +398,7 @@ describe('the layout reset and the sidebar setting', () => {
       }),
     });
 
-    await resetShellLayout({ sessionId: null });
+    await resetShellLayout();
 
     expect(resetDockGrid).not.toHaveBeenCalled();
     expect(store.getState().maximizedDock).toBe('terminal');
