@@ -65,13 +65,20 @@ export const listAutoWorkTreesOfWorkspace = async ({
                  LEFT JOIN session_worktrees w ON w.id = a.mount_id
                 WHERE ${OPEN_SESSION_SQL} AND COALESCE(a.branch, w.branch) IS NOT NULL
                UNION ALL
-               SELECT t.id AS tree_id, w.branch AS branch, w.project_id AS project_id,
+               SELECT t.id AS tree_id,
+                      COALESCE(json_extract(d.target_json, '$.branch'), c.branch, w.branch) AS branch,
+                      CASE WHEN json_extract(d.target_json, '$.branch') IS NOT NULL
+                             THEN json_extract(d.target_json, '$.projectId')
+                           WHEN c.branch IS NOT NULL THEN c.project_id
+                           ELSE w.project_id END AS project_id,
                       d.created_at AS used_at, d.slot AS used_slot
                  FROM auto_trees t
                  JOIN sessions s ON s.id = t.session_id
                  JOIN auto_delegations d ON d.tree_id = t.id
-                 JOIN session_worktrees w ON w.id = json_extract(d.target_json, '$.mountId')
+                 LEFT JOIN live_agents c ON c.id = d.child_agent_id
+                 LEFT JOIN session_worktrees w ON w.id = json_extract(d.target_json, '$.mountId')
                 WHERE ${OPEN_SESSION_SQL}
+                  AND COALESCE(json_extract(d.target_json, '$.branch'), c.branch, w.branch) IS NOT NULL
              )
          )
          WHERE first_use = 1
