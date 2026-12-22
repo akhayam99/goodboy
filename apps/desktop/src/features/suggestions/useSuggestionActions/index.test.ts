@@ -14,6 +14,7 @@ import type { RunPlanResult } from '../../../store/slices/plans/types';
 import type { BranchPushResult } from '../../../store/slices/github/branchPushResult';
 import {
   SUGGESTION_KINDS,
+  type RebaseSuggestionTarget,
   type ScribeRequestState,
   type SessionSuggestion,
   type SuggestionKind,
@@ -40,6 +41,7 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
   );
   const navigate = vi.fn();
   const rebaseRun = vi.fn(async () => undefined);
+  const rebaseBranch = vi.fn(async (_params: unknown) => 'rebased');
   const runPlan = vi.fn<() => Promise<RunPlanResult>>();
   const showToast = vi.fn();
   const pushBranch = vi.fn(async (): Promise<BranchPushResult> => ({ ok: true }));
@@ -105,6 +107,7 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
       ...shared,
       readWorktreeStatus,
       rebaseRun,
+      rebaseBranch,
       archiveSessions,
       showToast,
       worktreeStatuses: vi.fn(() => new Map<string, unknown>()),
@@ -119,6 +122,8 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
       ...shared,
       sessionProjectMounts: record<ReadonlyArray<unknown>>(),
       rebaseAllRuns: noRebaseAllRuns,
+      rebaseBranch,
+      historyRuns: record<unknown>(),
       sessionPhaseRuns: phaseRuns,
       mountGithub: record<unknown>(),
       mountRequests: record<unknown>(),
@@ -272,44 +277,112 @@ describe('useSuggestionActions', () => {
     expect(spies.requestReviewLaunch).not.toHaveBeenCalled();
   });
 
-  it('opens the Commits page of the mount the suggestion names and focuses the base row', async () => {
-    const actions = actionsFor({
-      suggestion: {
-        ...suggestionBase,
-        id: 'rebase-project:session-1',
-        kind: 'rebase-project',
-        payload: {
-          targets: [
-            {
-              id: 'mount:mount-web',
-              mountId: WEB_MOUNT_ID,
-              projectId: WEB_ID,
-              projectName: 'web',
-              branch: 'feature/web',
-              worktreePath: '/tmp/web',
-              baseBranch: 'main',
-              behind: 2,
-              dirtyCount: 0,
-            },
-          ],
-        },
-      },
+  const webTarget = (patch: Partial<RebaseSuggestionTarget>): RebaseSuggestionTarget => ({
+    id: 'mount:mount-web',
+    mountId: WEB_MOUNT_ID,
+    projectId: WEB_ID,
+    projectName: 'web',
+    branch: 'feature/web',
+    worktreePath: '/tmp/web',
+    baseBranch: 'main',
+    behind: 2,
+    dirtyCount: 0,
+    ...patch,
+  });
+
+  const rebaseSuggestion = (patch: Partial<RebaseSuggestionTarget>): SessionSuggestion => ({
+    ...suggestionBase,
+    id: 'rebase-project:session-1',
+    kind: 'rebase-project',
+    payload: { targets: [webTarget(patch)] },
+  });
+
+  it('runs the rebase in place for one clean branch and opens nothing', async () => {
+    const actions = actionsFor({ suggestion: rebaseSuggestion({}) });
+
+    expect(actions.primary?.label).toBe('Rebase');
+    expect(actions.primary?.isDisabled).toBe(false);
+    await actions.primary?.run();
+
+    expect(spies.rebaseBranch).toHaveBeenCalledWith({
+      sessionId: SESSION_ID,
+      mountId: WEB_MOUNT_ID,
     });
+    expect(spies.openRewriteHistory).not.toHaveBeenCalled();
+  });
+
+  it('keeps the card on its place and busy with the word of the run while the rebase runs', () => {
+    storeState.sessionProjectMounts = {
+      [SESSION_ID]: [
+        {
+          mountId: WEB_MOUNT_ID,
+          projectId: WEB_ID,
+          mountName: 'web',
+          worktreePath: '/tmp/web',
+          branch: 'feature/web',
+        },
+      ],
+    };
+    storeState.projects = [{ id: WEB_ID, baseBranch: 'main' }];
+    storeState.historyRuns = {
+      [WEB_MOUNT_ID]: {
+        sessionId: SESSION_ID,
+        mountId: WEB_MOUNT_ID,
+        origin: 'rebase',
+        phase: 'trying',
+        agentId: null,
+        stop: null,
+        commitCount: 5,
+        progress: { stage: 'step', index: 2, total: 5, sha: 'a1' },
+        updatedAt: 0,
+      },
+    };
+    spies.useRebaseBranch.mockImplementation(() => ({
+      canRebase: false,
+      isRunning: true,
+      error: null,
+      run: spies.rebaseRun,
+    }));
+    const actions = actionsFor({ suggestion: rebaseSuggestion({}) });
+    storeState.historyRuns = {};
+
+    expect(actions.primary?.label).toBe('Replaying 2 of 5');
+    expect(actions.primary?.isBusy).toBe(true);
+    expect(actions.primary?.isDisabled).toBe(true);
+  });
+
+  it('opens the Commits page of the mount and focuses the base row when the tree is dirty', async () => {
+    const actions = actionsFor({ suggestion: rebaseSuggestion({ dirtyCount: 2 }) });
 
     const focused = vi.fn();
     const eventName = diffEventName({ name: HISTORY_FOCUS_BASE_EVENT, sessionId: SESSION_ID });
     window.addEventListener(eventName, focused);
     expect(actions.primary?.label).toBe('Open rebase');
-    expect(actions.primary?.isDisabled).toBe(false);
-    actions.primary?.run();
+    await actions.primary?.run();
 
     await vi.waitFor(() =>
       expect(spies.openRewriteHistory).toHaveBeenCalledWith(SESSION_ID, '/tmp/web'),
     );
     await vi.waitFor(() => expect(focused).toHaveBeenCalledTimes(1));
     window.removeEventListener(eventName, focused);
-    expect(spies.rebaseRun).not.toHaveBeenCalled();
+    expect(spies.rebaseBranch).not.toHaveBeenCalled();
     expect(spies.setSessionActiveProject).not.toHaveBeenCalled();
+  });
+
+  it('opens the place where you decide when the rebase stopped halfway', async () => {
+    const actions = actionsFor({ suggestion: rebaseSuggestion({ conflictCount: 1 }) });
+
+    await actions.primary?.run();
+
+    expect(spies.openRewriteHistory).toHaveBeenCalledWith(SESSION_ID, '/tmp/web');
+    expect(spies.rebaseBranch).not.toHaveBeenCalled();
+  });
+
+  it('lets a failure of the in-place rebase reach the card', async () => {
+    spies.rebaseBranch.mockRejectedValueOnce(new Error('git is locked'));
+    const actions = actionsFor({ suggestion: rebaseSuggestion({}) });
+
+    await expect(actions.primary?.run()).rejects.toThrow('git is locked');
   });
 
   it('marks the rebase action busy while a rebase runs', () => {

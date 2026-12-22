@@ -150,6 +150,8 @@ A finished branch has two moves in **Next**: **Push**, then **Open pull request*
 
 **Push** and **Open pull request** show **Stop** while they run too. A stopped push leaves the branch as it was or fully pushed, and the card reads the real state afterwards.
 
+**Rebase** on a card for one clean branch runs the rebase right there. The card stays and is busy with the word of the run (**Replaying 3 of 7 8s**) until it settles. Several branches, uncommitted files or a stopped rebase open the place where you decide.
+
 Next never merges. You merge on the pull request page when you choose. After the merge, removing the worktree and archiving the session are optional suggestions, and they run only when you click them.
 
 #### Dismiss a move

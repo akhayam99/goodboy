@@ -10,6 +10,8 @@ import { distanceBehind } from '../../../shared/lib/gitStatus';
 import { usePlanRunToast } from '../../plans/usePlanRun';
 import type { UnsentCommentsConfirm } from '../../plans/unsentCommentsConfirmOf';
 import type { AgentKind } from '../../session/agent-kind';
+import { isRebaseRunningOf } from '../../../store/slices/history/isRebaseRunningOf';
+import { useMountGitWork } from '../../history/useMountGitWork';
 import { REBASE_FAILURE_TITLE, useRebaseBranch } from '../../session/hooks/useRebaseBranch';
 import { useWorktreeStatuses } from '../../session/hooks/useWorktreeStatuses';
 import { REVIEW_LAUNCH_LABEL } from '../../resolve/reviewLaunchCopy';
@@ -151,11 +153,19 @@ export const useSuggestionActions = ({
     }
     return null;
   }, [rebaseMounts, statuses]);
+  const runningMountId = useAppStore(
+    (state) =>
+      rebaseMounts.find((mount) =>
+        isRebaseRunningOf({ run: state.historyRuns[mount.mountId] ?? null }),
+      )?.mountId ?? null,
+  );
   const rebase = useRebaseBranch({
     sessionId,
-    mountId: behind?.mountId ?? null,
+    mountId: runningMountId ?? behind?.mountId ?? null,
     status: behind?.status ?? null,
   });
+  const rebaseWork = useMountGitWork({ sessionId, mountId: runningMountId });
+  const rebaseBranch = useAppStore((state) => state.rebaseBranch);
 
   const isRebaseAllRunning = useAppStore(
     (state) => state.rebaseAllRuns[sessionId]?.phase === 'running',
@@ -185,7 +195,11 @@ export const useSuggestionActions = ({
   };
 
   const startRebase = async ({ target }: StartRebaseParams): Promise<void> => {
-    startRebaseTarget({ openRewriteHistory, sessionId, target });
+    if (target.dirtyCount > 0 || target.conflictCount !== undefined) {
+      startRebaseTarget({ openRewriteHistory, sessionId, target });
+      return;
+    }
+    await rebaseBranch({ sessionId, mountId: target.mountId });
   };
 
   const proposalTarget = ({
@@ -226,10 +240,15 @@ export const useSuggestionActions = ({
           onDismiss: null,
         };
       }
+      const isInPlace =
+        firstTarget != null &&
+        firstTarget.dirtyCount === 0 &&
+        firstTarget.conflictCount === undefined;
+      const busyWord = rebaseWork?.label ?? 'Rebasing';
       return {
         primary: {
-          label: rebase.isRunning ? 'Rebasing' : 'Open rebase',
-          shortLabel: rebase.isRunning ? 'Rebasing' : 'Rebase',
+          label: rebase.isRunning ? busyWord : isInPlace ? 'Rebase' : 'Open rebase',
+          shortLabel: rebase.isRunning ? busyWord : 'Rebase',
           isDisabled: firstTarget == null || rebase.isRunning,
           isBusy: rebase.isRunning,
           failureTitle: REBASE_FAILURE_TITLE,
