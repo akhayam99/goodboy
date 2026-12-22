@@ -13,6 +13,7 @@ import type {
   ResolveThread,
   SessionId,
 } from '@goodboy/types';
+import type { FactRead } from '../../../shared/lib/factRead';
 import { openReviewThreadIds } from '../../../store/slices/resolve/openReviewThreadIds';
 import type { AppState, SessionGithubState } from '../../../store/types';
 import { reviewCounts } from '../../resolve/reviewCounts';
@@ -49,6 +50,7 @@ export type PullRequestFacts = {
   readonly isRebaseStopOpen: boolean;
   readonly unpushed: number;
   readonly isRemindedWhenGreen?: boolean;
+  readonly read?: FactRead;
 };
 
 type FixSignals = {
@@ -113,6 +115,7 @@ type Params = {
   readonly commitCount?: number | null;
   readonly isRebaseStopOpen?: boolean;
   readonly unpushed?: number;
+  readonly read?: FactRead;
 };
 
 const phaseOf = ({ pr }: { readonly pr: PullRequestState | null }): PullRequestPhase => {
@@ -196,6 +199,7 @@ export const pullRequestFacts = ({
   commitCount = null,
   isRebaseStopOpen = false,
   unpushed = 0,
+  read = 'read',
 }: Params): PullRequestFacts => {
   const runs = checks ?? [];
   const groups = checksGroupsOf({ checks: runs });
@@ -227,6 +231,7 @@ export const pullRequestFacts = ({
     commitCount,
     isRebaseStopOpen,
     unpushed,
+    read,
   };
 };
 
