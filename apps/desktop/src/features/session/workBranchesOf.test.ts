@@ -305,4 +305,26 @@ describe('workBranchesOf', () => {
     ]);
     expect(withGone[2]?.mountId).toBe(`gone:${PAYMENTS.id}:fix/old-ledger`);
   });
+
+  it('shows a child recorded branch as gone when its mount now holds another branch', () => {
+    const lead = anAgent({ sessionId: SESSION, mountId: DUP.id });
+    const child = anAgent({
+      sessionId: SESSION,
+      parentAgentId: lead.id,
+      mountId: RETRY.id,
+      branch: 'feat/old-retry',
+      projectId: NOTIFY.id,
+    });
+    const params = {
+      agentIds: [lead.id, child.id],
+      agents: [lead, child],
+      mounts: [DUP, RETRY],
+      projects: PROJECTS,
+    };
+
+    expect(workBranchesOf(params).map((branch) => branch.branch)).toEqual(['fix/duplicate-credit']);
+    expect(
+      workBranchesOf({ ...params, isDetachedIncluded: true }).map((branch) => branch.branch),
+    ).toEqual(['fix/duplicate-credit', 'feat/old-retry']);
+  });
 });

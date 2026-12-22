@@ -126,11 +126,9 @@ export const workBranchesOf = ({
     if (!members.has(agent.id)) {
       continue;
     }
-    const stepMountId =
-      isHeadRecorded && agent.id === head?.id ? null : stepMountIdOf({ agent, agents });
-    const isOwnMountKnown =
-      stepMountId !== null && mounts.some((mount) => mount.id === stepMountId);
-    if (agent.id !== head?.id && !isOwnMountKnown) {
+    const isRecorded = agent.branch !== undefined && agent.projectId !== undefined;
+    const stepMountId = isRecorded ? null : stepMountIdOf({ agent, agents });
+    if (isRecorded && agent.id !== head?.id) {
       const recorded = recordedBranchOf({ agent, mounts, projects, isDetachedIncluded });
       if (recorded !== null && !found.has(recorded.mountId)) {
         found.set(recorded.mountId, recorded);
