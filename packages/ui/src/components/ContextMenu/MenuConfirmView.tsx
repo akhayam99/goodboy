@@ -21,7 +21,6 @@ export const MenuConfirmView = ({
   onCancel,
   onClose,
 }: Props) => {
-  const [isBusy, setIsBusy] = useState(false);
   const [optionId, setOptionId] = useState<string | null>(confirm.options?.[0]?.id ?? null);
   const option = confirm.options?.find((candidate) => candidate.id === optionId) ?? null;
   const notes = option?.notes ?? confirm.notes;
@@ -34,7 +33,6 @@ export const MenuConfirmView = ({
         title={confirm.title}
         description={option?.description ?? confirm.description}
         confirmLabel={confirm.confirmLabel}
-        isBusy={isBusy}
         note={
           notes === undefined || notes.length === 0 ? undefined : (
             <ul className="flex min-w-0 flex-col gap-0.5 text-muted-foreground">
@@ -54,13 +52,8 @@ export const MenuConfirmView = ({
           },
         })}
         onConfirm={async () => {
-          setIsBusy(true);
-          try {
-            await entry.onSelect(optionId);
-          } finally {
-            setIsBusy(false);
-            onClose();
-          }
+          await entry.onSelect(optionId);
+          onClose();
         }}
         onCancel={onCancel}
       >

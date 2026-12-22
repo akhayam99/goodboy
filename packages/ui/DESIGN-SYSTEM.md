@@ -1343,6 +1343,10 @@ A `Button` carries an `intent` next to its variant. One map,
 action verb its intent, and `actionButtonLookOf` turns it into the intent and
 variant a call site passes. The `action-intents` scene shows every pair.
 
+`isBusy` on a `Button` keeps the variant's live colours and draws the busy ring
+of [feedback.md](./design/feedback.md) → Action feedback: `aria-busy` and
+`aria-disabled`, no `disabled` attribute, and `busyLabel` in place of the label.
+
 | Intent        | Verbs                                         | Filled                                 | Outline | Quiet |
 | ------------- | --------------------------------------------- | -------------------------------------- | ------- | ----- |
 | `primary`     | push, open PR, merge, review, run, continue   | the one next step of the row or header | no      | no    |
@@ -1846,7 +1850,10 @@ that paint with JS colors (the xterm terminal, the changelog image) listen throu
 update only themselves.
 
 - `spin-border`: working, on an element whose own edge carries the signal
-  (a `WorkNode`'s ring). A session card carries its tone in a
+  (a `WorkNode`'s ring, and every busy control through `BUSY` in
+  `busyStyle.ts`: `Button`, `IconButton`, `GhostActionButton`, `CardAction`,
+  `Switch`, `ListboxTrigger`, `MenuTriggerButton`; `spin-border-current` rings
+  a filled primary or danger button in its own text colour). A session card carries its tone in a
   `ToneBar` instead, a bar inside the surface rather than a border around it,
   breathing through `soft-pulse` while running. A session row in the column has
   no bar: its `WorkNode` is the sign. Needs you on the Overview, and every move

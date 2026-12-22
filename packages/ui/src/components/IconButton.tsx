@@ -6,6 +6,9 @@ import { FOCUS_RING } from '../focusRing';
 import { PRESS_MOTION } from '../pressMotion';
 import { ICON_SIZE, iconWeightOf } from '../iconSize';
 import { tintClasses, type Tone } from '../tint';
+import { BUSY } from '../busyStyle';
+import { busyClickOf } from '../busyClickOf';
+import { busyKeyDownOf } from '../busyKeyDownOf';
 import { StatusDot } from './StatusDot';
 import { Tooltip, type TooltipSide } from './Tooltip';
 
@@ -63,6 +66,8 @@ export const IconButton = ({
   type = 'button',
   disabled = false,
   className,
+  onClick,
+  onKeyDown,
   ...rest
 }: IconButtonProps) => {
   return (
@@ -76,7 +81,8 @@ export const IconButton = ({
         type={type}
         aria-label={label}
         aria-busy={busy ? true : undefined}
-        disabled={disabled || busy}
+        aria-disabled={busy ? true : undefined}
+        disabled={disabled}
         data-size={size}
         data-mark={mark}
         data-variant={variant}
@@ -91,16 +97,19 @@ export const IconButton = ({
           'hover:text-foreground disabled:hover:bg-transparent',
           FOCUS_RING,
           tone !== 'neutral' && toneClasses(tone, variant),
-          (disabled === true || busy === true) && DISABLED,
+          disabled === true && DISABLED,
+          busy && BUSY,
           className,
         )}
+        onClick={busyClickOf({ isBusy: busy, onClick })}
+        onKeyDown={busyKeyDownOf({ isBusy: busy, onKeyDown })}
         {...rest}
       >
         <Icon
           size={iconSize ?? ICON_BUTTON_GLYPH[size]}
           weight={iconWeightOf({ size: iconSize ?? ICON_BUTTON_GLYPH[size] })}
           aria-hidden
-          className={cn('shrink-0', busy && 'motion-safe:animate-soft-pulse')}
+          className="shrink-0"
         />
         {mark === 'dot' ? (
           <StatusDot tone="unread" size="sm" className="absolute right-1 top-1" />

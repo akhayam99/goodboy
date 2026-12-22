@@ -2,7 +2,9 @@ import type { ComponentProps } from 'react';
 import { cn } from '../cn';
 import { FOCUS_RING } from '../focusRing';
 import { PRESS_MOTION } from '../pressMotion';
-import { StatusDot } from './StatusDot';
+import { BUSY, BUSY_ON_FILL } from '../busyStyle';
+import { busyClickOf } from '../busyClickOf';
+import { busyKeyDownOf } from '../busyKeyDownOf';
 
 export type ButtonVariant =
   'primary' | 'secondary' | 'ghost' | 'danger' | 'quiet' | 'ghost-danger' | 'setting' | 'fact';
@@ -108,6 +110,18 @@ const variantClassesOf = ({ variant, intent }: Pick<ButtonClassParams, 'variant'
   return BUTTON_VARIANT_CLASSES[variant];
 };
 
+type FilledParams = {
+  readonly variant: ButtonVariant;
+  readonly intent?: ButtonIntent;
+};
+
+const isFilledOf = ({ variant, intent }: FilledParams): boolean => {
+  if (intent === 'neutral' && variant === 'primary') {
+    return false;
+  }
+  return toneLookOf({ variant }) === 'filled';
+};
+
 export const buttonClasses = ({
   variant,
   size,
@@ -134,13 +148,16 @@ export const Button = ({
   disabled = false,
   className,
   children,
+  onClick,
+  onKeyDown,
   ...rest
 }: ButtonProps) => {
   return (
     <button
       type={type}
-      disabled={disabled || isBusy}
+      disabled={disabled}
       aria-busy={isBusy ? true : undefined}
+      aria-disabled={isBusy ? true : undefined}
       data-size={size}
       data-variant={variant}
       data-intent={intent}
@@ -148,23 +165,14 @@ export const Button = ({
       className={cn(
         buttonClasses({ variant, size, intent, hasOwnShape: hasOwnShapeOf({ className }) }),
         isFlush && BUTTON_FLUSH_CLASS,
+        isBusy && (isFilledOf({ variant, intent }) ? BUSY_ON_FILL : BUSY),
         className,
       )}
+      onClick={busyClickOf({ isBusy, onClick })}
+      onKeyDown={busyKeyDownOf({ isBusy, onKeyDown })}
       {...rest}
     >
-      {isBusy ? (
-        <>
-          <StatusDot
-            tone="neutral"
-            size={size === 'md' ? 'md' : 'sm'}
-            pulsing
-            className="bg-current"
-          />
-          {busyLabel ?? children}
-        </>
-      ) : (
-        children
-      )}
+      {isBusy ? (busyLabel ?? children) : children}
     </button>
   );
 };

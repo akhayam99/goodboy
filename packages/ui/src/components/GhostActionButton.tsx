@@ -3,7 +3,9 @@ import type { IconGlyph } from '../icons';
 import { cn } from '../cn';
 import { FOCUS_RING } from '../focusRing';
 import { tintClasses, type Tone } from '../tint';
-import { StatusDot } from './StatusDot';
+import { BUSY } from '../busyStyle';
+import { busyClickOf } from '../busyClickOf';
+import { busyKeyDownOf } from '../busyKeyDownOf';
 import { ICON_SIZE } from '../iconSize';
 
 export type GhostActionButtonProps = {
@@ -47,8 +49,10 @@ export const GhostActionButton = ({
         aria-label={ariaLabel}
         aria-pressed={pressed}
         aria-busy={isBusy ? true : undefined}
-        disabled={disabled || isBusy}
-        onClick={onClick}
+        aria-disabled={isBusy ? true : undefined}
+        disabled={disabled}
+        onClick={busyClickOf({ isBusy, onClick })}
+        onKeyDown={busyKeyDownOf({ isBusy, onKeyDown: undefined })}
         className={cn(
           'inline-flex min-h-7 items-center gap-1 rounded-full px-2 text-meta font-semibold transition-colors',
           FOCUS_RING,
@@ -57,13 +61,10 @@ export const GhostActionButton = ({
             ? 'text-muted-foreground hover:bg-hover hover:text-foreground'
             : cn(tint.text, tint.hoverBg),
           highlighted && cn(tint.bg, tint.text),
+          isBusy && BUSY,
         )}
       >
-        {isBusy ? (
-          <StatusDot tone="neutral" size="sm" pulsing className="bg-current" />
-        ) : (
-          <Icon size={ICON_SIZE.control} aria-hidden />
-        )}
+        <Icon size={ICON_SIZE.control} aria-hidden />
         {labelContent}
       </button>
     </OptionalTooltip>

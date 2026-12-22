@@ -137,7 +137,8 @@ native `<select>`: the WebKit menu ignores theme, density and keyboard.
   filled on starred rows and shown on the others only on the cursor row.
   Clicking it never picks the row, and ⌘S (Ctrl+S off macOS) toggles the
   cursor row from the keyboard, since Tab closes the list. `isBusy` disables
-  both while the caller saves.
+  both while the caller saves. The `Listbox` prop `isBusy` draws the busy ring on
+  the trigger and keeps the list closed while the caller works.
 - **Empty copy**: `emptyLabel` and `noMatchLabel` replace the default "No
   {noun}s yet" and "No {noun} matches" sentences when the list has its own
   words ("No sessions match").

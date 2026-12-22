@@ -1,6 +1,8 @@
 import type { IconGlyph } from '../icons';
 import { cn } from '../cn';
 import { FOCUS_RING } from '../focusRing';
+import { BUSY } from '../busyStyle';
+import { busyKeyDownOf } from '../busyKeyDownOf';
 import { DISABLED } from '../disabledStyle';
 import { ICON_SIZE } from '../iconSize';
 import { tintClasses, type Tone } from '../tint';
@@ -33,7 +35,6 @@ export const CardAction = ({
   isBusy = false,
   onClick,
 }: CardActionProps) => {
-  const isOff = disabled || isBusy;
   return (
     <Tooltip
       content={tooltip ?? label}
@@ -47,26 +48,28 @@ export const CardAction = ({
         aria-expanded={expanded}
         data-highlighted={highlighted ? '' : undefined}
         aria-busy={isBusy ? true : undefined}
-        disabled={isOff}
+        aria-disabled={isBusy ? true : undefined}
+        disabled={disabled}
         onClick={(event) => {
           event.stopPropagation();
+          if (isBusy) {
+            return;
+          }
           onClick();
         }}
+        onKeyDown={busyKeyDownOf({ isBusy, onKeyDown: undefined })}
         className={cn(
           'inline-flex size-full shrink-0 items-center justify-center rounded-md font-medium text-muted-foreground transition-[background-color,color,opacity] focus-visible:opacity-100',
           FOCUS_RING,
           size === 'compact' ? 'text-chip' : 'text-meta',
           tintClasses(tone).hoverBgSoft,
           tintClasses(tone).hoverText,
-          isOff && cn(DISABLED, 'hover:bg-transparent hover:text-disabled-foreground'),
+          disabled && cn(DISABLED, 'hover:bg-transparent hover:text-disabled-foreground'),
+          isBusy && BUSY,
           highlighted && cn(tintClasses(tone).bgSoft, tintClasses(tone).text),
         )}
       >
-        <Icon
-          size={size === 'compact' ? ICON_SIZE.row : ICON_SIZE.control}
-          aria-hidden
-          className={cn(isBusy && 'motion-safe:animate-soft-pulse')}
-        />
+        <Icon size={size === 'compact' ? ICON_SIZE.row : ICON_SIZE.control} aria-hidden />
       </button>
     </Tooltip>
   );

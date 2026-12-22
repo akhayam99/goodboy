@@ -33,7 +33,9 @@ describe('IconButton', () => {
 
     const button = getByRole('button', { name: 'Refresh session' });
     expect(button.getAttribute('aria-busy')).toBe('true');
-    expect(button.hasAttribute('disabled')).toBe(true);
+    expect(button.hasAttribute('disabled')).toBe(false);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.classList.contains('spin-border')).toBe(true);
   });
 
   it('keeps the icon at its size and out of flex shrink inside a fixed small button', () => {

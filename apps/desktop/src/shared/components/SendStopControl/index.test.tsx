@@ -77,7 +77,7 @@ describe('SendStopControl', () => {
     const button = screen.getByRole('button', { name: NAMES.stopping });
     fireEvent.click(button);
 
-    expect(button.hasAttribute('disabled')).toBe(true);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
     expect(button.getAttribute('aria-busy')).toBe('true');
     expect(screen.queryByRole('button', { name: NAMES.stop })).toBeNull();
     expect(onStop).not.toHaveBeenCalled();

@@ -888,7 +888,7 @@ describe('BranchHeader push feedback', () => {
 
     const busy = await screen.findByRole('button', { name: 'Pushing…' });
     expect(busy.getAttribute('aria-busy')).toBe('true');
-    expect(busy.hasAttribute('disabled')).toBe(true);
+    expect(busy.getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(busy);
     expect(pushBranch).toHaveBeenCalledTimes(1);
 

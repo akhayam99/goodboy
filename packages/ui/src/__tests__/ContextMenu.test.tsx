@@ -133,6 +133,19 @@ describe('ContextMenu', () => {
     expect(spies.remove).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the confirm open and shows the error when the row throws', async () => {
+    const { spies, onClose } = renderMenu();
+    spies.remove.mockRejectedValueOnce(new Error('Harborline export is still running'));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Delete/ }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    });
+
+    expect((await screen.findByRole('alert')).textContent).toContain('still running');
+    expect(screen.queryByText('Delete session?')).not.toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('lets a confirm pick one option and runs the row with it', async () => {
     const onSelect = vi.fn<Select>();
     render(

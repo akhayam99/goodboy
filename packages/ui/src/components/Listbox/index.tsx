@@ -41,6 +41,7 @@ type CommonProps<T extends ListboxValue> = {
   readonly testId?: string;
   readonly errorId?: string;
   readonly disabled?: boolean;
+  readonly isBusy?: boolean;
   readonly disabledReason?: string;
   readonly triggerTooltip?: string;
   readonly valueLabel?: ReactNode;
@@ -95,6 +96,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
     testId,
     errorId,
     disabled = false,
+    isBusy = false,
     disabledReason,
     triggerTooltip,
     valueLabel,
@@ -116,7 +118,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
   const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const dropdown = useDropdown({
-    disabled,
+    disabled: disabled || isBusy,
     align,
     width: popupWidth === 'trigger' ? undefined : 'w-max',
     maxWidth: maxPopupWidth,
@@ -248,6 +250,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
       size={size}
       isOpen={isOpen}
       disabled={disabled}
+      isBusy={isBusy}
       isBlock={isBlock}
       id={id}
       testId={testId}

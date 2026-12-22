@@ -144,7 +144,8 @@ export const InlineConfirm = ({
             size="sm"
             data-confirm-action
             onClick={() => void confirm()}
-            disabled={busy || isConfirmDisabled}
+            isBusy={busy}
+            disabled={isConfirmDisabled}
           >
             {confirmLabel}
           </Button>

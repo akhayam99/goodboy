@@ -1940,6 +1940,9 @@ dialog[open]::backdrop {
 .spin-border-primary {
   --spin-border-color: var(--color-primary);
 }
+.spin-border-current {
+  --spin-border-color: currentColor;
+}
 .spin-border-identity-1 {
   --spin-border-color: var(--color-identity-1);
 }

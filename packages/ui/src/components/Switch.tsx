@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
 import { cn } from '../cn';
+import { BUSY } from '../busyStyle';
+import { busyClickOf } from '../busyClickOf';
+import { busyKeyDownOf } from '../busyKeyDownOf';
 import { DISABLED } from '../disabledStyle';
 import { FOCUS_RING } from '../focusRing';
 
@@ -8,6 +11,7 @@ export type SwitchProps = {
   readonly ariaLabel?: string;
   readonly checked: boolean;
   readonly disabled?: boolean;
+  readonly isBusy?: boolean;
   readonly onChange: (next: boolean) => void;
   readonly className?: string;
 };
@@ -17,6 +21,7 @@ export const Switch = ({
   ariaLabel,
   checked,
   disabled,
+  isBusy = false,
   onChange,
   className,
 }: SwitchProps) => {
@@ -27,14 +32,18 @@ export const Switch = ({
       role="switch"
       aria-checked={checked}
       aria-label={ariaLabel}
+      aria-busy={isBusy ? true : undefined}
+      aria-disabled={isBusy ? true : undefined}
       disabled={disabled}
-      onClick={() => onChange(!checked)}
+      onClick={busyClickOf({ isBusy, onClick: () => onChange(!checked) })}
+      onKeyDown={busyKeyDownOf({ isBusy, onKeyDown: undefined })}
       className={cn(
         'inline-flex min-h-6 items-center gap-2 rounded-full px-2 py-1 text-meta transition-colors',
         FOCUS_RING,
         checked ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
         label === undefined && 'px-0',
         isDisabled && cn(DISABLED, 'hover:text-disabled-foreground'),
+        isBusy && BUSY,
         className,
       )}
     >

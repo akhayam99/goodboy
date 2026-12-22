@@ -46,13 +46,14 @@ describe('CardAction', () => {
     expect(button.getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('pulses its glyph and refuses a click while busy', () => {
+  it('rings its edge and refuses a click while busy', () => {
     const onClick = vi.fn();
     render(<CardAction icon={Star} label="Restore" isBusy onClick={onClick} />);
     const button = screen.getByRole('button', { name: 'Restore' });
 
     expect(button.getAttribute('aria-busy')).toBe('true');
-    expect(button.querySelector('svg')?.getAttribute('class')).toContain('animate-soft-pulse');
+    expect(button.classList.contains('spin-border')).toBe(true);
+    expect(button.hasAttribute('disabled')).toBe(false);
     fireEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });
