@@ -15,8 +15,12 @@ type ProjectParams = {
   readonly project: SuggestionProject;
 };
 
-const dirtyCountOf = ({ project }: ProjectParams): number =>
-  project.isClean === false ? Math.max(project.changedCount ?? 1, 1) : 0;
+const dirtyCountOf = ({ project }: ProjectParams): number | null => {
+  if (project.isClean == null) {
+    return null;
+  }
+  return project.isClean ? 0 : Math.max(project.changedCount ?? 1, 1);
+};
 
 const hasNoWorkOfItsOwn = ({ project }: ProjectParams): boolean =>
   project.aheadOfBase === 0 && project.isClean === true;

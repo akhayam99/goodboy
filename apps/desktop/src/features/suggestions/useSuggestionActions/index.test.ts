@@ -297,7 +297,19 @@ describe('useSuggestionActions', () => {
     payload: { targets: [webTarget(patch)] },
   });
 
+  const statusWith = (changed: number) => ({
+    workingTree: {
+      kind: 'known',
+      staged: 0,
+      unstaged: changed,
+      untracked: 0,
+      unmerged: 0,
+      changed,
+    },
+  });
+
   it('runs the rebase in place for one clean branch and opens nothing', async () => {
+    spies.readWorktreeStatus.mockResolvedValueOnce(statusWith(0));
     const actions = actionsFor({ suggestion: rebaseSuggestion({}) });
 
     expect(actions.primary?.label).toBe('Rebase');
@@ -369,6 +381,36 @@ describe('useSuggestionActions', () => {
     expect(spies.setSessionActiveProject).not.toHaveBeenCalled();
   });
 
+  it('opens the branch page instead of rebasing when the last status is unknown', async () => {
+    const actions = actionsFor({ suggestion: rebaseSuggestion({ dirtyCount: null }) });
+
+    expect(actions.primary?.label).toBe('Open rebase');
+    await actions.primary?.run();
+
+    expect(spies.openRewriteHistory).toHaveBeenCalledWith(SESSION_ID, '/tmp/web');
+    expect(spies.rebaseBranch).not.toHaveBeenCalled();
+  });
+
+  it('opens the branch page when the fresh read finds uncommitted changes', async () => {
+    spies.readWorktreeStatus.mockResolvedValueOnce(statusWith(3));
+    const actions = actionsFor({ suggestion: rebaseSuggestion({}) });
+
+    await actions.primary?.run();
+
+    expect(spies.openRewriteHistory).toHaveBeenCalledWith(SESSION_ID, '/tmp/web');
+    expect(spies.rebaseBranch).not.toHaveBeenCalled();
+  });
+
+  it('opens the branch page when the fresh read cannot tell', async () => {
+    spies.readWorktreeStatus.mockResolvedValueOnce(null);
+    const actions = actionsFor({ suggestion: rebaseSuggestion({}) });
+
+    await actions.primary?.run();
+
+    expect(spies.openRewriteHistory).toHaveBeenCalledWith(SESSION_ID, '/tmp/web');
+    expect(spies.rebaseBranch).not.toHaveBeenCalled();
+  });
+
   it('opens the place where you decide when the rebase stopped halfway', async () => {
     const actions = actionsFor({ suggestion: rebaseSuggestion({ conflictCount: 1 }) });
 
@@ -380,6 +422,7 @@ describe('useSuggestionActions', () => {
 
   it('lets a failure of the in-place rebase reach the card', async () => {
     spies.rebaseBranch.mockRejectedValueOnce(new Error('git is locked'));
+    spies.readWorktreeStatus.mockResolvedValueOnce(statusWith(0));
     const actions = actionsFor({ suggestion: rebaseSuggestion({}) });
 
     await expect(actions.primary?.run()).rejects.toThrow('git is locked');

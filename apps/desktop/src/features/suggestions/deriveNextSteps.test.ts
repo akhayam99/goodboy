@@ -409,13 +409,13 @@ describe('deriveNextSteps', () => {
       expect(rebase?.payload.targets.map((target) => target.dirtyCount)).toEqual([0]);
     });
 
-    it('treats a tree it could not read as clean and leaves the guard to the store', () => {
+    it('marks a tree it could not read as unknown, never as clean', () => {
       const rebase = rebaseOf([
         behindProject({ id: 'ledger-core', isClean: null, changedCount: null }),
       ]);
 
       expect(rebase?.detail).toBe('4 behind');
-      expect(rebase?.payload.targets.map((target) => target.dirtyCount)).toEqual([0]);
+      expect(rebase?.payload.targets.map((target) => target.dirtyCount)).toEqual([null]);
     });
 
     it('offers dirty and clean branches in distance order', () => {

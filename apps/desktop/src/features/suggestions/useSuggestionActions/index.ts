@@ -6,7 +6,8 @@ import { EMPTY_ARRAY, useAppStore, agentPlace } from '../../../store';
 import { isMountCompleted } from '../../../store/slices/project-mounts/mountRowModel';
 import { startRebaseTarget } from '../startRebaseTarget';
 import { REBASE_ALL_MIN_BRANCHES } from '../../history/behindBranchesOf';
-import { distanceBehind } from '../../../shared/lib/gitStatus';
+import { distanceBehind, isWorkingTreeClean } from '../../../shared/lib/gitStatus';
+import { readWorktreeStatusNow } from '../../../store/runtime/worktreeStatuses/cache';
 import { usePlanRunToast } from '../../plans/usePlanRun';
 import type { UnsentCommentsConfirm } from '../../plans/unsentCommentsConfirmOf';
 import type { AgentKind } from '../../session/agent-kind';
@@ -195,7 +196,15 @@ export const useSuggestionActions = ({
   };
 
   const startRebase = async ({ target }: StartRebaseParams): Promise<void> => {
-    if (target.dirtyCount > 0 || target.conflictCount !== undefined) {
+    if (target.dirtyCount !== 0 || target.conflictCount !== undefined) {
+      startRebaseTarget({ openRewriteHistory, sessionId, target });
+      return;
+    }
+    const fresh = await readWorktreeStatusNow({
+      worktreePath: target.worktreePath,
+      baseBranch: target.baseBranch,
+    });
+    if (fresh == null || !isWorkingTreeClean({ workingTree: fresh.workingTree })) {
       startRebaseTarget({ openRewriteHistory, sessionId, target });
       return;
     }
