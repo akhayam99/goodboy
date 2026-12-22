@@ -64,16 +64,32 @@ const remindersOf = ({ state }: RemindersParams): ReadonlyArray<string> =>
     .slice(0, MAX_REMINDERS)
     .map((entry) => `Reminder: ${entry.text}`);
 
-const reviewCommentsOf = ({ state, sessionId }: Params): ReadonlyArray<string> =>
-  sessionId === null
-    ? []
-    : threadRowsOf({ state, sessionId })
-        .slice(0, MAX_COMMENTS)
-        .map((row) => {
-          const head = row.commentThread?.head ?? null;
-          const body = row.reviewerNote?.body ?? head?.body ?? row.thread.question ?? '';
-          return `Review comment: ${body}`;
-        });
+const openThreadIdOf = ({ state, sessionId }: Params): string | null => {
+  const open = state.drawer;
+  return open?.kind === 'conversation' && open.sessionId === sessionId
+    ? open.payload.threadId
+    : null;
+};
+
+const reviewCommentsOf = ({ state, sessionId }: Params): ReadonlyArray<string> => {
+  if (sessionId === null) {
+    return [];
+  }
+  const openId = openThreadIdOf({ state, sessionId });
+  const rows = threadRowsOf({ state, sessionId });
+  return [
+    ...rows.filter((row) => row.thread.threadId === openId),
+    ...rows.filter((row) => row.thread.threadId !== openId),
+  ]
+    .slice(0, MAX_COMMENTS)
+    .map((row) => {
+      const head = row.commentThread?.head ?? null;
+      const body = row.reviewerNote?.body ?? head?.body ?? row.thread.question ?? '';
+      return row.thread.threadId === openId
+        ? `Review comment open now: ${body}`
+        : `Review comment: ${body}`;
+    });
+};
 
 export const voiceScreenOf = ({ state, sessionId }: Params): VoiceScreen => ({
   place: railPlaceOf({ place: selectColumnPlace({ state }) }),

@@ -63,7 +63,7 @@ A short phrase Goodboy knows, such as "open the calendar", runs at once with no 
 - A guessed plan that starts with merge, push, delete, send, allow or approve but holds no step that asks first is dropped, and the line says no command matches.
 
 - The model can look before it acts. It reads your sessions, a pull request and its checks, the board, your tasks, the calendar and your settings, then plans or answers. It stops after four rounds or eight reads and actions, and says so. Goodboy keeps the model ready in the background, so a phrase that needs it starts answering sooner. A step can wait on an earlier one: if the rebase works, push.
-- The model gets your words, their language, the command list, the page you are on and the names of the sessions and agents on screen. It never gets the sound, your code or what a chat says.
+- The model gets your words, their language, the command list, the page you are on, the names of the sessions and agents on screen and the first line of up to three review comments. It knows which comment you have open. It never gets the sound, your code or what a chat says.
 - It names things the way you said them. Goodboy finds what they mean, and asks when a name fits more than one thing.
 - When it cannot tell which command you meant, a short question shows under your phrase. When nothing fits, the line says no command matches and shows the two nearest commands, each with a phrase that works, and **Ask in chat**. Pick one to run it.
 - To explain a red check, a terminal, a transcript, a page or a diff, Goodboy reads its last lines. That text goes only to your voice provider.

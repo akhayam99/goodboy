@@ -75,6 +75,14 @@ describe('the tool shortlist', () => {
     expect(listOf({ said })).toContain(expected);
   });
 
+  it.each([
+    'approva la bozza suggerita',
+    'accetta il testo suggerito per il commento',
+    'approva la bozza di risposta al commento',
+  ])('ranks the accept tool first for "%s"', (said) => {
+    expect(listOf({ said, isSessionOpen: true })[0]).toBe('reviewComment.accept');
+  });
+
   it('lists the tool of each part of a sentence with two actions', () => {
     const listed = listOf({ said: 'mergia la PR dei webhook e archivia la sessione' });
 

@@ -51,6 +51,26 @@ describe('the fast lane patterns', () => {
   });
 });
 
+describe('the synonyms of accepting a suggested reply', () => {
+  it.each([
+    'approva la risposta proposta',
+    'accetta la risposta suggerita',
+    'approva la bozza del commento',
+    'approve the comment draft',
+    'accept the suggested reply',
+  ])('"%s" is one accept step on the open comment', (said) => {
+    expect(firstStepOf({ said })?.commandId).toBe('reviewComment.accept');
+  });
+
+  it.each([
+    ['approva il piano', 'plan.approve'],
+    ['modifica la risposta al commento', 'reviewComment.editReply'],
+    ['tieni la bozza del commento', 'reviewComment.keepDraft'],
+  ])('"%s" keeps its own command', (said, commandId) => {
+    expect(firstStepOf({ said })?.commandId).toBe(commandId);
+  });
+});
+
 describe('one-step phrases of the eval', () => {
   it.each(FAST_CASES)('$id "$said" is a single $commandId step', (item) => {
     const step = firstStepOf({ said: item.said });
