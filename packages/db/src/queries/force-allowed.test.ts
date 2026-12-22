@@ -4,7 +4,7 @@ import type { Database } from '../client';
 import { AUTO_SEED_SESSION, seedAutoSession } from '../test-helpers/auto-seeds';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import {
-  forgetForceAllowedOfSession,
+  forgetForceAllowedStatement,
   isForceAllowedIn,
   parseForceAllowed,
   readForceAllowed,
@@ -95,9 +95,19 @@ describe('the remembered force push answers', () => {
   it('forgets one session and keeps the others', async () => {
     await remember(anEntry());
     await remember(anEntry({ sessionId: OTHER_SESSION }));
-    await forgetForceAllowedOfSession({ db, sessionId: AUTO_SEED_SESSION });
+    const forget = forgetForceAllowedStatement({ sessionId: AUTO_SEED_SESSION });
+    await db.execute(forget.sql, forget.params);
 
     expect(await entries()).toEqual([anEntry({ sessionId: OTHER_SESSION })]);
+  });
+
+  it('leaves a damaged value alone and still archives', async () => {
+    await setWorkspaceValue({ db, workspaceId: WORKSPACE, key: 'push.forceAllowed', value: '{' });
+    await archiveSession(db, AUTO_SEED_SESSION);
+
+    expect(await getWorkspaceValue({ db, workspaceId: WORKSPACE, key: 'push.forceAllowed' })).toBe(
+      '{',
+    );
   });
 
   it('goes away with an archived session', async () => {

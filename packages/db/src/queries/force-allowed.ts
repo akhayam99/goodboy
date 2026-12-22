@@ -1,6 +1,6 @@
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
-import type { Database } from '../client';
+import type { Database, PlainStatement } from '../client';
 import { isJsonArray, parseJsonColumn } from '../shared/parseJsonColumn';
 import {
   getWorkspaceValue,
@@ -48,7 +48,6 @@ type RememberParams = ReadParams & {
 };
 
 type ForgetParams = {
-  readonly db: Database;
   readonly sessionId: SessionId;
 };
 
@@ -62,10 +61,6 @@ type ChangeParams = ReadParams & {
 
 type TriesParams = ChangeParams & {
   readonly tries: number;
-};
-
-type SessionWorkspaceRow = {
-  readonly workspace_id: WorkspaceId;
 };
 
 type ValueParams = {
@@ -168,26 +163,16 @@ export const rememberForceAllowed = async ({
   return true;
 };
 
-export const forgetForceAllowedOfSession = async ({
-  db,
-  sessionId,
-}: ForgetParams): Promise<void> => {
-  const rows = await db.select<SessionWorkspaceRow>(
-    'SELECT workspace_id FROM sessions WHERE id = ?',
-    [sessionId],
-  );
-  const workspaceId = rows[0]?.workspace_id;
-  if (workspaceId === undefined) {
-    return;
-  }
-  const entries = await readForceAllowed({ db, workspaceId });
-  if (!entries.some((entry) => entry.sessionId === sessionId)) {
-    return;
-  }
-  await writeChange({
-    tries: WRITE_TRIES,
-    db,
-    workspaceId,
-    change: ({ entries: known }) => known.filter((entry) => entry.sessionId !== sessionId),
-  });
-};
+export const forgetForceAllowedStatement = ({ sessionId }: ForgetParams): PlainStatement => ({
+  sql: `UPDATE workspace_values
+        SET value = (
+          SELECT json_group_array(json(entry.value))
+          FROM json_each(workspace_values.value) AS entry
+          WHERE entry.value ->> '$.sessionId' IS NOT ?
+        )
+        WHERE key = ?
+          AND workspace_id = (SELECT workspace_id FROM sessions WHERE id = ?)
+          AND CASE WHEN json_valid(value) THEN json_type(value) = 'array' ELSE 0 END
+          AND instr(value, ?) > 0`,
+  params: [sessionId, FORCE_ALLOWED_KEY, sessionId, sessionId],
+});
