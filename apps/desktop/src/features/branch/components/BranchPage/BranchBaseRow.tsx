@@ -5,7 +5,18 @@ import { RebaseOntoRow } from '../RebaseOntoRow';
 
 type Props = {
   readonly sessionId: SessionId;
-  readonly controls: BranchControls;
+  readonly controls: Pick<
+    BranchControls,
+    | 'isChangingBase'
+    | 'isChoosingRebaseBase'
+    | 'projectId'
+    | 'projectRoot'
+    | 'projectBaseBranch'
+    | 'mountId'
+    | 'mountRepoRoot'
+    | 'closeChangingBase'
+    | 'closeChoosingRebaseBase'
+  >;
   readonly ownBranch: string;
 };
 

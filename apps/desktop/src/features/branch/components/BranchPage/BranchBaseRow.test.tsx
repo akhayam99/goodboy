@@ -16,6 +16,7 @@ vi.mock('../../../worktree/worktree', async () => {
   };
 });
 
+import type { ComponentProps } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { brandId, type MountId, type SessionId } from '@goodboy/types';
@@ -26,7 +27,6 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import type { BranchControls } from '../../hooks/useBranchControls';
 import { BranchBaseRow } from './BranchBaseRow';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-ledger-export' });
@@ -46,19 +46,23 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
+type ControlsOf = ComponentProps<typeof BranchBaseRow>['controls'];
+
 type ControlsParams = {
   readonly mountId: MountId;
 };
 
-const controlsOf = ({ mountId }: ControlsParams): BranchControls =>
-  ({
-    isChangingBase: false,
-    isChoosingRebaseBase: true,
-    projectId: null,
-    mountId,
-    mountRepoRoot: '/repos/payments-api',
-    closeChoosingRebaseBase: vi.fn(),
-  }) as unknown as BranchControls;
+const controlsOf = ({ mountId }: ControlsParams): ControlsOf => ({
+  isChangingBase: false,
+  isChoosingRebaseBase: true,
+  projectId: null,
+  projectRoot: '',
+  projectBaseBranch: null,
+  mountId,
+  mountRepoRoot: '/repos/payments-api',
+  closeChangingBase: vi.fn(),
+  closeChoosingRebaseBase: vi.fn(),
+});
 
 describe('BranchBaseRow', () => {
   it('drops the chosen base and its confirmation when the target mount changes', async () => {

@@ -29,7 +29,7 @@ vi.mock('../useSuggestionActions', () => ({
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { brandId, type MountId, type SessionId } from '@goodboy/types';
-import { aSession } from '@goodboy/types/testing';
+import { aSession, nextProjectId } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -57,14 +57,31 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-const rebaseSuggestion = {
+const rebaseSuggestion: SessionSuggestion = {
   id: 'rebase-1',
   kind: 'rebase-project',
+  priority: 1,
+  title: 'Rebase payments-api',
+  sessionId: SESSION_ID,
+  band: 1,
   fingerprint: 'rebase-1',
+  targetKey: null,
   payload: {
-    targets: [{ mountId: MOUNT_ID, worktreePath: '/w/payments', dirtyCount: 0 }],
+    targets: [
+      {
+        id: 'target-1',
+        mountId: MOUNT_ID,
+        projectId: nextProjectId(),
+        projectName: 'payments-api',
+        branch: 'feat/export',
+        worktreePath: '/w/payments',
+        baseBranch: 'main',
+        behind: 2,
+        dirtyCount: 0,
+      },
+    ],
   },
-} as unknown as SessionSuggestion;
+};
 
 const runnerOf = () =>
   renderHook(() =>
