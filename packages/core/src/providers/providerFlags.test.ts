@@ -99,6 +99,14 @@ describe('PROVIDER_FLAGS', () => {
     ]);
   });
 
+  it('reads the model list as the account list on cursor, gemini and opencode only', () => {
+    expect(idsWhere((id) => providerFlags({ id }).hasAccountModelList)).toEqual([
+      'cursor',
+      'gemini',
+      'opencode',
+    ]);
+  });
+
   it('follows Allow and Deny rules for anthropic only', () => {
     expect(idsWhere((id) => providerFlags({ id }).canFollowRules)).toEqual(['anthropic']);
   });

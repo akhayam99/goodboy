@@ -17,6 +17,7 @@ import {
   appScrollIntoView,
 } from '@goodboy/ui';
 import { PickerChip } from '../../../../../../shared/components/RoutingPicker/PickerChip';
+import { useAppStore } from '../../../../../../store';
 import { useHiddenModels, useSaveHiddenModels } from '../../../../hooks/useHiddenModels';
 import { HIDDEN_MODELS_LINE } from './constants';
 
@@ -65,6 +66,9 @@ export const ModelsGroup = ({ providerId, isFocused }: Props) => {
   const hidden = useHiddenModels();
   const saveHidden = useSaveHiddenModels();
   const sectionRef = useRef<HTMLDivElement | null>(null);
+  const unknownCount = useAppStore(
+    (state) => state.listedModels.find((entry) => entry.providerId === providerId)?.ids.length ?? 0,
+  );
   const families = familiesOf({ providerId });
   const total = MODEL_CATALOGS[providerId].length;
   const shown = visibleModelCount({ provider: providerId, hidden });
@@ -155,6 +159,13 @@ export const ModelsGroup = ({ providerId, isFocused }: Props) => {
             </div>
           );
         })}
+        {unknownCount > 0 ? (
+          <div className={cn(BAND_ROW_CLASS, 'text-meta text-faint-foreground')}>
+            {unknownCount === 1
+              ? '1 model this CLI lists is not in the Goodboy catalog yet'
+              : `${unknownCount} models this CLI lists are not in the Goodboy catalog yet`}
+          </div>
+        ) : null}
       </Band>
     </div>
   );

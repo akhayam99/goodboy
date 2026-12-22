@@ -16,7 +16,7 @@ type LabelParams = {
 const presentationOf = ({ label }: LabelParams): ModelPresentation => ({
   family: 'other',
   group: label,
-  version: '',
+  version: 'Listed',
   order: 0,
   costTier: 'cheap',
 });

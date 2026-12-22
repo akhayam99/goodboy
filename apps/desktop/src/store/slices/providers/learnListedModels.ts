@@ -1,11 +1,19 @@
-import { catalogModelForId, MODEL_CATALOGS } from '@goodboy/core/providers';
-import type { ModelKey, ProviderId } from '@goodboy/types';
+import {
+  catalogModelForId,
+  MODEL_CATALOGS,
+  providerFlags,
+  unknownListedIds,
+} from '@goodboy/core/providers';
+import type { CatalogModel, ModelKey, ProviderId } from '@goodboy/types';
 import { isSameUnavailableModel } from './isSameUnavailableModel';
+import type { ListedModels as ListedModelsEntry } from './listedModelsSetting';
+import type { ListedModelsWrite } from './listedModelsWriter';
 import type { UnavailableModel } from './unavailableModelsSetting';
 import type { UnavailableModelsWrite } from './unavailableModelsWriter';
 
 type Params = {
   readonly write: UnavailableModelsWrite;
+  readonly writeListed: ListedModelsWrite;
 };
 
 type ListedModels = {
@@ -26,11 +34,19 @@ const listedKeysOf = ({ providerId, listed }: KeysParams): ReadonlySet<ModelKey>
   new Set(
     listed.flatMap((modelId) => {
       const model = catalogModelForId({ provider: providerId, modelId });
-      return model === null ? [] : [model.key];
+      return model === null || model.isRuntime === true ? [] : [model.key];
     }),
   );
 
-export const learnListedModels = ({ write }: Params) => {
+type KeptParams = {
+  readonly entry: ListedModelsEntry;
+  readonly providerId: ProviderId;
+};
+
+const isOtherProvider = ({ entry, providerId }: KeptParams): boolean =>
+  entry.providerId !== providerId;
+
+export const learnListedModels = ({ write, writeListed }: Params) => {
   return async ({
     providerId,
     accountId,
@@ -42,12 +58,26 @@ export const learnListedModels = ({ write }: Params) => {
     if (accountId === '' || listedKeys.size === 0) {
       return;
     }
-    const unlisted = MODEL_CATALOGS[providerId]
+    const curated: ReadonlyArray<CatalogModel> = MODEL_CATALOGS[providerId];
+    const unlisted = curated
+      .filter((model) => model.isRuntime !== true)
       .map((model) => model.key)
       .filter((modelKey) => !listedKeys.has(modelKey));
     const unlistedKeys = new Set(unlisted);
     const isStillRefused = ({ entry }: EntryParams): boolean =>
       entry.source === 'refused' && (entry.plan === null || plan === null || entry.plan === plan);
+    const unknown = [...new Set(unknownListedIds({ providerId, listed }))];
+    await writeListed({
+      change: ({ current }) => {
+        const others = current.filter((entry) => isOtherProvider({ entry, providerId }));
+        return unknown.length === 0
+          ? others
+          : [...others, { providerId, accountId, ids: unknown, checkedAt }];
+      },
+    });
+    if (!providerFlags({ id: providerId }).hasAccountModelList) {
+      return;
+    }
     await write({
       change: ({ current }) => {
         const kept = current.filter(

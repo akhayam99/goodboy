@@ -10,6 +10,7 @@ import { INITIAL_LIFECYCLE_MAP, INITIAL_CONNECT_MAP } from './types';
 import type { ProviderId } from '@goodboy/types';
 import type { CliRequirement, ProviderAvailability } from '@goodboy/core/providers';
 import type { ProviderCooldowns } from '../../../features/providers/routing';
+import type { ListedModels } from './listedModelsSetting';
 import type { UnavailableModel } from './unavailableModelsSetting';
 import { customProvidersInitialState, type CustomProvidersState } from '../customProviders/state';
 import { acpAgentsInitialState, type AcpAgentsState } from '../acpAgents/state';
@@ -30,6 +31,7 @@ export type ProvidersState = CustomProvidersState &
     readonly providerConnect: ProviderConnectMap;
     readonly cliRequirements: ReadonlyArray<CliRequirement>;
     readonly unavailableModels: ReadonlyArray<UnavailableModel>;
+    readonly listedModels: ReadonlyArray<ListedModels>;
     readonly providerCooldowns: ProviderCooldowns;
     readonly helperProviderFailures: ProviderCooldowns;
   };
@@ -62,6 +64,7 @@ export const providersInitialState: ProvidersState = {
   providerConnect: INITIAL_CONNECT_MAP,
   cliRequirements: [],
   unavailableModels: [],
+  listedModels: [],
   providerCooldowns: {},
   helperProviderFailures: {},
 };

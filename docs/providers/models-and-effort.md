@@ -354,13 +354,37 @@ account`
   real error subtype, then `result` (`aux-output.ts`), so the user sees the
   provider's reason and never the word `success`
 
-Cursor is the one CLI that lists the account's models. **Test connection**
+Four CLIs list models and one prints its list in help text. **Test connection**
 (`provider_test_connection`, `test_connection.rs`) returns the ids of
-`cursor-agent models`, and `learnListedModels` marks every Cursor catalog model
-the list lacks as `unlisted` for that account, replacing the earlier list. An
-empty list, a list with no id the catalog knows, more than 1,024 ids or an
-answer that arrives after the account changed changes nothing. No other provider
-gets a list command or a paid probe turn.
+`cursor-agent models`, `agy models`, `opencode models` (only `opencode/` ids) and
+the `model` block of `copilot help config`. `learnListedModels` marks every
+catalog model the list lacks as `unlisted` for that account, replacing the
+earlier list. Only Cursor, Gemini and opencode do (flag `hasAccountModelList`):
+`copilot help config` names the models of the installed CLI, not of the account,
+so a Copilot list only feeds the unknown ids and an old CLI is held back by
+`minCliVersion` as before. An empty list, a list with no id the catalog knows, more than 1,024
+ids or an answer that arrives after the account or plan changed changes nothing.
+No provider gets a paid probe turn. The `agy models` parser expects the same
+`Available models` listing as Cursor and fails safe on any other text, because no
+`agy` was available to record its real output.
+
+### Listed models
+
+An id the list prints and the catalog does not know is kept, not dropped
+(`unknownListedIds`, `listedModels` state, setting `provider.listedModels`, one
+entry per provider and account). The provider page says so in one line under
+Models and nothing else.
+
+- Cursor and opencode turn the kept ids into selectable rows at runtime
+  (`live/liveCatalog.ts`). On opencode only a free id (`opencode/<name>-free`)
+  does. The row is light, has a 128k window as a floor, no effort levels, no price
+  (`getProviderModelPrice` answers `null`, so spend reads "not measured"), and
+  the label is the id, capitalized. It is `isRuntime`, so it never enters a weight
+  ranking, Auto or the Lead pool until a curated row replaces it
+- More than 64 unknown ids count as an unparsed list and keep none
+- The entry ends when the signed-in account differs from the one that listed
+  it (`forgetListedModels`), or when a later list no longer names the ids. A
+  saved pick of a runtime row that has gone resolves like any unknown id
 
 - `unavailableModelsWriter` writes the setting one change at a time. Boot reads
   it, dropping keys the catalog no longer has and entries without `checkedAt`

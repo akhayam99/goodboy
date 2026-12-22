@@ -58,6 +58,13 @@ names is replaced by an allowed model (the decision says `hidden`).
 The group's rule line reads _Hidden models are not used by agents or the
 orchestrator, except where a task setting names one._
 
+When a **Check again** found models the CLI lists and the catalog lacks, one quiet
+line at the end of the group counts them (_3 models this CLI lists are not in the
+Goodboy catalog yet_). It has nothing to click. On Cursor and for opencode's free
+models those ids are already rows, labeled Listed, and the line stays until a
+curated row replaces them
+([models-and-effort.md](models-and-effort.md#listed-models)).
+
 - The header shows `Showing 6 of 11` and **Show all**, and counts this
   workspace's pins on the provider (`ProviderPage/ModelsGroup/PinnedCount`)
 - Each family has a switch, then one chip per version. Older versions start
@@ -133,16 +140,18 @@ on its own, see [sign-in-checks.md](sign-in-checks.md#availability).
 
 ## Check again and History
 
-**Check again** refreshes the providers and, on Claude, Codex and Cursor, makes a
-real account call with a 15-second deadline. The row shows the elapsed time, or
+**Check again** refreshes the providers and, on Claude, Codex, Cursor, Gemini,
+Copilot and opencode, makes a real call with a 15-second deadline: an account
+call on the first three, the CLI's model list on the other three. The row shows the elapsed time, or
 the error's first line with **Sign in again**. A refusal counts once in the
 breaker; a pass confirms the account.
 
 The command is `provider_test_connection` (`src-tauri/src/providers/test_connection.rs`).
 It answers with a typed outcome (`answered`, `timed_out` with its seconds, `empty`,
 `unsupported`, `refused` with the CLI's text) and never a sentence, so the row
-names the deadline the command used. On Cursor it also returns the model ids the
-account lists, which mark the others as not on the account
+names the deadline the command used. On Cursor, Gemini, Copilot and opencode it
+also returns the model ids the CLI lists, which mark the others as not on the
+account and keep the unknown ones
 ([models-and-effort.md](models-and-effort.md#models-an-account-cannot-use)).
 
 **History** opens a panel under Account with the newest 20 changes since launch,

@@ -26,7 +26,7 @@ export { PROVIDER_CONNECT_CAPABILITIES } from './provider-connect';
 export { DEFAULT_SESSION_PROVIDER_PREFERENCE } from './provider-preference';
 
 export { setCustomProviders } from './custom/customCatalog';
-export { setLiveModels } from './live/liveCatalog';
+export { MAX_LIVE_MODELS, setLiveModels } from './live/liveCatalog';
 export { unknownListedIds } from './live/unknownListedIds';
 export { customRunOf, type CustomRun } from './custom/customRun';
 export { checkCustomBaseUrl, type CustomBaseUrlCheck } from './custom/customBaseUrl';
