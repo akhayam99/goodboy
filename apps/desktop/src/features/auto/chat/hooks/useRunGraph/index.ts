@@ -16,6 +16,7 @@ import { agentEventsOf } from '../../../graph/agentEventsOf';
 import type { RunGraphModel } from '../../../graph/runGraphTypes';
 import { runGraphOf } from '../../../graph/runGraphOf';
 import { descendantAgentsOf } from '../../../../session/descendantAgentsOf';
+import { useEndedRunIds } from '../../../../../shared/hooks/useEndedRunIds';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -66,6 +67,7 @@ export const useRunGraph = ({ sessionId, rootAgentId, view }: Params): RunGraphM
       return turns;
     }),
   );
+  const endedAgentIds = useEndedRunIds({ sessionId });
   const openQuestionsByAgentId = useMemo(() => openQuestionsByAgentOf({ questions }), [questions]);
   const spendByAgentId = useMemo(
     () => agentSpendById({ records: telemetry, agents, agentRunHistory }),
@@ -81,7 +83,8 @@ export const useRunGraph = ({ sessionId, rootAgentId, view }: Params): RunGraphM
       turnByAgentId,
       openQuestionsByAgentId,
       spendByAgentId,
+      endedAgentIds,
     });
     return { graph, events: agentEventsOf({ view, graph }) };
-  }, [descendants, openQuestionsByAgentId, spendByAgentId, turnByAgentId, view]);
+  }, [descendants, endedAgentIds, openQuestionsByAgentId, spendByAgentId, turnByAgentId, view]);
 };

@@ -25,6 +25,7 @@ import { LEVEL_REACH } from '../../../../shared/utils/levelReach';
 import { useMergeReachSetting } from '../../../../shared/hooks/useMergeReachSetting';
 import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
 import { startSettingItemsOf } from './startSettingItemsOf';
+import { useStartHintAsk } from './useStartHintAsk';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -118,7 +119,9 @@ export const NewSessionStartForm = ({
 
   const reach = LEVEL_REACH[useMergeReachSetting({ workspaceId })];
   const pullRequestFrom = usePullRequestFromSetting({ workspaceId });
+  const hintAsk = useStartHintAsk({ workspaceId, picked: draft.guidance, offer });
   const settings = startSettingItemsOf({
+    isGuidanceShown: hintAsk.isShown,
     reach,
     pullRequestFrom,
     kind,
@@ -151,7 +154,7 @@ export const NewSessionStartForm = ({
 
   return (
     <StartForm
-      offer={offer}
+      offer={hintAsk.offer}
       model={<RunWeightChip workspaceId={workspaceId} model={model} isDisabled={isDisabled} />}
       hint={hint}
       isRouteHint={isRouteHint}

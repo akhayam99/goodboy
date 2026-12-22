@@ -194,7 +194,7 @@ describe('the Lead page head', () => {
     }
     within(page).getByRole('heading', { name: 'Release checks for payments-api' });
     within(page).getByRole('img', { name: 'Lead' });
-    within(page).getByRole('img', { name: 'Idle' });
+    within(page).getByRole('img', { name: 'Done' });
     within(head).getByRole('button', { name: /^Spent \$/ });
     within(page).getByRole('button', { name: 'More agent actions' });
     const crumbs = [...container.querySelectorAll<HTMLElement>('[data-session-crumbs]')];

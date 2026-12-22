@@ -1264,7 +1264,7 @@ card and `before:-inset-x-3` for a row. It never bleeds with a margin, because
 
 How the numbers were chosen. The session Overview column was read from its
 classes: the page body sits on the 24 inset, a `SectionHeader` starts at the
-column edge, and a card (`OVERVIEW_CARD_SURFACE`, `p-4`) fills from the column
+column edge, and a card (`p-4`) fills from the column
 edge, so its text starts 16 in. The heading and the card text are on two x
 today, which this table removes. No browser was available to measure the demo
 scene, and jsdom has no layout, so no test measures pixels. Re-measure the
@@ -1328,9 +1328,10 @@ between containers.
   over the page both add `shadow-xl`.
 - A floating panel is never modal: no veil, the page stays live, and the rail
   stays visible.
-- A panel opening or closing eases its own width (`duration-200 ease-enter`,
-  `motion-safe`), and the page content eases to its new width in
-  `DURATION_BASE_MS` beside it. `prefers-reduced-motion` turns both off.
+- A panel opening or closing eases its own width through `useLayoutMotion` (the same
+  motion as every committed layout change, `DURATION_BASE_MS`, `ease-enter`), and the
+  page follows the column. No class carries a width or height transition for it.
+  `prefers-reduced-motion` plays none.
 
 The numbers and the thresholds are in
 [docs/styling.md](../../docs/styling.md#the-window-grid).
@@ -1708,7 +1709,10 @@ appeared stays at least 160 ms (`SKELETON_HOLD_MS`), and it fades out over
 120 ms (`SKELETON_FADE_MS`) from the moment the data is there and the hold is
 met. The rule applies to the first mount per key: a mount that already has
 data shows content at once, and a refresh never brings a skeleton back.
-Reduced motion swaps in place at the same times.
+Reduced motion swaps in place at the same times. `ActionSlotSkeleton` follows the
+same gate for a button that is not known yet: it holds the height of the button
+`size` and one of two widths (one word, two words) from the first frame, so the row
+does not move when the button lands, and draws the bar after the 150 ms.
 
 **Three durations, two curves, two springs.** Every transition and animation takes one of
 `--duration-quick` (120ms: a popover, a fade, anything that leaves),

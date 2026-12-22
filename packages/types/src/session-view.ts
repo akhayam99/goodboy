@@ -51,6 +51,7 @@ export type SessionStageInfo = Readonly<{
   attentionSince?: number | null;
   prState: PullRequestStateKind | null;
   isRunning?: boolean;
+  runningCount?: number;
   otherReasons?: ReadonlyArray<SessionAttentionReason>;
   openQuestionCount?: number;
   fixNeedsYouCount?: number;

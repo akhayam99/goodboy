@@ -42,12 +42,15 @@ that was never read has no move at all: see Waiting for the read.
 ### Waiting for the read
 
 A move that depends on remote facts waits for the read; a skeleton holds its
-place; a failed read offers a retry, never guessed moves. `useMountReads`
+place; a failed first read offers a retry, never guessed moves, and a failed
+later read leaves the cards as they were. `useMountReads`
 gives each repo mount one of three states from `mountReadOf`: reading, read or
 failed. A mount is read when its git push state and its pull request read
 (GitHub, GitLab or Bitbucket) both landed, or, for a GitHub mount only, when GitHub is not connected, or
 when it has no remote, which is a definitive answer and never a failure. It is
-failed when either read errored, even after an earlier success, or did not finish within six seconds, counted per mount. While a
+failed when a read errored or did not finish within six seconds, counted per mount, and only when that mount
+was never read: a pull request read that landed once stays the last known state while a newer read runs or
+fails, and its moves keep their age through **Checked 12m ago** and **Recheck**. While a
 mount is reading or failed, `deriveNextSteps` drops every move built from its
 pull request, push, merged or checks facts (push, open PR, fix checks, rerun
 check, run failing test, next script, rebase, cleanup, unmount, retry, review).
@@ -58,6 +61,11 @@ and the git status and shows the skeleton again until they answer. The branch
 board draws the same skeleton or a "Couldn't read the branch" line where it
 would have drawn a state word, and never a "No pull request" guessed from a
 read that has not landed.
+
+The menu of a mount is looser than Next. Its Push, Rebase, Open changes and Edit
+commits stay drawn when only the pull request read failed or ran past the six
+seconds, since git alone decides them; Create PR and Delete branch stay hidden until
+the host answers. See [Context menus](../navigation/context-menus.md).
 
 The Not now and demotion outcomes are not a slow fact. They are read with the
 entry of the session (`sessionNextStepOutcomes`, `sessionDismissedNextSteps`),

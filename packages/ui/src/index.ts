@@ -387,6 +387,7 @@ export { Meter, type MeterProps, type MeterSize } from './components/Meter';
 export { DecodingText } from './components/DecodingText';
 export { METER_TRACK } from './meterTrack';
 export { SelectableRow, type SelectableRowProps } from './components/SelectableRow';
+export { ActionSlotSkeleton } from './components/ActionSlotSkeleton';
 export { Skeleton } from './components/Skeleton';
 export { SkeletonText } from './components/SkeletonText';
 export { SkeletonRow } from './components/SkeletonRow';

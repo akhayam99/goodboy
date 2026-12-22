@@ -1,5 +1,10 @@
 export type FactRead = 'reading' | 'read' | 'failed';
 
+export type FactReads = {
+  readonly git: FactRead;
+  readonly host: FactRead;
+};
+
 type Params = {
   readonly hasValue: boolean;
   readonly hasError: boolean;

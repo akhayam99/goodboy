@@ -43,7 +43,12 @@ type LineParams = {
 };
 
 const lineOf = ({ scope, sessionId, agent }: LineParams): SessionLine => {
-  const state = agentStateOf({ agent, turn: scope.turnStates[agent.id] });
+  const state = agentStateOf({
+    agent,
+    turn: scope.turnStates[agent.id],
+    view: scope.trees[sessionId]?.find((tree) => tree.tree.rootAgentId === agent.id),
+    isEnded: scope.endedAgentIds?.includes(agent.id) === true,
+  });
   const isLead = isLeadAgentOf({ scope, sessionId, agent });
   const summary = stripControlMarkers(agent.outputSummary ?? '');
   return {
@@ -59,11 +64,20 @@ const lineOf = ({ scope, sessionId, agent }: LineParams): SessionLine => {
 };
 
 type OpenParams = {
+  readonly scope: WorkspaceScope;
+  readonly sessionId: string;
   readonly agent: Agent;
 };
 
-const isOpenAgent = ({ agent }: OpenParams): boolean =>
-  agent.status === 'running' || agent.status === 'blocked';
+const isOpenAgent = ({ scope, sessionId, agent }: OpenParams): boolean => {
+  const state = agentStateOf({
+    agent,
+    turn: scope.turnStates[agent.id],
+    view: scope.trees[sessionId]?.find((tree) => tree.tree.rootAgentId === agent.id),
+    isEnded: scope.endedAgentIds?.includes(agent.id) === true,
+  });
+  return state === 'running' || state === 'waiting';
+};
 
 type RecentParams = {
   readonly left: SessionLine;
@@ -127,7 +141,7 @@ export const sessionFieldsOf = ({ scope, session, now }: Params): SessionFields 
     })),
     needsYou,
     now: agents
-      .filter((agent) => isOpenAgent({ agent }))
+      .filter((agent) => isOpenAgent({ scope, sessionId: session.id, agent }))
       .map((agent) => lineOf({ scope, sessionId: session.id, agent })),
     next: nextLinesOf({ scope, session }),
     projects: (scope.projectNames[session.id] ?? []).map((name) => ({
@@ -141,7 +155,7 @@ export const sessionFieldsOf = ({ scope, session, now }: Params): SessionFields 
       runCount,
     })),
     activity: agents
-      .filter((agent) => !isOpenAgent({ agent }))
+      .filter((agent) => !isOpenAgent({ scope, sessionId: session.id, agent }))
       .map((agent) => lineOf({ scope, sessionId: session.id, agent }))
       .sort((left, right) => byRecent({ left, right }))
       .slice(0, ACTIVITY_LIMIT),

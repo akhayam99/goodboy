@@ -1,19 +1,21 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type {
-  IsoDateTime,
-  MountBranchObservation,
-  MountId,
-  ProjectId,
-  SessionId,
-  SessionMountView,
+import {
+  brandId,
+  type IsoDateTime,
+  type MountBranchObservation,
+  type MountId,
+  type ProjectId,
+  type SessionId,
+  type SessionMountView,
 } from '@goodboy/types';
 import type { SessionProjectMount } from '@goodboy/types';
 import {
   isMountBranchBlocked,
   selectActiveMount,
   selectActiveMountId,
-  selectAlsoOnBranchSessionId,
+  selectAlsoOnBranchProjectIds,
+  selectAlsoOnBranchSessionIds,
   resolveMountBaseBranch,
   selectMountBaseBranch,
   selectMountById,
@@ -220,7 +222,7 @@ describe('routing two mounts of one project', () => {
   });
 });
 
-describe('selectAlsoOnBranchSessionId', () => {
+describe('selectAlsoOnBranchSessionIds', () => {
   const OTHER_SESSION_ID = 'session-2' as SessionId;
 
   const projectMount = ({
@@ -245,6 +247,8 @@ describe('selectAlsoOnBranchSessionId', () => {
     revision: 0,
   });
 
+  const TARGETS = [{ projectId: PROJECT_ID, branch: 'ak/shared' }];
+
   it('finds another session mounted on the same project and branch', () => {
     const state = {
       sessionMounts: {},
@@ -255,13 +259,8 @@ describe('selectAlsoOnBranchSessionId', () => {
     };
 
     expect(
-      selectAlsoOnBranchSessionId({
-        state,
-        sessionId: SESSION_ID,
-        projectId: PROJECT_ID,
-        branch: 'ak/shared',
-      }),
-    ).toBe(OTHER_SESSION_ID);
+      selectAlsoOnBranchSessionIds({ state, sessionId: SESSION_ID, targets: TARGETS }),
+    ).toEqual([OTHER_SESSION_ID]);
   });
 
   it('never reports the session itself as also on the branch', () => {
@@ -273,13 +272,8 @@ describe('selectAlsoOnBranchSessionId', () => {
     };
 
     expect(
-      selectAlsoOnBranchSessionId({
-        state,
-        sessionId: SESSION_ID,
-        projectId: PROJECT_ID,
-        branch: 'ak/shared',
-      }),
-    ).toBeNull();
+      selectAlsoOnBranchSessionIds({ state, sessionId: SESSION_ID, targets: TARGETS }),
+    ).toEqual([]);
   });
 
   it('ignores another session on a different branch of the same project', () => {
@@ -292,13 +286,38 @@ describe('selectAlsoOnBranchSessionId', () => {
     };
 
     expect(
-      selectAlsoOnBranchSessionId({
-        state,
-        sessionId: SESSION_ID,
-        projectId: PROJECT_ID,
-        branch: 'ak/shared',
-      }),
-    ).toBeNull();
+      selectAlsoOnBranchSessionIds({ state, sessionId: SESSION_ID, targets: TARGETS }),
+    ).toEqual([]);
+  });
+
+  it('lists one session once when it shares two projects, and names both projects', () => {
+    const SECOND_PROJECT_ID = brandId<ProjectId>({ value: 'project-2' });
+    const second = (sessionId: SessionId): SessionProjectMount => ({
+      ...projectMount({ sessionId, branch: 'ak/shared' }),
+      mountId: brandId<MountId>({ value: 'mount-2' }),
+      projectId: SECOND_PROJECT_ID,
+    });
+    const targets = [...TARGETS, { projectId: SECOND_PROJECT_ID, branch: 'ak/shared' }];
+    const state = {
+      sessionMounts: {},
+      sessionProjectMounts: {
+        [SESSION_ID]: [
+          projectMount({ sessionId: SESSION_ID, branch: 'ak/shared' }),
+          second(SESSION_ID),
+        ],
+        [OTHER_SESSION_ID]: [
+          projectMount({ sessionId: OTHER_SESSION_ID, branch: 'ak/shared' }),
+          second(OTHER_SESSION_ID),
+        ],
+      },
+    };
+
+    expect(selectAlsoOnBranchSessionIds({ state, sessionId: SESSION_ID, targets })).toEqual([
+      OTHER_SESSION_ID,
+    ]);
+    expect(
+      selectAlsoOnBranchProjectIds({ state, otherSessionId: OTHER_SESSION_ID, targets }),
+    ).toEqual([PROJECT_ID, SECOND_PROJECT_ID]);
   });
 });
 

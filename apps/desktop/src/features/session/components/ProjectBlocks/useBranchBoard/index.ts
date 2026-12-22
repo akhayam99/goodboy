@@ -3,9 +3,6 @@ import { useShallow } from 'zustand/react/shallow';
 import type { Agent, Session, SessionMountView, TelemetryRecord } from '@goodboy/types';
 import { useAppStore, useSessionOpenQuestions } from '../../../../../store';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
-import { failureStandingOf } from '@goodboy/core/attention';
-import { replacedDelegationsOf } from '../../../../../store/slices/session-view/settle/replacedDelegationsOf';
-import { sessionSettleOf } from '../../../../../store/slices/session-view/settle/sessionSettleOf';
 import { unreadAgentsOf } from '../../../../../store/slices/agents/unreadAgentsOf';
 import { useNow } from '../../../../../shared/hooks/useNow';
 import { useSessionMountHosts } from '../../../../../shared/hooks/useSessionMountHosts';
@@ -17,6 +14,7 @@ import { branchBoardOf } from '../../../central/board/branchBoardOf';
 import { runningByRowIdOf } from '../../../central/board/runningByRowIdOf';
 import type { BranchBoard } from '../../../central/board/boardTypes';
 import { sessionKpisOf, type SessionKpis } from '../../../central/board/sessionKpisOf';
+import { useEndedRunIds } from '../../../../../shared/hooks/useEndedRunIds';
 import { useTouchedMountIds } from '../../../hooks/useTouchedMountIds';
 import { placedAgentsOf } from '../../../placedAgentsOf';
 import { agentOwnSpendById } from '../../../../../shared/utils/agentOwnSpendById';
@@ -85,16 +83,7 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
     () => placedAgentsOf({ agents, autoViews: allViews, mounts, touchedMountIds }),
     [agents, allViews, mounts, touchedMountIds],
   );
-  const settledAt = useAppStore((state) => sessionSettleOf({ state, sessionId }).settledAt);
-  const endedAgentIds = useMemo(
-    () =>
-      failureStandingOf({
-        agents,
-        delegations: replacedDelegationsOf({ views: allViews }),
-        settledAt: agents.some((agent) => agent.status === 'failed') ? settledAt : null,
-      }).endedAgentIds,
-    [agents, allViews, settledAt],
-  );
+  const endedAgentIds = useEndedRunIds({ sessionId });
   const inputs = useMemo(
     () =>
       boardInputsOf({

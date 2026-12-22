@@ -335,6 +335,6 @@ describe('DrawerColumn rail', () => {
     renderWithTools('Scripts');
 
     expect(box()?.className).not.toContain('animate-drawer-dock');
-    expect(panel().className).toContain('motion-safe:transition-[width]');
+    expect(panel().className).not.toContain('transition-[width]');
   });
 });

@@ -61,7 +61,7 @@ Find an agent, and see who it is before you read its work.
 **Runs** in a session lists every run and every agent you started on one aligned grid, with a state dot, kind, name, origin, state word, progress and age. It stays a list when the session has one run.
 
 - The groups are **Needs you**, **Running**, **Idle** and **Finished**, with the newest first inside each. A group header counts its rows from two.
-- **Finished** holds the done and closed agents. A reply you haven't read lifts its row and shows a dot.
+- **Finished** holds every run that is over: done, closed, replaced by a later try, or stopped by a restart once its session settled. A reply you haven't read lifts its row and shows a dot.
 - An archived run leaves Runs and stays on its branch page behind **N archived**.
 - Click a row to open the agent, and use the right click menu for its other actions.
 - Each agent row on the Activity page and in the run graph answers right click the same way. A graph row with no agent, such as a refused step, offers **Show details**.
@@ -69,13 +69,13 @@ Find an agent, and see who it is before you read its work.
 
 #### State words
 
-The grid, the page count and the Running card use the same words.
+The grid, the page count and the Running card use the same words. A second Goodboy window shows them too: a run that stops or finishes in one window changes in the other without a reload.
 
 - **Needs permission**: the agent waits for a permission.
 - **Needs you**: the agent has an open question.
 - **Needs you**, in the amber of a warning: the agent stopped without asking.
 
-An agent that you or a restart stopped stays under **Idle** as **Stopped** until you close it. Its row shows **Continue**, or **Connect** when its provider is signed out. **Continue all** at the top of the page brings back two or more agents that a restart stopped.
+An agent that you stopped, or a restart stopped, stays under **Idle** as **Stopped** until a later try replaces it or, after a restart, its session settles. It then moves to **Finished** as **Done**, and **Continue** stays in its right click menu. Its row shows **Continue**, or **Connect** when its provider is signed out. **Continue all** at the top of the page brings back two or more agents that a restart stopped.
 
 #### On the agent
 
@@ -359,7 +359,7 @@ Every new run from **Start a run** has a Lead, unless you named one role, and th
 
 #### The Lead page
 
-- A Lead uses the same words as every other row: **Running**, **Needs you**, **Idle**, **Stopped** or **Done**. A plan that waits for you reads **Needs approval**. The reason for a wait, such as a question, the limit or a failure, stands next to it.
+- A Lead uses the same words as every other row: **Running**, **Needs you**, **Stopped** or **Done**. A Lead at rest with nothing open reads **Done** at every level. A plan that waits for you reads **Needs approval**. The reason for a wait, such as a question, the limit or a failure, stands next to it.
 - The Lead page is the page of its run, inside Runs. It shows the chat at full height. A **Chat | Agents** switch in the head swaps the chat for the agents of the run, one numbered row each with the newest on top. A row shows the role, the task, the model and one state word. A click on a row opens its story right there: what it made, who started it, its model and cost, and each try. The row that waits for you has **Answer**. Older requests fold into one row each.
 - A run started from review comments draws no section above the chat. One line under the run name says who wrote the comment, its file and line, and whether it is open. Three comments read **3 comments · 2 open**, and your own note reads **Your note**.
 - A click on that line opens the comment beside the chat, with its actions, and the run stays on screen. With several comments the drawer says **1 of 3**. Escape closes it and returns to the line.
@@ -463,7 +463,7 @@ An agent of a Lead has no time limit. One that shows no output for 30 minutes, w
 
 Two helpers of one agent run at once. A third waits under **Queued** and starts when one is done, and it leaves if the agent stops waiting for it.
 
-When the work rests, the Lead reads **Idle**. **Mark finished** in its header menu closes it, and writing to it again reopens it. **Stop** and **Retry** work from every Goodboy window, and a failure says why under them.
+When the work rests, the Lead reads **Done**. **Mark finished** in its header menu closes it, and writing to it again reopens it. **Stop** and **Retry** work from every Goodboy window, and a failure says why under them.
 
 #### Hand an agent to a Lead
 
@@ -525,7 +525,7 @@ This part is for contributors and agents who change the feature.
 - Chat queue drain: `sendChatMessage` drains after a reply that ended `done` (`drainChatQueue`) and removes the row when it accepts it (`queuedId`). A stopped or failed reply drains nothing. A send that does not start leaves the row `failed` with its reason (`retryQueuedChatMessage`).
 - Chat queue tray: `QueuedMessages` and `ComposerTray` in `shared/components` draw the rows the session composer draws, and `AgentComposer` takes them through `stream.canQueue`, `renderTray` and `restoredAttachments`. `chatQueue/index.test.ts` runs order, remove, Stop, failure, chat switch and delete on the real store, and the `chat-queue` scene shows the tray.
 - Chat archive and rename: every archive in `features/workspace-chat` goes through `offerArchiveUndo`, the `undoable` toast that restores the chats and opens the open one again in Chat, from any studio. The undo drops itself once the chats left Archived, and selects only a chat that came back (`offerArchiveUndo.test.ts`). `nextChatAfter` picks the chat below, then above, in the list order of `chatOrderOf`, or in the Archived order for an archived chat (`ChatStudio.test.tsx`). A row renames through `useInlineRename` and `TitleField`. The first visit autofocuses only when `isUserActivated` says a click or a key opened it, so a restore at launch leaves the focus alone (`ChatStudio.test.tsx`).
-- Lead: the screens say Lead, the code keeps the engine name auto (role `auto`, `auto_trees`, `features/auto/`); [docs/auto.md](../auto.md#names) maps one to the other. The five words come from `leadStopOf` in `packages/core/src/auto/leadStopOf.ts`, through `autoTreeWordOf`. The ⌘K rows are `leadEntries` over `workRowsOf`, read by `loadWorkLeads` from `listAutoWorkTreesOfWorkspace` in `packages/db/src/queries/auto-work-trees.ts`. A saved `work` studio folds to the Board in `withoutRemovedPages`. Asks are listed by `leadAsksOf`, answered by `answerAsk` and drawn in `AutoDockAsk`.
+- Lead: the screens say Lead, the code keeps the engine name auto (role `auto`, `auto_trees`, `features/auto/`); [docs/auto.md](../auto.md#names) maps one to the other. The five states come from `runStateOf` in `packages/core/src/run-state/`, fed by `leadStopOf` in `packages/core/src/auto/leadStopOf.ts` through `autoTreeWordOf`. The ⌘K rows are `leadEntries` over `workRowsOf`, read by `loadWorkLeads` from `listAutoWorkTreesOfWorkspace` in `packages/db/src/queries/auto-work-trees.ts`. A saved `work` studio folds to the Board in `withoutRemovedPages`. Asks are listed by `leadAsksOf`, answered by `answerAsk` and drawn in `AutoDockAsk`.
 - Agents card: `turnAgentsOf` groups the agents by Lead turn and `AutoTurnCard` draws the card over `agentRowsOf`, with the frame, head and row of the Lead trace (`AgentsCardFrame`, `AgentsCardHeader`, `AgentRow`). `agentRingOf` and `Ring` draw the progress, `agentRailsOf` joins a retry chain. A row's time is `DelegationClock`, with the expected part from `workEstimateFor` only when the workspace has history. Its cost is `useAgentSpendById`, worded by `spendTextOf`. The result line is `agentRowFactOf`. The Lead line is `AutoCardLead`, fed by `claimedLeadLinesOf`. Tests: `AgentsCard.test.tsx`, `DelegationClock.test.tsx` and the fourteen `agents-card-*` scenes in dark and light (`agents-card-pushed-*` holds the pushed rows and a run of tool-only turns).
 - Failed child: `isRecoveryLeadLine` folds a recovery line from the results, the delegations after it and the question mark. `autoSettledStateOf` owns the state of a failed child (`retried`, `leadHandling`, `failed`) from `isAutoLeadActiveOf`. `handoffOf` words it for the row and the dock. `withoutReasonCodesOf` runs inside `displayTextOf`. Tests: `leadFailureStatus.test.tsx` and `claimedLeadLinesOf.recovery.test.ts`.
 - App fact lines: `agentRowFactLinesOf` prints start, commit, push and pull request facts under each job. It reads the delegation and its verified result, never a Lead turn.
@@ -548,7 +548,7 @@ This part is for contributors and agents who change the feature.
 - Answer and Copy: the 12 line budget is `READING_BUDGETS.answerClampLines`. Copy is `row-actions` on the message root, which is a `group/row`.
 - Anchoring: `useScrollPin` anchors the last `[data-turn]` at `ANCHOR_TOP_PX` when `anchorKeyOf` gives a later send time and the send came from this window (`ownSends`), and `TRANSCRIPT_FLOOR_PX` is the 24 px tail. Rows are keyed by `eventStampOf`, so the full read after the first page remounts none. The `u31-chat-anchoring` scene shows a message just sent.
 - Speaker: every footer, chat answer and Auto agent card draws `AttributionLine` from `attributionOf`. It shows the mark, the model and the time. The hover holds effort and route. Each reply stores its route when it starts (`agent_turn_spans.route`, `chat_messages.route`): a sign in, a key's display name or a gateway, never a key value, and an older reply shows none. A fallback shows both models. The `u31-chat-reading` scene shows a long Auto exchange.
-- Agent states: `agentStateOf` words an agent for the grid, the page count and the Running card.
+- Agent states: `agentStateOf` words an agent for the grid, the page count and the Running card, from `runStateOf`; `sessionStateOf` takes the worst of a session's runs. The Runs page counts only **N running** or **N need you**, and no number when neither. `useEndedRunIds` feeds the runs a later try replaced or a settled session ended. `runStateReaders.test.ts` walks the store, the Runs list, the Board, the Work page, the glance and the phone over one table. A second window shows a status written in the first: the Auto scheduler and a settled turn send the `run-state` fact, and `refreshRunState` reads the rows again.
 - Header glance and dock: `useConversationGlance` and `conversationAskOf` give both one word, `useConversationAsks` lists what asks; `useAutoTreeActions` opens the child page. `AutoChildEnd` leaves a failed child's Retry to `DockFailureLine`; `AutoChildEnd/index.test.tsx` holds that it draws none, and `dockFailureOf.test.tsx` holds that the dock retries the run that failed. It also leaves Stop to the dock whenever the dock draws one (`isAgentStopInDockOf`, which `isAgentStopInDockOf.test.ts` holds to `conversationStopOf`). An Auto child's head word and the lines of the agents it started (`DelegationLines`) read `autoChildStatusOf`. That is the status of its last delegation, and `delegationGlanceOf` turns it into the head glance. The run name is `autoRunTitleOf` for the crumbs (`placeTitleOf`) and the run page crumb. `run-agent.test.tsx` checks all of it on the run page scenes.
 - Ask in the chat or the dock: `useAskDock` gives `conversationRows` the asks the dock holds. An ask it does not hold keeps its transcript card in the last turn, which is how a second window answers one. An answer there reaches this window through `agent-turn` on `goodboy:data-changed` and `refreshAgentAsks`, which reads the saved decision and the agent's status. A stopped agent or a later message lapses the ask, so it gets no card.
 - File drop: `useFileDropTarget` counts a `data-drop-composer` box only when the user can see it. A box in an inert or hidden layer is no target: the page kept under an agent page, a section page or a drawer. The one box on screen takes a drop anywhere. `fileDrop.test.tsx` drops an image on the agent page while the Runs page under it keeps its own box.

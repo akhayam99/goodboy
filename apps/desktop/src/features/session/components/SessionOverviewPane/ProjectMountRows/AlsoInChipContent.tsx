@@ -8,16 +8,18 @@ import { sessionTitle } from '../../../../../shared/utils/sessionTitle';
 
 type Props = {
   readonly session: Session;
+  readonly projectNames: ReadonlyArray<string>;
 };
 
-export const AlsoInChipContent = ({ session }: Props) => {
+export const AlsoInChipContent = ({ session, projectNames }: Props) => {
   const stage = useSessionStageInfo(session);
   const presentation = describeSessionStage(stage);
   const navigate = useAppStore((state) => state.navigate);
   const title = plainText({ text: sessionTitle({ session }) });
+  const projects = projectNames.length > 1 ? projectNames.join(', ') : null;
 
   return (
-    <Tooltip content={`Also in ${title}`}>
+    <Tooltip content={projects === null ? `Also in ${title}` : `Also in ${title}: ${projects}`}>
       <Chip
         as="button"
         tone="neutral"
@@ -29,6 +31,9 @@ export const AlsoInChipContent = ({ session }: Props) => {
             <span className="shrink-0 text-faint-foreground">Also in</span>
             <StatusDot tone={presentation.tone} size="sm" />
             <span className="min-w-0 truncate">{title}</span>
+            {projects === null ? null : (
+              <span className="min-w-0 shrink-[2] truncate text-faint-foreground">{projects}</span>
+            )}
           </span>
         }
       />

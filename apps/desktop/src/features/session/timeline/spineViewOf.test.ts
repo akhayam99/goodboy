@@ -171,6 +171,7 @@ describe('spineViewOf', () => {
       resolveFactsByAgentId: new Map(),
       jobFactsByAgentId: new Map(),
       autoFactsByAgentId: new Map(),
+      endedAgentIds: new Set(),
       unreadAgentIds: new Set(),
       mounts: [],
       now: SPINE_NOW,

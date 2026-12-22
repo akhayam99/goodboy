@@ -1,5 +1,6 @@
 import type { Session } from '@goodboy/types';
 import { useRegionName } from '../../../../shared/hooks/useRegionName';
+import { AlsoInNotices } from './AlsoInNotices';
 import { LapPublishNotice } from './ProjectMountRows/LapPublishNotice';
 import { MountNotices } from './MountNotices';
 import type { OverviewNoticesView } from './useOverviewNotices';
@@ -33,6 +34,7 @@ export const OverviewNotices = ({ session, view }: Props) => {
           onDismissMismatch={() => view.dismiss({ row })}
         />
       ))}
+      <AlsoInNotices sessionId={sessionId} rows={view.rows} />
     </section>
   );
 };

@@ -23,6 +23,10 @@ export const listenSessionFactChanges = (): Promise<() => void> =>
       }
       if (kind === 'agent-seen' && state.sessionPhaseRuns[sessionId] !== undefined) {
         void state.refreshAgentsSeen({ sessionId });
+        return;
+      }
+      if (kind === 'run-state' && state.sessionPhaseRuns[sessionId] !== undefined) {
+        void state.refreshRunState({ sessionId });
       }
     },
   });

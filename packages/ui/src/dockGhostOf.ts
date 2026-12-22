@@ -18,6 +18,7 @@ export type DockGhost = {
   readonly rect: DockRect | null;
   readonly places?: ReadonlyArray<DockGhostPlace>;
   readonly frames?: ReadonlyArray<DropRoom>;
+  readonly hasBody?: boolean;
 };
 
 type BoxesParams = {

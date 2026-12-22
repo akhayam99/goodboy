@@ -1,6 +1,6 @@
 import type { Session } from '@goodboy/types';
 import type { SessionLine } from '../contract/projections';
-import { runStateOf } from './runStateOf';
+import { workflowRunStateOf } from './workflowRunStateOf';
 import { runMarkOf } from './runMarkOf';
 import { safeTextOf } from './safeTextOf';
 import type { WorkspaceScope } from './workspaceScope';
@@ -17,7 +17,11 @@ export const nextLinesOf = ({ scope, session }: Params): ReadonlyArray<SessionLi
   const runLines = session.workflowRuns
     .filter((run) => run.discardedAt == null)
     .flatMap((run): ReadonlyArray<SessionLine> => {
-      const state = runStateOf({ run, agents, stepCount: scope.stepCounts?.[run.workflowId] });
+      const state = workflowRunStateOf({
+        run,
+        agents,
+        stepCount: scope.stepCounts?.[run.workflowId],
+      });
       if (state !== 'waiting' && state !== 'paused' && state !== 'stopped') {
         return [];
       }

@@ -49,7 +49,6 @@ export const DockBottom = ({
   );
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const [room, setRoom] = useState<number | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
   useEffect(() => {
     const node = rootRef.current;
     if (node === null || typeof ResizeObserver === 'undefined') {
@@ -67,6 +66,8 @@ export const DockBottom = ({
     !spec.cells.some((candidate) => candidate.key === view?.key);
   const previewIndex = isPreview && hovered.target.at === 'bottom' ? hovered.target.index : null;
   const count = spec.cells.length;
+  const isLiftedHere = spec.cells.some((candidate) => candidate.key === drag.liftedKey);
+  const hasBody = view?.ghost?.hasBody === true;
   const isShown = count > 0 || previewIndex !== null;
   const height = dockFootHeightOf({ value: spec.height ?? DOCK_BOTTOM_HEIGHT_PX.fallback, room });
   const slots: ReadonlyArray<string | null> =
@@ -83,14 +84,14 @@ export const DockBottom = ({
       data-dock-foot=""
       data-dock-foot-open={isShown ? '' : undefined}
       style={isCovering ? undefined : { height: isShown ? height + SHELL_GUTTER_PX : 0 }}
-      aria-hidden={isParked ? true : undefined}
+      inert={isParked}
       data-dock-foot-parked={isParked ? '' : undefined}
       data-dock-foot-covering={isCovering ? '' : undefined}
       className={cn(
-        'flex min-w-0 flex-col overflow-hidden',
+        'flex min-w-0 flex-col',
+        isLiftedHere ? 'overflow-visible' : 'overflow-hidden',
         isCovering ? 'absolute inset-0 z-30 bg-background' : 'col-start-1 row-start-2',
         isParked && 'invisible',
-        !isDragging && !isCovering && 'motion-safe:transition-[height] motion-safe:duration-quick',
       )}
     >
       <div className="flex h-3 shrink-0 items-center">
@@ -104,7 +105,6 @@ export const DockBottom = ({
               room: room ?? window.innerHeight,
             })}
             ariaLabel="Resize bottom panels"
-            onActivityChange={(activity) => setIsDragging(activity === 'drag')}
             onChange={(size) => {
               wrapRef.current?.style.setProperty('height', `${size + SHELL_GUTTER_PX}px`);
             }}
@@ -122,7 +122,10 @@ export const DockBottom = ({
               <div
                 key="preview"
                 data-dock-foot-ghost=""
-                className="min-w-0 flex-1 rounded-frame border border-focus-ring bg-drawer motion-safe:transition-[flex-grow] motion-safe:duration-quick"
+                className={cn(
+                  'min-w-0 flex-1 motion-safe:transition-[flex-grow] motion-safe:duration-quick',
+                  !hasBody && 'rounded-frame border border-focus-ring bg-drawer',
+                )}
               />
             );
           }
@@ -143,7 +146,8 @@ export const DockBottom = ({
                 'relative flex min-h-0 min-w-0 flex-1 flex-col overflow-clip rounded-frame border bg-drawer focus-visible:outline-none',
                 isFocused && !isLifted ? 'border-focus-ring' : 'border-frame-edge',
                 'data-[dock-landed]:border-focus-ring',
-                isLifted && 'opacity-30 data-[dock-landed]:opacity-100',
+                isLifted &&
+                  'opacity-30 data-[dock-landed]:z-10 data-[dock-landed]:flex-none data-[dock-landed]:opacity-100',
                 isCovering &&
                   key !== coveringKey &&
                   'pointer-events-none invisible absolute inset-0',

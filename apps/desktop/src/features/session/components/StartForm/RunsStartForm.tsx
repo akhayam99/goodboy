@@ -18,6 +18,7 @@ import { LEVEL_REACH } from '../../../../shared/utils/levelReach';
 import { useMergeReachSetting } from '../../../../shared/hooks/useMergeReachSetting';
 import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
 import { startSettingItemsOf } from './startSettingItemsOf';
+import { useStartHintAsk } from './useStartHintAsk';
 
 type TakeParams = {
   readonly workflow: Workflow;
@@ -88,7 +89,9 @@ export const RunsStartForm = ({
 
   const reach = LEVEL_REACH[useMergeReachSetting({ workspaceId })];
   const pullRequestFrom = usePullRequestFromSetting({ workspaceId });
+  const hintAsk = useStartHintAsk({ workspaceId, picked: run.guidance, offer });
   const settings = startSettingItemsOf({
+    isGuidanceShown: hintAsk.isShown,
     reach,
     pullRequestFrom,
     kind,
@@ -129,7 +132,7 @@ export const RunsStartForm = ({
 
   return (
     <StartForm
-      offer={offer}
+      offer={hintAsk.offer}
       model={<RunWeightChip workspaceId={workspaceId} model={run.model} isDisabled={isStarting} />}
       hint={shownHint}
       isRouteHint={isRouting && hasText}

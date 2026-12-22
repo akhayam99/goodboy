@@ -110,4 +110,50 @@ describe('the dock drag scenes', () => {
     );
     expect(container.querySelectorAll('[data-dock-landed]')).toHaveLength(1);
   });
+
+  it('shows the armed frame of the foot cell in the live foot scene, dark and light', async () => {
+    for (const name of ['dock-foot-live', 'dock-foot-live-light']) {
+      const Scene = U49_DOCK_DRAG_SCENES[name];
+      if (Scene === undefined) {
+        throw new Error(`the ${name} scene is registered`);
+      }
+      const { container, unmount } = render(<Scene />);
+
+      await waitFor(() =>
+        expect(
+          container.querySelector('[data-dock-bottom-pane="monitoring"][data-dock-landed]'),
+        ).not.toBeNull(),
+      );
+      expect(container.querySelector('[data-dock-pane="terminal"]')).not.toBeNull();
+      unmount();
+    }
+  });
+
+  it('shows the last foot cell armed with no dock around it', async () => {
+    const Scene = U49_DOCK_DRAG_SCENES['dock-foot-live-last'];
+    if (Scene === undefined) {
+      throw new Error('the last foot scene is registered');
+    }
+    const { container } = render(<Scene />);
+
+    await waitFor(() =>
+      expect(
+        container.querySelector('[data-dock-bottom-pane="monitoring"][data-dock-landed]'),
+      ).not.toBeNull(),
+    );
+    expect(container.querySelector('[data-dock-pane]')).toBeNull();
+  });
+
+  it('shows the maximized terminal alone in the dock', async () => {
+    const Scene = U49_DOCK_DRAG_SCENES['dock-live-maximize'];
+    if (Scene === undefined) {
+      throw new Error('the maximize scene is registered');
+    }
+    const { container } = render(<Scene />);
+
+    await waitFor(() =>
+      expect(container.querySelector('[data-dock-pane="terminal"]')).not.toBeNull(),
+    );
+    expect(container.querySelector('[data-dock-pane="monitoring"]')).toBeNull();
+  });
 });

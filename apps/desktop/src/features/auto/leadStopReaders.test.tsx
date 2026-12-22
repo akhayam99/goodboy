@@ -45,7 +45,6 @@ const LEAD_WORDS: ReadonlyArray<string> = [
   NAMES.running,
   NAMES.needsYou,
   NAMES.needsApproval,
-  NAMES.idle,
   NAMES.stopped,
   NAMES.done,
 ];
@@ -57,7 +56,7 @@ const CASES: ReadonlyArray<Case> = [
     view: aView({ phase: 'waiting', artifacts: [aPlanRow()] }),
     word: 'Needs approval',
   },
-  { name: 'resting', view: viewOf({ phase: 'done' }), word: 'Idle' },
+  { name: 'resting', view: viewOf({ phase: 'done' }), word: 'Done' },
   { name: 'stopped', view: viewOf({ phase: 'stopped' }), word: 'Stopped' },
   { name: 'finished', view: viewOf({ phase: 'finished' }), word: 'Done' },
 ];

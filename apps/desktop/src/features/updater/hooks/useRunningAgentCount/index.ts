@@ -1,12 +1,15 @@
 import { useAppStore } from '../../../../store';
-import { selectLiveWork, type LiveWork } from '../../../../store/runtime/live-work/selectLiveWork';
+import {
+  liveAgentIdsOf,
+  type LiveAgentIds,
+} from '../../../../store/runtime/live-work/liveAgentIdsOf';
 
 type CountParams = {
-  readonly liveWork: LiveWork;
+  readonly liveWork: LiveAgentIds;
 };
 
 export const countLiveWork = ({ liveWork }: CountParams): number =>
   liveWork.runningAgentIds.length + liveWork.blockedAgentIds.length;
 
 export const useRunningAgentCount = (): number =>
-  useAppStore((state) => countLiveWork({ liveWork: selectLiveWork({ state }) }));
+  useAppStore((state) => countLiveWork({ liveWork: liveAgentIdsOf({ state }) }));

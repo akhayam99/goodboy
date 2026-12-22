@@ -214,7 +214,7 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
   const stopRowFor = useRebaseStopRows({ sessionId });
   const batch = useAppStore((s) => s.rebaseAllRuns[sessionId]);
   const autoBlockedReason = useAppStore((s) => autoUnavailableReason({ state: s }));
-  const leadLabel = useAppStore((s) => rebaseVerbLabelOf({ leads: s.workLeads, sessionId }));
+  const leadLabel = useAppStore((s) => rebaseVerbLabelOf({ state: s, sessionId }));
   const [failures, setFailures] = useState<ReadonlyMap<string, string>>(new Map());
   const [droppedIds, setDroppedIds] = useState<ReadonlySet<string>>(new Set());
   const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set());

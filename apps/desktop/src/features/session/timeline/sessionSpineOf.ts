@@ -35,6 +35,7 @@ type Params = {
   readonly resolveFactsByAgentId: ReadonlyMap<string, ResolveActivityFacts>;
   readonly jobFactsByAgentId: ReadonlyMap<string, JobActivityFacts>;
   readonly autoFactsByAgentId: ReadonlyMap<string, AutoRowFacts>;
+  readonly endedAgentIds: ReadonlySet<string>;
   readonly unreadAgentIds: ReadonlySet<string>;
   readonly mounts: ReadonlyArray<SessionProjectMount>;
   readonly now: number;
@@ -114,6 +115,7 @@ type RowStateOfParams = {
   readonly resolveFacts: ResolveActivityFacts | undefined;
   readonly jobFacts: JobActivityFacts | undefined;
   readonly autoFacts: AutoRowFacts | undefined;
+  readonly isEnded: boolean;
 };
 
 const rowStateOf = ({
@@ -122,9 +124,10 @@ const rowStateOf = ({
   resolveFacts,
   jobFacts,
   autoFacts,
+  isEnded,
 }: RowStateOfParams): RowState =>
   rowStateOfAgentRow({
-    resolved: agentRowStateOf({ entry, turn }),
+    resolved: agentRowStateOf({ entry, turn, isEnded }),
     reviewFacts: resolveFacts,
     jobFacts,
     autoFacts,
@@ -153,6 +156,7 @@ export const sessionSpineOf = ({
   resolveFactsByAgentId,
   jobFactsByAgentId,
   autoFactsByAgentId,
+  endedAgentIds,
   unreadAgentIds,
   mounts,
   now,
@@ -279,6 +283,7 @@ export const sessionSpineOf = ({
       resolveFacts: resolveFactsByAgentId.get(entry.agent.id),
       jobFacts: jobFactsByAgentId.get(entry.agent.id),
       autoFacts: autoFactsByAgentId.get(entry.agent.id),
+      isEnded: endedAgentIds.has(entry.agent.id),
     });
     const runState = spineStateOfRow({
       row: rowState,
@@ -324,6 +329,7 @@ export const sessionSpineOf = ({
           resolveFacts: resolveFactsByAgentId.get(child.agent.id),
           jobFacts: jobFactsByAgentId.get(child.agent.id),
           autoFacts: autoFactsByAgentId.get(child.agent.id),
+          isEnded: endedAgentIds.has(child.agent.id),
         });
         const childState = spineStateOfRow({
           row: childRow,
