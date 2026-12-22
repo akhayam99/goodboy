@@ -1,6 +1,8 @@
 import { spawn } from 'node:child_process';
 import { parse } from 'node:path';
 import { cliModelId, extractAuxOutput } from '@goodboy/core/providers';
+import { isProviderId } from '@goodboy/types/helpers';
+import { askOneShotBin } from './askOneShotBin';
 
 type Params = {
   readonly providerId: string;
@@ -56,7 +58,7 @@ const claudeArgsOf = ({ model, effort, systemPrompt }: ArgsParams): ReadonlyArra
   'mcp__*',
 ];
 
-export const askProviderCli = ({
+const askClaude = ({
   providerId,
   model,
   effort,
@@ -96,3 +98,14 @@ export const askProviderCli = ({
     });
     child.stdin.end(userMessage);
   });
+
+export const askProviderCli = async (params: Params): Promise<CliAnswer> => {
+  const bin = process.env['VOICE_EVAL_ONE_SHOT_BIN'] ?? '';
+  const { providerId } = params;
+  if (bin === '' || !isProviderId(providerId)) {
+    return askClaude(params);
+  }
+  const started = Date.now();
+  const text = await askOneShotBin({ ...params, bin, providerId });
+  return { text, ms: Date.now() - started, cliMs: null, apiMs: null };
+};

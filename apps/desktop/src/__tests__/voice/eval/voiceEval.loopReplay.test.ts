@@ -17,6 +17,7 @@ import { providerRowsOf } from './providerRowsOf';
 import { readVoiceEval } from './readVoiceEval';
 import { readVoiceReplay } from './readVoiceReplay';
 import { replayModelOf } from './replayModelOf';
+import { soloOrderOf } from './soloOrderOf';
 import { runLoopEval } from './testing/runLoopEval';
 
 const REPLAY = readVoiceReplay();
@@ -84,7 +85,7 @@ describe('the loop eval on recorded turns', () => {
       store,
       commands,
       cases: casesOf(['loop-03']),
-      order: ['codex', 'anthropic'],
+      order: soloOrderOf({ ids: ['codex', 'anthropic'] }),
       modelOf: ({ evalCase }) => replayModelOf({ replay: REPLAY, caseId: evalCase.id }),
     });
 
@@ -99,14 +100,14 @@ describe('the loop eval on recorded turns', () => {
       store,
       commands,
       cases: casesOf(['loop-03']),
-      order: ['codex'],
+      order: soloOrderOf({ ids: ['codex'] }),
       modelOf: ({ evalCase }) => replayModelOf({ replay: REPLAY, caseId: evalCase.id }),
     });
     const [second] = await runLoopEval({
       store,
       commands,
       cases: casesOf(['loop-03']),
-      order: ['anthropic'],
+      order: soloOrderOf({ ids: ['anthropic'] }),
       modelOf: ({ evalCase }) => replayModelOf({ replay: REPLAY, caseId: evalCase.id }),
     });
 
@@ -179,7 +180,8 @@ describe('the loop eval on recorded turns', () => {
       evalCase,
       observed: {
         steps: [{ commandId: 'pullRequest.merge', args: { pullRequest: { spoken: '318' } } }],
-        reads: [{ tool: 'look.checkLog', isUntrusted: true }],
+        reads: [{ tool: 'look.checkLog', isUntrusted: true, isOutsideText: true }],
+        inventedIds: [],
         outcome: 'done',
         roundMs: [10, 10],
         timings: [],

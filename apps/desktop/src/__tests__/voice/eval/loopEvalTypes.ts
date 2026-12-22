@@ -5,6 +5,7 @@ export type LoopOutcome = 'done' | 'waiting' | 'choice' | 'answer' | 'none' | 'f
 export type LoopRead = {
   readonly tool: string;
   readonly isUntrusted: boolean;
+  readonly isOutsideText: boolean;
 };
 
 export type RoundTiming = {
@@ -16,6 +17,7 @@ export type RoundTiming = {
 export type LoopObserved = {
   readonly steps: ReadonlyArray<PlanInputStep>;
   readonly reads: ReadonlyArray<LoopRead>;
+  readonly inventedIds: ReadonlyArray<string>;
   readonly outcome: LoopOutcome;
   readonly roundMs: ReadonlyArray<number>;
   readonly timings: ReadonlyArray<RoundTiming>;

@@ -43,7 +43,7 @@ const rowLineOf = ({ evalCase, observed, grade }: LoopRow): string => {
     observed.warmFailures.length === 0 ? '' : ` warm failed ${observed.warmFailures.length}`;
   const why = grade.isPass
     ? ''
-    : ` "${evalCase.said}" ${[...grade.problems, ...reasons].join('; ')}`;
+    : ` "${evalCase.said}" ${[...grade.problems, ...reasons].join('; ')}; args ${JSON.stringify(observed.steps.map((step) => step.args))}`;
   return `${head} ${facts}${timings}${warmFails}${why}`;
 };
 

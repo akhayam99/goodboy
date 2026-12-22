@@ -2,10 +2,14 @@ import { getCapabilities } from '@goodboy/core/providers';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import type { ProviderDisplayInfo } from '../../../../features/providers/providers';
+import { SETTING_HIDDEN_MODELS } from '../../../../features/settings/settings';
 import type { AppStore } from '../../../../store/store';
+import type { SavedOrder } from '../savedOrder';
+
+const ACCOUNT = 'eval-account';
 
 type Params = {
-  readonly order: ReadonlyArray<ProviderId>;
+  readonly order: SavedOrder;
   readonly workspaceId: WorkspaceId;
 };
 
@@ -19,19 +23,27 @@ const connectedOf = ({ id }: ProviderParams): ProviderDisplayInfo => ({
   capabilities: getCapabilities({ id }),
   connection: 'connected',
   version: null,
-  identity: null,
+  identity: ACCOUNT,
   label: id,
   error: null,
   docsUrl: '',
 });
 
 export const orderStateOf = ({ order, workspaceId }: Params): Partial<AppStore> => ({
-  providers: order.map((id) => connectedOf({ id })),
+  providers: order.policy.map(({ id }) => connectedOf({ id })),
+  settings: { [SETTING_HIDDEN_MODELS]: JSON.stringify(order.hiddenModels) },
+  unavailableModels: order.refused.map((entry) => ({
+    ...entry,
+    accountId: ACCOUNT,
+    plan: null,
+    source: 'refused',
+    checkedAt: 1,
+  })),
   providerLimits: {},
   workspaceOverrides: {
     [workspaceId]: {
       ...EMPTY_OVERRIDES,
-      providerPool: order.map((id) => ({ id, state: 'on' as const })),
+      providerPool: order.policy,
     },
   },
 });

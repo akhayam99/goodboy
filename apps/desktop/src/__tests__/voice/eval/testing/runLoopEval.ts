@@ -1,4 +1,3 @@
-import type { ProviderId } from '@goodboy/types';
 import { voiceCatalogOf } from '../../../../features/voice/voiceCatalogOf';
 import type { AnyVoiceCommand } from '../../../../features/commands/voiceCommand';
 import {
@@ -10,7 +9,9 @@ import {
 import { gradeLoop } from '../gradeLoop';
 import type { EvalModel } from '../loopEvalTypes';
 import type { LoopRow } from '../loopReportOf';
+import type { SavedOrder } from '../savedOrder';
 import type { EvalCase } from '../voiceEvalTypes';
+import type { WarmStarts } from '../warmStart';
 import { evalFixture } from './evalWorld';
 import { runLoopCase } from './runLoopCase';
 
@@ -24,7 +25,7 @@ type Params = {
   readonly cases: ReadonlyArray<EvalCase>;
   readonly modelOf: (params: CaseParams) => EvalModel;
   readonly folds?: Array<number>;
-  readonly order?: ReadonlyArray<ProviderId>;
+  readonly order?: SavedOrder;
 };
 
 export const runLoopEval = async ({
@@ -44,12 +45,16 @@ export const runLoopEval = async ({
   );
   const catalog = voiceCatalogOf({ commands });
   const rows: Array<LoopRow> = [];
+  const starts: WarmStarts = new Map();
+  const clean = store.getState();
   for (const evalCase of cases) {
     const observed = await runLoopCase({
       store,
       commands,
       fx,
       evalCase,
+      starts,
+      clean,
       model: modelOf({ evalCase }),
       ...(order === undefined ? {} : { order }),
       ...(folds === undefined ? {} : { folds }),

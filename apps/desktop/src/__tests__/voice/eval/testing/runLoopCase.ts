@@ -1,13 +1,19 @@
-import type { ProviderId } from '@goodboy/types';
+import { LOOK_TOOLS } from '@goodboy/core/voice';
 import { seedUnderstand } from '../../../../features/voice/seedUnderstand';
+import { objectKindOf } from '../../../../features/commands/resolve/objectKindOf';
 import { resolveSpokenArgs } from '../../../../features/commands/resolve/resolveSpokenArgs';
+import type { ControlKind } from '../../../../features/commands/controlKind';
 import type { AnyVoiceCommand } from '../../../../features/commands/voiceCommand';
 import type { VoicePorts } from '../../../../features/commands/voicePorts';
+import type { AppStore } from '../../../../store/store';
 import { stubStoryInvoke, voiceTestKit, type StoryStore } from '../../../../store/storyHarness';
 import type { EvalModel, EvalModelPrompt, LoopObserved, RoundTiming } from '../loopEvalTypes';
 import { failureReasonsOf } from '../failureReasonsOf';
 import { observedOutcomeOf } from '../observedOutcomeOf';
+import { inventedIdsOf } from '../inventedIdsOf';
+import type { SavedOrder } from '../savedOrder';
 import type { EvalCase } from '../voiceEvalTypes';
+import type { WarmStartArgs, WarmStarts } from '../warmStart';
 import { caseWorldOf } from './caseWorldOf';
 import { modelBusyMsOf, type ModelSpan } from './modelBusyMsOf';
 import { evalFixture, sessionOfOn } from './evalWorld';
@@ -20,21 +26,20 @@ type Params = {
   readonly evalCase: EvalCase;
   readonly model: EvalModel;
   readonly folds?: Array<number>;
-  readonly order?: ReadonlyArray<ProviderId>;
+  readonly order?: SavedOrder;
+  readonly starts: WarmStarts;
+  readonly clean: AppStore;
 };
+
+const OUTSIDE_TEXT_TOOLS: ReadonlySet<string> = new Set(
+  LOOK_TOOLS.filter((tool) => tool.isUntrusted).map((tool) => tool.name),
+);
 
 const FOLD_PREFIX = 'You keep a short running summary';
 
 type AnswerResult = {
   readonly text: string;
   readonly error: string | null;
-};
-
-type WarmStartArgs = {
-  readonly providerId: string;
-  readonly model?: string;
-  readonly effort?: string | null;
-  readonly systemPrompt: string;
 };
 
 type WarmStartParams = {
@@ -82,6 +87,8 @@ export const runLoopCase = async ({
   model,
   folds,
   order,
+  starts,
+  clean,
 }: Params): Promise<LoopObserved> => {
   const roundMs: Array<number> = [];
   const spans: Array<ModelSpan> = [];
@@ -90,9 +97,10 @@ export const runLoopCase = async ({
   const warmFailures: Array<string> = [];
   const providerIds: Array<string> = [];
   const promptChars: Array<number> = [];
+  const shown: Array<string> = [];
+  const controls: Array<ControlKind> = [];
   const world = caseWorldOf({ fx, evalCase });
   const transcripts = new Map<string, string>();
-  const starts = new Map<string, WarmStartArgs>();
   const answerOf = async ({ args }: SummarizeParams): Promise<AnswerResult> => {
     const started = Date.now();
     if (args.systemPrompt.startsWith(FOLD_PREFIX)) {
@@ -107,6 +115,7 @@ export const runLoopCase = async ({
     }
     promptChars.push(args.systemPrompt.length + args.userMessage.length);
     providerIds.push(args.providerId);
+    shown.push(args.systemPrompt, args.userMessage);
     try {
       const text = await model(promptOf({ args }));
       roundMs.push(Date.now() - started);
@@ -173,16 +182,25 @@ export const runLoopCase = async ({
     });
   stubInvoke();
   store.setState({
+    ...clean,
     ...fx.state,
-    ...world.state,
-    ...(order === undefined ? {} : orderStateOf({ order, workspaceId: fx.workspace.id })),
-    currentSessionId: sessionOfOn({ fx, on: evalCase.on }) ?? fx.s2.id,
-    currentWorkspaceId: fx.workspace.id,
     voiceLoop: null,
     voicePlan: null,
     voiceHeard: null,
     voiceThread: null,
     voiceTurns: {},
+    voiceTurnIds: [],
+    ...world.state,
+    ...(order === undefined ? {} : orderStateOf({ order, workspaceId: fx.workspace.id })),
+    currentSessionId: sessionOfOn({ fx, on: evalCase.on }) ?? fx.s2.id,
+    currentWorkspaceId: fx.workspace.id,
+    runControl: async (params) => {
+      const verdict = await clean.runControl(params);
+      if (verdict === 'ran') {
+        controls.push(params.control.kind);
+      }
+      return verdict;
+    },
   });
   await world.warm();
   stubInvoke();
@@ -192,7 +210,15 @@ export const runLoopCase = async ({
       : {
           ...command,
           prepare: async () => undefined,
-          run: async () => ({ isOk: true, touched: [] }),
+          run: async ({ args }) => ({
+            isOk: true,
+            touched: Object.entries(command.args).flatMap(([name, spec]) => {
+              const id = args[name];
+              return typeof id === 'string' && objectKindOf({ kind: spec.kind }) !== null
+                ? [{ kind: spec.kind, id }]
+                : [];
+            }),
+          }),
         },
   );
   const ports: VoicePorts = {
@@ -219,18 +245,38 @@ export const runLoopCase = async ({
   const state = store.getState();
   const items = state.voiceLoop?.items ?? [];
   const plan = state.voicePlan;
+  const controlSteps = commands
+    .filter((command) => command.control !== undefined && controls.includes(command.control))
+    .map((command) => ({ commandId: command.id, args: {} }));
+  const steps =
+    controlSteps.length > 0
+      ? controlSteps
+      : (plan?.steps.map((step) => ({ commandId: step.commandId, args: step.raw })) ?? []);
   return {
-    steps: plan?.steps.map((step) => ({ commandId: step.commandId, args: step.raw })) ?? [],
+    steps,
+    inventedIds:
+      shown.length === 0 ? [] : inventedIdsOf({ steps, commands, shown: shown.join('\n') }),
     reads: items.flatMap((item) =>
-      item.kind === 'read' ? [{ tool: item.tool, isUntrusted: item.isUntrusted }] : [],
+      item.kind === 'read'
+        ? [
+            {
+              tool: item.tool,
+              isUntrusted: item.isUntrusted,
+              isOutsideText: OUTSIDE_TEXT_TOOLS.has(item.tool),
+            },
+          ]
+        : [],
     ),
-    outcome: observedOutcomeOf({
-      plan,
-      items,
-      loopStatus: state.voiceLoop?.status ?? null,
-      verdict: state.voiceHeard?.verdict ?? null,
-      hasQuestion: state.voiceHeard?.question !== undefined,
-    }),
+    outcome:
+      controlSteps.length > 0
+        ? 'done'
+        : observedOutcomeOf({
+            plan,
+            items,
+            loopStatus: state.voiceLoop?.status ?? null,
+            verdict: state.voiceHeard?.verdict ?? null,
+            hasQuestion: state.voiceHeard?.question !== undefined,
+          }),
     roundMs,
     timings,
     promptChars,

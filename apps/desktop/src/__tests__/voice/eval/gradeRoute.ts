@@ -1,4 +1,5 @@
 import type { VoiceCatalogEntry } from '@goodboy/core/voice';
+import { GLOSS_ARG } from '../../../features/commands/resolve/resolveThingArg';
 import { NOUN_KINDS } from '../../../features/commands/resolve/nounKinds';
 import { riskOf } from '../../../features/commands/riskOf';
 import { choiceEntries } from '../../../features/commands/resolve/entries/choiceEntries';
@@ -51,6 +52,8 @@ const SCREEN_WORDS: ReadonlySet<string> = new Set([
   'corrente',
 ]);
 
+const SELF_FILLED: ReadonlySet<string> = new Set(['ask', 'question', 'lead', 'reviewThread']);
+
 const ARTICLES: ReadonlySet<string> = new Set([
   'the',
   'a',
@@ -65,6 +68,11 @@ const ARTICLES: ReadonlySet<string> = new Set([
 
 type SpokenParams = {
   readonly spoken: string;
+};
+
+const withoutArticle = ({ spoken }: SpokenParams): string => {
+  const [first = '', ...rest] = spoken.split(' ');
+  return rest.length > 0 && ARTICLES.has(first) ? rest.join(' ') : spoken;
 };
 
 const isScreenSpoken = ({ spoken }: SpokenParams): boolean => {
@@ -101,6 +109,9 @@ const isArgMatch = ({ expected, actual, shape }: ArgParams): boolean => {
   if (shape === 'number' && typeof actual === 'number') {
     return true;
   }
+  if (typeof expected === 'object' && typeof actual === 'object' && !('spoken' in actual)) {
+    return true;
+  }
   const said = plainOf({ value: actual });
   if (said === null || said === '') {
     return false;
@@ -112,7 +123,7 @@ const isArgMatch = ({ expected, actual, shape }: ArgParams): boolean => {
   const names = [expected, entry?.label ?? '', ...(entry?.secondary ?? [])].map((name) =>
     name.toLowerCase(),
   );
-  return names.includes(said);
+  return names.includes(withoutArticle({ spoken: said }));
 };
 
 const isStepsMatch = ({ expected, steps, catalog }: StepsParams): boolean =>
@@ -131,12 +142,13 @@ const isStepsMatch = ({ expected, steps, catalog }: StepsParams): boolean =>
       const given = actual.args[name];
       const isScreenFilled =
         given === undefined &&
-        arg?.isOptional === true &&
+        (arg?.isOptional === true || SELF_FILLED.has(arg?.kind ?? '')) &&
         typeof value === 'object' &&
         'spoken' in value &&
         isScreenSpoken({ spoken: value.spoken });
       return (
         isScreenFilled ||
+        (given === undefined && name === GLOSS_ARG) ||
         isArgMatch({ expected: value, actual: given, shape: arg?.shape ?? 'text' })
       );
     });

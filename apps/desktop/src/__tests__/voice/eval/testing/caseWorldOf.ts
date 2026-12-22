@@ -18,13 +18,16 @@ import {
 } from '../../../../store/runtime/worktreeStatuses/cache';
 import { REMOTE_HOST_KINDS } from '../../../../features/worktree/remoteHostKinds';
 import { terminalOwnerKey } from '../../../../store/slices/terminal/terminalOwner';
-import type { AppStore } from '../../../../store/store';
 import type { TerminalTab, TerminalTabId } from '../../../../shared/types/terminal';
 import { aPlan, aStoredPlan } from '../../../../test/planFixtures';
 import type { EvalCase } from '../voiceEvalTypes';
 import type { evalFixture } from './evalWorld';
 import { leadViewsOf } from './leadViewsOf';
-import { reviewWorldOf } from './reviewWorldOf';
+import type { CaseWorld, WorldBuilder } from './worlds/caseWorld';
+import { mountWorld } from './worlds/mountWorld';
+import { reviewWorld } from './worlds/reviewWorld';
+import { sessionWorld } from './worlds/sessionWorld';
+import { workWorld } from './worlds/workWorld';
 
 type Fixture = ReturnType<typeof evalFixture>;
 
@@ -33,13 +36,7 @@ type Params = {
   readonly evalCase: EvalCase;
 };
 
-type Invoke = { readonly [command: string]: () => unknown };
-
-export type CaseWorld = {
-  readonly state: Partial<AppStore>;
-  readonly invoke: Invoke;
-  readonly warm: () => Promise<void>;
-};
+const BUILDERS: ReadonlyArray<WorldBuilder> = [reviewWorld, mountWorld, workWorld, sessionWorld];
 
 const NOTHING: CaseWorld = { state: {}, invoke: {}, warm: async () => undefined };
 
@@ -72,6 +69,14 @@ const PART_TITLES = [
 export const caseWorldOf = ({ fx, evalCase }: Params): CaseWorld => {
   const commandIds = evalCase.plan.map((step) => step.cmd);
   const [commandId] = commandIds;
+  if (commandId !== undefined) {
+    for (const builder of BUILDERS) {
+      const world = builder({ fx, evalCase, commandId });
+      if (world !== null) {
+        return world;
+      }
+    }
+  }
   if (commandId?.startsWith('lead.') === true) {
     return { ...NOTHING, state: { autoTreeViews: leadViewsOf({ fx }) } };
   }
@@ -168,35 +173,6 @@ export const caseWorldOf = ({ fx, evalCase }: Params): CaseWorld => {
       },
     };
   }
-  if (commandId === 'pullRequest.reopen') {
-    const github = fx.state.sessionGithub?.[fx.s2.id];
-    if (github === undefined || github.pr === null) {
-      return NOTHING;
-    }
-    return {
-      ...NOTHING,
-      state: {
-        sessionGithub: {
-          ...fx.state.sessionGithub,
-          [fx.s2.id]: { ...github, pr: { ...github.pr, state: 'closed', mergeable: null } },
-        },
-      },
-    };
-  }
-  if (commandId === 'terminal.closeTab') {
-    const tab: TerminalTab = {
-      id: brandId<TerminalTabId>({ value: 'tab-lint' }),
-      owner: { kind: 'session', sessionId: fx.s2.id },
-      title: 'lint',
-      cwd: '/tmp/payments-api',
-      status: 'running',
-      createdAt: 1,
-    };
-    return {
-      ...NOTHING,
-      state: { terminalTabs: { [terminalOwnerKey({ owner: tab.owner })]: [tab] } },
-    };
-  }
   if (commandId === 'planPart.open' || commandId === 'artifact.runAgain') {
     const status = commandId === 'artifact.runAgain' ? 'consumed' : 'active';
     const plan: PlanWithCount = aPlan({
@@ -240,46 +216,6 @@ export const caseWorldOf = ({ fx, evalCase }: Params): CaseWorld => {
         },
       },
     };
-  }
-  if (
-    commandId === 'mount.createPullRequest' ||
-    commandId === 'mount.putTaskOnBranch' ||
-    commandId === 'mount.closeKeepFolder' ||
-    commandId === 'mount.rewriteHistory'
-  ) {
-    const views = fx.state.sessionMounts?.[fx.s2.id] ?? [];
-    const key = worktreeStatusKey({ worktreePath: WORKTREE, baseBranch: 'main' });
-    const status = {
-      branch: 'nw/webhook-retry',
-      head: 'c0ffee1',
-      headSubject: 'Retry webhooks',
-      upstream: 'origin/nw/webhook-retry',
-      upstreamDistance: { kind: 'known', ahead: 2, behind: 0 },
-      mainDistance: { kind: 'known', ahead: 2, behind: 0 },
-      workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0, changed: 0 },
-      inProgress: null,
-    };
-    return {
-      state: {
-        sessionMounts: {
-          ...fx.state.sessionMounts,
-          [fx.s2.id]: views.map((view) => ({ ...view, worktreePath: WORKTREE })),
-        },
-        sessionGithub: {},
-      },
-      invoke: {
-        worktree_status: () => status,
-        worktree_remote_url: () => 'git@github.com:northwind/payments-api.git',
-      },
-      warm: async () => {
-        resetWorktreeStatusCache();
-        REMOTE_HOST_KINDS.set('/tmp/payments-api', 'github');
-        await ensure({ key, worktreePath: WORKTREE, baseBranch: 'main', maxAgeMs: 0 });
-      },
-    };
-  }
-  if (commandId === 'reviewComment.accept' || commandId === 'reviewComment.retryFix') {
-    return reviewWorldOf({ fx, isFailedFix: commandId === 'reviewComment.retryFix' });
   }
   return NOTHING;
 };

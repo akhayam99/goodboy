@@ -163,6 +163,9 @@ fn build_cli_args(args: &SummarizeArgs) -> Result<Vec<String>, SummarizeError> {
 }
 
 #[cfg(test)]
+mod eval_one_shot;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::live_child::LiveChild;
