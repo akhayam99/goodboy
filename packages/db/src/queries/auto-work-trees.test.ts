@@ -188,6 +188,39 @@ describe('listAutoWorkTreesOfWorkspace', () => {
     ]);
   });
 
+  it('orders a branch by its own first use, not by the lowest slot of a later delegation', async () => {
+    const db = await world();
+    await db.execute(
+      "UPDATE auto_delegations SET created_at = 100, slot = 5 WHERE id = 'delegation-session-ledger-core-mount-a'",
+    );
+    await db.execute(
+      "UPDATE auto_delegations SET created_at = 100, slot = 3 WHERE id = 'delegation-session-ledger-core-mount-b'",
+    );
+    await db.execute(
+      `INSERT INTO auto_delegations (id, tree_id, generation, request_id, request_hash, batch_id, slot, child_agent_id, first_attempt_id, role, request_json, target_json, routing_json, state, deadline_at, created_at)
+       SELECT 'delegation-later', tree_id, generation, 'request-later', 'hash-later', batch_id, 0, 'agent-later', 'attempt-later', role, request_json, target_json, routing_json, state, deadline_at, 200
+       FROM auto_delegations WHERE id = 'delegation-session-ledger-core-mount-a'`,
+    );
+
+    const trees = await listAutoWorkTreesOfWorkspace({ db, workspaceId: workspace });
+
+    expect(trees[0]?.branches).toEqual(['hl/retries', 'hl/idempotency']);
+  });
+
+  it('keeps the branch the Lead recorded after its worktree is forgotten', async () => {
+    const db = await world();
+    await db.execute(
+      "UPDATE agents SET mount_id = NULL, branch = 'hl/forgotten', project_id = 'project-ledger-core' WHERE id = 'agent-root-c'",
+    );
+
+    const trees = await listAutoWorkTreesOfWorkspace({ db, workspaceId: workspace });
+
+    expect(trees[2]?.branches).toEqual(['hl/forgotten']);
+    expect(trees[2]?.places).toEqual([
+      { projectId: 'project-ledger-core', branch: 'hl/forgotten' },
+    ]);
+  });
+
   it('leaves out a deleted or archived session', async () => {
     const db = await world();
     await db.execute("UPDATE sessions SET deleted_at = 1 WHERE id = 'session-payments-api'");

@@ -50,24 +50,32 @@ export const listAutoWorkTreesOfWorkspace = async ({
     db.select<BranchRow>(
       `SELECT tree_id, branch, project_id
          FROM (
-           SELECT t.id AS tree_id, w.branch AS branch, w.project_id AS project_id,
-                  -1 AS used_at, 0 AS used_slot
-             FROM auto_trees t
-             JOIN sessions s ON s.id = t.session_id
-             JOIN live_agents a ON a.id = t.root_agent_id
-             JOIN session_worktrees w ON w.id = a.mount_id
-             WHERE ${OPEN_SESSION_SQL}
-           UNION ALL
-           SELECT t.id AS tree_id, w.branch AS branch, w.project_id AS project_id,
-                  d.created_at AS used_at, d.slot AS used_slot
-             FROM auto_trees t
-             JOIN sessions s ON s.id = t.session_id
-             JOIN auto_delegations d ON d.tree_id = t.id
-             JOIN session_worktrees w ON w.id = json_extract(d.target_json, '$.mountId')
-             WHERE ${OPEN_SESSION_SQL}
+           SELECT tree_id, branch, project_id, used_at, used_slot,
+                  ROW_NUMBER() OVER (
+                    PARTITION BY tree_id, branch, project_id ORDER BY used_at, used_slot
+                  ) AS first_use
+             FROM (
+               SELECT t.id AS tree_id,
+                      COALESCE(a.branch, w.branch) AS branch,
+                      CASE WHEN a.branch IS NOT NULL THEN a.project_id ELSE w.project_id END AS project_id,
+                      -1 AS used_at, 0 AS used_slot
+                 FROM auto_trees t
+                 JOIN sessions s ON s.id = t.session_id
+                 JOIN live_agents a ON a.id = t.root_agent_id
+                 LEFT JOIN session_worktrees w ON w.id = a.mount_id
+                WHERE ${OPEN_SESSION_SQL} AND COALESCE(a.branch, w.branch) IS NOT NULL
+               UNION ALL
+               SELECT t.id AS tree_id, w.branch AS branch, w.project_id AS project_id,
+                      d.created_at AS used_at, d.slot AS used_slot
+                 FROM auto_trees t
+                 JOIN sessions s ON s.id = t.session_id
+                 JOIN auto_delegations d ON d.tree_id = t.id
+                 JOIN session_worktrees w ON w.id = json_extract(d.target_json, '$.mountId')
+                WHERE ${OPEN_SESSION_SQL}
+             )
          )
-         GROUP BY tree_id, branch, project_id
-         ORDER BY tree_id, MIN(used_at), MIN(used_slot), branch`,
+         WHERE first_use = 1
+         ORDER BY tree_id, used_at, used_slot, branch`,
       [workspaceId, workspaceId],
     ),
   ]);
