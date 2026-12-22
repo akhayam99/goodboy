@@ -152,6 +152,38 @@ describe('picking an option of a choice', () => {
     expect(pickedOf({ id: 'turn' })).toBeNull();
   });
 
+  it('never confirms a waiting step with an option the model called yes', async () => {
+    const waiting = {
+      ...turnEntryOf({
+        id: 'turn',
+        said: 'cambia tema',
+        source: 'typed',
+        outcome: 'Asked which theme',
+        status: 'done',
+        steps: [],
+        createdAt: '2026-12-18T10:00:00.000Z',
+        items: choiceOf(),
+      }),
+    };
+    const items = waiting.items.map((item) =>
+      item.kind === 'choice' ? { ...item, options: ['yes', 'no'], steps: [] } : item,
+    );
+    await store.getState().startPlan({
+      utterance: 'send it',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.send', args: {}, resolved: { sessionId: A.id } }],
+    });
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('needs');
+    store.setState((state) => ({
+      voiceTurns: { ...state.voiceTurns, turn: { ...waiting, items } },
+      voiceTurnIds: ['turn', ...state.voiceTurnIds],
+    }));
+
+    await store.getState().pickTurnChoice({ turnId: 'turn', optionIndex: 0, ports: kit.ports });
+
+    expect(kit.log).toEqual([]);
+  });
+
   it('picks once: a second pick on the same choice does nothing', async () => {
     seed({ id: 'turn', createdAt: '2026-12-18T10:00:00.000Z' });
     await store.getState().pickTurnChoice({ turnId: 'turn', optionIndex: 1, ports: kit.ports });

@@ -68,6 +68,22 @@ describe('one phrase on a warm process', () => {
     expect(callsTo('voice_warm_start')).toHaveLength(0);
   });
 
+  it('answers one-shot when a later round moves to another model', async () => {
+    const { pool } = poolOf('spare');
+    const phrase = createVoicePhrase({ pool });
+    replies.push(answered('one'), answered('two'));
+    await phrase.ask({ model, prompt, runId: 'r1' });
+
+    const second = await phrase.ask({
+      model: { providerId: 'opencode', model: 'northwind' },
+      prompt,
+      runId: 'r2',
+    });
+
+    expect(second).toBeNull();
+    expect(callsTo('voice_warm_ask')).toHaveLength(1);
+  });
+
   it('starts its own process when no spare is ready', async () => {
     const { pool } = poolOf(null);
     const phrase = createVoicePhrase({ pool });

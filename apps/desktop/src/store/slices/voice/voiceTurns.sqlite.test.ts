@@ -16,6 +16,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   injectDbFault,
+  injectDbHook,
   openStorySqlite,
   resetStoryStore,
   scriptedVoiceModel,
@@ -346,6 +347,53 @@ describe('the turns store', () => {
     expect(rows.map((row) => [row.id, row.outcome, row.status])).toEqual([
       ['turn-race', 'second', 'done'],
     ]);
+  });
+
+  it('shows the older write when the newest one fails, the state the database holds', async () => {
+    const entry = turnOf({});
+    injectDbFault({ match: /INSERT INTO voice_turns/, skip: 1 });
+
+    const saved = await Promise.all([
+      writeTurn({
+        set: store.setState,
+        get: store.getState,
+        entry: { ...entry, outcome: 'first', status: 'done' },
+      }),
+      writeTurn({
+        set: store.setState,
+        get: store.getState,
+        entry: { ...entry, outcome: 'second', status: 'done' },
+      }),
+    ]);
+
+    expect(saved).toEqual([true, false]);
+    expect((await savedRows()).map((row) => row.outcome)).toEqual(['first']);
+    expect(store.getState().voiceTurns['turn-race']?.outcome).toBe('first');
+  });
+
+  it('keeps the newest on screen when an older write answers after it', async () => {
+    const entry = turnOf({});
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    injectDbHook({ match: /INSERT INTO voice_turns/, before: () => held });
+    const older = writeTurn({
+      set: store.setState,
+      get: store.getState,
+      entry: { ...entry, outcome: 'first', status: 'done' },
+    });
+    await writeTurn({
+      set: store.setState,
+      get: store.getState,
+      entry: { ...entry, outcome: 'second', status: 'done' },
+    });
+    expect(store.getState().voiceTurns['turn-race']?.outcome).toBe('second');
+
+    release();
+    await older;
+
+    expect(store.getState().voiceTurns['turn-race']?.outcome).toBe('second');
   });
 
   it('saves and reloads a turn with its items, place and taint', async () => {

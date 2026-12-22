@@ -83,6 +83,7 @@ export const submitUtterance =
     language,
     source,
     isFloating = false,
+    isPicked = false,
     ports,
   }: SubmitUtteranceParams): Promise<SubmitVerdict> => {
     const said = text.trim();
@@ -106,9 +107,10 @@ export const submitUtterance =
       },
     });
     const controlSaid = waitingWordOf({ text: said, plan: get().voicePlan });
-    const control =
-      controlOf({ text: controlSaid, commands: ports.commands }) ??
-      verbConfirmOf({ text: controlSaid, plan: get().voicePlan });
+    const control = isPicked
+      ? null
+      : (controlOf({ text: controlSaid, commands: ports.commands }) ??
+        verbConfirmOf({ text: controlSaid, plan: get().voicePlan }));
     const verdict =
       control === null ? 'none' : await get().runControl({ control, said: controlSaid, ports });
     if (verdict !== 'none') {

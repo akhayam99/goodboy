@@ -33,6 +33,16 @@ type Last = {
   readonly systemPrompt: string;
 };
 
+type SameParams = {
+  readonly first: TaskModelPreference;
+  readonly second: TaskModelPreference;
+};
+
+const isSameModel = ({ first, second }: SameParams): boolean =>
+  first.providerId === second.providerId &&
+  first.model === second.model &&
+  first.effort === second.effort;
+
 export type VoicePhrase = {
   readonly ask: (params: AskParams) => Promise<WarmAnswer | null>;
   readonly close: () => void;
@@ -44,6 +54,7 @@ export const createVoicePhrase = ({ pool }: Deps): VoicePhrase => {
   let isClosed = false;
   let hasAnswered = false;
   let last: Last | null = null;
+  let answering: TaskModelPreference | null = null;
 
   const drop = (): void => {
     if (processId !== null) {
@@ -63,6 +74,10 @@ export const createVoicePhrase = ({ pool }: Deps): VoicePhrase => {
     if (isDead || isClosed || !isWarmable({ model })) {
       return null;
     }
+    if (answering !== null && !isSameModel({ first: answering, second: model })) {
+      return null;
+    }
+    answering = model;
     const begun = Date.now();
     const target = { model, systemPrompt: prompt.systemPrompt };
     last = target;

@@ -46,6 +46,7 @@ export const pickTurnChoice =
       text: option,
       language: entry.languages[0] ?? null,
       source: 'typed',
+      isPicked: true,
       ports,
     });
     return verdict === 'planned';
