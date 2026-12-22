@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { dropRoomOf } from '../dropRoom/dropRoomOf';
 import { dropEdgeBandOf } from '../dropRoom/dropEdgeBandOf';
 import { dropEdgeBarOf } from '../dropRoom/dropEdgeBarOf';
 
@@ -40,71 +39,6 @@ describe('dropEdgeBandOf', () => {
     const rect = dropEdgeBandOf({ bounds: { x: 0, y: 0, width: 40, height: 20 }, side: 'left' });
     expect(rect.width).toBe(8);
     expect(rect.height).toBe(0);
-  });
-});
-
-describe('dropRoomOf', () => {
-  const cells = [
-    { id: 'a', rect: { x: 0, y: 0, width: 400, height: 300 } },
-    { id: 'b', rect: { x: 408, y: 0, width: 400, height: 300 } },
-  ];
-
-  it('moves a cell aside and narrows it for a landing on its left', () => {
-    const rooms = dropRoomOf({
-      cells,
-      landing: { x: 0, y: 0, width: 200, height: 300 },
-      side: 'left',
-    });
-    expect(rooms).toEqual([
-      { id: 'a', from: cells[0]?.rect, to: { x: 200, y: 0, width: 200, height: 300 } },
-    ]);
-  });
-
-  it('narrows a cell for a landing on its right', () => {
-    const rooms = dropRoomOf({
-      cells,
-      landing: { x: 200, y: 0, width: 200, height: 300 },
-      side: 'right',
-    });
-    expect(rooms[0]?.to).toEqual({ x: 0, y: 0, width: 200, height: 300 });
-  });
-
-  it('shortens a cell for a landing on top and on the bottom', () => {
-    const top = dropRoomOf({
-      cells,
-      landing: { x: 408, y: 0, width: 400, height: 150 },
-      side: 'top',
-    });
-    const bottom = dropRoomOf({
-      cells,
-      landing: { x: 408, y: 150, width: 400, height: 150 },
-      side: 'bottom',
-    });
-    expect(top).toEqual([
-      { id: 'b', from: cells[1]?.rect, to: { x: 408, y: 150, width: 400, height: 150 } },
-    ]);
-    expect(bottom[0]?.to).toEqual({ x: 408, y: 0, width: 400, height: 150 });
-  });
-
-  it('moves both neighbours apart for a landing between them', () => {
-    const rooms = dropRoomOf({
-      cells,
-      landing: { x: 300, y: 0, width: 200, height: 300 },
-      side: 'right',
-    });
-    expect(rooms).toEqual([
-      { id: 'a', from: cells[0]?.rect, to: { x: 0, y: 0, width: 300, height: 300 } },
-      { id: 'b', from: cells[1]?.rect, to: { x: 500, y: 0, width: 308, height: 300 } },
-    ]);
-  });
-
-  it('leaves a cell alone when the landing is not over it or would cover it whole', () => {
-    expect(
-      dropRoomOf({ cells, landing: { x: 900, y: 0, width: 100, height: 300 }, side: 'right' }),
-    ).toEqual([]);
-    expect(
-      dropRoomOf({ cells, landing: { x: 0, y: 0, width: 400, height: 300 }, side: 'left' }),
-    ).toEqual([]);
   });
 });
 

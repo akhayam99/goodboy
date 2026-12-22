@@ -112,6 +112,7 @@ const mountCard = () => {
         actionsFor={result.current.actionsFor}
         density="needs"
         isPrimary
+        isGone={false}
         project="ledger-core"
       />
     </ToastProvider>,

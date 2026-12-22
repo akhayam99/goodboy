@@ -59,6 +59,11 @@ board draws the same skeleton or a "Couldn't read the branch" line where it
 would have drawn a state word, and never a "No pull request" guessed from a
 read that has not landed.
 
+The Not now and demotion outcomes are not a slow fact. They are read with the
+entry of the session (`sessionNextStepOutcomes`, `sessionDismissedNextSteps`),
+and the Overview waits for them, so a card you put away is never drawn and then
+removed, and a revisit paints them from the store.
+
 When a move ends, `nextSettleState` (`useSettledMoves`) leaves one quiet line for
 two seconds, only where a source says so (the pull request read). A move put
 away with **Not now** leaves none.
@@ -72,9 +77,9 @@ same fingerprint, for good:
    (`useNextStepOutcomes`), with the fingerprint in its `contextJson`.
 2. `dismissedFingerprintsFromEvents` (`nextStepOutcomes.ts`) reads them back with
    no time bound, so a reload does not bring back what you dismissed.
-3. `recordNextStepOutcome` and `revertNextStepOutcome` bump the session's
-   revision in `OUTCOME_REVISIONS` once the write landed, and the rows are read
-   again, so a grouped card such as open-pr moves to its next branch on **Not
+3. `recordNextStepOutcome` and `revertNextStepOutcome` read the rows into the
+   store again once the write landed, also when the session is no longer on
+   screen, so a grouped card such as open-pr moves to its next branch on **Not
    now** and back on **Undo**.
 
 It returns only when the trigger changes and the fingerprint with it (new
@@ -110,7 +115,9 @@ A dismissal that carries an outside decision (`onDismiss`: a project proposal,
   Fix groups come first, Update and Ship after.
 - A row has the main verb, an optional second verb and **⋯**, which holds **Not
   now** and the alternatives. Only the top move of Needs you, or the first of
-  Next when nothing waits, carries a filled primary; every other verb takes the
+  Next when nothing waits, carries a filled primary. Which of the two it is
+  follows what the page held at first paint, so a move that lands later never
+  takes the look from a card already drawn; every other verb takes the
   `secondary` look of its intent (`actionButtonLookOf`).
 - A short visible verb (`shortLabel`) sits over the full `label`, which stays the
   accessible name.

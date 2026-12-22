@@ -1,8 +1,10 @@
-import type { DockRect } from './dockDropZonesOf';
+import type { CanDropParams, DockRect } from './dockDropZonesOf';
 import type { ShellFrameDock } from './shellFrameOf';
 
 export type DockFrameParams = {
-  readonly pageMinWidth: number;
+  readonly pageMinWidth?: number;
+  readonly layout?: Pick<CanDropParams, 'columns' | 'groups'>;
+  readonly without?: string;
 };
 
 export type DockFrameAnswer = {
@@ -28,6 +30,6 @@ export const dockFrameProbe = {
       }
     };
   },
-  frameOf: ({ pageMinWidth }: DockFrameParams): DockFrameAnswer | null =>
-    current === null ? null : current({ pageMinWidth }),
+  frameOf: ({ pageMinWidth, layout, without }: DockFrameParams): DockFrameAnswer | null =>
+    current === null ? null : current({ pageMinWidth, layout, without }),
 };

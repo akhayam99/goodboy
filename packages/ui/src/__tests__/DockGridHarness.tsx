@@ -29,7 +29,7 @@ export const DockGridHarness = ({ canDrop, boxesOf, ...grid }: Props) => {
       onKeyDownCapture={(event) => moves.drag.onKeyDown({ event })}
     >
       <DockGrid {...grid} moves={moves} />
-      {moves.drag.liftedKey === null ? null : <DockDropGhost store={moves.drag.store} />}
+      <DockDropGhost store={moves.drag.store} />
       <DropLiveRegion />
     </div>
   );

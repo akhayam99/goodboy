@@ -42,6 +42,7 @@ import { leadPlanBlockOf } from './plan/leadPlanBlockOf';
 import { runLedgerBlockOf } from './runLedger/runLedgerBlockOf';
 import { treeArtifacts } from './treeArtifacts';
 import { treeBudget } from './treeBudget';
+import { readAutoLevel } from './level/readAutoLevel';
 import { waitingReturnsOf } from './returns/waitingReturnsOf';
 
 export type BuildDeliveryMessageParams = Readonly<{
@@ -51,6 +52,8 @@ export type BuildDeliveryMessageParams = Readonly<{
   mounts: ReadonlyArray<PickableMount>;
   divergedLine?: string;
   pullRequests?: ReadonlyArray<MountPullRequestFact>;
+  finishedIds?: ReadonlyArray<string>;
+  userActsLine?: string;
   nowMs: number;
 }>;
 
@@ -322,6 +325,8 @@ export const buildDeliveryMessage = async ({
   mounts,
   divergedLine = '',
   pullRequests = [],
+  finishedIds = [],
+  userActsLine = '',
   nowMs,
 }: BuildDeliveryMessageParams): Promise<ReadonlyArray<LeadDeliveryPart>> => {
   const entries = await treeArtifacts({ db, treeId: tree.id });
@@ -348,8 +353,10 @@ export const buildDeliveryMessage = async ({
       generation: tree.generation,
     }),
     budgetLine: budget === null ? '' : budget.promptLine,
-    mountsLine: `${buildMountsLine({ mounts })}${divergedLine}`,
+    mountsLine: `${buildMountsLine({ mounts, finishedIds })}${divergedLine}`,
     pullRequestLine: openPullRequestLineOf({ facts: pullRequests }),
+    userActsLine,
+    level: await readAutoLevel({ db, target: { sessionId: tree.sessionId } }),
     asksBlock: userAsksBlockOf({ asks: await earlierUserAsksOf({ db, tree, rows }) }),
     digestBlock: buildStateDigest({ delegations: digest, nowMs }),
     openDigestBlock: buildStateDigest({ delegations: digest, nowMs, isOpenOnly: true }),

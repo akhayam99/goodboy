@@ -128,6 +128,9 @@ export const testProviderConnection =
           return;
         }
         await current
+          .clearRefusedModels({ providerId, accountId })
+          .catch((error: unknown) => console.warn('clearing refused models failed', error));
+        await current
           .learnListedModels({
             providerId,
             accountId,

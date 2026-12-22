@@ -1,8 +1,8 @@
 import { Suspense, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { Session, SessionId } from '@goodboy/types';
-import { EmptyState, PaneShell, SkeletonSwap } from '@goodboy/ui';
-import { EMPTY_ARRAY, useAppStore, useIsSessionCollectionLoaded } from '../../../../../store';
+import { EmptyState, PaneShell } from '@goodboy/ui';
+import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
 import { resolveSessionRepo } from '../../../../../store/slices/worktrees/resolveSessionRepo';
 import { resolveActiveMountPath } from '../../../../../store/slices/worktrees/resolveActiveMountPath';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../shared/components/conceptIcons';
@@ -10,9 +10,8 @@ import { PlaceSkeleton } from '../../../../../shared/components/PlaceSkeleton';
 import { lazyNamed } from '../../../../../shared/lib/lazyNamed';
 import { openLens } from '../../../openLens';
 import type { LensSurface } from '../../../lens-surface';
-import { SessionOverviewPane } from '../../SessionOverviewPane';
 import { LinkIssueAction } from '../../SessionOverviewPane/LinkIssueAction';
-import { SessionOverviewLoading } from './SessionOverviewLoading';
+import { OverviewEntryGate } from './OverviewEntryGate';
 import { RunsLanding } from './RunsLanding';
 
 const BranchPage = lazyNamed({
@@ -64,10 +63,6 @@ export const SessionLensPane = ({ session, target, isShown }: Props) => {
   const sessionExternalTasks = useAppStore((s) => s.sessionExternalTasks[sessionId] ?? EMPTY_ARRAY);
   const workingDir = useAppStore((s) => resolveActiveMountPath({ state: s, sessionId }));
   const sessionRepo = useAppStore(useShallow((state) => resolveSessionRepo({ state, sessionId })));
-  const isAgentsLoaded = useIsSessionCollectionLoaded({ sessionId, collection: 'agents' });
-  const isPlansLoaded = useIsSessionCollectionLoaded({ sessionId, collection: 'plans' });
-  const loadPhaseRunsForSession = useAppStore((s) => s.loadPhaseRunsForSession);
-  const loadSessionPlans = useAppStore((s) => s.loadSessionPlans);
   const githubTask = useMemo(
     () => sessionExternalTasks.find((task) => task.provider === 'github') ?? null,
     [sessionExternalTasks],
@@ -77,26 +72,7 @@ export const SessionLensPane = ({ session, target, isShown }: Props) => {
   const workspaceId = session.workspaceId;
 
   if (target === 'overview') {
-    return (
-      <SkeletonSwap
-        gateKey={sessionId}
-        isLoaded={isAgentsLoaded && isPlansLoaded}
-        className="h-full w-full"
-        skeleton={
-          <SessionOverviewLoading
-            isFreshLayout={session.workflowRuns.every((run) => run.discardedAt != null)}
-            onRetry={() => {
-              void loadPhaseRunsForSession(sessionId);
-              void loadSessionPlans(sessionId);
-            }}
-          />
-        }
-      >
-        <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
-          <SessionOverviewPane session={session} />
-        </div>
-      </SkeletonSwap>
-    );
+    return <OverviewEntryGate session={session} />;
   }
   if (target === 'activity') {
     return (

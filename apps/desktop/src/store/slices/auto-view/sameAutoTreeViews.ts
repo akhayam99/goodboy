@@ -41,6 +41,7 @@ const signatureOf = (view: AutoTreeView): string =>
     view.pendingRefusal,
     view.refusals ?? [],
     view.hold ?? null,
+    view.mergedHold ?? null,
     view.guide ?? null,
     view.pendingMessages,
     view.claimedMessages ?? [],

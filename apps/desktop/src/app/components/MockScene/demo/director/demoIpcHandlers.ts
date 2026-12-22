@@ -64,6 +64,7 @@ const EMPTY_LISTS: ReadonlyArray<string> = [
   'budget_rule_list',
   'budget_alerts_list',
   'step_def_list',
+  'live_work',
 ];
 
 const EMPTY_CHANGED_FILES = { paths: [], entries: [], additions: 0, deletions: 0, numstat: '' };

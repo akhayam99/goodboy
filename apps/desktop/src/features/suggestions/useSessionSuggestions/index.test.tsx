@@ -11,7 +11,6 @@ const { store, worktreeStatus, listNudgeEvents, openQuestions, tally } = vi.hois
   worktreeStatus: vi.fn(),
   listNudgeEvents: vi.fn(async (): Promise<ReadonlyArray<NudgeEvent>> => []),
   store: {
-    setSessionDismissedNextSteps: vi.fn(),
     sessionPhaseRuns: {} as Record<string, ReadonlyArray<unknown>>,
     autoTreeViews: Object.fromEntries<ReadonlyArray<unknown>>([]),
     planConsumptions: {} as Record<string, ReadonlyArray<unknown>>,
@@ -69,6 +68,32 @@ vi.mock('../../../store', () => ({
 vi.mock('../../resolve/useReviewTally', () => ({
   useReviewTally: () => ({ fixable: tally.fixable }),
 }));
+
+vi.mock('../useNextStepOutcomes', async () => {
+  const { useEffect, useState } = await import('react');
+  const { dismissedFingerprintsFromEvents, toNextStepOutcomes } =
+    await import('../nextStepOutcomes');
+  return {
+    useNextStepOutcomes: ({ sessionId }: { readonly sessionId: string }) => {
+      const [events, setEvents] = useState<ReadonlyArray<NudgeEvent> | null>(null);
+      useEffect(() => {
+        void listNudgeEvents().then(setEvents);
+      }, [sessionId]);
+      if (events === null) {
+        return {
+          outcomes: [],
+          dismissedFingerprints: store.sessionDismissedNextSteps[sessionId] ?? new Set<string>(),
+          loadedFor: null,
+        };
+      }
+      return {
+        outcomes: toNextStepOutcomes({ events }),
+        dismissedFingerprints: dismissedFingerprintsFromEvents({ events }),
+        loadedFor: sessionId,
+      };
+    },
+  };
+});
 
 vi.mock('../hooks/useReviewMountId', () => ({
   useReviewMountId: () => null,
@@ -353,25 +378,6 @@ const mountProposed = () => ({
 });
 
 describe('useSessionSuggestions and the sessions list', () => {
-  it('hands the dismissed fingerprints to the store under its own session, once loaded', async () => {
-    listNudgeEvents.mockResolvedValue([
-      {
-        ...dismissedNextStep('fix-checks', 1),
-        contextJson: JSON.stringify({ fingerprint: 'fix-checks:mount-api:318' }),
-      },
-    ]);
-    store.setSessionDismissedNextSteps.mockClear();
-
-    renderHook(() => useSessionSuggestions({ session }));
-
-    await waitFor(() =>
-      expect(store.setSessionDismissedNextSteps).toHaveBeenCalledWith({
-        sessionId: 'session-1',
-        fingerprints: new Set(['fix-checks:mount-api:318']),
-      }),
-    );
-  });
-
   it('keeps a Not now read at launch hidden while its own read still loads', async () => {
     const view = renderHook(() => useSessionSuggestions({ session }));
     await waitFor(() =>
@@ -386,15 +392,6 @@ describe('useSessionSuggestions and the sessions list', () => {
 
     expect(relaunched.result.current.some((s) => s.kind === 'rebase-project')).toBe(false);
     store.sessionDismissedNextSteps = {};
-  });
-
-  it('writes nothing before the set of its session has loaded', () => {
-    listNudgeEvents.mockImplementation(() => new Promise(() => undefined));
-    store.setSessionDismissedNextSteps.mockClear();
-
-    renderHook(() => useSessionSuggestions({ session }));
-
-    expect(store.setSessionDismissedNextSteps).not.toHaveBeenCalled();
   });
 });
 

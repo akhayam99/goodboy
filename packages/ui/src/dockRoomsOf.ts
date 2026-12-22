@@ -1,19 +1,18 @@
 import type { DockGhostPlace } from './dockGhostOf';
 import type { DockPanePlace } from './dockPressOf';
-import type { DropRoom } from './dropRoom/dropRoomOf';
+import type { DropRoom } from './dropRoom/DropRoom';
 
 type Params = {
   readonly panes: ReadonlyArray<DockPanePlace>;
   readonly places: ReadonlyArray<DockGhostPlace>;
-  readonly liftedKey: string;
 };
 
 const MOVE_PX = 1;
 
-export const dockRoomsOf = ({ panes, places, liftedKey }: Params): ReadonlyArray<DropRoom> =>
+export const dockRoomsOf = ({ panes, places }: Params): ReadonlyArray<DropRoom> =>
   panes.flatMap(({ key, rect }) => {
     const to = places.find((place) => place.key === key)?.rect;
-    if (key === liftedKey || to === undefined) {
+    if (to === undefined) {
       return [];
     }
     const isMoved =

@@ -335,7 +335,8 @@ and counts cached tokens.
    `planTurnFallback`). An entry is live only for the signed-in account and
    while the plan it was learned on is still the plan (`selectRefusedModels`).
    It has no timer: an entry ends on a plan change (`clearModelsOfOtherPlan`
-   runs on every probe), an account change or an accepted run
+   runs on every probe), an account change, an accepted run or a passed **Test
+   connection** (`clearRefusedModels`), so the next run asks the provider again
 5. An accepted run on the model clears the entry in `finalizeTurnStream`
 
 `classifyProviderError` reads a refusal only from text a CLI printed:

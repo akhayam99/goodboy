@@ -170,6 +170,18 @@ describe('the message that delivers stored rows to Auto', () => {
     expect(text).toContain('ask the user');
   });
 
+  it('never tells a Lead at level 4 or 5 to ask the user which artifact is meant', () => {
+    for (const level of [4, 5] as const) {
+      const text = buildDeliveryText({ ...input, level });
+      expect(text).toContain('more than one artifact could be meant');
+      expect(text).toContain('take the newest and say which in one line');
+      expect(text).not.toContain('nothing says which: ask the user');
+    }
+    for (const level of [1, 2, 3] as const) {
+      expect(buildDeliveryText({ ...input, level })).toContain('nothing says which: ask the user');
+    }
+  });
+
   it('names the id of each user message, so an approval can cite it', () => {
     const text = buildDeliveryText(input);
     expect(text).toContain('also add tests\n  message id: outbox-3');

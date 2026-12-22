@@ -126,6 +126,7 @@ const dropOutcomeOf = async ({
     requestId: `area-drop:${view.id}:${view.revision}`,
     isRemovalRequired: true,
     onKeptFolder: 'refuse',
+    isByLead: true,
   });
   if (unmounted.kept) {
     return {

@@ -110,11 +110,13 @@ export const DrawerColumn = ({
   const sheetState: SheetEdge = isBesideRail || (isSheet && hasRightInset) ? 'pushed' : 'wrapped';
   const isContainerIdle =
     detail !== undefined && !isOpen && !panels.dockPanel.exit.isExiting && !hasRail;
+  const isDragHeld = moves.drag.liftedKey !== null;
   const asideFrameClass = panels.isFloating
     ? cn('pointer-events-none absolute bottom-0 right-0 z-20', isSheet ? 'top-px' : 'top-0')
     : cn(
-        'relative col-start-2 row-span-2 row-start-1 motion-safe:transition-[width]',
-        panels.isDetailOverPage ? 'overflow-visible' : 'overflow-clip',
+        'relative col-start-2 row-span-2 row-start-1',
+        !isDragHeld && 'motion-safe:transition-[width]',
+        panels.isDetailOverPage || isDragHeld ? 'overflow-visible' : 'overflow-clip',
       );
 
   return (

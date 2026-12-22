@@ -6,6 +6,7 @@ import type { PublishRow } from './publishRowsOf';
 type ActParams = {
   readonly act: PublishAct;
   readonly delegationIds: ReadonlyArray<string>;
+  readonly isRemembered?: boolean;
 };
 
 type Props = {
@@ -39,6 +40,13 @@ const plainLineOf = ({ rows }: LineParams): string => {
 export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
   const ids = rows.map((row) => row.delegationId);
   const isBusy = ids.some((id) => busyIds.includes(id));
+  const [only] = rows;
+  const isRememberable =
+    isForce && rows.length === 1 && only !== undefined && only.facts.length === 0;
+  const rememberLabel =
+    only === undefined
+      ? ''
+      : `Force push, also the next force pushes of ${only.branch} in this session`;
   return (
     <div
       role="group"
@@ -55,6 +63,16 @@ export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
       >
         Don&apos;t push
       </Button>
+      {isRememberable && (
+        <Button
+          size="sm"
+          {...actionButtonLookOf({ verb: 'force push', variant: 'secondary' })}
+          disabled={isBusy}
+          onClick={() => onAct({ act: 'confirm', delegationIds: ids, isRemembered: true })}
+        >
+          {rememberLabel}
+        </Button>
+      )}
       <Button
         size="sm"
         {...actionButtonLookOf({ verb: isForce ? 'force push' : 'push', variant: 'primary' })}

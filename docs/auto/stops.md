@@ -202,6 +202,10 @@ succeeded.
   `useAutoTreeViews`), so a tree left on a deleted or moved agent raises no
   card, line or count.
 
+A tree whose session was deleted ends stopped the next time a delivery looks at
+it (`closeOrphanTree`): its reason reads "This task was deleted, so its Lead is
+closed." and holds no id, and no turn starts.
+
 A child whose agent is gone is not stuck (`isAutoChildStuck`). A child accepted
 and not started has no agent yet and still counts, and so does one whose agent
 could not be created (`agent_not_created`): its failure and retry card stay.

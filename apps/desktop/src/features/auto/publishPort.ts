@@ -10,6 +10,7 @@ export type PublishRowResult = Readonly<{
   state: PublishRowState;
   message: string | null;
   isStorageFailure?: boolean;
+  rememberFailure?: string;
 }>;
 
 export type PublishResult = Readonly<{
@@ -20,6 +21,7 @@ export type PublishResult = Readonly<{
 type ActParams = {
   readonly act: PublishAct;
   readonly delegationIds: ReadonlyArray<string>;
+  readonly isRemembered?: boolean;
 };
 
 export type PublishPort = (params: ActParams) => Promise<PublishResult>;

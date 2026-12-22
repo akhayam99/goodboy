@@ -18,7 +18,10 @@ describe('closing a pull request from a marked action', () => {
       label: LABEL,
     });
 
-    expect(closePr).toHaveBeenCalledWith(SESSION, 44, { mountId: MOUNT });
+    expect(closePr).toHaveBeenCalledWith(SESSION, 44, {
+      mountId: MOUNT,
+      isByLead: true,
+    });
     expect(outcome).toEqual({ kind: 'done', line: `Did ${LABEL}` });
   });
 

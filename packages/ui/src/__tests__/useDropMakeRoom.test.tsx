@@ -2,7 +2,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DropMarks } from '../dropRoom/DropMarks';
-import type { DropRoom } from '../dropRoom/dropRoomOf';
+import type { DropRoom } from '../dropRoom/DropRoom';
 import { dropMeasuredAtRest } from '../dropRoom/dropRoomRest';
 import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
 

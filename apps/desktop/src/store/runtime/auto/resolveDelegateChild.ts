@@ -379,6 +379,7 @@ export const resolveDelegateChild = async ({
           }),
         ...(child.publish !== null && { publish: child.publish }),
         ...(child.isMergeAsked && { merge: true }),
+        ...(child.isMore === true && { more: true }),
         ...(continueWith !== null && { continueWith }),
       },
       target: {

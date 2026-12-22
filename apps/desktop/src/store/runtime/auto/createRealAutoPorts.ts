@@ -58,6 +58,7 @@ import { editLivePullRequest } from './livePullRequest/editLivePullRequest';
 import { liveHostOf } from './livePullRequest/liveHostOf';
 import { publishScribePullRequest } from './publishScribePullRequest';
 import { readKnownPullRequest } from './branchFacts/readKnownPullRequest';
+import { readPullRequestEnded } from './branchFacts/readPullRequestEnded';
 import { turnOnRunAutoMerge } from '../reach/turnOnRunAutoMerge';
 import { pushAutoBranch } from './pushAutoBranch';
 import { restoreAutoBackup } from './restoreAutoBackup';
@@ -382,11 +383,17 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         }),
         params,
       }),
-    readKnownPullRequest: ({ sessionId, mountId }) =>
+    readKnownPullRequest: ({ sessionId, mountId, branch }) =>
       readKnownPullRequest({
         db: deps.db,
         getState: deps.getState,
-        params: { sessionId, mountId },
+        params: { sessionId, mountId, branch },
+      }),
+    readPullRequestEnded: ({ sessionId, mountId, branch }) =>
+      readPullRequestEnded({
+        db: deps.db,
+        getState: deps.getState,
+        params: { sessionId, mountId, branch },
       }),
     listChecks: (params) => listAutoChecks({ getState: deps.getState, params }),
     runCheck: (params) => runAutoCheckScript({ getState: deps.getState, params }),

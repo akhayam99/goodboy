@@ -168,9 +168,8 @@ describe('dragging a placed cell on the stage', () => {
     grab({ id: LEDGER });
     moveTo(BOTTOM_SLOT_OF_PAYMENTS);
 
-    await waitFor(() =>
-      expect(document.querySelector('[data-drop-mark="landing"]')).not.toBeNull(),
-    );
+    await waitFor(() => expect(cellOf(LEDGER).style.transform).not.toBe(''));
+    expect(document.querySelector('[data-drop-mark="landing"]')).toBeNull();
     expect(cellOf(PAYMENTS).style.height).toBe('396px');
     expect(cellOf(NOTIFY).style.transform).not.toBe('');
     expect(idsOnStage()).toEqual([LEDGER, NOTIFY, PAYMENTS]);

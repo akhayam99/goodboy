@@ -1,6 +1,7 @@
 import type { DockRect } from './dockDropZonesOf';
 import type { DockGridColumnBox } from './dockGridColumnBox';
 import type { DockGroups } from './dockLayoutAfterMove';
+import type { DropRoom } from './dropRoom/DropRoom';
 import { shellFrameOf, type ShellPane } from './shellFrameOf';
 
 export type DockGhostFold = {
@@ -16,6 +17,7 @@ export type DockGhostPlace = {
 export type DockGhost = {
   readonly rect: DockRect | null;
   readonly places?: ReadonlyArray<DockGhostPlace>;
+  readonly frames?: ReadonlyArray<DropRoom>;
 };
 
 type BoxesParams = {

@@ -155,10 +155,16 @@ const press = ({ key }: { readonly key: string }): void => {
   });
 };
 
-const tabUntil = ({ mark }: { readonly mark: 'landing' | 'replace' }): void => {
+const tabUntil = ({ mark }: { readonly mark: 'edge' | 'replace' }): void => {
   for (let step = 0; step < MAX_STEPS; step += 1) {
     press({ key: 'Tab' });
-    if (document.querySelector(`[data-drop-mark="${mark}"]`) !== null) {
+    const isReached =
+      mark === 'edge'
+        ? paneDragStore.get()?.zone?.kind === 'edge' &&
+          document.querySelector<HTMLElement>(`[data-pane-cell="${liftedId}"]`)?.style.transform !==
+            ''
+        : document.querySelector('[data-drop-mark="replace"]') !== null;
+    if (isReached) {
       return;
     }
   }
@@ -189,7 +195,7 @@ describe('moving a stage cell with the keyboard', () => {
     render(<Harness />);
     lift({ id: LEDGER });
 
-    tabUntil({ mark: 'landing' });
+    tabUntil({ mark: 'edge' });
     const zone = paneDragStore.get()?.zone ?? null;
     expect(zone?.kind).toBe('edge');
     await drop();

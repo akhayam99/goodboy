@@ -1,7 +1,6 @@
 import { Button, Notice, StatusDot } from '@goodboy/ui';
 import { NAMES } from '../../../shared/utils/names';
 import type { PublishRow } from './publishRowsOf';
-import { pushFailureReasonOf } from './pushFailureReasonOf';
 
 type Props = {
   readonly row: PublishRow;
@@ -13,8 +12,8 @@ type Props = {
 
 export const PublishResultLine = ({ row, isBusy, onRetry, onPutBack, onPushNow }: Props) => {
   const { line } = row;
-  if (line.state === 'failed') {
-    const failure = pushFailureReasonOf({ text: line.text });
+  const { failure } = line;
+  if (failure !== null) {
     return (
       <Notice
         tone="danger"

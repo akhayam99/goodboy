@@ -119,6 +119,13 @@ const pointer = ({ type, x, y, isHeld = true, isAlt = false }: PointerParams) =>
   });
 };
 
+const drop = async ({ x, y }: Pick<PointerParams, 'x' | 'y'>) => {
+  pointer({ type: 'pointerup', x, y, isHeld: false });
+  await act(async () => {
+    await Promise.resolve();
+  });
+};
+
 const nextFrame = async () => {
   await act(async () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -167,7 +174,7 @@ describe('dragging a panel by its head', () => {
       expect(body.style.height).toBe('520px');
       expect(body.style.flex).toBe('0 0 auto');
     });
-    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+    await drop({ x: 600, y: 300 });
 
     bodiesOf().forEach((body) => {
       expect(body.style.width).toBe('');
@@ -194,7 +201,7 @@ describe('dragging a panel by its head', () => {
     await dragTo({ x: 600, y: 300 });
 
     expect(document.body.getAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe('move');
-    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+    await drop({ x: 600, y: 300 });
 
     expect(onMove).toHaveBeenCalledWith({
       key: 'terminal',
@@ -220,7 +227,7 @@ describe('dragging a panel by its head', () => {
     const { onMove } = renderGrid();
 
     await dragTo({ x: 600, y: 20 });
-    pointer({ type: 'pointerup', x: 600, y: 20, isHeld: false });
+    await drop({ x: 600, y: 20 });
 
     expect(onMove).toHaveBeenLastCalledWith({
       key: 'terminal',
@@ -229,7 +236,7 @@ describe('dragging a panel by its head', () => {
     });
 
     await dragTo({ x: 600, y: 300 });
-    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+    await drop({ x: 600, y: 300 });
 
     expect(onMove).toHaveBeenLastCalledWith({
       key: 'terminal',
@@ -238,7 +245,7 @@ describe('dragging a panel by its head', () => {
     });
 
     await dragTo({ x: 600, y: 100 });
-    pointer({ type: 'pointerup', x: 600, y: 100, isHeld: false });
+    await drop({ x: 600, y: 100 });
 
     expect(onMove).toHaveBeenLastCalledWith({
       key: 'terminal',
@@ -247,7 +254,7 @@ describe('dragging a panel by its head', () => {
     });
 
     await dragTo({ x: 600, y: 550 });
-    pointer({ type: 'pointerup', x: 600, y: 550, isHeld: false });
+    await drop({ x: 600, y: 550 });
 
     expect(onMove).toHaveBeenLastCalledWith({
       key: 'terminal',
@@ -265,13 +272,13 @@ describe('dragging a panel by its head', () => {
       x: Number.parseFloat(bar.style.left) + Number.parseFloat(bar.style.width) / 2,
       y: Number.parseFloat(bar.style.top) + Number.parseFloat(bar.style.height) / 2,
     }));
-    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+    await drop({ x: 600, y: 300 });
     onMove.mockClear();
 
     expect(centres.length).toBeGreaterThan(0);
     for (const centre of centres) {
       await dragTo(centre);
-      pointer({ type: 'pointerup', x: centre.x, y: centre.y, isHeld: false });
+      await drop({ x: centre.x, y: centre.y });
     }
 
     expect(onMove).toHaveBeenCalledTimes(centres.length);
@@ -297,7 +304,7 @@ describe('dragging a panel by its head', () => {
     const { onMove } = renderGrid();
 
     await dragTo({ x: 790, y: 300 });
-    pointer({ type: 'pointerup', x: 790, y: 300, isHeld: false });
+    await drop({ x: 790, y: 300 });
 
     expect(onMove).toHaveBeenCalledWith({
       key: 'terminal',
@@ -334,7 +341,7 @@ describe('dragging a panel by its head', () => {
     await dragTo({ x: 600, y: 300 });
 
     expect(statusOf()).toBe(IDLE);
-    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+    await drop({ x: 600, y: 300 });
     expect(onMove).not.toHaveBeenCalled();
   });
 
@@ -410,7 +417,7 @@ describe('dragging a panel by its head', () => {
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     });
-    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+    await drop({ x: 600, y: 300 });
 
     expect(onMove).not.toHaveBeenCalled();
     expect(document.querySelector('[data-dock-drop]')).toBeNull();
@@ -423,7 +430,7 @@ describe('dragging a panel by its head', () => {
     act(() => {
       window.dispatchEvent(new Event('blur'));
     });
-    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+    await drop({ x: 600, y: 300 });
 
     expect(onMove).not.toHaveBeenCalled();
     expect(document.querySelector('[data-dock-drop]')).toBeNull();
@@ -434,7 +441,7 @@ describe('dragging a panel by its head', () => {
 
     await dragTo({ x: 600, y: 300 });
     pointer({ type: 'pointercancel', x: 600, y: 300, isHeld: false });
-    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+    await drop({ x: 600, y: 300 });
 
     expect(onMove).not.toHaveBeenCalled();
     expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
@@ -445,18 +452,18 @@ describe('dragging a panel by its head', () => {
 
     await dragTo({ x: 600, y: 300 });
     pointer({ type: 'pointermove', x: 610, y: 300, isHeld: false });
-    pointer({ type: 'pointerup', x: 610, y: 300, isHeld: false });
+    await drop({ x: 610, y: 300 });
 
     expect(onMove).not.toHaveBeenCalled();
     expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
   });
 
-  it('starts nothing under 4px, so a click on the head stays a click', () => {
+  it('starts nothing under 4px, so a click on the head stays a click', async () => {
     const { onMove } = renderGrid();
 
     pressTerminal();
     pointer({ type: 'pointermove', x: 202, y: 21 });
-    pointer({ type: 'pointerup', x: 202, y: 21, isHeld: false });
+    await drop({ x: 202, y: 21 });
 
     expect(onMove).not.toHaveBeenCalled();
     expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
@@ -518,7 +525,7 @@ describe('a dock drag that goes wrong', () => {
   it('ends with no write when the pointer is released outside the window', async () => {
     const { onMove } = await dragged();
 
-    pointer({ type: 'pointerup', x: window.innerWidth + 40, y: 300, isHeld: false });
+    await drop({ x: window.innerWidth + 40, y: 300 });
 
     expect(onMove).not.toHaveBeenCalled();
     expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
@@ -544,7 +551,7 @@ describe('a dock drag that goes wrong', () => {
 
     expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
     expect(document.querySelector('[data-dock-chip]')).toBeNull();
-    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+    await drop({ x: 600, y: 300 });
     expect(onMove).not.toHaveBeenCalled();
   });
 
@@ -571,7 +578,7 @@ describe('a dock drag that goes wrong', () => {
 
     pointer({ type: 'pointermove', x: 412 - 6, y: 300 });
     await nextFrame();
-    pointer({ type: 'pointerup', x: 412 - 6, y: 300, isHeld: false });
+    await drop({ x: 412 - 6, y: 300 });
 
     expect(onMove).toHaveBeenCalledWith({
       key: 'terminal',

@@ -2,6 +2,7 @@ import type { MessageAttachment } from '@goodboy/types';
 import type { ChildNeeds } from './closing';
 import { substepNeedsLine } from './digest';
 import { joinDeliveryParts, type LeadDeliveryPart } from './leadDeliveryPart';
+import type { AutoLevel } from './level';
 import { AUTO_TREE_LIMITS } from './limits';
 import { reportTextOf } from './envelopeLines';
 import { LEAD_PLAN_NONE_TEXT } from './leadPlanText';
@@ -42,6 +43,8 @@ export type BuildDeliveryParams = Readonly<{
   budgetLine: string;
   mountsLine: string;
   pullRequestLine?: string;
+  userActsLine?: string;
+  level?: AutoLevel;
   digestBlock: string;
   asksBlock?: string;
   exchangesBlock?: string;
@@ -267,9 +270,19 @@ const waitingPlanLineOf = ({ plan, rowId }: WaitingPlanLineParams): string => {
 type FactsLinesParams = {
   readonly facts: UserFacts;
   readonly rowId: string;
+  readonly level: AutoLevel | undefined;
 };
 
-const factsLines = ({ facts, rowId }: FactsLinesParams): ReadonlyArray<string> => {
+const AMBIGUOUS_ASK_LINE =
+  '  more than one artifact could be meant and nothing says which: ask the user';
+
+const AMBIGUOUS_TAKE_LINE =
+  '  more than one artifact could be meant and nothing says which: take the newest and say which in one line';
+
+const isSelfGoverned = ({ level }: Pick<FactsLinesParams, 'level'>): boolean =>
+  level === 4 || level === 5;
+
+const factsLines = ({ facts, rowId, level }: FactsLinesParams): ReadonlyArray<string> => {
   const lines: string[] = [];
   if (facts.focusArtifactId !== null) {
     lines.push(`  the user had artifact ${facts.focusArtifactId} open`);
@@ -289,7 +302,7 @@ const factsLines = ({ facts, rowId }: FactsLinesParams): ReadonlyArray<string> =
     lines.push(`  artifacts in the last results: ${facts.lastResultArtifactIds.join(', ')}`);
   }
   if (facts.isAmbiguous) {
-    lines.push('  more than one artifact could be meant and nothing says which: ask the user');
+    lines.push(isSelfGoverned({ level }) ? AMBIGUOUS_TAKE_LINE : AMBIGUOUS_ASK_LINE);
   }
   return lines;
 };
@@ -319,11 +332,12 @@ type UserRow = Readonly<{
 
 type UserBlockParams = {
   readonly users: ReadonlyArray<UserRow>;
+  readonly level: AutoLevel | undefined;
 };
 
 export const USER_MESSAGES_HEADER = 'MESSAGES FROM THE USER, OLDEST FIRST';
 
-const userBlock = ({ users }: UserBlockParams): string | null => {
+const userBlock = ({ users, level }: UserBlockParams): string | null => {
   if (users.length === 0) {
     return null;
   }
@@ -332,7 +346,7 @@ const userBlock = ({ users }: UserBlockParams): string | null => {
     payload.text,
     `  message id: ${id}`,
     ...attachmentLinesOf({ payload }),
-    ...factsLines({ facts: payload.facts, rowId: id }),
+    ...factsLines({ facts: payload.facts, rowId: id, level }),
   ]);
   return [USER_MESSAGES_HEADER, ...lines].join('\n');
 };
@@ -352,6 +366,8 @@ export const buildDeliveryParts = ({
   budgetLine,
   mountsLine,
   pullRequestLine = '',
+  userActsLine = '',
+  level,
   digestBlock,
   asksBlock = '',
   exchangesBlock = '',
@@ -401,6 +417,7 @@ export const buildDeliveryParts = ({
     { name: 'budget', text: budgetLine },
     { name: 'mounts', text: mountsLine },
     { name: 'pullRequest', text: pullRequestLine },
+    newsPart({ name: 'userActs', text: userActsLine }),
     {
       name: 'digest',
       text: digestBlock,
@@ -413,7 +430,7 @@ export const buildDeliveryParts = ({
     newsPart({ name: 'artifacts', text: artifactsBlock }),
     newsPart({ name: 'attachments', text: attachmentsBlock }),
     newsPart({ name: 'questions', text: questionsBlock({ payloads: questions }) }),
-    newsPart({ name: 'user', text: userBlock({ users }) }),
+    newsPart({ name: 'user', text: userBlock({ users, level }) }),
     { name: 'runLedger', text: runLedgerBlock },
   ];
 };

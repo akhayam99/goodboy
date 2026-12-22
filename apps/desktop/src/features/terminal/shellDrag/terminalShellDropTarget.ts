@@ -1,4 +1,5 @@
 import type { PaneRect } from '@goodboy/ui';
+import type { DockGhostPlace } from '@goodboy/ui/drop-marks';
 import type { TerminalPanelKey, TerminalPanelSide } from '../../../store/slices/drawer/state';
 
 export type TerminalShellStripTarget = {
@@ -18,6 +19,7 @@ export type TerminalShellEdgeTarget = {
   readonly side: TerminalPanelSide;
   readonly bar: PaneRect;
   readonly landing: PaneRect;
+  readonly places?: ReadonlyArray<DockGhostPlace>;
   readonly hit: PaneRect;
   readonly words: string;
 };

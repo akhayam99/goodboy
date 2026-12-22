@@ -66,7 +66,7 @@ joins a force push. The prompt stays under 1,500 words at every level, which
 does every job: asked for one, the Lead says so in one line and splits the work by
 job.
 
-The Lead reads the code itself and sends a small change to one light writer
+The Lead reads the code itself and sends a small change to one writer
 ([the Lead's tools](../auto.md#the-leads-model-and-tools)). When it says what
 happens next it names the hand over by its job. It writes as "I" and follows the
 six rules of the Lead voice ([tone-of-voice.md](../tone-of-voice.md#lead-voice)).

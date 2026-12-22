@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
 import { InteractiveRow, cn } from '@goodboy/ui';
+import { ObjectMenuTrigger } from '../../../../features/actions/ObjectMenuTrigger';
 
 type Props = {
   readonly label: string;
+  readonly name: string;
+  readonly openLabel: string;
   readonly onOpen: () => void;
   readonly className?: string;
   readonly itemClassName?: string;
@@ -12,6 +15,8 @@ type Props = {
 
 export const OverviewRow = ({
   label,
+  name,
+  openLabel,
   onOpen,
   className = 'flex min-w-0 items-center gap-default px-2 py-1',
   itemClassName,
@@ -19,14 +24,22 @@ export const OverviewRow = ({
   children,
 }: Props) => (
   <li className={cn('min-w-0', itemClassName)}>
-    <InteractiveRow
-      label={label}
-      isSelected={false}
-      onOpen={onOpen}
-      className={className}
-      {...(frameClassName !== undefined && { frameClassName })}
+    <ObjectMenuTrigger
+      target={{ kind: 'item', facts: { name, openLabel, onOpen } }}
+      anchorKey={`overview:${label}`}
     >
-      {children}
-    </InteractiveRow>
+      {(menu) => (
+        <InteractiveRow
+          label={label}
+          isSelected={false}
+          onOpen={onOpen}
+          menu={menu}
+          className={className}
+          {...(frameClassName !== undefined && { frameClassName })}
+        >
+          {children}
+        </InteractiveRow>
+      )}
+    </ObjectMenuTrigger>
   </li>
 );

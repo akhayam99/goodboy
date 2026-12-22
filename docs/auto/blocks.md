@@ -82,10 +82,13 @@ that starts its first steps. `hold` is the last block of its turn.
   means the latest. It needs no `reason` (`DELEGATE_REVISE_REASON`), `retryOf`
   beside it is read as the revise, and a refusal names the shape
   (`DELEGATE_REVISES_SHAPE`) and, when stale, the latest version.
-- A small change is one light writer (`"weight":"light"`): no review, no
-  Lead turn after it. The app decides it from the stored facts, `parseDelegateSpec`
-  reads no `solo` flag, and `crew_too_big` is advice for a Planner or Reviewer
-  beside it ([auto.md](../auto.md#the-leads-model-and-tools)).
+- A small change is one writer: no review, no Lead turn after it. The app
+  decides it from the measured diff of the stored result (`isSmallChange`), not
+  from a weight or a `solo` flag, and `crew_too_big` is advice for a Planner or
+  Reviewer beside a writer weighed `light` ([auto.md](../auto.md#the-leads-model-and-tools)).
+- `more` (`true`) on a child says more work follows this step, so the run does
+  not end on it even when its diff is small. It is read as a boolean only
+  (`isMore`, stored in the request as `more`); any other value is ignored.
 - `userAsked` (`true`) marks a Reviewer the user asked for in their latest message.
   The app checks the flag against that message (`isReviewAskedIn`, read from the
   `user` outbox rows by `latestUserTextOf`), so a Lead cannot lift the floor by
@@ -513,7 +516,32 @@ already holds carries an empty `resumedText`.
   GitHub state, else a live row of `mount_pr_links`) adds one line,
   `PULL REQUEST ALREADY OPEN` with the number, the state and the checks
   (`openPullRequestLineOf`, the `pullRequest` part). A merged or closed one adds
-  none.
+  none, and the MOUNTS line marks its mount "finished: its pull request ended"
+  (`finishedMountsOf`, `readPullRequestEnded`: the state the app saw, else the
+  links of the mount when none is live), the same on GitHub, GitLab and
+  Bitbucket. Only a pull request whose head branch is the branch the mount is on
+  now counts (`pullRequestsOfBranch`, also for `readKnownPullRequest`), so a fresh
+  branch after a merge has no mark. Once the user chose Continue here the mark is
+  left out (`isMergedWaivedOf`).
+- What changed since the last turn reaches the Lead once, as the `userActs` news
+  part, "WHAT CHANGED SINCE YOUR LAST TURN" (`userActsLineOf`, `userActsOf`): the
+  pull request merged or closed, a branch switch, a rebase and a project
+  detached, one neutral line each ("The pull request #421 of ledger-core was
+  merged."), read from `session_events`. The events do not say who acted: the app
+  also records `pr_merged` and `pr_closed` when it sees the change on the host, so
+  no line names the user. An event the Lead caused itself (`isByLead` in the
+  payload, set by the close and drop host actions) is left out. A merged or closed
+  pull request adds "This branch is finished. New work needs a new task: say so in
+  one line and delegate no writer to it." Once a user row of the generation has
+  `isMergedWaived`, that sentence reads instead "The pull request is merged, the
+  user chose to continue on this branch, so do the work here and open a new pull
+  request." The window opens at
+  the `at` of the last accepted delivery (stored beside its text) and closes at
+  the `at` of this one, so a retried delivery repeats nothing and the next one
+  starts after it.
+- A message that could mean more than one artifact carries "ask the user" at
+  levels 1 to 3 and "take the newest and say which in one line" at levels 4 and
+  5 (`factsLines`).
 - An answer to an ask (start, push, pull request, dependency or change grant)
   reaches the Lead as a `user` row with origin `permission`
   (`tellLeadTheAnswer`, called by `answerAsk` after a yes or a no that took

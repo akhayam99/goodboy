@@ -7,6 +7,7 @@ import { forgetListedModels } from './forgetListedModels';
 import { learnListedModels } from './learnListedModels';
 import { listedModelsWriter } from './listedModelsWriter';
 import { clearModelsOfOtherPlan } from './clearModelsOfOtherPlan';
+import { clearRefusedModels } from './clearRefusedModels';
 import { followHiddenModelsCatalog } from './followHiddenModelsCatalog';
 import { learnAccountModelsUnavailable } from './learnAccountModelsUnavailable';
 import { learnModelUnavailable } from './learnModelUnavailable';
@@ -48,6 +49,7 @@ export const createProvidersSlice = ({ set, get }: SliceDeps) => {
     learnModelUnavailable: learnModelUnavailable({ write: writeUnavailableModels }),
     learnAccountModelsUnavailable: learnAccountModelsUnavailable({ write: writeUnavailableModels }),
     clearModelsOfOtherPlan: clearModelsOfOtherPlan({ write: writeUnavailableModels }),
+    clearRefusedModels: clearRefusedModels({ write: writeUnavailableModels }),
     followHiddenModelsCatalog: followHiddenModelsCatalog({ get }),
     learnListedModels: learnListedModels({
       write: writeUnavailableModels,

@@ -8,6 +8,7 @@ import {
   type AutoPhase,
   type AutoTree,
 } from '@goodboy/db';
+import { readLatestUserAt } from './returns/readLatestUserAt';
 import { readIsLeadClosing } from './level/readIsLeadClosing';
 import { isStepRunning, rowsOfSettledStep } from './returns/isStepRunning';
 import { queuedStartableOf } from './slots/queuedStartableOf';
@@ -105,7 +106,15 @@ const soloPhaseOf = async ({
   delegations,
   hasWaitingResults,
 }: SoloPhaseParams): Promise<AutoPhase | null> => {
-  if (hasWaitingResults || !isSoloFinish({ delegations, generation: tree.generation })) {
+  if (hasWaitingResults) {
+    return null;
+  }
+  const userAt = await readLatestUserAt({
+    db: ctx.db,
+    treeId: tree.id,
+    generation: tree.generation,
+  });
+  if (!isSoloFinish({ delegations, generation: tree.generation, userAt })) {
     return null;
   }
   const isClosing = await readIsLeadClosing({ db: ctx.db, treeId: tree.id });
