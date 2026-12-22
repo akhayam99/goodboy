@@ -58,7 +58,10 @@ export const createHeardActions = ({ set }: Deps) => ({
       }
       return {
         voiceHeard: { ...heard, captureId, said: committed, pendingWords, language },
-        voiceLanguage: { ...state.voiceLanguage, detected: language },
+        voiceLanguage: {
+          ...state.voiceLanguage,
+          detected: language === 'auto' ? state.voiceLanguage.detected : language,
+        },
       };
     });
   },

@@ -47,6 +47,7 @@ const mount = ({ isEnabled = true, language = 'it' }: MountParams = {}) =>
         windowLabel: 'main',
         language: props.language,
         getVocabulary: () => ['ledger-core'],
+        getLanguageHints: () => ({ offered: ['it', 'en'], settled: 'it' }),
         isEnabled: props.isEnabled,
         onPress: () => presses.push('press'),
         onFault: ({ error }) => faults.push(error),
@@ -74,7 +75,13 @@ describe('useVoiceTalkKey', () => {
     await settle();
 
     expect(callsTo('voice_capture_start')).toEqual([
-      { windowLabel: 'main', language: 'it', vocabulary: ['ledger-core'] },
+      {
+        windowLabel: 'main',
+        language: 'it',
+        vocabulary: ['ledger-core'],
+        offered: ['it', 'en'],
+        settled: 'it',
+      },
     ]);
     expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
     expect(presses).toEqual(['press']);
@@ -107,7 +114,13 @@ describe('useVoiceTalkKey', () => {
     await settle();
 
     expect(callsTo('voice_capture_start')).toEqual([
-      { windowLabel: 'main', language: 'de', vocabulary: ['ledger-core'] },
+      {
+        windowLabel: 'main',
+        language: 'de',
+        vocabulary: ['ledger-core'],
+        offered: ['it', 'en'],
+        settled: 'it',
+      },
     ]);
   });
 

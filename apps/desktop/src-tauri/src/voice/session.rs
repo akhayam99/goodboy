@@ -5,9 +5,9 @@ use super::commit::Commits;
 use super::error::VoiceError;
 use super::ports::{VoiceEvents, VoiceSpeech};
 use super::types::{
-    is_voice_language, level_of, vocabulary_of, MicState, MutedInterval, Readiness,
-    TranscriptPayload, Unheard, LEVEL_EVERY_MS, MAX_CAPTURE_SAMPLES, MAX_MUTED_INTERVALS,
-    MIN_SPEECH_SAMPLES,
+    is_spoken_language, is_voice_language, level_of, vocabulary_of, MicState, MutedInterval,
+    Readiness, TranscriptPayload, Unheard, LEVEL_EVERY_MS, MAX_CAPTURE_SAMPLES,
+    MAX_MUTED_INTERVALS, MIN_SPEECH_SAMPLES,
 };
 use crate::meeting_recorder::capture::{
     Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel,
@@ -33,6 +33,8 @@ struct Slot {
     window_label: String,
     language: String,
     vocabulary: Vec<String>,
+    offered: Vec<String>,
+    settled: Option<String>,
     heard: Arc<Mutex<Heard>>,
     capture: Option<Box<dyn Capture>>,
     started_at_ms: i64,
@@ -68,6 +70,8 @@ pub(crate) struct StartParams<'a> {
     pub window_label: &'a str,
     pub language: &'a str,
     pub vocabulary: Vec<String>,
+    pub offered: Vec<String>,
+    pub settled: Option<String>,
 }
 
 pub(crate) struct Pending {
@@ -76,6 +80,8 @@ pub(crate) struct Pending {
     window_label: String,
     language: String,
     vocabulary: Vec<String>,
+    offered: Vec<String>,
+    settled: Option<String>,
     samples: Vec<f32>,
     fault: Option<CaptureFault>,
 }
@@ -146,6 +152,8 @@ impl Captures {
             window_label,
             language,
             vocabulary,
+            offered,
+            settled,
         } = params;
         if !is_voice_language(language) {
             return Err(VoiceError::InvalidLanguage);
@@ -176,6 +184,11 @@ impl Captures {
                 window_label: window_label.to_string(),
                 language: language.to_string(),
                 vocabulary: vocabulary_of(vocabulary),
+                offered: offered
+                    .into_iter()
+                    .filter(|value| is_spoken_language(value))
+                    .collect(),
+                settled: settled.filter(|value| is_spoken_language(value)),
                 heard: Arc::clone(&heard),
                 capture: None,
                 started_at_ms: (self.now_ms)(),
@@ -257,6 +270,8 @@ impl Captures {
             window_label: slot.window_label.clone(),
             language: slot.language.clone(),
             vocabulary: slot.vocabulary.clone(),
+            offered: slot.offered.clone(),
+            settled: slot.settled.clone(),
             samples: std::mem::take(&mut heard.samples),
             fault: heard.fault.take(),
         })
@@ -326,6 +341,8 @@ impl Captures {
                 samples,
                 language: slot.language.clone(),
                 vocabulary: slot.vocabulary.clone(),
+                offered: slot.offered.clone(),
+                settled: slot.settled.clone(),
                 is_partial: true,
             };
             (slot.window_label.clone(), request)
@@ -350,6 +367,7 @@ impl Captures {
             committed: heard.committed,
             pending_words: heard.pending_words,
             language,
+            settled: None,
             is_final: false,
             error: None,
         };
@@ -366,6 +384,8 @@ impl Pending {
             window_label,
             language,
             vocabulary,
+            offered,
+            settled,
             samples,
             fault,
         } = self;
@@ -378,6 +398,8 @@ impl Pending {
                     samples,
                     language: language.clone(),
                     vocabulary,
+                    offered,
+                    settled,
                     is_partial: false,
                 })
                 .map(Some),
@@ -391,6 +413,7 @@ impl Pending {
                 committed: spoken.text,
                 pending_words: 0,
                 language: spoken.language.unwrap_or(language),
+                settled: spoken.settled,
                 is_final: true,
                 error: None,
             },
@@ -399,6 +422,7 @@ impl Pending {
                 committed: String::new(),
                 pending_words: 0,
                 language,
+                settled: None,
                 is_final: true,
                 error: None,
             },
@@ -407,6 +431,7 @@ impl Pending {
                 committed: String::new(),
                 pending_words: 0,
                 language,
+                settled: None,
                 is_final: true,
                 error: None,
             },
@@ -415,6 +440,7 @@ impl Pending {
                 committed: String::new(),
                 pending_words: 0,
                 language,
+                settled: None,
                 is_final: true,
                 error: Some(message),
             },

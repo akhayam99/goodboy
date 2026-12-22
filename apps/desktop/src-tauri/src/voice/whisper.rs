@@ -24,6 +24,7 @@ pub(crate) fn hear(engine: &WhisperEngine, request: CommandRequest) -> Result<Sp
         Ok(reply) => Ok(Spoken {
             text: reply.text.trim().to_string(),
             language: reply.language,
+            settled: reply.settled,
         }),
         Err(CommandFault::Superseded) => Err(Unheard::Superseded),
         Err(CommandFault::NotReady) => Err(Unheard::Failed(NOT_READY.to_string())),

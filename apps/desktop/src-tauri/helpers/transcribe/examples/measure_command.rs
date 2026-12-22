@@ -207,6 +207,8 @@ fn run(
     let job = CommandJob {
         language: language.to_string(),
         vocabulary: vocabulary.to_vec(),
+        offered: Vec::new(),
+        settled: None,
         is_partial: false,
         samples: samples.to_vec(),
     };

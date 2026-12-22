@@ -100,6 +100,7 @@ impl FakeSpeech {
             reply: Mutex::new(Ok(Spoken {
                 text: text.to_string(),
                 language: Some("it".to_string()),
+                settled: Some("it".to_string()),
             })),
             heard: Mutex::new(Vec::new()),
             requests: Mutex::new(Vec::new()),
@@ -182,6 +183,8 @@ fn begin(rig: &Rig, window_label: &str) -> Result<String, VoiceError> {
         window_label,
         language: "it",
         vocabulary: vec!["ledger-core".to_string()],
+        offered: vec!["it".to_string(), "xx".to_string(), "auto".to_string()],
+        settled: Some("it".to_string()),
     })
 }
 
@@ -327,6 +330,8 @@ fn a_language_outside_the_offered_six_is_refused() {
         window_label: "main",
         language: "xx",
         vocabulary: Vec::new(),
+        offered: Vec::new(),
+        settled: None,
     });
     assert_eq!(result, Err(VoiceError::InvalidLanguage));
     assert_eq!(rig.mic.opened.load(Ordering::SeqCst), 0);
@@ -463,6 +468,8 @@ fn begin_auto(rig: &Rig, vocabulary: Vec<String>) -> String {
             window_label: "main",
             language: "auto",
             vocabulary,
+            offered: Vec::new(),
+            settled: Some("auto".to_string()),
         })
         .unwrap()
 }
@@ -489,6 +496,30 @@ fn a_final_phrase_goes_out_as_a_command_with_its_vocabulary() {
     assert!(!requests[0].is_partial);
     assert_eq!(requests[0].language, "it");
     assert_eq!(requests[0].vocabulary, vec!["ledger-core".to_string()]);
+}
+
+#[test]
+fn a_phrase_carries_the_known_offered_languages_and_the_settled_one() {
+    let rig = rig();
+    let id = begin(&rig, "main").unwrap();
+    rig.mic.say(1.0);
+    rig.captures.partial(&id);
+    rig.captures.stop(&id).unwrap().run();
+    let requests = rig.speech.requests.lock().unwrap();
+    assert_eq!(requests.len(), 2);
+    for request in requests.iter() {
+        assert_eq!(request.offered, vec!["it".to_string()]);
+        assert_eq!(request.settled.as_deref(), Some("it"));
+    }
+}
+
+#[test]
+fn auto_is_never_a_settled_language() {
+    let rig = rig();
+    let id = begin_auto(&rig, Vec::new());
+    rig.mic.say(1.0);
+    rig.captures.stop(&id).unwrap().run();
+    assert_eq!(rig.speech.requests.lock().unwrap()[0].settled, None);
 }
 
 #[test]

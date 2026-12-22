@@ -1,1 +1,1 @@
-export const SPEECH_LANGUAGE_HELP = 'The language the microphone listens for.';
+export const SPEECH_LANGUAGE_HELP = 'Auto hears Italian, English and any other you picked here.';

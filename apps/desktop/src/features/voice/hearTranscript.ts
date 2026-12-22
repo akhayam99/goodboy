@@ -18,12 +18,21 @@ const portsOrNull = ({ loadPorts }: Pick<Params, 'loadPorts'>): Promise<VoicePor
     return null;
   });
 
+const isHeardFinal = ({ transcript }: Pick<Params, 'transcript'>): boolean =>
+  transcript.isFinal && (transcript.error ?? '') === '' && transcript.committed.trim() !== '';
+
 export const hearTranscript = async ({
   transcript,
   getState,
   loadPorts,
 }: Params): Promise<void> => {
   const state = getState();
+  if (isHeardFinal({ transcript })) {
+    void state.noteVoiceLanguage({
+      language: transcript.language,
+      settled: transcript.settled ?? null,
+    });
+  }
   if (state.voiceDictation !== null) {
     hearDictation({ transcript, getState });
     return;

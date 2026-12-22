@@ -478,6 +478,11 @@ export const installVoiceScene = ({ variant }: VariantParams): void => {
       entries: withPlan.map((entry) => ({ ...entry, workspaceId: WORKSPACE_ID })),
     }),
     ...(variant === 'topics' ? topicsSeedOf() : {}),
-    voiceLanguage: { choice: 'auto', detected: variant === 'idle' ? null : 'it' },
+    voiceLanguage: {
+      choice: 'auto',
+      detected: variant === 'idle' ? null : 'it',
+      settled: variant === 'idle' ? null : 'it',
+      spoken: variant === 'idle' ? [] : ['it'],
+    },
   });
 };

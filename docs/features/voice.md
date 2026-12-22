@@ -14,7 +14,7 @@ One phrase can mix both, such as "mergia la pull request di payments-api". Goodb
 - Search **Earlier** by what you said or what happened. When you spoke in more than one language, the language buttons keep one of them.
 - Phrases from before Goodboy had a thread have no workspace. They sit last, under **Before Goodboy**.
 - **Clear conversation** asks right there, in the same row. **Clear conversation** again deletes the phrases of this workspace for good, and **Keep** closes the question. It leaves other workspaces and **Before Goodboy** alone.
-- The speech language is not on this page. Set it in Settings › App › Voice. Auto is the default and follows what you say. Goodboy keeps your choice after a restart. It is separate from the meetings language.
+- The speech language is not on this page. Set it in Settings › App › Voice. Auto is the default and follows what you say. It listens for Italian and English. Pick another language, say one phrase in it, and Auto listens for that one too. Goodboy keeps your choice, and the language you last spoke, after a restart. It is separate from the meetings language.
 
 ### Hold to talk
 
@@ -63,7 +63,7 @@ A short phrase Goodboy knows, such as "open the calendar", runs at once with no 
 - A guessed plan that starts with merge, push, delete, send, allow or approve but holds no step that asks first is dropped, and the line says no command matches.
 
 - The model can look before it acts. It reads your sessions, a pull request and its checks, the board, your tasks, the calendar and your settings, then plans or answers. It stops after four rounds or eight reads and actions, and says so. Goodboy keeps the model ready in the background, so a phrase that needs it starts answering sooner. A step can wait on an earlier one: if the rebase works, push.
-- The model gets your words, their language, the command list, the page you are on, the names of the sessions and agents on screen and the first line of up to three review comments. It knows which comment you have open. It never gets the sound, your code or what a chat says.
+- The model gets your words, their language, the command list, the page you are on and the names of the sessions and agents on screen. It also gets the first line of up to three review comments and knows which one you have open. It never gets the sound, your code or what a chat says.
 - It names things the way you said them. Goodboy finds what they mean, and asks when a name fits more than one thing.
 - When it cannot tell which command you meant, a short question shows under your phrase. When nothing fits, the line says no command matches and shows the two nearest commands, each with a phrase that works, and **Ask in chat**. Pick one to run it.
 - To explain a red check, a terminal, a transcript, a page or a diff, Goodboy reads its last lines. That text goes only to your voice provider.
@@ -228,7 +228,7 @@ This part is for contributors and agents who change the feature.
 - Dock choices: `ChoiceItem` is read only. `pickTurnChoice` saves the pick on the turn first. It submits the option as a typed phrase only after the save worked.
 - Dock keys: `useAssistantKeys` mounts `useFloatKeys` and `useCardEscape` for a waiting plan. It maps `voice.pickFirst` to `voice.pickThird` for an open choice, all behind `isTypingTarget`. Plan keys stay off while `voicePeekId` shows the same plan in the float.
 - Dock tests: `AssistantPane.sqlite.test.tsx`, `voiceTurnChoice.sqlite.test.ts` and the `assistant-*` scenes.
-- Speech language: Settings › App › Voice (`AppVoiceSection`, `SpeechLanguageField`, the `speech-language` row in `settingRows.ts`). It calls `setVoiceLanguage`, which keeps the old choice when the save fails.
+- Speech language: Settings › App › Voice (`AppVoiceSection`, `SpeechLanguageField`, the `speech-language` row in `settingRows.ts`). It calls `setVoiceLanguage`, which keeps the old choice when the save fails. `noteVoiceLanguage` saves what a final phrase taught: `voice.settledLanguage` and `voice.spokenLanguages`. `offeredLanguagesOf` adds the spoken ones to Italian and English, and every capture carries both.
 - Watches: `watch.create` and `watch.stop` are commands of the map (`watchCreate`, `watchStop`). `look.watches` is a look tool (`lookWatches`). The `then` is `merge` or `open`, and `watchThenOf` builds the step, so the model never names a command.
 - Conditions: the closed list `WATCH_KINDS`. Each has one pure reader in `features/voice/watch/readers/`, and `watchStateOf` picks it. `watch.create` refuses a thing that already happened, a second watch of it and an eleventh open one. For checks then merge it refuses when `canMergeWhenGreenOf` says the host can merge when green.
 - Firing: `useVoiceWatches` runs `checkVoiceWatches` (in `features/voice/watch/`, so the store never imports it) on launch, on `startPoll` and after the store settles. `moveVoiceWatchState` writes only while the row is still `waiting`, and the caller acts only when a row changed. `isWatchQuiet` holds a watch back while a phrase is in progress. The plan starts with `origin: 'watch'` and a step resolved in advance (`PlanInputStep.resolved`). The head commit is `expectedSha`. `showWatchBanner` notifies when the window has no focus.

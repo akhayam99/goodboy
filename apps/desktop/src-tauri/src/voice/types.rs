@@ -47,6 +47,8 @@ pub(crate) struct TranscriptPayload {
     pub committed: String,
     pub pending_words: usize,
     pub language: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub settled: Option<String>,
     pub is_final: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
@@ -89,6 +91,7 @@ pub(crate) enum Readiness {
 pub(crate) struct Spoken {
     pub text: String,
     pub language: Option<String>,
+    pub settled: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -109,6 +112,10 @@ pub(crate) fn vocabulary_of(words: Vec<String>) -> Vec<String> {
         .filter(|word| !word.is_empty())
         .take(MAX_VOCABULARY_WORDS)
         .collect()
+}
+
+pub(crate) fn is_spoken_language(value: &str) -> bool {
+    value != AUTO_LANGUAGE && is_voice_language(value)
 }
 
 pub(crate) fn is_voice_language(value: &str) -> bool {

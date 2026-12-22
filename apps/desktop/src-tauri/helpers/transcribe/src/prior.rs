@@ -14,6 +14,12 @@ impl Prior {
         self.language.as_deref()
     }
 
+    pub fn seed(&mut self, settled: &str) {
+        if self.language.is_none() {
+            self.language = Some(settled.to_string());
+        }
+    }
+
     pub fn settle(&mut self, heard: &str, is_confident: bool) {
         let Some(current) = self.language.as_deref() else {
             if is_confident {
@@ -71,6 +77,15 @@ mod tests {
         assert_eq!(prior.language(), None);
         prior.settle("it", true);
         assert_eq!(prior.language(), Some("it"));
+    }
+
+    #[test]
+    fn a_seed_fills_an_empty_prior_and_never_replaces_a_set_one() {
+        let mut prior = Prior::default();
+        prior.seed("en");
+        assert_eq!(prior.language(), Some("en"));
+        prior.seed("it");
+        assert_eq!(prior.language(), Some("en"));
     }
 
     #[test]

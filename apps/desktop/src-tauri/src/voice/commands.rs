@@ -32,6 +32,8 @@ pub(crate) async fn voice_capture_start(
     window_label: String,
     language: String,
     vocabulary: Vec<String>,
+    offered: Vec<String>,
+    settled: Option<String>,
 ) -> Result<StartedCapture, VoiceError> {
     check_window(window.label(), &window_label)?;
     blocking(&captures, move |captures| {
@@ -39,6 +41,8 @@ pub(crate) async fn voice_capture_start(
             window_label: &window_label,
             language: &language,
             vocabulary,
+            offered,
+            settled,
         })?;
         if captures.claim_ticker(&capture_id) {
             let id = capture_id.clone();

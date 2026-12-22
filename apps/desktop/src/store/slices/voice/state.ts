@@ -9,6 +9,7 @@ import type {
 import type { NearCommand } from '../../../features/commands/nearCommand';
 import type { Plan } from '../../../features/commands/plan';
 import type { VoiceLoop } from '../../../features/voice/loop/voiceLoopTypes';
+import type { SpokenLanguage } from '../../../features/voice/voiceTypes';
 
 export type VoiceMic = 'ready' | 'listening' | 'working' | 'blocked' | 'downloading';
 
@@ -17,6 +18,8 @@ export type VoiceLanguageChoice = 'auto' | 'it' | 'en' | 'es' | 'fr' | 'de';
 export type VoiceLanguage = {
   readonly choice: VoiceLanguageChoice;
   readonly detected: string | null;
+  readonly settled: SpokenLanguage | null;
+  readonly spoken: ReadonlyArray<SpokenLanguage>;
 };
 
 export type VoiceHistoryStepEntry = VoiceHistoryStep & {
@@ -87,7 +90,7 @@ export type VoiceState = {
 
 export const voiceInitialState: VoiceState = {
   voiceMic: 'ready',
-  voiceLanguage: { choice: 'auto', detected: null },
+  voiceLanguage: { choice: 'auto', detected: null, settled: null, spoken: [] },
   voicePlan: null,
   voiceTurns: {},
   voiceTurnIds: [],

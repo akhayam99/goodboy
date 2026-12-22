@@ -4,12 +4,13 @@ import { dictationTargetOf } from '../../dictationTargetOf';
 import type { DictationTarget } from '../../../../shared/dictation/dictationTypes';
 import { talkHoldOf, type FaultParams, type TalkHold } from '../../talkHoldOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
-import type { VoiceLanguage } from '../../voiceTypes';
+import type { VoiceLanguage, VoiceLanguageHints } from '../../voiceTypes';
 
 type Params = {
   readonly windowLabel: string;
   readonly language: VoiceLanguage;
   readonly getVocabulary: () => ReadonlyArray<string>;
+  readonly getLanguageHints: () => VoiceLanguageHints;
   readonly isEnabled: boolean;
   readonly onPress?: () => void;
   readonly onDictate?: (params: DictateParams) => void;
@@ -24,6 +25,7 @@ export const useVoiceTalkKey = ({
   windowLabel,
   language,
   getVocabulary,
+  getLanguageHints,
   isEnabled,
   onPress,
   onDictate,
@@ -33,6 +35,8 @@ export const useVoiceTalkKey = ({
   languageRef.current = language;
   const vocabularyRef = useRef(getVocabulary);
   vocabularyRef.current = getVocabulary;
+  const hintsRef = useRef(getLanguageHints);
+  hintsRef.current = getLanguageHints;
   const pressRef = useRef(onPress);
   pressRef.current = onPress;
   const dictateRef = useRef(onDictate);
@@ -49,6 +53,7 @@ export const useVoiceTalkKey = ({
       windowLabel,
       getLanguage: () => languageRef.current,
       getVocabulary: () => vocabularyRef.current(),
+      getLanguageHints: () => hintsRef.current(),
       onFault: reportFault,
     });
     const hold: TalkHold = {

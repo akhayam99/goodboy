@@ -17,6 +17,7 @@ import { useShortcut } from '../../../../shared/keyboard/useShortcut';
 import { toggleAssistant } from '../../toggleAssistant';
 import type { FaultParams } from '../../talkHoldOf';
 import { voiceEngineWarm } from '../../commands/voiceEngineWarm';
+import { offeredLanguagesOf } from '../../offeredLanguagesOf';
 import { vocabularyOf } from '../../vocabularyOf';
 import { voiceFaultOf } from '../../voiceFaultOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
@@ -64,6 +65,11 @@ export const useVoiceControl = (): void => {
   const envRef = useRef(env);
   envRef.current = env;
 
+  const getLanguageHints = useCallback(() => {
+    const { settled, spoken } = useAppStore.getState().voiceLanguage;
+    return { offered: offeredLanguagesOf({ spoken }), settled };
+  }, []);
+
   const getVocabulary = useCallback(() => vocabularyOf({ state: useAppStore.getState() }), []);
 
   const onPress = useCallback(() => {
@@ -98,6 +104,7 @@ export const useVoiceControl = (): void => {
     windowLabel: windowLabelOf(),
     language,
     getVocabulary,
+    getLanguageHints,
     isEnabled: true,
     onPress,
     onDictate: startDictation,

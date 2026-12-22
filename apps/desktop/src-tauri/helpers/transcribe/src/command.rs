@@ -43,6 +43,8 @@ const SILENCE_HALLUCINATIONS: [&str; 12] = [
 pub struct CommandJob {
     pub language: String,
     pub vocabulary: Vec<String>,
+    pub offered: Vec<String>,
+    pub settled: Option<String>,
     pub is_partial: bool,
     pub samples: Vec<f32>,
 }
@@ -52,6 +54,7 @@ pub struct CommandAnswer {
     pub text: String,
     pub language: Option<String>,
     pub probability: f32,
+    pub settled: Option<String>,
 }
 
 impl CommandAnswer {
@@ -60,6 +63,7 @@ impl CommandAnswer {
             text: String::new(),
             language: None,
             probability: 0.0,
+            settled: None,
         }
     }
 }
@@ -152,20 +156,21 @@ fn text_of(decoded: &Decoded, is_quiet: bool) -> String {
     text
 }
 
-fn is_offered(language: &str) -> bool {
+fn is_offered(language: &str, offered: &[String]) -> bool {
     COMMAND_LANGUAGES.contains(&language)
+        && (offered.is_empty() || offered.iter().any(|entry| entry == language))
 }
 
-fn ranked_offered(guesses: Vec<Guess>) -> Vec<Guess> {
-    let offered: Vec<Guess> = guesses
+fn ranked_offered(guesses: Vec<Guess>, offered: &[String]) -> Vec<Guess> {
+    let kept: Vec<Guess> = guesses
         .into_iter()
-        .filter(|guess| is_offered(&guess.language))
+        .filter(|guess| is_offered(&guess.language, offered))
         .collect();
-    let total: f32 = offered.iter().map(|guess| guess.probability).sum();
+    let total: f32 = kept.iter().map(|guess| guess.probability).sum();
     if total <= 0.0 {
         return Vec::new();
     }
-    let mut ranked: Vec<Guess> = offered
+    let mut ranked: Vec<Guess> = kept
         .into_iter()
         .map(|guess| Guess {
             probability: guess.probability / total,
@@ -284,6 +289,25 @@ pub fn answer_command(
     prior: &mut Prior,
     job: &CommandJob,
 ) -> Result<CommandAnswer, String> {
+    if let Some(settled) = job
+        .settled
+        .as_deref()
+        .filter(|language| is_offered(language, &job.offered))
+    {
+        prior.seed(settled);
+    }
+    let answer = heard_command(decoder, prior, job)?;
+    Ok(CommandAnswer {
+        settled: prior.language().map(str::to_string),
+        ..answer
+    })
+}
+
+fn heard_command(
+    decoder: &mut impl Decoder,
+    prior: &mut Prior,
+    job: &CommandJob,
+) -> Result<CommandAnswer, String> {
     if job.samples.len() < MIN_SAMPLES || !has_voice(&job.samples) {
         return Ok(CommandAnswer::empty());
     }
@@ -318,7 +342,7 @@ pub fn answer_command(
     };
     let ranked = decoder
         .command_guesses()
-        .map(ranked_offered)
+        .map(|guesses| ranked_offered(guesses, &job.offered))
         .unwrap_or_default();
     let Some(top) = ranked.first() else {
         return Ok(answer(first.text, first.language, 0.0));
@@ -362,6 +386,7 @@ fn answer(text: String, language: String, probability: f32) -> CommandAnswer {
         text,
         language: Some(language),
         probability,
+        settled: None,
     }
 }
 
@@ -452,6 +477,8 @@ mod tests {
         CommandJob {
             language: language.to_string(),
             vocabulary: Vec::new(),
+            offered: Vec::new(),
+            settled: None,
             is_partial: false,
             samples,
         }
@@ -589,6 +616,68 @@ mod tests {
         assert_eq!(languages(&decoder), ["en", "it"]);
         assert_eq!(answer.language.as_deref(), Some("it"));
         assert!(answer.text.starts_with("Mergia"));
+    }
+
+    fn spoken_only(offered: &[&str], settled: Option<&str>) -> CommandJob {
+        let mut request = job("auto", voice(1.5));
+        request.offered = offered.iter().map(|value| value.to_string()).collect();
+        request.settled = settled.map(str::to_string);
+        request
+    }
+
+    #[test]
+    fn a_language_nobody_offered_never_wins_and_never_sets_the_prior() {
+        let mut decoder = Fake::new(
+            vec![("en", "apple a calendar"), ("it", "apri il calendario")],
+            Some(vec![guess("es", 0.7), guess("it", 0.25), guess("en", 0.05)]),
+        );
+        let mut prior = Prior::default();
+        let answer = answer_command(&mut decoder, &mut prior, &spoken_only(&["it", "en"], None))
+            .expect("answer");
+        assert!(!languages(&decoder).contains(&"es"));
+        assert_eq!(answer.language.as_deref(), Some("it"));
+        assert_eq!(answer.settled.as_deref(), Some("it"));
+    }
+
+    #[test]
+    fn a_spoken_third_language_is_offered_again() {
+        let mut decoder = Fake::new(
+            vec![("en", "aber"), ("de", "öffne den kalender")],
+            Some(vec![guess("de", 0.9), guess("en", 0.1)]),
+        );
+        let request = spoken_only(&["it", "en", "de"], None);
+        let answer = answer_command(&mut decoder, &mut Prior::default(), &request).expect("answer");
+        assert_eq!(answer.language.as_deref(), Some("de"));
+    }
+
+    #[test]
+    fn the_language_saved_before_a_restart_seeds_the_first_phrase_and_its_live_words() {
+        let mut decoder = Fake::new(vec![("it", "apri il calendario")], None);
+        let mut request = spoken_only(&["it", "en"], Some("it"));
+        request.is_partial = true;
+        let answer = answer_command(&mut decoder, &mut Prior::default(), &request).expect("answer");
+        assert_eq!(languages(&decoder), ["it"]);
+        assert_eq!(answer.text, "apri il calendario");
+        assert_eq!(answer.settled.as_deref(), Some("it"));
+    }
+
+    #[test]
+    fn a_saved_language_that_is_not_offered_is_ignored() {
+        let mut decoder = Fake::new(vec![("es", "abre")], None);
+        let mut request = spoken_only(&["it", "en"], Some("es"));
+        request.is_partial = true;
+        let answer = answer_command(&mut decoder, &mut Prior::default(), &request).expect("answer");
+        assert!(decoder.calls.is_empty());
+        assert_eq!(answer.settled, None);
+    }
+
+    #[test]
+    fn a_chosen_language_never_moves_the_settled_one() {
+        let mut decoder = Fake::new(vec![("de", "öffne den kalender")], None);
+        let answer = answer_command(&mut decoder, &mut settled("it"), &job("de", voice(1.5)))
+            .expect("answer");
+        assert_eq!(answer.language.as_deref(), Some("de"));
+        assert_eq!(answer.settled.as_deref(), Some("it"));
     }
 
     #[test]

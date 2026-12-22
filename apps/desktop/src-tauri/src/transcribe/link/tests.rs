@@ -31,7 +31,7 @@ while (defined(my $h = rd(4))) {
     my $heard = ($json =~ /"is_partial":true/) ? "apri il" : "apri il calendario";
     my ($vocab) = $json =~ /"vocabulary":\["([^"]*)"/;
     $heard .= " $vocab" if defined $vocab;
-    reply(qq({"kind":"command_text","id":$id,"text":"$heard","language":"it","language_probability":0.9}));
+    reply(qq({"kind":"command_text","id":$id,"text":"$heard","language":"it","language_probability":0.9,"settled":"it"}));
   } elsif ($json =~ /"kind":"transcribe"/) {
     my ($n) = $json =~ /"sample_count":(\d+)/;
     rd($n * 4);
@@ -73,6 +73,8 @@ fn phrase(language: &str, vocabulary: &[&str], is_partial: bool) -> CommandReque
         samples: vec![0.1; 1_600],
         language: language.to_string(),
         vocabulary: vocabulary.iter().map(|word| word.to_string()).collect(),
+        offered: Vec::new(),
+        settled: None,
         is_partial,
     }
 }
@@ -87,6 +89,7 @@ fn a_command_comes_back_as_text_language_and_probability() {
     assert_eq!(reply.text, "apri il calendario ledger-core");
     assert_eq!(reply.language.as_deref(), Some("it"));
     assert_eq!(reply.language_probability, 0.9);
+    assert_eq!(reply.settled.as_deref(), Some("it"));
 }
 
 #[test]

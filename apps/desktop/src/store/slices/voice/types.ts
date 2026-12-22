@@ -77,6 +77,11 @@ export type SetVoiceLanguageParams = {
   readonly choice: VoiceLanguageChoice;
 };
 
+export type NoteVoiceLanguageParams = {
+  readonly language: string;
+  readonly settled: string | null;
+};
+
 export type HearPartialParams = {
   readonly captureId: string;
   readonly committed: string;

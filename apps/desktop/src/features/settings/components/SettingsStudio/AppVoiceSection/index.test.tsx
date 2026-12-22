@@ -33,7 +33,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   await openStorySqlite();
-  store.setState({ voiceLanguage: { choice: 'auto', detected: 'it' } });
+  store.setState({ voiceLanguage: { choice: 'auto', detected: 'it', settled: null, spoken: [] } });
 });
 
 afterEach(cleanup);
@@ -62,14 +62,17 @@ describe('the speech language in Settings', () => {
     await pickGerman();
 
     await waitFor(() => expect(store.getState().voiceLanguage.choice).toBe('de'));
-    store.setState({ voiceLanguage: { choice: 'auto', detected: null }, settings: {} });
+    store.setState({
+      voiceLanguage: { choice: 'auto', detected: null, settled: null, spoken: [] },
+      settings: {},
+    });
     expect(await store.getState().loadVoiceLanguage()).toBe(true);
     expect(store.getState().voiceLanguage.choice).toBe('de');
   });
 
   it('goes back to Auto from the reset button', async () => {
     const user = userEvent.setup();
-    store.setState({ voiceLanguage: { choice: 'de', detected: null } });
+    store.setState({ voiceLanguage: { choice: 'de', detected: null, settled: null, spoken: [] } });
     render(<AppVoiceSection />);
 
     await user.click(
@@ -80,7 +83,7 @@ describe('the speech language in Settings', () => {
   });
 
   it('keeps the old language and shows the error when saving fails, and a second pick saves', async () => {
-    store.setState({ voiceLanguage: { choice: 'it', detected: null } });
+    store.setState({ voiceLanguage: { choice: 'it', detected: null, settled: null, spoken: [] } });
     injectDbFault({ match: /INSERT INTO settings/ });
     render(<AppVoiceSection />);
 
