@@ -13,6 +13,7 @@ export const WORKSPACE_VALUE_KEYS = [
   'sessions.pinned',
   'home.layout',
   'shell.stage',
+  'shell.dock',
   'session.language',
   'calendar.span',
   'reach.merging',
