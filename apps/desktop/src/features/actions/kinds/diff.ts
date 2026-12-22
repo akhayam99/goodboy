@@ -101,7 +101,7 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
         : `Rebase on ${facts.baseBranch}`,
     icon: GitBranch,
     group: 'act',
-    when: ({ facts }) => facts.behind > 0 && !facts.isRebasing,
+    when: ({ facts }) => facts.behind > 0 && !facts.isRebasing && facts.isLeadPushing !== true,
     blockedReason: dirtyReason,
     slot: () => 'primary',
     pendingLabel: ({ facts }) => `Rebasing on ${facts.baseBranch}…`,

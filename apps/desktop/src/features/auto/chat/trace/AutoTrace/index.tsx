@@ -132,8 +132,8 @@ export const AutoTrace = ({
             <PublishRunRow
               rows={publishRows}
               busyIds={publishing.busyIds}
-              onAct={({ act, delegationIds }) =>
-                void publishing.act({ act, delegationIds, sessionId })
+              onAct={({ act, delegationIds, isRemembered }) =>
+                void publishing.act({ act, delegationIds, sessionId, isRemembered })
               }
             />
           </AgentRowFrame>

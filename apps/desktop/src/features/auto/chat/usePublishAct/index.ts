@@ -9,11 +9,13 @@ import { useBusyAct } from '../../hooks/useBusyAct';
 import { isPublishOpenOf } from '../isPublishOpenOf';
 
 const FAILED_TITLE = "Couldn't finish the push";
+const REMEMBER_FAILED_TITLE = "Couldn't remember this answer";
 
 type ActParams = {
   readonly act: PublishAct;
   readonly delegationIds: ReadonlyArray<string>;
   readonly sessionId: SessionId;
+  readonly isRemembered?: boolean;
 };
 
 export type PublishActModel = Readonly<{
@@ -44,13 +46,26 @@ export const usePublishAct = (): PublishActModel => {
   });
 
   const act = useCallback(
-    ({ act: name, delegationIds, sessionId }: ActParams): Promise<void> =>
+    ({ act: name, delegationIds, sessionId, isRemembered }: ActParams): Promise<void> =>
       run({
         busyIds: delegationIds,
         work: async ({ port }) => {
-          const result = await port({ act: name, delegationIds });
+          const result = await port({
+            act: name,
+            delegationIds,
+            ...(isRemembered === true ? { isRemembered } : {}),
+          });
           await loadAutoTrees({ sessionId });
           for (const row of result.rows) {
+            if (row.rememberFailure !== undefined) {
+              await reportError({
+                recovery: CHECK_STATE,
+                title: REMEMBER_FAILED_TITLE,
+                error: new Error(
+                  `${row.rememberFailure}. This force push went ahead this time only.`,
+                ),
+              });
+            }
             if (row.state !== 'refused' || row.message === null) {
               continue;
             }

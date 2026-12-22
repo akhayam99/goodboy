@@ -81,7 +81,11 @@ const runCall = async ({ ports, turns, call }: CallParams): Promise<unknown> => 
     case 'rerunChecks':
       return ports.rerunChecks({ delegationId: call.delegationId });
     case 'publish':
-      return ports.publish({ act: call.act, delegationIds: call.delegationIds });
+      return ports.publish({
+        act: call.act,
+        delegationIds: call.delegationIds,
+        ...(call.isRemembered === undefined ? {} : { isRemembered: call.isRemembered }),
+      });
     case 'userTurn':
       return runTurnOnce({ ports, turns, messageId: call.messageId, turn: call.turn });
     case 'childTurn':

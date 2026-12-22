@@ -18,6 +18,7 @@ export const WORKSPACE_VALUE_KEYS = [
   'calendar.span',
   'reach.merging',
   'reach.pullRequest',
+  'push.forceAllowed',
 ] as const;
 
 export type WorkspaceValueKey = (typeof WORKSPACE_VALUE_KEYS)[number];

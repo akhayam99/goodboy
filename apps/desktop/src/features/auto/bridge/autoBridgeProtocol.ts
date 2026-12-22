@@ -25,7 +25,12 @@ export type AutoBridgeCall =
   | Readonly<{ kind: 'sendNow'; treeId: string; rowId: string }>
   | Readonly<{ kind: 'withdraw'; treeId: string; rowId: string }>
   | Readonly<{ kind: 'rerunChecks'; delegationId: string }>
-  | Readonly<{ kind: 'publish'; act: PublishAct; delegationIds: ReadonlyArray<string> }>
+  | Readonly<{
+      kind: 'publish';
+      act: PublishAct;
+      delegationIds: ReadonlyArray<string>;
+      isRemembered?: boolean;
+    }>
   | Readonly<{ kind: 'userTurn'; messageId: string; turn: AutoUserTurnParams }>
   | Readonly<{ kind: 'childTurn'; turn: AutoChildTurnParams }>
   | Readonly<{

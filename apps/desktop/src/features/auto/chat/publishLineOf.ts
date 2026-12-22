@@ -6,6 +6,7 @@ import {
   type ResultPublish,
 } from '@goodboy/core/auto';
 import type { Tone } from '@goodboy/ui';
+import { pushFailureReasonOf } from './pushFailureReasonOf';
 
 type Params = {
   readonly publish: ResultPublish;
@@ -17,6 +18,7 @@ export type PublishLine = Readonly<{
   tone: Tone;
   canRetry: boolean;
   canPutBack: boolean;
+  failure: Readonly<{ reason: string; detail: string | null }> | null;
 }>;
 
 const publishToneOf = ({ publish }: Params): Tone => {
@@ -32,4 +34,5 @@ export const publishLineOf = ({ publish }: Params): PublishLine => ({
   tone: publishToneOf({ publish }),
   canRetry: canRetryPublish({ publish }),
   canPutBack: canPutBackPublish({ publish }),
+  failure: publish.state === 'failed' ? pushFailureReasonOf({ text: publish.message ?? '' }) : null,
 });
