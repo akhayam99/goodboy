@@ -233,10 +233,14 @@ none: its tabs are the head's.
   up to two cells side by side (`DOCK_BOTTOM_CAP`). Dragging a tab to the page's foot shows the final
   layout under the pointer: the empty foot shows the region's landing slot, a region with one cell
   shows two halves (before or after it), and a full region swaps with the cell under the pointer
-  (`dockFootZonesOf`). The landing is the opened cell itself (`DockBottom` draws it as an empty frame,
-  the drop ghost draws no second outline) and both take their height from `dockFootHeightOf`, so they match in
-  every frame. The pointer chip says "Under the whole page" (`dockStatusOf`). The region opens
-  in 120 ms (`duration-quick`) and the cells slide to make room. With two or more cells on the
+  (`dockFootZonesOf`). The preview is the layout after the drop, as for a dock target
+  (`footGhostOf` in `dockZoneGhostOf`). The panes that stay in the dock take their solved rects, the
+  old place closes, and the lifted pane travels to the landing in its own frame at full opacity with
+  the armed border, from the dock or from another cell of the foot (`dockFootPlacesOf`). A source
+  with no body yet (a rail tool, a card) gets the opened cell as an empty frame. The cell and the
+  landing take their height from `dockFootHeightOf`, so they match in every frame. The pointer chip
+  says "Under the whole page" (`dockStatusOf`). The region opens in 120 ms (`duration-quick`) and
+  the cells slide to make room. With two or more cells on the
   stage the foot band is a 32 px strip at the bottom of the page, so it leaves the cells' own feet
   free; with one it stays at 30 percent of the page. With two or more cells the foot also draws a
   quiet bar as long as the stage (`dockFootBarOf`), and the cells' own foot bars are shorter: the

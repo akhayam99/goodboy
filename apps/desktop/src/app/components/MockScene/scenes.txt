@@ -364,6 +364,8 @@ dock-chrome-bottom-terminal-live
 dock-chrome-merged
 dock-chrome-monitor
 dock-chrome-shells
+dock-foot-live
+dock-foot-live-light
 dock-live-maximize
 dock-live-pin
 dock-merged-tabs

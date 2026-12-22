@@ -24,13 +24,20 @@ type Params = {
 
 const frozenPressOf = ({ grid, ...rest }: Params): DockPress => {
   const { zones, dock } = dockPressZonesOf({ grid, ...rest });
-  const panes =
+  const dockPanes =
     grid === null
       ? []
       : dockPaneElementsOf({ grid }).map((element) => ({
           key: element.dataset.dockPane ?? '',
           rect: dockRectOf({ element }),
         }));
+  const footPanes = Array.from(
+    rest.root.querySelectorAll<HTMLElement>('[data-dock-bottom-pane]'),
+  ).map((element) => ({
+    key: element.dataset.dockBottomPane ?? '',
+    rect: dockRectOf({ element }),
+  }));
+  const panes = [...dockPanes, ...footPanes];
   return {
     ...rest.press,
     isActive: true,

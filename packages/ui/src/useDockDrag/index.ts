@@ -248,6 +248,7 @@ export const useDockDrag = ({
         boxesOf: latest.current.boxesOf,
         grid: gridRef.current,
         root: rootRef.current,
+        bottom: latest.current.bottom,
       }),
     [gridRef, rootRef],
   );

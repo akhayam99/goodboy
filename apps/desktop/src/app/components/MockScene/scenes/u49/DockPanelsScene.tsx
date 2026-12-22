@@ -13,7 +13,8 @@ import { mockSceneIpc } from '../mockSceneIpc';
 import { shellPromptLines, terminalSnapshotAnswer } from '../terminalSceneOutput';
 import { gridWithLayout } from '../../../../../store/slices/drawer/dockTabs/gridWithLayout';
 
-export type DockPanelsShape = 'pair' | 'stack' | 'three' | 'under' | 'merged' | 'pin' | 'maximized';
+export type DockPanelsShape =
+  'pair' | 'stack' | 'three' | 'under' | 'merged' | 'pin' | 'maximized' | 'foot';
 
 const PAYMENTS = '~/code/harborline/payments-api';
 
@@ -116,6 +117,16 @@ const seedDock = ({ shape }: SeedParams): void => {
     }));
     useAppStore.setState((state) => ({
       drawerGrid: { ...state.drawerGrid, widths: { ...state.drawerGrid.widths, monitoring: 380 } },
+    }));
+    return;
+  }
+  if (shape === 'foot') {
+    useAppStore.setState((state) => ({
+      drawerGrid: gridWithLayout({
+        grid: state.drawerGrid,
+        layout: { columns: [['terminal']], groups: {}, bottom: ['monitoring'] },
+        active: null,
+      }),
     }));
     return;
   }
