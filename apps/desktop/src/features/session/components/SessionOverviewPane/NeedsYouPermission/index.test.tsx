@@ -23,6 +23,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import type { ActionCardActions } from '../../../central/next/useActionCardActions';
+import type { PointerHold } from '../../../../../shared/hooks/usePointerHold';
 import { NeedsYouSection } from '../NeedsYouSection';
 import { useSessionPermissionAsk } from '../useSessionPermissionAsk';
 
@@ -65,17 +66,27 @@ const actionsFor: ActionCardActions['actionsFor'] = () => ({
   foldedTarget: null,
 });
 
+const IDLE_HOLD: PointerHold = {
+  isHeld: false,
+  handlers: {
+    onPointerEnter: () => undefined,
+    onPointerLeave: () => undefined,
+    onPointerDown: () => undefined,
+  },
+};
+
 const Probe = () => {
   const permission = useSessionPermissionAsk({ sessionId: SESSION_ID, isEnabled: true });
   return (
     <NeedsYouSection
       sessionId={SESSION_ID}
-      cards={[]}
+      slots={[]}
       questions={[]}
       permission={permission}
       actionsFor={actionsFor}
       kickerById={new Map()}
       isMovePrimary
+      hold={IDLE_HOLD}
     />
   );
 };

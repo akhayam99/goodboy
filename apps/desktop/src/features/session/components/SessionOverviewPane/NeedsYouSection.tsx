@@ -4,6 +4,8 @@ import type { OpenQuestion, SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { NAMES } from '../../../../shared/utils/names';
 import { useRegionName } from '../../../../shared/hooks/useRegionName';
+import type { HeldSlot } from '../../../../shared/hooks/useHeldSlots';
+import type { PointerHold } from '../../../../shared/hooks/usePointerHold';
 import type { ActionCardModel } from '../../central/next/actionCardsOf';
 import type { ActionCardActions } from '../../central/next/useActionCardActions';
 import { MoveCard } from '../MoveCard';
@@ -13,27 +15,29 @@ import type { SessionPermissionAsk } from './useSessionPermissionAsk';
 
 type Props = {
   readonly sessionId: SessionId;
-  readonly cards: ReadonlyArray<ActionCardModel>;
+  readonly slots: ReadonlyArray<HeldSlot<ActionCardModel>>;
   readonly questions: ReadonlyArray<OpenQuestion>;
   readonly permission: SessionPermissionAsk | null;
   readonly actionsFor: ActionCardActions['actionsFor'];
   readonly kickerById: ReadonlyMap<string, string>;
   readonly isMovePrimary: boolean;
+  readonly hold: PointerHold;
 };
 
 const FIRST_QUESTION_CARD = '[data-needs-you-question] [data-question-card]';
 
 export const NeedsYouSection = ({
   sessionId,
-  cards,
+  slots,
   questions,
   permission,
   actionsFor,
   kickerById,
   isMovePrimary,
+  hold,
 }: Props) => {
   const regionName = useRegionName({ name: NAMES.needsYou });
-  const [move] = cards;
+  const move = slots[0]?.item;
   const rowsRef = useRef<HTMLDivElement>(null);
   const hasFrontQuestion = move === undefined && questions.length > 0;
 
@@ -57,6 +61,7 @@ export const NeedsYouSection = ({
     <section
       aria-label={regionName}
       data-overview-section="needs-you"
+      {...hold.handlers}
       className="flex min-w-0 flex-col gap-tight"
     >
       <span className="flex h-7 min-w-0 items-center gap-tight">
@@ -72,11 +77,12 @@ export const NeedsYouSection = ({
         data-needs-you-rows=""
         className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default"
       >
-        {cards.map((card, index) => (
+        {slots.map(({ item: card, isGone }, index) => (
           <MoveCard
             key={card.id}
             sessionId={sessionId}
             card={card}
+            isGone={isGone}
             actionsFor={actionsFor}
             density="needs"
             isPrimary={isMovePrimary && index === 0}
