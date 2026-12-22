@@ -1,0 +1,24 @@
+{
+  "requests": [
+    {
+      "kind": "load",
+      "id": 1,
+      "model_path": "/models/reply-voice/model.safetensors",
+      "tokenizer_path": "/models/reply-voice/tokenizer.json",
+      "voice_path": "/models/reply-voice/giovanni.safetensors"
+    },
+    { "kind": "say", "id": 2, "text": "Ho fatto il rebase su main, nessun conflitto." },
+    { "kind": "stop", "id": 2 },
+    { "kind": "ping", "id": 3 },
+    { "kind": "shutdown", "id": 4 }
+  ],
+  "responses": [
+    { "kind": "loaded", "id": 1 },
+    { "kind": "audio", "id": 2, "sequence": 0, "sample_count": 1920 },
+    { "kind": "done", "id": 2, "pieces": 41, "duration_ms": 3280, "reason": "finished" },
+    { "kind": "done", "id": 2, "pieces": 10, "duration_ms": 800, "reason": "stopped" },
+    { "kind": "done", "id": 2, "pieces": 60, "duration_ms": 4800, "reason": "cut_short" },
+    { "kind": "pong", "id": 3 },
+    { "kind": "failed", "id": 2, "reason": "not_loaded", "message": "no voice is loaded" }
+  ]
+}
