@@ -54,13 +54,27 @@ type ReadParams = {
 export const readCopySource = ({ path }: ReadParams): string =>
   readFileSync(join(SRC_ROOT, path), 'utf8');
 
+const scannedFiles = new Map<string, ReadonlyArray<CopyString>>();
+
+type FileParams = {
+  readonly path: string;
+};
+
+const copiesOfFile = ({ path }: FileParams): ReadonlyArray<CopyString> => {
+  const known = scannedFiles.get(path);
+  if (known !== undefined) {
+    return known;
+  }
+  const copies = scanCopySource({ path, text: readCopySource({ path }) });
+  scannedFiles.set(path, copies);
+  return copies;
+};
+
 export const scanCopy = (): ReadonlyArray<CopyString> =>
-  copySourcePaths().flatMap((path) => scanCopySource({ path, text: readCopySource({ path }) }));
+  copySourcePaths().flatMap((path) => copiesOfFile({ path }));
 
 export const scanSubjectCopy = (): ReadonlyArray<CopyString> =>
-  pathsOf({ roots: SUBJECT_ROOTS }).flatMap((path) =>
-    scanCopySource({ path, text: readCopySource({ path }) }),
-  );
+  pathsOf({ roots: SUBJECT_ROOTS }).flatMap((path) => copiesOfFile({ path }));
 
 type DescribeParams = {
   readonly copy: CopyString;
