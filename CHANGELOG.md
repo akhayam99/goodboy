@@ -12,6 +12,33 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.66.2
+
+This release makes talking to Goodboy a conversation: one click on the microphone, then you speak and it answers in one chat.
+
+### New
+
+#### A microphone in the top bar
+<!-- gb area=app pr=0000 -->
+
+Click the microphone next to **Search or run**, or tap ⌥Space, and talk. Your words appear in the chat as you say them, each phrase starts when you pause, and you can go on talking while Goodboy works. Holding ⌥Space still works as before.
+
+Click again or press Esc to turn it off. It also turns off when you close the chat and after a quiet minute, and it pauses while another app is in front. The sound stays on your Mac. While it listens, every phrase it hears goes as text to the AI provider you chose, and the chat tells you so the first time.
+
+### Improved
+
+#### One chat with Goodboy
+<!-- gb area=app pr=0000 -->
+
+The conversation now lives in one place, the Goodboy chat in the dock, with the newest message always in view. You can widen it to read at full width, and **Voice** in Search or run opens it that way. The separate Voice page and its list of earlier phrases are gone. Your old phrases are still in the chat of their workspace.
+
+Messages are plainer: your words on the right, the answer on the left, and rows you can click to open a session, a task or a pull request. The language, source and workspace tags are gone.
+
+### Fixed
+
+- Fixed keyboard clicks and music being written down as words. <!-- gb area=app pr=0000 -->
+- Fixed the reason of a failed step being cut off in the chat. <!-- gb area=app pr=0000 -->
+
 ## Goodboy v0.66.1
 
 This release shows you that an action is running from the moment you click, and starts a rebase right where you press it.
