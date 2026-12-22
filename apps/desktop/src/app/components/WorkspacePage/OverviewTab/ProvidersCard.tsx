@@ -1,3 +1,4 @@
+import type { ProviderName } from '@goodboy/types';
 import { EmptyLine, ICON_SIZE, formatUsd } from '@goodboy/ui';
 import { SpendBar } from '../../../../features/budget/components/spend/SpendBar';
 import { ProviderIcon } from '../../../../features/providers/components/ProviderIcon';
@@ -5,14 +6,20 @@ import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import { formatDayMonth } from '../../../../shared/utils/time/formatDayMonth';
 import { OverviewCard } from './OverviewCard';
+import { OverviewRow } from './OverviewRow';
 import type { ProviderSpendRow } from './spendRowsOf';
+
+type OpenProviderParams = {
+  readonly provider: ProviderName;
+};
 
 type Props = {
   readonly rows: ReadonlyArray<ProviderSpendRow>;
   readonly onOpen: () => void;
+  readonly onOpenProvider: (params: OpenProviderParams) => void;
 };
 
-export const ProvidersCard = ({ rows, onOpen }: Props) => {
+export const ProvidersCard = ({ rows, onOpen, onOpenProvider }: Props) => {
   const resetsAtMs = rows.find((row) => row.resetsAtMs !== null)?.resetsAtMs ?? null;
   return (
     <OverviewCard
@@ -27,12 +34,17 @@ export const ProvidersCard = ({ rows, onOpen }: Props) => {
         <>
           <ul className="flex flex-col gap-default">
             {rows.map((row) => (
-              <li key={row.provider} className="flex flex-col gap-tight">
+              <OverviewRow
+                key={row.provider}
+                label={`Open ${row.label}`}
+                onOpen={() => onOpenProvider({ provider: row.provider })}
+                className="flex flex-col gap-tight px-2 py-1"
+              >
                 <SpendBar
                   label={row.label}
                   valueLabel={formatUsd(row.spentUsd)}
                   {...(row.limitUsd !== null && { metaLabel: `of ${formatUsd(row.limitUsd)}` })}
-                  pct={row.ratio}
+                  pct={row.limitUsd === null ? null : row.ratio}
                   tone={row.tone}
                   icon={<ProviderIcon provider={row.provider} size={ICON_SIZE.control} />}
                 />
@@ -41,7 +53,7 @@ export const ProvidersCard = ({ rows, onOpen }: Props) => {
                     facts: [row.role, row.pctUsed === null ? null : `${row.pctUsed}% of the limit`],
                   })}
                 </p>
-              </li>
+              </OverviewRow>
             ))}
           </ul>
           {resetsAtMs === null ? null : (

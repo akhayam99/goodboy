@@ -108,10 +108,15 @@ describe('the Overview scenes', () => {
       expect(cardOf({ title })).toBeDefined();
     }
     const projects = within(cardOf({ title: 'Projects' }));
-    projects.getByText('3 repos · 1 plain folder');
+    projects.getByText('5 repos · 2 plain folders');
     projects.getByText('Settles payments and writes the ledger');
-    projects.getByText('Add a description');
-    projects.getByText('No open work');
+    projects.getAllByText('No description');
+    projects.getAllByText('No open work');
+    projects.getByText('cascadia-settlement-reconciliation-service');
+    const notices = projects.getByRole('button', { name: /^Edit acme-merchant-notices\. / });
+    expect((notices.getAttribute('aria-label') ?? '').split('. ').slice(1).join('. ')).toHaveLength(
+      120,
+    );
     const requests = within(cardOf({ title: 'Open pull requests' }));
     requests.getByText('4 pull requests open');
     requests.getByText('Draft');
@@ -185,7 +190,7 @@ describe('the Overview scenes', () => {
       const card = cardOf({ title });
       const text = card.textContent ?? '';
       expect(text.length).toBeGreaterThan(title.length + 'Open Impact'.length);
-      expect(within(card).getAllByRole('button')).toHaveLength(1);
+      expect(within(card).getAllByRole('button').length).toBeGreaterThanOrEqual(1);
     }
     within(cardOf({ title: 'Projects' })).getByText(/No projects yet/);
     within(cardOf({ title: 'Accounts' })).getByText(/No account is connected/);

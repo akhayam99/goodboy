@@ -1,3 +1,4 @@
+import type { ProviderName } from '@goodboy/types';
 import type { Tone } from '@goodboy/ui';
 import type { ProviderBudgetEntry } from '../../../../features/budget/hooks/useWorkspaceSpend';
 import { providerLabel } from '../../../../features/budget/providerLabel';
@@ -7,7 +8,7 @@ import { policyRowStatus } from '../../../../features/providers/policy/policyRow
 import type { PolicyRow } from '../../../../features/providers/policy/policyRows';
 
 export type ProviderSpendRow = {
-  readonly provider: string;
+  readonly provider: ProviderName;
   readonly label: string;
   readonly spentUsd: number;
   readonly limitUsd: number | null;
@@ -43,7 +44,7 @@ type RoleParams = {
 
 const roleOf = ({ policyRows, provider, nowMs }: RoleParams): string | null => {
   const row = policyRows.find((candidate) => candidate.id === provider);
-  return row === undefined ? null : policyRowStatus({ row, nowMs }).text;
+  return row === undefined ? null : policyRowStatus({ row, rows: policyRows, nowMs }).text;
 };
 
 export const spendRowsOf = ({

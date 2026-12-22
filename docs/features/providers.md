@@ -48,7 +48,7 @@ Choose which providers a workspace uses and in what order, and which models coun
 
 #### Providers
 
-**Providers** lists the providers the Lead can work on, in order. Set each one to **On**, **Backup only** or **Off**, and drag a row, or press Alt and an arrow, to move it. The first provider that is On is the default for new work, and one whose usage reading is 80% or more goes after the others. A provider with no usage reading keeps its place. A provider that only chats sits under **Chat only**, and one you haven't connected sits under **Not connected**, with **Open Connections**.
+**Providers** lists the providers the Lead can work on, in order. Set each one to **On**, **Backup only** or **Off**, and drag a row, or press Alt and an arrow, to move it. The first provider that is On is the default for new work, and each On row after it says its place: **Second**, **Third** and so on. A Backup row says it takes over when none of your On providers can run the work. One whose usage reading is 80% or more goes after the others. A provider with no usage reading keeps its place. A provider that only chats sits under **Chat only**, and one you haven't connected sits under **Not connected**, with **Open Connections**.
 
 The **Overview** tab of the **Workspace** page repeats what each provider spent against its limit this month, with its role and when the limits reset. The figures are the ones **Impact › Spend** shows.
 

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { WorkspaceId } from '@goodboy/types';
+import type { ProjectId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { usePickFolder } from '../../../../shared/hooks/usePickFolder';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
@@ -23,12 +23,14 @@ type Props = {
   readonly workspaceId: WorkspaceId;
   readonly isTrackWithGit?: boolean;
   readonly isFolderOptions?: boolean;
+  readonly focusedProjectId?: ProjectId | null;
 };
 
 export const WorkspaceProjectsSection = ({
   workspaceId,
   isTrackWithGit = false,
   isFolderOptions = false,
+  focusedProjectId = null,
 }: Props) => {
   const hasProjects = useAppStore((state) =>
     state.projects.some((project) => project.workspaceId === workspaceId),
@@ -99,8 +101,9 @@ export const WorkspaceProjectsSection = ({
         workspaceId={workspaceId}
         emptyHint="No projects yet"
         heading={() => <h2 className="text-heading text-foreground">Projects</h2>}
+        focusedProjectId={focusedProjectId}
         isRowInitiallyOpen={({ project }) =>
-          project.id === openId || noticeIds.includes(project.id)
+          project.id === openId || project.id === focusedProjectId || noticeIds.includes(project.id)
         }
         editorExtra={({ project }) =>
           project.kind === 'repo' ? <GoodboyIgnoreField project={project} /> : null
