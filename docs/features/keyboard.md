@@ -26,7 +26,7 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 #### The tab strip
 
 - **Change folder** is disabled while a command runs. It clears what is typed on the prompt, then types `cd`.
-- The **⋯** menu holds **Send last output**, **Copy worktree path** and **Open session**. A folder with no session has a quiet **Copy folder path** instead.
+- The **⋯** menu holds **Send last output**, **Copy worktree path** and **Open session**. A right click on a tab opens the same verbs for that tab. A folder with no session has a quiet **Copy folder path** instead.
 - **Send last output** attaches the end of the tab's scrollback to the session's composer. It is sent only when you send.
 - Selecting text in a terminal shows **Add to message**, which attaches just the selection the same way.
 - Each terminal tab starts with a status dot. Hover a tab to see what runs, the folder, the branch and its ports. A click on a port opens localhost in the session's browser, **⌘-click** in your own. Only TCP ports are detected.

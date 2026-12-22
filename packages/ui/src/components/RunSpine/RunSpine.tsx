@@ -6,7 +6,7 @@ import { SpineLanes } from './SpineLanes';
 import { spineGeometryOf } from './spineGeometryOf';
 import { spineHeadOf } from './spineHeadOf';
 import { spineKeyTargetOf } from './spineKeyTargetOf';
-import type { SpineOpenParams, SpineRowData } from './spineTypes';
+import type { SpineMenuWrap, SpineOpenParams, SpineRowData } from './spineTypes';
 import { useSpineRowYs } from './useSpineRowYs';
 
 export type RunSpineProps = {
@@ -15,13 +15,21 @@ export type RunSpineProps = {
   readonly openId: string | null;
   readonly onOpenChange: (params: SpineOpenParams) => void;
   readonly className?: string;
+  readonly withMenu?: SpineMenuWrap;
 };
 
 type KeyDownParams = {
   readonly event: KeyboardEvent<HTMLUListElement>;
 };
 
-export const RunSpine = ({ label, rows, openId, onOpenChange, className }: RunSpineProps) => {
+export const RunSpine = ({
+  label,
+  rows,
+  openId,
+  onOpenChange,
+  className,
+  withMenu,
+}: RunSpineProps) => {
   const listRef = useRef<HTMLDivElement>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const ids = useMemo(() => rows.map((row) => row.id), [rows]);
@@ -102,6 +110,7 @@ export const RunSpine = ({ label, rows, openId, onOpenChange, className }: RunSp
           <SpineRow
             key={row.id}
             {...row}
+            {...(withMenu !== undefined && { withMenu })}
             isExpanded={openId === row.id}
             isCurrent={currentId === row.id}
             isTabStop={tabStopId === row.id}

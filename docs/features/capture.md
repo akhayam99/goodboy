@@ -21,7 +21,7 @@ The kind sits at the right of the field as a small control. Click it or press **
 
 - **Today** holds what is due today and anything overdue, which shows in amber. **Later** holds what is due after today. **No date** holds todos and the reminders that wait for CI, an agent or a call, with the trigger written out, for example "When CI is green on #412".
 - **Notes** and **Done** come last. The page shows the current workspace by name, or **All workspaces**.
-- Tick a line to mark it done. Each line has one menu: **Snooze 1 hour**, **Snooze to tomorrow 09:00**, **Edit**, **Start a session** and **Delete**. Done, snooze, edit and delete each show **Undo** in the toast.
+- Tick a line to mark it done. Each line has one menu, on its **⋯** and on a right click: **Snooze 1 hour**, **Snooze to tomorrow 09:00**, **Edit**, **Start a session** and **Delete**. Done, snooze, edit and delete each show **Undo** in the toast.
 
 ### Reminders
 

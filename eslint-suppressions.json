@@ -1253,11 +1253,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/actions/useObjectMenuTrigger/index.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/artifacts/artifactActionRuns.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1

@@ -64,6 +64,7 @@ Find an agent, and see who it is before you read its work.
 - **Finished** holds the done and closed agents. A reply you haven't read lifts its row and shows a dot.
 - An archived run leaves Runs and stays on its branch page behind **N archived**.
 - Click a row to open the agent, and use the right click menu for its other actions.
+- Each agent row on the Activity page and in the run graph answers right click the same way. A graph row with no agent, such as a refused step, offers **Show details**.
 - **Start a run** on Runs starts a Lead.
 
 #### State words
