@@ -1,9 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { brandId, type MountId, type ProjectId, type SessionId } from '@goodboy/types';
-import type { FactRead } from '../../../shared/lib/factRead';
+import type { FactRead, FactReads } from '../../../shared/lib/factRead';
+import { isActionDrawn } from '../isActionDrawn';
 import { readingActionsOf } from '../readingActionsOf';
 import { resolveActions } from '../resolveActions';
+import { runReadsOf } from '../runReadsOf';
 import { MOUNT_KIND } from './mount';
 import type { MountFacts } from './mountFacts';
 
@@ -42,53 +44,132 @@ const facts = (overrides: Partial<MountFacts>): MountFacts => ({
   ...overrides,
 });
 
-const GUARDED = [
-  'mount.openDiff',
-  'mount.rebase',
-  'mount.push',
-  'mount.createPullRequest',
-  'mount.rewriteHistory',
-];
+const GIT_ACTIONS = ['mount.openDiff', 'mount.rebase', 'mount.push', 'mount.rewriteHistory'];
 
-const idsAt = ({ read }: { readonly read: FactRead }): ReadonlyArray<string> =>
-  resolveActions({ definitions: MOUNT_KIND.actions, facts: facts({}), read }).map(
+const HOST_ACTIONS = ['mount.createPullRequest'];
+
+const MERGED = { pr: 'merged' as const, unpushed: 0, ahead: 0, behind: 0 };
+
+const READS: ReadonlyArray<FactRead> = ['reading', 'read', 'failed'];
+
+const idsAt = ({
+  reads,
+  overrides = {},
+}: {
+  readonly reads: FactReads;
+  readonly overrides?: Partial<MountFacts>;
+}): ReadonlyArray<string> =>
+  resolveActions({ definitions: MOUNT_KIND.actions, facts: facts(overrides), reads }).map(
     (action) => action.id,
   );
 
 describe('mount actions that depend on a read', () => {
-  it('draws none of them while the git status and the host are being read', () => {
-    const ids = idsAt({ read: 'reading' });
-    for (const id of GUARDED) {
-      expect(ids).not.toContain(id);
-    }
-  });
+  it.each(READS.flatMap((git) => READS.map((host) => ({ git, host }))))(
+    'draws the git actions by git=$git host=$host',
+    ({ git, host }) => {
+      const ids = idsAt({ reads: { git, host } });
+      for (const id of GIT_ACTIONS) {
+        expect(ids.includes(id)).toBe(git === 'read' && host !== 'reading');
+      }
+    },
+  );
 
-  it('draws none of them when the read failed, never a guessed verb', () => {
-    const ids = idsAt({ read: 'failed' });
-    for (const id of GUARDED) {
-      expect(ids).not.toContain(id);
-    }
-  });
+  it.each(READS.flatMap((git) => READS.map((host) => ({ git, host }))))(
+    'draws create pull request only when both are read, git=$git host=$host',
+    ({ git, host }) => {
+      const ids = idsAt({ reads: { git, host } });
+      for (const id of HOST_ACTIONS) {
+        expect(ids.includes(id)).toBe(git === 'read' && host === 'read');
+      }
+    },
+  );
 
-  it('draws them once the facts are read', () => {
-    const ids = idsAt({ read: 'read' });
-    for (const id of GUARDED) {
-      expect(ids).toContain(id);
-    }
+  it.each(READS.flatMap((git) => READS.map((host) => ({ git, host }))))(
+    'draws clean up only when both are read, git=$git host=$host',
+    ({ git, host }) => {
+      const ids = idsAt({ reads: { git, host }, overrides: MERGED });
+      expect(ids.includes('mount.cleanUp')).toBe(git === 'read' && host === 'read');
+    },
+  );
+
+  it('keeps push when the host failed and git answers', () => {
+    expect(idsAt({ reads: { git: 'read', host: 'failed' } })).toEqual(
+      expect.arrayContaining(['mount.push', 'mount.rebase', 'mount.openDiff']),
+    );
   });
 
   it('keeps the facts that need no read while reading', () => {
-    const ids = idsAt({ read: 'reading' });
+    const ids = idsAt({ reads: { git: 'reading', host: 'reading' } });
     expect(ids).toContain('mount.browseFiles');
     expect(ids).toContain('mount.copyBranch');
   });
 
-  it('names the slots it holds while reading, and none once read', () => {
-    const reading = readingActionsOf({ definitions: MOUNT_KIND.actions, read: 'reading' });
-    expect(reading.map((slot) => slot.id)).toEqual(expect.arrayContaining(GUARDED));
+  it('holds a skeleton for every action while a read is pending, none for a failed one', () => {
+    const reading = readingActionsOf({
+      definitions: MOUNT_KIND.actions,
+      reads: { git: 'read', host: 'reading' },
+    });
+    expect(reading.map((slot) => slot.id)).toEqual(
+      expect.arrayContaining([...GIT_ACTIONS, ...HOST_ACTIONS, 'mount.cleanUp']),
+    );
     expect(reading.find((slot) => slot.id === 'mount.push')?.slot).toBe('inline');
     expect(reading.find((slot) => slot.id === 'mount.rewriteHistory')?.slot).toBe('menu');
-    expect(readingActionsOf({ definitions: MOUNT_KIND.actions, read: 'read' })).toEqual([]);
-    expect(readingActionsOf({ definitions: MOUNT_KIND.actions, read: 'failed' })).toEqual([]);
+    expect(
+      readingActionsOf({
+        definitions: MOUNT_KIND.actions,
+        reads: { git: 'read', host: 'read' },
+      }),
+    ).toEqual([]);
+    expect(
+      readingActionsOf({
+        definitions: MOUNT_KIND.actions,
+        reads: { git: 'failed', host: 'reading' },
+      }),
+    ).toEqual([]);
+    expect(
+      readingActionsOf({
+        definitions: MOUNT_KIND.actions,
+        reads: { git: 'read', host: 'failed' },
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe('what a command or a voice request may run', () => {
+  const createPullRequest = () => {
+    const found = MOUNT_KIND.actions.find((action) => action.id === 'mount.createPullRequest');
+    if (found === undefined) {
+      throw new Error('the Create pull request action is missing');
+    }
+    return found;
+  };
+
+  const isRunnable = ({
+    reads,
+    overrides,
+  }: {
+    readonly reads: FactReads;
+    readonly overrides: Partial<MountFacts>;
+  }): boolean =>
+    isActionDrawn({
+      definition: createPullRequest(),
+      facts: facts(overrides),
+      viewing: null,
+      reads: runReadsOf({ reads }),
+    });
+
+  it('ignores an unread host when git is read', () => {
+    expect(isRunnable({ reads: { git: 'read', host: 'reading' }, overrides: {} })).toBe(true);
+  });
+
+  it('refuses a second request when one exists', () => {
+    expect(isRunnable({ reads: { git: 'read', host: 'read' }, overrides: { pr: 'open' } })).toBe(
+      false,
+    );
+  });
+
+  it('refuses when git is not read', () => {
+    expect(isRunnable({ reads: { git: 'reading', host: 'read' }, overrides: {} })).toBe(false);
+    expect(isRunnable({ reads: { git: 'failed', host: 'read' }, overrides: {} })).toBe(false);
   });
 });

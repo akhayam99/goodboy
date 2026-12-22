@@ -1,23 +1,20 @@
-import type { FactRead } from '../../shared/lib/factRead';
+import type { FactReads } from '../../shared/lib/factRead';
+import { readStateOf } from './readStateOf';
 import type { ActionDefinition, ReadingAction } from './types';
 
 type Params<F> = {
   readonly definitions: ReadonlyArray<ActionDefinition<F>>;
-  readonly read: FactRead;
+  readonly reads: FactReads;
 };
 
 export const readingActionsOf = <F>({
   definitions,
-  read,
-}: Params<F>): ReadonlyArray<ReadingAction> => {
-  if (read !== 'reading') {
-    return [];
-  }
-  return definitions
-    .filter((definition) => definition.isReadNeeded === true)
+  reads,
+}: Params<F>): ReadonlyArray<ReadingAction> =>
+  definitions
+    .filter((definition) => readStateOf({ needs: definition.readNeeds, reads }) === 'waiting')
     .map((definition) => ({
       id: definition.id,
       group: definition.group,
       slot: definition.readingSlot ?? 'menu',
     }));
-};

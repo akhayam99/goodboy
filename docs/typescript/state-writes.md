@@ -202,7 +202,8 @@ that fact is read. Unknown is never drawn as no, as zero or as an empty list.
 - Helper: `factReadOf({ hasValue, hasError })` in `shared/lib/factRead.ts` gives
   `reading`, `read` or `failed`. A fact that has a value stays `read` while a
   newer read runs or fails; it is `failed` only when there is no value to keep.
-  `mountReadOf` folds the git and host reads of one mount into the same type.
+  `mountReadOf` folds the git and host reads of one mount into the same type for the rail.
+  An action keeps them apart (`FactReads`) and names what it needs in `readNeeds`.
 - The entry of a session is one read: `sessionEntryReadOf` in
   `store/slices/session-view/entry/` folds the full agent rows, the plans, the events,
   the open questions, the Not now outcomes and the first live work answer. The

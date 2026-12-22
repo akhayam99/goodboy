@@ -95,7 +95,9 @@ export const mountActionCommand = ({
       ) {
         return { isOk: false, reason: changed };
       }
-      const resolved = bound.resolve().find((candidate) => candidate.id === actionId);
+      const resolved = bound
+        .resolve({ isForRun: true })
+        .find((candidate) => candidate.id === actionId);
       if (resolved === undefined) {
         return { isOk: false, reason: changed };
       }

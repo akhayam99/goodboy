@@ -62,6 +62,11 @@ board draws the same skeleton or a "Couldn't read the branch" line where it
 would have drawn a state word, and never a "No pull request" guessed from a
 read that has not landed.
 
+The menu of a mount is looser than Next. Its Push, Rebase, Open changes and Edit
+commits stay drawn when only the pull request read failed or ran past the six
+seconds, since git alone decides them; Create PR and Delete branch stay hidden until
+the host answers. See [Context menus](../navigation/context-menus.md).
+
 The Not now and demotion outcomes are not a slow fact. They are read with the
 entry of the session (`sessionNextStepOutcomes`, `sessionDismissedNextSteps`),
 and the Overview waits for them, so a card you put away is never drawn and then

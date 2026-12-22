@@ -13,7 +13,8 @@ import {
   mainBehindOf,
 } from '../../../shared/lib/gitStatus';
 import { branchPushFactsOf } from '../../../shared/lib/branchPushState';
-import type { FactRead } from '../../../shared/lib/factRead';
+import { ALL_READ } from '../../../shared/lib/allRead';
+import type { FactReads } from '../../../shared/lib/factRead';
 import type { RemoteHostKind } from '../../../shared/utils/remoteHost';
 
 type MountRequestPhase = 'open' | 'draft' | 'merged' | 'closed';
@@ -55,7 +56,7 @@ export type MountFacts = {
   readonly blockers: ReadonlyArray<string>;
   readonly editors: ReadonlyArray<MountEditor>;
   readonly overlapCount?: number;
-  readonly read?: FactRead;
+  readonly reads?: FactReads;
 };
 
 export type MountRebaseConflict = {
@@ -125,7 +126,7 @@ type Params = {
   readonly hasLead?: boolean;
   readonly isLeadPushing?: boolean;
   readonly overlapCount?: number;
-  readonly read?: FactRead;
+  readonly reads?: FactReads;
 };
 
 export const mountFacts = ({
@@ -156,7 +157,7 @@ export const mountFacts = ({
   hasLead = false,
   isLeadPushing = false,
   overlapCount = 0,
-  read = 'read',
+  reads = ALL_READ,
 }: Params): MountFacts => {
   const ahead = status === null ? 0 : (distanceAhead({ distance: status.mainDistance }) ?? 0);
   const push = branchPushFactsOf({ status });
@@ -200,6 +201,6 @@ export const mountFacts = ({
     blockers,
     editors,
     overlapCount,
-    read,
+    reads,
   };
 };

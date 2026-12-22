@@ -5,8 +5,8 @@ import {
 } from '../../../store/runtime/worktreeStatuses/cache';
 import { resolveMountBaseBranch } from '../../../store/slices/project-mounts/selectors';
 import type { AppStore } from '../../../store/store';
-import type { FactRead } from '../../../shared/lib/factRead';
-import { mountReadOf } from '../../../shared/lib/mountReadOf';
+import { ALL_READ } from '../../../shared/lib/allRead';
+import type { FactRead, FactReads } from '../../../shared/lib/factRead';
 import { mountRemoteReadOf } from '../../../shared/lib/mountRemoteReadOf';
 import type { RemoteHostKind } from '../../../shared/utils/remoteHost';
 
@@ -35,13 +35,13 @@ export const mountFactsReadOf = ({
   isRepo,
   status,
   remoteKind,
-}: Params): FactRead => {
+}: Params): FactReads => {
   const path = view.worktreePath;
   if (!isRepo || !view.isAttached || path === null || path === '') {
-    return 'read';
+    return ALL_READ;
   }
   const baseBranch = resolveMountBaseBranch({ mount: view, projects: state.projects });
-  const push: FactRead =
+  const git: FactRead =
     status !== null
       ? 'read'
       : isWorktreeStatusSettled(
@@ -51,6 +51,9 @@ export const mountFactsReadOf = ({
           )
         ? 'failed'
         : 'reading';
-  const remote = remoteKind === null ? 'read' : mountRemoteReadOf({ state, sessionId, mountId });
-  return mountReadOf({ push, remote });
+  const host =
+    remoteKind === null || remoteKind === 'none'
+      ? 'read'
+      : mountRemoteReadOf({ state, sessionId, mountId });
+  return { git, host };
 };
