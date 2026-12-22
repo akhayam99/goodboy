@@ -289,7 +289,7 @@ export const routeTurn = async ({ get, ctx }: Params) => {
       kind: 'error',
       severity: 'warning',
       title: 'That model cannot run on this account',
-      body: `${requestedSelection.key} is not available on your ${provider} plan, so this turn ran on ${modelSelection.key}.`,
+      body: `${requestedSelection.key} is not available on your ${provider} plan, so this turn ran on ${modelSelection.key}. Test connection in Settings lets it be tried again.`,
       sessionId,
     });
   }

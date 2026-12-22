@@ -158,7 +158,6 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
         `Stop all ${facts.group?.members.length ?? 0} ${facts.group?.members.length === 1 ? 'process' : 'processes'}`,
       icon: Square,
       group: 'act',
-      placement: 'palette',
       when: ({ facts }) => (facts.group?.members.length ?? 0) > 0,
       run: async ({ facts, env }): Promise<ActionRunOutcome> => {
         for (const member of facts.group?.members ?? []) {
@@ -176,7 +175,7 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
       label: () => revealLabelOf(),
       icon: FolderOpen,
       group: 'open',
-      placement: 'palette',
+      placement: ({ facts }) => (facts.group === undefined ? 'palette' : 'everywhere'),
       when: ({ facts }) => facts.folder != null,
       run: async ({ facts }) => {
         if (facts.folder == null) {
@@ -216,7 +215,6 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
       label: 'Edit description',
       icon: SquarePen,
       group: 'act',
-      placement: 'palette',
       when: isPinned,
       run: ({ facts }) => {
         if (facts.port === null) {
@@ -271,7 +269,6 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
       label: 'Hide',
       icon: EyeOff,
       group: 'act',
-      placement: 'palette',
       isUndoable: true,
       when: ({ facts }) => hasPort({ facts }) && !isPinned({ facts }),
       run: async ({ facts, env }) => {

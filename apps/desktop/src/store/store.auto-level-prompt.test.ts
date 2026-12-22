@@ -79,9 +79,7 @@ describe('Auto level instructions at the provider boundary', () => {
       expect(prompt).toContain('Once the user approves a plan, writers start without asking');
       expect(prompt).toContain('Never end a turn with a yes or no question in prose');
       expect(prompt).toContain('a choice is a proposal card');
-      expect(prompt).toContain(
-        '"publish":{"mode":"force"}` for a history rewrite (the user confirms it first)',
-      );
+      expect(prompt).toContain('Force pushing its own branch needs no asking');
       expect(prompt).not.toContain('Initiative 1 of 5');
       expect(prompt).not.toContain('Initiative 5 of 5');
     }
