@@ -3,6 +3,8 @@ import type { WatchedPort } from '@goodboy/core/monitoring';
 import { PORTS_LEDGER, PORTS_SNAPSHOT } from '../u25/portsSeed';
 import type { TerminalTab, TerminalTabId } from '../../../../../shared/types/terminal';
 import { brandedId } from '../../../../../features/history/testing/brandedId';
+import { dockWorkspaceOf } from '../../../../../store/slices/drawer/dockGridMemory/dockWorkspaceOf';
+import { dockGridOwner } from '../../../../../store/slices/drawer/dockGridWrites';
 import { useAppStore } from '../../../../../store';
 import { sessionTerminalOwner } from '../../../../../store/slices/terminal/terminalOwner';
 import { ActivityRunScene } from '../ActivityRunScene';
@@ -82,6 +84,7 @@ const seedDock = ({ shape }: SeedParams): void => {
     terminalTabs: { [SESSION_ID]: [shellTab] },
   });
   const store = useAppStore.getState();
+  dockGridOwner.take({ workspaceId: dockWorkspaceOf({ state: store }) });
   store.rememberTerminalScope({ sessionId: SESSION_ID, cwd: PAYMENTS });
   store.openDrawer({ kind: 'terminal', sessionId: SESSION_ID, payload: { terminalId: SHELL } });
   store.openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
