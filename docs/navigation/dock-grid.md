@@ -308,7 +308,9 @@ the old `session_dock_grids` rows, which stay in place untouched ([versioning.md
   of its workspace (`getNewestWorkspaceDockGrid`) and writes it as its own value at once. After that the
   old rows are never read again, so a layout another session saves later changes nothing here.
 - **A workspace switch** clears the grid with the rest of the workspace state and reads the value of the
-  new workspace; a read that answers after the switch, or after the user opened or closed a tool, is
+  new workspace once its sessions are loaded (`dockWorkspaceOf`). Until then the window owns no dock, so
+  the cleared grid is never saved over the one you left. Loading the same workspace again keeps the grid;
+  a read that answers after the switch, or after the user opened or closed a tool, is
   dropped (`dockGridRecalls`).
 - **A change** waits 300ms, then `rememberDockGrid` writes it under the workspace it was made on;
   leaving the workspace writes the waiting change at once, still on it.

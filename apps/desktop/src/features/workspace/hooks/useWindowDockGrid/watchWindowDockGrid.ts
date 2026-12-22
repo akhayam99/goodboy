@@ -1,5 +1,6 @@
 import type { WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../../../store/store';
+import { dockWorkspaceOf } from '../../../../store/slices/drawer/dockGridMemory/dockWorkspaceOf';
 import {
   DOCK_GRID_MOVE_KEY,
   DOCK_GRID_RECALL_KEY,
@@ -38,7 +39,7 @@ export const watchWindowDockGrid = ({
   const known = new Map<WorkspaceId, string>();
   let pending: PendingSave | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
-  let owner = store.getState().currentWorkspaceId;
+  let owner = dockWorkspaceOf({ state: store.getState() });
   let grid = store.getState().drawerGrid ?? EMPTY_DRAWER_GRID;
   dockGridOwner.take({ workspaceId: owner });
 
@@ -76,7 +77,7 @@ export const watchWindowDockGrid = ({
 
   const recall = ({ workspaceId }: WorkspaceParams): void => {
     queueMicrotask(() => {
-      if (store.getState().currentWorkspaceId !== workspaceId) {
+      if (dockWorkspaceOf({ state: store.getState() }) !== workspaceId) {
         return;
       }
       void store
@@ -100,10 +101,11 @@ export const watchWindowDockGrid = ({
 
   const unsubscribe = store.subscribe((state) => {
     const nextGrid = state.drawerGrid ?? EMPTY_DRAWER_GRID;
-    if (state.currentWorkspaceId !== owner) {
+    const nextOwner = dockWorkspaceOf({ state });
+    if (nextOwner !== owner) {
       dockGridMoves.cancel({ key: DOCK_GRID_MOVE_KEY });
       flush();
-      owner = state.currentWorkspaceId;
+      owner = nextOwner;
       dockGridOwner.take({ workspaceId: owner });
       grid = nextGrid;
       if (owner === null) {
