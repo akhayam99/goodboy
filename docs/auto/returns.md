@@ -76,7 +76,9 @@ waiting results. Returns landing during Auto's turn reach it together next.
 - A solo writer whose measured diff is small and that completes with no `not_ok`
   or `blocked` verdict writes no `results` row at all: `joinReady`
   settles it and the tree ends without a Lead turn (`isSoloFinish`), unless the
-  results of another batch still wait: then it is joined as usual.
+  results of another batch still wait, another agent started since the latest
+  user message, the user wrote after it started, it read a plan or the Lead said
+  `more`: then it is joined as usual.
 - A return for an old generation is dropped.
 - A return while the tree is stopped, paused or finished stays pending and is
   delivered on resume; nothing reopens the tree.

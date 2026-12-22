@@ -1,18 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import {
+  approveAutoArtifact,
   getAutoTree,
   listAutoDelegations,
   listAutoOutbox,
   setAutoTreePermissionsIfUnchanged,
 } from '@goodboy/db';
+import { AUTO_SEED_ROOT } from '@goodboy/db/test-helpers/auto-seeds';
+import { brandId, type ArtifactId } from '@goodboy/types';
 import {
   autoDelegates,
   autoTurnEnds,
+  autoTurnEndsWithBlock,
   childTurnEnds,
   makeRuntimeWorld,
   userSays,
   type RuntimeWorld,
 } from './testing/runtimeWorld';
+import { readLeadPlan } from './plan/readLeadPlan';
 
 const SMALL_FIX = {
   children: [
@@ -234,6 +239,7 @@ describe('a solo run after the first one of a conversation', () => {
       throw new Error('one child was expected');
     }
     await childTurnEnds({ world, index: 0, text: done(first.childAgentId) });
+    world.state.world.clock.advance({ ms: 1_000 });
     await userSays({ world, id: 'outbox-user-2', text: 'now the same in notify-relay' });
     expect(world.state.ports.autoTurns).toHaveLength(2);
 
@@ -380,5 +386,148 @@ describe('a light writer that ends while the results of an earlier agent wait', 
     expect(world.state.ports.autoTurns.map((turn) => turn.text).join('\n')).toContain(
       'Renamed it.',
     );
+  });
+});
+
+describe('a small change that is not the whole job', () => {
+  it('does not end the run when the Lead says more follows', async () => {
+    const world = await makeRuntimeWorld();
+    await userSays({
+      world,
+      id: 'outbox-user-1',
+      text: 'fix the typo in ledger-core, then add the retry test in notify-relay',
+    });
+    changes({ world });
+    await autoDelegates({
+      world,
+      spec: { children: [{ ...SMALL_FIX.children[0], task: 'fix the typo', more: true }] },
+    });
+    await autoTurnEnds({ world });
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('one child was expected');
+    }
+
+    await childTurnEnds({ world, index: 0, text: done(turn.childAgentId, 'Fixed the typo.') });
+
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(world.state.ports.autoTurns[1]?.text).toContain('Fixed the typo.');
+    expect(await phaseOf(world)).toBe('deciding');
+  });
+
+  it('still ends the run when more is not a boolean', async () => {
+    const world = await startedSolo({
+      spec: { children: [{ ...SMALL_FIX.children[0], more: 'true' }] },
+    });
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('one child was expected');
+    }
+
+    await childTurnEnds({ world, index: 0, text: done(turn.childAgentId) });
+
+    expect(world.state.ports.autoTurns).toHaveLength(1);
+    expect(await phaseOf(world)).toBe('done');
+  });
+
+  it('does not end the run for the first writer of an approved plan', async () => {
+    const world = await makeRuntimeWorld({ capUsd: 10 });
+    await userSays({ world, id: 'outbox-user-1', text: 'move the credit retry to the ledger' });
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'plan',
+        title: 'Credit retry',
+        approach: 'Change the ledger first, then the notify relay that reads it.',
+        steps: [
+          { id: '1', title: 'Ledger', task: 'Change ledger-core.', after: [] },
+          { id: '2', title: 'Relay', task: 'Change notify-relay.', after: ['1'] },
+        ],
+      },
+    });
+    const plan = await readLeadPlan({
+      db: world.state.world.db,
+      tree: { id: world.treeId, rootAgentId: AUTO_SEED_ROOT },
+    });
+    await approveAutoArtifact({
+      db: world.state.world.db,
+      artifactId: plan?.artifactId ?? brandId<ArtifactId>({ value: '' }),
+      expectedRevision: 1,
+    });
+    await userSays({ world, id: 'outbox-user-2', text: 'go on' });
+    changes({ world });
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'delegate',
+        requestId: 'r1',
+        children: [{ ...SMALL_FIX.children[0], step: '1' }],
+      },
+    });
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('one child was expected');
+    }
+    const turnsBefore = world.state.ports.autoTurns.length;
+
+    await childTurnEnds({ world, index: 0, text: done(turn.childAgentId, 'Step 1 done.') });
+
+    expect(world.state.ports.autoTurns.length).toBeGreaterThan(turnsBefore);
+    expect(await phaseOf(world)).not.toBe('done');
+  });
+
+  it('does not end the run when an investigator ran for the same message', async () => {
+    const world = await makeRuntimeWorld();
+    await userSays({ world, id: 'outbox-user-1', text: 'why did the retry break?' });
+    await autoDelegates({
+      world,
+      spec: {
+        children: [
+          {
+            role: 'investigator',
+            task: 'find why the retry broke in ledger-core',
+            reason: 'unknown cause',
+            mount: 'mount-ledger-core',
+          },
+        ],
+      },
+    });
+    await autoTurnEnds({ world });
+    const finder = world.state.ports.childTurns[0];
+    if (finder === undefined) {
+      throw new Error('one child was expected');
+    }
+    await childTurnEnds({ world, index: 0, text: done(finder.childAgentId, 'The limit is off.') });
+    changes({ world, lines: 10 });
+    world.state.world.clock.advance({ ms: 1_000 });
+    await autoDelegates({ world, requestId: 'request-2', spec: SMALL_FIX });
+    await autoTurnEnds({ world });
+    const fixer = world.state.ports.childTurns[1];
+    if (fixer === undefined) {
+      throw new Error('a second child was expected');
+    }
+    const turnsBefore = world.state.ports.autoTurns.length;
+
+    await childTurnEnds({ world, index: 1, text: done(fixer.childAgentId, 'Fixed the limit.') });
+
+    expect(world.state.ports.autoTurns.length).toBeGreaterThan(turnsBefore);
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('Fixed the limit.');
+    expect(await phaseOf(world)).not.toBe('done');
+  });
+
+  it('does not end the run when the user wrote while the writer worked', async () => {
+    const world = await startedSolo();
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('one child was expected');
+    }
+    world.state.world.clock.advance({ ms: 1_000 });
+    await userSays({ world, id: 'outbox-user-2', text: 'also check notify-relay' });
+
+    await childTurnEnds({ world, index: 0, text: done(turn.childAgentId, 'Renamed it.') });
+
+    expect(await phaseOf(world)).not.toBe('done');
+    const rows = await listAutoOutbox({ db: world.state.world.db, treeId: world.treeId });
+    expect(rows.filter((row) => row.kind === 'results')).toHaveLength(1);
   });
 });

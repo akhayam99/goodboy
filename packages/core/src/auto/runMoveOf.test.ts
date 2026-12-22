@@ -29,14 +29,20 @@ const child = (over: Partial<Parameters<typeof floorRefusalsOf>[0]['children'][n
 
 describe('the move of a run', () => {
   it('answers when no agent was started in the generation', () => {
-    expect(runMoveOf({ delegations: [], generation: 1 })).toBe('answer');
-    expect(runMoveOf({ delegations: [row({ generation: 1 })], generation: 2 })).toBe('answer');
+    expect(runMoveOf({ delegations: [], generation: 1, userAt: 1_500 })).toBe('answer');
+    expect(runMoveOf({ delegations: [row({ generation: 1 })], generation: 2, userAt: 1_500 })).toBe(
+      'answer',
+    );
   });
 
   it('is solo for a lone writer whose measured diff is small, with no weight word', () => {
-    expect(runMoveOf({ delegations: [small()], generation: 1 })).toBe('solo');
+    expect(runMoveOf({ delegations: [small()], generation: 1, userAt: 1_500 })).toBe('solo');
     expect(
-      runMoveOf({ delegations: [small({ request: { difficulty: 'heavy' } })], generation: 1 }),
+      runMoveOf({
+        delegations: [small({ request: { difficulty: 'heavy' } })],
+        generation: 1,
+        userAt: 1_500,
+      }),
     ).toBe('solo');
   });
 
@@ -45,19 +51,31 @@ describe('the move of a run', () => {
     const long = writerResultOf({ lines: 31 });
     const publish = { publish: { mode: 'push' } };
 
-    expect(runMoveOf({ delegations: [small({ result: wide })], generation: 1 })).toBe('one');
-    expect(runMoveOf({ delegations: [small({ result: long })], generation: 1 })).toBe('one');
-    expect(runMoveOf({ delegations: [row()], generation: 1 })).toBe('one');
-    expect(runMoveOf({ delegations: [small({ request: publish })], generation: 1 })).toBe('one');
-    expect(runMoveOf({ delegations: [small({ role: 'scout' })], generation: 1 })).toBe('one');
+    expect(
+      runMoveOf({ delegations: [small({ result: wide })], generation: 1, userAt: 1_500 }),
+    ).toBe('one');
+    expect(
+      runMoveOf({ delegations: [small({ result: long })], generation: 1, userAt: 1_500 }),
+    ).toBe('one');
+    expect(runMoveOf({ delegations: [row()], generation: 1, userAt: 1_500 })).toBe('one');
+    expect(
+      runMoveOf({ delegations: [small({ request: publish })], generation: 1, userAt: 1_500 }),
+    ).toBe('one');
+    expect(
+      runMoveOf({ delegations: [small({ role: 'scout' })], generation: 1, userAt: 1_500 }),
+    ).toBe('one');
   });
 
   it('is several while another agent is open or in the same batch', () => {
     const open = row({ id: 'd2', batchId: 'b2', state: 'running' });
     const sibling = row({ id: 'd2' });
 
-    expect(runMoveOf({ delegations: [open, small()], generation: 1 })).toBe('several');
-    expect(runMoveOf({ delegations: [sibling, small()], generation: 1 })).toBe('several');
+    expect(runMoveOf({ delegations: [open, small()], generation: 1, userAt: 1_500 })).toBe(
+      'several',
+    );
+    expect(runMoveOf({ delegations: [sibling, small()], generation: 1, userAt: 1_500 })).toBe(
+      'several',
+    );
   });
 
   it('is several when an earlier agent settled after the writer started', () => {
@@ -69,7 +87,62 @@ describe('the move of a run', () => {
       settledAt: 4_000,
     });
 
-    expect(runMoveOf({ delegations: [slow, small()], generation: 1 })).toBe('several');
+    expect(runMoveOf({ delegations: [slow, small()], generation: 1, userAt: 1_500 })).toBe(
+      'several',
+    );
+  });
+
+  it('is one when the Lead said more follows, in any agent of the chain', () => {
+    const more = small({ request: { more: true } });
+    const again = small({ id: 'd2', batchId: 'b2', retryOf: 'd1', createdAt: 2_500 });
+
+    expect(runMoveOf({ delegations: [more], generation: 1, userAt: 1_500 })).toBe('one');
+    expect(
+      runMoveOf({
+        delegations: [small({ request: { more: true }, outcome: 'failed' }), again],
+        generation: 1,
+        userAt: 1_500,
+      }),
+    ).toBe('one');
+    expect(
+      runMoveOf({
+        delegations: [small({ request: { more: 'true' } })],
+        generation: 1,
+        userAt: 1_500,
+      }),
+    ).toBe('solo');
+  });
+
+  it('is one when the writer reads a plan step or an artifact', () => {
+    const planned = small({ request: { step: '1', planRevision: 2 } });
+    const read = small({ request: { artifactIds: ['artifact-1'] } });
+    const bare = small({ request: { step: '1', artifactIds: [] } });
+
+    expect(runMoveOf({ delegations: [planned], generation: 1, userAt: 1_500 })).toBe('one');
+    expect(runMoveOf({ delegations: [read], generation: 1, userAt: 1_500 })).toBe('one');
+    expect(runMoveOf({ delegations: [bare], generation: 1, userAt: 1_500 })).toBe('solo');
+  });
+
+  it('is several when another agent was started since the latest user message', () => {
+    const finder = row({
+      id: 'd0',
+      batchId: 'b0',
+      role: 'investigator',
+      request: {},
+      createdAt: 1_600,
+      settledAt: 1_900,
+    });
+
+    expect(runMoveOf({ delegations: [finder, small()], generation: 1, userAt: 1_500 })).toBe(
+      'several',
+    );
+    expect(runMoveOf({ delegations: [finder, small()], generation: 1, userAt: 1_950 })).toBe(
+      'solo',
+    );
+  });
+
+  it('is one when the user wrote after the writer started', () => {
+    expect(runMoveOf({ delegations: [small()], generation: 1, userAt: 2_100 })).toBe('one');
   });
 
   it('is solo for a later lone small writer and for a continued agent', () => {
@@ -83,10 +156,16 @@ describe('the move of a run', () => {
     });
     const again = small({ id: 'd2', batchId: 'b2', retryOf: 'd1' });
 
-    expect(runMoveOf({ delegations: [earlier, small()], generation: 1 })).toBe('solo');
-    expect(runMoveOf({ delegations: [small({ outcome: 'failed' }), again], generation: 1 })).toBe(
+    expect(runMoveOf({ delegations: [earlier, small()], generation: 1, userAt: 1_500 })).toBe(
       'solo',
     );
+    expect(
+      runMoveOf({
+        delegations: [small({ outcome: 'failed' }), again],
+        generation: 1,
+        userAt: 1_500,
+      }),
+    ).toBe('solo');
   });
 });
 

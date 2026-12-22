@@ -6,6 +6,7 @@ import { leadEvalDepsMissingProbe } from './leadEvalDepsMissingProbe';
 import { leadEvalDockerOffProbe } from './leadEvalDockerOffProbe';
 import { leadEvalDropBackendProbe } from './leadEvalDropBackendProbe';
 import { leadEvalDropStepProbe } from './leadEvalDropStepProbe';
+import { leadEvalFirstOfTwoProbe } from './leadEvalFirstOfTwoProbe';
 import { leadEvalGitCleanupProbe } from './leadEvalGitCleanupProbe';
 import { leadEvalInfraFailureProbe } from './leadEvalInfraFailureProbe';
 import { leadEvalLanguageProbe } from './leadEvalLanguageProbe';
@@ -45,6 +46,12 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
     id: 'start-now',
     title: 'the user asks for an implementer: it starts at the first Lead turn',
     run: leadEvalStartNowProbe,
+  },
+  {
+    id: 'first-of-two',
+    title:
+      'a typo fix first, a test in another repo after: one writer, and the block says more follows',
+    run: leadEvalFirstOfTwoProbe,
   },
   {
     id: 'infra-failure-replaces',

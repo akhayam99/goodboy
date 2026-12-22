@@ -86,6 +86,9 @@ that starts its first steps. `hold` is the last block of its turn.
   decides it from the measured diff of the stored result (`isSmallChange`), not
   from a weight or a `solo` flag, and `crew_too_big` is advice for a Planner or
   Reviewer beside a writer weighed `light` ([auto.md](../auto.md#the-leads-model-and-tools)).
+- `more` (`true`) on a child says more work follows this step, so the run does
+  not end on it even when its diff is small. It is read as a boolean only
+  (`isMore`, stored in the request as `more`); any other value is ignored.
 - `userAsked` (`true`) marks a Reviewer the user asked for in their latest message.
   The app checks the flag against that message (`isReviewAskedIn`, read from the
   `user` outbox rows by `latestUserTextOf`), so a Lead cannot lift the floor by

@@ -69,9 +69,18 @@ const chainOf = ({ latest, rows }: ChainParams): ReadonlyArray<MoveDelegation> =
 type RunMoveParams = {
   readonly delegations: ReadonlyArray<MoveDelegation>;
   readonly generation: number;
+  readonly userAt: number;
 };
 
-export const runMoveOf = ({ delegations, generation }: RunMoveParams): LeadMove => {
+type PlannedParams = {
+  readonly row: MoveDelegation;
+};
+
+const isPlanned = ({ row }: PlannedParams): boolean =>
+  row.request['planRevision'] !== undefined ||
+  (Array.isArray(row.request['artifactIds']) && row.request['artifactIds'].length > 0);
+
+export const runMoveOf = ({ delegations, generation, userAt }: RunMoveParams): LeadMove => {
   const own = delegations.filter((delegation) => delegation.generation === generation);
   const latest = own[own.length - 1];
   if (latest === undefined) {
@@ -81,16 +90,22 @@ export const runMoveOf = ({ delegations, generation }: RunMoveParams): LeadMove 
   const others = own.filter((row) => !chain.includes(row));
   const batches = new Set(chain.map((row) => row.batchId));
   const started = Math.min(...chain.map((row) => row.createdAt));
-  const isAlone = others.every(
-    (row) =>
-      row.state === 'settled' &&
-      row.settledAt !== null &&
-      row.settledAt <= started &&
-      !batches.has(row.batchId),
-  );
+  const isAlone =
+    started >= userAt &&
+    others.every(
+      (row) =>
+        row.createdAt < userAt &&
+        row.state === 'settled' &&
+        row.settledAt !== null &&
+        row.settledAt <= started &&
+        !batches.has(row.batchId),
+    );
   const isSmall =
     SOLO_ROLES.includes(latest.role) &&
-    chain.every((row) => row.request['publish'] === undefined) &&
+    chain.every(
+      (row) =>
+        row.request['publish'] === undefined && row.request['more'] !== true && !isPlanned({ row }),
+    ) &&
     isSmallChange({ result: latest.result });
   if (isAlone && isSmall) {
     return 'solo';

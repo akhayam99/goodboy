@@ -216,9 +216,15 @@ with no `publish`, no other agent is open or in its batch, and a continued agent
 (`retryOf`) counts as the same agent. Its stored result must also measure small
 (`isSmallChange`): at most 2 files it changed itself and 30 committed lines (none means not measured), no file moved
 outside its job, no remote moved, and no check failed or asked for and not run.
-A result with no measure never ends the run. An earlier agent stops it unless it
-settled before this agent started, so a second small change in the same
-conversation ends the run too.
+A result with no measure never ends the run. The run ends only when this
+writer, with its continuations, is the only agent started since the latest user
+message (`readLatestUserAt`, the newest `user` outbox row of the generation),
+and it reads no plan: no plan step (`planRevision`) and no artifact. The Lead
+can also say more follows with `"more":true` on the child. So the first small
+step of a longer job, a writer after an investigator for the same message, and a
+writer the user wrote past all reach the Lead. An agent that settled before the
+latest user message does not count, so a second small change after a new message
+ends the run too.
 Results of another agent that still wait for the Lead stop it as well: the
 Lead hears them first. A block that puts a Planner or a Reviewer beside a writer
 the Lead weighed `light`,

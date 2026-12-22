@@ -123,7 +123,7 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain(
       'The app ends the run if the diff stays that small and nothing publishes',
     );
-    expect(prompt).toContain('no planner, no reviewer, no turn for you');
+    expect(prompt).toContain('If more work follows this step, add `"more":true`.');
     expect(prompt).toContain('continue the same agent once with the reason');
     for (const level of [1, 2, 3, 4, 5] as const) {
       expect(buildAutoSystemPrompt({ level })).toContain('SIZE RULE.');
