@@ -58,9 +58,10 @@ the order they first used a branch: their mounts (`Agent.mountId`), the mount
 a step inherits from the step before (`inheritedMountIdOf`, shared with
 `selectRunStepMountId`), the worktrees their turns touched, and for a child with
 no mount its delegation target in any generation (`placedAgentsOf`, which the
-Overview board reads too). An agent whose own mount row is gone falls back to
-the branch it recorded: the live mount that holds that name, else a gone
-branch, listed once per run. A Lead that started from one branch chip and has a
+Overview board reads too). Any agent that recorded a branch and project, a child
+included, resolves that place first: the live mount that holds that name, else
+a gone branch, listed once per run. A mount that now holds another branch does
+not replace it. Only an agent with no recorded branch uses its mount. A Lead that started from one branch chip and has a
 child on another shows both. `primaryMountId` is a routing default for new
 children: no display reads it, so a Lead with no folder of its own shows only
 the branches its children used. Rows from before m249 that named no mount stay
