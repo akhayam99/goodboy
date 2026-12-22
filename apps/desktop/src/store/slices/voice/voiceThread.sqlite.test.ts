@@ -341,9 +341,10 @@ describe('the summary', () => {
     }
   };
 
-  it('folds the oldest turn into the summary on the seventh turn', async () => {
-    await sayTurns({ count: 6 });
+  it('makes no fold call before the twelfth turn, then folds the oldest six', async () => {
+    await sayTurns({ count: 11 });
     expect(foldCalls()).toHaveLength(0);
+    expect(thread()?.turns).toHaveLength(11);
     const first = thread()?.turns[0];
     replies.push({ text: 'Marked the webhooks and rounding sessions on Northwind.' });
 
@@ -352,6 +353,7 @@ describe('the summary', () => {
     await vi.waitFor(() => expect(thread()?.summary).not.toBe(''));
     expect(thread()?.summary).toBe('Marked the webhooks and rounding sessions on Northwind.');
     expect(thread()?.turns).toHaveLength(6);
+    expect(foldCalls()).toHaveLength(1);
     expect(thread()?.turns.some((turn) => turn.id === first?.id)).toBe(false);
     expect(foldCalls()[0]?.userMessage).toContain('said "mark the webhooks one"');
     const [saved] = await savedThreads();
@@ -359,7 +361,7 @@ describe('the summary', () => {
   });
 
   it('keeps the turns when the fold fails and folds them on the next turn', async () => {
-    await sayTurns({ count: 6 });
+    await sayTurns({ count: 11 });
     replies.push({ text: '' });
 
     await sayTurns({ count: 1 });
@@ -370,7 +372,7 @@ describe('the summary', () => {
       ),
     );
     expect(foldCalls()).toHaveLength(1);
-    expect(thread()?.turns).toHaveLength(7);
+    expect(thread()?.turns).toHaveLength(12);
     expect(thread()?.summary).toBe('');
 
     replies.push({ text: 'Marked two sessions.' });
@@ -381,7 +383,7 @@ describe('the summary', () => {
   });
 
   it('warns once per topic while the provider is down, not on every turn', async () => {
-    await sayTurns({ count: 6 });
+    await sayTurns({ count: 11 });
     replies.push({ text: '' });
     await sayTurns({ count: 1 });
     await vi.waitFor(() => expect(foldCalls()).toHaveLength(1));
@@ -408,7 +410,7 @@ describe('the summary', () => {
   });
 
   it('drops a late summary for a thread that was replaced meanwhile', async () => {
-    await sayTurns({ count: 6 });
+    await sayTurns({ count: 11 });
     replies.push({ text: '' });
     await sayTurns({ count: 1 });
     await vi.waitFor(() =>

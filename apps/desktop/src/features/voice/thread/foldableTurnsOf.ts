@@ -6,4 +6,6 @@ type Params = {
 };
 
 export const foldableTurnsOf = ({ thread }: Params): ReadonlyArray<VoiceTurn> =>
-  thread.turns.slice(0, Math.max(0, thread.turns.length - VOICE_THREAD_LIMITS.turnsKept));
+  thread.turns.length < VOICE_THREAD_LIMITS.turnsFoldAt
+    ? []
+    : thread.turns.slice(0, thread.turns.length - VOICE_THREAD_LIMITS.turnsKept);

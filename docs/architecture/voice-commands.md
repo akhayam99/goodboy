@@ -342,10 +342,12 @@ carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
   an invalid answer appends its reason to the follow up.
 - **A spare hides the start.** `createWarmPool` keeps at most one spare process,
   keyed by provider, model, effort and system prompt (`voiceSystemPromptOf`
-  needs no do tool, so it is known before a phrase). `useVoiceSpare` starts it
-  at mount and on a model change, `useVoiceControl` on the hold, and a phrase
-  that ends closes its process and asks for the next spare. The spare closes
-  after 10 idle minutes, on a model change and when voice unmounts. A phrase
+  needs no do tool, so it is known before a phrase). A spare starts
+  only on intent: `useVoiceSpare` when the Goodboy pane or the Voice page opens,
+  `useVoiceControl` on the hold, and a phrase that ends closes its process and
+  asks for the next spare. App start spawns nothing. A model change replaces
+  the spare on the next start. The spare closes after 10 idle minutes and when
+  voice unmounts. A phrase
   never sees the context of an earlier one.
 - **A dead or silent process falls back.** No `result` inside
   `WARM_ROUND_BUDGET_MS`, an exit or a failed start closes the process, logs a
