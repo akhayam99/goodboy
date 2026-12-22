@@ -417,6 +417,7 @@
   --duration-settle: 360ms;
   --delay-step: 60ms;
   --hold-history-arrive: 1400ms;
+  --hold-busy-ring: 150ms;
   --loop-pulse: 2.8s;
   --loop-spin: 3.6s;
   --loop-shimmer: 2.6s;
@@ -1942,6 +1943,12 @@ dialog[open]::backdrop {
     transparent 158deg,
     transparent 360deg
   );
+  opacity: 1;
+  transition: opacity 0ms linear var(--hold-busy-ring);
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 .spin-border-on-edge::before {

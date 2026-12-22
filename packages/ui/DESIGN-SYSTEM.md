@@ -1732,9 +1732,10 @@ thumb, the page tab fill and the segmented track's active fill settle on
 place (a track with a custom node or an accent colour keeps the swap). A fold
 that opens a region in place (details, an editor, an older list) opens through
 `Reveal`, never by mounting the body bare. A stagger is `--delay-step`
-(60ms). Four values sit outside the scale on purpose: the three loop periods
-`--loop-pulse`, `--loop-spin` and `--loop-shimmer`, and `--hold-history-arrive`
-(the 1.4s fade of a landed history row). The fold and level timers are
+(60ms). Five values sit outside the scale on purpose: the three loop periods
+`--loop-pulse`, `--loop-spin` and `--loop-shimmer`, `--hold-history-arrive`
+(the 1.4s fade of a landed history row) and `--hold-busy-ring` (the 150ms a
+busy ring waits before it shows). The fold and level timers are
 `DURATION_BASE_MS`, `DRAWER_EXIT_MS` is `DURATION_QUICK_MS`, in
 `packages/ui/src/motionTimings.ts`; `motion-registry.test.ts` pins each constant
 to its token. A literal duration or `cubic-bezier` in `styles.css` outside the
