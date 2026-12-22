@@ -155,6 +155,11 @@ export const runVoiceLoop =
       onRun: ({ runId }) => {
         activeRunId = runId;
       },
+      onAnswered: ({ model }) => {
+        if (claim.isCurrent()) {
+          set({ voiceAnsweredBy: model });
+        }
+      },
     });
     runs.start({ run: { activeRunId: () => activeRunId } });
 
@@ -585,6 +590,7 @@ export const runVoiceLoop =
     };
 
     set({
+      voiceAnsweredBy: null,
       voiceLoop: {
         id: heardId,
         said,

@@ -5,11 +5,13 @@ import { openSettings } from '../../../settings/openSettings';
 
 export const ModelChip = () => {
   const label = useAppStore((state) => {
-    const { model, effort } = voiceModelOf({
-      state,
-      sessionId: state.currentSessionId,
-      workspaceId: state.currentWorkspaceId,
-    });
+    const { model, effort } =
+      state.voiceAnsweredBy ??
+      voiceModelOf({
+        state,
+        sessionId: state.currentSessionId,
+        workspaceId: state.currentWorkspaceId,
+      });
     return effort === undefined ? model : `${model} · ${effort}`;
   });
   return (

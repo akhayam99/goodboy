@@ -488,6 +488,7 @@ export const NON_SESSION_STATE_KEYS = [
   'voiceTopics',
   'voiceConfirmWait',
   'voiceLoop',
+  'voiceAnsweredBy',
   'inboxRecordIndex',
 ] as const satisfies ReadonlyArray<keyof AppState>;
 

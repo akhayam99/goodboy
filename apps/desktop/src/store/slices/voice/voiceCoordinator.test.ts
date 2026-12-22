@@ -248,16 +248,15 @@ describe('the coordinator lane', () => {
     expect(kit.log).toEqual([`mark:${B.id}`]);
   });
 
-  it('keeps the words on the chosen provider when it fails, never trying another one', async () => {
+  it('moves the words to the next provider of the order when the first one fails', async () => {
     store.setState({ providers: [providerOf({ id: 'anthropic' }), providerOf({ id: 'codex' })] });
     replies.push({ exitCode: 1, stderr: 'You have hit your usage limit' });
     replies.push({ text: planText({ command: 'test.mark', spoken: 'the webhook one' }) });
 
     await say({ text: 'mark the webhook one please' });
 
-    expect(heard()?.verdict).toBe('failed');
-    expect(prompts.map((prompt) => prompt.providerId)).toEqual(['anthropic']);
-    expect(kit.log).toEqual([]);
+    expect(prompts.map((prompt) => prompt.providerId)).toEqual(['anthropic', 'codex']);
+    expect(kit.log).toEqual([`mark:${B.id}`]);
   });
 
   it('asks before a confirm step from the model, and the spoken yes runs it without the model', async () => {

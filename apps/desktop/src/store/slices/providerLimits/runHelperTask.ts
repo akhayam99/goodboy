@@ -32,7 +32,6 @@ type Params<T> = {
   readonly run: (model: TaskModelPreference) => Promise<T>;
   readonly shouldStop?: () => boolean;
   readonly budgetMs?: number;
-  readonly isPinned?: boolean;
 };
 
 type PoolParams = {
@@ -91,17 +90,13 @@ export const runHelperTask = async <T>({
   run,
   shouldStop,
   budgetMs,
-  isPinned = false,
 }: Params<T>): Promise<BackgroundResult<T>> => {
   const result = await runWithModelFallback({
-    first: isPinned ? first : startModel({ get, sessionId, workspaceId, first }),
+    first: startModel({ get, sessionId, workspaceId, first }),
     run,
     classify: (message) => classifyProviderError({ message }).kind,
     describe: formatError,
-    pool: () =>
-      isPinned
-        ? { ...poolFor({ get, sessionId, workspaceId }), enabledProviders: [first.providerId] }
-        : poolFor({ get, sessionId, workspaceId }),
+    pool: () => poolFor({ get, sessionId, workspaceId }),
     onFailure: ({ model, error }) => {
       const failure = classifyProviderError({ message: error });
       if (!COOLDOWN_FAILURES.includes(failure.kind)) {

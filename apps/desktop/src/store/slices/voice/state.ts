@@ -1,4 +1,5 @@
 import type {
+  TaskModelPreference,
   VoiceHistorySource,
   VoiceHistoryStep,
   VoiceThreadRecord,
@@ -81,6 +82,7 @@ export type VoiceState = {
   readonly voiceTopics: ReadonlyArray<VoiceThreadRecord>;
   readonly voiceConfirmWait: VoiceConfirmWait | null;
   readonly voiceLoop: VoiceLoop | null;
+  readonly voiceAnsweredBy: TaskModelPreference | null;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -100,4 +102,5 @@ export const voiceInitialState: VoiceState = {
   voiceTopics: [],
   voiceConfirmWait: null,
   voiceLoop: null,
+  voiceAnsweredBy: null,
 };

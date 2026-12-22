@@ -19,6 +19,11 @@ type Params = {
   readonly onRun: (params: RunStartParams) => void;
   readonly phrase?: VoicePhrase;
   readonly onTiming?: (params: TimingParams) => void;
+  readonly onAnswered?: (params: AnsweredParams) => void;
+};
+
+type AnsweredParams = {
+  readonly model: TaskModelPreference;
 };
 
 type TimingParams = {
@@ -65,6 +70,7 @@ export const voiceModelComplete = ({
   onRun,
   phrase,
   onTiming,
+  onAnswered,
 }: Params): VoiceComplete => {
   const first = voiceModelOf({ state: get(), sessionId, workspaceId });
   const answerOf = async ({ model, prompt, runId }: AskParams): Promise<string> => {
@@ -93,7 +99,6 @@ export const voiceModelComplete = ({
       workspaceId,
       first,
       budgetMs: VOICE_MODEL_BUDGET_MS,
-      isPinned: true,
       shouldStop,
       run: ({ ...model }) => {
         const runId = crypto.randomUUID();
@@ -104,6 +109,7 @@ export const voiceModelComplete = ({
     if (!chain.ok) {
       throw new Error(chain.error);
     }
+    onAnswered?.({ model: chain.model });
     return chain.value;
   };
 };

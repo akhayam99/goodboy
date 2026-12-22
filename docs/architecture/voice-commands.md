@@ -278,8 +278,9 @@ like an id (`looksLikeId`), and a handle must match the short handle shape.
 A phrase the fast lane cannot place runs a loop of rounds in
 `store/slices/voice/runVoiceLoop.ts`. One phrase gets at most 4 rounds and 8
 tool calls (`VOICE_LOOP_LIMITS`). A round is one model call through the
-`voice_coordinator` task, `runHelperTask` with `isPinned`, so one provider
-answers the whole phrase.
+`voice_coordinator` task through `runHelperTask`. A round that fails moves to
+the next provider the workspace order has On or Backup, and the answering
+model lands in `voiceAnsweredBy`.
 
 ### How a round reaches the model
 

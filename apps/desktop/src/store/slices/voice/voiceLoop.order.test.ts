@@ -46,7 +46,19 @@ const ANSWER = JSON.stringify({
   final: true,
 });
 
+type AuxCall = {
+  readonly args: {
+    readonly providerId: string;
+    readonly systemPrompt: string;
+    readonly userMessage: string;
+  };
+};
+
+const LIMIT_ERROR = 'You hit your usage limit.';
+
 let store: StoryStore;
+let asked: Array<string>;
+let down: Set<string>;
 let kit: ReturnType<typeof voiceTestKit>;
 let model: ReturnType<typeof scriptedVoiceModel>;
 
@@ -57,7 +69,18 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   model = scriptedVoiceModel();
-  stubStoryInvoke({ summarize_session: model.summarize, summarize_cancel: null });
+  asked = [];
+  down = new Set();
+  stubStoryInvoke({
+    summarize_session: async (call: AuxCall) => {
+      asked.push(call.args.providerId);
+      if (down.has(call.args.providerId)) {
+        return { stdout: '', stderr: LIMIT_ERROR, exitCode: 1 };
+      }
+      return model.summarize(call);
+    },
+    summarize_cancel: null,
+  });
   const fx = northwindFixture();
   store.setState(fx.state);
   store.setState({
@@ -124,5 +147,44 @@ describe('the voice model order', () => {
     });
 
     expect(model.prompts[1]?.userMessage).toContain('"count":1');
+  });
+
+  it('moves to the next provider of the order when the first is at its limit', async () => {
+    down.add('codex');
+    model.say({ text: ANSWER });
+
+    await store.getState().submitUtterance({
+      text: 'what are you waiting for',
+      language: 'en',
+      source: 'typed',
+      ports: kit.ports,
+    });
+
+    expect(asked).toEqual(['codex', 'anthropic']);
+    expect(store.getState().voiceAnsweredBy?.providerId).toBe('anthropic');
+  });
+
+  it('fails with the reason when every provider fails and answers on the next try', async () => {
+    down.add('codex');
+    down.add('anthropic');
+    const said = {
+      text: 'what are you waiting for',
+      language: 'en',
+      source: 'typed',
+      ports: kit.ports,
+    } as const;
+
+    await expect(store.getState().submitUtterance(said)).resolves.toBe('notUnderstood');
+
+    expect(store.getState().voiceHeard?.verdict).toBe('failed');
+    expect(store.getState().voiceHeard?.error).toContain(LIMIT_ERROR);
+    expect(store.getState().voiceAnsweredBy).toBeNull();
+
+    down.clear();
+    model.say({ text: ANSWER });
+    await store.getState().submitUtterance(said);
+
+    expect(store.getState().voiceHeard?.verdict).not.toBe('failed');
+    expect(store.getState().voiceAnsweredBy).not.toBeNull();
   });
 });
