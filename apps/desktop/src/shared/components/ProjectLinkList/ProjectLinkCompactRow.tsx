@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { TriangleAlert, Folder, FolderGit2 } from '@goodboy/ui/icons';
 import type { Project, WorkspaceGitStatus } from '@goodboy/types';
-import { cn, ICON_SIZE, ROW_INTERACTIVE, Tooltip } from '@goodboy/ui';
+import { cn, ICON_SIZE, ROW_INTERACTIVE, TEXT_ROLE, Tooltip, TruncatedText } from '@goodboy/ui';
 
 import { ProjectRowEditor } from './ProjectRowEditor';
 import { PROJECT_ROW_GRID } from './projectRowGrid';
 import { ProjectStarToggle } from './ProjectStarToggle';
+
+const NO_DESCRIPTION = 'No description';
 
 type Props = {
   readonly project: Project;
@@ -60,7 +62,7 @@ export const ProjectLinkCompactRow = ({
       <div
         onClick={toggleEditor}
         className={cn(
-          'group col-span-full grid h-8 min-w-0 grid-cols-subgrid items-center rounded-md text-left',
+          'col-span-full grid min-h-8 min-w-0 py-1 grid-cols-subgrid items-center rounded-md text-left',
           ROW_INTERACTIVE,
         )}
       >
@@ -89,15 +91,17 @@ export const ProjectLinkCompactRow = ({
           </button>
         </Tooltip>
         <span className="flex min-w-0 items-center gap-2">
-          <span className="min-w-0 truncate text-meta text-muted-foreground">
-            {description !== '' ? (
-              description
-            ) : (
-              <span className="text-faint-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
-                Add a description
-              </span>
-            )}
-          </span>
+          {description !== '' ? (
+            <TruncatedText
+              lines={2}
+              isFocusable
+              className="min-w-0 text-meta text-muted-foreground"
+            >
+              {description}
+            </TruncatedText>
+          ) : (
+            <span className={cn('text-meta', TEXT_ROLE.hint)}>{NO_DESCRIPTION}</span>
+          )}
         </span>
         <span className="flex shrink-0 items-center gap-2">
           {badge}

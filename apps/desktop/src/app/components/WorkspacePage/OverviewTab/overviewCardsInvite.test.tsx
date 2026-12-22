@@ -126,7 +126,7 @@ describe('the Overview cards', () => {
       </>,
     );
 
-    expect(screen.queryByText('Add a description')).not.toBeNull();
+    expect(screen.queryByText('No description')).not.toBeNull();
     expect(invitingTextsOutsideClicks(container)).toEqual([]);
   });
 

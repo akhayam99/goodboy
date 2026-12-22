@@ -127,7 +127,7 @@ describe('a project row of the Overview', () => {
   it('opens on Enter and puts focus on the row when the project has a description', async () => {
     openOverview();
     render(<Harness />);
-    const row = await screen.findByRole('button', { name: 'Edit notify-relay' }, WAIT);
+    const row = await screen.findByRole('button', { name: /^Edit notify-relay/ }, WAIT);
     row.focus();
 
     await userEvent.keyboard('{Enter}');

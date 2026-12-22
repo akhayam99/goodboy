@@ -44,7 +44,7 @@ export const ProvidersCard = ({ rows, onOpen, onOpenProvider }: Props) => {
                   label={row.label}
                   valueLabel={formatUsd(row.spentUsd)}
                   {...(row.limitUsd !== null && { metaLabel: `of ${formatUsd(row.limitUsd)}` })}
-                  pct={row.ratio}
+                  pct={row.limitUsd === null ? null : row.ratio}
                   tone={row.tone}
                   icon={<ProviderIcon provider={row.provider} size={ICON_SIZE.control} />}
                 />

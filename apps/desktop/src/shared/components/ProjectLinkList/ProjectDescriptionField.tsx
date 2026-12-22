@@ -14,7 +14,7 @@ const COUNTER_THRESHOLD = 20;
 const SAVED_FEEDBACK_MS = 1500;
 
 export const ProjectDescriptionField = ({ project, busy, shouldFocus = false }: Props) => {
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const describeProject = useAppStore((state) => state.describeProject);
   const reportError = useAppStore((state) => state.reportError);
   const description = project.description ?? '';
@@ -48,7 +48,7 @@ export const ProjectDescriptionField = ({ project, busy, shouldFocus = false }: 
     }
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter') {
       event.preventDefault();
       void save();
@@ -63,18 +63,18 @@ export const ProjectDescriptionField = ({ project, busy, shouldFocus = false }: 
 
   return (
     <div className="flex flex-col gap-1">
-      <input
+      <textarea
         ref={inputRef}
-        type="text"
+        rows={1}
         value={draft}
         aria-label={label}
         maxLength={DESCRIPTION_MAX_LENGTH}
         placeholder="Add a one-line description"
         disabled={busy}
-        onChange={(event) => setDraft(event.target.value)}
+        onChange={(event) => setDraft(event.target.value.replace(/\n+/g, ' '))}
         onBlur={() => void save()}
         onKeyDown={onKeyDown}
-        className="h-8 min-w-0 rounded-md border border-border-soft bg-background px-2 text-ui text-foreground outline-none placeholder:text-faint-foreground focus:border-border"
+        className="min-h-8 w-full min-w-0 resize-none rounded-md field-sizing-content border border-border-soft bg-background px-2 py-1 text-ui text-foreground outline-none placeholder:text-faint-foreground focus:border-border"
       />
       <div className="flex items-center gap-2 text-meta text-faint-foreground">
         <span className="flex-1">Every agent reads this next to the project name.</span>

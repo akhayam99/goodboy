@@ -44,7 +44,7 @@ type RoleParams = {
 
 const roleOf = ({ policyRows, provider, nowMs }: RoleParams): string | null => {
   const row = policyRows.find((candidate) => candidate.id === provider);
-  return row === undefined ? null : policyRowStatus({ row, nowMs }).text;
+  return row === undefined ? null : policyRowStatus({ row, rows: policyRows, nowMs }).text;
 };
 
 export const spendRowsOf = ({
