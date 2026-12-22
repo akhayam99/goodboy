@@ -1,11 +1,26 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { SessionId } from '@goodboy/types';
+import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../../../store';
-import { NOTHING_CHANGED } from '../../../../../store/slices/notifications/errorRecovery';
-import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
+import {
+  CHECK_STATE,
+  NOTHING_CHANGED,
+} from '../../../../../store/slices/notifications/errorRecovery';
+import type {
+  AutoMergedHoldMessage,
+  AutoTreeView,
+} from '../../../../../store/slices/auto-view/state';
 import { realLeadStartPorts } from '../../../realLeadStartPorts';
 import { startLeadFromNotes } from '../../../startLeadFromNotes';
 import type { AutoTreeActions } from '../../useAutoTreeActions';
+import { putBack } from './putBack';
+
+const WITHDRAW_FAILED = "The message couldn't be taken off this branch.";
+
+const PUT_BACK = 'Your messages are held on this branch again.';
+
+const NOT_PUT_BACK =
+  "Your messages were taken off this branch and couldn't be put back. Send them again.";
 
 type Params = {
   readonly sessionId: SessionId;
@@ -49,21 +64,32 @@ export const useMergedHoldActions = ({ sessionId, view, actions }: Params): Merg
       return;
     }
     setBusy('start');
+    const taken: Array<AutoMergedHoldMessage> = [];
     try {
+      for (const message of carried) {
+        const outcome = await actions.withdraw({ view, rowId: message.rowId });
+        if (outcome === 'failed') {
+          throw new Error(WITHDRAW_FAILED);
+        }
+        if (outcome === 'withdrawn') {
+          taken.push(message);
+        }
+      }
+      if (taken.length === 0) {
+        return;
+      }
       const started = await startLeadFromNotes({
         sessionId,
-        goal: carried.map((message) => message.text).join('\n\n'),
+        goal: taken.map((message) => message.text).join('\n\n'),
         ports: realLeadStartPorts,
       });
-      for (const message of carried) {
-        await actions.withdraw({ view, rowId: message.rowId });
-      }
       realLeadStartPorts.openTask({ sessionId: started.sessionId });
     } catch (error) {
+      const isPutBack = await putBack({ taken, sessionId, agentId: view.tree.rootAgentId });
       void useAppStore.getState().reportError({
         title: "Couldn't start a new Lead",
-        error,
-        recovery: NOTHING_CHANGED,
+        error: new Error(`${formatError(error)} ${isPutBack ? PUT_BACK : NOT_PUT_BACK}`),
+        recovery: isPutBack ? NOTHING_CHANGED : CHECK_STATE,
         sessionId,
       });
     } finally {

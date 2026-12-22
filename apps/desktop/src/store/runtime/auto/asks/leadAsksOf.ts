@@ -4,7 +4,7 @@ import type { AutoDelegationId, AutoTreeId } from '@goodboy/types';
 import type { AutoTreeView } from '../../../slices/auto-view/state';
 import { leadAskIdOf } from './leadAskIdOf';
 
-export type LeadAskKind = 'start' | 'push' | AutoGrantKind;
+export type LeadAskKind = 'start' | 'push' | 'branch_ended' | AutoGrantKind;
 
 export type LeadAsk = Readonly<{
   id: string;
@@ -84,8 +84,20 @@ export const leadAsksOf = ({ view }: Params): ReadonlyArray<LeadAsk> => {
       delegationId: grant.delegationId,
       subject: grant.subject,
     }));
+  const fromHold: ReadonlyArray<LeadAsk> =
+    view.mergedHold == null
+      ? []
+      : [
+          {
+            id: `branch_ended:${tree.id}`,
+            kind: 'branch_ended',
+            treeId: tree.id,
+            delegationId: null,
+            subject: view.mergedHold.endedAs,
+          },
+        ];
   const seen = new Set<string>();
-  return [...fromDelegations, ...fromGrants].filter((ask) => {
+  return [...fromDelegations, ...fromGrants, ...fromHold].filter((ask) => {
     if (seen.has(ask.id)) {
       return false;
     }

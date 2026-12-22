@@ -8,6 +8,7 @@ import { doneResult, failedResult, refusedResult } from './handlerResults';
 import { scheduleRedrain } from '../../../store/slices/agentQueue/scheduleRedrain';
 import { bumpSendSequence, sendSequenceOf } from './sendSequence';
 import { isAgentOfSession } from './targets';
+import { MERGED_HOLD_WORDS } from '../../auto/mergedHoldWords';
 import { sessionIdOf, agentIdOf } from './ids';
 
 type TurnParams = {
@@ -82,6 +83,10 @@ export const sendToAgent = async ({
     const sent = await acceptedTurnOf({ store, sessionId, agentId, content });
     if (sent?.blockedOverBudget === true) {
       return failedResult({ error: 'The session is over its limit. Raise it first.' });
+    }
+    if (sent?.isBranchHeld === true) {
+      bumpSendSequence({ agentId: action.agentId });
+      return failedResult({ error: MERGED_HOLD_WORDS.waiting });
     }
     if (sent?.isChildBusy === true) {
       const queued = await queuedResultOf({ store, getStore, sessionId, agentId, content });

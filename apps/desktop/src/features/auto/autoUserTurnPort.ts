@@ -5,6 +5,7 @@ import { createPort } from './createPort';
 export type AutoUserTurnQueued = Readonly<{
   rowId: string;
   isRepeat?: boolean;
+  isHeld?: boolean;
 }>;
 
 export type AutoUserTurnParams = Readonly<{

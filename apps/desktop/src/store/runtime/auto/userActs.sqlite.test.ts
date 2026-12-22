@@ -125,6 +125,64 @@ describe('what changed by hand reaches the Lead as facts', () => {
   });
 });
 
+describe('the finished sentence of a merge in a session with two mounts', () => {
+  const MERGED = {
+    number: 421,
+    url: 'https://github.com/harborline/ledger-core/pull/421',
+    state: 'merged',
+    checks: null,
+  } as const;
+
+  it('names the finished repository and says the other mount is live', async () => {
+    const world = await worldAfterFirstTurn();
+    world.state.ports.setKnownPullRequest(LEDGER_MOUNT.id, MERGED);
+    await userActs({ world, id: 'event-merged-1', kind: 'pr_merged' });
+
+    await userSays({ world, id: 'outbox-user-2', text: 'change notify-relay' });
+
+    const second = textOf(world, 1);
+    expect(second).toContain('This branch is finished in ledger-core.');
+    expect(second).toContain('delegate no writer to ledger-core.');
+    expect(second).toContain('notify-relay is still live: work there goes on as usual.');
+  });
+
+  it('leaves the sentence out when the same mount has a newer open pull request', async () => {
+    const world = await worldAfterFirstTurn();
+    await userActs({ world, id: 'event-merged-1', kind: 'pr_merged' });
+    world.state.ports.setKnownPullRequest(LEDGER_MOUNT.id, {
+      ...MERGED,
+      number: 430,
+      state: 'open',
+    });
+
+    await userSays({ world, id: 'outbox-user-2', text: 'change the csv header' });
+
+    const second = textOf(world, 1);
+    expect(second).toContain('The pull request #421 of ledger-core was merged.');
+    expect(second).not.toContain('This branch is finished');
+    expect(second).not.toContain('delegate no writer');
+  });
+});
+
+describe('a tree stored before deliveries carried their time', () => {
+  it('replays no past merge on the first turn after the upgrade', async () => {
+    const world = await makeRuntimeWorld({ capUsd: 10 });
+    await userActs({ world, id: 'event-old-merge', kind: 'pr_merged' });
+    await userSays({ world, id: 'outbox-user-1', text: 'add the ledger export' });
+    await autoTurnEnds({ world });
+    await world.state.world.db.execute(
+      "UPDATE auto_outbox SET payload_json = json_remove(payload_json, '$.delivery.at') WHERE state = 'accepted'",
+      [],
+    );
+    world.state.world.clock.advance({ ms: 5000 });
+    await autoTurnEnds({ world });
+
+    await userSays({ world, id: 'outbox-user-2', text: 'keep going' });
+
+    expect(textOf(world, 1)).not.toContain('WHAT CHANGED SINCE YOUR LAST TURN');
+  });
+});
+
 describe('after the user chose to continue on a merged branch', () => {
   const MERGED = {
     number: 421,

@@ -180,6 +180,21 @@ describe('a rebase conflict in a session with a Lead', () => {
     expect(autoAgentId()).toBe(FIXTURE_ROOT);
   });
 
+  it('stays unhanded while the Lead holds the message for a finished branch', async () => {
+    await seed({ phase: 'done' });
+    useAppStore.setState({
+      drainAgentQueue: vi.fn(async () => ({
+        itemId: useAppStore.getState().sentToLead[KEY]?.messageId ?? '',
+        delivery: { isDelivered: true, failure: null, isHeld: true },
+      })),
+    });
+
+    await resolve();
+
+    expect(useAppStore.getState().sentToLead[KEY]?.phase).toBe('waiting');
+    expect(autoAgentId()).not.toBe(FIXTURE_ROOT);
+  });
+
   it('is taken back by Undo: the message leaves the queue and the conflict asks again', async () => {
     await seed({ phase: 'done' });
     await resolve();

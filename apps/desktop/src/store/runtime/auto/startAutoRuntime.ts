@@ -396,7 +396,11 @@ export const startAutoRuntime = async ({
       if (outcome.kind !== 'queued') {
         return 'lost';
       }
-      onQueued?.({ rowId: outcome.rowId, ...(outcome.isRepeat === true && { isRepeat: true }) });
+      onQueued?.({
+        rowId: outcome.rowId,
+        ...(outcome.isRepeat === true && { isRepeat: true }),
+        ...(outcome.isHeld === true && { isHeld: true }),
+      });
       return 'queued';
     },
   });
