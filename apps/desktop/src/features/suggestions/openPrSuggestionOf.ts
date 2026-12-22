@@ -24,7 +24,7 @@ const SCRIBE_DETAIL = {
 } as const satisfies Readonly<Record<ScribeRequestState, string>>;
 
 const fingerprintOf = ({ target }: TargetParams): string =>
-  `open-pr:${target.mountId}:${target.ahead}`;
+  `open-pr:${target.mountId}:${target.branch}`;
 
 const reasonOf = ({ target }: TargetParams): string => {
   if (target.scribe !== null) {

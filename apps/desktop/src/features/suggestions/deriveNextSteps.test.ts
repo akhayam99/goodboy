@@ -766,7 +766,7 @@ describe('deriveNextSteps eleven new kinds', () => {
         deriveFrom({
           ...BASE_PARAMS,
           mounts: SEVERAL_MOUNTS,
-          dismissedFingerprints: new Set(['open-pr:mount-hl/refund-retry:5']),
+          dismissedFingerprints: new Set(['open-pr:mount-hl/refund-retry:hl/refund-retry']),
         }),
       );
       if (row?.kind !== 'open-pr') {
@@ -774,7 +774,7 @@ describe('deriveNextSteps eleven new kinds', () => {
       }
 
       expect(row.title).toBe('Open a pull request for hl/ledger-export');
-      expect(row.fingerprint).toBe('open-pr:mount-hl/ledger-export:2');
+      expect(row.fingerprint).toBe('open-pr:mount-hl/ledger-export:hl/ledger-export');
       expect(row.payload.targets.map((target) => target.branch)).toEqual([
         'hl/ledger-export',
         'hl/webhook-dedupe',

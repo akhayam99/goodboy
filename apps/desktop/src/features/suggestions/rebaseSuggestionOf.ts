@@ -92,7 +92,7 @@ export const rebaseSuggestionOf = ({
     return null;
   }
   const fingerprint = `rebase-project:${sessionId}:${shown
-    .map((target) => `${target.id}:${target.behind}${isStopped({ target }) ? ':stopped' : ''}`)
+    .map((target) => `${target.id}:${target.branch}${isStopped({ target }) ? ':stopped' : ''}`)
     .join(',')}`;
   if (isStopped({ target: first })) {
     return {
