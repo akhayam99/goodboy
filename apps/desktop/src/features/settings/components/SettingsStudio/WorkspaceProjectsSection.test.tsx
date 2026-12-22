@@ -672,8 +672,8 @@ describe('WorkspaceProjectsSection', () => {
     state.terminalFolderOverrides = { [WORKSPACE_ID]: '/work/harborline' };
     let finish: () => void = () => undefined;
     state.setTerminalWorkspaceFolder.mockReturnValueOnce(
-      new Promise<void>((done) => {
-        finish = done;
+      new Promise<undefined>((done) => {
+        finish = () => done(undefined);
       }),
     );
     render(<WorkspaceProjectsSection workspaceId={WORKSPACE_ID} />);
@@ -690,7 +690,9 @@ describe('WorkspaceProjectsSection', () => {
     expect(change.getAttribute('aria-busy')).toBeNull();
     expect(change).toHaveProperty('disabled', true);
     finish();
-    await waitFor(() => expect(within(row).getByRole('button', { name: 'Change' })).toBeTruthy());
+    await waitFor(() =>
+      expect(within(row).queryByRole('button', { name: 'Use the default' })).not.toBeNull(),
+    );
   });
 
   it('lists each folder once, leaves the count to the page meta, and opens a plain folder in its own row', () => {

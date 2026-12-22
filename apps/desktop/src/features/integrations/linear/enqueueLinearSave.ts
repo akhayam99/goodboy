@@ -8,8 +8,6 @@ type Params = {
 
 const tails = new Map<string, Promise<void>>();
 
-const noop = (): void => undefined;
-
 export const enqueueLinearSave = ({
   workspaceId,
   projectId,
@@ -20,11 +18,16 @@ export const enqueueLinearSave = ({
   const key = JSON.stringify([workspaceId, projectId ?? null, issueId, field]);
   const previous = tails.get(key) ?? Promise.resolve();
   const result = previous.then(run, run);
-  const tail = result.then(noop, noop).then(() => {
-    if (tails.get(key) === tail) {
-      tails.delete(key);
-    }
-  });
+  const tail = result
+    .then(
+      () => undefined,
+      () => undefined,
+    )
+    .then(() => {
+      if (tails.get(key) === tail) {
+        tails.delete(key);
+      }
+    });
   tails.set(key, tail);
   return result;
 };
