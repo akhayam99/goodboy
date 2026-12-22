@@ -2,6 +2,10 @@ import { useRef } from 'react';
 import { HeightMotion, PANE_RHYTHM, SPACE_PX } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { AskFoot } from '../../ask/components/AskFoot';
+import { useAtFirstPaint } from '../../../../shared/hooks/useAtFirstPaint';
+import { useHeldSlots } from '../../../../shared/hooks/useHeldSlots';
+import { useHeldValue } from '../../../../shared/hooks/useHeldValue';
+import { usePointerHold } from '../../../../shared/hooks/usePointerHold';
 import { useMoveKeys } from '../../hooks/useMoveKeys';
 import { useVoiceMoves } from '../../hooks/useVoiceMoves';
 import { ProjectBlocks } from '../ProjectBlocks';
@@ -40,9 +44,21 @@ export const CentralColumn = ({ session }: Props) => {
     placed,
     now,
     isNowShown,
-    noticesView,
+    noticesView: liveNoticesView,
   } = useOverviewModel({ session });
+  const hold = usePointerHold();
+  const noticesView = useHeldValue({ value: liveNoticesView, isHeld: hold.isHeld });
+  const needsYou = useHeldSlots({
+    items: moves.needsYou,
+    keyOf: ({ item }) => item.id,
+    isHeld: hold.isHeld,
+  });
+  const hasHeldNeedsYou =
+    needsYou.slots.length > 0 || looseQuestions.length > 0 || permission !== null;
   const columnRef = useRef<HTMLDivElement>(null);
+  const hasNeedsYouAtEntry = useAtFirstPaint({ key: sessionId, value: hasNeedsYou });
+  const hasLiveAsk = looseQuestions.length > 0 || permission !== null;
+  const hasFilledMove = hasNeedsYouAtEntry ? !hasNeedsYou : !hasLiveAsk;
   useMoveKeys({ sessionId, containerRef: columnRef, moves, actionsFor });
   useVoiceMoves({ sessionId, moves, actionsFor });
   return (
@@ -58,15 +74,17 @@ export const CentralColumn = ({ session }: Props) => {
       )}
       {isArchived ? null : <UnassignedNotes sessionId={sessionId} />}
       {isEmpty ? <EmptySessionStart session={session} /> : null}
-      <HeightMotion isOpen={hasNeedsYou || isNowShown} parentGapPx={SPACE_PX.section}>
+      <HeightMotion isOpen={hasHeldNeedsYou || isNowShown} parentGapPx={SPACE_PX.section}>
         <div data-overview-lead="" className={PANE_RHYTHM.stack}>
           <NeedsYouSection
             sessionId={sessionId}
-            cards={moves.needsYou}
+            slots={needsYou.slots}
             questions={looseQuestions}
             permission={permission}
             actionsFor={actionsFor}
             kickerById={kickerById}
+            isMovePrimary={hasNeedsYouAtEntry}
+            hold={hold}
           />
           <NowSection sessionId={sessionId} model={now} />
         </div>
@@ -75,10 +93,11 @@ export const CentralColumn = ({ session }: Props) => {
         sessionId={sessionId}
         cards={moves.next}
         actionsFor={actionsFor}
-        hasFilledMove={!hasNeedsYou}
+        hasFilledMove={hasFilledMove}
         isReading={isReading}
         failedMountIds={failedMountIds}
         onRetryRead={retryMountRead}
+        hold={hold}
       />
       <NextOverflow sessionId={sessionId} cards={placed.loose} actionsFor={actionsFor} />
       {isEmpty || board.board.rows.length === 0 ? null : (

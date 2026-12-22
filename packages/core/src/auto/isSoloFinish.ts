@@ -8,6 +8,7 @@ export type IsSoloFinishParams = {
   readonly generation: number;
   readonly outcome?: string | null;
   readonly result?: unknown;
+  readonly userAt: number;
 };
 
 export const isSoloFinish = ({
@@ -15,12 +16,17 @@ export const isSoloFinish = ({
   generation,
   outcome,
   result,
+  userAt,
 }: IsSoloFinishParams): boolean => {
-  if (runMoveOf({ delegations, generation }) !== 'solo') {
-    return false;
-  }
   const own = delegations.filter((delegation) => delegation.generation === generation);
   const last = own[own.length - 1];
+  const measured =
+    last === undefined || result === undefined
+      ? delegations
+      : delegations.map((delegation) => (delegation === last ? { ...last, result } : delegation));
+  if (runMoveOf({ delegations: measured, generation, userAt }) !== 'solo') {
+    return false;
+  }
   if ((outcome ?? last?.outcome) !== 'completed') {
     return false;
   }

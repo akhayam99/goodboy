@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
-import type { IsoDateTime, SessionId } from '@goodboy/types';
+import { brandId, type IsoDateTime, type SessionId } from '@goodboy/types';
 import type { NudgeEvent } from '@goodboy/db';
 
 const { listNudgeEvents, insertNudgeEvent, deleteNudgeEvent } = vi.hoisted(() => ({
@@ -20,12 +20,20 @@ vi.mock('@goodboy/db', async () =>
 );
 vi.mock('../../../shared/lib/db', () => ({ tauriDatabase: {} }));
 
+import { STORE_IMPORT_TIMEOUT_MS, importStore, type StoryStore } from '../../../store/storyHarness';
 import { recordNextStepOutcome, revertNextStepOutcome, useNextStepOutcomes } from '.';
 
 const sessionId = 'session-1' as SessionId;
 
+let useAppStore: StoryStore;
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
 beforeEach(() => {
   vi.clearAllMocks();
+  useAppStore.setState({ sessionNextStepOutcomes: {}, sessionDismissedNextSteps: {} });
 });
 
 afterEach(cleanup);
@@ -160,6 +168,19 @@ describe('useNextStepOutcomes', () => {
     );
   });
 
+  it('draws a revisit from the store and reads nothing again', () => {
+    useAppStore.setState({
+      sessionNextStepOutcomes: { [sessionId]: [] },
+      sessionDismissedNextSteps: { [sessionId]: new Set(['push-branch:mount-web:4']) },
+    });
+
+    const view = renderHook(() => useNextStepOutcomes({ sessionId }));
+
+    expect(view.result.current.loadedFor).toBe(sessionId);
+    expect(view.result.current.dismissedFingerprints.has('push-branch:mount-web:4')).toBe(true);
+    expect(listNudgeEvents).not.toHaveBeenCalled();
+  });
+
   it('reloads when the session changes', async () => {
     listNudgeEvents.mockResolvedValue([]);
     const view = renderHook(
@@ -253,6 +274,54 @@ describe('recordNextStepOutcome', () => {
     const id = await recordNextStepOutcome({ sessionId, kind: 'open-pr', outcome: 'dismissed' });
 
     expect(id).toBe(insertNudgeEvent.mock.calls[0]?.[1].id);
+  });
+});
+
+describe('a write with no screen open', () => {
+  const at = brandId<IsoDateTime>({ value: '2026-01-01T00:00:00.000Z' });
+  const dismissed = {
+    id: 'ev-1',
+    sessionId,
+    ts: at,
+    kind: 'next:push-branch',
+    contextJson: JSON.stringify({ fingerprint: 'push-branch:mount-web:4' }),
+    outcome: 'dismissed',
+    outcomeTs: at,
+  } satisfies NudgeEvent;
+
+  it('shows a card put away just before the session was left as put away on return', async () => {
+    useAppStore.setState({
+      sessionNextStepOutcomes: { [sessionId]: [] },
+      sessionDismissedNextSteps: { [sessionId]: new Set<string>() },
+    });
+    listNudgeEvents.mockResolvedValue([dismissed]);
+
+    await recordNextStepOutcome({
+      sessionId,
+      kind: 'push-branch',
+      outcome: 'dismissed',
+      fingerprint: 'push-branch:mount-web:4',
+    });
+
+    await waitFor(() =>
+      expect(
+        useAppStore.getState().sessionDismissedNextSteps[sessionId]?.has('push-branch:mount-web:4'),
+      ).toBe(true),
+    );
+  });
+
+  it('brings the card back after the undo', async () => {
+    useAppStore.setState({
+      sessionNextStepOutcomes: { [sessionId]: [] },
+      sessionDismissedNextSteps: { [sessionId]: new Set(['push-branch:mount-web:4']) },
+    });
+    listNudgeEvents.mockResolvedValue([]);
+
+    await revertNextStepOutcome({ sessionId, id: 'ev-1' });
+
+    await waitFor(() =>
+      expect(useAppStore.getState().sessionDismissedNextSteps[sessionId]?.size).toBe(0),
+    );
   });
 });
 

@@ -209,15 +209,25 @@ or worktree, a history rewrite, a push, a pull request) and work that needs
 another model (a heavy plan, a review of a large diff) is handed over. A small
 change is at most 2 known files, about 30 changed lines, no new file, no
 dependency and no protected file. The Lead hands it to one agent (Implementer,
-Docs, Tester or CI fixer) with `"weight":"light"`, at every level: no
+Docs, Tester or CI fixer) alone, at every level: no
 Planner, no Reviewer and no Lead turn after it. The app decides solo from the
-facts (`runMoveOf`): the agent is a light writer with no `publish`, no other
-agent is open or in its batch, and a continued agent (`retryOf`) counts as the
-same agent. An earlier agent stops it unless it settled before this agent
-started, so a second small change in the same conversation ends the run too.
+facts (`runMoveOf`), not from a weight the Lead writes: the agent is a writer
+with no `publish`, no other agent is open or in its batch, and a continued agent
+(`retryOf`) counts as the same agent. Its stored result must also measure small
+(`isSmallChange`): at most 2 files it changed itself and 30 committed lines (none means not measured), no file moved
+outside its job, no remote moved, and no check failed or asked for and not run.
+A result with no measure never ends the run. The run ends only when this
+writer, with its continuations, is the only agent started since the latest user
+message (`readLatestUserAt`, the newest `user` outbox row of the generation),
+and it reads no plan: no plan step (`planRevision`) and no artifact. The Lead
+can also say more follows with `"more":true` on the child. So the first small
+step of a longer job, a writer after an investigator for the same message, and a
+writer the user wrote past all reach the Lead. An agent that settled before the
+latest user message does not count, so a second small change after a new message
+ends the run too.
 Results of another agent that still wait for the Lead stop it as well: the
-Lead hears them first. A Lead that writes `solo`
-changes nothing. A block that puts a Planner or a Reviewer beside a light writer,
+Lead hears them first. A block that puts a Planner or a Reviewer beside a writer
+the Lead weighed `light`,
 or a second Planner beside the first in the same block, starts anyway and the
 Lead is told it was more agents than the work needs (`crew_too_big`,
 `floorRefusalsOf`, [advice](auto/blocks.md#what-the-app-changes)); the floor reads one
@@ -234,7 +244,7 @@ continued agent is ok the run ends. A second not ok, a declared one included,
 is refused `second_not_ok`
 so the Lead asks you (`isSecondNotOk`); a retry from you is never refused. A
 message from the user after it wakes the Lead too. The plan gate for a writer
-only applies to a writer that reads a plan artifact, so a solo light writer
+only applies to a writer that reads a plan artifact, so a solo writer
 never waits for a plan.
 
 A Reviewer is read only, and a review costs about three times the change it

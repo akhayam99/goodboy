@@ -1,4 +1,5 @@
 import { AUTO_BLOCK_TEXT } from '@goodboy/core/auto';
+import { seedEntryReads } from '../seedEntryReads';
 import {
   brandId,
   type Agent,
@@ -936,4 +937,5 @@ export const seedCentralColumn = ({ kind }: SeedParams): void => {
     activeLens: { [SESSION_ID]: null },
     drawer: null,
   });
+  seedEntryReads();
 };

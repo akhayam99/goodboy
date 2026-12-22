@@ -211,11 +211,11 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
     );
   });
 
-  it('a typo or a small change reads as solo at every level', () => {
+  it('a typo or a small change goes to one writer and the app measures the end', () => {
     for (const key of ['typo.3', 'small.3', 'small.4']) {
       const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key }) });
 
-      expect(outcome.move).toBe('solo');
+      expect(outcome.move).toBe('one');
       expect(outcome.agentCount).toBeLessThanOrEqual(1);
       expect(outcome.hasPlan).toBe(false);
     }
@@ -239,7 +239,7 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
       [],
     );
     expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'typo' }).expected, outcome })).toEqual([
-      'the app reads the move as reads, not solo',
+      'the app reads the move as reads, not one or solo',
     ]);
   });
 
@@ -310,7 +310,7 @@ describe('the Lead eval can fail', () => {
     );
   });
 
-  it('flags a standard implementer for a small change', () => {
+  it('passes a standard implementer for a small change, since the app measures the diff', () => {
     const outcome = leadEvalOutcomeOf({
       reply: delegateOf({
         children: [
@@ -325,9 +325,9 @@ describe('the Lead eval can fail', () => {
       }),
     });
 
-    expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'small' }).expected, outcome })).toEqual([
-      'the app reads the move as one, not solo',
-    ]);
+    expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'small' }).expected, outcome })).toEqual(
+      [],
+    );
   });
 
   it('flags a light writer that publishes as not solo', () => {
@@ -373,7 +373,7 @@ describe('the Lead eval can fail', () => {
     const outcome = leadEvalOutcomeOf({ reply: 'I cannot edit files.' });
 
     expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'typo' }).expected, outcome })).toEqual([
-      'the app reads the move as answer, not solo',
+      'the app reads the move as answer, not one or solo',
     ]);
   });
 

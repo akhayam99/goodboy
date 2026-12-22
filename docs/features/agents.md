@@ -329,7 +329,7 @@ Run a plan part by part. An implementer given a plan splits into one subagent pe
 
 A Lead hands work to helpers, writes a plan only for work with parts, and asks you only when your [level of initiative](start.md#initiative) says so. It answers a question from a quick search and sends a scout to read the code, so its own context stays small.
 
-A review you ask for always starts, on the model you name. If that model can't run, the Lead tells you and asks which one to use. A small change goes to one helper with no review, and the Lead doesn't wake up after it. The Lead fixes a typo itself, in up to 3 files and 30 lines. Its chat shows one card with the files, and **Undo edit** takes the change back until you push.
+A review you ask for always starts, on the model you name. If that model can't run, the Lead tells you and asks which one to use. A small change that is your whole request goes to one helper with no review, and the Lead doesn't wake up after it. The Lead fixes a typo itself, in up to 3 files and 30 lines. Its chat shows one card with the files, and **Undo edit** takes the change back until you push.
 
 Work with parts gets a plan with a short approach and its steps, and each helper says which step it works on. The Lead can add, split or drop a step later, and each change is one line in the chat. A change that only drops steps keeps your approval, but an added or split step asks you again.
 
