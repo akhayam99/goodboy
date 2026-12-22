@@ -29,6 +29,8 @@ The sidebar lists the workspace's sessions on every screen. **Pinned** sessions 
 
 Keep the sessions you return to at the top of the sidebar. **Pin session** in the session's action menu, or in **⌘K**, moves the session to the **Pinned** section of the sidebar, which ignores sort and filters. **Unpin session** puts it back. Pinned sessions keep their order on the Board. Right click a row in the sidebar, or press Shift+F10, to open the same menu there.
 
+You can also drag a row. Drop a session on **Pinned** and a line shows where it will sit. Drop a pinned session on the line you want to reorder it, or below the Pinned section to unpin it. While the pointer is over the sidebar, the sidebar takes the drop. Move it out over the page and the drag opens the session beside the current one, as it always did. With the keyboard, press Shift+Return on a row, choose a place with the arrow keys, press Return to drop and Escape to cancel. ⌘Z undoes the drop, and a drop that cannot be saved leaves the row where it was.
+
 ### Open sessions side by side
 
 Drag a session from the sidebar, the Board or a list to the side of the one you are in, and it opens beside it. Up to four sessions fit, as long as each keeps room to read. Press Option and Return in the palette, or Option-click a sidebar row, to open beside without the mouse.
