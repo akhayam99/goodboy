@@ -1,7 +1,7 @@
 import type { SessionId } from '@goodboy/types';
-import { DiffBaseBranchRow } from '../../../diff/components/ChangesPage/DiffBaseBranchRow';
-import type { BranchControls } from '../../hooks/useBranchControls';
-import { RebaseOntoRow } from '../RebaseOntoRow';
+import { DiffBaseBranchRow } from '../../../../diff/components/ChangesPage/DiffBaseBranchRow';
+import type { BranchControls } from '../../../hooks/useBranchControls';
+import { RebaseOntoRow } from '../../RebaseOntoRow';
 
 type Props = {
   readonly sessionId: SessionId;
