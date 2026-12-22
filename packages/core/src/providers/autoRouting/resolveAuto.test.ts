@@ -60,7 +60,7 @@ describe('resolveAuto', () => {
   it('runs Claude roles on the newest Sonnet and keeps the older one for an old CLI', () => {
     expect(
       resolveAuto({ slot: { kind: 'role', id: 'implementer' }, defaultProvider: 'anthropic' }),
-    ).toEqual({ provider: 'anthropic', model: 'sonnet-5.5', effort: 'medium', step: 'curated' });
+    ).toEqual({ provider: 'anthropic', model: 'sonnet-5.6', effort: 'medium', step: 'curated' });
     expect(
       resolveAuto({
         slot: { kind: 'role', id: 'implementer' },
@@ -255,7 +255,7 @@ describe('resolveAuto', () => {
       resolveAuto({
         slot: { kind: 'role', id: 'implementer' },
         defaultProvider: 'anthropic',
-        hidden: { anthropic: ['sonnet-5.5'] },
+        hidden: { anthropic: ['sonnet-5.6', 'sonnet-5.5'] },
       }),
     ).toEqual({
       provider: 'anthropic',

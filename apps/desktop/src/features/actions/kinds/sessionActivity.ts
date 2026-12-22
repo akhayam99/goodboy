@@ -9,6 +9,7 @@ export const SESSION_OPEN_ACTIVITY: ActionDefinition<SessionFacts> = {
   label: NAMES.openActivity,
   icon: CONCEPT_ICONS.timeline,
   group: 'open',
+  placement: 'palette',
   when: () => true,
   run: ({ facts, env }) => {
     const state = env.getState();

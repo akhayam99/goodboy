@@ -68,8 +68,14 @@ read in the code, then delete the row.
 A new row uses the columns State, Old shape, New shape written since and Old
 shape read until (excluded).
 
-| State | Old shape | New shape written since | Old shape read until (excluded) |
-| ----- | --------- | ----------------------- | ------------------------------- |
+| State                             | Old shape                                   | New shape written since                                            | Old shape read until (excluded) |
+| --------------------------------- | ------------------------------------------- | ------------------------------------------------------------------ | ------------------------------- |
+| Dock layout of a workspace window | One row per session in `session_dock_grids` | 0.65.0: one value `shell.dock` per workspace in `workspace_values` | 0.67.0                          |
+
+The dock of a window takes the shape of the newest saved session row of its workspace on its first
+launch (`readWindowDock`), writes it as `shell.dock` and never reads the rows again. The rows stay in
+the database, so an older build still finds them. `windowDockReload.sqlite.test.ts` boots from an old
+row and finds the same layout in the new value.
 
 Gone already, listed because their rows or keys stay behind:
 

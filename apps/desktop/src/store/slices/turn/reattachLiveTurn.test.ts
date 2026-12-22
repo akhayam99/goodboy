@@ -56,6 +56,7 @@ vi.mock('../project-mounts/selectors', () => ({ selectWritableMounts: vi.fn(() =
 
 import { selectWritableMounts } from '../project-mounts/selectors';
 import { reattachLiveTurn } from './reattachLiveTurn';
+import { cancelledRunIds } from '../sessions/sessionMutators';
 import { isTurnSettling } from './turnSettled';
 
 const RUN_ID = 'run-1' as ProviderRunId;
@@ -138,6 +139,23 @@ describe('reattachLiveTurn', () => {
     });
     expect(h.completeResolvedAgent).not.toHaveBeenCalled();
     expect(store.maybeAutoAdvanceWorkflow).not.toHaveBeenCalled();
+  });
+
+  it('stores a user stop as a cancelled run', async () => {
+    cancelledRunIds.add(RUN_ID);
+    const store = buildStore();
+
+    await reattachLiveTurn({
+      set: store.set,
+      get: store.get,
+      runId: RUN_ID,
+      cursor: { seq: 4, index: 0, owner: OWNER },
+    });
+
+    expect(h.updateProviderRunStatus).toHaveBeenCalledWith({}, RUN_ID, {
+      kind: 'cancelled',
+      finishedAt: expect.any(String),
+    });
   });
 
   it('does not leave the turn marked active when setup throws before the stream starts', async () => {

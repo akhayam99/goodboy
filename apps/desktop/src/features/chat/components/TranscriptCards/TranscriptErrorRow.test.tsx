@@ -9,7 +9,14 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { brandId, type AgentId, type ProviderRunId, type SessionId } from '@goodboy/types';
+import {
+  brandId,
+  type AgentId,
+  type ProjectId,
+  type ProviderRunId,
+  type SessionId,
+} from '@goodboy/types';
+import { aMountView } from '../../../session/testing/aMountView';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -281,5 +288,61 @@ describe('an older failure kept as one quiet line', () => {
       sessionId: SESSION,
       payload: { agentId: AGENT, toolUseId: 'toolu-harborline-3' },
     });
+  });
+});
+
+describe('the missing folder line', () => {
+  const view = aMountView({
+    key: 'ledger-core',
+    sessionId: SESSION,
+    projectId: brandId<ProjectId>({ value: 'project-ledger-core' }),
+    projectName: 'ledger-core',
+    branch: 'main',
+  });
+  const MOUNT = view.id;
+  const attachMount = vi.fn(async () => view);
+
+  const seedMount = ({ diskState }: { readonly diskState: 'missing' | 'present' }) =>
+    useAppStore.setState({
+      attachMount,
+      sessionMounts: {
+        [SESSION]: [{ ...view, diskState }],
+      },
+    });
+
+  it('offers the mount action Reopen while the folder is gone, and reopens that mount', () => {
+    attachMount.mockClear();
+    seedMount({ diskState: 'missing' });
+    render(
+      <TranscriptErrorRow
+        message="The folder of ledger-core is gone. Reopen it, then retry."
+        runId={RUN}
+        sessionId={SESSION}
+        agentId={AGENT}
+        mountId={MOUNT}
+        onRetry={() => undefined}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reopen' }));
+
+    expect(attachMount).toHaveBeenCalledExactlyOnceWith({ sessionId: SESSION, mountId: MOUNT });
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeNull();
+  });
+
+  it('offers no Reopen once the folder is back', () => {
+    seedMount({ diskState: 'present' });
+    render(
+      <TranscriptErrorRow
+        message="The folder of ledger-core is gone. Reopen it, then retry."
+        runId={RUN}
+        sessionId={SESSION}
+        agentId={AGENT}
+        mountId={MOUNT}
+        onRetry={() => undefined}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Reopen' })).toBeNull();
   });
 });

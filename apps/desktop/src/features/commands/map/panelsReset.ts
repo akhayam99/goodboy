@@ -29,7 +29,7 @@ export const PANELS_RESET: AnyVoiceCommand = commandFromStoreWrite<ResetArgs>({
     run: async ({ args }) => {
       const sessionId = args.session ?? null;
       try {
-        await resetShellLayout({ sessionId });
+        await resetShellLayout();
       } catch {
         return { isOk: false, reason: "Couldn't reset the panels." };
       }

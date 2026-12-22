@@ -5,7 +5,7 @@ import { captureWindowLocation } from '../../../../store/slices/navigation/captu
 import { savedLocationOf } from '../../../../store/slices/navigation/savedLocationOf';
 import { currentWindowLabel, onWindowClose } from '../../window';
 import { forgetWindowLayout, saveWindowLayout } from '../../windowLayout';
-import { useSessionDockGrid } from '../useSessionDockGrid';
+import { useWindowDockGrid } from '../useWindowDockGrid';
 
 const WINDOW_LAYOUT_SAVE_DELAY_MS = 500;
 
@@ -53,7 +53,7 @@ const persist = async ({
 
 export const useWindowLayout = (): void => {
   const isHydrated = useAppStore((state) => state.hydrated);
-  useSessionDockGrid();
+  useWindowDockGrid();
 
   useEffect(() => {
     if (!isHydrated) {

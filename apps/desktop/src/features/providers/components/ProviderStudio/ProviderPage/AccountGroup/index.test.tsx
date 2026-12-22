@@ -89,12 +89,12 @@ afterEach(cleanup);
 
 describe('AccountGroup CLI row', () => {
   it('leaves the CLI label and version out of the account group', () => {
-    seedClaude({ version: '2.1.321' });
+    seedClaude({ version: '2.1.354' });
     renderAccount();
 
     const account = within(screen.getByRole('region', { name: 'Account' }));
     expect(account.queryByText('Claude CLI')).toBeNull();
-    expect(account.queryByText('2.1.321')).toBeNull();
+    expect(account.queryByText('2.1.354')).toBeNull();
     expect(screen.queryByText(/need a newer/)).toBeNull();
   });
 
@@ -103,7 +103,7 @@ describe('AccountGroup CLI row', () => {
 
     const account = screen.getByRole('region', { name: 'Account' });
     const notice = screen.getByText(
-      'Fable 5.2, Fable 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5 need a newer Claude CLI',
+      'Fable 5.2, Fable 5.1, Opus 5.6, Opus 5.5, Sonnet 5.6, Sonnet 5.5 and Haiku 5.5 need a newer Claude CLI',
     );
     expect(account.contains(notice)).toBe(false);
     expect(

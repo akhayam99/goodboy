@@ -28,6 +28,7 @@ import {
 } from '../../../__tests__/helpers/actionFixtures';
 import type { AgentKind } from '../agent-kind';
 import { AgentHeaderActions } from './AgentHeaderActions';
+import { agentHeaderOmitOf } from './AgentDetailPane/agentHeaderOmitOf';
 
 const KINDS: ReadonlyArray<AgentKind> = [
   'generic',
@@ -167,7 +168,14 @@ describe('AgentHeaderActions', () => {
       const agent = agentFixture({ status, kind, name: 'Harborline' });
       seedActionState({ useAppStore, seed: { agents: [agent], mounts: [mountFixture()] } });
       useAppStore.setState({ agentKindOverride: { [agent.id]: kind } });
-      render(<AgentHeaderActions agent={agent} sessionId={SESSION} hasStateButton={false} />);
+      render(
+        <AgentHeaderActions
+          agent={agent}
+          sessionId={SESSION}
+          hasStateButton={false}
+          omit={agentHeaderOmitOf()}
+        />,
+      );
       fireEvent.click(screen.getByRole('button', { name: 'More agent actions' }));
       const labels = screen
         .getAllByRole('menuitem')
@@ -182,7 +190,7 @@ describe('AgentHeaderActions', () => {
     }
   });
 
-  it('keeps Close on an open agent and Reopen on a closed one, never both', () => {
+  it('keeps Close and Reopen out of the menu, the palette holds them', () => {
     const open = agentFixture({ status: 'failed', name: 'Harborline' });
     const closed = agentFixture({
       status: 'failed',
@@ -191,7 +199,14 @@ describe('AgentHeaderActions', () => {
     });
     const labelsOf = (agent: Agent) => {
       seedActionState({ useAppStore, seed: { agents: [agent], mounts: [mountFixture()] } });
-      render(<AgentHeaderActions agent={agent} sessionId={SESSION} hasStateButton={false} />);
+      render(
+        <AgentHeaderActions
+          agent={agent}
+          sessionId={SESSION}
+          hasStateButton={false}
+          omit={agentHeaderOmitOf()}
+        />,
+      );
       fireEvent.click(screen.getByRole('button', { name: 'More agent actions' }));
       const labels = screen
         .getAllByRole('menuitem')
@@ -202,11 +217,12 @@ describe('AgentHeaderActions', () => {
     const openLabels = labelsOf(open);
     const closedLabels = labelsOf(closed);
 
-    expect(openLabels).toContain('Close');
-    expect(openLabels).not.toContain('Reopen');
-    expect(closedLabels).toContain('Reopen');
-    expect(closedLabels).not.toContain('Close');
-    expect(closedLabels.length).toBeLessThanOrEqual(5);
+    for (const labels of [openLabels, closedLabels]) {
+      expect(labels).toContain('Rename');
+      expect(labels).not.toContain('Close');
+      expect(labels).not.toContain('Reopen');
+      expect(labels.length).toBeLessThanOrEqual(5);
+    }
   });
 
   it.each(['plain', 'adopted', 'autoRoot'] as const)(
@@ -253,15 +269,22 @@ describe('AgentHeaderActions', () => {
           ],
         },
       });
-      render(<AgentHeaderActions agent={agent} sessionId={SESSION} hasStateButton={false} />);
+      render(
+        <AgentHeaderActions
+          agent={agent}
+          sessionId={SESSION}
+          hasStateButton={false}
+          omit={agentHeaderOmitOf()}
+        />,
+      );
       fireEvent.click(screen.getByRole('button', { name: 'More agent actions' }));
       const labels = screen
         .getAllByRole('menuitem')
         .map((item) => item.getAttribute('data-menu-label'));
       const expected = {
-        plain: ['Rename', 'Send to Lead, read only', 'Delete agent'],
-        adopted: ['Rename', 'Take over from the Lead', 'Delete agent'],
-        autoRoot: ['Rename', 'Mark finished', 'Delete agent'],
+        plain: ['Rename', 'Delete agent'],
+        adopted: ['Rename', 'Delete agent'],
+        autoRoot: ['Rename', 'Delete agent'],
       } as const;
       expect(labels).toEqual(expected[state]);
     },

@@ -134,6 +134,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     plan: accountPlanOf({ state: get(), providerId: provider }),
     streamFailure: null,
     failureReason: null,
+    isCopyMissing: false,
     providerFailure: null,
     turnWasCancelled: false,
     filesTouchedThisTurn: new Set<string>(),

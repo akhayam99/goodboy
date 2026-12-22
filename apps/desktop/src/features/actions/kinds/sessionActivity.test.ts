@@ -21,7 +21,6 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../store/storyHarness';
-import { sessionMenuOf } from '../../../app/components/SessionActions/sessionMenuOf';
 import { resolveActions } from '../resolveActions';
 import type { ActionEnv } from '../types';
 import { SESSION_KIND } from './session';
@@ -57,7 +56,7 @@ const factsNow = () => {
 };
 
 describe('Open activity', () => {
-  it('reads Open activity in the palette and sits in the Open submenu of the card menu', () => {
+  it('reads Open activity in the palette and stays out of every session menu', () => {
     const actions = resolveActions({
       definitions: SESSION_KIND.actions,
       facts: factsNow(),
@@ -66,14 +65,7 @@ describe('Open activity', () => {
     const open = actions.find((action) => action.id === OPEN_ACTIVITY);
 
     expect(open?.label).toBe('Open activity');
-    expect(SESSION_KIND.actions.find((action) => action.id === OPEN_ACTIVITY)?.submenu).toBe(
-      'open',
-    );
-  });
-
-  it('stays out of the session ⋯', () => {
-    expect(sessionMenuOf({ isArchived: false })).not.toContain(OPEN_ACTIVITY);
-    expect(sessionMenuOf({ isArchived: true })).not.toContain(OPEN_ACTIVITY);
+    expect(open?.placement).toBe('palette');
   });
 
   it('opens the Activity page of the session it was asked from', async () => {

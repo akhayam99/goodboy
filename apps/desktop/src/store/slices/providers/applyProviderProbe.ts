@@ -6,6 +6,7 @@ import {
   type ProviderStatuses,
 } from '../../../features/providers/providers';
 import type { AppStore } from '../../store';
+import { accountPlanOf } from './accountPlanOf';
 import { clearStaleConnect } from './clearStaleConnect';
 import { logProviderStanding } from './logProviderStanding';
 import { overlayProviderHealth } from './overlayProviderHealth';
@@ -99,6 +100,19 @@ export const applyProviderProbe = ({
     }),
     providerConnect: clearStaleConnect({ connect: state.providerConnect, authResults }),
   });
+  for (const id of PROVIDER_IDS) {
+    const plan = accountPlanOf({ state: get(), providerId: id });
+    const isStale =
+      plan !== null &&
+      (get().unavailableModels ?? []).some(
+        (entry) => entry.providerId === id && entry.plan !== null && entry.plan !== plan,
+      );
+    if (isStale) {
+      void get()
+        .clearModelsOfOtherPlan({ providerId: id, plan })
+        .catch((error: unknown) => console.warn('clearing refused models failed', error));
+    }
+  }
   for (const { providerId, event } of logged) {
     logProviderStanding({ providerId, event });
   }

@@ -49,7 +49,7 @@ export const LeadHeadTail = ({ session, agent, view, stop, runView, onDeleted }:
         agent={agent}
         sessionId={session.id}
         hasStateButton={false}
-        omit={agentHeaderOmitOf({ isAutoRoot: true })}
+        omit={agentHeaderOmitOf()}
         menuLead={<LeadReplyLength session={session} agent={agent} />}
         onDeleted={onDeleted}
       />

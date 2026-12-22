@@ -24,6 +24,7 @@ import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
 import { NOT_BLOCKED } from './notBlocked';
 import type { TurnContext } from './turnContext';
 import { enqueueLearnings } from './learningQueue';
+import { resolveFailureCauseOf } from './ownFailure/resolveFailureCauseOf';
 import { activePlanOf } from './activePlanOf';
 import { unchangedPlanNote } from './unchangedPlanNote';
 import { WORK_KEPT } from '../notifications/errorRecovery';
@@ -56,6 +57,7 @@ export const settleTurn = async ({ set, get, ctx }: Params) => {
     assistantText,
     lastError,
     failureReason,
+    isCopyMissing,
     providerFailure,
     turnWasCancelled,
     filesTouchedThisTurn,
@@ -271,7 +273,7 @@ export const settleTurn = async ({ set, get, ctx }: Params) => {
       attemptId: resolveAttemptId,
       phase: turnWasCancelled ? 'cancelled' : 'failed',
       error: lastError === null ? null : formatError(lastError),
-      failureCause: 'provider_error',
+      failureCause: resolveFailureCauseOf({ failureReason, isCopyMissing }),
     });
   }
   ctx.input.onSettled?.({

@@ -12,6 +12,8 @@ const FAILURE_CAUSE_SENTENCE: Readonly<Record<ResolveFailureCause, string>> = {
   capture_failed: "The fix couldn't be saved from its copy of the branch",
   no_result: 'The agent ended without a result for this comment',
   needs_a_run: 'The fix agent stopped: this is bigger than one change',
+  app_error: 'The app hit an internal error and stopped this run',
+  copy_missing: 'The working copy of this fix is gone',
 };
 
 const UNRECORDED_CAUSE_SENTENCE = 'No reason was recorded';

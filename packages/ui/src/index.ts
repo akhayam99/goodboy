@@ -35,6 +35,7 @@ export { dockStageZonesOf } from './dockStageZonesOf';
 export { createDockDragStore } from './dockDragStore';
 export { DockDropGhost } from './components/DockDropGhost';
 export { dockFitProbe } from './dockFitProbe';
+export { dockFloatProbe, type DockFloatCell, type DockFloatParams } from './dockFloatProbe';
 export { useDockGrip } from './useDockGrip';
 export { ShellRailContext } from './shellRailContext';
 export { UnderHeadContext } from './underHeadContext';

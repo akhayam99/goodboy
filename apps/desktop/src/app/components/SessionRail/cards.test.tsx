@@ -438,7 +438,7 @@ describe('the session rail top row and its menu', () => {
     expect(labels.some((label) => label.startsWith('Delete'))).toBe(true);
   });
 
-  it('holds five rows at most: Pin, Link work, Copy, Archive and Delete', () => {
+  it('holds the one session list: Rename, Pin, Archive and Delete, five rows at most', () => {
     seed();
     mountColumn();
 
@@ -448,12 +448,10 @@ describe('the session rail top row and its menu', () => {
     expect(labels.length).toBeLessThanOrEqual(5);
     expect(labels.length).toBeGreaterThan(0);
     for (const label of labels) {
-      expect(label).toMatch(/^(Pin session|Unpin session|Link work|Copy|Archive|Delete)/);
+      expect(label).toMatch(/^(Rename|Pin session|Unpin session|Stop|Open beside|Archive|Delete)/);
     }
     expect(
-      labels.some((label) =>
-        /^(Set limit|Stops|Stop running|Rename|Ask about|Refresh)/.test(label),
-      ),
+      labels.some((label) => /^(Link work|Copy|Set limit|Ask about|Refresh)/.test(label)),
     ).toBe(false);
   });
 

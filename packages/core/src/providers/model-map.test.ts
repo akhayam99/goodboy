@@ -80,8 +80,8 @@ describe('resolveModelForProvider', () => {
   });
 
   it('remaps a legacy id to the target provider equivalent when the key exists', () => {
-    expect(resolveModelForProvider({ provider: 'cursor', modelId: 'gpt-5.4-mini' })).toBe(
-      'gpt-5.6-luna',
+    expect(resolveModelForProvider({ provider: 'codex', modelId: 'gpt-5.4-mini' })).toBe(
+      'gpt-6-luna',
     );
   });
 

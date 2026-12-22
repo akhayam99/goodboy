@@ -243,7 +243,7 @@ const mixedClusters: ReadonlyArray<ImplementationCluster> = [
     title: 'heavy rewrite',
     instructions: 'rewrite the resolver',
     routingProposal: {
-      pick: { provider: 'anthropic', model: 'opus-5.5', effort: 'high' },
+      pick: { provider: 'anthropic', model: 'opus-5.6', effort: 'high' },
       reason: 'A resolver rewrite touches the precedence contract.',
       source: 'agent',
       profile: { taskType: 'implementation', difficulty: 'heavy', basis: 'agent' },
@@ -266,7 +266,7 @@ const storedClusters: ReadonlyArray<ImplementationCluster> = [
     title: 'heavy rewrite',
     instructions: 'rewrite the resolver',
     routingProposal: {
-      pick: { provider: 'anthropic', model: 'opus-5.5', effort: 'high' },
+      pick: { provider: 'anthropic', model: 'opus-5.6', effort: 'high' },
       reason: 'A resolver rewrite touches the precedence contract.',
       source: 'agent',
       profile: { taskType: 'implementation', difficulty: 'heavy', basis: 'agent' },
@@ -540,11 +540,11 @@ describe('fanOutClusters', () => {
   it('a container pin does not cascade onto its cluster children', async () => {
     const c = container({
       providerOverride: 'anthropic',
-      modelOverride: 'opus-5.5',
+      modelOverride: 'opus-5.6',
       effort: 'high',
       routingLock: {
         version: 1,
-        pick: { provider: 'anthropic', model: 'opus-5.5', effort: 'high' },
+        pick: { provider: 'anthropic', model: 'opus-5.6', effort: 'high' },
         origin: 'user',
       },
     });
@@ -557,7 +557,7 @@ describe('fanOutClusters', () => {
 
     expect(hoisted.insertArgs).toHaveLength(2);
     for (const args of hoisted.insertArgs) {
-      expect(args.modelOverride).not.toBe('opus-5.5');
+      expect(args.modelOverride).not.toBe('opus-5.6');
       expect(args.routingLock).toBeUndefined();
     }
   });
@@ -573,7 +573,7 @@ describe('fanOutClusters', () => {
 
     expect(hoisted.insertArgs).toHaveLength(2);
     expect(hoisted.insertArgs[0]?.modelOverride).toBe('haiku-5.5');
-    expect(hoisted.insertArgs[1]?.modelOverride).toBe('opus-5.5');
+    expect(hoisted.insertArgs[1]?.modelOverride).toBe('opus-5.6');
     expect(hoisted.insertArgs[0]?.modelOverride).not.toBe(hoisted.insertArgs[1]?.modelOverride);
     const firstDecision = hoisted.insertArgs[0]?.routingDecision as {
       readonly selected: { readonly model: string };

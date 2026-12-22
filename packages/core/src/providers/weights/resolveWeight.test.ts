@@ -20,6 +20,7 @@ const SCOUT = needOf({ role: 'scout' });
 
 const NO_HEAVY_CLAUDE = {
   anthropic: [
+    'opus-5.6',
     'opus-5.5',
     'opus-5',
     'opus-4.8',
@@ -41,7 +42,7 @@ describe('resolveWeight', () => {
     expect(resolved).toMatchObject({
       kind: 'picked',
       provider: 'anthropic',
-      model: 'opus-5.5',
+      model: 'opus-5.6',
       weight: 'heavy',
       effort: 'high',
     });
@@ -64,7 +65,7 @@ describe('resolveWeight', () => {
   it('picks a standard and a light model of the same provider by weight', () => {
     const inputs = candidateInputsOf({ on: ['anthropic'] });
     expect(resolveWeight({ inputs, need: IMPLEMENTER, weight: 'standard' })).toMatchObject({
-      model: 'sonnet-5.5',
+      model: 'sonnet-5.6',
       effort: 'medium',
     });
     expect(resolveWeight({ inputs, need: IMPLEMENTER, weight: 'light' })).toMatchObject({
@@ -99,7 +100,7 @@ describe('resolveWeight', () => {
     });
     expect(resolved).toMatchObject({
       kind: 'picked',
-      model: 'sonnet-5.5',
+      model: 'sonnet-5.6',
       effort: 'high',
       effortAsked: 'high',
       isEffortClamped: false,
@@ -165,7 +166,13 @@ describe('resolveWeight', () => {
       inputs: candidateInputsOf({
         on: ['anthropic'],
         hidden: {
-          anthropic: [...NO_HEAVY_CLAUDE.anthropic, 'sonnet-5.5', 'sonnet-5', 'sonnet-4.6'],
+          anthropic: [
+            ...NO_HEAVY_CLAUDE.anthropic,
+            'sonnet-5.6',
+            'sonnet-5.5',
+            'sonnet-5',
+            'sonnet-4.6',
+          ],
         },
       }),
       need: IMPLEMENTER,
@@ -177,11 +184,13 @@ describe('resolveWeight', () => {
   it('keeps a thinker-only model for the roles that think, after the Opus', () => {
     const inputs = candidateInputsOf({ on: ['anthropic'] });
     expect(resolveWeight({ inputs, need: INVESTIGATOR, weight: 'heavy' })).toMatchObject({
-      model: 'opus-5.5',
+      model: 'opus-5.6',
     });
     const noOpus = candidateInputsOf({
       on: ['anthropic'],
-      hidden: { anthropic: ['opus-5.5', 'opus-5', 'opus-4.8', 'opus-4.7', 'opus-4.6'] },
+      hidden: {
+        anthropic: ['opus-5.6', 'opus-5.5', 'opus-5', 'opus-4.8', 'opus-4.7', 'opus-4.6'],
+      },
     });
     expect(resolveWeight({ inputs: noOpus, need: INVESTIGATOR, weight: 'heavy' })).toMatchObject({
       kind: 'picked',
@@ -201,7 +210,7 @@ describe('resolveWeight', () => {
       need: IMPLEMENTER,
       weight: 'heavy',
     });
-    expect(resolved).toMatchObject({ kind: 'picked', provider: 'anthropic', model: 'opus-5.5' });
+    expect(resolved).toMatchObject({ kind: 'picked', provider: 'anthropic', model: 'opus-5.6' });
     expect(resolved.list.isPinned).toBe(false);
   });
 
@@ -209,11 +218,11 @@ describe('resolveWeight', () => {
     const inputs = candidateInputsOf({
       on: ['anthropic'],
       hidden: { anthropic: NO_HEAVY_CLAUDE.anthropic },
-      modelWeights: { 'anthropic:sonnet-5.5': 'heavy' },
+      modelWeights: { 'anthropic:sonnet-5.6': 'heavy' },
     });
     expect(resolveWeight({ inputs, need: IMPLEMENTER, weight: 'heavy' })).toMatchObject({
       kind: 'picked',
-      model: 'sonnet-5.5',
+      model: 'sonnet-5.6',
     });
   });
 
@@ -226,7 +235,7 @@ describe('resolveWeight', () => {
     expect(
       resolved.list.rows.map((row) => [row.provider, row.model, row.rung, row.isLighter]),
     ).toEqual([
-      ['anthropic', 'sonnet-5.5', null, false],
+      ['anthropic', 'sonnet-5.6', null, false],
       ['codex', 'gpt-6.2-sol', null, false],
     ]);
   });
@@ -242,7 +251,7 @@ describe('rankedWeightModels', () => {
       canUseThinker: true,
       context,
     }).map((model) => model.key);
-    expect(keys).toEqual(['opus-5.5', 'fable-5.2']);
+    expect(keys).toEqual(['opus-5.6', 'fable-5.2']);
   });
 
   it('leaves the thinker-only model out for a role that writes', () => {
@@ -252,7 +261,7 @@ describe('rankedWeightModels', () => {
       canUseThinker: false,
       context,
     }).map((model) => model.key);
-    expect(keys).toEqual(['opus-5.5']);
+    expect(keys).toEqual(['opus-5.6']);
   });
 
   it('turns an older version on from the fold, and treats it like any other model', () => {
@@ -262,7 +271,7 @@ describe('rankedWeightModels', () => {
       canUseThinker: false,
       context: { ...context, hidden: { anthropic: ['fable-5.2'] } },
     }).map((model) => model.key);
-    expect(keys).toEqual(['opus-5.5', 'opus-5', 'opus-4.8', 'opus-4.7', 'opus-4.6']);
+    expect(keys).toEqual(['opus-5.6', 'opus-5.5', 'opus-5', 'opus-4.8', 'opus-4.7', 'opus-4.6']);
   });
 
   it('puts each variant of a line in its own weight', () => {

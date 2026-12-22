@@ -199,7 +199,8 @@ an `adjustment` word an older build reads, so a stored decision stays a patch.
   Settings plus the ones this account refused or does not list
   ([models-and-effort.md](models-and-effort.md#models-an-account-cannot-use)).
   `noAccess` carries the account's set alone (`selectNoAccessModels`), so a
-  provider left with no model only because of it reads `no-access`, not hidden
+  provider left with no model only because of it reads `no-access`, not hidden.
+  The turn fallback skips those models even for a role choice the app made
 - Every routing read takes `selectBlockedModels`; `blocked-models-imports.test.ts`
   fails on another import of `selectHiddenModels`
 

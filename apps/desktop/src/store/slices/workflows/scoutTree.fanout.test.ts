@@ -638,7 +638,7 @@ const mixedSplitText = [
       area: 'auth',
       query: 'map the session guards',
       provider: 'anthropic',
-      model: 'opus-5.5',
+      model: 'opus-5.6',
       effort: 'high',
       taskType: 'exploration',
       difficulty: 'heavy',
@@ -838,9 +838,9 @@ describe('scout child routing lifecycle', () => {
       {
         agentId: 'child-1',
         provider: 'anthropic',
-        model: 'opus-5.5',
+        model: 'opus-5.6',
         effort: 'high',
-        args: ['--model', 'claude-opus-5-5', '--effort', 'high'],
+        args: ['--model', 'claude-opus-5-6', '--effort', 'high'],
       },
       {
         agentId: 'child-2',
@@ -919,7 +919,7 @@ describe('per-child fan-out routing', () => {
     await advanceScoutTree(set, get)(SID, root.id, mixedSplitText);
 
     expect(hoisted.insertArgs).toHaveLength(2);
-    expect(hoisted.insertArgs[0]?.modelOverride).toBe('opus-5.5');
+    expect(hoisted.insertArgs[0]?.modelOverride).toBe('opus-5.6');
     expect(hoisted.insertArgs[1]?.modelOverride).toBe('haiku-5.5');
     const first = hoisted.insertArgs[0]?.routingDecision as {
       readonly selected: { readonly provider: string; readonly model: string };
@@ -937,7 +937,7 @@ describe('per-child fan-out routing', () => {
     await advanceScoutTree(set, get)(SID, mid.id, mixedSplitText);
 
     expect(hoisted.insertArgs).toHaveLength(2);
-    expect(hoisted.insertArgs[0]?.modelOverride).toBe('opus-5.5');
+    expect(hoisted.insertArgs[0]?.modelOverride).toBe('opus-5.6');
     expect(hoisted.insertArgs[1]?.modelOverride).toBe('haiku-5.5');
 
     const leaf = scoutAgent({ id: 'leaf' as AgentId, parentAgentId: 'mid' as AgentId });

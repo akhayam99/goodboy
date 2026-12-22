@@ -20,8 +20,12 @@ export const openDockCard = async ({ tool, target }: DropParams): Promise<boolea
     focusShellPanel({ key: tool.kind });
     return true;
   }
+  const workspaceId = useAppStore.getState().currentWorkspaceId;
+  if (workspaceId === null) {
+    return false;
+  }
   return useAppStore.getState().openDockTool({
-    sessionId: tool.sessionId,
+    workspaceId,
     request: {
       kind: 'pull-request',
       sessionId: tool.sessionId,

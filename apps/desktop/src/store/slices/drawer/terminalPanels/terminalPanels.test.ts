@@ -55,12 +55,12 @@ type SplitParams = {
 };
 
 const split = ({ shellId, side = 'right' }: SplitParams) =>
-  store.getState().splitTerminalShell({ workspaceId: WORKSPACE, sessionId: null, shellId, side });
+  store.getState().splitTerminalShell({ workspaceId: WORKSPACE, shellId, side });
 
 describe('a Terminal can have up to three panels', () => {
   beforeEach(async () => {
     await resetStoryStore();
-    dockGridOwner.take({ sessionId: null });
+    dockGridOwner.take({ workspaceId: WORKSPACE });
     store.getState().openDrawer(TERMINAL);
   });
 
@@ -99,9 +99,7 @@ describe('a Terminal can have up to three panels', () => {
   it('reuses the lowest free key after a panel closed', async () => {
     await split({ shellId: TEST });
     await split({ shellId: LOGS });
-    await store
-      .getState()
-      .closeTerminalPanel({ workspaceId: WORKSPACE, sessionId: null, panelKey: 'terminal:2' });
+    await store.getState().closeTerminalPanel({ workspaceId: WORKSPACE, panelKey: 'terminal:2' });
     await split({ shellId: NEW });
 
     expect(view().map((panel) => panel.key)).toEqual(['terminal', 'terminal:2', 'terminal:3']);
@@ -121,7 +119,6 @@ describe('a Terminal can have up to three panels', () => {
 
     const isJoined = await store.getState().joinTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: null,
       shellId: TEST,
       panelKey: 'terminal',
       index: 0,
@@ -136,7 +133,6 @@ describe('a Terminal can have up to three panels', () => {
     await split({ shellId: LOGS });
     await store.getState().joinTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: null,
       shellId: LOGS,
       panelKey: 'terminal:2',
       index: 0,
@@ -153,7 +149,6 @@ describe('a Terminal can have up to three panels', () => {
 
     const isJoined = await store.getState().joinTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: null,
       shellId: DEV,
       panelKey: 'terminal:3',
       index: 0,
@@ -166,9 +161,7 @@ describe('a Terminal can have up to three panels', () => {
   it('moves the shells of a closed panel to the oldest one and kills none', async () => {
     await split({ shellId: TEST });
     await split({ shellId: LOGS });
-    await store
-      .getState()
-      .closeTerminalPanel({ workspaceId: WORKSPACE, sessionId: null, panelKey: 'terminal:2' });
+    await store.getState().closeTerminalPanel({ workspaceId: WORKSPACE, panelKey: 'terminal:2' });
 
     expect(view()).toEqual([
       { key: 'terminal', shells: [TEST], side: null },
@@ -196,15 +189,12 @@ describe('a Terminal can have up to three panels', () => {
     expect(view().map((panel) => panel.key)).toEqual(['terminal', 'terminal:2']);
   });
 
-  it('changes nothing when the session belongs to another workspace', async () => {
-    const session = aSession({ workspaceId: OTHER_WORKSPACE });
-    store.setState({ sessions: [session] });
-    dockGridOwner.take({ sessionId: session.id });
+  it('changes nothing when the window left the workspace', async () => {
+    dockGridOwner.take({ workspaceId: OTHER_WORKSPACE });
     const before = grid();
 
     const isSplit = await store.getState().splitTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: session.id,
       shellId: TEST,
       side: 'right',
     });
@@ -227,7 +217,6 @@ describe('a Terminal can have up to three panels', () => {
     const afterSplit = grid();
     await store.getState().joinTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: null,
       shellId: TEST,
       panelKey: 'terminal',
       index: 0,
@@ -242,9 +231,7 @@ describe('a Terminal can have up to three panels', () => {
     await split({ shellId: TEST });
     store.setState({ drawerGrid: { ...grid(), stage: { keys: ['terminal:2'] } } });
 
-    await store
-      .getState()
-      .closeTerminalPanel({ workspaceId: WORKSPACE, sessionId: null, panelKey: 'terminal:2' });
+    await store.getState().closeTerminalPanel({ workspaceId: WORKSPACE, panelKey: 'terminal:2' });
 
     expect(grid().stage).toBeUndefined();
   });
@@ -255,7 +242,6 @@ describe('a Terminal can have up to three panels', () => {
 
     await store.getState().joinTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: null,
       shellId: TEST,
       panelKey: 'terminal',
       index: 0,

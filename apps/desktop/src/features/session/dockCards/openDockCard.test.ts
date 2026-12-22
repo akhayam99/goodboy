@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 
 import { brandId } from '@goodboy/types';
-import { saveSessionDockGrid } from '@goodboy/db';
+import { setWorkspaceValue } from '@goodboy/db';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MountId, SessionId } from '@goodboy/types';
+import type { MountId, SessionId, WorkspaceId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import { importStore, resetStoryStore, type StoryStore } from '../../../store/storyHarness';
 import { dockGridOwner } from '../../../store/slices/drawer/dockGridWrites';
@@ -21,7 +21,8 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
-const OTHER_ID = brandId<SessionId>({ value: 'session-northwind' });
+const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
+const OTHER_WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-northwind' });
 const MOUNT_ID = brandId<MountId>({ value: 'mount-ledger-core' });
 const TOOL = { kind: 'pull-request', sessionId: SESSION_ID, mountId: MOUNT_ID } as const;
 const TARGET = { at: 'beside', key: 'browser', side: 'after' } as const;
@@ -41,8 +42,12 @@ const gridKinds = () =>
 describe('a branch dropped into the dock', () => {
   beforeEach(async () => {
     await resetStoryStore();
-    store.setState({ sessions: [aSession({ id: SESSION_ID })], currentSessionId: SESSION_ID });
-    dockGridOwner.take({ sessionId: SESSION_ID });
+    store.setState({
+      sessions: [aSession({ id: SESSION_ID })],
+      currentSessionId: SESSION_ID,
+      currentWorkspaceId: WORKSPACE_ID,
+    });
+    dockGridOwner.take({ workspaceId: WORKSPACE_ID });
     store.getState().openDrawer({ kind: 'browser', sessionId: null, payload: null });
   });
 
@@ -57,16 +62,16 @@ describe('a branch dropped into the dock', () => {
 
   it('leaves the dock as it was when the dock write fails', async () => {
     const before = gridKinds();
-    vi.mocked(saveSessionDockGrid).mockRejectedValueOnce(new Error('database is locked'));
+    vi.mocked(setWorkspaceValue).mockRejectedValueOnce(new Error('database is locked'));
 
     expect(await openDockCard({ tool: TOOL, target: TARGET })).toBe(false);
 
     expect(gridKinds()).toEqual(before);
   });
 
-  it('leaves the dock as it was when the session is no longer current', async () => {
+  it('leaves the dock as it was when the workspace is no longer current', async () => {
     const before = gridKinds();
-    dockGridOwner.take({ sessionId: OTHER_ID });
+    dockGridOwner.take({ workspaceId: OTHER_WORKSPACE_ID });
 
     expect(await openDockCard({ tool: TOOL, target: TARGET })).toBe(false);
 

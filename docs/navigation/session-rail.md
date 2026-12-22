@@ -94,9 +94,10 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
 - **New** (`OverviewActions`, ⌘N, named "New in this session") is a menu from the
   `newForm` kind whose pick opens its form in the New drawer.
 - **More session actions** (`⋯` over the `session` kind,
-  `SessionActions/SessionLevelActions`) holds five rows (`sessionMenuOf`): **Ask
-  about this session** (⌘L), **Pin session** or **Unpin session**, **Refresh
-  session** (⌘R), **Archive** and **Delete**. Each runs through the head's
+  `SessionActions/SessionLevelActions`) lists the one session menu (see
+  [context-menus.md](./context-menus.md), The session menu): **Rename**, **Pin
+  session** or **Unpin session**, **Archive** and **Delete**. **Ask about this
+  session** (⌘L) and **Refresh session** (⌘R) run from the keys and ⌘K. Each runs through the head's
   `useActionControls`, so a failure keeps the old state and shows under the row
   with Retry. An archived session shows Restore, which never asks, and **Delete**.
 - **Archive** lives only in More session actions, with the same guards. The head

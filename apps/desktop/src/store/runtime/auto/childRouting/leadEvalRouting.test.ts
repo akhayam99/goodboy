@@ -187,11 +187,11 @@ describe('a model named as the Lead model menu prints it, on a backup provider',
     const control = await routed({
       sessionId: CODEX_SESSION.id,
       role: 'reviewer',
-      fields: { model: 'Sonnet 5.5' },
+      fields: { model: 'Sonnet 5.6' },
       isModelNamed: true,
     });
 
-    expect(control).toMatchObject({ kind: 'ready', provider: 'anthropic', model: 'sonnet-5.5' });
+    expect(control).toMatchObject({ kind: 'ready', provider: 'anthropic', model: 'sonnet-5.6' });
     const failures: string[] = [];
     for (const model of MODEL_CATALOGS.anthropic) {
       const asked = `${model.label} on Claude`;

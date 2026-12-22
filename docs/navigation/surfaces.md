@@ -87,7 +87,7 @@ make room; the head, the tabs and the right rail stay the page's.
 - **Closing the last tool** (its X, ⌘⇧W or ⌘W) leaves the page whole, history
   unchanged.
 - **The window owns the tools.** What is open stays open from one place to the next
-  ([dock-grid.md](dock-grid.md#the-grid-saved-on-the-session)).
+  ([dock-grid.md](dock-grid.md#the-dock-saved-on-the-window)).
 
 ## The sidebar
 
@@ -104,7 +104,9 @@ it keeps only its foot ([shell.md](shell.md#the-sidebar-foot)).
    `ShellLeft/columnDoors.ts` reads it. There is no New row: New session is in the
    top bar.
 3. **Pinned** (`PinnedSessions`): the pinned sessions of the workspace, each a
-   `PinnedRow` with its status mark and a readable title. The section is absent while
+   `PinnedRow` with its status mark and a readable title. Right click, Shift+F10 and
+   the menu key on a row open the `session` menu (`useObjectMenuTrigger`); the row has no
+   three dots. Rename from there opens the session and edits in its head. The section is absent while
    nothing is pinned, and past a bounded height it scrolls (`SidebarSection` with
    `scroll="cap"`).
 4. **Sessions** (`OpenSessions`): the sessions of the workspace that are not archived

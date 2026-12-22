@@ -220,7 +220,7 @@ describe('modelAxes', () => {
       ANTHROPIC_CATALOG.find((candidate) => candidate.key === 'opus-5'),
       CODEX_CATALOG[0],
       CURSOR_CATALOG.find((candidate) => candidate.key === 'opus-5'),
-      OPENCODE_CATALOG.find((candidate) => candidate.key === 'ling-3.0-flash-fin'),
+      OPENCODE_CATALOG.find((candidate) => candidate.key === 'subq-savant-1.4'),
       OPENROUTER_CATALOG[0],
     ];
     for (const model of models) {
