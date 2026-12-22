@@ -31,8 +31,9 @@ read the same list, so a verb never lives on one surface only.
   (`TranscriptViewingContext`) its agent, the run page its run. Open, Open agent and
   Open run are never offered for the object on screen.
 - **Unknown is not no.** A verb that depends on a read fact names it in `readNeeds`:
-  `git` (the git status landed), `host` (the code host answered) or `hostSettled` (the
-  host answered or failed). The mount kind keeps one read per fact (`readOf`, from
+  `git` (the git status landed), `host` (the code host answered), `hostSettled` (the
+  host answered or failed) or `record` (what the agent or the pull request itself
+  needs, folded by its kind: Close an agent, Create and Write review). The mount kind keeps one read per fact (`readOf`, from
   `mountFactsReadOf`). Push, Rebase, Open changes and Edit commits need `git` and
   `hostSettled`. Create PR and Delete branch need `git` and `host`, because a request
   may exist or be merged. While a needed read is pending, an inline verb leaves its

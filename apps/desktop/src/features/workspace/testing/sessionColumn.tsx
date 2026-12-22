@@ -137,6 +137,8 @@ export const mountOf = ({
   revision: 1,
 });
 
+const REQUEST_READ_AT = at('2026-12-22T09:00:00.000Z');
+
 export const mountGithubOf = ({
   mount,
   number,
@@ -167,7 +169,7 @@ export const mountGithubOf = ({
     updatedAt: '2026-09-25T00:00:00.000Z',
   },
   linkedIssues: [],
-  fetchedAt: null,
+  fetchedAt: REQUEST_READ_AT,
   failedAt: null,
   loading: false,
   error: null,

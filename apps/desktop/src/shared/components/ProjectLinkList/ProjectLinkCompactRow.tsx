@@ -40,17 +40,21 @@ export const ProjectLinkCompactRow = ({
 
   const rowRef = useRef<HTMLLIElement>(null);
   const nameRef = useRef<HTMLButtonElement>(null);
-  const shouldFocusDescription = isFocused && description === '';
+  const [focusEntry, setFocusEntry] = useState({ isFocused, isEmpty: description === '' });
+  if (focusEntry.isFocused !== isFocused) {
+    setFocusEntry({ isFocused, isEmpty: description === '' });
+  }
+  const shouldFocusDescription = focusEntry.isFocused && focusEntry.isEmpty;
 
   useEffect(() => {
-    if (!isFocused) {
+    if (!focusEntry.isFocused) {
       return;
     }
     rowRef.current?.scrollIntoView({ block: 'nearest' });
-    if (!shouldFocusDescription) {
+    if (!focusEntry.isEmpty) {
       nameRef.current?.focus();
     }
-  }, [isFocused, shouldFocusDescription]);
+  }, [focusEntry]);
 
   const toggleEditor = () => setIsEditorOpen((open) => !open);
 

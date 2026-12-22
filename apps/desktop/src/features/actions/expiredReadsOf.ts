@@ -13,4 +13,5 @@ const failedIfReading = ({ read }: ReadParams): FactRead => (read === 'reading' 
 export const expiredReadsOf = ({ reads }: Params): FactReads => ({
   git: failedIfReading({ read: reads.git }),
   host: failedIfReading({ read: reads.host }),
+  ...(reads.record !== undefined && { record: failedIfReading({ read: reads.record }) }),
 });

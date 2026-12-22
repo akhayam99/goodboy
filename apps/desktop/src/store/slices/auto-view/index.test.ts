@@ -22,6 +22,7 @@ vi.mock('../../../shared/lib/db', () => ({
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Database } from '@goodboy/db';
+import { brandId, type SessionId } from '@goodboy/types';
 import { makeMigratedTestDatabase } from '@goodboy/db/test-helpers';
 import {
   seedAutoSession,
@@ -104,6 +105,19 @@ describe('the auto-view slice', () => {
     await second;
 
     expect(useAppStore.getState().autoTreeViews).toBe(held);
+  });
+
+  it('records a read that found no run, so no run is told apart from not read', async () => {
+    const { loadAutoTrees } = useAppStore.getState();
+    const emptySession = brandId<SessionId>({ value: 'session-without-a-run' });
+    expect(useAppStore.getState().autoTreeViews[emptySession]).toBeUndefined();
+
+    const read = loadAutoTrees({ sessionId: emptySession });
+    await vi.waitFor(() => expect(gates).toHaveLength(1));
+    gates[0]?.();
+    await read;
+
+    expect(useAppStore.getState().autoTreeViews[emptySession]).toEqual([]);
   });
 
   it('shows an unreadable registry as an error and leaves what it held', async () => {

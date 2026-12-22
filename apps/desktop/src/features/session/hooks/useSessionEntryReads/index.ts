@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { sessionEntryReadOf } from '../../../../store/slices/session-view/entry/sessionEntryReadOf';
@@ -25,6 +25,7 @@ export const useSessionEntryReads = ({ sessionId }: Params): Result => {
   const loadSessionOpenQuestions = useAppStore((state) => state.loadSessionOpenQuestions);
   const loadSessionNextStepOutcomes = useAppStore((state) => state.loadSessionNextStepOutcomes);
   const loadSessionLiveWork = useAppStore((state) => state.loadSessionLiveWork);
+  const openSessionAgents = useAppStore((state) => state.openSessionAgents);
   useSessionWorkLoads({ sessionId });
 
   const readMissing = useCallback((): void => {
@@ -41,9 +42,47 @@ export const useSessionEntryReads = ({ sessionId }: Params): Result => {
     }
   }, [loadSessionLiveWork, loadSessionNextStepOutcomes, sessionId]);
 
-  useEffect(readMissing, [readMissing]);
+  const openingRef = useRef<SessionId | null>(null);
+  const readOpened = useCallback((): void => {
+    if (openingRef.current === sessionId) {
+      return;
+    }
+    const state = useAppStore.getState();
+    const isBeside = state.currentSessionId !== sessionId;
+    const reads = [
+      ...(state.lightAgentSessions[sessionId] === true
+        ? [openSessionAgents({ sessionId, isBeside })]
+        : []),
+      ...(state.sessionPlans[sessionId] === undefined ? [loadSessionPlans(sessionId)] : []),
+    ];
+    if (reads.length === 0) {
+      return;
+    }
+    openingRef.current = sessionId;
+    Promise.all(reads)
+      .catch((error: unknown) => {
+        console.error('[entry] agents and plans load failed', error);
+      })
+      .finally(() => {
+        if (openingRef.current === sessionId) {
+          openingRef.current = null;
+        }
+      });
+  }, [loadSessionPlans, openSessionAgents, sessionId]);
+
+  const readAgain = useCallback((): void => {
+    readOpened();
+    readMissing();
+  }, [readMissing, readOpened]);
+
+  useEffect(() => {
+    if (useAppStore.getState().currentSessionId !== sessionId) {
+      readOpened();
+    }
+    readMissing();
+  }, [readMissing, readOpened, sessionId]);
   usePoll({
-    run: readMissing,
+    run: readAgain,
     everyMs: ENTRY_RETRY_MS,
     isEnabled: entryRead === 'reading',
     isImmediate: false,
@@ -53,7 +92,6 @@ export const useSessionEntryReads = ({ sessionId }: Params): Result => {
   const retry = useCallback((): void => {
     const state = useAppStore.getState();
     void loadPhaseRunsForSession(sessionId);
-    void loadSessionPlans(sessionId);
     if (state.sessionEvents[sessionId] === undefined) {
       loadSessionEvents({ sessionId }).catch((error: unknown) => {
         console.error('[entry] events load failed', error);
@@ -62,15 +100,8 @@ export const useSessionEntryReads = ({ sessionId }: Params): Result => {
     if (state.sessionOpenQuestions[sessionId] === undefined) {
       void loadSessionOpenQuestions(sessionId);
     }
-    readMissing();
-  }, [
-    loadPhaseRunsForSession,
-    loadSessionEvents,
-    loadSessionOpenQuestions,
-    loadSessionPlans,
-    readMissing,
-    sessionId,
-  ]);
+    readAgain();
+  }, [loadPhaseRunsForSession, loadSessionEvents, loadSessionOpenQuestions, readAgain, sessionId]);
 
   return { entryRead, retry };
 };

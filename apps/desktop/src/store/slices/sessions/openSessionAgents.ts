@@ -1,5 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
+import type { LatestClaim } from '../../runtime/state-writes/latestOnly';
 import { sessionReads } from '../../runtime/state-writes/sessionReads';
 import { loadFullAgentRows, type FullAgentRowsOutcome } from '../agents/loadFullAgentRows';
 import { EMPTY_LOADING } from './sessionMutators';
@@ -12,13 +13,16 @@ type Deps = {
 
 type Params = {
   readonly sessionId: SessionId;
+  readonly isBeside?: boolean;
 };
+
+const ALWAYS_WANTED: LatestClaim = { isCurrent: () => true };
 
 type OpenOutcome = FullAgentRowsOutcome | 'failed';
 
 export const openSessionAgents = ({ set, get }: Deps) => {
-  return async ({ sessionId }: Params): Promise<void> => {
-    const opened = sessionReads.open();
+  return async ({ sessionId, isBeside = false }: Params): Promise<void> => {
+    const opened = isBeside ? ALWAYS_WANTED : sessionReads.open();
     const outcome = await loadFullAgentRows({
       set,
       get,

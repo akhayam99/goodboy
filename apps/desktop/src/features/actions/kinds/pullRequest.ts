@@ -1,3 +1,4 @@
+import { ALL_READ } from '../../../shared/lib/allRead';
 import {
   SquareArrowOutUpRight,
   GitBranch,
@@ -62,6 +63,8 @@ import {
   pullRequestViewerOf,
   type PullRequestFacts,
 } from './pullRequestFacts';
+import { pullRequestDetailOf } from './pullRequestDetailOf';
+import { pullRequestReadOf } from './pullRequestReadOf';
 import { numberedPullRequestOf } from './numberedPullRequestOf';
 import { writeAutoMerge } from './writeAutoMerge';
 import { writePullRequest } from './writePullRequest';
@@ -379,6 +382,8 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
     icon: Pencil,
     group: 'act',
     when: ({ facts }) => facts.phase === 'open' && !facts.isOwn,
+    readNeeds: ['record'],
+    readingSlot: 'inline',
     slot: () => 'secondary',
     run: ({ facts, env }) => openPrLens({ env, facts, mode: 'write_review' }),
   },
@@ -457,6 +462,8 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
     icon: GitPullRequestCreate,
     group: 'act',
     when: ({ facts }) => facts.phase === 'none' && facts.host !== 'bitbucket',
+    readNeeds: ['record'],
+    readingSlot: 'inline',
     blockedReason: ({ facts }) => (facts.isScribeWriting ? SCRIBE_WRITING_REASON : null),
     slot: () => 'primary',
     run: ({ facts, env }) => openPrLens({ env, facts, mode: 'create_pr' }),
@@ -552,15 +559,7 @@ export const PULL_REQUEST_KIND: ObjectKindDefinition<PullRequestActionTarget, Pu
             repo,
             number: target.prNumber,
           }) ?? (canonical?.number === target.prNumber ? canonical : null));
-    const detail =
-      pr === null
-        ? null
-        : ([
-            github?.detail ?? null,
-            ...sessionMountViews({ state, sessionId: target.sessionId }).map(
-              (view) => state.mountGithub[view.id]?.detail ?? null,
-            ),
-          ].find((candidate) => candidate !== null && candidate.prNumber === pr.number) ?? null);
+    const detail = pullRequestDetailOf({ state, sessionId: target.sessionId, github, pr });
     const claim =
       pr === null || repo === null
         ? null
@@ -606,6 +605,7 @@ export const PULL_REQUEST_KIND: ObjectKindDefinition<PullRequestActionTarget, Pu
       }),
       unpushed:
         target.unpushed ?? unpushedCommitsOf({ state, sessionId: target.sessionId, mountId }),
+      read: pullRequestReadOf({ state, sessionId: target.sessionId, mountId, host, pr }),
       ...signals,
       ...(view === null
         ? {}
@@ -617,4 +617,5 @@ export const PULL_REQUEST_KIND: ObjectKindDefinition<PullRequestActionTarget, Pu
     });
   },
   actions: PULL_REQUEST_ACTIONS,
+  readOf: ({ facts }) => ({ ...ALL_READ, record: facts.read ?? 'read' }),
 };
