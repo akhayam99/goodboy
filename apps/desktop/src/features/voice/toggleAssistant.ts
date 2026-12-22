@@ -28,6 +28,6 @@ export const toggleAssistant = (): void => {
   if (!isOpen) {
     loadAssistantPane()
       .then(() => focusComposer({ left: MAX_FRAMES }))
-      .catch((error: unknown) => console.warn(`goodboy pane load failed: ${formatError(error)}`));
+      .catch((error: unknown) => console.warn(`Goodboy pane load failed: ${formatError(error)}`));
   }
 };

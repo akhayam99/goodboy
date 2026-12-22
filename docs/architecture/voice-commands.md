@@ -32,7 +32,9 @@ runs commands, and only commands.
   one", or says why it failed in plain words.
 
 A command that depends on the state it finds can also ask at run time
-(`confirmNow`): archive asks only when agents are running.
+(`confirmNow`): archive asks only when agents are running. A `setting.set` of
+`afterMerge`, `parallelAgents` or `resolveOnGithub` always asks, and its undo does not
+(`canUndoUnasked`).
 
 Every command carries `phrases`, at least one Italian and one English way to
 say it, and may add Spanish, French and German. A test requires them and fails
@@ -98,7 +100,8 @@ text back and shows the error as a failed line. A final that arrives after the f
 The history is one `voice_turns` row per phrase, written at the start of the
 tool loop, after each round and after each outcome through `writeTurn`, the one
 function that owns its storage: it saves the row first, changes the store only
-after the save and drops the answer of an older write of the same turn. The
+after the save and drops the answer of an older write of the same turn. When the newest
+write fails it shows the last one that did save (`turnWrites`). The
 store keeps `voiceTurns` by id and `voiceTurnIds` newest first, so a row
 subscribes to one entry. The loop and its plan share one id, so one phrase is
 one row. A turn that read untrusted text keeps `isTainted` once set, and the
