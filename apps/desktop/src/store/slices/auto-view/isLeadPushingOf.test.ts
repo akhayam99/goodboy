@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest';
+import type { AutoPhase } from '@goodboy/db';
+import { aDelegation, aView } from '../../../features/auto/testing/autoViewFixtures';
+import { isLeadPushingOf } from './isLeadPushingOf';
+
+const MOUNT_ID = 'mount-ledger-core';
+
+type ViewParams = {
+  readonly phase?: AutoPhase;
+  readonly state: 'running' | 'settled' | 'awaiting_confirm';
+  readonly publish?: unknown;
+  readonly request?: Readonly<Record<string, unknown>>;
+  readonly mountId?: string;
+};
+
+const viewOf = ({
+  phase = 'waiting',
+  state,
+  publish = null,
+  request = {},
+  mountId = MOUNT_ID,
+}: ViewParams) => {
+  const base = aDelegation({
+    key: 'writer',
+    role: 'implementer',
+    state,
+    outcome: state === 'settled' ? 'completed' : null,
+    result: publish === null ? null : { verified: { publish } },
+  });
+  return aView({
+    phase,
+    delegations: [{ ...base, target: { mountId }, request: { ...base.request, ...request } }],
+  });
+};
+
+const recordOf = (state: string) => ({
+  mode: 'push',
+  state,
+  branch: 'harborline/ledger-export',
+  sha: 'abc1234',
+  leaseSha: null,
+  backupRef: null,
+  message: null,
+  isRetryable: false,
+  isConfirmed: false,
+  startedAt: null,
+  tries: 0,
+  reviewerReportId: null,
+  differingFiles: null,
+  unseenCommits: null,
+});
+
+describe('isLeadPushingOf', () => {
+  it('holds while a writer that carries a publish is running on the mount', () => {
+    const views = [viewOf({ state: 'running', request: { publish: { mode: 'push' } } })];
+
+    expect(isLeadPushingOf({ views, mountId: MOUNT_ID })).toBe(true);
+  });
+
+  it('does not hold for a running writer without a publish', () => {
+    const views = [viewOf({ state: 'running' })];
+
+    expect(isLeadPushingOf({ views, mountId: MOUNT_ID })).toBe(false);
+  });
+
+  it('holds while a settled publish is pushing or waiting for an answer', () => {
+    for (const state of ['pushing', 'awaiting_confirm']) {
+      const views = [viewOf({ state: 'settled', publish: recordOf(state) })];
+
+      expect(isLeadPushingOf({ views, mountId: MOUNT_ID })).toBe(true);
+    }
+  });
+
+  it('lets go once the publish settles', () => {
+    for (const state of ['pushed', 'failed', 'declined', 'put_back']) {
+      const views = [viewOf({ state: 'settled', publish: recordOf(state) })];
+
+      expect(isLeadPushingOf({ views, mountId: MOUNT_ID })).toBe(false);
+    }
+  });
+
+  it('lets go when the tree stops', () => {
+    for (const phase of ['stopping', 'stopped'] as const) {
+      const views = [viewOf({ phase, state: 'settled', publish: recordOf('awaiting_confirm') })];
+
+      expect(isLeadPushingOf({ views, mountId: MOUNT_ID })).toBe(false);
+    }
+  });
+
+  it('names its own mount only', () => {
+    const views = [
+      viewOf({ state: 'settled', publish: recordOf('pushing'), mountId: 'mount-notify-relay' }),
+    ];
+
+    expect(isLeadPushingOf({ views, mountId: MOUNT_ID })).toBe(false);
+  });
+});

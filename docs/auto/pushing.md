@@ -184,7 +184,11 @@ The row stays for the life of the push.
   the branch online", so the card never stays on **Pushing**.
 - Then one line per branch (`publishLineOf`, the words of the `DelegationResult`
   chip): pushed with **Undo force push**, "Not pushed", or a danger notice with
-  **Retry push**.
+  **Retry push**. The notice reads one sentence per class of failure
+  (`pushFailureReasonOf`: hook, agent not finished, red checks, origin changed,
+  origin unreadable, access, network, or "The push didn't go through" for the
+  rest) and keeps the raw output of git behind its detail. A message the app wrote
+  itself has no detail.
 - A failed row raises no toast, nor does a refused answer whose record no longer
   waits for that act (`isPublishOpenOf`). That check reads the store after
   `loadAutoTrees`, so a reload in flight can swallow or add one toast.
@@ -210,6 +214,21 @@ not pushed.
   the record's sha and stored exit, never the head of now. A force retry reads
   origin again, keeps a new backup and waits for a new **Force push**; a plain
   retry pushes the recorded sha again.
+
+### The branch while the Lead pushes
+
+`isLeadPushingOf` (`apps/desktop/src/store/slices/auto-view/isLeadPushingOf.ts`) reads only the
+trees in the store, which every window reads from the database. A mount is the
+Lead's while a delegation that targets it is starting, running or paused with a
+`publish` in its request, or is settled with a record that is `pushing` or
+`awaiting_confirm`, in a tree that is not `stopping` or `stopped`. It lets go
+when the record settles or the tree stops. Then:
+
+- the mount facts carry `isLeadPushing`, and `mount.push`, `diff.push` (the one
+  `pushAction`, Force push included), `mount.rebase` and `diff.rebase` are not
+  offered;
+- `LeadPushingNotice` on the Branch page reads "The Lead is pushing this branch";
+- the push suggestion of the session is not made for that mount.
 
 ### publishAct and Undo force push
 

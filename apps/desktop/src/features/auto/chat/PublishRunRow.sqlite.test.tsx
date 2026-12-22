@@ -39,6 +39,7 @@ const LEDGER_PATH = '/work/harborline/ledger-core';
 const START: MountSnapshot = { head: 'base000', entries: [], isPartial: false };
 const END: MountSnapshot = { head: 'abc123', entries: [], isPartial: false };
 const STALE = 'Origin changed. Check again before force pushing.';
+const STALE_SENTENCE = 'Origin changed since the checks. Push again to read it fresh.';
 const PUSHED_LINE =
   'Force pushed ak/ledger-export at abc123, the earlier origin version is kept as a backup';
 
@@ -162,7 +163,7 @@ describe('the force push row, read back through the store', () => {
     renderFromStore();
 
     fireEvent.click(screen.getByRole('button', { name: 'Force push' }));
-    await findInRow({ text: `Not pushed: ${STALE}` });
+    await findInRow({ text: STALE_SENTENCE });
     fireEvent.click(screen.getByRole('button', { name: 'Retry push' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Force push' }));
 
@@ -175,12 +176,12 @@ describe('the force push row, read back through the store', () => {
     world.state.ports.setPushOutcomes([{ kind: 'stale', message: STALE }]);
     renderFromStore();
     fireEvent.click(screen.getByRole('button', { name: 'Force push' }));
-    await findInRow({ text: `Not pushed: ${STALE}` });
+    await findInRow({ text: STALE_SENTENCE });
     world.state.ports.setBackupFailure(new Error('the disk is full'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry push' }));
 
-    await findInRow({ text: /a backup of the branch on origin could not be kept/ });
+    await findInRow({ text: /A backup of the branch on origin could not be kept/ });
     expect(world.state.ports.pushes).toHaveLength(1);
     expect(reportError).not.toHaveBeenCalled();
   });

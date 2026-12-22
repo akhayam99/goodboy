@@ -9,6 +9,7 @@ import { selectActiveMountId } from '../../../store/slices/project-mounts/select
 import type { BranchControls } from '../hooks/useBranchControls';
 import { usePushFailureSlots } from '../hooks/usePushFailureSlots';
 import { BranchSetupOffer } from './BranchHeader/BranchSetupOffer';
+import { LeadPushingNotice } from './LeadPushingNotice';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -29,6 +30,9 @@ export const BranchNotices = ({ sessionId, controls, isPushNext, isSetupOfferSho
           mountId={activeMountId}
           {...(pushFailure === null ? {} : { onInstalled: controls.diffControls.retry })}
         />
+      )}
+      {activeMountId !== null && (
+        <LeadPushingNotice sessionId={sessionId} mountId={activeMountId} />
       )}
       {isSetupOfferShown && activeMountId !== null && (
         <BranchSetupOffer sessionId={sessionId} mountId={activeMountId} />
