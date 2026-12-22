@@ -123,12 +123,63 @@ helper does.
 | Target               | State                                                           |
 | -------------------- | --------------------------------------------------------------- |
 | macOS, Apple silicon | built, tested and measured                                      |
-| macOS, x86_64        | not built: the target is not installed on the build machine     |
+| macOS, x86_64        | not built, by choice: the app answers `unsupported` on Intel    |
 | Linux                | CI builds and tests it (`speak` job), with candle's own math    |
 | Windows              | not built. The crate has no platform code and no native library |
 
 Speed outside Apple silicon is not measured. Measure it before a release
 ships the helper there.
+
+## The app side
+
+`apps/desktop/src-tauri/src/speak` owns the voice files, the helper process
+and the sound output. No screen calls it yet.
+
+- The release: `release.yml` builds the helper for `aarch64-apple-darwin`
+  only, checks that the file holds one arm64 slice, and signs it in the same
+  step as the speech engine helper. `tauri.conf.json` copies
+  `helpers/speak/dist/goodboy-speak` to `Contents/MacOS` of the universal app.
+  The x86_64 half of the app carries no helper code: on an Intel Mac
+  `support_of` answers `unsupported`, and the app neither looks for the helper
+  nor starts it. A local `tauri build` needs the file built first. In a debug
+  build `GOODBOY_SPEAK_HELPER` names the helper to use.
+- The voices: `voices-manifest.json` lists one voice per language, with three
+  files pinned by size and SHA-256 and served from the `models-voice-v1`
+  release. Italian is the only voice and its `isPublished` is `false`, so the
+  app offers no download until the owner mirrors the files and the licence
+  text. `local_model/manager.rs` downloads, resumes, checks and removes them,
+  the same code the speech model uses. Files land in
+  `models/reply-voice-<language>`.
+- The commands: `voice_reply_status`, `voice_reply_speak`, `voice_reply_stop`,
+  `voice_reply_model_download`, `voice_reply_model_cancel` and
+  `voice_reply_model_remove`. A window speaks and stops only its own line.
+- The states: `voice-reply-state` goes to the window that asked, with
+  `loading`, `speaking`, `finished`, `stopped` or `failed`. `speaking` is sent
+  when the first sample reaches the device, and `finished` when the last one
+  was played, device delay included. A new line stops the one that runs, and a
+  closed window stops its line.
+- The reasons of `failed`: `no_voice`, `voice_not_downloaded`,
+  `voice_damaged`, `helper_missing`, `helper_stopped`, `speak_failed`,
+  `no_output_device` and `output_failed`.
+- The process: `core.rs` is a state machine fed by messages and a clock. It
+  starts the helper on the first line, ends it after 5 minutes with no line,
+  and starts it again once when it dies or gives no answer for 60 seconds
+  before the line made a sound. A second death, or one after the first sound,
+  fails the line with `helper_stopped`.
+- The stop: `Remote::stop` empties the player first and tells the helper
+  second. Sound of a stopped line that arrives later is dropped by its id.
+- The sound: `player.rs` holds at most 2 seconds and makes the reader wait
+  past that. `output/system.rs` opens the default output with `cpal` and
+  resamples 24 kHz mono to the rate and channels of the device. When the
+  device goes away the stream is opened again on the new default, and with no
+  device the line fails with `no_output_device`.
+- The real check: the ignored test
+  `the_real_helper_speaks_to_a_file_at_the_pace_of_a_device` in
+  `speak/tests.rs` runs the real helper and weights and writes the sound to a
+  file. It reads `GOODBOY_SPEAK_HELPER`, `GOODBOY_SPEAK_MODEL`,
+  `GOODBOY_SPEAK_TOKENIZER`, `GOODBOY_SPEAK_VOICE` and `GOODBOY_SPEAK_OUT`.
+  On the build machine the first sound came 0.50 s after the first line, load
+  included, and a stop took effect in under 1 ms.
 
 ## Measured on the build machine
 

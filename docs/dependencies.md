@@ -215,11 +215,22 @@ the `models-speaker-v1` release. The Whisper manifest does the same for
 
 The helper in `apps/desktop/src-tauri/helpers/speak` turns text into speech on
 the CPU with Kyutai's Pocket TTS weights. It is a separate crate with its own
-`Cargo.toml` and `Cargo.lock`, outside the app build. No release ships it yet
-and the app does not start it. CI checks it in the `speak` job of
+`Cargo.toml` and `Cargo.lock`, outside the app build. `release.yml` builds it
+for Apple silicon only and signs it with the speech engine helper, and the
+app starts it from `src-tauri/src/speak` on the first line to say. No screen
+asks for a line yet. CI checks it in the `speak` job of
 `.github/workflows/rust.yml`. Its crate table, messages, platforms and
 measurements are in its
 [DEPENDENCIES.md](../apps/desktop/src-tauri/helpers/speak/DEPENDENCIES.md).
+
+The app plays the sound with `cpal` 0.18.2 (Apache-2.0, RustAudio), a direct
+dependency of `goodboy-desktop` on macOS only. It reaches CoreAudio through
+`coreaudio-rs`, `dasp_sample`, `mach2` and `objc2` crates, each offered under
+MIT or Apache-2.0. On Linux `cpal`
+needs the ALSA headers, which CI does not install, and the reply voice runs on
+Apple silicon only, so no other target takes it. The standard library has no
+audio output, and a raw CoreAudio binding would be an unsafe copy of what
+`cpal` maintains.
 
 Its direct crates are `candle-core` and `candle-nn` 0.9.2 (MIT OR Apache-2.0),
 `tokenizers` 0.21.4 (Apache-2.0), `rand`, `rand_distr`, `rayon`, `regex`,

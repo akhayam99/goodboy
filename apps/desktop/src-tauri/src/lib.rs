@@ -102,6 +102,7 @@ mod sentry;
 mod session_dir;
 mod settings_overrides;
 mod slack;
+mod speak;
 mod step_end_log;
 mod storage;
 mod summarize;
@@ -277,6 +278,9 @@ pub fn run() {
             {
                 captures.cancel_window(window.label());
             }
+            if let Some(reply) = window.app_handle().try_state::<speak::VoiceReply>() {
+                reply.stop(window.label());
+            }
             let app = window.app_handle();
             let survivors = app
                 .windows()
@@ -364,6 +368,7 @@ pub fn run() {
             let transcribe = transcribe::start(app.handle());
             let engine = transcribe.recorder_engine();
             app.manage(transcribe);
+            app.manage(speak::start(app.handle()));
             app.manage(voice::start(app.handle()));
             app.manage(meeting_recorder::start_recorder(app.handle(), engine));
             app.manage(meeting_recorder::start_presence(app.handle()));
@@ -465,6 +470,12 @@ pub fn run() {
             transcribe::commands::transcribe_model_cancel,
             transcribe::commands::transcribe_language,
             transcribe::commands::transcribe_set_language,
+            speak::commands::voice_reply_status,
+            speak::commands::voice_reply_speak,
+            speak::commands::voice_reply_stop,
+            speak::commands::voice_reply_model_download,
+            speak::commands::voice_reply_model_cancel,
+            speak::commands::voice_reply_model_remove,
             voice::commands::voice_capture_start,
             voice::commands::voice_capture_stop,
             voice::commands::voice_engine_warm,
@@ -1006,6 +1017,9 @@ pub fn run() {
                 }
                 if let Some(transcribe) = tauri::Manager::try_state::<transcribe::Transcribe>(app) {
                     transcribe.shutdown();
+                }
+                if let Some(reply) = tauri::Manager::try_state::<speak::VoiceReply>(app) {
+                    reply.shutdown();
                 }
                 drain_child_processes(app, true);
             }

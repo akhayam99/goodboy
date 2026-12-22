@@ -1,0 +1,29 @@
+{
+  "voices": [
+    {
+      "language": "it",
+      "voice": "giovanni",
+      "model": {
+        "fileName": "model.safetensors",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/model.safetensors",
+        "sha256": "6a751f14c46c6d623d5bfc105cd816c1b96d37dd4566553032d940187bfd2944",
+        "sizeBytes": 672178676
+      },
+      "speaker": {
+        "fileName": "giovanni.safetensors",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/giovanni.safetensors",
+        "sha256": "5f393cc6b48c14dfacb7f802a02a72f4f5bb06bc8f07c11efc781b2ef68421ae",
+        "sizeBytes": 16522552
+      },
+      "tokenizer": {
+        "fileName": "tokenizer.json",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/tokenizer.json",
+        "sha256": "4bc1c0d4d54f9480183e94c94cfabf74fd89b0912537d4ef607d1982c4a381ec",
+        "sizeBytes": 246586
+      },
+      "licenseFileName": "LICENSE-pocket-tts.txt",
+      "licenseUrl": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/LICENSE-pocket-tts.txt",
+      "isPublished": false
+    }
+  ]
+}

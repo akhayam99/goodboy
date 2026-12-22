@@ -13,7 +13,10 @@ const IGNORED_WINDOW_EVENTS = new Set([
   'goodboy:test-flag',
   'goodboy:goal-hint-dismissed',
 ]);
-const UNHEARD_REASON_BY_EVENT = new Map();
+const UNHEARD_REASON_BY_EVENT = new Map([
+  ['voice-reply-state', 'the chat that speaks a reply lands in the next unit'],
+  ['voice-reply-model', 'the voice download row lands in the next unit'],
+]);
 
 const RUST_CONSTANT =
   /\bconst\s+[A-Z0-9_]*EVENT[A-Z0-9_]*\s*:\s*&(?:'static\s+)?str\s*=\s*"([^"]+)"/g;
