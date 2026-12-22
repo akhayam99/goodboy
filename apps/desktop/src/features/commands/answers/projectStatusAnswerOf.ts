@@ -1,4 +1,5 @@
 import { countNoun } from '../../../shared/utils/countNoun';
+import { projectById } from '../../../store/slices/projects/projectIndex';
 import { stageInfosOf } from '../../../store/slices/session-view/stageInfosOf';
 import type { AppStore } from '../../../store/store';
 import { SESSION_STAGE_META } from '../../session/session-stage';
@@ -14,7 +15,7 @@ type Params = {
 };
 
 export const projectStatusAnswerOf = ({ state, projectId, now }: Params): Answer => {
-  const project = state.projects.find((candidate) => candidate.id === projectId);
+  const project = projectById(state.projects, projectId);
   if (project === undefined) {
     return answerOf({ headline: 'That is no longer here', now });
   }
