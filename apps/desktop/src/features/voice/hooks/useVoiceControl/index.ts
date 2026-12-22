@@ -26,6 +26,7 @@ import { hearListenState } from '../../listening/hearListenState';
 import { setListeningAway } from '../../listening/setListeningAway';
 import { stopListening } from '../../listening/stopListening';
 import { toggleListening } from '../../listening/toggleListening';
+import { watchWindowInFront } from '../../listening/watchWindowInFront';
 import type { VoiceHeard } from '../../../../store/slices/voice/state';
 import { useIsPaneOpen } from '../useIsPaneOpen';
 import { useVoiceSpare } from '../useVoiceSpare';
@@ -47,11 +48,6 @@ const startDictation = ({ target }: DictateParams): void =>
 
 const recheckOnFocus = (): void => {
   void recheckMicPermission({ getState: useAppStore.getState });
-  void setListeningAway({ isAway: false, getState: useAppStore.getState });
-};
-
-const pauseOnBlur = (): void => {
-  void setListeningAway({ isAway: true, getState: useAppStore.getState });
 };
 
 export const useVoiceControl = (): void => {
@@ -162,12 +158,17 @@ export const useVoiceControl = (): void => {
 
   useEffect(() => {
     window.addEventListener('focus', recheckOnFocus);
-    window.addEventListener('blur', pauseOnBlur);
-    return () => {
-      window.removeEventListener('focus', recheckOnFocus);
-      window.removeEventListener('blur', pauseOnBlur);
-    };
+    return () => window.removeEventListener('focus', recheckOnFocus);
   }, []);
+
+  useEffect(
+    () =>
+      watchWindowInFront({
+        onChange: ({ isInFront }) =>
+          void setListeningAway({ isAway: !isInFront, getState: useAppStore.getState }),
+      }),
+    [],
+  );
 
   const isPaneOpen = useIsPaneOpen();
   useEffect(() => {

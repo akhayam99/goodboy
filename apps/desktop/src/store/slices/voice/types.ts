@@ -168,7 +168,6 @@ export type ControlVerdict = 'ran' | 'none' | 'loose' | 'expired';
 export type ListenBeginParams = {
   readonly token: string;
   readonly windowLabel: string;
-  readonly note: VoiceListenNote | null;
 };
 
 export type ListenOpenParams = {
@@ -184,6 +183,10 @@ export type ListenShowParams = {
 export type ListenAwayParams = {
   readonly token: string;
   readonly isAway: boolean;
+};
+
+export type ListenTellParams = {
+  readonly note: VoiceListenNote;
 };
 
 export type ListenEndParams = {

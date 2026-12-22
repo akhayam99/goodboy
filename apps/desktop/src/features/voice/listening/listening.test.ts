@@ -163,6 +163,19 @@ describe('turning listening on and off', () => {
     expect(store.getState().voiceListenNote).toBeNull();
   });
 
+  it('keeps that line for the first start that works', async () => {
+    localStorage.removeItem(STORAGE_KEYS.voiceListenTold);
+    stubEngine({
+      start: () => Promise.reject({ kind: 'failed', message: 'The microphone did not open.' }),
+    });
+    await listen();
+    expect(store.getState().voiceListening).toBeNull();
+
+    stubEngine({ start: () => ({ listenId: LISTEN }) });
+    await listen();
+    expect(store.getState().voiceListenNote).toEqual({ text: LISTEN_NOTES.sends, isFault: false });
+  });
+
   it('a start pressed twice opens one listening', async () => {
     const first = listen();
     const second = listen();
@@ -308,6 +321,24 @@ describe('another app in front', () => {
     expect(store.getState().voiceListening).toBeNull();
   });
 
+  it('closes the mic when another app came in front while it was starting', async () => {
+    const gate = gateOf();
+    stubEngine({
+      start: async () => {
+        await gate.promise;
+        return { listenId: LISTEN };
+      },
+    });
+    const starting = listen();
+    await setListeningAway({ isAway: true, getState: store.getState });
+    expect(callsTo('voice_listen_pause')).toEqual([]);
+    gate.open();
+    await starting;
+
+    expect(callsTo('voice_listen_pause')).toEqual([{ windowLabel: 'main', listenId: LISTEN }]);
+    expect(store.getState().voiceListening?.isAway).toBe(true);
+  });
+
   it('starts paused when Goodboy is not in front', async () => {
     vi.spyOn(document, 'hasFocus').mockReturnValue(false);
     await listen();
@@ -342,6 +373,19 @@ describe('a phrase while it listens', () => {
     expect(store.getState().voiceSpoken).toEqual([]);
     expect(store.getState().voiceHeard).toBeNull();
     expect(model.prompts).toHaveLength(0);
+  });
+
+  it('says so when a phrase could not be turned into words, and keeps listening', async () => {
+    await listen();
+    await hear({ seq: 1, committed: 'open the', pendingWords: 1 });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await hear({ seq: 1, isFinal: true, error: 'decoder crashed' });
+    expect(warn).toHaveBeenCalledWith('voice phrase transcription failed: decoder crashed');
+    warn.mockRestore();
+
+    expect(store.getState().voiceSpoken).toEqual([]);
+    expect(store.getState().voiceListenNote).toEqual({ text: LISTEN_NOTES.unheard, isFault: true });
+    expect(store.getState().voiceListening).not.toBeNull();
   });
 
   it('never draws a second bubble for a phrase that already ended', async () => {

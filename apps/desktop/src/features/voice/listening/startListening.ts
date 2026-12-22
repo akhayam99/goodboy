@@ -12,6 +12,7 @@ import { warmSpeechEngine } from '../warmSpeechEngine';
 import { windowLabelOf } from '../windowLabelOf';
 import { faultListening } from './faultListening';
 import { firstListenNote } from './firstListenNote';
+import { isWindowInFront } from './isWindowInFront';
 import { setListeningAway } from './setListeningAway';
 
 type Params = {
@@ -25,7 +26,7 @@ export const startListening = async ({ getState }: Params): Promise<void> => {
   }
   const token = crypto.randomUUID();
   const windowLabel = windowLabelOf();
-  state.voiceListenBegin({ token, windowLabel, note: firstListenNote() });
+  state.voiceListenBegin({ token, windowLabel });
   openAssistantChat({ isWide: false });
   void loadVoiceEngine().catch((error: unknown) =>
     console.warn(`voice engine early load failed, the phrase shows it: ${formatError(error)}`),
@@ -56,7 +57,11 @@ export const startListening = async ({ getState }: Params): Promise<void> => {
       return;
     }
     getState().voiceListenOpen({ token, listenId });
-    if (!document.hasFocus()) {
+    const note = firstListenNote();
+    if (note !== null) {
+      getState().voiceListenTell({ note });
+    }
+    if (live.isAway || !(await isWindowInFront())) {
       await setListeningAway({ isAway: true, getState });
     }
   } catch (rejection: unknown) {

@@ -4,6 +4,7 @@ import type {
   ListenEndParams,
   ListenOpenParams,
   ListenShowParams,
+  ListenTellParams,
   SetFn,
   SpokenHearParams,
   SpokenTargetParams,
@@ -16,7 +17,7 @@ type Deps = {
 const CLOSED_KEPT = 32;
 
 export const createListenActions = ({ set }: Deps) => ({
-  voiceListenBegin: ({ token, windowLabel, note }: ListenBeginParams): void => {
+  voiceListenBegin: ({ token, windowLabel }: ListenBeginParams): void => {
     set({
       voiceListening: {
         token,
@@ -26,7 +27,7 @@ export const createListenActions = ({ set }: Deps) => ({
         isAway: false,
         closedPhraseIds: [],
       },
-      voiceListenNote: note,
+      voiceListenNote: null,
       voiceLevel: 0,
     });
   },
@@ -40,6 +41,7 @@ export const createListenActions = ({ set }: Deps) => ({
         voiceListening: {
           ...live,
           listenId,
+          isAway: false,
           state: live.state === 'starting' ? 'listening' : live.state,
         },
       };
@@ -65,6 +67,9 @@ export const createListenActions = ({ set }: Deps) => ({
       }
       return { voiceListening: { ...live, isAway } };
     });
+  },
+  voiceListenTell: ({ note }: ListenTellParams): void => {
+    set({ voiceListenNote: note });
   },
   voiceListenEnd: ({ note }: ListenEndParams): void => {
     set((state) => ({

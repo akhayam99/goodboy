@@ -6,6 +6,7 @@ import { snapTargetsOf } from '../snapTargetsOf';
 import type { VoicePhrase, VoiceTranscript } from '../voiceTypes';
 import { voiceWorkspaceOf } from '../voiceWorkspaceOf';
 import { isVoiceWorking } from './isVoiceWorking';
+import { LISTEN_NOTES } from './listenNotes';
 import { pumpSpoken } from './pumpSpoken';
 
 type Params = {
@@ -24,6 +25,10 @@ export const hearPhrase = ({ transcript, phrase, getState, loadPorts }: Params):
   const hasError = transcript.error !== undefined && transcript.error !== '';
   if (transcript.isFinal && (hasError || transcript.committed.trim() === '')) {
     state.voiceSpokenDrop({ id: phrase.id });
+    if (hasError) {
+      state.voiceListenTell({ note: { text: LISTEN_NOTES.unheard, isFault: true } });
+      console.warn(`voice phrase transcription failed: ${transcript.error}`);
+    }
     return;
   }
   const asking = planHereOf({ state });

@@ -932,7 +932,7 @@ describe('the chat while it listens', () => {
 
   const listenOn = (): void => {
     act(() => {
-      store.getState().voiceListenBegin({ token: 'token-1', windowLabel: 'main', note: null });
+      store.getState().voiceListenBegin({ token: 'token-1', windowLabel: 'main' });
       store.getState().voiceListenOpen({ token: 'token-1', listenId: LISTEN });
     });
   };
