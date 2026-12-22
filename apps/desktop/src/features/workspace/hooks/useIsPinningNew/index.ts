@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { pinDragStore } from '../pinDragStore';
+import { pinDragStore } from '../../pinDrag/pinDragStore';
 
 const isPinningNewOf = (): boolean => pinDragStore.get()?.isPinned === false;
 

@@ -102,7 +102,7 @@ export const SelectableRow = ({
         onContextMenu={menu?.onContextMenu}
         onKeyDown={(event) => {
           onKeyDown?.(event);
-          if (!event.defaultPrevented) {
+          if (onKeyDown === undefined || !event.defaultPrevented) {
             menu?.onKeyDown(event);
           }
         }}

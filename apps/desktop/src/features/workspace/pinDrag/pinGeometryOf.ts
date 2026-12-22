@@ -17,7 +17,7 @@ type RectOfParams = {
   readonly element: Element | null;
 };
 
-const rectOf = ({ element }: RectOfParams): PaneRect | null => {
+const pinRectOf = ({ element }: RectOfParams): PaneRect | null => {
   if (element === null) {
     return null;
   }
@@ -34,15 +34,15 @@ export const pinGeometryOf = (): PinGeometry => {
           pinnedElement.querySelectorAll<HTMLElement>('[data-session-row="pinned"]'),
         ).flatMap((element): ReadonlyArray<PinRow> => {
           const id = element.getAttribute('data-row');
-          const rect = rectOf({ element });
+          const rect = pinRectOf({ element });
           return id === null || rect === null
             ? []
             : [{ id: brandId<SessionId>({ value: id }), rect }];
         });
   return {
-    sidebar: rectOf({ element: document.querySelector('[data-shell-rail]') }),
-    pinned: rectOf({ element: pinnedElement }),
+    sidebar: pinRectOf({ element: document.querySelector('[data-shell-rail]') }),
+    pinned: pinRectOf({ element: pinnedElement }),
     rows,
-    sessions: rectOf({ element: document.querySelector('[data-sidebar-section="Sessions"]') }),
+    sessions: pinRectOf({ element: document.querySelector('[data-sidebar-section="Sessions"]') }),
   };
 };

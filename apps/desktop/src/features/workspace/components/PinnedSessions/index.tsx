@@ -3,7 +3,7 @@ import { SidebarSection } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useCurrentSession, useSessions } from '../../../../store';
 import { usePinnedSessionIds } from '../../../../store/slices/session-pins/selectors';
-import { useIsPinningNew } from '../../pinDrag/useIsPinningNew';
+import { useIsPinningNew } from '../../hooks/useIsPinningNew';
 import { PinnedSessionRow } from './PinnedSessionRow';
 
 type Props = {

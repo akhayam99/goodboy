@@ -43,7 +43,7 @@ const lineYOf = ({ slot, rows, pinned }: Pick<SlotParams, 'slot' | 'rows' | 'pin
   return pinned.y + pinned.height - EMPTY_FOOT_PX;
 };
 
-const slotOf = ({ slot, rows, pinned, title, isPinned }: SlotParams): PinPlaceTarget | null => {
+const pinSlotOf = ({ slot, rows, pinned, title, isPinned }: SlotParams): PinPlaceTarget | null => {
   const y = lineYOf({ slot, rows, pinned });
   if (y < pinned.y || y > pinned.y + pinned.height) {
     return null;
@@ -81,7 +81,7 @@ export const pinTargetsOf = ({
             if (isPinned && (slot === own || slot === own + 1)) {
               return [];
             }
-            const target = slotOf({ slot, rows, pinned, title, isPinned });
+            const target = pinSlotOf({ slot, rows, pinned, title, isPinned });
             return target === null ? [] : [target];
           },
         );
