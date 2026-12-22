@@ -26,7 +26,7 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 #### The tab strip
 
 - **Change folder** is disabled while a command runs. It clears what is typed on the prompt, then types `cd`.
-- The **⋯** menu holds **Send last output**, **Copy worktree path** and **Open session**. A folder with no session has a quiet **Copy folder path** instead.
+- The **⋯** menu holds **Send last output**, **Copy worktree path** and **Open session**. A right click on a tab opens the same verbs for that tab. A folder with no session has a quiet **Copy folder path** instead.
 - **Send last output** attaches the end of the tab's scrollback to the session's composer. It is sent only when you send.
 - Selecting text in a terminal shows **Add to message**, which attaches just the selection the same way.
 - Each terminal tab starts with a status dot. Hover a tab to see what runs, the folder, the branch and its ports. A click on a port opens localhost in the session's browser, **⌘-click** in your own. Only TCP ports are detected.
@@ -248,7 +248,7 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 - Type a word to find a tab of any session, a project pin or a page this session visited. Words are never searched on the web.
 - Type the path of a local page, image or PDF, like `~/harborline/plan.html`, to open it in a tab. Reload reads the file again. The page reads only the files in its folder and the folders under it. A missing file, a folder or another kind of file says why under the address. A link or a page never opens a local file.
 - While a page loads, Reload becomes **Stop**. A page that never finishes says so after 30 seconds. **Back** and **Forward** turn off when there is nothing behind or ahead.
-- The arrow beside the address opens the page menu: **Add to message**, **Lend this tab to the Lead**, **Pin** or **Unpin**, This tab, Develop and **Clear data**. Clear data holds **Clear data of** the site and, last, **Clear every site in** the workspace. This tab holds Copy address, Duplicate, Open in your browser and Close tab. Develop holds the widths and, on macOS, **Inspect in Safari** and **Show site data**.
+- The arrow beside the address opens the page menu: **Add to message**, **Lend this tab to the Lead**, **Pin** or **Unpin**, This tab, Develop and **Clear data**. A right click on a tab opens the same tab verbs for that tab, with **Close tab** in place of This tab, and **Pin** only on the shown tab. Clear data holds **Clear data of** the site and, last, **Clear every site in** the workspace. This tab holds Copy address, Duplicate, Open in your browser and Close tab. Develop holds the widths and, on macOS, **Inspect in Safari** and **Show site data**.
 
 #### Lend a tab to the Lead
 

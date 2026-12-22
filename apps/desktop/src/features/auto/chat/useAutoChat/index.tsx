@@ -126,7 +126,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
     const sent = sentWorkOf({ view, agents }).map((work): TranscriptInsertion => ({
       key: work.key,
       beforeMs: work.beforeMs,
-      node: <SentWorkLine work={work} onOpen={openChild} />,
+      node: <SentWorkLine sessionId={session.id} work={work} onOpen={openChild} />,
     }));
     const lines = [...(commentQuote === null ? [] : [commentQuote]), ...traces, ...cards, ...sent];
     const tail: TranscriptInsertion = {

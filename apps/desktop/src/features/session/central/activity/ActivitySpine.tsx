@@ -1,5 +1,9 @@
 import { useCallback, useMemo, type ReactNode } from 'react';
-import { ActivitySpine as SpineList, type ActivitySpineItem } from '@goodboy/ui/run-spine';
+import {
+  ActivitySpine as SpineList,
+  type ActivitySpineItem,
+  type SpineMenuWrapParams,
+} from '@goodboy/ui/run-spine';
 import { brandId, type AgentId, type SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { agentPlace } from '../../../../store/slices/navigation/place';
@@ -10,6 +14,7 @@ import type { SpineEvent, SpineItem, SpineRun } from '../../timeline/sessionSpin
 import { ActivityEventRow } from './ActivityEventRow';
 import { ActivityFactRow } from './ActivityFactRow';
 import { ActivityRunHead } from './ActivityRunHead';
+import { ActivityRunMenu } from './ActivityRunMenu';
 import { ActivityVerb } from './ActivityVerb';
 import { useActivityOpenIds } from './hooks/useActivityOpenIds';
 
@@ -183,5 +188,29 @@ export const ActivitySpine = ({ sessionId, items, forcedOpenIds, onFocusAgent }:
     [actionOfEvent, items, onFocusAgent, targetOf, verbsOfEvent, verbsOfRun],
   );
 
-  return <SpineList label="Activity" items={spineItems} openIds={openIds} onToggle={toggle} />;
+  const withMenu = useCallback(
+    ({ id, children }: SpineMenuWrapParams) => {
+      const run = items.find((item) => item.kind === 'run' && item.id === id);
+      return (
+        <ActivityRunMenu
+          sessionId={sessionId}
+          agentId={run?.kind === 'run' ? run.agentId : null}
+          runId={id}
+        >
+          {children}
+        </ActivityRunMenu>
+      );
+    },
+    [items, sessionId],
+  );
+
+  return (
+    <SpineList
+      label="Activity"
+      items={spineItems}
+      openIds={openIds}
+      onToggle={toggle}
+      withMenu={withMenu}
+    />
+  );
 };
