@@ -12,7 +12,8 @@ import { AskHandoffRow } from './AskHandoffRow';
 import { AssistantAnswer } from './AssistantAnswer';
 import { ChoiceItem } from './ChoiceItem';
 import { EndLine } from './EndLine';
-import { WorkGroup } from './WorkGroup';
+import { ReadWarning } from './ReadWarning';
+import { WorkingLine } from './WorkingLine';
 
 type Props = {
   readonly turn: VoiceTurnEntry;
@@ -36,13 +37,18 @@ export const TurnItems = ({ turn, ports }: Props) => {
     turn.status === 'failed' ||
     turn.status === 'cancelled' ||
     turn.status === 'stopped';
+  const lastRead = items.findLast((item) => item.kind === 'read');
+  const hasAnswer = items.some((item) => item.kind === 'answer');
+  const isWorking = turn.status === 'running' && !hasAnswer;
   return (
     <>
       {groups.map((group, index) => {
         if (group.kind === 'reads') {
-          return (
-            <WorkGroup key={index} reads={group.reads} isWorking={turn.status === 'running'} />
-          );
+          return group.reads
+            .filter((read) => read.isUntrusted)
+            .map((read, readIndex) => (
+              <ReadWarning key={`${index}-${readIndex}`} label={read.label} />
+            ));
         }
         if (group.kind === 'actions') {
           return (
@@ -74,6 +80,7 @@ export const TurnItems = ({ turn, ports }: Props) => {
         }
         return null;
       })}
+      {isWorking && lastRead?.kind === 'read' ? <WorkingLine label={lastRead.label} /> : null}
       {handoff === null ? null : <AskHandoffRow handoff={handoff} />}
     </>
   );

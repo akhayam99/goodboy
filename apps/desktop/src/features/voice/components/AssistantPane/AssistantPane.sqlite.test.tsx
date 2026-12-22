@@ -174,36 +174,50 @@ describe('the Goodboy pane in the dock', () => {
     expect(field().value).toBe('');
   });
 
-  it('groups reads under one disclosure and says when a read was outside text', () => {
+  it('shows one quiet line while it works, then drops it and keeps the outside text warning', () => {
+    const reads: ReadonlyArray<VoiceTurnItem> = [
+      {
+        kind: 'read',
+        tool: 'look.pullRequest',
+        label: 'Checks of #318',
+        concluded: 'Checks of #318: 6 passed, none running',
+        isUntrusted: false,
+      },
+      {
+        kind: 'read',
+        tool: 'look.log',
+        label: 'Lint log of #318',
+        concluded: 'Lint log of #318: clean',
+        isUntrusted: true,
+      },
+    ];
+    seedTurn({
+      id: 'turn-working',
+      said: 'is the pull request of payments-api green',
+      status: 'running',
+      items: reads,
+    });
     seedTurn({
       id: 'turn-reads',
-      said: 'is the pull request of payments-api green',
+      said: 'and the lint',
       items: [
-        {
-          kind: 'read',
-          tool: 'look.pullRequest',
-          label: 'Checks of #318',
-          concluded: 'Checks of #318: 6 passed, none running',
-          isUntrusted: false,
-        },
-        {
-          kind: 'read',
-          tool: 'look.log',
-          label: 'Lint log of #318',
-          concluded: 'Lint log of #318: clean',
-          isUntrusted: true,
-        },
+        ...reads,
         { kind: 'answer', markdown: 'Yes, **all 6 checks passed**.', refs: [], asOf: null },
       ],
     });
     render(<AssistantPane onClose={() => undefined} />);
 
-    const toggle = screen.getByRole('button', { name: /Looked at 2 things/ });
+    const lines = document.querySelectorAll('[data-assistant-working]');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.textContent).toBe('Looking at lint log of #318');
+    expect(screen.queryByText(/Looked at/)).toBeNull();
     expect(screen.queryByText(/6 passed, none running/)).toBeNull();
-    fireEvent.click(toggle);
-    screen.getByText('Checks of #318: 6 passed, none running');
-    screen.getByText(/Read outside text: Lint log of #318\. Every change now asks first\./);
     screen.getByText('all 6 checks passed');
+    const warnings = document.querySelectorAll('[data-assistant-warning]');
+    expect(warnings).toHaveLength(2);
+    expect(warnings[0]?.textContent).toBe(
+      'Read outside text: Lint log of #318. Every change now asks first.',
+    );
   });
 
   it('pins a confirm above the composer and Enter runs the step', async () => {

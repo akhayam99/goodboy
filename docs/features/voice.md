@@ -162,7 +162,7 @@ Each step is a row with a word for its state: Waiting, Running, Done, Needs you,
 
 - An empty pane lists the areas with a few phrases each. A click puts a phrase in the box.
 - The box has a mic button, the model that answers and **Enter** to send. Esc clears the text, and a second Esc stops the work. Holding your talk key never writes into this box.
-- Things Goodboy looked at fold into one line, such as "Looked at 2 things". Open it to read each one. Text from outside says so, and every change after it asks first.
+- While Goodboy works, one quiet line says what it looks at, such as "Looking at checks of #318". The line changes as it goes and disappears when the answer comes. When it read text from outside, a line of its own says so and that every change after it asks first. It shows only when that happens.
 - Each change is a row with its state. A failed row says why and has **Retry**. A done row has **Undo**.
 - A step that waits for you sits above the box. **Enter** confirms, **Esc** cancels, and **1** to **3** pick, as long as you are not typing.
 - A question with options shows the options. Pick one and the phrase goes on.
