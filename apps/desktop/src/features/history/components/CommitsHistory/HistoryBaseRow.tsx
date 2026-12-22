@@ -4,6 +4,9 @@ import type { HistoryGraph, SessionId } from '@goodboy/types';
 
 import { HISTORY_FOCUS_BASE_EVENT, diffEventName } from '../../../actions/kinds/diff';
 
+const REBASE_BUTTON_SELECTOR =
+  '[data-branch-primary="diff.rebase"], [data-branch-secondary="diff.rebase"]';
+
 type Props = {
   readonly sessionId: SessionId;
   readonly graph: HistoryGraph | null;
@@ -31,12 +34,18 @@ export const HistoryBaseRow = ({
         return;
       }
       appScrollIntoView({ element: heading, block: 'center' });
-      const page = heading.closest('[data-branch-pane]') ?? document;
-      page
-        .querySelector<HTMLElement>(
-          '[data-branch-primary="diff.rebase"], [data-branch-secondary="diff.rebase"]',
-        )
-        ?.focus();
+      const scopes = [
+        heading.closest('[data-branch-pane]'),
+        heading.closest('[data-session-frame]'),
+        document,
+      ];
+      for (const scope of scopes) {
+        const button = scope?.querySelector<HTMLElement>(REBASE_BUTTON_SELECTOR);
+        if (button != null) {
+          button.focus();
+          return;
+        }
+      }
     };
     window.addEventListener(name, onFocus);
     return () => window.removeEventListener(name, onFocus);
