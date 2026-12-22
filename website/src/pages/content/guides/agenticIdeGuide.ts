@@ -7,18 +7,32 @@ import type { Guide } from '../Guide';
 export const AGENTIC_IDE_GUIDE = {
   path: SITE.guides.agenticIde,
   published: '2026-12-15',
-  updated: '2026-12-15',
-  title: 'Agentic IDE vs ADE: which one do you need?',
+  updated: '2026-12-22',
+  title: 'IDE vs ADE: the difference, and where an agentic IDE fits',
   navLabel: GUIDE_NAV.agenticIde,
   description:
-    'What an agentic IDE does, what it is good at and where it strains, how an ADE differs, and how to pick the one that fits your work.',
-  summary: 'What an agentic IDE does, where it strains, and when an ADE fits better.',
+    'An IDE is where you write code, and an ADE is where you direct the agents that write it. See where an agentic IDE fits between them and which one you need.',
+  summary: 'What separates an IDE, an agentic IDE and an ADE, and which one fits your work.',
   definition:
-    'An agentic IDE is a code editor with a coding agent built in. You give the agent a task in the project you have open, and it plans the change, edits files, runs commands and shows you the result. An agentic development environment (ADE) runs several agents at once, each on its own branch, while you direct them and review what they change.',
+    'An IDE is where you write code, and an ADE is where you direct the agents that write it. ADE is short for agentic development environment: it runs several coding agents at once, each on its own branch, and you review what they change. An agentic IDE sits between the two: it is a code editor with one coding agent built in, working in the project you have open.',
   sections: [
     {
+      id: 'difference',
+      heading: 'What separates an IDE from an ADE',
+      paragraphs: [
+        'The difference is who writes the code. An IDE is built around the file in front of you: you write the code, and an assistant may suggest the next line. An ADE is built around tasks: you write a goal, an agent does the work on its own branch, and you read the result before it merges.',
+        'So an IDE shows you one project in depth, and an ADE shows you where each task stands and which one needs you.',
+      ],
+      links: [
+        {
+          label: 'Compare an ADE, an IDE and a terminal agent',
+          href: `${SITE.ade}#ade-compare`,
+        },
+      ],
+    },
+    {
       id: 'agent-loop',
-      heading: 'How the agent works inside the editor',
+      heading: 'How an agentic IDE works',
       paragraphs: [
         'Unlike autocomplete, which offers the next line, the agent in an agentic IDE takes a whole task. A typical round has four steps.',
       ],
@@ -120,7 +134,7 @@ export const AGENTIC_IDE_GUIDE = {
     },
     {
       id: 'which-one',
-      heading: 'Which one fits your work',
+      heading: 'IDE or ADE: which one fits your work',
       paragraphs: [
         'The choice depends on how many tasks you have open and how close you want to stay to each edit.',
       ],

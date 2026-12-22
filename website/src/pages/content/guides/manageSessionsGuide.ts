@@ -6,7 +6,7 @@ import type { Guide } from '../Guide';
 export const MANAGE_SESSIONS_GUIDE = {
   path: SITE.guides.sessions,
   published: '2026-12-04',
-  updated: '2026-12-12',
+  updated: '2026-12-22',
   title: 'Manage multiple coding agent sessions without losing track',
   navLabel: GUIDE_NAV.sessions,
   description:
@@ -21,6 +21,9 @@ export const MANAGE_SESSIONS_GUIDE = {
       paragraphs: [
         'Every session ends in a diff you have to read, and every question it asks needs your answer. With too many sessions open, you spend more time catching up on each one than building.',
         'Start with two or three. Add a session only when you keep up with the reviews of the ones you have.',
+      ],
+      links: [
+        { label: 'How many agents can you run at once', href: `${SITE.guides.parallel}#how-many` },
       ],
     },
     {
@@ -106,19 +109,9 @@ export const MANAGE_SESSIONS_GUIDE = {
     heading: 'Common questions',
     items: [
       {
-        question: 'How many coding agent sessions can I run at once?',
-        answer:
-          "Start with two or three, and add one when you're keeping up with the reviews. Past that, catching up on each session costs more than it saves.",
-      },
-      {
         question: 'How do I know which Claude Code session needs my input?',
         answer:
           'In terminal tabs you check each one, or rely on its notification. In Goodboy the session moves to the top of the Running lane with the question, and the app icon shows how many are waiting.',
-      },
-      {
-        question: 'Do I need a separate worktree for every session?',
-        answer:
-          'Yes, if the sessions change code in the same repository. Otherwise the agents overwrite each other.',
       },
       {
         question: 'Can I see Claude Code and Codex sessions together?',

@@ -56,7 +56,7 @@ export const GLOSSARY_GUIDE = {
           paragraphs: [
             'A code editor with a coding agent built in, working in the project you have open. An ADE runs several agents at once instead, each on its own branch.',
           ],
-          links: [{ label: 'Agentic IDE vs ADE', href: SITE.guides.agenticIde }],
+          links: [{ label: 'IDE vs ADE', href: SITE.guides.agenticIde }],
         },
         {
           id: 'branch',

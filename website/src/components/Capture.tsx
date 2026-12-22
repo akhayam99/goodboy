@@ -23,7 +23,7 @@ type CropStyle = CSSProperties & {
 
 export const Capture = ({ capture, isHero = false, maxPx }: Props) => {
   const { crop } = capture;
-  const { src, srcSet, sizes } = captureSources({ capture, maxPx });
+  const { src, avifSrcSet, sizes } = captureSources({ capture, maxPx });
   const style: CropStyle = {
     '--cx': crop.x,
     '--cy': crop.y,
@@ -42,17 +42,18 @@ export const Capture = ({ capture, isHero = false, maxPx }: Props) => {
       data-hero-capture={isHero ? '' : undefined}
     >
       <div className="captureShot" style={style}>
-        <img
-          src={src}
-          srcSet={srcSet}
-          sizes={sizes}
-          width={capture.width}
-          height={capture.height}
-          alt={capture.alt}
-          loading={isHero ? undefined : 'lazy'}
-          fetchPriority={isHero ? 'high' : undefined}
-          decoding="async"
-        />
+        <picture>
+          <source type="image/avif" srcSet={avifSrcSet} sizes={sizes} />
+          <img
+            src={src}
+            width={capture.width}
+            height={capture.height}
+            alt={capture.alt}
+            loading={isHero ? undefined : 'lazy'}
+            fetchPriority={isHero ? 'high' : undefined}
+            decoding="async"
+          />
+        </picture>
       </div>
     </div>
   );
