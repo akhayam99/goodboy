@@ -21,6 +21,7 @@ type MergeParams = {
 
 const FACT_KEYS = [
   'status',
+  'runId',
   'startedAt',
   'completedAt',
   'lastFinishedAt',
@@ -53,11 +54,13 @@ const withStoredStatus = ({ before, current, stored }: MergeParams): ReadonlyArr
       doneAt: _doneAt,
       stoppedAt: _stoppedAt,
       stoppedBy: _stoppedBy,
+      runId: _runId,
       ...rest
     } = agent;
     return {
       ...rest,
       status: row.status,
+      ...(row.runId == null ? {} : { runId: row.runId }),
       ...(row.startedAt === undefined ? {} : { startedAt: row.startedAt }),
       ...(row.completedAt === undefined ? {} : { completedAt: row.completedAt }),
       ...(row.lastFinishedAt === undefined ? {} : { lastFinishedAt: row.lastFinishedAt }),

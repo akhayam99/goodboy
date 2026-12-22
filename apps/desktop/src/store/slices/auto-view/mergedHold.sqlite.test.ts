@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { LEDGER_MOUNT } from '../../runtime/auto/testing/fakePorts';
 import { makeRuntimeWorld, type RuntimeWorld } from '../../runtime/auto/testing/runtimeWorld';
+import { autoTreeWordOf } from '../../../features/auto/autoTreeWordOf';
+import { autoGlanceOf } from '../../../features/auto/glance/autoGlanceOf';
+import { MERGED_HOLD_WORDS } from '../../../features/auto/mergedHoldWords';
+import { leadAsksOf } from '../../runtime/auto/asks/leadAsksOf';
 import { readAutoTreeViews } from './readAutoTreeViews';
 
 const MERGED = {
@@ -69,5 +73,32 @@ describe('the message held for a merged branch', () => {
       'add the csv header',
       'and a footer',
     ]);
+  });
+
+  it('reads as Needs you, with the words of the card, and counts as an ask', async () => {
+    const { world } = await heldWorld();
+    const view = await viewOf(world);
+
+    const word = autoTreeWordOf({ view, rootTurn: null, isEnded: false });
+
+    expect(word.lead).toEqual({ stop: 'waitsForYou', reason: 'ask' });
+    expect(word.state).toBe('asking');
+    expect(word.run).toBe('needsYou');
+    expect(leadAsksOf({ view }).map((ask) => ask.kind)).toEqual(['branch_ended']);
+    expect(autoGlanceOf({ view, rootTurn: null, isEnded: false }).sentence).toBe(
+      MERGED_HOLD_WORDS.merged,
+    );
+  });
+
+  it('reads as Done again once the message went to the Lead', async () => {
+    const { world, rowId } = await heldWorld();
+    await world.runtime.sendNow({ treeId: world.treeId, rowId });
+
+    const view = await viewOf(world);
+
+    expect(leadAsksOf({ view })).toEqual([]);
+    expect(autoTreeWordOf({ view, rootTurn: null, isEnded: false }).lead.stop).not.toBe(
+      'waitsForYou',
+    );
   });
 });

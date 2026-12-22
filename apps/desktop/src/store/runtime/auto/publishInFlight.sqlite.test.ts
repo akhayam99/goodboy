@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { knownLaunch } from '../../../shared/lib/knownLaunch';
 import { publishRowsOf } from '../../../features/auto/chat/publishRowsOf';
 import { PUSH_LIVE_WINDOW_MS } from './settledPush/PUSH_LIVE_WINDOW_MS';
 import { PUSH_SWEEP_RETRY_MS } from './settledPush/PUSH_SWEEP_RETRY_MS';
@@ -444,5 +445,120 @@ describe('the boot sweep of a push left pushing', () => {
     expect(retried.rows[0]).toMatchObject({ state: 'pushed' });
     expect(restarted.state.ports.pushes).toHaveLength(1);
     expect(await recordOf(restarted)).toMatchObject({ state: 'pushed' });
+  });
+});
+
+describe('a push left pushing by the previous run of the app', () => {
+  afterEach(() => {
+    knownLaunch.launchId = null;
+  });
+
+  type LaunchParams = {
+    readonly world: RuntimeWorld;
+    readonly afterMs: number;
+  };
+
+  const launchAfter = ({ world, afterMs }: LaunchParams): void => {
+    knownLaunch.launchId = `${nowOf({ world }) + afterMs}-4242`;
+  };
+
+  it('offers the retry on the card instead of waiting for the window to pass', async () => {
+    const world = await settle({ publishes: [LEDGER_PUSH] });
+    await leavePushing({ world, startedAt: nowOf({ world }) });
+
+    const waiting = publishRowsOf({ delegations: await delegationsOf(world) });
+    expect(waiting[0]?.line).toMatchObject({ state: 'pushing', canRetry: false });
+
+    launchAfter({ world, afterMs: 1_000 });
+    const rows = publishRowsOf({ delegations: await delegationsOf(world) });
+
+    expect(rows[0]?.line).toMatchObject({ state: 'failed', canRetry: true });
+  });
+
+  it('pushes again on retry and reads origin first', async () => {
+    const world = await settle({ publishes: [LEDGER_PUSH] });
+    await leavePushing({ world, startedAt: nowOf({ world }) });
+    launchAfter({ world, afterMs: 1_000 });
+    const pushesBefore = world.state.ports.pushes.length;
+
+    const retried = await world.runtime.publish({
+      act: 'retry',
+      delegationIds: await idsOf(world),
+    });
+
+    expect(retried.rows[0]).toMatchObject({ state: 'pushed' });
+    expect(world.state.ports.remoteReads.length).toBeGreaterThan(0);
+    expect(world.state.ports.pushes).toHaveLength(pushesBefore + 1);
+    expect(await recordOf(world)).toMatchObject({ state: 'pushed' });
+  });
+
+  it('reads a push that did land as pushed without pushing again', async () => {
+    const world = await settle({ publishes: [LEDGER_PUSH] });
+    const record = await recordOf(world);
+    await leavePushing({ world, startedAt: nowOf({ world }) });
+    world.state.ports.setRemoteReads(LEDGER_PATH, [
+      { kind: 'sha', branch: record.branch ?? '', sha: record.sha ?? '' },
+    ]);
+    launchAfter({ world, afterMs: 1_000 });
+    const pushesBefore = world.state.ports.pushes.length;
+
+    const retried = await world.runtime.publish({
+      act: 'retry',
+      delegationIds: await idsOf(world),
+    });
+
+    expect(retried.rows[0]).toMatchObject({ state: 'pushed' });
+    expect(world.state.ports.pushes).toHaveLength(pushesBefore);
+  });
+
+  it('refuses every other answer and pushes nothing', async () => {
+    const world = await settle({ publishes: [LEDGER_PUSH] });
+    await leavePushing({ world, startedAt: nowOf({ world }) });
+    launchAfter({ world, afterMs: 1_000 });
+    const pushesBefore = world.state.ports.pushes.length;
+
+    for (const act of ['confirm', 'decline', 'put_back'] as const) {
+      const result = await world.runtime.publish({ act, delegationIds: await idsOf(world) });
+      expect(result.rows[0]).toMatchObject({ state: 'refused' });
+    }
+    expect(world.state.ports.pushes).toHaveLength(pushesBefore);
+  });
+
+  it('still refuses a push that another window of this run of the app started', async () => {
+    const world = await settle({ publishes: [LEDGER_PUSH] });
+    launchAfter({ world, afterMs: -1_000 });
+    await leavePushing({ world, startedAt: nowOf({ world }) });
+    const pushesBefore = world.state.ports.pushes.length;
+
+    const result = await world.runtime.publish({
+      act: 'retry',
+      delegationIds: await idsOf(world),
+    });
+
+    expect(result.rows[0]).toMatchObject({
+      state: 'refused',
+      message: 'This push is already under way.',
+    });
+    expect(world.state.ports.pushes).toHaveLength(pushesBefore);
+  });
+
+  it('settles it on the boot sweep, and leaves a push of this run alone', async () => {
+    const world = await settle({ publishes: [LEDGER_PUSH] });
+    await leavePushing({ world, startedAt: nowOf({ world }) });
+    const booted = restartedWorld({ world, isLeaseLapsed: false });
+    launchAfter({ world, afterMs: -1_000 });
+
+    expect(await sweepStalePushing({ ctx: booted.state.ctx })).toMatchObject({
+      swept: 0,
+      live: 1,
+    });
+
+    launchAfter({ world, afterMs: 1_000 });
+
+    expect(await sweepStalePushing({ ctx: booted.state.ctx })).toMatchObject({
+      swept: 1,
+      live: 0,
+    });
+    expect(await recordOf(world)).toMatchObject({ state: 'failed', isRetryable: true });
   });
 });

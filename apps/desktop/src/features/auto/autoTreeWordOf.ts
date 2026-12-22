@@ -82,7 +82,7 @@ export const autoTreeWordOf = ({ view, rootTurn, isEnded }: Params): AutoTreeWor
       projectAskOf({ view }) !== null ||
       needsYouRoleNouns({ delegations: view.delegations }).length > 0,
     isPausedAtLimit: isAutoPausedAtLimit({ view }),
-    isHeld: view.hold != null,
+    isHeld: view.hold != null || view.mergedHold != null,
     isBlockRecovered: isAutoBlockRecovered({ delegations: view.delegations }),
     hasOpenAsk: leadAsksOf({ view }).length > 0,
     isChildLive: view.delegations.some((delegation) => LIVE_CHILD_STATES.has(delegation.state)),

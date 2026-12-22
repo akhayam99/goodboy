@@ -34,6 +34,7 @@ import type { LeadCandidate } from '../../../features/work/sendToLead/leadCandid
 import { registerWithdrawPort } from '../../../features/auto/withdrawPort';
 import { sentToLeadStatusOf } from '../../../features/work/sendToLead/sentToLeadStatusOf';
 import { SEND_TO_LEAD_COPY } from '../../../features/work/sendToLead/sendToLeadCopy';
+import type { DrainOutcome } from '../agentQueue/drainAgentQueue';
 import type { SendToLeadItem } from './types';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
@@ -113,7 +114,7 @@ const statusNow = () => {
 const storedThreads = async () =>
   (await getAgentById(storySqlite(), FIXTURE_ROOT))?.sourceThreadIds ?? [];
 
-const drain = vi.fn(async () => undefined);
+const drain = vi.fn(async (_params: unknown): Promise<DrainOutcome | undefined> => undefined);
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -151,6 +152,19 @@ describe('Send to Lead', () => {
     expect(await storedThreads()).toEqual([THREAD]);
     expect(drain).toHaveBeenCalledWith({ sessionId: FIXTURE_SESSION, agentId: FIXTURE_ROOT });
     expect(statusNow()).toBe('notRead');
+  });
+
+  it('reads as waiting, not sent, when the branch of the Lead is finished', async () => {
+    await seedLead();
+    drain.mockImplementationOnce(async () => ({
+      itemId: entry()?.messageId ?? '',
+      delivery: { isDelivered: true, failure: null, isHeld: true },
+    }));
+
+    await useAppStore.getState().sendToLead({ ...ITEM, candidate: CANDIDATE });
+
+    expect(entry()?.phase).toBe('waiting');
+    expect(entry()?.failure).toBeNull();
   });
 
   it('reads is on it once the Lead took the message', async () => {

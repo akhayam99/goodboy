@@ -133,6 +133,11 @@ launch. `watchLiveRuns` (`store/runtime/live-work/watchLiveRuns/`, mounted in
   streams and an undecided permission ask are kept, and the stop is one
   statement, so with two windows exactly one settles the run. The other window
   reads the row and adopts it.
+- A run another window started reaches this window through `refreshRunState`
+  with its run id, so the same check settles it when its own window closed
+  before writing the end. A running row with no run id is read from the stored
+  row first: a settled row is adopted, a running one is left while its run is
+  live and goes through the same guarded stop once it is not.
 - A turn state left `running` for a run that is not live goes to idle, and the
   session's `running` state is written back to idle only by the window that won
   the stop (`writeOwnedSessionState`).

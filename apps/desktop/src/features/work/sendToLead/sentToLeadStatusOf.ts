@@ -7,6 +7,7 @@ export type SentToLeadStatus =
   | Readonly<{ kind: 'sending' }>
   | Readonly<{ kind: 'starting' }>
   | Readonly<{ kind: 'notRead' }>
+  | Readonly<{ kind: 'waits' }>
   | Readonly<{ kind: 'onIt' }>
   | Readonly<{ kind: 'stopped' }>
   | Readonly<{ kind: 'failed'; failure: string }>
@@ -38,6 +39,9 @@ export const sentToLeadStatusOf = ({ entry, queue, views }: Params): SentToLeadS
     return { kind: 'starting' };
   }
   const view = views.find((candidate) => candidate.tree.rootAgentId === rootAgentId) ?? null;
+  if (entry.phase === 'waiting' && view?.mergedHold != null) {
+    return { kind: 'waits' };
+  }
   if (entry.isNew) {
     if (view === null) {
       return { kind: 'starting' };

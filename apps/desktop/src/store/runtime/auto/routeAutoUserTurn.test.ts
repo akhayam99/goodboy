@@ -302,6 +302,23 @@ describe('a message typed to an Auto agent', () => {
     expect(onStarted).toHaveBeenCalledTimes(1);
   });
 
+  it('returns a held outcome and writes no echo when the branch is finished', async () => {
+    registerAutoUserTurnPort({
+      port: vi.fn<AutoUserTurnPort>(async ({ onQueued }) => {
+        onQueued?.({ rowId: 'outbox-row-9', isHeld: true });
+        return 'queued';
+      }),
+    });
+    const { get, appendTurnEvent } = harness({ agents: [autoRow] });
+    const onStarted = vi.fn();
+
+    const result = await routeAutoUserTurn({ get, input: inputOf({ onStarted }) });
+
+    expect(result).toEqual({ blockedOverBudget: false, isBranchHeld: true });
+    expect(appendTurnEvent).not.toHaveBeenCalled();
+    expect(onStarted).toHaveBeenCalledTimes(1);
+  });
+
   it('reads the trees again before the composer tray lets go of the message', async () => {
     registerAutoUserTurnPort({ port: vi.fn<AutoUserTurnPort>(async () => 'queued') });
     const { get, loadAutoTrees } = harness({ agents: [autoRow] });
