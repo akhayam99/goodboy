@@ -105,25 +105,23 @@ export const rebaseBranch = (set: SetFn, get: GetFn) => {
       },
     });
     let requestRun = get().historyRuns[mountId];
+    const requestStartedAt = requestRun?.startedAt;
     const rebase = await readRebasePlan({
       worktreePath: target.worktreePath,
       baseBranch: ontoBranch ?? target.baseBranch,
       fetches: true,
     }).catch((error: unknown) => formatError(error));
-    const changeDuringFetch = identityChange({ get, sessionId, mountId, identity });
     const runNow = get().historyRuns[mountId];
-    if (runNow !== requestRun || changeDuringFetch !== null) {
-      if (runNow === undefined || runNow.phase !== 'predicting') {
-        return 'stopped';
-      }
-      return stopWith({
-        reason: 'failed',
-        message:
-          changeDuringFetch ??
-          'The branch changed while the rebase was prepared. Nothing was changed.',
-        files: [],
-        sha: null,
-      });
+    if (
+      runNow === undefined ||
+      runNow.startedAt !== requestStartedAt ||
+      runNow.phase !== 'predicting'
+    ) {
+      return 'stopped';
+    }
+    const changeDuringFetch = identityChange({ get, sessionId, mountId, identity });
+    if (changeDuringFetch !== null) {
+      return stopWith({ reason: 'failed', message: changeDuringFetch, files: [], sha: null });
     }
     if (typeof rebase === 'string') {
       return stopWith({ reason: 'failed', message: rebase, files: [], sha: null });
