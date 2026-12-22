@@ -92,6 +92,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -105,6 +106,52 @@ describe('useVoiceWatches', () => {
     await Promise.resolve();
 
     expect(engineLoad.calls).toBe(0);
+  });
+
+  it('reads the watches once and never again on its own while nothing is watched', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const loadWatches = vi.spyOn(store.getState(), 'loadVoiceWatches');
+    renderHook(() => useVoiceWatches());
+    await vi.waitFor(() => expect(store.getState().hasVoiceWatchesLoaded).toBe(true));
+
+    vi.advanceTimersByTime(5 * 60_000);
+
+    expect(loadWatches).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads them again when the window comes to the front, for a watch another window set', async () => {
+    renderHook(() => useVoiceWatches());
+    await vi.waitFor(() => expect(store.getState().hasVoiceWatchesLoaded).toBe(true));
+    await plantExpired();
+
+    window.dispatchEvent(new Event('focus'));
+
+    await vi.waitFor(async () => expect(await savedStates()).toEqual(['expired']), {
+      timeout: SETTLE_WAIT_MS,
+    });
+  });
+
+  it('keeps polling while a watch waits', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    await plantExpired();
+    engineLoad.isFailing = true;
+    const loadWatches = vi.spyOn(store.getState(), 'loadVoiceWatches');
+    renderHook(() => useVoiceWatches());
+    await vi.waitFor(() => expect(engineLoad.calls).toBeGreaterThan(0));
+
+    vi.advanceTimersByTime(60_000);
+
+    expect(loadWatches).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the same record when the rows did not change', async () => {
+    await plantExpired();
+    await store.getState().loadVoiceWatches({ workspaceId });
+    const first = store.getState().voiceWatches;
+
+    await store.getState().loadVoiceWatches({ workspaceId });
+
+    expect(store.getState().voiceWatches).toBe(first);
   });
 
   it('keeps a watch waiting when the engine cannot load, and settles it on the next check', async () => {

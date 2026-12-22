@@ -158,8 +158,13 @@ const keyOn = ({ target, key }: KeyParams): void => {
 const searchName = () => `${NAMES.searchOrRun} (${shortcutGlyphs('palette.open')})`;
 
 describe('voice from any page', () => {
-  it('asks the speech engine to warm up once when the bridge mounts', async () => {
+  it('leaves the speech engine alone at launch and warms it when the key goes down', async () => {
     renderBar();
+    await act(async () => {});
+    expect(callsTo({ command: 'voice_engine_warm' })).toHaveLength(0);
+
+    press();
+
     await waitFor(() => expect(callsTo({ command: 'voice_engine_warm' })).toHaveLength(1));
   });
 

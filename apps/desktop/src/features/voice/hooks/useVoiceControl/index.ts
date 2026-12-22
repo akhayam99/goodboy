@@ -16,7 +16,7 @@ import { recheckMicPermission } from '../../recheckMicPermission';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
 import { toggleAssistant } from '../../toggleAssistant';
 import type { FaultParams } from '../../talkHoldOf';
-import { voiceEngineWarm } from '../../commands/voiceEngineWarm';
+import { warmSpeechEngine } from '../../warmSpeechEngine';
 import { offeredLanguagesOf } from '../../offeredLanguagesOf';
 import { vocabularyOf } from '../../vocabularyOf';
 import { voiceFaultOf } from '../../voiceFaultOf';
@@ -76,6 +76,7 @@ export const useVoiceControl = (): void => {
     void loadVoiceEngine().catch((error: unknown) =>
       console.warn(`voice engine early load failed, the phrase shows it: ${formatError(error)}`),
     );
+    warmSpeechEngine();
     const state = useAppStore.getState();
     ensureVoiceSpare({
       state,
@@ -125,11 +126,6 @@ export const useVoiceControl = (): void => {
   useEffect(() => {
     void useAppStore.getState().loadVoiceTurns();
     void useAppStore.getState().loadVoiceLanguage();
-    void voiceEngineWarm().catch((error: unknown) =>
-      console.warn(
-        `voice engine warm start failed, the first phrase loads it: ${formatError(error)}`,
-      ),
-    );
   }, []);
 
   useEffect(() => {

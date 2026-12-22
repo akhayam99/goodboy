@@ -6,6 +6,7 @@ import { changedTextOf } from './changedTextOf';
 import { expiredTextOf } from './expiredTextOf';
 import { firedTextOf } from './firedTextOf';
 import { isWatchQuiet } from './isWatchQuiet';
+import { tellWatch } from './tellWatch';
 import { watchStateOf } from './watchStateOf';
 
 type Deps = {
@@ -57,7 +58,7 @@ export const checkVoiceWatches =
           if (await get().moveVoiceWatchState({ id: watch.id, from: 'waiting', to: 'expired' })) {
             const line = expiredTextOf({ condition: watch.condition });
             lines.push(line);
-            await get().startPlan({ ...base, utterance: line, steps: [] });
+            await tellWatch({ get, watch, plan: { ...base, utterance: line, steps: [] } });
           }
           continue;
         }
@@ -74,10 +75,10 @@ export const checkVoiceWatches =
           ? changedTextOf({ condition: watch.condition })
           : firedTextOf({ condition: watch.condition, thenStep: watch.thenStep });
         lines.push(line);
-        await get().startPlan({
-          ...base,
-          utterance: line,
-          steps: thenStepsOf({ watch }),
+        await tellWatch({
+          get,
+          watch,
+          plan: { ...base, utterance: line, steps: thenStepsOf({ watch }) },
         });
       }
     };

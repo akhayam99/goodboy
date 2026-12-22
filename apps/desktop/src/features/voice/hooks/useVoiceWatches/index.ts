@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { startPoll } from '../../../../shared/lib/usePoll/startPoll';
-import { isMainWindow } from '../../../workspace/window';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 import { checkVoiceWatches } from '../../watch/checkVoiceWatches';
 import { showWatchBanner } from '../../watch/showWatchBanner';
@@ -17,7 +16,7 @@ export const useVoiceWatches = (): void => {
   const workspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));
 
   useEffect(() => {
-    if (!isMainWindow() || workspaceId === null) {
+    if (workspaceId === null) {
       return;
     }
     let isGone = false;
@@ -55,11 +54,18 @@ export const useVoiceWatches = (): void => {
         .loadVoiceWatches({ workspaceId })
         .then(() => check());
     };
+    const pollWaiting = (): void => {
+      if (hasWaiting()) {
+        reloadAndCheck();
+      }
+    };
+    reloadAndCheck();
+    window.addEventListener('focus', reloadAndCheck);
     const stopPoll = startPoll({
-      run: reloadAndCheck,
+      run: pollWaiting,
       everyMs: POLL_MS,
       gate: 'always',
-      isImmediate: true,
+      isImmediate: false,
     });
     const stopStore = useAppStore.subscribe(() => {
       if (settle !== null || !hasWaiting()) {
@@ -72,6 +78,7 @@ export const useVoiceWatches = (): void => {
     });
     return () => {
       isGone = true;
+      window.removeEventListener('focus', reloadAndCheck);
       stopPoll();
       stopStore();
       if (settle !== null) {

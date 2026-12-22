@@ -3,7 +3,9 @@ import type { VoiceWatchRecord, VoiceWatchState, WorkspaceId } from '@goodboy/ty
 import { WATCH_OPEN_LIMIT } from '../../../features/voice/watch/watchLimits';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { NOTHING_CHANGED, READ_FAILED } from '../notifications/errorRecovery';
+import { turnEntryOf } from '../../../features/voice/turnEntryOf';
 import type { GetFn, SetFn } from './types';
+import { writeTurn } from './writeTurn';
 
 type Deps = {
   readonly set: SetFn;
@@ -24,13 +26,36 @@ type MoveParams = {
   readonly to: VoiceWatchState;
 };
 
+type WatchTurnParams = {
+  readonly watch: VoiceWatchRecord;
+  readonly line: string;
+};
+
 export type OpenWatchResult =
   { readonly isOk: true } | { readonly isOk: false; readonly reason: string };
 
 const LIMIT_REASON = `You already have ${WATCH_OPEN_LIMIT} watches open. Stop one first.`;
+const NOT_STARTED = "I couldn't start what comes next.";
 const NOT_SAVED = "Couldn't save the watch. Nothing changed.";
 
 export const createWatchActions = ({ set, get }: Deps) => ({
+  writeWatchTurn: ({ watch, line }: WatchTurnParams): Promise<boolean> =>
+    writeTurn({
+      set,
+      get,
+      entry: turnEntryOf({
+        id: crypto.randomUUID(),
+        said: line,
+        source: 'typed',
+        outcome: NOT_STARTED,
+        status: 'failed',
+        steps: [],
+        createdAt: new Date().toISOString(),
+        workspaceId: watch.workspaceId,
+        origin: 'watch',
+        place: { label: '', refs: [watch.condition.ref] },
+      }),
+    }),
   loadVoiceWatches: async ({ workspaceId }: LoadParams): Promise<boolean> => {
     try {
       const records = await listVoiceWatches({ db: tauriDatabase, workspaceId });
@@ -42,7 +67,14 @@ export const createWatchActions = ({ set, get }: Deps) => ({
         for (const watch of [...kept, ...records]) {
           next[watch.id] = watch;
         }
-        return { voiceWatches: next, hasVoiceWatchesLoaded: true };
+        const isSame = JSON.stringify(next) === JSON.stringify(state.voiceWatches);
+        if (isSame && state.hasVoiceWatchesLoaded) {
+          return state;
+        }
+        return {
+          voiceWatches: isSame ? state.voiceWatches : next,
+          hasVoiceWatchesLoaded: true,
+        };
       });
       return true;
     } catch (error: unknown) {

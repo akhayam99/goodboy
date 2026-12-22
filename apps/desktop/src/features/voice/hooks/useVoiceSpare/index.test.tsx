@@ -9,7 +9,7 @@ vi.mock('../../../../shared/lib/db', async () =>
   (await import('../../../../store/storyHarness')).dbLibModuleMock(),
 );
 
-import { act, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { voiceWarmPool } from '../../../../store/slices/voice/warm/voiceWarmPool';
 import {
@@ -36,10 +36,15 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   resetStorySpies();
-  stubStoryInvoke({ voice_warm_start: { processId: 'spare' }, voice_warm_close: null });
+  stubStoryInvoke({
+    voice_warm_start: { processId: 'spare' },
+    voice_warm_close: null,
+    voice_engine_warm: undefined,
+  });
 });
 
 afterEach(() => {
+  cleanup();
   voiceWarmPool.close();
 });
 
@@ -48,6 +53,17 @@ describe('the spare voice process', () => {
     renderHook(() => useVoiceSpare());
 
     expect(callsTo('voice_warm_start')).toHaveLength(0);
+    expect(callsTo('voice_engine_warm')).toHaveLength(0);
+  });
+
+  it('warms the speech engine when the pane or the Voice page opens', async () => {
+    renderHook(() => useVoiceSpare());
+
+    await act(async () => {
+      store.setState({ appStudio: { kind: 'voice' } });
+    });
+
+    expect(callsTo('voice_engine_warm')).toHaveLength(1);
   });
 
   it('starts once when the assistant pane opens', async () => {

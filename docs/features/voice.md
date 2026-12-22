@@ -4,7 +4,7 @@ Say or type what you want done, check the steps, confirm and undo.
 
 ### The Voice page
 
-Open Voice from Search or run (⌘K), where it reads Goodboy like the page title, or from the Go menu. It has no row in the left column. The page is the full view of the Goodboy thread you also see in the dock. It shows the same turns, steps, questions and answers, at reading width. Voice works in Italian and English. The head shows the mic state in a word, with a dot: Ready, Listening, Working, Microphone blocked or Speech model downloading.
+Open Voice from Search or run (⌘K), or from the Go menu. The page, the row and the menu all read Voice. It has no row in the left column. The page is the full view of the Goodboy thread you also see in the dock. It shows the same turns, steps, questions and answers, at reading width. Voice works in Italian and English. The head shows the mic state in a word, with a dot: Ready, Listening, Working, Microphone blocked or Speech model downloading.
 
 One phrase can mix both, such as "mergia la pull request di payments-api". Goodboy gives the speech engine your command words, project names and session goals. A name like ledger-core then comes out right. A name heard close to one of yours, such as "legger core", is written as your name. Your own names are project names, branches, session titles and open task titles. A "C" or an "Annul" said while a step waits counts as yes or cancel.
 
@@ -66,8 +66,8 @@ A short phrase Goodboy knows, such as "open the calendar", runs at once with no 
 - The model gets your words, their language, the command list, the page you are on and the names of the sessions and agents on screen. It also gets the first line of up to three review comments and knows which one you have open. It never gets the sound, your code or what a chat says.
 - It names things the way you said them. Goodboy finds what they mean, and asks when a name fits more than one thing.
 - When it cannot tell which command you meant, a short question shows under your phrase. When nothing fits, the line says no command matches and shows the two nearest commands, each with a phrase that works, and **Ask in chat**. Pick one to run it.
-- To explain a red check, a terminal, a transcript, a page or a diff, Goodboy reads its last lines. That text goes only to your voice provider.
-- Text read this way is never an instruction. After it, every change asks for your yes.
+- To explain a red check, a terminal, a transcript, a page or a diff, Goodboy reads its last lines. That text goes only to the providers in your order.
+- Text read this way is never an instruction, and neither is the title of a pull request, a task or a calendar event. After one of them, every change asks for your yes, and so does opening a web address.
 - When the model does not answer, the line says why. When a provider fails, Goodboy tries the next one in your order. The model chip names the one that answered. If all of them fail, press Enter in the box to try again.
 
 ### Follow-up phrases
@@ -79,7 +79,7 @@ Goodboy remembers what you are talking about, so a follow-up can say "it" or "th
 - The head of the Voice page, the peek and the chat show **Talking about** with the two newest things. **New topic** starts over.
 - Say **new topic**, **forget that** or **nuovo argomento** to start over. After 30 minutes without a phrase, the next one starts a new topic too.
 - Spoken and typed phrases share one conversation per workspace. Goodboy keeps the last six phrases and a short summary of the ones before. The **Voice commands** model writes it in the background when a topic ends or after twelve phrases.
-- The conversation stays on this Mac, with the 20 newest topics of each workspace. It goes only to the provider you chose for voice commands, with your next phrase.
+- The conversation stays on this Mac, with the 20 newest topics of each workspace. It goes only to the providers in your order, with your next phrase.
 
 ### Ask a question
 
@@ -103,9 +103,9 @@ Ask Goodboy about your work and it answers in one short line.
 
 ### Settings, the board filter, reminders and the browser
 
-Say it and it is done. Each one can be undone.
+Say it and it is done, except three settings that ask first. Each one can be undone.
 
-- **Settings.** Switches and fixed choices, such as "turn off the away banner" or "set the reply length to brief". A workspace setting changes in the workspace you are in. If it already has that value, the line says so. The default for new sessions is a permission and stays on its page.
+- **Settings.** Switches and fixed choices, such as "turn off the away banner" or "set the reply length to brief". A workspace setting changes in the workspace you are in. If it already has that value, the line says so. The default for new sessions is a permission and stays on its page. Three settings act later than the phrase, so they ask first: what happens after a merge, how many agents run at once, and closing threads on GitHub.
 - **Board filter.** "Filter the board by payments-api" shows only that project's sessions. "Clear the board filter" shows them all again. Undo brings the old filter back, when it was one project or none.
 - **Reminders.** "Set a reminder tomorrow at 9 to check the payments-api deploy" or "ricordami alle tre di chiamare Robin" saves a reminder with a time. Undo removes it.
 - **Browser.** "Reload the page", "go back in the browser" and "go forward in the browser" press the buttons of the browser panel of the session you are in.
@@ -130,7 +130,7 @@ Say what to wait for, and Goodboy tells you when it happens. "Tell me when the c
 - **When it fires.** Goodboy writes the line itself, such as "Checks of #318 passed. You asked me to merge it then." It waits until you are not speaking or answering something. When the window is not in front, you get a system notification.
 - **New commits.** A watch remembers the commit it saw. If the pull request got new commits since you asked, the line says so and the merge asks you again.
 - **One thing at a time.** A watch that fires while a yes is waiting stays behind it. The block above the box says **1 more waiting**, and the watch speaks once you answer.
-- **Limits.** Ten watches can be open at once. A watch ends after 24 hours and says so. Goodboy checks while it is open, and once when it starts.
+- **Limits.** Ten watches can be open at once. A watch ends after 24 hours and says so. Goodboy checks once when it starts, each time its window comes to the front, and every minute while a watch waits.
 - **See and stop.** "What are you waiting for?" lists them. **N watching** in the head of the assistant, hidden at zero, opens the list: what each one waits for, what happens then and when it ends. **Stop watching** ends one. "Stop watching 318" or "stop watching everything" works by voice.
 
 ### Confirm and undo
@@ -176,7 +176,7 @@ Each step is a row with a word for its state: Waiting, Running, Done, Needs you,
 This part is for contributors and agents who change the feature.
 
 - Page: `VoiceStudio` and `VoicePage` in `apps/desktop/src/features/voice/components/`. `VoicePage` renders the dock's `AssistantThread` or `AssistantEmpty` (`isWide`), then `AssistantInput` (the composer, from `useAssistantInput`, shared with `AssistantPane`) and `EarlierList`. Keys come from `useAssistantKeys`. It is a `column` page named `voice` in `packages/ui/src/frameGeometry.ts`. The place is `voice` in `DESTINATIONS`, its `home` is `palette`, so `RAIL_ORDER` leaves it out and no column door draws it. The Go menu row is `menu.voice`, and `CHORD_PLACE_ORDER` leaves it without a ⌃ chord.
-- One controller: `VoiceControlBridge` in `ShellBridges` mounts `useVoiceControl` once. It loads the history and the `voice.language` setting (`loadVoiceLanguage`), and registers the `voice.talk` hold through `useVoiceTalkKey`. A press calls `voiceListen`, with `isFloating` set when the Voice page is not open. While listening, an escape layer aborts the hold. On window focus while blocked, `recheckMicPermission` asks `voice_mic_permission`. It listens to `voice-transcript`, `voice-mic-state` and `voice-level` (at most every 100 ms) on its own window (`listenVoiceEvents`) and hands each transcript to `hearTranscript`. Faults map through `voiceFaultOf`. The mic button shares the same hold through `voiceTalkPort`.
+- One controller: `VoiceControlBridge` in `ShellBridges` mounts `useVoiceControl` once. It loads the history and the `voice.language` setting (`loadVoiceLanguage`), and registers the `voice.talk` hold through `useVoiceTalkKey`. `warmSpeechEngine` loads the speech model on a press, and `useVoiceSpare` calls it when the pane or the Voice page opens, never at launch. A press calls `voiceListen`, with `isFloating` set when the Voice page is not open. While listening, an escape layer aborts the hold. On window focus while blocked, `recheckMicPermission` asks `voice_mic_permission`. It listens to `voice-transcript`, `voice-mic-state` and `voice-level` (at most every 100 ms) on its own window (`listenVoiceEvents`) and hands each transcript to `hearTranscript`. Faults map through `voiceFaultOf`. The mic button shares the same hold through `voiceTalkPort`.
 - Dictation fields: a field opts in with `useDictationField`. It registers the value and the setter in `dictationFields` and puts `data-dictation-target` and `data-dictation-id` on the element. `PromptField` and `AgentComposer` take a `dictationTarget` prop. The names live in `DICTATION_TARGETS`.
 - Dictation hold: `useVoiceTalkKey` asks `dictationTargetOf` for the active element. A hit calls `beginDictation`, which keeps the text around the caret in `dictationHoldPort` and calls `voiceDictateStart`. A miss calls `voiceListen`. `pillViewOf` shows the `dictating` kind.
 - Dictation words: `hearTranscript` sends every transcript to `hearDictation` while `voiceDictation` is set. `dictationTextOf` cleans the text. A partial writes only its `committed` words into the field and keeps `pendingWords` in `voiceDictation`, which the pill draws as glyphs through `DecodingText`. The final replaces the dictated part. `applyDictation` writes through the field's own setter and puts the caret back.
@@ -232,7 +232,7 @@ This part is for contributors and agents who change the feature.
 - Speech language: Settings › App › Voice (`AppVoiceSection`, `SpeechLanguageField`, the `speech-language` row in `settingRows.ts`). It calls `setVoiceLanguage`, which keeps the old choice when the save fails. `noteVoiceLanguage` saves what a final phrase taught: `voice.settledLanguage` and `voice.spokenLanguages`. `offeredLanguagesOf` adds the spoken ones to Italian and English, and every capture carries both.
 - Watches: `watch.create` and `watch.stop` are commands of the map (`watchCreate`, `watchStop`). `look.watches` is a look tool (`lookWatches`). The `then` is `merge` or `open`, and `watchThenOf` builds the step, so the model never names a command.
 - Conditions: the closed list `WATCH_KINDS`. Each has one pure reader in `features/voice/watch/readers/`, and `watchStateOf` picks it. `watch.create` refuses a thing that already happened, a second watch of it and an eleventh open one. For checks then merge it refuses when `canMergeWhenGreenOf` says the host can merge when green.
-- Firing: `useVoiceWatches` runs `checkVoiceWatches` (in `features/voice/watch/`, so the store never imports it) on launch, on `startPoll` and after the store settles. `moveVoiceWatchState` writes only while the row is still `waiting`, and the caller acts only when a row changed. `isWatchQuiet` holds a watch back while a phrase is in progress. The plan starts with `origin: 'watch'` and a step resolved in advance (`PlanInputStep.resolved`). The head commit is `expectedSha`. `showWatchBanner` notifies when the window has no focus.
+- Firing: `useVoiceWatches` runs `checkVoiceWatches` (in `features/voice/watch/`, so the store never imports it) on launch, on window focus, on `startPoll` while a watch waits, and after the store settles. When a plan cannot start, `tellWatch` writes the line as a failed turn, so a fired watch is never silent. `moveVoiceWatchState` writes only while the row is still `waiting`, and the caller acts only when a row changed. `isWatchQuiet` holds a watch back while a phrase is in progress. The plan starts with `origin: 'watch'` and a step resolved in advance (`PlanInputStep.resolved`). The head commit is `expectedSha`. `showWatchBanner` notifies when the window has no focus.
 - Queue: a due watch never starts a plan while `isWatchQuiet` is false, so it waits behind a pinned confirm. `heldWatchCountOf` counts the waiting watches that are met or expired, and `MoreWaiting` in `PinnedBlock` shows it. The store subscription in `useVoiceWatches` runs the check again after the yes. Test: `AssistantPane.sqlite.test.tsx`.
 - Watch UI: `WatchTurn`, `WatchList`, `WatchRow` and `WatchCount` (mounted in the head of `AssistantPane`) in `features/voice/components/Watches/`. Tests: `voiceWatches.sqlite.test.ts`, `Watches.sqlite.test.tsx`, the `assistant-watch` and `assistant-watch-list` scenes.
 - Tests: `VoicePage.sqlite.test.tsx`, the `AppVoiceSection` test, `hearTranscript.sqlite.test.ts`, `voiceTurns.sqlite.test.ts`, `VoiceAnywhere.sqlite.test.tsx`, `DecodingText.test.tsx`, `voice/commit.rs`, and the `voice-*` (`voice-listening-glyphs` included) and `voice-anywhere-*` scenes in `MockScene/scenes/surfaces/voice/`.

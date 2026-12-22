@@ -346,6 +346,27 @@ describe('checking the watches', () => {
     expect((await rows())[0]?.state).toBe('fired');
   });
 
+  it('still tells and writes the turn when the plan cannot start', async () => {
+    await plant({ id: 'w-ci' });
+    seedPr({ checks: 'success' });
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { startPlan } = store.getState();
+    store.setState({
+      startPlan: async () => {
+        throw new Error('no plan');
+      },
+    });
+
+    const lines = await check();
+    store.setState({ startPlan });
+
+    const line = 'Checks of #318 passed. You asked me to merge it then.';
+    expect(lines).toEqual([line]);
+    const told = Object.values(store.getState().voiceTurns).filter((turn) => turn.said === line);
+    expect(told).toHaveLength(1);
+    expect(told[0]).toMatchObject({ origin: 'watch', status: 'failed', workspaceId });
+  });
+
   it('does not merge until the developer says yes', async () => {
     await plant({ id: 'w-ci' });
     seedPr({ checks: 'success' });
