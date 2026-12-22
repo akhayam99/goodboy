@@ -12,6 +12,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 vi.mock('../../../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { holdClock } from '../../../../test/holdClock';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { aSession } from '@goodboy/types/testing';
 import {
@@ -25,6 +26,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { CommandCenter } from '../../../../app/components/AppTopBar/CommandCenter';
+import { STORAGE_KEYS } from '../../../../shared/lib/storage-keys';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { NAMES } from '../../../../shared/utils/names';
 import { hearTranscript } from '../../hearTranscript';
@@ -42,6 +44,7 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
+  holdClock.start();
   await resetStoryStore();
   await openStorySqlite();
   stubStoryInvoke({
@@ -49,7 +52,13 @@ beforeEach(async () => {
     voice_engine_warm: () => undefined,
     voice_capture_stop: () => null,
     voice_capture_cancel: () => null,
+    voice_listen_start: () => ({ listenId: 'voice-listen-1' }),
+    voice_listen_stop: () => null,
+    voice_listen_pause: () => null,
+    voice_listen_resume: () => null,
   });
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+  localStorage.setItem(STORAGE_KEYS.voiceListenTold, '1');
   store.setState({ sessions: [A, B], currentSessionId: A.id });
 });
 
@@ -80,9 +89,22 @@ const press = (): void => {
 
 const release = (): void => {
   act(() => {
+    holdClock.pass({ ms: 1000 });
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
   });
 };
+
+const tap = (): void => {
+  act(() => {
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true }),
+    );
+    holdClock.pass({ ms: 120 });
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
+  });
+};
+
+const listening = () => store.getState().voiceListening;
 
 const hear = async ({ committed, isFinal }: HearParams): Promise<void> => {
   const { ports } = voiceTestKit({ store });
@@ -193,5 +215,93 @@ describe('voice from any page', () => {
 
     expect(store.getState().drawer?.kind).toBe('assistant');
     expect(document.activeElement).toBe(field);
+  });
+});
+
+describe('one tap and it listens', () => {
+  it('a tap turns listening on and opens the chat, and sends no hold phrase', async () => {
+    renderBar();
+    tap();
+
+    await waitFor(() => expect(listening()?.listenId).toBe('voice-listen-1'));
+    expect(store.getState().drawer?.kind).toBe('assistant');
+    expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(0);
+    expect(callsTo({ command: 'voice_capture_cancel' })).toHaveLength(1);
+    expect(store.getState().voiceHeard).toBeNull();
+    expect(store.getState().voiceMic).toBe('ready');
+  });
+
+  it('a second tap turns it off', async () => {
+    renderBar();
+    tap();
+    await waitFor(() => expect(listening()?.listenId).toBe('voice-listen-1'));
+
+    tap();
+
+    await waitFor(() => expect(listening()).toBeNull());
+    expect(callsTo({ command: 'voice_listen_stop' })).toHaveLength(1);
+    expect(callsTo({ command: 'voice_listen_start' })).toHaveLength(1);
+  });
+
+  it('a tap keeps the phrase Goodboy is working on in view', async () => {
+    renderBar();
+    const working = {
+      id: 'heard-1',
+      captureId: null,
+      said: 'show me the board',
+      pendingWords: 0,
+      source: 'voice',
+      language: 'en',
+      verdict: 'working',
+      error: null,
+    } as const;
+    act(() => store.getState().voiceShowHeard({ heard: working }));
+
+    tap();
+
+    await waitFor(() => expect(listening()?.listenId).toBe('voice-listen-1'));
+    expect(store.getState().voiceHeard).toEqual(working);
+  });
+
+  it('holding the key while it listens stays push to talk and leaves listening on', async () => {
+    renderBar();
+    tap();
+    await waitFor(() => expect(listening()?.listenId).toBe('voice-listen-1'));
+
+    press();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(2));
+    release();
+
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));
+    expect(listening()?.listenId).toBe('voice-listen-1');
+  });
+
+  it('closing the chat turns listening off', async () => {
+    renderBar();
+    tap();
+    await waitFor(() => expect(listening()?.listenId).toBe('voice-listen-1'));
+
+    act(() => store.getState().closeDrawer());
+
+    await waitFor(() => expect(listening()).toBeNull());
+    expect(callsTo({ command: 'voice_listen_stop' })).toHaveLength(1);
+    expect(store.getState().voiceListenNote).toBeNull();
+  });
+
+  it('pauses when another app comes in front and resumes when Goodboy is back', async () => {
+    renderBar();
+    tap();
+    await waitFor(() => expect(listening()?.listenId).toBe('voice-listen-1'));
+
+    act(() => {
+      window.dispatchEvent(new Event('blur'));
+    });
+    await waitFor(() => expect(callsTo({ command: 'voice_listen_pause' })).toHaveLength(1));
+
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
+    await waitFor(() => expect(callsTo({ command: 'voice_listen_resume' })).toHaveLength(1));
+    expect(store.getState().voiceListenNote).toBeNull();
   });
 });

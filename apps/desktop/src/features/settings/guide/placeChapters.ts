@@ -173,8 +173,12 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     lead: `${placeMeaning({ id: 'voice' })} The sound never leaves your Mac and is never saved.`,
     points: [
       {
-        term: NAMES.holdToTalk,
-        desc: `Hold ${shortcutGlyphs('voice.talk')} on any page and let go to send. Search or run becomes the listening pill, and the chat in the dock shows the steps.`,
+        term: NAMES.startListening,
+        desc: `Click the microphone next to Search or run, or tap ${shortcutGlyphs('voice.talk')}. The chat opens, and every phrase the microphone hears goes as text to the AI provider you chose. Click again or press Esc to stop. It stops by itself after a quiet minute.`,
+      },
+      {
+        term: 'Hold to talk',
+        desc: `Hold ${shortcutGlyphs('voice.talk')} on any page and let go to send. With the cursor in a text field the same keys dictate there.`,
       },
       {
         term: 'Confirm and pick',

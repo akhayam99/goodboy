@@ -84,14 +84,20 @@ export const submitUtterance =
     language,
     source,
     isPicked = false,
+    joinsHeardId,
     ports,
   }: SubmitUtteranceParams): Promise<SubmitVerdict> => {
     const said = text.trim();
     if (said === '') {
       return 'empty';
     }
-    const heardId = crypto.randomUUID();
+    const joined = joinsHeardId === undefined ? undefined : get().voiceTurns[joinsHeardId];
+    const heardId = joined?.id ?? crypto.randomUUID();
+    if (joined !== undefined) {
+      void writeTurn({ set, get, entry: { ...joined, said, items: [], outcome: '' } });
+    }
     const workspaceId = ports.readWorkspace();
+    set({ voiceListenNote: null });
     const captureId = source === 'voice' ? (get().voiceHeard?.captureId ?? null) : null;
     get().voiceShowHeard({
       heard: {

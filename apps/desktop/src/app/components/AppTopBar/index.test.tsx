@@ -199,7 +199,7 @@ describe('AppTopBar', () => {
     expect(end.contains(screen.getByTestId('notification-center'))).toBe(true);
   });
 
-  it('centres history, search and the pen in that order, with the bell last on the right', () => {
+  it('centres history, search, the microphone and the pen in that order, with the bell last on the right', () => {
     const { container } = renderBar();
     const center = zoneOf({ container, name: 'center' });
     const nav = center.querySelector('[data-nav-cluster]') as HTMLElement;
@@ -210,8 +210,10 @@ describe('AppTopBar', () => {
     const after = Node.DOCUMENT_POSITION_FOLLOWING;
 
     expect(nav.compareDocumentPosition(search) & after).toBeTruthy();
-    expect(search.compareDocumentPosition(pen) & after).toBeTruthy();
-    expect(center.children).toHaveLength(3);
+    const mic = screen.getByRole('button', { name: /^Start listening/ });
+    expect(search.compareDocumentPosition(mic) & after).toBeTruthy();
+    expect(mic.compareDocumentPosition(pen) & after).toBeTruthy();
+    expect(center.children).toHaveLength(4);
     expect(end.lastElementChild?.lastElementChild).toBe(bell);
   });
 

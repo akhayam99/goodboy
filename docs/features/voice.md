@@ -9,16 +9,30 @@ Goodboy is one chat, in the dock. Open it with **⌘J**, from Search or run (⌘
 One phrase can mix both, such as "mergia la pull request di payments-api". Goodboy gives the speech engine your command words, project names and session goals. A name like ledger-core then comes out right. A name heard close to one of yours, such as "legger core", is written as your name. Your own names are project names, branches, session titles and open task titles. A "C" or an "Annul" said while a step waits counts as yes or cancel.
 
 - With nothing said yet, the chat shows **What Goodboy can do**: one block per area, with how many commands it holds and two real phrases. Click a phrase to put it in the box below. Nothing runs until you send it.
-- The box sits under the thread. Enter sends, Esc clears. Hold the mic button in it, or **⌥ Space**, to talk.
+- The box sits under the thread. Enter sends, Esc clears. Click the microphone in it, or tap **⌥ Space**, to talk.
 - The head reads **Goodboy** with a small status chip, then **N watching** when a watch is open, a widen button, the guide and **…**. The model that answers stays in the box.
 - **Wide** puts the chat at reading width. The widen button in the head turns it on and **Narrow the chat** turns it off. Opening a session, a pull request or a task from a row narrows it, so the thing you opened is not hidden. It is not remembered after a restart.
 - **…** holds **New topic**, **Clear conversation** and the panel entries. **Clear conversation** asks right there, in the menu. Confirm deletes the phrases of this workspace for good and Cancel closes the question.
 - The chat lists the phrases of this workspace. Phrases from before Goodboy had a thread have no workspace. They are not shown and not deleted.
 - The speech language is not in the chat. Set it in Settings › App › Voice. Auto is the default and follows what you say. It listens for Italian and English. Pick another language, say one phrase in it, and Auto listens for that one too. Goodboy keeps your choice, and the language you last spoke, after a restart. It is separate from the meetings language.
 
+### Click and it listens
+
+Click the microphone next to **Search or run**, or tap **⌥ Space**. Goodboy listens and the chat opens. You hold nothing down and you speak as you would in a chat.
+
+- The microphone is always in the top bar, at one size. It turns red while it listens, and its bars follow your voice. The microphone in the Goodboy box does the same thing and shows the same state.
+- Your words appear in a bubble on the right as you say them. When you stop for a moment, the bubble becomes your message and Goodboy starts.
+- Every phrase Goodboy hears while it listens goes, as text, to the AI provider you chose. That includes a phrase you did not mean for it. The chat says so the first time you turn it on. The sound stays on your Mac.
+- You can go on talking while Goodboy works. If nothing has run yet, the new words join your phrase and Goodboy starts over with all of it. If something already ran, the new phrase waits and goes next.
+- A step that waits for a yes takes a spoken yes or no. Any other sentence is a new message, and the step does not run.
+- Click the microphone again, tap **⌥ Space** again or press Esc to stop. Esc first closes what is open or waiting. Closing the chat stops it too.
+- It stops by itself after a quiet minute, and one line in the chat says so. The line also tells you when another Goodboy window took the microphone.
+- When another app comes in front, listening pauses. It goes on when you come back to Goodboy.
+- While a meeting is being recorded, the click does not start listening and the chat says why. Holding **⌥ Space** still works.
+
 ### Hold to talk
 
-Hold **⌥ Space** anywhere in the app. Goodboy listens while you hold. Let go to send. You can change the key in Keyboard shortcuts. In the Goodboy box you can also hold the round mic button, with the mouse or with Space or Enter when it has focus.
+Hold **⌥ Space** anywhere in the app for more than a third of a second. Goodboy listens while you hold. Let go to send. A shorter press is the tap that turns listening on or off. You can change the key in Keyboard shortcuts.
 
 - Goodboy shows only words it is sure of while you speak. Until then a short row of marks grows with your voice, and a word turns from marks into letters once it is sure. When you let go, the rest turns into letters in about half a second. A level bar sits under them. Esc while you hold drops what you said, and nothing runs.
 - You can type instead. Enter sends the line, Esc clears it.
@@ -158,7 +172,7 @@ Each step is a row with a word for its state: Waiting, Running, Done, Needs you,
 **Goodboy** is the last tool in the dock rail. Outside a session it takes the place of Ask; inside a session Ask stays. **⌘J** opens it and puts the cursor in the box, and a second **⌘J** closes it. Say "open Goodboy" for the same. When it is open as you quit, it is open again after a restart. It is a chat: you type or talk, and each phrase shows what Goodboy did.
 
 - An empty pane lists the areas with a few phrases each. A click puts a phrase in the box.
-- The box has a mic button, the model that answers and **Enter** to send. Esc clears the text, and a second Esc stops the work. Holding your talk key never writes into this box.
+- The box has the microphone, the model that answers and **Enter** to send. Esc clears the text, and a second Esc stops the work. Holding your talk key never writes into this box.
 - From the end of your phrase to the answer, one quiet line shows. It says "Thinking" first, then what it looks at, such as "Looking at checks of #318". It shows at once, also for a typed phrase, and goes away with the answer, a change, a question, a failure or a stop. A long change wraps to two lines and the reason of a failed one is never cut. When it read text from outside, a line of its own says so and that every change after it asks first. It shows only when that happens.
 - What Goodboy did is one line, such as "Board filtered by payments-api", with **Undo**. After Undo the line says what came back. Several changes are one line each, with one **Undo all** at the end. A failed line says why and has **Retry**.
 - A step that waits for you is a message in the thread, in its place. It has the sentence, one filled button with the verb, **Cancel** and a short hint. **Enter** confirms, **Esc** cancels, a click works, and so does saying or typing yes, with the same words as before for merge, push, send, allow and delete. **1** to **3** pick, as long as you are not typing. After your answer the sentence stays and the buttons go.
@@ -181,7 +195,7 @@ This part is for contributors and agents who change the feature.
 - Dictation hold: `useVoiceTalkKey` asks `dictationTargetOf` for the active element. A hit calls `beginDictation`, which keeps the text around the caret in `dictationHoldPort` and calls `voiceDictateStart`. A miss calls `voiceListen`. `pillViewOf` shows the `dictating` kind.
 - Dictation words: `hearTranscript` sends every transcript to `hearDictation` while `voiceDictation` is set. `dictationTextOf` cleans the text. A partial writes only its `committed` words into the field and keeps `pendingWords` in `voiceDictation`, which the pill draws as glyphs through `DecodingText`. The final replaces the dictated part. `applyDictation` writes through the field's own setter and puts the caret back.
 - Dictation end: `cancelDictation` runs on Esc and on a fault. It calls `restoreDictation`, which undoes the text only while the field still holds what this hold wrote. Dictation never calls `submitUtterance` and never writes the history. Tests: `voiceDictation.sqlite.test.tsx`, the `voice-dictate` scene.
-- Listening mode, engine only, no screen reaches it yet: `voice_listen_start`, `voice_listen_pause`, `voice_listen_resume` and `voice_listen_stop` in `src-tauri/src/voice/commands.rs` keep the mic open for one window. A second window that starts takes the mic, and the first one hears `moved`.
+- Listening mode: `voice_listen_start`, `voice_listen_pause`, `voice_listen_resume` and `voice_listen_stop` in `src-tauri/src/voice/commands.rs` keep the mic open for one window. A second window that starts takes the mic, and the first one hears `moved`.
 - Phrases: `Endpointer` (`voice/endpoint.rs`) ends a phrase after `PHRASE_END_SILENCE_MS`, which is 800 ms of silence. It forces an end at 30 s on the quietest frame and keeps 400 ms before a phrase.
 - Words while a phrase is said: a partial `voice-transcript` goes out every `PARTIAL_EVERY_MS`. It has the same `phrase` id as the final, and `Commits` sets its `committed` and `pendingWords` as on the hold.
 - The final of a phrase has a `phrase` of `id`, `startedAtMs` and `endedAtMs`. A final with no words and no error after a shown partial means the phrase was nothing, so the interface drops its bubble.
@@ -191,6 +205,11 @@ This part is for contributors and agents who change the feature.
 - Other stops: a lost device, a blocked mic or a second window end it, and `voice-listen-state` says why: `quiet`, `stopped`, `blocked`, `device_lost` or `moved`.
 - Races: a pause made during a hold stays after the hold. A pause that lands while the mic is opening leaves it closed.
 - A stop drops what waits and the answer of a phrase being decoded. A meeting being recorded refuses the start with `meeting_recording`, and the hold works as before. A hold in the same window pauses listening for its length and gives the mic back after.
+- Listening in the interface: `ListenButton`, in the top bar and in the box, calls `toggleListening`. `startListening` opens the chat and calls `voice_listen_start`, and `stopListening` ends it. `voiceListening` holds the listen id, and `hearListenState` drops a `voice-listen-state` of any other id.
+- Tap or hold: `tapOrHoldOf` reads a key release under `TAP_MAX_MS`, 333 ms, as a tap. The capture the press opened is cancelled first, then `toggleListening` runs. A release that comes from a window blur is never a tap.
+- Heard phrases: `hearPhrase` keeps a transcript that has a `phrase` in `voiceSpoken`, with the workspace of its first words. `pumpSpoken` sends the finals in order. `spokenStepOf` picks one of three: run, wait, or join the phrase in work through `joinsHeardId` on `submitUtterance`.
+- Stops and pauses: `useVoiceControl` stops on a closed chat and calls `setListeningAway` on window blur and focus. `useListeningEscape` registers Esc after the drawer, so Esc stops listening before it closes the chat. `LISTEN_NOTES` holds the lines, and `firstListenNote` shows the provider line once.
+- Listening tests: `listening.test.ts`, `tapOrHoldOf.test.ts` and `ListenButton/index.test.tsx`.
 - Words in: the `voice-transcript` event carries `committed`, `pendingWords` and `isFinal`. `Commits` (`voice/commit.rs`) commits a word once two partials in a row agree on it from the start, and a committed word never moves before the final. A partial lands in `voiceHearPartial` as `said` and `pendingWords`, so a guessed word never reaches the screen. `DecodingText` in `@goodboy/ui` draws the marks from a fixed glyph set only while `useIsVoiced` sees the level, decodes new words left to right. Under reduced motion it fades them in. Its polite live region reads only settled letters. A final that changes a committed word replaces it plainly. A final goes to `submitUtterance` with `source: 'voice'`; the box sends `source: 'typed'`.
 - Vocabulary: it goes to the speech helper from `vocabularyOf`. `VOICE_VERBS` come first, then `snapTargetsOf` (project names, session branches, and at most 12 session titles and 12 open task titles), agent roles, session goals and seed phrases. The list stops at `MAX_VOCABULARY_WORDS`.
 - Names: `hearTranscript` runs the final text (the `committed` words of the final) through `snapNamesOf`. It joins up to five adjacent words and snaps them to a project, branch, session title or task title within a small edit distance. Names under 5 letters never snap by sound. While a plan waits, `waitingWordOf` maps a lone `c`, `see`, `si` or `yes` to a yes. It maps `annul`, `annulla` and a few close words to a cancel, before `controlOf`.

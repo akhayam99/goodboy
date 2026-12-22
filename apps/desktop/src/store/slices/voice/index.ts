@@ -10,6 +10,7 @@ import { createDictationActions } from './dictationActions';
 import { expireConfirm } from './expireConfirm';
 import { createHeardActions } from './heardActions';
 import { createLanguageActions } from './languageActions';
+import { createListenActions } from './listenActions';
 import { loadVoiceTurns } from './loadVoiceTurns';
 import { pickCandidate } from './pickCandidate';
 import { pickTurnChoice } from './pickTurnChoice';
@@ -57,6 +58,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     ...createHeardActions({ set }),
     ...createDictationActions({ set }),
     ...createLanguageActions({ set, get }),
+    ...createListenActions({ set }),
     loadVoiceThread: thread.loadVoiceThread,
     recordVoiceTurn: thread.recordVoiceTurn,
     startVoiceTopic: thread.startVoiceTopic,

@@ -46,6 +46,7 @@ vi.mock('../../loadVoiceEngine', async (importOriginal) => {
 
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { holdClock } from '../../../../test/holdClock';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { aSession } from '@goodboy/types/testing';
 import {
@@ -86,6 +87,7 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
+  holdClock.start();
   await resetStoryStore();
   await openStorySqlite();
   resetTheme();
@@ -133,6 +135,7 @@ const holdAndSay = async ({ text }: SayParams): Promise<void> => {
   });
   await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(before + 1));
   act(() => {
+    holdClock.pass({ ms: 1000 });
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
   });
   act(() => store.getState().setVoiceMic({ mic: 'ready' }));

@@ -11,7 +11,7 @@ import type { VoicePorts } from '../../../features/commands/voicePorts';
 import type { VoiceTurnInput } from '../../../features/voice/thread/voiceTurnInput';
 
 export type { GetFn, SetFn } from '../../slice-types';
-import type { VoiceLanguageChoice, VoiceMic } from './state';
+import type { VoiceLanguageChoice, VoiceListenNote, VoiceMic, VoiceSpoken } from './state';
 
 export type StartPlanParams = {
   readonly utterance: string;
@@ -29,6 +29,7 @@ export type SubmitUtteranceParams = {
   readonly language: string | null;
   readonly source: VoiceHistorySource;
   readonly isPicked?: boolean;
+  readonly joinsHeardId?: string;
   readonly ports: VoicePorts;
 };
 
@@ -163,3 +164,36 @@ export type PickTurnChoiceParams = {
 };
 
 export type ControlVerdict = 'ran' | 'none' | 'loose' | 'expired';
+
+export type ListenBeginParams = {
+  readonly token: string;
+  readonly windowLabel: string;
+  readonly note: VoiceListenNote | null;
+};
+
+export type ListenOpenParams = {
+  readonly token: string;
+  readonly listenId: string;
+};
+
+export type ListenShowParams = {
+  readonly listenId: string;
+  readonly state: 'listening' | 'paused';
+};
+
+export type ListenAwayParams = {
+  readonly token: string;
+  readonly isAway: boolean;
+};
+
+export type ListenEndParams = {
+  readonly note: VoiceListenNote | null;
+};
+
+export type SpokenHearParams = {
+  readonly spoken: VoiceSpoken;
+};
+
+export type SpokenTargetParams = {
+  readonly id: string;
+};

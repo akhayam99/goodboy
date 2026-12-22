@@ -1,6 +1,6 @@
-import { DecodingText } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { useIsVoiced } from '../../hooks/useIsVoiced';
+import { SaidBubble } from './SaidBubble';
 import { WorkingLine } from './WorkingLine';
 
 export const LiveTurn = () => {
@@ -16,14 +16,12 @@ export const LiveTurn = () => {
       data-assistant-live=""
       className="flex min-w-0 flex-col items-end gap-default"
     >
-      <p className="flex w-fit min-w-0 max-w-[min(36rem,calc(100%-6rem))] rounded-frame bg-muted px-3 py-2 text-prose text-foreground">
-        <DecodingText
-          committed={said}
-          pendingCount={pendingWords}
-          isFinal={!isListening}
-          isVoiced={isVoiced}
-        />
-      </p>
+      <SaidBubble
+        said={said}
+        pendingWords={pendingWords}
+        isFinal={!isListening}
+        isVoiced={isVoiced}
+      />
       {isThinking && !isListening ? (
         <div className="flex w-full min-w-0 flex-col items-start">
           <WorkingLine label={null} />

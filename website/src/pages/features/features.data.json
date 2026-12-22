@@ -551,6 +551,12 @@
           "also": "one chat"
         },
         {
+          "title": "Click and it listens",
+          "text": "Click the microphone in the top bar or tap ⌥ Space, then talk as in a chat. While it listens, every phrase it hears goes as text to the AI provider you chose, and it stops after a quiet minute.",
+          "group": "Voice control",
+          "also": "click and it listens"
+        },
+        {
           "title": "Hold to talk",
           "text": "Hold ⌥ Space anywhere in the app, let go to send, or type the phrase instead. The sound never leaves your Mac.",
           "group": "Voice control",

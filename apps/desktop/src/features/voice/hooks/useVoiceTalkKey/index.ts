@@ -3,6 +3,7 @@ import { registerHoldShortcut } from '../../../../shared/keyboard/dispatcher';
 import { dictationTargetOf } from '../../dictationTargetOf';
 import type { DictationTarget } from '../../../../shared/dictation/dictationTypes';
 import { talkHoldOf, type FaultParams, type TalkHold } from '../../talkHoldOf';
+import { tapOrHoldOf } from '../../tapOrHoldOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
 import type { VoiceLanguage, VoiceLanguageHints } from '../../voiceTypes';
 
@@ -14,6 +15,7 @@ type Params = {
   readonly isEnabled: boolean;
   readonly onPress?: () => void;
   readonly onDictate?: (params: DictateParams) => void;
+  readonly onTap?: () => void;
   readonly onFault: (params: FaultParams) => void;
 };
 
@@ -29,6 +31,7 @@ export const useVoiceTalkKey = ({
   isEnabled,
   onPress,
   onDictate,
+  onTap,
   onFault,
 }: Params): void => {
   const languageRef = useRef(language);
@@ -41,6 +44,8 @@ export const useVoiceTalkKey = ({
   pressRef.current = onPress;
   const dictateRef = useRef(onDictate);
   dictateRef.current = onDictate;
+  const tapRef = useRef(onTap);
+  tapRef.current = onTap;
   const faultRef = useRef(onFault);
   faultRef.current = onFault;
 
@@ -56,8 +61,9 @@ export const useVoiceTalkKey = ({
       getLanguageHints: () => hintsRef.current(),
       onFault: reportFault,
     });
-    const hold: TalkHold = {
-      press: () => {
+    const gesture = tapOrHoldOf({
+      now: () => performance.now(),
+      onPress: () => {
         const target = dictationTargetOf({ element: document.activeElement });
         const dictate = dictateRef.current;
         if (target !== null && dictate !== undefined) {
@@ -68,14 +74,23 @@ export const useVoiceTalkKey = ({
         pressRef.current?.();
         inner.press();
       },
-      release: inner.release,
+      onHoldRelease: inner.release,
+      onTap: () => {
+        inner.abort();
+        void inner.whenIdle().then(() => tapRef.current?.());
+      },
+    });
+    const hold: TalkHold = {
+      press: gesture.press,
+      release: () => gesture.release({ isKeyUp: false }),
       abort: inner.abort,
+      whenIdle: inner.whenIdle,
     };
     voiceTalkPort.hold = hold;
     const unregister = registerHoldShortcut({
       id: 'voice.talk',
       onPress: hold.press,
-      onRelease: hold.release,
+      onRelease: gesture.release,
     });
     return () => {
       hold.abort();

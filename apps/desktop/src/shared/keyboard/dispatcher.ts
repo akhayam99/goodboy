@@ -70,10 +70,14 @@ type Registration = {
 
 const registrations = new Map<ShortcutId, Registration>();
 
+type HoldReleaseParams = {
+  readonly isKeyUp: boolean;
+};
+
 type HoldParams = {
   readonly id: ShortcutId;
   readonly onPress: () => void;
-  readonly onRelease: () => void;
+  readonly onRelease: (params: HoldReleaseParams) => void;
 };
 
 type Hold = HoldParams & {
@@ -148,12 +152,12 @@ const pressHold = ({ event }: EventParams): boolean => {
   return false;
 };
 
-const releaseHold = ({ hold }: HoldRef): void => {
+const releaseHold = ({ hold, isKeyUp }: HoldRef & HoldReleaseParams): void => {
   if (!hold.isDown) {
     return;
   }
   hold.isDown = false;
-  hold.onRelease();
+  hold.onRelease({ isKeyUp });
 };
 
 const onKeyUp = ({ code, key }: KeyUpParams): void => {
@@ -165,14 +169,14 @@ const onKeyUp = ({ code, key }: KeyUpParams): void => {
       (parsed.ctrl && key === 'Control') ||
       (parsed.meta && key === 'Meta');
     if (code === parsed.code || isModifierKey) {
-      releaseHold({ hold });
+      releaseHold({ hold, isKeyUp: true });
     }
   }
 };
 
 const onWindowBlur = (): void => {
   for (const hold of holds.values()) {
-    releaseHold({ hold });
+    releaseHold({ hold, isKeyUp: false });
   }
 };
 
@@ -252,7 +256,7 @@ export const registerHoldShortcut = ({ id, onPress, onRelease }: HoldParams): ((
   holds.set(id, hold);
   startListening();
   return () => {
-    releaseHold({ hold });
+    releaseHold({ hold, isKeyUp: false });
     if (holds.get(id) === hold) {
       holds.delete(id);
     }

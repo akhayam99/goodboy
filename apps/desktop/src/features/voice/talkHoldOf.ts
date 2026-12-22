@@ -38,6 +38,7 @@ export type TalkHold = {
   readonly press: () => void;
   readonly release: () => void;
   readonly abort: () => void;
+  readonly whenIdle: () => Promise<void>;
 };
 
 export const talkHoldOf = ({
@@ -48,6 +49,7 @@ export const talkHoldOf = ({
   onFault,
 }: Params): TalkHold => {
   let live: Hold | null = null;
+  let work: Promise<void> = Promise.resolve();
 
   const fail = ({ rejection }: FailParams): void => onFault({ error: toCommandError(rejection) });
 
@@ -73,7 +75,7 @@ export const talkHoldOf = ({
       });
       hold.captureId = captureId;
       if (hold.isReleased || hold.isAborted) {
-        void finish({ hold, captureId });
+        await finish({ hold, captureId });
       }
     } catch (rejection: unknown) {
       if (live === hold) {
@@ -90,7 +92,7 @@ export const talkHoldOf = ({
       }
       const hold: Hold = { captureId: null, isReleased: false, isAborted: false };
       live = hold;
-      void open({ hold });
+      work = open({ hold });
     },
     release: () => {
       if (live === null) {
@@ -99,7 +101,7 @@ export const talkHoldOf = ({
       const hold = live;
       hold.isReleased = true;
       if (hold.captureId !== null) {
-        void finish({ hold, captureId: hold.captureId });
+        work = finish({ hold, captureId: hold.captureId });
       }
     },
     abort: () => {
@@ -109,8 +111,9 @@ export const talkHoldOf = ({
       const hold = live;
       hold.isAborted = true;
       if (hold.captureId !== null) {
-        void finish({ hold, captureId: hold.captureId });
+        work = finish({ hold, captureId: hold.captureId });
       }
     },
+    whenIdle: () => work,
   };
 };
