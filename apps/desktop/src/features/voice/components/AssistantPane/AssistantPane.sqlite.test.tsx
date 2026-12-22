@@ -32,6 +32,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { NAMES } from '../../../../shared/utils/names';
+import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import type { VoiceHistoryStepEntry } from '../../../../store/slices/voice/state';
 import { turnEntryOf } from '../../turnEntryOf';
 import { openFocusRef } from '../../openFocusRef';
@@ -41,6 +42,7 @@ import { checkVoiceWatches } from '../../watch/checkVoiceWatches';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import { renderRegisteredDrawer } from '../../../../app/components/renderRegisteredDrawer';
 import { LISTEN_NOTES } from '../../listening/listenNotes';
+import { EMPTY_EXAMPLES } from '../../emptyExamples';
 import { AssistantPane } from './index';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
@@ -144,16 +146,31 @@ const asked = (): HTMLElement | null =>
   document.querySelector<HTMLElement>('[data-voice-card="message"]');
 
 describe('the Goodboy pane in the dock', () => {
-  it('teaches what works by area, and a click fills the composer and runs nothing', () => {
+  it('shows one sentence, four plain examples and one line on the microphone, no counts', () => {
     render(<AssistantPane onClose={() => undefined} />);
 
     const empty = screen.getByTestId('assistant-empty');
-    const counts = [...empty.querySelectorAll('p.justify-between span:last-child')].map((node) =>
-      Number(node.textContent),
-    );
-    expect(counts.length).toBeGreaterThan(0);
-    expect(counts.every((count) => count > 0)).toBe(true);
+    const rows = within(empty).getAllByRole('button');
+    expect(rows.map((row) => row.textContent)).toEqual([...EMPTY_EXAMPLES]);
+    expect(empty.querySelectorAll('p')).toHaveLength(2);
+    expect(empty.textContent).not.toMatch(/\d/);
+    expect(empty.textContent).toContain(`tap ${shortcutGlyphs('voice.talk')} to talk`);
+  });
 
+  it('shows the same empty chat narrow and wide', () => {
+    render(<AssistantPane onClose={() => undefined} />);
+    const narrow = screen.getByTestId('assistant-empty').textContent;
+
+    act(() => store.getState().maximizeDock({ kind: 'assistant' }));
+
+    expect(screen.getByTestId('assistant-empty').textContent).toBe(narrow);
+    expect(within(screen.getByTestId('assistant-empty')).getAllByRole('button')).toHaveLength(4);
+  });
+
+  it('fills the composer on a click of an example and runs nothing', () => {
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const empty = screen.getByTestId('assistant-empty');
     const phrase = within(empty).getAllByRole('button')[0];
     if (phrase === undefined) {
       throw new Error('no example phrase');
@@ -616,6 +633,11 @@ describe('the Goodboy pane in the dock', () => {
       name: 'the turn with two changes',
     });
     expect(within(many).getAllByText('Undo')).toHaveLength(2);
+    const firstLines = within(many)
+      .getAllByText('Undo')
+      .map((button) => button.closest('[data-step-action]'));
+    expect(firstLines.every((slot) => slot !== null)).toBe(true);
+    expect(firstLines.every((slot) => slot?.parentElement?.tagName === 'LI')).toBe(true);
     expect(within(many).getAllByText('Undo all')).toHaveLength(1);
     within(many).getByText('Archived Per-tenant limits');
   });

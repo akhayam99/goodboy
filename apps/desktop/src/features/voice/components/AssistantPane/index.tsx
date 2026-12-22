@@ -84,11 +84,7 @@ export const AssistantPane = ({ onClose }: Props) => {
           {hasTurns || isLive || hasSpoken ? (
             <AssistantThread ports={input.ports} />
           ) : (
-            <AssistantEmpty
-              commands={input.ports.commands}
-              onExample={input.fill}
-              isWide={isWide}
-            />
+            <AssistantEmpty onExample={input.fill} />
           )}
           <HeardLine ports={input.ports} />
           <ListenLine />

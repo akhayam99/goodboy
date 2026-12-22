@@ -11,7 +11,7 @@ export const VOICE_SHORTCUTS = {
   'voice.talk': {
     combo: 'alt+Space',
     offMacCombo: 'ctrl+shift+alt+Space',
-    label: 'Hold to talk',
+    label: 'Start listening, or hold to talk',
     plane: 'lens',
     group: 'general',
   },

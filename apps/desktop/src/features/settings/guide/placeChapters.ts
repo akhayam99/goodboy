@@ -174,11 +174,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: NAMES.startListening,
-        desc: `Click the microphone next to Search or run, or tap ${shortcutGlyphs('voice.talk')}. The chat opens, and every phrase the microphone hears goes as text to the AI provider you chose. Click again or press Esc to stop. It stops by itself after a quiet minute.`,
-      },
-      {
-        term: 'Hold to talk',
-        desc: `Hold ${shortcutGlyphs('voice.talk')} on any page and let go to send. With the cursor in a text field the same keys dictate there.`,
+        desc: `Click the microphone or tap ${shortcutGlyphs('voice.talk')} to talk. Every phrase heard goes as text to your chosen AI provider. Esc stops it. Hold the keys for one phrase.`,
       },
       {
         term: 'Confirm and pick',
