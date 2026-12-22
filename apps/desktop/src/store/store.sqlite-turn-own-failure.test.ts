@@ -1,17 +1,21 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { insertWorkspace } from '@goodboy/db';
+import { insertProject, insertSessionMount, insertWorkspace } from '@goodboy/db';
 import {
   brandId,
   type AgentId,
   type IsoDateTime,
+  type MountId,
+  type ProjectId,
   type ProviderRunId,
   type SessionId,
   type TurnEvent,
   type WorkspaceId,
 } from '@goodboy/types';
+import { CommandError } from '../shared/lib/invokeCommand';
 import { summarizerQueues } from './slices/turn/turnHelpers';
 import { openTurnStartWindow } from './slices/turn/turnStartWindow';
 import {
+  buildStoryProject,
   buildStoryWorkspace,
   connectedAnthropicState,
   emptyTurnStream,
@@ -22,6 +26,7 @@ import {
   rowsOf,
   STORE_IMPORT_TIMEOUT_MS,
   storySpies,
+  storySqlite,
   stubStoryInvoke,
   type StoryStore,
 } from './storyHarness';
@@ -91,6 +96,19 @@ const agentRows = () =>
     sql: 'SELECT id, status FROM agents WHERE session_id = ?',
     params: [sessionId],
   });
+
+const PROJECT_ID = brandId<ProjectId>({ value: 'project-ledger-core' });
+const MOUNT_ID = brandId<MountId>({ value: 'mount-ledger-core' });
+const WORKTREE_PATH = '/tmp/goodboy-root/worktrees/ledger-core';
+
+const folderGone = () =>
+  async function* stream(): AsyncIterable<TurnEvent> {
+    yield* [];
+    throw new CommandError({
+      kind: 'working_dir_missing',
+      message: `the working folder is missing: ${WORKTREE_PATH}`,
+    });
+  };
 
 const transcript = () => useAppStore.getState().transcripts[agentId] ?? [];
 
@@ -205,5 +223,127 @@ describe('sendTurn on sqlite: an app exception is not a provider failure', () =>
     const errors = transcript().filter((event) => event.kind === 'error');
     expect(errors).toEqual([expect.objectContaining({ message: SENTENCE, retryable: true })]);
     expect((await agentRows()).map((row) => row.status)).toEqual(['failed']);
+  });
+});
+
+describe('sendTurn on sqlite: a missing working folder', () => {
+  const loadSessionMounts = vi.fn(async () => []);
+  const recordResolvePhase = vi.fn(async () => undefined);
+
+  beforeEach(async () => {
+    loadSessionMounts.mockClear();
+    recordResolvePhase.mockClear();
+    const db = storySqlite();
+    await insertProject({
+      db,
+      project: buildStoryProject({
+        id: PROJECT_ID,
+        workspaceId: WORKSPACE_ID,
+        name: 'ledger-core',
+        rootPath: '/tmp/goodboy-root/repos/ledger-core',
+      }),
+    });
+    await insertSessionMount({
+      db,
+      mount: {
+        id: MOUNT_ID,
+        sessionId,
+        projectId: PROJECT_ID,
+        worktreePath: WORKTREE_PATH,
+        lastWorktreePath: null,
+        branch: 'goodboy/ledger-core',
+        baseBranch: 'main',
+        parallelIndex: 0,
+        mountName: 'ledger-core',
+        repoSlug: null,
+        isAttached: true,
+        diskState: 'present',
+        revision: 0,
+        createdAt: AT,
+        updatedAt: AT,
+      },
+    });
+    useAppStore.setState({
+      loadSessionMounts,
+      recordResolvePhase,
+      sessionProjectMounts: {
+        [sessionId]: [
+          {
+            projectId: PROJECT_ID,
+            mountName: 'ledger-core',
+            worktreePath: WORKTREE_PATH,
+            repoRoot: '/tmp/goodboy-root/repos/ledger-core',
+            branch: 'goodboy/ledger-core',
+            mountId: MOUNT_ID,
+            sessionId,
+            lastWorktreePath: null,
+            baseBranch: null,
+            parallelIndex: 0,
+            isAttached: true,
+            diskState: 'present',
+            revision: 0,
+          },
+        ],
+      },
+    });
+  });
+
+  it('marks the mount missing and names the folder, with no fallback to another provider', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    storySpies.runTurn.mockImplementation(folderGone());
+    openTurnStartWindow({ agentId });
+
+    await expect(send()).rejects.toThrow('the working folder is missing');
+    warn.mockRestore();
+
+    expect(storySpies.runTurn).toHaveBeenCalledOnce();
+    const mounts = await rowsOf<{ disk_state: string; is_attached: number }>({
+      sql: 'SELECT disk_state, is_attached FROM session_worktrees WHERE id = ?',
+      params: [MOUNT_ID],
+    });
+    expect(mounts).toEqual([{ disk_state: 'missing', is_attached: 0 }]);
+    expect(loadSessionMounts).toHaveBeenCalledExactlyOnceWith({ sessionId });
+    const errors = transcript().filter((event) => event.kind === 'error');
+    expect(errors).toEqual([
+      expect.objectContaining({
+        message: 'The folder of ledger-core is gone. Reopen it, then retry.',
+        mountId: MOUNT_ID,
+        retryable: true,
+      }),
+    ]);
+  });
+
+  it('fails a fix run with copy_missing and leaves the mount alone when its copy is gone', async () => {
+    stubStoryInvoke({ workspaces_with_unread: [], history_copy_git_dirs: null });
+    storySpies.runTurn.mockImplementation(folderGone());
+    useAppStore.setState({
+      agentKindOverride: { [agentId]: 'resolver' },
+      recordResolveAttempt: vi.fn(async () => 'attempt-1'),
+    });
+    openTurnStartWindow({ agentId });
+
+    await expect(
+      useAppStore.getState().sendTurn({
+        sessionId,
+        agentId,
+        content: 'Fix the Harborline comment',
+        resolveCopyPath: '/tmp/goodboy-root/copies/ledger-core-fix',
+      }),
+    ).rejects.toThrow('the working folder is missing');
+
+    expect(recordResolvePhase).toHaveBeenCalledWith(
+      expect.objectContaining({ phase: 'failed', failureCause: 'copy_missing' }),
+    );
+    const mounts = await rowsOf<{ disk_state: string }>({
+      sql: 'SELECT disk_state FROM session_worktrees WHERE id = ?',
+      params: [MOUNT_ID],
+    });
+    expect(mounts).toEqual([{ disk_state: 'present' }]);
+    const errors = transcript().filter((event) => event.kind === 'error');
+    expect(errors).toEqual([
+      expect.objectContaining({
+        message: 'The working copy of this fix is gone. Retry makes a new one.',
+      }),
+    ]);
   });
 });

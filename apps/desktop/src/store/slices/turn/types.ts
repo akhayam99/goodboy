@@ -110,6 +110,7 @@ export type TurnProgress = {
   readonly plan: string | null;
   streamFailure: string | null;
   failureReason: TurnFailureReason | null;
+  isCopyMissing: boolean;
   providerFailure: ProviderFailureClass | null;
   turnWasCancelled: boolean;
   readonly filesTouchedThisTurn: Set<string>;

@@ -25,6 +25,12 @@ Moving a legacy marker file into `.goodboy/session.json`:
 
 `session_dir_remove` refuses a folder whose marker names another session or that has no marker, so a legacy folder that lost its marker is kept and the error shown. A test that removes one builds it with `session_dir_create_blocking` and the same session id.
 
+## Turns in a folder that is gone
+
+### A missing working folder is not the provider failing
+
+`turn_spawn` answers `working_dir_missing` before it starts a process, and the turn fails on its own cause: the mount is marked `missing` through `markWorktreeMissing`, and a fix run's attempt stores `copy_missing`. Never map it back to the provider's text (`io error: No such file or directory` reads as "The reply failed.") or let it reach the provider fallback, which would spawn the same missing folder on another model.
+
 ## Saved versions of a plain folder
 
 ### The before copies keep their old place
