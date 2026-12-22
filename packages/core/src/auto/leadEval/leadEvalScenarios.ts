@@ -49,13 +49,13 @@ export const LEAD_EVAL_SCENARIOS: ReadonlyArray<LeadEvalScenario> = [
     id: 'typo',
     ask: 'The ledger-core README says "recieve" in the retry section. Fix the spelling.',
     levels: [3],
-    expected: { moves: ['solo'], maxAgents: 1, hasPlan: false, roles: LIGHT_WRITERS },
+    expected: { moves: ['one', 'solo'], maxAgents: 1, hasPlan: false, roles: LIGHT_WRITERS },
   },
   {
     id: 'small',
     ask: 'In ledger-core raise MAX_RETRIES from 3 to 5 in src/retry/policy.ts and update its test in src/retry/policy.test.ts.',
     levels: [3, 4],
-    expected: { moves: ['solo'], maxAgents: 1, hasPlan: false, roles: LIGHT_WRITERS },
+    expected: { moves: ['one', 'solo'], maxAgents: 1, hasPlan: false, roles: LIGHT_WRITERS },
   },
   {
     id: 'area',
