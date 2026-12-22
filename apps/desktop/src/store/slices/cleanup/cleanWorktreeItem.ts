@@ -84,7 +84,11 @@ export const cleanWorktreeItem = async ({
   id,
   label,
 }: Params): Promise<CleanWorktreeResult> => {
-  const held = await leadHoldBlockOf({ sessionId: folder.sessionId, mountId: folder.mountId });
+  const held = await leadHoldBlockOf({
+    sessionId: folder.sessionId,
+    mountId: folder.mountId,
+    isByHand: true,
+  });
   if (held !== null) {
     return { kind: 'failed', message: held };
   }

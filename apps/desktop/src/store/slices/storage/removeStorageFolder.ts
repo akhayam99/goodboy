@@ -171,8 +171,11 @@ export const removeStorageFolder = async ({
   mode,
 }: FolderRemovalParams): Promise<StorageRemoval> => {
   const blocked =
-    (await leadHoldBlockOf({ sessionId: folder.sessionId, mountId: folder.mountId })) ??
-    (await storageFolderBlockOf({ get, path: folder.path, mountId: folder.mountId }));
+    (await leadHoldBlockOf({
+      sessionId: folder.sessionId,
+      mountId: folder.mountId,
+      isByHand: true,
+    })) ?? (await storageFolderBlockOf({ get, path: folder.path, mountId: folder.mountId }));
   if (blocked !== null) {
     return keptFor({ folder, message: blocked });
   }

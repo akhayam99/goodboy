@@ -13,9 +13,14 @@ import {
 type Params = {
   readonly db: Database;
   readonly sessionId: SessionId;
+  readonly isByHand: boolean;
 };
 
-export const readHeldMountIds = async ({ db, sessionId }: Params): Promise<LeadHeldMounts> => {
+export const readHeldMountIds = async ({
+  db,
+  sessionId,
+  isByHand,
+}: Params): Promise<LeadHeldMounts> => {
   const trees = await listAutoTreesOfSession({ db, sessionId });
   const facts = await Promise.all(
     trees.map(async (tree) => {
@@ -26,5 +31,5 @@ export const readHeldMountIds = async ({ db, sessionId }: Params): Promise<LeadH
       return { tree, delegations, rootMountId };
     }),
   );
-  return leadHeldMountIdsOf({ trees: facts });
+  return leadHeldMountIdsOf({ trees: facts, isByHand });
 };

@@ -4,7 +4,10 @@ import type { AppState } from '../../types';
 import { leadHeldMountIdsOf } from './leadHeldMountIdsOf';
 
 type TreeFact = {
-  readonly tree: Pick<AutoTree, 'phase' | 'stopState' | 'generation' | 'rootAgentId'>;
+  readonly tree: Pick<
+    AutoTree,
+    'phase' | 'stopState' | 'generation' | 'rootAgentId' | 'activeRunId'
+  >;
   readonly delegations: ReadonlyArray<
     Pick<AutoDelegation, 'generation' | 'target' | 'state' | 'settledAt'>
   >;
@@ -16,6 +19,7 @@ type Params = {
   };
   readonly sessionId: SessionId;
   readonly mountId: MountId;
+  readonly isByHand?: boolean;
 };
 
 type RootParams = {
@@ -28,7 +32,7 @@ const rootMountIdOf = ({ agents, rootAgentId }: RootParams): string | null | und
   return root === undefined ? undefined : (root.mountId ?? null);
 };
 
-export const isMountInUse = ({ state, sessionId, mountId }: Params): boolean => {
+export const isMountInUse = ({ state, sessionId, mountId, isByHand = false }: Params): boolean => {
   const agents = state.sessionPhaseRuns?.[sessionId] ?? [];
   const isAgentOnIt = agents.some((agent) => {
     if (agent.status !== 'running' && agent.status !== 'blocked') {
@@ -41,6 +45,7 @@ export const isMountInUse = ({ state, sessionId, mountId }: Params): boolean => 
     return true;
   }
   const held = leadHeldMountIdsOf({
+    isByHand,
     trees: (state.autoTreeViews?.[sessionId] ?? []).map(({ tree, delegations }) => ({
       tree,
       delegations,

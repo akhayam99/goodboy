@@ -32,6 +32,7 @@ type StateParams = {
   readonly isRootKnown?: boolean;
   readonly generation?: number;
   readonly primaryMountId?: MountId | null;
+  readonly activeRunId?: string | null;
 };
 
 const stateOf = ({
@@ -41,6 +42,7 @@ const stateOf = ({
   isRootKnown = true,
   generation = 1,
   primaryMountId = null,
+  activeRunId = null,
 }: StateParams) => ({
   sessionPhaseRuns: {
     [SESSION]: isRootKnown
@@ -51,7 +53,14 @@ const stateOf = ({
   autoTreeViews: {
     [SESSION]: [
       {
-        tree: { phase, stopState: 'none' as const, generation, rootAgentId: LEAD, primaryMountId },
+        tree: {
+          phase,
+          stopState: 'none' as const,
+          generation,
+          rootAgentId: LEAD,
+          primaryMountId,
+          activeRunId,
+        },
         delegations,
       },
     ],
@@ -135,5 +144,40 @@ describe('a mount a live Auto tree holds', () => {
 
     expect(inUse(state, LEDGER)).toBe(true);
     expect(inUse(state, NOTIFY)).toBe(true);
+  });
+});
+
+describe('a removal the user asks for', () => {
+  const byHand = (state: ReturnType<typeof stateOf>) =>
+    isMountInUse({ state, sessionId: SESSION, mountId: LEDGER, isByHand: true });
+
+  it('goes through while the Lead only waits for the user', () => {
+    const state = stateOf({ phase: 'blocked', rootMountId: LEDGER });
+
+    expect(byHand(state)).toBe(false);
+    expect(inUse(state, LEDGER)).toBe(true);
+  });
+
+  it('is refused while a run of that Lead is going', () => {
+    expect(
+      byHand(stateOf({ phase: 'blocked', rootMountId: LEDGER, activeRunId: 'run-ledger' })),
+    ).toBe(true);
+  });
+
+  it('is refused while a child still works there', () => {
+    expect(
+      byHand(
+        stateOf({
+          phase: 'blocked',
+          delegations: [delegationOf({ mountId: LEDGER, state: 'running' })],
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it('is refused between two delegations of a Lead at work', () => {
+    expect(
+      byHand(stateOf({ phase: 'waiting', delegations: [delegationOf({ mountId: LEDGER })] })),
+    ).toBe(true);
   });
 });

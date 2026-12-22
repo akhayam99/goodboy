@@ -239,7 +239,9 @@ store getter.
   whatever the tree phase. Cleanup, the Storage list and the after-merge
   removal read it from the database right before they act
   (`readHeldMountIds`), so a delegation that starts meanwhile is seen, and a
-  read that fails keeps the folder.
+  read that fails keeps the folder. A Lead that is blocked with no run going
+  only waits for the user: it still stops the automatic removal after a merge,
+  but not a removal the user asks for (`isByHand`).
 - **The user-turn door.** `registerAutoUserTurnPort`: the first message of a
   new Auto agent (`spawnAgent`, `sendAutoKickoff.ts`) creates the tree on the
   spot with `startAutoTree`, the tick's function, so a race makes one tree,

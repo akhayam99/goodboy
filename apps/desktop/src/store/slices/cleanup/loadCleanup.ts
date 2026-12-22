@@ -118,7 +118,9 @@ const readFreeMerged = async ({ get }: ReadParams): Promise<ReadonlyArray<Merged
       mountId,
     })),
   );
-  const blocks = await Promise.all(merged.map((mount) => leadHoldBlockOf(mount)));
+  const blocks = await Promise.all(
+    merged.map((mount) => leadHoldBlockOf({ ...mount, isByHand: true })),
+  );
   return merged.filter((_mount, index) => blocks[index] === null);
 };
 
@@ -151,7 +153,10 @@ export const loadCleanup = ({ set, get }: SliceDeps) => {
           });
           const state = get();
           const mergedMountIds = freeMerged
-            .filter(({ sessionId, mountId }) => !isMountInUse({ state, sessionId, mountId }))
+            .filter(
+              ({ sessionId, mountId }) =>
+                !isMountInUse({ state, sessionId, mountId, isByHand: true }),
+            )
             .map(({ mountId }) => mountId);
           set({
             cleanupFiles: files,

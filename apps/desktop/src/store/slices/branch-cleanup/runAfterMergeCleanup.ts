@@ -93,8 +93,8 @@ export const runAfterMergeCleanup = (set: SetFn, get: GetFn) => {
       return ask(mergeReason);
     }
     if (
-      isMountInUse({ state: get(), sessionId, mountId }) ||
-      (await leadHoldBlockOf({ sessionId, mountId })) !== null
+      isMountInUse({ state: get(), sessionId, mountId, isByHand: isRequested }) ||
+      (await leadHoldBlockOf({ sessionId, mountId, isByHand: isRequested })) !== null
     ) {
       return ask(keptBecauseInUse({ branch }));
     }
