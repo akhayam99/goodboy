@@ -15,6 +15,12 @@ export type StartedCapture = {
   readonly captureId: string;
 };
 
+export type VoicePhrase = {
+  readonly id: string;
+  readonly startedAtMs: number;
+  readonly endedAtMs: number;
+};
+
 export type VoiceTranscript = {
   readonly captureId: string;
   readonly committed: string;
@@ -22,7 +28,18 @@ export type VoiceTranscript = {
   readonly language: string;
   readonly settled?: string;
   readonly isFinal: boolean;
+  readonly phrase?: VoicePhrase;
   readonly error?: string;
+};
+
+export type VoiceListenState = 'listening' | 'paused' | 'stopped';
+
+export type VoiceListenStop = 'quiet' | 'stopped' | 'blocked' | 'device_lost' | 'moved';
+
+export type VoiceListenStatePayload = {
+  readonly listenId: string;
+  readonly state: VoiceListenState;
+  readonly reason?: VoiceListenStop;
 };
 
 export type VoiceMicStatePayload = {
