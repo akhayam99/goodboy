@@ -2,7 +2,7 @@ import { hostActionLabelOf, type HostAction, type HostActionOutcome } from '@goo
 import { formatError } from '@goodboy/ui';
 import type { MountId, SessionId, SessionMountView } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
-import { branchHeadSha, deleteBranchChecked } from '../../../../features/worktree/branchCleanup';
+import { branchHeadSha } from '../../../../features/worktree/branchCleanup';
 import { worktreeRemoteHead, worktreeStatus } from '../../../../features/worktree/worktree';
 import { diskBranchOf as readDiskBranch } from '../mount/diskBranchOf';
 import type { AppStore } from '../../../store';
@@ -120,6 +120,10 @@ const dropOutcomeOf = async ({
     }
   }
   const sha = isRunBranch ? await branchHeadSha({ repoRoot: view.repoRoot, branch }) : null;
+  const baseSha =
+    sha !== null && view.baseBranch !== null
+      ? await branchHeadSha({ repoRoot: view.repoRoot, branch: view.baseBranch })
+      : null;
   const unmounted = await getState().unmountMount({
     sessionId,
     mountId: brandId<MountId>({ value: view.id }),
@@ -151,13 +155,22 @@ const dropOutcomeOf = async ({
       line: `Dropped ${name}: unmounted and removed its folder, branch ${branch} was already gone`,
     };
   }
+  if (baseSha === null || sha !== baseSha) {
+    return {
+      kind: 'done',
+      line: `Dropped ${name}: unmounted and removed its folder, kept branch ${branch} because it has commits that are on no remote`,
+    };
+  }
   try {
-    await deleteBranchChecked({
-      repoRoot: view.repoRoot,
-      branch,
-      expectedSha: sha,
-      alsoOrigin: false,
+    const { kept } = await getState().deleteBranches({
+      targets: [{ projectId: view.projectId, branch, sha, sessionId, alsoOrigin: false }],
     });
+    if (kept.length > 0) {
+      return {
+        kind: 'done',
+        line: `Dropped ${name}: unmounted and removed its folder, kept branch ${branch}: ${kept.join(' ')}`,
+      };
+    }
   } catch (error) {
     return {
       kind: 'done',
@@ -166,7 +179,7 @@ const dropOutcomeOf = async ({
   }
   return {
     kind: 'done',
-    line: `Dropped ${name}: unmounted, removed its folder and deleted its unpushed branch ${branch}`,
+    line: `Dropped ${name}: unmounted, removed its folder and deleted its empty branch ${branch}, listed under deleted branches`,
   };
 };
 

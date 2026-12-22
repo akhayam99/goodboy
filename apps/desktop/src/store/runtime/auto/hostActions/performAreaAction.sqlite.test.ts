@@ -65,6 +65,8 @@ const API_TREE = '/repo/payments-api/.goodboy/worktrees/refunds';
 const WEB_TREE = '/repo/web-app/.goodboy/worktrees/loading';
 const BACKEND_SHA = 'bbbbbbb1';
 
+const heads: Record<string, string> = { 'hl/refunds-total': BACKEND_SHA, main: BACKEND_SHA };
+
 const calls: Array<{ command: string; args: unknown }> = [];
 
 let useAppStore: StoryStore;
@@ -141,6 +143,8 @@ beforeEach(async () => {
   calls.length = 0;
   disk.branches = { [API_TREE]: 'hl/refunds-total', [WEB_TREE]: 'hl/loading-race' };
   disk.remote = '';
+  heads['hl/refunds-total'] = BACKEND_SHA;
+  heads['main'] = BACKEND_SHA;
   const db = await openStorySqlite();
   const workspace = buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Harborline' });
   const api = buildStoryProject({
@@ -186,7 +190,12 @@ beforeEach(async () => {
     detect_editors: () => [],
     gh_run: () => '[]',
     branch_rename_checked: record('branch_rename_checked', null),
-    branch_head_sha: record('branch_head_sha', BACKEND_SHA),
+    branch_head_sha: (args: { branch: string }) => {
+      calls.push({ command: 'branch_head_sha', args });
+      return heads[args.branch] ?? null;
+    },
+    project_branches: () => ({ userEmail: null, branches: [] }),
+    branch_restore: record('branch_restore', { pushedToOrigin: false, originError: null }),
     branch_delete_checked: record('branch_delete_checked', {
       keepRef: 'refs/goodboy/keep/hl-refunds-total',
       deletedOnOrigin: false,
@@ -287,7 +296,7 @@ describe('a branch rename the Lead or the git job asks for', () => {
 });
 
 describe('dropping an area', () => {
-  it('unmounts it, removes the folder and deletes the unpushed run branch', async () => {
+  it('unmounts it, removes the folder and deletes an empty run branch with its restore handle', async () => {
     const outcome = await performAreaAction({
       getState,
       sessionId: SESSION_ID,
@@ -296,7 +305,7 @@ describe('dropping an area', () => {
 
     expect(outcome).toEqual({
       kind: 'done',
-      line: 'Dropped payments-api: unmounted, removed its folder and deleted its unpushed branch hl/refunds-total',
+      line: 'Dropped payments-api: unmounted, removed its folder and deleted its empty branch hl/refunds-total, listed under deleted branches',
     });
     expect(storySpies.removeWorktreeChecked).toHaveBeenCalledWith(
       expect.objectContaining({ worktreePath: API_TREE }),
@@ -307,11 +316,72 @@ describe('dropping an area', () => {
         branch: 'hl/refunds-total',
         expectedSha: BACKEND_SHA,
         alsoOrigin: false,
+        workspaceId: WORKSPACE_ID,
+        projectId: API_PROJECT,
       },
     });
     const line = buildMountsLine({ mounts: await pickableMounts() });
     expect(line).toContain('web-app');
     expect(line).not.toContain('payments-api');
+    expect(getState().deletedBranches[WORKSPACE_ID]).toEqual([
+      expect.objectContaining({
+        branch: 'hl/refunds-total',
+        sha: BACKEND_SHA,
+        keepRef: 'refs/goodboy/keep/hl-refunds-total',
+        sessionId: SESSION_ID,
+        restoredAt: null,
+      }),
+    ]);
+  });
+
+  it('restores the deleted empty branch through the normal restore', async () => {
+    await performAreaAction({
+      getState,
+      sessionId: SESSION_ID,
+      action: { kind: 'dropArea', mount: 'payments-api' },
+    });
+    const entry = getState().deletedBranches[WORKSPACE_ID]?.[0];
+
+    await getState().restoreDeletedBranch({ id: entry?.id ?? '' });
+
+    expect(calls.find((call) => call.command === 'branch_restore')?.args).toEqual({
+      args: expect.objectContaining({
+        repoRoot: '/repo/payments-api',
+        branch: 'hl/refunds-total',
+        sha: BACKEND_SHA,
+        keepRef: 'refs/goodboy/keep/hl-refunds-total',
+      }),
+    });
+  });
+
+  it('keeps a run branch that holds commits on no remote and says so', async () => {
+    heads['hl/refunds-total'] = 'ddddddd3';
+
+    const outcome = await performAreaAction({
+      getState,
+      sessionId: SESSION_ID,
+      action: { kind: 'dropArea', mount: 'payments-api' },
+    });
+
+    expect(outcome).toEqual({
+      kind: 'done',
+      line: 'Dropped payments-api: unmounted and removed its folder, kept branch hl/refunds-total because it has commits that are on no remote',
+    });
+    expect(commandsCalled()).not.toContain('branch_delete_checked');
+    expect(getState().deletedBranches[WORKSPACE_ID] ?? []).toEqual([]);
+  });
+
+  it('keeps the branch when the base cannot be read, so nothing is lost on a guess', async () => {
+    delete heads['main'];
+
+    const outcome = await performAreaAction({
+      getState,
+      sessionId: SESSION_ID,
+      action: { kind: 'dropArea', mount: 'payments-api' },
+    });
+
+    expect(outcome.line).toContain('kept branch hl/refunds-total because it has commits');
+    expect(commandsCalled()).not.toContain('branch_delete_checked');
   });
 
   it('keeps the branch when it was pushed', async () => {
