@@ -71,7 +71,7 @@
       {
         "stops": "afterPlan",
         "label": "3 Works on its own",
-        "promise": "After you approve the plan, it edits, fixes checks and pushes its own branch."
+        "promise": "After you approve the plan, it edits, fixes checks and pushes."
       },
       {
         "stops": "never",

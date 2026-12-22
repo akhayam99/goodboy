@@ -16,7 +16,7 @@ export const LEVEL_COPY = {
   },
   3: {
     name: 'Works on its own',
-    help: 'After you approve the plan, it edits, fixes checks and pushes its own branch.',
+    help: 'After you approve the plan, it edits, fixes checks and pushes.',
   },
   4: {
     name: 'Asks only when unclear',
