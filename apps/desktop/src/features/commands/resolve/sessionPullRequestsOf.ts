@@ -1,6 +1,7 @@
 import type { MountId, ProjectId, SessionId } from '@goodboy/types';
 import { projectById } from '../../../store/slices/projects/projectIndex';
 import type { AppStore } from '../../../store/store';
+import { mountInFrontOf } from './mountInFrontOf';
 import { repoKeyOf } from './repoKeyOf';
 
 type Params = {
@@ -77,14 +78,15 @@ export const sessionPullRequestsOf = ({
     }
   }
   const sessionPr = state.sessionGithub[sessionId]?.pr ?? null;
-  const first = mounts[0];
+  const activeId = mountInFrontOf({ state, sessionId });
+  const active = mounts.find((mount) => mount.id === activeId) ?? mounts[0];
   if (sessionPr !== null) {
     addOnce({
       found,
       pr: {
         repo: repoKeyOf({
-          slug: first?.repoSlug ?? null,
-          name: mountProjectNameOf({ state, projectId: first?.projectId }),
+          slug: active?.repoSlug ?? null,
+          name: mountProjectNameOf({ state, projectId: active?.projectId }),
         }),
         mountId: null,
         number: sessionPr.number,
