@@ -3,6 +3,7 @@ import { ErrorStrip, formatError, SkeletonRow, tintClasses, type MenuEntry } fro
 import type { ProjectId, WorkspaceId } from '@goodboy/types';
 import { linearFetchTeamStates, type LinearWorkflowState } from './client';
 import { AppMenuList } from '../../actions/AppMenuList';
+import type { ChangeStateParams } from './useLinearIssueState';
 import { INBOX_STATE_PRESENTATION } from '../../../shared/components/StudioDetail/RecordState';
 import { linearStateCategory } from '../../../shared/detail-fields/linearStateCategory';
 
@@ -11,7 +12,7 @@ type Props = {
   readonly projectId?: ProjectId;
   readonly issueId: string;
   readonly currentName: string;
-  readonly onPick: (stateId: string) => void;
+  readonly onPick: (params: ChangeStateParams) => void;
   readonly onClose: () => void;
 };
 
@@ -23,7 +24,7 @@ type Loaded =
 type EntriesParams = {
   readonly states: ReadonlyArray<LinearWorkflowState>;
   readonly currentName: string;
-  readonly onPick: (stateId: string) => void;
+  readonly onPick: (params: ChangeStateParams) => void;
 };
 
 const entriesOf = ({ states, currentName, onPick }: EntriesParams): ReadonlyArray<MenuEntry> =>
@@ -36,7 +37,7 @@ const entriesOf = ({ states, currentName, onPick }: EntriesParams): ReadonlyArra
       icon: presentation.icon,
       iconClassName: tintClasses(presentation.tone).icon,
       isDisabled: state.name === currentName,
-      onSelect: () => onPick(state.id),
+      onSelect: () => onPick({ stateId: state.id, name: state.name, type: state.type }),
     };
   });
 

@@ -20,7 +20,7 @@ export const HiddenFooter = ({ count }: Props) => {
         size="xs"
         variant="ghost"
         aria-label="Show hidden ports"
-        disabled={pending.pendingKeys.has(KEY)}
+        isBusy={pending.pendingKeys.has(KEY)}
         onClick={() =>
           void pending.run({
             key: KEY,

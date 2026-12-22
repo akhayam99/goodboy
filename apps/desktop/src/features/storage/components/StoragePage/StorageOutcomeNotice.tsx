@@ -94,7 +94,7 @@ export const StorageOutcomeNotice = () => {
             <Button
               variant="secondary"
               size="sm"
-              disabled={outcome.isUndoing}
+              isBusy={outcome.isUndoing}
               onClick={() => void undo()}
             >
               <Undo2 size={ICON_SIZE.row} aria-hidden />

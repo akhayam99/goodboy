@@ -1,5 +1,3 @@
-import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
-import { useState } from 'react';
 import { Trash2 } from '@goodboy/ui/icons';
 import { ICON_SIZE, SelectionBar, SelectionConfirm } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
@@ -8,6 +6,7 @@ import type { StorageFolder } from '../../../../store/slices/storage/types';
 import { formatBytes } from '../../../../shared/utils/formatBytes';
 import { pluralize } from '../../../../shared/utils/pluralize';
 import { storageScopeLabel } from '../../storageScopeLabel';
+import { useStorageRun } from '../../hooks/useStorageRun';
 
 type Props = {
   readonly workspaceName: string | null;
@@ -42,8 +41,7 @@ export const BulkRemoveBar = ({
   const scope = storageScopeLabel({ workspaceName });
   const folders = useAppStore((state) => state.storageFolders);
   const removeStorageFolders = useAppStore((state) => state.removeStorageFolders);
-  const reportError = useAppStore((state) => state.reportError);
-  const [isBusy, setIsBusy] = useState(false);
+  const { isBusy, start } = useStorageRun({ key: 'storage:selected-folders' });
 
   const chosen = folders.filter((folder) => selected.has(folder.path));
 
@@ -56,18 +54,18 @@ export const BulkRemoveBar = ({
   const sizeLabel = formatBytes({ bytes: bytesOf({ folders: chosen }) });
 
   const onConfirm = async () => {
-    setIsBusy(true);
-    try {
-      await removeStorageFolders({
-        paths: chosen.map((folder) => folder.path),
-        mode: 'safe',
-        isSkippingKept: true,
-      });
+    const isDone = await start({
+      actionId: 'storage.remove',
+      failureTitle: "Couldn't remove the folders",
+      task: () =>
+        removeStorageFolders({
+          paths: chosen.map((folder) => folder.path),
+          mode: 'safe',
+          isSkippingKept: true,
+        }),
+    });
+    if (isDone) {
       onDone();
-    } catch (error) {
-      void reportError({ recovery: CHECK_STATE, title: "Couldn't remove the folders", error });
-    } finally {
-      setIsBusy(false);
     }
   };
 

@@ -213,7 +213,7 @@ describe('UpdateArrivalCard', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'Goodboy 0.24.1 is available' });
     const busy = within(dialog).getByRole('button', { name: 'Downloading' });
-    expect(busy.hasAttribute('disabled')).toBe(true);
+    expect(busy.getAttribute('aria-busy')).toBe('true');
   });
 
   it('running: names the agents and keeps Restart now and Restart when they finish', async () => {

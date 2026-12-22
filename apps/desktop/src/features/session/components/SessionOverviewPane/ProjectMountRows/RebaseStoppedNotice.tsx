@@ -32,6 +32,7 @@ export const RebaseStoppedNotice = ({
   const reportError = useAppStore((state) => state.reportError);
   const [isConfirming, setIsConfirming] = useState(false);
   const [isAborted, setIsAborted] = useState(false);
+  const [isAborting, setIsAborting] = useState(false);
   const rebase = useRebaseAgent({
     sessionId,
     mountId,
@@ -45,12 +46,21 @@ export const RebaseStoppedNotice = ({
       }),
   });
 
-  if (status === null || status.inProgress !== 'rebase' || rebase.isRunning || isAborted) {
+  const isAgentShown = rebase.isRunning && !rebase.isStarting;
+  if (status === null || status.inProgress !== 'rebase' || isAgentShown || isAborted) {
     return null;
   }
 
   const abort = async () => {
-    await worktreeAbortRebase({ worktreePath });
+    if (rebase.isStarting || isAborting) {
+      return;
+    }
+    setIsAborting(true);
+    try {
+      await worktreeAbortRebase({ worktreePath });
+    } finally {
+      setIsAborting(false);
+    }
     setIsAborted(true);
     setIsConfirming(false);
     await ensure({
@@ -73,7 +83,8 @@ export const RebaseStoppedNotice = ({
         <>
           <Button
             size="sm"
-            disabled={!rebase.canResume}
+            disabled={(!rebase.canResume && !rebase.isStarting) || isAborting}
+            isBusy={rebase.isStarting}
             onClick={() => void rebase.resume({ mountId })}
           >
             {NAMES.fixPushWithAgent}
@@ -87,13 +98,14 @@ export const RebaseStoppedNotice = ({
             title="Abort the rebase?"
             description="The branch returns to its state before the rebase. Conflict fixes are lost."
             confirmLabel="Abort rebase"
-            isOpen={isConfirming}
+            isOpen={isConfirming && !rebase.isStarting}
             onConfirm={abort}
             onCancel={() => setIsConfirming(false)}
             trigger={() => (
               <Button
                 size="sm"
                 {...actionButtonLookOf({ verb: 'abort rebase', variant: 'ghost' })}
+                disabled={rebase.isStarting || isAborting}
                 onClick={() => setIsConfirming(true)}
               >
                 Abort rebase

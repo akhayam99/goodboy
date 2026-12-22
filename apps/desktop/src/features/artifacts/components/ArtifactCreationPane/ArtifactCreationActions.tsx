@@ -1,5 +1,5 @@
 import { Trash2 } from '@goodboy/ui/icons';
-import { Button, cn, ConfirmPopover, FormActions, ICON_SIZE } from '@goodboy/ui';
+import { Button, ConfirmPopover, FormActions, ICON_SIZE } from '@goodboy/ui';
 import type { ProviderId } from '@goodboy/types';
 
 import { NAMES } from '../../../../shared/utils/names';
@@ -73,7 +73,7 @@ export const ArtifactCreationActions = ({
           {...actionButtonLookOf({ verb: hasDraft ? 'discard draft' : 'cancel', variant: 'ghost' })}
           size="sm"
           onClick={hasDraft ? onArmDiscard : onCancel}
-          disabled={isStarting}
+          isBusy={isStarting}
         >
           Discard
         </Button>
@@ -83,13 +83,13 @@ export const ArtifactCreationActions = ({
       size="sm"
       data-testid="artifact-generate"
       onClick={onGenerate}
-      disabled={gate.isDisabled}
+      isBusy={isStarting}
+      busyLabel="Starting…"
+      disabled={gate.isDisabled && !isStarting}
       {...(gate.reason === null ? {} : { 'aria-describedby': GENERATE_REASON_ID })}
       className="shrink-0"
     >
-      <span className={cn(isStarting && 'text-shimmer')}>
-        {isStarting ? 'Starting…' : error === null ? generateLabel : NAMES.retry}
-      </span>
+      {error === null ? generateLabel : NAMES.retry}
     </Button>
   </FormActions>
 );

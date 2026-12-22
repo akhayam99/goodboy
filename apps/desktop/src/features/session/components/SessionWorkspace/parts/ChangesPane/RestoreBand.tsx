@@ -35,7 +35,6 @@ export const RestoreBand = ({ outcome, isBusy, onConfirm, onRetry, onUndo, onDis
               variant="secondary"
               size="xs"
               isBusy={isBusy}
-              disabled={isBusy}
               onClick={() => onConfirm(outcome.target)}
             >
               {copy.confirm}
@@ -64,7 +63,6 @@ export const RestoreBand = ({ outcome, isBusy, onConfirm, onRetry, onUndo, onDis
             variant="secondary"
             size="xs"
             isBusy={isBusy}
-            disabled={isBusy}
             onClick={() => onRetry(outcome.target)}
           >
             Retry
@@ -87,7 +85,7 @@ export const RestoreBand = ({ outcome, isBusy, onConfirm, onRetry, onUndo, onDis
       body={copy.body}
       actions={
         outcome.target.scope === 'turn' ? (
-          <Button variant="secondary" size="xs" isBusy={isBusy} disabled={isBusy} onClick={onUndo}>
+          <Button variant="secondary" size="xs" isBusy={isBusy} onClick={onUndo}>
             {NAMES.undoRestore}
           </Button>
         ) : null

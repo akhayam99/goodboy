@@ -132,23 +132,56 @@ reason under the header, and a failure with Retry under the control.
 ### One run per target
 
 Runs live in the `action-runs` slice (`store/slices/action-runs/`), one per target.
-`actionRunKeyOf` names a pull request by session and mount and a diff by session and
-worktree, so the Branch header and every surface on that target share one busy mark,
-refuse a second press and show the same result, even after the starting surface
+`actionRunKeyOf` names a pull request by session and mount, a mount and its diff by one
+key per mount, and a session, an agent, a branch and a stored artifact by their ids, so
+the Branch header, the rail row and every other surface on that target share one busy
+mark, refuse a second press and show the same result, even after the starting surface
 unmounts.
 
 - Every mounted controls hook is a surface of its key. A settled run is dropped when
   the last surface unmounts and when its session is deleted; a failure that settles
   with no surface left is logged unread.
 - A pending run older than ten minutes resets when a surface mounts again.
-- Another kind keeps a run per hook instance, dropped on unmount.
+- A kind with no key keeps a run per hook instance, dropped on unmount.
+- Every path that runs an action (menu, right click, palette, shortcut, voice) ends in
+  `bound.run`, and `claimedRunOf` claims the object's key there for an action that
+  defines `pendingLabel`. A caller that already holds the run (`useActionControls`
+  sets `isRunClaimed` on its env) is not claimed twice. A second action on a held
+  object does not run: the very same action pressed twice stays silent, a different one
+  throws `Another action is running here.` (`ANOTHER_ACTION_RUNNING`). The menu shows it as
+  its failure toast, the palette, a shortcut and the ask buttons as the same toast
+  (`runActionShown`), voice as the reason of the step. A failure never stays on a
+  claimed run: it is thrown back to the caller, so the menu says it in its toast where
+  the action started, whether or not another surface of the key is drawn.
+- The Rebase and Push of a Next card, and the Rebase on another branch picker of the branch
+  page, claim the same key of their mount before they start (`claimMountRun`); a refused
+  claim keeps the picker open with the same sentence. A Push in the branch menu while a
+  rebase from Next prepares, and a Rebase from Next while a push runs, both say `Another action is running here.`. The
+  rebase words ("Replaying 3 of 7") still come from the history run, and a run that ends
+  at a conflict gives the key back.
+- The wait is drawn where the press happened: the row of the menu reads busy with the
+  pending word (`toMenuEntries` takes `busy` from `useObjectRun`, and an action's own
+  `isBusy` fact counts too), the `⋯` trigger (`ObjectOverflowTrigger`, `BranchOverflow`)
+  takes `isBusy`, the rail row shows a `working` chip, and `ActionStatusLine` says the
+  pending word with the seconds when the running action sits in the menu slot, in the
+  session header too. The busy `⋯` trigger still opens, on click, Enter, Space and the
+  arrow keys, and so does the right click menu. While a run waits, its row is busy with
+  its word, a row with a `pendingLabel` is blocked with `Another action is running here.`,
+  and every other row (copy, open, change base, rebase on another branch, terminal) works.
+  The Branch `⋯` runs a row with a `pendingLabel` through `controls.trigger` and any
+  other row directly, with its failure in the usual toast.
+- A mark never flashes: `usePendingMark` draws nothing for the first 150 ms of a run, so a
+  fast action ends before any busy look appears.
 - A confirm that meets a run another surface started stays open.
+- A Next card verb runs through `useScopedRuns` (`next:<session>:` keys in `action-runs`),
+  so leaving the overview and coming back keeps its busy mark. A rebase card keeps the
+  rebase fact (`useMountGitWork`) and is not claimed a second time.
 - The Branch overflow runs close and convert to draft through the same controls.
 
 ### Pending and done words
 
 - A button reads `pendingId` through `actionButtonStateOf`: busy, `pendingLabel`,
-  the elapsed seconds after three, disabled.
+  the elapsed seconds after three (`busyWordOf`, also used by `mountGitWorkOf`).
 - A mutating action defines `pendingLabel` and `doneLabel`. When it ends,
   `ActionRunLine` (under `ActionStatusLine`) shows the `doneLabel` sentence with a
   dismiss button until the next action; a run returning `'unchanged'` (a rebase that
@@ -301,7 +334,13 @@ webview menu and its Reload are suppressed, and a blank area opens nothing.
   branch header menu, the settings scope panel, the workflow editor band, the
   search hit actions, the storage artifact rows and the task picker.
 - `kinds/mutationFeedback.test.ts` fails a new async diff or pull request action
-  without `pendingLabel` or `doneLabel`.
+  without `pendingLabel` or `doneLabel`. For every other kind it fails an async action
+  with no `pendingLabel` that is not in a named list of exceptions, each with its
+  reason (a fast local write, an open or copy, a form, an agent start or stop). The list
+  only shrinks.
+- `__tests__/actions/menusClaimARun.test.ts` fails a bound object whose `run` is not
+  wrapped in `claimedRunOf`, a call of an action definition around the registry, and an
+  `isRunClaimed` set anywhere but the controls hook.
 - `object-rows-open-our-menu.test.tsx` right clicks every row type in its scenes and
   fails on a row that opens no menu.
 - The second part of the same test scans every mock scene: each element that

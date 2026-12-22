@@ -12,6 +12,36 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.66.1
+
+This release shows you that an action is running from the moment you click, and starts a rebase right where you press it.
+
+### Improved
+
+#### Feedback on every click
+<!-- gb area=app pr=2922 -->
+
+A button that starts longer work now shows a thin moving ring on its edge from the click until the work ends, with a word for what it does and the seconds after the third one. Menu rows, switches, pickers and the cards under Next do the same, and the mark is still there when you leave a page and come back.
+
+Before, many of them only turned grey, so you couldn't tell work from a dead button.
+
+#### Rebase from the card
+<!-- gb area=review pr=2922 -->
+
+**Rebase** under Next now starts the rebase on the spot when the branch has no uncommitted files. The card, the branch page and the sidebar say the same thing while it runs, such as "Replaying 3 of 7", with the seconds. To use a different base, pick **Rebase on another branch…** in the ⋯ menu of the branch.
+
+#### Setup of a new worktree
+<!-- gb area=sessions pr=2922 -->
+
+The setup command of a new worktree now shows how long it has been running and has a Stop button.
+
+### Fixed
+
+- Fixed Next suggesting a rebase for a branch with no commits of its own. <!-- gb area=review pr=2922 -->
+- Fixed the runs of a Lead showing a wrong branch, or only one when the Lead worked on several. A branch whose worktree is gone keeps its name. <!-- gb area=agents pr=2922 -->
+- Fixed the cleanup offering to remove a folder where a Lead still had work going. <!-- gb area=app pr=2922 -->
+- Fixed a rebase that stopped without a word when the branch changed while it was being prepared. <!-- gb area=review pr=2922 -->
+
 ## Goodboy v0.66.0
 
 This release turns voice into a chat with Goodboy that can look things up, do several steps and tell you when something happens.

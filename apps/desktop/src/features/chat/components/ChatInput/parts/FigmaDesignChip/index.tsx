@@ -35,7 +35,7 @@ export const FigmaDesignChip = ({ sessionId }: Props) => {
             size="xs"
             iconSize={ICON_SIZE.mark}
             label="Unlink the Figma design from this session"
-            disabled={isBusy}
+            busy={isBusy}
             onClick={() => void unlink()}
           />
         }

@@ -26,6 +26,7 @@ const controlsOf = ({ variant }: ControlsParams): ActionControls => ({
   actions: [],
   inSlot: () => [],
   pendingId: variant === 'busy' ? MERGE_ID : null,
+  heldId: variant === 'busy' ? MERGE_ID : null,
   pendingSeconds: variant === 'busy' ? 7 : null,
   confirming: null,
   failure:

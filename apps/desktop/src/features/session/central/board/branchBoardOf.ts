@@ -1,6 +1,7 @@
 import type { Session } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
 import { deriveSessionStage } from '../../../../store/slices/session-view/deriveSessionStage';
+import { leadOwnMountIdOf } from '../../../auto/tree/leadOwnMountIdOf';
 import { leadSpendByBranchOf } from '../../../auto/tree/leadSpendByBranchOf';
 import type { BranchFacts } from '../branches/branchFactsOf';
 import { branchFactsFor } from './branchFactsFor';
@@ -77,6 +78,14 @@ type OwnerParams = {
 
 const ownerOf = ({ mountId, knownMountIds }: OwnerParams): string | null =>
   mountId !== null && knownMountIds.has(mountId) ? mountId : null;
+
+type LeadMountsParams = {
+  readonly lead: BoardLead | null;
+  readonly knownMountIds: ReadonlySet<string>;
+};
+
+const knownMountIdsOf = ({ lead, knownMountIds }: LeadMountsParams): ReadonlyArray<string> =>
+  lead === null ? [] : lead.mountIds.filter((mountId) => knownMountIds.has(mountId));
 
 type GroupParams = {
   readonly isMerged: boolean;
@@ -202,7 +211,7 @@ const spendByMountOf = ({
         spendUsd: agent.spendUsd,
       })),
       leadSpendUsd: group.lead?.spendUsd ?? 0,
-      primaryMountId: group.lead?.primaryMountId ?? null,
+      leadMountIds: knownMountIdsOf({ lead: group.lead, knownMountIds }),
     });
     for (const { mountId, spendUsd } of split) {
       const key = ownerOf({ mountId, knownMountIds });
@@ -220,7 +229,10 @@ const elapsedByMountOf = ({
   const byMount = new Map<string | null, number>();
   const entries = [
     ...agents.map((agent) => ({ mountId: agent.mountId, elapsedMs: agent.elapsedMs })),
-    ...leads.map((lead) => ({ mountId: lead.primaryMountId, elapsedMs: lead.elapsedMs })),
+    ...leads.map((lead) => ({
+      mountId: leadOwnMountIdOf({ mountIds: knownMountIdsOf({ lead, knownMountIds }) }),
+      elapsedMs: lead.elapsedMs,
+    })),
   ];
   for (const { mountId, elapsedMs } of entries) {
     const key = ownerOf({ mountId, knownMountIds });
@@ -295,7 +307,7 @@ export const branchBoardOf = ({
       branch,
       asks: uniqueAsks.filter((ask) => ask.mountId === branch.mountId),
       agents: uniqueAgents.filter((agent) => agent.mountId === branch.mountId),
-      leads: uniqueLeads.filter((lead) => lead.primaryMountId === branch.mountId),
+      leads: uniqueLeads.filter((lead) => lead.mountIds.includes(branch.mountId)),
       spendUsd: spendByMount.get(branch.mountId) ?? 0,
       elapsedMs: elapsedByMount.get(branch.mountId) ?? 0,
     }),
@@ -307,7 +319,7 @@ export const branchBoardOf = ({
     (agent) => ownerOf({ mountId: agent.mountId, knownMountIds }) === null,
   );
   const looseLeads = uniqueLeads.filter(
-    (lead) => ownerOf({ mountId: lead.primaryMountId, knownMountIds }) === null,
+    (lead) => knownMountIdsOf({ lead, knownMountIds }).length === 0,
   );
   const looseRow = rowOf({
     session,

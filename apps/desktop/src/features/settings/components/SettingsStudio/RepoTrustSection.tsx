@@ -94,13 +94,7 @@ export const RepoTrustSection = ({ workspaceId }: Props) => {
           title="Couldn't check the repositories."
           body={error}
           actions={
-            <Button
-              variant="secondary"
-              size="sm"
-              isBusy={isRetrying}
-              disabled={isRetrying}
-              onClick={() => void retry()}
-            >
+            <Button variant="secondary" size="sm" isBusy={isRetrying} onClick={() => void retry()}>
               Retry
             </Button>
           }

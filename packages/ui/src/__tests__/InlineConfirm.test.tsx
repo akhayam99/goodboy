@@ -50,12 +50,40 @@ describe('InlineConfirm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveProperty('disabled', true);
-    expect(screen.getByRole('button', { name: 'Delete' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: 'Delete' }).getAttribute('aria-busy')).toBe('true');
 
     finish();
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Delete' })).toHaveProperty('disabled', false),
+      expect(screen.getByRole('button', { name: 'Delete' }).getAttribute('aria-busy')).toBeNull(),
     );
+  });
+
+  it('rings the confirm button while the promise runs and runs it once', async () => {
+    let finish: () => void = () => undefined;
+    const pending = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const onConfirm = vi.fn(() => pending);
+    render(
+      <InlineConfirm
+        role="danger"
+        icon={null}
+        title="Delete session?"
+        confirmLabel="Delete"
+        onConfirm={onConfirm}
+        onCancel={vi.fn()}
+      />,
+    );
+    const confirm = screen.getByRole('button', { name: 'Delete' });
+
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+
+    expect(confirm.classList.contains('spin-border')).toBe(true);
+    expect(onConfirm).toHaveBeenCalledOnce();
+
+    finish();
+    await waitFor(() => expect(confirm.classList.contains('spin-border')).toBe(false));
   });
 
   it('shows a rejected confirmation inside the card and keeps it open', async () => {

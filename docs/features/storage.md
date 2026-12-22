@@ -10,6 +10,7 @@ Clean every leftover from one list. **Cleanup** is the first section of **Storag
 
 - Every row starts ticked. Untick what you want to keep, then click **Clean 5 items · 1.2 GB**. Nothing goes until you click.
 - Everything cleaned goes to the Trash, and **Undo** on the notice puts it back. A worktree is registered again on its branch.
+- While it works, the button counts the worktrees, **Cleaning 3 of 8**, and says only **Cleaning** while the other leftovers move. It shows that only for the run you started, and stays off while an **Undo** or a row's **Retry** runs. If you leave and come back, the run goes on and the button still counts.
 - A row that fails stays in the list with the reason and **Retry**. When a move stops half way, the row names what moved and what stayed.
 - Goodboy never offers a worktree with unpushed commits, changes, an open terminal or a running process.
 - It never offers a live session either, or the newest copy before a migration, which is your only way back from one.
@@ -87,6 +88,8 @@ This part is for contributors and agents who change the feature.
 - Undo of a removal: `worktree_folder_restore`.
 - Branch verdict: `is_safe_to_delete` on each scanned branch.
 - The Trash is the system Trash on macOS and `<data>/trash` elsewhere.
-- Cleanup list: `store/slices/cleanup/` (`loadCleanup`, `runCleanup`, `undoCleanup`), shown by `CleanupSection`. `cleanupItemsOf` decides which worktrees are offered. Files and folders go through `cleanup_scan`, `cleanup_trash` and `cleanup_restore` in `storage/cleanup.rs`, which scans again at trash time and refuses what it no longer offers.
+- Work on disk runs through `runAction` under `storage:<path>` or `branches:<projectId>`, read by `useStorageRun`.
+- Every surface that shows the folder shows the same busy mark.
+- Cleanup list: `store/slices/cleanup/` (`loadCleanup`, `runCleanup`, `undoCleanup`, `cleanupProgress`), shown by `CleanupSection`. `cleanupItemsOf` decides which worktrees are offered. Files and folders go through `cleanup_scan`, `cleanup_trash` and `cleanup_restore` in `storage/cleanup.rs`, which scans again at trash time and refuses what it no longer offers. A worktree with a mount is cleaned under one `withMountsReserved`, from the first Lead check through the copy and the removal (`removeStorageFolder` takes `isReserved` and does not reserve again).
 - Worktree trash: `worktree_cleanup_trash` copies the checkout and its git admin folder to the Trash, then `removeStorageFolder` runs `git worktree remove`. `worktree_cleanup_restore` moves both back and runs `git worktree repair`; `worktree_cleanup_discard` drops a copy when the removal failed.
 - Next row: `closeWorktreeAction` calls `openStorageCleanup`.

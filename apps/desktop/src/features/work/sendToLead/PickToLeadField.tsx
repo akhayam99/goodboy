@@ -147,7 +147,7 @@ export const PickToLeadField = ({ session, pick }: Props) => {
           <Button variant="ghost" size="xs" onClick={pick.leave}>
             Cancel
           </Button>
-          <Button size="xs" disabled={pick.isAdding} onClick={send}>
+          <Button size="xs" isBusy={pick.isAdding} onClick={send}>
             {NAMES.send}
           </Button>
         </>

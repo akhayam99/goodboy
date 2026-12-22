@@ -6,12 +6,15 @@ import { ActionRunLine } from '../../../../shared/components/ActionRunLine';
 
 type Props = {
   readonly controls: ActionControls;
+  readonly shownIds?: ReadonlyArray<string>;
   readonly showReasons?: boolean;
   readonly failureActions?: ReactNode;
   readonly failureHint?: ReactNode;
   readonly failureDetail?: ReactNode;
   readonly canRetry?: boolean;
 };
+
+type PendingWordParams = Pick<Props, 'controls' | 'shownIds'>;
 
 const failureTitleOf = ({ controls }: Pick<Props, 'controls'>): string => {
   const failure = controls.failure;
@@ -26,19 +29,28 @@ const failureTitleOf = ({ controls }: Pick<Props, 'controls'>): string => {
 };
 
 const isDoneLineReserved = ({ controls }: Pick<Props, 'controls'>): boolean =>
-  controls.pendingId !== null &&
-  controls.actions.some((action) => action.id === controls.pendingId && action.doneLabel !== null);
+  controls.heldId !== null &&
+  controls.actions.some((action) => action.id === controls.heldId && action.doneLabel !== null);
+
+const pendingWordOf = ({ controls, shownIds = [] }: PendingWordParams): string | null => {
+  const pending = controls.actions.find((action) => action.id === controls.pendingId);
+  if (pending === undefined || pending.slot !== 'menu' || shownIds.includes(pending.id)) {
+    return null;
+  }
+  return pending.pendingLabel ?? pending.label;
+};
 
 const lineRunOf = ({
   controls,
-}: Pick<Props, 'controls'>): Pick<ActionRun, 'phase' | 'message'> | null => {
+  shownIds = [],
+}: PendingWordParams): Pick<ActionRun, 'phase' | 'message'> | null => {
   if (controls.failure !== null) {
     return { phase: 'failed', message: controls.failure.message };
   }
   if (controls.outcome !== null) {
     return { phase: 'done', message: controls.outcome.message };
   }
-  if (isDoneLineReserved({ controls })) {
+  if (pendingWordOf({ controls, shownIds }) !== null || isDoneLineReserved({ controls })) {
     return { phase: 'pending', message: null };
   }
   return null;
@@ -46,6 +58,7 @@ const lineRunOf = ({
 
 export const ActionStatusLine = ({
   controls,
+  shownIds = [],
   showReasons = true,
   failureActions = null,
   failureHint = null,
@@ -63,7 +76,7 @@ export const ActionStatusLine = ({
     reason,
     actions: visible.filter((action) => action.blockedReason === reason),
   }));
-  const run = lineRunOf({ controls });
+  const run = lineRunOf({ controls, shownIds });
   if (reasons.length === 0 && run === null) {
     return null;
   }
@@ -92,6 +105,8 @@ export const ActionStatusLine = ({
         failureDetail={failureDetail}
         canRetry={canRetry}
         isReservingDone
+        pendingWord={pendingWordOf({ controls, shownIds })}
+        pendingSeconds={controls.pendingSeconds}
       />
     </div>
   );

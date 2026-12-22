@@ -94,8 +94,18 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
         ownSpendByAgentId,
         endedAgentIds,
         now,
+        touchedMountIds,
       }),
-    [endedAgentIds, now, ownSpendByAgentId, placedAgents, questions, rootTurns, views],
+    [
+      endedAgentIds,
+      now,
+      ownSpendByAgentId,
+      placedAgents,
+      questions,
+      rootTurns,
+      touchedMountIds,
+      views,
+    ],
   );
   const board = useMemo(
     () =>

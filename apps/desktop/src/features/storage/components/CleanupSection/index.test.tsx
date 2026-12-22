@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
 import { aWorkspace } from '@goodboy/types/testing';
 import {
@@ -149,6 +149,83 @@ describe('CleanupSection', () => {
     expect(invokes('cleanup_trash')[1]).toEqual({
       request: { ids: [DEV_COPY_ID], protectedSessionIds: [] },
     });
+  });
+
+  it('disables Retry on a failed row while another row is moving', async () => {
+    stub({
+      offered: [devCopy],
+      trash: [
+        {
+          status: 'failed',
+          id: DEV_COPY_ID,
+          message: 'Permission denied',
+          moved: [],
+          stayed: ['/data/data.northwind.db'],
+        },
+      ],
+    });
+    render(<CleanupSection />);
+    await screen.findByRole('group', { name: 'Test copies' });
+    fireEvent.click(screen.getByRole('button', { name: /^Clean 1 item/ }));
+    await screen.findByRole('alert');
+
+    act(() => {
+      useAppStore.setState({ cleanupRunning: { 'snapshot:data.db.pre-m90': true } });
+    });
+
+    expect(screen.getByRole('button', { name: 'Retry' }).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('does not call a Retry or an Undo in progress a bulk cleaning', async () => {
+    stub({ offered: [snapshot] });
+    render(<CleanupSection />);
+    await screen.findByRole('group', { name: 'Safety copies' });
+    const clean = screen.getByRole('button', { name: /^Clean 1 item/ });
+
+    act(() => {
+      useAppStore.setState({
+        cleanupRunning: { 'snapshot:other': true },
+        cleanupProgress: { isBulk: false, done: 0, total: 1 },
+      });
+    });
+    expect(clean.hasAttribute('disabled')).toBe(true);
+    expect(clean.getAttribute('aria-busy')).not.toBe('true');
+    expect(screen.queryByText(/^Cleaning/)).toBeNull();
+
+    act(() => {
+      useAppStore.setState({
+        cleanupRunning: {},
+        cleanupProgress: null,
+        cleanupDone: { entries: [], isUndoing: true, undoFailures: [], restoredCount: null },
+      });
+    });
+    expect(clean.hasAttribute('disabled')).toBe(true);
+    expect(screen.queryByText(/^Cleaning/)).toBeNull();
+  });
+
+  it('says Cleaning for its own run, and still says it after leaving the page and coming back', async () => {
+    stub({ offered: [snapshot] });
+    useAppStore.setState({
+      runCleanup: async ({ isBulk = false }) => {
+        useAppStore.setState({
+          cleanupRunning: { [SNAPSHOT_ID]: true },
+          cleanupProgress: { isBulk, done: 2, total: 8 },
+        });
+      },
+    });
+    const page = render(<CleanupSection />);
+    await screen.findByRole('group', { name: 'Safety copies' });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Clean 1 item/ }));
+
+    await screen.findByText('Cleaning 3 of 8');
+    page.unmount();
+    render(<CleanupSection />);
+    await screen.findByText('Cleaning 3 of 8');
+    act(() => {
+      useAppStore.setState({ cleanupRunning: {}, cleanupProgress: null });
+    });
+    expect(screen.queryByText(/^Cleaning/)).toBeNull();
   });
 
   it('puts a cleaned item back on Undo', async () => {

@@ -46,7 +46,7 @@ export const MeetingMerge = ({ meetingId }: Props) => {
           <Button
             size="sm"
             variant="secondary"
-            disabled={isBusy}
+            isBusy={isBusy}
             onClick={() => void run({ work: runUndoMerge })}
           >
             Undo
@@ -74,7 +74,7 @@ export const MeetingMerge = ({ meetingId }: Props) => {
           <Button
             size="sm"
             variant="primary"
-            disabled={isBusy}
+            isBusy={isBusy}
             onClick={() => void run({ work: () => runMerge({ from: meeting, into: earlier }) })}
           >
             Merge

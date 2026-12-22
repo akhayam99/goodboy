@@ -47,6 +47,7 @@ import { mountFactsReadOf } from './mountFactsReadOf';
 import { pushAction } from './pushAction';
 import { offerMountRowUndo } from './offerMountRowUndo';
 import { mountRebaseConflictOf } from './mountRebaseConflictOf';
+import { isRebaseRunningOf } from '../../../store/slices/history/isRebaseRunningOf';
 import { selectRebaseStop } from '../../../store/slices/history/selectRebaseStop';
 import { autoUnavailableReason } from '../../auto/autoUnavailableReason';
 import { sessionLeadOf } from '../../work/sendToLead/sessionLeadOf';
@@ -224,6 +225,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
       facts.isLeadPushing !== true,
     blockedReason: ({ facts }) =>
       facts.dirty > 0 ? dirtyTreeSentence({ count: facts.dirty }) : null,
+    isBusy: ({ facts }) => facts.isRebaseRunning === true,
     slot: ({ facts }) => (facts.pr === 'merged' ? 'menu' : 'inline'),
     pendingLabel: ({ facts }) => `Rebasing on ${facts.baseBranch}…`,
     run: ({ facts, env }) =>
@@ -427,6 +429,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.removeGone',
+    pendingLabel: () => 'Removing…',
     label: NAMES.unmount,
     icon: CONCEPT_ICONS.delete,
     group: 'danger',
@@ -547,6 +550,7 @@ export const mountFactsFor = ({
       views: state.autoTreeViews[sessionId] ?? [],
       mountId,
     }),
+    isRebaseRunning: isRebaseRunningOf({ run: state.historyRuns[mountId] ?? null }),
     overlapCount:
       overlapGroupOf({ mounts: liveMounts.snapshot().mounts, mountId })?.sharedPaths.length ?? 0,
     blockers: mountCleanupBlockers({

@@ -98,7 +98,7 @@ export const RewordEditor = ({
           <GhostActionButton
             icon={CONCEPT_ICONS.suggestion}
             label={isSuggesting ? 'Scribe is writing…' : 'Suggest a message'}
-            disabled={isSuggesting}
+            isBusy={isSuggesting}
             onClick={onSuggest}
           />
         ) : null}

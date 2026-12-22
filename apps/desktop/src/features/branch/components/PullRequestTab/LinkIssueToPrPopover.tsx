@@ -1,15 +1,7 @@
 import { useState } from 'react';
 import { Plus } from '@goodboy/ui/icons';
 import type { MountId, SessionId } from '@goodboy/types';
-import {
-  AnchoredPopover,
-  Button,
-  formatError,
-  ICON_SIZE,
-  useDropdown,
-  FOCUS_RING,
-  cn,
-} from '@goodboy/ui';
+import { AnchoredPopover, Button, formatError, ICON_SIZE, useDropdown } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { appendClosingReferences } from '../../../integrations/github/appendClosingReferences';
 import type { ClosingIssueReference } from '../../../integrations/github/closingIssueReferences';
@@ -73,25 +65,23 @@ export const LinkIssueToPrPopover = ({ sessionId, mountId, prNumber, body, candi
         ) : (
           <div className="flex flex-col gap-1">
             {candidates.map((candidate) => (
-              <button
+              <Button
                 key={candidate.number}
-                type="button"
+                variant="ghost"
+                size="md"
                 disabled={pendingNumber !== null}
+                isBusy={pendingNumber === candidate.number}
                 onClick={() => void handlePick(candidate)}
                 aria-label={`Link issue ${candidate.identifier} to this pull request`}
-                className={cn(
-                  'flex min-w-0 items-center gap-tight rounded-md px-2 py-2 text-left transition-colors hover:bg-hover',
-                  FOCUS_RING,
-                  'disabled:pointer-events-none disabled:opacity-40',
-                )}
+                className="w-full min-w-0 justify-start"
               >
                 <span className="shrink-0 font-mono text-meta font-semibold text-foreground">
                   {candidate.identifier}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-meta text-muted-foreground">
+                <span className="min-w-0 flex-1 truncate text-left text-meta text-muted-foreground">
                   {candidate.title}
                 </span>
-              </button>
+              </Button>
             ))}
           </div>
         )}

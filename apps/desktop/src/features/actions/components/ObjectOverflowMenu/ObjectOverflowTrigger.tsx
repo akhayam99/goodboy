@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import {
   AnchoredPopover,
+  BUSY_MARKED,
   ICON_SIZE,
   MENU_MAX_WIDTH,
   MenuTriggerButton,
+  cn,
   type MenuEntry,
   type MenuTriggerSize,
   useDockPanelMenuClaim,
@@ -12,6 +14,7 @@ import {
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { ActionListOf, ActionMenuBehavior, ActionViewing, ObjectTarget } from '../../types';
 import type { OnArm } from '../../../../shared/components/HeaderConfirm/armedAction';
+import { useObjectRun } from '../../hooks/useObjectRun';
 import { ObjectOverflowList } from './ObjectOverflowList';
 
 const NO_OMISSIONS: ReadonlyArray<string> = [];
@@ -69,6 +72,8 @@ export const ObjectOverflowTrigger = ({
   isHeld,
 }: ObjectOverflowTriggerProps) => {
   const panelEntries = useDockPanelMenuClaim();
+  const isRunning = useObjectRun({ target }) !== null;
+  const isBusy = isRunning && !disabled;
   const dropdown = useDropdown({
     disabled,
     side,
@@ -89,7 +94,8 @@ export const ObjectOverflowTrigger = ({
           isOpen={dropdown.open}
           size={size}
           disabled={disabled}
-          className={triggerClassName}
+          isBusy={isBusy}
+          className={isBusy ? cn(triggerClassName, BUSY_MARKED) : triggerClassName}
           onClick={(event) => {
             event.stopPropagation();
             onOpen?.();

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import type { AppStore } from '../../../../../store/store';
-import { runObjectAction } from '../../../../actions/registry';
+import { runActionShown } from '../../../../actions/runActionShown';
 import type { ActionConfirm, ActionEnv } from '../../../../actions/types';
 import { useActionEnv } from '../../../../actions/useActionEnv';
 import { focusQuestionAnswer } from '../../../../context/focusQuestionAnswer';
@@ -38,7 +38,7 @@ const runButton = ({ button, sessionId, env }: RunParams): void => {
       });
       return;
     case 'review':
-      void runObjectAction({
+      void runActionShown({
         target: { kind: 'session', sessionId },
         actionId: 'session.review',
         env,
@@ -52,7 +52,7 @@ const runButton = ({ button, sessionId, env }: RunParams): void => {
           existing === '' ? button.prefill : `${existing}\n${button.prefill}`,
         );
       }
-      void runObjectAction({
+      void runActionShown({
         target: { kind: 'agent', sessionId, agentId: button.agentId },
         actionId: 'agent.message',
         env,

@@ -17,6 +17,10 @@ export const questionBranchesOf = ({
 }: Params): ReadonlyArray<WorkBranch> => {
   const askerId = question.createdByAgentId;
   if (askerId !== undefined) {
+    const alone = workBranchesOf({ agentIds: [askerId], agents, mounts, projects });
+    if (alone.length > 0) {
+      return alone;
+    }
     const family = [
       askerId,
       ...descendantAgentsOf({ agents, rootId: askerId }).map((agent) => agent.id),

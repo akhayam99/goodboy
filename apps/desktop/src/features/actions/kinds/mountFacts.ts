@@ -51,6 +51,7 @@ export type MountFacts = {
   readonly autoBlockedReason: string | null;
   readonly hasLead?: boolean;
   readonly isLeadPushing?: boolean;
+  readonly isRebaseRunning?: boolean;
   readonly comments: number;
   readonly isScribeWriting: boolean;
   readonly blockers: ReadonlyArray<string>;
@@ -125,6 +126,7 @@ type Params = {
   readonly autoBlockedReason: string | null;
   readonly hasLead?: boolean;
   readonly isLeadPushing?: boolean;
+  readonly isRebaseRunning?: boolean;
   readonly overlapCount?: number;
   readonly reads?: FactReads;
 };
@@ -156,6 +158,7 @@ export const mountFacts = ({
   autoBlockedReason,
   hasLead = false,
   isLeadPushing = false,
+  isRebaseRunning = false,
   overlapCount = 0,
   reads = ALL_READ,
 }: Params): MountFacts => {
@@ -196,6 +199,7 @@ export const mountFacts = ({
     autoBlockedReason,
     hasLead,
     isLeadPushing,
+    isRebaseRunning,
     comments,
     isScribeWriting,
     blockers,

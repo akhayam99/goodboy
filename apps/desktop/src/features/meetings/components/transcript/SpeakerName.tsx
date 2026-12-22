@@ -74,7 +74,7 @@ export const SpeakerName = ({ meetingId, speakerKey, label, previousName, invite
           <span className="text-meta text-faint-foreground">{SPEAKER_COPY.automatic}</span>
         ) : null}
         {undo === null ? null : (
-          <Button size="xs" variant="quiet" disabled={isSaving} onClick={() => void revert()}>
+          <Button size="xs" variant="quiet" isBusy={isSaving} onClick={() => void revert()}>
             {SPEAKER_COPY.undo}
           </Button>
         )}

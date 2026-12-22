@@ -9,13 +9,14 @@ vi.mock('@tauri-apps/api/event', async () =>
 vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { brandId, type MountId } from '@goodboy/types';
 import { TEST_NOW, aSession, aWorkspace, anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
 import { WorktreeSetupOffer } from './index';
@@ -238,18 +239,35 @@ describe('WorktreeSetupOffer', () => {
     screen.getByRole('button', { name: 'Dismiss' });
   });
 
-  it('shows the running line while the command runs', () => {
+  it('shows the running line with its seconds and a Stop while the command runs', async () => {
+    stubStoryInvoke({ workspace_script_cancel: null });
     useAppStore.setState({
       scriptRuns: {
         [SESSION]: {
-          'setup:mount-payments': { status: 'pending', result: null, runId: 'run-1', startedAt: 1 },
+          'setup:mount-payments': {
+            status: 'pending',
+            result: null,
+            runId: 'run-1',
+            startedAt: Date.now() - 12_000,
+          },
         },
       },
     });
 
     show();
 
-    screen.getByText('Running pnpm install…');
+    const message = screen.getByText('Running pnpm install…');
+    expect(screen.getByRole('status').textContent).toMatch(/^Running pnpm install… 1\ds/);
+    const timer = within(message).getByText(/^1\ds$/);
+    expect(timer.getAttribute('aria-hidden')).toBe('true');
     expect(screen.queryByRole('button', { name: 'Run' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+
+    await waitFor(() =>
+      expect(useAppStore.getState().scriptRuns[SESSION]?.['setup:mount-payments']?.status).toBe(
+        'cancelled',
+      ),
+    );
   });
 });

@@ -24,7 +24,6 @@ export const RefreshIconButton = ({
       label={label}
       iconSize={iconSize}
       onClick={onClick}
-      disabled={isLoading}
       busy={isLoading}
       tooltip={error != null && error !== '' ? `refresh failed: ${error}` : label}
       className={className}

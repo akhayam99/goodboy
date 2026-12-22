@@ -41,7 +41,7 @@ export const UnreadableFolderRow = ({ folder, draft, home, isBusy, lead, trailin
     <Button
       variant="ghost"
       size="xs"
-      disabled={isBusy}
+      isBusy={isBusy}
       onClick={() => void draft.retry({ pick: folder.pick, path: folder.path })}
     >
       Retry
@@ -51,7 +51,7 @@ export const UnreadableFolderRow = ({ folder, draft, home, isBusy, lead, trailin
     <Button
       variant="ghost"
       size="xs"
-      disabled={isBusy}
+      isBusy={isBusy}
       onClick={() => void draft.chooseAnother({ pick: folder.pick })}
     >
       Choose another folder
@@ -71,7 +71,7 @@ export const UnreadableFolderRow = ({ folder, draft, home, isBusy, lead, trailin
                   <Button
                     variant="secondary"
                     size="xs"
-                    disabled={isBusy}
+                    isBusy={isBusy}
                     onClick={() =>
                       void openPrivacySettings().catch((error: unknown) =>
                         reportError({

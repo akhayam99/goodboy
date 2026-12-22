@@ -105,7 +105,7 @@ export const SpendLimitEditor = ({ sessionId, limit, onDone }: Props) => {
             <Button
               variant="ghost"
               size="sm"
-              disabled={isSaving}
+              isBusy={isSaving}
               onClick={() => void run(() => clearSessionBudget(sessionId))}
             >
               Remove limit

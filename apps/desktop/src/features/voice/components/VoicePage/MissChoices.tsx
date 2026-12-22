@@ -50,7 +50,7 @@ export const MissChoices = ({ heardId, said, nearest, ports }: Props) => {
         <Button
           variant="quiet"
           size="sm"
-          disabled={pending.pendingKeys.has(ASK_KEY)}
+          isBusy={pending.pendingKeys.has(ASK_KEY)}
           onClick={() =>
             void pending.run({
               key: ASK_KEY,

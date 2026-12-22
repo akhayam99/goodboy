@@ -123,12 +123,8 @@ export const TrackWithGitFlow = ({ project, onCancel, onTracked, heading }: Prop
             <Button variant="ghost" onClick={onCancel} disabled={isBusy}>
               Cancel
             </Button>
-            <Button
-              onClick={() => void commit()}
-              disabled={isBusy || count === 0}
-              aria-busy={isBusy}
-            >
-              <span className={isBusy ? 'text-shimmer' : undefined}>Make the first commit</span>
+            <Button onClick={() => void commit()} isBusy={isBusy} disabled={count === 0}>
+              Make the first commit
             </Button>
           </FormActions>
         </>

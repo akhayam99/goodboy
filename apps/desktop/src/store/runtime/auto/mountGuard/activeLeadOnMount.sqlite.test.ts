@@ -12,9 +12,10 @@ import {
   userSays,
   type RuntimeWorld,
 } from '../testing/runtimeWorld';
-import { activeLeadOnMount } from './activeLeadOnMount';
+import { activeLeadOnMount, mountsOfLeadOf } from './activeLeadOnMount';
 
 const SECOND_LEAD = brandId<AgentId>({ value: 'agent-auto-second' });
+const LEDGER = 'mount-ledger-core';
 const SCOUT_AGENT = 'id-2';
 const SCOUT = {
   role: 'scout',
@@ -26,6 +27,11 @@ const SCOUT_DONE = `Found three callers.\n<<step-done id="${SCOUT_AGENT}">>`;
 const worldOf = async (): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld({ capUsd: 10, agentIds: [SCOUT_AGENT, SECOND_LEAD] });
   await world.state.world.db.execute("UPDATE agents SET kind = 'auto' WHERE id = ?", [SECOND_LEAD]);
+  await world.state.world.db.execute('UPDATE agents SET mount_id = ? WHERE id IN (?, ?)', [
+    LEDGER,
+    AUTO_SEED_ROOT,
+    SECOND_LEAD,
+  ]);
   return world;
 };
 
@@ -136,5 +142,60 @@ describe('one Lead at a time on a folder', () => {
     await autoTurnEnds({ world: restarted });
 
     expect(await busyOf(restarted)).toBeNull();
+  });
+
+  it('does not refuse a Lead that only talked while another Lead works on a folder', async () => {
+    const world = await worldOf();
+    await world.state.world.db.execute('UPDATE agents SET mount_id = NULL WHERE id = ?', [
+      SECOND_LEAD,
+    ]);
+    await userSays({ world, id: 'outbox-user-1', text: 'find the ledger export callers' });
+    await autoDelegates({ world, spec: [SCOUT] });
+    await autoTurnEnds({ world });
+
+    expect(
+      await mountsOfLeadOf({
+        db: world.state.world.db,
+        sessionId: AUTO_SEED_SESSION,
+        agentId: SECOND_LEAD,
+      }),
+    ).toEqual([]);
+    expect(await busyOf(world)).toBeNull();
+    expect(await treesStartedOf(world)).toBe(1);
+  });
+
+  it('does not refuse a Lead on another folder of the session', async () => {
+    const world = await worldOf();
+    await world.state.world.db.execute(
+      'INSERT INTO session_worktrees (id, session_id, branch, created_at) VALUES (?, ?, ?, 1)',
+      ['mount-notify-relay', AUTO_SEED_SESSION, 'hl/digest'],
+    );
+    await world.state.world.db.execute('UPDATE agents SET mount_id = ? WHERE id = ?', [
+      'mount-notify-relay',
+      SECOND_LEAD,
+    ]);
+    await userSays({ world, id: 'outbox-user-1', text: 'find the ledger export callers' });
+    await autoDelegates({ world, spec: [SCOUT] });
+    await autoTurnEnds({ world });
+
+    expect(await busyOf(world)).toBeNull();
+  });
+
+  it('asks for the folders its own tree works on, so the refusal still covers them', async () => {
+    const world = await worldOf();
+    await world.state.world.db.execute('UPDATE agents SET mount_id = NULL WHERE id = ?', [
+      SECOND_LEAD,
+    ]);
+    await userSays({ world, id: 'outbox-user-1', text: 'find the ledger export callers' });
+    await autoDelegates({ world, spec: [SCOUT] });
+    await autoTurnEnds({ world });
+
+    expect(
+      await mountsOfLeadOf({
+        db: world.state.world.db,
+        sessionId: AUTO_SEED_SESSION,
+        agentId: AUTO_SEED_ROOT,
+      }),
+    ).toEqual([LEDGER]);
   });
 });

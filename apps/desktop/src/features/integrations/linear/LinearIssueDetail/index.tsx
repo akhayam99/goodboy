@@ -59,8 +59,8 @@ export const LinearIssueDetail = ({ issue, workspaceId, projectId, frame = null 
               projectId={projectId}
               issueId={issue.id}
               currentName={state.name}
-              onPick={(stateId) =>
-                void change(stateId).catch((error: unknown) =>
+              onPick={(picked) =>
+                void change(picked).catch((error: unknown) =>
                   reportError({
                     title: "Couldn't change the status",
                     error,
@@ -83,8 +83,8 @@ export const LinearIssueDetail = ({ issue, workspaceId, projectId, frame = null 
               projectId={projectId}
               issueId={issue.id}
               currentName={assignee?.name ?? null}
-              onPick={(assigneeId) =>
-                void changeAssignee(assigneeId).catch((error: unknown) =>
+              onPick={(picked) =>
+                void changeAssignee(picked).catch((error: unknown) =>
                   reportError({
                     title: "Couldn't change the assignee",
                     error,

@@ -216,17 +216,36 @@ store getter.
   workspace's Runs Limit (`runDefaultLimitOf`), else no cap
   (`autoTreeCapUsd`).
 - **One Lead at a time on a folder.** A second tree is not started while
-  another tree of the session has work on a folder it would use: a Lead turn
-  running (`active_run_id`) or a child starting or running, on the same primary
-  mount or on a mount the other tree's children target
-  (`activeLeadOnMount.ts`). A child that still works holds the folder even when
-  its tree is blocked or stopping. The check and the start of the tree and its
+  another tree of the session is working on a folder it would use: a Lead turn
+  running (`active_run_id`) on the other Lead's own mount, or a child starting
+  or running on a mount the other tree's children target
+  (`activeLeadOnMount.ts`). The primary mount is never read. The folders a Lead
+  asks for (`mountsOfLeadOf`) are its own mount and the targets of its
+  delegations in the current generation, so a Lead that only talked asks for
+  none and is not refused by an unrelated branch. A later delegation onto a
+  folder another Lead writes in is held by the writer lease, not by this check.
+  A child that still works holds the folder even when its tree is blocked or
+  stopping. The check and the start of the tree and its
   first turn run inside one reservation per mount (`withMountsReserved.ts`), so
   two requests that arrive together cannot both start. The tick skips that agent and tries again
   next tick, so the tree starts by itself once the first one rests, stops or is
   recovered after a restart. The user-turn door answers `busy`, the message is
   not queued, and a notification with an open-agent action goes to the running
   Lead.
+- **Cleanup holds.** A live Lead (not answering, done, finished, stopping or
+  stopped) holds its own mount and every delegation target of the tree's
+  current generation, settled or not, also between two delegations
+  (`leadHeldMountIdsOf`). A child still starting or running holds its target
+  whatever the tree phase. Cleanup, the Storage list and the after-merge
+  removal read it from the database right before they act
+  (`readHeldMountIds`), so a delegation that starts meanwhile is seen, and a
+  read that fails keeps the folder. A Lead that is blocked with no run going
+  only waits for the user: it still stops the automatic removal after a merge,
+  but not a removal the user asks for (`isByHand`). The Storage removal
+  (`removeStorageFolder.ts`) and the after-merge unmount
+  (`runAfterMergeCleanup.ts`) read it inside the same per-mount reservation as
+  a Lead start and keep it through the removal, so a Lead cannot claim the
+  folder in between. An explicit Unmount does not take the reservation.
 - **The user-turn door.** `registerAutoUserTurnPort`: the first message of a
   new Auto agent (`spawnAgent`, `sendAutoKickoff.ts`) creates the tree on the
   spot with `startAutoTree`, the tick's function, so a race makes one tree,

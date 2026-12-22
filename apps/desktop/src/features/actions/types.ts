@@ -156,6 +156,7 @@ export type ActionEnv = {
   readonly viewing: ActionViewing | null;
   readonly isOutcomeShown?: boolean;
   readonly hasRunSurface?: () => boolean;
+  readonly isRunClaimed?: boolean;
 };
 
 type FactsParams<F> = {

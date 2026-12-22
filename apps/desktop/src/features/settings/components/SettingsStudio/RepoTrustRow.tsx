@@ -49,7 +49,7 @@ export const RepoTrustRow = ({ row, onDecided }: Props) => {
           <Button
             variant={isTrusted ? 'ghost' : 'secondary'}
             size="sm"
-            disabled={isBusy}
+            isBusy={isBusy}
             onClick={() => void decide({ isTrusted: !isTrusted })}
           >
             {isTrusted ? 'Stop trusting' : 'Trust this config'}

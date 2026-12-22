@@ -1,6 +1,6 @@
 import { WorkNode } from '@goodboy/ui';
 import type { IsoDateTime } from '@goodboy/types';
-import { useElapsedMs } from '../../hooks/useElapsedMs';
+import { useElapsedMs } from '../../../../shared/hooks/useElapsedMs';
 import { formatDuration } from '../../../../shared/utils/time/formatDuration';
 
 type Props = {
@@ -9,7 +9,7 @@ type Props = {
 };
 
 export const ThinkingIndicator = ({ phrase, startedAt = null }: Props) => {
-  const elapsedMs = useElapsedMs({ running: true, startedAt });
+  const elapsedMs = useElapsedMs({ isRunning: true, startedAt });
   const duration = elapsedMs != null ? formatDuration({ durationMs: elapsedMs }) : null;
 
   return (

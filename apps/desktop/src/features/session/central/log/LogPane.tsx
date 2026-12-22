@@ -149,7 +149,8 @@ export const LogPane = ({ session }: Props) => {
         <Button
           variant="quiet"
           size="sm"
-          disabled={pending.pendingKeys.has(MARK_SEEN_KEY) || renderedUpTo === null}
+          isBusy={pending.pendingKeys.has(MARK_SEEN_KEY)}
+          disabled={renderedUpTo === null}
           onClick={() =>
             void pending.run({
               key: MARK_SEEN_KEY,

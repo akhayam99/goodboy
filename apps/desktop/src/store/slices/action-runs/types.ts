@@ -5,6 +5,7 @@ export type ActionRun = {
   readonly sessionId: string | null;
   readonly actionId: string;
   readonly choice: string | null;
+  readonly word: string | null;
   readonly phase: ActionRunPhase;
   readonly message: string | null;
   readonly error: unknown;
@@ -25,6 +26,7 @@ export type ClaimActionRunParams = ActionRunKeyParams & {
   readonly sessionId?: string | null;
   readonly actionId: string;
   readonly choice: string | null;
+  readonly word?: string | null;
 };
 
 export type FinishActionRunParams = ActionRunKeyParams & {

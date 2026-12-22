@@ -157,13 +157,7 @@ export const MoveToAutoPanel = ({ sessionId, agent, onClose }: Props) => {
         >
           Cancel
         </Button>
-        <Button
-          variant="primary"
-          size="sm"
-          isBusy={isMoving}
-          disabled={isMoving}
-          onClick={() => void submit()}
-        >
+        <Button variant="primary" size="sm" isBusy={isMoving} onClick={() => void submit()}>
           {NAMES.sendToLead}
         </Button>
       </FormActions>

@@ -19,7 +19,7 @@ export type BoardAgent = Readonly<{
 
 export type BoardLead = Readonly<{
   id: string;
-  primaryMountId: string | null;
+  mountIds: ReadonlyArray<string>;
   spendUsd: number;
   elapsedMs: number;
   isRunning: boolean;

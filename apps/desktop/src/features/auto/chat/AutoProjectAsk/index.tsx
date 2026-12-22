@@ -180,7 +180,7 @@ export const AutoProjectAsk = ({ sessionId, rootAgentId, ask }: Props) => {
             <Button
               variant="quiet"
               size="sm"
-              disabled={isBusy}
+              isBusy={isBusy}
               onClick={() =>
                 void run({
                   label: JUST_ANSWER,

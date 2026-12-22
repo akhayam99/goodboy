@@ -32,7 +32,7 @@ export const PrepareReportNote = ({ report, lines, speakers }: Props) => {
           size="xs"
           variant="secondary"
           className="self-start"
-          disabled={pendingKeys.has('retry')}
+          isBusy={pendingKeys.has('retry')}
           onClick={() =>
             void run({
               key: 'retry',

@@ -29,7 +29,6 @@ export const RecordActions = ({ primary, secondary, armed, onArm, onDisarm }: Pr
                   variant="secondary"
                   size="sm"
                   aria-disabled={isBlocked}
-                  disabled={verb.isBusy}
                   isBusy={verb.isBusy}
                   onClick={() => runRecordVerb({ verb, onArm })}
                   className={cn(isBlocked && 'opacity-50')}

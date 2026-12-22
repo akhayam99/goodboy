@@ -16,7 +16,7 @@ export const SessionHeaderActions = ({ session, isMenuShown = true }: Props) => 
   const controls = useActionControls({ target, scopeKey: sessionId });
   return (
     <>
-      {controls.failure === null ? null : (
+      {controls.failure === null && controls.pendingId === null ? null : (
         <div className="min-w-0 truncate">
           <ActionStatusLine controls={controls} showReasons={false} />
         </div>

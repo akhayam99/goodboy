@@ -536,6 +536,23 @@ describe('Listbox star', () => {
 
     expect(onChange).toHaveBeenCalledWith('payments-api');
   });
+
+  it('closes an open popup and returns focus to the trigger when it becomes busy', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <Listbox ariaLabel="Theme" options={THEMES} value="light" onChange={onChange} />,
+    );
+    fireEvent.click(screen.getByRole('combobox', { name: 'Theme' }));
+    expect(screen.queryByRole('listbox')).not.toBeNull();
+
+    rerender(
+      <Listbox ariaLabel="Theme" options={THEMES} value="light" isBusy onChange={onChange} />,
+    );
+
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'Theme' }));
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });
 
 describe('filterOptions', () => {

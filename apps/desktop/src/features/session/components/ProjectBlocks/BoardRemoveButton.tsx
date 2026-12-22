@@ -31,7 +31,6 @@ export const BoardRemoveButton = ({ mountIds, variant }: Props) => {
       variant={variant}
       intent="destructive"
       isBusy={removal.isBusy}
-      disabled={removal.isBusy}
       onClick={() => setIsConfirming(true)}
     >
       {wanted === null ? null : <Trash2 size={ICON_SIZE.control} aria-hidden />}

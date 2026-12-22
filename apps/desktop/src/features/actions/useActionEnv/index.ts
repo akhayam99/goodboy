@@ -10,6 +10,7 @@ type Params = {
   readonly viewing?: ActionViewing | null;
   readonly isOutcomeShown?: boolean;
   readonly hasRunSurface?: () => boolean;
+  readonly isRunClaimed?: boolean;
 };
 
 export const useActionEnv = ({
@@ -18,6 +19,7 @@ export const useActionEnv = ({
   viewing = null,
   isOutcomeShown = false,
   hasRunSurface,
+  isRunClaimed = false,
 }: Params): ActionEnv => {
   const showToast = useShowToast();
   const copyText = useCopyText();
@@ -34,7 +36,18 @@ export const useActionEnv = ({
         viewingKind === null || viewingId === null ? null : { kind: viewingKind, id: viewingId },
       isOutcomeShown,
       ...(hasRunSurface === undefined ? {} : { hasRunSurface }),
+      ...(isRunClaimed && { isRunClaimed }),
     }),
-    [anchorKey, copyText, hasRunSurface, isOutcomeShown, origin, showToast, viewingId, viewingKind],
+    [
+      anchorKey,
+      copyText,
+      hasRunSurface,
+      isOutcomeShown,
+      isRunClaimed,
+      origin,
+      showToast,
+      viewingId,
+      viewingKind,
+    ],
   );
 };

@@ -1,6 +1,14 @@
 import { useMemo, type ReactNode } from 'react';
 import { ChevronUp } from '@goodboy/ui/icons';
-import { Button, HeaderActions, ICON_SIZE, Notice, PaneTitleRow, Tooltip } from '@goodboy/ui';
+import {
+  BUSY_MARKED,
+  Button,
+  HeaderActions,
+  ICON_SIZE,
+  Notice,
+  PaneTitleRow,
+  Tooltip,
+} from '@goodboy/ui';
 import type { PullRequestHost, PullRequestState, SessionId } from '@goodboy/types';
 import type { BranchTab } from '../../../../store/slices/navigation/types';
 import { pullRequestKindOf } from '../../../../shared/utils/pullRequestKind';
@@ -63,12 +71,13 @@ export const BranchHeader = ({
   });
 
   const buttonOf = ({ action, slot, variant }: ButtonParams) => {
+    const rebaseWork = action.actionId === 'diff.rebase' ? controls.rebaseWork : null;
     const state = actionButtonStateOf({
-      controls: controls.controlsOf(action),
+      controls: rebaseWork === null ? controls.controlsOf(action) : null,
       actionId: action.actionId,
-      label: action.label,
+      label: rebaseWork?.label ?? action.label,
       pendingLabel: action.pendingLabel,
-      isBusy: action.isBusy || isPushBusy,
+      isBusy: action.isBusy || isPushBusy || rebaseWork !== null,
     });
     const tip = action.blockedReason ?? action.note;
     const look = actionButtonLookOf({
@@ -85,6 +94,7 @@ export const BranchHeader = ({
         disabled={action.blockedReason !== null}
         aria-expanded={action.isExpanded ?? undefined}
         isBusy={state.isBusy}
+        className={state.isPending ? BUSY_MARKED : undefined}
         busyLabel={state.label}
         onClick={() => controls.press(action)}
       >

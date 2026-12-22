@@ -61,13 +61,20 @@ const STATES: ReadonlyArray<{
   {
     name: 'On origin, PR open',
     facts: facts({}),
-    expected: [...TOOLS, 'diff.rewriteHistory secondary', 'diff.restoreBackup menu', ...COPIES],
+    expected: [
+      ...TOOLS,
+      'diff.rebaseOnto menu',
+      'diff.rewriteHistory secondary',
+      'diff.restoreBackup menu',
+      ...COPIES,
+    ],
   },
   {
     name: '3 not pushed, no PR',
     facts: facts({ ...NO_PR, ahead: 3, unpushed: 3 }),
     expected: [
       ...TOOLS,
+      'diff.rebaseOnto menu',
       'diff.push menu',
       'diff.createPullRequest primary',
       'diff.rewriteHistory secondary',
@@ -81,6 +88,7 @@ const STATES: ReadonlyArray<{
     facts: facts({ ahead: 6, unpushed: 2 }),
     expected: [
       ...TOOLS,
+      'diff.rebaseOnto menu',
       'diff.push primary',
       'diff.rewriteHistory secondary',
       'diff.restoreBackup menu',
@@ -93,6 +101,7 @@ const STATES: ReadonlyArray<{
     expected: [
       ...TOOLS,
       'diff.rebase primary',
+      'diff.rebaseOnto menu',
       'diff.rewriteHistory secondary',
       'diff.restoreBackup menu',
       ...COPIES,
@@ -104,6 +113,7 @@ const STATES: ReadonlyArray<{
     expected: [
       ...TOOLS,
       `diff.rebase primary (${DIRTY_2})`,
+      `diff.rebaseOnto menu (${DIRTY_2})`,
       `diff.rewriteHistory secondary (${DIRTY_2})`,
       `diff.restoreBackup menu (${DIRTY_2})`,
       ...COPIES,
@@ -114,6 +124,7 @@ const STATES: ReadonlyArray<{
     facts: facts({ unpushed: 1, isDiverged: true }),
     expected: [
       ...TOOLS,
+      'diff.rebaseOnto menu',
       'diff.push menu',
       'diff.rewriteHistory secondary',
       'diff.restoreBackup menu',
@@ -162,7 +173,7 @@ const STATES: ReadonlyArray<{
   {
     name: 'No changes',
     facts: facts({ ...NO_PR, ahead: 0, patch: '' }),
-    expected: [...TOOLS, 'diff.changeBase menu', 'diff.copyBranch menu'],
+    expected: [...TOOLS, 'diff.rebaseOnto menu', 'diff.changeBase menu', 'diff.copyBranch menu'],
   },
 ];
 

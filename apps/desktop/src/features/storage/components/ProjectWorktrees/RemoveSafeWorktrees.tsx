@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Trash2 } from '@goodboy/ui/icons';
 import { Button, ICON_SIZE } from '@goodboy/ui';
-import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useAppStore } from '../../../../store';
 import { formatBytes } from '../../../../shared/utils/formatBytes';
 import { pluralize } from '../../../../shared/utils/pluralize';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 import type { WorktreeTrack } from '../../../track/tracksOfWorkspace';
+import { useStorageRun } from '../../hooks/useStorageRun';
 
 type Props = {
   readonly safe: ReadonlyArray<WorktreeTrack>;
@@ -26,9 +26,10 @@ const folderLineOf = ({ track }: NameParams): string => {
 
 export const RemoveSafeWorktrees = ({ safe, safeBytes }: Props) => {
   const removeStorageFolders = useAppStore((state) => state.removeStorageFolders);
-  const reportError = useAppStore((state) => state.reportError);
   const [isConfirming, setIsConfirming] = useState(false);
-  const [isBusy, setIsBusy] = useState(false);
+  const { isBusy, start } = useStorageRun({
+    key: `storage:safe:${safe[0]?.folder.repoRoot ?? ''}`,
+  });
   if (safe.length === 0 && !isBusy) {
     return null;
   }
@@ -36,18 +37,18 @@ export const RemoveSafeWorktrees = ({ safe, safeBytes }: Props) => {
   const label = `Remove ${safe.length} safe · ${size}`;
 
   const onConfirm = async () => {
-    setIsBusy(true);
-    try {
-      await removeStorageFolders({
-        paths: safe.map((track) => track.folder.path),
-        mode: 'safe',
-        isSkippingKept: true,
-      });
+    const isDone = await start({
+      actionId: 'storage.remove',
+      failureTitle: "Couldn't remove the worktrees",
+      task: () =>
+        removeStorageFolders({
+          paths: safe.map((track) => track.folder.path),
+          mode: 'safe',
+          isSkippingKept: true,
+        }),
+    });
+    if (isDone) {
       setIsConfirming(false);
-    } catch (error) {
-      await reportError({ recovery: CHECK_STATE, title: "Couldn't remove the worktrees", error });
-    } finally {
-      setIsBusy(false);
     }
   };
 
@@ -81,7 +82,6 @@ export const RemoveSafeWorktrees = ({ safe, safeBytes }: Props) => {
         variant="secondary"
         intent={actionIntentOf({ verb: 'remove' })}
         isBusy={isBusy}
-        disabled={isBusy}
         autoFocus
         onClick={() => void onConfirm()}
       >

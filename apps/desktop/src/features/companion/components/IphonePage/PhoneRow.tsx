@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Smartphone, Unlink, Unplug } from '@goodboy/ui/icons';
 import { Button, ConfirmPopover, ICON_SIZE, Notice, StatusMark, Switch } from '@goodboy/ui';
 
+import { usePressed } from '../../../../shared/hooks/usePressed';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 import type { PairedPhone, PhonePermissions } from '../../bridge';
 import { phoneStateLineOf } from '../../phoneStateLineOf';
@@ -46,6 +47,7 @@ export const PhoneRow = ({
   onRevoke,
 }: Props) => {
   const [isConfirming, setIsConfirming] = useState(false);
+  const pressed = usePressed();
   const state = phoneStateOf({ phone });
 
   return (
@@ -72,10 +74,15 @@ export const PhoneRow = ({
               ariaLabel={`${label} for ${phone.name}`}
               checked={phone.permissions[key]}
               disabled={isBusy}
+              isBusy={pressed.pressedKey === key}
               onChange={(isOn) =>
-                void onSetPermissions({
-                  phoneId: phone.id,
-                  permissions: { ...phone.permissions, [key]: isOn },
+                void pressed.press({
+                  key,
+                  task: () =>
+                    onSetPermissions({
+                      phoneId: phone.id,
+                      permissions: { ...phone.permissions, [key]: isOn },
+                    }),
                 })
               }
             />
@@ -91,7 +98,7 @@ export const PhoneRow = ({
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={isBusy}
+                isBusy={isBusy}
                 onClick={() => void onDismissMergeNotice({ phoneId: phone.id })}
               >
                 Dismiss notice

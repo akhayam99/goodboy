@@ -2,6 +2,7 @@ import { notificationActiveFilterCount } from './notificationActiveFilterCount';
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useEffect, useState } from 'react';
 import { EmptyState, Eyebrow, PaneShell, StudioRailLayout, useStudioRailFold } from '@goodboy/ui';
+import { LoadOlderButton } from './LoadOlderButton';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { StudioShell } from '../../../../shared/components/StudioShell';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
@@ -40,7 +41,6 @@ export const NotificationsStudio = ({ onClose }: Props) => {
   );
   const hasManyWorkspaces = useAppStore((state) => state.workspaces.length > 1);
   const loadNotifications = useAppStore((state) => state.loadNotifications);
-  const loadOlderNotifications = useAppStore((state) => state.loadOlderNotifications);
   const setNotificationScope = useAppStore((state) => state.setNotificationScope);
   const markNotificationRead = useAppStore((state) => state.markNotificationRead);
   const markNotificationsRead = useAppStore((state) => state.markNotificationsRead);
@@ -261,14 +261,7 @@ export const NotificationsStudio = ({ onClose }: Props) => {
                       <span className="tabular-nums">
                         Showing {loadedMatching} of {counts.matching}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => void loadOlderNotifications()}
-                        disabled={isLoading}
-                        className="rounded-full px-2 py-1 font-medium text-foreground ring-1 ring-inset ring-border-soft motion-safe:transition-colors hover:bg-hover disabled:opacity-50"
-                      >
-                        Load older
-                      </button>
+                      <LoadOlderButton />
                     </div>
                   )}
                 </PaneShell>

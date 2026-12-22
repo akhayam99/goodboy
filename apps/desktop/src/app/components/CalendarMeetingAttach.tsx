@@ -94,7 +94,7 @@ export const CalendarMeetingAttach = ({ meetingId }: Props) => {
         title={`Attached to ${attached.eventTitle}`}
         body="The transcript now lives on that event."
         actions={
-          <Button size="sm" variant="secondary" disabled={isBusy} onClick={() => void undo()}>
+          <Button size="sm" variant="secondary" isBusy={isBusy} onClick={() => void undo()}>
             Undo
           </Button>
         }
@@ -113,7 +113,7 @@ export const CalendarMeetingAttach = ({ meetingId }: Props) => {
       body="Attach it to the event, or keep it as its own call."
       actions={
         <>
-          <Button size="sm" variant="primary" disabled={isBusy} onClick={() => void attach()}>
+          <Button size="sm" variant="primary" isBusy={isBusy} onClick={() => void attach()}>
             {`Attach to ${event.title}`}
           </Button>
           <Button

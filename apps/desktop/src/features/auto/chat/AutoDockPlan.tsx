@@ -2,6 +2,7 @@ import { brandId, type ArtifactId, type SessionId } from '@goodboy/types';
 import { Button, tintClasses } from '@goodboy/ui';
 import { useAppStore, useSessionPlans } from '../../../store';
 import { usePendingAction } from '../../../shared/hooks/usePendingAction';
+import { usePressed } from '../../../shared/hooks/usePressed';
 import { useDraftPlanComments } from './hooks/useDraftPlanComments';
 import { AUTO_PLAN_APPROVE_LABEL } from '../plan/autoPlanApproveLabel';
 import { useAutoPlanApproval } from '../plan/useAutoPlanApproval';
@@ -49,6 +50,7 @@ export const AutoDockPlan = ({
   const hasUnsentComments = useDraftPlanComments({ sessionId, plan });
   const continueStoppedAgent = useAppStore((state) => state.continueStoppedAgent);
   const pending = usePendingAction({ sessionId });
+  const pressed = usePressed();
   if (model === null) {
     return null;
   }
@@ -82,7 +84,6 @@ export const AutoDockPlan = ({
         <Button
           variant="primary"
           size="sm"
-          disabled={model.isBusy}
           isBusy={model.isBusy}
           busyLabel="Sending"
           onClick={() => void model.tellAuto()}
@@ -111,7 +112,14 @@ export const AutoDockPlan = ({
         reason={dockPlan.reason}
         openPlan={openPlan}
         isBusy={model.isBusy || pending.pendingKeys.has(plannerAgentId)}
-        onKeep={() => void model.keep({ delegationId: dockPlan.planner.id })}
+        isKeeping={pressed.pressedKey === 'keep'}
+        isRetrying={pending.pendingKeys.has(plannerAgentId)}
+        onKeep={() =>
+          void pressed.press({
+            key: 'keep',
+            task: () => model.keep({ delegationId: dockPlan.planner.id }),
+          })
+        }
         onRetry={() =>
           void pending.run({
             key: plannerAgentId,
@@ -139,14 +147,21 @@ export const AutoDockPlan = ({
         </span>
         <span className="flex-1" />
         {openPlan}
-        <Button variant="quiet" size="xs" disabled={model.isBusy} onClick={() => void model.drop()}>
+        <Button
+          variant="quiet"
+          size="xs"
+          disabled={model.isBusy}
+          isBusy={pressed.pressedKey === 'drop'}
+          onClick={() => void pressed.press({ key: 'drop', task: model.drop })}
+        >
           {`Drop plan v${version}`}
         </Button>
         <Button
           variant="primary"
           size="sm"
           disabled={model.isBusy}
-          onClick={() => void model.approve()}
+          isBusy={pressed.pressedKey === 'approve'}
+          onClick={() => void pressed.press({ key: 'approve', task: model.approve })}
         >
           {AUTO_PLAN_APPROVE_LABEL}
         </Button>
@@ -193,7 +208,7 @@ export const AutoDockPlan = ({
         <Button
           variant="primary"
           size="sm"
-          disabled={model.isBusy}
+          isBusy={model.isBusy}
           onClick={() => void model.approve()}
         >
           {AUTO_PLAN_APPROVE_LABEL}

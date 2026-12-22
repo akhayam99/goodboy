@@ -20,6 +20,9 @@ const h = vi.hoisted(() => ({
   forgetDeletedBranch: vi.fn(),
   listGoodboyBranches: vi.fn(async () => [] as ReadonlyArray<unknown>),
   listMergedRequestHeads: vi.fn(async () => ({ 'goodboy/fx-rates': 'sha-merged' })),
+  listAutoTreesOfSession: vi.fn(),
+  listAutoDelegations: vi.fn(),
+  readAutoTreeRootMountId: vi.fn(),
   listProjectBranches: vi.fn(),
   loadMountViews: vi.fn(),
   branchMergeState: vi.fn(),
@@ -41,6 +44,9 @@ vi.mock('@goodboy/db', async () =>
     forgetDeletedBranch: h.forgetDeletedBranch,
     listGoodboyBranches: h.listGoodboyBranches,
     listMergedRequestHeads: h.listMergedRequestHeads,
+    listAutoTreesOfSession: h.listAutoTreesOfSession,
+    listAutoDelegations: h.listAutoDelegations,
+    readAutoTreeRootMountId: h.readAutoTreeRootMountId,
   }),
 );
 vi.mock('../../../shared/lib/db', () => ({ tauriDatabase: {} }));
@@ -62,6 +68,7 @@ vi.mock('../../../features/worktree/branchCleanup', async (importOriginal) => {
   };
 });
 
+import { withMountsReserved } from '../../runtime/auto/mountGuard/withMountsReserved';
 import { checkMergedThen } from './checkMergedThen';
 import { deleteBranches } from './deleteBranches';
 import { loadProjectBranches } from './loadProjectBranches';
@@ -146,6 +153,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   forgetRepoAutoDeleteCache();
   h.branchMergeState.mockResolvedValue({ kind: 'merged-via-pr' });
+  h.listAutoTreesOfSession.mockResolvedValue([]);
+  h.listAutoDelegations.mockResolvedValue([]);
+  h.readAutoTreeRootMountId.mockResolvedValue(null);
   h.deleteBranchChecked.mockResolvedValue({
     keepRef: `refs/goodboy/deleted/${BRANCH}`,
     deletedOnOrigin: false,
@@ -164,6 +174,99 @@ describe('resolveAfterMergeRule', () => {
 });
 
 describe('runAfterMergeCleanup', () => {
+  const liveTree = {
+    id: 'tree-1',
+    rootAgentId: 'agent-lead',
+    phase: 'waiting',
+    stopState: 'none',
+    generation: 1,
+  };
+  const settledOn = (mountId: string) => ({
+    generation: 1,
+    target: { mountId },
+    state: 'settled',
+    settledAt: 1,
+  });
+
+  it('keeps the folder of a live Lead that worked there between two delegations, on request or after a merge', async () => {
+    h.listAutoTreesOfSession.mockResolvedValue([liveTree]);
+    h.listAutoDelegations.mockResolvedValue([settledOn(MOUNT_ID)]);
+
+    for (const isRequested of [true, false]) {
+      const context = makeStore();
+      const outcome = await runAfterMergeCleanup(
+        context.set,
+        context.get,
+      )({ sessionId: SESSION_ID, mountId: MOUNT_ID, expectedBranch: BRANCH, isRequested });
+
+      expect(outcome).toEqual({
+        kind: 'ask',
+        keptBecause: `Kept ${BRANCH}: an agent still works in its folder.`,
+      });
+      expect(context.store.state.unmountMount).not.toHaveBeenCalled();
+    }
+    expect(h.deleteBranchChecked).not.toHaveBeenCalled();
+  });
+
+  it('keeps the folder a Lead claims while the cleanup waits for the mount reservation', async () => {
+    let startLead: () => void = () => undefined;
+    const leadGate = new Promise<void>((resolve) => {
+      startLead = resolve;
+    });
+    const leadStart = withMountsReserved({
+      mountIds: [MOUNT_ID],
+      run: async () => {
+        await leadGate;
+        h.listAutoTreesOfSession.mockResolvedValue([liveTree]);
+        h.listAutoDelegations.mockResolvedValue([settledOn(MOUNT_ID)]);
+      },
+    });
+    const context = makeStore();
+
+    const pending = run(context);
+    for (let turn = 0; turn < 50; turn += 1) {
+      await Promise.resolve();
+    }
+    startLead();
+    await leadStart;
+    const outcome = await pending;
+
+    expect(outcome).toEqual({
+      kind: 'ask',
+      keptBecause: `Kept ${BRANCH}: an agent still works in its folder.`,
+    });
+    expect(context.store.state.unmountMount).not.toHaveBeenCalled();
+  });
+
+  it('removes the folder of a Lead that only talked, whatever its primary mount says', async () => {
+    h.listAutoTreesOfSession.mockResolvedValue([{ ...liveTree, primaryMountId: MOUNT_ID }]);
+    const context = makeStore();
+
+    expect((await run(context)).kind).toBe('deleted');
+    expect(context.store.state.unmountMount).toHaveBeenCalled();
+  });
+
+  it('keeps the folder when the Lead state cannot be read', async () => {
+    h.listAutoTreesOfSession.mockRejectedValue(new Error('database is locked'));
+    const context = makeStore();
+
+    expect((await run(context)).kind).toBe('ask');
+    expect(context.store.state.unmountMount).not.toHaveBeenCalled();
+  });
+
+  it('sees a delegation that starts while cleanup reads the branch', async () => {
+    h.branchMergeState.mockImplementation(async () => {
+      h.listAutoTreesOfSession.mockResolvedValue([liveTree]);
+      h.listAutoDelegations.mockResolvedValue([settledOn(MOUNT_ID)]);
+      return { kind: 'merged-via-pr' };
+    });
+    const context = makeStore();
+
+    expect((await run(context)).kind).toBe('ask');
+    expect(context.store.state.unmountMount).not.toHaveBeenCalled();
+    expect(h.deleteBranchChecked).not.toHaveBeenCalled();
+  });
+
   it('falls back to asking when the workspace says Ask me', async () => {
     const context = makeStore({ workspaceRule: 'ask' });
 

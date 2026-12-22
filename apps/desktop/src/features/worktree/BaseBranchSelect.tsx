@@ -8,6 +8,7 @@ type Props = {
   readonly value: string | null;
   readonly placeholder?: string;
   readonly disabled?: boolean;
+  readonly isBusy?: boolean;
   readonly errorId?: string;
   readonly onCommit: (next: string | null) => void | Promise<void>;
 };
@@ -28,6 +29,7 @@ export const BaseBranchSelect = ({
   value,
   placeholder = 'main',
   disabled = false,
+  isBusy = false,
   errorId,
   onCommit,
 }: Props) => {
@@ -93,6 +95,7 @@ export const BaseBranchSelect = ({
       searchPlaceholder="Search or enter a branch"
       placeholder={placeholder}
       disabled={disabled}
+      isBusy={isBusy}
       {...(errorId === undefined ? {} : { errorId })}
       value={value ?? AUTO_VALUE}
       options={[

@@ -158,7 +158,7 @@ export const WorkspaceSettingsFlow = ({ workspaceId, scope, mode, onClose }: Pro
         <Check size={ICON_SIZE.row} aria-hidden className="text-success" />
         <span className="min-w-0 flex-1">{done.message}</span>
         {error === null ? null : <span className="text-meta text-danger">{error}</span>}
-        <Button variant="ghost" size="sm" disabled={isBusy} onClick={() => void undo()}>
+        <Button variant="ghost" size="sm" isBusy={isBusy} onClick={() => void undo()}>
           <RotateCcw size={ICON_SIZE.row} aria-hidden />
           Undo
         </Button>
@@ -226,12 +226,7 @@ export const WorkspaceSettingsFlow = ({ workspaceId, scope, mode, onClose }: Pro
                 Back
               </Button>
             ) : null}
-            <Button
-              size="sm"
-              disabled={count === 0 || isBusy}
-              aria-busy={isBusy}
-              onClick={() => void apply()}
-            >
+            <Button size="sm" isBusy={isBusy} disabled={count === 0} onClick={() => void apply()}>
               {mode === 'copy' ? 'Copy' : 'Restore'} {pluralize(count, 'setting')}
             </Button>
           </>

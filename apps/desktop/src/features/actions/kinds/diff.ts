@@ -24,6 +24,7 @@ import { archiveConfirmOf } from '../../session/archiveConfirmOf';
 import { archiveSessions } from '../../session/sessionArchive';
 import { lifecyclePortsOf } from './lifecyclePortsOf';
 import { abortRebase, rebaseMount, settleRequest } from './gitRuns';
+import { REBASE_RUNNING_REASON } from './rebaseRunningReason';
 import { mountFactsFor } from './mount';
 import type { MountFacts } from './mountFacts';
 import { MOUNT_CLEAN_UP_ACTION } from './mountCleanUpAction';
@@ -40,6 +41,7 @@ export type DiffFacts = MountFacts & {
 type FactsOnly = { readonly facts: DiffFacts };
 
 export const DIFF_CHANGE_BASE_EVENT = 'goodboy:diff-change-base';
+export const DIFF_REBASE_ONTO_EVENT = 'goodboy:diff-rebase-onto';
 export const HISTORY_SHOW_BACKUPS_EVENT = 'goodboy:history-show-backups';
 export const HISTORY_FOCUS_BASE_EVENT = 'goodboy:history-focus-base';
 
@@ -103,6 +105,7 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
     group: 'act',
     when: ({ facts }) => facts.behind > 0 && !facts.isRebasing && facts.isLeadPushing !== true,
     blockedReason: dirtyReason,
+    isBusy: ({ facts }) => facts.isRebaseRunning === true,
     slot: () => 'primary',
     pendingLabel: ({ facts }) => `Rebasing on ${facts.baseBranch}…`,
     doneLabel: ({ facts }) => `Rebased on ${facts.baseBranch}.`,
@@ -113,6 +116,25 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
         mountId: facts.mountId,
         ...statusParams({ facts }),
       }),
+  },
+  {
+    id: 'diff.rebaseOnto',
+    label: 'Rebase on another branch…',
+    icon: GitBranch,
+    group: 'act',
+    when: ({ facts }) =>
+      !facts.isRebasing &&
+      facts.isRepo &&
+      facts.pr !== 'merged' &&
+      facts.worktreePath !== null &&
+      facts.isLeadPushing !== true,
+    blockedReason: ({ facts }) =>
+      facts.isRebaseRunning === true ? REBASE_RUNNING_REASON : dirtyReason({ facts }),
+    run: ({ facts }) => {
+      dispatchAfterNavigation({
+        name: diffEventName({ name: DIFF_REBASE_ONTO_EVENT, sessionId: facts.sessionId }),
+      });
+    },
   },
   pushAction({
     id: 'diff.push',

@@ -41,19 +41,19 @@ export const ObjectSelectionBar = ({
   onHeightChange,
   className,
 }: Props) => {
-  const { actions, pendingId, confirming, failure } = controls;
+  const { actions, heldId, pendingId, confirming, failure } = controls;
   const wasPending = useRef(false);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
   const hasFailed = failure !== null;
 
   useEffect(() => {
-    const isPending = pendingId !== null;
+    const isPending = heldId !== null;
     if (wasPending.current && !isPending && !hasFailed) {
       doneRef.current?.();
     }
     wasPending.current = isPending;
-  }, [hasFailed, pendingId]);
+  }, [hasFailed, heldId]);
 
   const verbs = useMemo(
     () =>

@@ -1,6 +1,9 @@
 import type { KeyboardEvent, ReactNode, Ref } from 'react';
 import { ChevronDown } from '../../icons';
 import { cn } from '../../cn';
+import { BUSY, BUSY_ON_EDGE } from '../../busyStyle';
+import { busyClickOf } from '../../busyClickOf';
+import { busyKeyDownOf } from '../../busyKeyDownOf';
 import { FOCUS_RING } from '../../focusRing';
 import { chipClasses } from '../Chip';
 import { Tooltip } from '../Tooltip';
@@ -12,6 +15,7 @@ export type ListboxTriggerProps = {
   readonly size: ListboxSize;
   readonly isOpen: boolean;
   readonly disabled: boolean;
+  readonly isBusy?: boolean;
   readonly isBlock: boolean;
   readonly id?: string;
   readonly testId?: string;
@@ -72,6 +76,7 @@ export const ListboxTrigger = ({
   size,
   isOpen,
   disabled,
+  isBusy = false,
   isBlock,
   id,
   testId,
@@ -102,14 +107,17 @@ export const ListboxTrigger = ({
       aria-activedescendant={activeDescendant}
       aria-invalid={errorId === undefined ? undefined : true}
       aria-describedby={errorId}
+      aria-busy={isBusy ? true : undefined}
+      aria-disabled={isBusy ? true : undefined}
       disabled={disabled}
-      onClick={onClick}
-      onKeyDown={onKeyDown}
+      onClick={busyClickOf({ isBusy, onClick })}
+      onKeyDown={busyKeyDownOf({ isBusy, onKeyDown })}
       className={cn(
         'min-w-0 items-center text-left motion-safe:transition-colors disabled:cursor-not-allowed',
         FOCUS_RING,
         isBlock ? 'flex w-full' : 'inline-flex',
         variantClasses({ variant, size, isOpen, disabled }),
+        isBusy && (variant === 'field' ? BUSY_ON_EDGE : BUSY),
         className,
       )}
     >

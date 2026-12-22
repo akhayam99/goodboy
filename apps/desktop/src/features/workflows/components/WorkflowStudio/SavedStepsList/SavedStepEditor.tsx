@@ -84,7 +84,7 @@ export const SavedStepEditor = ({
             variant="ghost"
             size="sm"
             onClick={onRemove}
-            disabled={isBusy}
+            isBusy={isBusy}
             className="text-danger"
           >
             Remove
@@ -95,7 +95,7 @@ export const SavedStepEditor = ({
             {...actionButtonLookOf({ verb: 'discard', variant: 'ghost' })}
             size="sm"
             onClick={onRemove}
-            disabled={isBusy}
+            isBusy={isBusy}
           >
             Discard
           </Button>

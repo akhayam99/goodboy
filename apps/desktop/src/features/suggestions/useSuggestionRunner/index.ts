@@ -8,6 +8,8 @@ import { ReportedError } from '../../../store/slices/notifications/reportedError
 import type { ActionTrack } from '../../actions/types';
 import { recordNextStepOutcome, revertNextStepOutcome } from '../useNextStepOutcomes';
 import { choiceKey } from '../choiceKey';
+import { claimMountRun } from '../../actions/claimMountRun';
+import { mountClaimOf } from '../mountClaimOf';
 import { useSuggestionActions, type SuggestionActions } from '../useSuggestionActions';
 import type { SessionSuggestion } from '../types';
 
@@ -59,7 +61,7 @@ export const useSuggestionRunner = ({
 }: Params): SuggestionRunner => {
   const sessionId = session.id;
   const actionsFor = useSuggestionActions({ session, onSelectQuestions });
-  const pending = usePendingAction({ sessionId });
+  const pending = usePendingAction({ sessionId, scope: `next:${sessionId}` });
   const [notNowIds, setNotNowIds] = useState<ReadonlySet<string>>(new Set());
   const showToast = useShowToast();
   const undoable = useAppStore((state) => state.undoable);
@@ -133,7 +135,12 @@ export const useSuggestionRunner = ({
       fingerprint: suggestion.fingerprint,
     });
     return pending
-      .run({ key, failureTitle, task: guarded({ key, task }) })
+      .run({
+        key,
+        failureTitle,
+        task: guarded({ key, task }),
+        hasOwnFact: suggestion.kind === 'rebase-project',
+      })
       .then(() => undefined)
       .finally(() => {
         inFlightRef.current.delete(key);
@@ -146,6 +153,9 @@ export const useSuggestionRunner = ({
     if (primary === null) {
       return actions;
     }
+    const claim = primary.shouldOpenPicker === true ? null : mountClaimOf({ suggestion });
+    const claimed = (): Promise<void> =>
+      claim === null ? primary.run() : claimMountRun({ sessionId, ...claim, task: primary.run });
     const tracked =
       ({ key, task }: TaskParams) =>
       () =>
@@ -154,7 +164,7 @@ export const useSuggestionRunner = ({
       ...actions,
       primary: {
         ...primary,
-        run: tracked({ key: suggestion.id, task: primary.run }),
+        run: tracked({ key: suggestion.id, task: claimed }),
       },
     };
   };

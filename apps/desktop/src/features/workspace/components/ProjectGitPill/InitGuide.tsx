@@ -58,7 +58,7 @@ export const InitGuide = ({ rootPath, state, onStart }: Props) => {
           Only a .gitignore is committed. Your files stay as they are.
         </p>
         <div className="flex flex-col items-start gap-2">
-          <Button type="button" size="sm" disabled={pending} aria-busy={pending} onClick={start}>
+          <Button type="button" size="sm" isBusy={pending} onClick={start}>
             {ACTION[state]}
           </Button>
           {failure !== null ? (

@@ -5,7 +5,9 @@ import { formatError } from '@goodboy/ui';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { removeWorktreeFolder } from '../../../features/worktree/worktree';
 import { CHECK_STATE } from '../notifications/errorRecovery';
+import { withMountsReserved } from '../../runtime/auto/mountGuard/withMountsReserved';
 import { runMountRemoval } from '../project-mounts/runMountRemoval';
+import { leadHoldBlockOf } from './leadHoldBlockOf';
 import { storageFolderBlockOf } from './storageFolderBlockOf';
 import type { GetFn, StorageFolder, StorageRemoval, StorageRestoreTarget } from './types';
 
@@ -164,12 +166,17 @@ type KeptParams = {
 const keptFor = ({ folder, message }: KeptParams) =>
   ({ kind: 'kept', path: folder.path, reasons: [], message }) satisfies StorageRemoval;
 
-export const removeStorageFolder = async ({
+const removeHeldFree = async ({
   get,
   folder,
   mode,
 }: FolderRemovalParams): Promise<StorageRemoval> => {
-  const blocked = await storageFolderBlockOf({ get, path: folder.path, mountId: folder.mountId });
+  const blocked =
+    (await leadHoldBlockOf({
+      sessionId: folder.sessionId,
+      mountId: folder.mountId,
+      isByHand: true,
+    })) ?? (await storageFolderBlockOf({ get, path: folder.path, mountId: folder.mountId }));
   if (blocked !== null) {
     return keptFor({ folder, message: blocked });
   }
@@ -184,4 +191,23 @@ export const removeStorageFolder = async ({
   } catch (error) {
     return { kind: 'failed', path: folder.path, message: formatError(error) };
   }
+};
+
+type StorageRemovalParams = FolderRemovalParams & {
+  readonly isReserved?: boolean;
+};
+
+export const removeStorageFolder = async ({
+  get,
+  folder,
+  mode,
+  isReserved = false,
+}: StorageRemovalParams): Promise<StorageRemoval> => {
+  if (folder.mountId === null || isReserved) {
+    return removeHeldFree({ get, folder, mode });
+  }
+  return withMountsReserved({
+    mountIds: [folder.mountId],
+    run: () => removeHeldFree({ get, folder, mode }),
+  });
 };

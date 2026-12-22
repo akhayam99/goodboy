@@ -80,7 +80,8 @@ const primaryOf = ({ project, base, facts, isChecking, onPull, onRetry }: Primar
       <Button
         size="xs"
         variant="secondary"
-        disabled={facts.isPulling}
+        isBusy={facts.isPulling}
+        busyLabel="Pulling"
         aria-label={`Pull ${base ?? 'the base branch'} in ${project.name}`}
         onClick={onPull}
       >
@@ -93,7 +94,7 @@ const primaryOf = ({ project, base, facts, isChecking, onPull, onRetry }: Primar
       <Button
         size="xs"
         variant="secondary"
-        disabled={isChecking}
+        isBusy={isChecking}
         aria-label={`Retry the check of ${project.name}`}
         onClick={onRetry}
       >

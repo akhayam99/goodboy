@@ -9,12 +9,12 @@ afterEach(() => vi.useRealTimers());
 
 describe('useElapsedMs', () => {
   it('stays silent while nothing runs', () => {
-    const { result } = renderHook(() => useElapsedMs({ running: false }));
+    const { result } = renderHook(() => useElapsedMs({ isRunning: false }));
     expect(result.current).toBeNull();
   });
 
   it('ticks while running', () => {
-    const { result } = renderHook(() => useElapsedMs({ running: true }));
+    const { result } = renderHook(() => useElapsedMs({ isRunning: true }));
     expect(result.current).toBe(0);
     act(() => {
       vi.advanceTimersByTime(3_000);
@@ -23,13 +23,13 @@ describe('useElapsedMs', () => {
   });
 
   it('freezes the total once the run ends', () => {
-    const { result, rerender } = renderHook(({ running }) => useElapsedMs({ running }), {
-      initialProps: { running: true },
+    const { result, rerender } = renderHook(({ isRunning }) => useElapsedMs({ isRunning }), {
+      initialProps: { isRunning: true },
     });
     act(() => {
       vi.advanceTimersByTime(5_000);
     });
-    rerender({ running: false });
+    rerender({ isRunning: false });
     const frozen = result.current;
     act(() => {
       vi.advanceTimersByTime(10_000);
@@ -41,7 +41,7 @@ describe('useElapsedMs', () => {
   it('anchors a running duration on the real startedAt, surviving a reload', () => {
     vi.setSystemTime(new Date('2026-06-08T10:00:14.000Z'));
     const { result } = renderHook(() =>
-      useElapsedMs({ running: true, startedAt: '2026-06-08T10:00:00.000Z' }),
+      useElapsedMs({ isRunning: true, startedAt: '2026-06-08T10:00:00.000Z' }),
     );
     expect(result.current).toBe(14_000);
     act(() => {
@@ -54,7 +54,7 @@ describe('useElapsedMs', () => {
     vi.setSystemTime(new Date('2026-06-08T12:00:00.000Z'));
     const { result } = renderHook(() =>
       useElapsedMs({
-        running: false,
+        isRunning: false,
         startedAt: '2026-06-08T10:00:00.000Z',
         endedAt: '2026-06-08T10:00:03.200Z',
       }),
@@ -65,7 +65,7 @@ describe('useElapsedMs', () => {
   it('reports a rough duration for a stopped tool with a startedAt but no endedAt', () => {
     vi.setSystemTime(new Date('2026-06-08T10:00:18.000Z'));
     const { result } = renderHook(() =>
-      useElapsedMs({ running: false, startedAt: '2026-06-08T10:00:00.000Z' }),
+      useElapsedMs({ isRunning: false, startedAt: '2026-06-08T10:00:00.000Z' }),
     );
     expect(result.current).toBe(18_000);
   });

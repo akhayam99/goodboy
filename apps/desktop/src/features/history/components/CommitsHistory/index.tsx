@@ -10,7 +10,6 @@ import { HistoryDragGhost } from './HistoryDragGhost';
 import { HistoryKeysHint } from './HistoryKeysHint';
 import { HistoryNoMount } from './HistoryNoMount';
 import { HistoryNowColumn } from './HistoryNowColumn';
-import { HistoryRebaseHead } from './HistoryRebaseHead';
 import { HistoryStatusSlot } from './HistoryStatusSlot';
 import { HistoryVersionsLink } from './HistoryVersionsLink';
 import { buildHistoryRowRenderer } from './buildHistoryRowRenderer';
@@ -226,6 +225,7 @@ export const CommitsHistory = ({ sessionId, worktreePath, isReadOnly = false }: 
               sessionId={sessionId}
               view={view}
               isDone={isDone}
+              hint={isInteractive && !isDone ? <HistoryKeysHint /> : null}
               rows={rows}
               listRef={listRef}
               positions={positions}
@@ -254,21 +254,7 @@ export const CommitsHistory = ({ sessionId, worktreePath, isReadOnly = false }: 
 
   return (
     <>
-      <TabActions>
-        {actions}
-        {isDone || isReadOnly ? null : (
-          <HistoryRebaseHead
-            sessionId={sessionId}
-            repoPath={mount.repoRoot}
-            ownBranch={mount.branch}
-            baseBranch={baseBranch}
-            behind={graph?.behind ?? 0}
-            isInteractive={isInteractive}
-            onRebase={flow.rebaseOnto}
-          />
-        )}
-        {isInteractive && !isDone ? <HistoryKeysHint /> : null}
-      </TabActions>
+      <TabActions>{actions}</TabActions>
       <ScrollFade className="min-h-0 flex-1" fadeSize="h-6">
         <div className="flex min-w-0 flex-col gap-default pb-section">{body}</div>
       </ScrollFade>

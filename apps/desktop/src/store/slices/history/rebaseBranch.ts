@@ -100,20 +100,28 @@ export const rebaseBranch = (set: SetFn, get: GetFn) => {
         savedStash: undefined,
         rebaseConflict: undefined,
         carriedCount: 0,
+        startedAt: Date.now(),
         batchId: batchId ?? null,
       },
     });
     let requestRun = get().historyRuns[mountId];
+    const requestStartedAt = requestRun?.startedAt;
     const rebase = await readRebasePlan({
       worktreePath: target.worktreePath,
       baseBranch: ontoBranch ?? target.baseBranch,
       fetches: true,
     }).catch((error: unknown) => formatError(error));
+    const runNow = get().historyRuns[mountId];
     if (
-      get().historyRuns[mountId] !== requestRun ||
-      identityChange({ get, sessionId, mountId, identity }) !== null
+      runNow === undefined ||
+      runNow.startedAt !== requestStartedAt ||
+      runNow.phase !== 'predicting'
     ) {
       return 'stopped';
+    }
+    const changeDuringFetch = identityChange({ get, sessionId, mountId, identity });
+    if (changeDuringFetch !== null) {
+      return stopWith({ reason: 'failed', message: changeDuringFetch, files: [], sha: null });
     }
     if (typeof rebase === 'string') {
       return stopWith({ reason: 'failed', message: rebase, files: [], sha: null });

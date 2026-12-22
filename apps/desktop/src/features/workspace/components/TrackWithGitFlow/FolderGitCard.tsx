@@ -85,13 +85,7 @@ export const FolderGitCard = ({ projectId, isInitiallyOpen, isEmbedded = false }
     }
     if (row === 'in-place' || (row === 'inside' && notice === null)) {
       return (
-        <Button
-          size="xs"
-          variant="secondary"
-          disabled={isBusy}
-          aria-busy={isBusy}
-          onClick={() => void switchToRepo()}
-        >
+        <Button size="xs" variant="secondary" isBusy={isBusy} onClick={() => void switchToRepo()}>
           {row === 'inside' ? 'Use the repository' : 'Work on branches'}
         </Button>
       );

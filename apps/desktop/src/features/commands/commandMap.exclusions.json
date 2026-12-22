@@ -31,6 +31,7 @@
   "action:diff.openInEditor": "covered by mount.openInEditor",
   "action:diff.openTerminal": "covered by mount.openTerminal",
   "action:diff.rebase": "covered by mount.rebase",
+  "action:diff.rebaseOnto": "opens a form, covered by mount.rebase",
   "action:diff.rewriteHistory": "covered by mount.rewriteHistory",
   "action:diffFile.copyPath": "copies text to the clipboard, nothing to say aloud",
   "action:diffFile.openInEditor": "acts on a selection inside an open view; say the command that opens it and use the keys there",

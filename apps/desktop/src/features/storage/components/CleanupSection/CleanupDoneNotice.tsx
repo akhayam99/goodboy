@@ -37,7 +37,9 @@ export const CleanupDoneNotice = () => {
             <Button
               variant="secondary"
               size="sm"
-              disabled={done.isUndoing || isCleaning}
+              disabled={isCleaning}
+              isBusy={done.isUndoing}
+              busyLabel="Undoing"
               onClick={() => void undo()}
             >
               <Undo2 size={ICON_SIZE.row} aria-hidden />

@@ -72,7 +72,7 @@ export const OutcomeQuestion = ({ sessionId, entry, text, isNote }: Props) => {
           {OUTCOME_ACTION.answer}
         </Button>
         {!isNote && (
-          <Button size="sm" variant="ghost" disabled={isBusy} onClick={() => void run(askOnHost)}>
+          <Button size="sm" variant="ghost" isBusy={isBusy} onClick={() => void run(askOnHost)}>
             {`Ask on ${REVIEW_SOURCE_LABEL[host]}`}
           </Button>
         )}

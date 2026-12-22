@@ -171,7 +171,7 @@ export const CapEditor = ({
             <Button
               variant="ghost"
               size="sm"
-              disabled={isBusy}
+              isBusy={isBusy}
               className="text-muted-foreground"
               onClick={() => void remove()}
             >

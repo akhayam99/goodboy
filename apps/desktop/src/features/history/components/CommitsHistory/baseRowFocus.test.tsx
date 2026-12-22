@@ -18,7 +18,7 @@ type PaneProps = {
 
 const Pane = ({ sessionId, label }: PaneProps) => (
   <div data-branch-pane="">
-    <button type="button" data-base-rebase="">
+    <button type="button" data-branch-primary="diff.rebase">
       {label}
     </button>
     <HistoryBaseRow
@@ -39,6 +39,44 @@ describe('HistoryBaseRow', () => {
       <>
         <Pane sessionId={NOTIFY} label="Rebase notify-relay" />
         <Pane sessionId={LEDGER} label="Rebase ledger-core" />
+      </>,
+    );
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent(diffEventName({ name: HISTORY_FOCUS_BASE_EVENT, sessionId: LEDGER })),
+      );
+    });
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rebase ledger-core' }));
+  });
+
+  it('falls back to the Rebase in its session frame header when the pane holds none', () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    render(
+      <>
+        <div data-session-frame="">
+          <header>
+            <button type="button" data-branch-primary="diff.rebase">
+              Rebase ledger-core
+            </button>
+          </header>
+          <div data-branch-pane="">
+            <HistoryBaseRow
+              sessionId={LEDGER}
+              graph={null}
+              baseBranch="main"
+              baseSha="9d4b1f7"
+              forkAge="2 days ago"
+              isDone={false}
+            />
+          </div>
+        </div>
+        <div data-session-frame="">
+          <button type="button" data-branch-primary="diff.rebase">
+            Rebase notify-relay
+          </button>
+        </div>
       </>,
     );
 

@@ -1,30 +1,27 @@
-import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
-import { useState } from 'react';
 import { Plus } from '@goodboy/ui/icons';
 import { BandRow, Button, ICON_SIZE } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 
 import { usePickFolder } from '../../../../shared/hooks/usePickFolder';
+import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
+import { useStorageRun } from '../../hooks/useStorageRun';
 
 export const ScanRepositoryRow = () => {
   const scanStorageRepository = useAppStore((state) => state.scanStorageRepository);
-  const reportError = useAppStore((state) => state.reportError);
   const pickFolder = usePickFolder();
-  const [isScanning, setIsScanning] = useState(false);
+  const { isBusy, start } = useStorageRun({ key: 'storage:scan' });
 
   const onScan = async () => {
     const picked = await pickFolder();
     if (picked === null) {
       return;
     }
-    setIsScanning(true);
-    try {
-      await scanStorageRepository({ repoRoot: picked });
-    } catch (error) {
-      void reportError({ recovery: READ_FAILED, title: "Couldn't scan that repository", error });
-    } finally {
-      setIsScanning(false);
-    }
+    await start({
+      actionId: 'storage.scan',
+      failureTitle: "Couldn't scan that repository",
+      recovery: READ_FAILED,
+      task: () => scanStorageRepository({ repoRoot: picked }),
+    });
   };
 
   return (
@@ -36,7 +33,7 @@ export const ScanRepositoryRow = () => {
         variant="ghost"
         size="sm"
         onClick={() => void onScan()}
-        isBusy={isScanning}
+        isBusy={isBusy}
         busyLabel="Scanning"
       >
         <Plus size={ICON_SIZE.row} aria-hidden />

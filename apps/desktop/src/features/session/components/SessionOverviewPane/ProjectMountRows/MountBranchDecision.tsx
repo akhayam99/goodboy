@@ -10,6 +10,7 @@ import type {
 } from '@goodboy/types';
 import { worktreeBranchHolder } from '../../../../worktree/worktree';
 import { useAppStore } from '../../../../../store';
+import { usePressed } from '../../../../../shared/hooks/usePressed';
 import type { MountBranchHolder } from '../../../../../store/slices/project-mounts/mountRowModel';
 import { buildBranchDecision } from './branchDecision';
 import { BranchExpectedLine } from './BranchExpectedLine';
@@ -26,6 +27,7 @@ type Props = {
 };
 
 type ResolveParams = {
+  readonly key: string;
   readonly resolution: MountBranchResolution;
 };
 
@@ -41,7 +43,8 @@ export const MountBranchDecision = ({
 }: Props) => {
   const resolveMountBranchMismatch = useAppStore((state) => state.resolveMountBranchMismatch);
   const reportError = useAppStore((state) => state.reportError);
-  const [isBusy, setIsBusy] = useState(false);
+  const pressed = usePressed();
+  const isBusy = pressed.pressedKey !== null;
   const [resolvedHolder, setResolvedHolder] = useState<MountBranchHolder | 'checking' | null>(
     holder ?? 'checking',
   );
@@ -88,22 +91,23 @@ export const MountBranchDecision = ({
 
   const alt = decision.alt;
 
-  const resolve = async ({ resolution }: ResolveParams) => {
-    setIsBusy(true);
-    try {
-      await resolveMountBranchMismatch({ sessionId, mountId, resolution });
-      onDismiss();
-    } catch (error) {
-      void reportError({
-        recovery: CHECK_STATE,
-        title: "Couldn't change the branch",
-        error,
-        sessionId,
-      });
-    } finally {
-      setIsBusy(false);
-    }
-  };
+  const resolve = ({ key, resolution }: ResolveParams) =>
+    pressed.press({
+      key,
+      task: async () => {
+        try {
+          await resolveMountBranchMismatch({ sessionId, mountId, resolution });
+          onDismiss();
+        } catch (error) {
+          void reportError({
+            recovery: CHECK_STATE,
+            title: "Couldn't change the branch",
+            error,
+            sessionId,
+          });
+        }
+      },
+    });
 
   return (
     <Notice
@@ -124,7 +128,10 @@ export const MountBranchDecision = ({
             variant="secondary"
             size="sm"
             disabled={isBusy || decision.confirm.isDisabled}
-            onClick={() => void resolve({ resolution: decision.confirm.resolution })}
+            isBusy={pressed.pressedKey === 'confirm'}
+            onClick={() =>
+              void resolve({ key: 'confirm', resolution: decision.confirm.resolution })
+            }
           >
             {decision.confirm.label}
           </Button>
@@ -133,7 +140,8 @@ export const MountBranchDecision = ({
               variant="secondary"
               size="sm"
               disabled={isBusy || alt.isDisabled}
-              onClick={() => void resolve({ resolution: alt.resolution })}
+              isBusy={pressed.pressedKey === 'alt'}
+              onClick={() => void resolve({ key: 'alt', resolution: alt.resolution })}
             >
               {alt.label}
             </Button>

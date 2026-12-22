@@ -28,7 +28,6 @@ export const AutoPlanToolbar = ({ model }: Props) => {
           </span>
           <Button
             size="sm"
-            disabled={model.isBusy}
             isBusy={model.isBusy}
             busyLabel="Sending"
             onClick={() => void model.tellAuto()}

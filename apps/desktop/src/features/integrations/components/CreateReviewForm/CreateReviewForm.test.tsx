@@ -263,8 +263,10 @@ describe('the create form', () => {
     ).toBeDefined();
     expect(screen.getByText('Opening the pull request')).toBeDefined();
     expect(
-      screen.getByRole('button', { name: 'Push and create pull request' }).hasAttribute('disabled'),
-    ).toBe(true);
+      screen
+        .getByRole('button', { name: 'Push and create pull request' })
+        .getAttribute('aria-busy'),
+    ).toBe('true');
   });
 
   it('keeps the edited text and names the failure when the host refuses', async () => {

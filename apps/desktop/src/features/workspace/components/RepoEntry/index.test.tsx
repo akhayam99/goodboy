@@ -234,6 +234,41 @@ describe('the projects section of the workspace selector', () => {
     ]);
   });
 
+  it('keeps Pull all mounted, busy and focused until its request settles', async () => {
+    const finishers: Array<() => void> = [];
+    await mount({
+      projects: [PAYMENTS, RELAY],
+      answers: {
+        [PAYMENTS.rootPath]: reportOf({ state: 'behind', behind: 3 }),
+        [RELAY.rootPath]: reportOf({ state: 'behind', behind: 1 }),
+      },
+      extra: {
+        checkout_update_base: () =>
+          new Promise((done) => {
+            finishers.push(() => done({ base: 'main', checkoutBranch: 'main', commitsPulled: 1 }));
+          }),
+      },
+    });
+
+    const dialog = await open();
+    const button = within(dialog).getByRole('button', { name: 'Pull all' });
+    button.focus();
+    fireEvent.click(button);
+
+    await waitFor(() => expect(callsOf({ command: 'checkout_update_base' })).toHaveLength(2));
+    const busy = within(dialog).getByRole('button', { name: 'Pulling' });
+    expect(busy).toBe(button);
+    expect(busy.getAttribute('aria-busy')).toBe('true');
+    expect(document.activeElement).toBe(button);
+
+    await act(async () => {
+      finishers.forEach((finish) => finish());
+    });
+    await waitFor(() =>
+      expect(within(dialog).queryByRole('button', { name: 'Pulling' })).toBeNull(),
+    );
+  });
+
   it('hides Pull all while only one repo can pull', async () => {
     await mount({
       projects: [PAYMENTS, LEDGER],

@@ -35,7 +35,7 @@ export const ReportMeta = ({ report, prepare, isAsking, onWriteAgain }: Props) =
           <Button
             size="xs"
             variant="quiet"
-            disabled={pendingKeys.has('undo')}
+            isBusy={pendingKeys.has('undo')}
             onClick={() =>
               void run({
                 key: 'undo',

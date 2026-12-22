@@ -5,6 +5,7 @@ import { Button, CopyButton, ICON_SIZE } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { dispatchWindowEvent } from '../../lib/dispatchWindowEvent';
 import { revealInFileManager } from '../../lib/reveal';
+import { usePressed } from '../../hooks/usePressed';
 
 import { NAMES } from '../../utils/names';
 import { revealLabelOf } from '../../utils/revealLabelOf';
@@ -34,6 +35,7 @@ export const ProjectRowEditor = ({
   const reportError = useAppStore((state) => state.reportError);
   const updateProjectBaseBranch = useAppStore((state) => state.updateProjectBaseBranch);
   const isRepo = project.kind === 'repo';
+  const pressed = usePressed();
 
   const openProject = () =>
     dispatchWindowEvent({ name: 'goodboy:open-folder', detail: { path: project.rootPath } });
@@ -93,7 +95,12 @@ export const ProjectRowEditor = ({
         <span className="text-meta text-muted-foreground">Folder</span>
         <span className="min-w-0 truncate text-code text-meta">{project.rootPath}</span>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => void reveal()} disabled={busy}>
+          <Button
+            variant="ghost"
+            size="sm"
+            isBusy={pressed.pressedKey === 'reveal'}
+            onClick={() => void pressed.press({ key: 'reveal', task: reveal })}
+          >
             <FolderOpen size={ICON_SIZE.row} aria-hidden />
             {revealLabelOf()}
           </Button>
@@ -107,7 +114,7 @@ export const ProjectRowEditor = ({
           <SquareArrowOutUpRight size={ICON_SIZE.row} aria-hidden />
           Open in editor
         </Button>
-        <Button variant="ghost" size="sm" onClick={onUnlink} disabled={busy}>
+        <Button variant="ghost" size="sm" onClick={onUnlink} isBusy={busy}>
           <Unplug size={ICON_SIZE.row} aria-hidden />
           {NAMES.removeLink}
         </Button>

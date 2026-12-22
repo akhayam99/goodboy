@@ -18,6 +18,7 @@ type CommitParams = {
 export const DiffBaseBranchRow = ({ projectId, repoPath, value, onDone }: Props) => {
   const updateProjectBaseBranch = useAppStore((state) => state.updateProjectBaseBranch);
   const [error, setError] = useState<string | null>(null);
+  const [isCommitting, setIsCommitting] = useState(false);
 
   const commit = async ({ candidate }: CommitParams) => {
     const trimmed = candidate?.trim() ?? '';
@@ -26,12 +27,15 @@ export const DiffBaseBranchRow = ({ projectId, repoPath, value, onDone }: Props)
       onDone();
       return;
     }
+    setIsCommitting(true);
     try {
       await updateProjectBaseBranch({ projectId, baseBranch: next });
       setError(null);
       onDone();
     } catch (failure) {
       setError(formatError(failure));
+    } finally {
+      setIsCommitting(false);
     }
   };
 
@@ -42,6 +46,7 @@ export const DiffBaseBranchRow = ({ projectId, repoPath, value, onDone }: Props)
         <BaseBranchSelect
           repoPath={repoPath}
           value={value}
+          isBusy={isCommitting}
           onCommit={(candidate) => commit({ candidate })}
         />
         <Button size="sm" variant="secondary" onClick={onDone}>

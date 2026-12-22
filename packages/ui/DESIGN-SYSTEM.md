@@ -1343,6 +1343,10 @@ A `Button` carries an `intent` next to its variant. One map,
 action verb its intent, and `actionButtonLookOf` turns it into the intent and
 variant a call site passes. The `action-intents` scene shows every pair.
 
+`isBusy` on a `Button` keeps the variant's live colours and draws the busy ring
+of [feedback.md](./design/feedback.md) → Action feedback: `aria-busy` and
+`aria-disabled`, no `disabled` attribute, and `busyLabel` in place of the label.
+
 | Intent        | Verbs                                         | Filled                                 | Outline | Quiet |
 | ------------- | --------------------------------------------- | -------------------------------------- | ------- | ----- |
 | `primary`     | push, open PR, merge, review, run, continue   | the one next step of the row or header | no      | no    |
@@ -1728,9 +1732,10 @@ thumb, the page tab fill and the segmented track's active fill settle on
 place (a track with a custom node or an accent colour keeps the swap). A fold
 that opens a region in place (details, an editor, an older list) opens through
 `Reveal`, never by mounting the body bare. A stagger is `--delay-step`
-(60ms). Four values sit outside the scale on purpose: the three loop periods
-`--loop-pulse`, `--loop-spin` and `--loop-shimmer`, and `--hold-history-arrive`
-(the 1.4s fade of a landed history row). The fold and level timers are
+(60ms). Five values sit outside the scale on purpose: the three loop periods
+`--loop-pulse`, `--loop-spin` and `--loop-shimmer`, `--hold-history-arrive`
+(the 1.4s fade of a landed history row) and `--hold-busy-ring` (the 150ms a
+busy ring waits before it shows). The fold and level timers are
 `DURATION_BASE_MS`, `DRAWER_EXIT_MS` is `DURATION_QUICK_MS`, in
 `packages/ui/src/motionTimings.ts`; `motion-registry.test.ts` pins each constant
 to its token. A literal duration or `cubic-bezier` in `styles.css` outside the
@@ -1846,7 +1851,10 @@ that paint with JS colors (the xterm terminal, the changelog image) listen throu
 update only themselves.
 
 - `spin-border`: working, on an element whose own edge carries the signal
-  (a `WorkNode`'s ring). A session card carries its tone in a
+  (a `WorkNode`'s ring, and every busy control through `BUSY` in
+  `busyStyle.ts`: `Button`, `IconButton`, `GhostActionButton`, `CardAction`,
+  `Switch`, `ListboxTrigger`, `MenuTriggerButton`; `spin-border-current` rings
+  a filled primary or danger button in its own text colour). A session card carries its tone in a
   `ToneBar` instead, a bar inside the surface rather than a border around it,
   breathing through `soft-pulse` while running. A session row in the column has
   no bar: its `WorkNode` is the sign. Needs you on the Overview, and every move

@@ -17,7 +17,6 @@ export const SaveErrorHelp = ({ id, help, save }: Props) => (
         variant="secondary"
         size="xs"
         isBusy={save.isSaving}
-        disabled={save.isSaving}
         onClick={() => void save.retry()}
       >
         Retry

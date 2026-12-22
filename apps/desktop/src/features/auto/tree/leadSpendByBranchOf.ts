@@ -1,3 +1,5 @@
+import { leadOwnMountIdOf } from './leadOwnMountIdOf';
+
 export type SpendAgent = Readonly<{
   agentId: string;
   mountId: string | null;
@@ -12,13 +14,13 @@ export type BranchSpend = Readonly<{
 type Params = {
   readonly agents: ReadonlyArray<SpendAgent>;
   readonly leadSpendUsd: number;
-  readonly primaryMountId: string | null;
+  readonly leadMountIds: ReadonlyArray<string>;
 };
 
 export const leadSpendByBranchOf = ({
   agents,
   leadSpendUsd,
-  primaryMountId,
+  leadMountIds,
 }: Params): ReadonlyArray<BranchSpend> => {
   const byMount = new Map<string | null, number>();
   const seen = new Set<string>();
@@ -32,7 +34,7 @@ export const leadSpendByBranchOf = ({
     seen.add(agent.agentId);
     add({ mountId: agent.mountId, spendUsd: agent.spendUsd });
   }
-  add({ mountId: primaryMountId, spendUsd: leadSpendUsd });
+  add({ mountId: leadOwnMountIdOf({ mountIds: leadMountIds }), spendUsd: leadSpendUsd });
   return [...byMount.entries()]
     .filter(([, spendUsd]) => spendUsd !== 0)
     .map(([mountId, spendUsd]) => ({ mountId, spendUsd }));

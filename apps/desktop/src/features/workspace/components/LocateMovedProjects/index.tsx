@@ -104,7 +104,7 @@ export const LocateMovedProjects = ({ workspaceId, onChoose, isChoosing = false 
           Choose another folder
         </Button>
         {completed.length > 0 && (
-          <Button variant="secondary" size="sm" disabled={isBusy} onClick={() => void undo()}>
+          <Button variant="secondary" size="sm" isBusy={isBusy} onClick={() => void undo()}>
             Undo move
           </Button>
         )}

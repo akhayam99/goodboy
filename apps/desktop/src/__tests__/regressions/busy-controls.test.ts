@@ -12,6 +12,7 @@ import {
   type FileCounts,
 } from './scanControls';
 import { failOnSlack } from './failOnSlack';
+import { disabledBusyControls } from './disabledBusyControls';
 
 const BASELINE_FILE = 'busy-controls.baseline.json';
 const ASYNC_CLICK = /onClick=\{\(\) => void (?!copy\b)[A-Za-z_$][\w$.]*\(/;
@@ -75,7 +76,7 @@ describe('a control that starts async work says when it is busy', () => {
     runRatchet({
       file: BASELINE_FILE,
       count: unguardedAsyncControls,
-      fix: 'Give the control disabled or isBusy, and a tooltip that says why ("Wait for the turn to finish"), or run it through usePendingAction.',
+      fix: 'Give the control isBusy (busy on IconButton) or disabled with a tooltip that says why ("Wait for the turn to finish"), or run it through usePendingAction.',
     });
   });
 });
@@ -92,5 +93,40 @@ describe('a ternary picks between two different values', () => {
       count: identicalBranches,
       fix: 'Drop the ternary or give each branch its own value.',
     });
+  });
+});
+
+describe('a disabled that reads a busy fact is not an answer', () => {
+  const lone = '<Button disabled={isSaving} onClick={() => void save()}>Save</Button>';
+  const marked = '<Button isBusy={isSaving} onClick={() => void save()}>Save</Button>';
+  const icon = '<IconButton disabled={isRunning} onClick={() => void stop()} />';
+  const group = `<div>
+    <Button isBusy={pressedKey === 'drop'} disabled={isBusy} onClick={() => void drop()}>Drop</Button>
+    <Button disabled={isBusy} onClick={() => void approve()}>Approve</Button>
+  </div>`;
+  const leaves = '<Button disabled={isSaving} onClick={onCancel}>Cancel</Button>';
+  const declaredVoid = `type Props = { readonly onPick: () => void };
+  const x = <Button disabled={isLinking} onClick={onPick}>Pick</Button>;`;
+
+  it('flags a control that greys itself on a busy fact', () => {
+    expect(disabledBusyControls({ text: lone })).toHaveLength(1);
+    expect(disabledBusyControls({ text: icon })).toHaveLength(1);
+  });
+
+  it('accepts isBusy, a sibling that carries it, a leave button and a sync callback', () => {
+    expect(disabledBusyControls({ text: marked })).toHaveLength(0);
+    expect(disabledBusyControls({ text: group })).toHaveLength(0);
+    expect(disabledBusyControls({ text: leaves })).toHaveLength(0);
+    expect(disabledBusyControls({ text: declaredVoid })).toHaveLength(0);
+  });
+
+  it('has no control left that greys itself on a busy fact', () => {
+    const found = productSources().flatMap(({ path, text }) =>
+      disabledBusyControls({ text }).map((line) => `${path}:${line}`),
+    );
+    expect(
+      found,
+      'Give the pressed control isBusy (busy on IconButton) and a busyLabel when the wait is long. In a group only the pressed control is busy; the others stay disabled.',
+    ).toEqual([]);
   });
 });

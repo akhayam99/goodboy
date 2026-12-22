@@ -1,5 +1,6 @@
-import type { MouseEvent, ReactNode } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { cn } from '../cn';
+import { BUSY } from '../busyStyle';
 import { FOCUS_RING } from '../focusRing';
 import { Tooltip } from './Tooltip';
 
@@ -15,9 +16,23 @@ type Props = {
   readonly isOpen: boolean;
   readonly size?: MenuTriggerSize;
   readonly disabled?: boolean;
+  readonly isBusy?: boolean;
   readonly className?: string;
   readonly onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   readonly children: ReactNode;
+};
+
+type ArrowParams = {
+  readonly event: KeyboardEvent<HTMLButtonElement>;
+  readonly isOpen: boolean;
+};
+
+const opensOnArrow = ({ event, isOpen }: ArrowParams) => {
+  if (isOpen || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) {
+    return;
+  }
+  event.preventDefault();
+  event.currentTarget.click();
 };
 
 export const MenuTriggerButton = ({
@@ -26,32 +41,38 @@ export const MenuTriggerButton = ({
   isOpen,
   size = 'compact',
   disabled = false,
+  isBusy = false,
   className,
   onClick,
   children,
-}: Props) => (
-  <Tooltip content={tooltip ?? DEFAULT_TOOLTIP} anchorClassName="shrink-0" isSuppressed={isOpen}>
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      aria-haspopup="menu"
-      aria-expanded={isOpen}
-      data-size={size}
-      className={cn(
-        'shrink-0 motion-safe:transition-colors',
-        'inline-flex items-center justify-center rounded-full',
-        FOCUS_RING,
-        TRIGGER_SIZE[size],
-        disabled
-          ? 'cursor-not-allowed text-faint-foreground'
-          : 'text-faint-foreground hover:bg-hover hover:text-foreground',
-        isOpen && 'bg-selected text-foreground',
-        className,
-      )}
-    >
-      {children}
-    </button>
-  </Tooltip>
-);
+}: Props) => {
+  return (
+    <Tooltip content={tooltip ?? DEFAULT_TOOLTIP} anchorClassName="shrink-0" isSuppressed={isOpen}>
+      <button
+        type="button"
+        onClick={onClick}
+        onKeyDown={(event) => opensOnArrow({ event, isOpen })}
+        aria-busy={isBusy ? true : undefined}
+        disabled={disabled && !isBusy}
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        data-size={size}
+        className={cn(
+          'shrink-0 motion-safe:transition-colors',
+          'inline-flex items-center justify-center rounded-full',
+          FOCUS_RING,
+          TRIGGER_SIZE[size],
+          disabled && !isBusy
+            ? 'cursor-not-allowed text-faint-foreground'
+            : 'text-faint-foreground hover:bg-hover hover:text-foreground',
+          isOpen && 'bg-selected text-foreground',
+          isBusy && BUSY,
+          className,
+        )}
+      >
+        {children}
+      </button>
+    </Tooltip>
+  );
+};

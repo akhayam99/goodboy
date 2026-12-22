@@ -94,9 +94,8 @@ export const CommentDrawerActions = ({ entry, push, plan, lone, extra, binding }
             size="md"
             variant="primary"
             data-review-verb={COMMENT_DRAWER_VERB.push}
-            disabled={
-              plan.pushAction === undefined || plan.pushAction.blockedReason !== null || isBusy
-            }
+            isBusy={isBusy}
+            disabled={plan.pushAction === undefined || plan.pushAction.blockedReason !== null}
             onClick={() => void plan.runReview({ actionId: COMMENT_DRAWER_VERB.push })}
           >
             {BAR_COPY.retryPush}
@@ -109,10 +108,10 @@ export const CommentDrawerActions = ({ entry, push, plan, lone, extra, binding }
             size="md"
             variant="ghost"
             data-review-verb={COMMENT_DRAWER_VERB.pushOnly}
+            isBusy={isBusy}
             disabled={
               plan.pushAction === undefined ||
               plan.pushAction.blockedReason !== null ||
-              isBusy ||
               plan.isPushInFlight
             }
             onClick={() => void push.arm({ isRetry: false, threadIds: [entry.threadId] })}

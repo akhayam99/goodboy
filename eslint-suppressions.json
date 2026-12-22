@@ -2205,16 +2205,6 @@
       "count": 8
     }
   },
-  "apps/desktop/src/features/chat/hooks/useElapsedMs/index.test.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/chat/hooks/useElapsedMs/index.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/chat/spawn-from-comment.ts": {
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 1
@@ -5279,7 +5269,7 @@
   },
   "apps/desktop/src/features/suggestions/useSuggestionActions/index.test.ts": {
     "@typescript-eslint/no-floating-promises": {
-      "count": 13
+      "count": 12
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 1

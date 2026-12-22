@@ -16,6 +16,8 @@ import {
   keptBecauseOfError,
   keptBecauseOfMerge,
 } from './keptBecause';
+import { withMountsReserved } from '../../runtime/auto/mountGuard/withMountsReserved';
+import { leadHoldBlockOf } from '../storage/leadHoldBlockOf';
 import { isMountInUse } from './mountInUse';
 import { repoDeletesMergedBranches } from './repoDeletesMergedBranches';
 import { resolveAfterMergeRule } from './resolveAfterMergeRule';
@@ -91,18 +93,29 @@ export const runAfterMergeCleanup = (set: SetFn, get: GetFn) => {
     if (mergeReason !== null) {
       return ask(mergeReason);
     }
-    if (isRequested && isMountInUse({ state: get(), sessionId, mountId })) {
+    const unmounted = await withMountsReserved({
+      mountIds: [mountId],
+      run: async () => {
+        if (
+          isMountInUse({ state: get(), sessionId, mountId, isByHand: isRequested }) ||
+          (await leadHoldBlockOf({ sessionId, mountId, isByHand: isRequested })) !== null
+        ) {
+          return 'in-use' as const;
+        }
+        return get()
+          .unmountMount({
+            sessionId,
+            mountId,
+            requestId: `after-merge:${mountId}:${sha}`,
+            isRemovalRequired,
+            ...(isRemovalRequired ? { onKeptFolder: 'refuse' as const } : {}),
+          })
+          .catch((error: unknown) => ({ kept: true, reason: removalReasonOf({ error }) }));
+      },
+    });
+    if (unmounted === 'in-use') {
       return ask(keptBecauseInUse({ branch }));
     }
-    const unmounted = await get()
-      .unmountMount({
-        sessionId,
-        mountId,
-        requestId: `after-merge:${mountId}:${sha}`,
-        isRemovalRequired,
-        ...(isRemovalRequired ? { onKeptFolder: 'refuse' as const } : {}),
-      })
-      .catch((error: unknown) => ({ kept: true, reason: removalReasonOf({ error }) }));
     if (unmounted.kept) {
       return ask(keptBecauseFolder({ branch, reason: unmounted.reason }));
     }

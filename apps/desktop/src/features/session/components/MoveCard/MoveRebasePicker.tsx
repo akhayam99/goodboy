@@ -137,7 +137,8 @@ export const MoveRebasePicker = ({ pick, trigger }: Props) => {
           <Button
             size="sm"
             variant="primary"
-            disabled={chosen.length === 0 || isRunning}
+            isBusy={isRunning}
+            disabled={chosen.length === 0}
             onClick={start}
           >
             {label}

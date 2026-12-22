@@ -16,9 +16,64 @@ const BASE = {
   isSettled: false,
   isRebaseStopped: false,
   isBatchSettled: false,
-  progress: null,
+  work: null,
   conflictFiles: [],
 } as const;
+
+describe('branchRowChipOf during a single rebase', () => {
+  it('says the word of the running rebase with its step', () => {
+    const chip = branchRowChipOf({
+      ...BASE,
+      rebase: null,
+      work: {
+        word: 'Replaying',
+        step: '2 of 5',
+        seconds: 8,
+        detail: '2 of 5 · 8s',
+        label: 'Replaying 2 of 5 · 8s',
+        canStop: false,
+      },
+    });
+
+    expect(chip).toMatchObject({
+      kind: 'rebasing',
+      text: 'Replaying',
+      reason: '2 of 5 · 8s',
+      icon: 'git',
+      isBreathing: true,
+    });
+  });
+});
+
+describe('branchRowChipOf during a run claimed by a menu', () => {
+  it('says the word of a push from the right click menu, with the seconds', () => {
+    const chip = branchRowChipOf({
+      ...BASE,
+      rebase: null,
+      run: { actionId: 'diff.push', word: 'Pushing…', seconds: 6 },
+    });
+
+    expect(chip).toMatchObject({ kind: 'working', text: 'Pushing… 6s', isBreathing: true });
+  });
+
+  it('leaves the rebase word to the one rebase fact', () => {
+    const chip = branchRowChipOf({
+      ...BASE,
+      rebase: null,
+      work: {
+        word: 'Replaying',
+        step: null,
+        seconds: null,
+        detail: null,
+        label: 'Replaying',
+        canStop: false,
+      },
+      run: { actionId: 'diff.rebase', word: 'Rebasing…', seconds: null },
+    });
+
+    expect(chip).toMatchObject({ kind: 'rebasing', text: 'Replaying' });
+  });
+});
 
 describe('branchRowChipOf during a Rebase all', () => {
   it('says Rebasing with the git icon and a breathing mark', () => {

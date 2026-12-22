@@ -34,7 +34,7 @@ export const LeftoversList = ({ rows, now }: Props) => {
         <Button
           size="xs"
           variant="secondary"
-          disabled={isStopping}
+          isBusy={isStopping}
           onClick={() => void stopLeftovers({ pids })}
         >
           {isStopping ? 'Stopping' : 'Stop old processes'}

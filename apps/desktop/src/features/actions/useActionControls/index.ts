@@ -5,6 +5,7 @@ import { selectActionRun } from '../../../store/slices/action-runs/selectActionR
 import type { Place } from '../../../store/slices/navigation/types';
 import { useNow } from '../../../shared/hooks/useNow';
 import { actionRunKeyOf } from '../actionRunKeyOf';
+import { usePendingMark } from '../hooks/usePendingMark';
 import { pendingSecondsOf } from '../pendingSecondsOf';
 import { useActionEnv } from '../useActionEnv';
 import { useObjectActions } from '../useObjectActions';
@@ -45,6 +46,7 @@ export type ActionControls = {
   readonly actions: ReadonlyArray<ResolvedAction>;
   readonly inSlot: (params: { readonly slot: ActionSlot }) => ReadonlyArray<ResolvedAction>;
   readonly pendingId: string | null;
+  readonly heldId: string | null;
   readonly pendingSeconds: number | null;
   readonly confirming: ResolvedAction | null;
   readonly failure: ActionFailure | null;
@@ -74,17 +76,30 @@ export const useActionControls = ({
   scopeKey = null,
 }: Params): ActionControls => {
   const instanceId = useId();
-  const sharedKey = target === null ? null : actionRunKeyOf({ target });
+  const sharedKey = useAppStore((state) =>
+    target === null ? null : actionRunKeyOf({ target, state }),
+  );
   const runKey = target === null ? null : (sharedKey ?? `instance:${instanceId}:${scopeKey ?? ''}`);
   const sessionId = target !== null && 'sessionId' in target ? target.sessionId : null;
   const hasRunSurface = useCallback(
     () => hasActionRunSurface({ state: useAppStore.getState(), key: runKey }),
     [runKey],
   );
-  const env = useActionEnv({ origin: 'button', anchorKey, isOutcomeShown: true, hasRunSurface });
+  const env = useActionEnv({
+    origin: 'button',
+    anchorKey,
+    isOutcomeShown: true,
+    hasRunSurface,
+    isRunClaimed: true,
+  });
   const { actions, runWithOutcome } = useObjectActions({ target, env });
   const run = useActionRun({ key: runKey });
   const pending = run !== null && run.phase === 'pending' ? run : null;
+  const isMarked = usePendingMark({
+    startedAt: pending?.startedAt ?? null,
+    token: pending?.token ?? null,
+  });
+  const shown = isMarked ? pending : null;
   const now = useNow(1_000, pending !== null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
@@ -116,13 +131,15 @@ export const useActionControls = ({
       if (runKey === null) {
         return { kind: 'skipped' };
       }
-      const doneLabel = actions.find((candidate) => candidate.id === actionId)?.doneLabel ?? null;
+      const action = actions.find((candidate) => candidate.id === actionId);
+      const doneLabel = action?.doneLabel ?? null;
       let settled: ActionSettled = { kind: 'ok' };
       const status = await useAppStore.getState().runAction({
         key: runKey,
         sessionId,
         actionId,
         choice,
+        word: action?.pendingLabel ?? null,
         task: async () => {
           try {
             const result = await runWithOutcome({ actionId, choice });
@@ -244,8 +261,9 @@ export const useActionControls = ({
     target,
     actions,
     inSlot,
-    pendingId: pending?.actionId ?? null,
-    pendingSeconds: pendingSecondsOf({ startedAt: pending?.startedAt ?? null, now }),
+    pendingId: shown?.actionId ?? null,
+    heldId: pending?.actionId ?? null,
+    pendingSeconds: pendingSecondsOf({ startedAt: shown?.startedAt ?? null, now }),
     confirming,
     failure,
     outcome,

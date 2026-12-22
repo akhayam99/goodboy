@@ -22,7 +22,7 @@ export const runningByRowIdOf = ({
     ...agents
       .filter((agent) => agent.isRunning)
       .map((agent) => [agent.mountId, ...(touchedMountIds.get(agent.id) ?? [])]),
-    ...leads.filter((lead) => lead.isRunning).map((lead) => [lead.primaryMountId]),
+    ...leads.filter((lead) => lead.isRunning).map((lead) => lead.mountIds),
   ];
   for (const mountIds of running) {
     const keys = new Set<string>(

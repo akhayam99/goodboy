@@ -51,7 +51,8 @@ export const MoveCard = ({ project, changedCount, isTurnRunning }: Props) => {
       actions={
         <Button
           size="sm"
-          disabled={isMoving || isTurnRunning}
+          disabled={isTurnRunning}
+          isBusy={isMoving}
           aria-busy={isMoving}
           onClick={() => void move()}
         >

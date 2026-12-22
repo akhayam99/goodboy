@@ -33,7 +33,9 @@ describe('IconButton', () => {
 
     const button = getByRole('button', { name: 'Refresh session' });
     expect(button.getAttribute('aria-busy')).toBe('true');
-    expect(button.hasAttribute('disabled')).toBe(true);
+    expect(button.hasAttribute('disabled')).toBe(false);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.classList.contains('spin-border')).toBe(true);
   });
 
   it('keeps the icon at its size and out of flex shrink inside a fixed small button', () => {
@@ -59,6 +61,22 @@ describe('IconButton', () => {
     );
 
     expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('keeps the busy aria values over the ones a caller passes', () => {
+    render(<IconButton busy aria-disabled={false} icon={Trash2} label="Delete session" />);
+    const button = screen.getByRole('button', { name: 'Delete session' });
+
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('passes the aria values of a caller through while idle', () => {
+    render(<IconButton aria-disabled={false} icon={Trash2} label="Delete session" />);
+
+    expect(
+      screen.getByRole('button', { name: 'Delete session' }).getAttribute('aria-disabled'),
+    ).toBe('false');
   });
 
   it('draws its shortcut after the name as faint keys, never in parentheses', async () => {

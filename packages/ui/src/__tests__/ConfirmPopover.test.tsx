@@ -155,7 +155,7 @@ describe('ConfirmPopover', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
     expect(screen.getByRole('dialog')).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Delete' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: 'Delete' }).getAttribute('aria-busy')).toBe('true');
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveProperty('disabled', true);
 
     finish();

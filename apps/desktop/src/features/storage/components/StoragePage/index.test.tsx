@@ -60,6 +60,7 @@ vi.mock('../../../../store', () => ({
   }),
   useWorkspaces: () => (state.workspaces as ReadonlyArray<unknown>) ?? [],
   useCurrentWorkspace: () => (state.currentWorkspace as unknown) ?? null,
+  useActionRun: () => null,
 }));
 
 vi.mock('../../../../shared/components/Toast', () => ({
@@ -176,6 +177,10 @@ beforeEach(() => {
     loadOtherTools: vi.fn(async () => undefined),
     cancelOtherTools: vi.fn(async () => undefined),
     reportError: vi.fn(async () => undefined),
+    runAction: async ({ task }: { readonly task: () => Promise<string | null> }) => {
+      await task();
+      return 'applied';
+    },
     focusStorage: vi.fn(),
     dismissStorageOutcome: vi.fn(),
     removeStorageFolders: vi.fn(async () => ({ removed: 1, freedBytes: 0, kept: [] })),

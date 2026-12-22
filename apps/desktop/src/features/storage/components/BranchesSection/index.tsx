@@ -17,6 +17,7 @@ import {
   type ClassifiedBranch,
 } from '../../branches/classifyBranch';
 import { useBranchProjects } from '../../hooks/useBranchProjects';
+import { useStorageRun } from '../../hooks/useStorageRun';
 import { BranchBulkBar, type SelectedBranch } from './BranchBulkBar';
 import { BranchGroupList } from './BranchGroupList';
 import type { BranchProjectGroup } from './BranchProjectGroup';
@@ -48,10 +49,10 @@ export const BranchesSection = ({ scope }: Props) => {
   const { showToast } = useToast();
   const [tab, setTab] = useState<BranchTab>('safe');
   const [isConfirming, setIsConfirming] = useState(false);
-  const [isBusy, setIsBusy] = useState(false);
   const [autoDeleting, setAutoDeleting] = useState<ReadonlySet<ProjectId>>(new Set());
   const [now] = useState(() => Date.now());
   const projectKey = projects.map((project) => project.id).join('|');
+  const { isBusy, start } = useStorageRun({ key: `branches:${projectKey}` });
 
   useEffect(() => {
     if (projects.length === 0) {
@@ -158,36 +159,35 @@ export const BranchesSection = ({ scope }: Props) => {
   };
 
   const runDelete = async (targets: ReadonlyArray<DeleteTarget>) => {
-    setIsBusy(true);
-    try {
-      const outcome = await deleteBranches({
-        targets: targets.map(({ projectId, entry, alsoOrigin }) => ({
-          projectId,
-          branch: entry.branch.name,
-          sha: entry.branch.sha,
-          sessionId: entry.owner.kind === 'session' ? entry.owner.sessionId : null,
-          alsoOrigin,
-        })),
-      });
-      clear();
-      setIsConfirming(false);
-      if (outcome.kept.length > 0) {
-        showToast({ kind: 'warning', message: outcome.kept.join(' ') });
-      }
-      if (outcome.deleted.length > 0) {
-        useAppStore.getState().undoable({
-          showToast,
-          message: deletedNotice(outcome.deleted.length),
-          undo: async () => {
-            await undo(outcome.deleted);
-          },
+    await start({
+      actionId: 'branches.delete',
+      failureTitle: "Couldn't delete the branches",
+      task: async () => {
+        const outcome = await deleteBranches({
+          targets: targets.map(({ projectId, entry, alsoOrigin }) => ({
+            projectId,
+            branch: entry.branch.name,
+            sha: entry.branch.sha,
+            sessionId: entry.owner.kind === 'session' ? entry.owner.sessionId : null,
+            alsoOrigin,
+          })),
         });
-      }
-    } catch (error) {
-      void reportError({ recovery: CHECK_STATE, title: "Couldn't delete the branches", error });
-    } finally {
-      setIsBusy(false);
-    }
+        clear();
+        setIsConfirming(false);
+        if (outcome.kept.length > 0) {
+          showToast({ kind: 'warning', message: outcome.kept.join(' ') });
+        }
+        if (outcome.deleted.length > 0) {
+          useAppStore.getState().undoable({
+            showToast,
+            message: deletedNotice(outcome.deleted.length),
+            undo: async () => {
+              await undo(outcome.deleted);
+            },
+          });
+        }
+      },
+    });
   };
 
   const deleteOne = ({

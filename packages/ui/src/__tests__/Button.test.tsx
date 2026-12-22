@@ -73,13 +73,14 @@ describe('Button', () => {
     expect(classes).toContain('disabled:shadow-none');
   });
 
-  it('shows a pulsing status dot while busy, never a spinner', () => {
+  it('draws busy as a ring on its own edge, with no dot and no spinner', () => {
     const { container } = render(<Button isBusy>Save</Button>);
     const button = screen.getByRole('button', { name: 'Save' });
 
     expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.classList.contains('spin-border')).toBe(true);
     expect(container.querySelector('svg')).toBeNull();
-    expect(container.querySelector('.motion-safe\\:animate-soft-pulse')).not.toBeNull();
+    expect(container.querySelector('.motion-safe\\:animate-soft-pulse')).toBeNull();
   });
 
   it('keeps the busy label instead of the children when given one', () => {
@@ -91,9 +92,32 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Saving' })).toBeDefined();
   });
 
-  it('disables the button while busy', () => {
+  it('reads busy as aria-busy and aria-disabled, never as the disabled attribute', () => {
     render(<Button isBusy>Save</Button>);
-    expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('disabled')).toBe(true);
+    const button = screen.getByRole('button', { name: 'Save' });
+
+    expect(button.hasAttribute('disabled')).toBe(false);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('keeps the busy aria values over the ones a caller passes', () => {
+    render(
+      <Button isBusy aria-disabled={false} aria-busy={false}>
+        Save
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Save' });
+
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('passes the aria values of a caller through while idle', () => {
+    render(<Button aria-disabled={false}>Save</Button>);
+
+    expect(screen.getByRole('button', { name: 'Save' }).getAttribute('aria-disabled')).toBe(
+      'false',
+    );
   });
 
   it('uses the shared focus treatment', () => {

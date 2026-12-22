@@ -22,7 +22,7 @@ export const ForgetSavedButton = ({ isBusy, onConfirm }: Props) => (
         variant="ghost"
         aria-expanded={isArmed}
         aria-haspopup="dialog"
-        disabled={isBusy}
+        isBusy={isBusy}
         onClick={arm}
       >
         Forget saved files

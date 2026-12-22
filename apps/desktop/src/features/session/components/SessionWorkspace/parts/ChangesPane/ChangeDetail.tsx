@@ -90,7 +90,6 @@ export const ChangeDetail = ({
             variant="ghost"
             size="sm"
             isBusy={pending.pendingKeys.has(openKey)}
-            disabled={pending.pendingKeys.has(openKey)}
             onClick={onOpen}
           >
             <CONCEPT_ICONS.openExternal size={ICON_SIZE.row} aria-hidden />
@@ -109,13 +108,7 @@ export const ChangeDetail = ({
             {restoreLabel}
           </Button>
         ) : (
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={isBusy}
-            isBusy={isBusy}
-            onClick={() => onRestore(undo)}
-          >
+          <Button variant="secondary" size="sm" isBusy={isBusy} onClick={() => onRestore(undo)}>
             Undo restore
           </Button>
         )}

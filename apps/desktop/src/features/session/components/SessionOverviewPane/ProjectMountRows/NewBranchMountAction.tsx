@@ -177,7 +177,8 @@ export const NewBranchMountAction = ({
           </Button>
           <Button
             size="sm"
-            disabled={isBusy || (mode === 'existing' && branch.trim() === '')}
+            isBusy={isBusy}
+            disabled={mode === 'existing' && branch.trim() === ''}
             onClick={() => void create()}
           >
             {isBusy ? 'Creating…' : 'Create branch'}

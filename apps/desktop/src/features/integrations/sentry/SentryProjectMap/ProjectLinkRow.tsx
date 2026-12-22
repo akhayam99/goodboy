@@ -34,7 +34,8 @@ export const ProjectLinkRow = ({ project, links, sentryProjects, isBusy, onChang
         placeholder="Link"
         searchable
         noun="Sentry project"
-        disabled={isBusy || options.length === 0}
+        disabled={options.length === 0}
+        isBusy={isBusy}
         value={linked}
         options={options}
         onChange={onChange}

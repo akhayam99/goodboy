@@ -2,7 +2,9 @@ import type { ComponentProps } from 'react';
 import { cn } from '../cn';
 import { FOCUS_RING } from '../focusRing';
 import { PRESS_MOTION } from '../pressMotion';
-import { StatusDot } from './StatusDot';
+import { BUSY, BUSY_FLUSH, BUSY_ON_EDGE, BUSY_ON_FILL } from '../busyStyle';
+import { busyClickOf } from '../busyClickOf';
+import { busyKeyDownOf } from '../busyKeyDownOf';
 
 export type ButtonVariant =
   'primary' | 'secondary' | 'ghost' | 'danger' | 'quiet' | 'ghost-danger' | 'setting' | 'fact';
@@ -108,6 +110,23 @@ const variantClassesOf = ({ variant, intent }: Pick<ButtonClassParams, 'variant'
   return BUTTON_VARIANT_CLASSES[variant];
 };
 
+type BusyLookParams = {
+  readonly variant: ButtonVariant;
+  readonly intent: ButtonIntent | undefined;
+  readonly isFlush: boolean;
+};
+
+const busyLookOf = ({ variant, intent, isFlush }: BusyLookParams): string => {
+  if (isFlush) {
+    return BUSY_FLUSH;
+  }
+  const look = toneLookOf({ variant });
+  if (look === 'quiet') {
+    return BUSY;
+  }
+  return look === 'filled' && intent !== 'neutral' ? BUSY_ON_FILL : BUSY_ON_EDGE;
+};
+
 export const buttonClasses = ({
   variant,
   size,
@@ -134,13 +153,14 @@ export const Button = ({
   disabled = false,
   className,
   children,
+  onClick,
+  onKeyDown,
   ...rest
 }: ButtonProps) => {
   return (
     <button
       type={type}
-      disabled={disabled || isBusy}
-      aria-busy={isBusy ? true : undefined}
+      disabled={disabled === true && !isBusy}
       data-size={size}
       data-variant={variant}
       data-intent={intent}
@@ -148,23 +168,16 @@ export const Button = ({
       className={cn(
         buttonClasses({ variant, size, intent, hasOwnShape: hasOwnShapeOf({ className }) }),
         isFlush && BUTTON_FLUSH_CLASS,
+        isBusy && busyLookOf({ variant, intent, isFlush }),
         className,
       )}
+      onClick={busyClickOf({ isBusy, onClick })}
+      onKeyDown={busyKeyDownOf({ isBusy, onKeyDown })}
       {...rest}
+      aria-busy={isBusy ? true : rest['aria-busy']}
+      aria-disabled={isBusy ? true : rest['aria-disabled']}
     >
-      {isBusy ? (
-        <>
-          <StatusDot
-            tone="neutral"
-            size={size === 'md' ? 'md' : 'sm'}
-            pulsing
-            className="bg-current"
-          />
-          {busyLabel ?? children}
-        </>
-      ) : (
-        children
-      )}
+      {isBusy ? (busyLabel ?? children) : children}
     </button>
   );
 };

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Search } from '../../icons';
 import { cn } from '../../cn';
@@ -12,6 +12,7 @@ import { filterOptions, type ListboxMatch } from './filterOptions';
 import { HighlightedLabel } from './HighlightedLabel';
 import { ListboxList, listboxOptionId } from './ListboxList';
 import { ListboxTrigger } from './ListboxTrigger';
+import { useCloseToTrigger } from './useCloseToTrigger';
 import type {
   ListboxCreate,
   ListboxOption,
@@ -20,6 +21,7 @@ import type {
   ListboxValue,
 } from './listboxTypes';
 import { keyItemsOf } from './keyItemsOf';
+import { scrollActiveOptionIntoView } from './scrollActiveOptionIntoView';
 import { edgeIndex, useListboxKeyboard } from './useListboxKeyboard';
 import { ICON_SIZE } from '../../iconSize';
 
@@ -41,6 +43,7 @@ type CommonProps<T extends ListboxValue> = {
   readonly testId?: string;
   readonly errorId?: string;
   readonly disabled?: boolean;
+  readonly isBusy?: boolean;
   readonly disabledReason?: string;
   readonly triggerTooltip?: string;
   readonly valueLabel?: ReactNode;
@@ -95,6 +98,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
     testId,
     errorId,
     disabled = false,
+    isBusy = false,
     disabledReason,
     triggerTooltip,
     valueLabel,
@@ -116,7 +120,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
   const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const dropdown = useDropdown({
-    disabled,
+    disabled: disabled || isBusy,
     align,
     width: popupWidth === 'trigger' ? undefined : 'w-max',
     maxWidth: maxPopupWidth,
@@ -140,10 +144,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
       : undefined;
   const keyItems = useMemo(() => keyItemsOf({ entries, createLabel }), [createLabel, entries]);
 
-  const closeToTrigger = useCallback(() => {
-    dropdown.close();
-    triggerRef.current?.focus();
-  }, [dropdown]);
+  const closeToTrigger = useCloseToTrigger({ dropdown, triggerRef, isBusy });
 
   const commit = (index: number) => {
     if (index === entries.length && createLabel !== undefined && create !== undefined) {
@@ -208,13 +209,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
     isOpen && activeIndex >= 0 ? listboxOptionId({ id: listboxId, index: activeIndex }) : undefined;
 
   useEffect(() => {
-    if (activeId === undefined) {
-      return;
-    }
-    const element = document.getElementById(activeId);
-    if (element !== null && typeof element.scrollIntoView === 'function') {
-      element.scrollIntoView({ block: 'nearest' });
-    }
+    scrollActiveOptionIntoView({ activeId });
   }, [activeId]);
 
   const selectedOptions = options.filter((option) => selectedValues.includes(option.value));
@@ -247,7 +242,8 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
       variant={trigger}
       size={size}
       isOpen={isOpen}
-      disabled={disabled}
+      disabled={disabled && !isBusy}
+      isBusy={isBusy}
       isBlock={isBlock}
       id={id}
       testId={testId}

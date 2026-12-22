@@ -30,3 +30,39 @@ describe('rebaseSuggestionOf fingerprint', () => {
     expect(fingerprintOf(2)).toBe(fingerprintOf(9));
   });
 });
+
+const suggestionOf = (project: SuggestionProject) =>
+  rebaseSuggestionOf({
+    sessionId: SESSION_ID,
+    projects: [project],
+    goneMountIds: new Set<string>(),
+  });
+
+describe('rebaseSuggestionOf for a branch with no commit of its own', () => {
+  it('stays silent when the branch has no commit and the tree is clean', () => {
+    expect(suggestionOf({ ...projectOf(2), aheadOfBase: 0, isClean: true })).toBeNull();
+  });
+
+  it('still suggests when the count of its own commits is unknown', () => {
+    expect(suggestionOf({ ...projectOf(2), aheadOfBase: null, isClean: true })).not.toBeNull();
+  });
+
+  it('still suggests when the tree is dirty or unknown', () => {
+    expect(suggestionOf({ ...projectOf(2), aheadOfBase: 0, isClean: false })).not.toBeNull();
+    expect(suggestionOf({ ...projectOf(2), aheadOfBase: 0, isClean: null })).not.toBeNull();
+  });
+
+  it('still suggests when the branch has a commit of its own', () => {
+    expect(suggestionOf({ ...projectOf(2), aheadOfBase: 1, isClean: true })).not.toBeNull();
+  });
+
+  it('still shows a stopped rebase', () => {
+    const stopped = suggestionOf({
+      ...projectOf(0),
+      aheadOfBase: 0,
+      isClean: true,
+      rebaseStop: { conflicts: 1 },
+    });
+    expect(stopped?.title).toContain('Finish the rebase');
+  });
+});

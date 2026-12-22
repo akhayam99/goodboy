@@ -236,6 +236,10 @@ describe('the Auto runtime on the real store', () => {
       'INSERT INTO agents (id, session_id, ordinal, name, status, kind) VALUES (?, ?, 1, ?, ?, ?)',
       ['agent-auto-second', AUTO_SEED_SESSION, 'Second', 'pending', 'auto'],
     );
+    await db.execute(`UPDATE agents SET mount_id = 'mount-ledger-core' WHERE id IN (?, ?)`, [
+      AUTO_SEED_ROOT,
+      'agent-auto-second',
+    ]);
     stops.push(await startAutoRuntime({ isEnabled: true, tickMs: 10 }));
 
     const result = await currentAutoUserTurnPort()?.({

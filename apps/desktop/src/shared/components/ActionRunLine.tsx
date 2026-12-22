@@ -15,6 +15,8 @@ type Props = {
   readonly failureDetail?: ReactNode;
   readonly canRetry?: boolean;
   readonly isReservingDone?: boolean;
+  readonly pendingWord?: string | null;
+  readonly pendingSeconds?: number | null;
 };
 
 const RESERVED_TEXT = '\u00a0';
@@ -30,7 +32,19 @@ export const ActionRunLine = ({
   failureDetail = null,
   canRetry = true,
   isReservingDone = false,
+  pendingWord = null,
+  pendingSeconds = null,
 }: Props) => {
+  if (run?.phase === 'pending' && pendingWord !== null) {
+    return (
+      <div className="flex w-full min-w-0 flex-col items-end gap-1 self-stretch text-meta">
+        <p role="status" className="min-w-0 truncate text-right text-muted-foreground">
+          {pendingWord}
+          {pendingSeconds === null ? null : <span aria-hidden>{` ${pendingSeconds}s`}</span>}
+        </p>
+      </div>
+    );
+  }
   const isReserved = isReservingDone && run?.phase === 'pending';
   if (run === null || (!isReserved && (run.phase === 'pending' || run.message === null))) {
     return null;

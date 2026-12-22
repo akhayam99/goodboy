@@ -41,14 +41,14 @@ const viewWithChildOn = ({ mountId }: ViewParams) =>
   });
 
 describe('placedAgentsOf', () => {
-  it('places a Lead on its tree mount and a child on its delegation target', () => {
+  it('places a child on its delegation target and leaves the Lead off its routing default', () => {
     const placed = placedAgentsOf({
       agents: [lead(), child()],
       autoViews: [viewWithChildOn({ mountId: BOOKS.id })],
       mounts: [API, BOOKS],
     });
 
-    expect(placed.map((agent) => agent.mountId)).toEqual([API.id, BOOKS.id]);
+    expect(placed.map((agent) => agent.mountId)).toEqual([undefined, BOOKS.id]);
   });
 
   it('leaves an agent with no mount unplaced even when the session has one mount', () => {

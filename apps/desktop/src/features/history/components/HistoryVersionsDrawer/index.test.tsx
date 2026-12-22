@@ -196,6 +196,36 @@ describe('HistoryVersionsDrawer', () => {
     );
   });
 
+  it('draws Reset busy while a run is moving the branch', async () => {
+    seed({ run: aRebaseRun({ phase: 'applying' }) });
+    backups = [backup({ overrides: {} })];
+    renderDrawer();
+
+    const reset = await screen.findByRole('button', { name: /Reset branch to this version/ });
+
+    expect(reset.getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('keeps Undo on the page and busy while the undo runs', async () => {
+    seed({ run: aRebaseRun({ phase: 'restored', backupRef: OLD_REF }) });
+    const restoreHistory = vi.fn(async () => {
+      store.setState({
+        historyRuns: {
+          [A_REBASE_MOUNT_ID]: aRebaseRun({ phase: 'applying', backupRef: OLD_REF }),
+        },
+      });
+      return 'restored' as const;
+    });
+    store.setState({ restoreHistory });
+    renderDrawer();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Undo' }).getAttribute('aria-busy')).toBe('true'),
+    );
+  });
+
   it('offers no reset for an older version it cannot prove belongs to this branch', async () => {
     seed();
     backups = [

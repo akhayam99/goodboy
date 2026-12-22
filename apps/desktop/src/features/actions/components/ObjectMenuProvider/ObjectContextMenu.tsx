@@ -4,6 +4,7 @@ import { keepRowFocus } from '../../keepRowFocus';
 import { useActionEnv } from '../../useActionEnv';
 import { useObjectActions } from '../../useObjectActions';
 import { toMenuEntries } from '../../toMenuEntries';
+import { useObjectRun } from '../../hooks/useObjectRun';
 import type { ObjectMenuRequest } from './objectMenuContext';
 
 type Props = {
@@ -28,6 +29,7 @@ export const ObjectContextMenu = ({ request, onClose }: Props) => {
   );
   const env = useMemo(() => ({ ...base, showToast: rowFocus.showToast }), [base, rowFocus]);
   const { noun, actions, run: runAction } = useObjectActions({ target: request.target, env });
+  const busy = useObjectRun({ target: request.target });
   const run = useCallback(
     async (params: RunParams) => {
       await runAction(params);
@@ -35,7 +37,10 @@ export const ObjectContextMenu = ({ request, onClose }: Props) => {
     },
     [rowFocus, runAction],
   );
-  const entries = useMemo(() => toMenuEntries({ actions, env, run }), [actions, env, run]);
+  const entries = useMemo(
+    () => toMenuEntries({ actions, env, run, busy }),
+    [actions, busy, env, run],
+  );
   const isGone = noun === null || entries.length === 0;
 
   useEffect(() => {

@@ -1,13 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Button,
-  cn,
-  FormActions,
-  formatError,
-  ICON_SIZE,
-  inlineMarkdownText,
-  Kbd,
-} from '@goodboy/ui';
+import { Button, FormActions, formatError, ICON_SIZE, inlineMarkdownText, Kbd } from '@goodboy/ui';
 import { TriangleAlert, ArrowRight } from '@goodboy/ui/icons';
 import type {
   ProjectId,
@@ -231,10 +223,15 @@ export const LaunchSessionPanel = ({
           ) : null
         }
       >
-        <Button size="sm" onClick={() => void launch()} disabled={!canLaunch} className="shrink-0">
-          <span className={cn(isBusy && 'text-shimmer')}>
-            {isBusy ? NAMES.starting : startLabel}
-          </span>
+        <Button
+          size="sm"
+          onClick={() => void launch()}
+          isBusy={isBusy}
+          busyLabel={NAMES.starting}
+          disabled={goal.trim() === ''}
+          className="shrink-0"
+        >
+          {startLabel}
           {!isBusy ? (
             <Kbd look="inline" isOnTone aria-hidden>
               {shortcutGlyphs('composer.submit')}

@@ -28,7 +28,7 @@ export const BoardFactsFrame = ({ workspaceId, children }: Props) => {
         title="Couldn't read what needs you"
         detail={error}
         actions={
-          <Button size="sm" variant="secondary" onClick={retry} disabled={isRetrying}>
+          <Button size="sm" variant="secondary" onClick={retry} isBusy={isRetrying}>
             Retry
           </Button>
         }

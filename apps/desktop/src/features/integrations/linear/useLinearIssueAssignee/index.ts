@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ProjectId, WorkspaceId } from '@goodboy/types';
 import { linearUpdateIssueAssignee, type LinearIssue, type LinearIssuePerson } from '../client';
+import { enqueueLinearSave } from '../enqueueLinearSave';
 
 type Params = {
   readonly issue: LinearIssue;
@@ -10,27 +11,74 @@ type Params = {
 
 type Saved = { readonly assignee: LinearIssuePerson | null };
 
+export type ChangeAssigneeParams = {
+  readonly assigneeId: string | null;
+  readonly name: string | null;
+};
+
 type Result = {
   readonly assignee: LinearIssuePerson | null;
-  readonly change: ((assigneeId: string | null) => Promise<void>) | null;
+  readonly change: ((params: ChangeAssigneeParams) => Promise<void>) | null;
 };
 
 export const useLinearIssueAssignee = ({ issue, workspaceId, projectId }: Params): Result => {
   const [saved, setSaved] = useState<Saved | null>(null);
   const issueId = issue.id;
   const assigneeName = issue.assignee?.name ?? null;
+  const issueIdRef = useRef<string | null>(issueId);
+  const confirmedRef = useRef<Saved | null>(null);
+  const latestRef = useRef(0);
 
   useEffect(() => {
+    issueIdRef.current = issueId;
+    latestRef.current += 1;
+    return () => {
+      issueIdRef.current = null;
+    };
+  }, [issueId]);
+
+  useEffect(() => {
+    confirmedRef.current = null;
     setSaved(null);
   }, [issueId, assigneeName]);
 
   const change = useCallback(
-    async (assigneeId: string | null) => {
+    ({ assigneeId, name }: ChangeAssigneeParams): Promise<void> => {
       if (workspaceId == null) {
-        return;
+        return Promise.resolve();
       }
-      const next = await linearUpdateIssueAssignee({ workspaceId, issueId, assigneeId, projectId });
-      setSaved({ assignee: next });
+      latestRef.current += 1;
+      const sequence = latestRef.current;
+      setSaved({ assignee: name === null ? null : { name } });
+      const execute = async (): Promise<void> => {
+        try {
+          const next = await linearUpdateIssueAssignee({
+            workspaceId,
+            issueId,
+            assigneeId,
+            projectId,
+          });
+          if (issueIdRef.current !== issueId) {
+            return;
+          }
+          confirmedRef.current = { assignee: next };
+          if (latestRef.current === sequence) {
+            setSaved({ assignee: next });
+          }
+        } catch (error) {
+          if (issueIdRef.current === issueId && latestRef.current === sequence) {
+            setSaved(confirmedRef.current);
+          }
+          throw error;
+        }
+      };
+      return enqueueLinearSave({
+        workspaceId,
+        projectId,
+        issueId,
+        field: 'assignee',
+        run: execute,
+      });
     },
     [workspaceId, issueId, projectId],
   );

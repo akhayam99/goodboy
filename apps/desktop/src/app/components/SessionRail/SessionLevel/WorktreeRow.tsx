@@ -10,7 +10,9 @@ import { branchRowFactsOf } from '../../../../features/branch/branchRowFactsOf';
 import { switchBranchMount } from '../../../../features/branch/switchBranchMount';
 import { rebaseAllBranchOf } from '../../../../features/history/RebaseAllCard/rebaseAllBranchOf';
 import { isRebasedBranchSettled } from '../../../../features/history/RebaseAllCard/rebaseAllBatchSettledOf';
-import { rebaseProgressTextOf } from '../../../../features/history/RebaseAllCard/rebaseProgressTextOf';
+import { mountRunKeyOf } from '../../../../features/actions/mountRunKeyOf';
+import { usePendingRun } from '../../../../features/actions/hooks/usePendingRun';
+import { useMountGitWork } from '../../../../store/hooks/useMountGitWork';
 import { useTaskDropState } from '../../../../features/session/hooks/useTaskDropState';
 import { TRAIL_SLOT } from '../../../../shared/components/trailingSlot';
 import { BranchRowAnchors } from './BranchRowAnchors';
@@ -55,11 +57,8 @@ export const WorktreeRow = ({
   const rebase = useAppStore((state) =>
     rebaseAllBranchOf({ run: state.rebaseAllRuns[sessionId] ?? null, mountId: row.mountId }),
   );
-  const progress = useAppStore((state) =>
-    rebase?.state === 'rebasing'
-      ? rebaseProgressTextOf({ historyRun: state.historyRuns[row.mountId] ?? null })
-      : null,
-  );
+  const work = useMountGitWork({ sessionId, mountId: row.mountId });
+  const run = usePendingRun({ key: mountRunKeyOf({ sessionId, mountId: row.mountId }) });
   const conflictFiles = useAppStore(
     (state) => state.historyRuns[row.mountId]?.stop?.files ?? NO_FILES,
   );
@@ -69,7 +68,8 @@ export const WorktreeRow = ({
     isSettled: isRebasedBranchSettled({ status: status ?? undefined }),
     isRebaseStopped: !row.isFinished && status?.inProgress === 'rebase',
     isBatchSettled,
-    progress,
+    work,
+    run,
     conflictFiles,
   });
   const state = useWorktreeRowState({ sessionId, row, status });

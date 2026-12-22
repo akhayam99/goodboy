@@ -65,13 +65,39 @@ and answers again when the work ends. The product rules live in
 [DESIGN.md](../../../DESIGN.md) → Status & signals; the mechanics are here.
 
 - **Pending is on the control.** The button that started the action takes
-  `isBusy` (`Button`, `GhostActionButton`, `InlineConfirm`, `CardAction`) or
-  `busy` (`IconButton`, `RefreshIconButton`, which takes `isLoading`): the
-  pulsing glyph, `aria-busy`, and disabled against a second submit. A
-  picker that closes on its pick (the reviewer picker) keeps its trigger busy
+  `isBusy` (`Button`, `GhostActionButton`, `CardAction`, `Switch`,
+  `MenuTriggerButton`, `Listbox`, and the confirm button of `InlineConfirm`)
+  or `busy` (`IconButton`, `RefreshIconButton`, which takes `isLoading`).
+  One look for all of them, from `busyStyle.ts`: a 1px `spin-border` ring on
+  the control's own edge, in the info colour on secondary, ghost, quiet and
+  icon controls and in the control's own text colour on filled primary and
+  danger. On a bordered control the ring replaces the border, on a filled one it
+  runs just inside. The control keeps its live fill, text and icon, with no dot, no
+  glow and no layout shift, and an icon button keeps its width. `busyLabel`
+  replaces the label in the normal text colour. A busy control takes
+  `aria-busy` and `aria-disabled`, never `disabled`: focus stays on it, and
+  `busyClickOf` and `busyKeyDownOf` swallow its click, Enter, Space and form submit so the
+  handler cannot run twice. `MenuTriggerButton` is the exception: it only opens a menu and
+  never starts work, so it takes `aria-busy` and the ring, drops `aria-disabled`, and still
+  opens on click, Enter, Space and the arrow keys while the run of its object waits; the
+  menu rows say what is held. A `disabled` menu trigger wins over busy: it
+  stays disabled, grey and unfocusable, with no ring. The ring itself waits 150 ms in the CSS of
+  `spin-border-control`, so a fast local action never flashes it, while
+  `aria-busy` is set and a second press is blocked at once. A control whose busy
+  look already waited the 150 ms in `usePendingMark` carries `BUSY_MARKED`, which
+  skips the CSS wait, so the ring is never held twice. Under reduced motion the ring holds still and the
+  word carries the state. A real `disabled` still means "cannot be pressed
+  now" and keeps the grey look; busy is never drawn as disabled, and it wins
+  when a caller passes both. In a group of controls only the pressed one is
+  busy and its siblings stay `disabled`; `usePressed` holds which one was
+  pressed. A `disabled` that reads a busy fact is never the answer
+  (`busy-controls.test.ts`). A picker
+  that closes on its pick (the reviewer picker) keeps its trigger busy
   and names what it is waiting for in one muted `role="status"` line under
-  the field. A switch is disabled while it saves. Never a spinner, never a
-  toast that says "started" when the control already says it.
+  the field. A confirm in a menu stays open when its action throws, so the
+  error can be read. Never a spinner, never a toast that says "started" when
+  the control already says it. The `busy-controls` scene (with `-light` and
+  `-glass`) shows every primitive idle, busy and disabled side by side.
 - **Success is the new state.** The action refetches exactly the state it
   changed (the mount's request, the worktree status, the resolve rows), so
   the screen shows the result without a reload. A toast adds nothing when the
@@ -110,7 +136,10 @@ and answers again when the work ends. The product rules live in
   surface of the run is mounted and as an unread row when none is left, and
   its success never toasts. A done line may keep a Follow button when the
   toast it replaced navigated. A slow run adds its elapsed seconds to the
-  busy word after three seconds.
+  busy word after three seconds (`busyWordOf`), kept out of the live region
+  (`aria-hidden`, and the region never takes `aria-busy`) so a screen reader
+  says the word once and not every tick, and a run under 150 ms never
+  draws a busy mark (`usePendingMark`).
 
 The registry buttons run through the `action-runs` slice
 (`apps/desktop/src/store/slices/action-runs`): `runAction({ key, actionId,

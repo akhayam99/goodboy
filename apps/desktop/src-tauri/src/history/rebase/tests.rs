@@ -1,6 +1,7 @@
 use super::{rebase_plan, RebasePlan};
-use crate::history::fixtures::{branch, commit, git_ok, init_repo, step, with_remote};
+use crate::history::fixtures::{branch, commit, git_ok, init_repo, slug, step, with_remote};
 use crate::history::predict::predict;
+use crate::history::trial::trial;
 use crate::history::types::{HistoryPlanArgs, HistoryVerb, StepOutcome};
 use std::path::Path;
 
@@ -128,6 +129,40 @@ fn a_rebase_plan_without_a_named_base_rebases_onto_the_develop_branch() {
             .collect::<Vec<_>>(),
         vec![own]
     );
+}
+
+#[test]
+fn a_rebase_plan_of_a_branch_with_no_commits_moves_it_forward_to_the_base() {
+    let root = init_repo("rebase-plan-empty");
+    commit(&root, "policy.txt", "one\n", "base");
+    let work = root.join("wt-empty");
+    git_ok(
+        &root,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "empty",
+            work.to_str().unwrap(),
+            "main",
+        ],
+    );
+    commit(&root, "readme.txt", "hello\n", "main moves on");
+    let upstream = commit(&root, "notes.txt", "notes\n", "main moves on again");
+
+    let plan = rebase_plan(&work, Some("main"), false).unwrap();
+
+    assert!(plan.commits.is_empty());
+    assert_eq!(plan.behind, 2);
+    assert_eq!(plan.merge_base, plan.head);
+    assert_eq!(plan.onto, upstream);
+
+    let args = plan_args_for_rebase(&work, &plan);
+    assert!(predict(&args).unwrap().steps.is_empty());
+    let result = trial(&args, &slug("rebase-empty"), false).unwrap();
+    assert_eq!(result.stop, None);
+    assert_eq!(result.head.as_deref(), Some(upstream.as_str()));
+    assert_eq!(git_ok(&work, &["rev-parse", "HEAD"]), plan.head);
 }
 
 fn plan_args_for_rebase(root: &Path, plan: &RebasePlan) -> HistoryPlanArgs {

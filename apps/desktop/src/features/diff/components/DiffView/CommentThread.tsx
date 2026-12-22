@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Lock, Trash2 } from '@goodboy/ui/icons';
 import {
+  Button,
   Chip,
   ConfirmPopover,
   formatError,
@@ -175,14 +176,15 @@ export const CommentThread = ({ thread, comments, outcome = null }: Props) => {
             </button>
           ) : null}
           {verbs.canResolve ? (
-            <button
-              type="button"
-              className={ACTION_CLASS}
-              disabled={verbs.isBusy}
+            <Button
+              variant="quiet"
+              size="xs"
+              isBusy={verbs.isBusy}
+              busyLabel="Resolving"
               onClick={verbs.resolve}
             >
               Resolve
-            </button>
+            </Button>
           ) : null}
           {verbs.canOpenInComments ? (
             <button type="button" className={ACTION_CLASS} onClick={verbs.openInComments}>

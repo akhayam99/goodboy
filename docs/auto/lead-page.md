@@ -87,8 +87,15 @@ table of runs.
 The ⌘K Lead rows read every Lead of a workspace across its open sessions.
 
 - `listAutoWorkTreesOfWorkspace` (`packages/db/src/queries/auto-work-trees.ts`)
-  returns each tree with its session goal, its primary mount's project and its
-  branches (the primary mount and every mount its current delegations target).
+  returns each tree with its session goal and the branches its run worked on:
+  the Lead's own recorded branch and project (its mount only when it recorded
+  none, so a forgotten worktree keeps its branch) and the branch and project
+  each delegation of any generation recorded in its target, then those of its
+  child agent, then its mount, so a forgotten or moved worktree changes nothing.
+  Each branch is ordered by its own first use. Its
+  `projectId` is the project of the first of them. The tree's
+  `primary_mount_id` is a routing default and is never read, so a later
+  generation keeps the branches of the earlier ones.
 - The `work` slice (`store/slices/work/`) loads each session through
   `readAutoTreeViews`, the view the Lead page reads.
 - `loadWorkLeads({ workspaceId })` keeps only the latest read and drops one for a

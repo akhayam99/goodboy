@@ -120,7 +120,7 @@ export const GoalTab = ({
           <Button variant="ghost" size="sm" onClick={() => setIsEditing(false)}>
             Cancel
           </Button>
-          <Button size="sm" disabled={isSaving} onClick={() => void save()}>
+          <Button size="sm" isBusy={isSaving} onClick={() => void save()}>
             Save
           </Button>
         </div>

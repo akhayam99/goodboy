@@ -154,7 +154,7 @@ describe('useActionControls feedback', () => {
 
     act(() => result.current.trigger({ actionId: REOPEN }));
 
-    expect(result.current.pendingId).toBe(REOPEN);
+    await waitFor(() => expect(result.current.pendingId).toBe(REOPEN));
     await act(async () => gate.resolve());
     await waitFor(() => expect(result.current.pendingId).toBeNull());
   });
@@ -253,7 +253,7 @@ describe('useActionControls feedback', () => {
     });
 
     act(() => result.current.trigger({ actionId: REOPEN }));
-    expect(result.current.pendingId).toBe(REOPEN);
+    await waitFor(() => expect(result.current.pendingId).toBe(REOPEN));
 
     reopenPr.mockImplementationOnce(async () => undefined);
     rerender({ sessionId: SESSION_B.id, scopeKey: SESSION_B.id });
@@ -310,7 +310,7 @@ describe('useActionControls on one shared run per target', () => {
     });
 
     act(() => result.current.header.trigger({ actionId: REOPEN }));
-    expect(result.current.page.pendingId).toBe(REOPEN);
+    await waitFor(() => expect(result.current.page.pendingId).toBe(REOPEN));
     act(() => result.current.page.trigger({ actionId: REOPEN }));
     expect(reopenPr).toHaveBeenCalledTimes(1);
 
@@ -330,7 +330,7 @@ describe('useActionControls on one shared run per target', () => {
     act(() => result.current.second.trigger({ actionId: REOPEN }));
 
     await waitFor(() => expect(result.current.second.outcome?.message).toBe('Reopened #319.'));
-    expect(result.current.first.pendingId).toBe(REOPEN);
+    await waitFor(() => expect(result.current.first.pendingId).toBe(REOPEN));
     expect(result.current.first.outcome).toBeNull();
     await act(async () => gate.resolve());
     await waitFor(() => expect(result.current.first.outcome?.message).toBe('Reopened #318.'));
@@ -364,7 +364,7 @@ describe('useActionControls on one shared run per target', () => {
     act(() => result.current.page.dismissOutcome());
     act(() => result.current.page.dismissFailure());
 
-    expect(result.current.header.pendingId).toBe(REOPEN);
+    await waitFor(() => expect(result.current.header.pendingId).toBe(REOPEN));
     await act(async () => gate.resolve());
     await waitFor(() => expect(result.current.header.outcome?.message).toBe('Reopened #318.'));
   });
@@ -383,7 +383,7 @@ describe('useActionControls on one shared run per target', () => {
       () => useControls({ sessionId: SESSION_A.id, scopeKey: SESSION_A.id }),
       { wrapper: Wrapper },
     );
-    expect(second.result.current.pendingId).toBe(REOPEN);
+    await waitFor(() => expect(second.result.current.pendingId).toBe(REOPEN));
     await act(async () => gate.resolve());
     await waitFor(() => expect(second.result.current.outcome?.message).toBe('Reopened #318.'));
   });
@@ -448,7 +448,7 @@ describe('useActionControls confirm on a shared run', () => {
     act(() => result.current.header.trigger({ actionId: CLOSE }));
     expect(result.current.header.confirming?.id).toBe(CLOSE);
     act(() => result.current.page.trigger({ actionId: CONVERT }));
-    expect(result.current.page.pendingId).toBe(CONVERT);
+    await waitFor(() => expect(result.current.page.pendingId).toBe(CONVERT));
 
     await act(async () => result.current.header.confirm());
     expect(closePr).not.toHaveBeenCalled();

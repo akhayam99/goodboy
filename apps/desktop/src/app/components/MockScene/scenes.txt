@@ -223,6 +223,9 @@ browser-width-phone
 browser-width-tablet
 browser-workspace
 browser-workspace-dark
+busy-controls
+busy-controls-glass
+busy-controls-light
 c01-grid-dots
 c01-grid-groups
 c01-grid-list

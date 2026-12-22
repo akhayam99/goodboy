@@ -15,8 +15,15 @@ type ProjectParams = {
   readonly project: SuggestionProject;
 };
 
-const dirtyCountOf = ({ project }: ProjectParams): number =>
-  project.isClean === false ? Math.max(project.changedCount ?? 1, 1) : 0;
+const dirtyCountOf = ({ project }: ProjectParams): number | null => {
+  if (project.isClean == null) {
+    return null;
+  }
+  return project.isClean ? 0 : Math.max(project.changedCount ?? 1, 1);
+};
+
+const hasNoWorkOfItsOwn = ({ project }: ProjectParams): boolean =>
+  project.aheadOfBase === 0 && project.isClean === true;
 
 const isRebaseConsumed = ({ project }: ProjectParams): boolean => {
   const request = project.rebaseRequest ?? null;
@@ -56,7 +63,10 @@ export const rebaseSuggestionOf = ({
     }
     const isProjectStopped = project.rebaseStop != null;
     const behind = project.mainDistance ?? 0;
-    if (!isProjectStopped && (behind <= 0 || isRebaseConsumed({ project }))) {
+    if (
+      !isProjectStopped &&
+      (behind <= 0 || hasNoWorkOfItsOwn({ project }) || isRebaseConsumed({ project }))
+    ) {
       continue;
     }
     if (targetIds.has(project.id)) {

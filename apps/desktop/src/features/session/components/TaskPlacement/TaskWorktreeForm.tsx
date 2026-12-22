@@ -129,10 +129,12 @@ export const TaskWorktreeForm = ({ sessionId, task, onBack, onDone }: Props) => 
         </Button>
         <Button
           size="sm"
-          disabled={isBusy || (mode === 'existing' && branch.trim() === '')}
+          isBusy={isBusy}
+          busyLabel="Creating"
+          disabled={mode === 'existing' && branch.trim() === ''}
           onClick={() => void create()}
         >
-          {isBusy ? 'Creating…' : 'Create branch'}
+          Create branch
         </Button>
       </FormActions>
     </div>

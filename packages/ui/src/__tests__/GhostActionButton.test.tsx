@@ -16,7 +16,7 @@ describe('GhostActionButton', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it('swaps to the busy label and disables itself while busy', () => {
+  it('swaps to the busy label and rings its edge while busy', () => {
     const onClick = vi.fn();
     render(
       <GhostActionButton
@@ -31,7 +31,9 @@ describe('GhostActionButton', () => {
 
     expect(button.textContent).toBe('Refreshing');
     expect(button.getAttribute('aria-busy')).toBe('true');
-    expect((button as HTMLButtonElement).disabled).toBe(true);
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.classList.contains('spin-border')).toBe(true);
 
     fireEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();

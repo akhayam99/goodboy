@@ -18,7 +18,7 @@ export const GhInstallHelp = ({ isChecking, onCheckAgain }: Props) => (
     title="GitHub's command line tool isn't installed"
     body="Install it, then check again. Or use an existing repository."
     actions={
-      <Button variant="secondary" size="sm" disabled={isChecking} onClick={onCheckAgain}>
+      <Button variant="secondary" size="sm" isBusy={isChecking} onClick={onCheckAgain}>
         Check again
       </Button>
     }

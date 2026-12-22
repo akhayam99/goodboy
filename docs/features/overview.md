@@ -127,6 +127,8 @@ Every tile has the same **⋯** menu as the branch on the **Projects** card, wit
 
 #### Not on a branch and long lists
 
+A Lead sits on every branch row it worked on, and it counts once in the totals. Its own spend and time go on its branch when it worked on one. With several or none they go on the **Not on a branch** line. Rows and that line add up to the session total.
+
 The **Not on a branch** tile holds work that has no branch. It takes its name from its next step, such as the open question. A click on it opens the session Overview, never the Lead's page. It shows only while that work runs or needs you. Its second line never repeats the name.
 
 With many tiles, merged and closed branches fold after the first few, and **Show 4 more** opens the rest of that block. The head of the first block with a merged branch holds one button that removes every merged worktree. A failed removal keeps its reason and offers a retry for what is left.
@@ -149,6 +151,10 @@ Know the moves that unblock the task, such as answering a question, fixing a fai
 A finished branch has two moves in **Next**: **Push**, then **Open pull request**. The pull request opens ready for review with the text Scribe writes. **Edit text** opens the branch's pull request tab to change it first, and **Stop** ends the writing while Scribe is at it. If the text or the pull request fails, the card says why, and **Retry** tries again. The pull request card shows only for a branch that is already pushed.
 
 **Push** and **Open pull request** show **Stop** while they run too. A stopped push leaves the branch as it was or fully pushed, and the card reads the real state afterwards.
+
+**Rebase** on a card for one branch that is known to be clean runs the rebase right there. It reads the folder again first, and a folder it cannot read counts as not clean. The card stays and is busy with the word of the run (**Replaying 3 of 7 · 8s**) until it settles. Several branches, uncommitted files, a folder it cannot read or a stopped rebase open the place where you decide.
+
+A busy button on a card stays busy when you leave the overview and come back, until the work ends. A press that ends in a blink never flashes a busy mark.
 
 Next never merges. You merge on the pull request page when you choose. After the merge, removing the worktree and archiving the session are optional suggestions, and they run only when you click them.
 
@@ -178,7 +184,7 @@ Next never merges. You merge on the pull request page when you choose. After the
 
 #### A stopped rebase
 
-A stopped rebase sits first in Fix, above **Rerun**, and says how many files conflict. A branch that is only behind stays in Update.
+A stopped rebase sits first in Fix, above **Rerun**, and says how many files conflict. A branch that is only behind stays in Update. A branch with no commit of its own and a clean tree gets no rebase suggestion, since it only moves forward.
 
 - Its row says in one sentence what stopped ("2 files conflict with main: MembersPage.tsx and 1 more. Your branch is as it was.").
 - It leads with the verb that fixes it: **Send to Lead** or **Start new Lead**, **Rebase on their commits**, **Retry rebase** or **Fix with an agent**.
@@ -266,6 +272,7 @@ This part is for contributors and agents who change the feature.
 - Height slots: the notices slot animates its height with `HeightMotion` and `SPACE_PX.section`. Needs you and Now share one `HeightMotion` slot (`data-overview-lead` in `CentralColumn`). An answered question and the work after it change one height. The slot takes its new height in the frame its content changes. Two sections never move one after the other. The Activity log opens its own slot once the session has content (`CentralColumn.renders.test.tsx`).
 - `liveGroupsOf` orders the live groups that feed the board and Now.
 - Branch board model: `branchBoardOf` builds one row per branch in any state, plus a row without a branch. It sorts them into Needs you, In progress, Merged, Closed and Not on a branch. `branchFactsFor` feeds `deriveSessionStage` the facts of one branch only, its Leads included, read through the Lead stop model of `autoTreeWordOf` in `boardInputsOf`. `runningByRowIdOf` counts the running agents and Leads of each row. A question on one branch leaves the others alone. `boardRowCellsOf` names a tile with no branch by its next step. `sessionKpisOf` reads the board for the agent time of the facts line and counts Leads, agents and asks by id. Spend comes from `leadSpendByBranchOf`.
+- Lead mounts: `runMountIdsOf` lists the branches a Lead's run used. They are its own, its children's, the worktrees their turns touched and every delegation target. `primaryMountId` is never read. `leadOwnMountIdOf` says where the Lead's own spend and time sit.
 - Empty session: `useIsEmptySession` is the one rule for the start form, and `CentralColumn` places `FolderCard` after the project blocks.
 - Activity page: `OverviewLog` draws the Activity section with `OverviewRecentRows`. **Open activity** and `session.openLog` (`sessionActivity.ts`) open the `activity` lens. `SessionLensPane` draws it as `ActivityPage`, which is `LogPane` in its own `PaneShell` with the search, project filter and **Mark as read** in the head.
 - Activity spine: `useActivitySpine` builds the page from `sessionSpineOf`: runs, lane events, request folds, facts and day rules. `spineViewOf` narrows it by search, project and the agent focus of `useAgentFocus` (kept in `Focus.activityAgent`). `ActivitySpine` maps it onto the `run-spine` pieces of `@goodboy/ui`. `activityMountIdsOf` reads a row's project from `mount_id`. `childQuestionEntriesOf` brings the open question of an Auto child into its Lead run, because the timeline hides Auto children.

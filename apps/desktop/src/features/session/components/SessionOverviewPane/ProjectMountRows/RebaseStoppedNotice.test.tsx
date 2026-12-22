@@ -12,6 +12,7 @@ const { state, worktreeAbortRebase, ensure, rebase } = vi.hoisted(() => ({
     canRebase: false,
     canResume: true,
     isRunning: false,
+    isStarting: false,
     error: null,
     run: vi.fn(async () => undefined),
     resume: vi.fn(async () => undefined),
@@ -65,6 +66,7 @@ const renderNotice = (status: WorktreeStatus | null) =>
 
 beforeEach(() => {
   rebase.isRunning = false;
+  rebase.isStarting = false;
   worktreeAbortRebase.mockClear();
   rebase.resume.mockClear();
   onOpenTerminal.mockClear();
@@ -90,6 +92,16 @@ describe('RebaseStoppedNotice', () => {
     rebase.isRunning = true;
     const running = renderNotice(statusOf());
     expect(running.container.innerHTML).toBe('');
+  });
+
+  it('keeps the notice with a busy button while the agent starts', () => {
+    rebase.isRunning = true;
+    rebase.isStarting = true;
+    renderNotice(statusOf());
+
+    const button = screen.getByRole('button', { name: /Fix with an agent/ });
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(screen.queryByText('Rebase stopped')).not.toBeNull();
   });
 
   it('hands the rebase to an agent on this mount', () => {
@@ -123,5 +135,43 @@ describe('RebaseStoppedNotice', () => {
     await waitFor(() =>
       expect(ensure).toHaveBeenCalledWith(expect.objectContaining({ maxAgeMs: 0 })),
     );
+  });
+
+  it('disables Abort rebase while the agent starts', () => {
+    rebase.isRunning = true;
+    rebase.isStarting = true;
+    renderNotice(statusOf());
+
+    const abort = screen.getByRole('button', { name: 'Abort rebase' });
+    expect(abort.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(abort);
+    expect(screen.queryByRole('dialog', { name: 'Abort the rebase?' })).toBeNull();
+    expect(worktreeAbortRebase).not.toHaveBeenCalled();
+  });
+
+  it('blocks the agent while an abort is in flight', async () => {
+    let finishAbort: () => void = () => undefined;
+    worktreeAbortRebase.mockImplementationOnce(
+      () =>
+        new Promise<undefined>((resolve) => {
+          finishAbort = () => resolve(undefined);
+        }),
+    );
+    renderNotice(statusOf());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abort rebase' }));
+    const dialog = screen.getByRole('dialog', { name: 'Abort the rebase?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Abort rebase' }));
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Fix with an agent' }).hasAttribute('disabled'),
+      ).toBe(true),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Fix with an agent' }));
+    expect(rebase.resume).not.toHaveBeenCalled();
+
+    finishAbort();
+    await waitFor(() => expect(ensure).toHaveBeenCalled());
   });
 });
