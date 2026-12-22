@@ -38,6 +38,7 @@ import { cursorMaxModeMessage, matchCursorMaxModeFailure } from './matchCursorMa
 import { recordTurnSpan } from './recordTurnSpan';
 import { selectResolvedSettings } from '../overrides/selectResolvedSettings';
 import { selectBlockedModels } from '../providers/selectBlockedModels';
+import { selectNoAccessModels } from '../providers/selectNoAccessModels';
 import type { GetFn, SendTurnResult, SetFn, SendTurnInput, TurnLease } from './types';
 import { formatClock } from '../../../shared/utils/time/formatClock';
 import type { TurnContext } from './turnContext';
@@ -199,6 +200,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
             nowMs: Date.now(),
           }),
           hidden: selectBlockedModels({ state: get() }),
+          refused: selectNoAccessModels({ state: get() }),
           cliVersions: Object.fromEntries(
             (get().providers ?? []).flatMap((entry) =>
               entry.version == null ? [] : [[entry.id, entry.version]],

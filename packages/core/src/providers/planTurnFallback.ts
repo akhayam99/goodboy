@@ -31,6 +31,7 @@ type Params = {
   readonly coolingDownProviders?: ReadonlyArray<ProviderId>;
   readonly preferred?: TurnFallbackPlan;
   readonly hidden?: HiddenModels | null;
+  readonly refused?: HiddenModels | null;
   readonly cliVersions?: Partial<Record<ProviderId, string | null>> | null;
   readonly learned?: ReadonlyArray<CliRequirement> | null;
 };
@@ -265,6 +266,7 @@ export const planTurnFallback = ({
   coolingDownProviders,
   preferred,
   hidden: hiddenModels,
+  refused,
   cliVersions,
   learned,
 }: Params): TurnFallbackPlan | null => {
@@ -289,13 +291,16 @@ export const planTurnFallback = ({
       model,
       connectedProviders,
       candidateProviders,
-      gated,
+      gated: mergeHidden({ hidden: refused ?? null, gated }) ?? {},
     });
     if (picked != null && (failure !== 'usage_limit' || picked.provider !== provider)) {
       return picked;
     }
   }
-  const hidden = mergeHidden({ hidden: hiddenModels ?? null, gated });
+  const hidden = mergeHidden({
+    hidden: mergeHidden({ hidden: hiddenModels ?? null, gated: refused ?? {} }),
+    gated,
+  });
   const failed = descriptorFor({ provider, model });
   const failedKey = descriptorKey({ provider, model });
   const tier = failed?.costTier ?? 'mid';

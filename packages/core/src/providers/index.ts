@@ -139,12 +139,15 @@ export {
   isModelHidden,
   legacyHiddenModels,
   parseHiddenModels,
+  parseSeenModels,
   selectableModels,
   visibleCatalog,
   visibleModelCount,
   withModelsVisible,
   type HiddenModels,
 } from './modelVisibility';
+
+export { followCatalogHidden, type FollowedCatalog } from './followCatalogHidden';
 
 export { modelHasEffortAxis } from './modelHasEffortAxis';
 

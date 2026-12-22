@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ProviderId } from '@goodboy/types';
+import { MODEL_CATALOGS } from './catalogs';
 import { planTurnFallback, type TurnFailureKind, type TurnFallbackPlan } from './planTurnFallback';
 
 const CONNECTED: ReadonlyArray<ProviderId> = ['anthropic', 'codex'];
@@ -619,5 +620,51 @@ describe('planTurnFallback, ids that carry combo axes', () => {
     });
 
     expect(plan?.model).not.toBe('gpt-6.1-sol');
+  });
+
+  it('skips a role fallback the account was refused, even on the first attempt', () => {
+    const plan = planTurnFallback({
+      failure: 'model_not_available',
+      provider: 'codex',
+      model: 'gpt-6.2-sol',
+      attempt: 0,
+      wantsThinker: false,
+      connectedProviders: ['codex'],
+      preferred: { provider: 'codex', model: 'gpt-6.1-sol' },
+      refused: { codex: ['gpt-6.1-sol'] },
+    });
+
+    expect(plan?.model).not.toBe('gpt-6.1-sol');
+  });
+
+  it('keeps a role fallback the user only hid from the picker', () => {
+    expect(
+      planTurnFallback({
+        failure: 'model_not_available',
+        provider: 'codex',
+        model: 'gpt-6.2-sol',
+        attempt: 0,
+        wantsThinker: false,
+        connectedProviders: ['codex'],
+        preferred: { provider: 'codex', model: 'gpt-6.1-sol' },
+        hidden: { codex: ['gpt-6.1-sol'] },
+      }),
+    ).toEqual({ provider: 'codex', model: 'gpt-6.1-sol' });
+  });
+
+  it('lands on a cheap model when every costlier sibling is blocked', () => {
+    const catalog = MODEL_CATALOGS.codex;
+    const blocked = catalog.filter((model) => model.tier !== 'cheap').map((model) => model.key);
+    const plan = planTurnFallback({
+      failure: 'model_not_available',
+      provider: 'codex',
+      model: 'gpt-6.2-sol',
+      attempt: 0,
+      wantsThinker: false,
+      connectedProviders: ['codex'],
+      hidden: { codex: blocked },
+    });
+
+    expect(catalog.find((model) => model.key === plan?.model)?.tier).toBe('cheap');
   });
 });
