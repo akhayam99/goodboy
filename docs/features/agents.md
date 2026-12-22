@@ -78,7 +78,7 @@ An agent that you or a restart stopped stays under **Idle** as **Stopped** until
 
 #### On the agent
 
-The role, the task and the mark of the agent's provider share one row with its menu. The menu holds at most five actions: **Rename**, **Send to Lead, read only** (or **Take over from the Lead**, or **Mark finished** on a Lead) and **Delete agent**. **Open in Changes**, **Message this agent**, **Copy name** and **Change model** stay in the right click menu, and the model control stays on the page.
+The role, the task and the mark of the agent's provider share one row with its menu. The menu holds **Rename** and **Delete agent**. Right click lists the same rows. It adds **Open agent**, **Message this agent**, **Stop** and **Change model** when they apply. The other verbs are in the command palette: **Open in Changes**, **Close**, **Reopen**, **Send to Lead, read only**, **Take over from the Lead**, **Mark finished** and **Copy name**. The model control stays on the page.
 
 An agent still named by its role is titled by its brief, and a click on the title opens the full text. A double click on the title renames the agent, a run step or a Lead. A step keeps the new name in that run only. If a save fails, the old name stays and the error shows.
 

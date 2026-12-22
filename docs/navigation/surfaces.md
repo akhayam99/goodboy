@@ -104,7 +104,9 @@ it keeps only its foot ([shell.md](shell.md#the-sidebar-foot)).
    `ShellLeft/columnDoors.ts` reads it. There is no New row: New session is in the
    top bar.
 3. **Pinned** (`PinnedSessions`): the pinned sessions of the workspace, each a
-   `PinnedRow` with its status mark and a readable title. The section is absent while
+   `PinnedRow` with its status mark and a readable title. Right click, Shift+F10 and
+   the menu key on a row open the `session` menu (`useObjectMenuTrigger`); the row has no
+   three dots. Rename from there opens the session and edits in its head. The section is absent while
    nothing is pinned, and past a bounded height it scrolls (`SidebarSection` with
    `scroll="cap"`).
 4. **Sessions** (`OpenSessions`): the sessions of the workspace that are not archived

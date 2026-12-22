@@ -107,6 +107,7 @@ export const SESSION_WORKTREE_ACTIONS: ReadonlyArray<ActionDefinition<SessionFac
     ...VERBS.openInTerminal,
     menuLabel: NAMES.terminal,
     group: 'open',
+    placement: 'palette',
     when: ({ facts }) => !facts.isArchived && worktreesOf({ facts }).length > 0,
     choices: worktreeTerminalChoices,
     run: ({ facts, env, choice }) => {
@@ -126,6 +127,7 @@ export const SESSION_WORKTREE_ACTIONS: ReadonlyArray<ActionDefinition<SessionFac
     id: 'session.copyWorktreePath',
     ...VERBS.copyWorktreePath,
     group: 'copy',
+    placement: 'palette',
     when: ({ facts }) => worktreesOf({ facts }).length > 0,
     choices: worktreeChoices,
     run: ({ facts, env, choice }) => {

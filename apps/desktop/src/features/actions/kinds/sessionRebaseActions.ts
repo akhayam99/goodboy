@@ -11,6 +11,7 @@ export const SESSION_REBASE_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts
     description: ({ facts }) => `${facts.behindMountIds.length} branches behind`,
     icon: GitBranch,
     group: 'act',
+    placement: 'palette',
     when: ({ facts }) =>
       !facts.isArchived &&
       !facts.isRebaseAllRunning &&
@@ -32,6 +33,7 @@ export const SESSION_REBASE_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts
     shortLabel: () => 'Abort',
     icon: Undo2,
     group: 'act',
+    placement: 'palette',
     when: ({ facts }) => facts.rebaseAllRunId !== null && facts.isRebaseAllRunning,
     slot: () => 'inline',
     run: ({ facts, env }) => {
