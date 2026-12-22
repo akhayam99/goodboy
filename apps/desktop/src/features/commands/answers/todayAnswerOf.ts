@@ -3,6 +3,7 @@ import { countNoun } from '../../../shared/utils/countNoun';
 import { formatClock } from '../../../shared/utils/time/formatClock';
 import type { Answer, AnswerTarget } from '../answer';
 import { answerOf } from './answerOf';
+import { isTodayKnownOf } from './isTodayKnownOf';
 
 type Params = {
   readonly state: AppStore;
@@ -30,12 +31,13 @@ const todayRangeOf = ({ now }: DayParams): Day => {
 export const todayAnswerOf = ({ state, now }: Params): Answer => {
   const day = todayRangeOf({ now });
   const shown = state.calendarDay;
-  const isTodayKnown = shown !== null && shown.range.from <= day.from && shown.range.to >= day.to;
-  const events = isTodayKnown
-    ? shown.events
-        .filter((event) => event.start < day.to && event.end > day.from)
-        .sort((a, b) => a.start - b.start)
-    : [];
+  const isTodayKnown = isTodayKnownOf({ state, now });
+  const events =
+    isTodayKnown && shown !== null
+      ? shown.events
+          .filter((event) => event.start < day.to && event.end > day.from)
+          .sort((a, b) => a.start - b.start)
+      : [];
   const due = state.captureEntries.filter(
     (entry) => entry.doneAt === null && entry.dueAt !== null && entry.dueAt < day.to,
   );

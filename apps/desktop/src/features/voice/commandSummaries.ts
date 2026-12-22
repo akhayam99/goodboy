@@ -221,7 +221,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'ask.myTasks': 'Answer: which open tasks are assigned to the user.',
   'ask.needsMe': 'Answer: what is waiting on the user right now.',
   'ask.status': 'Answer: what is the status of a named thing such as an issue, branch or session.',
-  'ask.prChecks': 'Answer: whether the checks of the pull request are passing.',
+  'ask.prChecks': 'Answer: the open pull requests and whether their checks are passing.',
   'ask.running': 'Answer: which agents and runs are running now.',
   'ask.today': 'Answer: what is on the schedule today.',
   'ask.budget': 'Answer: how much was spent and how much budget is left.',

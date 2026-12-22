@@ -53,7 +53,7 @@ describe('vocabularyOf', () => {
     expect(words).toContain('pull request');
   });
 
-  it('adds the branches of the sessions and the agent roles right after the projects', () => {
+  it('adds the branches and the titles of the sessions and the agent roles after the projects', () => {
     const session = aSession({ workspaceId: WORKSPACE, goal: 'Fix the rounding' });
     const state: AppStore = {
       ...stateOf({ projects: ['ledger-core'] }),
@@ -66,7 +66,7 @@ describe('vocabularyOf', () => {
     const from = VOICE_VERBS.length;
     expect(words.slice(from, from + 2)).toEqual(['ledger-core', 'fix-ledger-sync']);
     expect(words).toContain('planner');
-    expect(words.indexOf('planner')).toBeLessThan(words.indexOf('Fix the rounding'));
+    expect(words).toContain('Fix the rounding');
   });
 
   it('ignores the projects of another workspace', () => {

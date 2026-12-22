@@ -355,6 +355,10 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
   },
   { id: 'ask-11', said: 'cosa mi aspetta', commandId: 'ask.needsMe' },
   { id: 'ask-12', said: 'is the open PR green', commandId: 'ask.prChecks' },
+  { id: 'ask-13', said: 'which pull requests are open', commandId: 'ask.prChecks' },
+  { id: 'ask-14', said: 'quali pull request sono aperte', commandId: 'ask.prChecks' },
+  { id: 'ask-15', said: 'list my open pull requests', commandId: 'ask.prChecks' },
+  { id: 'ask-16', said: 'the open pull requests', commandId: 'ask.prChecks' },
   {
     id: 'con-01',
     said: 'controlla di nuovo il provider codex',

@@ -2767,6 +2767,19 @@
       "why": "adds Reviews for you 1 (P2); P1 is mine, not a review"
     },
     {
+      "id": "ask-18",
+      "lang": "en",
+      "on": "board",
+      "said": "which pull requests are open",
+      "plan": [
+        {
+          "cmd": "ask.prChecks",
+          "args": {}
+        }
+      ],
+      "why": "a list of pull requests, not the status of one thing"
+    },
+    {
       "id": "ask-neg-01",
       "lang": "en",
       "on": "board",
