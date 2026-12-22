@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { DURATION_BASE_MS } from '../../motionTimings';
 import { prefersReducedMotion } from '../../prefersReducedMotion';
-import type { DropRoom } from '../dropRoomOf';
+import type { DropRoom } from '../DropRoom';
 import { dropRoomRest } from '../dropRoomRest';
 import { dropRoomStyleOf, type DropRoomStyle } from '../dropRoomStyleOf';
 
@@ -14,6 +14,7 @@ type Params = {
   readonly find: (params: FindParams) => HTMLElement | null;
   readonly isInstantRelease: boolean;
   readonly isHandedOff: boolean;
+  readonly isSizeGridOwned?: boolean;
 };
 
 type Entry = {
@@ -29,6 +30,7 @@ type PutBackParams = {
   readonly entry: Entry;
   readonly isInstant: boolean;
   readonly isHandedOff: boolean;
+  readonly isSizeGridOwned: boolean;
 };
 
 type SamePxParams = {
@@ -42,8 +44,14 @@ const isSamePx = ({ stored, applied }: SamePxParams): boolean =>
   stored === applied ||
   Math.abs(Number.parseFloat(stored) - Number.parseFloat(applied)) < ROUNDING_PX;
 
-const putBack = ({ element, entry, isInstant, isHandedOff }: PutBackParams): void => {
-  const applied = isHandedOff ? null : entry.applied;
+const putBack = ({
+  element,
+  entry,
+  isInstant,
+  isHandedOff,
+  isSizeGridOwned,
+}: PutBackParams): void => {
+  const applied = isHandedOff && !isSizeGridOwned ? null : entry.applied;
   element.style.transform = entry.transform;
   if (applied !== null && isSamePx({ stored: element.style.width, applied: applied.width })) {
     element.style.width = entry.width;
@@ -60,10 +68,16 @@ const putBack = ({ element, entry, isInstant, isHandedOff }: PutBackParams): voi
   }, DURATION_BASE_MS);
 };
 
-export const useDropMakeRoom = ({ rooms, find, isInstantRelease, isHandedOff }: Params): void => {
+export const useDropMakeRoom = ({
+  rooms,
+  find,
+  isInstantRelease,
+  isHandedOff,
+  isSizeGridOwned = false,
+}: Params): void => {
   const entries = useRef(new Map<HTMLElement, Entry>());
-  const latest = useRef({ isInstantRelease, isHandedOff });
-  latest.current = { isInstantRelease, isHandedOff };
+  const latest = useRef({ isInstantRelease, isHandedOff, isSizeGridOwned });
+  latest.current = { isInstantRelease, isHandedOff, isSizeGridOwned };
 
   useEffect(() => {
     const kept = entries.current;
@@ -81,6 +95,7 @@ export const useDropMakeRoom = ({ rooms, find, isInstantRelease, isHandedOff }: 
           entry,
           isInstant: latest.current.isInstantRelease,
           isHandedOff: latest.current.isHandedOff,
+          isSizeGridOwned: latest.current.isSizeGridOwned,
         });
         kept.delete(element);
         dropRoomRest.release({ element });
@@ -123,6 +138,7 @@ export const useDropMakeRoom = ({ rooms, find, isInstantRelease, isHandedOff }: 
           entry,
           isInstant: latest.current.isInstantRelease,
           isHandedOff: latest.current.isHandedOff,
+          isSizeGridOwned: latest.current.isSizeGridOwned,
         });
         dropRoomRest.release({ element });
       });

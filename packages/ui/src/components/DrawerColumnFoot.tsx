@@ -36,7 +36,7 @@ export const DrawerColumnFoot = ({
           coveringKey={coveringBottom}
         />
       )}
-      {moves.drag.liftedKey === null ? null : <DockDropGhost store={moves.drag.store} />}
+      <DockDropGhost store={moves.drag.store} />
     </>
   );
 };

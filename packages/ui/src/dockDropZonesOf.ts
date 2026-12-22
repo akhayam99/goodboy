@@ -3,7 +3,7 @@ import { dockGroupLeadOf } from './dockGroupLeadOf';
 import { dockLayoutAfterMove, type DockLayout } from './dockLayoutAfterMove';
 import type { DockMoveTarget, DockMoveUnit } from './dockMoveTarget';
 import { dockRectWithin } from './dockRectWithin';
-import type { DropRoom } from './dropRoom/dropRoomOf';
+import type { DropRoom } from './dropRoom/DropRoom';
 
 export type DockRect = {
   readonly x: number;

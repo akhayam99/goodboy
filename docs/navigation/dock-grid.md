@@ -76,7 +76,7 @@ whether the column is its own); a width is saved under the panel's key in `drawe
   it tears, and the right and bottom edges of the cell it leaves split a new panel beside or under that
   cell; over another strip it joins. The landing is the rect the dock solves for the new panel
   (`terminalSplitLayoutOf`, the same layout the split writes, measured by `dockLandingProbe`), and
-  after 80 ms the panels it covers make room (`useDockPaneRoom`). An edge whose panel would not fit,
+  after 80 ms the panels move to the places the new layout gives them (`useDockPaneRoom` over the places that `dockLandingProbe` returns). An edge whose panel would not fit,
   a fourth panel, or the only shell of a panel is not offered. The chip at the pointer says the result
   (`@goodboy/ui/drop-marks`). Shift+Enter lifts a tab, the arrows choose a target, Enter drops, Esc
   cancels. The shell menu and the palette split too (`Split shell right`, `Split shell down`). Every
@@ -188,11 +188,8 @@ none: its tabs are the head's.
      in the head (a button, a field, or anything marked `data-dock-control` such as a whole
      browser tab chip), or in a layer it portals out (a menu, the address suggestions),
      never starts one.
-  2. While dragging, `DockDropGhost` draws one landing at the exact rect of the result (`dockGhostOf`, laid by `shellFrameOf`: the dock stays on its right edge, so a layout with more or fewer columns moves every pane, and one row line is shared by every stack, `dockRowsOf`), a
-     thin edge bar for every other live place (one bar per landing: two targets with the same
-     result share one bar), and makes room: the panes
-     the landing overlaps move and shrink aside through `useDockPaneRoom` (`dockRoomsOf` over the places of `dockGhostOf`, else `dropRoomOf`, over the pane
-     rects taken at the lift and again after a resize, always measured with the preview styles lifted (`dropMeasuredAtRest`), applied by `useDropMakeRoom`; a tab join moves nothing), and are put back on Esc or when the pointer moves off. No menu, the page
+  2. While dragging, the layout is the preview: after 80 ms of intent every frame in view sits at the rect the drop will give it (`dockGhostOf`, laid by `shellFrameOf`: the dock stays on its right edge, so a layout with more or fewer columns moves every pane, and one row line is shared by every stack, `dockRowsOf`). `useDockLiveRooms` moves the dock panes (`dockRoomsOf` over the places of `dockGhostOf`, the lifted panel included, at full opacity with the armed border, `data-dock-landed`), the page and the session cells when the dock span changes (`dockLiveFramesOf`: the dock solves the next layout, `dockFrameProbe`, and the stage lays its tree at the new width, `frames` of `PaneDropTarget`), over rects taken at the lift and again after a resize, always measured with the preview styles lifted (`dropMeasuredAtRest`), applied by `useDropMakeRoom`; a tab join moves nothing. The landing outline stays only where the lifted panel has no body of its own in the dock (a rail button, a card, a tab torn from a cell), the chip sentence only for a join, a swap, a stage target and a refusal. A thin edge bar shows every other live place (one bar per landing: two targets with the same
+     result share one bar). Everything is put back on Esc or when the pointer moves off, in one motion. No menu, the page
      is not dimmed. The pointer decides the
      target (`dockZoneAt`, the highest layer wins). Every panel has the same five zones as a
      session on the stage: four edge bands that split on that side (a quarter of the side, 56 to 160 px,
@@ -221,8 +218,11 @@ none: its tabs are the head's.
      drop or Esc. The frames take the preview rects and the bodies wait, so a Terminal sends no resize
      and a page does not rewrap while the frames move; the release frees every body at once. A handle
      drag pins nothing and a Terminal keeps fitting every frame there.
-  4. Esc cancels through the escape stack and puts everything back; pointer up drops through
-     `moveDockPanel`, and ⌘Z undoes the move (`app.undo`, silent, no toast). So do a lost
+  4. Esc cancels through the escape stack and puts everything back. Pointer up drops through
+     `moveDockPanel` and keeps the preview until the write lands (`isDropping`), then hands the frames
+     to the committed layout with no frame of the old one (`isHandedOff` in `dockDragStore`; the
+     aside does not animate its width while a drag is held). A refused or failed write returns every
+     frame in one motion and says "did not move". ⌘Z undoes the move (`app.undo`, silent, no toast). So do a lost
      pointer capture, a blur, a hidden window, a right click, a second pointer and a release
      outside the window (`onDragCancel`, `dragPointIsOutside`), and nothing is written. A resize
      or a layout change freezes the zones again; a panel that closed mid-drag ends the drag with
@@ -231,8 +231,8 @@ none: its tabs are the head's.
   up to two cells side by side (`DOCK_BOTTOM_CAP`). Dragging a tab to the page's foot shows the final
   layout under the pointer: the empty foot shows the region's landing slot, a region with one cell
   shows two halves (before or after it), and a full region swaps with the cell under the pointer
-  (`dockFootZonesOf`). The landing is the opened cell itself (`DockBottom` draws it, the drop ghost
-  draws no second outline) and both take their height from `dockFootHeightOf`, so they match in
+  (`dockFootZonesOf`). The landing is the opened cell itself (`DockBottom` draws it as an empty frame,
+  the drop ghost draws no second outline) and both take their height from `dockFootHeightOf`, so they match in
   every frame. The pointer chip says "Under the whole page" (`dockStatusOf`). The region opens
   in 120 ms (`duration-quick`) and the cells slide to make room. With two or more cells on the
   stage the foot band is a 32 px strip at the bottom of the page, so it leaves the cells' own feet

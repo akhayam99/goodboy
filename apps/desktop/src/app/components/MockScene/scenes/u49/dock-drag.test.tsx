@@ -95,4 +95,19 @@ describe('the dock drag scenes', () => {
     );
     await waitFor(() => expectOneHead({ shown: 'Browser' }));
   });
+
+  it('shows the armed frame of the moved panel in a live scene', async () => {
+    const Scene = U49_DOCK_DRAG_SCENES['dock-pair-live'];
+    if (Scene === undefined) {
+      throw new Error('the live pair scene is registered');
+    }
+    const { container } = render(<Scene />);
+
+    await waitFor(() =>
+      expect(
+        container.querySelector('[data-dock-pane="terminal"][data-dock-landed]'),
+      ).not.toBeNull(),
+    );
+    expect(container.querySelectorAll('[data-dock-landed]')).toHaveLength(1);
+  });
 });

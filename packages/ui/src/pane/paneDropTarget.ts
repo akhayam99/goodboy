@@ -20,6 +20,10 @@ type ElementParams = {
   readonly id: string;
 };
 
+type FramesParams = {
+  readonly width: number;
+};
+
 type SubscribeParams = {
   readonly listener: () => void;
 };
@@ -29,6 +33,7 @@ export type PaneDropTarget = {
   readonly stage: () => PaneRect | null;
   readonly judge: (params: PaneDropRequest) => PaneJudgement;
   readonly landing: (params: PaneDropRequest) => ReadonlyArray<PaneLanding> | null;
+  readonly frames?: (params: FramesParams) => ReadonlyArray<PaneLanding> | null;
   readonly element: (params: ElementParams) => HTMLElement | null;
   readonly isKnown?: (params: ElementParams) => boolean;
   readonly subscribe?: (params: SubscribeParams) => () => void;
