@@ -122,9 +122,9 @@ the anthropic catalog is `providers/claude/catalog.ts`.
   catalog when a saved pick can move to Big Pickle through `parseLegacyId`: the
   three that left in December 2026 (Nemotron 3 Ultra, Ling 3.0 Flash Fin, Muse
   Spark 1.3) did. Flint 1.1, Muse Ember 1.1 and SubQ Savant 1.4 were added from
-  `opencode models`. Three more ids it lists (`hy4-flash-free`, `iceman-free`,
-  `nemotron-3.5-super-vl-free`) stay out until `opencode models --verbose` has
-  been read for their windows and variants
+  `opencode models`. Hy4 Flash, Iceman and Nemotron 3.5 Super VL were added from
+  `opencode models --verbose`, which prints each window and variant. `none` is
+  not an effort level here, so Hy4 Flash lists High only and Iceman none
 - Sonnet 4.5 left the OpenRouter list when Anthropic retired it. A saved pick of
   it moves to Sonnet 5.5
 
@@ -177,8 +177,10 @@ pick of them, by key or by cli id, to Fable 5.1, Gemini 4 Hydrogen and `auto`.
 Haiku 4.5 stays as a `legacy` model because only annual individual plans have it.
 The eleven ids the supported models page lists and no CLI source has named yet
 stay out until `copilot help config` prints them. A
-`minCliVersion` is the changelog release that added the model, and a model whose
-first release the changelog does not name stays out (Grok 4.6 and 4.7).
+`minCliVersion` is the changelog release that added the model. A model that
+`copilot help config` prints and the changelog does not date takes the version
+of the CLI that printed it, so Grok 4.7 is gated on 1.0.105 and a Grok 4.6 row
+still waits for a source.
 
 ## Prices
 

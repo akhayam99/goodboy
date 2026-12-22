@@ -115,6 +115,24 @@ describe('catalog retirements of December 2026', () => {
     );
   });
 
+  it('carries the three free opencode rows read from opencode models --verbose', () => {
+    const rowOf = (cliId: string) => OPENCODE_CATALOG.find((model) => model.cliId === cliId);
+    expect(rowOf('opencode/hy4-flash-free')).toMatchObject({
+      contextWindow: 1_048_576,
+      efforts: ['high'],
+    });
+    expect(rowOf('opencode/iceman-free')).toMatchObject({ contextWindow: 262_144, efforts: [] });
+    expect(rowOf('opencode/nemotron-3.5-super-vl-free')).toMatchObject({
+      contextWindow: 1_048_576,
+      efforts: ['minimal', 'low', 'medium', 'high', 'xhigh'],
+    });
+  });
+
+  it('carries Copilot Grok 4.7, read from copilot help config on CLI 1.0.105', () => {
+    const grok = MODEL_CATALOGS.copilot.find((model) => model.key === 'grok-4.7');
+    expect(grok?.minCliVersion).toBe('1.0.105');
+  });
+
   it('gates Opus 5.6 and Sonnet 5.6 on Claude Code 2.1.354 and keeps Opus 5.5 the turn default', () => {
     for (const key of ['opus-5.6', 'sonnet-5.6']) {
       const model = MODEL_CATALOGS.anthropic.find((candidate) => candidate.key === key);

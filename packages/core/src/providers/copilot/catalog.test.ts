@@ -31,6 +31,7 @@ describe('COPILOT_CATALOG', () => {
         'gpt-6.2-astra',
         'gpt-6.2-sol',
         'grok-4.5',
+        'grok-4.7',
       ].sort(),
     );
   });
