@@ -8,12 +8,15 @@ use goodboy_speak::model::{Voiced, TEMPERATURE};
 use goodboy_speak::protocol::{DoneReason, SAMPLE_RATE};
 use goodboy_speak::server::Paths;
 use goodboy_speak::speak::{speak, speak_as_written};
+use goodboy_speak::text::split::split;
+use goodboy_speak::text::spoken::spoken;
 use goodboy_speak::threads::{limit_threads, THREADS};
 
 const USAGE: &str = "usage: measure_speak <model.safetensors> <tokenizer.json> <voice.safetensors> <lines.json> [threads=N] [temperature=T] [seed=N] [reference=DIR] [out=DIR] [as_written=1]";
 const MIN_CORRELATION: f64 = 0.98;
 
 struct Line {
+    parts: Vec<String>,
     samples: Vec<f32>,
     first_secs: f64,
     made_secs: f64,
@@ -29,6 +32,25 @@ fn resident_megabytes() -> f64 {
         .and_then(|output| String::from_utf8(output.stdout).ok())
         .and_then(|text| text.trim().parse::<f64>().ok())
         .map_or(0.0, |kilobytes| kilobytes / 1024.0)
+}
+
+#[cfg(unix)]
+fn peak_megabytes() -> f64 {
+    let mut usage = std::mem::MaybeUninit::<libc::rusage>::zeroed();
+    let is_read = unsafe { libc::getrusage(libc::RUSAGE_SELF, usage.as_mut_ptr()) } == 0;
+    if !is_read {
+        return 0.0;
+    }
+    let peak = unsafe { usage.assume_init() }.ru_maxrss as f64;
+    match cfg!(target_os = "macos") {
+        true => peak / 1_048_576.0,
+        false => peak / 1024.0,
+    }
+}
+
+#[cfg(not(unix))]
+fn peak_megabytes() -> f64 {
+    0.0
 }
 
 fn number_at(bytes: &[u8], at: usize, width: usize) -> usize {
@@ -122,6 +144,11 @@ fn say(engine: &Voiced, text: &str, is_as_written: bool) -> Result<Line, String>
     let mut samples = Vec::new();
     let mut times = Vec::new();
     let should_stop = AtomicBool::new(false);
+    let said = match is_as_written {
+        true => text.to_string(),
+        false => spoken(text),
+    };
+    let parts = split(engine, &said)?;
     let mut sink = |_: u32, piece: &[f32]| {
         times.push(started.elapsed().as_secs_f64());
         samples.extend_from_slice(piece);
@@ -133,6 +160,7 @@ fn say(engine: &Voiced, text: &str, is_as_written: bool) -> Result<Line, String>
     }
     .map_err(|error| format!("{error:?}"))?;
     Ok(Line {
+        parts,
         samples,
         first_secs: times.first().copied().unwrap_or(0.0),
         made_secs: started.elapsed().as_secs_f64(),
@@ -194,8 +222,10 @@ fn run() -> Result<bool, String> {
         slowest_first = slowest_first.max(line.first_secs);
         longest_gap = longest_gap.max(line.longest_gap_secs);
         print!(
-            "{index:02} {:?} {seconds:.2} s, first sound {:.3} s",
-            line.reason, line.first_secs
+            "{index:02} {:?} {seconds:.2} s in {} parts, first sound {:.3} s",
+            line.reason,
+            line.parts.len(),
+            line.first_secs
         );
         if let Some(reference) = &reference {
             let theirs = read_wav(&reference.join(format!("{index:02}.wav")))?;
@@ -209,6 +239,9 @@ fn run() -> Result<bool, String> {
             );
         }
         println!();
+        for part in &line.parts {
+            println!("   {part}");
+        }
         if let Some(out) = &out {
             write_wav(&out.join(format!("{index:02}.wav")), &line.samples)?;
         }
@@ -224,8 +257,9 @@ fn run() -> Result<bool, String> {
         spoken_secs / made_secs.max(f64::MIN_POSITIVE)
     );
     println!(
-        "memory after load {loaded_megabytes:.0} MB, after speaking {:.0} MB",
-        resident_megabytes()
+        "memory after load {loaded_megabytes:.0} MB, after speaking {:.0} MB, peak {:.0} MB",
+        resident_megabytes(),
+        peak_megabytes()
     );
     let verdict = match is_same {
         true => "PASS",

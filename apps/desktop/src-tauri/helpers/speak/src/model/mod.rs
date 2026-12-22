@@ -48,8 +48,8 @@ pub struct Line {
     random: StdRng,
 }
 
-fn bad_model(error: impl std::fmt::Display) -> Failure {
-    Failure::new(FailureReason::BadModel, &error.to_string())
+fn bad_model(file: &str, error: impl std::fmt::Display) -> Failure {
+    Failure::new(FailureReason::BadModel, &format!("{file}: {error}"))
 }
 
 fn told(error: candle_core::Error) -> String {
@@ -58,24 +58,32 @@ fn told(error: candle_core::Error) -> String {
 
 impl Voiced {
     pub fn load(paths: &Paths, temperature: f32, seed: Option<u64>) -> Result<Self, Failure> {
-        let tokenizer = Tokenizer::from_file(Path::new(&paths.tokenizer)).map_err(bad_model)?;
+        let tokenizer = Tokenizer::from_file(Path::new(&paths.tokenizer))
+            .map_err(|error| bad_model("tokenizer", error))?;
         if tokenizer.get_vocab_size(true) != VOCABULARY {
-            return Err(bad_model("the tokenizer has an unexpected size"));
+            return Err(bad_model("tokenizer", "an unexpected size"));
         }
-        let weights = Weights::open(Path::new(&paths.model)).map_err(bad_model)?;
+        let weights =
+            Weights::open(Path::new(&paths.model)).map_err(|error| bad_model("model", error))?;
         let seeds = match seed {
             Some(seed) => StdRng::seed_from_u64(seed),
             None => StdRng::from_os_rng(),
         };
         Ok(Self {
             tokenizer,
-            lm: Lm::load(&weights).map_err(bad_model)?,
-            flow: Flow::load(&weights).map_err(bad_model)?,
-            codec: Codec::load(&weights).map_err(bad_model)?,
-            voice: Voice::load(Path::new(&paths.voice)).map_err(bad_model)?,
-            mean: weights.tensor("flow_lm.emb_mean").map_err(bad_model)?,
-            spread: weights.tensor("flow_lm.emb_std").map_err(bad_model)?,
-            noise: Normal::new(0.0, temperature.sqrt()).map_err(bad_model)?,
+            lm: Lm::load(&weights).map_err(|error| bad_model("model", error))?,
+            flow: Flow::load(&weights).map_err(|error| bad_model("model", error))?,
+            codec: Codec::load(&weights).map_err(|error| bad_model("model", error))?,
+            voice: Voice::load(Path::new(&paths.voice))
+                .map_err(|error| bad_model("voice", error))?,
+            mean: weights
+                .tensor("flow_lm.emb_mean")
+                .map_err(|error| bad_model("model", error))?,
+            spread: weights
+                .tensor("flow_lm.emb_std")
+                .map_err(|error| bad_model("model", error))?,
+            noise: Normal::new(0.0, temperature.sqrt())
+                .map_err(|error| bad_model("temperature", error))?,
             seeds: Mutex::new(seeds),
         })
     }

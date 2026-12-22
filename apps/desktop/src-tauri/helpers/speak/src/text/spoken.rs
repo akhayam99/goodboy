@@ -44,6 +44,14 @@ static SPELLED: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
         .collect()
 });
 
+fn without_marks(text: &str) -> String {
+    let text = LINK.replace_all(text, "$1");
+    let text = POINTED.replace_all(&text, "$1");
+    let text = STRONG.replace_all(&text, "");
+    let text = UNDERLINE_OPEN.replace_all(&text, "$1$2");
+    UNDERLINE_CLOSE.replace_all(&text, "$1$2").into_owned()
+}
+
 fn without_blocks(text: &str) -> String {
     let mut lines = Vec::new();
     let mut is_code = false;
@@ -59,25 +67,28 @@ fn without_blocks(text: &str) -> String {
         let heading = HEADING.replace(&line, "");
         let item = ITEM.replace(&heading, "");
         let is_own_sentence = heading.len() != line.len() || item.len() != heading.len();
-        let line = item.trim();
+        let line = without_marks(&item);
+        let line = line.trim();
         if line.is_empty() {
             continue;
         }
-        let has_ending = line.ends_with(LINE_ENDINGS);
-        match is_own_sentence && !has_ending {
-            true => lines.push(format!("{line}.")),
-            false => lines.push(line.to_string()),
+        if !is_own_sentence {
+            lines.push(line.to_string());
+            continue;
         }
+        let mut letters = line.chars();
+        let first: String = letters
+            .next()
+            .into_iter()
+            .flat_map(char::to_uppercase)
+            .collect();
+        let ending = match line.ends_with(LINE_ENDINGS) {
+            true => "",
+            false => ".",
+        };
+        lines.push(format!("{first}{}{ending}", letters.as_str()));
     }
     lines.join(" ")
-}
-
-fn without_marks(text: &str) -> String {
-    let text = LINK.replace_all(text, "$1");
-    let text = POINTED.replace_all(&text, "$1");
-    let text = STRONG.replace_all(&text, "");
-    let text = UNDERLINE_OPEN.replace_all(&text, "$1$2");
-    UNDERLINE_CLOSE.replace_all(&text, "$1$2").into_owned()
 }
 
 fn with_its_tail(found: &str, speak: impl Fn(&str) -> String) -> String {
@@ -129,7 +140,7 @@ fn undashed(found: &Captures) -> String {
 }
 
 pub fn spoken(text: &str) -> String {
-    let text = without_marks(&without_blocks(text));
+    let text = without_blocks(text);
     let text = ADDRESS.replace_all(&text, |found: &Captures| with_its_tail(&found[0], host_of));
     let text = SLASHED.replace_all(&text, |found: &Captures| with_its_tail(&found[0], name_of));
     let text = spelled(&text);
@@ -245,7 +256,7 @@ mod tests {
             "## Cosa ho fatto\n\n- il rebase\n- [x] i test\n1. il push.\n\n> Nota: tutto verde";
         assert_eq!(
             spoken(text),
-            "Cosa ho fatto. il rebase. i test. il push. Nota: tutto verde"
+            "Cosa ho fatto. Il rebase. I test. Il push. Nota: tutto verde"
         );
     }
 

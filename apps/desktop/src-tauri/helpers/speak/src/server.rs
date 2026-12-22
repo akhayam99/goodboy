@@ -184,7 +184,6 @@ fn work<E: Engine, W: Write + Send>(
     for job in jobs {
         match job {
             Job::Load { id, paths } => {
-                engine = None;
                 let response = match load(&paths) {
                     Ok(loaded) => {
                         engine = Some(loaded);
@@ -453,6 +452,23 @@ mod tests {
         ));
         helper.ask(Request::Ping { id: 2 });
         assert_eq!(helper.next(), Response::Pong { id: 2 });
+        assert!(helper.end().is_ok());
+    }
+
+    #[test]
+    fn a_load_that_fails_keeps_the_voice_that_was_loaded() {
+        let mut helper = Helper::start(&[30]);
+        helper.load();
+        helper.ask(Request::Load {
+            id: 5,
+            model_path: "missing".to_string(),
+            tokenizer_path: "tokenizer".to_string(),
+            voice_path: "voice".to_string(),
+        });
+        assert!(matches!(helper.next(), Response::Failed { id: 5, .. }));
+        helper.say(6);
+        helper.step(34);
+        helper.audio(6, 0);
         assert!(helper.end().is_ok());
     }
 

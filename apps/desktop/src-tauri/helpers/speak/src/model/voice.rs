@@ -1,9 +1,10 @@
 use std::path::Path;
 
-use candle_core::{DType, Device, IndexOp, Result, Tensor};
+use candle_core::{IndexOp, Result, Tensor};
 
 use super::attention::HEAD_WIDTH;
 use super::lm::{HEADS, LAYERS};
+use super::weights::Weights;
 
 pub struct Voice {
     keys: Vec<Tensor>,
@@ -11,26 +12,17 @@ pub struct Voice {
     known: usize,
 }
 
-fn first_number(tensor: &Tensor) -> Result<i64> {
-    Ok(tensor.flatten_all()?.to_vec1::<i64>()?[0])
-}
-
 impl Voice {
     pub fn load(path: &Path) -> Result<Self> {
-        let tensors = candle_core::safetensors::load(path, &Device::Cpu)?;
-        let named = |name: String| {
-            tensors
-                .get(&name)
-                .ok_or_else(|| candle_core::Error::Msg(format!("the voice has no {name}")))
-        };
+        let file = Weights::open(path)?;
         let mut keys = Vec::with_capacity(LAYERS);
         let mut values = Vec::with_capacity(LAYERS);
         let mut known = 0;
         for layer in 0..LAYERS {
             let name = format!("transformer.layers.{layer}.self_attn");
-            let cache = named(format!("{name}/cache"))?.to_dtype(DType::F32)?;
-            let offset = first_number(named(format!("{name}/offset"))?)?;
-            let pad = first_number(named(format!("{name}/pad"))?)?;
+            let cache = file.tensor(&format!("{name}/cache"))?;
+            let offset = file.number(&format!("{name}/offset"))?;
+            let pad = file.number(&format!("{name}/pad"))?;
             let (pair, batch, room, heads, width) = cache.dims5()?;
             let is_shaped = pair == 2 && batch == 1 && heads == HEADS && width == HEAD_WIDTH;
             let is_filled = offset > 0 && offset as usize <= room && pad == 0;

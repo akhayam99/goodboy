@@ -10,7 +10,7 @@ pub struct Dense {
     halves: Vec<u16>,
 }
 
-fn widen(half: u16) -> f32 {
+pub fn widen(half: u16) -> f32 {
     f32::from_bits(u32::from(half) << 16)
 }
 

@@ -520,11 +520,11 @@ version = "0.1.0"
 dependencies = [
  "candle-core",
  "candle-nn",
+ "libc",
  "rand",
  "rand_distr",
  "rayon",
  "regex",
- "safetensors",
  "serde",
  "serde_json",
  "tokenizers",
