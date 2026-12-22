@@ -206,7 +206,7 @@ export const reattachLiveTurn = async ({ set, get, runId, cursor }: Params): Pro
       tauriDatabase,
       runId,
       wasCancelled
-        ? { kind: 'failed', finishedAt: now(), error: 'cancelled by user' }
+        ? { kind: 'cancelled', finishedAt: now() }
         : { kind: 'succeeded', finishedAt: now() },
     ).catch(() => undefined);
     if (wasCancelled) {

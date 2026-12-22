@@ -99,6 +99,7 @@ export type TurnEvent =
       runId: ProviderRunId;
       message: string;
       retryable?: boolean;
+      mountId?: string;
       at: IsoDateTime;
     }
   | {

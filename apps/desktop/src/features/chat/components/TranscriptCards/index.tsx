@@ -152,6 +152,7 @@ const TranscriptCardImpl = ({
           sessionId={sessionId}
           agentId={agentId}
           failedToolUseId={item.failedToolUseId ?? null}
+          mountId={item.mountId ?? null}
           turn={turn}
           onRetry={
             item.retryable === true && errorRunId != null && onRetryRun != null

@@ -13,6 +13,7 @@ import { runTurn } from '../../../features/chat/turn';
 import { cursorMaxModeAdvisory } from '../../../shared/lib/cursorMaxModeAdvisory';
 import { applyAgentTurnState } from '../sessions/sessionMutators';
 import { toRelPath } from './turnHelpers';
+import { recordRenderLoop } from './ownFailure/recordRenderLoop';
 import { selectWritableMounts } from '../project-mounts/selectors';
 import { attachmentReadRoots } from './attachments/attachmentReadRoots';
 import { buildTurnReadRoots } from './turnWritableRoots';
@@ -44,6 +45,10 @@ type Params = Readonly<{
   get: GetFn;
   ctx: TurnContext;
   onSpawned: () => void;
+}>;
+
+type ApplyEventParams = Readonly<{
+  rawEvent: TurnEvent;
 }>;
 
 export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
@@ -124,6 +129,150 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
   });
   const childGuard = ctx.childTurn?.guard ?? null;
   const launchGuard = childGuard === null ? null : launchGuardRulesOf({ guard: childGuard });
+  const rememberEvent = ({ rawEvent }: ApplyEventParams): void => {
+    if (rawEvent.kind === 'provider_session_init') {
+      progress.providerThreadId = rawEvent.providerSessionId;
+      return;
+    }
+    if (rawEvent.kind === 'error') {
+      progress.receivedProviderError = true;
+      progress.receivedStreamError = true;
+      return;
+    }
+    if (rawEvent.kind === 'assistant_text') {
+      progress.assistantText += rawEvent.delta;
+      resolveCandidateWriter.append({ delta: rawEvent.delta });
+      return;
+    }
+    if (rawEvent.kind === 'file_edit') {
+      filesTouchedThisTurn.add(toRelPath(rawEvent.path, workingDir));
+      editedPathsThisTurn.add(rawEvent.path);
+    }
+  };
+  const applyEvent = async ({ rawEvent }: ApplyEventParams): Promise<void> => {
+    const isTerminalStreamFailure =
+      rawEvent.kind === 'error' &&
+      progress.streamFailure === null &&
+      turnFailureReasonOf({ message: rawEvent.message }) !== null;
+    if (isTerminalStreamFailure) {
+      progress.streamFailure = rawEvent.message;
+    }
+    rememberEvent({ rawEvent });
+    const maxModeFailure =
+      provider === 'cursor' && rawEvent.kind === 'error'
+        ? matchCursorMaxModeFailure({ message: rawEvent.message })
+        : null;
+    if (maxModeFailure != null) {
+      const advisorySelection = resolveStoredModelSelection({
+        provider: 'cursor',
+        id: maxModeFailure.model,
+      });
+      cursorMaxModeAdvisory.mark({
+        accountId: get().authResults?.cursor?.identity ?? 'unknown',
+        model:
+          advisorySelection.report?.kind === 'unknown'
+            ? maxModeFailure.model
+            : advisorySelection.selection.key,
+      });
+    }
+    const resolvedEvent: TurnEvent =
+      rawEvent.kind === 'error'
+        ? {
+            ...rawEvent,
+            message:
+              maxModeFailure != null
+                ? cursorMaxModeMessage(maxModeFailure)
+                : resolveErrorTurnMessage({
+                    message: rawEvent.message,
+                    providerId: provider,
+                    identity: get().authResults?.[provider]?.identity ?? null,
+                    model: spawnModel,
+                  }),
+          }
+        : rawEvent;
+    if (rawEvent.kind === 'error') {
+      learnFromCliRefusal({
+        get,
+        providerId: provider,
+        accountId: progress.accountId,
+        plan: progress.plan,
+        model: spawnModel,
+        message: rawEvent.message,
+      });
+      feedAuthRefusal({
+        set,
+        get,
+        providerId: provider,
+        runId,
+        message: rawEvent.message,
+      });
+    }
+    const event: TurnEvent =
+      resolvedEvent.kind === 'provider_session_init'
+        ? { ...resolvedEvent, provider }
+        : resolvedEvent.kind === 'usage'
+          ? copilotTurnUsage({
+              event: resolvedEvent,
+              events: get().transcripts[activeAgentId] ?? [],
+            })
+          : resolvedEvent;
+    if (event.kind === 'error') {
+      revealPacer.flushRun({ runId, agentId: activeAgentId });
+    }
+    if (event.kind === 'assistant_text') {
+      liveTextRegistry.mark({ runId });
+      liveTextRegistry.mark({ runId: agentLiveKey({ agentId: activeAgentId }) });
+    }
+    if (!isTerminalStreamFailure) {
+      get().appendTurnEvent(activeAgentId, sessionId, event);
+    }
+    if (event.kind === 'tool_call_end' && event.isError === true) {
+      const toolCallFailure = classifyToolCallFailure({ output: event.output });
+      const toolCallFailureText = toolCallFailureMessage(toolCallFailure);
+      if (toolCallFailureText !== null) {
+        progress.receivedProviderError = true;
+        get().appendTurnEvent(activeAgentId, sessionId, {
+          kind: 'error',
+          runId,
+          message: toolCallFailureText,
+          retryable: true,
+          at: now(),
+        });
+      }
+    }
+    if (provider === 'anthropic' && event.kind === 'tool_call_start') {
+      await auditToolCall({
+        event,
+        runId,
+        sessionId,
+        workspaceId: session.workspaceId,
+        effectiveRules,
+      });
+    }
+
+    if (event.kind === 'usage') {
+      await recordUsageTelemetry(set, get, {
+        event: await codexMeasuredUsage({ event, provider, threadId: progress.providerThreadId }),
+        provider,
+        model,
+        runId,
+        sessionId,
+        now,
+      });
+      if (provider === 'codex') {
+        void get().refreshCodexLimits();
+      }
+    }
+
+    const currentAgentState = get().agentTurnState[activeAgentId];
+    if (currentAgentState?.kind === 'running') {
+      const reduced = turnReducer(currentAgentState, { kind: 'receive_event', event });
+      if (reduced !== currentAgentState) {
+        const derived = applyAgentTurnState(set, sessionId, activeAgentId, reduced, now());
+        await updateSessionState(tauriDatabase, sessionId, derived, now());
+      }
+    }
+  };
   for await (const rawEvent of runTurn(
     {
       runId,
@@ -188,142 +337,11 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       },
     },
   )) {
-    const maxModeFailure =
-      provider === 'cursor' && rawEvent.kind === 'error'
-        ? matchCursorMaxModeFailure({ message: rawEvent.message })
-        : null;
-    if (maxModeFailure != null) {
-      const advisorySelection = resolveStoredModelSelection({
-        provider: 'cursor',
-        id: maxModeFailure.model,
-      });
-      cursorMaxModeAdvisory.mark({
-        accountId: get().authResults?.cursor?.identity ?? 'unknown',
-        model:
-          advisorySelection.report?.kind === 'unknown'
-            ? maxModeFailure.model
-            : advisorySelection.selection.key,
-      });
-    }
-    const resolvedEvent: TurnEvent =
-      rawEvent.kind === 'error'
-        ? {
-            ...rawEvent,
-            message:
-              maxModeFailure != null
-                ? cursorMaxModeMessage(maxModeFailure)
-                : resolveErrorTurnMessage({
-                    message: rawEvent.message,
-                    providerId: provider,
-                    identity: get().authResults?.[provider]?.identity ?? null,
-                    model: spawnModel,
-                  }),
-          }
-        : rawEvent;
-    const isTerminalStreamFailure =
-      rawEvent.kind === 'error' &&
-      progress.streamFailure === null &&
-      turnFailureReasonOf({ message: rawEvent.message }) !== null;
-    if (rawEvent.kind === 'error') {
-      learnFromCliRefusal({
-        get,
-        providerId: provider,
-        accountId: progress.accountId,
-        plan: progress.plan,
-        model: spawnModel,
-        message: rawEvent.message,
-      });
-      if (isTerminalStreamFailure) {
-        progress.streamFailure = rawEvent.message;
-      }
-      feedAuthRefusal({
-        set,
-        get,
-        providerId: provider,
-        runId,
-        message: rawEvent.message,
-      });
-    }
-    const event: TurnEvent =
-      resolvedEvent.kind === 'provider_session_init'
-        ? { ...resolvedEvent, provider }
-        : resolvedEvent.kind === 'usage'
-          ? copilotTurnUsage({
-              event: resolvedEvent,
-              events: get().transcripts[activeAgentId] ?? [],
-            })
-          : resolvedEvent;
-    if (event.kind === 'error') {
-      revealPacer.flushRun({ runId, agentId: activeAgentId });
-    }
-    if (event.kind === 'assistant_text') {
-      liveTextRegistry.mark({ runId });
-      liveTextRegistry.mark({ runId: agentLiveKey({ agentId: activeAgentId }) });
-    }
-    if (!isTerminalStreamFailure) {
-      get().appendTurnEvent(activeAgentId, sessionId, event);
-    }
-    if (event.kind === 'provider_session_init') {
-      progress.providerThreadId = event.providerSessionId;
-    }
-    if (event.kind === 'error') {
-      progress.receivedProviderError = true;
-      progress.receivedStreamError = true;
-    }
-    if (event.kind === 'tool_call_end' && event.isError === true) {
-      const toolCallFailure = classifyToolCallFailure({ output: event.output });
-      const toolCallFailureText = toolCallFailureMessage(toolCallFailure);
-      if (toolCallFailureText !== null) {
-        get().appendTurnEvent(activeAgentId, sessionId, {
-          kind: 'error',
-          runId,
-          message: toolCallFailureText,
-          retryable: true,
-          at: now(),
-        });
-        progress.receivedProviderError = true;
-      }
-    }
-    if (event.kind === 'assistant_text') {
-      progress.assistantText += event.delta;
-      resolveCandidateWriter.append({ delta: event.delta });
-    }
-    if (event.kind === 'file_edit') {
-      filesTouchedThisTurn.add(toRelPath(event.path, workingDir));
-      editedPathsThisTurn.add(event.path);
-    }
-
-    if (provider === 'anthropic' && event.kind === 'tool_call_start') {
-      await auditToolCall({
-        event,
-        runId,
-        sessionId,
-        workspaceId: session.workspaceId,
-        effectiveRules,
-      });
-    }
-
-    if (event.kind === 'usage') {
-      await recordUsageTelemetry(set, get, {
-        event: await codexMeasuredUsage({ event, provider, threadId: progress.providerThreadId }),
-        provider,
-        model,
-        runId,
-        sessionId,
-        now,
-      });
-      if (provider === 'codex') {
-        void get().refreshCodexLimits();
-      }
-    }
-
-    const currentAgentState = get().agentTurnState[activeAgentId];
-    if (currentAgentState?.kind === 'running') {
-      const reduced = turnReducer(currentAgentState, { kind: 'receive_event', event });
-      if (reduced !== currentAgentState) {
-        const derived = applyAgentTurnState(set, sessionId, activeAgentId, reduced, now());
-        await updateSessionState(tauriDatabase, sessionId, derived, now());
-      }
+    try {
+      await applyEvent({ rawEvent });
+    } catch (error) {
+      console.warn('applying a stream event failed, the run keeps reading', error);
+      recordRenderLoop({ error, where: 'applying a stream event' });
     }
   }
   if (progress.streamFailure !== null) {

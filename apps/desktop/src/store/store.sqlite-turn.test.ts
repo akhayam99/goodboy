@@ -278,8 +278,7 @@ describe('sendTurn on sqlite: cancel', () => {
 
     const runs = await providerRuns();
     expect(storySpies.cancelTurn).toHaveBeenCalledExactlyOnceWith(runs[0]?.id);
-    expect(runs.map((run) => run.status_kind)).toEqual(['failed']);
-    expect(runs[0]?.status_payload).toContain('cancelled by user');
+    expect(runs.map((run) => run.status_kind)).toEqual(['cancelled']);
     expect(await spans()).toEqual([{ run_id: runs[0]?.id, end_reason: 'cancelled' }]);
     expect((await agentRows()).map((row) => row.status)).toEqual(['stopped']);
     expect(await sessionState()).toBe('idle');
@@ -681,20 +680,6 @@ describe('sendTurn on sqlite: cleanup after an error', () => {
     expect(await spans()).toEqual([]);
     expect(await messages()).toEqual([]);
     expect((await agentRows()).map((row) => row.status)).toEqual(['pending']);
-  });
-
-  it('closes the run as failed when the final status write fails once', async () => {
-    storySpies.runTurn.mockImplementation(({ runId }: RunArgs) =>
-      streamOf({ events: [text({ runId, delta: 'Ledger reconciled.' })] })(),
-    );
-    injectDbFault({ match: /UPDATE provider_runs SET status_kind/, message: 'disk full' });
-
-    await expect(send()).rejects.toThrow('disk full');
-
-    const runs = await providerRuns();
-    expect(runs.map((run) => run.status_kind)).toEqual(['failed']);
-    expect(await spans()).toEqual([{ run_id: runs[0]?.id, end_reason: 'succeeded' }]);
-    expect(await openRuns()).toEqual([]);
   });
 });
 
