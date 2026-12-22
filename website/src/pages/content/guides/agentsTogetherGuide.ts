@@ -8,7 +8,7 @@ import type { Guide } from '../Guide';
 export const AGENTS_TOGETHER_GUIDE = {
   path: SITE.guides.together,
   published: '2026-11-25',
-  updated: '2026-12-12',
+  updated: '2026-12-22',
   title: 'Use Claude Code, Codex and other agents together',
   navLabel: GUIDE_NAV.together,
   description: `Use ${LEAD_AGENT_NAMES} in one workspace and pick the agent for each step.`,
@@ -156,11 +156,6 @@ export const AGENTS_TOGETHER_GUIDE = {
         question: 'Can Claude Code and Codex work on the same project?',
         answer:
           "Yes. Give each its own branch in its own worktree so they don't overwrite each other. In Goodboy agents in one session also read the same goal, decisions and summary.",
-      },
-      {
-        question: 'Do I need an account with Goodboy?',
-        answer:
-          'No. Goodboy is free to download and needs no account. You sign in to each coding agent, and your plans stay with the provider.',
       },
       {
         question: 'Do I need every agent?',

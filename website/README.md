@@ -12,21 +12,21 @@ deployed by Vercel from `website/vercel.json`.
 
 Find a file by what you want to change.
 
-| I want to change                               | Look in                                                                                                                                 |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| the hero or any landing section                | `src/pages/home/sections/` (`Hero.tsx`, `Rings.tsx`, `Tour.tsx`, `More.tsx`, `Install.tsx`), assembled by `src/pages/home/HomePage.tsx` |
-| a product mock shown on the page               | `src/mocks/` (`kit/` is the shared app look)                                                                                            |
-| the features page or its copy                  | `src/pages/features/`, copy in `features.data.json`                                                                                     |
-| the ADE guide page and its copy                | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                                                  |
-| one of the seventeen topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts`                        |
-| docs, changelog, release or 404 pages          | `src/pages/content/`                                                                                                                    |
-| titles, JSON-LD, sitemap, feed, markdown       | `src/prerender/`                                                                                                                        |
-| a release snapshot                             | `src/data/releases/` (written by the release flow)                                                                                      |
-| colours, type, layout tokens                   | `src/styles/base.css`                                                                                                                   |
-| shared button, chapter or logo pieces          | `src/components/`                                                                                                                       |
-| shared helpers, theme, links and URLs          | `src/lib/` (`site.ts` holds every link)                                                                                                 |
-| a hook                                         | `src/hooks/useFoo/index.ts`                                                                                                             |
-| fonts, hero images, favicon, brand assets      | `public/`                                                                                                                               |
+| I want to change                               | Look in                                                                                                                                            |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the hero or any landing section                | `src/pages/home/sections/` (`Hero.tsx`, `Rings.tsx`, `Tour.tsx`, `More.tsx`, `Install.tsx`, `Faq.tsx`), assembled by `src/pages/home/HomePage.tsx` |
+| a product mock shown on the page               | `src/mocks/` (`kit/` is the shared app look)                                                                                                       |
+| the features page or its copy                  | `src/pages/features/`, copy in `features.data.json`                                                                                                |
+| the ADE guide page and its copy                | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                                                             |
+| one of the seventeen topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts`                                   |
+| docs, changelog, release or 404 pages          | `src/pages/content/`                                                                                                                               |
+| titles, JSON-LD, sitemap, feed, markdown       | `src/prerender/`                                                                                                                                   |
+| a release snapshot                             | `src/data/releases/` (written by the release flow)                                                                                                 |
+| colours, type, layout tokens                   | `src/styles/base.css`                                                                                                                              |
+| shared button, chapter or logo pieces          | `src/components/`                                                                                                                                  |
+| shared helpers, theme, links and URLs          | `src/lib/` (`site.ts` holds every link)                                                                                                            |
+| a hook                                         | `src/hooks/useFoo/index.ts`                                                                                                                        |
+| fonts, hero images, favicon, brand assets      | `public/`                                                                                                                                          |
 
 Where code runs:
 
@@ -104,8 +104,8 @@ is too long.
   `dateModified`, from the `published` and `updated` dates in its data. A release
   page is a WebPage with the `datePublished` of its snapshot, the three index pages
   are CollectionPages, and every other page a WebPage. Mark up only what the page shows: no rating, no `license` and no FAQ
-  that isn't on the page. The ADE guide page and each topic guide with a FAQ add a FAQPage built from the
-  same questions the page prints (`guideFaqOf`). Google stopped showing FAQ rich results in May 2026; the markup stays for other engines and agents, and earns no ranking. The check fails on a type outside that list.
+  that isn't on the page. The home page, the ADE guide page and each topic guide with a FAQ add a FAQPage built from the
+  same questions the page prints (`HOME_FAQ`, `guideFaqOf`). Google stopped showing FAQ rich results in May 2026; the markup stays for other engines and agents, and earns no ranking. The check fails on a type outside that list.
 - `website/src/prerender/PAGE_REGISTRY.ts` is the one list of pages: the home page,
   features, every content page and the 404, each with its `PageMeta`. The build writes `dist/sitemap.xml` and `dist/llms.txt` from it, so they cannot
   disagree, and `/changelog.xml` from the release snapshots; a new release or doc shows up in all three on its own. A patch release (`x.y.z` with `z` not 0, decided by `isPatchRelease`) is `noindex`: its page still renders and the changelog index and the feed still link it, but the sitemap and `llms.txt` leave it out. A page has a `lastmod`
@@ -169,13 +169,15 @@ is too long.
 
 - `/`, the landing page, from `website/index.html` and `website/src/pages/home/HomePage.tsx`.
   Its sections live in `website/src/pages/home/sections/`, in this order: Nav, Hero,
-  Rings, Tour, More, Install, Footer. Rings orbit the coding agents on the outer
+  Rings, Tour, More, Install, Faq, Footer. Rings orbit the coding agents on the outer
   ring and the tools on the inner one, with CSS alone; `useIsOnScreen` pauses them
   off screen and `prefers-reduced-motion` stops them. Tour is `<div id="tour">`,
   which `SITE.howItWorks` points at, and holds one `Beat` per entry of
   `TOUR_BEATS.ts`: a heading with a dimmed second half, a lead of one or two
   sentences, a Read more link to a `/features#<cluster>` anchor and a `Capture`.
-  Install is the close band, `id="install"`. Every heading and lead is plain text
+  Install is the close band, `id="install"`. Faq holds the questions about Goodboy
+  itself (price, agents, data, systems), with its copy in `HOME_FAQ.ts`; a guide
+  never repeats one. Every heading and lead is plain text
   in the prerendered HTML.
 - `/features`, one cluster per topic, from `website/features.html` and
   `website/src/pages/features/`. The clusters, their groups and their copy come
@@ -539,7 +541,7 @@ Rules that run on every page:
 
 Budgets, in the `PAGE_BUDGETS` constant:
 
-- `/`: at most 11000 px tall at 1440 and 9000 px on a phone, and no section over
+- `/`: at most 11000 px tall at 1440 and 9300 px on a phone, and no section over
   1400 px.
 - `/features`: at most 8400 px tall at 1440 and 11500 px on a phone, and no
   cluster over 900 px at 1440 or 1300 px on a phone.

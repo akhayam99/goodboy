@@ -1,4 +1,3 @@
-import { AGENT_NAMES } from '../../lib/agentNames';
 import { SITE } from '../../lib/site';
 import type { GuideCta, GuideFaq } from './Guide';
 
@@ -191,15 +190,6 @@ export const ADE_GUIDE = {
         question: 'Do I need to replace my editor?',
         answer:
           'No. Goodboy works on your own repositories and opens the code in your own editor, so your editor stays where it is.',
-      },
-      {
-        question: 'Which coding agents work with Goodboy?',
-        answer: `${AGENT_NAMES}, all in one session.`,
-      },
-      {
-        question: 'Is Goodboy free?',
-        answer:
-          'Yes. Goodboy is free to download and needs no account. It is open source under the MIT license.',
       },
       {
         question: 'Does an ADE run locally?',
