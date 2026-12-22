@@ -8,7 +8,7 @@ import { ReportedError } from '../../../store/slices/notifications/reportedError
 import type { ActionTrack } from '../../actions/types';
 import { recordNextStepOutcome, revertNextStepOutcome } from '../useNextStepOutcomes';
 import { choiceKey } from '../choiceKey';
-import { claimMountRun } from '../claimMountRun';
+import { claimMountRun } from '../../actions/claimMountRun';
 import { mountClaimOf } from '../mountClaimOf';
 import { useSuggestionActions, type SuggestionActions } from '../useSuggestionActions';
 import type { SessionSuggestion } from '../types';

@@ -5,6 +5,7 @@ import { brandId, type MountId, type SessionId } from '@goodboy/types';
 import { aProject, aSession, nextWorkspaceId, TEST_NOW } from '@goodboy/types/testing';
 import { aMountView } from '../../../features/session/testing/aMountView';
 import type { StorageFolder } from '../storage/types';
+import { withMountsReserved } from '../../runtime/auto/mountGuard/withMountsReserved';
 import {
   buildStoryWorkspace,
   connectedAnthropicState,
@@ -286,6 +287,32 @@ describe('cleaning a worktree', () => {
     expect(useAppStore.getState().cleanupProgress).toBeNull();
   });
 
+  it('shows no count while the file leftovers of the same batch move', async () => {
+    const snapshotId = 'snapshot:data.db.pre-m90';
+    stub({
+      offered: [candidate({})],
+      trash: [
+        {
+          status: 'moved',
+          id: snapshotId,
+          moves: [{ from: SNAPSHOT_PATHS[0], to: '/trash/a.bak' }],
+        },
+      ],
+    });
+    await useAppStore.getState().loadCleanup();
+    const seen: Array<{ progress: unknown; isSettled: boolean }> = [];
+    const stop = useAppStore.subscribe((state) =>
+      seen.push({ progress: state.cleanupProgress, isSettled: state.cleanupDone !== null }),
+    );
+
+    await useAppStore.getState().runCleanup({ ids: [`worktree:${WORKTREE_PATH}`, snapshotId] });
+    stop();
+
+    const whileRunning = seen.filter((entry) => !entry.isSettled);
+    expect(whileRunning[0]?.progress).toEqual({ done: 0, total: 1 });
+    expect(whileRunning.at(-1)?.progress).toBeNull();
+  });
+
   it('copies the folder to the Trash, removes it from git, and Undo registers it again', async () => {
     await run();
 
@@ -507,6 +534,68 @@ describe('a merged folder a live Lead holds', () => {
     expect(calls('worktree_cleanup_trash')).toEqual([]);
     expect(storySpies.removeWorktreeFolder).not.toHaveBeenCalled();
     expect(itemsOf().cleanupFailures[ITEM]?.message).toBe('A Lead is working on it, so it stayed');
+  });
+});
+
+describe('a mounted folder under one reservation', () => {
+  const SESSION = 'session-ledger-core';
+  const MOUNT = 'mount-a';
+  const ITEM = `worktree:${WORKTREE_PATH}`;
+
+  const seedMounted = async () => {
+    const db = await openStorySqlite();
+    await seedWorkWorld({
+      db,
+      sessions: [
+        {
+          id: SESSION,
+          workspaceId: WORK_SEED_WORKSPACE,
+          goal: 'ship ledger-core',
+          mounts: [{ id: MOUNT, branch: 'goodboy/rounding-drift' }],
+          treeId: 'tree-a',
+          rootAgentId: 'agent-root-a',
+          primaryMountId: MOUNT,
+          delegatedMountIds: [],
+        },
+      ],
+    });
+    await db.execute("UPDATE auto_trees SET phase = 'waiting'");
+    useAppStore.setState({
+      storageFolders: [
+        folderOf({
+          origin: 'ledger',
+          sessionId: brandId<SessionId>({ value: SESSION }),
+          mountId: brandId<MountId>({ value: MOUNT }),
+        }),
+      ],
+      cleanupMergedMountIds: [MOUNT],
+    });
+  };
+
+  it('holds the mount from the copy to the removal and finishes without waiting on itself', async () => {
+    await seedMounted();
+    const order: Array<string> = [];
+    let rival: Promise<void> = Promise.resolve();
+    stubStoryInvoke({
+      cleanup_scan: { offered: [], kept: [] },
+      worktree_cleanup_trash: async () => {
+        rival = withMountsReserved({
+          mountIds: [MOUNT],
+          run: async () => {
+            order.push('rival');
+          },
+        });
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        order.push('copied');
+        return { kind: 'trashed', receipt: RECEIPT };
+      },
+    });
+
+    await useAppStore.getState().runCleanup({ ids: [ITEM] });
+    await rival;
+
+    expect(order).toEqual(['copied', 'rival']);
+    expect(itemsOf().cleanupDone?.entries.map((entry) => entry.id)).toEqual([ITEM]);
   });
 });
 

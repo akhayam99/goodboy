@@ -193,12 +193,17 @@ const removeHeldFree = async ({
   }
 };
 
+type StorageRemovalParams = FolderRemovalParams & {
+  readonly isReserved?: boolean;
+};
+
 export const removeStorageFolder = async ({
   get,
   folder,
   mode,
-}: FolderRemovalParams): Promise<StorageRemoval> => {
-  if (folder.mountId === null) {
+  isReserved = false,
+}: StorageRemovalParams): Promise<StorageRemoval> => {
+  if (folder.mountId === null || isReserved) {
     return removeHeldFree({ get, folder, mode });
   }
   return withMountsReserved({

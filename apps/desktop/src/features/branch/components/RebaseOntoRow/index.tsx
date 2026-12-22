@@ -7,6 +7,8 @@ import { READ_FAILED } from '../../../../store/slices/notifications/errorRecover
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { BRANCH_PICKER_MAX_WIDTH, branchPickerOption } from '../../../worktree/branchPicker';
 import { listBranchNames } from '../../../worktree/worktree';
+import { ANOTHER_ACTION_RUNNING } from '../../../actions/anotherActionRunning';
+import { claimMountRun } from '../../../actions/claimMountRun';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -29,6 +31,7 @@ export const RebaseOntoRow = ({ sessionId, mountId, repoPath, ownBranch, onDone 
   const pending = usePendingAction({ sessionId });
   const [chosen, setChosen] = useState<string | null>(null);
   const [branches, setBranches] = useState<ReadonlyArray<string>>([]);
+  const [busyReason, setBusyReason] = useState<string | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
@@ -53,11 +56,30 @@ export const RebaseOntoRow = ({ sessionId, mountId, repoPath, ownBranch, onDone 
   }, [ownBranch, repoPath, reportError, sessionId]);
 
   const start = ({ ontoBranch }: StartParams): void => {
-    onDone();
+    setBusyReason(null);
     void pending.run({
       key: 'rebase-onto',
       failureTitle: REBASE_FAILURE_TITLE,
-      task: () => rebaseBranch({ sessionId, mountId, ontoBranch }),
+      task: async () => {
+        try {
+          await claimMountRun({
+            sessionId,
+            mountId,
+            actionId: 'diff.rebase',
+            word: 'Rebasing',
+            task: async () => {
+              onDone();
+              await rebaseBranch({ sessionId, mountId, ontoBranch });
+            },
+          });
+        } catch (error) {
+          if (error instanceof Error && error.message === ANOTHER_ACTION_RUNNING) {
+            setBusyReason(ANOTHER_ACTION_RUNNING);
+            return;
+          }
+          throw error;
+        }
+      },
     });
   };
 
@@ -93,6 +115,7 @@ export const RebaseOntoRow = ({ sessionId, mountId, repoPath, ownBranch, onDone 
           )}
         />
       )}
+      {busyReason === null ? null : <span className="text-muted-foreground">{busyReason}</span>}
       <Button size="sm" variant="ghost" onClick={onDone}>
         Cancel
       </Button>

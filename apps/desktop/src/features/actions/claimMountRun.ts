@@ -1,7 +1,7 @@
 import type { MountId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../store';
-import { ANOTHER_ACTION_RUNNING } from '../actions/anotherActionRunning';
-import { mountRunKeyOf } from '../actions/mountRunKeyOf';
+import { ANOTHER_ACTION_RUNNING } from './anotherActionRunning';
+import { mountRunKeyOf } from './mountRunKeyOf';
 
 type Params = {
   readonly sessionId: SessionId;

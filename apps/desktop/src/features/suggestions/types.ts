@@ -166,7 +166,7 @@ export type RebaseSuggestionTarget = {
   readonly worktreePath: string;
   readonly baseBranch: string;
   readonly behind: number;
-  readonly dirtyCount: number;
+  readonly dirtyCount: number | null;
   readonly conflictCount?: number;
 };
 

@@ -7,6 +7,7 @@ import {
 } from '../../../features/storage/cleanup/cleanupWire';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import { leadHoldBlockOf } from '../storage/leadHoldBlockOf';
+import { withMountsReserved } from '../../runtime/auto/mountGuard/withMountsReserved';
 import { removeStorageFolder } from '../storage/removeStorageFolder';
 import type { StorageFolder } from '../storage/types';
 import type { CleanupDoneEntry, GetFn } from './types';
@@ -78,12 +79,7 @@ const settleRemoved = async ({ get, folder }: SettleParams): Promise<void> => {
   }
 };
 
-export const cleanWorktreeItem = async ({
-  get,
-  folder,
-  id,
-  label,
-}: Params): Promise<CleanWorktreeResult> => {
+const cleanReserved = async ({ get, folder, id, label }: Params): Promise<CleanWorktreeResult> => {
   const held = await leadHoldBlockOf({
     sessionId: folder.sessionId,
     mountId: folder.mountId,
@@ -102,7 +98,7 @@ export const cleanWorktreeItem = async ({
   } catch (error) {
     return { kind: 'failed', message: formatError(error) };
   }
-  const outcome = await removeStorageFolder({ get, folder, mode: 'safe' });
+  const outcome = await removeStorageFolder({ get, folder, mode: 'safe', isReserved: true });
   if (outcome.kind !== 'removed' || outcome.restore === null) {
     const isCopyKept = await discardTrashCopy({ get, receipt, path: folder.path });
     if (isCopyKept) {
@@ -126,4 +122,20 @@ export const cleanWorktreeItem = async ({
       restore: { kind: 'worktree', target: outcome.restore, receipt },
     },
   };
+};
+
+export const cleanWorktreeItem = async ({
+  get,
+  folder,
+  id,
+  label,
+}: Params): Promise<CleanWorktreeResult> => {
+  const { mountId } = folder;
+  if (mountId === null) {
+    return cleanReserved({ get, folder, id, label });
+  }
+  return withMountsReserved({
+    mountIds: [mountId],
+    run: () => cleanReserved({ get, folder, id, label }),
+  });
 };
