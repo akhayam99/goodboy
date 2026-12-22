@@ -32,7 +32,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { NAMES } from '../../../../shared/utils/names';
-import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
+import { shortcutKeysOf } from '../../../../shared/keyboard/shortcutKeysOf';
 import type { VoiceHistoryStepEntry } from '../../../../store/slices/voice/state';
 import { turnEntryOf } from '../../turnEntryOf';
 import { openFocusRef } from '../../openFocusRef';
@@ -154,7 +154,9 @@ describe('the Goodboy pane in the dock', () => {
     expect(rows.map((row) => row.textContent)).toEqual([...EMPTY_EXAMPLES]);
     expect(empty.querySelectorAll('p')).toHaveLength(2);
     expect(empty.textContent).not.toMatch(/\d/);
-    expect(empty.textContent).toContain(`tap ${shortcutGlyphs('voice.talk')} to talk`);
+    expect(empty.textContent).toContain(
+      `tap ${shortcutKeysOf({ id: 'voice.talk' }).join(' ')} to talk`,
+    );
   });
 
   it('shows the same empty chat narrow and wide', () => {

@@ -1,5 +1,5 @@
 import { cn, IconButton, TOP_BAR_CONTROL } from '@goodboy/ui';
-import { Microphone } from '@goodboy/ui/icons';
+import { Microphone, MicrophoneSlash } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../store';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { NAMES } from '../../../../shared/utils/names';
@@ -11,6 +11,8 @@ type Props = {
   readonly place: 'bar' | 'composer';
 };
 
+const ICONS = { off: Microphone, on: ListenBars, paused: MicrophoneSlash } as const;
+
 const toggle = (): void => toggleListening({ getState: useAppStore.getState });
 
 export const ListenButton = ({ place }: Props) => {
@@ -18,7 +20,7 @@ export const ListenButton = ({ place }: Props) => {
   const name = look === 'off' ? NAMES.startListening : NAMES.stopListening;
   return (
     <IconButton
-      icon={look === 'off' ? Microphone : ListenBars}
+      icon={ICONS[look]}
       label={`${name} (${shortcutGlyphs('voice.talk')})`}
       shortcut="voice.talk"
       tooltipSide={place === 'bar' ? 'bottom' : 'top'}
