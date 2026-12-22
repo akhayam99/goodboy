@@ -15,6 +15,10 @@
   overflow: hidden;
 }
 
+.captureShot picture {
+  display: contents;
+}
+
 .captureShot img {
   width: calc(100% * var(--bw) / var(--cw));
   max-width: none;

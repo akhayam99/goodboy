@@ -8,6 +8,7 @@ import { BACKDROP_HEIGHT, BACKDROP_WIDTH, TINTS, backdropHtml } from './lib/glas
 import { capturePass, renderPage } from './lib/glassCapture.mjs';
 import { canvasOf, composeHtml } from './lib/glassCompose.mjs';
 import { hideComposer, hideFloating, hideSettingsChrome, inOrder, pinBelowTop, scrollToText, scrollToTop, selectorRegion, sheetRegion } from './lib/glassSteps.mjs';
+import { writeSiteCapture } from './lib/siteCaptureFiles.mjs';
 
 const ROOT_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const README_PATH = 'docs/readme';
@@ -181,8 +182,7 @@ if (shots.length === 0) {
   throw new Error(`no shot named ${requested.join(', ')}; names: ${SHOTS.map((shot) => shot.name).join(', ')}`);
 }
 
-const webp = ({ input, output, width }) => {
-  const resize = width === undefined ? [] : ['-resize', String(width), '0'];
+const webp = ({ input, output }) => {
   execFileSync('cwebp', [
     '-quiet',
     '-q',
@@ -190,7 +190,6 @@ const webp = ({ input, output, width }) => {
     '-m',
     '6',
     '-sharp_yuv',
-    ...resize,
     input,
     '-o',
     output,
@@ -291,10 +290,9 @@ try {
         console.log(`wrote ${path} ${composed.width}x${composed.height} ${sizeOf({ path })}`);
         continue;
       }
-      for (const width of [composed.width / 2, composed.width]) {
-        const path = join(SITE_DIRECTORY, `cap-${shot.site}-${width}.webp`);
-        webp({ input: composed.output, output: path, width: width === composed.width ? undefined : width });
-        console.log(`wrote ${path} ${width}x${(composed.height * width) / composed.width} ${sizeOf({ path })}`);
+      const files = writeSiteCapture({ input: composed.output, name: shot.site, directory: SITE_DIRECTORY });
+      for (const { path, quality } of files) {
+        console.log(`wrote ${path} at quality ${quality} ${sizeOf({ path })}`);
       }
     }
   }

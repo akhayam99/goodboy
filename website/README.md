@@ -295,14 +295,18 @@ tokens as the page, so it is sharp at any zoom and ships no raster file.
   `y`, `w`, `h` and the width `bw` the crop is measured against, the shot's width
   in CSS pixels, which is a third of `width`). On a phone the
   frame shows that crop; from 760 px the whole capture shows. The files are
-  `website/public/home/cap-<name>-<width>.webp`, one at full size (a 3x shot) and
-  one at half, and `captureSources` writes their `src`, `srcset` and `sizes`.
+  `website/public/home/cap-<name>-<width>.avif`, at the widths
+  `website/src/lib/captureWidths.json` lists: the widest size the page shows, twice
+  that for a retina screen, and a third one when a phone's crop needs more. The first
+  width also has a `.webp`, for a browser with no AVIF. `captureSources` writes the
+  `src`, `srcset` and `sizes`. No file weighs more than 100 KB (100,000 bytes), and
+  `website/scripts/capture-files.test.mjs` fails on one that does.
   `pnpm site:shots` shoots all of them from the mock dev server and `pnpm
 site:hero` only the hero, see [docs/mock-screenshots.md](../docs/mock-screenshots.md).
-  A new window size changes the `width`, `height` and `bw` of its entry. The hero is the
+  A new window size changes the `width`, `height` and `bw` of its entry, and its widths. The hero is the
   one `Capture` with `isHero`: it sets `data-hero-capture`, loads eagerly with
   `fetchpriority="high"`, and the head of `/` carries one
-  `<link rel="preload" as="image" fetchpriority="high">` with the same `srcset` and
+  `<link rel="preload" as="image" fetchpriority="high">` with the same AVIF `srcset` and
   `sizes`, so the `img` reuses the request. At least 240 px of it must show in the
   first 900 px at 1440. Every other capture loads lazily.
 - A guide shows one capture, in the section about Goodboy, through the same
