@@ -157,7 +157,8 @@ export const SentryConnectSteps = ({
             placeholder="Choose a project"
             searchable
             noun="project"
-            disabled={projectList === null || isConnecting}
+            disabled={projectList === null}
+            isBusy={isConnecting}
             value={project}
             options={(projectList ?? []).map((item) => ({
               value: item.slug,

@@ -56,7 +56,7 @@ export const LinkToSessionPicker = ({ workspaceId, task }: Props) => {
       searchLabel="Search sessions"
       searchPlaceholder="Search sessions"
       noun="session"
-      disabled={isLinking}
+      isBusy={isLinking}
       value={null}
       options={options}
       valueLabel={

@@ -96,7 +96,7 @@ export const FolderGitNotice = ({ project, notice }: Props) => {
             size="xs"
             variant="secondary"
             disabled={busy !== null}
-            aria-busy={busy === copy.primary.label}
+            isBusy={busy === copy.primary.label}
             onClick={() => void choose({ choice: copy.primary })}
           >
             {copy.primary.label}
@@ -105,7 +105,7 @@ export const FolderGitNotice = ({ project, notice }: Props) => {
             size="xs"
             variant="ghost"
             disabled={busy !== null}
-            aria-busy={busy === copy.secondary.label}
+            isBusy={busy === copy.secondary.label}
             onClick={() => void choose({ choice: copy.secondary })}
           >
             {copy.secondary.label}

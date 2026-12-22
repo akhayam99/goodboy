@@ -8,9 +8,15 @@ type Params = {
   readonly projectId?: ProjectId;
 };
 
+export type ChangeStateParams = {
+  readonly stateId: string;
+  readonly name: string;
+  readonly type: string;
+};
+
 type Result = {
   readonly state: LinearIssueState;
-  readonly change: ((stateId: string) => Promise<void>) | null;
+  readonly change: ((params: ChangeStateParams) => Promise<void>) | null;
 };
 
 export const useLinearIssueState = ({ issue, workspaceId, projectId }: Params): Result => {
@@ -22,14 +28,21 @@ export const useLinearIssueState = ({ issue, workspaceId, projectId }: Params): 
   }, [issueId, issue.state.name, issue.state.type]);
 
   const change = useCallback(
-    async (stateId: string) => {
+    async ({ stateId, name, type }: ChangeStateParams) => {
       if (workspaceId == null) {
         return;
       }
-      const next = await linearUpdateIssueState({ workspaceId, issueId, stateId, projectId });
-      setSaved(next);
+      const previous = saved;
+      setSaved({ name, type });
+      try {
+        const next = await linearUpdateIssueState({ workspaceId, issueId, stateId, projectId });
+        setSaved(next);
+      } catch (error) {
+        setSaved(previous);
+        throw error;
+      }
     },
-    [workspaceId, issueId, projectId],
+    [workspaceId, issueId, projectId, saved],
   );
 
   return {

@@ -7,6 +7,8 @@ type Props = {
   readonly reason: string | null;
   readonly openPlan: ReactNode;
   readonly isBusy: boolean;
+  readonly isKeeping: boolean;
+  readonly isRetrying: boolean;
   readonly onKeep: () => void;
   readonly onRetry: () => void;
 };
@@ -16,6 +18,8 @@ export const AutoDockPlanFailed = ({
   reason,
   openPlan,
   isBusy,
+  isKeeping,
+  isRetrying,
   onKeep,
   onRetry,
 }: Props) => (
@@ -33,10 +37,10 @@ export const AutoDockPlanFailed = ({
     )}
     <span className="flex-1" />
     {openPlan}
-    <Button variant="quiet" size="xs" disabled={isBusy} onClick={onKeep}>
+    <Button variant="quiet" size="xs" disabled={isBusy} isBusy={isKeeping} onClick={onKeep}>
       {`Keep plan v${version}`}
     </Button>
-    <Button variant="primary" size="sm" disabled={isBusy} onClick={onRetry}>
+    <Button variant="primary" size="sm" disabled={isBusy} isBusy={isRetrying} onClick={onRetry}>
       {`Retry plan v${version + 1}`}
     </Button>
   </div>

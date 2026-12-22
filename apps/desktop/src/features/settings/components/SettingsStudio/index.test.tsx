@@ -142,6 +142,7 @@ vi.mock('../../../../store', () => ({
   useSessions: () => [],
   useWorkspaces: () => [],
   useCurrentWorkspace: () => null,
+  useActionRun: () => null,
 }));
 
 vi.mock('../../../storage/components/CleanupSection', () => ({ CleanupSection: () => null }));

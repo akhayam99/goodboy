@@ -73,7 +73,8 @@ export const ReplyStyleNoteField = ({ workspaceId, value, isDisabled, save, onSa
           <Button
             size="sm"
             variant="secondary"
-            disabled={isDisabled || isLearning}
+            isBusy={isLearning}
+            disabled={isDisabled}
             onClick={() => void learn()}
           >
             <LearnIcon size={ICON_SIZE.row} aria-hidden />

@@ -106,7 +106,7 @@ export const EscapeHatch = ({ command, providerId, action }: Props) => {
           <Button
             variant="secondary"
             size="sm"
-            disabled={isLaunching}
+            isBusy={isLaunching}
             onClick={() => void onLaunch()}
           >
             <CONCEPT_ICONS.terminal size={ICON_SIZE.row} aria-hidden />

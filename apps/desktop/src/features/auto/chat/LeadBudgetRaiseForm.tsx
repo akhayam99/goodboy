@@ -115,7 +115,7 @@ export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRai
               verb: 'raise budget',
               variant: index === 0 ? 'primary' : 'secondary',
             })}
-            disabled={isBusy}
+            isBusy={isBusy}
             onClick={() => void raise({ usd: raisedCapTotalOf({ capUsd: capUsd, stepUsd }) })}
           >
             {stepLabelOf({ stepUsd })}

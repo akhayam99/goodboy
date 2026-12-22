@@ -103,7 +103,8 @@ export const FirstSessionStep = ({
                   size="sm"
                   variant="ghost"
                   className="text-muted-foreground"
-                  disabled={isLocked || isStarting}
+                  isBusy={isStarting}
+                  disabled={isLocked}
                   onClick={onBack}
                 >
                   Back
@@ -112,7 +113,8 @@ export const FirstSessionStep = ({
               <Button
                 size="sm"
                 variant="secondary"
-                disabled={isLocked || isStarting}
+                isBusy={isStarting}
+                disabled={isLocked}
                 onClick={onSkip}
               >
                 {cta.skip}

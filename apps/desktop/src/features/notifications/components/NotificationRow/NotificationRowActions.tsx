@@ -26,7 +26,7 @@ export const NotificationRowActions = ({ target, anchorKey }: Props) => {
           icon={action.icon}
           label={action.label}
           size="xs"
-          disabled={action.isBusy}
+          busy={action.isBusy}
           onClick={() => void runVerb({ actionId: action.id, run, env })}
         />
       ))}

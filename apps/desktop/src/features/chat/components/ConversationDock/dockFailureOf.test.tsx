@@ -104,6 +104,6 @@ describe('DockFailureLine', () => {
   it('stays busy while the retry runs', () => {
     render(<DockFailureLine failure={{ ...failure, isRetrying: true }} />);
 
-    expect(screen.getByRole('button', { name: 'Retrying' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Retrying' }).getAttribute('aria-busy')).toBe('true');
   });
 });

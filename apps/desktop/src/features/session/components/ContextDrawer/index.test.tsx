@@ -208,9 +208,9 @@ describe('Context drawer', () => {
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Mark as read' }));
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Mark as read' }).hasAttribute('disabled')).toBe(
-        false,
-      ),
+      expect(
+        screen.getByRole('button', { name: 'Mark as read' }).getAttribute('aria-busy'),
+      ).toBeNull(),
     );
     screen.getByText('Added');
     expect(store.getState().sessionDecisionsBaseline[SESSION_ID]).toBe(

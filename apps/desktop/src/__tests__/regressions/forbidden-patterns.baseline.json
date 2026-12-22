@@ -226,7 +226,6 @@
     "apps/desktop/src/features/integrations/components/LinkedWorkRow/index.tsx": 1,
     "apps/desktop/src/features/integrations/sentry/SentryBreadcrumbs.tsx": 1,
     "apps/desktop/src/features/notifications/components/NotificationCenter/BellHeader.tsx": 1,
-    "apps/desktop/src/features/notifications/components/NotificationsStudio/index.tsx": 1,
     "apps/desktop/src/features/permissions/components/PermissionRequestCard/index.tsx": 1,
     "apps/desktop/src/features/providers/components/ProviderConnect/GuidePanel.tsx": 1,
     "apps/desktop/src/features/reports/components/ReportStudio/ReportOutlineNav.tsx": 1,

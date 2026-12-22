@@ -153,7 +153,7 @@ export const GoalFromWorkCard = ({
             <Button
               size="sm"
               variant="secondary"
-              disabled={isSaving}
+              isBusy={isSaving}
               onClick={() => void useProposal()}
             >
               Retry
@@ -168,7 +168,8 @@ export const GoalFromWorkCard = ({
         {entry?.status === 'ready' ? (
           <Button
             size="sm"
-            disabled={isSaving || title.trim() === '' || goal.trim() === ''}
+            isBusy={isSaving}
+            disabled={title.trim() === '' || goal.trim() === ''}
             onClick={() => void useProposal()}
           >
             {isSaving ? 'Saving' : shouldReplace ? 'Replace' : 'Use title and goal'}

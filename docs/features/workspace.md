@@ -163,7 +163,7 @@ A new worktree is a clean checkout, so the folder settings carry what it lacks.
 - The ticked files are copied into every new worktree, only when git ignores them and never over a file that is already there.
 - **Setup after creation** is prefilled from the lockfile (`pnpm install`) and says where it came from.
 
-When a session creates a worktree, the overview shows **Worktree payments-api/retry-webhook is ready**, what was copied and the proposed setup with **Run** and **Not now**. The setup never runs without that click. Dependencies are never copied byte by byte. The setup handles them instead.
+When a session creates a worktree, the overview shows **Worktree payments-api/retry-webhook is ready**, what was copied and the proposed setup with **Run** and **Not now**. The setup never runs without that click. While it runs the line shows the seconds and **Stop**. Dependencies are never copied byte by byte. The setup handles them instead.
 
 ### Repo status across folders
 
@@ -175,7 +175,7 @@ Every 5 minutes Goodboy fetches origin for each repo. It compares the local base
 - A repo whose base branch has commits of its own reads **Diverged**. Goodboy only fast-forwards, so you merge or rebase it yourself.
 - When origin can't be reached, its row has **Retry**, and there is no toast.
 
-Click the workspace switcher to open **Projects**. Its header row says when origin was last checked. It shows **Pull all** once two or more repos can pull, and a refresh icon. From seven repos a filter field sits under it. The list scrolls inside the popover, with the repos that need attention first.
+Click the workspace switcher to open **Projects**. Its header row says when origin was last checked. It shows **Pull all** once two or more repos can pull, and a refresh icon. A pull says **Pulling** on its own button. From seven repos a filter field sits under it. The list scrolls inside the popover, with the repos that need attention first.
 
 - A behind repo has **Pull**.
 - A diverged repo has the reason in words.

@@ -58,7 +58,7 @@ export const MeetingDeleted = ({ meetingId }: Props) => {
               <Button
                 size="sm"
                 variant="primary"
-                disabled={isRestoring}
+                isBusy={isRestoring}
                 onClick={() => void restore()}
               >
                 {copy.undoLabel}

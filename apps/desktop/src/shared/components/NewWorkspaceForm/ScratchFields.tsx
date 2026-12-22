@@ -59,7 +59,7 @@ export const ScratchFields = ({ scratch, isBusy }: Props) => {
           <Button
             variant="ghost"
             size="xs"
-            disabled={isBusy}
+            isBusy={isBusy}
             onClick={() => void scratch.changeParent()}
           >
             Change

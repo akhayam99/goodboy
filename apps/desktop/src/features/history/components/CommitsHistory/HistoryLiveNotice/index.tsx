@@ -7,6 +7,7 @@ import { START_HINT_COPY } from '../../../../../shared/components/startHintCopy'
 import { captureStartHint } from '../../../../../store/slices/startHints/captureStartHint';
 import { START_HINT_SCOPES } from '../../../../../store/slices/startHints/startHintScopes';
 import { usePendingAction } from '../../../../../shared/hooks/usePendingAction';
+import { usePressed } from '../../../../../shared/hooks/usePressed';
 import { isHistoryRunActive } from '../../../../../store/slices/history/isHistoryRunActive';
 
 type Props = {
@@ -22,6 +23,7 @@ export const HistoryLiveNotice = ({ sessionId, mountId, live }: Props) => {
   const loadHistoryDraft = useAppStore((state) => state.loadHistoryDraft);
   const phase = useAppStore((state) => state.historyRuns[mountId]?.phase ?? null);
   const pending = usePendingAction({ sessionId });
+  const pressed = usePressed();
   const isBusy =
     live?.isBusy === true ||
     pending.pendingKeys.has('rewriter') ||
@@ -50,6 +52,7 @@ export const HistoryLiveNotice = ({ sessionId, mountId, live }: Props) => {
               size="sm"
               variant="secondary"
               disabled={isBusy}
+              isBusy={pending.pendingKeys.has('rewriter')}
               onClick={() => {
                 const capture = captureStartHint({
                   state: useAppStore.getState(),
@@ -79,13 +82,18 @@ export const HistoryLiveNotice = ({ sessionId, mountId, live }: Props) => {
             <Button
               size="sm"
               variant="secondary"
-              disabled={live.isBusy}
+              disabled={isBusy}
+              isBusy={pressed.pressedKey === 'retry'}
               onClick={() =>
-                void changeLiveHistory({
-                  sessionId,
-                  mountId,
-                  shouldRetry: true,
-                  shouldStash: live.shouldStashFiles,
+                void pressed.press({
+                  key: 'retry',
+                  task: () =>
+                    changeLiveHistory({
+                      sessionId,
+                      mountId,
+                      shouldRetry: true,
+                      shouldStash: live.shouldStashFiles,
+                    }),
                 })
               }
             >
@@ -96,8 +104,14 @@ export const HistoryLiveNotice = ({ sessionId, mountId, live }: Props) => {
             <Button
               size="sm"
               variant="secondary"
-              disabled={live.isBusy}
-              onClick={() => void loadHistoryDraft({ sessionId, mountId })}
+              disabled={isBusy}
+              isBusy={pressed.pressedKey === 'refresh'}
+              onClick={() =>
+                void pressed.press({
+                  key: 'refresh',
+                  task: () => loadHistoryDraft({ sessionId, mountId }),
+                })
+              }
             >
               Refresh
             </Button>

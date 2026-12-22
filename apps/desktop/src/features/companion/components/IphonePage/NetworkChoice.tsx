@@ -1,4 +1,5 @@
 import { EmptyLine, Switch } from '@goodboy/ui';
+import { usePressed } from '../../../../shared/hooks/usePressed';
 
 import type { NetworkInterface } from '../../bridge';
 
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export const NetworkChoice = ({ interfaces, isBusy, onToggle }: Props) => {
+  const pressed = usePressed();
   if (interfaces.length === 0) {
     return (
       <EmptyLine>
@@ -30,7 +32,13 @@ export const NetworkChoice = ({ interfaces, isBusy, onToggle }: Props) => {
           ariaLabel={`Offer ${net.name}`}
           checked={net.isSelected}
           disabled={isBusy}
-          onChange={(isOn) => void onToggle({ name: net.name, isSelected: isOn })}
+          isBusy={pressed.pressedKey === net.name}
+          onChange={(isOn) =>
+            void pressed.press({
+              key: net.name,
+              task: () => onToggle({ name: net.name, isSelected: isOn }),
+            })
+          }
         />
       ))}
     </div>

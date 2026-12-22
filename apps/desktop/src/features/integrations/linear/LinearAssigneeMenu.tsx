@@ -4,13 +4,14 @@ import { ErrorStrip, formatError, SkeletonRow, type MenuEntry } from '@goodboy/u
 import type { ProjectId, WorkspaceId } from '@goodboy/types';
 import { linearFetchTeamMembers, type LinearTeamMember } from './client';
 import { AppMenuList } from '../../actions/AppMenuList';
+import type { ChangeAssigneeParams } from './useLinearIssueAssignee';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly projectId?: ProjectId;
   readonly issueId: string;
   readonly currentName: string | null;
-  readonly onPick: (assigneeId: string | null) => void;
+  readonly onPick: (params: ChangeAssigneeParams) => void;
   readonly onClose: () => void;
 };
 
@@ -22,7 +23,7 @@ type Loaded =
 type EntriesParams = {
   readonly members: ReadonlyArray<LinearTeamMember>;
   readonly currentName: string | null;
-  readonly onPick: (assigneeId: string | null) => void;
+  readonly onPick: (params: ChangeAssigneeParams) => void;
 };
 
 const entriesOf = ({ members, currentName, onPick }: EntriesParams): ReadonlyArray<MenuEntry> => [
@@ -32,7 +33,7 @@ const entriesOf = ({ members, currentName, onPick }: EntriesParams): ReadonlyArr
     label: 'Unassigned',
     icon: UserX,
     isDisabled: currentName === null,
-    onSelect: () => onPick(null),
+    onSelect: () => onPick({ assigneeId: null, name: null }),
   },
   ...members.map((member): MenuEntry => ({
     kind: 'item',
@@ -40,7 +41,7 @@ const entriesOf = ({ members, currentName, onPick }: EntriesParams): ReadonlyArr
     label: member.name,
     icon: UserRound,
     isDisabled: member.name === currentName,
-    onSelect: () => onPick(member.id),
+    onSelect: () => onPick({ assigneeId: member.id, name: member.name }),
   })),
 ];
 

@@ -16,6 +16,11 @@ type Props = {
   readonly entry: ReviewEntry;
 };
 
+type RunParams = {
+  readonly key: string;
+  readonly action: () => Promise<void>;
+};
+
 export const NoteThreadActions = ({ sessionId, entry }: Props) => {
   const env = useActionEnv({ origin: 'button' });
   const noteId = entry.row.thread.diffCommentId ?? noteIdOfThread({ threadId: entry.threadId });
@@ -31,13 +36,14 @@ export const NoteThreadActions = ({ sessionId, entry }: Props) => {
   const addReviewDraft = useAppStore((s) => s.addReviewDraft);
   const closeResolvedNote = useAppStore((s) => s.closeResolvedNote);
   const discardDiffComments = useAppStore((s) => s.discardDiffComments);
-  const [isBusy, setIsBusy] = useState(false);
+  const [pressedKey, setPressedKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   if (note === null) {
     return null;
   }
-  const run = async (action: () => Promise<void>): Promise<void> => {
-    setIsBusy(true);
+  const isBusy = pressedKey !== null;
+  const run = async ({ key, action }: RunParams): Promise<void> => {
+    setPressedKey(key);
     setError(null);
     try {
       await action();
@@ -46,7 +52,7 @@ export const NoteThreadActions = ({ sessionId, entry }: Props) => {
         setError(formatError(caught));
       }
     } finally {
-      setIsBusy(false);
+      setPressedKey(null);
     }
   };
   return (
@@ -56,17 +62,22 @@ export const NoteThreadActions = ({ sessionId, entry }: Props) => {
           size="sm"
           variant="ghost"
           disabled={isBusy}
+          isBusy={pressedKey === 'post'}
+          busyLabel="Posting"
           onClick={() =>
-            void run(async () => {
-              const result = await postNotesToPr({
-                sessionId,
-                target: reviewTarget,
-                notes: [note],
-                addReviewDraft,
-                closeNote: (id) =>
-                  closeResolvedNote({ sessionId, threadId: noteThreadId({ noteId: id }) }),
-              });
-              env.showToast({ kind: 'success', message: postNotesResultMessage(result) });
+            void run({
+              key: 'post',
+              action: async () => {
+                const result = await postNotesToPr({
+                  sessionId,
+                  target: reviewTarget,
+                  notes: [note],
+                  addReviewDraft,
+                  closeNote: (id) =>
+                    closeResolvedNote({ sessionId, threadId: noteThreadId({ noteId: id }) }),
+                });
+                env.showToast({ kind: 'success', message: postNotesResultMessage(result) });
+              },
             })
           }
         >
@@ -77,7 +88,14 @@ export const NoteThreadActions = ({ sessionId, entry }: Props) => {
         size="sm"
         variant="ghost"
         disabled={isBusy}
-        onClick={() => void run(() => discardDiffComments({ sessionId, ids: [note.id] }))}
+        isBusy={pressedKey === 'delete'}
+        busyLabel="Deleting"
+        onClick={() =>
+          void run({
+            key: 'delete',
+            action: () => discardDiffComments({ sessionId, ids: [note.id] }),
+          })
+        }
       >
         Delete
       </Button>

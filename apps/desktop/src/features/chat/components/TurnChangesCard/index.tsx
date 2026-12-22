@@ -87,13 +87,7 @@ export const TurnChangesCard = ({ sessionId, runId }: Props) => {
         body="The text from before this reply is still kept."
         detail={retryError ?? failure.message}
         actions={
-          <Button
-            variant="secondary"
-            size="xs"
-            isBusy={isRetrying}
-            disabled={isRetrying}
-            onClick={onRetry}
-          >
+          <Button variant="secondary" size="xs" isBusy={isRetrying} onClick={onRetry}>
             Retry
           </Button>
         }

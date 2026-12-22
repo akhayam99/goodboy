@@ -66,7 +66,7 @@ export const WeightsBand = ({ workspaceId }: Props) => {
             <Button
               size="sm"
               {...actionButtonLookOf({ verb: 'modelWeights.reset', variant: 'ghost' })}
-              disabled={pendingKeys.has(RESET_KEY)}
+              isBusy={pendingKeys.has(RESET_KEY)}
               onClick={() =>
                 void run({
                   key: RESET_KEY,

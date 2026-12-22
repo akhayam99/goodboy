@@ -10,9 +10,14 @@ type Params = {
 
 type Saved = { readonly assignee: LinearIssuePerson | null };
 
+export type ChangeAssigneeParams = {
+  readonly assigneeId: string | null;
+  readonly name: string | null;
+};
+
 type Result = {
   readonly assignee: LinearIssuePerson | null;
-  readonly change: ((assigneeId: string | null) => Promise<void>) | null;
+  readonly change: ((params: ChangeAssigneeParams) => Promise<void>) | null;
 };
 
 export const useLinearIssueAssignee = ({ issue, workspaceId, projectId }: Params): Result => {
@@ -25,14 +30,26 @@ export const useLinearIssueAssignee = ({ issue, workspaceId, projectId }: Params
   }, [issueId, assigneeName]);
 
   const change = useCallback(
-    async (assigneeId: string | null) => {
+    async ({ assigneeId, name }: ChangeAssigneeParams) => {
       if (workspaceId == null) {
         return;
       }
-      const next = await linearUpdateIssueAssignee({ workspaceId, issueId, assigneeId, projectId });
-      setSaved({ assignee: next });
+      const previous = saved;
+      setSaved({ assignee: name === null ? null : { name } });
+      try {
+        const next = await linearUpdateIssueAssignee({
+          workspaceId,
+          issueId,
+          assigneeId,
+          projectId,
+        });
+        setSaved({ assignee: next });
+      } catch (error) {
+        setSaved(previous);
+        throw error;
+      }
     },
-    [workspaceId, issueId, projectId],
+    [workspaceId, issueId, projectId, saved],
   );
 
   return {

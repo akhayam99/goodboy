@@ -28,7 +28,7 @@ export const LimitAmountForm = ({ label, inputId, draft, clearLabel }: Props) =>
     />
     {clearLabel === undefined || draft.amount.trim() === '' ? null : (
       <div className="flex justify-end">
-        <Button variant="ghost" size="sm" disabled={draft.isBusy} onClick={draft.clear}>
+        <Button variant="ghost" size="sm" isBusy={draft.isBusy} onClick={draft.clear}>
           {clearLabel}
         </Button>
       </div>

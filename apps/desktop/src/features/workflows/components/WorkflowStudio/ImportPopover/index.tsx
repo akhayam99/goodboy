@@ -156,7 +156,7 @@ export const ImportPopover = ({ workspaceId, takenNames, renderTrigger = importB
               variant="ghost"
               size="sm"
               onClick={importer.clear}
-              disabled={importer.isImporting}
+              isBusy={importer.isImporting}
               className="text-muted-foreground"
             >
               Clear

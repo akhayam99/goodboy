@@ -45,7 +45,7 @@ export const AcpAgentRow = ({ agent }: Props) => {
         description="Removes the agent from this Mac and from the picker."
         confirmLabel={`Remove ${agent.name}`}
         isOpen={isArmed}
-        onConfirm={() => void remove()}
+        onConfirm={remove}
         onCancel={() => setIsArmed(false)}
         trigger={() => (
           <IconButton

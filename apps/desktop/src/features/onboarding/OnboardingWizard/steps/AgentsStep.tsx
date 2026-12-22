@@ -165,7 +165,7 @@ export const AgentsStep = ({ mode, isLocked, onBack, onDone, setBusy }: Props) =
             <Button
               size="xs"
               variant="quiet"
-              disabled={detection.isChecking}
+              isBusy={detection.isChecking}
               onClick={detection.checkNow}
             >
               Check now

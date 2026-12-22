@@ -9,6 +9,8 @@ type Props = {
   readonly titleOf: (sha: string) => string;
   readonly hasUpstream: boolean;
   readonly isApplying?: boolean;
+  readonly isRewriting?: boolean;
+  readonly isRefreshing?: boolean;
   readonly onRewriteWithAgent: () => void;
   readonly onApplyRewritten: (shouldPush: boolean) => void;
   readonly onDismiss: () => void;
@@ -57,6 +59,8 @@ export const HistoryRunStatus = ({
   titleOf,
   hasUpstream,
   isApplying = false,
+  isRewriting = false,
+  isRefreshing = false,
   onRewriteWithAgent,
   onApplyRewritten,
   onDismiss,
@@ -87,7 +91,8 @@ export const HistoryRunStatus = ({
           <Button
             size="sm"
             variant="secondary"
-            disabled={isApplying}
+            isBusy={isApplying}
+            busyLabel="Applying"
             onClick={() => onApplyRewritten(false)}
           >
             Apply here
@@ -108,12 +113,18 @@ export const HistoryRunStatus = ({
         actions={
           <div className="flex items-center gap-tight">
             {stop.reason === 'conflict' ? (
-              <Button size="sm" variant="secondary" onClick={onRewriteWithAgent}>
+              <Button
+                size="sm"
+                variant="secondary"
+                isBusy={isRewriting}
+                busyLabel="Starting"
+                onClick={onRewriteWithAgent}
+              >
                 Rewrite with an agent
               </Button>
             ) : null}
             {stop.reason === 'head-moved' ? (
-              <Button size="sm" variant="secondary" onClick={onRefresh}>
+              <Button size="sm" variant="secondary" isBusy={isRefreshing} onClick={onRefresh}>
                 Refresh
               </Button>
             ) : null}

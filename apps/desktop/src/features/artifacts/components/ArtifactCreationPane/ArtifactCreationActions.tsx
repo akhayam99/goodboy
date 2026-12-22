@@ -73,7 +73,7 @@ export const ArtifactCreationActions = ({
           {...actionButtonLookOf({ verb: hasDraft ? 'discard draft' : 'cancel', variant: 'ghost' })}
           size="sm"
           onClick={hasDraft ? onArmDiscard : onCancel}
-          disabled={isStarting}
+          isBusy={isStarting}
         >
           Discard
         </Button>

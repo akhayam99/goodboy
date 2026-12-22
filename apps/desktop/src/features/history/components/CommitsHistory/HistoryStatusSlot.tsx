@@ -29,6 +29,8 @@ export const HistoryStatusSlot = ({ run, flow, titleOf, hasUpstream }: Props) =>
       titleOf={titleOf}
       hasUpstream={hasUpstream}
       isApplying={flow.isApplying}
+      isRewriting={flow.isRewriting}
+      isRefreshing={flow.isRefreshing}
       onRewriteWithAgent={flow.rewriteWithAgent}
       onApplyRewritten={flow.applyRewritten}
       onDismiss={flow.dismiss}

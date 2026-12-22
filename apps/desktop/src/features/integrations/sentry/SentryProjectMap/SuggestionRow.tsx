@@ -19,7 +19,7 @@ export const SuggestionRow = ({ suggestion, isBusy, onLink }: Props) => (
       {`${suggestion.sentryProject} → ${suggestion.projectName}`}
       <span className="text-muted-foreground">{` · mapped to ${suggestion.repoName} in Sentry`}</span>
     </span>
-    <Button variant="secondary" size="sm" disabled={isBusy} onClick={onLink}>
+    <Button variant="secondary" size="sm" isBusy={isBusy} onClick={onLink}>
       Link
     </Button>
   </li>

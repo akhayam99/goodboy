@@ -88,14 +88,14 @@ describe('CommentComposer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reply' }));
     fireEvent.click(screen.getByRole('button', { name: 'Reply' }));
     expect(onSubmit).toHaveBeenCalledOnce();
-    expect(screen.getByRole('button', { name: 'Reply' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Reply' }).getAttribute('aria-busy')).toBe('true');
 
     await act(async () => {
       finish();
       await Promise.resolve();
     });
 
-    expect(screen.getByRole('button', { name: 'Reply' }).hasAttribute('disabled')).toBe(false);
+    expect(screen.getByRole('button', { name: 'Reply' }).getAttribute('aria-busy')).toBeNull();
   });
 
   it('shows the error in an alert and keeps the text', () => {

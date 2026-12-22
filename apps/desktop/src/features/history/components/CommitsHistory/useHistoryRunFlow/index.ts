@@ -31,7 +31,14 @@ export const useHistoryRunFlow = ({ sessionId, mountId, hasUpstream }: Params) =
   };
   return {
     isApplying: history.pendingKeys.has('apply'),
-    refresh: () => void loadHistoryDraft({ sessionId, mountId }),
+    isRewriting: history.pendingKeys.has('rewrite'),
+    isRefreshing: history.pendingKeys.has('refresh'),
+    refresh: () =>
+      attempt({
+        key: 'refresh',
+        failureTitle: "Couldn't read the history",
+        task: () => loadHistoryDraft({ sessionId, mountId }),
+      }),
     dismiss: () => dismissHistoryRun({ sessionId, mountId }),
     rewriteWithAgent: () =>
       attempt({

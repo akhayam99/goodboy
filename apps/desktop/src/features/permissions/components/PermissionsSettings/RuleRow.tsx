@@ -42,7 +42,7 @@ export const RuleRow = ({ rule, activeProviders, onRemove }: Props) => {
         variant="ghost"
         size="sm"
         aria-label={`Remove rule: ${what}`}
-        disabled={isRemoving}
+        isBusy={isRemoving}
         onClick={async () => {
           setIsRemoving(true);
           try {

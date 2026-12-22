@@ -108,7 +108,7 @@ export const AutoNextAction = ({
                 <Button
                   variant="quiet"
                   size="sm"
-                  disabled={model.isBusy}
+                  isBusy={model.isBusy}
                   onClick={() => void model.notNow()}
                 >
                   {NAMES.decline}

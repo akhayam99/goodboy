@@ -58,7 +58,7 @@ export const ProviderHealthNotice = ({ info, isChecking, onCheckAgain, target }:
           availability.state === 'signed-out' ? (
             <ObjectActionVerb target={target} actionId="provider.reauth" />
           ) : (
-            <Button size="sm" variant="ghost" disabled={isChecking} onClick={onCheckAgain}>
+            <Button size="sm" variant="ghost" isBusy={isChecking} onClick={onCheckAgain}>
               Check again
             </Button>
           )
@@ -77,7 +77,7 @@ export const ProviderHealthNotice = ({ info, isChecking, onCheckAgain, target }:
       title={cannotCheckTitle({ providerId: info.id })}
       body={cannotCheckBody({ health, nowMs })}
       actions={
-        <Button size="sm" variant="ghost" disabled={isChecking} onClick={onCheckAgain}>
+        <Button size="sm" variant="ghost" isBusy={isChecking} onClick={onCheckAgain}>
           Check again
         </Button>
       }

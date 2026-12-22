@@ -86,7 +86,7 @@ describe('UpdatesSection', () => {
     useAppStore.setState({ updaterStatus: 'checking' });
     render(<UpdatesSection />);
 
-    expect(screen.getByRole('button', { name: 'Checking' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Checking' }).getAttribute('aria-busy')).toBe('true');
   });
 
   it('shows a failed check as a status and keeps Check for updates', () => {

@@ -31,7 +31,8 @@ export const NotificationsHeaderActions = ({ facts }: Props) => {
           <Button
             variant="ghost"
             size="sm"
-            disabled={markAllRead.blockedReason !== null || markAllRead.isBusy}
+            isBusy={markAllRead.isBusy}
+            disabled={markAllRead.blockedReason !== null}
             onClick={() => void runVerb({ actionId: MARK_ALL_READ, run, env })}
           >
             <CheckCheck size={ICON_SIZE.row} aria-hidden />

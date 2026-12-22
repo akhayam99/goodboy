@@ -228,7 +228,7 @@ export const PublishPanel = ({
                 type="button"
                 variant="secondary"
                 size="sm"
-                disabled={isBusy}
+                isBusy={isBusy}
                 onClick={() => void publish(retryTarget)}
               >
                 Retry

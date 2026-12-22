@@ -52,7 +52,7 @@ export const CustomProviderRow = ({ provider }: Props) => {
         description="Removes the key from this Mac and its models from the picker."
         confirmLabel={`Remove ${provider.name}`}
         isOpen={isArmed}
-        onConfirm={() => void remove()}
+        onConfirm={remove}
         onCancel={() => setIsArmed(false)}
         trigger={() => (
           <IconButton

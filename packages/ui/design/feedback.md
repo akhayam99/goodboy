@@ -80,7 +80,10 @@ and answers again when the work ends. The product rules live in
   handler cannot run twice. Under reduced motion the ring holds still and the
   word carries the state. A real `disabled` still means "cannot be pressed
   now" and keeps the grey look; busy is never drawn as disabled, and it wins
-  when a caller passes both. A picker
+  when a caller passes both. In a group of controls only the pressed one is
+  busy and its siblings stay `disabled`; `usePressed` holds which one was
+  pressed. A `disabled` that reads a busy fact is never the answer
+  (`busy-controls.test.ts`). A picker
   that closes on its pick (the reviewer picker) keeps its trigger busy
   and names what it is waiting for in one muted `role="status"` line under
   the field. A confirm in a menu stays open when its action throws, so the

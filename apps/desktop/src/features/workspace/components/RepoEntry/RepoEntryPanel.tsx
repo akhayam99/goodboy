@@ -200,7 +200,8 @@ export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
           <Button
             size="xs"
             variant="primary"
-            disabled={isPulling}
+            isBusy={isPulling}
+            busyLabel="Pulling"
             onClick={() => void pull({ projectIds: pullable.map((row) => row.project.id) })}
           >
             Pull all

@@ -112,7 +112,6 @@ export const SearchIndexBand = () => {
             variant="secondary"
             isBusy={isRebuilding}
             busyLabel="Rebuilding"
-            disabled={isRebuilding}
             onClick={() => void startRebuild()}
           >
             Rebuild

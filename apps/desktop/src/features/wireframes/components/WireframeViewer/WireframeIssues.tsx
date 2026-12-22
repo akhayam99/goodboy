@@ -26,7 +26,7 @@ export const WireframeIssues = ({ issues, sourceText, isRepairing, onRepair }: P
         variant="secondary"
         size="sm"
         onClick={onRepair}
-        disabled={isRepairing}
+        isBusy={isRepairing}
         data-testid="wireframe-repair"
         title="Run the wireframe again on the same evidence pack"
       >

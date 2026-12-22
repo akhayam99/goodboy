@@ -355,7 +355,6 @@ export const CreateReviewForm = ({
       ? `Push and ${lowerDraftLabel}`
       : draftLabel;
   const forceConfirm = forcePushConfirm({ onlyOnline });
-  const isCreateDisabled = isLocked || title.trim().length === 0;
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-section md:grid-cols-[minmax(0,1fr)_296px]">
@@ -421,7 +420,8 @@ export const CreateReviewForm = ({
               size="md"
               variant={submitVariant}
               data-create-submit={submitVariant}
-              disabled={isCreateDisabled}
+              disabled={isWriting || title.trim().length === 0}
+              isBusy={isCreating}
               onClick={() =>
                 canForce ? setIsConfirmingForce(true) : void onCreate({ forcePush: null })
               }

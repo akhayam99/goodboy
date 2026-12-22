@@ -40,7 +40,7 @@ export const LevelUpgradeNotice = ({ workspaceId }: Props) => {
             size="xs"
             variant="secondary"
             intent={actionIntentOf({ verb: USE_FOUR })}
-            disabled={isBusy}
+            isBusy={isBusy}
             onClick={() => void takeFour()}
           >
             {USE_FOUR}
@@ -51,6 +51,7 @@ export const LevelUpgradeNotice = ({ workspaceId }: Props) => {
           variant="ghost"
           intent={actionIntentOf({ verb: DISMISS })}
           disabled={isBusy}
+          isBusy={isBusy && !notice.isFourOffered}
           onClick={() => void dismiss()}
         >
           {DISMISS}

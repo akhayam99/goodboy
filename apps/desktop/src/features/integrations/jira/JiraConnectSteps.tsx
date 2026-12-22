@@ -167,7 +167,8 @@ export const JiraConnectSteps = ({ workspaceId, shouldAutoFocus = false, onConne
             }
             searchable
             noun="project"
-            disabled={lookup === null || isConnecting}
+            disabled={lookup === null}
+            isBusy={isConnecting}
             value={projectKey}
             options={(lookup?.projects ?? []).map((project) => ({
               value: project.key,

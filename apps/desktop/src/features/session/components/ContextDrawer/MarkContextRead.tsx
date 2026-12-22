@@ -38,7 +38,7 @@ export const MarkContextRead = ({ sessionId, changes }: Props) => {
     return null;
   }
   return (
-    <Button variant="ghost" size="sm" disabled={isSaving} onClick={() => void markRead()}>
+    <Button variant="ghost" size="sm" isBusy={isSaving} onClick={() => void markRead()}>
       Mark as read
     </Button>
   );

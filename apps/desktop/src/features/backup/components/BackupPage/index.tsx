@@ -133,7 +133,12 @@ export const BackupPage = () => {
           rowKey="backup-import"
           help="Opens a backup file and shows what changes first."
         >
-          <Button variant="secondary" onClick={() => void chooseImportFile()}>
+          <Button
+            variant="secondary"
+            isBusy={importPhase === 'previewing'}
+            busyLabel="Reading"
+            onClick={() => void chooseImportFile()}
+          >
             Choose file
           </Button>
         </SettingRow>

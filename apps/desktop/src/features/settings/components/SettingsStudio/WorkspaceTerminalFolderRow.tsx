@@ -87,16 +87,11 @@ export const WorkspaceTerminalFolderRow = ({ workspaceId }: Props) => {
         {folder ?? 'No folder yet'}
       </span>
       {isOverridden ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={isBusy}
-          onClick={() => void save({ next: null })}
-        >
+        <Button variant="ghost" size="sm" isBusy={isBusy} onClick={() => void save({ next: null })}>
           Use the default
         </Button>
       ) : null}
-      <Button variant="ghost" size="sm" disabled={isBusy} onClick={() => void change()}>
+      <Button variant="ghost" size="sm" isBusy={isBusy} onClick={() => void change()}>
         Change
       </Button>
     </div>

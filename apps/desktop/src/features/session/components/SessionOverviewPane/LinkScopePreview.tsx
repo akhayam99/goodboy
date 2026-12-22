@@ -69,7 +69,13 @@ export const LinkScopePreview = ({
       )}
     </p>
     <div className="flex items-center gap-tight">
-      <Button size="sm" variant="primary" disabled={isLinking || isDuplicate} onClick={onLink}>
+      <Button
+        size="sm"
+        variant="primary"
+        isBusy={isLinking}
+        disabled={isDuplicate}
+        onClick={onLink}
+      >
         {`Link ${identifier}`}
       </Button>
       {canStar ? (

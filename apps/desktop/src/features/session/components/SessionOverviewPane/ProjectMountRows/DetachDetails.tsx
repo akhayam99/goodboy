@@ -48,7 +48,7 @@ export const DetachDetails = ({ projectName, details, isBusy, onKeepFiles }: Pro
             <Button
               size="sm"
               variant="secondary"
-              disabled={isBusy}
+              isBusy={isBusy}
               className="w-fit"
               onClick={onKeepFiles}
             >

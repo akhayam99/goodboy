@@ -90,7 +90,7 @@ describe('TranscriptCard', () => {
       />,
     );
     const button = screen.getByRole('button', { name: 'Retrying' });
-    expect(button.hasAttribute('disabled')).toBe(true);
+    expect(button.getAttribute('aria-busy')).toBe('true');
   });
 
   it('clamps a long user message until Show all is pressed', async () => {

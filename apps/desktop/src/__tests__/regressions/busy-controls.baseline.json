@@ -2,7 +2,6 @@
   "apps/desktop/src/features/artifacts/components/ArtifactDocumentDrawer/PlanDrawerFrame.tsx": 1,
   "apps/desktop/src/features/artifacts/components/ArtifactList/index.tsx": 1,
   "apps/desktop/src/features/artifacts/components/PlanEditor/index.tsx": 1,
-  "apps/desktop/src/features/backup/components/BackupPage/index.tsx": 1,
   "apps/desktop/src/features/session/components/SessionOverviewPane/GoalTeaser.tsx": 2,
   "apps/desktop/src/features/workspace/components/LocateMovedProjects/index.tsx": 1,
   "apps/desktop/src/features/workspace/components/ProjectGitPill/ProjectGitDetail.tsx": 1

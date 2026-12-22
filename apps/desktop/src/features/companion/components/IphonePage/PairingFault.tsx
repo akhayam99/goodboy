@@ -20,7 +20,7 @@ export const PairingFault = ({ fault, isBusy, onReset }: Props) => (
         variant="secondary"
         size="sm"
         intent={actionIntentOf({ verb: 'reset' })}
-        disabled={isBusy}
+        isBusy={isBusy}
         onClick={() => void onReset()}
       >
         Reset pairing

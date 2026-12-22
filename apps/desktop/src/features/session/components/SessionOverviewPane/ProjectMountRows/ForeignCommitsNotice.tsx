@@ -47,7 +47,7 @@ export const ForeignCommitsNotice = ({ sessionId, row, status, state }: Props) =
           : error
       }
       actions={
-        <Button size="sm" disabled={!isClean || isBusy} onClick={() => void move()}>
+        <Button size="sm" isBusy={isBusy} disabled={!isClean} onClick={() => void move()}>
           <span className={isBusy ? 'text-shimmer' : undefined}>Use the PR&apos;s commits</span>
         </Button>
       }
