@@ -211,7 +211,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
     if (isBusy && dropdown.open) {
       closeToTrigger();
     }
-  }, [isBusy]);
+  }, [closeToTrigger, dropdown.open, isBusy]);
 
   const activeId =
     isOpen && activeIndex >= 0 ? listboxOptionId({ id: listboxId, index: activeIndex }) : undefined;

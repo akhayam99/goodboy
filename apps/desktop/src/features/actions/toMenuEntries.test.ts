@@ -101,7 +101,7 @@ describe('toMenuEntries', () => {
         actionOf({
           confirm: {
             title: 'Push to Northwind?',
-            description: null,
+            description: 'Sends 2 commits to payments-api.',
             confirmLabel: 'Push',
             role: 'primary',
           },
