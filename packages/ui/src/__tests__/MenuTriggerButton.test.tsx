@@ -85,6 +85,37 @@ describe('MenuTriggerButton', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it.each([
+    { key: 'ArrowDown', isBusy: false },
+    { key: 'ArrowUp', isBusy: false },
+    { key: 'ArrowDown', isBusy: true },
+    { key: 'ArrowUp', isBusy: true },
+  ])('opens the closed menu on $key, busy is $isBusy', ({ key, isBusy }) => {
+    const onClick = vi.fn();
+    render(
+      <MenuTriggerButton label="Branch actions" isOpen={false} isBusy={isBusy} onClick={onClick}>
+        <svg />
+      </MenuTriggerButton>,
+    );
+
+    fireEvent.keyDown(trigger(), { key });
+
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('leaves the arrow keys to the menu once it is open', () => {
+    const onClick = vi.fn();
+    render(
+      <MenuTriggerButton label="Branch actions" isOpen onClick={onClick}>
+        <svg />
+      </MenuTriggerButton>,
+    );
+
+    fireEvent.keyDown(trigger(), { key: 'ArrowDown' });
+
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
   it('says More actions on hover while the contextual name stays in aria-label', () => {
     vi.useFakeTimers();
     render(

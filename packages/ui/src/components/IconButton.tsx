@@ -80,8 +80,6 @@ export const IconButton = ({
       <button
         type={type}
         aria-label={label}
-        aria-busy={busy ? true : undefined}
-        aria-disabled={busy ? true : undefined}
         disabled={disabled === true && !busy}
         data-size={size}
         data-mark={mark}
@@ -104,6 +102,8 @@ export const IconButton = ({
         onClick={busyClickOf({ isBusy: busy, onClick })}
         onKeyDown={busyKeyDownOf({ isBusy: busy, onKeyDown })}
         {...rest}
+        aria-busy={busy ? true : rest['aria-busy']}
+        aria-disabled={busy ? true : rest['aria-disabled']}
       >
         <Icon
           size={iconSize ?? ICON_BUTTON_GLYPH[size]}

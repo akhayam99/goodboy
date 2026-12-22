@@ -80,7 +80,9 @@ and answers again when the work ends. The product rules live in
   handler cannot run twice. `MenuTriggerButton` is the exception: it only opens a menu and
   never starts work, so it takes `aria-busy` and the ring, drops `aria-disabled`, and still
   opens on click, Enter, Space and the arrow keys while the run of its object waits; the
-  menu rows say what is held. Under reduced motion the ring holds still and the
+  menu rows say what is held. The ring itself waits 150 ms in the CSS of
+  `spin-border-control`, so a fast local action never flashes it, while
+  `aria-busy` is set and a second press is blocked at once. Under reduced motion the ring holds still and the
   word carries the state. A real `disabled` still means "cannot be pressed
   now" and keeps the grey look; busy is never drawn as disabled, and it wins
   when a caller passes both. In a group of controls only the pressed one is
@@ -131,7 +133,9 @@ and answers again when the work ends. The product rules live in
   surface of the run is mounted and as an unread row when none is left, and
   its success never toasts. A done line may keep a Follow button when the
   toast it replaced navigated. A slow run adds its elapsed seconds to the
-  busy word after three seconds (`busyWordOf`), and a run under 150 ms never
+  busy word after three seconds (`busyWordOf`), kept out of the live region
+  (`aria-hidden`, and the region never takes `aria-busy`) so a screen reader
+  says the word once and not every tick, and a run under 150 ms never
   draws a busy mark (`usePendingMark`).
 
 The registry buttons run through the `action-runs` slice

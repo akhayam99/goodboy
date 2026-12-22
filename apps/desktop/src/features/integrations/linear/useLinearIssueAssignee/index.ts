@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ProjectId, WorkspaceId } from '@goodboy/types';
 import { linearUpdateIssueAssignee, type LinearIssue, type LinearIssuePerson } from '../client';
 
@@ -24,32 +24,60 @@ export const useLinearIssueAssignee = ({ issue, workspaceId, projectId }: Params
   const [saved, setSaved] = useState<Saved | null>(null);
   const issueId = issue.id;
   const assigneeName = issue.assignee?.name ?? null;
+  const issueIdRef = useRef(issueId);
+  const confirmedRef = useRef<Saved | null>(null);
+  const latestRef = useRef(0);
+  const queueRef = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
+    issueIdRef.current = issueId;
+    latestRef.current += 1;
+    queueRef.current = Promise.resolve();
+  }, [issueId]);
+
+  useEffect(() => {
+    confirmedRef.current = null;
     setSaved(null);
   }, [issueId, assigneeName]);
 
   const change = useCallback(
-    async ({ assigneeId, name }: ChangeAssigneeParams) => {
+    ({ assigneeId, name }: ChangeAssigneeParams): Promise<void> => {
       if (workspaceId == null) {
-        return;
+        return Promise.resolve();
       }
-      const previous = saved;
+      latestRef.current += 1;
+      const sequence = latestRef.current;
       setSaved({ assignee: name === null ? null : { name } });
-      try {
-        const next = await linearUpdateIssueAssignee({
-          workspaceId,
-          issueId,
-          assigneeId,
-          projectId,
-        });
-        setSaved({ assignee: next });
-      } catch (error) {
-        setSaved(previous);
-        throw error;
-      }
+      const execute = async (): Promise<void> => {
+        if (issueIdRef.current !== issueId) {
+          return;
+        }
+        try {
+          const next = await linearUpdateIssueAssignee({
+            workspaceId,
+            issueId,
+            assigneeId,
+            projectId,
+          });
+          if (issueIdRef.current !== issueId) {
+            return;
+          }
+          confirmedRef.current = { assignee: next };
+          if (latestRef.current === sequence) {
+            setSaved({ assignee: next });
+          }
+        } catch (error) {
+          if (issueIdRef.current === issueId && latestRef.current === sequence) {
+            setSaved(confirmedRef.current);
+          }
+          throw error;
+        }
+      };
+      const run = queueRef.current.then(execute, execute);
+      queueRef.current = run;
+      return run;
     },
-    [workspaceId, issueId, projectId, saved],
+    [workspaceId, issueId, projectId],
   );
 
   return {

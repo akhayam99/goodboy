@@ -278,7 +278,7 @@ describe('the job banner', () => {
       await showRun(patch);
 
       const line = screen.getByRole('status', { name: 'Rebase job' });
-      expect(line.getAttribute('aria-busy')).toBe('true');
+      expect(line.getAttribute('aria-busy')).toBeNull();
       expect(line.textContent).toContain('Rebasing payments-api on main');
       expect(line.textContent).toContain(word);
     },
@@ -306,7 +306,7 @@ describe('the job banner', () => {
     const line = screen.getByRole('status', { name: 'Rebase job' });
 
     expect(work?.word).toBe('Replaying');
-    expect(line.getAttribute('aria-busy')).toBe('true');
+    expect(line.getAttribute('aria-busy')).toBeNull();
     expect(line.textContent).toContain(work?.label ?? 'missing');
     expect(chip?.text).toBe(work?.word);
     expect(chip?.isBreathing).toBe(true);

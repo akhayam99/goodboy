@@ -100,6 +100,26 @@ describe('Button', () => {
     expect(button.getAttribute('aria-disabled')).toBe('true');
   });
 
+  it('keeps the busy aria values over the ones a caller passes', () => {
+    render(
+      <Button isBusy aria-disabled={false} aria-busy={false}>
+        Save
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Save' });
+
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('passes the aria values of a caller through while idle', () => {
+    render(<Button aria-disabled={false}>Save</Button>);
+
+    expect(screen.getByRole('button', { name: 'Save' }).getAttribute('aria-disabled')).toBe(
+      'false',
+    );
+  });
+
   it('uses the shared focus treatment', () => {
     render(<Button>Save</Button>);
     const classes = screen.getByRole('button', { name: 'Save' }).className.split(' ');

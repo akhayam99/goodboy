@@ -52,7 +52,10 @@ describe('ActionStatusLine pending word', () => {
   it('says the pending word with the seconds when a menu row owns the run', () => {
     render(<ActionStatusLine controls={controlsOf({ slot: 'menu' })} showReasons={false} />);
 
-    expect(screen.getByRole('status').textContent).toBe('Stopping agents… 4s');
+    const line = screen.getByRole('status');
+    expect(line.textContent).toBe('Stopping agents… 4s');
+    expect(line.getAttribute('aria-busy')).toBeNull();
+    expect(line.querySelector('[aria-hidden="true"]')?.textContent).toBe(' 4s');
   });
 
   it('says nothing more when the page draws the menu action as its own button', () => {

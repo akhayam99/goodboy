@@ -63,6 +63,22 @@ describe('IconButton', () => {
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
+  it('keeps the busy aria values over the ones a caller passes', () => {
+    render(<IconButton busy aria-disabled={false} icon={Trash2} label="Delete session" />);
+    const button = screen.getByRole('button', { name: 'Delete session' });
+
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('passes the aria values of a caller through while idle', () => {
+    render(<IconButton aria-disabled={false} icon={Trash2} label="Delete session" />);
+
+    expect(
+      screen.getByRole('button', { name: 'Delete session' }).getAttribute('aria-disabled'),
+    ).toBe('false');
+  });
+
   it('draws its shortcut after the name as faint keys, never in parentheses', async () => {
     registerShortcutGlyphs({ lookup: ({ id }) => (id === 'ask.open' ? '⌘L' : '') });
     render(<IconButton icon={Trash2} label="Ask an agent" shortcut="ask.open" />);

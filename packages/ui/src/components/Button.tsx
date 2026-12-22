@@ -161,8 +161,6 @@ export const Button = ({
     <button
       type={type}
       disabled={disabled === true && !isBusy}
-      aria-busy={isBusy ? true : undefined}
-      aria-disabled={isBusy ? true : undefined}
       data-size={size}
       data-variant={variant}
       data-intent={intent}
@@ -176,6 +174,8 @@ export const Button = ({
       onClick={busyClickOf({ isBusy, onClick })}
       onKeyDown={busyKeyDownOf({ isBusy, onKeyDown })}
       {...rest}
+      aria-busy={isBusy ? true : rest['aria-busy']}
+      aria-disabled={isBusy ? true : rest['aria-disabled']}
     >
       {isBusy ? (busyLabel ?? children) : children}
     </button>

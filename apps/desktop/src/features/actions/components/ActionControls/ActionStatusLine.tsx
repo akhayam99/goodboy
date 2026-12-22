@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import type { ActionRun } from '../../../../store/slices/action-runs/types';
 import type { ActionControls } from '../../useActionControls';
 import { ActionFollowButton } from './ActionFollowButton';
-import { busyWordOf } from '../../busyWordOf';
 import { ActionRunLine } from '../../../../shared/components/ActionRunLine';
 
 type Props = {
@@ -38,10 +37,7 @@ const pendingWordOf = ({ controls, shownIds = [] }: PendingWordParams): string |
   if (pending === undefined || pending.slot !== 'menu' || shownIds.includes(pending.id)) {
     return null;
   }
-  return busyWordOf({
-    word: pending.pendingLabel ?? pending.label,
-    seconds: controls.pendingSeconds,
-  }).label;
+  return pending.pendingLabel ?? pending.label;
 };
 
 const lineRunOf = ({
@@ -110,6 +106,7 @@ export const ActionStatusLine = ({
         canRetry={canRetry}
         isReservingDone
         pendingWord={pendingWordOf({ controls, shownIds })}
+        pendingSeconds={controls.pendingSeconds}
       />
     </div>
   );

@@ -93,4 +93,42 @@ describe('toMenuEntries', () => {
     });
     expect(itemOf({ entries })?.isBusy).toBe(true);
   });
+
+  it('lets a confirmed row reject so the confirmation can show the error', async () => {
+    const showToast = vi.fn();
+    const entries = toMenuEntries({
+      actions: [
+        actionOf({
+          confirm: {
+            title: 'Push to Northwind?',
+            description: 'Sends 2 commits to payments-api.',
+            confirmLabel: 'Push',
+            role: 'primary',
+          },
+        }),
+      ],
+      env: { ...ENV, showToast },
+      run: async () => {
+        throw new Error('remote rejected the push');
+      },
+    });
+
+    await expect(itemOf({ entries })?.onSelect(null)).rejects.toThrow('remote rejected the push');
+    expect(showToast).not.toHaveBeenCalled();
+  });
+
+  it('keeps the toast for a row that closes before it runs', async () => {
+    const showToast = vi.fn();
+    const entries = toMenuEntries({
+      actions: [actionOf({})],
+      env: { ...ENV, showToast },
+      run: async () => {
+        throw new Error('remote rejected the push');
+      },
+    });
+
+    await itemOf({ entries })?.onSelect(null);
+
+    expect(showToast).toHaveBeenCalledOnce();
+  });
 });
