@@ -103,8 +103,8 @@ describe('modelForStep matrix: role by size by provider', () => {
     const run = (size: StepSize | null) =>
       modelForStep({ slot: IMPLEMENTER, size, defaultProvider: 'anthropic' });
     expect(run('small')).toMatchObject({ model: 'haiku-5.5', effort: 'medium', rung: 'light' });
-    expect(run(null)).toMatchObject({ model: 'sonnet-5.5', effort: 'medium', rung: 'standard' });
-    expect(run('large')).toMatchObject({ model: 'sonnet-5.5', effort: 'high', rung: 'hard' });
+    expect(run(null)).toMatchObject({ model: 'sonnet-5.6', effort: 'medium', rung: 'standard' });
+    expect(run('large')).toMatchObject({ model: 'sonnet-5.6', effort: 'high', rung: 'hard' });
   });
 
   it('puts a normal planner and a normal or large reviewer on the Hard model of each provider', () => {
@@ -236,7 +236,7 @@ describe('modelForStep matrix: a rung the provider cannot run', () => {
     });
     expect(pick).toMatchObject({
       provider: 'anthropic',
-      model: 'sonnet-5.5',
+      model: 'sonnet-5.6',
       effort: 'high',
       rung: 'hard',
       step: 'next-in-column',

@@ -13,6 +13,7 @@ type Row = {
   readonly attempt: number;
   readonly connectedProviders: ReadonlyArray<ProviderId>;
   readonly wantsThinker?: boolean;
+  readonly cliVersions?: Partial<Record<ProviderId, string | null>>;
   readonly coolingDownProviders?: ReadonlyArray<ProviderId>;
   readonly enabledProviders?: ReadonlyArray<ProviderId> | null;
   readonly expected: TurnFallbackPlan | null;
@@ -44,7 +45,7 @@ const ROWS: ReadonlyArray<Row> = [
     model: 'opus-5',
     attempt: 0,
     connectedProviders: CONNECTED,
-    expected: { provider: 'anthropic', model: 'sonnet-5.5' },
+    expected: { provider: 'anthropic', model: 'sonnet-5.6' },
   },
   {
     name: 'rate limit on the older Haiku moves to the newer cheap sibling first',
@@ -116,6 +117,7 @@ const ROWS: ReadonlyArray<Row> = [
     model: 'opus-5.5',
     attempt: 0,
     connectedProviders: CONNECTED,
+    cliVersions: { anthropic: '2.1.250' },
     expected: { provider: 'anthropic', model: 'opus-5' },
   },
   {
@@ -170,7 +172,7 @@ const ROWS: ReadonlyArray<Row> = [
     model: 'gpt-6',
     attempt: 0,
     connectedProviders: ['codex', 'anthropic'],
-    expected: { provider: 'anthropic', model: 'opus-5.5' },
+    expected: { provider: 'anthropic', model: 'opus-5.6' },
   },
   {
     name: 'an account usage limit on Astra lands on the top thinker for a planner',
@@ -189,7 +191,7 @@ const ROWS: ReadonlyArray<Row> = [
     model: 'gemini-3.1-pro',
     attempt: 0,
     connectedProviders: ['gemini', 'anthropic'],
-    expected: { provider: 'anthropic', model: 'sonnet-5.5' },
+    expected: { provider: 'anthropic', model: 'sonnet-5.6' },
   },
   {
     name: 'a cooling provider is skipped for the next one in the pool',
@@ -199,7 +201,7 @@ const ROWS: ReadonlyArray<Row> = [
     attempt: 0,
     connectedProviders: ['codex', 'gemini', 'anthropic'],
     coolingDownProviders: ['gemini'],
-    expected: { provider: 'anthropic', model: 'opus-5.5' },
+    expected: { provider: 'anthropic', model: 'opus-5.6' },
   },
   {
     name: 'a provider outside the workspace pool never takes the turn',
@@ -316,7 +318,7 @@ describe('planTurnFallback', () => {
         connectedProviders: ['anthropic', 'codex'],
         preferred: { provider: 'gemini', model: 'gemini-3.1-pro' },
       }),
-    ).toEqual({ provider: 'anthropic', model: 'sonnet-5.5' });
+    ).toEqual({ provider: 'anthropic', model: 'sonnet-5.6' });
   });
 
   it('degrades to the heuristic when the role fallback model is not in the catalogue', () => {
@@ -330,7 +332,7 @@ describe('planTurnFallback', () => {
         connectedProviders: CONNECTED,
         preferred: { provider: 'codex', model: 'gpt-99' },
       }),
-    ).toEqual({ provider: 'anthropic', model: 'sonnet-5.5' });
+    ).toEqual({ provider: 'anthropic', model: 'sonnet-5.6' });
   });
 
   it('degrades to the heuristic when the role fallback is the pair that just failed', () => {
@@ -344,7 +346,7 @@ describe('planTurnFallback', () => {
         connectedProviders: CONNECTED,
         preferred: { provider: 'anthropic', model: 'opus-5' },
       }),
-    ).toEqual({ provider: 'anthropic', model: 'sonnet-5.5' });
+    ).toEqual({ provider: 'anthropic', model: 'sonnet-5.6' });
   });
 
   it('never drops an account usage limit onto a cheaper model of the same provider', () => {
@@ -444,7 +446,7 @@ describe('planTurnFallback', () => {
         enabledProviders: ['anthropic', 'codex'],
         preferred: { provider: 'gemini', model: 'gemini-3.1-pro' },
       }),
-    ).toEqual({ provider: 'anthropic', model: 'sonnet-5.5' });
+    ).toEqual({ provider: 'anthropic', model: 'sonnet-5.6' });
   });
 
   it('keeps a same-provider role fallback while another provider cools down', () => {

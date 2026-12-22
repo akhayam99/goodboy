@@ -150,13 +150,13 @@ const deliverToLead = async ({ agentId }: LeadTurnParams) => {
 };
 
 describe('the model a Lead turn runs on', () => {
-  it('is Sonnet 5.5 for a new Lead, also after a restart', async () => {
+  it('is Sonnet 5.6 for a new Lead, also after a restart', async () => {
     const agentId = await startLead();
     restartApp();
 
     expect(await deliverToLead({ agentId })).toMatchObject({
       provider: 'anthropic',
-      model: 'claude-sonnet-5-5',
+      model: 'claude-sonnet-5-6',
     });
   });
 

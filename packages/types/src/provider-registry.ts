@@ -52,12 +52,20 @@ export type ModelPriceLevel = {
   readonly cachedInputPerMtok?: number;
 };
 
+export type ModelPriceChange = {
+  readonly from: string;
+  readonly inputPerMtok: number;
+  readonly outputPerMtok: number;
+  readonly cachedInputPerMtok?: number;
+};
+
 export type ModelPrice = {
   readonly inputPerMtok: number;
   readonly outputPerMtok: number;
   readonly cachedInputPerMtok?: number;
   readonly assumed?: true;
   readonly aboveLevel?: ModelPriceLevel;
+  readonly changes?: ReadonlyArray<ModelPriceChange>;
 };
 
 export const EFFORT_LEVELS = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const;

@@ -86,10 +86,10 @@ describe('Models by weight', () => {
   it('shows the models of the connected Lead providers in the column of their weight', () => {
     render(<WeightsBand workspaceId={WORKSPACE.id} />);
 
-    column({ name: 'Heavy' }).getByRole('switch', { name: 'Use Opus 5.5' });
-    column({ name: 'Standard' }).getByRole('switch', { name: 'Use Sonnet 5.5' });
+    column({ name: 'Heavy' }).getByRole('switch', { name: 'Use Opus 5.6' });
+    column({ name: 'Standard' }).getByRole('switch', { name: 'Use Sonnet 5.6' });
     column({ name: 'Light' }).getByRole('switch', { name: 'Use Haiku 5.5' });
-    expect(column({ name: 'Heavy' }).queryByRole('switch', { name: 'Use Sonnet 5.5' })).toBeNull();
+    expect(column({ name: 'Heavy' }).queryByRole('switch', { name: 'Use Sonnet 5.6' })).toBeNull();
   });
 
   it('never shows the models of a provider that is not connected', () => {
@@ -106,13 +106,13 @@ describe('Models by weight', () => {
 
     expect(
       column({ name: 'Heavy' })
-        .getByRole('switch', { name: 'Use Opus 5.5' })
+        .getByRole('switch', { name: 'Use Opus 5.6' })
         .getAttribute('aria-checked'),
     ).toBe('true');
     fireEvent.click(column({ name: 'Heavy' }).getByRole('button', { name: /Older versions/ }));
     expect(
       column({ name: 'Heavy' })
-        .getByRole('switch', { name: 'Use Opus 4.8' })
+        .getByRole('switch', { name: 'Use Opus 5.5' })
         .getAttribute('aria-checked'),
     ).toBe('false');
   });
@@ -120,12 +120,12 @@ describe('Models by weight', () => {
   it('writes the hidden models when a model is switched off', async () => {
     render(<WeightsBand workspaceId={WORKSPACE.id} />);
 
-    fireEvent.click(column({ name: 'Heavy' }).getByRole('switch', { name: 'Use Opus 5.5' }));
+    fireEvent.click(column({ name: 'Heavy' }).getByRole('switch', { name: 'Use Opus 5.6' }));
 
     await waitFor(() =>
       expect(saveSetting).toHaveBeenCalledWith(
         SETTING_HIDDEN_MODELS,
-        expect.stringContaining('opus-5.5'),
+        expect.stringContaining('opus-5.6'),
       ),
     );
   });
@@ -134,23 +134,23 @@ describe('Models by weight', () => {
     render(<WeightsBand workspaceId={WORKSPACE.id} />);
 
     fireEvent.click(
-      column({ name: 'Heavy' }).getByRole('button', { name: 'Move Opus 5.5 to Standard' }),
+      column({ name: 'Heavy' }).getByRole('button', { name: 'Move Opus 5.6 to Standard' }),
     );
 
     await waitFor(() =>
       expect(useAppStore.getState().workspaceOverrides[WORKSPACE.id]?.modelWeights).toEqual({
-        'anthropic:opus-5.5': 'standard',
+        'anthropic:opus-5.6': 'standard',
       }),
     );
-    column({ name: 'Standard' }).getByRole('switch', { name: 'Use Opus 5.5' });
-    expect(column({ name: 'Heavy' }).queryByRole('switch', { name: 'Use Opus 5.5' })).toBeNull();
+    column({ name: 'Standard' }).getByRole('switch', { name: 'Use Opus 5.6' });
+    expect(column({ name: 'Heavy' }).queryByRole('switch', { name: 'Use Opus 5.6' })).toBeNull();
   });
 
   it('moves a model one weight lighter with Alt and the right arrow', async () => {
     render(<WeightsBand workspaceId={WORKSPACE.id} />);
 
     fireEvent.keyDown(
-      column({ name: 'Heavy' }).getByRole('listitem', { name: /^Opus 5.5, Heavy/ }),
+      column({ name: 'Heavy' }).getByRole('listitem', { name: /^Opus 5.6, Heavy/ }),
       {
         key: 'ArrowRight',
         altKey: true,
@@ -159,7 +159,7 @@ describe('Models by weight', () => {
 
     await waitFor(() =>
       expect(useAppStore.getState().workspaceOverrides[WORKSPACE.id]?.modelWeights).toEqual({
-        'anthropic:opus-5.5': 'standard',
+        'anthropic:opus-5.6': 'standard',
       }),
     );
   });
@@ -170,7 +170,7 @@ describe('Models by weight', () => {
         [WORKSPACE.id]: {
           ...WORKSPACE.overrides,
           providerPool: POLICY,
-          modelWeights: { 'anthropic:opus-5.5': 'light' },
+          modelWeights: { 'anthropic:opus-5.6': 'light' },
         },
       },
     });
@@ -178,7 +178,7 @@ describe('Models by weight', () => {
 
     fireEvent.click(
       column({ name: 'Light' }).getByRole('button', {
-        name: 'Put Opus 5.5 back to its shipped weight',
+        name: 'Put Opus 5.6 back to its shipped weight',
       }),
     );
 
@@ -187,7 +187,7 @@ describe('Models by weight', () => {
         useAppStore.getState().workspaceOverrides[WORKSPACE.id]?.modelWeights ?? null,
       ).toBeNull(),
     );
-    column({ name: 'Heavy' }).getByRole('switch', { name: 'Use Opus 5.5' });
+    column({ name: 'Heavy' }).getByRole('switch', { name: 'Use Opus 5.6' });
   });
 
   it('offers Reset to shipped weights only after a model was moved', async () => {
@@ -200,7 +200,7 @@ describe('Models by weight', () => {
         [WORKSPACE.id]: {
           ...WORKSPACE.overrides,
           providerPool: POLICY,
-          modelWeights: { 'anthropic:opus-5.5': 'light' },
+          modelWeights: { 'anthropic:opus-5.6': 'light' },
         },
       },
     });
@@ -258,13 +258,13 @@ describe('Models by weight', () => {
     render(<WeightsBand workspaceId={WORKSPACE.id} />);
 
     fireEvent.click(
-      column({ name: 'Heavy' }).getByRole('button', { name: 'Move Opus 5.5 to Standard' }),
+      column({ name: 'Heavy' }).getByRole('button', { name: 'Move Opus 5.6 to Standard' }),
     );
 
     await waitFor(() => screen.getByText(/settings file is locked/));
     expect(
       useAppStore.getState().workspaceOverrides[WORKSPACE.id]?.modelWeights ?? null,
     ).toBeNull();
-    column({ name: 'Heavy' }).getByRole('switch', { name: 'Use Opus 5.5' });
+    column({ name: 'Heavy' }).getByRole('switch', { name: 'Use Opus 5.6' });
   });
 });

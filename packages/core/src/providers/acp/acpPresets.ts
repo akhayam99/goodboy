@@ -59,8 +59,8 @@ export const ACP_PRESETS: ReadonlyArray<AcpPreset> = [
     name: 'Mistral Vibe',
     command: 'vibe-acp',
     argsText: '',
-    installCommand: null,
-    signInStep: null,
+    installCommand: 'curl -LsSf https://mistral.ai/vibe/install.sh | bash',
+    signInStep: 'vibe in a terminal and sign in with the browser or an API key',
     sourceUrl: 'https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides',
   },
   {

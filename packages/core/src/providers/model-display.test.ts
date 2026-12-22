@@ -32,7 +32,7 @@ describe('provider model display', () => {
   });
 
   it('resolves pre-slugged OpenRouter models', () => {
-    expect(getModelProvider('openrouter/anthropic/claude-sonnet-4.5')).toBe('openrouter');
+    expect(getModelProvider('openrouter/anthropic/claude-opus-4.8')).toBe('openrouter');
     expect(getModelDescriptor({ id: 'openrouter/openai/gpt-5.4' })?.family).toBe('gpt');
   });
 
@@ -60,7 +60,7 @@ describe('provider model display', () => {
 
   it('keeps keys shared with cursor attributed to the provider that owns them', () => {
     expect(getModelProvider('kimi-k3')).toBe('moonshot');
-    expect(getModelProvider('muse-spark-1.3')).toBe('opencode');
+    expect(getModelProvider('muse-spark-1.3')).toBe('cursor');
     expect(getModelProvider('grok-4.6')).toBe('cursor');
     expect(getModelProvider('grok-4.7')).toBe('cursor');
     expect(getModelProvider('opus-5')).toBe('anthropic');

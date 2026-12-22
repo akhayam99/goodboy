@@ -89,7 +89,7 @@ describe('provider page CLI row', () => {
     expect(screen.getByRole('region', { name: 'Connect card' })).toBeDefined();
     expect(
       screen.getByText(
-        'Fable 5.2, Fable 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5 need a newer Claude CLI',
+        'Fable 5.2, Fable 5.1, Opus 5.6, Opus 5.5, Sonnet 5.6, Sonnet 5.5 and Haiku 5.5 need a newer Claude CLI',
       ),
     ).toBeDefined();
     expect(updateProviderCli).toHaveBeenCalledOnce();

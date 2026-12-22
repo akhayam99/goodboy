@@ -82,7 +82,7 @@ describe('agentReferenceRouting', () => {
       session: makeSession(),
     });
 
-    expect(result).toEqual({ provider: 'anthropic', model: 'opus-5.5', effort: 'high' });
+    expect(result).toEqual({ provider: 'anthropic', model: 'opus-5.6', effort: 'high' });
   });
 
   it('honors the Provider studio role preference for the agent kind', () => {

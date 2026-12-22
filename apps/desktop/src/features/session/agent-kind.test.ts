@@ -331,7 +331,7 @@ describe('AGENT_KIND_DEFAULTS', () => {
     expect(kindRouting({ kind: 'scout' })).toMatchObject({ model: 'haiku-5.5', effort: 'medium' });
     expect(kindRouting({ kind: 'docs' })).toMatchObject({ model: 'haiku-5.5', effort: 'medium' });
     expect(kindRouting({ kind: 'generic' })).toMatchObject({
-      model: 'sonnet-5.5',
+      model: 'sonnet-5.6',
       effort: 'medium',
     });
   });
@@ -938,7 +938,7 @@ describe('the Auto role, while it is not offered', () => {
 
   it('starts on the same model and effort as the Generalist', () => {
     expect(kindRouting({ kind: 'auto' })).toEqual(kindRouting({ kind: 'generic' }));
-    expect(kindRouting({ kind: 'auto' })).toMatchObject({ model: 'sonnet-5.5', effort: 'medium' });
+    expect(kindRouting({ kind: 'auto' })).toMatchObject({ model: 'sonnet-5.6', effort: 'medium' });
   });
 
   it('carries the Auto prompt, which says it never edits', () => {
