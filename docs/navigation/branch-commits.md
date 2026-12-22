@@ -22,7 +22,7 @@ base row at the fork.
 - Each row's `...` menu lives in a fixed cell that shows on hover and focus
   (`row-actions`, `HistoryRowActions`). Move up, Move down and Copy subject stay on
   the right click, since the drag handle moves a commit.
-- The page header has one `?` button (`HistoryKeysHint`, an anchored popover) with
+- Next to the commit count sits one `?` button (`HistoryKeysHint`, an anchored popover) with
   `How to edit commits` (the Guide chapter Commits) and the keys of the focused row
   (`useHistoryKeys/historyKeys.ts`); no teaching line sits under the list.
 - Merged and Closed make the page read only: Commits shows its list without editing

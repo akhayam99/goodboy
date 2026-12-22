@@ -225,6 +225,7 @@ export const CommitsHistory = ({ sessionId, worktreePath, isReadOnly = false }: 
               sessionId={sessionId}
               view={view}
               isDone={isDone}
+              hint={isInteractive && !isDone ? <HistoryKeysHint /> : null}
               rows={rows}
               listRef={listRef}
               positions={positions}
@@ -253,10 +254,7 @@ export const CommitsHistory = ({ sessionId, worktreePath, isReadOnly = false }: 
 
   return (
     <>
-      <TabActions>
-        {actions}
-        {isInteractive && !isDone ? <HistoryKeysHint /> : null}
-      </TabActions>
+      <TabActions>{actions}</TabActions>
       <ScrollFade className="min-h-0 flex-1" fadeSize="h-6">
         <div className="flex min-w-0 flex-col gap-default pb-section">{body}</div>
       </ScrollFade>

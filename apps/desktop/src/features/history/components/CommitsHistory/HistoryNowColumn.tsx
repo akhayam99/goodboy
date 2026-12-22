@@ -11,6 +11,7 @@ type Props = {
   readonly sessionId: SessionId;
   readonly view: HistoryRowView;
   readonly isDone: boolean;
+  readonly hint: ReactNode;
   readonly rows: ReadonlyArray<BranchCommit>;
   readonly listRef: RefObject<HTMLDivElement | null>;
   readonly positions: RowPositions;
@@ -28,6 +29,7 @@ export const HistoryNowColumn = ({
   sessionId,
   view,
   isDone,
+  hint,
   rows,
   listRef,
   positions,
@@ -41,9 +43,12 @@ export const HistoryNowColumn = ({
   onKeyDown,
 }: Props) => (
   <div className="flex min-w-0 flex-col gap-tight" onKeyDown={onKeyDown}>
-    <p data-history-count="" data-list-heading="" className="text-meta text-muted-foreground">
-      {countNoun({ count: rows.length, one: 'commit' })}
-    </p>
+    <div className="flex min-w-0 items-center gap-tight">
+      <p data-history-count="" data-list-heading="" className="text-meta text-muted-foreground">
+        {countNoun({ count: rows.length, one: 'commit' })}
+      </p>
+      {hint}
+    </div>
     <HistoryNowList
       sessionId={sessionId}
       view={view}
