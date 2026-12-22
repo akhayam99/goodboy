@@ -1,5 +1,7 @@
+const THINKING = 'Thinking';
+
 type Props = {
-  readonly label: string;
+  readonly label: string | null;
 };
 
 export const WorkingLine = ({ label }: Props) => (
@@ -8,6 +10,6 @@ export const WorkingLine = ({ label }: Props) => (
     data-assistant-working=""
     className="min-w-0 truncate text-meta text-faint-foreground"
   >
-    {`Looking at ${label.toLowerCase()}`}
+    {label === null ? THINKING : `Looking at ${label.toLowerCase()}`}
   </p>
 );

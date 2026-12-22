@@ -28,7 +28,9 @@ export const AssistantPane = ({ onClose }: Props) => {
   const scope = useAppStore((state) => placeLabelOf({ state }));
   const plan = useAppStore((state) => planHereOf({ state }));
   const hasTurns = useVoiceTurnIds().length > 0;
-  const isLive = useAppStore((state) => state.voiceMic === 'listening');
+  const isLive = useAppStore(
+    (state) => state.voiceMic === 'listening' || state.voiceHeard?.verdict === 'working',
+  );
   const openChoiceTurnId = useAppStore((state) => openChoiceTurnIdOf({ state }));
   useAssistantKeys({ plan, openChoiceTurnId, ports: input.ports });
 
