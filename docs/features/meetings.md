@@ -6,7 +6,7 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 
 Meetings lists every meeting that holds notes, a transcript or a report, newest first. It covers every workspace, because a call belongs to your machine and not to one workspace.
 
-Each row shows the title, the day and up to three marks. The marks say what exists: notes, a transcript, a report. They always come in that order. While Goodboy transcribes a call, a red dot comes first, and it is the only colour. Each mark has a tooltip.
+Each row shows the title, the day and up to three marks. The marks say what exists: notes, a transcript, a report. They always come in that order. While Goodboy transcribes a call, a red dot comes first, and it is the only colour. Each mark has a tooltip. Right click a row for **Open meeting** and **Copy name**; copy and delete live on the meeting page.
 
 The same marks sit on the event in the calendar grid. A block with notes or a transcript shows them after its time. A block under 60px keeps none.
 

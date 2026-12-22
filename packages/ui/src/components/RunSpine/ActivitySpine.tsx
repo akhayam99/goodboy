@@ -9,7 +9,7 @@ import { spineGeometryOf } from './spineGeometryOf';
 import { spineHeadOf } from './spineHeadOf';
 import { spineKeyTargetOf } from './spineKeyTargetOf';
 import type { ActivitySpineItem } from './activityTypes';
-import type { SpineIdParams, SpineNode } from './spineTypes';
+import type { SpineIdParams, SpineMenuWrap, SpineNode } from './spineTypes';
 import { useSpineRowYs } from './useSpineRowYs';
 
 export type ActivitySpineProps = {
@@ -18,6 +18,7 @@ export type ActivitySpineProps = {
   readonly openIds: ReadonlyArray<string>;
   readonly onToggle: (params: SpineIdParams) => void;
   readonly className?: string;
+  readonly withMenu?: SpineMenuWrap;
 };
 
 type NodesParams = {
@@ -67,6 +68,7 @@ export const ActivitySpine = ({
   openIds,
   onToggle,
   className,
+  withMenu,
 }: ActivitySpineProps) => {
   const listRef = useRef<HTMLDivElement>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -150,6 +152,7 @@ export const ActivitySpine = ({
             <SpineRunHead
               key={item.id}
               {...item}
+              {...(withMenu !== undefined && { withMenu })}
               isExpanded={openIds.includes(item.id)}
               isCurrent={currentId === item.id}
               isTabStop={tabStopId === item.id}

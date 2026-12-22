@@ -8,6 +8,9 @@ import { terminalShellDrag } from '../../shellDrag/terminalShellDrag';
 import { useIsShellLifted } from '../../hooks/useIsShellLifted';
 import type { DockTerminal } from '../../dockTerminalsOf';
 import { useAppStore } from '../../../../store';
+import { ObjectMenuTrigger } from '../../../actions/ObjectMenuTrigger';
+import type { ObjectTarget } from '../../../actions/types';
+import { useTerminalTabFacts } from '../../hooks/useTerminalTabFacts';
 import { useHoverCardAnchor } from '../../../../shared/hooks/useHoverCardAnchor';
 import type { TerminalExit } from '../../TerminalExit';
 import { terminalTabStateOf, terminalTabStateWords } from '../../terminalTabStateOf';
@@ -66,6 +69,17 @@ export const TerminalHeadTab = ({
   const state = terminalTabStateOf({ tab, isBusy, exit, run });
   const isBusyNow = state === 'running';
   const isLifted = useIsShellLifted({ id: tab.id });
+  const facts = useTerminalTabFacts({
+    worktree: terminal.worktree,
+    tab,
+    handoffSessionId: pageSessionId,
+    canOpenSession: pageSessionId === null,
+    split: null,
+  });
+  const menuTarget: ObjectTarget =
+    facts === null
+      ? { kind: 'item', facts: { name: tab.title, openLabel: 'Show terminal', onOpen: onSelect } }
+      : { kind: 'terminalTab', facts };
   useEffect(() => {
     if (!isSelected) {
       return;
@@ -78,78 +92,94 @@ export const TerminalHeadTab = ({
 
   return (
     <>
-      <div
-        {...hover.anchorProps}
-        data-dock-tab={handleKey}
-        data-terminal-tab={tab.id}
-        data-terminal-name={tab.title}
-        data-lifted={isLifted ? '' : undefined}
-        data-selected={isSelected ? '' : undefined}
-        onPointerDown={(event) => {
-          if (event.target instanceof Element && event.target.closest('button, input') !== null) {
-            return;
-          }
-          terminalShellDrag.press({ event, tab, panelKey, known });
-        }}
-        onKeyDown={(event) => {
-          if (terminalShellDrag.key({ event })) {
-            return;
-          }
-          if (event.key !== 'Enter' || !event.shiftKey || event.repeat) {
-            return;
-          }
-          event.preventDefault();
-          event.stopPropagation();
-          terminalShellDrag.lift({ tab, panelKey, known });
-        }}
-        onClick={(event) => {
-          if (event.target instanceof Element && event.target.closest('button, input') !== null) {
-            return;
-          }
-          onSelect();
-        }}
-        style={width === null ? undefined : { width }}
-        className={cn(
-          'max-w-40 shrink-0 cursor-pointer select-none gap-1 data-[lifted]:opacity-50 pr-0.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring',
-          segmentTabClassName({ isActive: isSelected, step: 'xs' }),
-          width !== null && 'justify-start',
+      <ObjectMenuTrigger target={menuTarget} anchorKey={`terminal-tab:${tab.id}`}>
+        {(menu) => (
+          <div
+            {...hover.anchorProps}
+            data-dock-tab={handleKey}
+            data-terminal-tab={tab.id}
+            data-terminal-name={tab.title}
+            data-lifted={isLifted ? '' : undefined}
+            data-selected={isSelected ? '' : undefined}
+            onPointerDown={(event) => {
+              if (
+                event.target instanceof Element &&
+                event.target.closest('button, input') !== null
+              ) {
+                return;
+              }
+              terminalShellDrag.press({ event, tab, panelKey, known });
+            }}
+            data-row={tab.id}
+            onContextMenu={menu.onContextMenu}
+            onKeyDown={(event) => {
+              menu.onKeyDown(event);
+              if (event.defaultPrevented) {
+                return;
+              }
+              if (terminalShellDrag.key({ event })) {
+                return;
+              }
+              if (event.key !== 'Enter' || !event.shiftKey || event.repeat) {
+                return;
+              }
+              event.preventDefault();
+              event.stopPropagation();
+              terminalShellDrag.lift({ tab, panelKey, known });
+            }}
+            onClick={(event) => {
+              if (
+                event.target instanceof Element &&
+                event.target.closest('button, input') !== null
+              ) {
+                return;
+              }
+              onSelect();
+            }}
+            style={width === null ? undefined : { width }}
+            className={cn(
+              'max-w-40 shrink-0 cursor-pointer select-none gap-1 data-[lifted]:opacity-50 pr-0.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring',
+              segmentTabClassName({ isActive: isSelected, step: 'xs' }),
+              width !== null && 'justify-start',
+            )}
+          >
+            <StateDot
+              state={state}
+              label={terminalTabStateWords({ state, exit, tab })}
+              isLive
+              className="shrink-0"
+            />
+            <TerminalRowName
+              id={domId}
+              name={tab.title}
+              isSelected={isSelected}
+              isTab
+              onSelect={onSelect}
+              onRename={onRename}
+            />
+            {state === 'stopped' && (isSelected || width === null || width >= RESTART_ROOM_PX) ? (
+              <IconButton
+                icon={RotateCcw}
+                label={`Restart ${tab.title}`}
+                size="xs"
+                onClick={onRestart}
+              />
+            ) : null}
+            <span className="flex shrink-0">
+              <CloseTerminal
+                name={tab.title}
+                isBusy={isBusyNow}
+                isArmed={isArmed}
+                command={command}
+                size="xs"
+                onClose={onClose}
+                onArm={onArm}
+                onDisarm={onDisarm}
+              />
+            </span>
+          </div>
         )}
-      >
-        <StateDot
-          state={state}
-          label={terminalTabStateWords({ state, exit, tab })}
-          isLive
-          className="shrink-0"
-        />
-        <TerminalRowName
-          id={domId}
-          name={tab.title}
-          isSelected={isSelected}
-          isTab
-          onSelect={onSelect}
-          onRename={onRename}
-        />
-        {state === 'stopped' && (isSelected || width === null || width >= RESTART_ROOM_PX) ? (
-          <IconButton
-            icon={RotateCcw}
-            label={`Restart ${tab.title}`}
-            size="xs"
-            onClick={onRestart}
-          />
-        ) : null}
-        <span className="flex shrink-0">
-          <CloseTerminal
-            name={tab.title}
-            isBusy={isBusyNow}
-            isArmed={isArmed}
-            command={command}
-            size="xs"
-            onClose={onClose}
-            onArm={onArm}
-            onDisarm={onDisarm}
-          />
-        </span>
-      </div>
+      </ObjectMenuTrigger>
       {hover.target === null ? null : (
         <TerminalTabCard
           anchor={hover.target}

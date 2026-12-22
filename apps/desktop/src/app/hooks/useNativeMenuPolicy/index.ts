@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { MenuPoint } from '@goodboy/ui';
-import { keepsNativeMenu } from './keepsNativeMenu';
+import { keepsNativeMenu } from '../../../shared/utils/keepsNativeMenu';
 
 const EXTERNAL_LINK = /^https?:/i;
 

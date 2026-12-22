@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EmptyLine, PageColumn, ScrollFade } from '@goodboy/ui';
-import { RunSpine } from '@goodboy/ui/run-spine';
+import { RunSpine, type SpineMenuWrapParams } from '@goodboy/ui/run-spine';
 import type { Agent, AgentId, Session } from '@goodboy/types';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { AutoWorkTime } from '../../../../auto/chat/AutoWorkTime';
 import { RunGraphMeta } from './RunGraphMeta';
+import { RunGraphRowMenu } from './RunGraphRowMenu';
 import { foldIndexOf } from './foldIndexOf';
 import { spineRowsOf } from './spineRowsOf';
 import type { RunGraphModel } from '../../../../auto/graph/runGraphTypes';
@@ -52,6 +53,20 @@ export const RunGraph = ({
       setFocusKey(rowKey);
     },
     [graph],
+  );
+  const withMenu = useCallback(
+    ({ id, children }: SpineMenuWrapParams) => (
+      <RunGraphRowMenu
+        sessionId={session.id}
+        agentId={graph.rowByKey.get(id)?.agentId ?? null}
+        rowKey={id}
+        title={graph.rowByKey.get(id)?.title ?? ''}
+        onOpen={() => onOpenKeyChange({ key: id })}
+      >
+        {children}
+      </RunGraphRowMenu>
+    ),
+    [graph, onOpenKeyChange, session.id],
   );
   const addressedKey =
     storyAgentId === null ? null : (graph.rowKeyByAgentId.get(storyAgentId) ?? null);
@@ -101,6 +116,7 @@ export const RunGraph = ({
                 label="Agents"
                 rows={rows}
                 openId={openId}
+                withMenu={withMenu}
                 onOpenChange={({ id }) => {
                   const fold = id === null ? null : foldIndexOf({ id });
                   if (fold !== null) {

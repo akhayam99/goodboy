@@ -4,6 +4,7 @@ import {
   ICON_SIZE,
   MENU_MAX_WIDTH,
   MenuTriggerButton,
+  type MenuEntry,
   type MenuTriggerSize,
   useDockPanelMenuClaim,
   useDropdown,
@@ -14,6 +15,7 @@ import type { OnArm } from '../../../../shared/components/HeaderConfirm/armedAct
 import { ObjectOverflowList } from './ObjectOverflowList';
 
 const NO_OMISSIONS: ReadonlyArray<string> = [];
+const NO_FOOTER: ReadonlyArray<MenuEntry> = [];
 
 export type ObjectOverflowMenuProps = ObjectOverflowTriggerProps & {
   readonly hideWhenEmpty?: boolean;
@@ -37,6 +39,8 @@ export type ObjectOverflowTriggerProps = ActionMenuBehavior & {
   readonly onlyOf?: ActionListOf;
   readonly viewing?: ActionViewing | null;
   readonly disabled?: boolean;
+  readonly footer?: ReadonlyArray<MenuEntry>;
+  readonly onOpen?: () => void;
   readonly onArm?: OnArm;
 };
 
@@ -57,6 +61,8 @@ export const ObjectOverflowTrigger = ({
   onlyOf,
   disabled = false,
   viewing = null,
+  footer = NO_FOOTER,
+  onOpen,
   onArm,
   onPreview,
   track,
@@ -86,6 +92,7 @@ export const ObjectOverflowTrigger = ({
           className={triggerClassName}
           onClick={(event) => {
             event.stopPropagation();
+            onOpen?.();
             dropdown.toggle();
           }}
         >
@@ -117,7 +124,7 @@ export const ObjectOverflowTrigger = ({
         onPreview={onPreview}
         track={track}
         isHeld={isHeld}
-        trailing={panelEntries}
+        trailing={[...footer, ...panelEntries]}
       />
     </AnchoredPopover>
   );
