@@ -6,6 +6,7 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { removeWorktreeFolder } from '../../../features/worktree/worktree';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import { runMountRemoval } from '../project-mounts/runMountRemoval';
+import { leadHoldBlockOf } from './leadHoldBlockOf';
 import { storageFolderBlockOf } from './storageFolderBlockOf';
 import type { GetFn, StorageFolder, StorageRemoval, StorageRestoreTarget } from './types';
 
@@ -169,7 +170,9 @@ export const removeStorageFolder = async ({
   folder,
   mode,
 }: FolderRemovalParams): Promise<StorageRemoval> => {
-  const blocked = await storageFolderBlockOf({ get, path: folder.path, mountId: folder.mountId });
+  const blocked =
+    (await leadHoldBlockOf({ sessionId: folder.sessionId, mountId: folder.mountId })) ??
+    (await storageFolderBlockOf({ get, path: folder.path, mountId: folder.mountId }));
   if (blocked !== null) {
     return keptFor({ folder, message: blocked });
   }

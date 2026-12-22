@@ -6,6 +6,7 @@ import {
   type WorktreeTrashReceipt,
 } from '../../../features/storage/cleanup/cleanupWire';
 import { CHECK_STATE } from '../notifications/errorRecovery';
+import { leadHoldBlockOf } from '../storage/leadHoldBlockOf';
 import { removeStorageFolder } from '../storage/removeStorageFolder';
 import type { StorageFolder } from '../storage/types';
 import type { CleanupDoneEntry, GetFn } from './types';
@@ -83,6 +84,10 @@ export const cleanWorktreeItem = async ({
   id,
   label,
 }: Params): Promise<CleanWorktreeResult> => {
+  const held = await leadHoldBlockOf({ sessionId: folder.sessionId, mountId: folder.mountId });
+  if (held !== null) {
+    return { kind: 'failed', message: held };
+  }
   let receipt: WorktreeTrashReceipt;
   try {
     const trashed = await trashWorktreeFolder({ repoPath: folder.repoRoot, path: folder.path });

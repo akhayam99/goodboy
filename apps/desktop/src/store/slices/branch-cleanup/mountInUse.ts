@@ -1,11 +1,13 @@
 import type { AutoDelegation, AutoTree } from '@goodboy/db';
-import type { MountId, SessionId } from '@goodboy/types';
+import type { AgentId, MountId, SessionId } from '@goodboy/types';
 import type { AppState } from '../../types';
-import { textFieldOf } from '../../../shared/utils/textFieldOf';
+import { leadHeldMountIdsOf } from './leadHeldMountIdsOf';
 
 type TreeFact = {
-  readonly tree: Pick<AutoTree, 'phase' | 'stopState' | 'primaryMountId'>;
-  readonly delegations: ReadonlyArray<Pick<AutoDelegation, 'target' | 'settledAt'>>;
+  readonly tree: Pick<AutoTree, 'phase' | 'stopState' | 'generation' | 'rootAgentId'>;
+  readonly delegations: ReadonlyArray<
+    Pick<AutoDelegation, 'generation' | 'target' | 'state' | 'settledAt'>
+  >;
 };
 
 type Params = {
@@ -16,16 +18,19 @@ type Params = {
   readonly mountId: MountId;
 };
 
-const ENDED_TREE_PHASES: ReadonlyArray<string> = [
-  'answering',
-  'done',
-  'finished',
-  'stopping',
-  'stopped',
-];
+type RootParams = {
+  readonly agents: ReadonlyArray<{ readonly id: AgentId; readonly mountId?: MountId | null }>;
+  readonly rootAgentId: AgentId;
+};
+
+const rootMountIdOf = ({ agents, rootAgentId }: RootParams): string | null | undefined => {
+  const root = agents.find((agent) => agent.id === rootAgentId);
+  return root === undefined ? undefined : (root.mountId ?? null);
+};
 
 export const isMountInUse = ({ state, sessionId, mountId }: Params): boolean => {
-  const isAgentOnIt = (state.sessionPhaseRuns?.[sessionId] ?? []).some((agent) => {
+  const agents = state.sessionPhaseRuns?.[sessionId] ?? [];
+  const isAgentOnIt = agents.some((agent) => {
     if (agent.status !== 'running' && agent.status !== 'blocked') {
       return false;
     }
@@ -35,15 +40,12 @@ export const isMountInUse = ({ state, sessionId, mountId }: Params): boolean => 
   if (isAgentOnIt) {
     return true;
   }
-  return (state.autoTreeViews?.[sessionId] ?? []).some(
-    ({ tree, delegations }) =>
-      tree.stopState === 'none' &&
-      !ENDED_TREE_PHASES.includes(tree.phase) &&
-      (tree.primaryMountId === mountId ||
-        delegations.some(
-          (delegation) =>
-            delegation.settledAt === null &&
-            textFieldOf({ source: delegation.target, key: 'mountId' }) === mountId,
-        )),
-  );
+  const held = leadHeldMountIdsOf({
+    trees: (state.autoTreeViews?.[sessionId] ?? []).map(({ tree, delegations }) => ({
+      tree,
+      delegations,
+      rootMountId: rootMountIdOf({ agents, rootAgentId: tree.rootAgentId }),
+    })),
+  });
+  return held === 'all' || held.has(mountId);
 };

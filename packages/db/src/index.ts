@@ -749,6 +749,7 @@ export {
   getAutoTree,
   getAutoTreeByRootAgent,
   getAutoTreePermissions,
+  readAutoTreeRootMountId,
   insertAutoTree,
   listAutoTreesOfSession,
   listAutoAgentsWithoutTree,

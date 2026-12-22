@@ -16,6 +16,7 @@ import {
   keptBecauseOfError,
   keptBecauseOfMerge,
 } from './keptBecause';
+import { leadHoldBlockOf } from '../storage/leadHoldBlockOf';
 import { isMountInUse } from './mountInUse';
 import { repoDeletesMergedBranches } from './repoDeletesMergedBranches';
 import { resolveAfterMergeRule } from './resolveAfterMergeRule';
@@ -91,7 +92,10 @@ export const runAfterMergeCleanup = (set: SetFn, get: GetFn) => {
     if (mergeReason !== null) {
       return ask(mergeReason);
     }
-    if (isRequested && isMountInUse({ state: get(), sessionId, mountId })) {
+    if (
+      isMountInUse({ state: get(), sessionId, mountId }) ||
+      (await leadHoldBlockOf({ sessionId, mountId })) !== null
+    ) {
       return ask(keptBecauseInUse({ branch }));
     }
     const unmounted = await get()

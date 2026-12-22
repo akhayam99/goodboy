@@ -16,32 +16,28 @@ type AgentMountRow = {
   readonly mount_id: string | null;
 };
 
-type MountRow = {
-  readonly id: string;
-};
-
 type LeadRow = {
   readonly id: string;
   readonly root_agent_id: string;
 };
 
-export const mountsOfLeadOf = async ({
-  db,
-  sessionId,
-  agentId,
-}: Params): Promise<ReadonlyArray<string>> => {
-  const [agent] = await db.select<AgentMountRow>('SELECT mount_id FROM agents WHERE id = ?', [
-    agentId,
+type TargetRow = {
+  readonly mount_id: string | null;
+};
+
+export const mountsOfLeadOf = async ({ db, agentId }: Params): Promise<ReadonlyArray<string>> => {
+  const [own, worked] = await Promise.all([
+    db.select<AgentMountRow>('SELECT mount_id FROM agents WHERE id = ?', [agentId]),
+    db.select<TargetRow>(
+      `SELECT DISTINCT json_extract(d.target_json, '$.mountId') AS mount_id
+       FROM auto_trees t
+       JOIN auto_delegations d ON d.tree_id = t.id AND d.generation = t.generation
+       WHERE t.root_agent_id = ?`,
+      [agentId],
+    ),
   ]);
-  if (agent?.mount_id != null) {
-    return [agent.mount_id];
-  }
-  const attached = await db.select<MountRow>(
-    `SELECT id FROM session_worktrees
-     WHERE session_id = ? AND is_attached = 1 AND disk_state IN ('present', 'unchecked')`,
-    [sessionId],
-  );
-  return attached.map((mount) => mount.id);
+  const ids = [...own, ...worked].flatMap((row) => (row.mount_id === null ? [] : [row.mount_id]));
+  return [...new Set(ids)];
 };
 
 export const activeLeadOnMount = async ({
@@ -60,15 +56,14 @@ export const activeLeadOnMount = async ({
        AND ((t.stop_state = 'none'
              AND t.phase NOT IN ('done', 'finished', 'blocked', 'stopping', 'stopped')
              AND t.active_run_id IS NOT NULL
-             AND t.primary_mount_id IN (${marks}))
+             AND (SELECT a.mount_id FROM live_agents a WHERE a.id = t.root_agent_id) IN (${marks}))
          OR EXISTS (
            SELECT 1 FROM auto_delegations d
            WHERE d.tree_id = t.id AND d.state IN ('starting', 'running')
-             AND (t.primary_mount_id IN (${marks})
-               OR json_extract(d.target_json, '$.mountId') IN (${marks}))))
+             AND json_extract(d.target_json, '$.mountId') IN (${marks})))
      ORDER BY t.created_at
      LIMIT 1`,
-    [sessionId, agentId, ...mounts, ...mounts, ...mounts],
+    [sessionId, agentId, ...mounts, ...mounts],
   );
   return busy === undefined
     ? null

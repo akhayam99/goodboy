@@ -1,7 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertWorkspace } from '@goodboy/db';
+import { seedWorkWorld, WORK_SEED_WORKSPACE } from '@goodboy/db/test-helpers/auto-work-seeds';
 import { brandId, type MountId, type SessionId } from '@goodboy/types';
-import { nextWorkspaceId } from '@goodboy/types/testing';
+import { aProject, aSession, nextWorkspaceId, TEST_NOW } from '@goodboy/types/testing';
+import { aMountView } from '../../../features/session/testing/aMountView';
 import type { StorageFolder } from '../storage/types';
 import {
   buildStoryWorkspace,
@@ -392,6 +394,94 @@ describe('cleaning a worktree', () => {
     expect(calls('worktree_cleanup_trash')).toEqual([]);
     expect(storySpies.removeWorktreeFolder).not.toHaveBeenCalled();
     expect(itemsOf().cleanupDone).toBeNull();
+  });
+});
+
+describe('a merged folder a live Lead holds', () => {
+  const SESSION = 'session-ledger-core';
+  const MOUNT = 'mount-a';
+  const ITEM = `worktree:${WORKTREE_PATH}`;
+
+  type SeedParams = {
+    readonly delegatedMountIds: ReadonlyArray<string>;
+  };
+
+  const seed = async ({ delegatedMountIds }: SeedParams) => {
+    const db = await openStorySqlite();
+    await seedWorkWorld({
+      db,
+      sessions: [
+        {
+          id: SESSION,
+          workspaceId: WORK_SEED_WORKSPACE,
+          goal: 'ship ledger-core',
+          mounts: [{ id: MOUNT, branch: 'goodboy/rounding-drift' }],
+          treeId: 'tree-a',
+          rootAgentId: 'agent-root-a',
+          primaryMountId: MOUNT,
+          delegatedMountIds,
+        },
+      ],
+    });
+    await db.execute("UPDATE auto_trees SET phase = 'waiting'");
+    const sessionId = brandId<SessionId>({ value: SESSION });
+    const mount = aMountView({
+      key: 'a',
+      sessionId,
+      projectId: aProject().id,
+      projectName: 'ledger-core',
+      branch: 'goodboy/rounding-drift',
+    });
+    useAppStore.setState({
+      sessions: [aSession({ id: sessionId, workspaceId: workspace.id })],
+      sessionMounts: { [SESSION]: [mount] },
+      mountPrLinks: {
+        [MOUNT]: {
+          id: 'link-7',
+          mountId: mount.id,
+          provider: 'github',
+          host: 'github.com',
+          repoSlug: 'acme/ledger-core',
+          prNumber: 7,
+          headBranch: 'goodboy/rounding-drift',
+          baseBranch: 'main',
+          url: 'https://github.com/acme/ledger-core/pull/7',
+          state: 'merged',
+          snapshot: null,
+          lastObservedAt: TEST_NOW,
+          createdAt: TEST_NOW,
+          updatedAt: TEST_NOW,
+        },
+      },
+      storageFolders: [
+        folderOf({
+          origin: 'in-use',
+          sessionId: brandId<SessionId>({ value: SESSION }),
+          mountId: brandId<MountId>({ value: MOUNT }),
+        }),
+      ],
+    });
+  };
+
+  it('is offered when the Lead only talked, whatever its primary mount says', async () => {
+    await seed({ delegatedMountIds: [] });
+    await useAppStore.getState().loadCleanup();
+
+    expect(itemsOf().cleanupMergedMountIds).toEqual([MOUNT]);
+  });
+
+  it('is never offered, and never copied to the Trash, between two delegations', async () => {
+    await seed({ delegatedMountIds: [MOUNT] });
+    await useAppStore.getState().loadCleanup();
+
+    expect(itemsOf().cleanupMergedMountIds).toEqual([]);
+
+    useAppStore.setState({ cleanupMergedMountIds: [MOUNT] });
+    await useAppStore.getState().runCleanup({ ids: [ITEM] });
+
+    expect(calls('worktree_cleanup_trash')).toEqual([]);
+    expect(storySpies.removeWorktreeFolder).not.toHaveBeenCalled();
+    expect(itemsOf().cleanupFailures[ITEM]?.message).toBe('A Lead is working on it, so it stayed');
   });
 });
 

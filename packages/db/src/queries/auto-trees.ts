@@ -172,6 +172,25 @@ export const listAutoTreesOfSession = async ({
   return rows.map((row) => toTree({ row }));
 };
 
+type ReadAutoTreeRootMountIdParams = {
+  readonly db: Database;
+  readonly rootAgentId: AgentId;
+};
+
+type RootMountRow = {
+  readonly mount_id: string | null;
+};
+
+export const readAutoTreeRootMountId = async ({
+  db,
+  rootAgentId,
+}: ReadAutoTreeRootMountIdParams): Promise<string | null | undefined> => {
+  const rows = await db.select<RootMountRow>('SELECT mount_id FROM live_agents WHERE id = ?', [
+    rootAgentId,
+  ]);
+  return rows[0] === undefined ? undefined : rows[0].mount_id;
+};
+
 type ListAutoTreesToRecoverParams = {
   readonly db: Database;
 };
