@@ -150,7 +150,7 @@ unmounts.
   object does not run: the very same action pressed twice stays silent, a different one
   throws `Another action is running here.` (`ANOTHER_ACTION_RUNNING`). The menu shows it as
   its failure toast, the palette, a shortcut and the ask buttons as the same toast
-  (`runObjectActionShown`), voice as the reason of the step. A failure never stays on a
+  (`runActionShown`), voice as the reason of the step. A failure never stays on a
   claimed run: it is thrown back to the caller, so the menu says it in its toast where
   the action started, whether or not another surface of the key is drawn.
 - The wait is drawn where the press happened: the row of the menu reads busy with the

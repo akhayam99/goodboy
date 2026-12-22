@@ -1119,7 +1119,8 @@ const diffTarget = (status: WorktreeStatus | null, patch = 'diff --git a/x b/x')
 });
 
 const DIFF_TOOLS = ['diff.openTerminal menu', 'diff.openInEditor menu'];
-const DIFF_REBASE_ONTO = 'diff.rebaseOnto menu';
+const DIFF_HEAD = [...DIFF_TOOLS, 'diff.rebaseOnto menu'];
+const DIFF_BEHIND = [...DIFF_TOOLS, 'diff.rebase primary', 'diff.rebaseOnto menu'];
 const DIFF_COPIES = ['diff.copyBranch menu', 'diff.copyPatch menu'];
 const DIFF_TAIL_WITH_PR = ['diff.restoreBackup menu', ...DIFF_COPIES];
 const DIFF_TAIL = ['diff.changeBase menu', ...DIFF_TAIL_WITH_PR];
@@ -1131,43 +1132,25 @@ const DIFF_STATES: ReadonlyArray<
     'on origin, PR open',
     'open',
     gitStatus({}),
-    [...DIFF_TOOLS, DIFF_REBASE_ONTO, 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
+    [...DIFF_HEAD, 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
   ],
   [
     '3 not pushed, no PR',
     null,
     gitStatus({ ahead: 3, upstream: null }),
-    [
-      ...DIFF_TOOLS,
-      DIFF_REBASE_ONTO,
-      'diff.createPullRequest primary',
-      'diff.rewriteHistory secondary',
-      ...DIFF_TAIL,
-    ],
+    [...DIFF_HEAD, 'diff.createPullRequest primary', 'diff.rewriteHistory secondary', ...DIFF_TAIL],
   ],
   [
     '2 not pushed, PR open',
     'open',
     gitStatus({ ahead: 6, unpushed: 2 }),
-    [
-      ...DIFF_TOOLS,
-      DIFF_REBASE_ONTO,
-      'diff.push primary',
-      'diff.rewriteHistory secondary',
-      ...DIFF_TAIL_WITH_PR,
-    ],
+    [...DIFF_HEAD, 'diff.push primary', 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
   ],
   [
     'behind main by 4',
     'open',
     gitStatus({ behind: 4 }),
-    [
-      ...DIFF_TOOLS,
-      'diff.rebase primary',
-      DIFF_REBASE_ONTO,
-      'diff.rewriteHistory secondary',
-      ...DIFF_TAIL_WITH_PR,
-    ],
+    [...DIFF_BEHIND, 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
   ],
   [
     '2 uncommitted',
@@ -1186,13 +1169,7 @@ const DIFF_STATES: ReadonlyArray<
     'diverged',
     'open',
     gitStatus({ unpushed: 1, originAhead: 1 }),
-    [
-      ...DIFF_TOOLS,
-      DIFF_REBASE_ONTO,
-      'diff.push menu',
-      'diff.rewriteHistory secondary',
-      ...DIFF_TAIL_WITH_PR,
-    ],
+    [...DIFF_HEAD, 'diff.push menu', 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
   ],
   [
     'rebase stopped',
@@ -1211,7 +1188,7 @@ const DIFF_STATES: ReadonlyArray<
     'no changes',
     null,
     gitStatus({ ahead: 0 }),
-    [...DIFF_TOOLS, DIFF_REBASE_ONTO, 'diff.changeBase menu', 'diff.copyBranch menu'],
+    [...DIFF_HEAD, 'diff.changeBase menu', 'diff.copyBranch menu'],
   ],
 ];
 

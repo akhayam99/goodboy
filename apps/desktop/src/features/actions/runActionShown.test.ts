@@ -8,7 +8,7 @@ import {
   type StoryStore,
 } from '../../store/storyHarness';
 import { aMountGithub } from '../../store/slices/github/testing/aMountGithub';
-import { runObjectActionShown } from './runObjectActionShown';
+import { runActionShown } from './runActionShown';
 import type { ActionEnv, ObjectTarget } from './types';
 
 vi.mock('@goodboy/db', async () => (await import('../../store/storyHarness')).dbModuleMock());
@@ -61,7 +61,7 @@ beforeEach(async () => {
   });
 });
 
-describe('runObjectActionShown', () => {
+describe('runActionShown', () => {
   it('shows the sentence in a toast when another action holds the object', async () => {
     store.getState().claimActionRun({
       key: `pullRequest:${SESSION.id}:`,
@@ -80,7 +80,7 @@ describe('runObjectActionShown', () => {
       viewing: null,
     };
 
-    await runObjectActionShown({ target: TARGET, actionId: 'pullRequest.reopen', env });
+    await runActionShown({ target: TARGET, actionId: 'pullRequest.reopen', env });
 
     expect(showToast).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'Another action is running here.' }),

@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { runObjectActionShown } from '../../../../actions/runObjectActionShown';
+import { runActionShown } from '../../../../actions/runActionShown';
 import type { ActionEnv, ObjectTarget } from '../../../../actions/types';
 import { useObjectActions } from '../../../../actions/useObjectActions';
 import { choiceEntries } from '../../../sources/choiceEntries';
@@ -57,7 +57,7 @@ export const useCommandVerbs = ({
 
   const runVerb = useCallback(
     ({ target, actionId }: RunVerbParams) => {
-      void runObjectActionShown({ target, actionId, env });
+      void runActionShown({ target, actionId, env });
     },
     [env],
   );
@@ -113,7 +113,7 @@ export const useCommandVerbs = ({
           target,
           action: level.choicesOf,
           select: ({ choice }) => {
-            void runObjectActionShown({
+            void runActionShown({
               target,
               actionId: level.choicesOf?.id ?? '',
               env,

@@ -9,7 +9,7 @@ type Params = {
   readonly choice?: string | null;
 };
 
-export const runObjectActionShown = async ({
+export const runActionShown = async ({
   target,
   actionId,
   env,
