@@ -1,14 +1,15 @@
-import type { PullRequestStateKind, VoiceFocusRef } from '@goodboy/types';
+import type { PullRequestStateKind, SessionStage, VoiceFocusRef } from '@goodboy/types';
 import type { Tone } from '@goodboy/ui';
 import type { AppStore } from '../../store/store';
+import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import { cachedStageInfoOf } from '../../store/slices/session-view/cachedStageInfoOf';
+import { NAMES } from '../../shared/utils/names';
 import { formatAge } from '../../shared/utils/time/formatAge';
 import { pullRequestReadOf } from '../commands/answers/pullRequestReadOf';
 import { trackerItemsOf } from '../commands/answers/trackerItemsOf';
 import { entriesOf } from '../commands/resolve/entriesOf';
 import { valueKeyOf } from '../commands/resolve/valueKeyOf';
 import { STAGE_TONE } from '../session/session-stage';
-import { stageWord } from '../workspace/components/SessionHoverCard/stageWord';
 
 type Params = {
   readonly ref: VoiceFocusRef;
@@ -23,6 +24,14 @@ export type RefRow = {
 };
 
 const NONE: RefRow = { tone: null, word: '', age: '' };
+
+const STAGE_WORD: Readonly<Record<SessionStage, string>> = {
+  attention: NAMES.needsYou,
+  running: NAMES.running,
+  review: NAMES.inReview,
+  building: NAMES.building,
+  done: NAMES.done,
+};
 
 const PR_WORD: Readonly<Record<PullRequestStateKind, string>> = {
   draft: 'Draft',
@@ -52,16 +61,14 @@ const ageOf = ({ at, now }: AgeParams): string =>
 
 export const refRowOf = ({ ref, state, now }: Params): RefRow => {
   if (ref.kind === 'session') {
-    const session = state.sessions.find(
-      (candidate) => candidate.id === ref.id && candidate.deletedAt == null,
-    );
-    if (session === undefined) {
+    const session = sessionById(state.sessions, ref.id);
+    if (session === undefined || session.deletedAt != null) {
       return NONE;
     }
     const { stage } = cachedStageInfoOf({ state, session });
     return {
       tone: STAGE_TONE[stage],
-      word: stageWord({ stage }),
+      word: STAGE_WORD[stage],
       age: ageOf({ at: session.updatedAt, now }),
     };
   }

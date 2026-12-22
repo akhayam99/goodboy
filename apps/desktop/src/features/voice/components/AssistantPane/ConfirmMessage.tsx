@@ -4,6 +4,7 @@ import type { PendingConfirm } from '../../../commands/plan';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { riskOf } from '../../../commands/riskOf';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { confirmHintOf } from '../../confirmHintOf';
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export const ConfirmMessage = ({ planId, stepIndex, commandId, confirm, ports }: Props) => {
+  const { pendingKeys, run } = usePendingAction();
   const askedAt = useAppStore((state) => {
     const wait = state.voiceConfirmWait;
     return wait?.planId === planId && wait.stepIndex === stepIndex ? wait.askedAt : null;
@@ -34,6 +36,8 @@ export const ConfirmMessage = ({ planId, stepIndex, commandId, confirm, ports }:
   useEffect(() => {
     useAppStore.getState().renewConfirmWait({ planId, stepIndex });
   }, [planId, stepIndex]);
+  const confirmKey = `${planId}:${stepIndex}:confirm`;
+  const cancelKey = `${planId}:${stepIndex}:cancel`;
   const command = ports.commands.find((candidate) => candidate.id === commandId);
   const isStrict = command !== undefined && riskOf({ command }) === 'confirm';
   const isSpoken = isSpokenControlOn({ commands: ports.commands });
@@ -51,7 +55,14 @@ export const ConfirmMessage = ({ planId, stepIndex, commandId, confirm, ports }:
           variant="primary"
           intent={actionIntentOf({ verb: confirm.verb })}
           size="sm"
-          onClick={() => void useAppStore.getState().confirmStep({ planId, stepIndex })}
+          isBusy={pendingKeys.has(confirmKey)}
+          onClick={() => {
+            void run({
+              key: confirmKey,
+              failureTitle: confirm.verb,
+              task: () => useAppStore.getState().confirmStep({ planId, stepIndex }),
+            });
+          }}
         >
           {confirm.verb}
         </Button>
@@ -59,7 +70,14 @@ export const ConfirmMessage = ({ planId, stepIndex, commandId, confirm, ports }:
           variant="quiet"
           size="sm"
           aria-label={NAMES.cancelVoiceSteps}
-          onClick={() => void useAppStore.getState().cancelPlan({ planId })}
+          isBusy={pendingKeys.has(cancelKey)}
+          onClick={() => {
+            void run({
+              key: cancelKey,
+              failureTitle: NAMES.cancelVoiceSteps,
+              task: () => useAppStore.getState().cancelPlan({ planId }),
+            });
+          }}
         >
           Cancel
         </Button>
