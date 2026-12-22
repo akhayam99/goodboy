@@ -133,4 +133,20 @@ describe('useObjectActions on a mount nobody asked the host about', () => {
     expect(idsOf(result.current)).not.toContain('mount.createPullRequest');
     expect(result.current.reading).toEqual([]);
   });
+
+  it('reaches the deadline while the screen keeps redrawing with a fresh target', () => {
+    const { result, rerender } = renderHook(() =>
+      useObjectActions({ target: { ...TARGET }, env: ENV }),
+    );
+
+    for (let step = 0; step < 4; step += 1) {
+      act(() => {
+        vi.advanceTimersByTime(MOUNT_READ_DEADLINE_MS / 4 + 1);
+      });
+      rerender();
+    }
+
+    expect(result.current.reading).toEqual([]);
+    expect(idsOf(result.current)).toContain('mount.push');
+  });
 });

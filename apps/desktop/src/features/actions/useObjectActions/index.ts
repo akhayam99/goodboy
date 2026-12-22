@@ -58,15 +58,19 @@ export const useObjectActions = ({ target, env }: Params): ObjectActions => {
   const bound = useSyncExternalStore(useAppStore.subscribe, getSnapshot, getSnapshot);
   const viewing = env.viewing;
   const isWaiting = bound !== null && Object.values(bound.reads).includes('reading');
+  const [awaited, setAwaited] = useState<ObjectTarget | null>(target);
+  if (!isSameTarget(awaited, target)) {
+    setAwaited(target);
+  }
   const [expiredTarget, setExpiredTarget] = useState<ObjectTarget | null>(null);
   const isExpired = expiredTarget !== null && isSameTarget(expiredTarget, target);
   useEffect(() => {
     if (!isWaiting || isExpired) {
       return;
     }
-    const timer = setTimeout(() => setExpiredTarget(target), MOUNT_READ_DEADLINE_MS);
+    const timer = setTimeout(() => setExpiredTarget(awaited), MOUNT_READ_DEADLINE_MS);
     return () => clearTimeout(timer);
-  }, [isExpired, isWaiting, target]);
+  }, [awaited, isExpired, isWaiting]);
   const actions = useMemo(
     () => bound?.resolve({ viewing, isExpired }) ?? [],
     [bound, isExpired, viewing],
