@@ -64,4 +64,5 @@ export type CleanupStatus = 'idle' | 'ready' | 'failed';
 
 export type CleanupRunParams = {
   readonly ids: ReadonlyArray<string>;
+  readonly isBulk?: boolean;
 };

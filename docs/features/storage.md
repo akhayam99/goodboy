@@ -10,7 +10,7 @@ Clean every leftover from one list. **Cleanup** is the first section of **Storag
 
 - Every row starts ticked. Untick what you want to keep, then click **Clean 5 items · 1.2 GB**. Nothing goes until you click.
 - Everything cleaned goes to the Trash, and **Undo** on the notice puts it back. A worktree is registered again on its branch.
-- While it works, the button counts the worktrees, **Cleaning 3 of 8**, and says only **Cleaning** while the other leftovers move. It shows that only for the run you started, and stays off while an **Undo** or a row's **Retry** runs. If you leave and come back, the run goes on and the button stays off until it ends.
+- While it works, the button counts the worktrees, **Cleaning 3 of 8**, and says only **Cleaning** while the other leftovers move. It shows that only for the run you started, and stays off while an **Undo** or a row's **Retry** runs. If you leave and come back, the run goes on and the button still counts.
 - A row that fails stays in the list with the reason and **Retry**. When a move stops half way, the row names what moved and what stayed.
 - Goodboy never offers a worktree with unpushed commits, changes, an open terminal or a running process.
 - It never offers a live session either, or the newest copy before a migration, which is your only way back from one.

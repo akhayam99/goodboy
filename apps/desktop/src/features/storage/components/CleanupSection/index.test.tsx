@@ -183,7 +183,10 @@ describe('CleanupSection', () => {
     const clean = screen.getByRole('button', { name: /^Clean 1 item/ });
 
     act(() => {
-      useAppStore.setState({ cleanupRunning: { 'snapshot:other': true } });
+      useAppStore.setState({
+        cleanupRunning: { 'snapshot:other': true },
+        cleanupProgress: { isBulk: false, done: 0, total: 1 },
+      });
     });
     expect(clean.hasAttribute('disabled')).toBe(true);
     expect(clean.getAttribute('aria-busy')).not.toBe('true');
@@ -192,6 +195,7 @@ describe('CleanupSection', () => {
     act(() => {
       useAppStore.setState({
         cleanupRunning: {},
+        cleanupProgress: null,
         cleanupDone: { entries: [], isUndoing: true, undoFailures: [], restoredCount: null },
       });
     });
@@ -199,27 +203,29 @@ describe('CleanupSection', () => {
     expect(screen.queryByText(/^Cleaning/)).toBeNull();
   });
 
-  it('says Cleaning on the button for its own run', async () => {
+  it('says Cleaning for its own run, and still says it after leaving the page and coming back', async () => {
     stub({ offered: [snapshot] });
-    let finish: () => void = () => undefined;
     useAppStore.setState({
-      runCleanup: () =>
-        new Promise<void>((resolve) => {
-          useAppStore.setState({ cleanupRunning: { [SNAPSHOT_ID]: true } });
-          finish = resolve;
-        }),
+      runCleanup: async ({ isBulk = false }) => {
+        useAppStore.setState({
+          cleanupRunning: { [SNAPSHOT_ID]: true },
+          cleanupProgress: { isBulk, done: 2, total: 8 },
+        });
+      },
     });
-    render(<CleanupSection />);
+    const page = render(<CleanupSection />);
     await screen.findByRole('group', { name: 'Safety copies' });
 
     fireEvent.click(screen.getByRole('button', { name: /^Clean 1 item/ }));
 
-    await screen.findByText('Cleaning');
-    await act(async () => {
-      useAppStore.setState({ cleanupRunning: {} });
-      finish();
+    await screen.findByText('Cleaning 3 of 8');
+    page.unmount();
+    render(<CleanupSection />);
+    await screen.findByText('Cleaning 3 of 8');
+    act(() => {
+      useAppStore.setState({ cleanupRunning: {}, cleanupProgress: null });
     });
-    expect(screen.queryByText('Cleaning')).toBeNull();
+    expect(screen.queryByText(/^Cleaning/)).toBeNull();
   });
 
   it('puts a cleaned item back on Undo', async () => {

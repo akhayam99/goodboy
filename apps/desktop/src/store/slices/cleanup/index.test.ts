@@ -282,8 +282,8 @@ describe('cleaning a worktree', () => {
     await run();
     stop();
 
-    expect(seen).toContainEqual({ done: 0, total: 1 });
-    expect(seen).toContainEqual({ done: 1, total: 1 });
+    expect(seen).toContainEqual({ isBulk: false, done: 0, total: 1 });
+    expect(seen).toContainEqual({ isBulk: false, done: 1, total: 1 });
     expect(useAppStore.getState().cleanupProgress).toBeNull();
   });
 
@@ -305,12 +305,14 @@ describe('cleaning a worktree', () => {
       seen.push({ progress: state.cleanupProgress, isSettled: state.cleanupDone !== null }),
     );
 
-    await useAppStore.getState().runCleanup({ ids: [`worktree:${WORKTREE_PATH}`, snapshotId] });
+    await useAppStore
+      .getState()
+      .runCleanup({ ids: [`worktree:${WORKTREE_PATH}`, snapshotId], isBulk: true });
     stop();
 
     const whileRunning = seen.filter((entry) => !entry.isSettled);
-    expect(whileRunning[0]?.progress).toEqual({ done: 0, total: 1 });
-    expect(whileRunning.at(-1)?.progress).toBeNull();
+    expect(whileRunning[0]?.progress).toEqual({ isBulk: true, done: 0, total: 1 });
+    expect(whileRunning.at(-1)?.progress).toEqual({ isBulk: true, done: 0, total: null });
   });
 
   it('copies the folder to the Trash, removes it from git, and Undo registers it again', async () => {
@@ -381,12 +383,12 @@ describe('cleaning a worktree', () => {
     await useAppStore.getState().loadCleanup();
     useAppStore.setState({
       cleanupRunning: { 'snapshot:data.db.pre-m90': true },
-      cleanupProgress: { done: 1, total: 3 },
+      cleanupProgress: { isBulk: true, done: 1, total: 3 },
     });
     await useAppStore.getState().runCleanup({ ids: [`worktree:${WORKTREE_PATH}`] });
 
     expect(calls('worktree_cleanup_trash')).toEqual([]);
-    expect(itemsOf().cleanupProgress).toEqual({ done: 1, total: 3 });
+    expect(itemsOf().cleanupProgress).toEqual({ isBulk: true, done: 1, total: 3 });
     expect(itemsOf().cleanupRunning).toEqual({ 'snapshot:data.db.pre-m90': true });
   });
 

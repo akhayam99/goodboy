@@ -2,8 +2,9 @@ import type { CleanupKept } from '../../../features/storage/cleanup/cleanupWire'
 import type { CleanupDone, CleanupFailure, CleanupFileItem, CleanupStatus } from './types';
 
 export type CleanupProgress = {
+  readonly isBulk: boolean;
   readonly done: number;
-  readonly total: number;
+  readonly total: number | null;
 };
 
 export type CleanupState = {

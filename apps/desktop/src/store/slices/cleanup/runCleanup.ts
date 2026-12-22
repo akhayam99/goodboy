@@ -28,7 +28,7 @@ const doneAfter = ({ previous, entries }: DoneParams): CleanupDone | null => {
 };
 
 export const runCleanup = ({ set, get }: SliceDeps) => {
-  return async ({ ids }: CleanupRunParams): Promise<void> => {
+  return async ({ ids, isBulk = false }: CleanupRunParams): Promise<void> => {
     const state = get();
     if (state.cleanupDone?.isUndoing === true) {
       return;
@@ -54,6 +54,7 @@ export const runCleanup = ({ set, get }: SliceDeps) => {
       set,
       ids: offered.map((item) => item.id),
       worktreeCount: worktreeItems.length,
+      isBulk,
     });
     const done: Array<CleanupDoneEntry> = [];
     const failures: Record<string, CleanupFailure> = {};
@@ -82,7 +83,7 @@ export const runCleanup = ({ set, get }: SliceDeps) => {
       .map((candidate) => candidate.id);
     const files = state.cleanupFiles.filter((file) => fileIds.includes(file.id));
     if (files.length > 0) {
-      set({ cleanupProgress: null });
+      set({ cleanupProgress: { isBulk, done: 0, total: null } });
       try {
         const cleaned = await cleanFileItems({ get, items: files });
         done.push(...cleaned.done);

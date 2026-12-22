@@ -1,5 +1,5 @@
 import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Info, Lock } from '@goodboy/ui/icons';
 import {
@@ -63,7 +63,6 @@ export const CleanupSection = () => {
   const runCleanup = useAppStore((state) => state.runCleanup);
   const reportError = useAppStore((state) => state.reportError);
   const sectionRef = useRef<HTMLElement>(null);
-  const [isOwnRun, setIsOwnRun] = useState(false);
 
   useEffect(() => {
     void loadCleanup().catch((error: unknown) =>
@@ -165,19 +164,14 @@ export const CleanupSection = () => {
           <Button
             variant="primary"
             size="sm"
-            isBusy={isBusy && isOwnRun}
+            isBusy={progress?.isBulk === true}
             busyLabel={
-              progress === null
+              progress === null || progress.total === null
                 ? 'Cleaning'
                 : `Cleaning ${Math.min(progress.done + 1, progress.total)} of ${progress.total}`
             }
             disabled={chosen.length === 0 || isBusy}
-            onClick={() => {
-              setIsOwnRun(true);
-              void runCleanup({ ids: chosen.map((item) => item.id) }).finally(() =>
-                setIsOwnRun(false),
-              );
-            }}
+            onClick={() => void runCleanup({ ids: chosen.map((item) => item.id), isBulk: true })}
           >
             {`Clean ${pluralize(chosen.length, 'item')} · ${formatBytes({ bytes: chosenBytes })}`}
           </Button>
