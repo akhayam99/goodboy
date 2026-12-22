@@ -271,7 +271,7 @@ describe('the Goodboy pane in the dock', () => {
     expect(store.getState().voiceWatches['w-due']?.state).toBe('expired');
   });
 
-  it('shows the Goodboy pane for an old Ask cell that has no session', () => {
+  it('shows the Goodboy pane for an old Ask cell that has no session', async () => {
     render(
       renderRegisteredDrawer({
         drawer: { kind: 'ask', sessionId: null, payload: null },
@@ -280,7 +280,7 @@ describe('the Goodboy pane in the dock', () => {
       }),
     );
 
-    expect(field()).toBeTruthy();
+    await waitFor(() => expect(field()).toBeTruthy());
   });
 
   it('does not confirm with Enter while you type in the composer', async () => {

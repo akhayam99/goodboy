@@ -1,5 +1,7 @@
+import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../store';
 import { selectGridTool } from '../../store/slices/drawer/selectGridTool';
+import { loadAssistantPane } from './loadAssistantPane';
 
 const COMPOSER_FIELD = '[data-testid="assistant-composer"] textarea';
 const MAX_FRAMES = 20;
@@ -24,6 +26,8 @@ export const toggleAssistant = (): void => {
   const isOpen = selectGridTool({ state, kind: 'assistant' }) !== null;
   state.toggleDrawer({ kind: 'assistant', sessionId: null, payload: null });
   if (!isOpen) {
-    focusComposer({ left: MAX_FRAMES });
+    loadAssistantPane()
+      .then(() => focusComposer({ left: MAX_FRAMES }))
+      .catch((error: unknown) => console.warn(`goodboy pane load failed: ${formatError(error)}`));
   }
 };

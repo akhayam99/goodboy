@@ -22,15 +22,18 @@ export const modelEntries = ({ state, agentId }: Params): ReadonlyArray<IndexEnt
   const action = bindTarget({ state, target: { kind: 'agent', sessionId, agentId: agent } })
     ?.resolve()
     .find((candidate) => candidate.id === 'agent.model');
-  return (action?.choices ?? []).map((choice): IndexEntry => ({
-    value: choice.id,
-    label: choice.label,
-    secondary: [choice.id],
-    detail: choice.isCurrent ? 'in use now' : null,
-    sessionId,
-    projectId: null,
-    activityAt: choice.isCurrent ? 0 : 1,
-    isCurrent: choice.isCurrent,
-    rank: modelRankOf({ model: choice.id }),
-  }));
+  return (action?.choices ?? []).map((choice): IndexEntry => {
+    const rank = modelRankOf({ model: choice.id });
+    return {
+      value: choice.id,
+      label: choice.label,
+      secondary: [choice.id],
+      detail: choice.isCurrent ? 'in use now' : null,
+      sessionId,
+      projectId: null,
+      activityAt: choice.isCurrent ? 0 : 1,
+      isCurrent: choice.isCurrent,
+      ...(rank === undefined ? {} : { rank }),
+    };
+  });
 };

@@ -2,9 +2,10 @@ import { Suspense } from 'react';
 import type { DrawerRegistration } from '../../store/slices/drawer/drawerRegistration';
 import { PlaceSkeleton } from '../../shared/components/PlaceSkeleton';
 import { lazyNamed } from '../../shared/lib/lazyNamed';
+import { loadAssistantPane } from './loadAssistantPane';
 
 const AssistantPane = lazyNamed({
-  load: () => import('./components/AssistantPane'),
+  load: loadAssistantPane,
   pick: ({ AssistantPane }) => AssistantPane,
 });
 
