@@ -7,6 +7,7 @@ import type { ScreenContext } from '../plan';
 import type { ResolvedValue } from '../resolvedArgs';
 import { sessionPullRequestsOf } from './sessionPullRequestsOf';
 import { thingValueOf } from '../answers/thingValueOf';
+import { openReportActions } from '../../meetings/report/openReportActions';
 import { exploreFilesOf } from '../map/exploreFilesOf';
 
 type Params = {
@@ -30,6 +31,13 @@ export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | 
       (entry) => entry.workspaceId === state.currentWorkspaceId && entry.doneAt === null,
     );
     return open.length === 1 ? (open[0]?.id ?? null) : null;
+  }
+  if (kind === 'chat') {
+    return state.appStudio?.kind === 'chat' ? state.appStudio.chatId : null;
+  }
+  if (kind === 'reportAction') {
+    const actions = openReportActions({ state });
+    return actions.length === 1 ? (actions[0]?.key ?? null) : null;
   }
   const sessionId = screen.sessionId;
   if (sessionId === null) {

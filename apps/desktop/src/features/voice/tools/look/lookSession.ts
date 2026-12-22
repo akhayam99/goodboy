@@ -4,17 +4,18 @@ import { nextStepOf } from '../../../commands/answers/nextStepOf';
 import { pullRequestReadOf } from '../../../commands/answers/pullRequestReadOf';
 import { spendOf } from '../../../commands/answers/spendOf';
 import { workLinksOf } from '../../../commands/answers/workLinksOf';
-import { sessionPullRequestsOf } from '../../../commands/resolve/sessionPullRequestsOf';
 import { cachedStageInfoOf } from '../../../../store/slices/session-view/cachedStageInfoOf';
+import { leadEntries } from '../../../commands/resolve/entries/leadEntries';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import type { LookParams } from './lookParams';
+import { pullRequestRefOf } from './pullRequestRefOf';
 import { sessionRefOf } from './sessionRefOf';
 
 type Params = LookParams & {
   readonly sessionId: SessionId | null;
 };
 
-export const lookSession = ({ state, handles, sessionId }: Params) => {
+export const lookSession = ({ state, handles, now, sessionId }: Params) => {
   const id = sessionId ?? state.currentSessionId;
   const session = id === null ? undefined : sessionById(state.sessions, id);
   if (session === undefined || session.deletedAt != null) {
@@ -22,12 +23,7 @@ export const lookSession = ({ state, handles, sessionId }: Params) => {
   }
   const info = cachedStageInfoOf({ state, session });
   const read = pullRequestReadOf({ state, sessionId: session.id });
-  const found =
-    read === null
-      ? undefined
-      : sessionPullRequestsOf({ state, sessionId: session.id }).find(
-          (pr) => pr.number === read.number,
-        );
+  const ref = pullRequestRefOf({ state, handles, sessionId: session.id });
   const task = workLinksOf({ state }).find((link) => link.session?.id === session.id)?.task ?? null;
   const spend = spendOf({ state, sessionId: session.id });
   return {
@@ -42,6 +38,12 @@ export const lookSession = ({ state, handles, sessionId }: Params) => {
         role: state.agentKindOverride[agent.id] ?? agent.kind ?? 'agent',
         state: state.agentTurnState[agent.id]?.kind ?? 'idle',
       })),
+    leads: leadEntries({ state, now })
+      .filter((entry) => entry.sessionId === session.id)
+      .map((entry) => ({
+        handle: handles.handleOf({ kind: 'lead', value: entry.value }),
+        state: entry.isLive === true ? 'working' : 'finished',
+      })),
     cost: { spentUsd: spend.spent, limitUsd: spend.limit },
     task:
       task === null
@@ -55,13 +57,7 @@ export const lookSession = ({ state, handles, sessionId }: Params) => {
       read === null
         ? null
         : {
-            handle:
-              found === undefined
-                ? null
-                : handles.handleOf({
-                    kind: 'pullRequest',
-                    value: { repo: found.repo, number: found.number },
-                  }),
+            handle: ref?.handle ?? null,
             number: read.number,
             title: untrustedBlock({ source: 'a pull request title', text: read.title }),
             state: read.state,

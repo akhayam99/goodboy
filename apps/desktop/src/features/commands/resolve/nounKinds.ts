@@ -34,8 +34,11 @@ export const NOUN_KINDS: Readonly<Record<string, ReadonlyArray<ArgKind>>> = {
   scheda: ['terminalTab'],
   comment: ['reviewThread'],
   commento: ['reviewThread'],
+  note: ['reviewThread'],
+  nota: ['reviewThread'],
   domanda: ['question'],
   question: ['question'],
   progetto: ['project'],
   project: ['project'],
+  lead: ['lead'],
 };

@@ -2,6 +2,29 @@ import type { FastEntry } from '../fastTypes';
 
 export const WORK_OBJECT_PATTERNS: ReadonlyArray<FastEntry> = [
   {
+    commandId: 'captureLine.edit',
+    phrases: {
+      it: ['cambia il promemoria in {text}'],
+      en: ['change the reminder to {text}'],
+    },
+  },
+  {
+    commandId: 'suggestion.run',
+    fixed: { move: 'failing checks' },
+    phrases: {
+      it: ['sistema i check che falliscono'],
+      en: ['fix the failing checks'],
+    },
+  },
+  {
+    commandId: 'suggestion.run',
+    fixed: { move: 'rerun' },
+    phrases: {
+      it: ['rilancia i check'],
+      en: ['rerun the checks'],
+    },
+  },
+  {
     commandId: 'chat.pin',
     phrases: {
       it: ['fissa la chat {chat}'],

@@ -32,6 +32,44 @@ const firstStepOf = ({ said }: FirstParams) => {
   return verdict.kind === 'match' ? (verdict.groups[0]?.[0] ?? null) : null;
 };
 
+describe('words the fast lane read wrong', () => {
+  it.each(['ask for a review on the pr', 'chiedi una review sulla pr'])(
+    'never reads "%s" as a change to the plan',
+    (said) => {
+      expect(firstStepOf({ said })?.commandId).not.toBe('plan.requestChanges');
+    },
+  );
+
+  it.each(['run cargo test in ledger-core', 'lancia pnpm test con filtro retry in payments-api'])(
+    'leaves the command line "%s" to the model, so it asks before it runs',
+    (said) => {
+      expect(firstStepOf({ said })).toBeNull();
+    },
+  );
+
+  it('sends the words after "ask in chat", never the word chat', () => {
+    expect(firstStepOf({ said: 'ask in chat what broke the build' })).toMatchObject({
+      commandId: 'chat.send',
+      args: { text: 'what broke the build' },
+    });
+    expect(firstStepOf({ said: 'ask in chat' })).toBeNull();
+  });
+
+  it('still runs a saved script by its name', () => {
+    expect(firstStepOf({ said: 'run lint' })).toMatchObject({
+      commandId: 'script.run',
+      args: { script: { spoken: 'lint' } },
+    });
+  });
+
+  it.each([
+    ['fix the failing checks', 'failing checks'],
+    ['rilancia i check', 'rerun'],
+  ])('names the step in "%s"', (said, move) => {
+    expect(firstStepOf({ said })).toMatchObject({ commandId: 'suggestion.run', args: { move } });
+  });
+});
+
 describe('the fast lane patterns', () => {
   it('compile, name only commands of the map and only args of their schema', () => {
     const ids = new Set(commands.map((command) => command.id));

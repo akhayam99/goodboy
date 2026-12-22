@@ -35,6 +35,7 @@ import { lookCalendar } from './lookCalendar';
 import { lookPullRequest } from './lookPullRequest';
 import { lookScreen } from './lookScreen';
 import { lookSession } from './lookSession';
+import { aView } from '../../../auto/testing/autoViewFixtures';
 import { lookSessions } from './lookSessions';
 import { lookSettings } from './lookSettings';
 import { lookTasks } from './lookTasks';
@@ -161,6 +162,15 @@ describe('look.sessions', () => {
     expectNoIds(result);
   });
 
+  it('shows the pull request of a session and its checks, so one look finds the red one', () => {
+    const result = lookSessions({ state: store.getState(), handles: handleTableOf(), now: NOW });
+
+    expect(result.sessions[0]?.pullRequest).toMatchObject({ number: 318, state: 'open' });
+    expect(result.sessions[0]?.pullRequest?.checks).toBe('passed');
+    expect(result.sessions[1]?.pullRequest).toBeNull();
+    expectNoIds(result);
+  });
+
   it('filters by project words and leaves out the archived session', () => {
     const result = lookSessions({
       state: store.getState(),
@@ -214,6 +224,25 @@ describe('look.session', () => {
     expect(result.pullRequest?.number).toBe(318);
     expect(result.pullRequest?.handle).toBe('pr1');
     expect(result.nextStep).toBeTruthy();
+    expectNoIds(result);
+  });
+
+  it('says whether the Lead of the session is working or finished', () => {
+    const view = aView({ phase: 'finished' });
+    store.setState({
+      autoTreeViews: {
+        [fx.s2.id]: [{ ...view, tree: { ...view.tree, sessionId: fx.s2.id } }],
+      },
+    });
+
+    const result = lookSession({
+      state: store.getState(),
+      handles: handleTableOf(),
+      now: NOW,
+      sessionId: fx.s2.id,
+    });
+
+    expect(result.leads?.map((lead) => lead.state)).toEqual(['finished']);
     expectNoIds(result);
   });
 

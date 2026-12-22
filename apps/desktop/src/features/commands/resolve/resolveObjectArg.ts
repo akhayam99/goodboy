@@ -248,10 +248,10 @@ export const resolveObjectArg = ({
   }
   if (deixis !== null) {
     const here = request.screen.sessionId;
+    const live = entries.filter((entry) => entry.isLive !== false);
+    const pool = live.length > 0 ? live : entries;
     const local =
-      deixis === 'screen' && here !== null
-        ? entries.filter((entry) => entry.sessionId === here)
-        : [];
+      deixis === 'screen' && here !== null ? pool.filter((entry) => entry.sessionId === here) : [];
     const only = local.length === 1 ? local[0] : undefined;
     if (only !== undefined) {
       return { kind: 'value', value: only.value };

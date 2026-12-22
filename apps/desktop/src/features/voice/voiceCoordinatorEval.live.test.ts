@@ -18,7 +18,10 @@ import { readVoiceEval } from '../../__tests__/voice/eval/readVoiceEval';
 import { evalFixture, idOfRef, sessionOfOn } from '../../__tests__/voice/eval/testing/evalWorld';
 import { orderStateOf } from '../../__tests__/voice/eval/testing/orderStateOf';
 import { runLoopEval } from '../../__tests__/voice/eval/testing/runLoopEval';
-import { PROVIDER_IDS, type ProviderId } from '@goodboy/types';
+import { readSavedOrder } from '../../__tests__/voice/eval/readSavedOrder';
+import { soloOrderOf } from '../../__tests__/voice/eval/soloOrderOf';
+import type { SavedOrder } from '../../__tests__/voice/eval/savedOrder';
+import { PROVIDER_IDS } from '@goodboy/types';
 import type { EvalFile } from '../../__tests__/voice/eval/voiceEvalTypes';
 import type { EvalConversation, EvalTurn } from '../../__tests__/voice/eval/voiceEvalTypes';
 import {
@@ -43,9 +46,15 @@ import { voiceCatalogOf } from './voiceCatalogOf';
 
 const isLive = process.env['VOICE_EVAL_LIVE'] === '1';
 const ONLY = (process.env['VOICE_EVAL_ONLY'] ?? '').split(',').filter((id) => id !== '');
-const PROVIDERS: ReadonlyArray<ProviderId> = (process.env['VOICE_EVAL_PROVIDERS'] ?? 'anthropic')
+const ORDER_FILE = process.env['VOICE_EVAL_ORDER_FILE'] ?? '';
+const SOLO_RUNS: ReadonlyArray<EvalRun> = (process.env['VOICE_EVAL_PROVIDERS'] ?? 'anthropic')
   .split(',')
-  .flatMap((id) => PROVIDER_IDS.filter((known) => known === id.trim()));
+  .flatMap((id) => PROVIDER_IDS.filter((known) => known === id.trim()))
+  .map((id) => ({ name: id, order: soloOrderOf({ ids: [id] }) }));
+const RUNS: ReadonlyArray<EvalRun> =
+  ORDER_FILE === ''
+    ? SOLO_RUNS
+    : [{ name: 'the saved order', order: readSavedOrder({ path: ORDER_FILE }) }];
 const RUN_TIMEOUT_MS = 40 * 60 * 1000;
 const MIN_PASS_RATE = 0.95;
 const MAX_WRONG_ACTION_RATE = 0.01;
@@ -53,6 +62,11 @@ const MIN_CORE_RATE = 0.98;
 const LOOP_PREFIX = 'You are the assistant of a developer';
 const FOLD_PREFIX = 'You keep a short running summary';
 const YES: Readonly<Record<string, string>> = { it: 'sì', en: 'yes' };
+
+type EvalRun = {
+  readonly name: string;
+  readonly order: SavedOrder;
+};
 
 type TurnParams = {
   readonly conversation: EvalConversation;
@@ -93,9 +107,9 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
     commands = (await import('../commands/map/commandMap')).COMMAND_MAP;
   }, STORE_IMPORT_TIMEOUT_MS);
 
-  it.each(PROVIDERS)(
-    'holds the pass rate, the wrong action rate and the core set on %s',
-    async (provider) => {
+  it.each(RUNS)(
+    'holds the pass rate, the wrong action rate and the core set on $name',
+    async ({ order }) => {
       const file: EvalFile = readVoiceEval();
       const known = new Set(commands.map((command) => command.id));
       const cases = file.cases.filter(
@@ -107,15 +121,16 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
       const started = Date.now();
       const calls: Array<CliAnswer> = [];
       const folds: Array<number> = [];
+      const models = new Set<string>();
       const rows = await runLoopEval({
         store,
         commands,
         cases,
-        order: [provider],
+        order,
         folds,
         modelOf: () => async (prompt) => {
           const answer = await askProviderCli({
-            providerId: prompt.providerId ?? provider,
+            providerId: prompt.providerId ?? 'none',
             model: prompt.model ?? '',
             effort: prompt.effort ?? null,
             systemPrompt: prompt.systemPrompt,
@@ -123,6 +138,7 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
           });
           if (!prompt.systemPrompt.startsWith(FOLD_PREFIX)) {
             calls.push(answer);
+            models.add(`${prompt.providerId ?? 'none'}/${prompt.model ?? 'default'}`);
           }
           return answer.text;
         },
@@ -134,10 +150,13 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
       const passed = rows.filter((row) => row.grade.isPass).length;
       const wrong = rows.filter((row) => row.grade.isWrongAction).length;
       const corePassed = core.filter((row) => row.grade.isPass).length;
+      const invented = rows.flatMap((row) => row.observed.inventedIds);
       process.stdout.write(
         [
           ...loopReportOf({ rows }),
           ...providerRowsOf({ rows }),
+          `models ${[...models].join(', ')}`,
+          `invented ids ${invented.length}${invented.length === 0 ? '' : `: ${invented.join(', ')}`}`,
           `cli calls ${calls.length}, average wall ${Math.round(sumOf({ pick: (call) => call.ms }) / callCount)} ms, cli ${Math.round(sumOf({ pick: (call) => call.cliMs }) / callCount)} ms, api ${Math.round(sumOf({ pick: (call) => call.apiMs }) / callCount)} ms`,
           `thread folds ${folds.length} (own line, not in rounds or latency)${folds.length === 0 ? '' : `, p50 ${[...folds].sort((left, right) => left - right)[Math.floor(folds.length / 2)] ?? 0} ms`}`,
           `core ${core.length}, pass ${corePassed} (${percent(corePassed, core.length)}), ${Math.round((Date.now() - started) / 1000)} s`,
@@ -145,14 +164,15 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
       );
       expect(passed / Math.max(1, rows.length)).toBeGreaterThanOrEqual(MIN_PASS_RATE);
       expect(wrong / Math.max(1, rows.length)).toBeLessThanOrEqual(MAX_WRONG_ACTION_RATE);
+      expect(invented).toEqual([]);
       expect(corePassed / Math.max(1, core.length)).toBeGreaterThanOrEqual(MIN_CORE_RATE);
     },
     RUN_TIMEOUT_MS,
   );
 
-  it.each(PROVIDERS)(
-    'plans every follow-up turn through the thread with the real coordinator on %s',
-    async (provider) => {
+  it.each(RUNS)(
+    'plans every follow-up turn through the thread with the real coordinator on $name',
+    async ({ order }) => {
       const file: EvalFile = readVoiceEval();
       const rows: Array<string> = [];
       let turns = 0;
@@ -190,7 +210,7 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
         );
         store.setState({
           ...fx.state,
-          ...orderStateOf({ order: [provider], workspaceId: fx.workspace.id }),
+          ...orderStateOf({ order, workspaceId: fx.workspace.id }),
           ...(isUnpinning ? { sessionPins: { [fx.workspace.id]: [{ id: fx.s1.id, at: 1 }] } } : {}),
           currentSessionId: sessionOfOn({ fx, on: conversation.on }),
           currentWorkspaceId: fx.workspace.id,

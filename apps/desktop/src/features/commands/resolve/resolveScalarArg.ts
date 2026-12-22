@@ -2,6 +2,7 @@ import type { ScalarArgKind } from './scalarArgKinds';
 import type { RawArg } from '../rawArgs';
 import type { ArgResult } from './argResult';
 import { numberOfWords } from './numberOfWords';
+import { withoutMoneyWords } from './withoutMoneyWords';
 
 type Params = {
   readonly kind: ScalarArgKind;
@@ -35,7 +36,7 @@ export const resolveScalarArg = ({ kind, raw }: Params): ArgResult => {
   if (typeof raw === 'number') {
     return { kind: 'value', value: raw };
   }
-  const value = plainNumberOf({ text });
+  const value = plainNumberOf({ text: kind === 'money' ? withoutMoneyWords({ text }) : text });
   return value === null
     ? { kind: 'notFound', reason: `No number in "${text.trim()}".` }
     : { kind: 'value', value };

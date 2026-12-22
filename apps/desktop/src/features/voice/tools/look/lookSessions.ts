@@ -5,6 +5,7 @@ import { stageInfosOf } from '../../../../store/slices/session-view/stageInfosOf
 import { formatAge } from '../../../../shared/utils/time/formatAge';
 import type { LookParams } from './lookParams';
 import { projectNameOf } from './projectNameOf';
+import { pullRequestRefOf } from './pullRequestRefOf';
 import { sessionRefOf } from './sessionRefOf';
 
 export type SessionsFilter = 'needsYou' | 'running' | 'review' | 'building' | 'done';
@@ -44,6 +45,7 @@ export const lookSessions = ({ state, handles, now, stage, project }: Params) =>
       ...sessionRefOf({ session, handles }),
       stage: SESSION_STAGE_META[infos[session.id]?.stage ?? 'building'].label,
       project: projectNameOf({ state, session }),
+      pullRequest: pullRequestRefOf({ state, handles, sessionId: session.id }),
       updated: formatAge({ from: session.updatedAt, now }),
     })),
   };

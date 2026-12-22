@@ -55,14 +55,21 @@ const OTHER_NAMES: ReadonlySet<string> = new Set([
 ]);
 const DIGITS = /^\d+$/u;
 const ISSUE_KEY = /^[a-z]+\d+$/u;
-const TEXT_CONNECTORS: ReadonlySet<string> = new Set([
-  'to',
-  'in',
-  'as',
-  'into',
-  'come',
-  'per',
-  'for',
+const TEXT_CONNECTORS: { readonly [arg: string]: ReadonlySet<string> } = {
+  title: new Set(['to', 'in', 'as', 'into', 'come']),
+  text: new Set(['to', 'as', 'come']),
+  goal: new Set(['to', 'for', 'per']),
+};
+const POINTERS: ReadonlySet<string> = new Set([
+  'the',
+  'this',
+  'that',
+  'il',
+  'lo',
+  'la',
+  'l',
+  'questo',
+  'questa',
 ]);
 const WORKSPACE_KINDS = ['workspace'];
 const REPO_KINDS = ['project', 'session'];
@@ -85,6 +92,11 @@ const NEVER_IMPLIED: ReadonlySet<string> = new Set([
   'workflow',
   'file',
 ]);
+
+type StartParams = {
+  readonly words: ReadonlyArray<string>;
+  readonly name: string;
+};
 
 type SpecParams = {
   readonly spec: ArgSpec;
@@ -149,6 +161,23 @@ const saidChoiceOf = ({ keys, spec }: ChoiceParams): string | null => {
   return hits.length === 1 && first !== undefined ? String(first.value) : null;
 };
 
+const textStartOf = ({ words, name }: StartParams): number => {
+  const lastIndex = words.length - 1;
+  const colon = words.findIndex(
+    (word, index) => index > 0 && index < lastIndex && word.endsWith(':'),
+  );
+  if (colon > 0) {
+    return colon;
+  }
+  return words.findIndex(
+    (word, index) =>
+      index > 0 &&
+      index < lastIndex &&
+      TEXT_CONNECTORS[name]?.has(foldOf({ text: word })) === true &&
+      (name === 'title' || !POINTERS.has(foldOf({ text: words[index + 1] ?? '' }))),
+  );
+};
+
 export const slottedPhraseOf = ({ text, schema }: Params): SlottedPhrase | null => {
   const words = text.split(' ').filter((word) => word !== '');
   const said = new Set(
@@ -164,12 +193,7 @@ export const slottedPhraseOf = ({ text, schema }: Params): SlottedPhrase | null 
   const textArg = texts[0];
   const head = [...words];
   if (texts.length === 1 && textArg !== undefined) {
-    const at = head.findIndex(
-      (word, index) =>
-        index > 0 &&
-        index < head.length - 1 &&
-        (word.endsWith(':') || TEXT_CONNECTORS.has(foldOf({ text: word }))),
-    );
+    const at = textStartOf({ words: head, name: textArg.name });
     if (at > 0) {
       head.splice(at + 1, head.length - at - 1, `{${textArg.name}}`);
       open = open.filter((arg) => arg.name !== textArg.name);

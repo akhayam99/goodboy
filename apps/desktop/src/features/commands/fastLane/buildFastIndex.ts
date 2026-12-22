@@ -30,7 +30,7 @@ const declaredEntriesOf = ({ commands }: Params): ReadonlyArray<FastEntry> =>
 
 export const buildFastIndex = ({ commands }: Params): FastIndex => {
   const index = new Map<string, CompiledPattern[]>();
-  const entries = [...declaredEntriesOf({ commands }), ...FAST_ENTRIES];
+  const entries = [...FAST_ENTRIES, ...declaredEntriesOf({ commands })];
   for (const pattern of compiledPatternsOf({ commands, entries })) {
     const first = pattern?.parts[0];
     if (pattern === null || first === undefined || first.kind !== 'word') {
