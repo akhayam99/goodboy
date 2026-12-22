@@ -45,7 +45,7 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   look({
     name: 'look.session',
     description:
-      'One session: stage, whether its Lead is working or finished, agents with state, cost, linked task, pull request with checks, next step.',
+      'One session, the one on screen when none is given: stage, whether its Lead is working or finished, agents with state, cost, linked task, pull request with checks, next step.',
     args: [SESSION_ARG],
   }),
   look({

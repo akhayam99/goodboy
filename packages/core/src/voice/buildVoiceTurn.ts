@@ -19,7 +19,7 @@ const SYSTEM_RULES = [
   'Words that only say what was done with a thing (the comment I already answered, il commento a cui ho risposto) do not name it: send {"spoken":"this"}.',
   'Never take an object from a look only because it is first or newest. When the sentence names none, send {"spoken":"this"} and the app asks.',
   'When the sentence says what to do but not on which object (accept the reply, approva la bozza), still call the tool with {"spoken":"this"}: the app takes the open one, or asks which one by itself.',
-  'An object arg is {"handle":"<handle>"} for something a look tool listed, {"spoken":"<their words>"} for what the developer named, or {"from":"stepN"} for the object an earlier do step acted on. Look tools take handles only.',
+  'An object arg is {"handle":"<handle>"} for something a look tool listed, {"spoken":"<their words>"} for what the developer named, or {"from":"stepN"} for the object an earlier do step acted on. A later call on the same thing always takes "from", never the words again. Look tools take handles only.',
   'Never write an id, a path or a number you did not hear. A handle lives for this sentence only.',
   'A choice arg is one value from its list. A text arg is the words to use, in the language they were said in.',
   'Plan only what was said. When one tool does everything said, use that one tool alone.',

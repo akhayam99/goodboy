@@ -231,7 +231,9 @@ each in `features/voice/tools/look/`: `lookScreen`, `lookSessions`,
 `lookSession`, `lookPullRequest`, `lookBoard`, `lookTasks`, `lookCalendar`, `lookSettings` and
 `lookWatches`. They reuse the answer builders (`pullRequestReadOf`,
 `boardLanesOf`, `needsYouOf`, `spendOf`, `workLinksOf`, `trackerTasksOf`) so a
-number is computed once. A list holds at most 12 rows. A store with nothing in
+number is computed once. A row of `lookSessions` carries the pull request with its
+checks and whether the Lead works or has finished, so "the session with the
+failing checks" takes one look. A list holds at most 12 rows. A store with nothing in
 it reads as an empty list, never as an error. The screen reader gets the focused
 field kind from its caller, and the settings reader gets the theme from its
 caller, because neither lives in the store. The settings reader also lists

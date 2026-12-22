@@ -242,7 +242,10 @@ describe('look.session', () => {
       sessionId: fx.s2.id,
     });
 
+    const board = lookSessions({ state: store.getState(), handles: handleTableOf(), now: NOW });
+
     expect(result.leads?.map((lead) => lead.state)).toEqual(['finished']);
+    expect(board.sessions.map((row) => row.lead)).toEqual(['finished', null, null]);
     expectNoIds(result);
   });
 

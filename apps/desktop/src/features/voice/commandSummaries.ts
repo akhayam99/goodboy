@@ -56,8 +56,9 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'session.cleanUpMerged':
     'Remove the folders and local branches of merged branches in a session, after confirmation.',
   'session.rebaseAll':
-    'Rebase every branch of a session that is behind its base; offered when several are behind.',
-  'session.abortRebaseAll': 'Stop the rebase of all branches while it is running.',
+    'Rebase all branches of one session, on screen or named. With neither, use the ask tool: which session.',
+  'session.abortRebaseAll':
+    'Stop the rebase of all branches of a session: only when the words say all.',
   'session.editor':
     'Open the whole session folder in the code editor; for one worktree use worktree.editor.',
   'session.terminalApp':
@@ -95,8 +96,9 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'agent.detachFromAuto':
     'Take an agent back from the Lead so the user drives it; offered only when the Lead adopted it.',
   'agent.markAutoFinished':
-    "Mark a Lead run as finished by hand; offered only while it isn't finished yet.",
-  'terminal.open': 'Open the built-in terminal of a session.',
+    'Mark a Lead as finished by hand: the lead has finished. The agent is {"spoken":"the lead"}.',
+  'terminal.open':
+    'Open the built-in terminal: "open the terminal and run the tests" is this call, then script.run.',
   'terminal.newTab': 'Open a new tab in the built-in terminal of a session.',
   'script.run': 'Run a saved project script such as tests or build in the terminal of a session.',
   'terminal.run':
@@ -140,7 +142,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Open the editor for the title and description of a live pull request.',
   'pullRequest.requestReview': 'Ask a reviewer to review a live pull request: request a review.',
   'pullRequest.remindWhenGreen':
-    'Notify when checks pass; offered only while the pull request checks are pending.',
+    'Remind when a pull request or its CI is green: remind me when CI is green.',
   'review.push': 'Push the accepted review replies to the pull request comments on the host.',
   'review.postNotes': 'Move the diff notes of a session into a pull request review.',
   'writeReview.submit': 'Submit the review the user is writing on a pull request.',
@@ -252,7 +254,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'record.adapted':
     'Run a named action such as close or assign on the issue that is open on screen.',
   'record.open':
-    'Open any issue of the connected tracker by key or title; not a task linked on screen.',
+    'Open an issue of the connected tracker by key or title, from anywhere: show me NW-42.',
   'record.openSession': 'Open the session that works on a tracker issue named by key.',
   'record.openInProvider':
     'Open any tracker issue on its own website; not a task linked on screen.',
@@ -296,8 +298,10 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'mount.push':
     'Send one branch up to origin, when the words are ship or send. For push use diff.push.',
   'mount.createPullRequest': 'Make, create or raise the pull request of this branch, after a yes.',
-  'mount.rebase': 'Rebase a mounted branch on its base branch; offered when behind and clean.',
-  'mount.abortRebase': 'Abort the rebase in progress on a mounted branch, after confirmation.',
+  'mount.rebase':
+    'Rebase one branch on its base, also when a session is named: rebase the webhook session on main.',
+  'mount.abortRebase':
+    'Stop the rebase running on this branch: stop, cancel or back out the rebase. After a yes.',
   'mount.resolveRebaseWithAuto':
     'Send the conflicts of a stopped rebase to the Lead, or start one when there is none.',
   'mount.close': 'Close a mounted branch and remove its worktree, after confirmation.',
@@ -375,7 +379,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'browser.back': 'Go back one page in the browser panel; not app navigation.',
   'browser.forward': 'Go forward one page in the browser panel; not app navigation.',
   'watch.create':
-    'Wait for checks, an approval, a merge, a session or an agent, then tell or ask. Never a time.',
+    'Tell when checks pass or fail, or a pull request, session or agent changes. Then: open it or ask to merge.',
   'watch.stop': 'Stop watching one thing, or everything that is being watched.',
   'board.filter': 'Show only the cards of a named project on the board.',
   'board.clearFilter': 'Remove the board filter and show every card again.',
@@ -412,8 +416,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'notifications.markAllRead':
     'Mark every notification as read: all notifications read, everything read.',
   'notifications.deleteAll': 'Delete every notification after confirmation.',
-  'task.open':
-    'Open a tracker task linked to the session on screen; its key is listed on screen as a linked task.',
+  'task.open': 'Open a task linked to this session, by its key: open task HAR-42.',
   'task.openInTracker':
     'Open a task linked to the session on its tracker website; its key is listed on screen as a linked task.',
   'task.moveTo': 'Move a linked task named by key to another branch: put NW-42 on branch X.',
