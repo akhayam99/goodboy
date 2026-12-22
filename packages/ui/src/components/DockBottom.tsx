@@ -122,7 +122,7 @@ export const DockBottom = ({
               <div
                 key="preview"
                 data-dock-foot-ghost=""
-                className="drop-landing min-w-0 flex-1 motion-safe:transition-[flex-grow] motion-safe:duration-quick"
+                className="min-w-0 flex-1 rounded-frame border border-focus-ring bg-drawer motion-safe:transition-[flex-grow] motion-safe:duration-quick"
               />
             );
           }
@@ -142,7 +142,8 @@ export const DockBottom = ({
               className={cn(
                 'relative flex min-h-0 min-w-0 flex-1 flex-col overflow-clip rounded-frame border bg-drawer focus-visible:outline-none',
                 isFocused && !isLifted ? 'border-focus-ring' : 'border-frame-edge',
-                isLifted && 'opacity-30',
+                'data-[dock-landed]:border-focus-ring',
+                isLifted && 'opacity-30 data-[dock-landed]:opacity-100',
                 isCovering &&
                   key !== coveringKey &&
                   'pointer-events-none invisible absolute inset-0',

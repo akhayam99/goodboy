@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { DockDragStore } from '../dockDragStore';
 import type { DockDropZone, DockRect } from '../dockDropZonesOf';
@@ -8,8 +8,8 @@ import { DropMarks } from '../dropRoom/DropMarks';
 import { dropQuietIdsOf } from '../dropRoom/dropQuietIdsOf';
 import { dropEdgeBarOf } from '../dropRoom/dropEdgeBarOf';
 import type { DropMarkShape } from '../dropRoom/dropMarkShape';
-import type { DropRoom } from '../dropRoom/dropRoomOf';
-import { useDockPaneRoom } from '../dropRoom/useDockPaneRoom';
+import type { DropRoom } from '../dropRoom/DropRoom';
+import { useDockLiveRooms } from '../dropRoom/useDockLiveRooms';
 import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
 import { paneDropRegistry } from '../pane/paneDropTarget';
 import { useDropSay } from '../dropRoom/useDropSay';
@@ -67,16 +67,17 @@ const NO_ROOMS: ReadonlyArray<DropRoom> = [];
 export const DockDropGhost = ({ store }: Props) => {
   const view = useSyncExternalStore((listener) => store.subscribe({ listener }), store.get);
   const hoveredZone = view?.zones.find((zone) => zone.id === view.hoverId) ?? null;
-  const hoveredSide = hoveredZone === null ? null : sideOf({ zone: hoveredZone });
   const landing = view?.ghost?.rect ?? null;
-  const isRoomless = hoveredZone?.scope === 'foot' || hoveredZone?.scope === 'stage';
-  useDockPaneRoom({
-    panes: view?.panes ?? null,
-    landing: isRoomless ? null : landing,
-    side: hoveredSide,
-    places: hoveredZone?.placement === 'merge' ? undefined : view?.ghost?.places,
-    liftedKey: view?.key ?? null,
-    isInstantRelease: view === null,
+  const wasDroppingRef = useRef(false);
+  if (view !== null) {
+    wasDroppingRef.current = view.isDropping === true;
+  }
+  const isHandedOff = view === null && store.isHandedOff();
+  const liveRooms = useDockLiveRooms({
+    view,
+    isMerge: hoveredZone?.placement === 'merge',
+    isInstantRelease: wasDroppingRef.current && isHandedOff,
+    isHandedOff,
   });
   const findCell = useCallback(
     ({ id }: FindParams) => paneDropRegistry.current()?.element({ id }) ?? null,
@@ -88,8 +89,8 @@ export const DockDropGhost = ({ store }: Props) => {
         ? (hoveredZone.rooms ?? NO_ROOMS)
         : NO_ROOMS,
     find: findCell,
-    isInstantRelease: view === null,
-    isHandedOff: false,
+    isInstantRelease: wasDroppingRef.current && isHandedOff,
+    isHandedOff,
   });
   useDropSay({
     text: view === null || (view.isKeyboard && hoveredZone === null) ? null : view.status,
@@ -131,19 +132,27 @@ export const DockDropGhost = ({ store }: Props) => {
       )?.key ?? null,
     hoverId: hovered?.id ?? null,
   });
+  const isLiftedLanded = liveRooms.some((room) => room.id === view.key);
   const landingMarks = ((): ReadonlyArray<DropMarkShape> => {
     if (hovered === null || ghost === null || isFootRow({ zone: hovered })) {
       return [];
     }
     if (hovered.placement !== 'merge' || hovered.paneKey === null) {
-      return [{ kind: 'landing', id: hovered.id, rect: ghost }];
+      return isLiftedLanded ? [] : [{ kind: 'landing', id: hovered.id, rect: ghost }];
     }
     if (view.isSwap) {
       return [{ kind: 'replace', id: hovered.id, rect: ghost }];
     }
     return [dockTabInsertOf({ id: hovered.id, paneKey: hovered.paneKey, rect: ghost })];
   })();
-  const isLanded = landingMarks.length > 0 || (hovered !== null && isFootRow({ zone: hovered }));
+  const isLayoutShown =
+    hovered !== null &&
+    hovered.scope !== 'stage' &&
+    hovered.placement !== 'merge' &&
+    !view.isSwap &&
+    (view.ghost?.places !== undefined || isFootRow({ zone: hovered }));
+  const isLanded =
+    landingMarks.length > 0 || isLiftedLanded || (hovered !== null && isFootRow({ zone: hovered }));
   const edges = bars.filter((bar) => (bar.id === hovered?.id ? !isLanded : quiet.has(bar.id)));
   return createPortal(
     <div data-dock-drop="" className="pointer-events-none fixed inset-0 z-drag">
@@ -152,7 +161,7 @@ export const DockDropGhost = ({ store }: Props) => {
         x={view.x}
         y={view.y}
         title={view.title}
-        sentence={ghost === null ? null : view.status}
+        sentence={ghost === null || isLayoutShown ? null : view.status}
       />
     </div>,
     document.body,

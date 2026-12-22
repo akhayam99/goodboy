@@ -1,8 +1,10 @@
 import type { CanDropParams, DockRect } from './dockDropZonesOf';
+import type { DockGhostPlace } from './dockGhostOf';
 
 export type DockLanding = {
   readonly isFitting: boolean;
   readonly rect: DockRect | null;
+  readonly places?: ReadonlyArray<DockGhostPlace>;
 };
 
 type LandingParams = Pick<CanDropParams, 'columns'> &

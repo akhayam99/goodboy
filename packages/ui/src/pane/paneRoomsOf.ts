@@ -1,4 +1,4 @@
-import type { DropRoom } from '../dropRoom/dropRoomOf';
+import type { DropRoom } from '../dropRoom/DropRoom';
 import type { PaneDragView } from './paneDragStore';
 
 type Params = {

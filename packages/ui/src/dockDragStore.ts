@@ -21,12 +21,14 @@ export type DockDragView = {
   readonly isKeyboard: boolean;
   readonly position: DockDragPosition | null;
   readonly status: string;
+  readonly isDropping?: boolean;
 };
 
 type Listener = () => void;
 
 type SetParams = {
   readonly view: DockDragView | null;
+  readonly isHandedOff?: boolean;
 };
 
 type SubscribeParams = {
@@ -35,17 +37,21 @@ type SubscribeParams = {
 
 export type DockDragStore = {
   readonly get: () => DockDragView | null;
+  readonly isHandedOff: () => boolean;
   readonly set: (params: SetParams) => void;
   readonly subscribe: (params: SubscribeParams) => () => void;
 };
 
 export const createDockDragStore = (): DockDragStore => {
   let current: DockDragView | null = null;
+  let isHandedOffNow = false;
   const listeners = new Set<Listener>();
   return {
     get: () => current,
-    set: ({ view }) => {
+    isHandedOff: () => isHandedOffNow,
+    set: ({ view, isHandedOff = false }) => {
       current = view;
+      isHandedOffNow = isHandedOff;
       listeners.forEach((listener) => listener());
     },
     subscribe: ({ listener }) => {

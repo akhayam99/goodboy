@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react';
-import { paneDropRegistry, paneMinWidthOf } from '@goodboy/ui';
+import { paneDropRegistry, paneMinWidthOf, paneRectsOf } from '@goodboy/ui';
 import { dockFrameProbe, shellFrameOf } from '@goodboy/ui/dock-frame';
 import { useAppStore } from '../../../store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
@@ -83,6 +83,26 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
                         }).page?.width ?? width);
                   },
                 });
+          },
+          frames: ({ width }) => {
+            const state = useAppStore.getState();
+            const box = rootRef.current
+              ?.querySelector('[data-stage-surfaces]')
+              ?.getBoundingClientRect();
+            if (box === undefined) {
+              return null;
+            }
+            const tree = selectStageTree({ state });
+            const soloId = state.currentSessionId;
+            if (tree === null) {
+              return soloId === null
+                ? null
+                : [{ id: soloId, rect: { x: box.x, y: box.y, width, height: box.height } }];
+            }
+            return paneRectsOf({ tree, width, height: box.height }).map(({ id, ...rect }) => ({
+              id,
+              rect: { ...rect, x: rect.x + box.x, y: rect.y + box.y },
+            }));
           },
           element: ({ id }) =>
             Array.from(

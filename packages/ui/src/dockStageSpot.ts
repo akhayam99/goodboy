@@ -1,5 +1,5 @@
 import type { DockRect } from './dockDropZonesOf';
-import type { DropRoom } from './dropRoom/dropRoomOf';
+import type { DropRoom } from './dropRoom/DropRoom';
 import type { PaneSide } from './pane/paneTree';
 
 export type DockStageSpot = {

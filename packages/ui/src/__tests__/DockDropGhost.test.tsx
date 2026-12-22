@@ -300,7 +300,10 @@ describe('the drag overlay', () => {
       viewOf({
         hoverId: 'dock-right',
         panes: PANES,
-        ghost: { rect: { x: 1012, y: 0, width: 200, height: 600 } },
+        ghost: {
+          rect: { x: 1012, y: 0, width: 200, height: 600 },
+          places: [{ key: 'monitoring', rect: { x: 824, y: 0, width: 188, height: 600 } }],
+        },
       }),
     );
 
