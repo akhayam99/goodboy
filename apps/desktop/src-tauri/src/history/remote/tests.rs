@@ -200,6 +200,14 @@ fn the_lease_push_sends_the_checked_sha_even_when_the_branch_moved_after_the_che
         &["remote", "add", "origin", remote.to_str().unwrap()],
     );
     git_ok(&b.root, &["push", "-u", "origin", "feature"]);
+    git_ok(
+        &b.root,
+        &[
+            "symbolic-ref",
+            "refs/remotes/origin/HEAD",
+            "refs/remotes/origin/main",
+        ],
+    );
     let args = plan(
         &b.root,
         &b.base,
@@ -223,9 +231,15 @@ fn the_lease_push_sends_the_checked_sha_even_when_the_branch_moved_after_the_che
     );
     let cwd = b.root.to_string_lossy().into_owned();
 
-    let pushed =
-        crate::github::push_with_lease_blocking(&cwd, "feature", Some(&b.c), Some(&checked), None)
-            .unwrap();
+    let pushed = crate::github::push_with_lease_blocking(
+        &cwd,
+        "feature",
+        &[],
+        Some(&b.c),
+        Some(&checked),
+        None,
+    )
+    .unwrap();
 
     assert_eq!(pushed, crate::github::LeasePushOutcome::Pushed);
     assert_eq!(

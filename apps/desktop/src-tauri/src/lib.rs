@@ -79,6 +79,7 @@ mod provider_standing_log;
 mod providers;
 mod pty_ring;
 mod publish;
+mod push_guard;
 mod query_bridge;
 mod releases;
 mod remote;
