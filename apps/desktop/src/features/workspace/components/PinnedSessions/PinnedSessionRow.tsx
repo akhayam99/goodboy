@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { PinnedRow, usePaneDrag, type StatusMarkSpec } from '@goodboy/ui';
 import { brandId, type Session, type SessionId } from '@goodboy/types';
-import { ObjectMenuTrigger } from '../../../actions/components/ObjectMenuTrigger';
+import { ObjectMenuTrigger } from '../../../actions/ObjectMenuTrigger';
 import { sessionPlace, useAppStore } from '../../../../store';
 import { openSessionBeside } from '../../../../shared/navigation/openSessionBeside';
 import { selectStageSessionIds } from '../../../../shared/navigation/selectStageSessionIds';
