@@ -138,7 +138,14 @@ fn a_rebase_plan_of_a_branch_with_no_commits_moves_it_forward_to_the_base() {
     let work = root.join("wt-empty");
     git_ok(
         &root,
-        &["worktree", "add", "-b", "empty", work.to_str().unwrap(), "main"],
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "empty",
+            work.to_str().unwrap(),
+            "main",
+        ],
     );
     commit(&root, "readme.txt", "hello\n", "main moves on");
     let upstream = commit(&root, "notes.txt", "notes\n", "main moves on again");
