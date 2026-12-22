@@ -17,6 +17,7 @@ export type LiveWorkState = Pick<AppState, 'sessions' | 'sessionPhaseRuns' | 'ag
 export type SessionLiveWork = Readonly<{
   isRunning: boolean;
   isBlocked: boolean;
+  runningCount: number;
 }>;
 
 export type LiveWork = LiveAgentIds & Readonly<{ liveSessionIds: ReadonlyArray<SessionId> }>;
@@ -44,10 +45,12 @@ const isStoredRunning = ({ session }: Pick<SessionParams, 'session'>): boolean =
 const liveWorkFrom = ({ state, session, runStates }: FromParams): SessionLiveWork => {
   const runs = state.sessionPhaseRuns[session.id];
   if (runs === undefined) {
-    return { isRunning: isStoredRunning({ session }), isBlocked: false };
+    return { isRunning: isStoredRunning({ session }), isBlocked: false, runningCount: 0 };
   }
+  const runningCount = runStates.filter((entry) => entry.run === 'running').length;
   return {
-    isRunning: runStates.some((entry) => entry.run === 'running'),
+    runningCount,
+    isRunning: runningCount > 0,
     isBlocked: runs.some((run) =>
       isTurnStatePermissionBlocked({ turnState: state.agentTurnState[run.id] }),
     ),

@@ -25,6 +25,8 @@ type AskParams = {
   readonly agent: Agent;
 };
 
+const NO_RUNS: ReadonlyArray<AgentRunState> = [];
+
 const NO_QUESTIONS: ReadonlyArray<OpenQuestion> = [];
 
 const askedOf = ({ questions, agent }: AskParams): ReadonlyArray<OpenQuestion> =>
@@ -40,10 +42,14 @@ export const sessionRunStatesOf = ({
   const agents = (state.sessionPhaseRuns[sessionId] ?? []).filter(
     (agent) => agent.deletedAt === undefined,
   );
+  if (agents.length === 0) {
+    return NO_RUNS;
+  }
+  const turns = state.agentTurnState;
   const views = liveAutoViewsOf({ views: state.autoTreeViews?.[sessionId] ?? [], agents });
   const questions = state.sessionOpenQuestions?.[sessionId] ?? NO_QUESTIONS;
   return agents.map((agent) => {
-    const turn = state.agentTurnState[agent.id];
+    const turn = turns[agent.id];
     const isEnded = endedAgentIds.has(agent.id);
     const view = views.find((candidate) => candidate.tree.rootAgentId === agent.id);
     if (view !== undefined) {
