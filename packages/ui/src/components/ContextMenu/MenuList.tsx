@@ -3,7 +3,7 @@ import { MenuConfirmView } from './MenuConfirmView';
 import { MenuExpandedPanels, type Expanded } from './MenuExpandedPanels';
 import { MenuRadioGroup } from './MenuRadioGroup';
 import { MenuRow } from './MenuRow';
-import { Skeleton } from '../Skeleton';
+import { MenuStaticEntry } from './MenuStaticEntry';
 import { confirmingEntryOf } from './confirmingEntryOf';
 import { hasSubmenu } from './hasSubmenu';
 import { menuShapeOf } from './menuShapeOf';
@@ -203,33 +203,12 @@ export const MenuList = ({ label, entries, onClose, isAutoFocus = true }: Props)
     >
       {entries.map((entry) => {
         if (entry.kind === 'separator') {
-          if (!hasRules) {
-            return null;
-          }
-          return <div key={entry.key} role="separator" className="my-1 h-px bg-border-soft" />;
+          return hasRules ? (
+            <div key={entry.key} role="separator" className="my-1 h-px bg-border-soft" />
+          ) : null;
         }
-        if (entry.kind === 'skeleton') {
-          return (
-            <div
-              key={entry.key}
-              role="presentation"
-              aria-hidden
-              className="flex items-center px-2 py-2"
-            >
-              <Skeleton className="h-5 w-28" />
-            </div>
-          );
-        }
-        if (entry.kind === 'header') {
-          return (
-            <div
-              key={entry.key}
-              role="presentation"
-              className="truncate px-2 pt-2 pb-0.5 text-meta text-faint-foreground"
-            >
-              {entry.label}
-            </div>
-          );
+        if (entry.kind === 'skeleton' || entry.kind === 'header') {
+          return <MenuStaticEntry key={entry.key} entry={entry} />;
         }
         if (entry.kind === 'radio') {
           return (
