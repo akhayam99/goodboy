@@ -48,20 +48,26 @@ export const listAutoWorkTreesOfWorkspace = async ({
       [workspaceId],
     ),
     db.select<BranchRow>(
-      `SELECT t.id AS tree_id, w.branch AS branch, w.project_id AS project_id
-         FROM auto_trees t
-         JOIN sessions s ON s.id = t.session_id
-         JOIN auto_delegations d ON d.tree_id = t.id
-         JOIN session_worktrees w ON w.id = json_extract(d.target_json, '$.mountId')
-         WHERE ${OPEN_SESSION_SQL}
-       UNION
-       SELECT t.id AS tree_id, w.branch AS branch, w.project_id AS project_id
-         FROM auto_trees t
-         JOIN sessions s ON s.id = t.session_id
-         JOIN live_agents a ON a.id = t.root_agent_id
-         JOIN session_worktrees w ON w.id = a.mount_id
-         WHERE ${OPEN_SESSION_SQL}
-       ORDER BY 1, 2`,
+      `SELECT tree_id, branch, project_id
+         FROM (
+           SELECT t.id AS tree_id, w.branch AS branch, w.project_id AS project_id,
+                  -1 AS used_at, 0 AS used_slot
+             FROM auto_trees t
+             JOIN sessions s ON s.id = t.session_id
+             JOIN live_agents a ON a.id = t.root_agent_id
+             JOIN session_worktrees w ON w.id = a.mount_id
+             WHERE ${OPEN_SESSION_SQL}
+           UNION ALL
+           SELECT t.id AS tree_id, w.branch AS branch, w.project_id AS project_id,
+                  d.created_at AS used_at, d.slot AS used_slot
+             FROM auto_trees t
+             JOIN sessions s ON s.id = t.session_id
+             JOIN auto_delegations d ON d.tree_id = t.id
+             JOIN session_worktrees w ON w.id = json_extract(d.target_json, '$.mountId')
+             WHERE ${OPEN_SESSION_SQL}
+         )
+         GROUP BY tree_id, branch, project_id
+         ORDER BY tree_id, MIN(used_at), MIN(used_slot), branch`,
       [workspaceId, workspaceId],
     ),
   ]);

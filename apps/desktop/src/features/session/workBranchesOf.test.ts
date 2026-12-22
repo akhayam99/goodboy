@@ -268,4 +268,41 @@ describe('workBranchesOf', () => {
     });
     expect(branches.map((branch) => branch.mountId)).toEqual([RETRY.id]);
   });
+
+  it('keeps the recorded branch of a child whose worktree was removed', () => {
+    const lead = anAgent({ sessionId: SESSION, mountId: DUP.id });
+    const first = anAgent({
+      sessionId: SESSION,
+      parentAgentId: lead.id,
+      branch: 'feat/retry-budget',
+      projectId: NOTIFY.id,
+    });
+    const second = anAgent({
+      sessionId: SESSION,
+      parentAgentId: lead.id,
+      branch: 'feat/retry-budget',
+      projectId: NOTIFY.id,
+    });
+    const orphan = anAgent({
+      sessionId: SESSION,
+      parentAgentId: lead.id,
+      branch: 'fix/old-ledger',
+      projectId: PAYMENTS.id,
+    });
+    const params = {
+      agentIds: [lead.id, first.id, second.id, orphan.id],
+      agents: [lead, first, second, orphan],
+      mounts: [DUP, RETRY],
+      projects: PROJECTS,
+    };
+
+    expect(workBranchesOf(params).map((branch) => branch.mountId)).toEqual([DUP.id, RETRY.id]);
+    const withGone = workBranchesOf({ ...params, isDetachedIncluded: true });
+    expect(withGone.map((branch) => branch.branch)).toEqual([
+      'fix/duplicate-credit',
+      'feat/retry-budget',
+      'fix/old-ledger',
+    ]);
+    expect(withGone[2]?.mountId).toBe(`gone:${PAYMENTS.id}:fix/old-ledger`);
+  });
 });
