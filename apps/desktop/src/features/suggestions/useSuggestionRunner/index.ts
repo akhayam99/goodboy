@@ -59,7 +59,7 @@ export const useSuggestionRunner = ({
 }: Params): SuggestionRunner => {
   const sessionId = session.id;
   const actionsFor = useSuggestionActions({ session, onSelectQuestions });
-  const pending = usePendingAction({ sessionId });
+  const pending = usePendingAction({ sessionId, scope: `next:${sessionId}` });
   const [notNowIds, setNotNowIds] = useState<ReadonlySet<string>>(new Set());
   const showToast = useShowToast();
   const undoable = useAppStore((state) => state.undoable);
@@ -133,7 +133,12 @@ export const useSuggestionRunner = ({
       fingerprint: suggestion.fingerprint,
     });
     return pending
-      .run({ key, failureTitle, task: guarded({ key, task }) })
+      .run({
+        key,
+        failureTitle,
+        task: guarded({ key, task }),
+        hasOwnFact: suggestion.kind === 'rebase-project',
+      })
       .then(() => undefined)
       .finally(() => {
         inFlightRef.current.delete(key);

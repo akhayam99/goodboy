@@ -12,6 +12,7 @@ const { state, worktreeAbortRebase, ensure, rebase } = vi.hoisted(() => ({
     canRebase: false,
     canResume: true,
     isRunning: false,
+    isStarting: false,
     error: null,
     run: vi.fn(async () => undefined),
     resume: vi.fn(async () => undefined),
@@ -65,6 +66,7 @@ const renderNotice = (status: WorktreeStatus | null) =>
 
 beforeEach(() => {
   rebase.isRunning = false;
+  rebase.isStarting = false;
   worktreeAbortRebase.mockClear();
   rebase.resume.mockClear();
   onOpenTerminal.mockClear();
@@ -90,6 +92,16 @@ describe('RebaseStoppedNotice', () => {
     rebase.isRunning = true;
     const running = renderNotice(statusOf());
     expect(running.container.innerHTML).toBe('');
+  });
+
+  it('keeps the notice with a busy button while the agent starts', () => {
+    rebase.isRunning = true;
+    rebase.isStarting = true;
+    renderNotice(statusOf());
+
+    const button = screen.getByRole('button', { name: /Fix with an agent/ });
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(screen.getByText('Rebase stopped')).toBeDefined();
   });
 
   it('hands the rebase to an agent on this mount', () => {

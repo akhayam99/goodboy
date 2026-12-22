@@ -45,7 +45,8 @@ export const RebaseStoppedNotice = ({
       }),
   });
 
-  if (status === null || status.inProgress !== 'rebase' || rebase.isRunning || isAborted) {
+  const isAgentShown = rebase.isRunning && !rebase.isStarting;
+  if (status === null || status.inProgress !== 'rebase' || isAgentShown || isAborted) {
     return null;
   }
 
@@ -73,7 +74,8 @@ export const RebaseStoppedNotice = ({
         <>
           <Button
             size="sm"
-            disabled={!rebase.canResume}
+            disabled={!rebase.canResume && !rebase.isStarting}
+            isBusy={rebase.isStarting}
             onClick={() => void rebase.resume({ mountId })}
           >
             {NAMES.fixPushWithAgent}

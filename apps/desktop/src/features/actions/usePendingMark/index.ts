@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-
-export const MARK_AFTER_MS = 150;
+import { markWaitOf } from '../../../shared/lib/markWaitOf';
 
 type Params = {
   readonly startedAt: number | null;
@@ -14,7 +13,7 @@ export const usePendingMark = ({ startedAt, token }: Params): boolean => {
       setMarkedToken(null);
       return undefined;
     }
-    const wait = Math.max(0, startedAt + MARK_AFTER_MS - Date.now());
+    const wait = markWaitOf({ startedAt, now: Date.now() });
     const timer = setTimeout(() => setMarkedToken(token), wait);
     return () => clearTimeout(timer);
   }, [startedAt, token]);

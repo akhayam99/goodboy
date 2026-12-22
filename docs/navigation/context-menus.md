@@ -159,6 +159,9 @@ unmounts.
 - A mark never flashes: `usePendingMark` draws nothing for the first 150 ms of a run, so a
   fast action ends before any busy look appears.
 - A confirm that meets a run another surface started stays open.
+- A Next card verb runs through `useScopedRuns` (`next:<session>:` keys in `action-runs`),
+  so leaving the overview and coming back keeps its busy mark. A rebase card keeps the
+  rebase fact (`useMountGitWork`) and is not claimed a second time.
 - The Branch overflow runs close and convert to draft through the same controls.
 
 ### Pending and done words
@@ -317,7 +320,13 @@ webview menu and its Reload are suppressed, and a blank area opens nothing.
   branch header menu, the settings scope panel, the workflow editor band, the
   search hit actions, the storage artifact rows and the task picker.
 - `kinds/mutationFeedback.test.ts` fails a new async diff or pull request action
-  without `pendingLabel` or `doneLabel`.
+  without `pendingLabel` or `doneLabel`. For every other kind it fails an async action
+  with no `pendingLabel` that is not in a named list of exceptions, each with its
+  reason (a fast local write, an open or copy, a form, an agent start or stop). The list
+  only shrinks.
+- `__tests__/actions/menusClaimARun.test.ts` fails a bound object whose `run` is not
+  wrapped in `claimedRunOf`, a call of an action definition around the registry, and an
+  `isRunClaimed` set anywhere but the controls hook.
 - `object-rows-open-our-menu.test.tsx` right clicks every row type in its scenes and
   fails on a row that opens no menu.
 - The second part of the same test scans every mock scene: each element that

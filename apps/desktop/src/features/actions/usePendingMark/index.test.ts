@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { MARK_AFTER_MS, usePendingMark } from './index';
+import { MARK_AFTER_MS } from '../../../shared/lib/markWaitOf';
+import { usePendingMark } from './index';
 
 type Props = {
   readonly startedAt: number | null;
