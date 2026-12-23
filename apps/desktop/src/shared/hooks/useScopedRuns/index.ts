@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAppStore } from '../../../store';
-import { markWaitOf } from '../../lib/markWaitOf';
+import { MARK_AFTER_MS, markWaitOf } from '../../lib/markWaitOf';
 import { scopedRunsOf } from './scopedRunsOf';
 
 type Params = {
@@ -49,13 +49,17 @@ export const useScopedRuns = ({ scope, sessionId = null }: Params): ScopedRuns =
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    const waits = entries
-      .map((entry) => markWaitOf({ startedAt: entry.startedAt, now: Date.now() }))
-      .filter((wait) => wait > 0);
-    if (waits.length === 0) {
+    const dueTimes = entries
+      .map((entry) => entry.startedAt + MARK_AFTER_MS)
+      .filter((dueAt) => dueAt > now);
+    if (dueTimes.length === 0) {
       return undefined;
     }
-    const timer = setTimeout(() => setNow(Date.now()), Math.min(...waits));
+    const nextDueAt = Math.min(...dueTimes);
+    const timer = setTimeout(
+      () => setNow(Math.max(Date.now(), nextDueAt)),
+      Math.max(0, nextDueAt - Date.now()),
+    );
     return () => clearTimeout(timer);
   }, [entries, now]);
 

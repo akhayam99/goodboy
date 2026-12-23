@@ -27,7 +27,11 @@ beforeEach(async () => {
   await resetStoryStore();
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 type Gate = {
   readonly promise: Promise<void>;
@@ -88,6 +92,38 @@ describe('useScopedRuns', () => {
     expect(result.current.pendingKeys.has('quick')).toBe(false);
     expect(store.getState().actionRuns[`${SCOPE}:quick`]).toBeUndefined();
     expect(MARK_AFTER_MS).toBe(150);
+  });
+
+  it('marks the run when its timer fires a millisecond before the clock says so', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(1000);
+    const { result } = renderHook(() => useScopedRuns({ scope: SCOPE }));
+    act(() => {
+      void result.current.claim({ key: 'push', task: () => gateOf().promise });
+    });
+    clock.mockReturnValue(1000 + MARK_AFTER_MS).mockReturnValueOnce(999 + MARK_AFTER_MS);
+
+    act(() => {
+      vi.advanceTimersByTime(MARK_AFTER_MS);
+    });
+
+    expect(result.current.pendingKeys.has('push')).toBe(true);
+  });
+
+  it('marks a run first seen when its wait is already over', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(1000);
+    const { result } = renderHook(() => useScopedRuns({ scope: SCOPE }));
+    act(() => {
+      void result.current.claim({ key: 'push', task: () => gateOf().promise });
+      clock.mockReturnValue(1000 + 2 * MARK_AFTER_MS);
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
+
+    expect(result.current.pendingKeys.has('push')).toBe(true);
   });
 
   it('throws the failure to the caller and keeps no run', async () => {

@@ -38,6 +38,7 @@ Messages are plainer: your words on the right, the answer on the left, and rows 
 
 ### Fixed
 
+- Fixed cards under Next that sometimes showed no sign of work after a click. <!-- gb area=app pr=2923 -->
 - Fixed keyboard clicks and music being written down as words. <!-- gb area=app pr=2923 -->
 - Fixed the reason of a failed step being cut off in the chat. <!-- gb area=app pr=2923 -->
 
