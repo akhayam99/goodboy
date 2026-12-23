@@ -99,7 +99,7 @@ describe('the notice of a speech model that is not there yet', () => {
 });
 
 describe('the notice of a blocked microphone', () => {
-  it('names Goodboy and where to allow it', () => {
+  it('says macOS blocks the microphone and where to allow it', () => {
     render(<MicNotice mic="blocked" />);
 
     expect(screen.getByRole('status').textContent).toContain(
