@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, LogicalSize, Manager, Monitor, WebviewUrl, WebviewWindowBuilder};
 
-use super::alerts_place::{is_on_a_screen, place_file_in, ChipPlace, Place};
+use super::alerts_place::{is_on_a_screen, place_file_in, ChipPlace, Place, Size};
 use super::alerts_runner::CallAlerts;
 use super::error::CalendarError;
 use crate::meeting_recorder::state::RecorderState;
@@ -10,7 +10,8 @@ pub(crate) const CHIP_LABEL: &str = "call-chip";
 pub(crate) const CHIP_WIDTH: f64 = 384.0;
 const MAIN_LABEL: &str = "main";
 const CHIP_EDGE_INSET: f64 = 16.0;
-const MIN_HEIGHT: f64 = 48.0;
+const MIN_WIDTH: f64 = 96.0;
+const MIN_HEIGHT: f64 = 32.0;
 const MAX_HEIGHT: f64 = 480.0;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -37,12 +38,49 @@ pub(crate) struct DueParams<'a> {
     pub dismissed: Option<&'a str>,
     pub state: RecorderState,
     pub is_main_frontmost: bool,
+    pub is_indicator_closed: bool,
 }
 
-pub(crate) fn chip_origin(screen: Screen, height: f64) -> (f64, f64) {
-    let left = screen.x + (screen.width - CHIP_WIDTH - CHIP_EDGE_INSET).max(0.0);
-    let top = screen.y + (screen.height - chip_height(height) - CHIP_EDGE_INSET).max(0.0);
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Frame {
+    pub place: Place,
+    pub size: Size,
+}
+
+pub(crate) fn chip_size(width: f64, height: f64) -> Size {
+    Size {
+        width: chip_width(width),
+        height: chip_height(height),
+    }
+}
+
+pub(crate) fn chip_origin(screen: Screen, size: Size) -> (f64, f64) {
+    let left = screen.x + (screen.width - size.width - CHIP_EDGE_INSET).max(0.0);
+    let top = screen.y + (screen.height - size.height - CHIP_EDGE_INSET).max(0.0);
     (left.round(), top.round())
+}
+
+fn kept_edge(start: f64, length: f64, next_length: f64, is_far_half: bool) -> f64 {
+    match is_far_half {
+        true => start + length - next_length,
+        false => start,
+    }
+}
+
+fn inside(start: f64, length: f64, low: f64, room: f64) -> f64 {
+    start.min(low + room - length).max(low)
+}
+
+pub(crate) fn resized_place(frame: Frame, size: Size, work: Screen) -> Place {
+    let Frame { place, size: old } = frame;
+    let is_right_half = place.x + old.width / 2.0 > work.x + work.width / 2.0;
+    let is_bottom_half = place.y + old.height / 2.0 > work.y + work.height / 2.0;
+    let x = kept_edge(place.x, old.width, size.width, is_right_half);
+    let y = kept_edge(place.y, old.height, size.height, is_bottom_half);
+    Place {
+        x: inside(x, size.width, work.x, work.width).round(),
+        y: inside(y, size.height, work.y, work.height).round(),
+    }
 }
 
 pub(crate) fn is_reminder_in_front(
@@ -50,6 +88,13 @@ pub(crate) fn is_reminder_in_front(
     is_main_frontmost: bool,
 ) -> bool {
     is_main_frontmost && decision.is_some_and(|decision| decision.is_reminder)
+}
+
+pub(crate) fn chip_width(width: f64) -> f64 {
+    if !width.is_finite() {
+        return CHIP_WIDTH;
+    }
+    width.clamp(MIN_WIDTH, CHIP_WIDTH).round()
 }
 
 pub(crate) fn chip_height(height: f64) -> f64 {
@@ -78,21 +123,23 @@ pub(crate) fn is_chip_due(due: DueParams) -> bool {
     if !due.has_view {
         return false;
     }
-    if is_indicator_needed(due.state, due.is_main_frontmost) {
+    let is_decision_open = due
+        .decision
+        .is_some_and(|decision| due.dismissed != Some(decision.key.as_str()));
+    if is_decision_open {
         return true;
     }
-    let Some(decision) = due.decision else {
-        return false;
-    };
-    due.dismissed != Some(decision.key.as_str())
+    is_indicator_needed(due.state, due.is_main_frontmost) && !due.is_indicator_closed
 }
 
-pub(crate) fn can_close_chip(
-    decision: &ChipDecision,
-    state: RecorderState,
-    is_main_frontmost: bool,
-) -> bool {
-    decision.can_close && !is_chip_wanted(state, is_main_frontmost)
+pub(crate) fn can_close_chip(decision: Option<&ChipDecision>, state: RecorderState) -> bool {
+    if state == RecorderState::Consenting {
+        return false;
+    }
+    match decision {
+        Some(decision) => decision.can_close,
+        None => is_indicator_required(state),
+    }
 }
 
 pub(crate) fn is_chip_focusable() -> bool {
@@ -220,35 +267,99 @@ fn remember_move(app: &AppHandle, place: Place, now_ms: i64) {
     }
 }
 
+fn frame_of_window(window: &tauri::Window) -> Option<Frame> {
+    let scale = window.scale_factor().ok().filter(|scale| *scale > 0.0)?;
+    let position = window.outer_position().ok()?;
+    let size = window.outer_size().ok()?;
+    Some(Frame {
+        place: logical_place(position.x, position.y, scale),
+        size: Size {
+            width: f64::from(size.width) / scale,
+            height: f64::from(size.height) / scale,
+        },
+    })
+}
+
+fn work_screen_of_window(app: &AppHandle, window: &tauri::Window) -> Option<Screen> {
+    window
+        .current_monitor()
+        .ok()
+        .flatten()
+        .map(|monitor| work_screen_of(&monitor))
+        .or_else(|| active_screen(app))
+}
+
+#[cfg(target_os = "macos")]
+fn quiet_window(window: &tauri::WebviewWindow) {
+    let handle = window.clone();
+    let asked = window.run_on_main_thread(move || {
+        let Ok(ns_window) = handle.ns_window() else {
+            return;
+        };
+        let is_refused = unsafe { crate::platform::quiet_window::refuse_activation(ns_window) };
+        unsafe { crate::platform::quiet_window::join_full_screen(ns_window) };
+        if !is_refused {
+            log::warn!("[calendar] chip_activates reason=no_selector");
+        }
+    });
+    if let Err(error) = asked {
+        log::warn!("[calendar] chip_activates reason={error}");
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn quiet_window(_window: &tauri::WebviewWindow) {}
+
+#[cfg(target_os = "macos")]
+fn refresh_shadow(window: &tauri::Window) {
+    let handle = window.clone();
+    let asked = window.run_on_main_thread(move || {
+        if let Ok(ns_window) = handle.ns_window() {
+            unsafe { crate::platform::quiet_window::refresh_shadow(ns_window) };
+        }
+    });
+    if let Err(error) = asked {
+        log::warn!("[calendar] chip_shadow_not_refreshed reason={error}");
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn refresh_shadow(_window: &tauri::Window) {}
+
 pub(crate) fn show_chip(app: &AppHandle, height: f64) -> Result<bool, CalendarError> {
     if app.get_window(CHIP_LABEL).is_some() {
         return Ok(false);
     }
-    let default = active_screen(app)
-        .map(|screen| chip_origin(screen, height))
-        .unwrap_or((0.0, CHIP_EDGE_INSET));
-    let fallback = Place {
-        x: default.0,
-        y: default.1,
-    };
     let book = app.try_state::<ChipPlace>();
     if let (Some(book), Some(file)) = (book.as_ref(), place_file_of(app)) {
         book.load_once(&file);
     }
     let kept = book.as_ref().and_then(|book| book.kept());
+    let kept_size = book.as_ref().and_then(|book| book.kept_size());
+    let size = match (kept, kept_size) {
+        (Some(_), Some(size)) => chip_size(size.width, size.height),
+        _ => chip_size(CHIP_WIDTH, height),
+    };
+    let default = active_screen(app)
+        .map(|screen| chip_origin(screen, size))
+        .unwrap_or((0.0, CHIP_EDGE_INSET));
+    let fallback = Place {
+        x: default.0,
+        y: default.1,
+    };
     let spot = chip_spot(kept, &all_screens(app), fallback);
     if let Some(book) = book.as_ref() {
         book.ask(spot);
     }
-    let (x, y) = (spot.x, spot.y);
-    WebviewWindowBuilder::new(app, CHIP_LABEL, WebviewUrl::App("index.html".into()))
+    let window = WebviewWindowBuilder::new(app, CHIP_LABEL, WebviewUrl::App("index.html".into()))
         .title("Goodboy call")
-        .inner_size(CHIP_WIDTH, chip_height(height))
-        .position(x, y)
+        .inner_size(size.width, size.height)
+        .position(spot.x, spot.y)
         .resizable(false)
         .maximizable(false)
         .minimizable(false)
         .decorations(false)
+        .transparent(true)
         .always_on_top(true)
         .content_protected(true)
         .visible_on_all_workspaces(true)
@@ -260,38 +371,35 @@ pub(crate) fn show_chip(app: &AppHandle, height: f64) -> Result<bool, CalendarEr
         .visible(false)
         .build()
         .map_err(failed)?;
+    quiet_window(&window);
     Ok(true)
 }
 
-fn keep_default_corner(app: &AppHandle, window: &tauri::Window, height: f64) {
-    let Some(book) = app.try_state::<ChipPlace>() else {
-        return;
-    };
-    if book
-        .kept()
-        .is_some_and(|kept| is_on_a_screen(kept, &all_screens(app)))
-    {
-        return;
-    }
-    let Some(screen) = active_screen(app) else {
-        return;
-    };
-    let (x, y) = chip_origin(screen, height);
-    book.ask(Place { x, y });
-    if let Err(error) = window.set_position(tauri::LogicalPosition::new(x, y)) {
-        log::warn!("[calendar] chip_corner_not_kept reason={error}");
-    }
+fn place_resized(app: &AppHandle, window: &tauri::Window, size: Size) -> Option<Place> {
+    let frame = frame_of_window(window)?;
+    let work = work_screen_of_window(app, window)?;
+    Some(resized_place(frame, size, work))
 }
 
-pub(crate) fn resize_chip(app: &AppHandle, height: f64) -> Result<(), CalendarError> {
+pub(crate) fn resize_chip(app: &AppHandle, width: f64, height: f64) -> Result<(), CalendarError> {
     let Some(window) = app.get_window(CHIP_LABEL) else {
         return Ok(());
     };
+    let size = chip_size(width, height);
+    let place = place_resized(app, &window, size);
+    if let (Some(place), Some(book)) = (place, app.try_state::<ChipPlace>()) {
+        book.resized(place, size, crate::util::now_ms());
+    }
     window
-        .set_size(LogicalSize::new(CHIP_WIDTH, chip_height(height)))
+        .set_size(LogicalSize::new(size.width, size.height))
         .map_err(failed)?;
-    keep_default_corner(app, &window, height);
+    if let Some(place) = place {
+        window
+            .set_position(tauri::LogicalPosition::new(place.x, place.y))
+            .map_err(failed)?;
+    }
     window.show().map_err(failed)?;
+    refresh_shadow(&window);
     if let Some(book) = app.try_state::<ChipPlace>() {
         book.settle();
     }
@@ -325,6 +433,24 @@ pub(crate) fn keep_place(app: &AppHandle) {
 mod tests {
     use super::*;
 
+    const DESK: Screen = Screen {
+        x: 0.0,
+        y: 0.0,
+        width: 1440.0,
+        height: 900.0,
+    };
+
+    fn sized(width: f64, height: f64) -> Size {
+        Size { width, height }
+    }
+
+    fn frame(x: f64, y: f64, width: f64, height: f64) -> Frame {
+        Frame {
+            place: Place { x, y },
+            size: sized(width, height),
+        }
+    }
+
     #[test]
     fn the_chip_sits_in_the_bottom_right_corner_of_the_screen() {
         let origin = chip_origin(
@@ -334,7 +460,7 @@ mod tests {
                 width: 1440.0,
                 height: 900.0,
             },
-            120.0,
+            sized(CHIP_WIDTH, 120.0),
         );
         assert_eq!(origin, (1040.0, 764.0));
     }
@@ -353,8 +479,9 @@ mod tests {
             width: 1440.0,
             height: 900.0,
         };
-        assert_eq!(chip_origin(work, 120.0), (1040.0, 689.0));
-        assert!(chip_origin(work, 120.0).1 < chip_origin(full, 120.0).1);
+        let size = sized(CHIP_WIDTH, 120.0);
+        assert_eq!(chip_origin(work, size), (1040.0, 689.0));
+        assert!(chip_origin(work, size).1 < chip_origin(full, size).1);
         assert!(is_on_a_screen(
             Place {
                 x: 1040.0,
@@ -372,8 +499,129 @@ mod tests {
             width: 1440.0,
             height: 900.0,
         };
-        assert_eq!(chip_origin(screen, 200.0).1, 684.0);
-        assert_eq!(chip_origin(screen, 200.0).0, chip_origin(screen, 120.0).0);
+        let (tall, short) = (sized(CHIP_WIDTH, 200.0), sized(CHIP_WIDTH, 120.0));
+        assert_eq!(chip_origin(screen, tall).1, 684.0);
+        assert_eq!(chip_origin(screen, tall).0, chip_origin(screen, short).0);
+    }
+
+    #[test]
+    fn a_narrow_chip_keeps_the_same_inset_from_the_right_edge() {
+        assert_eq!(chip_origin(DESK, sized(200.0, 48.0)), (1224.0, 836.0));
+    }
+
+    #[test]
+    fn a_window_in_the_right_half_keeps_its_right_edge_when_its_width_changes() {
+        let place = resized_place(
+            frame(1040.0, 100.0, 384.0, 120.0),
+            sized(200.0, 120.0),
+            DESK,
+        );
+        assert_eq!(
+            place,
+            Place {
+                x: 1224.0,
+                y: 100.0
+            }
+        );
+        let back = resized_place(
+            frame(1224.0, 100.0, 200.0, 120.0),
+            sized(384.0, 120.0),
+            DESK,
+        );
+        assert_eq!(
+            back,
+            Place {
+                x: 1040.0,
+                y: 100.0
+            }
+        );
+    }
+
+    #[test]
+    fn a_window_in_the_left_half_keeps_its_left_edge_when_its_width_changes() {
+        let place = resized_place(frame(40.0, 100.0, 384.0, 120.0), sized(200.0, 120.0), DESK);
+        assert_eq!(place, Place { x: 40.0, y: 100.0 });
+    }
+
+    #[test]
+    fn a_window_in_the_bottom_half_keeps_its_bottom_edge_and_one_on_top_its_top() {
+        let low = resized_place(frame(40.0, 700.0, 384.0, 120.0), sized(384.0, 64.0), DESK);
+        assert_eq!(low, Place { x: 40.0, y: 756.0 });
+        let high = resized_place(frame(40.0, 60.0, 384.0, 120.0), sized(384.0, 64.0), DESK);
+        assert_eq!(high, Place { x: 40.0, y: 60.0 });
+    }
+
+    #[test]
+    fn the_default_corner_stays_the_bottom_right_one_through_a_resize() {
+        let first = sized(CHIP_WIDTH, 120.0);
+        let (x, y) = chip_origin(DESK, first);
+        let next = sized(240.0, 64.0);
+        let place = resized_place(
+            Frame {
+                place: Place { x, y },
+                size: first,
+            },
+            next,
+            DESK,
+        );
+        let (corner_x, corner_y) = chip_origin(DESK, next);
+        assert_eq!(
+            place,
+            Place {
+                x: corner_x,
+                y: corner_y
+            }
+        );
+    }
+
+    #[test]
+    fn a_resize_never_leaves_the_window_outside_the_work_area() {
+        let work = Screen {
+            x: 0.0,
+            y: 25.0,
+            width: 1440.0,
+            height: 800.0,
+        };
+        let grown = resized_place(frame(1300.0, 40.0, 100.0, 48.0), sized(384.0, 480.0), work);
+        assert_eq!(grown, Place { x: 1016.0, y: 40.0 });
+        let dragged_off = resized_place(
+            frame(-200.0, 880.0, 384.0, 120.0),
+            sized(384.0, 120.0),
+            work,
+        );
+        assert_eq!(dragged_off, Place { x: 0.0, y: 705.0 });
+        let above = resized_place(frame(600.0, -30.0, 384.0, 120.0), sized(384.0, 120.0), work);
+        assert_eq!(above.y, 25.0);
+    }
+
+    #[test]
+    fn a_window_larger_than_a_tiny_screen_starts_at_its_corner() {
+        let tiny = Screen {
+            x: 100.0,
+            y: 50.0,
+            width: 300.0,
+            height: 200.0,
+        };
+        let place = resized_place(frame(120.0, 60.0, 200.0, 100.0), sized(384.0, 480.0), tiny);
+        assert_eq!(place, Place { x: 100.0, y: 50.0 });
+    }
+
+    #[test]
+    fn a_resize_on_a_screen_left_of_the_main_one_uses_that_screen() {
+        let left = Screen {
+            x: -1920.0,
+            y: 0.0,
+            width: 1920.0,
+            height: 1080.0,
+        };
+        let place = resized_place(frame(-500.0, 900.0, 384.0, 120.0), sized(200.0, 64.0), left);
+        assert_eq!(
+            place,
+            Place {
+                x: -316.0,
+                y: 956.0
+            }
+        );
     }
 
     #[test]
@@ -398,7 +646,7 @@ mod tests {
                 width: 1920.0,
                 height: 1080.0,
             },
-            120.0,
+            sized(CHIP_WIDTH, 120.0),
         );
         assert_eq!(origin, (-400.0, 824.0));
     }
@@ -412,7 +660,7 @@ mod tests {
                 width: 300.0,
                 height: 600.0,
             },
-            120.0,
+            sized(CHIP_WIDTH, 120.0),
         );
         assert_eq!(origin.0, 100.0);
     }
@@ -461,6 +709,7 @@ mod tests {
                 dismissed: None,
                 state,
                 is_main_frontmost,
+                is_indicator_closed: false,
             })
         };
         assert!(!quiet(RecorderState::Recording, true));
@@ -480,6 +729,7 @@ mod tests {
                 dismissed,
                 state: RecorderState::Idle,
                 is_main_frontmost: true,
+                is_indicator_closed: false,
             })
         };
         assert!(due(None));
@@ -496,6 +746,7 @@ mod tests {
                 dismissed,
                 state: RecorderState::Recording,
                 is_main_frontmost: true,
+                is_indicator_closed: false,
             })
         };
         assert!(!due(Some("cut:harborline-sync:1000")));
@@ -511,6 +762,7 @@ mod tests {
             dismissed: Some("cut:harborline-sync:1000"),
             state: RecorderState::Recording,
             is_main_frontmost: false,
+            is_indicator_closed: false,
         }));
     }
 
@@ -523,18 +775,51 @@ mod tests {
             dismissed: None,
             state: RecorderState::Recording,
             is_main_frontmost: false,
+            is_indicator_closed: false,
         }));
     }
 
     #[test]
-    fn only_a_closable_decision_closes_and_never_while_it_is_the_indicator() {
+    fn a_closable_decision_closes_and_the_notice_step_never_does() {
         let offer = decision("offered:acme-sync", true);
         let notice = decision("notice:acme-sync", false);
-        assert!(can_close_chip(&offer, RecorderState::Idle, true));
-        assert!(can_close_chip(&offer, RecorderState::Recording, true));
-        assert!(!can_close_chip(&offer, RecorderState::Recording, false));
-        assert!(!can_close_chip(&offer, RecorderState::Consenting, true));
-        assert!(!can_close_chip(&notice, RecorderState::Idle, true));
+        assert!(can_close_chip(Some(&offer), RecorderState::Idle));
+        assert!(can_close_chip(Some(&offer), RecorderState::Recording));
+        assert!(!can_close_chip(Some(&offer), RecorderState::Consenting));
+        assert!(!can_close_chip(Some(&notice), RecorderState::Idle));
+        assert!(!can_close_chip(Some(&notice), RecorderState::Recording));
+    }
+
+    #[test]
+    fn the_running_indicator_closes_and_a_view_with_nothing_running_does_not() {
+        for (state, can_close) in [
+            (RecorderState::Recording, true),
+            (RecorderState::Paused, true),
+            (RecorderState::Stopping, true),
+            (RecorderState::Idle, false),
+            (RecorderState::Consenting, false),
+            (RecorderState::Failed, false),
+        ] {
+            assert_eq!(can_close_chip(None, state), can_close);
+        }
+    }
+
+    #[test]
+    fn a_closed_indicator_is_not_due_until_a_decision_comes() {
+        let closed = |decision, dismissed| {
+            is_chip_due(DueParams {
+                has_view: true,
+                decision,
+                dismissed,
+                state: RecorderState::Recording,
+                is_main_frontmost: false,
+                is_indicator_closed: true,
+            })
+        };
+        let ended = decision("ended:harborline-sync:900", true);
+        assert!(!closed(None, None));
+        assert!(closed(Some(&ended), None));
+        assert!(!closed(Some(&ended), Some("ended:harborline-sync:900")));
     }
 
     #[test]
@@ -551,7 +836,7 @@ mod tests {
     }
 
     #[test]
-    fn a_visible_window_behind_another_app_gets_the_chip_and_cannot_close_it() {
+    fn a_visible_window_behind_another_app_gets_the_chip_and_can_close_it() {
         let is_main_frontmost = is_window_frontmost(true, false, false);
         let offer = decision("offered:acme-sync", true);
         assert!(is_chip_due(DueParams {
@@ -560,12 +845,9 @@ mod tests {
             dismissed: None,
             state: RecorderState::Recording,
             is_main_frontmost,
+            is_indicator_closed: false,
         }));
-        assert!(!can_close_chip(
-            &offer,
-            RecorderState::Recording,
-            is_main_frontmost
-        ));
+        assert!(can_close_chip(Some(&offer), RecorderState::Recording));
         assert!(is_indicator_needed(
             RecorderState::Recording,
             is_main_frontmost
@@ -617,9 +899,20 @@ mod tests {
 
     #[test]
     fn the_height_stays_between_one_row_and_a_short_list() {
-        assert_eq!(chip_height(20.0), 48.0);
+        assert_eq!(chip_height(20.0), 32.0);
+        assert_eq!(chip_height(40.0), 40.0);
         assert_eq!(chip_height(132.4), 132.0);
         assert_eq!(chip_height(2_000.0), 480.0);
-        assert_eq!(chip_height(f64::NAN), 48.0);
+        assert_eq!(chip_height(f64::NAN), 32.0);
+    }
+
+    #[test]
+    fn the_width_stays_between_a_small_pill_and_the_full_card() {
+        assert_eq!(chip_width(20.0), 96.0);
+        assert_eq!(chip_width(213.6), 214.0);
+        assert_eq!(chip_width(2_000.0), 384.0);
+        assert_eq!(chip_width(f64::INFINITY), 384.0);
+        assert_eq!(chip_width(f64::NAN), 384.0);
+        assert_eq!(chip_size(10.0, 10.0), sized(96.0, 32.0));
     }
 }

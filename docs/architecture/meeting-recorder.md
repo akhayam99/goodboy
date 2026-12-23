@@ -232,15 +232,17 @@ starts nothing: capture still starts only from `start` with consent.
   (the bound `callEndOf` reads), and its row is unbound (`source_id` null). A call
   heard in the app of an event whose chip shows Join call, or after Join call, goes
   straight to the offer of that event (`detected` replaces those states).
-- **The indicator.** A capture is never unseen. While the main window is the
+- **The indicator.** A capture is shown until the person closes it. While the main window is the
   window in front (visible, not minimized and focused, `is_main_frontmost`) with
   its header on screen (`header_in_front`, reported by `useHeaderPresence` through
   `calendar_chip_header` and forgotten on a page load) the top bar shows it
   (`NowChip`) and the chip window is shown only for a decision. On the
   launcher, the boot screen and the crash screen there is no header, so the chip shows. When the main window is behind another app, minimized or closed, the
-  chip window must be up (`is_chip_wanted`), `calendar_chip_dismiss` refuses, and
-  `alerts_runner.rs` stops the capture after five failed tries to open it
-  (`is_capture_without_indicator`). A focus change of the main window wakes the
+  chip window comes up (`is_chip_wanted`). `calendar_chip_dismiss` closes it
+  until a decision arrives or the capture ends, and the top bar and the macOS
+  microphone mark go on showing the capture. `alerts_runner.rs` stops the
+  capture after five failed tries to open a chip that is due
+  (`is_capture_without_indicator`), never for a chip the person closed. A focus change of the main window wakes the
   tick at once, so the chip shows or hides within moments and never later than two
   seconds.
 - Nothing is stored and nothing leaves the Mac. The read gives an app id and two

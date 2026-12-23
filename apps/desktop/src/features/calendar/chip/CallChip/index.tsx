@@ -70,9 +70,10 @@ export const CallChip = ({ view, now, hasFailed, onAct, canClose, onClose }: Pro
       role="status"
       aria-live="polite"
       data-call-chip={view.kind}
+      data-tauri-drag-region="deep"
       className={cn(FLOATING_SURFACE, 'flex w-full min-w-0 flex-col gap-tight p-3')}
     >
-      <div data-tauri-drag-region="deep" className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3">
         <span
           aria-hidden
           className={cn(

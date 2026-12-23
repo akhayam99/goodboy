@@ -100,11 +100,12 @@ fn keep_chip_alive(app: AppHandle, alerts: CallAlerts) {
                 continue;
             };
             let snapshot = recorder.state();
+            chip.note_state(snapshot.state);
             let is_open_main = header_in_front(&app, &chip);
             let held = chip.held();
             let is_due =
                 is_held_shown(&held, snapshot.state, is_open_main, is_main_frontmost(&app));
-            let frame = frame_of(&held, snapshot.state, is_open_main);
+            let frame = frame_of(&held, snapshot.state);
             let can_close = frame.as_ref().is_some_and(|frame| frame.can_close);
             match tick_of(is_due, is_chip_open(&app), can_close, held.sent_can_close) {
                 Tick::Steady => {

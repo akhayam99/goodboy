@@ -66,12 +66,27 @@ const emit = async (frame: ChipFrame): Promise<void> => {
   });
 };
 
+const measured: Array<() => void> = [];
+
+const measure = async (): Promise<void> => {
+  await act(async () => {
+    for (const notify of measured) {
+      notify();
+    }
+  });
+};
+
 beforeEach(() => {
   resetStorySpies();
   handlers.length = 0;
+  measured.length = 0;
+  delete document.documentElement.dataset.window;
   vi.stubGlobal(
     'ResizeObserver',
     class {
+      constructor(notify: () => void) {
+        measured.push(notify);
+      }
       observe = () => undefined;
       disconnect = () => undefined;
       unobserve = () => undefined;
@@ -103,7 +118,7 @@ describe('the call chip window', () => {
     screen.getByText('Harborline weekly sync');
   });
 
-  it('shows a close button on a transcript decision and tells Rust to close, not the reducer', async () => {
+  it('shows a close button on a running transcript and tells Rust to close, not the reducer', async () => {
     stubStoryInvoke({
       calendar_chip_view: { view: LIVE, canClose: true },
       calendar_chip_dismiss: null,
@@ -118,7 +133,34 @@ describe('the call chip window', () => {
     expect(callsTo('calendar_chip_act')).toEqual([]);
   });
 
-  it('shows no close button while the window is the only recording indicator', async () => {
+  it('sends Rust the width and the height of the card it measured', async () => {
+    stubStoryInvoke({
+      calendar_chip_view: { view: LIVE, canClose: true },
+      calendar_chip_resize: null,
+    });
+    render(<CallChipWindow />);
+    await act(async () => undefined);
+    const card = document.querySelector('[data-call-chip]')?.parentElement;
+    if (card == null) {
+      throw new Error('the card is not drawn');
+    }
+    vi.spyOn(card, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 212.5, 44));
+
+    await measure();
+
+    expect(callsTo('calendar_chip_resize')).toEqual([{ width: 212.5, height: 44 }]);
+  });
+
+  it('marks its page so only this window is see-through', async () => {
+    stubStoryInvoke({ calendar_chip_view: { view: LIVE, canClose: true } });
+    expect(document.documentElement.dataset.window).toBeUndefined();
+    render(<CallChipWindow />);
+    await act(async () => undefined);
+
+    expect(document.documentElement.dataset.window).toBe('call-chip');
+  });
+
+  it('shows no close button when Rust says the view cannot be closed', async () => {
     stubStoryInvoke({ calendar_chip_view: { view: LIVE, canClose: false } });
     render(<CallChipWindow />);
     await act(async () => undefined);
@@ -126,7 +168,7 @@ describe('the call chip window', () => {
     expect(screen.queryByRole('button', { name: 'Hide' })).toBeNull();
   });
 
-  it('takes the close button away when Rust says the window became the only indicator', async () => {
+  it('takes the close button away when Rust says the view can no longer be closed', async () => {
     stubStoryInvoke({ calendar_chip_view: { view: LIVE, canClose: true } });
     render(<CallChipWindow />);
     await act(async () => undefined);

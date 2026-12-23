@@ -21,6 +21,7 @@ type HeaderParams = {
 };
 
 type ResizeParams = {
+  readonly width: number;
   readonly height: number;
 };
 
@@ -40,8 +41,8 @@ export const callChipCommands = {
   hide: (): Promise<void> => invokeCommand<void>('calendar_chip_hide'),
   dismiss: (): Promise<void> => invokeCommand<void>('calendar_chip_dismiss'),
   view: (): Promise<ChipFrame | null> => invokeCommand<ChipFrame | null>('calendar_chip_view'),
-  resize: ({ height }: ResizeParams): Promise<void> =>
-    invokeCommand<void>('calendar_chip_resize', { height }),
+  resize: ({ width, height }: ResizeParams): Promise<void> =>
+    invokeCommand<void>('calendar_chip_resize', { width, height }),
   act: ({ action }: ActParams): Promise<void> =>
     invokeCommand<void>('calendar_chip_act', { action }),
 };

@@ -35,6 +35,7 @@ export const CallChipWindow = () => {
   );
 
   useEffect(() => {
+    document.documentElement.dataset.window = 'call-chip';
     document.getElementById('boot-shell')?.remove();
   }, []);
 
@@ -66,7 +67,8 @@ export const CallChipWindow = () => {
       return;
     }
     const observer = new ResizeObserver(() => {
-      callChipCommands.resize({ height: node.getBoundingClientRect().height }).catch(fail);
+      const { width, height } = node.getBoundingClientRect();
+      callChipCommands.resize({ width, height }).catch(fail);
     });
     observer.observe(node);
     return () => observer.disconnect();

@@ -403,10 +403,29 @@ The only window that is not a workspace window. What it says is in
 
 - Label `call-chip`, made by Rust (`calendar/alerts_window.rs`) when a view is due
   (`is_chip_due`): always on top, on every Space, no decorations, no taskbar
-  entry, never focusable (`is_chip_focusable`: a click on it keeps Goodboy's
-  window in front), content protected (hidden from screen capture),
-  384 wide, at the place the owner dragged it to (`ChipPlace`) or else the top
-  centre of the screen under the pointer. It stays hidden until its first resize.
+  entry, never focusable (`is_chip_focusable`), content protected (hidden from
+  screen capture), at the place the owner dragged it to (`ChipPlace`) or else the
+  bottom right corner of the screen under the pointer. It stays hidden until its
+  first resize.
+- The window is transparent, so the rounded card has no corners behind it.
+  `CallChipWindow` sets `data-window="call-chip"` on the page, and `index.html`
+  clears the page background for that attribute only. `styles.css` keeps the
+  card opaque there under the glass material, because nothing behind another
+  app's window can be blurred. The native shadow stays on and
+  `refresh_shadow` recomputes it after every resize.
+- A click never activates Goodboy. `quiet_window` in `alerts_window.rs` runs
+  `platform/quiet_window.rs` on the main thread once the window exists:
+  `refuse_activation` sends the private `_setPreventsActivation:` to the window
+  when it answers that selector (a macOS without it logs `chip_activates` and
+  the window behaves as a plain one), and `join_full_screen` adds the full
+  screen auxiliary behavior so the chip also sits over a full screen app. A
+  button still gets the first click (`accept_first_mouse`). An action that
+  opens Goodboy brings it in front itself with `focusWindow`.
+- The whole card drags the window (`data-tauri-drag-region="deep"`), and a
+  press on a button never does.
+- `calendar_chip_resize { width, height }` sizes the window to the card, 96 to
+  384 wide and 32 to 480 high (`chip_size`), and `resized_place` keeps the edge
+  nearest to the screen side the window sits on, inside the work area.
 - A view is due when it is a decision (`ChipDecision` sent with `calendar_chip_show`:
   the offer, the calendar prompts, the model and notice steps, a coming automatic
   end, the meeting ended question, a lost source or a failure), or when the
@@ -417,14 +436,17 @@ The only window that is not a workspace window. What it says is in
   boot screen have no header, so the chip shows there. While the header is in front the top bar
   (`NowChip`) holds the transcript state and a quiet running transcript
   has no window. `calendar_chip_dismiss` closes a decision until a different one
-  arrives (a lost source that cleared and came back is a different one) and does nothing while the chip is the only indicator (`can_close_chip`).
-  The automatic end is a decision that cannot be closed. A quiet in-call view, a
+  arrives (a lost source that cleared and came back is a different one). It also
+  closes the running indicator, until a decision arrives or the capture ends
+  (`is_indicator_closed`, `ChipView::note_state`).
+  The automatic end and the notice step cannot be closed (`can_close_chip`). A quiet in-call view, a
   snoozed call and the held notices after a call are no decision.
 - While the recorder needs an indicator, `calendar_chip_hide` does nothing and a
   Rust thread (`alerts_runner.rs`) recreates a destroyed window every two seconds,
-  showing the last view `ChipView` kept. The same tick hides a window that is no
-  longer due and refreshes `canClose`. If five tries in a row fail while the chip
-  is the only indicator of a capture, Rust stops the capture. A hide that is
+  showing the last view `ChipView` kept, unless the person closed it. The same tick hides a window that is no
+  longer due and refreshes `canClose`. If five tries in a row to open a due chip fail while the header is not in
+  front, Rust stops the capture. A chip the person closed is not due, so it
+  never counts as a failed try. A hide that is
   allowed destroys the window. During a capture it keeps the last view without
   its decision, so the chip comes back as the indicator once the header goes.
   `useHeaderPresence` reports no header when `App` unmounts, so the crash

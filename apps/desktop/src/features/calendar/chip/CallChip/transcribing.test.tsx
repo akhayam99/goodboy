@@ -241,14 +241,19 @@ describe('the call chip while transcribing', () => {
     expect(screen.queryByRole('button', { name: 'Hide' })).toBeNull();
   });
 
-  it('makes the title row a drag region and leaves the buttons clickable', () => {
+  it('makes the whole card a drag region and leaves every button a plain button', () => {
     renderChip(liveOf('live'));
-    const region = document.querySelector('[data-tauri-drag-region]');
-    expect(region).not.toBeNull();
-    expect(region?.textContent).toContain('Harborline weekly sync');
-    expect(
-      region?.contains(screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel })),
-    ).toBe(false);
+    const regions = document.querySelectorAll('[data-tauri-drag-region]');
+    expect(regions).toHaveLength(1);
+    const region = regions[0];
+    expect(region?.getAttribute('data-tauri-drag-region')).toBe('deep');
+    expect(region?.getAttribute('data-call-chip')).toBe('transcribing');
+    const stop = screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel });
+    expect(region?.contains(stop)).toBe(true);
+    for (const button of screen.getAllByRole('button')) {
+      expect(button.tagName).toBe('BUTTON');
+      expect(button.hasAttribute('data-tauri-drag-region')).toBe(false);
+    }
   });
 
   it('counts down the two minutes before a silent call is stopped, with Stop still there', () => {

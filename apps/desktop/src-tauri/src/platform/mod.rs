@@ -20,6 +20,8 @@ pub(crate) mod key_monitor;
 pub(crate) mod passkey_handler;
 #[cfg(target_os = "macos")]
 pub(crate) mod process_owner;
+#[cfg(target_os = "macos")]
+pub(crate) mod quiet_window;
 pub(crate) mod web_corners;
 pub(crate) mod web_history;
 pub(crate) mod web_inspect;
