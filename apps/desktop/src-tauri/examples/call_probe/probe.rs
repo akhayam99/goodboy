@@ -299,7 +299,7 @@ pub fn run() {
             break;
         }
         let at_ms = started.elapsed().as_millis() as u64;
-        let rows = print_reading(&read_now(), started, is_guided);
+        let rows = print_reading(&read_now(&|_| false), started, is_guided);
         ticks.push(Tick { at_ms, rows });
         count += 1;
         let next = started + TICK * count;

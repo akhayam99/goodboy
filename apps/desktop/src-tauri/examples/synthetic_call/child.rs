@@ -49,8 +49,9 @@ fn self_check() {
         &SystemOwners,
         &mut OwnerMemo::default(),
         -1,
+        &|_| false,
     );
-    let with_skip = is_listed(&read_now(), pid);
+    let with_skip = is_listed(&read_now(&|_| false), pid);
     println!(
         "self listed_without_skip={} listed_with_skip={with_skip} flags {}",
         is_listed(&unskipped, pid),

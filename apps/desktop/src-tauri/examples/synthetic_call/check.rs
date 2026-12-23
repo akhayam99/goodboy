@@ -21,7 +21,7 @@ struct View {
 }
 
 fn view_of(pid: i32) -> Option<View> {
-    match read_now() {
+    match read_now(&|_| false) {
         Reading::Known(list) => {
             list.into_iter()
                 .find(|process| process.pid == pid)
@@ -233,7 +233,7 @@ fn bundle_label(view: &Option<View>) -> String {
 fn average_read_ms() -> f64 {
     let started = Instant::now();
     for _ in 0..20 {
-        let _ = read_now();
+        let _ = read_now(&|_| false);
     }
     started.elapsed().as_secs_f64() * 1000.0 / 20.0
 }
