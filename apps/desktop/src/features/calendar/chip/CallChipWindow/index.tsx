@@ -25,6 +25,14 @@ const NO_ANSWER: ChipFace = {
   isLineWrapped: false,
   actions: [],
   close: { kind: 'dismiss' },
+  pill: null,
+};
+
+const faceOf = ({ view, isDecisionClosed }: ChipFrame): ChipFace => {
+  if (isDecisionClosed && view.kind === 'card' && view.pill !== null) {
+    return view.pill;
+  }
+  return view;
 };
 
 export const CallChipWindow = () => {
@@ -116,7 +124,7 @@ export const CallChipWindow = () => {
     >
       <div ref={frame} className="flex w-max shrink-0">
         <CallChip
-          face={hasFailed ? NO_ANSWER : shown.view}
+          face={hasFailed ? NO_ANSWER : faceOf(shown)}
           now={now}
           canClose={shown.canClose}
           onAct={act}

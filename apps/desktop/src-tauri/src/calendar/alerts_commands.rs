@@ -42,6 +42,7 @@ fn is_fault_key(key: &str) -> bool {
 pub(crate) struct ChipFrame {
     pub view: Value,
     pub can_close: bool,
+    pub is_decision_closed: bool,
 }
 
 #[derive(Default)]
@@ -168,10 +169,34 @@ pub(crate) fn is_dismiss_allowed(held: &Held, state: RecorderState) -> bool {
     held.view.is_some() && can_close_chip(held.decision.as_ref(), state)
 }
 
+fn is_decision_closed(held: &Held) -> bool {
+    held.decision
+        .as_ref()
+        .is_some_and(|decision| held.dismissed.as_deref() == Some(decision.key.as_str()))
+}
+
+fn has_pill_behind(view: Option<&Value>) -> bool {
+    view.and_then(|view| view.get("pill"))
+        .is_some_and(|pill| !pill.is_null())
+}
+
+pub(crate) fn is_decision_closed_alone(held: &Held, state: RecorderState) -> bool {
+    let is_capturing = matches!(state, RecorderState::Recording | RecorderState::Paused);
+    let can_close = held
+        .decision
+        .as_ref()
+        .is_some_and(|decision| decision.can_close);
+    is_capturing && can_close && !is_decision_closed(held) && has_pill_behind(held.view.as_ref())
+}
+
 pub(crate) fn frame_of(held: &Held, state: RecorderState) -> Option<ChipFrame> {
     let view = held.view.clone()?;
     let can_close = can_close_chip(held.decision.as_ref(), state);
-    Some(ChipFrame { view, can_close })
+    Some(ChipFrame {
+        view,
+        can_close,
+        is_decision_closed: is_decision_closed(held),
+    })
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -355,6 +380,10 @@ pub async fn calendar_chip_dismiss(
     let state = recorder.state().state;
     if !is_dismiss_allowed(&held, state) {
         return Ok(());
+    }
+    if is_decision_closed_alone(&held, state) {
+        chip.dismiss(false);
+        return sync_chip(&app, &chip, state);
     }
     chip.dismiss(is_indicator_needed(state, header_in_front(&app, &chip)));
     hide_chip(&app)
@@ -883,7 +912,7 @@ mod tests {
         let frame = frame_of(&chip.held(), RecorderState::Idle).unwrap();
         assert_eq!(
             serde_json::to_value(&frame).unwrap(),
-            json!({ "view": { "kind": "offered" }, "canClose": true })
+            json!({ "view": { "kind": "offered" }, "canClose": true, "isDecisionClosed": false })
         );
         let running = frame_of(&chip.held(), RecorderState::Recording).unwrap();
         assert!(running.can_close);
@@ -911,6 +940,116 @@ mod tests {
         );
         chip.clear(false);
         assert_eq!(frame_of(&chip.held(), RecorderState::Idle), None);
+    }
+
+    fn card_over_pill() -> Value {
+        json!({ "kind": "card", "pill": { "kind": "pill" } })
+    }
+
+    #[test]
+    fn the_x_of_a_card_over_a_running_transcript_closes_only_the_card() {
+        let chip = ChipView::default();
+        chip.show(
+            card_over_pill(),
+            decision("error:harborline-sync:call-only", true),
+        );
+        let open = chip.held();
+        assert!(is_decision_closed_alone(&open, RecorderState::Recording));
+        assert!(is_decision_closed_alone(&open, RecorderState::Paused));
+        assert!(
+            !frame_of(&open, RecorderState::Recording)
+                .unwrap()
+                .is_decision_closed
+        );
+        chip.dismiss(false);
+        let closed = chip.held();
+        assert!(!closed.is_indicator_closed);
+        assert!(is_held_due(&closed, RecorderState::Recording, false));
+        let frame = frame_of(&closed, RecorderState::Recording).unwrap();
+        assert!(frame.is_decision_closed);
+        assert!(frame.can_close);
+        assert!(!is_decision_closed_alone(&closed, RecorderState::Recording));
+        chip.dismiss(true);
+        assert!(!is_held_due(&chip.held(), RecorderState::Recording, false));
+    }
+
+    #[test]
+    fn the_next_different_decision_shows_its_card_again() {
+        let chip = ChipView::default();
+        chip.show(
+            card_over_pill(),
+            decision("error:harborline-sync:call-only", true),
+        );
+        chip.dismiss(false);
+        chip.show(card_over_pill(), decision("left:harborline-sync:900", true));
+        let held = chip.held();
+        assert!(
+            !frame_of(&held, RecorderState::Paused)
+                .unwrap()
+                .is_decision_closed
+        );
+        assert!(is_decision_closed_alone(&held, RecorderState::Paused));
+    }
+
+    #[test]
+    fn a_closed_fault_card_comes_back_when_the_fault_clears_and_returns() {
+        let chip = ChipView::default();
+        chip.show(
+            card_over_pill(),
+            decision("error:harborline-sync:mic-only", true),
+        );
+        chip.dismiss(false);
+        chip.show(
+            card_over_pill(),
+            decision("error:harborline-sync:mic-only", true),
+        );
+        assert!(
+            frame_of(&chip.held(), RecorderState::Recording)
+                .unwrap()
+                .is_decision_closed
+        );
+        chip.show(json!({ "kind": "pill" }), None);
+        chip.show(
+            card_over_pill(),
+            decision("error:harborline-sync:mic-only", true),
+        );
+        assert!(
+            !frame_of(&chip.held(), RecorderState::Recording)
+                .unwrap()
+                .is_decision_closed
+        );
+    }
+
+    #[test]
+    fn a_card_closes_whole_with_no_capture_no_pill_behind_it_or_no_x() {
+        let chip = ChipView::default();
+        chip.show(card_over_pill(), decision("saved:harborline-sync", true));
+        for state in [
+            RecorderState::Idle,
+            RecorderState::Stopping,
+            RecorderState::Consenting,
+            RecorderState::Failed,
+        ] {
+            assert!(!is_decision_closed_alone(&chip.held(), state));
+        }
+        chip.show(
+            json!({ "kind": "card", "pill": null }),
+            decision("soon:900", true),
+        );
+        assert!(!is_decision_closed_alone(
+            &chip.held(),
+            RecorderState::Recording
+        ));
+        chip.show(card_over_pill(), decision("cut:harborline-sync:900", false));
+        assert!(!is_decision_closed_alone(
+            &chip.held(),
+            RecorderState::Recording
+        ));
+        chip.show(json!({ "kind": "pill" }), None);
+        assert!(!is_decision_closed_alone(
+            &chip.held(),
+            RecorderState::Recording
+        ));
     }
 
     #[test]

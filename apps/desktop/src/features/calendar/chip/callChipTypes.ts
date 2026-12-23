@@ -96,4 +96,5 @@ export type ChipView =
 export type ChipFrame = Readonly<{
   view: ChipFace;
   canClose: boolean;
+  isDecisionClosed: boolean;
 }>;

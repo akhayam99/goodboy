@@ -28,10 +28,11 @@ const JOIN: ChipAction = { kind: 'join' };
 const TRANSCRIBE: ChipAction = { kind: 'transcribe' };
 const CLOSE_CARD: ChipAction = { kind: 'close-card' };
 
-const CARD: Pick<ChipCard, 'kind' | 'lineClock' | 'isLineWrapped'> = {
+const CARD: Pick<ChipCard, 'kind' | 'lineClock' | 'isLineWrapped' | 'pill'> = {
   kind: 'card',
   lineClock: null,
   isLineWrapped: false,
+  pill: null,
 };
 
 const RETRY_OF: Readonly<Record<FaultRetry, ChipAction>> = {

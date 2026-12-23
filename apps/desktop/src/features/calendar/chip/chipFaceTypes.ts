@@ -48,6 +48,7 @@ export type ChipCard = Readonly<{
   isLineWrapped: boolean;
   actions: ReadonlyArray<FaceButton>;
   close: FaceClose | null;
+  pill: ChipPill | null;
 }>;
 
 export type ChipFace = ChipPill | ChipCard;

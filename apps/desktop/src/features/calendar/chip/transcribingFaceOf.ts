@@ -9,10 +9,11 @@ type Params = {
   readonly now: number;
 };
 
-const CARD: Pick<ChipCard, 'kind' | 'lineClock' | 'isLineWrapped'> = {
+const CARD: Pick<ChipCard, 'kind' | 'lineClock' | 'isLineWrapped' | 'pill'> = {
   kind: 'card',
   lineClock: null,
   isLineWrapped: false,
+  pill: null,
 };
 
 const SAVING: Omit<ChipPill, 'meetingKey'> = {
@@ -37,6 +38,16 @@ export const transcribingFaceOf = ({ view, now }: Params): ChipFace => {
     },
     { label: TRANSCRIBE_CHIP_COPY.stopLabel, action: stop, isPrimary: false },
   ];
+  const pausedPill: ChipPill = {
+    kind: 'pill',
+    meetingKey,
+    dot: 'paused',
+    text: null,
+    clock,
+    control: 'resume',
+    canStop: true,
+    message: null,
+  };
   if (phase === 'writing') {
     return { ...SAVING, meetingKey };
   }
@@ -51,6 +62,7 @@ export const transcribingFaceOf = ({ view, now }: Params): ChipFace => {
           : { kind: 'text', text: TRANSCRIBE_CHIP_COPY.leftLine },
       actions: endActions,
       close: { kind: 'dismiss' },
+      pill: pausedPill,
     };
   }
   if (callEnd !== null && callEnd.reason !== 'left' && isEndingOf({ callEnd, now })) {
@@ -112,19 +124,11 @@ export const transcribingFaceOf = ({ view, now }: Params): ChipFace => {
               },
             ],
       close: { kind: 'dismiss' },
+      pill: { ...pausedPill, dot: 'live', control: 'pause' },
     };
   }
   if (phase === 'paused') {
-    return {
-      kind: 'pill',
-      meetingKey,
-      dot: 'paused',
-      text: null,
-      clock,
-      control: 'resume',
-      canStop: true,
-      message: null,
-    };
+    return pausedPill;
   }
   return {
     kind: 'pill',

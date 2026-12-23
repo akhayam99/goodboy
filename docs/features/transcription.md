@@ -75,7 +75,7 @@ A window reload drops an event deadline that has already passed, so a reload nev
 
 Today leaving a call doesn't pause or stop the transcript, in any app. Use pause or stop on the chip. The time limits above still end a call.
 
-Goodboy follows a leave only for an app it measures, and no app is measured yet. For such an app it pauses the transcript 15 seconds after you leave. The chip says **You left the call** and **Paused. Ends in 2:00**. If you come back inside the two minutes, it resumes by itself. If you don't, it stops and saves the text, as **Stop transcript** does. **Keep going** resumes now and ignores the leave for ten minutes.
+Goodboy follows a leave only for an app it measures, and no app is measured yet. For such an app it pauses the transcript 15 seconds after you leave. The chip says **You left the call** and **Paused. Ends in 2:00**. The cross on that card gives the paused pill back, with resume and stop. If you come back inside the two minutes, it resumes by itself. If you don't, it stops and saves the text, as **Stop transcript** does. **Keep going** resumes now and ignores the leave for ten minutes.
 
 After the two minutes a call that starts is a new call. It gets its own offer, and the old text never grows with it.
 
