@@ -82,8 +82,20 @@ export const recordLaunchOf = ({ ports }: Params): AnyVoiceCommand =>
       undo: 'none',
       verb: 'Start',
       phrases: {
-        it: ['lavora su LIN-142', 'avvia una sessione dalla issue del webhook'],
-        en: ['work on LIN-142', 'start a session from the webhook issue'],
+        it: [
+          'lavora su LIN-142',
+          'avvia una sessione dalla issue del webhook',
+          'avvia una sessione per ACME-12',
+          'avvia una nuova sessione per ACME-12',
+          'nuova sessione per ACME-12',
+        ],
+        en: [
+          'work on LIN-142',
+          'start a session from the webhook issue',
+          'start a session for ACME-12',
+          'start a new session for ACME-12',
+          'new session for ACME-12',
+        ],
       },
       pre: ({ args, state }) => {
         const found = launchableOf({ state, args });
