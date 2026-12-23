@@ -127,6 +127,38 @@ describe('reduceCallChip, a call heard while a reminder is up', () => {
     expect(run({ state: offered, input: { kind: 'ended', call: SYNC } }).state).toEqual(HIDDEN);
   });
 
+  it('holds notifications to the end of an accepted event that has no call link', () => {
+    const plain: ChipCall = { ...SYNC, link: null };
+
+    const accepted = run({
+      state: { kind: 'countdown', call: plain },
+      input: { kind: 'accepted', call: plain },
+    });
+
+    expect(accepted.state).toEqual(HIDDEN);
+    expect(accepted.effects).toContainEqual({ kind: 'quiet', eventId: plain.id, until: plain.end });
+  });
+
+  it('brings back the reminder of an event with no call link when its offer lapses', () => {
+    const plain: ChipCall = { ...SYNC, link: null };
+    const offered: ChipState = {
+      kind: 'offered',
+      call: plain,
+      app: 'Chrome',
+      offeredAt: NOW,
+      isJoined: false,
+      reminder: 'soon',
+    };
+
+    const lapsed = run({ state: offered, input: { kind: 'lapsed', callId: plain.id } });
+
+    expect(lapsed).toEqual({ state: { kind: 'soon', call: plain }, effects: [] });
+    expect(run({ state: offered, input: { kind: 'join' } })).toEqual({
+      state: offered,
+      effects: [],
+    });
+  });
+
   it('counts the x as the answer', () => {
     const offered = heardOver({ state: SOON });
 

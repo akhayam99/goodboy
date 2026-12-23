@@ -106,6 +106,21 @@ describe('callChipViewOf', () => {
     });
   });
 
+  it('keeps an event with no call link on the calendar, with nothing to join', () => {
+    const view = viewOf({
+      state: {
+        kind: 'offered',
+        call: { ...SYNC, link: null },
+        app: 'Chrome',
+        offeredAt: START,
+        isJoined: false,
+        reminder: null,
+      },
+    });
+
+    expect(view).toMatchObject({ kind: 'offered', isOnCalendar: true, canJoin: false });
+  });
+
   it('offers Transcribe call on the countdown only when a transcript can start', () => {
     const state: ChipState = { kind: 'countdown', call: SYNC };
 

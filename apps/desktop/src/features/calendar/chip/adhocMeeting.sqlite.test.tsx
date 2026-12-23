@@ -147,6 +147,13 @@ describe('the meeting row of a call with no event', () => {
     expect(closed?.end_at).toBe(NOW);
   });
 
+  it('keeps the scheduled end of a calendar event that has no call link', async () => {
+    await ensured({ call: { ...SYNC, link: null }, isTracked: false });
+
+    const [row] = await storySqlite().select<{ end_at: number }>('SELECT end_at FROM meetings');
+    expect(row?.end_at).toBe(SYNC.end);
+  });
+
   it('never touches the row of a calendar event, whatever the stop says', async () => {
     const id = await ensured({ call: SYNC, isTracked: false });
 

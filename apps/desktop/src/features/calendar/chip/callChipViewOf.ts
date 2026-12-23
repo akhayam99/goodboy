@@ -3,6 +3,7 @@ import type { TranscribeView } from './callChipTranscribeTypes';
 import type { ChipState, ChipView } from './callChipTypes';
 import { chipDecisionOf } from './chipDecisionOf';
 import type { RecordClock } from './chipFaceTypes';
+import { isAdHocMeetingOf } from './isAdHocMeetingOf';
 
 type Params = {
   readonly state: ChipState;
@@ -47,7 +48,7 @@ export const callChipViewOf = ({
       title: call.title,
       app: state.app,
       start: call.start,
-      isOnCalendar: call.link !== null,
+      isOnCalendar: !isAdHocMeetingOf({ meeting: call.key }),
       canJoin: state.app !== null && !state.isJoined && call.link !== null,
     };
   }

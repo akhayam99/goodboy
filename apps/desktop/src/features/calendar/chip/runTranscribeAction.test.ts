@@ -53,6 +53,14 @@ const CALL: ChipCall = {
 
 const COUNTDOWN: ChipState = { kind: 'countdown', call: CALL };
 
+const HUDDLE: ChipCall = {
+  ...CALL,
+  id: 'adhoc:slack:1:1',
+  title: 'Slack huddle, 14:05',
+  key: { sourceId: null, eventUid: 'adhoc:slack:1:1', occurrenceDate: 1_000 },
+  link: null,
+};
+
 const modelOf = (overrides: Partial<ModelStatus>): ModelStatus => ({
   revision: 1,
   state: 'ready',
@@ -161,12 +169,7 @@ describe('runTranscribeAction', () => {
   it('hides an accepted offer for the rest of the call and tracks the row of a call with no event', async () => {
     mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
     callNoticeMemo.write(true);
-    const huddle: ChipCall = {
-      ...CALL,
-      id: 'adhoc:slack:1:1',
-      title: 'Slack huddle, 14:05',
-      link: null,
-    };
+    const huddle = HUDDLE;
     useCallChipStore.setState({
       state: {
         kind: 'offered',
@@ -211,6 +214,19 @@ describe('runTranscribeAction', () => {
     await run({ action: { kind: 'transcribe' } });
 
     expect(useCallChipTranscribeStore.getState().adhocMeetingKeys).toEqual([]);
+  });
+
+  it('takes an event with no call link for an event: no row to clean up, notifications held to its end', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
+    callNoticeMemo.write(true);
+    const plain: ChipCall = { ...CALL, link: null };
+    useCallChipStore.setState({ state: { kind: 'countdown', call: plain } });
+
+    await run({ action: { kind: 'transcribe' } });
+
+    expect(mocks.start).toHaveBeenCalledWith({ meetingKey: 'meeting-1', hasConsent: true });
+    expect(useCallChipTranscribeStore.getState().adhocMeetingKeys).toEqual([]);
+    expect(useCallQuietStore.getState().quiet).toEqual({ eventId: plain.id, until: plain.end });
   });
 
   it('shows the download and starts it when the model is missing', async () => {
@@ -287,7 +303,7 @@ describe('runTranscribeAction', () => {
   it('keeps the offer, removes the row and says why when the start of an offered call fails', async () => {
     mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
     mocks.start.mockRejectedValue(new Error('capture unavailable'));
-    const huddle: ChipCall = { ...CALL, id: 'adhoc:slack:1:1', title: 'Slack huddle', link: null };
+    const huddle = HUDDLE;
     const offered: ChipState = {
       kind: 'offered',
       call: huddle,
@@ -308,7 +324,7 @@ describe('runTranscribeAction', () => {
   it('keeps the offer, swaps the download for the failure and removes the row when the download cannot start', async () => {
     mocks.status.mockResolvedValue(modelOf({ state: 'idle' }));
     mocks.retry.mockRejectedValue(new Error('offline'));
-    const huddle: ChipCall = { ...CALL, id: 'adhoc:slack:1:1', title: 'Slack huddle', link: null };
+    const huddle = HUDDLE;
     const offered: ChipState = {
       kind: 'offered',
       call: huddle,
@@ -382,7 +398,7 @@ describe('runTranscribeAction', () => {
     useCallChipRecorderStore.setState({
       snapshot: snapshotOf({ state: 'recording', meetingKey: 'meeting-1' }),
     });
-    const huddle: ChipCall = { ...CALL, id: 'adhoc:slack:1:1', title: 'Slack huddle', link: null };
+    const huddle = HUDDLE;
     useCallChipStore.setState({
       state: {
         kind: 'offered',

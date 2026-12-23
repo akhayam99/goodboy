@@ -1,5 +1,6 @@
 import type { ChipCall, ChipEffect, ChipInput, ChipReminder, ChipState } from './callChipTypes';
 import { CHIP_LEAVE_MS } from './chipLeaveOf';
+import { isAdHocMeetingOf } from './isAdHocMeetingOf';
 
 const JOIN_LEAD_MS = 5 * 60_000;
 const COUNTDOWN_LEAD_MS = 60_000;
@@ -52,13 +53,15 @@ const isAbout = ({ state, call }: CallParams): boolean =>
   state.kind !== 'hidden' && state.call.id === call.id;
 
 const quietOf = ({ call }: Pick<CallParams, 'call'>): ReadonlyArray<ChipEffect> =>
-  call.link === null ? [] : [{ kind: 'quiet', eventId: call.id, until: call.end }];
+  isAdHocMeetingOf({ meeting: call.key })
+    ? []
+    : [{ kind: 'quiet', eventId: call.id, until: call.end }];
 
 const reminderAt = ({ call, now }: Pick<JoinedParams, 'call' | 'now'>): ChipReminder =>
   now >= call.start - COUNTDOWN_LEAD_MS ? 'countdown' : 'soon';
 
 const isHeardOnly = ({ state }: Pick<OfferedParams, 'state'>): boolean =>
-  state.app !== null && !state.isJoined && state.call.link !== null;
+  state.app !== null && !state.isJoined && !isAdHocMeetingOf({ meeting: state.call.key });
 
 const backToReminder = ({ state, now }: OfferedParams): Reduced => {
   const { call, reminder } = state;

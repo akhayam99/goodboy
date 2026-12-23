@@ -39,13 +39,19 @@ describe('silencedUntilOf', () => {
     );
   });
 
-  it('silences nothing for an app, a call with an event link, or another call', () => {
+  it('silences nothing for an app, an event with or without a call link, or another call', () => {
     const app: ActiveOffer = { ...BROWSER, kind: 'app' };
-    const matched: ChipCall = { ...HUDDLE, link: 'https://meet.google.com/abc-defg-hij' };
+    const matched: ChipCall = {
+      ...HUDDLE,
+      key: { sourceId: null, eventUid: 'northwind-sync', occurrenceDate: 1 },
+      link: 'https://meet.google.com/abc-defg-hij',
+    };
+    const planned: ChipCall = { ...matched, link: null };
     const other: ChipCall = { ...HUDDLE, id: 'adhoc:chrome:2:2' };
 
     expect(silencedUntilOf({ active: app, call: HUDDLE, at: AT, silencedUntil: 7 })).toBe(7);
     expect(silencedUntilOf({ active: BROWSER, call: matched, at: AT, silencedUntil: 7 })).toBe(7);
+    expect(silencedUntilOf({ active: BROWSER, call: planned, at: AT, silencedUntil: 7 })).toBe(7);
     expect(silencedUntilOf({ active: BROWSER, call: other, at: AT, silencedUntil: 7 })).toBe(7);
     expect(silencedUntilOf({ active: null, call: HUDDLE, at: AT, silencedUntil: 7 })).toBe(7);
   });

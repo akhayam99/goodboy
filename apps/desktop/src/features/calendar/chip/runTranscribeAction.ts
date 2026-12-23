@@ -12,6 +12,7 @@ import { dropPendingStart } from './dropPendingStart';
 import { useCallChipTranscribeStore, type TranscribeIntent } from './callChipTranscribeStore';
 import type { ChipCall } from './callChipTypes';
 import { ensureMeetingOfCall } from './ensureMeetingOfCall';
+import { isAdHocMeetingOf } from './isAdHocMeetingOf';
 import { openChipMeeting } from './openChipMeeting';
 import { showChipFault } from './showChipFault';
 import { startCapture } from './startCapture';
@@ -78,7 +79,7 @@ const startOfCall = async ({ call, now }: CallParams): Promise<void> => {
   useCallChipTranscribeStore.setState((current) => ({
     pendingStart: { meetingKey, call },
     adhocMeetingKeys:
-      call.link === null && !current.adhocMeetingKeys.includes(meetingKey)
+      isAdHocMeetingOf({ meeting: call.key }) && !current.adhocMeetingKeys.includes(meetingKey)
         ? [...current.adhocMeetingKeys, meetingKey]
         : current.adhocMeetingKeys,
   }));
