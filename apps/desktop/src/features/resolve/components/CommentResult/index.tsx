@@ -23,6 +23,7 @@ type Props = {
   readonly fallback?: ReactNode;
   readonly onGoToComment?: ((target: CommentTarget) => void) | undefined;
   readonly onShowInDiff?: ((place: ChangedLine) => void) | undefined;
+  readonly canShowInDiff?: ((place: ChangedLine) => boolean) | undefined;
 };
 
 const NO_CANDIDATES: ReadonlyArray<ResolveCandidateWithItems> = [];
@@ -36,6 +37,7 @@ export const CommentResult = ({
   fallback = null,
   onGoToComment,
   onShowInDiff,
+  canShowInDiff,
 }: Props) => {
   const row = useCommentRow({ sessionId, entry });
   const candidates = useAppStore((s) => s.sessionResolveCandidates[sessionId] ?? NO_CANDIDATES);
@@ -69,6 +71,7 @@ export const CommentResult = ({
   const isEditable = !isNote && !isActionless && isOpenResult && entry.remote === null;
   const hasChange = row.candidate !== null && kind !== 'answered' && kind !== 'failed';
   const target = firstChangedLineOf({ files: diff.files });
+  const place = target !== null && canShowInDiff?.(target) !== false ? target : null;
   const blockerItemId = replyBlockerOf({
     attempt: entry.row.attempt,
     itemId,
@@ -107,8 +110,9 @@ export const CommentResult = ({
           applyCount={members.length + 1}
           isReplyOpen={isReplyOpen}
           onToggleReply={() => setIsReplyOpen((isOpen) => !isOpen)}
+          isOnDiff={onShowInDiff !== undefined}
           onShowInDiff={
-            onShowInDiff === undefined || target === null ? null : () => onShowInDiff(target)
+            onShowInDiff === undefined || place === null ? null : () => onShowInDiff(place)
           }
         />
       )}

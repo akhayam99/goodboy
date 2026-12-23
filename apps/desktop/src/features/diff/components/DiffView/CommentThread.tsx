@@ -247,6 +247,7 @@ export const CommentThread = ({ thread, comments }: Props) => {
           threadId={thread.fixTarget.threadId}
           onGoToComment={comments.onGoToComment}
           onShowInDiff={comments.onShowInDiff}
+          canShowInDiff={comments.hasDiffPlace}
         />
       ) : null}
       {thread.footer ?? null}

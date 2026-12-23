@@ -66,6 +66,12 @@ export type DiffPlace = {
   readonly line: number | null;
 };
 
+export type DiffReveal = {
+  readonly path: string;
+  readonly threadId: string | null;
+  readonly line: number | null;
+};
+
 export type DiffLineTarget = {
   readonly filePath: string;
   readonly anchor: DiffCommentAnchor;
@@ -90,6 +96,7 @@ export type DiffComments = {
   readonly allPaths?: ReadonlyArray<string> | null;
   readonly onGoToComment?: (target: DiffThreadTarget) => void;
   readonly onShowInDiff?: (place: DiffPlace) => void;
+  readonly hasDiffPlace?: (place: DiffPlace) => boolean;
 };
 
 export type DiffViewed = {

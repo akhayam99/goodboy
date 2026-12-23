@@ -203,6 +203,7 @@ export const ChangesPage = ({
           fileActions={fileActions}
           focusPath={jump.focusPath}
           focusThreadId={jump.focusThreadId}
+          focusLine={jump.focusLine}
           onFocusHandled={jump.clearFocus}
           registerScroller={review.registerScroller}
           registerFileFocus={review.registerFileFocus}

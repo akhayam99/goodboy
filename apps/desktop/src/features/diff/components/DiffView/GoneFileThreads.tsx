@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { appScrollIntoView } from '@goodboy/ui';
 import { goneThreadsOf } from '../../lib/goneThreads';
+import { placeInView } from '../../lib/placeInView';
 import { CommentThread } from './CommentThread';
 import type { DiffComments, DiffThread } from './types';
 
@@ -32,7 +32,7 @@ export const GoneFileThreads = ({ comments, focusThreadId, onFocusHandled }: Pro
     if (target === null) {
       return;
     }
-    appScrollIntoView({ element: target, block: 'center' });
+    placeInView({ element: target, section: null });
     target.focus({ preventScroll: true });
     onFocusHandled?.();
   }, [focusThreadId, onFocusHandled, threads]);

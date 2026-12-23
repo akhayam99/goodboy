@@ -43,6 +43,7 @@ type MountParams = {
   readonly key: NoteKey;
   readonly onGoToComment?: (target: { threadId: string }) => void;
   readonly onShowInDiff?: (place: { path: string; line: number | null }) => void;
+  readonly canShowInDiff?: (place: { path: string; line: number | null }) => boolean;
 };
 
 const ANSWER = 'Renamed `amt` to **amountMinor** in the handler and its test.';
@@ -130,7 +131,7 @@ const seedCandidate = ({ keys, state }: CandidateParams): void => {
   });
 };
 
-const mount = ({ key, onGoToComment, onShowInDiff }: MountParams): void => {
+const mount = ({ key, onGoToComment, onShowInDiff, canShowInDiff }: MountParams): void => {
   render(
     <ToastProvider>
       <ThreadCommentResult
@@ -138,6 +139,7 @@ const mount = ({ key, onGoToComment, onShowInDiff }: MountParams): void => {
         threadId={threadOf({ key })}
         onGoToComment={onGoToComment}
         onShowInDiff={onShowInDiff}
+        canShowInDiff={canShowInDiff}
       />
     </ToastProvider>,
   );
@@ -295,6 +297,45 @@ describe('CommentResult', () => {
     expect(within(block()).queryByRole('button', { name: /^Apply/ })).toBeNull();
     fireEvent.click(within(block()).getByRole('button', { name: 'Show in diff' }));
     expect(onShowInDiff).toHaveBeenCalledWith({ path: APPLY_WEBHOOK_PATH, line: 18 });
+  });
+
+  it('offers no way to the diff from the diff when the change has no place in it', async () => {
+    patchThread({
+      key: 'done',
+      patch: { disposition: 'fix', replyDraft: ANSWER, commitShas: ['e37b92c05a1f'] },
+    });
+    seedCandidate({ keys: ['done'], state: 'integrated' });
+    mount({ key: 'done', onShowInDiff: vi.fn(), canShowInDiff: () => false });
+
+    await waitFor(() => expect(block().textContent).toContain(APPLY_WEBHOOK_PATH));
+    expect(within(block()).queryByRole('button', { name: 'Show in diff' })).toBeNull();
+    expect(within(block()).queryByRole('button', { name: /Open in Changes/ })).toBeNull();
+  });
+
+  it('says where it goes when the applied comment is read outside the diff', async () => {
+    patchThread({
+      key: 'done',
+      patch: { disposition: 'fix', replyDraft: ANSWER, commitShas: ['e37b92c05a1f'] },
+    });
+    seedCandidate({ keys: ['done'], state: 'integrated' });
+    mount({ key: 'done' });
+
+    await waitFor(() => expect(block().textContent).toContain(APPLY_WEBHOOK_PATH));
+    within(block()).getByRole('button', { name: /Open in Changes/ });
+    expect(within(block()).queryByRole('button', { name: 'Show in diff' })).toBeNull();
+  });
+
+  it('gives the answer to the agent, as another voice under the comment', () => {
+    patchThread({
+      key: 'ready',
+      patch: { state: 'answered', disposition: 'no_change', replyDraft: ANSWER, commitShas: null },
+    });
+    mount({ key: 'ready' });
+
+    const answer = block().querySelector('[data-comment-answer]');
+    const voice = answer?.querySelector('[data-person-kind="bot"]') ?? null;
+    expect(voice?.textContent ?? '').not.toBe('');
+    expect(answer?.className ?? '').toContain('border-l');
   });
 
   it('gives a failed fix its reason, Retry and Reply', () => {

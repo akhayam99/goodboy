@@ -29,6 +29,7 @@ import { GoneFileThreads } from './GoneFileThreads';
 import { PaneFrame } from './PaneFrame';
 import { ToolbarRow } from './ToolbarRow';
 import type { DiffBodies, DiffComments, DiffFileActions, DiffThread, DiffViewed } from './types';
+import type { DiffReveal } from './types';
 
 export type { DiffComments, DiffThread } from './types';
 
@@ -49,6 +50,7 @@ type Props = {
   readonly fileActions?: DiffFileActions | null;
   readonly focusPath?: string | null;
   readonly focusThreadId?: string | null;
+  readonly focusLine?: number | null;
   readonly onFocusHandled?: () => void;
   readonly registerScroller?: (scroll: ((path: string) => void) | null) => void;
   readonly registerFileFocus?: (focus: ((path: string) => void) | null) => void;
@@ -83,6 +85,7 @@ export const DiffView = ({
   fileActions = null,
   focusPath = null,
   focusThreadId = null,
+  focusLine = null,
   onFocusHandled,
   registerScroller,
   registerFileFocus,
@@ -108,8 +111,8 @@ export const DiffView = ({
   const [mountedCount, setMountedCount] = useState(BATCH_SIZE);
   const setActivePath = useActivePathNotice({ onActivePathChange });
   const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
-  const [pendingThreadId, setPendingThreadId] = useState<string | null>(null);
-  const clearPendingThread = useCallback(() => setPendingThreadId(null), []);
+  const [reveal, setReveal] = useState<DiffReveal | null>(null);
+  const clearReveal = useCallback(() => setReveal(null), []);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const fileRefs = useRef(new Map<string, HTMLElement>());
   const refCallbacks = useRef(new Map<string, RefCallback<HTMLElement>>());
@@ -142,18 +145,6 @@ export const DiffView = ({
     }
     return map;
   }, [shownComments?.threads]);
-
-  const threadFocusOf = useMemo(() => {
-    const map = new Map<string, string>();
-    const thread =
-      pendingThreadId === null
-        ? undefined
-        : (shownComments?.threads ?? []).find((candidate) => candidate.id === pendingThreadId);
-    if (thread !== undefined) {
-      map.set(thread.filePath, thread.id);
-    }
-    return map;
-  }, [pendingThreadId, shownComments?.threads]);
 
   const snapToTop = useSnapToTop();
   const cancelSettle = useCallback(() => {
@@ -204,6 +195,10 @@ export const DiffView = ({
   }, [pathsKey]);
 
   useEffect(() => cancelSettle, [cancelSettle]);
+  const releaseJump = useCallback(() => {
+    lockedPath.current = null;
+    cancelSettle();
+  }, [cancelSettle]);
 
   const holdForJump = useCallback(() => lockedPath.current !== null, []);
   useScrollAnchor({ viewportRef, rowSelector: FILE_CARD_SELECTOR, shouldHold: holdForJump });
@@ -214,10 +209,6 @@ export const DiffView = ({
       return;
     }
     let frame: number | null = null;
-    const release = () => {
-      lockedPath.current = null;
-      cancelSettle();
-    };
     const onScroll = () => {
       if (lockedPath.current !== null || frame !== null) {
         return;
@@ -228,19 +219,19 @@ export const DiffView = ({
       });
     };
     for (const name of USER_SCROLL_EVENTS) {
-      viewport.addEventListener(name, release, { passive: true });
+      viewport.addEventListener(name, releaseJump, { passive: true });
     }
     viewport.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       for (const name of USER_SCROLL_EVENTS) {
-        viewport.removeEventListener(name, release);
+        viewport.removeEventListener(name, releaseJump);
       }
       viewport.removeEventListener('scroll', onScroll);
       if (frame !== null) {
         cancelAnimationFrame(frame);
       }
     };
-  }, [cancelSettle, syncActivePath]);
+  }, [releaseJump, syncActivePath]);
 
   useEffect(() => {
     if (mountedCount >= files.length) {
@@ -421,9 +412,10 @@ export const DiffView = ({
       return;
     }
     const target = matchPath(filesRef.current, focusPath);
-    setPendingThreadId(target === null ? null : focusThreadId);
+    const hasSpot = target !== null && (focusThreadId !== null || focusLine !== null);
+    setReveal(hasSpot ? { path: target, threadId: focusThreadId, line: focusLine } : null);
     onFocusHandled?.();
-    if (target === null) {
+    if (target === null || (hasSpot && fileRefs.current.has(target))) {
       return;
     }
     if (focusFrame.current !== null) {
@@ -433,7 +425,7 @@ export const DiffView = ({
       focusFrame.current = null;
       scrollToFile(target);
     });
-  }, [focusPath, focusThreadId, onFocusHandled, pathsKey, scrollToFile]);
+  }, [focusLine, focusPath, focusThreadId, onFocusHandled, pathsKey, scrollToFile]);
 
   const body = (
     <div ref={inner.ref} data-reading-region="" className="flex flex-col gap-2 pb-6">
@@ -460,8 +452,9 @@ export const DiffView = ({
           onRetryBody={bodies?.retry ?? null}
           isReadOnly={isReadOnly}
           isWhole={isWholeFile}
-          focusThreadId={threadFocusOf.get(file.path) ?? null}
-          onThreadFocused={clearPendingThread}
+          reveal={reveal?.path === file.path ? reveal : null}
+          onRevealPlaced={releaseJump}
+          onRevealed={clearReveal}
         />
       ))}
       {mountedCount < files.length ? (

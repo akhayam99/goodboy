@@ -9,6 +9,7 @@ type Props = {
   readonly threadId: string;
   readonly onGoToComment?: ((target: CommentTarget) => void) | undefined;
   readonly onShowInDiff?: ((place: ChangedLine) => void) | undefined;
+  readonly canShowInDiff?: ((place: ChangedLine) => boolean) | undefined;
 };
 
 export const ThreadCommentResult = ({
@@ -16,6 +17,7 @@ export const ThreadCommentResult = ({
   threadId,
   onGoToComment,
   onShowInDiff,
+  canShowInDiff,
 }: Props) => {
   const { all } = useReviewEntries({ sessionId, scope: 'all' });
   const entry = all.find((candidate) => candidate.threadId === threadId) ?? null;
@@ -29,6 +31,7 @@ export const ThreadCommentResult = ({
       entries={all}
       onGoToComment={onGoToComment}
       onShowInDiff={onShowInDiff}
+      canShowInDiff={canShowInDiff}
     />
   );
 };

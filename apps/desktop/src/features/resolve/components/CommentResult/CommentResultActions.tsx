@@ -20,6 +20,7 @@ type Props = {
   readonly applyCount: number;
   readonly isReplyOpen: boolean;
   readonly onToggleReply: () => void;
+  readonly isOnDiff: boolean;
   readonly onShowInDiff: (() => void) | null;
 };
 
@@ -31,6 +32,7 @@ export const CommentResultActions = ({
   applyCount,
   isReplyOpen,
   onToggleReply,
+  isOnDiff,
   onShowInDiff,
 }: Props) => {
   const openDrawer = useAppStore((s) => s.openDrawer);
@@ -122,6 +124,9 @@ export const CommentResultActions = ({
           </Button>
         </div>
       );
+    }
+    if (isOnDiff) {
+      return null;
     }
     return entry.fix?.kind === 'fixed' ? (
       <div className="flex min-w-0 flex-wrap items-center gap-tight">

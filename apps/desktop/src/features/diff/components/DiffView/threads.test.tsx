@@ -593,7 +593,36 @@ describe('landing on a thread', () => {
 
     await waitFor(() => expect(onFocusHandled).toHaveBeenCalled());
     await waitFor(() => expect(document.activeElement).toBe(hostCard()));
-    expect(vi.mocked(Element.prototype.scrollIntoView)).toHaveBeenCalledWith({ block: 'center' });
+    const scrolled = vi.mocked(Element.prototype.scrollIntoView);
+    await waitFor(() => expect(scrolled.mock.contexts.at(-1)).toBe(hostCard()));
+    expect(scrolled).toHaveBeenLastCalledWith({ block: 'start' });
+    expect(
+      scrolled.mock.contexts.some(
+        (context) => context instanceof Element && context.hasAttribute('data-file-card'),
+      ),
+    ).toBe(false);
+  });
+
+  it('lands on the first changed line of a fix, not on the top of its file', async () => {
+    const comments = commentsWith([NOTE]);
+    const { rerender } = renderWithMenu(<DiffView files={[FILE]} comments={comments} />);
+    const line = FILE.hunks[0]?.lines.find((candidate) => candidate.kind === 'add')?.newLine ?? 0;
+    vi.mocked(Element.prototype.scrollIntoView).mockClear();
+
+    rerender(
+      <DiffView
+        files={[FILE]}
+        comments={comments}
+        focusPath={FILE.path}
+        focusLine={line}
+        onFocusHandled={vi.fn()}
+      />,
+    );
+
+    const scrolled = vi.mocked(Element.prototype.scrollIntoView);
+    await waitFor(() => expect(scrolled).toHaveBeenCalled());
+    const landed = scrolled.mock.contexts.at(-1);
+    expect(landed instanceof Element && landed.getAttribute('data-gutter')).toBe(`new:${line}`);
   });
 
   it('opens a file the reader had closed to land on the thread inside it', async () => {

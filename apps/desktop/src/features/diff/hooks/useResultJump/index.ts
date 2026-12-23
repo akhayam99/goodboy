@@ -13,6 +13,7 @@ type Params = {
 type DiffJump = {
   readonly path: string;
   readonly threadId: string | null;
+  readonly line: number | null;
 };
 
 type ThreadParams = {
@@ -26,6 +27,7 @@ export type ResultJump = {
   readonly hasGoneThreads: boolean;
   readonly focusPath: string | null;
   readonly focusThreadId: string | null;
+  readonly focusLine: number | null;
   readonly clearFocus: () => void;
 };
 
@@ -58,7 +60,7 @@ export const useResultJump = ({ review, diff }: Params): ResultJump => {
       if (isFilteredOut) {
         clearFilters();
       }
-      setJump({ path: thread.filePath, threadId: thread.id });
+      setJump({ path: thread.filePath, threadId: thread.id, line: null });
     },
     [clearFilters, paths, shownFiles],
   );
@@ -93,9 +95,15 @@ export const useResultJump = ({ review, diff }: Params): ResultJump => {
           goToThread({ thread });
         }
       },
-      onShowInDiff: ({ path }) => setJump({ path, threadId: null }),
+      onShowInDiff: ({ path, line }) => {
+        if (!shownFiles.some((file) => file.path === path)) {
+          clearFilters();
+        }
+        setJump({ path, threadId: null, line });
+      },
+      hasDiffPlace: ({ path }) => paths.includes(path),
     }),
-    [allPaths, goToThread, review.comments, threads],
+    [allPaths, clearFilters, goToThread, paths, review.comments, shownFiles, threads],
   );
 
   return {
@@ -105,6 +113,7 @@ export const useResultJump = ({ review, diff }: Params): ResultJump => {
     hasGoneThreads,
     focusPath: jump === null ? diff.focusPath : jump.path,
     focusThreadId: jump === null ? diff.focusThreadId : jump.threadId,
+    focusLine: jump?.line ?? null,
     clearFocus,
   };
 };
