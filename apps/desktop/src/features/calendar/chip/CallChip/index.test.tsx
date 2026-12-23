@@ -340,9 +340,7 @@ describe('CallChip, the pill', () => {
     const muted = renderChip({ view: transcribing({ isMicPaused: true }), now: START + MINUTE });
 
     expect(screen.queryByRole('button', { name: 'Mute mic' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Unmute mic' }).getAttribute('aria-pressed')).toBe(
-      'true',
-    );
+    expect(screen.getByRole('button', { name: 'Unmute mic' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Unmute mic' }));
     expect(muted.onAct).toHaveBeenLastCalledWith({
       action: { kind: 'recorder', op: 'resume-me', meetingKey: KEY },

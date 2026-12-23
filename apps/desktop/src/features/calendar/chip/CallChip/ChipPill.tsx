@@ -128,7 +128,6 @@ export const ChipPill = ({ face, now, canClose, onAct, onClose }: Props) => {
             size="sm"
             isTooltipSuppressed
             disabled={mic.isDisabled}
-            aria-pressed={mic.isMuted}
             className={mic.isMuted ? 'bg-subtle text-faint-foreground' : undefined}
             onClick={() => recorder({ op: mic.isMuted ? 'resume-me' : 'pause-me' })}
           />
