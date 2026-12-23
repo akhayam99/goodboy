@@ -46,6 +46,8 @@ const parquet = aSession({
 });
 const project = aProject({ workspaceId: WORKSPACE, name: 'ledger-core' });
 
+type CreateSession = ReturnType<StoryStore['getState']>['createSession'];
+
 let store: StoryStore;
 let commandMap: ReadonlyArray<AnyVoiceCommand>;
 
@@ -360,9 +362,7 @@ describe('session.start', () => {
   });
 
   it('starts with no project in the workspace the person was in when they asked', async () => {
-    const createSession = vi.fn(async (_input: { readonly projectId?: string }) => ({
-      session: other,
-    }));
+    const createSession = vi.fn<CreateSession>(async () => ({ session: other }));
     store.setState({ createSession, currentSessionId: null });
     const ports = startPorts();
     const extra = [

@@ -81,6 +81,8 @@ type StarCall = {
   readonly isStar: boolean;
 };
 
+type CreateSession = ReturnType<StoryStore['getState']>['createSession'];
+
 let store: StoryStore;
 let commandMap: ReadonlyArray<AnyVoiceCommand>;
 let calls: StarCall[];
@@ -236,9 +238,7 @@ describe('record.launch', () => {
   });
 
   it('starts with no project when the issue names none, as the normal start does', async () => {
-    const createSession = vi.fn(async (_input: { readonly projectId?: string }) => ({
-      session: other,
-    }));
+    const createSession = vi.fn<CreateSession>(async () => ({ session: other }));
     store.setState({ projects: [project], createSession });
     const ports = launchPorts();
 
