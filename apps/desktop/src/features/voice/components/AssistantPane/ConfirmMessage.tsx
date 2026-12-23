@@ -31,6 +31,7 @@ export const ConfirmMessage = ({ planId, stepIndex, commandId, confirm, ports }:
     const wait = state.voiceConfirmWait;
     return wait?.planId === planId && wait.stepIndex === stepIndex ? wait.refusedWord : null;
   });
+  const isListening = useAppStore((state) => state.voiceListening !== null);
   const held = useAppStore((state) => heldWatchCountOf({ state, now: Date.now() }));
   useConfirmExpiry({ planId, stepIndex, askedAt });
   useEffect(() => {
@@ -43,49 +44,49 @@ export const ConfirmMessage = ({ planId, stepIndex, commandId, confirm, ports }:
   const isSpoken = isSpokenControlOn({ commands: ports.commands });
   return (
     <li
-      role="group"
-      aria-label={confirm.text}
       data-voice-card="message"
       data-voice-confirm=""
-      className="flex min-w-0 flex-col gap-default rounded-lg bg-subtle p-default"
+      className="flex min-w-0 flex-col rounded-lg bg-subtle p-default"
     >
-      <p className="text-prose text-foreground">{confirm.text}</p>
-      <div className="flex flex-wrap items-center gap-tight">
-        <Button
-          variant="primary"
-          intent={actionIntentOf({ verb: confirm.verb })}
-          size="sm"
-          isBusy={pendingKeys.has(confirmKey)}
-          onClick={() => {
-            void run({
-              key: confirmKey,
-              failureTitle: confirm.verb,
-              task: () => useAppStore.getState().confirmStep({ planId, stepIndex }),
-            });
-          }}
-        >
-          {confirm.verb}
-        </Button>
-        <Button
-          variant="quiet"
-          size="sm"
-          aria-label={NAMES.cancelVoiceSteps}
-          isBusy={pendingKeys.has(cancelKey)}
-          onClick={() => {
-            void run({
-              key: cancelKey,
-              failureTitle: NAMES.cancelVoiceSteps,
-              task: () => useAppStore.getState().cancelPlan({ planId }),
-            });
-          }}
-        >
-          Cancel
-        </Button>
-        <span className="text-meta text-faint-foreground">
-          {confirmHintOf({ verb: confirm.verb, isSpoken, isStrict, refusedWord })}
-        </span>
+      <div role="group" aria-label={confirm.text} className="flex min-w-0 flex-col gap-default">
+        <p className="text-prose text-foreground">{confirm.text}</p>
+        <div className="flex flex-wrap items-center gap-tight">
+          <Button
+            variant="primary"
+            intent={actionIntentOf({ verb: confirm.verb })}
+            size="sm"
+            isBusy={pendingKeys.has(confirmKey)}
+            onClick={() => {
+              void run({
+                key: confirmKey,
+                failureTitle: confirm.verb,
+                task: () => useAppStore.getState().confirmStep({ planId, stepIndex }),
+              });
+            }}
+          >
+            {confirm.verb}
+          </Button>
+          <Button
+            variant="quiet"
+            size="sm"
+            aria-label={NAMES.cancelVoiceSteps}
+            isBusy={pendingKeys.has(cancelKey)}
+            onClick={() => {
+              void run({
+                key: cancelKey,
+                failureTitle: NAMES.cancelVoiceSteps,
+                task: () => useAppStore.getState().cancelPlan({ planId }),
+              });
+            }}
+          >
+            Cancel
+          </Button>
+          <span className="text-meta text-faint-foreground">
+            {confirmHintOf({ verb: confirm.verb, isSpoken, isStrict, isListening, refusedWord })}
+          </span>
+        </div>
+        <MoreWaiting count={held} />
       </div>
-      <MoreWaiting count={held} />
     </li>
   );
 };

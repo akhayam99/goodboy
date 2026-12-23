@@ -19,6 +19,9 @@ const stopNoteOf = ({ reason }: NoteParams): VoiceListenNote | null => {
   if (reason === 'moved') {
     return { text: LISTEN_NOTES.moved, isFault: false };
   }
+  if (reason === 'meeting') {
+    return { text: LISTEN_NOTES.meetingStopped, isFault: false };
+  }
   if (reason === 'device_lost') {
     return { text: LISTEN_NOTES.deviceLost, isFault: true };
   }

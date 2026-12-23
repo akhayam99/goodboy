@@ -7,6 +7,8 @@ import { voiceListenPause } from './voiceListenPause';
 import { voiceListenResume } from './voiceListenResume';
 import { voiceListenStart } from './voiceListenStart';
 import { voiceListenStop } from './voiceListenStop';
+import { voiceListenWait } from './voiceListenWait';
+import { voiceWindowRelease } from './voiceWindowRelease';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
@@ -105,6 +107,24 @@ describe('voice command wrappers', () => {
     expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_listen_pause', target);
     expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_listen_resume', target);
     expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_listen_stop', target);
+  });
+
+  it('wait names the window, the listening and whether the person waits', async () => {
+    await voiceListenWait({ windowLabel: 'win-2', listenId: 'voice-listen-1', isWaiting: true });
+
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_listen_wait', {
+      windowLabel: 'win-2',
+      listenId: 'voice-listen-1',
+      isWaiting: true,
+    });
+  });
+
+  it('release names the window whose microphone it lets go', async () => {
+    await voiceWindowRelease({ windowLabel: 'win-2' });
+
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_window_release', {
+      windowLabel: 'win-2',
+    });
   });
 
   it('a meeting being recorded refuses the listen start with its kind', async () => {

@@ -18,7 +18,8 @@ const WAIT: SpokenStep = { kind: 'wait' };
 export const spokenStepOf = ({ state, spoken }: Params): SpokenStep => {
   const asking = planHereOf({ state });
   if (asking !== null && asking.status === 'needs') {
-    return { kind: 'run', isLate: spoken.askedPlanId !== asking.id };
+    const askedAt = asking.steps.find((step) => step.status === 'needs')?.askedAt;
+    return { kind: 'run', isLate: askedAt === undefined || spoken.startedAtMs < askedAt };
   }
   if (!isVoiceWorking({ state })) {
     return { kind: 'run', isLate: false };

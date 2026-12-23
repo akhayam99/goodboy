@@ -3,6 +3,7 @@ import { voiceCaptureCancel } from './commands/voiceCaptureCancel';
 import { voiceCaptureStart } from './commands/voiceCaptureStart';
 import { voiceCaptureStop } from './commands/voiceCaptureStop';
 import type { VoiceLanguage, VoiceLanguageHints } from './voiceTypes';
+import { windowVoiceRelease } from './windowVoiceRelease';
 
 export type FaultParams = {
   readonly error: CommandError;
@@ -67,6 +68,7 @@ export const talkHoldOf = ({
 
   const open = async ({ hold }: HoldParams): Promise<void> => {
     try {
+      await windowVoiceRelease.whenDone();
       const { captureId } = await voiceCaptureStart({
         windowLabel,
         language: getLanguage(),

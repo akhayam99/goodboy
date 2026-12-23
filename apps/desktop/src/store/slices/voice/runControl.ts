@@ -1,4 +1,5 @@
 import type { Plan } from '../../../features/commands/plan';
+import { holdsConfirmVerb } from '../../../features/commands/holdsConfirmVerb';
 import { isStrictConfirm } from '../../../features/commands/isStrictConfirm';
 import { riskOf } from '../../../features/commands/riskOf';
 import { CONFIRM_EXPIRED } from '../../../features/voice/confirmExpired';
@@ -29,7 +30,12 @@ const controlVerdictOf = ({ isRan }: VerdictParams): ControlVerdict => (isRan ? 
 
 export const runControl =
   ({ set, get }: Deps) =>
-  async ({ control, said, ports }: RunControlParams): Promise<ControlVerdict> => {
+  async ({
+    control,
+    said,
+    isOpenMic = false,
+    ports,
+  }: RunControlParams): Promise<ControlVerdict> => {
     const plan = planHereOf({ state: get() });
     if (control.kind === 'confirm') {
       const stepIndex = pendingIndexOf({ plan, kind: 'confirm' });
@@ -45,7 +51,9 @@ export const runControl =
       }
       const command = ports.commands.find((candidate) => candidate.id === step.commandId);
       const isStrict = command !== undefined && riskOf({ command }) === 'confirm';
-      if (isStrict && !isStrictConfirm({ text: said, verb: step.pending.verb })) {
+      const answer = { text: said, verb: step.pending.verb };
+      const isClear = isStrictConfirm(answer) && (!isOpenMic || holdsConfirmVerb(answer));
+      if (isStrict && !isClear) {
         if (isOwnWait) {
           set({ voiceConfirmWait: { ...wait, refusedWord: said } });
         }

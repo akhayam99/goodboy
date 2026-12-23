@@ -1,12 +1,20 @@
 import { formatError } from '@goodboy/ui';
 import type { VoicePorts } from '../../commands/voicePorts';
 import type { AppStore } from '../../../store/store';
+import type { VoiceSpoken } from '../../../store/slices/voice/state';
 import { VOICE_UNLOADED_LINE } from '../voiceUnloadedLine';
+import { voiceWorkspaceOf } from '../voiceWorkspaceOf';
 import { spokenStepOf } from './spokenStepOf';
+import { workspaceChangedLineOf } from './workspaceChangedLineOf';
 
 type Params = {
   readonly getState: () => AppStore;
   readonly loadPorts: () => Promise<VoicePorts>;
+};
+
+type HeadParams = {
+  readonly state: AppStore;
+  readonly head: VoiceSpoken;
 };
 
 const POLL_MS = 150;
@@ -15,11 +23,25 @@ const pump = { isRunning: false };
 
 const pause = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, POLL_MS));
 
+const dropElsewhere = ({ state, head }: HeadParams): boolean => {
+  if (head.workspaceId === voiceWorkspaceOf({ state })) {
+    return false;
+  }
+  state.voiceSpokenDrop({ id: head.id });
+  state.voiceListenTell({
+    note: { text: workspaceChangedLineOf({ said: head.said }), isFault: false },
+  });
+  return true;
+};
+
 const pumpQueue = async ({ getState, loadPorts }: Params): Promise<void> => {
   for (;;) {
     const head = getState().voiceSpoken.find((spoken) => spoken.isFinal);
     if (head === undefined) {
       return;
+    }
+    if (dropElsewhere({ state: getState(), head })) {
+      continue;
     }
     if (spokenStepOf({ state: getState(), spoken: head }).kind === 'wait') {
       await pause();
@@ -31,6 +53,9 @@ const pumpQueue = async ({ getState, loadPorts }: Params): Promise<void> => {
     });
     const state = getState();
     if (!state.voiceSpoken.some((spoken) => spoken.id === head.id)) {
+      continue;
+    }
+    if (dropElsewhere({ state, head })) {
       continue;
     }
     if (ports === null) {
@@ -60,6 +85,7 @@ const pumpQueue = async ({ getState, loadPorts }: Params): Promise<void> => {
         language: head.language,
         source: 'voice',
         isPicked: step.kind === 'run' && step.isLate,
+        isOpenMic: true,
         ...(step.kind === 'join' ? { joinsHeardId: step.heardId } : {}),
         ports: { ...ports, readWorkspace: () => head.workspaceId },
       })

@@ -53,6 +53,7 @@ const mount = ({ isEnabled = true, language = 'it' }: MountParams = {}) =>
         getLanguageHints: () => ({ offered: ['it', 'en'], settled: 'it' }),
         isEnabled: props.isEnabled,
         onPress: () => presses.push('press'),
+        onTapStart: () => taps.push('tap-start'),
         onTap: () => taps.push('tap'),
         onFault: ({ error }) => faults.push(error),
       }),
@@ -100,12 +101,12 @@ describe('useVoiceTalkKey', () => {
     );
     holdClock.pass({ ms: TAP_MAX_MS - 1 });
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
-    expect(taps).toEqual([]);
+    expect(taps).toEqual(['tap-start']);
     await settle();
 
     expect(callsTo('voice_capture_cancel')).toEqual([{ captureId: 'voice-capture-1' }]);
     expect(callsTo('voice_capture_stop')).toEqual([]);
-    expect(taps).toEqual(['tap']);
+    expect(taps).toEqual(['tap-start', 'tap']);
   });
 
   it('a key held for the tap limit is push to talk and tells no tap', async () => {

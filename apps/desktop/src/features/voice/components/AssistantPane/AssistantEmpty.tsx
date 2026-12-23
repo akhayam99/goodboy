@@ -1,5 +1,4 @@
 import { SelectableRow } from '@goodboy/ui';
-import { shortcutKeysOf } from '../../../../shared/keyboard/shortcutKeysOf';
 import { EMPTY_EXAMPLES } from '../../emptyExamples';
 
 type Props = {
@@ -27,9 +26,5 @@ export const AssistantEmpty = ({ onExample }: Props) => (
         </SelectableRow>
       ))}
     </div>
-    <p className="text-meta text-faint-foreground">
-      Click the microphone or tap {shortcutKeysOf({ id: 'voice.talk' }).join(' ')} to talk. With the
-      cursor in a text field, holding the same keys dictates there.
-    </p>
   </section>
 );

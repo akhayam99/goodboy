@@ -101,6 +101,9 @@ export const createListenActions = ({ set }: Deps) => ({
       };
     });
   },
+  voiceSpokenForget: (): void => {
+    set((state) => ({ voiceSpoken: state.voiceSpoken.filter((spoken) => !spoken.isFinal) }));
+  },
   voiceSpokenDrop: ({ id }: SpokenTargetParams): void => {
     set((state) => {
       const live = state.voiceListening;

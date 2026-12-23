@@ -22,13 +22,15 @@ import { vocabularyOf } from '../../vocabularyOf';
 import { voiceFaultOf } from '../../voiceFaultOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
 import { windowLabelOf } from '../../windowLabelOf';
+import { windowVoiceRelease } from '../../windowVoiceRelease';
 import { hearListenState } from '../../listening/hearListenState';
 import { setListeningAway } from '../../listening/setListeningAway';
 import { stopListening } from '../../listening/stopListening';
-import { toggleListening } from '../../listening/toggleListening';
+import { startListening } from '../../listening/startListening';
 import { watchWindowInFront } from '../../listening/watchWindowInFront';
 import type { VoiceHeard } from '../../../../store/slices/voice/state';
 import { useIsPaneOpen } from '../useIsPaneOpen';
+import { useListeningWait } from '../useListeningWait';
 import { useVoiceSpare } from '../useVoiceSpare';
 import { useVoiceTalkKey } from '../useVoiceTalkKey';
 import { ensureVoiceSpare } from '../../../../store/slices/voice/warm/ensureVoiceSpare';
@@ -54,6 +56,7 @@ export const useVoiceControl = (): void => {
   const language = useAppStore((state) => state.voiceLanguage.choice);
   const isListening = useAppStore((state) => state.voiceMic === 'listening');
   useVoiceSpare();
+  useListeningWait();
   const showToast = useShowToast();
   const copyText = useCopyText();
   const env: ActionEnv = {
@@ -91,6 +94,12 @@ export const useVoiceControl = (): void => {
     state.voiceListen({ captureId: null });
   }, []);
 
+  const wasListeningRef = useRef(false);
+  const onTapStart = useCallback(() => {
+    wasListeningRef.current = useAppStore.getState().voiceListening !== null;
+    stopListening({ getState: useAppStore.getState, note: null });
+  }, []);
+
   const onTap = useCallback(() => {
     cancelDictation({ getState: useAppStore.getState });
     const state = useAppStore.getState();
@@ -102,7 +111,9 @@ export const useVoiceControl = (): void => {
         state.voiceShowHeard({ heard: before });
       }
     }
-    toggleListening({ getState: useAppStore.getState });
+    if (!wasListeningRef.current) {
+      void startListening({ getState: useAppStore.getState });
+    }
   }, []);
 
   const onFault = useCallback(({ error }: FaultParams) => {
@@ -128,6 +139,7 @@ export const useVoiceControl = (): void => {
     isEnabled: true,
     onPress,
     onDictate: startDictation,
+    onTapStart,
     onTap,
     onFault,
   });
@@ -144,7 +156,11 @@ export const useVoiceControl = (): void => {
   );
 
   useEffect(() => {
-    void useAppStore.getState().loadVoiceLanguage();
+    const state = useAppStore.getState();
+    if (state.voiceListening === null && state.voiceMic !== 'listening') {
+      windowVoiceRelease.begin({ windowLabel: windowLabelOf() });
+    }
+    void state.loadVoiceLanguage();
   }, []);
 
   const workspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));

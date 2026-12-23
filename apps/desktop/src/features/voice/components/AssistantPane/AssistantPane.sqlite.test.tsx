@@ -146,17 +146,15 @@ const asked = (): HTMLElement | null =>
   document.querySelector<HTMLElement>('[data-voice-card="message"]');
 
 describe('the Goodboy pane in the dock', () => {
-  it('shows one sentence, four plain examples and one line on the microphone, no counts', () => {
+  it('shows one sentence and four plain examples, with no counts and no line on the keys', () => {
     render(<AssistantPane onClose={() => undefined} />);
 
     const empty = screen.getByTestId('assistant-empty');
     const rows = within(empty).getAllByRole('button');
     expect(rows.map((row) => row.textContent)).toEqual([...EMPTY_EXAMPLES]);
-    expect(empty.querySelectorAll('p')).toHaveLength(2);
+    expect(empty.querySelectorAll('p')).toHaveLength(1);
     expect(empty.textContent).not.toMatch(/\d/);
-    expect(empty.textContent).toContain(
-      `tap ${shortcutKeysOf({ id: 'voice.talk' }).join(' ')} to talk`,
-    );
+    expect(empty.textContent).not.toContain('microphone');
   });
 
   it('shows the same empty chat narrow and wide', () => {
@@ -946,7 +944,7 @@ describe('the chat while it listens', () => {
     language: 'en',
     workspaceId: A.workspaceId,
     isFinal,
-    askedPlanId: null,
+    startedAtMs: 0,
     workingHeardId: null,
   });
 
@@ -967,6 +965,41 @@ describe('the chat while it listens', () => {
     expect(bubbles).toHaveLength(1);
     expect(bubbles[0]?.getAttribute('data-assistant-spoken')).toBe('arriving');
     expect(document.querySelector('[data-testid="assistant-empty"]')).toBeNull();
+  });
+
+  it('the box says it listens, says when it is paused, and reads as before when off', () => {
+    render(<AssistantPane onClose={() => undefined} />);
+    const off = field().placeholder;
+    expect(off).toContain(`Tell or ask ${ASSISTANT_NAME}.`);
+
+    listenOn();
+    expect(field().placeholder).toBe('Listening. Speak, or type here.');
+
+    act(() => store.getState().voiceListenAway({ token: 'token-1', isAway: true }));
+    expect(field().placeholder).toBe('Paused while another app is in front.');
+
+    act(() => store.getState().voiceListenEnd({ note: null }));
+    expect(field().placeholder).toBe(off);
+  });
+
+  it('Esc cancels a step that waits first, then turns the microphone off', async () => {
+    stubStoryInvoke({ voice_listen_stop: () => null, voice_engine_warm: () => undefined });
+    const kit = voiceTestKit({ store });
+    await store.getState().startPlan({
+      workspaceId: A.workspaceId,
+      utterance: 'send it',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+    listenOn();
+
+    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
+    await waitFor(() => expect(store.getState().voicePlan?.status).toBe('cancelled'));
+    expect(store.getState().voiceListening).not.toBeNull();
+
+    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
+    expect(store.getState().voiceListening).toBeNull();
   });
 
   it('Esc turns the microphone off first and leaves the chat open', () => {

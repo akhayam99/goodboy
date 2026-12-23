@@ -29,6 +29,7 @@ export type SubmitUtteranceParams = {
   readonly language: string | null;
   readonly source: VoiceHistorySource;
   readonly isPicked?: boolean;
+  readonly isOpenMic?: boolean;
   readonly joinsHeardId?: string;
   readonly ports: VoicePorts;
 };
@@ -148,6 +149,7 @@ export type UndoHistoryEntryParams = HistoryEntryActionParams & {
 export type RunControlParams = {
   readonly control: VoiceControl;
   readonly said: string;
+  readonly isOpenMic?: boolean;
   readonly ports: VoicePorts;
 };
 

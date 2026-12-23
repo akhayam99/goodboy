@@ -465,6 +465,8 @@ pub fn run() {
             voice::commands::voice_listen_pause,
             voice::commands::voice_listen_resume,
             voice::commands::voice_listen_stop,
+            voice::commands::voice_listen_wait,
+            voice::commands::voice_window_release,
             voice::commands::voice_mic_permission,
             editor::detect_editors,
             editor::detect_browsers,

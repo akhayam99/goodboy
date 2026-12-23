@@ -15,6 +15,7 @@ type Params = {
   readonly isEnabled: boolean;
   readonly onPress?: () => void;
   readonly onDictate?: (params: DictateParams) => void;
+  readonly onTapStart?: () => void;
   readonly onTap?: () => void;
   readonly onFault: (params: FaultParams) => void;
 };
@@ -31,6 +32,7 @@ export const useVoiceTalkKey = ({
   isEnabled,
   onPress,
   onDictate,
+  onTapStart,
   onTap,
   onFault,
 }: Params): void => {
@@ -44,6 +46,8 @@ export const useVoiceTalkKey = ({
   pressRef.current = onPress;
   const dictateRef = useRef(onDictate);
   dictateRef.current = onDictate;
+  const tapStartRef = useRef(onTapStart);
+  tapStartRef.current = onTapStart;
   const tapRef = useRef(onTap);
   tapRef.current = onTap;
   const faultRef = useRef(onFault);
@@ -76,6 +80,7 @@ export const useVoiceTalkKey = ({
       },
       onHoldRelease: inner.release,
       onTap: () => {
+        tapStartRef.current?.();
         inner.abort();
         void inner.whenIdle().then(() => tapRef.current?.());
       },

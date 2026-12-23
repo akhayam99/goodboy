@@ -35,6 +35,7 @@ import { hearListenState } from './hearListenState';
 import { LISTEN_NOTES } from './listenNotes';
 import { setListeningAway } from './setListeningAway';
 import { startListening } from './startListening';
+import { stopVoiceWork } from './stopVoiceWork';
 import { toggleListening } from './toggleListening';
 
 const LISTEN = 'voice-listen-1';
@@ -84,7 +85,7 @@ const hear = ({ seq, ...rest }: HearParams): Promise<void> =>
       pendingWords: 0,
       language: 'en',
       isFinal: false,
-      phrase: { id: `voice-phrase-1-${seq}`, startedAtMs: 0, endedAtMs: 0 },
+      phrase: { id: `voice-phrase-1-${seq}`, startedAtMs: Date.now(), endedAtMs: Date.now() },
       ...rest,
     },
     getState: store.getState,
@@ -176,6 +177,15 @@ describe('turning listening on and off', () => {
     expect(store.getState().voiceListenNote).toEqual({ text: LISTEN_NOTES.sends, isFault: false });
   });
 
+  it('a click off before the engine was asked starts nothing', async () => {
+    const starting = listen();
+    toggleListening({ getState: store.getState });
+    await starting;
+
+    expect(callsTo('voice_listen_start')).toHaveLength(0);
+    expect(store.getState().voiceListening).toBeNull();
+  });
+
   it('a start pressed twice opens one listening', async () => {
     const first = listen();
     const second = listen();
@@ -202,6 +212,7 @@ describe('turning listening on and off', () => {
       },
     });
     const starting = listen();
+    await vi.waitFor(() => expect(callsTo('voice_listen_start')).toHaveLength(1));
     toggleListening({ getState: store.getState });
     gate.open();
     await starting;
@@ -224,6 +235,51 @@ describe('turning listening on and off', () => {
     await listen();
     engineStops({ reason: 'stopped' });
     expect(store.getState().voiceListenNote).toBeNull();
+  });
+
+  it('a meeting that starts being recorded stops it and says why', async () => {
+    await listen();
+    engineStops({ reason: 'meeting' });
+
+    expect(store.getState().voiceListening).toBeNull();
+    expect(store.getState().voiceListenNote).toEqual({
+      text: 'Stopped listening. A meeting is being recorded.',
+      isFault: false,
+    });
+  });
+
+  it('a start that answers after a newer start took over closes its own listening', async () => {
+    const gate = gateOf();
+    const started: string[] = [];
+    stubEngine({
+      start: async () => {
+        const listenId = `voice-listen-${started.length + 1}`;
+        started.push(listenId);
+        if (started.length === 1) {
+          await gate.promise;
+        }
+        return { listenId };
+      },
+    });
+    const first = listen();
+    await vi.waitFor(() => expect(started).toHaveLength(1));
+    toggleListening({ getState: store.getState });
+    const second = listen();
+    gate.open();
+    await Promise.all([first, second]);
+
+    expect(callsTo('voice_listen_stop')).toEqual([
+      { windowLabel: 'main', listenId: 'voice-listen-1' },
+    ]);
+    expect(store.getState().voiceListening?.listenId).toBe('voice-listen-2');
+    expect(store.getState().voiceListening?.state).toBe('listening');
+  });
+
+  it('a start that works takes the speech model notice away', async () => {
+    store.getState().setVoiceMic({ mic: 'downloading' });
+    await listen();
+
+    expect(store.getState().voiceMic).toBe('ready');
   });
 
   it('drops a late stop of an older listening', async () => {
@@ -384,7 +440,10 @@ describe('a phrase while it listens', () => {
     warn.mockRestore();
 
     expect(store.getState().voiceSpoken).toEqual([]);
-    expect(store.getState().voiceListenNote).toEqual({ text: LISTEN_NOTES.unheard, isFault: true });
+    expect(store.getState().voiceListenNote).toEqual({
+      text: 'I did not catch that. Say it again.',
+      isFault: false,
+    });
     expect(store.getState().voiceListening).not.toBeNull();
   });
 
@@ -414,9 +473,7 @@ describe('a phrase while it listens', () => {
     expect(model.prompts).toHaveLength(0);
   });
 
-  it('belongs to the workspace where it started', async () => {
-    model.say({ text: sayText('Done.') });
-    const startedIn = store.getState().currentWorkspaceId;
+  it('a phrase from before a workspace change does not run and says so', async () => {
     await listen();
     await hear({ seq: 1, committed: 'show', pendingWords: 1 });
     store.setState({
@@ -424,9 +481,16 @@ describe('a phrase while it listens', () => {
       currentSessionId: null,
     });
     await hear({ seq: 1, committed: 'show the board', isFinal: true });
-    await vi.waitFor(() => expect(Object.keys(store.getState().voiceTurns)).toHaveLength(1));
 
-    expect(Object.values(store.getState().voiceTurns)[0]?.workspaceId).toBe(startedIn);
+    await vi.waitFor(() =>
+      expect(store.getState().voiceListenNote).toEqual({
+        text: "You changed workspace, so “show the board” didn't run.",
+        isFault: false,
+      }),
+    );
+    expect(store.getState().voiceSpoken).toEqual([]);
+    expect(model.prompts).toHaveLength(0);
+    expect(saidTurns()).toEqual([]);
   });
 
   it('a hold phrase while it listens takes the hold path and keeps listening on', async () => {
@@ -499,14 +563,100 @@ describe('talking while Goodboy works', () => {
     ]);
   });
 
-  it('a spoken yes answers the confirm that waits', async () => {
+  it('a spoken yes with the verb answers the send that waits', async () => {
+    model.say({ text: callOf({ tool: 'test.send' }) });
+    await listen();
+    await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
+
+    await hear({ seq: 2, committed: 'yes, send', isFinal: true });
+    await vi.waitFor(() => expect(kit.log).toEqual([`send:${fx.s2.id}`]));
+  });
+
+  it('a bare yes heard by the open microphone leaves a send waiting', async () => {
     model.say({ text: callOf({ tool: 'test.send' }) });
     await listen();
     await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
     await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
 
     await hear({ seq: 2, committed: 'yes', isFinal: true });
+    await vi.waitFor(() => expect(store.getState().voiceConfirmWait?.refusedWord).toBe('yes'));
+    expect(kit.log).toEqual([]);
+    expect(store.getState().voicePlan?.status).toBe('needs');
+
+    await hear({ seq: 3, committed: 'send', isFinal: true });
     await vi.waitFor(() => expect(kit.log).toEqual([`send:${fx.s2.id}`]));
+  });
+
+  it('a yes said while holding the key still confirms the send', async () => {
+    model.say({ text: callOf({ tool: 'test.send' }) });
+    await listen();
+    await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
+
+    store.getState().voiceListen({ captureId: 'cap-1' });
+    await hearTranscript({
+      transcript: {
+        captureId: 'cap-1',
+        committed: 'yes',
+        pendingWords: 0,
+        language: 'en',
+        isFinal: true,
+      },
+      getState: store.getState,
+      loadPorts: () => Promise.resolve(kit.ports),
+    });
+
+    expect(kit.log).toEqual([`send:${fx.s2.id}`]);
+  });
+
+  it('a word that started before the question showed does not confirm it', async () => {
+    model.say({ text: callOf({ tool: 'test.send' }) });
+    model.say({ text: sayText('Nothing was sent.') });
+    await listen();
+    await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
+    const askedAt = store
+      .getState()
+      .voicePlan?.steps.find((step) => step.status === 'needs')?.askedAt;
+    expect(askedAt).toBeTypeOf('number');
+
+    await hear({
+      seq: 2,
+      committed: 'send',
+      isFinal: true,
+      phrase: {
+        id: 'voice-phrase-1-2',
+        startedAtMs: (askedAt ?? 0) - 1,
+        endedAtMs: (askedAt ?? 0) + 400,
+      },
+    });
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(2));
+    await vi.waitFor(() => expect(store.getState().voiceLoop?.status).toBe('done'));
+
+    expect(kit.log).toEqual([]);
+  });
+
+  it('turning listening off keeps a finished phrase, and Stop drops it', async () => {
+    model.say({ text: callOf({ tool: 'test.hold' }) });
+    await listen();
+    await hear({ seq: 1, committed: 'hold the webhook one', isFinal: true });
+    await vi.waitFor(() => expect(kit.log).toEqual([`hold:start:${fx.s2.id}`]));
+    await hear({ seq: 2, committed: 'then show the board', isFinal: true });
+    await hear({ seq: 3, committed: 'and the', pendingWords: 1 });
+
+    toggleListening({ getState: store.getState });
+    expect(store.getState().voiceSpoken.map((spoken) => spoken.said)).toEqual([
+      'then show the board',
+    ]);
+
+    stopVoiceWork({ getState: store.getState });
+    expect(store.getState().voiceSpoken).toEqual([]);
+    kit.release();
+    await vi.waitFor(() => expect(store.getState().voiceLoop?.status).not.toBe('acting'));
+
+    expect(model.prompts).toHaveLength(1);
+    expect(saidTurns()).toEqual(['hold the webhook one']);
   });
 
   it('a spoken no cancels the confirm and nothing is sent', async () => {

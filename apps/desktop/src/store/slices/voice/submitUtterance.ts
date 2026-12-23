@@ -84,6 +84,7 @@ export const submitUtterance =
     language,
     source,
     isPicked = false,
+    isOpenMic = false,
     joinsHeardId,
     ports,
   }: SubmitUtteranceParams): Promise<SubmitVerdict> => {
@@ -118,7 +119,9 @@ export const submitUtterance =
       : (controlOf({ text: controlSaid, commands: ports.commands }) ??
         verbConfirmOf({ text: controlSaid, plan: waiting }));
     const verdict =
-      control === null ? 'none' : await get().runControl({ control, said: controlSaid, ports });
+      control === null
+        ? 'none'
+        : await get().runControl({ control, said: controlSaid, isOpenMic, ports });
     if (verdict !== 'none') {
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       return verdict === 'ran' ? 'planned' : 'notUnderstood';

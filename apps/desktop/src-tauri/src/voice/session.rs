@@ -477,6 +477,8 @@ impl Pending {
 mod listen;
 
 #[cfg(test)]
+mod listen_guard_tests;
+#[cfg(test)]
 mod listen_tests;
 #[cfg(test)]
 mod rig;

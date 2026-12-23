@@ -351,7 +351,7 @@ const arrivingOf = (): VoiceSpoken => ({
   language: 'en',
   workspaceId: voiceWorkspaceOf({ state: useAppStore.getState() }),
   isFinal: false,
-  askedPlanId: null,
+  startedAtMs: 0,
   workingHeardId: null,
 });
 

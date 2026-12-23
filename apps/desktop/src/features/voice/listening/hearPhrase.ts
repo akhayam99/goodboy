@@ -1,6 +1,5 @@
 import type { VoicePorts } from '../../commands/voicePorts';
 import type { AppStore } from '../../../store/store';
-import { planHereOf } from '../planHereOf';
 import { snapNamesOf } from '../snapNamesOf';
 import { snapTargetsOf } from '../snapTargetsOf';
 import type { VoicePhrase, VoiceTranscript } from '../voiceTypes';
@@ -26,12 +25,11 @@ export const hearPhrase = ({ transcript, phrase, getState, loadPorts }: Params):
   if (transcript.isFinal && (hasError || transcript.committed.trim() === '')) {
     state.voiceSpokenDrop({ id: phrase.id });
     if (hasError) {
-      state.voiceListenTell({ note: { text: LISTEN_NOTES.unheard, isFault: true } });
+      state.voiceListenTell({ note: { text: LISTEN_NOTES.unheard, isFault: false } });
       console.warn(`voice phrase transcription failed: ${transcript.error}`);
     }
     return;
   }
-  const asking = planHereOf({ state });
   const heard = state.voiceHeard;
   state.voiceSpokenHear({
     spoken: {
@@ -43,7 +41,7 @@ export const hearPhrase = ({ transcript, phrase, getState, loadPorts }: Params):
       language: transcript.language === '' ? null : transcript.language,
       workspaceId: voiceWorkspaceOf({ state }),
       isFinal: transcript.isFinal,
-      askedPlanId: asking !== null && asking.status === 'needs' ? asking.id : null,
+      startedAtMs: phrase.startedAtMs,
       workingHeardId: heard !== null && isVoiceWorking({ state }) ? heard.id : null,
     },
   });

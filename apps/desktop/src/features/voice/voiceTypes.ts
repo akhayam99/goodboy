@@ -38,7 +38,7 @@ export type VoiceTranscript = {
 
 export type VoiceListenState = 'listening' | 'paused' | 'stopped';
 
-export type VoiceListenStop = 'quiet' | 'stopped' | 'blocked' | 'device_lost' | 'moved';
+export type VoiceListenStop = 'quiet' | 'stopped' | 'blocked' | 'device_lost' | 'moved' | 'meeting';
 
 export type VoiceListenStatePayload = {
   readonly listenId: string;

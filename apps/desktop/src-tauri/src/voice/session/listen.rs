@@ -10,8 +10,8 @@ use crate::voice::error::VoiceError;
 use crate::voice::types::{
     is_spoken_language, is_voice_language, level_of, vocabulary_of, ListenState,
     ListenStatePayload, ListenStop, PhraseInfo, Readiness, StartedListening, TranscriptPayload,
-    Unheard, LEVEL_EVERY_MS, LISTEN_QUIET_MS, LISTEN_WORDLESS_MS, MIN_SPEECH_SAMPLES,
-    PARTIAL_EVERY_MS,
+    Unheard, LEVEL_EVERY_MS, LISTEN_HOLD_SETTLE_MS, LISTEN_QUIET_MS, LISTEN_WAIT_CAP_MS,
+    LISTEN_WORDLESS_MS, MIN_SPEECH_SAMPLES, PARTIAL_EVERY_MS,
 };
 
 struct Live {
@@ -25,9 +25,12 @@ struct Live {
 pub(super) struct Heard {
     endpoint: Endpointer,
     ready: VecDeque<Phrase>,
+    held: Option<Phrase>,
     fault: Option<CaptureFault>,
     live: Option<Live>,
     words_at_ms: i64,
+    is_waiting: bool,
+    wait_since_ms: Option<i64>,
     partial_at_ms: i64,
     level_at_ms: i64,
     peak: f32,
@@ -43,6 +46,19 @@ impl Heard {
             .as_ref()
             .is_some_and(|live| live.is_shown && self.endpoint.seq_in_phrase() == Some(live.seq));
         has_words || now - started_at < LISTEN_WORDLESS_MS
+    }
+
+    fn is_held_open(&self, now: i64) -> bool {
+        self.is_waiting
+            && self
+                .wait_since_ms
+                .is_some_and(|since| now - since < LISTEN_WAIT_CAP_MS)
+    }
+
+    fn release_held(&mut self) {
+        if let Some(phrase) = self.held.take() {
+            self.ready.push_back(phrase);
+        }
     }
 }
 
@@ -197,17 +213,29 @@ impl Captures {
         let heard = Arc::new(Mutex::new(Heard {
             endpoint: Endpointer::new((self.now_ms)(), 1),
             ready: VecDeque::new(),
+            held: None,
             fault: None,
             live: None,
             words_at_ms: (self.now_ms)(),
+            is_waiting: false,
+            wait_since_ms: None,
             partial_at_ms: 0,
             level_at_ms: 0,
             peak: 0.0,
         }));
         let id = {
             let mut inner = lock(&self.inner);
-            if inner.slot.is_some() || inner.listen.is_some() {
+            if inner.slot.is_some() {
                 return Err(VoiceError::BusyInOtherWindow);
+            }
+            if let Some(listen) = inner.listen.as_ref() {
+                if listen.window_label != window_label {
+                    return Err(VoiceError::BusyInOtherWindow);
+                }
+                return Ok(StartedListening {
+                    listen_id: listen.id.clone(),
+                    is_new: false,
+                });
             }
             inner.next += 1;
             let id = format!("voice-listen-{}", inner.next);
@@ -294,6 +322,7 @@ impl Captures {
         }
         let mut heard = lock(&listen.heard);
         heard.ready.clear();
+        heard.held = None;
         drop(heard);
         self.listen_event(
             &listen.window_label,
@@ -342,8 +371,10 @@ impl Captures {
         };
         if let Some(heard) = flushed {
             let mut guard = lock(&heard);
-            if let Some(phrase) = guard.endpoint.flush() {
-                guard.ready.push_back(phrase);
+            let flushed = guard.endpoint.flush();
+            match is_for_hold {
+                true => guard.held = flushed.or(guard.held.take()),
+                false => guard.ready.extend(flushed),
             }
         }
         self.listen_event(&window_label, id, ListenState::Paused, None);
@@ -404,18 +435,56 @@ impl Captures {
     }
 
     pub(super) fn listen_yield_to_hold(&self, window_label: &str) -> Result<(), VoiceError> {
-        let id = {
+        let (id, is_own) = {
             let inner = lock(&self.inner);
             let Some(listen) = inner.listen.as_ref() else {
                 return Ok(());
             };
-            if listen.window_label != window_label {
+            let is_own = listen.window_label == window_label;
+            if !is_own && !listen.is_paused {
                 return Err(VoiceError::BusyInOtherWindow);
             }
-            listen.id.clone()
+            (listen.id.clone(), is_own)
         };
+        if !is_own {
+            self.listen_close(&id, ListenStop::Moved);
+            return Ok(());
+        }
         self.pause_listen(&id, true);
         Ok(())
+    }
+
+    pub(crate) fn listen_wait(
+        &self,
+        id: &str,
+        window_label: &str,
+        is_waiting: bool,
+    ) -> Result<(), VoiceError> {
+        self.listen_owned(id, window_label)?;
+        let heard = {
+            let inner = lock(&self.inner);
+            let Some(listen) = inner.listen.as_ref().filter(|listen| listen.id == id) else {
+                return Err(VoiceError::UnknownCapture);
+            };
+            Arc::clone(&listen.heard)
+        };
+        let now = (self.now_ms)();
+        let mut guard = lock(&heard);
+        if guard.is_held_open(now) {
+            guard.words_at_ms = now;
+        }
+        guard.is_waiting = is_waiting;
+        if is_waiting && guard.wait_since_ms.is_none() {
+            guard.wait_since_ms = Some(now);
+        }
+        Ok(())
+    }
+
+    fn hold_started_at(&self) -> Option<i64> {
+        lock(&self.inner)
+            .slot
+            .as_ref()
+            .map(|slot| slot.started_at_ms)
     }
 
     pub(super) fn listen_after_hold(&self) {
@@ -463,6 +532,16 @@ impl Captures {
             self.listen_close(id, stop_of(&fault));
             return false;
         }
+        if (self.is_meeting_recording)() {
+            self.listen_close(id, ListenStop::Meeting);
+            return false;
+        }
+        let hold_started_at = self.hold_started_at();
+        let is_hold_settled = hold_started_at
+            .is_none_or(|started_at| (self.now_ms)() - started_at >= LISTEN_HOLD_SETTLE_MS);
+        if is_hold_settled {
+            lock(&heard).release_held();
+        }
         loop {
             let next = lock(&heard).ready.pop_front();
             let Some(phrase) = next else {
@@ -479,8 +558,11 @@ impl Captures {
             return false;
         }
         let is_quiet = {
-            let guard = lock(&heard);
+            let mut guard = lock(&heard);
             let now = (self.now_ms)();
+            if guard.is_held_open(now) {
+                guard.words_at_ms = now;
+            }
             !guard.is_saying(now)
                 && guard.ready.is_empty()
                 && now - guard.words_at_ms >= LISTEN_QUIET_MS
@@ -599,6 +681,7 @@ impl Captures {
             let is_open = seq.is_some_and(|seq| {
                 guard.endpoint.seq_in_phrase() == Some(seq)
                     || guard.ready.iter().any(|phrase| phrase.seq == seq)
+                    || guard.held.as_ref().is_some_and(|phrase| phrase.seq == seq)
             });
             match is_open {
                 true => None,
@@ -673,7 +756,11 @@ impl Captures {
         }
         let payload = match outcome {
             Ok(spoken) if !spoken.text.is_empty() => {
-                lock(heard).words_at_ms = (self.now_ms)();
+                let now = (self.now_ms)();
+                let mut guard = lock(heard);
+                guard.words_at_ms = now;
+                guard.wait_since_ms = guard.is_waiting.then_some(now);
+                drop(guard);
                 TranscriptPayload {
                     capture_id: id.to_string(),
                     committed: spoken.text,

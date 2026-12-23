@@ -146,6 +146,35 @@ pub(crate) async fn voice_listen_stop(
 }
 
 #[tauri::command]
+pub(crate) async fn voice_listen_wait(
+    captures: State<'_, Arc<Captures>>,
+    window: Window,
+    window_label: String,
+    listen_id: String,
+    is_waiting: bool,
+) -> Result<(), VoiceError> {
+    check_window(window.label(), &window_label)?;
+    blocking(&captures, move |captures| {
+        captures.listen_wait(&listen_id, &window_label, is_waiting)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn voice_window_release(
+    captures: State<'_, Arc<Captures>>,
+    window: Window,
+    window_label: String,
+) -> Result<(), VoiceError> {
+    check_window(window.label(), &window_label)?;
+    blocking(&captures, move |captures| {
+        captures.cancel_window(&window_label);
+        Ok(())
+    })
+    .await
+}
+
+#[tauri::command]
 pub(crate) async fn voice_capture_stop(
     captures: State<'_, Arc<Captures>>,
     capture_id: String,

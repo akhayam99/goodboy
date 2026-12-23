@@ -30,6 +30,7 @@ import { STORAGE_KEYS } from '../../../../shared/lib/storage-keys';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { NAMES } from '../../../../shared/utils/names';
 import { hearTranscript } from '../../hearTranscript';
+import { startListening } from '../../listening/startListening';
 import { VoiceControlBridge } from '../VoiceControlBridge';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 
@@ -218,6 +219,66 @@ describe('voice from any page', () => {
   });
 });
 
+describe('a window that boots', () => {
+  it('releases the microphone it still holds, before anything can start', async () => {
+    renderBar();
+
+    await waitFor(() =>
+      expect(callsTo({ command: 'voice_window_release' }).map((call) => call[1])).toEqual([
+        { windowLabel: 'main' },
+      ]),
+    );
+    expect(callsTo({ command: 'voice_listen_start' })).toHaveLength(0);
+  });
+
+  it('a start made right after boot waits for the release and is not cancelled by it', async () => {
+    let openRelease: () => void = () => undefined;
+    const released = new Promise<null>((resolve) => {
+      openRelease = () => resolve(null);
+    });
+    stubStoryInvoke({
+      voice_window_release: () => released,
+      voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
+      voice_capture_cancel: () => null,
+      voice_listen_start: () => ({ listenId: 'voice-listen-1' }),
+      voice_engine_warm: () => undefined,
+    });
+    renderBar();
+    const starting = startListening({ getState: store.getState });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(callsTo({ command: 'voice_listen_start' })).toHaveLength(0);
+
+    const order = (): ReadonlyArray<unknown> =>
+      storySpies.tauriInvoke.mock.calls
+        .map((call) => call[0])
+        .filter((name) => name === 'voice_window_release' || name === 'voice_listen_start');
+    openRelease();
+    await act(async () => {
+      await starting;
+    });
+
+    expect(listening()?.listenId).toBe('voice-listen-1');
+    expect(order()).toEqual(['voice_window_release', 'voice_listen_start']);
+  });
+
+  it('leaves a listening that is live alone when the bridge mounts again', async () => {
+    act(() => {
+      store.getState().voiceListenBegin({ token: 'token-1', windowLabel: 'main' });
+      store.getState().voiceListenOpen({ token: 'token-1', listenId: 'voice-listen-1' });
+      store.getState().openDrawer({ kind: 'assistant', sessionId: null, payload: null });
+    });
+    renderBar();
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(callsTo({ command: 'voice_window_release' })).toHaveLength(0);
+    expect(listening()?.listenId).toBe('voice-listen-1');
+  });
+});
+
 describe('one tap and it listens', () => {
   it('a tap turns listening on and opens the chat, and sends no hold phrase', async () => {
     renderBar();
@@ -240,6 +301,47 @@ describe('one tap and it listens', () => {
 
     await waitFor(() => expect(listening()).toBeNull());
     expect(callsTo({ command: 'voice_listen_stop' })).toHaveLength(1);
+    expect(callsTo({ command: 'voice_listen_start' })).toHaveLength(1);
+  });
+
+  it('a tap while it listens turns it off at once, before the capture is cancelled', async () => {
+    renderBar();
+    tap();
+    await waitFor(() => expect(listening()?.listenId).toBe('voice-listen-1'));
+    let openCancel: () => void = () => undefined;
+    const cancelled = new Promise<null>((resolve) => {
+      openCancel = () => resolve(null);
+    });
+    stubStoryInvoke({
+      voice_capture_start: () => ({ captureId: 'voice-capture-2' }),
+      voice_engine_warm: () => undefined,
+      voice_capture_cancel: () => cancelled,
+      voice_listen_stop: () => null,
+      voice_listen_start: () => ({ listenId: 'voice-listen-2' }),
+    });
+    act(() =>
+      store.getState().voiceSpokenHear({
+        spoken: {
+          id: 'voice-phrase-1-1',
+          said: 'merge the',
+          pendingWords: 1,
+          language: 'en',
+          workspaceId: A.workspaceId,
+          isFinal: false,
+          startedAtMs: 0,
+          workingHeardId: null,
+        },
+      }),
+    );
+
+    tap();
+
+    expect(listening()).toBeNull();
+    expect(store.getState().voiceSpoken).toEqual([]);
+    expect(callsTo({ command: 'voice_listen_stop' })).toHaveLength(1);
+    openCancel();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_cancel' })).toHaveLength(1));
+    expect(listening()).toBeNull();
     expect(callsTo({ command: 'voice_listen_start' })).toHaveLength(1);
   });
 

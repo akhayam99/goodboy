@@ -9,19 +9,19 @@ use crate::voice::error::VoiceError;
 use crate::voice::types::{ListenState, ListenStop, MicState, Spoken};
 
 thread_local! {
-    static NOW: Cell<i64> = const { Cell::new(1_000) };
+    pub(super) static NOW: Cell<i64> = const { Cell::new(1_000) };
 }
 
-fn now() -> i64 {
+pub(super) fn now() -> i64 {
     NOW.with(Cell::get)
 }
 
-fn listen_rig() -> Rig {
+pub(super) fn listen_rig() -> Rig {
     NOW.with(|clock| clock.set(1_000));
     rig_with(now)
 }
 
-fn hear(rig: &Rig, samples: Vec<f32>) {
+pub(super) fn hear(rig: &Rig, samples: Vec<f32>) {
     for chunk in samples.chunks(SAMPLE_RATE as usize / 4) {
         rig.mic.feed(chunk.to_vec());
         let ms = chunk.len() as i64 * 1_000 / i64::from(SAMPLE_RATE);
@@ -29,11 +29,11 @@ fn hear(rig: &Rig, samples: Vec<f32>) {
     }
 }
 
-fn wait(ms: i64) {
+pub(super) fn wait(ms: i64) {
     NOW.with(|clock| clock.set(clock.get() + ms));
 }
 
-fn listen(rig: &Rig, window_label: &str) -> Result<String, VoiceError> {
+pub(super) fn listen(rig: &Rig, window_label: &str) -> Result<String, VoiceError> {
     rig.captures
         .listen_start(ListenParams {
             window_label,
@@ -57,11 +57,11 @@ fn phrase_of(rig: &Rig, number: usize) -> (String, String, i64, i64) {
     )
 }
 
-fn count_of(rig: &Rig) -> usize {
+pub(super) fn count_of(rig: &Rig) -> usize {
     rig.events.transcripts.lock().unwrap().len()
 }
 
-fn states_of(rig: &Rig, window_label: &str) -> Vec<(ListenState, Option<ListenStop>)> {
+pub(super) fn states_of(rig: &Rig, window_label: &str) -> Vec<(ListenState, Option<ListenStop>)> {
     rig.events
         .listens
         .lock()
@@ -498,7 +498,7 @@ fn shapes_of(rig: &Rig) -> Vec<(bool, String, usize, String)> {
         .collect()
 }
 
-fn live_mics(rig: &Rig) -> usize {
+pub(super) fn live_mics(rig: &Rig) -> usize {
     rig.mic.live.load(Ordering::SeqCst)
 }
 

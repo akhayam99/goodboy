@@ -84,7 +84,7 @@ export type VoiceSpoken = {
   readonly language: string | null;
   readonly workspaceId: WorkspaceId | null;
   readonly isFinal: boolean;
-  readonly askedPlanId: string | null;
+  readonly startedAtMs: number;
   readonly workingHeardId: string | null;
 };
 

@@ -66,6 +66,7 @@ export type PlanStep = {
   readonly askedText?: string;
   readonly askedQuestion?: string;
   readonly askedIn?: string | null;
+  readonly askedAt?: number;
   readonly outcome: StepOutcome | null;
   readonly reason: string | null;
   readonly undoId: string | null;

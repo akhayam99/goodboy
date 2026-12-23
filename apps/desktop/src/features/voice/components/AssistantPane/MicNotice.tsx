@@ -34,7 +34,7 @@ export const MicNotice = ({ mic }: Props) => {
         tone="warning"
         placement="inline"
         role="status"
-        title="The microphone is off. Allow it in System Settings, Privacy, Microphone."
+        title="macOS is blocking the microphone. Allow it in System Settings, Privacy, Microphone."
         body="Typing works now."
         actions={
           <Button
