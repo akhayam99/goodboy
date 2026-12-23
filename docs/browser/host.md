@@ -115,11 +115,15 @@ signs with it. A security key or a phone cannot answer.
    engine's own call.
 2. The wrap posts the options to a native reply handler in the page's own
    world. The handler is added just after the view is made, so the first
-   document looks for it every 100 ms for two seconds.
+   document looks for it every 100 ms for two seconds. A panic while a message
+   is read stops in the handler: the page gets its refusal and WebKit sees
+   nothing.
 3. Rust reads the frame and the origin from `WKFrameInfo`, never from the
    message. Only the main frame of an `https` page is answered (loopback too in
    a debug build); an inner frame gets `NotAllowedError`. The RP ID is the host or a registrable suffix of it, by the
    public suffix list macOS ships. With no list, only the host itself passes.
+   The list is a private symbol, so at first use it is asked about `com` and
+   `example.com`; any other pair of answers counts as no list.
 4. The ceremony builds the client data and the authenticator data in Rust:
    ES256 only, flags UP and UV (AT on create), never BE or BS, counter 0,
    packed self attestation and one fixed AAGUID.
@@ -157,7 +161,9 @@ and shows the reason.
 
 The passkeys live in one file, `passkeys.json`, in the app's own state folder,
 shared by every workspace of this Mac user. It is written whole to a temporary
-file with owner only rights and renamed. It holds the credential id, the site,
+file with owner only rights and renamed, under a lock on `passkeys.lock`
+beside it, so a development build and the installed app, which share the
+folder, never lose each other's key. It holds the credential id, the site,
 the user handle and name, the date and the key blob, which only this Mac's chip
 can use. A file that does not parse reads as empty and is set aside under a
 `passkeys.broken-` name at the next write; a file of a newer version is never

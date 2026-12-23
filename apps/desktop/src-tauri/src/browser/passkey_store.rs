@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::util::lock_or_recover;
 
 pub(crate) const STORE_FILE: &str = "passkeys.json";
+const LOCK_FILE: &str = "passkeys.lock";
 const STORE_VERSION: u32 = 1;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -96,11 +97,30 @@ impl PasskeyStore {
         self.path.with_file_name(name)
     }
 
+    fn alone(&self) -> std::io::Result<fs::File> {
+        let parent = self
+            .path
+            .parent()
+            .ok_or_else(|| std::io::Error::other("the passkey file has no folder"))?;
+        fs::create_dir_all(parent)?;
+        let mut options = fs::OpenOptions::new();
+        options.write(true).create(true).truncate(false);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        let file = options.open(parent.join(LOCK_FILE))?;
+        file.lock()?;
+        Ok(file)
+    }
+
     fn change(
         &self,
         apply: impl FnOnce(&mut Vec<StoredPasskey>),
     ) -> Result<Vec<StoredPasskey>, StoreError> {
         let _writing = lock_or_recover(&self.writing);
+        let _alone = self.alone().map_err(|_| StoreError::Unwritable)?;
         let mut passkeys = match self.read()? {
             Read::Listed(passkeys) => passkeys,
             Read::Missing => Vec::new(),
@@ -223,7 +243,7 @@ mod tests {
         let again = PasskeyStore::at(store.path.clone());
         assert_eq!(ids(&again.list().unwrap()), ["one", "two"]);
         assert_eq!(ids(&again.of_site("northwind.test").unwrap()), ["two"]);
-        assert_eq!(files_beside(&store), [STORE_FILE]);
+        assert_eq!(files_beside(&store), [STORE_FILE, LOCK_FILE]);
     }
 
     #[cfg(unix)]
@@ -278,7 +298,7 @@ mod tests {
         assert_eq!(refused, Err(StoreError::Unwritable));
         assert_eq!(fs::read(&store.path).unwrap(), before);
         assert_eq!(ids(&store.list().unwrap()), ["old"]);
-        assert_eq!(files_beside(&store), [STORE_FILE]);
+        assert_eq!(files_beside(&store), [STORE_FILE, LOCK_FILE]);
     }
 
     #[test]
@@ -305,7 +325,7 @@ mod tests {
             .unwrap();
         assert_eq!(ids(&store.list().unwrap()), ["one"]);
         let names = files_beside(&store);
-        assert_eq!(names.len(), 2);
+        assert_eq!(names.len(), 3);
         let aside = names
             .iter()
             .find(|name| name.starts_with("passkeys.broken-"))
@@ -327,6 +347,29 @@ mod tests {
         );
         assert_eq!(store.remove("one"), Err(StoreError::Newer));
         assert_eq!(fs::read(&store.path).unwrap(), newer);
+    }
+
+    #[test]
+    fn two_apps_writing_the_same_file_at_once_lose_no_key() {
+        let path = scratch_store().path;
+        let writers: Vec<_> = (0..12)
+            .map(|index| {
+                let path = path.clone();
+                std::thread::spawn(move || {
+                    PasskeyStore::at(path)
+                        .add(passkey(
+                            &format!("id-{index}"),
+                            "harborline.test",
+                            &format!("user-{index}"),
+                        ))
+                        .unwrap();
+                })
+            })
+            .collect();
+        for writer in writers {
+            writer.join().unwrap();
+        }
+        assert_eq!(PasskeyStore::at(path).list().unwrap().len(), 12);
     }
 
     #[test]

@@ -5,6 +5,8 @@ use core_foundation_sys::base::{kCFAllocatorDefault, CFRelease};
 use core_foundation_sys::string::{kCFStringEncodingUTF8, CFStringCreateWithBytes, CFStringRef};
 
 const SYSTEM_LIST: &CStr = c"_CFHostIsDomainTopLevel";
+const KNOWN_SUFFIX: &str = "com";
+const KNOWN_SITE: &str = "example.com";
 
 type IsTopLevel = unsafe extern "C" fn(CFStringRef) -> u8;
 
@@ -19,14 +21,28 @@ fn system_list() -> Option<IsTopLevel> {
             log::warn!("[browser] public_suffix_list_missing");
             return None;
         }
-        Some(unsafe { std::mem::transmute::<*mut c_void, IsTopLevel>(symbol) })
+        let found = unsafe { std::mem::transmute::<*mut c_void, IsTopLevel>(symbol) };
+        let proven = proven(found);
+        if proven.is_none() {
+            log::warn!("[browser] public_suffix_list_unproven");
+        }
+        proven
     })
+}
+
+fn proven(is_top_level: IsTopLevel) -> Option<IsTopLevel> {
+    let is_sane = says(is_top_level, KNOWN_SUFFIX) && !says(is_top_level, KNOWN_SITE);
+    is_sane.then_some(is_top_level)
 }
 
 pub(crate) fn is_public_suffix(domain: &str) -> bool {
     let Some(is_top_level) = system_list() else {
         return true;
     };
+    says(is_top_level, domain)
+}
+
+fn says(is_top_level: IsTopLevel, domain: &str) -> bool {
     let name = unsafe {
         CFStringCreateWithBytes(
             kCFAllocatorDefault,
@@ -51,6 +67,22 @@ mod tests {
     #[test]
     fn this_mac_ships_the_list() {
         assert!(system_list().is_some());
+    }
+
+    unsafe extern "C" fn always(_name: CFStringRef) -> u8 {
+        1
+    }
+
+    unsafe extern "C" fn never(_name: CFStringRef) -> u8 {
+        0
+    }
+
+    #[test]
+    fn a_list_that_answers_the_two_known_names_wrong_is_no_list() {
+        assert!(proven(always).is_none());
+        assert!(proven(never).is_none());
+        let real = system_list().expect("this Mac ships the list");
+        assert!(proven(real).is_some());
     }
 
     #[test]

@@ -151,9 +151,20 @@ unsafe extern "C-unwind" fn did_receive(
     let Some(on_message) = ON_MESSAGE.get() else {
         return;
     };
-    if let Some(message) = read(this as usize, message, reply) {
-        on_message(message);
+    let handler = this as usize;
+    without_unwinding(move || {
+        if let Some(message) = read(handler, message, reply) {
+            on_message(message);
+        }
+    });
+}
+
+fn without_unwinding(work: impl FnOnce()) -> bool {
+    let ended = std::panic::catch_unwind(std::panic::AssertUnwindSafe(work));
+    if ended.is_err() {
+        log::warn!("[browser] passkey_message_panicked");
     }
+    ended.is_ok()
 }
 
 fn handler_class() -> Option<&'static AnyClass> {
@@ -216,5 +227,16 @@ pub(crate) fn add_to_live_wk_web_view(
             name: name
         ];
         Some(Retained::as_ptr(&handler) as usize)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_panic_in_the_message_path_stops_before_the_engine() {
+        assert!(without_unwinding(|| ()));
+        assert!(!without_unwinding(|| panic!("a message went wrong")));
     }
 }
