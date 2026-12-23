@@ -258,6 +258,37 @@ describe('useSessionDiff follows the files on disk', () => {
     expect(result.current.loading).toBe(false);
   });
 
+  it('drops a late answer of the loader it left', async () => {
+    const answers: Array<(raw: string) => void> = [];
+    const firstReads: Array<string> = [patchOf([REFUNDS, LEDGER])];
+    const first = () => {
+      const ready = firstReads.shift();
+      return ready !== undefined
+        ? Promise.resolve(ready)
+        : new Promise<string>((resolve) => {
+            answers.push(resolve);
+          });
+    };
+    const second = () => Promise.resolve(patchOf([{ ...LEDGER, after: 'second source' }]));
+    const { result, rerender } = renderHook(
+      ({ loader }: { readonly loader: () => Promise<string> }) =>
+        useSessionDiff({ sessionId: null, worktreePath: null, loader, watchPath: WORKTREE }),
+      { initialProps: { loader: first } },
+    );
+    await settled(result);
+    act(() => raiseWorktreeFilesChanged({ worktreePaths: [WORKTREE] }));
+    await waitFor(() => expect(answers).toHaveLength(1));
+
+    rerender({ loader: second });
+    await waitFor(() => expect(result.current.patch).toContain('second source'));
+    await act(async () => {
+      answers[0]?.(patchOf([{ ...REFUNDS, after: 'first source, late' }]));
+    });
+
+    expect(result.current.patch).toContain('second source');
+    expect(result.current.files.map((file) => file.path)).toEqual(['ledger.ts']);
+  });
+
   it('drops a file that was deleted on disk', async () => {
     const { result } = open();
     await settled(result);

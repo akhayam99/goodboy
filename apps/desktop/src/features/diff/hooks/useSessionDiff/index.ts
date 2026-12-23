@@ -438,7 +438,10 @@ export const useSessionDiff = ({
     let isCancelled = false;
     const isSourceChanged = () => {
       const now = latestRef.current;
-      return JSON.stringify([now.worktreePath, now.baseBranch, now.view]) !== source;
+      return (
+        now.loader !== latest.loader ||
+        JSON.stringify([now.worktreePath, now.baseBranch, now.view]) !== source
+      );
     };
     const startedAt = Date.now();
     isQuietReadingRef.current = true;
