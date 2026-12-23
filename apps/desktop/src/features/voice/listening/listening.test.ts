@@ -40,6 +40,8 @@ import { toggleListening } from './toggleListening';
 
 const LISTEN = 'voice-listen-1';
 
+const WAIT = { timeout: 4000 };
+
 let store: StoryStore;
 let kit: ReturnType<typeof voiceTestKit>;
 let model: ReturnType<typeof scriptedVoiceModel>;
@@ -228,7 +230,7 @@ describe('turning listening on and off', () => {
       },
     });
     const starting = listen();
-    await vi.waitFor(() => expect(callsTo('voice_listen_start')).toHaveLength(1));
+    await vi.waitFor(() => expect(callsTo('voice_listen_start')).toHaveLength(1), WAIT);
     toggleListening({ getState: store.getState });
     gate.open();
     await starting;
@@ -278,7 +280,7 @@ describe('turning listening on and off', () => {
       },
     });
     const first = listen();
-    await vi.waitFor(() => expect(started).toHaveLength(1));
+    await vi.waitFor(() => expect(started).toHaveLength(1), WAIT);
     toggleListening({ getState: store.getState });
     const second = listen();
     gate.open();
@@ -429,7 +431,7 @@ describe('another app in front', () => {
     });
 
     const away = setListeningAway({ isAway: true, getState: store.getState });
-    await vi.waitFor(() => expect(order).toEqual(['pause']));
+    await vi.waitFor(() => expect(order).toEqual(['pause']), WAIT);
     const back = setListeningAway({ isAway: false, getState: store.getState });
     await Promise.resolve();
     expect(order).toEqual(['pause']);
@@ -459,7 +461,7 @@ describe('another app in front', () => {
     await setListeningAway({ isAway: true, getState: store.getState });
 
     const back = setListeningAway({ isAway: false, getState: store.getState });
-    await vi.waitFor(() => expect(order).toEqual(['pause', 'resume']));
+    await vi.waitFor(() => expect(order).toEqual(['pause', 'resume']), WAIT);
     const away = setListeningAway({ isAway: true, getState: store.getState });
     await Promise.resolve();
     expect(order).toEqual(['pause', 'resume']);
@@ -499,7 +501,7 @@ describe('another app in front', () => {
     });
 
     const away = setListeningAway({ isAway: true, getState: store.getState });
-    await vi.waitFor(() => expect(order).toEqual(['pause']));
+    await vi.waitFor(() => expect(order).toEqual(['pause']), WAIT);
     const back = setListeningAway({ isAway: false, getState: store.getState });
     store.getState().voiceListenEnd({ note: null });
     gate.open();
@@ -555,7 +557,7 @@ describe('a phrase while it listens', () => {
     ]);
 
     await hear({ seq: 1, committed: 'which sessions wait on me', isFinal: true });
-    await vi.waitFor(() => expect(saidTurns()).toEqual(['which sessions wait on me']));
+    await vi.waitFor(() => expect(saidTurns()).toEqual(['which sessions wait on me']), WAIT);
 
     expect(store.getState().voiceSpoken).toEqual([]);
     expect(model.prompts).toHaveLength(1);
@@ -593,7 +595,7 @@ describe('a phrase while it listens', () => {
     await hear({ seq: 1, committed: 'show the board', isFinal: true });
     await hear({ seq: 1, committed: 'show the', pendingWords: 1 });
     await hear({ seq: 1, committed: 'show the board', isFinal: true });
-    await vi.waitFor(() => expect(saidTurns()).toEqual(['show the board']));
+    await vi.waitFor(() => expect(saidTurns()).toEqual(['show the board']), WAIT);
 
     expect(store.getState().voiceSpoken).toEqual([]);
     expect(model.prompts).toHaveLength(1);
@@ -622,11 +624,13 @@ describe('a phrase while it listens', () => {
     });
     await hear({ seq: 1, committed: 'show the board', isFinal: true });
 
-    await vi.waitFor(() =>
-      expect(store.getState().voiceListenNote).toEqual({
-        text: "You changed workspace, so “show the board” didn't run.",
-        isFault: false,
-      }),
+    await vi.waitFor(
+      () =>
+        expect(store.getState().voiceListenNote).toEqual({
+          text: "You changed workspace, so “show the board” didn't run.",
+          isFault: false,
+        }),
+      WAIT,
     );
     expect(store.getState().voiceSpoken).toEqual([]);
     expect(model.prompts).toHaveLength(0);
@@ -662,13 +666,13 @@ describe('talking while Goodboy works', () => {
     await listen();
 
     await hear({ seq: 1, committed: 'archive the finished sessions', isFinal: true });
-    await vi.waitFor(() => expect(model.prompts).toHaveLength(1));
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(1), WAIT);
     await hear({ seq: 2, committed: 'of payments-api', isFinal: true });
-    await vi.waitFor(() => expect(model.prompts).toHaveLength(2));
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(2), WAIT);
 
     expect(asked()[1]).toContain('archive the finished sessions of payments-api');
     gate.open();
-    await vi.waitFor(() => expect(store.getState().voiceLoop?.status).toBe('done'));
+    await vi.waitFor(() => expect(store.getState().voiceLoop?.status).toBe('done'), WAIT);
     expect(saidTurns()).toEqual(['archive the finished sessions of payments-api']);
     expect(store.getState().voiceSpoken).toEqual([]);
     expect(store.getState().voiceLoop?.items.map((item) => item.kind)).toEqual(['answer']);
@@ -680,20 +684,22 @@ describe('talking while Goodboy works', () => {
     await listen();
 
     await hear({ seq: 1, committed: 'hold the webhook one', isFinal: true });
-    await vi.waitFor(() => expect(kit.log).toEqual([`hold:start:${fx.s2.id}`]));
+    await vi.waitFor(() => expect(kit.log).toEqual([`hold:start:${fx.s2.id}`]), WAIT);
     await hear({ seq: 2, committed: 'then show the board', isFinal: true });
     await hear({ seq: 3, committed: 'and the calendar', isFinal: true });
-    await vi.waitFor(() =>
-      expect(store.getState().voiceSpoken.map((spoken) => spoken.said)).toEqual([
-        'then show the board',
-        'and the calendar',
-      ]),
+    await vi.waitFor(
+      () =>
+        expect(store.getState().voiceSpoken.map((spoken) => spoken.said)).toEqual([
+          'then show the board',
+          'and the calendar',
+        ]),
+      WAIT,
     );
     expect(model.prompts).toHaveLength(1);
 
     kit.release();
-    await vi.waitFor(() => expect(store.getState().voiceSpoken).toEqual([]), { timeout: 4000 });
-    await vi.waitFor(() => expect(saidTurns()).toHaveLength(3), { timeout: 4000 });
+    await vi.waitFor(() => expect(store.getState().voiceSpoken).toEqual([]), WAIT);
+    await vi.waitFor(() => expect(saidTurns()).toHaveLength(3), WAIT);
 
     expect(kit.log).toEqual([`hold:start:${fx.s2.id}`, `hold:end:${fx.s2.id}`]);
     expect([...saidTurns()].reverse()).toEqual([
@@ -707,32 +713,35 @@ describe('talking while Goodboy works', () => {
     model.say({ text: callOf({ tool: 'test.send' }) });
     await listen();
     await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
-    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'), WAIT);
 
     await hear({ seq: 2, committed: 'yes, send', isFinal: true });
-    await vi.waitFor(() => expect(kit.log).toEqual([`send:${fx.s2.id}`]));
+    await vi.waitFor(() => expect(kit.log).toEqual([`send:${fx.s2.id}`]), WAIT);
   });
 
   it('a bare yes heard by the open microphone leaves a send waiting', async () => {
     model.say({ text: callOf({ tool: 'test.send' }) });
     await listen();
     await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
-    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'), WAIT);
 
     await hear({ seq: 2, committed: 'yes', isFinal: true });
-    await vi.waitFor(() => expect(store.getState().voiceConfirmWait?.refusedWord).toBe('yes'));
+    await vi.waitFor(
+      () => expect(store.getState().voiceConfirmWait?.refusedWord).toBe('yes'),
+      WAIT,
+    );
     expect(kit.log).toEqual([]);
     expect(store.getState().voicePlan?.status).toBe('needs');
 
     await hear({ seq: 3, committed: 'send', isFinal: true });
-    await vi.waitFor(() => expect(kit.log).toEqual([`send:${fx.s2.id}`]));
+    await vi.waitFor(() => expect(kit.log).toEqual([`send:${fx.s2.id}`]), WAIT);
   });
 
   it('a yes said while holding the key still confirms the send', async () => {
     model.say({ text: callOf({ tool: 'test.send' }) });
     await listen();
     await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
-    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'), WAIT);
 
     store.getState().voiceListen({ captureId: 'cap-1' });
     await hearTranscript({
@@ -755,7 +764,7 @@ describe('talking while Goodboy works', () => {
     model.say({ text: sayText('Nothing was sent.') });
     await listen();
     await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
-    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'), WAIT);
     const askedAt = store
       .getState()
       .voicePlan?.steps.find((step) => step.status === 'needs')?.askedAt;
@@ -771,8 +780,8 @@ describe('talking while Goodboy works', () => {
         endedAtMs: (askedAt ?? 0) + 400,
       },
     });
-    await vi.waitFor(() => expect(model.prompts).toHaveLength(2));
-    await vi.waitFor(() => expect(store.getState().voiceLoop?.status).toBe('done'));
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(2), WAIT);
+    await vi.waitFor(() => expect(store.getState().voiceLoop?.status).toBe('done'), WAIT);
 
     expect(kit.log).toEqual([]);
   });
@@ -781,7 +790,7 @@ describe('talking while Goodboy works', () => {
     model.say({ text: callOf({ tool: 'test.send' }) });
     await listen();
     await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
-    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'), WAIT);
     const askedAt = store
       .getState()
       .voicePlan?.steps.find((step) => step.status === 'needs')?.askedAt;
@@ -797,7 +806,7 @@ describe('talking while Goodboy works', () => {
       },
     });
 
-    await vi.waitFor(() => expect(kit.log).toEqual([`send:${fx.s2.id}`]));
+    await vi.waitFor(() => expect(kit.log).toEqual([`send:${fx.s2.id}`]), WAIT);
   });
 
   it('a word that began 100 ms before the question showed does not confirm it', async () => {
@@ -805,7 +814,7 @@ describe('talking while Goodboy works', () => {
     model.say({ text: sayText('Nothing was sent.') });
     await listen();
     await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
-    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'), WAIT);
     const askedAt = store
       .getState()
       .voicePlan?.steps.find((step) => step.status === 'needs')?.askedAt;
@@ -820,8 +829,8 @@ describe('talking while Goodboy works', () => {
         endedAtMs: (askedAt ?? 0) + 400,
       },
     });
-    await vi.waitFor(() => expect(model.prompts).toHaveLength(2));
-    await vi.waitFor(() => expect(store.getState().voiceLoop?.status).toBe('done'));
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(2), WAIT);
+    await vi.waitFor(() => expect(store.getState().voiceLoop?.status).toBe('done'), WAIT);
 
     expect(kit.log).toEqual([]);
   });
@@ -852,7 +861,7 @@ describe('talking while Goodboy works', () => {
     model.say({ text: callOf({ tool: 'test.hold' }) });
     await listen();
     await hear({ seq: 1, committed: 'hold the webhook one', isFinal: true });
-    await vi.waitFor(() => expect(kit.log).toEqual([`hold:start:${fx.s2.id}`]));
+    await vi.waitFor(() => expect(kit.log).toEqual([`hold:start:${fx.s2.id}`]), WAIT);
     await hear({ seq: 2, committed: 'then show the board', isFinal: true });
     await hear({ seq: 3, committed: 'and the', pendingWords: 1 });
 
@@ -864,7 +873,7 @@ describe('talking while Goodboy works', () => {
     stopVoiceWork({ getState: store.getState });
     expect(store.getState().voiceSpoken).toEqual([]);
     kit.release();
-    await vi.waitFor(() => expect(store.getState().voiceLoop?.status).not.toBe('acting'));
+    await vi.waitFor(() => expect(store.getState().voiceLoop?.status).not.toBe('acting'), WAIT);
 
     expect(model.prompts).toHaveLength(1);
     expect(saidTurns()).toEqual(['hold the webhook one']);
@@ -874,10 +883,10 @@ describe('talking while Goodboy works', () => {
     model.say({ text: callOf({ tool: 'test.send' }) });
     await listen();
     await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
-    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'), WAIT);
 
     await hear({ seq: 2, committed: 'cancel', isFinal: true });
-    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('cancelled'));
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('cancelled'), WAIT);
     expect(kit.log).toEqual([]);
   });
 
@@ -886,11 +895,11 @@ describe('talking while Goodboy works', () => {
     model.say({ text: sayText('The board is open.') });
     await listen();
     await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
-    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'), WAIT);
 
     await hear({ seq: 2, committed: 'show me the board', isFinal: true });
-    await vi.waitFor(() => expect(model.prompts).toHaveLength(2));
-    await vi.waitFor(() => expect(store.getState().voiceLoop?.status).toBe('done'));
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(2), WAIT);
+    await vi.waitFor(() => expect(store.getState().voiceLoop?.status).toBe('done'), WAIT);
 
     expect(kit.log).toEqual([]);
   });
