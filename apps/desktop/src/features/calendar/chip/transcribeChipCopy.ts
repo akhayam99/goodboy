@@ -26,7 +26,7 @@ export const TRANSCRIBE_CHIP_COPY = {
   writingLine: 'Saving the transcript',
   leftTitle: 'You left the call',
   leftLine: 'Paused.',
-  leftEndsLead: 'Paused. Ends in',
+  leftEndsLead: 'Stops in',
   micUnheardTitle: "Your mic isn't heard",
   micUnheardLine: 'Only the call is written',
   callUnheardTitle: "The call isn't heard",

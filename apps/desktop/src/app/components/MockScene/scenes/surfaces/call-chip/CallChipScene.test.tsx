@@ -85,7 +85,7 @@ describe('the call chip scenes', () => {
     cleanup();
 
     draw('call-chip-left');
-    screen.getByText('Paused. Ends in 4:12');
+    screen.getByText('Stops in 4:12');
     cleanup();
 
     draw('call-chip-ending');

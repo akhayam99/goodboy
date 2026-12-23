@@ -78,7 +78,7 @@ second source.
 | Waiting, saving      | on the pill: `Waiting for the call`, `Saving the transcript`                     | Stop transcript                |
 | Running, paused      | on the pill: the time                                                            | Pause, Resume, Stop transcript |
 | Stop pressed         | on the pill: the time                                                            | Stop transcript, Keep going    |
-| You left             | You left the call, then `Paused. Ends in 4:12`                                   | Keep going, Stop transcript    |
+| You left             | You left the call, then `Stops in 4:12`                                          | Keep going, Stop transcript    |
 | One side not heard   | Your mic isn't heard, then `Only the call is written`, and the reverse           | Open System Settings           |
 | About to end         | `Ending in 0:30`, then why: `The meeting is over`                                | Keep going, Stop transcript    |
 | Saved                | Transcript saved, then the meeting and its minutes                               | Open meeting                   |

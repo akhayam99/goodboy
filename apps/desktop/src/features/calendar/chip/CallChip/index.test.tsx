@@ -396,7 +396,7 @@ describe('CallChip, the cards during a transcript', () => {
     });
 
     screen.getByText('You left the call');
-    screen.getByText('Paused. Ends in 4:12');
+    screen.getByText('Stops in 4:12');
     expect(labels()).toEqual(['Keep going', 'Stop transcript', 'Hide']);
     fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
     expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'keep-going', meetingKey: KEY } });
