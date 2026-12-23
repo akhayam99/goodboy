@@ -122,6 +122,7 @@ export const recordLaunchOf = ({ ports }: Params): AnyVoiceCommand =>
         const goal = found.spec.goalSeed.trim();
         return launchNewSession({
           state,
+          getState: env.getState,
           ports,
           workspaceId: found.indexed.workspaceId,
           projectId: found.project?.id ?? null,

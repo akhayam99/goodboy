@@ -12,13 +12,14 @@ vi.mock('../../../shared/lib/db', async () =>
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
+  DEFAULT_WORKFLOW_RULES,
   type IsoDateTime,
   type SessionId,
   type Workflow,
   type WorkflowId,
   type WorkspaceId,
 } from '@goodboy/types';
-import { aProject, aSession, anAgent } from '@goodboy/types/testing';
+import { aProject, aSession, anAgent, EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -429,6 +430,32 @@ describe('session.start', () => {
       WORKSPACE,
     ]);
     expect(createSession.mock.calls[1]?.[0].goal).toBe('controllare le firme');
+  });
+
+  it('starts with the limit of the workspace even when its rules load only while the session is made', async () => {
+    const createSession = vi.fn<CreateSession>(async () => {
+      store.setState((state) => ({
+        workspaceOverrides: {
+          ...state.workspaceOverrides,
+          [WORKSPACE]: {
+            ...EMPTY_OVERRIDES,
+            workflowRules: { ...DEFAULT_WORKFLOW_RULES, spendLimitUsd: 5 },
+          },
+        },
+      }));
+      return { session: other };
+    });
+    store.setState({ createSession, workspaceOverrides: {} });
+    const ports = startPorts();
+    await runStart({ ports, goal: 'fix retries' });
+
+    await store
+      .getState()
+      .confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
+
+    expect(ports.launch).toHaveBeenCalledWith(
+      expect.objectContaining({ limit: { usd: 5, source: 'default' } }),
+    );
   });
 
   it('a cancel creates nothing', async () => {

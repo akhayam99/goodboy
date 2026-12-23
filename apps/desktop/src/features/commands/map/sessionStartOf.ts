@@ -128,6 +128,7 @@ export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =
         }
         return launchNewSession({
           state,
+          getState: env.getState,
           ports,
           workspaceId: place.workspaceId,
           projectId: place.project?.id ?? null,

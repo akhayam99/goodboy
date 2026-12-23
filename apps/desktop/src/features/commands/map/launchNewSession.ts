@@ -11,6 +11,7 @@ export type LaunchPorts = Pick<StartPorts, 'launch' | 'discard'>;
 
 type Params = {
   readonly state: AppStore;
+  readonly getState: () => AppStore;
   readonly ports: LaunchPorts;
   readonly workspaceId: WorkspaceId;
   readonly projectId: ProjectId | null;
@@ -22,6 +23,7 @@ type Params = {
 
 export const launchNewSession = async ({
   state,
+  getState,
   ports,
   workspaceId,
   projectId,
@@ -30,7 +32,6 @@ export const launchNewSession = async ({
   preset,
   externalTask,
 }: Params): Promise<StepOutcome> => {
-  const defaultUsd = startLimitUsdOf({ state, workspaceId });
   const created: { sessionId: SessionId | null } = { sessionId: null };
   try {
     const { session } = await state.createSession({
@@ -42,6 +43,7 @@ export const launchNewSession = async ({
       ...(externalTask === null ? {} : { externalTasks: [externalTask] }),
     });
     created.sessionId = session.id;
+    const defaultUsd = startLimitUsdOf({ state: getState(), workspaceId });
     await ports.launch({
       sessionId: session.id,
       mode: ACCESS_MODE.askFirst,
