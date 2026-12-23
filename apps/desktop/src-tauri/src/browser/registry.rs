@@ -730,7 +730,7 @@ impl BrowserRegistry {
         self.update(id, |facts| facts.title = title.to_string())
     }
 
-    #[cfg(any(target_os = "macos", test))]
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub(crate) fn mark_passkey_blocked(&self, id: &str) -> Option<TabFacts> {
         let mut tabs = lock_or_recover(&self.tabs);
         let Some(tab) = tabs.by_id.get_mut(id) else {
@@ -741,7 +741,7 @@ impl BrowserRegistry {
         Some(tab.facts.clone())
     }
 
-    #[cfg(any(target_os = "macos", test))]
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub(crate) fn set_passkey_ask(&self, id: &str, ask: Option<PasskeyAsk>) -> Option<TabFacts> {
         self.update(id, |facts| facts.passkey_ask = ask)
     }
