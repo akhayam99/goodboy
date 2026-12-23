@@ -803,7 +803,7 @@ mod tests {
         assert!(matches!(bench.create(&options).answer, Answer::Created(_)));
         let stored = bench.store.list().unwrap()[0].user_name.clone();
         assert_eq!(stored.chars().count(), 64);
-        assert!(stored.starts_with("dana[31m x"), "{stored}");
+        assert!(stored.starts_with("dana[31m x"));
         let mut options = create_options("mara");
         options["userName"] = Value::from(" \u{7}\t ");
         assert!(matches!(bench.create(&options).answer, Answer::Created(_)));
