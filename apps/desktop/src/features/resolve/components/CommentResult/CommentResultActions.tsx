@@ -1,12 +1,12 @@
 import { Button } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { useAppStore } from '../../../../store';
 import type { FixRunActionTarget } from '../../../actions/types';
 import type { CommentRowResultKind } from '../../commentRowResultOf';
-import { OUTCOME_ACTION, applyFixesLabel } from '../../commentOutcomeCopy';
+import { COMMENT_RESULT_COPY, OUTCOME_ACTION, applyFixesLabel } from '../../commentOutcomeCopy';
 import { useResolveItemDraft } from '../../hooks/useResolveItemDraft';
 import { postOutcomeReply } from '../../postOutcomeReply';
-import { useOutcomeRun } from '../FixCommentsDrawer/useOutcomeRun';
 import { RowFixDiffLink } from '../ReviewFlow/RowFixDiffLink';
 import { ThreadOverflowMenu } from '../ReviewFlow/ThreadOverflowMenu';
 import type { CommentRow } from '../ReviewFlow/useCommentRow';
@@ -34,12 +34,19 @@ export const CommentResultActions = ({
   onShowInDiff,
 }: Props) => {
   const openDrawer = useAppStore((s) => s.openDrawer);
-  const { isBusy, error, run } = useOutcomeRun();
+  const pending = usePendingAction({ sessionId });
   const { item, thread } = entry.row;
   const { threadId } = entry;
   const draft = useResolveItemDraft({ sessionId, threadId, proposal: entry.row.proposal });
   const isNote = thread.originKind === 'diff_comment';
   const agentId = entry.row.attempt?.agentId ?? null;
+  const closeKey = `comment.close:${threadId}`;
+  const postKey = `comment.post:${threadId}`;
+  const resolveKey = `comment.resolve:${threadId}`;
+  const isBusy =
+    pending.pendingKeys.has(closeKey) ||
+    pending.pendingKeys.has(postKey) ||
+    pending.pendingKeys.has(resolveKey);
   const reply = (
     <Button
       variant="ghost"
@@ -51,13 +58,6 @@ export const CommentResultActions = ({
       {OUTCOME_ACTION.reply}
     </Button>
   );
-  const failure =
-    error === null ? null : (
-      <p role="alert" className="basis-full text-meta text-danger">
-        {error}
-      </p>
-    );
-
   if (kind === 'fixReady' || kind === 'notApplied') {
     return (
       <div className="flex min-w-0 flex-wrap items-center gap-tight">
@@ -139,14 +139,17 @@ export const CommentResultActions = ({
         <Button
           variant="ghost"
           size="sm"
-          isBusy={isBusy}
+          isBusy={pending.pendingKeys.has(closeKey)}
           onClick={() =>
-            void run(() => useAppStore.getState().closeResolvedNote({ sessionId, threadId }))
+            void pending.run({
+              key: closeKey,
+              failureTitle: COMMENT_RESULT_COPY.closeFailed,
+              task: () => useAppStore.getState().closeResolvedNote({ sessionId, threadId }),
+            })
           }
         >
           {OUTCOME_ACTION.closeNote}
         </Button>
-        {failure}
       </div>
     );
   }
@@ -165,9 +168,15 @@ export const CommentResultActions = ({
       <Button
         variant="secondary"
         size="sm"
-        isBusy={isBusy}
-        disabled={draft.reply.trim() === ''}
-        onClick={() => void run(post)}
+        isBusy={pending.pendingKeys.has(postKey)}
+        disabled={draft.reply.trim() === '' || pending.pendingKeys.has(resolveKey)}
+        onClick={() =>
+          void pending.run({
+            key: postKey,
+            failureTitle: COMMENT_RESULT_COPY.postFailed,
+            task: post,
+          })
+        }
       >
         {OUTCOME_ACTION.postReply}
       </Button>
@@ -175,14 +184,18 @@ export const CommentResultActions = ({
       <Button
         variant="ghost"
         size="sm"
-        disabled={isBusy}
+        isBusy={pending.pendingKeys.has(resolveKey)}
+        disabled={pending.pendingKeys.has(postKey)}
         onClick={() =>
-          void run(() => useAppStore.getState().resolveWithoutReply({ sessionId, itemId: item.id }))
+          void pending.run({
+            key: resolveKey,
+            failureTitle: COMMENT_RESULT_COPY.resolveFailed,
+            task: () => useAppStore.getState().resolveWithoutReply({ sessionId, itemId: item.id }),
+          })
         }
       >
         {OUTCOME_ACTION.resolveWithoutReply}
       </Button>
-      {failure}
     </div>
   );
 };

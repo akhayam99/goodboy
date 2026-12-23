@@ -1,12 +1,11 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { Lock, Trash2 } from '@goodboy/ui/icons';
+import { Trash2 } from '@goodboy/ui/icons';
 import {
   Button,
   Chip,
   ConfirmPopover,
   FOCUS_RING,
   cn,
-  formatError,
   ICON_SIZE,
   OptionalTooltip,
   ToneBar,
@@ -20,16 +19,17 @@ import { CommentComposer } from './CommentComposer';
 import { CommentBody } from '../../../../shared/components/CommentBody';
 import { ThreadReplies } from '../../../../shared/components/ThreadReplies';
 import { repliesLabel } from '../../../../shared/utils/repliesLabel';
+import { ThreadEditComposer } from './ThreadEditComposer';
 import { ThreadFixVerb } from './ThreadFixVerb';
 import { ThreadKindChip } from './ThreadKindChip';
+import { ThreadMetaLine } from './ThreadMetaLine';
 import { ThreadOutdatedChip } from './ThreadOutdatedChip';
 import { ThreadWho } from './ThreadWho';
 import { ThreadVisitHold } from './threadVisitHold';
-import { ThreadCommentResult } from '../../../resolve/components/CommentResult/ThreadCommentResult';
+import { ThreadCommentResult } from '../../../resolve/ThreadCommentResult';
 import { kindLabelOf } from './threadKind';
 import { useHostThreadVerbs } from '../../hooks/useHostThreadVerbs';
 import { useNow } from '../../../../shared/hooks/useNow';
-import { isReportedError } from '../../../../store/slices/notifications/reportedError';
 
 type Props = {
   readonly thread: DiffThread;
@@ -48,8 +48,6 @@ const excerpt = (body: string): string => {
 export const CommentThread = ({ thread, comments }: Props) => {
   const now = useNow(30_000);
   const [editing, setEditing] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [editError, setEditError] = useState<string | null>(null);
   const lockReason = thread.lockReason ?? null;
   const isLocked = lockReason !== null;
   const replyCount = thread.replies?.length ?? 0;
@@ -125,28 +123,10 @@ export const CommentThread = ({ thread, comments }: Props) => {
 
   if (editing && comments.onEdit) {
     return (
-      <CommentComposer
-        label="Edit comment"
-        submitLabel="Save"
-        initialBody={thread.body}
-        isBusy={isSaving}
-        error={editError}
-        onSubmit={({ body }) => {
-          setIsSaving(true);
-          setEditError(null);
-          void Promise.resolve(comments.onEdit?.(thread.id, body))
-            .then(() => setEditing(false))
-            .catch((caught: unknown) => {
-              if (!isReportedError(caught)) {
-                setEditError(formatError(caught));
-              }
-            })
-            .finally(() => setIsSaving(false));
-        }}
-        onCancel={() => {
-          setEditError(null);
-          setEditing(false);
-        }}
+      <ThreadEditComposer
+        thread={thread}
+        onEdit={comments.onEdit}
+        onDone={() => setEditing(false)}
       />
     );
   }
@@ -260,20 +240,7 @@ export const CommentThread = ({ thread, comments }: Props) => {
           {verbs.error}
         </p>
       ) : null}
-      {isLocked || (thread.meta ?? null) !== null ? (
-        <div className="flex min-w-0 items-center gap-1 text-meta text-faint-foreground">
-          {isLocked ? (
-            <>
-              <Lock size={ICON_SIZE.row} aria-hidden className="shrink-0" />
-              <span className="shrink-0">{lockReason}</span>
-            </>
-          ) : null}
-          {isLocked && (thread.meta ?? null) !== null ? <span aria-hidden>·</span> : null}
-          {(thread.meta ?? null) !== null ? (
-            <span className="min-w-0 truncate">{thread.meta}</span>
-          ) : null}
-        </div>
-      ) : null}
+      <ThreadMetaLine thread={thread} />
       {hasResult && thread.fixTarget !== undefined ? (
         <ThreadCommentResult
           sessionId={thread.fixTarget.sessionId}

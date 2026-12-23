@@ -1,9 +1,8 @@
 import type { SessionId } from '@goodboy/types';
 import { CommentBody } from '../../../../shared/components/CommentBody';
-import { PromptField } from '../../../../shared/components/PromptField';
-import { OUTCOME_ACTION } from '../../commentOutcomeCopy';
 import { useResolveItemDraft } from '../../hooks/useResolveItemDraft';
 import type { ReviewEntry } from '../ReviewFlow/useReviewEntries';
+import { ReplyDraftField } from './ReplyDraftField';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -18,16 +17,7 @@ export const CommentResultAnswer = ({ sessionId, entry, isEditable }: Props) => 
     proposal: entry.row.proposal,
   });
   if (isEditable) {
-    return (
-      <PromptField
-        kind="document"
-        label={OUTCOME_ACTION.reply}
-        value={draft.reply}
-        minRows={2}
-        maxRows={6}
-        onChange={draft.setReply}
-      />
-    );
+    return <ReplyDraftField value={draft.reply} onChange={draft.setReply} />;
   }
   const answer = entry.row.thread.replyDraft ?? '';
   if (answer.trim() === '') {

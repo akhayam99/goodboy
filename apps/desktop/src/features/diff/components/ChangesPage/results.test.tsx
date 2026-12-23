@@ -196,8 +196,8 @@ describe('the results of comments on Changes', () => {
     mount({ files: [FILE] });
 
     const block = screen.getByRole('region', { name: 'No longer in this diff' });
-    expect(within(block).getByText(GONE)).toBeDefined();
-    expect(within(block).getByText('Comment gone-1')).toBeDefined();
+    within(block).getByText(GONE);
+    within(block).getByText('Comment gone-1');
     fireEvent.click(screen.getByRole('button', { name: '1 fix ready' }));
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-thread-id')).toBe('gone-1'),
@@ -209,7 +209,7 @@ describe('the results of comments on Changes', () => {
     mount({ files: [] });
 
     const block = screen.getByRole('region', { name: 'No longer in this diff' });
-    expect(within(block).getByText('Comment gone-1')).toBeDefined();
+    within(block).getByText('Comment gone-1');
   });
 
   it('does not call a file gone while a single commit is on screen', () => {

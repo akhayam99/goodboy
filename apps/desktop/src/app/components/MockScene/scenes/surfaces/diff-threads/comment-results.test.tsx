@@ -106,7 +106,7 @@ describe('the comment result scenes on the diff', () => {
     fireEvent.click(line);
 
     const block = await result();
-    expect(within(block).getByText('amountMinor')).toBeDefined();
+    within(block).getByText('amountMinor');
     expect(block.textContent).not.toContain('const amountMinor = event.amount;');
     within(block).getByRole('button', { name: 'Show in diff' });
   });

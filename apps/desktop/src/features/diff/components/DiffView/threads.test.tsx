@@ -2,14 +2,15 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { FileDiff, SessionId } from '@goodboy/types';
+import type { FileDiff } from '@goodboy/types';
+import { nextSessionId } from '@goodboy/types/testing';
 import { CommentThread } from './CommentThread';
 import type { ReactElement } from 'react';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import { DiffView } from '.';
 import type { DiffComments, DiffThread } from './types';
 
-vi.mock('../../../resolve/components/CommentResult/ThreadCommentResult', () => ({
+vi.mock('../../../resolve/ThreadCommentResult', () => ({
   ThreadCommentResult: () => <div>result block</div>,
 }));
 
@@ -362,8 +363,8 @@ describe('a note in Files', () => {
 
     const card = screen.getByRole('article', { name: /^Comment from You/ });
     expect(card.getAttribute('data-thread-state')).toBe('resolved');
-    expect(within(card).getByText('Keep the note out of the row')).toBeDefined();
-    expect(within(card).getByText('Applied')).toBeDefined();
+    within(card).getByText('Keep the note out of the row');
+    within(card).getByText('Applied');
   });
 
   it('shows a comment closed before this visit as one line that opens its result again', () => {
@@ -373,7 +374,7 @@ describe('a note in Files', () => {
       statusLabel: 'Applied',
       canEdit: false,
       hasResult: true,
-      fixTarget: { sessionId: 'session-1' as SessionId, threadId: 'note:note-1' },
+      fixTarget: { sessionId: nextSessionId(), threadId: 'note:note-1' },
     };
     render(<CommentThread thread={closed} comments={commentsWith([closed])} />);
 
@@ -383,8 +384,8 @@ describe('a note in Files', () => {
     line.focus();
     fireEvent.click(line);
 
-    expect(screen.getByText('result block')).toBeDefined();
-    expect(screen.getByText('Keep the note out of the row')).toBeDefined();
+    screen.getByText('result block');
+    screen.getByText('Keep the note out of the row');
   });
 
   it('draws no empty state chip on an open note of yours', () => {

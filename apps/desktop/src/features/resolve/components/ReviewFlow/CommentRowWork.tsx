@@ -6,7 +6,7 @@ import { ITEM_WORK_WORDS } from '../../../live-state/itemWork/itemWorkWords';
 import type { CommentRowResult } from '../../commentRowResultOf';
 import type { CommentWork } from '../../commentWorkOf';
 import type { CommentTarget } from '../CommentResult/CommentResultChange';
-import { ThreadCommentResult } from '../CommentResult/ThreadCommentResult';
+import { ThreadCommentResult } from '../../ThreadCommentResult';
 import { RowFixDiffLink } from './RowFixDiffLink';
 import { CommentWorkLine, type StopWorkParams } from './CommentWorkLine';
 import type { ReviewEntry } from './useReviewEntries';

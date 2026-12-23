@@ -21,7 +21,6 @@
   "apps/desktop/src/features/resolve/components/FixCommentsDrawer/BatchActions.tsx": 1,
   "apps/desktop/src/features/resolve/components/FixCommentsDrawer/OutcomeFailed.tsx": 1,
   "apps/desktop/src/features/resolve/components/FixCommentsDrawer/OutcomeFixed.tsx": 1,
-  "apps/desktop/src/features/resolve/components/FixCommentsDrawer/OutcomeFixProposed.tsx": 1,
   "apps/desktop/src/features/resolve/components/FixCommentsDrawer/OutcomeQuestion.tsx": 1,
   "apps/desktop/src/features/resolve/components/FixCommentsDrawer/OutcomeReply.tsx": 1,
   "apps/desktop/src/features/resolve/components/ReviewFlow/NoteThreadActions.tsx": 1,

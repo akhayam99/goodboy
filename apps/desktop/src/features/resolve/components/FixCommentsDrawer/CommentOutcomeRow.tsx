@@ -5,7 +5,7 @@ import type { CommentOutcome } from '../../commentOutcome';
 import { OUTCOME_ACTION } from '../../commentOutcomeCopy';
 import { RESOLVE_COMMENT_UNAVAILABLE } from '../../resolveQueueCopy';
 import { firstSentence } from '../ReviewFlow/firstSentence';
-import type { ReviewEntry } from '../ReviewFlow/useReviewEntries';
+import { useReviewEntries, type ReviewEntry } from '../ReviewFlow/useReviewEntries';
 import { CommentOutcomeChip } from '../CommentOutcomeChip';
 import { CommentResult } from '../CommentResult';
 import { isNoteEntry } from './commentFilter';
@@ -17,14 +17,15 @@ import { OutcomeReply } from './OutcomeReply';
 type Props = {
   readonly sessionId: SessionId;
   readonly entry: ReviewEntry;
-  readonly entries: ReadonlyArray<ReviewEntry>;
   readonly outcome: CommentOutcome;
   readonly routing: AgentKindRouting;
   readonly isHeaderShown: boolean;
   readonly onStarted: () => void;
 };
 
-type BodyProps = Omit<Props, 'isHeaderShown'>;
+type BodyProps = Omit<Props, 'isHeaderShown'> & {
+  readonly entries: ReadonlyArray<ReviewEntry>;
+};
 
 const bodyOf = ({ sessionId, entry, entries, outcome, routing, onStarted }: BodyProps) => {
   const isNote = isNoteEntry({ entry });
@@ -79,12 +80,12 @@ const bodyOf = ({ sessionId, entry, entries, outcome, routing, onStarted }: Body
 export const CommentOutcomeRow = ({
   sessionId,
   entry,
-  entries,
   outcome,
   routing,
   isHeaderShown,
   onStarted,
 }: Props) => {
+  const { entries } = useReviewEntries({ sessionId, scope: 'all' });
   const note = entry.row.reviewerNote;
   const body = note === null ? null : inlineMarkdownText({ text: note.body });
   const title = body === null ? RESOLVE_COMMENT_UNAVAILABLE : firstSentence({ text: body });

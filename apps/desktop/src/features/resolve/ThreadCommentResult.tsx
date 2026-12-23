@@ -1,8 +1,8 @@
 import type { SessionId } from '@goodboy/types';
-import type { ChangedLine } from '../../firstChangedLineOf';
-import { useReviewEntries } from '../ReviewFlow/useReviewEntries';
-import { CommentResult } from '.';
-import type { CommentTarget } from './CommentResultChange';
+import type { ChangedLine } from './firstChangedLineOf';
+import { useReviewEntries } from './components/ReviewFlow/useReviewEntries';
+import { CommentResult } from './components/CommentResult';
+import type { CommentTarget } from './components/CommentResult/CommentResultChange';
 
 type Props = {
   readonly sessionId: SessionId;

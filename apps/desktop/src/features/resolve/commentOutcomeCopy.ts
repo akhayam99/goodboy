@@ -25,7 +25,6 @@ export const OUTCOME_TONE: Readonly<Record<CommentOutcomeKind, Tone>> = {
 };
 
 export const OUTCOME_ACTION = {
-  applyFix: RESOLVE_VOCAB.applyFix,
   discard: 'Discard',
   postReply: 'Post reply',
   closeNote: 'Close comment',
@@ -61,6 +60,9 @@ export const COMMENT_RESULT_COPY = {
   alsoFixes: 'Also fixes:',
   replyAfterFix: 'Apply or discard this fix before you reply',
   noReply: 'This comment has no agent to reply to. Start a new fix',
+  closeFailed: "Couldn't close the comment",
+  postFailed: "Couldn't post the reply",
+  resolveFailed: "Couldn't resolve the comment",
 } as const;
 
 type ShaParams = {

@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type {
   DiffComment,
-  IsoDateTime,
   ResolveQueueItemWithThread,
   ResolveStage,
   ResolveThreadState,
 } from '@goodboy/types';
-import { buildItem, buildThread } from '../../../app/components/MockScene/scenes/resolveSeed';
+import { TEST_NOW } from '@goodboy/types/testing';
+import {
+  SESSION_ID,
+  buildItem,
+  buildThread,
+} from '../../../app/components/MockScene/scenes/resolveSeed';
 import { noteThreadId } from '../../resolve/notes/noteThread';
 import { noteFixesOf } from './noteFixes';
 
@@ -23,11 +27,11 @@ type SeedParams = {
 
 const noteOf = ({ isClosed = false }: Pick<SeedParams, 'isClosed'>): DiffComment => ({
   id: NOTE_ID,
-  sessionId: 'session-harborline' as DiffComment['sessionId'],
+  sessionId: SESSION_ID,
   filePath: 'ledger-core/src/ledgerClient.ts',
   body: 'Why is this retry here? Move it to the client.',
   status: isClosed ? 'resolved' : 'open',
-  createdAt: '2026-10-10T09:00:00.000Z' as IsoDateTime,
+  createdAt: TEST_NOW,
   anchor: { side: 'new', lineNumber: 12 },
   authorKind: 'user',
 });

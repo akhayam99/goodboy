@@ -1,10 +1,10 @@
 import { Button } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
-import { PromptField } from '../../../../shared/components/PromptField';
 import { useAppStore } from '../../../../store';
 import { OUTCOME_ACTION } from '../../commentOutcomeCopy';
 import { postOutcomeReply } from '../../postOutcomeReply';
 import { useResolveItemDraft } from '../../hooks/useResolveItemDraft';
+import { ReplyDraftField } from '../CommentResult/ReplyDraftField';
 import type { ReviewEntry } from '../ReviewFlow/useReviewEntries';
 import { useOutcomeRun } from './useOutcomeRun';
 
@@ -38,15 +38,7 @@ export const OutcomeReply = ({ sessionId, entry, reply }: Props) => {
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <PromptField
-        kind="document"
-        label={OUTCOME_ACTION.reply}
-        value={draft.reply}
-        minRows={2}
-        maxRows={6}
-        disabled={isBusy}
-        onChange={draft.setReply}
-      />
+      <ReplyDraftField value={draft.reply} isDisabled={isBusy} onChange={draft.setReply} />
       <div className="flex items-center gap-2">
         <Button
           size="sm"

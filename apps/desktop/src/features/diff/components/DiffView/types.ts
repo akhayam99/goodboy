@@ -87,6 +87,7 @@ export type DiffComments = {
   readonly onReply?: (id: string, body: string) => Promise<void>;
   readonly onResolve?: (id: string) => Promise<void>;
   readonly onOpenInComments?: (id: string) => void;
+  readonly allPaths?: ReadonlyArray<string> | null;
   readonly onGoToComment?: (target: DiffThreadTarget) => void;
   readonly onShowInDiff?: (place: DiffPlace) => void;
 };

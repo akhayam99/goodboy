@@ -1,4 +1,4 @@
-import { FOCUS_RING, cn, inlineMarkdownText } from '@goodboy/ui';
+import { Button, inlineMarkdownText } from '@goodboy/ui';
 import type { FileDiff } from '@goodboy/types';
 import {
   PARTIAL_ACCEPTANCE,
@@ -28,7 +28,7 @@ type TitleParams = {
   readonly member: SharedCandidateMember;
 };
 
-const titleOf = ({ member }: TitleParams): string =>
+const alsoFixedTitle = ({ member }: TitleParams): string =>
   member.title === null
     ? RESOLVE_COMMENT_UNAVAILABLE
     : firstSentence({ text: inlineMarkdownText({ text: member.title }) });
@@ -61,18 +61,18 @@ export const CommentResultChange = ({
             <li key={member.threadId} className="flex min-w-0 list-none items-baseline gap-1">
               <span className="shrink-0">{COMMENT_RESULT_COPY.alsoFixes}</span>
               {onGoToComment === undefined ? (
-                <span className="min-w-0 truncate text-foreground">{titleOf({ member })}</span>
+                <span className="min-w-0 truncate text-foreground">
+                  {alsoFixedTitle({ member })}
+                </span>
               ) : (
-                <button
-                  type="button"
+                <Button
+                  variant="quiet"
+                  size="xs"
+                  className="min-w-0"
                   onClick={() => onGoToComment({ threadId: member.threadId })}
-                  className={cn(
-                    'min-w-0 truncate rounded-sm text-left text-foreground underline-offset-2 hover:underline',
-                    FOCUS_RING,
-                  )}
                 >
-                  {titleOf({ member })}
-                </button>
+                  <span className="min-w-0 truncate">{alsoFixedTitle({ member })}</span>
+                </Button>
               )}
             </li>
           ))}

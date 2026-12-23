@@ -20,7 +20,8 @@ type OrderParams = {
 
 const fileOrderOf = ({ thread, order }: OrderParams): number => order.get(thread.filePath) ?? -1;
 
-const lineOf = ({ thread }: Pick<OrderParams, 'thread'>): number => thread.anchor?.lineNumber ?? 0;
+const anchorLineOf = ({ thread }: Pick<OrderParams, 'thread'>): number =>
+  thread.anchor?.lineNumber ?? 0;
 
 export const diffResultsOf = ({ threads, paths, isWholeDiff }: Params): DiffResults => {
   const order = new Map(paths.map((path, index) => [path, index] as const));
@@ -31,11 +32,12 @@ export const diffResultsOf = ({ threads, paths, isWholeDiff }: Params): DiffResu
         (thread.waiting ?? null) !== null &&
         (isWholeDiff || order.has(thread.filePath)),
     )
-    .sort(
-      (left, right) =>
-        fileOrderOf({ thread: left, order }) - fileOrderOf({ thread: right, order }) ||
-        lineOf({ thread: left }) - lineOf({ thread: right }),
-    );
+    .sort((left, right) => {
+      const byFile = fileOrderOf({ thread: left, order }) - fileOrderOf({ thread: right, order });
+      return byFile === 0
+        ? anchorLineOf({ thread: left }) - anchorLineOf({ thread: right })
+        : byFile;
+    });
   const fixes = waiting.filter((thread) => thread.waiting === 'fix').length;
   const answers = waiting.length - fixes;
   const label = [

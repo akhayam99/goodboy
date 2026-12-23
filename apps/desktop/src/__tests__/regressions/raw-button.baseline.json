@@ -82,7 +82,7 @@
   "apps/desktop/src/features/resolve/components/ReviewFlow/AnswersPanel/AnswerCard.tsx": 1,
   "apps/desktop/src/features/resolve/components/ReviewFlow/FailedRun.tsx": 1,
   "apps/desktop/src/features/resolve/components/ReviewFlow/PushBanner.tsx": 1,
-  "apps/desktop/src/features/resolve/components/ReviewFlow/ReviewComment.tsx": 2,
+  "apps/desktop/src/features/resolve/components/ReviewFlow/ReviewComment.tsx": 1,
   "apps/desktop/src/features/resolve/components/ReviewFlow/ReviewListRow.tsx": 1,
   "apps/desktop/src/features/scripts/components/RunningScriptRow.tsx": 1,
   "apps/desktop/src/features/scripts/components/ScriptRunDrawer/ScriptCommandDisclosure.tsx": 1,

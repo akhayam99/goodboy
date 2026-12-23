@@ -23,7 +23,7 @@ import { MOUNT_TARGET } from '../../../../app/components/MockScene/scenes/resolv
 import { NOTE_IDS } from '../../../../app/components/MockScene/scenes/resolveNotesSeed';
 import { seedNotesScene } from '../../../../app/components/MockScene/scenes/testing/notesSeed';
 import { noteThreadId } from '../../notes/noteThread';
-import { ThreadCommentResult } from './ThreadCommentResult';
+import { ThreadCommentResult } from '../../ThreadCommentResult';
 
 type StoreState = ReturnType<StoryStore['getState']>;
 
@@ -149,13 +149,16 @@ describe('CommentResult', () => {
   it('shows the answer, the whole change and Apply for a ready fix', async () => {
     patchThread({ key: 'ready', patch: { replyDraft: ANSWER, commitShas: ['e37b92c05a1f'] } });
     seedCandidate({ keys: ['ready'], state: 'ready' });
-    const acceptReviewComments = vi.fn(async () => ({ accepted: [], failures: [] }));
-    stub({ acceptReviewComments } as unknown as Partial<StoreState>);
+    const acceptReviewComments = vi.fn<StoreState['acceptReviewComments']>(async () => ({
+      acceptedCount: 1,
+      failures: [],
+    }));
+    stub({ acceptReviewComments });
     mount({ key: 'ready' });
 
     expect(within(block()).getByText('amountMinor').tagName).toBe('STRONG');
     await waitFor(() => expect(block().textContent).toContain('const amountMinor = 2;'));
-    expect(within(block()).getByRole('button', { name: 'Discard' })).toBeTruthy();
+    within(block()).getByRole('button', { name: 'Discard' });
     fireEvent.click(within(block()).getByRole('button', { name: 'Apply' }));
     await waitFor(() =>
       expect(acceptReviewComments).toHaveBeenCalledWith({
@@ -192,7 +195,7 @@ describe('CommentResult', () => {
     const onGoToComment = vi.fn();
     mount({ key: 'ready', onGoToComment });
 
-    expect(within(block()).getByRole('button', { name: 'Apply 2 fixes' })).toBeTruthy();
+    within(block()).getByRole('button', { name: 'Apply 2 fixes' });
     expect(block().textContent).toContain('Also fixes:');
     fireEvent.click(within(block()).getByRole('button', { name: /Cap the backoff/ }));
     expect(onGoToComment).toHaveBeenCalledWith({ threadId: threadOf({ key: 'open' }) });
@@ -203,11 +206,11 @@ describe('CommentResult', () => {
       key: 'ready',
       patch: { state: 'answered', disposition: 'no_change', replyDraft: ANSWER, commitShas: null },
     });
-    const closeResolvedNote = vi.fn(async () => undefined);
+    const closeResolvedNote = vi.fn<StoreState['closeResolvedNote']>(async () => undefined);
     stub({ closeResolvedNote });
     mount({ key: 'ready' });
 
-    expect(within(block()).getByText('amountMinor')).toBeTruthy();
+    within(block()).getByText('amountMinor');
     expect(within(block()).queryByRole('button', { name: /Apply/ })).toBeNull();
     expect(block().textContent).not.toMatch(/Fix ready|Won't fix/);
     fireEvent.click(within(block()).getByRole('button', { name: 'Close comment' }));
@@ -224,13 +227,11 @@ describe('CommentResult', () => {
       key: 'ready',
       patch: { state: 'answered', disposition: 'no_change', replyDraft: ANSWER, commitShas: null },
     });
-    const continueResolveThreads = vi.fn(async () => {
+    const continueResolveThreads = vi.fn<StoreState['continueResolveThreads']>(async () => {
       throw new Error('offline');
     });
-    stub({
-      continueResolveThreads,
-      reportError: vi.fn(async () => undefined),
-    } as unknown as Partial<StoreState>);
+    const reportError = vi.fn<StoreState['reportError']>(async () => undefined);
+    stub({ continueResolveThreads, reportError });
     mount({ key: 'ready' });
 
     fireEvent.click(within(block()).getByRole('button', { name: 'Reply' }));
@@ -244,9 +245,10 @@ describe('CommentResult', () => {
         hint: 'Keep the old name in the log line',
       }),
     );
-    expect(
-      (within(block()).getByRole('textbox', { name: 'Your reply' }) as HTMLTextAreaElement).value,
-    ).toBe('Keep the old name in the log line');
+    const kept = within(block()).getByRole('textbox', { name: 'Your reply' });
+    expect(kept instanceof HTMLTextAreaElement && kept.value).toBe(
+      'Keep the old name in the log line',
+    );
   });
 
   it('keeps the answer and folds the change once the fix is applied', async () => {
@@ -258,7 +260,7 @@ describe('CommentResult', () => {
     const onShowInDiff = vi.fn();
     mount({ key: 'done', onShowInDiff });
 
-    expect(within(block()).getByText('amountMinor')).toBeTruthy();
+    within(block()).getByText('amountMinor');
     await waitFor(() => expect(block().textContent).toContain(APPLY_WEBHOOK_PATH));
     expect(block().textContent).not.toContain('const amountMinor = 2;');
     expect(within(block()).queryByRole('button', { name: /^Apply/ })).toBeNull();
@@ -270,7 +272,7 @@ describe('CommentResult', () => {
     mount({ key: 'failed' });
 
     expect(block().textContent).toContain('No reason was recorded');
-    expect(within(block()).getByRole('button', { name: 'Retry' })).toBeTruthy();
-    expect(within(block()).getByRole('button', { name: 'Reply' })).toBeTruthy();
+    within(block()).getByRole('button', { name: 'Retry' });
+    within(block()).getByRole('button', { name: 'Reply' });
   });
 });
