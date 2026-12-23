@@ -14,7 +14,7 @@ onto its own paragraph.
 
 ## Goodboy v0.66.2
 
-This release makes talking to Goodboy a conversation: one click on the microphone, then you speak and it answers in one chat.
+This release makes talking to Goodboy a conversation in one chat, and turns the window of your calls into a small pill you can move and close.
 
 ### New
 
@@ -36,11 +36,20 @@ The conversation now lives in one place, the Goodboy chat in the dock, with the 
 
 Messages are plainer: your words on the right, the answer on the left, and rows you can click to open a session, a task or a pull request. The language, source and workspace tags are gone. The chat also says when the speech model is ready, and a failed download has a button to try again.
 
+#### A small pill for your calls
+<!-- gb area=app pr=2924 -->
+
+While a call is transcribed, Goodboy shows a pill with the time, pause and stop over your other apps. Drag it from anywhere, or close it and the transcript goes on. A click beside its buttons no longer brings Goodboy to the front. It grows into a one line card only when you have something to decide.
+
+**Transcribe call** starts with one click, and it is there from the last minute before a meeting even when Goodboy can't hear the call. The first time, Goodboy shows a message to send to the others. After that, the message is one click away for a minute once the call is heard.
+
 ### Fixed
 
 - Fixed cards under Next that sometimes showed no sign of work after a click. <!-- gb area=app pr=2923 -->
 - Fixed keyboard clicks and music being written down as words. <!-- gb area=app pr=2923 -->
 - Fixed the reason of a failed step being cut off in the chat. <!-- gb area=app pr=2923 -->
+- Fixed calls in Dia and Safari that Goodboy never noticed. <!-- gb area=app pr=2924 -->
+- Fixed meeting reports that failed with the suggested model. <!-- gb area=app pr=2924 -->
 
 ## Goodboy v0.66.1
 

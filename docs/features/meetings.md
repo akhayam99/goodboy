@@ -31,7 +31,7 @@ A status row sits under the title of the drawer and in the head of the page. It 
 - While stopping, it shows a dot until the text is saved.
 - Once the text is saved, the row goes and the Report offers **Write report**.
 
-Nothing starts by itself. Capture starts only when you press **Start transcribing**, and the call chip then asks you to tell the others first. While another meeting is transcribed, Start stays off. **Copy meeting**, **Merge into another meeting** and **Delete transcript** sit in the ⋯ menu in the head of the meeting, between Open the page and Close. The call chip mirrors the same controls while Goodboy is not in front. The event drawer and the line above the calendar keep **Join call** and offer **Start transcribing** while the meeting is on.
+Nothing starts by itself. Capture starts only when you press **Start transcribing**. The first time ever, the call chip then shows the message for the others before it starts. While another meeting is transcribed, Start stays off. **Copy meeting**, **Merge into another meeting** and **Delete transcript** sit in the ⋯ menu in the head of the meeting, between Open the page and Close. The call chip mirrors the same controls while Goodboy is not in front. The event drawer and the line above the calendar keep **Join call** and offer **Start transcribing** while the meeting is on.
 
 ### Notes
 

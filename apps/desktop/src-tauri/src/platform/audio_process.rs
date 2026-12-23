@@ -1,10 +1,14 @@
+use std::collections::HashSet;
 use std::ffi::{c_char, c_void, CStr};
 use std::mem::size_of;
 use std::ptr;
+use std::sync::Mutex;
 
 use objc2::msg_send;
 use objc2::rc::{autoreleasepool, Retained};
 use objc2::runtime::AnyObject;
+
+use super::process_owner::{Owner, OwnerMemo, OwnerSource, SystemOwners};
 
 const fn code(tag: &[u8; 4]) -> u32 {
     u32::from_be_bytes(*tag)
@@ -78,6 +82,7 @@ impl Running {
 pub(crate) struct AudioProcess {
     pub(crate) pid: i32,
     pub(crate) bundle_id: Option<String>,
+    pub(crate) owner_bundle_id: Option<String>,
     pub(crate) input: Running,
     pub(crate) output: Running,
 }
@@ -100,10 +105,20 @@ pub(crate) trait ProcessSource {
     fn is_running_output(&self, object: u32) -> Option<bool>;
 }
 
-pub(crate) fn read_processes(source: &dyn ProcessSource, own_pid: i32) -> Reading {
+pub(crate) fn read_processes(
+    source: &dyn ProcessSource,
+    owners: &dyn OwnerSource,
+    memo: &mut OwnerMemo,
+    own_pid: i32,
+    is_known: &dyn Fn(&str) -> bool,
+) -> Reading {
+    let is_kept = |owner: &Owner| {
+        owner.pid == Some(own_pid) || owner.bundle_id.as_deref().is_some_and(is_known)
+    };
     let Some(objects) = source.process_objects() else {
         return Reading::Unknown;
     };
+    let mut live = HashSet::new();
     let processes = objects
         .into_iter()
         .filter_map(|object| {
@@ -111,14 +126,33 @@ pub(crate) fn read_processes(source: &dyn ProcessSource, own_pid: i32) -> Readin
             if pid == own_pid {
                 return None;
             }
+            live.insert(pid);
+            let bundle_id = source.bundle_id(object).filter(|id| !id.is_empty());
+            let input = Running::of(source.is_running_input(object));
+            let output = Running::of(source.is_running_output(object));
+            let owner = memo.owner_of(
+                owners,
+                pid,
+                bundle_id.as_deref(),
+                input.is_yes() || output.is_yes(),
+                &is_kept,
+            );
+            if owner
+                .as_ref()
+                .is_some_and(|owner| owner.pid == Some(own_pid))
+            {
+                return None;
+            }
             Some(AudioProcess {
                 pid,
-                bundle_id: source.bundle_id(object).filter(|id| !id.is_empty()),
-                input: Running::of(source.is_running_input(object)),
-                output: Running::of(source.is_running_output(object)),
+                bundle_id,
+                owner_bundle_id: owner.and_then(|owner| owner.bundle_id),
+                input,
+                output,
             })
         })
         .collect();
+    memo.keep_only(&live);
     Reading::Known(processes)
 }
 
@@ -214,8 +248,19 @@ impl ProcessSource for CoreAudioSource {
     }
 }
 
-pub(crate) fn read_now() -> Reading {
-    read_processes(&CoreAudioSource, std::process::id() as i32)
+static OWNERS: Mutex<Option<OwnerMemo>> = Mutex::new(None);
+
+pub(crate) fn read_now(is_known: &dyn Fn(&str) -> bool) -> Reading {
+    let mut memo = OWNERS
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    read_processes(
+        &CoreAudioSource,
+        &SystemOwners,
+        memo.get_or_insert_with(OwnerMemo::default),
+        std::process::id() as i32,
+        is_known,
+    )
 }
 
 #[cfg(test)]
@@ -255,6 +300,36 @@ mod tests {
         }
     }
 
+    #[derive(Default)]
+    struct FakeOwners {
+        owners: HashMap<i32, i32>,
+        bundles: HashMap<i32, String>,
+    }
+
+    impl OwnerSource for FakeOwners {
+        fn owner_pid(&self, pid: i32) -> Option<i32> {
+            self.owners.get(&pid).copied()
+        }
+
+        fn bundle_id_of(&self, pid: i32) -> Option<String> {
+            self.bundles.get(&pid).cloned()
+        }
+    }
+
+    fn read(source: &FakeSource, own_pid: i32) -> Reading {
+        read_processes(
+            source,
+            &FakeOwners::default(),
+            &mut OwnerMemo::default(),
+            own_pid,
+            &is_known,
+        )
+    }
+
+    fn is_known(bundle_id: &str) -> bool {
+        bundle_id == "com.acme.browser"
+    }
+
     fn call_source() -> FakeSource {
         FakeSource {
             objects: Some(vec![10, 11]),
@@ -270,19 +345,21 @@ mod tests {
 
     #[test]
     fn it_parses_every_process_with_its_flags() {
-        let reading = read_processes(&call_source(), 1);
+        let reading = read(&call_source(), 1);
         assert_eq!(
             reading,
             Reading::Known(vec![
                 AudioProcess {
                     pid: 4101,
                     bundle_id: Some("com.acme.callapp".to_string()),
+                    owner_bundle_id: None,
                     input: Running::Yes,
                     output: Running::Yes,
                 },
                 AudioProcess {
                     pid: 4102,
                     bundle_id: Some("com.acme.player".to_string()),
+                    owner_bundle_id: None,
                     input: Running::No,
                     output: Running::Yes,
                 },
@@ -292,7 +369,7 @@ mod tests {
 
     #[test]
     fn it_skips_its_own_process() {
-        let Reading::Known(processes) = read_processes(&call_source(), 4101) else {
+        let Reading::Known(processes) = read(&call_source(), 4101) else {
             panic!("expected a known reading");
         };
         assert_eq!(processes.len(), 1);
@@ -304,7 +381,7 @@ mod tests {
         let mut source = call_source();
         source.bundles.remove(&10);
         source.bundles.insert(11, String::new());
-        let Reading::Known(processes) = read_processes(&source, 1) else {
+        let Reading::Known(processes) = read(&source, 1) else {
             panic!("expected a known reading");
         };
         assert_eq!(processes[0].bundle_id, None);
@@ -317,7 +394,7 @@ mod tests {
         let mut source = call_source();
         source.inputs.remove(&10);
         source.outputs.remove(&10);
-        let Reading::Known(processes) = read_processes(&source, 1) else {
+        let Reading::Known(processes) = read(&source, 1) else {
             panic!("expected a known reading");
         };
         assert_eq!(processes[0].input, Running::Unknown);
@@ -329,7 +406,7 @@ mod tests {
     fn it_skips_a_process_whose_pid_it_cannot_read() {
         let mut source = call_source();
         source.pids.remove(&10);
-        let Reading::Known(processes) = read_processes(&source, 1) else {
+        let Reading::Known(processes) = read(&source, 1) else {
             panic!("expected a known reading");
         };
         assert_eq!(processes.len(), 1);
@@ -339,7 +416,7 @@ mod tests {
     #[test]
     fn it_reads_unknown_when_the_list_cannot_be_read() {
         let source = FakeSource::default();
-        assert_eq!(read_processes(&source, 1), Reading::Unknown);
+        assert_eq!(read(&source, 1), Reading::Unknown);
     }
 
     #[test]
@@ -348,7 +425,65 @@ mod tests {
             objects: Some(Vec::new()),
             ..FakeSource::default()
         };
-        assert_eq!(read_processes(&source, 1), Reading::Known(Vec::new()));
+        assert_eq!(read(&source, 1), Reading::Known(Vec::new()));
+    }
+
+    #[test]
+    fn it_names_every_owner_and_remembers_only_the_ones_it_knows() {
+        let owners = FakeOwners {
+            owners: HashMap::from([(4101, 4000), (4102, 4102)]),
+            bundles: HashMap::from([
+                (4000, "com.acme.browser".to_string()),
+                (4102, "com.acme.player".to_string()),
+            ]),
+        };
+        let mut memo = OwnerMemo::default();
+        let Reading::Known(processes) =
+            read_processes(&call_source(), &owners, &mut memo, 1, &is_known)
+        else {
+            panic!("expected a known reading");
+        };
+        assert_eq!(
+            processes[0].owner_bundle_id.as_deref(),
+            Some("com.acme.browser")
+        );
+        assert_eq!(
+            processes[1].owner_bundle_id.as_deref(),
+            Some("com.acme.player")
+        );
+        assert_eq!(memo.len(), 1);
+    }
+
+    #[test]
+    fn it_skips_a_process_owned_by_this_app() {
+        let owners = FakeOwners {
+            owners: HashMap::from([(4101, 77)]),
+            bundles: HashMap::new(),
+        };
+        let mut memo = OwnerMemo::default();
+        let Reading::Known(processes) =
+            read_processes(&call_source(), &owners, &mut memo, 77, &is_known)
+        else {
+            panic!("expected a known reading");
+        };
+        assert_eq!(processes.len(), 1);
+        assert_eq!(processes[0].pid, 4102);
+        assert_eq!(memo.len(), 1);
+    }
+
+    #[test]
+    fn it_forgets_the_owner_of_a_process_that_left_the_list() {
+        let owners = FakeOwners {
+            owners: HashMap::from([(4101, 4000)]),
+            bundles: HashMap::from([(4000, "com.acme.browser".to_string())]),
+        };
+        let mut memo = OwnerMemo::default();
+        let mut source = call_source();
+        read_processes(&source, &owners, &mut memo, 1, &is_known);
+        assert_eq!(memo.len(), 1);
+        source.objects = Some(vec![11]);
+        read_processes(&source, &owners, &mut memo, 1, &is_known);
+        assert_eq!(memo.len(), 0);
     }
 
     #[test]
@@ -362,7 +497,7 @@ mod tests {
 
     #[test]
     fn it_reads_this_mac_without_panicking() {
-        match read_now() {
+        match read_now(&is_known) {
             Reading::Unknown => {}
             Reading::Known(processes) => {
                 let own = std::process::id() as i32;

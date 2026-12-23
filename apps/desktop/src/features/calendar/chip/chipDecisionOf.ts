@@ -1,7 +1,6 @@
-import { autoStopLineOf } from './autoStopLineOf';
 import type { TranscribeView } from './callChipTranscribeTypes';
 import type { ChipDecision, ChipView } from './callChipTypes';
-import { endHintLineOf } from './endHintLineOf';
+import { isEndingOf } from './isEndingOf';
 
 type Params = {
   readonly view: ChipView;
@@ -24,14 +23,11 @@ const transcribingDecisionOf = ({ view, now }: TranscribingParams): ChipDecision
     const leftAt = callEnd?.reason === 'left' ? callEnd.warnAt : 0;
     return { key: `left:${meetingKey}:${leftAt}`, canClose: true };
   }
-  if (autoStopLineOf({ callEnd, now }) !== null && callEnd !== null) {
+  if (callEnd !== null && isEndingOf({ callEnd, now })) {
     return { key: `cut:${meetingKey}:${callEnd.stopAt}`, canClose: false };
   }
   if (FAULT_PHASES.has(phase)) {
     return { key: `error:${meetingKey}:${phase}`, canClose: true };
-  }
-  if (endHintLineOf({ callEnd, now }) !== null && callEnd?.hintAt !== undefined) {
-    return { key: `ended:${meetingKey}:${callEnd.stopAt}`, canClose: true };
   }
   return null;
 };
@@ -43,6 +39,9 @@ export const chipDecisionOf = ({ view, now }: Params): ChipDecision | null => {
   if (view.kind === 'model') {
     return { key: 'model', canClose: false };
   }
+  if (view.kind === 'fault') {
+    return { key: `fault:${view.title}:${view.reason}`, canClose: true };
+  }
   if (view.kind === 'notice') {
     return { key: `notice:${view.meetingKey}`, canClose: false };
   }
@@ -50,13 +49,10 @@ export const chipDecisionOf = ({ view, now }: Params): ChipDecision | null => {
     return { key: `saved:${view.meetingKey}`, canClose: true };
   }
   if (view.kind === 'offered') {
-    return { key: `offered:${view.app}:${view.startedAt}`, canClose: true };
+    return { key: `offered:${view.title}:${view.start}`, canClose: true };
   }
   if (view.kind === 'soon' || view.kind === 'countdown') {
     return { key: `${view.kind}:${view.start}`, canClose: true, isReminder: true };
   }
-  if (view.kind === 'check-link') {
-    return { key: `check-link:${view.title}`, canClose: true, isReminder: true };
-  }
-  return null;
+  return { key: `check-link:${view.title}`, canClose: true, isReminder: true };
 };

@@ -1,5 +1,6 @@
 import type { ActiveOffer } from './callOfferStore';
 import type { ChipCall } from './callChipTypes';
+import { isAdHocMeetingOf } from './isAdHocMeetingOf';
 
 export const BROWSER_SILENCE_MS = 30 * 60_000;
 
@@ -12,7 +13,10 @@ type Params = {
 
 export const silencedUntilOf = ({ active, call, at, silencedUntil }: Params): number => {
   const isFalseBrowserOffer =
-    active !== null && active.callId === call.id && active.kind === 'browser' && call.link === null;
+    active !== null &&
+    active.callId === call.id &&
+    active.kind === 'browser' &&
+    isAdHocMeetingOf({ meeting: call.key });
   if (!isFalseBrowserOffer) {
     return silencedUntil;
   }

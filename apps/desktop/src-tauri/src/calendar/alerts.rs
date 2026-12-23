@@ -1,11 +1,11 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
 pub(crate) const FIVE_MINUTES_MS: i64 = 5 * 60_000;
 pub(crate) const ONE_MINUTE_MS: i64 = 60_000;
-const STARTED_FOR_MS: i64 = 10 * 60_000;
+const STARTED_FOR_MS: i64 = 5 * 60_000;
 const ENDED_FOR_MS: i64 = 30 * 60_000;
 const FIRED_KEPT_MS: i64 = 6 * 60 * 60_000;
 const MAX_ARMED: usize = 200;
@@ -25,7 +25,6 @@ pub(crate) struct ArmedCall {
 pub(crate) enum Moment {
     FiveMinutes,
     OneMinute,
-    Snoozed,
     Ended,
 }
 
@@ -41,7 +40,6 @@ pub(crate) struct CallAlert {
 #[derive(Debug, Default)]
 pub(crate) struct AlertBook {
     calls: Vec<ArmedCall>,
-    snoozes: HashMap<String, i64>,
     fired: HashSet<(String, Moment, i64)>,
 }
 
@@ -89,25 +87,7 @@ impl AlertBook {
             .filter(|call| seen.insert(call.event_id.clone()))
             .take(MAX_ARMED)
             .collect();
-        let armed: HashSet<&str> = self
-            .calls
-            .iter()
-            .map(|call| call.event_id.as_str())
-            .collect();
-        self.snoozes.retain(|id, _| armed.contains(id.as_str()));
         self.calls.len()
-    }
-
-    pub(crate) fn snooze(&mut self, event_id: &str, at: i64) -> bool {
-        if !self.calls.iter().any(|call| call.event_id == event_id) {
-            return false;
-        }
-        self.snoozes.insert(event_id.to_string(), at);
-        true
-    }
-
-    fn call(&self, event_id: &str) -> Option<&ArmedCall> {
-        self.calls.iter().find(|call| call.event_id == event_id)
     }
 
     pub(crate) fn due(&mut self, now: i64) -> Vec<CallAlert> {
@@ -127,25 +107,6 @@ impl AlertBook {
                 }
             }
         }
-        let ready: Vec<(String, i64)> = self
-            .snoozes
-            .iter()
-            .filter(|(_, at)| **at <= now)
-            .map(|(id, at)| (id.clone(), *at))
-            .collect();
-        for (event_id, at) in ready {
-            self.snoozes.remove(&event_id);
-            let Some(call) = self.call(&event_id) else {
-                continue;
-            };
-            if now >= call.end {
-                continue;
-            }
-            let alert = alert_of(call, Moment::Snoozed);
-            if self.fired.insert((event_id, Moment::Snoozed, at)) {
-                alerts.push(alert);
-            }
-        }
         alerts
     }
 
@@ -154,10 +115,7 @@ impl AlertBook {
             .calls
             .iter()
             .flat_map(|call| windows_of(call).map(|window| window.from));
-        windows
-            .chain(self.snoozes.values().copied())
-            .filter(|at| *at > now)
-            .min()
+        windows.filter(|at| *at > now).min()
     }
 }
 
@@ -267,35 +225,6 @@ mod tests {
     }
 
     #[test]
-    fn a_snooze_fires_once_at_its_time() {
-        let mut book = book_with(vec![call("northwind-sync")]);
-        book.due(START - ONE_MINUTE_MS);
-        assert!(book.snooze("northwind-sync", START + 4 * ONE_MINUTE_MS));
-        assert!(book.due(START + 3 * ONE_MINUTE_MS).is_empty());
-        let fired = book.due(START + 4 * ONE_MINUTE_MS);
-        assert_eq!(moments(&fired), vec![Moment::Snoozed]);
-        assert_eq!(fired[0].event_id, "northwind-sync");
-        assert!(book.due(START + 5 * ONE_MINUTE_MS).is_empty());
-    }
-
-    #[test]
-    fn a_snooze_that_wakes_after_the_end_stays_quiet() {
-        let mut book = book_with(vec![call("northwind-sync")]);
-        book.snooze("northwind-sync", START + 2 * ONE_MINUTE_MS);
-        let fired = book.due(START + HOUR);
-        assert!(!moments(&fired).contains(&Moment::Snoozed));
-    }
-
-    #[test]
-    fn a_snooze_needs_an_armed_call() {
-        let mut book = book_with(vec![call("northwind-sync")]);
-        assert!(!book.snooze("acme-review", START));
-        book.snooze("northwind-sync", START);
-        book.arm(vec![call("acme-review")]);
-        assert!(!moments(&book.due(START)).contains(&Moment::Snoozed));
-    }
-
-    #[test]
     fn arming_drops_duplicates_and_meetings_that_end_before_they_start() {
         let mut broken = call("ledger-core-review");
         broken.end = broken.start;
@@ -315,13 +244,12 @@ mod tests {
     }
 
     #[test]
-    fn the_next_wake_is_the_nearest_window_or_snooze() {
-        let mut book = book_with(vec![call("northwind-sync")]);
+    fn the_next_wake_is_the_nearest_window() {
+        let book = book_with(vec![call("northwind-sync")]);
         assert_eq!(book.next_at(START - HOUR), Some(START - FIVE_MINUTES_MS));
-        book.snooze("northwind-sync", START - 3 * ONE_MINUTE_MS);
         assert_eq!(
             book.next_at(START - 4 * ONE_MINUTE_MS),
-            Some(START - 3 * ONE_MINUTE_MS)
+            Some(START - ONE_MINUTE_MS)
         );
     }
 

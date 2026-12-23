@@ -1,13 +1,12 @@
-import { callChipViewOf } from './callChipViewOf';
+import { linkHostOf } from '../linkHostOf';
 import type { CallNotice } from './callNoticeTypes';
-import { chipLinesOf } from './chipLinesOf';
+import { chipTimeOf } from './chipTimeOf';
 
 export type CalendarNoticeLines = Readonly<{
   key: string;
   at: number;
   title: string;
   message: string;
-  context: string;
   canJoin: boolean;
   isLinkCheck: boolean;
 }>;
@@ -19,32 +18,14 @@ type Params = {
 
 export const calendarNoticeOf = ({ notice, now }: Params): CalendarNoticeLines => {
   const { call, phase } = notice;
-  const view = callChipViewOf({
-    state: { kind: phase, call },
-    waiting: [],
-    heldCount: 0,
-    canTranscribe: false,
-    transcribe: null,
-  });
-  const lines = view === null ? null : chipLinesOf({ view, now });
-  const base = { key: `meeting:${call.id}`, at: call.start, canJoin: call.link !== null };
-  if (lines === null) {
-    return { ...base, title: call.title, message: '', context: '', isLinkCheck: false };
-  }
-  if (phase === 'countdown') {
-    return {
-      ...base,
-      title: lines.title,
-      message: lines.clock ?? '',
-      context: lines.sub,
-      isLinkCheck: false,
-    };
-  }
+  const isLinkCheck = phase === 'check-link' && call.link !== null;
+  const host = call.link === null ? '' : (linkHostOf({ link: call.link }) ?? call.link);
   return {
-    ...base,
-    title: lines.title,
-    message: lines.sub,
-    context: '',
-    isLinkCheck: phase === 'check-link',
+    key: `meeting:${call.id}`,
+    at: call.start,
+    title: call.title,
+    message: isLinkCheck ? host : chipTimeOf({ time: { kind: 'start', start: call.start }, now }),
+    canJoin: call.link !== null,
+    isLinkCheck,
   };
 };

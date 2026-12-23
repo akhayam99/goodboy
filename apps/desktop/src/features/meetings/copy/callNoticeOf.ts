@@ -3,4 +3,4 @@ type Params = {
 };
 
 export const callNoticeOf = ({ providerLabel }: Params): string =>
-  `Heads up: I am transcribing this call on my laptop for my own notes. I am not keeping the audio, and the text stays on my machine unless I choose to send it to ${providerLabel}, my coding agent's provider, for a summary or an answer. If you would rather I did not, tell me and I will stop and delete it.`;
+  `Heads up: I'm transcribing this call for my own notes. It keeps the text, not the audio, and I may send the text to ${providerLabel} for a summary. Tell me and I'll stop.`;

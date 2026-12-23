@@ -3,7 +3,6 @@ import type { MeetingRecorderSnapshot } from '@goodboy/types';
 import { callNoticeOf } from '../../meetings/copy/callNoticeOf';
 import type { ModelStatus } from '../../../shared/speechModel/transcribeTypes';
 import type { TranscribeIntent } from './callChipTranscribeStore';
-import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
 import { transcribePhaseOf } from './transcribePhaseOf';
 import { transcribeViewOf } from './transcribeViewOf';
 
@@ -46,19 +45,24 @@ type ViewParams = {
   readonly snapshot?: MeetingRecorderSnapshot | null;
   readonly model?: ModelStatus | null;
   readonly intent?: TranscribeIntent;
+  readonly canRetryStart?: boolean;
 };
 
-const viewOf = ({ snapshot = null, model = null, intent = NONE }: ViewParams) =>
+const viewOf = ({
+  snapshot = null,
+  model = null,
+  intent = NONE,
+  canRetryStart = true,
+}: ViewParams) =>
   transcribeViewOf({
     snapshot,
     receivedAt: 5_000,
-    title: 'Harborline weekly sync',
     model,
     intent,
     providerLabel: 'Claude',
     callEnd: null,
-    note: null,
-    canReturn: true,
+    heardAtMs: 0,
+    canRetryStart,
   });
 
 describe('transcribePhaseOf', () => {
@@ -84,10 +88,9 @@ describe('transcribeViewOf', () => {
     expect(viewOf({ snapshot: snapshotOf({ state: 'idle', meetingKey: null }) })).toBeNull();
   });
 
-  it('asks to tell the others while the recorder waits for the notice, with the copy deck line', () => {
+  it('shows the message while the recorder waits for the first start, with the copy deck text', () => {
     expect(viewOf({ snapshot: snapshotOf({ state: 'consenting' }) })).toEqual({
       kind: 'notice',
-      title: 'Harborline weekly sync',
       meetingKey: 'harborline-sync',
       noticeText: callNoticeOf({ providerLabel: 'Claude' }),
     });
@@ -101,71 +104,29 @@ describe('transcribeViewOf', () => {
       meetingKey: 'harborline-sync',
       elapsedMs: 724_000,
       runningSince: 5_000,
+      noticeText: callNoticeOf({ providerLabel: 'Claude' }),
     });
   });
 
-  it('carries the pause cause, the kept time and the note, and drops the paused line when I left', () => {
-    const note = { kind: 'rejoined' as const, until: 9_000 };
-    const mine = transcribeViewOf({
-      snapshot: snapshotOf({ state: 'paused', pauseCause: 'me', keepGoingUntil: 7_000 }),
-      receivedAt: 5_000,
-      title: 'Harborline weekly sync',
-      model: null,
-      intent: NONE,
-      providerLabel: 'Claude',
-      callEnd: null,
-      note,
-      canReturn: true,
-    });
-    expect(mine).toMatchObject({
-      pauseCause: 'me',
-      keepGoingUntil: 7_000,
-      note,
-      line: TRANSCRIBE_CHIP_COPY.pausedLine,
-    });
+  it('carries the pause cause, so a pause of mine and a call I left read differently', () => {
+    const mine = viewOf({ snapshot: snapshotOf({ state: 'paused', pauseCause: 'me' }) });
+    expect(mine).toMatchObject({ phase: 'paused', pauseCause: 'me' });
     const left = viewOf({ snapshot: snapshotOf({ state: 'paused', pauseCause: 'left' }) });
-    expect(left).toMatchObject({ phase: 'paused', pauseCause: 'left', line: null });
-  });
-
-  it('keeps the mic line for a paused mic on every phase that still holds a recording', () => {
-    const lineOf = (overrides: Partial<MeetingRecorderSnapshot>) =>
-      viewOf({ snapshot: snapshotOf({ isMicPaused: true, ...overrides }) });
-    expect(lineOf({})).toMatchObject({
-      micLine: "I'm not writing your mic. I'm still transcribing the call.",
-    });
-    expect(lineOf({ hasHeardCall: false })).toMatchObject({ phase: 'waiting' });
-    expect(lineOf({ system: 'denied' })).toMatchObject({
-      phase: 'mic-only',
-      micLine: "I'm not writing anything. Your mic is paused and I can't hear the call.",
-    });
-    expect(lineOf({ mic: 'unavailable' })).toMatchObject({
-      phase: 'call-only',
-      micLine: "I'm not writing your mic. I'm still transcribing the call.",
-    });
-    expect(lineOf({ state: 'paused' })).toMatchObject({
-      phase: 'paused',
-      micLine: "I'm keeping your mic off. It stays off when I start again.",
-    });
-    expect(lineOf({ state: 'stopping' })).toMatchObject({ phase: 'writing', micLine: null });
-    expect(lineOf({ state: 'failed' })).toMatchObject({ phase: 'failed', micLine: null });
-    expect(viewOf({ snapshot: snapshotOf({ system: 'denied' }) })).toMatchObject({
-      micLine: null,
-    });
+    expect(left).toMatchObject({ phase: 'paused', pauseCause: 'left' });
   });
 
   it('drops the end clock once Stop was pressed, so the end question is not asked twice', () => {
-    const callEnd = { reason: 'over' as const, hintAt: 1_000, warnAt: 9_000, stopAt: 10_000 };
+    const callEnd = { reason: 'over' as const, warnAt: 9_000, stopAt: 10_000 };
     const withEnd = (snapshot: MeetingRecorderSnapshot) =>
       transcribeViewOf({
         snapshot,
         receivedAt: 5_000,
-        title: 'Harborline weekly sync',
         model: null,
         intent: NONE,
         providerLabel: 'Claude',
+        heardAtMs: 0,
+        canRetryStart: true,
         callEnd,
-        note: null,
-        canReturn: true,
       });
     expect(withEnd(snapshotOf({}))).toMatchObject({ phase: 'live', callEnd });
     expect(withEnd(snapshotOf({ state: 'stopping' }))).toMatchObject({
@@ -185,7 +146,7 @@ describe('transcribeViewOf', () => {
     });
   });
 
-  it('says what macOS needs when one channel is silent, from the recorder notice when it has one', () => {
+  it('names the macOS pane when one channel is silent, from the recorder notice when it has one', () => {
     expect(viewOf({ snapshot: snapshotOf({ system: 'denied' }) })).toMatchObject({
       phase: 'mic-only',
       pane: 'screenRecording',
@@ -197,7 +158,7 @@ describe('transcribeViewOf', () => {
           notice: { kind: 'permission-denied', message: 'Microphone is off.', pane: 'microphone' },
         }),
       }),
-    ).toMatchObject({ phase: 'call-only', line: 'Microphone is off.', pane: 'microphone' });
+    ).toMatchObject({ phase: 'call-only', pane: 'microphone' });
   });
 
   it('shows the reason a capture could not start', () => {
@@ -208,7 +169,7 @@ describe('transcribeViewOf', () => {
           failure: { kind: 'device-lost', message: 'The microphone went away.', pane: null },
         }),
       }),
-    ).toMatchObject({ phase: 'failed', line: 'The microphone went away.' });
+    ).toMatchObject({ phase: 'failed', reason: 'The microphone went away.' });
   });
 
   it('shows the download with its percent until the model is ready', () => {
@@ -217,21 +178,59 @@ describe('transcribeViewOf', () => {
       meetingKey: 'harborline-sync',
       title: 'Harborline weekly sync',
     };
-    expect(viewOf({ intent, model: modelOf({}) })).toMatchObject({
-      kind: 'model',
-      percent: 37,
-      action: 'cancel',
-      actionLabel: 'Cancel download',
-    });
-    expect(viewOf({ intent, model: modelOf({ state: 'verifying' }) })).toMatchObject({
+    expect(viewOf({ intent, model: modelOf({}) })).toEqual({ kind: 'model', percent: 37 });
+    expect(viewOf({ intent, model: modelOf({ state: 'verifying' }) })).toEqual({
       kind: 'model',
       percent: null,
-      action: null,
     });
+    expect(viewOf({ intent, model: modelOf({ state: 'ready' }) })).toBeNull();
+  });
+
+  it('turns a failed download into the same failure card, with its own retry', () => {
+    const intent: TranscribeIntent = {
+      kind: 'model',
+      meetingKey: 'harborline-sync',
+      title: 'Harborline weekly sync',
+    };
     expect(
       viewOf({ intent, model: modelOf({ state: 'failed', failure: 'network' }) }),
-    ).toMatchObject({ kind: 'model', action: 'retry' });
-    expect(viewOf({ intent, model: modelOf({ state: 'ready' }) })).toBeNull();
+    ).toMatchObject({
+      kind: 'fault',
+      title: "Couldn't start transcribing",
+      retry: 'model-retry',
+    });
+  });
+
+  it('shows a failure that started on the chip over everything else', () => {
+    const intent: TranscribeIntent = {
+      kind: 'fault',
+      title: "Couldn't do that",
+      reason: 'ledger-core is locked',
+      retry: null,
+      call: null,
+    };
+    expect(viewOf({ intent, snapshot: snapshotOf({}) })).toEqual({
+      kind: 'fault',
+      title: "Couldn't do that",
+      reason: 'ledger-core is locked',
+      retry: null,
+    });
+  });
+
+  it('offers Retry on a failed start only while that call is still on', () => {
+    const intent: TranscribeIntent = {
+      kind: 'fault',
+      title: "Couldn't start transcribing",
+      reason: 'capture unavailable',
+      retry: 'transcribe',
+      call: null,
+    };
+
+    expect(viewOf({ intent })).toMatchObject({ kind: 'fault', retry: 'transcribe' });
+    expect(viewOf({ intent, canRetryStart: false })).toMatchObject({ kind: 'fault', retry: null });
+    expect(viewOf({ intent: { ...intent, retry: 'join' }, canRetryStart: false })).toMatchObject({
+      retry: 'join',
+    });
   });
 
   it('keeps the saved view after a stop until it is closed, and a live capture wins over it', () => {
@@ -240,14 +239,13 @@ describe('transcribeViewOf', () => {
       meetingKey: 'harborline-sync',
       title: 'Harborline weekly sync',
       minutes: 41,
-      isLeft: false,
+      savedAt: 9_000,
     };
     expect(viewOf({ intent })).toEqual({
       kind: 'saved',
       title: 'Harborline weekly sync',
       meetingKey: 'harborline-sync',
       minutes: 41,
-      isLeft: false,
     });
     expect(viewOf({ intent, snapshot: snapshotOf({}) })).toMatchObject({ kind: 'transcribing' });
   });

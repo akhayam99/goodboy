@@ -10,7 +10,7 @@ export const transcribeActionOf = ({ action }: Params): TranscribeAction | null 
     action.kind === 'transcribe' ||
     action.kind === 'model-retry' ||
     action.kind === 'model-cancel' ||
-    action.kind === 'close-saved' ||
+    action.kind === 'close-card' ||
     action.kind === 'recorder' ||
     action.kind === 'left-call' ||
     action.kind === 'back-in-call' ||

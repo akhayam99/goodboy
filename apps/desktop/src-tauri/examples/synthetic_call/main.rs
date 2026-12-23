@@ -8,6 +8,9 @@ mod check;
 #[cfg(target_os = "macos")]
 mod child;
 #[cfg(target_os = "macos")]
+#[path = "../../src/platform/process_owner.rs"]
+mod process_owner;
+#[cfg(target_os = "macos")]
 mod tone;
 
 #[cfg(target_os = "macos")]

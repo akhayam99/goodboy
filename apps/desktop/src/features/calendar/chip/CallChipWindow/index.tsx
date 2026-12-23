@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { cn } from '@goodboy/ui';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { CallChip } from '../CallChip';
-import { callChipCommands } from '../callChipCommands';
+import { callChipCommands, type ChipAnchor } from '../callChipCommands';
 import { callChipEvents } from '../callChipEvents';
 import type { ChipAction, ChipFrame } from '../callChipTypes';
-import { chipExpiryOf } from '../chipExpiryOf';
+import type { ChipFace } from '../chipFaceTypes';
+import { TRANSCRIBE_CHIP_COPY } from '../transcribeChipCopy';
 
 type ActParams = {
   readonly action: ChipAction;
@@ -14,15 +16,29 @@ type FrameParams = {
   readonly incoming: ChipFrame | null;
 };
 
-type Shown = Readonly<{
-  view: ChipFrame['view'];
-  canClose: boolean;
-  shownAt: number;
-}>;
+const NO_ANSWER: ChipFace = {
+  kind: 'card',
+  tone: 'danger',
+  title: { kind: 'text', text: TRANSCRIBE_CHIP_COPY.noAnswerTitle },
+  line: { kind: 'text', text: TRANSCRIBE_CHIP_COPY.noAnswerLine },
+  lineClock: null,
+  isLineWrapped: false,
+  actions: [],
+  close: { kind: 'dismiss' },
+  pill: null,
+};
+
+const shownFaceOf = ({ view, isDecisionClosed }: ChipFrame): ChipFace => {
+  if (isDecisionClosed && view.kind === 'card' && view.pill !== null) {
+    return view.pill;
+  }
+  return view;
+};
 
 export const CallChipWindow = () => {
-  const [shown, setShown] = useState<Shown | null>(null);
+  const [shown, setShown] = useState<ChipFrame | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
+  const [anchor, setAnchor] = useState<ChipAnchor | null>(null);
   const now = useNow(1_000);
   const frame = useRef<HTMLDivElement>(null);
   const fail = useCallback(() => setHasFailed(true), []);
@@ -35,6 +51,7 @@ export const CallChipWindow = () => {
   );
 
   useEffect(() => {
+    document.documentElement.dataset.window = 'call-chip';
     document.getElementById('boot-shell')?.remove();
   }, []);
 
@@ -43,7 +60,7 @@ export const CallChipWindow = () => {
     let stop: () => void = () => undefined;
     const show = ({ incoming }: FrameParams): void => {
       if (isLive && incoming !== null) {
-        setShown({ view: incoming.view, canClose: incoming.canClose, shownAt: Date.now() });
+        setShown(incoming);
       }
     };
     callChipEvents
@@ -60,44 +77,60 @@ export const CallChipWindow = () => {
     };
   }, [fail]);
 
+  const isShown = shown !== null;
   useEffect(() => {
     const node = frame.current;
-    if (node === null || shown === null) {
+    if (node === null || !isShown) {
       return;
     }
+    let isLive = true;
     const observer = new ResizeObserver(() => {
-      callChipCommands.resize({ height: node.getBoundingClientRect().height }).catch(fail);
+      const { width, height } = node.getBoundingClientRect();
+      callChipCommands
+        .resize({ width, height })
+        .then((next) => {
+          if (isLive && next !== null) {
+            setAnchor(next);
+          }
+        })
+        .catch(fail);
     });
     observer.observe(node);
-    return () => observer.disconnect();
-  }, [shown, fail]);
-
-  const expiry = shown === null ? null : chipExpiryOf(shown);
-  const isExpired = expiry !== null && now >= expiry;
-  useEffect(() => {
-    if (isExpired) {
-      act({ action: { kind: 'hide' } });
-    }
-  }, [isExpired, act]);
+    return () => {
+      isLive = false;
+      observer.disconnect();
+    };
+  }, [isShown, fail]);
 
   const close = useCallback((): void => {
-    setHasFailed(false);
+    if (hasFailed) {
+      setHasFailed(false);
+      return;
+    }
     callChipCommands.dismiss().catch(fail);
-  }, [fail]);
+  }, [hasFailed, fail]);
 
   if (shown === null) {
     return null;
   }
   return (
-    <div ref={frame} className="flex w-full min-w-0">
-      <CallChip
-        view={shown.view}
-        now={now}
-        hasFailed={hasFailed}
-        onAct={act}
-        canClose={shown.canClose}
-        onClose={close}
-      />
+    <div
+      data-anchor={`${anchor?.isRight === true ? 'right' : 'left'} ${anchor?.isBottom === true ? 'bottom' : 'top'}`}
+      className={cn(
+        'fixed inset-0 flex',
+        anchor?.isRight === true ? 'justify-end' : 'justify-start',
+        anchor?.isBottom === true ? 'items-end' : 'items-start',
+      )}
+    >
+      <div ref={frame} className="flex w-max shrink-0">
+        <CallChip
+          face={hasFailed ? NO_ANSWER : shownFaceOf(shown)}
+          now={now}
+          canClose={shown.canClose}
+          onAct={act}
+          onClose={close}
+        />
+      </div>
     </div>
   );
 };

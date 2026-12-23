@@ -1,7 +1,7 @@
 {
   "version": "0.66.2",
   "date": "2026-12-23",
-  "summary": "This release makes talking to Goodboy a conversation: one click on the microphone, then you speak and it answers in one chat.",
+  "summary": "This release makes talking to Goodboy a conversation in one chat, and turns the window of your calls into a small pill you can move and close.",
   "new": [
     {
       "title": "A microphone in the top bar",

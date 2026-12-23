@@ -39,9 +39,9 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
 - `keep_going` takes the gate before it reads the state, so a leave that lands at
   the same time never turns it into a refusal.
 - A stop, a failure and a new capture clear the cause and every time.
-- **Pause me** is not a pause. It closes a gate on the `mic` channel and leaves
+- **Mute mic** is not a pause. It closes a gate on the `mic` channel and leaves
   the transcript recording. `set_mic` (the command `meeting_recorder_set_mic`, or
-  the chip ops `pause-me` and `resume-me`) flips `isMicPaused` in the machine and
+  the ops `pause-me` and `resume-me` the meeting bar sends) flips `isMicPaused` in the machine and
   `MicGate` in `capture.rs`. `gated` wraps the sink of every channel start: while
   the gate is closed a `mic` sample buffer is replaced by zeros of the same
   length, so no sample is dropped and both channels keep the same timeline
@@ -166,26 +166,40 @@ starts nothing: capture still starts only from `start` with consent.
   and its tests never see CoreAudio). A panic in a read is caught, logged once,
   and the thread keeps running. A list that cannot be read changes nothing.
   Events go out while the lock is held, so revisions reach the webview in order.
-- **Families, not processes.** `presence/families.rs` maps a bundle id to a call
-  family: Chrome, Edge, Arc, Brave, Firefox, Safari (its helper id is not
-  measured, and `com.apple.WebKit` is never matched, so a Safari call is likely
-  not seen), Zoom, Teams, Slack, Discord,
-  FaceTime and Webex. A bundle id matches when it equals a listed id or starts
-  with it and a dot (`com.google.Chrome.helper`). Nothing matches a bare prefix
-  another app shares: `com.apple.WebKit` would catch Goodboy's own web view. Input
-  and output are merged across every process of a family, because a helper can
-  hold the mic while another plays the sound.
-- **The rule, the same for every app** (`presence/machine.rs`, the only place
-  that holds the numbers). Input and output held together for 8 s: `present`, and
-  a new `episode`. Input and output both idle for 15 s: `gone`, with `goneAtMs`.
-  A `gone` family needs the same 8 s of input and output held to be `present`
-  again, and a rejoin keeps the episode and the start. A `gone` family is
-  forgotten after 10 minutes, so the next call is a new episode. Input alone is
+- **Families, not processes.** `presence/families.rs` maps a process to a call
+  family: Chrome, Edge, Arc, Dia, Brave, Firefox, Safari, Zoom, Teams, Slack,
+  Discord, FaceTime, Webex and the other browsers it lists. `family_of_process`
+  is the one place that decides: it looks up the bundle id of the app that owns
+  the process first, and the process's own id only when the owner is in no
+  family. So the helper Arc and Dia share is named after the browser that owns
+  it, and `com.apple.WebKit.GPU` is a Safari call only when Safari owns it. A
+  bundle id matches without case when it equals a listed id or starts with it
+  and a dot (`com.google.Chrome.helper`). Nothing matches a bare prefix another
+  app shares, so `com.apple.WebKit` alone is never a call. Input and output are
+  merged across every process of a family, because a helper can hold the mic
+  while another plays the sound.
+- **The rule** (`presence/machine.rs`, the only place that holds the numbers,
+  in `rule_of`). A browser needs input and output held together for 8 s to be
+  `present`, with a new `episode`. A call app needs only its input held for
+  8 s, so a person who waits alone in the room is seen: the call apps listed
+  open the mic for a call and little else, and the result is an offer the
+  person can refuse. Input and output both idle for 15 s: `gone`, with
+  `goneAtMs`. A `gone` family needs the same hold to be `present` again, and a
+  rejoin keeps the episode and the start. A `gone` family is forgotten after 10
+  minutes, so the next call is a new episode. In a browser input alone is
   dictation and output alone is a video, so neither starts a call in one
   process. Across the processes of a browser they merge, so dictation in one tab
   and a video in another count as a call: a known false offer for browsers until
-  unit 1 measures it. The webview answers it with the 30 minute **Not now**
-  silence of browser offers (`silencedUntilOf`).
+  unit 1 measures it. The webview answers it with 30 minutes of silence for
+  browser offers after the cross on one (`silencedUntilOf`).
+- **An expected call is seen sooner.** While the reminder of a meeting is on
+  the chip (`soon`, `countdown`, `check-link`, or the offer after Join with no
+  app yet), `useCallExpect` sends
+  `call_presence_expect { apps }` from the main window: an empty list for a
+  browser, plus the call app of the meeting link (`callAppOfLink`). For a
+  browser and for those apps the hold is then 2 s (`EXPECTED_OFFER_AFTER_MS`)
+  and input alone is enough. `apps: null` ends it, and so does turning the
+  watch off. A call with no reminder keeps the 8 s.
   A flag that cannot be read clears its timer. An unreadable list does not move
   the read clock, so after a gap of more than 5 s between two good reads (the Mac
   slept, or the list was unreadable) or a clock that goes back, every timer is
@@ -219,15 +233,17 @@ starts nothing: capture still starts only from `start` with consent.
   (the bound `callEndOf` reads), and its row is unbound (`source_id` null). A call
   heard in the app of an event whose chip shows Join call, or after Join call, goes
   straight to the offer of that event (`detected` replaces those states).
-- **The indicator.** A capture is never unseen. While the main window is the
+- **The indicator.** A capture is shown until the person closes it. While the main window is the
   window in front (visible, not minimized and focused, `is_main_frontmost`) with
   its header on screen (`header_in_front`, reported by `useHeaderPresence` through
   `calendar_chip_header` and forgotten on a page load) the top bar shows it
   (`NowChip`) and the chip window is shown only for a decision. On the
   launcher, the boot screen and the crash screen there is no header, so the chip shows. When the main window is behind another app, minimized or closed, the
-  chip window must be up (`is_chip_wanted`), `calendar_chip_dismiss` refuses, and
-  `alerts_runner.rs` stops the capture after five failed tries to open it
-  (`is_capture_without_indicator`). A focus change of the main window wakes the
+  chip window comes up (`is_chip_wanted`). `calendar_chip_dismiss` closes it
+  until a decision arrives or the capture ends, and the top bar and the macOS
+  microphone mark go on showing the capture. `alerts_runner.rs` stops the
+  capture after five failed tries to open a chip that is due
+  (`is_capture_without_indicator`), never for a chip the person closed. A focus change of the main window wakes the
   tick at once, so the chip shows or hides within moments and never later than two
   seconds.
 - Nothing is stored and nothing leaves the Mac. The read gives an app id and two
@@ -237,7 +253,7 @@ starts nothing: capture still starts only from `start` with consent.
 
 ### Which app holds the mic is measured, not assumed
 
-`platform/audio_process.rs` lists the Core Audio process objects: one per app that has audio, with its pid, bundle id, and whether it runs input and output. It reads on demand and never listens. It needs no permission and no entitlement; the permission in `Info.plist` belongs to the tap. Goodboy's own pid is skipped, so the recording Goodboy makes never counts as a call. A macOS without the selectors, or a read that fails, gives `Reading::Unknown`, never a panic and never an empty list that looks like "no call".
+`platform/audio_process.rs` lists the Core Audio process objects: one per app that has audio, with its pid, bundle id, and whether it runs input and output. It reads on demand and never listens. It needs no permission and no entitlement; the permission in `Info.plist` belongs to the tap. Goodboy's own pid is skipped, and so is every process Goodboy owns (its web view plays through `com.apple.WebKit.GPU`), so the recording Goodboy makes never counts as a call. `platform/process_owner.rs` names the owner: `responsibility_get_pid_responsible_for_pid`, found at run time with `dlsym` and never linked, gives the pid of the app a helper belongs to, and `NSRunningApplication` gives that app's bundle id. When the symbol is missing the owner is unknown and the process's own id decides, as before. `OwnerMemo` asks only for a process with input or output on. It remembers the answer only when the owner is Goodboy itself or a family the presence service names (`read_now` takes that test, so `platform` does not depend on `meeting_recorder`), and asks again every reading for any other process, so nothing about an unknown app is kept between two readings. It forgets a pid that left the list, and asks again when a pid comes back under another bundle id. The call audio tap needs none of this: it is one global tap that leaves out only Goodboy's own process object, so it hears a call in any browser. A macOS without the selectors, or a read that fails, gives `Reading::Unknown`, never a panic and never an empty list that looks like "no call".
 
 The presence service (`meeting_recorder/presence/reader.rs`) calls `read_now` once a second while the watch is on, and `examples/call_probe` calls it too; the example is dev only: `cargo` builds it for `pnpm probe:call` and the bundle never holds it. The example includes the reader file by path. The `#[allow(dead_code)]` on the module in `platform/mod.rs` stays because `Running::is_yes` and `Running::label` are used only by the probe, and the app build never calls them. The tests of `call_probe` and `synthetic_call` run in `cargo test` (`test = true` on their `[[example]]` entries in `Cargo.toml`). Which apps are identified, how each one ends a call and whether each one releases the mic on mute are claims the later units depend on, so they come from a guided probe run and from nothing else. An app that fails a check is not claimed, never guessed.
 

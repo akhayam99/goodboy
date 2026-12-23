@@ -15,7 +15,6 @@ use crate::util::now_ms;
 pub(crate) const ALERT_EVENT: &str = "calendar-alert";
 const MAIN_WINDOW: &str = "main";
 const KEEPALIVE_TICK: Duration = Duration::from_secs(2);
-const KEEPALIVE_HEIGHT: f64 = 120.0;
 const KEEPALIVE_MAX_FAILURES: u32 = 5;
 
 #[derive(Default, Clone)]
@@ -47,10 +46,6 @@ impl CallAlerts {
 
     pub(crate) fn arm(&self, calls: Vec<ArmedCall>) -> usize {
         self.with_book(|book| book.arm(calls))
-    }
-
-    pub(crate) fn snooze(&self, event_id: &str, at: i64) -> bool {
-        self.with_book(|book| book.snooze(event_id, at))
     }
 
     pub(crate) fn wake_chip(&self) {
@@ -100,11 +95,12 @@ fn keep_chip_alive(app: AppHandle, alerts: CallAlerts) {
                 continue;
             };
             let snapshot = recorder.state();
+            chip.note_state(snapshot.state);
             let is_open_main = header_in_front(&app, &chip);
             let held = chip.held();
             let is_due =
                 is_held_shown(&held, snapshot.state, is_open_main, is_main_frontmost(&app));
-            let frame = frame_of(&held, snapshot.state, is_open_main);
+            let frame = frame_of(&held, snapshot.state);
             let can_close = frame.as_ref().is_some_and(|frame| frame.can_close);
             match tick_of(is_due, is_chip_open(&app), can_close, held.sent_can_close) {
                 Tick::Steady => {
@@ -131,7 +127,7 @@ fn keep_chip_alive(app: AppHandle, alerts: CallAlerts) {
                 }
                 Tick::Show => {}
             }
-            match show_chip(&app, KEEPALIVE_HEIGHT) {
+            match show_chip(&app) {
                 Ok(_) => {
                     failures = 0;
                     chip.note_sent(can_close);

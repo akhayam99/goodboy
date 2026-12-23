@@ -198,7 +198,7 @@ beforeEach(() => {
     meeting_recorder_stop: () => SNAPSHOT,
     calendar_chip_act: () => undefined,
   });
-  useCallChipTranscribeStore.setState({ upcoming: [], live: [], note: null });
+  useCallChipTranscribeStore.setState({ upcoming: [], live: [] });
   useCallPresenceStore.setState({ snapshot: null });
 });
 
@@ -449,7 +449,6 @@ describe('useCallEnd', () => {
 
     expect(before).toEqual({
       reason: 'over',
-      hintAt: NOW + 5 * MINUTE,
       warnAt: NOW + 14 * MINUTE,
       stopAt: NOW + 15 * MINUTE,
     });
@@ -634,10 +633,6 @@ describe('useCallEnd when I come back or do not', () => {
     await tick(0);
 
     expect(chipActs()).toEqual([{ action: { kind: 'back-in-call', meetingKey: KEY } }]);
-    expect(useCallChipTranscribeStore.getState().note).toEqual({
-      kind: 'rejoined',
-      until: Date.now() + 20_000,
-    });
   });
 
   it('never resumes a pause of mine when the app comes back', async () => {
@@ -921,7 +916,6 @@ describe('useCallEnd when the presence watcher or the rejoin bound say otherwise
 
     expect(chipActs()).toEqual([]);
     expect(stops()).toEqual([]);
-    expect(useCallChipTranscribeStore.getState().note).toBeNull();
   });
 
   it('resumes a pause only transcript when the app is back inside the two minutes', async () => {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { POPOVER_WIDTH_CLASS } from '@goodboy/ui';
 import { CallChip } from '../../../../../../features/calendar/chip/CallChip';
 import type { ChipView } from '../../../../../../features/calendar/chip/callChipTypes';
+import { chipFaceOf } from '../../../../../../features/calendar/chip/chipFaceOf';
 import { applyDocumentTheme } from '../../../../../../shared/lib/theme';
 import { sceneClock } from '../../../sceneClock';
 
@@ -13,9 +13,11 @@ const VIEW: ChipView = {
   kind: 'soon',
   title: 'Harborline sync',
   start: START,
-  host: '',
-  rows: [],
+  canJoin: false,
+  recording: null,
 };
+
+const FACE = chipFaceOf({ view: VIEW, now: NOW });
 
 type Props = {
   readonly theme: 'light' | 'dark';
@@ -34,10 +36,8 @@ export const ToastCornerScene = ({ theme }: Props) => {
   }
   return (
     <main className="relative h-screen overflow-hidden bg-muted">
-      <div className="absolute right-4 bottom-4">
-        <div className={POPOVER_WIDTH_CLASS.wide}>
-          <CallChip view={VIEW} now={NOW} hasFailed={false} onAct={ignore} />
-        </div>
+      <div className="absolute right-4 bottom-4 flex w-max">
+        <CallChip face={FACE} now={NOW} canClose onAct={ignore} onClose={ignore} />
       </div>
     </main>
   );

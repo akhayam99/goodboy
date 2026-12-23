@@ -21,8 +21,9 @@ extern "C" fn on_interrupt(_signal: libc::c_int) {
 
 fn bundle_of(process: &AudioProcess) -> String {
     process
-        .bundle_id
+        .owner_bundle_id
         .clone()
+        .or_else(|| process.bundle_id.clone())
         .unwrap_or_else(|| format!("pid:{}", process.pid))
 }
 
@@ -298,7 +299,7 @@ pub fn run() {
             break;
         }
         let at_ms = started.elapsed().as_millis() as u64;
-        let rows = print_reading(&read_now(), started, is_guided);
+        let rows = print_reading(&read_now(&|_| false), started, is_guided);
         ticks.push(Tick { at_ms, rows });
         count += 1;
         let next = started + TICK * count;
@@ -349,6 +350,7 @@ mod tests {
         AudioProcess {
             pid,
             bundle_id: bundle.map(str::to_string),
+            owner_bundle_id: None,
             input: Running::Yes,
             output: Running::No,
         }

@@ -1,21 +1,34 @@
 import { create } from 'zustand';
-import type { TranscribeNote } from './callChipTranscribeTypes';
+import type { FaultRetry } from './callChipTranscribeTypes';
 import type { ChipCall } from './callChipTypes';
 
 export type TranscribeIntent =
   | Readonly<{ kind: 'none' }>
   | Readonly<{ kind: 'model'; meetingKey: string; title: string }>
   | Readonly<{
+      kind: 'fault';
+      title: string;
+      reason: string;
+      retry: FaultRetry | null;
+      call: ChipCall | null;
+    }>
+  | Readonly<{
       kind: 'saved';
       meetingKey: string;
       title: string;
       minutes: number;
-      isLeft: boolean;
+      savedAt: number;
     }>;
+
+export type PendingStart = Readonly<{
+  meetingKey: string;
+  call: ChipCall;
+}>;
 
 type CallChipTranscribeState = {
   readonly intent: TranscribeIntent;
-  readonly note: TranscribeNote | null;
+  readonly pendingStart: PendingStart | null;
+  readonly isStartAsked: boolean;
   readonly upcoming: ReadonlyArray<ChipCall>;
   readonly live: ReadonlyArray<ChipCall>;
   readonly adhocMeetingKeys: ReadonlyArray<string>;
@@ -23,7 +36,8 @@ type CallChipTranscribeState = {
 
 export const useCallChipTranscribeStore = create<CallChipTranscribeState>(() => ({
   intent: { kind: 'none' },
-  note: null,
+  pendingStart: null,
+  isStartAsked: false,
   upcoming: [],
   live: [],
   adhocMeetingKeys: [],

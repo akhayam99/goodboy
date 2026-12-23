@@ -14,3 +14,8 @@ pub(crate) fn call_presence_watch(
 ) -> PresenceSnapshot {
     service.watch(is_watching)
 }
+
+#[tauri::command(async)]
+pub(crate) fn call_presence_expect(service: State<'_, PresenceService>, apps: Option<Vec<String>>) {
+    service.expect(apps);
+}

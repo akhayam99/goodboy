@@ -29,10 +29,9 @@ export const ToastCompactFirer = ({ set }: Props) => {
         at: Date.now() + 4 * 60_000,
         title: 'Harborline sync',
         announce: 'Harborline sync starts at 10:30',
-        message: '10:30 · in 4m',
+        message: 'in 4 min',
         onDismiss: noop,
         action: { label: 'Join call', variant: 'primary', onClick: noop },
-        secondaryAction: { label: 'Remind me in 5m', variant: 'ghost', onClick: noop },
       });
       return;
     }
@@ -56,7 +55,6 @@ export const ToastCompactFirer = ({ set }: Props) => {
         message: 'in 42s',
         onDismiss: noop,
         action: { label: 'Join call', variant: 'primary', onClick: noop },
-        secondaryAction: { label: 'Remind me in 5m', variant: 'ghost', onClick: noop },
       });
       return;
     }
@@ -135,7 +133,6 @@ export const ToastCompactFirer = ({ set }: Props) => {
       context: 'meet.google.com',
       onDismiss: noop,
       action: { label: 'Join call', variant: 'primary', onClick: noop },
-      secondaryAction: { label: 'Remind me in 5m', variant: 'ghost', onClick: noop },
     });
   }, [set, showToast, previewNotification, showCalendarNotice]);
   return null;

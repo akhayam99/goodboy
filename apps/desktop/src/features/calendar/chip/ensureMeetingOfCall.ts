@@ -8,6 +8,7 @@ import {
 } from '../../../store/runtime/state-writes/commitAfterConfirm';
 import type { ChipCall } from './callChipTypes';
 import { findRejoinMeeting } from './findRejoinMeeting';
+import { isAdHocMeetingOf } from './isAdHocMeetingOf';
 
 type Params = {
   readonly call: ChipCall;
@@ -31,7 +32,7 @@ export const ensureMeetingOfCall = ({ call, now }: Params): Promise<CommitResult
           id: brandId<MeetingId>({ value: crypto.randomUUID() }),
           titleSnapshot: call.title,
           startAt: call.start,
-          endAt: call.link === null ? Math.max(call.start, now) : call.end,
+          endAt: isAdHocMeetingOf({ meeting: call.key }) ? Math.max(call.start, now) : call.end,
           createdAt: now,
           updatedAt: now,
         },

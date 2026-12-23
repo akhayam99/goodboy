@@ -11,10 +11,12 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import type { MeetingRecorderSnapshot } from '@goodboy/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetStorySpies, stubStoryInvoke } from '../../../../../store/storyHarness';
+import { callNoticeOf } from '../../../../meetings/copy/callNoticeOf';
 import { useCallChipRecorderStore } from '../../callChipRecorderStore';
 import { useCallChipStore } from '../../callChipStore';
 import { useCallChipTranscribeStore } from '../../callChipTranscribeStore';
 import type { ChipCall } from '../../callChipTypes';
+import { useCallOfferStore } from '../../callOfferStore';
 import { useChipTranscribe } from '.';
 
 const MINUTE = 60_000;
@@ -104,7 +106,9 @@ beforeEach(() => {
   });
   setWindow('main');
   useCallChipStore.setState({ state: { kind: 'hidden' } });
-  useCallChipTranscribeStore.setState({ intent: { kind: 'none' }, note: null });
+  useCallChipTranscribeStore.setState({ intent: { kind: 'none' }, pendingStart: null });
+  useCallOfferStore.setState({ handled: [], answered: [], active: null, silencedUntil: 0 });
+  useCallChipRecorderStore.setState({ heard: null });
 });
 
 afterEach(() => {
@@ -118,7 +122,14 @@ describe('the transcribe offer after a lapsed pause', () => {
     feed({ snapshot: PAUSED_ONLY_APP });
     act(() => {
       useCallChipStore.setState({
-        state: { kind: 'offered', call: NEXT_CALL, app: 'Chrome', offeredAt: NOW },
+        state: {
+          kind: 'offered',
+          call: NEXT_CALL,
+          app: 'Chrome',
+          offeredAt: NOW,
+          isJoined: false,
+          reminder: null,
+        },
       });
     });
 
@@ -177,8 +188,8 @@ const LIVE: MeetingRecorderSnapshot = {
   hasHeardCall: true,
 };
 
-describe('the chip while my mic is paused', () => {
-  it('says I am not writing the mic and keeps the live phase with no mic lost line', () => {
+describe('the chip while my mic is paused from the meeting page', () => {
+  it('stays the running pill, since the mic pause lives on the meeting page', () => {
     feed({ snapshot: { ...LIVE, isMicPaused: true } });
 
     const { result } = renderHook(() => useChipTranscribe());
@@ -186,34 +197,11 @@ describe('the chip while my mic is paused', () => {
     expect(result.current.transcribe).toMatchObject({
       kind: 'transcribing',
       phase: 'live',
-      isMicPaused: true,
-      micLine: "I'm not writing your mic. I'm still transcribing the call.",
-      line: null,
       pane: null,
     });
   });
 
-  it('shows no mic line while my mic is on', () => {
-    feed({ snapshot: LIVE });
-
-    const { result } = renderHook(() => useChipTranscribe());
-
-    expect(result.current.transcribe).toMatchObject({ isMicPaused: false, micLine: null });
-  });
-
-  it('keeps my pause and says the mic stays off while the transcript is paused', () => {
-    feed({ snapshot: { ...LIVE, state: 'paused', pauseCause: 'me', isMicPaused: true } });
-
-    const { result } = renderHook(() => useChipTranscribe());
-
-    expect(result.current.transcribe).toMatchObject({
-      phase: 'paused',
-      isMicPaused: true,
-      micLine: "I'm keeping your mic off. It stays off when I start again.",
-    });
-  });
-
-  it('keeps the real mic lost line when the mic really goes away', () => {
+  it('says the mic is not heard when the mic really goes away', () => {
     feed({
       snapshot: {
         ...LIVE,
@@ -224,9 +212,159 @@ describe('the chip while my mic is paused', () => {
 
     const { result } = renderHook(() => useChipTranscribe());
 
-    expect(result.current.transcribe).toMatchObject({
-      phase: 'call-only',
-      line: 'The microphone went away.',
+    expect(result.current.transcribe).toMatchObject({ phase: 'call-only' });
+  });
+});
+
+describe('the message and the saved card', () => {
+  it('names the provider the report goes to in the message', () => {
+    feed({ snapshot: { ...LIVE, state: 'consenting' } });
+
+    const { result } = renderHook(() => useChipTranscribe());
+
+    expect(result.current.transcribe).toEqual({
+      kind: 'notice',
+      meetingKey: KEY,
+      noticeText: callNoticeOf({ providerLabel: 'Claude' }),
     });
+  });
+
+  it('takes the saved card away by itself after eight seconds', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    vi.setSystemTime(NOW);
+    feed({ snapshot: IDLE });
+    act(() => {
+      useCallChipTranscribeStore.setState({
+        intent: {
+          kind: 'saved',
+          meetingKey: KEY,
+          title: 'Harborline sync',
+          minutes: 42,
+          savedAt: NOW,
+        },
+      });
+    });
+    const { result } = renderHook(() => useChipTranscribe());
+    expect(result.current.transcribe?.kind).toBe('saved');
+
+    act(() => {
+      vi.advanceTimersByTime(7_900);
+    });
+    expect(result.current.transcribe?.kind).toBe('saved');
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+
+    expect(result.current.transcribe).toBeNull();
+  });
+
+  it('leaves a newer card alone when the timer of an older saved card fires', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    vi.setSystemTime(NOW);
+    feed({ snapshot: IDLE });
+    act(() => {
+      useCallChipTranscribeStore.setState({
+        intent: {
+          kind: 'saved',
+          meetingKey: KEY,
+          title: 'Harborline sync',
+          minutes: 42,
+          savedAt: NOW,
+        },
+      });
+    });
+    const { result } = renderHook(() => useChipTranscribe());
+
+    act(() => {
+      vi.advanceTimersByTime(4_000);
+      useCallChipTranscribeStore.setState({
+        intent: {
+          kind: 'fault',
+          title: "Couldn't do that",
+          reason: 'ledger-core is locked',
+          retry: null,
+          call: null,
+        },
+      });
+    });
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+
+    expect(result.current.transcribe?.kind).toBe('fault');
+  });
+});
+
+describe('Retry on a start that failed', () => {
+  it('stays while the call is on and goes when the call is over', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+    feed({ snapshot: IDLE });
+    act(() => {
+      useCallChipTranscribeStore.setState({
+        intent: {
+          kind: 'fault',
+          title: "Couldn't start transcribing",
+          reason: 'capture unavailable',
+          retry: 'transcribe',
+          call: NEXT_CALL,
+        },
+      });
+    });
+    const { result } = renderHook(() => useChipTranscribe());
+
+    expect(result.current.transcribe).toMatchObject({ kind: 'fault', retry: 'transcribe' });
+
+    act(() => {
+      vi.advanceTimersByTime(28 * MINUTE + 1_000);
+    });
+
+    expect(result.current.transcribe).toMatchObject({ kind: 'fault', retry: null });
+  });
+});
+
+describe('the minute of the message', () => {
+  it('hands the chip the moment the call was heard, for the meeting that is recorded', () => {
+    feed({ snapshot: LIVE });
+    act(() => {
+      useCallChipRecorderStore.setState({ heard: { meetingKey: KEY, elapsedMs: 4 * MINUTE } });
+    });
+
+    const { result } = renderHook(() => useChipTranscribe());
+    expect(result.current.transcribe).toMatchObject({ heardAtMs: 4 * MINUTE });
+
+    act(() => {
+      useCallChipRecorderStore.setState({ heard: { meetingKey: 'acme-review', elapsedMs: 9 } });
+    });
+    expect(result.current.transcribe).toMatchObject({ heardAtMs: 0 });
+  });
+});
+
+describe('a start asked from the chip', () => {
+  it('keeps the offer through the first message and hides it once the recorder runs', () => {
+    act(() => {
+      useCallChipStore.setState({
+        state: {
+          kind: 'offered',
+          call: NEXT_CALL,
+          app: 'Chrome',
+          offeredAt: NOW,
+          isJoined: false,
+          reminder: null,
+        },
+      });
+      useCallChipTranscribeStore.setState({ pendingStart: { meetingKey: KEY, call: NEXT_CALL } });
+    });
+    feed({ snapshot: { ...IDLE, state: 'consenting', meetingKey: KEY } });
+    renderHook(() => useChipTranscribe());
+
+    expect(useCallChipStore.getState().state.kind).toBe('offered');
+    expect(useCallOfferStore.getState().answered).toEqual([]);
+
+    feed({ snapshot: { ...IDLE, state: 'recording', meetingKey: KEY, revision: 3 } });
+
+    expect(useCallChipStore.getState().state).toEqual({ kind: 'hidden' });
+    expect(useCallOfferStore.getState().answered).toEqual([NEXT_CALL.id]);
+    expect(useCallChipTranscribeStore.getState().pendingStart).toBeNull();
   });
 });

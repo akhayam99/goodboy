@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { MeetingRecorderSnapshot } from '@goodboy/types';
+import { useAppStore } from '../../../../../store';
+import { reportSuggestionOf } from '../../../../meetings/report/reportSuggestionOf';
 import { PROVIDER_LABEL } from '../../../../providers/providerLabel';
 import { isMainWindow } from '../../../../workspace/window';
 import { callChipEvents } from '../../callChipEvents';
@@ -11,11 +13,15 @@ import { useCallChipTranscribeStore } from '../../callChipTranscribeStore';
 import type { TranscribeView } from '../../callChipTranscribeTypes';
 import type { ChipAction } from '../../callChipTypes';
 import { reportChipError } from '../../reportChipError';
+import { showChipFault } from '../../showChipFault';
+import { TRANSCRIBE_CHIP_COPY } from '../../transcribeChipCopy';
 import { resumeTranscribeAfterModel } from '../../resumeTranscribeAfterModel';
 import { runTranscribeAction } from '../../runTranscribeAction';
+import { settlePendingStart } from '../../settlePendingStart';
 import { transcribeActionOf } from '../../transcribeActionOf';
 import { transcribeViewOf } from '../../transcribeViewOf';
 import { useCallEnd } from '../useCallEnd';
+import { useIsCallOn } from '../useIsCallOn';
 import { useMeetingFacts } from '../useMeetingFacts';
 
 type ActionParams = {
@@ -29,19 +35,20 @@ type ChipTranscribe = {
   readonly isRecording: boolean;
 };
 
-const NOTICE_PROVIDER = PROVIDER_LABEL.anthropic;
+const SAVED_SHOWN_MS = 8_000;
 
 export const useChipTranscribe = (): ChipTranscribe => {
   const snapshot = useCallChipRecorderStore((state) => state.snapshot);
   const receivedAt = useCallChipRecorderStore((state) => state.receivedAt);
   const model = useCallChipRecorderStore((state) => state.model);
-  const intent = useCallChipTranscribeStore((state) => state.intent);
-  const note = useCallChipTranscribeStore((state) => state.note);
-  const canReturn = useCallChipStore(
-    (state) => state.state.kind !== 'hidden' && state.state.call.link !== null,
+  const heardAtMs = useCallChipRecorderStore(({ heard, snapshot: held }) =>
+    heard !== null && heard.meetingKey === held?.meetingKey ? (heard.elapsedMs ?? 0) : 0,
   );
+  const intent = useCallChipTranscribeStore((state) => state.intent);
+  const provider = useAppStore((state) => reportSuggestionOf({ state }).provider);
   const isOfferShown = useCallChipStore((state) => state.state.kind === 'offered');
-  const meetingKey = snapshot?.meetingKey ?? (intent.kind === 'none' ? null : intent.meetingKey);
+  const intentKey = intent.kind === 'model' || intent.kind === 'saved' ? intent.meetingKey : null;
+  const meetingKey = snapshot?.meetingKey ?? intentKey;
   const { title, endAt, isAdHoc } = useMeetingFacts({ meetingKey });
   const lastActive = useRef<MeetingRecorderSnapshot | null>(null);
   const latestTitle = useRef(title);
@@ -101,6 +108,14 @@ export const useChipTranscribe = (): ChipTranscribe => {
     };
   }, []);
 
+  const pendingStart = useCallChipTranscribeStore((state) => state.pendingStart);
+  useEffect(() => {
+    if (!isMainWindow() || pendingStart === null) {
+      return;
+    }
+    settlePendingStart({ snapshot, now: Date.now() });
+  }, [snapshot, pendingStart]);
+
   const isModelReady = model?.state === 'ready';
   const wantedKey = intent.kind === 'model' ? intent.meetingKey : null;
   useEffect(() => {
@@ -108,27 +123,64 @@ export const useChipTranscribe = (): ChipTranscribe => {
       return;
     }
     isResuming.current = true;
-    resumeTranscribeAfterModel({ meetingKey: wantedKey })
-      .catch((error: unknown) => reportChipError({ title: "Couldn't start transcribing", error }))
+    resumeTranscribeAfterModel({ meetingKey: wantedKey, now: Date.now() })
+      .catch((error: unknown) =>
+        showChipFault({
+          title: TRANSCRIBE_CHIP_COPY.failedTitle,
+          error,
+          retry: null,
+          call: null,
+        }),
+      )
       .finally(() => {
         isResuming.current = false;
       });
   }, [wantedKey, isModelReady]);
 
+  const savedAt = intent.kind === 'saved' ? intent.savedAt : null;
+  useEffect(() => {
+    if (savedAt === null || !isMainWindow()) {
+      return;
+    }
+    const timer = setTimeout(
+      () => {
+        const current = useCallChipTranscribeStore.getState().intent;
+        if (current.kind === 'saved' && current.savedAt === savedAt) {
+          useCallChipTranscribeStore.setState({ intent: { kind: 'none' } });
+        }
+      },
+      Math.max(0, savedAt + SAVED_SHOWN_MS - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [savedAt]);
+
+  const faultCall = intent.kind === 'fault' ? intent.call : null;
+  const isFaultCallOn = useIsCallOn({ call: faultCall });
+  const canRetryStart = faultCall === null || isFaultCallOn;
+  const providerLabel = PROVIDER_LABEL[provider];
   const transcribe = useMemo(
     () =>
       transcribeViewOf({
         snapshot: isLapsedBehindOffer ? null : snapshot,
         receivedAt,
-        title,
         model,
         intent,
-        providerLabel: NOTICE_PROVIDER,
+        providerLabel,
         callEnd,
-        note,
-        canReturn,
+        heardAtMs,
+        canRetryStart,
       }),
-    [snapshot, isLapsedBehindOffer, receivedAt, title, model, intent, callEnd, note, canReturn],
+    [
+      snapshot,
+      isLapsedBehindOffer,
+      receivedAt,
+      model,
+      intent,
+      providerLabel,
+      callEnd,
+      heardAtMs,
+      canRetryStart,
+    ],
   );
   const isModelOffered =
     model !== null && model.state !== 'not-offered' && model.state !== 'unpublished';

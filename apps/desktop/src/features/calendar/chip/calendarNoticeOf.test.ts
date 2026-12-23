@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calendarNoticeOf } from './calendarNoticeOf';
 import type { ChipCall } from './callChipTypes';
+import { chipTimeOf } from './chipTimeOf';
 
 const MINUTE = 60_000;
 const START = Date.UTC(2026, 11, 10, 10, 0);
@@ -29,14 +30,17 @@ describe('calendarNoticeOf', () => {
     expect(soon.key).toBe(counting.key);
     expect(soon.at).toBe(START);
     expect(soon.title).toBe('Harborline sync');
-    expect(soon.message).toContain('in 4m');
-    expect(soon.message).not.toContain('meet.google.com');
-    const unchecked = calendarNoticeOf({
-      notice: { call: callOf({ isLinkTrusted: false }), phase: 'soon' },
-      now: START - 4 * MINUTE,
-    });
-    expect(unchecked.message).toContain('meet.google.com');
+    expect(soon.message).toBe('in 4 min');
     expect(counting.message).toBe('in 30s');
+  });
+
+  it('says the same words as the call chip for the same moment', () => {
+    const call = callOf();
+    const now = START + 2 * MINUTE;
+
+    expect(calendarNoticeOf({ notice: { call, phase: 'countdown' }, now }).message).toBe(
+      chipTimeOf({ time: { kind: 'start', start: START }, now }),
+    );
   });
 
   it('can join only when the meeting has a link', () => {
@@ -48,16 +52,17 @@ describe('calendarNoticeOf', () => {
 
     expect(withLink.canJoin).toBe(true);
     expect(without.canJoin).toBe(false);
-    expect(without.message).toContain('in 2m');
+    expect(without.message).toBe('in 2 min');
   });
 
-  it('asks before opening a link it does not know', () => {
+  it('shows the host of a link it does not know before opening it', () => {
     const checking = calendarNoticeOf({
       notice: { call: callOf({ isLinkTrusted: false }), phase: 'check-link' },
       now: START,
     });
 
     expect(checking.isLinkCheck).toBe(true);
-    expect(checking.title).toContain('Open');
+    expect(checking.title).toBe('Harborline sync');
+    expect(checking.message).toBe('meet.google.com');
   });
 });

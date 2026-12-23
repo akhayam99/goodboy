@@ -22,7 +22,6 @@ import { runTranscribeAction } from '../../runTranscribeAction';
 import { trackedFamilyOf } from '../../trackedFamilyOf';
 
 const CHECK_EVERY_MS = 15_000;
-const REJOINED_NOTE_MS = 20_000;
 const NO_FAMILIES: ReadonlyArray<CallPresenceFamily> = [];
 
 type Params = {
@@ -185,7 +184,7 @@ export const useCallEnd = ({
           }
           return meetingRecorderCommands.stop({ meetingKey }).then(() =>
             runTranscribeAction({
-              action: { kind: 'recorder', op: 'stop', meetingKey, isAuto: true },
+              action: { kind: 'recorder', op: 'stop', meetingKey },
               snapshot: lastActive.current,
               title: latestTitle.current,
               now: Date.now(),
@@ -234,11 +233,6 @@ export const useCallEnd = ({
         .act({ action })
         .then(() => {
           acted.current = { kind: next.kind, revision: recorder.revision };
-          if (next.kind === 'back-in-call') {
-            useCallChipTranscribeStore.setState({
-              note: { kind: 'rejoined', until: Date.now() + REJOINED_NOTE_MS },
-            });
-          }
         })
         .catch((error: unknown) =>
           reportChipError({ title: "Couldn't follow the call on the chip", error }),

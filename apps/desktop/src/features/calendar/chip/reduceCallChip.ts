@@ -1,11 +1,14 @@
-import type { ChipCall, ChipEffect, ChipInput, ChipState } from './callChipTypes';
+import type { ChipCall, ChipEffect, ChipInput, ChipReminder, ChipState } from './callChipTypes';
+import { CHIP_LEAVE_MS } from './chipLeaveOf';
+import { isAdHocMeetingOf } from './isAdHocMeetingOf';
 
-const SNOOZE_MS = 5 * 60_000;
 const JOIN_LEAD_MS = 5 * 60_000;
+const COUNTDOWN_LEAD_MS = 60_000;
 
 type Params = {
   readonly state: ChipState;
   readonly input: ChipInput;
+  readonly answered: ReadonlyArray<string>;
   readonly now: number;
 };
 
@@ -18,149 +21,169 @@ type StateParams = {
   readonly state: ChipState;
 };
 
-type InCallParams = StateParams & {
+type CallParams = StateParams & {
   readonly call: ChipCall;
 };
 
-type JoinedParams = InCallParams & {
+type JoinedParams = CallParams & {
+  readonly answered: ReadonlyArray<string>;
   readonly now: number;
+};
+
+type DetectedParams = JoinedParams & {
+  readonly app: string;
+};
+
+type OfferedParams = {
+  readonly state: Extract<ChipState, { kind: 'offered' }>;
+  readonly now: number;
+};
+
+type LeaveParams = StateParams & {
+  readonly now: number;
+  readonly isDeclined: boolean;
+  readonly isQuiet: boolean;
 };
 
 const HIDDEN: ChipState = { kind: 'hidden' };
 
 const stay = ({ state }: StateParams): Reduced => ({ state, effects: [] });
 
-type DetectedParams = JoinedParams & {
-  readonly app: string;
+const isAbout = ({ state, call }: CallParams): boolean =>
+  state.kind !== 'hidden' && state.call.id === call.id;
+
+const quietOf = ({ call }: Pick<CallParams, 'call'>): ReadonlyArray<ChipEffect> =>
+  isAdHocMeetingOf({ meeting: call.key })
+    ? []
+    : [{ kind: 'quiet', eventId: call.id, until: call.end }];
+
+const reminderAt = ({ call, now }: Pick<JoinedParams, 'call' | 'now'>): ChipReminder =>
+  now >= call.start - COUNTDOWN_LEAD_MS ? 'countdown' : 'soon';
+
+const isHeardOnly = ({ state }: Pick<OfferedParams, 'state'>): boolean =>
+  state.app !== null && !state.isJoined && !isAdHocMeetingOf({ meeting: state.call.key });
+
+const backToReminder = ({ state, now }: OfferedParams): Reduced => {
+  const { call, reminder } = state;
+  const isGone =
+    reminder === null ||
+    now >= call.end ||
+    (reminder === 'countdown' && now >= call.start + CHIP_LEAVE_MS);
+  return stay({ state: isGone ? HIDDEN : { kind: reminder, call } });
 };
 
-const isInCallWith = ({ state, call }: InCallParams): boolean =>
-  (state.kind === 'in-call' || state.kind === 'after' || state.kind === 'offered') &&
-  state.call.id === call.id;
-
-const OFFER_REPLACES: ReadonlySet<ChipState['kind']> = new Set([
-  'soon',
-  'countdown',
-  'check-link',
-  'snoozed',
-]);
-
-const isQuietAdHoc = ({ state, call }: InCallParams): boolean =>
-  state.kind === 'in-call' && state.call.link === null && state.call.id !== call.id;
-
-const isJoinedUnasked = ({ state, call }: InCallParams): boolean =>
-  state.kind === 'in-call' &&
-  state.call.id === call.id &&
-  state.call.link !== null &&
-  state.isOfferAnswered !== true;
-
-const offerOf = ({ state, call, now, app }: DetectedParams): Reduced => {
-  const isFree =
-    state.kind === 'hidden' ||
-    isQuietAdHoc({ state, call }) ||
-    isJoinedUnasked({ state, call }) ||
-    (OFFER_REPLACES.has(state.kind) && 'call' in state && state.call.id === call.id);
-  if (!isFree) {
+const offerOf = ({ state, call, answered, now, app }: DetectedParams): Reduced => {
+  if (answered.includes(call.id)) {
     return stay({ state });
   }
-  return stay({ state: { kind: 'offered', call, app, offeredAt: now } });
+  if (state.kind !== 'hidden' && !isAbout({ state, call })) {
+    return stay({ state });
+  }
+  if (state.kind === 'offered' && state.app !== null) {
+    return stay({ state });
+  }
+  if (state.kind === 'offered') {
+    return stay({ state: { ...state, app, offeredAt: now } });
+  }
+  const shown = state.kind === 'check-link' ? reminderAt({ call, now }) : state.kind;
+  const reminder = shown === 'hidden' ? null : shown;
+  return stay({
+    state: { kind: 'offered', call, app, offeredAt: now, isJoined: false, reminder },
+  });
 };
 
-type LeaveParams = Pick<JoinedParams, 'state' | 'now'> & {
-  readonly isDeclined: boolean;
-  readonly isAnswered: boolean;
+const enterCall = ({ state, call, answered, now }: JoinedParams): Reduced => {
+  const isOutsideCall = call.start - now > JOIN_LEAD_MS || now >= call.end;
+  if (isOutsideCall) {
+    return stay({ state });
+  }
+  const effects = quietOf({ call });
+  if (state.kind === 'offered' && isAbout({ state, call })) {
+    return { state: state.isJoined ? state : { ...state, isJoined: true }, effects };
+  }
+  const isKept =
+    answered.includes(call.id) || (state.kind !== 'hidden' && !isAbout({ state, call }));
+  if (isKept) {
+    return { state, effects };
+  }
+  return {
+    state: { kind: 'offered', call, app: null, offeredAt: now, isJoined: true, reminder: null },
+    effects,
+  };
 };
 
-const leaveOffer = ({ state, now, isDeclined, isAnswered }: LeaveParams): Reduced => {
-  if (state.kind !== 'offered') {
+const leaveCall = ({ state, now, isDeclined, isQuiet }: LeaveParams): Reduced => {
+  if (state.kind === 'hidden') {
     return stay({ state });
   }
   const { call } = state;
-  const quiet: ReadonlyArray<ChipEffect> =
-    call.link === null || !isAnswered ? [] : [{ kind: 'quiet', eventId: call.id, until: call.end }];
-  const declined: ReadonlyArray<ChipEffect> = isDeclined
-    ? [{ kind: 'declined', call, at: now }]
-    : [];
   return {
-    state: { kind: 'in-call', call, joinedAt: state.offeredAt, isOfferAnswered: true },
-    effects: [...quiet, ...declined],
+    state: HIDDEN,
+    effects: [
+      ...(isQuiet ? quietOf({ call }) : []),
+      { kind: 'answered', call, at: now, isDeclined },
+    ],
   };
 };
 
-const enterCall = ({ state, call, now }: JoinedParams): Reduced => {
-  const isOutsideCall = call.start - now > JOIN_LEAD_MS || now >= call.end;
-  if (isOutsideCall || (state.kind === 'in-call' && state.call.id === call.id)) {
-    return stay({ state });
-  }
-  return {
-    state: { kind: 'in-call', call, joinedAt: now },
-    effects: [{ kind: 'quiet', eventId: call.id, until: call.end }],
-  };
-};
-
-export const reduceCallChip = ({ state, input, now }: Params): Reduced => {
+export const reduceCallChip = ({ state, input, answered, now }: Params): Reduced => {
   if (input.kind === 'alert') {
-    if (input.moment === 'ended' || now >= input.call.end) {
+    const isOver = input.moment === 'ended' || now >= input.call.end;
+    if (isOver || answered.includes(input.call.id)) {
       return stay({ state });
     }
-    if (isInCallWith({ state, call: input.call })) {
-      return stay({ state });
+    const kind = input.moment === 'five-minutes' ? 'soon' : 'countdown';
+    if (state.kind === 'offered' && isAbout({ state, call: input.call })) {
+      return stay({ state: { ...state, reminder: kind } });
     }
-    if (input.moment === 'five-minutes') {
-      return stay({ state: { kind: 'soon', call: input.call } });
-    }
-    return stay({ state: { kind: 'countdown', call: input.call } });
+    return stay({ state: { kind, call: input.call } });
   }
   if (input.kind === 'ended') {
-    if (state.kind === 'hidden' || state.call.id !== input.call.id) {
+    if (!isAbout({ state, call: input.call })) {
       return stay({ state });
     }
-    if (state.kind !== 'in-call' || input.held.length === 0) {
-      return stay({ state: HIDDEN });
+    if (state.kind === 'offered' && isHeardOnly({ state })) {
+      return backToReminder({ state, now });
     }
-    return stay({
-      state: { kind: 'after', call: state.call, joinedAt: state.joinedAt, held: input.held },
-    });
-  }
-  if (input.kind === 'joined') {
-    return enterCall({ state, call: input.call, now });
-  }
-  if (input.kind === 'detected') {
-    return offerOf({ state, call: input.call, now, app: input.app });
-  }
-  if (input.kind === 'hide') {
     return stay({ state: HIDDEN });
   }
-  if (input.kind === 'not-now') {
-    return leaveOffer({ state, now, isDeclined: true, isAnswered: true });
+  if (input.kind === 'joined') {
+    return enterCall({ state, call: input.call, answered, now });
   }
-  if (input.kind === 'accepted' || input.kind === 'lapsed') {
-    const isTarget = state.kind === 'offered' && state.call.id === input.callId;
-    return isTarget
-      ? leaveOffer({ state, now, isDeclined: false, isAnswered: input.kind === 'accepted' })
-      : stay({ state });
+  if (input.kind === 'detected') {
+    return offerOf({ state, call: input.call, answered, now, app: input.app });
   }
-  if (state.kind === 'hidden' || state.kind === 'after') {
+  if (input.kind === 'hide') {
+    if (state.kind !== 'offered') {
+      return stay({ state: HIDDEN });
+    }
+    return leaveCall({ state, now, isDeclined: true, isQuiet: false });
+  }
+  if (input.kind === 'accepted') {
+    const { call } = input;
+    if (isAbout({ state, call })) {
+      return leaveCall({ state, now, isDeclined: false, isQuiet: true });
+    }
+    return {
+      state,
+      effects: [...quietOf({ call }), { kind: 'answered', call, at: now, isDeclined: false }],
+    };
+  }
+  if (input.kind === 'lapsed') {
+    if (state.kind !== 'offered' || state.call.id !== input.callId) {
+      return stay({ state });
+    }
+    if (isHeardOnly({ state })) {
+      return backToReminder({ state, now });
+    }
+    return leaveCall({ state, now, isDeclined: false, isQuiet: false });
+  }
+  if (state.kind === 'hidden' || (state.kind === 'offered' && !isHeardOnly({ state }))) {
     return stay({ state });
   }
   const { call } = state;
-  if (input.kind === 'return') {
-    if ((state.kind !== 'in-call' && state.kind !== 'offered') || call.link === null) {
-      return stay({ state });
-    }
-    return { state, effects: [{ kind: 'open-link', call }] };
-  }
-  if (state.kind === 'in-call' || state.kind === 'offered') {
+  if (call.link === null) {
     return stay({ state });
-  }
-  if (input.kind === 'snooze') {
-    return { state, effects: [{ kind: 'snooze', eventId: call.id, at: now + SNOOZE_MS }] };
-  }
-  if (input.kind === 'snoozed') {
-    if (input.eventId !== call.id) {
-      return stay({ state });
-    }
-    return stay({ state: { kind: 'snoozed', call, until: input.until } });
   }
   if (call.isLinkTrusted || state.kind === 'check-link') {
     return { state, effects: [{ kind: 'open-link', call }] };

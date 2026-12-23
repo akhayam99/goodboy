@@ -31,6 +31,7 @@ pub(super) fn samples_of(reading: crate::platform::audio_process::Reading) -> Op
                 .into_iter()
                 .map(|process| Sample {
                     bundle_id: process.bundle_id,
+                    owner_bundle_id: process.owner_bundle_id,
                     input: flag_of(process.input),
                     output: flag_of(process.output),
                 })
@@ -42,7 +43,9 @@ pub(super) fn samples_of(reading: crate::platform::audio_process::Reading) -> Op
 #[cfg(target_os = "macos")]
 impl Reader for CoreAudioReader {
     fn read(&self) -> Option<Vec<Sample>> {
-        samples_of(crate::platform::audio_process::read_now())
+        samples_of(crate::platform::audio_process::read_now(&|id| {
+            super::families::family_of(id).is_some()
+        }))
     }
 }
 

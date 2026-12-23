@@ -397,6 +397,23 @@ describe('prepare report', () => {
     expect(reportCalls()).toHaveLength(0);
   });
 
+  it.each([
+    ['sonnet-5.6', 'claude-sonnet-5-6'],
+    ['opus-5.6', 'claude-opus-5-6'],
+    ['claude-sonnet-5-6', 'claude-sonnet-5-6'],
+  ])('asks the provider for %s by the name its command knows', async (model, sentModel) => {
+    const meetingId = await openedMeetingId();
+    await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
+    stubReply({ stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }) });
+
+    const result = await useAppStore
+      .getState()
+      .prepareMeetingReport({ meetingId, ...ROUTE, model, now: NOW });
+
+    expect(result.isOk).toBe(true);
+    expect(reportCalls().map((call) => call['model'])).toEqual([sentModel]);
+  });
+
   it('drops a late answer for a meeting deleted while the report was running', async () => {
     const meetingId = await openedMeetingId();
     await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });

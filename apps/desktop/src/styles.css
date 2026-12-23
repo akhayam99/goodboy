@@ -1254,6 +1254,11 @@ html[data-contrast='more'][data-material='glass'] {
   --material-raised-fill: oklch(1 0 0 / 0.2);
 }
 
+html[data-window='call-chip'][data-material='glass'] {
+  --material-blur: none;
+  --material-floating: var(--color-floating);
+}
+
 html[data-theme='light'][data-contrast='more'][data-material='glass'] {
   --color-frame-edge: oklch(0.215 0.012 264 / 0.33);
   --material-raised-fill: oklch(0.215 0.012 264 / 0.19);
