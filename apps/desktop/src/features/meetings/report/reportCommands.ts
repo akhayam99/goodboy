@@ -1,3 +1,5 @@
+import { cliModelId } from '@goodboy/core/providers';
+import type { ProviderId } from '@goodboy/types';
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
 
 export type ReportRunResult = Readonly<{
@@ -9,7 +11,7 @@ export type ReportRunResult = Readonly<{
 }>;
 
 type RunParams = {
-  readonly providerId: string;
+  readonly providerId: ProviderId;
   readonly model: string;
   readonly binary: string;
   readonly userMessage: string;
@@ -33,7 +35,15 @@ export const reportCommands = {
     runId,
   }: RunParams): Promise<ReportRunResult> =>
     invokeCommand<ReportRunResult>('meeting_report_run', {
-      args: { providerId, model, binary, userMessage, systemPrompt, effort, runId },
+      args: {
+        providerId,
+        model: cliModelId({ provider: providerId, model }),
+        binary,
+        userMessage,
+        systemPrompt,
+        effort,
+        runId,
+      },
     }),
   cancel: ({ runId }: CancelParams): Promise<void> =>
     invokeCommand<void>('meeting_report_cancel', { runId }),
