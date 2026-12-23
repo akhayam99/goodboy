@@ -2,6 +2,7 @@ use std::io::BufRead;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::audio_process::{read_now, read_processes, CoreAudioSource, Reading};
+use crate::process_owner::{OwnerMemo, SystemOwners};
 use crate::tone::{Side, Stream};
 
 pub fn micros() -> u128 {
@@ -43,7 +44,12 @@ fn own_flags(reading: &Reading, pid: i32) -> String {
 
 fn self_check() {
     let pid = std::process::id() as i32;
-    let unskipped = read_processes(&CoreAudioSource, -1);
+    let unskipped = read_processes(
+        &CoreAudioSource,
+        &SystemOwners,
+        &mut OwnerMemo::default(),
+        -1,
+    );
     let with_skip = is_listed(&read_now(), pid);
     println!(
         "self listed_without_skip={} listed_with_skip={with_skip} flags {}",

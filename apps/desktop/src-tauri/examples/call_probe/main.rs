@@ -6,6 +6,9 @@ mod guide;
 #[cfg(target_os = "macos")]
 mod probe;
 #[cfg(target_os = "macos")]
+#[path = "../../src/platform/process_owner.rs"]
+mod process_owner;
+#[cfg(target_os = "macos")]
 mod report;
 #[cfg(target_os = "macos")]
 mod speaker;

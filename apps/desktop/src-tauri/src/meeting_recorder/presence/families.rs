@@ -150,9 +150,10 @@ pub(crate) const FAMILIES: &[Family] = &[
 ];
 
 fn is_id_of(bundle_id: &str, root: &str) -> bool {
-    bundle_id == root
-        || bundle_id
-            .strip_prefix(root)
+    let (id, root) = (bundle_id.to_ascii_lowercase(), root.to_ascii_lowercase());
+    id == root
+        || id
+            .strip_prefix(root.as_str())
             .is_some_and(|rest| rest.starts_with('.'))
 }
 
@@ -163,6 +164,15 @@ pub(crate) fn family_of(bundle_id: &str) -> Option<&'static Family> {
             .iter()
             .any(|root| is_id_of(bundle_id, root))
     })
+}
+
+pub(crate) fn family_of_process(
+    owner_bundle_id: Option<&str>,
+    bundle_id: Option<&str>,
+) -> Option<&'static Family> {
+    owner_bundle_id
+        .and_then(family_of)
+        .or_else(|| bundle_id.and_then(family_of))
 }
 
 pub(crate) fn measured_of(measured: &[Measured], key: &str) -> Option<Measured> {

@@ -113,6 +113,10 @@ impl PresenceService {
         snapshot
     }
 
+    pub(crate) fn expect(&self, apps: Option<Vec<String>>) {
+        self.lock().set_expected(apps);
+    }
+
     pub(crate) fn window_destroyed(&self, label: &str) {
         if label == MAIN_WINDOW {
             self.watch(false);

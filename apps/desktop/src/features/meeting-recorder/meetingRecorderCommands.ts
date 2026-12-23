@@ -36,11 +36,17 @@ type WatchParams = {
   readonly isWatching: boolean;
 };
 
+type ExpectParams = {
+  readonly apps: ReadonlyArray<string> | null;
+};
+
 export const meetingRecorderCommands = {
   presence: (): Promise<CallPresenceSnapshot> =>
     invokeCommand<CallPresenceSnapshot>('call_presence_snapshot'),
   watchPresence: ({ isWatching }: WatchParams): Promise<CallPresenceSnapshot> =>
     invokeCommand<CallPresenceSnapshot>('call_presence_watch', { isWatching }),
+  expectPresence: ({ apps }: ExpectParams): Promise<void> =>
+    invokeCommand<void>('call_presence_expect', { apps }),
   state: (): Promise<MeetingRecorderSnapshot> =>
     invokeCommand<MeetingRecorderSnapshot>('meeting_recorder_state'),
   segments: ({ meetingKey }: TargetParams): Promise<ReadonlyArray<MeetingTranscriptSegment>> =>

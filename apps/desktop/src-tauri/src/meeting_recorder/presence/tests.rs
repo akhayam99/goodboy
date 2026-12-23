@@ -3,9 +3,10 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::json;
 
-use super::families::{family_of, Kind, Measured, FAMILIES};
+use super::families::{family_of, family_of_process, Kind, Measured, FAMILIES};
 use super::machine::{
-    Flag, Machine, Sample, FORGET_GONE_AFTER_MS, GONE_AFTER_MS, OFFER_AFTER_MS, WAKE_GAP_MS,
+    Flag, Machine, Sample, EXPECTED_OFFER_AFTER_MS, FORGET_GONE_AFTER_MS, GONE_AFTER_MS,
+    MAX_EXPECTED_APPS, OFFER_AFTER_MS, WAKE_GAP_MS,
 };
 use super::{Phase, PresenceService, PresenceSink, PresenceSnapshot, Reader};
 
@@ -14,6 +15,8 @@ const ZOOM: &str = "us.zoom.xos";
 const CHROME: &str = "com.google.Chrome";
 const CHROME_HELPER: &str = "com.google.Chrome.helper";
 const MUSIC_APP: &str = "com.acme.player";
+const SHARED_HELPER: &str = "company.thebrowser.browser.helper";
+const WEBKIT_GPU: &str = "com.apple.WebKit.GPU";
 
 static MEASURED_ZOOM: &[Measured] = &[Measured {
     key: "zoom",
@@ -30,9 +33,21 @@ static MEASURED_PAUSE_ONLY: &[Measured] = &[Measured {
 fn sample(bundle_id: &str, input: Flag, output: Flag) -> Sample {
     Sample {
         bundle_id: Some(bundle_id.to_string()),
+        owner_bundle_id: None,
         input,
         output,
     }
+}
+
+fn owned(bundle_id: &str, owner: &str, input: Flag, output: Flag) -> Sample {
+    Sample {
+        owner_bundle_id: Some(owner.to_string()),
+        ..sample(bundle_id, input, output)
+    }
+}
+
+fn key_of_process(owner: Option<&str>, bundle_id: Option<&str>) -> Option<&'static str> {
+    family_of_process(owner, bundle_id).map(|family| family.key)
 }
 
 fn in_call(bundle_id: &str) -> Vec<Sample> {
@@ -258,24 +273,194 @@ fn it_offers_a_call_after_input_and_output_are_held_for_8_seconds() {
 }
 
 #[test]
-fn it_never_offers_input_alone_or_output_alone() {
+fn it_never_offers_a_browser_on_input_alone_or_output_alone() {
     let rig = watching_rig();
-    run(&rig, vec![sample(SLACK, Flag::Yes, Flag::No)], 0, 60_000);
-    assert_eq!(phase_of(&rig, "slack"), None);
+    run(&rig, vec![sample(CHROME, Flag::Yes, Flag::No)], 0, 60_000);
+    assert_eq!(phase_of(&rig, "chrome"), None);
     run(
         &rig,
-        vec![sample(SLACK, Flag::No, Flag::Yes)],
+        vec![sample(CHROME, Flag::No, Flag::Yes)],
         61_000,
         120_000,
     );
+    assert_eq!(phase_of(&rig, "chrome"), None);
+}
+
+#[test]
+fn it_offers_a_call_app_whose_input_alone_is_held_for_8_seconds() {
+    let rig = watching_rig();
+    let alone = vec![sample(ZOOM, Flag::Yes, Flag::No)];
+    run(&rig, alone.clone(), 0, OFFER_AFTER_MS - 1_000);
+    assert_eq!(phase_of(&rig, "zoom"), None);
+    run(&rig, alone, OFFER_AFTER_MS, OFFER_AFTER_MS);
+    assert_eq!(phase_of(&rig, "zoom"), Some(Phase::Present));
+}
+
+#[test]
+fn it_never_offers_a_call_app_on_output_alone() {
+    let rig = watching_rig();
+    run(&rig, vec![sample(ZOOM, Flag::No, Flag::Yes)], 0, 60_000);
+    assert_eq!(phase_of(&rig, "zoom"), None);
+}
+
+#[test]
+fn it_matches_bundle_ids_without_case() {
+    assert_eq!(
+        family_of("COMPANY.THEBROWSER.DIA").map(|family| family.key),
+        Some("dia")
+    );
+    assert_eq!(
+        family_of("com.google.chrome.Helper").map(|family| family.key),
+        Some("chrome")
+    );
+    assert_eq!(family_of("com.google.chromeremote"), None);
+}
+
+#[test]
+fn it_names_a_shared_helper_after_the_browser_that_owns_it() {
+    assert_eq!(
+        key_of_process(Some("company.thebrowser.dia"), Some(SHARED_HELPER)),
+        Some("dia")
+    );
+    assert_eq!(
+        key_of_process(Some("company.thebrowser.Browser"), Some(SHARED_HELPER)),
+        Some("arc")
+    );
+}
+
+#[test]
+fn it_names_a_webkit_process_after_the_app_that_owns_it() {
+    assert_eq!(
+        key_of_process(Some("com.apple.Safari"), Some(WEBKIT_GPU)),
+        Some("safari")
+    );
+    assert_eq!(
+        key_of_process(Some("com.kagi.kagimacOS"), Some(WEBKIT_GPU)),
+        Some("orion")
+    );
+    assert_eq!(
+        key_of_process(Some("com.harborline.desk"), Some(WEBKIT_GPU)),
+        None
+    );
+    assert_eq!(key_of_process(None, Some(WEBKIT_GPU)), None);
+}
+
+#[test]
+fn it_falls_back_to_the_own_id_of_a_process_with_no_known_owner() {
+    assert_eq!(key_of_process(None, Some(CHROME_HELPER)), Some("chrome"));
+    assert_eq!(
+        key_of_process(Some("com.apple.launchd"), Some(ZOOM)),
+        Some("zoom")
+    );
+    assert_eq!(key_of_process(None, None), None);
+}
+
+#[test]
+fn it_offers_a_call_in_dia_and_in_safari_through_their_helpers() {
+    let rig = watching_rig();
+    let samples = vec![
+        owned(
+            SHARED_HELPER,
+            "company.thebrowser.dia",
+            Flag::Yes,
+            Flag::Yes,
+        ),
+        owned(WEBKIT_GPU, "com.apple.Safari", Flag::Yes, Flag::Yes),
+    ];
+    run(&rig, samples, 0, OFFER_AFTER_MS);
+    assert_eq!(phase_of(&rig, "dia"), Some(Phase::Present));
+    assert_eq!(phase_of(&rig, "safari"), Some(Phase::Present));
+    assert_eq!(phase_of(&rig, "arc"), None);
+}
+
+#[test]
+fn it_never_counts_a_webkit_process_of_an_app_that_is_no_browser() {
+    let rig = watching_rig();
+    let samples = vec![owned(
+        WEBKIT_GPU,
+        "com.harborline.desk",
+        Flag::Yes,
+        Flag::Yes,
+    )];
+    run(&rig, samples, 0, 60_000);
+    assert!(rig.service.snapshot().families.is_empty());
+}
+
+#[test]
+fn it_offers_an_expected_browser_after_2_seconds_of_input_alone() {
+    let rig = watching_rig();
+    rig.service.expect(Some(Vec::new()));
+    let alone = vec![sample(CHROME, Flag::Yes, Flag::No)];
+    run(&rig, alone.clone(), 0, EXPECTED_OFFER_AFTER_MS - 1_000);
+    assert_eq!(phase_of(&rig, "chrome"), None);
+    run(
+        &rig,
+        alone,
+        EXPECTED_OFFER_AFTER_MS,
+        EXPECTED_OFFER_AFTER_MS,
+    );
+    assert_eq!(phase_of(&rig, "chrome"), Some(Phase::Present));
+}
+
+#[test]
+fn it_offers_only_the_expected_call_app_early() {
+    let rig = watching_rig();
+    rig.service.expect(Some(vec!["zoom".to_string()]));
+    let samples = vec![
+        sample(ZOOM, Flag::Yes, Flag::No),
+        sample(SLACK, Flag::Yes, Flag::Yes),
+    ];
+    run(&rig, samples, 0, EXPECTED_OFFER_AFTER_MS);
+    assert_eq!(phase_of(&rig, "zoom"), Some(Phase::Present));
     assert_eq!(phase_of(&rig, "slack"), None);
+}
+
+#[test]
+fn it_keeps_the_8_seconds_for_a_call_with_no_event() {
+    let rig = watching_rig();
+    rig.service.expect(Some(Vec::new()));
+    rig.service.expect(None);
+    run(&rig, in_call(CHROME), 0, OFFER_AFTER_MS - 1_000);
+    assert_eq!(phase_of(&rig, "chrome"), None);
+    run(&rig, in_call(CHROME), OFFER_AFTER_MS, OFFER_AFTER_MS);
+    assert_eq!(phase_of(&rig, "chrome"), Some(Phase::Present));
+}
+
+#[test]
+fn it_stops_expecting_when_the_chip_goes_off() {
+    let rig = watching_rig();
+    rig.service.expect(Some(Vec::new()));
+    rig.service.watch(false);
+    rig.service.watch(true);
+    run(
+        &rig,
+        vec![sample(CHROME, Flag::Yes, Flag::No)],
+        0,
+        OFFER_AFTER_MS + 2_000,
+    );
+    assert_eq!(phase_of(&rig, "chrome"), None);
+}
+
+#[test]
+fn it_keeps_a_short_list_of_expected_apps() {
+    let rig = watching_rig();
+    let mut apps = vec!["acme".to_string(); MAX_EXPECTED_APPS];
+    apps.push("zoom".to_string());
+    rig.service.expect(Some(apps));
+    run(
+        &rig,
+        vec![sample(ZOOM, Flag::Yes, Flag::No)],
+        0,
+        EXPECTED_OFFER_AFTER_MS,
+    );
+    assert_eq!(phase_of(&rig, "zoom"), None);
 }
 
 #[test]
 fn it_restarts_the_8_seconds_when_the_hold_breaks() {
     let rig = watching_rig();
     run(&rig, in_call(SLACK), 0, 5_000);
-    run(&rig, vec![sample(SLACK, Flag::Yes, Flag::No)], 6_000, 6_000);
+    run(&rig, vec![sample(SLACK, Flag::No, Flag::Yes)], 6_000, 6_000);
     run(&rig, in_call(SLACK), 7_000, 13_000);
     assert_eq!(phase_of(&rig, "slack"), None);
     run(&rig, in_call(SLACK), 14_000, 15_000);
@@ -745,6 +930,8 @@ fn it_lets_only_the_main_window_flip_the_watch() {
             .collect()
     };
     assert!(names("main-only").contains(&"call_presence_watch".to_string()));
+    assert!(names("main-only").contains(&"call_presence_expect".to_string()));
+    assert!(!names("every-window").contains(&"call_presence_expect".to_string()));
     assert!(!names("every-window").contains(&"call_presence_watch".to_string()));
     assert!(names("every-window").contains(&"call_presence_snapshot".to_string()));
 }
@@ -821,6 +1008,7 @@ mod samples {
         AudioProcess {
             pid: 4242,
             bundle_id: bundle_id.map(str::to_string),
+            owner_bundle_id: bundle_id.map(|_| "com.acme.owner".to_string()),
             input,
             output,
         }
@@ -848,16 +1036,19 @@ mod samples {
             Some(vec![
                 Sample {
                     bundle_id: Some("us.zoom.xos".to_string()),
+                    owner_bundle_id: Some("com.acme.owner".to_string()),
                     input: Flag::Yes,
                     output: Flag::No,
                 },
                 Sample {
                     bundle_id: Some("com.google.Chrome".to_string()),
+                    owner_bundle_id: Some("com.acme.owner".to_string()),
                     input: Flag::No,
                     output: Flag::Unknown,
                 },
                 Sample {
                     bundle_id: None,
+                    owner_bundle_id: None,
                     input: Flag::Unknown,
                     output: Flag::Yes,
                 },

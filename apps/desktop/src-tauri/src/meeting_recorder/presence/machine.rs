@@ -1,9 +1,11 @@
 use std::collections::BTreeMap;
 
-use super::families::{family_of, measured_of, Family, Measured, FAMILIES, MEASURED};
+use super::families::{family_of_process, measured_of, Family, Kind, Measured, FAMILIES, MEASURED};
 use super::{FamilyPresence, Phase, PresenceSnapshot};
 
 pub(crate) const OFFER_AFTER_MS: i64 = 8_000;
+pub(crate) const EXPECTED_OFFER_AFTER_MS: i64 = 2_000;
+pub(crate) const MAX_EXPECTED_APPS: usize = 16;
 pub(crate) const GONE_AFTER_MS: i64 = 15_000;
 pub(crate) const FORGET_GONE_AFTER_MS: i64 = 600_000;
 pub(crate) const WAKE_GAP_MS: i64 = 5_000;
@@ -18,8 +20,15 @@ pub(crate) enum Flag {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Sample {
     pub bundle_id: Option<String>,
+    pub owner_bundle_id: Option<String>,
     pub input: Flag,
     pub output: Flag,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Rule {
+    is_input_enough: bool,
+    hold_ms: i64,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -34,8 +43,8 @@ impl Usage {
         output: Flag::No,
     };
 
-    fn is_active(self) -> bool {
-        self.input == Flag::Yes && self.output == Flag::Yes
+    fn is_active(self, rule: Rule) -> bool {
+        self.input == Flag::Yes && (rule.is_input_enough || self.output == Flag::Yes)
     }
 
     fn is_idle(self) -> bool {
@@ -54,7 +63,10 @@ fn merged(left: Flag, right: Flag) -> Flag {
 fn usage_by_family(samples: &[Sample]) -> BTreeMap<&'static str, Usage> {
     let mut usage: BTreeMap<&'static str, Usage> = BTreeMap::new();
     for sample in samples {
-        let Some(family) = sample.bundle_id.as_deref().and_then(family_of) else {
+        let Some(family) = family_of_process(
+            sample.owner_bundle_id.as_deref(),
+            sample.bundle_id.as_deref(),
+        ) else {
             continue;
         };
         let entry = usage.entry(family.key).or_insert(Usage::IDLE);
@@ -100,6 +112,7 @@ impl Track {
 pub(crate) struct Machine {
     measured: &'static [Measured],
     is_watching: bool,
+    expected_apps: Option<Vec<String>>,
     revision: u64,
     next_episode: u64,
     last_tick_ms: Option<i64>,
@@ -115,6 +128,7 @@ impl Machine {
         Machine {
             measured,
             is_watching: false,
+            expected_apps: None,
             revision: 0,
             next_episode: 1,
             last_tick_ms: None,
@@ -131,10 +145,36 @@ impl Machine {
             return false;
         }
         self.is_watching = is_watching;
+        if !is_watching {
+            self.expected_apps = None;
+        }
         self.tracks.clear();
         self.last_tick_ms = None;
         self.revision += 1;
         true
+    }
+
+    pub(crate) fn set_expected(&mut self, apps: Option<Vec<String>>) {
+        self.expected_apps = apps.map(|mut apps| {
+            apps.truncate(MAX_EXPECTED_APPS);
+            apps
+        });
+    }
+
+    fn rule_of(&self, family: &Family) -> Rule {
+        let is_expected = self.expected_apps.as_ref().is_some_and(|apps| {
+            family.kind == Kind::Browser || apps.iter().any(|key| key == family.key)
+        });
+        if is_expected {
+            return Rule {
+                is_input_enough: true,
+                hold_ms: EXPECTED_OFFER_AFTER_MS,
+            };
+        }
+        Rule {
+            is_input_enough: family.kind == Kind::App,
+            hold_ms: OFFER_AFTER_MS,
+        }
     }
 
     pub(crate) fn snapshot(&self) -> PresenceSnapshot {
@@ -183,12 +223,13 @@ impl Machine {
         let mut is_changed = false;
         for family in FAMILIES {
             let now_usage = usage.get(family.key).copied().unwrap_or(Usage::IDLE);
+            let rule = self.rule_of(family);
             let is_known = self.tracks.contains_key(family.key);
-            if !is_known && !now_usage.is_active() {
+            if !is_known && !now_usage.is_active(rule) {
                 continue;
             }
             let mut track = self.tracks.remove(family.key).unwrap_or_else(Track::absent);
-            is_changed |= self.step(&mut track, now_usage, now_ms);
+            is_changed |= self.step(&mut track, now_usage, rule, now_ms);
             if !track.is_forgotten() {
                 self.tracks.insert(family.key, track);
             }
@@ -199,16 +240,16 @@ impl Machine {
         is_changed
     }
 
-    fn step(&mut self, track: &mut Track, usage: Usage, now_ms: i64) -> bool {
+    fn step(&mut self, track: &mut Track, usage: Usage, rule: Rule, now_ms: i64) -> bool {
         match track.phase {
-            None => self.step_absent(track, usage, now_ms),
+            None => self.step_absent(track, usage, rule, now_ms),
             Some(Phase::Present) => step_present(track, usage, now_ms),
-            Some(Phase::Gone) => step_gone(track, usage, now_ms),
+            Some(Phase::Gone) => step_gone(track, usage, rule, now_ms),
         }
     }
 
-    fn step_absent(&mut self, track: &mut Track, usage: Usage, now_ms: i64) -> bool {
-        let Some(since) = held_since(track, usage, now_ms) else {
+    fn step_absent(&mut self, track: &mut Track, usage: Usage, rule: Rule, now_ms: i64) -> bool {
+        let Some(since) = held_since(track, usage, rule, now_ms) else {
             return false;
         };
         track.phase = Some(Phase::Present);
@@ -222,13 +263,13 @@ impl Machine {
     }
 }
 
-fn held_since(track: &mut Track, usage: Usage, now_ms: i64) -> Option<i64> {
-    if !usage.is_active() {
+fn held_since(track: &mut Track, usage: Usage, rule: Rule, now_ms: i64) -> Option<i64> {
+    if !usage.is_active(rule) {
         track.held_since_ms = None;
         return None;
     }
     let since = *track.held_since_ms.get_or_insert(now_ms);
-    (now_ms.saturating_sub(since) >= OFFER_AFTER_MS).then_some(since)
+    (now_ms.saturating_sub(since) >= rule.hold_ms).then_some(since)
 }
 
 fn step_present(track: &mut Track, usage: Usage, now_ms: i64) -> bool {
@@ -246,8 +287,8 @@ fn step_present(track: &mut Track, usage: Usage, now_ms: i64) -> bool {
     true
 }
 
-fn step_gone(track: &mut Track, usage: Usage, now_ms: i64) -> bool {
-    if held_since(track, usage, now_ms).is_some() {
+fn step_gone(track: &mut Track, usage: Usage, rule: Rule, now_ms: i64) -> bool {
+    if held_since(track, usage, rule, now_ms).is_some() {
         track.phase = Some(Phase::Present);
         track.gone_at_ms = None;
         track.held_since_ms = None;

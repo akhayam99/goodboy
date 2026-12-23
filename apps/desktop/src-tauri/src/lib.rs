@@ -451,6 +451,7 @@ pub fn run() {
             meeting_recorder::commands::meeting_recorder_move_captures,
             meeting_recorder::commands::meeting_recorder_undo_move,
             meeting_recorder::presence::commands::call_presence_snapshot,
+            meeting_recorder::presence::commands::call_presence_expect,
             meeting_recorder::presence::commands::call_presence_watch,
             transcribe::commands::transcribe_model_status,
             transcribe::commands::transcribe_model_retry,

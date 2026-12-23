@@ -22,11 +22,11 @@ moves. So the split is by what the command does.
   through `spawn_blocking`.
 - **Memory only: plain `fn`.** Registry lookups, lease bookkeeping and the answers to the
   frontend (`mount_command_result`, `worktree_writer_*`, `frame_stage`).
-- **Call presence: `#[tauri::command(async)]`, memory only.** `call_presence_snapshot`
-  and `call_presence_watch` read and set the state of the presence service
+- **Call presence: `#[tauri::command(async)]`, memory only.** `call_presence_snapshot`,
+  `call_presence_watch` and `call_presence_expect` read and set the state of the presence service
   ([meeting-recorder.md](./meeting-recorder.md#call-presence-the-service)).
-  The snapshot is `every-window`. The watch is `main-only` in
-  `window-commands.json`: it is a process wide switch, so no other window can
+  The snapshot is `every-window`. The watch and the expect are `main-only` in
+  `window-commands.json`: each is a process wide switch, so no other window can
   flip it. The Core Audio read never runs in a command: the service's own thread
   does it.
 - **The recorder: `async fn`, `spawn_blocking`.** `meeting_recorder_start`,
