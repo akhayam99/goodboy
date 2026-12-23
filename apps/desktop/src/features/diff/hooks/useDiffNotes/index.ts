@@ -35,9 +35,10 @@ const threadOf = ({ fix, sessionId }: ThreadParams): DiffThread => {
     statusLabel: fix.word ?? '',
     isResolved: isDone,
     fixTarget: { sessionId, threadId: fix.threadId },
-    canEdit: !isDone && !fix.isLocked,
+    hasResult: fix.hasResult,
+    waiting: fix.waiting,
+    canEdit: !isDone && !fix.isLocked && !fix.hasResult,
     canRestore: true,
-    canClose: !isDone,
     canReopen: fix.canReopen,
     actions: [],
     lockReason: fix.isLocked ? NOTE_LOCK_REASON : null,
@@ -47,7 +48,6 @@ const threadOf = ({ fix, sessionId }: ThreadParams): DiffThread => {
 export const useDiffNotes = ({ sessionId }: Params): DiffComments => {
   const fixes = useNoteFixes({ sessionId });
   const addDiffComment = useAppStore((s) => s.addDiffComment);
-  const closeResolvedNote = useAppStore((s) => s.closeResolvedNote);
   const reopenDiffComment = useAppStore((s) => s.reopenDiffComment);
   const editDiffComment = useAppStore((s) => s.editDiffComment);
   const deleteDiffComment = useAppStore((s) => s.deleteDiffComment);
@@ -57,7 +57,6 @@ export const useDiffNotes = ({ sessionId }: Params): DiffComments => {
   const showToast = useShowToast();
 
   return useMemo<DiffComments>(() => {
-    const threadIdOf = new Map(fixes.map((fix) => [fix.note.id, fix.threadId] as const));
     return {
       threads: fixes.map((fix) => threadOf({ fix, sessionId })),
       submitLabel: NAMES.addComment,
@@ -74,13 +73,6 @@ export const useDiffNotes = ({ sessionId }: Params): DiffComments => {
             }),
         ),
       onAskAgent: askAgent,
-      onClose: (id) => {
-        const threadId = threadIdOf.get(id);
-        if (threadId === undefined) {
-          return;
-        }
-        void closeResolvedNote({ sessionId, threadId });
-      },
       onReopen: (id) =>
         void reopenDiffComment(sessionId, id).catch((error: unknown) =>
           reportError({
@@ -120,7 +112,6 @@ export const useDiffNotes = ({ sessionId }: Params): DiffComments => {
   }, [
     addDiffComment,
     askAgent,
-    closeResolvedNote,
     deleteDiffComment,
     editDiffComment,
     fixes,

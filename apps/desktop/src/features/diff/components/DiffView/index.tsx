@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type RefCallback,
 } from 'react';
-import { ScrollFade, Skeleton } from '@goodboy/ui';
+import { ScrollFade, Skeleton, appScrollIntoView } from '@goodboy/ui';
 import { useSnapToTop } from '../../hooks/useSnapToTop';
 import type { DiffLayoutMode } from '../../hooks/useDiffLayoutMode/diffLayoutMode';
 import type { FileDiff } from '@goodboy/types';
@@ -24,6 +24,8 @@ import type { FileSidesLoader } from '../../hooks/useFileSides';
 import { PeekHost, type IdentifierPeekConfig } from '../IdentifierPeek/PeekHost';
 import { DiffFile } from './DiffFile';
 import { DisplayMenu } from './DisplayMenu';
+import { GoneFileThreads } from './GoneFileThreads';
+import { ThreadVisitHold } from './threadVisitHold';
 import { PaneFrame } from './PaneFrame';
 import { ToolbarRow } from './ToolbarRow';
 import type { DiffBodies, DiffComments, DiffFileActions, DiffThread, DiffViewed } from './types';
@@ -43,6 +45,7 @@ type Props = {
   readonly registerExpandAll?:
     ((path: string, expand: (() => Promise<void>) | null) => void) | null;
   readonly comments?: DiffComments | null;
+  readonly allPaths?: ReadonlyArray<string> | null;
   readonly viewed?: DiffViewed | null;
   readonly fileActions?: DiffFileActions | null;
   readonly focusPath?: string | null;
@@ -77,6 +80,7 @@ export const DiffView = ({
   loadFileSides = null,
   registerExpandAll = null,
   comments = null,
+  allPaths = null,
   viewed = null,
   fileActions = null,
   focusPath = null,
@@ -139,6 +143,8 @@ export const DiffView = ({
       ...(comments.onOpenInComments !== undefined && {
         onOpenInComments: comments.onOpenInComments,
       }),
+      ...(comments.onGoToComment !== undefined && { onGoToComment: comments.onGoToComment }),
+      ...(comments.onShowInDiff !== undefined && { onShowInDiff: comments.onShowInDiff }),
     };
   }, [comments, isReadOnly]);
 
@@ -151,6 +157,19 @@ export const DiffView = ({
     }
     return map;
   }, [shownComments?.threads]);
+
+  const goneThreads = useMemo(() => {
+    if (allPaths === null) {
+      return EMPTY_THREADS;
+    }
+    const known = new Set(allPaths);
+    return (shownComments?.threads ?? [])
+      .filter((thread) => !known.has(thread.filePath))
+      .map((thread): DiffThread => ({ ...thread, isOutdated: true }));
+  }, [allPaths, shownComments?.threads]);
+  const goneCount = goneThreads.length;
+  const visitHold = useRef(new Set<string>());
+  const goneRef = useRef<HTMLDivElement | null>(null);
 
   const threadFocusOf = useMemo(() => {
     const map = new Map<string, string>();
@@ -426,13 +445,23 @@ export const DiffView = ({
   );
 
   useEffect(() => {
-    if (focusPath === null || pathsKey === '') {
+    if (focusPath === null || (pathsKey === '' && goneCount === 0)) {
       return;
     }
     const target = matchPath(filesRef.current, focusPath);
     setPendingThreadId(target === null ? null : focusThreadId);
     onFocusHandled?.();
     if (target === null) {
+      const gone =
+        focusThreadId === null
+          ? null
+          : (goneRef.current?.querySelector<HTMLElement>(
+              `[data-thread-id="${CSS.escape(focusThreadId)}"]`,
+            ) ?? null);
+      if (gone !== null) {
+        appScrollIntoView({ element: gone, block: 'center' });
+        gone.focus({ preventScroll: true });
+      }
       return;
     }
     if (focusFrame.current !== null) {
@@ -442,10 +471,15 @@ export const DiffView = ({
       focusFrame.current = null;
       scrollToFile(target);
     });
-  }, [focusPath, focusThreadId, onFocusHandled, pathsKey, scrollToFile]);
+  }, [focusPath, focusThreadId, goneCount, onFocusHandled, pathsKey, scrollToFile]);
 
   const body = (
     <div ref={inner.ref} data-reading-region="" className="flex flex-col gap-2 pb-6">
+      {goneThreads.length > 0 && shownComments !== null ? (
+        <div ref={goneRef} className="min-w-0">
+          <GoneFileThreads threads={goneThreads} comments={shownComments} />
+        </div>
+      ) : null}
       {files.slice(0, mountedCount).map((file) => (
         <DiffFile
           key={file.path}
@@ -480,14 +514,17 @@ export const DiffView = ({
     </div>
   );
 
-  const content =
-    identifierPeek === null ? (
-      body
-    ) : (
-      <PeekHost config={identifierPeek} files={files}>
-        {body}
-      </PeekHost>
-    );
+  const content = (
+    <ThreadVisitHold.Provider value={visitHold.current}>
+      {identifierPeek === null ? (
+        body
+      ) : (
+        <PeekHost config={identifierPeek} files={files}>
+          {body}
+        </PeekHost>
+      )}
+    </ThreadVisitHold.Provider>
+  );
 
   if (isPeek) {
     return (

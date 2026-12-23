@@ -19,7 +19,7 @@ Handle many comments at once.
 
 - **Fix comments** counts and selects every open comment, and lists each one by its text.
 - **Use the recommended answers** answers the agent's open questions in one go.
-- **Apply fix** takes every waiting fix, and **Undo** is right there afterwards.
+- **Apply fix** takes every waiting fix. **Undo** is right there afterwards for pull request comments.
 
 ### Review sources
 
@@ -122,7 +122,7 @@ Point at an open comment for **Fix** to fix that comment alone. The result lands
 
 A ready fix reads **Fix ready · Fixed in 90b1d57** with **Review**. It opens the result under the row: what the agent answered, the change, then **Apply**, **Reply** and **Discard**. A change of up to 40 lines shows whole. A larger one lists its files with their counts, and a click opens one.
 
-- **Apply** accepts that fix only, and the row reads **Applied, not pushed**. The undo bar under the list takes it back, as after a bulk apply.
+- **Apply** accepts that fix only, and the row reads **Applied, not pushed**. The undo bar under the list takes back the fix of a pull request comment, as after a bulk apply. A note's fix lands in your files and has no Undo.
 - **Reply** sends your words back to the same agent.
 - **Discard** throws the fix away. Nothing is applied and no reply is posted, and the comment is open again with **Fix**.
 
@@ -217,7 +217,7 @@ Every comment box here, in Write review and in the resolve flow is the same fiel
 A fix for a note starts on your working tree as it is, uncommitted and untracked files included. The agent is told the note is yours and local, and it never fetches or pushes.
 
 - The proposed change holds only what the agent changed, and Apply lands it uncommitted on top of your work.
-- The row then reads **Applied to your working tree, not committed yet**. It names no commit, because the fix is in your files, not on the branch.
+- The note then reads **Applied** and keeps the agent's answer and the change. It names no commit, because the fix is in your files, not on the branch.
 - When the branch moved while the agent worked, Apply still lands the fix if it fits.
 - When it doesn't fit, the note stays open. The row says the fix is ready but couldn't be applied, because the branch moved or because lines of yours changed, with **Apply again**.
 - A run that carries a note and pull request comments lands in your working tree as one. Every comment of it reads the same line and posts no reply until you commit.
@@ -226,7 +226,7 @@ A fix for a note starts on your working tree as it is, uncommitted and untracked
 - Skip leaves your work as it was.
 - A proposed change that misses the commented code says so in one line.
 
-Notes take one fix at a time. While a fix waits for review on the branch, a note fix doesn't start, and while a note fix waits there, no other fix starts. The comment says **Apply or skip the ready fix first**, with both buttons, and the waiting fix starts once you choose.
+Notes take one fix at a time. While a fix waits for review on the branch, a note fix doesn't start, and while a note fix waits there, no other fix starts. The comment says **Apply or skip the ready fix first**, with both buttons, and the waiting fix starts once you choose. **Reply** on a note whose fix is ready asks you to apply or discard it first.
 
 ### Pull request on the Branch page
 
@@ -360,7 +360,9 @@ Read the branch against its base in **Changes**, unified or split. The changed f
 
 - Drag the list's edge to widen it or hide it, and **Show files** brings it back.
 - Quote lines into a note, or choose **Ask agent** to send them to an agent with your question.
-- Your notes and the reviewers' threads sit under their line, with the same state Review shows. An open thread is open, and a resolved one is a single line. A thread whose line left the diff sits at the top of its file as **Outdated**. A file in the list shows the count of its open threads. **Reply**, **Resolve** and **Fix** work from the thread.
+- Your notes and the reviewers' threads sit under their line, with the same state Review shows. A thread whose line left the diff sits at the top of its file as **Outdated**, your own notes included. Comments on a file that left the diff come first, under **No longer in this diff**, each with its path. A file in the list shows the count of its open threads. **Reply**, **Resolve** and **Fix** work from the thread.
+- A comment with a result shows it under the comment: the answer, the change, then **Apply**, **Reply** and **Discard**. An answer reads **Answered**, with **Reply** and **Close comment**. An applied or closed comment stays open for the visit. Afterwards it is one line such as **Applied**, and a click opens it again.
+- The toolbar counts the results that wait for you, such as **2 fixes ready, 1 answer**. A click goes to the next one.
 - With **Wrap** off, a long line scrolls sideways but a comment stays as wide as the diff on screen and wraps its own text, so a long comment never widens the scroll.
 - The Branch header refreshes after a local commit edit. **Force push** waits in **⋯** behind its confirm.
 
@@ -403,7 +405,7 @@ The review goes to the pull request of the branch on screen, or the one you pick
 
 This part is for contributors and agents who change the feature.
 
-- Threads in Changes: `useDiffReviewThreads` reads the host threads of the branch on screen. It asks for them with `refreshSessionPrDetail` when the detail is not loaded. Each state word comes from `hostThreadStatusOf`, which asks `reviewCommentStateOf`. `placeThreads` splits the threads into line, file and outdated ones (`threadPlacement.test.ts`, scene `diff-threads`). A thread draws `ThreadFixVerb`, the `reviewComment.draft` verb of `ObjectActionVerb`.
+- Threads in Changes: `useDiffReviewThreads` reads the host threads of the branch on screen. It asks for them with `refreshSessionPrDetail` when the detail is not loaded. Each state word comes from `hostThreadStatusOf`, which asks `reviewCommentStateOf`. `placeThreads` splits the threads into line, file and outdated ones (`threadPlacement.test.ts`, scene `diff-threads`). A thread draws `ThreadFixVerb`, the `reviewComment.draft` verb of `ObjectActionVerb`. A thread with a result draws `ThreadCommentResult`, and `ThreadVisitHold` keeps a closed one open for the visit (`threads.test.tsx`). `GoneFileThreads` lists the comments of files that left the whole diff, and `diffResultsOf` owns the count of `ResultsButton` (`ChangesPage/results.test.tsx`, `diffResults.test.ts`).
 - Comment width: with wrap off, `DiffBlockRow` pins each block cell with `sticky`, `w-[calc(100cqw-112px)]` and `[contain:inline-size]`, and `scrollWidthScope` makes the scroller the container `cqw` reads. The cell adds nothing to the grid's `w-max` width, which keeps typing in the composer from re-measuring every code line.
 - Comment door: `threadMountIdOf` is the one owner of the mount a thread sits on. A note matches the mount of its project and branch. A host thread matches the mount that carries its request in `reviewSourceEntriesOf`. A project with a single mount is the last resort. `commentBranchPlaceOf` turns that into the place of every door (`openReviewComment`, `attentionPlace`, `requestReview`, `openReviewTarget`). With no owner it keeps the branch on screen (`commentOpensItsBranch.test.ts`).
 - Review list: `ReviewList`, `ReviewListRow` and `commentsCountOf` draw the list and the count on **Fix N threads**.

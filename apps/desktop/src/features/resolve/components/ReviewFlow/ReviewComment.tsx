@@ -290,7 +290,7 @@ export const ReviewComment = ({
           entry={entry}
           entries={entries}
           isActionless
-          onGoToComment={onSelect}
+          onGoToComment={({ threadId }) => onSelect(threadId)}
         />
       )}
 
@@ -302,7 +302,7 @@ export const ReviewComment = ({
           isOffTarget={diff.isOffTarget}
           isFolded={false}
           members={remote === null && (state === 'ready' || state === 'edited') ? members : []}
-          onGoToComment={onSelect}
+          onGoToComment={({ threadId }) => onSelect(threadId)}
         />
       )}
 

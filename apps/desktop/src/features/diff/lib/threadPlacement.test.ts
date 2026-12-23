@@ -39,7 +39,6 @@ const threadOf = ({ id, source, line, isOutdated }: ThreadParams): DiffThread =>
   statusLabel: 'Open',
   isResolved: false,
   canEdit: false,
-  canClose: false,
   canReopen: false,
   ...(isOutdated === undefined ? {} : { isOutdated }),
 });
@@ -90,17 +89,58 @@ describe('placeThreads', () => {
     expect(placed.outdated.map((thread) => thread.id)).toEqual(['a', 'b']);
   });
 
-  it('leaves a note on a context line it drew itself and a whole-file thread on the file', () => {
+  it('leaves a note on a context line the diff drew by expanding and a whole-file thread on the file', () => {
     const placed = placeThreads({
       threads: [
         threadOf({ id: 'note', source: 'note', line: 42 }),
         threadOf({ id: 'file', source: 'host', line: null }),
       ],
-      hunks: HUNKS,
+      hunks: [
+        ...HUNKS,
+        {
+          header: '',
+          oldStart: 41,
+          oldLines: 0,
+          newStart: 42,
+          newLines: 0,
+          lines: [{ kind: 'context', oldLine: 41, newLine: 42, text: '};' }],
+        },
+      ],
       isBodyLoaded: true,
     });
 
     expect(placed.onLines.map((thread) => thread.id)).toEqual(['note']);
     expect(placed.onFile.map((thread) => thread.id)).toEqual(['file']);
+  });
+
+  it('moves an own note whose line left the diff to the outdated group', () => {
+    const placed = placeThreads({
+      threads: [threadOf({ id: 'note', source: 'note', line: 40 })],
+      hunks: HUNKS,
+      isBodyLoaded: true,
+    });
+
+    expect(placed.onLines).toEqual([]);
+    expect(placed.outdated.map((thread) => thread.id)).toEqual(['note']);
+  });
+
+  it('places every thread it is given exactly once', () => {
+    const threads = [
+      threadOf({ id: 'host-on', source: 'host', line: 11 }),
+      threadOf({ id: 'host-gone', source: 'host', line: 90 }),
+      threadOf({ id: 'note-on', source: 'note', line: 10 }),
+      threadOf({ id: 'note-gone', source: 'note', line: 90 }),
+      threadOf({ id: 'note-file', source: 'note', line: null }),
+      threadOf({ id: 'host-file-outdated', source: 'host', line: null, isOutdated: true }),
+      threadOf({ id: 'note-outdated', source: 'note', line: 11, isOutdated: true }),
+    ];
+    for (const isBodyLoaded of [true, false]) {
+      const placed = placeThreads({ threads, hunks: HUNKS, isBodyLoaded });
+      const ids = [...placed.onLines, ...placed.onFile, ...placed.outdated].map(
+        (thread) => thread.id,
+      );
+
+      expect([...ids].sort()).toEqual(threads.map((thread) => thread.id).sort());
+    }
   });
 });

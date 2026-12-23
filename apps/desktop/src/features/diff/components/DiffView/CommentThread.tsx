@@ -1,9 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Lock, Trash2 } from '@goodboy/ui/icons';
 import {
   Button,
   Chip,
   ConfirmPopover,
+  FOCUS_RING,
+  cn,
   formatError,
   ICON_SIZE,
   OptionalTooltip,
@@ -22,6 +24,8 @@ import { ThreadFixVerb } from './ThreadFixVerb';
 import { ThreadKindChip } from './ThreadKindChip';
 import { ThreadOutdatedChip } from './ThreadOutdatedChip';
 import { ThreadWho } from './ThreadWho';
+import { ThreadVisitHold } from './threadVisitHold';
+import { ThreadCommentResult } from '../../../resolve/components/CommentResult/ThreadCommentResult';
 import { kindLabelOf } from './threadKind';
 import { useHostThreadVerbs } from '../../hooks/useHostThreadVerbs';
 import { useNow } from '../../../../shared/hooks/useNow';
@@ -30,21 +34,18 @@ import { isReportedError } from '../../../../store/slices/notifications/reported
 type Props = {
   readonly thread: DiffThread;
   readonly comments: DiffComments;
-  readonly outcome?: ReactNode;
 };
 
 type DeleteButtonParams = {
   readonly onClick: () => void;
 };
 
-const CLOSE_NOTE_LABEL = 'Close comment';
-
 const excerpt = (body: string): string => {
   const line = body.split('\n')[0] ?? '';
   return line.length > 60 ? `${line.slice(0, 57)}...` : line;
 };
 
-export const CommentThread = ({ thread, comments, outcome = null }: Props) => {
+export const CommentThread = ({ thread, comments }: Props) => {
   const now = useNow(30_000);
   const [editing, setEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -53,8 +54,30 @@ export const CommentThread = ({ thread, comments, outcome = null }: Props) => {
   const isLocked = lockReason !== null;
   const replyCount = thread.replies?.length ?? 0;
   const verbs = useHostThreadVerbs({ thread, comments });
+  const ownHold = useRef(new Set<string>());
+  const held = useContext(ThreadVisitHold) ?? ownHold.current;
+  const [, setOpened] = useState(0);
+  const isResolved = thread.isResolved;
+  useEffect(() => {
+    if (!isResolved) {
+      held.add(thread.id);
+    }
+  }, [held, isResolved, thread.id]);
+  const hasResult = thread.hasResult === true && thread.fixTarget !== undefined;
+  const isShownOpen = !isResolved || held.has(thread.id) || editing || verbs.isReplying;
+  const openResult = (): void => {
+    held.add(thread.id);
+    setOpened((count) => count + 1);
+  };
+  const summary = (
+    <>
+      <span className="shrink-0 font-medium">{thread.statusLabel}</span>
+      <span aria-hidden>·</span>
+      <span className="min-w-0 truncate">&ldquo;{excerpt(thread.body)}&rdquo;</span>
+    </>
+  );
 
-  if (thread.isResolved) {
+  if (!isShownOpen) {
     return (
       <article
         aria-label={`${kindLabelOf({ thread })} from ${thread.author}, ${thread.statusLabel.toLowerCase()}`}
@@ -66,9 +89,18 @@ export const CommentThread = ({ thread, comments, outcome = null }: Props) => {
         className="flex min-w-0 items-center gap-1 rounded-md bg-subtle px-3 py-1 text-chip text-muted-foreground"
       >
         <ThreadKindChip thread={thread} />
-        <span className="shrink-0 font-medium">{thread.statusLabel}</span>
-        <span aria-hidden>·</span>
-        <span className="min-w-0 truncate">&ldquo;{excerpt(thread.body)}&rdquo;</span>
+        {hasResult ? (
+          <button
+            type="button"
+            aria-expanded={false}
+            className={cn('flex min-w-0 items-center gap-1 rounded-sm text-left', FOCUS_RING)}
+            onClick={openResult}
+          >
+            {summary}
+          </button>
+        ) : (
+          summary
+        )}
         {(thread.actions ?? []).map((action) => (
           <span key={action.id} className="flex shrink-0 items-center gap-2">
             <span aria-hidden>·</span>
@@ -147,7 +179,7 @@ export const CommentThread = ({ thread, comments, outcome = null }: Props) => {
       data-slot="diff-thread"
       data-thread-id={thread.id}
       tabIndex={-1}
-      data-thread-state="open"
+      data-thread-state={isResolved ? 'resolved' : 'open'}
       data-thread-source={thread.source}
       className="relative flex min-w-0 flex-col gap-2 rounded-md bg-elevated py-2 pl-4 pr-3"
     >
@@ -155,8 +187,9 @@ export const CommentThread = ({ thread, comments, outcome = null }: Props) => {
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
         <ThreadWho thread={thread} />
         <ThreadKindChip thread={thread} />
-        {outcome}
-        <Chip tone={thread.tone} kind="state" bordered={false} label={thread.statusLabel} />
+        {thread.statusLabel === '' ? null : (
+          <Chip tone={thread.tone} kind="state" bordered={false} label={thread.statusLabel} />
+        )}
         <ThreadOutdatedChip thread={thread} />
         <span>{formatAge({ from: thread.createdAt, now })}</span>
         {replyCount > 0 ? <span>{repliesLabel({ count: replyCount })}</span> : null}
@@ -195,18 +228,6 @@ export const CommentThread = ({ thread, comments, outcome = null }: Props) => {
             <button type="button" className={ACTION_CLASS} onClick={() => setEditing(true)}>
               Edit
             </button>
-          ) : null}
-          {thread.canClose && comments.onClose ? (
-            <OptionalTooltip content={lockReason}>
-              <button
-                type="button"
-                className={ACTION_CLASS}
-                disabled={isLocked}
-                onClick={() => comments.onClose?.(thread.id)}
-              >
-                {CLOSE_NOTE_LABEL}
-              </button>
-            </OptionalTooltip>
           ) : null}
           {thread.canReopen && comments.onReopen ? (
             <button
@@ -252,6 +273,14 @@ export const CommentThread = ({ thread, comments, outcome = null }: Props) => {
             <span className="min-w-0 truncate">{thread.meta}</span>
           ) : null}
         </div>
+      ) : null}
+      {hasResult && thread.fixTarget !== undefined ? (
+        <ThreadCommentResult
+          sessionId={thread.fixTarget.sessionId}
+          threadId={thread.fixTarget.threadId}
+          onGoToComment={comments.onGoToComment}
+          onShowInDiff={comments.onShowInDiff}
+        />
       ) : null}
       {thread.footer ?? null}
     </article>

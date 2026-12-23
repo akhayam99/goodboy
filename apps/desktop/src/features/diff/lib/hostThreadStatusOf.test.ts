@@ -70,6 +70,8 @@ describe('hostThreadStatusOf', () => {
       label: 'Open',
       tone: 'neutral',
       isDone: false,
+      hasResult: false,
+      waiting: null,
     });
     expect(
       hostThreadStatusOf({

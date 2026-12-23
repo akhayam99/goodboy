@@ -5,6 +5,7 @@ import { ItemWorkLine } from '../../../live-state/itemWork/ItemWorkLine';
 import { ITEM_WORK_WORDS } from '../../../live-state/itemWork/itemWorkWords';
 import type { CommentRowResult } from '../../commentRowResultOf';
 import type { CommentWork } from '../../commentWorkOf';
+import type { CommentTarget } from '../CommentResult/CommentResultChange';
 import { ThreadCommentResult } from '../CommentResult/ThreadCommentResult';
 import { RowFixDiffLink } from './RowFixDiffLink';
 import { CommentWorkLine, type StopWorkParams } from './CommentWorkLine';
@@ -17,7 +18,7 @@ type Props = {
   readonly result: CommentRowResult | null;
   readonly isStarting: boolean;
   readonly onStopWork: (params: StopWorkParams) => void;
-  readonly onGoToComment: (threadId: string) => void;
+  readonly onGoToComment: (target: CommentTarget) => void;
 };
 
 const STARTING_DETAIL = 'Starting the fix';

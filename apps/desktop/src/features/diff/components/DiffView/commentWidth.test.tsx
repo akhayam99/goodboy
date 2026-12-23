@@ -54,7 +54,6 @@ const THREAD: DiffThread = {
   statusLabel: 'Open',
   isResolved: false,
   canEdit: true,
-  canClose: true,
   canReopen: false,
 };
 
@@ -64,7 +63,6 @@ const commentsWith = (threads: ReadonlyArray<DiffThread>): DiffComments => ({
   composerLabel: 'Comment',
   allowFileLevel: true,
   onSubmit: vi.fn(),
-  onClose: vi.fn(),
   onReopen: vi.fn(),
   onDelete: vi.fn(),
 });

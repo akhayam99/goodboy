@@ -2,11 +2,12 @@ import type { SessionId } from '@goodboy/types';
 import type { ChangedLine } from '../../firstChangedLineOf';
 import { useReviewEntries } from '../ReviewFlow/useReviewEntries';
 import { CommentResult } from '.';
+import type { CommentTarget } from './CommentResultChange';
 
 type Props = {
   readonly sessionId: SessionId;
   readonly threadId: string;
-  readonly onGoToComment?: ((threadId: string) => void) | undefined;
+  readonly onGoToComment?: ((target: CommentTarget) => void) | undefined;
   readonly onShowInDiff?: ((place: ChangedLine) => void) | undefined;
 };
 

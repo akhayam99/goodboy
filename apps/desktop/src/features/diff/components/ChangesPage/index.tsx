@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cn, PageColumn, useStudioRailFold } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
@@ -28,6 +28,9 @@ import { ChangesPlainBody } from './ChangesPlainBody';
 import { ChangesRail } from './ChangesRail';
 import { ChangesScopePill } from './ChangesScopePill';
 import { ReviewProgress } from './ReviewProgress';
+import { ResultsButton } from './ResultsButton';
+import { diffResultsOf } from '../../lib/diffResults';
+import type { DiffComments, DiffThread } from '../DiffView/types';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -43,6 +46,11 @@ type Props = {
 };
 
 const FRAME_FOLD_BELOW_PX = 1060;
+
+type DiffJump = {
+  readonly path: string;
+  readonly threadId: string | null;
+};
 
 type LayoutParams = {
   readonly shown: ReactNode;
@@ -82,6 +90,68 @@ export const ChangesPage = ({
 
   const hasTree = !diff.loading && diff.error === null && diff.files.length > 0;
   const isFilteredOut = hasTree && review.tree.files.length === 0;
+  const isWholeDiff = diff.view.kind === 'branch';
+  const isDiffRead = !diff.loading && diff.error === null;
+  const allPaths = useMemo(() => review.allFiles.map((file) => file.path), [review.allFiles]);
+  const threads = review.comments.threads;
+  const hasGoneThreads = useMemo(() => {
+    if (!isDiffRead || !isWholeDiff) {
+      return false;
+    }
+    const known = new Set(allPaths);
+    return threads.some((thread) => !known.has(thread.filePath));
+  }, [allPaths, isDiffRead, isWholeDiff, threads]);
+  const results = useMemo(
+    () => diffResultsOf({ threads, paths: allPaths, isWholeDiff }),
+    [allPaths, isWholeDiff, threads],
+  );
+  const [jump, setJump] = useState<DiffJump | null>(null);
+  const jumpRef = useRef(jump);
+  jumpRef.current = jump;
+  const resultCursor = useRef(-1);
+  const shownPaths = review.tree.files;
+  const { clearFilters } = review;
+  const goToThread = useCallback(
+    (thread: DiffThread) => {
+      const isInDiff = allPaths.includes(thread.filePath);
+      if (isInDiff && !shownPaths.some((file) => file.path === thread.filePath)) {
+        clearFilters();
+      }
+      setJump({ path: thread.filePath, threadId: thread.id });
+    },
+    [allPaths, clearFilters, shownPaths],
+  );
+  const nextResult = useCallback(() => {
+    if (results.threads.length === 0) {
+      return;
+    }
+    resultCursor.current = (resultCursor.current + 1) % results.threads.length;
+    const target = results.threads[resultCursor.current];
+    if (target !== undefined) {
+      goToThread(target);
+    }
+  }, [goToThread, results.threads]);
+  const { clearFocus } = diff;
+  const clearJump = useCallback(() => {
+    if (jumpRef.current !== null) {
+      setJump(null);
+      return;
+    }
+    clearFocus();
+  }, [clearFocus]);
+  const comments = useMemo<DiffComments>(
+    () => ({
+      ...review.comments,
+      onGoToComment: ({ threadId }) => {
+        const target = threads.find((thread) => thread.fixTarget?.threadId === threadId);
+        if (target !== undefined) {
+          goToThread(target);
+        }
+      },
+      onShowInDiff: ({ path }) => setJump({ path, threadId: null }),
+    }),
+    [goToThread, review.comments, threads],
+  );
   const reading = useFilesReading({ sessionId, worktreePath, review, dismissTree: panel.dismiss });
   const { isAll, openFile, pickFile } = reading;
 
@@ -145,6 +215,7 @@ export const ChangesPage = ({
   );
   const end = (
     <>
+      {results.label === '' ? null : <ResultsButton label={results.label} onNext={nextResult} />}
       {hasTree ? (
         <ReviewProgress viewedCount={viewedCount} total={filesTotal} onNext={nextUnviewed} />
       ) : null}
@@ -180,7 +251,7 @@ export const ChangesPage = ({
     />
   );
 
-  const isDiffShown = hasTree && !isFilteredOut;
+  const isDiffShown = (hasTree && !isFilteredOut) || hasGoneThreads;
   const detail = (
     <ChangesDetail
       isFramed={isFramed}
@@ -204,12 +275,13 @@ export const ChangesPage = ({
           files={review.tree.files}
           bodies={diff.bodies}
           loadFileSides={loadFileSides}
-          comments={review.comments}
+          comments={comments}
+          allPaths={isDiffRead && isWholeDiff ? allPaths : null}
           viewed={review.viewed}
           fileActions={fileActions}
-          focusPath={diff.focusPath}
-          focusThreadId={diff.focusThreadId}
-          onFocusHandled={diff.clearFocus}
+          focusPath={jump === null ? diff.focusPath : jump.path}
+          focusThreadId={jump === null ? diff.focusThreadId : jump.threadId}
+          onFocusHandled={clearJump}
           registerScroller={review.registerScroller}
           registerFileFocus={review.registerFileFocus}
           onActivePathChange={review.setActivePath}

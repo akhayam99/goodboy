@@ -45,15 +45,25 @@ export type DiffThread = {
   readonly isResolved: boolean;
   readonly isOutdated?: boolean;
   readonly fixTarget?: DiffThreadFixTarget;
+  readonly hasResult?: boolean;
+  readonly waiting?: 'fix' | 'answer' | null;
   readonly footer?: ReactNode;
   readonly canEdit: boolean;
-  readonly canClose: boolean;
   readonly canReopen: boolean;
   readonly canDelete?: boolean;
   readonly canRestore?: boolean;
   readonly actions?: ReadonlyArray<DiffThreadAction>;
   readonly lockReason?: string | null;
   readonly meta?: string | null;
+};
+
+export type DiffThreadTarget = {
+  readonly threadId: string;
+};
+
+export type DiffPlace = {
+  readonly path: string;
+  readonly line: number | null;
 };
 
 export type DiffLineTarget = {
@@ -72,12 +82,13 @@ export type DiffComments = {
   readonly onSubmit: (filePath: string, anchor: DiffCommentAnchor | null, body: string) => void;
   readonly onAskAgent?: (target: DiffLineTarget) => void;
   readonly onEdit?: (id: string, body: string) => Promise<void>;
-  readonly onClose?: (id: string) => void;
   readonly onReopen?: (id: string) => void;
   readonly onDelete?: (id: string) => void;
   readonly onReply?: (id: string, body: string) => Promise<void>;
   readonly onResolve?: (id: string) => Promise<void>;
   readonly onOpenInComments?: (id: string) => void;
+  readonly onGoToComment?: (target: DiffThreadTarget) => void;
+  readonly onShowInDiff?: (place: DiffPlace) => void;
 };
 
 export type DiffViewed = {

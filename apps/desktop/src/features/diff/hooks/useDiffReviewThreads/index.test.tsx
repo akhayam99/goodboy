@@ -137,7 +137,6 @@ describe('useDiffReviewThreads', () => {
       canReply: true,
       canResolve: true,
       canEdit: false,
-      canClose: false,
       canDelete: false,
     });
     expect(result.current.threads[1]).toMatchObject({ statusLabel: 'Resolved', isResolved: true });

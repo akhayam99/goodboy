@@ -41,7 +41,7 @@ type CandidateParams = {
 
 type MountParams = {
   readonly key: NoteKey;
-  readonly onGoToComment?: (threadId: string) => void;
+  readonly onGoToComment?: (target: { threadId: string }) => void;
   readonly onShowInDiff?: (place: { path: string; line: number | null }) => void;
 };
 
@@ -195,7 +195,7 @@ describe('CommentResult', () => {
     expect(within(block()).getByRole('button', { name: 'Apply 2 fixes' })).toBeTruthy();
     expect(block().textContent).toContain('Also fixes:');
     fireEvent.click(within(block()).getByRole('button', { name: /Cap the backoff/ }));
-    expect(onGoToComment).toHaveBeenCalledWith(threadOf({ key: 'open' }));
+    expect(onGoToComment).toHaveBeenCalledWith({ threadId: threadOf({ key: 'open' }) });
   });
 
   it('reads an answer as an answer with Reply and Close comment, never as a fix', async () => {

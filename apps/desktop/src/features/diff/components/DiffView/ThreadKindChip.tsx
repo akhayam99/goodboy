@@ -9,6 +9,9 @@ type Props = {
 };
 
 export const ThreadKindChip = ({ thread }: Props) => {
+  if (thread.source === 'note' && thread.kindLabel === undefined) {
+    return null;
+  }
   const Glyph = thread.source === 'host' ? HOST_GLYPH[thread.host ?? 'github'] : Pencil;
   return (
     <Chip

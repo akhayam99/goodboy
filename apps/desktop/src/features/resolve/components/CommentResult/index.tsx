@@ -12,7 +12,7 @@ import { useCommentRow } from '../ReviewFlow/useCommentRow';
 import type { ReviewEntry } from '../ReviewFlow/useReviewEntries';
 import { CommentResultActions } from './CommentResultActions';
 import { CommentResultAnswer } from './CommentResultAnswer';
-import { CommentResultChange } from './CommentResultChange';
+import { CommentResultChange, type CommentTarget } from './CommentResultChange';
 import { CommentResultReply } from './CommentResultReply';
 
 type Props = {
@@ -21,7 +21,7 @@ type Props = {
   readonly entries: ReadonlyArray<ReviewEntry>;
   readonly isActionless?: boolean;
   readonly fallback?: ReactNode;
-  readonly onGoToComment?: ((threadId: string) => void) | undefined;
+  readonly onGoToComment?: ((target: CommentTarget) => void) | undefined;
   readonly onShowInDiff?: ((place: ChangedLine) => void) | undefined;
 };
 

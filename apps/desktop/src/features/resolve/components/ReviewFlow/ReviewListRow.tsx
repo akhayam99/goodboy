@@ -22,6 +22,7 @@ import { COMMENT_RUN_COPY } from '../../commentRunCopy';
 import { REVIEW_COMMENT_NODE } from '../../reviewCommentState';
 import { ITEM_WORK_WORDS } from '../../../live-state/itemWork/itemWorkWords';
 import type { CommentWork } from '../../commentWorkOf';
+import type { CommentTarget } from '../CommentResult/CommentResultChange';
 import { CommentRowWork } from './CommentRowWork';
 import type { StopWorkParams } from './CommentWorkLine';
 import { entryBodyOf, entryTitleOf } from './entryTitle';
@@ -46,7 +47,7 @@ type Props = {
   readonly isSelected: boolean;
   readonly isSourceShown: boolean;
   readonly onSelect: () => void;
-  readonly onGoToComment: (threadId: string) => void;
+  readonly onGoToComment: (target: CommentTarget) => void;
   readonly selection: RowSelection | null;
 };
 

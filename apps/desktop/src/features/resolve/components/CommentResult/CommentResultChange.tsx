@@ -17,7 +17,11 @@ type Props = {
   readonly isOffTarget: boolean;
   readonly isFolded: boolean;
   readonly members: ReadonlyArray<SharedCandidateMember>;
-  readonly onGoToComment?: ((threadId: string) => void) | undefined;
+  readonly onGoToComment?: ((target: CommentTarget) => void) | undefined;
+};
+
+export type CommentTarget = {
+  readonly threadId: string;
 };
 
 type TitleParams = {
@@ -61,7 +65,7 @@ export const CommentResultChange = ({
               ) : (
                 <button
                   type="button"
-                  onClick={() => onGoToComment(member.threadId)}
+                  onClick={() => onGoToComment({ threadId: member.threadId })}
                   className={cn(
                     'min-w-0 truncate rounded-sm text-left text-foreground underline-offset-2 hover:underline',
                     FOCUS_RING,

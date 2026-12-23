@@ -81,7 +81,6 @@ const thread = (overrides: Partial<DiffThread> = {}): DiffThread => ({
   statusLabel: 'Open note',
   isResolved: false,
   canEdit: false,
-  canClose: true,
   canReopen: false,
   ...overrides,
 });
@@ -93,7 +92,6 @@ const commentsWith = (threads: ReadonlyArray<DiffThread>): DiffComments => ({
   allowFileLevel: true,
   onSubmit: vi.fn(),
   onAskAgent: vi.fn(),
-  onClose: vi.fn(),
   onReopen: vi.fn(),
   onDelete: vi.fn(),
 });
@@ -419,7 +417,7 @@ describe('DiffView comments', () => {
     expect(comments.onSubmit).not.toHaveBeenCalled();
   });
 
-  it('shows a note under its line with Fix and Close comment, and no control says Resolve', () => {
+  it('shows a note under its line with Fix, and no control says Close comment or Resolve', () => {
     const onFix = vi.fn();
     const comments = commentsWith([
       thread({ actions: [{ id: 'fix', label: 'Fix', isPrimary: true, onClick: onFix }] }),
@@ -428,26 +426,24 @@ describe('DiffView comments', () => {
     screen.getByText('Guard the residual when a weight is zero');
     fireEvent.click(screen.getByRole('button', { name: 'Fix' }));
     expect(onFix).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole('button', { name: 'Close comment' }));
-    expect(comments.onClose).toHaveBeenCalledWith('n1');
+    expect(screen.queryByRole('button', { name: 'Close comment' })).toBeNull();
     expect(screen.queryAllByRole('button', { name: /^Resolve/ })).toEqual([]);
   });
 
-  it('blocks Close comment and Delete on a note a fixer is working on, and says why', () => {
+  it('blocks Delete on a note a fixer is working on, and says why', () => {
     const reason = 'A fixer is working on this note';
     const comments = commentsWith([thread({ lockReason: reason, meta: 'Sonnet 5.5 · Medium' })]);
     render(<DiffView files={[LEDGER]} comments={comments} />);
-    const close = screen.getByRole('button', { name: 'Close comment' });
-    expect(close.hasAttribute('disabled')).toBe(true);
-    expect(close.hasAttribute('title')).toBe(false);
-    expect(tooltipTextOf({ element: close })).toBe(reason);
-    expect(screen.getByRole('button', { name: 'Delete' }).hasAttribute('disabled')).toBe(true);
+    const remove = screen.getByRole('button', { name: 'Delete' });
+    expect(remove.hasAttribute('disabled')).toBe(true);
+    expect(remove.hasAttribute('title')).toBe(false);
+    expect(tooltipTextOf({ element: remove })).toBe(reason);
     screen.getByText(reason);
   });
 
   it('collapses a resolved thread to one line with reopen', () => {
     const comments = commentsWith([
-      thread({ isResolved: true, statusLabel: 'Closed', canClose: false, canReopen: true }),
+      thread({ isResolved: true, statusLabel: 'Closed', canReopen: true }),
     ]);
     render(<DiffView files={[LEDGER]} comments={comments} />);
     const resolved = document.querySelector('[data-thread-state="resolved"]');
