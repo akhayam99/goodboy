@@ -36,7 +36,7 @@ const NO_WORKSPACE = 'Open a workspace first.';
 
 const NO_WORKFLOW = "That workflow can't start a session.";
 
-const placeOf = ({ state, args }: PlaceParams): Place | Blocked => {
+const startPlaceOf = ({ state, args }: PlaceParams): Place | Blocked => {
   if (args.project !== undefined) {
     const project = projectById(state.projects, args.project);
     return project === undefined
@@ -79,7 +79,7 @@ export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =
         ],
       },
       pre: ({ args, state }) => {
-        const place = placeOf({ state, args });
+        const place = startPlaceOf({ state, args });
         if ('reason' in place) {
           return place;
         }
@@ -99,7 +99,7 @@ export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =
           : null;
       },
       describe: ({ args, state }) => {
-        const place = placeOf({ state, args });
+        const place = startPlaceOf({ state, args });
         if ('reason' in place) {
           return 'Start a session';
         }
@@ -115,7 +115,7 @@ export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =
       },
       run: async ({ args, env }) => {
         const state = env.getState();
-        const place = placeOf({ state, args });
+        const place = startPlaceOf({ state, args });
         if ('reason' in place) {
           return { isOk: false, reason: place.reason };
         }

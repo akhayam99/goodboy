@@ -54,7 +54,7 @@ const AROUND: ReadonlySet<string> = new Set([
   'è',
 ]);
 
-const textOf = ({ value }: ValueParams): string | null => {
+const saidTextOf = ({ value }: ValueParams): string | null => {
   if (typeof value === 'string') {
     return value;
   }
@@ -76,8 +76,8 @@ export const issueStartStep = ({ step }: Params): PlanInputStep => {
     return step;
   }
   const { project, goal } = step.args;
-  const goalText = textOf({ value: goal })?.trim() ?? '';
-  const projectText = textOf({ value: project }) ?? '';
+  const goalText = saidTextOf({ value: goal })?.trim() ?? '';
+  const projectText = saidTextOf({ value: project }) ?? '';
   const goalKey = onlyIssueKeyOf({ text: goalText });
   const projectKey = onlyIssueKeyOf({ text: projectText });
   const key = goalKey ?? (goalText === '' ? projectKey : null);
