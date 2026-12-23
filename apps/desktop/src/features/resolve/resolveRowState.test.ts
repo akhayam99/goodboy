@@ -8,7 +8,7 @@ const base = {
   isLeftOpen: false,
   pushedSha: null,
   pushError: null,
-  runFailure: 'No reason was recorded',
+  runFailure: 'The agent stopped before it finished',
 } as const;
 
 const EXPECTED: Record<ResolveStage, ResolveUiState> = {

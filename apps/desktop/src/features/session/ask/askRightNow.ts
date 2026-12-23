@@ -23,16 +23,19 @@ export type AskRightNowInput = {
 
 const COUNTED_WORDS: ReadonlyArray<ResolveWord> = [
   'to_review',
+  'answered',
   'question',
   'push_failed',
   'couldnt_fix',
   'working',
+  'applied',
   'ready',
 ];
 
 const NEEDS_YOU_WORDS: ReadonlyArray<ResolveWord> = [
   'question',
   'to_review',
+  'answered',
   'push_failed',
   'couldnt_fix',
 ];
@@ -136,7 +139,8 @@ export const askSuggestions = ({
   const needsYou =
     openQuestionsFrom.length > 0 ||
     commentWords.includes('question') ||
-    commentWords.includes('to_review');
+    commentWords.includes('to_review') ||
+    commentWords.includes('answered');
   const failed = failedAgents[0];
   const candidates = [
     needsYou ? 'What needs me?' : null,

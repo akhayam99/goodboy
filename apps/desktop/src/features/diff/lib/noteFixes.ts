@@ -1,36 +1,38 @@
 import type { Tone } from '@goodboy/ui';
-import type {
-  DiffComment,
-  EffortLevel,
-  ResolveAttempt,
-  ResolveQueueItemWithThread,
-} from '@goodboy/types';
-import { EFFORT_LABEL, modelLabel } from '../../chat/utils/chat-constants';
+import type { DiffComment, ResolveAttempt, ResolveQueueItemWithThread } from '@goodboy/types';
 import { buildResolveQueueRows, type ResolveQueueRow } from '../../resolve/buildResolveQueueRows';
+import { RESOLVE_WORD_LABEL } from '../../resolve/commentProjection';
 import { noteIdOfThread, noteThreadId } from '../../resolve/notes/noteThread';
 import {
   REVIEW_COMMENT_TONE,
+  commentOutcomeOfRow,
   reviewCommentStateOf,
   reviewCommentWord,
   type ReviewCommentState,
 } from '../../resolve/reviewCommentState';
-import { REVIEW_LAUNCH_LABEL } from '../../resolve/reviewLaunchCopy';
 
 export type NoteFixGroup = 'open' | 'working' | 'needs' | 'ready' | 'failed' | 'done';
 
+export type WaitingResult = 'fix' | 'answer';
+
 export const NOTE_LOCK_REASON = 'A fixer is working on this comment';
 
-const OPEN_NOTE_WORD = 'Open comment';
 const CLOSED_NOTE_WORD = 'Closed';
+
+const RESULT_WORDS: ReadonlySet<string> = new Set([
+  RESOLVE_WORD_LABEL.applied,
+  RESOLVE_WORD_LABEL.answered,
+]);
 
 export type NoteFix = {
   readonly note: DiffComment;
   readonly threadId: string;
   readonly state: ReviewCommentState | null;
   readonly group: NoteFixGroup;
-  readonly word: string;
+  readonly word: string | null;
   readonly tone: Tone;
-  readonly run: string | null;
+  readonly waiting: WaitingResult | null;
+  readonly hasResult: boolean;
   readonly isClosed: boolean;
   readonly canReopen: boolean;
   readonly isLocked: boolean;
@@ -57,26 +59,6 @@ export const FIX_GROUP_OF_STATE: Record<ReviewCommentState, NoteFixGroup> = {
   resolved: 'done',
 };
 
-const isEffortLevel = (value: string): value is EffortLevel => value in EFFORT_LABEL;
-
-const runLineOf = ({ attempt }: { readonly attempt: ResolveAttempt | null }): string | null => {
-  if (attempt === null) {
-    return null;
-  }
-  const style = attempt.launchChoice?.commitStyle ?? null;
-  return [
-    modelLabel(attempt.model),
-    attempt.effort !== null && isEffortLevel(attempt.effort) ? EFFORT_LABEL[attempt.effort] : null,
-    style === null
-      ? null
-      : style === 'fixup'
-        ? REVIEW_LAUNCH_LABEL.fixup
-        : REVIEW_LAUNCH_LABEL.newCommit,
-  ]
-    .filter((part): part is string => part !== null)
-    .join(' · ');
-};
-
 const noteIdOfRow = ({ row }: { readonly row: ResolveQueueRow }): string | null =>
   row.thread.diffCommentId ?? noteIdOfThread({ threadId: row.thread.threadId });
 
@@ -88,11 +70,12 @@ const wordOf = ({
   readonly state: ReviewCommentState | null;
   readonly row: ResolveQueueRow | undefined;
   readonly isClosed: boolean;
-}): string => {
-  if (row === undefined || state === null || state === 'new' || state === 'resolved') {
-    return isClosed ? CLOSED_NOTE_WORD : OPEN_NOTE_WORD;
+}): string | null => {
+  if (row === undefined || state === null || state === 'new') {
+    return isClosed ? CLOSED_NOTE_WORD : null;
   }
-  return reviewCommentWord({ state, row });
+  const word = reviewCommentWord({ state, row });
+  return isClosed && !RESULT_WORDS.has(word) ? CLOSED_NOTE_WORD : word;
 };
 
 export const noteFixesOf = ({ notes, entries, attempts }: Params): ReadonlyArray<NoteFix> => {
@@ -119,14 +102,21 @@ export const noteFixesOf = ({ notes, entries, attempts }: Params): ReadonlyArray
     const isClosed = note.status === 'resolved';
     const state = row === undefined ? null : reviewCommentStateOf({ row });
     const group = isClosed ? 'done' : state === null ? 'open' : FIX_GROUP_OF_STATE[state];
+    const word = wordOf({ state, row, isClosed });
+    const outcome = row === undefined ? null : commentOutcomeOfRow({ row });
     return {
       note,
       threadId: row?.thread.threadId ?? noteThreadId({ noteId: note.id }),
       state,
       group,
-      word: wordOf({ state, row, isClosed }),
+      word,
       tone: state === null || state === 'new' ? 'primary' : REVIEW_COMMENT_TONE[state],
-      run: runLineOf({ attempt: row?.attempt ?? null }),
+      waiting: group === 'ready' ? (outcome === 'answer' ? 'answer' : 'fix') : null,
+      hasResult:
+        group === 'needs' ||
+        group === 'ready' ||
+        group === 'failed' ||
+        (word !== null && RESULT_WORDS.has(word)),
       isClosed,
       canReopen: isClosed && (state === null || state === 'new' || state === 'resolved'),
       isLocked: !isClosed && state === 'drafting',

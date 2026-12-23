@@ -12,6 +12,28 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.66.3
+
+This release shows what a fix did right under your comment, and keeps the diff in step with your files.
+
+### Improved
+
+#### What a fix did, right under your comment
+<!-- gb area=review pr=2925 -->
+
+A comment in **Changes** now shows its result in place: the answer, the whole change and **Apply**. **Reply** sends the same agent back with your words. An applied comment stays as one line you can open again.
+
+#### Mute yourself from the call pill
+<!-- gb area=app pr=2925 -->
+
+The small pill over your calls has a mic button. Press it to keep your voice out of the transcript, without opening Goodboy. The call goes on being transcribed.
+
+### Fixed
+- Fixed sites in the browser using the microphone without asking you first. <!-- gb area=app pr=2925 -->
+- Fixed the Changes tab keeping the old diff after you applied a fix, until you left the page and came back. <!-- gb area=review pr=2925 -->
+- Fixed a note disappearing from the diff when its line was gone. <!-- gb area=review pr=2925 -->
+- Fixed "start a session for ACME-12" asking for a project it didn't need, with a Retry that could never work. <!-- gb area=sessions pr=2925 -->
+
 ## Goodboy v0.66.2
 
 This release makes talking to Goodboy a conversation in one chat, and turns the window of your calls into a small pill you can move and close.

@@ -3,11 +3,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { FileDiff } from '@goodboy/types';
+import { nextSessionId } from '@goodboy/types/testing';
 import { CommentThread } from './CommentThread';
 import type { ReactElement } from 'react';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import { DiffView } from '.';
 import type { DiffComments, DiffThread } from './types';
+
+vi.mock('../../../resolve/ThreadCommentResult', () => ({
+  ThreadCommentResult: () => <div>result block</div>,
+}));
 
 vi.mock('../../hooks/useDiffTokens', () => ({
   useDiffTokens: () => null,
@@ -52,7 +57,6 @@ const NOTE: DiffThread = {
   statusLabel: 'Open',
   isResolved: false,
   canEdit: true,
-  canClose: true,
   canReopen: false,
 };
 
@@ -77,7 +81,6 @@ const HOST: DiffThread = {
   canReply: true,
   canResolve: true,
   canEdit: false,
-  canClose: false,
   canReopen: false,
   canDelete: false,
 };
@@ -92,7 +95,6 @@ const commentsWith = (
   allowFileLevel: true,
   onSubmit: vi.fn(),
   onEdit: vi.fn(async () => undefined),
-  onClose: vi.fn(),
   onReopen: vi.fn(),
   onDelete: vi.fn(),
   onReply: vi.fn(async () => undefined),
@@ -111,7 +113,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const noteCard = (): HTMLElement => screen.getByRole('article', { name: /^Draft from You/ });
+const noteCard = (): HTMLElement => screen.getByRole('article', { name: /^Comment from You/ });
 
 const hostCard = (): HTMLElement =>
   screen.getByRole('article', { name: /^On GitHub from Cascadia Ops/ });
@@ -120,21 +122,21 @@ describe('a note and a host thread on one file', () => {
   it('draw different chips and are both reachable by role', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([NOTE, HOST])} />);
 
-    expect(within(noteCard()).getByText('Draft')).toBeDefined();
+    expect(within(noteCard()).queryByText('Draft')).toBeNull();
     expect(within(hostCard()).getByText('On GitHub')).toBeDefined();
     expect(within(noteCard()).queryByText('On GitHub')).toBeNull();
     expect(within(hostCard()).queryByText('Draft')).toBeNull();
     expect(within(hostCard()).getByText('Open')).toBeDefined();
   });
 
-  it('give a note Edit, Close and Delete and no Reply, Resolve or Open in Review', () => {
+  it('give a note Edit and Delete and no Close, Reply, Resolve or Open in Review', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([NOTE])} />);
 
     const card = noteCard();
-    for (const name of ['Edit', 'Close comment', 'Delete']) {
+    for (const name of ['Edit', 'Delete']) {
       expect(within(card).getByRole('button', { name })).toBeDefined();
     }
-    for (const name of ['Reply', 'Resolve', 'Open in Review']) {
+    for (const name of ['Close comment', 'Reply', 'Resolve', 'Open in Review']) {
       expect(within(card).queryByRole('button', { name })).toBeNull();
     }
   });
@@ -325,19 +327,73 @@ describe('a note in Files', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeDefined();
   });
 
-  it('shows what the triage slot is given, right after the kind chip', () => {
-    render(
-      <CommentThread
-        thread={NOTE}
-        comments={commentsWith([NOTE])}
-        outcome={<span>Fix proposed</span>}
-      />,
-    );
+  it('keeps the words of an edit when the comment turns into a result meanwhile', () => {
+    const { rerender } = render(<CommentThread thread={NOTE} comments={commentsWith([NOTE])} />);
+    fireEvent.click(within(noteCard()).getByRole('button', { name: 'Edit' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Edit comment' }), {
+      target: { value: 'Half a sentence' },
+    });
 
-    const card = noteCard();
-    const chip = within(card).getByText('Draft');
-    const outcome = within(card).getByText('Fix proposed');
-    expect(chip.compareDocumentPosition(outcome) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const closed = { ...NOTE, isResolved: true, statusLabel: 'Applied', canEdit: false };
+    rerender(<CommentThread thread={closed} comments={commentsWith([closed])} />);
+
+    const box = screen.getByRole('textbox', { name: 'Edit comment' });
+    expect(box instanceof HTMLTextAreaElement && box.value).toBe('Half a sentence');
+  });
+
+  it('keeps the words of a reply when the host thread closes meanwhile', () => {
+    const { rerender } = render(<CommentThread thread={HOST} comments={commentsWith([HOST])} />);
+    fireEvent.click(within(hostCard()).getByRole('button', { name: 'Reply' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reply to Cascadia Ops' }), {
+      target: { value: 'Half a reply' },
+    });
+
+    const closed = { ...HOST, isResolved: true, statusLabel: 'Resolved' };
+    rerender(<CommentThread thread={closed} comments={commentsWith([closed])} />);
+
+    const box = screen.getByRole('textbox', { name: 'Reply to Cascadia Ops' });
+    expect(box instanceof HTMLTextAreaElement && box.value).toBe('Half a reply');
+  });
+
+  it('keeps a comment that closes during this visit open with its body', () => {
+    const { rerender } = render(<CommentThread thread={NOTE} comments={commentsWith([NOTE])} />);
+
+    const closed = { ...NOTE, isResolved: true, statusLabel: 'Applied', canEdit: false };
+    rerender(<CommentThread thread={closed} comments={commentsWith([closed])} />);
+
+    const card = screen.getByRole('article', { name: /^Comment from You/ });
+    expect(card.getAttribute('data-thread-state')).toBe('resolved');
+    within(card).getByText('Keep the note out of the row');
+    within(card).getByText('Applied');
+  });
+
+  it('shows a comment closed before this visit as one line that opens its result again', () => {
+    const closed: DiffThread = {
+      ...NOTE,
+      isResolved: true,
+      statusLabel: 'Applied',
+      canEdit: false,
+      hasResult: true,
+      fixTarget: { sessionId: nextSessionId(), threadId: 'note:note-1' },
+    };
+    render(<CommentThread thread={closed} comments={commentsWith([closed])} />);
+
+    expect(screen.queryByText('result block')).toBeNull();
+    const line = screen.getByRole('button', { name: /^Applied/ });
+    expect(line.getAttribute('aria-expanded')).toBe('false');
+    line.focus();
+    fireEvent.click(line);
+
+    screen.getByText('result block');
+    screen.getByText('Keep the note out of the row');
+  });
+
+  it('draws no empty state chip on an open note of yours', () => {
+    const open = { ...NOTE, statusLabel: '' };
+    render(<CommentThread thread={open} comments={commentsWith([open])} />);
+
+    expect(noteCard().querySelectorAll('[data-slot="chip"]')).toHaveLength(0);
+    expect(within(noteCard()).queryByText('Open comment')).toBeNull();
   });
 
   it('carries no per thread fix control', () => {
@@ -537,7 +593,36 @@ describe('landing on a thread', () => {
 
     await waitFor(() => expect(onFocusHandled).toHaveBeenCalled());
     await waitFor(() => expect(document.activeElement).toBe(hostCard()));
-    expect(vi.mocked(Element.prototype.scrollIntoView)).toHaveBeenCalledWith({ block: 'center' });
+    const scrolled = vi.mocked(Element.prototype.scrollIntoView);
+    await waitFor(() => expect(scrolled.mock.contexts.at(-1)).toBe(hostCard()));
+    expect(scrolled).toHaveBeenLastCalledWith({ block: 'start' });
+    expect(
+      scrolled.mock.contexts.some(
+        (context) => context instanceof Element && context.hasAttribute('data-file-card'),
+      ),
+    ).toBe(false);
+  });
+
+  it('lands on the first changed line of a fix, not on the top of its file', async () => {
+    const comments = commentsWith([NOTE]);
+    const { rerender } = renderWithMenu(<DiffView files={[FILE]} comments={comments} />);
+    const line = FILE.hunks[0]?.lines.find((candidate) => candidate.kind === 'add')?.newLine ?? 0;
+    vi.mocked(Element.prototype.scrollIntoView).mockClear();
+
+    rerender(
+      <DiffView
+        files={[FILE]}
+        comments={comments}
+        focusPath={FILE.path}
+        focusLine={line}
+        onFocusHandled={vi.fn()}
+      />,
+    );
+
+    const scrolled = vi.mocked(Element.prototype.scrollIntoView);
+    await waitFor(() => expect(scrolled).toHaveBeenCalled());
+    const landed = scrolled.mock.contexts.at(-1);
+    expect(landed instanceof Element && landed.getAttribute('data-gutter')).toBe(`new:${line}`);
   });
 
   it('opens a file the reader had closed to land on the thread inside it', async () => {
@@ -546,7 +631,7 @@ describe('landing on a thread', () => {
     const { rerender } = renderWithMenu(
       <DiffView files={[FILE]} comments={comments} viewed={viewed} />,
     );
-    expect(screen.queryByRole('article', { name: /^Draft from You/ })).toBeNull();
+    expect(screen.queryByRole('article', { name: /^Comment from You/ })).toBeNull();
 
     rerender(
       <DiffView

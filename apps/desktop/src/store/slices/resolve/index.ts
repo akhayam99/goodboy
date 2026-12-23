@@ -41,6 +41,8 @@ import { publishThreadNow } from './publication/publishThreadNow';
 import { reconcileHandReplies } from './reconcileHandReplies';
 import { switchToReplyOnly } from './switchToReplyOnly';
 import { discardProposedFix } from './discardFix/discardProposedFix';
+import { replyToReadyFix } from './discardFix/replyToReadyFix';
+import { continueResolveLaunch } from './continueResolveLaunch';
 import { recheckThread, settleThreadRecheck } from './recheckThread';
 import { resolveThreadOnRemote } from './resolveThreadOnRemote';
 import { settleResolveSourceChange } from './settleResolveSourceChange';
@@ -67,6 +69,7 @@ import type {
   ItemParams,
   ThreadParams,
   DiscardFixParams,
+  ReplyToFixParams,
   ItemRevisionParams,
   CandidateBeginParams,
   CandidateCaptureParams,
@@ -106,10 +109,13 @@ export const createResolveSlice = ({ set, get }: SliceParams): ResolveActions =>
     }
     void serialize({ sessionId, run: () => drainResolveQueue({ set, get, sessionId }) });
   };
-  const settleLane = async <T>({ sessionId, run }: WriteParams<T>): Promise<T> => {
-    const result = await serialize({ sessionId, run });
+  const settleAfter = async ({ sessionId }: SessionParams): Promise<void> => {
     await reconcileLane({ sessionId }).catch(() => undefined);
     startWaitingFixes({ sessionId });
+  };
+  const settleLane = async <T>({ sessionId, run }: WriteParams<T>): Promise<T> => {
+    const result = await serialize({ sessionId, run });
+    await settleAfter({ sessionId });
     return result;
   };
   return {
@@ -120,8 +126,7 @@ export const createResolveSlice = ({ set, get }: SliceParams): ResolveActions =>
           run: () => acceptResolveQueueItem({ set, get, ...params }),
         });
       } finally {
-        await reconcileLane({ sessionId: params.sessionId }).catch(() => undefined);
-        startWaitingFixes({ sessionId: params.sessionId });
+        await settleAfter({ sessionId: params.sessionId });
       }
     },
     refuseResolveQueueItem: (params: ItemRevisionParams) =>
@@ -166,6 +171,28 @@ export const createResolveSlice = ({ set, get }: SliceParams): ResolveActions =>
         sessionId,
         run: () => discardProposedFix({ set, get, sessionId, threadId, worktreePath }),
       }),
+    replyToReadyFix: async ({ sessionId, threadId, hint }: ReplyToFixParams) => {
+      try {
+        await replyToReadyFix({
+          set,
+          get,
+          sessionId,
+          threadId,
+          serialize,
+          start: ({ threadIds, rows }) =>
+            continueResolveLaunch({
+              get,
+              sessionId,
+              entries: threadIds.map((id) => ({ threadId: id, intent: 'retry' as const })),
+              hint,
+              rows,
+              onStarted: async () => undefined,
+            }),
+        });
+      } finally {
+        await settleAfter({ sessionId });
+      }
+    },
     recheckThread: (params: ThreadParams) => recheckThread({ set, get, ...params }),
     settleThreadRecheck: (
       params: SessionParams & {

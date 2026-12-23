@@ -11,6 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getSessionById } from '@goodboy/db';
 import { AUTO_SEED_SESSION, seedAutoSession } from '@goodboy/db/test-helpers/auto-seeds';
 import {
   brandId,
@@ -30,6 +31,7 @@ import {
   storySqlite,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { readAutoLevel } from '../../../store/runtime/auto/level/readAutoLevel';
 import { writeAutoLevel } from '../../../store/runtime/auto/level/writeAutoLevel';
 import type { StartKind } from '../contract/vocabulary';
@@ -123,5 +125,80 @@ describe('the initiative a phone start hands the Mac', () => {
     await launch({ startKind: 'agentScout' });
 
     expect(await sessionLevel()).toBe(4);
+  });
+});
+
+describe('a start said yes to after the screen moved to another workspace', () => {
+  const ELSEWHERE = brandId<WorkspaceId>({ value: 'workspace-cascadia' });
+
+  const ports = () =>
+    startPortsOf({
+      resolveTask: async () => {
+        throw new Error('No task backs this start');
+      },
+    });
+
+  it('loads the session it was told to start and starts the Lead in it', async () => {
+    const loadedAtSpawn: Array<WorkspaceId | undefined> = [];
+    useAppStore.setState({
+      currentWorkspaceId: ELSEWHERE,
+      spawnAgent: vi.fn<StoryState['spawnAgent']>(async (sessionId) => {
+        loadedAtSpawn.push(sessionById(useAppStore.getState().sessions, sessionId)?.workspaceId);
+        return AGENT;
+      }),
+    });
+    const { session } = await useAppStore.getState().createSession({
+      workspaceId: WORKSPACE,
+      goal: 'Fix the totals table on the ledger-core page',
+    });
+
+    expect(sessionById(useAppStore.getState().sessions, session.id)).toBeUndefined();
+
+    await ports().launch({
+      sessionId: session.id,
+      mode: 'default',
+      startKind: 'lead',
+      preset: null,
+      ask: 'Fix the totals table on the ledger-core page',
+      limit: null,
+      level: null,
+    });
+
+    expect(loadedAtSpawn).toEqual([WORKSPACE]);
+    expect(useAppStore.getState().spawnAgent).toHaveBeenCalledWith(
+      session.id,
+      expect.objectContaining({ initialPrompt: 'Fix the totals table on the ledger-core page' }),
+    );
+  });
+
+  it('throws away a session of the other workspace when the start fails', async () => {
+    useAppStore.setState({
+      currentWorkspaceId: ELSEWHERE,
+      spawnAgent: vi.fn<StoryState['spawnAgent']>(async () => {
+        throw new Error('no route');
+      }),
+    });
+    const { session } = await useAppStore.getState().createSession({
+      workspaceId: WORKSPACE,
+      goal: 'Fix the totals table on the ledger-core page',
+    });
+    const start = ports();
+
+    await expect(
+      start.launch({
+        sessionId: session.id,
+        mode: 'default',
+        startKind: 'lead',
+        preset: null,
+        ask: 'Fix the totals table on the ledger-core page',
+        limit: null,
+        level: null,
+      }),
+    ).rejects.toThrow('no route');
+    await start.discard({ sessionId: session.id });
+
+    expect(await getSessionById(storySqlite(), session.id)).toBeNull();
+    expect(sessionById(useAppStore.getState().sessions, session.id)).toBeUndefined();
+    expect(useAppStore.getState().sessionProjectMounts[session.id]).toBeUndefined();
   });
 });

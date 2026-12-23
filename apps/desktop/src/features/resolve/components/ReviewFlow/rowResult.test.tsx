@@ -115,12 +115,14 @@ describe('a comment fix ready on its row', () => {
     fireEvent.click(review);
 
     expect(review.getAttribute('aria-expanded')).toBe('true');
-    const panel = within(item).getByRole('region', { name: 'Proposed fix' });
-    within(panel).getByRole('button', { name: 'Apply' });
-    within(panel).getByRole('button', { name: 'Retry with a hint' });
+    const panel = within(item).getByRole('group', { name: 'Result' });
+    within(panel).getByRole('button', { name: /^Apply/ });
+    within(panel).getByRole('button', { name: 'Reply' });
     within(panel).getByRole('button', { name: 'Discard' });
+    expect(within(item).getAllByRole('button', { name: /^Apply/ })).toHaveLength(1);
+    expect(within(item).queryByRole('button', { name: 'Retry with a hint' })).toBeNull();
     fireEvent.click(review);
-    expect(within(item).queryByRole('region', { name: 'Proposed fix' })).toBeNull();
+    expect(within(item).queryByRole('group', { name: 'Result' })).toBeNull();
   });
 
   it('applies the fix of that comment only, once while it is pending, with the undo bar after', async () => {
@@ -135,7 +137,8 @@ describe('a comment fix ready on its row', () => {
     stub({ acceptReviewComments, undoReviewAccepts });
     await mount({ name: 'resolve-fix-ready' });
     const threadId = threadOf({ index: 0 });
-    const apply = within(rowAt({ index: 0 })).getByRole('button', { name: 'Apply' });
+    fireEvent.click(within(rowAt({ index: 0 })).getByRole('button', { name: 'Review' }));
+    const apply = within(rowAt({ index: 0 })).getByRole('button', { name: /^Apply/ });
 
     fireEvent.click(apply);
     await waitFor(() => expect(apply.getAttribute('aria-busy')).toBe('true'));
@@ -179,7 +182,7 @@ describe('a comment fix ready on its row', () => {
       sessionId: SESSION_ID,
       threadId,
     });
-    const applies = within(item).getAllByRole('button', { name: 'Apply' });
+    const applies = within(item).getAllByRole('button', { name: /^Apply/ });
     expect(applies.every((button) => button.hasAttribute('disabled'))).toBe(true);
   });
 

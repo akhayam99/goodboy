@@ -21,15 +21,17 @@ export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | 
   if (kind === 'terminalTab') {
     return screen.terminalTabId ?? null;
   }
+  const workspaceId =
+    screen.workspaceId === undefined ? state.currentWorkspaceId : screen.workspaceId;
   if (kind === 'workspace') {
-    return state.currentWorkspaceId;
+    return workspaceId;
   }
   if (kind === 'file') {
     return exploreFilesOf({ state }).find((found) => !found.entry.isDir)?.path ?? null;
   }
   if (kind === 'reminder') {
     const open = state.captureEntries.filter(
-      (entry) => entry.workspaceId === state.currentWorkspaceId && entry.doneAt === null,
+      (entry) => entry.workspaceId === workspaceId && entry.doneAt === null,
     );
     return open.length === 1 ? (open[0]?.id ?? null) : null;
   }

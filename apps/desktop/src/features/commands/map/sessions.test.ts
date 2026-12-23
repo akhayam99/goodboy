@@ -12,13 +12,14 @@ vi.mock('../../../shared/lib/db', async () =>
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
+  DEFAULT_WORKFLOW_RULES,
   type IsoDateTime,
   type SessionId,
   type Workflow,
   type WorkflowId,
   type WorkspaceId,
 } from '@goodboy/types';
-import { aProject, aSession, anAgent } from '@goodboy/types/testing';
+import { aProject, aSession, anAgent, EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -29,6 +30,7 @@ import {
 } from '../../../store/storyHarness';
 import type { DiscardParams, StartLaunchParams } from '../../companion/actions/handlerTypes';
 import type { PlanInputStep } from '../plan';
+import { resolveSpokenArgs } from '../resolve/resolveSpokenArgs';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { sessionStartOf } from './sessionStartOf';
 import { sessionStartRunOf } from './sessionStartRunOf';
@@ -44,6 +46,8 @@ const parquet = aSession({
   archivedAt: ARCHIVED_AT,
 });
 const project = aProject({ workspaceId: WORKSPACE, name: 'ledger-core' });
+
+type CreateSession = ReturnType<StoryStore['getState']>['createSession'];
 
 let store: StoryStore;
 let commandMap: ReadonlyArray<AnyVoiceCommand>;
@@ -356,6 +360,102 @@ describe('session.start', () => {
       expect.objectContaining({ sessionId: other.id, startKind: 'lead', ask: 'add a CSV export' }),
     );
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+  });
+
+  it('starts with no project in the workspace the person was in when they asked', async () => {
+    const createSession = vi.fn<CreateSession>(async () => ({ session: other }));
+    store.setState({ createSession, currentSessionId: null });
+    const ports = startPorts();
+    const extra = [
+      sessionStartOf({ ports }),
+      ...commandMap.filter((command) => command.id !== 'session.start'),
+    ];
+    const kit = voiceTestKit({ store, extra });
+    await store.getState().startPlan({
+      utterance: 'avvia una sessione per sistemare i retry',
+      ports: { ...kit.ports, resolveArgs: resolveSpokenArgs },
+      steps: [{ commandId: 'session.start', args: { goal: 'sistemare i retry' } }],
+    });
+    const step = store.getState().voicePlan?.steps[0];
+
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Start the Lead with no limit: sistemare i retry',
+    );
+
+    store.setState({ currentWorkspaceId: brandId<WorkspaceId>({ value: 'ws-cascadia' }) });
+    await store
+      .getState()
+      .confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
+
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: WORKSPACE,
+        shouldPickFolders: true,
+        goal: 'sistemare i retry',
+      }),
+    );
+    expect(createSession.mock.calls[0]?.[0]).not.toHaveProperty('projectId');
+    expect(ports.launch).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: other.id, startKind: 'lead', ask: 'sistemare i retry' }),
+    );
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+  });
+
+  it('starts in the workspace of the plan when it changes while an earlier step waits', async () => {
+    const createSession = vi.fn<CreateSession>(async () => ({ session: other }));
+    store.setState({ createSession, currentSessionId: null });
+    const ports = startPorts();
+    const extra = [
+      sessionStartOf({ ports }),
+      ...commandMap.filter((command) => command.id !== 'session.start'),
+    ];
+    const kit = voiceTestKit({ store, extra });
+    await store.getState().startPlan({
+      utterance: 'avvia una sessione per i retry e una per le firme',
+      ports: { ...kit.ports, resolveArgs: resolveSpokenArgs },
+      steps: [
+        { commandId: 'session.start', args: { goal: 'sistemare i retry' } },
+        { commandId: 'session.start', args: { goal: 'controllare le firme' } },
+      ],
+    });
+    const planId = store.getState().voicePlan?.id ?? '';
+
+    store.setState({ currentWorkspaceId: brandId<WorkspaceId>({ value: 'ws-cascadia' }) });
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
+    await store.getState().confirmStep({ planId, stepIndex: 1 });
+
+    expect(createSession).toHaveBeenCalledTimes(2);
+    expect(createSession.mock.calls.map(([input]) => input.workspaceId)).toEqual([
+      WORKSPACE,
+      WORKSPACE,
+    ]);
+    expect(createSession.mock.calls[1]?.[0].goal).toBe('controllare le firme');
+  });
+
+  it('starts with the limit of the workspace even when its rules load only while the session is made', async () => {
+    const createSession = vi.fn<CreateSession>(async () => {
+      store.setState((state) => ({
+        workspaceOverrides: {
+          ...state.workspaceOverrides,
+          [WORKSPACE]: {
+            ...EMPTY_OVERRIDES,
+            workflowRules: { ...DEFAULT_WORKFLOW_RULES, spendLimitUsd: 5 },
+          },
+        },
+      }));
+      return { session: other };
+    });
+    store.setState({ createSession, workspaceOverrides: {} });
+    const ports = startPorts();
+    await runStart({ ports, goal: 'fix retries' });
+
+    await store
+      .getState()
+      .confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
+
+    expect(ports.launch).toHaveBeenCalledWith(
+      expect.objectContaining({ limit: { usd: 5, source: 'default' } }),
+    );
   });
 
   it('a cancel creates nothing', async () => {

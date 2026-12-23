@@ -50,7 +50,7 @@ describe('rowFixOf', () => {
   it('says failed with the cause when the run did not finish', () => {
     expect(fixOf({ stage: 'failed' })).toEqual({
       kind: 'failed',
-      sentence: 'No reason was recorded',
+      sentence: 'The agent stopped before it finished',
     });
   });
 

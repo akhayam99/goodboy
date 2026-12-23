@@ -4,6 +4,7 @@ import type { AppStore } from '../../../store/store';
 import { indexedRecordOf } from '../../inbox/indexedRecordOf';
 import { launchSpecFor, type LaunchSpec } from '../../inbox/launchSpecFor';
 import type { IndexedRecord } from '../../inbox/indexedRecordOf';
+import { recordSessionId } from '../../inbox/recordSessionId';
 import type { Blocked } from '../blocked';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
@@ -26,10 +27,16 @@ type ReadParams = {
 type Launchable = {
   readonly indexed: IndexedRecord;
   readonly spec: LaunchSpec;
-  readonly project: Project;
+  readonly project: Project | null;
+};
+
+type TextParams = {
+  readonly found: Launchable;
 };
 
 const GONE = "That issue isn't available.";
+
+const NO_PROJECT = "That project isn't available.";
 
 const launchableOf = ({ state, args }: ReadParams): Launchable | Blocked => {
   const indexed = indexedRecordOf({ state, recordKey: args.record });
@@ -38,14 +45,30 @@ const launchableOf = ({ state, args }: ReadParams): Launchable | Blocked => {
     return { reason: GONE };
   }
   if (spec.linkedSessionId !== null) {
-    return { reason: `${indexed.record.identifier} already has a session. Open it instead.` };
+    return { reason: `${indexed.record.identifier} already has a session.` };
   }
-  const projectId = args.project ?? indexed.record.projectIds?.[0] ?? null;
-  const project = projectId === null ? undefined : projectById(state.projects, projectId);
-  if (project === undefined || project.workspaceId !== indexed.workspaceId) {
-    return { reason: `Say which project to start ${indexed.record.identifier} on.` };
+  if (args.project === undefined) {
+    const ownId = indexed.record.projectIds?.[0];
+    const own = ownId === undefined ? undefined : projectById(state.projects, ownId);
+    const project = own !== undefined && own.workspaceId === indexed.workspaceId ? own : null;
+    return { indexed, spec, project };
   }
-  return { indexed, spec, project };
+  const said = projectById(state.projects, args.project);
+  if (said === undefined) {
+    return { reason: NO_PROJECT };
+  }
+  if (said.workspaceId !== indexed.workspaceId) {
+    return {
+      reason: `${said.name} is in another workspace than ${indexed.record.identifier}.`,
+    };
+  }
+  return { indexed, spec, project: said };
+};
+
+const startTextOf = ({ found }: TextParams): string => {
+  const { identifier, title } = found.indexed.record;
+  const where = found.project === null ? '' : ` on ${found.project.name}`;
+  return `Start the Lead${where} from ${identifier}: ${title}`;
 };
 
 export const recordLaunchOf = ({ ports }: Params): AnyVoiceCommand =>
@@ -60,8 +83,26 @@ export const recordLaunchOf = ({ ports }: Params): AnyVoiceCommand =>
       undo: 'none',
       verb: 'Start',
       phrases: {
-        it: ['lavora su LIN-142', 'avvia una sessione dalla issue del webhook'],
-        en: ['work on LIN-142', 'start a session from the webhook issue'],
+        it: [
+          'lavora su LIN-142',
+          'avvia una sessione dalla issue del webhook',
+          'avvia una sessione per ACME-12',
+          'avvia una nuova sessione per ACME-12',
+          'nuova sessione per ACME-12',
+        ],
+        en: [
+          'work on LIN-142',
+          'start a session from the webhook issue',
+          'start a session for ACME-12',
+          'start a new session for ACME-12',
+          'new session for ACME-12',
+        ],
+      },
+      movesTo: ({ args, state }) => {
+        const indexed = indexedRecordOf({ state, recordKey: args.record });
+        return indexed !== null && recordSessionId({ record: indexed.record }) !== null
+          ? 'record.openSession'
+          : null;
       },
       pre: ({ args, state }) => {
         const found = launchableOf({ state, args });
@@ -69,9 +110,7 @@ export const recordLaunchOf = ({ ports }: Params): AnyVoiceCommand =>
       },
       describe: ({ args, state }) => {
         const found = launchableOf({ state, args });
-        return 'reason' in found
-          ? 'Start a session from the issue'
-          : `Start the Lead on ${found.project.name} from ${found.indexed.record.identifier}: ${found.indexed.record.title}`;
+        return 'reason' in found ? 'Start a session from the issue' : startTextOf({ found });
       },
       run: async ({ args, env }) => {
         const state = env.getState();
@@ -79,12 +118,16 @@ export const recordLaunchOf = ({ ports }: Params): AnyVoiceCommand =>
         if ('reason' in found) {
           return { isOk: false, reason: found.reason };
         }
+        const { title } = found.spec.externalTask;
+        const goal = found.spec.goalSeed.trim();
         return launchNewSession({
           state,
+          getState: env.getState,
           ports,
-          workspaceId: found.project.workspaceId,
-          projectId: found.project.id,
-          goal: found.spec.goalSeed,
+          workspaceId: found.indexed.workspaceId,
+          projectId: found.project?.id ?? null,
+          goal: goal === '' ? title : goal,
+          title,
           preset: null,
           externalTask: found.spec.externalTask,
         });

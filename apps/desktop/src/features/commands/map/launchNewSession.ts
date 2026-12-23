@@ -11,34 +11,39 @@ export type LaunchPorts = Pick<StartPorts, 'launch' | 'discard'>;
 
 type Params = {
   readonly state: AppStore;
+  readonly getState: () => AppStore;
   readonly ports: LaunchPorts;
   readonly workspaceId: WorkspaceId;
-  readonly projectId: ProjectId;
+  readonly projectId: ProjectId | null;
   readonly goal: string;
+  readonly title: string | null;
   readonly preset: Workflow | null;
   readonly externalTask: LaunchExternalTask | null;
 };
 
 export const launchNewSession = async ({
   state,
+  getState,
   ports,
   workspaceId,
   projectId,
   goal,
+  title,
   preset,
   externalTask,
 }: Params): Promise<StepOutcome> => {
-  const defaultUsd = startLimitUsdOf({ state, workspaceId });
   const created: { sessionId: SessionId | null } = { sessionId: null };
   try {
     const { session } = await state.createSession({
       workspaceId,
-      projectId,
       shouldPickFolders: true,
       goal,
+      ...(projectId === null ? {} : { projectId }),
+      ...(title === null ? {} : { title }),
       ...(externalTask === null ? {} : { externalTasks: [externalTask] }),
     });
     created.sessionId = session.id;
+    const defaultUsd = startLimitUsdOf({ state: getState(), workspaceId });
     await ports.launch({
       sessionId: session.id,
       mode: ACCESS_MODE.askFirst,

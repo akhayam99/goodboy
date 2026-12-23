@@ -39,7 +39,6 @@
   "action:exploreFile.ask": "covered by agent.message",
   "action:exploreFile.copyPath": "copies text to the clipboard, nothing to say aloud",
   "action:fixRun.openTranscript": "covered by reviewComment.transcript",
-  "action:fixRun.retryWithHint": "covered by reviewComment.addHint",
   "action:fixRun.startOver": "covered by reviewComment.startOver",
   "action:fixRun.stopAll": "covered by session.stopAll",
   "action:item.copyName": "copies text to the clipboard, nothing to say aloud",

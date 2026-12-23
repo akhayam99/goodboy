@@ -30,13 +30,13 @@ export const reviewTallyOfWords = ({
   const couldntFix = count('couldnt_fix');
   const open = count('open');
   return {
-    needsYou: question + toReview + pushFailed + couldntFix + open,
+    needsYou: question + toReview + count('answered') + pushFailed + couldntFix + open,
     question,
     toReview,
     pushFailed,
     couldntFix,
     working: count('working'),
-    readyToPush: count('ready'),
+    readyToPush: count('ready') + count('applied'),
     done: count('done') + count('replied'),
     leftOpen: count('left_open'),
     open,

@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import { Button } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { ItemWorkLine } from '../../../live-state/itemWork/ItemWorkLine';
+import { ITEM_WORK_WORDS } from '../../../live-state/itemWork/itemWorkWords';
 import type { CommentRowResult } from '../../commentRowResultOf';
 import type { CommentWork } from '../../commentWorkOf';
-import { CommentFixReview } from './CommentFixReview';
-import { CommentResultAction } from './CommentResultAction';
+import type { CommentTarget } from '../CommentResult/CommentResultChange';
+import { ThreadCommentResult } from '../../ThreadCommentResult';
+import { RowFixDiffLink } from './RowFixDiffLink';
 import { CommentWorkLine, type StopWorkParams } from './CommentWorkLine';
-import type { CommentRow } from './useCommentRow';
 import type { ReviewEntry } from './useReviewEntries';
 
 type Props = {
@@ -14,38 +16,62 @@ type Props = {
   readonly entry: ReviewEntry;
   readonly work: CommentWork | null;
   readonly result: CommentRowResult | null;
-  readonly row: CommentRow;
+  readonly isStarting: boolean;
   readonly onStopWork: (params: StopWorkParams) => void;
+  readonly onGoToComment: (target: CommentTarget) => void;
 };
 
 const STARTING_DETAIL = 'Starting the fix';
 
-export const CommentRowWork = ({ sessionId, entry, work, result, row, onStopWork }: Props) => {
-  const [isReviewOpen, setIsReviewOpen] = useState(false);
+export const CommentRowWork = ({
+  sessionId,
+  entry,
+  work,
+  result,
+  isStarting,
+  onStopWork,
+  onGoToComment,
+}: Props) => {
+  const [isOpenChoice, setIsOpenChoice] = useState<boolean | null>(null);
   if (work !== null) {
     return <CommentWorkLine sessionId={sessionId} work={work} onStop={onStopWork} />;
   }
   if (result === null) {
-    return row.isStarting ? <ItemWorkLine state="starting" detail={STARTING_DETAIL} /> : null;
+    return isStarting ? <ItemWorkLine state="starting" detail={STARTING_DETAIL} /> : null;
   }
-  const isReviewShown = isReviewOpen && result.action === 'reviewApply' && !row.isStarting;
+  const isFailed = result.kind === 'failed';
+  const isOpen = isFailed || (!isStarting && isOpenChoice === true);
+  const action =
+    result.kind === 'applied' ? (
+      entry.fix?.kind === 'fixed' ? (
+        <RowFixDiffLink sessionId={sessionId} entry={entry} commit={entry.fix.commit} />
+      ) : null
+    ) : isFailed || isStarting ? null : (
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpenChoice(!isOpen)}
+      >
+        {ITEM_WORK_WORDS.verb.review}
+      </Button>
+    );
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-tight">
       <ItemWorkLine
-        state={row.isStarting ? 'starting' : result.state}
-        detail={row.isStarting ? STARTING_DETAIL : result.detail}
-        action={
-          <CommentResultAction
-            sessionId={sessionId}
-            entry={entry}
-            action={result.action}
-            row={row}
-            isReviewOpen={isReviewShown}
-            onToggleReview={() => setIsReviewOpen((isOpen) => !isOpen)}
-          />
-        }
+        state={isStarting ? 'starting' : result.state}
+        detail={isStarting ? STARTING_DETAIL : isOpen ? null : result.detail}
+        action={action}
       />
-      {isReviewShown ? <CommentFixReview sessionId={sessionId} entry={entry} row={row} /> : null}
+      {isOpen && result.kind !== 'applied' ? (
+        <div data-row-review="" className="flex min-w-0 flex-col rounded-lg bg-subtle p-default">
+          <ThreadCommentResult
+            sessionId={sessionId}
+            threadId={entry.threadId}
+            onGoToComment={onGoToComment}
+          />
+        </div>
+      ) : null}
     </div>
   );
 };

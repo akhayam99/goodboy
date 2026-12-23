@@ -80,6 +80,8 @@ export const checkRowResultOf = ({
     case 'resolving':
     case 'inRun':
     case 'fixReady':
+    case 'answered':
+    case 'applied':
     case 'question':
     case 'appliedNotPushed':
     case 'pushed':

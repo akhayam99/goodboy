@@ -8,10 +8,6 @@ import { CommentComposer } from '../../../../shared/components/CommentComposer';
 import type { ResolveAttempt, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 
-import {
-  PARTIAL_ACCEPTANCE,
-  PARTIAL_REFUSAL,
-} from '../../../../store/slices/resolve/acceptResolveQueueItem';
 import type { ResolveCandidateWithItems } from '../../../../store/slices/resolve/state';
 import { useActionEnv } from '../../../actions/useActionEnv';
 import { landingLiveKey } from '../../../chat/reveal/landingLiveKey';
@@ -25,7 +21,6 @@ import type { ReviewCommentBinding, ReviewCompose } from '../../hooks/useReviewC
 import { useResolveCandidateDiff } from '../../hooks/useResolveCandidateDiff';
 import { useResolveItemDraft } from '../../hooks/useResolveItemDraft';
 import { isResolveOnly } from '../../reviewCommentState';
-import { RESOLVE_COMMENT_UNAVAILABLE } from '../../resolveQueueCopy';
 import {
   COMPOSE_COPY,
   FIX_RUN_QUESTION_COPY,
@@ -33,19 +28,19 @@ import {
   composePlaceholder,
   decidedNote,
   replyHeading,
-  sharedFixLine,
 } from '../../reviewFlowCopy';
 import { selectResolveCandidate } from '../../selectResolveCandidate';
 import { handledByLine } from '../../../../store/slices/resolve/threadGitState';
 import { foldedReply, verdictReply } from '../../commentVerdict';
-import { sharedCandidateBlocker, sharedCandidateThreadIds } from '../../sharedCandidateThreadIds';
+import { sharedCandidateThreadIds } from '../../sharedCandidateThreadIds';
 import { ReviewerCommentBlock } from './ReviewerCommentBlock';
 import { ResolverQuestionCard } from '../../ResolverQuestionCard';
 import { WorkingRun } from './WorkingRun';
 import { AgentLine } from './AgentLine';
 import { FailedRun } from './FailedRun';
 import { PreviousAttempts } from './PreviousAttempts';
-import { ProposedChange } from './ProposedChange';
+import { CommentResult } from '../CommentResult';
+import { CommentResultChange } from '../CommentResult/CommentResultChange';
 import { ThreadGitEvidence } from './ThreadGitEvidence';
 import { NewReplyNote } from './NewReplyNote';
 import { ReplyNote } from './ReplyNote';
@@ -174,7 +169,6 @@ export const ReviewComment = ({
   const canEditReply = actions.some((action) => action.id === 'reviewComment.editReply');
   const isOwnFixGone = remote === 'looks_fixed' || remote === 'missing' || remote === 'folded';
   const hasChange = candidate !== null && !isOwnFixGone;
-  const blocker = sharedCandidateBlocker({ members });
   const previous = useMemo(
     () => previousAttemptsOf({ attempts, threadId, activeAttemptId: row.thread.activeAttemptId }),
     [attempts, row.thread.activeAttemptId, threadId],
@@ -290,33 +284,23 @@ export const ReviewComment = ({
 
       {state === 'needs' && <ResolverQuestionCard sessionId={sessionId} row={row} />}
 
-      {hasChange && state !== 'drafting' && <ProposedChange {...diff} />}
-
-      {members.length > 0 && remote === null && (state === 'ready' || state === 'edited') && (
-        <div className="flex min-w-0 flex-col gap-1 text-meta text-muted-foreground">
-          <p>{sharedFixLine({ count: members.length })}</p>
-          <ul className="flex min-w-0 flex-col">
-            {members.map((member) => (
-              <li key={member.threadId} className="min-w-0 list-none">
-                <button
-                  type="button"
-                  onClick={() => onSelect(member.threadId)}
-                  className={cn(
-                    'block max-w-full truncate rounded-sm text-left text-foreground underline-offset-2 hover:underline',
-                    FOCUS_RING,
-                  )}
-                >
-                  {member.title ?? RESOLVE_COMMENT_UNAVAILABLE}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {isNote && state !== 'drafting' && state !== 'needs' && state !== 'failed' && (
+        <CommentResult
+          sessionId={sessionId}
+          entry={entry}
+          entries={entries}
+          isActionless
+          onGoToComment={({ threadId }) => onSelect(threadId)}
+        />
       )}
-      {blocker !== null && (
-        <p className="text-meta text-warning">
-          {blocker === 'deferred' ? PARTIAL_ACCEPTANCE : PARTIAL_REFUSAL}
-        </p>
+
+      {!isNote && hasChange && state !== 'drafting' && (
+        <CommentResultChange
+          diff={diff}
+          isFolded={false}
+          members={remote === null && (state === 'ready' || state === 'edited') ? members : []}
+          onGoToComment={({ threadId }) => onSelect(threadId)}
+        />
       )}
 
       {replyShown && (

@@ -80,7 +80,6 @@ const threadAt = ({
   statusLabel: 'Open',
   isResolved,
   canEdit: false,
-  canClose: true,
   canReopen: false,
 });
 

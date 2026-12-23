@@ -2412,7 +2412,7 @@
       "count": 1
     },
     "@typescript-eslint/strict-boolean-expressions": {
-      "count": 6
+      "count": 5
     }
   },
   "apps/desktop/src/features/diff/components/DiffView/DiffFile.tsx": {
@@ -4223,11 +4223,6 @@
   },
   "apps/desktop/src/features/resolve/hooks/useThreadQuestion/index.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/resolve/inlineChangePlan.test.ts": {
-    "@typescript-eslint/naming-convention": {
       "count": 2
     }
   },

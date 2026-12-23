@@ -2,7 +2,6 @@ import { cn } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { HANGING_INDENT, LINE_FILL, SIGN_TEXT } from '../../../diff/lib/lineTone';
 import { useOriginCommitDiff } from '../../hooks/useOriginCommitDiff';
-import { inlineChangePlan } from '../../inlineChangePlan';
 import type { ReviewEntry } from './useReviewEntries';
 
 type Props = {
@@ -28,7 +27,7 @@ export const ThreadGitMiniDiff = ({ sessionId, entry }: Props) => {
       </p>
     );
   }
-  const lines = inlineChangePlan({ files }).files[0]?.hunks[0]?.lines.slice(0, MINI_DIFF_LINES);
+  const lines = files[0]?.hunks[0]?.lines.slice(0, MINI_DIFF_LINES);
   if (lines === undefined || lines.length === 0) {
     return null;
   }

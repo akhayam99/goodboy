@@ -10,7 +10,7 @@ export const OUTCOME_LABEL: Readonly<Record<CommentOutcomeKind, string>> = {
   'fix-proposed': RESOLVE_WORD_LABEL.to_review,
   fixed: RESOLVE_VOCAB.applied,
   question: RESOLVE_WORD_LABEL.question,
-  'no-change': RESOLVE_VOCAB.wontFix,
+  'no-change': RESOLVE_VOCAB.answered,
   failed: RESOLVE_WORD_LABEL.couldnt_fix,
 };
 
@@ -25,7 +25,6 @@ export const OUTCOME_TONE: Readonly<Record<CommentOutcomeKind, Tone>> = {
 };
 
 export const OUTCOME_ACTION = {
-  applyFix: RESOLVE_VOCAB.applyFix,
   discard: 'Discard',
   postReply: 'Post reply',
   closeNote: 'Close comment',
@@ -34,6 +33,15 @@ export const OUTCOME_ACTION = {
   retry: 'Retry',
   reply: 'Reply',
   answerField: 'Your answer',
+  apply: 'Apply',
+  applyAgain: 'Apply again',
+  showInDiff: 'Show in diff',
+  replyField: 'Your reply',
+  replyPlaceholder: 'Say what to change, in your own words',
+  sendReply: 'Send reply',
+  cancel: 'Cancel',
+  failedMenu: 'Fix actions',
+  startOverNote: 'Begins a new agent on this comment',
   working: 'The agent is working on this comment.',
 } as const;
 
@@ -43,6 +51,19 @@ type CountParams = {
 
 export const postRepliesLabel = ({ count }: CountParams): string =>
   `Post ${countNoun({ count: count, one: 'reply', many: 'replies' })}`;
+
+export const applyFixesLabel = ({ count }: CountParams): string =>
+  count === 1 ? OUTCOME_ACTION.apply : `Apply ${count} fixes`;
+
+export const COMMENT_RESULT_COPY = {
+  label: 'Result',
+  agent: 'Agent',
+  alsoFixes: 'Also fixes:',
+  noReply: 'This comment has no agent to reply to. Start a new fix',
+  closeFailed: "Couldn't close the comment",
+  postFailed: "Couldn't post the reply",
+  resolveFailed: "Couldn't resolve the comment",
+} as const;
 
 type ShaParams = {
   readonly sha: string;

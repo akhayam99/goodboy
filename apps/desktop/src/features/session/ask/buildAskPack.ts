@@ -230,8 +230,10 @@ const WORD_ORDER: ReadonlyArray<ResolveWord> = [
   'question',
   'push_failed',
   'to_review',
+  'answered',
   'couldnt_fix',
   'working',
+  'applied',
   'ready',
   'open',
   'replied',
@@ -243,6 +245,7 @@ const LISTED_WORDS: ReadonlyArray<ResolveWord> = [
   'question',
   'push_failed',
   'to_review',
+  'answered',
   'couldnt_fix',
 ];
 

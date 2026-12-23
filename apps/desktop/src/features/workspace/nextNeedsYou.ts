@@ -7,6 +7,7 @@ import type {
 } from '@goodboy/types';
 import type { AppStore } from '../../store/store';
 import { sessionMatchesProjectFilter } from '../../store/slices/sessionFilters/sessionMatchesProjectFilter';
+import { onScreenSessionsOf } from '../../shared/utils/onScreenSessionsOf';
 import { sortAndGroupSessions } from '../../store/slices/session-view/sortAndGroupSessions';
 import { stageInfoOf } from '../../store/slices/session-view/stageInfoOf';
 
@@ -55,7 +56,7 @@ export const nextNeedsYou = ({ state }: Params): NeedsYouTarget | null => {
   const attentionSinceBySession: Record<SessionId, number | null | undefined> = {};
   const inside: Session[] = [];
   const outside: Session[] = [];
-  for (const session of state.sessions) {
+  for (const session of onScreenSessionsOf({ state })) {
     const info = stageInfoOf(state, session);
     if (info.stage !== 'attention') {
       continue;

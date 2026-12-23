@@ -43,10 +43,11 @@ import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvid
 import { renderRegisteredDrawer } from '../../../../app/components/renderRegisteredDrawer';
 import { LISTEN_NOTES } from '../../listening/listenNotes';
 import { EMPTY_EXAMPLES } from '../../emptyExamples';
+import { resolveSpokenArgs } from '../../../commands/resolve/resolveSpokenArgs';
 import { AssistantPane } from './index';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
-const B = aSession({ goal: 'Retry the webhook in payments-api' });
+const B = aSession({ workspaceId: A.workspaceId, goal: 'Retry the webhook in payments-api' });
 
 let store: StoryStore;
 let themeOf: () => string;
@@ -663,6 +664,31 @@ describe('the Goodboy pane in the dock', () => {
 
     await waitFor(() => expect(document.querySelector('[data-voice-step="done"]')).not.toBeNull());
     expect(document.querySelector('[data-voice-step="failed"]')).toBeNull();
+  });
+
+  it.each([
+    ['a step refused for missing words', {}, 'A value for goal is missing.'],
+    ['a step that asks to say more', { goal: ' ' }, 'Say what the session is for.'],
+  ])('shows why on %s and offers no Retry, which could never work', async (_name, args, why) => {
+    const kit = voiceTestKit({
+      store,
+      extra: (await import('../../../commands/map/commandMap')).COMMAND_MAP,
+    });
+    await store.getState().startPlan({
+      workspaceId: A.workspaceId,
+      utterance: 'start a session',
+      ports: { ...kit.ports, resolveArgs: resolveSpokenArgs },
+      steps: [{ commandId: 'session.start', args }],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const row = required({
+      value: document.querySelector<HTMLElement>('[data-voice-step="failed"]'),
+      name: 'the failed step',
+    });
+    within(row).getByText(why);
+    expect(screen.queryByRole('button', { name: NAMES.retryVoiceStep })).toBeNull();
+    expect(screen.queryByRole('button', { name: NAMES.retryVoiceCommand })).toBeNull();
   });
 
   it('offers Retry on a phrase no model answered, and says it again', async () => {

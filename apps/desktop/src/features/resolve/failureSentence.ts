@@ -16,7 +16,7 @@ const FAILURE_CAUSE_SENTENCE: Readonly<Record<ResolveFailureCause, string>> = {
   copy_missing: 'The working copy of this fix is gone',
 };
 
-const UNRECORDED_CAUSE_SENTENCE = 'No reason was recorded';
+const UNRECORDED_CAUSE_SENTENCE = 'The agent stopped before it finished';
 
 export const causeOfAttempt = ({
   attempt,

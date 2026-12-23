@@ -115,6 +115,17 @@ describe('transcribeViewOf', () => {
     expect(left).toMatchObject({ phase: 'paused', pauseCause: 'left' });
   });
 
+  it('reads the mic mute from the recorder snapshot, also while the transcript is paused', () => {
+    expect(viewOf({ snapshot: snapshotOf({ isMicPaused: true }) })).toMatchObject({
+      isMicPaused: true,
+    });
+    expect(viewOf({ snapshot: snapshotOf({}) })).toMatchObject({ isMicPaused: false });
+    expect(viewOf({ snapshot: snapshotOf({ state: 'paused', isMicPaused: true }) })).toMatchObject({
+      phase: 'paused',
+      isMicPaused: true,
+    });
+  });
+
   it('drops the end clock once Stop was pressed, so the end question is not asked twice', () => {
     const callEnd = { reason: 'over' as const, warnAt: 9_000, stopAt: 10_000 };
     const withEnd = (snapshot: MeetingRecorderSnapshot) =>

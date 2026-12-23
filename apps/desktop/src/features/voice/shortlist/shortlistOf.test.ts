@@ -58,6 +58,16 @@ describe('the tool shortlist', () => {
   });
 
   it.each([
+    'riesci ad avviare una nuova sessione per ACME-12?',
+    'puoi avviare una sessione per ACME-12?',
+    'can you start a new session for ACME-12?',
+    'nuova sessione per ACME-12',
+    'nuova sessione con il task che su linear è ACME-12',
+  ])('lists the start from an issue for "%s"', (said) => {
+    expect(listOf({ said })).toContain('record.launch');
+  });
+
+  it.each([
     ['stop the reviewer', 'agent.stop'],
     ["apri il transcript dell'implementer", 'agent.open'],
     ['tell the lead to also update the changelog', 'lead.send'],

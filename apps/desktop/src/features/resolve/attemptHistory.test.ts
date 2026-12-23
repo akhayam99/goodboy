@@ -41,7 +41,10 @@ describe('previousAttemptsOf', () => {
 
     const previous = previousAttemptsOf({ attempts, threadId: 'PRRT_1', activeAttemptId: 'a2' });
 
-    expect(previous[0]).toMatchObject({ outcome: 'failed', reason: 'No reason was recorded' });
+    expect(previous[0]).toMatchObject({
+      outcome: 'failed',
+      reason: 'The agent stopped before it finished',
+    });
   });
 
   it('marks a stopped attempt and a finished one', () => {

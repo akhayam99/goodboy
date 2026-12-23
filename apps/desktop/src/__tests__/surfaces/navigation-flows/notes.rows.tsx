@@ -283,7 +283,7 @@ export const NOTES_ROWS: ReadonlyArray<Row> = [
     },
     lands: async (ctx) => {
       await branchTab('files')(ctx);
-      expect(await screen.findByRole('article', { name: /^Draft from You/ }, WAIT)).toBeDefined();
+      expect(await screen.findByRole('article', { name: /^Comment from You/ }, WAIT)).toBeDefined();
       expect(screen.getByText('Cap the retries at three')).toBeDefined();
       expect(useAppStore.getState().drawer).toBeNull();
     },

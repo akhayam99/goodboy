@@ -32,6 +32,7 @@ export type TranscribeView =
       runningSince: number | null;
       callEnd: CallEnd | null;
       pauseCause: MeetingPauseCause | null;
+      isMicPaused: boolean;
       reason: string | null;
       pane: MeetingSettingsPane | null;
       noticeText: string;
