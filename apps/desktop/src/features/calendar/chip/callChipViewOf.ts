@@ -48,6 +48,7 @@ export const callChipViewOf = ({
       app: state.app,
       start: call.start,
       isOnCalendar: call.link !== null,
+      canJoin: state.app !== null && !state.isJoined && call.link !== null,
     };
   }
   if (state.kind === 'soon') {

@@ -40,6 +40,7 @@ const LIVE: LiveView = {
   reason: null,
   pane: null,
   noticeText: MESSAGE,
+  heardAtMs: 0,
 };
 
 const rowOf = ({ id, view, now = NOW, pressed = null }: RowParams): Row => ({
@@ -72,7 +73,14 @@ const ROWS: ReadonlyArray<Row> = [
   }),
   rowOf({
     id: 'offered',
-    view: { kind: 'offered', title: TITLE, app: 'Chrome', start: START, isOnCalendar: true },
+    view: {
+      kind: 'offered',
+      title: TITLE,
+      app: 'Chrome',
+      start: START,
+      isOnCalendar: true,
+      canJoin: false,
+    },
     now: START + MINUTE,
   }),
   rowOf({ id: 'notice', view: { kind: 'notice', meetingKey: KEY, noticeText: MESSAGE } }),

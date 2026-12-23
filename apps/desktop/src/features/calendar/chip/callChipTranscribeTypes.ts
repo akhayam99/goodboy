@@ -35,6 +35,7 @@ export type TranscribeView =
       reason: string | null;
       pane: MeetingSettingsPane | null;
       noticeText: string;
+      heardAtMs: number;
     }>
   | Readonly<{
       kind: 'saved';

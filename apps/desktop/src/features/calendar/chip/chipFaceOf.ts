@@ -76,7 +76,12 @@ const offeredFaceOf = ({ view }: OfferedParams): ChipFace => {
     tone: 'success',
     title: faceTextOf({ text: view.isOnCalendar || callIn === null ? view.title : callIn }),
     line: view.isOnCalendar ? eventLine : { kind: 'since', at: view.start },
-    actions: [{ label: TRANSCRIBE_CHIP_COPY.transcribeLabel, action: TRANSCRIBE, isPrimary: true }],
+    actions: [
+      { label: TRANSCRIBE_CHIP_COPY.transcribeLabel, action: TRANSCRIBE, isPrimary: true },
+      ...(view.canJoin
+        ? [{ label: TRANSCRIBE_CHIP_COPY.joinLabel, action: JOIN, isPrimary: false }]
+        : []),
+    ],
     close: HIDE,
   };
 };

@@ -23,6 +23,11 @@ export type FaceClose = ChipAction | Readonly<{ kind: 'dismiss' }>;
 
 export type FaceTone = 'info' | 'danger' | 'warning' | 'success';
 
+export type PillMessage = Readonly<{
+  text: string;
+  sinceMs: number;
+}>;
+
 export type ChipPill = Readonly<{
   kind: 'pill';
   meetingKey: string;
@@ -31,7 +36,7 @@ export type ChipPill = Readonly<{
   clock: RecordClock | null;
   control: 'pause' | 'resume' | null;
   canStop: boolean;
-  message: string | null;
+  message: PillMessage | null;
 }>;
 
 export type ChipCard = Readonly<{

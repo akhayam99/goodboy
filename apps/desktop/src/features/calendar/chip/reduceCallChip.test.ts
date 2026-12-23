@@ -66,6 +66,8 @@ describe('reduceCallChip', () => {
         call: SYNC,
         app: null,
         offeredAt: START - 5 * MINUTE,
+        isJoined: true,
+        reminder: null,
       });
       expect(joined.effects).toEqual([{ kind: 'quiet', eventId: SYNC.id, until: SYNC.end }]);
     }

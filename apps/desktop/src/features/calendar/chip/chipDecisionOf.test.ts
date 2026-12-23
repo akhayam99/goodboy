@@ -21,6 +21,7 @@ const transcribing = (overrides: Partial<Transcribing>): Transcribing => ({
   reason: null,
   pane: null,
   noticeText: 'Heads up',
+  heardAtMs: 0,
   ...overrides,
 });
 
@@ -36,6 +37,7 @@ const OFFERED: ChipView = {
   app: 'Zoom',
   start: START,
   isOnCalendar: false,
+  canJoin: false,
 };
 
 describe('chipDecisionOf', () => {

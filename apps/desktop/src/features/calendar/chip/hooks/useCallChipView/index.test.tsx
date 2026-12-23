@@ -54,6 +54,7 @@ const liveWith = (callEnd: CallEnd | null): TranscribeView => ({
   reason: null,
   pane: null,
   noticeText: 'Heads up',
+  heardAtMs: 0,
 });
 
 type Shown = Readonly<{
@@ -116,7 +117,14 @@ describe('the call chip view sync', () => {
 
   it('sends the offer as a card the owner can close', async () => {
     useCallChipStore.setState({
-      state: { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: NOW },
+      state: {
+        kind: 'offered',
+        call: SYNC,
+        app: 'Chrome',
+        offeredAt: NOW,
+        isJoined: false,
+        reminder: null,
+      },
     });
     mount(null);
     await act(async () => undefined);
@@ -128,7 +136,14 @@ describe('the call chip view sync', () => {
 
   it('hides the window once an offer is answered and nothing runs', async () => {
     useCallChipStore.setState({
-      state: { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: NOW },
+      state: {
+        kind: 'offered',
+        call: SYNC,
+        app: 'Chrome',
+        offeredAt: NOW,
+        isJoined: false,
+        reminder: null,
+      },
     });
     mount(null);
     await act(async () => undefined);

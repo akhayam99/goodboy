@@ -79,7 +79,14 @@ describe('chipTextOf', () => {
 
 describe('chipLeaveOf', () => {
   it('lets an offer nobody answered go five minutes after it showed', () => {
-    const state: ChipState = { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: START };
+    const state: ChipState = {
+      kind: 'offered',
+      call: SYNC,
+      app: 'Chrome',
+      offeredAt: START,
+      isJoined: false,
+      reminder: null,
+    };
 
     expect(chipLeaveOf({ state })).toEqual({
       at: START + CHIP_LEAVE_MS,

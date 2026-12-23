@@ -131,7 +131,16 @@ describe('useCallExpect', () => {
   it('stops expecting once the reminder gives way to the offer', async () => {
     mount(true);
     await show({ state: { kind: 'soon', call: MEET } });
-    await show({ state: { kind: 'offered', call: MEET, app: 'Chrome', offeredAt: 1_200 } });
+    await show({
+      state: {
+        kind: 'offered',
+        call: MEET,
+        app: 'Chrome',
+        offeredAt: 1_200,
+        isJoined: false,
+        reminder: null,
+      },
+    });
 
     expect(told()).toEqual([{ apps: [] }, { apps: null }]);
   });

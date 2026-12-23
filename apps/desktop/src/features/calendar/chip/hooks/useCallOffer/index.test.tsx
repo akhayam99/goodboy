@@ -292,7 +292,14 @@ describe('the call offer', () => {
     const sync = SYNC_NOW();
     useCallChipTranscribeStore.setState({ live: [sync] });
     useCallChipStore.setState({
-      state: { kind: 'offered', call: sync, app: null, offeredAt: Date.now() },
+      state: {
+        kind: 'offered',
+        call: sync,
+        app: null,
+        offeredAt: Date.now(),
+        isJoined: true,
+        reminder: null,
+      },
     });
     mount({ isOn: true, canOffer: true });
     await act(async () => undefined);

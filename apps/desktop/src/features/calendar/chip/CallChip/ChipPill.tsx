@@ -95,7 +95,7 @@ export const ChipPill = ({ face, now, canClose, onAct, onClose }: Props) => {
   }
 
   const elapsedMs = clock === null ? 0 : recordingClockMsOf({ ...clock, now });
-  const isEarly = message !== null && elapsedMs < MESSAGE_SHOWN_MS;
+  const isEarly = message !== null && elapsedMs - message.sinceMs < MESSAGE_SHOWN_MS;
   const isMessageShown = isEarly && (copyState === 'idle' || copyState === 'failed');
   return (
     <div role="status" data-call-chip="pill" data-tauri-drag-region="deep" className={PILL}>
@@ -114,7 +114,7 @@ export const ChipPill = ({ face, now, canClose, onAct, onClose }: Props) => {
             variant={COPY.variant}
             intent={COPY.intent}
             size="sm"
-            onClick={() => copy({ text: message })}
+            onClick={() => copy({ text: message.text })}
           >
             {START_TRANSCRIBING_COPY.copyNoticeLabel}
           </Button>

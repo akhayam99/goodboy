@@ -15,6 +15,7 @@ type Params = {
   readonly intent: TranscribeIntent;
   readonly providerLabel: string;
   readonly callEnd: CallEnd | null;
+  readonly heardAtMs: number;
 };
 
 type ModelParams = {
@@ -65,6 +66,7 @@ export const transcribeViewOf = ({
   intent,
   providerLabel,
   callEnd,
+  heardAtMs,
 }: Params): TranscribeView | null => {
   if (intent.kind === 'fault') {
     return { kind: 'fault', title: intent.title, reason: intent.reason, retry: intent.retry };
@@ -88,6 +90,7 @@ export const transcribeViewOf = ({
         reason: phase === 'failed' ? (snapshot.failure?.message ?? null) : null,
         pane: paneOf({ snapshot, phase }),
         noticeText,
+        heardAtMs,
       };
     }
   }

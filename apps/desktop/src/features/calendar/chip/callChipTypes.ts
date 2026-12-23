@@ -27,10 +27,19 @@ export type ChipCall = Readonly<{
   people: ReadonlyArray<string>;
 }>;
 
+export type ChipReminder = 'soon' | 'countdown';
+
 export type ChipState =
   | Readonly<{ kind: 'hidden' }>
-  | Readonly<{ kind: 'soon' | 'countdown' | 'check-link'; call: ChipCall }>
-  | Readonly<{ kind: 'offered'; call: ChipCall; app: string | null; offeredAt: number }>;
+  | Readonly<{ kind: ChipReminder | 'check-link'; call: ChipCall }>
+  | Readonly<{
+      kind: 'offered';
+      call: ChipCall;
+      app: string | null;
+      offeredAt: number;
+      isJoined: boolean;
+      reminder: ChipReminder | null;
+    }>;
 
 export type ReducerAction =
   Readonly<{ kind: 'join' | 'hide' }> | Readonly<{ kind: 'joined'; call: ChipCall }>;
@@ -42,7 +51,8 @@ export type ChipInput =
   | Readonly<{ kind: 'ended'; call: ChipCall }>
   | Readonly<{ kind: 'joined'; call: ChipCall }>
   | Readonly<{ kind: 'detected'; call: ChipCall; app: string }>
-  | Readonly<{ kind: 'accepted' | 'lapsed'; callId: string }>
+  | Readonly<{ kind: 'accepted'; call: ChipCall }>
+  | Readonly<{ kind: 'lapsed'; callId: string }>
   | Readonly<{ kind: 'join' | 'hide' }>;
 
 export type ChipEffect =
@@ -80,6 +90,7 @@ export type ChipView =
       app: string | null;
       start: number;
       isOnCalendar: boolean;
+      canJoin: boolean;
     }>;
 
 export type ChipFrame = Readonly<{

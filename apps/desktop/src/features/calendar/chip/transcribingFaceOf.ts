@@ -134,6 +134,6 @@ export const transcribingFaceOf = ({ view, now }: Params): ChipFace => {
     clock,
     control: phase === 'waiting' ? null : 'pause',
     canStop: true,
-    message: phase === 'waiting' ? null : view.noticeText,
+    message: phase === 'waiting' ? null : { text: view.noticeText, sinceMs: view.heardAtMs },
   };
 };

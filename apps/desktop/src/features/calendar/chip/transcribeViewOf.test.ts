@@ -55,6 +55,7 @@ const viewOf = ({ snapshot = null, model = null, intent = NONE }: ViewParams) =>
     intent,
     providerLabel: 'Claude',
     callEnd: null,
+    heardAtMs: 0,
   });
 
 describe('transcribePhaseOf', () => {
@@ -116,6 +117,7 @@ describe('transcribeViewOf', () => {
         model: null,
         intent: NONE,
         providerLabel: 'Claude',
+        heardAtMs: 0,
         callEnd,
       });
     expect(withEnd(snapshotOf({}))).toMatchObject({ phase: 'live', callEnd });

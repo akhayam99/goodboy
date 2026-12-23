@@ -82,10 +82,74 @@ describe('applyChipInput', () => {
     expect(useCallQuietStore.getState().quiet).toEqual({ eventId: SYNC.id, until: SYNC.end });
   });
 
+  it('takes the failure card away when a Retry of Join opens the call', async () => {
+    let isRefused = true;
+    mockIPC(
+      createInvokeMock({
+        handlers: {
+          open_url: () => {
+            if (isRefused) {
+              throw new Error('no browser is installed');
+            }
+          },
+          db_execute: { rowsAffected: 1 },
+          db_select: [],
+        },
+      }),
+    );
+    applyChipInput({ input: { kind: 'join' }, now: NOW });
+    await waitFor(() => expect(useCallChipTranscribeStore.getState().intent.kind).toBe('fault'));
+
+    isRefused = false;
+    applyChipInput({ input: { kind: 'join' }, now: NOW });
+
+    await waitFor(() => expect(useCallChipStore.getState().state.kind).toBe('offered'));
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+  });
+
+  it('drops the late failure of an older try once a newer one opened the call', async () => {
+    const refusals: Array<(error: Error) => void> = [];
+    let tries = 0;
+    mockIPC(
+      createInvokeMock({
+        handlers: {
+          open_url: () => {
+            tries += 1;
+            if (tries > 1) {
+              return undefined;
+            }
+            return new Promise((_resolve, reject) => {
+              refusals.push(reject);
+            });
+          },
+          db_execute: { rowsAffected: 1 },
+          db_select: [],
+        },
+      }),
+    );
+    applyChipInput({ input: { kind: 'join' }, now: NOW });
+    await waitFor(() => expect(refusals).toHaveLength(1));
+
+    applyChipInput({ input: { kind: 'join' }, now: NOW });
+    await waitFor(() => expect(useCallChipStore.getState().state.kind).toBe('offered'));
+    refusals[0]?.(new Error('no browser is installed'));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+    expect(useCallChipStore.getState().state.kind).toBe('offered');
+  });
+
   it('remembers an answered call so its offer and its reminder never come back', () => {
     mockIPC(createInvokeMock({ handlers: {} }));
     useCallChipStore.setState({
-      state: { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: NOW },
+      state: {
+        kind: 'offered',
+        call: SYNC,
+        app: 'Chrome',
+        offeredAt: NOW,
+        isJoined: false,
+        reminder: null,
+      },
     });
 
     applyChipInput({ input: { kind: 'hide' }, now: NOW });

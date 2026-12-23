@@ -3,6 +3,7 @@ import { meetingRecorderCommands } from '../../meeting-recorder/meetingRecorderC
 import { transcribeCommands } from '../../../shared/speechModel/transcribeCommands';
 import type { ModelStatus } from '../../../shared/speechModel/transcribeTypes';
 import { useCallChipTranscribeStore } from './callChipTranscribeStore';
+import { settlePendingStart } from './settlePendingStart';
 
 type Params = {
   readonly status: ModelStatus;
@@ -12,7 +13,11 @@ type Params = {
 
 export const startCapture = async ({ status, meetingKey, title }: Params): Promise<void> => {
   if (status.state === 'ready') {
-    await meetingRecorderCommands.start({ meetingKey, hasConsent: callNoticeMemo.read() });
+    const snapshot = await meetingRecorderCommands.start({
+      meetingKey,
+      hasConsent: callNoticeMemo.read(),
+    });
+    settlePendingStart({ snapshot, now: Date.now() });
     return;
   }
   useCallChipTranscribeStore.setState({ intent: { kind: 'model', meetingKey, title } });

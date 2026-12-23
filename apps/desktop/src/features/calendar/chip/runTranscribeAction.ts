@@ -3,11 +3,11 @@ import { callNoticeMemo } from '../../meeting-recorder/callNoticeMemo';
 import { meetingRecorderCommands } from '../../meeting-recorder/meetingRecorderCommands';
 import { transcribeCommands } from '../../../shared/speechModel/transcribeCommands';
 import { abandonTranscribeStart } from './abandonTranscribeStart';
-import { applyChipInput } from './applyChipInput';
 import type { TranscribeAction } from './callChipTranscribeTypes';
 import { useCallChipStore } from './callChipStore';
 import { closeAdHocMeetingEnd } from './closeAdHocMeetingEnd';
 import { discardEmptyAdHocMeeting } from './discardEmptyAdHocMeeting';
+import { dropPendingStart } from './dropPendingStart';
 import { useCallChipTranscribeStore, type TranscribeIntent } from './callChipTranscribeStore';
 import type { ChipCall } from './callChipTypes';
 import { ensureMeetingOfCall } from './ensureMeetingOfCall';
@@ -30,6 +30,11 @@ type IntentParams = {
   readonly intent: TranscribeIntent;
 };
 
+type CallParams = {
+  readonly call: ChipCall;
+  readonly now: number;
+};
+
 type SavedParams = {
   readonly snapshot: MeetingRecorderSnapshot | null;
   readonly meetingKey: string;
@@ -48,11 +53,19 @@ const callOfChip = (): ChipCall | null => {
 
 const clearIntent = (): void => setIntent({ intent: { kind: 'none' } });
 
-const beginTranscribe = async ({ now }: Pick<Params, 'now'>): Promise<void> => {
-  const call = callOfChip();
-  if (call === null) {
-    return;
-  }
+const isHeldByRecorder = async ({
+  meetingKey,
+}: Pick<SavedParams, 'meetingKey'>): Promise<boolean> => {
+  const held = await meetingRecorderCommands.state().catch(() => null);
+  return (
+    held !== null &&
+    held.meetingKey === meetingKey &&
+    held.state !== 'idle' &&
+    held.state !== 'failed'
+  );
+};
+
+const startOfCall = async ({ call, now }: CallParams): Promise<void> => {
   clearIntent();
   const status = await transcribableStatusOf();
   if (status === null) {
@@ -63,18 +76,36 @@ const beginTranscribe = async ({ now }: Pick<Params, 'now'>): Promise<void> => {
     return;
   }
   const meetingKey = meeting.value.id;
-  if (call.link === null) {
-    useCallChipTranscribeStore.setState((current) => ({
-      adhocMeetingKeys: [...current.adhocMeetingKeys, meetingKey],
-    }));
-  }
+  useCallChipTranscribeStore.setState((current) => ({
+    pendingStart: { meetingKey, call },
+    adhocMeetingKeys:
+      call.link === null && !current.adhocMeetingKeys.includes(meetingKey)
+        ? [...current.adhocMeetingKeys, meetingKey]
+        : current.adhocMeetingKeys,
+  }));
   try {
     await startCapture({ status, meetingKey, title: call.title });
   } catch (error: unknown) {
+    if (await isHeldByRecorder({ meetingKey })) {
+      return;
+    }
+    dropPendingStart({ meetingKey });
     await abandonTranscribeStart({ meetingKey });
     throw error;
   }
-  applyChipInput({ input: { kind: 'accepted', callId: call.id }, now });
+};
+
+const beginTranscribe = async ({ now }: Pick<Params, 'now'>): Promise<void> => {
+  const call = callOfChip();
+  if (call === null || useCallChipTranscribeStore.getState().isStartAsked) {
+    return;
+  }
+  useCallChipTranscribeStore.setState({ isStartAsked: true });
+  try {
+    await startOfCall({ call, now });
+  } finally {
+    useCallChipTranscribeStore.setState({ isStartAsked: false });
+  }
 };
 
 const keepSaved = ({ snapshot, meetingKey, title, now }: SavedParams): void => {
@@ -106,6 +137,7 @@ const run = async ({ action, snapshot, title, now }: Params): Promise<void> => {
     await transcribeCommands.cancel();
     clearIntent();
     if (intent.kind === 'model') {
+      dropPendingStart({ meetingKey: intent.meetingKey });
       await discardEmptyAdHocMeeting({ meetingKey: intent.meetingKey });
     }
     return;
@@ -119,6 +151,7 @@ const run = async ({ action, snapshot, title, now }: Params): Promise<void> => {
       callNoticeMemo.write(true);
     }
     if (action.op === 'stop') {
+      dropPendingStart({ meetingKey: action.meetingKey });
       keepSaved({ snapshot, meetingKey: action.meetingKey, title, now });
       await closeAdHocMeetingEnd({ meetingKey: action.meetingKey, now });
       await discardEmptyAdHocMeeting({ meetingKey: action.meetingKey });

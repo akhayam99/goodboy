@@ -14,8 +14,15 @@ export type TranscribeIntent =
       savedAt: number;
     }>;
 
+export type PendingStart = Readonly<{
+  meetingKey: string;
+  call: ChipCall;
+}>;
+
 type CallChipTranscribeState = {
   readonly intent: TranscribeIntent;
+  readonly pendingStart: PendingStart | null;
+  readonly isStartAsked: boolean;
   readonly upcoming: ReadonlyArray<ChipCall>;
   readonly live: ReadonlyArray<ChipCall>;
   readonly adhocMeetingKeys: ReadonlyArray<string>;
@@ -23,6 +30,8 @@ type CallChipTranscribeState = {
 
 export const useCallChipTranscribeStore = create<CallChipTranscribeState>(() => ({
   intent: { kind: 'none' },
+  pendingStart: null,
+  isStartAsked: false,
   upcoming: [],
   live: [],
   adhocMeetingKeys: [],

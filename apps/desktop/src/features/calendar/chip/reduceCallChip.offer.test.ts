@@ -28,8 +28,22 @@ const SYNC: ChipCall = {
 };
 
 const HIDDEN: ChipState = { kind: 'hidden' };
-const OFFERED: ChipState = { kind: 'offered', call: HUDDLE, app: 'Slack', offeredAt: START };
-const MATCHED: ChipState = { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: START };
+const OFFERED: ChipState = {
+  kind: 'offered',
+  call: HUDDLE,
+  app: 'Slack',
+  offeredAt: START,
+  isJoined: false,
+  reminder: null,
+};
+const MATCHED: ChipState = {
+  kind: 'offered',
+  call: SYNC,
+  app: 'Chrome',
+  offeredAt: START,
+  isJoined: false,
+  reminder: null,
+};
 
 type RunParams = {
   readonly state: ChipState;
@@ -55,7 +69,8 @@ describe('reduceCallChip, the offer', () => {
       { kind: 'check-link', call: SYNC } satisfies ChipState,
     ]) {
       const matched = run({ state, input: { kind: 'detected', call: SYNC, app: 'Chrome' } });
-      expect(matched).toEqual({ state: MATCHED, effects: [] });
+      const reminder = state.kind === 'soon' ? 'soon' : 'countdown';
+      expect(matched).toEqual({ state: { ...MATCHED, reminder }, effects: [] });
     }
     for (const state of [{ kind: 'countdown', call: SYNC } satisfies ChipState, MATCHED]) {
       const other = run({ state, input: { kind: 'detected', call: HUDDLE, app: 'Slack' } });
@@ -64,10 +79,17 @@ describe('reduceCallChip, the offer', () => {
   });
 
   it('names the app on the offer once the call I opened is heard, and keeps it after', () => {
-    const joined: ChipState = { kind: 'offered', call: SYNC, app: null, offeredAt: START };
+    const joined: ChipState = {
+      kind: 'offered',
+      call: SYNC,
+      app: null,
+      offeredAt: START,
+      isJoined: true,
+      reminder: null,
+    };
 
     const heard = run({ state: joined, input: { kind: 'detected', call: SYNC, app: 'Chrome' } });
-    expect(heard.state).toEqual(MATCHED);
+    expect(heard.state).toEqual({ ...MATCHED, isJoined: true });
 
     const again = run({ state: MATCHED, input: { kind: 'detected', call: SYNC, app: 'Zoom' } });
     expect(again.state).toBe(MATCHED);
@@ -93,19 +115,23 @@ describe('reduceCallChip, the offer', () => {
     }
   });
 
-  it('hides an accepted offer only for the call that was accepted', () => {
-    const accepted = run({ state: OFFERED, input: { kind: 'accepted', callId: HUDDLE.id } });
+  it('hides an accepted offer only for the call that was accepted, and holds notices for the other', () => {
+    const accepted = run({ state: OFFERED, input: { kind: 'accepted', call: HUDDLE } });
     expect(accepted).toEqual({
       state: HIDDEN,
       effects: [{ kind: 'answered', call: HUDDLE, at: START, isDeclined: false }],
     });
 
-    const other = run({ state: OFFERED, input: { kind: 'accepted', callId: 'adhoc:zoom:1:1' } });
-    expect(other).toEqual({ state: OFFERED, effects: [] });
+    const other = run({ state: OFFERED, input: { kind: 'accepted', call: SYNC } });
+    expect(other.state).toBe(OFFERED);
+    expect(other.effects).toEqual([
+      { kind: 'quiet', eventId: SYNC.id, until: SYNC.end },
+      { kind: 'answered', call: SYNC, at: START, isDeclined: false },
+    ]);
   });
 
   it('holds notices for a matched call once the owner accepted it', () => {
-    expect(run({ state: MATCHED, input: { kind: 'accepted', callId: SYNC.id } }).effects).toEqual([
+    expect(run({ state: MATCHED, input: { kind: 'accepted', call: SYNC } }).effects).toEqual([
       { kind: 'quiet', eventId: SYNC.id, until: SYNC.end },
       { kind: 'answered', call: SYNC, at: START, isDeclined: false },
     ]);
@@ -114,7 +140,7 @@ describe('reduceCallChip, the offer', () => {
   it('accepts from the countdown card too, when Transcribe call is pressed before the call is heard', () => {
     const countdown: ChipState = { kind: 'countdown', call: SYNC };
 
-    const accepted = run({ state: countdown, input: { kind: 'accepted', callId: SYNC.id } });
+    const accepted = run({ state: countdown, input: { kind: 'accepted', call: SYNC } });
 
     expect(accepted.state).toEqual(HIDDEN);
     expect(accepted.effects).toContainEqual({
@@ -145,13 +171,13 @@ describe('reduceCallChip, the offer', () => {
     });
   });
 
-  it('hides an offer when the call ends, and a late alert for the same call does not cover it', () => {
+  it('hides an offer when the call ends, and a late alert for the same call is kept under it', () => {
     expect(run({ state: OFFERED, input: { kind: 'ended', call: HUDDLE } }).state).toEqual(HIDDEN);
     const late = run({
       state: MATCHED,
       input: { kind: 'alert', moment: 'one-minute', call: SYNC },
     });
-    expect(late.state).toBe(MATCHED);
+    expect(late.state).toEqual({ ...MATCHED, reminder: 'countdown' });
   });
 
   it('answers Join with nothing on an offer', () => {

@@ -17,6 +17,7 @@ import { showChipFault } from '../../showChipFault';
 import { TRANSCRIBE_CHIP_COPY } from '../../transcribeChipCopy';
 import { resumeTranscribeAfterModel } from '../../resumeTranscribeAfterModel';
 import { runTranscribeAction } from '../../runTranscribeAction';
+import { settlePendingStart } from '../../settlePendingStart';
 import { transcribeActionOf } from '../../transcribeActionOf';
 import { transcribeViewOf } from '../../transcribeViewOf';
 import { useCallEnd } from '../useCallEnd';
@@ -39,6 +40,9 @@ export const useChipTranscribe = (): ChipTranscribe => {
   const snapshot = useCallChipRecorderStore((state) => state.snapshot);
   const receivedAt = useCallChipRecorderStore((state) => state.receivedAt);
   const model = useCallChipRecorderStore((state) => state.model);
+  const heardAtMs = useCallChipRecorderStore(({ heard, snapshot: held }) =>
+    heard !== null && heard.meetingKey === held?.meetingKey ? (heard.elapsedMs ?? 0) : 0,
+  );
   const intent = useCallChipTranscribeStore((state) => state.intent);
   const provider = useAppStore((state) => reportSuggestionOf({ state }).provider);
   const isOfferShown = useCallChipStore((state) => state.state.kind === 'offered');
@@ -103,6 +107,14 @@ export const useChipTranscribe = (): ChipTranscribe => {
     };
   }, []);
 
+  const pendingStart = useCallChipTranscribeStore((state) => state.pendingStart);
+  useEffect(() => {
+    if (!isMainWindow() || pendingStart === null) {
+      return;
+    }
+    settlePendingStart({ snapshot, now: Date.now() });
+  }, [snapshot, pendingStart]);
+
   const isModelReady = model?.state === 'ready';
   const wantedKey = intent.kind === 'model' ? intent.meetingKey : null;
   useEffect(() => {
@@ -110,7 +122,7 @@ export const useChipTranscribe = (): ChipTranscribe => {
       return;
     }
     isResuming.current = true;
-    resumeTranscribeAfterModel({ meetingKey: wantedKey })
+    resumeTranscribeAfterModel({ meetingKey: wantedKey, now: Date.now() })
       .catch((error: unknown) =>
         showChipFault({ title: TRANSCRIBE_CHIP_COPY.failedTitle, error, retry: null }),
       )
@@ -146,8 +158,9 @@ export const useChipTranscribe = (): ChipTranscribe => {
         intent,
         providerLabel,
         callEnd,
+        heardAtMs,
       }),
-    [snapshot, isLapsedBehindOffer, receivedAt, model, intent, providerLabel, callEnd],
+    [snapshot, isLapsedBehindOffer, receivedAt, model, intent, providerLabel, callEnd, heardAtMs],
   );
   const isModelOffered =
     model !== null && model.state !== 'not-offered' && model.state !== 'unpublished';

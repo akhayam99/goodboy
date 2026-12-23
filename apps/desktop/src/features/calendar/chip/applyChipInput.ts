@@ -1,6 +1,8 @@
 import { useCallQuietStore } from '../../notifications/away/callQuietStore';
 import { openLinkOrThrow } from '../../open/openLinkOrThrow';
+import { createLatestOnly } from '../../../store/runtime/state-writes/latestOnly';
 import { useCallChipStore } from './callChipStore';
+import { useCallChipTranscribeStore } from './callChipTranscribeStore';
 import type { ChipEffect, ChipInput } from './callChipTypes';
 import { useCallOfferStore } from './callOfferStore';
 import { reduceCallChip } from './reduceCallChip';
@@ -18,6 +20,15 @@ type EffectParams = {
 };
 
 const ANSWERED_KEPT = 24;
+
+const joins = createLatestOnly();
+
+const clearJoinFault = (): void => {
+  const { intent } = useCallChipTranscribeStore.getState();
+  if (intent.kind === 'fault' && intent.retry === 'join') {
+    useCallChipTranscribeStore.setState({ intent: { kind: 'none' } });
+  }
+};
 
 const runEffect = ({ effect }: EffectParams): void => {
   if (effect.kind === 'answered') {
@@ -40,11 +51,19 @@ const runEffect = ({ effect }: EffectParams): void => {
     if (call.link === null) {
       return;
     }
+    const mine = joins.claim({ key: call.id });
     openLinkOrThrow({ url: call.link, sessionId: null, place: 'outside' })
-      .then(() => applyChipInput({ input: { kind: 'joined', call }, now: Date.now() }))
-      .catch((error: unknown) =>
-        showChipFault({ title: TRANSCRIBE_CHIP_COPY.joinFailedTitle, error, retry: 'join' }),
-      );
+      .then(() => {
+        joins.cancel({ key: call.id });
+        clearJoinFault();
+        applyChipInput({ input: { kind: 'joined', call }, now: Date.now() });
+      })
+      .catch((error: unknown) => {
+        if (!mine.isCurrent()) {
+          return;
+        }
+        showChipFault({ title: TRANSCRIBE_CHIP_COPY.joinFailedTitle, error, retry: 'join' });
+      });
     return;
   }
   useCallQuietStore

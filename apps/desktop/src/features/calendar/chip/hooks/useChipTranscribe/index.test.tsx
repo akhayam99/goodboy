@@ -16,6 +16,7 @@ import { useCallChipRecorderStore } from '../../callChipRecorderStore';
 import { useCallChipStore } from '../../callChipStore';
 import { useCallChipTranscribeStore } from '../../callChipTranscribeStore';
 import type { ChipCall } from '../../callChipTypes';
+import { useCallOfferStore } from '../../callOfferStore';
 import { useChipTranscribe } from '.';
 
 const MINUTE = 60_000;
@@ -105,7 +106,9 @@ beforeEach(() => {
   });
   setWindow('main');
   useCallChipStore.setState({ state: { kind: 'hidden' } });
-  useCallChipTranscribeStore.setState({ intent: { kind: 'none' } });
+  useCallChipTranscribeStore.setState({ intent: { kind: 'none' }, pendingStart: null });
+  useCallOfferStore.setState({ handled: [], answered: [], active: null, silencedUntil: 0 });
+  useCallChipRecorderStore.setState({ heard: null });
 });
 
 afterEach(() => {
@@ -119,7 +122,14 @@ describe('the transcribe offer after a lapsed pause', () => {
     feed({ snapshot: PAUSED_ONLY_APP });
     act(() => {
       useCallChipStore.setState({
-        state: { kind: 'offered', call: NEXT_CALL, app: 'Chrome', offeredAt: NOW },
+        state: {
+          kind: 'offered',
+          call: NEXT_CALL,
+          app: 'Chrome',
+          offeredAt: NOW,
+          isJoined: false,
+          reminder: null,
+        },
       });
     });
 
@@ -281,5 +291,51 @@ describe('the message and the saved card', () => {
     });
 
     expect(result.current.transcribe?.kind).toBe('fault');
+  });
+});
+
+describe('the minute of the message', () => {
+  it('hands the chip the moment the call was heard, for the meeting that is recorded', () => {
+    feed({ snapshot: LIVE });
+    act(() => {
+      useCallChipRecorderStore.setState({ heard: { meetingKey: KEY, elapsedMs: 4 * MINUTE } });
+    });
+
+    const { result } = renderHook(() => useChipTranscribe());
+    expect(result.current.transcribe).toMatchObject({ heardAtMs: 4 * MINUTE });
+
+    act(() => {
+      useCallChipRecorderStore.setState({ heard: { meetingKey: 'acme-review', elapsedMs: 9 } });
+    });
+    expect(result.current.transcribe).toMatchObject({ heardAtMs: 0 });
+  });
+});
+
+describe('a start asked from the chip', () => {
+  it('keeps the offer through the first message and hides it once the recorder runs', () => {
+    act(() => {
+      useCallChipStore.setState({
+        state: {
+          kind: 'offered',
+          call: NEXT_CALL,
+          app: 'Chrome',
+          offeredAt: NOW,
+          isJoined: false,
+          reminder: null,
+        },
+      });
+      useCallChipTranscribeStore.setState({ pendingStart: { meetingKey: KEY, call: NEXT_CALL } });
+    });
+    feed({ snapshot: { ...IDLE, state: 'consenting', meetingKey: KEY } });
+    renderHook(() => useChipTranscribe());
+
+    expect(useCallChipStore.getState().state.kind).toBe('offered');
+    expect(useCallOfferStore.getState().answered).toEqual([]);
+
+    feed({ snapshot: { ...IDLE, state: 'recording', meetingKey: KEY, revision: 3 } });
+
+    expect(useCallChipStore.getState().state).toEqual({ kind: 'hidden' });
+    expect(useCallOfferStore.getState().answered).toEqual([NEXT_CALL.id]);
+    expect(useCallChipTranscribeStore.getState().pendingStart).toBeNull();
   });
 });

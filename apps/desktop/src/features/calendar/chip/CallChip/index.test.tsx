@@ -25,6 +25,7 @@ const transcribing = (overrides: Partial<Transcribing>): Transcribing => ({
   reason: null,
   pane: null,
   noticeText: MESSAGE,
+  heardAtMs: 0,
   ...overrides,
 });
 
@@ -136,6 +137,7 @@ describe('CallChip, the cards before a call', () => {
         app: 'Chrome',
         start: START,
         isOnCalendar: true,
+        canJoin: false,
       },
     });
 
@@ -152,6 +154,7 @@ describe('CallChip, the cards before a call', () => {
         app: 'Slack',
         start: START,
         isOnCalendar: false,
+        canJoin: false,
       },
     });
 
@@ -167,6 +170,7 @@ describe('CallChip, the cards before a call', () => {
         app: null,
         start: START,
         isOnCalendar: true,
+        canJoin: false,
       },
       now: START + MINUTE,
     });
@@ -293,6 +297,16 @@ describe('CallChip, the pill', () => {
 
     renderChip({ view: transcribing({}), now: START + 61_000 });
     expect(screen.queryByText('Tell the others')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Copy message' })).toBeNull();
+  });
+
+  it('counts the minute of the message from the moment the call is heard, not from the press', () => {
+    renderChip({ view: transcribing({ heardAtMs: 50_000 }), now: START + 90_000 });
+    screen.getByText('Tell the others');
+    screen.getByRole('button', { name: 'Copy message' });
+    cleanup();
+
+    renderChip({ view: transcribing({ heardAtMs: 50_000 }), now: START + 111_000 });
     expect(screen.queryByRole('button', { name: 'Copy message' })).toBeNull();
   });
 

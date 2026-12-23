@@ -50,13 +50,20 @@ beforeEach(() => {
   useCallQuietStore.setState({ quiet: null, held: [] });
   useCallOfferStore.setState({ handled: [], answered: [], active: null, silencedUntil: 0 });
   useCallChipStore.setState({
-    state: { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: NOW },
+    state: {
+      kind: 'offered',
+      call: SYNC,
+      app: 'Chrome',
+      offeredAt: NOW,
+      isJoined: false,
+      reminder: null,
+    },
   });
 });
 
 describe('endChipCall', () => {
   it('sends what was held during a transcribed call as notifications once the call ends', async () => {
-    applyChipInput({ input: { kind: 'accepted', callId: SYNC.id }, now: NOW });
+    applyChipInput({ input: { kind: 'accepted', call: SYNC }, now: NOW });
     useCallQuietStore.getState().hold({ banners: [HELD] });
 
     await endChipCall({ call: SYNC, workspaceId: WORKSPACE, now: SYNC.end });
@@ -77,7 +84,7 @@ describe('endChipCall', () => {
   });
 
   it('sends nothing twice when the end is told a second time', async () => {
-    applyChipInput({ input: { kind: 'accepted', callId: SYNC.id }, now: NOW });
+    applyChipInput({ input: { kind: 'accepted', call: SYNC }, now: NOW });
     useCallQuietStore.getState().hold({ banners: [HELD] });
 
     await endChipCall({ call: SYNC, workspaceId: WORKSPACE, now: SYNC.end });
@@ -87,7 +94,7 @@ describe('endChipCall', () => {
   });
 
   it('leaves them to the notifications inside Goodboy when a window is in front or banners are off', async () => {
-    applyChipInput({ input: { kind: 'accepted', callId: SYNC.id }, now: NOW });
+    applyChipInput({ input: { kind: 'accepted', call: SYNC }, now: NOW });
     useCallQuietStore.getState().hold({ banners: [HELD] });
     mocks.isFocused.mockResolvedValue(true);
 

@@ -23,6 +23,7 @@ import { useCallOfferStore } from '../../callOfferStore';
 import { callsOf } from '../../callsOf';
 import { chipLeaveOf } from '../../chipLeaveOf';
 import { endChipCall } from '../../endChipCall';
+import { isCallNoticeWanted } from '../../isCallNoticeWanted';
 import { LIVE_AFTER_END_MS } from '../../liveCallOf';
 import { releaseHeldNotices } from '../../releaseHeldNotices';
 import { reportChipError } from '../../reportChipError';
@@ -110,11 +111,12 @@ const endMissedCall = async ({ workspaceId, now }: WorkspaceParams): Promise<voi
   await releaseHeldNotices({ held, workspaceId });
 };
 
-const isNoticeWanted = ({ call }: CallParams): boolean => {
-  const chip = useCallChipStore.getState().state;
-  const isOffered = chip.kind === 'offered' && chip.call.id === call.id;
-  return !isOffered && !useCallOfferStore.getState().answered.includes(call.id);
-};
+const isNoticeWanted = ({ call }: CallParams): boolean =>
+  isCallNoticeWanted({
+    call,
+    chip: useCallChipStore.getState().state,
+    answered: useCallOfferStore.getState().answered,
+  });
 
 export const useCallChipBridge = (): CallChipBridge => {
   const sources = useAppStore((state) => state.calendarSources);

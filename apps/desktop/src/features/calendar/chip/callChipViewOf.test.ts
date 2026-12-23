@@ -46,6 +46,7 @@ const transcribing = (overrides: Partial<Transcribing>): Transcribing => ({
   reason: null,
   pane: null,
   noticeText: 'Heads up',
+  heardAtMs: 0,
   ...overrides,
 });
 
@@ -65,25 +66,43 @@ describe('callChipViewOf', () => {
 
   it('offers a call with no event by its own name, not on the calendar', () => {
     expect(
-      viewOf({ state: { kind: 'offered', call: HUDDLE, app: 'Slack', offeredAt: START } }),
+      viewOf({
+        state: {
+          kind: 'offered',
+          call: HUDDLE,
+          app: 'Slack',
+          offeredAt: START,
+          isJoined: false,
+          reminder: null,
+        },
+      }),
     ).toEqual({
       kind: 'offered',
       title: HUDDLE.title,
       app: 'Slack',
       start: START,
       isOnCalendar: false,
+      canJoin: false,
     });
   });
 
   it('names the event an offer matched', () => {
     const view = viewOf({
-      state: { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: START },
+      state: {
+        kind: 'offered',
+        call: SYNC,
+        app: 'Chrome',
+        offeredAt: START,
+        isJoined: false,
+        reminder: null,
+      },
     });
 
     expect(view).toMatchObject({
       kind: 'offered',
       title: 'Harborline weekly sync',
       isOnCalendar: true,
+      canJoin: true,
     });
   });
 
@@ -147,7 +166,14 @@ describe('callChipViewOf, while a transcript runs', () => {
   });
 
   it('keeps the transcript, the message and the saved card over an offer', () => {
-    const offered: ChipState = { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: START };
+    const offered: ChipState = {
+      kind: 'offered',
+      call: SYNC,
+      app: 'Chrome',
+      offeredAt: START,
+      isJoined: false,
+      reminder: null,
+    };
     const views: ReadonlyArray<TranscribeView> = [
       transcribing({}),
       { kind: 'notice', meetingKey: 'acme-review', noticeText: 'Heads up' },

@@ -162,7 +162,14 @@ describe('callOfferOf', () => {
 
   it('offers nothing for a call the chip already offers or that I already answered', () => {
     const chrome = familyOf({ family: 'chrome', label: 'Chrome', kind: 'browser' });
-    const offered: ChipState = { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: NOW };
+    const offered: ChipState = {
+      kind: 'offered',
+      call: SYNC,
+      app: 'Chrome',
+      offeredAt: NOW,
+      isJoined: false,
+      reminder: null,
+    };
 
     expect(offerOf({ snapshot: snapshotOf([chrome]), calls: [SYNC], chip: offered })).toBeNull();
     expect(
@@ -172,7 +179,14 @@ describe('callOfferOf', () => {
 
   it('offers a matched event I opened from the chip as soon as its app hears the call', () => {
     const chrome = familyOf({ family: 'chrome', label: 'Chrome', kind: 'browser' });
-    const joined: ChipState = { kind: 'offered', call: SYNC, app: null, offeredAt: NOW - MINUTE };
+    const joined: ChipState = {
+      kind: 'offered',
+      call: SYNC,
+      app: null,
+      offeredAt: NOW - MINUTE,
+      isJoined: true,
+      reminder: null,
+    };
 
     const offer = offerOf({ snapshot: snapshotOf([chrome]), calls: [SYNC], chip: joined });
 
@@ -194,7 +208,14 @@ describe('callOfferOf', () => {
 
   it('offers a call from an app that is not the event app only as a call with no event', () => {
     const zoom = familyOf({ family: 'zoom', label: 'Zoom' });
-    const joined: ChipState = { kind: 'offered', call: SYNC, app: null, offeredAt: NOW - MINUTE };
+    const joined: ChipState = {
+      kind: 'offered',
+      call: SYNC,
+      app: null,
+      offeredAt: NOW - MINUTE,
+      isJoined: true,
+      reminder: null,
+    };
 
     const offer = offerOf({ snapshot: snapshotOf([zoom]), calls: [SYNC], chip: joined });
 
