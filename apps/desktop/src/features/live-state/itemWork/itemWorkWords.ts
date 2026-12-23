@@ -41,7 +41,6 @@ export const ITEM_WORK_WORDS = {
     applyAgain: 'Apply again',
     push: NAMES.push,
     retry: NAMES.retry,
-    retryWithHint: 'Retry with a hint',
     startOver: 'Start over',
     fix: 'Fix',
     discard: 'Discard',

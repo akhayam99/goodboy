@@ -101,6 +101,7 @@ export const ReviewList = ({
                     isSelected={entry.threadId === focusedThreadId}
                     isSourceShown={isSourceShown}
                     onSelect={() => onSelect(entry.threadId)}
+                    onGoToComment={onSelect}
                     selection={
                       entry.isFixable || entry.isAcceptable
                         ? {

@@ -93,6 +93,13 @@ const appliedOf = ({ entry }: EntryParams) =>
       }
     : entry;
 
+const proposedOf = ({ entry }: EntryParams): ResolveQueueItemWithThread =>
+  entry.thread.stage === 'proposed' &&
+  entry.thread.disposition === 'fix' &&
+  entry.thread.commitShas === null
+    ? { ...entry, thread: { ...entry.thread, commitShas: ['5d2e8b1c7f40'] } }
+    : entry;
+
 const noteEntry = (): ResolveQueueItemWithThread => ({
   item: buildItem({
     id: `mock-note-item-${NOTE_ID}`,
@@ -152,7 +159,7 @@ export const commentsTriageSeed = ({ phase }: Params): void => {
   const state = useAppStore.getState();
   const base = (state.sessionResolveQueueItems[SESSION_ID] ?? []).map((entry) => {
     const reshape = RESHAPES[entry.thread.threadId];
-    const shaped = reshape === undefined ? entry : reshape(entry);
+    const shaped = proposedOf({ entry: reshape === undefined ? entry : reshape(entry) });
     return phase === 'applied' ? appliedOf({ entry: shaped }) : shaped;
   });
   const keep =

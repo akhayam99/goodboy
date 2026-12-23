@@ -34,6 +34,15 @@ export const OUTCOME_ACTION = {
   retry: 'Retry',
   reply: 'Reply',
   answerField: 'Your answer',
+  apply: 'Apply',
+  applyAgain: 'Apply again',
+  showInDiff: 'Show in diff',
+  replyField: 'Your reply',
+  replyPlaceholder: 'Say what to change, in your own words',
+  sendReply: 'Send reply',
+  cancel: 'Cancel',
+  failedMenu: 'Fix actions',
+  startOverNote: 'Begins a new agent on this comment',
   working: 'The agent is working on this comment.',
 } as const;
 
@@ -43,6 +52,16 @@ type CountParams = {
 
 export const postRepliesLabel = ({ count }: CountParams): string =>
   `Post ${countNoun({ count: count, one: 'reply', many: 'replies' })}`;
+
+export const applyFixesLabel = ({ count }: CountParams): string =>
+  count === 1 ? OUTCOME_ACTION.apply : `Apply ${count} fixes`;
+
+export const COMMENT_RESULT_COPY = {
+  label: 'Result',
+  alsoFixes: 'Also fixes:',
+  replyAfterFix: 'Apply or discard this fix before you reply',
+  noReply: 'This comment has no agent to reply to. Start a new fix',
+} as const;
 
 type ShaParams = {
   readonly sha: string;

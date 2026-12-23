@@ -46,6 +46,7 @@ type Props = {
   readonly isSelected: boolean;
   readonly isSourceShown: boolean;
   readonly onSelect: () => void;
+  readonly onGoToComment: (threadId: string) => void;
   readonly selection: RowSelection | null;
 };
 
@@ -58,6 +59,7 @@ export const ReviewListRow = ({
   isSelected,
   isSourceShown,
   onSelect,
+  onGoToComment,
   selection,
 }: Props) => {
   const now = useNow(60_000);
@@ -182,8 +184,9 @@ export const ReviewListRow = ({
               entry={entry}
               work={work}
               result={row.result}
-              row={row}
+              isStarting={row.isStarting}
               onStopWork={onStopWork}
+              onGoToComment={onGoToComment}
             />
           </div>
         </div>

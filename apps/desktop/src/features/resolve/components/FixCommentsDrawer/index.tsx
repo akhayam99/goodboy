@@ -255,6 +255,7 @@ export const FixCommentsDrawer = ({
                               <CommentOutcomeRow
                                 sessionId={sessionId}
                                 entry={entry}
+                                entries={entries}
                                 outcome={outcome}
                                 routing={draft.routing}
                                 isHeaderShown={!entry.isFixable}

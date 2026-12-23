@@ -87,6 +87,9 @@ export const commentOutcomeOfRow = ({ row }: RowParams): ResolveCommentOutcome |
   if (row.proposalKind === 'fix' || row.thread.disposition === 'fix') {
     return 'fix';
   }
+  if (row.thread.originKind === 'diff_comment' && row.thread.stage === 'proposed') {
+    return 'answer';
+  }
   return row.proposalKind === 'reply_only' ? 'answer' : null;
 };
 

@@ -7,16 +7,17 @@ import { RESOLVE_COMMENT_UNAVAILABLE } from '../../resolveQueueCopy';
 import { firstSentence } from '../ReviewFlow/firstSentence';
 import type { ReviewEntry } from '../ReviewFlow/useReviewEntries';
 import { CommentOutcomeChip } from '../CommentOutcomeChip';
+import { CommentResult } from '../CommentResult';
 import { isNoteEntry } from './commentFilter';
 import { OutcomeFailed } from './OutcomeFailed';
 import { OutcomeFixed } from './OutcomeFixed';
-import { OutcomeFixProposed } from './OutcomeFixProposed';
 import { OutcomeQuestion } from './OutcomeQuestion';
 import { OutcomeReply } from './OutcomeReply';
 
 type Props = {
   readonly sessionId: SessionId;
   readonly entry: ReviewEntry;
+  readonly entries: ReadonlyArray<ReviewEntry>;
   readonly outcome: CommentOutcome;
   readonly routing: AgentKindRouting;
   readonly isHeaderShown: boolean;
@@ -25,7 +26,7 @@ type Props = {
 
 type BodyProps = Omit<Props, 'isHeaderShown'>;
 
-const bodyOf = ({ sessionId, entry, outcome, routing, onStarted }: BodyProps) => {
+const bodyOf = ({ sessionId, entry, entries, outcome, routing, onStarted }: BodyProps) => {
   const isNote = isNoteEntry({ entry });
   switch (outcome.kind) {
     case 'waiting':
@@ -33,16 +34,30 @@ const bodyOf = ({ sessionId, entry, outcome, routing, onStarted }: BodyProps) =>
     case 'working':
       return <p className="text-meta text-muted-foreground">{OUTCOME_ACTION.working}</p>;
     case 'fix-proposed':
-      return <OutcomeFixProposed sessionId={sessionId} entry={entry} />;
+      return <CommentResult sessionId={sessionId} entry={entry} entries={entries} />;
     case 'fixed':
-      return <OutcomeFixed sessionId={sessionId} entry={entry} sha={outcome.sha} isNote={isNote} />;
+      return (
+        <>
+          <OutcomeFixed sessionId={sessionId} entry={entry} sha={outcome.sha} isNote={isNote} />
+          <CommentResult sessionId={sessionId} entry={entry} entries={entries} />
+        </>
+      );
     case 'question':
       return (
         <OutcomeQuestion sessionId={sessionId} entry={entry} text={outcome.text} isNote={isNote} />
       );
     case 'no-change':
       return (
-        <OutcomeReply sessionId={sessionId} entry={entry} reply={outcome.reply} isNote={isNote} />
+        <CommentResult
+          sessionId={sessionId}
+          entry={entry}
+          entries={entries}
+          fallback={
+            isNote ? null : (
+              <OutcomeReply sessionId={sessionId} entry={entry} reply={outcome.reply} />
+            )
+          }
+        />
       );
     case 'failed':
       return (
@@ -64,6 +79,7 @@ const bodyOf = ({ sessionId, entry, outcome, routing, onStarted }: BodyProps) =>
 export const CommentOutcomeRow = ({
   sessionId,
   entry,
+  entries,
   outcome,
   routing,
   isHeaderShown,
@@ -86,7 +102,7 @@ export const CommentOutcomeRow = ({
         </span>
       )}
       {!isHeaderShown && <CommentOutcomeChip outcome={outcome} />}
-      {bodyOf({ sessionId, entry, outcome, routing, onStarted })}
+      {bodyOf({ sessionId, entry, entries, outcome, routing, onStarted })}
     </div>
   );
 };

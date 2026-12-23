@@ -1,0 +1,276 @@
+// @vitest-environment happy-dom
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+
+import type { ResolveCandidate, ResolveThread } from '@goodboy/types';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { ToastProvider } from '../../../../shared/components/Toast';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import { CTX_SESSION_ID } from '../../../../app/components/MockScene/scenes/brand/contextBase';
+import { APPLY_WEBHOOK_PATH } from '../../../../app/components/MockScene/scenes/brand/contextDiffPatch';
+import { MOUNT_TARGET } from '../../../../app/components/MockScene/scenes/resolveSeed';
+import { NOTE_IDS } from '../../../../app/components/MockScene/scenes/resolveNotesSeed';
+import { seedNotesScene } from '../../../../app/components/MockScene/scenes/testing/notesSeed';
+import { noteThreadId } from '../../notes/noteThread';
+import { ThreadCommentResult } from './ThreadCommentResult';
+
+type StoreState = ReturnType<StoryStore['getState']>;
+
+type NoteKey = keyof typeof NOTE_IDS;
+
+type PatchParams = {
+  readonly key: NoteKey;
+  readonly patch: Partial<ResolveThread>;
+};
+
+type CandidateParams = {
+  readonly keys: ReadonlyArray<NoteKey>;
+  readonly state: ResolveCandidate['state'];
+};
+
+type MountParams = {
+  readonly key: NoteKey;
+  readonly onGoToComment?: (threadId: string) => void;
+  readonly onShowInDiff?: (place: { path: string; line: number | null }) => void;
+};
+
+const ANSWER = 'Renamed `amt` to **amountMinor** in the handler and its test.';
+
+const SMALL_DIFF = [
+  `diff --git a/${APPLY_WEBHOOK_PATH} b/${APPLY_WEBHOOK_PATH}`,
+  'index 1111111..2222222 100644',
+  `--- a/${APPLY_WEBHOOK_PATH}`,
+  `+++ b/${APPLY_WEBHOOK_PATH}`,
+  '@@ -17,3 +17,3 @@',
+  ' const first = 1;',
+  '-const amt = 2;',
+  '+const amountMinor = 2;',
+  ' const last = 3;',
+  '',
+].join('\n');
+
+let useAppStore: StoryStore;
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  stubStoryInvoke({
+    db_select: [],
+    db_execute: { rowsAffected: 0 },
+    db_transaction: { status: 'committed', results: [] },
+    worktree_diff_range: SMALL_DIFF,
+  });
+  seedNotesScene({ variant: 'all' });
+});
+
+afterEach(cleanup);
+
+const stub = (actions: Partial<StoreState>): void => {
+  useAppStore.setState(actions);
+};
+
+const threadOf = ({ key }: { readonly key: NoteKey }): string =>
+  noteThreadId({ noteId: NOTE_IDS[key] });
+
+const patchThread = ({ key, patch }: PatchParams): void => {
+  const queue = useAppStore.getState().sessionResolveQueueItems[CTX_SESSION_ID] ?? [];
+  stub({
+    sessionResolveQueueItems: {
+      [CTX_SESSION_ID]: queue.map((entry) =>
+        entry.thread.threadId === threadOf({ key })
+          ? { item: entry.item, thread: { ...entry.thread, ...patch } }
+          : entry,
+      ),
+    },
+  });
+};
+
+const seedCandidate = ({ keys, state }: CandidateParams): void => {
+  const id = `mock-note-attempt-${NOTE_IDS[keys[0] ?? 'ready']}`;
+  const candidate: ResolveCandidate = {
+    id,
+    sessionId: CTX_SESSION_ID,
+    revision: 1,
+    baseSha: 'c81f4a20d95e73b6f10c8a4d29e75b3f60c19d84',
+    candidateSha: 'e37b92c05a1f8d4e6b27c90a3f5d81e402b7c96a',
+    worktreePath: MOUNT_TARGET.worktreePath,
+    mountTarget: MOUNT_TARGET,
+    state,
+    integratedSha: state === 'integrated' ? 'e37b92c05a1f8d4e6b27c90a3f5d81e402b7c96a' : null,
+    createdAt: 1,
+    updatedAt: 1,
+  };
+  stub({
+    sessionResolveCandidates: {
+      [CTX_SESSION_ID]: [
+        {
+          candidate,
+          items: keys.map((key) => ({
+            candidateId: id,
+            queueItemId: `mock-note-item-${NOTE_IDS[key]}`,
+            itemRevision: 1,
+          })),
+        },
+      ],
+    },
+  });
+};
+
+const mount = ({ key, onGoToComment, onShowInDiff }: MountParams): void => {
+  render(
+    <ToastProvider>
+      <ThreadCommentResult
+        sessionId={CTX_SESSION_ID}
+        threadId={threadOf({ key })}
+        onGoToComment={onGoToComment}
+        onShowInDiff={onShowInDiff}
+      />
+    </ToastProvider>,
+  );
+};
+
+const block = (): HTMLElement => screen.getByRole('group', { name: 'Result' });
+
+describe('CommentResult', () => {
+  it('shows the answer, the whole change and Apply for a ready fix', async () => {
+    patchThread({ key: 'ready', patch: { replyDraft: ANSWER, commitShas: ['e37b92c05a1f'] } });
+    seedCandidate({ keys: ['ready'], state: 'ready' });
+    const acceptReviewComments = vi.fn(async () => ({ accepted: [], failures: [] }));
+    stub({ acceptReviewComments } as unknown as Partial<StoreState>);
+    mount({ key: 'ready' });
+
+    expect(within(block()).getByText('amountMinor').tagName).toBe('STRONG');
+    await waitFor(() => expect(block().textContent).toContain('const amountMinor = 2;'));
+    expect(within(block()).getByRole('button', { name: 'Discard' })).toBeTruthy();
+    fireEvent.click(within(block()).getByRole('button', { name: 'Apply' }));
+    await waitFor(() =>
+      expect(acceptReviewComments).toHaveBeenCalledWith({
+        sessionId: CTX_SESSION_ID,
+        threadIds: [threadOf({ key: 'ready' })],
+      }),
+    );
+  });
+
+  it('says to apply or discard first when a reply cannot start on a ready note fix', () => {
+    patchThread({ key: 'ready', patch: { replyDraft: ANSWER, commitShas: ['e37b92c05a1f'] } });
+    seedCandidate({ keys: ['ready'], state: 'ready' });
+    mount({ key: 'ready' });
+
+    fireEvent.click(within(block()).getByRole('button', { name: 'Reply' }));
+    expect(within(block()).getByRole('status').textContent).toBe(
+      'Apply or discard this fix before you reply',
+    );
+    expect(within(block()).queryByRole('textbox')).toBeNull();
+  });
+
+  it('counts a shared fix on the button and links the other comment', () => {
+    patchThread({ key: 'ready', patch: { replyDraft: ANSWER, commitShas: ['e37b92c05a1f'] } });
+    patchThread({
+      key: 'open',
+      patch: {
+        state: 'fixed',
+        stage: 'proposed',
+        disposition: 'fix',
+        commitShas: ['e37b92c05a1f'],
+      },
+    });
+    seedCandidate({ keys: ['ready', 'open'], state: 'ready' });
+    const onGoToComment = vi.fn();
+    mount({ key: 'ready', onGoToComment });
+
+    expect(within(block()).getByRole('button', { name: 'Apply 2 fixes' })).toBeTruthy();
+    expect(block().textContent).toContain('Also fixes:');
+    fireEvent.click(within(block()).getByRole('button', { name: /Cap the backoff/ }));
+    expect(onGoToComment).toHaveBeenCalledWith(threadOf({ key: 'open' }));
+  });
+
+  it('reads an answer as an answer with Reply and Close comment, never as a fix', async () => {
+    patchThread({
+      key: 'ready',
+      patch: { state: 'answered', disposition: 'no_change', replyDraft: ANSWER, commitShas: null },
+    });
+    const closeResolvedNote = vi.fn(async () => undefined);
+    stub({ closeResolvedNote });
+    mount({ key: 'ready' });
+
+    expect(within(block()).getByText('amountMinor')).toBeTruthy();
+    expect(within(block()).queryByRole('button', { name: /Apply/ })).toBeNull();
+    expect(block().textContent).not.toMatch(/Fix ready|Won't fix/);
+    fireEvent.click(within(block()).getByRole('button', { name: 'Close comment' }));
+    await waitFor(() =>
+      expect(closeResolvedNote).toHaveBeenCalledWith({
+        sessionId: CTX_SESSION_ID,
+        threadId: threadOf({ key: 'ready' }),
+      }),
+    );
+  });
+
+  it('sends a reply back to the same agent and keeps the words when it fails', async () => {
+    patchThread({
+      key: 'ready',
+      patch: { state: 'answered', disposition: 'no_change', replyDraft: ANSWER, commitShas: null },
+    });
+    const continueResolveThreads = vi.fn(async () => {
+      throw new Error('offline');
+    });
+    stub({
+      continueResolveThreads,
+      reportError: vi.fn(async () => undefined),
+    } as unknown as Partial<StoreState>);
+    mount({ key: 'ready' });
+
+    fireEvent.click(within(block()).getByRole('button', { name: 'Reply' }));
+    const field = within(block()).getByRole('textbox', { name: 'Your reply' });
+    fireEvent.change(field, { target: { value: 'Keep the old name in the log line' } });
+    fireEvent.click(within(block()).getByRole('button', { name: 'Send reply' }));
+    await waitFor(() =>
+      expect(continueResolveThreads).toHaveBeenCalledWith({
+        sessionId: CTX_SESSION_ID,
+        threadIds: [threadOf({ key: 'ready' })],
+        hint: 'Keep the old name in the log line',
+      }),
+    );
+    expect(
+      (within(block()).getByRole('textbox', { name: 'Your reply' }) as HTMLTextAreaElement).value,
+    ).toBe('Keep the old name in the log line');
+  });
+
+  it('keeps the answer and folds the change once the fix is applied', async () => {
+    patchThread({
+      key: 'done',
+      patch: { disposition: 'fix', replyDraft: ANSWER, commitShas: ['e37b92c05a1f'] },
+    });
+    seedCandidate({ keys: ['done'], state: 'integrated' });
+    const onShowInDiff = vi.fn();
+    mount({ key: 'done', onShowInDiff });
+
+    expect(within(block()).getByText('amountMinor')).toBeTruthy();
+    await waitFor(() => expect(block().textContent).toContain(APPLY_WEBHOOK_PATH));
+    expect(block().textContent).not.toContain('const amountMinor = 2;');
+    expect(within(block()).queryByRole('button', { name: /^Apply/ })).toBeNull();
+    fireEvent.click(within(block()).getByRole('button', { name: 'Show in diff' }));
+    expect(onShowInDiff).toHaveBeenCalledWith({ path: APPLY_WEBHOOK_PATH, line: 18 });
+  });
+
+  it('gives a failed fix its reason, Retry and Reply', () => {
+    mount({ key: 'failed' });
+
+    expect(block().textContent).toContain('No reason was recorded');
+    expect(within(block()).getByRole('button', { name: 'Retry' })).toBeTruthy();
+    expect(within(block()).getByRole('button', { name: 'Reply' })).toBeTruthy();
+  });
+});
