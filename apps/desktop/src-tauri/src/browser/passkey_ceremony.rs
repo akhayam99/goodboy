@@ -123,7 +123,7 @@ pub(crate) enum Notice {
 pub(crate) struct Outcome {
     pub(crate) answer: Answer,
     pub(crate) notice: Option<Notice>,
-    pub(crate) was_cancelled: bool,
+    pub(crate) has_waited: bool,
 }
 
 impl Outcome {
@@ -132,7 +132,7 @@ impl Outcome {
         Self {
             answer: Answer::Refused(error),
             notice: None,
-            was_cancelled: false,
+            has_waited: false,
         }
     }
 
@@ -140,12 +140,19 @@ impl Outcome {
         Self {
             answer,
             notice: None,
-            was_cancelled: false,
+            has_waited: false,
         }
     }
 
     pub(crate) fn is_success(&self) -> bool {
         !matches!(self.answer, Answer::Refused(_))
+    }
+
+    pub(crate) fn after_a_wait(self) -> Self {
+        Self {
+            has_waited: true,
+            ..self
+        }
     }
 
     fn noticed(notice: Notice, reason: &str) -> Self {
@@ -208,16 +215,14 @@ fn store_refusal(error: StoreError) -> Outcome {
 }
 
 fn key_refusal(failure: KeyFailure) -> Outcome {
-    match failure {
-        KeyFailure::Cancelled => Outcome {
-            was_cancelled: true,
-            ..Outcome::refused(PageError::NotAllowed, "cancelled")
-        },
+    let refusal = match failure {
+        KeyFailure::Cancelled => Outcome::refused(PageError::NotAllowed, "cancelled"),
         KeyFailure::Failed(code) => {
             log::warn!("[browser] passkey_key_failed code={code}");
             Outcome::refused(PageError::NotAllowed, "key-failed")
         }
-    }
+    };
+    refusal.after_a_wait()
 }
 
 fn challenge_of(text: &str) -> Result<Vec<u8>, Outcome> {
@@ -290,7 +295,7 @@ impl PasskeyCeremony<'_> {
             })
             .map_err(key_refusal)?;
         if !self.host.may_answer() {
-            return Err(Outcome::refused(PageError::NotAllowed, "surface-after"));
+            return Err(Outcome::refused(PageError::NotAllowed, "surface-after").after_a_wait());
         }
         Ok(signature)
     }
@@ -327,7 +332,7 @@ impl PasskeyCeremony<'_> {
         if let Some(excluded) = excluded {
             let proof = signed_bytes(&asserted_auth_data(&site), &client);
             self.touch(&excluded.key, &proof, &reason)?;
-            return Err(Outcome::refused(PageError::InvalidState, "excluded"));
+            return Err(Outcome::refused(PageError::InvalidState, "excluded").after_a_wait());
         }
         if !self.host.may_sign() {
             return Err(Outcome::refused(PageError::NotAllowed, "surface"));
@@ -396,11 +401,11 @@ impl PasskeyCeremony<'_> {
                 false => Notice::Missing,
             };
             self.host.missed(notice);
-            return Err(Outcome::refused(PageError::NotAllowed, "no-passkey"));
+            return Err(Outcome::refused(PageError::NotAllowed, "no-passkey").after_a_wait());
         }
         let passkey = self
             .picked(&site, candidates)
-            .ok_or_else(|| Outcome::refused(PageError::NotAllowed, "no-choice"))?;
+            .ok_or_else(|| Outcome::refused(PageError::NotAllowed, "no-choice").after_a_wait())?;
         let client = client_data(Ceremony::Get, &challenge, &frame.origin());
         let auth_data = asserted_auth_data(&site);
         let reason = format!("sign in to {site}");
@@ -429,6 +434,7 @@ pub(crate) mod test_support {
     pub(crate) enum Touch {
         Given,
         Cancelled,
+        Failed,
         HeldUntilTheEnd,
     }
 
@@ -480,6 +486,9 @@ pub(crate) mod test_support {
             let touch = *lock_or_recover(&self.touch);
             if touch == Touch::Cancelled {
                 return Err(KeyFailure::Cancelled);
+            }
+            if touch == Touch::Failed {
+                return Err(KeyFailure::Failed(6));
             }
             if touch == Touch::HeldUntilTheEnd {
                 ask.end.wait_end(Duration::from_secs(30));
@@ -997,7 +1006,7 @@ mod tests {
             let before = lock(&bench.host.missed).len();
             let outcome = bench.get(options);
             assert_eq!(refusal(&outcome), (PageError::NotAllowed, None));
-            assert!(!outcome.was_cancelled);
+            assert!(outcome.has_waited);
             lock(&bench.host.missed)[before..].to_vec()
         };
         assert_eq!(missed(&get_options()), [Notice::Missing]);
@@ -1018,20 +1027,35 @@ mod tests {
     }
 
     #[test]
-    fn only_a_cancelled_touch_counts_as_a_cancel() {
+    fn every_refusal_after_a_wait_says_it_waited_and_no_other_does() {
         let mut bench = Bench::new();
         let made = bench.create(&create_options("dana"));
         assert!(made.is_success());
-        assert!(!made.was_cancelled);
+        assert!(!made.has_waited);
+        let dana = bench.ids()[0].clone();
+        let mut excluding = create_options("nora");
+        excluding["exclude"] = serde_json::json!([dana]);
+        assert!(bench.create(&excluding).has_waited);
         bench.created("mara");
-        assert!(!bench.get(&get_options()).was_cancelled);
-        bench.host.choice = Some(bench.ids()[0].clone());
+        assert!(bench.get(&get_options()).has_waited);
+        bench.host.choice = Some(dana);
+        assert!(!bench.get(&get_options()).has_waited);
         *lock(&bench.authenticator.touch) = Touch::Cancelled;
         let cancelled = bench.get(&get_options());
-        assert!(cancelled.was_cancelled);
+        assert!(cancelled.has_waited);
         assert!(!cancelled.is_success());
-        assert!(bench.create(&create_options("nora")).was_cancelled);
-        assert!(!bench.get(&Value::Null).was_cancelled);
+        assert!(bench.create(&create_options("nora")).has_waited);
+        *lock(&bench.authenticator.touch) = Touch::Failed;
+        assert!(bench.get(&get_options()).has_waited);
+        *lock(&bench.authenticator.touch) = Touch::Given;
+        bench.host.can_answer = false;
+        assert!(bench.get(&get_options()).has_waited);
+        bench.host.can_sign = false;
+        assert!(!bench.get(&get_options()).has_waited);
+        assert!(!bench.get(&Value::Null).has_waited);
+        let mut wide = get_options();
+        wide["rpId"] = Value::from("test");
+        assert!(!bench.get(&wide).has_waited);
     }
 
     #[test]

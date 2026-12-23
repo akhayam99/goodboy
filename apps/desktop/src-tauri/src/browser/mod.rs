@@ -53,7 +53,7 @@ pub(crate) fn forget_window<R: Runtime>(app: &AppHandle<R>, window_label: &str) 
     let removed = app.state::<BrowserRegistry>().remove_window(window_label);
     lend::announce_ends(app);
     for tab_id in &removed {
-        passkey_host::new_document(app, tab_id);
+        passkey_host::closed_tab(app, tab_id);
     }
     forget_passkey_watches(&removed);
 }

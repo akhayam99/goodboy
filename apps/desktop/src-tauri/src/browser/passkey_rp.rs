@@ -88,6 +88,17 @@ pub(crate) fn rp_id_of(
     Some(asked.to_string())
 }
 
+pub(crate) fn registrable_of(host: &str, is_public_suffix: &dyn Fn(&str) -> bool) -> String {
+    if !is_domain(host) {
+        return host.to_string();
+    }
+    let starts = std::iter::once(0).chain(host.match_indices('.').map(|(at, _)| at + 1));
+    let suffixes: Vec<&str> = starts.map(|at| &host[at..]).collect();
+    let widest_public = suffixes.iter().position(|suffix| is_public_suffix(suffix));
+    let under_it = widest_public.and_then(|at| at.checked_sub(1)).unwrap_or(0);
+    suffixes[under_it].to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -109,6 +120,25 @@ mod tests {
 
     fn rp(host: &str, asked: &str) -> Option<String> {
         rp_id_of(&frame("https", host, 0), Some(asked), &listed)
+    }
+
+    #[test]
+    fn the_registrable_site_is_one_label_under_the_public_suffix() {
+        let of = |host: &str| registrable_of(host, &listed);
+        assert_eq!(of("login.harborline.test"), "harborline.test");
+        assert_eq!(of("harborline.test"), "harborline.test");
+        assert_eq!(of("a.b.northwind.co.test"), "northwind.co.test");
+        assert_eq!(of("docs.pages.acme.test"), "docs.pages.acme.test");
+        assert_eq!(of("pages.acme.test"), "pages.acme.test");
+        assert_eq!(of("acme.test"), "acme.test");
+        assert_eq!(of("test"), "test");
+        assert_eq!(of("localhost"), "localhost");
+        assert_eq!(of("127.0.0.1"), "127.0.0.1");
+        assert_eq!(of(""), "");
+        assert_eq!(
+            registrable_of("login.harborline.test", &|_| true),
+            "login.harborline.test"
+        );
     }
 
     #[test]

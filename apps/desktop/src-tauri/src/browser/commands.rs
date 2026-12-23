@@ -212,6 +212,15 @@ pub(super) fn owned_tab<R: Runtime>(
     host::webview_of(app, tab_id)
 }
 
+pub(super) fn steered_tab<R: Runtime>(
+    caller: &Webview<R>,
+    tab_id: &str,
+) -> Result<Webview<R>, MessageError> {
+    let tab = owned_tab(caller, tab_id)?;
+    super::passkey_host::person_navigated(caller.app_handle(), tab_id);
+    Ok(tab)
+}
+
 fn web_address<R: Runtime>(caller: &Webview<R>, address: &str) -> Result<tauri::Url, MessageError> {
     let origins = AppOrigins::of_app(caller.app_handle());
     guard::parse_address(address)
@@ -266,7 +275,7 @@ pub async fn browser_tab_navigate_local(
     webview: Webview,
     args: TabNavigateLocalArgs,
 ) -> Result<(), MessageError> {
-    owned_tab(&webview, &args.tab_id)?;
+    steered_tab(&webview, &args.tab_id)?;
     let file = local_file(&args.path)?;
     host::load_local(webview.app_handle(), &args.tab_id, &file).map(|_| ())
 }
@@ -300,14 +309,16 @@ pub async fn browser_tab_navigate(
     webview: Webview,
     args: TabNavigateArgs,
 ) -> Result<(), MessageError> {
-    let tab = owned_tab(&webview, &args.tab_id)?;
+    let tab = steered_tab(&webview, &args.tab_id)?;
     let url = web_address(&webview, &args.url)?;
     tab.navigate(url).map_err(failed)
 }
 
 #[tauri::command]
 pub async fn browser_tab_reload(webview: Webview, args: TabArgs) -> Result<(), MessageError> {
-    owned_tab(&webview, &args.tab_id)?.reload().map_err(failed)
+    steered_tab(&webview, &args.tab_id)?
+        .reload()
+        .map_err(failed)
 }
 
 #[tauri::command]
@@ -315,7 +326,7 @@ pub async fn browser_tab_reload_from_origin(
     webview: Webview,
     args: TabArgs,
 ) -> Result<(), MessageError> {
-    host::reload_from_origin(&owned_tab(&webview, &args.tab_id)?)
+    host::reload_from_origin(&steered_tab(&webview, &args.tab_id)?)
 }
 
 fn reopen_targets<R: Runtime>(
@@ -601,12 +612,12 @@ pub async fn browser_console_read(
 
 #[tauri::command]
 pub async fn browser_tab_back(webview: Webview, args: TabArgs) -> Result<(), MessageError> {
-    host::step_history(&owned_tab(&webview, &args.tab_id)?, HistoryStep::Back)
+    host::step_history(&steered_tab(&webview, &args.tab_id)?, HistoryStep::Back)
 }
 
 #[tauri::command]
 pub async fn browser_tab_forward(webview: Webview, args: TabArgs) -> Result<(), MessageError> {
-    host::step_history(&owned_tab(&webview, &args.tab_id)?, HistoryStep::Forward)
+    host::step_history(&steered_tab(&webview, &args.tab_id)?, HistoryStep::Forward)
 }
 
 #[tauri::command]

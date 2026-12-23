@@ -7,7 +7,7 @@ use tauri::{AppHandle, Manager, Runtime};
 
 use super::lifecycle;
 use super::passkey::{Answer, PageAsk};
-use super::passkey_ceremony::{timeout_of, AskHost, Notice, Outcome, PageError};
+use super::passkey_ceremony::{AskHost, Notice, Outcome, PageError};
 use super::passkey_desk::{Gate, PasskeyDesk, PasskeyRow};
 use super::passkey_end::AskEnd;
 use super::passkey_rp::PageFrame;
@@ -113,6 +113,7 @@ impl<R: Runtime> AskHost for TabHost<'_, R> {
     }
 
     fn missed(&self, notice: Notice) {
+        self.desk.hold_miss(self.end);
         show_notice(self.app, self.tab_id, notice);
         self.end.wait_end(self.desk.miss_hold());
     }
@@ -150,6 +151,22 @@ fn show_notice<R: Runtime>(app: &AppHandle<R>, tab_id: &str, notice: Notice) {
     }
 }
 
+fn asked<R: Runtime>(
+    host: &TabHost<'_, R>,
+    gate: Gate,
+    message: &PageMessage,
+    frame: &PageFrame,
+) -> Outcome {
+    if gate == Gate::Repeated && !host.waits_for_the_person() {
+        return Outcome::refused(PageError::NotAllowed, "repeated").after_a_wait();
+    }
+    let ceremony = host.desk.ceremony(host.end, host);
+    match message.kind.as_str() {
+        CREATE => ceremony.create(frame, &message.options),
+        _ => ceremony.get(frame, &message.options),
+    }
+}
+
 fn run<R: Runtime>(
     app: &AppHandle<R>,
     desk: &PasskeyDesk,
@@ -163,14 +180,14 @@ fn run<R: Runtime>(
     if !frame.is_main {
         return frame_refusal(desk, tab_id);
     }
-    let entry = desk.enter(tab_id, Instant::now());
+    let entry = desk.enter(tab_id, frame, Instant::now());
     if entry.gate == Gate::TooSoon {
         return Outcome::refused(PageError::NotAllowed, "too-soon");
     }
     let Some(end) = desk.begin(tab_id, message.ask) else {
         return Outcome::refused(PageError::NotAllowed, "busy");
     };
-    let limit = timeout_of(&message.options);
+    let limit = desk.limit_of(&message.options);
     let timed = Arc::clone(&end);
     let is_timed = off_the_main_thread(move || {
         if !timed.wait_end(limit) {
@@ -187,21 +204,12 @@ fn run<R: Runtime>(
         tab_id,
         end: &end,
     };
-    if entry.gate == Gate::Repeated && !host.waits_for_the_person() {
-        desk.turned_down(tab_id, entry.document, Instant::now());
-        desk.finish(&end);
-        return Outcome::refused(PageError::NotAllowed, "repeated");
-    }
-    let ceremony = desk.ceremony(&end, &host);
-    let outcome = match message.kind.as_str() {
-        CREATE => ceremony.create(frame, &message.options),
-        _ => ceremony.get(frame, &message.options),
-    };
-    if outcome.was_cancelled {
-        desk.cancelled(tab_id, entry.document, Instant::now());
-    }
+    let outcome = asked(&host, entry.gate, message, frame);
     if outcome.is_success() {
-        desk.succeeded(tab_id, entry.document);
+        desk.succeeded(tab_id, &entry);
+    }
+    if outcome.has_waited {
+        desk.unanswered(tab_id, &entry, Instant::now());
     }
     let was_ended = end.is_ended();
     desk.finish(&end);
@@ -262,6 +270,18 @@ pub(crate) fn hear<R: Runtime>(app: &AppHandle<R>, tab_id: &str, ask: PageAsk) {
 pub(crate) fn new_document<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
     if let Some(desk) = app.try_state::<PasskeyDesk>() {
         desk.new_document(tab_id);
+    }
+}
+
+pub(crate) fn closed_tab<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
+    if let Some(desk) = app.try_state::<PasskeyDesk>() {
+        desk.closed(tab_id);
+    }
+}
+
+pub(crate) fn person_navigated<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
+    if let Some(desk) = app.try_state::<PasskeyDesk>() {
+        desk.person_navigated(tab_id);
     }
 }
 
