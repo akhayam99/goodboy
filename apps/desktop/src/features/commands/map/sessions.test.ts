@@ -400,6 +400,37 @@ describe('session.start', () => {
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
   });
 
+  it('starts in the workspace of the plan when it changes while an earlier step waits', async () => {
+    const createSession = vi.fn<CreateSession>(async () => ({ session: other }));
+    store.setState({ createSession, currentSessionId: null });
+    const ports = startPorts();
+    const extra = [
+      sessionStartOf({ ports }),
+      ...commandMap.filter((command) => command.id !== 'session.start'),
+    ];
+    const kit = voiceTestKit({ store, extra });
+    await store.getState().startPlan({
+      utterance: 'avvia una sessione per i retry e una per le firme',
+      ports: { ...kit.ports, resolveArgs: resolveSpokenArgs },
+      steps: [
+        { commandId: 'session.start', args: { goal: 'sistemare i retry' } },
+        { commandId: 'session.start', args: { goal: 'controllare le firme' } },
+      ],
+    });
+    const planId = store.getState().voicePlan?.id ?? '';
+
+    store.setState({ currentWorkspaceId: brandId<WorkspaceId>({ value: 'ws-cascadia' }) });
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
+    await store.getState().confirmStep({ planId, stepIndex: 1 });
+
+    expect(createSession).toHaveBeenCalledTimes(2);
+    expect(createSession.mock.calls.map(([input]) => input.workspaceId)).toEqual([
+      WORKSPACE,
+      WORKSPACE,
+    ]);
+    expect(createSession.mock.calls[1]?.[0].goal).toBe('controllare le firme');
+  });
+
   it('a cancel creates nothing', async () => {
     const createSession = vi.fn(async () => ({ session: other }));
     store.setState({ createSession });

@@ -165,7 +165,9 @@ snapshot the step was given, scores it, and decides:
   object on screen when the phrase names none: the session, the pull request
   that session shows, the review comment open in the drawer, the branch the
   session shows, the terminal tab in front and the file open in the file
-  drawer. A review comment with none open is the only open one of the session,
+  drawer. The workspace is the one on screen when the plan was made
+  (`ScreenContext.workspaceId`), so a switch while an earlier step waits moves
+  nothing. A review comment with none open is the only open one of the session,
   or a clarify.
 - **A branch action that pushes, closes or deletes** reads the git status again
   when you say yes and refuses when it changed since the card.
