@@ -82,6 +82,37 @@ describe('a guessed issue step lands on the command that owns the key', () => {
     });
   });
 
+  it('opens the session of an issue that already has one instead of starting a second', () => {
+    expect(
+      retargetIssueStep({
+        step: {
+          commandId: 'record.launch',
+          args: { record: { spoken: 'HAR-42' }, project: { spoken: 'payments-api' } },
+        },
+        state: store.getState(),
+      }),
+    ).toEqual({ commandId: 'record.openSession', args: { record: { spoken: 'HAR-42' } } });
+    expect(retarget({ commandId: 'record.launch', name: 'record', spoken: 'NW-42' })).toEqual({
+      commandId: 'record.launch',
+      args: { record: { spoken: 'NW-42' } },
+    });
+  });
+
+  it('reads a start that names only a key as a start from that issue', () => {
+    expect(
+      retargetIssueStep({
+        step: { commandId: 'session.start', args: { goal: 'il task NW-42' } },
+        state: store.getState(),
+      }),
+    ).toEqual({ commandId: 'record.launch', args: { record: { spoken: 'NW-42' } } });
+    expect(
+      retargetIssueStep({
+        step: { commandId: 'session.create', args: { project: { spoken: 'HAR-42' } } },
+        state: store.getState(),
+      }),
+    ).toEqual({ commandId: 'record.openSession', args: { record: { spoken: 'HAR-42' } } });
+  });
+
   it('keeps the condition of a step it moves to the other command', () => {
     const moved = retargetIssueStep({
       step: {

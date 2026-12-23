@@ -1,4 +1,6 @@
 import type { AppStore } from '../../store/store';
+import { recordSessionId } from '../inbox/recordSessionId';
+import { issueStartStep } from './issueStartStep';
 import type { PlanInputStep } from './plan';
 import type { RawArg } from './rawArgs';
 
@@ -12,7 +14,8 @@ type Twin = {
   readonly arg: string;
   readonly to: string;
   readonly toArg: string;
-  readonly when: 'notLinked' | 'linked' | 'issueKey';
+  readonly when: 'notLinked' | 'linked' | 'issueKey' | 'started';
+  readonly isArgAlone?: boolean;
 };
 
 type SpokenParams = {
@@ -55,6 +58,14 @@ const TWINS: ReadonlyArray<Twin> = [
     toArg: 'record',
     when: 'issueKey',
   },
+  {
+    from: 'record.launch',
+    arg: 'record',
+    to: 'record.openSession',
+    toArg: 'record',
+    when: 'started',
+    isArgAlone: true,
+  },
 ];
 
 const ISSUE_KEY = /\b[a-z][a-z0-9]{0,9}-\d{1,6}\b/iu;
@@ -75,6 +86,19 @@ const isLinked = ({ spoken, state }: MatchParams): boolean => {
   );
 };
 
+const isStarted = ({ spoken, state }: MatchParams): boolean => {
+  const key = spokenIssueKeyOf({ spoken });
+  return Object.values(state.inboxRecordIndex)
+    .flat()
+    .some(
+      (record) =>
+        recordSessionId({ record }) !== null &&
+        (key === null
+          ? record.title.toLowerCase().includes(spoken) && spoken.length > 3
+          : record.identifier.toLowerCase() === key),
+    );
+};
+
 const isNamedObject = ({ spoken }: TextParams): boolean =>
   spokenIssueKeyOf({ spoken }) !== null || spoken.split(/\s+/u).length > 2;
 
@@ -82,13 +106,17 @@ const isMove = ({ twin, spoken, state }: MoveParams): boolean => {
   if (twin.when === 'issueKey') {
     return spokenIssueKeyOf({ spoken }) !== null;
   }
+  if (twin.when === 'started') {
+    return isLinked({ spoken, state }) || isStarted({ spoken, state });
+  }
   if (twin.when === 'linked') {
     return isLinked({ spoken, state });
   }
   return isNamedObject({ spoken }) && !isLinked({ spoken, state });
 };
 
-export const retargetIssueStep = ({ step, state }: Params): PlanInputStep => {
+export const retargetIssueStep = ({ step: said, state }: Params): PlanInputStep => {
+  const step = issueStartStep({ step: said });
   const twin = TWINS.find((candidate) => candidate.from === step.commandId);
   if (twin === undefined) {
     return step;
@@ -101,9 +129,10 @@ export const retargetIssueStep = ({ step, state }: Params): PlanInputStep => {
     return step;
   }
   const { [twin.arg]: moved, ...rest } = step.args;
+  const kept = twin.isArgAlone === true ? {} : rest;
   return {
     ...step,
     commandId: twin.to,
-    args: moved === undefined ? rest : { ...rest, [twin.toArg]: moved },
+    args: moved === undefined ? kept : { ...kept, [twin.toArg]: moved },
   };
 };
