@@ -21,7 +21,12 @@ export const ExploreFileChanges = ({ sessionDir, relPath, baseBranch }: Props) =
       worktreeFileSides({ worktreePath: sessionDir, path: file.path, baseBranch }),
     [sessionDir, baseBranch],
   );
-  const diff = useSessionDiff({ sessionId: null, worktreePath: null, loader });
+  const diff = useSessionDiff({
+    sessionId: null,
+    worktreePath: null,
+    loader,
+    watchPath: sessionDir,
+  });
   const files = useMemo(
     () => diff.files.filter((file) => file.path === relPath),
     [diff.files, relPath],

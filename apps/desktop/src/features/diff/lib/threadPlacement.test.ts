@@ -90,10 +90,21 @@ describe('placeThreads', () => {
     expect(placed.outdated.map((thread) => thread.id)).toEqual(['a', 'b']);
   });
 
-  it('leaves a note on a context line it drew itself and a whole-file thread on the file', () => {
+  it('moves a note whose line left the diff to the outdated group like a host thread', () => {
+    const placed = placeThreads({
+      threads: [threadOf({ id: 'note', source: 'note', line: 42 })],
+      hunks: HUNKS,
+      isBodyLoaded: true,
+    });
+
+    expect(placed.outdated.map((thread) => thread.id)).toEqual(['note']);
+    expect(placed.onLines).toEqual([]);
+  });
+
+  it('keeps a note on its line and a whole-file thread on the file', () => {
     const placed = placeThreads({
       threads: [
-        threadOf({ id: 'note', source: 'note', line: 42 }),
+        threadOf({ id: 'note', source: 'note', line: 11 }),
         threadOf({ id: 'file', source: 'host', line: null }),
       ],
       hunks: HUNKS,

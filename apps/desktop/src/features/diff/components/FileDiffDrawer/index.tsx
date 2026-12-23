@@ -79,7 +79,12 @@ export const FileDiffDrawer = ({ sessionId, source, path, onClose, back }: Props
     return ghCommitDiff(source.repo, source.sha);
   }, [sessionWorktree, source, worktreeBase]);
 
-  const diff = useSessionDiff({ sessionId: null, worktreePath: null, loader });
+  const diff = useSessionDiff({
+    sessionId: null,
+    worktreePath: null,
+    loader,
+    watchPath: source.kind === 'worktree' ? source.worktreePath : null,
+  });
   const files = useMemo(
     () => (path === null ? diff.files : diff.files.filter((file) => matches(file.path, path))),
     [diff.files, path],

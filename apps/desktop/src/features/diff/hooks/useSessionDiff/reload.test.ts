@@ -244,6 +244,20 @@ describe('useSessionDiff follows the files on disk', () => {
     await waitFor(() => expect(result.current.patch).toContain('edited in the editor'));
   });
 
+  it('follows the worktree a loader based view watches', async () => {
+    const loader = () => Promise.resolve(patches[WORKTREE] ?? '');
+    const { result } = renderHook(() =>
+      useSessionDiff({ sessionId: null, worktreePath: null, loader, watchPath: WORKTREE }),
+    );
+    await settled(result);
+    patches[WORKTREE] = patchOf([{ ...REFUNDS, after: 'rounded to the cent' }, LEDGER]);
+
+    act(() => raiseWorktreeFilesChanged({ worktreePaths: [WORKTREE] }));
+
+    await waitFor(() => expect(result.current.patch).toContain('to the cent'));
+    expect(result.current.loading).toBe(false);
+  });
+
   it('drops a file that was deleted on disk', async () => {
     const { result } = open();
     await settled(result);
