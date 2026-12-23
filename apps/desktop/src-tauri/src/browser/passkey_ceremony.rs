@@ -13,6 +13,7 @@ use super::passkey_store::{PasskeyStore, StoreError, StoredPasskey};
 use super::registry::PasskeyAccount;
 
 const MAX_USER_ID_BYTES: usize = 64;
+const MAX_USER_NAME_CHARS: usize = 64;
 const CROSS_PLATFORM: &str = "cross-platform";
 const INTERNAL: &str = "internal";
 const MIN_TIMEOUT_MS: f64 = 30_000.0;
@@ -47,6 +48,7 @@ pub(crate) trait AskHost {
     fn may_sign(&self) -> bool;
     fn may_answer(&self) -> bool;
     fn choose(&self, site: &str, accounts: &[PasskeyAccount]) -> Option<String>;
+    fn missed(&self, notice: Notice);
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -121,6 +123,7 @@ pub(crate) enum Notice {
 pub(crate) struct Outcome {
     pub(crate) answer: Answer,
     pub(crate) notice: Option<Notice>,
+    pub(crate) was_cancelled: bool,
 }
 
 impl Outcome {
@@ -129,7 +132,20 @@ impl Outcome {
         Self {
             answer: Answer::Refused(error),
             notice: None,
+            was_cancelled: false,
         }
+    }
+
+    fn answered(answer: Answer) -> Self {
+        Self {
+            answer,
+            notice: None,
+            was_cancelled: false,
+        }
+    }
+
+    pub(crate) fn is_success(&self) -> bool {
+        !matches!(self.answer, Answer::Refused(_))
     }
 
     fn noticed(notice: Notice, reason: &str) -> Self {
@@ -193,7 +209,10 @@ fn store_refusal(error: StoreError) -> Outcome {
 
 fn key_refusal(failure: KeyFailure) -> Outcome {
     match failure {
-        KeyFailure::Cancelled => Outcome::refused(PageError::NotAllowed, "cancelled"),
+        KeyFailure::Cancelled => Outcome {
+            was_cancelled: true,
+            ..Outcome::refused(PageError::NotAllowed, "cancelled")
+        },
         KeyFailure::Failed(code) => {
             log::warn!("[browser] passkey_key_failed code={code}");
             Outcome::refused(PageError::NotAllowed, "key-failed")
@@ -218,7 +237,17 @@ fn account_of(passkey: &StoredPasskey) -> PasskeyAccount {
     PasskeyAccount {
         credential_id: passkey.credential_id.clone(),
         name: passkey.user_name.clone(),
+        created_ms: passkey.created_ms,
     }
+}
+
+fn is_hidden(mark: char) -> bool {
+    mark.is_control() || matches!(mark, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+}
+
+fn shown_name(sent: &str) -> String {
+    let seen: String = sent.chars().filter(|mark| !is_hidden(*mark)).collect();
+    seen.trim().chars().take(MAX_USER_NAME_CHARS).collect()
 }
 
 pub(crate) struct PasskeyCeremony<'a> {
@@ -268,10 +297,7 @@ impl PasskeyCeremony<'_> {
 
     pub(crate) fn create(&self, frame: &PageFrame, options: &Value) -> Outcome {
         self.created(frame, options)
-            .map(|created| Outcome {
-                answer: Answer::Created(Box::new(created)),
-                notice: None,
-            })
+            .map(|created| Outcome::answered(Answer::Created(Box::new(created))))
             .unwrap_or_else(|refusal| refusal)
     }
 
@@ -316,7 +342,7 @@ impl PasskeyCeremony<'_> {
                 credential_id: b64(&credential_id),
                 rp_id: site,
                 user_handle: b64(&user_id),
-                user_name: options.user_name,
+                user_name: shown_name(&options.user_name),
                 created_ms: self.now_ms,
                 key,
             })
@@ -333,10 +359,7 @@ impl PasskeyCeremony<'_> {
 
     pub(crate) fn get(&self, frame: &PageFrame, options: &Value) -> Outcome {
         self.asserted(frame, options)
-            .map(|asserted| Outcome {
-                answer: Answer::Asserted(Box::new(asserted)),
-                notice: None,
-            })
+            .map(|asserted| Outcome::answered(Answer::Asserted(Box::new(asserted))))
             .unwrap_or_else(|refusal| refusal)
     }
 
@@ -372,7 +395,8 @@ impl PasskeyCeremony<'_> {
                 true => Notice::Blocked,
                 false => Notice::Missing,
             };
-            return Err(Outcome::noticed(notice, "no-passkey"));
+            self.host.missed(notice);
+            return Err(Outcome::refused(PageError::NotAllowed, "no-passkey"));
         }
         let passkey = self
             .picked(&site, candidates)
@@ -475,6 +499,7 @@ pub(crate) mod test_support {
         pub(crate) can_answer: bool,
         pub(crate) choice: Option<String>,
         pub(crate) offered: Mutex<Vec<PasskeyAccount>>,
+        pub(crate) missed: Mutex<Vec<Notice>>,
     }
 
     impl Default for OpenHost {
@@ -484,6 +509,7 @@ pub(crate) mod test_support {
                 can_answer: true,
                 choice: None,
                 offered: Mutex::new(Vec::new()),
+                missed: Mutex::new(Vec::new()),
             }
         }
     }
@@ -500,6 +526,10 @@ pub(crate) mod test_support {
         fn choose(&self, _site: &str, accounts: &[PasskeyAccount]) -> Option<String> {
             *lock_or_recover(&self.offered) = accounts.to_vec();
             self.choice.clone()
+        }
+
+        fn missed(&self, notice: Notice) {
+            lock_or_recover(&self.missed).push(notice);
         }
     }
 
@@ -754,6 +784,24 @@ mod tests {
     }
 
     #[test]
+    fn an_account_name_is_cut_and_cleaned_before_it_is_stored() {
+        let bench = Bench::new();
+        let mut options = create_options("dana");
+        options["userName"] = Value::from(format!(
+            " da\u{0}na\n\u{202e}\u{1b}[31m {}",
+            "x".repeat(70_000)
+        ));
+        assert!(matches!(bench.create(&options).answer, Answer::Created(_)));
+        let stored = bench.store.list().unwrap()[0].user_name.clone();
+        assert_eq!(stored.chars().count(), 64);
+        assert!(stored.starts_with("dana[31m x"), "{stored}");
+        let mut options = create_options("mara");
+        options["userName"] = Value::from(" \u{7}\t ");
+        assert!(matches!(bench.create(&options).answer, Answer::Created(_)));
+        assert_eq!(bench.store.list().unwrap()[1].user_name, "");
+    }
+
+    #[test]
     fn a_sign_in_passes_the_verifier_with_the_registered_key() {
         let bench = Bench::new();
         let registered = register(&bench, "dana");
@@ -937,41 +985,53 @@ mod tests {
             { "id": "YQ", "transports": ["usb", "nfc"] },
             { "id": "Yg", "transports": ["hybrid"] },
         ]);
-        assert_eq!(
-            refusal(&bench.get(&options)),
-            (PageError::NotAllowed, Some(Notice::Blocked))
-        );
+        assert_eq!(refusal(&bench.get(&options)), (PageError::NotAllowed, None));
+        assert_eq!(*lock(&bench.host.missed), [Notice::Blocked]);
         assert!(bench.authenticator.reasons().is_empty());
     }
 
     #[test]
-    fn a_passkey_goodboy_does_not_have_gets_the_missing_notice() {
+    fn a_passkey_goodboy_does_not_have_tells_the_host_and_no_touch_is_asked() {
         let bench = Bench::new();
-        assert_eq!(
-            refusal(&bench.get(&get_options())),
-            (PageError::NotAllowed, Some(Notice::Missing))
-        );
+        let missed = |options: &Value| {
+            let before = lock(&bench.host.missed).len();
+            let outcome = bench.get(options);
+            assert_eq!(refusal(&outcome), (PageError::NotAllowed, None));
+            assert!(!outcome.was_cancelled);
+            lock(&bench.host.missed)[before..].to_vec()
+        };
+        assert_eq!(missed(&get_options()), [Notice::Missing]);
         bench.created("dana");
+        let touches = bench.authenticator.reasons().len();
         let mut options = get_options();
         options["allow"] = serde_json::json!([{ "id": "YQ", "transports": [] }]);
-        assert_eq!(
-            refusal(&bench.get(&options)),
-            (PageError::NotAllowed, Some(Notice::Missing))
-        );
+        assert_eq!(missed(&options), [Notice::Missing]);
         options["allow"] = serde_json::json!([
             { "id": "YQ", "transports": ["usb"] },
             { "id": "Yg", "transports": ["internal"] },
         ]);
-        assert_eq!(
-            refusal(&bench.get(&options)),
-            (PageError::NotAllowed, Some(Notice::Missing))
-        );
+        assert_eq!(missed(&options), [Notice::Missing]);
         options["rpId"] = Value::from("login.harborline.test");
         options["allow"] = serde_json::json!([]);
-        assert_eq!(
-            refusal(&bench.get(&options)),
-            (PageError::NotAllowed, Some(Notice::Missing))
-        );
+        assert_eq!(missed(&options), [Notice::Missing]);
+        assert_eq!(bench.authenticator.reasons().len(), touches);
+    }
+
+    #[test]
+    fn only_a_cancelled_touch_counts_as_a_cancel() {
+        let mut bench = Bench::new();
+        let made = bench.create(&create_options("dana"));
+        assert!(made.is_success());
+        assert!(!made.was_cancelled);
+        bench.created("mara");
+        assert!(!bench.get(&get_options()).was_cancelled);
+        bench.host.choice = Some(bench.ids()[0].clone());
+        *lock(&bench.authenticator.touch) = Touch::Cancelled;
+        let cancelled = bench.get(&get_options());
+        assert!(cancelled.was_cancelled);
+        assert!(!cancelled.is_success());
+        assert!(bench.create(&create_options("nora")).was_cancelled);
+        assert!(!bench.get(&Value::Null).was_cancelled);
     }
 
     #[test]
@@ -1013,10 +1073,12 @@ mod tests {
                 PasskeyAccount {
                     credential_id: dana.credential_id,
                     name: "dana@harborline.test".to_string(),
+                    created_ms: 1_800_000_000_000,
                 },
                 PasskeyAccount {
                     credential_id: mara.credential_id,
                     name: "mara@harborline.test".to_string(),
+                    created_ms: 1_800_000_000_000,
                 },
             ]
         );

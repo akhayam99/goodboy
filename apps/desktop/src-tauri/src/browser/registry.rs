@@ -43,6 +43,7 @@ pub(crate) struct TabFacts {
 pub(crate) struct PasskeyAccount {
     pub(crate) credential_id: String,
     pub(crate) name: String,
+    pub(crate) created_ms: i64,
 }
 
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -50,6 +51,7 @@ pub(crate) struct PasskeyAccount {
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub(crate) enum PasskeyAsk {
     Missing,
+    Repeated,
     Choose {
         site: String,
         accounts: Vec<PasskeyAccount>,
@@ -1579,6 +1581,7 @@ mod tests {
                     accounts: vec![PasskeyAccount {
                         credential_id: "b25l".to_string(),
                         name: "dana@harborline.test".to_string(),
+                        created_ms: 1_800_000_000_000,
                     }],
                 }),
             },
@@ -1595,7 +1598,11 @@ mod tests {
                 "passkeyAsk": {
                     "kind": "choose",
                     "site": "harborline.test",
-                    "accounts": [{ "credentialId": "b25l", "name": "dana@harborline.test" }],
+                    "accounts": [{
+                        "credentialId": "b25l",
+                        "name": "dana@harborline.test",
+                        "createdMs": 1_800_000_000_000_i64,
+                    }],
                 },
             }),
         );
@@ -1613,6 +1620,13 @@ mod tests {
         assert_eq!(
             serde_json::to_value(asked).unwrap()["passkeyAsk"],
             json!({ "kind": "missing" })
+        );
+        let repeated = registry
+            .set_passkey_ask("a", Some(PasskeyAsk::Repeated))
+            .expect("tab exists");
+        assert_eq!(
+            serde_json::to_value(repeated).unwrap()["passkeyAsk"],
+            json!({ "kind": "repeated" })
         );
     }
 

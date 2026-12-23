@@ -102,6 +102,10 @@ const stubHost = ({
     browser_passkey_list: passkeys,
     browser_passkey_remove: removePasskey,
     browser_tab_passkey_choose: choose,
+    browser_tab_passkey_ask_again: (params: TabArgs) => {
+      withoutAsk(params);
+      return null;
+    },
     browser_tab_passkey_dismiss: (params: TabArgs) => {
       withoutAsk(params);
       return live.find((facts) => facts.id === params.args.tabId);
@@ -182,10 +186,41 @@ const TWO_ACCOUNTS: BrowserPasskeyAsk = {
   kind: 'choose',
   site: 'harborline.dev',
   accounts: [
-    { credentialId: 'key-dana', name: 'dana@harborline.dev' },
-    { credentialId: 'key-mara', name: 'mara@harborline.dev' },
+    { credentialId: 'key-dana', name: 'dana@harborline.dev', createdMs: Date.UTC(2026, 10, 3, 12) },
+    { credentialId: 'key-mara', name: 'mara@harborline.dev', createdMs: Date.UTC(2026, 10, 4, 12) },
   ],
 };
+
+const SAME_NAMES: BrowserPasskeyAsk = {
+  kind: 'choose',
+  site: 'harborline.dev',
+  accounts: [
+    { credentialId: 'key-one', name: '', createdMs: Date.UTC(2026, 10, 3, 12) },
+    { credentialId: 'key-two', name: '', createdMs: Date.UTC(2026, 11, 9, 12) },
+    { credentialId: 'key-mara', name: 'mara@harborline.dev', createdMs: Date.UTC(2026, 11, 9, 12) },
+  ],
+};
+
+const TWINS: ReadonlyArray<BrowserPasskey> = [
+  {
+    credentialId: 'key-old',
+    site: 'harborline.dev',
+    account: 'dana@harborline.dev',
+    createdMs: Date.UTC(2026, 10, 3, 12),
+  },
+  {
+    credentialId: 'key-new',
+    site: 'harborline.dev',
+    account: 'dana@harborline.dev',
+    createdMs: Date.UTC(2026, 11, 9, 12),
+  },
+  {
+    credentialId: 'key-other-site',
+    site: 'northwind.dev',
+    account: 'dana@harborline.dev',
+    createdMs: Date.UTC(2026, 11, 9, 12),
+  },
+];
 
 const PASSKEYS: ReadonlyArray<BrowserPasskey> = [
   {
@@ -281,6 +316,57 @@ describe('the passkey notice above the tab', () => {
     expect(hasPasskeyNotice()).toBe(true);
   });
 
+  it('tells two accounts with the same name apart by the day each was made', async () => {
+    renderPane();
+    await openPage();
+
+    hostShowsPasskeyAsk({ ask: SAME_NAMES });
+    const notice = await passkeyNotice();
+
+    within(notice).getByRole('button', { name: 'harborline.dev, made Nov 3, 2026' });
+    within(notice).getByRole('button', { name: 'mara@harborline.dev' });
+    fireEvent.click(
+      within(notice).getByRole('button', { name: 'harborline.dev, made Dec 9, 2026' }),
+    );
+
+    await waitFor(() => expect(hasPasskeyNotice()).toBe(false));
+    expect(callsOf({ command: 'browser_tab_passkey_choose' })).toEqual([
+      ['browser_tab_passkey_choose', { args: { tabId: 'live-1', credentialId: 'key-two' } }],
+    ]);
+  });
+
+  it('says the site keeps asking and lets the waiting request go on', async () => {
+    renderPane();
+    await openPage();
+
+    hostShowsPasskeyAsk({ ask: { kind: 'repeated' } });
+    const notice = await passkeyNotice();
+
+    expect(notice.textContent).toContain('This site keeps asking for a passkey.');
+    expect(within(notice).queryByRole('button', { name: 'Open in your browser' })).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(within(notice).getByRole('button', { name: 'Ask again' }));
+
+    await waitFor(() => expect(hasPasskeyNotice()).toBe(false));
+    expect(callsOf({ command: 'browser_tab_passkey_ask_again' })).toEqual([
+      ['browser_tab_passkey_ask_again', { args: { tabId: 'live-1' } }],
+    ]);
+    expect(callsOf({ command: 'browser_tab_passkey_dismiss' })).toEqual([]);
+  });
+
+  it('refuses the repeated request with Dismiss and never asks again', async () => {
+    renderPane();
+    await openPage();
+    hostShowsPasskeyAsk({ ask: { kind: 'repeated' } });
+    const notice = await passkeyNotice();
+
+    fireEvent.click(within(notice).getByRole('button', { name: 'Dismiss' }));
+
+    await waitFor(() => expect(hasPasskeyNotice()).toBe(false));
+    expect(callsOf({ command: 'browser_tab_passkey_dismiss' })).toHaveLength(1);
+    expect(callsOf({ command: 'browser_tab_passkey_ask_again' })).toEqual([]);
+  });
+
   it('cancels the account choice with Dismiss', async () => {
     renderPane();
     await openPage();
@@ -324,6 +410,30 @@ describe('passkeys beside site data', () => {
     within(acme).getByText('Dec 9, 2026');
     within(acme).getByRole('button', { name: 'Remove the passkey for acme.dev' });
     expect(panel.textContent).not.toContain('key-dana');
+  });
+
+  it('tells two passkeys of the same account apart on the row and in the question', async () => {
+    stubHost({ passkeys: () => TWINS });
+    renderPane();
+    await openPage();
+
+    const panel = await openSiteData();
+    await within(panel).findByRole('heading', { name: 'Passkeys' });
+
+    within(passkeyRowOf({ panel, credentialId: 'key-old' })).getByRole('button', {
+      name: 'Remove the passkey for dana@harborline.dev, made Nov 3, 2026',
+    });
+    within(passkeyRowOf({ panel, credentialId: 'key-other-site' })).getByRole('button', {
+      name: 'Remove the passkey for dana@harborline.dev',
+    });
+    fireEvent.click(
+      within(passkeyRowOf({ panel, credentialId: 'key-new' })).getByRole('button', {
+        name: 'Remove the passkey for dana@harborline.dev, made Dec 9, 2026',
+      }),
+    );
+    await within(panel).findByRole('group', {
+      name: 'Remove the passkey for dana@harborline.dev, made Dec 9, 2026?',
+    });
   });
 
   it('asks on the row before it removes a passkey, then drops only that row', async () => {

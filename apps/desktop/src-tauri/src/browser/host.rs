@@ -566,7 +566,7 @@ pub(crate) fn close_tab<R: Runtime>(app: &AppHandle<R>, tab_id: &str) -> Result<
     }
     registry.remove(tab_id);
     super::lend::announce_ends(app);
-    super::passkey_host::end_tab(app, tab_id);
+    super::passkey_host::new_document(app, tab_id);
     #[cfg(target_os = "macos")]
     passkey::WATCHES.forget(tab_id);
     Ok(())

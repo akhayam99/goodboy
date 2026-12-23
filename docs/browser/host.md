@@ -116,11 +116,13 @@ signs with it. A security key or a phone cannot answer.
 2. The wrap posts the options to a native reply handler in the page's own
    world. The handler is added just after the view is made, so the first
    document looks for it every 100 ms for two seconds. A panic while a message
-   is read stops in the handler: the page gets its refusal and WebKit sees
-   nothing.
+   is read stops in the handler, and a thread the system refuses drops the
+   ask: both times the page gets its refusal and WebKit sees nothing.
 3. Rust reads the frame and the origin from `WKFrameInfo`, never from the
    message. Only the main frame of an `https` page is answered (loopback too in
-   a debug build); an inner frame gets `NotAllowedError`. The RP ID is the host or a registrable suffix of it, by the
+   a debug build); an inner frame gets `NotAllowedError`, its abort is dropped,
+   so it cannot end the ask of the page around it, and its notice shows once
+   per document. The RP ID is the host or a registrable suffix of it, by the
    public suffix list macOS ships. With no list, only the host itself passes.
    The list is a private symbol, so at first use it is asked about `com` and
    `example.com`; any other pair of answers counts as no list.
@@ -137,6 +139,33 @@ closed tab, a lend and the timeout (30 seconds to 10 minutes, 5 by default)
 each end the system prompt. A cancelled touch gives the page its normal
 `NotAllowedError` and shows nothing of ours.
 
+A page needs no click to ask, so the host paces it, per document. A system
+prompt that ends with no touch counts as a cancel: the person's cancel, the
+timeout, the page's own abort, a hidden or lent tab.
+
+- For 2 seconds after a cancel, an ask from the same document gets
+  `NotAllowedError` and nothing shows. A person who cancelled by mistake and
+  clicks again is past that.
+- After two cancels the next ask shows no system prompt. The tab's facts carry
+  `passkeyAsk` of kind `repeated` and the ask waits for
+  `browser_tab_passkey_ask_again` from the owning window. Dismiss refuses it
+  and starts the 2 seconds again.
+- A sign-in, a new passkey or a new document starts the count again.
+
+The count lives in `passkey_desk.rs`, keyed by tab and by a serial per
+document, because what a page says about a click cannot be trusted. A prompt
+that ends after its document left counts for nobody.
+
+A `get` that no stored passkey can answer shows its notice and holds the
+answer. An answer at once would let any page of the site try credential ids,
+watch which ones wait, and name the visitor's account with no touch; held, a
+miss looks to the page like a match that waits for a touch or a choice. The
+answer comes when the person dismisses the notice, the page aborts, a new
+document loads or a random wait of 20 to 40 seconds ends, whichever is first.
+The wait is short on purpose: an honest site that asked for a passkey Goodboy
+does not hold must not hang for the five minute timeout before it offers
+another way in. When the wait ends alone, the notice stays.
+
 A create for a user who already has a passkey on that site stores the new key
 first and removes the old one after. `excludeCredentials` that match ask for
 the touch and then answer `InvalidStateError`. A conditional `get` stays
@@ -150,13 +179,15 @@ The tab's facts carry what the person must see, above that tab only
 - `passkeyAsk` of kind `missing`: the site asked for a passkey Goodboy does not
   hold.
 - `passkeyAsk` of kind `choose`: more than one account can sign in. The ask
-  waits for `browser_tab_passkey_choose` from the owning window.
+  waits for `browser_tab_passkey_choose` from the owning window. Each account
+  carries the time it was made, so two with the same name can be told apart.
+- `passkeyAsk` of kind `repeated`: the site asked again after two cancels.
 - `isPasskeyBlocked`: Goodboy cannot answer here. The request allows only a
   security key or a phone, it comes from an inner frame, or the Mac has no
   chip that can verify its owner.
 
-Dismiss clears them on the host (`browser_tab_passkey_dismiss`) and cancels a
-waiting choice, as does a new document load; a refused dismiss keeps the notice
+Dismiss clears them on the host (`browser_tab_passkey_dismiss`) and ends a
+waiting choice, a repeated ask and a held miss, as does a new document load; a refused dismiss keeps the notice
 and shows the reason.
 
 The passkeys live in one file, `passkeys.json`, in the app's own state folder,
@@ -165,7 +196,8 @@ file with owner only rights and renamed, under a lock on `passkeys.lock`
 beside it, so a development build and the installed app, which share the
 folder, never lose each other's key. It holds the credential id, the site,
 the user handle and name, the date and the key blob, which only this Mac's chip
-can use. A file that does not parse reads as empty and is set aside under a
+can use. The name is the site's text, so it is cut to 64 characters and loses
+its control and direction characters before it is stored. A file that does not parse reads as empty and is set aside under a
 `passkeys.broken-` name at the next write; a file of a newer version is never
 written over. `browser_passkey_list` and `browser_passkey_remove` are the only
 other doors, both for the app window. No bridge verb and no agent door reaches
@@ -205,7 +237,7 @@ a passkey, and a log line never holds a key, an id, a user or page text.
   refusal and the tab script; `commands.rs` holds the commands; `registry.rs`
   the tabs, the popup seats (`MAX_HIDDEN_POPUPS`) and the pure close picks.
   `load.rs` sends `browser://tab-load` (`started`, `finished`, tab id,
-  address) to the owning window only, ends the passkey ask on a start and
+  address) to the owning window only, starts a new passkey document on a start and
   records the page's host on the tab at both (`remember_load`).
 - `src-tauri/src/platform/web_history.rs` holds the native back, forward,
   history state and stop.
@@ -214,7 +246,8 @@ a passkey, and a log line never holds a key, an id, a user or page text.
   `browser/passkey.js`, which `console::tab_script` appends. `host.rs`
   registers the handler after the view is made and forgets it when the tab
   closes, its open is refused late or its window goes (`forget_window`).
-  `passkey_host.rs` routes a message, `passkey_desk.rs` holds the one ask,
+  `passkey_host.rs` routes a message, `passkey_desk.rs` holds the one ask
+  and the pace of each document,
   `passkey_ceremony.rs` runs create and get over the `Authenticator` and
   `AskHost` traits, `passkey_bytes.rs` builds the bytes, `passkey_rp.rs` the
   RP ID rule, `passkey_store.rs` the file and `passkey_end.rs` the ending.

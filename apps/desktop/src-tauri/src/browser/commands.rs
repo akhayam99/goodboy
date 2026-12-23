@@ -669,6 +669,23 @@ pub(super) fn choose_passkey<R: Runtime>(
 }
 
 #[tauri::command]
+pub async fn browser_tab_passkey_ask_again(
+    webview: Webview,
+    args: TabArgs,
+) -> Result<(), MessageError> {
+    ask_passkey_again(&webview, &args.tab_id)
+}
+
+pub(super) fn ask_passkey_again<R: Runtime>(
+    caller: &Webview<R>,
+    tab_id: &str,
+) -> Result<(), MessageError> {
+    check_owner(caller, tab_id)?;
+    super::passkey_host::ask_again(caller.app_handle(), tab_id);
+    Ok(())
+}
+
+#[tauri::command]
 pub async fn browser_passkey_list(webview: Webview) -> Result<Vec<PasskeyRow>, MessageError> {
     list_passkeys(&webview)
 }

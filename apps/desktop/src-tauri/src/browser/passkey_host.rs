@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::time::Instant;
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -7,7 +8,7 @@ use tauri::{AppHandle, Manager, Runtime};
 use super::lifecycle;
 use super::passkey::{Answer, PageAsk};
 use super::passkey_ceremony::{timeout_of, AskHost, Notice, Outcome, PageError};
-use super::passkey_desk::{PasskeyDesk, PasskeyRow};
+use super::passkey_desk::{Gate, PasskeyDesk, PasskeyRow};
 use super::passkey_end::AskEnd;
 use super::passkey_rp::PageFrame;
 use super::reason::{self, PASSKEYS_UNAVAILABLE};
@@ -83,6 +84,13 @@ impl<R: Runtime> TabHost<'_, R> {
             lifecycle::announce(self.app, &facts);
         }
     }
+
+    fn waits_for_the_person(&self) -> bool {
+        self.show_ask(Some(PasskeyAsk::Repeated));
+        let is_asked_again = self.end.wait_resume();
+        self.show_ask(None);
+        is_asked_again
+    }
 }
 
 impl<R: Runtime> AskHost for TabHost<'_, R> {
@@ -102,6 +110,32 @@ impl<R: Runtime> AskHost for TabHost<'_, R> {
         let choice = self.end.wait_choice();
         self.show_ask(None);
         choice
+    }
+
+    fn missed(&self, notice: Notice) {
+        show_notice(self.app, self.tab_id, notice);
+        self.end.wait_end(self.desk.miss_hold());
+    }
+}
+
+fn off_the_main_thread(work: impl FnOnce() + Send + 'static) -> bool {
+    let spawned = std::thread::Builder::new()
+        .name("passkey".to_string())
+        .spawn(work);
+    if spawned.is_err() {
+        log::warn!("[browser] passkey_refused reason=no-thread");
+    }
+    spawned.is_ok()
+}
+
+fn frame_refusal(desk: &PasskeyDesk, tab_id: &str) -> Outcome {
+    let refusal = Outcome::refused(PageError::NotAllowed, "frame");
+    if !desk.is_first_frame_ask(tab_id) {
+        return refusal;
+    }
+    Outcome {
+        notice: Some(Notice::Blocked),
+        ..refusal
     }
 }
 
@@ -126,27 +160,49 @@ fn run<R: Runtime>(
     if !surface_of(app, desk, tab_id).may_sign() {
         return Outcome::refused(PageError::NotAllowed, "surface");
     }
+    if !frame.is_main {
+        return frame_refusal(desk, tab_id);
+    }
+    let entry = desk.enter(tab_id, Instant::now());
+    if entry.gate == Gate::TooSoon {
+        return Outcome::refused(PageError::NotAllowed, "too-soon");
+    }
     let Some(end) = desk.begin(tab_id, message.ask) else {
         return Outcome::refused(PageError::NotAllowed, "busy");
     };
     let limit = timeout_of(&message.options);
     let timed = Arc::clone(&end);
-    std::thread::spawn(move || {
+    let is_timed = off_the_main_thread(move || {
         if !timed.wait_end(limit) {
             timed.end();
         }
     });
+    if !is_timed {
+        desk.finish(&end);
+        return Outcome::refused(PageError::NotAllowed, "no-thread");
+    }
     let host = TabHost {
         app,
         desk,
         tab_id,
         end: &end,
     };
+    if entry.gate == Gate::Repeated && !host.waits_for_the_person() {
+        desk.turned_down(tab_id, entry.document, Instant::now());
+        desk.finish(&end);
+        return Outcome::refused(PageError::NotAllowed, "repeated");
+    }
     let ceremony = desk.ceremony(&end, &host);
     let outcome = match message.kind.as_str() {
         CREATE => ceremony.create(frame, &message.options),
         _ => ceremony.get(frame, &message.options),
     };
+    if outcome.was_cancelled {
+        desk.cancelled(tab_id, entry.document, Instant::now());
+    }
+    if outcome.is_success() {
+        desk.succeeded(tab_id, entry.document);
+    }
     let was_ended = end.is_ended();
     desk.finish(&end);
     if was_ended {
@@ -191,7 +247,8 @@ pub(crate) fn hear<R: Runtime>(app: &AppHandle<R>, tab_id: &str, ask: PageAsk) {
         return;
     };
     if message.kind == ABORT {
-        if let Some(desk) = app.try_state::<PasskeyDesk>() {
+        let desk = app.try_state::<PasskeyDesk>().filter(|_| ask.frame.is_main);
+        if let Some(desk) = desk {
             desk.abort(tab_id, message.ask);
         }
         (ask.answer)(NO_ANSWER.to_string());
@@ -199,7 +256,19 @@ pub(crate) fn hear<R: Runtime>(app: &AppHandle<R>, tab_id: &str, ask: PageAsk) {
     }
     let app = app.clone();
     let tab_id = tab_id.to_string();
-    std::thread::spawn(move || answer(&app, &tab_id, &message, &ask.frame, ask.answer));
+    off_the_main_thread(move || answer(&app, &tab_id, &message, &ask.frame, ask.answer));
+}
+
+pub(crate) fn new_document<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
+    if let Some(desk) = app.try_state::<PasskeyDesk>() {
+        desk.new_document(tab_id);
+    }
+}
+
+pub(crate) fn ask_again<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
+    if let Some(desk) = app.try_state::<PasskeyDesk>() {
+        desk.resume(tab_id);
+    }
 }
 
 pub(crate) fn end_tab<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {

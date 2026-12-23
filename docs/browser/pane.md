@@ -236,8 +236,10 @@ draws it from `model.siteRecords` (`hooks/useSiteRecords`); the commands are in
   address. A second window clearing the same workspace gets "already clearing".
 - Under the sites the panel lists the passkeys made in Goodboy on this Mac
   (`PasskeyRow`, `model.passkeys` from `hooks/usePasskeys`): site, account
-  name and date, one row each, with Remove. The section is absent while there
-  are none. Remove asks on that row ("The site still lists it, so keep
+  name and date, one row each, with Remove. Two rows of one site that would
+  read the same carry the day in the Remove label and in the question, and the
+  time too when the day is the same (`passkeyLabels`, which the account choice
+  above the tab uses as well). The section is absent while there are none. Remove asks on that row ("The site still lists it, so keep
   another way to sign in.") and the row goes only after the host removed the
   key. A failure keeps the row and shows the error under the address. The
   latest answer wins.

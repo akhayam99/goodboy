@@ -8,6 +8,7 @@ type Hook = Box<dyn FnOnce() + Send>;
 #[derive(Default)]
 struct EndState {
     is_ended: bool,
+    is_resumed: bool,
     choice: Option<String>,
     hook: Option<Hook>,
 }
@@ -55,6 +56,19 @@ impl AskEnd {
     pub(crate) fn choose(&self, credential_id: &str) {
         lock_or_recover(&self.state).choice = Some(credential_id.to_string());
         self.changed.notify_all();
+    }
+
+    pub(crate) fn resume(&self) {
+        lock_or_recover(&self.state).is_resumed = true;
+        self.changed.notify_all();
+    }
+
+    pub(crate) fn wait_resume(&self) -> bool {
+        let mut state = lock_or_recover(&self.state);
+        while !state.is_ended && !state.is_resumed {
+            state = self.wait(state);
+        }
+        !state.is_ended
     }
 
     fn wait<'a>(&self, state: MutexGuard<'a, EndState>) -> MutexGuard<'a, EndState> {
@@ -147,6 +161,19 @@ mod tests {
         assert_eq!(waiter.join().unwrap(), None);
         end.choose("late");
         assert_eq!(end.wait_choice(), None);
+    }
+
+    #[test]
+    fn a_resume_wakes_the_one_who_waits_and_an_end_says_no() {
+        let end = Arc::new(AskEnd::default());
+        let waiting = Arc::clone(&end);
+        let waiter = std::thread::spawn(move || waiting.wait_resume());
+        end.resume();
+        assert!(waiter.join().unwrap());
+        let ended = AskEnd::default();
+        ended.resume();
+        ended.end();
+        assert!(!ended.wait_resume());
     }
 
     #[test]

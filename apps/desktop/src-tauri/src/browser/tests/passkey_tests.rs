@@ -9,7 +9,9 @@ use tauri::{App, Manager};
 
 use super::BrowserRegistry;
 use super::{app_with_windows, open, webview};
-use crate::browser::commands::{choose_passkey, dismiss_passkey, list_passkeys, remove_passkey};
+use crate::browser::commands::{
+    ask_passkey_again, choose_passkey, dismiss_passkey, list_passkeys, remove_passkey,
+};
 use crate::browser::guard::label_of;
 use crate::browser::host::close_tab;
 use crate::browser::lend::{lend_tab, LendParams};
@@ -19,7 +21,7 @@ use crate::browser::passkey::test_support::page_ask;
 use crate::browser::passkey_ceremony::test_support::{
     create_options, get_options, listed, page, SoftAuthenticator, Touch,
 };
-use crate::browser::passkey_desk::{DeskParts, PasskeyDesk};
+use crate::browser::passkey_desk::{DeskParts, Pace, PasskeyDesk};
 use crate::browser::passkey_host::hear;
 use crate::browser::passkey_store::test_support::scratch_store;
 use crate::browser::reason::{BROWSER_CALLER, TAB_GONE};
@@ -37,7 +39,24 @@ struct Bench {
     is_front: Arc<AtomicBool>,
 }
 
+fn long_hold() -> Duration {
+    Duration::from_secs(120)
+}
+
+fn short_hold() -> Duration {
+    Duration::from_millis(60)
+}
+
+const UNPACED: Pace = Pace {
+    quiet: Duration::ZERO,
+    miss_hold: long_hold,
+};
+
 fn bench() -> Bench {
+    bench_paced(UNPACED)
+}
+
+fn bench_paced(pace: Pace) -> Bench {
     let app = app_with_windows(&["main", "win-2"]);
     let chip = Arc::new(SoftAuthenticator::with(Touch::Given));
     let is_front = Arc::new(AtomicBool::new(true));
@@ -47,6 +66,7 @@ fn bench() -> Bench {
         authenticator: Arc::clone(&chip) as _,
         is_public_suffix: listed,
         is_front: Box::new(move |label| label == "main" && front.load(Ordering::SeqCst)),
+        pace,
     }));
     Bench {
         app,
@@ -57,14 +77,40 @@ fn bench() -> Bench {
 
 impl Bench {
     fn send(&self, tab_id: &str, kind: &str, ask: u64, options: Value) -> Receiver<String> {
+        self.send_from(tab_id, kind, ask, options, true)
+    }
+
+    fn send_from(
+        &self,
+        tab_id: &str,
+        kind: &str,
+        ask: u64,
+        options: Value,
+        is_main: bool,
+    ) -> Receiver<String> {
         let body = json!({ "kind": kind, "ask": ask, "options": options }).to_string();
-        let (ask, answers) = page_ask(&body, page("login.harborline.test"));
+        let mut frame = page("login.harborline.test");
+        frame.is_main = is_main;
+        let (ask, answers) = page_ask(&body, frame);
         hear(self.app.handle(), tab_id, ask);
         answers
     }
 
     fn create(&self, tab_id: &str, user: &str) -> Value {
         answer(&self.send(tab_id, "create", 1, create_options(user)))
+    }
+
+    fn cancel_get(&self, tab_id: &str, ask: u64) {
+        self.set_touch(Touch::Cancelled);
+        assert_eq!(
+            answer(&self.send(tab_id, "get", ask, get_options()))["error"],
+            NOT_ALLOWED
+        );
+    }
+
+    fn ask_kind(&self, tab_id: &str) -> Value {
+        serde_json::to_value(self.facts(tab_id)).expect("facts are json")["passkeyAsk"]["kind"]
+            .clone()
     }
 
     fn set_touch(&self, touch: Touch) {
@@ -314,16 +360,256 @@ fn a_passkey_goodboy_does_not_have_shows_the_notice_until_dismissed() {
     let bench = bench();
     let id = open(&bench.app, "main", SESSION);
     let other = open(&bench.app, "main", SESSION);
-    let refused = answer(&bench.send(&id, "get", 1, get_options()));
-    assert_eq!(refused["error"], NOT_ALLOWED);
-    assert_eq!(bench.facts(&id).passkey_ask, Some(PasskeyAsk::Missing));
+    let waiting = bench.send(&id, "get", 1, get_options());
+    wait_until(|| bench.facts(&id).passkey_ask == Some(PasskeyAsk::Missing));
     assert_eq!(bench.facts(&other).passkey_ask, None);
     let dismissed = dismiss_passkey(&webview(&bench.app, "main"), &id).expect("dismisses");
     assert_eq!(dismissed.passkey_ask, None);
+    assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
     assert_eq!(
         refusal(dismiss_passkey(&webview(&bench.app, "main"), "gone")),
         TAB_GONE
     );
+}
+
+#[test]
+fn a_miss_is_not_answered_until_the_person_or_the_wait_ends_it() {
+    let bench = bench();
+    let id = open(&bench.app, "main", SESSION);
+    let waiting = bench.send(&id, "get", 1, get_options());
+    wait_until(|| bench.facts(&id).passkey_ask == Some(PasskeyAsk::Missing));
+    assert_eq!(
+        waiting.recv_timeout(Duration::from_millis(150)),
+        Err(RecvTimeoutError::Timeout)
+    );
+    assert_eq!(bench.touches(), 0);
+    dismiss_passkey(&webview(&bench.app, "main"), &id).expect("dismisses");
+    assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
+    assert_eq!(bench.facts(&id).passkey_ask, None);
+}
+
+#[test]
+fn a_miss_nobody_ends_is_answered_after_the_short_wait_and_keeps_its_notice() {
+    let bench = bench_paced(Pace {
+        quiet: Duration::ZERO,
+        miss_hold: short_hold,
+    });
+    let id = open(&bench.app, "main", SESSION);
+    let asked = Instant::now();
+    let refused = answer(&bench.send(&id, "get", 1, get_options()));
+    assert!(asked.elapsed() >= short_hold());
+    assert_eq!(refused["error"], NOT_ALLOWED);
+    assert_eq!(bench.facts(&id).passkey_ask, Some(PasskeyAsk::Missing));
+    assert!(answer(&bench.send(&id, "create", 2, create_options("dana")))["created"].is_object());
+}
+
+#[test]
+fn a_miss_a_match_and_a_choice_all_leave_the_page_waiting() {
+    let bench = bench();
+    let id = open(&bench.app, "main", SESSION);
+    let is_waiting = |answers: &Receiver<String>| {
+        answers.recv_timeout(Duration::from_millis(100)) == Err(RecvTimeoutError::Timeout)
+    };
+    let end = |answers: &Receiver<String>, ask: u64| {
+        answer(&bench.send(&id, "abort", ask, Value::Null));
+        assert_eq!(answer(answers)["error"], NOT_ALLOWED);
+    };
+    let miss = bench.send(&id, "get", 1, get_options());
+    assert!(is_waiting(&miss));
+    end(&miss, 1);
+    bench.create(&id, "dana");
+    let mut unknown = get_options();
+    unknown["allow"] = json!([{ "id": "YQ", "transports": ["internal"] }]);
+    let named_miss = bench.send(&id, "get", 2, unknown);
+    assert!(is_waiting(&named_miss));
+    end(&named_miss, 2);
+    let touches = bench.touches();
+    bench.set_touch(Touch::HeldUntilTheEnd);
+    let matched = bench.send(&id, "get", 3, get_options());
+    assert!(is_waiting(&matched));
+    assert_eq!(bench.touches(), touches + 1);
+    end(&matched, 3);
+    report_load(
+        bench.app.handle(),
+        &id,
+        LoadPhase::Started,
+        "https://login.harborline.test/",
+    );
+    bench.set_touch(Touch::Given);
+    bench.create(&id, "mara");
+    let choice = bench.send(&id, "get", 4, get_options());
+    assert!(is_waiting(&choice));
+    end(&choice, 4);
+}
+
+#[test]
+fn right_after_a_cancel_the_same_document_is_refused_with_no_prompt() {
+    let bench = bench_paced(Pace {
+        quiet: Duration::from_secs(120),
+        miss_hold: long_hold,
+    });
+    let id = open(&bench.app, "main", SESSION);
+    bench.create(&id, "dana");
+    bench.cancel_get(&id, 2);
+    let touches = bench.touches();
+    bench.set_touch(Touch::Given);
+    assert_eq!(
+        answer(&bench.send(&id, "get", 3, get_options()))["error"],
+        NOT_ALLOWED
+    );
+    assert_eq!(
+        answer(&bench.send(&id, "create", 4, create_options("mara")))["error"],
+        NOT_ALLOWED
+    );
+    assert_eq!(bench.touches(), touches);
+    assert_eq!(bench.ask_kind(&id), Value::Null);
+    assert!(!bench.facts(&id).is_passkey_blocked);
+    report_load(
+        bench.app.handle(),
+        &id,
+        LoadPhase::Started,
+        "https://login.harborline.test/",
+    );
+    assert!(answer(&bench.send(&id, "get", 5, get_options()))["asserted"].is_object());
+}
+
+#[test]
+fn after_two_cancels_the_next_ask_waits_for_ask_again_and_shows_no_prompt() {
+    let bench = bench();
+    let id = open(&bench.app, "main", SESSION);
+    bench.create(&id, "dana");
+    bench.cancel_get(&id, 2);
+    assert_eq!(bench.ask_kind(&id), Value::Null);
+    bench.cancel_get(&id, 3);
+    let touches = bench.touches();
+    bench.set_touch(Touch::Given);
+    let waiting = bench.send(&id, "get", 4, get_options());
+    wait_until(|| bench.ask_kind(&id) == "repeated");
+    assert_eq!(
+        waiting.recv_timeout(Duration::from_millis(100)),
+        Err(RecvTimeoutError::Timeout)
+    );
+    assert_eq!(bench.touches(), touches);
+    ask_passkey_again(&webview(&bench.app, "main"), &id).expect("asks again");
+    assert!(answer(&waiting)["asserted"].is_object());
+    assert_eq!(bench.touches(), touches + 1);
+    assert_eq!(bench.ask_kind(&id), Value::Null);
+    bench.cancel_get(&id, 5);
+    assert_eq!(bench.ask_kind(&id), Value::Null);
+}
+
+#[test]
+fn dismissing_the_repeated_ask_refuses_it_and_a_new_document_starts_again() {
+    let bench = bench();
+    let id = open(&bench.app, "main", SESSION);
+    bench.create(&id, "dana");
+    bench.cancel_get(&id, 2);
+    bench.cancel_get(&id, 3);
+    let touches = bench.touches();
+    bench.set_touch(Touch::Given);
+    let waiting = bench.send(&id, "create", 4, create_options("mara"));
+    wait_until(|| bench.ask_kind(&id) == "repeated");
+    dismiss_passkey(&webview(&bench.app, "main"), &id).expect("dismisses");
+    assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
+    assert_eq!(bench.touches(), touches);
+    assert_eq!(bench.rows(), 1);
+    let again = bench.send(&id, "get", 5, get_options());
+    wait_until(|| bench.ask_kind(&id) == "repeated");
+    report_load(
+        bench.app.handle(),
+        &id,
+        LoadPhase::Started,
+        "https://login.harborline.test/",
+    );
+    assert_eq!(answer(&again)["error"], NOT_ALLOWED);
+    assert_eq!(bench.ask_kind(&id), Value::Null);
+    assert!(answer(&bench.send(&id, "get", 6, get_options()))["asserted"].is_object());
+    assert_eq!(bench.touches(), touches + 1);
+}
+
+#[test]
+fn a_page_that_aborts_its_own_prompt_twice_is_counted_like_a_cancel() {
+    let bench = bench();
+    let id = open(&bench.app, "main", SESSION);
+    bench.create(&id, "dana");
+    for _ in 0..2 {
+        let waiting = bench.held_get(&id);
+        answer(&bench.send(&id, "abort", 2, Value::Null));
+        assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
+    }
+    let touches = bench.touches();
+    let waiting = bench.send(&id, "get", 4, get_options());
+    wait_until(|| bench.ask_kind(&id) == "repeated");
+    assert_eq!(bench.touches(), touches);
+    answer(&bench.send(&id, "abort", 4, Value::Null));
+    assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
+}
+
+#[test]
+fn only_the_owning_window_asks_again_and_a_tab_page_never_does() {
+    let bench = bench();
+    let id = open(&bench.app, "main", SESSION);
+    bench.create(&id, "dana");
+    bench.cancel_get(&id, 2);
+    bench.cancel_get(&id, 3);
+    let touches = bench.touches();
+    bench.set_touch(Touch::Given);
+    let waiting = bench.send(&id, "get", 4, get_options());
+    wait_until(|| bench.ask_kind(&id) == "repeated");
+    let page = bench
+        .app
+        .get_webview(&label_of(&id))
+        .expect("child webview");
+    assert_eq!(refusal(ask_passkey_again(&page, &id)), BROWSER_CALLER);
+    assert!(ask_passkey_again(&webview(&bench.app, "win-2"), &id).is_err());
+    assert_eq!(
+        waiting.recv_timeout(Duration::from_millis(100)),
+        Err(RecvTimeoutError::Timeout)
+    );
+    assert_eq!(bench.touches(), touches);
+    dismiss_passkey(&webview(&bench.app, "main"), &id).expect("dismisses");
+    assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
+}
+
+#[test]
+fn an_inner_frame_cannot_end_the_ask_of_the_page_around_it() {
+    let bench = bench();
+    let id = open(&bench.app, "main", SESSION);
+    bench.create(&id, "dana");
+    let waiting = bench.held_get(&id);
+    assert_eq!(
+        answer(&bench.send_from(&id, "abort", 2, Value::Null, false)),
+        Value::Null
+    );
+    assert_eq!(
+        waiting.recv_timeout(Duration::from_millis(100)),
+        Err(RecvTimeoutError::Timeout)
+    );
+    answer(&bench.send(&id, "abort", 2, Value::Null));
+    assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
+}
+
+#[test]
+fn an_inner_frame_raises_the_browser_notice_once_per_document() {
+    let bench = bench();
+    let id = open(&bench.app, "main", SESSION);
+    let ask_from_frame = || {
+        answer(&bench.send_from(&id, "create", 1, create_options("dana"), false))["error"].clone()
+    };
+    assert_eq!(ask_from_frame(), NOT_ALLOWED);
+    assert!(bench.facts(&id).is_passkey_blocked);
+    dismiss_passkey(&webview(&bench.app, "main"), &id).expect("dismisses");
+    assert_eq!(ask_from_frame(), NOT_ALLOWED);
+    assert!(!bench.facts(&id).is_passkey_blocked);
+    report_load(
+        bench.app.handle(),
+        &id,
+        LoadPhase::Started,
+        "https://login.harborline.test/next",
+    );
+    assert_eq!(ask_from_frame(), NOT_ALLOWED);
+    assert!(bench.facts(&id).is_passkey_blocked);
+    assert_eq!(bench.touches(), 0);
 }
 
 #[test]
@@ -450,8 +736,10 @@ fn lists_and_removes_passkeys_for_a_window_and_never_for_a_tab_page() {
     assert!(remove_passkey(&main, credential_id)
         .expect("removes")
         .is_empty());
-    let after = answer(&bench.send(&id, "get", 2, get_options()));
-    assert_eq!(after["error"], NOT_ALLOWED);
+    let after = bench.send(&id, "get", 2, get_options());
+    wait_until(|| bench.facts(&id).passkey_ask == Some(PasskeyAsk::Missing));
+    answer(&bench.send(&id, "abort", 2, Value::Null));
+    assert_eq!(answer(&after)["error"], NOT_ALLOWED);
     assert_eq!(bench.facts(&id).passkey_ask, Some(PasskeyAsk::Missing));
 }
 

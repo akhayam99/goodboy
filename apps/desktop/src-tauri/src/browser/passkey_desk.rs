@@ -1,4 +1,6 @@
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
@@ -9,6 +11,82 @@ use super::passkey_store::{PasskeyStore, StoreError, StoredPasskey};
 use crate::util::{lock_or_recover, now_ms};
 
 pub(crate) type IsFront = Box<dyn Fn(&str) -> bool + Send + Sync>;
+
+const QUIET_AFTER_A_CANCEL: Duration = Duration::from_secs(2);
+const CANCELS_BEFORE_ASKING: u32 = 2;
+const MIN_MISS_HOLD_MS: u64 = 20_000;
+const MAX_MISS_HOLD_MS: u64 = 40_000;
+
+pub(crate) fn miss_hold() -> Duration {
+    use rand::Rng;
+    let mut drawn = [0u8; 2];
+    rand::rng().fill_bytes(&mut drawn);
+    let spread = MAX_MISS_HOLD_MS - MIN_MISS_HOLD_MS + 1;
+    Duration::from_millis(MIN_MISS_HOLD_MS + u64::from(u16::from_le_bytes(drawn)) % spread)
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct Pace {
+    pub(crate) quiet: Duration,
+    pub(crate) miss_hold: fn() -> Duration,
+}
+
+impl Pace {
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    pub(crate) fn real() -> Self {
+        Self {
+            quiet: QUIET_AFTER_A_CANCEL,
+            miss_hold,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Gate {
+    Open,
+    TooSoon,
+    Repeated,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Entry {
+    pub(crate) gate: Gate,
+    pub(crate) document: u64,
+}
+
+struct Document {
+    serial: u64,
+    cancels: u32,
+    quiet_since: Option<Instant>,
+    is_frame_noticed: bool,
+}
+
+#[derive(Default)]
+struct Documents {
+    last_serial: u64,
+    by_tab: HashMap<String, Document>,
+}
+
+impl Documents {
+    fn of(&mut self, tab_id: &str) -> &mut Document {
+        self.last_serial += 1;
+        let serial = self.last_serial;
+        self.by_tab
+            .entry(tab_id.to_string())
+            .or_insert_with(|| Document {
+                serial,
+                cancels: 0,
+                quiet_since: None,
+                is_frame_noticed: false,
+            })
+    }
+
+    fn same(&mut self, tab_id: &str, serial: u64) -> Option<&mut Document> {
+        self.by_tab
+            .get_mut(tab_id)
+            .filter(|document| document.serial == serial)
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -39,11 +117,13 @@ pub(crate) struct DeskParts {
     pub(crate) authenticator: Arc<dyn Authenticator>,
     pub(crate) is_public_suffix: fn(&str) -> bool,
     pub(crate) is_front: IsFront,
+    pub(crate) pace: Pace,
 }
 
 pub(crate) struct PasskeyDesk {
     parts: DeskParts,
     active: Mutex<Option<Active>>,
+    documents: Mutex<Documents>,
 }
 
 impl PasskeyDesk {
@@ -51,7 +131,62 @@ impl PasskeyDesk {
         Self {
             parts,
             active: Mutex::new(None),
+            documents: Mutex::new(Documents::default()),
         }
+    }
+
+    pub(crate) fn miss_hold(&self) -> Duration {
+        (self.parts.pace.miss_hold)()
+    }
+
+    pub(crate) fn enter(&self, tab_id: &str, now: Instant) -> Entry {
+        let mut documents = lock_or_recover(&self.documents);
+        let document = documents.of(tab_id);
+        let is_too_soon = document
+            .quiet_since
+            .is_some_and(|since| now.saturating_duration_since(since) < self.parts.pace.quiet);
+        let gate = match (is_too_soon, document.cancels >= CANCELS_BEFORE_ASKING) {
+            (true, _) => Gate::TooSoon,
+            (false, true) => Gate::Repeated,
+            (false, false) => Gate::Open,
+        };
+        Entry {
+            gate,
+            document: document.serial,
+        }
+    }
+
+    pub(crate) fn cancelled(&self, tab_id: &str, document: u64, now: Instant) {
+        if let Some(same) = lock_or_recover(&self.documents).same(tab_id, document) {
+            same.cancels += 1;
+            same.quiet_since = Some(now);
+        }
+    }
+
+    pub(crate) fn turned_down(&self, tab_id: &str, document: u64, now: Instant) {
+        if let Some(same) = lock_or_recover(&self.documents).same(tab_id, document) {
+            same.quiet_since = Some(now);
+        }
+    }
+
+    pub(crate) fn succeeded(&self, tab_id: &str, document: u64) {
+        if let Some(same) = lock_or_recover(&self.documents).same(tab_id, document) {
+            same.cancels = 0;
+            same.quiet_since = None;
+        }
+    }
+
+    pub(crate) fn is_first_frame_ask(&self, tab_id: &str) -> bool {
+        let mut documents = lock_or_recover(&self.documents);
+        let document = documents.of(tab_id);
+        let is_first = !document.is_frame_noticed;
+        document.is_frame_noticed = true;
+        is_first
+    }
+
+    pub(crate) fn new_document(&self, tab_id: &str) {
+        lock_or_recover(&self.documents).by_tab.remove(tab_id);
+        self.end_tab(tab_id);
     }
 
     pub(crate) fn is_front(&self, window_label: &str) -> bool {
@@ -126,15 +261,26 @@ impl PasskeyDesk {
         self.end_where(|current| current.tab_id == tab_id && current.ask == ask)
     }
 
-    pub(crate) fn choose(&self, tab_id: &str, credential_id: &str) -> bool {
-        let end = lock_or_recover(&self.active)
+    fn end_of(&self, tab_id: &str) -> Option<Arc<AskEnd>> {
+        lock_or_recover(&self.active)
             .as_ref()
             .filter(|current| current.tab_id == tab_id)
-            .map(|current| Arc::clone(&current.end));
-        let Some(end) = end else {
+            .map(|current| Arc::clone(&current.end))
+    }
+
+    pub(crate) fn choose(&self, tab_id: &str, credential_id: &str) -> bool {
+        let Some(end) = self.end_of(tab_id) else {
             return false;
         };
         end.choose(credential_id);
+        true
+    }
+
+    pub(crate) fn resume(&self, tab_id: &str) -> bool {
+        let Some(end) = self.end_of(tab_id) else {
+            return false;
+        };
+        end.resume();
         true
     }
 
@@ -202,7 +348,119 @@ mod tests {
             authenticator: Arc::new(SoftAuthenticator::with(Touch::Given)),
             is_public_suffix: listed,
             is_front: Box::new(|_| true),
+            pace: Pace::real(),
         })
+    }
+
+    fn gate(desk: &PasskeyDesk, tab_id: &str, now: Instant) -> Gate {
+        desk.enter(tab_id, now).gate
+    }
+
+    #[test]
+    fn a_cancel_keeps_the_same_document_quiet_for_two_seconds() {
+        let desk = desk();
+        let start = Instant::now();
+        let entry = desk.enter("a", start);
+        assert_eq!(entry.gate, Gate::Open);
+        desk.cancelled("a", entry.document, start);
+        assert_eq!(
+            gate(&desk, "a", start + Duration::from_millis(1_999)),
+            Gate::TooSoon
+        );
+        assert_eq!(gate(&desk, "a", start + Duration::from_secs(2)), Gate::Open);
+        assert_eq!(gate(&desk, "b", start), Gate::Open);
+    }
+
+    #[test]
+    fn two_cancels_in_one_document_make_the_next_ask_wait_for_the_person() {
+        let desk = desk();
+        let start = Instant::now();
+        let later = start + Duration::from_secs(10);
+        let entry = desk.enter("a", start);
+        desk.cancelled("a", entry.document, start);
+        assert_eq!(gate(&desk, "a", later), Gate::Open);
+        desk.cancelled("a", entry.document, start);
+        assert_eq!(gate(&desk, "a", later), Gate::Repeated);
+        assert_eq!(gate(&desk, "a", start), Gate::TooSoon);
+        desk.turned_down("a", entry.document, later);
+        assert_eq!(gate(&desk, "a", later), Gate::TooSoon);
+        assert_eq!(
+            gate(&desk, "a", later + Duration::from_secs(2)),
+            Gate::Repeated
+        );
+    }
+
+    #[test]
+    fn a_success_or_a_new_document_starts_the_count_again() {
+        let desk = desk();
+        let start = Instant::now();
+        let entry = desk.enter("a", start);
+        desk.cancelled("a", entry.document, start);
+        desk.cancelled("a", entry.document, start);
+        desk.succeeded("a", entry.document);
+        assert_eq!(gate(&desk, "a", start), Gate::Open);
+        desk.cancelled("a", entry.document, start);
+        desk.cancelled("a", entry.document, start);
+        desk.new_document("a");
+        let next = desk.enter("a", start);
+        assert_eq!(next.gate, Gate::Open);
+        assert_ne!(next.document, entry.document);
+    }
+
+    #[test]
+    fn a_cancel_that_ends_after_the_document_left_counts_for_nobody() {
+        let desk = desk();
+        let start = Instant::now();
+        let old = desk.enter("a", start);
+        desk.new_document("a");
+        let new = desk.enter("a", start);
+        desk.cancelled("a", old.document, start);
+        desk.cancelled("a", old.document, start);
+        desk.turned_down("a", old.document, start);
+        assert_eq!(gate(&desk, "a", start), Gate::Open);
+        desk.succeeded("a", old.document);
+        desk.cancelled("a", new.document, start);
+        assert_eq!(gate(&desk, "a", start), Gate::TooSoon);
+    }
+
+    #[test]
+    fn a_new_document_ends_the_ask_of_its_tab() {
+        let desk = desk();
+        let end = desk.begin("a", 1).expect("the desk is free");
+        desk.new_document("b");
+        assert!(!end.is_ended());
+        desk.new_document("a");
+        assert!(end.is_ended());
+    }
+
+    #[test]
+    fn an_inner_frame_is_noticed_once_per_document() {
+        let desk = desk();
+        assert!(desk.is_first_frame_ask("a"));
+        assert!(!desk.is_first_frame_ask("a"));
+        assert!(desk.is_first_frame_ask("b"));
+        desk.new_document("a");
+        assert!(desk.is_first_frame_ask("a"));
+    }
+
+    #[test]
+    fn a_miss_is_held_for_twenty_to_forty_seconds_and_not_always_the_same() {
+        let holds: Vec<Duration> = (0..64).map(|_| miss_hold()).collect();
+        assert!(holds
+            .iter()
+            .all(|hold| (Duration::from_secs(20)..=Duration::from_secs(40)).contains(hold)));
+        assert!(holds.iter().any(|hold| *hold != holds[0]));
+        assert_eq!(Pace::real().quiet, Duration::from_secs(2));
+    }
+
+    #[test]
+    fn asking_again_reaches_only_the_tab_that_waits() {
+        let desk = desk();
+        assert!(!desk.resume("a"));
+        let end = desk.begin("a", 1).expect("the desk is free");
+        assert!(!desk.resume("b"));
+        assert!(desk.resume("a"));
+        assert!(end.wait_resume());
     }
 
     #[test]
@@ -305,6 +563,7 @@ mod tests {
             authenticator: Arc::new(without),
             is_public_suffix: listed,
             is_front: Box::new(|_| true),
+            pace: Pace::real(),
         });
         assert!(!bare.is_offered(&page("harborline.test")));
     }

@@ -957,6 +957,7 @@ pub fn run() {
             browser::commands::browser_tab_forward,
             browser::commands::browser_tab_passkey_dismiss,
             browser::commands::browser_tab_passkey_choose,
+            browser::commands::browser_tab_passkey_ask_again,
             browser::commands::browser_passkey_list,
             browser::commands::browser_passkey_remove,
             browser::commands::browser_tab_inspectable,

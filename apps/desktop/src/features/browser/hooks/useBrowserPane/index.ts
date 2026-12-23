@@ -570,6 +570,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     isPasskeyBlocked: factOf({ liveId: shownLiveId })?.isPasskeyBlocked === true,
     passkeyAsk: factOf({ liveId: shownLiveId })?.passkeyAsk ?? null,
     dismissPasskey: () => onShown({ command: browserHost.dismissPasskey }),
+    askPasskeyAgain: () => onShown({ command: browserHost.askPasskeyAgain }),
     choosePasskey: ({ credentialId }) =>
       onShown({ command: ({ tabId }) => browserHost.choosePasskey({ tabId, credentialId }) }),
     passkeys,

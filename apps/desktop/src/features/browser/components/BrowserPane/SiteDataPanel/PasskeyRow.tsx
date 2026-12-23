@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { KeyRound } from '@goodboy/ui/icons';
 import { Button, ICON_SIZE, InlineConfirm } from '@goodboy/ui';
 import { actionIntentOf } from '../../../../actions/actionIntentOf';
-import { formatDate } from '../../../../../shared/utils/time/formatDate';
 import type { BrowserPasskey } from '../../../types';
 import { BrowserFavicon } from '../BrowserFavicon';
 
@@ -12,16 +11,16 @@ type RemoveParams = {
 
 type Props = {
   readonly passkey: BrowserPasskey;
+  readonly owner: string;
+  readonly made: string;
   readonly onRemove: (params: RemoveParams) => Promise<void>;
 };
 
 const REMOVE_VERB = 'Remove passkey';
 
-export const PasskeyRow = ({ passkey, onRemove }: Props) => {
+export const PasskeyRow = ({ passkey, owner, made, onRemove }: Props) => {
   const [isAsking, setIsAsking] = useState(false);
   const site = passkey.site;
-  const made = formatDate({ at: passkey.createdMs });
-  const owner = passkey.account === '' ? site : passkey.account;
   if (isAsking) {
     return (
       <InlineConfirm

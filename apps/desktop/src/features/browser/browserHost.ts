@@ -169,6 +169,8 @@ export const browserHost = {
     invokeCommand<BrowserTabFacts>('browser_tab_passkey_dismiss', { args: { tabId } }),
   choosePasskey: ({ tabId, credentialId }: PasskeyChoiceParams) =>
     invokeCommand<null>('browser_tab_passkey_choose', { args: { tabId, credentialId } }),
+  askPasskeyAgain: ({ tabId }: TabParams) =>
+    invokeCommand<null>('browser_tab_passkey_ask_again', { args: { tabId } }),
   passkeyList: () => invokeCommand<ReadonlyArray<BrowserPasskey>>('browser_passkey_list'),
   passkeyRemove: ({ credentialId }: PasskeyParams) =>
     invokeCommand<ReadonlyArray<BrowserPasskey>>('browser_passkey_remove', {

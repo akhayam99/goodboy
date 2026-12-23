@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { EmptyLine, SkeletonRow } from '@goodboy/ui';
+import { passkeyLabels } from '../../../passkeyLabels';
 import type { BrowserPasskeys, BrowserSiteRecords } from '../../../types';
 import { PasskeyRow } from './PasskeyRow';
 import { SiteDataRow } from './SiteDataRow';
@@ -26,6 +27,9 @@ export const SiteDataPanel = ({ siteRecords, passkeys, readKey }: Props) => {
   const records = siteRecords.records;
   const isLoading = records === null;
   const count = records?.length ?? 0;
+  const labels = passkeyLabels({
+    items: (passkeys.rows ?? []).map((passkey) => ({ ...passkey, name: passkey.account })),
+  });
   const summary = isLoading
     ? 'Reading the sites of this workspace.'
     : `${count} ${count === 1 ? 'site keeps' : 'sites keep'} data in this workspace.`;
@@ -58,7 +62,13 @@ export const SiteDataPanel = ({ siteRecords, passkeys, readKey }: Props) => {
           </div>
           <div data-passkey-list="" className="flex min-w-0 flex-col gap-1 p-2">
             {passkeys.rows.map((passkey) => (
-              <PasskeyRow key={passkey.credentialId} passkey={passkey} onRemove={passkeys.remove} />
+              <PasskeyRow
+                key={passkey.credentialId}
+                passkey={passkey}
+                owner={labels.get(passkey.credentialId)?.owner ?? passkey.site}
+                made={labels.get(passkey.credentialId)?.made ?? ''}
+                onRemove={passkeys.remove}
+              />
             ))}
           </div>
         </>

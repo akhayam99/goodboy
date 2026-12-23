@@ -53,7 +53,7 @@ pub(crate) fn forget_window<R: Runtime>(app: &AppHandle<R>, window_label: &str) 
     let removed = app.state::<BrowserRegistry>().remove_window(window_label);
     lend::announce_ends(app);
     for tab_id in &removed {
-        passkey_host::end_tab(app, tab_id);
+        passkey_host::new_document(app, tab_id);
     }
     forget_passkey_watches(&removed);
 }
@@ -71,6 +71,7 @@ pub(crate) fn passkey_desk_of<R: Runtime>(app: &AppHandle<R>) -> Option<passkey_
                 .get_window(label)
                 .is_some_and(|window| window.is_focused().unwrap_or(false))
         }),
+        pace: passkey_desk::Pace::real(),
     }))
 }
 
