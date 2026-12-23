@@ -7,7 +7,7 @@ const FIXED: RowFix = { kind: 'fixed', sha: '90b1d57', commit: '90b1d57f1c4e', i
 const FAILED: RowFix = { kind: 'failed', sentence: 'The agent ended without a result' };
 
 describe('commentRowResultOf', () => {
-  it('offers Review and Apply on a fix that waits for you', () => {
+  it('says Fix ready on a fix that waits for you', () => {
     expect(
       commentRowResultOf({
         state: 'ready',
@@ -16,22 +16,22 @@ describe('commentRowResultOf', () => {
         isStopped: false,
         isPushing: false,
       }),
-    ).toEqual({ state: 'fixReady', detail: 'Fixed in 90b1d57', action: 'reviewApply' });
+    ).toEqual({ kind: 'fixReady', state: 'fixReady', detail: 'Fixed in 90b1d57' });
   });
 
-  it('says Applied, not pushed with Open in Changes once you applied it', () => {
+  it('says Applied, not pushed once you applied it', () => {
     expect(
       commentRowResultOf({
         state: 'accepted',
-        resolveWord: 'ready',
+        resolveWord: 'applied',
         fix: { ...FIXED, isReview: false },
         isStopped: false,
         isPushing: false,
       }),
     ).toEqual({
+      kind: 'applied',
       state: 'appliedNotPushed',
       detail: 'Fixed in 90b1d57, the next push sends it',
-      action: 'openChanges',
     });
   });
 
@@ -39,7 +39,7 @@ describe('commentRowResultOf', () => {
     expect(
       commentRowResultOf({
         state: 'accepted',
-        resolveWord: 'ready',
+        resolveWord: 'applied',
         fix: FIXED,
         isStopped: false,
         isPushing: true,
@@ -47,7 +47,7 @@ describe('commentRowResultOf', () => {
     ).toBeNull();
   });
 
-  it('says Failed or Stopped with the reason and Retry', () => {
+  it('says Failed or Stopped with the reason', () => {
     expect(
       commentRowResultOf({
         state: 'failed',
@@ -56,7 +56,7 @@ describe('commentRowResultOf', () => {
         isStopped: false,
         isPushing: false,
       }),
-    ).toEqual({ state: 'failed', detail: FAILED.sentence, action: 'retry' });
+    ).toEqual({ kind: 'failed', state: 'failed', detail: FAILED.sentence });
     expect(
       commentRowResultOf({
         state: 'failed',
@@ -65,10 +65,10 @@ describe('commentRowResultOf', () => {
         isStopped: true,
         isPushing: false,
       }),
-    ).toEqual({ state: 'stopped', detail: 'You stopped it', action: 'retry' });
+    ).toEqual({ kind: 'failed', state: 'stopped', detail: 'You stopped it' });
   });
 
-  it('says nothing for a reply with no commit, a changed comment or a pushed fix', () => {
+  it('says nothing for a proposal with no commit, a changed comment or a pushed fix', () => {
     expect(
       commentRowResultOf({
         state: 'ready',
@@ -94,6 +94,57 @@ describe('commentRowResultOf', () => {
         fix: FIXED,
         isStopped: false,
         isPushing: false,
+      }),
+    ).toBeNull();
+  });
+
+  it('says Answered for an answer with no change', () => {
+    expect(
+      commentRowResultOf({
+        state: 'ready',
+        resolveWord: 'answered',
+        fix: null,
+        isStopped: false,
+        isPushing: false,
+        outcome: 'answer',
+      }),
+    ).toEqual({ kind: 'answered', state: 'answered', detail: null });
+  });
+
+  it('keeps Answered and Applied on a closed note, so the answer and the change open again', () => {
+    expect(
+      commentRowResultOf({
+        state: 'pushed',
+        resolveWord: 'done',
+        fix: null,
+        isStopped: false,
+        isPushing: false,
+        outcome: 'answer',
+        isNote: true,
+      }),
+    ).toEqual({ kind: 'answered', state: 'answered', detail: null });
+    expect(
+      commentRowResultOf({
+        state: 'pushed',
+        resolveWord: 'done',
+        fix: { ...FIXED, isReview: false, isInWorkingTree: true },
+        isStopped: false,
+        isPushing: false,
+        outcome: 'fix',
+        isNote: true,
+      }),
+    ).toEqual({ kind: 'applied', state: 'applied', detail: null });
+  });
+
+  it('says nothing on a host comment that was resolved with a reply', () => {
+    expect(
+      commentRowResultOf({
+        state: 'resolved',
+        resolveWord: 'done',
+        fix: null,
+        isStopped: false,
+        isPushing: false,
+        outcome: 'answer',
       }),
     ).toBeNull();
   });

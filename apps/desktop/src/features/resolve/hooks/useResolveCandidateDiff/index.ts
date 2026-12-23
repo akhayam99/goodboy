@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { parseUnifiedDiff } from '@goodboy/core/github';
-import { formatError } from '@goodboy/ui';
 import type { FileDiff, ResolveCandidate } from '@goodboy/types';
 import { orderLikeTree } from '../../../diff/lib/changeTree';
 import { worktreeDiffRange } from '../../../worktree/worktree';
@@ -14,19 +13,22 @@ type Params = {
   readonly row?: ResolveQueueRow;
 };
 
-type Result = {
+export type ResolveCandidateDiff = {
   readonly files: ReadonlyArray<FileDiff>;
   readonly isLoading: boolean;
-  readonly error: string | null;
+  readonly isUnreadable: boolean;
+  readonly retry: () => void;
   readonly isOffTarget: boolean;
 };
 
 const NO_FILES: ReadonlyArray<FileDiff> = [];
 
-export const useResolveCandidateDiff = ({ candidate, row }: Params): Result => {
+export const useResolveCandidateDiff = ({ candidate, row }: Params): ResolveCandidateDiff => {
   const [files, setFiles] = useState<ReadonlyArray<FileDiff>>(NO_FILES);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [isUnreadable, setIsUnreadable] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((count) => count + 1), []);
   const worktreePath = candidate?.worktreePath ?? null;
   const baseSha = candidate?.baseSha ?? null;
   const headSha = candidate === null ? null : candidateHeadSha({ candidate });
@@ -35,12 +37,12 @@ export const useResolveCandidateDiff = ({ candidate, row }: Params): Result => {
     if (worktreePath === null || baseSha === null || headSha === null) {
       setFiles(NO_FILES);
       setIsLoading(false);
-      setError(null);
+      setIsUnreadable(false);
       return;
     }
     let isCancelled = false;
     setIsLoading(true);
-    setError(null);
+    setIsUnreadable(false);
     worktreeDiffRange({ worktreePath, base: baseSha, head: headSha })
       .then((raw) => {
         if (isCancelled) {
@@ -53,14 +55,15 @@ export const useResolveCandidateDiff = ({ candidate, row }: Params): Result => {
         if (isCancelled) {
           return;
         }
+        console.warn("[resolve] the change of a fix couldn't be read", caught);
         setFiles(NO_FILES);
-        setError(formatError(caught));
+        setIsUnreadable(true);
         setIsLoading(false);
       });
     return () => {
       isCancelled = true;
     };
-  }, [baseSha, headSha, worktreePath]);
+  }, [attempt, baseSha, headSha, worktreePath]);
 
   const location = row === undefined ? null : threadLocationOf({ row });
   const isOffTarget = isOffTargetFix({
@@ -68,5 +71,5 @@ export const useResolveCandidateDiff = ({ candidate, row }: Params): Result => {
     path: location?.path ?? null,
     line: location?.line ?? null,
   });
-  return { files, isLoading, error, isOffTarget };
+  return { files, isLoading, isUnreadable, retry, isOffTarget };
 };

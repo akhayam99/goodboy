@@ -1,4 +1,4 @@
-import { OctagonX, RefreshCw, RotateCcw } from '@goodboy/ui/icons';
+import { OctagonX, RotateCcw } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { ITEM_WORK_WORDS } from '../../live-state/itemWork/itemWorkWords';
 import type { FixRunActionTarget, ObjectKindDefinition } from '../types';
@@ -12,7 +12,6 @@ export type FixRunFacts = {
   readonly stop: FixRunStop | null;
   readonly transcriptNote: string | null;
   readonly onOpenTranscript: (() => void) | null;
-  readonly onRetryWithHint: (() => void) | null;
   readonly startOverNote: string | null;
   readonly onStartOver: (() => void) | null;
 };
@@ -21,14 +20,6 @@ export const FIX_RUN_KIND: ObjectKindDefinition<FixRunActionTarget, FixRunFacts>
   noun: 'fix',
   facts: ({ target }) => target.facts,
   actions: [
-    {
-      id: 'fixRun.retryWithHint',
-      label: ITEM_WORK_WORDS.verb.retryWithHint,
-      icon: RefreshCw,
-      group: 'act',
-      when: ({ facts }) => facts.onRetryWithHint !== null,
-      run: ({ facts }) => facts.onRetryWithHint?.(),
-    },
     {
       id: 'fixRun.startOver',
       label: ITEM_WORK_WORDS.verb.startOver,

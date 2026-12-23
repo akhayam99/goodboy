@@ -234,6 +234,7 @@ pub fn run() {
                 calendar::alerts_commands::on_main_page_load(webview.app_handle());
             }
         })
+        .on_permission_request(|webview, kind| browser::capture_answer_of(webview.label(), kind))
         .on_window_event(|window, event| {
             use tauri::Manager;
             window

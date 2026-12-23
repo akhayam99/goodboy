@@ -5,9 +5,9 @@ import { launchKeyOf } from '../../../../../store/slices/resolve/resolveLaunch';
 import type { ResolveCandidateWithItems } from '../../../../../store/slices/resolve/state';
 import { usePendingAction } from '../../../../../shared/hooks/usePendingAction';
 import { threadMountIdOf } from '../../../../../store/slices/review-source/threadMountIdOf';
-import { requestReview } from '../../../../review/reviewRequest';
 import { commentRowResultOf, type CommentRowResult } from '../../../commentRowResultOf';
 import { draftRoutingOf } from '../../../draftRouting';
+import { commentOutcomeOfRow } from '../../../reviewCommentState';
 import { causeOfAttempt } from '../../../failureSentence';
 import { launchChoiceOf } from '../../../launchChoice';
 import { selectResolveCandidate } from '../../../selectResolveCandidate';
@@ -30,10 +30,11 @@ export type CommentRow = {
   readonly retry: () => void;
   readonly apply: () => void;
   readonly discard: () => void;
-  readonly retryWithHint: () => void;
 };
 
 const NO_CANDIDATES: ReadonlyArray<ResolveCandidateWithItems> = [];
+
+const COMMENT_ROW_SCOPE = 'comment-row';
 
 const COMMENT_ROW_FAILURE = {
   fix: "Couldn't start the fix",
@@ -45,7 +46,7 @@ const COMMENT_ROW_FAILURE = {
 
 export const useCommentRow = ({ sessionId, entry }: Params): CommentRow => {
   const { threadId } = entry;
-  const pending = usePendingAction({ sessionId });
+  const pending = usePendingAction({ sessionId, scope: COMMENT_ROW_SCOPE });
   const announceStart = useFixStartedToast();
   const candidates = useAppStore((s) => s.sessionResolveCandidates[sessionId] ?? NO_CANDIDATES);
   const itemId = entry.row.item.id;
@@ -75,6 +76,8 @@ export const useCommentRow = ({ sessionId, entry }: Params): CommentRow => {
     isPushing: entry.row.thread.stage === 'publishing',
     isNotApplied: notApplied !== undefined,
     isChangedByYou: notApplied?.notAppliedWhy === 'changed',
+    outcome: commentOutcomeOfRow({ row: entry.row }),
+    isNote: entry.row.thread.originKind === 'diff_comment',
   });
   const fix = (): void =>
     void pending.run({
@@ -141,12 +144,6 @@ export const useCommentRow = ({ sessionId, entry }: Params): CommentRow => {
       task: () => useAppStore.getState().discardProposedFix({ sessionId, threadId, worktreePath }),
     });
   };
-  const retryWithHint = (): void =>
-    requestReview({
-      getState: useAppStore.getState,
-      sessionId,
-      request: { kind: 'compose', threadId, mode: 'redraft' },
-    });
   return {
     result,
     candidate,
@@ -157,6 +154,5 @@ export const useCommentRow = ({ sessionId, entry }: Params): CommentRow => {
     retry,
     apply,
     discard,
-    retryWithHint,
   };
 };

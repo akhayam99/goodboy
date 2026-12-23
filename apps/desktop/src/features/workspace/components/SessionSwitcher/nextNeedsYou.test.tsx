@@ -14,7 +14,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { aWorkflowRun } from '@goodboy/types/testing';
-import type { SessionId, WorkflowRunId } from '@goodboy/types';
+import { brandId, type SessionId, type WorkflowRunId, type WorkspaceId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -152,6 +152,21 @@ describe('the next session that needs you', () => {
       sessionId: idOf(waitedLong),
       isOnlyOne: true,
     });
+  });
+
+  it('never points at a session of another workspace', () => {
+    const elsewhere = {
+      ...waitedLong,
+      workspaceId: brandId<WorkspaceId>({ value: 'workspace-cascadia' }),
+    };
+    seedColumn({
+      store: useAppStore,
+      sessions: [quiet, elsewhere],
+      currentSessionId: idOf(quiet),
+      questions: [elsewhere],
+    });
+
+    expect(nextNeedsYou({ state: useAppStore.getState() })).toBeNull();
   });
 });
 

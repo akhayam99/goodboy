@@ -1,5 +1,5 @@
 import { useAppStore } from '../../../store/store';
-import { sessionById } from '../../../store/slices/sessions/sessionIndex';
+import { loadSessionById } from '../../../store/slices/sessions/loadSessionById';
 import { discardUncreatedSession } from '../../../store/slices/sessions/discardUncreatedSession';
 import { applyStartEdits } from '../../session/startRun/applyStartEdits';
 import { guidanceToSendOf } from '../../session/startRun/guidanceToSendOf';
@@ -25,11 +25,15 @@ export const startPortsOf = ({ resolveTask }: Params): StartPorts => ({
   resolveTask,
   launch: async ({ sessionId, mode, startKind, preset, ask, limit, level }) => {
     await applyStartEdits({ sessionId, mode });
-    const state = useAppStore.getState();
-    const session = sessionById(state.sessions, sessionId);
-    if (session === undefined) {
+    const session = await loadSessionById({
+      set: useAppStore.setState,
+      get: useAppStore.getState,
+      sessionId,
+    });
+    if (session === null) {
       throw new Error('The session is no longer here');
     }
+    const state = useAppStore.getState();
     const shape = SHAPE_OF[startKind];
     await startRoutedRun({
       sessionId,

@@ -6,6 +6,7 @@ import type { AppState } from '../../types';
 import { sumSessionCost } from './sumSessionCost';
 import { executedAgentRouting, type ExecutedAgentRouting } from '../turn/executedAgentRouting';
 import type { SessionLoadingFlags } from './state';
+import { onScreenSessionsOf } from '../../../shared/utils/onScreenSessionsOf';
 import { selectSessionById } from './selectSessionById';
 
 const EMPTY_TELEMETRY: ReadonlyArray<TelemetryRecord> = [];
@@ -123,7 +124,7 @@ export const useIsSessionCollectionLoaded = ({
 }: UseSessionCollectionParams): boolean =>
   useAppStore((state) => isSessionCollectionLoaded({ state, sessionId, collection }));
 
-const selectSessions = (state: AppState): ReadonlyArray<Session> => state.sessions;
+const selectSessions = (state: AppState): ReadonlyArray<Session> => onScreenSessionsOf({ state });
 
 const selectCurrentSession = (state: AppState): Session | null =>
   selectSessionById(state, state.currentSessionId);

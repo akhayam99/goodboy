@@ -24,7 +24,7 @@ export const OutcomeFailed = ({ sessionId, entry, sentence, routing, onStarted }
   const mode = entry.row.attempt?.launchChoice?.mode ?? 'apply';
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <p className="text-meta text-danger">{sentence}</p>
+      <p className="text-meta text-muted-foreground">{sentence}</p>
       <div className="flex items-center gap-2">
         <Button
           size="sm"

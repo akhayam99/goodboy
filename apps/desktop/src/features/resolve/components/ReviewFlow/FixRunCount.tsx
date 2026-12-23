@@ -54,7 +54,6 @@ export const FixRunCount = ({ sessionId, run, lane }: Props) => {
       },
       transcriptNote: null,
       onOpenTranscript: null,
-      onRetryWithHint: null,
       startOverNote: null,
       onStartOver: null,
     },

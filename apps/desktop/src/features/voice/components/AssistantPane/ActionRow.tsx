@@ -6,6 +6,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { actionViewOf } from '../../actionViewOf';
 import { canRepeatTurnOf } from '../../canRepeatTurnOf';
+import { canRetryStepOf } from '../../canRetryStepOf';
 import { CONFIRM_EXPIRED } from '../../confirmExpired';
 import { doneTextOf } from '../../doneTextOf';
 import { useStepAsk } from '../../hooks/useStepAsk';
@@ -82,7 +83,9 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
   ) : null;
   const isExpired = (live?.reason ?? stored?.reason) === CONFIRM_EXPIRED;
   const retry =
-    canRetry && (view.status === 'failed' || isExpired) ? (
+    canRetry &&
+    (view.status === 'failed' || isExpired) &&
+    canRetryStepOf({ reason: view.reason }) ? (
       <Button
         variant="quiet"
         size="sm"

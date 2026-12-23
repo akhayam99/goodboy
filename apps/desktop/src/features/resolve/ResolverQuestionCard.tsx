@@ -9,6 +9,7 @@ import { AnswerOptionRow } from '../../shared/components/AnswerOptionRow';
 import { landingLiveKey } from '../chat/reveal/landingLiveKey';
 import { useFreshLanding } from '../chat/reveal/useFreshLanding';
 import type { ResolveQueueRow } from './buildResolveQueueRows';
+import { OUTCOME_ACTION } from './commentOutcomeCopy';
 import { useThreadQuestion } from './hooks/useThreadQuestion';
 import { FIX_RUN_QUESTION_COPY } from './reviewFlowCopy';
 
@@ -37,6 +38,7 @@ export const ResolverQuestionCard = ({ sessionId, row }: Props) => {
     liveKey: landingLiveKey({ scope: 'resolve-thread', id: threadId }),
     text: question ?? '',
   });
+  const fieldLabel = options.length > 0 ? FIX_RUN_QUESTION_COPY.other : OUTCOME_ACTION.answerField;
   const selected = picked ?? recommended;
   const typed = free.trim();
   const answer = typed !== '' ? typed : (selected ?? '');
@@ -100,8 +102,8 @@ export const ResolverQuestionCard = ({ sessionId, row }: Props) => {
       )}
       <Input
         value={free}
-        placeholder={FIX_RUN_QUESTION_COPY.other}
-        aria-label={FIX_RUN_QUESTION_COPY.other}
+        placeholder={fieldLabel}
+        aria-label={fieldLabel}
         onChange={(event) => setFree(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {

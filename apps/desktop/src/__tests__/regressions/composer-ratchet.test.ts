@@ -26,7 +26,7 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/context/components/QuestionsTab/DelegateAnswerRow/index.tsx': ['document'],
   'features/chat/components/ChatView/AnswerDifferently.tsx': ['message'],
   'features/resolve/components/FixCommentsDrawer/OutcomeQuestion.tsx': ['document'],
-  'features/resolve/components/FixCommentsDrawer/OutcomeReply.tsx': ['document'],
+  'features/resolve/components/CommentResult/ReplyDraftField.tsx': ['document'],
   'features/workflows/components/WorkflowStudio/WorkflowEditor/GoalField.tsx': ['document'],
   'features/workflows/components/WorkflowStudio/WorkflowEditor/GuideTextField.tsx': ['document'],
   'features/workflows/components/WorkflowRulesPanel/RulesGuidanceBand.tsx': ['document'],

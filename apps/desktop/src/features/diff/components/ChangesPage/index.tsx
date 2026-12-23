@@ -7,10 +7,11 @@ import { DiffViewSelector } from '../DiffViewSelector';
 import { useDiffKeys } from '../../hooks/useDiffKeys';
 import { useDiffFileActions } from '../../hooks/useDiffFileActions';
 import { useFilesReading } from '../../hooks/useFilesReading';
+import { useResultJump } from '../../hooks/useResultJump';
 import { useReviewState } from '../../hooks/useReviewState';
 import type { SessionDiff } from '../../hooks/useSessionDiff';
 import { useTreeFocus } from '../../hooks/useTreeFocus';
-import { nextUnviewedPath } from '../../lib/fileOrder';
+import { useNextUnviewed } from '../../hooks/useNextUnviewed';
 import { viewedCountOf } from '../../lib/viewedCountOf';
 import { TreeLoading } from '../ChangeTree/TreeLoading';
 import { FileReader } from '../FileReader';
@@ -28,6 +29,7 @@ import { ChangesPlainBody } from './ChangesPlainBody';
 import { ChangesRail } from './ChangesRail';
 import { ChangesScopePill } from './ChangesScopePill';
 import { ReviewProgress } from './ReviewProgress';
+import { ResultsButton } from './ResultsButton';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -61,6 +63,7 @@ export const ChangesPage = ({
   railSlot = null,
 }: Props) => {
   const review = useReviewState({ sessionId, worktreePath, diff });
+  const jump = useResultJump({ review, diff });
   const baseBranch = useAppStore((s) =>
     selectMountBaseBranch({ state: s, sessionId, path: worktreePath }),
   );
@@ -117,17 +120,7 @@ export const ChangesPage = ({
     [review.allFiles, review.viewed.stateOf],
   );
 
-  const nextUnviewed = useCallback(() => {
-    const target = nextUnviewedPath({
-      files: review.tree.files,
-      from: review.activePath,
-      stateOf: review.viewed.stateOf,
-      wrap: true,
-    });
-    if (target !== null) {
-      pickFile(target);
-    }
-  }, [pickFile, review.activePath, review.tree.files, review.viewed.stateOf]);
+  const nextUnviewed = useNextUnviewed({ review, pickFile });
 
   const selector = (
     <>
@@ -145,6 +138,7 @@ export const ChangesPage = ({
   );
   const end = (
     <>
+      {jump.label === '' ? null : <ResultsButton label={jump.label} onNext={jump.next} />}
       {hasTree ? (
         <ReviewProgress viewedCount={viewedCount} total={filesTotal} onNext={nextUnviewed} />
       ) : null}
@@ -180,7 +174,7 @@ export const ChangesPage = ({
     />
   );
 
-  const isDiffShown = hasTree && !isFilteredOut;
+  const isDiffShown = (hasTree && !isFilteredOut) || jump.hasGoneThreads;
   const detail = (
     <ChangesDetail
       isFramed={isFramed}
@@ -204,12 +198,13 @@ export const ChangesPage = ({
           files={review.tree.files}
           bodies={diff.bodies}
           loadFileSides={loadFileSides}
-          comments={review.comments}
+          comments={jump.comments}
           viewed={review.viewed}
           fileActions={fileActions}
-          focusPath={diff.focusPath}
-          focusThreadId={diff.focusThreadId}
-          onFocusHandled={diff.clearFocus}
+          focusPath={jump.focusPath}
+          focusThreadId={jump.focusThreadId}
+          focusLine={jump.focusLine}
+          onFocusHandled={jump.clearFocus}
           registerScroller={review.registerScroller}
           registerFileFocus={review.registerFileFocus}
           onActivePathChange={review.setActivePath}

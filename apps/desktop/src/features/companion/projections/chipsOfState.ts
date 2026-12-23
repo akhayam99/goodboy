@@ -4,6 +4,7 @@ import { PROVIDER_IDS, type ProviderId } from '@goodboy/types';
 import { spendFigures } from '../../budget/spendFigures';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import { spendSources } from '../../../shared/utils/spendSources';
+import { onScreenSessionsOf } from '../../../shared/utils/onScreenSessionsOf';
 import type { AppState } from '../../../store/types';
 import type { LimitChip, NeedsYouChips } from '../contract/projections';
 
@@ -39,7 +40,7 @@ export const chipsOfState = ({ state, now }: Params): NeedsYouChips => {
       ? []
       : state.dormantSpend.entries;
   const records = spendSources({
-    sessions: state.sessions,
+    sessions: onScreenSessionsOf({ state }),
     telemetryMap: state.sessionTelemetry,
     dormant,
   }).flatMap((source) => source.records);

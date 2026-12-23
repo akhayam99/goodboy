@@ -8,12 +8,13 @@ import {
   type ReactNode,
   type RefCallback,
 } from 'react';
-import { Button, cn, EmptyState, ScrollFade, appScrollIntoView } from '@goodboy/ui';
+import { Button, cn, EmptyState, ScrollFade } from '@goodboy/ui';
 import type { DiffLayoutMode } from '../../hooks/useDiffLayoutMode/diffLayoutMode';
 import type { DiffCommentAnchor, DiffCommentSide, FileDiff } from '@goodboy/types';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { useFileSides, type FileSidesLoader } from '../../hooks/useFileSides';
 import { useDiffTokens } from '../../hooks/useDiffTokens';
+import { useRevealInFile } from '../../hooks/useRevealInFile';
 import { bodyEstimatePx } from '../../lib/bodyEstimatePx';
 import { isGeneratedPath } from '../../lib/fileStatus';
 import { lineText } from '../../lib/lineText';
@@ -25,7 +26,7 @@ import { scrollWidthScope } from '../../lib/scrollWidthScope';
 import { DiffRows, type LineSelection, type LineSpot } from './DiffRows';
 import { FileHeader } from './FileHeader';
 import type { Composer, Drag, DiffBodyState, DiffBodyTarget } from './types';
-import type { DiffComments, DiffFileActions, DiffThread, DiffViewed } from './types';
+import type { DiffComments, DiffFileActions, DiffReveal, DiffThread, DiffViewed } from './types';
 
 const INITIAL_VISIBLE_LINES = 1000;
 const VISIBLE_LINES_STEP = 2000;
@@ -46,8 +47,9 @@ type Props = {
   readonly onRetryBody: ((target: DiffBodyTarget) => void) | null;
   readonly isReadOnly: boolean;
   readonly isWhole: boolean;
-  readonly focusThreadId: string | null;
-  readonly onThreadFocused: () => void;
+  readonly reveal: DiffReveal | null;
+  readonly onRevealPlaced: () => void;
+  readonly onRevealed: () => void;
 };
 
 const rangeLabel = (anchor: DiffCommentAnchor): string =>
@@ -71,8 +73,9 @@ const DiffFileView = ({
   onRetryBody,
   isReadOnly,
   isWhole,
-  focusThreadId,
-  onThreadFocused,
+  reveal,
+  onRevealPlaced,
+  onRevealed,
 }: Props) => {
   const isBodyLoaded = bodyState === 'loaded';
   const context = useFileSides({ file, load: isBodyLoaded ? loadFileSides : null });
@@ -128,31 +131,13 @@ const DiffFileView = ({
     setComposer(null);
     focusIn('[data-file-comment-trigger]');
   };
-  useEffect(() => {
-    if (focusThreadId === null) {
-      return;
-    }
-    setCollapsed(false);
-    let attempts = 0;
-    let frame = 0;
-    const reveal = () => {
-      const target = sectionRef.current?.querySelector<HTMLElement>(
-        `[data-thread-id="${CSS.escape(focusThreadId)}"]`,
-      );
-      if (target === null || target === undefined) {
-        attempts += 1;
-        if (attempts < 20) {
-          frame = requestAnimationFrame(reveal);
-        }
-        return;
-      }
-      appScrollIntoView({ element: target, block: 'center' });
-      target.focus({ preventScroll: true });
-      onThreadFocused();
-    };
-    frame = requestAnimationFrame(reveal);
-    return () => cancelAnimationFrame(frame);
-  }, [focusThreadId, onThreadFocused]);
+  useRevealInFile({
+    sectionRef,
+    reveal,
+    onOpen: () => setCollapsed(false),
+    onPlaced: onRevealPlaced,
+    onDone: onRevealed,
+  });
   const [visibleLines, setVisibleLines] = useState(INITIAL_VISIBLE_LINES);
   const dragRef = useRef<Drag | null>(null);
   dragRef.current = drag;
@@ -166,7 +151,7 @@ const DiffFileView = ({
   const canComment = comments !== null && !isReadOnly;
   const { onLines, onFile, outdated, commentedSpots, openCount } = useFileThreads({
     threads,
-    hunks: file.hunks,
+    hunks: tokenHunks,
     isBodyLoaded,
   });
 

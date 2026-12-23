@@ -2,6 +2,7 @@ import { SEEN_CHANGED } from '../../../features/commands/map/seenChanged';
 import type { PlanStep } from '../../../features/commands/plan';
 import type { ResolvedArgs } from '../../../features/commands/resolvedArgs';
 import { riskOf } from '../../../features/commands/riskOf';
+import { settledCommandOf } from '../../../features/commands/settledCommandOf';
 import type { StepOutcome } from '../../../features/commands/stepOutcome';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import { voiceWorkspaceOf } from '../../../features/voice/voiceWorkspaceOf';
@@ -382,11 +383,22 @@ const runStep = async ({ set, get, planId, index, run }: StepParams): Promise<St
   if (typeof resolved === 'string') {
     return resolved;
   }
-  const gated = gateStep({ ...base, args: resolved });
+  const moved = settledCommandOf({
+    command,
+    args: resolved,
+    commands: run.ports.commands,
+    state: get(),
+  });
+  if (moved.command !== command) {
+    const patch = { commandId: moved.command.id, resolved: moved.args };
+    patchStep({ set, planId, index, patch });
+  }
+  const settled = { ...base, ...moved };
+  const gated = gateStep(settled);
   if (gated !== null) {
     return gated;
   }
-  return executeStep({ ...base, args: resolved });
+  return executeStep(settled);
 };
 
 type FailureParams = {

@@ -62,9 +62,9 @@ const mount = async ({ phase }: { readonly phase: CommentsTriagePhase }): Promis
 const drawer = (): HTMLElement => screen.getByRole('region', { name: 'Fix comments' });
 
 const firstApply = (): HTMLElement => {
-  const [first] = within(drawer()).getAllByRole('button', { name: 'Apply fix' });
+  const [first] = within(drawer()).getAllByRole('button', { name: 'Apply' });
   if (first === undefined) {
-    throw new Error('No Apply fix button');
+    throw new Error('No Apply button');
   }
   return first;
 };
@@ -90,7 +90,7 @@ describe('the triage outcomes in the Fix comments drawer', () => {
     await mount({ phase: 'mixed' });
 
     const view = within(drawer());
-    expect(view.getAllByRole('button', { name: 'Apply fix' })).toHaveLength(2);
+    expect(view.getAllByRole('button', { name: 'Apply' })).toHaveLength(2);
     expect(view.getAllByRole('button', { name: 'Discard' })).toHaveLength(2);
     expect(view.getByRole('button', { name: 'Answer' })).toBeDefined();
     expect(view.getByRole('button', { name: 'Ask on GitHub' })).toBeDefined();

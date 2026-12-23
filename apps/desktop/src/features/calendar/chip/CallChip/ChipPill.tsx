@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, cn, FLOATING_SURFACE, IconButton, StatusDot } from '@goodboy/ui';
-import { Pause, Play, Square, X } from '@goodboy/ui/icons';
+import { Microphone, MicrophoneSlash, Pause, Play, Square, X } from '@goodboy/ui/icons';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { recordingClockMsOf } from '../../../meeting-recorder/recordingClockMsOf';
 import { START_TRANSCRIBING_COPY } from '../../../meetings/copy/startTranscribingCopy';
@@ -39,7 +39,7 @@ const COPY = actionButtonLookOf({
 const PILL = cn(FLOATING_SURFACE, 'flex h-9 w-max items-center gap-tight rounded-full pr-1 pl-3');
 
 export const ChipPill = ({ face, now, canClose, onAct, onClose }: Props) => {
-  const { meetingKey, clock, message } = face;
+  const { meetingKey, clock, message, mic } = face;
   const [isStopAsked, setIsStopAsked] = useState(false);
   const { state: copyState, copy } = useCopyMessage({ resetKey: meetingKey });
   const recorder = ({ op }: OpParams): void =>
@@ -121,6 +121,17 @@ export const ChipPill = ({ face, now, canClose, onAct, onClose }: Props) => {
         </>
       ) : null}
       <div className="flex items-center">
+        {mic === null ? null : (
+          <IconButton
+            icon={mic.isMuted ? MicrophoneSlash : Microphone}
+            label={mic.isMuted ? TRANSCRIBE_CHIP_COPY.unmuteLabel : TRANSCRIBE_CHIP_COPY.muteLabel}
+            size="sm"
+            isTooltipSuppressed
+            disabled={mic.isDisabled}
+            className={mic.isMuted ? 'bg-subtle text-faint-foreground' : undefined}
+            onClick={() => recorder({ op: mic.isMuted ? 'resume-me' : 'pause-me' })}
+          />
+        )}
         {face.control === 'pause' ? (
           <IconButton
             icon={Pause}

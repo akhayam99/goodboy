@@ -11,6 +11,7 @@ pub(crate) mod lend_read;
 mod lifecycle;
 mod load;
 pub(crate) mod local;
+mod media;
 mod page_keys;
 pub(crate) mod page_read;
 #[cfg(any(target_os = "macos", test))]
@@ -30,6 +31,7 @@ use tauri::{AppHandle, Manager, Runtime};
 
 pub(crate) use favicon::BrowserFavicons;
 pub(crate) use lifecycle::start as start_lifecycle;
+pub(crate) use media::answer_of as capture_answer_of;
 pub(crate) use page_keys::start as start_page_keys;
 pub(crate) use page_keys::PageKeys;
 pub(crate) use profile::BrowserProfiles;

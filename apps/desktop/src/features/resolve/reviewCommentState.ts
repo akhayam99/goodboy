@@ -4,6 +4,7 @@ import type { ResolveQueueRow } from './buildResolveQueueRows';
 import {
   projectResolveComment,
   type ResolveCommentFacts,
+  type ResolveCommentOutcome,
   type ResolveCommentRun,
   type ResolveCommentProjection,
 } from './commentProjection';
@@ -78,6 +79,20 @@ const isWaitingForSlot = ({ row }: { readonly row: ResolveQueueRow }): boolean =
 export const isResolveOnly = ({ row }: { readonly row: ResolveQueueRow }): boolean =>
   (row.thread.replyDraft ?? '').trim() === '' && row.proposalKind !== 'fix';
 
+type RowParams = {
+  readonly row: ResolveQueueRow;
+};
+
+export const commentOutcomeOfRow = ({ row }: RowParams): ResolveCommentOutcome | null => {
+  if (row.proposalKind === 'fix' || row.thread.disposition === 'fix') {
+    return 'fix';
+  }
+  if (row.thread.originKind === 'diff_comment' && row.thread.stage === 'proposed') {
+    return 'answer';
+  }
+  return row.proposalKind === 'reply_only' ? 'answer' : null;
+};
+
 type ProjectionExtras = {
   readonly isHeld?: boolean;
   readonly gitChip?: RemoteView | null;
@@ -110,6 +125,8 @@ const resolveFactsOfRow = ({
   hasFailedChecks,
   run,
   isSourceChanged,
+  outcome: commentOutcomeOfRow({ row }),
+  isNote: row.thread.originKind === 'diff_comment',
 });
 
 export const projectReviewComment = ({

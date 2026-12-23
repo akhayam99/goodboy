@@ -6,12 +6,15 @@ import { HANGING_INDENT, LINE_FILL, SIGN_TEXT } from './lib/lineTone';
 
 type Props = {
   readonly file: FileDiff;
+  readonly isInitiallyCollapsed?: boolean;
 };
+
+const BINARY_LINE = 'Binary file';
 
 const SIGN = { add: '+', del: '-', context: ' ' } as const;
 
-export const FileChangeCard = ({ file }: Props) => {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+export const FileChangeCard = ({ file, isInitiallyCollapsed = false }: Props) => {
+  const [isCollapsed, setIsCollapsed] = useState(isInitiallyCollapsed);
   return (
     <section
       aria-label={file.path}
@@ -30,6 +33,9 @@ export const FileChangeCard = ({ file }: Props) => {
         onCommentOnFile={null}
         isCompact
       />
+      {!isCollapsed && file.binary ? (
+        <p className="px-3 py-2 text-meta text-muted-foreground">{BINARY_LINE}</p>
+      ) : null}
       {isCollapsed
         ? null
         : file.hunks.map((hunk) => (

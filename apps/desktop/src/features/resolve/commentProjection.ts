@@ -9,6 +9,8 @@ export type ResolveWord =
   | 'working'
   | 'question'
   | 'to_review'
+  | 'answered'
+  | 'applied'
   | 'push_failed'
   | 'couldnt_fix'
   | 'ready'
@@ -27,6 +29,8 @@ export const RESOLVE_WORD_LABEL: Readonly<Record<ResolveWord, string>> = {
   working: 'Fixing',
   question: 'Question',
   to_review: NAMES.fixReady,
+  answered: 'Answered',
+  applied: 'Applied',
   push_failed: 'Push failed',
   couldnt_fix: 'Failed',
   ready: 'Fixed',
@@ -39,9 +43,9 @@ export const RESOLVE_WORD_LABEL: Readonly<Record<ResolveWord, string>> = {
 
 export const RESOLVE_VOCAB = {
   applyFix: NAMES.applyFix,
-  applied: 'Applied',
+  applied: RESOLVE_WORD_LABEL.applied,
+  answered: RESOLVE_WORD_LABEL.answered,
   replied: 'Replied',
-  wontFix: "Won't fix",
 } as const;
 
 type CountParams = {
@@ -72,6 +76,8 @@ export const RESOLVE_GROUP_OF_WORD: Readonly<Record<ResolveWord, ResolveGroup>> 
   working: 'working',
   question: 'needs_you',
   to_review: 'needs_you',
+  answered: 'needs_you',
+  applied: 'done',
   push_failed: 'needs_you',
   couldnt_fix: 'needs_you',
   ready: 'done',
@@ -86,15 +92,17 @@ export const RESOLVE_WORD_RANK: Readonly<Record<ResolveWord, number>> = {
   question: 0,
   push_failed: 1,
   to_review: 2,
-  run_finished: 3,
-  couldnt_fix: 4,
-  working: 5,
-  in_run: 6,
-  ready: 7,
-  open: 8,
-  replied: 9,
-  done: 10,
-  left_open: 11,
+  answered: 3,
+  run_finished: 4,
+  couldnt_fix: 5,
+  working: 6,
+  in_run: 7,
+  applied: 8,
+  ready: 9,
+  open: 10,
+  replied: 11,
+  done: 12,
+  left_open: 13,
 };
 
 const SUB_LABEL: Readonly<Record<Exclude<ResolveSub, 'resolved_remote'>, string>> = {
@@ -112,29 +120,45 @@ const RESOLVE_WORD_OF_STATE: Readonly<Record<ReviewCommentState, ResolveWord>> =
   edited: 'to_review',
   outdated: 'to_review',
   failed: 'couldnt_fix',
-  accepted: 'ready',
+  accepted: 'applied',
   replied: 'ready',
   skipped: 'left_open',
   pushed: 'replied',
   resolved: 'done',
 };
 
+export type ResolveCommentOutcome = 'fix' | 'answer';
+
+type WordParams = {
+  readonly state: ReviewCommentState;
+  readonly isPushFailure?: boolean;
+  readonly outcome?: ResolveCommentOutcome | null;
+  readonly isNote?: boolean;
+};
+
+const PROPOSED_STATES: ReadonlySet<ReviewCommentState> = new Set(['ready', 'edited', 'outdated']);
+const CLOSED_STATES: ReadonlySet<ReviewCommentState> = new Set(['pushed', 'resolved']);
+
 export const resolveWordOfState = ({
   state,
   isPushFailure = false,
-}: {
-  readonly state: ReviewCommentState;
-  readonly isPushFailure?: boolean;
-}): ResolveWord =>
-  state === 'failed' && isPushFailure ? 'push_failed' : RESOLVE_WORD_OF_STATE[state];
+  outcome = null,
+  isNote = false,
+}: WordParams): ResolveWord => {
+  if (state === 'failed' && isPushFailure) {
+    return 'push_failed';
+  }
+  if (outcome === 'answer' && PROPOSED_STATES.has(state)) {
+    return 'answered';
+  }
+  if (isNote && CLOSED_STATES.has(state)) {
+    return 'done';
+  }
+  return RESOLVE_WORD_OF_STATE[state];
+};
 
-export const resolveLabelOfState = ({
-  state,
-  isPushFailure = false,
-}: {
-  readonly state: ReviewCommentState;
-  readonly isPushFailure?: boolean;
-}): string => RESOLVE_WORD_LABEL[resolveWordOfState({ state, isPushFailure })];
+export const resolveLabelOfState = ({ state, isPushFailure = false }: WordParams): string =>
+  RESOLVE_WORD_LABEL[resolveWordOfState({ state, isPushFailure })];
 
 const CHECKS_FAILED_LABEL = 'Checks failed';
 
@@ -165,6 +189,8 @@ export type ResolveCommentFacts = {
   readonly hasFailedChecks: boolean;
   readonly run?: ResolveCommentRun | null;
   readonly isSourceChanged?: boolean;
+  readonly outcome?: ResolveCommentOutcome | null;
+  readonly isNote?: boolean;
 };
 
 type FactsParams = {
@@ -227,11 +253,16 @@ const labelOf = ({
   word,
   sub,
   sourceLabel,
+  closedOutcome,
 }: {
   readonly word: ResolveWord;
   readonly sub: ResolveSub | null;
   readonly sourceLabel: string;
+  readonly closedOutcome: ResolveCommentOutcome | null;
 }): string => {
+  if (closedOutcome !== null) {
+    return closedOutcome === 'fix' ? RESOLVE_WORD_LABEL.applied : RESOLVE_WORD_LABEL.answered;
+  }
   if (sub === null) {
     return RESOLVE_WORD_LABEL[word];
   }
@@ -263,20 +294,28 @@ const runWordOf = ({ word, run }: RunWordParams): ResolveWord => {
 
 export const projectResolveComment = (facts: ResolveCommentFacts): ResolveCommentProjection => {
   const run = facts.run ?? null;
-  const ownWord = resolveWordOfState({ state: facts.state, isPushFailure: facts.isPushFailure });
+  const ownWord = resolveWordOfState({
+    state: facts.state,
+    isPushFailure: facts.isPushFailure,
+    outcome: facts.outcome ?? null,
+    isNote: facts.isNote === true,
+  });
+  const isClosedNote = facts.isNote === true && CLOSED_STATES.has(facts.state);
+  const closedOutcome = isClosedNote ? (facts.outcome ?? null) : null;
   const word = runWordOf({ word: ownWord, run });
-  const sub = word === ownWord ? subOf({ facts }) : null;
+  const sub = word === ownWord && !isClosedNote ? subOf({ facts }) : null;
   const isChanged = facts.state === 'outdated';
   const sentence =
     word === 'couldnt_fix' ? failureSentence({ cause: causeOfFacts({ facts }) }) : null;
-  const hasFailedChecks = facts.hasFailedChecks && (word === 'to_review' || word === 'ready');
+  const hasFailedChecks =
+    facts.hasFailedChecks && (word === 'to_review' || word === 'ready' || word === 'applied');
   return {
     word,
     sub,
     label:
       word === 'in_run' && run !== null
         ? `${RESOLVE_WORD_LABEL.in_run} · ${facts.isSourceChanged === true ? RUN_CHANGED_WORD : run.stateWord}`
-        : labelOf({ word, sub, sourceLabel: facts.sourceLabel }),
+        : labelOf({ word, sub, sourceLabel: facts.sourceLabel, closedOutcome }),
     sentence,
     gitChip: facts.gitChip,
     hasFailedChecks,

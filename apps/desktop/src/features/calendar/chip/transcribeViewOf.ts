@@ -90,6 +90,7 @@ export const transcribeViewOf = ({
         runningSince: snapshot.state === 'recording' ? receivedAt : null,
         callEnd: phase === 'writing' ? null : callEnd,
         pauseCause: snapshot.pauseCause,
+        isMicPaused: snapshot.isMicPaused,
         reason: phase === 'failed' ? (snapshot.failure?.message ?? null) : null,
         pane: paneOf({ snapshot, phase }),
         noticeText,

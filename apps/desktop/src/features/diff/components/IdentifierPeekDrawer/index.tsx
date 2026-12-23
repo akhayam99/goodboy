@@ -51,7 +51,12 @@ export const IdentifierPeekDrawer = ({
     () => worktreeDiff({ worktreePath, baseBranch }),
     [baseBranch, worktreePath],
   );
-  const diff = useSessionDiff({ sessionId: null, worktreePath: null, loader });
+  const diff = useSessionDiff({
+    sessionId: null,
+    worktreePath: null,
+    loader,
+    watchPath: worktreePath,
+  });
   const changedPaths = useMemo(
     () => (diff.loading ? NO_PATHS : new Set(diff.files.map((file) => file.path))),
     [diff.files, diff.loading],

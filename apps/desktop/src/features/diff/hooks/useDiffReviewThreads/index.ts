@@ -129,6 +129,8 @@ export const useDiffReviewThreads = ({ sessionId, mountId }: Params): DiffReview
           isResolved: status.isDone,
           isOutdated: head.outdated === true,
           ...(row !== null && { fixTarget: { sessionId, threadId: head.threadId } }),
+          hasResult: status.hasResult,
+          waiting: status.waiting,
           replies: thread.replies.map((reply) => ({
             id: reply.id,
             author: reply.author,
@@ -137,7 +139,6 @@ export const useDiffReviewThreads = ({ sessionId, mountId }: Params): DiffReview
           canReply: capabilities.canReply,
           canResolve: head.canResolve ?? capabilities.canResolve,
           canEdit: false,
-          canClose: false,
           canReopen: false,
           canDelete: false,
         },

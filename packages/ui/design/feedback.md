@@ -195,8 +195,8 @@ the place of its work from the click to the result.
   under the item, not in a drawer: Review fix shows a check's proposal with
   Apply fix and Dismiss below its row, and the drawer keeps the full detail.
   Failing checks do this (`checkRowResultOf`, `CheckProposalInline`),
-  and so do review comments (`commentRowResultOf`, `CommentFixReview`:
-  Review shows the diff with Apply, Retry with a hint and Discard). Retry
+  and so do review comments (`commentRowResultOf`, `CommentResult`:
+  Review shows the answer and the change with Apply, Reply and Discard). Retry
   starts a new attempt; the row reads the newest one, and while it starts the
   line reads Starting with the Retry busy. A finished batch adds no group or
   banner: each row keeps its result and the header only counts them.

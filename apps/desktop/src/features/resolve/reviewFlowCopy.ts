@@ -16,8 +16,9 @@ export const REVIEW_FLOW_LABEL = {
   saveReply: 'Save reply',
   cancel: 'Cancel',
   noChangeCaptured: 'The agent changed no code for this comment.',
-  tooLarge: 'The change is too large to show here.',
   offTarget: "This change doesn't touch the commented code.",
+  changeUnreadable: "This change can't be shown right now.",
+  retryChange: 'Retry',
 } as const;
 
 export const sourceChangeLine = ({
@@ -144,11 +145,6 @@ export const REPLY_NOTE_COPY = {
   postNow: NAMES.publishReply,
   retry: 'Retry',
 } as const;
-
-export const sharedFixLine = ({ count }: { readonly count: number }): string =>
-  count === 1
-    ? 'The same fix answers one more comment, accepted with this one:'
-    : `The same fix answers ${count} more comments, accepted with this one:`;
 
 export const FIX_RUN_QUESTION_COPY = {
   title: 'Question from the fix run',

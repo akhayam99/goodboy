@@ -1,4 +1,4 @@
-import type { SessionId, VoiceHistorySource } from '@goodboy/types';
+import type { SessionId, VoiceHistorySource, WorkspaceId } from '@goodboy/types';
 import type { TerminalTabId } from '../../shared/types/terminal';
 import type { CommandId } from './commandId';
 import type { RawArgs } from './rawArgs';
@@ -34,6 +34,7 @@ export type PendingStep = PendingConfirm | PendingClarify;
 export type ScreenContext = {
   readonly sessionId: SessionId | null;
   readonly terminalTabId?: TerminalTabId | null;
+  readonly workspaceId?: WorkspaceId | null;
 };
 
 export type StepCondition = {

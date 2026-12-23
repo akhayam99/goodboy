@@ -1,10 +1,12 @@
 import type { AppStore } from '../../store/store';
+import { issueStartStep } from './issueStartStep';
 import type { PlanInputStep } from './plan';
 import type { RawArg } from './rawArgs';
 
 type Params = {
   readonly step: PlanInputStep;
   readonly state: AppStore;
+  readonly text?: string;
 };
 
 type Twin = {
@@ -88,7 +90,8 @@ const isMove = ({ twin, spoken, state }: MoveParams): boolean => {
   return isNamedObject({ spoken }) && !isLinked({ spoken, state });
 };
 
-export const retargetIssueStep = ({ step, state }: Params): PlanInputStep => {
+export const retargetIssueStep = ({ step: said, state, text }: Params): PlanInputStep => {
+  const step = issueStartStep({ step: said, ...(text === undefined ? {} : { text }) });
   const twin = TWINS.find((candidate) => candidate.from === step.commandId);
   if (twin === undefined) {
     return step;

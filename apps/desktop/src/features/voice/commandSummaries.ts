@@ -19,7 +19,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'session.create':
     'Create an empty session on a project with an optional goal, without starting any agent.',
   'session.start':
-    'Create a session on a project and launch the Lead on the goal, which spends money.',
+    'Create a session and launch the Lead on a goal in words, which spends money. The project is optional.',
   'session.open':
     'Open a session by its name: open the webhook session. Never an issue key such as NW-42.',
   'session.rename': 'Change the title of a session.',
@@ -271,7 +271,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'suggestion.talkWithAuto':
     'Talk the suggested next step through with the Lead before running it.',
   'projectAsk.discard': 'Say no to the Lead asking to add a project, and start nothing.',
-  'record.launch': 'Start a new session to work on an issue or task by key or title.',
+  'record.launch':
+    'Start a new session for an issue or task by key or title: a session for NW-42. No project needed.',
   'chat.send': 'Send a message in a chat, a new one unless a chat is named.',
   'browser.open':
     'Open a web address such as localhost:3000/settings in the in-app browser, not a bare port.',

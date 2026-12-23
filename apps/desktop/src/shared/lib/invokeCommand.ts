@@ -2,6 +2,8 @@ import { invoke, type InvokeArgs, type InvokeOptions } from '@tauri-apps/api/cor
 import { formatError } from '@goodboy/ui';
 import type { HostFailure } from './hostFailure';
 import { hostFailureOf } from './hostFailureOf';
+import { raiseWorktreeFilesChanged } from './worktreeFiles/raiseWorktreeFilesChanged';
+import { worktreeWritePathsOf } from './worktreeFiles/worktreeWritePathsOf';
 
 const UNKNOWN_KIND = 'unknown';
 
@@ -55,5 +57,7 @@ export const invokeCommand = async <T>(command: string, ...rest: Rest): Promise<
     return await invoke<T>(command, ...rest);
   } catch (rejection: unknown) {
     throw toCommandError(rejection);
+  } finally {
+    raiseWorktreeFilesChanged({ worktreePaths: worktreeWritePathsOf({ command, args: rest[0] }) });
   }
 };

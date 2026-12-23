@@ -53,10 +53,17 @@ const useCenterNote = (isEnabled: boolean): void => {
 type Props = {
   readonly handlers?: FakeHandlers;
   readonly centerNote?: boolean;
+  readonly holdMs?: number;
 };
 
-export const DiffStage = ({ handlers = DEFAULT_HANDLERS, centerNote = true }: Props) => {
-  useFakeTauri({ handlers, holdMs: 1500 });
+const DEFAULT_HOLD_MS = 1500;
+
+export const DiffStage = ({
+  handlers = DEFAULT_HANDLERS,
+  centerNote = true,
+  holdMs = DEFAULT_HOLD_MS,
+}: Props) => {
+  useFakeTauri({ handlers, holdMs });
   useCenterNote(centerNote);
   return <BranchPage session={CTX_SESSION} workingDir={CTX_PAYMENTS_WORKTREE} />;
 };

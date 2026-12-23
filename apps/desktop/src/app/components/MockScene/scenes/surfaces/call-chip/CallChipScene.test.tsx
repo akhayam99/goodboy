@@ -19,6 +19,7 @@ const ROWS = [
   'message',
   'transcribing',
   'stop',
+  'muted',
   'paused',
   'left',
   'unheard',
@@ -27,7 +28,14 @@ const ROWS = [
   'next-meeting',
 ] as const;
 
-const PILLS: ReadonlyArray<string> = ['waiting', 'message', 'transcribing', 'stop', 'paused'];
+const PILLS: ReadonlyArray<string> = [
+  'waiting',
+  'message',
+  'transcribing',
+  'stop',
+  'muted',
+  'paused',
+];
 
 const draw = (id: string): void => {
   const scene = CALL_CHIP_SCENES[id];
@@ -54,6 +62,14 @@ describe('the call chip scenes', () => {
         expect(shape()).toBe(PILLS.includes(row) ? 'pill' : 'card');
         cleanup();
       }
+    }
+  });
+
+  it('draws the muted pill with Unmute mic in both themes', () => {
+    for (const id of ['call-chip-muted', 'call-chip-muted-light']) {
+      draw(id);
+      screen.getByRole('button', { name: 'Unmute mic' });
+      cleanup();
     }
   });
 

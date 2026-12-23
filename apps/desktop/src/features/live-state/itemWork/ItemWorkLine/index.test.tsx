@@ -63,6 +63,8 @@ const STATES: ReadonlyArray<ItemWorkState> = [
   'inRun',
   'causeFound',
   'fixReady',
+  'answered',
+  'applied',
   'question',
   'fixedNotPushed',
   'appliedNotPushed',

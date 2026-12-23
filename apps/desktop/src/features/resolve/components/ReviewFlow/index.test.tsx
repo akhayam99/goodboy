@@ -200,7 +200,9 @@ describe('Review as one flow', () => {
 
     const leftOpen = within(list()).getByRole('region', { name: 'Left open on GitHub' });
     expect(within(leftOpen).getAllByRole('listitem').length).toBeGreaterThan(0);
-    expect(list().querySelectorAll('[aria-expanded]:not([aria-haspopup])')).toHaveLength(0);
+    expect(
+      list().querySelectorAll('[aria-expanded]:not([aria-haspopup]):not([data-row-work] *)'),
+    ).toHaveLength(0);
 
     showResolved();
     expect(within(list()).getByRole('region', { name: 'Done' })).toBeDefined();
