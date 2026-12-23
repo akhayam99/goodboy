@@ -50,7 +50,7 @@ While a call is transcribed, Goodboy shows a pill with the time, pause and stop 
 - Fixed the reason of a failed step being cut off in the chat. <!-- gb area=app pr=2923 -->
 - Fixed calls in Dia and Safari that Goodboy never noticed. <!-- gb area=app pr=2924 -->
 - Fixed meeting reports that failed with the suggested model. <!-- gb area=app pr=2924 -->
-- Fixed "start a session for ACME-12" asking for a project it didn't need, with a Retry that could never work. <!-- gb area=sessions pr=PRNUM -->
+- Fixed "start a session for ACME-12" asking for a project it didn't need, with a Retry that could never work. <!-- gb area=sessions pr=2925 -->
 
 ## Goodboy v0.66.1
 
