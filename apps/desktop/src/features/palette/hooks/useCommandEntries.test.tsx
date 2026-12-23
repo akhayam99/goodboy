@@ -332,7 +332,7 @@ describe('the palette Go to rows', () => {
 });
 
 describe('the palette rows that name the voice', () => {
-  it('give the Voice page and the reply voice setting different labels', () => {
+  it('give the Voice destination and the reply voice setting different labels', () => {
     const { result } = renderHook(() => useCommandEntries(), { wrapper });
 
     const labels = result.current

@@ -26,6 +26,6 @@ exports[`voice tool registry > writes stable prompt lines 1`] = `
   "- ask(question: text, option1: text, option2: text, option3?: text) Ask the developer one short question with two or three choices, and wait for the pick.",
   "",
   "Say tool:",
-  "- say(text: text, target?: thing object) Give the final answer in one sentence and stop. Optionally point at an object.",
+  "- say(text: text, target?: thing object, target2?: thing object, target3?: thing object, target4?: thing object, target5?: thing object) Give the final answer in one sentence and stop. Optionally point at up to five objects; they show as rows under the sentence.",
 ]
 `;

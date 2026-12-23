@@ -176,6 +176,8 @@ const storyInvokeHandlers = {
   session_budget_get: null,
   patch_workspace_overrides: null,
   boot_breadcrumb: null,
+  voice_window_release: null,
+  voice_listen_wait: null,
   repo_trust_inspect: { repoKey: '', state: 'none', files: [], digest: null },
   repo_trust_apply: null,
   process_launch_stamp: 0,

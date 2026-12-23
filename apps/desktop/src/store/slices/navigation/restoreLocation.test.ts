@@ -110,6 +110,24 @@ describe('the rest of a reload', () => {
     },
   );
 
+  it('turns a saved Voice page into the Goodboy chat, wide, over the page it was left from', async () => {
+    const store = restoreTestStore();
+    const saved = parseLocation({
+      value: {
+        workspaceId: WS,
+        place: { at: 'board' },
+        studio: { kind: 'voice' },
+        focus: EMPTY_FOCUS,
+      },
+    });
+
+    await store.getState().restoreLocation({ location: saved! });
+
+    expect(store.getState().appStudio).toBeNull();
+    expect(store.getState().drawer?.kind).toBe('assistant');
+    expect(store.getState().maximizedDock).toBe('assistant');
+  });
+
   it('opens a drawer over a studio without adding a place to go back to', () => {
     const store = restoreTestStore();
     store.getState().navigate({ to: sessionPlace({ sessionId: S1 }) });

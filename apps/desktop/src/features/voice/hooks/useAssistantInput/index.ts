@@ -1,6 +1,7 @@
 import { useCallback, useRef, type RefObject } from 'react';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
+import { stopVoiceWork } from '../../listening/stopVoiceWork';
 import { useVoicePorts } from '../useVoicePorts';
 
 export type AssistantInput = {
@@ -37,16 +38,7 @@ export const useAssistantInput = (): AssistantInput => {
     [ports],
   );
 
-  const stop = useCallback((): void => {
-    const state = useAppStore.getState();
-    if (state.voiceLoop?.status === 'working' || state.voiceLoop?.status === 'acting') {
-      void state.cancelVoiceLoop();
-      return;
-    }
-    if (state.voicePlan !== null) {
-      void state.cancelPlan({ planId: state.voicePlan.id });
-    }
-  }, []);
+  const stop = useCallback((): void => stopVoiceWork({ getState: useAppStore.getState }), []);
 
   const fill = useCallback(
     (phrase: string): void => {

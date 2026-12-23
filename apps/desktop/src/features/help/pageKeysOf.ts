@@ -25,7 +25,6 @@ const scopesOf = ({ place }: Params): ReadonlyArray<ShortcutScope> => {
       return ['calendarPage'];
     case null:
       return ['composer', 'codeSession'];
-    case 'voice':
     case 'inbox':
     case 'workspacePage':
     case 'connections':

@@ -3,8 +3,10 @@ import { useEscapeLayer } from '@goodboy/ui';
 import { AgentComposer } from '../../../../shared/components/AgentComposer';
 import { useToastLift } from '../../../../shared/components/Toast';
 import { shortcutKeysOf } from '../../../../shared/keyboard/shortcutKeysOf';
+import { useAppStore } from '../../../../store';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
-import { HoldTalkButton } from './HoldTalkButton';
+import { boxPlaceholderOf } from '../../listening/boxPlaceholderOf';
+import { ListenButton } from '../ListenButton';
 import { ModelChip } from './ModelChip';
 
 type Props = {
@@ -19,10 +21,16 @@ export const AssistantComposer = ({ text, isRunning, onTextChange, onSend, onSto
   const fieldRef = useRef<HTMLDivElement | null>(null);
   useToastLift({ ref: fieldRef });
   useEscapeLayer(() => onTextChange(''), text !== '');
+  const listeningPlaceholder = useAppStore((state) =>
+    boxPlaceholderOf({ listening: state.voiceListening }),
+  );
   return (
     <AgentComposer
       label={`Talk to ${ASSISTANT_NAME}`}
-      placeholder={`Tell or ask ${ASSISTANT_NAME}. Hold ${shortcutKeysOf({ id: 'voice.talk' }).join(' ')} to talk.`}
+      placeholder={
+        listeningPlaceholder ??
+        `Tell or ask ${ASSISTANT_NAME}. Tap ${shortcutKeysOf({ id: 'voice.talk' }).join(' ')} to talk.`
+      }
       text={text}
       onTextChange={onTextChange}
       attach="none"
@@ -30,7 +38,7 @@ export const AssistantComposer = ({ text, isRunning, onTextChange, onSend, onSto
       maxRows={6}
       fieldRef={fieldRef}
       testId="assistant-composer"
-      footerStart={<HoldTalkButton />}
+      footerStart={<ListenButton place="composer" />}
       model={<ModelChip />}
       stream={{ isStreaming: isRunning, isStopping: false, onStop }}
       onSend={({ text: sent }) => onSend(sent)}

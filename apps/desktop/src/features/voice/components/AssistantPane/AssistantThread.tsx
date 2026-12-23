@@ -2,9 +2,12 @@ import { useMemo, useRef } from 'react';
 import { useAskFollow } from '../../../../shared/hooks/useAskFollow';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
+import { spokenLengthOf } from '../../listening/spokenLengthOf';
+import { useSpokenIds } from '../../hooks/useSpokenIds';
 import { useVoiceTurnIds } from '../../hooks/useVoiceTurnIds';
 import { AssistantTurn } from './AssistantTurn';
 import { LiveTurn } from './LiveTurn';
+import { SpokenTurn } from './SpokenTurn';
 
 type Props = {
   readonly ports: VoicePorts;
@@ -13,6 +16,8 @@ type Props = {
 export const AssistantThread = ({ ports }: Props) => {
   const newestFirst = useVoiceTurnIds();
   const ids = useMemo(() => [...newestFirst].reverse(), [newestFirst]);
+  const spokenIds = useSpokenIds();
+  const spokenLength = useAppStore((state) => spokenLengthOf({ spoken: state.voiceSpoken }));
   const endRef = useRef<HTMLDivElement | null>(null);
   const lastId = ids[ids.length - 1];
   const contentLength = useAppStore((state) => {
@@ -29,8 +34,8 @@ export const AssistantThread = ({ ports }: Props) => {
   useAskFollow({
     endRef,
     isActive: true,
-    contentLength,
-    turnCount: ids.length + (isLive ? 1 : 0),
+    contentLength: contentLength + spokenLength,
+    turnCount: ids.length + (isLive ? 1 : 0) + spokenIds.length,
   });
   return (
     <>
@@ -39,6 +44,9 @@ export const AssistantThread = ({ ports }: Props) => {
           <AssistantTurn key={id} id={id} previousId={ids[index - 1] ?? null} ports={ports} />
         ))}
         {isLive ? <LiveTurn /> : null}
+        {spokenIds.map((id) => (
+          <SpokenTurn key={id} id={id} />
+        ))}
       </ol>
       <div ref={endRef} />
     </>

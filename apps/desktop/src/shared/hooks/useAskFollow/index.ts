@@ -14,6 +14,22 @@ type ScrollParams = {
 
 const PIN_SLACK_PX = 48;
 
+type ScrollerParams = {
+  readonly from: HTMLElement | null;
+};
+
+const scrollerOf = ({ from }: ScrollerParams): HTMLElement | null => {
+  let node = from?.parentElement ?? null;
+  while (node !== null) {
+    const overflow = getComputedStyle(node).overflowY;
+    if (overflow === 'auto' || overflow === 'scroll') {
+      return node;
+    }
+    node = node.parentElement;
+  }
+  return null;
+};
+
 export const useAskFollow = ({ endRef, isActive, contentLength, turnCount }: Params): void => {
   const isPinnedRef = useRef(true);
   const lastTopRef = useRef(0);
@@ -34,6 +50,26 @@ export const useAskFollow = ({ endRef, isActive, contentLength, turnCount }: Par
     };
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     return () => document.removeEventListener('scroll', onScroll, { capture: true });
+  }, [endRef, isActive]);
+
+  useEffect(() => {
+    const end = endRef.current;
+    if (!isActive || end === null || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const watcher = new ResizeObserver(() => {
+      if (isPinnedRef.current) {
+        appScrollIntoView({ element: end, block: 'end' });
+      }
+    });
+    const scroller = scrollerOf({ from: end });
+    if (scroller !== null) {
+      watcher.observe(scroller);
+    }
+    if (end.parentElement !== null) {
+      watcher.observe(end.parentElement);
+    }
+    return () => watcher.disconnect();
   }, [endRef, isActive]);
 
   useEffect(() => {

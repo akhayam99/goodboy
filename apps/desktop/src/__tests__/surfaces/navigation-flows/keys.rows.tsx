@@ -1697,6 +1697,9 @@ export const keysBridge = (command: string, args?: BridgeArgs): Promise<unknown>
   if (command === 'worktree_diff') {
     return Promise.resolve(KEYS_DIFF);
   }
+  if (command === 'voice_window_release') {
+    return Promise.resolve(null);
+  }
   if (command === 'db_select' && QUEUE_SELECT.test(args?.sql ?? '')) {
     const sessionId = useAppStore.getState().currentSessionId;
     return Promise.resolve(sessionId === null ? [] : queueRows(sessionId));

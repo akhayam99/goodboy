@@ -1,4 +1,5 @@
-import { confirmVerbsOf } from './confirmVerbsOf';
+import { holdsConfirmVerb } from './holdsConfirmVerb';
+import { isStrictConfirm } from './isStrictConfirm';
 import type { Plan } from './plan';
 import { wordsOf } from './resolve/wordsOf';
 import type { VoiceControl } from './voiceControl';
@@ -14,7 +15,11 @@ export const verbConfirmOf = ({ text, plan }: Params): VoiceControl | null => {
     return null;
   }
   const said = wordsOf({ text }).join(' ');
-  return said !== '' && confirmVerbsOf({ verb: pending.verb }).includes(said)
+  if (said === '') {
+    return null;
+  }
+  const answer = { text, verb: pending.verb };
+  return holdsConfirmVerb(answer) && isStrictConfirm(answer)
     ? { kind: 'confirm', index: null }
     : null;
 };

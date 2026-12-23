@@ -13,6 +13,7 @@ vi.mock('../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
 
 import { Fragment, createRef } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { holdClock } from '../../test/holdClock';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { CommandCenter } from '../../app/components/AppTopBar/CommandCenter';
 import { PaletteInputRow } from '../palette/components/PaletteOverlay/PaletteInputRow';
@@ -146,6 +147,7 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
+  holdClock.start();
   await resetStoryStore();
   await openStorySqlite();
   draft = '';
@@ -300,6 +302,7 @@ const press = (): void => {
 
 const release = (): void => {
   act(() => {
+    holdClock.pass({ ms: 1000 });
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
   });
 };
@@ -452,7 +455,6 @@ describe('dictating into a focused field', () => {
     expect(pill.textContent).not.toContain('adesso');
     expect(draft).not.toContain('adesso');
     expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
-    expect(store.getState().voicePeekId).toBeNull();
   });
 
   it('removes only the text of this hold on Esc and drops the late answer', async () => {
@@ -507,7 +509,9 @@ describe('dictating into a focused field', () => {
     expect(draft).toContain(OUTRO);
   });
 
-  it('puts the old text back and shows the error when the final transcript fails', async () => {
+  it('puts the old text back and reports the error without opening the chat', async () => {
+    const reportError = vi.fn(async () => undefined);
+    store.setState({ reportError });
     const element = mountField({ kind: 'ask' });
     placeCaret({ element, value: `${INTRO}${OUTRO}`, at: INTRO.length });
     await startHold();
@@ -517,10 +521,15 @@ describe('dictating into a focused field', () => {
 
     expect(draft).toBe(`${INTRO}${OUTRO}`);
     expect(store.getState().voiceDictation).toBeNull();
-    expect(store.getState().voiceHeard?.error).toBe('The mic stopped');
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Couldn't dictate", error: 'The mic stopped' }),
+    );
+    expect(store.getState().drawer).toBeNull();
   });
 
   it('writes nothing into another box when the session changes during the hold', async () => {
+    const reportError = vi.fn(async () => undefined);
+    store.setState({ reportError });
     const element = mountField({ kind: 'message' });
     placeCaret({ element, value: INTRO, at: INTRO.length });
     await startHold();
@@ -537,7 +546,10 @@ describe('dictating into a focused field', () => {
     expect(draft).toBe(written);
     expect(sent).toEqual([]);
     expect(store.getState().voiceDictation).toBeNull();
-    expect(store.getState().voiceHeard?.error).toBe(DICTATION_CLOSED_ERROR);
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Couldn't dictate", error: DICTATION_CLOSED_ERROR }),
+    );
+    expect(store.getState().drawer).toBeNull();
   });
 
   it('marks the focused field as listening only while the hold runs', async () => {

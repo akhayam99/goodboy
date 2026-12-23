@@ -31,7 +31,7 @@ export type VoiceTurnAnswer =
       readonly question: string;
       readonly options: ReadonlyArray<string>;
     }
-  | { readonly kind: 'say'; readonly text: string; readonly target: string | null }
+  | { readonly kind: 'say'; readonly text: string; readonly targets: ReadonlyArray<string> }
   | { readonly kind: 'clarify'; readonly question: string }
   | { readonly kind: 'notUnderstood' };
 

@@ -227,6 +227,14 @@ describe('layouts saved by the previous build', () => {
     },
   );
 
+  it('folds a saved Voice page to the Goodboy chat, wide', async () => {
+    const state = await restoredFrom({ entry: PREVIOUS_BUILD_BLOBS.voiceStudio });
+
+    expect(state.appStudio).toBeNull();
+    expect(state.drawer?.kind).toBe('assistant');
+    expect(state.maximizedDock).toBe('assistant');
+  });
+
   it.each(PREVIOUS_BUILD_BLOBS.drawers)(
     'loads the $name and restores the drawer',
     async (entry) => {

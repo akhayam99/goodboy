@@ -3,6 +3,7 @@ import { voiceCaptureCancel } from './commands/voiceCaptureCancel';
 import { voiceCaptureStart } from './commands/voiceCaptureStart';
 import { voiceCaptureStop } from './commands/voiceCaptureStop';
 import type { VoiceLanguage, VoiceLanguageHints } from './voiceTypes';
+import { windowVoiceRelease } from './windowVoiceRelease';
 
 export type FaultParams = {
   readonly error: CommandError;
@@ -38,6 +39,7 @@ export type TalkHold = {
   readonly press: () => void;
   readonly release: () => void;
   readonly abort: () => void;
+  readonly whenIdle: () => Promise<void>;
 };
 
 export const talkHoldOf = ({
@@ -48,6 +50,7 @@ export const talkHoldOf = ({
   onFault,
 }: Params): TalkHold => {
   let live: Hold | null = null;
+  let work: Promise<void> = Promise.resolve();
 
   const fail = ({ rejection }: FailParams): void => onFault({ error: toCommandError(rejection) });
 
@@ -65,6 +68,7 @@ export const talkHoldOf = ({
 
   const open = async ({ hold }: HoldParams): Promise<void> => {
     try {
+      await windowVoiceRelease.whenDone();
       const { captureId } = await voiceCaptureStart({
         windowLabel,
         language: getLanguage(),
@@ -73,7 +77,7 @@ export const talkHoldOf = ({
       });
       hold.captureId = captureId;
       if (hold.isReleased || hold.isAborted) {
-        void finish({ hold, captureId });
+        await finish({ hold, captureId });
       }
     } catch (rejection: unknown) {
       if (live === hold) {
@@ -85,12 +89,13 @@ export const talkHoldOf = ({
 
   return {
     press: () => {
-      if (live !== null) {
+      if (live !== null && !live.isAborted) {
         return;
       }
       const hold: Hold = { captureId: null, isReleased: false, isAborted: false };
+      const isAfterAbort = live !== null;
       live = hold;
-      void open({ hold });
+      work = isAfterAbort ? work.then(() => open({ hold })) : open({ hold });
     },
     release: () => {
       if (live === null) {
@@ -99,7 +104,7 @@ export const talkHoldOf = ({
       const hold = live;
       hold.isReleased = true;
       if (hold.captureId !== null) {
-        void finish({ hold, captureId: hold.captureId });
+        work = finish({ hold, captureId: hold.captureId });
       }
     },
     abort: () => {
@@ -109,8 +114,9 @@ export const talkHoldOf = ({
       const hold = live;
       hold.isAborted = true;
       if (hold.captureId !== null) {
-        void finish({ hold, captureId: hold.captureId });
+        work = finish({ hold, captureId: hold.captureId });
       }
     },
+    whenIdle: () => work,
   };
 };

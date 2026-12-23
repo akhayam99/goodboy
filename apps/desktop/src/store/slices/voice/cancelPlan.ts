@@ -21,7 +21,13 @@ export const cancelPlan =
     latest.cancel({ key: PLAN_KEY });
     const steps = plan.steps.map((step) =>
       step.status === 'waiting' || step.status === 'needs'
-        ? { ...step, status: 'skipped' as const, pending: null, reason }
+        ? {
+            ...step,
+            status: 'skipped' as const,
+            pending: null,
+            reason,
+            ...(step.pending?.kind === 'confirm' ? { askedText: step.pending.text } : {}),
+          }
         : step,
     );
     const cancelled = { ...plan, steps, status: 'cancelled' as const };

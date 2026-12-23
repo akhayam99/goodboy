@@ -3,6 +3,12 @@ import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../store/sto
 import { voiceCaptureCancel } from './voiceCaptureCancel';
 import { voiceCaptureStart } from './voiceCaptureStart';
 import { voiceCaptureStop } from './voiceCaptureStop';
+import { voiceListenPause } from './voiceListenPause';
+import { voiceListenResume } from './voiceListenResume';
+import { voiceListenStart } from './voiceListenStart';
+import { voiceListenStop } from './voiceListenStop';
+import { voiceListenWait } from './voiceListenWait';
+import { voiceWindowRelease } from './voiceWindowRelease';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
@@ -14,6 +20,10 @@ beforeEach(() => {
     voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
     voice_capture_stop: () => null,
     voice_capture_cancel: () => null,
+    voice_listen_start: () => ({ listenId: 'voice-listen-1' }),
+    voice_listen_pause: () => null,
+    voice_listen_resume: () => null,
+    voice_listen_stop: () => null,
   });
 });
 
@@ -67,5 +77,71 @@ describe('voice command wrappers', () => {
     ).rejects.toMatchObject({
       kind: 'denied',
     });
+  });
+
+  it('listen start names its window and language and returns the listen id', async () => {
+    const started = await voiceListenStart({
+      windowLabel: 'win-2',
+      language: 'auto',
+      vocabulary: ['ledger-core'],
+      offered: ['it', 'en'],
+      settled: 'it',
+    });
+
+    expect(started).toEqual({ listenId: 'voice-listen-1' });
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_listen_start', {
+      windowLabel: 'win-2',
+      language: 'auto',
+      vocabulary: ['ledger-core'],
+      offered: ['it', 'en'],
+      settled: 'it',
+    });
+  });
+
+  it('pause, resume and stop name the window and the listening they act on', async () => {
+    const target = { windowLabel: 'win-2', listenId: 'voice-listen-1' };
+    await voiceListenPause(target);
+    await voiceListenResume(target);
+    await voiceListenStop(target);
+
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_listen_pause', target);
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_listen_resume', target);
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_listen_stop', target);
+  });
+
+  it('wait names the window, the listening and whether the person waits', async () => {
+    await voiceListenWait({ windowLabel: 'win-2', listenId: 'voice-listen-1', isWaiting: true });
+
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_listen_wait', {
+      windowLabel: 'win-2',
+      listenId: 'voice-listen-1',
+      isWaiting: true,
+    });
+  });
+
+  it('release names the window whose microphone it lets go', async () => {
+    await voiceWindowRelease({ windowLabel: 'win-2' });
+
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_window_release', {
+      windowLabel: 'win-2',
+    });
+  });
+
+  it('a meeting being recorded refuses the listen start with its kind', async () => {
+    stubStoryInvoke({
+      voice_listen_start: () => {
+        throw { kind: 'meeting_recording', message: 'a meeting is being recorded' };
+      },
+    });
+
+    await expect(
+      voiceListenStart({
+        windowLabel: 'main',
+        language: 'en',
+        vocabulary: [],
+        offered: ['en'],
+        settled: null,
+      }),
+    ).rejects.toMatchObject({ kind: 'meeting_recording' });
   });
 });

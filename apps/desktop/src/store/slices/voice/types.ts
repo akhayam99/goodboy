@@ -11,7 +11,7 @@ import type { VoicePorts } from '../../../features/commands/voicePorts';
 import type { VoiceTurnInput } from '../../../features/voice/thread/voiceTurnInput';
 
 export type { GetFn, SetFn } from '../../slice-types';
-import type { VoiceLanguageChoice, VoiceMic } from './state';
+import type { VoiceLanguageChoice, VoiceListenNote, VoiceMic, VoiceSpoken } from './state';
 
 export type StartPlanParams = {
   readonly utterance: string;
@@ -28,8 +28,9 @@ export type SubmitUtteranceParams = {
   readonly text: string;
   readonly language: string | null;
   readonly source: VoiceHistorySource;
-  readonly isFloating?: boolean;
   readonly isPicked?: boolean;
+  readonly isOpenMic?: boolean;
+  readonly joinsHeardId?: string;
   readonly ports: VoicePorts;
 };
 
@@ -107,11 +108,6 @@ export type DictatePartialParams = {
 
 export type ListenParams = {
   readonly captureId: string | null;
-  readonly isFloating?: boolean;
-};
-
-export type SinkPeekParams = {
-  readonly peekId: string;
 };
 
 export type SetVoiceDraftParams = {
@@ -153,6 +149,7 @@ export type UndoHistoryEntryParams = HistoryEntryActionParams & {
 export type RunControlParams = {
   readonly control: VoiceControl;
   readonly said: string;
+  readonly isOpenMic?: boolean;
   readonly ports: VoicePorts;
 };
 
@@ -169,3 +166,39 @@ export type PickTurnChoiceParams = {
 };
 
 export type ControlVerdict = 'ran' | 'none' | 'loose' | 'expired';
+
+export type ListenBeginParams = {
+  readonly token: string;
+  readonly windowLabel: string;
+};
+
+export type ListenOpenParams = {
+  readonly token: string;
+  readonly listenId: string;
+};
+
+export type ListenShowParams = {
+  readonly listenId: string;
+  readonly state: 'listening' | 'paused';
+};
+
+export type ListenAwayParams = {
+  readonly token: string;
+  readonly isAway: boolean;
+};
+
+export type ListenTellParams = {
+  readonly note: VoiceListenNote;
+};
+
+export type ListenEndParams = {
+  readonly note: VoiceListenNote | null;
+};
+
+export type SpokenHearParams = {
+  readonly spoken: VoiceSpoken;
+};
+
+export type SpokenTargetParams = {
+  readonly id: string;
+};

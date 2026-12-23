@@ -95,7 +95,7 @@ const AREAS = [
   [
     'voice',
     'Voice control',
-    ['The Voice page', 'Hold to talk', 'Dictate into a field', 'Confirm and undo'],
+    ['One chat', 'Hold to talk', 'Dictate into a field', 'Confirm and undo'],
   ],
   ['support', 'Support Goodboy', ['Report a bug']],
   [

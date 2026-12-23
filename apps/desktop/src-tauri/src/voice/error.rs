@@ -8,6 +8,10 @@ pub(crate) enum VoiceError {
     BusyInOtherWindow,
     #[error("the speech model is still downloading")]
     ModelDownloading,
+    #[error("a meeting is being recorded")]
+    MeetingRecording,
+    #[error("the microphone is held for a command")]
+    Holding,
     #[error("{0}")]
     Unavailable(String),
     #[error("this capture is not live")]
@@ -28,6 +32,8 @@ impl VoiceError {
             VoiceError::Denied => "denied",
             VoiceError::BusyInOtherWindow => "busy_in_other_window",
             VoiceError::ModelDownloading => "model_downloading",
+            VoiceError::MeetingRecording => "meeting_recording",
+            VoiceError::Holding => "holding",
             VoiceError::Unavailable(_) => "unavailable",
             VoiceError::UnknownCapture => "unknown_capture",
             VoiceError::Cancelled => "cancelled",
@@ -51,6 +57,8 @@ mod tests {
             (VoiceError::Denied, "denied"),
             (VoiceError::BusyInOtherWindow, "busy_in_other_window"),
             (VoiceError::ModelDownloading, "model_downloading"),
+            (VoiceError::MeetingRecording, "meeting_recording"),
+            (VoiceError::Holding, "holding"),
             (VoiceError::Unavailable("no".to_string()), "unavailable"),
             (VoiceError::UnknownCapture, "unknown_capture"),
             (VoiceError::Cancelled, "cancelled"),

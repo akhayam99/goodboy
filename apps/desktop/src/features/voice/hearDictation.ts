@@ -1,4 +1,5 @@
 import type { AppStore } from '../../store/store';
+import { NOTHING_CHANGED } from '../../store/slices/notifications/errorRecovery';
 import { applyDictation } from './applyDictation';
 import { cancelDictation } from './cancelDictation';
 import { DICTATION_CLOSED_ERROR } from './dictationClosedError';
@@ -18,9 +19,13 @@ type FailParams = Pick<Params, 'getState'> & {
 
 const showFailure = ({ getState, error }: FailParams): void => {
   const state = getState();
-  state.voiceListen({ captureId: null, isFloating: true });
-  state.voiceHearFailed({ error });
   state.setVoiceMic({ mic: 'ready' });
+  void state.reportError({
+    title: "Couldn't dictate",
+    error,
+    recovery: NOTHING_CHANGED,
+    coalesceKey: 'voice-dictation',
+  });
 };
 
 export const hearDictation = ({ transcript, getState }: Params): void => {

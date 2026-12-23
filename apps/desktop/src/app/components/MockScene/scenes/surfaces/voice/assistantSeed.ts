@@ -1,14 +1,35 @@
 import type { VoiceTurnItem } from '@goodboy/types';
 import type { Plan, PlanStep, StepStatus } from '../../../../../../features/commands/plan';
+import { LISTEN_NOTES } from '../../../../../../features/voice/listening/listenNotes';
 import { historyOutcomeOf } from '../../../../../../features/voice/historyOutcomeOf';
+import { voiceWorkspaceOf } from '../../../../../../features/voice/voiceWorkspaceOf';
 import { turnEntryOf } from '../../../../../../features/voice/turnEntryOf';
 import { turnsStateOf } from '../../../../../../features/voice/turnsStateOf';
 import { useAppStore } from '../../../../../../store';
 import { REPLACED_BY_NEWER } from '../../../../../../store/slices/voice/replacedByNewer';
-import type { VoiceTurnEntry } from '../../../../../../store/slices/voice/state';
+import type {
+  VoiceListenNote,
+  VoiceListening,
+  VoiceSpoken,
+  VoiceTurnEntry,
+} from '../../../../../../store/slices/voice/state';
+import { waitingAnswerOf } from './waitingAnswerOf';
 
 export type AssistantVariant =
-  'empty' | 'working' | 'confirm' | 'choice' | 'failed' | 'answer' | 'failover' | 'interrupted';
+  | 'empty'
+  | 'thinking'
+  | 'working'
+  | 'action'
+  | 'confirm'
+  | 'choice'
+  | 'failed'
+  | 'answer'
+  | 'wide'
+  | 'failover'
+  | 'interrupted'
+  | 'listening'
+  | 'listening-paused'
+  | 'listening-stopped';
 
 type VariantParams = {
   readonly variant: AssistantVariant;
@@ -21,6 +42,7 @@ type SceneStep = {
   readonly reason: string | null;
   readonly pendingText: string | null;
   readonly verb: string;
+  readonly undoId?: string;
 };
 
 type TurnParams = {
@@ -57,7 +79,7 @@ const stepOf = ({ step, index }: StepParams): PlanStep => ({
   isConfirmed: step.status !== 'needs',
   outcome: null,
   reason: step.reason,
-  undoId: null,
+  undoId: step.undoId ?? null,
   inverse: null,
   seen: null,
 });
@@ -87,7 +109,7 @@ const entryOf = ({ turn }: SceneTurnParams): VoiceTurnEntry => {
     reason: step.reason,
     touched: [],
     inverse: null,
-    undoId: null,
+    undoId: step.undoId ?? null,
   }));
   return turnEntryOf({
     id: turn.id,
@@ -99,6 +121,7 @@ const entryOf = ({ turn }: SceneTurnParams): VoiceTurnEntry => {
     steps,
     items: turn.items,
     createdAt: atOf({ minutesAgo: turn.minutesAgo }),
+    workspaceId: voiceWorkspaceOf({ state: useAppStore.getState() }),
   });
 };
 
@@ -119,31 +142,47 @@ const READS: ReadonlyArray<VoiceTurnItem> = [
   },
 ];
 
+const THINKING: TurnParams = {
+  id: 'scene-thinking',
+  said: 'se i test passano, mergia la 318 e dillo al Lead',
+  languages: ['it'],
+  status: 'running',
+  minutesAgo: 0,
+  steps: [],
+  items: [],
+};
+
 const WORKING: TurnParams = {
   id: 'scene-working',
   said: 'se i test passano, mergia la 318 e dillo al Lead',
   languages: ['it'],
   status: 'running',
   minutesAgo: 1,
+  steps: [],
+  items: READS,
+};
+
+const ACTION: TurnParams = {
+  id: 'scene-action',
+  said: 'filtra la board per payments-api',
+  languages: ['it'],
+  status: 'done',
+  minutesAgo: 1,
   steps: [
     {
-      commandId: 'pullRequest.merge',
-      text: 'Ran the tests in payments-api',
+      commandId: 'board.filter',
+      text: 'Filter board by payments-api',
       status: 'done',
       reason: null,
       pendingText: null,
-      verb: 'Merge',
-    },
-    {
-      commandId: 'agent.message',
-      text: 'Tell the Lead of payments-api that #318 is merged',
-      status: 'running',
-      reason: null,
-      pendingText: null,
-      verb: 'Send',
+      verb: 'Filter',
+      undoId: 'scene-undo',
     },
   ],
-  items: [...READS, { kind: 'action', stepIndex: 0 }, { kind: 'action', stepIndex: 1 }],
+  items: [
+    { kind: 'action', stepIndex: 0 },
+    { kind: 'end', text: 'Done.' },
+  ],
 };
 
 const CONFIRM: TurnParams = {
@@ -247,8 +286,7 @@ const ANSWER: TurnParams = {
     ...READS,
     {
       kind: 'answer',
-      markdown:
-        'Three things wait on you.\n\n| What | Where | Since |\n| --- | --- | --- |\n| Question from the Lead | payments-api | 12 min |\n| Review PR #57 | ledger-core | 1 h |\n| Push blocked | notify-relay | 3 h |',
+      markdown: waitingAnswerOf({ count: 0 }),
       refs: [],
       asOf: null,
     },
@@ -271,21 +309,61 @@ const BEFORE: Readonly<Partial<Record<AssistantVariant, TurnParams>>> = {
 
 const OPEN_FIRST: Readonly<Record<AssistantVariant, TurnParams | null>> = {
   empty: null,
+  thinking: THINKING,
   working: WORKING,
+  action: ACTION,
   confirm: CONFIRM,
   choice: CHOICE,
   failed: FAILED,
   answer: ANSWER,
+  wide: ANSWER,
   failover: ANSWER,
   interrupted: ANSWER,
+  listening: ACTION,
+  'listening-paused': ACTION,
+  'listening-stopped': ACTION,
 };
+
+const LISTEN_ID = 'scene-listen';
+
+const LISTENING: VoiceListening = {
+  token: LISTEN_ID,
+  windowLabel: 'main',
+  listenId: LISTEN_ID,
+  state: 'listening',
+  isAway: false,
+  closedPhraseIds: [],
+};
+
+const LISTENS: Readonly<Partial<Record<AssistantVariant, VoiceListening>>> = {
+  listening: LISTENING,
+  'listening-paused': { ...LISTENING, state: 'paused', isAway: true },
+};
+
+const NOTES: Readonly<Partial<Record<AssistantVariant, VoiceListenNote>>> = {
+  'listening-stopped': { text: LISTEN_NOTES.quiet, isFault: false },
+};
+
+const arrivingOf = (): VoiceSpoken => ({
+  id: `${LISTEN_ID}:1`,
+  said: 'which sessions wait',
+  pendingWords: 2,
+  language: 'en',
+  workspaceId: voiceWorkspaceOf({ state: useAppStore.getState() }),
+  isFinal: false,
+  startedAtMs: 0,
+  workingHeardId: null,
+});
 
 export const installAssistantScene = ({ variant }: VariantParams): void => {
   const turn = OPEN_FIRST[variant];
   useAppStore.setState({
     voiceMic: 'ready',
     voiceHeard: null,
-    voicePeekId: null,
+    voiceListening: LISTENS[variant] ?? null,
+    voiceListenNote: NOTES[variant] ?? null,
+    voiceSpoken: variant === 'listening' ? [arrivingOf()] : [],
+    voiceLevel: variant === 'listening' ? 0.3 : 0,
     voicePlan: turn !== null && turn.steps.length > 0 ? planOf({ turn }) : null,
     voiceAnsweredBy:
       variant === 'failover' ? { providerId: 'codex', model: 'gpt-5.6-luna', effort: 'low' } : null,
@@ -296,4 +374,7 @@ export const installAssistantScene = ({ variant }: VariantParams): void => {
     }),
   });
   useAppStore.getState().openDrawer({ kind: 'assistant', sessionId: null, payload: null });
+  if (variant === 'wide') {
+    useAppStore.getState().maximizeDock({ kind: 'assistant' });
+  }
 };

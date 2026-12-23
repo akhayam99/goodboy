@@ -173,16 +173,16 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     lead: `${placeMeaning({ id: 'voice' })} The sound never leaves your Mac and is never saved.`,
     points: [
       {
-        term: NAMES.holdToTalk,
-        desc: `Hold ${shortcutGlyphs('voice.talk')} on any page and let go to send. Search or run becomes the listening pill, and a card under it shows the steps.`,
+        term: NAMES.startListening,
+        desc: `Click the microphone or tap ${shortcutGlyphs('voice.talk')} to talk. Every phrase heard goes as text to your chosen AI provider. Esc stops it. Hold the keys for one phrase.`,
       },
       {
         term: 'Confirm and pick',
         desc: 'Enter confirms a step, Esc cancels, and 1, 2 or 3 picks a choice.',
       },
       {
-        term: 'Earlier',
-        desc: 'The Voice page lists your phrases newest first, each with Undo or Retry when it has one.',
+        term: 'The chat',
+        desc: 'Your phrases of this workspace sit in the chat, each with Undo or Retry when it has one.',
       },
     ],
     links: [],

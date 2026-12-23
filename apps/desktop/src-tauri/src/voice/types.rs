@@ -51,7 +51,63 @@ pub(crate) struct TranscriptPayload {
     pub settled: Option<String>,
     pub is_final: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub phrase: Option<PhraseInfo>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+}
+
+pub(crate) const LISTEN_QUIET_MS: i64 = 60_000;
+pub(crate) const LISTEN_WORDLESS_MS: i64 = 10_000;
+pub(crate) const LISTEN_STEP_MS: u64 = 100;
+pub(crate) const LISTEN_WAIT_CAP_MS: i64 = 300_000;
+pub(crate) const LISTEN_HOLD_SETTLE_MS: i64 = 400;
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PhraseInfo {
+    pub id: String,
+    pub started_at_ms: i64,
+    pub ended_at_ms: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct StartedListening {
+    pub listen_id: String,
+    pub is_new: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ListeningStarted {
+    pub listen_id: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum ListenState {
+    Listening,
+    Paused,
+    Stopped,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum ListenStop {
+    Quiet,
+    Stopped,
+    Blocked,
+    DeviceLost,
+    Moved,
+    Meeting,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ListenStatePayload {
+    pub listen_id: String,
+    pub state: ListenState,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<ListenStop>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]

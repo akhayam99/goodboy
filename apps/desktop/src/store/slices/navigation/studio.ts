@@ -30,7 +30,6 @@ export type StudioPlace =
       readonly row?: string | null;
       readonly flow?: SettingsFlow | null;
     }
-  | { readonly kind: 'voice' }
   | { readonly kind: 'yourList' }
   | { readonly kind: 'calendarMeeting'; readonly meetingId?: MeetingId | null };
 
@@ -68,7 +67,6 @@ export const studioKey = ({ studio }: KeyParams): string => {
     case 'changelog':
     case 'notifications':
     case 'calendar':
-    case 'voice':
     case 'yourList':
       return studio.kind;
     case 'calendarMeeting':

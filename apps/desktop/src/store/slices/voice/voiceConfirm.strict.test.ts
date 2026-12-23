@@ -135,6 +135,63 @@ describe('an irreversible step takes only a clear yes or the verb on its button'
   });
 });
 
+describe('an open microphone asks for the word of the step', () => {
+  const hearOpen = async ({ text }: SayParams) =>
+    store.getState().submitUtterance({
+      text,
+      language: null,
+      source: 'voice',
+      isOpenMic: true,
+      ports: kit.ports,
+    });
+
+  it.each(['sì', 'yes', 'conferma', 'confirm', 'sì, conferma'])(
+    '"%s" heard by the open microphone leaves the send waiting',
+    async (word) => {
+      await startSend();
+
+      const verdict = await hearOpen({ text: word });
+
+      expect(verdict).toBe('notUnderstood');
+      expect(kit.log).toEqual([]);
+      expect(planOf()?.steps[0]?.status).toBe('needs');
+      expect(store.getState().voiceConfirmWait?.refusedWord).not.toBeNull();
+    },
+  );
+
+  it.each(['send', 'invia', 'mandalo', 'sì, invia', 'yes, send'])(
+    '"%s" heard by the open microphone confirms the send',
+    async (word) => {
+      await startSend();
+
+      await hearOpen({ text: word });
+
+      expect(kit.log).toEqual([`send:${B.id}`]);
+      expect(planOf()?.status).toBe('done');
+    },
+  );
+
+  it('a bare yes heard by the open microphone confirms a step that is not irreversible', async () => {
+    await store.getState().startPlan({
+      utterance: 'run',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.softAsk', args: { sessionId: B.id } }],
+    });
+
+    await hearOpen({ text: 'yes' });
+
+    expect(kit.log).toEqual([`soft:${B.id}`]);
+  });
+
+  it('a bare yes that is typed still confirms the send', async () => {
+    await startSend();
+
+    await say({ text: 'yes' });
+
+    expect(kit.log).toEqual([`send:${B.id}`]);
+  });
+});
+
 describe('a confirm card expires after two idle minutes', () => {
   it('a yes after two minutes does not send and the plan says it expired', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });

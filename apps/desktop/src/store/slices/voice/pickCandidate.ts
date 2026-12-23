@@ -30,6 +30,7 @@ export const pickCandidate =
       patch: {
         status: 'waiting',
         pending: null,
+        askedQuestion: pending.question,
         picked: { ...step.picked, [pending.argName]: candidate.value },
       },
     });

@@ -9,7 +9,6 @@ export const createDictationActions = ({ set }: Deps) => ({
     set({
       voiceDictation: { fieldId, name, captureId: null, said: '', pendingWords: 0 },
       voiceHeard: null,
-      voicePeekId: null,
     });
   },
   voiceDictatePartial: ({ captureId, said, pendingWords }: DictatePartialParams): void => {

@@ -135,6 +135,7 @@ const resolveStep = async ({
       patch: {
         status: 'needs',
         askedIn: voiceWorkspaceOf({ state: get() }),
+        askedAt: Date.now(),
         pending: {
           kind: 'clarify',
           question: result.question,
@@ -217,6 +218,7 @@ const gateStep = ({
     patch: {
       status: 'needs',
       askedIn: voiceWorkspaceOf({ state: get() }),
+      askedAt: Date.now(),
       describe: text,
       pending: {
         kind: 'confirm',

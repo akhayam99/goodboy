@@ -83,19 +83,24 @@ export const submitUtterance =
     text,
     language,
     source,
-    isFloating = false,
     isPicked = false,
+    isOpenMic = false,
+    joinsHeardId,
     ports,
   }: SubmitUtteranceParams): Promise<SubmitVerdict> => {
     const said = text.trim();
     if (said === '') {
       return 'empty';
     }
-    const heardId = crypto.randomUUID();
+    const joined = joinsHeardId === undefined ? undefined : get().voiceTurns[joinsHeardId];
+    const heardId = joined?.id ?? crypto.randomUUID();
+    if (joined !== undefined) {
+      void writeTurn({ set, get, entry: { ...joined, said, items: [], outcome: '' } });
+    }
     const workspaceId = ports.readWorkspace();
+    set({ voiceListenNote: null });
     const captureId = source === 'voice' ? (get().voiceHeard?.captureId ?? null) : null;
     get().voiceShowHeard({
-      isFloating,
       heard: {
         id: heardId,
         captureId,
@@ -114,7 +119,9 @@ export const submitUtterance =
       : (controlOf({ text: controlSaid, commands: ports.commands }) ??
         verbConfirmOf({ text: controlSaid, plan: waiting }));
     const verdict =
-      control === null ? 'none' : await get().runControl({ control, said: controlSaid, ports });
+      control === null
+        ? 'none'
+        : await get().runControl({ control, said: controlSaid, isOpenMic, ports });
     if (verdict !== 'none') {
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       return verdict === 'ran' ? 'planned' : 'notUnderstood';

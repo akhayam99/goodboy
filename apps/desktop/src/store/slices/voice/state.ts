@@ -5,6 +5,7 @@ import type {
   VoiceThreadRecord,
   VoiceTurnRecord,
   VoiceWatchRecord,
+  WorkspaceId,
 } from '@goodboy/types';
 import type { ProviderCooldowns } from '../../../features/providers/routing';
 import type { NearCommand } from '../../../features/commands/nearCommand';
@@ -62,6 +63,31 @@ export type VoiceDictation = {
   readonly pendingWords: number;
 };
 
+export type VoiceListening = {
+  readonly token: string;
+  readonly windowLabel: string;
+  readonly listenId: string | null;
+  readonly state: 'starting' | 'listening' | 'paused';
+  readonly isAway: boolean;
+  readonly closedPhraseIds: ReadonlyArray<string>;
+};
+
+export type VoiceListenNote = {
+  readonly text: string;
+  readonly isFault: boolean;
+};
+
+export type VoiceSpoken = {
+  readonly id: string;
+  readonly said: string;
+  readonly pendingWords: number;
+  readonly language: string | null;
+  readonly workspaceId: WorkspaceId | null;
+  readonly isFinal: boolean;
+  readonly startedAtMs: number;
+  readonly workingHeardId: string | null;
+};
+
 export type VoiceConfirmWait = {
   readonly planId: string;
   readonly stepIndex: number;
@@ -80,7 +106,6 @@ export type VoiceState = {
   readonly voiceHeard: VoiceHeard | null;
   readonly voiceDictation: VoiceDictation | null;
   readonly voiceLevel: number;
-  readonly voicePeekId: string | null;
   readonly voiceDraft: string;
   readonly voiceThread: VoiceThreadRecord | null;
   readonly voiceTopics: ReadonlyArray<VoiceThreadRecord>;
@@ -88,6 +113,9 @@ export type VoiceState = {
   readonly voiceLoop: VoiceLoop | null;
   readonly voiceAnsweredBy: TaskModelPreference | null;
   readonly voiceSilentProviders: ProviderCooldowns;
+  readonly voiceListening: VoiceListening | null;
+  readonly voiceListenNote: VoiceListenNote | null;
+  readonly voiceSpoken: ReadonlyArray<VoiceSpoken>;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -101,7 +129,6 @@ export const voiceInitialState: VoiceState = {
   voiceHeard: null,
   voiceDictation: null,
   voiceLevel: 0,
-  voicePeekId: null,
   voiceDraft: '',
   voiceThread: null,
   voiceTopics: [],
@@ -109,4 +136,7 @@ export const voiceInitialState: VoiceState = {
   voiceLoop: null,
   voiceAnsweredBy: null,
   voiceSilentProviders: {},
+  voiceListening: null,
+  voiceListenNote: null,
+  voiceSpoken: [],
 };

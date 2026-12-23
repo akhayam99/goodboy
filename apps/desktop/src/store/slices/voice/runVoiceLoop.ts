@@ -512,12 +512,9 @@ export const runVoiceLoop =
         await endAsked({ question: answer.question });
         return 'over';
       }
-      const sayRefs = targetRefOf({
-        handle: answer.target,
-        handles,
-        state: get(),
-        now: Date.now(),
-      });
+      const sayRefs = answer.targets.flatMap((handle) =>
+        targetRefOf({ handle, handles, state: get(), now: Date.now() }),
+      );
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       add({
         items: [
@@ -598,8 +595,10 @@ export const runVoiceLoop =
       return { kind: 'stale' };
     };
 
-    stopLoop({ set, get, text: REPLACED_BY_NEWER });
-    void closeLoopTurn({ set, get, text: REPLACED_BY_NEWER });
+    if (get().voiceLoop?.id !== heardId) {
+      stopLoop({ set, get, text: REPLACED_BY_NEWER });
+      void closeLoopTurn({ set, get, text: REPLACED_BY_NEWER });
+    }
     set({
       voiceAnsweredBy: null,
       voiceLoop: {

@@ -9,6 +9,7 @@ import { NeedsYouFeedback } from './NeedsYouFeedback';
 import { NowChip } from './NowChip';
 import { ProvidersChip } from './ProvidersChip';
 import { NavCluster } from './NavCluster';
+import { ListenButton } from '../../../features/voice/components/ListenButton';
 import { PenButton } from './PenButton';
 import { SidebarToggle } from './SidebarToggle';
 import { ThemeToggle } from './ThemeToggle';
@@ -38,6 +39,7 @@ export const AppTopBar = ({ onOpenScript }: Props) => {
         <div data-top-bar-zone="center" className="flex shrink-0 items-center gap-tight">
           <NavCluster />
           <CommandCenter />
+          <ListenButton place="bar" />
           <PenButton />
         </div>
 

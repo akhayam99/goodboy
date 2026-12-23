@@ -18,7 +18,13 @@ export const EndLine = ({ turnId, text, isStopped, ports }: Props) => {
   const { pendingKeys, run } = usePendingAction();
   const canUndoAll = useAppStore((state) => {
     const turn = state.voiceTurns[turnId];
-    return turn !== undefined && historyActionOf({ entry: turn }) === 'undo';
+    return (
+      turn !== undefined &&
+      historyActionOf({ entry: turn }) === 'undo' &&
+      turn.steps.filter(
+        (step) => step.status === 'done' && (step.undoId !== null || step.inverse !== null),
+      ).length > 1
+    );
   });
   const canRetry = useAppStore((state) => {
     const turn = state.voiceTurns[turnId];

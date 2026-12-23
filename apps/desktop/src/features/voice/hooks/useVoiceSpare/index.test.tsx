@@ -56,17 +56,7 @@ describe('the spare voice process', () => {
     expect(callsTo('voice_engine_warm')).toHaveLength(0);
   });
 
-  it('warms the speech engine when the pane or the Voice page opens', async () => {
-    renderHook(() => useVoiceSpare());
-
-    await act(async () => {
-      store.setState({ appStudio: { kind: 'voice' } });
-    });
-
-    expect(callsTo('voice_engine_warm')).toHaveLength(1);
-  });
-
-  it('starts once when the assistant pane opens', async () => {
+  it('warms the speech engine and starts once when the assistant pane opens', async () => {
     renderHook(() => useVoiceSpare());
 
     await act(async () => {
@@ -74,6 +64,7 @@ describe('the spare voice process', () => {
     });
 
     expect(store.getState().drawer?.kind).toBe('assistant');
+    expect(callsTo('voice_engine_warm')).toHaveLength(1);
     expect(callsTo('voice_warm_start')).toHaveLength(1);
   });
 });

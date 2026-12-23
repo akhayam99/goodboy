@@ -28,6 +28,7 @@ import type { TerminalTabFacts } from './kinds/terminalTab';
 import type { BrowserTabFacts } from './kinds/browserTab';
 import type { NewFormFacts } from './kinds/newForm';
 import type { TaskListFacts } from './kinds/taskList';
+import type { VoiceChatFacts } from './kinds/voiceChat';
 import type { WorkflowListFacts } from './kinds/workflowList';
 import type { NotificationsFacts } from './kinds/notifications';
 import type { NotificationFacts } from './kinds/notification';
@@ -434,6 +435,11 @@ export type TaskListActionTarget = {
   readonly facts: TaskListFacts;
 };
 
+export type VoiceChatActionTarget = {
+  readonly kind: 'voice';
+  readonly facts: VoiceChatFacts;
+};
+
 export type WorkflowListActionTarget = {
   readonly kind: 'workflowList';
   readonly facts: WorkflowListFacts;
@@ -627,6 +633,7 @@ export type ObjectTarget =
   | BrowserTabActionTarget
   | NewFormActionTarget
   | TaskListActionTarget
+  | VoiceChatActionTarget
   | WorkflowListActionTarget
   | NotificationsActionTarget
   | NotificationActionTarget

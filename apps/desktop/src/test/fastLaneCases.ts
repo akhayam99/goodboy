@@ -448,6 +448,7 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
     said: 'segna tutte le notifiche come lette',
     commandId: 'notifications.markAllRead',
   },
+  { id: 'vce-clear', said: 'clear the goodboy conversation', commandId: 'voice.clear' },
   { id: 'ntf-02', said: 'delete all notifications', commandId: 'notifications.deleteAll' },
   { id: 'tsk-01', said: 'aggiorna le task', commandId: 'taskList.refresh' },
   { id: 'tsk-02', said: 'open task HAR-42', commandId: 'task.open', slots: ['task'] },

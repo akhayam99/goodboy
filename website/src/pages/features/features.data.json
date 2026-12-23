@@ -545,10 +545,16 @@
           "also": "where it works"
         },
         {
-          "title": "The Voice page",
-          "text": "Open Voice from Search or run, in Italian and English, with the phrases you said and what each one did.",
+          "title": "One chat",
+          "text": "Say or type your phrase in Goodboy, in Italian and English, in one chat in the dock that opens wide from Search or run.",
           "group": "Voice control",
-          "also": "the voice page"
+          "also": "one chat"
+        },
+        {
+          "title": "Click and it listens",
+          "text": "Click the microphone in the top bar or tap ⌥ Space, then talk as in a chat. While it listens, every phrase it hears goes as text to the AI provider you chose, and it stops after a quiet minute.",
+          "group": "Voice control",
+          "also": "click and it listens"
         },
         {
           "title": "Hold to talk",
