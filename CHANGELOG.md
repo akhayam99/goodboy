@@ -12,6 +12,17 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.66.4
+
+This release lets you sign in to sites in the browser with a touch.
+
+### New
+
+#### Sign in with a touch
+<!-- gb area=app pr=2926 -->
+
+Sites in the browser can now make a passkey, so Touch ID signs you in the next time. The Mac asks for your finger on every use and names the site. The key stays on this Mac, and an agent can't use it. A passkey from another browser or your phone doesn't work here: sign in once another way, then add one in Goodboy.
+
 ## Goodboy v0.66.3
 
 This release shows what a fix did right under your comment, and keeps the diff in step with your files.
