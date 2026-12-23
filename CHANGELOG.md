@@ -19,7 +19,7 @@ This release makes talking to Goodboy a conversation: one click on the microphon
 ### New
 
 #### A microphone in the top bar
-<!-- gb area=app pr=0000 -->
+<!-- gb area=app pr=2923 -->
 
 Click the microphone next to **Search or run**, or tap ⌥Space, and talk. Your words appear in the chat as you say them, each phrase starts when you pause, and you can go on talking while Goodboy works. Holding ⌥Space still works as before.
 
@@ -32,7 +32,7 @@ The sound stays on your Mac. While it listens, every phrase it hears goes as tex
 ### Improved
 
 #### One chat with Goodboy
-<!-- gb area=app pr=0000 -->
+<!-- gb area=app pr=2923 -->
 
 The conversation now lives in one place, the Goodboy chat in the dock, with the newest message always in view. You can widen it to read at full width, and **Voice** in Search or run opens it that way. The separate Voice page and its list of earlier phrases are gone. Your old phrases are still in the chat of their workspace.
 
@@ -42,8 +42,8 @@ The chat also says when the speech model is ready, and a download that failed ha
 
 ### Fixed
 
-- Fixed keyboard clicks and music being written down as words. <!-- gb area=app pr=0000 -->
-- Fixed the reason of a failed step being cut off in the chat. <!-- gb area=app pr=0000 -->
+- Fixed keyboard clicks and music being written down as words. <!-- gb area=app pr=2923 -->
+- Fixed the reason of a failed step being cut off in the chat. <!-- gb area=app pr=2923 -->
 
 ## Goodboy v0.66.1
 
