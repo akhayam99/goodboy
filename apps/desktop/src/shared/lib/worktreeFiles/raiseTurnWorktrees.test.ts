@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { SessionId } from '@goodboy/types';
-import { subscribeWorktreeFiles } from '../../../shared/lib/worktreeFiles/subscribeWorktreeFiles';
+import { aSession } from '@goodboy/types/testing';
+import { subscribeWorktreeFiles } from './subscribeWorktreeFiles';
 import { raiseTurnWorktrees } from './raiseTurnWorktrees';
 
-const SESSION = 'session-1' as SessionId;
+const SESSION = aSession().id;
 
 const stops: Array<() => void> = [];
 

@@ -19,7 +19,7 @@ import { applyAgentTurnState, cancelledRunIds } from '../sessions/sessionMutator
 import { captureMaterializeRequestsFromTurn } from './turnHelpers';
 import { resolveMountBaseBranch } from '../project-mounts/selectors';
 import { completeResolvedAgent } from './completeResolvedAgent';
-import { raiseTurnWorktrees } from './raiseTurnWorktrees';
+import { raiseTurnWorktrees } from '../../../shared/lib/worktreeFiles/raiseTurnWorktrees';
 import { recordTurnSpan } from './recordTurnSpan';
 import { turnSpanEndReason } from './turnSpanEndReason';
 import type { GetFn, SetFn } from './types';

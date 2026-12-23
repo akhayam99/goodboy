@@ -1,5 +1,5 @@
 import type { SessionId } from '@goodboy/types';
-import { raiseWorktreeFilesChanged } from '../../../shared/lib/worktreeFiles/raiseWorktreeFilesChanged';
+import { raiseWorktreeFilesChanged } from './raiseWorktreeFilesChanged';
 
 type MountPath = {
   readonly worktreePath: string | null;

@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
   (await import('../../../../store/storyHarness')).dbLibModuleMock(),
 );
 
-const poll = vi.hoisted(() => ({ run: () => undefined as void }));
+const poll = vi.hoisted(() => ({ run: (): void => undefined }));
 
 vi.mock('../../../../shared/lib/usePoll/startPoll', () => ({
   startPoll: ({ run }: { readonly run: () => void }) => {
@@ -58,15 +58,15 @@ const LEDGER: Section = { path: 'ledger.ts', after: 'posted' };
 
 let patches: Record<string, string> = {};
 let reads = 0;
-let failNextRead = false;
+let shouldFailNextRead = false;
 
 const stubGit = (): void => {
   stubStoryInvoke({
     worktree_diff_files: [],
     worktree_diff: ({ worktreePath }: { readonly worktreePath: string }) => {
       reads += 1;
-      if (failNextRead) {
-        failNextRead = false;
+      if (shouldFailNextRead) {
+        shouldFailNextRead = false;
         return Promise.reject({ kind: 'io', message: 'the folder is locked' });
       }
       return patches[worktreePath] ?? '';
@@ -85,7 +85,7 @@ beforeEach(async () => {
   await resetStoryStore();
   patches = { [WORKTREE]: patchOf([REFUNDS, LEDGER]), [OTHER]: patchOf([LEDGER]) };
   reads = 0;
-  failNextRead = false;
+  shouldFailNextRead = false;
   stubGit();
 });
 
@@ -157,7 +157,7 @@ describe('useSessionDiff follows the files on disk', () => {
     const { result } = open();
     await settled(result);
     const before = result.current.files;
-    failNextRead = true;
+    shouldFailNextRead = true;
     const readsBefore = reads;
 
     act(() => raiseWorktreeFilesChanged({ worktreePaths: [WORKTREE] }));

@@ -40,6 +40,7 @@ const DEFAULT_VIEW: DiffView = { kind: 'branch' };
 const NO_COMMITS: ReadonlyArray<BranchCommit> = [];
 const POLL_FLOOR_MS = 5_000;
 const POLL_COST_FACTOR = 20;
+const POLL_BACKOFF_FACTOR = 6;
 
 type MetaRead = {
   readonly key: string;
@@ -442,13 +443,19 @@ export const useSessionDiff = ({
     const startedAt = Date.now();
     isQuietReadingRef.current = true;
     const listing = canList
-      ? worktreeDiffFiles({ worktreePath: path, baseBranch: latest.baseBranch }).catch(() => null)
+      ? worktreeDiffFiles({ worktreePath: path, baseBranch: latest.baseBranch })
       : Promise.resolve(null);
-    Promise.all([fetcher(), listing])
-      .then(async ([raw, entries]) => {
+    Promise.allSettled([fetcher(), listing])
+      .then(async ([read, listed]) => {
         if (isCancelled || isSourceChanged()) {
           return;
         }
+        if (read.status === 'rejected') {
+          nextPollAtRef.current = Date.now() + POLL_FLOOR_MS * POLL_BACKOFF_FACTOR;
+          return;
+        }
+        const raw = read.value;
+        const entries = listed.status === 'fulfilled' ? listed.value : null;
         nextPollAtRef.current =
           Date.now() + Math.max(POLL_FLOOR_MS, POLL_COST_FACTOR * (Date.now() - startedAt));
         if (raw === patchRef.current) {
@@ -481,7 +488,10 @@ export const useSessionDiff = ({
         setIsLazy(isListed);
         setError(null);
       })
-      .catch(() => undefined)
+      .catch((error: unknown) => {
+        console.warn('quiet diff reload failed', error);
+        nextPollAtRef.current = Date.now() + POLL_FLOOR_MS * POLL_BACKOFF_FACTOR;
+      })
       .finally(() => {
         if (!isCancelled) {
           isQuietReadingRef.current = false;

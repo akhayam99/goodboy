@@ -19,7 +19,7 @@ const pathOfSection = ({ section }: SectionParams): string => {
 
 export const patchSectionsOf = ({ patch }: Params): ReadonlyMap<string, string> =>
   new Map(
-    patch
+    String(patch)
       .split(SECTION_START)
       .filter((section) => section.startsWith(HEADER))
       .map((section) => [pathOfSection({ section }), section] as const),

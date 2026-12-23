@@ -1,9 +1,19 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
+vi.mock('../db', async () => (await import('../../../store/storyHarness')).dbLibModuleMock());
 
-const h = vi.hoisted(() => ({ invoke: vi.fn() }));
-
-vi.mock('@tauri-apps/api/core', () => ({ invoke: h.invoke }));
-
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  stubStoryInvoke,
+} from '../../../store/storyHarness';
 import { invokeCommand } from '../invokeCommand';
 import { raiseWorktreeFilesChanged } from './raiseWorktreeFilesChanged';
 import { subscribeWorktreeFiles } from './subscribeWorktreeFiles';
@@ -11,8 +21,12 @@ import { worktreeWritePathsOf } from './worktreeWritePathsOf';
 
 const WORKTREE = '/repo/ledger-core';
 
-beforeEach(() => {
-  vi.clearAllMocks();
+beforeAll(async () => {
+  await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
 });
 
 afterEach(() => {
@@ -99,7 +113,7 @@ describe('invokeCommand', () => {
   it('raises the signal after a writer command succeeds', async () => {
     const listener = vi.fn();
     const stop = subscribeWorktreeFiles({ worktreePath: WORKTREE, listener });
-    h.invoke.mockResolvedValueOnce({ sha: 'abc' });
+    stubStoryInvoke({ worktree_integrate_candidate: { sha: 'abc' } });
 
     await invokeCommand('worktree_integrate_candidate', { args: { worktreePath: WORKTREE } });
 
@@ -110,11 +124,13 @@ describe('invokeCommand', () => {
   it('raises the signal after a writer command fails, since a part may be written', async () => {
     const listener = vi.fn();
     const stop = subscribeWorktreeFiles({ worktreePath: WORKTREE, listener });
-    h.invoke.mockRejectedValueOnce({ kind: 'io', message: 'the folder is locked' });
+    stubStoryInvoke({
+      history_plan_apply: () => Promise.reject({ kind: 'io', message: 'the folder is locked' }),
+    });
 
-    await invokeCommand('history_plan_apply', { args: { worktreePath: WORKTREE } }).catch(
-      () => undefined,
-    );
+    await expect(
+      invokeCommand('history_plan_apply', { args: { worktreePath: WORKTREE } }),
+    ).rejects.toMatchObject({ kind: 'io' });
 
     expect(listener).toHaveBeenCalledTimes(1);
     stop();
@@ -123,7 +139,7 @@ describe('invokeCommand', () => {
   it('stays quiet for a read command', async () => {
     const listener = vi.fn();
     const stop = subscribeWorktreeFiles({ worktreePath: WORKTREE, listener });
-    h.invoke.mockResolvedValueOnce('');
+    stubStoryInvoke({ worktree_diff: '' });
 
     await invokeCommand('worktree_diff', { worktreePath: WORKTREE });
 
