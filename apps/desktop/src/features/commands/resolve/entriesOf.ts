@@ -1,3 +1,4 @@
+import { onScreenSessionsOf } from '../../../shared/utils/onScreenSessionsOf';
 import type { AppStore } from '../../../store/store';
 import type { ObjectArgKind } from './objectArgKinds';
 import { agentEntries } from './entries/agentEntries';
@@ -41,11 +42,12 @@ type Params = {
 
 export const entriesOf = ({
   kind,
-  state,
+  state: full,
   now,
   choices,
   agentId,
 }: Params): ReadonlyArray<IndexEntry> => {
+  const state: AppStore = { ...full, sessions: onScreenSessionsOf({ state: full }) };
   switch (kind) {
     case 'session':
       return sessionEntries({ state, now });

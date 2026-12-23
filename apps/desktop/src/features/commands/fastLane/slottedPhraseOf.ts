@@ -28,6 +28,7 @@ type ExampleParams = {
 type PickParams = {
   readonly key: string;
   readonly open: ReadonlyArray<Arg>;
+  readonly spare: ReadonlyArray<Arg>;
 };
 
 type ChoiceParams = {
@@ -136,15 +137,17 @@ const kindsOf = ({ key }: ExampleParams): ReadonlyArray<string> | null => {
   return null;
 };
 
-const argFor = ({ key, open }: PickParams): Arg | null => {
+const argFor = ({ key, open, spare }: PickParams): Arg | null => {
   const kinds = kindsOf({ key });
   if (kinds === null) {
     return open.find((arg) => objectKindOf({ kind: arg.spec.kind }) !== null) ?? null;
   }
-  for (const kind of kinds) {
-    const found = open.find((arg) => arg.spec.kind === kind);
-    if (found !== undefined) {
-      return found;
+  for (const pool of [open, spare]) {
+    for (const kind of kinds) {
+      const found = pool.find((arg) => arg.spec.kind === kind);
+      if (found !== undefined) {
+        return found;
+      }
     }
   }
   return null;
@@ -186,6 +189,12 @@ export const slottedPhraseOf = ({ text, schema }: Params): SlottedPhrase | null 
   let open: Array<Arg> = Object.entries(schema)
     .filter(([name, spec]) => isRequired({ spec }) && !said.has(name))
     .map(([name, spec]) => ({ name, spec }));
+  let spare: Array<Arg> = Object.entries(schema)
+    .filter(
+      ([name, spec]) =>
+        spec.isOptional === true && spec.isScreenDefault !== true && !said.has(name),
+    )
+    .map(([name, spec]) => ({ name, spec }));
   const fixed: { [name: string]: RawArg } = {};
   const texts = Object.entries(schema)
     .filter(([name, spec]) => spec.kind === 'text' && !said.has(name))
@@ -206,7 +215,7 @@ export const slottedPhraseOf = ({ text, schema }: Params): SlottedPhrase | null 
       continue;
     }
     const key = foldOf({ text: word });
-    const target = isExample({ key }) ? argFor({ key, open }) : null;
+    const target = isExample({ key }) ? argFor({ key, open, spare }) : null;
     if (target === null) {
       out.push(word);
       continue;
@@ -215,6 +224,7 @@ export const slottedPhraseOf = ({ text, schema }: Params): SlottedPhrase | null 
       out.push(`{${target.name}}`);
     }
     open = open.filter((arg) => arg.name !== target.name);
+    spare = spare.filter((arg) => arg.name !== target.name);
   }
   const keys = new Set(out.map((word) => foldOf({ text: word })));
   for (const arg of open.filter((item) => (item.spec.choices ?? []).length > 0)) {

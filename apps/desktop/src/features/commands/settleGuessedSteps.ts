@@ -33,6 +33,6 @@ export const settleGuessedSteps = ({
         index === 0 ||
         stepIdentityOf({ step }) !== stepIdentityOf({ step: steps[index - 1] ?? step }),
     )
-    .map((step) => retargetIssueStep({ step, state }));
+    .map((step) => retargetIssueStep({ step, state, text }));
   return isConfirmVerbMiss({ text, steps: once, commands }) ? null : once;
 };

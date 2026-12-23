@@ -19,6 +19,7 @@ import { applyAgentTurnState, cancelledRunIds } from '../sessions/sessionMutator
 import { captureMaterializeRequestsFromTurn } from './turnHelpers';
 import { resolveMountBaseBranch } from '../project-mounts/selectors';
 import { completeResolvedAgent } from './completeResolvedAgent';
+import { raiseTurnWorktrees } from '../../../shared/lib/worktreeFiles/raiseTurnWorktrees';
 import { recordTurnSpan } from './recordTurnSpan';
 import { turnSpanEndReason } from './turnSpanEndReason';
 import type { GetFn, SetFn } from './types';
@@ -85,6 +86,11 @@ export const finalizeTurnStream = async ({ set, get, ctx }: Params) => {
       endReason: turnSpanEndReason({ wasCancelled, assistantText }),
       touchedMountIds: touchedMountsForTurn(),
     },
+  });
+  raiseTurnWorktrees({
+    sessionId,
+    workingDir,
+    mounts: get().sessionProjectMounts,
   });
   void recordTurnFiles();
   if (receivedProviderError === false && wasCancelled === false && assistantText.length > 0) {

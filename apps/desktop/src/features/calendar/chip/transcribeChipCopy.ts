@@ -4,6 +4,8 @@ export const TRANSCRIBE_CHIP_COPY = {
   joinLabel: 'Join call',
   openLinkLabel: 'Open link',
   transcribeLabel: 'Transcribe call',
+  muteLabel: NAMES.muteMic,
+  unmuteLabel: 'Unmute mic',
   pauseLabel: 'Pause transcript',
   resumeLabel: 'Resume transcript',
   stopLabel: 'Stop transcript',

@@ -10,7 +10,13 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brandId, type AgentId, type AutoTreeId, type SessionId } from '@goodboy/types';
+import {
+  brandId,
+  type AgentId,
+  type AutoTreeId,
+  type SessionId,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -26,6 +32,7 @@ import type { ArgKind } from '../argKind';
 import type { CommandRisk } from '../commandRisk';
 import type { RawArg } from '../rawArgs';
 import type { ResolveResult } from '../resolveArgs';
+import { screenOf } from '../screenOf';
 import type { StepOutcome } from '../stepOutcome';
 import { modelEntries } from './entries/modelEntries';
 import { resolveSpokenArgs } from './resolveSpokenArgs';
@@ -85,6 +92,7 @@ const labelsOf = (result: ResolveResult): ReadonlyArray<string> =>
 describe('which session, when many share a word', () => {
   const sync = (day: number) =>
     aSession({
+      workspaceId: fx.workspace.id,
       goal: `Cascadia sync day ${day}`,
       updatedAt: isoAt({ value: `2026-12-${String(day).padStart(2, '0')}T09:00:00.000Z` }),
     });
@@ -692,6 +700,31 @@ describe('a spoken pick', () => {
     expect(result).toEqual({
       kind: 'resolved',
       args: { text: 'call Robin Hale', workspace: workspaceId },
+    });
+  });
+
+  it('keeps the workspace the plan was made in after the screen moved to another', async () => {
+    const planned = store.getState().currentWorkspaceId;
+    const screen = screenOf({ state: store.getState() });
+    store.setState({ currentWorkspaceId: brandId<WorkspaceId>({ value: 'ws-cascadia' }) });
+
+    const result = await resolveSpokenArgs({
+      schema: {
+        text: { kind: 'text' },
+        workspace: { kind: 'workspace', isOptional: true, isScreenDefault: true },
+      },
+      raw: { text: 'call Robin Hale' },
+      picked: {},
+      outcomes: [],
+      screen,
+      risk: 'reversible',
+      state: store.getState(),
+    });
+
+    expect(planned).not.toBeNull();
+    expect(result).toEqual({
+      kind: 'resolved',
+      args: { text: 'call Robin Hale', workspace: planned },
     });
   });
 });

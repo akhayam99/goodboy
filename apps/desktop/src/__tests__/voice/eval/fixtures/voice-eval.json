@@ -4423,6 +4423,36 @@
       "risk": "confirm"
     },
     {
+      "id": "ses-25",
+      "lang": "it",
+      "on": "board",
+      "said": "avvia una sessione per sistemare i retry dei webhook",
+      "plan": [
+        {
+          "cmd": "session.start",
+          "args": {
+            "goal": "sistemare i retry dei webhook"
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "ses-26",
+      "lang": "en",
+      "on": "board",
+      "said": "start a session to fix the webhook retries",
+      "plan": [
+        {
+          "cmd": "session.start",
+          "args": {
+            "goal": "fix the webhook retries"
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
       "id": "gen-session.archive-en",
       "lang": "en",
       "on": "session:S2",
@@ -12064,6 +12094,91 @@
             },
             "project": {
               "spoken": "ledger-core"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "rec-03",
+      "lang": "it",
+      "on": "board",
+      "said": "riesci ad avviare una nuova sessione per LIN-142?",
+      "plan": [
+        {
+          "cmd": "record.launch",
+          "args": {
+            "record": {
+              "spoken": "LIN-142"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "rec-04",
+      "lang": "it",
+      "on": "board",
+      "said": "puoi avviare una sessione per LIN-142?",
+      "plan": [
+        {
+          "cmd": "record.launch",
+          "args": {
+            "record": {
+              "spoken": "LIN-142"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "rec-05",
+      "lang": "en",
+      "on": "board",
+      "said": "can you start a new session for LIN-142?",
+      "plan": [
+        {
+          "cmd": "record.launch",
+          "args": {
+            "record": {
+              "spoken": "LIN-142"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "rec-06",
+      "lang": "it",
+      "on": "board",
+      "said": "nuova sessione per LIN-142",
+      "plan": [
+        {
+          "cmd": "record.launch",
+          "args": {
+            "record": {
+              "spoken": "LIN-142"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "rec-07",
+      "lang": "it",
+      "on": "board",
+      "said": "nuova sessione con il task che su linear è LIN-142",
+      "plan": [
+        {
+          "cmd": "record.launch",
+          "args": {
+            "record": {
+              "spoken": "LIN-142"
             }
           }
         }
