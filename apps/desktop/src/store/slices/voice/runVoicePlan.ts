@@ -10,6 +10,7 @@ import { conditionReasonOf } from './conditionReasonOf';
 import { patchStep } from './patchStep';
 import type { PlanRun } from './planPorts';
 import { registerUndo } from './registerUndo';
+import { settledCommandOf } from './settledCommandOf';
 import { SKIPPED_BY_FAILURE } from './skippedByFailure';
 import { stepOf } from './stepOf';
 import type { GetFn, SetFn } from './types';
@@ -382,11 +383,12 @@ const runStep = async ({ set, get, planId, index, run }: StepParams): Promise<St
   if (typeof resolved === 'string') {
     return resolved;
   }
-  const gated = gateStep({ ...base, args: resolved });
+  const settled = { ...base, ...settledCommandOf({ ...base, args: resolved }) };
+  const gated = gateStep(settled);
   if (gated !== null) {
     return gated;
   }
-  return executeStep({ ...base, args: resolved });
+  return executeStep(settled);
 };
 
 type FailureParams = {

@@ -21,6 +21,7 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { sessionPlace } from '../../../store/slices/navigation/place';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { recordLaunchOf } from './recordLaunchOf';
@@ -305,6 +306,29 @@ describe('record.launch', () => {
     expect(step?.status).toBe('failed');
     expect(step?.reason).toBe('ledger-core is in another workspace than ACME-12.');
     expect(createSession).not.toHaveBeenCalled();
+  });
+
+  it('opens the session of an issue that has one, with no card and no second session', async () => {
+    const createSession = vi.fn<CreateSession>(async () => ({ session: other }));
+    const navigate = vi.fn<ReturnType<StoryStore['getState']>['navigate']>();
+    store.setState({
+      projects: [project],
+      sessions: [other],
+      createSession,
+      navigate,
+      inboxRecordIndex: { [workspace.id]: [{ ...RECORD, linkedSessionId: other.id }] },
+    });
+    const ports = launchPorts();
+
+    const step = await runLaunch({ ports, args: { record: RECORD_KEY, project: project.id } });
+
+    expect(step?.commandId).toBe('record.openSession');
+    expect(step?.pending).toBeNull();
+    expect(step?.status).toBe('done');
+    expect(step?.describe).toBe('Open the session of ACME-12 Retry webhooks on payments-api');
+    expect(navigate).toHaveBeenCalledWith({ to: sessionPlace({ sessionId: other.id }) });
+    expect(createSession).not.toHaveBeenCalled();
+    expect(ports.launch).not.toHaveBeenCalled();
   });
 
   it('discards the new session when the Lead fails to start, then a retry asks again', async () => {

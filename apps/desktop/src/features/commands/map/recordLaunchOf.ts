@@ -4,6 +4,7 @@ import type { AppStore } from '../../../store/store';
 import { indexedRecordOf } from '../../inbox/indexedRecordOf';
 import { launchSpecFor, type LaunchSpec } from '../../inbox/launchSpecFor';
 import type { IndexedRecord } from '../../inbox/indexedRecordOf';
+import { recordSessionId } from '../../inbox/recordSessionId';
 import type { Blocked } from '../blocked';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
@@ -44,7 +45,7 @@ const launchableOf = ({ state, args }: ReadParams): Launchable | Blocked => {
     return { reason: GONE };
   }
   if (spec.linkedSessionId !== null) {
-    return { reason: `${indexed.record.identifier} already has a session. Open it instead.` };
+    return { reason: `${indexed.record.identifier} already has a session.` };
   }
   if (args.project === undefined) {
     const ownId = indexed.record.projectIds?.[0];
@@ -96,6 +97,12 @@ export const recordLaunchOf = ({ ports }: Params): AnyVoiceCommand =>
           'start a new session for ACME-12',
           'new session for ACME-12',
         ],
+      },
+      movesTo: ({ args, state }) => {
+        const indexed = indexedRecordOf({ state, recordKey: args.record });
+        return indexed !== null && recordSessionId({ record: indexed.record }) !== null
+          ? 'record.openSession'
+          : null;
       },
       pre: ({ args, state }) => {
         const found = launchableOf({ state, args });

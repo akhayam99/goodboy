@@ -36,6 +36,10 @@ A command that depends on the state it finds can also ask at run time
 `afterMerge`, `parallelAgents` or `resolveOnGithub` always asks, and its undo does not
 (`canUndoUnasked`).
 
+A command can hand its step to another command once the arguments are resolved
+(`movesTo`, applied by `settledCommandOf` before `pre`). `record.launch` on an
+issue that has a session becomes `record.openSession`, which opens at once.
+
 Every command carries `phrases`, at least one Italian and one English way to
 say it, and may add Spanish, French and German. A test requires them and fails
 when two commands share one. The fast lane (`features/commands/fastLane/`)

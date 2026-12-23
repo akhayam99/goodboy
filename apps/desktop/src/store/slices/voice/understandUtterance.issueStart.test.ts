@@ -23,6 +23,7 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../storyHarness';
+import { sessionPlace } from '../navigation/place';
 import { understandUtterance } from './understandUtterance';
 import type { UtteranceRoute } from './utteranceRoute';
 
@@ -174,15 +175,35 @@ describe('a sentence that asks to start a session for an issue', () => {
     expect(route).toEqual({ kind: 'steps', steps: [step], isGuessed: true });
   });
 
-  it('opens the session of an issue that already has one', async () => {
+  it('reads a start for an issue with a session as a start, and the command decides', async () => {
     const { route, coordinate } = await hear({ text: 'avvia una sessione per ACME-13' });
 
     expect(coordinate).not.toHaveBeenCalled();
     expect(route).toEqual({
       kind: 'steps',
-      steps: [{ commandId: 'record.openSession', args: { record: { spoken: 'ACME-13' } } }],
+      steps: [{ commandId: 'record.launch', args: { record: { spoken: 'ACME-13' } } }],
     });
   });
+
+  it.each(['ACME-13', 'check webhook signatures'])(
+    'opens the session, with no card, when "%s" resolves to an issue that has one',
+    async (spoken) => {
+      const navigate = vi.fn<ReturnType<StoryStore['getState']>['navigate']>();
+      store.setState({ navigate });
+
+      await store.getState().startPlan({
+        utterance: 'avvia una sessione',
+        ports: portsOf(),
+        steps: [{ commandId: 'record.launch', args: { record: { spoken } } }],
+      });
+      const step = store.getState().voicePlan?.steps[0];
+
+      expect(step?.commandId).toBe('record.openSession');
+      expect(step?.pending).toBeNull();
+      expect(step?.status).toBe('done');
+      expect(navigate).toHaveBeenCalledWith({ to: sessionPlace({ sessionId: started.id }) });
+    },
+  );
 
   it('still starts a session with no project for a goal in plain words', async () => {
     const { route, coordinate } = await hear({ text: 'avvia una sessione per sistemare i retry' });
