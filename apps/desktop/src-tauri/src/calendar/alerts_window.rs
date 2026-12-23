@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, LogicalSize, Manager, Monitor, WebviewUrl, WebviewWindowBuilder};
 
-use super::alerts_place::{is_on_a_screen, place_file_in, ChipPlace, Place, Size};
+use super::alerts_place::{is_on_a_screen, place_file_in, ChipPlace, Kept, Place, Size};
 use super::alerts_runner::CallAlerts;
 use super::error::CalendarError;
 use crate::meeting_recorder::state::RecorderState;
@@ -13,6 +13,7 @@ const CHIP_EDGE_INSET: f64 = 16.0;
 const MIN_WIDTH: f64 = 96.0;
 const MIN_HEIGHT: f64 = 32.0;
 const MAX_HEIGHT: f64 = 480.0;
+const LEGACY_WIDTH: f64 = 384.0;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Screen {
@@ -71,7 +72,7 @@ fn inside(start: f64, length: f64, low: f64, room: f64) -> f64 {
     start.min(low + room - length).max(low)
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ChipAnchor {
     pub is_right: bool,
@@ -86,9 +87,8 @@ pub(crate) fn chip_anchor(frame: Frame, work: Screen) -> ChipAnchor {
     }
 }
 
-pub(crate) fn resized_place(frame: Frame, size: Size, work: Screen) -> Place {
+pub(crate) fn resized_place(frame: Frame, size: Size, work: Screen, anchor: ChipAnchor) -> Place {
     let Frame { place, size: old } = frame;
-    let anchor = chip_anchor(frame, work);
     let x = kept_edge(place.x, old.width, size.width, anchor.is_right);
     let y = kept_edge(place.y, old.height, size.height, anchor.is_bottom);
     Place {
@@ -232,9 +232,74 @@ fn place_file_of(app: &AppHandle) -> Option<std::path::PathBuf> {
         .map(|dir| place_file_in(&dir))
 }
 
-pub(crate) fn chip_spot(kept: Option<Place>, screens: &[Screen], fallback: Place) -> Place {
-    kept.filter(|place| is_on_a_screen(*place, screens))
-        .unwrap_or(fallback)
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Opening {
+    pub place: Place,
+    pub size: Size,
+    pub anchor: ChipAnchor,
+}
+
+const TOP_LEFT: ChipAnchor = ChipAnchor {
+    is_right: false,
+    is_bottom: false,
+};
+
+fn screen_of_frame(frame: Frame, screens: &[Screen]) -> Option<Screen> {
+    let x = frame.place.x + frame.size.width / 2.0;
+    let y = frame.place.y + frame.size.height / 2.0;
+    screens.iter().copied().find(|screen| {
+        x >= screen.x
+            && x < screen.x + screen.width
+            && y >= screen.y
+            && y < screen.y + screen.height
+    })
+}
+
+pub(crate) fn chip_opening(
+    kept: Option<Kept>,
+    screens: &[Screen],
+    active: Option<Screen>,
+) -> Opening {
+    let size = match kept.and_then(|kept| kept.size) {
+        Some(size) => chip_size(size.width, size.height),
+        None => chip_size(MIN_WIDTH, MIN_HEIGHT),
+    };
+    let Some(kept) = kept.filter(|kept| is_on_a_screen(kept.place, screens)) else {
+        let (x, y) = active
+            .map(|screen| chip_origin(screen, size))
+            .unwrap_or((0.0, CHIP_EDGE_INSET));
+        let place = Place { x, y };
+        let anchor = active.map(|screen| chip_anchor(Frame { place, size }, screen));
+        return Opening {
+            place,
+            size,
+            anchor: anchor.unwrap_or(TOP_LEFT),
+        };
+    };
+    let last = Frame {
+        place: kept.place,
+        size: match kept.size {
+            Some(_) => size,
+            None => Size {
+                width: LEGACY_WIDTH,
+                height: size.height,
+            },
+        },
+    };
+    let screen = screen_of_frame(last, screens).or(active);
+    let anchor = kept
+        .anchor
+        .or_else(|| screen.map(|screen| chip_anchor(last, screen)))
+        .unwrap_or(TOP_LEFT);
+    let place = match (kept.size, screen) {
+        (None, Some(screen)) => resized_place(last, size, screen, anchor),
+        _ => kept.place,
+    };
+    Opening {
+        place,
+        size,
+        anchor,
+    }
 }
 
 pub(crate) fn logical_place(x: i32, y: i32, scale: f64) -> Place {
@@ -259,18 +324,27 @@ pub(crate) fn on_main_focus_changed(window: &tauri::Window) {
 
 pub(crate) fn on_chip_moved(window: &tauri::Window, position: &tauri::PhysicalPosition<i32>) {
     let scale = window.scale_factor().unwrap_or(1.0);
-    remember_move(
-        window.app_handle(),
-        logical_place(position.x, position.y, scale),
-        crate::util::now_ms(),
-    );
+    let app = window.app_handle();
+    let place = logical_place(position.x, position.y, scale);
+    let anchor = frame_of_window(window)
+        .zip(work_screen_of_window(app, window))
+        .map(|(frame, work)| {
+            chip_anchor(
+                Frame {
+                    place,
+                    size: frame.size,
+                },
+                work,
+            )
+        });
+    remember_move(app, place, anchor, crate::util::now_ms());
 }
 
-fn remember_move(app: &AppHandle, place: Place, now_ms: i64) {
+fn remember_move(app: &AppHandle, place: Place, anchor: Option<ChipAnchor>, now_ms: i64) {
     let Some(book) = app.try_state::<ChipPlace>() else {
         return;
     };
-    let Some(to_write) = book.moved(place, now_ms) else {
+    let Some(to_write) = book.moved(place, anchor, now_ms) else {
         return;
     };
     let Some(file) = place_file_of(app) else {
@@ -348,22 +422,15 @@ pub(crate) fn show_chip(app: &AppHandle) -> Result<bool, CalendarError> {
     if let (Some(book), Some(file)) = (book.as_ref(), place_file_of(app)) {
         book.load_once(&file);
     }
-    let kept = book.as_ref().and_then(|book| book.kept());
-    let kept_size = book.as_ref().and_then(|book| book.kept_size());
-    let size = match (kept, kept_size) {
-        (Some(_), Some(size)) => chip_size(size.width, size.height),
-        _ => chip_size(MIN_WIDTH, MIN_HEIGHT),
-    };
-    let default = active_screen(app)
-        .map(|screen| chip_origin(screen, size))
-        .unwrap_or((0.0, CHIP_EDGE_INSET));
-    let fallback = Place {
-        x: default.0,
-        y: default.1,
-    };
-    let spot = chip_spot(kept, &all_screens(app), fallback);
+    let kept = book.as_ref().and_then(|book| book.kept_now());
+    let Opening {
+        place: spot,
+        size,
+        anchor,
+    } = chip_opening(kept, &all_screens(app), active_screen(app));
     if let Some(book) = book.as_ref() {
         book.ask(spot);
+        book.anchor_or(anchor);
     }
     let window = WebviewWindowBuilder::new(app, CHIP_LABEL, WebviewUrl::App("index.html".into()))
         .title("Goodboy call")
@@ -396,7 +463,12 @@ fn place_resized(
 ) -> Option<(Place, ChipAnchor)> {
     let frame = frame_of_window(window)?;
     let work = work_screen_of_window(app, window)?;
-    Some((resized_place(frame, size, work), chip_anchor(frame, work)))
+    let chosen = chip_anchor(frame, work);
+    let anchor = match app.try_state::<ChipPlace>() {
+        Some(book) => book.anchor_or(chosen),
+        None => chosen,
+    };
+    Some((resized_place(frame, size, work, anchor), anchor))
 }
 
 pub(crate) fn resize_chip(
@@ -474,6 +546,18 @@ mod tests {
         }
     }
 
+    fn anchored_once(frame: Frame, size: Size, work: Screen) -> Place {
+        resized_place(frame, size, work, chip_anchor(frame, work))
+    }
+
+    fn dragged_file(x: f64, y: f64) -> Option<Kept> {
+        Some(Kept {
+            place: Place { x, y },
+            size: None,
+            anchor: None,
+        })
+    }
+
     #[test]
     fn the_chip_sits_in_the_bottom_right_corner_of_the_screen() {
         let origin = chip_origin(
@@ -537,8 +621,99 @@ mod tests {
 
     #[test]
     fn a_card_that_shrinks_to_a_pill_keeps_its_anchored_corner() {
-        let place = resized_place(frame(1040.0, 800.0, 384.0, 52.0), sized(170.0, 36.0), DESK);
+        let place = anchored_once(frame(1040.0, 800.0, 384.0, 52.0), sized(170.0, 36.0), DESK);
         assert_eq!((place.x + 170.0, place.y + 36.0), (1424.0, 852.0));
+    }
+
+    #[test]
+    fn a_window_near_the_middle_comes_back_to_its_place_after_it_grows_and_shrinks() {
+        let pill = frame(600.0, 400.0, 170.0, 36.0);
+        let card = sized(448.0, 52.0);
+        let anchor = chip_anchor(pill, DESK);
+        let grown = resized_place(pill, card, DESK, anchor);
+        let back = resized_place(
+            Frame {
+                place: grown,
+                size: card,
+            },
+            pill.size,
+            DESK,
+            anchor,
+        );
+        assert_eq!(grown, pill.place);
+        assert_eq!(back, pill.place);
+    }
+
+    #[test]
+    fn a_window_anchored_right_keeps_its_right_edge_even_from_the_left_half() {
+        let right = ChipAnchor {
+            is_right: true,
+            is_bottom: false,
+        };
+        let place = resized_place(
+            frame(300.0, 100.0, 448.0, 52.0),
+            sized(170.0, 36.0),
+            DESK,
+            right,
+        );
+        assert_eq!(place, Place { x: 578.0, y: 100.0 });
+    }
+
+    #[test]
+    fn a_first_open_sits_in_the_default_corner_and_anchors_there() {
+        let opening = chip_opening(None, &[DESK], Some(DESK));
+        assert_eq!(opening.size, sized(MIN_WIDTH, MIN_HEIGHT));
+        assert_eq!(
+            (opening.place.x, opening.place.y),
+            chip_origin(DESK, opening.size)
+        );
+        assert!(opening.anchor.is_right && opening.anchor.is_bottom);
+    }
+
+    #[test]
+    fn an_old_place_file_with_no_size_opens_on_the_side_its_full_card_was_on() {
+        let opening = chip_opening(dragged_file(700.0, 100.0), &[DESK], Some(DESK));
+        assert!(opening.anchor.is_right);
+        assert_eq!(opening.place.x + opening.size.width, 700.0 + LEGACY_WIDTH);
+        let card = sized(448.0, 52.0);
+        let grown = resized_place(
+            Frame {
+                place: opening.place,
+                size: opening.size,
+            },
+            card,
+            DESK,
+            opening.anchor,
+        );
+        assert_eq!(grown.x + card.width, 700.0 + LEGACY_WIDTH);
+        let left = chip_opening(dragged_file(40.0, 100.0), &[DESK], Some(DESK));
+        assert!(!left.anchor.is_right);
+        assert_eq!(left.place, Place { x: 40.0, y: 100.0 });
+    }
+
+    #[test]
+    fn a_kept_anchor_and_size_open_as_they_were_left() {
+        let kept = Kept {
+            place: Place { x: 600.0, y: 400.0 },
+            size: Some(sized(448.0, 52.0)),
+            anchor: Some(ChipAnchor {
+                is_right: false,
+                is_bottom: false,
+            }),
+        };
+        let opening = chip_opening(Some(kept), &[DESK], Some(DESK));
+        assert_eq!(opening.place, kept.place);
+        assert_eq!(opening.size, sized(448.0, 52.0));
+        assert!(!opening.anchor.is_right);
+    }
+
+    #[test]
+    fn a_kept_place_off_every_screen_opens_in_the_default_corner() {
+        let opening = chip_opening(dragged_file(9_000.0, 0.0), &[DESK], Some(DESK));
+        assert_eq!(
+            (opening.place.x, opening.place.y),
+            chip_origin(DESK, opening.size)
+        );
     }
 
     #[test]
@@ -548,7 +723,7 @@ mod tests {
 
     #[test]
     fn a_window_in_the_right_half_keeps_its_right_edge_when_its_width_changes() {
-        let place = resized_place(
+        let place = anchored_once(
             frame(1040.0, 100.0, 384.0, 120.0),
             sized(200.0, 120.0),
             DESK,
@@ -560,7 +735,7 @@ mod tests {
                 y: 100.0
             }
         );
-        let back = resized_place(
+        let back = anchored_once(
             frame(1224.0, 100.0, 200.0, 120.0),
             sized(384.0, 120.0),
             DESK,
@@ -576,15 +751,15 @@ mod tests {
 
     #[test]
     fn a_window_in_the_left_half_keeps_its_left_edge_when_its_width_changes() {
-        let place = resized_place(frame(40.0, 100.0, 384.0, 120.0), sized(200.0, 120.0), DESK);
+        let place = anchored_once(frame(40.0, 100.0, 384.0, 120.0), sized(200.0, 120.0), DESK);
         assert_eq!(place, Place { x: 40.0, y: 100.0 });
     }
 
     #[test]
     fn a_window_in_the_bottom_half_keeps_its_bottom_edge_and_one_on_top_its_top() {
-        let low = resized_place(frame(40.0, 700.0, 384.0, 120.0), sized(384.0, 64.0), DESK);
+        let low = anchored_once(frame(40.0, 700.0, 384.0, 120.0), sized(384.0, 64.0), DESK);
         assert_eq!(low, Place { x: 40.0, y: 756.0 });
-        let high = resized_place(frame(40.0, 60.0, 384.0, 120.0), sized(384.0, 64.0), DESK);
+        let high = anchored_once(frame(40.0, 60.0, 384.0, 120.0), sized(384.0, 64.0), DESK);
         assert_eq!(high, Place { x: 40.0, y: 60.0 });
     }
 
@@ -593,7 +768,7 @@ mod tests {
         let first = sized(384.0, 120.0);
         let (x, y) = chip_origin(DESK, first);
         let next = sized(240.0, 64.0);
-        let place = resized_place(
+        let place = anchored_once(
             Frame {
                 place: Place { x, y },
                 size: first,
@@ -619,15 +794,15 @@ mod tests {
             width: 1440.0,
             height: 800.0,
         };
-        let grown = resized_place(frame(1300.0, 40.0, 100.0, 48.0), sized(384.0, 480.0), work);
+        let grown = anchored_once(frame(1300.0, 40.0, 100.0, 48.0), sized(384.0, 480.0), work);
         assert_eq!(grown, Place { x: 1016.0, y: 40.0 });
-        let dragged_off = resized_place(
+        let dragged_off = anchored_once(
             frame(-200.0, 880.0, 384.0, 120.0),
             sized(384.0, 120.0),
             work,
         );
         assert_eq!(dragged_off, Place { x: 0.0, y: 705.0 });
-        let above = resized_place(frame(600.0, -30.0, 384.0, 120.0), sized(384.0, 120.0), work);
+        let above = anchored_once(frame(600.0, -30.0, 384.0, 120.0), sized(384.0, 120.0), work);
         assert_eq!(above.y, 25.0);
     }
 
@@ -639,7 +814,7 @@ mod tests {
             width: 300.0,
             height: 200.0,
         };
-        let place = resized_place(frame(120.0, 60.0, 200.0, 100.0), sized(384.0, 480.0), tiny);
+        let place = anchored_once(frame(120.0, 60.0, 200.0, 100.0), sized(384.0, 480.0), tiny);
         assert_eq!(place, Place { x: 100.0, y: 50.0 });
     }
 
@@ -651,7 +826,7 @@ mod tests {
             width: 1920.0,
             height: 1080.0,
         };
-        let place = resized_place(frame(-500.0, 900.0, 384.0, 120.0), sized(200.0, 64.0), left);
+        let place = anchored_once(frame(-500.0, 900.0, 384.0, 120.0), sized(200.0, 64.0), left);
         assert_eq!(
             place,
             Place {
@@ -889,27 +1064,6 @@ mod tests {
             RecorderState::Recording,
             is_main_frontmost
         ));
-    }
-
-    #[test]
-    fn a_kept_spot_wins_only_while_it_is_on_a_screen() {
-        let screens = [Screen {
-            x: 0.0,
-            y: 0.0,
-            width: 1440.0,
-            height: 900.0,
-        }];
-        let fallback = Place {
-            x: 1040.0,
-            y: 764.0,
-        };
-        let kept = Place { x: 100.0, y: 200.0 };
-        assert_eq!(chip_spot(Some(kept), &screens, fallback), kept);
-        assert_eq!(
-            chip_spot(Some(Place { x: 9_000.0, y: 0.0 }), &screens, fallback),
-            fallback
-        );
-        assert_eq!(chip_spot(None, &screens, fallback), fallback);
     }
 
     #[test]
