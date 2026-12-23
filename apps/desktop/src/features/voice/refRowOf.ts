@@ -5,11 +5,14 @@ import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import { cachedStageInfoOf } from '../../store/slices/session-view/cachedStageInfoOf';
 import { NAMES } from '../../shared/utils/names';
 import { formatAge } from '../../shared/utils/time/formatAge';
-import { pullRequestReadOf } from '../commands/answers/pullRequestReadOf';
+import { pullRequestReadAt } from '../commands/answers/pullRequestReadAt';
 import { trackerItemsOf } from '../commands/answers/trackerItemsOf';
-import { entriesOf } from '../commands/resolve/entriesOf';
+import { trackerPrValueOf } from '../commands/answers/trackerPrValueOf';
+import { activityOf } from '../commands/resolve/activityOf';
 import { valueKeyOf } from '../commands/resolve/valueKeyOf';
 import { STAGE_TONE } from '../session/session-stage';
+import { pullRequestHolderOf } from './pullRequestHolderOf';
+import { pullRequestRefOfId } from './watch/pullRequestRefOfId';
 
 type Params = {
   readonly ref: VoiceFocusRef;
@@ -59,6 +62,19 @@ type AgeParams = {
 const ageOf = ({ at, now }: AgeParams): string =>
   at === null || at === 0 ? '' : formatAge({ from: at, now });
 
+type TrackedParams = {
+  readonly ref: VoiceFocusRef;
+  readonly state: AppStore;
+};
+
+const trackedAtOf = ({ ref, state }: TrackedParams): number | null => {
+  const tracked = trackerItemsOf({ state }).find(({ record }) => {
+    const value = trackerPrValueOf({ record });
+    return value !== null && valueKeyOf({ value }) === ref.id;
+  });
+  return tracked === undefined ? null : activityOf({ iso: tracked.record.updatedAt });
+};
+
 export const refRowOf = ({ ref, state, now }: Params): RefRow => {
   if (ref.kind === 'session') {
     const session = sessionById(state.sessions, ref.id);
@@ -73,19 +89,23 @@ export const refRowOf = ({ ref, state, now }: Params): RefRow => {
     };
   }
   if (ref.kind === 'pullRequest') {
-    const entry = entriesOf({ kind: 'pullRequest', state, now, choices: [], agentId: null }).find(
-      (candidate) => valueKeyOf({ value: candidate.value }) === ref.id,
-    );
-    if (entry === undefined) {
-      return NONE;
+    const pullRequest = pullRequestRefOfId({ id: ref.id });
+    const holder = pullRequest === null ? null : pullRequestHolderOf({ state, pullRequest });
+    if (pullRequest === null || holder === null) {
+      return { ...NONE, age: ageOf({ at: trackedAtOf({ ref, state }), now }) };
     }
-    const read =
-      entry.sessionId === null ? null : pullRequestReadOf({ state, sessionId: entry.sessionId });
-    const isSame = read !== null && ref.id.endsWith(`#${read.number}`);
+    const kind = holder.isOneRepository
+      ? pullRequestReadAt({
+          state,
+          sessionId: holder.sessionId,
+          mountId: holder.mountId,
+          number: pullRequest.number,
+        })?.read.state
+      : undefined;
     return {
-      tone: isSame ? PR_TONE[read.state] : null,
-      word: isSame ? PR_WORD[read.state] : '',
-      age: ageOf({ at: entry.activityAt, now }),
+      tone: kind === undefined ? null : PR_TONE[kind],
+      word: kind === undefined ? '' : PR_WORD[kind],
+      age: ageOf({ at: activityOf({ iso: holder.updatedAt }), now }),
     };
   }
   if (ref.kind === 'task') {
