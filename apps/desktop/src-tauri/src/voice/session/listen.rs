@@ -382,7 +382,22 @@ impl Captures {
 
     pub(crate) fn listen_resume(&self, id: &str, window_label: &str) -> Result<(), VoiceError> {
         self.listen_owned(id, window_label)?;
+        if self.resumes_after_hold(id) {
+            return Ok(());
+        }
         self.resume_listen(id)
+    }
+
+    fn resumes_after_hold(&self, id: &str) -> bool {
+        let mut inner = lock(&self.inner);
+        if inner.slot.is_none() {
+            return false;
+        }
+        let Some(listen) = inner.listen.as_mut().filter(|listen| listen.id == id) else {
+            return false;
+        };
+        listen.is_paused_for_hold = listen.is_paused;
+        true
     }
 
     fn resume_listen(&self, id: &str) -> Result<(), VoiceError> {

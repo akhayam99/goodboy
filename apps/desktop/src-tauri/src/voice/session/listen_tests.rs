@@ -800,6 +800,34 @@ fn a_pause_the_person_made_during_a_hold_is_not_undone_when_the_hold_ends() {
 }
 
 #[test]
+fn coming_back_during_a_hold_opens_the_mic_when_the_hold_ends() {
+    let rig = listen_rig();
+    let id = listen(&rig, "main").unwrap();
+    let held = begin(&rig, "main").unwrap();
+    rig.captures.listen_pause(&id, "main").unwrap();
+    rig.captures.listen_resume(&id, "main").unwrap();
+    assert_eq!(listening_count(&rig, "main"), 1);
+    rig.captures.stop(&held).unwrap().run();
+    assert_eq!(live_mics(&rig), 1);
+    assert_eq!(
+        states_of(&rig, "main").last(),
+        Some(&(ListenState::Listening, None))
+    );
+}
+
+#[test]
+fn leaving_again_during_the_hold_keeps_the_mic_closed() {
+    let rig = listen_rig();
+    let id = listen(&rig, "main").unwrap();
+    let held = begin(&rig, "main").unwrap();
+    rig.captures.listen_pause(&id, "main").unwrap();
+    rig.captures.listen_resume(&id, "main").unwrap();
+    rig.captures.listen_pause(&id, "main").unwrap();
+    rig.captures.stop(&held).unwrap().run();
+    assert_eq!(live_mics(&rig), 0);
+}
+
+#[test]
 fn a_hold_during_a_pause_leaves_it_paused() {
     let rig = listen_rig();
     let id = listen(&rig, "main").unwrap();
