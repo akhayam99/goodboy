@@ -47,7 +47,7 @@ import { resolveSpokenArgs } from '../../../commands/resolve/resolveSpokenArgs';
 import { AssistantPane } from './index';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
-const B = aSession({ goal: 'Retry the webhook in payments-api' });
+const B = aSession({ workspaceId: A.workspaceId, goal: 'Retry the webhook in payments-api' });
 
 let store: StoryStore;
 let themeOf: () => string;
