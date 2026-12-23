@@ -27,9 +27,6 @@ export const BrowserPasskeyNotice = ({ model }: Props) => {
           title={`Choose the account to sign in to ${ask.site}.`}
           actions={
             <>
-              <Button variant="ghost" size="sm" onClick={model.dismissPasskey}>
-                Dismiss
-              </Button>
               {ask.accounts.map((account) => (
                 <Button
                   key={account.credentialId}
@@ -40,6 +37,9 @@ export const BrowserPasskeyNotice = ({ model }: Props) => {
                   {labels.get(account.credentialId)?.owner ?? ask.site}
                 </Button>
               ))}
+              <Button variant="ghost" size="sm" onClick={model.dismissPasskey}>
+                Dismiss
+              </Button>
             </>
           }
         />
