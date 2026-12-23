@@ -1,6 +1,6 @@
 import type { CalendarEvent } from '@goodboy/types';
-import { useCallChipStore } from '../calendar/chip/callChipStore';
 import { isEventJoinedOf } from '../calendar/chip/isEventJoinedOf';
+import { useCallQuietStore } from '../notifications/away/callQuietStore';
 import { EventTranscript } from './EventTranscript';
 import { useActiveMeeting } from './hooks/useActiveMeeting';
 import { isMeetingOfEvent } from './isMeetingOfEvent';
@@ -15,9 +15,8 @@ export const NowTranscript = ({ events, offeredId }: Props) => {
   const recording = events.find((event) => isMeetingOfEvent({ meeting: active, event }));
   const offered = offeredId === null ? undefined : events.find((event) => event.id === offeredId);
   const shown = recording ?? offered;
-  const isJoined = useCallChipStore(({ state }) =>
-    isEventJoinedOf({ state, eventId: shown?.id ?? null }),
-  );
+  const eventId = shown?.id ?? null;
+  const isJoined = useCallQuietStore(({ quiet }) => isEventJoinedOf({ quiet, eventId }));
 
   if (shown === undefined) {
     return null;

@@ -71,12 +71,26 @@ fn inside(start: f64, length: f64, low: f64, room: f64) -> f64 {
     start.min(low + room - length).max(low)
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ChipAnchor {
+    pub is_right: bool,
+    pub is_bottom: bool,
+}
+
+pub(crate) fn chip_anchor(frame: Frame, work: Screen) -> ChipAnchor {
+    let Frame { place, size } = frame;
+    ChipAnchor {
+        is_right: place.x + size.width / 2.0 > work.x + work.width / 2.0,
+        is_bottom: place.y + size.height / 2.0 > work.y + work.height / 2.0,
+    }
+}
+
 pub(crate) fn resized_place(frame: Frame, size: Size, work: Screen) -> Place {
     let Frame { place, size: old } = frame;
-    let is_right_half = place.x + old.width / 2.0 > work.x + work.width / 2.0;
-    let is_bottom_half = place.y + old.height / 2.0 > work.y + work.height / 2.0;
-    let x = kept_edge(place.x, old.width, size.width, is_right_half);
-    let y = kept_edge(place.y, old.height, size.height, is_bottom_half);
+    let anchor = chip_anchor(frame, work);
+    let x = kept_edge(place.x, old.width, size.width, anchor.is_right);
+    let y = kept_edge(place.y, old.height, size.height, anchor.is_bottom);
     Place {
         x: inside(x, size.width, work.x, work.width).round(),
         y: inside(y, size.height, work.y, work.height).round(),
@@ -326,7 +340,7 @@ fn refresh_shadow(window: &tauri::Window) {
 #[cfg(not(target_os = "macos"))]
 fn refresh_shadow(_window: &tauri::Window) {}
 
-pub(crate) fn show_chip(app: &AppHandle, height: f64) -> Result<bool, CalendarError> {
+pub(crate) fn show_chip(app: &AppHandle) -> Result<bool, CalendarError> {
     if app.get_window(CHIP_LABEL).is_some() {
         return Ok(false);
     }
@@ -338,7 +352,7 @@ pub(crate) fn show_chip(app: &AppHandle, height: f64) -> Result<bool, CalendarEr
     let kept_size = book.as_ref().and_then(|book| book.kept_size());
     let size = match (kept, kept_size) {
         (Some(_), Some(size)) => chip_size(size.width, size.height),
-        _ => chip_size(CHIP_WIDTH, height),
+        _ => chip_size(MIN_WIDTH, MIN_HEIGHT),
     };
     let default = active_screen(app)
         .map(|screen| chip_origin(screen, size))
@@ -375,18 +389,27 @@ pub(crate) fn show_chip(app: &AppHandle, height: f64) -> Result<bool, CalendarEr
     Ok(true)
 }
 
-fn place_resized(app: &AppHandle, window: &tauri::Window, size: Size) -> Option<Place> {
+fn place_resized(
+    app: &AppHandle,
+    window: &tauri::Window,
+    size: Size,
+) -> Option<(Place, ChipAnchor)> {
     let frame = frame_of_window(window)?;
     let work = work_screen_of_window(app, window)?;
-    Some(resized_place(frame, size, work))
+    Some((resized_place(frame, size, work), chip_anchor(frame, work)))
 }
 
-pub(crate) fn resize_chip(app: &AppHandle, width: f64, height: f64) -> Result<(), CalendarError> {
+pub(crate) fn resize_chip(
+    app: &AppHandle,
+    width: f64,
+    height: f64,
+) -> Result<Option<ChipAnchor>, CalendarError> {
     let Some(window) = app.get_window(CHIP_LABEL) else {
-        return Ok(());
+        return Ok(None);
     };
     let size = chip_size(width, height);
-    let place = place_resized(app, &window, size);
+    let resized = place_resized(app, &window, size);
+    let place = resized.map(|(place, _)| place);
     if let (Some(place), Some(book)) = (place, app.try_state::<ChipPlace>()) {
         book.resized(place, size, crate::util::now_ms());
     }
@@ -403,7 +426,7 @@ pub(crate) fn resize_chip(app: &AppHandle, width: f64, height: f64) -> Result<()
     if let Some(book) = app.try_state::<ChipPlace>() {
         book.settle();
     }
-    Ok(())
+    Ok(resized.map(|(_, anchor)| anchor))
 }
 
 pub(crate) fn hide_chip(app: &AppHandle) -> Result<(), CalendarError> {
@@ -502,6 +525,20 @@ mod tests {
         let (tall, short) = (sized(CHIP_WIDTH, 200.0), sized(CHIP_WIDTH, 120.0));
         assert_eq!(chip_origin(screen, tall).1, 684.0);
         assert_eq!(chip_origin(screen, tall).0, chip_origin(screen, short).0);
+    }
+
+    #[test]
+    fn the_anchored_corner_is_the_screen_corner_nearest_to_the_chip() {
+        let low_right = chip_anchor(frame(1040.0, 800.0, 384.0, 52.0), DESK);
+        assert!(low_right.is_right && low_right.is_bottom);
+        let high_left = chip_anchor(frame(40.0, 60.0, 170.0, 36.0), DESK);
+        assert!(!high_left.is_right && !high_left.is_bottom);
+    }
+
+    #[test]
+    fn a_card_that_shrinks_to_a_pill_keeps_its_anchored_corner() {
+        let place = resized_place(frame(1040.0, 800.0, 384.0, 52.0), sized(170.0, 36.0), DESK);
+        assert_eq!((place.x + 170.0, place.y + 36.0), (1424.0, 852.0));
     }
 
     #[test]

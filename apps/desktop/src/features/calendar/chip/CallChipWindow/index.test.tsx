@@ -17,28 +17,25 @@ import { CallChipWindow } from '.';
 const START = Date.UTC(2026, 11, 1, 14, 5);
 
 const OFFER: ChipFrame['view'] = {
-  kind: 'offered',
-  app: 'Zoom',
-  startedAt: START,
-  matchedTitle: null,
+  kind: 'card',
+  tone: 'success',
+  title: { kind: 'text', text: 'Call in Zoom' },
+  line: { kind: 'since', at: START },
+  lineClock: null,
+  isLineWrapped: false,
+  actions: [{ label: 'Transcribe call', action: { kind: 'transcribe' }, isPrimary: true }],
+  close: { kind: 'hide' },
 };
 
 const LIVE: ChipFrame['view'] = {
-  kind: 'transcribing',
-  title: 'Harborline weekly sync',
+  kind: 'pill',
   meetingKey: 'harborline-sync',
-  phase: 'live',
-  elapsedMs: 0,
-  runningSince: START,
-  callEnd: null,
-  pauseCause: null,
-  isMicPaused: false,
-  micLine: null,
-  keepGoingUntil: null,
-  note: null,
-  canReturn: false,
-  line: null,
-  pane: null,
+  dot: 'live',
+  text: null,
+  clock: { elapsedMs: 754_000, runningSince: null },
+  control: 'pause',
+  canStop: true,
+  message: null,
 };
 
 const handlers: EventCallback<unknown>[] = [];
@@ -115,7 +112,53 @@ describe('the call chip window', () => {
     screen.getByText('Call in Zoom');
 
     await emit({ view: LIVE, canClose: false });
-    screen.getByText('Harborline weekly sync');
+    screen.getByText('12:34');
+    expect(screen.queryByText('Call in Zoom')).toBeNull();
+  });
+
+  it('sends a press on a card action to Goodboy and the x of a card as its own action', async () => {
+    stubStoryInvoke({
+      calendar_chip_view: { view: OFFER, canClose: true },
+      calendar_chip_act: null,
+    });
+    render(<CallChipWindow />);
+    await act(async () => undefined);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Transcribe call' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+    await act(async () => undefined);
+
+    expect(callsTo('calendar_chip_act')).toEqual([
+      { action: { kind: 'transcribe' } },
+      { action: { kind: 'hide' } },
+    ]);
+    expect(callsTo('calendar_chip_dismiss')).toEqual([]);
+  });
+
+  it('keeps the corner Rust anchored when the card becomes a pill, and drops a late answer', async () => {
+    let answer: (anchor: unknown) => void = () => undefined;
+    stubStoryInvoke({
+      calendar_chip_view: { view: OFFER, canClose: true },
+      calendar_chip_resize: () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    });
+    const view = render(<CallChipWindow />);
+    await act(async () => undefined);
+    const frame = document.querySelector('[data-call-chip]')?.parentElement?.parentElement;
+    expect(frame?.getAttribute('data-anchor')).toBe('left top');
+
+    await measure();
+    await act(async () => answer({ isRight: true, isBottom: true }));
+    expect(frame?.getAttribute('data-anchor')).toBe('right bottom');
+
+    await emit({ view: LIVE, canClose: true });
+    expect(frame?.getAttribute('data-anchor')).toBe('right bottom');
+
+    await measure();
+    view.unmount();
+    await act(async () => answer({ isRight: false, isBottom: false }));
   });
 
   it('shows a close button on a running transcript and tells Rust to close, not the reducer', async () => {
@@ -179,7 +222,7 @@ describe('the call chip window', () => {
     expect(screen.queryByRole('button', { name: 'Hide' })).toBeNull();
   });
 
-  it('says so on the chip when closing did not work', async () => {
+  it('says so on the chip when closing did not work, and the x of that card brings the pill back', async () => {
     stubStoryInvoke({
       calendar_chip_view: { view: LIVE, canClose: true },
       calendar_chip_dismiss: () => {
@@ -192,6 +235,10 @@ describe('the call chip window', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
     await act(async () => undefined);
 
-    screen.getByRole('alert');
+    screen.getByText("That didn't go through");
+    screen.getByText('Press the button again.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+    screen.getByText('12:34');
   });
 });

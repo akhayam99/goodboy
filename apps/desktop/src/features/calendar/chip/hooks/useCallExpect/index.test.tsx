@@ -102,7 +102,7 @@ describe('useCallExpect', () => {
   it('expects nothing while no reminder is on screen', async () => {
     mount(true);
     await act(async () => undefined);
-    await show({ state: { kind: 'in-call', call: MEET, joinedAt: 1_000 } });
+    await show({ state: { kind: 'hidden' } });
 
     expect(told()).toEqual([]);
   });
@@ -121,10 +121,9 @@ describe('useCallExpect', () => {
     expect(told()).toEqual([{ apps: ['zoom'] }]);
   });
 
-  it('keeps expecting through a snooze and a link check', async () => {
+  it('keeps expecting through a link check', async () => {
     mount(true);
     await show({ state: { kind: 'check-link', call: MEET } });
-    await show({ state: { kind: 'snoozed', call: MEET, until: 1_500 } });
 
     expect(told()).toEqual([{ apps: [] }]);
   });

@@ -1,4 +1,5 @@
 import type { MeetingRecorderSnapshot } from '@goodboy/types';
+import { callNoticeMemo } from '../../meeting-recorder/callNoticeMemo';
 import { meetingRecorderCommands } from '../../meeting-recorder/meetingRecorderCommands';
 import { transcribeCommands } from '../../../shared/speechModel/transcribeCommands';
 import { abandonTranscribeStart } from './abandonTranscribeStart';
@@ -11,9 +12,10 @@ import { useCallChipTranscribeStore, type TranscribeIntent } from './callChipTra
 import type { ChipCall } from './callChipTypes';
 import { ensureMeetingOfCall } from './ensureMeetingOfCall';
 import { openChipMeeting } from './openChipMeeting';
-import { reportChipError } from './reportChipError';
+import { showChipFault } from './showChipFault';
 import { startCapture } from './startCapture';
 import { transcribableStatusOf } from './transcribableStatusOf';
+import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
 
 const MINUTE_MS = 60_000;
 
@@ -32,7 +34,7 @@ type SavedParams = {
   readonly snapshot: MeetingRecorderSnapshot | null;
   readonly meetingKey: string;
   readonly title: string;
-  readonly isAuto: boolean;
+  readonly now: number;
 };
 
 const setIntent = ({ intent }: IntentParams): void => {
@@ -51,6 +53,7 @@ const beginTranscribe = async ({ now }: Pick<Params, 'now'>): Promise<void> => {
   if (call === null) {
     return;
   }
+  clearIntent();
   const status = await transcribableStatusOf();
   if (status === null) {
     return;
@@ -74,7 +77,7 @@ const beginTranscribe = async ({ now }: Pick<Params, 'now'>): Promise<void> => {
   applyChipInput({ input: { kind: 'accepted', callId: call.id }, now });
 };
 
-const keepSaved = ({ snapshot, meetingKey, title, isAuto }: SavedParams): void => {
+const keepSaved = ({ snapshot, meetingKey, title, now }: SavedParams): void => {
   if (snapshot === null || snapshot.meetingKey !== meetingKey) {
     return;
   }
@@ -84,10 +87,9 @@ const keepSaved = ({ snapshot, meetingKey, title, isAuto }: SavedParams): void =
       meetingKey,
       title,
       minutes: Math.max(1, Math.round(snapshot.elapsedMs / MINUTE_MS)),
-      isLeft: isAuto && snapshot.pauseCause === 'left',
+      savedAt: now,
     },
   });
-  useCallChipTranscribeStore.setState({ note: null });
 };
 
 const run = async ({ action, snapshot, title, now }: Params): Promise<void> => {
@@ -108,18 +110,16 @@ const run = async ({ action, snapshot, title, now }: Params): Promise<void> => {
     }
     return;
   }
-  if (action.kind === 'close-saved') {
+  if (action.kind === 'close-card') {
     clearIntent();
     return;
   }
   if (action.kind === 'recorder') {
+    if (action.op === 'start') {
+      callNoticeMemo.write(true);
+    }
     if (action.op === 'stop') {
-      keepSaved({
-        snapshot,
-        meetingKey: action.meetingKey,
-        title,
-        isAuto: action.isAuto === true,
-      });
+      keepSaved({ snapshot, meetingKey: action.meetingKey, title, now });
       await closeAdHocMeetingEnd({ meetingKey: action.meetingKey, now });
       await discardEmptyAdHocMeeting({ meetingKey: action.meetingKey });
     }
@@ -136,6 +136,7 @@ const run = async ({ action, snapshot, title, now }: Params): Promise<void> => {
     await meetingRecorderCommands.openSettings({ pane: action.pane });
     return;
   }
+  clearIntent();
   await openChipMeeting({ meetingKey: action.meetingKey });
 };
 
@@ -148,6 +149,11 @@ export const runTranscribeAction = async ({
   try {
     await run({ action, snapshot, title, now });
   } catch (error: unknown) {
-    reportChipError({ title: "Couldn't complete that from the call chip", error });
+    const isStart = action.kind === 'transcribe';
+    showChipFault({
+      title: isStart ? TRANSCRIBE_CHIP_COPY.failedTitle : TRANSCRIBE_CHIP_COPY.actionFailedTitle,
+      error,
+      retry: isStart ? 'transcribe' : null,
+    });
   }
 };

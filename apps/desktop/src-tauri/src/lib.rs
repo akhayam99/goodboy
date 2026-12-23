@@ -433,7 +433,6 @@ pub fn run() {
             calendar::commands::calendar_ics_add,
             calendar::commands::calendar_ics_remove,
             calendar::alerts_commands::calendar_alerts_arm,
-            calendar::alerts_commands::calendar_alerts_snooze,
             calendar::alerts_commands::calendar_chip_show,
             calendar::alerts_commands::calendar_chip_header,
             calendar::alerts_commands::calendar_chip_hide,

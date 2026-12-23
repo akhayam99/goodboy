@@ -528,13 +528,13 @@
         },
         {
           "title": "When you leave the call",
-          "text": "Today leaving a call does not pause or stop the transcript, in any app. Use Pause transcript or Stop transcript on the chip.",
+          "text": "Today leaving a call does not pause or stop the transcript, in any app. Use pause or stop on the chip.",
           "group": "Transcription",
           "also": "leaving a call"
         },
         {
           "title": "Mute mic",
-          "text": "Mute mic on the call chip keeps your own speech out of the transcript while the call goes on being transcribed.",
+          "text": "Mute mic on the meeting keeps your own speech out of the transcript while the call goes on being transcribed.",
           "group": "Transcription",
           "also": "pause me"
         },

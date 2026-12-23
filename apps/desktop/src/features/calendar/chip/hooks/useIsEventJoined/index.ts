@@ -1,4 +1,4 @@
-import { useCallChipStore } from '../../callChipStore';
+import { useCallQuietStore } from '../../../../notifications/away/callQuietStore';
 import { isEventJoinedOf } from '../../isEventJoinedOf';
 
 type Params = {
@@ -6,4 +6,4 @@ type Params = {
 };
 
 export const useIsEventJoined = ({ eventId }: Params): boolean =>
-  useCallChipStore(({ state }) => isEventJoinedOf({ state, eventId }));
+  useCallQuietStore(({ quiet }) => isEventJoinedOf({ quiet, eventId }));

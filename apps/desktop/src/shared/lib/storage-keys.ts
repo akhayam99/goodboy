@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   awayBadge: `${PREFIX}away-badge:v1`,
   awayBanner: `${PREFIX}away-banner:v1`,
   callChip: `${PREFIX}call-chip:v1`,
+  callNoticeShown: `${PREFIX}call-notice-shown:v1`,
   pricingSortKey: `${PREFIX}pricing-sort-key`,
   diffLayoutMode: `${PREFIX}diff-layout-mode`,
   diffWrap: `${PREFIX}diff-wrap`,

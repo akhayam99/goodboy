@@ -20,8 +20,6 @@ import {
   importStore,
   resetStorySpies,
   resetStoryStore,
-  storySpies,
-  stubStoryInvoke,
 } from '../../../../../store/storyHarness';
 import { stillMotion } from '../../../../../__tests__/helpers/stillMotion';
 import { ToastProvider } from '../../../../../shared/components/Toast';
@@ -69,7 +67,6 @@ beforeEach(async () => {
   stillMotion();
   resetStorySpies();
   await resetStoryStore();
-  stubStoryInvoke({ calendar_alerts_snooze: true });
   useCallNoticeStore.setState({ notices: [] });
   useCallChipStore.setState({ state: { kind: 'hidden' } });
   useAwayAlertsStore.setState({ isCallChipOn: true });
@@ -83,13 +80,13 @@ afterEach(() => {
 });
 
 describe('useCalendarNotices', () => {
-  it('shows a meeting with a link as a toast with Join call and Remind me in 5m', () => {
+  it('shows a meeting with a link as a toast with Join call and no reminder button', () => {
     mount();
     alert(callOf('sync'), 'five-minutes');
 
     screen.getByText('Harborline sync');
     screen.getByRole('button', { name: 'Join call' });
-    screen.getByRole('button', { name: 'Remind me in 5m' });
+    expect(screen.queryByRole('button', { name: 'Remind me in 5m' })).toBeNull();
   });
 
   it('shows a meeting without a link as a reminder with no Join call', () => {
@@ -147,20 +144,5 @@ describe('useCalendarNotices', () => {
     );
     expect(titles[0]).toContain('late');
     expect(titles[1]).toContain('soon');
-  });
-
-  it('arms the snooze for five minutes and leaves the card on success', async () => {
-    mount();
-    alert(callOf('sync'), 'five-minutes');
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Remind me in 5m' }));
-    });
-
-    const snooze = storySpies.tauriInvoke.mock.calls.find(
-      (call) => call[0] === 'calendar_alerts_snooze',
-    );
-    expect(snooze?.[1]).toMatchObject({ eventId: 'sync' });
-    await waitFor(() => expect(screen.queryByText('Harborline sync')).toBeNull());
   });
 });

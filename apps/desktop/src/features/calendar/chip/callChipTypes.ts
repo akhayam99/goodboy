@@ -1,9 +1,8 @@
 import type { MeetingKey } from '@goodboy/types';
-import type { StatusMarkSpec } from '@goodboy/ui';
-import type { AwayBanner } from '../../notifications/away/awayBannersOf';
 import type { TranscribeAction, TranscribeView } from './callChipTranscribeTypes';
+import type { ChipFace, RecordClock } from './chipFaceTypes';
 
-export type CallMoment = 'five-minutes' | 'one-minute' | 'snoozed' | 'ended';
+export type CallMoment = 'five-minutes' | 'one-minute' | 'ended';
 
 export type ArmedCall = Readonly<{
   eventId: string;
@@ -31,49 +30,30 @@ export type ChipCall = Readonly<{
 export type ChipState =
   | Readonly<{ kind: 'hidden' }>
   | Readonly<{ kind: 'soon' | 'countdown' | 'check-link'; call: ChipCall }>
-  | Readonly<{ kind: 'snoozed'; call: ChipCall; until: number }>
-  | Readonly<{ kind: 'offered'; call: ChipCall; app: string; offeredAt: number }>
-  | Readonly<{ kind: 'in-call'; call: ChipCall; joinedAt: number; isOfferAnswered?: boolean }>
-  | Readonly<{
-      kind: 'after';
-      call: ChipCall;
-      joinedAt: number;
-      held: ReadonlyArray<AwayBanner>;
-    }>;
+  | Readonly<{ kind: 'offered'; call: ChipCall; app: string | null; offeredAt: number }>;
 
 export type ReducerAction =
-  | Readonly<{ kind: 'join' | 'snooze' | 'hide' | 'return' | 'not-now' }>
-  | Readonly<{ kind: 'joined'; call: ChipCall }>
-  | Readonly<{ kind: 'open'; rowKey: string }>;
+  Readonly<{ kind: 'join' | 'hide' }> | Readonly<{ kind: 'joined'; call: ChipCall }>;
 
 export type ChipAction = ReducerAction | TranscribeAction;
 
 export type ChipInput =
   | Readonly<{ kind: 'alert'; moment: CallMoment; call: ChipCall }>
-  | Readonly<{ kind: 'ended'; call: ChipCall; held: ReadonlyArray<AwayBanner> }>
-  | Readonly<{ kind: 'snoozed'; eventId: string; until: number }>
+  | Readonly<{ kind: 'ended'; call: ChipCall }>
   | Readonly<{ kind: 'joined'; call: ChipCall }>
   | Readonly<{ kind: 'detected'; call: ChipCall; app: string }>
   | Readonly<{ kind: 'accepted' | 'lapsed'; callId: string }>
-  | Readonly<{ kind: 'join' | 'snooze' | 'hide' | 'return' | 'not-now' }>;
+  | Readonly<{ kind: 'join' | 'hide' }>;
 
 export type ChipEffect =
   | Readonly<{ kind: 'open-link'; call: ChipCall }>
-  | Readonly<{ kind: 'snooze'; eventId: string; at: number }>
   | Readonly<{ kind: 'quiet'; eventId: string; until: number }>
-  | Readonly<{ kind: 'declined'; call: ChipCall; at: number }>;
+  | Readonly<{ kind: 'answered'; call: ChipCall; at: number; isDeclined: boolean }>;
 
 export type ChipDecision = Readonly<{
   key: string;
   canClose: boolean;
   isReminder?: boolean;
-}>;
-
-export type ChipRow = Readonly<{
-  key: string;
-  text: string;
-  mark: StatusMarkSpec;
-  canOpen: boolean;
 }>;
 
 export type ChipView =
@@ -82,44 +62,27 @@ export type ChipView =
       kind: 'soon';
       title: string;
       start: number;
-      host: string;
-      canJoin?: boolean;
-      rows: ReadonlyArray<ChipRow>;
+      canJoin: boolean;
+      recording: RecordClock | null;
     }>
   | Readonly<{
       kind: 'countdown';
       title: string;
       start: number;
-      end: number;
-      host: string;
-      canJoin?: boolean;
-      people: ReadonlyArray<string>;
+      canJoin: boolean;
+      canTranscribe: boolean;
+      recording: RecordClock | null;
     }>
   | Readonly<{ kind: 'check-link'; title: string; host: string }>
-  | Readonly<{ kind: 'snoozed'; start: number; until: number }>
   | Readonly<{
       kind: 'offered';
-      app: string;
-      startedAt: number;
-      matchedTitle: string | null;
-    }>
-  | Readonly<{
-      kind: 'in-call';
       title: string;
-      end: number | null;
-      joinedAt: number;
-      heldCount: number;
-      canTranscribe: boolean;
-      canReturn: boolean;
-    }>
-  | Readonly<{
-      kind: 'after';
+      app: string | null;
       start: number;
-      end: number;
-      rows: ReadonlyArray<ChipRow>;
+      isOnCalendar: boolean;
     }>;
 
 export type ChipFrame = Readonly<{
-  view: ChipView;
+  view: ChipFace;
   canClose: boolean;
 }>;

@@ -1,55 +1,53 @@
-import type { StatusMarkSpec } from '@goodboy/ui';
-import { joinFacts } from '../../../shared/utils/joinFacts';
-import { attentionMarkOf } from '../../session/attentionMarkOf';
-import type { AwayBanner } from '../../notifications/away/awayBannersOf';
 import { linkHostOf } from '../linkHostOf';
 import type { TranscribeView } from './callChipTranscribeTypes';
-import type { ChipRow, ChipState, ChipView } from './callChipTypes';
+import type { ChipState, ChipView } from './callChipTypes';
+import { chipDecisionOf } from './chipDecisionOf';
+import type { RecordClock } from './chipFaceTypes';
 
 type Params = {
   readonly state: ChipState;
-  readonly waiting: ReadonlyArray<ChipRow>;
-  readonly heldCount: number;
   readonly canTranscribe: boolean;
   readonly transcribe: TranscribeView | null;
+  readonly now: number;
 };
 
-type HeldParams = {
-  readonly held: ReadonlyArray<AwayBanner>;
+type QuietParams = {
+  readonly transcribe: TranscribeView | null;
+  readonly now: number;
 };
 
-const WAITING: StatusMarkSpec = { kind: 'dot', tone: 'warning' };
-
-const heldRowsOf = ({ held }: HeldParams): ReadonlyArray<ChipRow> =>
-  held.map((banner) => ({
-    key: banner.keys[0] ?? banner.title,
-    text: joinFacts({ facts: [banner.title, banner.body] }),
-    mark: banner.reason === null ? WAITING : attentionMarkOf({ reason: banner.reason }),
-    canOpen: banner.sessionId !== null,
-  }));
+const quietClockOf = ({ transcribe, now }: QuietParams): RecordClock | null => {
+  if (transcribe === null || transcribe.kind !== 'transcribing') {
+    return null;
+  }
+  if (transcribe.phase === 'writing' || chipDecisionOf({ view: transcribe, now }) !== null) {
+    return null;
+  }
+  return { elapsedMs: transcribe.elapsedMs, runningSince: transcribe.runningSince };
+};
 
 export const callChipViewOf = ({
   state,
-  waiting,
-  heldCount,
   canTranscribe,
   transcribe,
+  now,
 }: Params): ChipView | null => {
-  if (transcribe !== null) {
+  const recording = quietClockOf({ transcribe, now });
+  const isReminder = state.kind !== 'hidden' && state.kind !== 'offered';
+  if (transcribe !== null && !(recording !== null && isReminder)) {
     return transcribe;
   }
   if (state.kind === 'hidden') {
     return null;
   }
   const { call } = state;
-  const host = call.link === null ? '' : (linkHostOf({ link: call.link }) ?? call.link);
-  const shownHost = call.isLinkTrusted ? '' : host;
   if (state.kind === 'offered') {
     return {
       kind: 'offered',
+      title: call.title,
       app: state.app,
-      startedAt: call.start,
-      matchedTitle: call.link === null ? null : call.title,
+      start: call.start,
+      isOnCalendar: call.link !== null,
     };
   }
   if (state.kind === 'soon') {
@@ -57,9 +55,8 @@ export const callChipViewOf = ({
       kind: 'soon',
       title: call.title,
       start: call.start,
-      host: shownHost,
       canJoin: call.link !== null,
-      rows: waiting,
+      recording,
     };
   }
   if (state.kind === 'countdown') {
@@ -67,36 +64,11 @@ export const callChipViewOf = ({
       kind: 'countdown',
       title: call.title,
       start: call.start,
-      end: call.end,
-      host: shownHost,
       canJoin: call.link !== null,
-      people: call.people,
+      canTranscribe: canTranscribe && recording === null,
+      recording,
     };
   }
-  if (state.kind === 'check-link') {
-    return { kind: 'check-link', title: call.title, host };
-  }
-  if (state.kind === 'snoozed') {
-    return { kind: 'snoozed', start: call.start, until: state.until };
-  }
-  if (state.kind === 'in-call') {
-    return {
-      kind: 'in-call',
-      title: call.title,
-      end: call.link === null ? null : call.end,
-      joinedAt: state.joinedAt,
-      heldCount,
-      canTranscribe,
-      canReturn: call.link !== null,
-    };
-  }
-  if (state.kind !== 'after') {
-    return null;
-  }
-  return {
-    kind: 'after',
-    start: call.start,
-    end: call.end,
-    rows: heldRowsOf({ held: state.held }),
-  };
+  const host = call.link === null ? '' : (linkHostOf({ link: call.link }) ?? call.link);
+  return { kind: 'check-link', title: call.title, host };
 };

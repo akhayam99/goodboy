@@ -10,7 +10,7 @@ use super::alerts_runner::CallAlerts;
 use super::alerts_window::{
     can_close_chip, hide_chip, is_chip_due, is_chip_wanted, is_indicator_needed,
     is_indicator_required, is_main_frontmost, is_reminder_in_front, resize_chip, show_chip,
-    ChipDecision, DueParams, CHIP_LABEL,
+    ChipAnchor, ChipDecision, DueParams, CHIP_LABEL,
 };
 use super::error::CalendarError;
 use crate::meeting_recorder::state::RecorderState;
@@ -178,21 +178,14 @@ pub(crate) fn frame_of(held: &Held, state: RecorderState) -> Option<ChipFrame> {
 #[serde(tag = "kind", rename_all = "kebab-case")]
 pub(crate) enum ChipAction {
     Join,
-    Snooze,
     Hide,
-    Return,
-    NotNow,
     Joined {
         call: Value,
-    },
-    Open {
-        #[serde(rename = "rowKey")]
-        row_key: String,
     },
     Transcribe,
     ModelRetry,
     ModelCancel,
-    CloseSaved,
+    CloseCard,
     #[serde(rename_all = "camelCase")]
     Recorder {
         op: RecorderOp,
@@ -304,21 +297,7 @@ pub async fn calendar_alerts_arm(
     Ok(alerts.arm(calls))
 }
 
-#[tauri::command]
-pub async fn calendar_alerts_snooze(
-    alerts: State<'_, CallAlerts>,
-    event_id: String,
-    at: i64,
-) -> Result<bool, CalendarError> {
-    Ok(alerts.snooze(&event_id, at))
-}
-
-fn sync_chip(
-    app: &AppHandle,
-    chip: &ChipView,
-    state: RecorderState,
-    height: f64,
-) -> Result<(), CalendarError> {
+fn sync_chip(app: &AppHandle, chip: &ChipView, state: RecorderState) -> Result<(), CalendarError> {
     chip.note_state(state);
     let held = chip.held();
     let is_frontmost = header_in_front(app, chip);
@@ -329,7 +308,7 @@ fn sync_chip(
         return Ok(());
     };
     let can_close = frame.can_close;
-    if show_chip(app, height)? {
+    if show_chip(app)? {
         chip.note_sent(can_close);
         return Ok(());
     }
@@ -345,12 +324,11 @@ pub async fn calendar_chip_show(
     chip: State<'_, ChipView>,
     recorder: State<'_, Recorder>,
     view: Value,
-    height: f64,
     decision: Option<ChipDecision>,
 ) -> Result<(), CalendarError> {
     let view = checked_view(view)?;
     chip.show(view, decision);
-    sync_chip(&app, &chip, recorder.state().state, height)
+    sync_chip(&app, &chip, recorder.state().state)
 }
 
 #[tauri::command]
@@ -414,7 +392,7 @@ pub async fn calendar_chip_resize(
     app: AppHandle,
     width: f64,
     height: f64,
-) -> Result<(), CalendarError> {
+) -> Result<Option<ChipAnchor>, CalendarError> {
     resize_chip(&app, width, height)
 }
 
@@ -440,26 +418,17 @@ mod tests {
     fn a_chip_action_reads_its_kind() {
         for (wire, action) in [
             (json!({ "kind": "join" }), ChipAction::Join),
-            (json!({ "kind": "snooze" }), ChipAction::Snooze),
             (json!({ "kind": "hide" }), ChipAction::Hide),
-            (json!({ "kind": "return" }), ChipAction::Return),
-            (json!({ "kind": "not-now" }), ChipAction::NotNow),
             (
                 json!({ "kind": "joined", "call": { "id": "northwind-sync" } }),
                 ChipAction::Joined {
                     call: json!({ "id": "northwind-sync" }),
                 },
             ),
-            (
-                json!({ "kind": "open", "rowKey": "session-1" }),
-                ChipAction::Open {
-                    row_key: "session-1".to_string(),
-                },
-            ),
             (json!({ "kind": "transcribe" }), ChipAction::Transcribe),
             (json!({ "kind": "model-retry" }), ChipAction::ModelRetry),
             (json!({ "kind": "model-cancel" }), ChipAction::ModelCancel),
-            (json!({ "kind": "close-saved" }), ChipAction::CloseSaved),
+            (json!({ "kind": "close-card" }), ChipAction::CloseCard),
             (
                 json!({ "kind": "recorder", "op": "pause", "meetingKey": "harborline-sync" }),
                 ChipAction::Recorder {

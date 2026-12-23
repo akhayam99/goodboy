@@ -6,7 +6,7 @@ import {
   type CalendarSourceId,
 } from '@goodboy/types';
 import { formatClock } from '../../shared/utils/time/formatClock';
-import { chipLinesOf } from './chip/chipLinesOf';
+import { chipTimeOf } from './chip/chipTimeOf';
 import { nowNextOf } from './nowNextOf';
 
 const SOURCE = brandId<CalendarSourceId>({ value: 'mac' });
@@ -159,13 +159,10 @@ describe('nowNextOf', () => {
     const start = NOW + 5 * MINUTE - 20_000;
     const event = eventOf({ id: 'Harborline sync', from: 0, minutes: 30, callLink: LINK });
     const line = lineOf([{ ...event, start, end: start + 30 * MINUTE }]);
-    const chip = chipLinesOf({
-      view: { kind: 'soon', title: 'Harborline sync', start, host: 'meet.google.com', rows: [] },
-      now: NOW,
-    });
+    const chip = chipTimeOf({ time: { kind: 'start', start }, now: NOW });
 
     expect(line?.facts).toContain('in 5m');
-    expect(chip.sub).toContain('in 5m');
+    expect(chip).toBe('in 5 min');
   });
 
   it('ignores declined and cancelled meetings', () => {

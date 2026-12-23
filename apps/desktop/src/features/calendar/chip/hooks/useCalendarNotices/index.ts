@@ -3,7 +3,6 @@ import { useNow } from '../../../../../shared/hooks/useNow';
 import { useIsWindowFocused } from '../../../../../shared/hooks/useIsWindowFocused';
 import { useToast } from '../../../../../shared/components/Toast';
 import type { ToastAction } from '../../../../../shared/components/Toast';
-import { formatClock } from '../../../../../shared/utils/time/formatClock';
 import { isMainWindow } from '../../../../workspace/window';
 import { actionButtonLookOf } from '../../../../actions/actionButtonLookOf';
 import { useAwayAlertsStore } from '../../../../notifications/away/awayAlertsStore';
@@ -15,53 +14,28 @@ import { calendarAnnounceOf } from '../../calendarAnnounceOf';
 import { joinNotice } from '../../joinNotice';
 import { openEventNotice } from '../../openEventNotice';
 import { calendarNoticeOf } from '../../calendarNoticeOf';
-import { callChipCommands } from '../../callChipCommands';
 import { useCallChipStore } from '../../callChipStore';
 import type { ChipCall } from '../../callChipTypes';
 import { useCallNoticeStore } from '../../callNoticeStore';
 import type { CallNotice } from '../../callNoticeTypes';
 import { reportChipError } from '../../reportChipError';
 
-const SNOOZE_MS = 5 * 60_000;
 const TICK_MS = 1_000;
 
 const JOIN = actionButtonLookOf({ verb: 'Join call', variant: 'primary' });
 const OPEN_LINK = actionButtonLookOf({ verb: 'Open link', variant: 'primary' });
-const SNOOZE = actionButtonLookOf({ verb: 'Remind me in 5m', variant: 'ghost' });
 const OPEN_EVENT = actionButtonLookOf({ verb: 'Open event', variant: 'ghost' });
 
 type CallParams = {
   readonly call: ChipCall;
 };
 
-type ShowToast = ReturnType<typeof useToast>['showToast'];
-
-type SnoozeParams = CallParams & {
-  readonly showToast: ShowToast;
-};
-
 const dropNotice = ({ call }: CallParams): void => {
   applyCallNotice({ input: { kind: 'drop', callId: call.id } });
   const chip = useCallChipStore.getState().state;
-  if (chip.kind !== 'hidden' && chip.call.id === call.id) {
+  if (chip.kind !== 'hidden' && chip.kind !== 'offered' && chip.call.id === call.id) {
     applyChipInput({ input: { kind: 'hide' }, now: Date.now() });
   }
-};
-
-const snoozeNotice = async ({ call, showToast }: SnoozeParams): Promise<void> => {
-  const at = Date.now() + SNOOZE_MS;
-  const isArmed = await callChipCommands.snooze({ eventId: call.id, at });
-  if (!isArmed) {
-    throw new Error('This call is no longer on your calendar.');
-  }
-  applyCallNotice({ input: { kind: 'drop', callId: call.id } });
-  applyChipInput({ input: { kind: 'snoozed', eventId: call.id, until: at }, now: Date.now() });
-  showToast({
-    kind: 'success',
-    title: 'Reminder set',
-    message: `${call.title} at ${formatClock({ at })}`,
-    dedupeKey: `snoozed:${call.id}:${at}`,
-  });
 };
 
 type AsyncParams = {
@@ -76,16 +50,14 @@ const reportAsync = ({ title, work }: AsyncParams): void => {
 type ActionsParams = {
   readonly notice: CallNotice;
   readonly canJoin: boolean;
-  readonly showToast: ShowToast;
 };
 
 type ActionPair = {
   readonly action: ToastAction;
-  readonly secondaryAction?: ToastAction;
   readonly onOpen?: () => void;
 };
 
-const noticeActionsOf = ({ notice, canJoin, showToast }: ActionsParams): ActionPair => {
+const noticeActionsOf = ({ notice, canJoin }: ActionsParams): ActionPair => {
   const { call, phase } = notice;
   const openEvent = () =>
     reportAsync({
@@ -118,28 +90,13 @@ const noticeActionsOf = ({ notice, canJoin, showToast }: ActionsParams): ActionP
           work: joinNotice({ notice, join: joinCall }),
         }),
     },
-    ...(isLinkCheck
-      ? {}
-      : {
-          secondaryAction: {
-            label: 'Remind me in 5m',
-            variant: SNOOZE.variant,
-            intent: SNOOZE.intent,
-            isKeptOpen: true,
-            onClick: () =>
-              reportAsync({
-                title: "Couldn't snooze the call",
-                work: snoozeNotice({ call, showToast }),
-              }),
-          },
-        }),
   };
 };
 
 type Params = Record<never, never>;
 
 export const useCalendarNotices = ({}: Params): void => {
-  const { showToast, showCalendarNotice, removeCalendarNotice } = useToast();
+  const { showCalendarNotice, removeCalendarNotice } = useToast();
   const notices = useCallNoticeStore((state) => state.notices);
   const chip = useCallChipStore((state) => state.state);
   const isFocused = useIsWindowFocused();
@@ -148,12 +105,7 @@ export const useCalendarNotices = ({}: Params): void => {
   const shown = useRef<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
-    if (
-      chip.kind === 'hidden' ||
-      chip.kind === 'soon' ||
-      chip.kind === 'countdown' ||
-      chip.kind === 'check-link'
-    ) {
+    if (chip.kind !== 'offered') {
       return;
     }
     applyCallNotice({ input: { kind: 'drop', callId: chip.call.id } });
@@ -169,14 +121,13 @@ export const useCalendarNotices = ({}: Params): void => {
     for (const notice of wanted) {
       const lines = calendarNoticeOf({ notice, now });
       next.add(lines.key);
-      const actions = noticeActionsOf({ notice, canJoin: lines.canJoin, showToast });
+      const actions = noticeActionsOf({ notice, canJoin: lines.canJoin });
       showCalendarNotice({
         key: lines.key,
         at: lines.at,
         title: lines.title,
         announce: calendarAnnounceOf({ notice }),
         message: lines.message,
-        context: lines.context,
         ...actions,
         onDismiss: () => dropNotice({ call: notice.call }),
       });
@@ -187,7 +138,7 @@ export const useCalendarNotices = ({}: Params): void => {
       }
     }
     shown.current = next;
-  }, [notices, isFocused, isChipOn, now, showToast, showCalendarNotice, removeCalendarNotice]);
+  }, [notices, isFocused, isChipOn, now, showCalendarNotice, removeCalendarNotice]);
 
   useEffect(
     () => () => {

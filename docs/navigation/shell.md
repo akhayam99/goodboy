@@ -428,19 +428,19 @@ The only window that is not a workspace window. What it says is in
   nearest to the screen side the window sits on, inside the work area.
 - A view is due when it is a decision (`ChipDecision` sent with `calendar_chip_show`:
   the offer, the calendar prompts, the model and notice steps, a coming automatic
-  end, the meeting ended question, a lost source or a failure), or when the
+  end, a call you left, a lost source, a failure or the saved card), or when the
   recorder needs an indicator and Goodboy's header is not in front
   (`is_indicator_needed`, `header_in_front`: the main window visible, not
   minimized and focused, `is_main_frontmost`, with its header on screen, which
   `calendar_chip_header` reports and a page load forgets). The launcher and the
   boot screen have no header, so the chip shows there. While the header is in front the top bar
-  (`NowChip`) holds the transcript state and a quiet running transcript
+  (`NowChip`) holds the transcript state and the pill of a running transcript
   has no window. `calendar_chip_dismiss` closes a decision until a different one
   arrives (a lost source that cleared and came back is a different one). It also
   closes the running indicator, until a decision arrives or the capture ends
   (`is_indicator_closed`, `ChipView::note_state`).
-  The automatic end and the notice step cannot be closed (`can_close_chip`). A quiet in-call view, a
-  snoozed call and the held notices after a call are no decision.
+  The automatic end and the notice step cannot be closed (`can_close_chip`). The pill of a
+  running, paused or saving transcript is no decision.
 - While the recorder needs an indicator, `calendar_chip_hide` does nothing and a
   Rust thread (`alerts_runner.rs`) recreates a destroyed window every two seconds,
   showing the last view `ChipView` kept, unless the person closed it. The same tick hides a window that is no
@@ -458,18 +458,19 @@ The only window that is not a workspace window. What it says is in
   `pause`, `resume` or `stop`), so a reloaded or closed main window never leaves a
   click dead. The chip has no delete action: `ChipAction` has no variant that
   deletes text, and a `stop-and-delete` kind is refused. It then sends the action to the main window as `calendar-chip-action`,
-  which handles the rest (`transcribe`, `not-now`, the model buttons,
-  `open-meeting`, `open-settings`, `close-saved`).
-- The main window builds every view. A recording view comes from the recorder
-  snapshot alone (`transcribeViewOf`), fed by `ChipRecorderFeed`, so a reload
-  rebuilds it; `chipExpiryOf` never expires the model, notice, transcribing or
-  saved views. The notice text comes from `meetings/copy` (`callNoticeOf`) and the
-  chip never carries transcript text.
+  which handles the rest (`join`, `hide`, `transcribe`, the model buttons,
+  `open-meeting`, `open-settings`, `close-card`).
+- The main window builds every view and turns it into a pill or a card
+  (`chipFaceOf`). A recording view comes from the recorder snapshot alone
+  (`transcribeViewOf`), fed by `ChipRecorderFeed`, so a reload rebuilds it. The
+  saved card leaves after eight seconds (`useChipTranscribe`). The notice text
+  comes from `meetings/copy` (`callNoticeOf`) and the chip never carries
+  transcript text.
 - The offer is a view too. `useCallOffer` in the main window turns a `call-presence`
   family into the `detected` input of `reduceCallChip`, which makes the `offered`
   state, and `callChipViewOf` makes the `offered` view. The window opens through
-  `calendar_chip_show` like any view and never takes focus. `useCallOffer` demotes it to the quiet in-call view with the `lapsed` input
-  five minutes after it opened, and `chipExpiryOf` never hides it. Only the main window calls `call_presence_watch`.
+  `calendar_chip_show` like any view and never takes focus. `useCallChipBridge` hides it with the `lapsed` input
+  five minutes after it opened (`chipLeaveOf`). Only the main window calls `call_presence_watch`.
 - `capabilities/call-chip.json` grants it only event listening and starting a drag
   of its own window.
 

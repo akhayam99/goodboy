@@ -1,18 +1,15 @@
-import { useEffect, useRef } from 'react';
-import { useAppStore } from '../../../../../store';
-import { useNowSessions } from '../../../../../shared/hooks/useNowSessions';
-import { useCallQuietStore } from '../../../../notifications/away/callQuietStore';
-import { beforeCallRowsOf } from '../../beforeCallRowsOf';
+import { useEffect, useRef, useState } from 'react';
+import { startPoll } from '../../../../../shared/lib/usePoll/startPoll';
 import { callChipCommands } from '../../callChipCommands';
 import { useCallChipStore } from '../../callChipStore';
 import type { TranscribeView } from '../../callChipTranscribeTypes';
 import type { ChipCall } from '../../callChipTypes';
 import { callChipViewOf } from '../../callChipViewOf';
 import { chipDecisionOf } from '../../chipDecisionOf';
+import { chipFaceOf } from '../../chipFaceOf';
 import { reportChipError } from '../../reportChipError';
-import { useDecisionKey } from '../useDecisionKey';
 
-const FIRST_HEIGHT = 120;
+const TICK_MS = 1_000;
 
 type ShowFailedParams = {
   readonly call: ChipCall;
@@ -32,12 +29,11 @@ const hideChip = (): void => {
 };
 
 export const useCallChipView = ({ onShowFailed, transcribe, canTranscribe }: Params): void => {
-  const { needsYou } = useNowSessions({});
   const chip = useCallChipStore((state) => state.state);
-  const heldCount = useCallQuietStore((state) => state.held.length);
-  const decisionKey = useDecisionKey({ transcribe });
+  const [decisionKey, setDecisionKey] = useState<string | null>(null);
   const isShown = useRef(false);
   const isMounted = useRef(true);
+  const sent = useRef(0);
 
   useEffect(() => {
     isMounted.current = true;
@@ -51,8 +47,20 @@ export const useCallChipView = ({ onShowFailed, transcribe, canTranscribe }: Par
   }, []);
 
   useEffect(() => {
-    const waiting = beforeCallRowsOf({ state: useAppStore.getState(), sessions: needsYou });
-    const view = callChipViewOf({ state: chip, waiting, heldCount, canTranscribe, transcribe });
+    const read = (): void => {
+      const now = Date.now();
+      const view = callChipViewOf({ state: chip, canTranscribe, transcribe, now });
+      setDecisionKey(view === null ? null : (chipDecisionOf({ view, now })?.key ?? null));
+    };
+    read();
+    return startPoll({ run: read, everyMs: TICK_MS, gate: 'always', isImmediate: false });
+  }, [chip, canTranscribe, transcribe]);
+
+  useEffect(() => {
+    const now = Date.now();
+    const view = callChipViewOf({ state: chip, canTranscribe, transcribe, now });
+    sent.current += 1;
+    const mine = sent.current;
     if (view === null) {
       if (!isShown.current) {
         return;
@@ -62,7 +70,7 @@ export const useCallChipView = ({ onShowFailed, transcribe, canTranscribe }: Par
       return;
     }
     callChipCommands
-      .show({ view, height: FIRST_HEIGHT, decision: chipDecisionOf({ view, now: Date.now() }) })
+      .show({ view: chipFaceOf({ view, now }), decision: chipDecisionOf({ view, now }) })
       .then(() => {
         if (!isMounted.current) {
           hideChip();
@@ -71,11 +79,14 @@ export const useCallChipView = ({ onShowFailed, transcribe, canTranscribe }: Par
         isShown.current = true;
       })
       .catch((error: unknown) => {
+        if (mine !== sent.current) {
+          return;
+        }
         if (chip.kind === 'hidden') {
           reportChipError({ title: "Couldn't show the call chip", error });
           return;
         }
         onShowFailed({ call: chip.call, error });
       });
-  }, [chip, needsYou, heldCount, canTranscribe, transcribe, decisionKey, onShowFailed]);
+  }, [chip, canTranscribe, transcribe, decisionKey, onShowFailed]);
 };

@@ -10,13 +10,14 @@ type Params = {
   readonly snapshot: CallPresenceSnapshot | null;
   readonly calls: ReadonlyArray<ChipCall>;
   readonly handled: ReadonlyArray<string>;
+  readonly answered: ReadonlyArray<string>;
   readonly silencedUntil: number;
   readonly chip: ChipState;
   readonly canOffer: boolean;
   readonly now: number;
 };
 
-type FamilyParams = Pick<Params, 'calls' | 'chip' | 'silencedUntil' | 'now'> & {
+type FamilyParams = Pick<Params, 'calls' | 'chip' | 'answered' | 'silencedUntil' | 'now'> & {
   readonly family: CallPresenceFamily;
 };
 
@@ -28,23 +29,22 @@ export type CallOffer = Readonly<{
 
 type HeldParams = {
   readonly chip: ChipState;
+  readonly answered: ReadonlyArray<string>;
   readonly call: ChipCall;
 };
 
-const isHeldFor = ({ chip, call }: HeldParams): boolean => {
-  if (chip.kind === 'hidden' || chip.call.id !== call.id) {
-    return false;
+const isHeldFor = ({ chip, answered, call }: HeldParams): boolean => {
+  if (answered.includes(call.id)) {
+    return true;
   }
-  if (chip.kind === 'in-call') {
-    return chip.call.link === null || chip.isOfferAnswered === true;
-  }
-  return chip.kind === 'after' || chip.kind === 'offered';
+  return chip.kind === 'offered' && chip.call.id === call.id && chip.app !== null;
 };
 
 const offerOfFamily = ({
   family,
   calls,
   chip,
+  answered,
   silencedUntil,
   now,
 }: FamilyParams): CallOffer | null => {
@@ -57,7 +57,7 @@ const offerOfFamily = ({
     return null;
   }
   const call = event ?? adhocCallOf({ family });
-  if (isHeldFor({ chip, call })) {
+  if (isHeldFor({ chip, answered, call })) {
     return null;
   }
   return {
@@ -76,6 +76,7 @@ export const callOfferOf = ({
   snapshot,
   calls,
   handled,
+  answered,
   silencedUntil,
   chip,
   canOffer,
@@ -88,7 +89,7 @@ export const callOfferOf = ({
     .filter((family) => family.phase === 'present' && !handled.includes(offerKeyOf({ family })))
     .sort((left, right) => right.startedAtMs - left.startedAtMs);
   for (const family of fresh) {
-    const offer = offerOfFamily({ family, calls, chip, silencedUntil, now });
+    const offer = offerOfFamily({ family, calls, chip, answered, silencedUntil, now });
     if (offer !== null) {
       return offer;
     }

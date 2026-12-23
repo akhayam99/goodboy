@@ -12,32 +12,34 @@ type Transcribing = Extract<TranscribeView, { kind: 'transcribing' }>;
 
 const transcribing = (overrides: Partial<Transcribing>): Transcribing => ({
   kind: 'transcribing',
-  title: 'Northwind sync',
   meetingKey: 'northwind-sync',
   phase: 'live',
   elapsedMs: 0,
   runningSince: START,
   callEnd: null,
   pauseCause: null,
-  isMicPaused: false,
-  micLine: null,
-  keepGoingUntil: null,
-  note: null,
-  canReturn: true,
-  line: null,
+  reason: null,
   pane: null,
+  noticeText: 'Heads up',
   ...overrides,
 });
 
 const OVER: CallEnd = {
   reason: 'over',
-  hintAt: END,
   warnAt: END + 9 * MINUTE,
   stopAt: END + 10 * MINUTE,
 };
 
+const OFFERED: ChipView = {
+  kind: 'offered',
+  title: 'Zoom call, 10:30',
+  app: 'Zoom',
+  start: START,
+  isOnCalendar: false,
+};
+
 describe('chipDecisionOf', () => {
-  it('keeps a running transcript quiet, the header shows it', () => {
+  it('is no decision for a running transcript, so the pill can stay hidden', () => {
     expect(chipDecisionOf({ view: transcribing({}), now: START + MINUTE })).toBeNull();
     expect(
       chipDecisionOf({ view: transcribing({ phase: 'paused', pauseCause: 'me' }), now: START }),
@@ -46,44 +48,22 @@ describe('chipDecisionOf', () => {
     expect(chipDecisionOf({ view: transcribing({ phase: 'waiting' }), now: START })).toBeNull();
   });
 
-  it('keeps a transcript quiet while the meeting is still on', () => {
-    expect(chipDecisionOf({ view: transcribing({ callEnd: OVER }), now: END - 1 })).toBeNull();
-  });
-
-  it('asks once the meeting ended, and again as the automatic cut nears, which stays on until answered', () => {
+  it('asks only as the automatic end nears, and that card stays until answered', () => {
     const view = transcribing({ callEnd: OVER });
-    expect(chipDecisionOf({ view, now: END + MINUTE })).toEqual({
-      key: `ended:northwind-sync:${END + 10 * MINUTE}`,
-      canClose: true,
-    });
+    expect(chipDecisionOf({ view, now: END + MINUTE })).toBeNull();
     expect(chipDecisionOf({ view, now: END + 9 * MINUTE })).toEqual({
       key: `cut:northwind-sync:${END + 10 * MINUTE}`,
       canClose: false,
     });
   });
 
-  it('keeps one key for the ended question while speech moves when it asks, so a closed question stays closed', () => {
-    const early = transcribing({ callEnd: { ...OVER, hintAt: END + 3 * MINUTE } });
-    const later = transcribing({ callEnd: { ...OVER, hintAt: END + 6 * MINUTE } });
-    expect(chipDecisionOf({ view: early, now: END + MINUTE })).toBeNull();
-    expect(chipDecisionOf({ view: early, now: END + 4 * MINUTE })?.key).toBe(
-      chipDecisionOf({ view: later, now: END + 7 * MINUTE })?.key,
-    );
-  });
-
-  it('asks nothing while the text is written after Stop, whatever the end clock says', () => {
-    for (const now of [END + MINUTE, END + 9 * MINUTE]) {
-      expect(
-        chipDecisionOf({ view: transcribing({ phase: 'writing', callEnd: OVER }), now }),
-      ).toBeNull();
-    }
-  });
-
-  it('asks about the end at once for a transcript started after the meeting ended', () => {
-    const view = transcribing({ callEnd: OVER, runningSince: END + 2 * MINUTE });
-    expect(chipDecisionOf({ view, now: END + 2 * MINUTE })?.key).toBe(
-      `ended:northwind-sync:${END + 10 * MINUTE}`,
-    );
+  it('asks nothing while the text is saved after Stop, whatever the end clock says', () => {
+    expect(
+      chipDecisionOf({
+        view: transcribing({ phase: 'writing', callEnd: OVER }),
+        now: END + 9 * MINUTE,
+      }),
+    ).toBeNull();
   });
 
   it('asks when a call app reports the call over and I left', () => {
@@ -121,10 +101,9 @@ describe('chipDecisionOf', () => {
   it('puts the automatic end over a lost source, so a closed error never hides the countdown', () => {
     for (const phase of ['mic-only', 'call-only'] as const) {
       const view = transcribing({ phase, callEnd: OVER });
-      expect(chipDecisionOf({ view, now: END + MINUTE })).toEqual({
-        key: `error:northwind-sync:${phase}`,
-        canClose: true,
-      });
+      expect(chipDecisionOf({ view, now: END + MINUTE })?.key).toBe(
+        `error:northwind-sync:${phase}`,
+      );
       expect(chipDecisionOf({ view, now: END + 9 * MINUTE })).toEqual({
         key: `cut:northwind-sync:${END + 10 * MINUTE}`,
         canClose: false,
@@ -133,8 +112,7 @@ describe('chipDecisionOf', () => {
   });
 
   it('gives each cut its own key so a closed warning does not hide the next one', () => {
-    const view = transcribing({ callEnd: OVER });
-    const first = chipDecisionOf({ view, now: END + 9 * MINUTE });
+    const first = chipDecisionOf({ view: transcribing({ callEnd: OVER }), now: END + 9 * MINUTE });
     const later = chipDecisionOf({
       view: transcribing({
         callEnd: { reason: 'over', warnAt: END + 39 * MINUTE, stopAt: END + 40 * MINUTE },
@@ -144,21 +122,9 @@ describe('chipDecisionOf', () => {
     expect(first?.key).not.toBe(later?.key);
   });
 
-  it('never lets the notice or the model step be closed', () => {
-    const notice: ChipView = {
-      kind: 'notice',
-      title: 'Northwind sync',
-      meetingKey: 'northwind-sync',
-      noticeText: 'Heads up',
-    };
-    const model: ChipView = {
-      kind: 'model',
-      title: 'Northwind sync',
-      text: 'Downloading the speech model, 38% of 574 MB',
-      percent: 38,
-      action: 'cancel',
-      actionLabel: 'Cancel download',
-    };
+  it('never lets the message or the model step be closed from the window', () => {
+    const notice: ChipView = { kind: 'notice', meetingKey: 'northwind-sync', noticeText: 'Hi' };
+    const model: ChipView = { kind: 'model', percent: 38 };
     expect(chipDecisionOf({ view: notice, now: START })).toEqual({
       key: 'notice:northwind-sync',
       canClose: false,
@@ -166,24 +132,19 @@ describe('chipDecisionOf', () => {
     expect(chipDecisionOf({ view: model, now: START })).toEqual({ key: 'model', canClose: false });
   });
 
-  it('lets the offer, the saved note and the calendar prompts be closed', () => {
+  it('lets the offer, the saved card, a failure and the calendar cards be closed', () => {
     const views: ReadonlyArray<ChipView> = [
-      { kind: 'offered', app: 'Zoom', startedAt: START, matchedTitle: null },
-      {
-        kind: 'saved',
-        title: 'Northwind sync',
-        meetingKey: 'northwind-sync',
-        minutes: 41,
-        isLeft: false,
-      },
-      { kind: 'soon', title: 'Northwind sync', start: START, host: 'meet.google.com', rows: [] },
+      OFFERED,
+      { kind: 'saved', title: 'Northwind sync', meetingKey: 'northwind-sync', minutes: 41 },
+      { kind: 'fault', title: "Couldn't do that", reason: 'northwind is down', retry: null },
+      { kind: 'soon', title: 'Northwind sync', start: START, canJoin: true, recording: null },
       {
         kind: 'countdown',
         title: 'Northwind sync',
         start: START,
-        end: END,
-        host: 'meet.google.com',
-        people: [],
+        canJoin: true,
+        canTranscribe: true,
+        recording: null,
       },
       { kind: 'check-link', title: 'Northwind sync', host: 'meet.google.com' },
     ];
@@ -192,34 +153,21 @@ describe('chipDecisionOf', () => {
     }
   });
 
-  it('is no decision for the quiet in-call view, a snoozed call or the notices held after a call', () => {
-    const views: ReadonlyArray<ChipView> = [
-      { kind: 'snoozed', start: START, until: START + 5 * MINUTE },
-      {
-        kind: 'in-call',
-        title: 'Northwind sync',
-        end: END,
-        joinedAt: START,
-        heldCount: 0,
-        canTranscribe: true,
-        canReturn: true,
-      },
-      { kind: 'after', start: START, end: END, rows: [] },
-    ];
-    for (const view of views) {
-      expect(chipDecisionOf({ view, now: START })).toBeNull();
-    }
-  });
-
-  it('names an offer by its app and start so the next call offers again', () => {
+  it('gives a new failure its own key, so it shows after an older one was closed', () => {
     const first = chipDecisionOf({
-      view: { kind: 'offered', app: 'Zoom', startedAt: START, matchedTitle: null },
+      view: { kind: 'fault', title: "Couldn't do that", reason: 'northwind is down', retry: null },
       now: START,
     });
     const next = chipDecisionOf({
-      view: { kind: 'offered', app: 'Zoom', startedAt: END, matchedTitle: null },
-      now: END,
+      view: { kind: 'fault', title: "Couldn't do that", reason: 'acme is down', retry: null },
+      now: START,
     });
+    expect(first?.key).not.toBe(next?.key);
+  });
+
+  it('names an offer by its call and start so the next call offers again', () => {
+    const first = chipDecisionOf({ view: OFFERED, now: START });
+    const next = chipDecisionOf({ view: { ...OFFERED, start: END }, now: END });
     expect(first?.key).not.toBe(next?.key);
   });
 });
@@ -227,13 +175,16 @@ describe('chipDecisionOf', () => {
 describe('chipDecisionOf reminders', () => {
   it('marks a meeting reminder so Goodboy can show it as a toast when it is in front', () => {
     const soon = chipDecisionOf({
-      view: { kind: 'soon', title: 'Harborline sync', start: START, host: '', rows: [] },
+      view: {
+        kind: 'soon',
+        title: 'Harborline sync',
+        start: START,
+        canJoin: false,
+        recording: null,
+      },
       now: START,
     });
-    const offered = chipDecisionOf({
-      view: { kind: 'offered', app: 'Zoom', startedAt: START, matchedTitle: null },
-      now: START,
-    });
+    const offered = chipDecisionOf({ view: OFFERED, now: START });
 
     expect(soon?.isReminder).toBe(true);
     expect(offered?.isReminder).not.toBe(true);

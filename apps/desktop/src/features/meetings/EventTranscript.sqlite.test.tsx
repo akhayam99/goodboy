@@ -33,6 +33,7 @@ import { NowNext } from '../calendar/components/CalendarPage/NowNext';
 import { useCallChipRecorderStore } from '../calendar/chip/callChipRecorderStore';
 import { useCallChipStore } from '../calendar/chip/callChipStore';
 import type { NowNextLine } from '../calendar/nowNextOf';
+import { useCallQuietStore } from '../notifications/away/callQuietStore';
 import { EventTranscript } from './EventTranscript';
 
 const SOURCE_ID = brandId<CalendarSourceId>({ value: 'src-northwind' });
@@ -128,6 +129,7 @@ beforeEach(async () => {
   await resetStoryStore();
   useCallChipRecorderStore.setState({ snapshot: null, receivedAt: 0, model: null });
   useCallChipStore.setState({ state: { kind: 'hidden' } });
+  useCallQuietStore.setState({ quiet: null, held: [] });
   const db = await openStorySqlite();
   const workspaceId = nextWorkspaceId();
   await insertWorkspace({ db, workspace: buildStoryWorkspace({ id: workspaceId }) });
@@ -199,22 +201,7 @@ describe('the transcript door of an event', () => {
     expect(start.getAttribute('data-variant')).toBe('secondary');
 
     act(() => {
-      useCallChipStore.setState({
-        state: {
-          kind: 'in-call',
-          joinedAt: NOW,
-          call: {
-            id: LIVE.id,
-            title: LIVE.title,
-            start: LIVE.start,
-            end: LIVE.end,
-            key: { sourceId: SOURCE_ID, eventUid: LIVE.uid, occurrenceDate: LIVE.start },
-            link: LINK,
-            isLinkTrusted: true,
-            people: [],
-          },
-        },
-      });
+      useCallQuietStore.setState({ quiet: { eventId: LIVE.id, until: LIVE.end }, held: [] });
     });
 
     expect(screen.getByRole('button', { name: /^Join/ }).getAttribute('data-variant')).toBe(

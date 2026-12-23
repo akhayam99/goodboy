@@ -10,12 +10,14 @@ export type ActiveOffer = Readonly<{
 
 type CallOfferState = {
   readonly handled: ReadonlyArray<string>;
+  readonly answered: ReadonlyArray<string>;
   readonly active: ActiveOffer | null;
   readonly silencedUntil: number;
 };
 
 export const useCallOfferStore = create<CallOfferState>(() => ({
   handled: [],
+  answered: [],
   active: null,
   silencedUntil: 0,
 }));

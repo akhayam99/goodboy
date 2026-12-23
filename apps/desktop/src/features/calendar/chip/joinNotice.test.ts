@@ -41,7 +41,7 @@ describe('joinNotice', () => {
 
     await joinNotice({ notice: { call: held, phase: 'soon' }, join });
     expect(useCallNoticeStore.getState().notices).toHaveLength(0);
-    expect(useCallChipStore.getState().state.kind).toBe('in-call');
+    expect(useCallChipStore.getState().state.kind).toBe('offered');
     expect(join).toHaveBeenCalledTimes(2);
   });
 

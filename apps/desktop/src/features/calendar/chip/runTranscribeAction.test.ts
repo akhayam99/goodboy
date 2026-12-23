@@ -1,3 +1,5 @@
+// @vitest-environment happy-dom
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MeetingRecorderSnapshot } from '@goodboy/types';
 import type { ModelStatus } from '../../../shared/speechModel/transcribeTypes';
@@ -27,7 +29,9 @@ vi.mock('./openChipMeeting', () => ({ openChipMeeting: mocks.open }));
 vi.mock('./discardEmptyAdHocMeeting', () => ({ discardEmptyAdHocMeeting: mocks.discard }));
 
 import { useCallChipStore } from './callChipStore';
+import { callNoticeMemo } from '../../meeting-recorder/callNoticeMemo';
 import { useCallChipTranscribeStore } from './callChipTranscribeStore';
+import { useCallOfferStore } from './callOfferStore';
 import { runTranscribeAction } from './runTranscribeAction';
 
 const CALL: ChipCall = {
@@ -41,7 +45,7 @@ const CALL: ChipCall = {
   people: [],
 };
 
-const IN_CALL: ChipState = { kind: 'in-call', call: CALL, joinedAt: 1_000 };
+const COUNTDOWN: ChipState = { kind: 'countdown', call: CALL };
 
 const modelOf = (overrides: Partial<ModelStatus>): ModelStatus => ({
   revision: 1,
@@ -94,10 +98,11 @@ beforeEach(() => {
   mocks.cancel.mockResolvedValue(undefined);
   mocks.open.mockResolvedValue(undefined);
   mocks.discard.mockResolvedValue(undefined);
-  useCallChipStore.setState({ state: IN_CALL });
+  callNoticeMemo.clear();
+  useCallOfferStore.setState({ handled: [], answered: [], active: null, silencedUntil: 0 });
+  useCallChipStore.setState({ state: COUNTDOWN });
   useCallChipTranscribeStore.setState({
     intent: { kind: 'none' },
-    note: null,
     upcoming: [],
     live: [],
     adhocMeetingKeys: [],
@@ -109,7 +114,7 @@ afterEach(() => {
 });
 
 describe('runTranscribeAction', () => {
-  it('asks for the notice, without consent, once the model is ready', async () => {
+  it('asks for the message, without consent, the first time I transcribe', async () => {
     mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
     await run({ action: { kind: 'transcribe' } });
     expect(mocks.ensure).toHaveBeenCalledWith({ call: CALL, now: 5_000 });
@@ -117,7 +122,25 @@ describe('runTranscribeAction', () => {
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
   });
 
-  it('moves an accepted offer to the in-call view and tracks the row of a call with no event', async () => {
+  it('remembers the message was shown once I start from it, and only then', async () => {
+    await run({ action: { kind: 'recorder', op: 'pause', meetingKey: 'meeting-1' } });
+    expect(callNoticeMemo.read()).toBe(false);
+
+    await run({ action: { kind: 'recorder', op: 'start', meetingKey: 'meeting-1' } });
+
+    expect(callNoticeMemo.read()).toBe(true);
+  });
+
+  it('starts in one press from the second transcript on', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
+    await run({ action: { kind: 'recorder', op: 'start', meetingKey: 'meeting-1' } });
+
+    await run({ action: { kind: 'transcribe' } });
+
+    expect(mocks.start).toHaveBeenCalledWith({ meetingKey: 'meeting-1', hasConsent: true });
+  });
+
+  it('hides an accepted offer for the rest of the call and tracks the row of a call with no event', async () => {
     mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
     const huddle: ChipCall = {
       ...CALL,
@@ -131,12 +154,8 @@ describe('runTranscribeAction', () => {
 
     await run({ action: { kind: 'transcribe' } });
 
-    expect(useCallChipStore.getState().state).toEqual({
-      kind: 'in-call',
-      call: huddle,
-      joinedAt: 1_000,
-      isOfferAnswered: true,
-    });
+    expect(useCallChipStore.getState().state).toEqual({ kind: 'hidden' });
+    expect(useCallOfferStore.getState().answered).toEqual([huddle.id]);
     expect(useCallChipTranscribeStore.getState().adhocMeetingKeys).toEqual(['meeting-1']);
     expect(mocks.start).toHaveBeenCalledWith({ meetingKey: 'meeting-1', hasConsent: false });
   });
@@ -195,15 +214,43 @@ describe('runTranscribeAction', () => {
     expect(mocks.start).not.toHaveBeenCalled();
   });
 
-  it('keeps no state and reports when the recorder refuses', async () => {
+  it('says why on the chip, with a retry, when the recorder refuses', async () => {
     mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
     mocks.start.mockRejectedValue(new Error('busy'));
     await run({ action: { kind: 'transcribe' } });
-    expect(mocks.report).toHaveBeenCalledOnce();
-    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({
+      kind: 'fault',
+      title: "Couldn't start transcribing",
+      reason: 'busy',
+      retry: 'transcribe',
+    });
+    expect(useCallChipStore.getState().state).toBe(COUNTDOWN);
   });
 
-  it('keeps the offer, removes the row and reports when the start of an offered call fails', async () => {
+  it('starts again from the failure card, a second start while none runs', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
+    mocks.start.mockRejectedValueOnce(new Error('busy'));
+    await run({ action: { kind: 'transcribe' } });
+
+    await run({ action: { kind: 'transcribe' } });
+
+    expect(mocks.start).toHaveBeenCalledTimes(2);
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+    expect(useCallChipStore.getState().state).toEqual({ kind: 'hidden' });
+  });
+
+  it('says why on the chip, with no retry, when another action fails', async () => {
+    mocks.open.mockRejectedValue(new Error('ledger-core is locked'));
+    await run({ action: { kind: 'open-meeting', meetingKey: 'meeting-1' } });
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({
+      kind: 'fault',
+      title: "Couldn't do that",
+      reason: 'ledger-core is locked',
+      retry: null,
+    });
+  });
+
+  it('keeps the offer, removes the row and says why when the start of an offered call fails', async () => {
     mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
     mocks.start.mockRejectedValue(new Error('capture unavailable'));
     const huddle: ChipCall = { ...CALL, id: 'adhoc:slack:1:1', title: 'Slack huddle', link: null };
@@ -214,10 +261,10 @@ describe('runTranscribeAction', () => {
 
     expect(useCallChipStore.getState().state).toBe(offered);
     expect(mocks.discard).toHaveBeenCalledWith({ meetingKey: 'meeting-1' });
-    expect(mocks.report).toHaveBeenCalledOnce();
+    expect(useCallChipTranscribeStore.getState().intent.kind).toBe('fault');
   });
 
-  it('keeps the offer, drops the model intent and removes the row when the download cannot start', async () => {
+  it('keeps the offer, swaps the download for the failure and removes the row when the download cannot start', async () => {
     mocks.status.mockResolvedValue(modelOf({ state: 'idle' }));
     mocks.retry.mockRejectedValue(new Error('offline'));
     const huddle: ChipCall = { ...CALL, id: 'adhoc:slack:1:1', title: 'Slack huddle', link: null };
@@ -227,11 +274,11 @@ describe('runTranscribeAction', () => {
     await run({ action: { kind: 'transcribe' } });
 
     expect(useCallChipStore.getState().state).toBe(offered);
-    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+    expect(useCallChipTranscribeStore.getState().intent.kind).toBe('fault');
     expect(mocks.discard).toHaveBeenCalledWith({ meetingKey: 'meeting-1' });
   });
 
-  it('moves the offer to the in-call view only after the start went through', async () => {
+  it('hides the offer only after the start went through', async () => {
     mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
     const seen: string[] = [];
     mocks.start.mockImplementation(async () => {
@@ -244,7 +291,7 @@ describe('runTranscribeAction', () => {
     await run({ action: { kind: 'transcribe' } });
 
     expect(seen).toEqual(['offered']);
-    expect(useCallChipStore.getState().state.kind).toBe('in-call');
+    expect(useCallChipStore.getState().state.kind).toBe('hidden');
   });
 
   it('removes the empty row of a call with no event when the model download is cancelled', async () => {
@@ -284,48 +331,10 @@ describe('runTranscribeAction', () => {
       meetingKey: 'meeting-1',
       title: 'Harborline weekly sync',
       minutes: 41,
-      isLeft: false,
+      savedAt: 5_000,
     });
-    await run({ action: { kind: 'close-saved' } });
+    await run({ action: { kind: 'close-card' } });
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
-  });
-
-  it('says I stopped for a call I left only when the end was automatic', async () => {
-    const left = snapshotOf({ state: 'paused', pauseCause: 'left' });
-    await run({
-      action: { kind: 'recorder', op: 'stop', meetingKey: 'meeting-1', isAuto: true },
-      snapshot: left,
-    });
-    expect(useCallChipTranscribeStore.getState().intent).toMatchObject({
-      kind: 'saved',
-      isLeft: true,
-    });
-    await run({ action: { kind: 'close-saved' } });
-    await run({
-      action: { kind: 'recorder', op: 'stop', meetingKey: 'meeting-1' },
-      snapshot: left,
-    });
-    expect(useCallChipTranscribeStore.getState().intent).toMatchObject({
-      kind: 'saved',
-      isLeft: false,
-    });
-  });
-
-  it('says nothing special for an automatic end of a call I never left', async () => {
-    await run({
-      action: { kind: 'recorder', op: 'stop', meetingKey: 'meeting-1', isAuto: true },
-      snapshot: snapshotOf({ pauseCause: null }),
-    });
-    expect(useCallChipTranscribeStore.getState().intent).toMatchObject({ isLeft: false });
-  });
-
-  it('clears the rejoin note when the transcript is saved', async () => {
-    useCallChipTranscribeStore.setState({ note: { kind: 'rejoined', until: 99_000 } });
-    await run({
-      action: { kind: 'recorder', op: 'stop', meetingKey: 'meeting-1' },
-      snapshot: snapshotOf({}),
-    });
-    expect(useCallChipTranscribeStore.getState().note).toBeNull();
   });
 
   it('leaves the left, back and keep going actions to Rust and opens nothing', async () => {
@@ -337,7 +346,7 @@ describe('runTranscribeAction', () => {
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
   });
 
-  it('leaves Mute mic and Resume me to Rust, with no saved view and nothing discarded', async () => {
+  it('leaves the mic pause of the meeting page to Rust, with no saved view and nothing discarded', async () => {
     await run({
       action: { kind: 'recorder', op: 'pause-me', meetingKey: 'meeting-1' },
       snapshot: snapshotOf({}),
@@ -362,9 +371,9 @@ describe('runTranscribeAction', () => {
     });
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
     useCallChipTranscribeStore.setState({
-      intent: { kind: 'saved', meetingKey: 'meeting-1', title: 'x', minutes: 3, isLeft: false },
+      intent: { kind: 'saved', meetingKey: 'meeting-1', title: 'x', minutes: 3, savedAt: 1 },
     });
-    await run({ action: { kind: 'close-saved' } });
+    await run({ action: { kind: 'close-card' } });
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
   });
 

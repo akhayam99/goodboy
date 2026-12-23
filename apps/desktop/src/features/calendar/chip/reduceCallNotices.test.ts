@@ -33,16 +33,6 @@ describe('reduceCallNotices', () => {
     expect(counting).toEqual([{ call, phase: 'countdown' }]);
   });
 
-  it('brings a snoozed notice back as a countdown', () => {
-    const call = callOf('sync');
-    const next = reduceCallNotices({
-      notices: [],
-      input: { kind: 'alert', moment: 'snoozed', call },
-    });
-
-    expect(next[0]?.phase).toBe('countdown');
-  });
-
   it('drops a notice when its call ends or is dropped', () => {
     const call = callOf('sync');
     const held = [{ call, phase: 'soon' as const }];
@@ -65,7 +55,7 @@ describe('reduceCallNotices', () => {
     expect(next).toEqual([{ call, phase: 'check-link' }]);
   });
 
-  it('lets a countdown go ten minutes after the start and a reminder at the end', () => {
+  it('lets a countdown go five minutes after the start and a reminder at the end', () => {
     const counting = { call: callOf('a'), phase: 'countdown' as const };
     const soon = { call: callOf('b'), phase: 'soon' as const };
     const at = (offset: number) =>
@@ -74,8 +64,8 @@ describe('reduceCallNotices', () => {
         input: { kind: 'expire', now: START + offset },
       }).map((notice) => notice.call.id);
 
-    expect(at(9 * MINUTE)).toEqual(['a', 'b']);
-    expect(at(10 * MINUTE)).toEqual(['b']);
+    expect(at(4 * MINUTE)).toEqual(['a', 'b']);
+    expect(at(5 * MINUTE)).toEqual(['b']);
     expect(at(30 * MINUTE)).toEqual([]);
   });
 

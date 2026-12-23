@@ -1,13 +1,9 @@
-import type { ChipState } from './callChipTypes';
+import type { CallQuiet } from '../../notifications/away/heldDuringCall';
 
 type Params = {
-  readonly state: ChipState;
+  readonly quiet: CallQuiet | null;
   readonly eventId: string | null;
 };
 
-export const isEventJoinedOf = ({ state, eventId }: Params): boolean => {
-  if (eventId === null) {
-    return false;
-  }
-  return (state.kind === 'in-call' || state.kind === 'offered') && state.call.id === eventId;
-};
+export const isEventJoinedOf = ({ quiet, eventId }: Params): boolean =>
+  eventId !== null && quiet !== null && quiet.eventId === eventId;

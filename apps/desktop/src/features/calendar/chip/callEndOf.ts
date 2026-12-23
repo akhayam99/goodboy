@@ -4,7 +4,6 @@ export type CallEndReason = 'over' | 'long' | 'no-line' | 'next-call' | 'left';
 
 export type CallEnd = Readonly<{
   reason: CallEndReason;
-  hintAt?: number;
   warnAt: number;
   stopAt: number;
 }>;
@@ -68,29 +67,18 @@ const eventEndsOf = ({
   if (isStillTalking) {
     return [cap];
   }
-  const quietAt = lastLineAt === null ? endAt : lastLineAt + CALL_END_LIMITS.stillTalkingMs;
-  return [
-    {
-      reason: 'over',
-      hintAt: Math.max(endAt, quietAt),
-      warnAt: stopAt - CALL_END_LIMITS.overWarnMs,
-      stopAt,
-    },
-  ];
+  return [{ reason: 'over', warnAt: stopAt - CALL_END_LIMITS.overWarnMs, stopAt }];
 };
 
 const keptOf = ({ candidate, keptUntil }: KeptParams): CallEnd => {
   if (keptUntil === null) {
     return candidate;
   }
-  const { hintAt, ...bare } = candidate;
-  const isHintKept = hintAt !== undefined && hintAt >= keptUntil;
-  const unmoved = isHintKept ? candidate : bare;
   if (candidate.warnAt >= keptUntil) {
-    return unmoved;
+    return candidate;
   }
   return {
-    ...unmoved,
+    ...candidate,
     warnAt: keptUntil,
     stopAt: keptUntil + (candidate.stopAt - candidate.warnAt),
   };

@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { MIC_CHIP_COPY } from '../../calendar/chip/micChipCopy';
 import { TRANSCRIBE_CHIP_COPY } from '../../calendar/chip/transcribeChipCopy';
 import { callNoticeOf } from './callNoticeOf';
 import { deleteForGoodConfirmOf } from './deleteForGoodConfirmOf';
@@ -49,7 +48,6 @@ const STRINGS: ReadonlyArray<string> = [
 
 const LABELS: ReadonlyArray<string> = [
   START_TRANSCRIBING_COPY.copyNoticeLabel,
-  START_TRANSCRIBING_COPY.cancelLabel,
   START_TRANSCRIBING_COPY.startLabel,
   deleteForGoodConfirmOf({ minutes: 2 }).confirmLabel,
   PREPARE_REPORT_COPY.createLabel,
@@ -83,46 +81,27 @@ describe('meetings copy deck', () => {
     }
   });
 
-  it('keeps the chip strings in the first person, with contractions', () => {
-    for (const line of [
-      TRANSCRIBE_CHIP_COPY.hiddenLine,
-      TRANSCRIBE_CHIP_COPY.savedLine,
-      TRANSCRIBE_CHIP_COPY.micOnlyLine,
-      TRANSCRIBE_CHIP_COPY.unknownLinkLine,
-    ]) {
-      expect(line).toMatch(FIRST_PERSON);
-      expect(line).not.toMatch(NO_CONTRACTION);
+  it('keeps the words of the call chip plain: no first person and no banned word', () => {
+    for (const text of Object.values(TRANSCRIBE_CHIP_COPY)) {
+      expect(text).not.toMatch(FIRST_PERSON);
+      expect(text).not.toMatch(BANNED_WORDS);
     }
   });
 
-  it('keeps the Stop the consent step names as the first word of the chip stop button', () => {
-    const named = /press (Stop) on the call chip/.exec(
-      START_TRANSCRIBING_COPY.noticeIsNotConsentLine,
-    );
-    expect(named).not.toBeNull();
-    expect(TRANSCRIBE_CHIP_COPY.stopLabel.startsWith(named?.[1] ?? '?')).toBe(true);
+  it('names the stop button of the call chip Stop transcript', () => {
     expect(TRANSCRIBE_CHIP_COPY.stopLabel).toBe('Stop transcript');
   });
 
-  it('names the provider in the notice and offers the others a way to object', () => {
-    expect(NOTICE).toContain(PROVIDER);
-    expect(NOTICE).toContain('tell me and I will stop and delete it');
-    expect(NOTICE).toContain('not keeping the audio');
-  });
-
-  it('tells the user the notice is not consent and that getting it is up to them', () => {
-    const line = START_TRANSCRIBING_COPY.noticeIsNotConsentLine;
-    expect(line).toContain("isn't their consent");
-    expect(line).toContain("need everyone's consent");
-    expect(line).toContain('up to you');
-    expect(line).toContain(
-      'press Cancel. Once it runs, press Stop on the call chip, then delete the transcript on the meeting page.',
+  it('names the provider in the notice, says what is kept and offers the others a way to object', () => {
+    expect(NOTICE).toBe(
+      "Heads up: I'm transcribing this call for my own notes. It keeps the text, not the audio, and I may send the text to Claude for a summary. Tell me and I'll stop.",
     );
   });
 
-  it('claims no audio is stored, because none is written', () => {
-    expect(START_TRANSCRIBING_COPY.line).toContain('never the audio');
-    expect(START_TRANSCRIBING_COPY.line).not.toMatch(/deleted/);
+  it('never says that anyone agreed', () => {
+    for (const text of [...STRINGS, NOTICE, ...Object.values(TRANSCRIBE_CHIP_COPY)]) {
+      expect(text).not.toMatch(/\b(?:consent|agreed|agree)\b/i);
+    }
   });
 
   it('has no option label that says I, me or my, or a retired label', () => {
@@ -133,28 +112,10 @@ describe('meetings copy deck', () => {
     }
   });
 
-  it('allows me in a label only for Resume me, on the call chip', () => {
-    expect(MIC_CHIP_COPY.pauseLabel).toBe('Mute mic');
-    expect(MIC_CHIP_COPY.pauseLabel).not.toMatch(FIRST_PERSON);
-    expect(MIC_CHIP_COPY.resumeLabel).toBe('Resume me');
-    expect(MIC_CHIP_COPY.resumeLabel).toMatch(FIRST_PERSON);
-    expect(MIC_CHIP_COPY.resumeLabel.split(' ').length).toBeGreaterThanOrEqual(2);
-    expect(LABELS).not.toContain(MIC_CHIP_COPY.resumeLabel);
-    expect(MIC_CHIP_COPY.pausedLine).toMatch(/^I'm not writing your mic\. I'm still/);
-    expect(MIC_CHIP_COPY.pausedLine).not.toMatch(NO_CONTRACTION);
-    expect(MIC_CHIP_COPY.pausedLine).not.toMatch(BANNED_WORDS);
-    for (const line of [MIC_CHIP_COPY.aloneLine, MIC_CHIP_COPY.offWhilePausedLine]) {
-      expect(line).toMatch(/^I'm /);
-      expect(line).not.toMatch(NO_CONTRACTION);
-      expect(line).not.toMatch(BANNED_WORDS);
-    }
-  });
-
   it('writes every label as a verb and an object', () => {
-    for (const label of LABELS.filter((item) => item !== 'Cancel')) {
+    for (const label of LABELS) {
       expect(label.split(' ').length).toBeGreaterThanOrEqual(2);
     }
-    expect(START_TRANSCRIBING_COPY.cancelLabel).toBe('Cancel');
   });
 
   it('says Show, never See', () => {
@@ -231,13 +192,10 @@ describe('meetings copy deck', () => {
       .replace(/\s+/g, ' ');
     for (const text of [
       START_TRANSCRIBING_COPY.title,
-      START_TRANSCRIBING_COPY.line,
-      START_TRANSCRIBING_COPY.noticeIsNotConsentLine,
-      [
-        START_TRANSCRIBING_COPY.copyNoticeLabel,
-        START_TRANSCRIBING_COPY.cancelLabel,
-        START_TRANSCRIBING_COPY.startLabel,
-      ].join(', '),
+      [START_TRANSCRIBING_COPY.copyNoticeLabel, START_TRANSCRIBING_COPY.startLabel].join(', '),
+      TRANSCRIBE_CHIP_COPY.savedTitle,
+      TRANSCRIBE_CHIP_COPY.failedTitle,
+      TRANSCRIBE_CHIP_COPY.leftTitle,
       SESSION_BRIEF_LINE,
       modelDownloadLineOf({ modelName: 'Whisper large-v3-turbo', sizeBytes: 601_882_624 }),
       prepareReportDisclosureOf({ words: 6420, providerLabel: PROVIDER }),

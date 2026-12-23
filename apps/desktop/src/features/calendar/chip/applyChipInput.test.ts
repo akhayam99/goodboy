@@ -8,7 +8,9 @@ import { createInvokeMock } from '../../../test/invokeMock';
 import { useCallQuietStore } from '../../notifications/away/callQuietStore';
 import { applyChipInput } from './applyChipInput';
 import { useCallChipStore } from './callChipStore';
+import { useCallChipTranscribeStore } from './callChipTranscribeStore';
 import type { ChipCall, ChipState } from './callChipTypes';
+import { useCallOfferStore } from './callOfferStore';
 
 const MINUTE = 60_000;
 const NOW = Date.UTC(2026, 10, 27, 10, 29);
@@ -34,6 +36,8 @@ beforeEach(async () => {
   await resetStoryStore();
   useCallChipStore.setState({ state: COUNTDOWN });
   useCallQuietStore.setState({ quiet: null, held: [] });
+  useCallChipTranscribeStore.setState({ intent: { kind: 'none' } });
+  useCallOfferStore.setState({ handled: [], answered: [], active: null, silencedUntil: 0 });
   vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
 });
 
@@ -43,26 +47,6 @@ afterEach(() => {
 });
 
 describe('applyChipInput', () => {
-  it('says snoozed only once Rust has armed the snooze', async () => {
-    const invoke = createInvokeMock({ handlers: { calendar_alerts_snooze: true } });
-    mockIPC(invoke);
-
-    applyChipInput({ input: { kind: 'snooze' }, now: NOW });
-
-    expect(useCallChipStore.getState().state).toBe(COUNTDOWN);
-    await waitFor(() =>
-      expect(useCallChipStore.getState().state).toEqual({
-        kind: 'snoozed',
-        call: SYNC,
-        until: NOW + 5 * MINUTE,
-      }),
-    );
-    expect(invoke).toHaveBeenCalledWith(
-      'calendar_alerts_snooze',
-      expect.objectContaining({ eventId: SYNC.id, at: NOW + 5 * MINUTE }),
-    );
-  });
-
   it('keeps Join and banners when the system refuses the link, and joins on retry', async () => {
     let isRefused = true;
     const invoke = createInvokeMock({
@@ -81,7 +65,12 @@ describe('applyChipInput', () => {
     applyChipInput({ input: { kind: 'join' }, now: NOW });
 
     await waitFor(() =>
-      expect(JSON.stringify(invoke.mock.calls)).toContain("Couldn't open the call link"),
+      expect(useCallChipTranscribeStore.getState().intent).toEqual({
+        kind: 'fault',
+        title: "Couldn't open the call link",
+        reason: 'no browser is installed',
+        retry: 'join',
+      }),
     );
     expect(useCallChipStore.getState().state).toBe(COUNTDOWN);
     expect(useCallQuietStore.getState().quiet).toBeNull();
@@ -89,25 +78,21 @@ describe('applyChipInput', () => {
     isRefused = false;
     applyChipInput({ input: { kind: 'join' }, now: NOW });
 
-    await waitFor(() => expect(useCallChipStore.getState().state.kind).toBe('in-call'));
+    await waitFor(() => expect(useCallChipStore.getState().state.kind).toBe('offered'));
     expect(useCallQuietStore.getState().quiet).toEqual({ eventId: SYNC.id, until: SYNC.end });
   });
 
-  it('keeps the countdown and says why when Rust no longer knows the call', async () => {
-    const invoke = createInvokeMock({
-      handlers: {
-        calendar_alerts_snooze: false,
-        db_execute: { rowsAffected: 1 },
-        db_select: [],
-      },
+  it('remembers an answered call so its offer and its reminder never come back', () => {
+    mockIPC(createInvokeMock({ handlers: {} }));
+    useCallChipStore.setState({
+      state: { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: NOW },
     });
-    mockIPC(invoke);
 
-    applyChipInput({ input: { kind: 'snooze' }, now: NOW });
+    applyChipInput({ input: { kind: 'hide' }, now: NOW });
+    applyChipInput({ input: { kind: 'detected', call: SYNC, app: 'Chrome' }, now: NOW });
+    applyChipInput({ input: { kind: 'alert', moment: 'one-minute', call: SYNC }, now: NOW });
 
-    await waitFor(() =>
-      expect(JSON.stringify(invoke.mock.calls)).toContain("Couldn't snooze the call"),
-    );
-    expect(useCallChipStore.getState().state).toBe(COUNTDOWN);
+    expect(useCallOfferStore.getState().answered).toEqual([SYNC.id]);
+    expect(useCallChipStore.getState().state).toEqual({ kind: 'hidden' });
   });
 });

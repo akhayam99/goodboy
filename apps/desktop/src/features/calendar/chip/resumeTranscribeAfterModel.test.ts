@@ -28,7 +28,7 @@ beforeEach(() => {
 });
 
 describe('resumeTranscribeAfterModel', () => {
-  it('asks for the notice without consent once the model is ready and clears the intent', async () => {
+  it('asks for the message without consent once the model is ready and clears the intent', async () => {
     await resumeTranscribeAfterModel({ meetingKey: 'meeting-1' });
 
     expect(mocks.start).toHaveBeenCalledWith({ meetingKey: 'meeting-1', hasConsent: false });
@@ -36,13 +36,17 @@ describe('resumeTranscribeAfterModel', () => {
     expect(mocks.discard).not.toHaveBeenCalled();
   });
 
-  it('reports and removes the empty row of a call with no event when the start fails', async () => {
+  it('says why on the chip and removes the empty row of a call with no event when the start fails', async () => {
     mocks.start.mockRejectedValue(new Error('capture unavailable'));
 
     await resumeTranscribeAfterModel({ meetingKey: 'meeting-1' });
 
-    expect(mocks.report).toHaveBeenCalledOnce();
     expect(mocks.discard).toHaveBeenCalledWith({ meetingKey: 'meeting-1' });
-    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({
+      kind: 'fault',
+      title: "Couldn't start transcribing",
+      reason: 'capture unavailable',
+      retry: null,
+    });
   });
 });

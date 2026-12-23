@@ -7,75 +7,111 @@ import { CALL_CHIP_SCENES } from './CallChipScene';
 
 afterEach(cleanup);
 
+const ROWS = [
+  'soon',
+  'countdown',
+  'check-link',
+  'offered',
+  'notice',
+  'model',
+  'failed',
+  'waiting',
+  'message',
+  'transcribing',
+  'stop',
+  'paused',
+  'left',
+  'unheard',
+  'ending',
+  'saved',
+  'next-meeting',
+] as const;
+
+const PILLS: ReadonlyArray<string> = ['waiting', 'message', 'transcribing', 'stop', 'paused'];
+
+const draw = (id: string): void => {
+  const scene = CALL_CHIP_SCENES[id];
+  if (scene === undefined) {
+    throw new Error(`no scene named ${id}`);
+  }
+  render(scene());
+};
+
+const shape = (): string | null =>
+  document.querySelector('[data-call-chip]')?.getAttribute('data-call-chip') ?? null;
+
 describe('the call chip scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(CALL_CHIP_SCENES).sort()).toEqual([
-      'call-chip-after',
-      'call-chip-call-only',
-      'call-chip-countdown',
-      'call-chip-ended',
-      'call-chip-in-call',
-      'call-chip-mic-only',
-      'call-chip-model',
-      'call-chip-notice',
-      'call-chip-offered',
-      'call-chip-paused',
-      'call-chip-saved',
-      'call-chip-soon',
-      'call-chip-transcribing',
-      'call-chip-waiting',
-      'call-chip-writing',
-    ]);
+  it('registers one scene per row of the design table, dark and light', () => {
+    expect(Object.keys(CALL_CHIP_SCENES).sort()).toEqual(
+      ROWS.flatMap((row) => [`call-chip-${row}`, `call-chip-${row}-light`]).sort(),
+    );
   });
 
-  it('draws every transcribing state with its one filled button and never any text lines', () => {
-    for (const [id, filled] of [
-      ['call-chip-notice', 'Start transcribing'],
-      ['call-chip-waiting', TRANSCRIBE_CHIP_COPY.pauseLabel],
-      ['call-chip-transcribing', TRANSCRIBE_CHIP_COPY.pauseLabel],
-      ['call-chip-paused', TRANSCRIBE_CHIP_COPY.resumeLabel],
-      ['call-chip-mic-only', 'Open System Settings'],
-      ['call-chip-call-only', 'Open System Settings'],
-      ['call-chip-saved', 'Open meeting'],
-    ] as const) {
-      render(CALL_CHIP_SCENES[id]());
-      const button = screen.getByRole('button', { name: filled });
-      expect(button.getAttribute('data-variant')).toBe('primary');
-      expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
+  it('draws a pill for a running transcript and a card for a decision, in both themes', () => {
+    for (const row of ROWS) {
+      for (const id of [`call-chip-${row}`, `call-chip-${row}-light`]) {
+        draw(id);
+        expect(shape()).toBe(PILLS.includes(row) ? 'pill' : 'card');
+        cleanup();
+      }
+    }
+  });
+
+  it('applies the theme each scene names', () => {
+    draw('call-chip-soon');
+    expect(document.documentElement.style.colorScheme).toBe('dark');
+    cleanup();
+    draw('call-chip-soon-light');
+    expect(document.documentElement.style.colorScheme).toBe('light');
+  });
+
+  it('fills at most one button on every card', () => {
+    for (const row of ROWS) {
+      draw(`call-chip-${row}`);
+      expect(document.querySelectorAll('[data-variant="primary"]').length).toBeLessThanOrEqual(1);
       cleanup();
     }
   });
 
-  it('asks whether to stop once the meeting ended, with Stop transcript and Keep going', () => {
-    render(CALL_CHIP_SCENES['call-chip-ended']());
-    screen.getByText('The meeting ended. Stop transcript?');
-    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel });
-    screen.getByRole('button', { name: 'Keep going' });
-    expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
-  });
-
-  it('offers the heard call with Transcribe this call and Not now, matched to the event', () => {
-    render(CALL_CHIP_SCENES['call-chip-offered']());
-    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.transcribeLabel });
-    screen.getByRole('button', { name: 'Not now' });
-    screen.getByText(/Northwind sync/);
-  });
-
-  it('shows who waits five minutes before and the seconds one minute before', () => {
-    render(CALL_CHIP_SCENES['call-chip-soon']());
-    screen.getByText('Before the call · 2 need you');
-    cleanup();
-    render(CALL_CHIP_SCENES['call-chip-countdown']());
+  it('shows the words of the table on the cards a reader decides on', () => {
+    draw('call-chip-countdown');
     screen.getByText('in 42s');
-    screen.getByRole('button', { name: 'Remind me in 5m' });
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.joinLabel });
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.transcribeLabel });
+    cleanup();
+
+    draw('call-chip-offered');
+    screen.getByText('Call in Chrome');
+    cleanup();
+
+    draw('call-chip-left');
+    screen.getByText('Paused. Ends in 4:12');
+    cleanup();
+
+    draw('call-chip-ending');
+    screen.getByText('Ending in 0:30');
+    screen.getByText('The meeting is over');
+    expect(screen.queryByRole('button', { name: TRANSCRIBE_CHIP_COPY.hideLabel })).toBeNull();
+    cleanup();
+
+    draw('call-chip-saved');
+    screen.getByText('Northwind sync, 42 min');
   });
 
-  it('offers Return to call in the call and Open after it', () => {
-    render(CALL_CHIP_SCENES['call-chip-in-call']());
-    screen.getByRole('button', { name: 'Return to call' });
+  it('shows the stop question, the message offer and the next meeting over a transcript', () => {
+    draw('call-chip-stop');
+    screen.getByText(TRANSCRIBE_CHIP_COPY.stopTitle);
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.keepGoingLabel });
     cleanup();
-    render(CALL_CHIP_SCENES['call-chip-after']());
-    screen.getByText('While you were in the call');
-    expect(screen.getAllByRole('button', { name: /^Open / })).toHaveLength(1);
+
+    draw('call-chip-message');
+    screen.getByText(TRANSCRIBE_CHIP_COPY.tellLine);
+    screen.getByRole('button', { name: 'Copy message' });
+    cleanup();
+
+    draw('call-chip-next-meeting');
+    screen.getByText('Acme review');
+    screen.getByText('41:00');
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.joinLabel });
   });
 });

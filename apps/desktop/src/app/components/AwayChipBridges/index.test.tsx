@@ -106,7 +106,7 @@ describe('the chip bridges on a surface with no header', () => {
     await act(async () => undefined);
     await act(async () => undefined);
 
-    expect(shownKinds()).toContain('transcribing');
+    expect(shownKinds()).toContain('pill');
     expect(
       storySpies.tauriInvoke.mock.calls.some((call) => call[0] === 'calendar_chip_header'),
     ).toBe(false);

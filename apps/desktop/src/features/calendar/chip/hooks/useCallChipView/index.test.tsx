@@ -45,25 +45,20 @@ const SYNC: ChipCall = {
 
 const liveWith = (callEnd: CallEnd | null): TranscribeView => ({
   kind: 'transcribing',
-  title: 'Harborline weekly sync',
   meetingKey: 'harborline-sync',
   phase: 'live',
   elapsedMs: 0,
   runningSince: NOW,
   callEnd,
   pauseCause: null,
-  isMicPaused: false,
-  micLine: null,
-  keepGoingUntil: null,
-  note: null,
-  canReturn: true,
-  line: null,
+  reason: null,
   pane: null,
+  noticeText: 'Heads up',
 });
 
 type Shown = Readonly<{
   view: { kind: string };
-  decision: { key: string; canClose: boolean } | null;
+  decision: { key: string; canClose: boolean; isReminder?: boolean } | null;
 }>;
 
 const isShown = (value: unknown): value is Shown =>
@@ -74,6 +69,9 @@ const shows = (): ReadonlyArray<Shown> =>
     .filter((call) => call[0] === 'calendar_chip_show')
     .map((call) => call[1])
     .filter(isShown);
+
+const hides = (): ReadonlyArray<unknown> =>
+  storySpies.tauriInvoke.mock.calls.filter((call) => call[0] === 'calendar_chip_hide');
 
 const mount = (transcribe: TranscribeView | null) =>
   renderHook(
@@ -107,105 +105,77 @@ afterEach(() => {
 });
 
 describe('the call chip view sync', () => {
-  it('sends a running transcript with no decision, so Rust keeps the window quiet', async () => {
+  it('sends a running transcript as a pill with no decision, so a hidden pill stays hidden', async () => {
     mount(liveWith(null));
     await act(async () => undefined);
 
     expect(shows()).toHaveLength(1);
-    expect(shows()[0]?.view.kind).toBe('transcribing');
+    expect(shows()[0]?.view.kind).toBe('pill');
     expect(shows()[0]?.decision).toBeNull();
   });
 
-  it('sends the offer as a decision the owner can close', async () => {
+  it('sends the offer as a card the owner can close', async () => {
     useCallChipStore.setState({
       state: { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: NOW },
     });
     mount(null);
     await act(async () => undefined);
 
-    expect(shows()[0]?.view.kind).toBe('offered');
+    expect(shows()[0]?.view.kind).toBe('card');
     expect(shows()[0]?.decision?.canClose).toBe(true);
-    expect(shows()[0]?.decision?.key).toContain('offered:Chrome');
+    expect(shows()[0]?.decision?.key).toContain('offered:Harborline weekly sync');
   });
 
-  it('sends no decision when an offer the owner closed lapses to the quiet in-call view', async () => {
+  it('hides the window once an offer is answered and nothing runs', async () => {
     useCallChipStore.setState({
       state: { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: NOW },
     });
     mount(null);
     await act(async () => undefined);
-    expect(shows().at(-1)?.decision?.key).toContain('offered:Chrome');
 
     act(() => {
-      useCallChipStore.setState({
-        state: { kind: 'in-call', call: SYNC, joinedAt: NOW, isOfferAnswered: true },
-      });
+      useCallChipStore.setState({ state: { kind: 'hidden' } });
     });
     await act(async () => undefined);
 
-    expect(shows().at(-1)?.view.kind).toBe('in-call');
-    expect(shows().at(-1)?.decision).toBeNull();
+    expect(hides()).toHaveLength(1);
   });
 
-  it('sends no decision for a snoozed call or the held notices after a call', async () => {
-    useCallChipStore.setState({
-      state: { kind: 'snoozed', call: SYNC, until: NOW + 5 * MINUTE },
-    });
-    const view = mount(null);
-    await act(async () => undefined);
-    expect(shows().at(-1)?.view.kind).toBe('snoozed');
-    expect(shows().at(-1)?.decision).toBeNull();
-
-    act(() => {
-      useCallChipStore.setState({
-        state: { kind: 'after', call: SYNC, joinedAt: NOW, held: [] },
-      });
-    });
-    view.rerender({ transcribe: null });
-    await act(async () => undefined);
-    expect(shows().at(-1)?.decision).toBeNull();
-  });
-
-  it('turns a quiet transcript into a decision the second the meeting ended passes', async () => {
-    const hintAt = NOW + 2 * MINUTE;
-    const callEnd: CallEnd = {
-      reason: 'over',
-      hintAt,
-      warnAt: hintAt + 9 * MINUTE,
-      stopAt: hintAt + 10 * MINUTE,
-    };
+  it('turns the pill into the ending card when the countdown starts, as a decision that stays', async () => {
+    const warnAt = NOW + 2 * MINUTE;
+    const callEnd: CallEnd = { reason: 'over', warnAt, stopAt: warnAt + MINUTE };
     mount(liveWith(callEnd));
     await act(async () => undefined);
+    expect(shows().at(-1)?.view.kind).toBe('pill');
     expect(shows().at(-1)?.decision).toBeNull();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2 * MINUTE + 2_000);
     });
 
-    expect(shows().at(-1)?.decision?.key).toBe(`ended:harborline-sync:${callEnd.stopAt}`);
+    expect(shows().at(-1)?.view.kind).toBe('card');
+    expect(shows().at(-1)?.decision).toEqual({
+      key: `cut:harborline-sync:${callEnd.stopAt}`,
+      canClose: false,
+    });
   });
 
-  it('turns it into the cut decision when the countdown starts, with a key of its own', async () => {
-    const hintAt = NOW + MINUTE;
-    const callEnd: CallEnd = {
-      reason: 'over',
-      hintAt,
-      warnAt: hintAt + 3 * MINUTE,
-      stopAt: hintAt + 4 * MINUTE,
-    };
-    mount(liveWith(callEnd));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(MINUTE + 2_000);
-    });
-    const asked = shows().at(-1)?.decision?.key;
+  it('shows a reminder over a running pill and gives the pill back when it leaves', async () => {
+    mount(liveWith(null));
+    await act(async () => undefined);
 
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(3 * MINUTE);
+    act(() => {
+      useCallChipStore.setState({ state: { kind: 'soon', call: SYNC } });
     });
+    await act(async () => undefined);
+    expect(shows().at(-1)?.view.kind).toBe('card');
+    expect(shows().at(-1)?.decision?.isReminder).toBe(true);
 
-    const cut = shows().at(-1)?.decision?.key;
-    expect(cut).toBe(`cut:harborline-sync:${hintAt + 4 * MINUTE}`);
-    expect(cut).not.toBe(asked);
+    act(() => {
+      useCallChipStore.setState({ state: { kind: 'hidden' } });
+    });
+    await act(async () => undefined);
+    expect(shows().at(-1)?.view.kind).toBe('pill');
   });
 
   it('does not send the same view again every second while nothing changed', async () => {
@@ -219,21 +189,66 @@ describe('the call chip view sync', () => {
 
   it('keeps ticking while the window is hidden, since the chip may be the only indicator', async () => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
-    const hintAt = NOW + MINUTE;
-    const callEnd: CallEnd = {
-      reason: 'over',
-      hintAt,
-      warnAt: hintAt + 9 * MINUTE,
-      stopAt: hintAt + 10 * MINUTE,
-    };
+    const warnAt = NOW + MINUTE;
+    const callEnd: CallEnd = { reason: 'over', warnAt, stopAt: warnAt + MINUTE };
     mount(liveWith(callEnd));
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(MINUTE + 2_000);
     });
 
-    expect(shows().at(-1)?.decision?.key).toBe(`ended:harborline-sync:${callEnd.stopAt}`);
+    expect(shows().at(-1)?.decision?.key).toBe(`cut:harborline-sync:${callEnd.stopAt}`);
     Reflect.deleteProperty(document, 'visibilityState');
+  });
+
+  it('drops the late failure of an old send, so it never undoes the newer card', async () => {
+    const failed = vi.fn();
+    let rejectFirst: (error: Error) => void = () => undefined;
+    let sends = 0;
+    stubStoryInvoke({
+      calendar_chip_hide: null,
+      calendar_chip_show: () => {
+        sends += 1;
+        if (sends > 1) {
+          return null;
+        }
+        return new Promise((_resolve, reject) => {
+          rejectFirst = reject;
+        });
+      },
+    });
+    useCallChipStore.setState({ state: { kind: 'soon', call: SYNC } });
+    renderHook(() =>
+      useCallChipView({ onShowFailed: failed, transcribe: null, canTranscribe: false }),
+    );
+    await act(async () => undefined);
+    act(() => {
+      useCallChipStore.setState({ state: { kind: 'countdown', call: SYNC } });
+    });
+    await act(async () => undefined);
+
+    await act(async () => {
+      rejectFirst(new Error('northwind window is gone'));
+    });
+
+    expect(failed).not.toHaveBeenCalled();
+  });
+
+  it('hands the call to the toast when the newest send fails', async () => {
+    const failed = vi.fn();
+    stubStoryInvoke({
+      calendar_chip_hide: null,
+      calendar_chip_show: () => {
+        throw new Error('northwind window is gone');
+      },
+    });
+    useCallChipStore.setState({ state: { kind: 'soon', call: SYNC } });
+    renderHook(() =>
+      useCallChipView({ onShowFailed: failed, transcribe: null, canTranscribe: false }),
+    );
+    await act(async () => undefined);
+
+    expect(failed).toHaveBeenCalledWith(expect.objectContaining({ call: SYNC }));
   });
 
   it('hides the window when there is nothing to show', async () => {
@@ -242,9 +257,6 @@ describe('the call chip view sync', () => {
     view.rerender({ transcribe: null });
     await act(async () => undefined);
 
-    const hides = storySpies.tauriInvoke.mock.calls.filter(
-      (call) => call[0] === 'calendar_chip_hide',
-    );
-    expect(hides).toHaveLength(1);
+    expect(hides()).toHaveLength(1);
   });
 });

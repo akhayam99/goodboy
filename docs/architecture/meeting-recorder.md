@@ -39,9 +39,9 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
 - `keep_going` takes the gate before it reads the state, so a leave that lands at
   the same time never turns it into a refusal.
 - A stop, a failure and a new capture clear the cause and every time.
-- **Pause me** is not a pause. It closes a gate on the `mic` channel and leaves
+- **Mute mic** is not a pause. It closes a gate on the `mic` channel and leaves
   the transcript recording. `set_mic` (the command `meeting_recorder_set_mic`, or
-  the chip ops `pause-me` and `resume-me`) flips `isMicPaused` in the machine and
+  the ops `pause-me` and `resume-me` the meeting bar sends) flips `isMicPaused` in the machine and
   `MicGate` in `capture.rs`. `gated` wraps the sink of every channel start: while
   the gate is closed a `mic` sample buffer is replaced by zeros of the same
   length, so no sample is dropped and both channels keep the same timeline
@@ -190,10 +190,11 @@ starts nothing: capture still starts only from `start` with consent.
   dictation and output alone is a video, so neither starts a call in one
   process. Across the processes of a browser they merge, so dictation in one tab
   and a video in another count as a call: a known false offer for browsers until
-  unit 1 measures it. The webview answers it with the 30 minute **Not now**
-  silence of browser offers (`silencedUntilOf`).
+  unit 1 measures it. The webview answers it with 30 minutes of silence for
+  browser offers after the cross on one (`silencedUntilOf`).
 - **An expected call is seen sooner.** While the reminder of a meeting is on
-  the chip (`soon`, `countdown`, `snoozed`, `check-link`), `useCallExpect` sends
+  the chip (`soon`, `countdown`, `check-link`, or the offer after Join with no
+  app yet), `useCallExpect` sends
   `call_presence_expect { apps }` from the main window: an empty list for a
   browser, plus the call app of the meeting link (`callAppOfLink`). For a
   browser and for those apps the hold is then 2 s (`EXPECTED_OFFER_AFTER_MS`)

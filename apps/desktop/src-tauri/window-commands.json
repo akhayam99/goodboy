@@ -117,7 +117,6 @@
     "budget_rule_upsert",
     "calendar_access_state",
     "calendar_alerts_arm",
-    "calendar_alerts_snooze",
     "calendar_chip_act",
     "calendar_chip_dismiss",
     "calendar_chip_hide",

@@ -1,24 +1,14 @@
 import { useCallback, useEffect, useRef } from 'react';
-import type { SessionAttentionReason, SessionId, WorkspaceId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore, useCurrentWorkspace } from '../../../../../store';
-import { selectSessionById } from '../../../../../store/slices/sessions/selectSessionById';
-import { stageInfoOf } from '../../../../../store/slices/session-view/stageInfoOf';
 import { openDestination } from '../../../../../shared/navigation/openDestination';
 import { startPoll } from '../../../../../shared/lib/usePoll/startPoll';
 import { joinFacts } from '../../../../../shared/utils/joinFacts';
 import { formatClock } from '../../../../../shared/utils/time/formatClock';
-import { attentionPlace } from '../../../../session/attentionPlace';
-import {
-  focusWindow,
-  isAnyWindowFocused,
-  isMainWindow,
-  MAIN_WINDOW_LABEL,
-} from '../../../../workspace/window';
-import type { AwayBanner } from '../../../../notifications/away/awayBannersOf';
+import { focusWindow, isMainWindow, MAIN_WINDOW_LABEL } from '../../../../workspace/window';
 import { useAwayAlertsStore } from '../../../../notifications/away/awayAlertsStore';
 import { useCallQuietStore } from '../../../../notifications/away/callQuietStore';
 import { listenCallBannerTaps } from '../../../../notifications/away/listenCallBannerTaps';
-import { showAwayBanner } from '../../../../notifications/away/showAwayBanner';
 import { showCallBanner } from '../../../../notifications/away/showCallBanner';
 import { linkHostOf } from '../../../linkHostOf';
 import { listLiveCalendarEvents } from '../../../listLiveCalendarEvents';
@@ -29,9 +19,12 @@ import { callChipEvents } from '../../callChipEvents';
 import { useCallChipStore } from '../../callChipStore';
 import { useCallChipTranscribeStore } from '../../callChipTranscribeStore';
 import type { CallAlert, ChipAction, ChipCall } from '../../callChipTypes';
+import { useCallOfferStore } from '../../callOfferStore';
 import { callsOf } from '../../callsOf';
+import { chipLeaveOf } from '../../chipLeaveOf';
+import { endChipCall } from '../../endChipCall';
 import { LIVE_AFTER_END_MS } from '../../liveCallOf';
-import { reducerActionOf } from '../../reducerActionOf';
+import { releaseHeldNotices } from '../../releaseHeldNotices';
 import { reportChipError } from '../../reportChipError';
 import { upcomingCallsOf } from '../../upcomingCallsOf';
 
@@ -39,22 +32,8 @@ const LOAD_EVERY_MS = 5 * 60_000;
 const LOOK_BACK_MS = 60 * 60_000;
 const LOOK_AHEAD_MS = 3 * 60 * 60_000;
 
-type Target = Readonly<{
-  sessionId: SessionId;
-  reason: SessionAttentionReason | null;
-}>;
-
-type RowParams = {
-  readonly rowKey: string;
-};
-
 type CallParams = {
   readonly call: ChipCall;
-};
-
-type ReleaseParams = {
-  readonly held: ReadonlyArray<AwayBanner>;
-  readonly workspaceId: WorkspaceId | null;
 };
 
 type Subscribe = () => Promise<() => void>;
@@ -81,33 +60,6 @@ const listenChipEvent = ({ start }: SubscribeParams): (() => void) => {
   };
 };
 
-const chipRowTargetOf = ({ rowKey }: RowParams): Target | null => {
-  const chip = useCallChipStore.getState().state;
-  if (chip.kind === 'after') {
-    const banner = chip.held.find((held) => (held.keys[0] ?? held.title) === rowKey);
-    if (banner === undefined || banner.sessionId === null) {
-      return null;
-    }
-    return { sessionId: banner.sessionId, reason: banner.reason };
-  }
-  const state = useAppStore.getState();
-  const session = selectSessionById(state, rowKey);
-  if (session === null) {
-    return null;
-  }
-  return { sessionId: session.id, reason: stageInfoOf(state, session).attention };
-};
-
-const openRow = async ({ rowKey }: RowParams): Promise<void> => {
-  const target = chipRowTargetOf({ rowKey });
-  if (target === null) {
-    return;
-  }
-  await focusWindow(MAIN_WINDOW_LABEL);
-  const state = useAppStore.getState();
-  state.navigate({ to: attentionPlace({ state, ...target }) });
-};
-
 const bannerOnce = ({ call }: CallParams): void => {
   showCallBanner({
     eventId: call.id,
@@ -124,23 +76,6 @@ const bannerOnce = ({ call }: CallParams): void => {
 const openCalendar = async (): Promise<void> => {
   await focusWindow(MAIN_WINDOW_LABEL);
   openDestination({ id: 'calendar' });
-};
-
-const releaseHeldNotices = async ({ held, workspaceId }: ReleaseParams): Promise<void> => {
-  if (held.length === 0 || workspaceId === null) {
-    return;
-  }
-  if (useAwayAlertsStore.getState().bannerChoice !== 'on' || (await isAnyWindowFocused())) {
-    return;
-  }
-  for (const banner of held) {
-    await showAwayBanner({ banner, workspaceId });
-  }
-};
-
-type EndParams = CallParams & {
-  readonly workspaceId: WorkspaceId | null;
-  readonly now: number;
 };
 
 type WorkspaceParams = {
@@ -166,22 +101,7 @@ type CallChipBridge = {
   readonly onShowFailed: (params: ShowFailedParams) => void;
 };
 
-const endCall = async ({ call, workspaceId, now }: EndParams): Promise<void> => {
-  const held = useCallQuietStore.getState().endQuiet({ eventId: call.id });
-  applyChipInput({ input: { kind: 'ended', call, held }, now });
-  const isSummaryShown = useAwayAlertsStore.getState().isCallChipOn;
-  if (isSummaryShown && useCallChipStore.getState().state.kind === 'after') {
-    return;
-  }
-  await releaseHeldNotices({ held, workspaceId });
-};
-
 const endMissedCall = async ({ workspaceId, now }: WorkspaceParams): Promise<void> => {
-  const chip = useCallChipStore.getState().state;
-  if (chip.kind === 'in-call' && now >= chip.call.end) {
-    await endCall({ call: chip.call, workspaceId, now });
-    return;
-  }
   const { quiet } = useCallQuietStore.getState();
   if (quiet === null || now < quiet.until) {
     return;
@@ -190,11 +110,18 @@ const endMissedCall = async ({ workspaceId, now }: WorkspaceParams): Promise<voi
   await releaseHeldNotices({ held, workspaceId });
 };
 
+const isNoticeWanted = ({ call }: CallParams): boolean => {
+  const chip = useCallChipStore.getState().state;
+  const isOffered = chip.kind === 'offered' && chip.call.id === call.id;
+  return !isOffered && !useCallOfferStore.getState().answered.includes(call.id);
+};
+
 export const useCallChipBridge = (): CallChipBridge => {
   const sources = useAppStore((state) => state.calendarSources);
   const roles = useAppStore((state) => state.calendarRoles);
   const workspaceId = useCurrentWorkspace()?.id ?? null;
-  const isChipUp = useCallChipStore((state) => state.state.kind !== 'hidden');
+  const chip = useCallChipStore((state) => state.state);
+  const isChipUp = chip.kind !== 'hidden';
   const isChipOn = useAwayAlertsStore((state) => state.isCallChipOn);
   const calls = useRef<ReadonlyMap<string, ChipCall>>(new Map());
   const bannered = useRef<Set<string>>(new Set());
@@ -273,7 +200,7 @@ export const useCallChipBridge = (): CallChipBridge => {
       const now = Date.now();
       if (payload.moment === 'ended') {
         applyCallNotice({ input: { kind: 'alert', moment: 'ended', call } });
-        endCall({ call, workspaceId: workspace.current, now }).catch((error: unknown) =>
+        endChipCall({ call, workspaceId: workspace.current, now }).catch((error: unknown) =>
           reportChipError({ title: "Couldn't close the call chip", error }),
         );
         return;
@@ -289,29 +216,19 @@ export const useCallChipBridge = (): CallChipBridge => {
         return;
       }
       applyChipInput({ input: { kind: 'alert', moment: payload.moment, call }, now });
-      const chip = useCallChipStore.getState().state;
-      const isInCall =
-        chip.kind !== 'hidden' && chip.call.id === call.id && chip.kind === 'in-call';
-      if (!isInCall) {
+      if (isNoticeWanted({ call })) {
         applyCallNotice({ input: { kind: 'alert', moment: payload.moment, call } });
       }
     };
     const onAction = ({ payload }: ActionParams): void => {
-      const action = reducerActionOf({ action: payload });
-      if (action === null) {
-        return;
-      }
-      if (action.kind === 'open') {
-        openRow({ rowKey: action.rowKey }).catch((error: unknown) =>
-          reportChipError({ title: "Couldn't open this from the call chip", error }),
-        );
+      if (payload.kind !== 'join' && payload.kind !== 'hide' && payload.kind !== 'joined') {
         return;
       }
       const held = useCallChipStore.getState().state;
-      if (action.kind === 'hide' && held.kind !== 'hidden') {
+      if (payload.kind === 'hide' && held.kind !== 'hidden') {
         applyCallNotice({ input: { kind: 'drop', callId: held.call.id } });
       }
-      applyChipInput({ input: action, now: Date.now() });
+      applyChipInput({ input: payload, now: Date.now() });
     };
     const stops = [
       listenChipEvent({ start: () => callChipEvents.alerts({ onEvent: onAlert }) }),
@@ -333,6 +250,18 @@ export const useCallChipBridge = (): CallChipBridge => {
       }
     };
   }, []);
+
+  useEffect(() => {
+    const leave = chipLeaveOf({ state: chip });
+    if (!isMainWindow() || leave === null) {
+      return;
+    }
+    const timer = setTimeout(
+      () => applyChipInput({ input: leave.input, now: Date.now() }),
+      Math.max(0, leave.at - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [chip]);
 
   const onShowFailed = useCallback(({ call, error }: ShowFailedParams): void => {
     if (bannered.current.has(call.id)) {

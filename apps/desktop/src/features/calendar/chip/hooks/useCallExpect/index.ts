@@ -6,12 +6,15 @@ import { useCallChipStore } from '../../callChipStore';
 import type { ChipState } from '../../callChipTypes';
 import { reportChipError } from '../../reportChipError';
 
-const REMINDERS: ReadonlySet<ChipState['kind']> = new Set([
-  'soon',
-  'countdown',
-  'snoozed',
-  'check-link',
-]);
+type StateParams = {
+  readonly state: ChipState;
+};
+
+const isCallExpected = ({ state }: StateParams): boolean =>
+  state.kind === 'soon' ||
+  state.kind === 'countdown' ||
+  state.kind === 'check-link' ||
+  (state.kind === 'offered' && state.app === null);
 
 type Params = {
   readonly isOn: boolean;
@@ -29,7 +32,7 @@ const send = ({ queue, apps }: SendParams): void => {
 };
 
 export const useCallExpect = ({ isOn }: Params): void => {
-  const isReminderOn = useCallChipStore((state) => REMINDERS.has(state.state.kind));
+  const isReminderOn = useCallChipStore(({ state }) => isCallExpected({ state }));
   const link = useCallChipStore((state) =>
     state.state.kind === 'hidden' ? null : state.state.call.link,
   );
