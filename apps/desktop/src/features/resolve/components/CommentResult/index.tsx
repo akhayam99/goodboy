@@ -84,7 +84,7 @@ export const CommentResult = ({
       className="flex min-w-0 flex-col gap-tight"
     >
       {kind === 'failed' && result.detail !== null && (
-        <p className="text-meta text-danger">{result.detail}</p>
+        <p className="text-meta text-muted-foreground">{result.detail}</p>
       )}
       {kind === 'notApplied' && result.detail !== null && (
         <p className="text-meta text-muted-foreground">{result.detail}</p>
@@ -92,10 +92,7 @@ export const CommentResult = ({
       <CommentResultAnswer sessionId={sessionId} entry={entry} isEditable={isEditable} />
       {hasChange && (
         <CommentResultChange
-          files={diff.files}
-          isLoading={diff.isLoading}
-          error={diff.error}
-          isOffTarget={diff.isOffTarget}
+          diff={diff}
           isFolded={kind === 'applied'}
           members={members}
           onGoToComment={onGoToComment}

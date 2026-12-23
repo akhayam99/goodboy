@@ -82,7 +82,7 @@ afterEach(cleanup);
 
 describe('ProposedChange', () => {
   it('hangs wrapped code under the code, not under the sign', () => {
-    render(<ProposedChange files={FILES} isLoading={false} error={null} />);
+    render(<ProposedChange files={FILES} isLoading={false} />);
 
     const group = screen.getByRole('group', { name: 'Proposed change' });
     const code = group.querySelector<HTMLElement>('p:last-of-type > span:last-child');
@@ -92,13 +92,13 @@ describe('ProposedChange', () => {
   });
 
   it('says so in one quiet line when the change misses the commented code', () => {
-    render(<ProposedChange files={FILES} isLoading={false} error={null} isOffTarget />);
+    render(<ProposedChange files={FILES} isLoading={false} isOffTarget />);
 
     screen.getByText("This change doesn't touch the commented code.");
   });
 
   it('adds no line when the change is on target', () => {
-    render(<ProposedChange files={FILES} isLoading={false} error={null} />);
+    render(<ProposedChange files={FILES} isLoading={false} />);
 
     expect(screen.queryByText("This change doesn't touch the commented code.")).toBeNull();
   });
@@ -108,14 +108,14 @@ describe('ProposedChange', () => {
       fileOf({ path: 'ledger-core/src/ledgerClient.ts', additions: 30 }),
       fileOf({ path: 'ledger-core/test/retry.test.ts', additions: 10 }),
     ];
-    render(<ProposedChange files={files} isLoading={false} error={null} />);
+    render(<ProposedChange files={files} isLoading={false} />);
 
     screen.getByText('ledger-core/src/ledgerClient.ts line 30');
     screen.getByText('ledger-core/test/retry.test.ts line 10');
   });
 
   it('closes every file above 40 changed lines, tests and code alike, each with its counts', () => {
-    render(<ProposedChange files={LARGE} isLoading={false} error={null} />);
+    render(<ProposedChange files={LARGE} isLoading={false} />);
 
     const rows = screen.getAllByRole('button', { name: /^Expand / });
     expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
@@ -131,7 +131,7 @@ describe('ProposedChange', () => {
   });
 
   it('opens one closed file whole on a click and leaves the others closed', () => {
-    render(<ProposedChange files={LARGE} isLoading={false} error={null} />);
+    render(<ProposedChange files={LARGE} isLoading={false} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Expand ledger-core/src/ledgerClient.ts' }));
 
@@ -142,14 +142,14 @@ describe('ProposedChange', () => {
 
   it('says a binary file is binary instead of an empty body', () => {
     const files = [fileOf({ path: 'ledger-core/assets/mark.png', additions: 0, isBinary: true })];
-    render(<ProposedChange files={files} isLoading={false} error={null} />);
+    render(<ProposedChange files={files} isLoading={false} />);
 
     const card = screen.getByRole('region', { name: 'ledger-core/assets/mark.png' });
     within(card).getByText('Binary file');
   });
 
   it('folds a small change when asked, and a click opens it again', () => {
-    render(<ProposedChange files={FILES} isLoading={false} error={null} isFolded />);
+    render(<ProposedChange files={FILES} isLoading={false} isFolded />);
 
     expect(screen.queryByText('const settle = () => {')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Expand notify-relay/src/retry.ts' }));

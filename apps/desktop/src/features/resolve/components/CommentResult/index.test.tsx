@@ -168,6 +168,35 @@ describe('CommentResult', () => {
     );
   });
 
+  it('says a change that cannot be read in one sentence and reads it again on Retry', async () => {
+    let isBroken = true;
+    stubStoryInvoke({
+      db_select: [],
+      db_execute: { rowsAffected: 0 },
+      db_transaction: { status: 'committed', results: [] },
+      worktree_diff_range: () => {
+        if (isBroken) {
+          throw new Error("Cannot read properties of undefined (reading 'invoke')");
+        }
+        return SMALL_DIFF;
+      },
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    patchThread({ key: 'ready', patch: { replyDraft: ANSWER, commitShas: ['e37b92c05a1f'] } });
+    seedCandidate({ keys: ['ready'], state: 'ready' });
+    mount({ key: 'ready' });
+
+    await within(block()).findByText("This change can't be shown right now.");
+    expect(block().textContent).not.toContain('Cannot read properties');
+    expect(warn).toHaveBeenCalled();
+    isBroken = false;
+    const change = within(within(block()).getByRole('group', { name: 'Proposed change' }));
+    fireEvent.click(change.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(block().textContent).toContain('const amountMinor = 2;'));
+    expect(block().textContent).not.toContain("This change can't be shown right now.");
+    warn.mockRestore();
+  });
+
   it('says to apply or discard first when a reply cannot start on a ready note fix', () => {
     patchThread({ key: 'ready', patch: { replyDraft: ANSWER, commitShas: ['e37b92c05a1f'] } });
     seedCandidate({ keys: ['ready'], state: 'ready' });
@@ -271,8 +300,18 @@ describe('CommentResult', () => {
   it('gives a failed fix its reason, Retry and Reply', () => {
     mount({ key: 'failed' });
 
-    expect(block().textContent).toContain('No reason was recorded');
+    const reason = within(block()).getByText('The agent stopped before it finished');
+    expect(reason.className).not.toContain('text-danger');
     within(block()).getByRole('button', { name: 'Retry' });
     within(block()).getByRole('button', { name: 'Reply' });
+  });
+
+  it('names the field Your answer when the question has no choices', () => {
+    mount({ key: 'needs' });
+
+    const card = within(screen.getByRole('group', { name: 'Question from the fix run' }));
+    expect(card.queryByRole('radio')).toBeNull();
+    card.getByRole('textbox', { name: 'Your answer' });
+    expect(card.queryByRole('textbox', { name: 'Or tell it something else' })).toBeNull();
   });
 });

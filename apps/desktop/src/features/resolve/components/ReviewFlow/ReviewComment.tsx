@@ -296,10 +296,7 @@ export const ReviewComment = ({
 
       {!isNote && hasChange && state !== 'drafting' && (
         <CommentResultChange
-          files={diff.files}
-          isLoading={diff.isLoading}
-          error={diff.error}
-          isOffTarget={diff.isOffTarget}
+          diff={diff}
           isFolded={false}
           members={remote === null && (state === 'ready' || state === 'edited') ? members : []}
           onGoToComment={({ threadId }) => onSelect(threadId)}

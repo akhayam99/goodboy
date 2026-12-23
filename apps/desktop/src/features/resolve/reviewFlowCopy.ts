@@ -17,6 +17,8 @@ export const REVIEW_FLOW_LABEL = {
   cancel: 'Cancel',
   noChangeCaptured: 'The agent changed no code for this comment.',
   offTarget: "This change doesn't touch the commented code.",
+  changeUnreadable: "This change can't be shown right now.",
+  retryChange: 'Retry',
 } as const;
 
 export const sourceChangeLine = ({

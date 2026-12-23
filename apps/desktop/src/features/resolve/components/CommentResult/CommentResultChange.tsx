@@ -1,20 +1,17 @@
 import { Button, inlineMarkdownText } from '@goodboy/ui';
-import type { FileDiff } from '@goodboy/types';
 import {
   PARTIAL_ACCEPTANCE,
   PARTIAL_REFUSAL,
 } from '../../../../store/slices/resolve/acceptResolveQueueItem';
 import { COMMENT_RESULT_COPY } from '../../commentOutcomeCopy';
+import type { ResolveCandidateDiff } from '../../hooks/useResolveCandidateDiff';
 import { RESOLVE_COMMENT_UNAVAILABLE } from '../../resolveQueueCopy';
 import { sharedCandidateBlocker, type SharedCandidateMember } from '../../sharedCandidateThreadIds';
 import { firstSentence } from '../ReviewFlow/firstSentence';
 import { ProposedChange } from '../ReviewFlow/ProposedChange';
 
 type Props = {
-  readonly files: ReadonlyArray<FileDiff>;
-  readonly isLoading: boolean;
-  readonly error: string | null;
-  readonly isOffTarget: boolean;
+  readonly diff: ResolveCandidateDiff;
   readonly isFolded: boolean;
   readonly members: ReadonlyArray<SharedCandidateMember>;
   readonly onGoToComment?: ((target: CommentTarget) => void) | undefined;
@@ -33,23 +30,16 @@ const alsoFixedTitle = ({ member }: TitleParams): string =>
     ? RESOLVE_COMMENT_UNAVAILABLE
     : firstSentence({ text: inlineMarkdownText({ text: member.title }) });
 
-export const CommentResultChange = ({
-  files,
-  isLoading,
-  error,
-  isOffTarget,
-  isFolded,
-  members,
-  onGoToComment,
-}: Props) => {
+export const CommentResultChange = ({ diff, isFolded, members, onGoToComment }: Props) => {
   const blocker = sharedCandidateBlocker({ members });
   return (
     <>
       <ProposedChange
-        files={files}
-        isLoading={isLoading}
-        error={error}
-        isOffTarget={isOffTarget}
+        files={diff.files}
+        isLoading={diff.isLoading}
+        isUnreadable={diff.isUnreadable}
+        onRetry={diff.retry}
+        isOffTarget={diff.isOffTarget}
         isFolded={isFolded}
       />
       {members.length > 0 && !isFolded && (
