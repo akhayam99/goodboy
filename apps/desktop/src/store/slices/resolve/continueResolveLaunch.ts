@@ -27,6 +27,7 @@ type Params = {
   readonly sessionId: SessionId;
   readonly entries: ReadonlyArray<ContinueEntry>;
   readonly hint?: string;
+  readonly rows?: ReadonlyArray<ResolveQueueRow>;
   readonly onStarted?: (params: { readonly threadIds: ReadonlyArray<string> }) => Promise<void>;
 };
 
@@ -85,11 +86,12 @@ export const continueResolveLaunch = async ({
   sessionId,
   entries,
   hint = '',
+  rows: givenRows,
   onStarted,
 }: Params): Promise<void> => {
   const state = get();
   const attempts = state.sessionResolveAttempts[sessionId] ?? [];
-  const rows = launchRowsOf({ state, sessionId });
+  const rows = givenRows ?? launchRowsOf({ state, sessionId });
   const pr = state.sessionGithub[sessionId]?.pr ?? null;
   const base = sessionResolveStyle({ state, sessionId });
   const groups = groupsOf({ entries, rows, attempts });

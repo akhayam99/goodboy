@@ -5,6 +5,7 @@ import type { ResolveCandidateWithItems } from '../../../../store/slices/resolve
 import { COMMENT_RESULT_COPY } from '../../commentOutcomeCopy';
 import { firstChangedLineOf, type ChangedLine } from '../../firstChangedLineOf';
 import { useResolveCandidateDiff } from '../../hooks/useResolveCandidateDiff';
+import { holdsReadyNoteFix } from '../../holdsReadyNoteFix';
 import { replyBlockerOf } from '../../replyBlockerOf';
 import { ResolverQuestionCard } from '../../ResolverQuestionCard';
 import { sharedCandidateThreadIds } from '../../sharedCandidateThreadIds';
@@ -122,6 +123,7 @@ export const CommentResult = ({
           entry={entry}
           entries={entries}
           blockerItemId={blockerItemId}
+          isOnReadyFix={holdsReadyNoteFix({ attempt: entry.row.attempt, itemId, candidates })}
           onClose={() => setIsReplyOpen(false)}
         />
       )}

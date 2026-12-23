@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { CommentComposer } from '../../../../shared/components/CommentComposer';
 import { COMMENT_RESULT_COPY, OUTCOME_ACTION } from '../../commentOutcomeCopy';
+import { LANE_READY_FIX_FIRST } from '../../laneCopy';
 import { useResolveAgain } from '../../hooks/useResolveAgain';
 import { useResolveItemDraft } from '../../hooks/useResolveItemDraft';
 import { ReadyFixFirst } from '../ReviewFlow/ReadyFixFirst';
@@ -12,6 +13,7 @@ type Props = {
   readonly entry: ReviewEntry;
   readonly entries: ReadonlyArray<ReviewEntry>;
   readonly blockerItemId: string | null;
+  readonly isOnReadyFix: boolean;
   readonly onClose: () => void;
 };
 
@@ -20,6 +22,7 @@ export const CommentResultReply = ({
   entry,
   entries,
   blockerItemId,
+  isOnReadyFix,
   onClose,
 }: Props) => {
   const { threadId } = entry;
@@ -31,21 +34,25 @@ export const CommentResultReply = ({
   const blockerThreadId =
     entries.find((candidate) => candidate.row.item.id === blockerItemId)?.threadId ?? null;
 
-  if (blockerItemId !== null && (blockerThreadId === null || blockerThreadId === threadId)) {
-    return (
-      <p role="status" className="text-meta text-muted-foreground">
-        {COMMENT_RESULT_COPY.replyAfterFix}
-      </p>
-    );
-  }
   if (blockerThreadId !== null) {
     return <ReadyFixFirst sessionId={sessionId} threadId={blockerThreadId} />;
+  }
+  if (blockerItemId !== null) {
+    return (
+      <p role="status" className="text-meta text-muted-foreground">
+        {LANE_READY_FIX_FIRST}
+      </p>
+    );
   }
 
   const send = async (): Promise<void> => {
     setIsSending(true);
     setError(null);
-    const outcome = await resolveAgain({ threadId, instruction: draft.instruction.trim() });
+    const outcome = await resolveAgain({
+      threadId,
+      instruction: draft.instruction.trim(),
+      isOnReadyFix,
+    });
     setIsSending(false);
     if (outcome === 'missing') {
       setError(COMMENT_RESULT_COPY.noReply);

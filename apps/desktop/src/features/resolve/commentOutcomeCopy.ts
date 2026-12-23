@@ -59,7 +59,6 @@ export const COMMENT_RESULT_COPY = {
   label: 'Result',
   agent: 'Agent',
   alsoFixes: 'Also fixes:',
-  replyAfterFix: 'Apply or discard this fix before you reply',
   noReply: 'This comment has no agent to reply to. Start a new fix',
   closeFailed: "Couldn't close the comment",
   postFailed: "Couldn't post the reply",

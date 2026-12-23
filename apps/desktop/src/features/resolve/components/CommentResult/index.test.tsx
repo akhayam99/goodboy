@@ -199,16 +199,57 @@ describe('CommentResult', () => {
     warn.mockRestore();
   });
 
-  it('says to apply or discard first when a reply cannot start on a ready note fix', () => {
+  it('sends a reply on a ready fix back to the same agent, with the words', async () => {
     patchThread({ key: 'ready', patch: { replyDraft: ANSWER, commitShas: ['e37b92c05a1f'] } });
     seedCandidate({ keys: ['ready'], state: 'ready' });
+    const replyToReadyFix = vi.fn<StoreState['replyToReadyFix']>(async () => undefined);
+    const continueResolveThreads = vi.fn<StoreState['continueResolveThreads']>(
+      async () => undefined,
+    );
+    stub({ replyToReadyFix, continueResolveThreads });
     mount({ key: 'ready' });
 
     fireEvent.click(within(block()).getByRole('button', { name: 'Reply' }));
-    expect(within(block()).getByRole('status').textContent).toBe(
-      'Apply or discard this fix before you reply',
+    expect(block().textContent).not.toContain('before you reply');
+    const field = within(block()).getByRole('textbox', { name: 'Your reply' });
+    fireEvent.change(field, { target: { value: 'Log the account id too' } });
+    fireEvent.click(within(block()).getByRole('button', { name: 'Send reply' }));
+
+    await waitFor(() =>
+      expect(replyToReadyFix).toHaveBeenCalledWith({
+        sessionId: CTX_SESSION_ID,
+        threadId: threadOf({ key: 'ready' }),
+        hint: 'Log the account id too',
+      }),
     );
-    expect(within(block()).queryByRole('textbox')).toBeNull();
+    expect(continueResolveThreads).not.toHaveBeenCalled();
+    await waitFor(() => expect(within(block()).queryByRole('textbox')).toBeNull());
+  });
+
+  it('keeps the words and the fix when the reply on a ready fix does not start', async () => {
+    patchThread({ key: 'ready', patch: { replyDraft: ANSWER, commitShas: ['e37b92c05a1f'] } });
+    seedCandidate({ keys: ['ready'], state: 'ready' });
+    const replyToReadyFix = vi.fn<StoreState['replyToReadyFix']>(async () => {
+      throw new Error('The fix run did not start');
+    });
+    const reportError = vi.fn<StoreState['reportError']>(async () => undefined);
+    stub({ replyToReadyFix, reportError });
+    mount({ key: 'ready' });
+
+    fireEvent.click(within(block()).getByRole('button', { name: 'Reply' }));
+    fireEvent.change(within(block()).getByRole('textbox', { name: 'Your reply' }), {
+      target: { value: 'Log the account id too' },
+    });
+    fireEvent.click(within(block()).getByRole('button', { name: 'Send reply' }));
+
+    await waitFor(() =>
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "Couldn't send the reply" }),
+      ),
+    );
+    const kept = within(block()).getByRole('textbox', { name: 'Your reply' });
+    expect(kept instanceof HTMLTextAreaElement && kept.value).toBe('Log the account id too');
+    within(block()).getByRole('button', { name: 'Apply' });
   });
 
   it('counts a shared fix on the button and links the other comment', () => {

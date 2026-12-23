@@ -21,8 +21,7 @@ type RectParams = {
 
 const VIEWPORT_TOP = 100;
 
-const rectOf = ({ top, height }: RectParams): DOMRect =>
-  ({ top, height, bottom: top + height, left: 0, right: 0, width: 0, x: 0, y: top }) as DOMRect;
+const rectOf = ({ top, height }: RectParams): DOMRect => new DOMRect(0, top, 0, height);
 
 const stage = ({ threadTop, viewportHeight, headerHeight }: StageParams): Stage => {
   const viewport = document.createElement('div');
