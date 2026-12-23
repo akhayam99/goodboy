@@ -600,14 +600,20 @@ describe('the passkey wrap: what the page is told it can do', () => {
     expect(tab.postMessage).not.toHaveBeenCalled();
   });
 
-  it('answers the capability list with the same facts and keeps the rest', async () => {
+  it('answers the capability list with its own facts and none of the engine', async () => {
     const tab = page({
       reply: () => true,
       knownCapabilities: {
         conditionalGet: true,
+        conditionalMediation: true,
         hybridTransport: true,
         userVerifyingPlatformAuthenticator: false,
-        extensions: true,
+        relatedOrigins: true,
+        signalAllAcceptedCredentials: true,
+        signalCurrentUserDetails: true,
+        signalUnknownCredential: true,
+        'extension:prf': true,
+        'extension:largeBlob': true,
       },
     });
 
@@ -616,11 +622,31 @@ describe('the passkey wrap: what the page is told it can do', () => {
     expect(plain(capabilities)).toEqual({
       conditionalCreate: false,
       conditionalGet: false,
+      conditionalMediation: false,
       hybridTransport: false,
       passkeyPlatformAuthenticator: true,
       userVerifyingPlatformAuthenticator: true,
-      extensions: true,
+      relatedOrigins: false,
+      signalAllAcceptedCredentials: false,
+      signalCurrentUserDetails: false,
+      signalUnknownCredential: false,
+      'extension:credProps': true,
+      'extension:prf': false,
+      'extension:largeBlob': false,
     });
+  });
+
+  it('claims nothing in the capability list when the Mac cannot verify', async () => {
+    const tab = page({
+      reply: () => false,
+      knownCapabilities: { relatedOrigins: true, passkeyPlatformAuthenticator: true },
+    });
+
+    const capabilities = await tab.statics.getClientCapabilities?.();
+
+    expect(Object.values(plain(capabilities) ?? { none: true })).toEqual(
+      Object.keys(capabilities ?? {}).map(() => false),
+    );
   });
 
   it('adds no capability list to an engine that has none', () => {

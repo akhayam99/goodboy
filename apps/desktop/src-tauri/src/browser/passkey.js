@@ -16,6 +16,8 @@
     NotSupportedError: 'No supported algorithm was offered.',
     TypeError: 'The passkey options are not valid.',
   };
+  const held = new WeakMap();
+  const taught = new WeakMap();
   let asks = 0;
 
   const handlerOf = () => {
@@ -143,6 +145,88 @@
       ? new DOMException('The operation was aborted.', 'AbortError')
       : signal.reason;
 
+  const sized = ({ fn, length }) => {
+    try {
+      Object.defineProperty(fn, 'length', { value: length, configurable: true });
+    } catch {
+      return fn;
+    }
+    return fn;
+  };
+
+  const homeOf = ({ start, key }) => {
+    let home = start;
+    while (home != null && home !== Object.prototype && home !== Function.prototype) {
+      const descriptor = Object.getOwnPropertyDescriptor(home, key);
+      if (descriptor !== undefined) {
+        return { home, descriptor };
+      }
+      home = Object.getPrototypeOf(home);
+    }
+    return null;
+  };
+
+  const placed = ({ start, key, value }) => {
+    try {
+      const found = homeOf({ start, key });
+      if (found === null || found.descriptor.configurable !== true) {
+        return false;
+      }
+      if (!('value' in found.descriptor)) {
+        return false;
+      }
+      Object.defineProperty(found.home, key, { ...found.descriptor, value });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const getterFor = ({ key, original }) =>
+    Object.getOwnPropertyDescriptor(
+      {
+        get [key]() {
+          const own = held.get(this);
+          return own !== undefined && key in own ? own[key] : original.call(this);
+        },
+      },
+      key,
+    ).get;
+
+  const methodFor = ({ key, original }) =>
+    sized({
+      fn: {
+        [key]() {
+          const own = held.get(this);
+          return own !== undefined && key in own ? own[key]() : original.apply(this, arguments);
+        },
+      }[key],
+      length: original.length,
+    });
+
+  const teach = ({ proto, key }) => {
+    const found = homeOf({ start: proto, key });
+    if (found === null || found.descriptor.configurable !== true) {
+      return;
+    }
+    const { home, descriptor } = found;
+    const known = taught.get(home) ?? new Set();
+    if (known.has(key)) {
+      return;
+    }
+    known.add(key);
+    taught.set(home, known);
+    if (typeof descriptor.get === 'function') {
+      const get = getterFor({ key, original: descriptor.get });
+      Object.defineProperty(home, key, { ...descriptor, get });
+      return;
+    }
+    if (typeof descriptor.value === 'function') {
+      const value = methodFor({ key, original: descriptor.value });
+      Object.defineProperty(home, key, { ...descriptor, value });
+    }
+  };
+
   const shaped = ({ proto, fields, methods }) => {
     const value = Object.create(proto);
     for (const [key, field] of Object.entries(fields)) {
@@ -150,6 +234,14 @@
     }
     for (const [key, method] of Object.entries(methods)) {
       Object.defineProperty(value, key, { value: method });
+    }
+    held.set(value, { ...fields, ...methods });
+    for (const key of [...Object.keys(fields), ...Object.keys(methods)]) {
+      try {
+        teach({ proto, key });
+      } catch {
+        continue;
+      }
     }
     return value;
   };
@@ -290,46 +382,76 @@
     if (typeof original !== 'function') {
       continue;
     }
-    credentials[kind] = function (options) {
-      let plan = null;
-      try {
-        plan = planOf(kind, options);
-      } catch {
-        plan = null;
-      }
-      if (plan == null) {
-        return original.apply(this, arguments);
-      }
-      if (plan.isConditional) {
-        return quiet({ kind, signal: plan.signal });
-      }
-      return ask({ kind, plan, fallback: () => original.apply(this, arguments) });
-    };
+    const wrapped = sized({
+      fn: {
+        [kind]() {
+          const options = arguments[0];
+          let plan = null;
+          try {
+            plan = planOf(kind, options);
+          } catch {
+            plan = null;
+          }
+          if (plan == null) {
+            return original.apply(this, arguments);
+          }
+          if (plan.isConditional) {
+            return quiet({ kind, signal: plan.signal });
+          }
+          return ask({ kind, plan, fallback: () => original.apply(this, arguments) });
+        },
+      }[kind],
+      length: original.length,
+    });
+    if (!placed({ start: credentials, key: kind, value: wrapped })) {
+      credentials[kind] = wrapped;
+    }
   }
 
   const isOffered = async () => (await send({ kind: 'offered' })) === true;
 
-  Credential.isUserVerifyingPlatformAuthenticatorAvailable = () => isOffered();
-  Credential.isConditionalMediationAvailable = () => Promise.resolve(false);
+  const tell = (told) => {
+    for (const [key, value] of Object.entries(told)) {
+      if (!placed({ start: Credential, key, value })) {
+        Credential[key] = value;
+      }
+    }
+  };
+
+  tell({
+    isUserVerifyingPlatformAuthenticatorAvailable() {
+      return isOffered();
+    },
+    isConditionalMediationAvailable() {
+      return Promise.resolve(false);
+    },
+  });
 
   const capabilities = Credential.getClientCapabilities;
   if (typeof capabilities === 'function') {
-    Credential.getClientCapabilities = async () => {
-      let known = {};
-      try {
-        known = { ...(await capabilities.call(Credential)) };
-      } catch {
-        known = {};
-      }
-      const can = await isOffered();
-      return {
-        ...known,
-        conditionalCreate: false,
-        conditionalGet: false,
-        hybridTransport: false,
-        passkeyPlatformAuthenticator: can,
-        userVerifyingPlatformAuthenticator: can,
-      };
-    };
+    tell({
+      async getClientCapabilities() {
+        let known = {};
+        try {
+          known = { ...(await capabilities.call(Credential)) };
+        } catch {
+          known = {};
+        }
+        const can = await isOffered();
+        const answer = {};
+        for (const key of Object.keys(known)) {
+          answer[key] = false;
+        }
+        return {
+          ...answer,
+          conditionalCreate: false,
+          conditionalGet: false,
+          hybridTransport: false,
+          'extension:credProps': can,
+          passkeyPlatformAuthenticator: can,
+          userVerifyingPlatformAuthenticator: can,
+        };
+      },
+    });
   }
 })();

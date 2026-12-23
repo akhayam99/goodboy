@@ -132,6 +132,17 @@ signs with it. A security key or a phone cannot answer.
 5. The answer goes back through the reply, and the wrap builds a real
    `PublicKeyCredential` from it.
 
+The wrap keeps the shape a page can inspect. It puts `get`, `create` and the
+static answers where the engine defines them, with the engine's names and
+lengths. The first time it builds a credential it teaches the getters and
+methods of the prototypes to answer for its own objects, so a call through
+the prototype (`PublicKeyCredential.prototype.toJSON.call(credential)`) works
+and any other object still gets the engine's refusal. `getClientCapabilities`
+keeps the engine's keys and answers `false` for each, then says what Goodboy
+really has: the platform authenticator and `credProps`, only when the Mac can
+verify its owner. WebKit's own list claims related origins, PRF, large blob
+and the signal methods, none of which Goodboy answers.
+
 One ask runs at a time for the whole app; a second gets `NotAllowedError`. An
 ask is answered only for the tab on screen, in the window in front, and not
 while the tab is lent. An abort by the page, a new document, a hidden or
@@ -263,7 +274,8 @@ a passkey, and a log line never holds a key, an id, a user or page text.
   headless; it also fails on a scheme `lib.rs` registers that the rule misses),
   `browser::tests` on the mock runtime (it also fails on a window lookup
   through `webview_windows` or `get_webview_window`), `csp-img-src.test.ts`,
-  `passkey::tests` and `passkeyWatchScript.test.ts`. `passkey_ceremony::tests`
+  `passkey::tests`, `passkeyWatchScript.test.ts` and
+  `passkeyWrapShape.test.ts`. `passkey_ceremony::tests`
   checks every answer with a verifier written from the spec, over a software
   signer (`SoftAuthenticator`), and `browser::tests::passkey_tests` runs the
   flow on the mock runtime. The passkey scenes are `browser-pane-passkey` and
