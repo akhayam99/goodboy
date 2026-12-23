@@ -598,6 +598,59 @@ describe('the turns store', () => {
     });
   });
 
+  it('saves and reloads the question a step asked', async () => {
+    const entry = turnOf({
+      status: 'cancelled',
+      outcome: 'Cancelled',
+      steps: [
+        {
+          index: 0,
+          commandId: 'session.archive',
+          text: 'Archive the webhook session',
+          status: 'skipped',
+          reason: null,
+          touched: [],
+          inverse: null,
+          undoId: null,
+          askedText: 'Archive the webhook session?',
+        },
+      ],
+    });
+    await writeTurn({ set: store.setState, get: store.getState, entry });
+    await restart();
+
+    expect(store.getState().voiceTurns['turn-race']?.steps[0]?.askedText).toBe(
+      'Archive the webhook session?',
+    );
+  });
+
+  it('keeps the joined words after a reload, and a retry sends them', async () => {
+    const entry = turnOf({ said: 'sing me', source: 'voice', languages: ['en'] });
+    await writeTurn({ set: store.setState, get: store.getState, entry });
+
+    const verdict = await store.getState().submitUtterance({
+      text: 'sing me a song',
+      language: 'en',
+      source: 'voice',
+      joinsHeardId: entry.id,
+      ports: kit.ports,
+    });
+    expect(verdict).toBe('notUnderstood');
+    expect(store.getState().voiceTurns[entry.id]?.said).toBe('sing me a song');
+    await restart();
+
+    expect(store.getState().voiceTurns[entry.id]?.said).toBe('sing me a song');
+    expect((await savedRows()).map((row) => row.said)).toEqual(['sing me a song']);
+
+    const understand = vi.fn(async () => []);
+    await store.getState().retryHistoryEntry({
+      entryId: entry.id,
+      ports: { ...kit.ports, understand },
+    });
+
+    expect(understand).toHaveBeenCalledWith({ text: 'sing me a song', language: 'en' });
+  });
+
   it('undoes a phrase from a row copied out of the old history', async () => {
     const steps = [
       {

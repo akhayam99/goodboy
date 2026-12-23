@@ -29,6 +29,7 @@ export const writeTurn = async ({ set, get, entry }: Params): Promise<boolean> =
           inverse: step.inverse,
           ...(step.restoredText === undefined ? {} : { restoredText: step.restoredText }),
           ...(step.keptNoun === undefined ? {} : { keptNoun: step.keptNoun }),
+          ...(step.askedText === undefined ? {} : { askedText: step.askedText }),
         })),
       },
     });

@@ -312,6 +312,7 @@ export const saveVoiceTurn = async ({ db, record }: RecordParams): Promise<void>
      ON CONFLICT(id) DO UPDATE SET
        thread_id = COALESCE(excluded.thread_id, voice_turns.thread_id),
        workspace_id = COALESCE(excluded.workspace_id, voice_turns.workspace_id),
+       said = excluded.said,
        place = excluded.place,
        status = excluded.status,
        outcome = excluded.outcome,

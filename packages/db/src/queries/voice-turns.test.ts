@@ -151,6 +151,28 @@ describe('voice turns', () => {
     expect(rows[0]).toEqual(merge);
   });
 
+  it('saves the longer words when a later save of the same turn joined more to them', async () => {
+    const db = await seedWorkspace();
+    await saveVoiceTurn({ db, record: { ...typed, said: 'switch to', status: 'running' } });
+    await saveVoiceTurn({ db, record: typed });
+
+    const rows = await savedTurns({ db });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.said).toBe('switch to light theme');
+  });
+
+  it('saves the question a step asked and reads it back', async () => {
+    const db = await seedWorkspace();
+    const [step] = typed.steps;
+    const asked = {
+      ...typed,
+      steps: step === undefined ? [] : [{ ...step, askedText: 'Switch?' }],
+    };
+    await saveVoiceTurn({ db, record: asked });
+
+    expect((await savedTurns({ db }))[0]?.steps[0]?.askedText).toBe('Switch?');
+  });
+
   it('keeps the turn tainted once any round read untrusted text', async () => {
     const db = await seedWorkspace();
     await saveVoiceTurn({ db, record: { ...merge, isTainted: true } });
