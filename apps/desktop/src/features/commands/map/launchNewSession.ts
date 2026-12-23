@@ -13,8 +13,9 @@ type Params = {
   readonly state: AppStore;
   readonly ports: LaunchPorts;
   readonly workspaceId: WorkspaceId;
-  readonly projectId: ProjectId;
+  readonly projectId: ProjectId | null;
   readonly goal: string;
+  readonly title: string | null;
   readonly preset: Workflow | null;
   readonly externalTask: LaunchExternalTask | null;
 };
@@ -25,6 +26,7 @@ export const launchNewSession = async ({
   workspaceId,
   projectId,
   goal,
+  title,
   preset,
   externalTask,
 }: Params): Promise<StepOutcome> => {
@@ -33,9 +35,10 @@ export const launchNewSession = async ({
   try {
     const { session } = await state.createSession({
       workspaceId,
-      projectId,
       shouldPickFolders: true,
       goal,
+      ...(projectId === null ? {} : { projectId }),
+      ...(title === null ? {} : { title }),
       ...(externalTask === null ? {} : { externalTasks: [externalTask] }),
     });
     created.sessionId = session.id;

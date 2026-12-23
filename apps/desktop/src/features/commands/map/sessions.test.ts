@@ -29,6 +29,7 @@ import {
 } from '../../../store/storyHarness';
 import type { DiscardParams, StartLaunchParams } from '../../companion/actions/handlerTypes';
 import type { PlanInputStep } from '../plan';
+import { resolveSpokenArgs } from '../resolve/resolveSpokenArgs';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { sessionStartOf } from './sessionStartOf';
 import { sessionStartRunOf } from './sessionStartRunOf';
@@ -354,6 +355,47 @@ describe('session.start', () => {
     );
     expect(ports.launch).toHaveBeenCalledWith(
       expect.objectContaining({ sessionId: other.id, startKind: 'lead', ask: 'add a CSV export' }),
+    );
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+  });
+
+  it('starts with no project in the workspace the person was in when they asked', async () => {
+    const createSession = vi.fn(async (_input: { readonly projectId?: string }) => ({
+      session: other,
+    }));
+    store.setState({ createSession, currentSessionId: null });
+    const ports = startPorts();
+    const extra = [
+      sessionStartOf({ ports }),
+      ...commandMap.filter((command) => command.id !== 'session.start'),
+    ];
+    const kit = voiceTestKit({ store, extra });
+    await store.getState().startPlan({
+      utterance: 'avvia una sessione per sistemare i retry',
+      ports: { ...kit.ports, resolveArgs: resolveSpokenArgs },
+      steps: [{ commandId: 'session.start', args: { goal: 'sistemare i retry' } }],
+    });
+    const step = store.getState().voicePlan?.steps[0];
+
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Start the Lead with no limit: sistemare i retry',
+    );
+
+    store.setState({ currentWorkspaceId: brandId<WorkspaceId>({ value: 'ws-cascadia' }) });
+    await store
+      .getState()
+      .confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
+
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: WORKSPACE,
+        shouldPickFolders: true,
+        goal: 'sistemare i retry',
+      }),
+    );
+    expect(createSession.mock.calls[0]?.[0]).not.toHaveProperty('projectId');
+    expect(ports.launch).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: other.id, startKind: 'lead', ask: 'sistemare i retry' }),
     );
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
   });

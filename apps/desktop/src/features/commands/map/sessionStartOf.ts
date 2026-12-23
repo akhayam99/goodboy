@@ -1,6 +1,8 @@
-import type { ProjectId } from '@goodboy/types';
+import type { Project, ProjectId, WorkspaceId } from '@goodboy/types';
 import { projectById } from '../../../store/slices/projects/projectIndex';
+import type { AppStore } from '../../../store/store';
 import { MAX_GOAL_LENGTH } from '../../companion/actions/startState';
+import type { Blocked } from '../blocked';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { launchNewSession, type LaunchPorts } from './launchNewSession';
@@ -8,7 +10,8 @@ import { presetOf } from './presetOf';
 import { startLimitUsdOf } from './startLimitUsdOf';
 
 type StartArgs = {
-  readonly project: ProjectId;
+  readonly project?: ProjectId;
+  readonly workspace?: WorkspaceId;
   readonly goal: string;
   readonly workflow?: string;
 };
@@ -17,9 +20,33 @@ type SessionStartParams = {
   readonly ports: LaunchPorts;
 };
 
+type Place = {
+  readonly workspaceId: WorkspaceId;
+  readonly project: Project | null;
+};
+
+type PlaceParams = {
+  readonly state: AppStore;
+  readonly args: StartArgs;
+};
+
 const NO_PROJECT = "That project isn't available.";
 
+const NO_WORKSPACE = 'Open a workspace first.';
+
 const NO_WORKFLOW = "That workflow can't start a session.";
+
+const placeOf = ({ state, args }: PlaceParams): Place | Blocked => {
+  if (args.project !== undefined) {
+    const project = projectById(state.projects, args.project);
+    return project === undefined
+      ? { reason: NO_PROJECT }
+      : { workspaceId: project.workspaceId, project };
+  }
+  return args.workspace === undefined
+    ? { reason: NO_WORKSPACE }
+    : { workspaceId: args.workspace, project: null };
+};
 
 export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =>
   commandFromStoreWrite<StartArgs>({
@@ -28,7 +55,8 @@ export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =
       area: 'sessions',
       page: 'anywhere',
       args: {
-        project: { kind: 'project' },
+        project: { kind: 'project', isOptional: true },
+        workspace: { kind: 'workspace', isOptional: true, isScreenDefault: true },
         goal: { kind: 'text' },
         workflow: { kind: 'workflow', isOptional: true },
       },
@@ -49,9 +77,9 @@ export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =
         ],
       },
       pre: ({ args, state }) => {
-        const project = projectById(state.projects, args.project);
-        if (project === undefined) {
-          return { reason: NO_PROJECT };
+        const place = placeOf({ state, args });
+        if ('reason' in place) {
+          return place;
         }
         const goal = args.goal.trim();
         if (goal === '') {
@@ -64,43 +92,45 @@ export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =
         if (workflowId === undefined) {
           return null;
         }
-        return presetOf({ state, workspaceId: project.workspaceId, workflowId }) === null
+        return presetOf({ state, workspaceId: place.workspaceId, workflowId }) === null
           ? { reason: NO_WORKFLOW }
           : null;
       },
       describe: ({ args, state }) => {
-        const project = projectById(state.projects, args.project);
-        if (project === undefined) {
+        const place = placeOf({ state, args });
+        if ('reason' in place) {
           return 'Start a session';
         }
-        const limit = startLimitUsdOf({ state, workspaceId: project.workspaceId });
+        const limit = startLimitUsdOf({ state, workspaceId: place.workspaceId });
         const spend = limit === null ? 'with no limit' : `with a $${limit.toFixed(2)} limit`;
         const preset =
           args.workflow === undefined
             ? null
-            : presetOf({ state, workspaceId: project.workspaceId, workflowId: args.workflow });
+            : presetOf({ state, workspaceId: place.workspaceId, workflowId: args.workflow });
         const how = preset === null ? 'the Lead' : `the ${preset.name} workflow`;
-        return `Start ${how} on ${project.name} ${spend}: ${args.goal.trim()}`;
+        const where = place.project === null ? '' : ` on ${place.project.name}`;
+        return `Start ${how}${where} ${spend}: ${args.goal.trim()}`;
       },
       run: async ({ args, env }) => {
         const state = env.getState();
-        const project = projectById(state.projects, args.project);
-        if (project === undefined) {
-          return { isOk: false, reason: NO_PROJECT };
+        const place = placeOf({ state, args });
+        if ('reason' in place) {
+          return { isOk: false, reason: place.reason };
         }
         const preset =
           args.workflow === undefined
             ? null
-            : presetOf({ state, workspaceId: project.workspaceId, workflowId: args.workflow });
+            : presetOf({ state, workspaceId: place.workspaceId, workflowId: args.workflow });
         if (args.workflow !== undefined && preset === null) {
           return { isOk: false, reason: NO_WORKFLOW };
         }
         return launchNewSession({
           state,
           ports,
-          workspaceId: project.workspaceId,
-          projectId: project.id,
+          workspaceId: place.workspaceId,
+          projectId: place.project?.id ?? null,
           goal: args.goal.trim(),
+          title: null,
           preset,
           externalTask: null,
         });

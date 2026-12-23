@@ -226,6 +226,7 @@ describe('record.launch', () => {
       expect.objectContaining({
         workspaceId: workspace.id,
         projectId: project.id,
+        title: 'Retry webhooks on payments-api',
         externalTasks: [expect.objectContaining({ provider: 'jira', identifier: 'ACME-12' })],
       }),
     );
@@ -234,15 +235,75 @@ describe('record.launch', () => {
     );
   });
 
-  it('asks for a project when the issue names none, and starts nothing', async () => {
-    const createSession = vi.fn(async () => ({ session: other }));
+  it('starts with no project when the issue names none, as the normal start does', async () => {
+    const createSession = vi.fn(async (_input: { readonly projectId?: string }) => ({
+      session: other,
+    }));
     store.setState({ projects: [project], createSession });
     const ports = launchPorts();
 
     const step = await runLaunch({ ports, args: { record: RECORD_KEY } });
 
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Start the Lead from ACME-12: Retry webhooks on payments-api',
+    );
+    expect(createSession).not.toHaveBeenCalled();
+
+    await confirm();
+
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: workspace.id,
+        shouldPickFolders: true,
+        title: 'Retry webhooks on payments-api',
+        externalTasks: [
+          {
+            provider: 'jira',
+            externalId: '10012',
+            identifier: 'ACME-12',
+            url: 'https://acme.example/browse/ACME-12',
+            title: 'Retry webhooks on payments-api',
+          },
+        ],
+      }),
+    );
+    expect(createSession.mock.calls[0]?.[0]).not.toHaveProperty('projectId');
+    expect(ports.launch).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: other.id, startKind: 'lead' }),
+    );
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+  });
+
+  it('starts on the project of the issue when none is said', async () => {
+    const createSession = vi.fn(async () => ({ session: other }));
+    store.setState({
+      projects: [project],
+      createSession,
+      inboxRecordIndex: { [workspace.id]: [{ ...RECORD, projectIds: [project.id] }] },
+    });
+
+    const step = await runLaunch({ ports: launchPorts(), args: { record: RECORD_KEY } });
+
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Start the Lead on payments-api from ACME-12: Retry webhooks on payments-api',
+    );
+  });
+
+  it('stops with the true reason when the said project is in another workspace', async () => {
+    const elsewhere = aProject({
+      workspaceId: aWorkspace({ name: 'Cascadia' }).id,
+      name: 'ledger-core',
+    });
+    const createSession = vi.fn(async () => ({ session: other }));
+    store.setState({ projects: [project, elsewhere], createSession });
+
+    const step = await runLaunch({
+      ports: launchPorts(),
+      args: { record: RECORD_KEY, project: elsewhere.id },
+    });
+
     expect(step?.status).toBe('failed');
-    expect(step?.reason).toBe('Say which project to start ACME-12 on.');
+    expect(step?.reason).toBe('ledger-core is in another workspace than ACME-12.');
     expect(createSession).not.toHaveBeenCalled();
   });
 
