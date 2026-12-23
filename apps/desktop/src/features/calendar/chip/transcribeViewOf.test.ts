@@ -45,9 +45,15 @@ type ViewParams = {
   readonly snapshot?: MeetingRecorderSnapshot | null;
   readonly model?: ModelStatus | null;
   readonly intent?: TranscribeIntent;
+  readonly canRetryStart?: boolean;
 };
 
-const viewOf = ({ snapshot = null, model = null, intent = NONE }: ViewParams) =>
+const viewOf = ({
+  snapshot = null,
+  model = null,
+  intent = NONE,
+  canRetryStart = true,
+}: ViewParams) =>
   transcribeViewOf({
     snapshot,
     receivedAt: 5_000,
@@ -56,6 +62,7 @@ const viewOf = ({ snapshot = null, model = null, intent = NONE }: ViewParams) =>
     providerLabel: 'Claude',
     callEnd: null,
     heardAtMs: 0,
+    canRetryStart,
   });
 
 describe('transcribePhaseOf', () => {
@@ -118,6 +125,7 @@ describe('transcribeViewOf', () => {
         intent: NONE,
         providerLabel: 'Claude',
         heardAtMs: 0,
+        canRetryStart: true,
         callEnd,
       });
     expect(withEnd(snapshotOf({}))).toMatchObject({ phase: 'live', callEnd });
@@ -199,12 +207,29 @@ describe('transcribeViewOf', () => {
       title: "Couldn't do that",
       reason: 'ledger-core is locked',
       retry: null,
+      call: null,
     };
     expect(viewOf({ intent, snapshot: snapshotOf({}) })).toEqual({
       kind: 'fault',
       title: "Couldn't do that",
       reason: 'ledger-core is locked',
       retry: null,
+    });
+  });
+
+  it('offers Retry on a failed start only while that call is still on', () => {
+    const intent: TranscribeIntent = {
+      kind: 'fault',
+      title: "Couldn't start transcribing",
+      reason: 'capture unavailable',
+      retry: 'transcribe',
+      call: null,
+    };
+
+    expect(viewOf({ intent })).toMatchObject({ kind: 'fault', retry: 'transcribe' });
+    expect(viewOf({ intent, canRetryStart: false })).toMatchObject({ kind: 'fault', retry: null });
+    expect(viewOf({ intent: { ...intent, retry: 'join' }, canRetryStart: false })).toMatchObject({
+      retry: 'join',
     });
   });
 

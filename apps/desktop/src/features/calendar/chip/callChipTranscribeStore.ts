@@ -5,7 +5,13 @@ import type { ChipCall } from './callChipTypes';
 export type TranscribeIntent =
   | Readonly<{ kind: 'none' }>
   | Readonly<{ kind: 'model'; meetingKey: string; title: string }>
-  | Readonly<{ kind: 'fault'; title: string; reason: string; retry: FaultRetry | null }>
+  | Readonly<{
+      kind: 'fault';
+      title: string;
+      reason: string;
+      retry: FaultRetry | null;
+      call: ChipCall | null;
+    }>
   | Readonly<{
       kind: 'saved';
       meetingKey: string;

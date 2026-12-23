@@ -70,6 +70,7 @@ describe('applyChipInput', () => {
         title: "Couldn't open the call link",
         reason: 'no browser is installed',
         retry: 'join',
+        call: null,
       }),
     );
     expect(useCallChipStore.getState().state).toBe(COUNTDOWN);

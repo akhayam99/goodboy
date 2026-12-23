@@ -3,6 +3,7 @@ import { meetingRecorderCommands } from '../../meeting-recorder/meetingRecorderC
 import { abandonTranscribeStart } from './abandonTranscribeStart';
 import { useCallChipRecorderStore } from './callChipRecorderStore';
 import { useCallChipTranscribeStore } from './callChipTranscribeStore';
+import type { ChipCall } from './callChipTypes';
 import { useCallPresenceStore } from './callPresenceStore';
 import { dropPendingStart } from './dropPendingStart';
 import { isCallStillOn } from './isCallStillOn';
@@ -16,22 +17,23 @@ type Params = {
   readonly now: number;
 };
 
-const isStartDue = ({ meetingKey, now }: Params): boolean => {
+const dueCallOf = ({ meetingKey, now }: Params): ChipCall | null => {
   const { pendingStart } = useCallChipTranscribeStore.getState();
   if (pendingStart === null || pendingStart.meetingKey !== meetingKey) {
-    return false;
+    return null;
   }
+  const { call } = pendingStart;
   const presence = useCallPresenceStore.getState().snapshot;
   const { snapshot } = useCallChipRecorderStore.getState();
-  return (
-    isCallStillOn({ call: pendingStart.call, presence, now }) &&
-    !isOtherMeetingHeld({ snapshot, meetingKey, now })
-  );
+  const isDue =
+    isCallStillOn({ call, presence, now }) && !isOtherMeetingHeld({ snapshot, meetingKey, now });
+  return isDue ? call : null;
 };
 
 export const resumeTranscribeAfterModel = async ({ meetingKey, now }: Params): Promise<void> => {
   useCallChipTranscribeStore.setState({ intent: { kind: 'none' } });
-  if (!isStartDue({ meetingKey, now })) {
+  const call = dueCallOf({ meetingKey, now });
+  if (call === null) {
     dropPendingStart({ meetingKey });
     await abandonTranscribeStart({ meetingKey });
     return;
@@ -45,6 +47,6 @@ export const resumeTranscribeAfterModel = async ({ meetingKey, now }: Params): P
   } catch (error: unknown) {
     dropPendingStart({ meetingKey });
     await abandonTranscribeStart({ meetingKey });
-    showChipFault({ title: TRANSCRIBE_CHIP_COPY.failedTitle, error, retry: null });
+    showChipFault({ title: TRANSCRIBE_CHIP_COPY.failedTitle, error, retry: 'transcribe', call });
   }
 };

@@ -16,6 +16,7 @@ type Params = {
   readonly providerLabel: string;
   readonly callEnd: CallEnd | null;
   readonly heardAtMs: number;
+  readonly canRetryStart: boolean;
 };
 
 type ModelParams = {
@@ -67,9 +68,11 @@ export const transcribeViewOf = ({
   providerLabel,
   callEnd,
   heardAtMs,
+  canRetryStart,
 }: Params): TranscribeView | null => {
   if (intent.kind === 'fault') {
-    return { kind: 'fault', title: intent.title, reason: intent.reason, retry: intent.retry };
+    const retry = intent.retry === 'transcribe' && !canRetryStart ? null : intent.retry;
+    return { kind: 'fault', title: intent.title, reason: intent.reason, retry };
   }
   const meetingKey = snapshot?.meetingKey ?? null;
   const noticeText = callNoticeOf({ providerLabel });

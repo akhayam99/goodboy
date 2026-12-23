@@ -11,8 +11,10 @@ import { discardEmptyAdHocMeeting } from './discardEmptyAdHocMeeting';
 import { dropPendingStart } from './dropPendingStart';
 import { useCallChipTranscribeStore, type TranscribeIntent } from './callChipTranscribeStore';
 import type { ChipCall } from './callChipTypes';
+import { useCallPresenceStore } from './callPresenceStore';
 import { ensureMeetingOfCall } from './ensureMeetingOfCall';
 import { isAdHocMeetingOf } from './isAdHocMeetingOf';
+import { isCallStillOn } from './isCallStillOn';
 import { openChipMeeting } from './openChipMeeting';
 import { showChipFault } from './showChipFault';
 import { startCapture } from './startCapture';
@@ -95,14 +97,26 @@ const startOfCall = async ({ call, now }: CallParams): Promise<void> => {
   }
 };
 
+const callToStart = ({ now }: Pick<Params, 'now'>): ChipCall | null => {
+  const { intent } = useCallChipTranscribeStore.getState();
+  const failed = intent.kind === 'fault' && intent.retry === 'transcribe' ? intent.call : null;
+  if (failed === null) {
+    return callOfChip();
+  }
+  const presence = useCallPresenceStore.getState().snapshot;
+  return isCallStillOn({ call: failed, presence, now }) ? failed : null;
+};
+
 const beginTranscribe = async ({ now }: Pick<Params, 'now'>): Promise<void> => {
-  const call = callOfChip();
+  const call = callToStart({ now });
   if (call === null || useCallChipTranscribeStore.getState().isStartAsked) {
     return;
   }
   useCallChipTranscribeStore.setState({ isStartAsked: true });
   try {
     await startOfCall({ call, now });
+  } catch (error: unknown) {
+    showChipFault({ title: TRANSCRIBE_CHIP_COPY.failedTitle, error, retry: 'transcribe', call });
   } finally {
     useCallChipTranscribeStore.setState({ isStartAsked: false });
   }
@@ -182,11 +196,11 @@ export const runTranscribeAction = async ({
   try {
     await run({ action, snapshot, title, now });
   } catch (error: unknown) {
-    const isStart = action.kind === 'transcribe';
     showChipFault({
-      title: isStart ? TRANSCRIBE_CHIP_COPY.failedTitle : TRANSCRIBE_CHIP_COPY.actionFailedTitle,
+      title: TRANSCRIBE_CHIP_COPY.actionFailedTitle,
       error,
-      retry: isStart ? 'transcribe' : null,
+      retry: null,
+      call: null,
     });
   }
 };

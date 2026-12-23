@@ -183,7 +183,7 @@ describe('resumeTranscribeAfterModel', () => {
     });
   });
 
-  it('says why on the chip and removes the empty row of a call with no event when the start fails', async () => {
+  it('says why on the chip, with Retry for that call, and removes the empty row when the start fails', async () => {
     mocks.start.mockRejectedValue(new Error('capture unavailable'));
 
     await resume();
@@ -194,7 +194,8 @@ describe('resumeTranscribeAfterModel', () => {
         kind: 'fault',
         title: "Couldn't start transcribing",
         reason: 'capture unavailable',
-        retry: null,
+        retry: 'transcribe',
+        call: SYNC,
       },
       pendingStart: null,
     });

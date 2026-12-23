@@ -283,6 +283,7 @@ describe('the message and the saved card', () => {
           title: "Couldn't do that",
           reason: 'ledger-core is locked',
           retry: null,
+          call: null,
         },
       });
     });
@@ -291,6 +292,34 @@ describe('the message and the saved card', () => {
     });
 
     expect(result.current.transcribe?.kind).toBe('fault');
+  });
+});
+
+describe('Retry on a start that failed', () => {
+  it('stays while the call is on and goes when the call is over', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+    feed({ snapshot: IDLE });
+    act(() => {
+      useCallChipTranscribeStore.setState({
+        intent: {
+          kind: 'fault',
+          title: "Couldn't start transcribing",
+          reason: 'capture unavailable',
+          retry: 'transcribe',
+          call: NEXT_CALL,
+        },
+      });
+    });
+    const { result } = renderHook(() => useChipTranscribe());
+
+    expect(result.current.transcribe).toMatchObject({ kind: 'fault', retry: 'transcribe' });
+
+    act(() => {
+      vi.advanceTimersByTime(28 * MINUTE + 1_000);
+    });
+
+    expect(result.current.transcribe).toMatchObject({ kind: 'fault', retry: null });
   });
 });
 

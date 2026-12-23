@@ -21,6 +21,7 @@ import { settlePendingStart } from '../../settlePendingStart';
 import { transcribeActionOf } from '../../transcribeActionOf';
 import { transcribeViewOf } from '../../transcribeViewOf';
 import { useCallEnd } from '../useCallEnd';
+import { useIsCallOn } from '../useIsCallOn';
 import { useMeetingFacts } from '../useMeetingFacts';
 
 type ActionParams = {
@@ -124,7 +125,12 @@ export const useChipTranscribe = (): ChipTranscribe => {
     isResuming.current = true;
     resumeTranscribeAfterModel({ meetingKey: wantedKey, now: Date.now() })
       .catch((error: unknown) =>
-        showChipFault({ title: TRANSCRIBE_CHIP_COPY.failedTitle, error, retry: null }),
+        showChipFault({
+          title: TRANSCRIBE_CHIP_COPY.failedTitle,
+          error,
+          retry: null,
+          call: null,
+        }),
       )
       .finally(() => {
         isResuming.current = false;
@@ -148,6 +154,9 @@ export const useChipTranscribe = (): ChipTranscribe => {
     return () => clearTimeout(timer);
   }, [savedAt]);
 
+  const faultCall = intent.kind === 'fault' ? intent.call : null;
+  const isFaultCallOn = useIsCallOn({ call: faultCall });
+  const canRetryStart = faultCall === null || isFaultCallOn;
   const providerLabel = PROVIDER_LABEL[provider];
   const transcribe = useMemo(
     () =>
@@ -159,8 +168,19 @@ export const useChipTranscribe = (): ChipTranscribe => {
         providerLabel,
         callEnd,
         heardAtMs,
+        canRetryStart,
       }),
-    [snapshot, isLapsedBehindOffer, receivedAt, model, intent, providerLabel, callEnd, heardAtMs],
+    [
+      snapshot,
+      isLapsedBehindOffer,
+      receivedAt,
+      model,
+      intent,
+      providerLabel,
+      callEnd,
+      heardAtMs,
+      canRetryStart,
+    ],
   );
   const isModelOffered =
     model !== null && model.state !== 'not-offered' && model.state !== 'unpublished';

@@ -44,7 +44,7 @@ const CALL: ChipCall = {
   id: 'harborline-sync',
   title: 'Harborline weekly sync',
   start: 1_000,
-  end: 2_000,
+  end: 9_000,
   key: { sourceId: null, eventUid: 'harborline-sync', occurrenceDate: 1_000 },
   link: 'https://meet.google.com/abc-defg-hij',
   isLinkTrusted: true,
@@ -272,6 +272,7 @@ describe('runTranscribeAction', () => {
       title: "Couldn't start transcribing",
       reason: 'busy',
       retry: 'transcribe',
+      call: CALL,
     });
     expect(useCallChipStore.getState().state).toBe(COUNTDOWN);
   });
@@ -289,6 +290,49 @@ describe('runTranscribeAction', () => {
     expect(useCallChipStore.getState().state).toEqual({ kind: 'hidden' });
   });
 
+  it('starts the call of the failure card again after the chip moved on, with its meeting made again', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
+    callNoticeMemo.write(true);
+    const next: ChipCall = { ...CALL, id: 'northwind-standup', title: 'Northwind standup' };
+    useCallChipStore.setState({ state: { kind: 'countdown', call: next } });
+    useCallChipTranscribeStore.setState({
+      intent: {
+        kind: 'fault',
+        title: "Couldn't start transcribing",
+        reason: 'capture unavailable',
+        retry: 'transcribe',
+        call: CALL,
+      },
+    });
+
+    await run({ action: { kind: 'transcribe' } });
+
+    expect(mocks.ensure).toHaveBeenCalledWith({ call: CALL, now: 5_000 });
+    expect(mocks.start).toHaveBeenCalledWith({ meetingKey: 'meeting-1', hasConsent: true });
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+    expect(useCallChipStore.getState().state).toEqual({ kind: 'countdown', call: next });
+    expect(useCallOfferStore.getState().answered).toEqual([CALL.id]);
+    expect(useCallQuietStore.getState().quiet).toEqual({ eventId: CALL.id, until: CALL.end });
+  });
+
+  it('starts nothing from the failure card of a call that is over', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
+    useCallChipTranscribeStore.setState({
+      intent: {
+        kind: 'fault',
+        title: "Couldn't start transcribing",
+        reason: 'capture unavailable',
+        retry: 'transcribe',
+        call: { ...CALL, end: 4_000 },
+      },
+    });
+
+    await run({ action: { kind: 'transcribe' } });
+
+    expect(mocks.ensure).not.toHaveBeenCalled();
+    expect(mocks.start).not.toHaveBeenCalled();
+  });
+
   it('says why on the chip, with no retry, when another action fails', async () => {
     mocks.open.mockRejectedValue(new Error('ledger-core is locked'));
     await run({ action: { kind: 'open-meeting', meetingKey: 'meeting-1' } });
@@ -297,6 +341,7 @@ describe('runTranscribeAction', () => {
       title: "Couldn't do that",
       reason: 'ledger-core is locked',
       retry: null,
+      call: null,
     });
   });
 
@@ -430,6 +475,7 @@ describe('runTranscribeAction', () => {
       title: "Couldn't start transcribing",
       reason: 'cannot start while recording',
       retry: 'transcribe',
+      call: CALL,
     });
     expect(useCallChipTranscribeStore.getState().pendingStart).toBeNull();
   });

@@ -62,7 +62,12 @@ const runEffect = ({ effect }: EffectParams): void => {
         if (!mine.isCurrent()) {
           return;
         }
-        showChipFault({ title: TRANSCRIBE_CHIP_COPY.joinFailedTitle, error, retry: 'join' });
+        showChipFault({
+          title: TRANSCRIBE_CHIP_COPY.joinFailedTitle,
+          error,
+          retry: 'join',
+          call: null,
+        });
       });
     return;
   }
