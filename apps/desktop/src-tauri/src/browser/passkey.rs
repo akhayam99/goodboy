@@ -1,12 +1,21 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
+use super::passkey_rp::PageFrame;
 use crate::util::lock_or_recover;
 
 #[cfg(target_os = "macos")]
 pub(crate) const WATCH_SCRIPT: &str = include_str!("passkey.js");
 
-pub(crate) type OnAsk = Arc<dyn Fn() + Send + Sync>;
+pub(crate) type Answer = Box<dyn FnOnce(String) + Send>;
+
+pub(crate) struct PageAsk {
+    pub(crate) body: String,
+    pub(crate) frame: PageFrame,
+    pub(crate) answer: Answer,
+}
+
+pub(crate) type OnAsk = Arc<dyn Fn(PageAsk) + Send + Sync>;
 
 struct Watched {
     tab_id: String,
@@ -31,14 +40,14 @@ impl PasskeyWatch {
         );
     }
 
-    pub(crate) fn ask(&self, handler: usize) -> bool {
+    pub(crate) fn ask(&self, handler: usize, ask: PageAsk) -> bool {
         let on_ask = lock_or_recover(&self.by_handler)
             .get(&handler)
             .map(|entry| Arc::clone(&entry.on_ask));
         let Some(on_ask) = on_ask else {
             return false;
         };
-        on_ask();
+        on_ask(ask);
         true
     }
 
@@ -65,19 +74,60 @@ pub(crate) fn watch_wk_web_view(
 }
 
 #[cfg(target_os = "macos")]
-fn ask_from(handler: usize) {
-    WATCHES.ask(handler);
+fn ask_from(message: crate::platform::passkey_handler::ScriptMessage) {
+    let reply = message.reply;
+    let ask = PageAsk {
+        body: message.body,
+        frame: PageFrame {
+            is_main: message.is_main_frame,
+            scheme: message.scheme,
+            host: message.host,
+            port: message.port,
+        },
+        answer: Box::new(move |answer| reply.send(answer)),
+    };
+    WATCHES.ask(message.handler, ask);
+}
+
+#[cfg(test)]
+pub(crate) mod test_support {
+    use std::sync::mpsc::{channel, Receiver};
+
+    use super::*;
+
+    pub(crate) fn page_ask(body: &str, frame: PageFrame) -> (PageAsk, Receiver<String>) {
+        let (sender, answers) = channel();
+        let ask = PageAsk {
+            body: body.to_string(),
+            frame,
+            answer: Box::new(move |answer| {
+                let _ = sender.send(answer);
+            }),
+        };
+        (ask, answers)
+    }
+
+    pub(crate) fn quiet_ask() -> PageAsk {
+        let frame = PageFrame {
+            is_main: true,
+            scheme: "https".to_string(),
+            host: "harborline.test".to_string(),
+            port: 0,
+        };
+        page_ask("{}", frame).0
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
+    use super::test_support::quiet_ask;
     use super::*;
 
     fn counter(calls: &Arc<AtomicUsize>) -> OnAsk {
         let calls = Arc::clone(calls);
-        Arc::new(move || {
+        Arc::new(move |_ask| {
             calls.fetch_add(1, Ordering::SeqCst);
         })
     }
@@ -89,7 +139,7 @@ mod tests {
         let second = Arc::new(AtomicUsize::new(0));
         watch.watch(1, "a", counter(&first));
         watch.watch(2, "b", counter(&second));
-        assert!(watch.ask(1));
+        assert!(watch.ask(1, quiet_ask()));
         assert_eq!(first.load(Ordering::SeqCst), 1);
         assert_eq!(second.load(Ordering::SeqCst), 0);
     }
@@ -99,7 +149,7 @@ mod tests {
         let watch = PasskeyWatch::default();
         let calls = Arc::new(AtomicUsize::new(0));
         watch.watch(1, "a", counter(&calls));
-        assert!(!watch.ask(9));
+        assert!(!watch.ask(9, quiet_ask()));
         assert_eq!(calls.load(Ordering::SeqCst), 0);
     }
 
@@ -110,8 +160,8 @@ mod tests {
         let new = Arc::new(AtomicUsize::new(0));
         watch.watch(1, "a", counter(&old));
         watch.watch(2, "a", counter(&new));
-        assert!(!watch.ask(1));
-        assert!(watch.ask(2));
+        assert!(!watch.ask(1, quiet_ask()));
+        assert!(watch.ask(2, quiet_ask()));
         assert_eq!(old.load(Ordering::SeqCst), 0);
         assert_eq!(new.load(Ordering::SeqCst), 1);
     }
@@ -123,7 +173,7 @@ mod tests {
         let new = Arc::new(AtomicUsize::new(0));
         watch.watch(1, "a", counter(&old));
         watch.watch(1, "b", counter(&new));
-        assert!(watch.ask(1));
+        assert!(watch.ask(1, quiet_ask()));
         assert_eq!(old.load(Ordering::SeqCst), 0);
         assert_eq!(new.load(Ordering::SeqCst), 1);
     }
@@ -134,7 +184,7 @@ mod tests {
         let calls = Arc::new(AtomicUsize::new(0));
         watch.watch(1, "a", counter(&calls));
         watch.forget("a");
-        assert!(!watch.ask(1));
+        assert!(!watch.ask(1, quiet_ask()));
         assert_eq!(calls.load(Ordering::SeqCst), 0);
     }
 }

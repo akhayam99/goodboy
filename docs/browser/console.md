@@ -14,7 +14,7 @@ Chrome.
 
 Every tab runs one script at document start, joined at build time from the
 modules in `browser/page_runtime/` (console, errors, network, the picker, the
-reader) in one closure, with the passkey probe appended on macOS
+reader) in one closure, with the passkey wrap appended on macOS
 (`console::tab_script`). `builder_for` adds it once for every frame, and it
 returns at once outside the top frame.
 

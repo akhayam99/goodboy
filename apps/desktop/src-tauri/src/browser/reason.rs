@@ -32,6 +32,7 @@ pub(crate) const SITE_MOVED: &str = "site-moved";
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub(crate) const SITE_DATA_UNAVAILABLE: &str = "site-data-unavailable";
 pub(crate) const UNSUPPORTED_PLATFORM: &str = "unsupported-platform";
+pub(crate) const PASSKEYS_UNAVAILABLE: &str = "passkeys-unavailable";
 pub(crate) const INVALID_PRESET: &str = "invalid-preset";
 pub(crate) const TAB_ROW_GONE: &str = "tab-row-gone";
 pub(crate) const TAB_ROW_OWNER: &str = "tab-row-owner";

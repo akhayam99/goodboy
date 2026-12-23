@@ -352,6 +352,10 @@ pub fn run() {
                     browser::BrowserProfiles::unavailable()
                 }
             });
+            #[cfg(target_os = "macos")]
+            if let Some(desk) = browser::passkey_desk_of(app.handle()) {
+                app.manage(desk);
+            }
             browser::start_lifecycle(app.handle().clone());
             browser::start_page_keys(app.handle().clone());
             let transcribe = transcribe::start(app.handle());
@@ -952,6 +956,9 @@ pub fn run() {
             browser::commands::browser_tab_back,
             browser::commands::browser_tab_forward,
             browser::commands::browser_tab_passkey_dismiss,
+            browser::commands::browser_tab_passkey_choose,
+            browser::commands::browser_passkey_list,
+            browser::commands::browser_passkey_remove,
             browser::commands::browser_tab_inspectable,
             browser::commands::browser_user_agent,
             browser::commands::browser_tab_close,

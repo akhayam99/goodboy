@@ -78,3 +78,4 @@ windows-sys = { version = "0.61", features = ["Win32_UI_Shell", "Win32_Foundatio
 
 [dev-dependencies]
 tauri = { version = "~2.12.0", features = ["test"] }
+ring = "0.17"

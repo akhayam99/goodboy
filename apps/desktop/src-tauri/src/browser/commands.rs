@@ -13,6 +13,7 @@ use super::page_keys::PageKeys;
 use super::page_read::{
     check_navigation, read_page_checked, Bound, PageSource, PageTarget, ReadParams,
 };
+use super::passkey_desk::PasskeyRow;
 use super::pick::{self, PickOp, PickRead, PickRect};
 use super::profile::{self, Isolation, ProfileId};
 use super::reason::{
@@ -75,6 +76,19 @@ pub(crate) struct TabNavigateArgs {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct TabArgs {
     tab_id: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PasskeyChoiceArgs {
+    tab_id: String,
+    credential_id: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PasskeyArgs {
+    credential_id: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -621,11 +635,65 @@ pub async fn browser_tab_passkey_dismiss(
     webview: Webview,
     args: TabArgs,
 ) -> Result<TabFacts, MessageError> {
-    check_owner(&webview, &args.tab_id)?;
-    webview
+    dismiss_passkey(&webview, &args.tab_id)
+}
+
+pub(super) fn dismiss_passkey<R: Runtime>(
+    caller: &Webview<R>,
+    tab_id: &str,
+) -> Result<TabFacts, MessageError> {
+    check_owner(caller, tab_id)?;
+    super::passkey_host::end_tab(caller.app_handle(), tab_id);
+    caller
         .state::<BrowserRegistry>()
-        .set_passkey_blocked(&args.tab_id, false)
+        .clear_passkey(tab_id)
         .ok_or_else(|| reason::failed(TAB_GONE))
+}
+
+#[tauri::command]
+pub async fn browser_tab_passkey_choose(
+    webview: Webview,
+    args: PasskeyChoiceArgs,
+) -> Result<(), MessageError> {
+    choose_passkey(&webview, &args.tab_id, &args.credential_id)
+}
+
+pub(super) fn choose_passkey<R: Runtime>(
+    caller: &Webview<R>,
+    tab_id: &str,
+    credential_id: &str,
+) -> Result<(), MessageError> {
+    check_owner(caller, tab_id)?;
+    super::passkey_host::choose(caller.app_handle(), tab_id, credential_id);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn browser_passkey_list(webview: Webview) -> Result<Vec<PasskeyRow>, MessageError> {
+    list_passkeys(&webview)
+}
+
+pub(super) fn list_passkeys<R: Runtime>(
+    caller: &Webview<R>,
+) -> Result<Vec<PasskeyRow>, MessageError> {
+    refuse_browser_caller(caller)?;
+    super::passkey_host::rows(caller.app_handle())
+}
+
+#[tauri::command]
+pub async fn browser_passkey_remove(
+    webview: Webview,
+    args: PasskeyArgs,
+) -> Result<Vec<PasskeyRow>, MessageError> {
+    remove_passkey(&webview, &args.credential_id)
+}
+
+pub(super) fn remove_passkey<R: Runtime>(
+    caller: &Webview<R>,
+    credential_id: &str,
+) -> Result<Vec<PasskeyRow>, MessageError> {
+    refuse_browser_caller(caller)?;
+    super::passkey_host::remove(caller.app_handle(), credential_id)
 }
 
 #[tauri::command]

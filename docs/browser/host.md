@@ -102,30 +102,68 @@ Two tests hold the wall:
 
 ## Passkeys
 
-A tab can't finish a passkey sign-in on macOS. Answering one needs Apple's
-managed browser entitlement
-(`com.apple.developer.web-browser.public-key-credential`), granted only to an
-organization account whose app can be the default browser. Goodboy has
-neither, so WebKit refuses the request at once, security keys and a phone
-included.
+WebKit refuses every passkey request of an app without Apple's managed browser
+entitlement (`com.apple.developer.web-browser.public-key-credential`), which
+Goodboy does not have. So on macOS Goodboy is the authenticator itself: a
+passkey made in a tab is a key in the Secure Enclave of this Mac, and a touch
+signs with it. A security key or a phone cannot answer.
 
-So the host watches for the request:
+1. The tab script ([console.md](console.md#the-page-runtime)) carries a wrap
+   that every frame runs. It takes `navigator.credentials.create` and `get`
+   when they carry `publicKey`, and leaves every other call to the engine. Odd
+   options never make it throw: an ask it cannot send falls back to the
+   engine's own call.
+2. The wrap posts the options to a native reply handler in the page's own
+   world. The handler is added just after the view is made, so the first
+   document looks for it every 100 ms for two seconds.
+3. Rust reads the frame and the origin from `WKFrameInfo`, never from the
+   message. Only the main frame of an `https` page is answered (loopback too in
+   a debug build); an inner frame gets `NotAllowedError`. The RP ID is the host or a registrable suffix of it, by the
+   public suffix list macOS ships. With no list, only the host itself passes.
+4. The ceremony builds the client data and the authenticator data in Rust:
+   ES256 only, flags UP and UV (AT on create), never BE or BS, counter 0,
+   packed self attestation and one fixed AAGUID.
+5. The answer goes back through the reply, and the wrap builds a real
+   `PublicKeyCredential` from it.
 
-1. On macOS the tab script ([console.md](console.md#the-page-runtime)) carries
-   a passkey probe that every frame runs. It wraps `navigator.credentials.get`
-   and `create`: a passkey call, unless it is only the quiet autofill offer,
-   posts to a native message handler and then runs unchanged. Options or a
-   bridge that throw on read never stop the call.
-2. The handler is added just after the view is made, so a request from the
-   first document looks for it again every 100 ms for two seconds.
-3. The handler marks the tab's facts `isPasskeyBlocked`. An ask that lands
-   before the tab is registered is held until it is.
+One ask runs at a time for the whole app; a second gets `NotAllowedError`. An
+ask is answered only for the tab on screen, in the window in front, and not
+while the tab is lent. An abort by the page, a new document, a hidden or
+closed tab, a lend and the timeout (30 seconds to 10 minutes, 5 by default)
+each end the system prompt. A cancelled touch gives the page its normal
+`NotAllowedError` and shows nothing of ours.
 
-The pane and the page show a notice above that tab only, with Open in your
-browser and Dismiss. Dismiss clears the mark on the host
-(`browser_tab_passkey_dismiss`), as does a new document load; a refused
-dismiss keeps the notice and shows the reason. The sign-in then lives in the
-default browser, and the tab's workspace profile stays signed out.
+A create for a user who already has a passkey on that site stores the new key
+first and removes the old one after. `excludeCredentials` that match ask for
+the touch and then answer `InvalidStateError`. A conditional `get` stays
+quiet until the page aborts it, and `isConditionalMediationAvailable` says no.
+`isUserVerifyingPlatformAuthenticatorAvailable` says yes only when the Mac has
+the chip and a way to verify its owner.
+
+The tab's facts carry what the person must see, above that tab only
+([pane.md](pane.md#show-site-data)):
+
+- `passkeyAsk` of kind `missing`: the site asked for a passkey Goodboy does not
+  hold.
+- `passkeyAsk` of kind `choose`: more than one account can sign in. The ask
+  waits for `browser_tab_passkey_choose` from the owning window.
+- `isPasskeyBlocked`: Goodboy cannot answer here. The request allows only a
+  security key or a phone, it comes from an inner frame, or the Mac has no
+  chip that can verify its owner.
+
+Dismiss clears them on the host (`browser_tab_passkey_dismiss`) and cancels a
+waiting choice, as does a new document load; a refused dismiss keeps the notice
+and shows the reason.
+
+The passkeys live in one file, `passkeys.json`, in the app's own state folder,
+shared by every workspace of this Mac user. It is written whole to a temporary
+file with owner only rights and renamed. It holds the credential id, the site,
+the user handle and name, the date and the key blob, which only this Mac's chip
+can use. A file that does not parse reads as empty and is set aside under a
+`passkeys.broken-` name at the next write; a file of a newer version is never
+written over. `browser_passkey_list` and `browser_passkey_remove` are the only
+other doors, both for the app window. No bridge verb and no agent door reaches
+a passkey, and a log line never holds a key, an id, a user or page text.
 
 ## Known limits
 
@@ -161,18 +199,24 @@ default browser, and the tab's workspace profile stays signed out.
   refusal and the tab script; `commands.rs` holds the commands; `registry.rs`
   the tabs, the popup seats (`MAX_HIDDEN_POPUPS`) and the pure close picks.
   `load.rs` sends `browser://tab-load` (`started`, `finished`, tab id,
-  address) to the owning window only, clears the passkey mark on a start and
+  address) to the owning window only, ends the passkey ask on a start and
   records the page's host on the tab at both (`remember_load`).
 - `src-tauri/src/platform/web_history.rs` holds the native back, forward,
   history state and stop.
-- The passkey watch: `browser/passkey.rs` (handler-to-tab map),
-  `src-tauri/src/platform/passkey_handler.rs` (native class) and
+- Passkeys: `browser/passkey.rs` (handler-to-tab map),
+  `src-tauri/src/platform/passkey_handler.rs` (native reply handler) and
   `browser/passkey.js`, which `console::tab_script` appends. `host.rs`
   registers the handler after the view is made and forgets it when the tab
   closes, its open is refused late or its window goes (`forget_window`).
-- Those two `platform/` files, `platform/key_monitor.rs` and
-  `platform/web_inspect.rs` are the only `unsafe` the host needs, enforced by
-  the unsafe ratchet in `proc/signal.rs`.
+  `passkey_host.rs` routes a message, `passkey_desk.rs` holds the one ask,
+  `passkey_ceremony.rs` runs create and get over the `Authenticator` and
+  `AskHost` traits, `passkey_bytes.rs` builds the bytes, `passkey_rp.rs` the
+  RP ID rule, `passkey_store.rs` the file and `passkey_end.rs` the ending.
+  `platform/passkey_enclave.rs` makes and uses the key through the Security
+  framework and `platform/public_suffix.rs` asks macOS for the suffix list.
+- Those `platform/` files, `platform/web_history.rs`,
+  `platform/key_monitor.rs` and `platform/web_inspect.rs` are the only
+  `unsafe` the host needs, enforced by the unsafe ratchet in `proc/signal.rs`.
 - `add_child` needs the `unstable` feature of `tauri`, so `Cargo.toml` pins the
   minor (`~2.12`). A Tauri bump is its own pull request, with the spikes run
   again.
@@ -180,6 +224,9 @@ default browser, and the tab's workspace profile stays signed out.
   headless; it also fails on a scheme `lib.rs` registers that the rule misses),
   `browser::tests` on the mock runtime (it also fails on a window lookup
   through `webview_windows` or `get_webview_window`), `csp-img-src.test.ts`,
-  `passkey::tests` and `passkeyWatchScript.test.ts`. The passkey scenes are
-  `browser-pane-passkey` and `browser-pane-passkey-dark`. The native back step
-  and the passkey handler cannot run headless.
+  `passkey::tests` and `passkeyWatchScript.test.ts`. `passkey_ceremony::tests`
+  checks every answer with a verifier written from the spec, over a software
+  signer (`SoftAuthenticator`), and `browser::tests::passkey_tests` runs the
+  flow on the mock runtime. The passkey scenes are `browser-pane-passkey` and
+  `browser-pane-passkey-dark`. The native back step, the reply handler and the
+  touch itself cannot run headless: a person tries them before a release.

@@ -1,4 +1,5 @@
 mod lend_tests;
+mod passkey_tests;
 
 use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -654,12 +655,12 @@ fn forgets_the_passkey_watch_of_a_destroyed_window_tab() {
     super::passkey::WATCHES.watch(
         handler,
         &id,
-        Arc::new(move || {
+        Arc::new(move |_ask| {
             counted.fetch_add(1, Ordering::SeqCst);
         }),
     );
     forget_window(app.handle(), "win-2");
-    assert!(!super::passkey::WATCHES.ask(handler));
+    assert!(!super::passkey::WATCHES.ask(handler, super::passkey::test_support::quiet_ask()));
     assert_eq!(calls.load(Ordering::SeqCst), 0);
 }
 

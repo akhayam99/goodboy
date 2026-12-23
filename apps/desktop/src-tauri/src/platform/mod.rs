@@ -17,9 +17,13 @@ pub(crate) mod interface_addresses;
 #[cfg(target_os = "macos")]
 pub(crate) mod key_monitor;
 #[cfg(target_os = "macos")]
+pub(crate) mod passkey_enclave;
+#[cfg(target_os = "macos")]
 pub(crate) mod passkey_handler;
 #[cfg(target_os = "macos")]
 pub(crate) mod process_owner;
+#[cfg(target_os = "macos")]
+pub(crate) mod public_suffix;
 #[cfg(target_os = "macos")]
 pub(crate) mod quiet_window;
 pub(crate) mod web_corners;

@@ -239,13 +239,8 @@ fn round_corners<R: Runtime>(webview: &Webview<R>) {
 fn watch_passkeys<R: Runtime>(webview: &Webview<R>, tab_id: &str) {
     let app = webview.app_handle().clone();
     let asked_tab = tab_id.to_string();
-    let on_ask: passkey::OnAsk = std::sync::Arc::new(move || {
-        let blocked = app
-            .state::<BrowserRegistry>()
-            .mark_passkey_blocked(&asked_tab);
-        if let Some(facts) = blocked {
-            lifecycle::announce(&app, &facts);
-        }
+    let on_ask: passkey::OnAsk = std::sync::Arc::new(move |ask| {
+        super::passkey_host::hear(&app, &asked_tab, ask);
     });
     let watched_tab = tab_id.to_string();
     let watched = webview.with_webview(move |platform| {
@@ -571,6 +566,7 @@ pub(crate) fn close_tab<R: Runtime>(app: &AppHandle<R>, tab_id: &str) -> Result<
     }
     registry.remove(tab_id);
     super::lend::announce_ends(app);
+    super::passkey_host::end_tab(app, tab_id);
     #[cfg(target_os = "macos")]
     passkey::WATCHES.forget(tab_id);
     Ok(())

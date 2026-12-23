@@ -212,6 +212,7 @@ pub(crate) fn hide_tab<R: Runtime>(
     let facts = registry
         .set_shown(tab_id, false, now_ms)
         .ok_or_else(|| reason::failed(TAB_GONE))?;
+    super::passkey_host::end_tab(app, tab_id);
     if facts.state != before {
         announce(app, &facts);
     }

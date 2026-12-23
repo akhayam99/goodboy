@@ -34,6 +34,26 @@ pub(crate) struct TabFacts {
     pub(crate) hidden_since_ms: Option<i64>,
     pub(crate) opener_id: Option<String>,
     pub(crate) is_passkey_blocked: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) passkey_ask: Option<PasskeyAsk>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PasskeyAccount {
+    pub(crate) credential_id: String,
+    pub(crate) name: String,
+}
+
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub(crate) enum PasskeyAsk {
+    Missing,
+    Choose {
+        site: String,
+        accounts: Vec<PasskeyAccount>,
+    },
 }
 
 #[derive(Clone, Debug)]
@@ -326,6 +346,7 @@ impl BrowserRegistry {
             hidden_since_ms: hidden_since(tab.is_shown, tab.now_ms),
             opener_id: tab.opener_id.map(str::to_string),
             is_passkey_blocked,
+            passkey_ask: None,
         };
         tabs.by_id.insert(
             tab.id.to_string(),
@@ -718,8 +739,16 @@ impl BrowserRegistry {
         Some(tab.facts.clone())
     }
 
-    pub(crate) fn set_passkey_blocked(&self, id: &str, is_blocked: bool) -> Option<TabFacts> {
-        self.update(id, |facts| facts.is_passkey_blocked = is_blocked)
+    #[cfg(any(target_os = "macos", test))]
+    pub(crate) fn set_passkey_ask(&self, id: &str, ask: Option<PasskeyAsk>) -> Option<TabFacts> {
+        self.update(id, |facts| facts.passkey_ask = ask)
+    }
+
+    pub(crate) fn clear_passkey(&self, id: &str) -> Option<TabFacts> {
+        self.update(id, |facts| {
+            facts.is_passkey_blocked = false;
+            facts.passkey_ask = None;
+        })
     }
 
     pub(crate) fn begin_lend(
@@ -1188,12 +1217,11 @@ mod tests {
         let registry = BrowserRegistry::default();
         open(&registry, "a", "harborline", true);
         open(&registry, "b", "harborline", true);
-        let marked = registry.set_passkey_blocked("a", true).expect("tab exists");
+        let marked = registry.mark_passkey_blocked("a").expect("tab exists");
         assert!(marked.is_passkey_blocked);
         assert!(!registry.facts("b").expect("tab exists").is_passkey_blocked);
-        registry.set_passkey_blocked("a", false);
+        registry.clear_passkey("a");
         assert!(!registry.facts("a").expect("tab exists").is_passkey_blocked);
-        assert_eq!(registry.set_passkey_blocked("gone", true), None);
     }
 
     #[test]
@@ -1546,6 +1574,13 @@ mod tests {
                 hidden_since_ms: Some(3_000),
                 opener_id: Some("b".to_string()),
                 is_passkey_blocked: true,
+                passkey_ask: Some(PasskeyAsk::Choose {
+                    site: "harborline.test".to_string(),
+                    accounts: vec![PasskeyAccount {
+                        credential_id: "b25l".to_string(),
+                        name: "dana@harborline.test".to_string(),
+                    }],
+                }),
             },
             json!({
                 "id": "a",
@@ -1557,7 +1592,45 @@ mod tests {
                 "hiddenSinceMs": 3000,
                 "openerId": "b",
                 "isPasskeyBlocked": true,
+                "passkeyAsk": {
+                    "kind": "choose",
+                    "site": "harborline.test",
+                    "accounts": [{ "credentialId": "b25l", "name": "dana@harborline.test" }],
+                },
             }),
         );
+    }
+
+    #[test]
+    fn a_tab_with_no_passkey_ask_sends_no_ask_and_a_missing_one_sends_its_kind() {
+        let registry = BrowserRegistry::default();
+        open(&registry, "a", "harborline", true);
+        let quiet = serde_json::to_value(registry.facts("a").expect("tab exists")).unwrap();
+        assert!(quiet.get("passkeyAsk").is_none());
+        let asked = registry
+            .set_passkey_ask("a", Some(PasskeyAsk::Missing))
+            .expect("tab exists");
+        assert_eq!(
+            serde_json::to_value(asked).unwrap()["passkeyAsk"],
+            json!({ "kind": "missing" })
+        );
+    }
+
+    #[test]
+    fn clearing_a_passkey_drops_the_notice_and_the_ask_of_that_tab_only() {
+        let registry = BrowserRegistry::default();
+        open(&registry, "a", "harborline", true);
+        open(&registry, "b", "harborline", true);
+        for id in ["a", "b"] {
+            registry.mark_passkey_blocked(id);
+            registry.set_passkey_ask(id, Some(PasskeyAsk::Missing));
+        }
+        let cleared = registry.clear_passkey("a").expect("tab exists");
+        assert!(!cleared.is_passkey_blocked);
+        assert_eq!(cleared.passkey_ask, None);
+        let other = registry.facts("b").expect("tab exists");
+        assert!(other.is_passkey_blocked);
+        assert_eq!(other.passkey_ask, Some(PasskeyAsk::Missing));
+        assert_eq!(registry.clear_passkey("gone"), None);
     }
 }
