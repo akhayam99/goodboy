@@ -385,6 +385,12 @@ demo-storage
 design-controls-scale
 design-scale
 design-scale-ladders
+diff-comment-answered
+diff-comment-applied
+diff-comment-failed
+diff-comment-fix-ready
+diff-comment-gone
+diff-comment-question
 diff-gaps
 diff-gaps-expanded
 diff-gaps-toolarge
