@@ -4,6 +4,7 @@ import { meetingRecorderCommands } from '../../meeting-recorder/meetingRecorderC
 import { transcribeCommands } from '../../../shared/speechModel/transcribeCommands';
 import { abandonTranscribeStart } from './abandonTranscribeStart';
 import type { TranscribeAction } from './callChipTranscribeTypes';
+import { useCallChipRecorderStore } from './callChipRecorderStore';
 import { useCallChipStore } from './callChipStore';
 import { closeAdHocMeetingEnd } from './closeAdHocMeetingEnd';
 import { discardEmptyAdHocMeeting } from './discardEmptyAdHocMeeting';
@@ -53,15 +54,13 @@ const callOfChip = (): ChipCall | null => {
 
 const clearIntent = (): void => setIntent({ intent: { kind: 'none' } });
 
-const isHeldByRecorder = async ({
-  meetingKey,
-}: Pick<SavedParams, 'meetingKey'>): Promise<boolean> => {
-  const held = await meetingRecorderCommands.state().catch(() => null);
+const isHeldByRecorder = ({ meetingKey }: Pick<SavedParams, 'meetingKey'>): boolean => {
+  const { snapshot } = useCallChipRecorderStore.getState();
   return (
-    held !== null &&
-    held.meetingKey === meetingKey &&
-    held.state !== 'idle' &&
-    held.state !== 'failed'
+    snapshot !== null &&
+    snapshot.meetingKey === meetingKey &&
+    snapshot.state !== 'idle' &&
+    snapshot.state !== 'failed'
   );
 };
 
@@ -86,7 +85,7 @@ const startOfCall = async ({ call, now }: CallParams): Promise<void> => {
   try {
     await startCapture({ status, meetingKey, title: call.title });
   } catch (error: unknown) {
-    if (await isHeldByRecorder({ meetingKey })) {
+    if (isHeldByRecorder({ meetingKey })) {
       return;
     }
     dropPendingStart({ meetingKey });

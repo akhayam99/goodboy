@@ -7,7 +7,6 @@ import type { ChipCall, ChipState } from './callChipTypes';
 
 const mocks = vi.hoisted(() => ({
   start: vi.fn(),
-  state: vi.fn(),
   openSettings: vi.fn(),
   status: vi.fn(),
   retry: vi.fn(),
@@ -21,7 +20,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../meeting-recorder/meetingRecorderCommands', () => ({
   meetingRecorderCommands: {
     start: mocks.start,
-    state: mocks.state,
     openSettings: mocks.openSettings,
   },
 }));
@@ -34,6 +32,7 @@ vi.mock('./openChipMeeting', () => ({ openChipMeeting: mocks.open }));
 vi.mock('./discardEmptyAdHocMeeting', () => ({ discardEmptyAdHocMeeting: mocks.discard }));
 
 import { useCallQuietStore } from '../../notifications/away/callQuietStore';
+import { useCallChipRecorderStore } from './callChipRecorderStore';
 import { useCallChipStore } from './callChipStore';
 import { callNoticeMemo } from '../../meeting-recorder/callNoticeMemo';
 import { useCallChipTranscribeStore } from './callChipTranscribeStore';
@@ -107,7 +106,9 @@ beforeEach(() => {
   mocks.start.mockImplementation(async ({ hasConsent }: StartParams) =>
     snapshotOf({ state: hasConsent ? 'recording' : 'consenting' }),
   );
-  mocks.state.mockResolvedValue(snapshotOf({ state: 'idle', meetingKey: null }));
+  useCallChipRecorderStore.setState({
+    snapshot: snapshotOf({ state: 'idle', meetingKey: null }),
+  });
   mocks.retry.mockResolvedValue(undefined);
   mocks.cancel.mockResolvedValue(undefined);
   mocks.open.mockResolvedValue(undefined);
@@ -378,7 +379,9 @@ describe('runTranscribeAction', () => {
     mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
     callNoticeMemo.write(true);
     mocks.start.mockRejectedValue(new Error('cannot start while recording'));
-    mocks.state.mockResolvedValue(snapshotOf({ state: 'recording', meetingKey: 'meeting-1' }));
+    useCallChipRecorderStore.setState({
+      snapshot: snapshotOf({ state: 'recording', meetingKey: 'meeting-1' }),
+    });
     const huddle: ChipCall = { ...CALL, id: 'adhoc:slack:1:1', title: 'Slack huddle', link: null };
     useCallChipStore.setState({
       state: {
@@ -400,7 +403,9 @@ describe('runTranscribeAction', () => {
   it('says why when the recorder refuses because another meeting is recorded', async () => {
     mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
     mocks.start.mockRejectedValue(new Error('cannot start while recording'));
-    mocks.state.mockResolvedValue(snapshotOf({ state: 'recording', meetingKey: 'meeting-2' }));
+    useCallChipRecorderStore.setState({
+      snapshot: snapshotOf({ state: 'recording', meetingKey: 'meeting-2' }),
+    });
 
     await run({ action: { kind: 'transcribe' } });
 

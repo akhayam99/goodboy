@@ -44,7 +44,8 @@ and for the copy button.
 
 `START_TRANSCRIBING_COPY`. The first transcript ever shows the notice once, in
 a card of the call chip. From the second transcript on, a press of Transcribe
-call starts at once, and the pill offers Copy message for its first 60 seconds.
+call starts at once, and the pill offers Copy message for 60 seconds from the
+moment the call is heard.
 Goodboy remembers on this Mac that it showed the notice. It never records, and
 never says, that anyone agreed.
 

@@ -41,7 +41,7 @@ Messages are plainer: your words on the right, the answer on the left, and rows 
 
 While a call is transcribed, Goodboy shows a pill with the time, pause and stop over your other apps. Drag it from anywhere, or close it and the transcript goes on. A click beside its buttons no longer brings Goodboy to the front. It grows into a one line card only when you have something to decide.
 
-**Transcribe call** starts with one click, and it is there from the last minute before a meeting even when Goodboy can't hear the call. The first time, Goodboy shows a message to send to the others. After that, the message is one click away in the first minute.
+**Transcribe call** starts with one click, and it is there from the last minute before a meeting even when Goodboy can't hear the call. The first time, Goodboy shows a message to send to the others. After that, the message is one click away for a minute once the call is heard.
 
 ### Fixed
 
