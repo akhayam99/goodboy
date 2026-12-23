@@ -14,7 +14,7 @@ onto its own paragraph.
 
 ## Goodboy v0.66.2
 
-This release makes talking to Goodboy a conversation: one click on the microphone, then you speak and it answers in one chat. The window that follows your calls is now a small pill you can move and close.
+This release makes talking to Goodboy a conversation in one chat, and turns the window of your calls into a small pill you can move and close.
 
 ### New
 
