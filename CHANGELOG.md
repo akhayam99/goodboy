@@ -50,6 +50,8 @@ While a call is transcribed, Goodboy shows a pill with the time, pause and stop 
 - Fixed the reason of a failed step being cut off in the chat. <!-- gb area=app pr=2923 -->
 - Fixed calls in Dia and Safari that Goodboy never noticed. <!-- gb area=app pr=2924 -->
 - Fixed meeting reports that failed with the suggested model. <!-- gb area=app pr=2924 -->
+- Fixed the Changes tab keeping the old diff after you applied a fix, until you left the page and came back. <!-- gb area=review pr=PRNUM -->
+- Fixed a note disappearing from the diff when its line or its file was gone. <!-- gb area=review pr=PRNUM -->
 
 ## Goodboy v0.66.1
 
