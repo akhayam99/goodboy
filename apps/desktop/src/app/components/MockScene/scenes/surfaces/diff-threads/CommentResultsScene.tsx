@@ -33,28 +33,72 @@ type Shape = {
   readonly keys: ReadonlyArray<NoteKey>;
   readonly patch: Partial<ResolveThread>;
   readonly candidate: ResolveCandidate['state'] | null;
+  readonly story: Story | null;
+};
+
+type Story = {
+  readonly body: string;
+  readonly line: number;
 };
 
 const RETIRED_PATH = 'src/webhooks/retryQueue.ts';
 const FIX_SHA = 'e37b92c05a1f8d4e6b27c90a3f5d81e402b7c96a';
 const BASE_SHA = 'c81f4a20d95e73b6f10c8a4d29e75b3f60c19d84';
 
+const HOLD_MS = 60_000;
+
+const RETHROW: Story = {
+  body: 'Say which event failed before this rethrows. The log has no event id today.',
+  line: 29,
+};
+
+const GUARD: Story = {
+  body: 'Do we need this check? The insert already runs inside the transaction.',
+  line: 26,
+};
+
+const RETRY: Story = {
+  body: 'Wrap this transaction in the shared retry helper, a deadlock should not lose the credit.',
+  line: 13,
+};
+
+const REPLAY: Story = {
+  body: 'A replayed event should not look like a fresh credit to the processor.',
+  line: 27,
+};
+
 const ANSWER =
-  'Renamed `amt` to **amountMinor** in the handler and in its test, so the unit reads at the call site.';
+  'Added one **warn** line with the event id and the account, right before the rethrow. It carries no payload, so nothing sensitive reaches the log.';
 
 const NO_CHANGE =
-  'The gateway already caps the retry at 30 seconds in `retryPolicy.ts`, two lines above. Nothing to change here.';
+  'Yes. The transaction only undoes the credit. The unique key on `processed_events` is what tells a replayed event from a real failure, and this check turns it into a plain 200. Nothing to change here.';
+
+const QUESTION =
+  'Should a replayed event keep answering 200 with `credited: false`, or answer 409 so the processor stops retrying?';
 
 const FIX_PATCH = [
   `diff --git a/${APPLY_WEBHOOK_PATH} b/${APPLY_WEBHOOK_PATH}`,
   'index 8e4b7d0..5d2e8b1 100644',
   `--- a/${APPLY_WEBHOOK_PATH}`,
   `+++ b/${APPLY_WEBHOOK_PATH}`,
-  '@@ -12,4 +12,4 @@ export const applyWebhook = async (event: ProcessorEvent) => {',
+  '@@ -1,5 +1,6 @@',
+  " import type { ProcessorEvent } from '../processor/types';",
+  " import { db } from '../db';",
+  "+import { log } from '../log';",
+  " import { postCredit } from '../ledger/postCredit';",
+  " import { isUniqueViolation } from '../db/errors';",
+  ' ',
+  '@@ -26,6 +27,10 @@ export const applyWebhook = async (event: ProcessorEvent) => {',
+  "     if (isUniqueViolation(error, 'processed_events_account_event')) {",
+  '       return { status: 200, credited: false };',
+  '     }',
+  "+    log.warn('webhook credit failed', {",
+  '+      eventId: event.id,',
+  '+      accountId: event.data.accountId,',
+  '+    });',
+  '     throw error;',
   '   }',
-  '-  const amt = event.amount;',
-  '+  const amountMinor = event.amount;',
-  '   try {',
+  ' };',
   '',
 ].join('\n');
 
@@ -73,20 +117,23 @@ const SHAPES: Readonly<Record<CommentResultsVariant, Shape>> = {
     keys: ['ready'],
     patch: { replyDraft: ANSWER, commitShas: [FIX_SHA] },
     candidate: 'ready',
+    story: RETHROW,
   },
   answered: {
     keys: ['ready'],
     patch: { state: 'answered', disposition: 'no_change', replyDraft: NO_CHANGE, commitShas: null },
     candidate: null,
+    story: GUARD,
   },
   applied: {
     keys: ['done'],
     patch: { disposition: 'fix', replyDraft: ANSWER, commitShas: [FIX_SHA] },
     candidate: 'integrated',
+    story: RETHROW,
   },
-  failed: { keys: ['failed'], patch: {}, candidate: null },
-  question: { keys: ['needs'], patch: {}, candidate: null },
-  gone: { keys: ['open', 'openSecond'], patch: {}, candidate: null },
+  failed: { keys: ['failed'], patch: {}, candidate: null, story: RETRY },
+  question: { keys: ['needs'], patch: { question: QUESTION }, candidate: null, story: REPLAY },
+  gone: { keys: ['open', 'openSecond'], patch: {}, candidate: null, story: null },
 };
 
 const HANDLERS: FakeHandlers = {
@@ -127,7 +174,17 @@ export const CommentResultsScene = ({ variant }: Props) => {
     seedContextBase({ lens: 'branch' });
     const shape = SHAPES[variant];
     const wanted = new Set(shape.keys.map((key) => NOTE_IDS[key]));
-    const seeded = resolveNotesFor({ sessionId: CTX_SESSION_ID, places: PLACES, isStarted: false });
+    const { story } = shape;
+    const places =
+      story === null
+        ? PLACES
+        : {
+            ...PLACES,
+            ...Object.fromEntries(
+              shape.keys.map((key) => [key, { filePath: APPLY_WEBHOOK_PATH, line: story.line }]),
+            ),
+          };
+    const seeded = resolveNotesFor({ sessionId: CTX_SESSION_ID, places, isStarted: false });
     const entries = seeded.entries
       .filter((entry) => wanted.has(entry.thread.diffCommentId ?? ''))
       .map((entry) => ({ item: entry.item, thread: { ...entry.thread, ...shape.patch } }));
@@ -136,7 +193,12 @@ export const CommentResultsScene = ({ variant }: Props) => {
       diffComments: {
         [CTX_SESSION_ID]: seeded.notes
           .filter((note) => wanted.has(note.id))
-          .map((note) => ({ ...note, projectId: CTX_PAYMENTS_ID, branch: BRAND_SESSION.branch })),
+          .map((note) => ({
+            ...note,
+            body: story?.body ?? note.body,
+            projectId: CTX_PAYMENTS_ID,
+            branch: BRAND_SESSION.branch,
+          })),
       },
       sessionResolveQueueItems: { [CTX_SESSION_ID]: entries },
       sessionResolveAttempts: {
@@ -171,6 +233,9 @@ export const CommentResultsScene = ({ variant }: Props) => {
   }
 
   return (
-    <ShellFrame session={CTX_SESSION} main={<DiffStage handlers={HANDLERS} centerNote={false} />} />
+    <ShellFrame
+      session={CTX_SESSION}
+      main={<DiffStage handlers={HANDLERS} centerNote={false} holdMs={HOLD_MS} />}
+    />
   );
 };

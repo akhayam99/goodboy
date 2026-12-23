@@ -79,8 +79,10 @@ describe('the comment result scenes on the diff', () => {
     mount({ id: 'diff-comment-fix-ready' });
 
     const block = await result();
-    expect(within(block).getByText('amountMinor').tagName).toBe('STRONG');
-    await waitFor(() => expect(block.textContent).toContain('const amountMinor = event.amount;'));
+    screen.getByText(/Say which event failed before this rethrows/);
+    expect(within(block).getByText('warn').tagName).toBe('STRONG');
+    await waitFor(() => expect(block.textContent).toContain("log.warn('webhook credit failed', {"));
+    expect(document.body.textContent).not.toContain('amountMinor');
     for (const name of ['Apply', 'Reply', 'Discard']) {
       within(block).getByRole('button', { name });
     }
@@ -106,28 +108,44 @@ describe('the comment result scenes on the diff', () => {
     fireEvent.click(line);
 
     const block = await result();
-    within(block).getByText('amountMinor');
-    expect(block.textContent).not.toContain('const amountMinor = event.amount;');
+    within(block).getByText('warn');
+    await waitFor(() => expect(block.textContent).toContain('src/webhooks/applyWebhook.ts'));
+    expect(block.textContent).not.toContain("log.warn('webhook credit failed', {");
+    expect(block.textContent).not.toContain("This change can't be shown right now.");
     within(block).getByRole('button', { name: 'Show in diff' });
+    expect(within(block).queryByRole('button', { name: /Open in Changes/ })).toBeNull();
+  });
+
+  it('keeps its backend for a reader who opens the applied comment later', async () => {
+    mount({ id: 'diff-comment-applied' });
+
+    await screen.findByRole('button', { name: /^Applied/ }, WAIT);
+    await new Promise((resolve) => setTimeout(resolve, 1700));
+    expect(Reflect.has(window, '__TAURI_INTERNALS__')).toBe(true);
+  });
+
+  it('asks a question about the comment it sits under, with a field named Your answer', async () => {
+    mount({ id: 'diff-comment-question' });
+
+    await screen.findByText(
+      /A replayed event should not look like a fresh credit/,
+      undefined,
+      WAIT,
+    );
+    const card = within(screen.getByRole('group', { name: 'Question from the fix run' }));
+    card.getByText(/or answer 409 so the processor stops retrying/);
+    card.getByRole('textbox', { name: 'Your answer' });
   });
 
   it('shows a failed fix with its reason, Retry and Reply', async () => {
     mount({ id: 'diff-comment-failed' });
 
     const block = await result();
+    screen.getByText(/Wrap this transaction in the shared retry helper/);
+    expect(screen.getAllByText('The agent stopped before it finished')).toHaveLength(1);
+    expect(document.body.textContent).not.toContain('No reason was recorded');
     within(block).getByRole('button', { name: 'Retry' });
     within(block).getByRole('button', { name: 'Reply' });
-  });
-
-  it('shows the question of the agent under the comment', async () => {
-    mount({ id: 'diff-comment-question' });
-
-    await screen.findByText(
-      /Reject in the API layer, or here before the gateway call/,
-      undefined,
-      WAIT,
-    );
-    screen.getByRole('group', { name: 'Question from the fix run' });
   });
 
   it('keeps a comment on screen when its line or its file left the diff', async () => {
