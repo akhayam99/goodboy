@@ -16,7 +16,8 @@ const FILE_HEADER_SELECTOR = '[data-slot="diff-file-header"]';
 const scrollParentOf = ({ element }: ParentParams): HTMLElement | null => {
   let node = element.parentElement;
   while (node !== null) {
-    if (SCROLLING.has(getComputedStyle(node).overflowY)) {
+    const canMove = node.scrollHeight > node.clientHeight;
+    if (canMove && SCROLLING.has(getComputedStyle(node).overflowY)) {
       return node;
     }
     node = node.parentElement;
@@ -25,7 +26,7 @@ const scrollParentOf = ({ element }: ParentParams): HTMLElement | null => {
 };
 
 export const placeInView = ({ element, section }: Params): boolean => {
-  const viewport = scrollParentOf({ element });
+  const viewport = scrollParentOf({ element: section ?? element });
   if (viewport === null) {
     appScrollIntoView({ element, block: 'start' });
     return false;

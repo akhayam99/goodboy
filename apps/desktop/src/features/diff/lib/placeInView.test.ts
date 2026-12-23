@@ -20,6 +20,7 @@ type RectParams = {
 };
 
 const VIEWPORT_TOP = 100;
+const CONTENT_HEIGHT = 4_000;
 
 const rectOf = ({ top, height }: RectParams): DOMRect => new DOMRect(0, top, 0, height);
 
@@ -27,6 +28,7 @@ const stage = ({ threadTop, viewportHeight, headerHeight }: StageParams): Stage 
   const viewport = document.createElement('div');
   viewport.style.overflowY = 'auto';
   Object.defineProperty(viewport, 'clientHeight', { value: viewportHeight });
+  Object.defineProperty(viewport, 'scrollHeight', { value: CONTENT_HEIGHT });
   viewport.getBoundingClientRect = () => rectOf({ top: VIEWPORT_TOP, height: viewportHeight });
   const section = document.createElement('section');
   const header = document.createElement('div');
@@ -83,6 +85,25 @@ describe('placeInView', () => {
 
     expect(placeInView({ element: thread, section })).toBe(false);
     expect(viewport.scrollTop).toBe(400);
+  });
+
+  it('scrolls the pane, not the sideways scroller of the code around the comment', () => {
+    const { viewport, section, thread } = stage({
+      threadTop: 900,
+      viewportHeight: 800,
+      headerHeight: 36,
+    });
+    const code = document.createElement('div');
+    code.style.overflowX = 'hidden';
+    code.style.overflowY = 'auto';
+    Object.defineProperty(code, 'clientHeight', { value: 1_462 });
+    Object.defineProperty(code, 'scrollHeight', { value: 1_462 });
+    section.append(code);
+    code.append(thread);
+
+    expect(placeInView({ element: thread, section })).toBe(true);
+    expect(viewport.scrollTop).toBe(700);
+    expect(code.scrollTop).toBe(0);
   });
 
   it('asks the nearest scroller for the top of the comment when it finds no scroll parent', () => {
