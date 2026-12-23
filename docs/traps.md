@@ -179,6 +179,7 @@ Before you change something that looks wrong:
 - [The bell sweep names its proof per family](traps/store.md#the-bell-sweep-names-its-proof-per-family)
 - [The auto role stays out of visible lists](traps/store.md#the-auto-role-stays-out-of-every-list-a-person-sees)
 - [Auto writer roles are written three times](traps/store.md#the-auto-writer-roles-are-written-three-times)
+- [A session of another workspace never shows in the list](traps/store.md#a-session-of-another-workspace-sits-in-the-list-but-never-shows-in-it)
 
 ### Session overview cards
 

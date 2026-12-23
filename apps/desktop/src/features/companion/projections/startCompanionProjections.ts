@@ -10,6 +10,7 @@ import { preloadAskTranscripts } from './preloadAskTranscripts';
 import { preloadChats } from './preloadChats';
 import { preloadSessionDetail } from './preloadSessionDetail';
 import { loadOtherWorkspaceScope } from './loadOtherWorkspaceScope';
+import { onScreenSessionsOf } from '../../../shared/utils/onScreenSessionsOf';
 import { projectionFieldsOf } from './projectionFieldsOf';
 import { publishToBridge } from './publishToBridge';
 import { scopeOfState } from './scopeOfState';
@@ -59,7 +60,12 @@ export const startCompanionProjections = async (): Promise<UnlistenFn> => {
     }
     const currentId = current.id;
     return [
-      scopeOfState({ workspace: current, state, sessions: state.sessions, isFullyLoaded: true }),
+      scopeOfState({
+        workspace: current,
+        state,
+        sessions: onScreenSessionsOf({ state }),
+        isFullyLoaded: true,
+      }),
       ...others
         .filter((scope) => scope.workspace.id !== currentId)
         .map((scope) => liveChatsOf({ scope, state })),

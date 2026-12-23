@@ -92,6 +92,7 @@ const labelsOf = (result: ResolveResult): ReadonlyArray<string> =>
 describe('which session, when many share a word', () => {
   const sync = (day: number) =>
     aSession({
+      workspaceId: fx.workspace.id,
       goal: `Cascadia sync day ${day}`,
       updatedAt: isoAt({ value: `2026-12-${String(day).padStart(2, '0')}T09:00:00.000Z` }),
     });
