@@ -504,6 +504,7 @@ export const useSessionDiff = ({
     worktreePath,
     baseBranch,
     sourceKey,
+    patch,
   });
   const isEmptyView = !loading && error === null && files.length === 0;
 
