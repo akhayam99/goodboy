@@ -51,6 +51,7 @@ const liveWith = (callEnd: CallEnd | null): TranscribeView => ({
   runningSince: NOW,
   callEnd,
   pauseCause: null,
+  isMicPaused: false,
   reason: null,
   pane: null,
   noticeText: 'Heads up',

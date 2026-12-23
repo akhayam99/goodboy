@@ -16,6 +16,9 @@ onto its own paragraph.
 
 This release shows what a fix did right under your comment, and keeps the diff in step with your files.
 
+### Improved
+- You can mute your mic from the small call pill, without opening Goodboy. <!-- gb area=app pr=2925 -->
+
 ### Fixed
 - Fixed sites in the browser using the microphone without asking you first. <!-- gb area=app pr=2925 -->
 - Fixed the Changes tab keeping the old diff after you applied a fix, until you left the page and came back. <!-- gb area=review pr=2925 -->

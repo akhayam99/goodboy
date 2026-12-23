@@ -22,6 +22,7 @@ const SAVING: Omit<ChipPill, 'meetingKey'> = {
   text: TRANSCRIBE_CHIP_COPY.writingLine,
   clock: null,
   control: null,
+  mic: null,
   canStop: false,
   message: null,
 };
@@ -45,6 +46,7 @@ export const transcribingFaceOf = ({ view, now }: Params): ChipFace => {
     text: null,
     clock,
     control: 'resume',
+    mic: { isMuted: view.isMicPaused, isDisabled: true },
     canStop: true,
     message: null,
   };
@@ -124,7 +126,12 @@ export const transcribingFaceOf = ({ view, now }: Params): ChipFace => {
               },
             ],
       close: { kind: 'dismiss' },
-      pill: { ...pausedPill, dot: 'live', control: 'pause' },
+      pill: {
+        ...pausedPill,
+        dot: 'live',
+        control: 'pause',
+        mic: { isMuted: view.isMicPaused, isDisabled: false },
+      },
     };
   }
   if (phase === 'paused') {
@@ -137,6 +144,7 @@ export const transcribingFaceOf = ({ view, now }: Params): ChipFace => {
     text: phase === 'waiting' ? TRANSCRIBE_CHIP_COPY.waitingLine : null,
     clock,
     control: phase === 'waiting' ? null : 'pause',
+    mic: phase === 'waiting' ? null : { isMuted: view.isMicPaused, isDisabled: false },
     canStop: true,
     message: phase === 'waiting' ? null : { text: view.noticeText, sinceMs: view.heardAtMs },
   };

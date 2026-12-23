@@ -37,6 +37,7 @@ const LIVE: LiveView = {
   runningSince: null,
   callEnd: null,
   pauseCause: null,
+  isMicPaused: false,
   reason: null,
   pane: null,
   noticeText: MESSAGE,
@@ -102,6 +103,7 @@ const ROWS: ReadonlyArray<Row> = [
   rowOf({ id: 'message', view: { ...LIVE, elapsedMs: 18_000 } }),
   rowOf({ id: 'transcribing', view: LIVE }),
   rowOf({ id: 'stop', view: LIVE, pressed: TRANSCRIBE_CHIP_COPY.stopLabel }),
+  rowOf({ id: 'muted', view: { ...LIVE, isMicPaused: true } }),
   rowOf({ id: 'paused', view: { ...LIVE, phase: 'paused', pauseCause: 'me' } }),
   rowOf({
     id: 'left',

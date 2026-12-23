@@ -22,6 +22,7 @@ const transcribing = (overrides: Partial<Transcribing>): Transcribing => ({
   runningSince: START,
   callEnd: null,
   pauseCause: null,
+  isMicPaused: false,
   reason: null,
   pane: null,
   noticeText: MESSAGE,
@@ -319,7 +320,7 @@ describe('CallChip, the pill', () => {
     expect(shapeOf(container)).toBe('pill');
     screen.getByText('12:04');
     screen.getByRole('status', { name: 'Transcribing' });
-    expect(labels()).toEqual(['Pause transcript', 'Stop transcript', 'Hide']);
+    expect(labels()).toEqual(['Mute mic', 'Pause transcript', 'Stop transcript', 'Hide']);
     fireEvent.click(screen.getByRole('button', { name: 'Pause transcript' }));
     expect(onAct).toHaveBeenLastCalledWith({
       action: { kind: 'recorder', op: 'pause', meetingKey: KEY },
@@ -328,10 +329,46 @@ describe('CallChip, the pill', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('mutes and unmutes from the pill through the pause-me and resume-me ops', () => {
+    const { onAct } = renderChip({ view: transcribing({}), now: START + MINUTE });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mute mic' }));
+    expect(onAct).toHaveBeenLastCalledWith({
+      action: { kind: 'recorder', op: 'pause-me', meetingKey: KEY },
+    });
+    cleanup();
+    const muted = renderChip({ view: transcribing({ isMicPaused: true }), now: START + MINUTE });
+
+    expect(screen.queryByRole('button', { name: 'Mute mic' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Unmute mic' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Unmute mic' }));
+    expect(muted.onAct).toHaveBeenLastCalledWith({
+      action: { kind: 'recorder', op: 'resume-me', meetingKey: KEY },
+    });
+  });
+
+  it('keeps the mic button in a paused pill, disabled, so the width holds', () => {
+    renderChip({
+      view: transcribing({ phase: 'paused', runningSince: null, isMicPaused: true }),
+      now: START + MINUTE,
+    });
+
+    expect(labels()).toEqual(['Unmute mic', 'Resume transcript', 'Stop transcript', 'Hide']);
+    expect(screen.getByRole('button', { name: 'Unmute mic' }).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('draws no mic button while the pill waits for the call', () => {
+    renderChip({ view: transcribing({ phase: 'waiting' }) });
+
+    expect(labels()).not.toContain('Mute mic');
+  });
+
   it('has no x when the window says a hidden pill would leave no indicator', () => {
     renderChip({ view: transcribing({}), now: START + 2 * MINUTE, canClose: false });
 
-    expect(labels()).toEqual(['Pause transcript', 'Stop transcript']);
+    expect(labels()).toEqual(['Mute mic', 'Pause transcript', 'Stop transcript']);
   });
 
   it('asks before stopping, stops on the second press, and goes back by itself after five seconds', () => {
@@ -344,11 +381,11 @@ describe('CallChip, the pill', () => {
     act(() => {
       vi.advanceTimersByTime(5_000);
     });
-    expect(labels()).toEqual(['Pause transcript', 'Stop transcript', 'Hide']);
+    expect(labels()).toEqual(['Mute mic', 'Pause transcript', 'Stop transcript', 'Hide']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Stop transcript' }));
     fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
-    expect(labels()).toEqual(['Pause transcript', 'Stop transcript', 'Hide']);
+    expect(labels()).toEqual(['Mute mic', 'Pause transcript', 'Stop transcript', 'Hide']);
     expect(onAct).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Stop transcript' }));
@@ -370,7 +407,7 @@ describe('CallChip, the pill', () => {
 
     screen.getByRole('status', { name: 'Paused' });
     screen.getByText('07:00');
-    expect(labels()).toEqual(['Resume transcript', 'Stop transcript', 'Hide']);
+    expect(labels()).toEqual(['Mute mic', 'Resume transcript', 'Stop transcript', 'Hide']);
     fireEvent.click(screen.getByRole('button', { name: 'Resume transcript' }));
     expect(onAct).toHaveBeenLastCalledWith({
       action: { kind: 'recorder', op: 'resume', meetingKey: KEY },
