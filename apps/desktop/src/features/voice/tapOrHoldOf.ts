@@ -14,6 +14,7 @@ type ReleaseParams = {
 export type TapOrHold = {
   readonly press: () => void;
   readonly release: (params: ReleaseParams) => void;
+  readonly reset: () => void;
 };
 
 export const tapOrHoldOf = ({ now, onPress, onHoldRelease, onTap }: Params): TapOrHold => {
@@ -37,6 +38,9 @@ export const tapOrHoldOf = ({ now, onPress, onHoldRelease, onTap }: Params): Tap
         return;
       }
       onHoldRelease();
+    },
+    reset: () => {
+      pressedAt = null;
     },
   };
 };

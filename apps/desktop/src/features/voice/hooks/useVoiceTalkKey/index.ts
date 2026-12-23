@@ -88,7 +88,10 @@ export const useVoiceTalkKey = ({
     const hold: TalkHold = {
       press: gesture.press,
       release: () => gesture.release({ isKeyUp: false }),
-      abort: inner.abort,
+      abort: () => {
+        gesture.reset();
+        inner.abort();
+      },
       whenIdle: inner.whenIdle,
     };
     voiceTalkPort.hold = hold;

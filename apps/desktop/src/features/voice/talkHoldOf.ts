@@ -89,12 +89,13 @@ export const talkHoldOf = ({
 
   return {
     press: () => {
-      if (live !== null) {
+      if (live !== null && !live.isAborted) {
         return;
       }
       const hold: Hold = { captureId: null, isReleased: false, isAborted: false };
+      const isAfterAbort = live !== null;
       live = hold;
-      work = open({ hold });
+      work = isAfterAbort ? work.then(() => open({ hold })) : open({ hold });
     },
     release: () => {
       if (live === null) {

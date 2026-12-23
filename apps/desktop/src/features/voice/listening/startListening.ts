@@ -61,9 +61,11 @@ const openListening = async ({ getState, token, windowLabel }: OpenParams): Prom
     if (note !== null) {
       getState().voiceListenTell({ note });
     }
-    if (live.isAway || !(await isWindowInFront())) {
-      await setListeningAway({ isAway: true, getState });
-    }
+    const isInFront = await isWindowInFront();
+    await setListeningAway({
+      isAway: getState().voiceListening?.isAway === true || !isInFront,
+      getState,
+    });
   } catch (rejection: unknown) {
     if (getState().voiceListening?.token !== token) {
       return;

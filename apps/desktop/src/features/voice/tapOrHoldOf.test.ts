@@ -66,4 +66,20 @@ describe('tap or hold', () => {
     expect(onTap).not.toHaveBeenCalled();
     expect(onHoldRelease).not.toHaveBeenCalled();
   });
+
+  it('a reset forgets the press, so the release after it is neither a tap nor a hold', () => {
+    const { clock, onPress, onHoldRelease, onTap, gesture } = rigOf();
+
+    gesture.press();
+    clock.at += 50;
+    gesture.reset();
+    clock.at += 50;
+    gesture.release({ isKeyUp: true });
+
+    expect(onTap).not.toHaveBeenCalled();
+    expect(onHoldRelease).not.toHaveBeenCalled();
+
+    gesture.press();
+    expect(onPress).toHaveBeenCalledTimes(2);
+  });
 });

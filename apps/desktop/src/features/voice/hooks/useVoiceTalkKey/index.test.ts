@@ -6,6 +6,7 @@ import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../../store/
 import type { CommandError } from '../../../../shared/lib/invokeCommand';
 import type { VoiceLanguage } from '../../voiceTypes';
 import { TAP_MAX_MS } from '../../tapOrHoldOf';
+import { voiceTalkPort } from '../../voiceTalkPort';
 import { useVoiceTalkKey } from '.';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -268,5 +269,78 @@ describe('useVoiceTalkKey', () => {
     await settle();
 
     expect(callsTo('voice_capture_start')).toEqual([]);
+  });
+
+  it('an abort during a short hold forgets the press, so the quick release is not a tap', async () => {
+    mount();
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true }),
+    );
+    await settle();
+    holdClock.pass({ ms: 100 });
+    voiceTalkPort.hold?.abort();
+    holdClock.pass({ ms: 100 });
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
+    await settle();
+
+    expect(taps).toEqual([]);
+    expect(callsTo('voice_capture_cancel')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(callsTo('voice_capture_stop')).toEqual([]);
+  });
+
+  it('the press after an abort is a normal push to talk', async () => {
+    mount();
+    keyDown();
+    await settle();
+    voiceTalkPort.hold?.abort();
+    keyUp();
+    await settle();
+    stubStoryInvoke({
+      voice_capture_start: () => ({ captureId: 'voice-capture-2' }),
+      voice_capture_stop: () => null,
+      voice_capture_cancel: () => null,
+    });
+
+    keyDown();
+    await settle();
+    keyUp();
+    await settle();
+
+    expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-2' }]);
+    expect(taps).toEqual([]);
+    expect(presses).toEqual(['press', 'press']);
+  });
+
+  it('a press while an aborted capture is still opening waits for it and then opens its own', async () => {
+    const opens: Array<(value: { captureId: string }) => void> = [];
+    stubStoryInvoke({
+      voice_capture_start: () =>
+        new Promise((resolve) => {
+          opens.push(resolve);
+        }),
+      voice_capture_stop: () => null,
+      voice_capture_cancel: () => null,
+    });
+    mount();
+    keyDown();
+    await settle();
+    voiceTalkPort.hold?.abort();
+    keyUp();
+    keyDown();
+    await settle();
+    expect(opens).toHaveLength(1);
+
+    opens[0]?.({ captureId: 'voice-capture-1' });
+    await settle();
+    await settle();
+    expect(callsTo('voice_capture_cancel')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(opens).toHaveLength(2);
+
+    opens[1]?.({ captureId: 'voice-capture-2' });
+    await settle();
+    keyUp();
+    await settle();
+
+    expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-2' }]);
   });
 });

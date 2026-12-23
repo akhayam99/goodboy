@@ -41,7 +41,6 @@ export const createListenActions = ({ set }: Deps) => ({
         voiceListening: {
           ...live,
           listenId,
-          isAway: false,
           state: live.state === 'starting' ? 'listening' : live.state,
         },
       };
@@ -89,7 +88,10 @@ export const createListenActions = ({ set }: Deps) => ({
       if (known?.isFinal === true) {
         return {};
       }
-      const next = { ...spoken, workspaceId: known?.workspaceId ?? spoken.workspaceId };
+      const next = {
+        ...spoken,
+        workspaceId: known === undefined ? spoken.workspaceId : known.workspaceId,
+      };
       return {
         voiceSpoken:
           known === undefined

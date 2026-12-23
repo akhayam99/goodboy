@@ -107,6 +107,22 @@ const stubEngine = ({ start }: EngineParams): void =>
     voice_listen_stop: () => null,
   });
 
+type AwayParams = {
+  readonly pause: () => unknown;
+  readonly resume: () => unknown;
+};
+
+const stubAway = ({ pause, resume }: AwayParams): void =>
+  stubStoryInvoke({
+    summarize_session: model.summarize,
+    summarize_cancel: null,
+    voice_engine_warm: null,
+    voice_listen_start: () => ({ listenId: LISTEN }),
+    voice_listen_pause: pause,
+    voice_listen_resume: resume,
+    voice_listen_stop: () => null,
+  });
+
 const listen = (): Promise<void> => startListening({ getState: store.getState });
 
 type StopParams = {
@@ -395,6 +411,130 @@ describe('another app in front', () => {
     expect(store.getState().voiceListening?.isAway).toBe(true);
   });
 
+  it('a slow pause that settles after the return was asked is followed by the resume', async () => {
+    const gate = gateOf();
+    const order: string[] = [];
+    await listen();
+    stubAway({
+      pause: async () => {
+        order.push('pause');
+        await gate.promise;
+        order.push('paused');
+        return null;
+      },
+      resume: () => {
+        order.push('resume');
+        return null;
+      },
+    });
+
+    const away = setListeningAway({ isAway: true, getState: store.getState });
+    await vi.waitFor(() => expect(order).toEqual(['pause']));
+    const back = setListeningAway({ isAway: false, getState: store.getState });
+    await Promise.resolve();
+    expect(order).toEqual(['pause']);
+    gate.open();
+    await Promise.all([away, back]);
+
+    expect(order).toEqual(['pause', 'paused', 'resume']);
+    expect(store.getState().voiceListening?.isAway).toBe(false);
+  });
+
+  it('a slow resume that settles after the leave was asked is followed by the pause', async () => {
+    const gate = gateOf();
+    const order: string[] = [];
+    await listen();
+    stubAway({
+      pause: () => {
+        order.push('pause');
+        return null;
+      },
+      resume: async () => {
+        order.push('resume');
+        await gate.promise;
+        order.push('resumed');
+        return null;
+      },
+    });
+    await setListeningAway({ isAway: true, getState: store.getState });
+
+    const back = setListeningAway({ isAway: false, getState: store.getState });
+    await vi.waitFor(() => expect(order).toEqual(['pause', 'resume']));
+    const away = setListeningAway({ isAway: true, getState: store.getState });
+    await Promise.resolve();
+    expect(order).toEqual(['pause', 'resume']);
+    gate.open();
+    await Promise.all([back, away]);
+
+    expect(order).toEqual(['pause', 'resume', 'resumed', 'pause']);
+    expect(store.getState().voiceListening?.isAway).toBe(true);
+  });
+
+  it('a leave and a return asked in the same instant call the engine for neither', async () => {
+    await listen();
+
+    await Promise.all([
+      setListeningAway({ isAway: true, getState: store.getState }),
+      setListeningAway({ isAway: false, getState: store.getState }),
+    ]);
+
+    expect(callsTo('voice_listen_pause')).toEqual([]);
+    expect(callsTo('voice_listen_resume')).toEqual([]);
+  });
+
+  it('a listening that ended while its pause ran gets no more calls, and the next one starts clean', async () => {
+    const gate = gateOf();
+    const order: string[] = [];
+    await listen();
+    stubAway({
+      pause: async () => {
+        order.push('pause');
+        await gate.promise;
+        return null;
+      },
+      resume: () => {
+        order.push('resume');
+        return null;
+      },
+    });
+
+    const away = setListeningAway({ isAway: true, getState: store.getState });
+    await vi.waitFor(() => expect(order).toEqual(['pause']));
+    const back = setListeningAway({ isAway: false, getState: store.getState });
+    store.getState().voiceListenEnd({ note: null });
+    gate.open();
+    await Promise.all([away, back]);
+    expect(order).toEqual(['pause']);
+
+    stubEngine({ start: () => ({ listenId: 'voice-listen-2' }) });
+    await listen();
+    await setListeningAway({ isAway: true, getState: store.getState });
+
+    expect(callsTo('voice_listen_pause')).toEqual([
+      { windowLabel: 'main', listenId: LISTEN },
+      { windowLabel: 'main', listenId: 'voice-listen-2' },
+    ]);
+    expect(callsTo('voice_listen_resume')).toEqual([]);
+  });
+
+  it('leaves the mic on when the person came back while it was starting', async () => {
+    const gate = gateOf();
+    stubEngine({
+      start: async () => {
+        await gate.promise;
+        return { listenId: LISTEN };
+      },
+    });
+    const starting = listen();
+    await setListeningAway({ isAway: true, getState: store.getState });
+    await setListeningAway({ isAway: false, getState: store.getState });
+    gate.open();
+    await starting;
+
+    expect(callsTo('voice_listen_pause')).toEqual([]);
+    expect(store.getState().voiceListening?.isAway).toBe(false);
+  });
+
   it('starts paused when Goodboy is not in front', async () => {
     vi.spyOn(document, 'hasFocus').mockReturnValue(false);
     await listen();
@@ -635,6 +775,77 @@ describe('talking while Goodboy works', () => {
     await vi.waitFor(() => expect(store.getState().voiceLoop?.status).toBe('done'));
 
     expect(kit.log).toEqual([]);
+  });
+
+  it('a word that began 100 ms after the question showed confirms it', async () => {
+    model.say({ text: callOf({ tool: 'test.send' }) });
+    await listen();
+    await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
+    const askedAt = store
+      .getState()
+      .voicePlan?.steps.find((step) => step.status === 'needs')?.askedAt;
+
+    await hear({
+      seq: 2,
+      committed: 'send',
+      isFinal: true,
+      phrase: {
+        id: 'voice-phrase-1-2',
+        startedAtMs: (askedAt ?? 0) + 100,
+        endedAtMs: (askedAt ?? 0) + 600,
+      },
+    });
+
+    await vi.waitFor(() => expect(kit.log).toEqual([`send:${fx.s2.id}`]));
+  });
+
+  it('a word that began 100 ms before the question showed does not confirm it', async () => {
+    model.say({ text: callOf({ tool: 'test.send' }) });
+    model.say({ text: sayText('Nothing was sent.') });
+    await listen();
+    await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'));
+    const askedAt = store
+      .getState()
+      .voicePlan?.steps.find((step) => step.status === 'needs')?.askedAt;
+
+    await hear({
+      seq: 2,
+      committed: 'send',
+      isFinal: true,
+      phrase: {
+        id: 'voice-phrase-1-2',
+        startedAtMs: (askedAt ?? 0) - 100,
+        endedAtMs: (askedAt ?? 0) + 400,
+      },
+    });
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(2));
+    await vi.waitFor(() => expect(store.getState().voiceLoop?.status).toBe('done'));
+
+    expect(kit.log).toEqual([]);
+  });
+
+  it('a phrase keeps the workspace of its first words, also when that was none', async () => {
+    await listen();
+    const spoken = {
+      id: 'voice-phrase-1-9',
+      said: 'show',
+      pendingWords: 1,
+      language: 'en',
+      workspaceId: null,
+      isFinal: false,
+      startedAtMs: 0,
+      workingHeardId: null,
+    };
+    store.getState().voiceSpokenHear({ spoken });
+    store.getState().voiceSpokenHear({
+      spoken: { ...spoken, said: 'show the board', workspaceId: fx.s2.workspaceId },
+    });
+
+    expect(store.getState().voiceSpoken).toMatchObject([
+      { said: 'show the board', workspaceId: null },
+    ]);
   });
 
   it('turning listening off keeps a finished phrase, and Stop drops it', async () => {
