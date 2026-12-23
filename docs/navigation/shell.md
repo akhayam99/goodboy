@@ -418,7 +418,9 @@ The only window that is not a workspace window. What it says is in
   `refuse_activation` sends the private `_setPreventsActivation:` to the window
   when it answers that selector (a macOS without it logs `chip_activates` and
   the window behaves as a plain one), and `join_full_screen` adds the full
-  screen auxiliary behavior so the chip also sits over a full screen app. A
+  screen auxiliary behavior so the chip also sits over a full screen app. Those
+  functions take the Tauri window, hold every `unsafe` call themselves and do
+  nothing off the main thread, so `alerts_window.rs` has none. A
   button still gets the first click (`accept_first_mouse`). An action that
   opens Goodboy brings it in front itself with `focusWindow`.
 - The whole card drags the window (`data-tauri-drag-region="deep"`), and a

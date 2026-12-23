@@ -381,11 +381,8 @@ fn work_screen_of_window(app: &AppHandle, window: &tauri::Window) -> Option<Scre
 fn quiet_window(window: &tauri::WebviewWindow) {
     let handle = window.clone();
     let asked = window.run_on_main_thread(move || {
-        let Ok(ns_window) = handle.ns_window() else {
-            return;
-        };
-        let is_refused = unsafe { crate::platform::quiet_window::refuse_activation(ns_window) };
-        unsafe { crate::platform::quiet_window::join_full_screen(ns_window) };
+        let is_refused = crate::platform::quiet_window::refuse_activation(&handle);
+        crate::platform::quiet_window::join_full_screen(&handle);
         if !is_refused {
             log::warn!("[calendar] chip_activates reason=no_selector");
         }
@@ -402,9 +399,7 @@ fn quiet_window(_window: &tauri::WebviewWindow) {}
 fn refresh_shadow(window: &tauri::Window) {
     let handle = window.clone();
     let asked = window.run_on_main_thread(move || {
-        if let Ok(ns_window) = handle.ns_window() {
-            unsafe { crate::platform::quiet_window::refresh_shadow(ns_window) };
-        }
+        crate::platform::quiet_window::refresh_shadow(&handle);
     });
     if let Err(error) = asked {
         log::warn!("[calendar] chip_shadow_not_refreshed reason={error}");
