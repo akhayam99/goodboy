@@ -23,9 +23,7 @@ This release makes talking to Goodboy a conversation: one click on the microphon
 
 Click the microphone next to **Search or run**, or tap ⌥Space, and talk. Your words appear in the chat as you say them, each phrase starts when you pause, and you can go on talking while Goodboy works. Holding ⌥Space still works as before.
 
-Click again or press Esc to turn it off. It also turns off when you close the chat, when a meeting starts being recorded and after a quiet minute, and it pauses while another app is in front.
-
-While it listens, a plain yes is not enough for a step that merges, pushes, sends or deletes. Say its own word, such as "merge", or press Enter.
+Click again or press Esc to turn it off. It also turns off when you close the chat, when a meeting starts being recorded and after a quiet minute, and it pauses while another app is in front. While it listens, a step that merges, pushes, sends or deletes needs its own word, such as "merge", or Enter.
 
 The sound stays on your Mac. While it listens, every phrase it hears goes as text to the AI provider you chose, and the chat tells you so the first time.
 
@@ -36,9 +34,7 @@ The sound stays on your Mac. While it listens, every phrase it hears goes as tex
 
 The conversation now lives in one place, the Goodboy chat in the dock, with the newest message always in view. You can widen it to read at full width, and **Voice** in Search or run opens it that way. The separate Voice page and its list of earlier phrases are gone. Your old phrases are still in the chat of their workspace.
 
-Messages are plainer: your words on the right, the answer on the left, and rows you can click to open a session, a task or a pull request. The language, source and workspace tags are gone.
-
-The chat also says when the speech model is ready, and a download that failed has a button to try again. You can clear the conversation by voice too.
+Messages are plainer: your words on the right, the answer on the left, and rows you can click to open a session, a task or a pull request. The language, source and workspace tags are gone. The chat also says when the speech model is ready, and a failed download has a button to try again.
 
 ### Fixed
 
