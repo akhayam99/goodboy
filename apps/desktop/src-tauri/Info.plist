@@ -11,6 +11,6 @@
   <key>NSContactsUsageDescription</key>
   <string>Goodboy reads only the picture on the card of a person invited to a meeting, so it can show their face. It never reads or changes anything else.</string>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Goodboy listens to your microphone only while you record a meeting or while you hold the voice key, so it can turn your words into text on this Mac.</string>
+  <string>Goodboy listens to your microphone only while you record a meeting or while you hold the voice key. It turns your words into text on this Mac. A site in the browser can use the microphone only after you allow it.</string>
 </dict>
 </plist>

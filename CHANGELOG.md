@@ -17,6 +17,7 @@ onto its own paragraph.
 This release shows what a fix did right under your comment, and keeps the diff in step with your files.
 
 ### Fixed
+- Fixed sites in the browser using the microphone without asking you first. <!-- gb area=app pr=2925 -->
 - Fixed the Changes tab keeping the old diff after you applied a fix, until you left the page and came back. <!-- gb area=review pr=2925 -->
 - Fixed a note disappearing from the diff when its line was gone. <!-- gb area=review pr=2925 -->
 - Fixed "start a session for ACME-12" asking for a project it didn't need, with a Retry that could never work. <!-- gb area=sessions pr=2925 -->

@@ -100,6 +100,20 @@ Two tests hold the wall:
   address, a capability in `tauri.conf.json`, or a file the test does not read
   (anything but top level `.json`).
 
+## Microphone and camera
+
+WebKit asks the app when a page wants to capture, and wry says yes for an app
+that has no answer. So `lib.rs` sets one answer for every webview,
+`browser/media.rs`:
+
+- A tab that asks for the microphone gets WebKit's own question, which names
+  the site.
+- A tab that asks for the camera is refused on macOS. Goodboy has no camera
+  permission there.
+- The app's own windows are refused both, a page shown inside one included.
+
+Nothing is ever allowed without a question.
+
 ## Passkeys
 
 A tab can't finish a passkey sign-in on macOS. Answering one needs Apple's
