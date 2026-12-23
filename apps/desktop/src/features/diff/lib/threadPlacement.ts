@@ -47,7 +47,6 @@ export const placeThreads = ({ threads, hunks, isBodyLoaded }: Params): ThreadPl
     const isGone =
       thread.isOutdated === true ||
       (isBodyLoaded &&
-        thread.source === 'host' &&
         !spots.has(`${thread.anchor.side}:${anchorEndOf({ anchor: thread.anchor })}`));
     (isGone ? outdated : onLines).push(thread);
   }

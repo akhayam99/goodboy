@@ -4,6 +4,7 @@ import {
   worktreeStatusKey,
 } from '../../../../store/runtime/worktreeStatuses/cache';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { subscribeWorktreeFiles } from '../../../../shared/lib/worktreeFiles/subscribeWorktreeFiles';
 import { formatError } from '@goodboy/ui';
 import { parseUnifiedDiff } from '@goodboy/core/github';
 import type { BranchCommit, DiffView, FileDiff, SessionId, WorktreeStatus } from '@goodboy/types';
@@ -21,6 +22,8 @@ import {
 } from '../../../worktree/worktree';
 import { worktreeDiffFiles } from '../../../worktree/worktreeDiffFiles';
 import { orderLikeTree } from '../../lib/changeTree';
+import { changedPathsOf } from '../../lib/changedPathsOf';
+import { keepUnchangedFiles } from '../../lib/keepUnchangedFiles';
 import { fileOfEntry } from '../../lib/fileOfEntry';
 import { parseDiffAsync } from '../../lib/parseDiffAsync';
 import { useDiffBodies } from '../useDiffBodies';
@@ -35,6 +38,9 @@ import type { DiffBodies, DiffViewed } from '../../components/DiffView/types';
 
 const DEFAULT_VIEW: DiffView = { kind: 'branch' };
 const NO_COMMITS: ReadonlyArray<BranchCommit> = [];
+const POLL_FLOOR_MS = 5_000;
+const POLL_COST_FACTOR = 20;
+const POLL_BACKOFF_FACTOR = 6;
 
 type MetaRead = {
   readonly key: string;
@@ -77,6 +83,7 @@ type Params = {
   readonly loader?: (() => Promise<string>) | null;
   readonly diffFocus?: DiffFocus | null;
   readonly branchRevision?: number | string;
+  readonly watchPath?: string | null;
 };
 
 export type DiffAlternate = {
@@ -144,6 +151,7 @@ export const useSessionDiff = ({
   loader = null,
   diffFocus = null,
   branchRevision = 0,
+  watchPath = null,
 }: Params): SessionDiff => {
   const [parsedFiles, setParsedFiles] = useState<ReadonlyArray<FileDiff>>([]);
   const [entryFiles, setEntryFiles] = useState<ReadonlyArray<FileDiff>>([]);
@@ -160,6 +168,12 @@ export const useSessionDiff = ({
   const [metaFailure, setMetaFailure] = useState<MetaFailure | null>(null);
   const [loadedPath, setLoadedPath] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
+  const [quietTick, setQuietTick] = useState(0);
+  const [signalTick, setSignalTick] = useState(0);
+  const patchRef = useRef('');
+  const isDirtyRef = useRef(false);
+  const isQuietReadingRef = useRef(false);
+  const nextPollAtRef = useRef(0);
   const [focusPath, setFocusPath] = useState<string | null>(null);
   const [focusThreadId, setFocusThreadId] = useState<string | null>(null);
   const mountId = useAppStore((s) =>
@@ -178,6 +192,7 @@ export const useSessionDiff = ({
     sessionId === null ? null : selectMountBaseBranch({ state: s, sessionId, path: worktreePath }),
   );
 
+  const signalPath = worktreePath ?? watchPath;
   const metaKey = metaKeyOf({ worktreePath, baseBranch });
   const isMetaCurrent = meta !== null && meta.key === metaKey;
   const commits = isMetaCurrent ? meta.commits : NO_COMMITS;
@@ -251,7 +266,7 @@ export const useSessionDiff = ({
     return () => {
       cancelled = true;
     };
-  }, [worktreePath, baseBranch, refreshTick, branchRevision]);
+  }, [worktreePath, baseBranch, refreshTick, branchRevision, signalTick]);
 
   useEffect(() => {
     if (worktreePath === null) {
@@ -291,6 +306,12 @@ export const useSessionDiff = ({
     const canList = worktreePath !== null && view.kind === 'branch' && loader === null;
     let hasFullDiff = false;
     let isListed = false;
+    const flushDirty = () => {
+      if (isDirtyRef.current) {
+        isDirtyRef.current = false;
+        setQuietTick((tick) => tick + 1);
+      }
+    };
     setLoading(!isReload);
     setIsRefreshing(isReload);
     setError(null);
@@ -321,8 +342,10 @@ export const useSessionDiff = ({
           return;
         }
         hasFullDiff = true;
+        patchRef.current = raw;
         setPatch(raw);
         if (isListed) {
+          flushDirty();
           return;
         }
         loadedSource.current = source;
@@ -335,6 +358,7 @@ export const useSessionDiff = ({
           setLoadedPath(worktreePath);
           setLoading(false);
           setIsRefreshing(false);
+          flushDirty();
         });
       })
       .catch((err: unknown) => {
@@ -355,6 +379,133 @@ export const useSessionDiff = ({
     };
   }, [worktreePath, baseBranch, view, refreshTick, loader]);
 
+  const latestRef = useRef({
+    worktreePath,
+    baseBranch,
+    view,
+    loader,
+    isLazy,
+    entryFiles,
+    parsedFiles,
+  });
+  latestRef.current = { worktreePath, baseBranch, view, loader, isLazy, entryFiles, parsedFiles };
+
+  useEffect(() => {
+    if (signalPath === null) {
+      return undefined;
+    }
+    return subscribeWorktreeFiles({
+      worktreePath: signalPath,
+      listener: ({ source }) => {
+        if (source === 'write') {
+          setSignalTick((tick) => tick + 1);
+        }
+        if (
+          source === 'poll' &&
+          (isQuietReadingRef.current || Date.now() < nextPollAtRef.current)
+        ) {
+          return;
+        }
+        setQuietTick((tick) => tick + 1);
+      },
+    });
+  }, [signalPath]);
+
+  useEffect(() => {
+    if (quietTick === 0) {
+      return undefined;
+    }
+    const latest = latestRef.current;
+    const source = JSON.stringify([latest.worktreePath, latest.baseBranch, latest.view]);
+    const path = latest.worktreePath;
+    const fetcher =
+      path !== null
+        ? () =>
+            loadDiffForView({
+              worktreePath: path,
+              baseBranch: latest.baseBranch,
+              view: latest.view,
+            })
+        : latest.loader;
+    if (fetcher === null) {
+      return undefined;
+    }
+    if (loadedSource.current !== source) {
+      isDirtyRef.current = true;
+      return undefined;
+    }
+    const canList = path !== null && latest.view.kind === 'branch' && latest.loader === null;
+    let isCancelled = false;
+    const isSourceChanged = () => {
+      const now = latestRef.current;
+      return (
+        now.loader !== latest.loader ||
+        JSON.stringify([now.worktreePath, now.baseBranch, now.view]) !== source
+      );
+    };
+    const startedAt = Date.now();
+    isQuietReadingRef.current = true;
+    const listing = canList
+      ? worktreeDiffFiles({ worktreePath: path, baseBranch: latest.baseBranch })
+      : Promise.resolve(null);
+    Promise.allSettled([fetcher(), listing])
+      .then(async ([read, listed]) => {
+        if (isCancelled || isSourceChanged()) {
+          return;
+        }
+        if (read.status === 'rejected') {
+          nextPollAtRef.current = Date.now() + POLL_FLOOR_MS * POLL_BACKOFF_FACTOR;
+          return;
+        }
+        const raw = read.value;
+        const entries = listed.status === 'fulfilled' ? listed.value : null;
+        nextPollAtRef.current =
+          Date.now() + Math.max(POLL_FLOOR_MS, POLL_COST_FACTOR * (Date.now() - startedAt));
+        if (raw === patchRef.current) {
+          return;
+        }
+        const isListed = Array.isArray(entries) && entries.length > 0;
+        const nextFiles = isListed
+          ? orderLikeTree({ files: entries.map((entry) => fileOfEntry({ entry })) })
+          : orderLikeTree({ files: await parseDiffAsync({ raw }) });
+        if (isCancelled || isSourceChanged()) {
+          return;
+        }
+        const current = latestRef.current;
+        const kept =
+          current.isLazy === isListed
+            ? keepUnchangedFiles({
+                previous: isListed ? current.entryFiles : current.parsedFiles,
+                next: nextFiles,
+                changed: changedPathsOf({ previous: patchRef.current, next: raw }),
+              })
+            : nextFiles;
+        patchRef.current = raw;
+        setPatch(raw);
+        if (isListed) {
+          setEntryFiles(kept);
+        }
+        if (!isListed) {
+          setParsedFiles(kept);
+        }
+        setIsLazy(isListed);
+        setError(null);
+      })
+      .catch((error: unknown) => {
+        console.warn('quiet diff reload failed', error);
+        nextPollAtRef.current = Date.now() + POLL_FLOOR_MS * POLL_BACKOFF_FACTOR;
+      })
+      .finally(() => {
+        if (!isCancelled) {
+          isQuietReadingRef.current = false;
+        }
+      });
+    return () => {
+      isCancelled = true;
+      isQuietReadingRef.current = false;
+    };
+  }, [quietTick]);
+
   const baseFiles = isLazy ? entryFiles : parsedFiles;
   const sourceKey = useMemo(
     () => JSON.stringify([worktreePath, baseBranch, view]),
@@ -366,6 +517,7 @@ export const useSessionDiff = ({
     worktreePath,
     baseBranch,
     sourceKey,
+    patch,
   });
   const isEmptyView = !loading && error === null && files.length === 0;
 

@@ -166,7 +166,7 @@ const DiffFileView = ({
   const canComment = comments !== null && !isReadOnly;
   const { onLines, onFile, outdated, commentedSpots, openCount } = useFileThreads({
     threads,
-    hunks: file.hunks,
+    hunks: tokenHunks,
     isBodyLoaded,
   });
 

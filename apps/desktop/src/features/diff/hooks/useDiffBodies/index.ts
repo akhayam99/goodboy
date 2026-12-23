@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DiffHunk, FileDiff } from '@goodboy/types';
 import { worktreeDiffBody } from '../../../worktree/worktreeDiffBody';
 import type { DiffBodies, DiffBodyState, DiffBodyTarget } from '../../components/DiffView/types';
+import { changedPathsOf } from '../../lib/changedPathsOf';
 import { parseDiffAsync } from '../../lib/parseDiffAsync';
 
 type Params = {
@@ -10,6 +11,7 @@ type Params = {
   readonly worktreePath: string | null;
   readonly baseBranch: string | null;
   readonly sourceKey: string;
+  readonly patch: string;
 };
 
 type Body =
@@ -35,6 +37,7 @@ export const useDiffBodies = ({
   worktreePath,
   baseBranch,
   sourceKey,
+  patch,
 }: Params): DiffBodiesState => {
   const [bodyMap, setBodyMap] = useState<ReadonlyMap<string, Body>>(NOTHING_LOADED);
   const generationRef = useRef(0);
@@ -43,19 +46,42 @@ export const useDiffBodies = ({
   const mergedRef = useRef(new Map<string, Merged>());
   const baseFilesRef = useRef(baseFiles);
   baseFilesRef.current = baseFiles;
+  const bodyMapRef = useRef(bodyMap);
+  bodyMapRef.current = bodyMap;
+  const lastPatchRef = useRef(patch);
+  const requestRef = useRef<(target: DiffBodyTarget) => void>(() => undefined);
 
   useEffect(() => {
     generationRef.current += 1;
     requestedRef.current = new Set();
     const isNewSource = lastSourceRef.current !== sourceKey || !isLazy;
     lastSourceRef.current = sourceKey;
+    const changed = changedPathsOf({ previous: lastPatchRef.current, next: patch });
+    lastPatchRef.current = patch;
     if (isNewSource) {
       setBodyMap(NOTHING_LOADED);
       mergedRef.current = new Map();
       return;
     }
-    setBodyMap((previous) => new Map(previous));
-  }, [baseFiles, isLazy, sourceKey]);
+    const present = new Set(baseFiles.map((file) => file.path));
+    const stale = Array.from(bodyMapRef.current.entries()).filter(
+      ([path]) => changed.has(path) || !present.has(path),
+    );
+    setBodyMap((previous) => {
+      const next = new Map(previous);
+      stale.forEach(([path, body]) => {
+        if (!present.has(path) || body.kind === 'failed') {
+          next.delete(path);
+        }
+      });
+      return next;
+    });
+    stale.forEach(([path, body]) => {
+      if (present.has(path) && body.kind === 'loaded') {
+        requestRef.current({ path });
+      }
+    });
+  }, [baseFiles, isLazy, sourceKey, patch]);
 
   const request = useCallback(
     ({ path }: DiffBodyTarget) => {
@@ -92,6 +118,8 @@ export const useDiffBodies = ({
     },
     [baseBranch, isLazy, worktreePath],
   );
+
+  requestRef.current = request;
 
   const retry = useCallback(
     ({ path }: DiffBodyTarget) => {

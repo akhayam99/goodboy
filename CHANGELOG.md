@@ -12,6 +12,15 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.66.3
+
+This release shows what a fix did right under your comment, and keeps the diff in step with your files.
+
+### Fixed
+- Fixed the Changes tab keeping the old diff after you applied a fix, until you left the page and came back. <!-- gb area=review pr=2925 -->
+- Fixed a note disappearing from the diff when its line was gone. <!-- gb area=review pr=2925 -->
+- Fixed "start a session for ACME-12" asking for a project it didn't need, with a Retry that could never work. <!-- gb area=sessions pr=2925 -->
+
 ## Goodboy v0.66.2
 
 This release makes talking to Goodboy a conversation in one chat, and turns the window of your calls into a small pill you can move and close.
@@ -50,7 +59,6 @@ While a call is transcribed, Goodboy shows a pill with the time, pause and stop 
 - Fixed the reason of a failed step being cut off in the chat. <!-- gb area=app pr=2923 -->
 - Fixed calls in Dia and Safari that Goodboy never noticed. <!-- gb area=app pr=2924 -->
 - Fixed meeting reports that failed with the suggested model. <!-- gb area=app pr=2924 -->
-- Fixed "start a session for ACME-12" asking for a project it didn't need, with a Retry that could never work. <!-- gb area=sessions pr=2925 -->
 
 ## Goodboy v0.66.1
 
