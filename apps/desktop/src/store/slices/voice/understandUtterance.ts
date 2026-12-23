@@ -23,7 +23,7 @@ export const understandUtterance = async ({
   if (verdict.kind === 'match') {
     const state = ports.env.getState();
     const groups = verdict.groups.map((group) => {
-      const moved = group.map((step) => retargetIssueStep({ step, state }));
+      const moved = group.map((step) => retargetIssueStep({ step, state, text }));
       return moved.filter(
         (step, index) => moved.findIndex((other) => other.commandId === step.commandId) === index,
       );

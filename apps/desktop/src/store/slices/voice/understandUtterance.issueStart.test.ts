@@ -156,6 +156,24 @@ describe('a sentence that asks to start a session for an issue', () => {
     },
   );
 
+  it.each([
+    [
+      'new session on payments-api to ACME-12',
+      {
+        commandId: 'session.create',
+        args: { project: { spoken: 'payments-api' }, goal: 'ACME-12' },
+      },
+    ],
+    [
+      'prepara una sessione per ACME-12 senza partire',
+      { commandId: 'session.create', args: { project: { spoken: 'ACME-12' } } },
+    ],
+  ])('keeps "%s" a session that starts nothing', async (text, step) => {
+    const { route } = await hear({ text, guess: [step] });
+
+    expect(route).toEqual({ kind: 'steps', steps: [step], isGuessed: true });
+  });
+
   it('opens the session of an issue that already has one', async () => {
     const { route, coordinate } = await hear({ text: 'avvia una sessione per ACME-13' });
 

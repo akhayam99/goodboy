@@ -3,6 +3,7 @@ import type { RawArg } from './rawArgs';
 
 type Params = {
   readonly step: PlanInputStep;
+  readonly text?: string;
 };
 
 type ValueParams = {
@@ -54,6 +55,23 @@ const AROUND: ReadonlySet<string> = new Set([
   'è',
 ]);
 
+const NO_START: ReadonlyArray<string> = [
+  'senza partire',
+  'senza avviar',
+  'senza farla partire',
+  'non partire',
+  'non avviar',
+  'non farla partire',
+  'without starting',
+  "don't start",
+  'not start',
+];
+
+const isNoStart = ({ text }: TextParams): boolean => {
+  const said = text.toLowerCase().replaceAll('’', "'");
+  return NO_START.some((words) => said.includes(words));
+};
+
 const saidTextOf = ({ value }: ValueParams): string | null => {
   if (typeof value === 'string') {
     return value;
@@ -71,7 +89,7 @@ const onlyIssueKeyOf = ({ text }: TextParams): string | null => {
   return words.every((word) => word === key || AROUND.has(word.toLowerCase())) ? key : null;
 };
 
-export const issueStartStep = ({ step }: Params): PlanInputStep => {
+export const issueStartStep = ({ step, text = '' }: Params): PlanInputStep => {
   if (!STARTS.has(step.commandId) || step.args['workflow'] !== undefined) {
     return step;
   }
@@ -84,11 +102,15 @@ export const issueStartStep = ({ step }: Params): PlanInputStep => {
   if (key === null) {
     return step;
   }
+  const hasProject = project !== undefined && projectKey === null;
+  if (step.commandId === 'session.create' && (hasProject || isNoStart({ text }))) {
+    return step;
+  }
   return {
     commandId: 'record.launch',
     args: {
       record: { spoken: key },
-      ...(project === undefined || projectKey !== null ? {} : { project }),
+      ...(hasProject ? { project } : {}),
     },
     ...(step.onlyIf === undefined ? {} : { onlyIf: step.onlyIf }),
   };
