@@ -19,6 +19,7 @@ import { ObjectOverflowList } from './ObjectOverflowList';
 
 const NO_OMISSIONS: ReadonlyArray<string> = [];
 const NO_FOOTER: ReadonlyArray<MenuEntry> = [];
+const NO_PANEL_OMISSIONS: ReadonlySet<string> = new Set();
 
 export type ObjectOverflowMenuProps = ObjectOverflowTriggerProps & {
   readonly hideWhenEmpty?: boolean;
@@ -37,6 +38,7 @@ export type ObjectOverflowTriggerProps = ActionMenuBehavior & {
   readonly side?: 'bottom' | 'right';
   readonly anchorKey?: string | null;
   readonly omit?: ReadonlyArray<string>;
+  readonly omitPanel?: ReadonlySet<string>;
   readonly only?: ReadonlyArray<string> | null;
   readonly relabel?: ReadonlyMap<string, string> | null;
   readonly onlyOf?: ActionListOf;
@@ -59,6 +61,7 @@ export const ObjectOverflowTrigger = ({
   side = 'bottom',
   anchorKey = null,
   omit = NO_OMISSIONS,
+  omitPanel = NO_PANEL_OMISSIONS,
   only = null,
   relabel = null,
   onlyOf,
@@ -130,7 +133,7 @@ export const ObjectOverflowTrigger = ({
         onPreview={onPreview}
         track={track}
         isHeld={isHeld}
-        trailing={[...footer, ...panelEntries]}
+        trailing={[...footer, ...panelEntries.filter((entry) => !omitPanel.has(entry.key))]}
       />
     </AnchoredPopover>
   );

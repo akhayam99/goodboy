@@ -431,5 +431,6 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'terminalTab.splitRight': 'Split the focused shell into a new panel on the right.',
   'app.close': 'Close whatever is in front, like the escape key: close the top one. Needs no look.',
   'app.undo': 'Undo the last change in the app; offered only when something can be undone.',
+  'voice.clear': 'Clear the conversation with Goodboy in this workspace after confirmation.',
   'ask.reset': 'Clear the Ask conversation of a session and start a new one.',
 };

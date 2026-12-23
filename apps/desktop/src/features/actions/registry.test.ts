@@ -15,6 +15,7 @@ import { TERMINAL_TAB_KIND } from './kinds/terminalTab';
 import { BROWSER_TAB_KIND } from './kinds/browserTab';
 import { NEW_FORM_KIND } from './kinds/newForm';
 import { TASK_LIST_KIND } from './kinds/taskList';
+import { VOICE_CHAT_KIND } from './kinds/voiceChat';
 import { WORKFLOW_LIST_KIND } from './kinds/workflowList';
 import { NOTIFICATIONS_KIND } from './kinds/notifications';
 import { NOTIFICATION_KIND } from './kinds/notification';
@@ -77,6 +78,7 @@ const KINDS: ReadonlyArray<readonly [string, ReadonlyArray<AnyDefinition>]> = [
   ['browserTab', BROWSER_TAB_KIND.actions],
   ['newForm', NEW_FORM_KIND.actions],
   ['taskList', TASK_LIST_KIND.actions],
+  ['voice', VOICE_CHAT_KIND.actions],
   ['workflowList', WORKFLOW_LIST_KIND.actions],
   ['notifications', NOTIFICATIONS_KIND.actions],
   ['notification', NOTIFICATION_KIND.actions],

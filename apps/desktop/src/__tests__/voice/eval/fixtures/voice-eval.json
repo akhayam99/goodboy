@@ -5304,6 +5304,30 @@
       ]
     },
     {
+      "id": "gen-voice.clear-it",
+      "lang": "it",
+      "on": "board",
+      "said": "cancella tutta la nostra conversazione con goodboy",
+      "plan": [
+        {
+          "cmd": "voice.clear"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "gen-voice.clear-en",
+      "lang": "en",
+      "on": "board",
+      "said": "wipe the conversation with goodboy",
+      "plan": [
+        {
+          "cmd": "voice.clear"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
       "id": "gen-pullRequest.create-it",
       "lang": "it",
       "on": "session:S2",

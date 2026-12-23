@@ -8,6 +8,7 @@ const ITALIAN_FORMS: Readonly<Record<string, ReadonlyArray<string>>> = {
   merge: ['mergia', 'mergiala', 'mergialo', 'mergiali'],
   push: ['pusha', 'pushala', 'pushalo', 'pushali'],
   delete: ['elimina', 'eliminala', 'eliminalo', 'cancella', 'cancellala', 'cancellalo'],
+  clear: ['svuota', 'svuotala', 'cancella', 'cancellala'],
   remove: ['rimuovi', 'rimuovila', 'rimuovilo'],
   send: ['invia', 'inviala', 'invialo', 'manda', 'mandala', 'mandalo'],
   allow: ['consenti', 'permetti'],
