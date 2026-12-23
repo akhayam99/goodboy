@@ -19,6 +19,7 @@ const WORDS: ReadonlyMap<string, string> = new Map([
   ['page-moved', 'The page changed while it was read. Send it again.'],
   ['site-moved', 'The page moved to another site. Its data stays. Try again.'],
   ['site-data-unavailable', "Couldn't clear the browser data. The page stays as it was."],
+  ['passkeys-unavailable', "Couldn't read the passkeys of this Mac. Nothing changed."],
   ['profile-busy', 'Browser data is already clearing. Try again in a moment.'],
   [
     'profile-shared',

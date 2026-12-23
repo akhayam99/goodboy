@@ -15,6 +15,7 @@ export const sameFacts = ({ a, b }: Params): boolean =>
       other.url === fact.url &&
       other.state === fact.state &&
       other.title === fact.title &&
-      other.isPasskeyBlocked === fact.isPasskeyBlocked
+      other.isPasskeyBlocked === fact.isPasskeyBlocked &&
+      JSON.stringify(other.passkeyAsk ?? null) === JSON.stringify(fact.passkeyAsk ?? null)
     );
   });

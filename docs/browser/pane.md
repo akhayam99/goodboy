@@ -234,6 +234,13 @@ draws it from `model.siteRecords` (`hooks/useSiteRecords`); the commands are in
   is its own or in its trail.
 - A clear that fails keeps the list as it was and shows the error under the
   address. A second window clearing the same workspace gets "already clearing".
+- Under the sites the panel lists the passkeys made in Goodboy on this Mac
+  (`PasskeyRow`, `model.passkeys` from `hooks/usePasskeys`): site, account
+  name and date, one row each, with Remove. The section is absent while there
+  are none. Remove asks on that row ("The site still lists it, so keep
+  another way to sign in.") and the row goes only after the host removed the
+  key. A failure keeps the row and shows the error under the address. The
+  latest answer wins.
 - The panel has no Clear all. Its last line points to Clear every site in the page
   menu.
 - The list is read when the panel opens and again for another shown tab. An

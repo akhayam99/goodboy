@@ -600,6 +600,8 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
           url: textOf({ payload, field: 'url' }),
           title: '',
         });
+      case 'browser_passkey_list':
+        return [];
       case 'browser_tab_passkey_dismiss': {
         const tabId = textOf({ payload, field: 'tabId' });
         live = live.map((facts) =>

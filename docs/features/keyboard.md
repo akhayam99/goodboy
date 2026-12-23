@@ -336,12 +336,16 @@ Each error shows once, with how many times it happened, when first and when last
 - Tabs belong to the session. Pin a tab to keep it in every session of the project. Tabs close when the session is archived.
 - **⌘K** lists the tabs of every session in the workspace and the pins. Pick one to show it.
 - Each workspace keeps its own cookies and site data, so a sign-in never shows in another workspace. Switching workspace closes the other one's tabs, and they reopen at their address when you show them.
+- On a Mac with Touch ID, a site can make a passkey in a tab: the Mac asks for a touch and names the site. Later a touch signs you in. With more than one account, the line above the tab asks which one.
+- A passkey made here stays on this Mac and works in every workspace. A passkey from another browser, a phone or a security key does not work here: the line above the tab says so. Sign in another way once, then add a passkey in Goodboy.
+- **Develop › Show site data** lists the passkeys made here, with the site, the account and the date. **Remove** asks on that row. The site still lists the passkey, so keep another way to sign in there.
 - A tab hidden for 10 minutes closes its page and keeps its address and title in the list. A window keeps four live tabs, and a fifth closes the one hidden longest. A tab you are looking at never closes.
 
 ## Under the hood
 
 This part is for contributors and agents who change the feature.
 
+- Passkeys: `browser/passkey_ceremony.rs` answers a tab's request with a key from `platform/passkey_enclave.rs`, and `passkey_store.rs` keeps the list. `BrowserPasskeyNotice` draws the line above the tab and `PasskeyRow` the row in `SiteDataPanel`. `passkey_tests.rs`, `passkeyWatchScript.test.ts` and `siteData.test.tsx` cover them.
 - Find bar: one `FindBar` primitive in `packages/ui` (pill, field, `findSummaryOf` count, previous, next, close, `popover-in` on mount, three placements: `window`, `pane`, `inline`) serves three hosts. The page is `FindSession`, with state in `store/slices/search-index`: `openViewFind`, `typeViewFind`, `stepViewFind`, `stopViewFind`. The terminal is `TerminalFindBar`. The Browser is `BrowserFindBar` with `useFindInPage`. `find.view` goes to `useFindShortcut`: a focused terminal keeps it, then the topmost `useFindClaim` (the Browser), else `openViewFind`. `findStepKey` reads `find.next` and `find.previous` in the Browser and terminal fields, and `FindInViewController` registers them only while a page bar is open. `browser_find` returns `isFound`, `count` and `index` from `window.find` and a text count of the visible page (`find.rs`). `findRouting.test.tsx` and `FindInViewController.test.tsx` cover the routing and the bar.
 - Terminal dock: ``⌃` `` (`terminal.studio`) runs `toggleTerminalDock` and passes `shouldFocusFirst`: an open Terminal without the focus gets it, a focused one closes. Off a session page it opens `openWorkspaceTerminal`, a drawer with `sessionId: null`. [terminal.md](../navigation/terminal.md) owns the Terminal panel.
 - Tools: no shortcut id switches a face: `session.desk` is gone from the registry and the menu, and a saved override for it is dropped (`overrides.test.ts`). `closeCurrentLevel` (⌘W) closes the tool in front before it goes up.

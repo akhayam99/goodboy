@@ -173,7 +173,9 @@ const stubHost = () => {
     },
     browser_tab_passkey_dismiss: ({ args }: TabArgs) => {
       live = live.map((facts) =>
-        facts.id === args.tabId ? { ...facts, isPasskeyBlocked: false } : facts,
+        facts.id === args.tabId
+          ? { ...facts, isPasskeyBlocked: false, passkeyAsk: undefined }
+          : facts,
       );
       return live.find((facts) => facts.id === args.tabId);
     },
@@ -261,21 +263,21 @@ const pageAsksForPasskey = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
 };
 
+const passkeyNotices = () =>
+  screen
+    .queryAllByRole('status')
+    .filter((candidate) => within(candidate).queryByRole('button', { name: 'Dismiss' }) !== null);
+
 const passkeyNotice = () =>
   waitFor(() => {
-    const notice = screen
-      .queryAllByRole('status')
-      .find((candidate) => candidate.textContent?.includes('Passkeys') === true);
+    const notice = passkeyNotices()[0];
     if (notice === undefined) {
       throw new Error('The pane shows no passkey notice.');
     }
     return notice;
   });
 
-const hasPasskeyNotice = () =>
-  screen
-    .queryAllByRole('status')
-    .some((candidate) => candidate.textContent?.includes('Passkeys') === true);
+const hasPasskeyNotice = () => passkeyNotices().length > 0;
 
 const openedUrls = () =>
   storySpies.tauriInvoke.mock.calls
@@ -1089,7 +1091,9 @@ describe('the browser pane', () => {
 
     pageAsksForPasskey();
     const notice = await passkeyNotice();
-    expect(notice.textContent).toContain('Passkeys need your own browser. Open this page there.');
+    expect(notice.textContent).toContain(
+      'This sign-in needs your own browser. Open this page there.',
+    );
     fireEvent.click(within(notice).getByRole('button', { name: 'Open in your browser' }));
 
     await waitFor(() => expect(openedUrls()).toEqual(['http://localhost:5173/checkout']));
