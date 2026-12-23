@@ -610,7 +610,7 @@ impl Captures {
             if is_new {
                 guard.live = Some(Live {
                     seq: phrase.seq,
-                    started_at_ms: phrase.started_at_ms,
+                    started_at_ms: phrase.spoken_at_ms,
                     partial_samples: 0,
                     is_shown: false,
                     commits: Commits::default(),
@@ -666,7 +666,7 @@ impl Captures {
                 is_final: false,
                 phrase: Some(PhraseInfo {
                     id: phrase_id(id, phrase.seq),
-                    started_at_ms: phrase.started_at_ms,
+                    started_at_ms: phrase.spoken_at_ms,
                     ended_at_ms: phrase.ended_at_ms,
                 }),
                 error: None,
@@ -736,7 +736,7 @@ impl Captures {
         };
         let info = PhraseInfo {
             id: phrase_id(id, phrase.seq),
-            started_at_ms: phrase.started_at_ms,
+            started_at_ms: phrase.spoken_at_ms,
             ended_at_ms: phrase.ended_at_ms,
         };
         let Some(language) = self.language_of(id) else {

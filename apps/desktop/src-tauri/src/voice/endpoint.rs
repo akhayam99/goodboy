@@ -23,6 +23,7 @@ pub(crate) struct Phrase {
     pub seq: u64,
     pub samples: Vec<f32>,
     pub started_at_ms: i64,
+    pub spoken_at_ms: i64,
     pub ended_at_ms: i64,
 }
 
@@ -43,6 +44,7 @@ pub(crate) struct Endpointer {
     next_seq: u64,
     tail: Vec<f32>,
     first_frame: usize,
+    spoken_frame: usize,
     recent: VecDeque<f32>,
     samples: Vec<f32>,
     levels: Vec<f32>,
@@ -83,6 +85,7 @@ impl Endpointer {
             next_seq: first_seq,
             tail: Vec::new(),
             first_frame: 0,
+            spoken_frame: 0,
             recent: VecDeque::new(),
             samples: Vec::new(),
             levels: Vec::new(),
@@ -114,6 +117,7 @@ impl Endpointer {
             seq: self.seq,
             samples: self.samples.clone(),
             started_at_ms: self.time_of(0),
+            spoken_at_ms: self.spoken_at_ms(),
             ended_at_ms: self.time_of(self.levels.len()),
         })
     }
@@ -155,6 +159,10 @@ impl Endpointer {
         self.origin_ms + ((self.first_frame + frame) * FRAME_MS) as i64
     }
 
+    fn spoken_at_ms(&self) -> i64 {
+        self.origin_ms + (self.spoken_frame * FRAME_MS) as i64
+    }
+
     fn cut(&self, end: usize) -> Option<Phrase> {
         let threshold = threshold_of(&self.recent);
         let voiced = self.levels[..end]
@@ -168,6 +176,7 @@ impl Endpointer {
             seq: self.seq,
             samples: self.samples[..end * FRAME_SAMPLES].to_vec(),
             started_at_ms: self.time_of(0),
+            spoken_at_ms: self.spoken_at_ms(),
             ended_at_ms: self.time_of(end),
         })
     }
@@ -200,6 +209,7 @@ impl Endpointer {
         if run >= START_FRAMES {
             let last = self.levels.len() - 1;
             self.begin_phrase();
+            self.spoken_frame = self.first_frame + last + 1 - run;
             self.mode = Mode::Phrase {
                 silent_run: 0,
                 last_voiced: last,
@@ -259,6 +269,7 @@ impl Endpointer {
         done.extend(self.cut(cut));
         self.drop_front(cut);
         self.begin_phrase();
+        self.spoken_frame = self.first_frame;
         let threshold = threshold_of(&self.recent);
         let last_voiced = self
             .levels
@@ -390,6 +401,31 @@ mod tests {
         );
         assert_eq!(phrases.len(), 1);
         assert!(phrases[0].started_at_ms <= 2_000 - 100);
+    }
+
+    #[test]
+    fn the_spoken_time_is_the_first_voiced_frame_not_the_padded_buffer() {
+        let mut endpointer = Endpointer::new(10_000, 0);
+        let mut phrases = feed(&mut endpointer, vec![silence(2.0), tone(1.0, 0.3)]);
+        let live = endpointer.peek().unwrap();
+        assert!((12_000..=12_040).contains(&live.spoken_at_ms));
+        assert!(live.started_at_ms <= 12_000 - 300);
+        phrases.extend(feed(&mut endpointer, vec![silence(1.2)]));
+        assert_eq!(phrases.len(), 1);
+        assert_eq!(phrases[0].spoken_at_ms, live.spoken_at_ms);
+        assert_eq!(phrases[0].started_at_ms, live.started_at_ms);
+    }
+
+    #[test]
+    fn the_second_half_of_a_cut_phrase_is_spoken_from_the_cut() {
+        let mut endpointer = Endpointer::new(0, 0);
+        let phrases = feed(
+            &mut endpointer,
+            vec![silence(0.5), tone(40.0, 0.3), silence(1.2)],
+        );
+        assert_eq!(phrases.len(), 2);
+        assert_eq!(phrases[1].spoken_at_ms, phrases[1].started_at_ms);
+        assert!(phrases[0].spoken_at_ms > phrases[0].started_at_ms);
     }
 
     #[test]

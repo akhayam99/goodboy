@@ -566,6 +566,28 @@ fn the_words_show_while_the_phrase_is_said_and_the_final_closes_the_same_id() {
 }
 
 #[test]
+fn the_partial_and_the_final_say_when_the_speech_began_without_the_lead_in() {
+    let rig = listen_rig();
+    *rig.speech.partial_reply.lock().unwrap() = Some(Ok(said("apri il")));
+    let id = listen(&rig, "main").unwrap();
+    let origin = now();
+    hear(&rig, [silence(1.0), tone(1.0, 0.3)].concat());
+    assert!(rig.captures.listen_step(&id));
+    wait(700);
+    assert!(rig.captures.listen_step(&id));
+    hear(&rig, silence(1.2));
+    assert!(rig.captures.listen_step(&id));
+    let shapes = shapes_of(&rig);
+    assert_eq!(
+        shapes.iter().map(|shape| shape.0).collect::<Vec<_>>(),
+        vec![false, true]
+    );
+    let spoken = origin + 1_000..=origin + 1_040;
+    assert!(spoken.contains(&phrase_of(&rig, 0).2));
+    assert!(spoken.contains(&phrase_of(&rig, 1).2));
+}
+
+#[test]
 fn a_waiting_final_is_decoded_before_the_next_partial() {
     let rig = listen_rig();
     let id = listen(&rig, "main").unwrap();
