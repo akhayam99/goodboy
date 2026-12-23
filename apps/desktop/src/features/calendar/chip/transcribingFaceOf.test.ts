@@ -22,13 +22,13 @@ const viewOf = (overrides: Partial<Transcribing>): Transcribing => ({
   ...overrides,
 });
 
-const faceOf = (overrides: Partial<Transcribing>) =>
+const transcribingFace = (overrides: Partial<Transcribing>) =>
   transcribingFaceOf({ view: viewOf(overrides), now: NOW });
 
 describe('transcribingFaceOf, the pill behind a card', () => {
   it('gives the card of a lost source the running pill its x goes back to', () => {
     for (const phase of ['mic-only', 'call-only'] as const) {
-      const face = faceOf({ phase, pane: 'microphone' });
+      const face = transcribingFace({ phase, pane: 'microphone' });
 
       expect(face).toMatchObject({
         kind: 'card',
@@ -46,7 +46,7 @@ describe('transcribingFaceOf, the pill behind a card', () => {
   });
 
   it('gives You left the call the paused pill, with resume and stop', () => {
-    const face = faceOf({ phase: 'paused', pauseCause: 'left', runningSince: null });
+    const face = transcribingFace({ phase: 'paused', pauseCause: 'left', runningSince: null });
 
     expect(face).toMatchObject({
       kind: 'card',
@@ -56,8 +56,10 @@ describe('transcribingFaceOf, the pill behind a card', () => {
   });
 
   it('gives no pill to a card that has no x of its own to go back from', () => {
-    const ending = faceOf({ callEnd: { reason: 'over', warnAt: NOW - 1, stopAt: NOW + 30_000 } });
-    const failed = faceOf({ phase: 'failed' });
+    const ending = transcribingFace({
+      callEnd: { reason: 'over', warnAt: NOW - 1, stopAt: NOW + 30_000 },
+    });
+    const failed = transcribingFace({ phase: 'failed' });
 
     expect(ending).toMatchObject({ kind: 'card', close: null, pill: null });
     expect(failed).toMatchObject({ kind: 'card', pill: null });

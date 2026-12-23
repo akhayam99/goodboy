@@ -454,8 +454,10 @@ The only window that is not a workspace window. What it says is in
   `useHeaderPresence` reports no header when `App` unmounts, so the crash
   screen of the root `ErrorBoundary` counts as a route with no header.
 - `main.tsx` renders only `CallChipWindow` for that label: no store, no database,
-  no shell. It reads its `ChipFrame` (`{ view, canClose }`) from `calendar_chip_view`
-  and `calendar-chip-view`, and every click goes through `calendar_chip_act`.
+  no shell. It reads its `ChipFrame` (`{ view, canClose, isDecisionClosed }`) from
+  `calendar_chip_view` and `calendar-chip-view`, and every click goes through
+  `calendar_chip_act`. A card whose decision is closed while a capture runs is
+  drawn as the pill it carries.
 - `calendar_chip_act` runs the recorder actions itself (`recorder` with `start`,
   `pause`, `resume` or `stop`), so a reloaded or closed main window never leaves a
   click dead. The chip has no delete action: `ChipAction` has no variant that
