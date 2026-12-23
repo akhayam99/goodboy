@@ -117,11 +117,13 @@ describe('the comment result scenes on the diff', () => {
   });
 
   it('keeps its backend for a reader who opens the applied comment later', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     mount({ id: 'diff-comment-applied' });
 
     await screen.findByRole('button', { name: /^Applied/ }, WAIT);
-    await new Promise((resolve) => setTimeout(resolve, 1700));
+    vi.advanceTimersByTime(5_000);
     expect(Reflect.has(window, '__TAURI_INTERNALS__')).toBe(true);
+    vi.useRealTimers();
   });
 
   it('asks a question about the comment it sits under, with a field named Your answer', async () => {

@@ -586,8 +586,7 @@ export {
   repairLaggingResolveQueueItems,
 } from './queries/resolve-draft-current';
 export { hasResolveImport, commitResolveImport } from './queries/resolve-import';
-export { discardResolveFix } from './queries/resolve-discard';
-export { restoreResolveFix } from './queries/resolve-restore-fix';
+export { discardResolveFix, restoreResolveFix } from './queries/resolve-discard';
 export {
   insertResolveCandidate,
   insertResolveCandidateItem,

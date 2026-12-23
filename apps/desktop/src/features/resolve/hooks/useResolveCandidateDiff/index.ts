@@ -55,7 +55,7 @@ export const useResolveCandidateDiff = ({ candidate, row }: Params): ResolveCand
         if (isCancelled) {
           return;
         }
-        console.warn('[resolve] the change of a fix could not be read', caught);
+        console.warn("[resolve] the change of a fix couldn't be read", caught);
         setFiles(NO_FILES);
         setIsUnreadable(true);
         setIsLoading(false);

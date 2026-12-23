@@ -10,8 +10,7 @@ import {
   listResolveCandidates,
 } from './resolve-candidate';
 import { insertResolveQueueItem, listResolveQueueItems } from './resolve-queue-item';
-import { discardResolveFix } from './resolve-discard';
-import { restoreResolveFix } from './resolve-restore-fix';
+import { discardResolveFix, restoreResolveFix } from './resolve-discard';
 
 const sessionId = brandId<SessionId>({ value: 'session' });
 const thread: ResolveThread = {

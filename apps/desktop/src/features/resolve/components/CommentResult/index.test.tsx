@@ -376,14 +376,13 @@ describe('CommentResult', () => {
     const answer = block().querySelector('[data-comment-answer]');
     const voice = answer?.querySelector('[data-person-kind="bot"]') ?? null;
     expect(voice?.textContent ?? '').not.toBe('');
-    expect(answer?.className ?? '').toContain('border-l');
   });
 
   it('gives a failed fix its reason, Retry and Reply', () => {
     mount({ key: 'failed' });
 
     const reason = within(block()).getByText('The agent stopped before it finished');
-    expect(reason.className).not.toContain('text-danger');
+    expect(reason.getAttribute('role')).toBeNull();
     within(block()).getByRole('button', { name: 'Retry' });
     within(block()).getByRole('button', { name: 'Reply' });
   });

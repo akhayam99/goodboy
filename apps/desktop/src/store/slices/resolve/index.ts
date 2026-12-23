@@ -109,10 +109,13 @@ export const createResolveSlice = ({ set, get }: SliceParams): ResolveActions =>
     }
     void serialize({ sessionId, run: () => drainResolveQueue({ set, get, sessionId }) });
   };
-  const settleLane = async <T>({ sessionId, run }: WriteParams<T>): Promise<T> => {
-    const result = await serialize({ sessionId, run });
+  const settleAfter = async ({ sessionId }: SessionParams): Promise<void> => {
     await reconcileLane({ sessionId }).catch(() => undefined);
     startWaitingFixes({ sessionId });
+  };
+  const settleLane = async <T>({ sessionId, run }: WriteParams<T>): Promise<T> => {
+    const result = await serialize({ sessionId, run });
+    await settleAfter({ sessionId });
     return result;
   };
   return {
@@ -123,8 +126,7 @@ export const createResolveSlice = ({ set, get }: SliceParams): ResolveActions =>
           run: () => acceptResolveQueueItem({ set, get, ...params }),
         });
       } finally {
-        await reconcileLane({ sessionId: params.sessionId }).catch(() => undefined);
-        startWaitingFixes({ sessionId: params.sessionId });
+        await settleAfter({ sessionId: params.sessionId });
       }
     },
     refuseResolveQueueItem: (params: ItemRevisionParams) =>
@@ -188,8 +190,7 @@ export const createResolveSlice = ({ set, get }: SliceParams): ResolveActions =>
             }),
         });
       } finally {
-        await reconcileLane({ sessionId }).catch(() => undefined);
-        startWaitingFixes({ sessionId });
+        await settleAfter({ sessionId });
       }
     },
     recheckThread: (params: ThreadParams) => recheckThread({ set, get, ...params }),

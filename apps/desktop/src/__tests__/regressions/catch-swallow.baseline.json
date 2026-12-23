@@ -125,7 +125,7 @@
   "apps/desktop/src/store/slices/resolve/captureResolveCandidate.ts": 3,
   "apps/desktop/src/store/slices/resolve/drainResolveQueue.ts": 4,
   "apps/desktop/src/store/slices/resolve/editPostedReplies.ts": 1,
-  "apps/desktop/src/store/slices/resolve/index.ts": 3,
+  "apps/desktop/src/store/slices/resolve/index.ts": 2,
   "apps/desktop/src/store/slices/resolve/loadResolveSession.ts": 3,
   "apps/desktop/src/store/slices/resolve/publication/preparePublication.ts": 7,
   "apps/desktop/src/store/slices/resolve/publication/publicationDrift.ts": 2,
