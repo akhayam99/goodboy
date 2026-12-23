@@ -7,7 +7,7 @@ use super::error::CalendarError;
 use crate::meeting_recorder::state::RecorderState;
 
 pub(crate) const CHIP_LABEL: &str = "call-chip";
-pub(crate) const CHIP_WIDTH: f64 = 384.0;
+pub(crate) const CHIP_WIDTH: f64 = 448.0;
 const MAIN_LABEL: &str = "main";
 const CHIP_EDGE_INSET: f64 = 16.0;
 const MIN_WIDTH: f64 = 96.0;
@@ -483,7 +483,7 @@ mod tests {
                 width: 1440.0,
                 height: 900.0,
             },
-            sized(CHIP_WIDTH, 120.0),
+            sized(384.0, 120.0),
         );
         assert_eq!(origin, (1040.0, 764.0));
     }
@@ -502,7 +502,7 @@ mod tests {
             width: 1440.0,
             height: 900.0,
         };
-        let size = sized(CHIP_WIDTH, 120.0);
+        let size = sized(384.0, 120.0);
         assert_eq!(chip_origin(work, size), (1040.0, 689.0));
         assert!(chip_origin(work, size).1 < chip_origin(full, size).1);
         assert!(is_on_a_screen(
@@ -522,7 +522,7 @@ mod tests {
             width: 1440.0,
             height: 900.0,
         };
-        let (tall, short) = (sized(CHIP_WIDTH, 200.0), sized(CHIP_WIDTH, 120.0));
+        let (tall, short) = (sized(384.0, 200.0), sized(384.0, 120.0));
         assert_eq!(chip_origin(screen, tall).1, 684.0);
         assert_eq!(chip_origin(screen, tall).0, chip_origin(screen, short).0);
     }
@@ -590,7 +590,7 @@ mod tests {
 
     #[test]
     fn the_default_corner_stays_the_bottom_right_one_through_a_resize() {
-        let first = sized(CHIP_WIDTH, 120.0);
+        let first = sized(384.0, 120.0);
         let (x, y) = chip_origin(DESK, first);
         let next = sized(240.0, 64.0);
         let place = resized_place(
@@ -683,7 +683,7 @@ mod tests {
                 width: 1920.0,
                 height: 1080.0,
             },
-            sized(CHIP_WIDTH, 120.0),
+            sized(384.0, 120.0),
         );
         assert_eq!(origin, (-400.0, 824.0));
     }
@@ -697,7 +697,7 @@ mod tests {
                 width: 300.0,
                 height: 600.0,
             },
-            sized(CHIP_WIDTH, 120.0),
+            sized(384.0, 120.0),
         );
         assert_eq!(origin.0, 100.0);
     }
@@ -947,9 +947,9 @@ mod tests {
     fn the_width_stays_between_a_small_pill_and_the_full_card() {
         assert_eq!(chip_width(20.0), 96.0);
         assert_eq!(chip_width(213.6), 214.0);
-        assert_eq!(chip_width(2_000.0), 384.0);
-        assert_eq!(chip_width(f64::INFINITY), 384.0);
-        assert_eq!(chip_width(f64::NAN), 384.0);
+        assert_eq!(chip_width(2_000.0), 448.0);
+        assert_eq!(chip_width(f64::INFINITY), 448.0);
+        assert_eq!(chip_width(f64::NAN), 448.0);
         assert_eq!(chip_size(10.0, 10.0), sized(96.0, 32.0));
     }
 }

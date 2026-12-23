@@ -100,7 +100,7 @@ describe('the call chip scenes', () => {
 
   it('shows the stop question, the message offer and the next meeting over a transcript', () => {
     draw('call-chip-stop');
-    screen.getByText(TRANSCRIBE_CHIP_COPY.stopTitle);
+    screen.getByText('12:04');
     screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.keepGoingLabel });
     cleanup();
 

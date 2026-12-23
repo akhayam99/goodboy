@@ -200,7 +200,7 @@ describe('CallChip, the cards around a start', () => {
 
     screen.getByText('Tell the others first');
     screen.getByText(MESSAGE);
-    expect(labels()).toEqual(['Copy message', 'Start transcribing', 'Hide']);
+    expect(labels()).toEqual(['Hide', 'Copy message', 'Start transcribing']);
     fireEvent.click(screen.getByRole('button', { name: 'Copy message' }));
     await act(async () => undefined);
     expect(writeText).toHaveBeenCalledWith(MESSAGE);
@@ -325,17 +325,16 @@ describe('CallChip, the pill', () => {
     const { onAct } = renderChip({ view: transcribing({}), now: START + 2 * MINUTE });
 
     fireEvent.click(screen.getByRole('button', { name: 'Stop transcript' }));
-    screen.getByText('Stop transcript?');
     expect(onAct).not.toHaveBeenCalled();
     expect(labels()).toEqual(['Stop transcript', 'Keep going']);
     act(() => {
       vi.advanceTimersByTime(5_000);
     });
-    expect(screen.queryByText('Stop transcript?')).toBeNull();
+    expect(labels()).toEqual(['Pause transcript', 'Stop transcript', 'Hide']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Stop transcript' }));
     fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
-    expect(screen.queryByText('Stop transcript?')).toBeNull();
+    expect(labels()).toEqual(['Pause transcript', 'Stop transcript', 'Hide']);
     expect(onAct).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Stop transcript' }));

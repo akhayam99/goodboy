@@ -53,10 +53,24 @@ export const ChipPill = ({ face, now, canClose, onAct, onClose }: Props) => {
     return () => clearTimeout(timer);
   }, [isStopAsked]);
 
+  const time = clock === null ? null : chipTimeOf({ time: { kind: 'record', clock }, now });
+  const status = (
+    <>
+      <StatusDot
+        tone="danger"
+        pulsing={face.dot === 'live'}
+        isRing={face.dot === 'paused'}
+        role="status"
+        ariaLabel={face.dot === 'paused' ? 'Paused' : 'Transcribing'}
+      />
+      <span className="text-ui tabular-nums text-foreground">{face.text ?? time}</span>
+    </>
+  );
+
   if (isStopAsked && face.canStop) {
     return (
       <div role="status" data-call-chip="pill" data-tauri-drag-region="deep" className={PILL}>
-        <span className="text-ui text-foreground">{TRANSCRIBE_CHIP_COPY.stopTitle}</span>
+        {status}
         <Button
           variant={STOP.variant}
           intent={STOP.intent}
@@ -83,17 +97,9 @@ export const ChipPill = ({ face, now, canClose, onAct, onClose }: Props) => {
   const elapsedMs = clock === null ? 0 : recordingClockMsOf({ ...clock, now });
   const isEarly = message !== null && elapsedMs < MESSAGE_SHOWN_MS;
   const isMessageShown = isEarly && (copyState === 'idle' || copyState === 'failed');
-  const time = clock === null ? null : chipTimeOf({ time: { kind: 'record', clock }, now });
   return (
     <div role="status" data-call-chip="pill" data-tauri-drag-region="deep" className={PILL}>
-      <StatusDot
-        tone="danger"
-        pulsing={face.dot === 'live'}
-        isRing={face.dot === 'paused'}
-        role="status"
-        ariaLabel={face.dot === 'paused' ? 'Paused' : 'Transcribing'}
-      />
-      <span className="text-ui tabular-nums text-foreground">{face.text ?? time}</span>
+      {status}
       {copyState === 'copied' ? (
         <span className="text-meta text-faint-foreground">{TRANSCRIBE_CHIP_COPY.copiedLabel}</span>
       ) : null}

@@ -424,7 +424,7 @@ The only window that is not a workspace window. What it says is in
 - The whole card drags the window (`data-tauri-drag-region="deep"`), and a
   press on a button never does.
 - `calendar_chip_resize { width, height }` sizes the window to the card, 96 to
-  384 wide and 32 to 480 high (`chip_size`), and `resized_place` keeps the edge
+  448 wide and 32 to 480 high (`chip_size`), and `resized_place` keeps the edge
   nearest to the screen side the window sits on, inside the work area.
 - A view is due when it is a decision (`ChipDecision` sent with `calendar_chip_show`:
   the offer, the calendar prompts, the model and notice steps, a coming automatic

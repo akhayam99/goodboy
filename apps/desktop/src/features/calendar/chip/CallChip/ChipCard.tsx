@@ -43,6 +43,59 @@ export const ChipCard = ({ face, now, onAct, onClose }: Props) => {
     onAct({ action: target });
   };
 
+  const actions = face.actions.map((button) => {
+    const look = actionButtonLookOf({
+      verb: button.label,
+      variant: button.isPrimary ? 'primary' : 'ghost',
+    });
+    const isCopied = button.action.kind === 'copy' && copyState === 'copied';
+    return (
+      <Button
+        key={button.label}
+        variant={look.variant}
+        intent={look.intent}
+        size="sm"
+        className="shrink-0"
+        onClick={() => press({ action: button.action })}
+      >
+        {isCopied ? TRANSCRIBE_CHIP_COPY.copiedLabel : button.label}
+      </Button>
+    );
+  });
+  const hide =
+    closeTarget === null ? null : (
+      <IconButton
+        icon={X}
+        label={TRANSCRIBE_CHIP_COPY.hideLabel}
+        size="sm"
+        isTooltipSuppressed
+        className="shrink-0"
+        onClick={() => close({ close: closeTarget })}
+      />
+    );
+
+  if (face.isLineWrapped) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        data-call-chip="card"
+        data-tauri-drag-region="deep"
+        className={cn(FLOATING_SURFACE, 'flex w-96 min-w-0 flex-col gap-tight px-3 py-2')}
+      >
+        <div className="flex min-w-0 items-center gap-tight">
+          <StatusDot tone={face.tone} />
+          <TruncatedText className="min-w-0 flex-1 text-ui text-foreground">{title}</TruncatedText>
+          {hide}
+        </div>
+        <p data-chip-message="" className="select-text text-meta text-muted-foreground">
+          {copyState === 'failed' ? TRANSCRIBE_CHIP_COPY.copyFailedLine : line}
+        </p>
+        <div className="flex min-w-0 items-center justify-end gap-tight">{actions}</div>
+      </div>
+    );
+  }
+
   return (
     <div
       role="status"
@@ -51,59 +104,30 @@ export const ChipCard = ({ face, now, onAct, onClose }: Props) => {
       data-tauri-drag-region="deep"
       className={cn(
         FLOATING_SURFACE,
-        'flex w-max max-w-96 min-w-0 items-center gap-tight px-3 py-2',
+        'flex w-max max-w-md min-w-0 items-center gap-default px-3 py-2',
       )}
     >
-      <StatusDot tone={face.tone} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TruncatedText className="text-ui text-foreground">{title}</TruncatedText>
-        <div className="flex min-w-0 items-center gap-tight text-meta text-faint-foreground">
-          {face.lineClock === null ? null : (
-            <>
-              <StatusDot tone="danger" size="sm" />
-              <span className="shrink-0 tabular-nums text-foreground">
-                {chipTimeOf({ time: { kind: 'record', clock: face.lineClock }, now })}
-              </span>
-            </>
-          )}
-          {face.isLineWrapped ? (
-            <p data-chip-message="" className="line-clamp-2 min-w-0 select-text">
-              {copyState === 'failed' ? TRANSCRIBE_CHIP_COPY.copyFailedLine : line}
-            </p>
-          ) : (
+      <div className="flex min-w-0 flex-1 items-center gap-tight">
+        <StatusDot tone={face.tone} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TruncatedText className="text-ui text-foreground">{title}</TruncatedText>
+          <div className="flex min-w-0 items-center gap-tight text-meta text-faint-foreground">
+            {face.lineClock === null ? null : (
+              <>
+                <StatusDot tone="danger" size="sm" />
+                <span className="shrink-0 tabular-nums text-foreground">
+                  {chipTimeOf({ time: { kind: 'record', clock: face.lineClock }, now })}
+                </span>
+              </>
+            )}
             <TruncatedText className="min-w-0 tabular-nums">{line}</TruncatedText>
-          )}
+          </div>
         </div>
       </div>
-      {face.actions.map((button) => {
-        const look = actionButtonLookOf({
-          verb: button.label,
-          variant: button.isPrimary ? 'primary' : 'ghost',
-        });
-        const isCopied = button.action.kind === 'copy' && copyState === 'copied';
-        return (
-          <Button
-            key={button.label}
-            variant={look.variant}
-            intent={look.intent}
-            size="sm"
-            className="shrink-0"
-            onClick={() => press({ action: button.action })}
-          >
-            {isCopied ? TRANSCRIBE_CHIP_COPY.copiedLabel : button.label}
-          </Button>
-        );
-      })}
-      {closeTarget === null ? null : (
-        <IconButton
-          icon={X}
-          label={TRANSCRIBE_CHIP_COPY.hideLabel}
-          size="sm"
-          isTooltipSuppressed
-          className="shrink-0"
-          onClick={() => close({ close: closeTarget })}
-        />
-      )}
+      <div className="flex shrink-0 items-center gap-tight">
+        {actions}
+        {hide}
+      </div>
     </div>
   );
 };

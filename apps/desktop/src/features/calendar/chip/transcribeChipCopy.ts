@@ -24,7 +24,6 @@ export const TRANSCRIBE_CHIP_COPY = {
   actionFailedTitle: "Couldn't do that",
   waitingLine: 'Waiting for the call',
   writingLine: 'Saving the transcript',
-  stopTitle: 'Stop transcript?',
   leftTitle: 'You left the call',
   leftLine: 'Paused.',
   leftEndsLead: 'Paused. Ends in',
