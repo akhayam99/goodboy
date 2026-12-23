@@ -51,7 +51,7 @@ describe('projectResolveComment', () => {
     ['failed', true, 'push_failed', 'Push failed', 'needs_you'],
     ['failed', false, 'couldnt_fix', 'Failed', 'needs_you'],
     ['drafting', false, 'working', 'Fixing', 'working'],
-    ['accepted', false, 'ready', 'Fixed', 'done'],
+    ['accepted', false, 'applied', 'Applied', 'done'],
     ['replied', false, 'ready', 'Fixed', 'done'],
     ['pushed', false, 'replied', 'Replied', 'done'],
     ['resolved', false, 'done', 'Done', 'done'],
@@ -67,6 +67,45 @@ describe('projectResolveComment', () => {
     },
   );
 
+  it.each<ReviewCommentState>(['ready', 'edited', 'outdated'])(
+    'reads Answered, never Fix ready, when %s holds an answer with no change',
+    (state) => {
+      const projection = projectResolveComment(facts({ state, outcome: 'answer' }));
+      expect(projection.word).toBe('answered');
+      expect(projection.label).toBe('Answered');
+      expect(RESOLVE_GROUP_OF_WORD[projection.word]).toBe('needs_you');
+    },
+  );
+
+  it('keeps Fix ready for a proposed change', () => {
+    expect(projectResolveComment(facts({ state: 'ready', outcome: 'fix' })).label).toBe(
+      'Fix ready',
+    );
+  });
+
+  it.each<ReviewCommentState>(['pushed', 'resolved'])(
+    'reads Applied on a closed note whose fix landed (%s), never Replied',
+    (state) => {
+      const projection = projectResolveComment(facts({ state, outcome: 'fix', isNote: true }));
+      expect(projection.word).toBe('done');
+      expect(projection.label).toBe('Applied');
+      expect(RESOLVE_GROUP_OF_WORD[projection.word]).toBe('done');
+    },
+  );
+
+  it.each<ReviewCommentState>(['pushed', 'resolved'])(
+    'reads Answered under Done on a closed note that got an answer (%s)',
+    (state) => {
+      const projection = projectResolveComment(facts({ state, outcome: 'answer', isNote: true }));
+      expect(projection.label).toBe('Answered');
+      expect(RESOLVE_GROUP_OF_WORD[projection.word]).toBe('done');
+    },
+  );
+
+  it('leaves a host comment that was pushed on Replied', () => {
+    expect(projectResolveComment(facts({ state: 'pushed', outcome: 'fix' })).label).toBe('Replied');
+  });
+
   it('gives every state a word and keeps the groups in the delivery order', () => {
     expect(ALL_STATES.map((state) => projectResolveComment(facts({ state })).word)).toEqual([
       'open',
@@ -76,7 +115,7 @@ describe('projectResolveComment', () => {
       'to_review',
       'to_review',
       'couldnt_fix',
-      'ready',
+      'applied',
       'ready',
       'left_open',
       'replied',
@@ -90,7 +129,7 @@ describe('projectResolveComment', () => {
     expect(RESOLVE_WORD_LABEL.ready).toBe('Fixed');
     expect(RESOLVE_GROUP_OF_WORD.replied).toBe('done');
     expect(RESOLVE_GROUP_OF_WORD.ready).toBe('done');
-    expect(projectResolveComment(facts({ state: 'accepted' })).word).toBe('ready');
+    expect(projectResolveComment(facts({ state: 'accepted' })).word).toBe('applied');
     expect(projectResolveComment(facts({ state: 'pushed' })).word).toBe('replied');
   });
 
@@ -106,7 +145,7 @@ describe('projectResolveComment', () => {
     expect(label('resolved')).not.toBe(label('pushed'));
     expect(label('skipped')).toBe('Left open');
     expect(label('replied')).toBe('Fixed');
-    expect(label('accepted')).toBe('Fixed');
+    expect(label('accepted')).toBe('Applied');
     expect(projectResolveComment(facts({ state: 'resolved', sourceLabel: 'GitLab' })).label).toBe(
       'Resolved on GitLab',
     );
@@ -118,9 +157,9 @@ describe('projectResolveComment', () => {
     expect(pushed.label.toLowerCase()).not.toContain('resolved');
   });
 
-  it('keeps a comment being published a Ready one that says Pushing', () => {
+  it('keeps a comment being published an Applied one that says Pushing', () => {
     expect(projectResolveComment(facts({ state: 'accepted', isPublishing: true }))).toMatchObject({
-      word: 'ready',
+      word: 'applied',
       sub: 'pushing',
       label: 'Pushing',
     });

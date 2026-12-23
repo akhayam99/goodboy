@@ -31,6 +31,7 @@ const PLANS: Partial<Record<ResolveWord, ReadonlyArray<BarItem>>> = {
   push_failed: [{ kind: 'retryPush' }, SKIP],
   working: [{ kind: 'transcript' }, { kind: 'stop' }],
   ready: [action('reviewComment.undo', 'secondary'), { kind: 'pushOnly' }],
+  applied: [action('reviewComment.undo', 'secondary'), { kind: 'pushOnly' }],
   left_open: [action('reviewComment.undo', 'secondary')],
   done: [{ kind: 'viewOnHost' }, action('reviewComment.reopenRunNote', 'secondary')],
   in_run: [
@@ -95,7 +96,7 @@ const stateItemsOf = ({
   readonly state: ReviewCommentState;
   readonly lane: CommentLane | null;
 }): ReadonlyArray<BarItem> | null => {
-  if (word === 'to_review') {
+  if (word === 'to_review' || word === 'answered') {
     return state === 'outdated' ? OUTDATED : TO_REVIEW;
   }
   if (lane === 'in_run' && IN_RUN_WORDS.has(word)) {
@@ -128,7 +129,8 @@ export const reviewBarPlanOf = ({
   readonly hasRemote: boolean;
   readonly actions: ReadonlyArray<PlanAction>;
 }): ReadonlyArray<BarItem> => {
-  const isStateOwned = word === 'to_review' || word === 'ready';
+  const isStateOwned =
+    word === 'to_review' || word === 'answered' || word === 'ready' || word === 'applied';
   const items = hasRemote && !isStateOwned ? null : stateItemsOf({ word, state, lane });
   if (items === null) {
     return genericPlanOf({ actions });

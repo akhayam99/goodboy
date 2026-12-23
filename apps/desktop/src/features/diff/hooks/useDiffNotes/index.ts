@@ -32,7 +32,7 @@ const threadOf = ({ fix, sessionId }: ThreadParams): DiffThread => {
     source: 'note',
     host: null,
     createdAt: note.createdAt,
-    statusLabel: fix.word,
+    statusLabel: fix.word ?? '',
     isResolved: isDone,
     fixTarget: { sessionId, threadId: fix.threadId },
     canEdit: !isDone && !fix.isLocked,
@@ -41,7 +41,6 @@ const threadOf = ({ fix, sessionId }: ThreadParams): DiffThread => {
     canReopen: fix.canReopen,
     actions: [],
     lockReason: fix.isLocked ? NOTE_LOCK_REASON : null,
-    meta: fix.group === 'open' ? null : fix.run,
   };
 };
 

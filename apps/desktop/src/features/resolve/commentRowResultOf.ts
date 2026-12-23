@@ -5,16 +5,16 @@ import {
   NOT_APPLIED_CHANGED_DETAIL,
   NOT_APPLIED_DETAIL,
 } from './commentOutcomeCopy';
-import type { ResolveWord } from './commentProjection';
+import type { ResolveCommentOutcome, ResolveWord } from './commentProjection';
 import type { ReviewCommentState } from './reviewCommentState';
 import type { RowFix } from './rowFix';
 
-export type CommentRowAction = 'reviewApply' | 'applyAgain' | 'retry' | 'openChanges';
+export type CommentRowResultKind = 'fixReady' | 'notApplied' | 'answered' | 'applied' | 'failed';
 
 export type CommentRowResult = {
+  readonly kind: CommentRowResultKind;
   readonly state: ItemWorkState;
   readonly detail: string | null;
-  readonly action: CommentRowAction;
 };
 
 type Params = {
@@ -25,9 +25,15 @@ type Params = {
   readonly isPushing: boolean;
   readonly isNotApplied?: boolean;
   readonly isChangedByYou?: boolean;
+  readonly outcome?: ResolveCommentOutcome | null;
+  readonly isNote?: boolean;
 };
 
 const APPLIED_DETAIL = 'the next push sends it';
+
+const ANSWERED: CommentRowResult = { kind: 'answered', state: 'answered', detail: null };
+
+const APPLIED: CommentRowResult = { kind: 'applied', state: 'applied', detail: null };
 
 export const commentRowResultOf = ({
   state,
@@ -37,7 +43,15 @@ export const commentRowResultOf = ({
   isPushing,
   isNotApplied = false,
   isChangedByYou = false,
+  outcome = null,
+  isNote = false,
 }: Params): CommentRowResult | null => {
+  if (resolveWord === 'answered' && state !== 'outdated') {
+    return ANSWERED;
+  }
+  if (isNote && resolveWord === 'done' && outcome !== null) {
+    return outcome === 'answer' ? ANSWERED : APPLIED;
+  }
   if (fix === null) {
     return null;
   }
@@ -48,27 +62,27 @@ export const commentRowResultOf = ({
     (state === 'ready' || state === 'edited')
   ) {
     return {
+      kind: 'notApplied',
       state: 'fixReady',
       detail: isChangedByYou ? NOT_APPLIED_CHANGED_DETAIL : NOT_APPLIED_DETAIL,
-      action: 'applyAgain',
     };
   }
   if (fix.kind === 'failed') {
     return resolveWord === 'couldnt_fix'
-      ? { state: isStopped ? 'stopped' : 'failed', detail: fix.sentence, action: 'retry' }
+      ? { kind: 'failed', state: isStopped ? 'stopped' : 'failed', detail: fix.sentence }
       : null;
   }
   if (resolveWord === 'to_review' && (state === 'ready' || state === 'edited')) {
-    return { state: 'fixReady', detail: fixedInLine({ sha: fix.sha }), action: 'reviewApply' };
+    return { kind: 'fixReady', state: 'fixReady', detail: fixedInLine({ sha: fix.sha }) };
   }
-  if (resolveWord === 'ready' && state === 'accepted' && !isPushing) {
+  if (resolveWord === 'applied' && state === 'accepted' && !isPushing) {
     return {
+      kind: 'applied',
       state: 'appliedNotPushed',
       detail:
         fix.isInWorkingTree === true
           ? APPLIED_IN_TREE_DETAIL
           : `${fixedInLine({ sha: fix.sha })}, ${APPLIED_DETAIL}`,
-      action: 'openChanges',
     };
   }
   return null;

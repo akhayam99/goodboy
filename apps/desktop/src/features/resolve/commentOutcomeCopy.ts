@@ -10,7 +10,7 @@ export const OUTCOME_LABEL: Readonly<Record<CommentOutcomeKind, string>> = {
   'fix-proposed': RESOLVE_WORD_LABEL.to_review,
   fixed: RESOLVE_VOCAB.applied,
   question: RESOLVE_WORD_LABEL.question,
-  'no-change': RESOLVE_VOCAB.wontFix,
+  'no-change': RESOLVE_VOCAB.answered,
   failed: RESOLVE_WORD_LABEL.couldnt_fix,
 };
 

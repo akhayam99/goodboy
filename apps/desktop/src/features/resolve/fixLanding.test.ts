@@ -33,10 +33,10 @@ describe('a fix that waits because the branch moved', () => {
         isNotApplied: true,
       }),
     ).toEqual({
+      kind: 'notApplied',
       state: 'fixReady',
       detail:
         "I made this fix but couldn't apply it because the branch moved. Apply again tries it on the branch as it is now",
-      action: 'applyAgain',
     });
   });
 
@@ -65,7 +65,7 @@ describe('a fix that waits because the branch moved', () => {
         isStopped: false,
         isPushing: false,
       }),
-    ).toEqual({ state: 'fixReady', detail: 'Fixed in 90b1d57', action: 'reviewApply' });
+    ).toEqual({ kind: 'fixReady', state: 'fixReady', detail: 'Fixed in 90b1d57' });
   });
 });
 
@@ -79,7 +79,7 @@ describe('a fix applied to the owner working tree', () => {
     expect(
       commentRowResultOf({
         state: 'accepted',
-        resolveWord: 'ready',
+        resolveWord: 'applied',
         fix,
         isStopped: false,
         isPushing: false,

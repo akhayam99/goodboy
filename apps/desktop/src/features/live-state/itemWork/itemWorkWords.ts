@@ -17,6 +17,8 @@ export const ITEM_WORK_WORDS = {
     inRun: { word: 'In a run', node: 'running', hasClock: false },
     causeFound: { word: NAMES.causeFound, node: 'ready', hasClock: false },
     fixReady: { word: NAMES.fixReady, node: 'ready', hasClock: false },
+    answered: { word: 'Answered', node: 'ready', hasClock: false },
+    applied: { word: 'Applied', node: 'done', hasClock: false },
     question: { word: 'Question', node: 'question', hasClock: false },
     fixedNotPushed: { word: 'Fixed, not pushed', node: 'ready', hasClock: false },
     appliedNotPushed: { word: 'Applied, not pushed', node: 'ready', hasClock: false },

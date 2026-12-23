@@ -8,6 +8,7 @@ import { threadMountIdOf } from '../../../../../store/slices/review-source/threa
 import { requestReview } from '../../../../review/reviewRequest';
 import { commentRowResultOf, type CommentRowResult } from '../../../commentRowResultOf';
 import { draftRoutingOf } from '../../../draftRouting';
+import { commentOutcomeOfRow } from '../../../reviewCommentState';
 import { causeOfAttempt } from '../../../failureSentence';
 import { launchChoiceOf } from '../../../launchChoice';
 import { selectResolveCandidate } from '../../../selectResolveCandidate';
@@ -75,6 +76,8 @@ export const useCommentRow = ({ sessionId, entry }: Params): CommentRow => {
     isPushing: entry.row.thread.stage === 'publishing',
     isNotApplied: notApplied !== undefined,
     isChangedByYou: notApplied?.notAppliedWhy === 'changed',
+    outcome: commentOutcomeOfRow({ row: entry.row }),
+    isNote: entry.row.thread.originKind === 'diff_comment',
   });
   const fix = (): void =>
     void pending.run({

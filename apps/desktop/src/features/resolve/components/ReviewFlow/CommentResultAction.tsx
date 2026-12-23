@@ -4,7 +4,7 @@ import { useAppStore } from '../../../../store';
 import type { AppStore } from '../../../../store/store';
 import type { FixRunActionTarget } from '../../../actions/types';
 import { ITEM_WORK_WORDS } from '../../../live-state/itemWork/itemWorkWords';
-import type { CommentRowAction } from '../../commentRowResultOf';
+import type { CommentRowResultKind } from '../../commentRowResultOf';
 import type { CommentRow } from './useCommentRow';
 import { RowFixDiffLink } from './RowFixDiffLink';
 import { ThreadOverflowMenu } from './ThreadOverflowMenu';
@@ -13,7 +13,7 @@ import type { ReviewEntry } from './useReviewEntries';
 type Props = {
   readonly sessionId: SessionId;
   readonly entry: ReviewEntry;
-  readonly action: CommentRowAction;
+  readonly action: CommentRowResultKind;
   readonly row: CommentRow;
   readonly isReviewOpen: boolean;
   readonly onToggleReview: () => void;
@@ -60,7 +60,7 @@ export const CommentResultAction = ({
   onToggleReview,
 }: Props) => {
   const openDrawer = useAppStore((s) => s.openDrawer);
-  if (action === 'reviewApply') {
+  if (action === 'fixReady') {
     return (
       <>
         <Button variant="ghost" size="sm" aria-expanded={isReviewOpen} onClick={onToggleReview}>
@@ -78,7 +78,7 @@ export const CommentResultAction = ({
       </>
     );
   }
-  if (action === 'applyAgain') {
+  if (action === 'notApplied') {
     return (
       <>
         <Button variant="ghost" size="sm" aria-expanded={isReviewOpen} onClick={onToggleReview}>
@@ -96,7 +96,7 @@ export const CommentResultAction = ({
       </>
     );
   }
-  if (action === 'retry') {
+  if (action === 'failed') {
     return (
       <>
         <Button variant="secondary" size="sm" isBusy={row.isStarting} onClick={row.retry}>

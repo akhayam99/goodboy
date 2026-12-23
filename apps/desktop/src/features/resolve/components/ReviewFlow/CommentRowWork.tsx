@@ -28,7 +28,7 @@ export const CommentRowWork = ({ sessionId, entry, work, result, row, onStopWork
   if (result === null) {
     return row.isStarting ? <ItemWorkLine state="starting" detail={STARTING_DETAIL} /> : null;
   }
-  const isReviewShown = isReviewOpen && result.action === 'reviewApply' && !row.isStarting;
+  const isReviewShown = isReviewOpen && result.kind === 'fixReady' && !row.isStarting;
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <ItemWorkLine
@@ -38,7 +38,7 @@ export const CommentRowWork = ({ sessionId, entry, work, result, row, onStopWork
           <CommentResultAction
             sessionId={sessionId}
             entry={entry}
-            action={result.action}
+            action={result.kind}
             row={row}
             isReviewOpen={isReviewShown}
             onToggleReview={() => setIsReviewOpen((isOpen) => !isOpen)}
