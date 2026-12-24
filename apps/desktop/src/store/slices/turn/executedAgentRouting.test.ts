@@ -1,6 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { IsoDateTime, ProviderRunId, TelemetryRecord } from '@goodboy/types';
+import {
+  brandId,
+  type IsoDateTime,
+  type ProviderRunId,
+  type TelemetryRecord,
+} from '@goodboy/types';
 import { executedAgentRouting } from './executedAgentRouting';
 
 const record = (over: Partial<TelemetryRecord>): TelemetryRecord =>
@@ -18,7 +23,21 @@ const record = (over: Partial<TelemetryRecord>): TelemetryRecord =>
     ...over,
   }) as TelemetryRecord;
 
+const FIRST = brandId<ProviderRunId>({ value: 'run-1' });
+const SECOND = brandId<ProviderRunId>({ value: 'run-2' });
+
 describe('executedAgentRouting', () => {
+  it('reads the current run when the history has not caught up with it', () => {
+    expect(
+      executedAgentRouting({
+        agentRunId: SECOND,
+        runHistory: [FIRST],
+        records: [record({}), record({ runId: SECOND, provider: 'codex', model: 'gpt-5.1-codex' })],
+        liveRouting: {},
+      })?.provider,
+    ).toBe('codex');
+  });
+
   it('answers null for an agent that never ran', () => {
     expect(
       executedAgentRouting({

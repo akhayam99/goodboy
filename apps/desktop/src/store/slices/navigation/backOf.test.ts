@@ -458,6 +458,27 @@ describe('the word is the page the click lands on', () => {
     store.getState().forward();
     expect(placeOf({ store })).toEqual(BUILDER_PAGE);
   });
+
+  it('keeps the page you leave when every page of a full history is one branch', () => {
+    const store = windowStore();
+    const tabs = ['files', 'work'] as const;
+    Array.from({ length: HISTORY_LIMIT + 2 }, (_, index) =>
+      store.getState().navigate({
+        to: branchPlace({
+          sessionId: LEDGER,
+          mountPath: WORKTREE,
+          tab: tabs[index % 2] ?? 'files',
+        }),
+      }),
+    );
+    const left = placeOf({ store });
+    store.getState().backInSession({ sessionId: LEDGER });
+
+    expect(placeOf({ store })).toEqual(OVERVIEW);
+    expect(store.getState().navigation[WS]?.entries).toHaveLength(HISTORY_LIMIT);
+    store.getState().forward();
+    expect(store.getState().navigation[WS]?.entries.at(-1)?.place).toEqual(left);
+  });
 });
 
 describe('a split reads the pages of each session apart', () => {
