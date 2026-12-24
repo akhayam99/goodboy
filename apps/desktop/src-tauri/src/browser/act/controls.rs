@@ -261,7 +261,7 @@ mod tests {
                 origin: ORIGIN,
                 lang: "",
             });
-            assert_eq!(row.value, None, "{}", found.name);
+            assert_eq!(row.value, None);
             assert!(row.is_disabled);
         }
     }
