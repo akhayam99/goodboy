@@ -3,6 +3,7 @@ import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { SliceDeps } from '../../slice-types';
 import { browserLendWrites } from './browserLendWrites';
 import { lentOf } from './lentOf';
+import { settleStart } from './settleStart';
 import type { BrowserLend, LoadLendsParams, TabLend } from './types';
 
 type MergeParams = {
@@ -52,6 +53,7 @@ export const loadLends = ({ set, get }: SliceDeps) => {
         }
         return { browserLends: { ...state.browserLends, [sessionId]: merged } };
       });
+      void settleStart({ set, get })({ sessionId });
     } catch (error) {
       if (!claimed.isCurrent()) {
         return;

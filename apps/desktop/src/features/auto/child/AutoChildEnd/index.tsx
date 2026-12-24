@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { browserAskOf } from '@goodboy/core/auto';
 import { Button } from '@goodboy/ui';
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, AgentId, SessionId } from '@goodboy/types';
@@ -9,12 +10,14 @@ import { TailLine } from '../../../live-state/TailLine';
 import { autoChildLive } from '../../../live-state/adapters/autoChildLive';
 import type { TailActionId, TailFacts } from '../../../live-state/tailFacts';
 import { DelegationResult } from '../../chat/DelegationResult';
+import { useBrowserStart } from '../../chat/useBrowserStart';
 import { useChecksRerun } from '../../chat/useChecksRerun';
 import { useDelegationDecision } from '../../chat/useDelegationDecision';
 import type { DelegationDecision } from '../../delegationDecisionPort';
 import type { DelegationCardModel } from '../../chat/delegationCardOf';
 import { autoSettledStateOf } from '../../autoSettledStateOf';
 import { isAgentStopDeliberate } from '../../isAgentStopDeliberate';
+import { browserAskFactsOf } from './browserAskFactsOf';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -53,18 +56,33 @@ export const AutoChildEnd = ({
   const events = useTranscript(agent.id);
   const hasClosingReply = useMemo(() => lastReplyOf({ events }) !== null, [events]);
   const decision = useDelegationDecision();
+  const browserAsk = useMemo(
+    () =>
+      delegation.state === 'awaiting_confirm'
+        ? browserAskOf({ request: delegation.request })
+        : null,
+    [delegation.state, delegation.request],
+  );
+  const browserStart = useBrowserStart({
+    sessionId,
+    delegationId: delegation.id,
+    ask: browserAsk,
+  });
   if (turn?.kind === 'running' || turn?.kind === 'starting') {
     return null;
   }
-  const live = autoChildLive({
-    delegation,
-    isReplaced,
-    isLeadActive,
-    turn,
-    agent,
-    lastTool: null,
-    project: null,
-  });
+  const live =
+    browserAsk === null
+      ? autoChildLive({
+          delegation,
+          isReplaced,
+          isLeadActive,
+          turn,
+          agent,
+          lastTool: null,
+          project: null,
+        })
+      : browserAskFactsOf({ ask: browserAsk, model: browserStart });
   const handledState =
     delegation.outcome === null
       ? null
@@ -91,8 +109,10 @@ export const AutoChildEnd = ({
   };
   const handlers: Partial<Record<TailActionId, () => void>> = {
     stopAgent: () => void cancelCurrentTurn(sessionId, agent.id, 'user'),
-    confirmDelegation: () => decide({ choice: 'confirm' }),
-    declineDelegation: () => decide({ choice: 'decline' }),
+    confirmDelegation:
+      browserAsk === null ? () => decide({ choice: 'confirm' }) : browserStart.start,
+    declineDelegation: () =>
+      browserAsk === null ? decide({ choice: 'decline' }) : void browserStart.decline(),
   };
 
   return (

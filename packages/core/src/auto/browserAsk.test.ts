@@ -105,11 +105,14 @@ describe('the address a tab opens at', () => {
 describe('the browser ask kept on a request', () => {
   it('reads what was stored and nothing else', () => {
     const browser = { url: 'https://acme.test/', site: 'https://acme.test' };
-    expect(browserAskOf({ request: { browser } })).toEqual({ ...browser, tabId: null });
-    expect(browserAskOf({ request: { browser: { ...browser, tabId: 'live-9' } } })).toEqual({
+    expect(browserAskOf({ request: { browser } })).toEqual({
       ...browser,
-      tabId: 'live-9',
+      tabId: null,
+      isRestarted: false,
     });
+    expect(
+      browserAskOf({ request: { browser: { ...browser, tabId: 'live-9', isRestarted: true } } }),
+    ).toEqual({ ...browser, tabId: 'live-9', isRestarted: true });
     expect(browserAskOf({ request: {} })).toBeNull();
     expect(browserAskOf({ request: { browser: 'https://acme.test' } })).toBeNull();
   });

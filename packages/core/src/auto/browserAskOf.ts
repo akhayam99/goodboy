@@ -5,7 +5,11 @@ type Params = {
   readonly request: Readonly<Record<string, unknown>>;
 };
 
-export type BrowserAsk = BrowserStart & Readonly<{ tabId: string | null }>;
+export type BrowserAsk = BrowserStart &
+  Readonly<{
+    tabId: string | null;
+    isRestarted: boolean;
+  }>;
 
 export const browserAskOf = ({ request }: Params): BrowserAsk | null => {
   const stored = request['browser'];
@@ -16,5 +20,10 @@ export const browserAskOf = ({ request }: Params): BrowserAsk | null => {
   if (typeof url !== 'string' || typeof site !== 'string') {
     return null;
   }
-  return { url, site, tabId: typeof tabId === 'string' ? tabId : null };
+  return {
+    url,
+    site,
+    tabId: typeof tabId === 'string' ? tabId : null,
+    isRestarted: stored['isRestarted'] === true,
+  };
 };

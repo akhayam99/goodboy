@@ -94,6 +94,36 @@ export type LendTabParams = {
   readonly sessionId: SessionId;
 };
 
+export type LendSiteParams = LendTabParams & {
+  readonly site?: string;
+};
+
+export type BrowserStart = {
+  readonly delegationId: string;
+  readonly url: string;
+  readonly site: string;
+  readonly step: 'opening' | 'waiting' | 'starting' | 'failed';
+  readonly tabId: string | null;
+  readonly generation: number | null;
+  readonly error: string | null;
+};
+
+export type StartWorkParams = {
+  readonly sessionId: SessionId;
+  readonly delegationId: string;
+  readonly url: string;
+  readonly site: string;
+};
+
+export type CancelStartParams = {
+  readonly sessionId: SessionId;
+  readonly delegationId: string;
+};
+
+export type BrowserWorkParams = {
+  readonly sessionId: SessionId;
+};
+
 export type AnswerAskParams = LendTabParams & {
   readonly askId: string;
   readonly isAllowed: boolean;

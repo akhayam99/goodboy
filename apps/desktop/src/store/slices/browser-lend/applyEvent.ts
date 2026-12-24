@@ -1,11 +1,16 @@
 import type { SliceDeps } from '../../slice-types';
 import { browserLendWrites } from './browserLendWrites';
 import { lentOf } from './lentOf';
+import { settleStart } from './settleStart';
 import type { ApplyLendEventParams, BrowserLend } from './types';
 import { withLend, withoutLend } from './withLend';
 
-export const applyEvent = ({ set }: SliceDeps) => {
+export const applyEvent = ({ set, get }: SliceDeps) => {
   return ({ event }: ApplyLendEventParams): void => {
+    const known = get().browserLends[event.sessionId]?.[event.tabId];
+    if (known !== undefined && event.generation < known.generation) {
+      return;
+    }
     browserLendWrites.hear({ tabId: event.tabId });
     const isConfirmingTakeBack =
       event.endReason === 'taken' && browserLendWrites.isTakingBack({ tabId: event.tabId });
@@ -51,5 +56,6 @@ export const applyEvent = ({ set }: SliceDeps) => {
       };
       return { browserLends: withLend({ lends: state.browserLends, lend: ended }) };
     });
+    void settleStart({ set, get })({ sessionId: event.sessionId });
   };
 };

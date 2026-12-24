@@ -190,11 +190,12 @@ export const startAutoRuntime = async ({
     return holder.runtime;
   };
   registerDelegationDecisionPort({
-    port: ({ delegationId, decision, hint }) =>
+    port: ({ delegationId, decision, hint, tabId }) =>
       runtimeOf().confirm({
         delegationId: brandId<AutoDelegationId>({ value: delegationId }),
         decision,
         ...(hint === undefined ? {} : { hint }),
+        ...(tabId === undefined ? {} : { tabId }),
       }),
   });
   registerAskAnswerPort({ port: createAskAnswerer({ runtimeOf }) });

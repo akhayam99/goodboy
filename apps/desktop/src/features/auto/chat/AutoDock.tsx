@@ -8,6 +8,7 @@ import { autoTreeWordOf } from '../autoTreeWordOf';
 import { dockPlanOf } from '../dockPlanOf';
 import { planDiscardAskOf } from '../planDiscardAskOf';
 import { askBarsOf } from './askBarOf';
+import { AutoBrowserStart } from './AutoBrowserStart';
 import { AutoDockBreaker } from './AutoDockBreaker';
 import { AutoDockAttachments } from './AutoDockAttachments';
 import { AutoDockAsk } from './AutoDockAsk';
@@ -102,7 +103,15 @@ export const AutoDock = ({
           discardAsk={planDiscardAskOf({ view, row: plan.row })}
         />
       )}
-      {!isNextShown ? null : (
+      {!isNextShown ? null : nextStep.action.browser !== null ? (
+        <AutoBrowserStart
+          key={nextStep.action.delegationId}
+          sessionId={sessionId}
+          action={nextStep.action}
+          ask={nextStep.action.browser}
+          isSecondary={isPlanApproveShown}
+        />
+      ) : (
         <AutoNextAction
           sessionId={sessionId}
           rootAgentId={view.tree.rootAgentId}

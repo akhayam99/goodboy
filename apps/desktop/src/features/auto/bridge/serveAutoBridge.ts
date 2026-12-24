@@ -95,6 +95,7 @@ const runCall = async ({ ports, turns, call }: CallParams): Promise<unknown> => 
         delegationId: call.delegationId,
         decision: call.decision,
         ...(call.hint === undefined ? {} : { hint: call.hint }),
+        ...(call.tabId === undefined ? {} : { tabId: call.tabId }),
       });
     case 'answerAsk':
       return ports.answerAsk({ askId: call.askId, answer: call.answer });

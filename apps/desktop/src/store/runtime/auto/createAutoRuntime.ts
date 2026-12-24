@@ -1,8 +1,9 @@
 import { isAutoGateBlock } from '@goodboy/core/auto';
-import { getAutoTree, listAutoTreesToRecover, type AutoTree } from '@goodboy/db';
+import { getAutoDelegation, getAutoTree, listAutoTreesToRecover, type AutoTree } from '@goodboy/db';
 import type { AutoDelegationId } from '@goodboy/types';
 import { createKeyedQueue } from '../../../shared/utils/keyedQueue';
 import { advancePhase } from './advancePhase';
+import { retireBrowserAsks } from './browser/retireBrowserAsks';
 import { confirmDelegation, type ConfirmDelegationOutcome } from './confirmDelegation';
 import { createOwnTurns } from './createOwnTurns';
 import { deliverNext, type DeliverOutcome } from './deliver';
@@ -47,6 +48,7 @@ type ConfirmRuntimeParams = Readonly<{
   delegationId: AutoDelegationId;
   decision: 'confirm' | 'decline';
   hint?: string;
+  tabId?: string;
 }>;
 
 type SendNowRuntimeParams = Readonly<{
@@ -174,13 +176,19 @@ export const createAutoRuntime = ({
       }
       return outcome;
     },
-    confirm: async ({ delegationId, decision, hint }) => {
+    confirm: async ({ delegationId, decision, hint, tabId }) => {
       const outcome = await confirmDelegation({
         ctx,
         delegationId,
         decision,
         ...(hint === undefined ? {} : { hint }),
+        ...(tabId === undefined ? {} : { tabId }),
       });
+      const started =
+        outcome === 'confirmed' ? await getAutoDelegation({ db: ctx.db, delegationId }) : null;
+      if (started !== null) {
+        track(drive(started.treeId));
+      }
       return outcome;
     },
     rerunChecks: (delegationId) => rerunChecks({ ctx, delegationId }),
@@ -188,6 +196,9 @@ export const createAutoRuntime = ({
     say: async (params) => {
       const outcome = await submitUserMessage({ ctx, ...params });
       if (outcome.kind === 'queued' && outcome.isHeld !== true) {
+        if (params.origin === undefined || params.origin === 'operator') {
+          await retireBrowserAsks({ ctx, treeId: params.treeId });
+        }
         await retryBlockedTree({ ctx, treeId: params.treeId });
         await drive(params.treeId);
       }

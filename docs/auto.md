@@ -294,6 +294,25 @@ it did, what was refused and what is not done. Any other agent of the Lead that 
 ends with `needs="browser"` and the address. An agent with no Lead is told that browser work
 goes to the Lead (`buildLendGuard`).
 
+A Scout with `browser` waits for your click at every level. The card holds one button and
+Decline (`AutoBrowserStart`), and the Scout's own page offers the same button.
+
+1. The button opens the site beside the chat, or uses the tab of that site when one is open,
+   without a reload (`openSiteTab`). It lends the tab for that site (`startBrowserWork`).
+2. The Scout starts by itself when the page is ready (`isReady`, `settleStart`). While you are
+   signed out no turn runs, nothing times out and the card says it waits for you.
+3. A page that does not open, or a start that fails, keeps the card with Retry. When the tab
+   closes or you take it back, the first card is back.
+4. Decline and a new message to the Lead both close the card, and the Lead reads why. The phone
+   cannot start this step.
+5. A restart during the work brings the card back with "Goodboy restarted"
+   (`askBrowserAgain`). The click starts the same agent again as a new attempt.
+6. The lend stays for that Scout and its continues, so a follow-up needs no click while the
+   tab is lent. It ends when the Lead finishes or stops (`followBrowserWork`).
+
+A confirm without a tab is refused by the runtime (`confirmDelegation`), so no other
+surface can start this step.
+
 ## Under the hood
 
 `runGraphOf` (`features/auto/graph/`) turns one `AutoTreeView` and the agents of

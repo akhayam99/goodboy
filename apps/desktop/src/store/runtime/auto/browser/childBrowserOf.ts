@@ -73,5 +73,5 @@ export const childBrowserOf = async ({
     earlier === null
       ? null
       : ctx.ports.readLentTab({ sessionId: tree.sessionId, site: start.site });
-  return { kind: 'ready', ask: { ...start, tabId } };
+  return { kind: 'ready', ask: { ...start, tabId, isRestarted: false } };
 };

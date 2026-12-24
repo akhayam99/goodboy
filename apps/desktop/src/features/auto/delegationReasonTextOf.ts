@@ -5,6 +5,8 @@ const REASON_TEXT: ReadonlyMap<string, string> = new Map([
   ['no_activity', `No output for ${AUTO_CHILD_IDLE_MINUTES} minutes. Its work is kept.`],
   ['stopped', 'It was stopped.'],
   ['declined', 'You declined this step.'],
+  ['new_message', 'You wrote to the Lead before starting it.'],
+  ['not_restarted', 'It stopped when Goodboy restarted.'],
   ['process_error', 'The agent ended with an error.'],
   ['app_error', 'The app hit an internal error and stopped it.'],
   ['model_not_available', "Its model isn't available on this account."],

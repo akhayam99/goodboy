@@ -76,6 +76,7 @@ export { LEND_BROWSER_VERBS, isLendActingRole, isLendReadingRole } from './lendR
 export { browserActLineOf } from './browserActLineOf';
 export { browserAskOf, type BrowserAsk } from './browserAskOf';
 export { browserStartOf } from './browserStartOf';
+export { NOT_RESTARTED_REASON, RETIRED_REASON } from './declineReasons';
 export { isAdmissionPlanGateOn } from './isAdmissionPlanGateOn';
 export { startWaitOf, type StartWait } from './startWaitOf';
 export {

@@ -1,3 +1,4 @@
+import { browserAskOf } from '@goodboy/core/auto';
 import {
   AUTO_OWNER_GUARD_SQL,
   autoOwnerGuardParams,
@@ -12,6 +13,9 @@ import { brandId } from '@goodboy/types';
 import { readPlanApprovalGuards } from './admission/readPlanApprovalGuards';
 import { writerInputRefsOf } from './admission/writerInputRefsOf';
 import { attemptEnvelope } from './attemptEnvelope';
+import { declineReasonOf } from './browser/declineReasonOf';
+import { nextAttemptStatementsOf } from './browser/nextAttemptStatementsOf';
+import { startedRequestOf } from './browser/startedRequestOf';
 import type { AgentVerbContext } from './verbContext';
 
 export type ConfirmDelegationParams = Readonly<{
@@ -19,6 +23,8 @@ export type ConfirmDelegationParams = Readonly<{
   delegationId: AutoDelegationId;
   decision: 'confirm' | 'decline';
   hint?: string;
+  tabId?: string;
+  isRetired?: boolean;
 }>;
 
 export type ConfirmDelegationOutcome = 'confirmed' | 'declined' | 'lost' | 'refused';
@@ -32,6 +38,8 @@ export const confirmDelegation = async ({
   delegationId,
   decision,
   hint,
+  tabId,
+  isRetired = false,
 }: ConfirmDelegationParams): Promise<ConfirmDelegationOutcome> => {
   const delegation = await getAutoDelegation({ db: ctx.db, delegationId });
   if (delegation === null || delegation.state !== 'awaiting_confirm') {
@@ -51,7 +59,14 @@ export const confirmDelegation = async ({
   };
   if (decision === 'confirm') {
     const userHint = hint?.trim() ?? '';
-    const request = delegation.request;
+    const ask = browserAskOf({ request: delegation.request });
+    if (ask !== null && tabId === undefined) {
+      return 'refused';
+    }
+    const request =
+      ask === null || tabId === undefined
+        ? delegation.request
+        : startedRequestOf({ request: delegation.request, ask, tabId });
     const task = typeof request['task'] === 'string' ? request['task'] : '';
     const kickoff = typeof request['kickoff'] === 'string' ? request['kickoff'] : '';
     const hintNote = `\n\nUSER HINT\n${userHint}`;
@@ -70,24 +85,31 @@ export const confirmDelegation = async ({
       statements: [
         guard,
         ...planGuards,
-        ...(userHint === ''
+        ...(userHint === '' && ask === null
           ? []
           : [
               {
                 sql: `UPDATE auto_delegations SET request_json = ?
                 WHERE id = ? AND generation = ? AND state = 'awaiting_confirm'`,
                 params: [
-                  JSON.stringify({
-                    ...request,
-                    hint: userHint,
-                    task: task + hintNote,
-                    kickoff: kickoff + hintNote,
-                  }),
+                  JSON.stringify(
+                    userHint === ''
+                      ? request
+                      : {
+                          ...request,
+                          hint: userHint,
+                          task: task + hintNote,
+                          kickoff: kickoff + hintNote,
+                        },
+                  ),
                   delegationId,
                   delegation.generation,
                 ],
               },
             ]),
+        ...(ask?.isRestarted === true
+          ? await nextAttemptStatementsOf({ ctx, delegation, nowMs })
+          : []),
         {
           sql: `UPDATE auto_delegations
             SET request_json = json_set(request_json, '$.isStartConfirmed', json('true'))
@@ -113,6 +135,7 @@ export const confirmDelegation = async ({
     return outcome.status === 'committed' ? 'confirmed' : 'lost';
   }
   const artifactId = delegation.reviseOf;
+  const reason = declineReasonOf({ request: delegation.request, isRetired });
   const declined = {
     ...attemptEnvelope({
       delegation,
@@ -124,7 +147,7 @@ export const confirmDelegation = async ({
       costUsd: null,
       turns: 0,
     }),
-    reason: 'declined',
+    reason,
   };
   const outcome = await ctx.db.transaction({
     statements: [
@@ -140,7 +163,7 @@ export const confirmDelegation = async ({
         delegationId,
         generation: delegation.generation,
         outcome: 'stopped',
-        reason: 'declined',
+        reason,
         result: declined,
         nowMs,
         abortCode: ABORT_STATE,
@@ -149,7 +172,7 @@ export const confirmDelegation = async ({
         treeId: delegation.treeId,
         ownerKind: 'attempt',
         ownerId: delegation.firstAttemptId,
-        reason: 'declined',
+        reason,
         nowMs,
       }),
       ...(artifactId === null

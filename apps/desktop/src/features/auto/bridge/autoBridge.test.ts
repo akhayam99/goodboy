@@ -300,6 +300,23 @@ describe('Auto in a window without the runtime', () => {
     });
   });
 
+  it('forwards the tab a browser step starts on', async () => {
+    const main = mainPorts();
+    const client = await windows({ bus: memoryBus(), ports: main.ports });
+
+    await client.ports.decision({
+      delegationId: 'delegation-a',
+      decision: 'confirm',
+      tabId: 'live-7',
+    });
+
+    expect(main.decision).toHaveBeenCalledWith({
+      delegationId: 'delegation-a',
+      decision: 'confirm',
+      tabId: 'live-7',
+    });
+  });
+
   it('forwards a decline, a retry and a put back with their ids', async () => {
     const main = mainPorts();
     const client = await windows({ bus: memoryBus(), ports: main.ports });
