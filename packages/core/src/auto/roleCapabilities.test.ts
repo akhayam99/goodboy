@@ -293,7 +293,7 @@ const bridgeVerbs = (): ReadonlyArray<BridgeVerb> => {
 
 const READ_ROLES = ['scout', 'reviewer', 'scribe', 'git'] as const;
 
-const BROWSER_VERBS = ['tabs', 'page', 'console'] as const;
+const BROWSER_VERBS = ['tabs', 'page', 'console', 'controls'] as const;
 
 const BINS = ['"$GOODBOY_BIN"', '$GOODBOY_BIN'] as const;
 
@@ -397,7 +397,7 @@ describe('the lent browser tab through the flags', () => {
       const granted = allowed.filter((grant) => grant.includes('query browser'));
       expect(granted.length).toBeGreaterThan(0);
       for (const grant of granted) {
-        expect(grant).toMatch(/query browser (tabs|page|console|--help)/);
+        expect(grant).toMatch(/query browser (tabs|page|console|controls|--help)/);
       }
     }
   });

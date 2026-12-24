@@ -169,6 +169,14 @@ const BROWSER_QUERY_DENIES: ReadonlyArray<string> = withBash({
   commands: [...BROWSER_QUERY_COMMANDS, ...QUERY_BINS.map((bin) => `${bin} query browser:*`)],
 });
 
+const BROWSER_ACT_VERBS = ['click', 'type', 'choose', 'enter', 'scroll', 'wait'] as const;
+
+const BROWSER_ACT_DENIES: ReadonlyArray<string> = withBash({
+  commands: QUERY_BINS.flatMap((bin) =>
+    BROWSER_ACT_VERBS.map((verb) => `${bin} query browser ${verb}:*`),
+  ),
+});
+
 const QUERY_WRITE_DENIES: ReadonlyArray<string> = withBash({
   commands: queryCommandsOf({ verbs: QUERY_WRITE_VERBS }),
 });
@@ -313,7 +321,7 @@ export const roleToolFlagsOf = ({ role, mountRoots = [] }: RoleParams): RoleTool
       grants: [
         ...RAW_PUSH_DENIES,
         ...HOST_SHELL_DENIES,
-        ...(isLendReader ? [] : BROWSER_QUERY_DENIES),
+        ...(isLendReader ? BROWSER_ACT_DENIES : BROWSER_QUERY_DENIES),
         ...(isGrantOnly && !isHistory ? COMMIT_DENIES : []),
         ...(isGrantOnly ? [...READ_ONLY_DENIES, ...QUERY_WRITE_DENIES] : []),
         ...(isHistory ? INTERACTIVE_DENIES : []),

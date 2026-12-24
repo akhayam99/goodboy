@@ -167,17 +167,17 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
         }
         Refusal::Unreadable => "the tab did not answer. Try again in a moment.",
         Refusal::SignIn => {
-            "this is a sign in page. Goodboy does not act here. The user signs in, then you continue."
+            "this is a sign in page, and nothing acts on it. The user signs in, then you continue."
         }
         Refusal::Gone => "that control is gone. Run controls again.",
         Refusal::Never(Never::Secret) => {
-            "Goodboy never touches a password, card or one time code field."
+            "a password, card or one time code field is never touched."
         }
-        Refusal::Never(Never::FileInput) => "Goodboy never touches a file input.",
+        Refusal::Never(Never::FileInput) => "a file input is never touched.",
         Refusal::Never(Never::LeavesOrigin) => {
-            "Goodboy never follows a link or sends a form to another site, opens a new tab or downloads."
+            "a link or a form to another site, a new tab and a download are never followed."
         }
-        Refusal::Never(Never::Passkey) => "Goodboy never answers a passkey request.",
+        Refusal::Never(Never::Passkey) => "a passkey request is never answered.",
         Refusal::Never(Never::Disabled) => "that control is disabled.",
         Refusal::Never(Never::Covered) => "that control is covered by something else. Scroll or close what covers it.",
         Refusal::Text(TextRefusal::TooLong) => {
