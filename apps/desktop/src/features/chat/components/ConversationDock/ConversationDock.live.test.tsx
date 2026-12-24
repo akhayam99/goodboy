@@ -89,14 +89,15 @@ describe('DockLiveLine', () => {
     screen.getByRole('button', { name: 'Stop' });
   });
 
-  it('draws nothing when the chat owns the status and the head holds Stop', () => {
-    const { container } = renderLine({ stop: stopOf({ sentence: '', isButtonInHead: true }) });
+  it('holds Stop alone when the chat owns the status', () => {
+    renderLine({ stop: stopOf({ sentence: '' }) });
 
-    expect(container.firstChild).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    screen.getByRole('button', { name: 'Stop' });
   });
 
-  it('keeps the strip while Esc is armed, so the hint shows', () => {
-    renderLine({ stop: stopOf({ sentence: '', isButtonInHead: true }), isStopArmed: true });
+  it('shows the Esc hint beside Stop when the chat owns the status', () => {
+    renderLine({ stop: stopOf({ sentence: '' }), isStopArmed: true });
 
     screen.getByText('Esc again to stop');
   });

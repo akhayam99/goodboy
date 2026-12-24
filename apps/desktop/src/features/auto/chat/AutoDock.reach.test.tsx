@@ -58,7 +58,9 @@ describe('the Auto dock Stop outside working', () => {
     const view = aView({ phase: 'waiting', delegations: RUNNING, spentUsd: 10, capUsd: 10 });
     renderDock({ view });
 
-    screen.getByText(/^At the \$10\.00 limit\. No new agent starts\./);
+    expect(document.querySelector('[data-lead-budget="limit"]')?.textContent).toMatch(
+      /^Paused at the \$10\.00 limit\. No new agent starts\. The agent still running finishes its work/,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Stop run' }));
 
     await waitFor(() => expect(stop).toHaveBeenCalledWith({ treeId: view.tree.id }));

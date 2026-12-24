@@ -18,9 +18,6 @@ export const DockLiveLine = ({ live, stop, isStopArmed }: Props) => {
   const isStopIdle = stop.phase === 'idle';
   const sentence = dockLiveSentenceOf({ live, stop });
   const actions = stop.extras ?? [];
-  if (sentence === '' && actions.length === 0 && stop.isButtonInHead === true && !isStopArmed) {
-    return null;
-  }
   return (
     <div
       data-dock-row=""
@@ -81,7 +78,7 @@ export const DockLiveLine = ({ live, stop, isStopArmed }: Props) => {
             ))}
           </div>
         )}
-        {stop.isButtonInHead === true ? null : <DockStopButton stop={stop} />}
+        <DockStopButton stop={stop} />
       </div>
     </div>
   );

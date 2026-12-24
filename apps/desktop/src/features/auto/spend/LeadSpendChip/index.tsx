@@ -2,14 +2,15 @@ import { Fragment } from 'react';
 import { AnchoredPopover, Button, cn, tintClasses, useDropdown } from '@goodboy/ui';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
 import type { AutoTreeId, Session } from '@goodboy/types';
-import { useAppStore } from '../../../../../store';
-import { autoLimitOpenEvent } from '../../../../auto/chat/autoLimitOpenEvent';
-import { leadBudgetStepsOf } from '../../../../auto/chat/leadBudgetStepsOf';
-import { LeadBudgetRaiseForm } from '../../../../auto/chat/LeadBudgetRaiseForm';
-import { LeadLimitForm } from '../../../../auto/chat/LeadLimitForm';
-import { leadLimitFiguresOf } from '../../../../auto/chat/leadLimitFiguresOf';
-import { spentOfLimitTextOf } from '../../../../auto/chat/spentOfLimitTextOf';
-import type { LeadSpendFigures } from '../../../glance/leadSpendRowsOf';
+import { useAppStore } from '../../../../store';
+import { autoLimitOpenEvent } from '../../chat/autoLimitOpenEvent';
+import { leadBudgetStepsOf } from '../../chat/leadBudgetStepsOf';
+import { LeadBudgetRaiseForm } from '../../chat/LeadBudgetRaiseForm';
+import { LeadLimitForm } from '../../chat/LeadLimitForm';
+import { leadLimitFiguresOf } from '../../chat/leadLimitFiguresOf';
+import { spentOfLimitTextOf } from '../../chat/spentOfLimitTextOf';
+import { leadSpendToneOf } from '../leadSpendToneOf';
+import type { LeadSpendFigures } from '../../../session/glance/leadSpendRowsOf';
 
 type Props = {
   readonly session: Session;
@@ -32,6 +33,7 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
         .turnsUsed ?? 0,
   );
   const chipText = spentOfLimitTextOf({ facts });
+  const tone = leadSpendToneOf({ facts });
 
   return (
     <AnchoredPopover
@@ -48,9 +50,17 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
           aria-expanded={dropdown.open}
           aria-label={`Spent ${chipText}`}
           onClick={dropdown.toggle}
-          className={cn(dropdown.open && 'border-border bg-selected')}
+          data-spend-tone={tone ?? undefined}
+          className={cn('min-w-0', dropdown.open && 'border-border bg-selected')}
         >
-          <span className="tabular-nums text-meta text-foreground">{chipText}</span>
+          <span
+            className={cn(
+              'min-w-0 truncate tabular-nums text-meta',
+              tone === null ? 'text-foreground' : tintClasses(tone).text,
+            )}
+          >
+            {chipText}
+          </span>
         </Button>
       }
     >

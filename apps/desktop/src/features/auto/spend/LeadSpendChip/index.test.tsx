@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../../../shared/lib/db', async () =>
-  (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,9 +20,9 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
-} from '../../../../../store/storyHarness';
-import { autoLimitOpenEvent } from '../../../../auto/chat/autoLimitOpenEvent';
-import type { LeadSpendFigures } from '../../../glance/leadSpendRowsOf';
+} from '../../../../store/storyHarness';
+import { autoLimitOpenEvent } from '../../chat/autoLimitOpenEvent';
+import type { LeadSpendFigures } from '../../../session/glance/leadSpendRowsOf';
 import { LeadSpendChip } from '.';
 
 const TREE_ID = brandId<AutoTreeId>({ value: 'tree-1' });
@@ -67,7 +67,7 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-describe('the spend chip of the Lead head', () => {
+describe('the spend chip of a run', () => {
   it('says what is spent of the limit on the chip, never a request', () => {
     render(<LeadSpendChip session={SESSION} treeId={TREE_ID} facts={FACTS} figures={FIGURES} />);
 
@@ -97,7 +97,7 @@ describe('the spend chip of the Lead head', () => {
     ).toEqual(['Lead$0.60 · 70%', 'Implementer$0.20', '2 more$0.05']);
   });
 
-  it('holds the raise control of the low budget card and the one Change limit form', () => {
+  it('holds every raise step and the one Change limit form', () => {
     const popover = show();
 
     within(popover).getByRole('button', { name: 'Raise budget by $5.00' });
@@ -120,6 +120,25 @@ describe('the spend chip of the Lead head', () => {
     const popover = screen.getByRole('dialog', { name: 'Spend' });
     within(popover).getByRole('form', { name: 'Change limit' });
     expect(within(popover).queryByRole('button', { name: /Raise budget/ })).toBeNull();
+  });
+
+  it.each([
+    { left: 3.75, tone: null },
+    { left: 0.5, tone: 'warning' },
+    { left: 0, tone: 'danger' },
+  ])('marks the chip $tone with $left left of $5', ({ left, tone }) => {
+    render(
+      <LeadSpendChip
+        session={SESSION}
+        treeId={TREE_ID}
+        facts={{ ...FACTS, remainingUsd: left }}
+        figures={FIGURES}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: /^Spent / }).getAttribute('data-spend-tone')).toBe(
+      tone,
+    );
   });
 
   it('opens from the limit event that the dock and the queue send', () => {

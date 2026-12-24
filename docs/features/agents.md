@@ -136,11 +136,11 @@ Each turn ends with a quiet footer with its time. The footer shows the provider 
 
 #### The head
 
-An agent page starts with a back button that names the page it opens, such as **Lead** or **Branch**. The title comes next, on one line, with the same number as the agent's card. Hover it to read a long one whole. One quiet line under it says the state, how long the turn has run, the model on its provider and the branch. In a narrow pane the branch goes first, then the time, then the provider. The menu holds **Show in graph** and **Show in Lead chat**. A Lead has the same head, with **Chat** and **Agents**, the spend chip and a menu with the reply length at the right.
+An agent page starts with a back button that names the page it opens, such as **Lead** or **Branch**. The title comes next, on one line, with the same number as the agent's card. Hover it to read a long one whole. One quiet line under it says the state, how long the turn has run, the model on its provider and the branch. In a narrow pane the branch goes first, then the time, then the provider. The menu holds **Show in graph** and **Show in Lead chat**. A Lead has the same head, with **Chat** and **Agents** and a menu with the reply length at the right.
 
-Until the runs are read, the state, the view switch and the spend slot are empty boxes of their own size. Nothing moves when they land. A Lead with no run shows the limit setting in place of the chip.
+Until the runs are read, the state, the view switch and the cost are empty boxes. An amount you see is always one that was read.
 
-The Lead's spend chip shows what the Lead has spent of its limit, such as "$98.84 of $100.00", and only goes up. It opens the amount left and the amount reserved, this request, the Lead with its share and the costliest agents, with the same raise control as the low budget card. The same popover holds the Change limit field, and the chat box has no limit chip.
+The cost sits in the message box, right of the level. It shows what the Lead has spent of its limit, such as "$98.84 of $100.00", and only goes up. Click it for the amount left and reserved, this request, the costliest agents, the raise steps and the Change limit field. An agent of the Lead shows the same chip. An agent you started yourself shows its own cost and opens the session limit.
 
 A Lead turns its conversation into notes: the goal, what was decided, what you said binds the work, open questions, and what failed and why. The notes update after every turn, the chat stays whole, and a line says "Notes updated" with **See notes**. **See notes** opens a **Notes** drawer where you can edit each heading and the open questions. Goodboy never overwrites an edit, and editing one heading leaves the others to update.
 
@@ -228,7 +228,7 @@ Hover an agent's role glyph to read its whole story. The card shows the task in 
 
 ### One dock
 
-Everything that needs you sits in one block joined to the box you type in. The header keeps the state word and the spend, and the dock says what's needed in a sentence.
+Everything that needs you sits in one block joined to the box you type in. The header keeps the state word, and the dock says what's needed in a sentence.
 
 #### Permissions and questions
 
@@ -243,7 +243,7 @@ Everything that needs you sits in one block joined to the box you type in. The h
 
 - A failed turn keeps **Retry** in the dock and **Failed here** in the chat. A failed child of a Lead shows **Retry** only when the run is at rest or stopped. **Failed here** opens its explanation in Tool calls, even after a later success.
 - A stopped agent reads **Stopped by you. What it wrote is kept.** with a filled **Continue**. A stopped subagent offers **Continue**, never **Retry**.
-- The Lead's limit, failure and project ask sit there too: **Raise to $20.00**, **Retry**, **Use payments-api**. A next step the Lead proposes waits there as well.
+- The Lead's limit, failure and project ask sit there too: **Raise to $15.00**, **Retry**, **Use payments-api**. A next step the Lead proposes waits there as well.
 - When a run ends with changes, the dock lists each branch it works on. A row reads **hl/reinstall-deps 2 files changed** or **hl/ledger-sync 10 commits**, and opens that branch's changes.
 - After three rows, **+2 more** shows the rest. A branch with nothing isn't listed, and the dock says nothing when nothing changed.
 - The dock has no button of its own. A branch with conflicts reads **2 conflicts** in a warning tone, and its row opens that branch's changes.
@@ -455,8 +455,8 @@ When the Lead needs a choice, it shows one **Next step** card, never a yes or no
 
 A Lead goes on while your settings allow it, and stops when one of these happens:
 
-- Its limit: "The run reached its limit." with **Raise limit**.
-- Its limit running low is not a stop: when a tenth or less is left, the chat ends with a card, **The budget is running low**, with the spent and left amounts, three steps such as **Raise budget by $25.00** and a box for another amount. The Lead no longer asks you for it in words.
+- Its limit: the message box says **Paused at the $50.00 limit** with **Raise to $75.00**. Agents that still run finish their work, and a raise picks the run up again.
+- Its limit running low is not a stop. When a tenth or less is left, the message box says "$3.90 left of $50.00" with one **Raise**. The other amounts are behind the cost.
 - Three replies that leave the work where it was: "The Lead replied 3 times with no next step." with **Retry**.
 - With no spend limit set, six returns in 30 minutes: "Agents came back to the Lead 6 times in 30 minutes, so it paused to stop a loop. Retry gives it their results to decide again." with **Retry**.
 - An agent that keeps coming back, or a task handed over again and again, ends in **Needs you** with its reason.

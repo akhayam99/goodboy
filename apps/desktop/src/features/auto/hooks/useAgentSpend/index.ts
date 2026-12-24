@@ -8,8 +8,8 @@ import type {
   TurnEvent,
 } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { lastHumanInputMsOf } from '../../timeline/lastHumanInputMsOf';
-import { leadSpendOf, type LeadSpend } from '../../timeline/leadSpendOf';
+import { lastHumanInputMsOf } from '../../../session/timeline/lastHumanInputMsOf';
+import { leadSpendOf, type LeadSpend } from '../../../session/timeline/leadSpendOf';
 import { useSessionRunHistory } from '../../../../shared/hooks/useSessionRunHistory';
 
 type Params = {

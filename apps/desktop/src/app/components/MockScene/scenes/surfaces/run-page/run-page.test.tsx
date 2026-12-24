@@ -73,7 +73,7 @@ const partOf = ({ root, selector }: PartParams): HTMLElement => {
 };
 
 describe('the run page scenes', () => {
-  it('run-page-plan draws one page head: the back button, the run name with its state and the spend', async () => {
+  it('run-page-plan draws one page head: the back button and the run name, with the spend in the message box', async () => {
     const container = await mount({ name: 'run-page-plan' });
     const head = partOf({ root: container, selector: '[data-session-head]' });
 
@@ -90,7 +90,9 @@ describe('the run page scenes', () => {
     const page = partOf({ root: head, selector: '[data-session-head-page]' });
     expect(page.contains(titles[0] ?? page)).toBe(true);
     expect(within(head).queryByRole('button', { name: /^Limit: / })).toBeNull();
-    within(head).getByRole('button', { name: /^Spent / });
+    expect(within(head).queryByRole('button', { name: /^Spent / })).toBeNull();
+    const spend = screen.getByRole('button', { name: /^Spent / });
+    expect(spend.closest('[data-composer-toolbar]')).not.toBeNull();
     expect(screen.queryAllByRole('button', { name: /^Limit: / })).toHaveLength(0);
     expect(head.querySelectorAll('[data-slot="back"]')).toHaveLength(1);
     expect(head.querySelector('[data-session-head-meta]')).toBeNull();
@@ -144,12 +146,13 @@ describe('the run page scenes', () => {
     screen.getByPlaceholderText('Message Lead, or describe changes to plan v1');
   });
 
-  it('run-page-lead-working puts Stop with the run controls in the page head and says the state once', async () => {
+  it('run-page-lead-working keeps the one Stop in the message box and says the state once in the head', async () => {
     const container = await mount({ name: 'run-page-lead-working' });
     const row = partOf({ root: container, selector: '[data-session-head-page]' });
 
-    within(row).getByRole('button', { name: 'Stop run' });
-    expect(screen.getAllByRole('button', { name: /^Stop (?:run|Lead)/ })).toHaveLength(1);
+    const stops = screen.getAllByRole('button', { name: /^Stop (?:run|Lead)/ });
+    expect(stops).toHaveLength(1);
+    expect(stops[0]?.closest('[data-dock-live]')).not.toBeNull();
     expect(row.querySelectorAll('[data-lead-state]')).toHaveLength(1);
     expect(row.textContent).not.toMatch(/Auto/);
     screen.getByPlaceholderText('Message Lead');

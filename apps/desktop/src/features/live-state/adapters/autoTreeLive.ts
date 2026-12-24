@@ -1,7 +1,8 @@
 import type { Agent, TurnState } from '@goodboy/types';
 import { autoBlockShownText, isAutoBudgetBlock } from '@goodboy/core/auto';
-import { formatUsd } from '@goodboy/ui';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import { pausedAtLimitTextOf } from '../../auto/chat/pausedAtLimitTextOf';
+import { stillRunningAtLimitTextOf } from '../../auto/chat/stillRunningAtLimitTextOf';
 import { refusalNoticeOf } from '../../auto/chat/refusalNoticeOf';
 import { shownRefusalOf } from '../../auto/chat/shownRefusalOf';
 import { isAutoPlanAwaitingApproval } from '../../auto/isAutoPlanAwaitingApproval';
@@ -45,18 +46,6 @@ type ViewParams = {
 
 const AT_LIMIT = [TAIL_ACTION.raiseLimit, TAIL_ACTION.changeLimit, TAIL_ACTION.stopAuto];
 
-const stillRunningOf = ({ view }: ViewParams): string | null => {
-  const count = view.delegations.filter(
-    (delegation) => delegation.state === 'starting' || delegation.state === 'running',
-  ).length;
-  if (count === 0) {
-    return null;
-  }
-  return count === 1
-    ? 'No new agent starts. The agent still running finishes its work and can spend past the limit.'
-    : `No new agent starts. The ${count} agents still running finish their work and can spend past the limit.`;
-};
-
 const pausedAtLimit = ({ view }: ViewParams): TailFacts | null => {
   const budget = view.budget;
   if (budget === null || budget.capUsd === null || budget.remainingUsd === null) {
@@ -65,11 +54,11 @@ const pausedAtLimit = ({ view }: ViewParams): TailFacts | null => {
   if (Math.round(budget.remainingUsd * 100) > 0) {
     return null;
   }
-  const lead = `At the ${formatUsd(budget.capUsd)} limit.`;
-  const running = stillRunningOf({ view });
+  const lead = pausedAtLimitTextOf({ capUsd: budget.capUsd });
+  const running = stillRunningAtLimitTextOf({ view });
   return {
     state: 'paused',
-    phrase: `${lead} ${running ?? 'Nothing new starts.'}`,
+    phrase: running === null ? lead : `${lead}. ${running}`,
     startedAt: null,
     actions: AT_LIMIT,
   };
@@ -82,7 +71,7 @@ const blocked = ({ view }: ViewParams): TailFacts => {
   const stored = view.tree.blockedReason;
   const reason = stored === null ? '' : autoBlockShownText({ reason: stored });
   if (isAutoBudgetBlock({ reason: stored })) {
-    const running = stillRunningOf({ view });
+    const running = stillRunningAtLimitTextOf({ view });
     return {
       state: 'failed',
       phrase: running === null ? reason : `${reason} ${running}`,

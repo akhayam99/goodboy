@@ -198,7 +198,7 @@ describe('the Lead page head', () => {
     expect(line?.querySelector('[data-head-place]')?.textContent).toContain(
       'Fix the Northwind drawer links',
     );
-    within(head).getByRole('button', { name: /^Spent \$/ });
+    expect(within(head).queryByRole('button', { name: /^Spent \$/ })).toBeNull();
     within(page).getByRole('button', { name: 'More agent actions' });
     expect(head.querySelector('button')?.getAttribute('data-slot')).toBe('back');
     expect(container.querySelectorAll('[data-session-head]')).toHaveLength(1);
@@ -218,12 +218,12 @@ describe('the Lead page head', () => {
     );
   });
 
-  it('shows the limit once, on the head chip, with its form in the popover and none in the composer', async () => {
+  it('shows the limit once, on the chip after the level, with its form in the popover', async () => {
     await mountLead();
 
     const chip = await screen.findByRole('button', { name: /^Spent .* of \$/ });
     await screen.findByRole('button', { name: /^Initiative level \d/ });
-    expect(chip.closest('[data-composer-toolbar]')).toBeNull();
+    expect(chip.closest('[data-composer-toolbar]')).not.toBeNull();
     expect(screen.queryAllByRole('button', { name: /^Limit: / })).toHaveLength(0);
     fireEvent.click(chip);
 

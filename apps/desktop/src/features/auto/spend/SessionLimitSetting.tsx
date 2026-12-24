@@ -1,11 +1,11 @@
 import { formatError, formatUsd, useDropdown } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
-import { NAMES } from '../../../../shared/utils/names';
-import { useAppStore } from '../../../../store';
-import type { SettingWords } from '../../../../shared/components/SettingChip/settingWords';
-import { SettingChip } from '../../../../shared/components/SettingChip';
-import { LimitAmountForm } from '../../../../shared/components/SettingChip/LimitAmountForm';
-import { useLimitAmountDraft } from '../../../../shared/hooks/useLimitAmountDraft';
+import { NAMES } from '../../../shared/utils/names';
+import { useAppStore } from '../../../store';
+import type { SettingWords } from '../../../shared/components/SettingChip/settingWords';
+import { SettingChip } from '../../../shared/components/SettingChip';
+import { LimitAmountForm } from '../../../shared/components/SettingChip/LimitAmountForm';
+import { useLimitAmountDraft } from '../../../shared/hooks/useLimitAmountDraft';
 
 type Props = {
   readonly sessionId: SessionId;

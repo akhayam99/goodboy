@@ -28,7 +28,6 @@ import { AgentHeadState } from './AgentHeadState';
 import { headPlaceOf } from './headPlaceOf';
 import { leadLinksOf } from './leadLinksOf';
 import { LeadHeadState } from '../LeadPage/LeadHeadState';
-import { DockStopButton } from '../../../../shared/components/DockStopButton';
 import { LeadVoiceContext } from '../../../chat/leadVoiceContext';
 import { TranscriptViewingContext } from '../../../chat/transcriptViewingContext';
 import type { ActionViewing } from '../../../actions/types';
@@ -88,13 +87,11 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
   const isLeadPage = isAutoRoot;
   const runView = useRunView({ agentId: agent.id });
   const rootView = autoChat.tree?.kind === 'root' ? autoChat.tree.view : null;
-  const headStop = isInHead ? autoChat.stop : null;
   const leadTail = isLeadPage ? (
     <LeadHeadTail
       session={session}
       agent={agent}
       view={rootView}
-      stop={headStop}
       runView={runView}
       onDeleted={onBack}
     />
@@ -115,18 +112,15 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
   const actions = isLeadPage ? (
     leadTail
   ) : (
-    <>
-      {headStop === null ? null : <DockStopButton stop={headStop} />}
-      <AgentHeaderActions
-        key={agent.id}
-        agent={agent}
-        sessionId={session.id}
-        hasStateButton={false}
-        omit={agentHeaderOmitOf()}
-        links={leadLinks}
-        onDeleted={onBack}
-      />
-    </>
+    <AgentHeaderActions
+      key={agent.id}
+      agent={agent}
+      sessionId={session.id}
+      hasStateButton={false}
+      omit={agentHeaderOmitOf()}
+      links={leadLinks}
+      onDeleted={onBack}
+    />
   );
   const lead = (
     <>
@@ -144,7 +138,7 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
           topInset="tight"
           mode="conversation"
           onOpenTranscript={openTranscript}
-          composerStop={headStop === null ? autoChat.stop : { ...headStop, isButtonInHead: true }}
+          composerStop={autoChat.stop}
           isFailureOwned={autoChat.isFailureOwned}
           hasComposer={hasComposer}
           composerPlaceholder={

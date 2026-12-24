@@ -41,14 +41,14 @@ cap still wins.
 
 ## Changing the limit
 
-The spend chip of the Lead head (`LeadSpendChip`) opens **Spend**: the spend
+The spend chip of the message box (`LeadSpendChip`) opens **Spend**: the spend
 figures, then the **Change limit** form (`LeadLimitForm`) with the limit ("$5.00 from Harborline" by `autoLimitWordsOf`: the source
 names the winner, "this Lead" once set), and the popover ends with the chain ("This Lead $5.00, then session $8.00, then
 Harborline $5.00. $5.00 comes first.").
 
-- The Lead head keeps the spend chip (`LeadSpendChip`): "$98.84 of $100.00" spent (the facts of the limit, `spentOfLimitTextOf`, only ever growing), and a popover with `leadLimitFiguresOf` (spent of the limit, left, reserved for the running turn, this request, turns), the rows of `leadSpendRowsOf` for this request (Lead with its share in the warning tone over the mark, the three costliest agents, "n more") and the raise control of the low budget card (`LeadBudgetRaiseForm`). The popover also opens on `autoLimitOpenEvent`. With no limit the raise control is absent and the **Change limit** form stays. The composer footer holds no limit chip.
+- The chip reads "$98.84 of $100.00" (`spentOfLimitTextOf`). What the popover lists is in [chat.md](chat.md#the-page). With no limit the raise steps are absent and the **Change limit** form stays.
 - The popover applies on Enter or close, also while the tree
-  runs, with **Undo**. **Raise limit** on the tail opens it
+  runs, with **Undo**. **Change limit** on a message the limit held opens it
   (`autoLimitOpenEvent`).
 - Over a pausing session budget, or blank while one exists, it says the session
   limit comes first. Under spent plus reserved the write refuses.
@@ -94,11 +94,11 @@ The limit never throws away work. No new child is admitted and Auto's next turn
 waits (`turnGate`, the budget reason), but nothing running stops.
 
 - A running child finishes and settles with its commits, files and result kept,
-  and may spend past the limit; the tail says so.
+  and may spend past the limit; the row says so.
 - A child paused on a question is never timed out, so the Lead can still answer.
 - Children waiting for a slot keep waiting; a raise starts them.
-- The tail reads **Paused at the limit** with **Raise to ...**, **Change limit**
-  and **Stop**.
+- The row above the text reads **Paused at the $50.00 limit** with **Raise to
+  $75.00**. **Stop run** stays on its own line under it.
 
 A raise drives the tree: the waiting results reach Auto in one turn. A raise that
 still does not cover Auto's turn keeps it paused with the results kept. How it
@@ -108,24 +108,24 @@ reads is in
 ## A low budget
 
 When what is left of a limit is a tenth of it or less, and not nothing
-(`isAutoBudgetLow`, from the same facts as every other figure), the chat ends
-with one card: **The budget is running low**, the sentence "$98.10 spent of
-$100.00. $1.90 left." (`leadBudgetCardOf`) and **Raise budget by $25.00**, two
-larger steps (`leadBudgetStepsOf`) and a box for another amount with **Set
-budget**. The app decides this from the figures, never from what the Lead
-wrote.
+(`isAutoBudgetLow`, from the same facts as every other figure), one row above the
+text of the Lead's message box says "$3.90 left of $50.00" with **Raise to $75.00**
+(`leadBudgetNoticeOf`, `LeadBudgetNotice`). It never wraps: in a narrow box it reads
+"$3.90 left" and **Raise**, whose accessible name keeps the amount. The app decides
+this from the figures, never from what the Lead wrote.
 
-- A step or an amount writes through `useAutoTreeCap` and `setAutoTreeCap`, the
-  write of the Change limit form, with the cap it read. The form and the
-  card show the same figure because both read the tree view.
-- A write that fails keeps the old limit and says why on the card ("The limit
+- **Raise** takes the first step of `leadBudgetStepsOf`, more than once when agents
+  went past the limit, so the new limit is always above what is spent (`nextCapOf`).
+  The other steps and the box for another amount are in the popover of the chip.
+- The row and the popover write through one hook (`useLeadBudgetRaise`, over
+  `useAutoTreeCap` and `setAutoTreeCap`) with the cap it read. The new limit shows
+  once it is written, in the chip and by the row going away, and Undo puts the old one
+  back.
+- A write that fails keeps the old limit and says why under the row ("The limit
   changed in another window."); pressing again retries from the stored limit. A
   pausing session limit comes first (`sessionLimitFirstOf`).
-- There is one live card per Lead. After a raise it becomes the quiet line
-  "Budget raised to $125.00" (`LeadBudgetRaisedLine`) at the place of the raise,
-  and a later low budget draws a new card. The quiet line is kept by the open
-  window only; another window shows the new limit and no line.
-- At nothing left the dock takes over ([At the limit](#at-the-limit)).
+- A Lead at rest with nothing left reads "Nothing left of $50.00": it is not paused,
+  its next turn would be.
 
 ## Spend on screen
 
@@ -155,7 +155,7 @@ background summaries left out. One function owns each number.
 
 The limit popover reads the limit's own ledger instead, as **Spent so far**,
 **Left** and **Reserved for the running turn** (`leadLimitFiguresOf`, read by the
-head chip). The ledger counts every settled Lead
+spend chip). The ledger counts every settled Lead
 turn and every settled agent run of the tree once; the run total sums
 telemetry, so it can differ.
 

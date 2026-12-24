@@ -2,6 +2,7 @@ import type { ChangeEvent, RefObject } from 'react';
 import type { AgentId, Session } from '@goodboy/types';
 import { autoTreeOfAgent } from '../../../../../auto/autoTreeOfAgent';
 import { LevelSetting } from '../../../../../auto/level/LevelSetting';
+import { ComposerSpend } from '../../../../../auto/spend/ComposerSpend';
 import type { AutoTreeView } from '../../../../../../store/slices/auto-view/state';
 import { PermissionModePicker } from '../../../../../permissions/components/PermissionModePicker';
 import { ATTACHMENT_ACCEPT } from '../../../../attachment-kinds';
@@ -78,6 +79,9 @@ export const ComposerToolbar = ({
             {autoTree === null ? (
               <PermissionModePicker session={session} activeProvider={routing.effectiveProvider} />
             ) : null}
+            {agentId === null ? null : (
+              <ComposerSpend key={agentId} session={session} agentId={agentId} tree={autoTree} />
+            )}
             <ComposerAttachmentCount
               count={attachmentCount}
               limit={ATTACHMENT_LIMIT}

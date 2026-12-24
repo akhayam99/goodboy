@@ -679,6 +679,15 @@ resolve-transcript-drawer-multi-done
 review-modes
 rules-no-limits
 rules-teleport
+run-box-idle
+run-box-limit
+run-box-limit-420
+run-box-near
+run-box-near-420
+run-box-near-light
+run-box-no-limit
+run-box-not-read
+run-box-running
 run-graph
 run-graph-agent
 run-graph-agent-light

@@ -244,7 +244,7 @@ describe('autoTreeLive', () => {
     const view = aView({ phase: 'waiting', spentUsd: 4.8, reservedUsd: 0.2, capUsd: 5 });
     const facts = autoTreeLive({ ...base, view, rootTurn: null });
     expect(facts?.state).toBe('paused');
-    expect(facts?.phrase).toBe('At the $5.00 limit. Nothing new starts.');
+    expect(facts?.phrase).toBe('Paused at the $5.00 limit');
     expect(idsOf(facts)).toEqual(['raiseLimit', 'changeLimit', 'stopAuto']);
   });
 
@@ -256,7 +256,7 @@ describe('autoTreeLive', () => {
       delegations: [aDelegation({ key: 'a', role: 'implementer', state: 'running' })],
     });
     expect(autoTreeLive({ ...base, view, rootTurn: null })?.phrase).toBe(
-      'At the $5.00 limit. No new agent starts. The agent still running finishes its work and can spend past the limit.',
+      'Paused at the $5.00 limit. No new agent starts. The agent still running finishes its work and can spend past the limit.',
     );
   });
 
