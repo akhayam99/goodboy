@@ -172,6 +172,7 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
 
   const head = (
     <AgentPageHead
+      session={session}
       agent={agent}
       title={<AgentPaneTitle session={session} agent={agent} brief={brief} />}
       state={

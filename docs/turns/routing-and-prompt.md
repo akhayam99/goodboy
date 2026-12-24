@@ -34,7 +34,9 @@ else the last turn, else the choice for the first one. The choice of a Lead
 child is the routing of its newest delegation (`chosenAgentRouting`), of any other
 agent its row. A surface that names the provider or model of an agent reads it
 through `useAgentRouting` or `useAgentRoutings`, never from `providerOverride` or
-the last ended span.
+the last ended span. Before the first turn nothing is recorded: the message box and the
+page head then ask `nextTurnRoutingOf` (the choice, the pick in the box, the default of
+the session), so the head names the model the box will use.
 
 ## What the prompt carries
 
