@@ -156,10 +156,9 @@ facets (`MutedCount`, which `SegmentedTabs` draws for a number badge and
 you in amber) stays.
 A detail that needs its own header row passes `PaneTitleRow` through the custom `header` slot.
 The agent detail passes
-`AgentHeader`, a `PaneTitleRow` too: one 32px title row with the role chip, the one-line title (full
-name on hover) and the provider mark, then the actions, **Open transcript** and the
-overflow menu. No meta line, no state, no model and no tabs (the state is the
-conversation tail, the model sits in each turn footer), and the conversation under it
+`AgentPageHead`, a `PaneTitleRow` too: the one-line title (full name on hover) with the
+actions at its right, then one quiet line with the state, the model and the place. No
+Stop and no cost, which live in the message box, and the conversation under it
 starts 8px down (`ChatView` `topInset="tight"`, `mode="conversation"`). A page that must show a banner
 under its title (the first lap) receives it through `PaneBannerContext` and `PaneShell`
 draws it as the first body block on the column, once, so the title never moves. The session overview's goal band under the header holds one
