@@ -33,13 +33,10 @@ export const usePasskeys = ({ onFailed }: Params): BrowserPasskeys => {
       );
     },
     remove: async ({ credentialId }) => {
-      latest.current += 1;
-      const asked = latest.current;
       try {
         const kept = await browserHost.passkeyRemove({ credentialId });
-        if (asked === latest.current) {
-          setRows(kept);
-        }
+        latest.current += 1;
+        setRows((current) => (current ?? kept).filter((row) => row.credentialId !== credentialId));
       } catch (error: unknown) {
         onFailed({ error });
       }

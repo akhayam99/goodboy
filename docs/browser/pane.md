@@ -241,8 +241,10 @@ draws it from `model.siteRecords` (`hooks/useSiteRecords`); the commands are in
   time too when the day is the same (`passkeyLabels`, which the account choice
   above the tab uses as well). The section is absent while there are none. Remove asks on that row ("The site still lists it, so keep
   another way to sign in.") and the row goes only after the host removed the
-  key. A failure keeps the row and shows the error under the address. The
-  latest answer wins.
+  key. A failure keeps the row and shows the error under the address. A
+  confirmed removal takes its own row out of the list on screen, so two
+  removals at once both land, and a list read asked before it is dropped
+  (`hooks/usePasskeys/index.test.tsx`).
 - The panel has no Clear all. Its last line points to Clear every site in the page
   menu.
 - The list is read when the panel opens and again for another shown tab. An
