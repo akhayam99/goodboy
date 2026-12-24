@@ -23,9 +23,12 @@ describe('appSentenceOf', () => {
       'Confermi il merge?',
     );
     expect(appSentenceOf({ pending: confirmOf('Delete all'), language: 'de' })).toBe(
-      'Bestätigst du das Löschen?',
+      'Soll ich das löschen?',
     );
     expect(appSentenceOf({ pending: QUESTION, language: 'es' })).toBe('¿A cuál te refieres?');
+    expect(appSentenceOf({ pending: QUESTION, language: 'fr' })).toBe(
+      'Tu parles de quoi exactement ?',
+    );
   });
 
   it.each(['Lend', 'constructor', ''])('asks a plain yes for the verb "%s"', (verb) => {
