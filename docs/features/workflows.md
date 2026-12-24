@@ -6,7 +6,7 @@ A workflow runs several agents in one session, each step with its own role, weig
 
 Run a preset from **Use a workflow** in the **+** menu, or take the one **Start a run** offers. The run gets a Lead with the preset as its plan, and its row reads "Lead · plan Fix a layout". You edit a preset's steps, roles and models on the **Workflows** tab of **Workspace**. Open it from Workspace, from the **Workflow** chip beside the message box of a new session, or with ⌃6.
 
-A workflow you open is a page under the tab. Its head has one back button, **Workflows**, then the workflow's name. The button and **Esc** go back to the list. **New workflow** is the one filled button of the tab.
+A workflow you open is a page under the tab. Its head has one back button, **Back to Workflows**, then the workflow's name. The button and **Esc** go back to the list. **New workflow** is the one filled button of the tab.
 
 ### Older runs
 

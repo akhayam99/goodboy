@@ -168,6 +168,6 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(screen.queryByRole('region', { name: 'The task' })).toBeNull();
     expect(screen.queryByText('Open the Lead')).toBeNull();
     const row = document.querySelector<HTMLElement>('[data-session-head]');
-    expect(row?.querySelector('[data-slot="back"]')?.textContent).toBe('Lead');
+    expect(row?.querySelector('[data-slot="back"]')?.textContent).toBe('Back to Lead');
   });
 });

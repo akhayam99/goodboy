@@ -5,6 +5,7 @@ import type { AppStore } from '../../store/store';
 import { projectSectionOf } from '../workspace/projectSection';
 import { carryPathsOf } from './newWorktreeSettings';
 import { setupCopyLineOf } from './setupCopyLineOf';
+import type { CarryOutcome } from './carryOutcome';
 import { carryIntoWorktree, inspectWorktree } from './worktree';
 
 type Params = {
@@ -15,14 +16,21 @@ type Params = {
 
 export type SetupCopy = {
   readonly isCopied: boolean;
+  readonly isInPlace: boolean;
   readonly line: string;
 };
+
+const IN_PLACE: ReadonlySet<CarryOutcome['status']> = new Set(['copied', 'skipped-exists']);
 
 type LineParams = {
   readonly line: string;
 };
 
-const nothingOf = ({ line }: LineParams): SetupCopy => ({ isCopied: false, line });
+const nothingOf = ({ line }: LineParams): SetupCopy => ({
+  isCopied: false,
+  isInPlace: false,
+  line,
+});
 
 export const copySetupFiles = async ({
   getState,
@@ -70,6 +78,7 @@ export const copySetupFiles = async ({
   const outcomes = await carryIntoWorktree({ repoPath: project.rootPath, worktreePath, paths });
   return {
     isCopied: outcomes.some((outcome) => outcome.status === 'copied'),
+    isInPlace: outcomes.every((outcome) => IN_PLACE.has(outcome.status)),
     line: setupCopyLineOf({ label, outcomes }),
   };
 };

@@ -53,7 +53,7 @@ A tile, or a Not set up row, pushes its detail page through `openConnection`:
 
 - studio focus `{ kind: 'provider', provider }`, with the install or sign in
   step, or `{ kind: 'tool', tool }` (`IntegrationDetail`);
-- under one back button that reads Accounts;
+- under one back button that reads Back to Accounts;
 - the button and Esc go back to the index, on the tab of the page and at the
   scroll it had (`useScrollMemory`), and the door always lands on the index.
 

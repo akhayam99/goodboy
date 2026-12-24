@@ -15,11 +15,20 @@ type Props = {
 };
 
 export const PageHead = ({ back, end = null, children }: Props) => (
-  <header data-slot="page-head" className="flex min-w-0 shrink-0 items-start gap-default">
-    <div className={cn('flex shrink-0 items-center', PANE_RHYTHM.headerRow)}>
+  <header data-slot="page-head" className="flex min-w-0 shrink-0 flex-col">
+    <div
+      className={cn(
+        'flex min-w-0 items-center justify-between gap-default',
+        PANE_RHYTHM.headerBack,
+      )}
+    >
       <BackButton word={back.word} onBack={back.onBack} />
+      {end === null ? null : (
+        <div data-slot="page-head-end" className="flex shrink-0 items-center gap-1">
+          {end}
+        </div>
+      )}
     </div>
     {children}
-    {end}
   </header>
 );

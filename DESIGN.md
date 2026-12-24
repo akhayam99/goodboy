@@ -171,10 +171,10 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   failed rebase) live in the body under the head, never in it, so the title and
   the tabs stay where they are while a job starts, stops or is dismissed.
 - **Back goes where you came from, and says so.** Below a tab (an artifact,
-  a pull request, a run, an agent) the head starts with one back button, on the
-  line of the title. Its word names the kind of page it lands on: the page shown
-  just before in this session, else the parent. Esc and ⌘↑ do the same. Nothing
-  else sits left of the title, a tab has no back button, and the page is named
+  a pull request, a run, an agent) the head starts with one back button, on a
+  row of its own above the title. It says "Back to" and the kind of page it lands
+  on: the page shown just before in this session, else the parent. Esc and ⌘↑ do
+  the same. Nothing sits left of the title, a tab has no back button, and the page is named
   once, on one line. Under it sits one quiet line of plain text (state, model,
   number, kind, date), never a chip or a button. A page inside a studio wears the
   same head, and its word is the parent's name. Close is drawn on a tab and in a split pane.

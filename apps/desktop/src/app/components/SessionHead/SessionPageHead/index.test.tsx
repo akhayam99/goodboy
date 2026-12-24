@@ -209,7 +209,7 @@ const isBefore = (first: Element, second: Element): boolean =>
 
 describe('SessionPageHead', () => {
   describe.each(PAGES)('on the $name page', ({ place, page, title, word }) => {
-    it('draws one back button, then the page head, and nothing else left of the title', async () => {
+    it('draws one back button, then the page head, and nothing else before the title', async () => {
       goCold({ to: place });
       renderFramed({ page });
       await waitFor(() => expect(pageSlotOf().childElementCount).toBeGreaterThan(0));
@@ -218,7 +218,7 @@ describe('SessionPageHead', () => {
       const backs = head.querySelectorAll('[data-slot="back"]');
       expect(head.getAttribute('data-head-nav')).toBe('page');
       expect(backs).toHaveLength(1);
-      expect(backs[0]?.textContent).toBe(word);
+      expect(backs[0]?.textContent).toBe(`Back to ${word}`);
       const heading = within(pageSlotOf()).getByText(title);
       expect([...head.querySelectorAll('button')].filter((one) => isBefore(one, heading))).toEqual([
         backs[0],

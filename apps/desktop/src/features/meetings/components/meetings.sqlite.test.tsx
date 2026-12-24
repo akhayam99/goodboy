@@ -675,7 +675,7 @@ describe('the meeting page while it loads', () => {
 
     screen.getByRole('status', { name: 'Loading the meeting' });
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Meeting');
-    expect(document.querySelector('[data-slot="back"]')?.textContent).toBe('Meetings');
+    expect(document.querySelector('[data-slot="back"]')?.textContent).toBe('Back to Meetings');
 
     vi.useRealTimers();
     await act(async () => {

@@ -28,6 +28,7 @@ pub struct CarryOutcome {
     pub path: String,
     pub status: CarryStatus,
     pub is_secret: bool,
+    pub kept_out: Vec<String>,
 }
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
@@ -96,6 +97,7 @@ fn is_ignored(repo: &Path, relative: &Path) -> bool {
 
 struct Tree {
     files: Vec<PathBuf>,
+    secrets: Vec<PathBuf>,
     bytes: u64,
     is_large: bool,
 }
@@ -103,6 +105,7 @@ struct Tree {
 fn walk_tree(root: &Path) -> Tree {
     let mut tree = Tree {
         files: Vec::new(),
+        secrets: Vec::new(),
         bytes: 0,
         is_large: false,
     };
@@ -127,7 +130,11 @@ fn walk_tree(root: &Path) -> Tree {
                 pending.push(entry.path());
                 continue;
             }
-            if !kind.is_file() || is_secret_name(&name) {
+            if !kind.is_file() {
+                continue;
+            }
+            if is_secret_name(&name) {
+                tree.secrets.push(entry.path());
                 continue;
             }
             let size = entry.metadata().map(|meta| meta.len()).unwrap_or(0);
@@ -140,6 +147,16 @@ fn walk_tree(root: &Path) -> Tree {
         }
     }
     tree
+}
+
+fn kept_out_of(repo: &Path, secrets: &[PathBuf]) -> Vec<String> {
+    let mut names: Vec<String> = secrets
+        .iter()
+        .filter_map(|file| file.strip_prefix(repo).ok())
+        .map(|file| file.to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
 }
 
 fn copy_file(source: &Path, target: &Path) -> std::io::Result<()> {
@@ -165,6 +182,7 @@ fn carry_one(repo: &Path, worktree: &Path, path: &str) -> CarryOutcome {
         path: path.to_string(),
         status,
         is_secret,
+        kept_out: Vec::new(),
     };
     let Some(relative) = safe_relative(path) else {
         return outcome(CarryStatus::SkippedUnsafe, false);
@@ -214,9 +232,17 @@ fn carry_one(repo: &Path, worktree: &Path, path: &str) -> CarryOutcome {
             return outcome(CarryStatus::SkippedUnsafe, is_secret);
         }
     }
-    if tree.files.is_empty() {
-        let _ = std::fs::create_dir_all(&target);
+    let left = |status: CarryStatus| CarryOutcome {
+        kept_out: kept_out_of(repo, &tree.secrets),
+        ..outcome(status, is_secret)
+    };
+    if !tree.files.is_empty() {
+        return left(CarryStatus::Copied);
     }
+    if !tree.secrets.is_empty() {
+        return left(CarryStatus::SkippedUnsafe);
+    }
+    let _ = std::fs::create_dir_all(&target);
     outcome(CarryStatus::Copied, is_secret)
 }
 

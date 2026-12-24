@@ -45,6 +45,19 @@ const okStatus = (id: string) => ({
   error: null,
 });
 
+const ALL_OK = {
+  anthropic: okStatus('anthropic'),
+  cursor: okStatus('cursor'),
+  codex: okStatus('codex'),
+  gemini: okStatus('gemini'),
+  copilot: okStatus('copilot'),
+  opencode: okStatus('opencode'),
+  openrouter: okStatus('openrouter'),
+  moonshot: okStatus('moonshot'),
+  custom: null,
+  acp: null,
+};
+
 const CONNECTED: AuthAnswer = {
   state: 'connected',
   identity: 'ada@harborline.dev',
@@ -152,24 +165,32 @@ describe('refreshProviders', () => {
       set: useAppStore.setState,
       get: useAppStore.getState,
       seq: takeProbeSeq(),
-      statuses: {
-        anthropic: okStatus('anthropic'),
-        cursor: okStatus('cursor'),
-        codex: okStatus('codex'),
-        gemini: okStatus('gemini'),
-        copilot: okStatus('copilot'),
-        opencode: okStatus('opencode'),
-        openrouter: okStatus('openrouter'),
-        moonshot: okStatus('moonshot'),
-        custom: null,
-        acp: null,
-      },
+      statuses: ALL_OK,
       authResults: { ...state.authResults, cursor: CONNECTED },
     });
     release(SIGNED_OUT);
     await slow;
     expect(cursorInfo()?.connection).toBe('connected');
     expect(useAppStore.getState().authResults?.cursor?.state).toBe('connected');
+  });
+});
+
+describe('a provider whose sign in was refused', () => {
+  it('stays marked when another provider is looked at', async () => {
+    await refresh();
+    useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'authentication' });
+    expect(cursorInfo()?.isSignInRefused).toBe(true);
+
+    applyProviderProbe({
+      set: useAppStore.setState,
+      get: useAppStore.getState,
+      seq: takeProbeSeq(),
+      statuses: ALL_OK,
+      authResults: useAppStore.getState().authResults ?? {},
+      only: ['codex'],
+    });
+
+    expect(cursorInfo()?.isSignInRefused).toBe(true);
   });
 });
 

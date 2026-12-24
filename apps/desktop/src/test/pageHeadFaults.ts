@@ -1,5 +1,7 @@
 const HEAD = '[data-slot="page-head"]';
 const BACK = '[data-slot="back"]';
+const HEAD_END = '[data-slot="page-head-end"]';
+const TITLE_ROW = '[data-slot="pane-title-row"]';
 const HIDDEN = '.invisible, [inert], [hidden], [aria-hidden="true"]';
 const PAGE_WITHOUT_HEAD = '[data-session-head][data-head-nav="page"]';
 
@@ -32,14 +34,20 @@ const faultsOfHead = ({ node }: NodeParams): ReadonlyArray<string> => {
     return count;
   }
   const others = buttons.filter(
-    (button) => !backs.includes(button) && isBefore({ first: button, second: title }),
+    (button) =>
+      !backs.includes(button) &&
+      button.closest(HEAD_END) === null &&
+      isBefore({ first: button, second: title }),
   );
   return [
     ...count,
     ...(titles.length === 1 ? [] : [`${titles.length} titles in one head`]),
     ...(backs[0] !== undefined && !isBefore({ first: backs[0], second: title })
-      ? ['the back button is not left of the title']
+      ? ['the back button is not above the title']
       : []),
+    ...(title.closest(TITLE_ROW)?.querySelector(BACK) == null
+      ? []
+      : ['the back button is on the line of the title']),
     ...others.map(
       (button) =>
         `a second button left of the title: ${button.getAttribute('aria-label') ?? button.textContent ?? ''}`,

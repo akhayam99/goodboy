@@ -19,7 +19,7 @@ export const PageTitle = ({ back, ...row }: Props) => {
   }
   return (
     <PageHead back={back}>
-      <div className="flex min-w-0 flex-1 flex-col">{title}</div>
+      <div className="flex min-w-0 flex-col">{title}</div>
     </PageHead>
   );
 };

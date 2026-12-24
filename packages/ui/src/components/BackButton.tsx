@@ -9,7 +9,7 @@ type Props = {
 };
 
 export const BackButton = ({ word, onBack }: Props) => {
-  const label = word ?? <Skeleton className="h-3 w-12 rounded-sm" />;
+  const label = word === null ? <Skeleton className="h-3 w-20 rounded-sm" /> : `Back to ${word}`;
   return (
     <Button
       variant="quiet"
@@ -18,7 +18,7 @@ export const BackButton = ({ word, onBack }: Props) => {
       data-slot="back"
       disabled={word === null}
       aria-label={word === null ? 'Back' : `Back to ${word}`}
-      className="max-w-40 shrink-0"
+      className="h-6 min-w-0 max-w-full"
       onClick={onBack}
     >
       <ArrowLeft size={ICON_SIZE.control} aria-hidden className="shrink-0" />

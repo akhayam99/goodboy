@@ -124,7 +124,7 @@ Read items from any tool the same way. The header shows the tool mark, the key a
 
 Under the title, the properties sit in groups: status, priority and assignee, then project and labels, then pull requests and sessions, then details. Click a value you can change, like the status or the assignee of a Linear issue, to open its menu.
 
-The conversation ends with its reply box, **Reply on Linear** or **Reply on GitHub**. On the full page the back button reads **Tasks** and leads to the list.
+The conversation ends with its reply box, **Reply on Linear** or **Reply on GitHub**. On the full page the back button reads **Back to Tasks** and leads to the list.
 
 ### Comment threads
 

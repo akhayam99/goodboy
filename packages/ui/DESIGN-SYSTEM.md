@@ -1296,11 +1296,11 @@ holds the mechanics.
 | full                                    | the pane                           | the Board, the Terminal, the Browser (`PageColumn width="full"`) |
 | `sticky-surface-head`                   | 86% over `blur(8px) saturate(1.2)` | the whole sticky head as one surface, painted once by the page   |
 
-A page below a session tab starts with `BackButton`: an arrow and one word, `sm`,
+A page below a session tab starts with `BackButton`: an arrow and "Back to" with one word, `sm`,
 quiet and flush, so the arrow sits on the left edge of the column. It takes the
 word and the action, and a `null` word draws a skeleton with the button off.
-`SessionPageHead` draws it `gap-default` (16) before the title, both on an `h-8`
-line.
+`PageHead` draws it on its own row (`PANE_RHYTHM.headerBack`, 24px) above the title,
+so the arrow, the title and the page share one left edge.
 
 A page gets its width from `PAGE_MEASURE` in `frameGeometry.ts`, and
 `columnContract.test.ts` fails on a width or a centring a page picks itself. A

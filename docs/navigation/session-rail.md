@@ -72,8 +72,8 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
   Overview. F2 renames it on both, and there is no double click
   (`OverviewTitle`). A page below a tab does not draw it.
 - A detail page is drawn by `SessionPageHead` (`SessionHead/SessionPageHead`) on
-  the 960 column: the back button, then one `page` slot
-  (`data-session-head-page`) on the same line.
+  the 960 column: the back button on its own row, then one `page` slot
+  (`data-session-head-page`) under it.
   The Lead page, the agent pages and the branch, diff, review, pull request and
   artifact pages fill that slot with `PageHeadFill`: title on one line, actions at
   the right, one details line, then the page's own tabs. On a Lead or an agent the
@@ -155,20 +155,20 @@ chip edits the same limit.
 
 On any place that is not a tab (`isTabView`: the Overview, Runs, Artifacts,
 Context), the head starts with one back button (`BackButton` in `@goodboy/ui`,
-drawn by its `PageHead` alone, which `SessionPageHead` fills), at the left of the page's title and on its line.
-No other button sits left of the title, and a tab has no back button.
+drawn by its `PageHead` alone, which `SessionPageHead` fills), on a row of its own above the page's title.
+No button sits left of the title, and a tab has no back button.
 
 - **The word is the page the click lands on.** Both come from `backOf`: the page
   shown just before when it is in this session, else the parent
   ([addresses.md](addresses.md#back-in-a-session)). It is one word for the kind of
   page, never a title: Overview, Runs, Artifacts, Context, Lead, an agent's short
-  name, Branch, Changes, Artifact (`pageWordOf`).
+  name, Branch, Changes, Artifact (`pageWordOf`). The button reads "Back to" and that word.
 - **Not known yet is not a word.** Until the agents of the session are read, a cold
   agent page draws the arrow with a skeleton and the button is off.
 - The head reads the place of its own session (`sessionLocationOf`), so a split
   pane that has lost the focus keeps its page head and its word.
 - `SessionPageHead` draws no session name, no New and no More session actions. In a
-  split it ends with Restore, while a session is maximized, and Close. Out of a
+  split the row of the back button ends with Restore, while a session is maximized, and Close. Out of a
   split a page has no Close: ⌘W goes up to the parent, then to Home.
 - The page hands its own title, quiet line and menu to that head (`PageHeadFill`, or
   `PageTitle` from a `PaneShell`), so no page below a tab draws a second title.

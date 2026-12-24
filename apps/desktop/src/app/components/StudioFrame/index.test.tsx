@@ -224,7 +224,7 @@ describe('StudioFrame', () => {
     expect(container.querySelector('[data-studio-band]')).toBeNull();
     const backs = container.querySelectorAll('[data-slot="back"]');
     expect(backs).toHaveLength(1);
-    expect(backs[0]?.textContent).toBe('Workflows');
+    expect(backs[0]?.textContent).toBe('Back to Workflows');
     backs.forEach((back) => fireEvent.click(back));
     expect(onBack).toHaveBeenCalledTimes(1);
   });

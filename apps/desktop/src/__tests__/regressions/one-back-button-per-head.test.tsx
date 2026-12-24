@@ -184,6 +184,11 @@ describe('one back button per head', () => {
       ['a second button left of the title: Close'],
     ],
     [
+      'a back button on the line of the title',
+      '<header data-slot="page-head"><div data-slot="pane-title-row"><button data-slot="back">Lead</button><h1 class="truncate">Plan</h1></div></header>',
+      ['the back button is on the line of the title'],
+    ],
+    [
       'a title that wraps',
       '<header data-slot="page-head"><button data-slot="back">Lead</button><h1>Plan</h1></header>',
       ['the title can take two lines'],

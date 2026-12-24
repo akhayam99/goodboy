@@ -32,7 +32,7 @@ Pushing, the push fix agent and stale dependencies are in
   ([projects-card.md](projects-card.md#the-current-branch)).
 - **One tab row per page**: its sections are the page tabs under its title
   (`BranchTabStrip`, on `PageTabs`). In a session the head starts with
-  the back button in place of the session tabs
+  the back button, on its own row, in place of the session tabs
   ([session-rail.md](session-rail.md#the-back-button)). A host with no session (a scene, a
   test) shows the page alone.
 - The header and every section body sit on the 960px column (`PaneShell

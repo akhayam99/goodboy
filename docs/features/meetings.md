@@ -14,7 +14,7 @@ The same marks sit on the event in the calendar grid. A block with notes or a tr
 
 Open meeting in a calendar event drawer swaps the drawer for the meeting, and the week stays beside it. The drawer has three tabs: **Report**, **Notes** with their count, and **Transcript**. The full page keeps **Notes** and **Transcript** on the left and the **Report** in a rail on the right. Under 960px the report goes above the transcript. **Back to event** returns to the event. Open meeting on the call chip or on the Now chip in the top bar lands on the calendar with the meeting open.
 
-The expand icon opens the meeting as a page of its own, one level under Calendar. Calendar stays highlighted while you're on it. The back button reads **Meetings** and goes to the list.
+The expand icon opens the meeting as a page of its own, one level under Calendar. Calendar stays highlighted while you're on it. The back button reads **Back to Meetings** and goes to the list.
 
 A meeting is the same one every time you open it from the same event. A meeting can hold notes before any call. Reconnecting the calendar finds it again.
 

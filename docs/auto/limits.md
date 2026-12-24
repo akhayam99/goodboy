@@ -100,8 +100,8 @@ waits (`turnGate`, the budget reason), but nothing running stops.
 - The row above the text reads **Paused at the $50.00 limit** with **Raise to
   $75.00**. **Stop run** stays on its own line under it.
 
-A raise drives the tree: the waiting results reach Auto in one turn. A raise that
-still does not cover Auto's turn keeps it paused with the results kept. How it
+A raise drives the tree: the waiting results reach Auto in one turn. With nothing
+left to deliver the pause ends too (`leaveBudgetBlock`). A raise that still does not cover Auto's turn keeps it paused with the results kept. How it
 reads is in
 [stops.md](stops.md#a-tree-at-its-limit).
 
@@ -115,7 +115,8 @@ text of the Lead's message box says "$3.90 left of $50.00" with **Raise to $75.0
 this from the figures, never from what the Lead wrote.
 
 - **Raise** takes the first step of `leadBudgetStepsOf`, more than once when agents
-  went past the limit, so the new limit is always above what is spent (`nextCapOf`).
+  went past the limit, so the new limit always leaves room for one more answer
+  (`nextCapOf`).
   The other steps and the box for another amount are in the popover of the chip.
 - The row and the popover write through one hook (`useLeadBudgetRaise`, over
   `useAutoTreeCap` and `setAutoTreeCap`) with the cap it read. The new limit shows

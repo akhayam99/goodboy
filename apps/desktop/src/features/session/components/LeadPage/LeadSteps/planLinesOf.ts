@@ -71,8 +71,6 @@ export const planLinesOf = ({ view }: Params): ReadonlyArray<StepLine> | null =>
     state: planStepStateOf({
       attempt: latestAttemptOf({ label: step.label, delegations: view.delegations }),
     }),
-    note: null,
-    change: null,
     reason: null,
   }));
   const dropped = plan.dropped.map((entry): StepLine => ({
@@ -80,9 +78,9 @@ export const planLinesOf = ({ view }: Params): ReadonlyArray<StepLine> | null =>
     ordinal: entry.id,
     name: entry.title,
     state: 'dropped',
-    note: entry.reason === '' ? null : entry.reason,
-    change: null,
-    reason: null,
+    reason: entry.reason === '' ? 'Dropped' : `Dropped: ${entry.reason}`,
   }));
-  return [...steps, ...dropped];
+  return [...steps, ...dropped].sort((first, second) =>
+    first.ordinal.localeCompare(second.ordinal, 'en', { numeric: true }),
+  );
 };

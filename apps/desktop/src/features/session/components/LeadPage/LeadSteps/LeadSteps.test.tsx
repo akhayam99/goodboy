@@ -69,11 +69,13 @@ describe('LeadSteps', () => {
       'queued',
       'added',
     ]);
-    screen.getByText('Skipped: findings carried over');
-    screen.getByRole('button', { name: 'Why the Lead added this step' });
+    screen.getByRole('button', {
+      name: 'Find what it touches. Skipped: findings carried over',
+    });
+    screen.getByRole('button', { name: 'Add a rounding mode flag. Added: Both modes are needed.' });
   });
 
-  it('pins the Lead plan with a dropped step marked Dropped', () => {
+  it('keeps a dropped step in its place on the one line, with the reason on its name', () => {
     const plan = anArtifactRow({
       id: 'artifact-plan',
       kind: 'plan',
@@ -82,11 +84,11 @@ describe('LeadSteps', () => {
         '## Steps',
         '',
         '- 1 Find why answers are lost: read the resume call',
-        '- 2 Fix the api: patch payments-api',
+        '- 3 Fix the api: patch payments-api',
         '',
         '## Dropped',
         '',
-        '- 3 Fix the client: not needed after the api fix',
+        '- 2 Fix the client: not needed after the api fix',
       ].join('\n'),
     });
     const owned = {
@@ -113,10 +115,11 @@ describe('LeadSteps', () => {
     const items = [...document.querySelectorAll('li[data-step-state]')];
     expect(items.map((item) => item.getAttribute('data-step-state'))).toEqual([
       'done',
-      'queued',
       'dropped',
+      'queued',
     ]);
-    screen.getByText('not needed after the api fix');
+    screen.getByRole('button', { name: 'Fix the client. Dropped: not needed after the api fix' });
+    expect(screen.queryByText('not needed after the api fix')).toBeNull();
   });
 
   it('draws nothing for a run with no workflow', () => {

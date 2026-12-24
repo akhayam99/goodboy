@@ -90,6 +90,9 @@ export const applyProviderProbe = ({
       logged.push({ providerId: id, event });
     }
   }
+  const refusedIds = new Set(
+    state.providers.filter((item) => item.isSignInRefused === true).map((item) => item.id),
+  );
   set({
     ...patch,
     authResults,
@@ -98,7 +101,7 @@ export const applyProviderProbe = ({
     providers: overlayProviderHealth({
       providers: buildProviderList(statuses, authResults, credentialProviderIds),
       health: next,
-    }),
+    }).map((item) => (refusedIds.has(item.id) ? { ...item, isSignInRefused: true } : item)),
     providerConnect: clearStaleConnect({ connect: state.providerConnect, authResults }),
   });
   for (const id of PROVIDER_IDS) {

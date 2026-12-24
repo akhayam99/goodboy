@@ -130,7 +130,7 @@ describe('issues and Tasks rows reachable from the issue pane', () => {
     await mount({ name: 'c12-issue-full' });
 
     const head = document.querySelector<HTMLElement>('[data-slot="page-head"]');
-    expect(head?.querySelector('[data-slot="back"]')?.textContent).toBe('Tasks');
+    expect(head?.querySelector('[data-slot="back"]')?.textContent).toBe('Back to Tasks');
     expect(head?.querySelector('[data-slot="pane-meta"]')?.textContent).toContain('HBL-412');
   });
 

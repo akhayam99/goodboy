@@ -74,6 +74,25 @@ describe('changing the Auto limit of a running conversation', () => {
     expect(world.errors).toEqual([]);
   });
 
+  it('ends the pause when the message that hit the limit is gone', async () => {
+    const world = await makeRuntimeWorld({ capUsd: 0.2 });
+    await userSays({ world, id: 'outbox-user-1', text: 'Fix the dev server' });
+    await world.state.world.db.execute(`DELETE FROM auto_outbox`);
+
+    expect(await raise({ world, expectedCapUsd: 0.2, capUsd: 0.3 })).toEqual({ kind: 'applied' });
+    expect(await getAutoTree({ db: world.state.world.db, treeId: world.treeId })).toMatchObject({
+      phase: 'blocked',
+    });
+
+    expect(await raise({ world, expectedCapUsd: 0.3, capUsd: 10 })).toEqual({ kind: 'applied' });
+    expect(await getAutoTree({ db: world.state.world.db, treeId: world.treeId })).toMatchObject({
+      phase: 'answering',
+      blockedReason: null,
+    });
+    expect(world.state.ports.autoTurns).toHaveLength(0);
+    expect(world.errors).toEqual([]);
+  });
+
   it('keeps the value another window wrote and drives nothing', async () => {
     const world = await makeRuntimeWorld({ capUsd: 5 });
     expect(await raise({ world, expectedCapUsd: 5, capUsd: 8 })).toEqual({ kind: 'applied' });

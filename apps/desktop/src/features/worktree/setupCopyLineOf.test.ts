@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { CarryOutcome } from './worktree';
+import type { CarryOutcome } from './carryOutcome';
 import { setupCopyLineOf } from './setupCopyLineOf';
 
 const LABEL = 'payments-api/retry-webhook';
@@ -14,6 +14,7 @@ const outcomeOf = ({ path, status }: OutcomeParams): CarryOutcome => ({
   path,
   status,
   isSecret: true,
+  keptOut: [],
 });
 
 describe('setupCopyLineOf', () => {
@@ -27,6 +28,19 @@ describe('setupCopyLineOf', () => {
         ],
       }),
     ).toBe('Copied .env.local into payments-api/retry-webhook. 1 file was already there.');
+  });
+
+  it('names a secret that stayed behind inside a copied folder', () => {
+    expect(
+      setupCopyLineOf({
+        label: LABEL,
+        outcomes: [
+          { ...outcomeOf({ path: 'config', status: 'copied' }), keptOut: ['config/.env'] },
+        ],
+      }),
+    ).toBe(
+      'Copied config into payments-api/retry-webhook. Left out, can hold a secret: config/.env.',
+    );
   });
 
   it('shortens a long list of names', () => {

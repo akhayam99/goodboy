@@ -8,12 +8,12 @@ import { findGlyphs } from '../icons/testing/findGlyphs';
 afterEach(cleanup);
 
 describe('BackButton', () => {
-  it('shows the arrow and the word of the page it lands on', () => {
+  it('shows the arrow and says which page it lands on', () => {
     const onBack = vi.fn();
     render(<BackButton word="Lead" onBack={onBack} />);
     const button = screen.getByRole('button', { name: 'Back to Lead' });
 
-    expect(button.textContent).toBe('Lead');
+    expect(button.textContent).toBe('Back to Lead');
     expect(findGlyphs({ root: button, icons: [ArrowLeft] })).toHaveLength(1);
     fireEvent.click(button);
     expect(onBack).toHaveBeenCalledOnce();

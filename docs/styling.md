@@ -321,7 +321,7 @@ letter, and the head never moves between tabs. Its actions end at the column's r
 the page header actions' right edge. A detail page (an agent, a lead, a run) draws no title
 of its own: `SessionHeadFrame` hands it slots through `SessionHeadSlotsContext` (`page`,
 `aside`, `lead`), and the Lead, agent, branch and artifact pages fill `page` through
-`PageHeadFill`, one title row, details line and tabs beside
+`PageHeadFill`, one title row, details line and tabs under
 the back button. A lead or agent page puts the run controls and the more menu at the right end of
 that title row, and a side column such as the lead's Agents beside the head and the page, full height, with
 its header on the frame first row (`PANE_RHYTHM.firstRow`). The head and the page then
@@ -340,7 +340,7 @@ content scrolls under the title row, the tabs and the pinned rows alike, behind
 one opaque `sticky-surface-head`. `RevealRegion` clips only on the vertical axis, so the title row's actions, nudged 8px right to put the last glyph on the content edge, are never cut. A page that is not a `PaneShell` starts below the head. The head is compact and breathes through two tokens, never per page: `PANE_RHYTHM.head.rows` (8px between the title row
 and the tabs) and `PANE_RHYTHM.head.inset` (8px above and the same 8px below a session head, on the band). The
 page is named once, by its title row.
-The open head is 60px on the Lead page and on an agent page, at every width and title length, 104px on the branch page with its tabs and 88px on the
+The open head is 88px on the Lead page and on an agent page, at every width and title length, 128px on the branch page with its tabs and 88px on the
 Overview; `validate-scenes --only head-height` reads them in both themes and fails a row
 whose text is off its centre or a head off the left edge of the page's content. Inside a page header the blocks (the title with its meta
 line, the tabs, the toolbar) sit `PANE_RHYTHM.head.block` (8px) apart; a title and its meta line
