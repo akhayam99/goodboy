@@ -36,7 +36,7 @@ export const SessionWorkspace = ({ session }: Props) => {
     isBranchless && storedActiveLens != null && !SIMPLE_LENSES.has(storedActiveLens)
       ? null
       : storedActiveLens;
-  const up = useAppStore((s) => s.up);
+  const backInSession = useAppStore((s) => s.backInSession);
   const selectedAgentId = useAppStore(
     (s) => s.selectedAgentId[sessionId] ?? null,
   ) as AgentId | null;
@@ -60,7 +60,10 @@ export const SessionWorkspace = ({ session }: Props) => {
   });
   const showAgentOverlay = surfaceLayer === 'agent';
   const showLens = surfaceLayer === 'lens';
-  const leaveAgentOverlay = useCallback(() => up(), [up]);
+  const leaveAgentOverlay = useCallback(
+    () => backInSession({ sessionId }),
+    [backInSession, sessionId],
+  );
   const isCurrent = useAppStore((s) => s.currentSessionId === sessionId);
 
   useEscapeLayer(() => escapeLadder({}), isCurrent, true);

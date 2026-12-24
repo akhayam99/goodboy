@@ -100,7 +100,6 @@ describe('the floating surface', () => {
   });
 
   it.each([
-    ['CrumbMenuTrigger', join(UI_SRC, 'components', 'Trail', 'CrumbMenuTrigger.tsx')],
     [
       'HistoryArrow',
       join(DESKTOP_SRC, 'app', 'components', 'AppTopBar', 'NavCluster', 'HistoryArrow.tsx'),

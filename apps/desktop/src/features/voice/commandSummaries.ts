@@ -9,7 +9,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'palette.open': 'Open Search or run to find or run anything.',
   'assistant.open': 'Open the Goodboy chat pane beside the page; it stays open until closed.',
   'search.run': 'Search the app or the code for the spoken text.',
-  'nav.up': 'Go up one level to the parent page of the current one.',
+  'nav.up': 'Go up from this page, to the page of the session it was opened from or to its parent.',
   'workspace.open': 'Switch to another workspace by name.',
   'session.nextNeedsYou':
     'Jump to the next session that waits on the user, when the words say waiting or needs me.',
@@ -316,6 +316,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Stop the rebase running on this branch: stop, cancel or back out the rebase. After a yes.',
   'mount.resolveRebaseWithAuto':
     'Send the conflicts of a stopped rebase to the Lead, or start one when there is none.',
+  'mount.copySetupFiles':
+    'Copy the env files and other setup files of the main checkout into a branch that exists.',
   'mount.close': 'Close a mounted branch and remove its worktree, after confirmation.',
   'mount.closeKeepFolder':
     'Close a mounted branch but leave its folder on disk, after confirmation.',
@@ -402,9 +404,6 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'browser.allTabs': 'List every browser tab of this workspace, grouped by session.',
   'browser.showTab':
     'Find a browser tab by the words of its title or address and show it, only when asked to show.',
-  'browser.lend':
-    'Lend the current browser tab to the Lead so its Scouts can read the page, after confirmation.',
-  'browser.letAct': 'Let the Lead click and type in the lent browser tab, after confirmation.',
   'browser.takeBack': 'Take the lent browser tab back from the Lead.',
   'browserTab.sendToAgent':
     'Add the current browser page to the agent message, after confirmation.',

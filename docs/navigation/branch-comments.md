@@ -8,7 +8,7 @@ Debugger.
 
 - It exists when a pull request exists or any comment does, a local note or a
   thread open or resolved. Without a pull request the primary is `Create PR` (the
-  form replaces the tab body, crumbs `Overview › Branch ▾ › New pull request`) and
+  form replaces the tab body) and
   Comments lists the session's notes.
 - Everything it shows comes from one durable conversation model and everything it
   sends goes through one publisher, so a restart finds the same rows in the same
@@ -78,13 +78,13 @@ Accepting, replying, editing and Push live in Comments, never in a fix run drawe
 
 A resolver exists for one comment, so its home is that comment, never Runs, and it
 has no page. Its transcript is a drawer on the Comments tab, so the Branch page
-keeps its crumbs.
+stays on screen.
 
 - The comment shows its agent in one line from the first paint: model, age, state
   word, and while it drafts the last thing it said.
 - The transcript opens as a `transcript` drawer on its Branch's Comments tab, the
   list and thread staying put. Doors: the row while it works (**Open transcript**),
-  the batch count's menu, `…` → Agent transcript on a thread, the thread crumb menu,
+  the batch count's menu, `…` → Agent transcript on a thread,
   a fix run row in Activity (`Fix run · #318 · 9 comments`), a notification, the
   agent-started toast and Search or run.
 - `fixRunTranscript({ sessionId, agentId, threadId })` builds the move (the Comments

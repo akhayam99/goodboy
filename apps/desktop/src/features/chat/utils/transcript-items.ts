@@ -15,6 +15,8 @@ import type {
 } from '@goodboy/types';
 import { isOpenQuestionAnswerText } from '@goodboy/core/context';
 import { type ArtifactScanState } from '@goodboy/core/artifacts';
+import type { AuthRequiredItem } from '../providerMoves/authRequiredItem';
+import type { ProviderMovedItem } from '../providerMoves/providerMovedItem';
 import { permissionSubjectOf } from '../../permissions/permissionSubjectOf';
 import { decodeAuthRequiredMessage, decodeCliTooOldMessage, type CliTooOldPayload } from '../turn';
 import { failedToolUseIdOf } from './failedToolUseIdOf';
@@ -119,7 +121,8 @@ export type TranscriptItem =
       message: string;
       runId: ProviderRunId;
     }
-  | { kind: 'auth_required'; key: string; providerId: ProviderId; identity: string | null }
+  | AuthRequiredItem
+  | ProviderMovedItem
   | {
       kind: 'cli_too_old';
       key: string;
@@ -443,8 +446,10 @@ export const reduceTranscript = (
           items.push({
             kind: 'auth_required',
             key: `auth-${stampOf()}`,
+            runId: event.runId,
             providerId: authPayload.providerId,
             identity: authPayload.identity,
+            detail: authPayload.detail ?? null,
           });
           break;
         }

@@ -19,6 +19,7 @@ import { proposalVersionOf } from './versions';
 import type { AppStore } from '../../../store/store';
 
 const NOT_READY = "Your Mac can't take this answer yet.";
+const ON_YOUR_MAC = 'This step opens a page in the browser. Start it on your Mac.';
 const GONE = 'This proposal was already decided on your Mac.';
 
 type LostParams = {
@@ -102,6 +103,9 @@ export const decideProposal = async ({
       code: 'invalid-request',
       message: "This option isn't offered. The proposal is unchanged.",
     });
+  }
+  if (action.choice === 'primary' && found.action.browser !== null) {
+    return refusedResult({ code: 'invalid-request', message: ON_YOUR_MAC });
   }
   const port = currentDelegationDecisionPort();
   if (port === null) {

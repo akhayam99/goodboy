@@ -1,3 +1,4 @@
+import { PageHeadSlotContext } from '@goodboy/ui';
 import { useContext, useMemo, type ReactNode } from 'react';
 import { SessionHeadSlotsContext, type SessionHeadSlots } from '../../sessionHeadSlotsContext';
 
@@ -23,6 +24,10 @@ export const HeadSlotsGate = ({ isOpen, children }: Props) => {
     };
   }, [slots, isOpen]);
   return (
-    <SessionHeadSlotsContext.Provider value={gated}>{children}</SessionHeadSlotsContext.Provider>
+    <SessionHeadSlotsContext.Provider value={gated}>
+      <PageHeadSlotContext.Provider value={gated?.page ?? null}>
+        {children}
+      </PageHeadSlotContext.Provider>
+    </SessionHeadSlotsContext.Provider>
   );
 };

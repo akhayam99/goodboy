@@ -1,6 +1,7 @@
 import {
   AUTO_REFUSAL_TEXT,
   AUTO_TREE_LIMITS,
+  browserAskOf,
   isSecondNotOk,
   parseAutoDelegationRole,
   publishOfRequest,
@@ -290,6 +291,7 @@ export const prepareRetry = async ({
     }
     revises = { artifactId, expectedRevision: live.revision };
   }
+  const browser = child.browser ?? browserAskOf({ request: original.request })?.url;
   const synthetic: DelegateChildSpec = {
     role: revises === null ? role : null,
     title: textFieldOf({ source: original.request, key: 'title' }),
@@ -317,6 +319,7 @@ export const prepareRetry = async ({
     isMergeAsked: original.request['merge'] === true,
     isUserAsked: false,
     step: textFieldOf({ source: original.request, key: 'step' }),
+    ...(browser !== undefined && { browser }),
   };
   return { kind: 'resolve', child: synthetic, original, continueWith, note };
 };

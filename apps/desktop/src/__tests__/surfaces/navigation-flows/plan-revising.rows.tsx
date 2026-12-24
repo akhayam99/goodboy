@@ -97,8 +97,10 @@ const expectRevisingOnPage = async ({ sessionId }: Ctx): Promise<void> => {
   await waitFor(
     () =>
       expect(
-        screen.getAllByTestId('artifact-state-chip').map((chip) => chip.textContent ?? ''),
-      ).toContain('Revising to v2'),
+        screen
+          .getAllByTestId('artifact-shell-meta')
+          .some((line) => line.textContent?.includes('Revising to v2') === true),
+      ).toBe(true),
     WAIT,
   );
   const run = screen.getByRole('button', { name: 'Run plan' });

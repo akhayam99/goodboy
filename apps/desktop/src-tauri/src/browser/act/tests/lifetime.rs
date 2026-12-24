@@ -263,10 +263,11 @@ fn controls_drops_what_it_read_when_the_tab_left_the_site_during_the_read() {
 
     for result in results {
         let error = result.expect_err("refused");
-        assert_eq!(error.code.as_deref(), Some(NOT_LENT));
+        assert_eq!(error.code.as_deref(), Some("away"));
     }
-    assert!(left.lend().is_none());
-    assert!(elsewhere.lend().is_none());
+    for rig in [&left, &elsewhere] {
+        assert_eq!(rig.lend().expect("lent").last_read, None);
+    }
 }
 
 #[test]

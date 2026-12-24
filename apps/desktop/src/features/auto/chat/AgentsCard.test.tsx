@@ -16,6 +16,8 @@ import {
   type AgentId,
   type IsoDateTime,
   type MeasuredTurnSpan,
+  type ProviderId,
+  type ProviderRunId,
   type TelemetryRecord,
   type WorkspaceId,
 } from '@goodboy/types';
@@ -28,6 +30,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../store/storyHarness';
+import type { ExecutedAgentRouting } from '../../../store/slices/turn/executedAgentRouting';
 import { ObjectMenuProvider } from '../../actions/components/ObjectMenuProvider';
 import { agentKindPalette } from '../../session/agent-kind';
 import { WorkTimeProvider } from '../../workTreeModel/components/WorkTimeProvider';
@@ -91,8 +94,23 @@ type MountParams = {
   readonly delegations: ReadonlyArray<AutoDelegation>;
   readonly onOpenChild?: (agentId: AgentId) => void;
   readonly spans?: ReadonlyArray<MeasuredTurnSpan>;
+  readonly runs?: ReadonlyArray<RunRecord>;
   readonly history?: DurationHistory;
 };
+
+type RunRecord = {
+  readonly key: string;
+  readonly provider: ProviderId;
+  readonly model: string;
+};
+
+type RunIdParams = {
+  readonly run: RunRecord;
+  readonly index: number;
+};
+
+const runIdOf = ({ run, index }: RunIdParams): ProviderRunId =>
+  brandId<ProviderRunId>({ value: `run-${run.key}-${index}` });
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 
@@ -100,8 +118,20 @@ const aCard = ({
   delegations,
   onOpenChild = vi.fn(),
   spans = [],
+  runs = [],
   history = EMPTY_DURATION_HISTORY,
 }: MountParams) => {
+  const agentRunHistory: Record<AgentId, ReadonlyArray<ProviderRunId>> = {};
+  const runRouting: Record<AgentId, Record<ProviderRunId, ExecutedAgentRouting>> = {};
+  for (const [index, run] of runs.entries()) {
+    const agentId = brandId<AgentId>({ value: `agent-${run.key}` });
+    const runId = runIdOf({ run, index });
+    agentRunHistory[agentId] = [...(agentRunHistory[agentId] ?? []), runId];
+    runRouting[agentId] = {
+      ...runRouting[agentId],
+      [runId]: { provider: run.provider, model: run.model, effort: null, route: null },
+    };
+  }
   const hasFailure = delegations.some((delegation) => delegation.outcome === 'failed');
   const view = aView({
     phase: hasFailure ? 'answering' : 'waiting',
@@ -110,6 +140,8 @@ const aCard = ({
   useAppStore.setState({
     autoTreeViews: { [FIXTURE_SESSION]: [view] },
     sessionTurnSpans: { [FIXTURE_SESSION]: spans },
+    agentRunHistory,
+    runRouting,
     workspaceDurationHistory: { [WORKSPACE]: history },
   });
   return (
@@ -289,10 +321,22 @@ describe('the facts of a row', () => {
     });
     const records = [
       fixtureOf<TelemetryRecord>({
-        value: { kind: 'turn', runId: 'run-lead', estimatedCostUsd: 0.4 },
+        value: {
+          kind: 'turn',
+          runId: 'run-lead',
+          provider: 'anthropic',
+          model: 'claude-sonnet-5-5',
+          estimatedCostUsd: 0.4,
+        },
       }),
       fixtureOf<TelemetryRecord>({
-        value: { kind: 'turn', runId: 'run-impl-0', estimatedCostUsd: 1.25 },
+        value: {
+          kind: 'turn',
+          runId: 'run-impl-0',
+          provider: 'anthropic',
+          model: 'claude-sonnet-5-5',
+          estimatedCostUsd: 1.25,
+        },
       }),
     ];
     useAppStore.setState({
@@ -671,9 +715,9 @@ describe('which agent did what', () => {
         done({ key: 'impl', role: 'implementer' }),
         done({ key: 'test', role: 'tester' }),
       ],
-      spans: [
-        spanOf({ key: 'impl', provider: 'codex', model: 'gpt-5.5' }),
-        spanOf({ key: 'test', provider: 'anthropic', model: 'claude-sonnet-5-5' }),
+      runs: [
+        { key: 'impl', provider: 'codex', model: 'gpt-5.5' },
+        { key: 'test', provider: 'anthropic', model: 'claude-sonnet-5-5' },
       ],
     });
 
@@ -694,13 +738,36 @@ describe('which agent did what', () => {
           routing: { provider: 'codex', model: 'gpt-5.5' },
         }),
       ],
-      spans: [spanOf({ key: 'impl', provider: 'codex', model: 'gpt-5.5' })],
+      runs: [{ key: 'impl', provider: 'codex', model: 'gpt-5.5' }],
     });
 
     const modelOf = ({ key }: { readonly key: string }) =>
       rowOf({ key }).querySelector('[data-agents-model]')?.textContent;
     expect(modelOf({ key: 'impl' })).toBe('GPT-5.5');
     expect(modelOf({ key: 'rev' })).toBe('GPT-5.5');
+  });
+
+  it('names the provider that works now on the row and in the head, not the one that refused', () => {
+    show({
+      delegations: [
+        aDelegation({
+          key: 'impl',
+          role: 'implementer',
+          state: 'running',
+          routing: { provider: 'codex', model: 'gpt-5.5' },
+        }),
+      ],
+      spans: [spanOf({ key: 'impl', provider: 'cursor', model: 'sonnet-5.5' })],
+      runs: [
+        { key: 'impl', provider: 'cursor', model: 'sonnet-5.5' },
+        { key: 'impl', provider: 'codex', model: 'gpt-5.5' },
+      ],
+    });
+
+    expect(firstRow().querySelector('[data-agents-model]')?.textContent).toBe('GPT-5.5');
+    const head = document.querySelector('[data-agents-providers]');
+    expect(head?.querySelector('[data-provider="codex"]')).not.toBeNull();
+    expect(head?.querySelector('[data-provider="cursor"]')).toBeNull();
   });
 
   it('shows the provider alone when the record has no model', () => {

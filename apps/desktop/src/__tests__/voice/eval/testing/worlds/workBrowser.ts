@@ -3,13 +3,10 @@ import { anAgent } from '@goodboy/types/testing';
 import { AUTO_CONFINED_ROLE } from '../../../../../store/slices/turn/confinedRoleOf';
 import type { BrowserTab } from '../../../../../store/slices/browser/types';
 import type { WorldBuilder } from './caseWorld';
-import { READ_ONLY_FACTS } from '../../../../helpers/lendFixtures';
 import { workCaseWorld } from './workCaseWorld';
 import { workMountsOf } from './workMountsOf';
 
 const SEEDED: ReadonlySet<string> = new Set([
-  'browser.lend',
-  'browser.letAct',
   'browser.nextTab',
   'browser.prevTab',
   'browser.pin',
@@ -65,22 +62,6 @@ export const workBrowser: WorldBuilder = ({ fx, commandId }) => {
       browserShownPin: {},
       browserProjectPins: {},
       browserLiveTabs: { [sessionId]: { [docs.id]: 'live-docs', [status.id]: 'live-status' } },
-      ...(commandId === 'browser.letAct' && {
-        browserLends: {
-          [sessionId]: {
-            'live-docs': {
-              tabId: 'live-docs',
-              sessionId,
-              origin: 'https://docs.acme.dev',
-              state: 'lent' as const,
-              endReason: null,
-              lastRead: null,
-              readKinds: [],
-              ...READ_ONLY_FACTS,
-            },
-          },
-        },
-      }),
       browserClosedTabs: {
         [sessionId]: [{ url: 'https://harborline.dev/retries', title: 'Retry notes' }],
       },

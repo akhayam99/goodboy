@@ -5,7 +5,6 @@ use crate::browser::act::acts::{act, answer, log_line, Answer, Answering, Reques
 use crate::browser::act::desk::Resolution;
 use crate::browser::act::facts::Verb;
 use crate::browser::act::wait::{poll_once, Poll, Polled};
-use crate::query_bridge::protocol::NOT_LENT;
 
 #[test]
 fn a_same_origin_link_is_clicked_at_once_with_the_facts_it_was_read_with() {
@@ -285,15 +284,15 @@ fn typing_in_a_form_with_a_submit_control_types_at_once_and_the_line_says_what()
 }
 
 #[test]
-fn an_act_that_moved_the_tab_to_another_origin_ends_the_lend() {
+fn an_act_that_moved_the_tab_to_another_origin_is_noted_and_answers_away() {
     let rig = Rig::new(true, link("Orders", "https://acme.test/orders"));
     *rig.page.live_after_act.borrow_mut() = Some("https://northwind.test/".into());
 
     let code = code_of(rig.act(Verb::Click, None));
 
-    assert_eq!(code.as_deref(), Some(NOT_LENT));
-    assert!(rig.lend().is_none());
-    assert!(*rig.events.ended.borrow() >= 1);
+    assert_eq!(code.as_deref(), Some("away"));
+    let last = rig.lend().expect("lent").act.last_act.expect("noted");
+    assert_eq!(last.label, "Orders");
 }
 
 #[test]

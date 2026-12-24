@@ -56,7 +56,7 @@ export const ArtifactStudio = ({ sessionId }: Props) => {
   const loadSessionArtifacts = useAppStore((s) => s.loadSessionArtifacts);
   const focusedArtifactId = useAppStore((s) => s.focusedArtifactId[sessionId] ?? null);
   const navigate = useAppStore((s) => s.navigate);
-  const up = useAppStore((s) => s.up);
+  const backInSession = useAppStore((s) => s.backInSession);
   const isShown = useAppStore(
     (s) => s.currentSessionId === sessionId && s.activeLens[sessionId] === 'plans',
   );
@@ -204,7 +204,11 @@ export const ArtifactStudio = ({ sessionId }: Props) => {
   if (subject === null && focusedArtifactId !== null && hasArtifacts && hasPlans) {
     return (
       <PaneShell page="artifacts" title="Artifact">
-        <GoneObject noun="artifact" icon={CONCEPT_ICONS.plans} onBack={up} />
+        <GoneObject
+          noun="artifact"
+          icon={CONCEPT_ICONS.plans}
+          onBack={() => backInSession({ sessionId })}
+        />
       </PaneShell>
     );
   }

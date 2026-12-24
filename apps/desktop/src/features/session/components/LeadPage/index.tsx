@@ -29,12 +29,14 @@ export const LeadPage = ({ session, agent, shownAgent = agent, isChatActive, onB
             agent={agent}
             isChatActive={isChatActive}
             onBack={onBack}
-            headOrigin={
-              heads.length === 0 ? null : (
-                <CommentRunOriginLine sessionId={session.id} agent={agent} heads={heads} />
-              )
+            context={
+              <>
+                {heads.length === 0 ? null : (
+                  <CommentRunOriginLine sessionId={session.id} agent={agent} heads={heads} />
+                )}
+                <LeadSteps sessionId={session.id} rootAgentId={agent.id} />
+              </>
             }
-            context={<LeadSteps sessionId={session.id} rootAgentId={agent.id} />}
           />
         ) : (
           <AgentDetailPane

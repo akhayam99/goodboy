@@ -96,6 +96,26 @@ describe('the end of an Auto child page', () => {
     );
   });
 
+  it('offers a restarted browser child its page again, never a bare Confirm', async () => {
+    const store = await importStore();
+    const startBrowserWork = vi.fn(async () => undefined);
+    store.setState({ browserSessionTabs: { [FIXTURE_SESSION]: [] }, startBrowserWork });
+    const base = aDelegation({ key: 'scout', role: 'scout', state: 'awaiting_confirm' });
+    const browser = { url: 'https://acme.test/', site: 'https://acme.test', isRestarted: true };
+    show({ delegation: { ...base, request: { ...base.request, browser } } });
+
+    screen.getByText('Goodboy restarted');
+    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open acme.test again' }));
+    expect(startBrowserWork).toHaveBeenCalledWith({
+      sessionId: FIXTURE_SESSION,
+      delegationId: base.id,
+      url: browser.url,
+      site: browser.site,
+      openTab: expect.any(Function),
+    });
+  });
+
   it('says a paused child asked a question and offers nothing to stop', () => {
     const delegation = aDelegation({ key: 'impl', role: 'implementer', state: 'paused' });
     show({ delegation });

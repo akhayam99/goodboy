@@ -480,7 +480,7 @@ describe('the Overview grid', () => {
   };
 
   it.each(['github', 'draft', 'merged'] as const)(
-    'puts the merge box above the description in the reading column, beside the rail, in the %s state',
+    'puts the title, then the merge box, above the description in the reading column, beside the rail, in the %s state',
     async (variant) => {
       await show({ variant });
 
@@ -489,7 +489,8 @@ describe('the Overview grid', () => {
       const reading = children.find(
         (child) => child.getAttribute('data-slot') === 'reading-column',
       );
-      expect(reading?.firstElementChild).toBe(screen.getByRole('region', { name: 'Merge status' }));
+      expect(reading?.children[0]?.querySelector('h2')).not.toBeNull();
+      expect(reading?.children[1]).toBe(screen.getByRole('region', { name: 'Merge status' }));
       expect(reading?.contains(description())).toBe(true);
       const side = screen.getByRole('group', { name: 'Properties' });
       expect(children[0]?.contains(side)).toBe(true);
@@ -823,7 +824,7 @@ describe('the Overview grid', () => {
   it('names the state, the number and the base once, in the line under the title', async () => {
     await show();
 
-    const line = document.querySelector<HTMLElement>('[data-pr-header-line]');
+    const line = document.querySelector<HTMLElement>('[data-slot="pane-meta"]');
     expect(line?.textContent).toContain('#318');
     expect(line?.textContent).toContain('main');
     expect(screen.queryByRole('region', { name: 'Base' })).toBeNull();

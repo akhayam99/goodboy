@@ -1,5 +1,6 @@
 import { WORKFLOW_ROUTING_REASON_LIMIT } from '../orchestrator/parseWorkflowRoutingProposal';
 import { sha256Hex } from '../slug/sha256';
+import { browserAddressOf } from './browserAddressOf';
 import { delegateChildListOf } from './delegateChildListOf';
 import { delegateChildKeysOf } from './delegateChildKeysOf';
 import { repairedJsonOf } from './repairedJsonOf';
@@ -64,6 +65,7 @@ export type DelegateChildSpec = Readonly<{
   isUserAsked: boolean;
   isMore?: boolean;
   step: string | null;
+  browser?: string;
   notes?: ReadonlyArray<string>;
 }>;
 
@@ -197,6 +199,17 @@ const refuse = ({ slot, code, message }: DelegateChildRefusal): ChildOutcome => 
   refusal: { slot, code, message },
 });
 
+type BrowserRefusalParams = {
+  readonly slot: number;
+};
+
+const browserRefusalOf = ({ slot }: BrowserRefusalParams): ChildOutcome =>
+  refuse({
+    slot,
+    code: 'spec_invalid',
+    message: `child ${slot + 1}: "browser" needs a full https address, or http on localhost`,
+  });
+
 const RETRY_EXCLUSIVE_KEYS = [
   'title',
   'doneWhen',
@@ -242,6 +255,10 @@ type RetryChildParams = {
 };
 
 const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
+  const browser = browserAddressOf({ value: raw['browser'] });
+  if (browser === 'invalid') {
+    return browserRefusalOf({ slot });
+  }
   const ignored = RETRY_EXCLUSIVE_KEYS.filter((key) => {
     const value = raw[key];
     return value !== undefined && value !== null && value !== '';
@@ -288,6 +305,7 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
       isMergeAsked: false,
       isUserAsked: raw['userAsked'] === true,
       step: null,
+      ...(browser !== null && { browser }),
       ...(notes.length > 0 && { notes }),
     },
   };
@@ -317,13 +335,21 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       message: `child ${slot + 1}: publish needs a mode of push or force`,
     });
   }
+  const browser = browserAddressOf({ value: raw['browser'] });
+  if (browser === 'invalid') {
+    return browserRefusalOf({ slot });
+  }
   const rawRole = raw['role'];
   const exactRole = parseAutoDelegationRole({ role: rawRole });
   const hasRole = rawRole !== undefined && rawRole !== null && rawRole !== '';
   const nearestRole =
     hasRole && exactRole === null ? nearestAutoDelegationRole({ role: rawRole }) : null;
   const named = exactRole ?? nearestRole;
-  const role = named ?? (revises === null ? DELEGATE_FALLBACK_ROLE : null);
+  const isMovedToScout =
+    browser !== null && revises === null && named !== null && named !== 'scout';
+  const role = isMovedToScout
+    ? DELEGATE_FALLBACK_ROLE
+    : (named ?? (revises === null ? DELEGATE_FALLBACK_ROLE : null));
   const task = clippedTextOf({ value: raw['task'], max: DELEGATE_TASK_CHARS });
   if (revises === null && task === null) {
     return refuse({ slot, code: 'spec_invalid', message: `child ${slot + 1} needs a task` });
@@ -333,7 +359,10 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
     givenReason ?? (revises === null ? DELEGATE_DEFAULT_REASON : DELEGATE_REVISE_REASON);
   const confirm = confirmFlagOf({ value: raw['confirm'], slot });
   const notes = [
-    ...(hasRole && role !== null && rawRole !== role
+    ...(isMovedToScout
+      ? [`child ${slot + 1}: only a scout works in the browser, so it was started as a scout`]
+      : []),
+    ...(hasRole && role !== null && rawRole !== role && !isMovedToScout
       ? [`child ${slot + 1}: "${String(rawRole)}" is not a job, so it was started as ${role}`]
       : []),
     ...(!hasRole && named === null && role !== null
@@ -378,6 +407,7 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       isUserAsked: raw['userAsked'] === true,
       isMore: raw['more'] === true,
       step: clippedTextOf({ value: raw['step'], max: DELEGATE_FIELD_CHARS }),
+      ...(browser !== null && revises === null && { browser }),
       ...(notes.length > 0 && { notes }),
     },
   };
@@ -450,6 +480,7 @@ export const hashDelegateChildren = ({ children }: HashParams): string =>
         ...(child.isMergeAsked ? [['merge', true]] : []),
         ...(child.isUserAsked ? [['userAsked', true]] : []),
         ...(child.step === null ? [] : [['step', child.step]]),
+        ...(child.browser === undefined ? [] : [['browser', child.browser]]),
       ]),
     ),
   );

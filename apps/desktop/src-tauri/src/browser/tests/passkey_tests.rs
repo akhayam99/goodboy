@@ -9,6 +9,7 @@ use tauri::{App, Manager};
 
 use super::BrowserRegistry;
 use super::{app_with_windows, open, webview};
+use crate::browser::act::note_sign_in;
 use crate::browser::commands::{
     ask_passkey_again, choose_passkey, dismiss_passkey, list_passkeys, remove_passkey, steered_tab,
 };
@@ -428,6 +429,7 @@ fn lending_the_tab_ends_the_touch_and_a_lent_tab_asks_for_none() {
         LendParams {
             tab_id: &id,
             session_id: SESSION,
+            site: None,
             is_serving: true,
         },
     )
@@ -445,6 +447,117 @@ fn lending_the_tab_ends_the_touch_and_a_lent_tab_asks_for_none() {
     );
     assert_eq!(bench.touches(), touches);
     assert_eq!(bench.rows(), 1);
+}
+
+const LENT_SITE: &str = "https://acme.test";
+const SIGN_IN_PAGE: &str = "https://login.harborline.test/";
+
+fn lend_for_the_site(bench: &Bench, tab_id: &str) {
+    lend_tab(
+        &webview(&bench.app, "main"),
+        LendParams {
+            tab_id,
+            session_id: SESSION,
+            site: Some(LENT_SITE),
+            is_serving: true,
+        },
+    )
+    .expect("lends");
+}
+
+fn land_in(app: &App<MockRuntime>, tab_id: &str, url: &str) {
+    report_load(app.handle(), tab_id, LoadPhase::Started, url);
+    report_load(app.handle(), tab_id, LoadPhase::Finished, url);
+}
+
+fn land(bench: &Bench, tab_id: &str, url: &str) {
+    land_in(&bench.app, tab_id, url);
+}
+
+#[test]
+fn a_lent_tab_takes_a_passkey_while_it_is_away_and_none_once_it_is_back() {
+    let bench = bench();
+    let id = open(&bench.app, "main", SESSION);
+    bench.create(&id, "dana");
+    lend_for_the_site(&bench, &id);
+
+    land(&bench, &id, SIGN_IN_PAGE);
+    let away = answer(&bench.send(&id, "get", 3, get_options()));
+    assert_eq!(away["error"], Value::Null, "{away}");
+
+    land(&bench, &id, LENT_SITE);
+    let touches = bench.touches();
+    let back = answer(&bench.send(&id, "get", 4, get_options()));
+    assert_eq!(back["error"], NOT_ALLOWED);
+    assert_eq!(bench.touches(), touches);
+}
+
+#[test]
+fn a_ceremony_open_while_the_lent_tab_comes_back_ends_with_no_answer() {
+    let bench = bench();
+    let id = open(&bench.app, "main", SESSION);
+    bench.create(&id, "dana");
+    lend_for_the_site(&bench, &id);
+    land(&bench, &id, SIGN_IN_PAGE);
+    let waiting = bench.held_get(&id);
+
+    land(&bench, &id, LENT_SITE);
+
+    assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
+    assert_eq!(bench.facts(&id).passkey_ask, None);
+}
+
+fn mark_sign_in(app: &App<MockRuntime>, tab_id: &str, is_at_sign_in: bool) {
+    let lend = app
+        .state::<BrowserRegistry>()
+        .lend_of(tab_id)
+        .expect("lent");
+    note_sign_in(app.handle(), &lend, is_at_sign_in);
+}
+
+#[test]
+fn a_sign_in_page_of_the_lent_site_takes_a_passkey_until_the_mark_goes() {
+    let bench = bench();
+    let id = open(&bench.app, "main", SESSION);
+    bench.create(&id, "dana");
+    lend_for_the_site(&bench, &id);
+    land(&bench, &id, LENT_SITE);
+    mark_sign_in(&bench.app, &id, true);
+    let signed = answer(&bench.send(&id, "get", 3, get_options()));
+    assert_eq!(signed["error"], Value::Null, "{signed}");
+    let waiting = bench.held_get(&id);
+
+    mark_sign_in(&bench.app, &id, false);
+
+    assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
+    let touches = bench.touches();
+    let after = answer(&bench.send(&id, "get", 5, get_options()));
+    assert_eq!(after["error"], NOT_ALLOWED);
+    assert_eq!(bench.touches(), touches);
+}
+
+#[test]
+fn a_notice_goodboy_cannot_serve_stays_while_the_lend_changes() {
+    let app = app_with_windows(&["main"]);
+    let id = open(&app, "main", SESSION);
+    lend_tab(
+        &webview(&app, "main"),
+        LendParams {
+            tab_id: &id,
+            session_id: SESSION,
+            site: Some(LENT_SITE),
+            is_serving: true,
+        },
+    )
+    .expect("lends");
+    land_in(&app, &id, LENT_SITE);
+    let registry = app.state::<BrowserRegistry>();
+    registry.mark_passkey_blocked(&id).expect("marks");
+
+    mark_sign_in(&app, &id, true);
+    mark_sign_in(&app, &id, false);
+
+    assert!(registry.facts(&id).expect("open").is_passkey_blocked);
 }
 
 #[test]

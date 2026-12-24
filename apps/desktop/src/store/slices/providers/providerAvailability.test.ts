@@ -16,6 +16,9 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../storyHarness';
+import type { AuthState } from '../../../features/providers/providers';
+import { autoRoutableProviders } from '../../../features/providers/autoRoutableProviders';
+import { selectCandidateInputs } from '../../runtime/models/selectCandidateInputs';
 import { applyProviderHealthAction } from './applyProviderHealthAction';
 
 let useAppStore: StoryStore;
@@ -24,15 +27,13 @@ beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
-type AuthAnswer = {
-  readonly state: 'connected' | 'disconnected' | 'unknown';
-  readonly identity: string | null;
-};
+type AuthAnswer = Pick<AuthState, 'state' | 'identity' | 'verified'>;
 
 const CONNECTED: AuthAnswer = {
   state: 'connected',
   identity: 'ada@harborline.dev',
 };
+const CONNECTED_FROM_DISK: AuthAnswer = { ...CONNECTED, verified: false };
 const SIGNED_OUT: AuthAnswer = { state: 'disconnected', identity: null };
 
 const okStatus = (id: string) => ({
@@ -291,6 +292,74 @@ describe('markProviderFailure', () => {
     await check();
 
     expect(availabilityOf('cursor')).toMatchObject({ state: 'available', failure: null });
+  });
+
+  it('keeps a sign-in failure when the check only read a saved sign-in the service never confirmed', async () => {
+    cursorAuth = () => CONNECTED_FROM_DISK;
+    await check();
+    useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'authentication' });
+
+    vi.setSystemTime(Date.now() + 130_000);
+    await check();
+    vi.setSystemTime(Date.now() + 60 * 60_000);
+    await check();
+
+    expect(availabilityOf('cursor')).toMatchObject({ state: 'signed-out' });
+  });
+
+  it('clears it when the same check saw the provider signed out and then signed in', async () => {
+    cursorAuth = () => CONNECTED_FROM_DISK;
+    await check();
+    useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'authentication' });
+    cursorAuth = () => SIGNED_OUT;
+    vi.setSystemTime(Date.now() + 130_000);
+    await check();
+    vi.setSystemTime(Date.now() + 11_000);
+    await check();
+    expect(availabilityOf('cursor')).toMatchObject({ state: 'signed-out' });
+
+    cursorAuth = () => CONNECTED_FROM_DISK;
+    vi.setSystemTime(Date.now() + 60_000);
+    await check();
+
+    expect(availabilityOf('cursor')).toMatchObject({ state: 'available', failure: null });
+  });
+
+  it('leaves the provider out of new work until a sign in, and keeps the order of the others', async () => {
+    cursorAuth = () => CONNECTED_FROM_DISK;
+    await check();
+    const routable = () => autoRoutableProviders({ providers: useAppStore.getState().providers });
+    const before = routable();
+    expect(before).toContain('cursor');
+
+    useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'authentication' });
+    expect(routable()).toEqual(before.filter((id) => id !== 'cursor'));
+
+    vi.setSystemTime(Date.now() + 130_000);
+    await check();
+    expect(routable()).toEqual(before.filter((id) => id !== 'cursor'));
+
+    applyProviderHealthAction({
+      set: useAppStore.setState,
+      get: useAppStore.getState,
+      providerId: 'cursor',
+      action: { type: 'signed_in', at: Date.now() },
+    });
+    expect(routable()).toEqual(before);
+  });
+
+  it('names the provider signed out in the list the choice reads', async () => {
+    await check();
+    useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'authentication' });
+
+    const inputs = selectCandidateInputs({
+      state: useAppStore.getState(),
+      nowMs: Date.now(),
+      turns: [],
+    });
+
+    expect(inputs.signedOut).toEqual(['cursor']);
+    expect(inputs.breakerOpen).toEqual([]);
   });
 
   it('keeps the time of the last real check, so a run failure is not counted as a check', async () => {

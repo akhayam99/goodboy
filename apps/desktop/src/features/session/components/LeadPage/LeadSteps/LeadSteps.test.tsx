@@ -59,6 +59,23 @@ afterEach(() => {
 });
 
 describe('LeadSteps', () => {
+  it('brings the step at work into view', () => {
+    const scroll = vi
+      .spyOn(Element.prototype, 'scrollIntoView')
+      .mockImplementation(() => undefined);
+    show({
+      ...aView({
+        delegations: [aDelegation({ key: 'build', role: 'implementer', state: 'running' })],
+      }),
+      guide: GUIDE,
+    });
+
+    const running = document.querySelector('li[data-step-state="running"]');
+    expect(running).not.toBeNull();
+    expect(scroll.mock.contexts).toEqual([running]);
+    scroll.mockRestore();
+  });
+
   it('lists the usual steps with the skipped and the added ones marked', () => {
     show({ ...aView(), guide: GUIDE });
 
@@ -69,11 +86,13 @@ describe('LeadSteps', () => {
       'queued',
       'added',
     ]);
-    screen.getByText('Skipped: findings carried over');
-    screen.getByRole('button', { name: 'Why the Lead added this step' });
+    screen.getByRole('button', {
+      name: 'Find what it touches. Skipped: findings carried over',
+    });
+    screen.getByRole('button', { name: 'Add a rounding mode flag. Added: Both modes are needed.' });
   });
 
-  it('pins the Lead plan with a dropped step marked Dropped', () => {
+  it('keeps a dropped step in its place on the one line, with the reason on its name', () => {
     const plan = anArtifactRow({
       id: 'artifact-plan',
       kind: 'plan',
@@ -82,11 +101,11 @@ describe('LeadSteps', () => {
         '## Steps',
         '',
         '- 1 Find why answers are lost: read the resume call',
-        '- 2 Fix the api: patch payments-api',
+        '- 3 Fix the api: patch payments-api',
         '',
         '## Dropped',
         '',
-        '- 3 Fix the client: not needed after the api fix',
+        '- 2 Fix the client: not needed after the api fix',
       ].join('\n'),
     });
     const owned = {
@@ -113,10 +132,11 @@ describe('LeadSteps', () => {
     const items = [...document.querySelectorAll('li[data-step-state]')];
     expect(items.map((item) => item.getAttribute('data-step-state'))).toEqual([
       'done',
-      'queued',
       'dropped',
+      'queued',
     ]);
-    screen.getByText('not needed after the api fix');
+    screen.getByRole('button', { name: 'Fix the client. Dropped: not needed after the api fix' });
+    expect(screen.queryByText('not needed after the api fix')).toBeNull();
   });
 
   it('draws nothing for a run with no workflow', () => {

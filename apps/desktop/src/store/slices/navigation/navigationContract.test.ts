@@ -27,7 +27,7 @@ import { STORE_IMPORT_TIMEOUT_MS, importStore, type StoryStore } from '../../sto
 import { parseLocation } from '../../../features/workspace/windowLayout';
 import { createDrawerSlice } from '../drawer';
 import { createNavigationSlice } from '.';
-import { parentPlace } from './parentPlace';
+import { backOf } from './backOf';
 import { canonicalLocation } from './canonicalLocation';
 import { captureWindowLocation } from './captureWindowLocation';
 import { agentPlace, branchPlace, sessionPlace } from './place';
@@ -108,10 +108,8 @@ const placeOf = ({ store }: StoreParams): Place =>
 const topOf = ({ store }: StoreParams): Location =>
   captureWindowLocation({ state: store.getState() });
 
-const backRowOf = ({ store }: StoreParams): Place | null => {
-  const parent = parentPlace({ state: store.getState(), place: placeOf({ store }) });
-  return parent === null || parent.at !== 'session' ? null : parent;
-};
+const backRowOf = ({ store }: StoreParams): Place | null =>
+  backOf({ state: store.getState(), sessionId: S1 })?.place ?? null;
 
 const depthOf = ({ store }: StoreParams): number =>
   store.getState().navigation[WS]?.entries.length ?? 0;
@@ -166,13 +164,14 @@ describe('the back row and History Back', () => {
   it('Work tab to Lead: the back row returns to the tab, never to a list', () => {
     const store = windowStore({ hasBranch: true });
     store.getState().navigate({ to: OVERVIEW });
+    store.getState().navigate({ to: WORK_TAB });
     store.getState().navigate({ to: agentPlace({ sessionId: S1, agentId: LEAD }) });
-    store.getState().amendFocus({ patch: { runGroup: { groupKey: 'lead', mountPath: WORKTREE } } });
+    const target = { kind: 'branch', mountPath: WORKTREE, tab: 'work' };
 
-    expect(backRowOf({ store })).toEqual(WORK_TAB);
+    expect(backRowOf({ store })).toMatchObject({ view: { target } });
 
-    store.getState().back();
-    expect(placeOf({ store })).toEqual(OVERVIEW);
+    store.getState().up();
+    expect(placeOf({ store })).toMatchObject({ view: { target } });
   });
 
   it('a sub agent goes back to its Lead page', () => {
@@ -200,7 +199,7 @@ describe('the back row and History Back', () => {
     expect(placeOf({ store })).toEqual(LEAD_PAGE);
   });
 
-  it('a reload: the back row is the same, History Back is empty', async () => {
+  it('a reload: the back row is the parent, History Back is empty', async () => {
     const before = windowStore({ hasBranch: true });
     before.getState().navigate({ to: RUNS });
     before.getState().navigate({ to: agentPlace({ sessionId: S1, agentId: LEAD }) });
@@ -211,7 +210,7 @@ describe('the back row and History Back', () => {
     const after = await reloaded({ store: before, hasBranch: true });
 
     expect(placeOf({ store: after })).toEqual(LEAD_PAGE);
-    expect(backRowOf({ store: after })).toEqual(WORK_TAB);
+    expect(backRowOf({ store: after })).toEqual(OVERVIEW);
     expect(depthOf({ store: after })).toBe(1);
     after.getState().back();
     expect(placeOf({ store: after })).toEqual(LEAD_PAGE);

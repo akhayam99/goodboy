@@ -2,6 +2,7 @@ import type { AutoLevel } from '@goodboy/core/auto';
 import type { PullRequestFacts } from '../../actions/kinds/pullRequestFacts';
 import type { MergeTrain } from '../../../store/slices/pr-series/mergeTrain';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import type { ExecutedAgentRouting } from '../../../store/slices/turn/executedAgentRouting';
 import type {
   Agent,
   ArtifactComment,
@@ -9,6 +10,7 @@ import type {
   ChatSummary,
   IntegrationDraft,
   OpenQuestion,
+  ProviderRunId,
   PullRequestState,
   Session,
   SessionArtifact,
@@ -61,7 +63,10 @@ export type WorkspaceScope = Readonly<{
   spendUsd: Readonly<Record<string, number>>;
   telemetry: Readonly<Record<string, ReadonlyArray<TelemetryRecord>>>;
   stepCounts?: Readonly<Record<string, number>>;
-  agentRunHistory?: Readonly<Record<string, ReadonlyArray<string>>>;
+  agentRunHistory?: Readonly<Record<string, ReadonlyArray<ProviderRunId>>>;
+  runRouting?: Readonly<
+    Record<string, Readonly<Record<ProviderRunId, ExecutedAgentRouting>> | undefined>
+  >;
   budgets: Readonly<Record<string, SessionBudget | undefined>>;
   slackDrafts: Readonly<Record<string, ReadonlyArray<IntegrationDraft>>>;
   trees: Readonly<Record<string, ReadonlyArray<AutoTreeView>>>;

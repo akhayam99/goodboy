@@ -31,6 +31,7 @@ import { descendantAgentsOf } from './descendantAgentsOf';
 import { runAgentCountOf } from './runAgentCountOf';
 import { placedAgentsOf } from './placedAgentsOf';
 import { NO_TOUCHED_MOUNT_IDS, type TouchedMountIds } from './touchedMountIdsOf';
+import { workedMountIdsOf } from './workedMountIdsOf';
 import { workBranchesOf, type WorkBranch, type WorkBranchProject } from './workBranchesOf';
 
 type SessionRunKind = 'auto' | 'agent';
@@ -353,7 +354,13 @@ export const sessionRunsOf = ({
         endedAgentIds,
       }),
     );
-  const placedAgents = placedAgentsOf({ agents, autoViews, mounts, touchedMountIds });
+  const workedMountIds = workedMountIdsOf({ agents, autoViews, mounts, touchedMountIds });
+  const placedAgents = placedAgentsOf({
+    agents,
+    autoViews,
+    mounts,
+    touchedMountIds: workedMountIds,
+  });
   return [...autoRows, ...agentRows]
     .map((row) => {
       const branches = workBranchesOf({
@@ -361,14 +368,14 @@ export const sessionRunsOf = ({
         agents: placedAgents,
         mounts,
         projects,
-        touchedMountIds,
+        touchedMountIds: workedMountIds,
       });
       const touched = workBranchesOf({
         agentIds: row.agentIds,
         agents: placedAgents,
         mounts,
         projects,
-        touchedMountIds,
+        touchedMountIds: workedMountIds,
         isDetachedIncluded: true,
       });
       return {

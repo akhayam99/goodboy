@@ -57,10 +57,6 @@ const lendOf = ({
   tabId: 'live-invoices',
   sessionId: session.id,
   origin: 'https://acme.test',
-  state: 'lent',
-  endReason: null,
-  lastRead: null,
-  readKinds: [],
   ...READ_ONLY_FACTS,
   canAct: true,
   ask: {
@@ -110,13 +106,13 @@ describe('a browser ask in the attention registry', () => {
     expect(needsYou.moves[0]?.reason).toBe('browser-ask');
   });
 
-  it('drops the ask once an event cleared it, a take back, or a lend that ended', () => {
+  it('drops the ask once an event cleared it, or a lend that ended', () => {
     const session = seeded({ session: sessionOf({ goal: 'Invoice Northwind' }) });
 
     putLend({ session, lend: lendOf({ session, patch: { ask: null } }) });
     expect(stageInfoOf(useAppStore.getState(), session).attention).toBeNull();
 
-    putLend({ session, lend: lendOf({ session, patch: { state: 'ended', endReason: 'origin' } }) });
+    useAppStore.setState({ browserLends: {} });
     expect(stageInfoOf(useAppStore.getState(), session).attention).toBeNull();
 
     putLend({ session, lend: lendOf({ session, patch: { canAct: false } }) });

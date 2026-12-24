@@ -38,6 +38,8 @@ export type AutoBridgeCall =
       delegationId: string;
       decision: DelegationDecision;
       hint?: string;
+      tabId?: string;
+      site?: string;
     }>
   | Readonly<{ kind: 'answerAsk'; askId: string; answer: AskAnswer }>;
 

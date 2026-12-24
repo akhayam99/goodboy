@@ -60,7 +60,7 @@ afterEach(() => {
 
 describe('the footer of the chat box', () => {
   it(
-    'shows the initiative on a Lead and the model after it, with no limit chip',
+    'shows the spend first right of the initiative on a Lead, then the model',
     async () => {
       render(
         <ToastProvider>
@@ -73,14 +73,14 @@ describe('the footer of the chat box', () => {
       const initiative = labels.findIndex((label) => label.startsWith('Initiative level'));
       const model = labels.findIndex((label) => label.startsWith('Model routing:'));
       expect(initiative).toBeGreaterThan(0);
-      expect(model).toBeGreaterThan(initiative);
-      expect(labels.some((label) => label.startsWith('Limit: '))).toBe(false);
+      expect(labels[initiative + 1]).toMatch(/^Spent \$[\d.]+ of \$[\d.]+$/);
+      expect(model).toBeGreaterThan(initiative + 1);
     },
     TEST_TIMEOUT_MS,
   );
 
   it(
-    'keeps the model and no initiative or limit on a helper agent',
+    'keeps the model and the spend of the run on a helper agent, with no initiative',
     async () => {
       render(
         <ToastProvider>
@@ -92,7 +92,7 @@ describe('the footer of the chat box', () => {
       const labels = labelsOf(toolbar);
       expect(labels.some((label) => label.startsWith('Model routing:'))).toBe(true);
       expect(labels.some((label) => label.startsWith('Initiative level'))).toBe(false);
-      expect(labels.some((label) => label.startsWith('Limit: '))).toBe(false);
+      expect(labels.filter((label) => label.startsWith('Spent '))).toHaveLength(1);
     },
     TEST_TIMEOUT_MS,
   );

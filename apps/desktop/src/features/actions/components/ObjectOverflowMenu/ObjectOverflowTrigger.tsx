@@ -18,7 +18,7 @@ import { useObjectRun } from '../../hooks/useObjectRun';
 import { ObjectOverflowList } from './ObjectOverflowList';
 
 const NO_OMISSIONS: ReadonlyArray<string> = [];
-const NO_FOOTER: ReadonlyArray<MenuEntry> = [];
+const NO_ENTRIES: ReadonlyArray<MenuEntry> = [];
 const NO_PANEL_OMISSIONS: ReadonlySet<string> = new Set();
 
 export type ObjectOverflowMenuProps = ObjectOverflowTriggerProps & {
@@ -44,6 +44,7 @@ export type ObjectOverflowTriggerProps = ActionMenuBehavior & {
   readonly onlyOf?: ActionListOf;
   readonly viewing?: ActionViewing | null;
   readonly disabled?: boolean;
+  readonly leading?: ReadonlyArray<MenuEntry> | undefined;
   readonly footer?: ReadonlyArray<MenuEntry>;
   readonly onOpen?: () => void;
   readonly onArm?: OnArm;
@@ -67,7 +68,8 @@ export const ObjectOverflowTrigger = ({
   onlyOf,
   disabled = false,
   viewing = null,
-  footer = NO_FOOTER,
+  leading = NO_ENTRIES,
+  footer = NO_ENTRIES,
   onOpen,
   onArm,
   onPreview,
@@ -133,6 +135,7 @@ export const ObjectOverflowTrigger = ({
         onPreview={onPreview}
         track={track}
         isHeld={isHeld}
+        leading={leading}
         trailing={[...footer, ...panelEntries.filter((entry) => !omitPanel.has(entry.key))]}
       />
     </AnchoredPopover>

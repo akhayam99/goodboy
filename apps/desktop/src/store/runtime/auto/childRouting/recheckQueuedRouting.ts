@@ -16,6 +16,7 @@ import { writerFamilyOf } from './writerFamilyOf';
 const REPLACING_CAUSES: ReadonlyArray<CandidateCause> = [
   'off',
   'not-connected',
+  'signed-out',
   'at-limit',
   'cooldown',
   'breaker',

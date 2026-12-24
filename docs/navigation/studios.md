@@ -1,6 +1,6 @@
 # Studios
 
-> **Read this when** you add or change a studio (Tasks, Chat, Workflows, Notifications, the Guide), its band, its page rail or a record page. **Not for** Settings ([settings.md](settings.md)), the Terminal page ([terminal.md](terminal.md)) or studio trails ([trails.md](trails.md)).
+> **Read this when** you add or change a studio (Tasks, Chat, Workflows, Notifications, the Guide), its band, its page rail or a record page. **Not for** Settings ([settings.md](settings.md)) or the Terminal page ([terminal.md](terminal.md)).
 
 Every studio (Tasks, Chat, Workflows, Terminal, Impact, Notifications, Settings,
 Changelog, the guide, Add workspace) is a page in the one main slot, drawn inside
@@ -9,7 +9,7 @@ the content sheet over the page it replaces.
 - The page under it stays mounted and inert, and every session drawer parks until
   the studio closes ([surfaces.md](surfaces.md#the-dock-keeps-its-panels)). The
   places rail stays live beside it (`App.tsx` supplies `AppShell.leftRail`).
-- One studio is open at a time. Studios are not part of the breadcrumb IA.
+- One studio is open at a time.
 - There is no Close button. A door page leaves by another door, Back or Esc; an
   app page (Settings, Help, New workspace) shows `Back to app` with the Esc chip
   at the top left of its band (`StudioBackButton`, `close: 'back'` in
@@ -48,7 +48,7 @@ the content sheet over the page it replaces.
 
 ### The band holds no title
 
-`StudioBand` never draws a crumb title, an icon or a subtitle; the page `h1` is
+`StudioBand` never draws a title, an icon or a subtitle; the page `h1` is
 the one title. `STUDIO_META[kind].close` places the exit:
 
 | `close` | Studios                                                        | Band                                                         |
@@ -56,12 +56,11 @@ the one title. `STUDIO_META[kind].close` places the exit:
 | `none`  | Tasks, Chat, Workflows, Terminal, Impact, Ports, Notifications | none; the door or Escape leaves                              |
 | `back`  | Settings, Help, Add workspace                                  | 40px, only `Back to app` and the Esc chip, in a `PageColumn` |
 
-- A band also appears when the body claims it with a `StudioTrail` or passes a
-  header accessory. While a band shows, the frame hands its body
-  `UnderTrailContext`, so the title adds no 8px; a bandless page sits on the 8px
-  header inset (`frameGeometryOf`), like a session page.
-- The provider wraps the body whether or not the band is drawn, so a trail that
-  claims the band never remounts the page (Tasks Open lost its record that way).
+- A band also appears when the body passes a header accessory. While a band
+  shows, the frame hands its body `UnderTrailContext`, so the title adds no 8px;
+  a bandless page sits on the 8px header inset (`frameGeometryOf`), like a
+  session page. The provider wraps the body whether or not the band is drawn, so
+  the page never remounts.
 - The frame root carries `data-studio-title` for the journey tests.
 - Each studio has one `h1` in the 32px title row (`PaneTitleRow`, fixed `h-8`,
   actions at its right, a long title truncates): Tasks the view's name;
@@ -69,6 +68,20 @@ the one title. `STUDIO_META[kind].close` places the exit:
   the end of the tab row; Impact with the period selector in the row and a meta
   line under it; Help and Notifications through `PaneShell`; the Chat thread's
   title (`ChatHeader`). Exactly one `h1` per studio scene.
+
+### A page inside a studio
+
+A page opened from a studio's own page (a workflow, Saved steps, a provider or a
+session in Spend, a provider or a tool in Connections, a full Tasks record, a
+meeting, the meetings list, Your list, archived chats) wears the head of a session
+page: one back button, then its title on one line under it.
+
+- The page asks `useStudioBack({ word, onBack })` and hands the result to
+  `PaneShell` as `back`. The word is the parent's name: `Workflows`, `Spend`,
+  `Accounts`, `Tasks`, `Calendar`, `Meetings`, `Chat`.
+- The same hook claims `studioUpSlot`, so Esc and ⌘↑ do what the button does.
+- The head is `PageHead` in `@goodboy/ui`, the one `SessionPageHead` draws too, and
+  it stays pinned while the page scrolls.
 
 ## One Esc stack
 

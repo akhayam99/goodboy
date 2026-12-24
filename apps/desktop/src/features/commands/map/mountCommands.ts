@@ -1,6 +1,7 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { frontCommand } from './frontCommand';
 import { mountActionCommand } from './mountActionCommand';
+import { MOUNT_COPY_SETUP_FILES } from './mountCopySetupFiles';
 
 const ABORT_REBASE = mountActionCommand({
   actionId: 'mount.abortRebase',
@@ -87,6 +88,7 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
       en: ['start a lead on the rebase conflicts'],
     },
   }),
+  MOUNT_COPY_SETUP_FILES,
   mountActionCommand({
     actionId: 'mount.close',
     verb: 'Close',

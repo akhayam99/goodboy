@@ -8,11 +8,14 @@ import { autoTreeWordOf } from '../autoTreeWordOf';
 import { dockPlanOf } from '../dockPlanOf';
 import { planDiscardAskOf } from '../planDiscardAskOf';
 import { askBarsOf } from './askBarOf';
+import { AutoBrowserStart } from './AutoBrowserStart';
 import { AutoDockBreaker } from './AutoDockBreaker';
 import { AutoDockAttachments } from './AutoDockAttachments';
 import { AutoDockAsk } from './AutoDockAsk';
 import { AutoDockHold } from './AutoDockHold';
 import { AutoDockLive } from './AutoDockLive';
+import { LeadBudgetNotice } from './LeadBudgetNotice';
+import { leadBudgetNoticeOf } from './leadBudgetNoticeOf';
 import { AutoDockMerged } from './AutoDockMerged';
 import { AutoDockNotes } from './AutoDockNotes';
 import { levelGateOf } from '@goodboy/core/auto';
@@ -68,6 +71,10 @@ export const AutoDock = ({
   const projectAsk =
     hasAskAbove || isHoldShown || isPlanWaiting || isNextShown ? null : projectAskOf({ view });
   const asks = askBarsOf({ view });
+  const budgetNotice = leadBudgetNoticeOf({
+    view,
+    isRootLive: rootTurn?.kind === 'running' || rootTurn?.kind === 'starting',
+  });
   const askBar =
     hasAskAbove || isHoldShown || isPlanWaiting || isNextShown || projectAsk !== null
       ? null
@@ -96,7 +103,15 @@ export const AutoDock = ({
           discardAsk={planDiscardAskOf({ view, row: plan.row })}
         />
       )}
-      {!isNextShown ? null : (
+      {!isNextShown ? null : nextStep.action.browser !== null ? (
+        <AutoBrowserStart
+          key={nextStep.action.delegationId}
+          sessionId={sessionId}
+          action={nextStep.action}
+          ask={nextStep.action.browser}
+          isSecondary={isPlanApproveShown}
+        />
+      ) : (
         <AutoNextAction
           sessionId={sessionId}
           rootAgentId={view.tree.rootAgentId}
@@ -127,7 +142,16 @@ export const AutoDock = ({
       )}
       <AutoDockNotes sessionId={sessionId} isUpdatedHidden={isInStrip} />
       <AutoDockAttachments sessionId={sessionId} view={view} />
-      <AutoDockLive sessionId={sessionId} view={view} rootAgent={rootAgent} actions={actions} />
+      <AutoDockLive
+        sessionId={sessionId}
+        view={view}
+        rootAgent={rootAgent}
+        actions={actions}
+        isLimitShown={budgetNotice?.kind === 'limit'}
+      />
+      {budgetNotice === null ? null : (
+        <LeadBudgetNotice key={budgetNotice.treeId} notice={budgetNotice} sessionId={sessionId} />
+      )}
     </div>
   );
 };

@@ -2,6 +2,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { listen, type EventCallback } from '@tauri-apps/api/event';
+import type { AutoDelegation } from '@goodboy/db';
 import type { SessionId } from '@goodboy/types';
 import { nextAgentId, nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
 import {
@@ -17,13 +18,11 @@ import {
 import { READ_ONLY_FACTS } from '../../../../__tests__/helpers/lendFixtures';
 import type { BrowserTab } from '../../../../store/slices/browser/types';
 import type { BrowserLendEvent, TabLend } from '../../../../store/slices/browser-lend/types';
-import { agentPlace } from '../../../../store/slices/navigation/place';
-import { aView, FIXTURE_ROOT } from '../../../auto/testing/autoViewFixtures';
+import { aDelegation, aView, FIXTURE_ROOT } from '../../../auto/testing/autoViewFixtures';
 import { ToastProvider } from '../../../../shared/components/Toast';
-import { formatClock } from '../../../../shared/utils/time/formatClock';
 import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
-import type { BrowserTabFacts } from '../../types';
+import type { BrowserConsoleRead, BrowserTabFacts } from '../../types';
 import { BrowserPane } from './index';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -41,8 +40,9 @@ const HOST_ID = nextSessionId();
 const OWNER_ID = nextSessionId();
 const LEAD = nextAgentId();
 const LEND_EVENT = 'browser://tab-lend';
-const CHECKOUT_URL = 'http://localhost:5173/checkout';
-const READ_AT = new Date(2026, 11, 19, 19, 42).getTime();
+const SITE = 'http://localhost:5173';
+const ACT_AT = new Date(2026, 11, 24, 14, 2).getTime();
+const SIGN_IN_BANNER = 'Sign in here once, or open the page in your browser.';
 
 type RowParams = {
   readonly id: string;
@@ -53,7 +53,7 @@ type RowParams = {
 
 type FactsParams = {
   readonly tab: BrowserTab;
-  readonly state?: BrowserTabFacts['state'];
+  readonly isPasskeyBlocked?: boolean;
 };
 
 type LendArgs = {
@@ -64,14 +64,18 @@ type EventParams = {
   readonly event: Partial<BrowserLendEvent>;
 };
 
+type WorkerParams = {
+  readonly sessionId: SessionId;
+  readonly tabId: string;
+  readonly state: AutoDelegation['state'];
+};
+
 let store: StoryStore;
 let handlers: Map<string, Array<EventCallback<unknown>>>;
 let live: ReadonlyArray<BrowserTabFacts>;
 let lends: ReadonlyArray<TabLend>;
-let isBridgeOn: boolean;
-let refusal: string | null;
+let consoleRead: BrowserConsoleRead;
 let takeBackRefusal: string | null;
-let lendGate: Promise<void> | null;
 
 const rowOf = ({ id, sessionId, url, title }: RowParams): BrowserTab => ({
   id,
@@ -84,22 +88,22 @@ const rowOf = ({ id, sessionId, url, title }: RowParams): BrowserTab => ({
   updatedAt: 1,
 });
 
-const factsOf = ({ tab, state = 'live' }: FactsParams): BrowserTabFacts => ({
+const factsOf = ({ tab, isPasskeyBlocked = false }: FactsParams): BrowserTabFacts => ({
   id: `live-${tab.id}`,
   sessionId: tab.sessionId ?? HOST_ID,
   url: tab.url,
   title: tab.title,
-  state,
+  state: 'live',
   isShown: false,
   hiddenSinceMs: null,
   openerId: null,
-  isPasskeyBlocked: false,
+  isPasskeyBlocked,
 });
 
 const CHECKOUT = rowOf({
   id: 'checkout',
   sessionId: HOST_ID,
-  url: CHECKOUT_URL,
+  url: `${SITE}/checkout`,
   title: 'Checkout',
 });
 const REPORT = rowOf({
@@ -111,7 +115,7 @@ const REPORT = rowOf({
 const PAYOUTS = rowOf({
   id: 'payouts',
   sessionId: OWNER_ID,
-  url: 'http://localhost:5173/payouts',
+  url: `${SITE}/payouts`,
   title: 'Payouts',
 });
 
@@ -124,11 +128,15 @@ const lendOf = ({
 }): TabLend => ({
   tabId,
   sessionId,
-  origin: 'http://localhost:5173',
+  origin: SITE,
   lentAt: 1,
   lastRead: null,
   ...READ_ONLY_FACTS,
+  canAct: true,
 });
+
+const HOST_LEND = lendOf({ tabId: 'live-checkout', sessionId: HOST_ID });
+const OWNER_LEND = lendOf({ tabId: 'live-payouts', sessionId: OWNER_ID });
 
 const callsOf = ({ command }: { readonly command: string }) =>
   storySpies.tauriInvoke.mock.calls
@@ -141,39 +149,51 @@ const emit = ({ event }: EventParams) => {
       handler({
         event: LEND_EVENT,
         id: 1,
-        payload: {
-          tabId: 'live-checkout',
-          sessionId: HOST_ID,
-          origin: 'http://localhost:5173',
-          state: 'lent',
-          endReason: null,
-          lastRead: null,
-          ...READ_ONLY_FACTS,
-          ...event,
-        },
+        payload: { ...HOST_LEND, state: 'lent', endReason: null, ...event },
       }),
     );
   });
 };
 
-const seed = ({
-  rows,
-  active,
-}: {
-  readonly rows: ReadonlyArray<BrowserTab>;
-  readonly active: string;
-}) => {
-  const hostRows = rows.filter((row) => row.sessionId === HOST_ID);
-  store.setState({
-    browserSessionTabs: { [HOST_ID]: hostRows, [OWNER_ID]: [PAYOUTS] },
-    browserActiveTab: { [HOST_ID]: active, [OWNER_ID]: PAYOUTS.id },
-    browserShownPin: { [HOST_ID]: null, [OWNER_ID]: null },
-    browserLiveTabs: {
-      [HOST_ID]: Object.fromEntries(hostRows.map((row) => [row.id, `live-${row.id}`])),
-      [OWNER_ID]: { [PAYOUTS.id]: `live-${PAYOUTS.id}` },
+const seedWorker = ({ sessionId, tabId, state }: WorkerParams) => {
+  const earlier = aDelegation({ key: 'reader', role: 'scout', state: 'settled' });
+  const scout = aDelegation({ key: 'browser', role: 'scout', state });
+  store.setState((current) => ({
+    sessionPhaseRuns: {
+      ...current.sessionPhaseRuns,
+      [sessionId]: [
+        ...(current.sessionPhaseRuns[sessionId] ?? []),
+        ...[earlier, scout].map((delegation) =>
+          buildStoryAgent({
+            id: delegation.childAgentId,
+            sessionId,
+            name: 'Scout',
+            kind: 'scout',
+            parentAgentId: FIXTURE_ROOT,
+          }),
+        ),
+      ],
     },
-  });
+    autoTreeViews: {
+      [sessionId]: [
+        aView({
+          phase: 'waiting',
+          delegations: [
+            earlier,
+            {
+              ...scout,
+              createdAt: earlier.createdAt + 1,
+              request: { ...scout.request, browser: { url: `${SITE}/`, site: SITE, tabId } },
+            },
+          ],
+        }),
+      ],
+    },
+  }));
 };
+
+const showTab = ({ tab }: { readonly tab: BrowserTab }) =>
+  store.setState({ browserActiveTab: { [HOST_ID]: tab.id, [OWNER_ID]: PAYOUTS.id } });
 
 const renderPane = async (): Promise<void> => {
   render(
@@ -186,28 +206,35 @@ const renderPane = async (): Promise<void> => {
   await screen.findByRole('navigation', { name: 'Browser tabs' });
 };
 
-const openMenu = async () => {
-  fireEvent.click(screen.getByRole('button', { name: 'Page menu' }));
-  return screen.findByRole('menu', { name: 'Page menu' });
-};
-
-const lendFromMenu = async () => {
-  const menu = await openMenu();
-  await act(async () => {
-    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Lend this tab to the Lead' }));
-  });
-};
-
-const takeBackFromLine = async () => {
-  const line = await screen.findByText(/The Lead can read this tab|of the Lead read/);
-  const root = line.closest('[data-browser-lend]');
-  if (!(root instanceof HTMLElement)) {
+const lineOf = async (): Promise<HTMLElement> => {
+  await waitFor(() => expect(document.querySelector('[data-browser-lend]')).not.toBeNull());
+  const line = document.querySelector('[data-browser-lend]');
+  if (!(line instanceof HTMLElement)) {
     throw new Error('The lend line is missing.');
   }
+  return line;
+};
+
+const lineTextOf = async () => within(await lineOf()).getByRole('status').textContent;
+
+const takeBackFromLine = async () => {
+  const line = await lineOf();
   await act(async () => {
-    fireEvent.click(within(root).getByRole('button', { name: 'Take back' }));
+    fireEvent.click(within(line).getByRole('button', { name: 'Take back' }));
   });
 };
+
+const visitPayouts = () =>
+  store.setState({
+    browserVisitedTab: {
+      [HOST_ID]: {
+        ownerSessionId: OWNER_ID,
+        tabId: PAYOUTS.id,
+        ownerTitle: 'Fix notify-relay',
+        end: null,
+      },
+    },
+  });
 
 beforeAll(async () => {
   store = await importStore();
@@ -216,10 +243,9 @@ beforeAll(async () => {
 beforeEach(async () => {
   handlers = new Map();
   lends = [];
-  isBridgeOn = true;
-  refusal = null;
   takeBackRefusal = null;
-  lendGate = null;
+  consoleRead = { doc: null, entries: [], watermark: 0, isHeard: false };
+  localStorage.clear();
   installFakeResizeObserver();
   Object.defineProperty(window, '__TAURI_INTERNALS__', { configurable: true, value: {} });
   vi.mocked(listen).mockImplementation(async (event, handler) => {
@@ -244,8 +270,14 @@ beforeEach(async () => {
       [HOST_ID]: [buildStoryAgent({ id: LEAD, sessionId: HOST_ID, name: 'Lead', kind: 'auto' })],
     },
     selectedAgentId: { [HOST_ID]: LEAD },
+    browserSessionTabs: { [HOST_ID]: [CHECKOUT, REPORT], [OWNER_ID]: [PAYOUTS] },
+    browserShownPin: { [HOST_ID]: null, [OWNER_ID]: null },
+    browserLiveTabs: {
+      [HOST_ID]: { checkout: 'live-checkout', report: 'live-report' },
+      [OWNER_ID]: { payouts: 'live-payouts' },
+    },
   });
-  seed({ rows: [CHECKOUT, REPORT], active: CHECKOUT.id });
+  showTab({ tab: CHECKOUT });
   store.getState().openDrawer({ kind: 'browser', sessionId: HOST_ID, payload: null });
   stubStoryInvoke({
     browser_tab_rows_list: ({
@@ -263,21 +295,10 @@ beforeEach(async () => {
     browser_history_state: null,
     browser_favicon: null,
     browser_visits_list: [],
-    browser_console_read: { doc: null, entries: [], watermark: 0, isHeard: false },
-    query_bridge_serving: () => isBridgeOn,
+    browser_console_read: () => consoleRead,
+    query_bridge_serving: true,
     browser_tab_lends: ({ args }: LendArgs) =>
       lends.filter((lend) => lend.sessionId === args.sessionId),
-    browser_tab_lend: async ({ args }: LendArgs) => {
-      if (lendGate !== null) {
-        await lendGate;
-      }
-      if (refusal !== null) {
-        throw { kind: 'refused', message: refusal };
-      }
-      const lend = lendOf(args);
-      lends = [...lends, lend];
-      return lend;
-    },
     browser_tab_take_back: () => {
       if (takeBackRefusal !== null) {
         throw { kind: 'refused', message: takeBackRefusal };
@@ -292,262 +313,172 @@ afterEach(() => {
   Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
 });
 
-describe('the page menu row', () => {
-  it('lends a live web tab: the row, the line, the mark and the take back row follow', async () => {
+describe('the menus of a tab', () => {
+  it.each([
+    ['plain', []],
+    ['lent', [HOST_LEND]],
+  ])('hold no row about the Lead on a %s tab', async (_kind, held) => {
+    lends = held;
     await renderPane();
+    if (held.length > 0) {
+      await lineOf();
+    }
 
-    await lendFromMenu();
+    fireEvent.click(screen.getByRole('button', { name: 'Page menu' }));
+    const page = await screen.findByRole('menu', { name: 'Page menu' });
+    expect(within(page).queryByRole('menuitem', { name: /Lead/ })).toBeNull();
+    fireEvent.keyDown(page, { key: 'Escape' });
 
-    expect(callsOf({ command: 'browser_tab_lend' })).toEqual([
-      { args: { tabId: 'live-checkout', sessionId: HOST_ID } },
-    ]);
-    expect(
-      await screen.findByText('The Lead can read this tab while it stays on localhost:5173.'),
-    ).toBeTruthy();
-    expect(screen.queryAllByRole('button', { name: /Checkout, lent to the Lead/ })).toHaveLength(1);
-    const menu = await openMenu();
-    expect(within(menu).queryByRole('menuitem', { name: 'Lend this tab to the Lead' })).toBeNull();
-    expect(
-      within(menu).queryAllByRole('menuitem', { name: 'Take back from the Lead' }),
-    ).toHaveLength(1);
-  });
-
-  it('puts the row right under the send row', async () => {
-    await renderPane();
-
-    const menu = await openMenu();
-
-    const names = within(menu)
-      .getAllByRole('menuitem')
-      .map((item) => item.textContent ?? '');
-    expect(names[1]).toContain('Lend this tab to the Lead');
-  });
-
-  it('offers no row for a local file', async () => {
-    seed({ rows: [CHECKOUT, REPORT], active: REPORT.id });
-    await renderPane();
-
-    const menu = await openMenu();
-
-    expect(within(menu).queryByRole('menuitem', { name: /Lend this tab/ })).toBeNull();
-  });
-
-  it('offers no row for a tab that is asleep', async () => {
-    live = [factsOf({ tab: CHECKOUT, state: 'asleep' }), factsOf({ tab: REPORT })];
-    await renderPane();
-
-    const menu = await openMenu();
-
-    expect(within(menu).queryByRole('menuitem', { name: /Lend this tab/ })).toBeNull();
-  });
-
-  it('offers no row while the bridge is not serving', async () => {
-    isBridgeOn = false;
-    await renderPane();
-
-    const menu = await openMenu();
-
-    expect(within(menu).queryByRole('menuitem', { name: /Lend this tab/ })).toBeNull();
-  });
-
-  it('shows the refusal in the pane and keeps the state as it was', async () => {
-    refusal = 'lend_unavailable';
-    await renderPane();
-
-    await lendFromMenu();
-
-    expect(await screen.findByRole('alert')).toHaveProperty(
-      'textContent',
-      "Lending a tab isn't available here.",
-    );
-    expect(store.getState().browserLends).toEqual({});
-    expect(screen.queryByText(/The Lead can read this tab/)).toBeNull();
-  });
-
-  it('offers no row while the session has no Lead', async () => {
-    store.setState({ sessionPhaseRuns: { [HOST_ID]: [] } });
-    await renderPane();
-
-    const menu = await openMenu();
-
-    expect(within(menu).queryByRole('menuitem', { name: /Lend this tab/ })).toBeNull();
-  });
-
-  it('drops a refusal that arrives after the shown tab changed', async () => {
-    refusal = 'lend_unavailable';
-    let release: () => void = () => undefined;
-    lendGate = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    await renderPane();
-
-    await lendFromMenu();
-    act(() => {
-      store.setState({ browserActiveTab: { [HOST_ID]: REPORT.id, [OWNER_ID]: PAYOUTS.id } });
-    });
-    await act(async () => {
-      release();
-      await Promise.resolve();
-    });
-
-    await waitFor(() => expect(callsOf({ command: 'browser_tab_lend' })).toHaveLength(1));
-    expect(screen.queryByRole('alert')).toBeNull();
-  });
-
-  it('lends the tab of a row from its own menu, not the shown one', async () => {
-    seed({ rows: [CHECKOUT, REPORT], active: REPORT.id });
-    await renderPane();
-
-    const list = screen.getByRole('navigation', { name: 'Browser tabs' });
-    fireEvent.contextMenu(within(list).getByText('Checkout'));
-    const row = await screen.findByRole('menuitem', { name: 'Lend this tab to the Lead' });
-    await act(async () => {
-      fireEvent.click(row);
-    });
-
-    await waitFor(() =>
-      expect(callsOf({ command: 'browser_tab_lend' })).toEqual([
-        { args: { tabId: 'live-checkout', sessionId: HOST_ID } },
-      ]),
-    );
-  });
-
-  it('takes a lent tab back from the row of its own menu', async () => {
-    lends = [lendOf({ tabId: 'live-checkout', sessionId: HOST_ID })];
-    seed({ rows: [CHECKOUT, REPORT], active: REPORT.id });
-    await renderPane();
-    await screen.findByRole('button', { name: /Checkout, lent to the Lead/ });
-
-    const list = screen.getByRole('navigation', { name: 'Browser tabs' });
-    fireEvent.contextMenu(within(list).getByText('Checkout'));
-    const row = await screen.findByRole('menuitem', { name: 'Take back from the Lead' });
-    await act(async () => {
-      fireEvent.click(row);
-    });
-
-    await waitFor(() =>
-      expect(callsOf({ command: 'browser_tab_take_back' })).toEqual([
-        { args: { tabId: 'live-checkout' } },
-      ]),
-    );
+    const strip = screen.getByRole('navigation', { name: 'Browser tabs' });
+    fireEvent.contextMenu(within(strip).getByText('Checkout'));
+    await screen.findByRole('menuitem', { name: /Close tab/ });
+    expect(screen.queryByRole('menuitem', { name: /Lead/ })).toBeNull();
   });
 });
 
 describe('the lend line', () => {
-  it('shows a lend the host already holds when the pane mounts', async () => {
-    lends = [lendOf({ tabId: 'live-checkout', sessionId: HOST_ID })];
-
+  it('names the agent as the chat row does, with its last act', async () => {
+    lends = [HOST_LEND];
+    seedWorker({ sessionId: HOST_ID, tabId: 'live-checkout', state: 'running' });
     await renderPane();
+    expect(await lineTextOf()).toBe('Scout 2 is working');
 
-    expect(
-      await screen.findByText('The Lead can read this tab while it stays on localhost:5173.'),
-    ).toBeTruthy();
-  });
-
-  it('says who read what and when after a read event, and names the page and the console once both were read', async () => {
-    lends = [lendOf({ tabId: 'live-checkout', sessionId: HOST_ID })];
-    await renderPane();
-    await screen.findByText(/The Lead can read this tab/);
-
-    emit({ event: { lastRead: { at: READ_AT, what: 'page', role: 'scout' } } });
-
-    const time = formatClock({ at: READ_AT });
-    expect(
-      await screen.findByText(`A Scout of the Lead read the page, last at ${time}.`),
-    ).toBeTruthy();
-
-    emit({ event: { lastRead: { at: READ_AT, what: 'console', role: 'scout' } } });
-
-    expect(
-      await screen.findByText(
-        `A Scout of the Lead read the page and its console, last at ${time}.`,
-      ),
-    ).toBeTruthy();
-  });
-
-  it('offers Open the Lead only after a read, and opens the Lead of the session', async () => {
-    lends = [lendOf({ tabId: 'live-checkout', sessionId: HOST_ID })];
-    const navigate = vi.fn();
-    store.setState({ autoTreeViews: { [HOST_ID]: [aView({})] }, navigate });
-    await renderPane();
-    await screen.findByText(/The Lead can read this tab/);
-    expect(screen.queryByRole('button', { name: 'Open the Lead' })).toBeNull();
-
-    emit({ event: { lastRead: { at: READ_AT, what: 'page', role: 'reviewer' } } });
-    const open = await screen.findByRole('button', { name: 'Open the Lead' });
-    fireEvent.click(open);
-
-    expect(navigate).toHaveBeenCalledWith({
-      to: agentPlace({ sessionId: HOST_ID, agentId: FIXTURE_ROOT }),
+    emit({
+      event: { lastAct: { at: ACT_AT, kind: 'choose', label: 'Date range', text: 'Last 7 days' } },
     });
-    expect(await screen.findByText(/A Reviewer of the Lead read the page/)).toBeTruthy();
+
+    expect(await lineTextOf()).toBe('Scout 2 is working · Picked Last 7 days in Date range');
+    expect(within(await lineOf()).getAllByRole('button')).toHaveLength(1);
   });
 
-  it('says the tab left its origin and offers Lend again and Dismiss', async () => {
-    lends = [lendOf({ tabId: 'live-checkout', sessionId: HOST_ID })];
-    await renderPane();
-    await screen.findByText(/The Lead can read this tab/);
-
-    emit({ event: { state: 'ended', endReason: 'origin' } });
-
-    expect(
-      await screen.findByText('The Lead can no longer read this tab: it left localhost:5173.'),
-    ).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Checkout, lent to the Lead/ })).toBeNull();
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Lend again' }));
+  it('says the agent starts by itself while the start waits for the sign in', async () => {
+    lends = [{ ...HOST_LEND, isReady: false, isAway: true, isAtSignIn: true }];
+    seedWorker({ sessionId: HOST_ID, tabId: 'live-checkout', state: 'awaiting_confirm' });
+    store.setState({
+      browserStarts: {
+        [HOST_ID]: {
+          delegationId: 'delegation-browser',
+          url: `${SITE}/`,
+          site: SITE,
+          step: 'waiting',
+          tabId: 'live-checkout',
+          generation: HOST_LEND.generation,
+          error: null,
+        },
+      },
     });
+
+    await renderPane();
+
+    expect(await lineTextOf()).toBe('Your turn: sign in. Scout 2 starts by itself.');
+  });
+
+  it('is the one line under the address: no sign in banner and no visit line with it', async () => {
+    consoleRead = {
+      doc: 'load-1',
+      watermark: 1,
+      isHeard: true,
+      entries: [
+        {
+          seq: 1,
+          kind: 'console',
+          level: 'error',
+          text: 'unauthenticated',
+          source: null,
+          method: null,
+          status: null,
+          network: null,
+          error: null,
+        },
+      ],
+    };
+    await renderPane();
+    await screen.findByText(SIGN_IN_BANNER);
+
+    emit({ event: { isAtSignIn: true } });
+
+    expect(await lineTextOf()).toBe('Your turn: sign in');
+    expect(screen.queryByText(SIGN_IN_BANNER)).toBeNull();
+    cleanup();
+
+    lends = [OWNER_LEND];
+    visitPayouts();
+    await renderPane();
+    await lineOf();
+    expect(document.querySelector('[data-browser-visit]')).toBeNull();
+  });
+
+  it('leaves its place to the passkey bar of a sign in page', async () => {
+    live = [factsOf({ tab: CHECKOUT, isPasskeyBlocked: true }), factsOf({ tab: REPORT })];
+    lends = [{ ...HOST_LEND, isAtSignIn: true }];
+    await renderPane();
+
+    await screen.findByText('This sign-in needs your own browser. Open this page there.');
+
+    await waitFor(() => expect(store.getState().browserLends[HOST_ID]).toBeDefined());
+    expect(document.querySelector('[data-browser-lend]')).toBeNull();
+  });
+
+  it('keeps an ask over the passkey bar, because only the line answers it', async () => {
+    live = [factsOf({ tab: CHECKOUT, isPasskeyBlocked: true }), factsOf({ tab: REPORT })];
+    lends = [
+      {
+        ...HOST_LEND,
+        ask: {
+          id: 'ask-1',
+          kind: 'click',
+          label: 'Save report',
+          text: null,
+          askedAt: ACT_AT,
+          also: null,
+          to: null,
+          fields: [],
+          moreFields: 0,
+        },
+      },
+    ];
+    await renderPane();
+
+    expect(await lineTextOf()).toBe('Your turn: let the Scout press "Save report"?');
     expect(
-      await screen.findByText('The Lead can read this tab while it stays on localhost:5173.'),
-    ).toBeTruthy();
-    expect(callsOf({ command: 'browser_tab_lend' })).toHaveLength(1);
+      screen.queryByText('This sign-in needs your own browser. Open this page there.'),
+    ).toBeNull();
   });
 
-  it('drops the ended line on Dismiss', async () => {
-    lends = [lendOf({ tabId: 'live-checkout', sessionId: HOST_ID })];
+  it('takes the tab back: no line, no mark, no toast', async () => {
+    lends = [HOST_LEND];
     await renderPane();
-    await screen.findByText(/The Lead can read this tab/);
-    emit({ event: { state: 'ended', endReason: 'origin' } });
-    await screen.findByText(/can no longer read this tab/);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-
-    expect(screen.queryByText(/can no longer read this tab/)).toBeNull();
-    expect(store.getState().browserLends).toEqual({});
-  });
-
-  it('takes the tab back from the line: no line, one toast', async () => {
-    lends = [lendOf({ tabId: 'live-checkout', sessionId: HOST_ID })];
-    await renderPane();
-    await screen.findByText(/The Lead can read this tab/);
 
     await takeBackFromLine();
     emit({ event: { state: 'ended', endReason: 'taken' } });
 
-    await waitFor(() => expect(screen.queryByText(/The Lead can read this tab/)).toBeNull());
+    await waitFor(() => expect(document.querySelector('[data-browser-lend]')).toBeNull());
     expect(callsOf({ command: 'browser_tab_take_back' })).toEqual([
       { args: { tabId: 'live-checkout' } },
     ]);
-    expect(await screen.findByText('You have this tab again.')).toBeTruthy();
-    expect(screen.queryByText(/can no longer read this tab/)).toBeNull();
+    expect(document.querySelector('[data-browser-lent]')).toBeNull();
+    expect(document.querySelector('[data-toast-card], [data-toast]')).toBeNull();
+    expect(screen.queryByText(/You have this tab/)).toBeNull();
   });
 
-  it('shows no line for a tab that ended with its tab, session or window', async () => {
-    lends = [lendOf({ tabId: 'live-checkout', sessionId: HOST_ID })];
-    await renderPane();
-    await screen.findByText(/The Lead can read this tab/);
+  it.each(['closed', 'session', 'window'] as const)(
+    'goes with a lend that ends with its %s',
+    async (endReason) => {
+      lends = [HOST_LEND];
+      await renderPane();
+      await lineOf();
 
-    emit({ event: { state: 'ended', endReason: 'closed' } });
+      emit({ event: { state: 'ended', endReason } });
 
-    await waitFor(() => expect(screen.queryByText(/The Lead can/)).toBeNull());
-    expect(store.getState().browserLends).toEqual({});
-  });
+      await waitFor(() => expect(document.querySelector('[data-browser-lend]')).toBeNull());
+      expect(store.getState().browserLends).toEqual({});
+    },
+  );
 
-  it('keeps the old line and shows the reason when a take back is refused', async () => {
-    lends = [lendOf({ tabId: 'live-checkout', sessionId: HOST_ID })];
+  it('keeps the line and shows the reason when a take back is refused', async () => {
+    lends = [HOST_LEND];
     takeBackRefusal = 'tab-gone';
     await renderPane();
-    await screen.findByText(/The Lead can read this tab/);
 
     await takeBackFromLine();
 
@@ -555,94 +486,49 @@ describe('the lend line', () => {
       'textContent',
       'This tab closed. Open the page again.',
     );
-    expect(screen.queryAllByText(/The Lead can read this tab/)).toHaveLength(1);
+    await lineOf();
+  });
+});
+
+describe('the dot of a lent tab', () => {
+  it('says whose turn it is while another tab shows', async () => {
+    lends = [HOST_LEND];
+    seedWorker({ sessionId: HOST_ID, tabId: 'live-checkout', state: 'running' });
+    showTab({ tab: REPORT });
+    await renderPane();
+
+    const chip = await screen.findByRole('button', { name: 'Checkout, Scout 2 is working' });
+    expect(chip.querySelector('[data-browser-lent]')).not.toBeNull();
+    expect(document.querySelector('[data-browser-lend]')).toBeNull();
+
+    emit({ event: { isAtSignIn: true } });
+
+    await screen.findByRole('button', { name: 'Checkout, Your turn: sign in' });
   });
 });
 
 describe('a lent tab shown in a visit', () => {
-  beforeEach(() => {
-    store.setState({
-      browserVisitedTab: {
-        [HOST_ID]: {
-          ownerSessionId: OWNER_ID,
-          tabId: PAYOUTS.id,
-          ownerTitle: 'Fix notify-relay',
-          end: null,
-        },
-      },
-    });
-  });
-
-  it('shows the line of the owner session and takes the tab back for that session', async () => {
-    lends = [lendOf({ tabId: 'live-payouts', sessionId: OWNER_ID })];
+  it('takes the tab back for the session that owns it', async () => {
+    lends = [OWNER_LEND];
+    seedWorker({ sessionId: OWNER_ID, tabId: 'live-payouts', state: 'running' });
+    visitPayouts();
     await renderPane();
+    expect(await lineTextOf()).toBe('Scout 2 is working');
 
-    expect(
-      await screen.findByText('The Lead can read this tab while it stays on localhost:5173.'),
-    ).toBeTruthy();
     await takeBackFromLine();
 
     expect(callsOf({ command: 'browser_tab_take_back' })).toEqual([
       { args: { tabId: 'live-payouts' } },
     ]);
-    await waitFor(() => expect(screen.queryByText(/The Lead can read this tab/)).toBeNull());
+    await waitFor(() => expect(store.getState().browserLends[OWNER_ID]).toBeUndefined());
   });
 
-  it('offers no new lend from a visit, but a take back row for a lent tab', async () => {
-    await renderPane();
-    const plain = await openMenu();
-    expect(within(plain).queryByRole('menuitem', { name: /Lend this tab/ })).toBeNull();
-    cleanup();
-
-    lends = [lendOf({ tabId: 'live-payouts', sessionId: OWNER_ID })];
-    await renderPane();
-    await screen.findByText(/The Lead can read this tab/);
-    const menu = await openMenu();
-
-    expect(
-      within(menu).queryAllByRole('menuitem', { name: 'Take back from the Lead' }),
-    ).toHaveLength(1);
-  });
-});
-
-describe('a visit next to the tabs of the host session', () => {
-  beforeEach(() => {
-    store.setState({
-      browserVisitedTab: {
-        [HOST_ID]: {
-          ownerSessionId: OWNER_ID,
-          tabId: PAYOUTS.id,
-          ownerTitle: 'Fix notify-relay',
-          end: null,
-        },
-      },
-    });
-  });
-
-  it('keeps the mark and the take back of a host tab lent while a visited tab is shown', async () => {
-    lends = [lendOf({ tabId: 'live-checkout', sessionId: HOST_ID })];
+  it('keeps the mark of a host tab lent while a visited tab is shown', async () => {
+    lends = [HOST_LEND];
+    visitPayouts();
     await renderPane();
 
-    const mark = await screen.findByRole('button', { name: /Checkout, lent to the Lead/ });
-    expect(mark).toBeTruthy();
-  });
-
-  it('takes a host tab back for the host session while a visited tab is shown', async () => {
-    lends = [lendOf({ tabId: 'live-checkout', sessionId: HOST_ID })];
-    await renderPane();
-    await screen.findByRole('button', { name: /Checkout, lent to the Lead/ });
-
-    const list = screen.getByRole('navigation', { name: 'Browser tabs' });
-    fireEvent.contextMenu(within(list).getByText('Checkout'));
-    const item = await screen.findByRole('menuitem', { name: 'Take back from the Lead' });
-    await act(async () => {
-      fireEvent.click(item);
-    });
-
-    await waitFor(() => expect(store.getState().browserLends[HOST_ID]).toBeUndefined());
-    expect(callsOf({ command: 'browser_tab_take_back' })).toEqual([
-      { args: { tabId: 'live-checkout' } },
-    ]);
+    await screen.findByRole('button', { name: 'Checkout, The Scout has this tab' });
   });
 });
 
@@ -697,7 +583,7 @@ describe('the all tabs list', () => {
   it('marks a lent row', async () => {
     lends = [lendOf({ tabId: 'live-report', sessionId: HOST_ID })];
     await renderPane();
-    await screen.findByRole('button', { name: /Report, lent to the Lead/ });
+    await screen.findByRole('button', { name: 'Report, The Scout has this tab' });
 
     fireEvent.click(await screen.findByRole('button', { name: /All tabs/ }));
 

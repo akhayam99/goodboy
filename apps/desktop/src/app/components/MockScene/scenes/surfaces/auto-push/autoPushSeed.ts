@@ -2,7 +2,7 @@ import type { AutoDelegation } from '@goodboy/db';
 import { aDelegation, aView } from '../../../../../../features/auto/testing/autoViewFixtures';
 import type { AutoTreeView } from '../../../../../../store/slices/auto-view/state';
 
-export type AutoPushVariant = 'ask' | 'results';
+export type AutoPushVariant = 'ask' | 'ask-one' | 'results';
 
 type PushParams = {
   readonly key: string;
@@ -61,6 +61,13 @@ const DELEGATIONS: Readonly<Record<AutoPushVariant, ReadonlyArray<AutoDelegation
       differingFiles: 3,
     }),
     pushOf({ key: 'notify', branch: 'harborline/fix-notify', state: 'awaiting_confirm' }),
+  ],
+  'ask-one': [
+    pushOf({
+      key: 'drawer',
+      branch: 'harborline/fix-offline-copy-on-the-payments-drawer',
+      state: 'awaiting_confirm',
+    }),
   ],
   results: [
     pushOf({ key: 'ledger', branch: 'harborline/fix-ledger', state: 'pushed' }),

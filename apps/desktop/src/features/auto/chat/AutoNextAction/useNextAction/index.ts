@@ -8,9 +8,9 @@ import {
   currentDelegationDecisionPort,
   type DelegationDecisionResult,
 } from '../../../delegationDecisionPort';
+import { LEAD_NOT_READY } from '../../../LEAD_NOT_READY';
 import { nextStepMessageOf, type NextAction } from '../../nextActionOf';
 
-const NOT_READY = "The Lead can't take this answer in this window yet.";
 const LOST_NOTE = 'No longer open. The Lead proposes again if it still wants this.';
 
 type Params = {
@@ -65,7 +65,7 @@ export const useNextAction = ({
     async ({ decision, note }: DecideParams): Promise<DelegationDecisionResult> => {
       const port = currentDelegationDecisionPort();
       if (port === null) {
-        throw new Error(NOT_READY);
+        throw new Error(LEAD_NOT_READY);
       }
       const trimmed = note?.trim() ?? '';
       return port({

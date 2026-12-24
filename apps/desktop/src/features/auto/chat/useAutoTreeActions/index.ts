@@ -8,6 +8,7 @@ import { currentTreeRetryPort } from '../../treeRetryPort';
 import { currentTreeStopPort } from '../../treeStopPort';
 import { currentWithdrawPort } from '../../withdrawPort';
 import { AUTO_STARTING_SENTENCE } from '../../autoStartingSentence';
+import { leadCard } from '../leadCard';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -150,7 +151,10 @@ export const useAutoTreeActions = ({ sessionId }: Params): AutoTreeActions => {
   );
 
   const openChild = useCallback(
-    (agentId: AgentId) => navigate({ to: agentPlace({ sessionId, agentId }) }),
+    (agentId: AgentId) => {
+      leadCard.remember({ agentId });
+      navigate({ to: agentPlace({ sessionId, agentId }) });
+    },
     [navigate, sessionId],
   );
 

@@ -34,7 +34,7 @@ export const GithubTaskDetail = ({ workspaceId, rootPath, task, issueNumber }: P
       <PaneShell
         scroll="body"
         title={task?.title ?? `#${resolvedIssueNumber}`}
-        meta={<span className="font-mono">{task?.identifier ?? `#${resolvedIssueNumber}`}</span>}
+        meta={`GitHub ${task?.identifier ?? `#${resolvedIssueNumber}`}`}
       >
         <RecordProperties facts={[]} />
         <ErrorStrip labels={['the GitHub issue']} error={new Error(error)} onRetry={refetch} />

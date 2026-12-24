@@ -1,14 +1,16 @@
 import { useMemo } from 'react';
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, Session } from '@goodboy/types';
-import { useTranscript } from '../../../../store';
+import { useAppStore, useTranscript } from '../../../../store';
+import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
 import type { TranscriptInsertion } from '../../../../shared/types/transcriptInsertion';
+import { classifyAgent } from '../../../session/agent-kind';
+import { agentPageTitleOf } from '../../../session/agentPageTitleOf';
+import { agentTaskLabelOf } from '../../agentTaskLabelOf';
 import type { AutoTreeOfAgent } from '../../autoTreeOfAgent';
 import { delegationCardOf } from '../../chat/delegationCardOf';
-import { executedRoutingOf } from '../../executedRoutingOf';
 import { isAutoDelegationReplaced } from '../../isAutoDelegationReplaced';
 import { isAutoLeadActiveOf } from '../../isAutoLeadActiveOf';
-import { useExecutedRoutingOf } from '../../useExecutedRoutingOf';
 import { AutoChildBrief } from '../../child/AutoChildBrief';
 import { AutoChildEnd } from '../../child/AutoChildEnd';
 import { briefImagesOf } from '../../child/briefImagesOf';
@@ -41,7 +43,9 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
   const events = useTranscript(agent.id);
   const images = useMemo(() => briefImagesOf({ events }), [events]);
   const endSlot = useMemo(() => childEndSlotOf({ events }), [events]);
-  const executed = useExecutedRoutingOf({ agent });
+  const routing = useAgentRouting({ agent });
+  const kindOverride = useAppStore((state) => state.agentKindOverride[agent.id] ?? null);
+  const views = useAppStore((state) => state.autoTreeViews[session.id]);
   const delegation = tree?.kind === 'child' ? tree.delegation : null;
   const leadAgentId = tree?.view.tree.rootAgentId ?? null;
   const phase = tree?.view.tree.phase ?? null;
@@ -49,12 +53,19 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
   const launchSnapshots = tree?.view.launchSnapshots ?? NO_SNAPSHOTS;
 
   return useMemo(() => {
-    if (delegation === null || leadAgentId === null) {
+    if (delegation === null || leadAgentId === null || routing === null) {
       return NOT_A_CHILD;
     }
     const isReplaced = isAutoDelegationReplaced({ delegation, delegations });
     const isLeadActive = phase !== null && isAutoLeadActiveOf({ phase });
     const card = delegationCardOf({ delegation, childAgent: agent, isReplaced, isLeadActive });
+    const headTitle = agentPageTitleOf({
+      name: agent.name,
+      kind: classifyAgent({ agent, override: kindOverride }),
+      label: null,
+      task: agentTaskLabelOf({ views, agentId: agent.id }),
+      brief: null,
+    });
     return {
       insertions: [
         {
@@ -62,18 +73,11 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
           beforeMs: 0,
           node: (
             <AutoChildBrief
+              headTitle={headTitle}
               card={card}
               images={images}
               given={childGivenOf({ agentId: agent.id, delegations, launchSnapshots })}
-              routing={executedRoutingOf({
-                executed,
-                fallback: {
-                  provider: card.provider,
-                  model: card.model,
-                  effort: card.effort,
-                  route: null,
-                },
-              })}
+              routing={routing}
             />
           ),
         },
@@ -98,12 +102,14 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
     };
   }, [
     agent,
+    kindOverride,
+    views,
     delegation,
     leadAgentId,
     phase,
     delegations,
     launchSnapshots,
-    executed,
+    routing,
     images,
     endSlot,
     session.id,

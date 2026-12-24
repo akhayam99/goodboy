@@ -90,6 +90,10 @@ pub(crate) fn is_web_address(url: &Url, origins: &AppOrigins) -> bool {
     WEB_SCHEMES.contains(&url.scheme()) && !origins.is_app_origin(url)
 }
 
+pub(crate) fn may_lend(url: &Url, origins: &AppOrigins) -> bool {
+    is_web_address(url, origins) && (url.scheme() == "https" || is_loopback(url))
+}
+
 fn is_about_page(url: &Url, pages: &[&str]) -> bool {
     url.scheme() == ABOUT_SCHEME && pages.contains(&url.path())
 }

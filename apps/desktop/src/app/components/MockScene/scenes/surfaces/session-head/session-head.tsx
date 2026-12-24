@@ -1,7 +1,5 @@
 import type { ComponentType } from 'react';
 import { BoardShellScene } from '../../BoardShellScene';
-import { RunPageScene } from '../run-page/RunPageScene';
-import { leadHeadFactsOf } from './leadHeadFactsOf';
 import { sessionHeadSeed } from './sessionHeadSeed';
 
 const OVERVIEW = sessionHeadSeed({ lens: null });
@@ -20,10 +18,4 @@ export const SESSION_HEAD_SCENES = {
   'session-head-context': () => <BoardShellScene afterSeed={CONTEXT} isSessionOpen />,
   'session-head-branch': () => <BoardShellScene afterSeed={BRANCH} isSessionOpen />,
   'session-head-branch-light': () => <BoardShellScene afterSeed={BRANCH_LIGHT} isSessionOpen />,
-  'session-head-lead-meta': () => (
-    <RunPageScene state="working" theme="dark" isLead extend={leadHeadFactsOf} />
-  ),
-  'session-head-lead-meta-light': () => (
-    <RunPageScene state="working" theme="light" isLead extend={leadHeadFactsOf} />
-  ),
 } satisfies Readonly<Record<string, ComponentType>>;

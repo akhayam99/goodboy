@@ -1,5 +1,6 @@
 import type { Agent, OpenQuestion, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
 import { attributionOf } from '../../utils/attributionOf';
 import { AnswerDifferently } from './AnswerDifferently';
 import { AnsweredCard } from './AnsweredCard';
@@ -20,6 +21,8 @@ export const OpenQuestionInlineCard = ({ question, sessionId }: Props) => {
     return agents.find((agent) => agent.id === question.answeredByAgentId) ?? null;
   });
 
+  const routing = useAgentRouting({ agent: answeredBy });
+
   if (question.status !== 'answered') {
     return null;
   }
@@ -31,12 +34,12 @@ export const OpenQuestionInlineCard = ({ question, sessionId }: Props) => {
         question={question}
         answeredByName={answeredBy?.name ?? null}
         attribution={
-          answeredBy === null
+          routing === null
             ? null
             : attributionOf({
-                provider: answeredBy.providerOverride ?? null,
-                model: answeredBy.modelOverride ?? null,
-                effort: answeredBy.effort ?? null,
+                provider: routing.provider,
+                model: routing.model,
+                effort: routing.effort,
               })
         }
         followUp={

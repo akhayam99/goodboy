@@ -3,6 +3,7 @@ import type { ProviderId } from '@goodboy/types';
 import type { CliRequirement } from '../cliGate';
 import { CODEX_CATALOG } from '../codex/catalog';
 import { buildCandidates } from './buildCandidates';
+import { candidateCauseTextOf } from './candidateCauses';
 import { candidateInputsOf } from './candidateFixtures';
 import type { CandidateInputs, CandidateList, CandidateNeed } from './types';
 
@@ -125,6 +126,12 @@ describe('buildCandidates', () => {
   it('strikes a provider whose breaker is open', () => {
     const list = build({ inputs: candidateInputsOf({ breakerOpen: ['cursor'] }) });
     expect(new Set(causesOf({ list, provider: 'cursor' }))).toEqual(new Set(['breaker']));
+  });
+
+  it('strikes a provider that refused the sign in as signed out', () => {
+    const list = build({ inputs: candidateInputsOf({ signedOut: ['cursor'] }) });
+    expect(new Set(causesOf({ list, provider: 'cursor' }))).toEqual(new Set(['signed-out']));
+    expect(candidateCauseTextOf({ cause: 'signed-out' })).toBe('signed out');
   });
 
   it('strikes a provider with a budget alert', () => {

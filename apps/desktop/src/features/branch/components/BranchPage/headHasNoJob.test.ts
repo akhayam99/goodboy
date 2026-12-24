@@ -20,8 +20,10 @@ const headOf = ({ source }: SourceParams): string => {
 
 describe('the branch page head', () => {
   it('holds no job banner, so a job never changes its height', () => {
-    const head = headOf({ source: sourceOf({ file: 'index.tsx' }) });
+    const slot = headOf({ source: sourceOf({ file: 'index.tsx' }) });
+    const head = `${slot}${sourceOf({ file: 'BranchPageHead.tsx' })}`;
 
+    expect(slot).toContain('<BranchPageHead');
     expect(head).toContain('<BranchHeader');
     expect(head).toContain('<BranchTabStrip');
     expect(head).not.toContain('JobBanner');

@@ -3,6 +3,7 @@ import type { EstimateKey } from '@goodboy/core/estimates';
 import type { AutoDelegation } from '@goodboy/db';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { ICON_SIZE, InteractiveRow, TruncatedText, cn, prefersReducedMotion } from '@goodboy/ui';
+import { AgentBrowserLine } from './AgentBrowserLine';
 import { AutoArtifactRow } from './AutoArtifactRow';
 import type { ArtifactLinkModel } from './artifactLinksOf';
 import { ObjectMenuArea } from '../../actions/ObjectMenuArea';
@@ -100,6 +101,7 @@ export const AgentRow = ({
       surface={({ content }) => (
         <div
           data-agents-row={delegation.id}
+          data-agent-card={card.childAgentId}
           data-state={state}
           data-linked={linkedId === delegation.id}
           onMouseEnter={() => link({ id: delegation.id })}
@@ -134,7 +136,7 @@ export const AgentRow = ({
             {addressLabelOf({ noun: card.roleLabel, number })}
           </span>
           <AgentsCardModel
-            agentId={card.childAgentId}
+            sessionId={sessionId}
             card={card}
             className="min-w-0 flex-1 truncate text-meta text-faint-foreground"
           />
@@ -194,6 +196,9 @@ export const AgentRow = ({
           </span>
         )}
       </span>
+      {state === 'running' ? (
+        <AgentBrowserLine sessionId={sessionId} delegation={delegation} />
+      ) : null}
       {artifacts.length === 0 ? null : (
         <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1">
           {artifacts.map((link) => (

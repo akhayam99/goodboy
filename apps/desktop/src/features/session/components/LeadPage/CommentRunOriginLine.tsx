@@ -35,7 +35,10 @@ export const CommentRunOriginLine = ({ sessionId, agent, heads }: Props) => {
       aria-label={line.label}
       aria-expanded={isOpen}
       title={line.title}
-      className={cn('min-w-0 max-w-full font-normal', isOpen && 'bg-hover text-foreground')}
+      className={cn(
+        'min-w-0 max-w-full self-start font-normal',
+        isOpen && 'bg-hover text-foreground',
+      )}
       onClick={() => openReviewCommentHere({ openDrawer, sessionId, threadId: line.threadId })}
     >
       <MessageSquare aria-hidden className="size-3 shrink-0" />

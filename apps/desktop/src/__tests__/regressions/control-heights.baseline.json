@@ -20,6 +20,5 @@
   "packages/ui/src/components/Dialog.tsx": 1,
   "packages/ui/src/components/ReportSheet/AttachmentChip.tsx": 2,
   "packages/ui/src/components/SelectionCheckbox.tsx": 1,
-  "packages/ui/src/components/StarToggle/index.tsx": 1,
-  "packages/ui/src/components/Trail/CrumbMenuActions.tsx": 1
+  "packages/ui/src/components/StarToggle/index.tsx": 1
 }

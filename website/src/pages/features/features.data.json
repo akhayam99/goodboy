@@ -1640,7 +1640,7 @@
         },
         {
           "title": "Browser",
-          "text": "Open your dev server, any web page or a local file beside the session, or on a Browser page that lists every tab. The address shows the page title, suggests your tabs and visits as you type, and ⌘F finds text in the page. Tabs belong to the session, a pinned tab stays in every session of the project, each workspace keeps its own sign-ins, and Open in your browser hands the page over. Lend a tab to the Lead and its Scout and Reviewer read the page and its console, with secrets masked, until the tab leaves the site or you take it back.",
+          "text": "Open your dev server, any web page or a local file beside the session, or on a Browser page that lists every tab. The address shows the page title, suggests your tabs and visits as you type, and ⌘F finds text in the page. Tabs belong to the session, a pinned tab stays in every session of the project, each workspace keeps its own sign-ins, and Open in your browser hands the page over. Ask the Lead for something in the browser and one click opens the site and starts a Scout there. It asks before anything that sends, buys or deletes, and you can take the tab back at any time.",
           "group": "Keyboard and terminal",
           "also": "browser"
         }

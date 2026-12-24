@@ -67,14 +67,14 @@ export const BuilderTitleField = ({
         <Textarea
           id={TITLE_ID}
           rows={1}
-          autoGrow
+          wrap="off"
           value={value}
           placeholder={placeholder}
           onChange={(event) => onChange(joinTitleLines({ text: event.target.value }))}
           onKeyDown={onKeyDown}
           disabled={disabled}
           aria-describedby={isSuggesting ? TITLE_HINT_ID : undefined}
-          className="min-w-0 flex-1 rounded-sm border-0 bg-transparent px-0 py-1 text-display shadow-none placeholder:text-faint-foreground focus-visible:shadow-none"
+          className="h-8 min-h-0 w-[40rem] min-w-0 max-w-full overflow-hidden rounded-sm border-0 bg-transparent px-0 py-1 text-title shadow-none placeholder:text-faint-foreground focus-visible:shadow-none"
         />
         {hasAside ? (
           <div className="flex h-9 shrink-0 items-center gap-2">

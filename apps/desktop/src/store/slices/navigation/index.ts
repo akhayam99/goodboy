@@ -1,5 +1,6 @@
 import { amendFocus } from './amendFocus';
 import { back } from './back';
+import { backInSession } from './backInSession';
 import { closeSession } from './closeSession';
 import { forward } from './forward';
 import { goToHistory } from './goToHistory';
@@ -14,6 +15,7 @@ export const createNavigationSlice = ({ set, get }: SliceDeps) => {
   return {
     navigate: navigate(set, get),
     back: back(set, get),
+    backInSession: backInSession({ set, get }),
     closeSession: closeSession({ set, get }),
     forward: forward(set, get),
     goToHistory: goToHistory(set, get),

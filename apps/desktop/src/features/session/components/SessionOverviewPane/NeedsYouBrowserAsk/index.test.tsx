@@ -35,10 +35,6 @@ const LEND: BrowserLend = {
   tabId: 'live-invoices',
   sessionId: SESSION_ID,
   origin: 'https://acme.test',
-  state: 'lent',
-  endReason: null,
-  lastRead: null,
-  readKinds: [],
   ...READ_ONLY_FACTS,
   canAct: true,
   ask: {
@@ -102,10 +98,10 @@ const show = () =>
   );
 
 describe('a browser ask in the Needs you section', () => {
-  it('says what the Lead asks and offers only Open the tab, never a yes', () => {
+  it('says what the Scout asks and offers only Open the tab, never a yes', () => {
     show();
 
-    screen.getByText('The Lead asks to press "Send invoice" on acme.test');
+    screen.getByText('The Scout asks to press "Send invoice" on acme.test');
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Open the tab',
     ]);

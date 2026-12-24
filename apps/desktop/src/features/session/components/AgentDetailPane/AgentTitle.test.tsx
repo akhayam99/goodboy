@@ -113,7 +113,7 @@ describe('AgentTitle', () => {
     expect(screen.queryByText(/^Resolve:/)).toBeNull();
   });
 
-  it('titles an agent named after its role with its brief, so the role is not said twice', () => {
+  it('titles an agent named after its role with the role once and its brief', () => {
     render(
       <AgentTitle
         agent={{ ...agent, kind: 'planner', name: 'Planner' }}
@@ -122,21 +122,7 @@ describe('AgentTitle', () => {
       />,
     );
 
-    expect(screen.getByText('Plan the ledger-core retry window')).toBeDefined();
-    expect(screen.queryByText('Planner')).toBeNull();
-  });
-
-  it('wraps a long title at a word on the Lead page and truncates everywhere else', () => {
-    const name = 'Keep survey answers on resume for the Harborline checkout flow';
-    const { rerender } = render(
-      <AgentTitle agent={{ ...agent, name }} sessionId={sessionId} isWrapping />,
-    );
-
-    expect(screen.getByText(name).getAttribute('data-title-lines')).toBe('2');
-
-    rerender(<AgentTitle agent={{ ...agent, name }} sessionId={sessionId} />);
-
-    expect(screen.getByText(name).getAttribute('data-title-lines')).toBe('1');
+    screen.getByText('Planner · Plan the ledger-core retry window');
   });
 
   it('opens the field when the header menu asks to rename', () => {
@@ -178,7 +164,7 @@ describe('AgentTitle', () => {
     expect(renameAgent).not.toHaveBeenCalled();
   });
 
-  it('opens the full brief from the title and keeps double click rename', () => {
+  it('shows the first line of a long brief on one line, renamed by a double click', () => {
     render(
       <AgentTitle
         agent={{ ...agent, name: 'Implementer' }}
@@ -186,47 +172,14 @@ describe('AgentTitle', () => {
         brief={'Check ledger-core.\nKeep the second credit out of payments-api.'}
       />,
     );
-    screen.getByText('Check ledger-core.');
-    expect(screen.queryByText(/Keep the second credit/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Read full brief' }));
-    const full = screen.getByText(/Keep the second credit out of payments-api\./);
-    screen.getByRole('button', { name: 'Hide full brief' });
-    fireEvent.doubleClick(full);
+    const title = screen.getByText('Implementer · Check ledger-core.');
+
+    expect(screen.queryByRole('button')).toBeNull();
+    fireEvent.doubleClick(title);
     screen.getByRole('textbox', { name: 'Rename agent' });
   });
 
-  it('renames a brief titled agent after a real click then double click on the same line', () => {
-    render(
-      <AgentTitle
-        agent={{ ...agent, name: 'Implementer' }}
-        sessionId={sessionId}
-        brief={'Check ledger-core.\nKeep the second credit out of payments-api.'}
-      />,
-    );
-    const line = screen.getByText('Check ledger-core.');
-
-    fireEvent.click(line);
-
-    expect(line.isConnected).toBe(true);
-    fireEvent.doubleClick(line);
-    screen.getByRole('textbox', { name: 'Rename agent' });
-  });
-
-  it('caps the opened brief in a scroll region, so a long one never squeezes the chat', () => {
-    render(
-      <AgentTitle
-        agent={{ ...agent, name: 'Implementer' }}
-        sessionId={sessionId}
-        brief={`Check ledger-core.\n${'Keep the second credit out of payments-api. '.repeat(80)}`}
-      />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Read full brief' }));
-
-    const region = screen.getByText(/Keep the second credit/).closest('.max-h-48');
-    expect(region).not.toBeNull();
-  });
-
-  it('keeps the title a plain name, with no brief button, once the agent is named', () => {
+  it('keeps the title a plain name once the agent is named', () => {
     render(
       <AgentTitle
         agent={{ ...agent, name: 'Ledger retry review' }}
@@ -234,7 +187,6 @@ describe('AgentTitle', () => {
         brief="Check ledger-core."
       />,
     );
-    expect(screen.queryByRole('button', { name: 'Read full brief' })).toBeNull();
     screen.getByText('Ledger retry review');
   });
 

@@ -11,7 +11,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -22,12 +22,11 @@ import {
 import { FIXTURE_SESSION } from '../../../../auto/testing/autoViewFixtures';
 import { gRootAgent, gView } from '../../../../auto/testing/runGraphFixtures';
 import type { RunView } from '../../../hooks/useRunView';
-import { NAMES } from '../../../../../shared/utils/names';
+import type { ConversationStop } from '../../../../../shared/types/conversationStop';
 import { LeadHeadTail } from '.';
 
 const SESSION = aSession({ id: FIXTURE_SESSION });
 const ROOT = gRootAgent();
-const LIMIT_CHIP = `[data-setting-chip="${NAMES.spendCap}"]`;
 
 const runViewOf = ({ isAgents }: { readonly isAgents: boolean }): RunView => ({
   isAgents,
@@ -59,8 +58,8 @@ describe('the Lead head tail', () => {
         session={SESSION}
         agent={ROOT}
         view={gView({ delegations: [] })}
-        stop={null}
         runView={runView}
+        stop={null}
         onDeleted={() => undefined}
       />,
     );
@@ -77,8 +76,8 @@ describe('the Lead head tail', () => {
         session={SESSION}
         agent={ROOT}
         view={gView({ delegations: [] })}
-        stop={null}
         runView={runViewOf({ isAgents: true })}
+        stop={null}
         onDeleted={() => undefined}
       />,
     );
@@ -86,38 +85,69 @@ describe('the Lead head tail', () => {
     expect(screen.getByRole('tab', { name: 'Agents' }).getAttribute('aria-selected')).toBe('true');
   });
 
-  it('holds a slot for the switch and the spend until the runs are read', () => {
+  it('holds a slot for the switch until the runs are read', () => {
     render(
       <LeadHeadTail
         session={SESSION}
         agent={ROOT}
         view={null}
-        stop={null}
         runView={runViewOf({ isAgents: false })}
+        stop={null}
         onDeleted={() => undefined}
       />,
     );
 
-    expect(screen.getAllByRole('status', { name: 'Reading' })).toHaveLength(2);
+    expect(screen.getAllByRole('status', { name: 'Reading' })).toHaveLength(1);
     expect(screen.queryByRole('tab', { name: 'Agents' })).toBeNull();
-    expect(document.querySelector(LIMIT_CHIP)).toBeNull();
   });
 
-  it('offers no switch and the limit setting once the read found no run', () => {
+  it('offers no switch once the read found no run', () => {
     useAppStore.setState({ autoTreeViews: { [FIXTURE_SESSION]: [] } });
     render(
       <LeadHeadTail
         session={SESSION}
         agent={ROOT}
         view={null}
-        stop={null}
         runView={runViewOf({ isAgents: false })}
+        stop={null}
         onDeleted={() => undefined}
       />,
     );
 
     expect(screen.queryAllByRole('status', { name: 'Reading' })).toHaveLength(0);
     expect(screen.queryByRole('tab', { name: 'Agents' })).toBeNull();
-    expect(document.querySelector(LIMIT_CHIP)).not.toBeNull();
+  });
+
+  const STOP: ConversationStop = {
+    label: 'Stop run',
+    phase: 'idle',
+    sentence: '',
+    stop: vi.fn(),
+  };
+
+  it.each([
+    { on: 'the Agents view of a live run', isAgents: true, stop: STOP, count: 1 },
+    { on: 'the Chat view, where the box stops it', isAgents: false, stop: STOP, count: 0 },
+    { on: 'the Agents view of a run at rest', isAgents: true, stop: null, count: 0 },
+  ])('$on: $count Stop run in the menu', async ({ isAgents, stop, count }) => {
+    render(
+      <LeadHeadTail
+        session={SESSION}
+        agent={ROOT}
+        view={gView({ delegations: [] })}
+        runView={runViewOf({ isAgents })}
+        stop={stop}
+        onDeleted={() => undefined}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'More agent actions' }));
+    await screen.findByText('Reply length');
+    const rows = screen.queryAllByRole('menuitem', { name: 'Stop run' });
+    expect(rows).toHaveLength(count);
+    for (const row of rows) {
+      fireEvent.click(row);
+      await waitFor(() => expect(STOP.stop).toHaveBeenCalledTimes(1));
+    }
   });
 });

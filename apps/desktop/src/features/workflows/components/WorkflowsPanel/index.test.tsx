@@ -272,7 +272,7 @@ describe('WorkflowsPanel restore and discard popovers', () => {
 });
 
 describe('WorkflowsPanel editor', () => {
-  it('opens a workflow in the editor and goes back with the breadcrumb', () => {
+  it('opens a workflow in the editor and goes back with the back button', () => {
     state.phaseTemplates = {
       'ws-1': [makeWorkflow({ name: 'Plan and build', description: 'Plan, then build it' })],
     };
@@ -284,24 +284,20 @@ describe('WorkflowsPanel editor', () => {
     screen.getByRole('button', { name: 'Step 1: Plan' });
     screen.getByRole('button', { name: /Redraft steps/ });
 
-    fireEvent.click(
-      within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', {
-        name: 'Workflows',
-      }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Workflows' }));
     expect(screen.getByRole('button', { name: 'Open Plan and build' })).toBeDefined();
   });
 
-  it('keeps the breadcrumb back pinned and steps the name aside while you read', () => {
+  it('keeps the back button and the name pinned while you read', () => {
     state.phaseTemplates = { 'ws-1': [makeWorkflow({ name: 'Plan and build' })] };
     renderPanel();
     openWorkflow('Plan and build');
 
-    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    const back = screen.getByRole('button', { name: 'Back to Workflows' });
     const name = screen.getByRole('textbox', { name: 'Workflow name' });
     const step = screen.getByRole('button', { name: 'Step 1: Plan' });
-    expect(breadcrumb.closest('[data-slot="reveal-pinned"]')).not.toBeNull();
-    expect(name.closest('[data-slot="reveal-header"]')).not.toBeNull();
+    expect(back.closest('[data-slot="reveal-pinned"]')).not.toBeNull();
+    expect(name.closest('[data-slot="reveal-pinned"]')).not.toBeNull();
     expect(step.closest('[data-page-scroller]')).not.toBeNull();
   });
 

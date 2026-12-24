@@ -18,12 +18,10 @@ import { AutoDock } from '../AutoDock';
 import { AutoTurnCard } from '../AutoTurnCard';
 import { AutoWorkTime } from '../AutoWorkTime';
 import { mountedLineOf } from '../mountedLineOf';
-import { leadBudgetInsertionsOf } from '../leadBudgetInsertionsOf';
-import { useLeadBudgetRaises } from '../hooks/useLeadBudgetRaises';
 import { turnAgentsOf } from '../turnAgentsOf';
 import { composerPlaceholderOf } from '../composerPlaceholderOf';
 import { useAutoLiveRow } from '../hooks/useAutoLiveRow';
-import { useAutoTreeActions } from '../useAutoTreeActions';
+import { useAutoTreeActions, type AutoTreeActions } from '../useAutoTreeActions';
 import type { RunGraphModel } from '../../graph/runGraphTypes';
 import { useRunGraph } from '../hooks/useRunGraph';
 import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
@@ -47,6 +45,7 @@ export type AutoChat = Readonly<{
   composerPlaceholder: string | undefined;
   childTask: string | null;
   stop: ConversationStop | null;
+  failure: AutoTreeActions['failure'];
   isFailureOwned: boolean;
   isTreeAtRest: boolean;
   runGraph: RunGraphModel | null;
@@ -65,8 +64,6 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
   const child = useAutoChildChat({ session, agent, tree });
 
   const commentQuote = useCommentRunQuote({ sessionId: session.id, agent });
-
-  const { raises, onRaised } = useLeadBudgetRaises({ treeId: view?.tree.id ?? null });
 
   const segments = useMemo(() => (view === null ? [] : traceSegmentsOf({ view })), [view]);
 
@@ -150,9 +147,8 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
               ),
             },
           ];
-    const budget = leadBudgetInsertionsOf({ sessionId: session.id, view, raises, onRaised });
-    return [...lines, ...mountedLine, ...budget, tail];
-  }, [view, segments, agents, openChild, openArtifact, session, commentQuote, raises, onRaised]);
+    return [...lines, ...mountedLine, tail];
+  }, [view, segments, agents, openChild, openArtifact, session, commentQuote]);
 
   const runGraph = useRunGraph({
     sessionId: session.id,
@@ -226,6 +222,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
       view === null ? child.composerPlaceholder : composerPlaceholderOf({ view }),
     childTask: child.task,
     stop,
+    failure: actions.failure,
     isFailureOwned: view?.tree.phase === 'blocked',
     isTreeAtRest: view !== null && isAutoTreeAtRestOf({ view }),
     runGraph,

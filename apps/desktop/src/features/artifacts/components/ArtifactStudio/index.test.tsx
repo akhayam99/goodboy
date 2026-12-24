@@ -77,7 +77,7 @@ const { notify, state, showToast, subscribers } = vi.hoisted(() => {
           }
         },
       ),
-      up: vi.fn(() => {
+      backInSession: vi.fn(() => {
         state.focusedArtifactId = { ...state.focusedArtifactId, 'sess-1': null };
         notify();
       }),
@@ -131,6 +131,9 @@ const { notify, state, showToast, subscribers } = vi.hoisted(() => {
       setArtifactDraft: vi.fn(),
       stopArtifactGeneration: vi.fn(async () => undefined),
       wireframeScoutVerification: {},
+      sessionTelemetry: {},
+      agentRunHistory: {},
+      runRouting: {},
       plans: noRows(),
       planStarts: noEntries<number>(),
       get sessionPlans(): Record<string, ReadonlyArray<unknown>> {
@@ -457,8 +460,8 @@ describe('ArtifactStudio shell', () => {
     expect(within(header).getByRole('heading', { level: 1 }).textContent).toBe(
       'Rounding drift in ledger-core postings',
     );
-    expect(within(header).getByTestId('artifact-creator').textContent).toBe('Report 1');
-    expect(within(header).getByText('v2')).toBeDefined();
+    expect(within(header).getByTestId('artifact-shell-meta').textContent).toMatch(/^Report · /);
+    expect(within(header).getByTestId('artifact-shell-meta').querySelector('button')).toBeNull();
     expect(within(header).getByTestId('artifact-action-edit')).toBeDefined();
     expect(within(header).queryByTestId('artifact-action-runPlan')).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Conversation' })).toBeNull();
@@ -581,7 +584,7 @@ describe('ArtifactStudio shell', () => {
     renderStudio();
     fireEvent.keyDown(window, { key: 'Escape' });
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(state.up).not.toHaveBeenCalled();
+    expect(state.backInSession).not.toHaveBeenCalled();
     expect(state.focusedArtifactId['sess-1']).toBe('artifact-report');
     screen.getByTestId('artifact-shell');
   });
@@ -593,7 +596,7 @@ describe('ArtifactStudio shell', () => {
     expect(screen.queryByText('This artifact is no longer in this session')).not.toBeNull();
     expect(screen.queryByTestId('artifact-list')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-    expect(state.up).toHaveBeenCalled();
+    expect(state.backInSession).toHaveBeenCalled();
   });
 
   it('waits for the artifacts to load before it calls an address gone', () => {
@@ -712,7 +715,7 @@ describe('ArtifactStudio plan parts', () => {
     };
     focus('plan-1');
     renderStudio();
-    expect(screen.getByTestId('artifact-state-chip').textContent).toContain('Running');
+    expect(screen.getByTestId('artifact-shell-meta').textContent).toContain('Running');
     expect(screen.queryByTestId('artifact-state-word')).toBeNull();
     expect(screen.queryByTestId('artifact-action-runAgain')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Part 1, Add a dry run/ }));
@@ -782,7 +785,7 @@ describe('ArtifactStudio generating run', () => {
     screen.getByTestId('artifact-run-detail');
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByTestId('artifact-run-detail')).toBeNull());
-    expect(state.up).not.toHaveBeenCalled();
+    expect(state.backInSession).not.toHaveBeenCalled();
   });
 
   it('leaves Escape to the session ladder once the page is no longer the one on screen', () => {

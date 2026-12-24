@@ -4,7 +4,6 @@ import type {
   ArtifactKind,
   IsoDateTime,
   OpenQuestion,
-  ProviderId,
   SessionArtifact,
 } from '@goodboy/types';
 import { ARTIFACT_KIND_LABEL } from './artifactPresentation';
@@ -42,8 +41,6 @@ export type ArtifactGeneration = Readonly<{
   title: string;
   state: ArtifactGenerationState;
   startedAt: IsoDateTime | null;
-  provider: ProviderId | null;
-  model: string | null;
   isTurnRunning: boolean;
   scouts: ReadonlyArray<WireframeScoutProgress>;
   canStop: boolean;
@@ -164,8 +161,6 @@ export const resolveArtifactGenerations = ({
           ? 'waiting'
           : 'unproduced',
       startedAt: agent.startedAt ?? null,
-      provider: agent.providerOverride ?? null,
-      model: agent.modelOverride ?? null,
       isTurnRunning: runningAgentIds.has(agent.id),
       scouts,
       canStop: runningAgentIds.has(agent.id) || hasLiveWireframeScout({ scouts }),

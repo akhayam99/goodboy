@@ -1,14 +1,14 @@
 import type { Agent, AgentId, OpenQuestion, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import type { AgentRouting } from '../../../store/slices/turn/agentRouting/agentRoutingOf';
 import { countsByStateOf } from './countsByStateOf';
 import { foldsOf } from './foldsOf';
+import { graphNumbersOf } from './graphNumbersOf';
 import { nodesOf } from './nodesOf';
 import { numberOrderOf } from './numberOrderOf';
-import { numbersOf } from './numbersOf';
 import { requestBoundariesOf } from './requestBoundariesOf';
 import { rowOf, type RowContext } from './rowOf';
 import type { RunGraph, RunGraphNote, RunGraphRow } from './runGraphTypes';
-import { runParentsOf } from './runParentsOf';
 
 type Params = {
   readonly view: AutoTreeView;
@@ -18,6 +18,7 @@ type Params = {
     Record<AgentId, ReadonlyArray<OpenQuestion> | undefined>
   >;
   readonly spendByAgentId: ReadonlyMap<AgentId, number>;
+  readonly routingByAgentId?: ReadonlyMap<AgentId, AgentRouting>;
   readonly gitlabHosts?: ReadonlyArray<string>;
   readonly endedAgentIds?: ReadonlySet<AgentId>;
 };
@@ -27,6 +28,7 @@ type Cached = Readonly<{
   turnByAgentId: Params['turnByAgentId'];
   openQuestionsByAgentId: Params['openQuestionsByAgentId'];
   spendByAgentId: ReadonlyMap<AgentId, number>;
+  routingByAgentId: Params['routingByAgentId'];
   gitlabHosts: ReadonlyArray<string> | undefined;
   endedAgentIds: ReadonlySet<AgentId> | undefined;
   graph: RunGraph;
@@ -36,6 +38,8 @@ const cache = new WeakMap<AutoTreeView, Cached>();
 
 const NO_HOSTS: ReadonlyArray<string> = [];
 
+const NO_ROUTINGS: ReadonlyMap<AgentId, AgentRouting> = new Map();
+
 const NO_ENDED: ReadonlySet<AgentId> = new Set();
 
 const buildOf = ({
@@ -44,34 +48,13 @@ const buildOf = ({
   turnByAgentId,
   openQuestionsByAgentId,
   spendByAgentId,
+  routingByAgentId = NO_ROUTINGS,
   gitlabHosts = NO_HOSTS,
   endedAgentIds = NO_ENDED,
 }: Params): RunGraph => {
   const { nodes, folds: refusalFolds } = nodesOf({ view, agents });
-  const keyByDelegationId = new Map<string, string>();
+  const { numbers, parents, keyByDelegationId } = graphNumbersOf({ view, nodes });
   const replacedByKeyOf = new Map<string, string>();
-  for (const node of nodes) {
-    for (const attempt of node.attempts) {
-      keyByDelegationId.set(attempt.id, node.key);
-    }
-  }
-  const parents = runParentsOf({
-    deliveredResults: view.deliveredResults,
-    refusals: view.refusals ?? [],
-    keyByDelegationId,
-  });
-  const numbers = numbersOf({
-    entries: nodes.map((node) => ({
-      key: node.key,
-      createdAt: node.createdAt,
-      order: node.order,
-      parentKey: node.isFixedParent
-        ? node.fixedParentKey
-        : node.spawnRunId === null
-          ? null
-          : parents.parentKeyOf({ runId: node.spawnRunId }),
-    })),
-  });
   for (const node of nodes) {
     const target = node.attempts[0]?.request['replaces'];
     const replaced = typeof target === 'string' ? keyByDelegationId.get(target) : undefined;
@@ -93,6 +76,7 @@ const buildOf = ({
     turnByAgentId,
     openQuestionsByAgentId,
     spendByAgentId,
+    routingByAgentId,
     gitlabHosts,
     endedAgentIds,
   };
@@ -128,6 +112,7 @@ export const runGraphOf = ({
   turnByAgentId,
   openQuestionsByAgentId,
   spendByAgentId,
+  routingByAgentId,
   gitlabHosts,
   endedAgentIds,
 }: Params): RunGraph => {
@@ -138,6 +123,7 @@ export const runGraphOf = ({
     known.turnByAgentId === turnByAgentId &&
     known.openQuestionsByAgentId === openQuestionsByAgentId &&
     known.spendByAgentId === spendByAgentId &&
+    known.routingByAgentId === routingByAgentId &&
     known.gitlabHosts === gitlabHosts &&
     known.endedAgentIds === endedAgentIds
   ) {
@@ -149,6 +135,7 @@ export const runGraphOf = ({
     turnByAgentId,
     openQuestionsByAgentId,
     spendByAgentId,
+    routingByAgentId,
     gitlabHosts,
     endedAgentIds,
   });
@@ -157,6 +144,7 @@ export const runGraphOf = ({
     turnByAgentId,
     openQuestionsByAgentId,
     spendByAgentId,
+    routingByAgentId,
     gitlabHosts,
     endedAgentIds,
     graph,

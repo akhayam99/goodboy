@@ -12,6 +12,40 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.66.7
+
+This release makes every page easy to leave and easy to read, and always tells you which model really did the work.
+
+### New
+
+#### Copy your setup files into a branch
+<!-- gb area=app pr=2930 -->
+
+A new branch gets files like `.env` when it is made, but a branch you already had did not. Open the branch menu and press **Copy setup files**. Files that are already there stay as they are, and you read which ones were copied.
+
+### Improved
+
+#### One way back, and a head you can read
+<!-- gb area=app pr=2930 -->
+
+Every page inside a session has one back button above its title that says where it goes: "Back to Lead" from an agent, "Back to Overview" from a Lead. The title stays on one line, with the state and the model under it. What a run has spent moved into the message box, next to the one Stop, and a run close to its limit shows **Raise** right there.
+
+#### A lighter start
+<!-- gb area=app pr=2930 -->
+
+The app loads less before the first page shows, so it opens sooner.
+
+### Fixed
+- Fixed a run that named one provider in the list and another on its page. <!-- gb area=app pr=2930 -->
+- Fixed work sent to a provider that is signed out, and kept from one that is signed in again. <!-- gb area=app pr=2930 -->
+- Fixed a branch page that left out some of the Leads that worked on it. <!-- gb area=app pr=2930 -->
+- Fixed the first lines of a chat hidden under the head after an agent reported back. <!-- gb area=app pr=2930 -->
+- Fixed the force push question squeezed into a narrow box. <!-- gb area=app pr=2930 -->
+- Fixed the folder of a terminal crowding its head: it is now in the foot, next to Run. <!-- gb area=app pr=2930 -->
+- Fixed the steps of a plan out of order and stretching the head: they are now on one line. <!-- gb area=app pr=2930 -->
+- Fixed **Raise** leaving a run paused after you raised its limit. <!-- gb area=app pr=2930 -->
+- Fixed **Esc** closing a whole page when the back button named another one. <!-- gb area=app pr=2930 -->
+
 ## Goodboy v0.66.6
 
 This release lets an agent click and type in a browser tab you lend, and asks you before anything is sent.

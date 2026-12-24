@@ -43,20 +43,7 @@ const branchTabNow = (): string | null => {
   return target?.kind === 'branch' ? target.tab : null;
 };
 
-const crumbNames = (): ReadonlyArray<string> =>
-  within(screen.getByRole('navigation', { name: 'Breadcrumb' }))
-    .getAllByRole('listitem')
-    .map((item) => item.textContent ?? '');
-
-const nameCrumb = (): HTMLElement => {
-  const back = screen
-    .getByRole('navigation', { name: 'Breadcrumb' })
-    .querySelector('li:first-child [data-session-back]');
-  if (!(back instanceof HTMLElement)) {
-    throw new Error('no session name crumb');
-  }
-  return back;
-};
+const backButton = (): HTMLElement => screen.getByRole('button', { name: /^Back to (?!app)/ });
 
 const sessionTabNames = (): ReadonlyArray<string> =>
   within(screen.getByRole('tablist', { name: 'Session pages' }))
@@ -101,22 +88,23 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     expect(hasFilesRail()).toBe(true);
   });
 
-  it('opens the page under the session name as its only crumb and goes back to Overview from it', async () => {
+  it('says on the back button the tab it was opened from, and lands on it', async () => {
     await boot({ seed: 'pr' });
     await openBranchFiles();
 
-    expect(crumbNames()).toHaveLength(1);
+    expect(viewOf().lens).toBe('branch');
+    expect(backButton().textContent).toBe('Back to Context');
     expect(screen.queryByRole('tablist', { name: 'Session pages' })).toBeNull();
 
-    await click(nameCrumb());
+    await click(backButton());
 
     expect(viewOf().target).toBeNull();
-    expect(viewOf().lens).toBeNull();
+    expect(viewOf().lens).toBe('context');
     expect(sessionTabNames()).toEqual(['Overview', 'Runs', 'Artifacts', 'Context']);
     expect(hasFilesRail()).toBe(false);
   });
 
-  it('goes up to the Overview on Esc, the tab edits in place so one Esc is enough', async () => {
+  it('goes back on Esc, the tab edits in place so one Esc is enough', async () => {
     await boot({ seed: 'pr' });
     await openBranchFiles();
     await click(await findSection(/^Commits/));
@@ -126,22 +114,7 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     await pressEsc();
 
     expect(viewOf().target).toBeNull();
-    expect(viewOf().lens).toBeNull();
-  });
-
-  it('makes the session name the way back to Overview and lands on the tabs from it', async () => {
-    await boot({ seed: 'pr' });
-    await openBranchFiles();
-    expect(viewOf().lens).toBe('branch');
-    expect(screen.queryByRole('button', { name: 'Back to Board' })).toBeNull();
-
-    const back = nameCrumb();
-    expect(back.getAttribute('data-testid')).toBe('overview-title');
-    expect(back.querySelector('svg')).toBeNull();
-    await click(back);
-
-    expect(viewOf().lens).toBeNull();
-    await waitFor(() => screen.getByRole('tablist', { name: 'Session pages' }), WAIT);
+    expect(viewOf().lens).toBe('context');
   });
 
   it('crosses the session tabs one by one and keeps exactly one tab selected', async () => {
@@ -161,7 +134,7 @@ describe('journey: the branch page, its tabs and its files rail', () => {
 });
 
 describe('journey: the branch page head', () => {
-  it('holds the session name, the crumbs, the title row and the tabs in one head, and the name opens the Overview', async () => {
+  it('holds the back button, the title row and the tabs in one head, and no session name', async () => {
     await boot({ seed: 'pr' });
 
     await openBranchFiles();
@@ -174,8 +147,8 @@ describe('journey: the branch page head', () => {
     }
     const slot = head.querySelector<HTMLElement>('[data-session-head-page]');
     expect(slot).not.toBeNull();
-    within(head).getByTestId('overview-title');
-    expect(head.querySelector('[data-session-crumbs]')).not.toBeNull();
+    expect(head.querySelectorAll('[data-slot="back"]')).toHaveLength(1);
+    expect(within(head).queryByTestId('overview-title')).toBeNull();
     expect(slot?.querySelectorAll('[data-slot="pane-title-row"]')).toHaveLength(1);
     expect(slot?.querySelector('[role="tablist"]')).not.toBeNull();
     const outside = [...document.querySelectorAll('[data-slot="pane-title-row"]')].filter(
@@ -184,10 +157,6 @@ describe('journey: the branch page head', () => {
         row.closest('.invisible, [inert], [hidden], [style*="display: none"]') === null,
     );
     expect(outside).toEqual([]);
-
-    await click(within(head).getByTestId('overview-title'));
-
-    expect(viewOf()).toMatchObject({ lens: null, target: null });
   });
 });
 

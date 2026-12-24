@@ -159,6 +159,7 @@ export const scopeOfState = ({
     ),
     telemetry,
     agentRunHistory: state.agentRunHistory,
+    runRouting: state.runRouting,
     stepCounts: Object.fromEntries(
       [
         ...(state.phaseTemplates[workspace.id] ?? []),

@@ -99,6 +99,13 @@ that starts its first steps. `hold` is the last block of its turn.
   refused `no_provider` with the model named. The refusal tells the Lead to
   say so to the user and never to pick another model
   ([providers/routing.md](../providers/routing.md#a-model-the-user-names)).
+- `browser` is an address, `https` or `http` on this computer (`browserAddressOf`); any
+  other is refused `spec_invalid`. It makes the child a Scout that works in a tab, and that
+  child waits for your click at every level. The tab opens at the whole address only when
+  your latest message holds it; otherwise at the site alone (`browserStartOf`). One agent
+  works in the browser at a time: a second one is refused `browser_busy` with the name of
+  the first (`childBrowserOf`). A continue keeps the address and starts at once while its
+  tab is still lent.
 - `title` is in [children.md](children.md#names); `replaces` and `decisions` in
   [returns.md](returns.md); `facts` in
   [roles.md](roles.md#branch-facts-for-a-scout); `forQuestion` in

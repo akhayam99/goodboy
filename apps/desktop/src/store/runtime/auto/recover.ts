@@ -15,6 +15,7 @@ import {
   type AutoTree,
   type Statement,
 } from '@goodboy/db';
+import { askBrowserAgain } from './browser/askBrowserAgain';
 import type { OwnTurns } from './createOwnTurns';
 import { failAttempt } from './failAttempt';
 import { finishAttempt } from './finishAttempt';
@@ -203,6 +204,9 @@ const closeChild = async ({ ctx, tree, attempt, outcome }: ChildEndParams): Prom
     return;
   }
   if (outcome === null || outcome.assistantText === '') {
+    if (await askBrowserAgain({ ctx, tree, delegation, attempt })) {
+      return;
+    }
     await failAttempt({
       ctx,
       delegation,

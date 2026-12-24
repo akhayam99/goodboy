@@ -1,6 +1,9 @@
 import { MetaRow, SectionHeader } from '@goodboy/ui';
 import type { Agent, ArtifactId, SessionArtifact, SessionId } from '@goodboy/types';
 import { useAppStore, agentPlace } from '../../../../store';
+import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
+import { providerIdOf } from '../../../../shared/utils/providerIdOf';
+import { modelLabel } from '../../../chat/utils/chat-constants';
 import { formatDateTime } from '../../../../shared/utils/time/formatDateTime';
 import { ARTIFACT_KIND_MARKER_LABEL } from '../../artifactPresentation';
 import { ArtifactBuiltFrom } from '../ArtifactStudio/ArtifactBuiltFrom';
@@ -23,6 +26,8 @@ type Props = {
 export const ArtifactShellDetails = ({ sessionId, artifact, agents, artifacts }: Props) => {
   const navigate = useAppStore((s) => s.navigate);
   const creator = agents.find((agent) => agent.id === artifact.agentId) ?? null;
+  const routing = useAgentRouting({ agent: creator });
+  const model = routing?.model ?? null;
   const openArtifact = (artifactId: ArtifactId) => openArtifactPage({ sessionId, artifactId });
   const savedCopy = useArtifactSavedCopy({ sessionId, artifact });
 
@@ -44,6 +49,11 @@ export const ArtifactShellDetails = ({ sessionId, artifact, agents, artifacts }:
               >
                 {creator.name}
               </button>
+            ),
+            model === null ? null : (
+              <span key="model">
+                {modelLabel(model, providerIdOf({ value: routing?.provider ?? null }))}
+              </span>
             ),
             <span key="kind">{ARTIFACT_KIND_MARKER_LABEL[artifact.kind]}</span>,
             artifact.workflowRunId === null ? null : <span key="scope">From a run</span>,

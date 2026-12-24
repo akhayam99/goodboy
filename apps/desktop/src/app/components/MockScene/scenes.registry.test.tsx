@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '../../../shared/components/Toast';
+import { pageHeadFaults } from '../../../test/pageHeadFaults';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../../store/storyHarness';
 import { MockScene } from './index';
 import { MOCK_SCENES } from './registry';
@@ -71,18 +72,22 @@ describe('scene registry', () => {
     expect(screen.queryByText('Workspaces')).toBeNull();
   });
 
-  it.each(Object.entries(MOCK_SCENES))('renders %s without crashing', async (id, Scene) => {
-    render(
-      <ToastProvider>
-        <Scene />
-      </ToastProvider>,
-    );
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(10_000);
-    });
-    expect(document.body.textContent?.trim() ?? '').not.toBe('');
-    if (id !== 'crash-report') {
-      expect(document.body.textContent).not.toContain('Something went wrong');
-    }
-  });
+  it.each(Object.entries(MOCK_SCENES))(
+    'renders %s without crashing, with one back button per page',
+    async (id, Scene) => {
+      render(
+        <ToastProvider>
+          <Scene />
+        </ToastProvider>,
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10_000);
+      });
+      expect(document.body.textContent?.trim() ?? '').not.toBe('');
+      if (id !== 'crash-report') {
+        expect(document.body.textContent).not.toContain('Something went wrong');
+      }
+      expect(pageHeadFaults({ root: document })).toEqual([]);
+    },
+  );
 });

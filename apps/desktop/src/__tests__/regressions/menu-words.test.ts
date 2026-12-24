@@ -24,6 +24,7 @@ const FAMILIES: Readonly<Record<VerbKey, ReadonlyArray<string>>> = {
   copyPath: ['mount.copyPath', 'worktree.copyPath', 'diffFile.copyPath', 'exploreFile.copyPath'],
   copyWorktreePath: ['session.copyWorktreePath'],
   copyFolderPath: [],
+  copySetupFiles: ['diff.copySetupFiles', 'session.copySetupFiles'],
   copyLink: [
     'checkRun.copyLink',
     'link.copy',

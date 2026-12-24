@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { X } from '@goodboy/ui/icons';
 import { IconButton, SelectableRow, cn } from '@goodboy/ui';
-import { LENT_MARK, LENT_MARK_TITLE } from '../../lendWords';
 import { BrowserFavicon } from './BrowserFavicon';
 
 type Props = {
@@ -10,7 +9,7 @@ type Props = {
   readonly isPin: boolean;
   readonly isAsleep: boolean;
   readonly isClosed: boolean;
-  readonly isLent?: boolean;
+  readonly turnText?: string | null;
   readonly isShown: boolean;
   readonly fromLabel?: string | null;
   readonly onSelect: () => void;
@@ -22,25 +21,25 @@ type NameParams = {
   readonly isPin: boolean;
   readonly isAsleep: boolean;
   readonly isClosed: boolean;
-  readonly isLent: boolean;
+  readonly turnText: string | null;
 };
 
 const ASLEEP_NOTE = 'Asleep, opens where you left it';
 const CLOSED_NOTE = 'Closed, reloads at its address when you open it';
 const MIDDLE_BUTTON = 1;
 
-const nameOf = ({ label, isPin, isAsleep, isClosed, isLent }: NameParams): string => {
+const nameOf = ({ label, isPin, isAsleep, isClosed, turnText }: NameParams): string => {
   const named = isPin ? `${label}, pinned` : label;
-  const lent = isLent ? `, ${LENT_MARK}` : '';
+  const lent = turnText === null ? '' : `, ${turnText}`;
   if (isClosed) {
     return `${named}, closed${lent}`;
   }
   return `${isAsleep ? `${named}, asleep` : named}${lent}`;
 };
 
-const hoverOf = ({ label, isPin, isAsleep, isClosed, isLent }: NameParams): string => {
+const hoverOf = ({ label, isPin, isAsleep, isClosed, turnText }: NameParams): string => {
   const named = isPin ? `${label}, pinned to the project` : label;
-  const lent = isLent ? `. ${LENT_MARK_TITLE}` : '';
+  const lent = turnText === null ? '' : `. ${turnText}`;
   if (isClosed) {
     return `${named}. ${CLOSED_NOTE}${lent}`;
   }
@@ -53,7 +52,7 @@ export const BrowserTabChip = ({
   isPin,
   isAsleep,
   isClosed,
-  isLent = false,
+  turnText = null,
   isShown,
   fromLabel = null,
   onSelect,
@@ -104,8 +103,8 @@ export const BrowserTabChip = ({
     >
       <SelectableRow
         selected={false}
-        ariaLabel={`${nameOf({ label, isPin, isAsleep, isClosed, isLent })}${fromNote}`}
-        title={`${hoverOf({ label, isPin, isAsleep, isClosed, isLent })}${fromNote}`}
+        ariaLabel={`${nameOf({ label, isPin, isAsleep, isClosed, turnText })}${fromNote}`}
+        title={`${hoverOf({ label, isPin, isAsleep, isClosed, turnText })}${fromNote}`}
         tooltipSide="top"
         ariaCurrent={isShown ? 'page' : undefined}
         onClick={onSelect}
@@ -115,7 +114,7 @@ export const BrowserTabChip = ({
           isPin ? 'justify-center' : 'pl-2',
         )}
       >
-        <BrowserFavicon url={url} isPin={isPin} isAsleep={isAsleep} isLent={isLent} />
+        <BrowserFavicon url={url} isPin={isPin} isAsleep={isAsleep} isLent={turnText !== null} />
         {isPin ? null : <span className="min-w-0 truncate">{label}</span>}
       </SelectableRow>
       {canClose ? (

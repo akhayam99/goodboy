@@ -10,6 +10,7 @@ import {
   resolveFacts,
   sentryIssueFields,
 } from '../../../../shared/detail-fields';
+import { stateWord } from '../../../inbox/stateWord';
 import { SentryBreadcrumbs } from '../SentryBreadcrumbs';
 import { SentryStackTrace } from '../SentryStackTrace';
 import { sentryIssueView } from '../sentryIssueView';
@@ -132,6 +133,7 @@ export const SentryIssueDetail = ({
           provider="sentry"
           identifier={view.identifier}
           title={view.title}
+          stateWord={stateWord({ value: status })}
           byline={sentryByline({ firstSeen: view.firstSeen, lastSeen: view.lastSeen })}
           facts={
             <RecordProperties facts={resolveFacts({ registry: sentryIssueFields, entity: view })} />

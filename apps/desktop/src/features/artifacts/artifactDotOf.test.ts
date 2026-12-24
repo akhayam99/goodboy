@@ -65,8 +65,6 @@ describe('artifactDotOf', () => {
         title: 'Rounding drift',
         state: 'waiting',
         startedAt: null,
-        provider: null,
-        model: null,
         isTurnRunning: false,
         scouts: [],
         canStop: false,

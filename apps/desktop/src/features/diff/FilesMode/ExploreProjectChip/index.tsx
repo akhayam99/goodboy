@@ -1,18 +1,18 @@
 import type { ReactNode } from 'react';
 import { ChevronDown } from '@goodboy/ui/icons';
 import { AnchoredPopover, Chip, ICON_SIZE, type MenuEntry, useDropdown } from '@goodboy/ui';
-import type { CrumbMenuGroup } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { AppMenuList } from '../../../actions/AppMenuList';
 import type { ExploreTarget } from '../../../explore/selectExploreMount';
 import { ExploreBranchName } from '../ExploreBranchName';
+import type { ExploreGroup } from '../exploreGroupsOf';
 
 const MIN_MENU_ROWS = 2;
 const CHIP_CLASS = 'min-w-0 max-w-full shrink';
 
 type Props = {
   readonly target: ExploreTarget;
-  readonly groups: ReadonlyArray<CrumbMenuGroup>;
+  readonly groups: ReadonlyArray<ExploreGroup>;
   readonly rowCount: number;
 };
 
@@ -60,14 +60,14 @@ const labelOf = ({ target }: LabelParams): ChipLabel | null => {
 };
 
 type EntriesParams = {
-  readonly groups: ReadonlyArray<CrumbMenuGroup>;
+  readonly groups: ReadonlyArray<ExploreGroup>;
 };
 
 const entriesOf = ({ groups }: EntriesParams): ReadonlyArray<MenuEntry> =>
   groups.map((group) => ({
     kind: 'radio',
     key: group.id,
-    label: group.label ?? 'Projects',
+    label: group.label,
     choices: group.rows.map((row) => ({ id: row.id, label: row.label, isCurrent: row.isCurrent })),
     onSelect: (choice) => {
       group.rows.find((row) => row.id === choice)?.onSelect();

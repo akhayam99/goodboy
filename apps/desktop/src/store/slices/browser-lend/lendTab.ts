@@ -2,14 +2,16 @@ import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import type { SliceDeps } from '../../slice-types';
 import { browserLendWrites } from './browserLendWrites';
 import { lentOf } from './lentOf';
-import type { LendOutcome, LendTabParams, TabLend } from './types';
+import type { LendOutcome, LendSiteParams, TabLend } from './types';
 import { withLend } from './withLend';
 
 export const lendTab = ({ set }: SliceDeps) => {
-  return async ({ tabId, sessionId }: LendTabParams): Promise<LendOutcome> => {
+  return async ({ tabId, sessionId, site }: LendSiteParams): Promise<LendOutcome> => {
     const claimed = browserLendWrites.tabs.claim({ key: browserLendWrites.tabKey({ tabId }) });
     try {
-      const lend = await invokeCommand<TabLend>('browser_tab_lend', { args: { tabId, sessionId } });
+      const lend = await invokeCommand<TabLend>('browser_tab_lend', {
+        args: { tabId, sessionId, site },
+      });
       if (!claimed.isCurrent()) {
         return { kind: 'stale' };
       }

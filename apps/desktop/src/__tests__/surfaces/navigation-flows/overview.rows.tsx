@@ -55,11 +55,7 @@ export const OVERVIEW_ROWS: ReadonlyArray<Row> = [
     open: () => openPalette(/^Open activity/, 'open activity'),
     lands: async () => {
       expect(await screen.findByRole('region', { name: 'Log entries' }, WAIT)).toBeDefined();
-      await waitFor(
-        () =>
-          expect(document.querySelector('[data-crumb-current]')?.textContent).toContain('Activity'),
-        WAIT,
-      );
+      expect(await screen.findByRole('button', { name: 'Back to Overview' }, WAIT)).toBeDefined();
     },
   },
   {

@@ -32,23 +32,23 @@ They can also act on them, the same way you can from Goodboy. **What you control
 
 ## Tools it reaches
 
-| Tool      | Reads                                                                                                   | Acts                                              |
-| --------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| GitHub    | PRs, diffs, checks, threads, issues                                                                     | comment, resolve, merge, push, open PR            |
-| GitLab    | MRs, diffs, discussions, approvals, issues                                                              | note, reply, resolve, approve, merge, open MR     |
-| Bitbucket | PRs, diffs, comments, build statuses                                                                    | comment, approve, request changes, merge, decline |
-| Jira      | issues, comments, transitions                                                                           | comment, update, transition                       |
-| Linear    | issues, comment threads                                                                                 | comment, reply, update description                |
-| Sentry    | issues (any linked project), issue detail                                                               |                                                   |
-| Slack     | channels, threads, users, permalinks                                                                    | reply, add reaction                               |
-| Browser   | the text, the console and the controls of a tab you lend, and its clicks and typing once you allow them |                                                   |
+| Tool      | Reads                                                                                               | Acts                                              |
+| --------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| GitHub    | PRs, diffs, checks, threads, issues                                                                 | comment, resolve, merge, push, open PR            |
+| GitLab    | MRs, diffs, discussions, approvals, issues                                                          | note, reply, resolve, approve, merge, open MR     |
+| Bitbucket | PRs, diffs, comments, build statuses                                                                | comment, approve, request changes, merge, decline |
+| Jira      | issues, comments, transitions                                                                       | comment, update, transition                       |
+| Linear    | issues, comment threads                                                                             | comment, reply, update description                |
+| Sentry    | issues (any linked project), issue detail                                                           |                                                   |
+| Slack     | channels, threads, users, permalinks                                                                | reply, add reaction                               |
+| Browser   | the text, the console and the controls of the tab you opened for a Scout, and its clicks and typing |                                                   |
 
 ## What you control
 
 - **Which tools.** An agent is told only about the integrations this workspace has connected through **Connect an integration**. With nothing connected, the agent hears nothing about the bridge.
 - **Which account.** Each connection belongs to the workspace, and a project can override it with its own account. GitHub also works with your `gh` CLI login when the workspace has no GitHub token.
 - **What Auto's agents can publish.** Goodboy refuses an agent that Auto started when it asks the bridge to push, open a pull or merge request, approve, request changes, decline, mark ready or merge, gives it no git host token and makes a plain `git push` fail. It can read, comment, reply and resolve a thread. Goodboy does the publishing itself after its own steps. An agent with a shell still runs as your OS user, so it could reach your git host with your own CLI login; Goodboy shows on its card when the branch changed online.
-- **A lent tab.** The Scout and the Reviewer of an Auto run read a browser tab only after you press **Lend this tab to the Lead** on it, and only that tab, only on the address you lent and only until you press **Take back**, load another site in it or close it. They read its text, its console and its controls, with keys and tokens hidden, and can do nothing else to the page until you press **Let it click and type** on that tab. Then the Scout, and no other role, can click, type, choose, press Enter and scroll there, and asks you first before anything that sends, buys or deletes. The tab shows each read. See [SECURITY.md](../SECURITY.md).
+- **A lent tab.** The Scout and the Reviewer of an Auto run read a browser tab only after you press the button that opens it on the Lead's card, and only that tab, only while it is on that site and only until you press **Take back**, close it, or the Lead finishes or stops. They read its text, its console and its controls, with keys and tokens hidden. The Scout, and no other role, can also click, type, choose, press Enter and scroll there, and asks you first before anything that sends, buys or deletes. The tab shows the last act. See [SECURITY.md](../SECURITY.md).
 - **The connection itself.** Only you can connect, disconnect or check a connection. No agent can.
 - **Draft first.** Pull requests and merge requests an agent opens start as drafts unless it asks for ready. Slack works the same way: in Connections > Slack, set replies and reactions to Allowed, Ask first or Never. Ask first queues the message instead of posting it.
 - **Slack channels and scope.** An agent only reads the channels you follow, never the rest of your workspace, and never starts a new conversation or sends a direct message.
@@ -131,6 +131,8 @@ Every response has the shape `{ok, data, error}`. When the bridge refuses, it ca
 - `scope_mismatch`: the request named a workspace or session other than the one the turn was started for, or a browser read came from a turn with no session of its own
 - `role_refused`: a browser read came from a turn that is not a Scout or a Reviewer of an Auto run
 - `not_lent`: the tab is not lent to this session, or its lend ended
+- `away`: the lent tab is on another site, so nothing is read or pressed until it is back
+- `at_sign_in`: the lent tab shows a sign in page, so a read of its page, console or controls returns nothing until you signed in
 - `tab_asleep`: the lent tab is asleep, so it is not read
 - `act_refused`: an act the lend or the page does not allow: no act right, a sign in page, a control that is gone, covered, disabled or on the never list, a text that looks like a secret or is too long
 - `ask_pending`: an ask already waits on this tab, so run `wait` and do not repeat the act
@@ -139,7 +141,7 @@ Every response has the shape `{ok, data, error}`. When the bridge refuses, it ca
 
 New codes can be added over time. The response shape stays the same.
 
-The catalog also has verbs outside the integrations. `project materialize` adds a workspace project to the session as a mount with its own worktree and branch. `browser tabs`, `browser page --tab <id>`, `browser console --tab <id> [--since <cursor>]` and `browser controls --tab <id>` read a tab you lent to the session, and `browser click`, `type`, `choose`, `enter`, `scroll` and `wait` act in one you let it use (see **Browser reads** below).
+The catalog also has verbs outside the integrations. `project materialize` adds a workspace project to the session as a mount with its own worktree and branch. `browser tabs`, `browser page --tab <id>`, `browser console --tab <id> [--since <cursor>]` and `browser controls --tab <id>` read a tab you lent to the session, and `browser click`, `type`, `choose`, `enter`, `scroll` and `wait` act in it (see **Browser reads** below).
 
 ### Mounts
 

@@ -35,7 +35,7 @@ vi.mock('../../workflows', async () => ({
 }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PROVIDER_CAPABILITIES } from '@goodboy/core/providers';
 import type {
   IsoDateTime,
@@ -172,11 +172,7 @@ const reopenStep = async () => {
       ),
     { timeout: 3_000 },
   );
-  fireEvent.click(
-    within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', {
-      name: 'Workflows',
-    }),
-  );
+  fireEvent.click(screen.getByRole('button', { name: 'Back to Workflows' }));
   fireEvent.click(screen.getByRole('button', { name: `Open ${WORKFLOW_NAME}` }));
   fireEvent.click(screen.getByRole('button', { name: `Step 1: ${STEP_NAME}` }));
 };

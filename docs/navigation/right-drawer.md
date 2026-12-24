@@ -227,7 +227,7 @@ Explore its open folders.
 
 ### The drawer is part of the entry's focus
 
-- A forward move (crumb, places rail, Sessions, Search or run, a child such as an
+- A forward move (places rail, Sessions, Search or run, a child such as an
   agent) arrives with the drawer closed; Back and Forward bring it back; Escape and
   the X close it in place.
 - A tool (Ask, Context, Explore, Scripts, Agents) stays open on a forward move that

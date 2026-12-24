@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
-import { RELEASE_FOLLOW_EVENT } from '../../ChatView/useScrollPin';
+import { RELEASE_FOLLOW_EVENT } from '../../../releaseFollowEvent';
 import { useRevealToolCall } from '.';
 
 const scrollIntoView = vi.fn();

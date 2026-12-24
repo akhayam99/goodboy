@@ -168,7 +168,6 @@
   "apps/desktop/src/features/worktree/BranchCombobox.tsx": 1,
   "apps/desktop/src/shared/components/BrandTile.tsx": 1,
   "apps/desktop/src/shared/components/Conversation/MessageAction.tsx": 1,
-  "apps/desktop/src/shared/components/DiffStat.tsx": 1,
   "apps/desktop/src/shared/components/Docked.tsx": 1,
   "apps/desktop/src/shared/components/Learnings/WorkspaceLearnings.tsx": 1,
   "apps/desktop/src/shared/components/ProjectLinkList/ProjectGroups.tsx": 1,

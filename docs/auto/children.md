@@ -33,12 +33,12 @@ line, the result card and the delivery text Auto reads all use it. The number a
 person reads beside a role is a second thing, the graph address
 (`agentAddressOf`, see [lead-page.md](./lead-page.md)). It never goes into the
 delivery text: Auto keeps reading "Implementer 2" as the second implementer.
-The delegation line adds the number to its role word, and the agent page head
-adds a line with the number, **Started by** (`headStartedByOf`: "after Reviewer
-4.1 said not ok", "from your message at 21:12", "replaces Implementer 3"),
-**Show in graph** and **Open in chat** (`openLeadTurn`, which scrolls the chat to
-the Lead turn that started the agent through `data-lead-runs`). A child the graph
-no longer holds shows no line.
+The delegation line adds the number to its role word, and the title of the agent
+page starts with it, so the page is named like its card ("Implementer 5 · Cap the
+retry", `agentPageTitleOf`). The `⋯` menu of that page opens with **Show in graph**
+and **Show in Lead chat** (`leadLinksOf`; `openLeadTurn` scrolls the chat to the Lead
+turn that started the agent through `data-lead-runs`). A child the graph no longer
+holds has neither row. Who started the agent is in its story in the graph.
 
 1. Auto may give a child a `title` of at most eight words
    (`DelegateChildSpec.title`, cut to `DELEGATE_TITLE_WORDS`, stored as
@@ -129,15 +129,19 @@ Every door (a tree row, a delegation line, the Overview, a notification, Search
 or run) lands on one page with one box (`useAutoChildChat`, `AgentDetailPane`);
 a saved window that held a removed panel opens it too (`withoutRemovedPages`).
 The head is the one page head of every session page (`SessionPageHead`): the
-session name, every agent above it as the crumb trail (`SessionCrumbs`), then the
-role mark with the role and the task, a state dot after it that names the state on
-hover, and a details line with the branch and the model (`AgentPageHead`,
-`SessionHeadMeta`). The branch is a chip that copies its name on click and cuts in
-the middle (`BranchChip`); the model reads as the picker names it (`modelLabel`),
-and an item an agent does not carry leaves no separator. It holds no state word, no
-spend and no settings line. Top to bottom:
+back button, which names the Lead or the agent that started it on a cold open, on its own row, then the
+title on one line and the `⋯` menu. One quiet line of text sits under it
+(`AgentPageHead`, `SessionHeadMeta`): the state dot and word (`AgentHeadState`), the
+clock while a turn runs, the model on its provider and the branch, or the session when
+the agent has no branch. The model and the provider come from `agentRoutingOf`, or before
+the first turn is recorded from `nextTurnRoutingOf`, the function the message box uses
+(`useHeadRouting`), and the model reads as the picker names it (`modelLabel`). An item an agent does not carry
+leaves no separator. Which fact goes first in a narrow pane is in
+[chat.md](chat.md#the-page). Top to bottom:
 
-1. `AutoChildBrief`: a **Task** of two lines that opens with **More**, "Done
+1. `AutoChildBrief`, only for what the head does not say. A task that is the title or its
+   start is not drawn (`isTaskInTitleOf`), nor a model line that names the model of the
+   head, and with nothing left there is no block. Else a **Task** of two lines that opens with **More**, "Done
    when" inside the open text, one line **N files given** that opens the list,
    the model and provider (no dollar amount: a child holds no money) and a note
    when the app changed the model ([Why an agent exists](#why-an-agent-exists)).
@@ -164,7 +168,7 @@ delegation's `settledAt`, so a later plain turn reads below an older Failed.
 ## Why an agent exists
 
 `AutoChildBrief` (`apps/desktop/src/features/auto/child/AutoChildBrief/index.tsx`,
-inserted by `useAutoChildChat`) tops the transcript with four lines, all from the
+inserted by `useAutoChildChat`) tops the transcript with up to four lines, all from the
 stored delegation through `delegationCardOf`: the task (`task`, and Done when
 from `doneWhen`), the model line with its step word, what it was given, and
 **Candidates it weighed**, a fold closed by default and the one place for
@@ -173,9 +177,8 @@ delegated run, above any message sent after it, whenever the join lands
 (`AutoChildEnd`, `childEndSlotOf`). The Lead's own reasons for the role or the model, the
 stored notes, a delegation id, the number of attempts and the raw delivery
 never show. It is a pure function of that agent's rows, so a late result for
-another agent does not repaint it. The brief is the first message, the full
-brief opens from the crumb (`AgentBriefCrumb`) and there is no side panel for
-the record.
+another agent does not repaint it. The brief is the first message, whole, and
+there is no side panel for the record.
 
 ### Given
 

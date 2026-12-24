@@ -16,6 +16,7 @@ describe('resolveErrorTurnMessage', () => {
     expect(decodeAuthRequiredMessage(resolved)).toEqual({
       providerId: ANTHROPIC,
       identity: 'jane',
+      detail: message,
     });
   });
 

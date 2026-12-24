@@ -1,5 +1,6 @@
 use tauri::{AppHandle, Manager, Runtime};
 
+use super::act::note_sign_in;
 use super::console;
 use super::guard::{self, AppOrigins};
 use super::lend::{announce_ends, announce_read, LendWhat, TabLend};
@@ -111,6 +112,7 @@ pub(crate) fn page<R: Runtime>(
                 None => Err(reason::failed(PAGE_TEXT_UNAVAILABLE)),
             },
         },
+        note_sign_in: &|lend, is_at_sign_in| note_sign_in(app, lend, is_at_sign_in),
     });
     announce_ends(app);
     let lent = read?;
@@ -145,7 +147,12 @@ pub(crate) fn console<R: Runtime>(
                 Some(tab) => console::read_console(tab, cursor),
                 None => Err(reason::failed(CONSOLE_UNAVAILABLE)),
             },
+            page: &|| match &webview {
+                Some(tab) => web_text::read_page_text(tab, PAGE_TEXT_UNAVAILABLE),
+                None => Err(reason::failed(PAGE_TEXT_UNAVAILABLE)),
+            },
         },
+        note_sign_in: &|lend, is_at_sign_in| note_sign_in(app, lend, is_at_sign_in),
     });
     announce_ends(app);
     let lent = read?;

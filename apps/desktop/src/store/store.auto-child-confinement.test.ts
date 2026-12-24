@@ -701,6 +701,7 @@ describe('every turn on an Auto child runs confined, from the stored delegation'
       cancelTurnConfirmed: async () => ({ outcome: 'exited', exitedAt: null }),
       loadSessionMounts: async () => [],
       refreshAgents: async () => undefined,
+      noteAgentMoved: vi.fn(),
       refreshSessionArtifacts: async () => undefined,
       lookupDeliveryRun: async () => ({ runId, isLive: true }),
       worktreeSnapshot: async () => ({ head: 'abc123', entries: [], isPartial: false }),

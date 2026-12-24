@@ -1,7 +1,7 @@
-# Runs and the run switcher
+# Runs
 
-> **Read this when** you change how the Runs tab lands, the run switcher in the
-> title, the list of runs it holds, or how a run is started from a session.
+> **Read this when** you change how the Runs tab lands, the list of runs it holds,
+> or how a run is started from a session.
 > **Not for** the Branch
 > page itself ([../navigation/branch-page.md](../navigation/branch-page.md)).
 
@@ -20,19 +20,14 @@ of them runs. It never counts the agents under a Lead.
 A session with no run shows the **Start a run** field alone, on the same place.
 With runs, **Start a run** opens the field there (`runs.start` in
 `focus.returnRows`, written by `openStartRun` and cleared once the run starts).
-Going up from a Lead, an agent or a run lands on the Overview; the Runs crumb is
-gone, so a page is never two levels under it.
+Going up from a Lead, an agent or a run lands on the Overview.
 
-## The switcher
+## The rows
 
-The session title and the run title sit in one row on the Lead page
-([../auto/lead-page.md](../auto/lead-page.md)). When the session has two runs or
-more (`sessionRunCountsOf`), a chevron after the run title opens **Runs**
-(`LeadRunMenu`): every run that is not archived, newest first, with its state
-dot and word (`SessionRun.dot`, `stateWord`). A pick
-opens the run (`openSessionRun`): a Lead or agent on its page, a workflow run on
-its run page. The row of the open Lead is current. Archived runs stay out; the
-timeline keeps them and the run page restores them.
+The Runs tab is the only list of runs: a run page has no switch between them. The
+row carries the state dot and word (`SessionRun.dot`, `stateWord`), and a click opens
+the run (`openSessionRun`): a Lead or agent on its page, a workflow run on its run
+page. Archived runs stay out; the timeline keeps them and the run page restores them.
 
 The rows come from `sessionRunsOf`: preset runs, orchestrated runs, Auto
 conversations and the agents you started by hand. Older engine runs stay there
@@ -56,9 +51,14 @@ project and branch name on the session's mounts, so a mount that switched
 branch or left the session does not move the run. The other agents follow in
 the order they first used a branch: their mounts (`Agent.mountId`), the mount
 a step inherits from the step before (`inheritedMountIdOf`, shared with
-`selectRunStepMountId`), the worktrees their turns touched, and for a child with
-no mount its delegation target in any generation (`placedAgentsOf`, which the
-Overview board reads too). Any agent that recorded a branch and project, a child
+`selectRunStepMountId`), the worktrees their turns touched, and the targets of
+their delegations in any generation (`workedMountIdsOf` and `placedAgentsOf`,
+which the Overview board reads too). A mount that is detached or no longer in the
+session is read as the mount that holds the same project and branch now
+(`currentMountIdOf`, `branchHolderOf`). A delegation counts for the project and
+branch its target names, so a folder that switched branch since does not take
+the run along. A touched mount whose row is gone gets its project and branch
+from the delegation target that names it. Any agent that recorded a branch and project, a child
 included, resolves that place first: the live mount that holds that name, else
 a gone branch, listed once per run. A mount that now holds another branch does
 not replace it. Only an agent with no recorded branch uses its mount. A Lead that started from one branch chip and has a

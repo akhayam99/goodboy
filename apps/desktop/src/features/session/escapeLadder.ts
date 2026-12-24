@@ -2,8 +2,8 @@ import { useAppStore } from '../../store';
 import { isOverlayOpen } from '../../shared/keyboard/isOverlayOpen';
 import { isTextEntryTarget } from '../../shared/keyboard/isTypingTarget';
 import { selectDrawerPanel } from '../../store/slices/drawer/selectDrawerPanel';
+import { backOf } from '../../store/slices/navigation/backOf';
 import { captureLocation } from '../../store/slices/navigation/captureLocation';
-import { parentPlace } from '../../store/slices/navigation/parentPlace';
 
 type FieldParams = {
   readonly element: HTMLElement;
@@ -55,8 +55,9 @@ export const escapeLadder = ({}: Params): void => {
   if (live.studio !== null || live.place.at !== 'session') {
     return;
   }
-  if (parentPlace({ state, place: live.place }) === null) {
+  const { sessionId } = live.place;
+  if (backOf({ state, sessionId }) === null) {
     return;
   }
-  state.up();
+  state.backInSession({ sessionId });
 };

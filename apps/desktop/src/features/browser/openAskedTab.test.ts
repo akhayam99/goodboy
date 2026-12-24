@@ -45,10 +45,6 @@ const askingOf = ({ id }: IdParams): BrowserLend => ({
   tabId: `live-${id}`,
   sessionId: SESSION,
   origin: 'https://acme.test',
-  state: 'lent',
-  endReason: null,
-  lastRead: null,
-  readKinds: [],
   ...READ_ONLY_FACTS,
   canAct: true,
   ask: {

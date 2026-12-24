@@ -364,7 +364,7 @@ export const revealEngine = ({
       resize.observe(body);
     }
     if (pinned !== null) {
-      resize.observe(pinned);
+      resize.observe(pinned, { box: 'border-box' });
     }
     for (const { root } of claims) {
       resize.observe(root);

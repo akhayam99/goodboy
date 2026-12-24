@@ -113,6 +113,7 @@ export const JiraIssueDetail = ({
           provider="jira"
           identifier={live.key}
           title={live.summary}
+          stateWord={live.status}
           byline={recordByline({
             lead: live.reporter == null ? null : `Reported by ${live.reporter.displayName}`,
             verb: 'created',

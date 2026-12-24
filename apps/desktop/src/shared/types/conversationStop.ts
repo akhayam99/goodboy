@@ -11,7 +11,6 @@ export type ConversationStop = Readonly<{
   phase: StopPhase;
   sentence: string | null;
   stop: () => void;
-  isButtonInHead?: boolean;
   extras?: ReadonlyArray<ConversationShow>;
 }>;
 

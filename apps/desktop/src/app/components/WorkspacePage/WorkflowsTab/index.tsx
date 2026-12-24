@@ -17,10 +17,6 @@ export const WorkflowsTab = ({ workspaceId }: WorkspaceTabProps) => {
       amendStudio({ studio: { kind: 'workspace', tab: next, section: null } }),
     [amendStudio],
   );
-  const openWorkspace = useCallback(
-    () => amendStudio({ studio: { kind: 'workspace', tab: null, section: null } }),
-    [amendStudio],
-  );
   if (workspace === undefined) {
     return null;
   }
@@ -32,8 +28,6 @@ export const WorkflowsTab = ({ workspaceId }: WorkspaceTabProps) => {
         title: <WorkspaceHeading workspace={workspace} />,
         tabs: <WorkspaceTabs workspaceId={workspaceId} value="workflows" onChange={selectTab} />,
         guide: <PageGuideButton />,
-        workspaceName: workspace.name,
-        onOpenWorkspace: openWorkspace,
       }}
     />
   );

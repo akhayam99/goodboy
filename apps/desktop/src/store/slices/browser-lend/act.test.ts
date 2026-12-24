@@ -9,7 +9,7 @@ import {
   type StoryStore,
 } from '../../storyHarness';
 import { READ_ONLY_FACTS } from '../../../__tests__/helpers/lendFixtures';
-import type { BrowserLendAsk, BrowserLendEvent, TabLend } from './types';
+import type { BrowserLendAsk, BrowserLendEvent } from './types';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../storyHarness')).tauriCoreModuleMock(),
@@ -47,16 +47,6 @@ const eventOf = (event: Partial<BrowserLendEvent>): BrowserLendEvent => ({
   ...event,
 });
 
-const lendOf = (lend: Partial<TabLend>): TabLend => ({
-  tabId: 'live-1',
-  sessionId: SESSION,
-  origin: ORIGIN,
-  lentAt: 1,
-  lastRead: null,
-  ...READ_ONLY_FACTS,
-  ...lend,
-});
-
 const entry = (store: StoryStore) => store.getState().browserLends[SESSION]?.['live-1'];
 
 const ANSWER = { tabId: 'live-1', sessionId: SESSION, askId: 'ask-1' };
@@ -71,83 +61,15 @@ beforeEach(async () => {
   await resetStoryStore();
 });
 
-describe('letting a lent tab act', () => {
-  it('turns the act right on only after the host answered', async () => {
-    let answer: (lend: TabLend) => void = () => undefined;
-    stubStoryInvoke({
-      browser_tab_let_act: () =>
-        new Promise<TabLend>((resolve) => {
-          answer = resolve;
-        }),
-    });
-    store.getState().applyBrowserLendEvent({ event: eventOf({}) });
+describe('a lend that leaves its site', () => {
+  it('keeps a lend that is away and wakes it under the same generation', () => {
+    const away = { canAct: true, isAway: true, isReady: false, generation: 4 };
+    store.getState().applyBrowserLendEvent({ event: eventOf(away) });
+    expect(entry(store)).toMatchObject(away);
 
-    const pending = store.getState().letBrowserTabAct({ tabId: 'live-1', sessionId: SESSION });
-    expect(entry(store)?.canAct).toBe(false);
-    answer(lendOf({ canAct: true }));
-
-    expect((await pending).kind).toBe('done');
-    expect(entry(store)?.canAct).toBe(true);
-  });
-
-  it('keeps read only and reports the refusal when the host refuses', async () => {
-    stubStoryInvoke({
-      browser_tab_let_act: () => {
-        throw { kind: 'refused', message: 'act_unsupported' };
-      },
-    });
-    store.getState().applyBrowserLendEvent({ event: eventOf({}) });
-
-    const outcome = await store
-      .getState()
-      .letBrowserTabAct({ tabId: 'live-1', sessionId: SESSION });
-
-    expect(outcome.kind).toBe('refused');
-    expect(entry(store)?.canAct).toBe(false);
-  });
-
-  it('keeps an ask that arrived while the grant was on its way back', async () => {
-    let answer: (lend: TabLend) => void = () => undefined;
-    stubStoryInvoke({
-      browser_tab_let_act: () =>
-        new Promise<TabLend>((resolve) => {
-          answer = resolve;
-        }),
-    });
-    store.getState().applyBrowserLendEvent({ event: eventOf({}) });
-
-    const pending = store.getState().letBrowserTabAct({ tabId: 'live-1', sessionId: SESSION });
-    store.getState().applyBrowserLendEvent({
-      event: eventOf({ canAct: true, ask: ASK, isAtSignIn: true }),
-    });
-    answer(lendOf({ canAct: true }));
-
-    expect((await pending).kind).toBe('done');
-    expect(entry(store)?.ask?.id).toBe('ask-1');
-    expect(entry(store)?.isAtSignIn).toBe(true);
-    expect(entry(store)?.canAct).toBe(true);
-  });
-
-  it('counts two presses as one', async () => {
-    const calls: Array<number> = [];
-    let answer: (lend: TabLend) => void = () => undefined;
-    stubStoryInvoke({
-      browser_tab_let_act: () => {
-        calls.push(1);
-        return new Promise<TabLend>((resolve) => {
-          answer = resolve;
-        });
-      },
-    });
-    store.getState().applyBrowserLendEvent({ event: eventOf({}) });
-
-    const first = store.getState().letBrowserTabAct({ tabId: 'live-1', sessionId: SESSION });
-    const second = await store.getState().letBrowserTabAct({ tabId: 'live-1', sessionId: SESSION });
-    answer(lendOf({ canAct: true }));
-
-    expect(second.kind).toBe('stale');
-    expect((await first).kind).toBe('done');
-    expect(calls).toHaveLength(1);
+    const back = { ...away, isAway: false, isReady: true };
+    store.getState().applyBrowserLendEvent({ event: eventOf(back) });
+    expect(entry(store)).toMatchObject(back);
   });
 });
 

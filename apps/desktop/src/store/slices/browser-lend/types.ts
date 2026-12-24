@@ -1,14 +1,12 @@
 import type { SessionId } from '@goodboy/types';
 
-export type BrowserLendReadKind = 'page' | 'console';
-
 export type BrowserLendRead = {
   readonly at: number;
-  readonly what: BrowserLendReadKind;
+  readonly what: 'page' | 'console';
   readonly role: string;
 };
 
-export type BrowserLendEndReason = 'origin' | 'taken' | 'closed' | 'session' | 'window';
+export type BrowserLendEndReason = 'taken' | 'closed' | 'session' | 'window';
 
 export type BrowserActKind = 'click' | 'type' | 'choose' | 'enter' | 'scroll';
 
@@ -47,6 +45,11 @@ export type BrowserLendActFacts = {
   readonly lastAct: BrowserLendLastAct | null;
   readonly ask: BrowserLendAsk | null;
   readonly isAtSignIn: boolean;
+  readonly isAway: boolean;
+  readonly place: string | null;
+  readonly isInsecure: boolean;
+  readonly isReady: boolean;
+  readonly generation: number;
   readonly askEnd: BrowserAskEnd | null;
 };
 
@@ -54,24 +57,14 @@ export type BrowserLend = BrowserLendActFacts & {
   readonly tabId: string;
   readonly sessionId: SessionId;
   readonly origin: string;
-  readonly state: 'lent' | 'ended';
-  readonly endReason: BrowserLendEndReason | null;
-  readonly lastRead: BrowserLendRead | null;
-  readonly readKinds: ReadonlyArray<BrowserLendReadKind>;
 };
 
-export type TabLend = BrowserLendActFacts & {
-  readonly tabId: string;
-  readonly sessionId: SessionId;
-  readonly origin: string;
+export type TabLend = BrowserLend & {
   readonly lentAt: number;
   readonly lastRead: BrowserLendRead | null;
 };
 
-export type BrowserLendEvent = BrowserLendActFacts & {
-  readonly tabId: string;
-  readonly sessionId: SessionId;
-  readonly origin: string;
+export type BrowserLendEvent = BrowserLend & {
   readonly state: 'lent' | 'ended';
   readonly endReason: BrowserLendEndReason | null;
   readonly lastRead: BrowserLendRead | null;
@@ -88,6 +81,44 @@ export type LoadLendsParams = {
 
 export type LendTabParams = {
   readonly tabId: string;
+  readonly sessionId: SessionId;
+};
+
+export type LendSiteParams = LendTabParams & {
+  readonly site: string;
+};
+
+export type BrowserStart = {
+  readonly delegationId: string;
+  readonly url: string;
+  readonly site: string;
+  readonly step: 'opening' | 'waiting' | 'starting' | 'failed';
+  readonly tabId: string | null;
+  readonly generation: number | null;
+  readonly error: string | null;
+};
+
+export type OpenTabParams = {
+  readonly sessionId: SessionId;
+  readonly url: string;
+  readonly site: string;
+};
+
+export type StartWorkParams = OpenTabParams & {
+  readonly delegationId: string;
+  readonly openTab: (params: OpenTabParams) => Promise<string>;
+};
+
+export type CancelStartParams = {
+  readonly sessionId: SessionId;
+  readonly delegationId: string;
+};
+
+export type MoveStartParams = CancelStartParams & {
+  readonly site: string;
+};
+
+export type BrowserWorkParams = {
   readonly sessionId: SessionId;
 };
 

@@ -25,6 +25,7 @@ import {
   type WorktreeSnapshot,
 } from '../../../features/worktree/worktree';
 import { worktreeLeadEditApply } from '../../../features/worktree/worktreeLeadEditApply';
+import { currentPlatform } from '../../../shared/platform';
 import type { AppStore } from '../../store';
 import { selectMountBaseBranch } from '../../slices/project-mounts/selectors';
 import type { CancelOutcome } from '../../slices/turn/cancelTurnConfirmed';
@@ -87,6 +88,7 @@ export type RealAutoPortsDeps = Readonly<{
     readonly sessionId: SessionId;
   }) => Promise<ReadonlyArray<SessionMountView>>;
   refreshAgents: (params: RefreshAgentsParams) => Promise<void>;
+  noteAgentMoved: AutoPorts['noteAgentMoved'];
   refreshSessionArtifacts: AutoPorts['refreshSessionArtifacts'];
   lookupDeliveryRun: (params: LookupDeliveryRunParams) => Promise<DeliveryRun | null>;
   worktreeSnapshot: (params: ReadMountSnapshotParams) => Promise<WorktreeSnapshot>;
@@ -201,11 +203,19 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
   };
   return {
     newId: deps.newId,
+    canWorkInBrowser: () => currentPlatform() === 'darwin',
+    readLentTab: ({ sessionId, site }) => {
+      const lend = Object.values(deps.getState().browserLends[sessionId] ?? {}).find(
+        (entry) => entry.canAct && entry.origin === site,
+      );
+      return lend === undefined ? null : { tabId: lend.tabId, lastActAt: lend.lastAct?.at ?? null };
+    },
     reportProviderFailure: ({ provider, failure }) => {
       deps.getState().markProviderFailure({ providerId: provider, failure });
     },
     readProviderAvailability: ({ provider }) =>
       deps.getState().providerAvailability[provider]?.state ?? 'unknown',
+    noteAgentMoved: deps.noteAgentMoved,
     askToSignIn: ({ sessionId, provider, title, body }) => {
       void deps.getState().emitNotification({
         kind: 'error',

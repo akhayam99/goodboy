@@ -25,8 +25,7 @@
     "packages/ui/src/components/CardActionSlot.tsx": 1,
     "packages/ui/src/components/ContextMenu/MenuChoicePanel.tsx": 1,
     "packages/ui/src/components/ContextMenu/MenuList.tsx": 1,
-    "packages/ui/src/components/Listbox/useListboxKeyboard/index.ts": 1,
-    "packages/ui/src/components/Trail/CrumbMenu.tsx": 1
+    "packages/ui/src/components/Listbox/useListboxKeyboard/index.ts": 1
   },
   "window-key-listener": {
     "apps/desktop/src/features/quick-actions/QuickActionsPopover/index.tsx": 1,

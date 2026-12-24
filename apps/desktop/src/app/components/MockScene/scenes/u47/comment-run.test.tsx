@@ -81,15 +81,15 @@ const placeNow = (): string =>
   JSON.stringify(captureLocation({ state: useAppStore.getState() }).place);
 
 describe('the origin line of a run from comments', () => {
-  it('u47-comment-run-working-page draws no section above the chat and one line in the head meta', async () => {
+  it('u47-comment-run-working-page draws one line at the top of the page, outside the head', async () => {
     const container = await mount({ name: 'u47-comment-run-working-page' });
     const head = container.querySelector<HTMLElement>('[data-session-head]');
 
     expect(container.querySelector('[data-comment-run-sources]')).toBeNull();
     expect(screen.queryByText(/^From \d comments?$/)).toBeNull();
     const line = originLine();
-    expect(head?.contains(line)).toBe(true);
-    expect(line.closest('[data-slot="pane-meta"]')).not.toBeNull();
+    expect(head?.contains(line)).toBe(false);
+    expect(line.closest('[data-slot="pane-lead"]')).not.toBeNull();
     expect(line.textContent).toBe('3 comments·2 open');
     expect(line.getAttribute('aria-label')).toBe('3 review comments, 2 open. Show comments');
   });

@@ -3,8 +3,9 @@ import { cn } from '../../cn';
 import type { FramePage } from '../../frameGeometry';
 import { PANE_RHYTHM } from '../../paneRhythm';
 import { PageColumn, type PageColumnWidth } from '../PageColumn';
-import { PaneTitleRow } from './PaneTitleRow';
-import { PageTrailContext } from './pageTrailContext';
+import type { PageBack } from '../PageHead';
+import { PageHeadSlotContext } from './pageHeadSlotContext';
+import { PageTitle } from './PageTitle';
 import { UnderTrailContext } from './underTrailContext';
 import { useInheritedPaneActions } from './paneActionsContext';
 import { useInheritedPaneTabs } from './paneTabsContext';
@@ -14,11 +15,11 @@ type BaseProps = {
   readonly page?: FramePage;
   readonly width?: PageColumnWidth;
   readonly isOnColumn?: boolean;
-  readonly isTrailPinned?: boolean;
   readonly isPinned?: boolean;
   readonly rhythm?: 'title' | 'section';
   readonly tabs?: ReactNode;
   readonly animationClassName?: string;
+  readonly back?: PageBack | undefined;
 };
 
 type TitleProps = {
@@ -52,16 +53,14 @@ export const PageHeader = (props: PageHeaderProps) => {
     page,
     width,
     isOnColumn = false,
-    isTrailPinned = false,
     isPinned = false,
     rhythm = 'title',
     animationClassName = 'motion-safe:animate-studio-in',
   } = props;
+  const slot = useContext(PageHeadSlotContext);
   const inheritedTabs = useInheritedPaneTabs();
   const tabs = props.tabs ?? inheritedTabs;
   const isUnderTrail = useContext(UnderTrailContext);
-  const trail = useContext(PageTrailContext);
-  const isTrailInline = trail != null && !isTrailPinned;
   const inheritedActions = useInheritedPaneActions();
   const titleActions =
     inheritedActions == null ? (
@@ -78,12 +77,27 @@ export const PageHeader = (props: PageHeaderProps) => {
   const isEmpty =
     props.row === undefined &&
     !hasTitleRow &&
-    !isTrailInline &&
     props.toolbar == null &&
     props.subheader == null &&
     tabs == null;
   if (isEmpty) {
     return null;
+  }
+  const titleRow = hasTitleRow ? (
+    <PageTitle
+      back={props.back}
+      title={props.title}
+      badge={props.badge}
+      meta={props.meta}
+      description={props.description}
+      actions={titleActions}
+      guide={guide}
+    />
+  ) : null;
+  const isTitleAlone =
+    props.row === undefined && props.toolbar == null && props.subheader == null && tabs == null;
+  if (slot !== null && isTitleAlone) {
+    return titleRow;
   }
   const header = (
     <div
@@ -106,25 +120,11 @@ export const PageHeader = (props: PageHeaderProps) => {
           animationClassName,
         )}
       >
-        {isTrailInline ? (
-          <div data-slot="page-trail" className="flex h-6 min-w-0 items-center">
-            {trail}
-          </div>
-        ) : null}
         {props.row !== undefined ? (
           props.row
         ) : (
           <>
-            {hasTitleRow ? (
-              <PaneTitleRow
-                title={props.title}
-                badge={props.badge}
-                meta={props.meta}
-                description={props.description}
-                actions={titleActions}
-                guide={guide}
-              />
-            ) : null}
+            {titleRow}
             {props.toolbar != null ? (
               <div
                 data-slot="pane-toolbar"

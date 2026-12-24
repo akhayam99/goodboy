@@ -18,7 +18,7 @@ import {
   useSessionSlackDrafts,
   useTranscript,
 } from '../../../../store';
-import { reduceTranscript } from '../../utils/transcript-items';
+import { useTranscriptItems } from '../../hooks/useTranscriptItems';
 import { clusterOperations } from '../../utils/cluster-operations';
 import { conversationRows } from '../../utils/conversationRows';
 import { livePhraseOf } from '../../utils/livePhraseOf';
@@ -97,7 +97,7 @@ export const ChatView = ({
   const storedAgentId = useAppStore((s) => s.selectedAgentId[session.id] ?? null) as AgentId | null;
   const selectedAgentId = agentId === undefined ? storedAgentId : agentId;
   const events = useTranscript(selectedAgentId);
-  const items = useMemo(() => reduceTranscript(events), [events]);
+  const items = useTranscriptItems({ sessionId: session.id, agentId: selectedAgentId, events });
   const taggedItems = useMemo(
     () => ({ agentId: selectedAgentId, items }),
     [selectedAgentId, items],

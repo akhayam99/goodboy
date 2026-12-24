@@ -95,6 +95,11 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
     },
   });
 
+  const { shown: lend } = model.lends;
+  const isLent = lend !== null;
+  const hasAsk = lend !== null && lend.ask !== null;
+  const isPasskeyFirst = !hasAsk && (model.passkeyAsk !== null || model.isPasskeyBlocked);
+
   return (
     <DrawerFrame
       isDock
@@ -118,8 +123,8 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
           pick={model.visit === null ? pick : undefined}
         />
         {pick.picks.length > 0 ? <BrowserPickComposer sessionId={sessionId} pick={pick} /> : null}
-        <BrowserVisitLine model={model} />
-        <BrowserLendLine lends={model.lends} tab={model.shown?.tab} />
+        {isLent ? null : <BrowserVisitLine model={model} />}
+        {isPasskeyFirst ? null : <BrowserLendLine lends={model.lends} tab={model.shown?.tab} />}
         <BrowserLeadLine sessionId={sessionId} />
         {model.error === null ? null : (
           <p role="alert" className="px-4 text-meta text-danger">
@@ -128,8 +133,8 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
         )}
         <BrowserNotice notice={model.notice} onDismiss={model.dismissNotice} />
         <BrowserSendLine pageSend={model.pageSend} />
-        <BrowserPasskeyNotice model={model} />
-        <BrowserSignInNotice model={model} entries={consoleLog.entries} />
+        {hasAsk ? null : <BrowserPasskeyNotice model={model} />}
+        {isLent ? null : <BrowserSignInNotice model={model} entries={consoleLog.entries} />}
         <BrowserToolsDock
           tools={tools}
           hasTab={shownTab !== null}

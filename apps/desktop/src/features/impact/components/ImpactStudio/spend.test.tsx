@@ -162,22 +162,20 @@ describe('Impact studio spend scopes', () => {
     const [claudeRow] = screen.getAllByRole('button', { name: /claude/i });
     fireEvent.click(claudeRow!);
     expect(screen.getByText(/spent, 30 days/i)).toBeDefined();
-    expect(screen.getByRole('tab', { name: 'Spend', selected: true })).toBeDefined();
-    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
-    expect(within(trail).getByText('Claude')).toBeDefined();
-    fireEvent.click(within(trail).getByRole('button', { name: 'Spend' }));
+    expect(screen.queryByRole('tab', { name: 'Spend' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Claude');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Spend' }));
     expect(screen.queryByText(/spent, 30 days/i)).toBeNull();
     expect(screen.getByText('Sessions by spend')).toBeDefined();
-    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+    expect(document.querySelector('[data-slot="back"]')).toBeNull();
   });
 
-  it('returns from a session record to the overview through the Impact crumb', () => {
+  it('returns from a session record to Spend, the page its back button names', () => {
     renderStudio({ initialScope: { kind: 'session', sessionId: SESSION_ID } });
 
-    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
-    expect(within(trail).getByText('build the feature')).toBeDefined();
-    fireEvent.click(within(trail).getByRole('button', { name: 'Impact' }));
-    expect(screen.getByRole('tab', { name: 'Overview', selected: true })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('build the feature');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Spend' }));
+    expect(screen.getByRole('tab', { name: 'Spend', selected: true })).toBeDefined();
     expect(screen.queryByText('Session spend')).toBeNull();
   });
 
@@ -206,7 +204,7 @@ describe('Impact studio spend scopes', () => {
     expect(screen.getByLabelText('Monthly limit')).toBeDefined();
   });
 
-  it('stacks the crumb trail above a record so the panel keeps the whole width', () => {
+  it('draws a record at the whole width', () => {
     renderStudio({ initialScope: { kind: 'provider', provider: 'anthropic' } });
 
     const view = document.querySelector<HTMLElement>('[data-record-view]');
@@ -214,15 +212,6 @@ describe('Impact studio spend scopes', () => {
       throw new Error('the provider record has no view container');
     }
     within(view).getByLabelText('Monthly limit');
-  });
-
-  it('puts the crumb trail in its own row above the panel', () => {
-    renderStudio({ initialScope: { kind: 'provider', provider: 'anthropic' } });
-
-    const view = document.querySelector<HTMLElement>('[data-record-view]');
-    const row = view?.firstElementChild ?? null;
-    expect(row?.textContent).toContain('Spend');
-    expect(row?.contains(screen.getByLabelText('Monthly limit'))).toBe(false);
   });
 
   it('opens the session panel when the studio is asked for a session scope', () => {

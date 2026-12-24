@@ -184,12 +184,9 @@ export const LogPane = ({ session }: Props) => {
   );
 
   return (
-    <PaneShell
-      page="activity"
-      title={NAMES.activitySection}
-      actions={<div className="flex items-center gap-tight">{controls}</div>}
-    >
+    <PaneShell page="activity" title={NAMES.activitySection}>
       <div className="flex min-w-0 flex-col gap-default">
+        <div className="flex min-w-0 flex-wrap items-center gap-tight">{controls}</div>
         <QuestionsPane session={session} />
         <section aria-label="Log entries" className="@container/activity flex flex-col gap-tight">
           {focus !== null && focusRunTitle !== null ? (

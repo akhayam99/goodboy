@@ -8,7 +8,7 @@ const ROOTS: ReadonlyArray<string> = ['slices', 'runtime'];
 const MAX_FLAT_FILES = 60;
 
 const ALLOWED: Readonly<Record<string, number>> = {
-  'runtime/auto': 88,
+  'runtime/auto': 87,
   'slices/project-mounts': 69,
   'slices/resolve': 109,
   'slices/turn': 100,

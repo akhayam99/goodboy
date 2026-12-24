@@ -16,7 +16,7 @@ import { parseSubstepNeeds, type AutoSubstepRole } from './substep';
 export type ChildCompletion = 'done' | 'blocked' | 'none';
 
 export type ChildNeeds =
-  | Readonly<{ kind: 'shell' | 'writer' | 'decision' | 'user' | 'dependency' | 'protected_file' }>
+  | Readonly<{ kind: (typeof PLAIN_NEEDS)[number] }>
   | Readonly<{ kind: 'role'; role: AutoDelegationRole }>;
 
 export type ChildReturn = Readonly<{
@@ -56,6 +56,7 @@ const PLAIN_NEEDS = [
   'user',
   'dependency',
   'protected_file',
+  'browser',
 ] as const;
 const ROLE_NEEDS_PREFIX = 'role:';
 const ARTIFACT_OPEN = '<<artifact';

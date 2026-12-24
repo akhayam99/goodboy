@@ -14,9 +14,10 @@ type Props = {
   readonly view: AutoTreeView;
   readonly rootAgent: Agent;
   readonly actions: AutoTreeActions;
+  readonly isLimitShown: boolean;
 };
 
-export const AutoDockLive = ({ sessionId, view, rootAgent, actions }: Props) => {
+export const AutoDockLive = ({ sessionId, view, rootAgent, actions, isLimitShown }: Props) => {
   const rootTurn = useAppStore((state) => state.agentTurnState[rootAgent.id] ?? null);
   const endedAgentIds = useEndedRunIds({ sessionId });
   const isRootLive = rootTurn?.kind === 'running' || rootTurn?.kind === 'starting';
@@ -24,7 +25,9 @@ export const AutoDockLive = ({ sessionId, view, rootAgent, actions }: Props) => 
     ? null
     : autoTreeLive({ view, rootTurn, rootAgent, lastTool: null, project: null });
   const isAttention =
-    view.breaker == null && (facts?.state === 'paused' || facts?.state === 'failed');
+    !isLimitShown &&
+    view.breaker == null &&
+    (facts?.state === 'paused' || facts?.state === 'failed');
   const isStoppedUnannounced = facts?.state === 'stopped' && rootAgent.status !== 'stopped';
   if (!isAttention && !isStoppedUnannounced && actions.failure === null) {
     return null;
@@ -33,13 +36,7 @@ export const AutoDockLive = ({ sessionId, view, rootAgent, actions }: Props) => 
   return (
     <div data-dock-state="" className="flex min-w-0 flex-col gap-1">
       {facts !== null && isAttention ? (
-        <AutoDockAttention
-          sessionId={sessionId}
-          view={view}
-          facts={facts}
-          tone={glance.tone}
-          actions={actions}
-        />
+        <AutoDockAttention view={view} facts={facts} tone={glance.tone} actions={actions} />
       ) : null}
       {isStoppedUnannounced ? (
         <DockStateLine state="stopped" tone={glance.tone} sentence={glance.sentence} />

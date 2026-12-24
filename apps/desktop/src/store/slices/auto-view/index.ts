@@ -9,7 +9,7 @@ import type { AutoViewSlice } from './types';
 
 const NO_VIEWS: ReadonlyArray<AutoTreeView> = [];
 
-export const createAutoViewSlice = ({ set }: SliceDeps): AutoViewSlice => {
+export const createAutoViewSlice = ({ set, get }: SliceDeps): AutoViewSlice => {
   const latest = createLatestOnly();
   return {
     ...autoViewInitialState,
@@ -38,6 +38,7 @@ export const createAutoViewSlice = ({ set }: SliceDeps): AutoViewSlice => {
             };
           }),
       });
+      get().followBrowserWork({ sessionId });
     },
   };
 };

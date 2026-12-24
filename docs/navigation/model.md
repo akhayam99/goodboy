@@ -139,7 +139,7 @@ B gets no second copy.
   below, and Forward brings it back. With nothing below, Close rewrites the top entry
   as the page without the studio. Esc closes a popover or confirmation inside first.
   Inside the Workspace page a workflow or Saved steps is one step below the Workflows
-  tab: its crumbs and Esc (`studioUpSlot`) go up to the list, and the `workflows`
+  tab: its back button and Esc (`studioUpSlot`) go up to the list, and the `workflows`
   destination opens the tab (`WORKFLOWS_TAB_PLACE`), never a second home.
   An app page (Settings, Help, New workspace) shows Back to app; a workspace page
   (Tasks, Workflows, Chat, Calendar, Workspace, Voice, Accounts, Impact, Terminal, Browser, Ports,

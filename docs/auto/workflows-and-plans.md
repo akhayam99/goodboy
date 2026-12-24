@@ -80,18 +80,20 @@ Each button is busy while it runs; a second click does nothing.
 ### The pinned checklist
 
 When the Lead has a plan, `LeadSteps` pins its steps under the Lead page header
-under the word **Plan** (`planLinesOf`): each step is done, running, waiting or
-needs you by the latest attempt that cites it, and a step dropped with a reason
-reads **Dropped** with that reason. A plan note is no longer written to the chat
-as a decision row; the checklist is the one place the steps live.
+after the word **Plan** (`planLinesOf`), on one line in the order of their numbers:
+each step is done, running, waiting or needs you by the latest attempt that cites
+it. A dropped step stays in its place, faint, with the reason on hover. A long row
+scrolls sideways and brings the step at work into view. The line
+never grows: it scrolls sideways when the steps are too many. A plan note is no
+longer written to the chat as a decision row; the checklist is the one place the
+steps live.
 
 ### Usual steps
 
 `AutoTreeView.guide` carries the name, steps and deviations, and **Usual steps**
 (`LeadSteps`) lists them under the Lead page header. The n-th step of a role
-shows done or running by the n-th delegation of that role. A skipped step shows
-its reason; an added or moved one an underlined word with the reason on hover
-(an added step goes after the usual ones, since the record keeps no position). A
+shows done or running by the n-th delegation of that role. The name of a skipped,
+added or moved step is underlined, with the reason on hover (an added step goes after the usual ones, since the record keeps no position). A
 held check marks the first waiting step as needing you. The kind chip counts the
 deviations.
 

@@ -1,7 +1,9 @@
+import type { MountId, SessionProjectMount } from '@goodboy/types';
 import { NAMES } from '../../../shared/utils/names';
 import { lensPlace } from '../../../store/slices/navigation/canonicalLocation';
 import { openSessionTerminal } from '../../terminal/openSessionTerminal';
 import { ALL_CHOICES_ID, type ActionChoice, type ActionDefinition } from '../types';
+import { copySetupFilesAndTell } from './copySetupFilesAndTell';
 import type { SessionFacts } from './session';
 import { VERBS } from '../../../shared/utils/verbs';
 
@@ -90,6 +92,29 @@ const worktreeTerminalChoices = ({ facts }: FactsParams): ReadonlyArray<ActionCh
       }));
 };
 
+type BranchMount = SessionProjectMount & {
+  readonly mountId: MountId;
+};
+
+const branchMountsOf = ({ facts }: FactsParams): ReadonlyArray<BranchMount> =>
+  facts.mounts.flatMap((mount) =>
+    mount.mountId === undefined || mount.branch === '' || mount.worktreePath === ''
+      ? []
+      : [{ ...mount, mountId: mount.mountId }],
+  );
+
+const branchChoices = ({ facts }: FactsParams): ReadonlyArray<ActionChoice> => {
+  const mounts = branchMountsOf({ facts });
+  return mounts.length < 2
+    ? []
+    : mounts.map((mount) => ({
+        id: mount.mountId,
+        label: `${mount.mountName} · ${mount.branch}`,
+        isCurrent: false,
+        keywords: [mount.mountName, mount.branch],
+      }));
+};
+
 const worktreeTextFor = ({ facts, choice }: TextParams): string | null => {
   const worktrees = worktreesOf({ facts });
   if (choice === ALL_CHOICES_ID) {
@@ -121,6 +146,26 @@ export const SESSION_WORKTREE_ACTIONS: ReadonlyArray<ActionDefinition<SessionFac
         state.navigate({ to: lensPlace({ state, sessionId: facts.sessionId, lens: null }) });
       }
       openSessionTerminal({ state, sessionId: facts.sessionId, cwd: picked.path });
+    },
+  },
+  {
+    id: 'session.copySetupFiles',
+    ...VERBS.copySetupFiles,
+    group: 'act',
+    placement: 'palette',
+    when: ({ facts }) => !facts.isArchived && branchMountsOf({ facts }).length > 0,
+    choices: branchChoices,
+    run: ({ facts, env, choice }) => {
+      const mounts = branchMountsOf({ facts });
+      const picked = choice === null ? mounts[0] : mounts.find((mount) => mount.mountId === choice);
+      if (picked === undefined) {
+        return 'unchanged';
+      }
+      return copySetupFilesAndTell({
+        env,
+        sessionId: facts.sessionId,
+        mountId: picked.mountId,
+      });
     },
   },
   {

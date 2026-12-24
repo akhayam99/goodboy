@@ -69,7 +69,6 @@ fn an_opener_inside_what_asks_asks_for_click_and_enter() {
             control("Delete"),
             &[("tag", json!("div")), ("role", json!("button"))],
         ),
-        with(control("Details"), &[("tag", json!("summary"))]),
     ] {
         let carried = read(opener(json!([carrier])));
         assert!(asks(&carried, Verb::Click), "{carried:?}");

@@ -5,6 +5,7 @@ import type { MessageAttachment } from '@goodboy/types';
 import { aDelegation } from '../../testing/autoViewFixtures';
 import { delegationCardOf } from '../../chat/delegationCardOf';
 import type { GivenSnapshotItem } from '../../chat/launchSnapshotOf';
+import { providerIdOf } from '../../../../shared/utils/providerIdOf';
 import { AutoChildBrief } from '.';
 
 const LONG_TASK =
@@ -18,11 +19,20 @@ const GIVEN: ReadonlyArray<GivenSnapshotItem> = [
 type ShowParams = {
   readonly images?: ReadonlyArray<MessageAttachment>;
   readonly task: string;
+  readonly headTitle?: string;
+  readonly fellBackFrom?: string;
   readonly doneWhen?: string;
   readonly given?: ReadonlyArray<GivenSnapshotItem> | null;
 };
 
-const show = ({ task, doneWhen, given = null, images = [] }: ShowParams) => {
+const show = ({
+  task,
+  doneWhen,
+  given = null,
+  images = [],
+  headTitle = 'Implementer 5',
+  fellBackFrom,
+}: ShowParams) => {
   const delegation = aDelegation({ key: 'impl', role: 'implementer', state: 'running' });
   const card = delegationCardOf({
     isReplaced: false,
@@ -35,8 +45,14 @@ const show = ({ task, doneWhen, given = null, images = [] }: ShowParams) => {
   });
   render(
     <AutoChildBrief
-      card={card}
-      routing={{ provider: card.provider, model: card.model, effort: card.effort, route: null }}
+      headTitle={headTitle}
+      card={fellBackFrom === undefined ? card : { ...card, model: fellBackFrom }}
+      routing={{
+        provider: providerIdOf({ value: card.provider }),
+        model: card.model,
+        effort: card.effort,
+        route: null,
+      }}
       images={images}
       given={given}
     />,
@@ -107,5 +123,47 @@ describe('the brief at the top of an Auto child page', () => {
     expect(list.textContent).toContain('harborline-4.png');
     expect(list.textContent).not.toContain('harborline-5.png');
     expect(list.textContent).toContain('+3');
+  });
+
+  it('draws nothing when the head already says the task and the model', () => {
+    show({
+      task: 'Fix the retry in payments-api.',
+      headTitle: 'Implementer 5 · Fix the retry in payments-api',
+    });
+
+    expect(screen.queryByRole('region', { name: 'The task' })).toBeNull();
+    expect(document.body.textContent).toBe('');
+  });
+
+  it('keeps a longer ask, and leaves the model of the head out', () => {
+    show({ task: LONG_TASK, headTitle: 'Implementer 5 · The included list inside the Northwind…' });
+
+    const block = screen.getByRole('region', { name: 'The task' });
+    expect(block.textContent).toContain('report the classes and the check results');
+    expect(block.querySelector('[data-attribution]')).toBeNull();
+  });
+
+  it('keeps the attached files and the done-when line of a task the head says', () => {
+    show({
+      task: 'Fix the retry in payments-api.',
+      headTitle: 'Implementer 5 · Fix the retry in payments-api',
+      doneWhen: 'One credit per retry.',
+      given: GIVEN,
+    });
+
+    const block = screen.getByRole('region', { name: 'The task' });
+    expect(block.querySelector('[data-auto-child-task]')).toBeNull();
+    expect(block.textContent).toContain('Done when: One credit per retry.');
+    screen.getByRole('button', { name: '2 files given' });
+  });
+
+  it('keeps the model line when the app moved the work from another model', () => {
+    show({
+      task: 'Fix the retry in payments-api.',
+      headTitle: 'Implementer 5 · Fix the retry in payments-api',
+      fellBackFrom: 'claude-haiku-4-5',
+    });
+
+    expect(document.querySelector('[data-attribution]')?.textContent).toContain('→');
   });
 });

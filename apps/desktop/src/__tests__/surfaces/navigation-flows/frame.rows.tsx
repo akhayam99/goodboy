@@ -74,10 +74,7 @@ const expectOnGrid = ({ page, isStudio }: GridParams): void => {
   expect(lead === title || lead?.firstElementChild === title).toBe(true);
   expectOnPagePrimitive({ page, title });
   if (!isStudio) {
-    expect(document.querySelector('[data-slot="trail-bar"]')).toBeNull();
-    const hasBandAbove =
-      document.querySelector('[data-slot="page-trail"]') !== null ||
-      document.querySelector('[data-session-head]') !== null;
+    const hasBandAbove = document.querySelector('[data-session-head]') !== null;
     expect(
       title.closest('[data-slot="pane-header"]')?.hasAttribute('data-under-trail') ?? false,
     ).toBe(hasBandAbove);
@@ -94,11 +91,7 @@ const expectOnGrid = ({ page, isStudio }: GridParams): void => {
   if (geometry.titleLeft === 'detail') {
     const detail = title.closest('[data-studio-detail]');
     expect(detail).not.toBeNull();
-    const first = detail?.firstElementChild;
-    expect(
-      first?.matches('[data-studio-band]') === true ||
-        first?.querySelector('[data-slot="trail-bar"]') !== null,
-    ).toBe(true);
+    expect(detail?.firstElementChild?.matches('[data-studio-band]')).toBe(true);
   }
   if (header !== null) {
     expect(header.hasAttribute('data-under-trail')).toBe(true);
@@ -110,7 +103,7 @@ const expectInHeadSlot = (): void => {
   const title = onlyH1({ scope: document });
   const slot = title.closest<HTMLElement>('[data-session-head-page]');
   expect(slot, 'the branch draws its title in the session head page slot').not.toBeNull();
-  expect(slot?.closest('[data-session-head]')?.getAttribute('data-head-nav')).toBe('crumbs');
+  expect(slot?.closest('[data-session-head]')?.getAttribute('data-head-nav')).toBe('page');
   const outside = [...document.querySelectorAll('[data-page-header]')].filter(
     (header) => header.closest('.invisible, [inert], [hidden], [style*="display: none"]') === null,
   );
@@ -126,7 +119,6 @@ const expectOnSessionHead = (): void => {
   expect(titleRowOf(title)?.closest('[data-session-head]')).toBe(head);
   expect(head?.closest('[data-session-head-band]')?.className.split(' ')).toContain('py-tight');
   expect(head?.getAttribute('data-head-nav')).toBe('tabs');
-  expect(document.querySelector('[data-slot="page-trail"]')).toBeNull();
 };
 
 const landsOnSessionPage =

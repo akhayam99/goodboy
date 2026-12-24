@@ -188,7 +188,7 @@ The recipe column links the steps for the change you are about to make: [recipes
   folder goes inside `apps/desktop/src/`.
 - [navigation.md](navigation.md): when you decide which parts of the screen
   exist and where they sit, like a pane, a rail, the top bar or the
-  crumbs. It is the hub of the pages in [navigation/](navigation/):
+  back button. It is the hub of the pages in [navigation/](navigation/):
   - rules and shell: [the model](navigation/model.md),
     [addresses and history](navigation/addresses.md),
     [the palette](navigation/palette.md),
@@ -198,7 +198,7 @@ The recipe column links the steps for the change you are about to make: [recipes
     [Help](navigation/help.md),
     [the bug sheet, setup and boot](navigation/setup-and-crash.md) and
     [Connections](navigation/connections.md);
-  - session: [the page tabs, head and crumbs](navigation/session-rail.md),
+  - session: [the page tabs, head and back button](navigation/session-rail.md),
     [the Projects and Linked cards](navigation/projects-card.md),
     [lens surfaces](navigation/lens-surfaces.md),
     [the session tools](navigation/session-tools.md) and
@@ -207,7 +207,7 @@ The recipe column links the steps for the change you are about to make: [recipes
     [the dock grid](navigation/dock-grid.md) and
     [drawer kinds](navigation/drawer-kinds.md);
   - home and studios: [home and creation](navigation/home-and-drawer.md),
-    [studios](navigation/studios.md), [trails](navigation/trails.md) and
+    [studios](navigation/studios.md) and
     [Settings](navigation/settings.md);
   - the Branch page: [the page](navigation/branch-page.md),
     [pushing](navigation/branch-push.md),

@@ -2,25 +2,17 @@ import { useState, type FormEvent } from 'react';
 import { Button, FieldError, formatUsd, Input } from '@goodboy/ui';
 import type { AutoTreeId, SessionId } from '@goodboy/types';
 import { usePressed } from '../../../shared/hooks/usePressed';
-import { undoable } from '../../../shared/utils/undoable';
-import { useAppStore } from '../../../store';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
 import { parseSpendLimit } from '../../budget/parseSpendLimit';
-import { pausingSessionCapOf } from '../../budget/pausingSessionCapOf';
+import { useLeadBudgetRaise } from './hooks/useLeadBudgetRaise';
 import { raisedCapTotalOf } from './raisedCapTotalOf';
-import { sessionLimitFirstOf } from './sessionLimitFirstOf';
-import { useAutoTreeCap } from './useAutoTreeCap';
 
 type Props = {
   readonly treeId: AutoTreeId;
   readonly capUsd: number;
   readonly stepsUsd: ReadonlyArray<number>;
   readonly sessionId: SessionId;
-  readonly onRaised: (params: LeadBudgetRaised) => void;
-};
-
-export type LeadBudgetRaised = {
-  readonly capUsd: number;
+  readonly onRaised: () => void;
 };
 
 type RaiseParams = {
@@ -48,15 +40,8 @@ const stepLabelOf = ({ stepUsd }: StepLabelParams): string =>
   `Raise budget by ${formatUsd(stepUsd)}`;
 
 export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRaised }: Props) => {
-  const save = useAutoTreeCap({ sessionId, treeId });
-  const sessionCapUsd = useAppStore((state) =>
-    pausingSessionCapOf({ budget: state.sessionBudgets[sessionId] }),
-  );
-  const capOf = (): number | null =>
-    (useAppStore.getState().autoTreeViews[sessionId] ?? []).find((view) => view.tree.id === treeId)
-      ?.budget?.capUsd ?? null;
+  const { error, raise: raiseTo } = useLeadBudgetRaise({ sessionId, treeId, capUsd });
   const [draft, setDraft] = useState('');
-  const [error, setError] = useState<string | null>(null);
   const pressed = usePressed();
   const isBusy = pressed.pressedKey !== null;
   const parsedRaw = parseSpendLimit(draft);
@@ -65,32 +50,11 @@ export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRai
   const canSet = parsed !== null && parsed > capUsd && !isBusy;
 
   const raise = async ({ usd }: RaiseParams): Promise<void> => {
-    const sessionFirst = sessionLimitFirstOf({ sessionCapUsd, usd });
-    if (sessionFirst !== null) {
-      setError(sessionFirst);
+    if (!(await raiseTo({ usd }))) {
       return;
     }
-    const previousUsd = capUsd;
-    setError(null);
-    const failure = await save({ expectedCapUsd: capUsd, capUsd: usd });
-    if (failure !== null) {
-      setError(failure);
-      return;
-    }
-    undoable({
-      isSilent: true,
-      message: 'Lead limit changed.',
-      conflictMessage: 'The Lead limit changed again, so Undo was skipped.',
-      isCurrent: () => capOf() === usd,
-      undo: async () => {
-        const undone = await save({ expectedCapUsd: usd, capUsd: previousUsd });
-        if (undone !== null) {
-          throw new Error(undone);
-        }
-      },
-    });
     setDraft('');
-    onRaised({ capUsd: usd });
+    onRaised();
   };
 
   const submit = ({ event }: SubmitParams): void => {

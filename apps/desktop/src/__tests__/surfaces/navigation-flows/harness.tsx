@@ -476,6 +476,7 @@ export const boot = async ({ seed }: { readonly seed: Seed }): Promise<Ctx> => {
   traceActions();
   await Promise.all([
     import('../../../app/components/KeepAliveWorkSurface'),
+    import('../../../features/workspace/components/StageBoard/WorkspaceBoard'),
     import('../../../features/session/components/SessionDraftPane'),
   ]);
   renderApp();

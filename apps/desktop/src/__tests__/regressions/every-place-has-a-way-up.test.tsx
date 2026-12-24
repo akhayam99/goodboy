@@ -10,7 +10,7 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { ToastProvider } from '../../shared/components/Toast';
 import { installFakeResizeObserver } from '../../test/fakeResizeObserver';
 import { clearSceneInvoke } from '../../test/sceneInvoke';
@@ -19,10 +19,9 @@ import { SessionWorkspace } from '../../features/session/components/SessionWorks
 import { captureLocation } from '../../store/slices/navigation/captureLocation';
 import { branchPlace, sessionPlace } from '../../store/slices/navigation/place';
 import type { PlaceRequest } from '../../store/slices/navigation/types';
-import { crumbsOf } from '../../store/slices/navigation/crumbsOf';
+import { backOf } from '../../store/slices/navigation/backOf';
 import { SessionHeadContext } from '../../features/session/sessionHeadContext';
 import { SessionHead } from '../../app/components/SessionHead';
-import { NAMES } from '../../shared/utils/names';
 import { LENS_KINDS } from '../../store/slices/session-view/types';
 import {
   CHAT_ARTIFACTS,
@@ -38,11 +37,8 @@ import type { StoryStore } from '../../store/storyHarness';
 
 const SRC = join(__dirname, '..', '..');
 const UI_SRC = join(SRC, '..', '..', '..', 'packages', 'ui', 'src');
-const CRUMBS = '[data-session-crumbs] li';
-const OLD_WAYS_UP = '[data-slot="trail"]';
-const FIRST_CRUMB_BACK =
-  '[data-session-head] [data-session-crumbs] li:first-child [data-session-back]';
-const TITLE_ROW_BACK = '[data-session-head] [data-slot="pane-title-row"] [data-session-back]';
+const BACK = '[data-slot="back"]';
+const HEAD_BACK = `[data-session-head] ${BACK}`;
 const BACK_ICON = /\b(ArrowLeft|ChevronLeft)\b/;
 const ICON_MODULE = /from '(?:@goodboy\/ui\/|(?:\.{1,2}\/)+)icons'/;
 const FIRST_MOUNT_PATH = FLOW_MOUNTS[0]?.worktreePath ?? null;
@@ -59,6 +55,7 @@ const drawerFrameParts = (): ReadonlyArray<string> =>
 
 const WAYS_UP = new Set([
   DRAWER_FRAME,
+  'packages/ui/src/components/BackButton.tsx',
   ...drawerFrameParts(),
   'app/components/AppTopBar/NavCluster/HistoryArrow.tsx',
   'shared/components/StudioShell/StudioBackButton.tsx',
@@ -80,7 +77,7 @@ const NOT_A_WAY_UP: Readonly<Record<string, string>> = {
     'the Move earlier and Move later items of a home card, which step it along its row',
   'features/integrations/slack/SlackConnectGuide.tsx': 'the previous step of a setup guide',
   'shared/components/GoneObject.tsx':
-    'the empty state of a gone object; the crumbs above it are the way up',
+    'the empty state of a gone object; the back button above it is the way up',
 };
 
 const LINKED_WORK =
@@ -97,6 +94,10 @@ const PAGELESS: Readonly<Record<string, string>> = {
   'the orchestrated page': SESSION_TAB,
   'the plans page': SESSION_TAB,
   'the context page': SESSION_TAB,
+};
+
+const PARENT_WORDS: Readonly<Record<string, string>> = {
+  'an artifact': 'Artifacts',
 };
 
 const PLACES: ReadonlyArray<readonly [string, PlaceRequest]> = [
@@ -182,9 +183,6 @@ afterEach(() => {
 const isShown = (node: Element): boolean =>
   node.closest('[inert]') === null && node.closest('[hidden]') === null;
 
-const shownCrumbs = (): ReadonlyArray<string> =>
-  [...document.querySelectorAll(CRUMBS)].filter(isShown).map((crumb) => crumb.textContent ?? '');
-
 const headNav = (): string | null =>
   document.querySelector('[data-session-head]')?.getAttribute('data-head-nav') ?? null;
 
@@ -211,12 +209,9 @@ const keyOf = (path: string): string =>
   path.startsWith(UI_SRC) ? `packages/ui/src/${relative(UI_SRC, path)}` : relative(SRC, path);
 
 describe('every place has a way up', () => {
-  it.each(PLACES)('draws the session crumbs or the tabs on %s', async (name, to) => {
+  it.each(PLACES)('draws one back button or the tabs on %s', async (name, to) => {
     act(() => useAppStore.getInitialState().navigate({ to }));
-    const state = useAppStore.getState();
-    const labels = crumbsOf({ state, place: captureLocation({ state }).place }).map(
-      (crumb) => crumb.label,
-    );
+    act(() => useAppStore.setState({ navigation: {} }));
 
     render(
       <ToastProvider>
@@ -226,29 +221,24 @@ describe('every place has a way up', () => {
       </ToastProvider>,
     );
 
-    expect(document.querySelectorAll(OLD_WAYS_UP)).toHaveLength(0);
     if (PAGELESS[name] !== undefined) {
-      expect(labels).toEqual([]);
       expect(headNav()).toBe('tabs');
-      expect(document.querySelectorAll('[data-session-back]')).toHaveLength(0);
+      expect(document.querySelectorAll(BACK)).toHaveLength(0);
       return;
     }
-    expect(labels.length).toBeGreaterThan(1);
-    await waitFor(
-      () => {
-        const isPageNamed =
-          (document.querySelector('[data-session-head-page]')?.childElementCount ?? 0) > 0;
-        expect(shownCrumbs().slice(1)).toEqual(labels.slice(1, isPageNamed ? -1 : undefined));
-      },
-      { timeout: 4_000 },
-    );
-    expect(labels[0]).toBe(NAMES.overview);
-    expect(headNav()).toBe('crumbs');
-    const backs = [...document.querySelectorAll('[data-session-back]')].filter(isShown);
+    expect(headNav()).toBe('page');
+    const backs = [...document.querySelectorAll(BACK)].filter(isShown);
     expect(backs).toHaveLength(1);
-    expect(backs[0]?.matches(FIRST_CRUMB_BACK)).toBe(true);
-    expect(document.querySelectorAll(TITLE_ROW_BACK)).toHaveLength(0);
-    expect(backs[0]?.getAttribute('data-testid')).toBe('overview-title');
+    const back = backs[0];
+    if (back === undefined) {
+      throw new Error('no back button');
+    }
+    expect(back.matches(HEAD_BACK)).toBe(true);
+    expect(back.textContent).toBe(`Back to ${PARENT_WORDS[name] ?? 'Overview'}`);
+    const target = backOf({ state: useAppStore.getState(), sessionId: FLOW_SESSION_ID });
+    fireEvent.click(back);
+    expect(captureLocation({ state: useAppStore.getState() }).place).toEqual(target?.place);
+    await waitFor(() => expect(headNav()).toBe('tabs'));
   });
 
   it('names only walked places as pageless', () => {
