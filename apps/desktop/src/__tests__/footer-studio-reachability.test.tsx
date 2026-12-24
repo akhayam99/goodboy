@@ -177,6 +177,9 @@ vi.mock('../features/onboarding/OnboardingWizard', () => ({ OnboardingWizard: ()
 vi.mock('../features/voice/components/VoiceControlBridge', () => ({
   VoiceControlBridge: () => null,
 }));
+vi.mock('../features/voice/components/VoiceCard/VoiceCardHost', () => ({
+  VoiceCardHost: () => null,
+}));
 vi.mock('../features/companion/commandExecutor', () => ({
   listenBridgeCommands: vi.fn(async () => () => undefined),
 }));
