@@ -2,14 +2,12 @@ import { AUTO_BLOCK_TEXT, autoRemainingForGates, turnGate } from '@goodboy/core/
 import {
   autoTreePhaseStatement,
   getAutoTree,
-  listAutoDelegations,
-  listAutoOutbox,
-  listOpenAutoDelegations,
   readAutoTreeSpend,
   type AutoPhase,
   type AutoTree,
   type Statement,
 } from '@goodboy/db';
+import { resumePhaseOf } from './resumePhaseOf';
 import type { AgentVerbContext } from './verbContext';
 
 export type RetryBlockedTreeParams = Readonly<{
@@ -23,29 +21,6 @@ export type RetryBlockedTreeOutcome =
   | Readonly<{ kind: 'idle'; reason: 'not_owner' | 'no_tree' | 'not_blocked' | 'lost_race' }>;
 
 const ABORT_PHASE = 'retry_phase';
-
-type PhaseParams = {
-  readonly ctx: AgentVerbContext;
-  readonly tree: AutoTree;
-};
-
-const resumePhaseOf = async ({ ctx, tree }: PhaseParams): Promise<AutoPhase> => {
-  const pending = (
-    await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['pending'] })
-  ).filter((row) => row.generation === tree.generation);
-  const open = await listOpenAutoDelegations({ db: ctx.db, treeId: tree.id });
-  if (pending.some((row) => row.kind === 'results')) {
-    return 'merging';
-  }
-  if (open.length > 0) {
-    return 'waiting';
-  }
-  if (pending.length > 0) {
-    return 'merging';
-  }
-  const all = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
-  return all.length > 0 ? 'done' : 'answering';
-};
 
 export const retryBlockedTree = async ({
   ctx,
