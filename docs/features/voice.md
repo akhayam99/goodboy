@@ -143,7 +143,14 @@ Ask Goodboy about your work and it answers in one short line.
 
 ### Answers read aloud
 
-Turn on **Reply voice** in Settings › App › Voice and Goodboy gets a voice. It is off until you turn it on.
+Turn on **Reply voice** in Settings › App › Voice and Goodboy reads aloud the answers to what you say. It is off until you turn it on.
+
+- It reads the answer, the question or the confirm that follows a spoken phrase, once. An answer to a typed phrase stays text.
+- It reads two sentences at most, and never code, a list, a link or a path. The full answer is on the card and in the chat.
+- An answer is read in its own language. With no voice for that language it stays text.
+- The microphone pauses while the voice speaks and comes back after. The card stays until the voice ends.
+- To stop it, press Esc or the talk key, close the card or the chat, or start a new phrase.
+- During a call or a meeting recording it stays silent.
 
 - The first time, it downloads a voice for each language Goodboy listens for. The row says the size before you start.
 - While it downloads, the row shows the percent and **Cancel download**. If it fails, the row says why and offers **Retry download**.
@@ -332,6 +339,7 @@ This part is for contributors and agents who change the feature.
 - Dock keys: `useAssistantKeys` mounts `useFloatKeys` and `useCardEscape` for a waiting plan. It maps `voice.pickFirst` to `voice.pickThird` for an open choice, all behind `isTypingTarget`.
 - Dock tests: `AssistantPane.sqlite.test.tsx`, `voiceTurnChoice.sqlite.test.ts` and the `assistant-*` scenes.
 - Reply voice: `ReplyVoiceField` in `AppVoiceSection` and `ReplyVoiceButton` in the chat head both write the setting `voice.reply` through `setReplyVoice`. Every window reads it from `settings`, so a change in one shows in all. `loadReplyVoices` reads support, sizes and states with `voice_reply_status`, and `useReplyVoices` follows the `voice-reply-model` event. `replyVoicesOfferedOf` keeps the languages of `offeredLanguagesOf` that have a published voice; when it is empty, or the status is not read, nothing is drawn. `replyVoiceRowOf` gives the line and its one action. Tests: `ReplyVoiceField.test.tsx`, `ReplyVoiceButton.test.tsx`, `replyVoiceRowOf.test.ts`.
+- Reading aloud: `useSpokenReply`, mounted in `VoiceControlBridge`, follows `replyTargetOf`, the one line of the newest spoken phrase that can be read. It speaks once per phrase through `speakReply` and stops when that line changes. `spokenReplyOf` cuts the text. App sentences, such as a confirm, are English; a model answer takes `replyLanguageOf`. `voiceReplySpeaking` holds the reply in progress, and `hearReplyState` ends it from the `voice-reply-state` event. `syncMicPause` is the one place that pauses the microphone, for another app in front and for the voice. `stopReply` is the one stop. `useIsInCall` keeps it silent. Tests: `useSpokenReply/index.test.ts`, `spokenReplyOf.test.ts`.
 - Speech language: Settings › App › Voice (`AppVoiceSection`, `SpeechLanguageField`, the `speech-language` row in `settingRows.ts`). It calls `setVoiceLanguage`, which keeps the old choice when the save fails. `noteVoiceLanguage` saves what a final phrase taught: `voice.settledLanguage` and `voice.spokenLanguages`. `offeredLanguagesOf` adds the spoken ones to Italian and English, and every capture carries both.
 - Watches: `watch.create` and `watch.stop` are commands of the map (`watchCreate`, `watchStop`). `look.watches` is a look tool (`lookWatches`). The `then` is `merge` or `open`, and `watchThenOf` builds the step, so the model never names a command.
 - Conditions: the closed list `WATCH_KINDS`. `watchStateOf` picks the pure reader: `pullRequestWatchReadOf` for the four of a pull request, one in `features/voice/watch/readers/` for the others. `watch.create` refuses a thing that already happened, a second watch of it and an eleventh open one. For checks then merge it refuses when `canMergeWhenGreenOf` says the host can merge when green.

@@ -11,7 +11,12 @@ type Deps = {
 
 export const pickTurnChoice =
   ({ set, get }: Deps) =>
-  async ({ turnId, optionIndex, ports }: PickTurnChoiceParams): Promise<boolean> => {
+  async ({
+    turnId,
+    optionIndex,
+    source = 'typed',
+    ports,
+  }: PickTurnChoiceParams): Promise<boolean> => {
     const entry = get().voiceTurns[turnId];
     if (entry === undefined) {
       return false;
@@ -38,7 +43,7 @@ export const pickTurnChoice =
       await get().startPlan({
         utterance: option,
         language: entry.languages[0] ?? null,
-        source: 'typed',
+        source,
         steps: [step],
         ports,
         focus: entry.place.refs,
@@ -49,7 +54,7 @@ export const pickTurnChoice =
     const verdict = await get().submitUtterance({
       text: option,
       language: entry.languages[0] ?? null,
-      source: 'typed',
+      source,
       isPicked: true,
       ports,
     });

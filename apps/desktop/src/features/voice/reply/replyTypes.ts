@@ -11,10 +11,20 @@ export type ReplyVoices = {
   readonly voices: ReadonlyArray<ReplyVoice>;
 };
 
-export type ReplySpeechState = 'loading' | 'speaking' | 'finished' | 'stopped' | 'failed';
+export const REPLY_SPEECH_STATES = [
+  'loading',
+  'speaking',
+  'finished',
+  'stopped',
+  'failed',
+] as const;
 
 export type ReplySpeech = {
   readonly replyId: string;
-  readonly state: ReplySpeechState;
-  readonly reason?: string;
+  readonly state: (typeof REPLY_SPEECH_STATES)[number];
+};
+
+export type ReplySpeaking = {
+  readonly replyId: string;
+  readonly key: string;
 };

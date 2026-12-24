@@ -22,7 +22,10 @@ export const AssistantComposer = ({ text, isRunning, onTextChange, onSend, onSto
   useToastLift({ ref: fieldRef });
   useEscapeLayer(() => onTextChange(''), text !== '');
   const listeningPlaceholder = useAppStore((state) =>
-    boxPlaceholderOf({ listening: state.voiceListening }),
+    boxPlaceholderOf({
+      listening: state.voiceListening,
+      isReading: state.voiceReplySpeaking !== null,
+    }),
   );
   return (
     <AgentComposer

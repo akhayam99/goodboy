@@ -183,6 +183,26 @@ describe('the card host', () => {
     expect(card()).toBeNull();
   });
 
+  it('stays while the voice reads it, then goes after the rest of its time', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    mount();
+    act(() => {
+      store.setState({
+        voiceHeard: heardOf({ verdict: 'unheard' }),
+        voiceReplySpeaking: { replyId: 'reply-one', key: 'answer:turn-one' },
+      });
+    });
+
+    pass(30_000);
+    expect(card()).not.toBeNull();
+
+    act(() => store.getState().voiceReplyEnd());
+    pass(900);
+    expect(card()).not.toBeNull();
+    pass(200);
+    expect(card()).toBeNull();
+  });
+
   it('closes with the icon and stops listening', () => {
     mount();
     act(() => {

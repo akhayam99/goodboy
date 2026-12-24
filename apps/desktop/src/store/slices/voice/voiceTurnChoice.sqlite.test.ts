@@ -94,6 +94,16 @@ const pickedOf = ({ id }: { readonly id: string }): number | null => {
 };
 
 describe('picking an option of a choice', () => {
+  it('keeps the phrase spoken when the option was picked by voice', async () => {
+    seed({ id: 'turn', createdAt: '2026-12-18T10:00:00.000Z' });
+
+    await store
+      .getState()
+      .pickTurnChoice({ turnId: 'turn', optionIndex: 1, source: 'voice', ports: kit.ports });
+
+    expect(store.getState().voiceHeard?.source).toBe('voice');
+  });
+
   it('marks the pick on the turn it names and runs the option as a typed phrase', async () => {
     seed({ id: 'older', createdAt: '2026-12-18T10:00:00.000Z' });
     seed({ id: 'newer', createdAt: '2026-12-18T11:00:00.000Z' });

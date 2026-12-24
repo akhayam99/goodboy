@@ -11,6 +11,7 @@ import { hearTranscript } from '../../hearTranscript';
 import { listenVoiceEvents } from '../../listenVoiceEvents';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 import { recheckMicPermission } from '../../recheckMicPermission';
+import { stopReply } from '../../reply/stopReply';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
 import { planHereOf } from '../../planHereOf';
 import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
@@ -46,8 +47,10 @@ type DictateParams = {
   readonly target: DictationTarget;
 };
 
-const startDictation = ({ target }: DictateParams): void =>
+const startDictation = ({ target }: DictateParams): void => {
+  stopReply({ getState: useAppStore.getState });
   beginDictation({ target, getState: useAppStore.getState });
+};
 
 const recheckOnFocus = (): void => {
   void recheckMicPermission({ getState: useAppStore.getState });
@@ -88,6 +91,7 @@ export const useVoiceControl = (): void => {
 
   const heardBeforeRef = useRef<VoiceHeard | null>(null);
   const onPress = useCallback(() => {
+    stopReply({ getState: useAppStore.getState });
     void loadVoiceEngine().catch((error: unknown) =>
       console.warn(`voice engine early load failed, the phrase shows it: ${formatError(error)}`),
     );
@@ -198,6 +202,7 @@ export const useVoiceControl = (): void => {
   const isPaneOpen = useIsPaneOpen();
   useEffect(() => {
     if (!isPaneOpen) {
+      stopReply({ getState: useAppStore.getState });
       stopListening({ getState: useAppStore.getState, note: null });
     }
   }, [isPaneOpen]);

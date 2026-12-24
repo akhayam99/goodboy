@@ -582,7 +582,7 @@
         },
         {
           "title": "Answers read aloud",
-          "text": "Turn on Reply voice in Settings and Goodboy gets a voice on this Mac, downloaded once for each language you speak.",
+          "text": "Turn on Reply voice in Settings and Goodboy reads aloud the answers to what you say, with a voice that runs on your Mac.",
           "group": "Voice control",
           "also": "answers read aloud"
         },

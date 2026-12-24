@@ -1,0 +1,66 @@
+import { useEffect, useRef } from 'react';
+import { formatError } from '@goodboy/ui';
+import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
+import { useAppStore } from '../../../../store';
+import { voiceReplyStop } from '../../commands/voiceReplyStop';
+import { syncMicPause } from '../../listening/syncMicPause';
+import { isReplyVoiceOn } from '../../reply/isReplyVoiceOn';
+import { isVoiceReadyIn } from '../../reply/isVoiceReadyIn';
+import { replyTargetOf, type ReplyTarget } from '../../reply/replyTargetOf';
+import { speakReply } from '../../reply/speakReply';
+import { spokenReplyOf } from '../../reply/spokenReplyOf';
+import { stopReply } from '../../reply/stopReply';
+import { windowLabelOf } from '../../windowLabelOf';
+import { useIsInCall } from '../useIsInCall';
+
+type Handled = Pick<ReplyTarget, 'heardId' | 'key'>;
+
+const stop = (): void => stopReply({ getState: useAppStore.getState });
+
+const stopLeftover = (): void => {
+  if (!isTauriRuntime()) {
+    return;
+  }
+  void voiceReplyStop({ windowLabel: windowLabelOf() }).catch((error: unknown) =>
+    console.warn(`reply voice stop failed: ${formatError(error)}`),
+  );
+};
+
+export const useSpokenReply = (): void => {
+  const key = useAppStore((state) => replyTargetOf({ state })?.key ?? null);
+  const heardId = useAppStore((state) => state.voiceHeard?.id ?? null);
+  const isOn = useAppStore((state) => isReplyVoiceOn({ state }));
+  const mic = useAppStore((state) => state.voiceMic);
+  const isInCall = useIsInCall();
+  const isQuiet = !isOn || isInCall;
+  const handledRef = useRef<Handled | null>(null);
+
+  useEffect(() => {
+    stopLeftover();
+    return stop;
+  }, []);
+
+  useEffect(() => {
+    const state = useAppStore.getState();
+    const speaking = state.voiceReplySpeaking;
+    if (speaking !== null && (isQuiet || speaking.key !== key)) {
+      stop();
+    }
+    const target = replyTargetOf({ state });
+    const handled = handledRef.current;
+    if (target === null || target.heardId === handled?.heardId || target.key === handled?.key) {
+      return;
+    }
+    handledRef.current = { heardId: target.heardId, key: target.key };
+    const { language } = target;
+    const text = spokenReplyOf({ markdown: target.markdown });
+    if (isQuiet || text === null || language === null || !isVoiceReadyIn({ state, language })) {
+      return;
+    }
+    void speakReply({ key: target.key, text, language, getState: useAppStore.getState });
+  }, [key, heardId, isQuiet]);
+
+  useEffect(() => {
+    void syncMicPause({ getState: useAppStore.getState });
+  }, [mic]);
+};

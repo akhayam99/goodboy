@@ -174,6 +174,7 @@ export type RunNearestParams = {
 export type PickTurnChoiceParams = {
   readonly turnId: string;
   readonly optionIndex: number;
+  readonly source?: VoiceHistorySource;
   readonly ports: VoicePorts;
 };
 

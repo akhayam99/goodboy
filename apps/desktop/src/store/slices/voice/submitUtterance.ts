@@ -134,7 +134,7 @@ export const submitUtterance =
     }
     const replied = isPicked ? null : openReplyOf({ state: get(), text: said, now: Date.now() });
     if (replied !== null) {
-      const isPickedNow = await get().pickTurnChoice({ ...replied, ports });
+      const isPickedNow = await get().pickTurnChoice({ ...replied, source, ports });
       return isPickedNow ? 'planned' : 'notUnderstood';
     }
     const understand = await loadUnderstand();

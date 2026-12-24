@@ -60,6 +60,7 @@ beforeEach(async () => {
     voice_listen_stop: () => null,
     voice_listen_pause: () => null,
     voice_listen_resume: () => null,
+    voice_reply_stop: () => null,
   });
   vi.spyOn(document, 'hasFocus').mockReturnValue(true);
   localStorage.setItem(STORAGE_KEYS.voiceListenTold, '1');
@@ -309,6 +310,35 @@ describe('a window that boots', () => {
 
     expect(callsTo({ command: 'voice_window_release' })).toHaveLength(0);
     expect(listening()?.listenId).toBe('voice-listen-1');
+  });
+});
+
+describe('a voice that reads an answer', () => {
+  const read = (): void => {
+    act(() => {
+      store.getState().voiceReplyBegin({ replyId: 'reply-one', key: 'answer:turn-one' });
+    });
+  };
+
+  it('stops the moment the talk key goes down', () => {
+    renderBar();
+    read();
+
+    press();
+
+    expect(store.getState().voiceReplySpeaking).toBeNull();
+    expect(callsTo({ command: 'voice_reply_stop' })).toHaveLength(1);
+  });
+
+  it('stops when the chat closes', () => {
+    act(() => store.getState().openDrawer({ kind: 'assistant', sessionId: null, payload: null }));
+    renderBar();
+    read();
+
+    act(() => store.getState().closeDrawer());
+
+    expect(store.getState().voiceReplySpeaking).toBeNull();
+    expect(callsTo({ command: 'voice_reply_stop' })).toHaveLength(1);
   });
 });
 

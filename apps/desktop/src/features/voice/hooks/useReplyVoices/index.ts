@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
 import { useAppStore } from '../../../../store';
+import { hearReplyState } from '../../reply/hearReplyState';
 import { listenReplyEvents } from '../../reply/listenReplyEvents';
 
 const readWhenUnread = (): void => {
@@ -19,6 +20,7 @@ export const useReplyVoices = (): void => {
     let isGone = false;
     void listenReplyEvents({
       onVoice: ({ voice }) => useAppStore.getState().noteReplyVoice({ voice }),
+      onSpeech: ({ speech }) => hearReplyState({ speech, getState: useAppStore.getState }),
     }).then((teardown) => {
       if (isGone) {
         teardown();

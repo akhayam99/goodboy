@@ -6,6 +6,7 @@ import { voiceListenStart } from '../commands/voiceListenStart';
 import { voiceListenStop } from '../commands/voiceListenStop';
 import { loadVoiceEngine } from '../loadVoiceEngine';
 import { offeredLanguagesOf } from '../offeredLanguagesOf';
+import { stopReply } from '../reply/stopReply';
 import { vocabularyOf } from '../vocabularyOf';
 import { warmSpeechEngine } from '../warmSpeechEngine';
 import { windowLabelOf } from '../windowLabelOf';
@@ -78,6 +79,7 @@ export const startListening = async ({ getState }: Params): Promise<void> => {
   if (state.voiceListening !== null) {
     return;
   }
+  stopReply({ getState });
   const token = crypto.randomUUID();
   const windowLabel = windowLabelOf();
   state.voiceListenBegin({ token, windowLabel });

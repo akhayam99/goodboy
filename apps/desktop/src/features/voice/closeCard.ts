@@ -3,6 +3,7 @@ import { cardKeyOf } from './cardKeyOf';
 import type { CardView } from './cardViewOf';
 import { stopListening } from './listening/stopListening';
 import { planHereOf } from './planHereOf';
+import { stopReply } from './reply/stopReply';
 
 type Params = {
   readonly getState: () => AppStore;
@@ -10,6 +11,7 @@ type Params = {
 };
 
 export const closeCard = ({ getState, view }: Params): void => {
+  stopReply({ getState });
   const state = getState();
   const plan = planHereOf({ state });
   if (plan !== null && plan.status === 'needs') {

@@ -7,7 +7,11 @@ type Params = {
 };
 
 export const isAnswerPending = ({ state }: Params): boolean => {
-  if (isVoiceWorking({ state }) || state.voiceSpoken.some((spoken) => spoken.isFinal)) {
+  if (
+    isVoiceWorking({ state }) ||
+    state.voiceReplySpeaking !== null ||
+    state.voiceSpoken.some((spoken) => spoken.isFinal)
+  ) {
     return true;
   }
   const asking = planHereOf({ state });

@@ -4,6 +4,7 @@ import type { AppStore } from '../../../store/store';
 import { voiceScreenOf } from '../voiceScreenOf';
 import { openWatchLinesOf } from '../watch/openWatchLinesOf';
 import { planHereOf } from '../planHereOf';
+import { recentLanguagesOf } from '../thread/recentLanguagesOf';
 import { replyLanguageOf } from '../thread/replyLanguageOf';
 
 type Params = {
@@ -51,7 +52,7 @@ export const voiceTurnInputOf = ({
   language: replyLanguageOf({
     said,
     language,
-    recent: state.voiceTurnIds.flatMap((id) => state.voiceTurns[id]?.languages.slice(0, 1) ?? []),
+    recent: recentLanguagesOf({ state, exceptId: state.voiceLoop?.id ?? null }),
   }),
   ...(context === undefined ? {} : { context }),
   watches: openWatchLinesOf({ state }),
