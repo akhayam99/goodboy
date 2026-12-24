@@ -13,6 +13,7 @@ import { agentRailsOf } from './agentRailsOf';
 import { agentRowsOf } from './agentRowsOf';
 import { agentsCardFoldOf } from './agentsCardFoldOf';
 import { delegationArtifactsOf } from './delegationArtifactsOf';
+import { leadCard } from './leadCard';
 import { publishRowsOf } from './publishRowsOf';
 import { PublishRunRow } from './PublishRunRow';
 import { useRowArrivals } from './hooks/useRowArrivals';
@@ -37,9 +38,12 @@ export const AutoDelegationLines = ({
 }: Props) => {
   const publishing = usePublishAct();
   const spend = useAgentSpendById({ sessionId });
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [isTriesExpanded, setIsTriesExpanded] = useState(false);
   const rows = agentRowsOf({ view, delegations, agents });
+  const fold = agentsCardFoldOf({ states: rows.map((row) => row.state) });
+  const [returnCard] = useState(() => leadCard.read({}));
+  const returnIndex = rows.findIndex((row) => row.card.childAgentId === returnCard);
+  const [isExpanded, setIsExpanded] = useState(fold.isFolded[returnIndex] === true);
+  const [isTriesExpanded, setIsTriesExpanded] = useState(rows[returnIndex]?.state === 'retried');
   const model = useRunGraph({
     sessionId,
     rootAgentId: view.tree.rootAgentId,
@@ -48,7 +52,6 @@ export const AutoDelegationLines = ({
   const arrivals = useRowArrivals({
     rows: rows.map((row) => ({ id: row.delegation.id, isSettled: row.state === 'done' })),
   });
-  const fold = agentsCardFoldOf({ states: rows.map((row) => row.state) });
   const publishRows = publishRowsOf({ delegations });
   const triesCount = rows.filter((row) => row.state === 'retried').length;
   const shown = rows.filter(

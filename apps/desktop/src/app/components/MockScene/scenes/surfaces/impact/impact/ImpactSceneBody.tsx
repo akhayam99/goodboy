@@ -39,6 +39,15 @@ export const ImpactSceneBody = ({ mode }: Props) => {
     nowMs: Date.now(),
     sinceMs,
   }).range;
+  const windowPicker = (
+    <SegmentedTabs
+      ariaLabel="Impact window"
+      options={IMPACT_WINDOW_OPTIONS}
+      value="last30"
+      onChange={noop}
+      size="xs"
+    />
+  );
   const frame: PaneFrame = {
     title: 'Impact',
     meta: impactMeta({
@@ -47,16 +56,8 @@ export const ImpactSceneBody = ({ mode }: Props) => {
       spentUsd: rangeSpend.usd,
     }),
     actions: null,
-    toolbar: (
-      <SegmentedTabs
-        ariaLabel="Impact window"
-        options={IMPACT_WINDOW_OPTIONS}
-        value="last30"
-        onChange={noop}
-        size="xs"
-      />
-    ),
-    tabs: <ImpactTabs value={mode === 'spend' ? 'spend' : 'overview'} onChange={noop} />,
+    toolbar: windowPicker,
+    tabs: <ImpactTabs value="overview" onChange={noop} />,
   };
 
   return (
@@ -71,7 +72,8 @@ export const ImpactSceneBody = ({ mode }: Props) => {
         <div className="flex min-h-0 min-w-0 flex-1">
           {mode === 'spend' ? (
             <ProviderPanel
-              frame={frame}
+              onBack={noop}
+              windowPicker={windowPicker}
               rangeLabel={RANGE_LABEL}
               provider={PROVIDER}
               entry={spend.providers.find((entry) => entry.provider === PROVIDER) ?? null}

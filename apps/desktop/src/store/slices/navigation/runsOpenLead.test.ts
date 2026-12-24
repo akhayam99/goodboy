@@ -20,7 +20,7 @@ import {
   type StoryStore,
 } from '../../storyHarness';
 import { lensPlace } from './canonicalLocation';
-import { crumbsOf } from './crumbsOf';
+import { backOf } from './backOf';
 import { currentStack } from './currentStack';
 import { agentPlace, sessionPlace } from './place';
 import type { Location } from './types';
@@ -67,16 +67,12 @@ describe('Runs opens the list of runs', () => {
     });
   });
 
-  it('puts the Lead one level under the Overview, never under a Runs crumb', () => {
+  it('puts the Lead one level under the Overview, never under the Runs list', () => {
     useAppStore.getState().navigate({ to: agentPlace({ sessionId: S1, agentId: LATEST }) });
 
     const state = useAppStore.getState();
-    const place = topPlace();
-    expect(place?.at).toBe('session');
-    if (place === undefined) {
-      return;
-    }
-    expect(crumbsOf({ state, place }).map((crumb) => crumb.label)).toEqual(['Overview', 'Lead 2']);
+    expect(topPlace()?.at).toBe('session');
+    expect(backOf({ state, sessionId: S1 })?.word).toBe('Overview');
   });
 
   it('keeps an older address of the list on the list', async () => {

@@ -12,6 +12,9 @@ const { state } = vi.hoisted(() => ({
     agentTurnState: {} as Record<string, { readonly kind: string }>,
     summarizerStatus: {} as Record<string, { readonly status: string }>,
     agentDraft: {} as Record<string, string>,
+    autoTreeViews: {},
+    loadAutoTrees: vi.fn(async () => undefined),
+    reportError: vi.fn(async () => undefined),
     setAgentDraft: vi.fn(),
     openArtifactConversation: vi.fn(),
     closeArtifactConversation: vi.fn(),
@@ -73,6 +76,19 @@ afterEach(cleanup);
 import { ArtifactConversation } from './index';
 
 describe('ArtifactConversation', () => {
+  it('reads the runs of the session, so the cost in the message box can land', () => {
+    render(
+      <ArtifactConversation
+        sessionId={SESSION_ID}
+        artifact={report}
+        agent={agent}
+        isWorkflowOwned={false}
+      />,
+    );
+
+    expect(state.loadAutoTrees).toHaveBeenCalledWith({ sessionId: SESSION_ID });
+  });
+
   it('hands the artifact workspace the conversation of the agent that produced it', () => {
     render(
       <ArtifactConversation

@@ -144,8 +144,6 @@ export const generationFacts = ({
     title: 'Session summary',
     state,
     startedAt: NOW,
-    provider: null,
-    model: null,
     isTurnRunning: state === 'generating',
     scouts: [],
     canStop,

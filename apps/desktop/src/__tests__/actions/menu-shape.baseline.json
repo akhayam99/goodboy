@@ -19,7 +19,7 @@
   },
   "hand-built": {
     "features/branch/components/BranchHeader/BranchOverflow.tsx": 1,
-    "features/workflows/components/WorkflowStudio/WorkflowEditor/EditorTrail.tsx": 1,
+    "features/workflows/components/WorkflowStudio/WorkflowEditor/EditorMenu.tsx": 1,
     "features/search/components/SearchMode/SearchHitActions.tsx": 1,
     "features/storage/components/StoragePage/ArtifactRowActions.tsx": 1,
     "features/session/components/TaskPlacement/PutOnBranchPopover.tsx": 1

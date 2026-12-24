@@ -8,7 +8,7 @@
   "shortcut:lens.plans": "the plans view is a lens choice of session.lens",
   "shortcut:lens.workflows": "the workflows view is a lens choice of session.lens",
   "shortcut:list.dismiss": "dismissing a list row removes the notification it shows",
-  "shortcut:nav.crumbUp": "the crumb above is one level up",
+  "shortcut:nav.crumbUp": "Esc and the up key go to the same page",
   "shortcut:overview.newHere": "a new session from the overview is session.create on its project",
   "shortcut:place.2": "the key opens a page; place.open opens it by name",
   "shortcut:place.4": "the key opens a page; place.open opens it by name",

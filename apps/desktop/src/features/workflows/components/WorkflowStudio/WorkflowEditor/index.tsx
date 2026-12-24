@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, ICON_SIZE, Notice, PaneShell, PaneTitleRow } from '@goodboy/ui';
+import { Button, ICON_SIZE, Notice, PaneShell } from '@goodboy/ui';
 import type { Workflow } from '@goodboy/types';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
@@ -18,13 +18,15 @@ import { useSavedSteps } from '../../../hooks/useSavedSteps';
 import { useWorkflowDrag } from '../../../../../shared/hooks/useWorkflowDrag';
 import { stepDraftFromSavedStep, type SavedStep } from '../../../savedSteps';
 import { StepTree } from '../../StepTree';
-import type { useWorkflowEditor } from '../../WorkflowsPanel/useWorkflowEditor';
+import type { SaveStatus, useWorkflowEditor } from '../../WorkflowsPanel/useWorkflowEditor';
+import { useStudioBack } from '../../../../../shared/hooks/useStudioBack';
+import { NAMES } from '../../../../../shared/utils/names';
 import { usePolish } from '../../../hooks/usePolish';
 import { useProsePolishDeps } from '../../../hooks/useProsePolishDeps';
 import { useStepDeleteUndo } from '../../../hooks/useStepDeleteUndo';
 import { stepPolishFields } from '../../../stepPolishFields';
 import { DragGhost } from '../DragGhost';
-import { EditorLead } from './EditorLead';
+import { EditorMenu } from './EditorMenu';
 import { NoProvidersNotice } from './NoProvidersNotice';
 
 type Props = {
@@ -33,11 +35,15 @@ type Props = {
   readonly connectedProviders: ReadonlyArray<ProviderId>;
   readonly workflows: ReadonlyArray<Workflow>;
   readonly editor: ReturnType<typeof useWorkflowEditor>;
-  readonly workspaceName: string;
-  readonly onOpenWorkspace: () => void;
 };
 
 const IDENTITY_INDEX = 0;
+
+const STATUS_LABEL: Readonly<Record<SaveStatus, string>> = {
+  saving: 'Saving',
+  saved: 'Saved',
+  unsaved: 'Not saved yet',
+};
 
 export const WorkflowEditor = ({
   workspaceId,
@@ -45,9 +51,11 @@ export const WorkflowEditor = ({
   connectedProviders,
   workflows,
   editor,
-  workspaceName,
-  onOpenWorkspace,
 }: Props) => {
+  const back = useStudioBack({
+    word: NAMES.workflows,
+    onBack: editor.isSavedWorkflow ? editor.close : editor.discard,
+  });
   const overrides = useAppStore((state) => state.workspaceOverrides?.[workspaceId] ?? null);
   const modelWeights = overrides?.modelWeights ?? null;
   const { form, setForm, expandedKey, setExpandedKey } = editor;
@@ -132,17 +140,10 @@ export const WorkflowEditor = ({
   return (
     <PaneShell
       page="workflows"
-      lead={
-        <EditorLead
-          editor={editor}
-          isDisabled={blocked}
-          workspaceName={workspaceName}
-          onOpenWorkspace={onOpenWorkspace}
-        />
-      }
-      header={
+      back={back}
+      title={
         isNew ? (
-          <PaneTitleRow title="New workflow" />
+          'New workflow'
         ) : (
           <BuilderTitleField
             value={form.name}
@@ -151,6 +152,18 @@ export const WorkflowEditor = ({
             disabled={blocked}
             onChange={(name) => setField({ name })}
             onAcceptSuggestion={() => {}}
+          />
+        )
+      }
+      meta={isNew ? null : <span role="status">{STATUS_LABEL[editor.saveStatus]}</span>}
+      actions={
+        isNew ? null : (
+          <EditorMenu
+            isDirty={editor.isDirty}
+            isDisabled={blocked}
+            onDuplicate={() => editor.duplicate({})}
+            onUndo={editor.undoSinceOpened}
+            onDelete={() => void editor.remove()}
           />
         )
       }

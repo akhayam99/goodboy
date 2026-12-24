@@ -84,6 +84,31 @@ describe('Test connection evidence', () => {
     );
   });
 
+  it.each([
+    { isOk: true, isRefusedAfter: false },
+    { isOk: false, isRefusedAfter: true },
+  ])(
+    'after a refused sign in, gives work again only when the test passed ($isOk)',
+    async ({ isOk, isRefusedAfter }) => {
+      store.setState({ providers: [cursor] });
+      store.getState().markProviderFailure({ providerId: 'cursor', failure: 'authentication' });
+      expect(store.getState().providers[0]?.isSignInRefused).toBe(true);
+      stubStoryInvoke({
+        provider_test_connection: {
+          ok: isOk,
+          millis: 800,
+          outcome: isOk ? 'answered' : 'refused',
+          secs: null,
+          detail: isOk ? '' : 'Not logged in',
+        },
+      });
+
+      await store.getState().testProviderConnection({ providerId: 'cursor' });
+
+      expect(store.getState().providers[0]?.isSignInRefused === true).toBe(isRefusedAfter);
+    },
+  );
+
   it('shows command failure details and keeps another provider untouched', async () => {
     stubStoryInvoke({
       provider_test_connection: () => {

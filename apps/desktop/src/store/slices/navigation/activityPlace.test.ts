@@ -20,7 +20,7 @@ import { createDrawerSlice } from '../drawer';
 import { createNavigationSlice } from '.';
 import { canonicalLocation, lensPlace } from './canonicalLocation';
 import { captureWindowLocation } from './captureWindowLocation';
-import { crumbsOf } from './crumbsOf';
+import { backOf } from './backOf';
 import { parentPlace } from './parentPlace';
 import { sessionPlace } from './place';
 import { parseLocation } from '../../../features/workspace/windowLayout';
@@ -61,16 +61,18 @@ const placeStore = () =>
   }));
 
 describe('the Activity page of a session', () => {
-  it('is a page under the Overview with the crumbs Overview then Activity', () => {
-    const state = placeStore().getState();
+  it('is a page under the Overview, and back says Overview', () => {
+    const store = placeStore();
+    const state = store.getState();
     const place = lensPlace({ state, sessionId: S1, lens: 'activity' });
 
     expect(canonicalLocation({ state, request: place }).place).toEqual(place);
-    expect(crumbsOf({ state, place }).map((crumb) => crumb.label)).toEqual([
-      'Overview',
-      'Activity',
-    ]);
     expect(parentPlace({ state, place })).toEqual(sessionPlace({ sessionId: S1 }));
+    state.navigate({ to: place });
+    expect(backOf({ state: store.getState(), sessionId: S1 })).toMatchObject({
+      place: sessionPlace({ sessionId: S1 }),
+      word: 'Overview',
+    });
   });
 
   it('reopens on Activity after a reload of the window', async () => {

@@ -199,18 +199,21 @@ const isSettled = ({ state }: Pick<PickParams, 'state'>): boolean =>
 const telemetryOf = ({ picks }: Pick<FactsParams, 'picks'>): ReadonlyArray<TelemetryRecord> =>
   picks
     .filter(({ state }) => state !== 'queued')
-    .map(({ state, index }) => ({
-      id: brandId<TelemetryRecordId>({ value: `mock-agents-card-telemetry-${index}` }),
-      runId: runOf({ index }),
-      sessionId: AUTO_SESSION.id,
-      kind: 'turn',
-      provider: PROVIDER,
-      model: MODEL,
-      inputTokens: 9_000,
-      outputTokens: 2_400,
-      estimatedCostUsd: (COSTS[index] ?? 0.2) * (isSettled({ state }) ? 1 : 0.5),
-      recordedAt: at({ time: '12:08:00' }),
-    }));
+    .map(({ state, index }) => {
+      const route = agentsCardRouteOf({ role: ROLES[index] ?? 'implementer' });
+      return {
+        id: brandId<TelemetryRecordId>({ value: `mock-agents-card-telemetry-${index}` }),
+        runId: runOf({ index }),
+        sessionId: AUTO_SESSION.id,
+        kind: 'turn',
+        provider: route.provider,
+        model: route.model,
+        inputTokens: 9_000,
+        outputTokens: 2_400,
+        estimatedCostUsd: (COSTS[index] ?? 0.2) * (isSettled({ state }) ? 1 : 0.5),
+        recordedAt: at({ time: '12:08:00' }),
+      };
+    });
 
 const spansOf = ({ picks }: Pick<FactsParams, 'picks'>): ReadonlyArray<MeasuredTurnSpan> =>
   picks.filter(isSettled).map(({ state, index }) => {

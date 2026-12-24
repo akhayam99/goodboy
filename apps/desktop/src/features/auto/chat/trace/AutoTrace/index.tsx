@@ -84,6 +84,7 @@ export const AutoTrace = ({
         total={total}
         providers={
           <AgentsCardProviders
+            sessionId={sessionId}
             cards={trace.nodes.flatMap((node) => (node.card === null ? [] : [node.card]))}
           />
         }

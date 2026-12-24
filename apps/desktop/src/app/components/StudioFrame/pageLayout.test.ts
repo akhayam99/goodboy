@@ -133,7 +133,8 @@ const READING_PAGES: ReadonlySet<FramePage> = new Set<FramePage>(['chat', 'agent
 const HEADER_FILES: ReadonlyArray<string> = [
   'features/workspace/components/StageBoard/SessionsHeader.tsx',
   'features/workspace-chat/components/ChatRoom/ChatHeader.tsx',
-  'features/session/components/AgentDetailPane/AgentHeader.tsx',
+  'app/components/SessionHead/SessionPageHead/index.tsx',
+  'features/session/components/AgentDetailPane/AgentPageHead/index.tsx',
   'features/artifacts/components/ArtifactShell/ArtifactShellHeader.tsx',
   'features/branch/components/BranchHeader/index.tsx',
 ];
@@ -252,7 +253,7 @@ describe('one page layout', () => {
 
     expect(PANE_RHYTHM.headerInset).toBe('pt-2');
     expect(header).toContain('PANE_RHYTHM.headerInset');
-    expect(header).toContain('<PaneTitleRow');
+    expect(header).toContain('<PageTitle');
     expect(shell).toContain('<PageHeader');
     expect(shell).not.toMatch(/'pt-\d+'/);
   });

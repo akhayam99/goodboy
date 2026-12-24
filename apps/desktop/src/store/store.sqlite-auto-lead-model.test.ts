@@ -119,6 +119,7 @@ const deliverToLead = async ({ agentId }: LeadTurnParams) => {
     cancelTurnConfirmed: (params) => useAppStore.getState().cancelTurnConfirmed(params),
     loadSessionMounts: async () => [],
     refreshAgents: async () => undefined,
+    noteAgentMoved: vi.fn(),
     refreshSessionArtifacts: async () => undefined,
     lookupDeliveryRun: async () => ({ runId: 'run-lead', isLive: true }),
     worktreeSnapshot: async () => ({ head: 'abc123', entries: [], isPartial: false }),

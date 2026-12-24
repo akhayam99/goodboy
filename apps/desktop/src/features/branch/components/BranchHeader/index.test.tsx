@@ -188,14 +188,11 @@ const NO_REVIEW: BranchReviewCounts = {
 type HarnessProps = {
   readonly pr: PullRequestState | null;
   readonly review: BranchReviewCounts;
-  readonly canEditTitle?: boolean;
-  readonly isActive?: boolean;
   readonly isPrimaryYielding?: boolean;
   readonly isStepHidden?: boolean;
   readonly nextStep?: BranchNextStep;
   readonly hasOpenRebaseStop?: boolean;
   readonly hasConflicts?: boolean;
-  readonly onMutated?: () => void;
 };
 
 const diffOf = (): SessionDiff => ({
@@ -221,14 +218,11 @@ const diffOf = (): SessionDiff => ({
 const Harness = ({
   pr,
   review,
-  canEditTitle = false,
-  isActive = true,
   isPrimaryYielding = false,
   isStepHidden = false,
   nextStep = null,
   hasOpenRebaseStop = false,
   hasConflicts = false,
-  onMutated,
 }: HarnessProps) => {
   const controls = useBranchControls({
     sessionId: SESSION_ID,
@@ -244,17 +238,11 @@ const Harness = ({
   return (
     <>
       <BranchHeader
-        sessionId={SESSION_ID}
-        pr={pr}
-        fallbackTitle="feat/export"
+        title="feat/export"
         controls={controls}
         isPushBusy={false}
         isPrimaryYielding={isPrimaryYielding}
         isStepHidden={isStepHidden}
-        tab="pr"
-        isActive={isActive}
-        canEditTitle={canEditTitle}
-        onMutated={onMutated ?? vi.fn()}
       />
       <BranchNotices
         sessionId={SESSION_ID}
@@ -269,28 +257,22 @@ const Harness = ({
 const renderHeader = ({
   pr = null,
   review = NO_REVIEW,
-  canEditTitle,
-  isActive,
   isPrimaryYielding,
   isStepHidden,
   nextStep,
   hasOpenRebaseStop,
   hasConflicts,
-  onMutated,
 }: Partial<HarnessProps> = {}) =>
   render(
     <ToastProvider>
       <Harness
         pr={pr}
         review={review}
-        canEditTitle={canEditTitle}
-        isActive={isActive}
         isPrimaryYielding={isPrimaryYielding}
         isStepHidden={isStepHidden}
         nextStep={nextStep}
         hasOpenRebaseStop={hasOpenRebaseStop}
         hasConflicts={hasConflicts}
-        onMutated={onMutated}
       />
     </ToastProvider>,
   );
@@ -304,47 +286,16 @@ const titleRowOf = (): HTMLElement => {
 };
 
 describe('BranchHeader one row', () => {
-  it('holds the title, the state chip and the actions on one row, with no meta line', () => {
+  it('holds the branch name and the actions, never the title or the number of the request', () => {
     status = statusOf({});
     renderHeader({ pr: { ...PR, author: { login: 'maya-o', avatarUrl: null } } });
 
-    expect(titleRowOf().textContent).toContain('Ledger export');
-    const chip = titleRowOf().querySelector('[data-slot="branch-state"]');
-    expect(chip?.textContent).toBe('Draft');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Ledger export');
-    expect(titleRowOf().nextElementSibling?.textContent ?? '').toBe('');
+    const headings = screen.getAllByRole('heading', { level: 1 });
+    expect(headings).toHaveLength(1);
+    expect(headings[0]?.textContent).toBe('feat/export');
     const header = titleRowOf().parentElement?.textContent ?? '';
-    expect(header).not.toMatch(/#318|Maya Ortiz|commit|feat\/export/);
-  });
-
-  it('draws no state chip while the branch has no pull request', () => {
-    status = statusOf({});
-    renderHeader();
-
+    expect(header).not.toMatch(/#318|Ledger export|Draft/);
     expect(document.querySelector('[data-slot="branch-state"]')).toBeNull();
-  });
-
-  it('carries one h1, the pull request title or the branch name', () => {
-    status = statusOf({});
-    renderHeader({ pr: PR });
-    const withPr = screen.getAllByRole('heading', { level: 1 });
-    expect(withPr).toHaveLength(1);
-    expect(withPr[0]?.textContent).toBe('Ledger export');
-    cleanup();
-
-    renderHeader();
-    const without = screen.getAllByRole('heading', { level: 1 });
-    expect(without).toHaveLength(1);
-    expect(without[0]?.textContent).toBe('feat/export');
-  });
-
-  it('says how to leave the title edit under the title while it is being edited', () => {
-    status = statusOf({});
-    renderHeader({ pr: PR, canEditTitle: true });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ledger export' }));
-
-    screen.getByText('Enter saves, Esc cancels');
   });
 });
 
@@ -810,6 +761,8 @@ describe('BranchHeader overflow', () => {
       'diff.rebase',
       'diff.rebaseOnto',
       'diff.changeBase',
+      'diff.copySetupFiles',
+      'diff.copyBranch',
       'diff.copyPatch',
       'diff.archiveSession',
     ]);
@@ -822,107 +775,8 @@ describe('BranchHeader overflow', () => {
       fireEvent.click(more);
     }
     const labels = screen.queryAllByRole('menuitem').map((item) => item.textContent ?? '');
-    expect(labels.some((label) => label.startsWith('Copy branch name'))).toBe(false);
     expect(labels.some((label) => label.startsWith('Open in Terminal'))).toBe(false);
     expect(labels.some((label) => /Edit commits|Restore a backup/.test(label))).toBe(false);
-  });
-});
-
-describe('BranchHeader title editing', () => {
-  const editPr = vi.fn<StoreState['editPr']>(async () => undefined);
-
-  beforeEach(() => {
-    editPr.mockReset();
-    editPr.mockResolvedValue(undefined);
-    useAppStore.setState({ editPr });
-    status = statusOf({});
-  });
-
-  it('shows the title as a plain heading when the pull request is not yours', () => {
-    renderHeader({ pr: PR, canEditTitle: false });
-
-    expect(screen.queryByRole('button', { name: 'Ledger export' })).toBeNull();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Ledger export');
-  });
-
-  it('turns the title into an input on a click and saves on Enter', async () => {
-    const onMutated = vi.fn();
-    renderHeader({ pr: PR, canEditTitle: true, onMutated });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ledger export' }));
-    const input = screen.getByRole('textbox', { name: 'Pull request title' }) as HTMLInputElement;
-    expect(input.value).toBe('Ledger export');
-    fireEvent.change(input, { target: { value: 'Ledger export, with retries' } });
-    fireEvent.keyDown(input, { key: 'Enter' });
-
-    await waitFor(() => expect(onMutated).toHaveBeenCalledTimes(1));
-    expect(editPr).toHaveBeenCalledWith(SESSION_ID, 318, {
-      title: 'Ledger export, with retries',
-      isQuiet: true,
-      mountId: MOUNT.mountId,
-    });
-    expect(screen.queryByRole('textbox', { name: 'Pull request title' })).toBeNull();
-  });
-
-  it('opens on the E key and cancels on Escape without writing', () => {
-    renderHeader({ pr: PR, canEditTitle: true });
-
-    fireEvent.keyDown(window, { code: 'KeyE', key: 'e' });
-    screen.getByRole('textbox', { name: 'Pull request title' });
-
-    fireEvent.keyDown(window, { code: 'Escape', key: 'Escape' });
-    expect(screen.queryByRole('textbox', { name: 'Pull request title' })).toBeNull();
-    expect(editPr).not.toHaveBeenCalled();
-  });
-
-  it('ignores the E key while the session sits hidden behind another one', () => {
-    renderHeader({ pr: PR, canEditTitle: true, isActive: false });
-
-    fireEvent.keyDown(window, { code: 'KeyE', key: 'e' });
-
-    expect(screen.queryByRole('textbox', { name: 'Pull request title' })).toBeNull();
-  });
-
-  it('ignores the E key when the title cannot be edited', () => {
-    renderHeader({ pr: PR, canEditTitle: false });
-
-    fireEvent.keyDown(window, { code: 'KeyE', key: 'e' });
-
-    expect(screen.queryByRole('textbox', { name: 'Pull request title' })).toBeNull();
-  });
-
-  it('keeps the draft, names the failure under the title and retries', async () => {
-    editPr.mockRejectedValueOnce(new Error('Resource not accessible by personal access token'));
-    renderHeader({ pr: PR, canEditTitle: true });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ledger export' }));
-    const input = screen.getByRole('textbox', { name: 'Pull request title' }) as HTMLInputElement;
-    fireEvent.change(input, { target: { value: 'Ledger export v2' } });
-    fireEvent.keyDown(input, { key: 'Enter' });
-
-    const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain("Couldn't save the title");
-    expect(alert.textContent).toContain('Resource not accessible');
-    const kept = screen.getByRole('textbox', { name: 'Pull request title' }) as HTMLInputElement;
-    expect(kept.value).toBe('Ledger export v2');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    await waitFor(() => expect(editPr).toHaveBeenCalledTimes(2));
-    await waitFor(() =>
-      expect(screen.queryByRole('textbox', { name: 'Pull request title' })).toBeNull(),
-    );
-  });
-
-  it('does not write when the title did not change', async () => {
-    renderHeader({ pr: PR, canEditTitle: true });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ledger export' }));
-    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Pull request title' }), {
-      key: 'Enter',
-    });
-
-    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
-    expect(editPr).not.toHaveBeenCalled();
   });
 });
 

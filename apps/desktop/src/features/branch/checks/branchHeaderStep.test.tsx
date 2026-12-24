@@ -169,15 +169,10 @@ const StepHeader = () => {
   return (
     <>
       <BranchHeader
-        sessionId={seed.sessionId}
-        pr={seed.pullRequest}
-        fallbackTitle={seed.repo.branch}
+        title={seed.repo.branch}
         controls={controls}
         isPushBusy={false}
         isPrimaryYielding={false}
-        tab="files"
-        canEditTitle={false}
-        onMutated={() => undefined}
       />
       <span data-testid="step-note">{controls.primary?.note ?? ''}</span>
     </>

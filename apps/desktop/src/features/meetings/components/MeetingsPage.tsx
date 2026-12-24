@@ -1,6 +1,8 @@
 import { EmptyLine, PaneShell } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { PageGuideButton } from '../../../features/help/PageGuideButton';
+import { useStudioBack } from '../../../shared/hooks/useStudioBack';
+import { openDestination } from '../../../shared/navigation/openDestination';
 import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetail';
 import { NAMES } from '../../../shared/utils/names';
 import { useMeetingsLoad } from '../hooks/useMeetingsLoad';
@@ -11,6 +13,10 @@ const SUBTITLE = 'Notes, transcripts and reports, from every workspace.';
 
 export const MeetingsPage = () => {
   useMeetingsLoad();
+  const back = useStudioBack({
+    word: NAMES.calendar,
+    onBack: () => openDestination({ id: 'calendar' }),
+  });
   const list = useAppStore((state) => state.meetingsList);
   const viewMeeting = useAppStore((state) => state.viewMeeting);
   const isLoaded = list !== null;
@@ -19,6 +25,7 @@ export const MeetingsPage = () => {
     <StudioDetail>
       <PaneShell
         page="calendarMeeting"
+        back={back}
         title={NAMES.meetings}
         meta={SUBTITLE}
         guide={<PageGuideButton />}

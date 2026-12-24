@@ -561,28 +561,30 @@ describe('navigation slice', () => {
     expect(store.getState().drawer).toEqual(transcriptOf(RESOLVER));
   });
 
-  it('goes up to the parent as it was left, and Back returns to the page it left', () => {
+  it('goes up to the page before as it was left, and Forward returns', () => {
     const store = makeStore();
     store.getState().navigate({ to: sessionPlace({ sessionId: S1 }) });
     store.getState().amendFocus({ patch: { scroll: { list: 300 } } });
     store.getState().navigate({ to: agentPlace({ sessionId: S1, agentId: AGENT }) });
     const depth = store.getState().navigation[WS]?.index ?? 0;
     store.getState().up();
-    const top = store.getState().navigation[WS]?.entries[depth + 1];
+    const stack = store.getState().navigation[WS];
+    const top = stack?.entries[stack.index];
+    expect(stack?.index).toBe(depth - 1);
     expect(top?.focus.scroll).toEqual({ list: 300 });
     expect(store.getState().selectedAgentId[S1]).toBeNull();
 
-    store.getState().back();
+    store.getState().forward();
     expect(store.getState().selectedAgentId[S1]).toBe(AGENT);
   });
 
-  it('goes up with a clean push when the user did not come from the parent', () => {
+  it('goes up to the page the user came from, not to the parent', () => {
     const store = makeStore();
     store.getState().navigate({ to: sessionPlace({ sessionId: S1, lens: 'review' }) });
     store.getState().navigate({ to: agentPlace({ sessionId: S1, agentId: AGENT }) });
     store.getState().up();
-    expect(keyOf(store)).toBe(`s/${S1}`);
-    expect(store.getState().navigation[WS]?.entries).toHaveLength(4);
+    expect(keyOf(store)).toBe(`s/${S1}/branch/pr`);
+    expect(store.getState().navigation[WS]?.entries).toHaveLength(3);
   });
 
   it('pushes an app studio over the place and walks back to it with its focus', () => {
@@ -1088,7 +1090,7 @@ describe('Branch page', () => {
     expect(keyOf(store)).toBe(`s/${S1}/branch/commits:${MOUNT}`);
   });
 
-  it('sends Up from a Fix run to the Comments of its Branch', () => {
+  it('leaves the Branch of a Fix run in one step, with or without its thread', () => {
     const store = makeStore();
     store.setState({ sessionGithub: { [S1]: githubWithPr(528) } });
     store.setState({
@@ -1098,7 +1100,7 @@ describe('Branch page', () => {
     });
     store.getState().navigate({ to: agentPlace({ sessionId: S1, agentId: RESOLVER }) });
     store.getState().up();
-    expect(branchOf(store)).toMatchObject({ tab: 'comments', threadId: null });
+    expect(keyOf(store)).toBe(`s/${S1}`);
   });
 
   it('restores a saved place that still names a former lens at the Branch address', async () => {

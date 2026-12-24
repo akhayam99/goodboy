@@ -95,11 +95,10 @@ describe('the task move scenes', () => {
     ).toBeDefined();
     expect(screen.queryByRole('button', { name: 'All issues' })).toBeNull();
     expect(
-      [...document.querySelectorAll('[data-session-back]')].filter(
-        (back) => back.closest('[data-session-head]') === null,
+      [...document.querySelectorAll('[data-slot="back"]')].map(
+        (back) => back.closest('[data-session-head]') !== null,
       ),
-    ).toEqual([]);
-    expect(document.querySelector('[data-slot="trail"]')).toBeNull();
+    ).toEqual([true]);
   });
 
   it.each(Object.keys(U24_TASK_MOVE_SCENES))(

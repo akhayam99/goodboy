@@ -4,6 +4,7 @@ import { gitlabMrSectionsOf } from './gitlabMrSectionsOf';
 import { CHECK_STATE } from '../../../../../store/slices/notifications/errorRecovery';
 import { RecordDetailEmptyState } from '../../../../../shared/components/StudioDetail';
 import { gitlabSessionOf } from '../../../../../store/slices/mount-request/requestOf';
+import { PULL_REQUEST_PRESENTATION } from '../../../../../shared/utils/pullRequestPresentation';
 import { RecordHeader } from '../../../../../shared/components/StudioDetail/RecordHeader';
 import { RecordProperties } from '../../../../../shared/components/StudioDetail/RecordProperties';
 import { RecordSections } from '../../../../../shared/components/StudioDetail/RecordSections';
@@ -11,7 +12,7 @@ import type { RecordSection } from '../../../../../shared/components/StudioDetai
 import type { RecordFrame } from '../../../../../shared/components/StudioDetail/RecordActions/types';
 import { DescriptionSection } from '../../../../../shared/components/DescriptionSection';
 import { useEffect, useState } from 'react';
-import { ICON_SIZE, Notice, PaneShell, RefreshIconButton } from '@goodboy/ui';
+import { ICON_SIZE, PaneShell, RefreshIconButton } from '@goodboy/ui';
 
 import { GitBranch } from '@goodboy/ui/icons';
 import type { GitlabIntegrationBinding, SessionId, WorkspaceId } from '@goodboy/types';
@@ -29,6 +30,7 @@ import { projectPathFromMrUrl } from '../useGitlabMrs';
 import { gitlabPullRequestTransport } from '../../gitlabPullRequestTransport';
 import { mergeGitlabMr } from '../../mergeGitlabMr';
 import { CreateMrForm } from './CreateMrForm';
+import { MrNotices } from './MrNotices';
 import { mrDraftTitle } from './mrDraftTitle';
 import { projectIdOfGitlabPath } from './projectIdOfGitlabPath';
 import { gitlabMrStateKind } from '../../gitlabMrStateKind';
@@ -298,6 +300,7 @@ export const MrDetailPanel = ({
             provider="gitlab"
             identifier={`!${mr.iid}`}
             title={mr.title}
+            stateWord={PULL_REQUEST_PRESENTATION[gitlabMrStateKind({ mr })].label}
             state={<PullRequestChip state={gitlabMrStateKind({ mr })} variant="badge" />}
             facts={
               <RecordProperties
@@ -314,22 +317,7 @@ export const MrDetailPanel = ({
           />
         }
       >
-        {mr.hasConflicts ? (
-          <Notice
-            tone="warning"
-            placement="inline"
-            title="This merge request has conflicts"
-            body="Resolve them before merging."
-          />
-        ) : null}
-        {error != null ? (
-          <Notice
-            tone="warning"
-            placement="inline"
-            title="Couldn't refresh this merge request"
-            body={error}
-          />
-        ) : null}
+        <MrNotices hasConflicts={mr.hasConflicts} error={error} />
         <HostOverview
           rail={gitlabMrRailOf({ mr, approval: approvals.isSupported ? approvals.approval : null })}
         >

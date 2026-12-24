@@ -108,17 +108,8 @@ export { DockPanelHead, type TitleSlotParams } from './components/DockPanelHead'
 export { DockToolRow } from './components/DockToolRow';
 export { MidTruncate } from './components/MidTruncate';
 export { midTruncate, type MidTruncated } from './midTruncate';
+export { PageHead, type PageBack } from './components/PageHead';
 export { DrawerBackLink } from './components/DrawerBackLink';
-export { Trail } from './components/Trail';
-export type { TrailSegmentModel } from './components/Trail/types';
-export type {
-  CrumbLead,
-  CrumbMenuAction,
-  CrumbMenuGroup,
-  CrumbMenuModel,
-  CrumbMenuRow,
-  CrumbState,
-} from './components/Trail/crumbMenuTypes';
 export {
   Button,
   buttonClasses,
@@ -309,6 +300,8 @@ export { prefersReducedMotion } from './prefersReducedMotion';
 export { exitSnapshotOf, mountExitSnapshot, type ExitSnapshot } from './exitSnapshot';
 export { PaneShell } from './components/PaneShell';
 export { PaneTitleRow } from './components/PaneShell/PaneTitleRow';
+export { PageTitle } from './components/PaneShell/PageTitle';
+export { PageHeadSlotContext } from './components/PaneShell/pageHeadSlotContext';
 export { PageHeader, type PageHeaderProps } from './components/PaneShell/PageHeader';
 export { PageSkeleton } from './components/PaneShell/PageSkeleton';
 export { RevealRegion } from './components/RevealRegion';
@@ -319,7 +312,6 @@ export {
 export { PaneTabsContext } from './components/PaneShell/paneTabsContext';
 export { UnderTrailContext } from './components/PaneShell/underTrailContext';
 export { PaneBannerContext } from './components/PaneShell/paneBannerContext';
-export { PageTrailContext } from './components/PaneShell/pageTrailContext';
 export { PageColumn, type PageColumnWidth } from './components/PageColumn';
 export { FormActions } from './components/FormActions';
 export { FieldError, type FieldErrorProps } from './components/FieldError';

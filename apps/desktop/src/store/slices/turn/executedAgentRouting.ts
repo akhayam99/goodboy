@@ -20,7 +20,8 @@ export const executedAgentRouting = ({
   records,
   liveRouting,
 }: Params): ExecutedAgentRouting | null => {
-  const runIds = runHistory.length > 0 ? runHistory : agentRunId != null ? [agentRunId] : [];
+  const isCurrentRunListed = agentRunId === null || runHistory.includes(agentRunId);
+  const runIds = isCurrentRunListed ? runHistory : [...runHistory, agentRunId];
   if (runIds.length === 0) {
     return null;
   }
@@ -33,6 +34,15 @@ export const executedAgentRouting = ({
     if (existing == null || existing.recordedAt <= record.recordedAt) {
       latestByRunId.set(record.runId, record);
     }
+  }
+  const isNewerRunUnread =
+    agentRunId !== null &&
+    runHistory.length > 0 &&
+    !isCurrentRunListed &&
+    !latestByRunId.has(agentRunId) &&
+    liveRouting[agentRunId] === undefined;
+  if (isNewerRunUnread) {
+    return null;
   }
   for (let index = runIds.length - 1; index >= 0; index -= 1) {
     const runId = runIds[index]!;

@@ -128,8 +128,8 @@ export const DRAWER_CHROME_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'Esc on the branch page goes one crumb up and lands on the session Overview',
-    covers: ['navigate', 'up'],
+    name: 'Esc on the branch page goes back and lands on the session Overview',
+    covers: ['navigate', 'backInSession'],
     open: async ({ sessionId }) => {
       useAppStore.getState().navigate({ to: branchPlace({ sessionId }) });
       await settle();

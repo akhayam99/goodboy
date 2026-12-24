@@ -3,6 +3,7 @@ import { Button, Divider, cn, TruncatedText } from '@goodboy/ui';
 import { PANE_RHYTHM } from '@goodboy/ui';
 import type { Agent, SessionArtifact, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
+import { READ_FAILED } from '../../../../../store/slices/notifications/errorRecovery';
 import { ChatView } from '../../../../chat/components/ChatView';
 import { appendArtifactAttachment } from '../../../artifactConversationAttachment';
 import { ArtifactCreateAnother } from '../ArtifactCreateAnother';
@@ -24,6 +25,23 @@ export const ArtifactConversation = ({ sessionId, artifact, agent, isWorkflowOwn
   const openArtifactConversation = useAppStore((s) => s.openArtifactConversation);
   const closeArtifactConversation = useAppStore((s) => s.closeArtifactConversation);
   const hasAgent = agent !== null;
+  const hasReadRuns = useAppStore((state) => state.autoTreeViews[sessionId] !== undefined);
+  const loadAutoTrees = useAppStore((state) => state.loadAutoTrees);
+  const reportError = useAppStore((state) => state.reportError);
+
+  useEffect(() => {
+    if (hasReadRuns) {
+      return;
+    }
+    loadAutoTrees({ sessionId }).catch((error: unknown) => {
+      void reportError({
+        recovery: READ_FAILED,
+        title: "Couldn't read the runs",
+        error,
+        sessionId,
+      });
+    });
+  }, [hasReadRuns, loadAutoTrees, reportError, sessionId]);
 
   useEffect(() => {
     if (!hasAgent) {

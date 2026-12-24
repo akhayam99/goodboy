@@ -135,7 +135,7 @@ export const ListboxTrigger = ({
   return tooltip === undefined ? (
     button
   ) : (
-    <Tooltip content={tooltip} isSuppressed={isOpen}>
+    <Tooltip content={tooltip} isSuppressed={isOpen} anchorClassName="min-w-0 max-w-full">
       {button}
     </Tooltip>
   );

@@ -1,5 +1,6 @@
 import { CHECK_STATE } from '../../slices/notifications/errorRecovery';
 import type { Database } from '@goodboy/db';
+import { autoChildRoutingOf } from '../../../features/auto/autoChildRoutingOf';
 import { invokeAgentList } from '../../../features/workflows/workflows';
 import { lookupDeliveryRun, listLiveRunIds } from '../../../features/chat/turn';
 import {
@@ -12,6 +13,9 @@ import {
 } from '../../../features/worktree/worktree';
 import { worktreeDiffFromMergeBase } from '../../../features/worktree/worktreeDiffFromMergeBase';
 import { useAppStore, type AppStore } from '../../store';
+import { announceSessionFact } from '../../../shared/lib/dataChanged/announceSessionFact';
+import { withAgentPicks } from '../../slices/agents/runState/withAgentPicks';
+import { sessionReads } from '../state-writes/sessionReads';
 import { createAutoRuntime, type AutoRuntime } from './createAutoRuntime';
 import { createRealAutoPorts } from './createRealAutoPorts';
 import { makeRefreshSessionArtifacts } from './makeRefreshSessionArtifacts';
@@ -53,6 +57,12 @@ export const makeAutoRuntime = ({
       useAppStore.setState((state) => ({
         sessionPhaseRuns: { ...state.sessionPhaseRuns, [sessionId]: agents },
       }));
+    },
+    noteAgentMoved: ({ sessionId, delegation }) => {
+      sessionReads.picks({ sessionId });
+      const picks = new Map([[delegation.childAgentId, autoChildRoutingOf({ delegation })]]);
+      useAppStore.setState((state) => withAgentPicks({ state, sessionId, picks }));
+      announceSessionFact({ kind: 'run-state', sessionId });
     },
     refreshSessionArtifacts: makeRefreshSessionArtifacts({
       get: getState,

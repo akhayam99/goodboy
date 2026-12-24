@@ -11,6 +11,7 @@ export const autoRoutableProviders = ({ providers, pinned = null }: Params): Pro
     .filter(
       (provider) =>
         provider.connection === 'connected' &&
-        (provider.isBreakerOpen !== true || provider.id === pinned),
+        ((provider.isBreakerOpen !== true && provider.isSignInRefused !== true) ||
+          provider.id === pinned),
     )
     .map((provider) => provider.id);

@@ -14,21 +14,19 @@ const TITLE = 'Retried webhooks no longer double credit';
 const renderHeader = () =>
   render(
     <ArtifactShellHeader
-      kind="report"
       title={TITLE}
-      state={null}
-      chip={null}
       actions={<button type="button">Regenerate</button>}
       meta={<span>Scout</span>}
     />,
   );
 
 describe('ArtifactShellHeader', () => {
-  it('draws the kind glyph before the one title it shows', () => {
+  it('draws the one title it shows with nothing left of it', () => {
     renderHeader();
 
     const header = screen.getByTestId('artifact-shell-header');
-    expect(header.querySelector('svg')).not.toBeNull();
+    expect(header.querySelector('h1')?.textContent).toBe(TITLE);
+    expect(header.querySelector('svg')).toBeNull();
     expect(screen.getAllByText(TITLE)).toHaveLength(1);
   });
 
@@ -51,14 +49,7 @@ describe('ArtifactShellHeader', () => {
     });
     const { container } = render(
       <>
-        <ArtifactShellHeader
-          kind="report"
-          title={TITLE}
-          state={null}
-          chip={null}
-          actions={null}
-          meta={null}
-        />
+        <ArtifactShellHeader title={TITLE} actions={null} meta={null} />
         <ReportStudio sessionId={sessionId} artifact={artifact} headSlot={null} />
       </>,
     );

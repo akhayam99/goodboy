@@ -7,7 +7,6 @@ import { PinnedInsetContext } from '../../useHeaderReveal/pinnedInsetContext';
 import { PageColumn, type PageColumnWidth } from '../PageColumn';
 import { RevealRegion } from '../RevealRegion';
 import { ScrollFade } from '../ScrollFade';
-import { PageTrailContext } from './pageTrailContext';
 import { UnderTrailContext } from './underTrailContext';
 
 type Props = {
@@ -44,22 +43,15 @@ export const RevealPane = ({
     setHasSwapped(true);
   }
   const swapClassName = hasSwapped ? 'motion-safe:animate-fade-in' : undefined;
-  const trail = useContext(PageTrailContext);
-  const isOuterUnderTrail = useContext(UnderTrailContext);
+  const isUnderTrail = useContext(UnderTrailContext);
   const isUnderHead = useContext(UnderHeadContext);
-  const hasTrail = trail != null;
-  const isUnderTrail = isOuterUnderTrail || hasTrail;
-  const isEvenInset = hasTrail || isHeaderPinned;
-  const headerBlock = (
-    <UnderTrailContext.Provider value={isUnderTrail}>{header}</UnderTrailContext.Provider>
-  );
   const pinned =
-    !isEvenInset && lead == null ? null : (
+    !isHeaderPinned && lead == null ? null : (
       <div
         data-slot="reveal-pinned"
         className={cn(
           !isUnderHead && 'sticky-surface',
-          !isEvenInset && 'has-[[data-slot=pane-lead]:empty]:hidden',
+          !isHeaderPinned && 'has-[[data-slot=pane-lead]:empty]:hidden',
         )}
       >
         <PageColumn
@@ -67,16 +59,11 @@ export const RevealPane = ({
           className={cn(
             'flex flex-col',
             PANE_RHYTHM.head.block,
-            !isOuterUnderTrail && (isEvenInset ? PANE_RHYTHM.pinnedInset : PANE_RHYTHM.headerInset),
-            isOuterUnderTrail && isHeaderPinned && PANE_RHYTHM.pinnedUnderBand,
+            !isUnderTrail && (isHeaderPinned ? PANE_RHYTHM.pinnedInset : PANE_RHYTHM.headerInset),
+            isUnderTrail && isHeaderPinned && PANE_RHYTHM.pinnedUnderBand,
             animationClassName,
           )}
         >
-          {hasTrail ? (
-            <div data-slot="page-trail" className="flex h-6 min-w-0 items-center">
-              {trail}
-            </div>
-          ) : null}
           {lead == null ? null : (
             <div
               data-slot="pane-lead"
@@ -85,7 +72,7 @@ export const RevealPane = ({
               {lead}
             </div>
           )}
-          {isHeaderPinned ? headerBlock : null}
+          {isHeaderPinned ? header : null}
           {isHeaderPinned && banner !== null ? (
             <div className="has-[[data-slot=pane-banner]:empty]:hidden">{banner}</div>
           ) : null}
@@ -113,7 +100,7 @@ export const RevealPane = ({
               header={
                 isHeaderPinned ? null : (
                   <PageColumn width={width}>
-                    {headerBlock}
+                    {header}
                     {banner === null ? null : (
                       <div
                         className={cn(

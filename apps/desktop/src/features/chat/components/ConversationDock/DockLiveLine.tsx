@@ -18,17 +18,14 @@ export const DockLiveLine = ({ live, stop, isStopArmed }: Props) => {
   const isStopIdle = stop.phase === 'idle';
   const sentence = dockLiveSentenceOf({ live, stop });
   const actions = stop.extras ?? [];
-  if (sentence === '' && actions.length === 0 && stop.isButtonInHead === true && !isStopArmed) {
-    return null;
-  }
   return (
     <div
       data-dock-row=""
       data-dock-live=""
       data-stop-phase={stop.phase}
-      className="@container min-w-0 px-3 pb-2 text-ui"
+      className="min-w-0 px-3 pb-2 text-ui"
     >
-      <div className="flex min-h-7 flex-wrap items-center gap-tight">
+      <div className="flex min-h-7 min-w-0 items-center gap-tight">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           {sentence === '' ? null : (
             <span
@@ -58,22 +55,13 @@ export const DockLiveLine = ({ live, stop, isStopArmed }: Props) => {
           )}
           <span className="flex-1" />
           {isStopArmed ? (
-            <span
-              role="status"
-              className="shrink-0 whitespace-nowrap text-meta text-muted-foreground"
-            >
+            <span role="status" className="min-w-0 truncate text-meta text-muted-foreground">
               {NAMES.escAgainToStop}
             </span>
           ) : null}
         </div>
         {actions.length === 0 ? null : (
-          <div
-            data-dock-actions=""
-            className={cn(
-              'flex items-center gap-tight',
-              actions.length > 1 && 'order-last basis-full @lg:order-none @lg:basis-auto',
-            )}
-          >
+          <div data-dock-actions="" className="flex shrink-0 items-center gap-tight">
             {actions.map((action) => (
               <Button key={action.label} variant="quiet" size="xs" onClick={action.run}>
                 {action.label}
@@ -81,7 +69,7 @@ export const DockLiveLine = ({ live, stop, isStopArmed }: Props) => {
             ))}
           </div>
         )}
-        {stop.isButtonInHead === true ? null : <DockStopButton stop={stop} />}
+        <DockStopButton stop={stop} />
       </div>
     </div>
   );

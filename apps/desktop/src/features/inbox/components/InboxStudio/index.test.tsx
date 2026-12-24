@@ -982,13 +982,11 @@ describe('InboxStudio at scale', () => {
     expect(screen.queryByRole('list', { name: 'Task items' })).toBeNull();
     expect(detailText()).toBe('ENG-1');
 
-    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
-    expect(within(trail).getByText('ENG-1')).toBeDefined();
-    fireEvent.click(within(trail).getByRole('button', { name: 'Tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Tasks' }));
 
     expect(screen.getByRole('list', { name: 'Task items' })).toBeDefined();
     expect(detailText()).toBe('none');
-    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+    expect(document.querySelector('[data-slot="back"]')).toBeNull();
   });
 
   it('closes the full page on Esc and keeps the studio open', () => {
@@ -1000,7 +998,7 @@ describe('InboxStudio at scale', () => {
     pressKey({ code: 'Escape', key: 'Escape' });
 
     expect(screen.getByRole('list', { name: 'Task items' })).toBeDefined();
-    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+    expect(document.querySelector('[data-slot="back"]')).toBeNull();
   });
 
   it('puts a source that did not load in its group as one line with retry', () => {

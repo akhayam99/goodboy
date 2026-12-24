@@ -1,5 +1,14 @@
 import type { IconGlyph } from '@goodboy/ui/icons';
-import { CheckCheck, Copy, Link, Mail, MailOpen, Pencil, ScrollText } from '@goodboy/ui/icons';
+import {
+  CheckCheck,
+  Copy,
+  CopyPlus,
+  Link,
+  Mail,
+  MailOpen,
+  Pencil,
+  ScrollText,
+} from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../components/conceptIcons';
 import { NAMES } from './names';
 
@@ -16,6 +25,7 @@ export const VERBS = {
   copyPath: { label: 'Copy path', icon: Copy },
   copyWorktreePath: { label: 'Copy worktree path', icon: Copy },
   copyFolderPath: { label: 'Copy folder path', icon: Copy },
+  copySetupFiles: { label: 'Copy setup files', icon: CopyPlus },
   copyLink: { label: 'Copy link', icon: Link },
   editDraft: { label: 'Edit', icon: Pencil },
   markAsRead: { label: NAMES.markAsRead, icon: MailOpen },

@@ -38,7 +38,7 @@ export const PullRequestTitle = ({ title, edit, noun = 'Pull request' }: Props) 
   }
 
   if (!edit.canEdit) {
-    return <span className="min-w-0 truncate">{title}</span>;
+    return <span className="min-w-0 break-words">{title}</span>;
   }
 
   return (
@@ -53,7 +53,7 @@ export const PullRequestTitle = ({ title, edit, noun = 'Pull request' }: Props) 
           FOCUS_RING,
         )}
       >
-        <span className="min-w-0 truncate">{title}</span>
+        <span className="min-w-0 break-words">{title}</span>
       </button>
     </Tooltip>
   );

@@ -112,7 +112,7 @@ mechanics in [docs/styling.md](./docs/styling.md). The rules to keep in mind:
 - Lists and cards stay dense. Never compress the artifact the user opened, as
   [DESIGN.md](./DESIGN.md) Compaction explains.
 - A page follows the frame rules in [DESIGN.md](./DESIGN.md) → One frame for
-  every page (one head, a back button and crumbs below a tab, one left edge, one
+  every page (one head, one back button below a tab, one left edge, one
   filled button, no raw ids). The spacing and width tokens are in
   [packages/ui/DESIGN-SYSTEM.md](./packages/ui/DESIGN-SYSTEM.md#page-frame).
 

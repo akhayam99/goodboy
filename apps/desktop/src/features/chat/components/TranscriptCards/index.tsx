@@ -23,6 +23,7 @@ import { TranscriptUsage } from './TranscriptUsage';
 import { AssistantText } from './AssistantText';
 import { LeadEditCard } from '../LeadEditCard';
 import { DecisionNoteRow } from './DecisionNoteRow';
+import { ProviderMovedRow } from './ProviderMovedRow';
 import { StoppedProcessesLine } from './StoppedProcessesLine';
 import { TranscriptErrorRow } from './TranscriptErrorRow';
 import { FileEditBlock } from './FileEditBlock';
@@ -181,6 +182,8 @@ const TranscriptCardImpl = ({
           onRefresh={onRefreshAuth ?? (() => undefined)}
         />
       );
+    case 'provider_moved':
+      return <ProviderMovedRow item={item} onRefreshAuth={onRefreshAuth ?? (() => undefined)} />;
     case 'cli_too_old':
       return (
         <CliTooOldNotice

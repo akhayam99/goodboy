@@ -158,8 +158,8 @@ describe('AutoDock', () => {
       view: aView({ phase: 'waiting', spentUsd: 10, capUsd: 10 }),
     });
 
-    screen.getByText('At the $10.00 limit. Nothing new starts.');
-    const raise = screen.getByRole('button', { name: 'Raise to $20.00' });
+    screen.getByText('Paused at the $10.00 limit');
+    const raise = screen.getByRole('button', { name: 'Raise to $15.00' });
     expect(raise.getAttribute('data-variant')).toBe('primary');
     const stop = screen.getByRole('button', { name: 'Stop run' });
     expect(stop.getAttribute('data-variant')).toBe('quiet');

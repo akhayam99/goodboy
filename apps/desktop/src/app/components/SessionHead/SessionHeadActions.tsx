@@ -6,13 +6,12 @@ import { SessionRestoreButton } from './SessionRestoreButton';
 
 type Props = {
   readonly session: Session;
-  readonly isDetail: boolean;
 };
 
-export const SessionHeadActions = ({ session, isDetail }: Props) => (
+export const SessionHeadActions = ({ session }: Props) => (
   <>
     <OverviewHeaderActions session={session} />
-    <SessionHeaderActions session={session} isMenuShown={!isDetail} />
+    <SessionHeaderActions session={session} />
     <SessionRestoreButton sessionId={session.id} />
     <SessionCloseButton sessionId={session.id} />
   </>

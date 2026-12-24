@@ -1,5 +1,5 @@
-import type { AutoDelegationId, AutoTreeId } from '@goodboy/types';
-import type { Database, GuardedStatement, PlainStatement } from '../client';
+import type { AgentId, AutoDelegationId, AutoTreeId } from '@goodboy/types';
+import type { Database, GuardedStatement } from '../client';
 import { autoBudgetLeftSql } from './auto-reservations';
 import type { AutoJsonObject } from './auto-delegations';
 import { AUTO_OWNER_GUARD_SQL, autoOwnerGuardParams } from './auto-trees';
@@ -114,18 +114,44 @@ export const autoTakeRunSlotStatement = ({
   abortCode,
 });
 
-type PatchLiveRoutingParams = {
+type MoveLiveParams = {
+  readonly db: Database;
   readonly delegationId: AutoDelegationId;
   readonly generation: number;
   readonly routing: AutoJsonObject;
+  readonly childAgentId: AgentId;
+  readonly provider: string;
+  readonly model: string;
+  readonly effort: string | null;
 };
 
-export const patchLiveAutoDelegationRoutingStatement = ({
+const ABORT_NOT_LIVE = 'delegation_not_live';
+
+export const moveLiveAutoDelegation = async ({
+  db,
   delegationId,
   generation,
   routing,
-}: PatchLiveRoutingParams): PlainStatement => ({
-  sql: `UPDATE auto_delegations SET routing_json = ?
-    WHERE id = ? AND generation = ? AND state IN ('starting', 'running')`,
-  params: [JSON.stringify(routing), delegationId, generation],
-});
+  childAgentId,
+  provider,
+  model,
+  effort,
+}: MoveLiveParams): Promise<boolean> => {
+  const outcome = await db.transaction({
+    statements: [
+      {
+        sql: `UPDATE auto_delegations SET routing_json = ?
+          WHERE id = ? AND generation = ? AND state IN ('starting', 'running')`,
+        params: [JSON.stringify(routing), delegationId, generation],
+        abortWhen: 'noChanges',
+        abortCode: ABORT_NOT_LIVE,
+      },
+      {
+        sql: `UPDATE agents SET provider_override = ?, model_override = ?, effort = ?
+          WHERE id = ?`,
+        params: [provider, model, effort, childAgentId],
+      },
+    ],
+  });
+  return outcome.status === 'committed';
+};

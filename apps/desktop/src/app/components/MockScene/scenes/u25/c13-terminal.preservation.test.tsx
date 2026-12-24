@@ -71,9 +71,10 @@ describe('The Terminal panel keeps its controls reachable', () => {
     expect(screen.getByTestId('terminal-panel')).toBeDefined();
   });
 
-  it('keeps the folder picker in the head', async () => {
+  it('keeps the folder picker in the foot', async () => {
     await renderTerminal();
 
-    expect(screen.getByRole('combobox', { name: 'Terminal folder' })).toBeDefined();
+    const scope = screen.getByRole('combobox', { name: 'Terminal folder' });
+    expect(scope.closest('[data-terminal-foot]')).not.toBeNull();
   });
 });

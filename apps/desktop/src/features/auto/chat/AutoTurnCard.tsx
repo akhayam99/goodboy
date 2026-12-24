@@ -79,7 +79,9 @@ export const AutoTurnCard = ({
           meta={head.meta}
           counts={progress ?? ''}
           total={total}
-          providers={<AgentsCardProviders cards={rows.map((row) => row.card)} />}
+          providers={
+            <AgentsCardProviders sessionId={sessionId} cards={rows.map((row) => row.card)} />
+          }
           status={
             head.isWordShown ? (
               <span className={cn('shrink-0 text-meta', wordClassOf({ head }))}>{head.word}</span>

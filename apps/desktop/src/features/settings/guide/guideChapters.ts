@@ -216,7 +216,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Runs page',
-        desc: 'The latest Lead. Switch run lists the others, newest first. Each agent opens as one page with its brief and what came back.',
+        desc: 'Every run of the session, what needs you first. Each agent opens as one page with its brief and what came back.',
       },
       {
         term: 'The Lead',

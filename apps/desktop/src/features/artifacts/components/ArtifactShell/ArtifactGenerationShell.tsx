@@ -1,18 +1,15 @@
 import { useMemo } from 'react';
-import { MetaRow, SectionHeader, PaneShell } from '@goodboy/ui';
+import { SectionHeader, PaneShell } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useSessionOpenQuestions } from '../../../../store';
-import { formatDateTime } from '../../../../shared/utils/time/formatDateTime';
-import { RelativeTime } from '../../../../shared/components/RelativeTime';
-import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
 import { OpenQuestionCluster } from '../../../chat/components/ChatView/OpenQuestionCluster';
-import { modelLabel } from '../../../chat/utils/chat-constants';
 import type { ArtifactGeneration } from '../../artifactCollection';
 import { ArtifactScouts } from '../ArtifactStudio/ArtifactScouts';
 import { PageHeadFill, useIsHeadFramed } from '../../../session/pageHeadSurfaces';
 import { ArtifactFollowButton } from './ArtifactFollowButton';
 import { ArtifactShellActions } from './ArtifactShellActions';
 import { ArtifactShellHeader } from './ArtifactShellHeader';
+import { ArtifactShellMeta } from './ArtifactShellMeta';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -35,10 +32,7 @@ export const ArtifactGenerationShell = ({ sessionId, generation }: Props) => {
 
   const head = (
     <ArtifactShellHeader
-      kind={generation.kind}
       title={generation.title}
-      state={null}
-      chip={null}
       actions={
         <span className="flex min-w-0 shrink-0 items-center gap-2">
           {generation.state === 'generating' ? (
@@ -53,26 +47,7 @@ export const ArtifactGenerationShell = ({ sessionId, generation }: Props) => {
           />
         </span>
       }
-      meta={
-        <MetaRow
-          items={[
-            generation.model === null ? null : (
-              <span key="model" className="inline-flex items-center gap-1">
-                {generation.provider === null ? null : <ProviderGlyph id={generation.provider} />}
-                {modelLabel(generation.model, generation.provider)}
-              </span>
-            ),
-            generation.startedAt === null ? null : (
-              <span key="started" className="tabular-nums">
-                <RelativeTime
-                  iso={generation.startedAt}
-                  title={formatDateTime({ at: generation.startedAt, hasYear: true })}
-                />
-              </span>
-            ),
-          ]}
-        />
-      }
+      meta={<ArtifactShellMeta kind={generation.kind} state={null} at={generation.startedAt} />}
     />
   );
 

@@ -271,7 +271,7 @@ frosted row is what the reader sees there. `sticky-surface-subtle` is the light
 frost (the role at 90% over `blur(3px) saturate(1.2)`) for a header on `subtle`
 (a drawer's pinned title row included) and for a diff file header, which parks right under the pinned zone, so a long
 diff never stacks two strong frosts on every scroll frame. Under a session head
-the whole head (title row, crumbs or tabs, the page's pinned rows) is one
+the whole head (title row, tabs, the page's pinned rows) is one
 surface: `sticky-surface-head`, the opaque `background` with no blur, painted
 once by the page's `RevealRegion` overlay from the top of the head to the bottom
 of its pinned rows. The head holds controls (the run settings row, Stop, the
@@ -958,7 +958,7 @@ Outside the tooltip, `shadow-md` belongs only to a dragged card.
 `packages/ui/src/floatingSurface.ts`). `floating-edge` is `border` in dark and
 transparent in light, where the 1px ring inside `shadow-lg` draws the edge;
 `Dialog` takes the same edge. `Popover`, `ContextMenu`,
-`MenuChoicePanel`, `MenuSubmenuPanel` (a row with `children` opens its rows beside it: ArrowRight opens, ArrowLeft closes and returns focus to the row, Escape closes the whole menu), the crumb menu, the history arrow menu, the session hover
+`MenuChoicePanel`, `MenuSubmenuPanel` (a row with `children` opens its rows beside it: ArrowRight opens, ArrowLeft closes and returns focus to the row, Escape closes the whole menu), the history arrow menu, the session hover
 card, the session switcher, the update arrival card and the delete confirm
 take it as it is; a site adds layout and padding only, never a border, a fill or
 a shadow of its own. So do the find bars, the selection bars and their confirm,
@@ -1284,8 +1284,7 @@ holds the mechanics.
 | Token                                   | Value                              | What it spaces                                                   |
 | --------------------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
 | `PANE_RHYTHM.firstRow`                  | `h-10 pt-2`                        | the frame's first row: sidebar, rails and the head's title row   |
-| `PANE_RHYTHM.head.trail`                | `h-6` (24)                         | a detail head's trail: name, crumbs, New and Close icons         |
-| `PANE_RHYTHM.head.rows`                 | `gap-tight` (8)                    | the trail, the title row, then the tabs                          |
+| `PANE_RHYTHM.head.rows`                 | `gap-tight` (8)                    | the title row, then the tabs                                     |
 | `PANE_RHYTHM.head.inset`                | `py-tight` (8)                     | a session head: the same above and below, open and folded        |
 | `PANE_RHYTHM.below.title`               | `pb-section` (32)                  | a reading page head, before the body                             |
 | `PANE_RHYTHM.below.section`             | `pb-default` (16)                  | a tool page head (`rhythm="section"`), before the body           |
@@ -1296,6 +1295,12 @@ holds the mechanics.
 | `--column-max`                          | 960px                              | the page column (`PageColumn`)                                   |
 | full                                    | the pane                           | the Board, the Terminal, the Browser (`PageColumn width="full"`) |
 | `sticky-surface-head`                   | 86% over `blur(8px) saturate(1.2)` | the whole sticky head as one surface, painted once by the page   |
+
+A page below a session tab starts with `BackButton`: an arrow and "Back to" with one word, `sm`,
+quiet and flush, so the arrow sits on the left edge of the column. It takes the
+word and the action, and a `null` word draws a skeleton with the button off.
+`PageHead` draws it on its own row (`PANE_RHYTHM.headerBack`, 24px) above the title,
+so the arrow, the title and the page share one left edge.
 
 A page gets its width from `PAGE_MEASURE` in `frameGeometry.ts`, and
 `columnContract.test.ts` fails on a width or a centring a page picks itself. A
@@ -1695,7 +1700,7 @@ sign share the same period and dip, and the surface they sit on says which
 one it is. Transition keyframes (`reveal-fade`, `fade-in`, `history-arrive`,
 `nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `sheet-in`, `item-out`, `toast-in`, `toast-fade`, `toast-fade-out`, `studio-in`, `studio-out`, `studio-body-in`,
 `layer-in`, `layer-out`, `drawer-fade-out`, `drawer-overlay-in`,
-`drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`, `trail-crumb-in`, `crumb-menu-in`, `mark-pop`,
+`drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`, `mark-pop`,
 `popover-in`, `popover-out`, `fold-fade-in`, `fold-fade-out`, `wizard-fade-in`,
 `wizard-fade-out`, `wizard-step-in`, `wizard-step-out`) move content between
 states and sit outside the meanings.
@@ -1808,10 +1813,6 @@ pauses every running animation under it: no per-element observer, nothing to
 unsubscribe. Under `forced-colors: active` a pulsing dot or arc takes the
 system `Highlight` colour and the `spin-border` ring traces in `Highlight`, so
 the "who is working" sign never vanishes with the author palette.
-
-The `Trail` closes a crumb label with `grid-template-columns` from
-`1fr` to `0fr` (`--duration-base`, `--ease-enter`, 40ms cascade), the same
-trick as `Reveal` on the other axis.
 
 `Reveal` is the one height transition for disclosed content: `grid-template-rows`
 from `0fr` to `1fr`, `--duration-base` on `--ease-enter`, the pair of the `AppShell` columns,

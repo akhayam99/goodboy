@@ -291,8 +291,8 @@ and the keys are the `?scene=` values. The scenes cost nothing at runtime when
 
 README images always show the app around the feature. Two frames wrap them:
 
-- `ShellFrame` in `scenes/shellChrome.tsx` (top bar, sessions sidebar, crumb
-  bar, footer) is for anything inside a session. Fill it with `seedShellChrome`.
+- `ShellFrame` in `scenes/shellChrome.tsx` (top bar, sessions sidebar,
+  footer) is for anything inside a session. Fill it with `seedShellChrome`.
 - `StudioFrame` in `scenes/StudioFrame.tsx` (top bar and footer) is for studios
   such as Settings, Impact and Tasks. Fill it with `seedStudioChrome`.
 
@@ -306,7 +306,7 @@ the workflow and budget rule lists and the unread list with an empty list, and
 `db_execute` with no rows touched, when the scene has nothing, so Settings and
 the Branch page open there too. A bare `mockIPC` answers `undefined` and the
 real code crashes on it in a browser, never in a unit test that mocks `invoke`. The `shell`
-scene mounts the real `SessionWorkspace` (session head and crumbs, **Ask**, page rows that
+scene mounts the real `SessionWorkspace` (session head, **Ask**, page rows that
 move), and a scene that opens a session seeds its agents and plans so the
 overview never stays on its loading skeleton.
 

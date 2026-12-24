@@ -432,6 +432,7 @@ describe('sendTurn, terminal state guarantees', () => {
     expect(decodeAuthRequiredMessage(message)).toEqual({
       providerId: 'anthropic',
       identity: 'test',
+      detail: expect.stringContaining('401'),
     });
   });
 
@@ -451,6 +452,7 @@ describe('sendTurn, terminal state guarantees', () => {
     expect(decodeAuthRequiredMessage(message)).toEqual({
       providerId: 'anthropic',
       identity: 'test',
+      detail: expect.stringContaining('401'),
     });
   });
 

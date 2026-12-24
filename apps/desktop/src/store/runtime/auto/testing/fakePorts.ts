@@ -14,6 +14,7 @@ import { AUTO_SEED_ROOT, AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto
 import type {
   AgentGrant,
   AskToSignInParams,
+  NoteAgentMovedParams,
   ReportProviderFailureParams,
   ApplyLeadEditOutcome,
   ApplyLeadEditParams,
@@ -197,6 +198,7 @@ export type FakePorts = AutoPorts &
     routingRequests: Array<RoutingRequest>;
     providerFailures: Array<ReportProviderFailureParams>;
     signInAsks: Array<AskToSignInParams>;
+    agentMoves: Array<NoteAgentMovedParams>;
     setProviderAvailability: (params: SetAvailabilityParams) => void;
     setPlanApproval: (isRequired: boolean) => void;
     setAutoTurnOutcome: (outcome: TurnStartOutcome | null) => void;
@@ -273,6 +275,7 @@ export const makeFakePorts = ({
   const routingRequests: Array<RoutingRequest> = [];
   const providerFailures: Array<ReportProviderFailureParams> = [];
   const signInAsks: Array<AskToSignInParams> = [];
+  const agentMoves: Array<NoteAgentMovedParams> = [];
   const availability = new Map<string, ProviderAvailabilityState>();
   let isApprovalRequired = true;
   let forcedOutcome: TurnStartOutcome | null = null;
@@ -377,6 +380,7 @@ export const makeFakePorts = ({
     routingRequests,
     providerFailures,
     signInAsks,
+    agentMoves,
     setProviderAvailability: ({ provider, state }) => {
       availability.set(provider, state);
     },
@@ -387,6 +391,9 @@ export const makeFakePorts = ({
     readProviderAvailability: ({ provider }) => availability.get(provider) ?? 'available',
     askToSignIn: (params) => {
       signInAsks.push(params);
+    },
+    noteAgentMoved: (params) => {
+      agentMoves.push(params);
     },
     setPlanApproval: (isRequired) => {
       isApprovalRequired = isRequired;

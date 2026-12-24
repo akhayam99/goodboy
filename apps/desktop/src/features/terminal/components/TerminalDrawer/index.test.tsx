@@ -143,12 +143,13 @@ const shownTerminal = (): TerminalTab | null => {
 };
 
 describe('one scope per track', () => {
-  it('names the branch and the folder in the head, and lists each mounted project in the menu', async () => {
+  it('names the branch and the folder in the foot, and lists each mounted project in the menu', async () => {
     renderDrawer({ terminalId: TAB.id });
 
     const scope = await screen.findByRole('combobox', { name: 'Terminal folder' });
     expect(screen.queryByRole('tablist', { name: 'Worktrees' })).toBeNull();
-    expect(scope.closest('[data-dock-panel-head]')).not.toBeNull();
+    expect(scope.closest('[data-dock-panel-head]')).toBeNull();
+    expect(scope.closest('[data-terminal-foot]')).not.toBeNull();
     expect(document.querySelectorAll('[data-dock-tool-row]')).toHaveLength(0);
     within(scope).getByText(session.id);
     expect(within(scope).queryByText(payments.branch)).toBeNull();
@@ -210,6 +211,14 @@ const headOf = async (): Promise<HTMLElement> =>
     }
     return found;
   });
+
+const footOf = (): HTMLElement => {
+  const found = document.querySelector<HTMLElement>('[data-terminal-foot]');
+  if (found === null) {
+    throw new Error('The terminal draws no foot.');
+  }
+  return found;
+};
 
 describe('the head of a docked terminal', () => {
   it('moves the dock and maximizes from More, with no key of its own in the row', async () => {
@@ -282,18 +291,54 @@ describe('the head of a docked terminal', () => {
     expect(host.onRestore).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the size of the strip on the tabs: the scope names the last segment and the full name stays in its tooltip', async () => {
+  it('keeps the folder out of the head: the foot names the last segment and the full name stays in its tooltip', async () => {
     renderDocked({ host: hostOf() });
 
     const head = await headOf();
-    const scope = within(head).getByRole('combobox', { name: 'Terminal folder' });
+    expect(within(head).queryByRole('combobox', { name: 'Terminal folder' })).toBeNull();
+    within(head).getByRole('tab', { name: /payments-api/ });
+    within(head).getByRole('button', { name: 'New terminal' });
+    const scope = within(footOf()).getByRole('combobox', { name: 'Terminal folder' });
     fireEvent.focusIn(scope);
     const tip = await screen.findByRole('tooltip', {}, { timeout: 3000 });
     expect(tip.textContent).toContain(`${payments.branch}`);
     expect(tip.textContent).toContain('payments-api');
     expect(scope.getAttribute('aria-describedby')).toBe(tip.id);
-    within(head).getByRole('tab', { name: /payments-api/ });
-    within(head).getByRole('button', { name: 'New terminal' });
+  });
+});
+
+describe('the foot of a terminal', () => {
+  it('holds the folder at the left and Run at the right in one row', async () => {
+    renderDocked({ host: hostOf() });
+    const run = await screen.findByRole('button', { name: 'Run a script' });
+
+    const foot = footOf();
+    const scope = within(foot).getByRole('combobox', { name: 'Terminal folder' });
+    expect(foot.contains(run)).toBe(true);
+    expect(scope.compareDocumentPosition(run) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(screen.getAllByRole('combobox', { name: 'Terminal folder' })).toHaveLength(1);
+  });
+
+  it('stays when Run has nothing to run', async () => {
+    const owner = workspaceTerminalOwner({ workspaceId: harborline.id });
+    const notes: TerminalTab = {
+      id: brandedId<TerminalTabId>({ value: 'workspace::t1' }),
+      owner,
+      title: 'shell',
+      cwd: '/tmp/harborline-notes',
+      status: 'running',
+      createdAt: 0,
+    };
+    store.setState({ terminalTabs: { [terminalOwnerKey({ owner })]: [notes] } });
+    render(
+      <ToastProvider>
+        <TerminalDrawer sessionId={null} terminalId={notes.id} onClose={onClose} />
+      </ToastProvider>,
+    );
+
+    const scope = await screen.findByRole('combobox', { name: 'Terminal folder' });
+    expect(screen.queryByRole('button', { name: 'Run a script' })).toBeNull();
+    expect(scope.closest('[data-terminal-foot]')).not.toBeNull();
   });
 });
 

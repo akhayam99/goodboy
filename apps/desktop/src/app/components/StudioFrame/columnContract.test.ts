@@ -57,7 +57,7 @@ type Root = {
 };
 
 const SHELL = /<PaneShell\b/;
-const CRUMB = /PageCrumb|SessionCrumbs/;
+const CRUMB = /PageCrumb|BackButton/;
 
 const LENS_ROOTS: Readonly<Record<string, Root>> = {
   SessionOverviewPane: {
@@ -425,7 +425,6 @@ describe('content column contract', () => {
           name !== 'PlaceSkeleton' &&
           name !== 'UnderTrailContext' &&
           name !== 'PaneBannerContext' &&
-          name !== 'PageTrailContext' &&
           name !== 'PaneActionsContext' &&
           name !== 'Head' &&
           name !== 'SessionHeadFrame' &&
@@ -437,12 +436,12 @@ describe('content column contract', () => {
     expect(unknown).toEqual([]);
   });
 
-  it('renders every lens root through PaneShell, and no root draws a crumb of its own', () => {
+  it('renders every lens root through PaneShell, and no root draws a back button of its own', () => {
     const drifted = Object.entries(LENS_ROOTS).flatMap(([name, root]) =>
       root.files.flatMap((file) => {
         const source = read(file);
         if (CRUMB.test(source)) {
-          return [`${name}: ${file} draws a crumb`];
+          return [`${name}: ${file} draws a way back`];
         }
         if (root.kind === 'bare' || root.kind === 'banner') {
           return [];

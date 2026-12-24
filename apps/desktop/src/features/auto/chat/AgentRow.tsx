@@ -100,6 +100,7 @@ export const AgentRow = ({
       surface={({ content }) => (
         <div
           data-agents-row={delegation.id}
+          data-agent-card={card.childAgentId}
           data-state={state}
           data-linked={linkedId === delegation.id}
           onMouseEnter={() => link({ id: delegation.id })}
@@ -134,7 +135,7 @@ export const AgentRow = ({
             {addressLabelOf({ noun: card.roleLabel, number })}
           </span>
           <AgentsCardModel
-            agentId={card.childAgentId}
+            sessionId={sessionId}
             card={card}
             className="min-w-0 flex-1 truncate text-meta text-faint-foreground"
           />

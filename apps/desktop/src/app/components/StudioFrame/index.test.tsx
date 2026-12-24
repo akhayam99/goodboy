@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 
 import { lazy } from 'react';
-import { Workflow } from '@goodboy/ui/icons';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { PAGE_MEASURE, PaneShell } from '@goodboy/ui';
@@ -9,7 +8,7 @@ import type { StudioKind } from '../../../store';
 import { STUDIO_META } from './studioMeta';
 import { StudioShell } from '../../../shared/components/StudioShell';
 import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetail';
-import { StudioTrail } from '../../../shared/components/StudioShell/StudioTrail';
+import { useStudioBack } from '../../../shared/hooks/useStudioBack';
 import { StudioFrame } from './index';
 
 afterEach(() => {
@@ -213,23 +212,21 @@ describe('StudioFrame', () => {
     expect(screen.queryByRole('button', { name: /^Close/ })).toBeNull();
   });
 
-  it('lets a studio body carry its own trail into the band, in place of the root', () => {
+  it('gives a page below a studio one back button and no band', () => {
     const onBack = vi.fn();
-    render(
+    const { container } = render(
       <StudioFrame kind="impact" onClose={() => undefined}>
-        <StudioTrail
-          segments={[
-            { id: 'impact', label: 'Impact', icon: Workflow, onSelect: onBack },
-            { id: 'workflow', label: 'Ship a fix', icon: Workflow },
-          ]}
-        />
+        <PaneShell title="Ship a fix" back={{ word: 'Workflows', onBack }}>
+          <p>body</p>
+        </PaneShell>
       </StudioFrame>,
     );
 
-    const band = screen.getByRole('banner', { name: 'Impact' });
-    expect(within(band).getAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);
-    expect(within(band).getByText('Ship a fix').getAttribute('aria-current')).toBe('page');
-    fireEvent.click(within(band).getByRole('button', { name: 'Impact' }));
+    expect(container.querySelector('[data-studio-band]')).toBeNull();
+    const backs = container.querySelectorAll('[data-slot="back"]');
+    expect(backs).toHaveLength(1);
+    expect(backs[0]?.textContent).toBe('Back to Workflows');
+    backs.forEach((back) => fireEvent.click(back));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
@@ -287,6 +284,30 @@ describe('StudioFrame', () => {
     });
 
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('goes where the back button says on Escape, and stays open', () => {
+    vi.useFakeTimers();
+    const onClose = vi.fn();
+    const onBack = vi.fn();
+    const SubPage = () => (
+      <PaneShell title="Claude" back={useStudioBack({ word: 'Spend', onBack })}>
+        <p>body</p>
+      </PaneShell>
+    );
+    render(
+      <StudioFrame kind="impact" onClose={onClose}>
+        <SubPage />
+      </StudioFrame>,
+    );
+
+    pressEscape();
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+
+    expect(onBack).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('leaves Escape to the body while the body holds it', () => {

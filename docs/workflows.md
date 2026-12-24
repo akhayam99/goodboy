@@ -60,7 +60,7 @@ Steps start on the same candidates as the Lead's helpers, always by order
   step editor, saved steps, run titles and when a run starts.
 - [rules.md](workflows/rules.md): the Every run tab, limits, guidance and
   provider priority.
-- [runs-list.md](workflows/runs-list.md): the Runs tab, the run switcher, its grouping, routed
+- [runs-list.md](workflows/runs-list.md): the Runs tab, its grouping, routed
   starts and switching a held run.
 
 - [code-map.md](workflows/code-map.md): the files, the tables, and why Resolve

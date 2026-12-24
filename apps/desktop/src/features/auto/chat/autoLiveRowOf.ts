@@ -1,10 +1,11 @@
-import { brandId, type Agent, type IsoDateTime, type TurnState } from '@goodboy/types';
+import type { Agent, IsoDateTime, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { lastToolOf } from '../../chat/utils/lastToolOf';
 import { livePhraseOf } from '../../chat/utils/livePhraseOf';
 import type { TranscriptItem } from '../../chat/utils/transcript-items';
 import { autoTreeLive } from '../../live-state/adapters/autoTreeLive';
 import type { TailState } from '../../live-state/tailFacts';
+import { leadClockStartOf } from './leadClockStartOf';
 import { waitingTextOf } from './waitingTextOf';
 
 type Params = {
@@ -45,12 +46,12 @@ export const autoLiveRowOf = ({
     return {
       state: 'working',
       phrase: livePhraseOf({ lastItem, project }),
-      startedAt: rootTurn.startedAt,
+      startedAt: leadClockStartOf({ view, rootTurn }),
     };
   }
   return {
     state: facts.state,
     phrase: waitingTextOf({ view }) ?? facts.phrase,
-    startedAt: brandId<IsoDateTime>({ value: new Date(view.tree.updatedAt).toISOString() }),
+    startedAt: leadClockStartOf({ view, rootTurn }),
   };
 };

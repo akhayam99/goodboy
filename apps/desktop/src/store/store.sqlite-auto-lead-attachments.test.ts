@@ -170,6 +170,7 @@ const deliver = async ({
     cancelTurnConfirmed: (params) => useAppStore.getState().cancelTurnConfirmed(params),
     loadSessionMounts,
     refreshAgents: async () => undefined,
+    noteAgentMoved: vi.fn(),
     refreshSessionArtifacts: async () => undefined,
     lookupDeliveryRun: async () => ({ runId: 'run-lead', isLive: true }),
     worktreeSnapshot: async () => ({ head: 'abc123', entries: [], isPartial: false }),

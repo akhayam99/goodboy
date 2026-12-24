@@ -90,7 +90,10 @@ describe('Branch page header', () => {
 
     const header = document.querySelector<HTMLElement>('[data-page-header]');
     expect(header?.querySelectorAll('[data-slot="pane-title-row"]')).toHaveLength(1);
-    expect(header?.querySelectorAll('[data-pr-header-line]')).toHaveLength(1);
+    expect(header?.querySelector('[data-slot="pane-meta"]')?.textContent).toMatch(
+      /^#\d+ · \S+ · into main$/,
+    );
+    expect(header?.querySelector('[data-slot="pane-meta"] button')).toBeNull();
     expect(header?.querySelectorAll('[role="tablist"]')).toHaveLength(1);
     expect(header?.querySelector('[role="tablist"]')?.getAttribute('data-slot')).toBe('page-tabs');
     expect(header?.querySelectorAll('[data-slot="pane-meta"]')).toHaveLength(1);
@@ -98,17 +101,14 @@ describe('Branch page header', () => {
     expect(header?.querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('says Conversation on the first tab and names the state in the title row', async () => {
+  it('says Conversation on the first tab and names the state in the quiet line', async () => {
     seedQuietRequest({ patch: { state: 'open', isDraft: false }, viewer: 'harborline-dev' });
 
     await openPage();
 
     const tabs = document.querySelectorAll('[role="tablist"] [role="tab"]');
     expect(tabs[0]?.textContent).toContain('Conversation');
-    expect(
-      document.querySelector('[data-slot="pane-title-row"] [data-slot="branch-state"]')
-        ?.textContent,
-    ).toBe('Open');
+    expect(document.querySelector('[data-slot="pane-meta"]')?.textContent).toContain(' · Open · ');
   });
 });
 

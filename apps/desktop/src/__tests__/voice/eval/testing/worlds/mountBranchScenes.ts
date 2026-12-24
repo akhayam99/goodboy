@@ -184,6 +184,7 @@ export const MOUNT_BRANCH_SCENES: Readonly<Record<string, Scene>> = {
   'mount.openInEditor': usual,
   'mount.openInTerminalApp': usual,
   'mount.browseFiles': usual,
+  'mount.copySetupFiles': usual,
   'mount.close': usual,
   'mount.closeKeepFolder': usual,
   'mount.rewriteHistory': usual,

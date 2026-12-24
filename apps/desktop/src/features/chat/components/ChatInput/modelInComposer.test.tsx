@@ -63,7 +63,7 @@ describe('the model of an agent page', () => {
   );
 
   it(
-    'of a Lead sits at the right of its footer, after the initiative, with no limit chip beside it',
+    'of a Lead sits at the right of its footer, after the initiative and the spend',
     async () => {
       render(
         <ToastProvider>
@@ -79,7 +79,9 @@ describe('the model of an agent page', () => {
       const picker = screen.getByRole('button', { name: /^Model routing:/ });
       const initiative = within(composer).getByRole('button', { name: /^Initiative level/ });
       expect(initiative.compareDocumentPosition(picker)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-      expect(within(composer).queryByRole('button', { name: /^Limit: / })).toBeNull();
+      const spend = within(composer).getByRole('button', { name: /^Spent / });
+      expect(initiative.compareDocumentPosition(spend)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(spend.compareDocumentPosition(picker)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     },
     TEST_TIMEOUT_MS,
   );

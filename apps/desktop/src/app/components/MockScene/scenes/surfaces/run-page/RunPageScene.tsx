@@ -32,6 +32,7 @@ type Props = {
   readonly runView?: { readonly openKey: string | null };
   readonly openQuestions?: ReadonlyArray<OpenQuestion>;
   readonly turnSpans?: ReadonlyArray<MeasuredTurnSpan>;
+  readonly paneWidth?: number;
 };
 
 const NO_SPANS: ReadonlyArray<MeasuredTurnSpan> = [];
@@ -49,6 +50,7 @@ export const RunPageScene = ({
   runView,
   openQuestions = NO_QUESTIONS,
   turnSpans = NO_SPANS,
+  paneWidth,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
@@ -116,6 +118,7 @@ export const RunPageScene = ({
   return (
     <ShellFrame
       session={AUTO_SESSION}
+      {...(paneWidth !== undefined && { paneWidth })}
       main={
         <div className="relative h-full w-full">
           <SessionWorkspace session={AUTO_SESSION} />

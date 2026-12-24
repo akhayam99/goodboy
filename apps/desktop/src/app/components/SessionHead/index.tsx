@@ -1,8 +1,8 @@
 import { PageColumn, PANE_RHYTHM, PaneTitleRow, cn } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { useAppStore } from '../../../store';
-import { captureLocation } from '../../../store/slices/navigation/captureLocation';
 import { isTabView } from '../../../store/slices/navigation/isTabView';
+import { sessionLocationOf } from '../../../store/slices/navigation/sessionLocationOf';
 import { ObjectMenuArea } from '../../../features/actions/ObjectMenuArea';
 import { OverviewTitle } from '../../../features/session/components/SessionOverviewPane/OverviewTitle';
 import { SessionPageTabs } from '../SessionPageTabs';
@@ -16,12 +16,8 @@ type Props = {
 export const SessionHead = ({ session }: Props) => {
   const sessionId = session.id;
   const detail = useAppStore((state) => {
-    const { place } = captureLocation({ state });
-    if (
-      place.at !== 'session' ||
-      place.sessionId !== sessionId ||
-      isTabView({ view: place.view })
-    ) {
+    const { place } = sessionLocationOf({ state, sessionId });
+    if (place.at !== 'session' || isTabView({ view: place.view })) {
       return 'none';
     }
     return place.view.agentId !== null && place.view.target === null ? 'conversation' : 'page';
@@ -40,7 +36,7 @@ export const SessionHead = ({ session }: Props) => {
           <PaneTitleRow
             title={<OverviewTitle session={session} />}
             isHeading
-            actions={<SessionHeadActions session={session} isDetail={false} />}
+            actions={<SessionHeadActions session={session} />}
           />
         </ObjectMenuArea>
         <div className="flex min-w-0 items-center gap-default">

@@ -34,7 +34,6 @@ export {
 } from './slices/sessionFilters/selectors';
 export {
   useCurrentSession,
-  useExecutedAgentRouting,
   useIsSessionCollectionLoaded,
   useSessionById,
   useSessionCost,

@@ -58,6 +58,7 @@ export const GitlabIssueDetail = ({ issue, workspaceId, projectId, frame = null 
           provider="gitlab"
           identifier={issueIdentifier(issue)}
           title={issue.title}
+          stateWord={stateWord({ value: issue.state })}
           state={<StateBadge>{stateWord({ value: issue.state })}</StateBadge>}
           facts={
             <RecordProperties

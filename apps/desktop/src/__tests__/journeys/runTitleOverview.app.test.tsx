@@ -118,18 +118,8 @@ const selectedTab = (): string | null => {
   return selected === undefined ? null : (selected.textContent ?? '').replace(/\d+$/, '');
 };
 
-const leadTitle = (): HTMLElement => {
-  const title = document.querySelector<HTMLElement>(
-    '[data-session-head] [data-testid="overview-title"]',
-  );
-  if (title === null) {
-    throw new Error('the run head has no session title');
-  }
-  return title;
-};
-
 describe('journey: from a run back to the Overview', () => {
-  it('opens the Overview from the session title of a Lead opened from Runs, and Back returns to that run', async () => {
+  it('goes back to the Runs tab from a Lead opened there, and Forward returns to that run', async () => {
     const { sessionId } = await boot({ seed: 'pr' });
     seedLeads({ sessionId });
     act(() => {
@@ -154,34 +144,32 @@ describe('journey: from a run back to the Overview', () => {
     const runAgentId = run.at === 'session' ? run.view.agentId : null;
     expect(runAgentId).not.toBeNull();
 
-    await waitFor(leadTitle, WAIT);
-    await user.click(leadTitle());
+    await user.click(await screen.findByRole('button', { name: 'Back to Runs' }, WAIT));
     await settle();
 
-    expect(placeNow()).toEqual(sessionPlace({ sessionId }));
-    expect(selectedTab()).toBe('Overview');
+    expect(placeNow()).toEqual(sessionPlace({ sessionId, lens: 'workflows' }));
+    expect(selectedTab()).toBe('Runs');
     expect(document.querySelector('[data-lead-page]')).toBeNull();
 
-    act(() => useAppStore.getState().back());
+    act(() => useAppStore.getState().forward());
     await settle();
 
     expect(placeNow()).toEqual(run);
     expect(document.querySelector(`[data-lead-page="${String(runAgentId)}"]`)).not.toBeNull();
   });
 
-  it('opens the Overview from the session title of a branch page, never a rename, and Back returns to the branch', async () => {
+  it('goes back from a branch page to the tab it was opened from, and Forward returns to the branch', async () => {
     const { sessionId } = await boot({ seed: 'pr' });
     await openBranchFiles();
     const branch = placeNow();
     expect(branch.at === 'session' ? branch.view.target?.kind : null).toBe('branch');
 
-    await click(await screen.findByTestId('overview-title'));
+    await click(await screen.findByRole('button', { name: 'Back to Context' }));
 
-    expect(screen.queryByRole('textbox', { name: 'Session title' })).toBeNull();
-    expect(placeNow()).toEqual(sessionPlace({ sessionId }));
-    expect(selectedTab()).toBe('Overview');
+    expect(placeNow()).toEqual(sessionPlace({ sessionId, lens: 'context' }));
+    expect(selectedTab()).toBe('Context');
 
-    act(() => useAppStore.getState().back());
+    act(() => useAppStore.getState().forward());
     await settle();
 
     expect(placeNow()).toEqual(branch);

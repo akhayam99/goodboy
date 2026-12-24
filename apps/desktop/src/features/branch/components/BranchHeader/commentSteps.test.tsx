@@ -165,15 +165,10 @@ const Harness = ({ comments, review = NO_REVIEW, status = null }: HarnessProps) 
   });
   return (
     <BranchHeader
-      sessionId={SESSION_ID}
-      pr={PR}
-      fallbackTitle={MOUNT.branch}
+      title={MOUNT.branch}
       controls={controls}
       isPushBusy={false}
       isPrimaryYielding={false}
-      tab="files"
-      canEditTitle={false}
-      onMutated={vi.fn()}
     />
   );
 };

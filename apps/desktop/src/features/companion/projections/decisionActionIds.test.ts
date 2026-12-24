@@ -55,7 +55,16 @@ const scopeOf = (): WorkspaceScope =>
       pullRequestFacts: {},
       spendUsd: {},
       telemetry: {
-        [SESSION]: [{ runId: 'p1', model: 'opus-5', estimatedCostUsd: 0.04, recordedAt: AT }],
+        [SESSION]: [
+          {
+            kind: 'turn',
+            provider: 'anthropic',
+            runId: 'p1',
+            model: 'opus-5',
+            estimatedCostUsd: 0.04,
+            recordedAt: AT,
+          },
+        ],
       },
       budgets: { [SESSION]: { softCapUsd: 10, onExceed: 'pause' } },
       slackDrafts: { [SESSION]: [{ ...DRAFT, status: 'pending' }] },

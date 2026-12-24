@@ -273,12 +273,10 @@ const aNote = (): DiffComment => ({
 const NARROW_PAGE_PX = 624;
 
 describe('Branch page header and sections', () => {
-  it('names the pull request and lists Conversation, Changes, Review, Checks, Commits and Runs in the rail', async () => {
+  it('names the branch and lists Conversation, Changes, Review, Checks, Commits and Runs in the rail', async () => {
     await mount();
 
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-      useAppStore.getState().sessionGithub[SESSION.id]?.pr?.title,
-    );
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(MOUNT.branch);
     expect(sectionNames()).toEqual([
       'Conversation',
       'Changes',
@@ -396,11 +394,10 @@ describe('Branch page sections by state', () => {
     await visit(/^Conversation/);
 
     expect(document.querySelectorAll('[data-branch-primary]')).toHaveLength(0);
-    const states = document.querySelectorAll('[data-slot="branch-state"]');
-    expect(states).toHaveLength(1);
-    expect(states[0]?.closest('[data-slot="pane-title-row"]')).not.toBeNull();
-    expect(states[0]?.textContent).toBe('Merged');
-    expect(states[0]?.getAttribute('data-tone')).toBe('merged');
+    expect(document.querySelector('[data-slot="branch-state"]')).toBeNull();
+    expect(document.querySelector('[data-slot="pane-meta"]')?.textContent).toContain(
+      ' · Merged · ',
+    );
     expect(document.querySelector('[data-merge-box] [data-verdict]')?.textContent).toContain(
       'Merged',
     );

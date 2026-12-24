@@ -8,9 +8,11 @@ import { onIdle } from '../../../shared/utils/onIdle';
 import { PlaceSkeleton } from '../../../shared/components/PlaceSkeleton';
 import { selectIsBoardShown } from '../../../shared/navigation/selectIsBoardShown';
 import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown';
-import { WorkspaceBoard } from '../../../features/workspace/components/StageBoard/WorkspaceBoard';
+import { openDestination } from '../../../shared/navigation/openDestination';
 import { selectStageSessionIds } from '../../../shared/navigation/selectStageSessionIds';
 import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
+import { PanelBoundary } from '../PanelBoundary';
+import { LazyWorkspaceBoard } from './LazyWorkspaceBoard';
 import { StageSurfaces } from './stage/StageSurfaces';
 import { StageNotice } from './stage/StageNotice';
 import { useStageDropTarget } from '../../hooks/useStageDropTarget';
@@ -20,6 +22,8 @@ import { useStageMaximizeReset } from '../../hooks/useStageMaximizeReset';
 const loadDraftPane = () => import('../../../features/session/components/SessionDraftPane');
 const loadWorkSurface = () => import('../KeepAliveWorkSurface');
 const loadHomePage = () => import('../../../features/home/HomePage');
+
+const openHome = () => openDestination({ id: 'home' });
 
 const HomePage = lazyNamed({
   load: loadHomePage,
@@ -106,7 +110,14 @@ export const MainRegion = ({
     isBoardShown,
   });
   const layers: ReadonlyArray<PaneLayer> = [
-    { key: 'board', content: <WorkspaceBoard workspaceId={workspaceId} /> },
+    {
+      key: 'board',
+      content: (
+        <PanelBoundary leaveLabel="Open home" onLeave={openHome}>
+          <LazyWorkspaceBoard workspaceId={workspaceId} />
+        </PanelBoundary>
+      ),
+    },
     { key: 'empty', content: null },
     ...(frameSession === null
       ? []

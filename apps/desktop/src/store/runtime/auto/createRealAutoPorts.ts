@@ -87,6 +87,7 @@ export type RealAutoPortsDeps = Readonly<{
     readonly sessionId: SessionId;
   }) => Promise<ReadonlyArray<SessionMountView>>;
   refreshAgents: (params: RefreshAgentsParams) => Promise<void>;
+  noteAgentMoved: AutoPorts['noteAgentMoved'];
   refreshSessionArtifacts: AutoPorts['refreshSessionArtifacts'];
   lookupDeliveryRun: (params: LookupDeliveryRunParams) => Promise<DeliveryRun | null>;
   worktreeSnapshot: (params: ReadMountSnapshotParams) => Promise<WorktreeSnapshot>;
@@ -206,6 +207,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     },
     readProviderAvailability: ({ provider }) =>
       deps.getState().providerAvailability[provider]?.state ?? 'unknown',
+    noteAgentMoved: deps.noteAgentMoved,
     askToSignIn: ({ sessionId, provider, title, body }) => {
       void deps.getState().emitNotification({
         kind: 'error',

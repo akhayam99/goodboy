@@ -3,7 +3,9 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { autoDotOf } from '../../../auto/autoDotOf';
 import { autoTreeWordOf } from '../../../auto/autoTreeWordOf';
+import { leadClockStartOf } from '../../../auto/chat/leadClockStartOf';
 import { useEndedRunIds } from '../../../../shared/hooks/useEndedRunIds';
+import { HeadClock } from '../AgentDetailPane/HeadClock';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -21,9 +23,16 @@ export const LeadHeaderWord = ({ sessionId, rootAgentId }: Props) => {
   }
   const tree = autoTreeWordOf({ view, rootTurn, isEnded: endedAgentIds.has(rootAgentId) });
   return (
-    <span data-lead-state={tree.lead.stop} className="flex shrink-0 items-center gap-2">
-      <StateDot state={autoDotOf({ state: tree.state })} label={tree.word} isLive={tree.isLive} />
-      <span className="text-meta text-muted-foreground">{tree.word}</span>
-    </span>
+    <>
+      <span
+        data-head-state=""
+        data-lead-state={tree.lead.stop}
+        className="flex shrink-0 items-center gap-tight"
+      >
+        <StateDot state={autoDotOf({ state: tree.state })} label={tree.word} isLive={tree.isLive} />
+        <span className="text-meta text-muted-foreground">{tree.word}</span>
+      </span>
+      {tree.isLive ? <HeadClock startedAt={leadClockStartOf({ view, rootTurn })} /> : null}
+    </>
   );
 };

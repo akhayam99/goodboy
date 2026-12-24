@@ -219,28 +219,13 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
           handoff,
         })),
   });
-  const chip =
-    subject.kind === 'wireframe' ? (
-      <WireframeDivergenceChip artifact={subject.artifact} creatorName={creator?.name ?? null} />
-    ) : null;
-
   const alert = error ?? planRun.error;
 
   const head = (
     <ArtifactShellHeader
-      kind={artifact.kind}
       title={artifact.title}
-      state={state}
-      chip={chip}
       actions={actionsNode()}
-      meta={
-        <ArtifactShellMeta
-          artifact={artifact}
-          plan={plan}
-          agents={agents}
-          onOpenAgent={(agent) => navigate({ to: agentPlace({ sessionId, agentId: agent.id }) })}
-        />
-      }
+      meta={<ArtifactShellMeta kind={artifact.kind} state={state} at={artifact.createdAt} />}
     />
   );
 
@@ -291,6 +276,14 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
         ) : null}
         {draft === null && subject.kind === 'report' ? (
           <ReportStudio sessionId={sessionId} artifact={subject.artifact} headSlot={headSlot} />
+        ) : null}
+        {subject.kind === 'wireframe' ? (
+          <span className="flex min-w-0 empty:hidden">
+            <WireframeDivergenceChip
+              artifact={subject.artifact}
+              creatorName={creator?.name ?? null}
+            />
+          </span>
         ) : null}
         {subject.kind === 'wireframe' ? (
           <WireframeViewer

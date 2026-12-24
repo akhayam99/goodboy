@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cn } from '../../cn';
 import { PANE_RHYTHM } from '../../paneRhythm';
 
-type Props = {
+export type PaneTitleRowProps = {
   readonly title?: ReactNode;
   readonly badge?: ReactNode;
   readonly meta?: ReactNode;
@@ -53,7 +53,7 @@ export const PaneTitleRow = ({
   titleTestId,
   isHeading = true,
   isWrapping = false,
-}: Props) => (
+}: PaneTitleRowProps) => (
   <div data-slot="pane-title-block" className="flex min-w-0 flex-col">
     <div
       data-slot="pane-title-row"

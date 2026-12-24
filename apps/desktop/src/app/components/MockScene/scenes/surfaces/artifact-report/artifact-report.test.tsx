@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { HEAD_INSET_VAR } from '@goodboy/ui';
 import {
   installFakeResizeObserver,
@@ -75,7 +75,7 @@ describe('u37 artifact report scrolled', () => {
   });
 
   it.each(Object.keys(U37_ARTIFACT_REPORT_SCENES))(
-    'scrolls %s under one session head that holds the crumbs and the artifact head, inset by its height',
+    'scrolls %s under one session head that holds the back button and the artifact head, inset by its height',
     async (id) => {
       const Scene = MOCK_SCENES[id];
       if (Scene === undefined) {
@@ -83,11 +83,10 @@ describe('u37 artifact report scrolled', () => {
       }
       render(<Scene />);
 
-      const crumbs = await screen.findByRole('navigation', { name: 'Breadcrumb' }, SCENE_WAIT);
-      within(crumbs).getByRole('button', { name: 'Artifacts' });
+      const back = await screen.findByRole('button', { name: /^Back to / }, SCENE_WAIT);
       const header = await screen.findByTestId('artifact-shell-header', {}, SCENE_WAIT);
       const head = closest({ node: header, selector: '[data-session-head]' });
-      expect(head.contains(crumbs)).toBe(true);
+      expect(head.contains(back)).toBe(true);
       const band = closest({ node: head, selector: '[data-session-head-band]' });
 
       await waitFor(() => expect(reportScroller()?.scrollTop).toBe(SCROLL_PX), SCENE_WAIT);

@@ -36,7 +36,7 @@ describe('stepLinesOf', () => {
     const lines = stepLinesOf({ guide: { ...GUIDE, check: 'held' }, delegations: [] });
 
     expect(statesOf(lines)).toEqual(['attention', 'queued', 'queued', 'queued']);
-    expect(lines[0]?.note).toBe('Stopped at the first check');
+    expect(lines[0]?.reason).toBe('Stopped at the first check');
   });
 
   it('shows a skipped step with its reason and keeps it in place', () => {
@@ -53,7 +53,7 @@ describe('stepLinesOf', () => {
     expect(lines.map((line) => line.name)).toEqual(GUIDE.steps.map((step) => step.name));
     expect(lines[0]).toMatchObject({
       state: 'skipped',
-      note: 'Skipped: findings carried over',
+      reason: 'Skipped: findings carried over',
     });
   });
 
@@ -74,10 +74,9 @@ describe('stepLinesOf', () => {
       ordinal: '+',
       name: 'Add a rounding mode flag',
       state: 'added',
-      change: 'added',
-      reason: 'Both modes are needed.',
+      reason: 'Added: Both modes are needed.',
     });
-    expect(lines[3]).toMatchObject({ change: 'moved', reason: 'Review before the build.' });
+    expect(lines[3]).toMatchObject({ reason: 'Moved: Review before the build.' });
   });
 
   it('pairs a repeated role with its own delegation in order', () => {

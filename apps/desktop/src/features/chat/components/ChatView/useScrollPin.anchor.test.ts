@@ -262,12 +262,12 @@ const turnScroller = ({ box }: BoxParams) => {
   tail.style.height = `${TAIL_FLOOR}px`;
   el.appendChild(tail);
   const scrollHeight = () => box.turnTop + box.turnHeight + tailPx({ tail });
-  Object.defineProperty(el, 'scrollHeight', { get: scrollHeight });
+  Object.defineProperty(el, 'scrollHeight', { configurable: true, get: scrollHeight });
   Object.defineProperty(el, 'clientHeight', { get: () => box.clientHeight });
   Object.defineProperty(el, 'scrollTop', {
     get: () => box.scrollTop,
     set: (value: number) => {
-      box.scrollTop = Math.max(0, Math.min(value, scrollHeight() - box.clientHeight));
+      box.scrollTop = Math.max(0, Math.min(value, el.scrollHeight - box.clientHeight));
     },
   });
   el.getBoundingClientRect = () => rect({ top: 0, bottom: box.clientHeight });
@@ -452,6 +452,33 @@ describe('useScrollPin send anchor', () => {
     act(() => rerender({ key: 'd', anchorKey: '2026-03-04T09:03:00.000Z' }));
 
     expect(box.scrollTop).toBe(1400 - ANCHOR_TOP);
+  });
+
+  it('keeps the sent message in place when an agent reports back below it', () => {
+    const box = { turnTop: 900, turnHeight: 160, scrollTop: 700, clientHeight: 500 };
+    const { rerender, el, tail } = openTurn({ box });
+    sendOn({ rerender });
+    expect(box.scrollTop).toBe(860);
+
+    const report = { top: 1092, height: 60 };
+    const reportTurn = document.createElement('div');
+    reportTurn.dataset['turn'] = '';
+    reportTurn.getBoundingClientRect = () =>
+      rect({ top: report.top - box.scrollTop, bottom: report.top + report.height - box.scrollTop });
+    el.querySelector('[data-scroll-content]')?.appendChild(reportTurn);
+    Object.defineProperty(el, 'scrollHeight', {
+      get: () => report.top + report.height + tailPx({ tail }),
+    });
+    act(() => growth());
+
+    expect(box.scrollTop).toBe(860);
+    expect(el.scrollHeight - el.clientHeight).toBe(860);
+
+    report.height = 900;
+    act(() => growth());
+
+    expect(box.scrollTop).toBe(860);
+    expect(tailPx({ tail })).toBe(TAIL_FLOOR);
   });
 
   it('waits for the transcript to be ready before it remembers a message', () => {

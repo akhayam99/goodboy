@@ -29,6 +29,7 @@ import {
 import { headerLineFailures } from './validateScenesHeaderLine.mjs';
 import { toolSignalFailures } from './validateScenesToolSignal.mjs';
 import { listGridFitFailures } from './validateScenesListGridFit.mjs';
+import { terminalFootFailures } from './validateScenesTerminalFoot.mjs';
 import { modelsGridFailures } from './validateScenesModelsGrid.mjs';
 import { questionCardFailures } from './validateScenesQuestionCard.mjs';
 import { rowAlignFailures, rowAlignProbe } from './validateScenesRowAlign.mjs';
@@ -670,13 +671,11 @@ const rect = ({ left, top, right, bottom }) => ({ left, top, right, bottom });
 const framed = (overrides = {}) => ({
   hasSheet: true,
   sheet: rect({ left: 300, top: 0, right: 1440, bottom: 900 }),
-  crumb: rect({ left: 340, top: 8, right: 440, bottom: 32 }),
-  title: rect({ left: 340, top: 40, right: 500, bottom: 72 }),
+  head: rect({ left: 340, top: 40, right: 1400, bottom: 72 }),
+  title: rect({ left: 440, top: 40, right: 600, bottom: 72 }),
   bodyChild: rect({ left: 340, top: 80, right: 1400, bottom: 400 }),
-  trail: rect({ left: 340, top: 8, right: 1000, bottom: 32 }),
   rail: rect({ left: 0, top: 0, right: 288, bottom: 900 }),
   drawer: null,
-  drawerRow: null,
   isDrawerInsidePage: false,
   composer: null,
   stage: null,
@@ -736,21 +735,24 @@ describe('frameProbe body edge', () => {
 });
 
 describe('frameFailures', () => {
-  it('passes a frame whose crumb, title and body share one edge', () => {
+  it('passes a frame whose head and body share one edge, wherever the title starts', () => {
     assert.deepEqual(rulesOf(framed()), []);
   });
 
-  it('names rule 1 when the crumb starts left of the title', () => {
+  it('names rule 1 when the head starts left of the body', () => {
     assert.deepEqual(
-      rulesOf(framed({ crumb: rect({ left: 144, top: 8, right: 240, bottom: 32 }) })),
+      rulesOf(framed({ head: rect({ left: 320, top: 40, right: 1400, bottom: 72 }) })),
       ['rule 1'],
     );
   });
 
-  it('aligns the h1 and the body alone on a page without a crumb', () => {
-    assert.deepEqual(rulesOf(framed({ crumb: null })), []);
+  it('aligns the h1 and the body on a page without a back button', () => {
     assert.deepEqual(
-      rulesOf(framed({ crumb: null, title: rect({ left: 344, top: 40, right: 500, bottom: 72 }) })),
+      rulesOf(framed({ head: null, title: rect({ left: 340, top: 40, right: 500, bottom: 72 }) })),
+      [],
+    );
+    assert.deepEqual(
+      rulesOf(framed({ head: null, title: rect({ left: 344, top: 40, right: 500, bottom: 72 }) })),
       ['rule 1'],
     );
   });
@@ -759,8 +761,8 @@ describe('frameFailures', () => {
     assert.deepEqual(rulesOf(framed({ title: null })), ['rule 1']);
   });
 
-  it('skips the missing crumb check for a bare pane scene', () => {
-    const measured = framed({ crumb: null, title: null });
+  it('skips the missing title check for a bare pane scene', () => {
+    const measured = framed({ head: null, title: null });
     const rules = frameFailures({
       scene: 'fixture',
       width: 1440,
@@ -771,20 +773,18 @@ describe('frameFailures', () => {
     assert.deepEqual(rules, []);
   });
 
-  it('names rule 1 once when both the crumb and the h1 are missing', () => {
-    assert.deepEqual(rulesOf(framed({ crumb: null, title: null })), ['rule 1']);
+  it('names rule 1 once when both the head and the h1 are missing', () => {
+    assert.deepEqual(rulesOf(framed({ head: null, title: null })), ['rule 1']);
   });
 
-  it('compares the crumb and the title alone when the page has no body column', () => {
-    const crumb = rect({ left: 363, top: 8, right: 440, bottom: 32 });
-    assert.deepEqual(rulesOf(framed({ bodyChild: null, crumb })), ['rule 1']);
+  it('has nothing to compare when the page has no body column', () => {
     assert.deepEqual(rulesOf(framed({ bodyChild: null })), []);
   });
 
   it('allows one pixel of drift on rule 1 and fails two', () => {
-    const crumb = (left) => rect({ left, top: 8, right: left + 100, bottom: 32 });
-    assert.deepEqual(rulesOf(framed({ crumb: crumb(341) })), []);
-    assert.deepEqual(rulesOf(framed({ crumb: crumb(342.5) })), ['rule 1']);
+    const head = (left) => rect({ left, top: 40, right: 1400, bottom: 72 });
+    assert.deepEqual(rulesOf(framed({ head: head(341) })), []);
+    assert.deepEqual(rulesOf(framed({ head: head(342.5) })), ['rule 1']);
   });
 
   it('fails a scene with no page container instead of passing silently', () => {
@@ -822,21 +822,15 @@ describe('frameFailures', () => {
     assert.deepEqual(rulesOf(framed({ slots: [scrolled] })), []);
   });
 
-  it('fails a rail that overlaps the crumb band and spares one that only touches it', () => {
+  it('fails a rail that overlaps the page head and spares one that only touches it', () => {
     assert.deepEqual(
       rulesOf(framed({ rail: rect({ left: 0, top: 0, right: 400, bottom: 900 }) })),
-      ['rail over crumb'],
+      ['rail over head'],
     );
     assert.deepEqual(
       rulesOf(framed({ rail: rect({ left: 0, top: 0, right: 340, bottom: 900 }) })),
       [],
     );
-  });
-
-  it('fails a drawer header whose centre is off the crumb row centre by more than a pixel', () => {
-    const drawerRow = (top) => rect({ left: 1100, top, right: 1400, bottom: top + 24 });
-    assert.deepEqual(rulesOf(framed({ drawerRow: drawerRow(8) })), []);
-    assert.deepEqual(rulesOf(framed({ drawerRow: drawerRow(13) })), ['crumb and drawer header']);
   });
 
   it('fails a composer that ends below the sheet', () => {
@@ -1084,14 +1078,23 @@ describe('titleBandFailures', () => {
 describe('headHeightFailures', () => {
   const checksOf = (failures) => failures.map((failure) => failure.check);
 
-  it('reads the Lead, the branch and the Overview head in both themes', () => {
+  it('reads the Lead, the agent, the branch and the Overview head, short title or long, at three widths', () => {
     assert.deepEqual(
       HEAD_HEIGHT_SCENES.map(({ scene, height }) => `${scene} ${height}`),
       [
-        'run-page-plan 92',
-        'run-page-plan-light 92',
-        'session-head-branch 136',
-        'session-head-branch-light 136',
+        'run-page-plan 88',
+        'run-page-plan-light 88',
+        'run-head-lead-1200 88',
+        'run-head-lead-800 88',
+        'run-head-lead-420 88',
+        'run-head-agent-1200 88',
+        'run-head-agent-800 88',
+        'run-head-agent-420 88',
+        'run-head-long-1200 88',
+        'run-head-long-800 88',
+        'run-head-long-420 88',
+        'session-head-branch 128',
+        'session-head-branch-light 128',
         'session-head-overview 88',
         'session-head-overview-light 88',
       ],
@@ -1128,6 +1131,47 @@ describe('headHeightFailures', () => {
       checksOf(headHeightFailures({ scene: 'fixture', height: 96, measured: null })),
       ['the session head is on screen'],
     );
+  });
+
+  it('fails a head that drops its facts out of order and a pane wider than the window', () => {
+    const measured = {
+      height: 60,
+      offCentre: 0,
+      edgeDrift: 0,
+      lostFacts: [],
+      droppedFacts: ['clock'],
+      paneOverflow: 24,
+    };
+    assert.deepEqual(
+      checksOf(headHeightFailures({ scene: 'fixture', height: 60, dropped: ['place'], measured })),
+      [
+        'the head drops the place first, then the clock, then the provider',
+        'the pane stays inside the window',
+      ],
+    );
+    assert.deepEqual(
+      headHeightFailures({
+        scene: 'fixture',
+        height: 60,
+        dropped: ['clock'],
+        measured: { ...measured, paneOverflow: 0 },
+      }),
+      [],
+    );
+  });
+
+  it('fails a head that drops its state or its model', () => {
+    const measured = {
+      height: 60,
+      offCentre: 0,
+      edgeDrift: 0,
+      lostFacts: ['[data-head-model]'],
+    };
+    assert.deepEqual(
+      checksOf(headHeightFailures({ scene: 'fixture', height: 60, hasFacts: true, measured })),
+      ['the head says the state and the model at every width'],
+    );
+    assert.deepEqual(headHeightFailures({ scene: 'fixture', height: 60, measured }), []);
   });
 });
 
@@ -1481,6 +1525,48 @@ describe('layerFailures', () => {
         },
       }),
       [],
+    );
+  });
+});
+
+describe('terminalFootFailures', () => {
+  const paneOf = (width) => ({
+    width,
+    foot: { left: 0, right: width, top: 100, bottom: 124 },
+    folder: { left: 8, right: width - 70, top: 100, bottom: 124 },
+    run: { left: width - 62, right: width - 8, top: 100, bottom: 124 },
+    headFolders: 0,
+  });
+  const panes = [320, 420, 800].map(paneOf);
+  const checksOf = (measured) =>
+    terminalFootFailures({ scene: 'fixture', panes: measured }).map(
+      ({ width, check }) => `${width}: ${check}`,
+    );
+
+  it('passes a folder that ends before Run at every width', () => {
+    assert.deepEqual(checksOf(panes), []);
+  });
+
+  it('fails a folder that runs over Run', () => {
+    const [narrow, ...rest] = panes;
+    const over = { ...narrow, folder: { ...narrow.folder, right: 300 } };
+    assert.deepEqual(checksOf([over, ...rest]), [
+      '320: the folder of the terminal ends before Run',
+    ]);
+  });
+
+  it('fails a head that still names the folder, a missing foot and a missing width', () => {
+    const [narrow, middle] = panes;
+    assert.deepEqual(
+      checksOf([
+        { ...narrow, headFolders: 1 },
+        { ...middle, foot: null },
+      ]),
+      [
+        '800: no terminal to measure',
+        '320: the terminal head names no folder',
+        '420: the terminal foot holds the folder and Run',
+      ],
     );
   });
 });

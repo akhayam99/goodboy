@@ -55,7 +55,6 @@
   "apps/desktop/src/features/session/components/MoveCard/MoveEvidenceChips.tsx": "code",
   "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/MountPreflightCard.tsx": "command",
   "apps/desktop/src/features/session/components/SessionOverviewPane/UnassignedNote.tsx": "path",
-  "apps/desktop/src/features/session/components/SessionWorkspace/parts/IntegrationPane/GithubTaskDetail.tsx": "identifier",
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/IntegrationPane/LinearTaskDetail.tsx": "identifier",
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/IntegrationPane/SlackTaskDetail.tsx": "identifier",
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/IntegrationPane/TaskDetailFallback.tsx": "identifier",
@@ -100,6 +99,5 @@
   "packages/ui/src/components/Markdown/index.tsx": "code",
   "packages/ui/src/components/RemoteImage/index.tsx": "code",
   "packages/ui/src/components/ReportSheet/index.tsx": "code",
-  "packages/ui/src/components/Trail/CrumbMenuRow.tsx": "path",
   "apps/desktop/src/features/session/components/SessionOverviewPane/OverviewTitle.tsx": "identifier"
 }

@@ -199,7 +199,7 @@ const runDev = async () => {
 };
 
 describe('Run replaces the Scripts menu', () => {
-  it('floats in the corner of the terminal body, out of the head', async () => {
+  it('sits in the foot of the terminal, out of the head and off the shell', async () => {
     const tabId = store.getState().addTerminalTab({
       owner: { kind: 'session', sessionId: session.id },
       cwd: payments.worktreePath,
@@ -214,9 +214,10 @@ describe('Run replaces the Scripts menu', () => {
     const run = await screen.findByRole('button', { name: 'Run a script' });
     const head = document.querySelector('[data-dock-panel-head]');
     const body = document.querySelector('[data-terminal-body]');
-    const corner = run.closest('[data-terminal-run]');
+    const foot = document.querySelector('[data-terminal-foot]');
     expect(head?.contains(run)).toBe(false);
-    expect(body?.contains(run)).toBe(true);
+    expect(body?.contains(run)).toBe(false);
+    expect(foot?.contains(run)).toBe(true);
     expect(run.textContent).toBe('Run');
   });
 

@@ -4,6 +4,8 @@ import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 import { useNow } from '../../../../shared/hooks/useNow';
+import { useStudioBack } from '../../../../shared/hooks/useStudioBack';
+import { openDestination } from '../../../../shared/navigation/openDestination';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { NAMES } from '../../../../shared/utils/names';
 import { captureDoneSinceOf } from '../../captureDoneSinceOf';
@@ -20,6 +22,10 @@ const CLOCK_MS = 30_000;
 const SUBTITLE = 'Todos, notes and reminders you jotted.';
 
 export const YourListPage = ({ workspaceId }: Props) => {
+  const back = useStudioBack({
+    word: NAMES.calendar,
+    onBack: () => openDestination({ id: 'calendar' }),
+  });
   const now = useNow(CLOCK_MS);
   const [scope, setScope] = useState<Scope>('workspace');
   const [isLoaded, setIsLoaded] = useState(false);
@@ -59,6 +65,7 @@ export const YourListPage = ({ workspaceId }: Props) => {
     <StudioDetail>
       <PaneShell
         page="yourList"
+        back={back}
         title={NAMES.yourList}
         meta={SUBTITLE}
         guide={<PageGuideButton />}

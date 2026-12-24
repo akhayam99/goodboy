@@ -24,6 +24,7 @@ export type CandidateInputs = AutoContext &
   Readonly<{
     coolingDown?: ReadonlyArray<ProviderId>;
     budgetBlocked?: ReadonlyArray<ProviderId>;
+    signedOut?: ReadonlyArray<ProviderId>;
     breakerOpen?: ReadonlyArray<ProviderId>;
     runProviders?: ReadonlyArray<ProviderId> | null;
     room?: Readonly<Partial<Record<ProviderId, CandidateRoom>>>;

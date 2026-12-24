@@ -27,7 +27,7 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
   reading: the panel keeps its terminal from Home to the Board to a session
   and back. `+` and ⌘T open a new shell in the folder of the page you are on
   (`openTerminalHere`: the session's worktree, or the workspace folder on Home and the
-  Board) and show it, with no menu. The folder picker beside the tabs is the one place
+  Board) and show it, with no menu. The folder picker in the foot is the one place
   that changes a shell's folder.
 - **One path into a session terminal.** `openSessionTerminal` adds a terminal at the
   worktree (or reuses a running one there, never with a `prefill`) and opens the
@@ -47,19 +47,20 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
   workspace, from every session and the workspace folder (`dockTerminalsOf`), then `+`
   (`TerminalNewTab`, in the folder of the page). A merged cell draws the same terminal
   tabs in its own strip, beside Browser and Ask (`DockGridCell.tabNode`, `tabAdd`). The
-  strip is the only row: no tool row stacks under the head, and the folder chip sits at
-  the head's end, before More and Close. **Run** is not in the head: it floats in the
-  bottom-right corner of the terminal body (`data-terminal-run` in `TerminalDrawerBody`), and the
-  body keeps a `section` of padding under the shell so the button never covers a prompt.
+  strip is the only row: no tool row stacks under the head, and the head's end holds only
+  More and Close.
+- **The foot** (`data-terminal-foot` in `TerminalDrawerBody`) is one row under the shell: the
+  folder of the shown shell at the left, **Run** at the right (`data-terminal-run`). It shows
+  also when Run has nothing to run. Run never shrinks, so a long name is cut before it. Every
+  terminal panel draws it: the dock, a split panel, a merged cell and the maximized dock.
+  `validateScenesTerminalFoot.mjs` measures it at 320, 420 and 800px on the `terminal-foot` scenes.
 - **The strip shrinks like a browser.** The head measures its free width
   (`TerminalDockHead`, `useElementWidth`) and every tab takes one even width from
   `terminalTabWidthOf`: 160px down to a 96px floor that keeps a few characters of the
   name with an ellipsis. Past the floor the strip scrolls in its own `ScrollFade`, so it
-  never runs under the chip, Run or the menu, and the selected tab scrolls into view. The
-  head keeps `terminalHeadMinWidthOf` for one tab and the plus; in a narrow panel the
-  folder picker shrinks first (`DockPanelHead` lets its actions shrink when the cell
-  has a `titleContent`). A merged cell keeps natural widths in
-  its own scroller.
+  never runs under the menu, and the selected tab scrolls into view. The
+  head keeps `terminalHeadMinWidthOf` for one tab and the plus. A merged cell keeps natural
+  widths in its own scroller.
 - **A tab** is a state dot, the terminal icon, the name (double click renames) and an x,
   on every tab at any width (no action shows only on hover). Below 96px an exited tab
   keeps its Restart only while it is the shown tab. The dot is `running`, `idle`, `stopped` (the shell exited),
@@ -72,8 +73,8 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
   (`terminalLiveFeed`, read by `useTerminalLive`); it runs while a reader is mounted and
   stops with none. A port opens through `openWebLink`, in the Goodboy browser unless
   the links setting says otherwise.
-- The scope chip is `TerminalScopePicker`, a combobox named `Terminal folder` (at most 26% of the
-  head, so the tabs and `+` keep the room): the last segment of the branch in mono
+- The scope chip is `TerminalScopePicker`, a combobox named `Terminal folder` at the
+  left of the foot: the last segment of the branch in mono
   (`scopeNamesOf`), cut with an ellipsis when it is still long. Its tooltip names the
   project, the whole branch and the folder; its menu lists each place in full. It never
   shows the worktree folder hash. A small info dot on it counts the running shells of other sessions
@@ -95,7 +96,7 @@ sessions`).
 - The menu's `Elsewhere` group names the running shells of other sessions by session,
   project and branch; a pick remembers that folder for the session and opens it
   (`pickElsewhereShell`), so the shell shown is the one picked. The Run menu
-  (`TerminalRunMenu`, in the body corner: a pick opens a tab in the chip's folder and types
+  (`TerminalRunMenu`, in the foot: a pick opens a tab in the chip's folder and types
   the command, `scriptCommandOf`, and starts a run in `terminalRuns`, `startScriptRun`).
 - **A run** watches its terminal (`useTerminalRunWatch`, on the one `terminal_list_live` feed
   and the monitor snapshot, no poll of its own). The first listener of its process tree

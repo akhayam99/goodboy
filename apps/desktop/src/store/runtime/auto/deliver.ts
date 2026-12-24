@@ -38,6 +38,7 @@ import { closeOrphanTree, isSessionGone } from './close/closeOrphanTree';
 import { deliveryPartsOf } from './branchFacts/deliveryPartsOf';
 import type { OwnTurns } from './createOwnTurns';
 import { chooseDeliveryRows } from './deliveryRows';
+import { leaveBudgetBlock } from './blocked/leaveBudgetBlock';
 import { refusalGateOf } from './refusals/refusalGateOf';
 import type { AutoTurnEnded, TurnStartOutcome } from './ports';
 import { userOnceAllowsOf } from '../../slices/permissions/userOnceAllowsOf';
@@ -326,6 +327,7 @@ export const deliverNext = async ({
   });
   const primary = rows[0];
   if (primary === undefined) {
+    await leaveBudgetBlock({ ctx, tree });
     return { kind: 'idle', reason: 'no_rows' };
   }
   if (

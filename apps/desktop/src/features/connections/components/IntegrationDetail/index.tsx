@@ -1,11 +1,10 @@
-import { PaneShell, RefreshIconButton, ScrollFade, tintClasses } from '@goodboy/ui';
+import { PaneShell, RefreshIconButton, ScrollFade } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import {
   IntegrationGlyph,
   type IntegrationGlyphProvider,
 } from '../../../../shared/components/IntegrationGlyph';
-import { StudioTrail } from '../../../../shared/components/StudioShell/StudioTrail';
+import { useStudioBack } from '../../../../shared/hooks/useStudioBack';
 import { NAMES } from '../../../../shared/utils/names';
 import { IntegrationMenu } from '../../../actions/IntegrationMenu';
 import { useToolPage } from '../../hooks/useToolPage';
@@ -22,77 +21,60 @@ type Props = {
 };
 
 export const IntegrationDetail = ({ workspaceId, workspaceName, tool, onUp }: Props) => {
+  const back = useStudioBack({ word: NAMES.accounts, onBack: onUp });
   const page = useToolPage({ workspaceId, tool });
   const { label, binding, toolState } = page;
 
   return (
-    <>
-      <StudioTrail
-        segments={[
-          {
-            id: 'connections',
-            label: NAMES.accounts,
-            icon: CONCEPT_ICONS.connections,
-            iconClassName: tintClasses(CONCEPT_TONE.connections).icon,
-            onSelect: onUp,
-          },
-          {
-            id: tool,
-            label,
-            icon: CONCEPT_ICONS.connections,
-            glyph: <IntegrationGlyph provider={tool} size="xs" />,
-          },
-        ]}
-      />
-      <PaneShell
-        page="connections"
-        scroll="body"
-        title={
-          <span className="inline-flex min-w-0 items-center gap-tight">
-            <span aria-hidden className="inline-flex shrink-0">
-              <IntegrationGlyph provider={tool} />
-            </span>
-            {label}
+    <PaneShell
+      page="connections"
+      back={back}
+      scroll="body"
+      title={
+        <span className="inline-flex min-w-0 items-center gap-tight">
+          <span aria-hidden className="inline-flex shrink-0">
+            <IntegrationGlyph provider={tool} />
           </span>
-        }
-        badge={<StateWord toolState={toolState} />}
-        actions={
-          page.isConnected ? (
-            <>
-              <RefreshIconButton
-                label={`Check ${label} again`}
-                isLoading={page.isChecking}
-                error={page.checkError}
-                onClick={() => void page.check()}
-              />
-              <IntegrationMenu target={page.target} />
-            </>
-          ) : null
-        }
-      >
-        <ScrollFade viewportClassName="flex flex-col gap-section pb-section">
-          {binding !== null ? (
-            <ToolBody
-              workspaceId={workspaceId}
-              workspaceName={workspaceName}
-              binding={binding}
-              label={label}
-              toolState={toolState}
+          {label}
+        </span>
+      }
+      meta={<StateWord toolState={toolState} />}
+      actions={
+        page.isConnected ? (
+          <>
+            <RefreshIconButton
+              label={`Check ${label} again`}
+              isLoading={page.isChecking}
+              error={page.checkError}
+              onClick={() => void page.check()}
             />
-          ) : null}
-          {page.isGithub ? (
-            <GithubBody
-              workspaceId={workspaceId}
-              workspaceName={workspaceName}
-              isConnected={page.isConnected}
-              connection={page.github}
-            />
-          ) : null}
-          {binding === null && tool !== 'github' ? (
-            <ToolSetupSection workspaceId={workspaceId} tool={tool} label={label} />
-          ) : null}
-        </ScrollFade>
-      </PaneShell>
-    </>
+            <IntegrationMenu target={page.target} />
+          </>
+        ) : null
+      }
+    >
+      <ScrollFade viewportClassName="flex flex-col gap-section pb-section">
+        {binding !== null ? (
+          <ToolBody
+            workspaceId={workspaceId}
+            workspaceName={workspaceName}
+            binding={binding}
+            label={label}
+            toolState={toolState}
+          />
+        ) : null}
+        {page.isGithub ? (
+          <GithubBody
+            workspaceId={workspaceId}
+            workspaceName={workspaceName}
+            isConnected={page.isConnected}
+            connection={page.github}
+          />
+        ) : null}
+        {binding === null && tool !== 'github' ? (
+          <ToolSetupSection workspaceId={workspaceId} tool={tool} label={label} />
+        ) : null}
+      </ScrollFade>
+    </PaneShell>
   );
 };

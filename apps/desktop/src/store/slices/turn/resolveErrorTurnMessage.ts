@@ -33,7 +33,7 @@ export const resolveErrorTurnMessage = ({
 
   switch (classification.kind) {
     case 'authentication':
-      return encodeAuthRequiredMessage({ providerId, identity });
+      return encodeAuthRequiredMessage({ providerId, identity, detail: message });
     case 'model_not_available':
       return classification.action === 'enable_max_mode'
         ? `The model "${classification.model}" requires Max Mode. Enable Max Mode or choose another model.`

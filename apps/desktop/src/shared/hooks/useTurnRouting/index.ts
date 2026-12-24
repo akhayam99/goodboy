@@ -10,15 +10,14 @@ import type {
 import {
   PROVIDER_CAPABILITIES,
   canonicalModelId,
-  getDefaultTurnModel,
-  resolveModelForProvider,
   resolveStoredModelSelection,
   resolvedStoredModelId,
   clampEffortForModel,
 } from '@goodboy/core/providers';
 import { useAppStore } from '../../../store';
 import type { PickedRoute } from '../../components/RoutingPicker/PickedRoute';
-import { agentPinApplies } from '../../../store/slices/turn/agentPinApplies';
+import { chosenAgentRouting } from '../../../store/slices/turn/agentRouting/chosenAgentRouting';
+import { nextTurnRoutingOf } from '../../../store/slices/turn/agentRouting/nextTurnRoutingOf';
 import { agentReferenceRouting } from '../../../store/slices/turn/agentReferenceRouting';
 import { stepConfigForAgent } from '../../../store/slices/turn/stepConfigForAgent';
 import { referenceStepOf } from '../../../store/slices/workflowRouting/referenceStepOf';
@@ -106,8 +105,18 @@ export const useTurnRouting = ({ session, agentId }: Params) => {
   const currentModelRef = useRef(selectedModel);
   currentModelRef.current = selectedModel;
 
-  const persistedProvider = asProvider({ value: selectedAgent?.providerOverride });
-  const persistedModel = selectedAgent?.modelOverride ?? null;
+  const persisted = useAppStore(
+    useShallow((s) =>
+      selectedAgent === null
+        ? null
+        : chosenAgentRouting({
+            agent: selectedAgent,
+            delegations: (s.autoTreeViews[session.id] ?? []).flatMap((view) => view.delegations),
+          }),
+    ),
+  );
+  const persistedProvider = asProvider({ value: persisted?.providerOverride });
+  const persistedModel = persisted?.modelOverride ?? null;
   useEffect(() => {
     if (persistedProvider === null && persistedModel === null) {
       return;
@@ -123,9 +132,6 @@ export const useTurnRouting = ({ session, agentId }: Params) => {
   currentEffortRef.current = effort;
 
   const allowOverride = session.providerPreference.allowTurnOverride;
-  const defaultProvider = session.providerPreference.defaultProvider;
-  const defaultModelId =
-    session.providerPreference.defaultModel ?? getDefaultTurnModel({ id: defaultProvider });
   const routingScope = useRoutingScope({ sessionId: session.id });
   const stepConfig = useMemo(
     () => stepConfigForAgent({ agent: selectedAgent, session, workflows: workspaceWorkflows }),
@@ -146,24 +152,14 @@ export const useTurnRouting = ({ session, agentId }: Params) => {
   const referenceProvider = reference.provider;
   const referenceModel = reference.model;
   const referenceEffort: EffortLevel = reference.effort;
-  const effectiveProvider: ProviderId =
-    selectedProvider ?? agentProviderOverride ?? defaultProvider;
-  const effectiveStoredId =
-    selectedModel ??
-    (agentPinApplies({
-      agentModelPin: agentModelOverride,
-      agentProvider: agentProviderOverride,
-      provider: effectiveProvider,
-    })
-      ? agentModelOverride
-      : null) ??
-    (effectiveProvider === defaultProvider
-      ? defaultModelId
-      : getDefaultTurnModel({ id: effectiveProvider }));
-  const effectiveModel = resolveModelForProvider({
-    provider: effectiveProvider,
-    modelId: effectiveStoredId,
+  const next = nextTurnRoutingOf({
+    chosen: { provider: selectedProvider, model: selectedModel },
+    pinned: { provider: agentProviderOverride, model: agentModelOverride },
+    preference: session.providerPreference,
   });
+  const effectiveProvider = next.provider;
+  const effectiveStoredId = next.storedId;
+  const effectiveModel = next.model;
   const effectiveEffort =
     clampEffortForModel({ model: effectiveModel, effort, provider: effectiveProvider }) ?? effort;
   const effectiveSelection = useMemo(() => {

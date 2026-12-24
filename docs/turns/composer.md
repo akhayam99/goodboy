@@ -29,10 +29,11 @@ selected agent.
 - Right, on every surface: `ComposerRoutingPicker` (which renders
   `RoutingPicker` with a `budget` prop) and `SendControl`. The model of the
   next turn is picked in the box that sends it, nowhere else on the page.
-- On an agent page, `ComposerToolbar` draws `PermissionModePicker` in place. On the
-  Lead's page it draws the level chip (`level`), then the permission picker, in place. The Lead's
-  limit is in the head, on the spend chip. A helper agent has no level chip and no
-  limit: a tree member runs with its role's access and under the Lead's limit.
+- On an agent page, `ComposerToolbar` draws `PermissionModePicker` in place, and on the
+  Lead's page the level chip. The spend chip comes right after either
+  (`ComposerSpend`, [chat.md](../auto/chat.md#the-page)). An agent of a Lead has no level
+  and no permission picker: it runs with its role's access and under the Lead's limit,
+  whose chip it shows.
 
 The toolbar is a container (`@container` on `ComposerToolbar`), so it answers
 to the composer's width. Labels never wrap. Under 512px, 448px and 384px it
@@ -58,7 +59,7 @@ name. The main composer keeps every label.
 ### Stop
 
 Stop is one labeled button in the dock (`DockLiveLine`, `DockStopButton`), fed
-by `useConversationStop`. The agent header has none.
+by `useConversationStop`. No page head has one.
 
 - Auto hands in `autoDockStopOf`, which stops the tree.
 - Anything else stops the agent, a turn waiting on a permission ask included

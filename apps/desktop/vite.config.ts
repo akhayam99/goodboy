@@ -30,6 +30,9 @@ export default defineConfig(({ mode }) => ({
   envPrefix: ['VITE_', 'TAURI_ENV_*'],
   build: {
     target: 'esnext',
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: 'boot', tags: ['$initial'] }] } },
+    },
   },
   worker: {
     format: 'es',

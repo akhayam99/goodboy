@@ -7,9 +7,9 @@
 - **One header grid for every page.** An 8px inset, one 32px title row with the
   page's only `h1` (`text-title`) and its actions at the right, the optional meta
   line under it, and the tabs on their own row below. The title's centre is 24px
-  under the pane top and its left edge is the column's content edge on every page,
+  under the pane top (48px below a back button) and its left edge is the column's content edge on every page,
   studio and sub-page. The row is fixed (`h-8`, never wraps, a long title
-  truncates). The crumbs name the structure, the `h1` the object. Header blocks sit
+  truncates). The back button names the page before, the `h1` the object. Header blocks sit
   `PANE_RHYTHM.head.block` apart; `frameGeometryOf` (`packages/ui`) is that table.
 - **A lens you leave stays alive.** `SessionWorkspace` gives the lens panes to one
   `PaneSwap`, keyed by surface, and keeps the last three visited
@@ -25,7 +25,7 @@
   beside the list. A studio has no back link. Completed and discarded groups sit behind header toggles that
   hide at zero, so a session whose runs are all done shows an empty state, instead of opening the last completed run.
 - **A lens is reached from the Overview or Search or run, never from a rail**, and
-  its page has the session crumbs, no trail. Overview rows and chips route to it by
+  its page has the session back button. Overview rows and chips route to it by
   expanding in place or opening a side panel. Lifecycle actions are not navigation
   and stay off those rows.
 - **A count on a row is a promise.** It counts what the destination lists, every
@@ -34,7 +34,7 @@
 - **Reference beside the work opens in the right drawer.** Popover = pick one
   thing in ten seconds; drawer = reference next to the work; page = the work.
   Creating or configuring stays in a popover, navigating in the rails and tabs, and
-  an object you work on is a child page under the crumbs
+  an object you work on is a child page with a back button
   ([right-drawer.md](right-drawer.md)).
 - **A blocked action is re-routed, never hidden.** A blocked workflow advance gives
   the reason on the CTA and opens an inline confirm before anything starts; with
@@ -98,8 +98,7 @@ published yet` with Publish (`LapPublishNotice`; Retry when the remote did not
 ### Activity is a page under the Overview
 
 `Open activity` (the Overview section, the Board card's `Open` submenu, ⌘K) opens
-the `activity` lens: crumbs {session name} › Activity, the name back to the Overview,
-and a reload reopens it. It is not a sixth tab, and the session `⋯` does not list
+the `activity` lens, a page with the back button, and a reload reopens it. It is not a sixth tab, and the session `⋯` does not list
 it.
 
 - `ActivityPage` (`PAGE_MEASURE.activity`) draws the log's rows, rail, nodes and
@@ -218,8 +217,8 @@ artifact.
 ## The focused issue page
 
 The issue is an address (`external-task` target, `focusedExternalTask`), opened by
-a card through `openExternalTaskLens`, so the crumbs read `Overview › {provider}`.
-The page has no back button of its own.
+a card through `openExternalTaskLens`, and the session head
+draws its back button.
 
 - `Unlink` sits in the record's `⋯`, asks first and leaves an Undo toast. Once it
   lands the address is replaced by the Overview, unless the user moved on; a failure

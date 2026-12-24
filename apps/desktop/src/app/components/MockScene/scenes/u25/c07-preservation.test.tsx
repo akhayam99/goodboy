@@ -62,7 +62,7 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(screen.queryByText(/Spend cap/)).toBeNull();
   });
 
-  it('Spent, Reserved, Left: the head chip says spent of the limit, its popover the rest', async () => {
+  it('Spent, Reserved, Left: the chip of the message box says spent of the limit, its popover the rest', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-working'] });
 
     fireEvent.click(await screen.findByRole('button', { name: /^Spent .* of \$10\.00/ }, WAIT));
@@ -75,10 +75,18 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(within(popover).getByText('Turns')).toBeDefined();
   });
 
-  it('Delegation task and model, no reasons and no Reserved up to: the child page brief', async () => {
+  it('Delegation task and model, no reasons and no Reserved up to: the child page head', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-child'] });
 
-    expect(await screen.findByRole('region', { name: 'The task' }, WAIT)).toBeDefined();
+    const head = await screen.findByRole('heading', { level: 1 }, WAIT);
+    await waitFor(
+      () =>
+        expect(head.textContent).toContain(
+          'Post one credit per retry in postCredit and applyCredit',
+        ),
+      WAIT,
+    );
+    expect(screen.queryByRole('region', { name: 'The task' })).toBeNull();
     expect(screen.queryByText(/^Why the Lead chose/)).toBeNull();
     expect(screen.queryByText(/Reserved up to/)).toBeNull();
   });
@@ -90,7 +98,7 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(screen.getByText('Not checked: timed out')).toBeDefined();
   });
 
-  it('Auto phase words and the one Stop: the live row in the chat and the session head', async () => {
+  it('Auto phase words and the one Stop: the live row in the chat and the message box', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-working'] });
 
     const row = await waitFor(() => {
@@ -104,10 +112,8 @@ describe('Auto: every capability keeps a home in Auto', () => {
     const dock = document.querySelector<HTMLElement>('[data-dock-live]');
     expect(dock?.textContent ?? '').not.toContain('Implementer');
     expect(row.closest('[data-dock-live]')).toBeNull();
-    if (dock !== null) {
-      expect(within(dock).queryByRole('button', { name: 'Stop run' })).toBeNull();
-    }
-    expect(await screen.findByRole('button', { name: 'Stop run' }, WAIT)).toBeDefined();
+    const stop = await screen.findByRole('button', { name: 'Stop run' }, WAIT);
+    expect(dock?.contains(stop)).toBe(true);
     expect(screen.queryByRole('button', { name: 'Change approach' })).toBeNull();
   });
 
@@ -148,14 +154,20 @@ describe('Auto: every capability keeps a home in Auto', () => {
     );
   });
 
-  it('Child page notice: the brief holds the task, the head links up to the Lead run', async () => {
+  it('Child page notice: the head holds the task, the back button names the Lead', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-child'] });
 
-    expect(await screen.findByRole('region', { name: 'The task' }, WAIT)).toBeDefined();
+    const head = await screen.findByRole('heading', { level: 1 }, WAIT);
+    await waitFor(
+      () =>
+        expect(head.textContent).toContain(
+          'Post one credit per retry in postCredit and applyCredit',
+        ),
+      WAIT,
+    );
+    expect(screen.queryByRole('region', { name: 'The task' })).toBeNull();
     expect(screen.queryByText('Open the Lead')).toBeNull();
     const row = document.querySelector<HTMLElement>('[data-session-head]');
-    expect([...(row?.querySelectorAll('button[data-crumb]') ?? [])].at(-1)?.textContent).toMatch(
-      /^Why does the ledger retry post a second credit/,
-    );
+    expect(row?.querySelector('[data-slot="back"]')?.textContent).toBe('Back to Lead');
   });
 });

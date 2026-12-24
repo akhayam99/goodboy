@@ -1,36 +1,43 @@
 import type { ReactNode } from 'react';
-import { MetaRow, Tooltip } from '@goodboy/ui';
-import { BranchChip } from '../../../../shared/components/BranchChip';
+import type { ProviderId } from '@goodboy/types';
+import { TruncatedText } from '@goodboy/ui';
+import { PROVIDER_LABEL } from '../../../providers/providerLabel';
 import { modelLabel } from '../../../chat/utils/chat-constants';
+import { HeadDivider } from './HeadDivider';
 
 type Props = {
-  readonly address?: ReactNode;
-  readonly branch?: string | null;
-  readonly model?: string | null;
-  readonly origin?: ReactNode;
+  readonly state: ReactNode;
+  readonly model: string | null;
+  readonly provider: ProviderId | null;
+  readonly isProviderNamed: boolean;
+  readonly place: string | null;
 };
 
-export const SessionHeadMeta = ({ address, branch, model, origin }: Props) => (
-  <MetaRow
-    items={[
-      address == null ? null : (
-        <span key="address" data-head-meta-address="" className="flex min-w-0 items-center">
-          {address}
+export const SessionHeadMeta = ({ state, model, provider, isProviderNamed, place }: Props) => (
+  <span className="flex min-w-0 items-center gap-1 whitespace-nowrap">
+    {state}
+    {model === null || model === '' ? null : (
+      <>
+        <HeadDivider />
+        <span data-head-model="" className="shrink-0">
+          {modelLabel(model, provider)}
+          {!isProviderNamed || provider === null ? null : (
+            <span data-head-provider="" data-head-drops="third" className="@max-lg:hidden">
+              {` on ${PROVIDER_LABEL[provider]}`}
+            </span>
+          )}
         </span>
-      ),
-      branch == null || branch === '' ? null : <BranchChip key="branch" branch={branch} />,
-      model == null || model === '' ? null : (
-        <Tooltip key="model" content={model}>
-          <span data-head-model="" className="shrink-0">
-            {modelLabel(model)}
-          </span>
-        </Tooltip>
-      ),
-      origin == null ? null : (
-        <span key="origin" data-head-meta-origin="" className="flex min-w-0 items-center">
-          {origin}
-        </span>
-      ),
-    ]}
-  />
+      </>
+    )}
+    {place === null || place === '' ? null : (
+      <span
+        data-head-place=""
+        data-head-drops="first"
+        className="flex min-w-0 items-center gap-1 @max-4xl:hidden"
+      >
+        <HeadDivider />
+        <TruncatedText className="min-w-0">{place}</TruncatedText>
+      </span>
+    )}
+  </span>
 );

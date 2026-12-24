@@ -40,51 +40,58 @@ a message reopens it to **Deciding**.
 ## The page
 
 The head is the one page head every session page shares (`SessionPageHead`): the
-session name, the crumbs, then the run title with the Lead mark, the state word and
-a run switcher right after it (`AgentPageHead`, `LeadStateBadge`), and at the right
-**Stop** while it runs, the spend chip and a `⋯` menu (`LeadHeadTail`). The limit
-is changed in the spend chip, nowhere else. No settings or glance line sits under it.
-A long Lead title wraps to a second line at a word, never cut mid-word on one line
-(`AgentTitle` with `isWrapping`).
+back button on its own row, then two rows and never more. Row one is the run title and, at the right,
+**Chat** and **Agents** and a `⋯` menu (`LeadHeadTail`): no Stop and no cost, which
+live in the message box. Row two is one quiet line of plain text (`AgentPageHead`,
+`SessionHeadMeta`): the state dot and word, the clock while it runs
+(`leadClockStartOf`, the start the live row of the chat counts from), the model, then
+the ticket and the name of the session (`headPlaceOf`).
 
-- The session name, the first crumb of the trail, is one click to the Overview
-  (`OverviewTitle`), with no menu, and Back from the Overview returns to the run.
-  The run title shows once, in the title row. A long run title cuts first; both
-  show whole on hover.
+The title stays on one line, cut with the whole text on hover, so a head is as tall
+with a title of 200 characters as with a short one. The quiet line gives up its facts
+by the width of the pane, never of the window: the place under 896px, the clock under
+672px, "on provider" on an agent page under 512px. The state and the model never go.
+Until the runs are read the state is a skeleton (`LeadHeadState`).
+
+- The back button names the page you came from, else the Overview
+  ([session-rail.md](../navigation/session-rail.md#the-back-button)). Back from an
+  agent returns to the card that opened it (`useLeadCardReturn`).
+  The run title shows once, in the title row, and whole on hover.
 - The run title is the first line of the ask (`autoRootTitleOf`), carried by the
   tree view (`AutoTreeView.rootAsk`, `readFirstUserText`) so no transcript loads:
   the root's first `operator_text`, else its first `user_text` not marked
   `deliveredBy: 'auto'`, then the transcript brief, then `agentHeadingOf`. A
   double click renames it.
-- The chevron after the run title (`LeadRunSwitch`) shows only when the session has
-  two Leads or more. It lists them with their state word (`LeadRunMenu`) and a pick
-  opens that Lead. It never switches sections.
+- The Runs tab is the list of runs. The head holds no switch between them.
+- A run started from review comments draws `CommentRunOriginLine` first in the page
+  body, above the steps. The head holds no button on its quiet line.
 - The state word is `LeadHeaderWord`. The agent count and the plan name are not in
   the head; the Runs rows say them.
-- The spend chip of the head (`LeadSpendChip`) is the only limit control of a
-  Lead. It reads "$98.84 of $100.00". Its popover, **Spend**, holds **Spent so
-  far**, **Left**, **Reserved for the running turn** and **Turns**
-  (`leadLimitFiguresOf`) and the **Change limit** form (`LeadLimitForm`). The
-  composer footer holds no limit.
-- A low budget adds one card at the end of the chat (`LeadBudgetCard`, built by
-  `leadBudgetInsertionsOf` in `useAutoChat`) that raises the same limit; how it
-  is decided and what a failure does is in
-  [limits.md](limits.md#a-low-budget).
-- The spend chip in the head (`LeadSpendChip`, named "Spent $98.84 of $100.00")
-  shows what the whole Lead has spent against its limit, from the same facts as
-  the limit (`spentOfLimitTextOf`), so it only grows. Its popover reads top
-  down: `leadLimitFiguresOf` (spent of the limit, left, reserved for the
-  running turn, this request, turns), then the Lead with its share and the three
-  costliest agents with the rest folded into "n more" (`leadSpendRowsOf`, this
-  request only), then the same raise control as the low budget card
-  (`LeadBudgetRaiseForm`). A Lead with no limit keeps **Change the limit**,
-  which opens the spend chip (`autoLimitOpenEvent`). A share above a quarter
-  on a request above 0.50 USD reads in the warning tone.
+- The spend chip (`LeadSpendChip`, named "Spent $98.84 of $100.00") is the first thing
+  right of the level in the composer toolbar, drawn by `ComposerSpend` on every page
+  with a message box: a Lead and the agents it started show the Lead's chip, any other
+  agent its own spend with the session limit (`SessionLimitSetting`). It is the only
+  limit control of a Lead. It reads the facts of the limit (`spentOfLimitTextOf`, the
+  function its popover reads too), so it only grows, and turns to the warning tone near
+  the limit and the danger tone at it (`leadSpendToneOf`). Until the spend is read it is
+  a skeleton, never an amount.
+- Its popover, **Spend**, reads top down: `leadLimitFiguresOf` (spent of the limit,
+  left, reserved for the running turn, this request, turns), then the Lead with its
+  share and the three costliest agents with the rest folded into "n more"
+  (`leadSpendRowsOf`, this request only), then the raise steps
+  (`LeadBudgetRaiseForm`) and the **Change limit** form (`LeadLimitForm`). A share
+  above a quarter on a request above 0.50 USD reads in the warning tone.
+- Near and at the limit one row above the text says it, with one **Raise**
+  (`LeadBudgetNotice`): [limits.md](limits.md#a-low-budget). The next row holds
+  **Open plan**, **See notes** and **Stop run** (`DockLiveLine`) and never wraps, so the
+  box holds two such rows at most, at any width.
 - The menu holds **Reply length** first (`LeadReplyLength`, `useLeadReplyLength`,
   one write of `setAgentVerbosity` for this Lead that keeps the latest pick and,
   on a failure, keeps the old length and says why), then **Rename** and **Mark
   finished** while Auto rests and its turn is not running. Steps open from a
-  turn's summary line.
+  turn's summary line. The **Agents** view has no message box, so there the menu also
+  holds **Stop run** while the run is live (`leadStopEntryOf`, the stop of the box), and a
+  stop that fails says why above the graph.
 - The level chip (`LevelSetting`) sits in the composer toolbar; ⌘⇧P opens it
   ([permissions.md](permissions.md#the-level-chip)).
 - The tree of what Auto spawned is on the Lead page
@@ -94,13 +101,12 @@ A long Lead title wraps to a second line at a word, never cut mid-word on one li
 ### The state word
 
 The Lead page and an agent page draw no settings line. Their page head holds the
-state right after the title (`AgentStateBadge`, `LeadStateBadge`,
+state first on the quiet line under the title (`AgentHeadState`, `LeadHeadState`,
 `useAgentGlance`), built by `agentGlanceOf` through `glanceOf`.
 
 - The permission picker is always mounted in the composer, so an open event
   (`goodboy:open-permission-picker`) opens its popover. The Lead's limit opens
-  from the spend chip of the head (`autoLimitOpenEvent`), which is always mounted
-  too.
+  from the spend chip beside it (`autoLimitOpenEvent`), which is mounted with it.
 - A Lead edit card is two lines in one column: the file name first, its folder cut with the full path in a tooltip, the `+n -n` counts and the actions that never shrink, then the short hash, the state word, the summary and the branch (`LeadEditCard`, `leadEditPathOf`). Replies carry no left padding, so text, cards and the trace share one edge.
 - A turn whose rows hold no text and no card of its own draws no footer (`bodylessUsageKeysOf`). A running agent's bar stops at 90 percent until its state is done (`agentRunFractionOf`).
 - The dock and the tail say the sentence, and both read one glance
@@ -332,8 +338,8 @@ or fails, and it asks nothing: those states keep their dock block.
   No second phrase mapper.
 - The status is said once. The strip above the composer keeps **Stop run** and
   its quiet actions, never the sentence or the clock (`autoDockStopOf` returns
-  an empty sentence). With the stop in the page head and no action to show, the
-  strip is not drawn (`DockLiveLine`).
+  an empty sentence). It is the one Stop of the page (`DockLiveLine`): the head has
+  none.
 - Stop is one button for the Lead and its agents (`autoDockStopOf`). Esc twice
   presses it, with **Esc again to stop** beside it. At the limit and on a failed
   tree Stop stays in the strip and the limit row keeps only the moves.
@@ -351,9 +357,9 @@ Auto's attention state is said once, in the dock (`AutoDock`, `AutoDockAttention
 phrases from `autoTreeLive`). What runs is said once, in the live row at the end
 of the chat. The state covers what runs,
 **Starting agents**, **Reading the results**, **Deciding what to do next**, a
-refused hand over in the user voice, the limit line with **Raise to $10**,
-**Change limit** and **Stop run** ([limits.md](limits.md#at-the-limit)) plus a
-line on the agents still running when there are any, and a block reason with
+refused hand over in the user voice, the limit row with one **Raise to $15.00**
+(`LeadBudgetNotice`, [limits.md](limits.md#at-the-limit)) that names the agents still
+running when there are any, and a block reason with
 **Retry**. A block caused by two refused hand overs is the **Nothing started** card
 instead (`AutoDockBreaker`), with one line per reason and **Retry the request**. The steps of the failed turn open from the **N steps** line of the
 chat, in the Tool calls drawer.

@@ -53,8 +53,8 @@ A tile, or a Not set up row, pushes its detail page through `openConnection`:
 
 - studio focus `{ kind: 'provider', provider }`, with the install or sign in
   step, or `{ kind: 'tool', tool }` (`IntegrationDetail`);
-- under the trail Connections > Claude or Connections > GitLab;
-- the trail and Esc go back to the index, on the tab of the page and at the
+- under one back button that reads Back to Accounts;
+- the button and Esc go back to the index, on the tab of the page and at the
   scroll it had (`useScrollMemory`), and the door always lands on the index.
 
 The tool page says what the tool does in the workspace, one row per use with

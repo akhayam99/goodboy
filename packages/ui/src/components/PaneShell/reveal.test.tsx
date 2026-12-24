@@ -3,7 +3,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ScrollFade } from '../ScrollFade';
-import { PageTrailContext } from './pageTrailContext';
 import { PaneShell } from '.';
 
 const htmlElementOf = ({ node }: { readonly node: Element | null | undefined }): HTMLElement => {
@@ -139,36 +138,34 @@ const Page = ({
   hasRail = false,
   isRailFirst = false,
 }: PageProps) => (
-  <PageTrailContext.Provider value={<button type="button">Back to overview</button>}>
-    <PaneShell
-      title="Stop retried webhooks posting a second credit"
-      actions={<button type="button">Fix checks</button>}
-      revealKey={tab}
-      scroll="self"
-      lead={<p>Push failed</p>}
-    >
-      {hasToolbar ? <div>Compared with main</div> : null}
-      {hasRail && isRailFirst ? (
-        <ScrollFade className="min-h-0 w-64" isPageScroller={false}>
-          <p>ledger-core/src/credit.ts</p>
-          <ScrollFade className="max-h-20">
-            <p>Nested rail list</p>
-          </ScrollFade>
-        </ScrollFade>
-      ) : null}
-      <ScrollFade key={isKeyed ? tab : 'page'} className="min-h-0 flex-1">
-        <p>Diff body</p>
-        <ScrollFade className="max-h-40">
-          <p>Inner list</p>
+  <PaneShell
+    title="Stop retried webhooks posting a second credit"
+    actions={<button type="button">Fix checks</button>}
+    revealKey={tab}
+    scroll="self"
+    lead={<p>Push failed</p>}
+  >
+    {hasToolbar ? <div>Compared with main</div> : null}
+    {hasRail && isRailFirst ? (
+      <ScrollFade className="min-h-0 w-64" isPageScroller={false}>
+        <p>ledger-core/src/credit.ts</p>
+        <ScrollFade className="max-h-20">
+          <p>Nested rail list</p>
         </ScrollFade>
       </ScrollFade>
-      {hasRail && !isRailFirst ? (
-        <ScrollFade className="min-h-0 w-64">
-          <p>ledger-core/src/credit.ts</p>
-        </ScrollFade>
-      ) : null}
-    </PaneShell>
-  </PageTrailContext.Provider>
+    ) : null}
+    <ScrollFade key={isKeyed ? tab : 'page'} className="min-h-0 flex-1">
+      <p>Diff body</p>
+      <ScrollFade className="max-h-40">
+        <p>Inner list</p>
+      </ScrollFade>
+    </ScrollFade>
+    {hasRail && !isRailFirst ? (
+      <ScrollFade className="min-h-0 w-64">
+        <p>ledger-core/src/credit.ts</p>
+      </ScrollFade>
+    ) : null}
+  </PaneShell>
 );
 
 const mountPage = (props: PageProps = {}): HTMLElement => {
@@ -178,14 +175,26 @@ const mountPage = (props: PageProps = {}): HTMLElement => {
 };
 
 describe('PaneShell header reveal', () => {
-  it('pins the back row and the lead outside the header that hides', () => {
+  it('keeps the back button and the title of a page in the pinned head', () => {
+    render(
+      <PaneShell title="Retry payouts" back={{ word: 'Workflows', onBack: vi.fn() }}>
+        <p>Steps</p>
+      </PaneShell>,
+    );
+
+    const back = screen.getByRole('button', { name: 'Back to Workflows' });
+    expect(overlayNode().contains(back)).toBe(true);
+    expect(overlayNode().contains(screen.getByRole('heading', { level: 1 }))).toBe(true);
+    expect(headerNode().childElementCount).toBe(0);
+  });
+
+  it('pins the lead outside the header that hides', () => {
     mountPage();
 
-    const back = screen.getByRole('button', { name: 'Back to overview' });
-    expect(headerNode().contains(back)).toBe(false);
-    expect(headerNode().contains(screen.getByText('Push failed'))).toBe(false);
-    expect(pageViewport().contains(back)).toBe(false);
-    expect(overlayNode().contains(back)).toBe(true);
+    const lead = screen.getByText('Push failed');
+    expect(headerNode().contains(lead)).toBe(false);
+    expect(pageViewport().contains(lead)).toBe(false);
+    expect(overlayNode().contains(lead)).toBe(true);
     expect(headerNode().contains(screen.getByRole('heading', { level: 1 }))).toBe(true);
   });
 
@@ -227,11 +236,9 @@ describe('PaneShell header reveal', () => {
 
   it('runs the body scroller under the pinned row and keeps the reveal', () => {
     render(
-      <PageTrailContext.Provider value={<button type="button">Back to artifacts</button>}>
-        <PaneShell title="Northwind incident report">
-          <p>Report body</p>
-        </PaneShell>
-      </PageTrailContext.Provider>,
+      <PaneShell title="Northwind incident report" lead={<p>Push failed</p>}>
+        <p>Report body</p>
+      </PaneShell>,
     );
     sizeHeader({ height: HEADER_PX });
     sizePinned({ height: PINNED_PX });

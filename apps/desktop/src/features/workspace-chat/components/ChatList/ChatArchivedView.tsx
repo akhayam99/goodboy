@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { IconButton, ScrollFade, SearchField, tintClasses } from '@goodboy/ui';
+import { IconButton, PageTitle, ScrollFade, SearchField } from '@goodboy/ui';
 import type { ChatId, ChatSummary } from '@goodboy/types';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
-import { StudioTrail } from '../../../../shared/components/StudioShell/StudioTrail';
+import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { useStudioBack } from '../../../../shared/hooks/useStudioBack';
 import { markdownPreview } from '../../../../shared/utils/markdownPreview';
 import { useRowFocusKeys } from '../../../../shared/hooks/useRowFocusKeys';
 import { useNow } from '../../../../shared/hooks/useNow';
@@ -35,6 +35,7 @@ export const ChatArchivedView = ({
   onRestore,
   onDelete,
 }: Props) => {
+  const back = useStudioBack({ word: NAMES.chat, onBack });
   const [query, setQuery] = useState('');
   const now = useNow(60_000);
   const needle = query.trim().toLowerCase();
@@ -48,46 +49,36 @@ export const ChatArchivedView = ({
 
   return (
     <div ref={rootRef} className="flex min-h-0 flex-1 flex-col gap-tight px-2 pt-2">
-      <StudioTrail
-        segments={[
-          {
-            id: 'chat',
-            label: 'Chat',
-            icon: CONCEPT_ICONS.chat,
-            iconClassName: tintClasses(CONCEPT_TONE.chat).icon,
-            onSelect: onBack,
-          },
-          { id: 'archived', label: 'Archived', icon: CONCEPT_ICONS.chat },
-        ]}
+      <PageTitle
+        back={back}
+        title="Archived"
+        actions={
+          chats.length === 0 ? null : (
+            <ChatPurgeConfirm
+              count={chats.length}
+              onDelete={() => onDelete({ removedIds: chats.map((chat) => chat.id), order })}
+              trigger={({ arm }) => (
+                <IconButton
+                  icon={CONCEPT_ICONS.delete}
+                  label="Delete all"
+                  tooltip="Delete all"
+                  variant="ghost"
+                  aria-haspopup="dialog"
+                  className="hover:text-danger"
+                  onClick={arm}
+                />
+              )}
+            />
+          )
+        }
       />
-      <div className="flex items-center gap-tight">
-        <div className="flex min-w-0 flex-1 flex-col">
-          <SearchField
-            inputRef={searchRef}
-            value={query}
-            onChange={setQuery}
-            placeholder={NAMES.searchArchivedChats}
-            ariaLabel={NAMES.searchArchivedChats}
-          />
-        </div>
-        {chats.length === 0 ? null : (
-          <ChatPurgeConfirm
-            count={chats.length}
-            onDelete={() => onDelete({ removedIds: chats.map((chat) => chat.id), order })}
-            trigger={({ arm }) => (
-              <IconButton
-                icon={CONCEPT_ICONS.delete}
-                label="Delete all"
-                tooltip="Delete all"
-                variant="ghost"
-                aria-haspopup="dialog"
-                className="hover:text-danger"
-                onClick={arm}
-              />
-            )}
-          />
-        )}
-      </div>
+      <SearchField
+        inputRef={searchRef}
+        value={query}
+        onChange={setQuery}
+        placeholder={NAMES.searchArchivedChats}
+        ariaLabel={NAMES.searchArchivedChats}
+      />
       <ScrollFade className="flex-1">
         <nav aria-label="Archived chats" className="flex flex-col gap-0.5 pb-default pr-4">
           {shown.length === 0 ? (

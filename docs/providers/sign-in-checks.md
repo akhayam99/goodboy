@@ -240,9 +240,10 @@ derives it in `providerAvailabilityOf` (`packages/core/src/providers/availabilit
 from the standing, the breaker, the usage rings, the rate-limit strike and that
 failure mark. First match wins: signed out or breaker open, out of quota, a run
 failure in the last 2 minutes (a sign-in failure never lapses by time: it stays
-until the provider signs in again, a check answers good after the failure
-(`settleProviderAvailability`; a connected standing kept from earlier history
-after an inconclusive or first signed-out check does not count) or a run is accepted, `clearProviderFailure`), a rate-limit strike in the last minute, `cannot_check`
+until the provider signs in from the app, a later check answers good and the
+service itself confirmed it (`settleProviderAvailability`; a sign-in only read
+from disk does not count, unless a check saw the provider signed out in between), **Check again** gets an answer from
+the provider or a run is accepted, `clearProviderFailure`), a rate-limit strike in the last minute, `cannot_check`
 (`down`), `connected` (`available`), else `unknown`.
 
 - The check spends no model tokens. `checkProviderAvailability` runs
@@ -271,6 +272,9 @@ after an inconclusive or first signed-out check does not count) or a run is acce
 - Automatic routing skips every provider that is `signed-out`, `rate-limited` or
   `down` (`unavailableProvidersOf` feeds `breakerOpen` in `selectCandidateInputs`).
   An explicit pick still runs
+- After a refused sign-in the provider carries `isSignInRefused`, so
+  `autoRoutableProviders` leaves it out of every automatic choice, and the
+  candidates list names it `signed out`
 
 ### What the screen says
 

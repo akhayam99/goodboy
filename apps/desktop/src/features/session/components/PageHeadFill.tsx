@@ -1,4 +1,4 @@
-import { useContext, useLayoutEffect, type ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { SessionHeadSlotsContext } from '../sessionHeadSlotsContext';
 
@@ -7,17 +7,6 @@ type Props = {
 };
 
 export const PageHeadFill = ({ children }: Props) => {
-  const slots = useContext(SessionHeadSlotsContext);
-  const claim = slots?.claim ?? null;
-  useLayoutEffect(() => {
-    if (claim === null) {
-      return;
-    }
-    claim({ part: 'page', isClaimed: true });
-    return () => claim({ part: 'page', isClaimed: false });
-  }, [claim]);
-  if (slots === null || slots.page === null) {
-    return null;
-  }
-  return createPortal(children, slots.page);
+  const page = useContext(SessionHeadSlotsContext)?.page ?? null;
+  return page === null ? null : createPortal(children, page);
 };

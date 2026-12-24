@@ -32,7 +32,7 @@ A session opens on its Overview, with its title, **New** and **⋯** above the p
 - Click a branch's pull request icon to open its Branch page, with the tabs **Conversation**, **Changes**, **Review**, **Checks**, **Commits** and **Runs**.
 - The **⋯** menu has **Ask about this session**, **Pin session**, **Refresh session**, **Archive** and **Delete**.
 
-A branch, an artifact or a run keeps the head and shows crumbs such as **Overview › Artifacts › Plan** in place of the tabs. Each crumb is a link, and **Esc** goes up one crumb.
+A branch, an artifact or a run has one back button in place of the tabs. It names the page it opens, and **Esc** does the same.
 
 #### Ask about this session
 

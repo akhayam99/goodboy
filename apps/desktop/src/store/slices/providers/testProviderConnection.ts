@@ -6,6 +6,7 @@ import type { SliceDeps } from '../../slice-types';
 import { accountIdOf } from './accountIdOf';
 import { accountPlanOf } from './accountPlanOf';
 import { takeProbeSeq } from './applyProviderProbe';
+import { clearProviderFailure } from './clearProviderFailure';
 import { logProviderStanding } from './logProviderStanding';
 import { overlayProviderHealth } from './overlayProviderHealth';
 import { probeLock } from './probeLock';
@@ -127,6 +128,7 @@ export const testProviderConnection =
         ) {
           return;
         }
+        clearProviderFailure({ set, get, providerId, nowMs: at });
         await current
           .clearRefusedModels({ providerId, accountId })
           .catch((error: unknown) => console.warn('clearing refused models failed', error));

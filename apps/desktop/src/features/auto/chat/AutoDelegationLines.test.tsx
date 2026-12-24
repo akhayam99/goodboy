@@ -266,9 +266,10 @@ describe('the one confirm row of a batch of force pushes', () => {
     expect(screen.getAllByRole('group', { name: 'Confirm the force push' })).toHaveLength(1);
     expect(
       screen.getByText(
-        'Force push 2 branches? harborline/fix-ledger, harborline/fix-notify. Each earlier version is kept as a backup.',
+        'harborline/fix-ledger, harborline/fix-notify. Each earlier version is kept as a backup.',
       ),
     ).toBeDefined();
+    screen.getByText('Force push 2 branches?');
   });
 
   it('says on the row what differs for one branch', () => {
@@ -286,8 +287,9 @@ describe('the one confirm row of a batch of force pushes', () => {
       }),
     });
 
+    screen.getByText('Force push harborline/fix-ledger?');
     screen.getByText(
-      'Force push 1 branch? harborline/fix-ledger (3 files differ from the start, 2 commits on origin are not in this branch). Each earlier version is kept as a backup.',
+      '3 files differ from the start, 2 commits on origin are not in this branch. The earlier version is kept as a backup.',
     );
   });
 
@@ -303,7 +305,7 @@ describe('the one confirm row of a batch of force pushes', () => {
     });
 
     screen.getByText(
-      'Force push 2 branches? harborline/fix-ledger (1 file differs from the start), harborline/fix-notify (1 commit on origin is not in this branch). Each earlier version is kept as a backup.',
+      'harborline/fix-ledger (1 file differs from the start), harborline/fix-notify (1 commit on origin is not in this branch). Each earlier version is kept as a backup.',
     );
   });
 

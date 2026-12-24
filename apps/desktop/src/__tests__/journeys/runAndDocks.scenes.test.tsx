@@ -35,26 +35,20 @@ const pressTool = async ({ name }: { readonly name: 'Terminal' | 'Browser' }): P
 };
 
 describe('journey: the Lead page is the chat', () => {
-  it('draws no Agents rail and one page head with the session name, crumbs and the Lead title', async () => {
+  it('draws no Agents rail and one page head with the back button and the Lead title', async () => {
     await journey.mount({ name: 'run-page-many' });
 
     expect(screen.queryByRole('complementary', { name: 'Agents' })).toBeNull();
     expect(screen.queryByRole('tree', { name: 'Agents' })).toBeNull();
-    expect(journey.partOf({ selector: '[data-testid="overview-title"]' }).textContent).not.toBe('');
-    expect(journey.crumbsOf()[0]).toBe(
-      journey.partOf({ selector: '[data-testid="overview-title"]' }).textContent,
-    );
+    expect(journey.backWordOf()).toBe('Back to Overview');
     expect(journey.partOf({ selector: '[data-session-head-page] h1' }).textContent).not.toBe('');
     expect(journey.partOf({ selector: '[data-session-aside]' }).childElementCount).toBe(0);
   });
 
-  it('opens an agent page with one page head, its trail, and its chat', async () => {
+  it('opens an agent page with one page head, its back button, and its chat', async () => {
     await journey.mount({ name: 'agentlead' });
 
-    expect(journey.partOf({ selector: '[data-testid="overview-title"]' }).textContent).not.toBe('');
-    expect(journey.crumbsOf()[0]).toBe(
-      journey.partOf({ selector: '[data-testid="overview-title"]' }).textContent,
-    );
+    expect(journey.backWordOf()).toBe('Back to Implementer');
     const row = journey.partOf({ selector: '[data-session-head-page]' });
     expect(within(row).getByRole('heading', { level: 1 }).textContent).not.toBe('');
     expect(journey.view().agentId).not.toBeNull();

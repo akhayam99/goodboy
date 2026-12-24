@@ -2,7 +2,7 @@ import { MODEL_REFUSAL, type AutoDelegationRole } from '@goodboy/core/auto';
 import { isProviderUsable } from '@goodboy/core/providers';
 import {
   mergeAutoAttemptBaselineStatement,
-  patchLiveAutoDelegationRoutingStatement,
+  moveLiveAutoDelegation,
   type AutoAttempt,
   type AutoDelegation,
   type AutoTree,
@@ -56,13 +56,22 @@ const movedDelegationOf = async ({
     ...routingPickOf({ outcome }),
     failovers: [...earlier, line],
   };
-  const patch = patchLiveAutoDelegationRoutingStatement({
+  const isMoved = await moveLiveAutoDelegation({
+    db: ctx.db,
     delegationId: delegation.id,
     generation: tree.generation,
     routing: next,
+    childAgentId: delegation.childAgentId,
+    provider: outcome.provider,
+    model: outcome.model,
+    effort: outcome.effort,
   });
-  const written = await ctx.db.execute(patch.sql, patch.params);
-  return written.rowsAffected > 0 ? { ...delegation, routing: next } : null;
+  if (!isMoved) {
+    return null;
+  }
+  const moved = { ...delegation, routing: next };
+  ctx.ports.noteAgentMoved({ sessionId: tree.sessionId, delegation: moved });
+  return moved;
 };
 
 const waitForProvider = async ({ ctx, tree, attempt, failover, role }: Params) => {

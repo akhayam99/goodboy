@@ -11,6 +11,7 @@ type Params = {
   readonly pr: PullRequestState | null;
   readonly canEdit: boolean;
   readonly isKeyActive: boolean;
+  readonly onStart: () => void;
   readonly onSaved: () => void;
 };
 
@@ -30,6 +31,7 @@ export const usePullRequestTitleEdit = ({
   pr,
   canEdit,
   isKeyActive,
+  onStart,
   onSaved,
 }: Params): PullRequestTitleEdit => {
   const editPr = useAppStore((state) => state.editPr);
@@ -50,7 +52,8 @@ export const usePullRequestTitleEdit = ({
     setDraft(title);
     setError(null);
     setIsEditing(true);
-  }, [isAllowed, title]);
+    onStart();
+  }, [isAllowed, onStart, title]);
 
   const cancel = useCallback(() => {
     if (isBusy) {

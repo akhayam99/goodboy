@@ -5,10 +5,10 @@ import {
   ErrorStrip,
   PaneShell,
   RefreshIconButton,
-  StateBadge,
   appScrollIntoView,
+  tintClasses,
 } from '@goodboy/ui';
-import type { FramePage } from '@goodboy/ui';
+import type { FramePage, PageBack } from '@goodboy/ui';
 import type { ProviderDisplayInfo } from '../providers';
 import { useAppStore } from '../../../store';
 import { ProviderMenu } from '../../actions/ProviderMenu';
@@ -28,6 +28,7 @@ import { ProviderTitle } from './ProviderTitle';
 import { useProviderStateWord } from './useProviderStateWord';
 
 type Props = {
+  readonly back?: PageBack;
   readonly info: ProviderDisplayInfo;
   readonly shouldAutoConnect: boolean;
   readonly shouldAutoUpdate: boolean;
@@ -39,6 +40,7 @@ type Props = {
 };
 
 export const ProviderDetailBody = ({
+  back,
   info,
   shouldAutoConnect,
   shouldAutoUpdate,
@@ -83,10 +85,11 @@ export const ProviderDetailBody = ({
   return (
     <PaneShell
       scroll="body"
+      back={back}
       {...(page !== undefined && { page })}
       {...(animationClassName !== undefined && { animationClassName })}
       title={<ProviderTitle providerId={id} label={info.label} />}
-      badge={<StateBadge tone={stateWord.tone}>{stateWord.word}</StateBadge>}
+      meta={<span className={tintClasses(stateWord.tone).text}>{stateWord.word}</span>}
       actions={
         <>
           <RefreshIconButton

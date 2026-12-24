@@ -10,6 +10,7 @@ import { runRowAlign } from './validateScenesRowAlign.mjs';
 import { runRunTailFit } from './validateScenesRunTailFit.mjs';
 import { runPageColumn } from './validateScenesPageColumn.mjs';
 import { runRowStart } from './validateScenesRowStart.mjs';
+import { runTerminalFoot } from './validateScenesTerminalFoot.mjs';
 import { runTitleBand } from './validateScenesTitleBand.mjs';
 import { runToolSignal } from './validateScenesToolSignal.mjs';
 import { runWorkSurfaces } from './validateScenesWorkSurfaces.mjs';
@@ -26,6 +27,7 @@ export const runFitProbes = async (context) => {
   await runRowAlign(context);
   await runRunTailFit(context);
   await runPageColumn(context);
+  await runTerminalFoot(context);
   await runTitleBand(context);
   await runRowStart(context);
   await runToolSignal(context);

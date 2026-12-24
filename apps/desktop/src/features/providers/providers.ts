@@ -56,6 +56,7 @@ export type ProviderDisplayInfo = ProviderInfoBase & {
   readonly docsUrl: string;
   readonly standing?: ProviderHealthStanding;
   readonly isBreakerOpen?: boolean;
+  readonly isSignInRefused?: boolean;
 };
 
 const PROVIDER_DOCS: Record<ProviderId, string> = {

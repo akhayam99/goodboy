@@ -5,39 +5,28 @@ import {
   Button,
   HeaderActions,
   ICON_SIZE,
-  Notice,
   PaneTitleRow,
   Tooltip,
+  TruncatedText,
 } from '@goodboy/ui';
-import type { PullRequestHost, PullRequestState, SessionId } from '@goodboy/types';
-import type { BranchTab } from '../../../../store/slices/navigation/types';
-import { pullRequestKindOf } from '../../../../shared/utils/pullRequestKind';
-import { usePullRequestTitleEdit } from '../../hooks/usePullRequestTitleEdit';
-import { PullRequestTitle } from '../PullRequestTab/PullRequestTitle';
-
+import { MiddleText } from '../../../../shared/components/MiddleText';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { actionButtonStateOf } from '../../../actions/actionButtonStateOf';
 import type { BranchControls } from '../../hooks/useBranchControls';
 import { branchShownIdsOf, type BranchPrimary } from '../../branchPrimary';
-import { requestNounLabel } from '../../requestNounLabel';
 import { BranchOverflow } from './BranchOverflow';
-import { BranchStateChip } from './BranchStateChip';
 
 type Props = {
-  readonly sessionId: SessionId;
-  readonly host?: PullRequestHost;
-  readonly pr: PullRequestState | null;
-  readonly fallbackTitle: string;
+  readonly title: string;
+  readonly isPath?: boolean;
   readonly controls: BranchControls;
   readonly isPushBusy: boolean;
   readonly isPrimaryYielding: boolean;
   readonly isStepHidden?: boolean;
-  readonly tab: BranchTab;
-  readonly isActive?: boolean;
-  readonly canEditTitle: boolean;
   readonly line?: ReactNode;
-  readonly onMutated: () => void;
 };
+
+const FILE_NAME = /[^/]*$/;
 
 type ButtonParams = {
   readonly action: BranchPrimary;
@@ -46,29 +35,16 @@ type ButtonParams = {
 };
 
 export const BranchHeader = ({
-  sessionId,
-  host = 'github',
-  pr,
-  fallbackTitle,
+  title,
+  isPath = false,
   controls,
   isPushBusy,
   isPrimaryYielding,
   isStepHidden = false,
-  tab,
-  isActive = true,
-  canEditTitle,
   line = null,
-  onMutated,
 }: Props) => {
   const primary = isStepHidden ? null : controls.primary;
   const secondary = isStepHidden ? null : controls.secondary;
-  const titleEdit = usePullRequestTitleEdit({
-    sessionId,
-    pr,
-    canEdit: canEditTitle,
-    isKeyActive: isActive && tab === 'pr',
-    onSaved: onMutated,
-  });
 
   const buttonOf = ({ action, slot, variant }: ButtonParams) => {
     const rebaseWork = action.actionId === 'diff.rebase' ? controls.rebaseWork : null;
@@ -123,68 +99,37 @@ export const BranchHeader = ({
     controls.pullRequestControls.confirming !== null ||
     controls.sessionControls.confirming !== null;
   const primaryVariant = isYielding ? 'secondary' : 'primary';
-  const prKind = pr === null ? 'none' : pullRequestKindOf({ state: pr.state, isDraft: pr.isDraft });
   return (
-    <div className="relative flex min-w-0 flex-col gap-tight">
-      <PaneTitleRow
-        badge={pr === null ? null : <BranchStateChip state={prKind} host={host} />}
-        title={
-          <PullRequestTitle
-            title={pr?.title ?? fallbackTitle}
-            edit={titleEdit}
-            noun={requestNounLabel({ host })}
-          />
-        }
-        meta={
-          titleEdit.isEditing ? (
-            <span className="text-meta text-muted-foreground">Enter saves, Esc cancels</span>
-          ) : (
-            line
-          )
-        }
-        actions={
-          <HeaderActions
-            secondary={
-              secondary === null
-                ? null
-                : buttonOf({ action: secondary, slot: 'secondary', variant: 'secondary' })
-            }
-            primary={
-              primary === null
-                ? null
-                : buttonOf({ action: primary, slot: 'primary', variant: primaryVariant })
-            }
-            overflow={
-              <BranchOverflow
-                diffControls={controls.diffControls}
-                pullRequestControls={controls.pullRequestControls}
-                shownIds={shownIds}
-                isRebaseStopOpen={controls.hasOpenRebaseStop}
-                onPush={controls.pushFromMenu}
-              />
-            }
-          />
-        }
-      />
-      {titleEdit.error !== null && (
-        <Notice
-          tone="danger"
-          placement="inline"
-          role="alert"
-          title="Couldn't save the title"
-          body={titleEdit.error}
-          actions={
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={titleEdit.save}
-              isBusy={titleEdit.isBusy}
-            >
-              Retry
-            </Button>
+    <PaneTitleRow
+      title={
+        <TruncatedText as="span" tooltip={title}>
+          {isPath ? <MiddleText value={title} tail={FILE_NAME} /> : title}
+        </TruncatedText>
+      }
+      meta={line}
+      actions={
+        <HeaderActions
+          secondary={
+            secondary === null
+              ? null
+              : buttonOf({ action: secondary, slot: 'secondary', variant: 'secondary' })
+          }
+          primary={
+            primary === null
+              ? null
+              : buttonOf({ action: primary, slot: 'primary', variant: primaryVariant })
+          }
+          overflow={
+            <BranchOverflow
+              diffControls={controls.diffControls}
+              pullRequestControls={controls.pullRequestControls}
+              shownIds={shownIds}
+              isRebaseStopOpen={controls.hasOpenRebaseStop}
+              onPush={controls.pushFromMenu}
+            />
           }
         />
-      )}
-    </div>
+      }
+    />
   );
 };
