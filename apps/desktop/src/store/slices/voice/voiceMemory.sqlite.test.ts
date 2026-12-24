@@ -75,7 +75,15 @@ const round = ({ calls, isFinal = false, heard }: RoundParams): string =>
     ...(heard === undefined ? {} : { heard }),
   });
 
-const doOn = (tool: string): string =>
+type ToolParams = {
+  readonly tool: string;
+};
+
+type WorkspaceParams = {
+  readonly workspaceId: WorkspaceId;
+};
+
+const doOn = ({ tool }: ToolParams): string =>
   round({ calls: [{ tool, args: { sessionId: { spoken: 'the webhook one' } } }], isFinal: true });
 
 const askBack = ({ question, options }: AskParams): string =>
@@ -118,7 +126,8 @@ const foldCalls = () =>
 const asked = () =>
   model.prompts.filter((prompt) => !prompt.systemPrompt.includes('running summary'));
 
-const savedIn = (workspaceId: WorkspaceId) => listVoiceThreads({ db: storySqlite(), workspaceId });
+const savedIn = ({ workspaceId }: WorkspaceParams) =>
+  listVoiceThreads({ db: storySqlite(), workspaceId });
 
 const lastPrompt = (): string =>
   model.prompts.filter((prompt) => !prompt.systemPrompt.includes('running summary')).at(-1)
@@ -186,7 +195,26 @@ beforeEach(async () => {
     VOICE_NEW_TOPIC,
     ...(mark === undefined
       ? []
-      : [{ ...mark, id: 'test.tidy', undo: 'toast' as const, phrases: { it: [], en: [] } }]),
+      : [
+          { ...mark, id: 'test.tidy', undo: 'toast' as const, phrases: { it: [], en: [] } },
+          {
+            ...mark,
+            id: 'test.count',
+            phrases: { it: [], en: [] },
+            run: () =>
+              Promise.resolve({
+                isOk: true as const,
+                touched: [],
+                answer: {
+                  headline: 'Review the webhook session next',
+                  facts: [{ label: 'Pull request', value: '#412' }],
+                  target: null,
+                  items: [],
+                  asOf: 1,
+                },
+              }),
+          },
+        ]),
   ];
   kit = voiceTestKit({ store, names: { 'the webhook one': fx.s2.id }, extra: commands });
 });
@@ -203,6 +231,18 @@ describe('what the model remembers of a turn', () => {
     expect(lastPrompt()).not.toContain('did "Answered"');
   });
 
+  it('keeps the answer a command gave, so the next sentence can build on it', async () => {
+    model.say({ text: doOn({ tool: 'test.count' }) });
+
+    await say({ text: 'what do I do next' });
+    await say({ text: 'do that' });
+
+    expect(thread()?.turns[0]?.answer).toBe('Review the webhook session next (pull request #412)');
+    expect(lastPrompt()).toContain(
+      'answered "Review the webhook session next (pull request #412)"',
+    );
+  });
+
   it('cuts a long answer at about 400 characters', async () => {
     model.say({ text: answer({ text: 'ledger '.repeat(200) }) });
 
@@ -212,7 +252,7 @@ describe('what the model remembers of a turn', () => {
   });
 
   it('keeps what each step did', async () => {
-    model.say({ text: doOn('test.mark') });
+    model.say({ text: doOn({ tool: 'test.mark' }) });
 
     await say({ text: 'mark the webhook one' });
     await say({ text: 'again' });
@@ -387,8 +427,8 @@ describe('one conversation', () => {
     expect(thread()?.id).toBe(other?.id);
     expect(thread()?.turns.map((turn) => turn.said)).toEqual(['what waits here']);
     expect(foldCalls()).toEqual([]);
-    expect((await savedIn(HARBORLINE))[0]?.turns).toHaveLength(1);
-    const northwind = await savedIn(fx.workspace.id);
+    expect((await savedIn({ workspaceId: HARBORLINE }))[0]?.turns).toHaveLength(1);
+    const northwind = await savedIn({ workspaceId: fx.workspace.id });
     expect(northwind.map((row) => row.id)).toEqual([first?.id]);
     expect(northwind[0]?.turns.map((turn) => turn.said)).toEqual([
       'what needs me',
@@ -411,14 +451,16 @@ describe('one conversation', () => {
     gate.open();
     await late;
     await vi.waitFor(async () => {
-      const closed = (await savedIn(fx.workspace.id)).find((row) => row.id === first?.id);
+      const closed = (await savedIn({ workspaceId: fx.workspace.id })).find(
+        (row) => row.id === first?.id,
+      );
       expect(closed?.summary).toBe('They asked what needs them.');
     });
 
     expect(fresh?.id).not.toBe(first?.id);
     expect(thread()?.id).toBe(fresh?.id);
     expect(thread()?.turns).toEqual([]);
-    const rows = await savedIn(fx.workspace.id);
+    const rows = await savedIn({ workspaceId: fx.workspace.id });
     expect(rows[0]?.id).toBe(fresh?.id);
     const old = rows.find((row) => row.id === first?.id);
     const kept = `${foldCalls()[0]?.userMessage ?? ''} ${JSON.stringify(old?.turns ?? [])}`;
@@ -438,7 +480,9 @@ describe('one conversation', () => {
 
     const all = ['first thing', 'second thing', 'third thing'];
     expect(thread()?.turns.map((turn) => turn.said)).toEqual(all);
-    expect((await savedIn(fx.workspace.id))[0]?.turns.map((turn) => turn.said)).toEqual(all);
+    expect(
+      (await savedIn({ workspaceId: fx.workspace.id }))[0]?.turns.map((turn) => turn.said),
+    ).toEqual(all);
   });
 
   it('shows the turns another window added when this one comes back to the front', async () => {
@@ -490,7 +534,7 @@ describe('an answer that carries an instruction from outside', () => {
 
   it('makes a later change with no undo wait for a yes', async () => {
     await readAndAnswer();
-    model.say({ text: doOn('test.mark') });
+    model.say({ text: doOn({ tool: 'test.mark' }) });
 
     await say({ text: 'do what it says' });
 
@@ -500,7 +544,7 @@ describe('an answer that carries an instruction from outside', () => {
 
   it('lets a later change that has an undo run', async () => {
     await readAndAnswer();
-    model.say({ text: doOn('test.tidy') });
+    model.say({ text: doOn({ tool: 'test.tidy' }) });
 
     await say({ text: 'mark the webhook one' });
 
@@ -509,7 +553,7 @@ describe('an answer that carries an instruction from outside', () => {
 
   it('lets a later step that only opens a place run', async () => {
     await readAndAnswer();
-    model.say({ text: doOn('test.navigate') });
+    model.say({ text: doOn({ tool: 'test.navigate' }) });
 
     await say({ text: 'open the webhook one' });
 
@@ -522,7 +566,7 @@ describe('an answer that carries an instruction from outside', () => {
       model.say({ text: answer({ text: 'Fine.' }) });
       await say({ text: `note ${turn}` });
     }
-    model.say({ text: doOn('test.mark') });
+    model.say({ text: doOn({ tool: 'test.mark' }) });
 
     await say({ text: 'mark the webhook one' });
 

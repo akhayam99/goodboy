@@ -22,11 +22,13 @@ export const noteAskedTurn = async ({
 }: Params): Promise<void> => {
   const state = get();
   const plan = state.voicePlan;
-  if (run.workspaceId === null || plan === null || plan.id !== planId) {
+  const threadId = run.threadId ?? null;
+  if (run.workspaceId === null || threadId === null || plan === null || plan.id !== planId) {
     return;
   }
   await state.recordVoiceTurn({
     workspaceId: run.workspaceId,
+    threadId,
     turn: {
       id: planId,
       said: plan.utterance,

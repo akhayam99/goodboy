@@ -116,14 +116,23 @@ one row. A turn that read untrusted text keeps `isTainted` once set, and the
 summary fold gets only the lines the app wrote for it (`turnLineOf` with
 `isForSummary`): what was said, the reads, the steps and the outcome, never the
 answer or a question the model wrote. The conversation is one `voice_threads`
-row per topic. A phrase keeps the topic it was said in (`liveThreadIdOf`, on
-the loop and on `PlanRun.threadId`), and `recordVoiceTurn` writes the turn
-there: it reads the rows inside the serial queue, adds the turn by id to the
-row it read, and puts the result in `voiceThread` only when that topic is the
-one in front. A late answer after a workspace change or after New topic is
-saved in its own topic, keeps that topic's `lastAt`, and closes no other one.
-The fold and a picked option cut the row they read too, so a second window
-never writes over the turns of the first. A row copied from
+row per topic. A phrase keeps the topic it was said in: `openVoiceTopic` gives
+its id before the phrase starts, on the loop and on `PlanRun.threadId`, and
+`notePlanTurn`, `noteAskedTurn` and the loop pass it to `recordVoiceTurn`,
+which takes no null: a turn never goes to "the newest topic". The first
+phrase of a workspace has no topic yet, so `openVoiceTopic` holds a new one in
+memory and nothing is written until a turn lands in it. A phrase that did
+nothing leaves no row, so no empty topic shows in the chat or counts among
+the twenty kept. Every write goes through `saveVoiceThread`, a compare and
+swap: it reads the row, applies the change, and writes only where the stored
+row is still the one it read. If another window wrote first it reads again
+and applies the same change, four times at most, then fails with the error
+of a failed save. Recording a turn, a picked option, the fold and the close
+of a topic all pass through it (`write` in `threadActions`). A fold is
+dropped when the summary or the turns it read are no longer there. The result
+goes in `voiceThread` only when that topic is the one in front. A late answer
+after a workspace change or after New topic is saved in its own topic, keeps
+that topic's `lastAt`, and closes no other one. A row copied from
 the old `voice_history` has no workspace or thread. Each step keeps its ids
 and its inverse call. `undoHistoryEntry` undoes the steps of an entry in
 reverse, through the undo stack in the same run and through the saved inverse
@@ -200,20 +209,29 @@ each terminal command and before a terminal look. `terminalWaitOf` reads a fact
 as `atPrompt`, `running`, `waiting` with the last line as the question,
 `secret`, `ended` or `unknown`. `secret` is the echo off with line input
 (`terminal_input_mode.rs`), or a last line that asks for a password, a token
-or a passphrase. No command types into a `secret` tab. A fact whose foreground
+or a passphrase. That line is read before every other answer, the idle shell
+included, where it must end with a colon or a question mark so a prompt like
+`secrets >` stays `atPrompt`. No command types into a `secret` tab. A fact whose foreground
 or echo flag came back null is `unknown`, never `atPrompt`: a command opens
-another tab, a key asks first and an answer refuses. A shell can ask by itself
+another tab, and a key or an answer refuses with the words of
+`terminalUnreadOf`, at the plan and again at the yes. Ctrl C alone types
+nothing, so it stays possible there behind its card. A shell can ask by itself
 at start (an update, `[Y/n]`): no program runs in front, yet the tab is
 `waiting`, so a key answers it and a command opens another tab.
 
 - `terminal.press` takes keys from a closed set (`terminalKeysOf`), at most
-  six. It runs at once on a `waiting` tab that is on screen (`isTabOnScreen`).
-  Ctrl C, a tab that is not `waiting`, a tab that is not on screen and a phrase
-  that read text from outside ask first. The card of a tab that is not on
-  screen names the tab and its question. A key the person said goes at once to
-  the tab on screen after such a read too: `isSaid` compares the raw sentence,
-  never the corrected one (`areKeysSaid`), and a sentence that negates the key
-  ("non premere y", "don't press y") does not count.
+  six. It runs at once when the person said the key and the tab is `waiting`
+  and on screen (`isTabOnScreen`). Ctrl C, a tab that is not `waiting`, a tab
+  that is not on screen and a key the person did not say ask first. That last
+  rule is `gateStep`: a command that declares `isSaid` and gets false asks,
+  in a clean conversation too. `startPlan` puts the words of the person on its
+  `PlanRun` as `said`, so the fast lane answers `isSaid` like the loop does.
+  The card of a tab that is not on screen names the tab and its question. A
+  key the person said goes at once to the tab on screen after a read of
+  outside text too: `isSaid` compares the raw sentence,
+  never the corrected one (`areKeysSaid`), whole keys in the order asked, never
+  their bytes, so "press down" does not say Esc. A sentence that negates the
+  key ("non premere y", "don't press y") does not count.
 - `terminal.answer` types one short line and Enter. It is `confirm` whatever
   the phrase says, and refuses a shell at its prompt.
 - The question a program printed is text from outside. `quote` names it and

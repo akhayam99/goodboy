@@ -7,15 +7,25 @@ import type { VoiceContext, VoiceContextTurn } from './voiceTypes';
 
 const AT = '2026-12-24T09:05:00.000Z';
 
-const turnOf = (patch: Partial<VoiceContextTurn>): VoiceContextTurn => ({
-  said: 'open one',
-  headline: 'Done.',
-  outcome: 'Done.',
-  at: AT,
-  ...patch,
-});
+type TurnParams = Partial<VoiceContextTurn>;
 
-const contextOf = (count: number): VoiceContext => ({
+type CountParams = {
+  readonly count: number;
+};
+
+type ContextParams = {
+  readonly context: VoiceContext;
+};
+
+const turnOf = ({
+  said = 'open one',
+  headline = 'Done.',
+  outcome = 'Done.',
+  at = AT,
+  ...rest
+}: TurnParams): VoiceContextTurn => ({ said, headline, outcome, at, ...rest });
+
+const contextOf = ({ count }: CountParams): VoiceContext => ({
   now: AT,
   summary: 'Looked at payments-api on Northwind.',
   focus: [{ kind: 'session', label: 'Retry webhooks' }],
@@ -28,7 +38,7 @@ const contextOf = (count: number): VoiceContext => ({
   ).slice(-6),
 });
 
-const promptOf = (context: VoiceContext): string =>
+const promptOf = ({ context }: ContextParams): string =>
   buildVoiceTurn({
     tools: [],
     screen: { place: 'board', titles: [] },
@@ -146,11 +156,13 @@ describe('a turn in the memory', () => {
 
 describe('the conversation in the prompt', () => {
   it('has the same size after 60 turns as after 12', () => {
-    expect(promptOf(contextOf(60)).length).toBe(promptOf(contextOf(12)).length);
+    expect(promptOf({ context: contextOf({ count: 60 }) }).length).toBe(
+      promptOf({ context: contextOf({ count: 12 }) }).length,
+    );
   });
 
   it('says what time it is now, outside the fence', () => {
-    const lines = contextBlockOf({ context: contextOf(2) });
+    const lines = contextBlockOf({ context: contextOf({ count: 2 }) });
 
     expect(lines[0]).toBe('Conversation so far, oldest turn first:');
     expect(lines).toContain(`Now: ${stampOf({ at: AT })}`);

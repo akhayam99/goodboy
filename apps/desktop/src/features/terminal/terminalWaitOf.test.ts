@@ -4,17 +4,10 @@ import { terminalWaitOf } from './terminalWaitOf';
 
 type FactParams = Partial<Pick<TerminalFact, 'isBusy' | 'isSecretInput' | 'text'>>;
 
-const waitOf = (fact: FactParams) =>
+const waitOf = ({ isBusy = false, isSecretInput = false, text = '' }: FactParams) =>
   terminalWaitOf({
     tab: { status: 'running' },
-    fact: {
-      terminalId: 'tab-1',
-      isBusy: false,
-      isSecretInput: false,
-      text: '',
-      offset: 1,
-      ...fact,
-    },
+    fact: { terminalId: 'tab-1', isBusy, isSecretInput, text, offset: 1 },
   });
 
 describe('terminalWaitOf', () => {
@@ -30,6 +23,14 @@ describe('terminalWaitOf', () => {
     expect(waitOf({ text: 'northwind % ' }).state).toBe('atPrompt');
     expect(waitOf({ text: 'northwind > ' }).state).toBe('atPrompt');
     expect(waitOf({ text: 'Proceed? [Y/n] y\r\ndone\r\nnorthwind $ ' }).state).toBe('atPrompt');
+  });
+
+  it('reads a password asked at an idle shell as secret, and a plain prompt as a prompt', () => {
+    expect(waitOf({ text: 'Password: ' }).state).toBe('secret');
+    expect(waitOf({ text: 'Enter passphrase for key: ' }).state).toBe('secret');
+    expect(waitOf({ text: 'Password: ', isSecretInput: null }).state).toBe('secret');
+    expect(waitOf({ text: 'secrets > ' }).state).toBe('atPrompt');
+    expect(waitOf({ text: 'northwind/tokens % ' }).state).toBe('atPrompt');
   });
 
   it('keeps a hidden input of the shell itself secret', () => {

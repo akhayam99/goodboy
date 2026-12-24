@@ -161,7 +161,14 @@ const stepNow = () => store.getState().voicePlan?.steps[0];
 const sayYes = () =>
   store.getState().confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
 
-const press = (keys: string) => runStep({ commandId: 'terminal.press', args: { keys } });
+const press = async (keys: string) => {
+  await store.getState().startPlan({
+    utterance: `press ${keys}`,
+    ports: ports(),
+    steps: [{ commandId: 'terminal.press', args: { keys } }],
+  });
+  return store.getState().voicePlan?.steps[0];
+};
 
 const UNREAD: World = { isBusy: null, text: 'Password:', isSecretInput: null };
 
@@ -239,6 +246,45 @@ describe('terminal.press', () => {
     expect(written).toEqual([`${FIRST.id}:y`]);
   });
 
+  it('asks before a key the model chose and the person never said, in a clean conversation too', async () => {
+    model.say({
+      text: JSON.stringify({
+        calls: [{ tool: 'terminal.press', args: { keys: 'y' } }],
+        final: true,
+      }),
+    });
+
+    await store.getState().submitUtterance({
+      text: 'answer what the terminal wants',
+      language: 'en',
+      source: 'typed',
+      ports: ports(),
+    });
+
+    expect(stepNow()?.pending).toEqual({
+      kind: 'confirm',
+      text: 'Press Y in the terminal tab tab-first, which asks "Proceed? [Y/n]"',
+      verb: 'Press',
+    });
+    expect(written).toEqual([]);
+
+    await sayYes();
+
+    expect(stepNow()?.status).toBe('done');
+    expect(written).toEqual([`${FIRST.id}:y`]);
+  });
+
+  it('asks before a key of a plan that starts with no model when its words do not say it', async () => {
+    await store.getState().startPlan({
+      utterance: 'do what it wants',
+      ports: ports(),
+      steps: [{ commandId: 'terminal.press', args: { keys: 'y' } }],
+    });
+
+    expect(stepNow()?.pending?.kind).toBe('confirm');
+    expect(written).toEqual([]);
+  });
+
   it.each([
     ['press y', 'said'],
     ['answer what the terminal wants', 'not said'],
@@ -268,13 +314,46 @@ describe('terminal.press', () => {
     expect(written).toEqual([`${SHELL.id}:y`]);
   });
 
-  it('asks before a key in a tab whose state could not be read', async () => {
+  it('presses no key in a tab whose state could not be read, and says so', async () => {
     world[FIRST.id] = { ...UNREAD, text: 'Still installing' };
 
     const step = await press('enter');
 
-    expect(step?.pending?.kind).toBe('confirm');
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe("What the terminal tab tab-first is doing can't be read right now.");
     expect(written).toEqual([]);
+  });
+
+  it('presses no key after the yes when the state can no longer be read', async () => {
+    world[FIRST.id] = { isBusy: true, text: 'Still installing' };
+    await press('y');
+    expect(stepNow()?.pending?.kind).toBe('confirm');
+
+    world[FIRST.id] = { ...UNREAD, text: 'Still installing' };
+    await sayYes();
+
+    expect(stepNow()?.status).toBe('failed');
+    expect(stepNow()?.reason).toBe(
+      "What the terminal tab tab-first is doing can't be read right now.",
+    );
+    expect(written).toEqual([]);
+  });
+
+  it('still stops what runs with Ctrl C alone in a tab whose state could not be read', async () => {
+    world[FIRST.id] = { ...UNREAD, text: 'Still installing' };
+
+    const mixed = await press('ctrl c, y');
+    expect(mixed?.reason).toBe("What the terminal tab tab-first is doing can't be read right now.");
+
+    const step = await press('ctrl c');
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Press Ctrl C in the terminal tab tab-first and stop what runs there',
+    );
+    expect(written).toEqual([]);
+
+    await sayYes();
+
+    expect(written).toEqual([`${FIRST.id}:\u0003`]);
   });
 
   it('gives the model the question a program printed as outside text and marks the turn', async () => {

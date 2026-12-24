@@ -20,8 +20,13 @@ export const areKeysSaid = ({ keys, said }: Params): boolean => {
     .filter((word) => word !== '' && !JOINERS.has(word.toLowerCase()))
     .map((word) => {
       const key = terminalKeysOf({ text: word });
-      return key.isOk ? key.bytes : NO_KEY;
-    })
-    .join('');
-  return heard.includes(wanted.bytes);
+      return key.isOk && key.names.length === 1 ? key.names[0] : NO_KEY;
+    });
+  const last = heard.length - wanted.names.length;
+  for (let start = 0; start <= last; start += 1) {
+    if (wanted.names.every((name, offset) => heard[start + offset] === name)) {
+      return true;
+    }
+  }
+  return false;
 };

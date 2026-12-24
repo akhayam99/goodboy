@@ -36,35 +36,30 @@ type WorkParams<T> = {
   readonly work: () => Promise<T>;
 };
 
-type RowsParams = {
-  readonly rows: Rows;
+type BaseParams = {
+  readonly base: VoiceThreadRecord | null;
 };
 
-type ReadParams<T> = VoiceThreadTargetParams & {
-  readonly work: (params: RowsParams) => Promise<T>;
-  readonly missed: T;
+type Held = {
+  thread: VoiceThreadRecord | null;
 };
 
-type SaveParams = {
-  readonly thread: VoiceThreadRecord;
-  readonly isFront: boolean;
-};
-
-type RowParams = {
-  readonly rows: Rows;
+type WriteParams = {
   readonly threadId: string;
+  readonly change: (params: BaseParams) => VoiceThreadRecord | null;
+  readonly willFront?: boolean;
 };
 
-type TargetParams = VoiceThreadTargetParams & {
-  readonly rows: Rows;
-  readonly threadId: string | null;
+type ThreadParams = {
+  readonly threadId: string;
 };
 
 type FoldParams = VoiceThreadTargetParams & {
   readonly threadId: string;
 };
 
-type CutParams = FoldParams & {
+type CutParams = ThreadParams & {
+  readonly from: string;
   readonly summary: string;
   readonly folded: ReadonlySet<string>;
   readonly isFront: boolean;
@@ -106,68 +101,83 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
     });
   };
 
-  const save = async ({ thread, isFront }: SaveParams): Promise<boolean> => {
-    try {
-      await saveVoiceThread({ db: tauriDatabase, record: thread });
-    } catch (error: unknown) {
-      warnSave({ error });
-      return false;
-    }
+  const opened = new Map<string, VoiceThreadRecord>();
+
+  const isFrontOf = ({ threadId }: ThreadParams): boolean => {
     const front = get().voiceThread;
-    const voiceTopics = topicsWith({ topics: get().voiceTopics, thread });
-    if (isFront) {
-      set({ voiceThread: thread, voiceTopics });
-      return true;
-    }
-    if (front !== null && front.workspaceId === thread.workspaceId) {
-      set({ voiceTopics });
-    }
-    return true;
+    return front === null || front.id === threadId;
   };
 
-  const withRows = <T>({ workspaceId, work, missed }: ReadParams<T>): Promise<T> =>
+  const heldOf = ({ threadId }: ThreadParams): VoiceThreadRecord | null => {
+    const front = get().voiceThread;
+    if (front !== null && front.id === threadId) {
+      return front;
+    }
+    return [...opened.values()].find((thread) => thread.id === threadId) ?? null;
+  };
+
+  const write = ({
+    threadId,
+    change,
+    willFront = false,
+  }: WriteParams): Promise<VoiceThreadRecord | null> =>
     serial({
       work: async () => {
-        let rows: Rows;
+        let saved: VoiceThreadRecord | null;
         try {
-          rows = await listVoiceThreads({ db: tauriDatabase, workspaceId });
+          saved = await saveVoiceThread({
+            db: tauriDatabase,
+            id: threadId,
+            change: ({ stored }) => change({ base: stored ?? heldOf({ threadId }) }),
+          });
         } catch (error: unknown) {
           warnSave({ error });
-          return missed;
+          return null;
         }
-        return work({ rows });
+        if (saved === null) {
+          return null;
+        }
+        if (opened.get(saved.workspaceId)?.id === saved.id) {
+          opened.delete(saved.workspaceId);
+        }
+        const front = get().voiceThread;
+        const voiceTopics = topicsWith({ topics: get().voiceTopics, thread: saved });
+        if (willFront || isFrontOf({ threadId })) {
+          set({ voiceThread: saved, voiceTopics });
+          return saved;
+        }
+        if (front !== null && front.workspaceId === saved.workspaceId) {
+          set({ voiceTopics });
+        }
+        return saved;
       },
     });
 
-  const rowOf = ({ rows, threadId }: RowParams): VoiceThreadRecord | null => {
-    const front = get().voiceThread;
-    return (
-      rows.find((row) => row.id === threadId) ??
-      (front !== null && front.id === threadId ? front : null)
-    );
-  };
-
-  const targetOf = ({ rows, threadId, workspaceId }: TargetParams): VoiceThreadRecord | null => {
-    if (threadId !== null) {
-      return rowOf({ rows, threadId });
+  const rowsOf = async ({ workspaceId }: VoiceThreadTargetParams): Promise<Rows | null> => {
+    try {
+      return await listVoiceThreads({ db: tauriDatabase, workspaceId });
+    } catch (error: unknown) {
+      warnSave({ error });
+      return null;
     }
-    const front = get().voiceThread;
-    return rows[0] ?? (front !== null && front.workspaceId === workspaceId ? front : null);
   };
 
-  const cut = ({ workspaceId, threadId, summary, folded, isFront }: CutParams): Promise<boolean> =>
-    withRows({
-      workspaceId,
-      missed: false,
-      work: async ({ rows }) => {
-        const current = rowOf({ rows, threadId });
-        if (current === null || (isFront && get().voiceThread?.id !== threadId)) {
-          return false;
+  const cut = async ({ threadId, from, summary, folded, isFront }: CutParams): Promise<boolean> => {
+    const saved = await write({
+      threadId,
+      change: ({ base }) => {
+        const isHeld =
+          base !== null &&
+          base.summary === from &&
+          [...folded].every((id) => base.turns.some((turn) => turn.id === id));
+        if (base === null || !isHeld || (isFront && get().voiceThread?.id !== threadId)) {
+          return null;
         }
-        const turns = current.turns.filter((turn) => !folded.has(turn.id));
-        return save({ thread: { ...current, summary, turns }, isFront });
+        return { ...base, summary, turns: base.turns.filter((turn) => !folded.has(turn.id)) };
       },
     });
+    return saved !== null;
+  };
 
   const warned = new Set<string>();
 
@@ -216,11 +226,9 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
     ) {
       return false;
     }
-    const row = await withRows({
-      workspaceId,
-      missed: null,
-      work: async ({ rows }) => rows.find((candidate) => candidate.id === threadId) ?? thread,
-    });
+    const rows = await rowsOf({ workspaceId });
+    const row =
+      rows === null ? null : (rows.find((candidate) => candidate.id === threadId) ?? thread);
     if (row === null || row.turns.length === 0) {
       return false;
     }
@@ -233,7 +241,7 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
       return false;
     }
     const folded = new Set(row.turns.map((turn) => turn.id));
-    const isCut = await cut({ workspaceId, threadId, summary, folded, isFront: false });
+    const isCut = await cut({ threadId, from: row.summary, summary, folded, isFront: false });
     if (isCut) {
       warned.delete(threadId);
     }
@@ -267,7 +275,7 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
     }
     warned.delete(threadId);
     const folded = new Set(turns.map((turn) => turn.id));
-    return cut({ workspaceId, threadId, summary, folded, isFront: true });
+    return cut({ threadId, from: thread.summary, summary, folded, isFront: true });
   };
 
   const loadVoiceThread = async ({
@@ -299,72 +307,97 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
     });
   };
 
+  const openVoiceTopic = ({ workspaceId }: VoiceThreadTargetParams): string => {
+    const front = get().voiceThread;
+    if (front !== null && front.workspaceId === workspaceId) {
+      return front.id;
+    }
+    const thread = opened.get(workspaceId) ?? freshThread({ workspaceId, now: Date.now() });
+    opened.set(workspaceId, thread);
+    return thread.id;
+  };
+
   const recordVoiceTurn = async ({
     workspaceId,
-    threadId = null,
+    threadId,
     turn,
   }: RecordVoiceTurnParams): Promise<boolean> => {
-    const saved = await withRows({
-      workspaceId,
-      missed: null,
-      work: async ({ rows }) => {
-        const base = targetOf({ rows, threadId, workspaceId });
-        const front = get().voiceThread;
-        const isFront =
-          front === null ||
-          (front.workspaceId === workspaceId && (base === null || base.id === front.id));
-        const thread = nextThread({ thread: base, workspaceId, turn, now: Date.now(), isFront });
-        return (await save({ thread, isFront })) ? { thread, isFront } : null;
-      },
+    const saved = await write({
+      threadId,
+      change: ({ base }) =>
+        nextThread({
+          thread: base,
+          threadId,
+          workspaceId: base?.workspaceId ?? workspaceId,
+          turn,
+          now: Date.now(),
+          isFront: isFrontOf({ threadId }),
+        }),
     });
     if (saved === null) {
       return false;
     }
-    if (saved.isFront && foldableTurnsOf({ thread: saved.thread }).length > 0) {
-      void foldVoiceThread({ workspaceId, threadId: saved.thread.id });
+    if (get().voiceThread?.id === saved.id && foldableTurnsOf({ thread: saved }).length > 0) {
+      void foldVoiceThread({ workspaceId, threadId: saved.id });
     }
     return true;
   };
 
   const startVoiceTopic = async ({ workspaceId }: VoiceThreadTargetParams): Promise<boolean> => {
-    const started = await serial({
-      work: async () => {
-        const previous = get().voiceThread;
-        const thread = freshThread({ workspaceId, now: Date.now() });
-        return (await save({ thread, isFront: true })) ? { thread, previous } : null;
+    const thread = freshThread({ workspaceId, now: Date.now() });
+    const before: Held = { thread: null };
+    const saved = await write({
+      threadId: thread.id,
+      willFront: true,
+      change: () => {
+        before.thread = get().voiceThread;
+        return thread;
       },
     });
-    if (started === null) {
+    if (saved === null) {
       return false;
     }
-    void closeVoiceThread({ workspaceId, thread: started.previous, nextId: started.thread.id });
+    void closeVoiceThread({ workspaceId, thread: before.thread, nextId: saved.id });
     return true;
   };
 
-  const noteVoicePick = ({ workspaceId, turnId, picked }: NoteVoicePickParams): Promise<boolean> =>
-    withRows({
-      workspaceId,
-      missed: false,
-      work: async ({ rows }) => {
-        const front = get().voiceThread;
-        const known = front !== null && front.workspaceId === workspaceId ? [...rows, front] : rows;
-        const thread = known.find((row) => row.turns.some((turn) => turn.id === turnId));
-        const turn = thread?.turns.find((candidate) => candidate.id === turnId);
-        if (thread === undefined || turn?.asked === undefined || turn.asked.picked !== null) {
-          return false;
+  const noteVoicePick = async ({
+    workspaceId,
+    turnId,
+    picked,
+  }: NoteVoicePickParams): Promise<boolean> => {
+    const rows = await rowsOf({ workspaceId });
+    const front = get().voiceThread;
+    const known = [...(rows ?? []), ...(front === null ? [] : [front])];
+    const threadId = known.find((row) => row.turns.some((turn) => turn.id === turnId))?.id;
+    if (rows === null || threadId === undefined) {
+      return false;
+    }
+    const saved = await write({
+      threadId,
+      change: ({ base }) => {
+        const turn = base?.turns.find((candidate) => candidate.id === turnId);
+        if (base === null || turn?.asked === undefined || turn.asked.picked !== null) {
+          return null;
         }
         const asked = { ...turn.asked, picked };
-        return save({
-          thread: {
-            ...thread,
-            turns: thread.turns.map((candidate) =>
-              candidate.id === turnId ? { ...candidate, asked } : candidate,
-            ),
-          },
-          isFront: front !== null && front.id === thread.id,
-        });
+        return {
+          ...base,
+          turns: base.turns.map((candidate) =>
+            candidate.id === turnId ? { ...candidate, asked } : candidate,
+          ),
+        };
       },
     });
+    return saved !== null;
+  };
 
-  return { loadVoiceThread, recordVoiceTurn, startVoiceTopic, foldVoiceThread, noteVoicePick };
+  return {
+    loadVoiceThread,
+    openVoiceTopic,
+    recordVoiceTurn,
+    startVoiceTopic,
+    foldVoiceThread,
+    noteVoicePick,
+  };
 };
