@@ -18,6 +18,8 @@ pub const ENCODER_FRAMES_PER_SECOND: usize = 50;
 pub const FINAL_FLOOR_FRAMES: usize = 320;
 pub const PARTIAL_FLOOR_FRAMES: usize = 192;
 pub const WIDE_FRAMES: usize = 1_024;
+pub const CLEAR_LOG_PROBABILITY: f32 = -0.12;
+const WIDE_LOSS: f32 = 0.3;
 pub const MAX_FRAMES: usize = 1_500;
 const FRAME_STEP: usize = 32;
 const MIN_LOOP_TAIL: usize = 2;
@@ -356,6 +358,7 @@ fn look_again(
     let is_wide = pass.audio_ctx >= WIDE_FRAMES as i32;
     if spoken.text.is_empty()
         || is_wide
+        || spoken.log_probability > CLEAR_LOG_PROBABILITY
         || pass.words.is_empty()
         || has_only_known_words(pass, language, &spoken.text)
     {
@@ -366,7 +369,9 @@ fn look_again(
         ..*pass
     };
     let again = decode_in(decoder, &wide, &placed(language))?;
-    let is_worse = again.text.is_empty() || is_repeating(&again.text, pass.max_tokens);
+    let is_worse = again.text.is_empty()
+        || is_repeating(&again.text, pass.max_tokens)
+        || again.log_probability < spoken.log_probability - WIDE_LOSS;
     Ok(match is_worse {
         true => spoken,
         false => again,
@@ -528,6 +533,7 @@ mod tests {
         likelihoods: Vec<(&'static str, f32)>,
         loop_with_prompt: Option<&'static str>,
         wide_says: Option<&'static str>,
+        wide_likelihood: Option<f32>,
     }
 
     impl Fake {
@@ -539,6 +545,7 @@ mod tests {
                 likelihoods: Vec::new(),
                 loop_with_prompt: None,
                 wide_says: None,
+                wide_likelihood: None,
             }
         }
     }
@@ -572,11 +579,14 @@ mod tests {
                     end_ms: 500,
                     text: text.to_string(),
                     no_speech: 0.0,
-                    log_probability: self
-                        .likelihoods
-                        .iter()
-                        .find(|(language, _)| *language == job.language)
-                        .map_or(0.0, |(_, value)| *value),
+                    log_probability: self.wide_likelihood.filter(|_| is_wide).unwrap_or_else(
+                        || {
+                            self.likelihoods
+                                .iter()
+                                .find(|(language, _)| *language == job.language)
+                                .map_or(0.0, |(_, value)| *value)
+                        },
+                    ),
                 }],
             })
         }
@@ -761,8 +771,7 @@ mod tests {
             &mut Prior::default(),
             &[("it", &["mergia", "la", "di"]), ("en", &["open", "show"])],
         );
-        assert_eq!(languages(&decoder), ["en", "en", "it", "it"]);
-        assert_eq!(decoder.calls[3].audio_ctx, WIDE_FRAMES as i32);
+        assert_eq!(languages(&decoder), ["en", "en", "it"]);
         assert_eq!(answer.language.as_deref(), Some("it"));
         assert!(answer.text.starts_with("Mergia"));
     }
@@ -773,6 +782,7 @@ mod tests {
             vec![("it", "Atri il calendario")],
             Some(vec![guess("it", 0.99)]),
         );
+        decoder.likelihoods = vec![("it", -0.5)];
         decoder.wide_says = Some("Apri il calendario");
         let answer = auto(
             &mut decoder,
@@ -785,11 +795,38 @@ mod tests {
     }
 
     #[test]
+    fn a_clear_phrase_is_read_once_even_with_an_unknown_word() {
+        let mut decoder = Fake::new(
+            vec![("it", "Apri il quaderno")],
+            Some(vec![guess("it", 0.99)]),
+        );
+        decoder.likelihoods = vec![("it", -0.05)];
+        let answer = auto(&mut decoder, &mut Prior::default(), &[("it", &["apri"])]);
+        assert_eq!(answer.text, "Apri il quaderno");
+        assert_eq!(decoder.calls.len(), 1);
+    }
+
+    #[test]
+    fn a_wider_read_that_is_much_less_likely_is_dropped() {
+        let mut decoder = Fake::new(
+            vec![("it", "Passa la scheda")],
+            Some(vec![guess("it", 0.99)]),
+        );
+        decoder.likelihoods = vec![("it", -0.4)];
+        decoder.wide_says = Some("passale a scada");
+        decoder.wide_likelihood = Some(-1.0);
+        let answer = auto(&mut decoder, &mut Prior::default(), &[("it", &["apri"])]);
+        assert_eq!(answer.text, "Passa la scheda");
+        assert_eq!(decoder.calls.len(), 2);
+    }
+
+    #[test]
     fn a_phrase_of_known_words_and_names_is_read_once() {
         let mut decoder = Fake::new(
             vec![("it", "Apri payments-api")],
             Some(vec![guess("it", 0.99)]),
         );
+        decoder.likelihoods = vec![("it", -0.5)];
         let answer = answer_command(
             &mut decoder,
             &mut Prior::default(),
@@ -810,6 +847,7 @@ mod tests {
             vec![("it", "Atri il calendario")],
             Some(vec![guess("it", 0.99)]),
         );
+        decoder.likelihoods = vec![("it", -0.5)];
         decoder.wide_says = Some("");
         let answer = auto(&mut decoder, &mut Prior::default(), &[("it", &["apri"])]);
         assert_eq!(answer.text, "Atri il calendario");
