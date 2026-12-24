@@ -58,7 +58,7 @@ export const APP_SENTENCES: Readonly<Record<SpokenLanguage, AppSentences>> = {
     verbs: {
       merge: 'Tu confirmes le merge ?',
       push: 'Tu confirmes le push ?',
-      delete: 'Tu confirmes la suppression ?',
+      delete: 'Tu confirmes que je supprime ça ?',
       remove: 'Tu confirmes que je retire ça ?',
       send: "Tu confirmes l'envoi ?",
       approve: "Tu confirmes l'approbation ?",
@@ -71,7 +71,7 @@ export const APP_SENTENCES: Readonly<Record<SpokenLanguage, AppSentences>> = {
     question: 'Was genau meinst du?',
     confirm: 'Soll ich das machen?',
     verbs: {
-      merge: 'Soll ich mergen?',
+      merge: 'Soll ich das zusammenführen?',
       push: 'Soll ich pushen?',
       delete: 'Soll ich das löschen?',
       remove: 'Soll ich das entfernen?',
