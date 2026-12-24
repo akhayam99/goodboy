@@ -143,7 +143,9 @@ the first still loading and never steps back.
 1. Once the launch knows its workspace, `showLaunchShell` sets `isShellReady` with
    that workspace current and `boardReady` false.
 2. `App` mounts the real top bar, the places rail, the Board (`BoardSkeleton` lanes)
-   and the tool rail, so the palette and the workspace switch already work.
+   and the tool rail, so the palette and the workspace switch already work. The Board
+   is its own chunk (`LazyWorkspaceBoard`), asked for as `App` mounts and loaded once. A
+   failed load draws the page fallback, and Retry loads it again.
 3. The cards replace their skeletons in the one commit that sets `boardReady`; no
    empty state ("No sessions yet", "Add a folder first") draws before it
    (`empty-before-loaded.test.ts`).
