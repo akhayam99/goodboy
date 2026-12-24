@@ -1,5 +1,4 @@
 import { unquotedOf } from '../../../features/commands/unquotedOf';
-import { answerLineOf } from '../../../features/voice/thread/answerLineOf';
 import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import type { PlanRun } from './planPorts';
 import type { GetFn } from './types';
@@ -24,20 +23,17 @@ export const notePlanTurn = async ({ get, planId, run }: Params): Promise<void> 
     (text, step) => unquotedOf({ text, quoted: step.quoted }),
     state.voiceTurns[planId]?.outcome ?? plan.status,
   );
-  const answered = plan.steps.flatMap((step) => {
-    const answer = step.outcome !== null && step.outcome.isOk ? step.outcome.answer : undefined;
-    return answer === undefined ? [] : [answerLineOf({ answer })];
-  });
+  const memory = turnMemoryOf({ items: [], plan });
   await state.recordVoiceTurn({
     workspaceId,
     threadId: run.threadId ?? null,
     turn: {
       id: planId,
       said: plan.utterance,
-      headline: answered.length === 0 ? outcome : answered.join('; '),
+      headline: memory.answer ?? outcome,
       outcome,
       refs: run.ports.focusOf({ plan, state }),
-      ...turnMemoryOf({ items: [], plan }),
+      ...memory,
     },
   });
 };

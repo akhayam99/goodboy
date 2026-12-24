@@ -186,7 +186,26 @@ beforeEach(async () => {
     VOICE_NEW_TOPIC,
     ...(mark === undefined
       ? []
-      : [{ ...mark, id: 'test.tidy', undo: 'toast' as const, phrases: { it: [], en: [] } }]),
+      : [
+          { ...mark, id: 'test.tidy', undo: 'toast' as const, phrases: { it: [], en: [] } },
+          {
+            ...mark,
+            id: 'test.count',
+            phrases: { it: [], en: [] },
+            run: () =>
+              Promise.resolve({
+                isOk: true as const,
+                touched: [],
+                answer: {
+                  headline: 'Review the webhook session next',
+                  facts: [{ label: 'Pull request', value: '#412' }],
+                  target: null,
+                  items: [],
+                  asOf: 1,
+                },
+              }),
+          },
+        ]),
   ];
   kit = voiceTestKit({ store, names: { 'the webhook one': fx.s2.id }, extra: commands });
 });
@@ -201,6 +220,18 @@ describe('what the model remembers of a turn', () => {
     expect(thread()?.turns[0]?.answer).toBe('Two sessions wait for you on Northwind.');
     expect(lastPrompt()).toContain('answered "Two sessions wait for you on Northwind."');
     expect(lastPrompt()).not.toContain('did "Answered"');
+  });
+
+  it('keeps the answer a command gave, so the next sentence can build on it', async () => {
+    model.say({ text: doOn('test.count') });
+
+    await say({ text: 'what do I do next' });
+    await say({ text: 'do that' });
+
+    expect(thread()?.turns[0]?.answer).toBe('Review the webhook session next (pull request #412)');
+    expect(lastPrompt()).toContain(
+      'answered "Review the webhook session next (pull request #412)"',
+    );
   });
 
   it('cuts a long answer at about 400 characters', async () => {
