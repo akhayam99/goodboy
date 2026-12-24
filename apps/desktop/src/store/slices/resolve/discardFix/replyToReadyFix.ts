@@ -49,16 +49,13 @@ const putFixBack = async ({
   members,
 }: RestoreParams): Promise<void> => {
   const db = tauriDatabase;
-  const current = await listResolveThreads({ db, sessionId });
   const now = Date.now();
-  const threads = members.flatMap(({ itemId, thread }) => {
-    const row = current.find((candidate) => candidate.threadId === thread.threadId);
-    return row === undefined
-      ? []
-      : [{ row: { ...thread, updatedAt: now }, expectedRevision: row.revision, itemId }];
-  });
-  const isRestored =
-    threads.length === members.length && (await restoreResolveFix({ db, candidateId, threads }));
+  const threads = members.map(({ itemId, thread }) => ({
+    row: { ...thread, updatedAt: now },
+    expectedRevision: thread.revision + 1,
+    itemId,
+  }));
+  const isRestored = await restoreResolveFix({ db, candidateId, threads });
   projectResolveRows({
     set,
     get,
