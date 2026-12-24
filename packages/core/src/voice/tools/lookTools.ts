@@ -96,13 +96,13 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   look({
     name: 'look.guide',
     description:
-      'How Goodboy works: searches its guide by a few English words and gives up to three short sections, each with the handle of the guide page it opens. The only source for what the app can do, what a part is for and where something is.',
+      'How Goodboy works: searches its guide by a few English words and gives up to three sections, each with the handle of its page. The only source for what the app can do, what a part is for and where something is.',
     args: [toolArgOf({ name: 'query', shape: 'text' })],
   }),
   look({
     name: 'look.ports',
     description:
-      'What listens on the ports of this computer: the ports, the process, its kind (server, script, terminal, agent), and the project and session that own it.',
+      'The ports in use on this computer: process, kind (server, script, terminal, agent), project and session.',
   }),
   look({
     name: 'look.checkLog',
