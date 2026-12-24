@@ -370,7 +370,9 @@ describe('the lend line', () => {
 
     await renderPane();
 
-    expect(await lineTextOf()).toBe('Your turn: sign in. Scout 2 starts by itself.');
+    expect(await lineTextOf()).toBe(
+      'Your turn: sign in or open another page. Scout 2 starts by itself.',
+    );
   });
 
   it('is the one line under the address: no sign in banner and no visit line with it', async () => {
@@ -397,7 +399,7 @@ describe('the lend line', () => {
 
     emit({ event: { isAtSignIn: true } });
 
-    expect(await lineTextOf()).toBe('Your turn: sign in');
+    expect(await lineTextOf()).toBe('Your turn: sign in or open another page');
     expect(screen.queryByText(SIGN_IN_BANNER)).toBeNull();
     cleanup();
 
@@ -413,7 +415,9 @@ describe('the lend line', () => {
     lends = [{ ...HOST_LEND, isAtSignIn: true }];
     await renderPane();
 
-    await screen.findByText('This sign-in needs your own browser. Open this page there.');
+    await screen.findByText(
+      "This passkey request can't be answered here. Sign in another way on this page.",
+    );
 
     await waitFor(() => expect(store.getState().browserLends[HOST_ID]).toBeDefined());
     expect(document.querySelector('[data-browser-lend]')).toBeNull();
@@ -441,7 +445,9 @@ describe('the lend line', () => {
 
     expect(await lineTextOf()).toBe('Your turn: let the Scout press "Save report"?');
     expect(
-      screen.queryByText('This sign-in needs your own browser. Open this page there.'),
+      screen.queryByText(
+        "This passkey request can't be answered here. Sign in another way on this page.",
+      ),
     ).toBeNull();
   });
 
@@ -503,7 +509,9 @@ describe('the dot of a lent tab', () => {
 
     emit({ event: { isAtSignIn: true } });
 
-    await screen.findByRole('button', { name: 'Checkout, Your turn: sign in' });
+    await screen.findByRole('button', {
+      name: 'Checkout, Your turn: sign in or open another page',
+    });
   });
 });
 

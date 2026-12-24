@@ -136,6 +136,7 @@ const SECRET: &[(&[&str], bool)] = &[
     (&["password"], true),
     (&["passwd"], true),
     (&["passcode"], true),
+    (&["digit", "code"], true),
     (&["cvc"], false),
     (&["cvv"], false),
     (&["card", "number"], true),

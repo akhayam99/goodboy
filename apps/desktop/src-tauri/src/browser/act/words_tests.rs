@@ -155,6 +155,8 @@ fn reads_a_path_the_same_way() {
 fn spots_a_secret_and_a_passkey_in_a_label() {
     assert!(is_secret_text("Card number"));
     assert!(is_secret_text("Security code"));
+    assert!(is_secret_text("Enter the 6-digit code"));
+    assert!(!is_secret_text("Promo code"));
     assert!(is_secret_text("Codice di verifica"));
     assert!(is_secret_text("Mot de passe"));
     assert!(!is_secret_text("Customer"));

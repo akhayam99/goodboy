@@ -15,7 +15,7 @@ type LabelParams = {
 };
 
 export const RESTARTED = 'Goodboy restarted';
-export const WAITING_SIGN_IN = 'Waiting for you to sign in';
+export const WAITING_SIGN_IN = 'Sign in, or open another page of this site';
 export const STILL_LOADING = 'The page is still loading';
 export const NOT_SECURE = "This page isn't secure, so the agent can't work here.";
 export const ACT_NOTE = 'It can click and type, and asks before it sends or deletes.';

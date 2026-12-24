@@ -314,7 +314,7 @@ Decline (`AutoBrowserStart`), and the Scout's own page offers the same button.
 5. A restart during the work brings the card back with "Goodboy restarted"
    (`askBrowserAgain`). The click starts the same agent again as a new attempt.
 6. The lend stays for that Scout and its continues, so a follow-up needs no click while the
-   tab is lent. When the Lead goes on by itself more than 10 minutes after the last act and the end of the work, the
+   tab is lent. When the Lead goes on by itself more than 10 minutes after the later of the last act and the end of the work, the
    card asks for one click again (`keptTabOf`); a message you write to the Scout does not. The
    lend ends when the Lead finishes or stops (`followBrowserWork`).
 7. While it works, the line over the page and the row in the chat say the same last act

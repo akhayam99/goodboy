@@ -100,7 +100,7 @@ pub(crate) struct LentConsole {
 pub(crate) fn not_lent() -> BridgeError {
     BridgeError::coded(
         NOT_LENT,
-        "this tab is not lent to your session. Ask the Lead to lend it from the browser pane.",
+        "this tab is not lent to your session. Say which site you need: the Lead can ask for a Scout in the browser, and the user opens it from that card.",
     )
 }
 

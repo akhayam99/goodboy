@@ -214,11 +214,11 @@ describe('the card of a scout that works in the browser', () => {
     await pressOpen();
     hear({ isAway: true, isAtSignIn: true });
 
-    screen.getByText('Waiting for you to sign in');
+    screen.getByText('Sign in, or open another page of this site');
     screen.getByRole('button', { name: 'Decline' });
     expect(screen.queryByRole('button', { name: OPEN })).toBeNull();
     hear({ isAway: false, isAtSignIn: true });
-    screen.getByText('Waiting for you to sign in');
+    screen.getByText('Sign in, or open another page of this site');
     expect(port).not.toHaveBeenCalled();
 
     hear({ isReady: true });
@@ -229,7 +229,7 @@ describe('the card of a scout that works in the browser', () => {
     renderDock();
     await pressOpen();
     hear({ isAway: true });
-    expect(screen.queryByText('Waiting for you to sign in')).toBeNull();
+    expect(screen.queryByText('Sign in, or open another page of this site')).toBeNull();
     expect(screen.queryByText(/ opened /)).toBeNull();
 
     hear({ isAway: true, place: WWW });

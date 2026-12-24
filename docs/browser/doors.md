@@ -89,8 +89,8 @@ act (`actTextOf`), and holds **Take back**:
 - "Scout 2 is working", with the last act after it. The name is the one the chat row shows
   (`browserWorkerOf`), and it reads "The Scout" while its number is not known. After its turn
   the line reads "Scout 2 has this tab".
-- "Your turn: sign in" on a sign in page, and nowhere else: a listed host, a visible password
-  field, or `login`, `signin`, `sign-in`, `sso`, `two-factor` or `mfa` as the first host label
+- "Your turn: sign in or open another page" on a sign in page, and nowhere else: a listed host, a visible password
+  field, or one of `SIGN_IN_NAMES` (`login`, `sso`, `2fa` and their like) as the first host label
   or a whole path segment (`is_sign_in_page`). Before the start it adds that the Scout starts by itself.
 - "Your turn: this opened www.acme.test, not acme.test" when the site opened another one
   before the start, and "Your turn: this page isn't secure" when that one is plain `http`.
@@ -190,8 +190,8 @@ lend.
 `browser_act_answer` gives the person's yes or no to an ask (`ask-gone` for an
 old one). The wire carries `canAct`, `isActSupported`, `lastAct`, `ask`,
 `isAtSignIn`, `isAway`, `place`, `isInsecure`, `isReady`, `generation` and `askEnd` on the lend and on `browser://tab-lend`. An ask
-also carries `also`, `to` and `moreFields`. A navigation clears `isAtSignIn` unless it lands
-on a sign in host or path. While the tab is away, only the ready look reads that page, for its
+also carries `also`, `to` and `moreFields`. A navigation clears `isAtSignIn`, and the next
+look, about a second later, sets it again on a sign in page. While the tab is away, only the ready look reads that page, for its
 address and a password field.
 
 A tab off the screen is asleep, so every act answers `tab_asleep` and an ask never opens
