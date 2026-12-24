@@ -312,7 +312,9 @@ when the last check is older than a minute (`loadRepoFacts`), and the guide inde
 `look.guide` (`loadGuideIndex`, a lazy chunk). `look.guide` is the only source for a
 question on how the app works: the guide chapters and the body of the feature pages,
 never their contributor part. Its handle has the kind `guide`, which `say` shows as a
-row that opens the chapter and which never joins the focus. A fact nobody could read comes
+row that opens the chapter and which never joins the focus. A guide that did not
+load fails the look with "The guide can't be read right now", never with "the guide
+has nothing" (`runLookTool`). A fact nobody could read comes
 back as `unknown` or `null`, never as no or zero. They reuse the answer builders (`pullRequestReadOf`,
 `boardLanesOf`, `needsYouOf`, `spendOf`, `workLinksOf`, `trackerTasksOf`) so a
 number is computed once. A row of `lookSessions` carries the pull request with its

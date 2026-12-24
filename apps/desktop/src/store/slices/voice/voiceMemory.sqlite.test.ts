@@ -18,6 +18,7 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import { VOICE_NEW_TOPIC } from '../../../features/commands/map/voiceNewTopic';
+import { openChoiceTurnIdOf } from '../../../features/voice/openChoiceTurnIdOf';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -284,6 +285,27 @@ describe('a question asked back', () => {
     expect(thread()?.turns[0]?.asked?.picked).toBe('A browser tab');
     expect(lastPrompt()).toContain('Sentence: "A browser tab"');
     expect(lastPrompt()).toContain('picked "A browser tab"');
+  });
+
+  it('sends "the second one" to the model once the question is ten minutes old', async () => {
+    model.say({ text: askBack(OPEN_WHAT) });
+    await say({ text: 'open one' });
+    const asked = store.getState().voiceTurnIds[0] ?? '';
+    const entry = store.getState().voiceTurns[asked];
+    const old = new Date(Date.now() - 11 * 60_000).toISOString();
+    store.setState({
+      voiceTurns: entry === undefined ? {} : { [asked]: { ...entry, createdAt: old } },
+    });
+
+    expect(openChoiceTurnIdOf({ state: store.getState() })).toBe(asked);
+    await say({ text: 'the second one' });
+
+    expect(store.getState().voiceTurns[asked]?.items).toContainEqual({
+      kind: 'choice',
+      ...OPEN_WHAT,
+      picked: null,
+    });
+    expect(lastPrompt()).toContain('Sentence: "the second one"');
   });
 
   it('sends a reply in other words to the model with the question', async () => {

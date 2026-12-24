@@ -8,9 +8,7 @@ import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
 import { planHereOf } from '../../../features/voice/planHereOf';
 import { turnEntryOf } from '../../../features/voice/turnEntryOf';
 import type { WorkspaceId } from '@goodboy/types';
-import { openChoiceOf } from '../../../features/voice/openChoiceOf';
-import { openChoiceTurnIdOf } from '../../../features/voice/openChoiceTurnIdOf';
-import { replyOptionOf } from '../../../features/voice/replyOptionOf';
+import { openReplyOf } from '../../../features/voice/openReplyOf';
 import { isMemoryTainted } from '../../../features/voice/thread/isMemoryTainted';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
 import { voiceContextOf } from '../../../features/voice/thread/voiceContextOf';
@@ -133,18 +131,9 @@ export const submitUtterance =
     if (workspaceId !== null && get().voiceThread?.workspaceId !== workspaceId) {
       await get().loadVoiceThread({ workspaceId });
     }
-    const askedTurnId = isPicked ? null : openChoiceTurnIdOf({ state: get() });
-    const askedItems = askedTurnId === null ? [] : (get().voiceTurns[askedTurnId]?.items ?? []);
-    const replied = replyOptionOf({
-      text: said,
-      options: openChoiceOf({ items: askedItems })?.choice.options ?? [],
-    });
-    if (askedTurnId !== null && replied !== null) {
-      const isPickedNow = await get().pickTurnChoice({
-        turnId: askedTurnId,
-        optionIndex: replied,
-        ports,
-      });
+    const replied = isPicked ? null : openReplyOf({ state: get(), text: said, now: Date.now() });
+    if (replied !== null) {
+      const isPickedNow = await get().pickTurnChoice({ ...replied, ports });
       return isPickedNow ? 'planned' : 'notUnderstood';
     }
     const understand = await loadUnderstand();

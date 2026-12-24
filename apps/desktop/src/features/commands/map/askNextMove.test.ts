@@ -141,6 +141,19 @@ describe('ask.nextMove', () => {
     expect(answer?.target).toBeNull();
   });
 
+  it('gives the phrase to say in the language of the person', async () => {
+    behindAt = { [fx.ledger.rootPath]: 3 };
+    store.setState({
+      voiceLanguage: { choice: 'auto', detected: 'it', settled: 'it', spoken: ['it', 'en'] },
+    });
+
+    const { answer } = await say({ text: 'cosa faccio adesso' });
+
+    expect(answer?.headline).toBe(
+      '1 project is behind main. Say "aggiorna tutti i progetti a main"',
+    );
+  });
+
   it('says nothing waits and points at Tasks when the state is clean', async () => {
     const { answer } = await say({ text: 'what do I do next' });
 
@@ -152,5 +165,6 @@ describe('ask.nextMove', () => {
     const update = commandMap.find((command) => command.id === 'project.updateMain');
 
     expect(update?.phrases.en).toContain('update all my projects');
+    expect(update?.phrases.it).toContain('aggiorna tutti i progetti a main');
   });
 });

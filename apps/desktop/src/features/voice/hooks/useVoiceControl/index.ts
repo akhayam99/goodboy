@@ -16,6 +16,7 @@ import { planHereOf } from '../../planHereOf';
 import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
 import { toggleAssistant } from '../../toggleAssistant';
 import type { FaultParams } from '../../talkHoldOf';
+import { warmCommandWords } from '../../warmCommandWords';
 import { warmSpeechEngine } from '../../warmSpeechEngine';
 import { offeredLanguagesOf } from '../../offeredLanguagesOf';
 import { vocabularyOf } from '../../vocabularyOf';
@@ -168,6 +169,7 @@ export const useVoiceControl = (): void => {
       windowVoiceRelease.begin({ windowLabel: windowLabelOf() });
     }
     void state.loadVoiceLanguage();
+    void warmCommandWords();
   }, []);
 
   const workspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));
