@@ -27,6 +27,7 @@ export type AssistantVariant =
   | 'wide'
   | 'failover'
   | 'interrupted'
+  | 'conversation'
   | 'listening'
   | 'listening-paused'
   | 'listening-stopped';
@@ -212,6 +213,91 @@ const CONFIRM: TurnParams = {
   items: [...READS, { kind: 'action', stepIndex: 0 }, { kind: 'action', stepIndex: 1 }],
 };
 
+const CONVERSATION: ReadonlyArray<TurnParams> = [
+  {
+    id: 'scene-talk-4',
+    said: 'premi Y',
+    languages: ['it'],
+    status: 'done',
+    minutesAgo: 1,
+    steps: [
+      {
+        commandId: 'terminal.press',
+        text: 'Press Y in the terminal tab northwind',
+        status: 'done',
+        reason: null,
+        pendingText: null,
+        verb: 'Press',
+      },
+    ],
+    items: [
+      { kind: 'action', stepIndex: 0 },
+      { kind: 'end', text: 'Fatto, sta installando.' },
+    ],
+  },
+  {
+    id: 'scene-talk-3',
+    said: 'cosa chiede il terminale?',
+    languages: ['it'],
+    status: 'done',
+    minutesAgo: 2,
+    steps: [],
+    items: [
+      { kind: 'heard', raw: 'cosa kiede il terminal e' },
+      {
+        kind: 'read',
+        tool: 'look.terminal',
+        label: 'Terminal',
+        concluded: 'northwind waits for an answer',
+        isUntrusted: true,
+      },
+      {
+        kind: 'answer',
+        markdown: 'Chiede se installare la versione nuova. Aspetta **Y** oppure **N**.',
+        refs: [],
+        asOf: null,
+      },
+    ],
+  },
+  {
+    id: 'scene-talk-2',
+    said: 'una scheda di terminale',
+    languages: ['it'],
+    status: 'done',
+    minutesAgo: 3,
+    steps: [
+      {
+        commandId: 'terminal.newTab',
+        text: 'Open a terminal tab in northwind',
+        status: 'done',
+        reason: null,
+        pendingText: null,
+        verb: 'Open',
+      },
+    ],
+    items: [
+      { kind: 'action', stepIndex: 0 },
+      { kind: 'end', text: 'Aperta.' },
+    ],
+  },
+  {
+    id: 'scene-talk-1',
+    said: 'aprine una',
+    languages: ['it'],
+    status: 'done',
+    minutesAgo: 4,
+    steps: [],
+    items: [
+      {
+        kind: 'choice',
+        question: 'Cosa apro?',
+        options: ['Una scheda di terminale', 'Una sessione nuova'],
+        picked: 0,
+      },
+    ],
+  },
+];
+
 const FAILED: TurnParams = {
   id: 'scene-failed',
   said: 'lancia i test di ledger-core e poi mergia la 57',
@@ -303,8 +389,9 @@ const INTERRUPTED: TurnParams = {
   items: [...READS, { kind: 'end', text: REPLACED_BY_NEWER }],
 };
 
-const BEFORE: Readonly<Partial<Record<AssistantVariant, TurnParams>>> = {
-  interrupted: INTERRUPTED,
+const BEFORE: Readonly<Partial<Record<AssistantVariant, ReadonlyArray<TurnParams>>>> = {
+  interrupted: [INTERRUPTED],
+  conversation: CONVERSATION.slice(1),
 };
 
 const OPEN_FIRST: Readonly<Record<AssistantVariant, TurnParams | null>> = {
@@ -319,6 +406,7 @@ const OPEN_FIRST: Readonly<Record<AssistantVariant, TurnParams | null>> = {
   wide: ANSWER,
   failover: ANSWER,
   interrupted: ANSWER,
+  conversation: CONVERSATION[0] ?? null,
   listening: ACTION,
   'listening-paused': ACTION,
   'listening-stopped': ACTION,
@@ -368,7 +456,7 @@ export const installAssistantScene = ({ variant }: VariantParams): void => {
     voiceAnsweredBy:
       variant === 'failover' ? { providerId: 'codex', model: 'gpt-5.6-luna', effort: 'low' } : null,
     ...turnsStateOf({
-      entries: [turn, BEFORE[variant] ?? null].flatMap((entry) =>
+      entries: [turn, ...(BEFORE[variant] ?? [])].flatMap((entry) =>
         entry === null ? [] : [entryOf({ turn: entry })],
       ),
     }),

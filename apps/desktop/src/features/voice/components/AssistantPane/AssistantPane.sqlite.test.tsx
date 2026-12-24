@@ -627,7 +627,7 @@ describe('the Goodboy pane in the dock', () => {
     expect(within(lone).getAllByRole('button', { name: NAMES.undoVoiceCommand })).toHaveLength(1);
     expect(within(lone).queryByText('Undo all')).toBeNull();
     expect(lone.querySelector('[data-assistant-end]')).toBeNull();
-    within(lone).getByText('Filter board by payments-api');
+    within(lone).getByText('Filtered board by payments-api');
     const many = required({
       value: document.querySelectorAll<HTMLElement>('[data-assistant-turn]')[1] ?? null,
       name: 'the turn with two changes',

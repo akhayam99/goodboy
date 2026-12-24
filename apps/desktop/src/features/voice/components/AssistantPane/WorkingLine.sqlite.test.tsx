@@ -154,7 +154,7 @@ describe('the quiet working line', () => {
     render(<AssistantPane onClose={() => undefined} />);
 
     expect(lineText()).toBeNull();
-    screen.getByText('Filter board by payments-api');
+    screen.getByText('Filtered board by payments-api');
   });
 
   it('goes away with a question', () => {
