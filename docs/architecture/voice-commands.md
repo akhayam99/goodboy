@@ -403,7 +403,7 @@ model lands in `voiceAnsweredBy`.
 and falls back to `runAuxOneShot`. The provider is always the one the user's
 order picks for `voice_coordinator`; speed never changes it. One function,
 `voiceModelOf` (`apps/desktop/src/store/slices/voice/voiceModelOf.ts`), resolves that model for
-the loop, the spare, the folds and the model chip, and `voiceWorkspaceIdOf`, in a file of its own,
+the loop, the spare, the folds and the model picker, and `voiceWorkspaceIdOf`, in a file of its own,
 gives the look tools the same workspace: the open session's workspace, else
 the phrase's, else the current one. A phrase said on the Board, Home or the Goodboy
 chat follows the order of its workspace, never a default provider. Each provider
