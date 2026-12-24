@@ -30,6 +30,9 @@ const ASK: BrowserLendAsk = {
   label: 'Send invoice',
   text: null,
   askedAt: 10,
+  also: null,
+  to: null,
+  moreFields: 0,
   fields: [{ label: 'Customer', value: 'Northwind' }],
 };
 

@@ -8,7 +8,7 @@ type Props = {
 
 export const BrowserLendAskDetails = ({ ask }: Props) => {
   const shown = ask.fields.slice(0, MAX_ASK_FIELDS);
-  const hidden = ask.fields.length - shown.length;
+  const hidden = ask.fields.length - shown.length + ask.moreFields;
   return (
     <div data-browser-ask-details="" className="flex min-w-0 flex-col gap-tight text-meta">
       {ask.text === null ? null : (

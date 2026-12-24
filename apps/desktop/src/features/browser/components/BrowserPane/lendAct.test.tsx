@@ -52,6 +52,9 @@ const askOf = (patch: Partial<BrowserLendAsk>): BrowserLendAsk => ({
   label: 'Send invoice',
   text: null,
   askedAt: AT,
+  also: null,
+  to: null,
+  moreFields: 0,
   fields: [],
   ...patch,
 });
@@ -130,7 +133,11 @@ describe('the lend line with the right to act', () => {
       { at: AT, kind: 'choose', label: 'Status', text: 'Paid' } as const,
       'Picked Paid in Status, at',
     ],
-    [{ at: AT, kind: 'scroll', label: 'the page', text: null } as const, 'Scrolled the page, at'],
+    [{ at: AT, kind: 'scroll', label: '', text: null } as const, 'Scrolled the page, at'],
+    [
+      { at: AT, kind: 'click', label: '', text: null } as const,
+      'Pressed a button with no name, at',
+    ],
   ])('says the last act: %#', (lastAct, start) => {
     show(lendOf({ canAct: true, lastAct }));
 
@@ -145,12 +152,25 @@ describe('the lend line with the right to act', () => {
     );
   });
 
-  it('says the Lead does not act on a sign in page', () => {
+  it('says the Lead does not act on a sign in page and who does the sign in', () => {
     show(lendOf({ canAct: true, isAtSignIn: true }));
 
     expect(screen.getByRole('status').textContent).toBe(
-      "The Lead doesn't act on a sign in page. Sign in and it continues.",
+      'This page wants a sign in. Do it yourself, then ask again.',
     );
+  });
+
+  it.each([
+    ['pageMoved', 'The page moved on. Nothing was pressed.'],
+    ['pageChanged', 'The page changed. Nothing was pressed.'],
+    ['controlGone', 'The control is gone. Nothing was pressed.'],
+    ['covered', 'Something covers the control. Nothing was pressed.'],
+    ['pageSlow', 'The page was slow. Look at it before you ask again.'],
+    ['failed', 'It did not go through. Nothing was pressed.'],
+  ] as const)('says why a yes did not press: %s', (askEnd, line) => {
+    show(lendOf({ canAct: true, askEnd }));
+
+    expect(screen.getByRole('status').textContent).toBe(line);
   });
 });
 
@@ -173,6 +193,45 @@ describe('an ask on the line', () => {
     expect(lends.answer).toHaveBeenNthCalledWith(2, { tab: TAB, askId: 'ask-1', isAllowed: false });
   });
 
+  it('quotes page text and says a control with no name in plain words', () => {
+    show(lendOf({ canAct: true, ask: askOf({ label: '' }) }));
+    expect(screen.getByRole('status').textContent).toBe(
+      'Let the Lead press a button with no name?',
+    );
+    cleanup();
+
+    show(lendOf({ canAct: true, ask: askOf({ kind: 'type', label: '', text: 'Hi' }) }));
+    expect(screen.getByRole('status').textContent).toBe(
+      'Let the Lead write this in a field with no name?',
+    );
+  });
+
+  it('shows the visible text first and the other name after it', () => {
+    show(lendOf({ canAct: true, ask: askOf({ label: 'Pay now', also: 'Complete order' }) }));
+
+    expect(screen.getByRole('status').textContent).toBe(
+      'Let the Lead press "Pay now" (named "Complete order")?',
+    );
+  });
+
+  it('names the address a submit sends to', () => {
+    show(lendOf({ canAct: true, ask: askOf({ label: 'Save', to: '/billing/close' }) }));
+
+    expect(screen.getByRole('status').textContent).toBe(
+      'Let the Lead press "Save" and send to "/billing/close"?',
+    );
+  });
+
+  it('adds the fields the page script did not list to the count', () => {
+    const many = Array.from({ length: 10 }, (_, index) => ({
+      label: `Field ${index + 1}`,
+      value: `Value ${index + 1}`,
+    }));
+    show(lendOf({ canAct: true, ask: askOf({ fields: many, moreFields: 11 }) }));
+
+    screen.getByText('and 13 more fields');
+  });
+
   it('cuts the fields at eight and counts the rest', () => {
     const many = Array.from({ length: 11 }, (_, index) => ({
       label: `Field ${index + 1}`,
@@ -191,7 +250,7 @@ describe('an ask on the line', () => {
     );
     show(lendOf({ canAct: true, ask: askOf({ kind: 'type', label: 'Comment', text }) }));
 
-    expect(screen.getByRole('status').textContent).toBe('Let the Lead write this in Comment?');
+    expect(screen.getByRole('status').textContent).toBe('Let the Lead write this in "Comment"?');
     expect(document.querySelector('[data-browser-ask-text]')?.textContent).toBe(text);
     screen.getByRole('button', { name: 'Let it write' });
     screen.getByRole('button', { name: "Don't write" });

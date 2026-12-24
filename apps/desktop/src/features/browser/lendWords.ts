@@ -1,6 +1,7 @@
 import { formatClock } from '../../shared/utils/time/formatClock';
 import { hostOf } from './hostOf';
 import type {
+  BrowserAskEnd,
   BrowserAskKind,
   BrowserLend,
   BrowserLendAsk,
@@ -60,8 +61,10 @@ export const LENT_MARK = 'lent to the Lead';
 export const LENT_MARK_TITLE = 'Lent to the Lead';
 export const LET_ACT = 'Let it click and type';
 export const OPEN_TAB = 'Open the tab';
-export const SIGN_IN_LINE = "The Lead doesn't act on a sign in page. Sign in and it continues.";
+export const SIGN_IN_LINE = 'This page wants a sign in. Do it yourself, then ask again.';
 export const STOPPED_WAITING_LINE = 'The Lead stopped waiting. Nothing was pressed.';
+const NO_BUTTON_NAME = 'a button with no name';
+const NO_FIELD_NAME = 'a field with no name';
 export const MAX_ASK_FIELDS = 8;
 
 export const originTextOf = ({ origin }: OriginParams): string => hostOf({ url: origin });
@@ -85,31 +88,56 @@ const ASK_VERBS: Readonly<Record<BrowserAskKind, AskVerbs>> = {
 
 export const askVerbsOf = ({ kind }: AskKindParams): AskVerbs => ASK_VERBS[kind];
 
+const ASK_END_LINES: Readonly<Record<BrowserAskEnd, string>> = {
+  turnEnded: STOPPED_WAITING_LINE,
+  pageMoved: 'The page moved on. Nothing was pressed.',
+  pageChanged: 'The page changed. Nothing was pressed.',
+  controlGone: 'The control is gone. Nothing was pressed.',
+  covered: 'Something covers the control. Nothing was pressed.',
+  pageSlow: 'The page was slow. Look at it before you ask again.',
+  failed: 'It did not go through. Nothing was pressed.',
+};
+
+const isButtonAsk = ({ ask }: AskParams): boolean => ask.kind === 'click';
+
+const nameTextOf = ({ ask }: AskParams): string => {
+  if (ask.label === '') {
+    return isButtonAsk({ ask }) ? NO_BUTTON_NAME : NO_FIELD_NAME;
+  }
+  const named = `"${ask.label}"`;
+  return ask.also === null ? named : `${named} (named "${ask.also}")`;
+};
+
+const sendsToOf = ({ ask }: AskParams): string => (ask.to === null ? '' : ` to "${ask.to}"`);
+
 export const askQuestionOf = ({ ask }: AskParams): string => {
+  const target = nameTextOf({ ask });
+  const sends = sendsToOf({ ask });
   if (ask.kind === 'click') {
-    return `Let the Lead press "${ask.label}"?`;
+    return `Let the Lead press ${target}${sends === '' ? '' : ` and send${sends}`}?`;
   }
   if (ask.kind === 'enter') {
-    return `Let the Lead press Enter in ${ask.label}?`;
+    return `Let the Lead press Enter in ${target}${sends === '' ? '' : ` and send${sends}`}?`;
   }
   if (ask.kind === 'choose') {
-    return `Let the Lead pick "${ask.text ?? ''}" in ${ask.label}?`;
+    return `Let the Lead pick "${ask.text ?? ''}" in ${target}?`;
   }
-  return `Let the Lead write this in ${ask.label}?`;
+  return `Let the Lead write this in ${target}?`;
 };
 
 export const askWaitingTextOf = ({ ask, origin }: AskWaitingParams): string => {
   const host = originTextOf({ origin });
+  const target = nameTextOf({ ask });
   if (ask.kind === 'click') {
-    return `The Lead asks to press ${ask.label} on ${host}`;
+    return `The Lead asks to press ${target} on ${host}`;
   }
   if (ask.kind === 'enter') {
-    return `The Lead asks to press Enter in ${ask.label} on ${host}`;
+    return `The Lead asks to press Enter in ${target} on ${host}`;
   }
   if (ask.kind === 'choose') {
-    return `The Lead asks to pick an option in ${ask.label} on ${host}`;
+    return `The Lead asks to pick an option in ${target} on ${host}`;
   }
-  return `The Lead asks to write in ${ask.label} on ${host}`;
+  return `The Lead asks to write in ${target} on ${host}`;
 };
 
 export const moreFieldsTextOf = ({ count }: CountParams): string =>
@@ -117,19 +145,20 @@ export const moreFieldsTextOf = ({ count }: CountParams): string =>
 
 const actTextOf = ({ act }: ActParams): string => {
   const at = formatClock({ at: act.at });
+  const field = act.label === '' ? NO_FIELD_NAME : act.label;
   if (act.kind === 'type') {
-    return `Typed "${act.text ?? ''}" in ${act.label}, at ${at}.`;
+    return `Typed "${act.text ?? ''}" in ${field}, at ${at}.`;
   }
   if (act.kind === 'choose') {
-    return `Picked ${act.text ?? ''} in ${act.label}, at ${at}.`;
+    return `Picked ${act.text ?? ''} in ${field}, at ${at}.`;
   }
   if (act.kind === 'scroll') {
-    return `Scrolled ${act.label}, at ${at}.`;
+    return `Scrolled ${act.label === '' ? 'the page' : act.label}, at ${at}.`;
   }
   if (act.kind === 'enter') {
-    return `Pressed Enter in ${act.label}, at ${at}.`;
+    return `Pressed Enter in ${field}, at ${at}.`;
   }
-  return `Pressed ${act.label}, at ${at}.`;
+  return `Pressed ${act.label === '' ? NO_BUTTON_NAME : act.label}, at ${at}.`;
 };
 
 export const lendLineOf = ({ lend }: LineParams): string => {
@@ -144,8 +173,8 @@ export const lendLineOf = ({ lend }: LineParams): string => {
     if (lend.isAtSignIn) {
       return SIGN_IN_LINE;
     }
-    if (lend.askEnd === 'turnEnded') {
-      return STOPPED_WAITING_LINE;
+    if (lend.askEnd !== null) {
+      return ASK_END_LINES[lend.askEnd];
     }
     if (lend.lastAct !== null) {
       return actTextOf({ act: lend.lastAct });

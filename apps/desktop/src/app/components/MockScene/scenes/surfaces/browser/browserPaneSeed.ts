@@ -135,6 +135,9 @@ const ASK_OF: Readonly<Partial<Record<BrowserPaneSceneState, object>>> = {
     label: 'Pay $85.00',
     text: null,
     askedAt: ACT_AT,
+    also: null,
+    to: null,
+    moreFields: 0,
     fields: [
       { label: 'Customer', value: 'Northwind' },
       { label: 'Amount', value: '$85.00' },
@@ -147,6 +150,9 @@ const ASK_OF: Readonly<Partial<Record<BrowserPaneSceneState, object>>> = {
     label: 'Comment',
     text: LONG_COMMENT,
     askedAt: ACT_AT,
+    also: null,
+    to: null,
+    moreFields: 0,
     fields: [],
   },
 };

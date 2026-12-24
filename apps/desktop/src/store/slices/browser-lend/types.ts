@@ -14,6 +14,9 @@ export type BrowserActKind = 'click' | 'type' | 'choose' | 'enter' | 'scroll';
 
 export type BrowserAskKind = 'click' | 'type' | 'choose' | 'enter';
 
+export type BrowserAskEnd =
+  'turnEnded' | 'pageMoved' | 'pageChanged' | 'controlGone' | 'covered' | 'pageSlow' | 'failed';
+
 export type BrowserLendLastAct = {
   readonly at: number;
   readonly kind: BrowserActKind;
@@ -32,7 +35,10 @@ export type BrowserLendAsk = {
   readonly label: string;
   readonly text: string | null;
   readonly askedAt: number;
+  readonly also: string | null;
+  readonly to: string | null;
   readonly fields: ReadonlyArray<BrowserAskField>;
+  readonly moreFields: number;
 };
 
 export type BrowserLendActFacts = {
@@ -41,7 +47,7 @@ export type BrowserLendActFacts = {
   readonly lastAct: BrowserLendLastAct | null;
   readonly ask: BrowserLendAsk | null;
   readonly isAtSignIn: boolean;
-  readonly askEnd: 'turnEnded' | null;
+  readonly askEnd: BrowserAskEnd | null;
 };
 
 export type BrowserLend = BrowserLendActFacts & {

@@ -32,7 +32,14 @@ export const BrowserLendLine = ({ lends, tab }: Props) => {
   return (
     <div data-browser-lend={lend.state} className="flex min-w-0 flex-col gap-tight px-inset">
       <div className="flex items-center gap-tight">
-        <p role="status" className="min-w-0 flex-1 text-meta text-muted-foreground">
+        <p
+          role="status"
+          className={
+            ask === null
+              ? 'min-w-0 flex-1 text-meta text-muted-foreground'
+              : 'min-w-0 flex-1 text-body text-foreground'
+          }
+        >
           {lendLineOf({ lend })}
         </p>
         {lend.state === 'ended' ? (
