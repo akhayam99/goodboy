@@ -124,8 +124,9 @@ describe('the message box of a run', () => {
       .getAllByRole('button')
       .map((button) => button.textContent);
     expect(labels).toEqual(['Open plan', 'See notes', 'Stop run']);
-    expect(live.querySelectorAll('[data-dock-row]')).toHaveLength(1);
-    expect(box.querySelectorAll('[data-lead-budget]')).toHaveLength(1);
+    const notices = [...box.querySelectorAll('[data-lead-budget]')];
+    expect(notices).toHaveLength(1);
+    expect(notices.some((notice) => live.contains(notice))).toBe(false);
   });
 
   it('draws a skeleton and no amount until the spend is read', async () => {

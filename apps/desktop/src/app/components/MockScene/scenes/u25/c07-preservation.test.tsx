@@ -75,10 +75,18 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(within(popover).getByText('Turns')).toBeDefined();
   });
 
-  it('Delegation task and model, no reasons and no Reserved up to: the child page brief', async () => {
+  it('Delegation task and model, no reasons and no Reserved up to: the child page head', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-child'] });
 
-    expect(await screen.findByRole('region', { name: 'The task' }, WAIT)).toBeDefined();
+    const head = await screen.findByRole('heading', { level: 1 }, WAIT);
+    await waitFor(
+      () =>
+        expect(head.textContent).toContain(
+          'Post one credit per retry in postCredit and applyCredit',
+        ),
+      WAIT,
+    );
+    expect(screen.queryByRole('region', { name: 'The task' })).toBeNull();
     expect(screen.queryByText(/^Why the Lead chose/)).toBeNull();
     expect(screen.queryByText(/Reserved up to/)).toBeNull();
   });
@@ -146,10 +154,18 @@ describe('Auto: every capability keeps a home in Auto', () => {
     );
   });
 
-  it('Child page notice: the brief holds the task, the back button names the Lead', async () => {
+  it('Child page notice: the head holds the task, the back button names the Lead', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-child'] });
 
-    expect(await screen.findByRole('region', { name: 'The task' }, WAIT)).toBeDefined();
+    const head = await screen.findByRole('heading', { level: 1 }, WAIT);
+    await waitFor(
+      () =>
+        expect(head.textContent).toContain(
+          'Post one credit per retry in postCredit and applyCredit',
+        ),
+      WAIT,
+    );
+    expect(screen.queryByRole('region', { name: 'The task' })).toBeNull();
     expect(screen.queryByText('Open the Lead')).toBeNull();
     const row = document.querySelector<HTMLElement>('[data-session-head]');
     expect(row?.querySelector('[data-slot="back"]')?.textContent).toBe('Lead');

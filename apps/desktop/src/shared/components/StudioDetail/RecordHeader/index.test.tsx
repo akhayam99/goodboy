@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { GitMerge, Send, Unlink, CircleX } from '@goodboy/ui/icons';
 import type { RecordFrame, RecordVerb, RecordVerbs } from '../RecordActions/types';
+import { PageHeadSlotContext } from '@goodboy/ui';
+import { ObjectMenuProvider } from '../../../../features/actions/components/ObjectMenuProvider';
 import { RecordHeader } from './index';
 
 afterEach(cleanup);
@@ -104,6 +106,31 @@ describe('RecordHeader', () => {
     expect(
       screen.getByRole('heading', { name: 'Ledger export times out over 10k rows' }).className,
     ).toContain('text-title');
+  });
+
+  it('opens the record menu on a right click on the title, in the list and on the full page', async () => {
+    const slot = document.createElement('div');
+    document.body.append(slot);
+    for (const place of [null, slot]) {
+      render(
+        <ObjectMenuProvider>
+          <PageHeadSlotContext.Provider value={place}>
+            <RecordHeader
+              provider="linear"
+              identifier="HBL-412"
+              title="Ledger export times out over 10k rows"
+              externalRef={EXTERNAL}
+              frame={frame()}
+            />
+          </PageHeadSlotContext.Provider>
+        </ObjectMenuProvider>,
+      );
+
+      fireEvent.contextMenu(screen.getByText('Ledger export times out over 10k rows'));
+      expect((await screen.findAllByRole('menuitem')).length).toBeGreaterThan(0);
+      cleanup();
+    }
+    slot.remove();
   });
 
   it('keeps the whole title in the heading with no cut and no tooltip copy', () => {

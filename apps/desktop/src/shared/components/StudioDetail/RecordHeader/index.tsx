@@ -117,9 +117,11 @@ export const RecordHeader = ({
       {isPage ? (
         <PageTitle
           title={
-            <TruncatedText as="span" data-record-title="">
-              {title}
-            </TruncatedText>
+            <span onContextMenu={menu.onContextMenu} className="flex min-w-0">
+              <TruncatedText as="span" data-record-title="">
+                {title}
+              </TruncatedText>
+            </span>
           }
           meta={[`${hostLabel} ${identifier}`, stateWord]
             .filter((part) => part !== null && part !== '')
