@@ -76,12 +76,16 @@ type SentTopParams = {
 const sentTopOf = ({ scroller }: SentTopParams): number =>
   anchorTopOf({ scroller, minimumPx: ANCHOR_TOP_PX });
 
-const spacerOf = ({ scroller, turn }: TurnFitParams): number =>
+type SpacerParams = TurnFitParams & {
+  readonly lastTurn: HTMLElement;
+};
+
+const spacerOf = ({ scroller, turn, lastTurn }: SpacerParams): number =>
   Math.max(
     0,
     scroller.clientHeight -
       sentTopOf({ scroller }) -
-      turn.getBoundingClientRect().height -
+      (lastTurn.getBoundingClientRect().bottom - turn.getBoundingClientRect().top) -
       TRANSCRIPT_FLOOR_PX,
   );
 
@@ -120,6 +124,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   const isAnchoredRef = useRef(false);
   const isTurnAnchorRef = useRef(false);
   const isSpacerOnRef = useRef(false);
+  const sentTurnRef = useRef<HTMLElement | null>(null);
   const spacerPxRef = useRef(0);
   const seenAnchorRef = useRef<string | null | undefined>(undefined);
   const isLockedRef = useRef(false);
@@ -161,17 +166,25 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     return [...turns].reverse().find((turn) => getComputedStyle(turn).display !== 'none') ?? null;
   }, []);
 
+  const sentTurnOf = useCallback((): HTMLElement | null => {
+    const sent = sentTurnRef.current;
+    return sent !== null && scrollerRef.current?.contains(sent) === true ? sent : lastTurnOf();
+  }, [lastTurnOf]);
+
   const fitTail = useCallback(() => {
     const el = scrollerRef.current;
     const tail = tailRef.current;
-    const turn = lastTurnOf();
+    const turn = sentTurnOf();
+    const lastTurn = lastTurnOf();
     const spacer =
-      el !== null && turn !== null && isSpacerOnRef.current ? spacerOf({ scroller: el, turn }) : 0;
+      el !== null && turn !== null && lastTurn !== null && isSpacerOnRef.current
+        ? spacerOf({ scroller: el, turn, lastTurn })
+        : 0;
     spacerPxRef.current = spacer;
     if (tail !== null) {
       tail.style.height = `${TRANSCRIPT_FLOOR_PX + spacer}px`;
     }
-  }, [lastTurnOf]);
+  }, [lastTurnOf, sentTurnOf]);
 
   const measureBehind = useCallback(() => {
     const el = scrollerRef.current;
@@ -199,7 +212,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     lastTopRef.current = null;
     lastHeightRef.current = el.scrollHeight;
     const answers = [...el.querySelectorAll<HTMLElement>(ANSWER_SELECTOR)];
-    const turn = isTurnAnchorRef.current ? lastTurnOf() : null;
+    const turn = isTurnAnchorRef.current ? sentTurnOf() : null;
     if (turn !== null) {
       const turnBottom = Math.max(0, el.scrollHeight - el.clientHeight);
       const turnTop = Math.max(0, turnTopOf({ scroller: el, turn }) - sentTopOf({ scroller: el }));
@@ -240,7 +253,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     if (keys.length > 0) {
       overflowRef.current?.({ keys });
     }
-  }, [clearAnchor, lastTurnOf]);
+  }, [clearAnchor, sentTurnOf]);
 
   useEffect(() => {
     writePinned({ isPinned: true });
@@ -248,6 +261,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     isLockedRef.current = false;
     ownTopRef.current = null;
     isSpacerOnRef.current = false;
+    sentTurnRef.current = null;
     seenAnchorRef.current = undefined;
     openedAtRef.current = Date.now();
     fitTail();
@@ -274,6 +288,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       return;
     }
     isSpacerOnRef.current = true;
+    sentTurnRef.current = lastTurnOf();
     isTurnAnchorRef.current = true;
     isAnchoredRef.current = true;
     isLockedRef.current = false;
@@ -281,7 +296,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     fitTail();
     applyFollow();
     measureBehind();
-  }, [anchorKey, agentId, writePinned, fitTail, applyFollow, measureBehind]);
+  }, [anchorKey, agentId, writePinned, lastTurnOf, fitTail, applyFollow, measureBehind]);
 
   const onContentResize = useCallback(() => {
     fitTail();

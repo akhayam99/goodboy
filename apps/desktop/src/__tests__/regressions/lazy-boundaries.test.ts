@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { readdirSync, readFileSync, statSync } from 'fs';
-import { dirname, join, relative, resolve } from 'path';
+import { dirname, join, relative, resolve, sep } from 'path';
 import { describe, expect, it } from 'vitest';
 
 const DESKTOP_SRC = join(__dirname, '..', '..');
@@ -9,6 +9,9 @@ const TERMINAL_ENTRY = join(TERMINAL_DIR, 'index');
 const HIGHLIGHT_DIR = join(DESKTOP_SRC, 'shared', 'lib', 'highlight');
 const SKIP_SEGMENTS = new Set(['__tests__', 'node_modules', 'dist']);
 const STATIC_IMPORT = /^(?:import|export)\s+(?!type\b)[^;]*?\sfrom\s+['"]([^'"]+)['"]/gm;
+const PACKAGES_DIR = join(DESKTOP_SRC, '..', '..', '..', 'packages');
+const TEST_FOLDERS = new Set(['test', 'testing']);
+const RUNS_ON_IMPORT = /^(?:[\w.]+\(|import\s+['"]|(?:if|for|while|try|void|new|await)\b)/m;
 const SIDE_EFFECT_IMPORT = /^import\s+['"]([^'"]+)['"]/gm;
 
 type Edge = {
@@ -46,6 +49,12 @@ const staticEdges = (): ReadonlyArray<Edge> =>
 
 const resolved = ({ file, target }: Edge): string =>
   target.startsWith('.') ? resolve(dirname(file), target) : target;
+
+type SourceParams = {
+  readonly source: string;
+};
+
+const withoutTemplates = ({ source }: SourceParams): string => source.replace(/`[^`]*`/g, '``');
 
 type ModuleParams = {
   readonly path: string;
@@ -111,7 +120,25 @@ describe('lazy boundaries', () => {
     expect(promptField).toMatch(/lazy\(\(\) =>\s*import\('\.\/PromptPreview'\)/);
   });
 
-  it('starts the app without the voice command map or the Goodboy pane', () => {
+  it('lets the build drop unused package modules and keeps the one that runs on import', () => {
+    const declared = ['core', 'db', 'types', 'ui'].map((name) => {
+      const root = join(PACKAGES_DIR, name);
+      const manifest: unknown = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+      const running = listSources(join(root, 'src'))
+        .filter((file) => !file.split(sep).some((part) => TEST_FOLDERS.has(part)))
+        .filter((file) =>
+          RUNS_ON_IMPORT.test(withoutTemplates({ source: readFileSync(file, 'utf8') })),
+        )
+        .map((file) => `./${relative(root, file)}`);
+      return { name, manifest, running };
+    });
+    for (const { manifest, running } of declared) {
+      expect(manifest).toHaveProperty('sideEffects', running.length === 0 ? false : running);
+    }
+    expect(declared.flatMap(({ running }) => running)).toEqual(['./src/useLastFocused/index.ts']);
+  });
+
+  it('starts the app without the board, the voice command map or the Goodboy pane', () => {
     const targetsByFile = new Map<string, Array<string>>();
     for (const edge of edges) {
       const targets = targetsByFile.get(moduleOf({ path: edge.file })) ?? [];
@@ -126,6 +153,8 @@ describe('lazy boundaries', () => {
     }
     expect(reached.has(join(DESKTOP_SRC, 'store', 'store'))).toBe(true);
     const onDemand = [
+      join(DESKTOP_SRC, 'features', 'workspace', 'components', 'StageBoard'),
+      join(DESKTOP_SRC, 'features', 'workspace', 'components', 'StageBoard', 'WorkspaceBoard'),
       join(DESKTOP_SRC, 'features', 'commands', 'map', 'commandMap'),
       join(DESKTOP_SRC, 'features', 'voice', 'components', 'AssistantPane'),
     ];

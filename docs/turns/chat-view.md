@@ -199,8 +199,9 @@ it, so the message rests below the header.
   or `handoff` (`anchorKeyOf`), only once the transcript is loaded. The first
   key after an agent opens is never anchored, so opening a session lands on the
   bottom.
-- A later send time anchors the last `[data-turn]` (`applyFollow`, held through
-  `isHolding`) until the reader's first scroll, but only for a send from this
+- A later send time anchors the `[data-turn]` of that message (`sentTurnRef`,
+  `applyFollow`, held through `isHolding`), also when an agent reports back and
+  opens a new turn below it, until the reader's first scroll, but only for a send from this
   window. `sendAgentMessage` and `sendQueuedNow` (the composer, a queued
   row's Send now) mark the agent (`ownSends.mark`), a failed send drops the
   mark, and the anchor claims the mark once, within 30 s. A
@@ -215,7 +216,7 @@ it, so the message rests below the header.
   to the last turn.
 - `[data-transcript-tail]` is the one floor, 24 px (`TRANSCRIPT_FLOOR_PX`)
   under the last line. After a send it gets a spacer,
-  `clientHeight - anchor line - last turn - 24`, never below zero, which
+  `clientHeight - anchor line - (sent turn to the end) - 24`, never below zero, which
   shrinks as the reply grows. A different agent resets it.
 
 ### Scroll to latest and the New divider
