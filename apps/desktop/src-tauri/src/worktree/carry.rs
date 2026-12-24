@@ -149,6 +149,17 @@ fn copy_file(source: &Path, target: &Path) -> std::io::Result<()> {
     std::fs::copy(source, target).map(|_| ())
 }
 
+fn crosses_link(root: &Path, relative: &Path) -> bool {
+    relative
+        .ancestors()
+        .skip(1)
+        .filter(|folder| !folder.as_os_str().is_empty())
+        .any(|folder| {
+            std::fs::symlink_metadata(root.join(folder))
+                .is_ok_and(|meta| meta.file_type().is_symlink())
+        })
+}
+
 fn carry_one(repo: &Path, worktree: &Path, path: &str) -> CarryOutcome {
     let outcome = |status: CarryStatus, is_secret: bool| CarryOutcome {
         path: path.to_string(),
@@ -172,6 +183,9 @@ fn carry_one(repo: &Path, worktree: &Path, path: &str) -> CarryOutcome {
     }
     if is_dependency_path(&relative) {
         return outcome(CarryStatus::SkippedLarge, is_secret);
+    }
+    if crosses_link(worktree, &relative) {
+        return outcome(CarryStatus::SkippedUnsafe, is_secret);
     }
     if std::fs::symlink_metadata(&target).is_ok() {
         return outcome(CarryStatus::SkippedExists, is_secret);

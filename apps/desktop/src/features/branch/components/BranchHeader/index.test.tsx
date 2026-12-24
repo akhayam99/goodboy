@@ -810,6 +810,7 @@ describe('BranchHeader overflow', () => {
       'diff.rebase',
       'diff.rebaseOnto',
       'diff.changeBase',
+      'diff.copySetupFiles',
       'diff.copyPatch',
       'diff.archiveSession',
     ]);

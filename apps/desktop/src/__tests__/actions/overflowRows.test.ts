@@ -287,6 +287,7 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
         'diff.push',
         'diff.rebase',
         'diff.changeBase',
+        'diff.copySetupFiles',
         'diff.copyPatch',
         'diff.archiveSession',
       ];

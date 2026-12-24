@@ -17,6 +17,7 @@ export const PAST_VERBS: Readonly<Record<string, string>> = {
   Confirm: 'Confirmed',
   Continue: 'Continued',
   Convert: 'Converted',
+  Copy: 'Copied',
   Create: 'Created',
   Delete: 'Deleted',
   Deny: 'Denied',

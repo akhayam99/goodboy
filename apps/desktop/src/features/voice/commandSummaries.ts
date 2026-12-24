@@ -316,6 +316,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Stop the rebase running on this branch: stop, cancel or back out the rebase. After a yes.',
   'mount.resolveRebaseWithAuto':
     'Send the conflicts of a stopped rebase to the Lead, or start one when there is none.',
+  'mount.copySetupFiles':
+    'Copy the env files and other setup files of the main checkout into a branch that exists.',
   'mount.close': 'Close a mounted branch and remove its worktree, after confirmation.',
   'mount.closeKeepFolder':
     'Close a mounted branch but leave its folder on disk, after confirmation.',

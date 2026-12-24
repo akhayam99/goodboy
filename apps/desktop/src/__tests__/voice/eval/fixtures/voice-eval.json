@@ -10766,6 +10766,40 @@
       "risk": "read"
     },
     {
+      "id": "para-mount.copySetupFiles-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "copiami le .env su questo branch",
+      "plan": [
+        {
+          "cmd": "mount.copySetupFiles",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-mount.copySetupFiles-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "copy the env files into this branch",
+      "plan": [
+        {
+          "cmd": "mount.copySetupFiles",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
       "id": "para-mount.mergeOrder-it",
       "lang": "it",
       "on": "session:S2",

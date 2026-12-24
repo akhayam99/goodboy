@@ -1121,7 +1121,7 @@ const diffTarget = (status: WorktreeStatus | null, patch = 'diff --git a/x b/x')
 const DIFF_TOOLS = ['diff.openTerminal menu', 'diff.openInEditor menu'];
 const DIFF_HEAD = [...DIFF_TOOLS, 'diff.rebaseOnto menu'];
 const DIFF_BEHIND = [...DIFF_TOOLS, 'diff.rebase primary', 'diff.rebaseOnto menu'];
-const DIFF_COPIES = ['diff.copyBranch menu', 'diff.copyPatch menu'];
+const DIFF_COPIES = ['diff.copySetupFiles menu', 'diff.copyBranch menu', 'diff.copyPatch menu'];
 const DIFF_TAIL_WITH_PR = ['diff.restoreBackup menu', ...DIFF_COPIES];
 const DIFF_TAIL = ['diff.changeBase menu', ...DIFF_TAIL_WITH_PR];
 
@@ -1188,7 +1188,7 @@ const DIFF_STATES: ReadonlyArray<
     'no changes',
     null,
     gitStatus({ ahead: 0 }),
-    [...DIFF_HEAD, 'diff.changeBase menu', 'diff.copyBranch menu'],
+    [...DIFF_HEAD, 'diff.changeBase menu', 'diff.copySetupFiles menu', 'diff.copyBranch menu'],
   ],
 ];
 

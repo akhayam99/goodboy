@@ -161,6 +161,7 @@ A new worktree is a clean checkout, so the folder settings carry what it lacks.
 
 - **Worktree setup**, under a repository folder in Settings, lists its git-ignored files (`.env.local`, `config/local.json`), none ticked. A secret is marked **secret: only when ticked**. A new folder an agent asked for installs its dependencies before the agent starts.
 - The ticked files are copied into every new worktree, only when git ignores them and never over a file that is already there.
+- **Copy setup files** brings the ticked files into a branch you already have. It is in the **⋯** menu of the branch page and in the command palette, or say "copy the env files into this branch". One line names what was copied and what was left. Only you can start it, never an agent.
 - **Setup after creation** is prefilled from the lockfile (`pnpm install`) and says where it came from.
 
 When a session creates a worktree, the overview shows **Worktree payments-api/retry-webhook is ready**, what was copied and the proposed setup with **Run** and **Not now**. The setup never runs without that click. While it runs the line shows the seconds and **Stop**. Dependencies are never copied byte by byte. The setup handles them instead.

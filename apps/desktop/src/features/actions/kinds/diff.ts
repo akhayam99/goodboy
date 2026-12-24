@@ -30,6 +30,7 @@ import type { MountFacts } from './mountFacts';
 import { MOUNT_CLEAN_UP_ACTION } from './mountCleanUpAction';
 import { mountCleanUpWordsOf } from './mountCleanUpWordsOf';
 import { pushAction } from './pushAction';
+import { copySetupFilesAndTell } from './copySetupFilesAndTell';
 import { VERBS } from '../../../shared/utils/verbs';
 
 export type DiffFacts = MountFacts & {
@@ -261,6 +262,14 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
         throw new Error('The session stays where it was.');
       }
     },
+  },
+  {
+    id: 'diff.copySetupFiles',
+    ...VERBS.copySetupFiles,
+    group: 'act',
+    when: ({ facts }) => facts.isRepo && facts.pr !== 'merged' && facts.worktreePath !== null,
+    run: ({ facts, env }) =>
+      copySetupFilesAndTell({ env, sessionId: facts.sessionId, mountId: facts.mountId }),
   },
   {
     id: 'diff.copyBranch',

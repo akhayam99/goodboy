@@ -51,6 +51,7 @@ const facts = (overrides: Partial<DiffFacts>): DiffFacts => ({
 
 const TOOLS = ['diff.openTerminal menu', 'diff.openInEditor menu'];
 const COPIES = ['diff.copyBranch menu', 'diff.copyPatch menu'];
+const OPEN_COPIES = ['diff.copySetupFiles menu', ...COPIES];
 const DIRTY_2 = "2 files have changes that aren't committed. Commit or stash them first.";
 
 const STATES: ReadonlyArray<{
@@ -66,7 +67,7 @@ const STATES: ReadonlyArray<{
       'diff.rebaseOnto menu',
       'diff.rewriteHistory secondary',
       'diff.restoreBackup menu',
-      ...COPIES,
+      ...OPEN_COPIES,
     ],
   },
   {
@@ -80,7 +81,7 @@ const STATES: ReadonlyArray<{
       'diff.rewriteHistory secondary',
       'diff.changeBase menu',
       'diff.restoreBackup menu',
-      ...COPIES,
+      ...OPEN_COPIES,
     ],
   },
   {
@@ -92,7 +93,7 @@ const STATES: ReadonlyArray<{
       'diff.push primary',
       'diff.rewriteHistory secondary',
       'diff.restoreBackup menu',
-      ...COPIES,
+      ...OPEN_COPIES,
     ],
   },
   {
@@ -104,7 +105,7 @@ const STATES: ReadonlyArray<{
       'diff.rebaseOnto menu',
       'diff.rewriteHistory secondary',
       'diff.restoreBackup menu',
-      ...COPIES,
+      ...OPEN_COPIES,
     ],
   },
   {
@@ -116,7 +117,7 @@ const STATES: ReadonlyArray<{
       `diff.rebaseOnto menu (${DIRTY_2})`,
       `diff.rewriteHistory secondary (${DIRTY_2})`,
       `diff.restoreBackup menu (${DIRTY_2})`,
-      ...COPIES,
+      ...OPEN_COPIES,
     ],
   },
   {
@@ -128,7 +129,7 @@ const STATES: ReadonlyArray<{
       'diff.push menu',
       'diff.rewriteHistory secondary',
       'diff.restoreBackup menu',
-      ...COPIES,
+      ...OPEN_COPIES,
     ],
   },
   {
@@ -140,7 +141,7 @@ const STATES: ReadonlyArray<{
       'diff.abortRebase secondary',
       'diff.rewriteHistory secondary (Finish or abort the rebase first.)',
       "diff.restoreBackup menu (3 files have changes that aren't committed. Commit or stash them first.)",
-      ...COPIES,
+      ...OPEN_COPIES,
     ],
   },
   {
@@ -173,7 +174,13 @@ const STATES: ReadonlyArray<{
   {
     name: 'No changes',
     facts: facts({ ...NO_PR, ahead: 0, patch: '' }),
-    expected: [...TOOLS, 'diff.rebaseOnto menu', 'diff.changeBase menu', 'diff.copyBranch menu'],
+    expected: [
+      ...TOOLS,
+      'diff.rebaseOnto menu',
+      'diff.changeBase menu',
+      'diff.copySetupFiles menu',
+      'diff.copyBranch menu',
+    ],
   },
 ];
 
