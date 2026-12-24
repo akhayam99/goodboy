@@ -130,6 +130,33 @@ describe('useVoiceTalkKey', () => {
     expect(taps).toEqual([]);
   });
 
+  it('leaves Control Space to a focused terminal, and hears it again outside', async () => {
+    const screen = document.createElement('div');
+    screen.className = 'xterm';
+    const input = document.createElement('textarea');
+    screen.append(input);
+    document.body.append(screen);
+    mount();
+    input.focus();
+    const typed = new KeyboardEvent('keydown', {
+      code: 'Space',
+      ctrlKey: true,
+      cancelable: true,
+      bubbles: true,
+    });
+    input.dispatchEvent(typed);
+    await settle();
+
+    expect(typed.defaultPrevented).toBe(false);
+    expect(presses).toEqual([]);
+    expect(callsTo('voice_capture_start')).toEqual([]);
+
+    screen.remove();
+    keyDown();
+    await settle();
+    expect(presses).toEqual(['press']);
+  });
+
   it('opens one capture however long the key repeats', async () => {
     mount();
     keyDown();

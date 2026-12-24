@@ -35,9 +35,11 @@ Click the microphone next to **Search or run**, or tap **⌃ Space**. Goodboy li
 
 ### Hold to talk
 
-On a Mac, hold **fn** while Goodboy is in front. Goodboy listens while you hold. Let go to send. A tap of fn does nothing. Add any other key or modifier, such as an arrow or Shift, and the hold ends and nothing is sent. The same happens when Goodboy stops being in front. Goodboy hears fn only while it is in front, and macOS asks for no permission.
+On a Mac, hold **fn** while Goodboy is in front. Goodboy starts to listen after a third of a second, when the card shows. Let go to send. A tap of fn does nothing. Add any other key or modifier, such as an arrow or Shift, and the hold ends and nothing is sent. The same happens when Goodboy stops being in front. Goodboy hears fn only while it is in front, and macOS asks for no permission.
 
-On a keyboard with no fn, hold **⌃ Space** for more than a third of a second. A shorter press is the tap that turns listening on or off. Off a Mac the key is **Ctrl Shift Alt Space**. You can change this key in Keyboard shortcuts. The fn row there is fixed.
+If macOS opens the emoji picker when you release fn, set **Press globe key to** to **Do nothing** in System Settings › Keyboard.
+
+On a keyboard with no fn, hold **⌃ Space** for more than a third of a second. A shorter press is the tap that turns listening on or off. In a focused terminal ⌃ Space goes to the terminal. With more than one input source, macOS can keep ⌃ Space for itself: pick another key then. Off a Mac the key is **Ctrl Shift Alt Space**. You can change this key in Keyboard shortcuts. The fn row there is fixed.
 
 - **⌥ Space** is not bound any more. A key you set yourself stays.
 
@@ -149,7 +151,7 @@ Turn on **Reply voice** in Settings › App › Voice and Goodboy reads aloud th
 - It reads two sentences at most, and never code, a list, a link or a path. The full answer is on the card and in the chat.
 - An answer is read in its own language. With no voice for that language it stays text.
 - The microphone pauses while the voice speaks and comes back after. The card stays until the voice ends.
-- To stop it, press Esc or the talk key, close the card or the chat, or start a new phrase.
+- To stop it, press Esc, close the card or the chat, or start a new phrase. A tap of fn, or fn with another key, does not stop it.
 - During a call or a meeting recording it stays silent.
 
 - The first time, it downloads a voice for each language Goodboy listens for. The row says the size before you start.
@@ -270,8 +272,8 @@ This part is for contributors and agents who change the feature.
 - Heard phrases: `hearPhrase` keeps a transcript that has a `phrase` in `voiceSpoken`, with the workspace of its first words and its `startedAtMs`. `pumpSpoken` sends the finals in order with `isOpenMic`, and drops one whose workspace is no longer in front with `workspaceChangedLineOf`. `spokenStepOf` picks one of three: run, wait, or join the phrase in work through `joinsHeardId` on `submitUtterance`. A phrase that began before the `askedAt` of the waiting step is late and never answers it. `stopVoiceWork`, the Stop of the box, empties `voiceSpoken` through `voiceSpokenForget`.
 - Stops and pauses: `useVoiceControl` stops on a closed chat and calls `setListeningAway` when `watchWindowInFront` reports a change. It follows the app window, so a click in the built-in browser changes nothing. `useListeningEscape` registers Esc after the drawer, so Esc stops listening before it closes the chat, and suspends its layer while a plan waits. `LISTEN_NOTES` holds the lines, and `firstListenNote` shows the provider line once.
 - The fn key: WebKit sends no key event for fn alone, so `platform/key_monitor.rs` adds a local NSEvent monitor for flags changed and key down (`install_fn_hold`). It hears only Goodboy's own windows, so it needs no macOS permission.
-- The fn decision: `platform/fn_hold.rs` is pure, `FnHold::step` over `Input` (`Flags`, `KeyDown`, `FocusLost`) and `Phase` (`Down`, `Up`, `Broken`). Fn alone down is `Down`. Another modifier or any key down while it is held is `Broken`. A hold older than `MAX_HOLD_MS`, a stuck fn after sleep, is `Broken`. A fn held at launch, or still held after a focus loss, starts nothing until it comes up.
-- The fn wire: `voice/fn_key.rs` emits `voice-fn-hold` with `{ phase }` to the front window, and `lib.rs` feeds it `FocusLost` from the window event. `listenFnHold` reads it in the window and `fnGestureOf` turns a release under `TAP_MAX_MS` into a cancel. `useVoiceTalkKey` feeds the same `talkHoldOf` as the web key, and a window blur cancels the hold.
+- The fn decision: `platform/fn_hold.rs` is pure, `FnHold::step` over `Input` (`Flags`, `KeyDown`, `FocusLost`, `FocusGained`) and `Phase` (`Down`, `Up`, `Broken`). Fn alone down is `Down`. Another modifier or any key down while it is held is `Broken`. A hold older than `MAX_HOLD_MS`, a stuck fn after sleep, is `Broken`. A focus loss ends the hold. `FocusGained` reads the keys again, so a fn already held on the way back starts nothing until it comes up, and a free one works at once.
+- The fn wire: `voice/fn_key.rs` emits `voice-fn-hold` with `{ phase }` to the front window, and `lib.rs` feeds it both focus changes through `fn_key_focus_changed`. `listenFnHold` reads it in the window, and `fnGestureOf` starts the hold only when fn stayed down alone for `TAP_MAX_MS`. Before that nothing opens and nothing stops. `useVoiceTalkKey` feeds the same `talkHoldOf` as the web key, and a window blur cancels the hold. A cancelled hold calls `onCancel`, which drops the phrase and its card. `pressHold` in `shared/keyboard/dispatcher.ts` leaves a control only key to a focused terminal.
 - Names for the key: `holdKeysOf` names the hold key for the meeting note and the guide. The row **Hold to talk** in Keyboard shortcuts is `holdToTalkRow`, drawn on a Mac only. Tests: `fn_hold.rs`, `fnGestureOf.test.ts`, `useVoiceTalkKey/index.fn.test.ts`, `holdToTalkRow.test.ts`, `holdKeysOf.test.ts`.
 - Listening tests: `listening.test.ts`, `tapOrHoldOf.test.ts`, `ListenButton/index.test.tsx`, `useListeningWait/index.test.ts`, `useListeningEscape/index.test.ts`, `confirmHintOf.test.ts`, `speechNotices.test.tsx` and `voice/session/listen_guard_tests.rs`.
 - Words in: the `voice-transcript` event carries `committed`, `pendingWords` and `isFinal`. `Commits` (`voice/commit.rs`) commits a word once two partials in a row agree on it from the start, and a committed word never moves before the final. `pendingWords` is the text of the words after the committed ones. A partial lands in `voiceHearPartial` as `said` and `pendingWords`.

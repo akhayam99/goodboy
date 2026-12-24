@@ -57,8 +57,22 @@ fn front_window_label(app: &AppHandle) -> Option<String> {
         .map(|(label, _)| label)
 }
 
-pub(crate) fn on_focus_lost(app: &AppHandle, window_label: &str) {
-    step(app, Input::FocusLost, Some(window_label));
+#[cfg(target_os = "macos")]
+fn flags_now() -> usize {
+    crate::platform::key_monitor::current_flags()
+}
+
+#[cfg(not(target_os = "macos"))]
+fn flags_now() -> usize {
+    0
+}
+
+pub(crate) fn on_focus_changed(app: &AppHandle, window_label: &str, is_focused: bool) {
+    let input = match is_focused {
+        true => Input::FocusGained { flags: flags_now() },
+        false => Input::FocusLost,
+    };
+    step(app, input, Some(window_label));
 }
 
 #[cfg(target_os = "macos")]

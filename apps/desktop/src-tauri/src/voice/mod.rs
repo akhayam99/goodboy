@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use tauri::AppHandle;
 
-pub(crate) use fn_key::{on_focus_lost as fn_key_focus_lost, start as start_fn_key};
+pub(crate) use fn_key::{on_focus_changed as fn_key_focus_changed, start as start_fn_key};
 pub(crate) use session::Captures;
 
 fn is_meeting_recording(app: &AppHandle) -> bool {

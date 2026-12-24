@@ -251,9 +251,7 @@ pub fn run() {
                 return;
             }
             if let tauri::WindowEvent::Focused(is_focused) = event {
-                if !is_focused {
-                    voice::fn_key_focus_lost(window.app_handle(), window.label());
-                }
+                voice::fn_key_focus_changed(window.app_handle(), window.label(), *is_focused);
                 calendar::alerts_window::on_main_focus_changed(window);
                 return;
             }

@@ -1,43 +1,51 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fnGestureOf } from './fnGestureOf';
 import { TAP_MAX_MS } from './tapOrHoldOf';
 
 const setup = () => {
-  const clock = { at: 0 };
   const calls: string[] = [];
   const gesture = fnGestureOf({
-    now: () => clock.at,
     onPress: () => calls.push('press'),
     onHoldRelease: () => calls.push('release'),
     onCancel: () => calls.push('cancel'),
   });
-  return { clock, calls, gesture };
+  return { calls, gesture };
 };
 
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('fnGestureOf', () => {
-  it('presses on down and releases a hold that lasted the tap limit', () => {
-    const { clock, calls, gesture } = setup();
+  it('presses when the hold lasts the tap limit and releases when fn comes up', () => {
+    const { calls, gesture } = setup();
     gesture.phase({ phase: 'down' });
-    clock.at = TAP_MAX_MS;
+    vi.advanceTimersByTime(TAP_MAX_MS);
+    expect(calls).toEqual(['press']);
     gesture.phase({ phase: 'up' });
 
     expect(calls).toEqual(['press', 'release']);
   });
 
-  it('a tap of fn cancels and never releases', () => {
-    const { clock, calls, gesture } = setup();
+  it.each(['up', 'broken'] as const)('says nothing when %s comes before the limit', (phase) => {
+    const { calls, gesture } = setup();
     gesture.phase({ phase: 'down' });
-    clock.at = TAP_MAX_MS - 1;
-    gesture.phase({ phase: 'up' });
+    vi.advanceTimersByTime(TAP_MAX_MS - 1);
+    gesture.phase({ phase });
+    vi.advanceTimersByTime(TAP_MAX_MS);
 
-    expect(calls).toEqual(['press', 'cancel']);
+    expect(calls).toEqual([]);
   });
 
   it('a broken hold cancels and the release after it says nothing', () => {
-    const { clock, calls, gesture } = setup();
+    const { calls, gesture } = setup();
     gesture.phase({ phase: 'down' });
-    clock.at = 2000;
+    vi.advanceTimersByTime(2_000);
     gesture.phase({ phase: 'broken' });
     gesture.phase({ phase: 'up' });
 
@@ -47,7 +55,11 @@ describe('fnGestureOf', () => {
   it('presses once however many downs arrive', () => {
     const { calls, gesture } = setup();
     gesture.phase({ phase: 'down' });
+    vi.advanceTimersByTime(TAP_MAX_MS - 1);
     gesture.phase({ phase: 'down' });
+    vi.advanceTimersByTime(TAP_MAX_MS);
+    gesture.phase({ phase: 'down' });
+    vi.advanceTimersByTime(TAP_MAX_MS);
 
     expect(calls).toEqual(['press']);
   });
@@ -64,9 +76,19 @@ describe('fnGestureOf', () => {
     const { calls, gesture } = setup();
     gesture.cancel();
     gesture.phase({ phase: 'down' });
+    vi.advanceTimersByTime(TAP_MAX_MS);
     gesture.cancel();
     gesture.cancel();
 
     expect(calls).toEqual(['press', 'cancel']);
+  });
+
+  it('starts nothing after a blur that came before the limit', () => {
+    const { calls, gesture } = setup();
+    gesture.phase({ phase: 'down' });
+    gesture.cancel();
+    vi.advanceTimersByTime(TAP_MAX_MS);
+
+    expect(calls).toEqual([]);
   });
 });

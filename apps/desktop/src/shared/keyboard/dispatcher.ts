@@ -137,9 +137,18 @@ const typingWins = (event: KeyboardEvent): boolean => {
   return event.altKey && isTextEntryTarget(event.target);
 };
 
+const isControlOnly = ({ entry }: EntryParams): boolean => {
+  const parsed = parseCombo(platformCombo({ entry }));
+  return parsed.ctrl && !parsed.shift && !parsed.alt && !parsed.meta;
+};
+
 const pressHold = ({ event }: EventParams): boolean => {
   for (const hold of holds.values()) {
-    if (!eventMatches({ event, entry: SHORTCUTS[hold.id] })) {
+    const entry = SHORTCUTS[hold.id];
+    if (!eventMatches({ event, entry })) {
+      continue;
+    }
+    if (!hold.isDown && isControlOnly({ entry }) && isTerminalFocused()) {
       continue;
     }
     event.preventDefault();

@@ -4,7 +4,14 @@ import { HOLD_TO_TALK_ROW, isHoldToTalkRowShown } from './holdToTalkRow';
 
 describe('isHoldToTalkRowShown', () => {
   it('names the fixed key and its action', () => {
-    expect(HOLD_TO_TALK_ROW).toEqual({ label: 'Hold to talk', keys: 'fn' });
+    expect(HOLD_TO_TALK_ROW).toMatchObject({ label: 'Hold to talk', keys: 'fn' });
+  });
+
+  it('says what to change when the emoji picker opens', () => {
+    expect(HOLD_TO_TALK_ROW.hint).toBe('If macOS opens the emoji picker when you release fn:');
+    expect(HOLD_TO_TALK_ROW.hintPath).toBe(
+      'System Settings › Keyboard › Press globe key to › Do nothing',
+    );
   });
 
   it('shows on the everywhere list on a Mac with no search', () => {

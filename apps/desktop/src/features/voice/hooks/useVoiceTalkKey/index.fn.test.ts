@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { holdClock } from '../../../../test/holdClock';
 import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../../store/storyHarness';
 import { warmCommandWords } from '../../warmCommandWords';
 import { TAP_MAX_MS } from '../../tapOrHoldOf';
@@ -78,7 +77,7 @@ const listened = async (): Promise<void> => {
 
 beforeEach(async () => {
   await warmCommandWords();
-  holdClock.start();
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   resetStorySpies();
   bridge.handlers = [];
   presses.length = 0;
@@ -92,6 +91,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
 });
 
@@ -101,7 +101,8 @@ describe('useVoiceTalkKey with fn', () => {
     await listened();
     fnPhase({ phase: 'down' });
     await settle();
-    holdClock.pass({ ms: TAP_MAX_MS });
+    vi.advanceTimersByTime(TAP_MAX_MS);
+    await settle();
     fnPhase({ phase: 'up' });
     await settle();
 
@@ -110,18 +111,18 @@ describe('useVoiceTalkKey with fn', () => {
     expect(presses).toEqual(['press']);
   });
 
-  it('a tap of fn does nothing: no listening toggle, the capture is cancelled', async () => {
+  it('a tap of fn does nothing: no listening toggle, no capture', async () => {
     mount();
     await listened();
     fnPhase({ phase: 'down' });
     await settle();
-    holdClock.pass({ ms: TAP_MAX_MS - 1 });
+    vi.advanceTimersByTime(TAP_MAX_MS - 1);
     fnPhase({ phase: 'up' });
     await settle();
 
     expect(taps).toEqual([]);
-    expect(callsTo('voice_capture_cancel')).toEqual([{ captureId: 'voice-capture-1' }]);
-    expect(callsTo('voice_capture_stop')).toEqual([]);
+    expect(presses).toEqual([]);
+    expect(callsTo('voice_capture_start')).toEqual([]);
   });
 
   it('fn with an arrow breaks the hold, cancels and sends nothing', async () => {
@@ -129,7 +130,8 @@ describe('useVoiceTalkKey with fn', () => {
     await listened();
     fnPhase({ phase: 'down' });
     await settle();
-    holdClock.pass({ ms: 2000 });
+    vi.advanceTimersByTime(2000);
+    await settle();
     fnPhase({ phase: 'broken' });
     await settle();
     fnPhase({ phase: 'up' });
@@ -144,7 +146,8 @@ describe('useVoiceTalkKey with fn', () => {
     await listened();
     fnPhase({ phase: 'down' });
     await settle();
-    holdClock.pass({ ms: 2000 });
+    vi.advanceTimersByTime(2000);
+    await settle();
     window.dispatchEvent(new Event('blur'));
     await settle();
 

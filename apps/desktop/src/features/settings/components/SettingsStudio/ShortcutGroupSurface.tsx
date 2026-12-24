@@ -52,9 +52,13 @@ export const ShortcutGroupSurface = ({ domain, query, overrides, recorder }: Pro
         ))}
         {isHoldShown ? (
           <li className="flex items-center justify-between gap-default text-meta">
-            <TruncatedText className="text-muted-foreground">
-              {HOLD_TO_TALK_ROW.label}
-            </TruncatedText>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <TruncatedText className="text-muted-foreground">
+                {HOLD_TO_TALK_ROW.label}
+              </TruncatedText>
+              <span className="text-faint-foreground">{HOLD_TO_TALK_ROW.hint}</span>
+              <span className="text-faint-foreground">{HOLD_TO_TALK_ROW.hintPath}</span>
+            </span>
             <span className="flex shrink-0 items-center gap-tight">
               <KeyHint keys={HOLD_TO_TALK_ROW.keys} />
             </span>

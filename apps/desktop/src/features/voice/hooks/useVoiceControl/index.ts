@@ -112,21 +112,26 @@ export const useVoiceControl = (): void => {
     stopListening({ getState: useAppStore.getState, note: null });
   }, []);
 
-  const onTap = useCallback(() => {
+  const dropPhrase = useCallback(() => {
     cancelDictation({ getState: useAppStore.getState });
     const state = useAppStore.getState();
     const before = heardBeforeRef.current;
     heardBeforeRef.current = null;
-    if (state.voiceHeard?.verdict === 'listening') {
-      state.voiceForgetHeard();
-      if (before !== null && before.verdict !== 'listening') {
-        state.voiceShowHeard({ heard: before });
-      }
+    if (state.voiceHeard?.verdict !== 'listening') {
+      return;
     }
+    state.voiceForgetHeard();
+    if (before !== null && before.verdict !== 'listening') {
+      state.voiceShowHeard({ heard: before });
+    }
+  }, []);
+
+  const onTap = useCallback(() => {
+    dropPhrase();
     if (!wasListeningRef.current) {
       void startListening({ getState: useAppStore.getState });
     }
-  }, []);
+  }, [dropPhrase]);
 
   const onFault = useCallback(({ error }: FaultParams) => {
     const fault = voiceFaultOf({ kind: error.kind, message: error.message });
@@ -153,6 +158,7 @@ export const useVoiceControl = (): void => {
     onDictate: startDictation,
     onTapStart,
     onTap,
+    onCancel: dropPhrase,
     onFault,
   });
 

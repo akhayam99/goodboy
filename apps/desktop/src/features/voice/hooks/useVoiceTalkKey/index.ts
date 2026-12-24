@@ -22,6 +22,7 @@ type Params = {
   readonly onDictate?: (params: DictateParams) => void;
   readonly onTapStart?: () => void;
   readonly onTap?: () => void;
+  readonly onCancel?: () => void;
   readonly onFault: (params: FaultParams) => void;
 };
 
@@ -39,6 +40,7 @@ export const useVoiceTalkKey = ({
   onDictate,
   onTapStart,
   onTap,
+  onCancel,
   onFault,
 }: Params): void => {
   const languageRef = useRef(language);
@@ -55,6 +57,8 @@ export const useVoiceTalkKey = ({
   tapStartRef.current = onTapStart;
   const tapRef = useRef(onTap);
   tapRef.current = onTap;
+  const cancelRef = useRef(onCancel);
+  cancelRef.current = onCancel;
   const faultRef = useRef(onFault);
   faultRef.current = onFault;
 
@@ -92,10 +96,12 @@ export const useVoiceTalkKey = ({
       },
     });
     const fn = fnGestureOf({
-      now: () => performance.now(),
       onPress: begin,
       onHoldRelease: inner.release,
-      onCancel: inner.abort,
+      onCancel: () => {
+        inner.abort();
+        cancelRef.current?.();
+      },
     });
     const hold: TalkHold = {
       press: gesture.press,

@@ -14,6 +14,7 @@ pub(crate) enum Input {
     Flags { flags: usize, at_ms: u64 },
     KeyDown,
     FocusLost,
+    FocusGained { flags: usize },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,9 +41,10 @@ impl FnHold {
         match input {
             Input::Flags { flags, at_ms } => self.on_flags(flags, at_ms),
             Input::KeyDown => self.end_hold(),
-            Input::FocusLost => {
-                self.is_fn_down = true;
-                self.end_hold()
+            Input::FocusLost => self.end_hold(),
+            Input::FocusGained { flags } => {
+                self.is_fn_down = flags & FN_FLAG != 0;
+                None
             }
         }
     }
@@ -146,6 +148,33 @@ mod tests {
     fn a_focus_loss_with_no_hold_sends_nothing() {
         let mut hold = FnHold::new(0);
         assert_eq!(hold.step(Input::FocusLost), None);
+    }
+
+    #[test]
+    fn the_first_hold_after_another_app_was_in_front_starts() {
+        let mut hold = FnHold::new(0);
+        assert_eq!(hold.step(Input::FocusLost), None);
+        assert_eq!(hold.step(flags(FN_FLAG, 5_000)), Some(Phase::Down));
+        assert_eq!(hold.step(flags(0, 6_000)), Some(Phase::Up));
+    }
+
+    #[test]
+    fn fn_released_in_another_app_leaves_the_next_hold_free() {
+        let mut hold = FnHold::new(0);
+        assert_eq!(hold.step(flags(FN_FLAG, 0)), Some(Phase::Down));
+        assert_eq!(hold.step(Input::FocusLost), Some(Phase::Broken));
+        assert_eq!(hold.step(Input::FocusGained { flags: 0 }), None);
+        assert_eq!(hold.step(flags(FN_FLAG, 6_000)), Some(Phase::Down));
+    }
+
+    #[test]
+    fn fn_pressed_in_another_app_starts_nothing_when_the_window_comes_back() {
+        let mut hold = FnHold::new(0);
+        assert_eq!(hold.step(Input::FocusLost), None);
+        assert_eq!(hold.step(Input::FocusGained { flags: FN_FLAG }), None);
+        assert_eq!(hold.step(flags(FN_FLAG | 1 << 16, 100)), None);
+        assert_eq!(hold.step(flags(0, 200)), None);
+        assert_eq!(hold.step(flags(FN_FLAG, 300)), Some(Phase::Down));
     }
 
     #[test]
