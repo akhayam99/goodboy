@@ -258,6 +258,29 @@ describe('pulling the base branch from the repositories entry', () => {
     expect(divergenceCalls().at(-1)?.maxAgeMs).toBe(0);
   });
 
+  it('reads the git status of every pulled repo after the fast-forward', async () => {
+    seed([PAYMENTS, LEDGER]);
+    stubStoryInvoke({
+      ...GIT_STUBS,
+      checkout_update_base: { base: 'main', checkoutBranch: 'main', commitsPulled: 2 },
+      repo_base_divergence: reportOf({ state: 'up-to-date' }),
+    });
+
+    await useAppStore
+      .getState()
+      .pullRepoBases({ workspaceId: WORKSPACE, projectIds: [PAYMENTS.id, LEDGER.id] });
+
+    const statePaths = storySpies.tauriInvoke.mock.calls
+      .filter(([command]) => command === 'project_git_status')
+      .map(([, args]) => (args as { projectPath: string }).projectPath);
+    expect(statePaths).toEqual(expect.arrayContaining([PAYMENTS.rootPath, LEDGER.rootPath]));
+    const { projectGitStatus, repoDivergence } = useAppStore.getState();
+    expect(projectGitStatus[PAYMENTS.id]).toBeDefined();
+    expect(projectGitStatus[LEDGER.id]).toBeDefined();
+    expect(repoDivergence[PAYMENTS.id]?.state).toBe('up-to-date');
+    expect(repoDivergence[LEDGER.id]?.state).toBe('up-to-date');
+  });
+
   it('keeps the reason on the repo when git refuses a dirty checkout', async () => {
     seed([PAYMENTS]);
     const dirty = reportOf({ state: 'behind', behind: 3, uncommitted: 2 });

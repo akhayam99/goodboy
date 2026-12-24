@@ -40,6 +40,8 @@ Goodboy keeps a session branch tracking origin when the remote branch exists, so
 
 `worktree/base_divergence.rs` fetches with `--no-prune`, because a user's `fetch.prune=true` would let a check that runs every few minutes delete remote-tracking branches. Scenes stay quiet because `quietSceneRepoCheck` replaces `checkRepoDivergence` in the scene host.
 
+A check with `maxAgeMs` 0 reuses an in-flight check only when that check started after the caller entered. A pull that ends while a focus check runs therefore reads git again and never shows the count from before the fast-forward (test: `base_divergence/tests.rs`).
+
 ### An empty repository has no `origin/HEAD` after its first push
 
 Then `worktree_repo_default_base_branch` returns nothing and the base branch picker is empty. The publish and the probe run `remote set-head origin <branch>` after the push.

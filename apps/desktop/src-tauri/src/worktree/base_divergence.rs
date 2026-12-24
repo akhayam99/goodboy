@@ -57,6 +57,7 @@ pub(super) fn fetch_base_remote(
 }
 
 struct Settled {
+    started_at: Instant,
     finished_at: Instant,
     report: BaseDivergence,
 }
@@ -85,12 +86,17 @@ where
     let entered_at = Instant::now();
     let mut settled = slot.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     if let Some(last) = settled.as_ref() {
-        if last.finished_at >= entered_at || last.finished_at.elapsed() < max_age {
+        let is_forced = max_age.is_zero();
+        let waited_for = (is_forced && last.started_at >= entered_at)
+            || (!is_forced && last.finished_at >= entered_at);
+        if waited_for || last.finished_at.elapsed() < max_age {
             return last.report.clone();
         }
     }
+    let started_at = Instant::now();
     let report = check();
     *settled = Some(Settled {
+        started_at,
         finished_at: Instant::now(),
         report: report.clone(),
     });
