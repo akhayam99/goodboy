@@ -356,7 +356,7 @@ fn a_partial_shows_the_words_so_far_without_ending_the_capture() {
     assert_eq!(partials.len(), 1);
     assert_eq!(partials[0].capture_id, id);
     assert_eq!(partials[0].committed, "");
-    assert_eq!(partials[0].pending_words, 3);
+    assert_eq!(partials[0].pending_words.split(' ').count(), 3);
     assert!(rig.speech.requests.lock().unwrap()[0].is_partial);
     assert!(!rig.mic.is_stopped());
 }
@@ -371,13 +371,13 @@ fn two_partials_that_agree_commit_their_words_and_the_final_resolves_the_rest() 
     assert!(rig.captures.partial(&id));
     let partials = partials_of(&rig);
     assert_eq!(partials[1].committed, "apri il calendario");
-    assert_eq!(partials[1].pending_words, 0);
+    assert_eq!(partials[1].pending_words, "");
     rig.captures.stop(&id).unwrap().run();
     let transcripts = rig.events.transcripts.lock().unwrap();
     let last = &transcripts.last().unwrap().1;
     assert!(last.is_final);
     assert_eq!(last.committed, "apri il calendario");
-    assert_eq!(last.pending_words, 0);
+    assert_eq!(last.pending_words, "");
 }
 
 #[test]

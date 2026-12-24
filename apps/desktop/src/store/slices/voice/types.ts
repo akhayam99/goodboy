@@ -91,7 +91,7 @@ export type NoteVoiceLanguageParams = {
 export type HearPartialParams = {
   readonly captureId: string;
   readonly committed: string;
-  readonly pendingWords: number;
+  readonly pendingWords: string;
   readonly language: string;
 };
 
@@ -103,7 +103,7 @@ export type DictateStartParams = {
 export type DictatePartialParams = {
   readonly captureId: string;
   readonly said: string;
-  readonly pendingWords: number;
+  readonly pendingWords: string;
 };
 
 export type ListenParams = {

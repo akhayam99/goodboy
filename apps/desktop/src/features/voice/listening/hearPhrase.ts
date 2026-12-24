@@ -37,7 +37,7 @@ export const hearPhrase = ({ transcript, phrase, getState, loadPorts }: Params):
       said: transcript.isFinal
         ? snapNamesOf({ text: transcript.committed, names: snapTargetsOf({ state }) }).trim()
         : transcript.committed,
-      pendingWords: transcript.isFinal ? 0 : transcript.pendingWords,
+      pendingWords: transcript.isFinal ? '' : transcript.pendingWords,
       language: transcript.language === '' ? null : transcript.language,
       workspaceId: voiceWorkspaceOf({ state }),
       isFinal: transcript.isFinal,

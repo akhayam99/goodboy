@@ -18,21 +18,23 @@ render() {
   cp "$here/$prefix.txt" "$out/$prefix.txt"
 }
 
-render_mix() {
+render_set() {
+  set=$1
   index=0
   while IFS="|" read -r kind lang line; do
     index=$((index + 1))
     case "$line" in "<"*) continue ;; esac
     voice=${ENGLISH_VOICE:-Samantha}
     if [ "$lang" = it ]; then voice=${ITALIAN_VOICE:-Alice}; fi
-    say -v "$voice" -o "$out/cmd_mix.aiff" "$line"
-    afconvert -f WAVE -d LEI16@16000 -c 1 "$out/cmd_mix.aiff" "$out/cmd_mix_$index.wav"
-    rm "$out/cmd_mix.aiff"
-  done < "$here/cmd_mix.txt"
-  cp "$here/cmd_mix.txt" "$out/cmd_mix.txt"
+    say -v "$voice" -o "$out/$set.aiff" "$line"
+    afconvert -f WAVE -d LEI16@16000 -c 1 "$out/$set.aiff" "$out/${set}_$index.wav"
+    rm "$out/$set.aiff"
+  done < "$here/$set.txt"
+  cp "$here/$set.txt" "$out/$set.txt"
 }
 
-render_mix
+render_set cmd_mix
+render_set cmd_switch
 render it "${ITALIAN_VOICE:-Alice}"
 render en "${ENGLISH_VOICE:-Samantha}"
 render lead "${ENGLISH_VOICE:-Samantha}"

@@ -48,6 +48,11 @@ struct Phrase {
     text: String,
 }
 
+struct Spoken {
+    language: String,
+    offered: Vec<String>,
+}
+
 struct Outcome {
     errors: usize,
     words: usize,
@@ -104,13 +109,68 @@ fn typing(seconds: f32) -> Vec<f32> {
     samples
 }
 
+fn burst(seconds: f32, seed: u32) -> Vec<f32> {
+    let mut samples = noise(seconds, 0.002, seed);
+    let loud = noise(0.35, 0.08, seed.wrapping_add(1));
+    let at = SAMPLE_RATE / 2;
+    for (step, value) in loud.iter().enumerate() {
+        let swell = (step as f32 / loud.len() as f32 * std::f32::consts::PI).sin();
+        samples[at + step] += value * swell;
+    }
+    samples
+}
+
+fn knock(seconds: f32, seed: u32) -> Vec<f32> {
+    let mut samples = noise(seconds, 0.002, seed);
+    for hit in 0..3 {
+        let at = SAMPLE_RATE / 2 + hit * SAMPLE_RATE * 2 / 5;
+        for step in 0..1_600 {
+            let decay = (-(step as f32) / 300.0).exp();
+            let wave =
+                (step as f32 * 2.0 * std::f32::consts::PI * 140.0 / SAMPLE_RATE as f32).sin();
+            samples[at + step] += 0.35 * decay * wave;
+        }
+    }
+    samples
+}
+
+fn hum(seconds: f32, seed: u32) -> Vec<f32> {
+    noise(seconds, 0.004, seed)
+        .into_iter()
+        .enumerate()
+        .map(|(step, value)| {
+            let time = step as f32 / SAMPLE_RATE as f32;
+            let swell = 0.5 - 0.5 * (time * 2.0 * std::f32::consts::PI * 0.7).cos();
+            value + 0.05 * swell * (time * 2.0 * std::f32::consts::PI * 100.0).sin()
+        })
+        .collect()
+}
+
 fn synthetic(marker: &str) -> Vec<f32> {
-    match marker {
-        "<silence>" => vec![0.0; SAMPLE_RATE * 2],
-        "<silence-short>" => vec![0.0; SAMPLE_RATE / 2],
-        "<fan>" => noise(2.0, 0.02, 3),
+    let inner = marker.trim_matches(|character| character == '<' || character == '>');
+    let (name, seed) = inner.split_once(':').unwrap_or((inner, "7"));
+    let seed: u32 = seed.parse().unwrap_or(7);
+    match name {
+        "silence" => vec![0.0; SAMPLE_RATE * 2],
+        "silence-short" => vec![0.0; SAMPLE_RATE / 2],
+        "fan" => noise(2.0, 0.02, seed),
+        "burst" => burst(2.0, seed),
+        "knock" => knock(2.5, seed),
+        "hum" => hum(2.5, seed),
         _ => typing(2.0),
     }
+}
+
+fn with_noise(samples: Vec<f32>, amplitude: f32, seed: u32) -> Vec<f32> {
+    if amplitude <= 0.0 {
+        return samples;
+    }
+    let seconds = samples.len() as f32 / SAMPLE_RATE as f32 + 1.0;
+    samples
+        .into_iter()
+        .zip(noise(seconds, amplitude, seed))
+        .map(|(voice, floor)| voice + floor)
+        .collect()
 }
 
 fn fold(text: &str) -> Vec<String> {
@@ -171,8 +231,8 @@ fn percentile(values: &[f32], fraction: f32) -> f32 {
     sorted[at]
 }
 
-fn phrases(dir: &Path) -> Vec<Phrase> {
-    let text = fs::read_to_string(dir.join("cmd_mix.txt")).expect("cmd_mix.txt in the folder");
+fn phrases(dir: &Path, set: &str) -> Vec<Phrase> {
+    let text = fs::read_to_string(dir.join(format!("{set}.txt"))).expect("the set in the folder");
     text.lines()
         .map(|line| {
             let mut parts = line.splitn(3, '|');
@@ -202,12 +262,12 @@ fn run(
     pipeline: &mut Pipeline<WhisperDecoder>,
     samples: &[f32],
     vocabulary: &[String],
-    language: &str,
+    spoken: &Spoken,
 ) -> (String, Option<String>, f32) {
     let job = CommandJob {
-        language: language.to_string(),
+        language: spoken.language.clone(),
         vocabulary: vocabulary.to_vec(),
-        offered: Vec::new(),
+        offered: spoken.offered.clone(),
         settled: None,
         is_partial: false,
         samples: samples.to_vec(),
@@ -231,7 +291,16 @@ fn main() -> ExitCode {
             .unwrap_or_else(|| fallback.to_string())
     };
     let vocab = vocabulary(&flag("vocab", "full"));
-    let language = flag("language", "auto");
+    let set = flag("set", "cmd_mix");
+    let floor: f32 = flag("noise", "0").parse().expect("a noise amplitude");
+    let spoken = Spoken {
+        language: flag("language", "auto"),
+        offered: flag("offered", "")
+            .split(',')
+            .filter(|entry| !entry.is_empty())
+            .map(str::to_string)
+            .collect(),
+    };
     let is_fresh = flag("fresh", "no") == "yes";
     let load = || Pipeline::new(WhisperDecoder::load(model).expect("load the model"));
     let loading = Instant::now();
@@ -242,21 +311,25 @@ fn main() -> ExitCode {
     );
     let mut outcomes: Vec<(Phrase, Outcome)> = Vec::new();
     let mut false_texts = 0;
-    let mut ordered: Vec<(usize, Phrase)> = phrases(&dir).into_iter().enumerate().collect();
+    let mut negatives = 0;
+    let mut ordered: Vec<(usize, Phrase)> = phrases(&dir, &set).into_iter().enumerate().collect();
     if flag("order", "file") == "language" {
         ordered.sort_by(|(_, left), (_, right)| left.language.cmp(&right.language));
     }
     for (index, phrase) in ordered {
         let is_negative = phrase.kind == "none";
-        let samples = match is_negative {
-            true => synthetic(&phrase.text),
-            false => read_wav(&dir.join(format!("cmd_mix_{}.wav", index + 1))),
+        let clip = dir.join(format!("{set}_{}.wav", index + 1));
+        let samples = match (is_negative, phrase.text == "<clip>") {
+            (true, false) => synthetic(&phrase.text),
+            (true, true) => read_wav(&clip),
+            (false, _) => with_noise(read_wav(&clip), floor, index as u32 + 1),
         };
         if is_fresh {
             pipeline = load();
         }
-        let (heard, spoken, ms) = run(&mut pipeline, &samples, &vocab, &language);
+        let (heard, picked, ms) = run(&mut pipeline, &samples, &vocab, &spoken);
         if is_negative {
+            negatives += 1;
             if !heard.is_empty() {
                 false_texts += 1;
                 println!("negative {:?} heard {:?}", phrase.text, heard);
@@ -273,7 +346,7 @@ fn main() -> ExitCode {
                 names_seen,
                 names_total,
                 ms,
-                language: spoken,
+                language: picked,
                 heard,
             },
         ));
@@ -291,7 +364,14 @@ fn main() -> ExitCode {
         );
     }
     let mut mixed_wer = 1.0;
-    for kind in ["mix", "plain", "word"] {
+    let mut kinds: Vec<&str> = Vec::new();
+    for (phrase, _) in &outcomes {
+        if !kinds.contains(&phrase.kind.as_str()) {
+            kinds.push(&phrase.kind);
+        }
+    }
+    let first_kind = kinds.first().copied().unwrap_or_default();
+    for kind in kinds {
         let group: Vec<&(Phrase, Outcome)> = outcomes
             .iter()
             .filter(|(phrase, _)| phrase.kind == kind)
@@ -307,7 +387,7 @@ fn main() -> ExitCode {
             })
             .count();
         let wer = errors as f32 / words.max(1) as f32;
-        if kind == "mix" {
+        if kind == first_kind {
             mixed_wer = wer;
         }
         println!(
@@ -319,9 +399,19 @@ fn main() -> ExitCode {
     let times: Vec<f32> = outcomes.iter().map(|(_, outcome)| outcome.ms).collect();
     let p50 = percentile(&times, 0.5);
     let p95 = percentile(&times, 0.95);
+    let mean = times.iter().sum::<f32>() / times.len().max(1) as f32;
+    let right = outcomes
+        .iter()
+        .filter(|(phrase, outcome)| outcome.language.as_deref() == Some(phrase.language.as_str()))
+        .count();
+    let errors: usize = outcomes.iter().map(|(_, outcome)| outcome.errors).sum();
+    let words: usize = outcomes.iter().map(|(_, outcome)| outcome.words).sum();
     println!(
-        "ms p50 {p50:.0} p95 {p95:.0} (bar {P50_BAR_MS:.0}); false text on negatives {false_texts}"
+        "all   language right {right}/{} WER {:.1}% noise clips that gave text {false_texts}/{negatives}",
+        outcomes.len(),
+        errors as f32 / words.max(1) as f32 * 100.0
     );
+    println!("ms per phrase mean {mean:.0} p50 {p50:.0} p95 {p95:.0} (bar {P50_BAR_MS:.0})");
     match mixed_wer <= MIXED_WER_BAR && p50 <= P50_BAR_MS && false_texts == 0 {
         true => ExitCode::SUCCESS,
         false => ExitCode::FAILURE,

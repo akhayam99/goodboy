@@ -304,7 +304,7 @@ describe('the tool loop', () => {
         id: 'another-phrase',
         captureId: null,
         said: 'something else',
-        pendingWords: 0,
+        pendingWords: '',
         source: 'typed',
         language: 'en',
         verdict: 'working',

@@ -28,7 +28,7 @@ export type VoicePhrase = {
 export type VoiceTranscript = {
   readonly captureId: string;
   readonly committed: string;
-  readonly pendingWords: number;
+  readonly pendingWords: string;
   readonly language: string;
   readonly settled?: string;
   readonly isFinal: boolean;

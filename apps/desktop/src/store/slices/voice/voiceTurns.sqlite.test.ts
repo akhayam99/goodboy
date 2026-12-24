@@ -457,19 +457,19 @@ describe('what the mic heard', () => {
     store.getState().voiceHearPartial({
       captureId: 'voice-capture-9',
       committed: 'archive everything',
-      pendingWords: 0,
+      pendingWords: '',
       language: 'en',
     });
     store.getState().voiceHearPartial({
       captureId: 'voice-capture-1',
       committed: 'apri la sessione del',
-      pendingWords: 2,
+      pendingWords: 'one two',
       language: 'it',
     });
 
     expect(store.getState().voiceHeard).toMatchObject({
       said: 'apri la sessione del',
-      pendingWords: 2,
+      pendingWords: 'one two',
       verdict: 'listening',
     });
     expect(store.getState().voiceMic).toBe('listening');

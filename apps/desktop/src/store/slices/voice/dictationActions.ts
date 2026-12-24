@@ -7,7 +7,7 @@ type Deps = {
 export const createDictationActions = ({ set }: Deps) => ({
   voiceDictateStart: ({ fieldId, name }: DictateStartParams): void => {
     set({
-      voiceDictation: { fieldId, name, captureId: null, said: '', pendingWords: 0 },
+      voiceDictation: { fieldId, name, captureId: null, said: '', pendingWords: '' },
       voiceHeard: null,
     });
   },

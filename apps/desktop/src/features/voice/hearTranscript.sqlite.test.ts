@@ -60,7 +60,7 @@ const hear = ({ transcript }: HearParams) =>
 const partial = {
   captureId: 'cap-1',
   committed: '',
-  pendingWords: 0,
+  pendingWords: '',
   language: 'it',
   isFinal: false,
 } as const;
@@ -69,13 +69,13 @@ describe('a transcript from the mic', () => {
   it('keeps the committed words and a count of the pending ones, and binds the capture', async () => {
     store.getState().voiceListen({ captureId: null });
     await hear({
-      transcript: { ...partial, committed: 'apri la sessione', pendingWords: 2 },
+      transcript: { ...partial, committed: 'apri la sessione', pendingWords: 'one two' },
     });
 
     expect(store.getState().voiceHeard).toMatchObject({
       captureId: 'cap-1',
       said: 'apri la sessione',
-      pendingWords: 2,
+      pendingWords: 'one two',
       language: 'it',
     });
     expect(store.getState().voiceLanguage.detected).toBe('it');
@@ -83,11 +83,13 @@ describe('a transcript from the mic', () => {
 
   it('never moves a committed prefix while later words change, and a final replaces it plainly', async () => {
     store.getState().voiceListen({ captureId: 'cap-1' });
-    await hear({ transcript: { ...partial, committed: 'apri la sessione', pendingWords: 1 } });
-    await hear({ transcript: { ...partial, committed: 'apri la sessione', pendingWords: 3 } });
+    await hear({ transcript: { ...partial, committed: 'apri la sessione', pendingWords: 'one' } });
+    await hear({
+      transcript: { ...partial, committed: 'apri la sessione', pendingWords: 'one two three' },
+    });
     expect(store.getState().voiceHeard).toMatchObject({
       said: 'apri la sessione',
-      pendingWords: 3,
+      pendingWords: 'one two three',
     });
 
     await hear({
@@ -96,7 +98,7 @@ describe('a transcript from the mic', () => {
     expect(heardTexts).toEqual(['apri la sezione del rounding']);
     expect(store.getState().voiceHeard).toMatchObject({
       said: 'apri la sezione del rounding',
-      pendingWords: 0,
+      pendingWords: '',
     });
   });
 

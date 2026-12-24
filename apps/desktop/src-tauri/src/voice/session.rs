@@ -431,7 +431,7 @@ impl Pending {
             Ok(Some(spoken)) => TranscriptPayload {
                 capture_id: id,
                 committed: spoken.text,
-                pending_words: 0,
+                pending_words: String::new(),
                 language: spoken.language.unwrap_or(language),
                 settled: spoken.settled,
                 is_final: true,
@@ -441,7 +441,7 @@ impl Pending {
             Ok(None) => TranscriptPayload {
                 capture_id: id,
                 committed: String::new(),
-                pending_words: 0,
+                pending_words: String::new(),
                 language,
                 settled: None,
                 is_final: true,
@@ -451,7 +451,7 @@ impl Pending {
             Err(Unheard::Superseded) => TranscriptPayload {
                 capture_id: id,
                 committed: String::new(),
-                pending_words: 0,
+                pending_words: String::new(),
                 language,
                 settled: None,
                 is_final: true,
@@ -461,7 +461,7 @@ impl Pending {
             Err(Unheard::Failed(message)) => TranscriptPayload {
                 capture_id: id,
                 committed: String::new(),
-                pending_words: 0,
+                pending_words: String::new(),
                 language,
                 settled: None,
                 is_final: true,

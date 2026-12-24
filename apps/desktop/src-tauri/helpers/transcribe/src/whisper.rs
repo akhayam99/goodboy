@@ -10,6 +10,8 @@ use crate::server::Failure;
 const NO_SPEECH_THRESHOLD: f32 = 0.6;
 const CENTISECOND_MS: u64 = 10;
 const MAX_THREADS: usize = 8;
+const SPECIAL_TOKEN_PREFIX: &str = "[_";
+const MIN_TOKEN_PROBABILITY: f32 = 1e-6;
 
 pub struct WhisperDecoder {
     state: WhisperState,
@@ -47,9 +49,29 @@ impl WhisperDecoder {
                     .to_str_lossy()
                     .map_or_else(|_| String::new(), |text| text.into_owned()),
                 no_speech: segment.no_speech_probability(),
+                log_probability: mean_log_probability(
+                    (0..segment.n_tokens())
+                        .filter_map(|index| segment.get_token(index))
+                        .filter(|token| {
+                            token
+                                .to_str_lossy()
+                                .is_ok_and(|text| !text.starts_with(SPECIAL_TOKEN_PREFIX))
+                        })
+                        .map(|token| token.token_probability()),
+                ),
             })
             .collect()
     }
+}
+
+fn mean_log_probability(probabilities: impl Iterator<Item = f32>) -> f32 {
+    let logs: Vec<f32> = probabilities
+        .map(|probability| probability.max(MIN_TOKEN_PROBABILITY).ln())
+        .collect();
+    if logs.is_empty() {
+        return 0.0;
+    }
+    logs.iter().sum::<f32>() / logs.len() as f32
 }
 
 fn centiseconds_to_ms(value: i64) -> u64 {

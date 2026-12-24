@@ -433,6 +433,7 @@ mod tests {
                     end_ms: samples.len() as u64 / 16,
                     text: format!("line number {} from Harborline", self.said),
                     no_speech: 0.0,
+                    log_probability: 0.0,
                 }],
             })
         }

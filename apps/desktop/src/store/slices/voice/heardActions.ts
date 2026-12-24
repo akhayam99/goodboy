@@ -32,7 +32,7 @@ export const createHeardActions = ({ set }: Deps) => ({
         id: crypto.randomUUID(),
         captureId,
         said: '',
-        pendingWords: 0,
+        pendingWords: '',
         source: 'voice',
         language: null,
         verdict: 'listening',
@@ -67,7 +67,7 @@ export const createHeardActions = ({ set }: Deps) => ({
       return {
         voiceHeard: {
           ...heard,
-          pendingWords: 0,
+          pendingWords: '',
           verdict: error === null ? 'unheard' : 'failed',
           error,
         },
@@ -84,7 +84,7 @@ export const createHeardActions = ({ set }: Deps) => ({
         voiceHeard: {
           ...heard,
           said,
-          pendingWords: 0,
+          pendingWords: '',
           language,
           verdict: 'unloaded',
           error: VOICE_UNLOADED_LINE,

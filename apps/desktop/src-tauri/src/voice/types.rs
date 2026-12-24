@@ -45,7 +45,7 @@ pub(crate) struct StartedCapture {
 pub(crate) struct TranscriptPayload {
     pub capture_id: String,
     pub committed: String,
-    pub pending_words: usize,
+    pub pending_words: String,
     pub language: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub settled: Option<String>,

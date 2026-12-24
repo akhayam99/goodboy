@@ -705,7 +705,7 @@ describe('the Goodboy pane in the dock', () => {
         source: 'typed',
         language: 'en',
         said: 'switch to light theme',
-        pendingWords: 0,
+        pendingWords: '',
         verdict: 'failed',
         error: "Couldn't plan these words: no model answered in time.",
       },
@@ -717,6 +717,39 @@ describe('the Goodboy pane in the dock', () => {
 
     await waitFor(() => expect(themeOf()).toBe('light'));
     expect(screen.queryByRole('button', { name: NAMES.retryVoiceCommand })).toBeNull();
+  });
+
+  it('draws no bubble while nothing is heard, then the words heard as plain text', () => {
+    render(<AssistantPane onClose={() => undefined} />);
+    act(() => store.getState().voiceListen({ captureId: 'capture-live' }));
+
+    expect(document.querySelector('[data-assistant-live]')).toBeNull();
+
+    act(() =>
+      store.getState().voiceHearPartial({
+        captureId: 'capture-live',
+        committed: 'apri la',
+        pendingWords: 'sessione di',
+        language: 'it',
+      }),
+    );
+    const live = required({
+      value: document.querySelector<HTMLElement>('[data-assistant-live]'),
+      name: 'the live turn',
+    });
+    expect(live.textContent).toBe('apri la sessione di');
+    expect(live.querySelector('[data-heard-firm]')?.textContent).toBe('apri la');
+    expect(live.querySelector('[data-heard-unsure]')?.textContent).toBe(' sessione di');
+
+    act(() =>
+      store.getState().voiceHearPartial({
+        captureId: 'capture-live',
+        committed: 'apri la sessione di',
+        pendingWords: 'ledger-core',
+        language: 'it',
+      }),
+    );
+    expect(live.textContent).toBe('apri la sessione di ledger-core');
   });
 
   it('undoes one step from its row and shows what came back', async () => {
@@ -966,7 +999,7 @@ describe('the chat while it listens', () => {
   const spokenOf = ({ said, isFinal }: { readonly said: string; readonly isFinal: boolean }) => ({
     id: 'voice-phrase-1-1',
     said,
-    pendingWords: 0,
+    pendingWords: '',
     language: 'en',
     workspaceId: A.workspaceId,
     isFinal,
