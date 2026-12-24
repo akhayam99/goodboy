@@ -114,6 +114,28 @@ describe('browser.letAct', () => {
     });
   });
 
+  it('names the owner of a visited tab when the tab is taken back', async () => {
+    store.setState({
+      sessions: [session, host],
+      browserVisitedTab: {
+        [host.id]: {
+          ownerSessionId: session.id,
+          tabId: docs.id,
+          ownerTitle: session.goal,
+          end: null,
+        },
+      },
+    });
+
+    const step = await runStep({
+      step: { commandId: 'browser.takeBack', args: { session: host.id } },
+    });
+
+    expect(step?.describe).toBe(
+      'Take Webhook docs back from the Lead of Retry failed webhook deliveries',
+    );
+  });
+
   it('names the session whose Lead gets the right when the pane visits its tab', async () => {
     const letBrowserTabAct = vi.fn(async () => ({ kind: 'done' as const }));
     store.setState({
