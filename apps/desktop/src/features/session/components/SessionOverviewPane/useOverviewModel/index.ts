@@ -14,6 +14,7 @@ import { useLiveGroups } from '../../../central/now/useLiveGroups';
 import { useNowModel } from '../../../central/now/hooks/useNowModel';
 import { overviewHasContentOf } from '../../../central/overviewHasContentOf';
 import { useSessionWorkModel } from '../../../central/useSessionWorkModel';
+import { firstAskedLendOf } from '../../../../../store/slices/browser-lend/pendingAsksOf';
 import { attentionReasonsOf } from '../../../../../store/slices/session-view/attentionReasonsOf';
 import { cachedStageInfoOf } from '../../../../../store/slices/session-view/cachedStageInfoOf';
 import { sessionSettleOf } from '../../../../../store/slices/session-view/settle/sessionSettleOf';
@@ -67,7 +68,14 @@ export const useOverviewModel = ({ session }: Params) => {
     [looseQuestions],
   );
   const permission = useSessionPermissionAsk({ sessionId, isEnabled: !isArchived });
-  const hasNeedsYou = moves.needsYou.length > 0 || looseQuestions.length > 0 || permission !== null;
+  const browserAsk = useAppStore((state) =>
+    isArchived ? null : firstAskedLendOf({ lends: state.browserLends[sessionId] }),
+  );
+  const hasNeedsYou =
+    moves.needsYou.length > 0 ||
+    looseQuestions.length > 0 ||
+    permission !== null ||
+    browserAsk !== null;
   const { facts } = useBranchFacts({ sessionId, groups });
   const detailByMountId = useBranchDetails({ sessionId, facts });
   const branches = useMemo(
@@ -121,6 +129,7 @@ export const useOverviewModel = ({ session }: Params) => {
     moves,
     looseQuestions,
     permission,
+    browserAsk,
     shownAskIds,
     hasNeedsYou,
     kickerById,

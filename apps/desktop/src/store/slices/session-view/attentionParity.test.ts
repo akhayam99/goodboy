@@ -149,7 +149,7 @@ describe('the Rust workspace count and attentionCountOf', () => {
     const all = Object.keys(ATTENTION_REASON_META).sort();
 
     expect([...mirrored, ...parity.memoryOnly].sort()).toEqual(all);
-    expect(all).toHaveLength(17);
+    expect(all).toHaveLength(18);
     expect(new Set([...mirrored, ...parity.memoryOnly]).size).toBe(all.length);
   });
 

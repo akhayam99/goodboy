@@ -57,6 +57,7 @@ const HOLDING: Record<SessionAttentionReason, AttentionFactsParams> = {
   'run-waits-for-go': { ...BASE, hasRunWaitingForGo: true },
   'auto-needs-you': { ...BASE, hasAutoNeedsYou: true },
   'slack-reply-waiting': { ...BASE, hasSlackReplyWaiting: true },
+  'browser-ask': { ...BASE, hasBrowserAsk: true },
 };
 
 const isReason = (value: string): value is SessionAttentionReason =>
@@ -129,6 +130,7 @@ describe('the attention registry, one table for every reason', () => {
       hasRunWaitingForGo: true,
       hasAutoNeedsYou: true,
       hasSlackReplyWaiting: true,
+      hasBrowserAsk: true,
     });
 
     expect(

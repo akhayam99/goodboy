@@ -59,7 +59,8 @@ export type AttentionReason =
   | 'run-paused-at-limit'
   | 'run-waits-for-go'
   | 'auto-needs-you'
-  | 'slack-reply-waiting';
+  | 'slack-reply-waiting'
+  | 'browser-ask';
 
 export type MergeMethod = 'squash' | 'merge' | 'rebase';
 

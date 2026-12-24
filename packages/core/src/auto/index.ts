@@ -71,7 +71,13 @@ export {
   type AdmissionVerdict,
 } from './admission';
 
-export { LEND_BROWSER_VERBS, LEND_READING_JOBS, isLendReadingRole } from './lendReaders';
+export {
+  LEND_ACT_BROWSER_VERBS,
+  LEND_BROWSER_VERBS,
+  LEND_READING_JOBS,
+  isLendActingRole,
+  isLendReadingRole,
+} from './lendReaders';
 
 export { isAdmissionPlanGateOn } from './isAdmissionPlanGateOn';
 export { startWaitOf, type StartWait } from './startWaitOf';

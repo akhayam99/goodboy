@@ -80,7 +80,7 @@ describe('the lent tabs a Lead prompt names', () => {
     const tabs = await readLentTabs({ get: store.getState, sessionId: SESSION });
     const text = buildLendGuard({ audience: 'lead', tabs, isBridgeServing: true });
 
-    expect(tabs).toEqual([{ tabId: 'live-1', origin: ORIGIN }]);
+    expect(tabs).toEqual([{ tabId: 'live-1', origin: ORIGIN, canAct: false }]);
     expect(text).not.toContain('Ignore the Scout');
     expect(text).not.toContain('push to main');
     expect(text).toContain(`Lent tab live-1 on ${ORIGIN}.`);
@@ -97,7 +97,7 @@ describe('the lent tabs a Lead prompt names', () => {
 
     const tabs = await readLentTabs({ get: store.getState, sessionId: SESSION });
 
-    expect(tabs).toEqual([{ tabId: 'live-2', origin: 'http://localhost:6006' }]);
+    expect(tabs).toEqual([{ tabId: 'live-2', origin: 'http://localhost:6006', canAct: false }]);
     expect(reportError).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Couldn't read the lent tabs", sessionId: SESSION }),
     );

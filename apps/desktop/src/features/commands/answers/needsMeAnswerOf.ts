@@ -25,7 +25,10 @@ type Kind = {
 
 const KINDS: ReadonlyArray<Kind> = [
   { label: 'Questions', reasons: ['open-question', 'slack-reply-waiting', 'unread-reply'] },
-  { label: 'Permission asks', reasons: ['needs-approval', 'plan-approval', 'run-waits-for-go'] },
+  {
+    label: 'Permission asks',
+    reasons: ['needs-approval', 'plan-approval', 'run-waits-for-go', 'browser-ask'],
+  },
   {
     label: 'Failed runs',
     reasons: ['agent-error', 'run-stopped', 'push-failed', 'fix-couldnt-fix'],

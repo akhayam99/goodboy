@@ -135,6 +135,12 @@ export const ATTENTION_REASON_META: Record<SessionAttentionReason, AttentionEntr
     mark: 'approval',
     words: 'A Slack reply needs approval',
   }),
+  'browser-ask': entryOf({
+    icon: 'browser',
+    tone: 'warning',
+    mark: 'approval',
+    words: 'A browser tab waits for your yes',
+  }),
 };
 
 type AttentionCounts = Pick<
