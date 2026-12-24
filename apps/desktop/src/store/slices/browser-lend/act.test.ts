@@ -106,6 +106,28 @@ describe('letting a lent tab act', () => {
     expect(entry(store)?.canAct).toBe(false);
   });
 
+  it('keeps an ask that arrived while the grant was on its way back', async () => {
+    let answer: (lend: TabLend) => void = () => undefined;
+    stubStoryInvoke({
+      browser_tab_let_act: () =>
+        new Promise<TabLend>((resolve) => {
+          answer = resolve;
+        }),
+    });
+    store.getState().applyBrowserLendEvent({ event: eventOf({}) });
+
+    const pending = store.getState().letBrowserTabAct({ tabId: 'live-1', sessionId: SESSION });
+    store.getState().applyBrowserLendEvent({
+      event: eventOf({ canAct: true, ask: ASK, isAtSignIn: true }),
+    });
+    answer(lendOf({ canAct: true }));
+
+    expect((await pending).kind).toBe('done');
+    expect(entry(store)?.ask?.id).toBe('ask-1');
+    expect(entry(store)?.isAtSignIn).toBe(true);
+    expect(entry(store)?.canAct).toBe(true);
+  });
+
   it('counts two presses as one', async () => {
     const calls: Array<number> = [];
     let answer: (lend: TabLend) => void = () => undefined;

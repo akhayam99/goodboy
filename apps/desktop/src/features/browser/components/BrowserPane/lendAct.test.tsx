@@ -162,7 +162,7 @@ describe('the lend line with the right to act', () => {
 
   it.each([
     ['pageMoved', 'The page moved on. Nothing was pressed.'],
-    ['pageChanged', 'The page changed. Nothing was pressed.'],
+    ['pageChanged', 'The page changed, so the Lead stopped. Look at it before you ask again.'],
     ['controlGone', 'The control is gone. Nothing was pressed.'],
     ['covered', 'Something covers the control. Nothing was pressed.'],
     ['pageSlow', 'The page was slow. Look at it before you ask again.'],

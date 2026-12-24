@@ -12,12 +12,16 @@ export const letAct = ({ set }: SliceDeps) => {
       return { kind: 'stale' };
     }
     const claimed = browserLendWrites.tabs.claim({ key: browserLendWrites.tabKey({ tabId }) });
+    const since = browserLendWrites.beginLoad();
     try {
       const lend = await invokeCommand<TabLend>('browser_tab_let_act', {
         args: { tabId, sessionId },
       });
       if (!claimed.isCurrent()) {
         return { kind: 'stale' };
+      }
+      if (browserLendWrites.wasHeardSince({ tabId, since })) {
+        return { kind: 'done' };
       }
       set((state) => ({
         browserLends: withLend({

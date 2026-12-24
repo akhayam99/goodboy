@@ -53,10 +53,10 @@ export const BROWSER_LET_ACT: AnyVoiceCommand = commandFromStoreWrite<BrowserArg
     },
     seen: ({ args, state }) => browserSeenOf({ state, sessionId: args.session }),
     describe: ({ args, state }) => {
-      const { shown } = browserShownOf({ state, sessionId: args.session });
+      const { shown, ownerSessionId } = browserShownOf({ state, sessionId: args.session });
       return shown === null
         ? 'Let the Lead click and type in the browser tab'
-        : `Let the Lead of ${sessionLabelOf({ state, sessionId: args.session })} click and type in ${browserTabLabelOf({ tab: shown.tab })}`;
+        : `Let the Lead of ${sessionLabelOf({ state, sessionId: ownerSessionId })} click and type in ${browserTabLabelOf({ tab: shown.tab })}`;
     },
     run: async ({ args, env, seen }) => {
       const tabId = seenTabIdOf({ seen });

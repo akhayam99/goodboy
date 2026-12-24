@@ -14,8 +14,14 @@ export const openAskedTab = ({ sessionId }: Params): void => {
     const rowId = Object.entries(state.browserLiveTabs[sessionId] ?? {}).find(
       ([, liveId]) => liveId === pending.tabId,
     )?.[0];
-    if (rowId !== undefined) {
+    const isSessionRow = (state.browserSessionTabs[sessionId] ?? []).some(
+      (tab) => tab.id === rowId,
+    );
+    if (rowId !== undefined && isSessionRow) {
       state.activateBrowserTab({ sessionId, tabId: rowId });
+    }
+    if (rowId !== undefined && !isSessionRow) {
+      state.showBrowserPin({ sessionId, tabId: rowId });
     }
   }
   showBrowser({ sessionId });

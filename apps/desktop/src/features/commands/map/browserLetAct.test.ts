@@ -29,6 +29,8 @@ const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const project = aProject({ workspaceId: WORKSPACE, name: 'payments-api' });
 const session = aSession({ goal: 'Retry failed webhook deliveries', workspaceId: WORKSPACE });
 
+const host = aSession({ goal: 'Map the retry queue', workspaceId: WORKSPACE });
+
 const docs: BrowserTab = {
   id: 'tab-docs',
   sessionId: session.id,
@@ -103,6 +105,37 @@ describe('browser.letAct', () => {
       'Let the Lead of Retry failed webhook deliveries click and type in Webhook docs',
     );
     expect(letBrowserTabAct).not.toHaveBeenCalled();
+
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+
+    expect(letBrowserTabAct).toHaveBeenCalledExactlyOnceWith({
+      tabId: 'live-docs',
+      sessionId: session.id,
+    });
+  });
+
+  it('names the session whose Lead gets the right when the pane visits its tab', async () => {
+    const letBrowserTabAct = vi.fn(async () => ({ kind: 'done' as const }));
+    store.setState({
+      letBrowserTabAct,
+      sessions: [session, host],
+      browserVisitedTab: {
+        [host.id]: {
+          ownerSessionId: session.id,
+          tabId: docs.id,
+          ownerTitle: session.goal,
+          end: null,
+        },
+      },
+    });
+
+    const step = await runStep({
+      step: { commandId: 'browser.letAct', args: { session: host.id } },
+    });
+
+    expect(step?.describe).toBe(
+      'Let the Lead of Retry failed webhook deliveries click and type in Webhook docs',
+    );
 
     await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
 
