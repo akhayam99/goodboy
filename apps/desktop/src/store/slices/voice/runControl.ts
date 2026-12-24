@@ -37,6 +37,7 @@ export const runControl =
     spoken = said,
     isOpenMic = false,
     isOverReply = false,
+    isLate = false,
     ports,
   }: RunControlParams): Promise<ControlVerdict> => {
     const plan = planHereOf({ state: get() });
@@ -51,6 +52,9 @@ export const runControl =
       if (isOwnWait && isConfirmExpired({ askedAt: wait.askedAt, now: Date.now() })) {
         await expirePlan({ get, planId: plan.id });
         return 'expired';
+      }
+      if (isLate) {
+        return 'loose';
       }
       const command = ports.commands.find((candidate) => candidate.id === step.commandId);
       const isStrict = command !== undefined && riskOf({ command }) === 'confirm';

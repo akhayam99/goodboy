@@ -89,6 +89,7 @@ export const submitUtterance =
     isPicked = false,
     isOpenMic = false,
     isOverReply = false,
+    isLate = false,
     joinsHeardId,
     ports,
   }: SubmitUtteranceParams): Promise<SubmitVerdict> => {
@@ -131,6 +132,7 @@ export const submitUtterance =
             spoken: said,
             isOpenMic,
             isOverReply,
+            isLate,
             ports,
           });
     if (verdict !== 'none') {

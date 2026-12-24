@@ -24,7 +24,7 @@ export const createHeardActions = ({ set }: Deps) => ({
   voiceShowHeard: ({ heard }: ShowHeardParams): void => {
     set({ voiceHeard: heard });
   },
-  voiceListen: ({ captureId }: ListenParams): void => {
+  voiceListen: ({ captureId, startedAtMs = Date.now() }: ListenParams): void => {
     set({
       voiceMic: 'listening',
       voiceLevel: 0,
@@ -36,6 +36,7 @@ export const createHeardActions = ({ set }: Deps) => ({
         source: 'voice',
         language: null,
         verdict: 'listening',
+        startedAtMs,
         error: null,
       },
     });

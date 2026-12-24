@@ -128,6 +128,32 @@ const stubAway = ({ pause, resume }: AwayParams): void =>
 
 const listen = (): Promise<void> => startListening({ getState: store.getState });
 
+type HoldParams = {
+  readonly captureId: string;
+  readonly committed: string;
+  readonly startedAtMs: number;
+};
+
+const hold = ({ captureId, committed, startedAtMs }: HoldParams): Promise<void> => {
+  store.getState().voiceListen({ captureId, startedAtMs });
+  return hearTranscript({
+    transcript: { captureId, committed, pendingWords: '', language: 'en', isFinal: true },
+    getState: store.getState,
+    loadPorts: () => Promise.resolve(kit.ports),
+  });
+};
+
+const askToSend = async (): Promise<number> => {
+  model.say({ text: callOf({ tool: 'test.send' }) });
+  await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
+  await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'), WAIT);
+  const askedAt = store
+    .getState()
+    .voicePlan?.steps.find((step) => step.status === 'needs')?.askedAt;
+  expect(askedAt).toBeTypeOf('number');
+  return askedAt ?? 0;
+};
+
 type StopParams = {
   readonly reason: VoiceListenStop;
   readonly listenId?: string;
@@ -865,6 +891,34 @@ describe('talking while Goodboy works', () => {
     await vi.waitFor(() => expect(store.getState().voiceLoop?.status).toBe('done'), WAIT);
 
     expect(kit.log).toEqual([]);
+  });
+
+  it.each(['send', 'yes'])(
+    'a hold begun before the question showed does not confirm it with "%s", and the question stays',
+    async (committed) => {
+      await listen();
+      const askedAt = await askToSend();
+      const planId = store.getState().voicePlan?.id;
+
+      await hold({ captureId: 'cap-1', committed, startedAtMs: askedAt - 1 });
+
+      expect(kit.log).toEqual([]);
+      expect(store.getState().voicePlan).toMatchObject({ id: planId, status: 'needs' });
+      expect(store.getState().voiceConfirmWait).toMatchObject({ planId, refusedWord: null });
+
+      await hold({ captureId: 'cap-2', committed, startedAtMs: askedAt + 100 });
+      expect(kit.log).toEqual([`send:${fx.s2.id}`]);
+    },
+  );
+
+  it('a cancel in a hold begun before the question showed still cancels it', async () => {
+    await listen();
+    const askedAt = await askToSend();
+
+    await hold({ captureId: 'cap-1', committed: 'cancel', startedAtMs: askedAt - 1 });
+
+    expect(kit.log).toEqual([]);
+    expect(store.getState().voicePlan?.status).toBe('cancelled');
   });
 
   it('a phrase keeps the workspace of its first words, also when that was none', async () => {

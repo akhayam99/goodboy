@@ -211,6 +211,21 @@ describe('a hold of Control Space', () => {
 });
 
 describe('a hold of fn', () => {
+  it('counts from the press, not from the moment the card shows', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(5_000);
+    await mount();
+
+    await fn('down');
+    now.mockReturnValue(5_000 + TAP_MAX_MS);
+    await pass(TAP_MAX_MS);
+
+    expect(store.getState().voiceHeard).toMatchObject({
+      verdict: 'listening',
+      startedAtMs: 5_000,
+    });
+    now.mockRestore();
+  });
+
   it('stops the voice at the press, and shows the card at the tap time', async () => {
     const card = await mount();
     act(() => store.getState().voiceReplyBegin({ replyId: 'reply-one', key: 'answer:one' }));

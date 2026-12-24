@@ -3,6 +3,7 @@ import type { VoicePorts } from '../commands/voicePorts';
 import type { AppStore } from '../../store/store';
 import { hearDictation } from './hearDictation';
 import { hearPhrase } from './listening/hearPhrase';
+import { isBegunBeforeAsk } from './listening/isBegunBeforeAsk';
 import { snapNamesOf } from './snapNamesOf';
 import { snapTargetsOf } from './snapTargetsOf';
 import type { VoiceTranscript } from './voiceTypes';
@@ -84,6 +85,9 @@ export const hearTranscript = async ({
     language,
     source: 'voice',
     isOverReply: transcript.isOverReply === true,
+    isLate:
+      heard.startedAtMs !== undefined &&
+      isBegunBeforeAsk({ state: getState(), startedAtMs: heard.startedAtMs }),
     ports,
   });
 };

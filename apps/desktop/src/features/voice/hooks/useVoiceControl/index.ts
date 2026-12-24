@@ -108,6 +108,12 @@ export const useVoiceControl = (): void => {
   const getVocabulary = useCallback(() => vocabularyOf({ state: useAppStore.getState() }), []);
 
   const heardBeforeRef = useRef<VoiceHeard | null>(null);
+  const pressedAtRef = useRef(0);
+  const onArm = useCallback(() => {
+    pressedAtRef.current = Date.now();
+    silenceReply();
+  }, []);
+
   const onPress = useCallback(() => {
     void loadVoiceEngine().catch((error: unknown) =>
       console.warn(`voice engine early load failed, the phrase shows it: ${formatError(error)}`),
@@ -122,7 +128,7 @@ export const useVoiceControl = (): void => {
     heardBeforeRef.current = state.voiceHeard;
     sayIfPhraseDropped();
     cancelDictation({ getState: useAppStore.getState });
-    state.voiceListen({ captureId: null });
+    state.voiceListen({ captureId: null, startedAtMs: pressedAtRef.current });
   }, []);
 
   const wasListeningRef = useRef(false);
@@ -173,7 +179,7 @@ export const useVoiceControl = (): void => {
     getVocabulary,
     getLanguageHints,
     isEnabled: true,
-    onArm: silenceReply,
+    onArm,
     onPress,
     onNearEnd: sayHoldEnds,
     onRelease: forgetHoldNote,

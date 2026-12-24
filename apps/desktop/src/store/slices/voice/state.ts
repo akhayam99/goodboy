@@ -52,6 +52,7 @@ export type VoiceHeard = {
   readonly source: VoiceHistorySource;
   readonly language: string | null;
   readonly verdict: VoiceHeardVerdict;
+  readonly startedAtMs?: number;
   readonly error: string | null;
   readonly question?: string;
   readonly nearest?: ReadonlyArray<NearCommand>;

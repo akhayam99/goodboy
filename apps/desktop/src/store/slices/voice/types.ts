@@ -32,6 +32,7 @@ export type SubmitUtteranceParams = {
   readonly isPicked?: boolean;
   readonly isOpenMic?: boolean;
   readonly isOverReply?: boolean;
+  readonly isLate?: boolean;
   readonly joinsHeardId?: string;
   readonly ports: VoicePorts;
 };
@@ -121,6 +122,7 @@ export type DictatePartialParams = {
 
 export type ListenParams = {
   readonly captureId: string | null;
+  readonly startedAtMs?: number;
 };
 
 export type SetVoiceDraftParams = {
@@ -165,6 +167,7 @@ export type RunControlParams = {
   readonly spoken?: string;
   readonly isOpenMic?: boolean;
   readonly isOverReply?: boolean;
+  readonly isLate?: boolean;
   readonly ports: VoicePorts;
 };
 
