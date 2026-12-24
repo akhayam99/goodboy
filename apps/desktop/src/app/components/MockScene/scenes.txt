@@ -190,10 +190,6 @@ browser-handoff
 browser-handoff-dark
 browser-lend
 browser-lend-dark
-browser-lend-ended
-browser-lend-ended-dark
-browser-lend-read
-browser-lend-read-dark
 browser-network
 browser-network-dark
 browser-network-detail
@@ -230,6 +226,11 @@ browser-pick
 browser-pick-dark
 browser-site-data
 browser-site-data-dark
+browser-start
+browser-start-failed
+browser-start-insecure
+browser-start-moved
+browser-start-signin
 browser-width-phone
 browser-width-tablet
 browser-workspace

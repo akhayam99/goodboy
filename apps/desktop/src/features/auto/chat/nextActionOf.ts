@@ -1,6 +1,12 @@
-import { parseAutoDelegationRole, type AutoDelegationRole } from '@goodboy/core/auto';
+import {
+  browserAskOf,
+  parseAutoDelegationRole,
+  type AutoDelegationRole,
+  type BrowserAsk,
+} from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import { browserStartLabelOf } from './browserStartWords';
 import type { DelegationCardModel } from './delegationCardOf';
 import { isJsonRecord, listField, textField } from './readJson';
 import { readableTaskOf } from './readableTaskOf';
@@ -15,6 +21,7 @@ export type NextAction = Readonly<{
   delegationId: string;
   title: string;
   choices: ReadonlyArray<NextActionChoice>;
+  browser: BrowserAsk | null;
 }>;
 
 type Params = {
@@ -46,17 +53,30 @@ const alternativesOf = ({
     },
   );
 
-export const nextActionOf = ({ view, delegation, card }: Params): NextAction => ({
-  delegationId: delegation.id,
-  title:
-    card.task === null
-      ? card.roleLabel
-      : readableTaskOf({ text: card.task, artifacts: view.artifacts }),
-  choices: [
-    { key: 'primary', label: primaryLabelOf({ view, delegation, card }), role: null },
-    ...alternativesOf({ delegation }),
-  ].slice(0, MAX_CHOICES),
-});
+export const nextActionOf = ({ view, delegation, card }: Params): NextAction => {
+  const browser = browserAskOf({ request: delegation.request });
+  return {
+    delegationId: delegation.id,
+    title:
+      card.task === null
+        ? card.roleLabel
+        : readableTaskOf({ text: card.task, artifacts: view.artifacts }),
+    choices:
+      browser === null
+        ? [
+            { key: 'primary', label: primaryLabelOf({ view, delegation, card }), role: null },
+            ...alternativesOf({ delegation }),
+          ].slice(0, MAX_CHOICES)
+        : [
+            {
+              key: 'primary',
+              label: browserStartLabelOf({ ...browser, hasTab: false }),
+              role: null,
+            },
+          ],
+    browser,
+  };
+};
 
 type MessageParams = {
   readonly choice: NextActionChoice;

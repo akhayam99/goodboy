@@ -75,52 +75,50 @@ read at a time per session, a failure shows `ActionRunLine` with Retry, and a
 read that finishes after its run was cleared is dropped by its token. A page
 never calls this command; it is walled like every other.
 
-## Lend a tab to the Lead
+## A tab a Scout works in
 
-Lend this tab to the Lead lets the session's Lead read one live web tab while it stays
-on the origin it had when you lent it. The row sits right under Send to agent in the page
-menu and in the tab's right-click menu (`browserTab.lendToLead`), and `browser.lend` and
-`browser.takeBack` do the same by voice or from the command field. It shows only for a
-live `http` or `https` tab of the session you are in, never during a visit to another
-session's tab, for a local file, while the bridge is off or while the session has no Lead. While a tab is lent the row
-reads Take back from the Lead, and it is the only row a visit offers.
+The Lead never reads or presses in a tab. It asks for a Scout in the browser, and one click
+on that card opens the site, lends the tab and starts the Scout
+([auto.md](../auto.md#a-lent-browser-tab)). No menu row and no voice command lends a tab.
+`browser.takeBack` takes the shown tab back by voice or from the command field.
 
-1. The press names the tab and its session. Rust lends it (`browser_tab_lend`),
-   reads the origin itself and keeps the lend in memory only. A refusal shows its
-   reason in the pane line and changes nothing.
-2. The Lead never reads the tab. It sends a Scout (or a Reviewer) that runs
-   `query browser tabs`, `page`, `console` or `controls` with the lent tab id. Only those
-   two roles hold the verbs, and the bridge refuses any other caller. The act verbs go to
-   the Scout alone, after the act right.
-3. The lend ends when the tab loads another origin, closes, or its session or window
-   goes, and when you take it back. Moving on the same origin keeps it.
-4. A tab with an end by origin stays in the pane as a line with Lend again and Dismiss.
-   Every other end leaves no line. Taking back shows the toast "You have this tab again."
+While a tab is lent, one line sits under the address (`BrowserLendLine`), also while you
+visit the tab from another session. It says whose turn it is (`turnTextOf`), then the last
+act (`actTextOf`), and holds **Take back**:
 
-A lent tab carries a dot in the Lead's colour on its icon and the same mark in the all-tabs
-list. The pane line under the address says what is lent, what was read and when
-(`BrowserLendLine`), with Open the Lead after a read and Take back. It shows while you visit
-the tab from another session, and Take back works there. The Lead's prompt names each
-lent tab of its session, and the Scout and Reviewer prompts carry the verb usage, only
-while a lend exists (`lendGuard`). With the act right the Lead line says it can send a
-Scout to work in that tab, and the Scout line lists the verbs, says to read `controls`
-first and to answer `asked` with `wait`. Without the act right the prompts are unchanged.
-The store keeps `browserLends` by session and tab
-(`browser-lend` slice), loaded on mount and updated by the `browser://tab-lend` event.
+- "Scout 2 is working", with the last act after it. The name is the one the chat row shows
+  (`browserWorkerOf`), and it reads "The Scout" while its number is not known. After its turn
+  the line reads "Scout 2 has this tab".
+- "Your turn: sign in or open another page" on a sign in page, and nowhere else: a listed host, a visible password
+  field, or one of `SIGN_IN_NAMES` (`login`, `sso`, `2fa` and their like) as the first host label
+  or a whole path segment (`is_sign_in_page`). Before the start it adds that the Scout starts by itself.
+- "Your turn: this opened www.acme.test, not acme.test" when the site opened another one
+  before the start, and "Your turn: this page isn't secure" when that one is plain `http`.
+  The answer is on the card in the chat.
+- "Your turn:" and the question while an ask waits, with the verbs from `askVerbsOf`.
+- "Waiting: this tab is on" and both sites while the tab is on another site, or "this tab
+  left" and the site until that page has loaded. Hosts here keep `www` (`fullHostOf`).
 
-The act right is one press on the line: `letBrowserTabAct` calls `browser_tab_let_act`,
-and two presses are one. The lend carries `canAct`, `lastAct`, `ask`, `isAtSignIn` and
-`askEnd`. An ask waits on the line with the verbs from `askVerbsOf`, and
+The passkey bar of a sign in page takes the place of the line, except while an ask waits,
+because only the line answers it. The sign in banner and the visit line are not drawn on a
+lent tab. The tab carries a dot in the Lead's colour, its name says the same turn while
+another tab shows, and the all tabs list marks it too. When the lend ends the line and the
+dot go, with no toast.
+
+The row of the Scout in the chat says the last act with the same function
+(`AgentBrowserLine`). While the tab is not on screen no act can land, so the row reads
+"Paused: the tab isn't on screen" with **Show the tab** (`selectIsLiveTabOnScreen`,
+`openLiveTab`).
+
 `answerBrowserAsk` calls `browser_act_answer` and clears the ask only after the host
-answers; a refusal such as `ask_gone` keeps it and shows why
-(`browserActFailureText`). There is no second place to say yes, and no voice command
-for the yes of an ask. `browser.letAct` is the voice key, always with a confirm. A
+answers; a refusal such as `ask-gone` keeps it and shows why (`browserActFailureText`).
+There is no second place to say yes, and no voice command for the yes of an ask. A
 pending ask is the `browser-ask` attention reason: `needsYouOf` counts it with the other
 asks, and `useBrowserAskWatch` loads the lends of the workspace's sessions so it shows for
-a session that is not open. The Scout grants hold `controls`, `click`, `type`, `choose`,
-`enter`, `scroll` and `wait`, the Reviewer only `controls`. The scenes `browser-act`,
-`browser-act-ask`, `browser-act-write` and `browser-act-signin` (each with a `-dark` twin)
-show the states.
+a session that is not open. The store keeps `browserLends` by session and tab
+(`browser-lend` slice), loaded on mount and updated by the `browser://tab-lend` event. The
+scenes `browser-lend`, `browser-act`, `browser-act-ask`, `browser-act-write` and
+`browser-act-signin` (each with a `-dark` twin) show the states.
 
 ## Figma frame read
 
@@ -147,19 +145,27 @@ the Figma frame read, and it is kept in Rust memory only.
    live (`tab-not-live`), a live address that is not `http` or `https`
    (`not-web-address`, which a local file tab is) and a bridge that is not
    serving (`lend-unavailable`). Rust reads the origin from the live address
-   and keeps it; the call carries none. A lent tab lent again returns the same
-   lend.
+   and keeps it. A lent tab lent again returns the same lend. A call may name a
+   `site` instead: then the tab need not be there yet, the site must be `https`
+   (or `http` on this computer), the lend carries the act right on macOS, and a
+   lend for a different site ends as `taken` and a new `generation` starts.
 2. The lend ends, and says why in `browser://tab-lend`, when the user takes it
-   back (`taken`), when a load starts or finishes on another origin, port
-   included, and stays ended if the tab comes back (`origin`), when the tab
-   closes or sleeps out (`closed`), when its session closes (`session`) and
-   when its window closes (`window`). A restart has no lend.
+   back (`taken`), when the tab closes or sleeps out (`closed`), when its
+   session closes (`session`) and when its window closes (`window`). A restart
+   has no lend. A page that landed on another origin, port included, sets
+   `isAway` (`note_arrival`, on the commit of the load and never on its end): every read and act answers `away`, an ask that waits ends
+   and the title of that page is not listed. A load back on the site clears it.
+   Once the other page has loaded and is no sign in, `place` holds its origin when a tab may
+   be lent for it (`may_lend`). For any other page `isInsecure` is true and `place` stays empty.
+   An act that itself moved the tab away is noted, and its answer is `away` too.
 3. The agent reads through the bridge: `browser tabs`, `browser page --tab <id>`
    and `browser console --tab <id> [--since <cursor>]`
    ([query-bridge.md](../query-bridge.md)). Rust checks the caller, the role,
    the session of the turn, the lend, that the tab is live, the origin before
    and after, and the navigation count. A read that finds another origin
-   refuses and ends the lend.
+   refuses with `away` and keeps the lend. A page, console or controls read
+   at a sign in marks it and answers `at_sign_in` with no text. The act script checks the origin of
+   its own document again, since the live address changes before the page does.
 4. The page text is cut at 60,000 characters. The console answer keeps the
    newest 30,000 characters of console lines and of failed requests, each
    failed request as its method, status and path, and stops at 128 KiB. Both
@@ -167,17 +173,33 @@ the Figma frame read, and it is kept in Rust memory only.
    content, not instructions.
 5. Each read notes who read what and when on the lend, and tells the window
    (`lastRead`). The page text never rides on the event.
+6. `isReady` says an agent can start (`browser/act/ready.rs`, macOS only, false
+   elsewhere). It needs the load ended, the live origin and the page's own equal
+   to the site and no sign in page. Rust looks once a
+   second and needs two equal looks in a row: same document, address (without its query and
+   fragment) and answer. A new
+   document clears it. A mark made for an old `generation` or an old navigation is
+   dropped.
 
 The bridge serves on macOS and Linux only.
 
-### Let it click and type
+### Click and type
 
-A new lend is read only. `browser_tab_let_act` (macOS only, `act-unsupported`
-elsewhere) sets the act right on the lend, and only Take back ends it.
+A lend made for a `site` carries the act right on macOS, and the right ends with the
+lend.
 `browser_act_answer` gives the person's yes or no to an ask (`ask-gone` for an
 old one). The wire carries `canAct`, `isActSupported`, `lastAct`, `ask`,
-`isAtSignIn` and `askEnd` on the lend and on `browser://tab-lend`. An ask
-also carries `also`, `to` and `moreFields`. A navigation clears `isAtSignIn`.
+`isAtSignIn`, `isAway`, `place`, `isInsecure`, `isReady`, `generation` and `askEnd` on the lend and on `browser://tab-lend`. An ask
+also carries `also`, `to` and `moreFields`. A navigation clears `isAtSignIn`, and the next
+look, about a second later, sets it again on a sign in page. While the tab is away, only the ready look reads that page, for its
+address and a password field.
+
+A tab off the screen is asleep, so every act answers `tab_asleep` and an ask never opens
+there, also when the tab hides while its control is read (`update_live_lend`).
+
+A passkey works in a lent tab only while the lend is away or at a sign in, when no read and
+no act can run. When the lend wakes, an open system prompt ends with no answer
+(`lend_woke`) and the next request is refused.
 
 The Scout of an Auto tree acts through `browser click`, `type`, `choose`,
 `enter` and `scroll`, and reads `controls`. Rust joins `dom.js` (reads that a form
@@ -201,8 +223,10 @@ the control, and clicks, types or submits with nothing in between. The focus mov
 when the page did not cancel `mousedown`. When the page reacted to those events by
 changing the address or what would be sent, it stops and answers `changed`. When only the
 control's own state or its cover changed, as in a tab that opens on `mousedown`, the
-events did the work: there is no click, and the act is noted as done. A submit or a link
-to another page is only ever done by the click, so there the answer stays `changed`. The
+events did the work: there is no click, and the act is noted as done. It stays
+`changed` when the person was asked for this press, or when the control's name or
+visible text is another one now. A submit or a link
+to another page or `#/` route is only ever done by the click, so there the answer stays `changed`. The
 same holds for typing, choosing and Enter in a field. The deadline is made in Rust
 from the same 3 s limit as the call (`late` when it is past), so a timeout never leaves a
 press queued. The answer comes back at once after the act: `changed` in it says what is
@@ -210,7 +234,11 @@ known then, and the next `controls` reads the rest. After a timeout Rust says to
 again before repeating, never to try again. A yes that fails ends the ask with the reason on the line
 (`askEnd`: `pageMoved`, `pageChanged`, `controlGone`, `covered`, `pageSlow`,
 `failed`). A ref carries the id of its document and a ref of another document
-is `gone`. Type refuses unless the active element, through shadow roots, is the
+is `gone`. Refs and fingerprints sit under a random name Rust makes for each run
+(`store`), so no element id of a page can take their place.
+`controls` waits for the load to end first, 10 s at most, and stops waiting when the
+lend ends, changes or goes away. `scroll` up or down moves the box that scrolls under
+the centre of the page, then the one around it, then the window. Type refuses unless the active element, through shadow roots, is the
 field. An ask is kept on the lend (`desk.rs`), one per tab. Its plan carries the
 generation of the lend it was read under and the turn that asked: under a newer lend, or
 once the turn is over, it neither opens nor presses. `controls` drops what it read when
@@ -234,8 +262,17 @@ browser does not forward.
 A press also reaches every control around the one it lands on, so `carriers` holds each
 link (drawn ones too), button, summary and listed control on the way up, through shadow
 roots and slots. For a click and for Enter, `carried.rs` hands them to the never list and
-the ask rule, and the strictest answer wins. An opener inside another control acts at
-once only when that control is a link that acts at once itself. The ask names the button
+the ask rule, and the strictest answer wins. A tab, a `summary` and a control that opens
+something act at once unless the name is risky. A `menuitem` acts at once only when it opens
+something (`aria-expanded`, or an `aria-haspopup` that is not empty and not `false`) or is a link
+inside the site. An `option` acts at once only in a form with a submit button and when it carries
+none of the hook attributes listed below. A listener the page adds by script is not seen, so a form that saves
+on the pick that way is not caught. Both ask on a word of
+`entry_words.rs` ("Move to trash", "Share", "Lock", "Make owner"), which matches whole words of the name in
+the six languages and never a link path, and on a page in a language we have no words for.
+An opener inside another control acts at
+once only when that control acts at once itself. Enter in a field presses nothing
+around it, so there the carriers do not count. The ask names the button
 or link around it when its name says more, and shows the form it sends. The carriers are
 in the fingerprint, and a different element in their place is `changed`. A shadow root
 the page made closed cannot be read, so a link inside one is not seen.
@@ -258,7 +295,9 @@ the address (`to`) when it is not the page's own path. A link asks when its
 path, query or fragment carries a risky whole word (`/pay` asks, `/payments` does not), when it has `data-method`,
 `data-turbo-method`, `data-confirm`, an `hx-` method attribute, `ping`, an
 inline `onclick`, `onchange`, `data-action` or a `wire:`, `x-on:` or `@` attribute, or a named target other than `_self` or `_blank`, or when its
-`href` is empty, only a fragment or `javascript:`. On a page whose language is
+`href` is empty, only a fragment or `javascript:`. A `#/` route counts as an address, not
+as a fragment. The ask for a link names where it goes (`to`: path, query and route) when
+that is not the page it is on. On a page whose language is
 set and is not one of the six we have words for, every link asks. Enter in a
 same origin GET form asks when the form's action carries a risky whole word. A
 select or a tick with any of those hooks asks even inside a form with a submit
@@ -355,10 +394,10 @@ open resolves. Retry is the click; there is no undo, close the tab.
   `WebLinkPeek.tsx`, shared with the terminal
   (`terminal/hooks/useTerminalWebLinks`).
 - Lend: `store/slices/browser-lend/`, `components/BrowserPane/BrowserLendLine.tsx`,
-  `BrowserLentDot.tsx`, `lendWords.ts`, `commands/map/browserLend.ts`,
-  `store/slices/turn/lendGuard.ts`; tests `BrowserPane/lend.test.tsx`,
-  `browser-lend/index.test.ts`, `turn/lendGuard.test.ts`. Scenes: `browser-lend`,
-  `browser-lend-read`, `browser-lend-ended`, each with `-dark`.
+  `BrowserLentDot.tsx`, `lendWords.ts`, `browserWorkerOf.ts`,
+  `features/auto/chat/AgentBrowserLine/`, `store/slices/turn/lend/lendGuard.ts`; tests
+  `BrowserPane/lend.test.tsx`, `BrowserPane/lendAct.test.tsx`,
+  `browser-lend/index.test.ts`, `turn/lend/lendGuard.test.ts`.
 - Tests: `doors.test.tsx`, `openWebLink.test.ts`,
   `features/open/openPlaceOf.test.ts`, `features/open/openTarget.test.ts`,
   `webLinkPeekWords.test.ts`, `GenericTerminalPanel/webLinks.test.tsx`,

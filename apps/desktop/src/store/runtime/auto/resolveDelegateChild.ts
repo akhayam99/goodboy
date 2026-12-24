@@ -1,6 +1,7 @@
 import {
   AUTO_BRIEF_VERSION,
   AUTO_DELEGATION_DEADLINE_MINUTES,
+  browserActLineOf,
   composeBranchFacts,
   composeBriefDecisions,
   composeDelegationKickoff,
@@ -21,6 +22,7 @@ import {
 import { brandId, type AgentId, type AutoAttemptId, type AutoDelegationId } from '@goodboy/types';
 import type { AutoContinue } from '../../../features/auto/delegationContinueOf';
 import { gatherBranchFacts, mountLabelOf } from './branchFacts/gatherBranchFacts';
+import { childBrowserOf } from './browser/childBrowserOf';
 import { readAdmissionPermissions } from './admission/readAdmissionPermissions';
 import { refusalMountNote } from './mount/refusalMountNote';
 import { leadRunFactsOf } from '../runLocks/leadRunFactsOf';
@@ -60,6 +62,7 @@ export type ResolveDelegateChildParams = Readonly<{
   isBatchWithWriter?: boolean;
   isProposal?: boolean;
   isConfirmAsked?: boolean;
+  browserBusyWith?: string | null;
 }>;
 
 type RetryNoteParams = {
@@ -106,6 +109,7 @@ export const resolveDelegateChild = async ({
   isBatchWithWriter = false,
   isProposal = false,
   isConfirmAsked = false,
+  browserBusyWith = null,
 }: ResolveDelegateChildParams): Promise<ResolvedDelegateChild> => {
   const revise =
     given.revises === null ? null : await reviseTargetOf({ ctx, tree, child: given, slot });
@@ -121,6 +125,20 @@ export const resolveDelegateChild = async ({
       message: '"role" is missing. Set "role" to a role you can hand work to.',
     });
   }
+  const browser = await childBrowserOf({
+    ctx,
+    tree,
+    child: given,
+    role,
+    retry,
+    busyWith: browserBusyWith,
+    isUserAsked: continueWith?.from === 'user',
+  });
+  if (browser.kind === 'refused') {
+    return refuse({ slot, code: browser.code, message: browser.message });
+  }
+  const browserAsk = browser.kind === 'ready' ? browser.ask : null;
+  const lentTabId = browserAsk?.tabId ?? null;
   const withoutFacts =
     role === 'scout' || given.facts.length === 0 ? given : { ...given, facts: [] };
   const repaired = await repairedChildOf({
@@ -359,7 +377,17 @@ export const resolveDelegateChild = async ({
         ...(child.step !== null && step.planChange !== null && { planChange: step.planChange }),
         doneWhen: child.doneWhen,
         expected: child.expected,
-        kickoff,
+        kickoff:
+          browserAsk === null || lentTabId === null
+            ? kickoff
+            : `${kickoff}\n\n${browserActLineOf({ tabId: lentTabId, site: browserAsk.site })}`,
+        ...(browserAsk !== null && {
+          browser: {
+            url: browserAsk.url,
+            site: browserAsk.site,
+            ...(lentTabId !== null && { tabId: lentTabId }),
+          },
+        }),
         mountLabel: mountLabelOf({ mount }),
         artifactIds: child.artifactIds,
         ...(child.attachmentNames !== undefined && { attachments: child.attachmentNames }),
@@ -400,7 +428,9 @@ export const resolveDelegateChild = async ({
           : { artifactId: revise.artifactId, expectedRevision: revise.expectedRevision },
       inputArtifacts: inputs.refs,
       isConfirmForced:
-        (isProposal ? isConfirmAsked : child.shouldConfirm) || words?.isAmbiguous === true,
+        (isProposal ? isConfirmAsked : child.shouldConfirm) ||
+        words?.isAmbiguous === true ||
+        (browserAsk !== null && lentTabId === null),
       retryOf: retry?.id ?? null,
       substep,
       deadlineAt: nowMs + AUTO_DELEGATION_DEADLINE_MINUTES * 60_000,

@@ -4206,30 +4206,6 @@
       ]
     },
     {
-      "id": "brw-lend-01",
-      "lang": "it",
-      "on": "session",
-      "said": "presta questa scheda al Lead",
-      "plan": [
-        {
-          "cmd": "browser.lend",
-          "args": {}
-        }
-      ]
-    },
-    {
-      "id": "brw-lend-02",
-      "lang": "en",
-      "on": "session",
-      "said": "lend this tab to the lead",
-      "plan": [
-        {
-          "cmd": "browser.lend",
-          "args": {}
-        }
-      ]
-    },
-    {
       "id": "brw-lend-03",
       "lang": "it",
       "on": "session",
@@ -4249,30 +4225,6 @@
       "plan": [
         {
           "cmd": "browser.takeBack",
-          "args": {}
-        }
-      ]
-    },
-    {
-      "id": "brw-act-01",
-      "lang": "it",
-      "on": "session",
-      "said": "fai cliccare e scrivere il Lead in questa scheda",
-      "plan": [
-        {
-          "cmd": "browser.letAct",
-          "args": {}
-        }
-      ]
-    },
-    {
-      "id": "brw-act-02",
-      "lang": "en",
-      "on": "session",
-      "said": "let the lead click and type in this tab",
-      "plan": [
-        {
-          "cmd": "browser.letAct",
           "args": {}
         }
       ]

@@ -49,6 +49,7 @@ fn lend_as(
         LendParams {
             tab_id,
             session_id,
+            site: None,
             is_serving: true,
         },
     )
@@ -128,11 +129,16 @@ fn tells_the_window_the_origin_and_no_page_content() {
             "askEnd",
             "canAct",
             "endReason",
+            "generation",
             "isActSupported",
             "isAtSignIn",
+            "isAway",
+            "isInsecure",
+            "isReady",
             "lastAct",
             "lastRead",
             "origin",
+            "place",
             "sessionId",
             "state",
             "tabId"
@@ -191,6 +197,7 @@ fn refuses_a_browser_page_that_asks_to_lend_a_tab() {
         LendParams {
             tab_id: &id,
             session_id: SESSION,
+            site: None,
             is_serving: true,
         },
     );
@@ -259,6 +266,7 @@ fn refuses_to_lend_when_the_bridge_is_not_serving() {
         LendParams {
             tab_id: &id,
             session_id: SESSION,
+            site: None,
             is_serving: false,
         },
     );
@@ -446,11 +454,11 @@ fn ends_the_lends_of_a_window_that_closes() {
 }
 
 #[test]
-fn ends_the_lend_on_the_first_load_of_another_origin_and_keeps_it_ended() {
+fn sleeps_while_the_tab_is_on_another_site_and_wakes_when_it_is_back() {
     let app = app_with_windows(&["main"]);
     let heard = hear_lends(&app, "main");
     let id = open(&app, "main", SESSION);
-    lend(&app, &id);
+    let lent = lend(&app, &id);
 
     report_load(
         app.handle(),
@@ -464,6 +472,9 @@ fn ends_the_lend_on_the_first_load_of_another_origin_and_keeps_it_ended() {
         LoadPhase::Finished,
         "https://northwind.test/",
     );
+    let away = registry(&app).lend_of(&id).expect("still lent");
+    assert_eq!(away.generation, lent.generation);
+    assert_eq!(heard.lock().expect("sink")[1]["isAway"], true);
     report_load(
         app.handle(),
         &id,
@@ -477,8 +488,11 @@ fn ends_the_lend_on_the_first_load_of_another_origin_and_keeps_it_ended() {
         "http://localhost:5173/back",
     );
 
-    assert_eq!(registry(&app).lend_of(&id), None);
-    assert_eq!(states(&heard)[1..], [ended("origin")]);
+    assert_eq!(registry(&app).lend_of(&id), Some(lent));
+    let events = heard.lock().expect("sink");
+    assert_eq!(events.len(), 3);
+    assert_eq!(events[2]["isAway"], false);
+    assert!(events.iter().all(|event| event["state"] == "lent"));
 }
 
 #[test]
@@ -501,7 +515,7 @@ fn keeps_the_lend_through_loads_of_the_same_origin() {
 }
 
 #[test]
-fn ends_the_lend_for_a_load_on_another_port_scheme_or_a_blank_page() {
+fn sleeps_on_another_port_scheme_a_blank_page_or_a_file() {
     for address in [
         "http://localhost:5174/",
         "https://localhost:5173/",
@@ -516,7 +530,10 @@ fn ends_the_lend_for_a_load_on_another_port_scheme_or_a_blank_page() {
 
         report_load(app.handle(), &id, LoadPhase::Started, address);
 
-        assert_eq!(registry(&app).lend_of(&id), None, "{address}");
+        let away = registry(&app).lend_of(&id).expect("still lent");
+        let wire = serde_json::to_value(&away).expect("encodes");
+        assert_eq!(wire["isAway"], true, "{address}");
+        assert_eq!(wire["isReady"], false, "{address}");
     }
 }
 

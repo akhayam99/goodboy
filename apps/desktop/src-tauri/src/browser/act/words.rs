@@ -1,3 +1,5 @@
+use super::entry_words::RISKY_ENTRY;
+
 const RISKY: &[&[&str]] = &[
     &["delete"],
     &["remove"],
@@ -134,6 +136,7 @@ const SECRET: &[(&[&str], bool)] = &[
     (&["password"], true),
     (&["passwd"], true),
     (&["passcode"], true),
+    (&["digit", "code"], true),
     (&["cvc"], false),
     (&["cvv"], false),
     (&["card", "number"], true),
@@ -307,6 +310,10 @@ fn holds_secret(tokens: &[String]) -> bool {
 
 pub(super) fn is_risky(text: &str) -> bool {
     holds(&tokens(text), RISKY, true)
+}
+
+pub(super) fn is_risky_entry(text: &str) -> bool {
+    is_risky(text) || holds(&tokens(text), RISKY_ENTRY, false)
 }
 
 pub(super) fn is_risky_path(text: &str) -> bool {

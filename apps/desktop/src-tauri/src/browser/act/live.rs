@@ -1,5 +1,6 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex};
+use std::time::Duration;
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Runtime, Url, Webview};
@@ -9,17 +10,19 @@ use super::controls::{self, Listing};
 use super::desk::DeskRefusal;
 use super::held::{Held, Paint};
 use super::queue::Queue;
+use super::ready::follow;
 use super::reply;
 use super::wait::{self, Poll};
 use super::words::secret_words_json;
 use crate::browser::guard::{self, AppOrigins};
 use crate::browser::lend::{announce_ends, announce_lend, TabLend};
+use crate::browser::passkey_host::lend_woke;
 use crate::browser::reason::{self, ASK_GONE, PAGE_TEXT_UNAVAILABLE};
-use crate::browser::registry::BrowserRegistry;
+use crate::browser::registry::{Arrival, BrowserRegistry};
 use crate::platform::{web_act, web_url};
 use crate::query_bridge::protocol::BridgeError;
 use crate::query_bridge::TurnId;
-use crate::util::{now_ms, MessageError};
+use crate::util::{now_ms, uuid_v4, MessageError};
 
 const ACT_SCRIPT: &str = concat!(
     include_str!("dom.js"),
@@ -28,6 +31,8 @@ const ACT_SCRIPT: &str = concat!(
     "\n",
     include_str!("act.js")
 );
+
+static STORE: LazyLock<String> = LazyLock::new(uuid_v4);
 
 static NEXT_ASK: AtomicU64 = AtomicU64::new(1);
 
@@ -46,6 +51,10 @@ impl<R: Runtime> Page for LivePage<R> {
         };
         let deadline = web_act::deadline_after(now_ms()).to_string();
         let secrets = secret_words_json();
+        let asked = match script.is_asked {
+            true => "yes",
+            false => "",
+        };
         web_act::run_act(
             webview,
             web_act::ActCall {
@@ -57,6 +66,9 @@ impl<R: Runtime> Page for LivePage<R> {
                     ("option", script.option),
                     ("to", script.to),
                     ("expect", script.expect),
+                    ("site", script.site),
+                    ("store", &STORE),
+                    ("asked", asked),
                     ("deadline", &deadline),
                     ("secrets", &secrets),
                 ],
@@ -68,6 +80,14 @@ impl<R: Runtime> Page for LivePage<R> {
     fn live_url(&self) -> Option<Url> {
         self.webview.as_ref().and_then(web_url::live_url_of)
     }
+
+    fn is_loading(&self) -> bool {
+        self.webview.as_ref().is_none_or(web_url::is_loading)
+    }
+
+    fn rest(&self, step: Duration) {
+        std::thread::sleep(step);
+    }
 }
 
 static HELD: LazyLock<Mutex<Held>> = LazyLock::new(|| Mutex::new(Held::default()));
@@ -76,6 +96,7 @@ struct Painting {
     tab_id: String,
     op: &'static str,
     reference: String,
+    site: String,
 }
 
 static PAINTS: LazyLock<Queue> = LazyLock::new(Queue::start);
@@ -86,6 +107,7 @@ fn paint<R: Runtime>(
         tab_id,
         op,
         reference,
+        site,
     }: Painting,
 ) {
     let app = app.clone();
@@ -104,6 +126,8 @@ fn paint<R: Runtime>(
             option: "",
             to: "",
             expect: "",
+            site: &site,
+            is_asked: false,
         });
     }));
 }
@@ -118,11 +142,13 @@ fn paint_after<R: Runtime>(app: &AppHandle<R>, lend: &TabLend) {
             tab_id: lend.tab_id.clone(),
             op: "hold",
             reference,
+            site: lend.origin.clone(),
         },
         Some(Paint::Release) => Painting {
             tab_id: lend.tab_id.clone(),
             op: "release",
             reference: String::new(),
+            site: lend.origin.clone(),
         },
     };
     paint(app, painting);
@@ -146,6 +172,7 @@ pub(crate) fn release_lost<R: Runtime>(app: &AppHandle<R>) {
                     tab_id,
                     op: "release",
                     reference: String::new(),
+                    site: String::new(),
                 },
             );
         }
@@ -158,16 +185,20 @@ struct LiveOutbox<'a, R: Runtime> {
 
 impl<R: Runtime> Outbox for LiveOutbox<'_, R> {
     fn lend_changed(&self, window_label: &str, lend: &TabLend) {
+        if lend.act.is_awake() {
+            lend_woke(self.app, &lend.tab_id);
+        }
         announce_lend(self.app, window_label, lend);
         paint_after(self.app, lend);
-    }
-
-    fn lends_ended(&self) {
-        announce_ends(self.app);
+        follow(self.app, lend);
     }
 }
 
-fn with_env<R: Runtime, T>(app: &AppHandle<R>, tab_id: &str, run: impl FnOnce(&Env<'_>) -> T) -> T {
+pub(super) fn with_env<R: Runtime, T>(
+    app: &AppHandle<R>,
+    tab_id: &str,
+    run: impl FnOnce(&Env<'_>) -> T,
+) -> T {
     let registry = app.state::<BrowserRegistry>();
     let origins = AppOrigins::of_app(app);
     let page = LivePage {
@@ -315,8 +346,16 @@ pub(crate) fn answer<R: Runtime>(
         )
     })
     .map_err(|refusal| match refusal {
-        DeskRefusal::Gone | DeskRefusal::Busy | DeskRefusal::TurnEnded => reason::refused(ASK_GONE),
+        DeskRefusal::Gone | DeskRefusal::Busy | DeskRefusal::TurnEnded | DeskRefusal::Away => {
+            reason::refused(ASK_GONE)
+        }
     })
+}
+
+pub(crate) fn note_sign_in<R: Runtime>(app: &AppHandle<R>, lend: &TabLend, is_at_sign_in: bool) {
+    with_env(app, &lend.tab_id, |env| {
+        acts::mark_sign_in(env, lend, is_at_sign_in)
+    });
 }
 
 pub(crate) fn turn_ended<R: Runtime>(app: &AppHandle<R>, pid: u32) {
@@ -329,12 +368,12 @@ pub(crate) fn turn_ended<R: Runtime>(app: &AppHandle<R>, pid: u32) {
     }
 }
 
-pub(crate) fn after_navigation<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
+pub(crate) fn after_landing<R: Runtime>(app: &AppHandle<R>, arrival: Arrival<'_>) {
     let Some(registry) = app.try_state::<BrowserRegistry>() else {
         return;
     };
-    let ended = registry.update_lend(tab_id, |lend| lend.desk().navigated());
-    if let Some(update) = ended.filter(|update| update.out) {
+    let moved = registry.note_arrival(arrival);
+    if let Some(update) = moved.filter(|update| update.out) {
         LiveOutbox { app }.lend_changed(&update.window_label, &update.lend);
     }
 }

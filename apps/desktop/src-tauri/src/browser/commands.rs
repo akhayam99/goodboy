@@ -170,6 +170,8 @@ pub(crate) struct PageKeysArgs {
 pub(crate) struct TabLendArgs {
     tab_id: String,
     session_id: String,
+    #[serde(default)]
+    site: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -750,6 +752,7 @@ pub async fn browser_tab_lend(
         LendParams {
             tab_id: &args.tab_id,
             session_id: &args.session_id,
+            site: args.site.as_deref(),
             is_serving: crate::query_bridge::is_serving(),
         },
     )

@@ -3,6 +3,7 @@ import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { SliceDeps } from '../../slice-types';
 import { browserLendWrites } from './browserLendWrites';
 import { lentOf } from './lentOf';
+import { settleStart } from './settleStart';
 import type { BrowserLend, LoadLendsParams, TabLend } from './types';
 
 type MergeParams = {
@@ -12,8 +13,8 @@ type MergeParams = {
 };
 
 const mergedOf = ({ before, lends, since }: MergeParams): Readonly<Record<string, BrowserLend>> => {
-  const kept = Object.entries(before).filter(
-    ([tabId, lend]) => lend.state === 'ended' || browserLendWrites.wasHeardSince({ tabId, since }),
+  const heard = Object.entries(before).filter(([tabId]) =>
+    browserLendWrites.wasHeardSince({ tabId, since }),
   );
   const fresh = lends
     .filter((lend) => !browserLendWrites.wasHeardSince({ tabId: lend.tabId, since }))
@@ -21,8 +22,7 @@ const mergedOf = ({ before, lends, since }: MergeParams): Readonly<Record<string
       lend.tabId,
       lentOf({ lend, before: before[lend.tabId] }),
     ]);
-  const ended = kept.filter(([tabId]) => !fresh.some(([freshId]) => freshId === tabId));
-  return Object.fromEntries([...ended, ...fresh]);
+  return Object.fromEntries([...heard, ...fresh]);
 };
 
 export const loadLends = ({ set, get }: SliceDeps) => {
@@ -52,6 +52,7 @@ export const loadLends = ({ set, get }: SliceDeps) => {
         }
         return { browserLends: { ...state.browserLends, [sessionId]: merged } };
       });
+      void settleStart({ set, get })({ sessionId });
     } catch (error) {
       if (!claimed.isCurrent()) {
         return;

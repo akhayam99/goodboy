@@ -22,6 +22,12 @@ pub(crate) fn origin_of(url: &Url) -> Option<String> {
     }
 }
 
+pub(crate) fn place_of(address: &str) -> String {
+    guard::parse_address(address)
+        .and_then(|url| origin_of(&url))
+        .unwrap_or_default()
+}
+
 fn normal_host(host: &str) -> String {
     host.trim().trim_end_matches('.').to_ascii_lowercase()
 }
@@ -316,6 +322,7 @@ mod tests {
             url: url.into(),
             text: "Total".into(),
             is_cut: false,
+            has_password: false,
         }
     }
 

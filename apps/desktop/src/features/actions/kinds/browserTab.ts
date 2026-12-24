@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Pin, PinOff, X } from '@goodboy/ui/icons';
+import { Pin, PinOff, X } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import type { BrowserTabActionTarget, ObjectKindDefinition } from '../types';
 
@@ -7,10 +7,6 @@ export type BrowserTabFacts = {
   readonly sendLabel: string;
   readonly sendBlockedReason: string | null;
   readonly onSend: () => void;
-  readonly lendLabel: string;
-  readonly isLent: boolean;
-  readonly isLendShown: boolean;
-  readonly onLend: () => void;
   readonly pinLabel: string;
   readonly isPin: boolean;
   readonly isPinShown: boolean;
@@ -32,15 +28,6 @@ export const BROWSER_TAB_KIND: ObjectKindDefinition<BrowserTabActionTarget, Brow
       when: ({ facts }) => facts.isSendShown,
       blockedReason: ({ facts }) => facts.sendBlockedReason,
       run: ({ facts }) => facts.onSend(),
-    },
-    {
-      id: 'browserTab.lendToLead',
-      label: ({ facts }) => facts.lendLabel,
-      icon: Eye,
-      iconOf: ({ facts }) => (facts.isLent ? EyeOff : Eye),
-      group: 'act',
-      when: ({ facts }) => facts.isLendShown,
-      run: ({ facts }) => facts.onLend(),
     },
     {
       id: 'browserTab.pin',

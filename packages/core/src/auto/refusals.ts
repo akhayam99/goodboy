@@ -44,6 +44,7 @@ export const AUTO_REFUSAL_CODES = [
   'held',
   'edit_too_big',
   'edit_refused',
+  'browser_busy',
 ] as const;
 
 export type AutoRefusalCode = (typeof AUTO_REFUSAL_CODES)[number];

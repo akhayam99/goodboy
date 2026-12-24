@@ -4,6 +4,7 @@ use serde_json::Value;
 
 use super::acts::Outbox;
 use super::desk::{Resolution, Watched};
+use super::gate::{error_of, Refusal};
 use super::reply;
 use crate::browser::lend::TabLend;
 use crate::browser::registry::BrowserRegistry;
@@ -17,6 +18,7 @@ pub(crate) const WAIT_STEP: Duration = Duration::from_millis(100);
 pub(crate) enum Polled {
     Waiting,
     Settled(Value),
+    Away,
     Gone,
 }
 
@@ -67,6 +69,7 @@ pub(crate) fn poll_once(
         Watched::Resolved(Resolution::Done(done)) => Polled::Settled(reply::done(&done)),
         Watched::Resolved(Resolution::Refused) => Polled::Settled(reply::refused()),
         Watched::Resolved(Resolution::Ended) => Polled::Settled(reply::ended()),
+        Watched::Resolved(Resolution::Away) => Polled::Away,
     }
 }
 
@@ -101,6 +104,7 @@ pub(crate) fn settled_value(polled: Option<Polled>, ask_id: &str) -> Result<Valu
         None => Ok(reply::asked(ask_id)),
         Some(Polled::Settled(value)) => Ok(value),
         Some(Polled::Gone) => Err(gone_error()),
+        Some(Polled::Away) => Err(error_of(&Refusal::WentAway)),
         Some(Polled::Waiting) => Ok(reply::asked(ask_id)),
     }
 }
@@ -182,7 +186,6 @@ mod tests {
 
     impl Outbox for Silent {
         fn lend_changed(&self, _window_label: &str, _lend: &TabLend) {}
-        fn lends_ended(&self) {}
     }
 
     fn poll_of<'a>(registry: &'a BrowserRegistry, session_id: &'a str, ask_id: &'a str) -> Polled {

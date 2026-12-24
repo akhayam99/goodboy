@@ -25,10 +25,12 @@ const delegation = aDelegation({
 
 const storeOf = ({
   sendTurn,
+  asked = delegation,
 }: {
   readonly sendTurn: ReturnType<typeof vi.fn>;
+  readonly asked?: typeof delegation;
 }): (() => AppStore) => {
-  const view = aView({ phase: 'waiting', delegations: [delegation], artifacts: [aPlanRow()] });
+  const view = aView({ phase: 'waiting', delegations: [asked], artifacts: [aPlanRow()] });
   const store = {
     autoTreeViews: { [SESSION]: [{ ...view, tree: { ...view.tree, rootAgentId: ROOT } }] },
     sessionPhaseRuns: {},
@@ -77,6 +79,28 @@ describe('decideProposal', () => {
 
     expect(result.kind).toBe('done');
     expect(port).toHaveBeenCalledWith({ delegationId: delegation.id, decision: 'confirm' });
+  });
+
+  it('asks to start a browser step on the Mac and starts nothing', async () => {
+    const port = vi.fn();
+    registerDelegationDecisionPort({ port });
+    const browser = { url: 'https://acme.test/', site: 'https://acme.test' };
+    const asked = { ...delegation, request: { ...delegation.request, browser } };
+
+    const result = await decideProposal({
+      action: actionOf({
+        choice: 'primary',
+        seenVersion: proposalVersionOf({ delegation: asked }),
+      }),
+      getStore: storeOf({ sendTurn: vi.fn(), asked }),
+      ports,
+    });
+
+    expect(result).toMatchObject({
+      kind: 'refused',
+      refusal: { message: 'This step opens a page in the browser. Start it on your Mac.' },
+    });
+    expect(port).not.toHaveBeenCalled();
   });
 
   it('declines on Not now and sends nothing to the Lead', async () => {

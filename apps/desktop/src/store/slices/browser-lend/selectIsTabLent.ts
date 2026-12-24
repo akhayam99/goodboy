@@ -9,5 +9,5 @@ type Params = {
 
 export const selectIsTabLent = ({ state, sessionId, rowId }: Params): boolean => {
   const liveId = state.browserLiveTabs[sessionId]?.[rowId];
-  return liveId !== undefined && state.browserLends[sessionId]?.[liveId]?.state === 'lent';
+  return liveId !== undefined && state.browserLends[sessionId]?.[liveId] !== undefined;
 };

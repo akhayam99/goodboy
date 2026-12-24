@@ -404,9 +404,6 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'browser.allTabs': 'List every browser tab of this workspace, grouped by session.',
   'browser.showTab':
     'Find a browser tab by the words of its title or address and show it, only when asked to show.',
-  'browser.lend':
-    'Lend the current browser tab to the Lead so its Scouts can read the page, after confirmation.',
-  'browser.letAct': 'Let the Lead click and type in the lent browser tab, after confirmation.',
   'browser.takeBack': 'Take the lent browser tab back from the Lead.',
   'browserTab.sendToAgent':
     'Add the current browser page to the agent message, after confirmation.',

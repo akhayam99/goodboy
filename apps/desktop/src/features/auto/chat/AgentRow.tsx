@@ -3,6 +3,7 @@ import type { EstimateKey } from '@goodboy/core/estimates';
 import type { AutoDelegation } from '@goodboy/db';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { ICON_SIZE, InteractiveRow, TruncatedText, cn, prefersReducedMotion } from '@goodboy/ui';
+import { AgentBrowserLine } from './AgentBrowserLine';
 import { AutoArtifactRow } from './AutoArtifactRow';
 import type { ArtifactLinkModel } from './artifactLinksOf';
 import { ObjectMenuArea } from '../../actions/ObjectMenuArea';
@@ -195,6 +196,9 @@ export const AgentRow = ({
           </span>
         )}
       </span>
+      {state === 'running' ? (
+        <AgentBrowserLine sessionId={sessionId} delegation={delegation} />
+      ) : null}
       {artifacts.length === 0 ? null : (
         <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1">
           {artifacts.map((link) => (

@@ -1,5 +1,6 @@
 import type { AutoOutcome } from '@goodboy/db';
 import { isRecord } from '@goodboy/types/helpers';
+import { DECLINE_LINES } from './declineReasons';
 import { infrastructurePhraseOf } from './infrastructureReason';
 import { oneLine } from './oneLine';
 import type { ChildClosing, ChildCompletion, ChildNeeds, ChildReturn } from './closing';
@@ -497,8 +498,9 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
     `- ${who}: ${result.outcome}${result.reason === null ? '' : `, ${result.reason}`}${infrastructureSuffixOf({ reason: result.reason })}`,
     `  ran on ${result.routing.provider} ${result.routing.model} ${result.routing.effort}; ${result.process.turns} turns, ${Math.round(result.process.durationMs / 1000)}s, cost ${result.cost.usd === null ? 'unknown' : `${result.cost.usd.toFixed(2)} USD (${result.cost.basis})`}`,
   ];
-  if (result.reason === 'declined') {
-    lines.push('  the user declined this step, so it never ran');
+  const declineLine = DECLINE_LINES.get(result.reason ?? '');
+  if (declineLine !== undefined) {
+    lines.push(`  ${declineLine}`);
     return lines.join('\n');
   }
   lines.push(...(result.failovers ?? []).map((line) => `  ${line}`));

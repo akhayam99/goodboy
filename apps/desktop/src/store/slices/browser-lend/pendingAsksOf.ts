@@ -20,7 +20,7 @@ export const pendingAsksOf = ({ lends }: Params): ReadonlyArray<PendingBrowserAs
   }
   return Object.values(lends)
     .flatMap((lend) =>
-      lend.state === 'lent' && lend.canAct && lend.ask !== null
+      lend.canAct && lend.ask !== null
         ? [{ sessionId: lend.sessionId, tabId: lend.tabId, origin: lend.origin, ask: lend.ask }]
         : [],
     )

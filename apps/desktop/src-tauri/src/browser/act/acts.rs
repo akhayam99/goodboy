@@ -1,17 +1,19 @@
+use std::time::Duration;
+
 use tauri::Url;
 
-use super::carried::{labels_of, sender_of};
+use super::carried::{labels_of, pressed_through, sender_of};
 use super::desk::{DeskRefusal, Done, Opened, Planned, Resolution, Stage};
 use super::facts::{parse, ActOutcome, Control, ControlRead, Verb};
 use super::gate::{self, early, idle, judge, EarlyInput, JudgeInput, Judged, Refusal};
-use super::never::Never;
+use super::never::{origin_of_text, Never};
 use super::sign_in::is_sign_in_page;
 use super::text::{shown, shown_block, MAX_LINE_CHARS};
 use super::wire::{Ask, AskEnd, AskField, LastAct};
 use crate::browser::guard::{self, AppOrigins};
-use crate::browser::lend::{EndReason, TabLend};
+use crate::browser::lend::TabLend;
 use crate::browser::page_read::origin_of;
-use crate::browser::registry::{BrowserRegistry, EndLend, LendUpdate};
+use crate::browser::registry::{BrowserRegistry, LendUpdate, TabState};
 use crate::query_bridge::protocol::BridgeError;
 use crate::query_bridge::TurnId;
 use crate::util::MessageError;
@@ -23,16 +25,19 @@ pub(crate) struct Script<'a> {
     pub(crate) option: &'a str,
     pub(crate) to: &'a str,
     pub(crate) expect: &'a str,
+    pub(crate) site: &'a str,
+    pub(crate) is_asked: bool,
 }
 
 pub(crate) trait Page {
     fn run(&self, script: &Script<'_>) -> Result<String, MessageError>;
     fn live_url(&self) -> Option<Url>;
+    fn is_loading(&self) -> bool;
+    fn rest(&self, step: Duration);
 }
 
 pub(crate) trait Outbox {
     fn lend_changed(&self, window_label: &str, lend: &TabLend);
-    fn lends_ended(&self);
 }
 
 pub(crate) struct Env<'a> {
@@ -110,21 +115,23 @@ pub(crate) fn change<T>(
     Some(out)
 }
 
-pub(crate) fn refuse(
-    env: &Env<'_>,
-    tab_id: &str,
-    generation: u64,
-    refusal: Refusal,
-) -> BridgeError {
-    if refusal == Refusal::SiteLeft {
-        env.registry.end_lend_made_at(EndLend {
-            tab_id,
-            generation,
-            reason: EndReason::Origin,
-        });
-        env.outbox.lends_ended();
-    }
-    gate::error_of(&refusal)
+fn open_ask(env: &Env<'_>, tab_id: &str, opened: Opened) -> Result<(), Refusal> {
+    let Some(update) = env
+        .registry
+        .update_live_lend(tab_id, |lend| lend.desk().open(opened))
+    else {
+        return match env.registry.state_of(tab_id) {
+            Some(TabState::Asleep) => Err(Refusal::Asleep),
+            _ => Err(Refusal::NotLent),
+        };
+    };
+    env.outbox.lend_changed(&update.window_label, &update.lend);
+    update.out.map_err(|refusal| match refusal {
+        DeskRefusal::Busy => Refusal::Busy,
+        DeskRefusal::Gone => Refusal::NotLent,
+        DeskRefusal::TurnEnded => Refusal::TurnEnded,
+        DeskRefusal::Away => Refusal::SiteLeft,
+    })
 }
 
 fn is_passkey_busy(env: &Env<'_>, tab_id: &str) -> bool {
@@ -133,13 +140,13 @@ fn is_passkey_busy(env: &Env<'_>, tab_id: &str) -> bool {
         .is_some_and(|facts| facts.is_passkey_blocked || facts.passkey_ask.is_some())
 }
 
-fn mark_sign_in(env: &Env<'_>, lend: &TabLend, is_at_sign_in: bool) {
+pub(super) fn mark_sign_in(env: &Env<'_>, lend: &TabLend, is_at_sign_in: bool) {
     if lend.act.is_at_sign_in == is_at_sign_in {
         return;
     }
     change(env, &lend.tab_id, |held| {
         if held.generation == lend.generation {
-            held.act.is_at_sign_in = is_at_sign_in;
+            held.act.set_at_sign_in(is_at_sign_in);
         }
     });
 }
@@ -173,11 +180,34 @@ fn more_fields(control: &Control, verb: Verb) -> usize {
         .map_or(0, |form| form.more)
 }
 
+fn place_in_site(url: &Url) -> String {
+    let query = url
+        .query()
+        .map(|query| format!("?{query}"))
+        .unwrap_or_default();
+    let route = url
+        .fragment()
+        .filter(|fragment| fragment.trim_start_matches('!').starts_with('/'))
+        .map(|fragment| format!("#{fragment}"))
+        .unwrap_or_default();
+    format!("{}{query}{route}", url.path())
+}
+
+fn link_address_of(control: &Control, verb: Verb, page_url: &str) -> Option<String> {
+    let link = std::iter::once(control)
+        .chain(pressed_through(control, verb))
+        .find(|one| !one.href.is_empty())?;
+    let there = place_in_site(&Url::parse(&link.href).ok()?);
+    let here = place_in_site(&Url::parse(page_url).ok()?);
+    (there != here).then(|| shown(&there, MAX_LINE_CHARS))
+}
+
 fn address_of(control: Option<&Control>, verb: Verb, page_url: &str) -> Option<String> {
-    let control = sender_of(control?, verb);
+    let pressed = control?;
+    let control = sender_of(pressed, verb);
     let sends = control.is_submit || (verb == Verb::Enter && control.is_editable);
     if !sends {
-        return None;
+        return link_address_of(pressed, verb, page_url);
     }
     let action = Url::parse(&control.form.as_ref()?.action).ok()?;
     let page = Url::parse(page_url).ok()?;
@@ -212,8 +242,13 @@ fn judged_of(
         option: "",
         to: "",
         expect: "",
+        site: &lend.origin,
+        is_asked: false,
     };
     let read: ControlRead = parse(&run_script(env, &script)?).ok_or(Refusal::PageDidNotAnswer)?;
+    if origin_of_text(&read.page.url).as_deref() != Some(lend.origin.as_str()) {
+        return Err(Refusal::SiteLeft);
+    }
     mark_sign_in(
         env,
         lend,
@@ -276,11 +311,7 @@ pub(crate) fn act(
     let lend = env.registry.lend_of(request.tab_id);
     let live = env.page.live_url();
     let live_origin = live_origin_of(env, live.as_ref());
-    let generation = lend
-        .as_ref()
-        .map(|lend| lend.generation)
-        .unwrap_or_default();
-    let refused = |refusal| refuse(env, request.tab_id, generation, refusal);
+    let refused = |refusal: Refusal| gate::error_of(&refusal);
     early(EarlyInput {
         lend: lend.as_ref(),
         session_id: &actor.session_id,
@@ -313,16 +344,9 @@ pub(crate) fn act(
         .map_err(refused);
     }
     let ask_id = ask.id.clone();
-    let opened = change(env, request.tab_id, |lend| {
-        lend.desk().open(Opened { ask, planned })
-    });
-    match opened {
-        None => Err(refused(Refusal::NotLent)),
-        Some(Err(DeskRefusal::Busy)) => Err(refused(Refusal::Busy)),
-        Some(Err(DeskRefusal::Gone)) => Err(refused(Refusal::NotLent)),
-        Some(Err(DeskRefusal::TurnEnded)) => Err(refused(Refusal::TurnEnded)),
-        Some(Ok(())) => Ok(Answer::Asked(ask_id)),
-    }
+    open_ask(env, request.tab_id, Opened { ask, planned })
+        .map(|()| Answer::Asked(ask_id))
+        .map_err(refused)
 }
 
 pub(crate) struct Pressing<'a> {
@@ -349,6 +373,7 @@ fn typed_note(planned: &Planned) -> Option<String> {
 fn refusal_of(error: &str) -> Refusal {
     match error {
         "gone" => Refusal::Gone,
+        "away" => Refusal::SiteLeft,
         "changed" => Refusal::Changed,
         "moved" => Refusal::Moved,
         "covered" => Refusal::Never(Never::Covered),
@@ -415,7 +440,7 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
         actor_session,
         tab_id,
         planned,
-        ask_id: _,
+        ask_id,
     } = pressing;
     let lend = env.registry.lend_of(tab_id).ok_or(Refusal::NotLent)?;
     if lend.session_id != actor_session || lend.generation != planned.generation {
@@ -432,6 +457,8 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
         option: planned.option.as_deref().unwrap_or_default(),
         to: planned.to.as_deref().unwrap_or_default(),
         expect: &planned.bound,
+        site: &lend.origin,
+        is_asked: ask_id.is_some(),
     };
     let run = |op| {
         run_checked(env, &script_of(op)).inspect_err(|refusal| {
@@ -455,27 +482,8 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
             planned.verb,
         )
     );
-    let live = env.page.live_url();
-    if live_origin_of(env, live.as_ref()).as_deref() != Some(lend.origin.as_str()) {
-        env.registry.end_lend_made_at(EndLend {
-            tab_id,
-            generation: lend.generation,
-            reason: EndReason::Origin,
-        });
-        env.outbox.lends_ended();
-        return Err(Refusal::SiteLeft);
-    }
-    let title = shown(&outcome.after.title, MAX_LINE_CHARS);
-    let path = live
-        .map(|url| shown(url.path(), MAX_LINE_CHARS))
-        .unwrap_or_default();
-    let is_changed = outcome.is_changed
-        || env.registry.navigation_of(tab_id) != navigation
-        || outcome.before.url != outcome.after.url
-        || outcome.before.title != outcome.after.title;
-    let at = env.now_ms;
     let act = LastAct {
-        at,
+        at: env.now_ms,
         kind: planned.verb,
         label: planned.label.clone(),
         text: typed_note(planned),
@@ -485,6 +493,18 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
             held.desk().note_act(act);
         }
     });
+    let live = env.page.live_url();
+    if live_origin_of(env, live.as_ref()).as_deref() != Some(lend.origin.as_str()) {
+        return Err(Refusal::WentAway);
+    }
+    let title = shown(&outcome.after.title, MAX_LINE_CHARS);
+    let path = live
+        .map(|url| shown(url.path(), MAX_LINE_CHARS))
+        .unwrap_or_default();
+    let is_changed = outcome.is_changed
+        || env.registry.navigation_of(tab_id) != navigation
+        || outcome.before.url != outcome.after.url
+        || outcome.before.title != outcome.after.title;
     Ok(Done {
         title,
         path,
@@ -518,11 +538,8 @@ pub(crate) fn answer(
     };
     let (resolution, end) = match press_asked(env, tab_id, session_id, ask_id, &planned) {
         Ok(done) => (Resolution::Done(done), None),
-        Err(refusal) => {
-            let end = end_of(&refusal);
-            refuse(env, tab_id, planned.generation, refusal);
-            (Resolution::Ended, end)
-        }
+        Err(Refusal::WentAway) => (Resolution::Away, None),
+        Err(refusal) => (Resolution::Ended, end_of(&refusal)),
     };
     change(env, tab_id, |lend| {
         if lend.generation != planned.generation {
@@ -538,9 +555,9 @@ pub(crate) fn answer(
 
 fn end_of(refusal: &Refusal) -> Option<AskEnd> {
     match refusal {
-        Refusal::NotLent | Refusal::SiteLeft => None,
+        Refusal::NotLent | Refusal::WentAway => None,
         Refusal::TurnEnded => Some(AskEnd::TurnEnded),
-        Refusal::Moved => Some(AskEnd::PageMoved),
+        Refusal::Moved | Refusal::SiteLeft => Some(AskEnd::PageMoved),
         Refusal::Changed => Some(AskEnd::PageChanged),
         Refusal::Gone => Some(AskEnd::ControlGone),
         Refusal::Never(Never::Covered) => Some(AskEnd::Covered),

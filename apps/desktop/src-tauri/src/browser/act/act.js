@@ -54,6 +54,7 @@ const differenceOf = () => {
   if (!get(target, 'isConnected')) return 'changed';
   const now = printOf(target);
   if (now.sent !== approved.sent) return 'changed';
+  if (now.named !== approved.named) return 'changed';
   return now.own === approved.own ? '' : 'reacted';
 };
 
@@ -77,7 +78,7 @@ const strictReactionOf = () => {
 
 const settled = (e, reaction) => {
   if (reaction !== 'reacted') return { error: reaction };
-  return needsClick(e) ? { error: 'changed' } : { ok: true, isChanged: true };
+  return asked || needsClick(e) ? { error: 'changed' } : { ok: true, isChanged: true };
 };
 
 const fire = (e, event) => call(e, 'dispatchEvent', event);
@@ -194,15 +195,35 @@ const enter = (e) => {
   return done;
 };
 
+const stepOf = (to, height) => ({
+  top: (to === 'up' ? -1 : 1) * Math.round(height * 0.8),
+  behavior: 'instant',
+});
+
+const isScroller = (e) =>
+  isElement(e) && ['auto', 'scroll', 'overlay'].includes(getComputedStyle(e).overflowY);
+
+const didMove = (box, to) => {
+  const from = get(box, 'scrollTop');
+  call(box, 'scrollBy', stepOf(to, get(box, 'clientHeight')));
+  return get(box, 'scrollTop') !== from;
+};
+
 const scroll = (e, to) => {
-  if (e) call(e, 'scrollIntoView', { block: 'center', inline: 'center', behavior: 'instant' });
-  else
-    window.scrollBy({
-      top: (to === 'up' ? -1 : 1) * Math.round(innerHeight * 0.8),
-      behavior: 'instant',
-    });
+  if (e) {
+    call(e, 'scrollIntoView', { block: 'center', inline: 'center', behavior: 'instant' });
+    return { ok: true };
+  }
+  const centre = elementAt(innerWidth / 2, innerHeight / 2);
+  const hasMoved = pathOf(centre)
+    .filter(isScroller)
+    .some((box) => didMove(box, to));
+  if (hasMoved) return { ok: true, isChanged: true };
+  window.scrollBy(stepOf(to, innerHeight));
   return { ok: true };
 };
+
+if (op !== 'release' && location.origin !== site) return json({ error: 'away' });
 
 if (op === 'controls') {
   const seen = rootsOf(document)

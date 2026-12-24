@@ -247,18 +247,19 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 - Type a word to find a tab of any session, a project pin or a page this session visited. Words are never searched on the web.
 - Type the path of a local page, image or PDF, like `~/harborline/plan.html`, to open it in a tab. Reload reads the file again. The page reads only the files in its folder and the folders under it. A missing file, a folder or another kind of file says why under the address. A link or a page never opens a local file.
 - While a page loads, Reload becomes **Stop**. A page that never finishes says so after 30 seconds. **Back** and **Forward** turn off when there is nothing behind or ahead.
-- The arrow beside the address opens the page menu: **Add to message**, **Lend this tab to the Lead**, **Pin** or **Unpin**, This tab, Develop and **Clear data**. A right click on a tab opens the same tab verbs for that tab, with **Close tab** in place of This tab, and **Pin** only on the shown tab. Clear data holds **Clear data of** the site and, last, **Clear every site in** the workspace. This tab holds Copy address, Duplicate, Open in your browser and Close tab. Develop holds the widths and, on macOS, **Inspect in Safari** and **Show site data**.
+- The arrow beside the address opens the page menu: **Add to message**, **Pin** or **Unpin**, This tab, Develop and **Clear data**. A right click on a tab opens the same tab verbs for that tab, with **Close tab** in place of This tab, and **Pin** only on the shown tab. Clear data holds **Clear data of** the site and, last, **Clear every site in** the workspace. This tab holds Copy address, Duplicate, Open in your browser and Close tab. Develop holds the widths and, on macOS, **Inspect in Safari** and **Show site data**.
 
-#### Lend a tab to the Lead
+#### Let the Lead work in a tab
 
-- **Lend this tab to the Lead** in the page menu, or in a tab's right-click menu, lets the Lead's Scout and Reviewer read that tab. It shows in a session with a Lead, on a web page, and not for a local file.
-- They read the page text and the console, with secrets masked. They never see your other tabs, and the Lead itself never reads the page.
-- **Let it click and type** on the line under the address lets the Lead's Scout act in that tab. Until you press it, the tab is read only.
-- Each press, text or choice the Scout wants waits for you on the same line. The buttons read **Let it press** or **Don't press**, **Let it write** or **Don't write**, **Let it pick** or **Don't pick**. The line shows the page's own words and fields as plain text.
-- An ask that waits also shows in Needs you, on the session, in the Home widget and in the sidebar count, with **Open the tab**. It works for a session you have not opened.
-- The line says what the Scout did last, and the question is the line's main text. Every word from the page is in quotes. A control with no name reads "a button with no name". While an ask waits, the control keeps an outline in the page. On a sign-in page it says "This page wants a sign in. Do it yourself, then ask again.": you sign in, the Scout never does. When the Scout's turn ends, or your yes could not press (the page moved on, changed or was slow), it says so and that nothing was pressed.
-- A lent tab carries a dot in the Lead's colour. The line under the address says who read it and when, with **Take back**.
-- The lend ends when the tab leaves the site, when you take it back, close the tab or close the session. Coming back to the site does not lend it again: the line offers **Lend again**.
+- Ask the Lead for something in the browser. Its card opens the site beside the chat with one click, and a Scout starts there by itself. This works on macOS.
+- The line under the address says whose turn it is and what the Scout did last, with **Take back**.
+- On a sign-in page it says "Your turn: sign in or open another page". You sign in, the Scout never does.
+- Before a press, text or choice that can send, buy or delete, the line asks you. The buttons read **Let it press** or **Don't press**, **Let it write** or **Don't write**, **Let it pick** or **Don't pick**. The line shows the page's own words and fields as plain text.
+- While an ask waits, the control keeps an outline in the page. The ask also shows in Needs you, on the session, in the Home widget and in the sidebar count, with **Open the tab**.
+- When your yes could not press, the line says why. When the Scout stops waiting, it says that nothing was pressed.
+- The Scout works only while its tab is on screen. When it is not, the Scout's row in the chat reads "Paused: the tab isn't on screen", with **Show the tab**.
+- A lent tab carries a dot in the Lead's colour. The Lead's agents never see your other tabs, and keys and tokens are hidden from what they read.
+- The Scout waits while the tab is on another site. The tab is yours again when you take it back, when the Lead finishes or stops, or when you close the tab or the session.
 
 #### Clear the cache or a site
 

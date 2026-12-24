@@ -161,7 +161,7 @@ One ask runs at a time for the whole app; a second gets `NotAllowedError`. A
 held miss (below) is the one exception: it only waits, so an ask from another
 tab ends it and takes its place. A system prompt, an account choice and a
 repeated ask never give way. An ask is answered only for the tab on screen, in
-the window in front, and not while the tab is lent. An abort by the page, a
+the window in front, and not while an agent can use the tab (a lend that is not away and not at a sign in). An abort by the page, a
 new document, a hidden or closed tab, a lend and the timeout (30 seconds to 10
 minutes, 5 by default) each end the system prompt. A cancelled touch gives the
 page its normal `NotAllowedError` and shows nothing of ours.
@@ -170,7 +170,7 @@ A page needs no click to ask, so the host paces it. Every ask that reached a
 wait and ended without a credential counts the same, through one function
 (`PasskeyDesk::unanswered`): the system prompt, the account choice, the
 repeated ask and the held miss, whether the person cancelled or dismissed, the
-page aborted, the timeout or the miss wait ended, the tab was hidden, lent or
+page aborted, the timeout or the miss wait ended, the tab was hidden, lent, back on its lent site or
 reloaded, or the signer failed. A match and a miss leave the same state
 behind, so the next ask tells the page nothing.
 

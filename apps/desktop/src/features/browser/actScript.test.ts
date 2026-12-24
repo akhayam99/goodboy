@@ -1,49 +1,9 @@
 // @vitest-environment happy-dom
-import { readFileSync } from 'fs';
-import { join } from 'path';
-import { runInThisContext } from 'vm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-const ACT_DIR = join(__dirname, '..', '..', '..', 'src-tauri', 'src', 'browser', 'act');
-
-const LIVE = readFileSync(join(ACT_DIR, 'live.rs'), 'utf8');
-
-const SCRIPT = [
-  ...LIVE.slice(LIVE.indexOf('const ACT_SCRIPT'), LIVE.indexOf('static NEXT_ASK')).matchAll(
-    /include_str!\("([^"]+)"\)/g,
-  ),
-]
-  .map((match) => readFileSync(join(ACT_DIR, match[1] ?? ''), 'utf8'))
-  .join('\n');
-
-const SECRETS = JSON.stringify([{ words: ['otp'], prefix: false }]);
-
-type Answer = {
-  readonly error?: string;
-  readonly bound?: string;
-  readonly isChanged?: boolean;
-  readonly control?: Readonly<Record<string, unknown>> | null;
-  readonly controls?: ReadonlyArray<Readonly<Record<string, unknown>>>;
-};
-
-type RunParams = {
-  readonly op: string;
-  readonly ref?: string;
-  readonly expect?: string;
-  readonly text?: string;
-  readonly option?: string;
-};
-
-type Runner = (
-  op: string,
-  ref: string,
-  text: string,
-  option: string,
-  to: string,
-  expected: string,
-  deadline: string,
-  secrets: string,
-) => Promise<string>;
+import {
+  runActScript as run,
+  type ActScriptAnswer as Answer,
+} from '../../__tests__/helpers/runActScript';
 
 type NameParams = {
   readonly name: string;
@@ -73,19 +33,6 @@ type ActParams = NameParams & {
   readonly op: string;
   readonly between?: () => void;
 };
-
-const RUNNER: Runner = runInThisContext(
-  `(async (op, ref, text, option, to, expect, deadline, secrets) => {\n${SCRIPT}\n})`,
-);
-
-const run = async ({
-  op,
-  ref = '',
-  expect: expected = '',
-  text = '',
-  option = '',
-}: RunParams): Promise<Answer> =>
-  JSON.parse(await RUNNER(op, ref, text, option, 'down', expected, '0', SECRETS));
 
 const refOf = async ({ name }: NameParams): Promise<string> => {
   const { controls = [] } = await run({ op: 'controls' });
@@ -525,5 +472,17 @@ describe('the answer after an act', () => {
 
     expect(await act({ op, name })).toMatchObject({ ok: true });
     expect(timer).not.toHaveBeenCalled();
+  });
+});
+
+describe('a page on another site', () => {
+  it('answers away to everything but the release of an outline', async () => {
+    showHtml({ html: '<button>Open filters</button>' });
+    const site = 'https://northwind.test';
+
+    for (const op of ['controls', 'facts', 'page', 'outline', 'click', 'type', 'scroll', 'hold']) {
+      expect(await run({ op, site }), op).toEqual({ error: 'away' });
+    }
+    expect((await run({ op: 'release', site })).error).toBeUndefined();
   });
 });

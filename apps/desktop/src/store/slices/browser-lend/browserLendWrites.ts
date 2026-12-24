@@ -31,6 +31,8 @@ export const browserLendWrites = {
   loadKey: ({ sessionId }: SessionParams) => `browser-lend-load:${sessionId}`,
   tabs: createLatestOnly(),
   tabKey: ({ tabId }: TabParams) => `browser-lend-tab:${tabId}`,
+  starts: createLatestOnly(),
+  startKey: ({ sessionId }: SessionParams) => `browser-start:${sessionId}`,
   beginLoad: (): number => {
     clock += 1;
     return clock;
@@ -51,7 +53,6 @@ export const browserLendWrites = {
     takingBack.delete(tabId);
   },
   isTakingBack: ({ tabId }: TabParams): boolean => takingBack.has(tabId),
-  actKey: ({ tabId }: TabParams) => `act:${tabId}`,
   askKey: ({ askId }: AskParams) => `ask:${askId}`,
   beginPress: ({ key }: PressParams): boolean => {
     if (pressing.has(key)) {

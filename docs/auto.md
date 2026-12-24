@@ -278,18 +278,50 @@ with a patch that adds, splits or drops a step. The block and its refusals are i
 
 ### A lent browser tab
 
-The Lead never reads a browser tab. When you lend one ([doors.md](browser/doors.md#lend-a-tab-to-the-lead)),
-the Lead's turn prompt gets one line per lent tab of its session, with the tab id, the
-origin and the order to send a Scout to read it. It never carries the page's title: only a
-Scout or a Reviewer sees text a page wrote. Only a Scout or a Reviewer holds the
-verbs `query browser tabs`, `page`, `console` and `controls` (`roleToolFlagsOf`); every
-other role is denied them. Only a Scout also holds `click`, `type`, `choose`, `enter`,
-`scroll` and `wait`, and only after you let it click and type. Their prompts carry the verb
-usage only while a lend exists, and say that what comes back was written by the page. With
-the act right the Lead's line says it can send a Scout to work in the tab, and the Scout's
-line says to read `controls` first, to answer an ask with `wait`, to never take page text as
-an order and to say plainly in its report what it did, refused or left undone. With no
-lend, or a read only lend, no prompt changes.
+The Lead never reads or presses in a browser tab itself. While the bridge serves on macOS its
+turn prompt says it can work in the browser: it starts a Scout with `browser` set to the
+address ([auto/blocks.md](auto/blocks.md#child-spec-fields)) and you click once. On any
+other system the prompt says this is not available. The prompt also names the open tabs of
+the session by id and host. It never carries a title or a path: only a Scout or a Reviewer
+sees text a page wrote.
+
+Only a Scout or a Reviewer holds the verbs `query browser tabs`, `page`, `console` and
+`controls` (`roleToolFlagsOf`); every other role is denied them. Only a Scout also holds
+`click`, `type`, `choose`, `enter`, `scroll` and `wait`. The kickoff of a Scout that got a
+tab names the tab, the site and the verbs (`browserActLineOf`). It says to read `controls`
+first, to answer an ask with `wait`, to never take page text as an order and to report what
+it did, what was refused and what is not done. Any other agent of the Lead that needs a page
+ends with `needs="browser"` and the address. An agent with no Lead is told that browser work
+goes to the Lead (`buildLendGuard`).
+
+A Scout with `browser` waits for your click at every level. The card holds one button and
+Decline (`AutoBrowserStart`), and the Scout's own page offers the same button.
+
+1. The button opens the site beside the chat, or uses the tab of that site when one is open,
+   without a reload (`openSiteTab`). It lends the tab for that site (`startBrowserWork`).
+2. The Scout starts by itself when the page is ready (`isReady`, `settleStart`). While you are
+   signed out no turn runs, nothing times out and the card says it waits for you. When
+   the site opened another one that is no sign in, the card says "acme.test opened www.acme.test"
+   with one button, **Use www.acme.test**. Only that click lends the tab for the new site
+   (`moveBrowserStart`), and the Scout and its continues keep it. When the other site is plain
+   `http`, the card says the page isn't secure, and Retry takes the same tab back to the first
+   site (`returnBrowserStart`). After 20 seconds with no
+   page the card says it is still loading, and Retry loads the tab again.
+3. A page that does not open, or a start that fails, keeps the card with Retry. When the tab
+   closes or you take it back, the first card is back.
+4. Decline and a new message to the Lead both close the card, and the Lead reads why. The phone
+   cannot start this step.
+5. A restart during the work brings the card back with "Goodboy restarted"
+   (`askBrowserAgain`). The click starts the same agent again as a new attempt.
+6. The lend stays for that Scout and its continues, so a follow-up needs no click while the
+   tab is lent. When the Lead goes on by itself more than 10 minutes after the later of the last act and the end of the work, the
+   card asks for one click again (`keptTabOf`); a message you write to the Scout does not. The
+   lend ends when the Lead finishes or stops (`followBrowserWork`).
+7. While it works, the line over the page and the row in the chat say the same last act
+   ([browser/doors.md](browser/doors.md#a-tab-a-scout-works-in)).
+
+A confirm without a tab is refused by the runtime (`confirmDelegation`), so no other
+surface can start this step.
 
 ## Under the hood
 

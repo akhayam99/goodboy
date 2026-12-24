@@ -3,6 +3,7 @@ use super::text::{shown, MAX_LINE_CHARS};
 
 pub(crate) fn pressed_through(control: &Control, verb: Verb) -> &[Control] {
     match verb {
+        Verb::Enter if control.is_editable => &[],
         Verb::Click | Verb::Enter => &control.carriers,
         Verb::Type | Verb::Choose | Verb::Scroll => &[],
     }

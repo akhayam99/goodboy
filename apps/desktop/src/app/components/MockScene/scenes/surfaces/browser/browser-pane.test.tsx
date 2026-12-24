@@ -94,10 +94,6 @@ describe('the browser pane scenes', () => {
       'browser-handoff-dark',
       'browser-lend',
       'browser-lend-dark',
-      'browser-lend-ended',
-      'browser-lend-ended-dark',
-      'browser-lend-read',
-      'browser-lend-read-dark',
       'browser-network',
       'browser-network-dark',
       'browser-network-detail',
@@ -145,20 +141,16 @@ describe('the browser pane scenes', () => {
   });
 
   it.each([
-    ['browser-lend', 'The Lead can read this tab while it stays on localhost:5173.'],
-    ['browser-lend-dark', 'The Lead can read this tab while it stays on localhost:5173.'],
-    ['browser-lend-read', /A Scout of the Lead read the page, last at/],
-    ['browser-lend-read-dark', /A Scout of the Lead read the page, last at/],
-    ['browser-lend-ended', 'The Lead can no longer read this tab: it left localhost:5173.'],
-    ['browser-lend-ended-dark', 'The Lead can no longer read this tab: it left localhost:5173.'],
-    ['browser-act', /^Typed "Northwind 42" in Customer, at /],
-    ['browser-act-dark', /^Typed "Northwind 42" in Customer, at /],
-    ['browser-act-ask', 'Let the Lead press "Pay $85.00"?'],
-    ['browser-act-ask-dark', 'Let the Lead press "Pay $85.00"?'],
-    ['browser-act-write', 'Let the Lead write this in "Comment"?'],
-    ['browser-act-write-dark', 'Let the Lead write this in "Comment"?'],
-    ['browser-act-signin', 'This page wants a sign in. Do it yourself, then ask again.'],
-    ['browser-act-signin-dark', 'This page wants a sign in. Do it yourself, then ask again.'],
+    ['browser-lend', 'Scout 1 is working'],
+    ['browser-lend-dark', 'Scout 1 is working'],
+    ['browser-act', 'Scout 1 is working · Typed "Northwind 42" in Customer'],
+    ['browser-act-dark', 'Scout 1 is working · Typed "Northwind 42" in Customer'],
+    ['browser-act-ask', 'Your turn: let the Scout press "Pay $85.00"?'],
+    ['browser-act-ask-dark', 'Your turn: let the Scout press "Pay $85.00"?'],
+    ['browser-act-write', 'Your turn: let the Scout write this in "Comment"?'],
+    ['browser-act-write-dark', 'Your turn: let the Scout write this in "Comment"?'],
+    ['browser-act-signin', 'Your turn: sign in or open another page'],
+    ['browser-act-signin-dark', 'Your turn: sign in or open another page'],
   ])('shows the lend line of %s', async (id, text) => {
     mount({ id });
 
@@ -441,13 +433,12 @@ describe('the browser pane scenes', () => {
     expect(within(pane).getByRole('button', { name: 'Back' }).hasAttribute('disabled')).toBe(false);
   });
 
-  it('opens the page menu with its six rows, the lend row second', async () => {
+  it('opens the page menu with its five rows', async () => {
     mount({ id: 'browser-pane-more' });
 
     const menu = await screen.findByRole('menu', undefined, WAIT);
     const rows = within(menu).getAllByRole('menuitem');
-    expect(rows).toHaveLength(6);
-    expect(rows[1]?.textContent).toContain('Lend this tab to the Lead');
+    expect(rows).toHaveLength(5);
   });
 
   it('opens the site data of the workspace from Develop with the tab site first', async () => {

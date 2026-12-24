@@ -6,7 +6,6 @@ import {
   SelectableRow,
   useDropdown,
 } from '@goodboy/ui';
-import { LENT_MARK } from '../../lendWords';
 import type { StripTab } from './browserStripGroupsOf';
 import { BrowserFavicon } from './BrowserFavicon';
 
@@ -77,13 +76,19 @@ export const BrowserTabOverflow = ({ tabs }: Props) => {
             <li key={item.tab.id}>
               <SelectableRow
                 selected={false}
-                ariaLabel={`${word === null ? item.label : `${item.label}, ${word}`}${item.isLent ? `, ${LENT_MARK}` : ''}`}
+                ariaLabel={[item.label, word, item.turnText]
+                  .filter((part) => part !== null)
+                  .join(', ')}
                 title={note === null ? item.label : `${item.label}. ${note}`}
                 tooltipSide="left"
                 onClick={() => pick({ item })}
                 className="h-7 items-center gap-tight px-2 text-ui"
               >
-                <BrowserFavicon url={item.tab.url} isAsleep={item.isAsleep} isLent={item.isLent} />
+                <BrowserFavicon
+                  url={item.tab.url}
+                  isAsleep={item.isAsleep}
+                  isLent={item.turnText !== null}
+                />
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>
                 {word === null ? null : (
                   <span className="shrink-0 text-meta text-faint-foreground">{word}</span>

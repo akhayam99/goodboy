@@ -155,6 +155,8 @@ fn reads_a_path_the_same_way() {
 fn spots_a_secret_and_a_passkey_in_a_label() {
     assert!(is_secret_text("Card number"));
     assert!(is_secret_text("Security code"));
+    assert!(is_secret_text("Enter the 6-digit code"));
+    assert!(!is_secret_text("Promo code"));
     assert!(is_secret_text("Codice di verifica"));
     assert!(is_secret_text("Mot de passe"));
     assert!(!is_secret_text("Customer"));
@@ -272,4 +274,117 @@ fn a_path_is_risky_only_by_whole_words() {
     ] {
         assert!(!is_risky_path(path), "{path}");
     }
+}
+
+#[test]
+fn finds_a_word_that_changes_something_in_a_menu_in_each_of_the_six_languages() {
+    for text in [
+        "Move to trash",
+        "Post",
+        "Share",
+        "Submit",
+        "Save",
+        "Merge",
+        "Close as not planned",
+        "Transfer",
+        "Block user",
+        "Report",
+        "Leave",
+        "Invite",
+        "Forward",
+        "Reply",
+        "Order",
+        "Checkout",
+        "Subscribe",
+        "Upgrade",
+        "Deploy",
+        "Restart",
+        "Stop",
+        "Disable",
+        "Empty bin",
+        "Clear",
+        "Unpublish",
+        "Make public",
+        "Sposta nel cestino",
+        "Condividi",
+        "Salva",
+        "Unisci",
+        "Chiudi",
+        "Blocca utente",
+        "Rendi pubblico",
+        "In den Papierkorb",
+        "Teilen",
+        "Speichern",
+        "Zusammenführen",
+        "Schließen",
+        "Öffentlich machen",
+        "Mettre à la corbeille",
+        "Partager",
+        "Enregistrer",
+        "Fermer",
+        "Rendre public",
+        "Mover a la papelera",
+        "Compartir",
+        "Guardar",
+        "Cerrar",
+        "Hacer público",
+        "Mover para a lixeira",
+        "Compartilhar",
+        "Salvar",
+        "Fechar",
+        "Tornar público",
+        "Lock conversation",
+        "Unlock",
+        "Make owner",
+        "Set as admin",
+        "Suspend",
+        "Mark as spam",
+        "Assign to me",
+        "Unassign",
+        "Ban",
+        "Promote",
+        "Demote",
+        "Rendi proprietario",
+        "Sospendi",
+        "Segna come spam",
+        "Assegna a me",
+        "Sblocca",
+        "Zum Inhaber machen",
+        "Zuweisen",
+        "Suspendieren",
+        "Entsperren",
+        "Verrouiller",
+        "Rendre propriétaire",
+        "Suspendre",
+        "Attribuer",
+        "Hacer propietario",
+        "Suspender",
+        "Asignar",
+        "Desbloquear",
+        "Tornar proprietário",
+        "Atribuir",
+        "Trancar",
+    ] {
+        assert!(is_risky_entry(text), "{text}");
+    }
+}
+
+#[test]
+fn a_menu_word_is_whole_and_counts_in_a_menu_only() {
+    for text in [
+        "Orders",
+        "Posts",
+        "Reports",
+        "Public holidays",
+        "Assignments",
+        "Locksmith",
+        "Owner",
+    ] {
+        assert!(!is_risky_entry(text), "{text}");
+    }
+    for text in ["Move to trash", "Share", "Save", "Lock", "Assign"] {
+        assert!(!is_risky(text), "{text}");
+        assert!(!is_risky_path(text), "{text}");
+    }
+    assert!(is_risky_entry("Delete"));
 }

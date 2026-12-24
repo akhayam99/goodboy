@@ -1,0 +1,569 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { anAgent, nextWorkspaceId } from '@goodboy/types/testing';
+import type { AutoDelegation } from '@goodboy/db';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  buildStorySession,
+  importStore,
+  resetStoryStore,
+  storySpies,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import { READ_ONLY_FACTS } from '../../../../__tests__/helpers/lendFixtures';
+import type { BrowserTab } from '../../../../store/slices/browser/types';
+import type { BrowserLendEvent, TabLend } from '../../../../store/slices/browser-lend/types';
+import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
+import {
+  registerDelegationDecisionPort,
+  type DelegationDecisionPort,
+} from '../../delegationDecisionPort';
+import { aDelegation, aView, FIXTURE_ROOT, FIXTURE_SESSION } from '../../testing/autoViewFixtures';
+import { AutoDockUnderTest } from '../../testing/AutoDockUnderTest';
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+
+const SITE = 'https://analytics.acme.test';
+const WWW = 'https://www.analytics.acme.test';
+const OPEN = 'Open analytics.acme.test';
+const WORKSPACE_ID = nextWorkspaceId();
+
+type AskParams = {
+  readonly isRestarted?: boolean;
+};
+
+const scoutOf = ({ isRestarted = false }: AskParams = {}): AutoDelegation => {
+  const base = aDelegation({ key: 'scout', role: 'scout', state: 'awaiting_confirm' });
+  return {
+    ...base,
+    request: {
+      ...base.request,
+      browser: { url: `${SITE}/`, site: SITE, ...(isRestarted && { isRestarted }) },
+    },
+  };
+};
+
+const lendOf = (facts: Partial<TabLend> = {}): TabLend => ({
+  tabId: 'live-1',
+  sessionId: FIXTURE_SESSION,
+  origin: SITE,
+  lentAt: 1,
+  lastRead: null,
+  ...READ_ONLY_FACTS,
+  canAct: true,
+  isReady: false,
+  generation: 4,
+  ...facts,
+});
+
+const hear = (event: Partial<BrowserLendEvent>): void => {
+  act(() =>
+    store.getState().applyBrowserLendEvent({
+      event: { ...lendOf(), state: 'lent', endReason: null, ...event },
+    }),
+  );
+};
+
+type PassParams = {
+  readonly ms: number;
+};
+
+const pass = ({ ms }: PassParams): void => {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+};
+
+type RowParams = {
+  readonly id: string;
+  readonly url: string;
+};
+
+const rowOf = ({ id, url }: RowParams): BrowserTab => ({
+  id,
+  sessionId: FIXTURE_SESSION,
+  projectId: null,
+  url,
+  title: '',
+  position: 0,
+  createdAt: 1,
+  updatedAt: 1,
+});
+
+type SaveArgs = { readonly args: { readonly id: string; readonly url: string } };
+type OpenArgs = { readonly args: { readonly url: string } };
+
+let store: StoryStore;
+let port: ReturnType<typeof vi.fn<DelegationDecisionPort>>;
+
+const callsOf = (command: string) =>
+  storySpies.tauriInvoke.mock.calls.filter(([name]) => name === command).map(([, args]) => args);
+
+const renderDock = ({ isRestarted = false }: AskParams = {}): AutoTreeView => {
+  const view = aView({ phase: 'waiting', delegations: [scoutOf({ isRestarted })] });
+  store.setState({ autoTreeViews: { [FIXTURE_SESSION]: [view] } });
+  render(
+    <AutoDockUnderTest
+      view={view}
+      rootAgent={anAgent({ id: FIXTURE_ROOT })}
+      onOpenArtifact={vi.fn()}
+    />,
+  );
+  return view;
+};
+
+const pressOpen = async (): Promise<void> => {
+  fireEvent.click(screen.getByRole('button', { name: OPEN }));
+  await waitFor(() =>
+    expect(store.getState().browserStarts[FIXTURE_SESSION]?.step).toBe('waiting'),
+  );
+};
+
+beforeAll(async () => {
+  store = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  port = vi.fn<DelegationDecisionPort>(async ({ decision }) =>
+    decision === 'confirm' ? 'confirmed' : 'declined',
+  );
+  registerDelegationDecisionPort({ port });
+  store.setState({
+    currentWorkspaceId: WORKSPACE_ID,
+    currentSessionId: FIXTURE_SESSION,
+    sessions: [buildStorySession({ id: FIXTURE_SESSION, workspaceId: WORKSPACE_ID })],
+    browserSessionTabs: { [FIXTURE_SESSION]: [] },
+    loadAutoTrees: async () => undefined,
+  });
+  stubStoryInvoke({
+    browser_tab_row_save: ({ args }: SaveArgs) => rowOf({ id: args.id, url: args.url }),
+    browser_tab_open: ({ args }: OpenArgs) => ({
+      id: 'live-1',
+      sessionId: FIXTURE_SESSION,
+      url: args.url,
+      title: '',
+      state: 'live',
+      isShown: false,
+      hiddenSinceMs: null,
+      openerId: null,
+      isPasskeyBlocked: false,
+    }),
+    browser_tab_lend: () => lendOf(),
+    browser_tab_take_back: null,
+    browser_tab_close: null,
+    browser_tab_reload: null,
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  registerDelegationDecisionPort({ port: null });
+});
+
+describe('the card of a scout that works in the browser', () => {
+  it('opens the page, lends it and starts the scout once the page is ready', async () => {
+    renderDock();
+    screen.getByText('It can click and type, and asks before it sends or deletes.');
+    expect(screen.queryByRole('option')).toBeNull();
+
+    await pressOpen();
+    expect(store.getState().drawer).toMatchObject({
+      kind: 'browser',
+      sessionId: FIXTURE_SESSION,
+    });
+    expect(callsOf('browser_tab_lend')).toEqual([
+      { args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: SITE } },
+    ]);
+    expect(port).not.toHaveBeenCalled();
+
+    hear({ isReady: true });
+    await waitFor(() =>
+      expect(port).toHaveBeenCalledWith({
+        delegationId: 'delegation-scout',
+        decision: 'confirm',
+        tabId: 'live-1',
+        site: SITE,
+      }),
+    );
+    expect(port).toHaveBeenCalledOnce();
+    await waitFor(() => expect(store.getState().browserStarts).toEqual({}));
+  });
+
+  it('opens one page for two clicks', async () => {
+    renderDock();
+    const button = screen.getByRole('button', { name: OPEN });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await waitFor(() => expect(callsOf('browser_tab_lend')).toHaveLength(1));
+    expect(callsOf('browser_tab_open')).toHaveLength(1);
+  });
+
+  it('starts nothing while signed out and goes on by itself after the sign in', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true, isAtSignIn: true });
+
+    screen.getByText('Sign in, or open another page of this site');
+    screen.getByRole('button', { name: 'Decline' });
+    expect(screen.queryByRole('button', { name: OPEN })).toBeNull();
+    hear({ isAway: false, isAtSignIn: true });
+    screen.getByText('Sign in, or open another page of this site');
+    expect(port).not.toHaveBeenCalled();
+
+    hear({ isReady: true });
+    await waitFor(() => expect(port).toHaveBeenCalledOnce());
+  });
+
+  it('says which site opened instead and uses it only after a click', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true });
+    expect(screen.queryByText('Sign in, or open another page of this site')).toBeNull();
+    expect(screen.queryByText(/ opened /)).toBeNull();
+
+    hear({ isAway: true, place: WWW });
+    screen.getByText('analytics.acme.test opened www.analytics.acme.test');
+    expect(callsOf('browser_tab_lend')).toHaveLength(1);
+    expect(port).not.toHaveBeenCalled();
+
+    stubStoryInvoke({
+      browser_tab_lend: () => {
+        const next = lendOf({ origin: WWW, generation: 5 });
+        const { applyBrowserLendEvent } = store.getState();
+        applyBrowserLendEvent({ event: { ...lendOf(), state: 'ended', endReason: 'taken' } });
+        applyBrowserLendEvent({ event: { ...next, state: 'lent', endReason: null } });
+        return next;
+      },
+    });
+    const use = screen.getByRole('button', { name: 'Use www.analytics.acme.test' });
+    fireEvent.click(use);
+    fireEvent.click(use);
+    await waitFor(() =>
+      expect(store.getState().browserStarts[FIXTURE_SESSION]).toMatchObject({
+        step: 'waiting',
+        site: WWW,
+      }),
+    );
+    expect(callsOf('browser_tab_lend')).toHaveLength(2);
+    expect(callsOf('browser_tab_lend')[1]).toEqual({
+      args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: WWW },
+    });
+    expect(callsOf('browser_tab_open')).toHaveLength(1);
+
+    hear({ origin: WWW, generation: 5, isReady: true });
+    await waitFor(() =>
+      expect(port).toHaveBeenCalledWith({
+        delegationId: 'delegation-scout',
+        decision: 'confirm',
+        tabId: 'live-1',
+        site: WWW,
+      }),
+    );
+  });
+
+  it('uses nothing when the tab moved on after the person read the site', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true, place: 'https://northwind.test' });
+    await act(() =>
+      store.getState().moveBrowserStart({
+        sessionId: FIXTURE_SESSION,
+        delegationId: 'delegation-scout',
+        site: WWW,
+      }),
+    );
+    expect(callsOf('browser_tab_lend')).toHaveLength(1);
+    expect(store.getState().browserStarts[FIXTURE_SESSION]?.step).toBe('waiting');
+  });
+
+  it('keeps the site the person chose when the start fails and is tried again', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true, place: WWW });
+    stubStoryInvoke({
+      browser_tab_lend: () => {
+        throw { kind: 'failed', message: 'tab-gone' };
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Use www.analytics.acme.test' }));
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+
+    stubStoryInvoke({
+      browser_tab_lend: () => lendOf({ origin: WWW, generation: 5, isReady: true }),
+    });
+    fireEvent.click(retry);
+    await waitFor(() => expect(port).toHaveBeenCalledWith(expect.objectContaining({ site: WWW })));
+  });
+
+  it('says a page is not secure and goes back to the first site on Retry', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true, place: WWW });
+    stubStoryInvoke({
+      browser_tab_lend: () => lendOf({ origin: WWW, generation: 5, isAway: true }),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Use www.analytics.acme.test' }));
+    await waitFor(() =>
+      expect(store.getState().browserStarts[FIXTURE_SESSION]).toMatchObject({
+        step: 'waiting',
+        site: WWW,
+      }),
+    );
+    hear({ origin: WWW, generation: 5, isAway: true, isInsecure: true });
+    screen.getByText("This page isn't secure, so the agent can't work here.");
+    screen.getByRole('button', { name: 'Decline' });
+    expect(screen.queryByRole('button', { name: /^Use / })).toBeNull();
+
+    stubStoryInvoke({
+      browser_tab_take_back: null,
+      browser_tab_navigate: null,
+      browser_tab_lend: () => lendOf({ generation: 6, isAway: true }),
+    });
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    fireEvent.click(retry);
+    fireEvent.click(retry);
+    await waitFor(() =>
+      expect(store.getState().browserStarts[FIXTURE_SESSION]).toMatchObject({
+        step: 'waiting',
+        site: SITE,
+      }),
+    );
+    expect(callsOf('browser_tab_navigate')).toEqual([
+      { args: { tabId: 'live-1', url: `${SITE}/` } },
+    ]);
+    expect(callsOf('browser_tab_lend')).toHaveLength(3);
+    expect(callsOf('browser_tab_lend')[2]).toEqual({
+      args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: SITE },
+    });
+    expect(callsOf('browser_tab_open')).toHaveLength(1);
+    expect(screen.queryByText(/isn't secure/)).toBeNull();
+
+    hear({ generation: 6, isReady: true });
+    await waitFor(() =>
+      expect(port).toHaveBeenCalledWith(expect.objectContaining({ tabId: 'live-1', site: SITE })),
+    );
+  });
+
+  it('keeps the card with Retry when the way back to the first site fails', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true, isInsecure: true });
+    stubStoryInvoke({
+      browser_tab_take_back: null,
+      browser_tab_navigate: () => {
+        throw { kind: 'failed', message: 'tab-gone' };
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await screen.findByText('This tab closed. Open the page again.');
+    screen.getByRole('button', { name: 'Retry' });
+    expect(callsOf('browser_tab_lend')).toHaveLength(1);
+    expect(port).not.toHaveBeenCalled();
+  });
+
+  it('starts nothing when declined on the way back to the first site', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true, isInsecure: true });
+    let land = (): void => undefined;
+    stubStoryInvoke({
+      browser_tab_take_back: null,
+      browser_tab_navigate: () =>
+        new Promise<null>((resolve) => {
+          land = () => resolve(null);
+        }),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(callsOf('browser_tab_navigate')).toHaveLength(1));
+    fireEvent.click(screen.getByRole('button', { name: 'Decline' }));
+    await waitFor(() => expect(store.getState().browserStarts).toEqual({}));
+    await act(async () => land());
+
+    expect(callsOf('browser_tab_lend')).toHaveLength(1);
+    expect(port).toHaveBeenCalledOnce();
+    expect(port).toHaveBeenCalledWith({ delegationId: 'delegation-scout', decision: 'decline' });
+  });
+
+  it('says the page is still loading after 20 seconds and loads it again on Retry', async () => {
+    renderDock();
+    await pressOpen();
+    vi.useFakeTimers();
+    try {
+      hear({ isAtSignIn: true });
+      pass({ ms: 30_000 });
+      expect(screen.queryByText('The page is still loading')).toBeNull();
+
+      hear({ isAtSignIn: false });
+      pass({ ms: 19_900 });
+      expect(screen.queryByText('The page is still loading')).toBeNull();
+      pass({ ms: 200 });
+      screen.getByText('The page is still loading');
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+        await Promise.resolve();
+      });
+      expect(callsOf('browser_tab_reload')).toEqual([{ args: { tabId: 'live-1' } }]);
+      expect(screen.queryByText('The page is still loading')).toBeNull();
+      pass({ ms: 20_100 });
+      screen.getByText('The page is still loading');
+    } finally {
+      vi.useRealTimers();
+    }
+    hear({ isReady: true });
+    await waitFor(() => expect(port).toHaveBeenCalledOnce());
+  });
+
+  it('writes a long host whole on the card and on the button', async () => {
+    const long = `https://www.${'reports-and-analytics.'.repeat(4)}acme.test`;
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true, place: long });
+    screen.getByText(`analytics.acme.test opened ${new URL(long).host}`);
+    screen.getByRole('button', { name: `Use ${new URL(long).host}` });
+  });
+
+  it('keeps the card with Retry when the page does not open', async () => {
+    stubStoryInvoke({
+      browser_tab_open: () => {
+        throw { kind: 'refused', message: 'tab-gone' };
+      },
+    });
+    renderDock();
+    fireEvent.click(screen.getByRole('button', { name: OPEN }));
+
+    await screen.findByRole('button', { name: 'Retry' });
+    expect(port).not.toHaveBeenCalled();
+    expect(callsOf('browser_tab_lend')).toHaveLength(0);
+  });
+
+  it('keeps the card with Retry when the start fails and retries on the same tab', async () => {
+    port.mockRejectedValueOnce(new Error('database is locked'));
+    renderDock();
+    await pressOpen();
+    hear({ isReady: true });
+
+    await screen.findByText(/database is locked/);
+    stubStoryInvoke({ browser_tab_lend: () => lendOf({ isReady: true }) });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(port).toHaveBeenCalledTimes(2));
+    expect(callsOf('browser_tab_open')).toHaveLength(1);
+  });
+
+  it('puts the first card back when the tab closes or is taken back', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ state: 'ended', endReason: 'closed' });
+    act(() =>
+      store.setState({
+        browserSessionTabs: { [FIXTURE_SESSION]: [] },
+        browserLiveTabs: {},
+      }),
+    );
+    screen.getByRole('button', { name: OPEN });
+    expect(store.getState().browserStarts).toEqual({});
+
+    await pressOpen();
+    hear({ state: 'ended', endReason: 'taken' });
+    screen.getByRole('button', { name: 'Use the analytics.acme.test tab' });
+    expect(store.getState().browserStarts).toEqual({});
+    expect(port).not.toHaveBeenCalled();
+  });
+
+  it('drops a late ready of an old lend', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isReady: true, generation: 3 });
+
+    expect(store.getState().browserLends[FIXTURE_SESSION]?.['live-1']?.generation).toBe(4);
+    expect(port).not.toHaveBeenCalled();
+    expect(store.getState().browserStarts[FIXTURE_SESSION]?.step).toBe('waiting');
+  });
+
+  it('gives the tab back when another window started it first', async () => {
+    port.mockResolvedValue('lost');
+    renderDock();
+    await pressOpen();
+    hear({ isReady: true });
+
+    await waitFor(() => expect(callsOf('browser_tab_take_back')).toHaveLength(1));
+    expect(store.getState().browserStarts).toEqual({});
+  });
+
+  it('uses the tab that is already on the site and never reloads it', async () => {
+    store.setState({
+      browserSessionTabs: {
+        [FIXTURE_SESSION]: [
+          rowOf({ id: 'docs', url: 'https://docs.acme.test/' }),
+          rowOf({ id: 'first', url: `${SITE}/home` }),
+          rowOf({ id: 'shown', url: `${SITE}/reports` }),
+        ],
+      },
+      browserActiveTab: { [FIXTURE_SESSION]: 'shown' },
+      browserLiveTabs: { [FIXTURE_SESSION]: { first: 'live-8', shown: 'live-9' } },
+    });
+    stubStoryInvoke({
+      browser_tab_lend: () => lendOf({ tabId: 'live-9', isReady: true }),
+    });
+    renderDock();
+    fireEvent.click(screen.getByRole('button', { name: 'Use the analytics.acme.test tab' }));
+
+    await waitFor(() =>
+      expect(port).toHaveBeenCalledWith(expect.objectContaining({ tabId: 'live-9' })),
+    );
+    expect(callsOf('browser_tab_open')).toHaveLength(0);
+  });
+
+  it('declines while it waits and gives the tab back', async () => {
+    renderDock();
+    await pressOpen();
+    fireEvent.click(screen.getByRole('button', { name: 'Decline' }));
+
+    await waitFor(() => expect(callsOf('browser_tab_take_back')).toHaveLength(1));
+    expect(port).toHaveBeenCalledWith({ delegationId: 'delegation-scout', decision: 'decline' });
+    expect(store.getState().browserStarts).toEqual({});
+  });
+
+  it('says Goodboy restarted and offers the page again', () => {
+    renderDock({ isRestarted: true });
+
+    screen.getByText('Goodboy restarted');
+    screen.getByRole('button', { name: `${OPEN} again` });
+  });
+
+  it('drops the wait when the card is retired and frees the tab when the Lead is over', async () => {
+    const view = renderDock();
+    await pressOpen();
+    store.setState({
+      autoTreeViews: {
+        [FIXTURE_SESSION]: [{ ...view, delegations: [{ ...scoutOf(), state: 'settled' }] }],
+      },
+    });
+    act(() => store.getState().followBrowserWork({ sessionId: FIXTURE_SESSION }));
+    await waitFor(() => expect(callsOf('browser_tab_take_back')).toHaveLength(1));
+    expect(store.getState().browserStarts).toEqual({});
+
+    hear({ isReady: true, generation: 5 });
+    expect(port).not.toHaveBeenCalled();
+    act(() => store.getState().followBrowserWork({ sessionId: FIXTURE_SESSION }));
+    expect(callsOf('browser_tab_take_back')).toHaveLength(1);
+    store.setState({
+      autoTreeViews: { [FIXTURE_SESSION]: [{ ...view, tree: { ...view.tree, phase: 'stopped' } }] },
+    });
+    act(() => store.getState().followBrowserWork({ sessionId: FIXTURE_SESSION }));
+    await waitFor(() => expect(callsOf('browser_tab_take_back')).toHaveLength(2));
+  });
+});

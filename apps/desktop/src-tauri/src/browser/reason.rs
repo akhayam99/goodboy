@@ -41,9 +41,7 @@ pub(crate) const TAB_ROWS_FAILED: &str = "tab-rows-failed";
 pub(crate) const VISITS_FAILED: &str = "visits-failed";
 pub(crate) const LEND_UNAVAILABLE: &str = "lend-unavailable";
 pub(crate) const TAB_NOT_LIVE: &str = "tab-not-live";
-pub(crate) const ACT_UNSUPPORTED: &str = "act-unsupported";
 pub(crate) const ASK_GONE: &str = "ask-gone";
-pub(crate) const NOT_LENT_NOW: &str = "not-lent";
 
 pub(crate) fn refused(code: &str) -> MessageError {
     MessageError::Refused(code.to_string())

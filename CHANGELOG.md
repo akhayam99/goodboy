@@ -12,6 +12,33 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.66.8
+
+This release lets you ask for work on a site in one sentence, and an agent does it in a tab beside the chat.
+
+### New
+
+#### Ask for it, and an agent works in the browser
+<!-- gb area=app pr=2931 -->
+
+Tell the Lead what you need on a site, such as "add a chart of last week's visits". A card shows the site and one button, **Open** and its name. One click opens the site beside the chat and starts a Scout there. If the site wants you to sign in, the Scout waits and starts by itself once you are in. This works on a Mac.
+
+#### You always know whose turn it is
+<!-- gb area=app pr=2931 -->
+
+A line above the page says "Scout 2 is working", with the last thing it did, or "Your turn" when it needs you. **Take back** ends its work in that tab at once. The Scout only works while you can see the tab, and it still asks before a press that sends, buys or deletes.
+
+### Improved
+
+#### No more setup before an agent can click
+<!-- gb area=app pr=2931 -->
+
+You no longer lend a tab from a menu and then allow clicks in a second step. The card does both, for that one site only. When the site moves to another address, you see both names and choose if the Scout may go on there.
+
+### Fixed
+- Fixed a lend that ended each time the page went to another site to sign in: the work goes on when it comes back. <!-- gb area=app pr=2931 -->
+- Fixed some buttons that an agent could press in a lent tab without asking you first. <!-- gb area=app pr=2931 -->
+
 ## Goodboy v0.66.7
 
 This release makes every page easy to leave and easy to read, and always tells you which model really did the work.

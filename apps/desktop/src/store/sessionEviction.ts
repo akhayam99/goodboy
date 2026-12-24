@@ -198,6 +198,7 @@ export const SESSION_EVICTION = [
   { key: 'browserClosedTabs', keyedBy: 'session', evictOn: 'archive' },
   { key: 'browserVisits', keyedBy: 'session', evictOn: 'archive' },
   { key: 'browserLends', keyedBy: 'session', evictOn: 'archive' },
+  { key: 'browserStarts', keyedBy: 'session', evictOn: 'archive' },
   { key: 'turnFiles', keyedBy: 'session', evictOn: 'archive' },
 ] as const satisfies ReadonlyArray<SessionEvictionRule>;
 

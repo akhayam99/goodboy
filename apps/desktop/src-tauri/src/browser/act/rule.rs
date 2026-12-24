@@ -3,7 +3,7 @@ use tauri::Url;
 use super::carried::pressed_through;
 use super::facts::{Control, Verb};
 use super::never::origin_of_text;
-use super::words::{is_risky, is_risky_path};
+use super::words::{is_risky, is_risky_entry, is_risky_path};
 
 pub(crate) struct AskParams<'a> {
     pub(crate) control: &'a Control,
@@ -29,18 +29,37 @@ fn is_link(control: &Control) -> bool {
 }
 
 fn has_opener_shape(control: &Control) -> bool {
-    control.role == "tab" || control.tag == "summary" || control.has_popup
+    control.role == "tab" || control.tag == "summary" || control.has_popup || is_menu_entry(control)
+}
+
+fn is_menu_item(control: &Control) -> bool {
+    control.role == "menuitem"
+}
+
+fn is_menu_entry(control: &Control) -> bool {
+    is_menu_item(control) || control.role == "option"
 }
 
 fn is_opener(control: &Control) -> bool {
-    control.tag != "label"
-        && !control.is_forwarded
-        && control.carriers.is_empty()
-        && has_opener_shape(control)
+    control.tag != "label" && !control.is_forwarded && has_opener_shape(control)
 }
 
-fn is_opener_in_link(control: &Control) -> bool {
-    has_opener_shape(control) && control.carriers.iter().any(is_link)
+fn is_in_link(control: &Control) -> bool {
+    control.carriers.iter().any(is_link)
+}
+
+fn entry_asks(control: &Control, lang: &str) -> bool {
+    let is_harmless = match is_menu_item(control) {
+        true => control.has_popup || is_in_link(control),
+        false => !control.has_hook && has_submit_form(control),
+    };
+    !is_harmless || is_risky_entry(&control.name) || is_lang_without_words(lang)
+}
+
+fn opener_asks(control: &Control, lang: &str) -> bool {
+    is_risky(&control.name)
+        || (is_in_link(control) && control.has_hook)
+        || (is_menu_entry(control) && entry_asks(control, lang))
 }
 
 const LANGS_WITH_WORDS: [&str; 6] = ["en", "it", "de", "fr", "es", "pt"];
@@ -61,7 +80,8 @@ fn is_odd_target(control: &Control) -> bool {
 
 fn is_odd_href(control: &Control) -> bool {
     let raw = control.href_raw.trim().to_lowercase();
-    raw.is_empty() || raw.starts_with('#') || raw.starts_with("javascript:")
+    let is_fragment = raw.starts_with('#') && !raw.starts_with("#/");
+    raw.is_empty() || is_fragment || raw.starts_with("javascript:")
 }
 
 fn is_tick(control: &Control) -> bool {
@@ -105,13 +125,11 @@ fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
             || is_odd_target(control)
             || control.has_hook
             || is_lang_without_words(lang)
-            || is_risky_link(control);
+            || is_risky_link(control)
+            || (is_menu_entry(control) && is_risky_entry(&control.name));
     }
     if is_opener(control) {
-        return is_risky(&control.name);
-    }
-    if is_opener_in_link(control) {
-        return control.has_hook || is_risky(&control.name);
+        return opener_asks(control, lang);
     }
     if is_tick(control) {
         return control.has_hook || !has_submit_form(control);
