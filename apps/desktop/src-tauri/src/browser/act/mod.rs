@@ -4,6 +4,7 @@ pub(crate) mod controls;
 pub(crate) mod desk;
 pub(crate) mod facts;
 pub(crate) mod gate;
+mod held;
 pub(crate) mod live;
 pub(crate) mod never;
 pub(crate) mod reply;
@@ -14,7 +15,7 @@ pub(crate) mod wait;
 pub(crate) mod wire;
 mod words;
 
-pub(crate) use live::{after_navigation, turn_ended};
+pub(crate) use live::{after_navigation, release_lost, turn_ended};
 
 #[cfg(test)]
 mod tests;

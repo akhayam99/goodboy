@@ -1,12 +1,12 @@
 use tauri::Url;
 
-use super::desk::{DeskRefusal, Done, Opened, Planned, Resolution};
+use super::desk::{DeskRefusal, Done, Opened, Planned, Resolution, Stage};
 use super::facts::{parse, ActOutcome, Control, ControlRead, Verb};
 use super::gate::{self, early, idle, judge, EarlyInput, JudgeInput, Judged, Refusal};
 use super::never::Never;
 use super::sign_in::is_sign_in_page;
 use super::text::{shown, shown_block, MAX_LINE_CHARS};
-use super::wire::{Ask, AskField, LastAct};
+use super::wire::{Ask, AskEnd, AskField, LastAct};
 use crate::browser::guard::{self, AppOrigins};
 use crate::browser::lend::{EndReason, TabLend};
 use crate::browser::page_read::origin_of;
@@ -167,10 +167,45 @@ fn more_fields(control: &Control, verb: Verb) -> usize {
     control.form.as_ref().map_or(0, |form| form.more)
 }
 
-fn label_of(control: Option<&Control>) -> String {
-    control
-        .map(|control| shown(&control.name, MAX_LINE_CHARS))
-        .unwrap_or_default()
+fn same_text(left: &str, right: &str) -> bool {
+    let words = |text: &str| {
+        text.split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_lowercase()
+    };
+    words(left) == words(right)
+}
+
+fn labels_of(control: Option<&Control>) -> (String, Option<String>) {
+    let Some(control) = control else {
+        return (String::new(), None);
+    };
+    let name = shown(&control.name, MAX_LINE_CHARS);
+    let visible = shown(&control.visible, MAX_LINE_CHARS);
+    if visible.is_empty() || same_text(&visible, &name) {
+        return (name, None);
+    }
+    let other = (!name.is_empty()).then_some(name);
+    (visible, other)
+}
+
+fn address_of(control: Option<&Control>, verb: Verb, page_url: &str) -> Option<String> {
+    let control = control?;
+    let sends = control.is_submit || (verb == Verb::Enter && control.is_editable);
+    if !sends {
+        return None;
+    }
+    let action = Url::parse(&control.form.as_ref()?.action).ok()?;
+    let page = Url::parse(page_url).ok()?;
+    if action.path() == page.path() {
+        return None;
+    }
+    let query = action
+        .query()
+        .map(|query| format!("?{query}"))
+        .unwrap_or_default();
+    Some(shown(&format!("{}{query}", action.path()), MAX_LINE_CHARS))
 }
 
 struct Judging<'a> {
@@ -205,7 +240,7 @@ fn judged_of(
         option: request.option,
         is_passkey_busy: is_passkey_busy(env, request.tab_id),
     })?;
-    let label = label_of(read.control.as_ref());
+    let (label, also) = labels_of(read.control.as_ref());
     let planned = Planned {
         verb: request.verb,
         reference: request.reference.to_string(),
@@ -227,6 +262,8 @@ fn judged_of(
         label,
         text: shown_text,
         asked_at: env.now_ms,
+        also,
+        to: address_of(read.control.as_ref(), request.verb, &read.page.url),
         fields: read
             .control
             .as_ref()
@@ -279,6 +316,7 @@ pub(crate) fn act(
                 actor_session: &actor.session_id,
                 tab_id: request.tab_id,
                 planned: &planned,
+                ask_id: None,
             },
         )
         .map(Answer::Done)
@@ -304,6 +342,7 @@ pub(crate) struct Pressing<'a> {
     pub(crate) actor_session: &'a str,
     pub(crate) tab_id: &'a str,
     pub(crate) planned: &'a Planned,
+    pub(crate) ask_id: Option<&'a str>,
 }
 
 fn typed_note(planned: &Planned) -> Option<String> {
@@ -320,39 +359,92 @@ fn typed_note(planned: &Planned) -> Option<String> {
     }
 }
 
-pub(crate) fn press(
+fn refusal_of(error: &str) -> Refusal {
+    match error {
+        "gone" => Refusal::Gone,
+        "changed" => Refusal::Changed,
+        "moved" => Refusal::Moved,
+        "covered" => Refusal::Never(Never::Covered),
+        "not_typable" => Refusal::NotTypable,
+        "not_focused" => Refusal::FocusMoved,
+        "not_choosable" => Refusal::NotChoosable,
+        "no_option" => Refusal::NoOption,
+        _ => Refusal::PageDidNotAnswer,
+    }
+}
+
+fn run_checked(env: &Env<'_>, script: &Script<'_>) -> Result<ActOutcome, Refusal> {
+    let outcome: ActOutcome = parse(&run_script(env, script)?).ok_or(Refusal::PageDidNotAnswer)?;
+    match outcome.error.as_deref() {
+        Some(error) => Err(refusal_of(error)),
+        None if !outcome.ok => Err(Refusal::PageDidNotAnswer),
+        None => Ok(outcome),
+    }
+}
+
+fn still_ours(
     env: &Env<'_>,
     Pressing {
         actor_session,
         tab_id,
+        planned: _,
+        ask_id,
+    }: &Pressing<'_>,
+    first: &TabLend,
+) -> Result<(), Refusal> {
+    let lend = env.registry.lend_of(tab_id);
+    let live = env.page.live_url();
+    let live_origin = live_origin_of(env, live.as_ref());
+    early(EarlyInput {
+        lend: lend.as_ref(),
+        session_id: actor_session,
+        state: env.registry.state_of(tab_id),
+        live_origin: live_origin.as_deref(),
+    })?;
+    let lend = lend.ok_or(Refusal::NotLent)?;
+    if lend.generation != first.generation {
+        return Err(Refusal::NotLent);
+    }
+    match ask_id {
+        Some(id) => {
+            let is_ours = lend
+                .pending
+                .as_ref()
+                .is_some_and(|pending| pending.id == *id && pending.stage == Stage::Pressing);
+            if !is_ours {
+                return Err(Refusal::NotLent);
+            }
+            Ok(())
+        }
+        None => idle(&lend),
+    }
+}
+
+pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refusal> {
+    let Pressing {
+        actor_session,
+        tab_id,
         planned,
-    }: Pressing<'_>,
-) -> Result<Done, Refusal> {
+        ask_id: _,
+    } = pressing;
     let lend = env.registry.lend_of(tab_id).ok_or(Refusal::NotLent)?;
     if lend.session_id != actor_session {
         return Err(Refusal::NotLent);
     }
     let navigation = env.registry.navigation_of(tab_id);
-    let script = Script {
-        op: planned.verb.script_op(),
+    let script_of = |op| Script {
+        op,
         reference: &planned.reference,
         text: planned.text.as_deref().unwrap_or_default(),
         option: planned.option.as_deref().unwrap_or_default(),
         to: planned.to.as_deref().unwrap_or_default(),
         expect: &planned.bound,
     };
-    let outcome: ActOutcome = parse(&run_script(env, &script)?).ok_or(Refusal::PageDidNotAnswer)?;
-    match outcome.error.as_deref() {
-        Some("gone") => return Err(Refusal::Gone),
-        Some("changed") => return Err(Refusal::Changed),
-        Some("covered") => return Err(Refusal::Never(Never::Covered)),
-        Some("not_typable") => return Err(Refusal::NotTypable),
-        Some("not_choosable") => return Err(Refusal::NotChoosable),
-        Some("no_option") => return Err(Refusal::NoOption),
-        Some(_) => return Err(Refusal::PageDidNotAnswer),
-        None if !outcome.ok => return Err(Refusal::PageDidNotAnswer),
-        None => {}
+    if planned.verb != Verb::Scroll {
+        run_checked(env, &script_of("outline"))?;
+        still_ours(env, &pressing, &lend)?;
     }
+    let outcome = run_checked(env, &script_of(planned.verb.script_op()))?;
     log::info!(
         "{}",
         log_line(
@@ -419,26 +511,45 @@ pub(crate) fn answer(
     let Some(planned) = taken else {
         return Ok(());
     };
-    let resolution = match press_asked(env, tab_id, session_id, &planned) {
-        Ok(done) => Resolution::Done(done),
+    let (resolution, end) = match press_asked(env, tab_id, session_id, ask_id, &planned) {
+        Ok(done) => (Resolution::Done(done), None),
         Err(refusal) => {
             let generation = env
                 .registry
                 .lend_of(tab_id)
                 .map(|lend| lend.generation)
                 .unwrap_or_default();
+            let end = end_of(&refusal);
             refuse(env, tab_id, generation, refusal);
-            Resolution::Ended
+            (Resolution::Ended, end)
         }
     };
-    change(env, tab_id, |lend| lend.desk().resolve(ask_id, resolution));
+    change(env, tab_id, |lend| {
+        lend.desk().resolve(ask_id, resolution);
+        if let Some(end) = end {
+            lend.desk().note_end(end);
+        }
+    });
     Ok(())
+}
+
+fn end_of(refusal: &Refusal) -> Option<AskEnd> {
+    match refusal {
+        Refusal::NotLent | Refusal::SiteLeft => None,
+        Refusal::Moved => Some(AskEnd::PageMoved),
+        Refusal::Changed => Some(AskEnd::PageChanged),
+        Refusal::Gone => Some(AskEnd::ControlGone),
+        Refusal::Never(Never::Covered) => Some(AskEnd::Covered),
+        Refusal::PageDidNotAnswer => Some(AskEnd::PageSlow),
+        _ => Some(AskEnd::Failed),
+    }
 }
 
 fn press_asked(
     env: &Env<'_>,
     tab_id: &str,
     session_id: &str,
+    ask_id: &str,
     planned: &Planned,
 ) -> Result<Done, Refusal> {
     let lend = env.registry.lend_of(tab_id);
@@ -456,6 +567,7 @@ fn press_asked(
             actor_session: session_id,
             tab_id,
             planned,
+            ask_id: Some(ask_id),
         },
     )
 }

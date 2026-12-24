@@ -26,7 +26,10 @@ pub(crate) fn origin_of_text(text: &str) -> Option<String> {
 }
 
 fn is_field(control: &Control) -> bool {
-    matches!(control.tag.as_str(), "input" | "textarea" | "select") || control.is_editable
+    matches!(
+        control.tag.as_str(),
+        "input" | "textarea" | "select" | "label"
+    ) || control.is_editable
 }
 
 pub(crate) fn is_secret_field(control: &Control) -> bool {
@@ -42,7 +45,7 @@ pub(crate) fn is_secret_field(control: &Control) -> bool {
 }
 
 fn is_file_input(control: &Control) -> bool {
-    control.tag == "input" && control.kind == "file"
+    matches!(control.tag.as_str(), "input" | "label") && control.kind == "file"
 }
 
 fn is_passkey_control(control: &Control) -> bool {
@@ -168,6 +171,36 @@ mod tests {
                 assert_eq!(ruled(&control, verb), Some(Never::Secret), "{control:?}");
             }
         }
+    }
+
+    #[test]
+    fn never_touches_the_field_a_label_stands_for() {
+        let label = Control {
+            tag: "label".into(),
+            kind: "password".into(),
+            name: "Show".into(),
+            ..Control::default()
+        };
+        assert_eq!(ruled(&label, Verb::Click), Some(Never::Secret));
+    }
+
+    #[test]
+    fn never_touches_a_label_of_a_file_input() {
+        let label = Control {
+            tag: "label".into(),
+            kind: "file".into(),
+            name: "Attach".into(),
+            ..Control::default()
+        };
+        assert_eq!(ruled(&label, Verb::Click), Some(Never::FileInput));
+    }
+
+    #[test]
+    fn never_reads_an_api_token_field() {
+        assert_eq!(
+            ruled(&field("text", "API token"), Verb::Type),
+            Some(Never::Secret)
+        );
     }
 
     #[test]

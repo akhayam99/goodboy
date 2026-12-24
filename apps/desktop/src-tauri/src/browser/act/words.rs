@@ -19,7 +19,7 @@ const RISKY: &[&[&str]] = &[
     &["esci"],
     &["disconnetti"],
     &["disiscriviti"],
-    &["annulla", "iscrizione"],
+    &["annulla"],
     &["approva"],
     &["accetta"],
     &["conferma"],
@@ -58,7 +58,6 @@ const RISKY: &[&[&str]] = &[
     &["quitar"],
     &["cerrar", "sesion"],
     &["darse", "de", "baja"],
-    &["cancelar", "suscripcion"],
     &["aprobar"],
     &["aceptar"],
     &["confirmar"],
@@ -71,9 +70,63 @@ const RISKY: &[&[&str]] = &[
     &["remover"],
     &["sair"],
     &["desconectar"],
-    &["cancelar", "inscricao"],
     &["aprovar"],
     &["aceitar"],
+    &["cancel"],
+    &["archive"],
+    &["revoke"],
+    &["reset"],
+    &["destroy"],
+    &["decline"],
+    &["discard"],
+    &["deactivate"],
+    &["terminate"],
+    &["erase"],
+    &["wipe"],
+    &["purge"],
+    &["archivia"],
+    &["revoca"],
+    &["reimposta"],
+    &["distruggi"],
+    &["rifiuta"],
+    &["scarta"],
+    &["disattiva"],
+    &["termina"],
+    &["abbrechen"],
+    &["stornieren"],
+    &["archivieren"],
+    &["widerrufen"],
+    &["zurucksetzen"],
+    &["vernichten"],
+    &["ablehnen"],
+    &["verwerfen"],
+    &["deaktivieren"],
+    &["annuler"],
+    &["archiver"],
+    &["revoquer"],
+    &["reinitialiser"],
+    &["detruire"],
+    &["refuser"],
+    &["rejeter"],
+    &["desactiver"],
+    &["resilier"],
+    &["effacer"],
+    &["cancelar"],
+    &["archivar"],
+    &["revocar"],
+    &["restablecer"],
+    &["destruir"],
+    &["rechazar"],
+    &["descartar"],
+    &["desactivar"],
+    &["anular"],
+    &["arquivar"],
+    &["revogar"],
+    &["redefinir"],
+    &["recusar"],
+    &["rejeitar"],
+    &["desativar"],
+    &["encerrar"],
     &["publicar"],
 ];
 
@@ -115,6 +168,57 @@ const SECRET: &[&[&str]] = &[
     &["carte"],
     &["tarjeta"],
     &["cartao"],
+    &["token"],
+    &["secret"],
+    &["api", "key"],
+    &["apikey"],
+    &["iban"],
+    &["seed", "phrase"],
+    &["recovery", "code"],
+    &["backup", "code"],
+    &["private", "key"],
+    &["privatekey"],
+    &["pincode"],
+    &["pin", "code"],
+    &["pin", "number"],
+    &["segreto"],
+    &["chiave", "api"],
+    &["chiave", "privata"],
+    &["frase", "di", "recupero"],
+    &["codice", "di", "recupero"],
+    &["geheim"],
+    &["api", "schlussel"],
+    &["privater", "schlussel"],
+    &["geheimer", "schlussel"],
+    &["wiederherstellungscode"],
+    &["sicherheitscode"],
+    &["bestatigungscode"],
+    &["einmalcode"],
+    &["jeton"],
+    &["cle", "api"],
+    &["cle", "privee"],
+    &["cle", "secrete"],
+    &["phrase", "de", "recuperation"],
+    &["code", "de", "recuperation"],
+    &["code", "de", "secours"],
+    &["code", "de", "verification"],
+    &["clave", "api"],
+    &["clave", "privada"],
+    &["clave", "secreta"],
+    &["frase", "semilla"],
+    &["frase", "de", "recuperacion"],
+    &["codigo", "de", "recuperacion"],
+    &["codigo", "de", "verificacion"],
+    &["codigo", "de", "seguridad"],
+    &["segredo"],
+    &["chave", "api"],
+    &["chave", "privada"],
+    &["chave", "secreta"],
+    &["frase", "semente"],
+    &["frase", "de", "recuperacao"],
+    &["codigo", "de", "recuperacao"],
+    &["codigo", "de", "verificacao"],
+    &["codigo", "de", "seguranca"],
 ];
 
 const PASSKEY: &[&[&str]] = &[
@@ -166,6 +270,10 @@ pub(super) fn is_risky(text: &str) -> bool {
 
 pub(super) fn is_secret_text(text: &str) -> bool {
     holds(&tokens(text), SECRET)
+}
+
+pub(super) fn secret_words_json() -> String {
+    serde_json::to_string(SECRET).unwrap_or_else(|_| "[]".to_string())
 }
 
 pub(super) fn is_passkey_text(text: &str) -> bool {
@@ -242,6 +350,47 @@ mod tests {
     }
 
     #[test]
+    fn finds_a_destructive_word_in_each_of_the_six_languages() {
+        for text in [
+            "Cancel order",
+            "Archive",
+            "Revoke access",
+            "Reset password link",
+            "Destroy",
+            "Decline",
+            "Annulla",
+            "Archivia",
+            "Revoca",
+            "Reimposta",
+            "Distruggi",
+            "Rifiuta",
+            "Abbrechen",
+            "Archivieren",
+            "Widerrufen",
+            "Zurücksetzen",
+            "Ablehnen",
+            "Annuler",
+            "Archiver",
+            "Révoquer",
+            "Réinitialiser",
+            "Détruire",
+            "Refuser",
+            "Cancelar",
+            "Archivar",
+            "Revocar",
+            "Restablecer",
+            "Destruir",
+            "Rechazar",
+            "Arquivar",
+            "Revogar",
+            "Redefinir",
+            "Recusar",
+        ] {
+            assert!(is_risky(text), "{text}");
+        }
+    }
+
+    #[test]
     fn leaves_a_calm_word_alone() {
         for text in [
             "Open filters",
@@ -253,6 +402,13 @@ mod tests {
         ] {
             assert!(!is_risky(text), "{text}");
         }
+    }
+
+    #[test]
+    fn hands_the_page_script_the_same_secret_words() {
+        let words: Vec<Vec<String>> = serde_json::from_str(&secret_words_json()).expect("json");
+        assert!(words.contains(&vec!["api".to_string(), "key".to_string()]));
+        assert_eq!(words.len(), SECRET.len());
     }
 
     #[test]
@@ -277,6 +433,35 @@ mod tests {
         assert!(is_secret_text("Cardholder name"));
         assert!(is_secret_text("card_number"));
         assert!(is_secret_text("CC number"));
+        for text in [
+            "API token",
+            "Access token",
+            "Client secret",
+            "API key",
+            "apiKey",
+            "IBAN",
+            "Seed phrase",
+            "Recovery code",
+            "Private key",
+            "Chiave API",
+            "Chiave privata",
+            "Codice di recupero",
+            "Frase di recupero",
+            "Geheimnis",
+            "Wiederherstellungscode",
+            "Privater Schlüssel",
+            "Clé privée",
+            "Jeton d'accès",
+            "Code de récupération",
+            "Clave privada",
+            "Código de recuperación",
+            "Frase semilla",
+            "Chave privada",
+            "Código de recuperação",
+            "Segredo",
+        ] {
+            assert!(is_secret_text(text), "{text}");
+        }
         assert!(is_passkey_text("Sign in with a passkey"));
         assert!(is_passkey_text("Use a security key"));
         assert!(!is_passkey_text("Comment"));

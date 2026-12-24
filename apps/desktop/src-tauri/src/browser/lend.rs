@@ -143,6 +143,7 @@ pub(crate) fn announce_ends<R: Runtime>(app: &AppHandle<R>) {
             change: &change,
         });
     }
+    super::act::release_lost(app);
 }
 
 pub(crate) fn announce_lend<R: Runtime>(app: &AppHandle<R>, window_label: &str, lend: &TabLend) {

@@ -26,6 +26,8 @@ pub(crate) struct Ask {
     pub(crate) label: String,
     pub(crate) text: Option<String>,
     pub(crate) asked_at: i64,
+    pub(crate) also: Option<String>,
+    pub(crate) to: Option<String>,
     pub(crate) fields: Vec<AskField>,
     pub(crate) more_fields: usize,
 }
@@ -34,6 +36,12 @@ pub(crate) struct Ask {
 #[serde(rename_all = "camelCase")]
 pub(crate) enum AskEnd {
     TurnEnded,
+    PageMoved,
+    PageChanged,
+    ControlGone,
+    Covered,
+    PageSlow,
+    Failed,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
@@ -80,6 +88,8 @@ mod tests {
                 label: "Send invoice".into(),
                 text: None,
                 asked_at: 2_000,
+                also: Some("Submit".into()),
+                to: Some("/billing".into()),
                 fields: vec![AskField {
                     label: "Customer".into(),
                     value: "Acme".into(),
@@ -98,7 +108,7 @@ mod tests {
                 "lastAct": { "at": 1000, "kind": "type", "label": "Customer", "text": "Northwind 42" },
                 "ask": {
                     "id": "ask-1", "kind": "click", "label": "Send invoice", "text": null,
-                    "askedAt": 2000, "fields": [{ "label": "Customer", "value": "Acme" }],
+                    "askedAt": 2000, "also": "Submit", "to": "/billing", "fields": [{ "label": "Customer", "value": "Acme" }],
                     "moreFields": 11
                 },
                 "isAtSignIn": false,

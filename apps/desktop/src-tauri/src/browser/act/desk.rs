@@ -154,6 +154,17 @@ impl DeskRef<'_> {
         true
     }
 
+    pub(crate) fn navigated(&mut self) -> bool {
+        let was_asking = self.end_ask();
+        let was_at_sign_in = self.view.is_at_sign_in;
+        self.view.is_at_sign_in = false;
+        was_asking || was_at_sign_in
+    }
+
+    pub(crate) fn note_end(&mut self, end: AskEnd) {
+        self.view.ask_end = Some(end);
+    }
+
     pub(crate) fn end_for_turn(&mut self, pid: u32) -> bool {
         let is_theirs = self.pending.as_ref().is_some_and(|pending| {
             pending.stage == Stage::Waiting && pending.turn.is_some_and(|turn| turn.pid() == pid)
@@ -193,6 +204,8 @@ mod tests {
                 label: "Send invoice".into(),
                 text: None,
                 asked_at: 5,
+                also: None,
+                to: None,
                 fields: vec![],
                 more_fields: 0,
             },

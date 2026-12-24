@@ -24,6 +24,8 @@ pub(crate) enum Refusal {
     NotTypable,
     NotChoosable,
     Changed,
+    Moved,
+    FocusMoved,
     PageDidNotAnswer,
 }
 
@@ -136,6 +138,7 @@ pub(crate) fn judge(
             control,
             verb,
             origin,
+            lang: &page.lang,
         }),
         text: typed,
     })
@@ -194,9 +197,13 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
         Refusal::Changed => {
             "the page changed before the act, so nothing was done. Run controls again."
         }
-        Refusal::PageDidNotAnswer => {
-            "the page did not answer. Run controls again before you try again."
+        Refusal::Moved => {
+            "the page moved on before the act, so nothing was done. Run controls again."
         }
+        Refusal::FocusMoved => {
+            "the page took the focus away, so nothing was typed. Run controls again."
+        }
+        Refusal::PageDidNotAnswer => "The page was slow, look again before you repeat it.",
         Refusal::NotLent | Refusal::SiteLeft | Refusal::Asleep | Refusal::Busy => "refused.",
     }
 }
@@ -313,6 +320,8 @@ mod tests {
                     label: "Send".into(),
                     text: None,
                     asked_at: 1,
+                    also: None,
+                    to: None,
                     fields: vec![],
                     more_fields: 0,
                 },
@@ -344,6 +353,7 @@ mod tests {
             url: url.into(),
             title: "Orders".into(),
             has_password,
+            ..PageFacts::default()
         }
     }
 

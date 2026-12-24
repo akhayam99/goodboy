@@ -8,6 +8,7 @@ pub(crate) struct AskParams<'a> {
     pub(crate) control: &'a Control,
     pub(crate) verb: Verb,
     pub(crate) origin: &'a str,
+    pub(crate) lang: &'a str,
 }
 
 fn has_name(control: &Control) -> bool {
@@ -27,16 +28,34 @@ fn is_link(control: &Control) -> bool {
 }
 
 fn is_opener(control: &Control) -> bool {
-    control.role == "tab" || control.tag == "summary" || control.has_popup
+    control.tag != "label"
+        && (control.role == "tab" || control.tag == "summary" || control.has_popup)
+}
+
+const LANGS_WITH_WORDS: [&str; 6] = ["en", "it", "de", "fr", "es", "pt"];
+
+fn is_lang_without_words(lang: &str) -> bool {
+    let primary = lang
+        .split(['-', '_'])
+        .next()
+        .unwrap_or_default()
+        .trim()
+        .to_lowercase();
+    !primary.is_empty() && !LANGS_WITH_WORDS.contains(&primary.as_str())
+}
+
+fn is_odd_target(control: &Control) -> bool {
+    !matches!(control.target.as_str(), "" | "_self" | "_blank" | "blank")
+}
+
+fn is_odd_href(control: &Control) -> bool {
+    let raw = control.href_raw.trim().to_lowercase();
+    raw.is_empty() || raw.starts_with('#') || raw.starts_with("javascript:")
 }
 
 fn is_tick(control: &Control) -> bool {
     matches!(control.kind.as_str(), "checkbox" | "radio")
         || matches!(control.role.as_str(), "checkbox" | "switch" | "radio")
-}
-
-fn is_bare(control: &Control) -> bool {
-    matches!(control.href_raw.trim(), "" | "#")
 }
 
 fn target_of(href: &str) -> String {
@@ -58,17 +77,24 @@ fn is_risky_link(control: &Control) -> bool {
 
 fn is_gentle_get(control: &Control, origin: &str) -> bool {
     control.form.as_ref().is_some_and(|form| {
-        form.method == "get" && origin_of_text(&form.action).as_deref() == Some(origin)
+        form.method == "get"
+            && origin_of_text(&form.action).as_deref() == Some(origin)
+            && !is_risky(&target_of(&form.action))
     })
 }
 
-fn click_asks(control: &Control, origin: &str) -> bool {
+fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
     if !has_name(control) || control.is_submit {
         return true;
     }
     if is_link(control) {
         let is_same = origin_of_text(&control.href).as_deref() == Some(origin);
-        return !is_same || is_bare(control) || is_risky_link(control);
+        return !is_same
+            || is_odd_href(control)
+            || is_odd_target(control)
+            || control.has_hook
+            || is_lang_without_words(lang)
+            || is_risky_link(control);
     }
     if is_opener(control) {
         return is_risky(&control.name);
@@ -93,12 +119,12 @@ fn choose_asks(control: &Control) -> bool {
     !has_name(control) || !has_submit_form(control)
 }
 
-fn enter_asks(control: &Control, origin: &str) -> bool {
+fn enter_asks(control: &Control, origin: &str, lang: &str) -> bool {
     if !has_name(control) {
         return true;
     }
     if !control.is_editable {
-        return click_asks(control, origin);
+        return click_asks(control, origin, lang);
     }
     match (&control.form, is_search(control)) {
         (None, is_search) => !is_search,
@@ -111,14 +137,15 @@ pub(crate) fn needs_ask(
         control,
         verb,
         origin,
+        lang,
     }: AskParams<'_>,
 ) -> bool {
     match verb {
         Verb::Scroll => false,
-        Verb::Click => click_asks(control, origin),
+        Verb::Click => click_asks(control, origin, lang),
         Verb::Type => type_asks(control),
         Verb::Choose => choose_asks(control),
-        Verb::Enter => enter_asks(control, origin),
+        Verb::Enter => enter_asks(control, origin, lang),
     }
 }
 
@@ -168,10 +195,15 @@ mod tests {
     }
 
     fn asks(control: &Control, verb: Verb) -> bool {
+        asks_in(control, verb, "en")
+    }
+
+    fn asks_in(control: &Control, verb: Verb, lang: &str) -> bool {
         needs_ask(AskParams {
             control,
             verb,
             origin: ORIGIN,
+            lang,
         })
     }
 
@@ -455,6 +487,80 @@ mod tests {
         }
         assert!(asks(&submit, Verb::Click));
         assert!(asks(&submit, Verb::Enter));
+    }
+
+    #[test]
+    fn a_label_is_never_an_opener() {
+        let label = Control {
+            tag: "label".into(),
+            has_popup: true,
+            ..button("Show more")
+        };
+        assert!(asks(&label, Verb::Click));
+    }
+
+    #[test]
+    fn a_label_of_a_submit_control_asks() {
+        let label = Control {
+            tag: "label".into(),
+            is_submit: true,
+            form: form("post", "https://acme.test/x", true),
+            ..button("Show more")
+        };
+        assert!(asks(&label, Verb::Click));
+    }
+
+    #[test]
+    fn enter_in_a_get_form_whose_action_is_risky_asks() {
+        for action in [
+            "https://acme.test/logout",
+            "https://acme.test/orders/42/delete",
+            "https://acme.test/orders?do=remove",
+        ] {
+            let mut query = input("text", "Customer");
+            query.form = form("get", action, true);
+            assert!(asks(&query, Verb::Enter), "{action}");
+        }
+    }
+
+    #[test]
+    fn a_link_with_a_hook_asks() {
+        let hooked = Control {
+            has_hook: true,
+            ..link("Orders", "https://acme.test/orders")
+        };
+        assert!(asks(&hooked, Verb::Click));
+        assert!(asks(&hooked, Verb::Enter));
+    }
+
+    #[test]
+    fn a_link_with_a_named_target_asks_but_self_does_not() {
+        let mut named = link("Orders", "https://acme.test/orders");
+        named.target = "panel".into();
+        let mut own = link("Orders", "https://acme.test/orders");
+        own.target = "_self".into();
+        assert!(asks(&named, Verb::Click));
+        assert!(!asks(&own, Verb::Click));
+    }
+
+    #[test]
+    fn a_link_that_is_only_a_fragment_or_a_script_asks() {
+        for raw in ["#", "", "#orders", "javascript:go()", " JavaScript:go()"] {
+            let mut odd = link("Orders", "https://acme.test/orders");
+            odd.href_raw = raw.into();
+            assert!(asks(&odd, Verb::Click), "{raw}");
+        }
+    }
+
+    #[test]
+    fn every_link_asks_on_a_page_in_a_language_we_have_no_words_for() {
+        let plain = link("Orders", "https://acme.test/orders");
+        for lang in ["nl", "ja", "pl-PL"] {
+            assert!(asks_in(&plain, Verb::Click, lang), "{lang}");
+        }
+        for lang in ["", "en", "it-IT", "de", "fr-CA", "es_MX", "pt-BR"] {
+            assert!(!asks_in(&plain, Verb::Click, lang), "{lang}");
+        }
     }
 
     #[test]

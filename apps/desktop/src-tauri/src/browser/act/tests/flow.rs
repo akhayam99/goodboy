@@ -16,9 +16,10 @@ fn a_same_origin_link_is_clicked_at_once_with_the_facts_it_was_read_with() {
     assert!(matches!(answer, Answer::Done(_)));
     let calls = rig.page.calls.borrow();
     assert_eq!(calls[0].0, "facts");
-    assert_eq!(calls[1].0, "click");
+    assert_eq!(calls[1].0, "outline");
+    assert_eq!(calls[2].0, "click");
     assert_eq!(
-        calls[1].1,
+        calls[2].1,
         rig.page
             .control
             .borrow()
@@ -72,13 +73,14 @@ fn a_yes_presses_what_was_asked_and_the_waiter_hears_done_once() {
     })
     .expect("answers");
 
-    assert_eq!(rig.page.ops(), vec!["facts", "click"]);
+    assert_eq!(rig.page.ops(), vec!["facts", "outline", "click"]);
     let polled = poll_once(Poll {
         registry: &rig.registry,
         tab_id: "t1",
         session_id: "s1",
         ask_id: "ask-1",
         turn: None,
+        outbox: &rig.events,
     });
     assert!(matches!(polled, Polled::Settled(ref value) if value["state"] == "done"));
     assert_eq!(rig.lend().expect("lent").act.ask, None);
@@ -113,6 +115,7 @@ fn a_no_presses_nothing_and_the_waiter_hears_refused() {
         session_id: "s1",
         ask_id: "ask-1",
         turn: None,
+        outbox: &rig.events,
     });
     assert_eq!(polled, Polled::Settled(json!({ "state": "refused" })));
 }
@@ -136,7 +139,7 @@ fn a_yes_after_the_page_changed_presses_nothing_and_ends_the_ask() {
     })
     .expect("answers");
 
-    assert_eq!(rig.page.ops(), vec!["facts", "click"]);
+    assert_eq!(rig.page.ops(), vec!["facts", "outline"]);
     assert_eq!(rig.lend().expect("lent").act.last_act, None);
     let polled = poll_once(Poll {
         registry: &rig.registry,
@@ -144,6 +147,7 @@ fn a_yes_after_the_page_changed_presses_nothing_and_ends_the_ask() {
         session_id: "s1",
         ask_id: "ask-1",
         turn: None,
+        outbox: &rig.events,
     });
     assert_eq!(polled, Polled::Settled(json!({ "state": "ended" })));
 }

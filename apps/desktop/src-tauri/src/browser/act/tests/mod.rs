@@ -53,6 +53,7 @@ pub(super) struct Fake {
     pub(super) live_after_act: RefCell<Option<String>>,
     pub(super) calls: RefCell<Vec<(String, String)>>,
     pub(super) answers_ok: bool,
+    pub(super) fails: RefCell<Vec<(String, String)>>,
 }
 
 impl Fake {
@@ -65,6 +66,7 @@ impl Fake {
             live_after_act: RefCell::new(None),
             calls: RefCell::new(Vec::new()),
             answers_ok: true,
+            fails: RefCell::new(Vec::new()),
         }
     }
 
@@ -77,7 +79,9 @@ impl Fake {
     }
 
     pub(super) fn pressed(&self) -> bool {
-        self.ops().iter().any(|op| op != "facts")
+        self.ops()
+            .iter()
+            .any(|op| !matches!(op.as_str(), "facts" | "outline" | "hold" | "release"))
     }
 
     pub(super) fn page_json(&self) -> Value {
@@ -95,6 +99,12 @@ impl Page for Fake {
         }
         let control = self.control.borrow().clone();
         let bound = control.as_ref().map(Value::to_string).unwrap_or_default();
+        if let Some((_, error)) = self.fails.borrow().iter().find(|(op, _)| op == script.op) {
+            return Ok(json!({ "error": error }).to_string());
+        }
+        if matches!(script.op, "hold" | "release") {
+            return Ok(json!({ "ok": true }).to_string());
+        }
         if script.op == "facts" {
             return Ok(
                 json!({ "page": self.page_json(), "control": control, "bound": bound }).to_string(),
@@ -188,6 +198,10 @@ impl Rig {
     }
 
     pub(super) fn run<T>(&self, run: impl FnOnce(&Env<'_>) -> T) -> T {
+        self.run_on(&self.page, run)
+    }
+
+    pub(super) fn run_on<T>(&self, page: &dyn Page, run: impl FnOnce(&Env<'_>) -> T) -> T {
         let origins = AppOrigins::with_dev_origin(None);
         let counter = std::cell::Cell::new(0);
         let ask_id = || {
@@ -197,7 +211,7 @@ impl Rig {
         run(&Env {
             registry: &self.registry,
             origins: &origins,
-            page: &self.page,
+            page,
             outbox: &self.events,
             now_ms: 1_000,
             ask_id: &ask_id,
@@ -230,6 +244,25 @@ impl Rig {
     }
 }
 
+pub(super) struct Rival<'a> {
+    pub(super) fake: &'a Fake,
+    pub(super) registry: &'a BrowserRegistry,
+    pub(super) during_outline: &'a dyn Fn(&BrowserRegistry),
+}
+
+impl Page for Rival<'_> {
+    fn run(&self, script: &Script<'_>) -> Result<String, MessageError> {
+        if script.op == "outline" {
+            (self.during_outline)(self.registry);
+        }
+        self.fake.run(script)
+    }
+
+    fn live_url(&self) -> Option<Url> {
+        self.fake.live_url()
+    }
+}
+
 pub(super) fn code_of(
     result: Result<Answer, crate::query_bridge::protocol::BridgeError>,
 ) -> Option<String> {
@@ -237,4 +270,5 @@ pub(super) fn code_of(
 }
 
 mod flow;
+mod press;
 mod refusals;

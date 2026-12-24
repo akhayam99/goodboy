@@ -176,24 +176,50 @@ A new lend is read only. `browser_tab_let_act` (macOS only, `act-unsupported`
 elsewhere) sets the act right on the lend, and only Take back ends it.
 `browser_act_answer` gives the person's yes or no to an ask (`ask-gone` for an
 old one). The wire carries `canAct`, `isActSupported`, `lastAct`, `ask`,
-`isAtSignIn` and `askEnd` on the lend and on `browser://tab-lend`.
+`isAtSignIn` and `askEnd` on the lend and on `browser://tab-lend`. An ask
+also carries `also`, `to` and `moreFields`. A navigation clears `isAtSignIn`.
 
 The Scout of an Auto tree acts through `browser click`, `type`, `choose`,
 `enter` and `scroll`, and reads `controls`. Rust runs `act.js` in the content
 world `goodboyAct` (`platform/web_act.rs`), reads the facts of the control,
-decides in `browser/act/` (`never.rs`, `rule.rs`, `sign_in.rs`, `gate.rs`),
-and the script re-reads the same facts in the call that acts, outlines the
-control for 600 ms and presses nothing if they changed. An ask is kept on the
-lend (`desk.rs`), one per tab. `wait` polls the lend without holding a lock
-and ends on the answer, the end of the turn (`TurnProcess` drop) or the end
-of the lend.
+decides in `browser/act/` (`never.rs`, `rule.rs`, `sign_in.rs`, `gate.rs`).
+An act is two calls. The `outline` op re-reads the same facts and the address
+(`location.href` is part of the bound facts), shows the outline for 600 ms and
+presses nothing. Rust then checks again that the lend, the act right, the
+generation, the owner and the ask are the same, and only then runs the act op
+with no sleep. Take back during the outline presses nothing. The script gets a
+deadline made in Rust from the same 3 s limit as the call and answers `late`
+right before the act when it is past, so a timeout never leaves a press
+queued. After a timeout Rust says to look again before repeating, never to
+try again. A yes that fails ends the ask with the reason on the line
+(`askEnd`: `pageMoved`, `pageChanged`, `controlGone`, `covered`, `pageSlow`,
+`failed`). A ref carries the id of its document and a ref of another document
+is `gone`. Type refuses unless the active element, through shadow roots, is the
+field. An ask is kept on the lend (`desk.rs`), one per tab. While it waits,
+`browser/act/held.rs` keeps the control outlined in the page (`hold`) and removes it
+(`release`) when the ask ends. `wait` polls the lend without holding a lock and
+ends on the answer, the end of the turn (`TurnProcess` drop) or the end of the
+lend; `poll_once` announces the lend whenever it changed it.
 
 A control's name is the visible text of its label or `aria-labelledby`
-without the text of any control nested in it. A secret field matches whole
-words only (`Card title` is not one, `Card number` is). An ask lists the
-fields of the form, a secret one as `hidden`, and `moreFields` counts what
-the cut at 60 left out. A link asks when its path, query or fragment carries
-a risky word.
+without the text of any control nested in it. When the accessible name
+differs from the visible text, the ask shows the visible text and `also` holds
+the other name. A label is judged by the control it stands for (submit, tick,
+secret, file and never facts come from that control) and is never an opener.
+A secret field matches the words of `words.rs` (token, secret, api key, iban,
+seed phrase, recovery code, private key and the card and password words, in the
+six languages); `act.js` gets the same table from Rust, so there is one list.
+An ask lists the fields of the form, a secret one as `hidden`, and
+`moreFields` counts what the cut at 60 left out. For a submit control the
+target and the method are its `formaction` and `formmethod`, and for Enter the
+form's default button; the never rule and the ask use them, and the ask names
+the address (`to`) when it is not the page's own path. A link asks when its
+path, query or fragment carries a risky word, when it has `data-method`,
+`data-turbo-method`, `data-confirm`, an `hx-` method attribute, `ping`, an
+inline `onclick` or a named target other than `_self` or `_blank`, or when its
+`href` is empty, only a fragment or `javascript:`. On a page whose language is
+set and is not one of the six we have words for, every link asks. Enter in a
+same origin GET form asks when the form's action carries a risky word.
 
 ## The click rule
 
@@ -270,7 +296,7 @@ open resolves. Retry is the click; there is no undo, close the tab.
   (the webview wiring and the log line), `browser/console_text.rs` (the cut)
   and `query_bridge/browser.rs` (the caller and role gates). The act half:
   `browser/act/` (`act.js`, `rule.rs`, `never.rs`, `sign_in.rs`, `gate.rs`,
-  `desk.rs`, `acts.rs`, `wait.rs`), `platform/web_act.rs` and
+  `desk.rs`, `browser/act/held.rs`, `acts.rs`, `wait.rs`), `platform/web_act.rs` and
   `query_bridge/browser_act.rs`; tests `browser::act`. Tests:
   `browser::tests::lend_tests`, `browser::lend_read::tests`,
   `browser::page_read::tests`, `browser::console_text::tests`,

@@ -69,7 +69,19 @@ fn primary_verb(control: &Control) -> Verb {
     }
 }
 
-pub(crate) fn row_of(control: &Control, origin: &str) -> ControlRow {
+pub(crate) struct RowParams<'a> {
+    pub(crate) control: &'a Control,
+    pub(crate) origin: &'a str,
+    pub(crate) lang: &'a str,
+}
+
+pub(crate) fn row_of(
+    RowParams {
+        control,
+        origin,
+        lang,
+    }: RowParams<'_>,
+) -> ControlRow {
     let verb = primary_verb(control);
     let is_blocked = never(NeverParams {
         control,
@@ -99,6 +111,7 @@ pub(crate) fn row_of(control: &Control, origin: &str) -> ControlRow {
             control,
             verb,
             origin,
+            lang,
         }),
     }
 }
@@ -162,7 +175,13 @@ pub(crate) fn controls(
     let controls: Vec<ControlRow> = list
         .controls
         .iter()
-        .map(|control| row_of(control, &lend.origin))
+        .map(|control| {
+            row_of(RowParams {
+                control,
+                origin: &lend.origin,
+                lang: &list.page.lang,
+            })
+        })
         .collect();
     Ok(ControlsAnswer {
         note: CONTROLS_NOTE,
@@ -234,7 +253,11 @@ mod tests {
         code.is_editable = true;
 
         for found in [&secret, &card, &code] {
-            let row = row_of(found, ORIGIN);
+            let row = row_of(RowParams {
+                control: found,
+                origin: ORIGIN,
+                lang: "",
+            });
             assert_eq!(row.value, None, "{found:?}");
             assert!(row.is_disabled);
         }
@@ -246,7 +269,11 @@ mod tests {
         found.is_editable = true;
         found.value = "token: abcdefghijklmnop1234567890".into();
 
-        let row = row_of(&found, ORIGIN);
+        let row = row_of(RowParams {
+            control: &found,
+            origin: ORIGIN,
+            lang: "",
+        });
 
         assert_eq!(row.name.chars().count(), 200);
         assert!(!row.value.expect("a value").contains("abcdefghijklmnop"));
@@ -259,8 +286,22 @@ mod tests {
         link.href_raw = "/orders".into();
         let send = control("button", "", "", "Send invoice");
 
-        assert!(!row_of(&link, ORIGIN).asks);
-        assert!(row_of(&send, ORIGIN).asks);
+        assert!(
+            !row_of(RowParams {
+                control: &link,
+                origin: ORIGIN,
+                lang: ""
+            })
+            .asks
+        );
+        assert!(
+            row_of(RowParams {
+                control: &send,
+                origin: ORIGIN,
+                lang: ""
+            })
+            .asks
+        );
     }
 
     #[test]
@@ -271,8 +312,22 @@ mod tests {
         let mut file = control("input", "file", "", "Attachment");
         file.is_editable = false;
 
-        assert!(row_of(&away, ORIGIN).is_disabled);
-        assert!(row_of(&file, ORIGIN).is_disabled);
+        assert!(
+            row_of(RowParams {
+                control: &away,
+                origin: ORIGIN,
+                lang: ""
+            })
+            .is_disabled
+        );
+        assert!(
+            row_of(RowParams {
+                control: &file,
+                origin: ORIGIN,
+                lang: ""
+            })
+            .is_disabled
+        );
     }
 
     #[test]
@@ -280,12 +335,25 @@ mod tests {
         let mut status = control("select", "", "", "Status");
         status.options = (0..50).map(|n| format!("Option {n}")).collect();
 
-        assert_eq!(row_of(&status, ORIGIN).options.len(), 30);
+        assert_eq!(
+            row_of(RowParams {
+                control: &status,
+                origin: ORIGIN,
+                lang: ""
+            })
+            .options
+            .len(),
+            30
+        );
     }
 
     #[test]
     fn serializes_the_wire_names_the_contract_gives() {
-        let row = row_of(&control("button", "", "", "Save"), ORIGIN);
+        let row = row_of(RowParams {
+            control: &control("button", "", "", "Save"),
+            origin: ORIGIN,
+            lang: "",
+        });
         let value = serde_json::to_value(&row).expect("encodes");
         let mut keys: Vec<&str> = value
             .as_object()

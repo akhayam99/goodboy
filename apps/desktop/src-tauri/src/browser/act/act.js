@@ -1,4 +1,10 @@
-const G = (globalThis.__goodboyAct ??= { n: 0, byRef: new Map(), refOf: new WeakMap() });
+const G = (globalThis.__goodboyAct ??= {
+  id: Math.random().toString(36).slice(2, 8),
+  n: 0,
+  byRef: new Map(),
+  refOf: new WeakMap(),
+  held: null,
+});
 const json = JSON.stringify.bind(JSON);
 const clean = (v, n = 200) =>
   String(v ?? '')
@@ -6,23 +12,22 @@ const clean = (v, n = 200) =>
     .trim()
     .slice(0, n);
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-const SECRET = new RegExp(
-  [
-    'pass(word|wd|code)',
-    '\\b(pin|otp|2fa|cvc|cvv|csc)\\b',
-    '\\bone time\\b',
-    '\\b(security|verification) code\\b',
-    '\\bcard ?(number|num|no|holder|expiry|expiration|exp|cc)\\b',
-    '\\b(credit|debit|cc) ?card\\b',
-    '\\bcc ?(number|num|exp|expiry|csc|cvc|cvv|name)\\b',
-  ].join('|'),
-);
-const wordsOf = (text) =>
+const SECRET_WORDS = JSON.parse(secrets || '[]');
+const tokensOf = (text) =>
   String(text ?? '')
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .replace(/[^A-Za-z0-9]+/g, ' ')
-    .trim()
-    .toLowerCase();
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/ß/g, 'ss')
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+const isSecretText = (text) => {
+  const tokens = tokensOf(text);
+  return SECRET_WORDS.some((phrase) =>
+    tokens.some((_, at) => phrase.every((word, i) => tokens[at + i]?.startsWith(word))),
+  );
+};
 const MAX_FIELDS = 60;
 const CUSTOM_FIELDS =
   '[contenteditable=""],[contenteditable=true],[role=textbox],[role=combobox],[role=searchbox],[role=checkbox],[role=switch],[role=radio]';
@@ -45,6 +50,15 @@ const TEXT_TYPES = [
   'month',
   'week',
 ];
+const HOOK_ATTRIBUTES = [
+  'data-method',
+  'data-turbo-method',
+  'data-confirm',
+  'data-turbo-confirm',
+  'ping',
+  'onclick',
+];
+const HX_METHOD = /^(data-)?hx-(get|post|put|patch|delete)$/;
 const SKIPPED_FIELDS = ['hidden', 'submit', 'button', 'reset', 'image', 'file'];
 
 const rootsOf = (root) => {
@@ -119,7 +133,7 @@ const isSecret = (e) => {
   return (
     type === 'password' ||
     /(^|\s)(cc-|one-time-code|current-password|new-password)/.test(complete) ||
-    SECRET.test(wordsOf(`${e.getAttribute('name') ?? ''} ${e.id ?? ''} ${nameOf(e)}`))
+    isSecretText(`${e.getAttribute('name') ?? ''} ${e.id ?? ''} ${nameOf(e)}`)
   );
 };
 
@@ -164,17 +178,34 @@ const fieldsOf = (form) => {
   };
 };
 
+const addressOf = (form) =>
+  typeof form.action === 'string'
+    ? form.action
+    : new URL(form.getAttribute('action') ?? '', document.baseURI).href;
+
 const formOf = (e) => {
   const form = e.form ?? e.closest?.('form') ?? null;
   if (!form) return null;
   const { fields, more } = fieldsOf(form);
+  const sender = isSubmitControl(e) ? e : ([...form.elements].find(isSubmitControl) ?? form);
   return {
-    method: (form.getAttribute('method') ?? 'get').toLowerCase(),
-    action: String(form.action ?? ''),
+    method: (sender.hasAttribute('formmethod')
+      ? sender.getAttribute('formmethod')
+      : (form.getAttribute('method') ?? 'get')
+    ).toLowerCase(),
+    action: sender.hasAttribute('formaction') ? String(sender.formAction) : addressOf(form),
     hasSubmit: [...form.elements].some(isSubmitControl),
     fields,
     more,
   };
+};
+
+const subjectOf = (e) => (e.tagName === 'LABEL' && e.control) || e;
+
+const visibleOf = (e) => {
+  if (e.tagName === 'INPUT' && ['submit', 'button', 'reset'].includes(e.type))
+    return clean(e.value);
+  return e.matches('input,textarea,select') ? '' : clean(e.innerText);
 };
 
 const isEditable = (e) => {
@@ -206,20 +237,22 @@ const hitOf = (e) => {
 };
 
 const factsOf = (e, isCoverRead = true) => {
+  const s = subjectOf(e);
   const tag = e.tagName.toLowerCase();
-  const type = (e.getAttribute('type') ?? '').toLowerCase();
+  const type = (s.getAttribute('type') ?? '').toLowerCase();
   const role = (e.getAttribute('role') ?? '').toLowerCase();
   const isTick = type === 'checkbox' || type === 'radio';
-  const aria = ['aria-checked', 'aria-pressed', 'aria-selected'].map((a) => e.getAttribute(a));
+  const aria = ['aria-checked', 'aria-pressed', 'aria-selected'].map((a) => s.getAttribute(a));
   return {
     tag,
     role,
     type,
     name: nameOf(e),
+    visible: visibleOf(e),
     value: valueOf(e),
     options: tag === 'select' ? [...e.options].slice(0, 30).map((o) => clean(o.text)) : [],
-    isOn: isTick ? !!e.checked : aria.includes('true'),
-    isDisabled: !!e.disabled || e.getAttribute('aria-disabled') === 'true',
+    isOn: isTick ? !!s.checked : aria.includes('true'),
+    isDisabled: !!s.disabled || s.getAttribute('aria-disabled') === 'true',
     isCovered: isCoverRead ? !hitOf(e).isClear : false,
     isEditable: isEditable(e),
     isMultiline: tag === 'textarea' || (e.isContentEditable && tag !== 'input'),
@@ -227,17 +260,22 @@ const factsOf = (e, isCoverRead = true) => {
     hrefRaw: clean(e.getAttribute('href') ?? ''),
     target: (e.getAttribute('target') ?? '').toLowerCase(),
     hasDownload: e.hasAttribute('download'),
-    hasPopup: e.hasAttribute('aria-expanded') || e.hasAttribute('aria-haspopup'),
-    autocomplete: (e.getAttribute('autocomplete') ?? '').toLowerCase(),
-    fieldName: clean(e.getAttribute('name') ?? ''),
-    isSubmit: !!(e.form ?? e.closest?.('form')) && isSubmitControl(e),
-    form: formOf(e),
+    hasPopup:
+      tag !== 'label' && (e.hasAttribute('aria-expanded') || e.hasAttribute('aria-haspopup')),
+    hasHook:
+      HOOK_ATTRIBUTES.some((a) => e.hasAttribute(a)) ||
+      [...e.attributes].some((a) => HX_METHOD.test(a.name)),
+    autocomplete: (s.getAttribute('autocomplete') ?? '').toLowerCase(),
+    fieldName: clean(s.getAttribute('name') ?? ''),
+    isSubmit: !!(s.form ?? s.closest?.('form')) && isSubmitControl(s),
+    form: formOf(s),
   };
 };
 
 const pageOf = () => ({
   url: location.href,
   title: clean(document.title),
+  lang: clean(document.documentElement.lang).toLowerCase(),
   hasPassword: rootsOf(document).some((r) =>
     [...r.querySelectorAll('input[type=password]')].some(isSeen),
   ),
@@ -246,7 +284,7 @@ const pageOf = () => ({
 const refFor = (e) => {
   let ref = G.refOf.get(e);
   if (!ref) {
-    ref = `e${++G.n}`;
+    ref = `${G.id}-e${++G.n}`;
     G.refOf.set(e, ref);
     G.byRef.set(ref, new WeakRef(e));
   }
@@ -258,18 +296,44 @@ const elementOf = (ref) => {
   return e?.isConnected ? e : null;
 };
 
-const outline = async (e) => {
-  const r = e.getBoundingClientRect();
+const drawOutline = (e) => {
   const host = document.createElement('div');
-  host.style.cssText = `all:initial;position:fixed;pointer-events:none;z-index:2147483647;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-  const shadow = host.attachShadow({ mode: 'closed' });
   const box = document.createElement('div');
   box.style.cssText =
     'position:absolute;inset:-2px;outline:2px solid #1a73e8;border-radius:4px;box-sizing:border-box';
-  shadow.append(box);
+  host.attachShadow({ mode: 'closed' }).append(box);
+  const place = () => {
+    const r = e.getBoundingClientRect();
+    host.style.cssText = `all:initial;position:fixed;pointer-events:none;z-index:2147483647;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+  };
+  place();
   document.documentElement.append(host);
+  return { host, place };
+};
+
+const outline = async (e) => {
+  const { host } = drawOutline(e);
   await sleep(600);
   host.remove();
+};
+
+const release = () => {
+  G.held?.stop();
+  G.held = null;
+};
+
+const hold = (e) => {
+  release();
+  const { host, place } = drawOutline(e);
+  addEventListener('scroll', place, true);
+  addEventListener('resize', place);
+  G.held = {
+    stop: () => {
+      removeEventListener('scroll', place, true);
+      removeEventListener('resize', place);
+      host.remove();
+    },
+  };
 };
 
 const click = (e) => {
@@ -302,9 +366,16 @@ const click = (e) => {
   return { ok: true };
 };
 
+const activeOf = () => {
+  let active = document.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active;
+};
+
 const type = (e, text) => {
   if (!isEditable(e)) return { error: 'not_typable' };
   e.focus({ preventScroll: true });
+  if (activeOf() !== e) return { error: 'not_focused' };
   if (e.isContentEditable) getSelection().selectAllChildren(e);
   else e.select?.();
   const didType = document.execCommand('insertText', false, text);
@@ -368,13 +439,25 @@ if (op === 'controls') {
 
 if (op === 'page') return json({ page: pageOf() });
 
+const boundOf = (ref, e) => json({ href: location.href, control: { ref, ...factsOf(e) } });
+const isLate = () => Number(deadline) > 0 && Date.now() > Number(deadline);
+
 if (op === 'facts') {
   const e = elementOf(ref);
-  const control = e ? { ref, ...factsOf(e) } : null;
-  return json({ page: pageOf(), control, bound: control ? json(control) : '' });
+  return json({
+    page: pageOf(),
+    control: e ? { ref, ...factsOf(e) } : null,
+    bound: e ? boundOf(ref, e) : '',
+  });
+}
+
+if (op === 'release') {
+  release();
+  return json({ ok: true });
 }
 
 if (op === 'scroll' && !ref) {
+  if (isLate()) return json({ error: 'late' });
   const before = pageOf();
   scroll(null, to);
   await sleep(80);
@@ -383,14 +466,33 @@ if (op === 'scroll' && !ref) {
 
 const target = elementOf(ref);
 if (!target) return json({ error: 'gone' });
-const same = () => json({ ref, ...factsOf(target) }) === expect;
+
+const verdict = () => {
+  if (boundOf(ref, target) === expect) return '';
+  try {
+    return JSON.parse(expect).href === location.href ? 'changed' : 'moved';
+  } catch {
+    return 'changed';
+  }
+};
+
+if (op === 'hold') {
+  hold(target);
+  return json({ ok: true });
+}
+
 if (op !== 'scroll') {
-  if (!same()) return json({ error: 'changed' });
-  if (factsOf(target).isCovered) return json({ error: 'covered' });
-  await outline(target);
-  if (!same()) return json({ error: 'changed' });
+  const failed = verdict();
+  if (failed) return json({ error: failed });
   if (factsOf(target).isCovered) return json({ error: 'covered' });
 }
+
+if (op === 'outline') {
+  await outline(target);
+  return json({ ok: true });
+}
+
+if (isLate()) return json({ error: 'late' });
 const before = pageOf();
 const doers = {
   click: () => click(target),
@@ -401,5 +503,6 @@ const doers = {
 };
 const run = doers[op]?.();
 if (!run) return json({ error: 'op' });
+if (run.error) return json(run);
 await sleep(120);
 return json({ ...run, before, after: pageOf() });

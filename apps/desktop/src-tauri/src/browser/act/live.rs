@@ -1,4 +1,5 @@
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{LazyLock, Mutex};
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Runtime, Url, Webview};
@@ -6,8 +7,10 @@ use tauri::{AppHandle, Manager, Runtime, Url, Webview};
 use super::acts::{self, Actor, Answer, Answering, Env, Outbox, Page, Request, Script};
 use super::controls::{self, Listing};
 use super::desk::DeskRefusal;
+use super::held::{Held, Paint};
 use super::reply;
 use super::wait::{self, Poll};
+use super::words::secret_words_json;
 use crate::browser::guard::{self, AppOrigins};
 use crate::browser::lend::{announce_ends, announce_lend, TabLend};
 use crate::browser::reason::{self, ASK_GONE, PAGE_TEXT_UNAVAILABLE};
@@ -34,6 +37,8 @@ impl<R: Runtime> Page for LivePage<R> {
         let Some(webview) = &self.webview else {
             return Err(reason::failed(PAGE_TEXT_UNAVAILABLE));
         };
+        let deadline = web_act::deadline_after(now_ms()).to_string();
+        let secrets = secret_words_json();
         web_act::run_act(
             webview,
             web_act::ActCall {
@@ -45,6 +50,8 @@ impl<R: Runtime> Page for LivePage<R> {
                     ("option", script.option),
                     ("to", script.to),
                     ("expect", script.expect),
+                    ("deadline", &deadline),
+                    ("secrets", &secrets),
                 ],
             },
             PAGE_TEXT_UNAVAILABLE,
@@ -56,6 +63,79 @@ impl<R: Runtime> Page for LivePage<R> {
     }
 }
 
+static HELD: LazyLock<Mutex<Held>> = LazyLock::new(|| Mutex::new(Held::default()));
+
+struct Painting {
+    tab_id: String,
+    op: &'static str,
+    reference: String,
+}
+
+fn paint<R: Runtime>(
+    app: &AppHandle<R>,
+    Painting {
+        tab_id,
+        op,
+        reference,
+    }: Painting,
+) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let page = LivePage {
+            webview: app.get_webview(&guard::label_of(&tab_id)),
+        };
+        let _ = page.run(&Script {
+            op,
+            reference: &reference,
+            text: "",
+            option: "",
+            to: "",
+            expect: "",
+        });
+    });
+}
+
+fn paint_after<R: Runtime>(app: &AppHandle<R>, lend: &TabLend) {
+    let step = HELD.lock().ok().and_then(|mut held| held.step(lend));
+    let painting = match step {
+        None => return,
+        Some(Paint::Hold { reference }) => Painting {
+            tab_id: lend.tab_id.clone(),
+            op: "hold",
+            reference,
+        },
+        Some(Paint::Release) => Painting {
+            tab_id: lend.tab_id.clone(),
+            op: "release",
+            reference: String::new(),
+        },
+    };
+    paint(app, painting);
+}
+
+pub(crate) fn release_lost<R: Runtime>(app: &AppHandle<R>) {
+    let Some(registry) = app.try_state::<BrowserRegistry>() else {
+        return;
+    };
+    let tabs = HELD.lock().map(|held| held.tabs()).unwrap_or_default();
+    for tab_id in tabs {
+        let is_asking = registry
+            .lend_of(&tab_id)
+            .is_some_and(|lend| lend.act.ask.is_some());
+        let is_lost = !is_asking && HELD.lock().is_ok_and(|mut held| held.gone(&tab_id));
+        if is_lost {
+            paint(
+                app,
+                Painting {
+                    tab_id,
+                    op: "release",
+                    reference: String::new(),
+                },
+            );
+        }
+    }
+}
+
 struct LiveOutbox<'a, R: Runtime> {
     app: &'a AppHandle<R>,
 }
@@ -63,6 +143,7 @@ struct LiveOutbox<'a, R: Runtime> {
 impl<R: Runtime> Outbox for LiveOutbox<'_, R> {
     fn lend_changed(&self, window_label: &str, lend: &TabLend) {
         announce_lend(self.app, window_label, lend);
+        paint_after(self.app, lend);
     }
 
     fn lends_ended(&self) {
@@ -174,12 +255,14 @@ pub(crate) async fn wait<R: Runtime>(
 ) -> Result<Value, BridgeError> {
     let polled = wait::wait_loop(wait::WAIT_LIMIT, wait::WAIT_STEP, || {
         let registry = app.state::<BrowserRegistry>();
+        let outbox = LiveOutbox { app };
         let polled = wait::poll_once(Poll {
             registry: &registry,
             tab_id,
             session_id,
             ask_id,
             turn,
+            outbox: &outbox,
         });
         announce_ends(app);
         polled
@@ -224,8 +307,9 @@ pub(crate) fn turn_ended<R: Runtime>(app: &AppHandle<R>, pid: u32) {
     let Some(registry) = app.try_state::<BrowserRegistry>() else {
         return;
     };
+    let outbox = LiveOutbox { app };
     for (window_label, lend) in registry.update_each_lend(|lend| lend.desk().end_for_turn(pid)) {
-        announce_lend(app, &window_label, &lend);
+        outbox.lend_changed(&window_label, &lend);
     }
 }
 
@@ -233,8 +317,8 @@ pub(crate) fn after_navigation<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
     let Some(registry) = app.try_state::<BrowserRegistry>() else {
         return;
     };
-    let ended = registry.update_lend(tab_id, |lend| lend.desk().end_ask());
+    let ended = registry.update_lend(tab_id, |lend| lend.desk().navigated());
     if let Some(update) = ended.filter(|update| update.out) {
-        announce_lend(app, &update.window_label, &update.lend);
+        LiveOutbox { app }.lend_changed(&update.window_label, &update.lend);
     }
 }

@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
+use super::acts::Outbox;
 use super::desk::{Resolution, Watched};
 use super::reply;
 use crate::browser::lend::TabLend;
@@ -25,18 +26,19 @@ pub(crate) struct Poll<'a> {
     pub(crate) session_id: &'a str,
     pub(crate) ask_id: &'a str,
     pub(crate) turn: Option<TurnId>,
+    pub(crate) outbox: &'a dyn Outbox,
 }
 
-fn watched(lend: &mut TabLend, ask_id: &str, turn: Option<TurnId>) -> Watched {
+fn watched(lend: &mut TabLend, ask_id: &str, turn: Option<TurnId>) -> (Watched, bool) {
     let first = lend.desk().watch(ask_id);
     let Some(turn) = turn else {
-        return first;
+        return (first, false);
     };
     if first == Watched::Waiting && !turn.is_live() {
-        lend.desk().end_for_turn(turn.pid());
-        return Watched::Resolved(Resolution::Ended);
+        let is_changed = lend.desk().end_for_turn(turn.pid());
+        return (Watched::Resolved(Resolution::Ended), is_changed);
     }
-    first
+    (first, false)
 }
 
 pub(crate) fn poll_once(
@@ -46,15 +48,20 @@ pub(crate) fn poll_once(
         session_id,
         ask_id,
         turn,
+        outbox,
     }: Poll<'_>,
 ) -> Polled {
     let Some(update) = registry.update_lend(tab_id, |lend| match lend.session_id == session_id {
         true => watched(lend, ask_id, turn),
-        false => Watched::Gone,
+        false => (Watched::Gone, false),
     }) else {
         return Polled::Settled(reply::ended());
     };
-    match update.out {
+    let (watched, is_changed) = update.out;
+    if is_changed {
+        outbox.lend_changed(&update.window_label, &update.lend);
+    }
+    match watched {
         Watched::Waiting => Polled::Waiting,
         Watched::Gone => Polled::Gone,
         Watched::Resolved(Resolution::Done(done)) => Polled::Settled(reply::done(&done)),
@@ -148,6 +155,8 @@ mod tests {
                         label: "Send invoice".into(),
                         text: None,
                         asked_at: 3,
+                        also: None,
+                        to: None,
                         fields: vec![],
                         more_fields: 0,
                     },
@@ -168,6 +177,13 @@ mod tests {
         registry
     }
 
+    struct Silent;
+
+    impl Outbox for Silent {
+        fn lend_changed(&self, _window_label: &str, _lend: &TabLend) {}
+        fn lends_ended(&self) {}
+    }
+
     fn poll_of<'a>(registry: &'a BrowserRegistry, session_id: &'a str, ask_id: &'a str) -> Polled {
         poll_once(Poll {
             registry,
@@ -175,6 +191,7 @@ mod tests {
             session_id,
             ask_id,
             turn: None,
+            outbox: &Silent,
         })
     }
 
@@ -248,6 +265,7 @@ mod tests {
             session_id: "s1",
             ask_id: "a1",
             turn: Some(TurnId::of_test(4_000_001)),
+            outbox: &Silent,
         });
 
         assert_eq!(polled, Polled::Settled(json!({ "state": "ended" })));

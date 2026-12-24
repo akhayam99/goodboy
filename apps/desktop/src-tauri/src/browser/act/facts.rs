@@ -72,6 +72,8 @@ pub(crate) struct Control {
     pub(crate) target: String,
     pub(crate) has_download: bool,
     pub(crate) has_popup: bool,
+    pub(crate) has_hook: bool,
+    pub(crate) visible: String,
     pub(crate) autocomplete: String,
     pub(crate) field_name: String,
     pub(crate) is_submit: bool,
@@ -84,6 +86,7 @@ pub(crate) struct PageFacts {
     pub(crate) url: String,
     pub(crate) title: String,
     pub(crate) has_password: bool,
+    pub(crate) lang: String,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]

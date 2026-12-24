@@ -9,6 +9,10 @@ pub(crate) const MAX_ANSWER_BYTES: usize = 512 * 1024;
 
 const ACT_LIMIT: Duration = Duration::from_secs(3);
 
+pub(crate) fn deadline_after(now_ms: i64) -> i64 {
+    now_ms.saturating_add(i64::try_from(ACT_LIMIT.as_millis()).unwrap_or(i64::MAX))
+}
+
 pub(crate) struct ActCall<'a> {
     pub(crate) body: &'a str,
     pub(crate) arguments: &'a [(&'a str, &'a str)],
@@ -199,6 +203,12 @@ mod tests {
     fn keeps_an_answer_under_the_bound_and_drops_a_larger_one() {
         assert_eq!(bounded("ok".to_string()), Some("ok".to_string()));
         assert_eq!(bounded("a".repeat(MAX_ANSWER_BYTES + 1)), None);
+    }
+
+    #[test]
+    fn gives_the_script_the_same_limit_the_caller_waits_for() {
+        assert_eq!(deadline_after(1_000), 4_000);
+        assert_eq!(deadline_after(i64::MAX), i64::MAX);
     }
 
     #[test]
