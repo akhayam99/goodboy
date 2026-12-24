@@ -1,8 +1,8 @@
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
 
 type Params = {
-  readonly language: string;
+  readonly languages: ReadonlyArray<string>;
 };
 
-export const voiceReplyDownload = ({ language }: Params): Promise<unknown> =>
-  invokeCommand<unknown>('voice_reply_model_download', { language });
+export const voiceReplyDownload = ({ languages }: Params): Promise<unknown> =>
+  invokeCommand<unknown>('voice_reply_model_download', { languages });

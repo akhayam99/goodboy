@@ -218,14 +218,20 @@ impl VoiceReply {
             .ok_or_else(|| refused("no voice speaks this language"))
     }
 
-    pub(crate) fn download(&self, language: &str) -> Result<VoiceStatus, MessageError> {
-        self.voice(language)?.model.begin();
-        self.status_of(language)
+    pub(crate) fn download(&self, languages: &[String]) -> Result<Vec<VoiceStatus>, MessageError> {
+        for language in languages {
+            self.voice(language)?;
+        }
+        self.voices.download(languages);
+        Ok(self.voices.statuses())
     }
 
-    pub(crate) fn cancel(&self, language: &str) -> Result<VoiceStatus, MessageError> {
-        self.voice(language)?.model.cancel();
-        self.status_of(language)
+    pub(crate) fn cancel_downloads(&self) -> Result<Vec<VoiceStatus>, MessageError> {
+        if self.remote.is_none() {
+            return Err(refused(UNSUPPORTED));
+        }
+        self.voices.cancel_downloads();
+        Ok(self.voices.statuses())
     }
 
     pub(crate) fn remove(&self, language: &str) -> Result<VoiceStatus, MessageError> {

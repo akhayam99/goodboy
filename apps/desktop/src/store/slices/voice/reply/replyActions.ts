@@ -5,7 +5,9 @@ import { voiceReplyDownload } from '../../../../features/voice/commands/voiceRep
 import { voiceReplyRemove } from '../../../../features/voice/commands/voiceReplyRemove';
 import { voiceReplyStatus } from '../../../../features/voice/commands/voiceReplyStatus';
 import { parsedReplyVoiceOf } from '../../../../features/voice/reply/parsedReplyVoiceOf';
+import { parsedReplyVoiceListOf } from '../../../../features/voice/reply/parsedReplyVoiceListOf';
 import { parsedReplyVoicesOf } from '../../../../features/voice/reply/parsedReplyVoicesOf';
+import { isReplyVoiceOnItsWay } from '../../../../features/voice/reply/isReplyVoiceOnItsWay';
 import { replyVoicesOfferedOf } from '../../../../features/voice/reply/replyVoicesOfferedOf';
 import { replyVoicesWith } from '../../../../features/voice/reply/replyVoicesWith';
 import type { ReplyVoice } from '../../../../features/voice/reply/replyTypes';
@@ -18,8 +20,7 @@ type Deps = {
 };
 
 type RunParams = {
-  readonly voices: ReadonlyArray<ReplyVoice>;
-  readonly command: (params: Pick<ReplyVoice, 'language'>) => Promise<unknown>;
+  readonly command: () => Promise<ReadonlyArray<ReplyVoice>>;
   readonly title: string;
 };
 
@@ -29,13 +30,10 @@ export const createReplyActions = ({ set, get }: Deps) => {
   const offered = (): ReadonlyArray<ReplyVoice> =>
     replyVoicesOfferedOf({ voices: get().voiceReplyVoices, spoken: get().voiceLanguage.spoken });
 
-  const run = async ({ voices, command, title }: RunParams): Promise<void> => {
+  const run = async ({ command, title }: RunParams): Promise<void> => {
     try {
-      for (const { language } of voices) {
-        const voice = parsedReplyVoiceOf({ value: await command({ language }) });
-        if (voice !== null) {
-          get().noteReplyVoice({ voice });
-        }
+      for (const voice of await command()) {
+        get().noteReplyVoice({ voice });
       }
     } catch (error: unknown) {
       void get().reportError({
@@ -62,19 +60,41 @@ export const createReplyActions = ({ set, get }: Deps) => {
     }
   };
 
-  const download = (): Promise<void> =>
-    run({
-      voices: offered().filter(({ model }) => model.state === 'idle' || model.state === 'failed'),
-      command: voiceReplyDownload,
+  const download = async (): Promise<void> => {
+    const languages = offered()
+      .filter(({ model }) => model.state === 'idle' || model.state === 'failed')
+      .map(({ language }) => language);
+    if (languages.length === 0) {
+      return;
+    }
+    await run({
+      command: async () =>
+        parsedReplyVoiceListOf({ value: await voiceReplyDownload({ languages }) }),
       title: "Couldn't download the voice",
     });
+  };
 
-  const cancel = (): Promise<void> =>
-    run({
-      voices: known().filter(({ model }) => model.state === 'downloading'),
-      command: voiceReplyCancel,
+  const cancel = async (): Promise<void> => {
+    if (!known().some(({ model }) => isReplyVoiceOnItsWay({ state: model.state }))) {
+      return;
+    }
+    await run({
+      command: async () => parsedReplyVoiceListOf({ value: await voiceReplyCancel() }),
       title: "Couldn't cancel the voice download",
     });
+  };
+
+  const remove = async (): Promise<void> => {
+    for (const { language } of known().filter(({ model }) => model.state === 'ready')) {
+      await run({
+        command: async () => {
+          const voice = parsedReplyVoiceOf({ value: await voiceReplyRemove({ language }) });
+          return voice === null ? [] : [voice];
+        },
+        title: "Couldn't remove the voice",
+      });
+    }
+  };
 
   return {
     loadReplyVoices: async (): Promise<void> => {
@@ -111,11 +131,7 @@ export const createReplyActions = ({ set, get }: Deps) => {
     },
     removeReplyVoices: async (): Promise<void> => {
       if (await save({ isOn: false })) {
-        await run({
-          voices: known().filter(({ model }) => model.state === 'ready'),
-          command: voiceReplyRemove,
-          title: "Couldn't remove the voice",
-        });
+        await remove();
       }
     },
   };

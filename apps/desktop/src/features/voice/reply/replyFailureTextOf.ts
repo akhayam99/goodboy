@@ -1,12 +1,14 @@
 import { formatBytes } from '../../../shared/utils/formatBytes';
 import type { ReplyVoice } from './replyTypes';
 
-type Params = Pick<ReplyVoice, 'model'>;
+type Params = Pick<ReplyVoice, 'model'> & {
+  readonly neededBytes: number;
+};
 
-export const replyFailureTextOf = ({ model }: Params): string => {
+export const replyFailureTextOf = ({ model, neededBytes }: Params): string => {
   switch (model.failure) {
     case 'low-disk':
-      return `Not enough free space for the voice (${formatBytes({ bytes: model.sizeBytes })}). Free some space, then retry.`;
+      return `Not enough free space for the voice (${formatBytes({ bytes: neededBytes })}). Free some space, then retry.`;
     case 'network':
       return "Couldn't download the voice. Check your connection, then retry.";
     case 'checksum':

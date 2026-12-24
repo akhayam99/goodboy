@@ -40,7 +40,9 @@ impl VoiceSpeech for WhisperSpeech {
         let snapshot = transcribe.model().snapshot();
         match snapshot.state {
             ModelState::Ready => Readiness::Ready,
-            ModelState::Verifying | ModelState::Downloading => Readiness::Downloading,
+            ModelState::Queued | ModelState::Verifying | ModelState::Downloading => {
+                Readiness::Downloading
+            }
             ModelState::Idle => {
                 transcribe.model().begin();
                 Readiness::Downloading

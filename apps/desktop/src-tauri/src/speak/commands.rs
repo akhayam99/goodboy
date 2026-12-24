@@ -51,17 +51,16 @@ pub(crate) fn voice_reply_stop(
 #[tauri::command(async)]
 pub(crate) fn voice_reply_model_download(
     reply: State<'_, VoiceReply>,
-    language: String,
-) -> Result<VoiceStatus, MessageError> {
-    reply.download(&language)
+    languages: Vec<String>,
+) -> Result<Vec<VoiceStatus>, MessageError> {
+    reply.download(&languages)
 }
 
 #[tauri::command(async)]
 pub(crate) fn voice_reply_model_cancel(
     reply: State<'_, VoiceReply>,
-    language: String,
-) -> Result<VoiceStatus, MessageError> {
-    reply.cancel(&language)
+) -> Result<Vec<VoiceStatus>, MessageError> {
+    reply.cancel_downloads()
 }
 
 #[tauri::command(async)]

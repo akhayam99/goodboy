@@ -52,6 +52,28 @@ const move = ({ language, patch }: MoveParams): ReplyVoice | undefined => {
 const languageIn = (args: unknown): string =>
   String(typeof args === 'object' && args !== null ? Reflect.get(args, 'language') : '');
 
+const languagesIn = (args: unknown): ReadonlyArray<string> => {
+  const languages: unknown =
+    typeof args === 'object' && args !== null ? Reflect.get(args, 'languages') : null;
+  return Array.isArray(languages) ? languages.map(String) : [];
+};
+
+const startInTurn = (args: unknown): ReadonlyArray<ReplyVoice> => {
+  languagesIn(args).forEach((language, index) =>
+    move({ language, patch: { state: index === 0 ? 'downloading' : 'queued', doneBytes: 0 } }),
+  );
+  return voices;
+};
+
+const cancelAll = (): ReadonlyArray<ReplyVoice> => {
+  for (const { language, model } of voices) {
+    if (model.state === 'downloading' || model.state === 'queued') {
+      move({ language, patch: { state: 'idle' } });
+    }
+  }
+  return voices;
+};
+
 type StatusParams = {
   readonly support?: 'supported' | 'unsupported';
 };
@@ -59,13 +81,19 @@ type StatusParams = {
 const engine = ({ support = 'supported' }: StatusParams): void =>
   stubStoryInvoke({
     voice_reply_status: () => ({ support, voices }),
-    voice_reply_model_download: (args: unknown) =>
-      move({ language: languageIn(args), patch: { state: 'downloading', doneBytes: 0 } }),
-    voice_reply_model_cancel: (args: unknown) =>
-      move({ language: languageIn(args), patch: { state: 'idle' } }),
+    voice_reply_model_download: startInTurn,
+    voice_reply_model_cancel: cancelAll,
     voice_reply_model_remove: (args: unknown) =>
       move({ language: languageIn(args), patch: { state: 'idle' } }),
   });
+
+const downloadsAsked = (): ReadonlyArray<ReadonlyArray<string>> =>
+  storySpies.tauriInvoke.mock.calls
+    .filter((call) => call[0] === 'voice_reply_model_download')
+    .map((call) => languagesIn(call[1]));
+
+const cancelsAsked = (): number =>
+  storySpies.tauriInvoke.mock.calls.filter((call) => call[0] === 'voice_reply_model_cancel').length;
 
 const languagesSentTo = (command: string): ReadonlyArray<string> =>
   storySpies.tauriInvoke.mock.calls
@@ -127,21 +155,19 @@ describe('the reply voice in Settings', () => {
     voices = [...voices, aReplyVoice({ language: 'de' })];
     await show();
     expect(toggle().getAttribute('aria-checked')).toBe('false');
-    expect(languagesSentTo('voice_reply_model_download')).toEqual([]);
+    expect(downloadsAsked()).toEqual([]);
 
     await userEvent.setup().click(toggle());
 
-    await waitFor(() =>
-      expect(languagesSentTo('voice_reply_model_download')).toEqual(['it', 'en']),
-    );
+    await waitFor(() => expect(downloadsAsked()).toEqual([['it', 'en']]));
     expect(toggle().getAttribute('aria-checked')).toBe('true');
-    await screen.findByText('Downloading the voice, 0% of 872 MB.');
+    await screen.findByText('Downloading the Italian voice, 0% of 657 MB. Next: English.');
   });
 
   it('follows the percent and drops an older report', async () => {
     await show();
     await userEvent.setup().click(toggle());
-    await screen.findByText('Downloading the voice, 0% of 872 MB.');
+    await screen.findByText('Downloading the Italian voice, 0% of 657 MB. Next: English.');
     const newer = move({ language: 'it', patch: { doneBytes: 460_000_000 } });
     const older = aReplyVoice({ language: 'it', state: 'downloading', revision: 1 });
     act(() => {
@@ -151,7 +177,7 @@ describe('the reply voice in Settings', () => {
       store.getState().noteReplyVoice({ voice: older });
     });
 
-    await screen.findByText('Downloading the voice, 50% of 872 MB.');
+    await screen.findByText('Downloading the Italian voice, 66% of 657 MB. Next: English.');
   });
 
   it('goes back to off when the first download is cancelled', async () => {
@@ -161,7 +187,8 @@ describe('the reply voice in Settings', () => {
 
     await press('Cancel download');
 
-    await waitFor(() => expect(languagesSentTo('voice_reply_model_cancel')).toEqual(['it', 'en']));
+    await waitFor(() => expect(cancelsAsked()).toBe(1));
+    await waitFor(() => expect(screen.queryByRole('button')).toBeNull());
     expect(toggle().getAttribute('aria-checked')).toBe('false');
   });
 
@@ -175,7 +202,7 @@ describe('the reply voice in Settings', () => {
 
     await press('Cancel download');
 
-    await waitFor(() => expect(languagesSentTo('voice_reply_model_cancel')).toEqual(['en']));
+    await waitFor(() => expect(cancelsAsked()).toBe(1));
     expect(toggle().getAttribute('aria-checked')).toBe('true');
     await screen.findByRole('button', { name: 'Download voice' });
   });
@@ -191,7 +218,7 @@ describe('the reply voice in Settings', () => {
 
     await press('Retry download');
 
-    await waitFor(() => expect(languagesSentTo('voice_reply_model_download')).toEqual(['en']));
+    await waitFor(() => expect(downloadsAsked()).toEqual([['en']]));
   });
 
   it('removes the voice and turns off', async () => {
@@ -219,7 +246,7 @@ describe('the reply voice in Settings', () => {
       expect(store.getState().notifications.at(-1)?.title).toBe("Couldn't save the reply voice"),
     );
     expect(toggle().getAttribute('aria-checked')).toBe('false');
-    expect(languagesSentTo('voice_reply_model_download')).toEqual([]);
+    expect(downloadsAsked()).toEqual([]);
 
     await userEvent.setup().click(toggle());
     await waitFor(() => expect(toggle().getAttribute('aria-checked')).toBe('true'));

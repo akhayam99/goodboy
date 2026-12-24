@@ -13,6 +13,7 @@ use crate::util::lock_or_recover;
 
 const DISK_MARGIN_BYTES: u64 = 256 * 1024 * 1024;
 const MAX_ATTEMPTS: usize = 3;
+const CANCELLED: &str = "The download was cancelled.";
 const RETRY_DELAYS: [Duration; 2] = [Duration::from_secs(3), Duration::from_secs(12)];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -21,6 +22,7 @@ pub(crate) enum ModelState {
     NotOffered,
     Unpublished,
     Idle,
+    Queued,
     Verifying,
     Downloading,
     Ready,
@@ -185,7 +187,10 @@ impl Shared {
         message: Option<String>,
     ) -> ModelSnapshot {
         inner.revision += 1;
-        inner.is_running = matches!(state, ModelState::Verifying | ModelState::Downloading);
+        inner.is_running = matches!(
+            state,
+            ModelState::Queued | ModelState::Verifying | ModelState::Downloading
+        );
         inner.state = state;
         inner.done_bytes = done_bytes;
         inner.failure = failure;
@@ -244,30 +249,31 @@ impl Shared {
                 format!("The {noun} was not saved: {detail}"),
             ),
             DownloadError::BadSpec(detail) => (FailureKind::Disk, detail.clone()),
-            DownloadError::Cancelled => (
-                FailureKind::Network,
-                "The download was cancelled.".to_string(),
-            ),
+            DownloadError::Cancelled => (FailureKind::Network, CANCELLED.to_string()),
         }
     }
 
-    fn check_space(&self, missing: &[&ModelSpec]) -> Result<(), ()> {
-        let wanted: u64 = missing
+    fn missing(&self) -> Vec<&ModelSpec> {
+        self.specs
+            .iter()
+            .filter(|spec| verify(&self.dir, spec).is_err())
+            .collect()
+    }
+
+    fn wanted_bytes(&self, missing: &[&ModelSpec]) -> u64 {
+        missing
             .iter()
             .map(|spec| {
                 spec.size_bytes
                     .saturating_sub(length_of_part(&self.dir, spec))
             })
-            .sum();
-        let needed = wanted + DISK_MARGIN_BYTES;
-        let Some(free) = self.disk.free_bytes(&self.dir) else {
-            return Ok(());
-        };
-        if free >= needed {
-            return Ok(());
-        }
-        self.fail(FailureKind::LowDisk, self.low_disk_message(needed));
-        Err(())
+            .sum()
+    }
+
+    fn space_fault(&self, wanted_bytes: u64) -> Option<String> {
+        let needed = wanted_bytes + DISK_MARGIN_BYTES;
+        let free = self.disk.free_bytes(&self.dir)?;
+        (free < needed).then(|| self.low_disk_message(needed))
     }
 
     fn fetch(&self, spec: &ModelSpec, base_bytes: u64, last_percent: &mut u64) -> Result<(), ()> {
@@ -291,12 +297,7 @@ impl Shared {
                 Ok(_) => return Ok(()),
                 Err(DownloadError::Cancelled) => {
                     discard_part(&self.dir, spec);
-                    self.set(
-                        ModelState::Idle,
-                        0,
-                        None,
-                        Some("The download was cancelled.".to_string()),
-                    );
+                    self.set(ModelState::Idle, 0, None, Some(CANCELLED.to_string()));
                     return Err(());
                 }
                 Err(DownloadError::Network(_)) if attempt < MAX_ATTEMPTS => {
@@ -313,18 +314,30 @@ impl Shared {
     }
 
     fn run(&self) {
-        let missing: Vec<&ModelSpec> = self
-            .specs
-            .iter()
-            .filter(|spec| verify(&self.dir, spec).is_err())
-            .collect();
-        let total = size_of(&self.specs);
-        if missing.is_empty() {
-            return self.set(ModelState::Ready, total, None, None);
+        let missing = self.missing();
+        if !missing.is_empty() {
+            if let Some(message) = self.space_fault(self.wanted_bytes(&missing)) {
+                return self.fail(FailureKind::LowDisk, message);
+            }
         }
-        if self.check_space(&missing).is_err() {
+        self.fetch_all(missing);
+    }
+
+    fn take_turn(&self) {
+        let started = {
+            let mut inner = self.lock();
+            let is_waiting = inner.state == ModelState::Queued;
+            is_waiting.then(|| self.apply(&mut inner, ModelState::Verifying, 0, None, None))
+        };
+        let Some(snapshot) = started else {
             return;
-        }
+        };
+        self.events.publish(&snapshot);
+        self.fetch_all(self.missing());
+    }
+
+    fn fetch_all(&self, missing: Vec<&ModelSpec>) {
+        let total = size_of(&self.specs);
         let mut base_bytes = total - size_of(missing.iter().copied());
         let mut last_percent = u64::MAX;
         for spec in missing {
@@ -399,31 +412,74 @@ impl ModelManager {
         self.shared.lock().state == ModelState::Ready
     }
 
-    pub(crate) fn begin(&self) -> ModelSnapshot {
+    fn start_as(&self, state: ModelState) -> bool {
         let shared = &self.shared;
         let started = {
             let mut inner = shared.lock();
             let can_start = matches!(inner.state, ModelState::Idle | ModelState::Failed);
             let should_start = can_start && !inner.is_running && !shared.specs.is_empty();
-            should_start.then(|| shared.apply(&mut inner, ModelState::Verifying, 0, None, None))
+            should_start.then(|| {
+                shared.is_cancelled.store(false, Ordering::SeqCst);
+                shared.apply(&mut inner, state, 0, None, None)
+            })
         };
         let Some(snapshot) = started else {
-            return self.snapshot();
+            return false;
         };
-        shared.is_cancelled.store(false, Ordering::SeqCst);
         shared.events.publish(&snapshot);
+        true
+    }
+
+    pub(crate) fn enqueue(&self) -> bool {
+        self.start_as(ModelState::Queued)
+    }
+
+    pub(crate) fn wanted_bytes(&self) -> u64 {
+        self.shared.wanted_bytes(&self.shared.missing())
+    }
+
+    pub(crate) fn space_fault(&self, wanted_bytes: u64) -> Option<String> {
+        self.shared.space_fault(wanted_bytes)
+    }
+
+    pub(crate) fn refuse(&self, failure: FailureKind, message: &str) {
+        let refused = {
+            let mut inner = self.shared.lock();
+            let is_waiting = inner.state == ModelState::Queued;
+            is_waiting.then(|| {
+                let message = Some(message.to_string());
+                self.shared
+                    .apply(&mut inner, ModelState::Failed, 0, Some(failure), message)
+            })
+        };
+        if let Some(snapshot) = refused {
+            self.shared.events.publish(&snapshot);
+        }
+    }
+
+    pub(crate) fn take_turn(&self) {
+        self.shared.take_turn();
+    }
+
+    pub(crate) fn fail_to_start(&self, error: &std::io::Error) {
+        let message = format!(
+            "The {} download did not start: {error}",
+            self.shared.wording.noun
+        );
+        self.shared.fail(FailureKind::Disk, message);
+    }
+
+    pub(crate) fn begin(&self) -> ModelSnapshot {
+        let shared = &self.shared;
+        if !self.start_as(ModelState::Verifying) {
+            return self.snapshot();
+        }
         let worker = Arc::clone(shared);
         let spawned = std::thread::Builder::new()
             .name(shared.wording.thread.to_string())
             .spawn(move || worker.run());
         if let Err(error) = spawned {
-            shared.fail(
-                FailureKind::Disk,
-                format!(
-                    "The {} download did not start: {error}",
-                    shared.wording.noun
-                ),
-            );
+            self.fail_to_start(&error);
         }
         self.snapshot()
     }
@@ -442,9 +498,20 @@ impl ModelManager {
     }
 
     pub(crate) fn cancel(&self) -> ModelSnapshot {
-        let is_downloading = self.shared.lock().state == ModelState::Downloading;
-        if is_downloading {
-            self.shared.is_cancelled.store(true, Ordering::SeqCst);
+        let shared = &self.shared;
+        let dropped = {
+            let mut inner = shared.lock();
+            if inner.is_running {
+                shared.is_cancelled.store(true, Ordering::SeqCst);
+            }
+            let is_waiting = inner.state == ModelState::Queued;
+            is_waiting.then(|| {
+                let message = Some(CANCELLED.to_string());
+                shared.apply(&mut inner, ModelState::Idle, 0, None, message)
+            })
+        };
+        if let Some(snapshot) = dropped {
+            shared.events.publish(&snapshot);
         }
         self.snapshot()
     }

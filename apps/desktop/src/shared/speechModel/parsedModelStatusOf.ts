@@ -13,6 +13,7 @@ const STATES: ReadonlyArray<ModelState> = [
   'not-offered',
   'unpublished',
   'idle',
+  'queued',
   'verifying',
   'downloading',
   'ready',

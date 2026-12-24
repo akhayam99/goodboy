@@ -20,14 +20,31 @@ describe('replyVoiceRowOf', () => {
     });
   });
 
-  it('counts the percent over every voice and offers to cancel', () => {
+  it('names the voice on its way, its own percent and the ones after it', () => {
     const voices = [
       aReplyVoice({ language: 'it', state: 'ready' }),
       aReplyVoice({ language: 'en', state: 'downloading', doneBytes: 100_000_000 }),
+      aReplyVoice({ language: 'de', state: 'queued' }),
     ];
 
     expect(replyVoiceRowOf({ voices, isOn: true })).toEqual({
-      line: 'Downloading the voice, 86% of 872 MB.',
+      line: 'Downloading the English voice, 44% of 215 MB. Next: German.',
+      isProblem: false,
+      action: 'cancel',
+    });
+    expect(replyVoiceRowOf({ voices: voices.slice(0, 2), isOn: true })?.line).toBe(
+      'Downloading the English voice, 44% of 215 MB.',
+    );
+  });
+
+  it('can be cancelled while it checks a voice', () => {
+    const voices = [
+      aReplyVoice({ language: 'it', state: 'verifying' }),
+      aReplyVoice({ language: 'en', state: 'queued' }),
+    ];
+
+    expect(replyVoiceRowOf({ voices, isOn: true })).toEqual({
+      line: 'Checking the Italian voice. Next: English.',
       isProblem: false,
       action: 'cancel',
     });
@@ -54,6 +71,17 @@ describe('replyVoiceRowOf', () => {
       line: `${READS} 215 MB on disk.`,
       action: 'remove',
     });
+  });
+
+  it('says the space every missing voice needs together', () => {
+    const voices = [
+      aReplyVoice({ language: 'it', state: 'failed', failure: 'low-disk' }),
+      aReplyVoice({ language: 'en', state: 'failed', failure: 'low-disk' }),
+    ];
+
+    expect(replyVoiceRowOf({ voices, isOn: true })?.line).toBe(
+      'Not enough free space for the voice (872 MB). Free some space, then retry.',
+    );
   });
 
   it.each([

@@ -79,10 +79,13 @@ fn an_unsupported_system_says_so_and_refuses_every_command() {
         Err(MessageError::Refused(_))
     ));
     assert!(matches!(
-        reply.download("it"),
+        reply.download(&["it".to_string()]),
         Err(MessageError::Refused(_))
     ));
-    assert!(matches!(reply.cancel("it"), Err(MessageError::Refused(_))));
+    assert!(matches!(
+        reply.cancel_downloads(),
+        Err(MessageError::Refused(_))
+    ));
     assert!(matches!(reply.remove("it"), Err(MessageError::Refused(_))));
     reply.stop("main");
     reply.shutdown();

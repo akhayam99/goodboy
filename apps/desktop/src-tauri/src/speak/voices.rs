@@ -5,6 +5,7 @@ use serde::Serialize;
 use super::core::{VoiceFault, VoicePaths, Voices};
 use super::manifest::Voice;
 use crate::local_model::manager::{ModelManager, ModelSnapshot, Plan, Wording};
+use crate::local_model::queue::DownloadQueue;
 
 pub(crate) const NO_VOICE: &str = "no_voice";
 pub(crate) const NOT_DOWNLOADED: &str = "voice_not_downloaded";
@@ -34,6 +35,7 @@ pub(crate) struct Installed {
 #[derive(Clone, Default)]
 pub(crate) struct VoiceStore {
     voices: Arc<Vec<Installed>>,
+    downloads: DownloadQueue,
 }
 
 pub(crate) fn plan_of(voice: &Voice, is_helper_present: bool) -> Plan {
@@ -70,6 +72,7 @@ impl VoiceStore {
     pub(crate) fn new(voices: Vec<Installed>) -> Self {
         VoiceStore {
             voices: Arc::new(voices),
+            downloads: DownloadQueue::default(),
         }
     }
 
@@ -83,6 +86,21 @@ impl VoiceStore {
 
     pub(crate) fn status(&self, language: &str) -> Option<VoiceStatus> {
         self.find(language).map(Installed::status)
+    }
+
+    pub(crate) fn download(&self, languages: &[String]) {
+        let models = languages
+            .iter()
+            .filter_map(|language| self.find(language))
+            .map(|voice| voice.model.clone())
+            .collect();
+        self.downloads.begin(models);
+    }
+
+    pub(crate) fn cancel_downloads(&self) {
+        for voice in self.voices.iter() {
+            voice.model.cancel();
+        }
     }
 
     pub(crate) fn restore(&self) {

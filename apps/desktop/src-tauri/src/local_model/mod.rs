@@ -1,5 +1,6 @@
 mod http;
 pub(crate) mod manager;
+pub(crate) mod queue;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

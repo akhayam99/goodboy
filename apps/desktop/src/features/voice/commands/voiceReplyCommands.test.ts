@@ -39,13 +39,21 @@ describe('reply voice command wrappers', () => {
     });
   });
 
-  it.each([
-    ['voice_reply_model_download', voiceReplyDownload],
-    ['voice_reply_model_cancel', voiceReplyCancel],
-    ['voice_reply_model_remove', voiceReplyRemove],
-  ])('%s names its language', async (command, call) => {
-    await call({ language: 'it' });
+  it('names every language of a download in one call, and the one it removes', async () => {
+    await voiceReplyDownload({ languages: ['it', 'en'] });
+    await voiceReplyRemove({ language: 'it' });
 
-    expect(storySpies.tauriInvoke).toHaveBeenCalledWith(command, { language: 'it' });
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_reply_model_download', {
+      languages: ['it', 'en'],
+    });
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_reply_model_remove', {
+      language: 'it',
+    });
+  });
+
+  it('cancels every download at once', async () => {
+    await voiceReplyCancel();
+
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_reply_model_cancel');
   });
 });

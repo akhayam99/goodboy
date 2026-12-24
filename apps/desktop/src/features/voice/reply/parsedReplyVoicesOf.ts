@@ -1,4 +1,4 @@
-import { parsedReplyVoiceOf } from './parsedReplyVoiceOf';
+import { parsedReplyVoiceListOf } from './parsedReplyVoiceListOf';
 import type { ReplyVoices } from './replyTypes';
 
 type Params = {
@@ -16,6 +16,6 @@ export const parsedReplyVoicesOf = ({ value }: Params): ReplyVoices | null => {
   }
   return {
     isSupported: support === 'supported',
-    voices: voices.flatMap((entry: unknown) => parsedReplyVoiceOf({ value: entry }) ?? []),
+    voices: parsedReplyVoiceListOf({ value: voices }),
   };
 };
