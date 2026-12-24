@@ -69,7 +69,7 @@ export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
       className="flex min-w-0 flex-col gap-tight"
     >
       <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-title break-words text-foreground">{titleOf({ rows, isForce })}</p>
+        <p className="text-heading break-words text-foreground">{titleOf({ rows, isForce })}</p>
         <p className="break-words text-meta text-muted-foreground">{details}</p>
       </div>
       <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">
