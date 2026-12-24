@@ -7,6 +7,7 @@ import type { CommentTarget } from './components/CommentResult/CommentResultChan
 type Props = {
   readonly sessionId: SessionId;
   readonly threadId: string;
+  readonly isActionless?: boolean;
   readonly onGoToComment?: ((target: CommentTarget) => void) | undefined;
   readonly onShowInDiff?: ((place: ChangedLine) => void) | undefined;
   readonly canShowInDiff?: ((place: ChangedLine) => boolean) | undefined;
@@ -15,6 +16,7 @@ type Props = {
 export const ThreadCommentResult = ({
   sessionId,
   threadId,
+  isActionless = false,
   onGoToComment,
   onShowInDiff,
   canShowInDiff,
@@ -29,6 +31,7 @@ export const ThreadCommentResult = ({
       sessionId={sessionId}
       entry={entry}
       entries={all}
+      isActionless={isActionless}
       onGoToComment={onGoToComment}
       onShowInDiff={onShowInDiff}
       canShowInDiff={canShowInDiff}

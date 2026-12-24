@@ -8,7 +8,10 @@ one entry for the pull request page and the Projects block's pull request row, `
 The header and the diff stay on the 960 column (`PAGE_MEASURE.branchChanges` is
 `column`), and the file list is its own full-height column on the left, the only
 rail in the session frame. A merged or closed pull request hides Viewed,
-Comment, Reply and the other writes. The section carries no Fix, Push, Rewrite or
+Comment, Reply and the other writes. The result under a comment keeps its answer
+and its change there, and a question stays as text, with no Apply, Reply, Discard,
+Retry or answer form (`readOnlyCommentsOf` marks the comments `isReadOnly`, and
+`CommentResult` draws it actionless; `DiffView/readOnlyResults.test.tsx`). The section carries no Fix, Push, Rewrite or
 `PR #N` control; Write review opens from the pull request's action
 ([diff-notes.md](diff-notes.md#write-review)).
 

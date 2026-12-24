@@ -9,6 +9,7 @@ export const readOnlyCommentsOf = ({ comments }: Params): DiffComments => ({
   submitLabel: comments.submitLabel,
   composerLabel: comments.composerLabel,
   allowFileLevel: false,
+  isReadOnly: true,
   onSubmit: comments.onSubmit,
   ...(comments.allPaths !== undefined && { allPaths: comments.allPaths }),
   ...(comments.onOpenInComments !== undefined && {

@@ -245,6 +245,7 @@ export const CommentThread = ({ thread, comments }: Props) => {
         <ThreadCommentResult
           sessionId={thread.fixTarget.sessionId}
           threadId={thread.fixTarget.threadId}
+          isActionless={comments.isReadOnly === true}
           onGoToComment={comments.onGoToComment}
           onShowInDiff={comments.onShowInDiff}
           canShowInDiff={comments.hasDiffPlace}
