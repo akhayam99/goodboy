@@ -10,6 +10,8 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { guideIndexSlot } from '../../../features/voice/guide/guideIndexSlot';
+import { turnEntryOf } from '../../../features/voice/turnEntryOf';
+import { turnsStateOf } from '../../../features/voice/turnsStateOf';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -156,6 +158,38 @@ describe('the tool loop', () => {
       refs: [{ kind: 'session', id: fx.s2.id }],
     });
     expect(loop()?.status).toBe('done');
+  });
+
+  it('writes the language of most of the last phrases, but follows a long phrase in its own', async () => {
+    const earlier = (id: string, language: string) =>
+      turnEntryOf({
+        id,
+        said: 'una frase',
+        languages: [language],
+        source: 'voice',
+        outcome: 'Done',
+        status: 'done',
+        steps: [],
+        createdAt: '2026-10-07T08:00:00.000Z',
+        workspaceId: fx.workspace.id,
+        threadId: null,
+      });
+    store.setState(turnsStateOf({ entries: ['a', 'b', 'c', 'd'].map((id) => earlier(id, 'it')) }));
+    model.say({ text: sayText('Fatto.') });
+    model.say({ text: sayText('Done.') });
+
+    await store
+      .getState()
+      .submitUtterance({ text: "Let's go", language: 'en', source: 'voice', ports: kit.ports });
+    await store.getState().submitUtterance({
+      text: 'please update the main branch of payments-api',
+      language: 'en',
+      source: 'voice',
+      ports: kit.ports,
+    });
+
+    expect(model.prompts[0]?.userMessage).toContain('Language: it');
+    expect(model.prompts[1]?.userMessage).toContain('Language: en');
   });
 
   it('shows no row for a lone target the sentence already names, and still remembers it', async () => {

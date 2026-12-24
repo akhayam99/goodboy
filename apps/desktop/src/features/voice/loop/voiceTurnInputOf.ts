@@ -4,6 +4,7 @@ import type { AppStore } from '../../../store/store';
 import { voiceScreenOf } from '../voiceScreenOf';
 import { openWatchLinesOf } from '../watch/openWatchLinesOf';
 import { planHereOf } from '../planHereOf';
+import { replyLanguageOf } from '../thread/replyLanguageOf';
 
 type Params = {
   readonly state: AppStore;
@@ -47,7 +48,11 @@ export const voiceTurnInputOf = ({
   shortlist,
   screen: voiceScreenOf({ state, sessionId }),
   utterance: said,
-  language,
+  language: replyLanguageOf({
+    said,
+    language,
+    recent: state.voiceTurnIds.flatMap((id) => state.voiceTurns[id]?.languages.slice(0, 1) ?? []),
+  }),
   ...(context === undefined ? {} : { context }),
   watches: openWatchLinesOf({ state }),
   openConfirm: openConfirmOf({ state }),
