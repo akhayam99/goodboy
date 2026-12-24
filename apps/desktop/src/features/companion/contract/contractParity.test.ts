@@ -15,7 +15,7 @@ import type {
 
 describe('the contract vocabulary', () => {
   it('names the same attention reasons, stages, tones and marks as the app', () => {
-    expectTypeOf<AttentionReason>().toEqualTypeOf<SessionAttentionReason>();
+    expectTypeOf<AttentionReason>().toEqualTypeOf<Exclude<SessionAttentionReason, 'browser-ask'>>();
     expectTypeOf<ContractStage>().toEqualTypeOf<SessionStage>();
     expectTypeOf<ContractTone>().toEqualTypeOf<Tone>();
     expectTypeOf<ContractMarkState>().toEqualTypeOf<StatusMarkState>();

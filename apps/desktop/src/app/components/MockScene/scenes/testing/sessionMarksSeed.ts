@@ -21,6 +21,7 @@ import {
 import { aPlanRow, aView } from '../../../../../features/auto/testing/autoViewFixtures';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { useAppStore } from '../../../../../store';
+import type { BrowserLend } from '../../../../../store/slices/browser-lend/types';
 import type { SessionGithubState } from '../../../../../store/types';
 import { SESSION, WORKSPACE_ID, seedWorkflowScene } from '../workflowSeed';
 import { seedWorkspaceChrome } from '../audit/workspaceChrome';
@@ -204,6 +205,11 @@ const SESSIONS: ReadonlyArray<Session> = [
     slug: 'slack',
     goal: 'Answer the Acme thread about refunds',
     openedAt: '2026-10-07T09:03:00.000Z',
+  }),
+  sessionOf({
+    slug: 'browser',
+    goal: 'Send the Northwind invoices',
+    openedAt: '2026-10-07T09:02:00.000Z',
   }),
   sessionOf({
     slug: 'reply',
@@ -397,6 +403,32 @@ const SLACK_DRAFT: IntegrationDraft = {
   decidedAt: null,
 };
 
+const BROWSER_LEND: BrowserLend = {
+  tabId: 'mock-marks-tab-browser',
+  sessionId: idOf({ slug: 'browser' }),
+  origin: 'https://northwind.test',
+  state: 'lent',
+  endReason: null,
+  lastRead: null,
+  readKinds: [],
+  canAct: true,
+  isActSupported: true,
+  lastAct: null,
+  isAtSignIn: false,
+  askEnd: null,
+  ask: {
+    id: 'mock-marks-ask-browser',
+    kind: 'click',
+    label: 'Send invoice',
+    text: null,
+    askedAt: Date.parse(clock.iso({ at: '2026-10-07T09:00:00.000Z' })),
+    also: null,
+    to: null,
+    fields: [],
+    moreFields: 0,
+  },
+};
+
 const PHASE_RUNS: Readonly<Record<string, ReadonlyArray<Agent>>> = {
   [idOf({ slug: 'rungo' })]: [stepAgentFor({ slug: 'rungo' })],
   [idOf({ slug: 'autowait' })]: [autoRootFor({ slug: 'autowait' })],
@@ -448,6 +480,10 @@ export const seedSessionMarks = (): Session => {
     },
     autoTreeViews: { ...state.autoTreeViews, [idOf({ slug: 'autowait' })]: [AUTO_VIEW] },
     sessionSlackDrafts: { ...state.sessionSlackDrafts, [idOf({ slug: 'slack' })]: [SLACK_DRAFT] },
+    browserLends: {
+      ...state.browserLends,
+      [idOf({ slug: 'browser' })]: { [BROWSER_LEND.tabId]: BROWSER_LEND },
+    },
     sessionGroupExpanded: { done: true },
     sessionViewPrefs: {
       [WORKSPACE_ID]: {

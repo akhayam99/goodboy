@@ -1,14 +1,16 @@
 import type { Agent, Session, SessionAttentionReason } from '@goodboy/types';
 import type { AppState } from '../../types';
 import { agentHasUnread } from '../agents/agentHasUnread';
-import { pendingAsksOf } from '../browser-lend/pendingAsksOf';
+import { outsideWaitsOf, type OutsideWaits, type OutsideWaitsState } from './outsideWaitsOf';
 
 type AttentionSinceState = Pick<AppState, 'sessionPhaseRuns' | 'agentTurnState'> &
-  Partial<Pick<AppState, 'sessionOpenQuestions' | 'sessionSlackDrafts' | 'browserLends'>>;
+  Partial<Pick<AppState, 'sessionOpenQuestions'>> &
+  OutsideWaitsState;
 
 type Params = {
   readonly state: AttentionSinceState;
   readonly session: Session;
+  readonly outside?: OutsideWaits;
   readonly reason: SessionAttentionReason | null;
 };
 
@@ -35,7 +37,12 @@ const earliestOf = ({ times }: EarliestParams): number | null => {
   return known.length === 0 ? null : Math.min(...known);
 };
 
-export const attentionSinceOf = ({ state, session, reason }: Params): number | null => {
+export const attentionSinceOf = ({
+  state,
+  session,
+  outside = outsideWaitsOf({ state, sessionId: session.id }),
+  reason,
+}: Params): number | null => {
   const sessionId = session.id;
   const agents = state.sessionPhaseRuns[sessionId] ?? NO_AGENTS;
   if (reason === 'needs-approval') {
@@ -64,18 +71,10 @@ export const attentionSinceOf = ({ state, session, reason }: Params): number | n
     });
   }
   if (reason === 'slack-reply-waiting') {
-    return earliestOf({
-      times: (state.sessionSlackDrafts?.[sessionId] ?? [])
-        .filter((draft) => draft.status === 'pending')
-        .map((draft) => msOf({ value: draft.createdAt })),
-    });
+    return outside.slackReplySince;
   }
   if (reason === 'browser-ask') {
-    return earliestOf({
-      times: pendingAsksOf({ lends: state.browserLends?.[sessionId] }).map(
-        (pending) => pending.ask.askedAt,
-      ),
-    });
+    return outside.browserAskSince;
   }
   return null;
 };

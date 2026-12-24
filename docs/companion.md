@@ -507,6 +507,9 @@ files. A test in `scripts/gen-mobile-contract.test.mjs` fails when a type or a
 token changes and `CONTRACT_VERSION` does not: bump it, then run
 `node scripts/gen-mobile-contract.mjs --lock`. A vocabulary test fails when the
 contract names an attention reason, stage, tone or mark the app does not.
+A phone fails on a reason it does not know, so a wait only the Mac can answer goes
+out under a known one: `phoneReasonOf` sends a browser ask as `needs-approval`,
+with the words of the Mac and no decision to tap.
 
 Contract version 8 adds the `allowAlways` permission verdict; version 9 adds
 `alwaysRule` to the permission decision: `{ scope: 'workspace', label, pattern }`,

@@ -84,7 +84,8 @@ export const stageInfoOf = (
   const isBranchless = isBranchlessSession({
     branch: state.sessionBranches[sessionId],
   });
-  const { staged, request, work, requestFetch } = branch ?? branchFactsOf({ state, sessionId });
+  const { staged, request, work, requestFetch, outside } =
+    branch ?? branchFactsOf({ state, sessionId });
   const live = liveWorkOfSession({ state, session });
   const attention = resolveAttentionOf({
     threads: liveThreadsOf({
@@ -110,6 +111,7 @@ export const stageInfoOf = (
   const waits = attentionWaitsOf({
     state,
     session,
+    outside,
     settledAt: () => settleOf().settledAt,
   });
   const info = deriveSessionStage({
@@ -158,6 +160,6 @@ export const stageInfoOf = (
   return {
     ...info,
     ...(live.runningCount > 0 && { runningCount: live.runningCount }),
-    attentionSince: attentionSinceOf({ state, session, reason: info.attention }),
+    attentionSince: attentionSinceOf({ state, session, outside, reason: info.attention }),
   };
 };
