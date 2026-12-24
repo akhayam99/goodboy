@@ -82,6 +82,9 @@ export const runControl =
       ) {
         return 'none';
       }
+      if (isLate) {
+        return 'loose';
+      }
       await get().pickCandidate({ planId: plan.id, stepIndex, candidateIndex });
       return 'ran';
     }
