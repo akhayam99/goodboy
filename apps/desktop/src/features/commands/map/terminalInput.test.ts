@@ -259,7 +259,7 @@ describe('terminal.press', () => {
 
     expect(stepNow()?.pending).toMatchObject({
       kind: 'confirm',
-      text: 'Press Y in the terminal tab tab-shell, which asks "Delete every branch? [y/N]". That tab is not on screen.',
+      text: `Press Y in the terminal tab tab-shell, which asks "Delete every branch? [y/N]". That tab isn't on screen.`,
     });
     expect(written).toEqual([]);
 

@@ -120,8 +120,6 @@ const asked = () =>
 
 const savedIn = (workspaceId: WorkspaceId) => listVoiceThreads({ db: storySqlite(), workspaceId });
 
-const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 50));
-
 const lastPrompt = (): string =>
   model.prompts.filter((prompt) => !prompt.systemPrompt.includes('running summary')).at(-1)
     ?.userMessage ?? '';
@@ -385,7 +383,6 @@ describe('one conversation', () => {
     await store.getState().loadVoiceThread({ workspaceId: HARBORLINE });
     gate.open();
     await late;
-    await settle();
 
     expect(thread()?.id).toBe(other?.id);
     expect(thread()?.turns.map((turn) => turn.said)).toEqual(['what waits here']);
@@ -413,8 +410,10 @@ describe('one conversation', () => {
     model.say({ text: 'They asked what needs them.' });
     gate.open();
     await late;
-    await vi.waitFor(() => expect(foldCalls()).toHaveLength(1));
-    await settle();
+    await vi.waitFor(async () => {
+      const closed = (await savedIn(fx.workspace.id)).find((row) => row.id === first?.id);
+      expect(closed?.summary).toBe('They asked what needs them.');
+    });
 
     expect(fresh?.id).not.toBe(first?.id);
     expect(thread()?.id).toBe(fresh?.id);

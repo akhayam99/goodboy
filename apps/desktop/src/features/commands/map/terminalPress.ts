@@ -75,7 +75,7 @@ export const TERMINAL_PRESS: AnyVoiceCommand = commandFromStoreWrite<Args>({
       }
       const asked = target.wait.question === null ? '' : `, which asks "${target.wait.question}"`;
       return {
-        text: `Press ${keys.label} in the terminal tab ${target.label}${asked}. That tab is not on screen.`,
+        text: `Press ${keys.label} in the terminal tab ${target.label}${asked}. That tab isn't on screen.`,
         verb: 'Press',
       };
     },
