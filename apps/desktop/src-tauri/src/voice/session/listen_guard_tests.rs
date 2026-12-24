@@ -25,6 +25,7 @@ fn main_params() -> ListenParams<'static> {
         window_label: "main",
         language: "it",
         vocabulary: Vec::new(),
+        words: Default::default(),
         offered: Vec::new(),
         settled: None,
     }

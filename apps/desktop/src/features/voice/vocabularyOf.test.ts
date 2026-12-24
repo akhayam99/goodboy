@@ -13,8 +13,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { aProject, aSession, anAgent, nextWorkspaceId } from '@goodboy/types/testing';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, type StoryStore } from '../../store/storyHarness';
 import type { AppStore } from '../../store/store';
-import { MAX_VOCABULARY_NAMES, MAX_VOCABULARY_WORDS, vocabularyOf } from './vocabularyOf';
-import { VOICE_VERBS } from './voiceVerbs';
+import { MAX_VOCABULARY_NAMES, vocabularyOf } from './vocabularyOf';
 
 let store: StoryStore;
 
@@ -38,19 +37,15 @@ const stateOf = ({ projects, goals = [] }: StateParams): AppStore => ({
 });
 
 describe('vocabularyOf', () => {
-  it('puts the command verbs of both languages first, then projects, then session goals', () => {
+  it('lists the projects first, then the session goals, and no command word', () => {
     const words = vocabularyOf({
       state: stateOf({ projects: ['ledger-core', 'notify-relay'], goals: ['Fix the rounding'] }),
     });
-    expect(words.slice(0, VOICE_VERBS.length)).toEqual(VOICE_VERBS);
-    expect(words.slice(VOICE_VERBS.length, VOICE_VERBS.length + 2)).toEqual([
-      'ledger-core',
-      'notify-relay',
-    ]);
+    expect(words.slice(0, 2)).toEqual(['ledger-core', 'notify-relay']);
     expect(words.indexOf('Fix the rounding')).toBeGreaterThan(words.indexOf('notify-relay'));
-    expect(words).toContain('mergia');
-    expect(words).toContain('merge');
-    expect(words).toContain('pull request');
+    expect(words).not.toContain('mergia');
+    expect(words).not.toContain('merge');
+    expect(words).not.toContain('open the calendar');
   });
 
   it('adds the branches and the titles of the sessions and the agent roles after the projects', () => {
@@ -63,8 +58,7 @@ describe('vocabularyOf', () => {
       },
     };
     const words = vocabularyOf({ state });
-    const from = VOICE_VERBS.length;
-    expect(words.slice(from, from + 2)).toEqual(['ledger-core', 'fix-ledger-sync']);
+    expect(words.slice(0, 2)).toEqual(['ledger-core', 'fix-ledger-sync']);
     expect(words).toContain('planner');
     expect(words).toContain('Fix the rounding');
   });
@@ -82,18 +76,17 @@ describe('vocabularyOf', () => {
     expect(words).not.toContain('Northwind');
   });
 
-  it('caps the names, keeps the verbs and stays inside the word cap', () => {
+  it('caps the names', () => {
     const projects = Array.from({ length: 200 }, (_, index) => `project-${index}`);
     const words = vocabularyOf({ state: stateOf({ projects }) });
-    expect(words.length).toBeLessThanOrEqual(MAX_VOCABULARY_WORDS);
-    expect(words.slice(0, VOICE_VERBS.length)).toEqual(VOICE_VERBS);
-    const named = words.filter((word) => word.startsWith('project-'));
-    expect(named.length).toBeLessThanOrEqual(MAX_VOCABULARY_NAMES);
-    expect(named[0]).toBe('project-0');
+    expect(words.length).toBeLessThanOrEqual(MAX_VOCABULARY_NAMES);
+    expect(words[0]).toBe('project-0');
   });
 
   it('lists a word once', () => {
-    const words = vocabularyOf({ state: stateOf({ projects: ['merge', 'deploy'] }) });
-    expect(words.filter((word) => word === 'merge')).toHaveLength(1);
+    const words = vocabularyOf({
+      state: stateOf({ projects: ['ledger-core'], goals: ['ledger-core'] }),
+    });
+    expect(words.filter((word) => word === 'ledger-core')).toHaveLength(1);
   });
 });

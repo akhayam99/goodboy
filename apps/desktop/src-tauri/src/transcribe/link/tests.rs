@@ -73,6 +73,7 @@ fn phrase(language: &str, vocabulary: &[&str], is_partial: bool) -> CommandReque
         samples: vec![0.1; 1_600],
         language: language.to_string(),
         vocabulary: vocabulary.iter().map(|word| word.to_string()).collect(),
+        words: Default::default(),
         offered: Vec::new(),
         settled: None,
         is_partial,

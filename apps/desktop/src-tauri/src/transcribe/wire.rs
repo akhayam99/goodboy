@@ -32,6 +32,8 @@ pub(crate) enum Request {
         sample_count: u32,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         vocabulary: Vec<String>,
+        #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+        words: std::collections::BTreeMap<String, Vec<String>>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         offered: Vec<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
