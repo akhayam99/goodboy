@@ -45,7 +45,7 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   look({
     name: 'look.session',
     description:
-      'One session, the one on screen when none is given: stage, whether its Lead is working or finished, agents with state, cost, linked task, pull request with checks, next step.',
+      'One session, the one on screen when none is given: stage, whether its Lead is working or finished, agents with state, the branch of each project, the scripts that run or ended, cost, linked task, pull request with checks, next step.',
     args: [SESSION_ARG],
   }),
   look({
@@ -92,6 +92,11 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
     name: 'look.projects',
     description:
       'The projects of the workspace with a handle: branch checked out, how far behind main, uncommitted changes or not, sessions on each.',
+  }),
+  look({
+    name: 'look.ports',
+    description:
+      'What listens on the ports of this computer: the ports, the process, its kind (server, script, terminal, agent), and the project and session that own it.',
   }),
   look({
     name: 'look.checkLog',

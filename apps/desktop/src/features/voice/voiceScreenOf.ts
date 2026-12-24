@@ -91,13 +91,8 @@ const reviewCommentsOf = ({ state, sessionId }: Params): ReadonlyArray<string> =
     });
 };
 
-const placeOf = ({ state, sessionId }: Params): string => {
-  const place = selectColumnPlace({ state });
-  return place === null && sessionId !== null ? 'session' : railPlaceOf({ place });
-};
-
 export const voiceScreenOf = ({ state, sessionId }: Params): VoiceScreen => ({
-  place: placeOf({ state, sessionId }),
+  place: railPlaceOf({ place: selectColumnPlace({ state }) }),
   titles: [
     ...titlesOf({ state, sessionId }),
     ...reviewCommentsOf({ state, sessionId }),

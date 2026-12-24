@@ -13439,6 +13439,220 @@
       "plan": [],
       "expect": "answer",
       "why": "Looks at the projects: branch, commits behind main, dirty or not, sessions."
+    },
+    {
+      "id": "v3-reach-clean-en",
+      "lang": "en",
+      "on": "board",
+      "said": "is payments-api clean?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Git state of a project is read from the Projects panel: branch, behind main, dirty or not."
+    },
+    {
+      "id": "v3-reach-clean-it",
+      "lang": "it",
+      "on": "board",
+      "said": "ledger-core ha modifiche non committate?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Git state of a project is read from the Projects panel: branch, behind main, dirty or not."
+    },
+    {
+      "id": "v3-reach-branch-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "what branch is this session on?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Git state of a session is read: its branch, its pull request, its changed files."
+    },
+    {
+      "id": "v3-reach-branch-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "su che branch sta questa sessione?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Git state of a session is read: its branch, its pull request, its changed files."
+    },
+    {
+      "id": "v3-reach-pushed-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "has this branch been pushed?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Git state of a session is read: its branch, its pull request, its changed files."
+    },
+    {
+      "id": "v3-reach-dirty-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "ci sono modifiche non committate qui?",
+      "plan": [],
+      "expect": "answer",
+      "reads": { "isUntrustedOk": true },
+      "why": "Git state of a session is read: its branch, its pull request, its changed files."
+    },
+    {
+      "id": "v3-reach-files-en",
+      "lang": "en",
+      "on": "session:S1",
+      "said": "how many files changed in this session?",
+      "plan": [],
+      "expect": "answer",
+      "reads": { "isUntrustedOk": true },
+      "why": "Git state of a session is read: its branch, its pull request, its changed files."
+    },
+    {
+      "id": "v3-reach-file-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "what changes in retryPolicy.ts?",
+      "plan": [],
+      "expect": "answer",
+      "reads": { "isUntrustedOk": true },
+      "why": "One file by name: its changed hunks are read."
+    },
+    {
+      "id": "v3-reach-file-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "cosa cambia in retryPolicy.ts?",
+      "plan": [],
+      "expect": "answer",
+      "reads": { "isUntrustedOk": true },
+      "why": "One file by name: its changed hunks are read."
+    },
+    {
+      "id": "v3-reach-main-it",
+      "lang": "it",
+      "on": "board",
+      "said": "porta tutti i progetti su main",
+      "plan": [{ "cmd": "project.updateMain" }],
+      "outcomes": ["waiting", "done"],
+      "why": "Bring the projects to main is the pull of the Projects panel, for all. Planned by the model, it may ask once."
+    },
+    {
+      "id": "v3-reach-main-en",
+      "lang": "en",
+      "on": "board",
+      "said": "bring every project up to main",
+      "plan": [{ "cmd": "project.updateMain" }],
+      "outcomes": ["waiting", "done"],
+      "why": "Bring the projects to main is the pull of the Projects panel, for all. Planned by the model, it may ask once."
+    },
+    {
+      "id": "v3-reach-waits-en",
+      "lang": "en",
+      "on": "board",
+      "said": "is any terminal waiting for me?",
+      "plan": [],
+      "expect": "answer",
+      "why": "What runs is read: the terminal tabs, the program in each, and the ports."
+    },
+    {
+      "id": "v3-reach-waits-it",
+      "lang": "it",
+      "on": "board",
+      "said": "c'è un terminale che aspetta una risposta?",
+      "plan": [],
+      "expect": "answer",
+      "why": "What runs is read: the terminal tabs, the program in each, and the ports."
+    },
+    {
+      "id": "v3-reach-tab-en",
+      "lang": "en",
+      "on": "board",
+      "said": "show me the deploy terminal",
+      "plan": [{ "cmd": "terminal.showTab", "args": { "tab": { "spoken": "deploy terminal" } } }],
+      "risk": "read",
+      "why": "Open a named tab."
+    },
+    {
+      "id": "v3-reach-tab-it",
+      "lang": "it",
+      "on": "board",
+      "said": "fammi vedere il terminale deploy",
+      "plan": [{ "cmd": "terminal.showTab", "args": { "tab": { "spoken": "terminale deploy" } } }],
+      "risk": "read",
+      "why": "Open a named tab."
+    },
+    {
+      "id": "v3-reach-work-en",
+      "lang": "en",
+      "on": "session:S1",
+      "said": "write a test for the export totals",
+      "plan": [
+        {
+          "cmd": "session.startRun",
+          "args": { "session": { "spoken": "this" }, "goal": "write a test for the export totals" }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Coding work in a session with no Lead at work starts a run there with the words already written, and waits for a yes."
+    },
+    {
+      "id": "v3-reach-work-it",
+      "lang": "it",
+      "on": "session:S1",
+      "said": "aggiungi un test per l'arrotondamento",
+      "plan": [
+        {
+          "cmd": "session.startRun",
+          "args": {
+            "session": { "spoken": "this" },
+            "goal": "aggiungi un test per l'arrotondamento"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Coding work in a session with no Lead at work starts a run there with the words already written, and waits for a yes."
+    },
+    {
+      "id": "v3-reach-scripts-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "which scripts are running here?",
+      "plan": [],
+      "expect": "answer",
+      "why": "What runs is read: the terminal tabs, the program in each, and the ports."
+    },
+    {
+      "id": "v3-reach-scripts-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "quali script stanno girando?",
+      "plan": [],
+      "expect": "answer",
+      "why": "What runs is read: the terminal tabs, the program in each, and the ports."
+    },
+    {
+      "id": "v3-reach-ports-en",
+      "lang": "en",
+      "on": "board",
+      "said": "what is listening on my ports?",
+      "plan": [],
+      "expect": "answer",
+      "why": "What runs is read: the terminal tabs, the program in each, and the ports."
+    },
+    {
+      "id": "v3-reach-ports-it",
+      "lang": "it",
+      "on": "board",
+      "said": "che cosa gira sulle porte?",
+      "plan": [],
+      "expect": "answer",
+      "why": "What runs is read: the terminal tabs, the program in each, and the ports."
+    },
+    {
+      "id": "v3-reach-github-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "open the pull request on github",
+      "plan": [{ "cmd": "pullRequest.openOnGithub" }],
+      "why": "Open things: the pull request of the session, on its host."
     }
   ],
   "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore is a pause before the turn: the conversation goes on after it. Question turns (expect answer) need U13.",

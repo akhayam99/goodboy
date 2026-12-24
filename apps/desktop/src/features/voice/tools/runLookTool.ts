@@ -12,6 +12,7 @@ import { lookPullRequest } from './look/lookPullRequest';
 import { lookScreen } from './look/lookScreen';
 import { lookSession } from './look/lookSession';
 import { lookSessions, type SessionsFilter } from './look/lookSessions';
+import { lookPorts } from './look/lookPorts';
 import { lookProjects } from './look/lookProjects';
 import { lookSettings } from './look/lookSettings';
 import { lookTasks } from './look/lookTasks';
@@ -172,6 +173,9 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
   }
   if (tool === 'look.terminals') {
     return { isOk: true, data: lookTerminals({ ...base, workspaceId }) };
+  }
+  if (tool === 'look.ports') {
+    return { isOk: true, data: lookPorts(base) };
   }
   if (tool === 'look.projects') {
     return { isOk: true, data: lookProjects({ ...base, workspaceId }) };

@@ -9,6 +9,8 @@ vi.mock('../../../shared/lib/db', async () =>
   (await import('../../../store/storyHarness')).dbLibModuleMock(),
 );
 
+import { handleTableOf } from '../../voice/tools/handleTableOf';
+import { runLookTool } from '../../voice/tools/runLookTool';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MonitorProcess, MonitorSnapshot } from '@goodboy/core/monitoring';
 import { brandId, type MountId, type SessionProjectMount, type WorkspaceId } from '@goodboy/types';
@@ -157,6 +159,41 @@ describe('port.stop', () => {
 
     expect(scheduled).toEqual([]);
     expect(stepNow()?.status).toBe('failed');
+  });
+});
+
+describe('look.ports', () => {
+  it('reads what listens on each port, with the project and the session that own it', () => {
+    const handles = handleTableOf();
+
+    const look = runLookTool({
+      tool: 'look.ports',
+      args: {},
+      state: store.getState(),
+      handles,
+      workspaceId: WORKSPACE,
+      now: Date.now(),
+    });
+
+    expect(look.isOk && look.data).toMatchObject({
+      count: 1,
+      running: [{ ports: [3000], process: 'node', project: 'payments-api' }],
+    });
+  });
+
+  it('reads ports that were never scanned as not read, never as none', () => {
+    store.setState({ monitorSnapshot: null });
+
+    const look = runLookTool({
+      tool: 'look.ports',
+      args: {},
+      state: store.getState(),
+      handles: handleTableOf(),
+      workspaceId: WORKSPACE,
+      now: Date.now(),
+    });
+
+    expect(look.isOk && look.data).toMatchObject({ isRead: false, count: null, running: [] });
   });
 });
 

@@ -12,7 +12,24 @@ type Params = {
 const TERMINAL_TOOLS: ReadonlyArray<string> = ['look.terminal', 'look.terminals'];
 const PROJECTS_TOOL = 'look.projects';
 const PROJECTS_MAX_AGE_MS = 60_000;
-const PROJECTS_LIMIT_MS = 3000;
+const PORTS_TOOL = 'look.ports';
+const READ_LIMIT_MS = 3000;
+
+type LimitParams = {
+  readonly read: Promise<unknown>;
+};
+
+const withinLimit = ({ read }: LimitParams): Promise<unknown> => {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const limit = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, READ_LIMIT_MS);
+  });
+  return Promise.race([read, limit]).finally(() => {
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
+  });
+};
 
 export const warmLooks = async ({ looks, state, workspaceId }: Params): Promise<void> => {
   if (workspaceId === null) {
@@ -30,20 +47,14 @@ export const warmLooks = async ({ looks, state, workspaceId }: Params): Promise<
   const checkedAt = state.repoCheckedAt[workspaceId];
   const isStale = checkedAt === undefined || Date.now() - checkedAt > PROJECTS_MAX_AGE_MS;
   if (tools.includes(PROJECTS_TOOL) && isStale) {
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const limit = new Promise<void>((resolve) => {
-      timer = setTimeout(resolve, PROJECTS_LIMIT_MS);
-    });
     reads.push(
-      Promise.race([
-        state.checkRepoDivergence({ workspaceId, maxAgeMs: PROJECTS_MAX_AGE_MS }),
-        limit,
-      ]).finally(() => {
-        if (timer !== null) {
-          clearTimeout(timer);
-        }
+      withinLimit({
+        read: state.checkRepoDivergence({ workspaceId, maxAgeMs: PROJECTS_MAX_AGE_MS }),
       }),
     );
+  }
+  if (tools.includes(PORTS_TOOL)) {
+    reads.push(withinLimit({ read: state.refreshMonitorSnapshot() }));
   }
   await Promise.allSettled(reads);
 };

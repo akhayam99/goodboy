@@ -21,6 +21,7 @@ const LABELS: Readonly<{ [tool: string]: string }> = {
   'look.diff': 'Diff',
   'look.terminals': 'Terminals',
   'look.projects': 'Projects',
+  'look.ports': 'Ports',
 };
 
 export const lookLabelOf = ({ tool }: Params): string => {

@@ -253,14 +253,25 @@ describe('a terminal tab named by what it does', () => {
 
 describe('a request for coding work', () => {
   it('shows the model the Lead of the open session as the one to hand the work to', async () => {
-    store.setState({ currentSessionId: fx.s1.id });
+    store.setState({ currentSessionId: fx.s1.id, autoTreeViews: leadViewsOf({ fx }) });
     model.say({ text: JSON.stringify({ calls: [{ tool: 'say', args: { text: 'Ok.' } }] }) });
 
     await say({ text: 'add a test for the half even rounding' });
 
     expect(model.prompts.at(-1)?.userMessage).toContain('- lead.send(');
     expect(model.prompts.at(-1)?.userMessage).not.toContain('- session.start(');
-    expect(model.prompts.at(-1)?.userMessage).toContain('Place on screen: session');
+    expect(model.prompts.at(-1)?.userMessage).not.toContain('- session.startRun(');
+  });
+
+  it('shows the model a new run when the open session has no Lead', async () => {
+    store.setState({ currentSessionId: fx.s1.id, autoTreeViews: {} });
+    model.say({ text: JSON.stringify({ calls: [{ tool: 'say', args: { text: 'Ok.' } }] }) });
+
+    await say({ text: 'add a test for the half even rounding' });
+
+    expect(model.prompts.at(-1)?.userMessage).toContain('- session.startRun(');
+    expect(model.prompts.at(-1)?.userMessage).not.toContain('- lead.send(');
+    expect(model.prompts.at(-1)?.userMessage).not.toContain('- session.start(');
   });
 
   it('shows the model a new session as the way to hand the work over with no session open', async () => {
@@ -270,5 +281,6 @@ describe('a request for coding work', () => {
     await say({ text: 'add a test for the half even rounding' });
 
     expect(model.prompts.at(-1)?.userMessage).toContain('- session.start(');
+    expect(model.prompts.at(-1)?.userMessage).not.toContain('- session.startRun(');
   });
 });
