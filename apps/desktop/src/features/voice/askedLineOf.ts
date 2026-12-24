@@ -15,11 +15,16 @@ const plainOf = ({ line }: LineParams): string =>
     .replace(/[.!?]+$/, '')
     .toLowerCase();
 
+const doneOf = ({ line }: LineParams): string => {
+  const lower = line.toLowerCase();
+  return doneTextOf({ text: `${lower.charAt(0).toUpperCase()}${lower.slice(1)}` }) ?? line;
+};
+
 export const askedLineOf = ({ asked, text }: Params): string | null => {
   if (asked === null) {
     return null;
   }
-  const said = plainOf({ line: asked });
-  const lines = [text, doneTextOf({ text }) ?? text];
-  return lines.some((line) => plainOf({ line }) === said) ? null : asked;
+  const shown = plainOf({ line: text });
+  const sentences = [asked, doneOf({ line: asked })];
+  return sentences.some((line) => plainOf({ line }) === shown) ? null : asked;
 };
