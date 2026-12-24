@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { brandId, type ProviderRunId } from '@goodboy/types';
-import { agentFixture } from '../../../__tests__/helpers/actionFixtures';
-import { aDelegation } from '../../../features/auto/testing/autoViewFixtures';
+import { agentFixture } from '../../../../__tests__/helpers/actionFixtures';
+import { aDelegation } from '../../../../features/auto/testing/autoViewFixtures';
 import { agentRoutingOf } from './agentRoutingOf';
 
 const CURSOR_RUN = brandId<ProviderRunId>({ value: 'run-cursor' });

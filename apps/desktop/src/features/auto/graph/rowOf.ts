@@ -1,7 +1,10 @@
 import { autoRefusalUserReason } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, AgentId, OpenQuestion, TurnState } from '@goodboy/types';
-import { agentRoutingOf, type AgentRouting } from '../../../store/slices/turn/agentRoutingOf';
+import {
+  agentRoutingOf,
+  type AgentRouting,
+} from '../../../store/slices/turn/agentRouting/agentRoutingOf';
 import { agentStateOf } from '../../workTreeModel/agentStateOf';
 import { delegationClosedOf } from '../delegationClosedOf';
 import { textField } from '../chat/readJson';

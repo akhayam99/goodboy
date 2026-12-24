@@ -1,5 +1,5 @@
 import type { ProviderId } from '@goodboy/types';
-import type { AgentRouting } from '../../../store/slices/turn/agentRoutingOf';
+import type { AgentRouting } from '../../../store/slices/turn/agentRouting/agentRoutingOf';
 import { modelLineOf } from '../../providers/modelLine/modelLineOf';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import type { DelegationCardModel } from './delegationCardOf';

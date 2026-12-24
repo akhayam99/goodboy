@@ -1,7 +1,7 @@
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, ProviderName, ProviderRunId, TelemetryRecord } from '@goodboy/types';
 import { chosenAgentRouting } from './chosenAgentRouting';
-import { executedAgentRouting, type ExecutedAgentRouting } from './executedAgentRouting';
+import { executedAgentRouting, type ExecutedAgentRouting } from '../executedAgentRouting';
 
 export type AgentRouting = Readonly<{
   provider: ProviderName | null;

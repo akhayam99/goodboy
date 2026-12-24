@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { MessageAttachment } from '@goodboy/types';
 import { Button, Chip, cn, Reveal } from '@goodboy/ui';
 import { AttributionLine } from '../../../../shared/components/AttributionLine';
-import type { AgentRouting } from '../../../../store/slices/turn/agentRoutingOf';
+import type { AgentRouting } from '../../../../store/slices/turn/agentRouting/agentRoutingOf';
 import { NAMES } from '../../../../shared/utils/names';
 import { modelLineOf } from '../../../providers/modelLine/modelLineOf';
 import { attributionOf } from '../../../chat/utils/attributionOf';

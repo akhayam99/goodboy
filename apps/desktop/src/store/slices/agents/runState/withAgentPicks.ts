@@ -1,6 +1,6 @@
 import type { Agent, SessionId } from '@goodboy/types';
-import type { AutoChildRouting } from '../../../features/auto/autoChildRoutingOf';
-import type { AppState } from '../../types';
+import type { AutoChildRouting } from '../../../../features/auto/autoChildRoutingOf';
+import type { AppState } from '../../../types';
 
 type Params = {
   readonly state: Pick<

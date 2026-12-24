@@ -1,6 +1,6 @@
 import type { Agent, AgentId, OpenQuestion, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
-import type { AgentRouting } from '../../../store/slices/turn/agentRoutingOf';
+import type { AgentRouting } from '../../../store/slices/turn/agentRouting/agentRoutingOf';
 import { countsByStateOf } from './countsByStateOf';
 import { foldsOf } from './foldsOf';
 import { nodesOf } from './nodesOf';

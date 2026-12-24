@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import type { OpenQuestion } from '@goodboy/types';
 import { useAppStore, useSessionOpenQuestions } from '../../../../store';
-import { useAutoTrees } from '../../../auto/useAutoTrees';
+import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 import { useMountRows } from '../../../../shared/hooks/useMountRows';
 import type { BranchWork, BranchWorkParams } from '../../../branch/branchWorkTab';
 import { branchGroupKeyOfMount, branchGroupsOf, type BranchGroup } from '../../branchGroupsOf';
@@ -22,7 +22,6 @@ export const useBranchWork = ({
   mountPath,
 }: BranchWorkParams): BranchWork<BranchWorkView> => {
   const sessionId = session.id;
-  useAutoTrees({ sessionId });
   const runs = useSessionRuns({ session });
   const views = useAppStore((state) => state.sessionMounts[sessionId]);
   const mountGroups = useMountRows({ sessionId });
@@ -37,6 +36,22 @@ export const useBranchWork = ({
     }
     void loadSessionOpenQuestions(sessionId);
   }, [isQuestionsLoaded, loadSessionOpenQuestions, sessionId]);
+  const isLeadsLoaded = useAppStore((state) => state.autoTreeViews[sessionId] !== undefined);
+  const loadAutoTrees = useAppStore((state) => state.loadAutoTrees);
+  const reportError = useAppStore((state) => state.reportError);
+  useEffect(() => {
+    if (isLeadsLoaded) {
+      return;
+    }
+    loadAutoTrees({ sessionId }).catch((error: unknown) => {
+      void reportError({
+        recovery: READ_FAILED,
+        title: "Couldn't read the runs",
+        error,
+        sessionId,
+      });
+    });
+  }, [isLeadsLoaded, loadAutoTrees, reportError, sessionId]);
   const mounts = useMemo(
     () => mountGroups.flatMap((group) => [...group.rows, ...group.finishedRows]),
     [mountGroups],

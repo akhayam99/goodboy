@@ -9,8 +9,7 @@ import { Button, Notice } from '@goodboy/ui';
 import type { SessionId, WireframeArtifact } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
-import { providerIdOf } from '../../../../shared/utils/providerIdOf';
-import { modelLabel } from '../../../chat/utils/chat-constants';
+import { routingModelLabelOf } from '../../../chat/utils/routingModelLabelOf';
 import { useWireframeImport } from '../../useWireframeImport';
 import { useWireframeIteration } from '../../hooks/useWireframeIteration';
 import { WireframeImportNotice } from '../WireframeImportNotice';
@@ -59,7 +58,6 @@ export const WireframeWorkspace = ({
   const shownDocument = isOld && viewedDocument !== null ? viewedDocument : document;
   const draft = iteration.draft;
   const isDrafting = draft?.status === 'drafting';
-  const agentName = creator?.name ?? 'Wireframe agent';
   const replaceWireframeSpec = useAppStore((s) => s.replaceWireframeSpec);
   const replacer = useWireframeImport({
     commit: (ready) => replaceWireframeSpec({ sessionId, artifact, sourceText: ready.sourceText }),
@@ -79,7 +77,6 @@ export const WireframeWorkspace = ({
       ? null
       : diffChangeCount({ diff: diffWireframeDocuments({ before: from, after: to }) });
   }, [draft, versions]);
-  const model = routing?.model ?? null;
 
   const latest = useRef({ shownDocument, onScreenChange });
   latest.current = { shownDocument, onScreenChange };
@@ -200,7 +197,7 @@ export const WireframeWorkspace = ({
           currentRevision={artifact.revision}
           viewingRevision={isOld && viewed !== null ? viewed.revision : artifact.revision}
           drafting={isDrafting ? { revision: draft.fromRevision + 1, ask: draft.ask } : null}
-          agentName={agentName}
+          agentName={creator?.name ?? 'Wireframe agent'}
           onView={(revision) => setViewing(revision === artifact.revision ? null : revision)}
           onCompare={(revision) => setCompare({ before: revision, after: artifact.revision })}
           onRestore={iteration.restore}
@@ -216,11 +213,7 @@ export const WireframeWorkspace = ({
           <ChangeComposer
             iteration={iteration}
             screenTitle={iteration.scope === 'screen' ? current.title : null}
-            modelLabel={
-              model === null
-                ? null
-                : modelLabel(model, providerIdOf({ value: routing?.provider ?? null }))
-            }
+            modelLabel={routingModelLabelOf({ routing })}
             isBusy={isDrafting}
           />
         )

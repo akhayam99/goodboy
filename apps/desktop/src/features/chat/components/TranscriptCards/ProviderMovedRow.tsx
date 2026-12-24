@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { useProviderHealth } from '../../../../shared/hooks/useProviderHealth';
-import { ProviderInlineConnect } from '../../../providers/components/ProviderInlineConnect';
+import { useInlineSignIn } from '../../hooks/useInlineSignIn';
 import { providerMoveLineOf } from '../../providerMoves/providerMoveLineOf';
 import { formatStoppedProcesses } from '../../utils/formatStoppedProcesses';
 import type { TranscriptItem } from '../../utils/transcript-items';
@@ -21,16 +21,16 @@ export const ProviderMovedRow = ({ item, onRefreshAuth }: Props) => {
     (state) => state.providerAvailability[from]?.state === 'signed-out',
   );
   const [isOpen, setIsOpen] = useState(false);
-  const [isConnecting, setIsConnecting] = useState(false);
+  const signIn = useInlineSignIn({ providerId: from, onDone: onRefreshAuth });
   const stoppedLine = formatStoppedProcesses({ stopped });
   const hasDetail = detail !== null || stoppedLine !== null;
   const isSignedOut = isMarkedOut || health.standing === 'signed_out' || health.isBreakerOpen;
-  const canSignIn = cause === 'authentication' && isSignedOut && !isConnecting;
+  const canSignIn = cause === 'authentication' && isSignedOut && !signIn.isConnecting;
 
   return (
     <TranscriptDisclosure
       tone="neutral"
-      open={isOpen || isConnecting}
+      open={isOpen || signIn.isConnecting}
       data-testid="transcript-provider-moved"
       header={
         <div className="flex min-w-0 items-center gap-tight">
@@ -41,7 +41,7 @@ export const ProviderMovedRow = ({ item, onRefreshAuth }: Props) => {
             {...(hasDetail && { onToggle: () => setIsOpen((wasOpen) => !wasOpen) })}
           />
           {canSignIn ? (
-            <Button size="xs" variant="secondary" onClick={() => setIsConnecting(true)}>
+            <Button size="xs" variant="secondary" onClick={signIn.start}>
               Sign in
             </Button>
           ) : null}
@@ -54,15 +54,7 @@ export const ProviderMovedRow = ({ item, onRefreshAuth }: Props) => {
       {isOpen && stoppedLine !== null ? (
         <p className="text-meta text-muted-foreground">{stoppedLine}</p>
       ) : null}
-      {isConnecting ? (
-        <ProviderInlineConnect
-          providerId={from}
-          onDone={() => {
-            setIsConnecting(false);
-            onRefreshAuth();
-          }}
-        />
-      ) : null}
+      {signIn.panel}
     </TranscriptDisclosure>
   );
 };

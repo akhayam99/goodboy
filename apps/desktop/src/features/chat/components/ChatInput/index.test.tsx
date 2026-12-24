@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { IsoDateTime, ProviderRunId, Session } from '@goodboy/types';
+import { NO_RUN_FACTS } from './testing/noRunFacts';
 import { QUIET_DOCK } from '../ConversationDock/testing/quietDock';
 
 vi.mock('../../../suggestions', () => ({ useSessionSuggestions: () => [] }));
@@ -98,7 +99,6 @@ const {
     consumeOutputHandoffs: (params: { agentId: string; ids: ReadonlyArray<string> }) => void;
     agentQueue: Record<string, ReadonlyArray<{ id: string }>>;
     sessionTelemetry: Record<string, ReadonlyArray<{ kind: string; estimatedCostUsd: number }>>;
-    runRouting: Record<string, never>;
     sessionNudges: Record<string, null>;
     sessionPhaseRuns: Record<string, ReadonlyArray<Record<string, unknown>>>;
     setAgentDraft: (agentId: string, value: string) => void;
@@ -188,7 +188,6 @@ const {
       })),
     agentQueue: {},
     sessionTelemetry: {},
-    runRouting: {},
     sessionNudges: {},
     sessionPhaseRuns: { 'session-1': [] },
     setAgentDraft: (agentId, value) =>
@@ -262,10 +261,7 @@ function resetMockStore() {
     agentEffortOverride: {},
     sessionPhaseRuns: { 'session-1': [] },
     sessionWorktrees: {},
-    sessionTelemetry: {},
-    autoTreeViews: {},
-    agentRunHistory: {},
-    runRouting: {},
+    ...NO_RUN_FACTS,
   });
 }
 

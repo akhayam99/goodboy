@@ -13,9 +13,10 @@ import type {
   TurnEvent,
   UserTurnSentVia,
 } from '@goodboy/types';
-import type { FailoverCause } from '@goodboy/core/auto';
 import { isOpenQuestionAnswerText } from '@goodboy/core/context';
 import { type ArtifactScanState } from '@goodboy/core/artifacts';
+import type { AuthRequiredItem } from '../providerMoves/authRequiredItem';
+import type { ProviderMovedItem } from '../providerMoves/providerMovedItem';
 import { permissionSubjectOf } from '../../permissions/permissionSubjectOf';
 import { decodeAuthRequiredMessage, decodeCliTooOldMessage, type CliTooOldPayload } from '../turn';
 import { failedToolUseIdOf } from './failedToolUseIdOf';
@@ -120,25 +121,8 @@ export type TranscriptItem =
       message: string;
       runId: ProviderRunId;
     }
-  | {
-      kind: 'auth_required';
-      key: string;
-      runId: ProviderRunId;
-      providerId: ProviderId;
-      identity: string | null;
-      detail: string | null;
-    }
-  | {
-      kind: 'provider_moved';
-      key: string;
-      runId: ProviderRunId;
-      from: ProviderId;
-      cause: FailoverCause;
-      to: ProviderId | null;
-      model: string | null;
-      detail: string | null;
-      stopped: ReadonlyArray<StoppedProcess>;
-    }
+  | AuthRequiredItem
+  | ProviderMovedItem
   | {
       kind: 'cli_too_old';
       key: string;

@@ -43,8 +43,8 @@ runs alone: it waits for no question and no artifact.
   `branchGroupShownCountOf`). An archived row keeps its row menu, so `Restore`
   is on it. A branch whose runs are all archived shows only that fold. Artifacts
   and questions are not on this tab.
-- The tab reads the Leads of the session when it opens (`useAutoTrees`), so an
-  older or finished Lead is listed even when no other page read it. A Lead that
+- The tab reads the Leads of the session when the store has none
+  (`useBranchWork`), so an older or finished Lead is listed even when no other page read it. A Lead that
   worked on two branches is on both, once each
   ([runs-list.md](../workflows/runs-list.md) has the membership rule).
 - The tab loads the session's open questions when the store has none

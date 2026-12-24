@@ -1,8 +1,7 @@
-import { useState } from 'react';
 import { Button, Notice } from '@goodboy/ui';
 import type { ProviderId } from '@goodboy/types';
 import { PROVIDER_LABEL } from '../../../providers/providerLabel';
-import { ProviderInlineConnect } from '../../../providers/components/ProviderInlineConnect';
+import { useInlineSignIn } from '../../hooks/useInlineSignIn';
 import { useProviderHealth } from '../../../../shared/hooks/useProviderHealth';
 
 type Props = {
@@ -14,7 +13,7 @@ type Props = {
 export const AuthRequiredCallout = ({ providerId, identity, onRefresh }: Props) => {
   const label = PROVIDER_LABEL[providerId];
   const health = useProviderHealth({ providerId });
-  const [isConnecting, setIsConnecting] = useState(false);
+  const signIn = useInlineSignIn({ providerId, onDone: onRefresh });
   const hasIdentity = identity !== undefined && identity !== null && identity !== '';
   const isRefused = health.standing === 'signed_out' || health.isBreakerOpen;
 
@@ -30,24 +29,16 @@ export const AuthRequiredCallout = ({ providerId, identity, onRefresh }: Props) 
       placement="transcript"
       title={`${label} refused this run`}
       body={
-        (hasIdentity || isConnecting) && (
+        (hasIdentity || signIn.isConnecting) && (
           <div className="flex flex-col gap-2">
             {hasIdentity && <p>Last known identity: {identity}</p>}
-            {isConnecting && (
-              <ProviderInlineConnect
-                providerId={providerId}
-                onDone={() => {
-                  setIsConnecting(false);
-                  onRefresh();
-                }}
-              />
-            )}
+            {signIn.panel}
           </div>
         )
       }
       actions={
-        !isConnecting && (
-          <Button size="sm" variant="secondary" onClick={() => setIsConnecting(true)}>
+        !signIn.isConnecting && (
+          <Button size="sm" variant="secondary" onClick={signIn.start}>
             Sign in again
           </Button>
         )

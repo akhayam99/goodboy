@@ -5,7 +5,7 @@ import type {
   ImplementationCluster,
   PlanWithCount,
 } from '@goodboy/types';
-import type { AgentRouting } from '../../store/slices/turn/agentRoutingOf';
+import type { AgentRouting } from '../../store/slices/turn/agentRouting/agentRoutingOf';
 import { EFFORT_LEVELS } from '../chat/utils/chat-constants';
 import { resolveAgentRowState } from '../workTreeModel/rowState';
 import { ROW_NODE_LABEL, rowStateNode, type RowNode } from '../workTreeModel/rowStateCopy';

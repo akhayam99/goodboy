@@ -18,7 +18,7 @@ import {
 } from '@goodboy/core/providers';
 import { useAppStore } from '../../../store';
 import type { PickedRoute } from '../../components/RoutingPicker/PickedRoute';
-import { chosenAgentRouting } from '../../../store/slices/turn/chosenAgentRouting';
+import { chosenAgentRouting } from '../../../store/slices/turn/agentRouting/chosenAgentRouting';
 import { agentPinApplies } from '../../../store/slices/turn/agentPinApplies';
 import { agentReferenceRouting } from '../../../store/slices/turn/agentReferenceRouting';
 import { stepConfigForAgent } from '../../../store/slices/turn/stepConfigForAgent';

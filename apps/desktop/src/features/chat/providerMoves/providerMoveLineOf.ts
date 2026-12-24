@@ -14,8 +14,8 @@ const WHY: Readonly<Record<FailoverCause, string>> = {
   authentication: 'is signed out',
   usage_limit: 'is out of quota',
   rate_limit: 'is rate limited',
-  unreachable: 'cannot be reached',
-  model_not_available: 'does not offer this model on your account',
+  unreachable: "can't be reached",
+  model_not_available: "doesn't offer this model on your account",
 };
 
 export const providerMoveLineOf = ({ from, cause, to, model }: Params): string => {

@@ -1,22 +1,22 @@
 // @vitest-environment happy-dom
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { brandId, type ProviderRunId } from '@goodboy/types';
-import { agentFixture } from '../../../../__tests__/helpers/actionFixtures';
+import { agentFixture } from '../../../../../__tests__/helpers/actionFixtures';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
   type StoryStore,
-} from '../../../../store/storyHarness';
-import { AgentPageHead } from './AgentPageHead';
+} from '../../../../../store/storyHarness';
+import { AgentPageHead } from '.';
 
 const CURSOR_RUN = brandId<ProviderRunId>({ value: 'run-cursor' });
 const CODEX_RUN = brandId<ProviderRunId>({ value: 'run-codex' });

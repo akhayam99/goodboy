@@ -24,8 +24,7 @@ import type { ExecutedAgentRouting } from '../../../../store/slices/turn/execute
 import { aDelegation, aView, FIXTURE_SESSION } from '../../../auto/testing/autoViewFixtures';
 import { TranscriptCard } from '../../components/TranscriptCards';
 import { encodeAuthRequiredMessage } from '../../turn';
-import { reduceTranscript } from '../../utils/transcript-items';
-import { useProviderMoves } from '.';
+import { useTranscriptItems } from '.';
 
 const AT = brandId<IsoDateTime>({ value: '2026-10-13T12:04:00.000Z' });
 const FIRST = brandId<ProviderRunId>({ value: 'run-first' });
@@ -93,10 +92,10 @@ type TranscriptProps = {
 };
 
 const Transcript = ({ events }: TranscriptProps) => {
-  const items = useProviderMoves({
+  const items = useTranscriptItems({
     sessionId: FIXTURE_SESSION,
     agentId: MOVED.childAgentId,
-    items: reduceTranscript(events),
+    events,
   });
   return items.map((item) => <TranscriptCard key={item.key} item={item} />);
 };
@@ -135,15 +134,15 @@ describe('a provider that refused while the work moved on', () => {
 
     fireEvent.click(screen.getByRole('button', { name: LINE }));
 
-    expect(screen.getByText(RAW)).toBeDefined();
-    expect(screen.getByText('Stopped 1 process this turn left running: git.')).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeDefined();
+    screen.getByText(RAW);
+    screen.getByText('Stopped 1 process this turn left running: git.');
+    screen.getByRole('button', { name: 'Sign in' });
   });
 
   it('says the move before the next turn starts, from the recorded move', () => {
     show({ runs: [[FIRST, onCursor]] });
 
-    expect(screen.getByRole('button', { name: LINE })).toBeDefined();
+    screen.getByRole('button', { name: LINE });
   });
 
   it('offers no sign in once the provider is signed in again', () => {
@@ -169,17 +168,15 @@ describe('a provider that refused while the work moved on', () => {
       events: [{ kind: 'error', runId: FIRST, message: 'You hit your usage limit.', at: AT }],
     });
 
-    expect(
-      screen.getByText('Cursor is out of quota. Moved to GPT-5.6 Terra on Codex.'),
-    ).toBeDefined();
+    screen.getByText('Cursor is out of quota. Moved to GPT-5.6 Terra on Codex.');
     expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
   });
 
   it('keeps the refusal when nothing took over', () => {
     show({ delegation: HELD, runs: [[FIRST, onCursor]] });
 
-    expect(screen.getByText(REFUSAL)).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Sign in again' })).toBeDefined();
+    screen.getByText(REFUSAL);
+    screen.getByRole('button', { name: 'Sign in again' });
   });
 
   it('keeps the refusal when the same provider refused the next try too', () => {

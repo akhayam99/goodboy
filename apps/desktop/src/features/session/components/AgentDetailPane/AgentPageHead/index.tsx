@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { PaneTitleRow } from '@goodboy/ui';
 import type { Agent } from '@goodboy/types';
-import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
-import { providerIdOf } from '../../../../shared/utils/providerIdOf';
-import { SessionHeadMeta } from '../SessionHeadMeta';
+import { useAgentRouting } from '../../../../../shared/hooks/useAgentRouting';
+import { providerIdOf } from '../../../../../shared/utils/providerIdOf';
+import { SessionHeadMeta } from '../../SessionHeadMeta';
 
 type Props = {
   readonly agent: Agent;

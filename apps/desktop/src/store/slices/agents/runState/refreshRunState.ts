@@ -1,10 +1,10 @@
 import type { Agent, SessionId } from '@goodboy/types';
-import type { AutoChildRouting } from '../../../features/auto/autoChildRoutingOf';
-import { invokeAgentList } from '../../../features/workflows/workflows';
-import { READ_FAILED } from '../notifications/errorRecovery';
+import type { AutoChildRouting } from '../../../../features/auto/autoChildRoutingOf';
+import { invokeAgentList } from '../../../../features/workflows/workflows';
+import { READ_FAILED } from '../../notifications/errorRecovery';
 import { runStateReads } from './runStateReads';
 import { withAgentPicks } from './withAgentPicks';
-import type { GetFn, SetFn } from './types';
+import type { GetFn, SetFn } from '../types';
 
 type Deps = {
   readonly set: SetFn;

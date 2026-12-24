@@ -1,6 +1,6 @@
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent } from '@goodboy/types';
-import type { AgentRouting } from '../../../store/slices/turn/agentRoutingOf';
+import type { AgentRouting } from '../../../store/slices/turn/agentRouting/agentRoutingOf';
 import { delegationResultOf } from '../chat/delegationResultOf';
 import { madeOf } from './madeOf';
 import type { RunGraphStartedBy, RunGraphStory } from './runGraphTypes';

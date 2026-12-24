@@ -1,16 +1,16 @@
 import { useMemo } from 'react';
-import type { AgentId, ProviderRunId, SessionId } from '@goodboy/types';
+import type { AgentId, ProviderRunId, SessionId, TurnEvent } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
-import { chosenAgentRouting } from '../../../../store/slices/turn/chosenAgentRouting';
+import { chosenAgentRouting } from '../../../../store/slices/turn/agentRouting/chosenAgentRouting';
 import type { ExecutedAgentRouting } from '../../../../store/slices/turn/executedAgentRouting';
 import { foldProviderMoves, type MoveTarget } from '../../providerMoves/foldProviderMoves';
-import type { TranscriptItem } from '../../utils/transcript-items';
+import { reduceTranscript, type TranscriptItem } from '../../utils/transcript-items';
 
 type Params = {
   readonly sessionId: SessionId;
   readonly agentId: AgentId | null;
-  readonly items: ReadonlyArray<TranscriptItem>;
+  readonly events: ReadonlyArray<TurnEvent>;
 };
 
 type MovedParams = {
@@ -40,10 +40,10 @@ const movedToOf = ({ agentId, views }: MovedParams): MoveTarget | null => {
     : { provider: providerOverride, model: modelOverride ?? null };
 };
 
-export const useProviderMoves = ({
+export const useTranscriptItems = ({
   sessionId,
   agentId,
-  items,
+  events,
 }: Params): ReadonlyArray<TranscriptItem> => {
   const views = useAppStore((state) => state.autoTreeViews[sessionId] ?? NO_VIEWS);
   const runHistory = useAppStore((state) =>
@@ -52,6 +52,7 @@ export const useProviderMoves = ({
   const routings = useAppStore((state) =>
     agentId === null ? NO_ROUTINGS : (state.runRouting[agentId] ?? NO_ROUTINGS),
   );
+  const items = useMemo(() => reduceTranscript(events), [events]);
   return useMemo(
     () =>
       foldProviderMoves({ items, runHistory, routings, movedTo: movedToOf({ agentId, views }) }),

@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { AgentId, EffortLevel, ProviderId, Session } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { chosenAgentRouting } from '../../../../../store/slices/turn/chosenAgentRouting';
+import { chosenAgentRouting } from '../../../../../store/slices/turn/agentRouting/chosenAgentRouting';
 import { asEffortLevel } from '../../../../../shared/utils/asEffortLevel';
 import { asProvider } from '../../../../../shared/utils/asProvider';
 

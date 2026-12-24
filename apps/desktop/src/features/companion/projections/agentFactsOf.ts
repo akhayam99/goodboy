@@ -1,7 +1,7 @@
 import { catalogModelForId } from '@goodboy/core/providers';
 import { formatUsd } from '@goodboy/ui';
 import type { Agent } from '@goodboy/types';
-import { agentRoutingOf } from '../../../store/slices/turn/agentRoutingOf';
+import { agentRoutingOf } from '../../../store/slices/turn/agentRouting/agentRoutingOf';
 import { providerIdOf } from '../../../shared/utils/providerIdOf';
 import { formatSpan } from '../../../shared/utils/time/formatSpan';
 import { agentOwnSpendById } from '../../../shared/utils/agentOwnSpendById';

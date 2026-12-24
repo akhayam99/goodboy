@@ -14,7 +14,7 @@ import {
 import { worktreeDiffFromMergeBase } from '../../../features/worktree/worktreeDiffFromMergeBase';
 import { useAppStore, type AppStore } from '../../store';
 import { announceSessionFact } from '../../../shared/lib/dataChanged/announceSessionFact';
-import { withAgentPicks } from '../../slices/agents/withAgentPicks';
+import { withAgentPicks } from '../../slices/agents/runState/withAgentPicks';
 import { sessionReads } from '../state-writes/sessionReads';
 import { createAutoRuntime, type AutoRuntime } from './createAutoRuntime';
 import { createRealAutoPorts } from './createRealAutoPorts';

@@ -2,7 +2,10 @@ import { useMemo } from 'react';
 import type { Agent, ProviderRunId, TelemetryRecord } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
-import { agentRoutingOf, type AgentRouting } from '../../../store/slices/turn/agentRoutingOf';
+import {
+  agentRoutingOf,
+  type AgentRouting,
+} from '../../../store/slices/turn/agentRouting/agentRoutingOf';
 import type { ExecutedAgentRouting } from '../../../store/slices/turn/executedAgentRouting';
 
 type Params = {

@@ -3,7 +3,7 @@ import type { Agent } from '@goodboy/types';
 import {
   autoChildRoutingOf,
   type AutoChildRouting,
-} from '../../../features/auto/autoChildRoutingOf';
+} from '../../../../features/auto/autoChildRoutingOf';
 
 type Params = {
   readonly agent: Pick<Agent, 'id' | 'providerOverride' | 'modelOverride' | 'effort'>;
