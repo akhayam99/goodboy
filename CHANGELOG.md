@@ -28,7 +28,7 @@ A new branch gets files like `.env` when it is made, but a branch you already ha
 #### One way back, and a head you can read
 <!-- gb area=app pr=2930 -->
 
-Every page inside a session now has one back button above its title, and it says where it goes: "Back to Lead" from an agent, "Back to Overview" from a Lead. The title stays on one line, with the state and the model under it. What a run has spent moved into the message box, next to the one Stop, and a run close to its limit shows **Raise** right there.
+Every page inside a session has one back button above its title that says where it goes: "Back to Lead" from an agent, "Back to Overview" from a Lead. The title stays on one line, with the state and the model under it. What a run has spent moved into the message box, next to the one Stop, and a run close to its limit shows **Raise** right there.
 
 #### A lighter start
 <!-- gb area=app pr=2930 -->
