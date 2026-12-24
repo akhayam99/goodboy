@@ -8,6 +8,7 @@ import { replyVoicesOfferedOf } from '../../../../voice/reply/replyVoicesOffered
 import { writtenRepliesLineOf } from '../../../../voice/reply/writtenRepliesLineOf';
 import { REPLY_VOICE_ROW } from '../../../replyVoiceRow';
 import { SettingRow } from '../SettingRow';
+import { SilentReplyLine } from './SilentReplyLine';
 
 const ACTION_LABELS = {
   cancel: 'Cancel download',
@@ -57,6 +58,7 @@ export const ReplyVoiceField = () => {
             {row.line}
           </span>
           {written === null ? null : <span>{written}</span>}
+          {isOn ? <SilentReplyLine /> : null}
         </span>
       }
     >

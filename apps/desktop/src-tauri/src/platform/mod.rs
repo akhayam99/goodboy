@@ -1,4 +1,6 @@
 #[cfg(target_os = "macos")]
+pub(crate) mod app_name;
+#[cfg(target_os = "macos")]
 pub(crate) mod audio_mic;
 #[cfg(target_os = "macos")]
 pub(crate) mod audio_permission;

@@ -6,12 +6,13 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use super::core::{
-    Core, MicWatch, Msg, Ports, Post, Remote, ReplyEvents, ReplyState, Said, VoiceFault,
+    Core, Mic, MicWatch, Msg, Ports, Post, Remote, ReplyEvents, ReplyState, Said, VoiceFault,
     VoicePaths, Voices,
 };
 use super::link::ProcessLauncher;
 use super::output::{DeviceFault, Lost, Opened, Output};
 use super::player::{Format, Player};
+use super::silence::Silence;
 use super::wire::SAMPLE_RATE;
 use super::{run, support_of, Support, VoiceReply};
 use crate::proc::engine_helper::HelperCommand;
@@ -46,16 +47,45 @@ while (defined(my $h = rd(4))) {
 
 #[test]
 fn only_a_mac_with_apple_silicon_is_supported() {
-    assert_eq!(support_of("macos", "aarch64"), Support::Supported);
-    assert_eq!(support_of("macos", "x86_64"), Support::Unsupported);
-    assert_eq!(support_of("linux", "aarch64"), Support::Unsupported);
-    assert_eq!(support_of("windows", "x86_64"), Support::Unsupported);
+    assert_eq!(support_of("macos", "aarch64", true), Support::Supported);
+    assert_eq!(support_of("macos", "x86_64", true), Support::Unsupported);
+    assert_eq!(support_of("linux", "aarch64", true), Support::Unsupported);
+    assert_eq!(support_of("windows", "x86_64", true), Support::Unsupported);
+}
+
+#[test]
+fn a_macos_that_cannot_say_who_uses_the_mic_gets_no_voice_it_could_never_hear() {
+    assert_eq!(support_of("macos", "aarch64", false), Support::Unsupported);
+}
+
+#[test]
+fn the_status_says_which_app_kept_the_last_answer_silent() {
+    let reply = unsupported();
+    reply.silence.note(Some("Acme Dictate".to_string()));
+    assert_wire_value(
+        &reply.status(),
+        serde_json::json!({
+            "support": "unsupported",
+            "voices": [],
+            "silence": { "app": "Acme Dictate" }
+        }),
+    );
+    reply.silence.note(None);
+    assert_wire_value(
+        &reply.status(),
+        serde_json::json!({
+            "support": "unsupported",
+            "voices": [],
+            "silence": { "app": null }
+        }),
+    );
 }
 
 fn unsupported() -> VoiceReply {
     VoiceReply {
         remote: None,
         voices: VoiceStore::default(),
+        silence: Arc::default(),
     }
 }
 
@@ -115,8 +145,8 @@ impl Voices for Fixed {
 struct FreeMic;
 
 impl MicWatch for FreeMic {
-    fn is_free(&self) -> bool {
-        true
+    fn read(&self) -> Mic {
+        Mic::Free
     }
 }
 
@@ -195,6 +225,7 @@ fn stage(params: StageParams) -> Stage {
         }),
         player: Arc::clone(&player),
         mic: Box::new(FreeMic),
+        silence: Arc::new(Silence::default()),
         post: Arc::clone(&post),
     };
     let actor = std::thread::spawn(move || run(Core::new(ports), inbox));

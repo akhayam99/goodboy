@@ -293,6 +293,36 @@ describe('the reply voice in Settings', () => {
     screen.getByRole('button', { name: 'Download voice' });
   });
 
+  it.each([
+    [
+      { app: 'Acme Dictate' },
+      'The last answer stayed silent because Acme Dictate was using the microphone.',
+    ],
+    [{ app: null }, 'The last answer stayed silent because the microphone was in use.'],
+  ])('says why the last answer stayed silent, until one plays', async (silence, line) => {
+    let status: Readonly<Record<string, unknown>> = { support: 'supported', voices, silence };
+    stubStoryInvoke({ voice_reply_status: () => status });
+    store.setState({ settings: { [SETTING_VOICE_REPLY]: 'true' } });
+    await show();
+    await screen.findByText(line);
+
+    status = { support: 'supported', voices };
+    act(() => store.getState().voiceReplyBegin({ replyId: 'reply-one', key: 'answer:one' }));
+    act(() => store.getState().voiceReplyEnd());
+
+    await waitFor(() => expect(screen.queryByText(line)).toBeNull());
+  });
+
+  it('says nothing about a silent answer while the voice is off', async () => {
+    stubStoryInvoke({
+      voice_reply_status: () => ({ support: 'supported', voices, silence: { app: null } }),
+    });
+    await show();
+    await act(async () => undefined);
+
+    expect(screen.queryByText(/stayed silent/)).toBeNull();
+  });
+
   it('keeps the choice after a restart', async () => {
     await show();
     await userEvent.setup().click(toggle());

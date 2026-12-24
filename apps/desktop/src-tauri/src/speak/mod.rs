@@ -6,6 +6,7 @@ mod manifest;
 mod mic_watch;
 mod output;
 mod player;
+mod silence;
 mod voices;
 mod wire;
 
@@ -24,12 +25,13 @@ use link::{Launcher, ProcessLauncher};
 use manifest::is_language_code;
 use output::Output;
 use player::Player;
+use silence::{Silence, Silent};
 use voices::{plan_of, Installed, VoiceStatus, VoiceStore, WORDING};
 
 const HELPER_NAME: &str = "goodboy-speak";
 const HELPER_OVERRIDE: &str = "GOODBOY_SPEAK_HELPER";
 const MODEL_DIR_PREFIX: &str = "reply-voice";
-const UNSUPPORTED: &str = "The reply voice needs a Mac with Apple silicon.";
+const UNSUPPORTED: &str = "The reply voice needs a Mac with Apple silicon and a macOS that says which apps use the microphone.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -43,15 +45,18 @@ pub(crate) enum Support {
 pub(crate) struct ReplyStatus {
     pub support: Support,
     pub voices: Vec<VoiceStatus>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub silence: Option<Silent>,
 }
 
 pub(crate) struct VoiceReply {
     remote: Option<Remote>,
     voices: VoiceStore,
+    silence: Arc<Silence>,
 }
 
-pub(crate) fn support_of(os: &str, arch: &str) -> Support {
-    match os == "macos" && arch == "aarch64" {
+pub(crate) fn support_of(os: &str, arch: &str, can_tell_mic: bool) -> Support {
+    match os == "macos" && arch == "aarch64" && can_tell_mic {
         true => Support::Supported,
         false => Support::Unsupported,
     }
@@ -127,6 +132,7 @@ fn started(app: &AppHandle) -> VoiceReply {
     let player = Arc::new(Player::new(Box::new(move |played| {
         notify(Msg::Played(played));
     })));
+    let silence = Arc::new(Silence::default());
     let ports = Ports {
         voices: Box::new(voices.clone()),
         events: Box::new(events::TauriReplyEvents(app.clone())),
@@ -134,6 +140,7 @@ fn started(app: &AppHandle) -> VoiceReply {
         output: system_output(),
         player: Arc::clone(&player),
         mic: Box::new(mic_watch::SystemMicWatch(app.clone())),
+        silence: Arc::clone(&silence),
         post: Arc::clone(&post),
     };
     let spawned = std::thread::Builder::new()
@@ -146,15 +153,24 @@ fn started(app: &AppHandle) -> VoiceReply {
             None
         }
     };
-    VoiceReply { remote, voices }
+    VoiceReply {
+        remote,
+        voices,
+        silence,
+    }
 }
 
 pub(crate) fn start(app: &AppHandle) -> VoiceReply {
-    match support_of(std::env::consts::OS, std::env::consts::ARCH) {
+    match support_of(
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+        mic_watch::can_tell(),
+    ) {
         Support::Supported => started(app),
         Support::Unsupported => VoiceReply {
             remote: None,
             voices: VoiceStore::default(),
+            silence: Arc::default(),
         },
     }
 }
@@ -172,6 +188,7 @@ impl VoiceReply {
         ReplyStatus {
             support,
             voices: self.voices.statuses(),
+            silence: self.silence.last(),
         }
     }
 

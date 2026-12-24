@@ -9,6 +9,7 @@ use serde::Serialize;
 use super::link::{Ears, Heard, Launcher, Line};
 use super::output::{DeviceFault, Opened, Output};
 use super::player::{Played, Player};
+use super::silence::Silence;
 use super::wire::{DoneReason, FailureReason, Frame, Request, Response};
 pub(crate) use remote::Remote;
 
@@ -77,8 +78,15 @@ pub(crate) trait ReplyEvents: Send {
     fn state(&self, said: &Said, state: ReplyState, reason: Option<&str>);
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Mic {
+    Free,
+    Taken { app: Option<String> },
+    Unclear,
+}
+
 pub(crate) trait MicWatch: Send {
-    fn is_free(&self) -> bool;
+    fn read(&self) -> Mic;
 }
 
 pub(crate) type Post = Arc<dyn Fn(Msg) -> bool + Send + Sync>;
@@ -90,6 +98,7 @@ pub(crate) struct Ports {
     pub output: Box<dyn Output>,
     pub player: Arc<Player>,
     pub mic: Box<dyn MicWatch>,
+    pub silence: Arc<Silence>,
     pub post: Post,
 }
 
@@ -171,12 +180,24 @@ impl Core {
         Some((since + stay).saturating_sub(now))
     }
 
+    fn note_silence(&self, mic: Mic) {
+        match mic {
+            Mic::Taken { app } => self.ports.silence.note(app),
+            Mic::Free | Mic::Unclear => self.ports.silence.clear(),
+        }
+    }
+
     fn silence_if_taken(&mut self, now: Duration) {
         let Some(active) = self.active.as_mut() else {
             return;
         };
         active.mic_asked_at = now;
-        if !self.ports.mic.is_free() {
+        let has_spoken = active.has_spoken;
+        let mic = self.ports.mic.read();
+        if mic != Mic::Free {
+            if !has_spoken {
+                self.note_silence(mic);
+            }
             self.end(ReplyState::Stopped, Some(MIC_TAKEN), now);
         }
     }
@@ -250,7 +271,9 @@ impl Core {
         self.end(ReplyState::Stopped, None, now);
         self.ports.player.silence();
         self.emit(&said, ReplyState::Loading, None);
-        if !self.ports.mic.is_free() {
+        let mic = self.ports.mic.read();
+        if mic != Mic::Free {
+            self.note_silence(mic);
             self.idle_since = Some(now);
             return self.emit(&said, ReplyState::Stopped, Some(MIC_TAKEN));
         }
@@ -521,6 +544,7 @@ impl Core {
                     return;
                 }
                 active.has_spoken = true;
+                self.ports.silence.clear();
                 let said = active.said.clone();
                 self.emit(&said, ReplyState::Speaking, None);
             }

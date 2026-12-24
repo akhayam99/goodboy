@@ -4,19 +4,21 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use super::{
-    Core, MicWatch, Msg, Ports, Remote, ReplyEvents, ReplyState, Said, VoiceFault, VoicePaths,
+    Core, Mic, MicWatch, Msg, Ports, Remote, ReplyEvents, ReplyState, Said, VoiceFault, VoicePaths,
     Voices, ANSWER_TIMEOUT, HELPER_STOPPED, IDLE_EXIT, MIC_TAKEN, NO_HELPER, OUTPUT_IDLE,
     SPEAK_FAILED, VOICE_DAMAGED, WATCH,
 };
 use crate::speak::link::{Ears, Heard, Launcher, Line};
 use crate::speak::output::{DeviceFault, Lost, Opened, Output, NO_DEVICE};
 use crate::speak::player::{Format, Played, Player};
+use crate::speak::silence::{Silence, Silent};
 use crate::speak::wire::{DoneReason, FailureReason, Frame, Request, Response};
 
 const MONO: Format = Format {
     channels: 1,
     rate: 24_000,
 };
+const DICTATE: &str = "Acme Dictate";
 const PIECE: usize = 1_920;
 const PULL: usize = 240;
 const PULL_TIME: Duration = Duration::from_millis(10);
@@ -42,6 +44,7 @@ struct World {
     damaged: Vec<String>,
     voice_fault: Option<&'static str>,
     is_mic_taken: bool,
+    is_mic_unclear: bool,
     mic_checks: usize,
 }
 
@@ -168,10 +171,18 @@ impl ReplyEvents for FakeEvents {
 struct FakeMic(Shared<World>);
 
 impl MicWatch for FakeMic {
-    fn is_free(&self) -> bool {
+    fn read(&self) -> Mic {
         let mut world = self.0.lock().expect("world");
         world.mic_checks += 1;
-        !world.is_mic_taken
+        if world.is_mic_unclear {
+            return Mic::Unclear;
+        }
+        if world.is_mic_taken {
+            return Mic::Taken {
+                app: Some(DICTATE.to_string()),
+            };
+        }
+        Mic::Free
     }
 }
 
@@ -180,6 +191,7 @@ struct Rig {
     remote: Remote,
     player: Arc<Player>,
     world: Shared<World>,
+    silence: Arc<Silence>,
     inbox: Shared<VecDeque<Msg>>,
     now: Duration,
 }
@@ -199,6 +211,7 @@ fn rig() -> Rig {
     let player = Arc::new(Player::new(Box::new(move |played| {
         notify(Msg::Played(played));
     })));
+    let silence = Arc::new(Silence::default());
     let core = Core::new(Ports {
         voices: Box::new(FakeVoices(Arc::clone(&world))),
         events: Box::new(FakeEvents(Arc::clone(&world))),
@@ -209,6 +222,7 @@ fn rig() -> Rig {
         output: Box::new(FakeOutput(Arc::clone(&world))),
         player: Arc::clone(&player),
         mic: Box::new(FakeMic(Arc::clone(&world))),
+        silence: Arc::clone(&silence),
         post: Arc::clone(&post),
     });
     Rig {
@@ -219,6 +233,7 @@ fn rig() -> Rig {
         },
         player,
         world,
+        silence,
         inbox,
         now: Duration::ZERO,
     }
@@ -966,4 +981,57 @@ fn the_mic_is_asked_about_on_time_and_not_for_every_piece_of_sound() {
     rig.now += WATCH;
     rig.tick();
     assert_eq!((second, rig.mic_checks()), (first, first + 1));
+}
+
+fn blamed_on_dictate() -> Option<Silent> {
+    Some(Silent {
+        app: Some(DICTATE.to_string()),
+    })
+}
+
+#[test]
+fn an_answer_kept_silent_by_another_app_names_it_until_an_answer_plays() {
+    let mut rig = rig();
+    rig.world.lock().expect("world").is_mic_taken = true;
+    rig.speak("main", "r1");
+    assert_eq!(rig.silence.last(), blamed_on_dictate());
+    rig.world.lock().expect("world").is_mic_taken = false;
+    let line = rig.started("main", "r2");
+    assert_eq!(rig.silence.last(), blamed_on_dictate());
+    rig.audio(1, line, 25);
+    rig.pull(Duration::ZERO);
+    rig.pump();
+    assert_eq!(rig.silence.last(), None);
+}
+
+#[test]
+fn an_answer_cut_before_its_first_sound_counts_as_silent() {
+    let mut rig = rig();
+    let line = rig.started("main", "r1");
+    rig.world.lock().expect("world").is_mic_taken = true;
+    rig.audio(1, line, 1);
+    assert_eq!(rig.silence.last(), blamed_on_dictate());
+}
+
+#[test]
+fn an_answer_cut_after_it_was_heard_did_not_stay_silent() {
+    let mut rig = rig();
+    let line = rig.started("main", "r1");
+    rig.audio(1, line, 25);
+    rig.pull(Duration::ZERO);
+    rig.pump();
+    rig.world.lock().expect("world").is_mic_taken = true;
+    rig.now += WATCH;
+    rig.tick();
+    assert_eq!(rig.last_reason().as_deref(), Some(MIC_TAKEN));
+    assert_eq!(rig.silence.last(), None);
+}
+
+#[test]
+fn a_mic_nobody_can_read_keeps_the_answer_silent_and_blames_no_one() {
+    let mut rig = rig();
+    rig.world.lock().expect("world").is_mic_unclear = true;
+    rig.speak("main", "r1");
+    assert_eq!(rig.last_reason().as_deref(), Some(MIC_TAKEN));
+    assert_eq!(rig.silence.last(), None);
 }
