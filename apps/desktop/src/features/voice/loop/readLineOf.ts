@@ -1,0 +1,30 @@
+import { plainToolNameOf } from './plainToolNameOf';
+
+type Params = {
+  readonly tools: ReadonlyArray<string>;
+};
+
+const READ_NOUNS: Readonly<{ [tool: string]: string }> = {
+  'look.screen': 'the screen',
+  'look.sessions': 'the sessions',
+  'look.session': 'the session',
+  'look.pullRequest': 'the pull request',
+  'look.board': 'the board',
+  'look.tasks': 'the tasks',
+  'look.calendar': 'the calendar',
+  'look.settings': 'the settings',
+  'look.watches': 'the watches',
+  'look.checkLog': 'the check log',
+  'look.terminal': 'the terminal',
+  'look.transcript': 'the transcript',
+  'look.page': 'the page in the browser',
+  'look.diff': 'the diff',
+};
+
+export const readLineOf = ({ tools }: Params): string => {
+  const nouns = [...new Set(tools)].map(
+    (tool) => READ_NOUNS[tool] ?? `the ${plainToolNameOf({ tool })}`,
+  );
+  const last = nouns[nouns.length - 1] ?? 'the app';
+  return nouns.length <= 1 ? `Read ${last}` : `Read ${nouns.slice(0, -1).join(', ')} and ${last}`;
+};

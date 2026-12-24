@@ -1,5 +1,5 @@
 import { SEEN_CHANGED } from '../../../features/commands/map/seenChanged';
-import type { PlanStep } from '../../../features/commands/plan';
+import type { PendingConfirm, PlanStep } from '../../../features/commands/plan';
 import type { ResolvedArgs } from '../../../features/commands/resolvedArgs';
 import { riskOf } from '../../../features/commands/riskOf';
 import { settledCommandOf } from '../../../features/commands/settledCommandOf';
@@ -191,14 +191,19 @@ const gateStep = ({
     return failStep({ set, get, planId, index, run, reason: blocked.reason });
   }
   const risk = riskOf({ command });
-  const isForced =
-    run.isTainted?.() === true &&
-    (risk !== 'read' || command.isLeaving?.({ args, state }) === true);
-  const prompt =
+  const isLeaving = command.isLeaving?.({ args, state }) === true;
+  const isForcedNow = run.isTainted?.() === true && (risk !== 'read' || isLeaving);
+  const isForcedByMemory =
+    run.isMemoryTainted?.() === true && ((risk !== 'read' && command.undo === 'none') || isLeaving);
+  const asked =
     risk === 'confirm'
       ? { text, verb: confirmVerbOf({ command }) }
-      : (command.confirmNow?.({ args, state }) ??
-        (isForced ? { text, verb: confirmVerbOf({ command }) } : null));
+      : (command.confirmNow?.({ args, state }) ?? null);
+  const forced: PendingConfirm | null =
+    asked === null && (isForcedNow || isForcedByMemory)
+      ? { kind: 'confirm', text, verb: confirmVerbOf({ command }), reason: 'outsideText' }
+      : null;
+  const prompt = asked ?? forced;
   const hasTextChanged =
     step.isConfirmed &&
     step.askedText !== undefined &&
@@ -221,11 +226,7 @@ const gateStep = ({
       askedIn: voiceWorkspaceOf({ state: get() }),
       askedAt: Date.now(),
       describe: text,
-      pending: {
-        kind: 'confirm',
-        text: prompt.text,
-        verb: prompt.verb,
-      },
+      pending: forced ?? { kind: 'confirm', text: prompt.text, verb: prompt.verb },
     },
   });
   set({ voiceConfirmWait: { planId, stepIndex: index, askedAt: Date.now(), refusedWord: null } });

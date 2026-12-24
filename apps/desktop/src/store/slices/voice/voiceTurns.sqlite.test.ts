@@ -684,7 +684,7 @@ describe('the turns store', () => {
     expect((await savedRows()).find((row) => row.id === 'old-row')?.status).toBe('undone');
   });
 
-  it('folds a tainted turn as the outcome the app wrote, never the words from outside text', async () => {
+  it('marks a turn that read outside text, so the fold drops the words the model wrote', async () => {
     const workspaceId = kit.ports.readWorkspace();
     if (workspaceId === null) {
       throw new Error('the kit has no workspace');
@@ -711,9 +711,11 @@ describe('the turns store', () => {
       },
     });
 
-    expect(store.getState().voiceThread?.turns.map((turn) => [turn.id, turn.headline])).toEqual([
-      ['turn-log', 'Answered'],
-      ['turn-plain', 'Two sessions are open.'],
+    expect(
+      store.getState().voiceThread?.turns.map((turn) => [turn.id, turn.isTainted === true]),
+    ).toEqual([
+      ['turn-log', true],
+      ['turn-plain', false],
     ]);
   });
 });

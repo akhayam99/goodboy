@@ -8,6 +8,7 @@ import { useVoiceTurnIds } from '../../hooks/useVoiceTurnIds';
 import { AssistantTurn } from './AssistantTurn';
 import { LiveTurn } from './LiveTurn';
 import { SpokenTurn } from './SpokenTurn';
+import { TopicLine } from './TopicLine';
 
 type Props = {
   readonly ports: VoicePorts;
@@ -31,6 +32,17 @@ export const AssistantThread = ({ ports }: Props) => {
       (heard !== null && heard.verdict === 'working' && state.voiceTurns[heard.id] === undefined)
     );
   });
+  const isTopicFresh = useAppStore((state) => {
+    const last = lastId === undefined ? undefined : state.voiceTurns[lastId];
+    const thread = state.voiceThread;
+    return (
+      last !== undefined &&
+      last.threadId !== null &&
+      thread !== null &&
+      thread.workspaceId === last.workspaceId &&
+      thread.id !== last.threadId
+    );
+  });
   useAskFollow({
     endRef,
     isActive: true,
@@ -43,6 +55,7 @@ export const AssistantThread = ({ ports }: Props) => {
         {ids.map((id, index) => (
           <AssistantTurn key={id} id={id} previousId={ids[index - 1] ?? null} ports={ports} />
         ))}
+        {isTopicFresh ? <TopicLine /> : null}
         {isLive ? <LiveTurn /> : null}
         {spokenIds.map((id) => (
           <SpokenTurn key={id} id={id} />

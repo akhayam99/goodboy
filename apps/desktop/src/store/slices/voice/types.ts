@@ -46,6 +46,7 @@ export type LoopParams = CoordinateParams & {
   readonly source: VoiceHistorySource;
   readonly focus: ReadonlyArray<VoiceFocusRef>;
   readonly workspaceId: WorkspaceId | null;
+  readonly isMemoryTainted: boolean;
 };
 
 export type VoiceThreadTargetParams = {
@@ -54,6 +55,11 @@ export type VoiceThreadTargetParams = {
 
 export type RecordVoiceTurnParams = VoiceThreadTargetParams & {
   readonly turn: VoiceTurnInput;
+};
+
+export type NoteVoicePickParams = VoiceThreadTargetParams & {
+  readonly turnId: string;
+  readonly picked: string;
 };
 
 export type LoadVoiceTurnsParams = {

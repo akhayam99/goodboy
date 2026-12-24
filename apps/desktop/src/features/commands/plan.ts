@@ -19,6 +19,7 @@ export type PendingConfirm = {
   readonly kind: 'confirm';
   readonly text: string;
   readonly verb: string;
+  readonly reason?: 'outsideText';
 };
 
 export type PendingClarify = {

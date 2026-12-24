@@ -28,6 +28,11 @@ export const pickTurnChoice =
     if (!isSaved) {
       return false;
     }
+    const workspaceId =
+      entry.workspaceId === null ? null : brandId<WorkspaceId>({ value: entry.workspaceId });
+    if (workspaceId !== null) {
+      await get().noteVoicePick({ workspaceId, turnId, picked: option });
+    }
     const step = choiceStepOf({ step: open.choice.steps?.[optionIndex] });
     if (step !== null) {
       await get().startPlan({
@@ -37,8 +42,7 @@ export const pickTurnChoice =
         steps: [step],
         ports,
         focus: entry.place.refs,
-        workspaceId:
-          entry.workspaceId === null ? null : brandId<WorkspaceId>({ value: entry.workspaceId }),
+        workspaceId,
       });
       return true;
     }

@@ -89,13 +89,13 @@ describe('the Goodboy more actions menu', () => {
     expect(rows[1]?.summary).toBe('Asked about the new appointments card.');
   });
 
-  it('offers no new topic once the thread has been idle for thirty minutes', async () => {
+  it('still offers a new topic after a long pause', async () => {
     store.setState({ voiceThread: threadOf({ minutesAgo: 31 }) });
 
     render(<AssistantMenu />);
     await openMenu();
 
-    expect(screen.queryByRole('menuitem', { name: 'New topic' })).toBeNull();
+    screen.getByRole('menuitem', { name: 'New topic' });
     screen.getByRole('menuitem', { name: 'Clear conversation' });
   });
 
