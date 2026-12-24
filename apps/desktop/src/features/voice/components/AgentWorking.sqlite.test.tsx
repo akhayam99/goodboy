@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../../shared/lib/db', async () =>
-  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -21,10 +21,10 @@ import {
   stubStoryInvoke,
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
-} from '../../../../store/storyHarness';
-import type { VoiceHistoryStepEntry } from '../../../../store/slices/voice/state';
-import { turnEntryOf } from '../../turnEntryOf';
-import { AssistantPane } from './index';
+} from '../../../store/storyHarness';
+import type { VoiceHistoryStepEntry } from '../../../store/slices/voice/state';
+import { turnEntryOf } from '../turnEntryOf';
+import { AssistantPane } from './AssistantPane/index';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
 
@@ -113,14 +113,14 @@ describe('the quiet working line', () => {
 
     screen.getByText('what needs me');
     expect(document.querySelectorAll('[data-assistant-working]')).toHaveLength(1);
-    expect(lineText()).toBe('Thinking');
+    expect(lineText()).toMatch(/Thinking$/);
   });
 
   it('says Thinking before the first read, then what it looks at', () => {
     seed({ status: 'running', items: [] });
     const view = render(<AssistantPane onClose={() => undefined} />);
 
-    expect(lineText()).toBe('Thinking');
+    expect(lineText()).toMatch(/Thinking$/);
 
     act(() =>
       store.setState((state) => {
@@ -131,7 +131,7 @@ describe('the quiet working line', () => {
       }),
     );
 
-    expect(lineText()).toBe('Looking at your sessions');
+    expect(lineText()).toMatch(/Looking at your sessions$/);
     view.unmount();
   });
 
@@ -192,6 +192,62 @@ describe('the quiet working line', () => {
     render(<AssistantPane onClose={() => undefined} />);
 
     expect(lineText()).toBeNull();
+  });
+});
+
+describe('the alive row', () => {
+  const heard = {
+    id: 'heard-one',
+    captureId: null,
+    said: 'what needs me',
+    pendingWords: '',
+    source: 'typed',
+    language: null,
+    verdict: 'working',
+    error: null,
+  } as const;
+
+  it('shows the blue dot, the provider glyph and the model name beside the words', () => {
+    act(() =>
+      store.setState({
+        voiceHeard: heard,
+        voiceWorkingBy: { providerId: 'anthropic', model: 'claude-sonnet-5-6', effort: 'medium' },
+      }),
+    );
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const row = document.querySelector<HTMLElement>('[data-assistant-working]');
+    expect(row?.querySelector('[role="img"][aria-label="Working"]')).not.toBeNull();
+    expect(row?.querySelector('svg')).not.toBeNull();
+    expect(row?.querySelector('[data-working-agent]')?.textContent).toBe('Sonnet 5.6');
+    expect(lineText()).toBe('Sonnet 5.6Thinking');
+  });
+
+  it('swaps glyph and name in place when another provider takes over', () => {
+    act(() =>
+      store.setState({
+        voiceHeard: heard,
+        voiceWorkingBy: { providerId: 'anthropic', model: 'claude-sonnet-5-6' },
+      }),
+    );
+    render(<AssistantPane onClose={() => undefined} />);
+    const before = document.querySelector('[data-assistant-working] svg')?.outerHTML;
+
+    act(() => store.setState({ voiceWorkingBy: { providerId: 'codex', model: 'gpt-5.6-luna' } }));
+
+    expect(document.querySelectorAll('[data-assistant-working]')).toHaveLength(1);
+    expect(document.querySelector('[data-assistant-working] svg')?.outerHTML).not.toBe(before);
+    expect(document.querySelector('[data-working-agent]')?.textContent).not.toBe('Sonnet 5.6');
+    expect(lineText()).toContain('Thinking');
+  });
+
+  it('pulses only when motion is allowed', () => {
+    act(() => store.setState({ voiceHeard: heard }));
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const dot = document.querySelector('[data-assistant-working] [role="img"]');
+    expect(dot?.className).toContain('motion-safe:animate-soft-pulse');
+    expect(dot?.className).not.toMatch(/(^|\s)animate-soft-pulse/);
   });
 });
 

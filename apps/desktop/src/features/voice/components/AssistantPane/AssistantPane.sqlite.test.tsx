@@ -232,7 +232,7 @@ describe('the Goodboy pane in the dock', () => {
 
     const lines = document.querySelectorAll('[data-assistant-working]');
     expect(lines).toHaveLength(1);
-    expect(lines[0]?.textContent).toBe('Looking at lint log of #318');
+    expect(lines[0]?.textContent).toMatch(/Looking at lint log of #318$/);
     expect(screen.queryByText(/Looked at/)).toBeNull();
     expect(screen.queryByText(/6 passed, none running/)).toBeNull();
     screen.getByText('all 6 checks passed');

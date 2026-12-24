@@ -58,6 +58,7 @@ const LIMIT_ERROR = 'You hit your usage limit.';
 
 let store: StoryStore;
 let asked: Array<string>;
+let workingWhenAsked: Array<string | undefined>;
 let down: Set<string>;
 let kit: ReturnType<typeof voiceTestKit>;
 let model: ReturnType<typeof scriptedVoiceModel>;
@@ -70,10 +71,12 @@ beforeEach(async () => {
   await resetStoryStore();
   model = scriptedVoiceModel();
   asked = [];
+  workingWhenAsked = [];
   down = new Set();
   stubStoryInvoke({
     summarize_session: async (call: AuxCall) => {
       asked.push(call.args.providerId);
+      workingWhenAsked.push(store.getState().voiceWorkingBy?.providerId);
       if (down.has(call.args.providerId)) {
         return { stdout: '', stderr: LIMIT_ERROR, exitCode: 1 };
       }
@@ -162,6 +165,20 @@ describe('the voice model order', () => {
 
     expect(asked).toEqual(['codex', 'anthropic']);
     expect(store.getState().voiceAnsweredBy?.providerId).toBe('anthropic');
+  });
+
+  it('names the provider of each attempt while it works', async () => {
+    down.add('codex');
+    model.say({ text: ANSWER });
+
+    await store.getState().submitUtterance({
+      text: 'what are you waiting for',
+      language: 'en',
+      source: 'typed',
+      ports: kit.ports,
+    });
+
+    expect(workingWhenAsked).toEqual(['codex', 'anthropic']);
   });
 
   it('fails with the reason when every provider fails and answers on the next try', async () => {

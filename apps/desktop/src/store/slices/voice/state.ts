@@ -112,6 +112,7 @@ export type VoiceState = {
   readonly voiceConfirmWait: VoiceConfirmWait | null;
   readonly voiceLoop: VoiceLoop | null;
   readonly voiceAnsweredBy: TaskModelPreference | null;
+  readonly voiceWorkingBy: TaskModelPreference | null;
   readonly voiceSilentProviders: ProviderCooldowns;
   readonly voiceListening: VoiceListening | null;
   readonly voiceListenNote: VoiceListenNote | null;
@@ -135,6 +136,7 @@ export const voiceInitialState: VoiceState = {
   voiceConfirmWait: null,
   voiceLoop: null,
   voiceAnsweredBy: null,
+  voiceWorkingBy: null,
   voiceSilentProviders: {},
   voiceListening: null,
   voiceListenNote: null,

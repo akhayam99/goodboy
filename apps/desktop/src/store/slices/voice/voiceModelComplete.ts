@@ -29,6 +29,7 @@ type Params = {
   readonly phrase?: VoicePhrase;
   readonly onTiming?: (params: TimingParams) => void;
   readonly onAnswered?: (params: AnsweredParams) => void;
+  readonly onAttempt?: (params: AnsweredParams) => void;
 };
 
 type AnsweredParams = {
@@ -84,6 +85,7 @@ export const voiceModelComplete = ({
   phrase,
   onTiming,
   onAnswered,
+  onAttempt,
 }: Params): VoiceComplete => {
   const first = voiceModelOf({ state: get(), sessionId, workspaceId });
   const answerOf = async ({ model, prompt, runId, isExpired }: LimitedParams): Promise<string> => {
@@ -124,6 +126,7 @@ export const voiceModelComplete = ({
       run: ({ ...model }) => {
         const runId = crypto.randomUUID();
         onRun({ runId });
+        onAttempt?.({ model });
         return withCallLimit({
           runId,
           call: ({ isExpired }) => answerOf({ model, prompt, runId, isExpired }),
