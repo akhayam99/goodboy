@@ -68,9 +68,7 @@ type EndParams = {
   readonly asked?: AskedParams;
 };
 
-type Step = 'next' | 'wait' | 'over';
-
-type StepsResult = Step | UtteranceRoute;
+type StepsResult = 'next' | 'wait' | 'over' | UtteranceRoute;
 
 type RouteParams = {
   readonly value: StepsResult;
@@ -231,6 +229,7 @@ export const runVoiceLoop =
       }
       await get().recordVoiceTurn({
         workspaceId,
+        threadId: meta.threadId,
         turn: {
           id: planId ?? heardId,
           said: shown,
@@ -314,9 +313,7 @@ export const runVoiceLoop =
       phase = 'thinking';
       patchLoop({ set, loopId: heardId, patch: { status: 'working' } });
       for (const step of plan.steps.slice(reportedUpTo)) {
-        const result = stepResultOf({ step });
-        isTainted = isTainted || result.isUntrusted;
-        results.push(result);
+        results.push(stepResultOf({ step }));
       }
       reportedUpTo = plan.steps.length;
       if (plan.status === 'cancelled') {
@@ -333,6 +330,7 @@ export const runVoiceLoop =
         });
         return;
       }
+      isTainted = isTainted || plan.steps.some((step) => typeof step.quoted === 'string');
       await save({ status: 'running', outcome: null });
       const route = await think();
       if (route !== null) {
@@ -392,6 +390,7 @@ export const runVoiceLoop =
           said,
           focus,
           workspaceId: phraseWorkspaceId,
+          threadId: meta.threadId,
           handles,
           onSettled: ({ planId: settledPlanId }) => settled({ settledPlanId }),
         };

@@ -50,6 +50,13 @@ const startDictation = ({ target }: DictateParams): void =>
 
 const recheckOnFocus = (): void => {
   void recheckMicPermission({ getState: useAppStore.getState });
+  const state = useAppStore.getState();
+  const workspaceId = voiceWorkspaceOf({ state });
+  if (workspaceId === null) {
+    return;
+  }
+  void state.loadVoiceTurns({ workspaceId });
+  void state.loadVoiceThread({ workspaceId, isFresh: true });
 };
 
 export const useVoiceControl = (): void => {

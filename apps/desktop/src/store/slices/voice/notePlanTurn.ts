@@ -30,13 +30,13 @@ export const notePlanTurn = async ({ get, planId, run }: Params): Promise<void> 
   });
   await state.recordVoiceTurn({
     workspaceId,
+    threadId: run.threadId ?? null,
     turn: {
       id: planId,
       said: plan.utterance,
       headline: answered.length === 0 ? outcome : answered.join('; '),
       outcome,
       refs: run.ports.focusOf({ plan, state }),
-      isTainted: plan.steps.some((step) => typeof step.quoted === 'string'),
       ...turnMemoryOf({ items: [], plan }),
     },
   });

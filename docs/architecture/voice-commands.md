@@ -115,7 +115,15 @@ subscribes to one entry. The loop and its plan share one id, so one phrase is
 one row. A turn that read untrusted text keeps `isTainted` once set, and the
 summary fold gets only the lines the app wrote for it (`turnLineOf` with
 `isForSummary`): what was said, the reads, the steps and the outcome, never the
-answer or a question the model wrote. A row copied from
+answer or a question the model wrote. The conversation is one `voice_threads`
+row per topic. A phrase keeps the topic it was said in (`liveThreadIdOf`, on
+the loop and on `PlanRun.threadId`), and `recordVoiceTurn` writes the turn
+there: it reads the rows inside the serial queue, adds the turn by id to the
+row it read, and puts the result in `voiceThread` only when that topic is the
+one in front. A late answer after a workspace change or after New topic is
+saved in its own topic, keeps that topic's `lastAt`, and closes no other one.
+The fold and a picked option cut the row they read too, so a second window
+never writes over the turns of the first. A row copied from
 the old `voice_history` has no workspace or thread. Each step keeps its ids
 and its inverse call. `undoHistoryEntry` undoes the steps of an entry in
 reverse, through the undo stack in the same run and through the saved inverse
@@ -210,9 +218,9 @@ at start (an update, `[Y/n]`): no program runs in front, yet the tab is
   the phrase says, and refuses a shell at its prompt.
 - The question a program printed is text from outside. `quote` names it and
   `gateStep` keeps it on the step as `quoted`. `stepResultOf` then marks the
-  result untrusted, so the loop fences it and sets `isTainted`, and
-  `notePlanTurn` marks the turn of a plan that ran without the model. The
-  memory and the failure reason say `a question` in its place (`unquotedOf`).
+  result untrusted, so the loop fences it, and sets `isTainted` before the
+  round that reads it. The memory and the failure reason say `a question` in
+  its place (`unquotedOf`), so a plan no model read after leaves no taint.
 - Both keep the tab, the state and the question in `seen`, read the fact again
   at the yes and refuse with `TERMINAL_MOVED` when one changed. After the write
   `settleTerminalOutput` waits for new output, at most ten short polls.
