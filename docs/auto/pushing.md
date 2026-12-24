@@ -281,9 +281,9 @@ is that moment `!== null`. Then:
 
 ### Remembering a force push answer
 
-A force push ask on an adopted branch has a second button, "Force push, also the
-next force pushes of <branch> in this session". It shows for one branch whose ask
-has no fact (no differing files, no commits on origin the run never saw).
+A force push ask on an adopted branch has a second button, "Force push, don't ask
+again", whose tooltip names the branch and the session. It shows for one branch
+whose ask has no fact (no differing files, no commits on origin the run never saw).
 `confirm` then carries `isRemembered` through the port and the bridge.
 `publishAct` keeps the answer after the confirm is accepted, in `workspace_values`
 under `push.forceAllowed`, a JSON list of `{ sessionId, projectId, branch,
