@@ -7,6 +7,7 @@ pub struct Prior {
     language: Option<String>,
     challenger: Option<String>,
     streak: u8,
+    is_loose: bool,
 }
 
 impl Prior {
@@ -17,6 +18,20 @@ impl Prior {
     pub fn seed(&mut self, settled: &str) {
         if self.language.is_none() {
             self.language = Some(settled.to_string());
+            self.is_loose = true;
+        }
+    }
+
+    pub fn rest(&mut self) {
+        self.challenger = None;
+        self.streak = 0;
+        self.is_loose = self.language.is_some();
+    }
+
+    fn leave_streak(&self) -> u8 {
+        match self.is_loose {
+            true => 1,
+            false => LEAVE_STREAK,
         }
     }
 
@@ -28,8 +43,11 @@ impl Prior {
             return;
         };
         if current == heard {
-            self.challenger = None;
-            self.streak = 0;
+            if is_confident {
+                self.challenger = None;
+                self.streak = 0;
+                self.is_loose = false;
+            }
             return;
         }
         if !is_confident {
@@ -41,10 +59,11 @@ impl Prior {
             self.challenger = Some(heard.to_string());
             self.streak = 1;
         }
-        if self.streak >= LEAVE_STREAK {
+        if self.streak >= self.leave_streak() {
             self.language = Some(heard.to_string());
             self.challenger = None;
             self.streak = 0;
+            self.is_loose = false;
         }
     }
 }
@@ -122,6 +141,64 @@ mod tests {
         prior.settle("en", false);
         prior.settle("en", false);
         assert_eq!(prior.language(), Some("it"));
+    }
+
+    #[test]
+    fn coming_back_takes_as_many_sure_phrases_as_leaving() {
+        let mut prior = Prior::default();
+        prior.settle("it", true);
+        prior.settle("en", true);
+        prior.settle("en", true);
+        assert_eq!(prior.language(), Some("en"));
+        prior.settle("it", true);
+        assert_eq!(prior.language(), Some("en"));
+        prior.settle("it", true);
+        assert_eq!(prior.language(), Some("it"));
+    }
+
+    #[test]
+    fn an_unsure_phrase_in_the_prior_language_does_not_reset_the_streak() {
+        let mut prior = Prior::default();
+        prior.settle("en", true);
+        prior.settle("it", true);
+        prior.settle("en", false);
+        prior.settle("it", true);
+        assert_eq!(prior.language(), Some("it"));
+    }
+
+    #[test]
+    fn a_language_saved_before_a_restart_leaves_on_the_first_sure_phrase() {
+        let mut prior = Prior::default();
+        prior.seed("en");
+        prior.settle("it", true);
+        assert_eq!(prior.language(), Some("it"));
+        prior.settle("en", true);
+        assert_eq!(prior.language(), Some("it"));
+    }
+
+    #[test]
+    fn a_seeded_language_confirmed_by_a_sure_phrase_is_held_as_usual() {
+        let mut prior = Prior::default();
+        prior.seed("en");
+        prior.settle("en", true);
+        prior.settle("it", true);
+        assert_eq!(prior.language(), Some("en"));
+    }
+
+    #[test]
+    fn after_a_rest_the_first_sure_phrase_moves_the_prior() {
+        let mut prior = Prior::default();
+        prior.settle("en", true);
+        prior.settle("it", true);
+        prior.rest();
+        prior.settle("it", true);
+        assert_eq!(prior.language(), Some("it"));
+        prior.settle("en", true);
+        assert_eq!(prior.language(), Some("it"));
+        let mut empty = Prior::default();
+        empty.rest();
+        empty.settle("es", false);
+        assert_eq!(empty.language(), None);
     }
 
     #[test]

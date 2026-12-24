@@ -146,6 +146,12 @@ pub fn has_voice(samples: &[f32]) -> bool {
         .any(|span| is_varied(&span, &levels))
 }
 
+pub fn voiced_ms(samples: &[f32]) -> u64 {
+    let levels = frame_levels(samples);
+    let threshold = threshold_of(&levels);
+    levels.iter().filter(|level| **level > threshold).count() as u64 * FRAME_MS
+}
+
 pub fn speech_spans(samples: &[f32]) -> Vec<Span> {
     let levels = frame_levels(samples);
     let threshold = threshold_of(&levels);
