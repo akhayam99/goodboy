@@ -413,7 +413,9 @@ describe('the lend line', () => {
     lends = [{ ...HOST_LEND, isAtSignIn: true }];
     await renderPane();
 
-    await screen.findByText('This sign-in needs your own browser. Open this page there.');
+    await screen.findByText(
+      "This passkey request can't be answered here. Sign in another way on this page.",
+    );
 
     await waitFor(() => expect(store.getState().browserLends[HOST_ID]).toBeDefined());
     expect(document.querySelector('[data-browser-lend]')).toBeNull();
@@ -441,7 +443,9 @@ describe('the lend line', () => {
 
     expect(await lineTextOf()).toBe('Your turn: let the Scout press "Save report"?');
     expect(
-      screen.queryByText('This sign-in needs your own browser. Open this page there.'),
+      screen.queryByText(
+        "This passkey request can't be answered here. Sign in another way on this page.",
+      ),
     ).toBeNull();
   });
 
