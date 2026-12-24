@@ -170,6 +170,13 @@ lend (`desk.rs`), one per tab. `wait` polls the lend without holding a lock
 and ends on the answer, the end of the turn (`TurnProcess` drop) or the end
 of the lend.
 
+A control's name is the visible text of its label or `aria-labelledby`
+without the text of any control nested in it. A secret field matches whole
+words only (`Card title` is not one, `Card number` is). An ask lists the
+fields of the form, a secret one as `hidden`, and `moreFields` counts what
+the cut at 60 left out. A link asks when its path, query or fragment carries
+a risky word.
+
 ## The click rule
 
 `openTarget` in `features/open/` decides where a target opens: a web address, a

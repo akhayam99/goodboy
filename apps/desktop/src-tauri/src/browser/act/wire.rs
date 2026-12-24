@@ -27,6 +27,7 @@ pub(crate) struct Ask {
     pub(crate) text: Option<String>,
     pub(crate) asked_at: i64,
     pub(crate) fields: Vec<AskField>,
+    pub(crate) more_fields: usize,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -83,6 +84,7 @@ mod tests {
                     label: "Customer".into(),
                     value: "Acme".into(),
                 }],
+                more_fields: 11,
             }),
             is_at_sign_in: false,
             ask_end: Some(AskEnd::TurnEnded),
@@ -96,7 +98,8 @@ mod tests {
                 "lastAct": { "at": 1000, "kind": "type", "label": "Customer", "text": "Northwind 42" },
                 "ask": {
                     "id": "ask-1", "kind": "click", "label": "Send invoice", "text": null,
-                    "askedAt": 2000, "fields": [{ "label": "Customer", "value": "Acme" }]
+                    "askedAt": 2000, "fields": [{ "label": "Customer", "value": "Acme" }],
+                    "moreFields": 11
                 },
                 "isAtSignIn": false,
                 "askEnd": "turnEnded",

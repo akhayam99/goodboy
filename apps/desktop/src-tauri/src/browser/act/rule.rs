@@ -39,14 +39,21 @@ fn is_bare(control: &Control) -> bool {
     matches!(control.href_raw.trim(), "" | "#")
 }
 
-fn path_of(href: &str) -> String {
+fn target_of(href: &str) -> String {
     Url::parse(href)
-        .map(|url| url.path().to_string())
+        .map(|url| {
+            format!(
+                "{} {} {}",
+                url.path(),
+                url.query().unwrap_or_default(),
+                url.fragment().unwrap_or_default()
+            )
+        })
         .unwrap_or_default()
 }
 
 fn is_risky_link(control: &Control) -> bool {
-    is_risky(&control.name) || is_risky(&path_of(&control.href))
+    is_risky(&control.name) || is_risky(&target_of(&control.href))
 }
 
 fn is_gentle_get(control: &Control, origin: &str) -> bool {
@@ -128,6 +135,7 @@ mod tests {
             action: action.into(),
             has_submit,
             fields: vec![],
+            more: 0,
         })
     }
 
@@ -224,6 +232,24 @@ mod tests {
             let href = format!("https://acme.test{path}");
             assert!(asks(&link("Next", &href), Verb::Click), "{path}");
         }
+    }
+
+    #[test]
+    fn a_link_whose_query_or_fragment_carries_a_risky_word_asks() {
+        for tail in [
+            "/invoices?action=delete",
+            "/invoices?id=3&do=remove",
+            "/app#/delete/3",
+            "/app#!/sign-out",
+            "/orders?next=/logout",
+        ] {
+            let href = format!("https://acme.test{tail}");
+            assert!(asks(&link("Next", &href), Verb::Click), "{tail}");
+        }
+        assert!(!asks(
+            &link("Next", "https://acme.test/orders?page=2#top"),
+            Verb::Click
+        ));
     }
 
     #[test]

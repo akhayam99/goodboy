@@ -149,6 +149,7 @@ mod tests {
                         text: None,
                         asked_at: 3,
                         fields: vec![],
+                        more_fields: 0,
                     },
                     turn,
                     planned: Planned {

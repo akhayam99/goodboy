@@ -194,6 +194,7 @@ mod tests {
                 text: None,
                 asked_at: 5,
                 fields: vec![],
+                more_fields: 0,
             },
             turn: None,
             planned: planned(),

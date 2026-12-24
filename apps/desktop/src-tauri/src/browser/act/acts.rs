@@ -160,6 +160,13 @@ fn ask_fields(control: &Control, verb: Verb) -> Vec<AskField> {
         .unwrap_or_default()
 }
 
+fn more_fields(control: &Control, verb: Verb) -> usize {
+    if verb == Verb::Type {
+        return 0;
+    }
+    control.form.as_ref().map_or(0, |form| form.more)
+}
+
 fn label_of(control: Option<&Control>) -> String {
     control
         .map(|control| shown(&control.name, MAX_LINE_CHARS))
@@ -224,6 +231,11 @@ fn judged_of(
             .control
             .as_ref()
             .map(|control| ask_fields(control, request.verb))
+            .unwrap_or_default(),
+        more_fields: read
+            .control
+            .as_ref()
+            .map(|control| more_fields(control, request.verb))
             .unwrap_or_default(),
     };
     Ok((judged, planned, ask))

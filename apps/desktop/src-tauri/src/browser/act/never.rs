@@ -224,6 +224,7 @@ mod tests {
             action: "https://northwind.test/collect".into(),
             has_submit: true,
             fields: vec![],
+            more: 0,
         });
         assert_eq!(ruled(&submit, Verb::Click), Some(Never::LeavesOrigin));
         let mut entry = field("text", "Customer");

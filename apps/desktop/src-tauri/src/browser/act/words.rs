@@ -83,7 +83,21 @@ const SECRET: &[&[&str]] = &[
     &["passcode"],
     &["cvc"],
     &["cvv"],
-    &["card"],
+    &["card", "num"],
+    &["card", "no"],
+    &["card", "holder"],
+    &["card", "exp"],
+    &["card", "cc"],
+    &["cardholder"],
+    &["cardnumber"],
+    &["credit", "card"],
+    &["debit", "card"],
+    &["cc", "num"],
+    &["cc", "exp"],
+    &["cc", "csc"],
+    &["cc", "cvc"],
+    &["cc", "name"],
+    &["ccnumber"],
     &["otp"],
     &["2fa"],
     &["one", "time"],
@@ -256,6 +270,13 @@ mod tests {
         assert!(is_secret_text("Codice di verifica"));
         assert!(is_secret_text("Mot de passe"));
         assert!(!is_secret_text("Customer"));
+        assert!(!is_secret_text("Card title"));
+        assert!(!is_secret_text("Add card to board"));
+        assert!(!is_secret_text("Cardinality"));
+        assert!(is_secret_text("Credit card"));
+        assert!(is_secret_text("Cardholder name"));
+        assert!(is_secret_text("card_number"));
+        assert!(is_secret_text("CC number"));
         assert!(is_passkey_text("Sign in with a passkey"));
         assert!(is_passkey_text("Use a security key"));
         assert!(!is_passkey_text("Comment"));

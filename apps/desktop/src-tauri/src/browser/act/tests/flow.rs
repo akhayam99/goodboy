@@ -149,6 +149,31 @@ fn a_yes_after_the_page_changed_presses_nothing_and_ends_the_ask() {
 }
 
 #[test]
+fn the_ask_says_how_many_fields_of_a_long_form_it_does_not_show() {
+    let submit = with(
+        control("Save all"),
+        &[
+            ("isSubmit", json!(true)),
+            (
+                "form",
+                json!({
+                    "method": "post",
+                    "action": "https://acme.test/bulk",
+                    "hasSubmit": true,
+                    "fields": [{ "label": "Line 0", "value": "v0" }],
+                    "more": 11,
+                }),
+            ),
+        ],
+    );
+    let rig = Rig::new(true, submit);
+    rig.act(Verb::Click, None).expect("asks");
+    let ask = rig.lend().expect("lent").act.ask.expect("an ask");
+    assert_eq!(ask.fields.len(), 1);
+    assert_eq!(ask.more_fields, 11);
+}
+
+#[test]
 fn the_ask_lists_the_visible_fields_of_the_form_and_a_changed_field_presses_nothing() {
     let submit = with(
         control("Send invoice"),

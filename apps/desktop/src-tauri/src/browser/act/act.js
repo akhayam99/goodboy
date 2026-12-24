@@ -6,8 +6,28 @@ const clean = (v, n = 200) =>
     .trim()
     .slice(0, n);
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-const SECRET =
-  /pass(word|wd|code)|\bpin\b|cvc|cvv|card|otp|one.?time|2fa|security.?code|verification.?code/i;
+const SECRET = new RegExp(
+  [
+    'pass(word|wd|code)',
+    '\\b(pin|otp|2fa|cvc|cvv|csc)\\b',
+    '\\bone time\\b',
+    '\\b(security|verification) code\\b',
+    '\\bcard ?(number|num|no|holder|expiry|expiration|exp|cc)\\b',
+    '\\b(credit|debit|cc) ?card\\b',
+    '\\bcc ?(number|num|exp|expiry|csc|cvc|cvv|name)\\b',
+  ].join('|'),
+);
+const wordsOf = (text) =>
+  String(text ?? '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[^A-Za-z0-9]+/g, ' ')
+    .trim()
+    .toLowerCase();
+const MAX_FIELDS = 60;
+const CUSTOM_FIELDS =
+  '[contenteditable=""],[contenteditable=true],[role=textbox],[role=combobox],[role=searchbox],[role=checkbox],[role=switch],[role=radio]';
+const OWN_CONTROLS =
+  'input,select,textarea,button,option,output,[contenteditable=""],[contenteditable=true],[role=textbox],[role=combobox],[role=searchbox],[role=listbox],[role=checkbox],[role=switch],[role=radio],[role=button]';
 const SELECTOR =
   'a[href],button,input:not([type=hidden]),textarea,select,summary,[role=button],[role=link],[role=menuitem],[role=tab],[role=option],[role=checkbox],[role=switch],[role=radio],[role=combobox],[role=textbox],[role=searchbox],[contenteditable=""],[contenteditable=true],[aria-expanded],[aria-haspopup]';
 const TEXT_TYPES = [
@@ -47,17 +67,36 @@ const isSeen = (e) => {
   );
 };
 
+const isShown = (e) => {
+  if (e.hidden || e.getAttribute('aria-hidden') === 'true') return false;
+  const s = getComputedStyle(e);
+  return s.display !== 'none' && s.visibility !== 'hidden';
+};
+
+const labelTextOf = (node, isRoot = false) => {
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+  if (node.nodeType !== Node.ELEMENT_NODE) return '';
+  if (!isRoot && (node.matches(OWN_CONTROLS) || !isShown(node))) return '';
+  return [...node.childNodes].map((child) => labelTextOf(child)).join(' ');
+};
+
 const nameOf = (e) => {
   const by = e.getAttribute('aria-labelledby');
   if (by) {
     const text = by
       .split(/\s+/)
-      .map((id) => e.getRootNode().getElementById?.(id)?.textContent ?? '')
+      .map((id) => {
+        const holder = e.getRootNode().getElementById?.(id);
+        return holder && holder !== e ? labelTextOf(holder, true) : '';
+      })
       .join(' ');
     if (clean(text)) return clean(text);
   }
   if (clean(e.getAttribute('aria-label'))) return clean(e.getAttribute('aria-label'));
-  if (e.labels?.length) return clean([...e.labels].map((l) => l.textContent).join(' '));
+  if (e.labels?.length) {
+    const text = clean([...e.labels].map((l) => labelTextOf(l)).join(' '));
+    if (text) return text;
+  }
   if (e.tagName === 'INPUT' && ['submit', 'button', 'reset'].includes(e.type))
     return clean(e.value || e.type);
   const text = e.matches('input,textarea,select') ? '' : clean(e.innerText);
@@ -80,7 +119,7 @@ const isSecret = (e) => {
   return (
     type === 'password' ||
     /(^|\s)(cc-|one-time-code|current-password|new-password)/.test(complete) ||
-    SECRET.test(`${e.getAttribute('name') ?? ''} ${e.id ?? ''} ${nameOf(e)}`)
+    SECRET.test(wordsOf(`${e.getAttribute('name') ?? ''} ${e.id ?? ''} ${nameOf(e)}`))
   );
 };
 
@@ -92,35 +131,49 @@ const valueOf = (e) => {
   return clean(e.value);
 };
 
+const isListed = (f) => {
+  const type = (f.getAttribute('type') ?? '').toLowerCase();
+  return !SKIPPED_FIELDS.includes(type) && isSeen(f);
+};
+
+const fieldOf = (f) => {
+  const type = (f.getAttribute('type') ?? '').toLowerCase();
+  const role = (f.getAttribute('role') ?? '').toLowerCase();
+  const isTick =
+    type === 'checkbox' || type === 'radio' || ['checkbox', 'switch', 'radio'].includes(role);
+  const label =
+    nameOf(f) || clean(f.getAttribute('name')) || type || role || f.tagName.toLowerCase();
+  if (isSecret(f)) return { label, value: 'hidden' };
+  if (!isTick) return { label, value: valueOf(f) || clean(f.innerText) };
+  const isOn = f.tagName === 'INPUT' ? f.checked : f.getAttribute('aria-checked') === 'true';
+  return { label, value: isOn ? 'on' : 'off' };
+};
+
 const fieldsOf = (form) => {
-  const fields = [];
-  for (const f of form.elements) {
-    const type = (f.getAttribute('type') ?? '').toLowerCase();
-    if (
-      !['INPUT', 'TEXTAREA', 'SELECT'].includes(f.tagName) ||
-      SKIPPED_FIELDS.includes(type) ||
-      isSecret(f) ||
-      !isSeen(f)
-    )
-      continue;
-    const isTick = type === 'checkbox' || type === 'radio';
-    fields.push({
-      label: nameOf(f) || clean(f.name) || type || f.tagName.toLowerCase(),
-      value: isTick ? (f.checked ? 'on' : 'off') : valueOf(f),
-    });
-  }
-  return fields.slice(0, 60);
+  const native = [...form.elements].filter(
+    (f) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(f.tagName) && isListed(f),
+  );
+  const custom = [...form.querySelectorAll(CUSTOM_FIELDS)].filter(
+    (f) =>
+      !native.includes(f) && !['INPUT', 'TEXTAREA', 'SELECT'].includes(f.tagName) && isListed(f),
+  );
+  const all = [...native, ...custom];
+  return {
+    fields: all.slice(0, MAX_FIELDS).map(fieldOf),
+    more: Math.max(0, all.length - MAX_FIELDS),
+  };
 };
 
 const formOf = (e) => {
   const form = e.form ?? e.closest?.('form') ?? null;
   if (!form) return null;
-  const fields = fieldsOf(form);
+  const { fields, more } = fieldsOf(form);
   return {
     method: (form.getAttribute('method') ?? 'get').toLowerCase(),
     action: String(form.action ?? ''),
     hasSubmit: [...form.elements].some(isSubmitControl),
     fields,
+    more,
   };
 };
 

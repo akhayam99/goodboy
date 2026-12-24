@@ -47,6 +47,7 @@ pub(crate) struct FormFacts {
     pub(crate) action: String,
     pub(crate) has_submit: bool,
     pub(crate) fields: Vec<FormField>,
+    pub(crate) more: usize,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
