@@ -17,6 +17,7 @@ pub const PROMPT_TOKEN_CAP: usize = 200;
 pub const ENCODER_FRAMES_PER_SECOND: usize = 50;
 pub const FINAL_FLOOR_FRAMES: usize = 320;
 pub const PARTIAL_FLOOR_FRAMES: usize = 192;
+pub const WIDE_FRAMES: usize = 1_024;
 pub const MAX_FRAMES: usize = 1_500;
 const FRAME_STEP: usize = 32;
 const MIN_LOOP_TAIL: usize = 2;
@@ -338,6 +339,40 @@ fn decode_in(decoder: &mut impl Decoder, pass: &Pass, take: &Take) -> Result<Spo
     })
 }
 
+fn has_only_known_words(pass: &Pass, language: &str, text: &str) -> bool {
+    let own = pass.words.get(language).map_or(&[][..], Vec::as_slice);
+    let names = normalized(&pass.vocabulary.join(" "));
+    normalized(text).split(' ').all(|word| {
+        own.iter().any(|entry| entry == word) || names.split(' ').any(|name| name == word)
+    })
+}
+
+fn look_again(
+    decoder: &mut impl Decoder,
+    pass: &Pass,
+    language: &str,
+    spoken: Spoken,
+) -> Result<Spoken, String> {
+    let is_wide = pass.audio_ctx >= WIDE_FRAMES as i32;
+    if spoken.text.is_empty()
+        || is_wide
+        || pass.words.is_empty()
+        || has_only_known_words(pass, language, &spoken.text)
+    {
+        return Ok(spoken);
+    }
+    let wide = Pass {
+        audio_ctx: WIDE_FRAMES as i32,
+        ..*pass
+    };
+    let again = decode_in(decoder, &wide, &placed(language))?;
+    let is_worse = again.text.is_empty() || is_repeating(&again.text, pass.max_tokens);
+    Ok(match is_worse {
+        true => spoken,
+        false => again,
+    })
+}
+
 fn rivals_of(held: Option<&str>, ranked: &Ranked) -> Vec<String> {
     let top = ranked.guesses[0].language.clone();
     let second = ranked.guesses.get(1).map(|guess| guess.language.clone());
@@ -385,7 +420,10 @@ fn heard_command(
         voiced_ms: voiced_ms(&job.samples),
     };
     if job.language != AUTO_LANGUAGE {
-        let spoken = decode_in(decoder, &pass, &placed(&job.language))?;
+        let mut spoken = decode_in(decoder, &pass, &placed(&job.language))?;
+        if !job.is_partial {
+            spoken = look_again(decoder, &pass, &job.language, spoken)?;
+        }
         return Ok(answer(spoken.text, job.language.clone(), 1.0));
     }
     let held = prior
@@ -409,7 +447,8 @@ fn heard_command(
     };
     let top = &ranked.guesses[0];
     if ranked.is_sure() {
-        let spoken = decode_in(decoder, &pass, &placed(&top.language))?;
+        let first = decode_in(decoder, &pass, &placed(&top.language))?;
+        let spoken = look_again(decoder, &pass, &top.language, first)?;
         if !spoken.text.is_empty() {
             prior.settle(&top.language, true);
         }
@@ -430,7 +469,11 @@ fn heard_command(
         words: &job.words,
         voiced_ms: pass.voiced_ms,
     };
-    let winner = strongest(candidates, &scene).expect("a candidate");
+    let first = strongest(candidates, &scene).expect("a candidate");
+    let winner = Candidate {
+        spoken: look_again(decoder, &pass, &first.language, first.spoken)?,
+        language: first.language,
+    };
     let is_confident = winner.language == top.language && ranked.is_likely();
     if !winner.spoken.text.is_empty() {
         prior.settle(&winner.language, is_confident);
@@ -484,6 +527,7 @@ mod tests {
         guesses: Option<Vec<Guess>>,
         likelihoods: Vec<(&'static str, f32)>,
         loop_with_prompt: Option<&'static str>,
+        wide_says: Option<&'static str>,
     }
 
     impl Fake {
@@ -494,6 +538,7 @@ mod tests {
                 guesses,
                 likelihoods: Vec::new(),
                 loop_with_prompt: None,
+                wide_says: None,
             }
         }
     }
@@ -515,8 +560,10 @@ mod tests {
                 .iter()
                 .find(|(language, _)| *language == job.language)
                 .map_or("", |(_, text)| *text);
+            let is_wide = job.audio_ctx == WIDE_FRAMES as i32;
             let text = match (self.loop_with_prompt, job.prompt.is_empty()) {
                 (Some(looped), false) => looped,
+                _ if is_wide => self.wide_says.unwrap_or(said),
                 _ => said,
             };
             Ok(Decoded {
@@ -714,9 +761,74 @@ mod tests {
             &mut Prior::default(),
             &[("it", &["mergia", "la", "di"]), ("en", &["open", "show"])],
         );
-        assert_eq!(languages(&decoder), ["en", "en", "it"]);
+        assert_eq!(languages(&decoder), ["en", "en", "it", "it"]);
+        assert_eq!(decoder.calls[3].audio_ctx, WIDE_FRAMES as i32);
         assert_eq!(answer.language.as_deref(), Some("it"));
         assert!(answer.text.starts_with("Mergia"));
+    }
+
+    #[test]
+    fn a_phrase_with_an_unknown_word_is_read_again_in_a_wider_window() {
+        let mut decoder = Fake::new(
+            vec![("it", "Atri il calendario")],
+            Some(vec![guess("it", 0.99)]),
+        );
+        decoder.wide_says = Some("Apri il calendario");
+        let answer = auto(
+            &mut decoder,
+            &mut Prior::default(),
+            &[("it", &["apri", "il", "calendario"])],
+        );
+        assert_eq!(answer.text, "Apri il calendario");
+        assert_eq!(decoder.calls.len(), 2);
+        assert_eq!(decoder.calls[1].audio_ctx, WIDE_FRAMES as i32);
+    }
+
+    #[test]
+    fn a_phrase_of_known_words_and_names_is_read_once() {
+        let mut decoder = Fake::new(
+            vec![("it", "Apri payments-api")],
+            Some(vec![guess("it", 0.99)]),
+        );
+        let answer = answer_command(
+            &mut decoder,
+            &mut Prior::default(),
+            &CommandJob {
+                vocabulary: vec!["payments-api".to_string()],
+                words: words_of(&[("it", &["apri"])]),
+                ..job(AUTO_LANGUAGE, voice(1.0))
+            },
+        )
+        .expect("answer");
+        assert_eq!(answer.text, "Apri payments-api");
+        assert_eq!(decoder.calls.len(), 1);
+    }
+
+    #[test]
+    fn a_wider_read_that_hears_nothing_keeps_the_first_words() {
+        let mut decoder = Fake::new(
+            vec![("it", "Atri il calendario")],
+            Some(vec![guess("it", 0.99)]),
+        );
+        decoder.wide_says = Some("");
+        let answer = auto(&mut decoder, &mut Prior::default(), &[("it", &["apri"])]);
+        assert_eq!(answer.text, "Atri il calendario");
+    }
+
+    #[test]
+    fn live_words_never_wait_for_a_wider_read() {
+        let mut decoder = Fake::new(vec![("it", "Atri il")], None);
+        answer_command(
+            &mut decoder,
+            &mut Prior::default(),
+            &CommandJob {
+                words: words_of(&[("it", &["apri"])]),
+                is_partial: true,
+                ..job("it", voice(1.0))
+            },
+        )
+        .expect("answer");
+        assert_eq!(decoder.calls.len(), 1);
     }
 
     #[test]

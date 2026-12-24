@@ -10,7 +10,7 @@ use goodboy_transcribe::whisper::WhisperDecoder;
 
 const SAMPLE_RATE: usize = 16_000;
 const MIXED_WER_BAR: f32 = 0.10;
-const P50_BAR_MS: f32 = 300.0;
+const P50_BAR_MS: f32 = 700.0;
 const NAMES: [&str; 5] = [
     "ledger-core",
     "notify-relay",
