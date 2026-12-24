@@ -71,6 +71,7 @@ const portsOf = () =>
     cancelTurnConfirmed: vi.fn(),
     loadSessionMounts: vi.fn(),
     refreshAgents: vi.fn(),
+    noteAgentMoved: vi.fn(),
     refreshSessionArtifacts: vi.fn(),
     lookupDeliveryRun: vi.fn(),
     worktreeSnapshot: vi.fn(),

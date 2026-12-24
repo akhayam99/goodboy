@@ -3,6 +3,7 @@ import type { WorkflowRoutingDecision } from '@goodboy/types';
 export type CandidateCause =
   | 'off'
   | 'not-connected'
+  | 'signed-out'
   | 'backup-idle'
   | 'at-limit'
   | 'cooldown'
@@ -27,6 +28,7 @@ type CauseCopy = Readonly<{
 export const CANDIDATE_CAUSES = {
   off: { text: 'turned off in Settings', adjustment: 'disconnected' },
   'not-connected': { text: 'not connected', adjustment: 'disconnected' },
+  'signed-out': { text: 'signed out', adjustment: 'disconnected' },
   'backup-idle': {
     text: 'backup, used only when no On provider can work',
     adjustment: 'disconnected',

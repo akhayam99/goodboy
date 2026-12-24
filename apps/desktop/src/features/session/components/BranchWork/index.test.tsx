@@ -35,7 +35,7 @@ vi.mock('../../../../shared/lib/repo', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   brandId,
   type AgentId,
@@ -131,6 +131,7 @@ beforeEach(async () => {
     sessionArtifacts: { [SESSION.id]: [] },
     sessionPlans: { [SESSION.id]: [] },
     groupBySession: { [SESSION.id]: 'branch' },
+    loadAutoTrees: vi.fn(async () => undefined),
     loadSessionOpenQuestions: vi.fn(async () => undefined),
     loadSessionAnsweredQuestions: vi.fn(async () => undefined),
   });
@@ -197,6 +198,46 @@ describe('the Runs tab of a branch', () => {
     }
     expect(screen.queryByRole('button', { name: 'All artifacts' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Open activity' })).toBeNull();
+  });
+
+  it('reads the Leads of the session when the page opens, so an older one is listed too', async () => {
+    const root = anAgent({
+      id: FIXTURE_ROOT,
+      sessionId: SESSION.id,
+      kind: 'auto',
+      name: 'Fix the duplicate credit',
+      status: 'running',
+    });
+    const helper = anAgent({
+      id: brandId<AgentId>({ value: 'agent-fixer' }),
+      sessionId: SESSION.id,
+      parentAgentId: FIXTURE_ROOT,
+      status: 'completed',
+    });
+    const view = aView({
+      delegations: [
+        {
+          ...aDelegation({ key: 'fixer', role: 'implementer', state: 'running' }),
+          target: { mountId: 'mount-replaced', projectId: DUP.projectId, branch: DUP.branch },
+        },
+      ],
+    });
+    const loadAutoTrees = vi.fn(async () => {
+      useAppStore.setState({ autoTreeViews: { [SESSION.id]: [view] } });
+    });
+    useAppStore.setState({
+      sessionPhaseRuns: { [SESSION.id]: [...AGENTS, root, helper] },
+      autoTreeViews: {},
+      loadAutoTrees,
+    });
+
+    renderWork();
+
+    const list = await screen.findByRole('list', { name: 'Runs on this branch' });
+    await waitFor(() =>
+      expect(within(list).getAllByRole('button', { name: /^Open / })).toHaveLength(3),
+    );
+    expect(loadAutoTrees).toHaveBeenCalledWith({ sessionId: SESSION.id });
   });
 
   it('draws the list before any question or artifact is read', async () => {

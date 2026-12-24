@@ -36,9 +36,9 @@ When no provider can take the turn, because you pinned the model or only one pro
 
 #### A provider that stops
 
-Goodboy checks every provider on its own, every 15 minutes. A provider out of quota is checked once, when its limit resets. A signed out provider is checked again when you sign in or return to the app. The check asks the CLI and the usage pages, so it costs no tokens. The top bar ring and the provider page show a provider that is signed out, out of quota, rate limited or not reachable.
+Goodboy checks every provider on its own, every 15 minutes. A provider out of quota is checked once, when its limit resets. A signed out provider gets no new work, and the list of models weighed for an agent shows it as signed out. It is checked again when you sign in or return to the app. The check asks the CLI and the usage pages, so it costs no tokens. The top bar ring and the provider page show a provider that is signed out, out of quota, rate limited or not reachable.
 
-When a helper of the Lead loses its provider mid-work, the same helper goes on with another provider of the same weight, in the same worktree. The Lead notes the move in one line. Failing tests and code errors never move it.
+When a helper of the Lead loses its provider mid-work, the same helper goes on with another provider of the same weight, in the same worktree. Its chat says so in one line, such as "Cursor is signed out. Moved to GPT-5.6 Terra on Codex." Open the line for the error, or press **Sign in** next to it. Failing tests and code errors never move it.
 
 A pinned model is never moved on its own, and a helper moves at most twice. When an account can't run the helper's model, the helper moves once to the next provider in your order, and never a second time. When no other provider can take the work, you get one notification naming the provider to sign in to. The work goes on by itself once it is back.
 

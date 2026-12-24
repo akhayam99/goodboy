@@ -1,8 +1,10 @@
 import type { Agent, SessionId } from '@goodboy/types';
-import { invokeAgentList } from '../../../features/workflows/workflows';
-import { READ_FAILED } from '../notifications/errorRecovery';
+import type { AutoChildRouting } from '../../../../features/auto/autoChildRoutingOf';
+import { invokeAgentList } from '../../../../features/workflows/workflows';
+import { READ_FAILED } from '../../notifications/errorRecovery';
 import { runStateReads } from './runStateReads';
-import type { GetFn, SetFn } from './types';
+import { withAgentPicks } from './withAgentPicks';
+import type { GetFn, SetFn } from '../types';
 
 type Deps = {
   readonly set: SetFn;
@@ -29,6 +31,45 @@ const FACT_KEYS = [
   'stoppedAt',
   'stoppedBy',
 ] as const satisfies ReadonlyArray<keyof Agent>;
+
+const PICK_KEYS = ['providerOverride', 'modelOverride', 'effort'] as const satisfies ReadonlyArray<
+  keyof Agent
+>;
+
+const storedPicksOf = ({
+  before,
+  current,
+  stored,
+}: MergeParams): ReadonlyMap<Agent['id'], AutoChildRouting> => {
+  const beforeById = new Map(before.map((agent) => [agent.id, agent]));
+  const currentById = new Map(current.map((agent) => [agent.id, agent]));
+  return new Map(
+    stored.flatMap((row): ReadonlyArray<readonly [Agent['id'], AutoChildRouting]> => {
+      const known = beforeById.get(row.id);
+      const shown = currentById.get(row.id);
+      if (known === undefined || shown === undefined) {
+        return [];
+      }
+      const isPickedHere = PICK_KEYS.some((key) => known[key] !== shown[key]);
+      const isMoved = PICK_KEYS.some((key) => row[key] !== undefined && row[key] !== known[key]);
+      if (isPickedHere || !isMoved) {
+        return [];
+      }
+      return [
+        [
+          row.id,
+          {
+            ...(row.providerOverride === undefined
+              ? {}
+              : { providerOverride: row.providerOverride }),
+            ...(row.modelOverride === undefined ? {} : { modelOverride: row.modelOverride }),
+            ...(row.effort === undefined ? {} : { effort: row.effort }),
+          },
+        ],
+      ];
+    }),
+  );
+};
 
 type WrittenParams = {
   readonly before: Agent | undefined;
@@ -84,16 +125,20 @@ export const refreshRunState = ({ set, get }: Deps) => {
       if (!claim.isCurrent()) {
         return;
       }
-      set((state) => ({
-        sessionPhaseRuns: {
-          ...state.sessionPhaseRuns,
-          [sessionId]: withStoredStatus({
-            before,
-            current: state.sessionPhaseRuns[sessionId] ?? [],
-            stored,
-          }),
-        },
-      }));
+      set((state) => {
+        const current = state.sessionPhaseRuns[sessionId] ?? [];
+        return withAgentPicks({
+          state: {
+            ...state,
+            sessionPhaseRuns: {
+              ...state.sessionPhaseRuns,
+              [sessionId]: withStoredStatus({ before, current, stored }),
+            },
+          },
+          sessionId,
+          picks: storedPicksOf({ before, current, stored }),
+        });
+      });
       if (get().autoTreeViews[sessionId] !== undefined) {
         await get().loadAutoTrees({ sessionId });
       }

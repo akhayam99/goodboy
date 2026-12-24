@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { MetaRow, SectionHeader, PaneShell } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
-import { useSessionOpenQuestions } from '../../../../store';
+import { useAppStore, useSessionOpenQuestions } from '../../../../store';
+import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
+import { providerIdOf } from '../../../../shared/utils/providerIdOf';
 import { formatDateTime } from '../../../../shared/utils/time/formatDateTime';
 import { RelativeTime } from '../../../../shared/components/RelativeTime';
 import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
@@ -24,6 +26,14 @@ const WRITING_SENTENCE = 'Still writing. It opens here when the agent is done.';
 export const ArtifactGenerationShell = ({ sessionId, generation }: Props) => {
   const isFramed = useIsHeadFramed();
   const sessionQuestions = useSessionOpenQuestions(sessionId);
+  const agent = useAppStore(
+    (state) =>
+      (state.sessionPhaseRuns[sessionId] ?? []).find((entry) => entry.id === generation.agentId) ??
+      null,
+  );
+  const routing = useAgentRouting({ agent });
+  const provider = providerIdOf({ value: routing?.provider ?? null });
+  const model = routing?.model ?? null;
   const questions = useMemo(
     () =>
       sessionQuestions.filter(
@@ -56,10 +66,10 @@ export const ArtifactGenerationShell = ({ sessionId, generation }: Props) => {
       meta={
         <MetaRow
           items={[
-            generation.model === null ? null : (
+            model === null ? null : (
               <span key="model" className="inline-flex items-center gap-1">
-                {generation.provider === null ? null : <ProviderGlyph id={generation.provider} />}
-                {modelLabel(generation.model, generation.provider)}
+                {provider === null ? null : <ProviderGlyph id={provider} />}
+                {modelLabel(model, provider)}
               </span>
             ),
             generation.startedAt === null ? null : (

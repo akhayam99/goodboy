@@ -4,6 +4,7 @@ import type { AppStore } from '../../store/store';
 import { selectWorkspaceResolvedSettings } from '../../store/slices/overrides/selectResolvedSettings';
 import { selectBlockedModels } from '../../store/slices/providers/selectBlockedModels';
 import type { ChatRouting } from '../conversation/chatRouting';
+import { autoRoutableProviders } from '../providers/autoRoutableProviders';
 import { chatDefaultModelKey, parseChatDefaultModel } from './chatDefaultModelSetting';
 import { defaultChatRouting } from './defaultChatRouting';
 
@@ -33,9 +34,7 @@ export const defaultRoutingOfWorkspace = async ({
   state,
   workspaceId,
 }: Params): Promise<ChatRouting> => {
-  const connected = state.providers
-    .filter((provider) => provider.connection === 'connected')
-    .map((provider) => provider.id);
+  const connected = autoRoutableProviders({ providers: state.providers });
   const key = chatDefaultModelKey({ workspaceId });
   const raw = await savedRawOf({ state, key });
   return defaultChatRouting({

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { IsoDateTime, ProviderRunId, Session } from '@goodboy/types';
+import { NO_RUN_FACTS } from './testing/noRunFacts';
 import { QUIET_DOCK } from '../ConversationDock/testing/quietDock';
 
 vi.mock('../../../suggestions', () => ({ useSessionSuggestions: () => [] }));
@@ -260,14 +261,13 @@ function resetMockStore() {
     agentEffortOverride: {},
     sessionPhaseRuns: { 'session-1': [] },
     sessionWorktrees: {},
-    sessionTelemetry: {},
+    ...NO_RUN_FACTS,
   });
 }
 
 vi.mock('../../../../store', () => ({
   useAppStore: mockStore,
   EMPTY_ARRAY: [] as never[],
-  useExecutedAgentRouting: () => null,
   useAgentKindOverrides: () => mockStore.getState().agentKindOverride,
   useSessionCost: (sessionId: string) =>
     (mockStore.getState().sessionTelemetry[sessionId] ?? []).reduce(

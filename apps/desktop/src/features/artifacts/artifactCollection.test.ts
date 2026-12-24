@@ -129,8 +129,6 @@ describe('resolveArtifactGenerations', () => {
         title: 'Session summary',
         state: 'unproduced',
         startedAt: null,
-        provider: null,
-        model: null,
         isTurnRunning: false,
         scouts: [],
         canStop: false,

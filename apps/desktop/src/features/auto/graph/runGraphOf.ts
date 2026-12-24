@@ -1,5 +1,6 @@
 import type { Agent, AgentId, OpenQuestion, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import type { AgentRouting } from '../../../store/slices/turn/agentRouting/agentRoutingOf';
 import { countsByStateOf } from './countsByStateOf';
 import { foldsOf } from './foldsOf';
 import { nodesOf } from './nodesOf';
@@ -18,6 +19,7 @@ type Params = {
     Record<AgentId, ReadonlyArray<OpenQuestion> | undefined>
   >;
   readonly spendByAgentId: ReadonlyMap<AgentId, number>;
+  readonly routingByAgentId?: ReadonlyMap<AgentId, AgentRouting>;
   readonly gitlabHosts?: ReadonlyArray<string>;
   readonly endedAgentIds?: ReadonlySet<AgentId>;
 };
@@ -27,6 +29,7 @@ type Cached = Readonly<{
   turnByAgentId: Params['turnByAgentId'];
   openQuestionsByAgentId: Params['openQuestionsByAgentId'];
   spendByAgentId: ReadonlyMap<AgentId, number>;
+  routingByAgentId: Params['routingByAgentId'];
   gitlabHosts: ReadonlyArray<string> | undefined;
   endedAgentIds: ReadonlySet<AgentId> | undefined;
   graph: RunGraph;
@@ -36,6 +39,8 @@ const cache = new WeakMap<AutoTreeView, Cached>();
 
 const NO_HOSTS: ReadonlyArray<string> = [];
 
+const NO_ROUTINGS: ReadonlyMap<AgentId, AgentRouting> = new Map();
+
 const NO_ENDED: ReadonlySet<AgentId> = new Set();
 
 const buildOf = ({
@@ -44,6 +49,7 @@ const buildOf = ({
   turnByAgentId,
   openQuestionsByAgentId,
   spendByAgentId,
+  routingByAgentId = NO_ROUTINGS,
   gitlabHosts = NO_HOSTS,
   endedAgentIds = NO_ENDED,
 }: Params): RunGraph => {
@@ -93,6 +99,7 @@ const buildOf = ({
     turnByAgentId,
     openQuestionsByAgentId,
     spendByAgentId,
+    routingByAgentId,
     gitlabHosts,
     endedAgentIds,
   };
@@ -128,6 +135,7 @@ export const runGraphOf = ({
   turnByAgentId,
   openQuestionsByAgentId,
   spendByAgentId,
+  routingByAgentId,
   gitlabHosts,
   endedAgentIds,
 }: Params): RunGraph => {
@@ -138,6 +146,7 @@ export const runGraphOf = ({
     known.turnByAgentId === turnByAgentId &&
     known.openQuestionsByAgentId === openQuestionsByAgentId &&
     known.spendByAgentId === spendByAgentId &&
+    known.routingByAgentId === routingByAgentId &&
     known.gitlabHosts === gitlabHosts &&
     known.endedAgentIds === endedAgentIds
   ) {
@@ -149,6 +158,7 @@ export const runGraphOf = ({
     turnByAgentId,
     openQuestionsByAgentId,
     spendByAgentId,
+    routingByAgentId,
     gitlabHosts,
     endedAgentIds,
   });
@@ -157,6 +167,7 @@ export const runGraphOf = ({
     turnByAgentId,
     openQuestionsByAgentId,
     spendByAgentId,
+    routingByAgentId,
     gitlabHosts,
     endedAgentIds,
     graph,

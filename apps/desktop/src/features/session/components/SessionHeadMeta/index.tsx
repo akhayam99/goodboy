@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { ProviderId } from '@goodboy/types';
 import { MetaRow, Tooltip } from '@goodboy/ui';
 import { BranchChip } from '../../../../shared/components/BranchChip';
 import { modelLabel } from '../../../chat/utils/chat-constants';
@@ -6,11 +7,12 @@ import { modelLabel } from '../../../chat/utils/chat-constants';
 type Props = {
   readonly address?: ReactNode;
   readonly branch?: string | null;
+  readonly provider?: ProviderId | null;
   readonly model?: string | null;
   readonly origin?: ReactNode;
 };
 
-export const SessionHeadMeta = ({ address, branch, model, origin }: Props) => (
+export const SessionHeadMeta = ({ address, branch, provider = null, model, origin }: Props) => (
   <MetaRow
     items={[
       address == null ? null : (
@@ -22,7 +24,7 @@ export const SessionHeadMeta = ({ address, branch, model, origin }: Props) => (
       model == null || model === '' ? null : (
         <Tooltip key="model" content={model}>
           <span data-head-model="" className="shrink-0">
-            {modelLabel(model)}
+            {modelLabel(model, provider)}
           </span>
         </Tooltip>
       ),

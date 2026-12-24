@@ -23,10 +23,18 @@ applies limits and cooldowns.
 the run id exists: provider, model and the effort flag passed (null when
 none). `executedAgentRouting` reads an agent's newest run from its telemetry
 and falls back to that record, so the chip names the running model before any
-usage lands. Telemetry has no effort, so effort always comes from
+usage lands. It answers nothing when the agent row names a newer run this window
+has not read, so an older run never speaks for it. Telemetry has no effort, so effort always comes from
 `runRouting`. The record is memory only and evicted with the agent; opening a
 session seeds it from the turn spans (`seedRunRoutingFromSpans`), and a record
 a live turn already wrote wins.
+
+`agentRoutingOf` is the one answer to who runs an agent: the turn that runs now,
+else the last turn, else the choice for the first one. The choice of a Lead
+child is the routing of its newest delegation (`chosenAgentRouting`), of any other
+agent its row. A surface that names the provider or model of an agent reads it
+through `useAgentRouting` or `useAgentRoutings`, never from `providerOverride` or
+the last ended span.
 
 ## What the prompt carries
 

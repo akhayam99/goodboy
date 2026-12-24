@@ -131,6 +131,9 @@ const { notify, state, showToast, subscribers } = vi.hoisted(() => {
       setArtifactDraft: vi.fn(),
       stopArtifactGeneration: vi.fn(async () => undefined),
       wireframeScoutVerification: {},
+      sessionTelemetry: {},
+      agentRunHistory: {},
+      runRouting: {},
       plans: noRows(),
       planStarts: noEntries<number>(),
       get sessionPlans(): Record<string, ReadonlyArray<unknown>> {

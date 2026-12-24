@@ -13,7 +13,7 @@ import { markAllAgentsSeen } from './markAllAgentsSeen';
 import { markSessionUnread } from './markSessionUnread';
 import { markSessionsRead } from './markSessionsRead';
 import { refreshAgentsSeen } from './refreshAgentsSeen';
-import { refreshRunState } from './refreshRunState';
+import { refreshRunState } from './runState/refreshRunState';
 import { renameAgent } from './renameAgent';
 import { selectAgent } from './selectAgent';
 import { setAgentAttachments } from './setAgentAttachments';

@@ -62,6 +62,7 @@ Find an agent, and see who it is before you read its work.
 
 - The groups are **Needs you**, **Running**, **Idle** and **Finished**, with the newest first inside each. A group header counts its rows from two.
 - **Finished** holds every run that is over: done, closed, replaced by a later try, or stopped by a restart once its session settled. A reply you haven't read lifts its row and shows a dot.
+- A branch page lists every run that worked on that branch, finished ones too. A Lead that worked on two branches is on both.
 - An archived run leaves Runs and stays on its branch page behind **N archived**.
 - Click a row to open the agent, and use the right click menu for its other actions.
 - Each agent row on the Activity page and in the run graph answers right click the same way. A graph row with no agent, such as a refused step, offers **Show details**.

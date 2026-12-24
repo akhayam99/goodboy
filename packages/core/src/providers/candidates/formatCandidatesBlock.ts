@@ -20,6 +20,7 @@ const SIZE_WORDS: Readonly<Record<StepSize, string>> = {
 const UNAVAILABLE_CAUSES: ReadonlyArray<CandidateCause> = [
   'at-limit',
   'cooldown',
+  'signed-out',
   'breaker',
   'budget',
 ];

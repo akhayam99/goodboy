@@ -6,6 +6,7 @@ import { useAppStore } from '../../index';
 import { useProvidersAtLimit } from '../useProvidersAtLimit';
 import { selectWorkspaceResolvedSettings } from '../../slices/overrides/selectResolvedSettings';
 import { useChatDefaultModel } from '../../../shared/hooks/useChatDefaultModel';
+import { autoRoutableProviders } from '../../../features/providers/autoRoutableProviders';
 import { SETTING_HIDDEN_MODELS } from '../../../features/settings/settings';
 import type { ChatRouting } from '../../../features/conversation/chatRouting';
 import { defaultChatRouting } from '../../../features/workspace-chat/defaultChatRouting';
@@ -16,11 +17,7 @@ type Params = {
 
 export const useDefaultChatRouting = ({ workspaceId }: Params) => {
   const connected = useAppStore(
-    useShallow((state) =>
-      state.providers
-        .filter((provider) => provider.connection === 'connected')
-        .map((provider) => provider.id),
-    ),
+    useShallow((state) => autoRoutableProviders({ providers: state.providers })),
   );
   const { saved, read } = useChatDefaultModel({ workspaceId });
   const workspaceDefaultProvider = useAppStore(

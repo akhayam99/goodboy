@@ -661,7 +661,8 @@ describe('ids and text that survive a reload', () => {
     });
     const scope = {
       telemetry: { [SESSION]: [record('run-1', 1.5), record('run-2', 2)] },
-      agentRunHistory: { [AGENT]: ['run-1'] },
+      agentRunHistory: { [AGENT]: [brandId<ProviderRunId>({ value: 'run-1' })] },
+      trees: {},
     };
     const early = agentFactsOf({ scope, sessionId: SESSION, agent, now: Date.parse(AT) + 6e5 });
     const late = agentFactsOf({ scope, sessionId: SESSION, agent, now: Date.parse(AT) + 9e6 });

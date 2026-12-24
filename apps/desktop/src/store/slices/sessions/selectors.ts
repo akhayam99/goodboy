@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { Agent, ProviderRunId, Session, SessionId, TelemetryRecord } from '@goodboy/types';
+import type { Session, SessionId, TelemetryRecord } from '@goodboy/types';
 import { useAppStore } from '../../store';
 import type { AppState } from '../../types';
 import { sumSessionCost } from './sumSessionCost';
-import { executedAgentRouting, type ExecutedAgentRouting } from '../turn/executedAgentRouting';
 import type { SessionLoadingFlags } from './state';
 import { onScreenSessionsOf } from '../../../shared/utils/onScreenSessionsOf';
 import { selectSessionById } from './selectSessionById';
@@ -14,28 +13,6 @@ const EMPTY_TELEMETRY: ReadonlyArray<TelemetryRecord> = [];
 export const useSessionCost = (sessionId: SessionId): number => {
   const records = useAppStore((state) => state.sessionTelemetry[sessionId] ?? EMPTY_TELEMETRY);
   return useMemo(() => sumSessionCost(records), [records]);
-};
-
-const EMPTY_RUN_IDS: ReadonlyArray<ProviderRunId> = [];
-const EMPTY_RUN_ROUTING: Readonly<Record<ProviderRunId, ExecutedAgentRouting>> = {};
-
-type ExecutedRoutingParams = {
-  readonly agent: Pick<Agent, 'id' | 'sessionId' | 'runId'>;
-};
-
-export const useExecutedAgentRouting = ({
-  agent,
-}: ExecutedRoutingParams): ExecutedAgentRouting | null => {
-  const records = useAppStore(
-    (state) => state.sessionTelemetry[agent.sessionId] ?? EMPTY_TELEMETRY,
-  );
-  const runHistory = useAppStore((state) => state.agentRunHistory[agent.id] ?? EMPTY_RUN_IDS);
-  const liveRouting = useAppStore((state) => state.runRouting[agent.id] ?? EMPTY_RUN_ROUTING);
-  const agentRunId = agent.runId ?? null;
-  return useMemo(
-    () => executedAgentRouting({ agentRunId, runHistory, records, liveRouting }),
-    [agentRunId, runHistory, records, liveRouting],
-  );
 };
 
 type SessionsParams = {

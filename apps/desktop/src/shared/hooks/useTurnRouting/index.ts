@@ -18,6 +18,7 @@ import {
 } from '@goodboy/core/providers';
 import { useAppStore } from '../../../store';
 import type { PickedRoute } from '../../components/RoutingPicker/PickedRoute';
+import { chosenAgentRouting } from '../../../store/slices/turn/agentRouting/chosenAgentRouting';
 import { agentPinApplies } from '../../../store/slices/turn/agentPinApplies';
 import { agentReferenceRouting } from '../../../store/slices/turn/agentReferenceRouting';
 import { stepConfigForAgent } from '../../../store/slices/turn/stepConfigForAgent';
@@ -106,8 +107,18 @@ export const useTurnRouting = ({ session, agentId }: Params) => {
   const currentModelRef = useRef(selectedModel);
   currentModelRef.current = selectedModel;
 
-  const persistedProvider = asProvider({ value: selectedAgent?.providerOverride });
-  const persistedModel = selectedAgent?.modelOverride ?? null;
+  const persisted = useAppStore(
+    useShallow((s) =>
+      selectedAgent === null
+        ? null
+        : chosenAgentRouting({
+            agent: selectedAgent,
+            delegations: (s.autoTreeViews[session.id] ?? []).flatMap((view) => view.delegations),
+          }),
+    ),
+  );
+  const persistedProvider = asProvider({ value: persisted?.providerOverride });
+  const persistedModel = persisted?.modelOverride ?? null;
   useEffect(() => {
     if (persistedProvider === null && persistedModel === null) {
       return;
