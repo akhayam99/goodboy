@@ -115,7 +115,9 @@ describe('browser.letAct', () => {
   });
 
   it('names the owner of a visited tab when the tab is taken back', async () => {
+    const takeBackBrowserTab = vi.fn(async () => ({ kind: 'done' as const }));
     store.setState({
+      takeBackBrowserTab,
       sessions: [session, host],
       browserVisitedTab: {
         [host.id]: {
@@ -134,6 +136,10 @@ describe('browser.letAct', () => {
     expect(step?.describe).toBe(
       'Take Webhook docs back from the Lead of Retry failed webhook deliveries',
     );
+    expect(takeBackBrowserTab).toHaveBeenCalledExactlyOnceWith({
+      tabId: 'live-docs',
+      sessionId: session.id,
+    });
   });
 
   it('names the session whose Lead gets the right when the pane visits its tab', async () => {
