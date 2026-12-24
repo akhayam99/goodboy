@@ -25,6 +25,8 @@ import {
 } from '../../storyHarness';
 import { resolveSpokenArgs } from '../../../features/commands/resolve/resolveSpokenArgs';
 import { seedUnderstand } from '../../../features/voice/seedUnderstand';
+import { hearTranscript } from '../../../features/voice/hearTranscript';
+import { pumpSpoken } from '../../../features/voice/listening/pumpSpoken';
 import { turnEntryOf } from '../../../features/voice/turnEntryOf';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
@@ -65,13 +67,25 @@ beforeEach(async () => {
   );
 });
 
+type SeedParams = {
+  readonly id: string;
+  readonly createdAt: string;
+  readonly askedAt?: number;
+};
+
 const OPTIONS = ['switch to dark theme', 'switch to light theme'];
 
-const choiceOf = (): ReadonlyArray<VoiceTurnItem> => [
-  { kind: 'choice', question: 'Which theme?', options: OPTIONS, picked: null },
+const choiceOf = ({ askedAt }: Pick<SeedParams, 'askedAt'>): ReadonlyArray<VoiceTurnItem> => [
+  {
+    kind: 'choice',
+    question: 'Which theme?',
+    options: OPTIONS,
+    picked: null,
+    ...(askedAt === undefined ? {} : { askedAt }),
+  },
 ];
 
-const seed = ({ id, createdAt }: { readonly id: string; readonly createdAt: string }): void => {
+const seed = ({ id, createdAt, askedAt }: SeedParams): void => {
   const entry = turnEntryOf({
     id,
     said: 'cambia tema',
@@ -80,10 +94,13 @@ const seed = ({ id, createdAt }: { readonly id: string; readonly createdAt: stri
     status: 'done',
     steps: [],
     createdAt,
-    items: choiceOf(),
+    items: choiceOf({ askedAt }),
   });
   store.setState((state) => ({
-    voiceTurns: { ...state.voiceTurns, [id]: entry },
+    voiceTurns: {
+      ...state.voiceTurns,
+      [id]: { ...entry, workspaceId: askedAt === undefined ? entry.workspaceId : A.workspaceId },
+    },
     voiceTurnIds: [id, ...state.voiceTurnIds],
   }));
 };
@@ -172,7 +189,7 @@ describe('picking an option of a choice', () => {
         status: 'done',
         steps: [],
         createdAt: '2026-12-18T10:00:00.000Z',
-        items: choiceOf(),
+        items: choiceOf({}),
       }),
     };
     const items = waiting.items.map((item) =>
@@ -228,5 +245,64 @@ describe('undoing one step of a turn', () => {
     const steps = store.getState().voiceTurns[planId]?.steps.map((step) => step.status);
     expect(steps).toEqual(['done', 'undone']);
     expect(themeOf()).toBe('light');
+  });
+});
+
+type SayParams = {
+  readonly startedAtMs: number;
+};
+
+const holdSecond = ({ startedAtMs }: SayParams): Promise<void> => {
+  store.getState().voiceListen({ captureId: 'cap', startedAtMs });
+  return hearTranscript({
+    transcript: {
+      captureId: 'cap',
+      committed: 'the second one',
+      pendingWords: '',
+      language: 'en',
+      isFinal: true,
+    },
+    getState: store.getState,
+    loadPorts: () => Promise.resolve(kit.ports),
+  });
+};
+
+const listenSecond = ({ startedAtMs }: SayParams): Promise<void> => {
+  store.setState({
+    voiceSpoken: [
+      {
+        id: `phrase-${startedAtMs}`,
+        said: 'the second one',
+        pendingWords: '',
+        language: 'en',
+        workspaceId: A.workspaceId,
+        isFinal: true,
+        startedAtMs,
+        workingHeardId: null,
+      },
+    ],
+  });
+  return pumpSpoken({ getState: store.getState, loadPorts: () => Promise.resolve(kit.ports) });
+};
+
+describe('an answer begun before the question', () => {
+  it.each([
+    ['a hold', holdSecond],
+    ['an open microphone', listenSecond],
+  ])('picks nothing from %s, and the next one picks', async (_, say) => {
+    const askedAt = Date.now();
+    seed({ id: 'turn', createdAt: new Date(askedAt).toISOString(), askedAt });
+    const pickTurnChoice = vi.spyOn(store.getState(), 'pickTurnChoice');
+
+    await say({ startedAtMs: askedAt - 1 });
+    await vi.waitFor(() => expect(store.getState().voiceHeard?.verdict).toBe('planned'));
+
+    expect(pickTurnChoice).not.toHaveBeenCalled();
+    expect(pickedOf({ id: 'turn' })).toBeNull();
+    expect(themeOf()).toBe('dark');
+
+    await say({ startedAtMs: askedAt + 1 });
+    await vi.waitFor(() => expect(pickedOf({ id: 'turn' })).toBe(1));
+    await vi.waitFor(() => expect(themeOf()).toBe('light'));
   });
 });

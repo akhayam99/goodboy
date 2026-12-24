@@ -211,6 +211,7 @@ const itemOf = ({ value }: ValueParams): VoiceTurnItem | null => {
       question: record.question,
       options: record.options.filter((option: unknown) => typeof option === 'string'),
       picked: typeof record.picked === 'number' ? record.picked : null,
+      ...(typeof record.askedAt === 'number' ? { askedAt: record.askedAt } : {}),
       ...(Array.isArray(record.steps)
         ? { steps: record.steps.map((entry: unknown) => inverseOf({ value: entry })) }
         : {}),

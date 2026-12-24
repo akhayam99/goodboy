@@ -10,6 +10,7 @@ import {
 import type { VoiceFocusRef, VoiceHistoryStatus, VoiceTurnItem } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { settleGuessedSteps } from '../../../features/commands/settleGuessedSteps';
+import { askedChoiceOf } from '../../../features/voice/askedChoiceOf';
 import { heardFixOf } from '../../../features/voice/heardFixOf';
 import { endTextOf } from '../../../features/voice/loop/endTextOf';
 import { loopTurnOf } from '../../../features/voice/loop/loopTurnOf';
@@ -485,11 +486,7 @@ export const runVoiceLoop =
         return 'over';
       }
       if (answer.kind === 'ask') {
-        add({
-          items: [
-            { kind: 'choice', question: answer.question, options: answer.options, picked: null },
-          ],
-        });
+        add({ items: [askedChoiceOf(answer)] });
         await endAsked({ question: answer.question, options: answer.options });
         return 'over';
       }

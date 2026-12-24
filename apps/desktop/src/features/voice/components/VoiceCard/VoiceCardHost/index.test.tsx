@@ -309,6 +309,31 @@ describe('the card host', () => {
     expect(store.getState().drawer?.kind).toBe('assistant');
   });
 
+  it.each([{ isOpenBefore: false }, { isOpenBefore: true }])(
+    'leaves the chat closed when the person closes it on a narrow page: $isOpenBefore',
+    ({ isOpenBefore }) => {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 400 });
+      mount();
+      if (isOpenBefore) {
+        act(() =>
+          store.getState().openDrawer({ kind: 'assistant', sessionId: null, payload: null }),
+        );
+      }
+      act(() => {
+        store.setState({ voiceHeard: heardOf({ verdict: 'unheard' }) });
+      });
+      expect(store.getState().drawer?.kind).toBe('assistant');
+
+      act(() => store.getState().closeDrawer());
+      expect(store.getState().drawer).toBeNull();
+
+      act(() => {
+        store.setState({ voiceHeard: { ...heardOf({ verdict: 'unheard' }), id: 'heard-next' } });
+      });
+      expect(store.getState().drawer?.kind).toBe('assistant');
+    },
+  );
+
   it('draws no card when a dock tool is at full width', () => {
     mount();
     act(() => {

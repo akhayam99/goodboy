@@ -143,6 +143,10 @@ export const submitUtterance =
       await get().loadVoiceThread({ workspaceId });
     }
     const replied = isPicked ? null : openReplyOf({ state: get(), text: said, now: Date.now() });
+    if (replied !== null && isLate) {
+      patchHeard({ set, heardId, patch: { verdict: 'planned' } });
+      return 'notUnderstood';
+    }
     if (replied !== null) {
       const isPickedNow = await get().pickTurnChoice({ ...replied, source, ports });
       return isPickedNow ? 'planned' : 'notUnderstood';
