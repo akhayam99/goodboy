@@ -132,6 +132,7 @@ Every response has the shape `{ok, data, error}`. When the bridge refuses, it ca
 - `role_refused`: a browser read came from a turn that is not a Scout or a Reviewer of an Auto run
 - `not_lent`: the tab is not lent to this session, or its lend ended
 - `away`: the lent tab is on another site, so nothing is read or pressed until it is back
+- `at_sign_in`: the lent tab shows a sign in page, so a read of its page, console or controls returns nothing until you signed in
 - `tab_asleep`: the lent tab is asleep, so it is not read
 - `act_refused`: an act the lend or the page does not allow: no act right, a sign in page, a control that is gone, covered, disabled or on the never list, a text that looks like a secret or is too long
 - `ask_pending`: an ask already waits on this tab, so run `wait` and do not repeat the act

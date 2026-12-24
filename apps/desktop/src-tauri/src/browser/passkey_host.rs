@@ -35,16 +35,16 @@ struct PageMessage {
 pub(crate) struct Surface {
     pub(crate) is_on_screen: bool,
     pub(crate) is_window_front: bool,
-    pub(crate) is_lent: bool,
+    pub(crate) is_lend_awake: bool,
 }
 
 impl Surface {
     pub(crate) fn may_sign(self) -> bool {
-        self.is_on_screen && self.is_window_front && !self.is_lent
+        self.is_on_screen && self.is_window_front && !self.is_lend_awake
     }
 
     pub(crate) fn may_answer(self) -> bool {
-        self.is_on_screen && !self.is_lent
+        self.is_on_screen && !self.is_lend_awake
     }
 }
 
@@ -59,7 +59,9 @@ fn surface_of<R: Runtime>(app: &AppHandle<R>, desk: &PasskeyDesk, tab_id: &str) 
     Surface {
         is_on_screen,
         is_window_front,
-        is_lent: registry.lend_of(tab_id).is_some(),
+        is_lend_awake: registry
+            .lend_of(tab_id)
+            .is_some_and(|lend| lend.act.is_awake()),
     }
 }
 
@@ -294,6 +296,23 @@ pub(crate) fn ask_again<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
 pub(crate) fn end_tab<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
     if let Some(desk) = app.try_state::<PasskeyDesk>() {
         desk.end_tab(tab_id);
+    }
+}
+
+pub(crate) fn lend_woke<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
+    let Some(desk) = app.try_state::<PasskeyDesk>() else {
+        return;
+    };
+    desk.end_tab(tab_id);
+    let registry = app.state::<BrowserRegistry>();
+    let is_asking = registry
+        .facts(tab_id)
+        .is_some_and(|facts| facts.is_passkey_blocked || facts.passkey_ask.is_some());
+    if !is_asking {
+        return;
+    }
+    if let Some(facts) = registry.clear_passkey(tab_id) {
+        lifecycle::announce(app, &facts);
     }
 }
 

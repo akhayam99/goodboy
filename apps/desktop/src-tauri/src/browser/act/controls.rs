@@ -10,7 +10,7 @@ use super::rule::{needs_ask, AskParams};
 use super::sign_in::is_sign_in_page;
 use super::text::{shown, MAX_LINE_CHARS};
 use crate::browser::lend::{LendRead, LendWhat, TabLend};
-use crate::browser::lend_read::{gate as lend_gate, Target};
+use crate::browser::lend_read::{at_sign_in, gate as lend_gate, Target};
 use crate::query_bridge::protocol::BridgeError;
 
 const LOAD_LIMIT: Duration = Duration::from_secs(10);
@@ -192,6 +192,9 @@ pub(crate) fn controls(
             return false;
         }
         held.act.set_at_sign_in(is_at_sign_in);
+        if is_at_sign_in {
+            return true;
+        }
         held.last_read = Some(LendRead {
             at: env.now_ms,
             what: LendWhat::Page,
@@ -201,6 +204,9 @@ pub(crate) fn controls(
     });
     if is_same_lend != Some(true) {
         return Err(refused(Refusal::NotLent));
+    }
+    if is_at_sign_in {
+        return Err(at_sign_in());
     }
     let controls: Vec<ControlRow> = list
         .controls

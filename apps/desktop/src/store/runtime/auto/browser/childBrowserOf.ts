@@ -10,6 +10,7 @@ import { listOpenAutoDelegations, type AutoDelegation, type AutoTree } from '@go
 import { latestUserTextOf } from '../resolveChild/latestUserTextOf';
 import type { AgentVerbContext } from '../verbContext';
 import { browserLabelOf } from './browserLabelOf';
+import { keptTabOf } from './keptTabOf';
 
 type Params = Readonly<{
   ctx: AgentVerbContext;
@@ -18,6 +19,7 @@ type Params = Readonly<{
   role: AutoDelegationRole;
   retry: AutoDelegation | null;
   busyWith: string | null;
+  isUserAsked: boolean;
 }>;
 
 export type ChildBrowser =
@@ -32,6 +34,7 @@ export const childBrowserOf = async ({
   role,
   retry,
   busyWith,
+  isUserAsked,
 }: Params): Promise<ChildBrowser> => {
   if (child.browser === undefined) {
     return { kind: 'none' };
@@ -70,8 +73,13 @@ export const childBrowserOf = async ({
           userText: await latestUserTextOf({ ctx, tree }),
         });
   const tabId =
-    earlier === null
+    earlier === null || retry === null
       ? null
-      : ctx.ports.readLentTab({ sessionId: tree.sessionId, site: start.site });
+      : keptTabOf({
+          lent: ctx.ports.readLentTab({ sessionId: tree.sessionId, site: start.site }),
+          earlier: retry,
+          isUserAsked,
+          nowMs: ctx.now(),
+        });
   return { kind: 'ready', ask: { ...start, tabId, isRestarted: false } };
 };

@@ -3,7 +3,7 @@ import type { SessionId } from '@goodboy/types';
 import { Button, FormActions, StatusDot, TruncatedText } from '@goodboy/ui';
 import { NAMES } from '../../../../shared/utils/names';
 import { AUTO_STATE_TONE } from '../autoStateTone';
-import { ACT_NOTE, RESTARTED, WAITING_SIGN_IN } from '../browserStartWords';
+import { ACT_NOTE, RESTARTED } from '../browserStartWords';
 import type { NextAction } from '../nextActionOf';
 import { useBrowserStart } from '../hooks/useBrowserStart';
 
@@ -32,6 +32,11 @@ export const AutoBrowserStart = ({ sessionId, action, ask, isSecondary }: Props)
         </TruncatedText>
       </div>
       <p className="text-muted-foreground">{ACT_NOTE}</p>
+      {model.status === null ? null : (
+        <p role="status" className="min-w-0 text-foreground wrap-anywhere">
+          {model.status}
+        </p>
+      )}
       <FormActions
         error={model.error}
         leading={
@@ -45,14 +50,11 @@ export const AutoBrowserStart = ({ sessionId, action, ask, isSecondary }: Props)
           </Button>
         }
       >
-        {model.isWaitingSignIn ? (
-          <p role="status" className="text-muted-foreground">
-            {WAITING_SIGN_IN}
-          </p>
-        ) : model.label === null ? null : (
+        {model.label === null ? null : (
           <Button
             variant={isSecondary ? 'secondary' : 'primary'}
             size="sm"
+            className="h-auto min-h-7 min-w-0 py-1 whitespace-normal wrap-anywhere"
             isBusy={model.isStarting}
             busyLabel="Opening"
             onClick={model.start}

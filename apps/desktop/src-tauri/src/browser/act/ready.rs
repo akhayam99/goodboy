@@ -14,7 +14,7 @@ use crate::browser::registry::{BrowserRegistry, ReadyNote, TabState};
 use crate::platform::web_act;
 use crate::util::lock_or_recover;
 
-const LOOK_STEP: Duration = Duration::from_millis(500);
+const LOOK_STEP: Duration = Duration::from_secs(1);
 
 static FOLLOWED: LazyLock<Mutex<HashSet<Followed>>> = LazyLock::new(|| Mutex::new(HashSet::new()));
 
@@ -30,19 +30,22 @@ pub(super) enum Next {
     Again,
 }
 
-struct Seen {
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Seen {
     navigation: u64,
+    url: String,
+    place: String,
     is_at_sign_in: bool,
 }
 
 fn seen_of(env: &Env<'_>, lend: &TabLend) -> Option<Seen> {
     let is_live = env.registry.state_of(&lend.tab_id) == Some(TabState::Live);
-    if !is_live || lend.act.is_away || env.page.is_loading() {
+    if !is_live || env.page.is_loading() {
         return None;
     }
     let navigation = env.registry.navigation_of(&lend.tab_id)?;
-    let site = Some(lend.origin.as_str());
-    if live_origin_of(env, env.page.live_url().as_ref()).as_deref() != site {
+    let place = live_origin_of(env, env.page.live_url().as_ref())?;
+    if lend.act.is_away == (place == lend.origin) {
         return None;
     }
     let script = Script {
@@ -52,16 +55,18 @@ fn seen_of(env: &Env<'_>, lend: &TabLend) -> Option<Seen> {
         option: "",
         to: "",
         expect: "",
-        site: &lend.origin,
+        site: &place,
         is_asked: false,
     };
     let page = parse::<ControlRead>(&env.page.run(&script).ok()?)?.page;
-    if origin_of_text(&page.url).as_deref() != site || env.page.is_loading() {
+    if origin_of_text(&page.url).as_ref() != Some(&place) || env.page.is_loading() {
         return None;
     }
     Some(Seen {
         navigation,
         is_at_sign_in: is_sign_in_page(&page.url, page.has_password),
+        url: page.url,
+        place,
     })
 }
 
@@ -71,16 +76,21 @@ fn waiting_lend(registry: &BrowserRegistry, followed: &Followed) -> Option<TabLe
         .filter(|lend| lend.generation == followed.generation && !lend.act.is_ready)
 }
 
-pub(super) fn look(env: &Env<'_>, followed: &Followed) -> Next {
+pub(super) fn look(env: &Env<'_>, followed: &Followed, last: &mut Option<Seen>) -> Next {
     let Some(lend) = waiting_lend(env.registry, followed) else {
         return Next::Stop;
     };
-    let noted = seen_of(env, &lend).and_then(|seen| {
+    let seen = seen_of(env, &lend);
+    let is_settled = *last == seen;
+    *last = seen;
+    let noted = last.as_ref().and_then(|seen| {
         env.registry.note_ready(ReadyNote {
             tab_id: &followed.tab_id,
             generation: followed.generation,
             navigation: seen.navigation,
+            place: &seen.place,
             is_at_sign_in: seen.is_at_sign_in,
+            is_settled,
         })
     });
     if let Some(update) = noted.filter(|update| update.out) {
@@ -97,14 +107,20 @@ fn has_real_page<R: Runtime>() -> bool {
 }
 
 async fn look_until_ready<R: Runtime>(app: AppHandle<R>, followed: Followed) {
+    let mut last = None;
     loop {
         let look_app = app.clone();
         let look_at = followed.clone();
-        let next = tauri::async_runtime::spawn_blocking(move || {
-            with_env(&look_app, &look_at.tab_id, |env| look(env, &look_at))
+        let mut held = last.take();
+        let (next, seen) = tauri::async_runtime::spawn_blocking(move || {
+            let next = with_env(&look_app, &look_at.tab_id, |env| {
+                look(env, &look_at, &mut held)
+            });
+            (next, held)
         })
         .await
-        .unwrap_or(Next::Again);
+        .unwrap_or((Next::Again, None));
+        last = seen;
         if next == Next::Stop {
             break;
         }

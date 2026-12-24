@@ -322,6 +322,7 @@ mod tests {
             url: url.into(),
             text: "Total".into(),
             is_cut: false,
+            has_password: false,
         }
     }
 

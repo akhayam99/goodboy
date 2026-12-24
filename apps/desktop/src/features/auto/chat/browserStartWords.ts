@@ -1,4 +1,8 @@
-import { hostOf } from '../../browser/hostOf';
+import { fullHostOf } from '../../browser/fullHostOf';
+
+type PlaceParams = {
+  readonly place: string;
+};
 
 type LabelParams = {
   readonly site: string;
@@ -8,10 +12,17 @@ type LabelParams = {
 
 export const RESTARTED = 'Goodboy restarted';
 export const WAITING_SIGN_IN = 'Waiting for you to sign in';
+export const STILL_LOADING = 'The page is still loading';
 export const ACT_NOTE = 'It can click and type, and asks before it sends or deletes.';
 
+export const openedTextOf = ({ place }: PlaceParams): string =>
+  `This opened ${fullHostOf({ url: place })}`;
+
+export const usePlaceLabelOf = ({ place }: PlaceParams): string =>
+  `Use ${fullHostOf({ url: place })}`;
+
 export const browserStartLabelOf = ({ site, hasTab, isRestarted }: LabelParams): string => {
-  const host = hostOf({ url: site });
+  const host = fullHostOf({ url: site });
   if (hasTab) {
     return `Use the ${host} tab`;
   }

@@ -1,6 +1,7 @@
 use serde::Serialize;
 use tauri::Url;
 
+use super::act::sign_in::is_sign_in_page;
 use super::console::{ConsoleRead, Cursor};
 use super::console_text::console_text_of;
 use super::guard::{self, AppOrigins};
@@ -13,7 +14,8 @@ use super::reason::{
     NOT_WEB_ADDRESS, OTHER_SESSION, PAGE_MOVED, PAGE_TEXT_UNAVAILABLE, SITE_MOVED, TAB_GONE,
 };
 use super::registry::{BrowserRegistry, TabState};
-use crate::query_bridge::protocol::{BridgeError, AWAY, NOT_LENT, TAB_ASLEEP};
+use crate::platform::web_text::PageText;
+use crate::query_bridge::protocol::{BridgeError, AT_SIGN_IN, AWAY, NOT_LENT, TAB_ASLEEP};
 use crate::util::redact::redact_text;
 use crate::util::MessageError;
 
@@ -29,20 +31,25 @@ pub(crate) struct Target<'a> {
     pub(crate) tab_id: &'a str,
 }
 
-pub(crate) struct ConsoleSource<L, C> {
+pub(crate) struct ConsoleSource<'a, L, C> {
     pub(crate) live_url: L,
     pub(crate) console: C,
+    pub(crate) page: &'a dyn Fn() -> Result<PageText, MessageError>,
 }
+
+pub(crate) type NoteSignIn<'a> = &'a dyn Fn(&TabLend, bool);
 
 pub(crate) struct PageParams<'a, L, T> {
     pub(crate) target: Target<'a>,
     pub(crate) source: PageSource<L, T>,
+    pub(crate) note_sign_in: NoteSignIn<'a>,
 }
 
 pub(crate) struct ConsoleParams<'a, L, C> {
     pub(crate) target: Target<'a>,
     pub(crate) since: Option<&'a str>,
-    pub(crate) source: ConsoleSource<L, C>,
+    pub(crate) source: ConsoleSource<'a, L, C>,
+    pub(crate) note_sign_in: NoteSignIn<'a>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -111,6 +118,34 @@ pub(crate) fn away() -> BridgeError {
     )
 }
 
+pub(crate) fn at_sign_in() -> BridgeError {
+    BridgeError::coded(
+        AT_SIGN_IN,
+        "this is a sign in page, so nothing is read. The user signs in, then you read again. If it stays, say so in your report.",
+    )
+}
+
+struct SignInCheck<'a> {
+    lend: &'a TabLend,
+    page: &'a PageText,
+    note_sign_in: NoteSignIn<'a>,
+}
+
+fn check_sign_in(
+    SignInCheck {
+        lend,
+        page,
+        note_sign_in,
+    }: SignInCheck<'_>,
+) -> Result<(), BridgeError> {
+    let is_at_sign_in = is_sign_in_page(&page.url, page.has_password);
+    note_sign_in(lend, is_at_sign_in);
+    match is_at_sign_in {
+        true => Err(at_sign_in()),
+        false => Ok(()),
+    }
+}
+
 pub(crate) fn lent_tabs(registry: &BrowserRegistry, session_id: &str) -> Vec<LentTab> {
     registry
         .lends_of_session(session_id)
@@ -125,9 +160,9 @@ pub(crate) fn lent_tabs(registry: &BrowserRegistry, session_id: &str) -> Vec<Len
             };
             Some(LentTab {
                 tab: lend.tab_id,
-                title: match lend.act.is_away {
-                    true => String::new(),
-                    false => title_of(&facts.title),
+                title: match lend.act.is_awake() {
+                    true => title_of(&facts.title),
+                    false => String::new(),
                 },
                 origin: lend.origin,
                 state,
@@ -182,11 +217,15 @@ fn refusal_of(error: MessageError) -> BridgeError {
 }
 
 pub(crate) fn read_page<L, T>(
-    PageParams { target, source }: PageParams<'_, L, T>,
+    PageParams {
+        target,
+        source,
+        note_sign_in,
+    }: PageParams<'_, L, T>,
 ) -> Result<Lent<LentPage>, BridgeError>
 where
     L: FnOnce() -> Option<Url>,
-    T: FnOnce() -> Result<crate::platform::web_text::PageText, MessageError>,
+    T: FnOnce() -> Result<PageText, MessageError>,
 {
     let lend = gate(&target)?;
     let bound = Bound::Origin(lend.origin.clone());
@@ -201,6 +240,11 @@ where
         source,
     })
     .map_err(refusal_of)?;
+    check_sign_in(SignInCheck {
+        lend: &lend,
+        page: &page,
+        note_sign_in,
+    })?;
     let title = title_of(&page.title);
     let url = guard::parse_address(&page.url)
         .map(|address| address_of(&address))
@@ -252,6 +296,7 @@ pub(crate) fn read_console<L, C>(
         target,
         since,
         source,
+        note_sign_in,
     }: ConsoleParams<'_, L, C>,
 ) -> Result<Lent<LentConsole>, BridgeError>
 where
@@ -279,9 +324,15 @@ where
         .ok_or_else(not_lent)?;
     live_of()?;
     let read = (source.console)(cursor).map_err(refusal_of)?;
+    let page = (source.page)().map_err(refusal_of)?;
     check_navigation(navigation, target.registry.navigation_of(target.tab_id))
         .map_err(refusal_of)?;
     let after = live_of()?;
+    check_sign_in(SignInCheck {
+        lend: &lend,
+        page: &page,
+        note_sign_in,
+    })?;
     let text = console_text_of(&address_of(&after), &read.entries);
     Ok(Lent {
         lend,
@@ -348,6 +399,7 @@ mod tests {
             url: url.into(),
             text: text.into(),
             is_cut: false,
+            has_password: false,
         }
     }
 
@@ -369,6 +421,7 @@ mod tests {
                 live_url: || guard::parse_address(live),
                 page_text: || Ok(answer),
             },
+            note_sign_in: &|_, _| {},
         })
         .map(|lent| lent.body)
     }
@@ -426,9 +479,11 @@ mod tests {
                         url: "https://acme.test/".into(),
                         text: "Total".into(),
                         is_cut: false,
+                        has_password: false,
                     })
                 },
             },
+            note_sign_in: &|_, _| {},
         })
         .expect("reads")
         .body;
@@ -509,7 +564,9 @@ mod tests {
                     tab_id: "t1",
                     generation,
                     navigation: 0,
+                    place: ORIGIN,
                     is_at_sign_in: false,
+                    is_settled: true,
                 })
                 .is_some()
         };
@@ -636,6 +693,7 @@ mod tests {
                     Ok(page("https://acme.test/", "Total"))
                 },
             },
+            note_sign_in: &|_, _| {},
         })
         .expect_err("refused");
 
@@ -741,7 +799,9 @@ mod tests {
             source: ConsoleSource {
                 live_url: || guard::parse_address(live),
                 console: |_| Ok(answer),
+                page: &|| Ok(page("https://acme.test/", "")),
             },
+            note_sign_in: &|_, _| {},
         })
         .map(|lent| lent.body)
     }
@@ -772,6 +832,59 @@ mod tests {
     }
 
     #[test]
+    fn a_page_and_a_console_at_a_sign_in_answer_so_mark_the_tab_and_return_nothing() {
+        let registry = BrowserRegistry::default();
+        lent(&registry, "t1", "harborline");
+        let origins = origins();
+        let marks = std::cell::RefCell::new(Vec::new());
+        let note = |lend: &TabLend, is_at_sign_in: bool| {
+            marks
+                .borrow_mut()
+                .push((lend.tab_id.clone(), is_at_sign_in));
+        };
+        let target = || Target {
+            registry: &registry,
+            origins: &origins,
+            session_id: "harborline",
+            tab_id: "t1",
+        };
+        let signing_in = || PageText {
+            has_password: true,
+            ..page("https://acme.test/enter", "Welcome back, Robin")
+        };
+
+        let read = read_page(PageParams {
+            target: target(),
+            source: PageSource {
+                live_url: || guard::parse_address("https://acme.test/enter"),
+                page_text: || Ok(signing_in()),
+            },
+            note_sign_in: &note,
+        })
+        .expect_err("refused");
+        let console = read_console(ConsoleParams {
+            target: target(),
+            since: None,
+            source: ConsoleSource {
+                live_url: || guard::parse_address("https://acme.test/enter"),
+                console: |_| Ok(heard(vec![console_entry(1, "Robin")])),
+                page: &|| Ok(signing_in()),
+            },
+            note_sign_in: &note,
+        })
+        .expect_err("refused");
+
+        for error in [read, console] {
+            assert_eq!(error.code.as_deref(), Some("at_sign_in"));
+            assert!(!error.message.contains("Robin"));
+        }
+        assert_eq!(
+            *marks.borrow(),
+            vec![("t1".to_string(), true), ("t1".to_string(), true)]
+        );
+    }
+
+    #[test]
     fn hands_a_since_cursor_to_the_console_and_refuses_a_forged_one() {
         let registry = BrowserRegistry::default();
         lent(&registry, "t1", "harborline");
@@ -792,7 +905,9 @@ mod tests {
                     *seen.borrow_mut() = Some(cursor);
                     Ok(heard(vec![]))
                 },
+                page: &|| Ok(page("https://acme.test/", "")),
             },
+            note_sign_in: &|_, _| {},
         })
         .expect("reads");
 
@@ -859,7 +974,9 @@ mod tests {
                     }
                 },
                 console: |_| Ok(heard(vec![console_entry(1, "boom")])),
+                page: &|| Ok(page("https://acme.test/", "")),
             },
+            note_sign_in: &|_, _| {},
         })
         .expect_err("refused");
 
@@ -887,7 +1004,9 @@ mod tests {
                     registry.mark_navigated("t1");
                     Ok(heard(vec![console_entry(1, "boom")]))
                 },
+                page: &|| Ok(page("https://acme.test/", "")),
             },
+            note_sign_in: &|_, _| {},
         })
         .expect_err("refused");
 

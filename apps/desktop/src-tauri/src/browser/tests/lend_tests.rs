@@ -137,6 +137,7 @@ fn tells_the_window_the_origin_and_no_page_content() {
             "lastAct",
             "lastRead",
             "origin",
+            "place",
             "sessionId",
             "state",
             "tabId"

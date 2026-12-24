@@ -300,7 +300,11 @@ Decline (`AutoBrowserStart`), and the Scout's own page offers the same button.
 1. The button opens the site beside the chat, or uses the tab of that site when one is open,
    without a reload (`openSiteTab`). It lends the tab for that site (`startBrowserWork`).
 2. The Scout starts by itself when the page is ready (`isReady`, `settleStart`). While you are
-   signed out no turn runs, nothing times out and the card says it waits for you.
+   signed out no turn runs, nothing times out and the card says it waits for you. When
+   the site opened another one that is no sign in, the card says "This opened www.acme.test"
+   with one button, **Use www.acme.test**. Only that click lends the tab for the new site
+   (`moveBrowserStart`), and the Scout and its continues keep it. After 20 seconds with no
+   page the card says it is still loading, and Retry loads the tab again.
 3. A page that does not open, or a start that fails, keeps the card with Retry. When the tab
    closes or you take it back, the first card is back.
 4. Decline and a new message to the Lead both close the card, and the Lead reads why. The phone
@@ -308,7 +312,9 @@ Decline (`AutoBrowserStart`), and the Scout's own page offers the same button.
 5. A restart during the work brings the card back with "Goodboy restarted"
    (`askBrowserAgain`). The click starts the same agent again as a new attempt.
 6. The lend stays for that Scout and its continues, so a follow-up needs no click while the
-   tab is lent. It ends when the Lead finishes or stops (`followBrowserWork`).
+   tab is lent. When the Lead goes on by itself more than 10 minutes after the last act, the
+   card asks for one click again (`keptTabOf`); a message you write to the Scout does not. The
+   lend ends when the Lead finishes or stops (`followBrowserWork`).
 7. While it works, the line over the page and the row in the chat say the same last act
    ([browser/doors.md](browser/doors.md#a-tab-a-scout-works-in)).
 

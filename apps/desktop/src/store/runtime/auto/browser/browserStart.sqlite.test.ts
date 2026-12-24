@@ -11,6 +11,7 @@ import {
 } from '../testing/runtimeWorld';
 
 const SITE = 'https://analytics.acme.test';
+const WWW = 'https://www.analytics.acme.test';
 
 type WorldParams = {
   readonly world: RuntimeWorld;
@@ -73,6 +74,61 @@ describe('the click that starts a scout in the browser', () => {
     expect(outcome).toBe('confirmed');
     expect(world.state.ports.childTurns).toHaveLength(1);
     expect(world.state.ports.childTurns[0]?.text).toContain(`tab live-7 on ${SITE}`);
+    expect(world.errors).toEqual([]);
+  });
+
+  it('starts and goes on with the site the person chose in its place', async () => {
+    const world = await setup();
+    const row = await waitingOf({ world });
+    await world.runtime.confirm({
+      delegationId: row.id,
+      decision: 'confirm',
+      tabId: 'live-7',
+      site: WWW,
+    });
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns[0]?.text).toContain(`tab live-7 on ${WWW}`);
+    expect((await rowsOf({ world }))[0]?.request['browser']).toEqual({
+      url: `${WWW}/`,
+      site: WWW,
+      tabId: 'live-7',
+    });
+
+    await doneWith({ world, index: 0 });
+    await autoTurnEnds({ world });
+    world.state.ports.setBrowser({ lent: { [WWW]: 'live-7' } });
+    await world.runtime.continueChild({
+      childAgentId: row.childAgentId,
+      text: 'open the pages report too',
+      from: 'user',
+    });
+    await world.runtime.settled();
+    expect(world.state.ports.childTurns[1]?.text).toContain(`tab live-7 on ${WWW}`);
+    expect(world.errors).toEqual([]);
+  });
+
+  it.each([
+    ['asks for one click when the Lead goes on 11 minutes after the last act', 11, 'auto', 1],
+    ['goes on at once when the Lead does so 9 minutes after it', 9, 'auto', 2],
+    ['goes on at once when the person does so 11 minutes after it', 11, 'user', 2],
+  ] as const)('%s', async (_name, minutes, from, turns) => {
+    const world = await setup();
+    const { row } = await startWith({ world, tabId: 'live-7' });
+    await doneWith({ world, index: 0 });
+    await autoTurnEnds({ world });
+    world.state.ports.setBrowser({
+      lent: { [SITE]: 'live-7' },
+      lastActAt: world.runtime.ctx.now() - minutes * 60_000,
+    });
+    await world.runtime.continueChild({
+      childAgentId: row.childAgentId,
+      text: 'open the pages report too',
+      from: from === 'user' ? 'user' : 'auto-message',
+    });
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(turns);
     expect(world.errors).toEqual([]);
   });
 

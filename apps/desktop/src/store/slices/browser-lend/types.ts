@@ -46,6 +46,7 @@ export type BrowserLendActFacts = {
   readonly ask: BrowserLendAsk | null;
   readonly isAtSignIn: boolean;
   readonly isAway: boolean;
+  readonly place: string | null;
   readonly isReady: boolean;
   readonly generation: number;
   readonly askEnd: BrowserAskEnd | null;
@@ -110,6 +111,10 @@ export type StartWorkParams = OpenTabParams & {
 export type CancelStartParams = {
   readonly sessionId: SessionId;
   readonly delegationId: string;
+};
+
+export type MoveStartParams = CancelStartParams & {
+  readonly site: string;
 };
 
 export type BrowserWorkParams = {

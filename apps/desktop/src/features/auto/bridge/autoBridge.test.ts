@@ -308,12 +308,14 @@ describe('Auto in a window without the runtime', () => {
       delegationId: 'delegation-a',
       decision: 'confirm',
       tabId: 'live-7',
+      site: 'https://www.acme.test',
     });
 
     expect(main.decision).toHaveBeenCalledWith({
       delegationId: 'delegation-a',
       decision: 'confirm',
       tabId: 'live-7',
+      site: 'https://www.acme.test',
     });
   });
 

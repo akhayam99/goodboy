@@ -89,10 +89,13 @@ act (`actTextOf`), and holds **Take back**:
 - "Scout 2 is working", with the last act after it. The name is the one the chat row shows
   (`browserWorkerOf`), and it reads "The Scout" while its number is not known. After its turn
   the line reads "Scout 2 has this tab".
-- "Your turn: sign in" on a sign in page. Before the start it adds that the Scout starts by
-  itself.
+- "Your turn: sign in" on a listed sign in host or a page with a password field, and nowhere
+  else. Before the start it adds that the Scout starts by itself.
+- "Your turn: this opened www.acme.test, not acme.test" when the site opened another one
+  before the start. The answer is on the card in the chat.
 - "Your turn:" and the question while an ask waits, with the verbs from `askVerbsOf`.
-- "Waiting: this tab left" and the site while the tab is on another site.
+- "Waiting: this tab is on" and both sites while the tab is on another site, or "this tab
+  left" and the site until that page has loaded. Hosts here keep `www` (`fullHostOf`).
 
 The passkey bar of a sign in page takes the place of the line, except while an ask waits,
 because only the line answers it. The sign in banner and the visit line are not drawn on a
@@ -150,13 +153,15 @@ the Figma frame read, and it is kept in Rust memory only.
    has no lend. A page that landed on another origin, port included, sets
    `isAway` (`note_arrival`, on the commit of the load and never on its end): every read and act answers `away`, an ask that waits ends
    and the title of that page is not listed. A load back on the site clears it.
+   Once the other page has loaded and is no sign in, `place` holds its origin.
    An act that itself moved the tab away is noted, and its answer is `away` too.
 3. The agent reads through the bridge: `browser tabs`, `browser page --tab <id>`
    and `browser console --tab <id> [--since <cursor>]`
    ([query-bridge.md](../query-bridge.md)). Rust checks the caller, the role,
    the session of the turn, the lend, that the tab is live, the origin before
    and after, and the navigation count. A read that finds another origin
-   refuses with `away` and keeps the lend. The act script checks the origin of
+   refuses with `away` and keeps the lend. A page, console or controls read
+   at a sign in marks it and answers `at_sign_in` with no text. The act script checks the origin of
    its own document again, since the live address changes before the page does.
 4. The page text is cut at 60,000 characters. The console answer keeps the
    newest 30,000 characters of console lines and of failed requests, each
@@ -167,9 +172,10 @@ the Figma frame read, and it is kept in Rust memory only.
    (`lastRead`). The page text never rides on the event.
 6. `isReady` says an agent can start (`browser/act/ready.rs`, macOS only, false
    elsewhere). It needs the load ended, the live origin and the page's own equal
-   to the site, no visible password field and no sign in host. Rust looks every
-   500 ms until it is true, and a new document clears it. A mark made for an old
-   `generation` or an old navigation is dropped.
+   to the site, no visible password field and no sign in host. Rust looks once a
+   second and needs two equal looks in a row: same document, address and answer. A new
+   document clears it. A mark made for an old `generation` or an old navigation is
+   dropped.
 
 The bridge serves on macOS and Linux only.
 
@@ -179,9 +185,17 @@ A lend made for a `site` carries the act right on macOS, and the right ends with
 lend.
 `browser_act_answer` gives the person's yes or no to an ask (`ask-gone` for an
 old one). The wire carries `canAct`, `isActSupported`, `lastAct`, `ask`,
-`isAtSignIn`, `isAway`, `isReady`, `generation` and `askEnd` on the lend and on `browser://tab-lend`. An ask
-also carries `also`, `to` and `moreFields`. A navigation clears `isAtSignIn`. While the tab is away it is read
-from the host alone.
+`isAtSignIn`, `isAway`, `place`, `isReady`, `generation` and `askEnd` on the lend and on `browser://tab-lend`. An ask
+also carries `also`, `to` and `moreFields`. A navigation clears `isAtSignIn` unless it lands
+on a sign in host. While the tab is away, only the ready look reads that page, for its
+address and a password field.
+
+A tab off the screen is asleep, so every act answers `tab_asleep` and an ask never opens
+there, also when the tab hides while its control is read (`update_live_lend`).
+
+A passkey works in a lent tab only while the lend is away or at a sign in, when no read and
+no act can run. When the lend wakes, an open system prompt ends with no answer
+(`lend_woke`) and the next request is refused.
 
 The Scout of an Auto tree acts through `browser click`, `type`, `choose`,
 `enter` and `scroll`, and reads `controls`. Rust joins `dom.js` (reads that a form
@@ -244,9 +258,13 @@ browser does not forward.
 A press also reaches every control around the one it lands on, so `carriers` holds each
 link (drawn ones too), button, summary and listed control on the way up, through shadow
 roots and slots. For a click and for Enter, `carried.rs` hands them to the never list and
-the ask rule, and the strictest answer wins. A `menuitem` and an `option` are openers
-like a tab: they act at once unless the name is risky, and they ask on a page in a
-language we have no words for. An opener inside another control acts at
+the ask rule, and the strictest answer wins. A tab, a `summary` and a control that opens
+something act at once unless the name is risky. A `menuitem` acts at once only when it opens
+something (`aria-haspopup`, `aria-expanded`) or is a link inside the site. An `option` acts at once
+only in a form that is not sent yet and when the page does nothing on the pick. Both ask on a word of
+`entry_words.rs` ("Move to trash", "Share", "Block"), which matches whole words of the name in
+the six languages and never a link path, and on a page in a language we have no words for.
+An opener inside another control acts at
 once only when that control acts at once itself. Enter in a field presses nothing
 around it, so there the carriers do not count. The ask names the button
 or link around it when its name says more, and shows the form it sends. The carriers are

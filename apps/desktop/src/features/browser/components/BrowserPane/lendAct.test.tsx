@@ -121,11 +121,26 @@ describe('whose turn it is', () => {
   it.each([
     ['on the sign in page of the site', { isAtSignIn: true }],
     ['on the sign in page of another site', { isAway: true, isAtSignIn: true }],
-    ['on another site', { isAway: true }],
   ])('asks for the sign in before the start %s', (_place, facts) => {
     show(lendOf({ isReady: false, ...facts }), STARTING);
 
     expect(lineText()).toBe('Your turn: sign in. Scout 2 starts by itself.');
+  });
+
+  it('says which site opened instead of asking for a sign in', () => {
+    show(lendOf({ isReady: false, isAway: true }), STARTING);
+    expect(lineText()).toBe('Scout 2 starts when the page is ready');
+    cleanup();
+
+    show(lendOf({ isReady: false, isAway: true, place: 'https://www.acme.test' }), STARTING);
+    expect(lineText()).toBe(
+      'Your turn: this opened www.acme.test, not acme.test. Answer in the chat.',
+    );
+  });
+
+  it('says where the tab is during the work once its page is there', () => {
+    show(lendOf({ isReady: false, isAway: true, place: 'https://www.acme.test' }));
+    expect(lineText()).toBe('Waiting: this tab is on www.acme.test, not acme.test');
   });
 
   it('asks for the sign in during the work and promises no start', () => {

@@ -9,6 +9,7 @@ type DecisionParams = {
   readonly decision: DelegationDecision;
   readonly hint?: string;
   readonly tabId?: string;
+  readonly site?: string;
 };
 
 export type DelegationDecisionPort = (params: DecisionParams) => Promise<DelegationDecisionResult>;

@@ -49,6 +49,7 @@ type ConfirmRuntimeParams = Readonly<{
   decision: 'confirm' | 'decline';
   hint?: string;
   tabId?: string;
+  site?: string;
 }>;
 
 type SendNowRuntimeParams = Readonly<{
@@ -176,13 +177,14 @@ export const createAutoRuntime = ({
       }
       return outcome;
     },
-    confirm: async ({ delegationId, decision, hint, tabId }) => {
+    confirm: async ({ delegationId, decision, hint, tabId, site }) => {
       const outcome = await confirmDelegation({
         ctx,
         delegationId,
         decision,
         ...(hint === undefined ? {} : { hint }),
         ...(tabId === undefined ? {} : { tabId }),
+        ...(site === undefined ? {} : { site }),
       });
       const started =
         outcome === 'confirmed' ? await getAutoDelegation({ db: ctx.db, delegationId }) : null;

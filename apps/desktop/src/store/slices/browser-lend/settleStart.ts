@@ -34,7 +34,7 @@ export const settleStart = ({ set, get }: SliceDeps) => {
       if (port === null) {
         throw new Error(LEAD_NOT_READY);
       }
-      const result = await port({ delegationId, decision: 'confirm', tabId });
+      const result = await port({ delegationId, decision: 'confirm', tabId, site: start.site });
       if (result === 'refused') {
         put({ step: 'failed', error: CONFIRM_REFUSED_REASON });
         await get().takeBackBrowserTab({ tabId, sessionId });

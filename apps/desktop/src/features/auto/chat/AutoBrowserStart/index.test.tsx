@@ -34,6 +34,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 const SITE = 'https://analytics.acme.test';
+const WWW = 'https://www.analytics.acme.test';
 const OPEN = 'Open analytics.acme.test';
 const WORKSPACE_ID = nextWorkspaceId();
 
@@ -71,6 +72,16 @@ const hear = (event: Partial<BrowserLendEvent>): void => {
       event: { ...lendOf(), state: 'lent', endReason: null, ...event },
     }),
   );
+};
+
+type PassParams = {
+  readonly ms: number;
+};
+
+const pass = ({ ms }: PassParams): void => {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
 };
 
 type RowParams = {
@@ -151,6 +162,7 @@ beforeEach(async () => {
     browser_tab_lend: () => lendOf(),
     browser_tab_take_back: null,
     browser_tab_close: null,
+    browser_tab_reload: null,
   });
 });
 
@@ -181,6 +193,7 @@ describe('the card of a scout that works in the browser', () => {
         delegationId: 'delegation-scout',
         decision: 'confirm',
         tabId: 'live-1',
+        site: SITE,
       }),
     );
     expect(port).toHaveBeenCalledOnce();
@@ -199,17 +212,137 @@ describe('the card of a scout that works in the browser', () => {
   it('starts nothing while signed out and goes on by itself after the sign in', async () => {
     renderDock();
     await pressOpen();
-    hear({ isAway: true });
+    hear({ isAway: true, isAtSignIn: true });
 
     screen.getByText('Waiting for you to sign in');
     screen.getByRole('button', { name: 'Decline' });
     expect(screen.queryByRole('button', { name: OPEN })).toBeNull();
-    hear({ isAtSignIn: true });
+    hear({ isAway: false, isAtSignIn: true });
     screen.getByText('Waiting for you to sign in');
     expect(port).not.toHaveBeenCalled();
 
     hear({ isReady: true });
     await waitFor(() => expect(port).toHaveBeenCalledOnce());
+  });
+
+  it('says which site opened instead and uses it only after a click', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true });
+    expect(screen.queryByText('Waiting for you to sign in')).toBeNull();
+    expect(screen.queryByText(/^This opened/)).toBeNull();
+
+    hear({ isAway: true, place: WWW });
+    screen.getByText('This opened www.analytics.acme.test');
+    expect(callsOf('browser_tab_lend')).toHaveLength(1);
+    expect(port).not.toHaveBeenCalled();
+
+    stubStoryInvoke({
+      browser_tab_lend: () => {
+        const next = lendOf({ origin: WWW, generation: 5 });
+        const { applyBrowserLendEvent } = store.getState();
+        applyBrowserLendEvent({ event: { ...lendOf(), state: 'ended', endReason: 'taken' } });
+        applyBrowserLendEvent({ event: { ...next, state: 'lent', endReason: null } });
+        return next;
+      },
+    });
+    const use = screen.getByRole('button', { name: 'Use www.analytics.acme.test' });
+    fireEvent.click(use);
+    fireEvent.click(use);
+    await waitFor(() =>
+      expect(store.getState().browserStarts[FIXTURE_SESSION]).toMatchObject({
+        step: 'waiting',
+        site: WWW,
+      }),
+    );
+    expect(callsOf('browser_tab_lend')).toHaveLength(2);
+    expect(callsOf('browser_tab_lend')[1]).toEqual({
+      args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: WWW },
+    });
+    expect(callsOf('browser_tab_open')).toHaveLength(1);
+
+    hear({ origin: WWW, generation: 5, isReady: true });
+    await waitFor(() =>
+      expect(port).toHaveBeenCalledWith({
+        delegationId: 'delegation-scout',
+        decision: 'confirm',
+        tabId: 'live-1',
+        site: WWW,
+      }),
+    );
+  });
+
+  it('uses nothing when the tab moved on after the person read the site', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true, place: 'https://northwind.test' });
+    await act(() =>
+      store.getState().moveBrowserStart({
+        sessionId: FIXTURE_SESSION,
+        delegationId: 'delegation-scout',
+        site: WWW,
+      }),
+    );
+    expect(callsOf('browser_tab_lend')).toHaveLength(1);
+    expect(store.getState().browserStarts[FIXTURE_SESSION]?.step).toBe('waiting');
+  });
+
+  it('keeps the site the person chose when the start fails and is tried again', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true, place: WWW });
+    stubStoryInvoke({
+      browser_tab_lend: () => {
+        throw { kind: 'failed', message: 'tab-gone' };
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Use www.analytics.acme.test' }));
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+
+    stubStoryInvoke({
+      browser_tab_lend: () => lendOf({ origin: WWW, generation: 5, isReady: true }),
+    });
+    fireEvent.click(retry);
+    await waitFor(() => expect(port).toHaveBeenCalledWith(expect.objectContaining({ site: WWW })));
+  });
+
+  it('says the page is still loading after 20 seconds and loads it again on Retry', async () => {
+    renderDock();
+    await pressOpen();
+    vi.useFakeTimers();
+    try {
+      hear({ isAtSignIn: true });
+      pass({ ms: 30_000 });
+      expect(screen.queryByText('The page is still loading')).toBeNull();
+
+      hear({ isAtSignIn: false });
+      pass({ ms: 19_900 });
+      expect(screen.queryByText('The page is still loading')).toBeNull();
+      pass({ ms: 200 });
+      screen.getByText('The page is still loading');
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+        await Promise.resolve();
+      });
+      expect(callsOf('browser_tab_reload')).toEqual([{ args: { tabId: 'live-1' } }]);
+      expect(screen.queryByText('The page is still loading')).toBeNull();
+      pass({ ms: 20_100 });
+      screen.getByText('The page is still loading');
+    } finally {
+      vi.useRealTimers();
+    }
+    hear({ isReady: true });
+    await waitFor(() => expect(port).toHaveBeenCalledOnce());
+  });
+
+  it('writes a long host whole on the card and on the button', async () => {
+    const long = `https://www.${'reports-and-analytics.'.repeat(4)}acme.test`;
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true, place: long });
+    screen.getByText(`This opened ${new URL(long).host}`);
+    screen.getByRole('button', { name: `Use ${new URL(long).host}` });
   });
 
   it('keeps the card with Retry when the page does not open', async () => {

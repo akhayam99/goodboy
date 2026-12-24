@@ -13,7 +13,7 @@ use super::wire::{Ask, AskEnd, AskField, LastAct};
 use crate::browser::guard::{self, AppOrigins};
 use crate::browser::lend::TabLend;
 use crate::browser::page_read::origin_of;
-use crate::browser::registry::{BrowserRegistry, LendUpdate};
+use crate::browser::registry::{BrowserRegistry, LendUpdate, TabState};
 use crate::query_bridge::protocol::BridgeError;
 use crate::query_bridge::TurnId;
 use crate::util::MessageError;
@@ -115,13 +115,32 @@ pub(crate) fn change<T>(
     Some(out)
 }
 
+fn open_ask(env: &Env<'_>, tab_id: &str, opened: Opened) -> Result<(), Refusal> {
+    let Some(update) = env
+        .registry
+        .update_live_lend(tab_id, |lend| lend.desk().open(opened))
+    else {
+        return match env.registry.state_of(tab_id) {
+            Some(TabState::Asleep) => Err(Refusal::Asleep),
+            _ => Err(Refusal::NotLent),
+        };
+    };
+    env.outbox.lend_changed(&update.window_label, &update.lend);
+    update.out.map_err(|refusal| match refusal {
+        DeskRefusal::Busy => Refusal::Busy,
+        DeskRefusal::Gone => Refusal::NotLent,
+        DeskRefusal::TurnEnded => Refusal::TurnEnded,
+        DeskRefusal::Away => Refusal::SiteLeft,
+    })
+}
+
 fn is_passkey_busy(env: &Env<'_>, tab_id: &str) -> bool {
     env.registry
         .facts(tab_id)
         .is_some_and(|facts| facts.is_passkey_blocked || facts.passkey_ask.is_some())
 }
 
-fn mark_sign_in(env: &Env<'_>, lend: &TabLend, is_at_sign_in: bool) {
+pub(super) fn mark_sign_in(env: &Env<'_>, lend: &TabLend, is_at_sign_in: bool) {
     if lend.act.is_at_sign_in == is_at_sign_in {
         return;
     }
@@ -325,17 +344,9 @@ pub(crate) fn act(
         .map_err(refused);
     }
     let ask_id = ask.id.clone();
-    let opened = change(env, request.tab_id, |lend| {
-        lend.desk().open(Opened { ask, planned })
-    });
-    match opened {
-        None => Err(refused(Refusal::NotLent)),
-        Some(Err(DeskRefusal::Busy)) => Err(refused(Refusal::Busy)),
-        Some(Err(DeskRefusal::Gone)) => Err(refused(Refusal::NotLent)),
-        Some(Err(DeskRefusal::TurnEnded)) => Err(refused(Refusal::TurnEnded)),
-        Some(Err(DeskRefusal::Away)) => Err(refused(Refusal::SiteLeft)),
-        Some(Ok(())) => Ok(Answer::Asked(ask_id)),
-    }
+    open_ask(env, request.tab_id, Opened { ask, planned })
+        .map(|()| Answer::Asked(ask_id))
+        .map_err(refused)
 }
 
 pub(crate) struct Pressing<'a> {

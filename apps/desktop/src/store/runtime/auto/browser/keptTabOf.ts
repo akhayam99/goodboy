@@ -1,0 +1,19 @@
+import type { AutoDelegation } from '@goodboy/db';
+import type { LentTab } from '../ports';
+
+type Params = {
+  readonly lent: LentTab | null;
+  readonly earlier: Pick<AutoDelegation, 'settledAt' | 'createdAt'>;
+  readonly isUserAsked: boolean;
+  readonly nowMs: number;
+};
+
+const FRESH_MS = 10 * 60_000;
+
+export const keptTabOf = ({ lent, earlier, isUserAsked, nowMs }: Params): string | null => {
+  if (lent === null) {
+    return null;
+  }
+  const lastUsedAt = lent.lastActAt ?? earlier.settledAt ?? earlier.createdAt;
+  return isUserAsked || nowMs - lastUsedAt <= FRESH_MS ? lent.tabId : null;
+};

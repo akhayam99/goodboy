@@ -67,7 +67,8 @@ const isCall = (value: unknown): value is AutoBridgeCall => {
       isText(value['delegationId']) &&
       (value['decision'] === 'confirm' || value['decision'] === 'decline') &&
       (value['hint'] === undefined || typeof value['hint'] === 'string') &&
-      (value['tabId'] === undefined || isText(value['tabId']))
+      (value['tabId'] === undefined || isText(value['tabId'])) &&
+      (value['site'] === undefined || isText(value['site']))
     );
   }
   if (kind === 'answerAsk') {

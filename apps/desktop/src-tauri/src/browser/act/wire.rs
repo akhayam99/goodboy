@@ -53,6 +53,7 @@ pub(crate) struct ActView {
     pub(crate) ask: Option<Ask>,
     pub(crate) is_at_sign_in: bool,
     pub(crate) is_away: bool,
+    pub(crate) place: Option<String>,
     pub(crate) is_ready: bool,
     pub(crate) ask_end: Option<AskEnd>,
 }
@@ -63,6 +64,10 @@ impl ActView {
             is_act_supported: crate::platform::web_act::is_supported(),
             ..Self::default()
         }
+    }
+
+    pub(crate) fn is_awake(&self) -> bool {
+        !self.is_away && !self.is_at_sign_in
     }
 
     pub(crate) fn set_at_sign_in(&mut self, is_at_sign_in: bool) {
@@ -105,6 +110,7 @@ mod tests {
             }),
             is_at_sign_in: false,
             is_away: false,
+            place: Some("https://www.acme.test".into()),
             is_ready: true,
             ask_end: Some(AskEnd::TurnEnded),
         };
@@ -122,6 +128,7 @@ mod tests {
                 },
                 "isAtSignIn": false,
                 "isAway": false,
+                "place": "https://www.acme.test",
                 "isReady": true,
                 "askEnd": "turnEnded",
             }),
@@ -139,6 +146,7 @@ mod tests {
                 "ask": null,
                 "isAtSignIn": false,
                 "isAway": false,
+                "place": null,
                 "isReady": false,
                 "askEnd": null,
             }),

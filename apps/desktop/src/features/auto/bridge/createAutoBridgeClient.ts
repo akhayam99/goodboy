@@ -212,7 +212,7 @@ export const createAutoBridgeClient = async ({
         isResult: isPublishResult,
         waitMs: longTimeoutMs,
       }),
-    decision: ({ delegationId, decision, hint, tabId }) =>
+    decision: ({ delegationId, decision, hint, tabId, site }) =>
       ask({
         call: {
           kind: 'decision',
@@ -220,6 +220,7 @@ export const createAutoBridgeClient = async ({
           decision,
           ...(hint === undefined ? {} : { hint }),
           ...(tabId === undefined ? {} : { tabId }),
+          ...(site === undefined ? {} : { site }),
         },
         isResult: isDecisionResult,
       }),

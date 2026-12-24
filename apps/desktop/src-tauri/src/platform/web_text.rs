@@ -18,19 +18,26 @@ pub(crate) struct PageText {
     pub(crate) url: String,
     pub(crate) text: String,
     pub(crate) is_cut: bool,
+    #[serde(skip)]
+    pub(crate) has_password: bool,
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct PageRead {
     title: String,
     url: String,
     text: String,
     length: usize,
+    #[serde(default)]
+    has_password: bool,
 }
+
+const HAS_PASSWORD: &str = "(function find(root){var seen=Array.prototype.some.call(root.querySelectorAll('input[type=password]'),function(field){var box=field.getBoundingClientRect();var style=getComputedStyle(field);return box.width>1&&box.height>1&&style.visibility!=='hidden'&&style.display!=='none'&&Number(style.opacity)>0.05});return seen||Array.prototype.some.call(root.querySelectorAll('*'),function(node){return !!node.shadowRoot&&find(node.shadowRoot)})})(document)";
 
 pub(crate) fn read_script() -> String {
     format!(
-        "(function(){{try{{var body=document.body;var full=body?body.innerText:'';return JSON.stringify({{title:document.title||'',url:location.href,text:full.slice(0,{READ_UNITS}),length:full.length}})}}catch(e){{return ''}}}})()"
+        "(function(){{try{{var body=document.body;var full=body?body.innerText:'';return JSON.stringify({{title:document.title||'',url:location.href,text:full.slice(0,{READ_UNITS}),length:full.length,hasPassword:{HAS_PASSWORD}}})}}catch(e){{return ''}}}})()"
     )
 }
 
@@ -59,6 +66,7 @@ pub(crate) fn page_text_of(raw: &str) -> Option<PageText> {
         url: read.url,
         text,
         is_cut,
+        has_password: read.has_password,
     })
 }
 
@@ -99,6 +107,7 @@ mod tests {
                 url: "https://acme.test/checkout".into(),
                 text: "Total".into(),
                 is_cut: false,
+                has_password: true,
             },
             json!({
                 "title": "Checkout",
@@ -167,6 +176,20 @@ mod tests {
         assert_eq!(page_text_of("null"), None);
         assert_eq!(page_text_of("\"\""), None);
         assert_eq!(page_text_of("42"), None);
+    }
+
+    #[test]
+    fn says_when_the_page_shows_a_password_field() {
+        let shown =
+            json!({ "title": "t", "url": "u", "text": "x", "length": 1, "hasPassword": true });
+
+        assert!(
+            page_text_of(&shown.to_string())
+                .expect("reads")
+                .has_password
+        );
+        assert!(!page_text_of(&answer("x", 1)).expect("reads").has_password);
+        assert!(read_script().contains("input[type=password]"));
     }
 
     #[test]

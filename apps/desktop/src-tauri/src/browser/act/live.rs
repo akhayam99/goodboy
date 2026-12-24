@@ -16,6 +16,7 @@ use super::wait::{self, Poll};
 use super::words::secret_words_json;
 use crate::browser::guard::{self, AppOrigins};
 use crate::browser::lend::{announce_ends, announce_lend, TabLend};
+use crate::browser::passkey_host::lend_woke;
 use crate::browser::reason::{self, ASK_GONE, PAGE_TEXT_UNAVAILABLE};
 use crate::browser::registry::{Arrival, BrowserRegistry};
 use crate::platform::{web_act, web_url};
@@ -184,6 +185,9 @@ struct LiveOutbox<'a, R: Runtime> {
 
 impl<R: Runtime> Outbox for LiveOutbox<'_, R> {
     fn lend_changed(&self, window_label: &str, lend: &TabLend) {
+        if lend.act.is_awake() {
+            lend_woke(self.app, &lend.tab_id);
+        }
         announce_lend(self.app, window_label, lend);
         paint_after(self.app, lend);
         follow(self.app, lend);
@@ -346,6 +350,12 @@ pub(crate) fn answer<R: Runtime>(
             reason::refused(ASK_GONE)
         }
     })
+}
+
+pub(crate) fn note_sign_in<R: Runtime>(app: &AppHandle<R>, lend: &TabLend, is_at_sign_in: bool) {
+    with_env(app, &lend.tab_id, |env| {
+        acts::mark_sign_in(env, lend, is_at_sign_in)
+    });
 }
 
 pub(crate) fn turn_ended<R: Runtime>(app: &AppHandle<R>, pid: u32) {

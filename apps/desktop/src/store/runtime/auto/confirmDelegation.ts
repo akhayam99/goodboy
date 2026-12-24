@@ -24,6 +24,7 @@ export type ConfirmDelegationParams = Readonly<{
   decision: 'confirm' | 'decline';
   hint?: string;
   tabId?: string;
+  site?: string;
   isRetired?: boolean;
 }>;
 
@@ -39,6 +40,7 @@ export const confirmDelegation = async ({
   decision,
   hint,
   tabId,
+  site,
   isRetired = false,
 }: ConfirmDelegationParams): Promise<ConfirmDelegationOutcome> => {
   const delegation = await getAutoDelegation({ db: ctx.db, delegationId });
@@ -66,7 +68,12 @@ export const confirmDelegation = async ({
     const request =
       ask === null || tabId === undefined
         ? delegation.request
-        : startedRequestOf({ request: delegation.request, ask, tabId });
+        : startedRequestOf({
+            request: delegation.request,
+            ask,
+            tabId,
+            site: site ?? ask.site,
+          });
     const task = typeof request['task'] === 'string' ? request['task'] : '';
     const kickoff = typeof request['kickoff'] === 'string' ? request['kickoff'] : '';
     const hintNote = `\n\nUSER HINT\n${userHint}`;

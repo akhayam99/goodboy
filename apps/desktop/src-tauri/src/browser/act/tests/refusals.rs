@@ -1,6 +1,7 @@
 use serde_json::json;
 
 use super::*;
+use crate::browser::act::controls::{controls, Listing};
 use crate::browser::act::facts::Verb;
 use crate::browser::lend::EndReason;
 use crate::query_bridge::protocol::{ACT_REFUSED, ASK_PENDING, NOT_LENT, TAB_ASLEEP};
@@ -62,6 +63,80 @@ fn does_not_act_on_a_sign_in_page_and_says_so_on_the_line() {
     assert_eq!(code.as_deref(), Some(ACT_REFUSED));
     assert!(!rig.page.pressed());
     assert!(rig.lend().expect("lent").act.is_at_sign_in);
+}
+
+#[test]
+fn controls_reads_nothing_on_a_sign_in_page_and_says_so() {
+    let mut rig = Rig::new(true, control("Next"));
+    rig.page.has_password = true;
+
+    let error = rig
+        .run(|env| {
+            controls(
+                env,
+                Listing {
+                    tab_id: "t1",
+                    session_id: "s1",
+                    role: "scout",
+                },
+            )
+        })
+        .expect_err("refused");
+
+    assert_eq!(error.code.as_deref(), Some("at_sign_in"));
+    let lend = rig.lend().expect("lent");
+    assert!(lend.act.is_at_sign_in);
+    assert_eq!(lend.last_read, None);
+}
+
+#[test]
+fn an_ask_never_opens_on_a_tab_that_left_the_screen_while_it_was_read() {
+    let rig = Rig::new(true, control("Send invoice"));
+    let page = Rival {
+        fake: &rig.page,
+        registry: &rig.registry,
+        op: "facts",
+        meanwhile: &|registry| {
+            registry.set_shown("t1", false, 9);
+        },
+    };
+
+    let result = rig.run_on(&page, |env| {
+        act(
+            env,
+            &actor(),
+            Request {
+                tab_id: "t1",
+                verb: Verb::Click,
+                reference: "e1",
+                text: None,
+                option: None,
+                to: None,
+            },
+        )
+    });
+
+    assert_eq!(code_of(result).as_deref(), Some("tab_asleep"));
+    assert_eq!(rig.lend().expect("lent").act.ask, None);
+    assert!(!rig.page.pressed());
+}
+
+#[test]
+fn an_act_on_a_tab_off_the_screen_waits_and_touches_nothing() {
+    for found in [
+        control("Send invoice"),
+        link("Orders", "https://acme.test/orders"),
+    ] {
+        let rig = Rig::new(true, found);
+        rig.registry.set_shown("t1", false, 9);
+
+        assert_eq!(
+            code_of(rig.act(Verb::Click, None)).as_deref(),
+            Some("tab_asleep")
+        );
+        assert!(rig.page.ops().is_empty());
+        assert_eq!(rig.lend().expect("lent").act.ask, None);
+    }
 }
 
 #[test]

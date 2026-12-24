@@ -273,3 +273,77 @@ fn a_path_is_risky_only_by_whole_words() {
         assert!(!is_risky_path(path), "{path}");
     }
 }
+
+#[test]
+fn finds_a_word_that_changes_something_in_a_menu_in_each_of_the_six_languages() {
+    for text in [
+        "Move to trash",
+        "Post",
+        "Share",
+        "Submit",
+        "Save",
+        "Merge",
+        "Close as not planned",
+        "Transfer",
+        "Block user",
+        "Report",
+        "Leave",
+        "Invite",
+        "Forward",
+        "Reply",
+        "Order",
+        "Checkout",
+        "Subscribe",
+        "Upgrade",
+        "Deploy",
+        "Restart",
+        "Stop",
+        "Disable",
+        "Empty bin",
+        "Clear",
+        "Unpublish",
+        "Make public",
+        "Sposta nel cestino",
+        "Condividi",
+        "Salva",
+        "Unisci",
+        "Chiudi",
+        "Blocca utente",
+        "Rendi pubblico",
+        "In den Papierkorb",
+        "Teilen",
+        "Speichern",
+        "Zusammenführen",
+        "Schließen",
+        "Öffentlich machen",
+        "Mettre à la corbeille",
+        "Partager",
+        "Enregistrer",
+        "Fermer",
+        "Rendre public",
+        "Mover a la papelera",
+        "Compartir",
+        "Guardar",
+        "Cerrar",
+        "Hacer público",
+        "Mover para a lixeira",
+        "Compartilhar",
+        "Salvar",
+        "Fechar",
+        "Tornar público",
+    ] {
+        assert!(is_risky_entry(text), "{text}");
+    }
+}
+
+#[test]
+fn a_menu_word_is_whole_and_counts_in_a_menu_only() {
+    for text in ["Orders", "Posts", "Reports", "Public holidays"] {
+        assert!(!is_risky_entry(text), "{text}");
+    }
+    for text in ["Move to trash", "Share", "Save"] {
+        assert!(!is_risky(text), "{text}");
+        assert!(!is_risky_path(text), "{text}");
+    }
+    assert!(is_risky_entry("Delete"));
+}

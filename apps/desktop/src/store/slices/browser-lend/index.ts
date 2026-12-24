@@ -5,6 +5,7 @@ import { cancelStart } from './cancelStart';
 import { followWork } from './followWork';
 import { lendTab } from './lendTab';
 import { loadLends } from './loadLends';
+import { moveStart } from './moveStart';
 import { startWork } from './startWork';
 import { takeBackTab } from './takeBackTab';
 
@@ -16,6 +17,7 @@ export const createBrowserLendSlice = ({ set, get }: SliceDeps) => {
     answerBrowserAsk: answerAsk({ set, get }),
     takeBackBrowserTab: takeBackTab({ set, get }),
     startBrowserWork: startWork({ set, get }),
+    moveBrowserStart: moveStart({ set, get }),
     cancelBrowserStart: cancelStart({ set, get }),
     followBrowserWork: followWork({ set, get }),
   };

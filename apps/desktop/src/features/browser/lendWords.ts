@@ -1,5 +1,5 @@
 import { joinFacts } from '../../shared/utils/joinFacts';
-import { hostOf } from './hostOf';
+import { fullHostOf } from './fullHostOf';
 import type { BrowserWorker } from './types';
 import type {
   BrowserAskEnd,
@@ -57,7 +57,7 @@ const YOUR_SIGN_IN = 'Your turn: sign in';
 const NO_BUTTON_NAME = 'a button with no name';
 const NO_FIELD_NAME = 'a field with no name';
 
-export const originTextOf = ({ origin }: OriginParams): string => hostOf({ url: origin });
+export const originTextOf = ({ origin }: OriginParams): string => fullHostOf({ url: origin });
 
 const ASK_VERBS: Readonly<Record<BrowserAskKind, AskVerbs>> = {
   click: { allow: 'Let it press', deny: "Don't press" },
@@ -146,20 +146,37 @@ export const actTextOf = ({ act }: ActParams): string => {
 const isOnItsSite = ({ lend }: LendParams): boolean =>
   lend.ask === null && !lend.isAtSignIn && !lend.isAway;
 
+const placeTextOf = ({ lend }: LendParams): string | null => {
+  if (lend.place === null) {
+    return null;
+  }
+  const place = originTextOf({ origin: lend.place });
+  return `${place}, not ${originTextOf({ origin: lend.origin })}`;
+};
+
+const awayTextOf = ({ lend, worker }: LineParams): string => {
+  const place = placeTextOf({ lend });
+  if (worker?.step === 'starting') {
+    return place === null
+      ? `${worker.label ?? UNNAMED_WORKER} starts when the page is ready`
+      : `Your turn: this opened ${place}. Answer in the chat.`;
+  }
+  return place === null
+    ? `Waiting: this tab left ${originTextOf({ origin: lend.origin })}`
+    : `Waiting: this tab is on ${place}`;
+};
+
 export const turnTextOf = ({ lend, worker }: LineParams): string => {
   const who = worker?.label ?? UNNAMED_WORKER;
   const isStarting = worker?.step === 'starting';
   if (lend.ask !== null) {
     return `Your turn: ${askQuestionOf({ ask: lend.ask })}`;
   }
-  if (isStarting && !isOnItsSite({ lend })) {
-    return `${YOUR_SIGN_IN}. ${who} starts by itself.`;
-  }
   if (lend.isAtSignIn) {
-    return YOUR_SIGN_IN;
+    return isStarting ? `${YOUR_SIGN_IN}. ${who} starts by itself.` : YOUR_SIGN_IN;
   }
   if (lend.isAway) {
-    return `Waiting: this tab left ${originTextOf({ origin: lend.origin })}`;
+    return awayTextOf({ lend, worker });
   }
   if (isStarting) {
     return `${who} starts when the page is ready`;

@@ -312,6 +312,7 @@ mod tests {
             "ask": null,
             "isAtSignIn": false,
             "isAway": false,
+            "place": null,
             "isReady": false,
             "generation": 1,
             "askEnd": null,

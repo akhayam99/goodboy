@@ -7,6 +7,7 @@ export const READ_ONLY_FACTS: BrowserLendActFacts = {
   ask: null,
   isAtSignIn: false,
   isAway: false,
+  place: null,
   isReady: true,
   generation: 1,
   askEnd: null,

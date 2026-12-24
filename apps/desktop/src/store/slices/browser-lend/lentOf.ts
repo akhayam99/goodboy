@@ -29,6 +29,7 @@ export const lentOf = ({ lend, before }: Params): BrowserLend => {
     ask: lend.ask,
     isAtSignIn: lend.isAtSignIn,
     isAway: lend.isAway,
+    place: lend.place,
     isReady: lend.isReady,
     generation: lend.generation,
     askEnd: lend.askEnd,

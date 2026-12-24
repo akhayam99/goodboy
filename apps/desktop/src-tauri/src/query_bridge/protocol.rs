@@ -60,6 +60,7 @@ pub const SCOPE_MISMATCH: &str = "scope_mismatch";
 pub const NOT_LENT: &str = "not_lent";
 pub const AWAY: &str = "away";
 pub const TAB_ASLEEP: &str = "tab_asleep";
+pub const AT_SIGN_IN: &str = "at_sign_in";
 pub const ROLE_REFUSED: &str = "role_refused";
 pub const ACT_REFUSED: &str = "act_refused";
 pub const ASK_PENDING: &str = "ask_pending";
@@ -80,6 +81,7 @@ pub const ERROR_CODES: &[&str] = &[
     NOT_LENT,
     AWAY,
     TAB_ASLEEP,
+    AT_SIGN_IN,
     ROLE_REFUSED,
     ACT_REFUSED,
     ASK_PENDING,

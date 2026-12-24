@@ -132,6 +132,7 @@ export const resolveDelegateChild = async ({
     role,
     retry,
     busyWith: browserBusyWith,
+    isUserAsked: continueWith?.from === 'user',
   });
   if (browser.kind === 'refused') {
     return refuse({ slot, code: browser.code, message: browser.message });

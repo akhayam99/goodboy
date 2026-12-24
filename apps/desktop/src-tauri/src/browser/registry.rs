@@ -269,7 +269,9 @@ pub(crate) struct ReadyNote<'a> {
     pub(crate) tab_id: &'a str,
     pub(crate) generation: u64,
     pub(crate) navigation: u64,
+    pub(crate) place: &'a str,
     pub(crate) is_at_sign_in: bool,
+    pub(crate) is_settled: bool,
 }
 
 pub(crate) struct LendUpdate<T> {
@@ -901,6 +903,7 @@ impl BrowserRegistry {
         let is_away = place != lend.origin;
         lend.desk().navigated();
         lend.act.is_ready = false;
+        lend.act.place = None;
         if before.is_away && !is_away {
             tab.facts.title.clear();
         }
@@ -923,10 +926,18 @@ impl BrowserRegistry {
             .filter(|tab| tab.navigation == note.navigation)?;
         let lend = lends
             .get_mut(note.tab_id)
-            .filter(|lend| lend.generation == note.generation && !lend.act.is_away)?;
+            .filter(|lend| lend.generation == note.generation)
+            .filter(|lend| lend.act.is_away == (lend.origin != note.place))?;
         let before = lend.act.clone();
-        lend.act.set_at_sign_in(note.is_at_sign_in);
-        lend.act.is_ready = !note.is_at_sign_in;
+        if note.is_at_sign_in {
+            lend.act.set_at_sign_in(true);
+            lend.act.place = None;
+        }
+        if note.is_settled && !note.is_at_sign_in {
+            lend.act.set_at_sign_in(false);
+            lend.act.is_ready = !lend.act.is_away;
+            lend.act.place = lend.act.is_away.then(|| note.place.to_string());
+        }
         Some(LendUpdate {
             window_label: tab.window_label.clone(),
             lend: lend.clone(),
@@ -954,7 +965,26 @@ impl BrowserRegistry {
         id: &str,
         change: impl FnOnce(&mut TabLend) -> T,
     ) -> Option<LendUpdate<T>> {
+        Self::change_lend(&mut lock_or_recover(&self.tabs), id, change)
+    }
+
+    pub(crate) fn update_live_lend<T>(
+        &self,
+        id: &str,
+        change: impl FnOnce(&mut TabLend) -> T,
+    ) -> Option<LendUpdate<T>> {
         let mut tabs = lock_or_recover(&self.tabs);
+        if tabs.by_id.get(id)?.facts.state != TabState::Live {
+            return None;
+        }
+        Self::change_lend(&mut tabs, id, change)
+    }
+
+    fn change_lend<T>(
+        tabs: &mut Tabs,
+        id: &str,
+        change: impl FnOnce(&mut TabLend) -> T,
+    ) -> Option<LendUpdate<T>> {
         let window_label = tabs.by_id.get(id)?.window_label.clone();
         let lend = tabs.lends.get_mut(id)?;
         let out = change(lend);

@@ -528,10 +528,15 @@ export type ReadLentTabParams = Readonly<{
   site: string;
 }>;
 
+export type LentTab = Readonly<{
+  tabId: string;
+  lastActAt: number | null;
+}>;
+
 export type AutoPorts = Readonly<{
   newId: () => string;
   canWorkInBrowser: () => boolean;
-  readLentTab: (params: ReadLentTabParams) => string | null;
+  readLentTab: (params: ReadLentTabParams) => LentTab | null;
   reportProviderFailure: (params: ReportProviderFailureParams) => void;
   readProviderAvailability: (params: ReadProviderAvailabilityParams) => ProviderAvailabilityState;
   askToSignIn: (params: AskToSignInParams) => void;

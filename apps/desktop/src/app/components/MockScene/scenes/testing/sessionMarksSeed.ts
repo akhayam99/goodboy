@@ -412,6 +412,7 @@ const BROWSER_LEND: BrowserLend = {
   lastAct: null,
   isAtSignIn: false,
   isAway: false,
+  place: null,
   isReady: true,
   generation: 1,
   askEnd: null,

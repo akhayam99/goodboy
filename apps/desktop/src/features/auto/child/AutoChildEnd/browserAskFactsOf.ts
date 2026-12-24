@@ -2,7 +2,7 @@ import type { BrowserAsk } from '@goodboy/core/auto';
 import { NAMES } from '../../../../shared/utils/names';
 import { TAIL_ACTION } from '../../../live-state/tailAction';
 import type { TailAction, TailFacts } from '../../../live-state/tailFacts';
-import { RESTARTED, WAITING_SIGN_IN } from '../../chat/browserStartWords';
+import { RESTARTED } from '../../chat/browserStartWords';
 import type { BrowserStartModel } from '../../chat/hooks/useBrowserStart';
 
 type Params = {
@@ -11,18 +11,12 @@ type Params = {
 };
 
 const phraseOf = ({ ask, model }: Params): string => {
-  if (model.error !== null) {
-    return model.error;
-  }
-  if (model.isWaitingSignIn) {
-    return WAITING_SIGN_IN;
-  }
-  return ask.isRestarted ? RESTARTED : NAMES.needsYou;
+  return model.error ?? model.status ?? (ask.isRestarted ? RESTARTED : NAMES.needsYou);
 };
 
 export const browserAskFactsOf = ({ ask, model }: Params): TailFacts => {
   const open: ReadonlyArray<TailAction> =
-    model.isWaitingSignIn || model.label === null
+    model.label === null
       ? []
       : [
           {

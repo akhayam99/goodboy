@@ -204,10 +204,12 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
   return {
     newId: deps.newId,
     canWorkInBrowser: () => currentPlatform() === 'darwin',
-    readLentTab: ({ sessionId, site }) =>
-      Object.values(deps.getState().browserLends[sessionId] ?? {}).find(
-        (lend) => lend.canAct && lend.origin === site,
-      )?.tabId ?? null,
+    readLentTab: ({ sessionId, site }) => {
+      const lend = Object.values(deps.getState().browserLends[sessionId] ?? {}).find(
+        (entry) => entry.canAct && entry.origin === site,
+      );
+      return lend === undefined ? null : { tabId: lend.tabId, lastActAt: lend.lastAct?.at ?? null };
+    },
     reportProviderFailure: ({ provider, failure }) => {
       deps.getState().markProviderFailure({ providerId: provider, failure });
     },

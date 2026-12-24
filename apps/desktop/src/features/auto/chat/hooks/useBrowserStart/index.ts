@@ -4,11 +4,21 @@ import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { NAMES } from '../../../../../shared/utils/names';
 import { useAppStore } from '../../../../../store';
+import { browserFailureText } from '../../../../browser/browserFailureText';
+import { browserHost } from '../../../../browser/browserHost';
+import { openLiveTab } from '../../../../browser/openLiveTab';
 import { openSiteTab } from '../../../../browser/openSiteTab';
 import { siteTabOf } from '../../../../browser/siteTabOf';
 import { currentDelegationDecisionPort } from '../../../delegationDecisionPort';
 import { LEAD_NOT_READY } from '../../../LEAD_NOT_READY';
-import { browserStartLabelOf } from '../../browserStartWords';
+import {
+  STILL_LOADING,
+  WAITING_SIGN_IN,
+  browserStartLabelOf,
+  openedTextOf,
+  usePlaceLabelOf,
+} from '../../browserStartWords';
+import { useIsSlow } from '../useIsSlow';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -19,7 +29,7 @@ type Params = {
 export type BrowserStartModel = Readonly<{
   label: string | null;
   isStarting: boolean;
-  isWaitingSignIn: boolean;
+  status: string | null;
   isDeclining: boolean;
   error: string | null;
   start: () => void;
@@ -35,17 +45,29 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
     if (start?.step !== 'waiting' || start.tabId === null) {
       return false;
     }
-    const lend = state.browserLends[sessionId]?.[start.tabId];
-    return lend !== undefined && (lend.isAtSignIn || lend.isAway);
+    return state.browserLends[sessionId]?.[start.tabId]?.isAtSignIn === true;
+  });
+  const place = useAppStore((state) => {
+    if (start?.step !== 'waiting' || start.tabId === null) {
+      return null;
+    }
+    return state.browserLends[sessionId]?.[start.tabId]?.place ?? null;
   });
   const tabs = useAppStore((state) => state.browserSessionTabs[sessionId]);
   const activeTabId = useAppStore((state) => state.browserActiveTab[sessionId] ?? null);
   const loadTabs = useAppStore((state) => state.loadBrowserSessionTabs);
   const startWork = useAppStore((state) => state.startBrowserWork);
+  const moveStart = useAppStore((state) => state.moveBrowserStart);
   const cancelStart = useAppStore((state) => state.cancelBrowserStart);
   const [hasTriedTabs, setHasTriedTabs] = useState(false);
   const [isDeclining, setIsDeclining] = useState(false);
-  const [declineError, setDeclineError] = useState<string | null>(null);
+  const [loadCount, setLoadCount] = useState(0);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const isLoading =
+    (start?.step === 'opening' || start?.step === 'waiting') && !isSignInWanted && place === null;
+  const isSlow = useIsSlow({
+    waitKey: isLoading ? `${delegationId}:${start.site}:${loadCount}` : null,
+  });
   const isReadNeeded = ask !== null && tabs === undefined && !hasTriedTabs;
 
   useEffect(() => {
@@ -55,7 +77,13 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
   }, [isReadNeeded, loadTabs, sessionId]);
 
   const labelOf = (): string | null => {
-    if (start?.step === 'failed') {
+    if (isSignInWanted) {
+      return null;
+    }
+    if (place !== null) {
+      return usePlaceLabelOf({ place });
+    }
+    if (isSlow || start?.step === 'failed') {
       return NAMES.retry;
     }
     if (ask === null || isReadNeeded) {
@@ -68,12 +96,63 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
     });
   };
 
+  const statusOf = (): string | null => {
+    if (isSignInWanted) {
+      return WAITING_SIGN_IN;
+    }
+    if (place !== null) {
+      return openedTextOf({ place });
+    }
+    return isSlow ? STILL_LOADING : null;
+  };
+
+  const open = (): void => {
+    if (ask !== null) {
+      void startWork({
+        sessionId,
+        delegationId,
+        url: ask.url,
+        site: ask.site,
+        openTab: openSiteTab,
+      });
+    }
+  };
+
+  const loadAgain = async (): Promise<void> => {
+    setLoadCount((count) => count + 1);
+    setActionError(null);
+    const tabId = start?.tabId ?? null;
+    if (tabId === null) {
+      cancelStart({ sessionId, delegationId });
+      open();
+      return;
+    }
+    openLiveTab({ sessionId, tabId });
+    try {
+      await browserHost.reload({ tabId });
+    } catch (error) {
+      setActionError(browserFailureText({ error }));
+    }
+  };
+
+  const press = (): void => {
+    if (place !== null) {
+      void moveStart({ sessionId, delegationId, site: place });
+      return;
+    }
+    if (isSlow) {
+      void loadAgain();
+      return;
+    }
+    open();
+  };
+
   const decline = useCallback(async (): Promise<void> => {
     if (isDeclining) {
       return;
     }
     setIsDeclining(true);
-    setDeclineError(null);
+    setActionError(null);
     try {
       const port = currentDelegationDecisionPort();
       if (port === null) {
@@ -82,7 +161,7 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
       await port({ delegationId, decision: 'decline' });
       cancelStart({ sessionId, delegationId });
     } catch (error) {
-      setDeclineError(formatError(error));
+      setActionError(formatError(error));
     } finally {
       setIsDeclining(false);
     }
@@ -90,21 +169,11 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
 
   return {
     label: labelOf(),
-    isStarting: start !== null && start.step !== 'failed' && !isSignInWanted,
-    isWaitingSignIn: isSignInWanted,
+    status: statusOf(),
+    isStarting: start !== null && start.step !== 'failed' && statusOf() === null,
     isDeclining,
-    error: declineError ?? start?.error ?? null,
-    start: () => {
-      if (ask !== null) {
-        void startWork({
-          sessionId,
-          delegationId,
-          url: ask.url,
-          site: ask.site,
-          openTab: openSiteTab,
-        });
-      }
-    },
+    error: actionError ?? start?.error ?? null,
+    start: press,
     decline,
   };
 };

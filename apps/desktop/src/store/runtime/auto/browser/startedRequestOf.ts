@@ -5,6 +5,7 @@ type Params = {
   readonly request: Readonly<Record<string, unknown>>;
   readonly ask: BrowserAsk;
   readonly tabId: string;
+  readonly site: string;
 };
 
 const RESTARTED_NOTE =
@@ -14,12 +15,13 @@ export const startedRequestOf = ({
   request,
   ask,
   tabId,
+  site,
 }: Params): Readonly<Record<string, unknown>> => ({
   ...request,
-  browser: { url: ask.url, site: ask.site, tabId },
+  browser: { url: site === ask.site ? ask.url : `${site}/`, site, tabId },
   kickoff: [
     textFieldOf({ source: request, key: 'kickoff' }) ?? '',
     ...(ask.isRestarted ? [RESTARTED_NOTE] : []),
-    browserActLineOf({ tabId, site: ask.site }),
+    browserActLineOf({ tabId, site }),
   ].join('\n\n'),
 });
