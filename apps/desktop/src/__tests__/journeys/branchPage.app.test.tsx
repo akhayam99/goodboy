@@ -93,7 +93,7 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     await openBranchFiles();
 
     expect(viewOf().lens).toBe('branch');
-    expect(backButton().textContent).toBe('Context');
+    expect(backButton().textContent).toBe('Back to Context');
     expect(screen.queryByRole('tablist', { name: 'Session pages' })).toBeNull();
 
     await click(backButton());

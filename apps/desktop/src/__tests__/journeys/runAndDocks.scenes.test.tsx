@@ -40,7 +40,7 @@ describe('journey: the Lead page is the chat', () => {
 
     expect(screen.queryByRole('complementary', { name: 'Agents' })).toBeNull();
     expect(screen.queryByRole('tree', { name: 'Agents' })).toBeNull();
-    expect(journey.backWordOf()).toBe('Overview');
+    expect(journey.backWordOf()).toBe('Back to Overview');
     expect(journey.partOf({ selector: '[data-session-head-page] h1' }).textContent).not.toBe('');
     expect(journey.partOf({ selector: '[data-session-aside]' }).childElementCount).toBe(0);
   });
@@ -48,7 +48,7 @@ describe('journey: the Lead page is the chat', () => {
   it('opens an agent page with one page head, its back button, and its chat', async () => {
     await journey.mount({ name: 'agentlead' });
 
-    expect(journey.backWordOf()).toBe('Implementer');
+    expect(journey.backWordOf()).toBe('Back to Implementer');
     const row = journey.partOf({ selector: '[data-session-head-page]' });
     expect(within(row).getByRole('heading', { level: 1 }).textContent).not.toBe('');
     expect(journey.view().agentId).not.toBeNull();

@@ -1,3 +1,4 @@
+import type { StoppedProcess } from '@goodboy/types';
 import type { TranscriptItem } from './transcript-items';
 
 type ItemPair = {
@@ -9,6 +10,18 @@ type ItemsPair = {
   readonly previous: ReadonlyArray<TranscriptItem>;
   readonly next: ReadonlyArray<TranscriptItem>;
 };
+
+type ProcessesPair = {
+  readonly previous: ReadonlyArray<StoppedProcess>;
+  readonly next: ReadonlyArray<StoppedProcess>;
+};
+
+const areSameProcesses = ({ previous, next }: ProcessesPair): boolean =>
+  previous.length === next.length &&
+  previous.every(({ pid, name, port }, index) => {
+    const other = next[index];
+    return other?.pid === pid && other.name === name && other.port === port;
+  });
 
 export const transcriptItemEqual = ({ previous, next }: ItemPair): boolean => {
   if (previous === next) {
@@ -36,7 +49,12 @@ export const transcriptItemEqual = ({ previous, next }: ItemPair): boolean => {
     );
   }
   if (previous.kind === 'provider_moved' && next.kind === 'provider_moved') {
-    return previous.to === next.to && previous.model === next.model;
+    return (
+      previous.to === next.to &&
+      previous.model === next.model &&
+      previous.detail === next.detail &&
+      areSameProcesses({ previous: previous.stopped, next: next.stopped })
+    );
   }
   if (previous.kind === 'usage' && next.kind === 'usage') {
     return previous.at === next.at && previous.usage === next.usage;

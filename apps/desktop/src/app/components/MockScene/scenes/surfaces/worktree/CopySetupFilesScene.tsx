@@ -33,8 +33,8 @@ const seed = (): void => {
     }
     if (command === 'worktree_carry_into') {
       return [
-        { path: '.env.local', status: 'copied', isSecret: true },
-        { path: '.env', status: 'skipped-exists', isSecret: true },
+        { path: '.env.local', status: 'copied', isSecret: true, keptOut: [] },
+        { path: '.env', status: 'skipped-exists', isSecret: true, keptOut: [] },
       ];
     }
     return base(command, payload);
