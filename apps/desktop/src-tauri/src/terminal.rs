@@ -74,6 +74,7 @@ impl TerminalRegistry {
                     pid: entry.pid,
                     foreground_pid: foreground_leader(&entry.slot),
                     foreground_command: None,
+                    is_secret_input: secret_input(&entry.slot),
                     last_exit_code: last_exit.as_ref().map(|mark| mark.code),
                     last_exit_command: last_exit.and_then(|mark| mark.command),
                 }
@@ -113,6 +114,12 @@ fn foreground_leader(slot: &SessionSlot) -> Option<u32> {
     foreground_of(session.master.as_ref())
 }
 
+fn secret_input(slot: &SessionSlot) -> Option<bool> {
+    let guard = slot.try_lock().ok()?;
+    let session = guard.as_ref()?;
+    crate::terminal_input_mode::secret_input_of(session.master.as_ref())
+}
+
 #[cfg(unix)]
 fn foreground_of(master: &dyn portable_pty::MasterPty) -> Option<u32> {
     let leader = master.process_group_leader()?;
@@ -132,6 +139,7 @@ pub struct LiveTerminal {
     pid: Option<u32>,
     foreground_pid: Option<u32>,
     foreground_command: Option<String>,
+    is_secret_input: Option<bool>,
     last_exit_code: Option<i32>,
     last_exit_command: Option<String>,
 }
@@ -696,6 +704,7 @@ mod tests {
                 pid: Some(4321),
                 foreground_pid: None,
                 foreground_command: None,
+                is_secret_input: None,
                 last_exit_code: None,
                 last_exit_command: None,
             }]

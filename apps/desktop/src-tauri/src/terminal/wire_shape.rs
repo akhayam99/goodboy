@@ -35,6 +35,7 @@ fn wire_shape_live_terminal() {
             pid: Some(10),
             foreground_pid: Some(11),
             foreground_command: Some("pnpm test".to_string()),
+            is_secret_input: Some(false),
             last_exit_code: Some(1),
             last_exit_command: Some("pnpm test".to_string()),
         },
@@ -44,6 +45,7 @@ fn wire_shape_live_terminal() {
             "pid": 10,
             "foregroundPid": 11,
             "foregroundCommand": "pnpm test",
+            "isSecretInput": false,
             "lastExitCode": 1,
             "lastExitCommand": "pnpm test"
         }),
