@@ -37,7 +37,11 @@ type WorkParams<T> = {
 };
 
 type BaseParams = {
-  base: VoiceThreadRecord | null;
+  readonly base: VoiceThreadRecord | null;
+};
+
+type Held = {
+  thread: VoiceThreadRecord | null;
 };
 
 type WriteParams = {
@@ -341,19 +345,19 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
 
   const startVoiceTopic = async ({ workspaceId }: VoiceThreadTargetParams): Promise<boolean> => {
     const thread = freshThread({ workspaceId, now: Date.now() });
-    const before: BaseParams = { base: null };
+    const before: Held = { thread: null };
     const saved = await write({
       threadId: thread.id,
       willFront: true,
       change: () => {
-        before.base = get().voiceThread;
+        before.thread = get().voiceThread;
         return thread;
       },
     });
     if (saved === null) {
       return false;
     }
-    void closeVoiceThread({ workspaceId, thread: before.base, nextId: saved.id });
+    void closeVoiceThread({ workspaceId, thread: before.thread, nextId: saved.id });
     return true;
   };
 
