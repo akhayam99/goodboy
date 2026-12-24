@@ -754,7 +754,7 @@
     "apps/desktop/src/features/session/components/ContextDrawer/SummaryFactList.tsx": 1,
     "apps/desktop/src/features/session/components/ContextDrawer/SummarySection/index.tsx": 1,
     "apps/desktop/src/features/session/components/ContextDrawer/SummaryStepList.tsx": 1,
-    "apps/desktop/src/features/session/components/LeadPage/LeadSteps/index.tsx": 3,
+    "apps/desktop/src/features/session/components/LeadPage/LeadSteps/index.tsx": 1,
     "apps/desktop/src/features/session/components/LeadPage/LeadSteps/LeadStepItem.tsx": 1,
     "apps/desktop/src/features/session/components/NewDrawer/NewDrawerBody.tsx": 1,
     "apps/desktop/src/features/session/components/SessionDraftPane/SessionDraftActions.tsx": 1,

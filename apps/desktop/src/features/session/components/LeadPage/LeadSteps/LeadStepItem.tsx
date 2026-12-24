@@ -32,10 +32,11 @@ export const LeadStepItem = ({ line }: Props) => {
         ) : (
           <Tooltip content={line.reason}>
             <Button
-              variant="quiet"
+              variant="fact"
               size="xs"
+              isFlush
               aria-label={`${line.name}. ${line.reason}`}
-              className="h-5 min-w-0 px-0 underline decoration-faint-foreground decoration-dotted underline-offset-4"
+              className="min-w-0"
             >
               {name}
             </Button>

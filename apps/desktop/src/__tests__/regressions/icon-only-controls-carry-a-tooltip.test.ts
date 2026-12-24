@@ -126,7 +126,12 @@ const childExpressions = ({ body }: { body: string }): string[] => {
   return found;
 };
 
+const isIconSlot = ({ body }: { body: string }): boolean => body.trim() === '{icon}';
+
 const rendersOwnText = ({ body }: { body: string }): boolean => {
+  if (isIconSlot({ body })) {
+    return false;
+  }
   const literalText = body
     .replace(/<[^>]*>/g, PLACEHOLDER)
     .replace(/\{[^]*?\}/g, PLACEHOLDER)
@@ -143,7 +148,7 @@ const rendersOwnText = ({ body }: { body: string }): boolean => {
 };
 
 const rendersAnIcon = ({ body }: { body: string }): boolean =>
-  /<[A-Z][\w.]*\s[^>]*(size=|aria-hidden)/.test(body);
+  isIconSlot({ body }) || /<[A-Z][\w.]*\s[^>]*(size=|aria-hidden)/.test(body);
 
 const NO_TOOLTIP = -1;
 
@@ -309,6 +314,12 @@ describe('the audit itself', () => {
     ].join('\n');
 
     expect(reasonsFor(source)).toEqual([]);
+  });
+
+  it('reports a button that is handed its icon and has no tooltip', () => {
+    const source = '<button aria-label="x">{icon}</button>';
+
+    expect(reasonsFor(source)).toEqual(['has no Tooltip']);
   });
 
   it('leaves a control that carries its own text alone', () => {

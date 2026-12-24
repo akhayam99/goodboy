@@ -13,12 +13,12 @@ export const BackButton = ({ word, onBack }: Props) => {
   return (
     <Button
       variant="quiet"
-      size="sm"
+      size="xs"
       isFlush
       data-slot="back"
       disabled={word === null}
       aria-label={word === null ? 'Back' : `Back to ${word}`}
-      className="h-6 min-w-0 max-w-full"
+      className="min-w-0 max-w-full"
       onClick={onBack}
     >
       <ArrowLeft size={ICON_SIZE.control} aria-hidden className="shrink-0" />

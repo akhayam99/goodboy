@@ -78,7 +78,7 @@ const CHANGE_WORD = {
   added: 'Added',
 } as const satisfies Readonly<Record<AutoGuideView['deviations'][number]['change'], string>>;
 
-const reasonOf = ({ deviation }: ReasonParams): string | null =>
+const deviationLineOf = ({ deviation }: ReasonParams): string | null =>
   deviation === undefined ? null : `${CHANGE_WORD[deviation.change]}: ${deviation.reason}`;
 
 const HELD_REASON = 'Stopped at the first check';
@@ -111,7 +111,7 @@ export const stepLinesOf = ({ guide, delegations }: Params): ReadonlyArray<StepL
                   ? undefined
                   : attemptsOfRole({ role: step.role, delegations })[turn],
             }),
-      reason: reasonOf({ deviation: skipped ?? moved }),
+      reason: deviationLineOf({ deviation: skipped ?? moved }),
     };
   });
   const added = guide.deviations
@@ -121,7 +121,7 @@ export const stepLinesOf = ({ guide, delegations }: Params): ReadonlyArray<StepL
       ordinal: '+',
       name: deviation.step,
       state: 'added',
-      reason: reasonOf({ deviation }),
+      reason: deviationLineOf({ deviation }),
     }));
   const lines = [...base, ...added];
   if (guide.check !== 'held') {
