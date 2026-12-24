@@ -33,7 +33,8 @@ export type SessionAttentionReason =
   | 'run-paused-at-limit'
   | 'run-waits-for-go'
   | 'auto-needs-you'
-  | 'slack-reply-waiting';
+  | 'slack-reply-waiting'
+  | 'browser-ask';
 
 export type SessionPrFetchState = 'unknown' | 'unreachable' | 'known';
 

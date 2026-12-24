@@ -25,6 +25,7 @@ const LABEL = {
   'run-waits-for-go': 'Open run',
   'auto-needs-you': 'Open the Lead',
   'slack-reply-waiting': 'Open agent',
+  'browser-ask': 'Open the tab',
   'history-stopped': 'Open branch',
 } as const satisfies Record<NotificationPlaceReason, string>;
 

@@ -1,5 +1,10 @@
 import { JOBS } from './jobs';
-import { LEND_BROWSER_VERBS, isLendReadingRole } from './lendReaders';
+import {
+  LEND_ACT_BROWSER_VERBS,
+  LEND_BROWSER_VERBS,
+  isLendActingRole,
+  isLendReadingRole,
+} from './lendReaders';
 import { autoJobOf, type AutoDelegationRole } from './roles';
 
 type RoleParams = {
@@ -161,20 +166,20 @@ const BROWSER_QUERY_COMMANDS: ReadonlyArray<string> = QUERY_BINS.flatMap((bin) =
   LEND_BROWSER_VERBS.map((verb) => `${bin} query browser ${verb}:*`),
 );
 
+const BROWSER_ACT_COMMANDS: ReadonlyArray<string> = QUERY_BINS.flatMap((bin) =>
+  LEND_ACT_BROWSER_VERBS.map((verb) => `${bin} query browser ${verb}:*`),
+);
+
 const BROWSER_QUERY_GRANTS: ReadonlyArray<string> = withBash({
   commands: [...BROWSER_QUERY_COMMANDS, ...QUERY_BINS.map((bin) => `${bin} query browser --help`)],
 });
 
+const BROWSER_ACT_GRANTS: ReadonlyArray<string> = withBash({ commands: BROWSER_ACT_COMMANDS });
+
+const BROWSER_ACT_DENIES: ReadonlyArray<string> = withBash({ commands: BROWSER_ACT_COMMANDS });
+
 const BROWSER_QUERY_DENIES: ReadonlyArray<string> = withBash({
   commands: [...BROWSER_QUERY_COMMANDS, ...QUERY_BINS.map((bin) => `${bin} query browser:*`)],
-});
-
-const BROWSER_ACT_VERBS = ['click', 'type', 'choose', 'enter', 'scroll', 'wait'] as const;
-
-const BROWSER_ACT_DENIES: ReadonlyArray<string> = withBash({
-  commands: QUERY_BINS.flatMap((bin) =>
-    BROWSER_ACT_VERBS.map((verb) => `${bin} query browser ${verb}:*`),
-  ),
 });
 
 const QUERY_WRITE_DENIES: ReadonlyArray<string> = withBash({
@@ -303,6 +308,7 @@ export const roleToolFlagsOf = ({ role, mountRoots = [] }: RoleParams): RoleTool
   const isGrantOnly = set !== 'write';
   const isHistory = set === 'history';
   const isLendReader = isLendReadingRole({ role });
+  const isLendActor = isLendActingRole({ role });
   return {
     tools: isGrantOnly ? GRANT_ONLY_TOOLS : [],
     allowed: isGrantOnly
@@ -312,6 +318,7 @@ export const roleToolFlagsOf = ({ role, mountRoots = [] }: RoleParams): RoleTool
             ...QUERY_READ_GRANTS,
             ...CHECK_GRANTS,
             ...(isLendReader ? BROWSER_QUERY_GRANTS : []),
+            ...(isLendActor ? BROWSER_ACT_GRANTS : []),
             ...(isHistory ? HISTORY_GRANTS : []),
           ],
           mountRoots,
@@ -321,7 +328,8 @@ export const roleToolFlagsOf = ({ role, mountRoots = [] }: RoleParams): RoleTool
       grants: [
         ...RAW_PUSH_DENIES,
         ...HOST_SHELL_DENIES,
-        ...(isLendReader ? BROWSER_ACT_DENIES : BROWSER_QUERY_DENIES),
+        ...(isLendReader ? [] : BROWSER_QUERY_DENIES),
+        ...(isLendReader && !isLendActor ? BROWSER_ACT_DENIES : []),
         ...(isGrantOnly && !isHistory ? COMMIT_DENIES : []),
         ...(isGrantOnly ? [...READ_ONLY_DENIES, ...QUERY_WRITE_DENIES] : []),
         ...(isHistory ? INTERACTIVE_DENIES : []),

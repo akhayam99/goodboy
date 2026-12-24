@@ -34,6 +34,7 @@ export type AttentionFactsParams = {
   readonly hasAutoNeedsYou?: boolean;
   readonly hasAutoFailed?: boolean;
   readonly hasSlackReplyWaiting?: boolean;
+  readonly hasBrowserAsk?: boolean;
   readonly deferredReasons?: ReadonlySet<SessionAttentionReason>;
   readonly isFailureEnded?: boolean;
   readonly settle?: SettleFacts | (() => SettleFacts);
@@ -48,6 +49,7 @@ const ATTENTION_PRIORITY: ReadonlyArray<SessionAttentionReason> = [
   'open-question',
   'run-waits-for-go',
   'auto-needs-you',
+  'browser-ask',
   'slack-reply-waiting',
   'fix-needs-you',
   'run-paused-at-limit',
@@ -66,6 +68,7 @@ const HUMAN_INPUT_REASONS: ReadonlyArray<SessionAttentionReason> = [
   'fix-needs-you',
   'run-waits-for-go',
   'auto-needs-you',
+  'browser-ask',
   'slack-reply-waiting',
   'run-paused-at-limit',
 ];
@@ -76,6 +79,7 @@ const RUN_BOUND_REASONS: ReadonlyArray<SessionAttentionReason> = [
   'run-waits-for-go',
   'run-paused-at-limit',
   'auto-needs-you',
+  'browser-ask',
 ];
 
 const ERROR_REASONS: ReadonlyArray<SessionAttentionReason> = ['agent-error', 'run-stopped'];
@@ -163,6 +167,7 @@ export const attentionFactsOf = ({
   hasAutoNeedsYou = false,
   hasAutoFailed = false,
   hasSlackReplyWaiting = false,
+  hasBrowserAsk = false,
   deferredReasons = NO_DEFERRALS,
   isFailureEnded = false,
   settle = NOT_SETTLED,
@@ -192,6 +197,7 @@ export const attentionFactsOf = ({
     'run-waits-for-go': hasRunWaitingForGo,
     'auto-needs-you': hasAutoNeedsYou,
     'slack-reply-waiting': hasSlackReplyWaiting,
+    'browser-ask': hasBrowserAsk,
   };
   return internReasons({
     reasons: ATTENTION_PRIORITY.filter(

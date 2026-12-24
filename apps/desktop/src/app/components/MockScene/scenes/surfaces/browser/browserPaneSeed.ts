@@ -49,7 +49,11 @@ export type BrowserPaneSceneState =
   | 'workspace'
   | 'lend'
   | 'lend-read'
-  | 'lend-ended';
+  | 'lend-ended'
+  | 'act'
+  | 'act-ask'
+  | 'act-write'
+  | 'act-signin';
 
 const PICK_READ: BrowserPickRead = {
   doc: 'mockload',
@@ -100,8 +104,74 @@ type LendsParams = {
   readonly state: BrowserPaneSceneState;
 };
 
+const ACT_AT = new Date(2026, 12 - 1, 24, 14, 2).getTime();
+
+const ACT_STATES: ReadonlyArray<BrowserPaneSceneState> = [
+  'act',
+  'act-ask',
+  'act-write',
+  'act-signin',
+];
+
+const LONG_COMMENT = [
+  'Northwind asked for the ledger-core export before the 31st.',
+  'The payments-api retry is fixed in staging and the webhook',
+  'from notify-relay now lands once per delivery.',
+  '',
+  'Cascadia confirmed the totals match their own report.',
+  'Harborline can close the month as soon as Acme signs off.',
+  'Please keep the receipt attached to the invoice.',
+  'Next steps:',
+  '1. Send the corrected invoice to Northwind.',
+  '2. Ask Acme to approve the adjustment.',
+  '3. Archive the old draft once both are done.',
+  'Thank you for the quick turnaround.',
+].join('\n');
+
+const ASK_OF: Readonly<Partial<Record<BrowserPaneSceneState, object>>> = {
+  'act-ask': {
+    id: 'mock-ask-1',
+    kind: 'click',
+    label: 'Pay $85.00',
+    text: null,
+    askedAt: ACT_AT,
+    fields: [
+      { label: 'Customer', value: 'Northwind' },
+      { label: 'Amount', value: '$85.00' },
+      { label: 'Reference', value: 'INV-2041' },
+    ],
+  },
+  'act-write': {
+    id: 'mock-ask-2',
+    kind: 'type',
+    label: 'Comment',
+    text: LONG_COMMENT,
+    askedAt: ACT_AT,
+    fields: [],
+  },
+};
+
+type ActFactsParams = {
+  readonly state: BrowserPaneSceneState;
+};
+
+const actFactsOf = ({ state }: ActFactsParams) => {
+  const canAct = ACT_STATES.includes(state);
+  return {
+    canAct,
+    isActSupported: true,
+    lastAct:
+      state === 'act'
+        ? { at: ACT_AT, kind: 'type', label: 'Customer', text: 'Northwind 42' }
+        : null,
+    ask: ASK_OF[state] ?? null,
+    isAtSignIn: state === 'act-signin',
+    askEnd: null,
+  };
+};
+
 const lendsOf = ({ state }: LendsParams) => {
-  if (state !== 'lend' && state !== 'lend-read') {
+  if (state !== 'lend' && state !== 'lend-read' && !ACT_STATES.includes(state)) {
     return [];
   }
   return [
@@ -111,6 +181,7 @@ const lendsOf = ({ state }: LendsParams) => {
       origin: LEND_ORIGIN,
       lentAt: 1,
       lastRead: state === 'lend-read' ? { at: LEND_READ_AT, what: 'page', role: 'scout' } : null,
+      ...actFactsOf({ state }),
     },
   ];
 };
@@ -488,7 +559,7 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
   const projectId = pinProjectOf({ state: useAppStore.getState(), sessionId: SESSION_ID });
   const isPasskey = state === 'passkey';
   const isSavedCopy = state === 'saved-copy';
-  const isSignInPage = isPasskey || state === 'lend-ended';
+  const isSignInPage = isPasskey || state === 'lend-ended' || state === 'act-signin';
   const workspaceId = useAppStore.getState().currentWorkspaceId;
   const owner =
     state === 'workspace' && workspaceId !== null
@@ -660,6 +731,12 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
             endReason: 'origin',
             lastRead: null,
             readKinds: [],
+            canAct: false,
+            isActSupported: true,
+            lastAct: null,
+            ask: null,
+            isAtSignIn: false,
+            askEnd: null,
           },
         },
       },

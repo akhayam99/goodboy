@@ -83,6 +83,7 @@ const Probe = () => {
       slots={[]}
       questions={[]}
       permission={permission}
+      browserAsk={null}
       actionsFor={actionsFor}
       kickerById={new Map()}
       isMovePrimary

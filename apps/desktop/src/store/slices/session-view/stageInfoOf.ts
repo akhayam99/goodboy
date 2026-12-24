@@ -52,6 +52,7 @@ export type StageInfoState = Pick<
       | 'sessionWorkflows'
       | 'agentKindOverride'
       | 'sessionSlackDrafts'
+      | 'browserLends'
       | 'sessionDismissedNextSteps'
       | 'sessionArtifacts'
       | 'mountPrLinks'

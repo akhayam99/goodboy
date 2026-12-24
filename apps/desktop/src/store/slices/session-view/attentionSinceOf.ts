@@ -1,9 +1,10 @@
 import type { Agent, Session, SessionAttentionReason } from '@goodboy/types';
 import type { AppState } from '../../types';
 import { agentHasUnread } from '../agents/agentHasUnread';
+import { pendingAsksOf } from '../browser-lend/pendingAsksOf';
 
 type AttentionSinceState = Pick<AppState, 'sessionPhaseRuns' | 'agentTurnState'> &
-  Partial<Pick<AppState, 'sessionOpenQuestions' | 'sessionSlackDrafts'>>;
+  Partial<Pick<AppState, 'sessionOpenQuestions' | 'sessionSlackDrafts' | 'browserLends'>>;
 
 type Params = {
   readonly state: AttentionSinceState;
@@ -67,6 +68,13 @@ export const attentionSinceOf = ({ state, session, reason }: Params): number | n
       times: (state.sessionSlackDrafts?.[sessionId] ?? [])
         .filter((draft) => draft.status === 'pending')
         .map((draft) => msOf({ value: draft.createdAt })),
+    });
+  }
+  if (reason === 'browser-ask') {
+    return earliestOf({
+      times: pendingAsksOf({ lends: state.browserLends?.[sessionId] }).map(
+        (pending) => pending.ask.askedAt,
+      ),
     });
   }
   return null;

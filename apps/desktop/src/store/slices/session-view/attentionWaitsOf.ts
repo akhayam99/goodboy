@@ -1,18 +1,20 @@
 import type { Agent, Session } from '@goodboy/types';
 import type { AppState } from '../../types';
+import { pendingAsksOf } from '../browser-lend/pendingAsksOf';
 import { autoFailedRootsOf } from './autoRoots/autoFailedRootsOf';
 import { autoLimitRootsOf } from './autoRoots/autoLimitRootsOf';
 import { autoWaitRootsOf, type AutoWaitState } from './autoRoots/autoWaitRootsOf';
 
 type AttentionWaitsState = Pick<AppState, 'sessionPhaseRuns'> &
   AutoWaitState &
-  Partial<Pick<AppState, 'sessionSlackDrafts'>>;
+  Partial<Pick<AppState, 'sessionSlackDrafts' | 'browserLends'>>;
 
 export type AttentionWaits = {
   readonly hasLimitPausedRun: boolean;
   readonly hasAutoNeedsYou: boolean;
   readonly hasAutoFailed: boolean;
   readonly hasSlackReplyWaiting: boolean;
+  readonly hasBrowserAsk: boolean;
 };
 
 type Params = {
@@ -39,5 +41,6 @@ export const attentionWaitsOf = ({
     hasSlackReplyWaiting: (state.sessionSlackDrafts?.[sessionId] ?? []).some(
       (draft) => draft.status === 'pending',
     ),
+    hasBrowserAsk: pendingAsksOf({ lends: state.browserLends?.[sessionId] }).length > 0,
   };
 };

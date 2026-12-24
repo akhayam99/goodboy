@@ -89,8 +89,9 @@ reads Take back from the Lead, and it is the only row a visit offers.
    reads the origin itself and keeps the lend in memory only. A refusal shows its
    reason in the pane line and changes nothing.
 2. The Lead never reads the tab. It sends a Scout (or a Reviewer) that runs
-   `query browser tabs`, `page` or `console` with the lent tab id. Only those two roles
-   hold the verbs, and the bridge refuses any other caller.
+   `query browser tabs`, `page`, `console` or `controls` with the lent tab id. Only those
+   two roles hold the verbs, and the bridge refuses any other caller. The act verbs go to
+   the Scout alone, after the act right.
 3. The lend ends when the tab loads another origin, closes, or its session or window
    goes, and when you take it back. Moving on the same origin keeps it.
 4. A tab with an end by origin stays in the pane as a line with Lend again and Dismiss.
@@ -101,8 +102,25 @@ list. The pane line under the address says what is lent, what was read and when
 (`BrowserLendLine`), with Open the Lead after a read and Take back. It shows while you visit
 the tab from another session, and Take back works there. The Lead's prompt names each
 lent tab of its session, and the Scout and Reviewer prompts carry the verb usage, only
-while a lend exists (`lendGuard`). The store keeps `browserLends` by session and tab
+while a lend exists (`lendGuard`). With the act right the Lead line says it can send a
+Scout to work in that tab, and the Scout line lists the verbs, says to read `controls`
+first and to answer `asked` with `wait`. Without the act right the prompts are unchanged.
+The store keeps `browserLends` by session and tab
 (`browser-lend` slice), loaded on mount and updated by the `browser://tab-lend` event.
+
+The act right is one press on the line: `letBrowserTabAct` calls `browser_tab_let_act`,
+and two presses are one. The lend carries `canAct`, `lastAct`, `ask`, `isAtSignIn` and
+`askEnd`. An ask waits on the line with the verbs from `askVerbsOf`, and
+`answerBrowserAsk` calls `browser_act_answer` and clears the ask only after the host
+answers; a refusal such as `ask_gone` keeps it and shows why
+(`browserActFailureText`). There is no second place to say yes, and no voice command
+for the yes of an ask. `browser.letAct` is the voice key, always with a confirm. A
+pending ask is the `browser-ask` attention reason: `needsYouOf` counts it with the other
+asks, and `useBrowserAskWatch` loads the lends of the workspace's sessions so it shows for
+a session that is not open. The Scout grants hold `controls`, `click`, `type`, `choose`,
+`enter`, `scroll` and `wait`, the Reviewer only `controls`. The scenes `browser-act`,
+`browser-act-ask`, `browser-act-write` and `browser-act-signin` (each with a `-dark` twin)
+show the states.
 
 ## Figma frame read
 

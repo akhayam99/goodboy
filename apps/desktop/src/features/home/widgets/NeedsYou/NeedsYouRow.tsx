@@ -1,9 +1,11 @@
 import { StatusMark } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
-import { useSessionStageInfo } from '../../../../store';
+import { useAppStore, useSessionStageInfo } from '../../../../store';
+import { firstAskedLendOf } from '../../../../store/slices/browser-lend/pendingAsksOf';
 import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import { formatSpan } from '../../../../shared/utils/time/formatSpan';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
+import { askWaitingTextOf } from '../../../browser/lendWords';
 import { attentionMarkOf } from '../../../session/attentionMarkOf';
 import { attentionWordsOf } from '../../../session/session-stage';
 import { useSessionPermissionAsk } from '../../../session/sessionPermissionAsk';
@@ -27,7 +29,16 @@ export const NeedsYouRow = ({ session, nowMs, isFirst }: Props) => {
     isEnabled: reason === 'needs-approval',
   });
   const title = sessionTitle({ session });
-  const words = reason === null ? info.reason : attentionWordsOf({ reason, counts: info });
+  const browserAsk = useAppStore((state) =>
+    reason === 'browser-ask' ? firstAskedLendOf({ lends: state.browserLends[session.id] }) : null,
+  );
+  const asked = browserAsk?.ask ?? null;
+  const words =
+    browserAsk !== null && asked !== null
+      ? askWaitingTextOf({ ask: asked, origin: browserAsk.origin })
+      : reason === null
+        ? info.reason
+        : attentionWordsOf({ reason, counts: info });
   const age = formatSpan({ from: info.attentionSince ?? null, to: nowMs });
   const open = (): void => {
     if (reason !== null) {

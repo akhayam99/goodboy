@@ -252,7 +252,11 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 #### Lend a tab to the Lead
 
 - **Lend this tab to the Lead** in the page menu, or in a tab's right-click menu, lets the Lead's Scout and Reviewer read that tab. It shows in a session with a Lead, on a web page, and not for a local file.
-- They read the page text and the console, with secrets masked. They never click, type or see your other tabs, and the Lead itself never reads the page.
+- They read the page text and the console, with secrets masked. They never see your other tabs, and the Lead itself never reads the page.
+- **Let it click and type** on the line under the address lets the Lead's Scout act in that tab. Until you press it, the tab is read only.
+- Each press, text or choice the Scout wants waits for you on the same line. The buttons read **Let it press** or **Don't press**, **Let it write** or **Don't write**, **Let it pick** or **Don't pick**. The line shows the page's own words and fields as plain text.
+- An ask that waits also shows in Needs you, on the session, in the Home widget and in the sidebar count, with **Open the tab**. It works for a session you have not opened.
+- The line says what the Scout did last. On a sign-in page it says so and waits: you sign in, the Scout never does. When the Scout's turn ends, it says it stopped waiting.
 - A lent tab carries a dot in the Lead's colour. The line under the address says who read it and when, with **Take back**.
 - The lend ends when the tab leaves the site, when you take it back, close the tab or close the session. Coming back to the site does not lend it again: the line offers **Lend again**.
 

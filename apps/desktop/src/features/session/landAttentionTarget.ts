@@ -1,4 +1,6 @@
+import type { SessionAttentionReason, SessionId } from '@goodboy/types';
 import { agentPlace, sessionPlace, useAppStore } from '../../store';
+import { openAskedTab } from '../browser/openAskedTab';
 import { createLatestOnly } from '../../store/runtime/state-writes/latestOnly';
 import { stageInfoOf } from '../../store/slices/session-view/stageInfoOf';
 import { selectSessionById } from '../../store/slices/sessions/selectSessionById';
@@ -20,6 +22,17 @@ type LandParams = Params & {
 };
 
 const LANDING_KEY = 'landing';
+
+type ShowTabParams = {
+  readonly sessionId: SessionId;
+  readonly reason: SessionAttentionReason;
+};
+
+const showTabOf = ({ sessionId, reason }: ShowTabParams): void => {
+  if (reason === 'browser-ask') {
+    openAskedTab({ sessionId });
+  }
+};
 
 const latestLanding = createLatestOnly();
 
@@ -52,6 +65,7 @@ const landOf = async ({
   }
   if (isFreshOpen) {
     state.navigate({ to: attentionPlace({ state, sessionId, reason }) });
+    showTabOf({ sessionId, reason });
     return 'landed';
   }
   const info = stageInfoOf(state, session);
@@ -61,6 +75,7 @@ const landOf = async ({
     return 'handled';
   }
   state.navigate({ to: attentionPlace({ state, sessionId, reason }) });
+  showTabOf({ sessionId, reason });
   return 'landed';
 };
 

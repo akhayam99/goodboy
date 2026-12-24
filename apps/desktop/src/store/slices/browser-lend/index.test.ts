@@ -8,6 +8,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../storyHarness';
+import { READ_ONLY_FACTS } from '../../../__tests__/helpers/lendFixtures';
 import type { BrowserLendEvent, TabLend } from './types';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -36,6 +37,7 @@ const lendOf = ({
   origin: ORIGIN,
   lentAt: 1,
   lastRead: null,
+  ...READ_ONLY_FACTS,
 });
 
 const eventOf = (event: Partial<BrowserLendEvent>): BrowserLendEvent => ({
@@ -45,6 +47,7 @@ const eventOf = (event: Partial<BrowserLendEvent>): BrowserLendEvent => ({
   state: 'lent',
   endReason: null,
   lastRead: null,
+  ...READ_ONLY_FACTS,
   ...event,
 });
 

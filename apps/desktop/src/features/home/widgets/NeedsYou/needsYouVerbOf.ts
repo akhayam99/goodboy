@@ -8,5 +8,8 @@ export const needsYouVerbOf = ({ reason }: Params): string => {
   if (reason === 'open-question') {
     return 'Answer';
   }
+  if (reason === 'browser-ask') {
+    return 'Open the tab';
+  }
   return reason === 'plan-approval' ? 'Review plan' : 'Open the session';
 };
