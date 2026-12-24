@@ -17,13 +17,13 @@ const micNoticeOf = ({ mic }: MicParams): NoticeCard | null => {
   if (mic === 'blocked') {
     return {
       kind: 'notice',
-      id: 'blocked',
+      id: mic,
       line: 'macOS is blocking the microphone for Goodboy.',
       action: 'openSettings',
     };
   }
   if (mic === 'downloading') {
-    return { kind: 'notice', id: 'downloading', line: DOWNLOADING_LINE, action: null };
+    return { kind: 'notice', id: mic, line: DOWNLOADING_LINE, action: null };
   }
   return null;
 };
