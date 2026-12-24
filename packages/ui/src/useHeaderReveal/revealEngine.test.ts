@@ -16,6 +16,7 @@ const flushFrames = (): void => {
 };
 
 const resizeCallbacks: Array<ResizeObserverCallback> = [];
+const watchedBoxes = new Map<Element, ResizeObserverBoxOptions | undefined>();
 
 const fireResize = (): void => {
   resizeCallbacks.forEach((callback) => callback([], new FakeResizeObserver(callback)));
@@ -26,7 +27,9 @@ class FakeResizeObserver implements ResizeObserver {
     resizeCallbacks.push(callback);
   }
 
-  observe() {}
+  observe(target: Element, options?: ResizeObserverOptions) {
+    watchedBoxes.set(target, options?.box);
+  }
 
   unobserve() {}
 
@@ -117,6 +120,16 @@ const headerState = ({ region }: RegionParams): string | null =>
   region.getAttribute('data-reveal-header');
 
 describe('revealEngine', () => {
+  it('hears the pinned head grow by its padding alone, so the page below moves down', () => {
+    const { region, pinned } = pageOf();
+
+    expect(watchedBoxes.get(pinned)).toBe('border-box');
+
+    Object.defineProperty(pinned, 'offsetHeight', { value: 78, configurable: true });
+    fireResize();
+    expect(region.style.getPropertyValue('--reveal-inset')).toBe('78px');
+  });
+
   it('follows a header that grows or shrinks while no scroller is claimed', () => {
     const { region, header } = pageOf();
     expect(region.style.getPropertyValue('--reveal-pad')).toBe(`${HEADER_PX}px`);
