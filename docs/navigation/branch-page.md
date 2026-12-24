@@ -10,7 +10,9 @@ Write review, the Bitbucket pull request changes and the `file-diff` drawer, eac
 listing its files through `orderLikeTree` (`features/diff/lib/changeTree.ts`), so
 the order is the tree's everywhere. The Rust side runs git with
 `core.quotepath=false` and `parseUnifiedDiff` reads quoted headers, so a name with
-accents is its own file.
+accents is its own file. A quiet reload finds the changed files through the same
+header decoder (`diffHeaderPaths`, used by `patchSectionsOf`), so a name with a
+quote, a backslash or a tab shows its new text too (`changedPathsOf.test.ts`).
 
 | Tab          | Page                                                                      |
 | ------------ | ------------------------------------------------------------------------- |

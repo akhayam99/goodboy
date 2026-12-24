@@ -30,6 +30,7 @@ export {
 } from './repos';
 
 export { parseUnifiedDiff } from './diff';
+export { diffHeaderPaths } from './diffHeaderPaths';
 
 export { fetchPrDetail } from './details';
 

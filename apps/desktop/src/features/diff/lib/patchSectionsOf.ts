@@ -1,5 +1,6 @@
+import { diffHeaderPaths } from '@goodboy/core/github';
+
 const HEADER = 'diff --git ';
-const NEW_SIDE = ' b/';
 const SECTION_START = /^(?=diff --git )/m;
 
 type Params = {
@@ -12,9 +13,8 @@ type SectionParams = {
 
 const pathOfSection = ({ section }: SectionParams): string => {
   const lineEnd = section.indexOf('\n');
-  const header = section.slice(HEADER.length, lineEnd === -1 ? section.length : lineEnd);
-  const at = header.lastIndexOf(NEW_SIDE);
-  return at === -1 ? header : header.slice(at + NEW_SIDE.length);
+  const line = lineEnd === -1 ? section : section.slice(0, lineEnd);
+  return diffHeaderPaths({ line })?.newPath ?? line.slice(HEADER.length);
 };
 
 export const patchSectionsOf = ({ patch }: Params): ReadonlyMap<string, string> =>
