@@ -5,6 +5,7 @@ import { RecordSections } from '../../../../shared/components/StudioDetail/Recor
 import type { RecordSection } from '../../../../shared/components/StudioDetail/RecordSections/types';
 import type { RecordFrame } from '../../../../shared/components/StudioDetail/RecordActions/types';
 import { useMemo } from 'react';
+import { stateWord } from '../../../inbox/stateWord';
 import type { GithubIssue } from '@goodboy/types';
 import { githubIssueFields, recordByline, resolveFacts } from '../../../../shared/detail-fields';
 import { DescriptionSection } from '../../../../shared/components/DescriptionSection';
@@ -84,6 +85,7 @@ export const GithubIssueDetail = ({ issue, frame = null, editContext }: Props) =
           provider="github"
           identifier={`#${issue.number}`}
           title={issue.title}
+          stateWord={stateWord({ value: issue.state })}
           byline={recordByline({
             lead: issue.author == null ? null : `Opened by ${issue.author}`,
             verb: 'updated',

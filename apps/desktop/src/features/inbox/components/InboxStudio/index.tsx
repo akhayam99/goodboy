@@ -605,7 +605,7 @@ export const InboxStudio = ({
 
   const fullPage = (requestClose: () => void) =>
     fullRecord === null ? null : (
-      <TaskFullPage identifier={fullRecord.identifier} onBack={closeFull}>
+      <TaskFullPage onBack={closeFull}>
         <InboxDetail
           record={fullRecord}
           workspaceId={workspaceId}

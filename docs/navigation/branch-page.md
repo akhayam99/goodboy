@@ -96,18 +96,19 @@ names the repository when the session has several.
 
 ## Header
 
-1. **The title**, the one h1: the pull request's title, or the branch name. On a
-   pull request you can edit, a click or `E` on Conversation (scope `pullRequest`)
-   makes it an input in the same 32px row; `Enter` saves to the host, `Esc`
-   cancels, a failure is an inline notice with Retry.
-2. **The state chip** (20 high, word and icon, `BranchStateChip`).
+1. **The title**, the one h1, on one line: the branch name. With a file or a commit
+   open on Changes it is that file's path, cut in the middle, or the commit's subject
+   (`branchFocusOf`).
+2. **One quiet line.** With a pull request, its number, its state and `into` the base
+   (`pullRequestLineOf`); without one, `Not pushed`, `Pushed` or `Rebasing` and the
+   distance to the base; on a file or a commit, the lines added and removed.
 3. **One primary and `⋯`**, both 28px, `⋯` last. A blocked primary's reason (`1
-check still running.` on Merge) reads in the meta line and the tooltip.
+check still running.` on Merge) reads in its tooltip.
 
-The line under the title is the same on every tab: the number and the branch in
-mono, `into` the base, the author's picture and name with `opened it` and the age
-(`PullRequestHeaderLine`); without a pull request, `Not pushed`, `Pushed` or
-`Rebasing` and the distance to the base.
+The pull request's own title is the first line of Conversation
+(`PullRequestHeading`). On a pull request you can edit, a click or `E` (scope
+`pullRequest`) makes it an input; `Enter` saves to the host, `Esc` cancels, a failure
+is an inline notice with Retry.
 
 **There is no branch switcher in the header.** Choosing a branch in the Projects
 tree (`SessionLevel/WorktreeRow`) makes it the active mount and replaces the address
@@ -116,16 +117,10 @@ nothing of the old branch carries over. A new branch is the `+` on its folder ro
 (`project.newBranch`), opening the new branch form (`forkMount` lands on the new
 worktree); a folder project cannot fork.
 
-### A branch reads one state word
+### What a branch says about its remote
 
-The first that applies of `Rebase stopped` (`Rebasing on main` while the rewriter
-works), `Merged`, `Gone on origin`, `Local only`, `Diverged from origin`, `Behind
-main by N` and `On origin` (`branchPriorityOf`).
-
-- `Local only` and `Diverged from origin` read the branch's own remote copy
+- `Not pushed`, `Pushed` and `Diverged` read the branch's own remote copy
   (`branchPushStateOf`), never its base.
-- The header reads the same word, so a stopped rebase never reads `On origin` next
-  to Abort rebase.
 - A branch whose pull request merged reads `Merged` even with no git ancestry (a
   squash merge), everywhere (`isMountRequestMerged`).
 
@@ -248,7 +243,8 @@ Never more than five rows (`branchMenuRowsOf`):
 - the lifecycle: Edit title and description, Request review, Convert to draft,
   Close or Reopen, Open with the host logo (named Open on GitHub), Copy link;
 - branch actions: Change base branch… (before a pull request exists), Copy setup
-  files (while the branch has a folder on disk and is not merged), Copy patch,
+  files (while the branch has a folder on disk and is not merged), Copy branch
+  name, Copy patch,
   `Archive session` on a merged request;
 - `Cancel auto-merge` on a queued request with auto-merge; `Merge when green` on an
   open GitHub request with checks running, which asks for the method and hands the
@@ -281,7 +277,7 @@ Every "go to the branch" door lands through `branchLandingTabOf`
 `Conversation` when the active mount has a pull request, else `Changes`; then the
 door resolver drops a section the state lacks.
 
-- A Projects tree row, the Branch crumb, `⌥⌘1`, a mount's `Open PR`, the Board's
+- A Projects tree row, `⌥⌘1`, a mount's `Open PR`, the Board's
   pull request chip, an approved or changes-requested mark and `Create PR` land on
   `Conversation`.
 - A comment, a thread, a fix run, a note, ⌥⌘R and a draft comments chip name

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AgentTaskLabel } from '../../../auto/agentTaskLabelOf';
+import type { AgentTaskLabel } from '../auto/agentTaskLabelOf';
 import { agentPageTitleOf } from './agentPageTitleOf';
 
 const TASK: AgentTaskLabel = {

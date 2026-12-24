@@ -80,12 +80,6 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
   const isClosing = closingKind === kind;
 
   const requestClose = useCallback(() => setClosingKind(kindRef.current), []);
-  const [trailSlot, setTrailSlot] = useState<HTMLElement | null>(null);
-  const [trailClaims, setTrailClaims] = useState(0);
-  const claimTrail = useCallback(() => {
-    setTrailClaims((count) => count + 1);
-    return () => setTrailClaims((count) => count - 1);
-  }, []);
 
   useEffect(() => () => restoreStudioOpener({ opener, kind: kindRef.current }), [opener]);
 
@@ -108,16 +102,14 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
     () => ({
       setChrome,
       requestClose,
-      trailSlot,
-      claimTrail,
       setDrawer: isDrawerHost ? setDrawerSpec : null,
     }),
-    [requestClose, trailSlot, claimTrail, isDrawerHost],
+    [requestClose, isDrawerHost],
   );
   const title = chrome?.title ?? meta.title;
   const accessory = chrome?.accessory ?? null;
   const isBandClose = meta.close === 'back';
-  const isBandDrawn = isBandClose || trailClaims > 0 || accessory !== null;
+  const isBandDrawn = isBandClose || accessory !== null;
   const isUnderTrail = isBandDrawn || isOuterUnderTrail;
 
   const dock = useContext(ShellDockContext);
@@ -132,7 +124,6 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
       width={meta.tier}
       isClosable={isBandClose}
       accessory={accessory}
-      trailSlotRef={setTrailSlot}
       onClose={requestClose}
     />
   ) : null;

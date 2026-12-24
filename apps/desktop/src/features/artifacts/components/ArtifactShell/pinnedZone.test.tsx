@@ -2,7 +2,6 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { PageTrailContext } from '@goodboy/ui';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { PLAN_FIXTURE_SESSION } from '../../../../test/planFixtures';
 import { seedPlanDrawer } from '../../../../test/planDrawerFixtures';
@@ -14,7 +13,6 @@ import { heldDraftStore } from '../../../plans/planComments/heldDraftStore';
 import { ArtifactDocumentShell } from './ArtifactDocumentShell';
 
 const PINNED_PX = 96;
-const BACK_LABEL = 'Back to artifacts';
 
 let observers: FakeResizeObservers;
 
@@ -32,9 +30,7 @@ const renderPage = () => {
   const subject = { kind: 'plan', plan, artifact: stored } as const;
   return render(
     <ToastProvider>
-      <PageTrailContext.Provider value={<button type="button">{BACK_LABEL}</button>}>
-        <ArtifactDocumentShell sessionId={PLAN_FIXTURE_SESSION} subject={subject} agents={[]} />
-      </PageTrailContext.Provider>
+      <ArtifactDocumentShell sessionId={PLAN_FIXTURE_SESSION} subject={subject} agents={[]} />
     </ToastProvider>,
   );
 };
@@ -59,11 +55,10 @@ const pinnedZone = async (): Promise<HTMLElement> =>
   });
 
 describe('ArtifactDocumentShell pinned zone', () => {
-  it('pins the back row and the status bar together, with nothing left to step aside', async () => {
+  it('pins the head, with nothing left to step aside', async () => {
     renderPage();
 
     const zone = await pinnedZone();
-    expect(zone.contains(screen.getByRole('button', { name: BACK_LABEL }))).toBe(true);
     const region = closest({ node: zone, selector: '[data-slot="reveal-region"]' });
     expect(region.querySelector('[data-slot="reveal-header"]')?.childElementCount).toBe(0);
     const header = closest({

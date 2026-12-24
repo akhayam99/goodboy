@@ -20,8 +20,7 @@ of them runs. It never counts the agents under a Lead.
 A session with no run shows the **Start a run** field alone, on the same place.
 With runs, **Start a run** opens the field there (`runs.start` in
 `focus.returnRows`, written by `openStartRun` and cleared once the run starts).
-Going up from a Lead, an agent or a run lands on the Overview; the Runs crumb is
-gone, so a page is never two levels under it.
+Going up from a Lead, an agent or a run lands on the Overview.
 
 ## The rows
 

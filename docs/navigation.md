@@ -1,7 +1,7 @@
 # Navigation and information architecture
 
 > **Read this when** deciding what surface exists and where it lives: a rail,
-> a pane, the top bar, the crumbs. **Not for** spacing/scroll/overlay
+> a pane, the top bar, the back button. **Not for** spacing/scroll/overlay
 > mechanics (`docs/styling.md`) or design intent and tone (`DESIGN.md`).
 
 This page is the hub for [navigation/](navigation/). A heading keeps its name when
@@ -24,8 +24,8 @@ find the same text.
   inside a studio stacks; Close, Esc and Back leave the same way; every page lights
   exactly one control.
 - **A session** is a child of the Board. Its head holds the title row and the page
-  tabs (Overview, Runs, Artifacts, Context); a page below a tab shows
-  crumbs instead, and the first crumb, the session name, is the way back to the Overview. A branch is one Branch page with its own tabs.
+  tabs (Overview, Runs, Artifacts, Context); a page below a tab starts
+  with one back button instead, whose word is the page it goes to. A branch is one Branch page with its own tabs.
   The right drawer holds reference and tools beside the page.
 - **Addresses.** Every view has an address in one history per window and
   workspace. Every move goes through one door, aliases resolve in
@@ -53,13 +53,13 @@ find the same text.
 
 ### Session
 
-| Page                                            | Open it when you change                                                                 |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [session-rail.md](navigation/session-rail.md)   | the page tabs, the head and title row, crumbs, Esc, switching sessions, the Board model |
-| [projects-card.md](navigation/projects-card.md) | the Projects, Folder and Linked cards, a branch row, Rebase all                         |
-| [lens-surfaces.md](navigation/lens-surfaces.md) | the Overview, Activity, Runs, Questions, Artifacts, an issue, an agent, files           |
-| [session-tools.md](navigation/session-tools.md) | the right rail, a tool's state and signal, the Run menu                                 |
-| [terminal.md](navigation/terminal.md)           | the terminal in the dock and the Terminal page                                          |
+| Page                                            | Open it when you change                                                                          |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [session-rail.md](navigation/session-rail.md)   | the page tabs, the head and title row, the back button, Esc, switching sessions, the Board model |
+| [projects-card.md](navigation/projects-card.md) | the Projects, Folder and Linked cards, a branch row, Rebase all                                  |
+| [lens-surfaces.md](navigation/lens-surfaces.md) | the Overview, Activity, Runs, Questions, Artifacts, an issue, an agent, files                    |
+| [session-tools.md](navigation/session-tools.md) | the right rail, a tool's state and signal, the Run menu                                          |
+| [terminal.md](navigation/terminal.md)           | the terminal in the dock and the Terminal page                                                   |
 
 ### Drawer and dock
 
@@ -75,7 +75,6 @@ find the same text.
 | --------------------------------------------------- | -------------------------------------------------------------------------- |
 | [home-and-drawer.md](navigation/home-and-drawer.md) | Home, the New workspace form, creating a session, the New session draft    |
 | [studios.md](navigation/studios.md)                 | a studio's frame, the Esc stack, Notifications, Tasks, page rails, records |
-| [trails.md](navigation/trails.md)                   | a studio trail, its compaction, a segment menu                             |
 | [settings.md](navigation/settings.md)               | Settings, its pages and rows, Restore defaults, Storage, security findings |
 
 ### The Branch page

@@ -4,7 +4,6 @@
   "apps/desktop/src/app/components/AppTopBar/NowChip/NeedsYouSessionRow.tsx": 1,
   "apps/desktop/src/features/artifacts/components/ArtifactShell/ArtifactPlanRuns.tsx": 1,
   "apps/desktop/src/features/artifacts/components/ArtifactShell/ArtifactShellDetails.tsx": 1,
-  "apps/desktop/src/features/artifacts/components/ArtifactShell/ArtifactShellMeta.tsx": 1,
   "apps/desktop/src/features/artifacts/components/ArtifactStudio/ArtifactBuiltFrom/index.tsx": 1,
   "apps/desktop/src/features/attachments/components/AttachmentChip/index.tsx": 2,
   "apps/desktop/src/features/branch/components/PullRequestTab/PullRequestTitle.tsx": 1,
@@ -184,10 +183,5 @@
   "packages/ui/src/components/SelectionCheckbox.tsx": 1,
   "packages/ui/src/components/StarToggle/index.tsx": 1,
   "packages/ui/src/components/StatCard.tsx": 1,
-  "packages/ui/src/components/Switch.tsx": 1,
-  "packages/ui/src/components/Trail/CrumbMenuActions.tsx": 1,
-  "packages/ui/src/components/Trail/CrumbMenuRow.tsx": 1,
-  "packages/ui/src/components/Trail/CrumbMenuTrigger.tsx": 3,
-  "packages/ui/src/components/Trail/TrailCrumb.tsx": 1,
-  "packages/ui/src/components/Trail/TrailFold.tsx": 2
+  "packages/ui/src/components/Switch.tsx": 1
 }

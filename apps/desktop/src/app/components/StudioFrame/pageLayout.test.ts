@@ -253,7 +253,7 @@ describe('one page layout', () => {
 
     expect(PANE_RHYTHM.headerInset).toBe('pt-2');
     expect(header).toContain('PANE_RHYTHM.headerInset');
-    expect(header).toContain('<PaneTitleRow');
+    expect(header).toContain('<PageTitle');
     expect(shell).toContain('<PageHeader');
     expect(shell).not.toMatch(/'pt-\d+'/);
   });

@@ -99,7 +99,6 @@ describe('the task move scenes', () => {
         (back) => back.closest('[data-session-head]') !== null,
       ),
     ).toEqual([true]);
-    expect(document.querySelector('[data-slot="trail"]')).toBeNull();
   });
 
   it.each(Object.keys(U24_TASK_MOVE_SCENES))(

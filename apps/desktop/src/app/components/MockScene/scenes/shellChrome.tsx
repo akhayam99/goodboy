@@ -103,6 +103,7 @@ type ShellFrameProps = {
   readonly main: ReactNode;
   readonly hasOwnTrail?: boolean;
   readonly hasOwnFrame?: boolean;
+  readonly paneWidth?: number;
 };
 
 export const ShellFrame = ({
@@ -110,6 +111,7 @@ export const ShellFrame = ({
   main,
   hasOwnTrail = false,
   hasOwnFrame = false,
+  paneWidth,
 }: ShellFrameProps) => {
   const toolbar = useSceneToolbar();
   const shellRight = useShellRight({});
@@ -147,13 +149,19 @@ export const ShellFrame = ({
                 {hasOwnTrail ? (
                   main
                 ) : (
-                  <SessionHeadFrame head={<SessionHead session={session} />}>
-                    <UnderTrailContext.Provider value>
-                      <SessionHeadContext.Provider value={null}>
-                        <div className="min-h-0 flex-1">{main}</div>
-                      </SessionHeadContext.Provider>
-                    </UnderTrailContext.Provider>
-                  </SessionHeadFrame>
+                  <div
+                    data-scene-pane=""
+                    className="h-full w-full min-w-0 max-w-full"
+                    style={{ width: paneWidth }}
+                  >
+                    <SessionHeadFrame head={<SessionHead session={session} />}>
+                      <UnderTrailContext.Provider value>
+                        <SessionHeadContext.Provider value={null}>
+                          <div className="min-h-0 flex-1">{main}</div>
+                        </SessionHeadContext.Provider>
+                      </UnderTrailContext.Provider>
+                    </SessionHeadFrame>
+                  </div>
                 )}
               </SessionFrame>
             )

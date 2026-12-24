@@ -133,12 +133,15 @@ back button, which names the Lead or the agent that started it on a cold open, t
 title on one line and the `⋯` menu. One quiet line of text sits under it
 (`AgentPageHead`, `SessionHeadMeta`): the state dot and word (`AgentHeadState`), the
 clock while a turn runs, the model on its provider and the branch, or the session when
-the agent has no branch. The model and the provider come from `agentRoutingOf`, and the
-model reads as the picker names it (`modelLabel`). An item an agent does not carry
+the agent has no branch. The model and the provider come from `agentRoutingOf`, or before
+the first turn is recorded from `nextTurnRoutingOf`, the function the message box uses
+(`useHeadRouting`), and the model reads as the picker names it (`modelLabel`). An item an agent does not carry
 leaves no separator. Which fact goes first in a narrow pane is in
 [chat.md](chat.md#the-page). Top to bottom:
 
-1. `AutoChildBrief`: a **Task** of two lines that opens with **More**, "Done
+1. `AutoChildBrief`, only for what the head does not say. A task that is the title or its
+   start is not drawn (`isTaskInTitleOf`), nor a model line that names the model of the
+   head, and with nothing left there is no block. Else a **Task** of two lines that opens with **More**, "Done
    when" inside the open text, one line **N files given** that opens the list,
    the model and provider (no dollar amount: a child holds no money) and a note
    when the app changed the model ([Why an agent exists](#why-an-agent-exists)).
@@ -165,7 +168,7 @@ delegation's `settledAt`, so a later plain turn reads below an older Failed.
 ## Why an agent exists
 
 `AutoChildBrief` (`apps/desktop/src/features/auto/child/AutoChildBrief/index.tsx`,
-inserted by `useAutoChildChat`) tops the transcript with four lines, all from the
+inserted by `useAutoChildChat`) tops the transcript with up to four lines, all from the
 stored delegation through `delegationCardOf`: the task (`task`, and Done when
 from `doneWhen`), the model line with its step word, what it was given, and
 **Candidates it weighed**, a fold closed by default and the one place for

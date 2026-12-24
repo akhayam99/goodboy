@@ -82,12 +82,16 @@ Until the runs are read the state is a skeleton (`LeadHeadState`).
   (`LeadBudgetRaiseForm`) and the **Change limit** form (`LeadLimitForm`). A share
   above a quarter on a request above 0.50 USD reads in the warning tone.
 - Near and at the limit one row above the text says it, with one **Raise**
-  (`LeadBudgetNotice`): [limits.md](limits.md#a-low-budget).
+  (`LeadBudgetNotice`): [limits.md](limits.md#a-low-budget). The next row holds
+  **Open plan**, **See notes** and **Stop run** (`DockLiveLine`) and never wraps, so the
+  box holds two such rows at most, at any width.
 - The menu holds **Reply length** first (`LeadReplyLength`, `useLeadReplyLength`,
   one write of `setAgentVerbosity` for this Lead that keeps the latest pick and,
   on a failure, keeps the old length and says why), then **Rename** and **Mark
   finished** while Auto rests and its turn is not running. Steps open from a
-  turn's summary line.
+  turn's summary line. The **Agents** view has no message box, so there the menu also
+  holds **Stop run** while the run is live (`leadStopEntryOf`, the stop of the box), and a
+  stop that fails says why above the graph.
 - The level chip (`LevelSetting`) sits in the composer toolbar; ⌘⇧P opens it
   ([permissions.md](permissions.md#the-level-chip)).
 - The tree of what Auto spawned is on the Lead page

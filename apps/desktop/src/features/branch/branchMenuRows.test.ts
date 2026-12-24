@@ -35,6 +35,28 @@ describe('branchMenuRowsOf', () => {
     ]);
   });
 
+  it('copies the branch name while the menu has room, before the rows with another home', () => {
+    const rows = branchMenuRowsOf({
+      ids: [
+        'diff.rebase',
+        'pullRequest.close',
+        'pullRequest.openOnGithub',
+        'pullRequest.requestReview',
+        'pullRequest.copyLink',
+        'diff.copyBranch',
+        'diff.copyPatch',
+      ],
+    });
+
+    expect([...rows]).toEqual([
+      'diff.rebase',
+      'pullRequest.close',
+      'pullRequest.openOnGithub',
+      'diff.copyBranch',
+      'pullRequest.requestReview',
+    ]);
+  });
+
   it('keeps Archive session on a merged branch', () => {
     const rows = branchMenuRowsOf({
       ids: [

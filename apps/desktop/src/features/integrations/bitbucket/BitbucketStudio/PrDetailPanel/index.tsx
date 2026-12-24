@@ -1,4 +1,5 @@
 import { RecordDetailEmptyState } from '../../../../../shared/components/StudioDetail';
+import { describeBitbucketPrState } from '../../bitbucketPrPresentation';
 import { RecordHeader } from '../../../../../shared/components/StudioDetail/RecordHeader';
 import { RecordProperties } from '../../../../../shared/components/StudioDetail/RecordProperties';
 import { RecordSections } from '../../../../../shared/components/StudioDetail/RecordSections';
@@ -210,6 +211,7 @@ export const PrDetailPanel = ({
           provider="bitbucket"
           identifier={identifier}
           title={pullRequest.title}
+          stateWord={describeBitbucketPrState({ state: pullRequest.state }).label}
           state={<BitbucketStateChip state={pullRequest.state} />}
           facts={
             <RecordProperties

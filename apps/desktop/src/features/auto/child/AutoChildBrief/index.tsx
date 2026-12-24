@@ -6,12 +6,16 @@ import type { AgentRouting } from '../../../../store/slices/turn/agentRouting/ag
 import { NAMES } from '../../../../shared/utils/names';
 import { modelLineOf } from '../../../providers/modelLine/modelLineOf';
 import { attributionOf } from '../../../chat/utils/attributionOf';
+import { modelLabel } from '../../../chat/utils/chat-constants';
+import { providerIdOf } from '../../../../shared/utils/providerIdOf';
 import type { DelegationCardModel } from '../../chat/delegationCardOf';
 import type { GivenSnapshotItem } from '../../chat/launchSnapshotOf';
 import { AutoChildGiven } from '../AutoChildGiven';
+import { isTaskInTitleOf } from '../isTaskInTitleOf';
 import { RoutingWhy } from '../RoutingWhy';
 
 type Props = {
+  readonly headTitle: string;
   readonly card: DelegationCardModel;
   readonly routing: AgentRouting;
   readonly images: ReadonlyArray<MessageAttachment>;
@@ -22,7 +26,7 @@ const THE_LEAD = `the ${NAMES.lead}`;
 const FOLD_AFTER_CHARS = 160;
 const IMAGES_SHOWN = 4;
 
-export const AutoChildBrief = ({ card, routing, images, given }: Props) => {
+export const AutoChildBrief = ({ headTitle, card, routing, images, given }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const shownImages = given === null ? images : [];
   const attribution = attributionOf({
@@ -43,13 +47,32 @@ export const AutoChildBrief = ({ card, routing, images, given }: Props) => {
     shownLine?.name === card.modelLine?.name &&
     shownLine?.rawId === card.modelLine?.rawId;
   const shownWhy = isStoredPickShown ? card.routingWhy : null;
-  const task = card.task;
+  const task =
+    card.task === null || isTaskInTitleOf({ task: card.task, title: headTitle }) ? null : card.task;
+  const headModel =
+    routing.model === null
+      ? null
+      : modelLabel(routing.model, providerIdOf({ value: routing.provider }));
+  const isModelInHead = attribution === null || attribution.label === headModel;
+  const hasModelLine = !isModelInHead || card.stepWord !== null;
   const isFoldable =
-    (task !== null && (task.length > FOLD_AFTER_CHARS || task.includes('\n'))) ||
-    card.doneWhen !== null;
+    task !== null &&
+    (task.length > FOLD_AFTER_CHARS || task.includes('\n') || card.doneWhen !== null);
+  const isTaskShown = task !== null || card.doneWhen !== null;
+  const hasCandidates = shownWhy !== null && shownWhy.candidates.length > 0;
+  const isAllInHead =
+    !isTaskShown &&
+    given === null &&
+    !hasModelLine &&
+    card.decisionLine === null &&
+    shownImages.length === 0 &&
+    !hasCandidates;
+  if (isAllInHead) {
+    return null;
+  }
   return (
     <section aria-label="The task" className="flex min-w-0 flex-col gap-1 text-ui">
-      <span className="text-meta text-faint-foreground">Task</span>
+      {isTaskShown ? <span className="text-meta text-faint-foreground">Task</span> : null}
       {task === null ? null : (
         <p
           data-auto-child-task=""
@@ -62,7 +85,7 @@ export const AutoChildBrief = ({ card, routing, images, given }: Props) => {
         </p>
       )}
       {card.doneWhen === null ? null : (
-        <Reveal open={isOpen}>
+        <Reveal open={isOpen || task === null}>
           <p data-auto-child-done-when="" className="text-muted-foreground">
             <span className="text-faint-foreground">Done when: </span>
             {card.doneWhen}
@@ -85,18 +108,22 @@ export const AutoChildBrief = ({ card, routing, images, given }: Props) => {
           {given === null ? null : <AutoChildGiven items={given} />}
         </div>
       ) : null}
-      <p className="flex min-w-0 items-center gap-1 text-muted-foreground">
-        {attribution === null ? null : (
-          <AttributionLine
-            provider={attribution.provider}
-            label={attribution.label}
-            hover={attribution.hover}
-          />
-        )}
-        {card.stepWord === null ? null : (
-          <span data-auto-child-step="">{`· ${card.stepWord}`}</span>
-        )}
-      </p>
+      {hasModelLine ? (
+        <p className="flex min-w-0 items-center gap-1 text-muted-foreground">
+          {attribution === null || isModelInHead ? null : (
+            <AttributionLine
+              provider={attribution.provider}
+              label={attribution.label}
+              hover={attribution.hover}
+            />
+          )}
+          {card.stepWord === null ? null : (
+            <span data-auto-child-step="">
+              {isModelInHead ? card.stepWord : `· ${card.stepWord}`}
+            </span>
+          )}
+        </p>
+      ) : null}
       {card.decisionLine === null ? null : (
         <p data-auto-child-decision="" className="text-meta text-muted-foreground">
           {card.decisionLine}

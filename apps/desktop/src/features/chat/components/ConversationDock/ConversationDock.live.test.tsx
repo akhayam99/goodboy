@@ -78,6 +78,21 @@ describe('DockLiveLine', () => {
     expect(actions?.contains(stopButton)).toBe(false);
   });
 
+  it('never gives Stop or the plan chips a row of their own', () => {
+    const extras = [
+      { label: 'Open plan', run: vi.fn() },
+      { label: 'See notes', run: vi.fn() },
+    ];
+    for (const sentence of ['', 'Waiting for Tester']) {
+      const { container } = renderLine({ stop: stopOf({ sentence, extras }) });
+      const row = screen.getByRole('button', { name: 'Stop' }).parentElement;
+      const actions = container.querySelector('[data-dock-actions]');
+
+      expect(actions?.parentElement).toBe(row);
+      cleanup();
+    }
+  });
+
   it('keeps only the actions when the chat owns the status', () => {
     const stop = stopOf({ sentence: '', extras: [{ label: 'See notes', run: vi.fn() }] });
     const startedAt = brandId<IsoDateTime>({ value: '2026-10-13T12:00:00.000Z' });

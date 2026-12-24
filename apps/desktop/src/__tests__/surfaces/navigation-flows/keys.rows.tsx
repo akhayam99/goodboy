@@ -1109,7 +1109,7 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
   }),
   keyRow({
     id: 'nav.up',
-    note: 'from Impact, Spend and a provider goes up to Spend, as the trail shows',
+    note: 'from Impact, Spend and a provider goes back to Spend, as the back button says',
     open: async () => {
       useAppStore.getState().navigate({
         studio: { kind: 'impact', scope: { kind: 'provider', provider: 'anthropic' } },
@@ -1128,7 +1128,7 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
   }),
   keyRow({
     id: 'nav.up',
-    note: 'at the root of a page with no trail closes the page',
+    note: 'at the root of a page with no back button closes the page',
     open: async () => {
       useAppStore.getState().navigate({ studio: { kind: 'impact', scope: { kind: 'spend' } } });
       await settle();

@@ -118,8 +118,9 @@ export const RunPageScene = ({
   return (
     <ShellFrame
       session={AUTO_SESSION}
+      {...(paneWidth !== undefined && { paneWidth })}
       main={
-        <div className="relative h-full w-full" style={{ width: paneWidth }}>
+        <div className="relative h-full w-full">
           <SessionWorkspace session={AUTO_SESSION} />
         </div>
       }

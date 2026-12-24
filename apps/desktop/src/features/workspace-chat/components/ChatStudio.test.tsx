@@ -364,7 +364,7 @@ describe('the Chat page new chat chord', () => {
   });
 });
 
-describe('archived chats in the studio band', () => {
+describe('archived chats in the studio', () => {
   const ARCHIVED_SEEDS: ReadonlyArray<ChatSeed> = [
     ...SEEDS,
     { key: 'invoice', title: 'Northwind invoice export', ageMs: 4 * MINUTE, isArchived: true },
@@ -380,15 +380,14 @@ describe('archived chats in the studio band', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Archived 1/ }));
   };
 
-  it('names the archived list in the band and its Chat crumb returns to the list', async () => {
+  it('names the archived list in its head and its back button returns to the list', async () => {
     await openArchived();
 
-    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
-    expect(within(trail).getByText('Archived')).toBeDefined();
-    fireEvent.click(within(trail).getByRole('button', { name: 'Chat' }));
+    expect(screen.getByRole('heading', { name: 'Archived' })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Chat' }));
 
     expect(screen.getByRole('searchbox', { name: 'Search chats' })).toBeDefined();
-    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+    expect(document.querySelector('[data-slot="back"]')).toBeNull();
   });
 
   const openArchivedTrio = async (): Promise<void> => {

@@ -85,7 +85,7 @@ the cursor and the mark.
 The package ships the pane primitives `PANE_RHYTHM`, `PageColumn`, `ScrollFade`
 and `Divider`, and the pane frame built from them. `PaneShell` lives at
 `packages/ui/src/components/PaneShell/` and is the one wrapper every main pane uses. It is a scroll region whose
-header and body share one `PageColumn` with the session trail band above it. It has one `h1` per surface.
+header and body share one `PageColumn`. It has one `h1` per surface.
 `meta` holds counts and totals in `tabular-nums` on one muted line 4px under the
 title row, never a control. The title row is fixed (`h-8`, centred, no wrap): a long
 title truncates and the actions never drop under it. Its right end always reads
@@ -108,25 +108,22 @@ edge is the column's content edge on every page; a page names its kind
 (`packages/ui/src/frameGeometry.ts`) is the table and the journey test reads it. Every
 page has one of four frame types in `PAGE_FRAME` (column 1008, reader 768, stage, split
 `[rail 288][detail]`), see [the frame map](../../../docs/styling.md#the-frame-map); in a split page the
-band is the first child of the detail, never over the rail. Inside
-a session the band is the `TrailBar`, and in a studio `StudioFrame` draws it inside a
-`PageColumn` of the studio's tier and hands its body `UnderTrailContext`, so the header
-adds no top padding; outside both, a bare page keeps 12px above.
+band is the first child of the detail, never over the rail. In
+a studio `StudioFrame` draws the band inside a `PageColumn` of the studio's tier and
+hands its body `UnderTrailContext`, so the header adds no top padding; outside both, a bare page keeps 12px above.
 
 **One title per page, no studio title band.** The studio band never draws a
-title, a crumb of its own, an icon or a subtitle: the page `h1` is the one
+title, an icon or a subtitle: the page `h1` is the one
 title. `STUDIO_META[kind].close` says whether the studio has a Close. A place
 page (`none`: Workflows, Tasks, Impact, Notifications, Chat, Terminal, Browser,
 Connections, Monitoring) has no band and no Close; the top bar Back and Escape
 leave it. A page opened over the window (`back`: Settings, Guide, Add
-workspace, What's new) keeps a 40px band that holds only Close. A band also appears when the body hands it a trail (`StudioTrail`, the
-workflow editor and the Settings crumbs) or a header accessory, and only then is
+workspace, What's new) keeps a 40px band that holds only Close. A band also appears when the body hands it a header accessory, and only then is
 the body `UnderTrailContext`. The bandless pages, the Board and Settings included,
 sit on the 8px header inset in `frameGeometryOf`, like a session page. Optional `tabs` sit on
 their own row under the meta line, at the column's left. A glyph never indents the
-title: `PaneShell` has no `icon`, `glyph` or `tone`, the concept lives in the crumb. The
-crumb names the structure and the `h1` the object, and a report's document title is an
-`h2`.
+title: `PaneShell` has no `icon`, `glyph` or `tone`. The `h1` names the object, and a
+report's document title is an `h2`.
 A page has no description line under its title. The "?" of the guide slot
 beside the title opens the Guide chapter of the place, and there is no divider
 under the header: the text that teaches goes in the empty state, and the `ScrollFade` edge marks the seam. A session tab
@@ -177,8 +174,7 @@ the only `h1` on the surface.
 **One centred column.** Every column and measure page is centred in the pane
 by `PageColumn` (`mx-auto`) and nowhere else: Overview, Runs, Agents,
 Artifacts, plans, reports, Chat, Workflows, settings pages, agent and pull
-request detail. Header, trail band (crumbs and the Ask button, whose right
-edge is the column's), body and footer share its edges. Prose keeps the 720px
+request detail. Header, body and footer share its edges. Prose keeps the 720px
 measure aligned left inside it, except an artifact page, which fills the column
 (the plan drawer keeps the measure). Four tiers: **measure** (`--measure`, 720px,
 `PageColumn width="measure"` or `PANE_RHYTHM.prose`) for prose, **reading**
@@ -255,36 +251,19 @@ terminal, a Tasks list, the Board) passes `width="full"` to `PaneShell`, and to
 the `PageColumn` of its tabs. It keeps the 24px gutter (16px under 720px) and
 drops the 960px cap, so the header and the body share one left edge on any
 pane, from the pane's own edge. The Branch page is not one of them: every tab
-sits on the 960px column, the trail and the Ask button included, so nothing
+sits on the 960px column, the head included, so nothing
 moves from one tab to the next. Its Comments tab is one full-width list at
 every width; a comment opens in a side tier `DrawerFrame` with its actions at
 the end of the content through `FormActions`.
 
-**Trail separator.** Each segment except the last ends with one 24px chevron
-slot in `faint-foreground`: a button that opens the segment's menu, or a static
-separator when there is none. Segments sit 4px apart, the name and the chevron
-of a menu segment share one `hover` chip, and the chevron turns 90 degrees
-while the menu is open. Colour changes take `--duration-quick` on `--ease-enter`; nothing else
-moves.
-
-**Above the title.** A studio page below a door names its place with a `Trail`
-handed to its header through `PageTrailContext`. `PageHeader` draws it first, a
-24px line (`data-slot="page-trail"`) above the
-title row in the header's 8px gap, on the title's left edge, with no band,
-border or background. `PaneShell` clears the context for its body, so only the
-page's own header draws it. The last trail crumb names the kind and carries
-`aria-current="page"`; a link crumb may carry a `tooltip` and a `shortcut`. A
-session page has no trail: its head starts with one back button
+**A page below a tab.** Its head is `PageHead`
+(`packages/ui/src/components/PageHead.tsx`), in a session and in a studio alike:
+one `BackButton`, then the title on one line, cut with the full text on hover, then
+one quiet line of plain text, and the actions at the right end. Nothing else sits left of the title.
+A page inside a studio passes `back` to `PaneShell`, which draws the head and keeps
+it pinned; a session page gets it from `SessionPageHead`
 ([session-rail.md](../../../docs/navigation/session-rail.md#the-back-button)).
-
-**Crumb menus.** Every trail segment with siblings opens one `CrumbMenu`: a
-`floating` popover, radius 8, `border-soft`, 4px padding, a 26px heading
-(`Steps · Ship a fix`, count on the right), rows of 30px with five fixed slots
-(20px lead, 12px label with an 11px faint second part, fixed-width tabular
-meta, a state word with its dot or glyph, a 14px check on the current row on
-`overlay-selected`), and an action band on `fill` under the list with at most
-two 28px rows. Widths are 300, 380 and 460. It opens in 120ms (opacity and a
-4px drop) and closes without motion. A segment whose menu would hold fewer than two entries (rows plus actions) draws as a plain crumb with no chevron, so there is never a menu of one (`crumbMenuWithChoice`).
+`PageTitle` hands the `h1` to the head that is drawn, so a page names itself once.
 
 ## Action zones
 
@@ -414,7 +393,7 @@ horizontal `Ellipsis` in a `row-actions` cell (docs/styling.md): empty at rest o
 exception: it stays visible. Every control of a list, row actions and group
 header refresh alike, sits in a 28px slot on the same right edge.
 
-**A header row has one control height.** Title row, trail band and page header
+**A header row has one control height.** Title row and page header
 rows that hold several controls draw them all at 28px: `SegmentedTabs` `xs`,
 `Button` `sm`, and an icon-only menu trigger as a 28px centred square
 (`MenuTriggerButton size="control"`, which `OverflowMenu size="control"` and the

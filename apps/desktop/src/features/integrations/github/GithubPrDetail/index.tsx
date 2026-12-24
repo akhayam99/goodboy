@@ -1,4 +1,5 @@
 import { PaneShell } from '@goodboy/ui';
+import { PULL_REQUEST_PRESENTATION } from '../../../../shared/utils/pullRequestPresentation';
 import { RecordHeader } from '../../../../shared/components/StudioDetail/RecordHeader';
 import { RecordProperties } from '../../../../shared/components/StudioDetail/RecordProperties';
 import { RecordSections } from '../../../../shared/components/StudioDetail/RecordSections';
@@ -128,6 +129,7 @@ export const GithubPrDetail = ({
           provider="github"
           identifier={`#${pr.number}`}
           title={pr.title}
+          stateWord={PULL_REQUEST_PRESENTATION[pr.state].label}
           state={<PullRequestChip state={pr.state} variant="badge" />}
           byline={recordByline({ lead: ROLE_LEAD[role], verb: 'updated', iso: pr.updatedAt })}
           facts={<RecordProperties facts={facts} />}

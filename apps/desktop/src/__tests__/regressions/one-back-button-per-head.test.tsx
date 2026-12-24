@@ -14,9 +14,9 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { ArrowLeft, ChevronLeft } from '@goodboy/ui/icons';
 import { findGlyphs } from '@goodboy/ui/icons/testing/findGlyphs';
-import { Trail } from '@goodboy/ui';
 import { ToastProvider } from '../../shared/components/Toast';
 import { MOCK_SCENES } from '../../app/components/MockScene/registry';
+import { pageHeadFaults } from '../../test/pageHeadFaults';
 import { clearSceneInvoke, sceneInvoke } from '../../test/sceneInvoke';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -26,15 +26,25 @@ import {
 } from '../../store/storyHarness';
 
 const SRC = join(__dirname, '..', '..');
-const TRAIL = '[data-slot="trail"]';
+const UI_SRC = join(SRC, '..', '..', '..', 'packages', 'ui', 'src');
 const BACK_GLYPHS = [ChevronLeft, ArrowLeft];
-const BACK_CHARACTERS = /[‹←]/;
 const SESSION_SCENE = 'shell';
 const SESSION_TABS = '[data-session-head]';
 const TAB_HEAD = '[data-session-head][data-head-nav="tabs"]';
-const PAGE_HEAD = '[data-session-head][data-head-nav="page"]';
+const PAGE_HEAD = '[data-slot="page-head"]';
 const BACK = '[data-slot="back"]';
-const PAGE_SCENES = [
+const TITLED_SCENES = [
+  'brand-codex',
+  'branch-pr-github',
+  'c12-issue-full',
+  'impact',
+  'meeting-notes',
+  'meetings-list',
+  'u26-nogit-changes-list-light',
+  'u36-p19b-disconnected',
+  'u37-artifact-report-scrolled-light',
+  'u50-activity-dark',
+  'your-list',
   'session-head-branch',
   'run-page-plan',
   'run-page-agent',
@@ -69,10 +79,6 @@ afterEach(() => {
   clearSceneInvoke();
   window.history.replaceState(null, '', '/');
 });
-
-const hasBackGlyph = (trail: Element): boolean =>
-  findGlyphs({ root: trail, icons: BACK_GLYPHS }).length > 0 ||
-  BACK_CHARACTERS.test(trail.textContent ?? '');
 
 const sourcesOf = (dir: string): ReadonlyArray<string> =>
   readdirSync(dir).flatMap((name) => {
@@ -110,7 +116,7 @@ const paneShellActionsOf = ({ source }: ActionsParams): ReadonlyArray<string> =>
 };
 
 describe('one back button per head', () => {
-  it('draws no back glyph in a trail or on the session tabs, and names every back glyph Back', async () => {
+  it('draws no back glyph on the session tabs, and names every back glyph Back', async () => {
     const Scene = MOCK_SCENES[SESSION_SCENE];
     if (Scene === undefined) {
       throw new Error(`no scene ${SESSION_SCENE}`);
@@ -124,7 +130,6 @@ describe('one back button per head', () => {
     await waitFor(() => expect(document.querySelector(SESSION_TABS)).not.toBeNull(), {
       timeout: 4_000,
     });
-    expect(Array.from(document.querySelectorAll(TRAIL)).filter(hasBackGlyph)).toEqual([]);
     expect(document.querySelector(`${TAB_HEAD} ${BACK}`)).toBeNull();
     const glyphs = findGlyphs({ root: document, icons: BACK_GLYPHS });
     expect(glyphs.some((glyph) => glyph.closest(TAB_HEAD) !== null)).toBe(false);
@@ -140,64 +145,64 @@ describe('one back button per head', () => {
     }
   });
 
-  it.each(PAGE_SCENES)(
-    'draws one back button on %s, first in the head, with no other button left of the title',
-    async (name) => {
-      window.history.replaceState(null, '', `/?scene=${name}`);
-      const Scene = MOCK_SCENES[name];
-      if (Scene === undefined) {
-        throw new Error(`no scene ${name}`);
-      }
-      render(
-        <ToastProvider>
-          <Scene />
-        </ToastProvider>,
-      );
+  it.each(TITLED_SCENES)('draws one back button and one title of one line on %s', async (name) => {
+    window.history.replaceState(null, '', `/?scene=${name}`);
+    const Scene = MOCK_SCENES[name];
+    if (Scene === undefined) {
+      throw new Error(`no scene ${name}`);
+    }
+    render(
+      <ToastProvider>
+        <Scene />
+      </ToastProvider>,
+    );
 
-      await waitFor(() => expect(document.querySelector(PAGE_HEAD)).not.toBeNull(), {
-        timeout: 4_000,
-      });
-      const heads = document.querySelectorAll(SESSION_TABS);
-      expect(heads).toHaveLength(1);
-      const head = heads[0];
-      const backs = head?.querySelectorAll(BACK);
-      expect(backs).toHaveLength(1);
-      expect(findGlyphs({ root: head, icons: BACK_GLYPHS })).toHaveLength(1);
-      const buttons = [...(head?.querySelectorAll('button') ?? [])];
-      expect(buttons[0]).toBe(backs?.[0]);
-      const title = head?.querySelector('h1') ?? null;
-      const beforeTitle = buttons.filter(
-        (button) =>
-          title !== null &&
-          !title.contains(button) &&
-          (button.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
-      );
-      expect(beforeTitle).toHaveLength(title === null ? 0 : 1);
-      expect(head?.querySelector('[data-testid="overview-title"]')).toBeNull();
-    },
-  );
-
-  it('draws the back button of a page in the session head alone', () => {
-    const users = sourcesOf(SRC)
-      .filter((path) => /<BackButton\b/.test(readFileSync(path, 'utf8')))
-      .map((path) => path.slice(SRC.length + 1));
-
-    expect(users).toEqual(['app/components/SessionHead/SessionPageHead/index.tsx']);
+    await waitFor(() => expect(document.querySelector(`${PAGE_HEAD} h1`)).not.toBeNull(), {
+      timeout: 4_000,
+    });
+    expect(document.querySelector(`${PAGE_HEAD} ${BACK}`)).not.toBeNull();
+    expect(pageHeadFaults({ root: document })).toEqual([]);
   });
 
-  it('fails on a fixture trail that carries a chevron-left before its segments', () => {
-    const { container } = render(
-      <div>
-        <ChevronLeft aria-hidden />
-        <Trail segments={[{ id: 'runs', label: 'Runs', icon: ChevronLeft }]} />
-      </div>,
+  it('leaves the back button of a page to the one shared head', () => {
+    const users = [...sourcesOf(SRC), ...sourcesOf(UI_SRC)].filter((path) =>
+      /<BackButton\b/.test(readFileSync(path, 'utf8')),
     );
-    const trail = container.querySelector(TRAIL);
 
-    if (trail === null) {
-      throw new Error('no trail drawn');
-    }
-    expect(hasBackGlyph(trail)).toBe(true);
+    expect(users).toEqual([join(UI_SRC, 'components', 'PageHead.tsx')]);
+  });
+
+  it.each([
+    [
+      'a second back button',
+      '<header data-slot="page-head"><button data-slot="back">Lead</button><button data-slot="back">Runs</button><h1 class="truncate">Plan</h1></header>',
+      ['2 back buttons in one head'],
+    ],
+    [
+      'a button before the title',
+      '<header data-slot="page-head"><button data-slot="back">Lead</button><button aria-label="Close">x</button><h1 class="truncate">Plan</h1></header>',
+      ['a second button left of the title: Close'],
+    ],
+    [
+      'a title that wraps',
+      '<header data-slot="page-head"><button data-slot="back">Lead</button><h1>Plan</h1></header>',
+      ['the title can take two lines'],
+    ],
+    [
+      'a back button on its own',
+      '<div><button data-slot="back">Lead</button></div>',
+      ['a back button outside a page head: Lead'],
+    ],
+    [
+      'a session page with no head',
+      '<div data-session-head="" data-head-nav="page"></div>',
+      ['a page below a tab with no page head'],
+    ],
+  ])('fails on %s', (_name, html, faults) => {
+    const root = document.createElement('div');
+    root.innerHTML = html;
+
+    expect(pageHeadFaults({ root })).toEqual(faults);
   });
 
   it('keeps ArrowLeft out of every PaneShell actions slot outside the kept pages', () => {

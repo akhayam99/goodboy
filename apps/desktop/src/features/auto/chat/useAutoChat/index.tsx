@@ -21,7 +21,7 @@ import { mountedLineOf } from '../mountedLineOf';
 import { turnAgentsOf } from '../turnAgentsOf';
 import { composerPlaceholderOf } from '../composerPlaceholderOf';
 import { useAutoLiveRow } from '../hooks/useAutoLiveRow';
-import { useAutoTreeActions } from '../useAutoTreeActions';
+import { useAutoTreeActions, type AutoTreeActions } from '../useAutoTreeActions';
 import type { RunGraphModel } from '../../graph/runGraphTypes';
 import { useRunGraph } from '../hooks/useRunGraph';
 import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
@@ -45,6 +45,7 @@ export type AutoChat = Readonly<{
   composerPlaceholder: string | undefined;
   childTask: string | null;
   stop: ConversationStop | null;
+  failure: AutoTreeActions['failure'];
   isFailureOwned: boolean;
   isTreeAtRest: boolean;
   runGraph: RunGraphModel | null;
@@ -221,6 +222,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
       view === null ? child.composerPlaceholder : composerPlaceholderOf({ view }),
     childTask: child.task,
     stop,
+    failure: actions.failure,
     isFailureOwned: view?.tree.phase === 'blocked',
     isTreeAtRest: view !== null && isAutoTreeAtRestOf({ view }),
     runGraph,

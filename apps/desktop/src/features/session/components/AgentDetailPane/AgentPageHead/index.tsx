@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { PaneTitleRow } from '@goodboy/ui';
-import type { Agent } from '@goodboy/types';
-import { useAgentRouting } from '../../../../../shared/hooks/useAgentRouting';
-import { providerIdOf } from '../../../../../shared/utils/providerIdOf';
+import type { Agent, Session } from '@goodboy/types';
+import { useHeadRouting } from '../../../../../shared/hooks/useHeadRouting';
 import { SessionHeadMeta } from '../../SessionHeadMeta';
 
 type Props = {
+  readonly session: Session;
   readonly agent: Agent;
   readonly title: ReactNode;
   readonly state: ReactNode;
@@ -14,8 +14,8 @@ type Props = {
   readonly isLead: boolean;
 };
 
-export const AgentPageHead = ({ agent, title, state, actions, place, isLead }: Props) => {
-  const routing = useAgentRouting({ agent });
+export const AgentPageHead = ({ session, agent, title, state, actions, place, isLead }: Props) => {
+  const routing = useHeadRouting({ session, agent });
   return (
     <PaneTitleRow
       rowTestId="agent-header-title-row"
@@ -23,8 +23,8 @@ export const AgentPageHead = ({ agent, title, state, actions, place, isLead }: P
       meta={
         <SessionHeadMeta
           state={state}
-          model={routing?.model ?? null}
-          provider={providerIdOf({ value: routing?.provider ?? null })}
+          model={routing.model}
+          provider={routing.provider}
           isProviderNamed={!isLead}
           place={place}
         />

@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
-import { PANE_RHYTHM, PageColumn, SkeletonRows, cn, tintClasses } from '@goodboy/ui';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
-import { StudioTrail } from '../../../shared/components/StudioShell/StudioTrail';
+import { PaneShell, SkeletonRows } from '@goodboy/ui';
+import { useStudioBack } from '../../../shared/hooks/useStudioBack';
 import { NAMES } from '../../../shared/utils/names';
 import { useAppStore } from '../../../store';
 import { ProviderDetailBody } from '../../providers/ProviderDetailBody';
@@ -23,46 +22,32 @@ const USAGE_SECTION = 'usage';
 export const ProviderDetail = ({ focus, workspaceId }: Props) => {
   const { provider } = focus;
   const info = useAppStore((state) => state.providers.find((item) => item.id === provider));
-  const toIndex = () => openConnection({ focus: null, isUp: true });
+  const back = useStudioBack({
+    word: NAMES.accounts,
+    onBack: () => openConnection({ focus: null, isUp: true }),
+  });
 
   useEffect(() => {
     refreshStaleProviders({ providerIds: [provider] });
   }, [provider]);
 
+  if (info === undefined) {
+    return (
+      <PaneShell page="connections" back={back} title={PROVIDER_LABEL[provider]}>
+        <SkeletonRows label={`Loading ${PROVIDER_LABEL[provider]}`} />
+      </PaneShell>
+    );
+  }
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <PageColumn
-        width="column"
-        className={cn('flex shrink-0 items-center empty:hidden', PANE_RHYTHM.firstRow)}
-      >
-        <StudioTrail
-          segments={[
-            {
-              id: 'connections',
-              label: NAMES.accounts,
-              icon: CONCEPT_ICONS.connections,
-              iconClassName: tintClasses(CONCEPT_TONE.connections).icon,
-              onSelect: toIndex,
-            },
-            { id: provider, label: PROVIDER_LABEL[provider], icon: CONCEPT_ICONS.providers },
-          ]}
-        />
-      </PageColumn>
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {info === undefined ? (
-          <SkeletonRows label={`Loading ${PROVIDER_LABEL[provider]}`} className="px-6 py-4" />
-        ) : (
-          <ProviderDetailBody
-            info={info}
-            shouldAutoConnect={focus.action !== undefined && focus.action !== 'update'}
-            shouldAutoUpdate={focus.action === 'update'}
-            isModelsFocused={focus.section === MODELS_SECTION}
-            isUsageFocused={focus.section === USAGE_SECTION}
-            workspaceId={workspaceId}
-            page="connections"
-          />
-        )}
-      </div>
-    </div>
+    <ProviderDetailBody
+      back={back}
+      info={info}
+      shouldAutoConnect={focus.action !== undefined && focus.action !== 'update'}
+      shouldAutoUpdate={focus.action === 'update'}
+      isModelsFocused={focus.section === MODELS_SECTION}
+      isUsageFocused={focus.section === USAGE_SECTION}
+      workspaceId={workspaceId}
+      page="connections"
+    />
   );
 };

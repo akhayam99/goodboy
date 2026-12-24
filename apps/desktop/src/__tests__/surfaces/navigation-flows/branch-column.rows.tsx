@@ -22,8 +22,6 @@ const SECOND_MOUNT_ID = 'navigation-mount-second-branch' as MountId;
 const SECOND_BRANCH = 'cs/second-branch';
 const SECOND_PATH = '/work/cascade-second-branch';
 
-const trailBands = (): number => shownAll('main [data-slot="trail-bar"]').length;
-
 const headerColumn = (): string | null =>
   shownAll('[data-session-head-page]')[0]
     ?.closest('[data-page-column]')
@@ -95,7 +93,6 @@ export const BRANCH_COLUMN_ROWS: ReadonlyArray<Row> = [
       await branchTab('pr')(ctx);
       for (const name of [/^Conversation/, /^Review/, /^Changes/, /^Commits/, /^Checks/]) {
         await visitTab(name);
-        expect(trailBands()).toBe(0);
         expect(headerColumn()).toBe('column');
       }
       for (const name of [/^Conversation/, /^Review/, /^Changes/, /^Commits/]) {
@@ -106,7 +103,6 @@ export const BRANCH_COLUMN_ROWS: ReadonlyArray<Row> = [
     },
     lands: async (ctx) => {
       await branchTab('commits')(ctx);
-      expect(trailBands()).toBe(0);
     },
   },
   {
@@ -137,7 +133,6 @@ export const BRANCH_COLUMN_ROWS: ReadonlyArray<Row> = [
         WAIT,
       );
       await waitFor(() => expect(paneHeading()).toBe(SECOND_BRANCH), WAIT);
-      expect(trailBands()).toBe(0);
     },
   },
 ];

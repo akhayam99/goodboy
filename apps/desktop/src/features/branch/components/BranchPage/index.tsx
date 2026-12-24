@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { REVIEW_SOURCE_CAPABILITIES } from '@goodboy/core/review-source';
-import { PANE_RHYTHM, PageColumn, PaneShell, cn } from '@goodboy/ui';
+import { PageColumn, PaneShell } from '@goodboy/ui';
 import type { PullRequestHost, Session, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { branchGithubOf } from '../../../../store/slices/github/branchGithubOf';
@@ -28,6 +28,7 @@ import { MERGE_METHOD_LABEL } from '../../../actions/kinds/pullRequest';
 import { useBranchTab } from '../../hooks/useBranchTab';
 import { useSelectBranchTab } from '../../hooks/useSelectBranchTab';
 import { useBranchTabFacts } from '../../hooks/useBranchTabFacts';
+import { usePullRequestTitleEdit } from '../../hooks/usePullRequestTitleEdit';
 import { usePullRequestView } from '../../hooks/usePullRequestView';
 import { capabilityReasonOf } from '../../pullRequestCapabilityReason';
 import { useBranchReviewState } from '../../hooks/useBranchReviewState';
@@ -35,24 +36,22 @@ import { branchTabsOf, isBranchReadOnly, resolveBranchTab } from '../../branchTa
 import { branchTabLiveOf } from '../../branchTabLiveOf';
 import { branchScopeOf } from '../../../../store/slices/session-view/branchScopeOf';
 import { pullRequestKindOf } from '../../../../shared/utils/pullRequestKind';
+import { branchFocusOf } from '../../branchFocusOf';
 import { loadedBranchFilesOf } from '../../loadedBranchFilesOf';
 import { BranchChecks } from '../BranchChecks';
 import { BranchCommits } from '../BranchCommits';
 import { BranchFiles } from '../BranchFiles';
-import { BranchHeader } from '../BranchHeader';
-import { BranchStartLine } from '../BranchStartLine';
-import { BranchTabStrip } from '../BranchTabStrip';
 import { NoPullRequest } from '../PullRequestTab/NoPullRequest';
 import { PullRequestTab } from '../PullRequestTab';
-import { PullRequestHeaderLine } from '../PullRequestTab/PullRequestHeaderLine';
+import { PullRequestHeading } from '../PullRequestTab/PullRequestHeading';
 import type { ReviewerRequest } from '../PullRequestTab/ReviewersProperty';
 import { BranchBaseRow } from './BranchBaseRow';
 import { BranchBodyTop } from './BranchBodyTop';
 import { BranchDetail } from './BranchDetail';
+import { BranchPageHead } from './BranchPageHead';
 import { BranchScroll } from './BranchScroll';
 import { BranchWorkBody } from './BranchWorkBody';
 import { BranchPaneRoot } from './BranchPaneRoot';
-import { BranchTabActionsSlot } from './BranchTabActionsSlot';
 
 const NO_PREFILL = { title: '', body: '' };
 
@@ -255,6 +254,15 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     (action) => action.id === 'pullRequest.requestReview',
   );
   const canEditTitle = hasEditAction && capabilities.canEditTitle;
+  const openConversation = useCallback(() => selectTab('pr'), [selectTab]);
+  const titleEdit = usePullRequestTitleEdit({
+    sessionId,
+    pr,
+    canEdit: canEditTitle,
+    isKeyActive: isActive && tab === 'pr',
+    onStart: openConversation,
+    onSaved: onMutated,
+  });
   const canEditBody = hasEditAction && capabilities.canEditBody;
   const requestReason = capabilityReasonOf({ kind: host, capability: 'canRequestReviewers' });
   const request: ReviewerRequest = !hasRequestAction
@@ -285,6 +293,11 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
               session={session}
               host={host}
               pr={pr}
+              heading={
+                pr === null ? null : (
+                  <PullRequestHeading title={pr.title} host={host} edit={titleEdit} />
+                )
+              }
               isBitbucketRemote={bitbucketRemote.isBitbucket}
               isBitbucketConnected={bitbucketRemote.isConnected}
               newPullRequestUrl={bitbucketRemote.newPullRequestUrl}
@@ -377,42 +390,23 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   });
   const { run, lane } = branchReview;
   const tabLive = branchTabLiveOf({ checkWork: controls.checkWork, run, lane });
-  const openedAt = pullRequestView.view?.createdAt ?? null;
   const isWritingReview = isReviewWriting && pr !== null && pr.state === 'open';
   const isChanges = tab === 'files' && identity.mountPath !== null && !isWritingReview;
 
+  const focused = isChanges
+    ? branchFocusOf({ focus: diffFocus, diff: { ...diff, isLoading: diff.loading } })
+    : null;
   const head = (
-    <div className={cn('flex min-w-0 flex-col', PANE_RHYTHM.head.rows)}>
-      <BranchHeader
-        sessionId={sessionId}
-        host={host}
-        pr={pr}
-        fallbackTitle={identity.label}
-        line={
-          isBranchStart ? (
-            <BranchStartLine start={start} />
-          ) : pr === null ? null : (
-            <PullRequestHeaderLine pr={pr} host={host} openedAt={openedAt} />
-          )
-        }
-        controls={controls}
-        isPushBusy={isPushBusy}
-        isPrimaryYielding={isPrimaryYielding}
-        isStepHidden={isStepHidden}
-        tab={tab}
-        isActive={isActive}
-        canEditTitle={canEditTitle}
-        onMutated={onMutated}
-      />
-      <BranchTabStrip
-        tabs={tabs}
-        facts={entryFacts}
-        live={tabLive}
-        value={tab}
-        onSelect={selectTab}
-      />
-      <BranchTabActionsSlot onSlot={setTabActionsSlot} />
-    </div>
+    <BranchPageHead
+      names={[identity.mount?.branch, pr?.headBranch, identity.label]}
+      focused={focused}
+      pr={pr}
+      host={host}
+      start={start}
+      header={{ controls, isPushBusy, isPrimaryYielding, isStepHidden }}
+      strip={{ tabs, facts: entryFacts, live: tabLive, value: tab, onSelect: selectTab }}
+      onSlot={setTabActionsSlot}
+    />
   );
 
   const detail = (

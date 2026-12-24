@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { PANE_RHYTHM, UnderHeadContext, cn } from '@goodboy/ui';
+import { PANE_RHYTHM, PageHeadSlotContext, UnderHeadContext, cn } from '@goodboy/ui';
 import { SessionHeadSlotsContext, type SessionHeadSlots } from '../sessionHeadSlotsContext';
 import { useHeadInset } from '../hooks/useHeadInset';
 
@@ -38,7 +38,9 @@ export const SessionHeadFrame = ({ head, children }: Props) => {
           >
             {head}
           </div>
-          <UnderHeadContext.Provider value>{children}</UnderHeadContext.Provider>
+          <PageHeadSlotContext.Provider value={page}>
+            <UnderHeadContext.Provider value>{children}</UnderHeadContext.Provider>
+          </PageHeadSlotContext.Provider>
         </div>
         <div ref={setAside} data-session-aside="" className="flex shrink-0 empty:hidden" />
       </div>

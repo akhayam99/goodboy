@@ -37,7 +37,6 @@ import type { StoryStore } from '../../store/storyHarness';
 
 const SRC = join(__dirname, '..', '..');
 const UI_SRC = join(SRC, '..', '..', '..', 'packages', 'ui', 'src');
-const OLD_WAYS_UP = '[data-slot="trail"]';
 const BACK = '[data-slot="back"]';
 const HEAD_BACK = `[data-session-head] ${BACK}`;
 const BACK_ICON = /\b(ArrowLeft|ChevronLeft)\b/;
@@ -222,7 +221,6 @@ describe('every place has a way up', () => {
       </ToastProvider>,
     );
 
-    expect(document.querySelectorAll(OLD_WAYS_UP)).toHaveLength(0);
     if (PAGELESS[name] !== undefined) {
       expect(headNav()).toBe('tabs');
       expect(document.querySelectorAll(BACK)).toHaveLength(0);

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { CrumbMenuGroup } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { selectFirstLapProject } from '../../../../store/slices/bootstrap/firstLap';
@@ -8,9 +7,9 @@ import { recoverSoleMount } from '../../../../store/slices/project-mounts/recove
 import { selectAutomaticTurnMount } from '../../../../store/slices/project-mounts/selectAutomaticTurnMount';
 import { selectSelectedMountId } from '../../../../store/slices/project-mounts/selectedMountId';
 import { selectWritableMounts } from '../../../../store/slices/project-mounts/selectors';
-import { branchMenuGroups } from '../../../session/trail/menus/branchMenu';
 import { scratchDirPrepare } from '../../../worktree/worktree';
 import { selectExploreMount, type ExploreTarget } from '../../../explore/selectExploreMount';
+import { exploreGroupsOf, type ExploreGroup } from '../exploreGroupsOf';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -30,7 +29,7 @@ type Scratch = {
 export type ExploreRootView = {
   readonly target: ExploreTarget;
   readonly isResolving: boolean;
-  readonly groups: ReadonlyArray<CrumbMenuGroup>;
+  readonly groups: ReadonlyArray<ExploreGroup>;
   readonly rowCount: number;
   readonly pick: (params: PickParams) => void;
 };
@@ -115,12 +114,9 @@ export const useExploreRoot = ({ sessionId, pinnedPath, onPick }: Params): Explo
 
   const groups = useMemo(
     () =>
-      branchMenuGroups({
+      exploreGroupsOf({
         mounts,
         currentPath: target.kind === 'mount' ? target.path : null,
-        statOf: () => null,
-        statusOf: () => null,
-        isRequestMergedOf: () => false,
         onSelect: (mount) => pick({ mountPath: mount.worktreePath }),
       }),
     [mounts, target, pick],

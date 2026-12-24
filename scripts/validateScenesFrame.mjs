@@ -117,13 +117,9 @@ export const frameProbe = async () => {
   const locate = (isTopRequired) => {
     const detailScope = document.querySelector('[data-studio-detail]') ?? sheetElement;
     const title = firstShown('h1', detailScope, isTopRequired);
-    const trailScope =
-      title === null ? null : (title.closest('[data-studio-detail]') ?? sheetElement);
-    const trail = firstShown('[data-slot="trail"]', trailScope, isTopRequired);
     return {
       titleElement: title,
-      trailElement: trail,
-      crumbElement: trail === null ? null : trail.querySelector('[data-trail-segment]'),
+      headElement: title === null ? null : title.closest('[data-slot="page-head"]'),
     };
   };
   const locateDeadline = performance.now() + 1500;
@@ -137,10 +133,9 @@ export const frameProbe = async () => {
   if (located.titleElement === null) {
     located = locate(false);
   }
-  const { titleElement, trailElement, crumbElement } = located;
+  const { titleElement, headElement } = located;
   const bodyElement = document.querySelector('[data-slot="pane-body"]');
   const railElement = document.querySelector('aside[style*="grid-area: left"]');
-  const drawerRowElement = document.querySelector('[data-drawer-header-row]');
   const composerElement = document.querySelector(
     '[data-prompt-field="message"], [data-slot="conversation-composer"]',
   );
@@ -181,13 +176,11 @@ export const frameProbe = async () => {
   return {
     hasSheet: sheetElement !== null,
     sheet,
-    crumb: box(crumbElement),
+    head: box(headElement),
     title: box(titleElement),
     bodyChild,
-    trail: box(trailElement),
     rail: box(railElement),
     drawer: box(drawerElement),
-    drawerRow: box(drawerRowElement),
     isDrawerInsidePage: [...document.querySelectorAll('[data-container="drawer"]')].some(
       (drawer) => {
         const page = drawer.closest('[data-container="page"]');
@@ -226,24 +219,21 @@ export const frameFailures = ({
   if (!isBare && measured.title === null) {
     fail('rule 1', {
       check: 'the scene shows an h1 to align',
-      crumb: measured.crumb === null ? null : round(measured.crumb.left),
+      head: measured.head === null ? null : round(measured.head.left),
       title: measured.title === null ? null : round(measured.title.left),
       body: measured.bodyChild === null ? null : round(measured.bodyChild.left),
     });
   }
   if (measured.title !== null) {
-    const lefts = [measured.title.left];
-    if (measured.crumb !== null) {
-      lefts.push(measured.crumb.left);
-    }
+    const lefts = [(measured.head ?? measured.title).left];
     if (measured.bodyChild !== null) {
       lefts.push(measured.bodyChild.left);
     }
     const spread = Math.max(...lefts) - Math.min(...lefts);
     if (spread > tolerance) {
       fail('rule 1', {
-        check: 'crumb, h1 and first body child share one left edge',
-        crumb: measured.crumb === null ? null : round(measured.crumb.left),
+        check: 'the page head, or the h1 without one, and the first body child share one left edge',
+        head: measured.head === null ? null : round(measured.head.left),
         title: round(measured.title.left),
         body: measured.bodyChild === null ? null : round(measured.bodyChild.left),
       });
@@ -275,21 +265,12 @@ export const frameFailures = ({
       })),
     });
   }
-  if (measured.rail !== null && measured.trail !== null) {
-    if (overlaps({ first: measured.rail, second: measured.trail })) {
-      fail('rail over crumb', {
-        check: 'no rail rect overlaps the crumb band',
+  if (measured.rail !== null && measured.head !== null) {
+    if (overlaps({ first: measured.rail, second: measured.head })) {
+      fail('rail over head', {
+        check: 'no rail rect overlaps the page head',
         rail: round(measured.rail.right),
-        crumb: round(measured.trail.left),
-      });
-    }
-  }
-  if (measured.drawerRow !== null && measured.trail !== null) {
-    const drift = Math.abs(centreY(measured.trail) - centreY(measured.drawerRow));
-    if (drift > tolerance) {
-      fail('crumb and drawer header', {
-        check: 'crumb row centre equals the drawer header centre',
-        drift: round(drift),
+        head: round(measured.head.left),
       });
     }
   }

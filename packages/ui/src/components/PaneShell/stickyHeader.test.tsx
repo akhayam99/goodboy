@@ -7,7 +7,6 @@ import { ListGrid } from '../ListGrid/ListGrid';
 import { ListGridGroup } from '../ListGrid/ListGridGroup';
 import { RevealRegion } from '../RevealRegion';
 import { ScrollFade } from '../ScrollFade';
-import { PageTrailContext } from './pageTrailContext';
 import { PaneShell } from '.';
 
 afterEach(() => {
@@ -17,26 +16,24 @@ afterEach(() => {
 
 const classesOf = (node: Element | null): string[] => (node?.className ?? '').split(' ');
 
-const renderTrailPane = () =>
+const renderBackPane = () =>
   render(
-    <PageTrailContext.Provider value={<span>Back to artifacts</span>}>
-      <PaneShell title="Report">
-        <p>Body copy</p>
-      </PaneShell>
-    </PageTrailContext.Provider>,
+    <PaneShell title="Report" back={{ word: 'Artifacts', onBack: vi.fn() }}>
+      <p>Body copy</p>
+    </PaneShell>,
   );
 
 describe('sticky page header surface', () => {
-  it('blurs the content under the pinned back row and draws no shadow', () => {
-    const { container } = renderTrailPane();
+  it('blurs the content under the pinned head and draws no shadow', () => {
+    const { container } = renderBackPane();
 
     const pinned = container.querySelector('[data-slot="reveal-pinned"]');
     expect(classesOf(pinned)).toContain('sticky-surface');
     expect(pinned?.className).not.toMatch(/shadow|gradient/);
   });
 
-  it('overlays the pinned back row on the top of the page scroller', () => {
-    const { container } = renderTrailPane();
+  it('overlays the pinned head on the top of the page scroller', () => {
+    const { container } = renderBackPane();
 
     const region = container.querySelector('[data-slot="reveal-region"]');
     const overlay = container.querySelector('[data-slot="reveal-overlay"]');
@@ -57,7 +54,7 @@ describe('sticky page header surface', () => {
   });
 
   it('draws the hairline at the bottom of the pinned row, only once scrolled', () => {
-    const { container } = renderTrailPane();
+    const { container } = renderBackPane();
 
     const edge = container.querySelector('[data-slot="scroll-edge"]');
     expect(classesOf(edge)).toEqual(
@@ -67,15 +64,19 @@ describe('sticky page header surface', () => {
   });
 
   it('parks the sliding header under the pinned row', () => {
-    const { container } = renderTrailPane();
+    const { container } = render(
+      <PaneShell title="Report" lead={<p>Push failed</p>}>
+        <p>Body copy</p>
+      </PaneShell>,
+    );
 
     expect(classesOf(container.querySelector('[data-slot="reveal-header"]'))).toContain(
       'top-[var(--reveal-top,0px)]',
     );
   });
 
-  it('pads the pinned back row with the default step above and below', () => {
-    const { container } = renderTrailPane();
+  it('pads the pinned head with the default step above and below', () => {
+    const { container } = renderBackPane();
 
     const column = container.querySelector('[data-slot="reveal-pinned"] [data-page-column]');
     const classes = classesOf(column);
@@ -85,8 +86,8 @@ describe('sticky page header surface', () => {
     expect(classes).not.toContain('pb-5');
   });
 
-  it('keeps the title row off a second top inset under the pinned back row', () => {
-    const { container } = renderTrailPane();
+  it('keeps the title row off a second top inset under the pinned head', () => {
+    const { container } = renderBackPane();
 
     const header = container.querySelector('[data-slot="pane-header"]');
     expect(classesOf(header)).not.toContain('pt-default');
@@ -94,22 +95,21 @@ describe('sticky page header surface', () => {
   });
 
   it.each([
-    ['under a back row', <span key="trail">Back to artifacts</span>],
-    ['with no back row', null],
-  ])('pins a pinned header into one even, frosted zone %s', (_, trail) => {
+    ['with a back button', { word: 'Artifacts', onBack: vi.fn() }],
+    ['with no back button', undefined],
+  ])('pins a pinned header into one even, frosted zone %s', (_, back) => {
     const { container } = render(
-      <PageTrailContext.Provider value={trail}>
-        <PaneShell title="Report the session outcome" isHeaderPinned>
-          <p>Body copy</p>
-        </PaneShell>
-      </PageTrailContext.Provider>,
+      <PaneShell title="Report the session outcome" isHeaderPinned back={back}>
+        <p>Body copy</p>
+      </PaneShell>,
     );
 
     const pinned = container.querySelector('[data-slot="reveal-pinned"]');
     const header = container.querySelector('[data-slot="pane-header"]');
     expect(pinned?.contains(header ?? null)).toBe(true);
     expect(classesOf(pinned)).toContain('sticky-surface');
-    expect(pinned?.innerHTML).not.toMatch(/shadow|gradient/);
+    expect(pinned?.className).not.toMatch(/shadow|gradient/);
+    expect(pinned?.querySelector('[data-page-column]')?.className).not.toMatch(/shadow|gradient/);
     expect(classesOf(pinned?.querySelector('[data-page-column]') ?? null)).toEqual(
       expect.arrayContaining(['pt-default', 'pb-default']),
     );
@@ -126,15 +126,13 @@ describe('sticky page header surface', () => {
 
   it('parks a sticky row at the padded scroller top, so the inset counts once', () => {
     const { container } = render(
-      <PageTrailContext.Provider value={<span>Back to artifacts</span>}>
-        <PaneShell title="Report" isHeaderPinned>
-          <ListGrid label="Runs" columns={[]} isGrouped>
-            <ListGridGroup label="Harborline" isSticky>
-              <li>ledger-core</li>
-            </ListGridGroup>
-          </ListGrid>
-        </PaneShell>
-      </PageTrailContext.Provider>,
+      <PaneShell title="Report" back={{ word: 'Artifacts', onBack: vi.fn() }}>
+        <ListGrid label="Runs" columns={[]} isGrouped>
+          <ListGridGroup label="Harborline" isSticky>
+            <li>ledger-core</li>
+          </ListGridGroup>
+        </ListGrid>
+      </PaneShell>,
     );
 
     const label = container.querySelector('[data-list-grid-group-label]');
@@ -147,13 +145,11 @@ describe('sticky page header surface', () => {
 
   it('leaves a nested scroller unpadded, so its sticky rows start at its own top', () => {
     const { container } = render(
-      <PageTrailContext.Provider value={<span>Back to artifacts</span>}>
-        <PaneShell title="Report" isHeaderPinned>
-          <ScrollFade isPageScroller={false}>
-            <p>Nested</p>
-          </ScrollFade>
-        </PaneShell>
-      </PageTrailContext.Provider>,
+      <PaneShell title="Report" back={{ word: 'Artifacts', onBack: vi.fn() }}>
+        <ScrollFade isPageScroller={false}>
+          <p>Nested</p>
+        </ScrollFade>
+      </PaneShell>,
     );
 
     const scrollers = [...container.querySelectorAll('.overflow-y-auto')];
@@ -162,7 +158,7 @@ describe('sticky page header surface', () => {
   });
 
   it('pads the body scroller with the inset from the top of the region', () => {
-    const { container } = renderTrailPane();
+    const { container } = renderBackPane();
 
     const scroller = container.querySelector('[data-page-scroller]');
     expect(classesOf(scroller)).toEqual(
@@ -176,13 +172,11 @@ describe('sticky page header surface', () => {
 
   it('runs a self scrolling reader up under the pinned row and pads it there', () => {
     const { container } = render(
-      <PageTrailContext.Provider value={<span>Back to the branch</span>}>
-        <PaneShell title="ledger-core" scroll="self">
-          <ScrollFade className="min-h-0 flex-1">
-            <p>Diff body</p>
-          </ScrollFade>
-        </PaneShell>
-      </PageTrailContext.Provider>,
+      <PaneShell title="ledger-core" scroll="self" back={{ word: 'Artifacts', onBack: vi.fn() }}>
+        <ScrollFade className="min-h-0 flex-1">
+          <p>Diff body</p>
+        </ScrollFade>
+      </PaneShell>,
     );
 
     const scroller = container.querySelector('[data-page-scroller]');
@@ -211,14 +205,12 @@ describe('sticky page header surface', () => {
       return DOMRect.fromRect({ x: 0, y: top, width: 0, height: 0 });
     });
     const { container } = render(
-      <PageTrailContext.Provider value={<span>Back to the branch</span>}>
-        <PaneShell title="ledger-core" scroll="self">
-          <div className="h-9">Compared with main</div>
-          <ScrollFade className="min-h-0 flex-1 basis-0">
-            <p>Diff body</p>
-          </ScrollFade>
-        </PaneShell>
-      </PageTrailContext.Provider>,
+      <PaneShell title="ledger-core" scroll="self" back={{ word: 'Artifacts', onBack: vi.fn() }}>
+        <div className="h-9">Compared with main</div>
+        <ScrollFade className="min-h-0 flex-1 basis-0">
+          <p>Diff body</p>
+        </ScrollFade>
+      </PaneShell>,
     );
 
     const scroller = container.querySelector('[data-page-scroller]');
@@ -231,13 +223,11 @@ describe('sticky page header surface', () => {
 
   it('adds a reader own top padding to the inset instead of dropping either', () => {
     const { container } = render(
-      <PageTrailContext.Provider value={<span>Back to the branch</span>}>
-        <PaneShell title="Agent" scroll="self">
-          <ScrollFade className="min-h-0 flex-1" viewportClassName="pt-6">
-            <p>Transcript</p>
-          </ScrollFade>
-        </PaneShell>
-      </PageTrailContext.Provider>,
+      <PaneShell title="Agent" scroll="self" back={{ word: 'Artifacts', onBack: vi.fn() }}>
+        <ScrollFade className="min-h-0 flex-1" viewportClassName="pt-6">
+          <p>Transcript</p>
+        </ScrollFade>
+      </PaneShell>,
     );
 
     const scroller = container.querySelector<HTMLElement>('[data-page-scroller]');
@@ -247,13 +237,11 @@ describe('sticky page header surface', () => {
 
   it('keeps the inset under a named spacing token so the first line clears the head', () => {
     const { container } = render(
-      <PageTrailContext.Provider value={<span>Back to the branch</span>}>
-        <PaneShell title="Plan" scroll="self">
-          <ScrollFade className="min-h-0 flex-1" viewportClassName="p-default">
-            <p>Every settlement batch in ledger-core must match its invoice</p>
-          </ScrollFade>
-        </PaneShell>
-      </PageTrailContext.Provider>,
+      <PaneShell title="Plan" scroll="self" back={{ word: 'Artifacts', onBack: vi.fn() }}>
+        <ScrollFade className="min-h-0 flex-1" viewportClassName="p-default">
+          <p>Every settlement batch in ledger-core must match its invoice</p>
+        </ScrollFade>
+      </PaneShell>,
     );
 
     const scroller = container.querySelector<HTMLElement>('[data-page-scroller]');
@@ -264,21 +252,19 @@ describe('sticky page header surface', () => {
 
   it('pads a side scroller beside a self scrolling reader without letting it lead', () => {
     const { container } = render(
-      <PageTrailContext.Provider value={<span>Back to the branch</span>}>
-        <PaneShell title="ledger-core" scroll="self">
-          <div className="flex min-h-0 flex-1">
-            <ScrollFade className="min-h-0 flex-1">
-              <p>Diff body</p>
-              <ScrollFade className="max-h-40">
-                <p>Hunk list</p>
-              </ScrollFade>
+      <PaneShell title="ledger-core" scroll="self" back={{ word: 'Artifacts', onBack: vi.fn() }}>
+        <div className="flex min-h-0 flex-1">
+          <ScrollFade className="min-h-0 flex-1">
+            <p>Diff body</p>
+            <ScrollFade className="max-h-40">
+              <p>Hunk list</p>
             </ScrollFade>
-            <ScrollFade className="min-h-0 w-64" isPageScroller={false}>
-              <p>notify-relay/src/credit.ts</p>
-            </ScrollFade>
-          </div>
-        </PaneShell>
-      </PageTrailContext.Provider>,
+          </ScrollFade>
+          <ScrollFade className="min-h-0 w-64" isPageScroller={false}>
+            <p>notify-relay/src/credit.ts</p>
+          </ScrollFade>
+        </div>
+      </PaneShell>,
     );
 
     const [reader, nested, tree] = [...container.querySelectorAll('.overflow-y-auto')];
@@ -297,15 +283,13 @@ describe('sticky page header surface', () => {
 
   it('hands the inset through a horizontal scroller to the reader inside it', () => {
     const { container } = render(
-      <PageTrailContext.Provider value={<span>Back to the branch</span>}>
-        <PaneShell title="ledger-core" scroll="self">
-          <ScrollFade orientation="horizontal" className="min-h-0 flex-1">
-            <ScrollFade className="min-h-0 flex-1">
-              <p>Wide diff</p>
-            </ScrollFade>
+      <PaneShell title="ledger-core" scroll="self" back={{ word: 'Artifacts', onBack: vi.fn() }}>
+        <ScrollFade orientation="horizontal" className="min-h-0 flex-1">
+          <ScrollFade className="min-h-0 flex-1">
+            <p>Wide diff</p>
           </ScrollFade>
-        </PaneShell>
-      </PageTrailContext.Provider>,
+        </ScrollFade>
+      </PaneShell>,
     );
 
     expect(container.querySelector('.overflow-x-auto')?.className).not.toContain('--reveal-inset');

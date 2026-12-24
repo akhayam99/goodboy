@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { PaneShell } from '@goodboy/ui';
+import { Notice, PaneShell } from '@goodboy/ui';
 import type { Agent, Session } from '@goodboy/types';
 import { ChatView } from '../../../chat/components/ChatView';
 import { EMPTY_ARRAY, useAppStore, useTranscript } from '../../../../store';
@@ -93,6 +93,7 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
       agent={agent}
       view={rootView}
       runView={runView}
+      stop={autoChat.stop}
       onDeleted={onBack}
     />
   ) : null;
@@ -122,9 +123,20 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
       onDeleted={onBack}
     />
   );
+  const isAgentsShown =
+    isLeadPage && runView.isAgents && rootView !== null && autoChat.runGraph !== null;
   const lead = (
     <>
       {context}
+      {!isAgentsShown || autoChat.failure === null ? null : (
+        <Notice
+          tone="danger"
+          placement="inline"
+          role="alert"
+          title={autoChat.failure.title}
+          body={autoChat.failure.message}
+        />
+      )}
       {isDocked ? null : stoppedNotice}
     </>
   );
@@ -172,6 +184,7 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
 
   const head = (
     <AgentPageHead
+      session={session}
       agent={agent}
       title={<AgentPaneTitle session={session} agent={agent} brief={brief} />}
       state={

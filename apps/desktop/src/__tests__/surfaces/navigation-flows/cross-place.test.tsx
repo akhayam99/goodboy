@@ -247,7 +247,6 @@ const expectAskInToolColumn = (): void => {
   ).not.toBeNull();
   expect(tool?.closest('[role="tablist"][aria-label="Session pages"]') ?? null).toBeNull();
   expect(tool?.closest('[data-slot="pane-header"]') ?? null).toBeNull();
-  expect(document.querySelector('main [data-slot="trail-bar"]')).toBeNull();
 };
 
 const expectDrawerBesideContent = ({

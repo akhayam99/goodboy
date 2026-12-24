@@ -190,9 +190,9 @@ step back too.
 - ⌘[ and ⌘] (`nav.back`, `nav.forward`) and the mouse's back and forward buttons
   walk the stack.
 - ⌘↑ (`nav.up`, `goUp`) is the back button. On a session tab, with nothing to go back
-  to, it goes to Home (`closePlaceOf`), the same as Close. In a studio it runs the parent crumb
-  of the `StudioTrail` on screen (`studioUpSlot`: Impact › Spend › a provider goes to
-  Spend, a full Tasks record to the list); a studio with no trail parent closes. It
+  to, it goes to Home (`closePlaceOf`), the same as Close. In a studio it runs the back
+  button on screen (`studioUpSlot`: a provider goes to Spend, a full Tasks record to
+  the list); a studio page with no back button closes. It
   yields to a text field.
 
 ## Stored places

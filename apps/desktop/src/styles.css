@@ -364,11 +364,6 @@
 
   --animate-layer-in: layer-in var(--duration-quick) var(--ease-enter);
 
-  --animate-trail-crumb-in: trail-crumb-in var(--duration-base) var(--ease-enter) var(--delay-step)
-    both;
-
-  --animate-crumb-menu-in: crumb-menu-in var(--duration-quick) var(--ease-enter);
-
   --animate-mark-pop: mark-pop var(--duration-base) var(--ease-enter);
 
   --animate-layer-out: layer-out var(--duration-quick) var(--ease-exit) forwards;
@@ -623,28 +618,6 @@
     to {
       opacity: 1;
       transform: scale(1);
-    }
-  }
-
-  @keyframes crumb-menu-in {
-    from {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes trail-crumb-in {
-    from {
-      opacity: 0;
-      transform: translateX(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
     }
   }
 

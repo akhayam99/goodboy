@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import type { CrumbMenuGroup, CrumbMenuRow } from '@goodboy/ui';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import type { ExploreTarget } from '../../../explore/selectExploreMount';
+import type { ExploreGroup } from '../exploreGroupsOf';
 import { ExploreProjectChip } from '.';
 
 afterEach(cleanup);
@@ -20,36 +20,16 @@ type GroupsParams = {
   readonly onPick: () => void;
 };
 
-type RowParams = {
-  readonly id: string;
-  readonly label: string;
-  readonly isCurrent: boolean;
-  readonly onSelect: () => void;
-};
-
-const rowOf = ({ id, label, isCurrent, onSelect }: RowParams): CrumbMenuRow => ({
-  id,
-  lead: { kind: 'node', node: null },
-  label,
-  secondary: null,
-  metaA: null,
-  state: null,
-  isCurrent,
-  isDisabled: false,
-  indent: 0,
-  onSelect,
-});
-
-const groupsOf = ({ onPick }: GroupsParams): ReadonlyArray<CrumbMenuGroup> => [
+const groupsOf = ({ onPick }: GroupsParams): ReadonlyArray<ExploreGroup> => [
   {
     id: 'ledger-core',
     label: 'ledger-core',
-    rows: [rowOf({ id: 'a', label: 'hl/ledger-rounding', isCurrent: true, onSelect: vi.fn() })],
+    rows: [{ id: 'a', label: 'hl/ledger-rounding', isCurrent: true, onSelect: vi.fn() }],
   },
   {
     id: 'notify-relay',
     label: 'notify-relay',
-    rows: [rowOf({ id: 'b', label: 'hl/notify-retry', isCurrent: false, onSelect: onPick })],
+    rows: [{ id: 'b', label: 'hl/notify-retry', isCurrent: false, onSelect: onPick }],
   },
 ];
 

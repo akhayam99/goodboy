@@ -25,7 +25,7 @@
   beside the list. A studio has no back link. Completed and discarded groups sit behind header toggles that
   hide at zero, so a session whose runs are all done shows an empty state, instead of opening the last completed run.
 - **A lens is reached from the Overview or Search or run, never from a rail**, and
-  its page has the session back button, no trail. Overview rows and chips route to it by
+  its page has the session back button. Overview rows and chips route to it by
   expanding in place or opening a side panel. Lifecycle actions are not navigation
   and stay off those rows.
 - **A count on a row is a promise.** It counts what the destination lists, every

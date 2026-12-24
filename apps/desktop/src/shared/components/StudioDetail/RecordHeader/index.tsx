@@ -8,8 +8,11 @@ import {
   Button,
   ICON_SIZE,
   IconButton,
+  PageHeadSlotContext,
+  PageTitle,
   PaneTitleRow,
   StarToggle,
+  TruncatedText,
   useInheritedPaneActions,
 } from '@goodboy/ui';
 import { IntegrationGlyph, type IntegrationGlyphProvider } from '../../IntegrationGlyph';
@@ -34,6 +37,7 @@ type Props = {
   readonly identifier: string;
   readonly title: string;
   readonly state?: ReactNode;
+  readonly stateWord?: string | null;
   readonly byline?: ReactNode;
   readonly facts?: ReactNode;
   readonly externalRef?: ExternalRef | null;
@@ -47,6 +51,7 @@ export const RecordHeader = ({
   identifier,
   title,
   state,
+  stateWord = null,
   byline,
   facts,
   externalRef = null,
@@ -60,6 +65,7 @@ export const RecordHeader = ({
   const hostLabel = integrationLabel({ provider });
   const armed = verbs.secondary.find((verb) => verb.key === armedKey) ?? null;
   const inheritedActions = useInheritedPaneActions();
+  const isPage = useContext(PageHeadSlotContext) !== null;
   const star = frame?.star ?? null;
   const onOpenFull = frame?.onOpenFull ?? null;
   const target: RecordActionTarget = {
@@ -87,49 +93,77 @@ export const RecordHeader = ({
     setArmedKey(null);
   }, [identifier]);
 
+  const starToggle =
+    star === null ? null : (
+      <StarToggle
+        isStarred={star.isStarred}
+        label={`Star ${identifier}`}
+        tooltip={star.isStarred ? 'Unstar' : 'Star to keep it at the top'}
+        onToggle={star.onToggle}
+        className="size-6"
+      />
+    );
+  const overflow = (
+    <ObjectOverflowMenu
+      target={target}
+      label={`More actions for ${identifier}`}
+      anchorKey={`record-header:${identifier}`}
+      size="control"
+      onlyOf={recordHeaderOnlyOf}
+    />
+  );
   return (
     <div data-slot="record-header" className="flex min-w-0 flex-col gap-2">
-      <div className="flex h-7 min-w-0 items-center gap-2">
-        <IntegrationGlyph provider={provider} size="xs" useBrandColor />
-        <span className="shrink-0 font-mono text-ui text-muted-foreground">{identifier}</span>
-        {star === null ? null : (
-          <StarToggle
-            isStarred={star.isStarred}
-            label={`Star ${identifier}`}
-            tooltip={star.isStarred ? 'Unstar' : 'Star to keep it at the top'}
-            onToggle={star.onToggle}
-            className="size-6"
-          />
-        )}
-        {state}
-        <span className="min-w-0 flex-1" />
-        {inheritedActions}
-        {frame?.primary ?? null}
-        {onOpenFull === null ? null : (
-          <Button variant="ghost" size="sm" onClick={onOpenFull}>
-            {NAMES.openFullPage}
-          </Button>
-        )}
-        <ObjectOverflowMenu
-          target={target}
-          label={`More actions for ${identifier}`}
-          anchorKey={`record-header:${identifier}`}
-          size="control"
-          onlyOf={recordHeaderOnlyOf}
+      {isPage ? (
+        <PageTitle
+          title={
+            <TruncatedText as="span" data-record-title="">
+              {title}
+            </TruncatedText>
+          }
+          meta={[`${hostLabel} ${identifier}`, stateWord]
+            .filter((part) => part !== null && part !== '')
+            .join(' · ')}
+          actions={
+            <>
+              {starToggle}
+              {inheritedActions}
+              {frame?.primary ?? null}
+              {overflow}
+            </>
+          }
         />
-        {frame?.onClose != null ? (
-          <IconButton
-            icon={X}
-            variant="ghost"
-            iconSize={ICON_SIZE.control}
-            label={NAMES.close}
-            onClick={frame.onClose}
-          />
-        ) : null}
-      </div>
-      <div onContextMenu={menu.onContextMenu} className="min-w-0">
-        <PaneTitleRow isWrapping title={<span data-record-title="">{title}</span>} />
-      </div>
+      ) : (
+        <>
+          <div className="flex h-7 min-w-0 items-center gap-2">
+            <IntegrationGlyph provider={provider} size="xs" useBrandColor />
+            <span className="shrink-0 font-mono text-ui text-muted-foreground">{identifier}</span>
+            {starToggle}
+            {state}
+            <span className="min-w-0 flex-1" />
+            {inheritedActions}
+            {frame?.primary ?? null}
+            {onOpenFull === null ? null : (
+              <Button variant="ghost" size="sm" onClick={onOpenFull}>
+                {NAMES.openFullPage}
+              </Button>
+            )}
+            {overflow}
+            {frame?.onClose != null ? (
+              <IconButton
+                icon={X}
+                variant="ghost"
+                iconSize={ICON_SIZE.control}
+                label={NAMES.close}
+                onClick={frame.onClose}
+              />
+            ) : null}
+          </div>
+          <div onContextMenu={menu.onContextMenu} className="min-w-0">
+            <PaneTitleRow isWrapping title={<span data-record-title="">{title}</span>} />
+          </div>
+        </>
+      )}
       {byline == null ? null : (
         <div className="truncate text-ui text-faint-foreground">{byline}</div>
       )}

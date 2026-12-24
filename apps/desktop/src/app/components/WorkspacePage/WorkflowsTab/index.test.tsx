@@ -79,14 +79,10 @@ const FIX_A_BUG: Workflow = {
 
 let useAppStore: StoryStore;
 
-const trailSlot = document.createElement('div');
-
 const FRAME: StudioFrameHandle = {
   setDrawer: null,
   setChrome: () => undefined,
   requestClose: () => undefined,
-  trailSlot,
-  claimTrail: () => () => undefined,
 };
 
 const Harness = () => {
@@ -110,14 +106,13 @@ const Harness = () => {
   );
 };
 
-const trail = () => screen.getByRole('navigation', { name: /breadcrumb|trail/i });
+const backButton = () => screen.getByRole('button', { name: 'Back to Workflows' });
 
 beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
-  document.body.appendChild(trailSlot);
   await resetStoryStore();
   stubStoryInvoke({ budget_rule_list: () => [], budget_alerts_list: () => [] });
   const db = await openStorySqlite();
@@ -132,10 +127,7 @@ beforeEach(async () => {
   });
 });
 
-afterEach(() => {
-  cleanup();
-  trailSlot.remove();
-});
+afterEach(cleanup);
 
 describe('the Workflows tab', () => {
   it('sits between Projects and Rules, and lists the workflows with Saved steps', async () => {
@@ -165,16 +157,18 @@ describe('the Workflows tab', () => {
     expect(filled).toEqual(['New workflow']);
   });
 
-  it('opens a workflow under the tab with the crumbs Harborline, Workflows and its name', async () => {
+  it('opens a workflow under the tab with one back button that says Workflows', async () => {
     useAppStore.getState().navigate({ studio: WORKFLOWS_TAB_PLACE });
     render(<Harness />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Open Fix a bug' }, WAIT));
 
-    const crumbs = trail();
-    within(crumbs).getByText('Harborline');
-    within(crumbs).getByText('Workflows');
-    within(crumbs).getByText('Fix a bug');
+    expect(backButton().textContent).toBe('Workflows');
+    expect(document.querySelectorAll('[data-slot="back"]')).toHaveLength(1);
+    expect(screen.getByRole('textbox', { name: 'Workflow name' })).toHaveProperty(
+      'value',
+      'Fix a bug',
+    );
     expect(screen.queryByRole('tablist', { name: 'Workspace sections' })).toBeNull();
   });
 
@@ -182,7 +176,7 @@ describe('the Workflows tab', () => {
     useAppStore.getState().navigate({ studio: WORKFLOWS_TAB_PLACE });
     render(<Harness />);
     fireEvent.click(await screen.findByRole('button', { name: 'Open Fix a bug' }, WAIT));
-    await screen.findByRole('navigation', {}, WAIT);
+    await screen.findByRole('button', { name: 'Back to Workflows' }, WAIT);
 
     goUp({});
 
@@ -190,34 +184,29 @@ describe('the Workflows tab', () => {
     screen.getByRole('tablist', { name: 'Workspace sections' });
   });
 
-  it('opens Saved steps under the tab with its own crumbs and goes back on Esc', async () => {
+  it('opens Saved steps under the tab with the same back button and goes back on Esc', async () => {
     useAppStore.getState().navigate({ studio: WORKFLOWS_TAB_PLACE });
     render(<Harness />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Open saved steps' }, WAIT));
 
-    const crumbs = trail();
-    within(crumbs).getByText('Harborline');
-    within(crumbs).getByText('Workflows');
-    within(crumbs).getByText('Saved steps');
+    expect(backButton().textContent).toBe('Workflows');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Saved steps');
 
     goUp({});
 
     expect(await screen.findByRole('button', { name: 'Open Fix a bug' }, WAIT)).toBeDefined();
   });
 
-  it('opens the workspace page from the first crumb', async () => {
+  it('returns to the list from the back button', async () => {
     useAppStore.getState().navigate({ studio: WORKFLOWS_TAB_PLACE });
     render(<Harness />);
     fireEvent.click(await screen.findByRole('button', { name: 'Open Fix a bug' }, WAIT));
 
-    fireEvent.click(within(trail()).getByText('Harborline'));
+    fireEvent.click(backButton());
 
-    expect(useAppStore.getState().appStudio).toEqual({
-      kind: 'workspace',
-      tab: null,
-      section: null,
-    });
+    expect(await screen.findByRole('button', { name: 'Open Fix a bug' }, WAIT)).toBeDefined();
+    screen.getByRole('tablist', { name: 'Workspace sections' });
   });
 });
 
@@ -241,8 +230,10 @@ describe('every address that opens workflows', () => {
     openWorkflowsPage();
     render(<Harness />);
 
-    const crumbs = await screen.findByRole('navigation', {}, WAIT);
-    within(crumbs).getByText('Fix a bug');
+    expect(await screen.findByRole('textbox', { name: 'Workflow name' }, WAIT)).toHaveProperty(
+      'value',
+      'Fix a bug',
+    );
   });
 
   it('lands the old Run defaults address on Rules, Initiative', () => {

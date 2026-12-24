@@ -26,8 +26,6 @@ export type StudioFrameHandle = {
   readonly setDrawer: ((spec: StudioDrawerSpec | null) => void) | null;
   readonly setChrome: (chrome: StudioChrome | null) => void;
   readonly requestClose: () => void;
-  readonly trailSlot: HTMLElement | null;
-  readonly claimTrail: () => () => void;
 };
 
 export const StudioFrameContext = createContext<StudioFrameHandle | null>(null);
