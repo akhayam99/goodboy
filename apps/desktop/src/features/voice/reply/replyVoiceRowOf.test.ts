@@ -87,6 +87,7 @@ describe('replyVoiceRowOf', () => {
   it.each([
     ['low-disk', 'Not enough free space for the voice (215 MB). Free some space, then retry.'],
     ['network', "Couldn't download the voice. Check your connection, then retry."],
+    ['missing', "The voice isn't available to download right now. Retry later."],
     ['checksum', "The voice didn't pass its integrity check. Retry downloads it again."],
     ['corrupt', 'The voice is damaged. Retry downloads it again.'],
     ['disk', "Couldn't save the voice. Check the free space, then retry."],

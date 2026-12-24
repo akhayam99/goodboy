@@ -8,7 +8,7 @@ export type ModelState =
   | 'ready'
   | 'failed';
 
-export type ModelFailureKind = 'low-disk' | 'network' | 'checksum' | 'corrupt' | 'disk';
+export type ModelFailureKind = 'low-disk' | 'network' | 'missing' | 'checksum' | 'corrupt' | 'disk';
 
 export type ModelStatus = {
   readonly revision: number;

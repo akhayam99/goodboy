@@ -52,7 +52,7 @@ fn refusal_of(status: StatusCode) -> DownloadError {
             "the download link expired or was refused (HTTP {})",
             status.as_u16()
         )),
-        404 => network("the model was not found (HTTP 404)"),
+        404 => DownloadError::Missing,
         code => network(format!("the model server answered HTTP {code}")),
     }
 }

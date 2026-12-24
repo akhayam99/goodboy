@@ -97,13 +97,10 @@ fn an_expired_link_is_a_network_error_that_names_it() {
 }
 
 #[test]
-fn a_missing_asset_is_a_network_error_that_names_it() {
+fn a_missing_asset_is_not_a_network_error() {
     let (url, _server) = serve(vec![response("404 Not Found", &[], b"")]);
     let error = read_all(&HttpSource::plain_for_tests(), &url, 0).expect_err("refused");
-    match error {
-        DownloadError::Network(message) => assert!(message.contains("not found"), "{message}"),
-        other => panic!("unexpected {other:?}"),
-    }
+    assert_eq!(error, DownloadError::Missing);
 }
 
 #[test]

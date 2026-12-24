@@ -34,6 +34,7 @@ pub(crate) enum ModelState {
 pub(crate) enum FailureKind {
     LowDisk,
     Network,
+    Missing,
     Checksum,
     Corrupt,
     Disk,
@@ -239,6 +240,10 @@ impl Shared {
             DownloadError::Network(_) => (
                 FailureKind::Network,
                 format!("The {noun} download did not finish. Check your connection, then retry."),
+            ),
+            DownloadError::Missing => (
+                FailureKind::Missing,
+                format!("The {noun} is not available to download right now. Retry later."),
             ),
             DownloadError::ChecksumMismatch | DownloadError::SizeMismatch => (
                 FailureKind::Checksum,

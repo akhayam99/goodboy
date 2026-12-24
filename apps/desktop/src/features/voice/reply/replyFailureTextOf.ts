@@ -11,6 +11,8 @@ export const replyFailureTextOf = ({ model, neededBytes }: Params): string => {
       return `Not enough free space for the voice (${formatBytes({ bytes: neededBytes })}). Free some space, then retry.`;
     case 'network':
       return "Couldn't download the voice. Check your connection, then retry.";
+    case 'missing':
+      return "The voice isn't available to download right now. Retry later.";
     case 'checksum':
       return "The voice didn't pass its integrity check. Retry downloads it again.";
     case 'corrupt':

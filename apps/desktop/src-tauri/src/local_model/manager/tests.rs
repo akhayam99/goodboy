@@ -95,6 +95,7 @@ enum Step {
     Serve,
     Cut(usize),
     Fail(&'static str),
+    Missing,
     Hold(Arc<Mutex<Receiver<()>>>),
     ThenCancel(Arc<Mutex<Option<ModelManager>>>),
 }
@@ -166,6 +167,7 @@ impl ModelSource for FakeSource {
         match step {
             Step::Serve => {}
             Step::Cut(bytes) => limit = limit.min(bytes),
+            Step::Missing => return Err(DownloadError::Missing),
             Step::Fail(message) => return Err(DownloadError::Network(message.to_string())),
             Step::Hold(receiver) => gate = Some(receiver),
             Step::ThenCancel(manager) => cancel = Some(manager),
@@ -520,6 +522,17 @@ fn an_expired_link_is_asked_again_and_the_download_finishes() {
     rig.manager.begin();
     assert_eq!(settled(&rig.manager).state, ModelState::Ready);
     assert_eq!(rig.source.offsets(), vec![0, 0]);
+}
+
+#[test]
+fn a_file_the_server_does_not_have_fails_at_once_and_never_blames_the_network() {
+    let rig = rig(vec![Step::Missing]);
+    rig.manager.begin();
+    let failed = settled(&rig.manager);
+    assert_eq!(failed.state, ModelState::Failed);
+    assert_eq!(failed.failure, Some(FailureKind::Missing));
+    assert_eq!(rig.source.offsets(), vec![0]);
+    assert!(rig.pauses.0.lock().expect("lock").is_empty());
 }
 
 #[test]

@@ -26,6 +26,8 @@ pub(crate) enum DownloadError {
     Io(String),
     #[error("{0}")]
     Network(String),
+    #[error("the model was not found on the server")]
+    Missing,
     #[error("the downloaded model does not match its checksum")]
     ChecksumMismatch,
     #[error("the downloaded model has the wrong size")]

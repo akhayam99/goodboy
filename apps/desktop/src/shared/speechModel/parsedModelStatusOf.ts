@@ -23,6 +23,7 @@ const STATES: ReadonlyArray<ModelState> = [
 const FAILURES: ReadonlyArray<ModelFailureKind> = [
   'low-disk',
   'network',
+  'missing',
   'checksum',
   'corrupt',
   'disk',

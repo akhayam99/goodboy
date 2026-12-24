@@ -40,6 +40,8 @@ const failureTextOf = ({ failure, status }: FailureParams): string => {
       return `Not enough free space for the speech model (${formatBytes({ bytes: status.sizeBytes })}). Free some space, then retry.`;
     case 'network':
       return "Couldn't download the speech model. Check your connection, then retry.";
+    case 'missing':
+      return "The speech model isn't available to download right now. Retry later.";
     case 'checksum':
       return "The speech model didn't pass its integrity check. Retry downloads it again.";
     case 'corrupt':

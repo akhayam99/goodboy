@@ -159,7 +159,7 @@ Turn on **Reply voice** in Settings › App › Voice and Goodboy reads aloud th
 - While another app uses the microphone, or a meeting is being recorded, the answer stays text. A call that starts in the middle of an answer stops the voice. When Goodboy cannot tell, it stays silent. If the last answer stayed silent because of the microphone, the **Reply voice** row says so and names the app when it can. The line goes once an answer plays.
 
 - The first time, it downloads a voice for each language Goodboy listens for. The row says the size before you start. If you speak or pick French, the row says that those replies stay written, and nothing is downloaded for it.
-- The voices download one after the other. Goodboy checks first that all of them fit on the disk. The row names the voice on its way with its percent, then the ones that wait. **Cancel download** stops them all. If one fails, the row says why and offers **Retry download**.
+- The voices download one after the other. Goodboy checks first that all of them fit on the disk. The row names the voice on its way with its percent, then the ones that wait. **Cancel download** stops them all. If one fails, the row says why and offers **Retry download**. When the file is not on the server, the row says so and does not blame your connection.
 - **Remove voice** deletes the files and turns the setting off.
 - If you start to speak another language later, the row offers **Download voice** for it.
 - The speaker button in the head of the chat, **Read answers aloud**, turns the same setting on and off. With no voice on this Mac yet, it opens Settings at that row.

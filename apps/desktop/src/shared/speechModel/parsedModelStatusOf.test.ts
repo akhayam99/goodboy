@@ -14,6 +14,11 @@ describe('parsedModelStatusOf', () => {
     expect(parsedModelStatusOf({ value: JSON.parse(JSON.stringify(status)) })).toEqual(status);
   });
 
+  it('reads that the server does not have the file', () => {
+    const status = modelStatusOf({ state: 'failed', failure: 'missing' });
+    expect(parsedModelStatusOf({ value: status })?.failure).toBe('missing');
+  });
+
   it('reads a status with no failure and no message', () => {
     const status = modelStatusOf({ state: 'ready' });
     expect(parsedModelStatusOf({ value: status })).toEqual(status);
