@@ -145,28 +145,9 @@ From level 3 a doubt goes first to an agent that knows the product. Its answer s
 
 Four rules never change: a force push off the run's own branch asks and takes a backup, you merge, agents never push, and the Lead never writes code.
 
-### The Kind chip
-
-Every run started from the field or the New session page leads its settings line with a **Kind** chip that names what runs. It uses the words of its row on Runs: "Lead" and "Lead · plan Fix a layout". A run started before keeps its name, such as "Workflow · Orchestrated" or "Workflow · Preset Fix a layout".
-
-The chip opens one popover. It shows:
-
-- the kind and "set at start";
-- one line on what that kind does;
-- why it was picked ("you picked it" when you chose it on the page), with how many steps Auto changed in the preset;
-- **With the workflow** (Keep steps, May change steps) on an older preset run;
-- the other kinds a new run can be (Lead, and Lead · plan for each preset).
-
-Its last line says what a pick does, and it depends on the state of the run:
-
-- Before the first step starts, the list reads **Change it to** and a pick applies to the same run, so nothing is spent twice.
-- While the run is going, the popover is read-only. It says "Fixed while the run is going. Stop it to restart as something else."
-- When the run is stopped, failed or blocked, the list reads **Restart as**. A last line reads "Ends this run and starts a new one with what it did so far." The new run gets the same ask and what the first found, then the first run closes. If the new run fails to start, the popover stays open with the reason and the first run is left as it was.
-- Once the run is finished, the list reads **Start a new run as**. A last line reads "Starts a new run with the same goal." and the new run gets what the first found. The finished run stays in the list.
-
 ### The model of a run
 
-The settings line of a run names the model that runs it, next to the **Kind** chip.
+The settings line of a run names the model that runs it.
 
 - An agent or a Lead has its model in its message box, beside **Send**. A pick there applies from the next turn of that agent.
 - A pick is for this run only, and **Auto** in the picker goes back to the default.
@@ -242,7 +223,6 @@ A pull request waiting on you in Tasks shows **Review pull request** in place of
 - Report and Wireframe each draft one from the session in the drawer.
 - Inside a session the field keeps routing on its own. Write the ask, or type `~Fix a layout` in the field.
 - ⌘K offers the same **Start** and **Start from** each preset.
-- A run you like can be kept from its page with **Save as workflow**.
 - While a run lives, **Pause run** (then **Continue** in its place) and **Stop run** sit as buttons in its header.
 
 #### Tools beside the page
@@ -341,7 +321,7 @@ This part is for contributors and agents who change the feature.
 - Tiers: `limitTiersOf` words the session and provider month lines, `useAutoTreeLimit` returns them as `tiers`.
 - Limit popover: `AutoLimitChip` uses `AnchoredPopover` at the standard popover width, so it flips and shifts inside the window.
 - No limit: **No limit** on the chip is for that run only. A start never writes a limit, so the default changes only on Every run.
-- Kind chip: `runKindLineOf` words the chip, and the Runs list reads it too.
+- Kind of a run: `runKindLineOf` words it for the Runs list.
 - Level chip: `LevelChip` (`features/auto/level/`) is shared with the Lead's composer (`LevelSetting`). `startSettingItemsOf` draws it on Start and reads the session level, then the workspace default, through `useAutoLevel`. `startRoutedRun` writes the pick with the `changeAutoLevel` store action before the lead starts. It sends the ask as the first message, with the process text of a picked workflow (`workflowNotesOf`). The Lead reads the steps, their briefs, their pinned models and their order from its guide record every turn (`docs/auto.md`, Following a workflow). The route reaches `spawnAgent` as `runRoute`, so the record exists on the first turn.
 - Hint chip: `StartGuidanceSetting` reads the workspace text through `workspaceGuidanceOf` and the pick from the draft (`SessionDraft.guidance`, `null` until edited) or, on a session's Runs page, from `useStartRun`. `StartGuidanceChip` draws it on `ComposerSetting` (its `isMarked` prop is the dot), `hintStateOf` words its label and tag, and `saveWorkspaceGuidance` writes the default behind **Make this the default**. `guidanceShownOf` is the text on screen and `guidanceToSendOf` the text a start sends, so both read one pick.
 - Run guidance: `startRoutedRun` takes `guidance`, and `useStartRun` forwards it. A plan writes it to `rulesSnapshot.standingGuidance`, which the orchestrator reads as its Operator process. `null` keeps the workspace value. `''` starts the run without any.

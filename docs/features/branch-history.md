@@ -204,7 +204,6 @@ A branch that conflicts goes to one Lead run. The Lead resolves the conflicts on
 The **Rebase N branches** step in Next opens the same flow as an inline picker.
 
 - Every behind branch is checked. The button reads **Rebase all**, or **Rebase 2** after you uncheck one.
-- **Also tidy commits with the Lead** is off by default. When on, it asks the same Lead run to fold fix-ups and reword messages after each rebase, locally.
 - You push from the Branch header, which asks before a force push.
 
 #### When a stop settles

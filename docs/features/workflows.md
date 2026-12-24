@@ -43,7 +43,7 @@ On the Board the stopped run is one card, and clicking it opens this choice. Und
 
 ### Preset and Custom
 
-A preset is a ready sequence of steps, each with its role and weight, kept on the **Workflows** tab of **Workspace**. A run started from it follows it as a plan, as above. A run you like can be saved as a preset from its page with **Save as workflow**.
+A preset is a ready sequence of steps, each with its role and weight, kept on the **Workflows** tab of **Workspace**. A run started from it follows it as a plan, as above.
 
 ### Built-in workflows
 
