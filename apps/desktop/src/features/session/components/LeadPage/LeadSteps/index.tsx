@@ -1,3 +1,4 @@
+import { ScrollFade } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { LeadStepItem } from './LeadStepItem';
@@ -25,13 +26,20 @@ export const LeadSteps = ({ sessionId, rootAgentId }: Props) => {
     planLines ?? (guide === null ? [] : stepLinesOf({ guide, delegations: view.delegations }));
   const heading = planLines === null ? 'Usual steps' : 'Plan';
   return (
-    <section aria-label={heading} className="flex min-w-0 flex-col gap-2">
-      <span className="text-meta text-faint-foreground">{heading}</span>
-      <ol className="flex min-w-0 flex-wrap items-start gap-x-4 gap-y-2">
-        {lines.map((line) => (
-          <LeadStepItem key={line.key} line={line} />
-        ))}
-      </ol>
+    <section aria-label={heading} className="flex min-w-0 items-center gap-default">
+      <span className="shrink-0 text-meta text-faint-foreground">{heading}</span>
+      <ScrollFade
+        orientation="horizontal"
+        scrollbar="none"
+        className="min-w-0 flex-1"
+        viewportClassName="overflow-y-hidden"
+      >
+        <ol className="flex w-max items-center gap-x-4">
+          {lines.map((line) => (
+            <LeadStepItem key={line.key} line={line} />
+          ))}
+        </ol>
+      </ScrollFade>
     </section>
   );
 };

@@ -9,8 +9,6 @@ export type StepLine = Readonly<{
   ordinal: string;
   name: string;
   state: StepState;
-  note: string | null;
-  change: 'added' | 'moved' | null;
   reason: string | null;
 }>;
 
@@ -70,7 +68,20 @@ const stepProgressOf = ({ attempt }: ProgressParams): StepState => {
   return attempt.state === 'running' || attempt.state === 'starting' ? 'running' : 'queued';
 };
 
-const HELD_NOTE = 'Stopped at the first check';
+type ReasonParams = {
+  readonly deviation: AutoGuideView['deviations'][number] | undefined;
+};
+
+const CHANGE_WORD = {
+  skipped: 'Skipped',
+  moved: 'Moved',
+  added: 'Added',
+} as const satisfies Readonly<Record<AutoGuideView['deviations'][number]['change'], string>>;
+
+const reasonOf = ({ deviation }: ReasonParams): string | null =>
+  deviation === undefined ? null : `${CHANGE_WORD[deviation.change]}: ${deviation.reason}`;
+
+const HELD_REASON = 'Stopped at the first check';
 
 export const stepLinesOf = ({ guide, delegations }: Params): ReadonlyArray<StepLine> => {
   const roleSeen = new Map<string, number>();
@@ -100,9 +111,7 @@ export const stepLinesOf = ({ guide, delegations }: Params): ReadonlyArray<StepL
                   ? undefined
                   : attemptsOfRole({ role: step.role, delegations })[turn],
             }),
-      note: skipped === undefined ? null : `Skipped: ${skipped.reason}`,
-      change: moved === undefined ? null : 'moved',
-      reason: moved?.reason ?? null,
+      reason: reasonOf({ deviation: skipped ?? moved }),
     };
   });
   const added = guide.deviations
@@ -112,9 +121,7 @@ export const stepLinesOf = ({ guide, delegations }: Params): ReadonlyArray<StepL
       ordinal: '+',
       name: deviation.step,
       state: 'added',
-      note: null,
-      change: 'added',
-      reason: deviation.reason,
+      reason: reasonOf({ deviation }),
     }));
   const lines = [...base, ...added];
   if (guide.check !== 'held') {
@@ -122,6 +129,6 @@ export const stepLinesOf = ({ guide, delegations }: Params): ReadonlyArray<StepL
   }
   const first = lines.findIndex((line) => line.state === 'queued');
   return lines.map((line, index) =>
-    index === first ? { ...line, state: 'attention', note: HELD_NOTE } : line,
+    index === first ? { ...line, state: 'attention', reason: HELD_REASON } : line,
   );
 };
