@@ -104,6 +104,9 @@ const seed = (projects: ReadonlyArray<Project>): void => {
 const isDivergenceArgs = (args: unknown): args is DivergenceArgs =>
   typeof args === 'object' && args !== null && 'maxAgeMs' in args && 'projectPath' in args;
 
+const isPathArgs = (args: unknown): args is { readonly projectPath: string } =>
+  typeof args === 'object' && args !== null && 'projectPath' in args;
+
 const divergenceCalls = (): ReadonlyArray<DivergenceArgs> =>
   storySpies.tauriInvoke.mock.calls
     .filter(([command]) => command === 'repo_base_divergence')
@@ -272,7 +275,7 @@ describe('pulling the base branch from the repositories entry', () => {
 
     const statePaths = storySpies.tauriInvoke.mock.calls
       .filter(([command]) => command === 'project_git_status')
-      .map(([, args]) => (args as { projectPath: string }).projectPath);
+      .flatMap(([, args]) => (isPathArgs(args) ? [args.projectPath] : []));
     expect(statePaths).toEqual(expect.arrayContaining([PAYMENTS.rootPath, LEDGER.rootPath]));
     const { projectGitStatus, repoDivergence } = useAppStore.getState();
     expect(projectGitStatus[PAYMENTS.id]).toBeDefined();
