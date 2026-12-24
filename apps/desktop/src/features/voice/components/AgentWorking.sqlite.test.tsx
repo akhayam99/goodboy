@@ -285,6 +285,15 @@ describe('the alive row before any attempt', () => {
 
     expect(onRender).toHaveBeenCalledTimes(drawn);
   });
+
+  it('keeps the dot, the glyph and the name in one group apart from the words', () => {
+    render(<AgentWorking label={null} />);
+
+    const group = document.querySelector('[data-working-agent]')?.parentElement;
+    expect(group?.querySelector('[role="img"][aria-label="Working"]')).not.toBeNull();
+    expect(group?.querySelector('svg')).not.toBeNull();
+    expect(group?.textContent).not.toContain('Thinking');
+  });
 });
 
 describe('a long step', () => {

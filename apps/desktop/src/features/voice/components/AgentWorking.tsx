@@ -31,10 +31,10 @@ export const AgentWorking = ({ label }: Props) => {
       data-assistant-working=""
       className="flex min-w-0 items-center gap-default text-meta text-faint-foreground"
     >
-      <StateDot state="running" isLive label="Working" />
-      <ProviderGlyph id={route.providerId} size={ICON_SIZE.row} />
-      <span data-working-agent="" className="shrink-0">
-        {name}
+      <span className="flex shrink-0 items-center gap-tight">
+        <StateDot state="running" isLive label="Working" />
+        <ProviderGlyph id={route.providerId} size={ICON_SIZE.row} />
+        <span data-working-agent="">{name}</span>
       </span>
       <span className="min-w-0 truncate">{words}</span>
     </p>
