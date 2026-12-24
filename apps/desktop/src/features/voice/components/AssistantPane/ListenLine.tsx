@@ -1,11 +1,12 @@
 import { Notice } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { CONFIRM_EXPIRED } from '../../confirmExpired';
 import { useNoteSeen } from '../../hooks/useNoteSeen';
 
 export const ListenLine = () => {
   const note = useAppStore((state) => state.voiceListenNote);
   useNoteSeen({ text: note?.text ?? null });
-  if (note === null) {
+  if (note === null || note.text === CONFIRM_EXPIRED) {
     return null;
   }
   if (note.isFault) {

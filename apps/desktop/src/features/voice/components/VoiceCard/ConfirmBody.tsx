@@ -4,6 +4,8 @@ import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import type { CardView } from '../../cardViewOf';
+import { useConfirmExpiry } from '../../hooks/useConfirmExpiry';
+import { useConfirmWait } from '../../hooks/useConfirmWait';
 import { ConfirmLine } from './ConfirmLine';
 
 type Props = {
@@ -12,6 +14,12 @@ type Props = {
 
 export const ConfirmBody = ({ view }: Props) => {
   const { pendingKeys, run } = usePendingAction();
+  const wait = useConfirmWait({ planId: view.id, stepIndex: view.stepIndex });
+  useConfirmExpiry({
+    planId: view.id,
+    stepIndex: view.stepIndex,
+    askedAt: wait?.askedAt ?? null,
+  });
   const confirmKey = `${view.id}:${view.stepIndex}:confirm`;
   const cancelKey = `${view.id}:${view.stepIndex}:cancel`;
   return (

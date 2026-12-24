@@ -162,6 +162,7 @@ export type UndoHistoryEntryParams = HistoryEntryActionParams & {
 export type RunControlParams = {
   readonly control: VoiceControl;
   readonly said: string;
+  readonly spoken?: string;
   readonly isOpenMic?: boolean;
   readonly isOverReply?: boolean;
   readonly ports: VoicePorts;

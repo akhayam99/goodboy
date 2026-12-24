@@ -125,7 +125,14 @@ export const submitUtterance =
     const verdict =
       control === null
         ? 'none'
-        : await get().runControl({ control, said: controlSaid, isOpenMic, isOverReply, ports });
+        : await get().runControl({
+            control,
+            said: controlSaid,
+            spoken: said,
+            isOpenMic,
+            isOverReply,
+            ports,
+          });
     if (verdict !== 'none') {
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       return verdict === 'ran' ? 'planned' : 'notUnderstood';

@@ -1,5 +1,5 @@
-import { CONFIRM_EXPIRED } from '../../../features/voice/confirmExpired';
 import { isConfirmExpired } from '../../../features/voice/isConfirmExpired';
+import { expirePlan } from './expirePlan';
 import type { GetFn, StepTargetParams } from './types';
 
 type Deps = {
@@ -18,6 +18,6 @@ export const expireConfirm =
     ) {
       return false;
     }
-    await get().cancelPlan({ planId, reason: CONFIRM_EXPIRED });
+    await expirePlan({ get, planId });
     return true;
   };

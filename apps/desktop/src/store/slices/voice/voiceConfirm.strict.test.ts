@@ -243,6 +243,20 @@ describe('an open microphone asks for the word of the step', () => {
     },
   );
 
+  it.each([
+    ['ja', 'ja'],
+    ['vale', 'vale'],
+    ['Oui.', 'Oui'],
+    ['sì', 'sì'],
+    ['C', 'yes'],
+  ])('the line about a refused "%s" quotes "%s"', async (word, quoted) => {
+    await startSend();
+
+    await hearOpen({ text: word });
+
+    expect(store.getState().voiceConfirmWait?.refusedWord).toBe(quoted);
+  });
+
   it.each(['send', 'invia', 'mandalo', 'sì, invia', 'yes, send'])(
     '"%s" heard by the open microphone confirms the send',
     async (word) => {
