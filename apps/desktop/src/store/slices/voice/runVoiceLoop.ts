@@ -16,6 +16,7 @@ import { loopTurnOf } from '../../../features/voice/loop/loopTurnOf';
 import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
 import { targetRefOf } from '../../../features/voice/loop/targetRefOf';
 import { voiceTurnInputOf } from '../../../features/voice/loop/voiceTurnInputOf';
+import { liveThreadIdOf } from '../../../features/voice/thread/liveThreadIdOf';
 import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlistOf';
 import { commandToolsOf } from '../../../features/voice/tools/commandToolsOf';
@@ -172,12 +173,8 @@ export const runVoiceLoop =
       addLoopItems({ set, loopId: heardId, items });
     };
 
-    const threadOf = get().voiceThread;
     const meta = {
-      threadId:
-        threadOf !== null && workspaceId !== null && threadOf.workspaceId === workspaceId
-          ? threadOf.id
-          : null,
+      threadId: liveThreadIdOf({ thread: get().voiceThread, workspaceId }),
       workspaceId,
       place: turnPlaceOf({ state: get() }),
     };
@@ -317,7 +314,9 @@ export const runVoiceLoop =
       phase = 'thinking';
       patchLoop({ set, loopId: heardId, patch: { status: 'working' } });
       for (const step of plan.steps.slice(reportedUpTo)) {
-        results.push(stepResultOf({ step }));
+        const result = stepResultOf({ step });
+        isTainted = isTainted || result.isUntrusted;
+        results.push(result);
       }
       reportedUpTo = plan.steps.length;
       if (plan.status === 'cancelled') {

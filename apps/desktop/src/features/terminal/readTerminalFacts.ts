@@ -46,7 +46,10 @@ export const readTerminalFacts = async ({
     return [
       {
         terminalId,
-        isBusy: isBusyTerminal({ terminal }),
+        isBusy:
+          terminal.pid === null || terminal.foregroundPid === null
+            ? null
+            : isBusyTerminal({ terminal }),
         isSecretInput: terminal.isSecretInput ?? null,
         text: scrollback.text,
         offset: scrollback.offset,

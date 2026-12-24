@@ -192,17 +192,27 @@ each terminal command and before a terminal look. `terminalWaitOf` reads a fact
 as `atPrompt`, `running`, `waiting` with the last line as the question,
 `secret`, `ended` or `unknown`. `secret` is the echo off with line input
 (`terminal_input_mode.rs`), or a last line that asks for a password, a token
-or a passphrase. No command types into a `secret` tab. A shell can ask by itself
+or a passphrase. No command types into a `secret` tab. A fact whose foreground
+or echo flag came back null is `unknown`, never `atPrompt`: a command opens
+another tab, a key asks first and an answer refuses. A shell can ask by itself
 at start (an update, `[Y/n]`): no program runs in front, yet the tab is
 `waiting`, so a key answers it and a command opens another tab.
 
 - `terminal.press` takes keys from a closed set (`terminalKeysOf`), at most
-  six. It runs at once on a `waiting` tab. Ctrl C, a tab that is not `waiting`
-  and a phrase that read text from outside ask first. A key the person said
-  goes at once to the tab in front after such a read too: `isSaid` compares the
-  raw sentence, never the corrected one (`areKeysSaid`).
+  six. It runs at once on a `waiting` tab that is on screen (`isTabOnScreen`).
+  Ctrl C, a tab that is not `waiting`, a tab that is not on screen and a phrase
+  that read text from outside ask first. The card of a tab that is not on
+  screen names the tab and its question. A key the person said goes at once to
+  the tab on screen after such a read too: `isSaid` compares the raw sentence,
+  never the corrected one (`areKeysSaid`), and a sentence that negates the key
+  ("non premere y", "don't press y") does not count.
 - `terminal.answer` types one short line and Enter. It is `confirm` whatever
   the phrase says, and refuses a shell at its prompt.
+- The question a program printed is text from outside. `quote` names it and
+  `gateStep` keeps it on the step as `quoted`. `stepResultOf` then marks the
+  result untrusted, so the loop fences it and sets `isTainted`, and
+  `notePlanTurn` marks the turn of a plan that ran without the model. The
+  memory and the failure reason say `a question` in its place (`unquotedOf`).
 - Both keep the tab, the state and the question in `seen`, read the fact again
   at the yes and refuse with `TERMINAL_MOVED` when one changed. After the write
   `settleTerminalOutput` waits for new output, at most ten short polls.
@@ -218,7 +228,8 @@ or saved script refuses. The line is one line of text: an empty one or one with
 a control character fails the step. `terminalRunTargetOf` picks the place. The
 tab in front takes the line when its shell is at the prompt and the phrase
 names no project, and the card says where that tab was opened, because the
-shell may have moved since. A busy tab in front gives a fresh tab of the same
+shell may have moved since. That write starts with a line kill, so characters
+already typed at the prompt are not joined to the command. A busy tab in front gives a fresh tab of the same
 owner. A named project gives its mount in the session, or its own folder in the
 workspace terminal when no session mounts it. A saved script of that project
 whose name equals the spoken line wins and runs through `startScriptRun` like

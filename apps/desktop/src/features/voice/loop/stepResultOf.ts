@@ -23,5 +23,5 @@ export const stepResultOf = ({ step }: Params): VoiceToolResult => ({
   tool: step.commandId,
   argsLine: `step ${step.index + 1}`,
   text: stepResultLineOf({ step }),
-  isUntrusted: false,
+  isUntrusted: typeof step.quoted === 'string',
 });

@@ -76,6 +76,10 @@ export const TERMINAL_ANSWER: AnyVoiceCommand = commandFromStoreWrite<Args>({
         ? { tab: target.tab.id, shell: target.wait.state, question: target.wait.question ?? '' }
         : {};
     },
+    quote: ({ args, state }) => {
+      const target = terminalInputTargetOf({ state, tabId: args.tab });
+      return target.isReady ? target.wait.question : null;
+    },
     describe: ({ args, state }) => {
       const target = terminalInputTargetOf({ state, tabId: args.tab });
       if (!target.isReady) {

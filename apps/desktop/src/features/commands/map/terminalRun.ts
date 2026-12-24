@@ -20,6 +20,8 @@ type Args = {
   readonly command: string;
 };
 
+const LINE_KILL = '\u0015';
+
 export const TERMINAL_RUN: AnyVoiceCommand = commandFromStoreWrite<Args>({
   command: {
     id: 'terminal.run',
@@ -83,7 +85,10 @@ export const TERMINAL_RUN: AnyVoiceCommand = commandFromStoreWrite<Args>({
       }
       const { place } = target;
       if (place.kind === 'tab') {
-        await invokeTerminalWrite(place.tab.id, stringToBase64({ value: `${target.line}\r` }));
+        await invokeTerminalWrite(
+          place.tab.id,
+          stringToBase64({ value: `${LINE_KILL}${target.line}\r` }),
+        );
         return { isOk: true, touched: [{ kind: 'terminalTab', id: place.tab.id }] };
       }
       if (place.kind === 'workspace') {

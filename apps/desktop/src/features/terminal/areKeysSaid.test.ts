@@ -20,6 +20,12 @@ describe('areKeysSaid', () => {
     ['y', 'cosa succede se premo y?'],
     ['y', 'you decide'],
     ['nothing', 'premi y'],
+    ['y', 'non premere y'],
+    ['enter', 'non premere invio nel terminale'],
+    ['y', "don't press y"],
+    ['y', 'dont press y'],
+    ['y', 'do not press y'],
+    ['y', 'never press y'],
   ])('does not find %s in "%s"', (keys, said) => {
     expect(areKeysSaid({ keys, said })).toBe(false);
   });

@@ -1,6 +1,6 @@
 import type { TerminalTabId } from '../../../shared/types/terminal';
 import { areKeysSaid } from '../../terminal/areKeysSaid';
-import { frontTerminalOf } from '../../terminal/frontTerminalOf';
+import { isTabOnScreen } from '../../terminal/isTabOnScreen';
 import { settleTerminalOutput } from '../../terminal/settleTerminalOutput';
 import { invokeTerminalWrite } from '../../terminal/terminal';
 import { stringToBase64 } from '../../terminal/terminalDriver';
@@ -64,21 +64,32 @@ export const TERMINAL_PRESS: AnyVoiceCommand = commandFromStoreWrite<Args>({
           verb: 'Press',
         };
       }
-      return target.wait.state === 'waiting'
-        ? null
-        : {
-            text: `Press ${keys.label} in the terminal tab ${target.label}. Nothing shows that a program waits for it.`,
-            verb: 'Press',
-          };
+      if (target.wait.state !== 'waiting') {
+        return {
+          text: `Press ${keys.label} in the terminal tab ${target.label}. Nothing shows that a program waits for it.`,
+          verb: 'Press',
+        };
+      }
+      if (isTabOnScreen({ state, tabId: args.tab })) {
+        return null;
+      }
+      const asked = target.wait.question === null ? '' : `, which asks "${target.wait.question}"`;
+      return {
+        text: `Press ${keys.label} in the terminal tab ${target.label}${asked}. That tab is not on screen.`,
+        verb: 'Press',
+      };
     },
     isSaid: ({ args, state, said }) =>
-      areKeysSaid({ keys: args.keys, said }) &&
-      frontTerminalOf({ state, workspaceId: state.currentWorkspaceId })?.tab.id === args.tab,
+      areKeysSaid({ keys: args.keys, said }) && isTabOnScreen({ state, tabId: args.tab }),
     seen: ({ args, state }): ResolvedArgs => {
       const target = terminalInputTargetOf({ state, tabId: args.tab });
       return target.isReady
         ? { tab: target.tab.id, shell: target.wait.state, question: target.wait.question ?? '' }
         : {};
+    },
+    quote: ({ args, state }) => {
+      const target = terminalInputTargetOf({ state, tabId: args.tab });
+      return target.isReady ? target.wait.question : null;
     },
     describe: ({ args, state }) => {
       const keys = terminalKeysOf({ text: args.keys });

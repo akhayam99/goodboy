@@ -1,3 +1,4 @@
+import { unquotedOf } from '../../../features/commands/unquotedOf';
 import { answerLineOf } from '../../../features/voice/thread/answerLineOf';
 import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import type { PlanRun } from './planPorts';
@@ -19,7 +20,10 @@ export const notePlanTurn = async ({ get, planId, run }: Params): Promise<void> 
   if (plan.status !== 'done' && plan.status !== 'failed') {
     return;
   }
-  const outcome = state.voiceTurns[planId]?.outcome ?? plan.status;
+  const outcome = plan.steps.reduce(
+    (text, step) => unquotedOf({ text, quoted: step.quoted }),
+    state.voiceTurns[planId]?.outcome ?? plan.status,
+  );
   const answered = plan.steps.flatMap((step) => {
     const answer = step.outcome !== null && step.outcome.isOk ? step.outcome.answer : undefined;
     return answer === undefined ? [] : [answerLineOf({ answer })];
@@ -32,6 +36,7 @@ export const notePlanTurn = async ({ get, planId, run }: Params): Promise<void> 
       headline: answered.length === 0 ? outcome : answered.join('; '),
       outcome,
       refs: run.ports.focusOf({ plan, state }),
+      isTainted: plan.steps.some((step) => typeof step.quoted === 'string'),
       ...turnMemoryOf({ items: [], plan }),
     },
   });

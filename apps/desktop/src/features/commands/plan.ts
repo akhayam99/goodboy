@@ -61,6 +61,7 @@ export type PlanStep = {
   readonly raw: RawArgs;
   readonly status: StepStatus;
   readonly describe: string | null;
+  readonly quoted?: string | null;
   readonly resolved: ResolvedArgs | null;
   readonly picked: ResolvedArgs;
   readonly pending: PendingStep | null;
