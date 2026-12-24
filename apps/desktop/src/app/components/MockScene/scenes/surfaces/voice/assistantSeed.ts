@@ -1,4 +1,4 @@
-import type { VoiceTurnItem } from '@goodboy/types';
+import type { VoiceThreadRecord, VoiceTurnItem } from '@goodboy/types';
 import type { Plan, PlanStep, StepStatus } from '../../../../../../features/commands/plan';
 import { LISTEN_NOTES } from '../../../../../../features/voice/listening/listenNotes';
 import { historyOutcomeOf } from '../../../../../../features/voice/historyOutcomeOf';
@@ -443,11 +443,33 @@ const arrivingOf = (): VoiceSpoken => ({
   workingHeardId: null,
 });
 
+const threadOf = (): VoiceThreadRecord | null => {
+  const workspaceId = voiceWorkspaceOf({ state: useAppStore.getState() });
+  return workspaceId === null
+    ? null
+    : {
+        id: 'scene-thread',
+        workspaceId,
+        startedAt: atOf({ minutesAgo: 4 }),
+        lastAt: atOf({ minutesAgo: 1 }),
+        summary: '',
+        focus: [],
+        turns: CONVERSATION.map((turn) => ({
+          id: turn.id,
+          said: turn.said,
+          headline: turn.said,
+          outcome: 'Done',
+          at: atOf({ minutesAgo: turn.minutesAgo }),
+        })).reverse(),
+      };
+};
+
 export const installAssistantScene = ({ variant }: VariantParams): void => {
   const turn = OPEN_FIRST[variant];
   useAppStore.setState({
     voiceMic: 'ready',
     voiceHeard: null,
+    voiceThread: variant === 'conversation' ? threadOf() : null,
     voiceListening: LISTENS[variant] ?? null,
     voiceListenNote: NOTES[variant] ?? null,
     voiceSpoken: variant === 'listening' ? [arrivingOf()] : [],
