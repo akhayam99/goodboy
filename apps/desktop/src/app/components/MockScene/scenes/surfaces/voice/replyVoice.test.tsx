@@ -39,7 +39,7 @@ const SCENES: Readonly<Record<string, ComponentType>> = REPLY_VOICE_SCENES;
 
 const ROWS: ReadonlyArray<readonly [string, string, boolean]> = [
   ['off', 'One download of 872 MB.', false],
-  ['downloading', 'Downloading the Italian voice, 58% of 657 MB. Next: English.', true],
+  ['downloading', 'Downloading the Italian voice, 55% of 657 MB. Next: English.', true],
   ['failed', "Couldn't download the voice.", true],
   ['missing', '215 MB left to download.', true],
   ['ready', '872 MB on disk.', true],
