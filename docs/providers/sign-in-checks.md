@@ -242,7 +242,8 @@ failure mark. First match wins: signed out or breaker open, out of quota, a run
 failure in the last 2 minutes (a sign-in failure never lapses by time: it stays
 until the provider signs in from the app, a later check answers good and the
 service itself confirmed it (`settleProviderAvailability`; a sign-in only read
-from disk does not count, unless a check saw the provider signed out in between) or a run is accepted, `clearProviderFailure`), a rate-limit strike in the last minute, `cannot_check`
+from disk does not count, unless a check saw the provider signed out in between), **Check again** gets an answer from
+the provider or a run is accepted, `clearProviderFailure`), a rate-limit strike in the last minute, `cannot_check`
 (`down`), `connected` (`available`), else `unknown`.
 
 - The check spends no model tokens. `checkProviderAvailability` runs
