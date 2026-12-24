@@ -36,7 +36,7 @@ describe('journey: session tabs, the back button and Esc', () => {
   it('says on the back button of an artifact the page that was before it, and lands there', async () => {
     await journey.mount({ name: 'u27-breadcrumbs-after-artifact-light' });
 
-    expect(journey.backWordOf()).toBe('Overview');
+    expect(journey.backWordOf()).toBe('Back to Overview');
     expect(journey.view().target?.kind).toBe('artifact');
 
     await journey.clickButton({ name: 'Back to Overview' });

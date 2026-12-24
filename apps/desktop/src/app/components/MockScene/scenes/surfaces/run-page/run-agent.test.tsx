@@ -96,7 +96,7 @@ type BackParams = {
 };
 
 const pressBack = async ({ word }: BackParams): Promise<void> => {
-  expect(backButton().textContent).toBe(word);
+  expect(backButton().textContent).toBe(`Back to ${word}`);
   fireEvent.click(backButton());
   await act(async () => {
     await vi.advanceTimersByTimeAsync(SETTLE_MS);

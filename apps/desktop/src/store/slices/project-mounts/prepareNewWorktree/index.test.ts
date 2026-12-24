@@ -71,8 +71,8 @@ describe('prepareNewWorktree', () => {
   it('carries exactly the ticked paths and offers the setup it found, never running it', async () => {
     saved.set(CARRY_KEY, JSON.stringify(['.env.local', 'config/local.json']));
     carryIntoWorktree.mockResolvedValue([
-      { path: '.env.local', status: 'copied', isSecret: true },
-      { path: 'config/local.json', status: 'skipped-exists', isSecret: false },
+      { path: '.env.local', status: 'copied', isSecret: true, keptOut: [] },
+      { path: 'config/local.json', status: 'skipped-exists', isSecret: false, keptOut: [] },
     ]);
     worktreeSetupProposal.mockResolvedValue({ command: 'pnpm install', source: 'pnpm-lock.yaml' });
 

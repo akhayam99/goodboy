@@ -159,7 +159,7 @@ type BackParams = {
 
 const pressBack = async ({ from, word }: BackParams): Promise<void> => {
   await waitFor(() => expect(titleNow()).toContain(from), WAIT);
-  expect(backWord()).toBe(word);
+  expect(backWord()).toBe(`Back to ${word}`);
   expect(pageHeadFaults({ root: document })).toEqual([]);
   const back = headNow()?.querySelector<HTMLElement>('[data-slot="back"]') ?? null;
   if (back === null) {
