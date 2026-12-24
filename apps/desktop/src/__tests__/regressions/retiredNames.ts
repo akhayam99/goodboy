@@ -282,12 +282,7 @@ const SHARED: ReadonlyArray<RetiredName> = [
   },
   { id: 'profile', pattern: /^(?:Your profile|Profile)$/, use: NAMES.aboutYou },
   { id: 'start-transcript', pattern: /\bStart transcript\b/, use: NAMES.startTranscribing },
-  { id: 'pause-me', pattern: /\bPause me\b/, use: NAMES.removeLine },
-  {
-    id: 'mute-mic',
-    pattern: /\b(?:Mute|Unmute) mic\b/,
-    use: NAMES.removeLine,
-  },
+  { id: 'pause-me', pattern: /\bPause me\b/, use: NAMES.muteMic },
   {
     id: 'notes-for-your-list',
     pattern: /^Notes$/,

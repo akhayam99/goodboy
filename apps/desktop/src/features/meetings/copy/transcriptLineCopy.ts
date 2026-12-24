@@ -1,7 +1,5 @@
-import { NAMES } from '../../../shared/utils/names';
-
 export const TRANSCRIPT_LINE_COPY = {
-  removeLabel: NAMES.removeLine,
+  removeLabel: 'Remove line',
   removeRunLabel: 'Remove these lines',
   removedLine: 'Line removed',
   failureTitle: "Couldn't remove the line",
