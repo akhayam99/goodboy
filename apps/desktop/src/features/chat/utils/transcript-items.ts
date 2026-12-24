@@ -13,6 +13,7 @@ import type {
   TurnEvent,
   UserTurnSentVia,
 } from '@goodboy/types';
+import type { FailoverCause } from '@goodboy/core/auto';
 import { isOpenQuestionAnswerText } from '@goodboy/core/context';
 import { type ArtifactScanState } from '@goodboy/core/artifacts';
 import { permissionSubjectOf } from '../../permissions/permissionSubjectOf';
@@ -119,7 +120,25 @@ export type TranscriptItem =
       message: string;
       runId: ProviderRunId;
     }
-  | { kind: 'auth_required'; key: string; providerId: ProviderId; identity: string | null }
+  | {
+      kind: 'auth_required';
+      key: string;
+      runId: ProviderRunId;
+      providerId: ProviderId;
+      identity: string | null;
+      detail: string | null;
+    }
+  | {
+      kind: 'provider_moved';
+      key: string;
+      runId: ProviderRunId;
+      from: ProviderId;
+      cause: FailoverCause;
+      to: ProviderId | null;
+      model: string | null;
+      detail: string | null;
+      stopped: ReadonlyArray<StoppedProcess>;
+    }
   | {
       kind: 'cli_too_old';
       key: string;
@@ -443,8 +462,10 @@ export const reduceTranscript = (
           items.push({
             kind: 'auth_required',
             key: `auth-${stampOf()}`,
+            runId: event.runId,
             providerId: authPayload.providerId,
             identity: authPayload.identity,
+            detail: authPayload.detail ?? null,
           });
           break;
         }

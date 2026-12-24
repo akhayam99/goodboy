@@ -29,6 +29,7 @@ const AUTH_REQUIRED_PREFIX = '__auth_required__:';
 export type AuthRequiredPayload = {
   readonly providerId: ProviderId;
   readonly identity: string | null;
+  readonly detail?: string;
 };
 
 export const encodeAuthRequiredMessage = (payload: AuthRequiredPayload): string => {

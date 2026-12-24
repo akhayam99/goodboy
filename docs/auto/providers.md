@@ -110,6 +110,11 @@ person and no wake of the Lead (`failover/tryFailover.ts`, `launchFailover.ts`).
   effort of the agent row (`moveLiveAutoDelegation`). After it commits, the store
   follows (`noteAgentMoved`) and the other windows read the row again. The Lead reads the line in the delegation result
   (`DelegationResultV1.failovers`) when it settles
+- The transcript of the helper says the move in one line, "Cursor is signed out.
+  Moved to GPT-5.6 Terra on Codex.". `foldProviderMoves` puts it in place of the
+  refusal when a later run, or the recorded move, is on another provider. The raw
+  error and the processes the refused try left running open under it, with **Sign in**
+  while the provider is signed out. "refused this run" shows only when nothing took over
 - The new provider has no session of the old one, so the kickoff
   (`composeFailoverKickoff`) holds the brief, the reason, the files still in the
   worktree and the tail of what the helper said last
