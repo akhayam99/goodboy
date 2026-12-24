@@ -14,10 +14,23 @@ export const settleStart = ({ set, get }: SliceDeps) => {
       return;
     }
     const { delegationId, tabId } = start;
-    const drop = (): void => writes.drop({ sessionId, delegationId });
+    const isOwnStart = (): boolean => {
+      const current = get().browserStarts[sessionId];
+      return current?.delegationId === delegationId && current.generation === start.generation;
+    };
+    const drop = (): void => {
+      if (isOwnStart()) {
+        writes.drop({ sessionId, delegationId });
+      }
+    };
     const put = ({ step, error }: Pick<BrowserStart, 'step' | 'error'>): void => {
-      if (get().browserStarts[sessionId]?.delegationId === delegationId) {
+      if (isOwnStart()) {
         writes.put({ sessionId, start: { ...start, step, error } });
+      }
+    };
+    const takeBackOwn = async (): Promise<void> => {
+      if (get().browserLends[sessionId]?.[tabId]?.generation === start.generation) {
+        await get().takeBackBrowserTab({ tabId, sessionId });
       }
     };
     const lend = get().browserLends[sessionId]?.[tabId];
@@ -37,12 +50,12 @@ export const settleStart = ({ set, get }: SliceDeps) => {
       const result = await port({ delegationId, decision: 'confirm', tabId, site: start.site });
       if (result === 'refused') {
         put({ step: 'failed', error: CONFIRM_REFUSED_REASON });
-        await get().takeBackBrowserTab({ tabId, sessionId });
+        await takeBackOwn();
         return;
       }
       drop();
       if (result === 'lost') {
-        await get().takeBackBrowserTab({ tabId, sessionId });
+        await takeBackOwn();
       }
     } catch (error) {
       put({ step: 'failed', error: formatError(error) });

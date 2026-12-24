@@ -154,6 +154,54 @@ describe('the browser lend slice', () => {
     expect(store.getState().browserLends[SESSION]?.['live-1']?.lastAct).toEqual(lastAct);
   });
 
+  it('stays ready when the ready event lands before the older answer of the lend', async () => {
+    let answer: (lend: TabLend) => void = () => undefined;
+    stubStoryInvoke({
+      browser_tab_lend: () =>
+        new Promise<TabLend>((resolve) => {
+          answer = resolve;
+        }),
+    });
+
+    const pending = store
+      .getState()
+      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN });
+    store
+      .getState()
+      .applyBrowserLendEvent({ event: eventOf({ canAct: true, isReady: true, generation: 2 }) });
+    answer({
+      ...lendOf({ tabId: 'live-1', sessionId: SESSION }),
+      canAct: true,
+      isReady: false,
+      generation: 2,
+    });
+
+    expect((await pending).kind).toBe('done');
+    expect(store.getState().browserLends[SESSION]?.['live-1']?.isReady).toBe(true);
+  });
+
+  it('takes the answer of a new lend over a late event of the lend before it', async () => {
+    let answer: (lend: TabLend) => void = () => undefined;
+    stubStoryInvoke({
+      browser_tab_lend: () =>
+        new Promise<TabLend>((resolve) => {
+          answer = resolve;
+        }),
+    });
+
+    const pending = store
+      .getState()
+      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN });
+    store.getState().applyBrowserLendEvent({ event: eventOf({ isReady: true, generation: 1 }) });
+    answer({ ...lendOf({ tabId: 'live-1', sessionId: SESSION }), isReady: false, generation: 2 });
+    await pending;
+
+    expect(store.getState().browserLends[SESSION]?.['live-1']).toMatchObject({
+      generation: 2,
+      isReady: false,
+    });
+  });
+
   it('keeps what an event said when an older load of the same session lands after a load of another', async () => {
     const answers = new Map<string, (lends: ReadonlyArray<TabLend>) => void>();
     stubStoryInvoke({
