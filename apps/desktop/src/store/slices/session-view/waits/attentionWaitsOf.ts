@@ -1,8 +1,8 @@
 import type { Agent, Session } from '@goodboy/types';
-import type { AppState } from '../../types';
-import { autoFailedRootsOf } from './autoRoots/autoFailedRootsOf';
-import { autoLimitRootsOf } from './autoRoots/autoLimitRootsOf';
-import { autoWaitRootsOf, type AutoWaitState } from './autoRoots/autoWaitRootsOf';
+import type { AppState } from '../../../types';
+import { autoFailedRootsOf } from '../autoRoots/autoFailedRootsOf';
+import { autoLimitRootsOf } from '../autoRoots/autoLimitRootsOf';
+import { autoWaitRootsOf, type AutoWaitState } from '../autoRoots/autoWaitRootsOf';
 import { outsideWaitsOf, type OutsideWaits, type OutsideWaitsState } from './outsideWaitsOf';
 
 type AttentionWaitsState = Pick<AppState, 'sessionPhaseRuns'> & AutoWaitState & OutsideWaitsState;

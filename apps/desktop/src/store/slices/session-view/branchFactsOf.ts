@@ -5,7 +5,7 @@ import {
   sessionRequestFetchOf,
   type SessionRequestFetch,
 } from '../review-source/sessionRequestFetchOf';
-import { outsideWaitsOf, type OutsideWaits } from './outsideWaitsOf';
+import { outsideWaitsOf, type OutsideWaits } from './waits/outsideWaitsOf';
 import { resolveSessionRequest, type SessionRequest } from './resolveSessionRequest';
 import { sessionStageRequestOf, type StageRequest } from './sessionStageRequest';
 import type { StageInfoState } from './stageInfoOf';

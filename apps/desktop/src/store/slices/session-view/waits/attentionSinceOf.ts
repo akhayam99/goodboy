@@ -1,6 +1,6 @@
 import type { Agent, Session, SessionAttentionReason } from '@goodboy/types';
-import type { AppState } from '../../types';
-import { agentHasUnread } from '../agents/agentHasUnread';
+import type { AppState } from '../../../types';
+import { agentHasUnread } from '../../agents/agentHasUnread';
 import { outsideWaitsOf, type OutsideWaits, type OutsideWaitsState } from './outsideWaitsOf';
 
 type AttentionSinceState = Pick<AppState, 'sessionPhaseRuns' | 'agentTurnState'> &

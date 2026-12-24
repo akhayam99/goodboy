@@ -1,6 +1,6 @@
 import type { SessionId } from '@goodboy/types';
-import type { AppState } from '../../types';
-import { pendingAsksOf } from '../browser-lend/pendingAsksOf';
+import type { AppState } from '../../../types';
+import { pendingAsksOf } from '../../browser-lend/pendingAsksOf';
 
 export type OutsideWaitsState = Partial<Pick<AppState, 'sessionSlackDrafts' | 'browserLends'>>;
 
