@@ -29,18 +29,22 @@ fn is_link(control: &Control) -> bool {
 }
 
 fn has_opener_shape(control: &Control) -> bool {
-    control.role == "tab" || control.tag == "summary" || control.has_popup
+    control.role == "tab" || control.tag == "summary" || control.has_popup || is_menu_entry(control)
+}
+
+fn is_menu_entry(control: &Control) -> bool {
+    matches!(control.role.as_str(), "menuitem" | "option")
 }
 
 fn is_opener(control: &Control) -> bool {
-    control.tag != "label"
-        && !control.is_forwarded
-        && control.carriers.is_empty()
-        && has_opener_shape(control)
+    control.tag != "label" && !control.is_forwarded && has_opener_shape(control)
 }
 
-fn is_opener_in_link(control: &Control) -> bool {
-    has_opener_shape(control) && control.carriers.iter().any(is_link)
+fn opener_asks(control: &Control, lang: &str) -> bool {
+    let is_in_link = control.carriers.iter().any(is_link);
+    is_risky(&control.name)
+        || (is_in_link && control.has_hook)
+        || (is_menu_entry(control) && is_lang_without_words(lang))
 }
 
 const LANGS_WITH_WORDS: [&str; 6] = ["en", "it", "de", "fr", "es", "pt"];
@@ -61,7 +65,8 @@ fn is_odd_target(control: &Control) -> bool {
 
 fn is_odd_href(control: &Control) -> bool {
     let raw = control.href_raw.trim().to_lowercase();
-    raw.is_empty() || raw.starts_with('#') || raw.starts_with("javascript:")
+    let is_fragment = raw.starts_with('#') && !raw.starts_with("#/");
+    raw.is_empty() || is_fragment || raw.starts_with("javascript:")
 }
 
 fn is_tick(control: &Control) -> bool {
@@ -108,10 +113,7 @@ fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
             || is_risky_link(control);
     }
     if is_opener(control) {
-        return is_risky(&control.name);
-    }
-    if is_opener_in_link(control) {
-        return control.has_hook || is_risky(&control.name);
+        return opener_asks(control, lang);
     }
     if is_tick(control) {
         return control.has_hook || !has_submit_form(control);

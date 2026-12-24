@@ -212,8 +212,10 @@ the control, and clicks, types or submits with nothing in between. The focus mov
 when the page did not cancel `mousedown`. When the page reacted to those events by
 changing the address or what would be sent, it stops and answers `changed`. When only the
 control's own state or its cover changed, as in a tab that opens on `mousedown`, the
-events did the work: there is no click, and the act is noted as done. A submit or a link
-to another page is only ever done by the click, so there the answer stays `changed`. The
+events did the work: there is no click, and the act is noted as done. It stays
+`changed` when the person was asked for this press, or when the control's name or
+visible text is another one now. A submit or a link
+to another page or `#/` route is only ever done by the click, so there the answer stays `changed`. The
 same holds for typing, choosing and Enter in a field. The deadline is made in Rust
 from the same 3 s limit as the call (`late` when it is past), so a timeout never leaves a
 press queued. The answer comes back at once after the act: `changed` in it says what is
@@ -221,7 +223,11 @@ known then, and the next `controls` reads the rest. After a timeout Rust says to
 again before repeating, never to try again. A yes that fails ends the ask with the reason on the line
 (`askEnd`: `pageMoved`, `pageChanged`, `controlGone`, `covered`, `pageSlow`,
 `failed`). A ref carries the id of its document and a ref of another document
-is `gone`. Type refuses unless the active element, through shadow roots, is the
+is `gone`. Refs and fingerprints sit under a random name Rust makes for each run
+(`store`), so no element id of a page can take their place.
+`controls` waits for the load to end first, 10 s at most, and stops waiting when the
+lend ends, changes or goes away. `scroll` up or down moves the box that scrolls under
+the centre of the page, then the one around it, then the window. Type refuses unless the active element, through shadow roots, is the
 field. An ask is kept on the lend (`desk.rs`), one per tab. Its plan carries the
 generation of the lend it was read under and the turn that asked: under a newer lend, or
 once the turn is over, it neither opens nor presses. `controls` drops what it read when
@@ -245,8 +251,11 @@ browser does not forward.
 A press also reaches every control around the one it lands on, so `carriers` holds each
 link (drawn ones too), button, summary and listed control on the way up, through shadow
 roots and slots. For a click and for Enter, `carried.rs` hands them to the never list and
-the ask rule, and the strictest answer wins. An opener inside another control acts at
-once only when that control is a link that acts at once itself. The ask names the button
+the ask rule, and the strictest answer wins. A `menuitem` and an `option` are openers
+like a tab: they act at once unless the name is risky, and they ask on a page in a
+language we have no words for. An opener inside another control acts at
+once only when that control acts at once itself. Enter in a field presses nothing
+around it, so there the carriers do not count. The ask names the button
 or link around it when its name says more, and shows the form it sends. The carriers are
 in the fingerprint, and a different element in their place is `changed`. A shadow root
 the page made closed cannot be read, so a link inside one is not seen.
@@ -269,7 +278,9 @@ the address (`to`) when it is not the page's own path. A link asks when its
 path, query or fragment carries a risky whole word (`/pay` asks, `/payments` does not), when it has `data-method`,
 `data-turbo-method`, `data-confirm`, an `hx-` method attribute, `ping`, an
 inline `onclick`, `onchange`, `data-action` or a `wire:`, `x-on:` or `@` attribute, or a named target other than `_self` or `_blank`, or when its
-`href` is empty, only a fragment or `javascript:`. On a page whose language is
+`href` is empty, only a fragment or `javascript:`. A `#/` route counts as an address, not
+as a fragment. The ask for a link names where it goes (`to`: path, query and route) when
+that is not the page it is on. On a page whose language is
 set and is not one of the six we have words for, every link asks. Enter in a
 same origin GET form asks when the form's action carries a risky whole word. A
 select or a tick with any of those hooks asks even inside a form with a submit

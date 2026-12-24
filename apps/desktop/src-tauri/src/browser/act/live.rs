@@ -1,5 +1,6 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex};
+use std::time::Duration;
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Runtime, Url, Webview};
@@ -20,7 +21,7 @@ use crate::browser::registry::{Arrival, BrowserRegistry};
 use crate::platform::{web_act, web_url};
 use crate::query_bridge::protocol::BridgeError;
 use crate::query_bridge::TurnId;
-use crate::util::{now_ms, MessageError};
+use crate::util::{now_ms, uuid_v4, MessageError};
 
 const ACT_SCRIPT: &str = concat!(
     include_str!("dom.js"),
@@ -29,6 +30,8 @@ const ACT_SCRIPT: &str = concat!(
     "\n",
     include_str!("act.js")
 );
+
+static STORE: LazyLock<String> = LazyLock::new(uuid_v4);
 
 static NEXT_ASK: AtomicU64 = AtomicU64::new(1);
 
@@ -47,6 +50,10 @@ impl<R: Runtime> Page for LivePage<R> {
         };
         let deadline = web_act::deadline_after(now_ms()).to_string();
         let secrets = secret_words_json();
+        let asked = match script.is_asked {
+            true => "yes",
+            false => "",
+        };
         web_act::run_act(
             webview,
             web_act::ActCall {
@@ -59,6 +66,8 @@ impl<R: Runtime> Page for LivePage<R> {
                     ("to", script.to),
                     ("expect", script.expect),
                     ("site", script.site),
+                    ("store", &STORE),
+                    ("asked", asked),
                     ("deadline", &deadline),
                     ("secrets", &secrets),
                 ],
@@ -73,6 +82,10 @@ impl<R: Runtime> Page for LivePage<R> {
 
     fn is_loading(&self) -> bool {
         self.webview.as_ref().is_none_or(web_url::is_loading)
+    }
+
+    fn rest(&self, step: Duration) {
+        std::thread::sleep(step);
     }
 }
 
@@ -113,6 +126,7 @@ fn paint<R: Runtime>(
             to: "",
             expect: "",
             site: &site,
+            is_asked: false,
         });
     }));
 }

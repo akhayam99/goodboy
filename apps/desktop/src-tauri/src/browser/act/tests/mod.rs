@@ -1,4 +1,5 @@
 use std::cell::RefCell;
+use std::time::Duration;
 
 use serde_json::{json, Value};
 use tauri::{LogicalPosition, LogicalSize, Rect, Url};
@@ -56,6 +57,9 @@ pub(super) struct Fake {
     pub(super) did_react: bool,
     pub(super) fails: RefCell<Vec<(String, String)>>,
     pub(super) is_loading: RefCell<bool>,
+    pub(super) loads_for: RefCell<usize>,
+    pub(super) did_read_while_loading: RefCell<bool>,
+    pub(super) rested_ms: RefCell<u128>,
 }
 
 impl Fake {
@@ -71,6 +75,9 @@ impl Fake {
             did_react: false,
             fails: RefCell::new(Vec::new()),
             is_loading: RefCell::new(false),
+            loads_for: RefCell::new(0),
+            did_read_while_loading: RefCell::new(false),
+            rested_ms: RefCell::new(0),
         }
     }
 
@@ -116,6 +123,7 @@ impl Page for Fake {
             return Ok(json!({ "page": self.page_json() }).to_string());
         }
         if script.op == "controls" {
+            *self.did_read_while_loading.borrow_mut() = *self.loads_for.borrow() > 0;
             return Ok(json!({
                 "page": self.page_json(),
                 "controls": control.into_iter().collect::<Vec<_>>(),
@@ -148,7 +156,13 @@ impl Page for Fake {
     }
 
     fn is_loading(&self) -> bool {
-        *self.is_loading.borrow()
+        let left = *self.loads_for.borrow();
+        *self.loads_for.borrow_mut() = left.saturating_sub(1);
+        left > 0 || *self.is_loading.borrow()
+    }
+
+    fn rest(&self, step: Duration) {
+        *self.rested_ms.borrow_mut() += step.as_millis();
     }
 }
 
@@ -283,7 +297,14 @@ impl Page for Rival<'_> {
     }
 
     fn is_loading(&self) -> bool {
+        if self.op == "loading" {
+            (self.meanwhile)(self.registry);
+        }
         self.fake.is_loading()
+    }
+
+    fn rest(&self, step: Duration) {
+        self.fake.rest(step);
     }
 }
 
@@ -293,6 +314,7 @@ pub(super) fn code_of(
     result.expect_err("refused").code
 }
 
+mod app_pages;
 mod carried;
 mod flow;
 mod lifetime;

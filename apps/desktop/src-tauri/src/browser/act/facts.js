@@ -1,4 +1,4 @@
-const G = (globalThis.__goodboyAct ??= {
+const G = (globalThis[store] ??= {
   id: Math.random().toString(36).slice(2, 8),
   n: 0,
   byRef: new Map(),
@@ -303,17 +303,22 @@ const isEditable = (e) => {
   return false;
 };
 
-const hitOf = (e) => {
-  call(e, 'scrollIntoView', { block: 'center', inline: 'center', behavior: 'instant' });
-  const r = call(e, 'getBoundingClientRect');
-  const x = r.left + r.width / 2;
-  const y = r.top + r.height / 2;
+const elementAt = (x, y) => {
   let hit = call(document, 'elementFromPoint', x, y);
   while (hit && get(hit, 'shadowRoot')) {
     const deeper = get(hit, 'shadowRoot').elementFromPoint(x, y);
     if (!deeper || deeper === hit) break;
     hit = deeper;
   }
+  return hit;
+};
+
+const hitOf = (e) => {
+  call(e, 'scrollIntoView', { block: 'center', inline: 'center', behavior: 'instant' });
+  const r = call(e, 'getBoundingClientRect');
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  const hit = elementAt(x, y);
   const isClear =
     !!hit &&
     (e === hit ||
@@ -377,8 +382,13 @@ const factsOf = (e, isListing = false) => {
   };
 };
 
+const placeOf = (href) => {
+  const [page, fragment = ''] = href.split('#');
+  return fragment.startsWith('/') ? href : page;
+};
+
 const leadsAway = (e) => {
-  const [there, here] = [hrefOf(e), location.href].map((href) => href.split('#')[0]);
+  const [there, here] = [hrefOf(e), location.href].map(placeOf);
   return there !== '' && there !== here;
 };
 
@@ -451,6 +461,7 @@ const printOf = (e) => {
   return {
     sent: json([location.href, parts.map((part) => part.sent)]),
     own: json(parts.map((part) => part.own)),
+    named: json([nameOf(e), visibleOf(e)]),
   };
 };
 

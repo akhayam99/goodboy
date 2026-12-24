@@ -1,6 +1,8 @@
+use std::time::Duration;
+
 use tauri::Url;
 
-use super::carried::{labels_of, sender_of};
+use super::carried::{labels_of, pressed_through, sender_of};
 use super::desk::{DeskRefusal, Done, Opened, Planned, Resolution, Stage};
 use super::facts::{parse, ActOutcome, Control, ControlRead, Verb};
 use super::gate::{self, early, idle, judge, EarlyInput, JudgeInput, Judged, Refusal};
@@ -24,12 +26,14 @@ pub(crate) struct Script<'a> {
     pub(crate) to: &'a str,
     pub(crate) expect: &'a str,
     pub(crate) site: &'a str,
+    pub(crate) is_asked: bool,
 }
 
 pub(crate) trait Page {
     fn run(&self, script: &Script<'_>) -> Result<String, MessageError>;
     fn live_url(&self) -> Option<Url>;
     fn is_loading(&self) -> bool;
+    fn rest(&self, step: Duration);
 }
 
 pub(crate) trait Outbox {
@@ -157,11 +161,34 @@ fn more_fields(control: &Control, verb: Verb) -> usize {
         .map_or(0, |form| form.more)
 }
 
+fn place_in_site(url: &Url) -> String {
+    let query = url
+        .query()
+        .map(|query| format!("?{query}"))
+        .unwrap_or_default();
+    let route = url
+        .fragment()
+        .filter(|fragment| fragment.trim_start_matches('!').starts_with('/'))
+        .map(|fragment| format!("#{fragment}"))
+        .unwrap_or_default();
+    format!("{}{query}{route}", url.path())
+}
+
+fn link_address_of(control: &Control, verb: Verb, page_url: &str) -> Option<String> {
+    let link = std::iter::once(control)
+        .chain(pressed_through(control, verb))
+        .find(|one| !one.href.is_empty())?;
+    let there = place_in_site(&Url::parse(&link.href).ok()?);
+    let here = place_in_site(&Url::parse(page_url).ok()?);
+    (there != here).then(|| shown(&there, MAX_LINE_CHARS))
+}
+
 fn address_of(control: Option<&Control>, verb: Verb, page_url: &str) -> Option<String> {
-    let control = sender_of(control?, verb);
+    let pressed = control?;
+    let control = sender_of(pressed, verb);
     let sends = control.is_submit || (verb == Verb::Enter && control.is_editable);
     if !sends {
-        return None;
+        return link_address_of(pressed, verb, page_url);
     }
     let action = Url::parse(&control.form.as_ref()?.action).ok()?;
     let page = Url::parse(page_url).ok()?;
@@ -197,6 +224,7 @@ fn judged_of(
         to: "",
         expect: "",
         site: &lend.origin,
+        is_asked: false,
     };
     let read: ControlRead = parse(&run_script(env, &script)?).ok_or(Refusal::PageDidNotAnswer)?;
     if origin_of_text(&read.page.url).as_deref() != Some(lend.origin.as_str()) {
@@ -401,7 +429,7 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
         actor_session,
         tab_id,
         planned,
-        ask_id: _,
+        ask_id,
     } = pressing;
     let lend = env.registry.lend_of(tab_id).ok_or(Refusal::NotLent)?;
     if lend.session_id != actor_session || lend.generation != planned.generation {
@@ -419,6 +447,7 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
         to: planned.to.as_deref().unwrap_or_default(),
         expect: &planned.bound,
         site: &lend.origin,
+        is_asked: ask_id.is_some(),
     };
     let run = |op| {
         run_checked(env, &script_of(op)).inspect_err(|refusal| {
