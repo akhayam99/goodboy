@@ -565,6 +565,7 @@ mod tests {
                     generation,
                     navigation: 0,
                     place: ORIGIN,
+                    can_lend: true,
                     is_at_sign_in: false,
                     is_settled: true,
                 })

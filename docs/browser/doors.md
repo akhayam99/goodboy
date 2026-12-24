@@ -89,10 +89,12 @@ act (`actTextOf`), and holds **Take back**:
 - "Scout 2 is working", with the last act after it. The name is the one the chat row shows
   (`browserWorkerOf`), and it reads "The Scout" while its number is not known. After its turn
   the line reads "Scout 2 has this tab".
-- "Your turn: sign in" on a listed sign in host or a page with a password field, and nowhere
-  else. Before the start it adds that the Scout starts by itself.
+- "Your turn: sign in" on a sign in page, and nowhere else: a listed host, a visible password
+  field, or `login`, `signin`, `sign-in`, `sso`, `two-factor` or `mfa` as the first host label
+  or a whole path segment (`is_sign_in_page`). Before the start it adds that the Scout starts by itself.
 - "Your turn: this opened www.acme.test, not acme.test" when the site opened another one
-  before the start. The answer is on the card in the chat.
+  before the start, and "Your turn: this page isn't secure" when that one is plain `http`.
+  The answer is on the card in the chat.
 - "Your turn:" and the question while an ask waits, with the verbs from `askVerbsOf`.
 - "Waiting: this tab is on" and both sites while the tab is on another site, or "this tab
   left" and the site until that page has loaded. Hosts here keep `www` (`fullHostOf`).
@@ -153,7 +155,8 @@ the Figma frame read, and it is kept in Rust memory only.
    has no lend. A page that landed on another origin, port included, sets
    `isAway` (`note_arrival`, on the commit of the load and never on its end): every read and act answers `away`, an ask that waits ends
    and the title of that page is not listed. A load back on the site clears it.
-   Once the other page has loaded and is no sign in, `place` holds its origin.
+   Once the other page has loaded and is no sign in, `place` holds its origin when a tab may
+   be lent for it (`may_lend`). For any other page `isInsecure` is true and `place` stays empty.
    An act that itself moved the tab away is noted, and its answer is `away` too.
 3. The agent reads through the bridge: `browser tabs`, `browser page --tab <id>`
    and `browser console --tab <id> [--since <cursor>]`
@@ -172,8 +175,9 @@ the Figma frame read, and it is kept in Rust memory only.
    (`lastRead`). The page text never rides on the event.
 6. `isReady` says an agent can start (`browser/act/ready.rs`, macOS only, false
    elsewhere). It needs the load ended, the live origin and the page's own equal
-   to the site, no visible password field and no sign in host. Rust looks once a
-   second and needs two equal looks in a row: same document, address and answer. A new
+   to the site and no sign in page. Rust looks once a
+   second and needs two equal looks in a row: same document, address (without its query and
+   fragment) and answer. A new
    document clears it. A mark made for an old `generation` or an old navigation is
    dropped.
 
@@ -185,9 +189,9 @@ A lend made for a `site` carries the act right on macOS, and the right ends with
 lend.
 `browser_act_answer` gives the person's yes or no to an ask (`ask-gone` for an
 old one). The wire carries `canAct`, `isActSupported`, `lastAct`, `ask`,
-`isAtSignIn`, `isAway`, `place`, `isReady`, `generation` and `askEnd` on the lend and on `browser://tab-lend`. An ask
+`isAtSignIn`, `isAway`, `place`, `isInsecure`, `isReady`, `generation` and `askEnd` on the lend and on `browser://tab-lend`. An ask
 also carries `also`, `to` and `moreFields`. A navigation clears `isAtSignIn` unless it lands
-on a sign in host. While the tab is away, only the ready look reads that page, for its
+on a sign in host or path. While the tab is away, only the ready look reads that page, for its
 address and a password field.
 
 A tab off the screen is asleep, so every act answers `tab_asleep` and an ask never opens
@@ -260,9 +264,11 @@ link (drawn ones too), button, summary and listed control on the way up, through
 roots and slots. For a click and for Enter, `carried.rs` hands them to the never list and
 the ask rule, and the strictest answer wins. A tab, a `summary` and a control that opens
 something act at once unless the name is risky. A `menuitem` acts at once only when it opens
-something (`aria-haspopup`, `aria-expanded`) or is a link inside the site. An `option` acts at once
-only in a form that is not sent yet and when the page does nothing on the pick. Both ask on a word of
-`entry_words.rs` ("Move to trash", "Share", "Block"), which matches whole words of the name in
+something (`aria-expanded`, or an `aria-haspopup` that is not empty and not `false`) or is a link
+inside the site. An `option` acts at once only in a form with a submit button and when it carries
+none of the hook attributes listed below. A listener the page adds by script is not seen, so a form that saves
+on the pick that way is not caught. Both ask on a word of
+`entry_words.rs` ("Move to trash", "Share", "Lock", "Make owner"), which matches whole words of the name in
 the six languages and never a link path, and on a page in a language we have no words for.
 An opener inside another control acts at
 once only when that control acts at once itself. Enter in a field presses nothing

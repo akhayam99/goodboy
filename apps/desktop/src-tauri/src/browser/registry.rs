@@ -270,6 +270,7 @@ pub(crate) struct ReadyNote<'a> {
     pub(crate) generation: u64,
     pub(crate) navigation: u64,
     pub(crate) place: &'a str,
+    pub(crate) can_lend: bool,
     pub(crate) is_at_sign_in: bool,
     pub(crate) is_settled: bool,
 }
@@ -903,7 +904,7 @@ impl BrowserRegistry {
         let is_away = place != lend.origin;
         lend.desk().navigated();
         lend.act.is_ready = false;
-        lend.act.place = None;
+        lend.act.forget_place();
         if before.is_away && !is_away {
             tab.facts.title.clear();
         }
@@ -929,15 +930,7 @@ impl BrowserRegistry {
             .filter(|lend| lend.generation == note.generation)
             .filter(|lend| lend.act.is_away == (lend.origin != note.place))?;
         let before = lend.act.clone();
-        if note.is_at_sign_in {
-            lend.act.set_at_sign_in(true);
-            lend.act.place = None;
-        }
-        if note.is_settled && !note.is_at_sign_in {
-            lend.act.set_at_sign_in(false);
-            lend.act.is_ready = !lend.act.is_away;
-            lend.act.place = lend.act.is_away.then(|| note.place.to_string());
-        }
+        lend.act.note_look(&note);
         Some(LendUpdate {
             window_label: tab.window_label.clone(),
             lend: lend.clone(),

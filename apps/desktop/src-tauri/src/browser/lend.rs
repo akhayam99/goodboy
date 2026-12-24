@@ -313,6 +313,7 @@ mod tests {
             "isAtSignIn": false,
             "isAway": false,
             "place": null,
+            "isInsecure": false,
             "isReady": false,
             "generation": 1,
             "askEnd": null,

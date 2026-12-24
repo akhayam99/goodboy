@@ -156,6 +156,9 @@ const placeTextOf = ({ lend }: LendParams): string | null => {
 
 const awayTextOf = ({ lend, worker }: LineParams): string => {
   const place = placeTextOf({ lend });
+  if (worker?.step === 'starting' && lend.isInsecure) {
+    return "Your turn: this page isn't secure. Answer in the chat.";
+  }
   if (worker?.step === 'starting') {
     return place === null
       ? `${worker.label ?? UNNAMED_WORKER} starts when the page is ready`

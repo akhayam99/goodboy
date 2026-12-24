@@ -138,6 +138,11 @@ describe('whose turn it is', () => {
     );
   });
 
+  it('sends the person to the chat when the page that opened is not secure', () => {
+    show(lendOf({ isReady: false, isAway: true, isInsecure: true }), STARTING);
+    expect(lineText()).toBe("Your turn: this page isn't secure. Answer in the chat.");
+  });
+
   it('says where the tab is during the work once its page is there', () => {
     show(lendOf({ isReady: false, isAway: true, place: 'https://www.acme.test' }));
     expect(lineText()).toBe('Waiting: this tab is on www.acme.test, not acme.test');

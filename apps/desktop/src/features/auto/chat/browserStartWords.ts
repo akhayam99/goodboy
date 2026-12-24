@@ -4,6 +4,10 @@ type PlaceParams = {
   readonly place: string;
 };
 
+type OpenedParams = PlaceParams & {
+  readonly site: string;
+};
+
 type LabelParams = {
   readonly site: string;
   readonly hasTab: boolean;
@@ -13,10 +17,11 @@ type LabelParams = {
 export const RESTARTED = 'Goodboy restarted';
 export const WAITING_SIGN_IN = 'Waiting for you to sign in';
 export const STILL_LOADING = 'The page is still loading';
+export const NOT_SECURE = "This page isn't secure, so the agent can't work here.";
 export const ACT_NOTE = 'It can click and type, and asks before it sends or deletes.';
 
-export const openedTextOf = ({ place }: PlaceParams): string =>
-  `This opened ${fullHostOf({ url: place })}`;
+export const openedTextOf = ({ site, place }: OpenedParams): string =>
+  `${fullHostOf({ url: site })} opened ${fullHostOf({ url: place })}`;
 
 export const usePlaceLabelOf = ({ place }: PlaceParams): string =>
   `Use ${fullHostOf({ url: place })}`;

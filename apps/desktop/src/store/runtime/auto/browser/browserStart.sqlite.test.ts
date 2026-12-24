@@ -119,8 +119,9 @@ describe('the click that starts a scout in the browser', () => {
     await autoTurnEnds({ world });
     world.state.ports.setBrowser({
       lent: { [SITE]: 'live-7' },
-      lastActAt: world.runtime.ctx.now() - minutes * 60_000,
+      lastActAt: world.runtime.ctx.now(),
     });
+    world.state.world.clock.advance({ ms: minutes * 60_000 });
     await world.runtime.continueChild({
       childAgentId: row.childAgentId,
       text: 'open the pages report too',
@@ -129,6 +130,27 @@ describe('the click that starts a scout in the browser', () => {
     await world.runtime.settled();
 
     expect(world.state.ports.childTurns).toHaveLength(turns);
+    expect(world.errors).toEqual([]);
+  });
+
+  it('goes on at once a minute after the work ended, however old the last act is', async () => {
+    const world = await setup();
+    const { row } = await startWith({ world, tabId: 'live-7' });
+    await doneWith({ world, index: 0 });
+    await autoTurnEnds({ world });
+    world.state.ports.setBrowser({
+      lent: { [SITE]: 'live-7' },
+      lastActAt: world.runtime.ctx.now() - 15 * 60_000,
+    });
+    world.state.world.clock.advance({ ms: 60_000 });
+    await world.runtime.continueChild({
+      childAgentId: row.childAgentId,
+      text: 'open the pages report too',
+      from: 'auto-message',
+    });
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(2);
     expect(world.errors).toEqual([]);
   });
 

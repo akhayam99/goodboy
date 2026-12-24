@@ -1,6 +1,7 @@
 use serde::Serialize;
 
 use super::facts::Verb;
+use crate::browser::registry::ReadyNote;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -54,6 +55,7 @@ pub(crate) struct ActView {
     pub(crate) is_at_sign_in: bool,
     pub(crate) is_away: bool,
     pub(crate) place: Option<String>,
+    pub(crate) is_insecure: bool,
     pub(crate) is_ready: bool,
     pub(crate) ask_end: Option<AskEnd>,
 }
@@ -73,6 +75,26 @@ impl ActView {
     pub(crate) fn set_at_sign_in(&mut self, is_at_sign_in: bool) {
         self.is_at_sign_in = is_at_sign_in;
         self.is_ready = self.is_ready && !is_at_sign_in;
+    }
+
+    pub(crate) fn forget_place(&mut self) {
+        self.place = None;
+        self.is_insecure = false;
+    }
+
+    pub(crate) fn note_look(&mut self, note: &ReadyNote<'_>) {
+        if note.is_at_sign_in {
+            self.set_at_sign_in(true);
+            self.forget_place();
+            return;
+        }
+        if !note.is_settled {
+            return;
+        }
+        self.set_at_sign_in(false);
+        self.is_ready = !self.is_away;
+        self.place = (self.is_away && note.can_lend).then(|| note.place.to_string());
+        self.is_insecure = self.is_away && !note.can_lend;
     }
 }
 
@@ -111,6 +133,7 @@ mod tests {
             is_at_sign_in: false,
             is_away: false,
             place: Some("https://www.acme.test".into()),
+            is_insecure: false,
             is_ready: true,
             ask_end: Some(AskEnd::TurnEnded),
         };
@@ -129,6 +152,7 @@ mod tests {
                 "isAtSignIn": false,
                 "isAway": false,
                 "place": "https://www.acme.test",
+                "isInsecure": false,
                 "isReady": true,
                 "askEnd": "turnEnded",
             }),
@@ -147,6 +171,7 @@ mod tests {
                 "isAtSignIn": false,
                 "isAway": false,
                 "place": null,
+                "isInsecure": false,
                 "isReady": false,
                 "askEnd": null,
             }),

@@ -331,6 +331,37 @@ fn finds_a_word_that_changes_something_in_a_menu_in_each_of_the_six_languages() 
         "Salvar",
         "Fechar",
         "Tornar público",
+        "Lock conversation",
+        "Unlock",
+        "Make owner",
+        "Set as admin",
+        "Suspend",
+        "Mark as spam",
+        "Assign to me",
+        "Unassign",
+        "Ban",
+        "Promote",
+        "Demote",
+        "Rendi proprietario",
+        "Sospendi",
+        "Segna come spam",
+        "Assegna a me",
+        "Sblocca",
+        "Zum Inhaber machen",
+        "Zuweisen",
+        "Suspendieren",
+        "Entsperren",
+        "Verrouiller",
+        "Rendre propriétaire",
+        "Suspendre",
+        "Attribuer",
+        "Hacer propietario",
+        "Suspender",
+        "Asignar",
+        "Desbloquear",
+        "Tornar proprietário",
+        "Atribuir",
+        "Trancar",
     ] {
         assert!(is_risky_entry(text), "{text}");
     }
@@ -338,10 +369,18 @@ fn finds_a_word_that_changes_something_in_a_menu_in_each_of_the_six_languages() 
 
 #[test]
 fn a_menu_word_is_whole_and_counts_in_a_menu_only() {
-    for text in ["Orders", "Posts", "Reports", "Public holidays"] {
+    for text in [
+        "Orders",
+        "Posts",
+        "Reports",
+        "Public holidays",
+        "Assignments",
+        "Locksmith",
+        "Owner",
+    ] {
         assert!(!is_risky_entry(text), "{text}");
     }
-    for text in ["Move to trash", "Share", "Save"] {
+    for text in ["Move to trash", "Share", "Save", "Lock", "Assign"] {
         assert!(!is_risky(text), "{text}");
         assert!(!is_risky_path(text), "{text}");
     }

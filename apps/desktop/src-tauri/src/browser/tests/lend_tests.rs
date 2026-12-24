@@ -133,6 +133,7 @@ fn tells_the_window_the_origin_and_no_page_content() {
             "isActSupported",
             "isAtSignIn",
             "isAway",
+            "isInsecure",
             "isReady",
             "lastAct",
             "lastRead",

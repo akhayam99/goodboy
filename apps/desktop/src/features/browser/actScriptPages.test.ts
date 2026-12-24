@@ -119,6 +119,34 @@ describe('a control that changed itself before the click', () => {
   });
 });
 
+describe('a control that says whether it opens a popup', () => {
+  it.each([
+    ['menuitem', 'false', false],
+    ['button', 'false', false],
+    ['menuitem', ' FALSE ', false],
+    ['menuitem', '', false],
+    ['button', '', false],
+    ['menuitem', 'menu', true],
+    ['button', 'true', true],
+    ['button', 'dialog', true],
+  ])('reads a %s with aria-haspopup "%s" as %s', async (role, value, hasPopup) => {
+    document.body.innerHTML = `<div role="${role}" tabindex="0" aria-haspopup="${value}">More</div>`;
+    const { controls = [] } = await runActScript({ op: 'controls' });
+    const ref = String(controls[0]?.ref);
+
+    expect((await runActScript({ op: 'facts', ref })).control).toMatchObject({ role, hasPopup });
+  });
+
+  it('keeps a closed opener an opener', async () => {
+    document.body.innerHTML =
+      '<div role="button" tabindex="0" aria-haspopup="false" aria-expanded="false">More</div>';
+    const { controls = [] } = await runActScript({ op: 'controls' });
+    const ref = String(controls[0]?.ref);
+
+    expect((await runActScript({ op: 'facts', ref })).control).toMatchObject({ hasPopup: true });
+  });
+});
+
 describe('a link to a route of the same page', () => {
   it('is never told as followed when only its own state changed', async () => {
     document.body.innerHTML = '<a id="reports" href="#/reports">Reports</a>';

@@ -148,6 +148,11 @@ fn a_menu_item_with_a_risky_word_asks_even_when_it_opens_or_leads_somewhere() {
         "Share",
         "Make public",
         "Block user",
+        "Lock conversation",
+        "Make owner",
+        "Suspend",
+        "Mark as spam",
+        "Assign to me",
     ] {
         assert!(asks(submenu(name)), "{name}");
         assert!(asks(menu_link(name, "/orders/7")), "{name}");

@@ -301,9 +301,11 @@ Decline (`AutoBrowserStart`), and the Scout's own page offers the same button.
    without a reload (`openSiteTab`). It lends the tab for that site (`startBrowserWork`).
 2. The Scout starts by itself when the page is ready (`isReady`, `settleStart`). While you are
    signed out no turn runs, nothing times out and the card says it waits for you. When
-   the site opened another one that is no sign in, the card says "This opened www.acme.test"
+   the site opened another one that is no sign in, the card says "acme.test opened www.acme.test"
    with one button, **Use www.acme.test**. Only that click lends the tab for the new site
-   (`moveBrowserStart`), and the Scout and its continues keep it. After 20 seconds with no
+   (`moveBrowserStart`), and the Scout and its continues keep it. When the other site is plain
+   `http`, the card says the page isn't secure, and Retry takes the same tab back to the first
+   site (`returnBrowserStart`). After 20 seconds with no
    page the card says it is still loading, and Retry loads the tab again.
 3. A page that does not open, or a start that fails, keeps the card with Retry. When the tab
    closes or you take it back, the first card is back.
@@ -312,7 +314,7 @@ Decline (`AutoBrowserStart`), and the Scout's own page offers the same button.
 5. A restart during the work brings the card back with "Goodboy restarted"
    (`askBrowserAgain`). The click starts the same agent again as a new attempt.
 6. The lend stays for that Scout and its continues, so a follow-up needs no click while the
-   tab is lent. When the Lead goes on by itself more than 10 minutes after the last act, the
+   tab is lent. When the Lead goes on by itself more than 10 minutes after the last act and the end of the work, the
    card asks for one click again (`keptTabOf`); a message you write to the Scout does not. The
    lend ends when the Lead finishes or stops (`followBrowserWork`).
 7. While it works, the line over the page and the row in the chat say the same last act

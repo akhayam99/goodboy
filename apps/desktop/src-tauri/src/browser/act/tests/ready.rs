@@ -32,6 +32,10 @@ fn place_of(rig: &Rig) -> Option<String> {
     rig.lend().expect("lent").act.place
 }
 
+fn is_insecure(rig: &Rig) -> bool {
+    rig.lend().expect("lent").act.is_insecure
+}
+
 fn is_ready(rig: &Rig) -> bool {
     rig.lend().expect("lent").act.is_ready
 }
@@ -75,6 +79,17 @@ fn a_page_that_changes_between_two_looks_starts_the_count_again() {
     assert_eq!(look_once(&rig, &mut last), Next::Again);
     assert!(!is_ready(&rig));
     assert_eq!(look_once(&rig, &mut last), Next::Stop);
+}
+
+#[test]
+fn a_page_that_changes_only_its_query_or_fragment_is_ready() {
+    let mut rig = Rig::new(true, control("Open"));
+    rig.page.page_url = "https://acme.test/orders?at=1#row-1".into();
+    let mut last = None;
+    look_once(&rig, &mut last);
+    rig.page.page_url = "https://acme.test/orders?at=2#row-2".into();
+    assert_eq!(look_once(&rig, &mut last), Next::Stop);
+    assert!(is_ready(&rig));
 }
 
 #[test]
@@ -125,6 +140,38 @@ fn a_tab_that_opened_another_site_says_which_after_two_looks_and_is_never_ready(
 
     look_once(&rig, &mut last);
     assert_eq!(*rig.events.changed.borrow(), 1);
+}
+
+#[test]
+fn a_site_that_is_not_secure_is_never_a_place_to_use() {
+    let rig = open_at("http://www.acme.test/orders");
+    let mut last = None;
+    look_once(&rig, &mut last);
+    assert!(!is_insecure(&rig));
+    assert_eq!(look_once(&rig, &mut last), Next::Again);
+    assert_eq!(place_of(&rig), None);
+    assert!(is_insecure(&rig));
+    assert!(!is_ready(&rig));
+
+    arrive(&rig.registry, "https://acme.test/orders");
+    assert!(!is_insecure(&rig));
+}
+
+#[test]
+fn a_site_on_this_computer_is_a_place_to_use_without_https() {
+    let rig = open_at("http://localhost:5173/orders");
+    look_at(&rig);
+    assert_eq!(place_of(&rig).as_deref(), Some("http://localhost:5173"));
+    assert!(!is_insecure(&rig));
+}
+
+#[test]
+fn a_second_step_with_no_password_field_is_still_a_sign_in() {
+    let mut rig = Rig::new(true, control("Open"));
+    rig.page.page_url = "https://acme.test/session/two-factor".into();
+    assert_eq!(look_at(&rig), Next::Again);
+    assert!(!is_ready(&rig));
+    assert!(rig.lend().expect("lent").act.is_at_sign_in);
 }
 
 #[test]

@@ -230,10 +230,10 @@ describe('the card of a scout that works in the browser', () => {
     await pressOpen();
     hear({ isAway: true });
     expect(screen.queryByText('Waiting for you to sign in')).toBeNull();
-    expect(screen.queryByText(/^This opened/)).toBeNull();
+    expect(screen.queryByText(/ opened /)).toBeNull();
 
     hear({ isAway: true, place: WWW });
-    screen.getByText('This opened www.analytics.acme.test');
+    screen.getByText('analytics.acme.test opened www.analytics.acme.test');
     expect(callsOf('browser_tab_lend')).toHaveLength(1);
     expect(port).not.toHaveBeenCalled();
 
@@ -306,6 +306,96 @@ describe('the card of a scout that works in the browser', () => {
     await waitFor(() => expect(port).toHaveBeenCalledWith(expect.objectContaining({ site: WWW })));
   });
 
+  it('says a page is not secure and goes back to the first site on Retry', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true, place: WWW });
+    stubStoryInvoke({
+      browser_tab_lend: () => lendOf({ origin: WWW, generation: 5, isAway: true }),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Use www.analytics.acme.test' }));
+    await waitFor(() =>
+      expect(store.getState().browserStarts[FIXTURE_SESSION]).toMatchObject({
+        step: 'waiting',
+        site: WWW,
+      }),
+    );
+    hear({ origin: WWW, generation: 5, isAway: true, isInsecure: true });
+    screen.getByText("This page isn't secure, so the agent can't work here.");
+    screen.getByRole('button', { name: 'Decline' });
+    expect(screen.queryByRole('button', { name: /^Use / })).toBeNull();
+
+    stubStoryInvoke({
+      browser_tab_take_back: null,
+      browser_tab_navigate: null,
+      browser_tab_lend: () => lendOf({ generation: 6, isAway: true }),
+    });
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    fireEvent.click(retry);
+    fireEvent.click(retry);
+    await waitFor(() =>
+      expect(store.getState().browserStarts[FIXTURE_SESSION]).toMatchObject({
+        step: 'waiting',
+        site: SITE,
+      }),
+    );
+    expect(callsOf('browser_tab_navigate')).toEqual([
+      { args: { tabId: 'live-1', url: `${SITE}/` } },
+    ]);
+    expect(callsOf('browser_tab_lend')).toHaveLength(3);
+    expect(callsOf('browser_tab_lend')[2]).toEqual({
+      args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: SITE },
+    });
+    expect(callsOf('browser_tab_open')).toHaveLength(1);
+    expect(screen.queryByText(/isn't secure/)).toBeNull();
+
+    hear({ generation: 6, isReady: true });
+    await waitFor(() =>
+      expect(port).toHaveBeenCalledWith(expect.objectContaining({ tabId: 'live-1', site: SITE })),
+    );
+  });
+
+  it('keeps the card with Retry when the way back to the first site fails', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true, isInsecure: true });
+    stubStoryInvoke({
+      browser_tab_take_back: null,
+      browser_tab_navigate: () => {
+        throw { kind: 'failed', message: 'tab-gone' };
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await screen.findByText('This tab closed. Open the page again.');
+    screen.getByRole('button', { name: 'Retry' });
+    expect(callsOf('browser_tab_lend')).toHaveLength(1);
+    expect(port).not.toHaveBeenCalled();
+  });
+
+  it('starts nothing when declined on the way back to the first site', async () => {
+    renderDock();
+    await pressOpen();
+    hear({ isAway: true, isInsecure: true });
+    let land = (): void => undefined;
+    stubStoryInvoke({
+      browser_tab_take_back: null,
+      browser_tab_navigate: () =>
+        new Promise<null>((resolve) => {
+          land = () => resolve(null);
+        }),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(callsOf('browser_tab_navigate')).toHaveLength(1));
+    fireEvent.click(screen.getByRole('button', { name: 'Decline' }));
+    await waitFor(() => expect(store.getState().browserStarts).toEqual({}));
+    await act(async () => land());
+
+    expect(callsOf('browser_tab_lend')).toHaveLength(1);
+    expect(port).toHaveBeenCalledOnce();
+    expect(port).toHaveBeenCalledWith({ delegationId: 'delegation-scout', decision: 'decline' });
+  });
+
   it('says the page is still loading after 20 seconds and loads it again on Retry', async () => {
     renderDock();
     await pressOpen();
@@ -341,7 +431,7 @@ describe('the card of a scout that works in the browser', () => {
     renderDock();
     await pressOpen();
     hear({ isAway: true, place: long });
-    screen.getByText(`This opened ${new URL(long).host}`);
+    screen.getByText(`analytics.acme.test opened ${new URL(long).host}`);
     screen.getByRole('button', { name: `Use ${new URL(long).host}` });
   });
 

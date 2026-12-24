@@ -2,13 +2,14 @@ use std::collections::HashSet;
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
-use tauri::{AppHandle, Manager, Runtime};
+use tauri::{AppHandle, Manager, Runtime, Url};
 
 use super::acts::{live_origin_of, Env, Script};
 use super::facts::{parse, ControlRead};
 use super::live::with_env;
 use super::never::origin_of_text;
 use super::sign_in::is_sign_in_page;
+use crate::browser::guard;
 use crate::browser::lend::TabLend;
 use crate::browser::registry::{BrowserRegistry, ReadyNote, TabState};
 use crate::platform::web_act;
@@ -33,9 +34,19 @@ pub(super) enum Next {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Seen {
     navigation: u64,
-    url: String,
+    page: String,
     place: String,
+    can_lend: bool,
     is_at_sign_in: bool,
+}
+
+fn page_of(url: &str) -> String {
+    let Ok(mut page) = Url::parse(url) else {
+        return url.to_string();
+    };
+    page.set_query(None);
+    page.set_fragment(None);
+    page.to_string()
 }
 
 fn seen_of(env: &Env<'_>, lend: &TabLend) -> Option<Seen> {
@@ -44,7 +55,8 @@ fn seen_of(env: &Env<'_>, lend: &TabLend) -> Option<Seen> {
         return None;
     }
     let navigation = env.registry.navigation_of(&lend.tab_id)?;
-    let place = live_origin_of(env, env.page.live_url().as_ref())?;
+    let live = env.page.live_url()?;
+    let place = live_origin_of(env, Some(&live))?;
     if lend.act.is_away == (place == lend.origin) {
         return None;
     }
@@ -65,8 +77,9 @@ fn seen_of(env: &Env<'_>, lend: &TabLend) -> Option<Seen> {
     Some(Seen {
         navigation,
         is_at_sign_in: is_sign_in_page(&page.url, page.has_password),
-        url: page.url,
+        page: page_of(&page.url),
         place,
+        can_lend: guard::may_lend(&live, env.origins),
     })
 }
 
@@ -89,6 +102,7 @@ pub(super) fn look(env: &Env<'_>, followed: &Followed, last: &mut Option<Seen>) 
             generation: followed.generation,
             navigation: seen.navigation,
             place: &seen.place,
+            can_lend: seen.can_lend,
             is_at_sign_in: seen.is_at_sign_in,
             is_settled,
         })

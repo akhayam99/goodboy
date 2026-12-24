@@ -14,6 +14,7 @@ export const keptTabOf = ({ lent, earlier, isUserAsked, nowMs }: Params): string
   if (lent === null) {
     return null;
   }
-  const lastUsedAt = lent.lastActAt ?? earlier.settledAt ?? earlier.createdAt;
+  const endedAt = earlier.settledAt ?? earlier.createdAt;
+  const lastUsedAt = Math.max(lent.lastActAt ?? endedAt, endedAt);
   return isUserAsked || nowMs - lastUsedAt <= FRESH_MS ? lent.tabId : null;
 };

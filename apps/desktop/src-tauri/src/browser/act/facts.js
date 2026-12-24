@@ -328,6 +328,10 @@ const hitOf = (e) => {
   return { x, y, isClear };
 };
 
+const hasPopupOf = (e) =>
+  attr(e, 'aria-expanded') !== null ||
+  !['', 'false'].includes((attr(e, 'aria-haspopup') ?? '').trim().toLowerCase());
+
 const ownFactsOf = (e, s, form) => {
   const tag = localOf(e);
   const type = (attr(s, 'type') ?? '').toLowerCase();
@@ -359,7 +363,7 @@ const ownFactsOf = (e, s, form) => {
       options: tag === 'select' ? [...e.options].slice(0, 30).map((o) => clean(o.text)) : [],
       isOn: isTick ? !!s.checked : aria.includes('true'),
       isDisabled: matches(s, ':disabled') || attr(s, 'aria-disabled') === 'true',
-      hasPopup: s === e && (attr(e, 'aria-expanded') !== null || attr(e, 'aria-haspopup') !== null),
+      hasPopup: s === e && hasPopupOf(e),
     },
   };
 };
