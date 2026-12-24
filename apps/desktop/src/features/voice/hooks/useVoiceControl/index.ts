@@ -16,6 +16,7 @@ import { planHereOf } from '../../planHereOf';
 import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
 import { toggleAssistant } from '../../toggleAssistant';
 import type { FaultParams } from '../../talkHoldOf';
+import { warmCommandWords } from '../../warmCommandWords';
 import { warmSpeechEngine } from '../../warmSpeechEngine';
 import { offeredLanguagesOf } from '../../offeredLanguagesOf';
 import { vocabularyOf } from '../../vocabularyOf';
@@ -50,6 +51,13 @@ const startDictation = ({ target }: DictateParams): void =>
 
 const recheckOnFocus = (): void => {
   void recheckMicPermission({ getState: useAppStore.getState });
+  const state = useAppStore.getState();
+  const workspaceId = voiceWorkspaceOf({ state });
+  if (workspaceId === null) {
+    return;
+  }
+  void state.loadVoiceTurns({ workspaceId });
+  void state.loadVoiceThread({ workspaceId, isFresh: true });
 };
 
 export const useVoiceControl = (): void => {
@@ -161,6 +169,7 @@ export const useVoiceControl = (): void => {
       windowVoiceRelease.begin({ windowLabel: windowLabelOf() });
     }
     void state.loadVoiceLanguage();
+    void warmCommandWords();
   }, []);
 
   const workspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));

@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../store/storyHarness';
 import { commandWordsOf } from '../../commands/commandWordsOf';
+import { commandWordsSlot } from '../commandWordsSlot';
+import { warmCommandWords } from '../warmCommandWords';
 import { voiceCaptureCancel } from './voiceCaptureCancel';
 import { voiceCaptureStart } from './voiceCaptureStart';
 import { voiceCaptureStop } from './voiceCaptureStop';
@@ -15,8 +17,10 @@ vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 
-beforeEach(() => {
+beforeEach(async () => {
   resetStorySpies();
+  commandWordsSlot.words = null;
+  await warmCommandWords();
   stubStoryInvoke({
     voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
     voice_capture_stop: () => null,
@@ -46,6 +50,52 @@ describe('voice command wrappers', () => {
       offered: ['it', 'en'],
       settled: null,
     });
+  });
+
+  it.each([
+    ['hold to talk', 'voice_capture_start', voiceCaptureStart],
+    ['dictation', 'voice_listen_start', voiceListenStart],
+  ])('%s opens the microphone at once when the words are not loaded yet', (_, command, start) => {
+    commandWordsSlot.words = null;
+
+    void start({
+      windowLabel: 'main',
+      language: 'auto',
+      vocabulary: ['ledger-core'],
+      offered: ['it', 'en'],
+      settled: null,
+    });
+
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith(command, {
+      windowLabel: 'main',
+      language: 'auto',
+      vocabulary: { names: ['ledger-core'], words: {} },
+      offered: ['it', 'en'],
+      settled: null,
+    });
+  });
+
+  it('opens the microphone without the words when they fail to load', async () => {
+    commandWordsSlot.words = null;
+    vi.doMock('../../commands/commandWordsOf', () => {
+      throw new Error('chunk load failed');
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    await warmCommandWords();
+    const started = await voiceCaptureStart({
+      windowLabel: 'main',
+      language: 'auto',
+      vocabulary: [],
+      offered: ['it', 'en'],
+      settled: null,
+    });
+    await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(2));
+    vi.doUnmock('../../commands/commandWordsOf');
+    warn.mockRestore();
+
+    expect(started).toEqual({ captureId: 'voice-capture-1' });
+    expect(commandWordsSlot.words).toBeNull();
   });
 
   it('stop and cancel name the capture they end', async () => {

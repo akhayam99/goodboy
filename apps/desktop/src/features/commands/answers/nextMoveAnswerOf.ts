@@ -16,7 +16,10 @@ type Params = {
   readonly now: number;
 };
 
-const UPDATE_PHRASE = 'update all my projects';
+const UPDATE_PHRASES: Readonly<{ [language: string]: string }> = {
+  en: 'update all my projects',
+  it: 'aggiorna tutti i progetti a main',
+};
 
 export const nextMoveAnswerOf = ({ state, now }: Params): Answer => {
   const sessions = openSessionsOf({ state });
@@ -50,8 +53,11 @@ export const nextMoveAnswerOf = ({ state, now }: Params): Answer => {
   ).filter((project) => (state.repoDivergence[project.id]?.behind ?? 0) > 0);
   if (behind.length > 0) {
     const many = countNoun({ count: behind.length, one: 'project' });
+    const { choice, settled } = state.voiceLanguage;
+    const language = state.voiceHeard?.language ?? settled ?? choice;
+    const phrase = UPDATE_PHRASES[language] ?? UPDATE_PHRASES['en'] ?? '';
     return answerOf({
-      headline: `${many} ${behind.length === 1 ? 'is' : 'are'} behind main. Say "${UPDATE_PHRASE}"`,
+      headline: `${many} ${behind.length === 1 ? 'is' : 'are'} behind main. Say "${phrase}"`,
       now,
       facts: behind.map((project) => ({
         label: project.name,

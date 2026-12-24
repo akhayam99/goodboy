@@ -13,6 +13,7 @@ import { searchGuide } from './searchGuide';
 const FEATURE_DOCS = join(__dirname, '..', '..', '..', '..', '..', '..', 'docs', 'features');
 const VOICE_SOURCES = join(__dirname, '..');
 const CONTRIBUTOR_LINE = 'This part is for contributors';
+const NOT_LOADED = { sections: [] };
 
 const areas = readdirSync(FEATURE_DOCS)
   .filter((file) => file.endsWith('.md'))
@@ -61,7 +62,7 @@ describe('the guide the assistant reads', () => {
   it('gives each section short, with the handle of the page it opens', async () => {
     await loadGuideIndex();
 
-    const data = lookGuide({ handles: handleTableOf(), query: 'rebase conflict' });
+    const data = lookGuide({ handles: handleTableOf(), query: 'rebase conflict' }) ?? NOT_LOADED;
 
     expect(data.sections.length).toBeGreaterThan(0);
     expect(data.sections.length).toBeLessThanOrEqual(3);
@@ -73,7 +74,7 @@ describe('the guide the assistant reads', () => {
     expect(JSON.stringify(data).length).toBeLessThan(3000);
   });
 
-  it('says the guide has nothing when no section matches or the guide is not loaded', async () => {
+  it('says the guide has nothing when no section matches, and nothing at all when it is not loaded', async () => {
     await loadGuideIndex();
     expect(lookGuide({ handles: handleTableOf(), query: 'zzqqxx' })).toMatchObject({
       sections: [],
@@ -82,7 +83,7 @@ describe('the guide the assistant reads', () => {
 
     const loaded = guideIndexSlot.index;
     guideIndexSlot.index = null;
-    expect(lookGuide({ handles: handleTableOf(), query: 'rebase' }).sections).toEqual([]);
+    expect(lookGuide({ handles: handleTableOf(), query: 'rebase' })).toBeNull();
     guideIndexSlot.index = loaded;
   });
 

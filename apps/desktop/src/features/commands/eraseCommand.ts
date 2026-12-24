@@ -17,6 +17,7 @@ export const eraseCommand = <A>({ command }: Params<A>): AnyVoiceCommand => {
   const isLeaving = command.isLeaving;
   const isSaid = command.isSaid;
   const movesTo = command.movesTo;
+  const quote = command.quote;
   const seen = command.seen;
   const typedOf = ({ args }: ArgsParams): A | null => typedArgsOf({ schema: command.args, args });
   return {
@@ -67,6 +68,14 @@ export const eraseCommand = <A>({ command }: Params<A>): AnyVoiceCommand => {
           isSaid: ({ args, state, said }) => {
             const typed = typedOf({ args });
             return typed !== null && isSaid({ args: typed, state, said });
+          },
+        }),
+    ...(quote === undefined
+      ? {}
+      : {
+          quote: ({ args, state }) => {
+            const typed = typedOf({ args });
+            return typed === null ? null : quote({ args: typed, state });
           },
         }),
     ...(seen === undefined

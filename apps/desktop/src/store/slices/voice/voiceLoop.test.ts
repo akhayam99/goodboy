@@ -9,6 +9,7 @@ vi.mock('../../../shared/lib/db', async () =>
   (await import('../../storyHarness')).dbLibModuleMock(),
 );
 
+import { guideIndexSlot } from '../../../features/voice/guide/guideIndexSlot';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -188,6 +189,24 @@ describe('the tool loop', () => {
     });
     expect(store.getState().voiceThread?.focus.some((ref) => ref.kind === 'guide')).toBe(false);
     expect(kit.log).toEqual([]);
+  });
+
+  it('says the guide can not be read when it failed to load, never that it has nothing', async () => {
+    const loaded = guideIndexSlot.index;
+    guideIndexSlot.index = null;
+    vi.doMock('../../../features/voice/guide/guideIndex', () => {
+      throw new Error('chunk load failed');
+    });
+    model.say({
+      text: round({ calls: [{ tool: 'look.guide', args: { query: 'rebase conflict' } }] }),
+    });
+
+    await say('how does a rebase conflict work');
+    vi.doUnmock('../../../features/voice/guide/guideIndex');
+    guideIndexSlot.index = loaded;
+
+    expect(model.prompts[1]?.userMessage).toContain("The guide can't be read right now.");
+    expect(model.prompts[1]?.userMessage).not.toContain('The guide has nothing');
   });
 
   it('refuses a fifth round with an end line', async () => {

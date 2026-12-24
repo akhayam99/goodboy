@@ -11,9 +11,16 @@ type Params = {
   readonly workspaceId: string;
   readonly turn: VoiceTurnInput;
   readonly now: number;
+  readonly isFront?: boolean;
 };
 
-export const nextThread = ({ thread, workspaceId, turn, now }: Params): VoiceThreadRecord => {
+export const nextThread = ({
+  thread,
+  workspaceId,
+  turn,
+  now,
+  isFront = true,
+}: Params): VoiceThreadRecord => {
   const base =
     thread !== null && isThreadLive({ thread, workspaceId })
       ? thread
@@ -22,7 +29,7 @@ export const nextThread = ({ thread, workspaceId, turn, now }: Params): VoiceThr
   const { refs, isTainted = false, answer, steps, reads, ...said } = turn;
   return {
     ...base,
-    lastAt: at,
+    lastAt: isFront ? at : base.lastAt,
     focus: pushFocus({
       focus: base.focus,
       refs: refs.filter((ref) => ref.kind !== GUIDE_REF_KIND),

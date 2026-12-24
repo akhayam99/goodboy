@@ -50,6 +50,7 @@ type TextParams = {
 };
 
 const NOT_YET = "That read isn't available yet.";
+const GUIDE_UNREAD = "The guide can't be read right now. Say so, and make nothing up.";
 
 const handleValueOf = ({ args, name, handles, kind }: KindParams): ResolvedValue | null => {
   const raw = args[name];
@@ -175,10 +176,8 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
     return { isOk: true, data: lookTerminals({ ...base, workspaceId }) };
   }
   if (tool === 'look.guide') {
-    return {
-      isOk: true,
-      data: lookGuide({ handles, query: argTextOf({ args, name: 'query' }) ?? '' }),
-    };
+    const data = lookGuide({ handles, query: argTextOf({ args, name: 'query' }) ?? '' });
+    return data === null ? { isOk: false, reason: GUIDE_UNREAD } : { isOk: true, data };
   }
   if (tool === 'look.projects') {
     return { isOk: true, data: lookProjects({ ...base, workspaceId }) };

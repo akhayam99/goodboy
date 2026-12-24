@@ -6,11 +6,12 @@ type Params = {
 };
 
 const NO_KEY = '|';
+const NEGATED = /(?:^|[^\p{L}])(?:non|don'?t|do not|never|mai)(?:[^\p{L}]|$)/iu;
 const JOINERS: ReadonlySet<string> = new Set(['poi', 'then', 'e', 'and']);
 
 export const areKeysSaid = ({ keys, said }: Params): boolean => {
   const wanted = terminalKeysOf({ text: keys });
-  if (!wanted.isOk || said.trim().endsWith('?')) {
+  if (!wanted.isOk || said.trim().endsWith('?') || NEGATED.test(said)) {
     return false;
   }
   const heard = said

@@ -10,6 +10,7 @@ import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { NOTHING_CHANGED, READ_FAILED } from '../notifications/errorRecovery';
 import type {
   GetFn,
+  LoadVoiceThreadParams,
   NoteVoicePickParams,
   RecordVoiceTurnParams,
   SetFn,
@@ -29,16 +30,44 @@ type Deps = {
   readonly latest: LatestOnly;
 };
 
+type Rows = ReadonlyArray<VoiceThreadRecord>;
+
 type WorkParams<T> = {
   readonly work: () => Promise<T>;
 };
 
+type RowsParams = {
+  readonly rows: Rows;
+};
+
+type ReadParams<T> = VoiceThreadTargetParams & {
+  readonly work: (params: RowsParams) => Promise<T>;
+  readonly missed: T;
+};
+
 type SaveParams = {
   readonly thread: VoiceThreadRecord;
+  readonly isFront: boolean;
+};
+
+type RowParams = {
+  readonly rows: Rows;
+  readonly threadId: string;
+};
+
+type TargetParams = VoiceThreadTargetParams & {
+  readonly rows: Rows;
+  readonly threadId: string | null;
 };
 
 type FoldParams = VoiceThreadTargetParams & {
   readonly threadId: string;
+};
+
+type CutParams = FoldParams & {
+  readonly summary: string;
+  readonly folded: ReadonlySet<string>;
+  readonly isFront: boolean;
 };
 
 type CloseParams = VoiceThreadTargetParams & {
@@ -48,6 +77,10 @@ type CloseParams = VoiceThreadTargetParams & {
 
 type CompleteParams = VoiceThreadTargetParams & {
   readonly shouldStop: () => boolean;
+};
+
+type ErrorParams = {
+  readonly error: unknown;
 };
 
 type WarnParams = VoiceThreadTargetParams & {
@@ -64,21 +97,77 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
     return next;
   };
 
-  const save = async ({ thread }: SaveParams): Promise<boolean> => {
+  const warnSave = ({ error }: ErrorParams): void => {
+    void get().reportError({
+      title: "Couldn't save the voice conversation",
+      error,
+      recovery: NOTHING_CHANGED,
+      coalesceKey: 'voice-thread',
+    });
+  };
+
+  const save = async ({ thread, isFront }: SaveParams): Promise<boolean> => {
     try {
       await saveVoiceThread({ db: tauriDatabase, record: thread });
     } catch (error: unknown) {
-      void get().reportError({
-        title: "Couldn't save the voice conversation",
-        error,
-        recovery: NOTHING_CHANGED,
-        coalesceKey: 'voice-thread',
-      });
+      warnSave({ error });
       return false;
     }
-    set({ voiceThread: thread, voiceTopics: topicsWith({ topics: get().voiceTopics, thread }) });
+    const front = get().voiceThread;
+    const voiceTopics = topicsWith({ topics: get().voiceTopics, thread });
+    if (isFront) {
+      set({ voiceThread: thread, voiceTopics });
+      return true;
+    }
+    if (front !== null && front.workspaceId === thread.workspaceId) {
+      set({ voiceTopics });
+    }
     return true;
   };
+
+  const withRows = <T>({ workspaceId, work, missed }: ReadParams<T>): Promise<T> =>
+    serial({
+      work: async () => {
+        let rows: Rows;
+        try {
+          rows = await listVoiceThreads({ db: tauriDatabase, workspaceId });
+        } catch (error: unknown) {
+          warnSave({ error });
+          return missed;
+        }
+        return work({ rows });
+      },
+    });
+
+  const rowOf = ({ rows, threadId }: RowParams): VoiceThreadRecord | null => {
+    const front = get().voiceThread;
+    return (
+      rows.find((row) => row.id === threadId) ??
+      (front !== null && front.id === threadId ? front : null)
+    );
+  };
+
+  const targetOf = ({ rows, threadId, workspaceId }: TargetParams): VoiceThreadRecord | null => {
+    if (threadId !== null) {
+      return rowOf({ rows, threadId });
+    }
+    const front = get().voiceThread;
+    return rows[0] ?? (front !== null && front.workspaceId === workspaceId ? front : null);
+  };
+
+  const cut = ({ workspaceId, threadId, summary, folded, isFront }: CutParams): Promise<boolean> =>
+    withRows({
+      workspaceId,
+      missed: false,
+      work: async ({ rows }) => {
+        const current = rowOf({ rows, threadId });
+        if (current === null || (isFront && get().voiceThread?.id !== threadId)) {
+          return false;
+        }
+        const turns = current.turns.filter((turn) => !folded.has(turn.id));
+        return save({ thread: { ...current, summary, turns }, isFront });
+      },
+    });
 
   const warned = new Set<string>();
 
@@ -114,10 +203,11 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
     thread,
     nextId,
   }: CloseParams): Promise<boolean> => {
-    if (thread === null || thread.id === nextId || thread.turns.length === 0) {
+    if (thread === null || thread.id === nextId || thread.workspaceId !== workspaceId) {
       return false;
     }
-    const claim = latest.claim({ key: `${CLOSE_KEY}:${thread.id}` });
+    const threadId = thread.id;
+    const claim = latest.claim({ key: `${CLOSE_KEY}:${threadId}` });
     if (
       !(await untilVoiceIdle({
         isBusy: () => isVoiceBusy({ get }),
@@ -126,29 +216,28 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
     ) {
       return false;
     }
+    const row = await withRows({
+      workspaceId,
+      missed: null,
+      work: async ({ rows }) => rows.find((candidate) => candidate.id === threadId) ?? thread,
+    });
+    if (row === null || row.turns.length === 0) {
+      return false;
+    }
     const summary = await foldVoiceSummary({
-      summary: thread.summary,
-      turns: thread.turns,
+      summary: row.summary,
+      turns: row.turns,
       complete: completeFor({ workspaceId, shouldStop: () => !claim.isCurrent() }),
-    }).catch((error: unknown) => warnFold({ workspaceId, threadId: thread.id, error }));
+    }).catch((error: unknown) => warnFold({ workspaceId, threadId, error }));
     if (summary === null || !claim.isCurrent()) {
       return false;
     }
-    const closed: VoiceThreadRecord = { ...thread, summary, turns: [] };
-    try {
-      await saveVoiceThread({ db: tauriDatabase, record: closed });
-    } catch (error: unknown) {
-      void get().reportError({
-        title: "Couldn't save the voice conversation",
-        error,
-        recovery: NOTHING_CHANGED,
-        coalesceKey: 'voice-thread',
-      });
-      return false;
+    const folded = new Set(row.turns.map((turn) => turn.id));
+    const isCut = await cut({ workspaceId, threadId, summary, folded, isFront: false });
+    if (isCut) {
+      warned.delete(threadId);
     }
-    warned.delete(thread.id);
-    set({ voiceTopics: topicsWith({ topics: get().voiceTopics, thread: closed }) });
-    return true;
+    return isCut;
   };
 
   const foldVoiceThread = async ({ workspaceId, threadId }: FoldParams): Promise<boolean> => {
@@ -178,28 +267,17 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
     }
     warned.delete(threadId);
     const folded = new Set(turns.map((turn) => turn.id));
-    return serial({
-      work: async () => {
-        const current = get().voiceThread;
-        if (current === null || current.id !== threadId) {
-          return false;
-        }
-        return save({
-          thread: {
-            ...current,
-            summary,
-            turns: current.turns.filter((turn) => !folded.has(turn.id)),
-          },
-        });
-      },
-    });
+    return cut({ workspaceId, threadId, summary, folded, isFront: true });
   };
 
-  const loadVoiceThread = async ({ workspaceId }: VoiceThreadTargetParams): Promise<boolean> => {
+  const loadVoiceThread = async ({
+    workspaceId,
+    isFresh = false,
+  }: LoadVoiceThreadParams): Promise<boolean> => {
     const claim = latest.claim({ key: LOAD_KEY });
     return serial({
       work: async () => {
-        if (get().voiceThread?.workspaceId === workspaceId) {
+        if (!isFresh && get().voiceThread?.workspaceId === workspaceId) {
           return true;
         }
         try {
@@ -223,20 +301,26 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
 
   const recordVoiceTurn = async ({
     workspaceId,
+    threadId = null,
     turn,
   }: RecordVoiceTurnParams): Promise<boolean> => {
-    const saved = await serial({
-      work: async () => {
-        const previous = get().voiceThread;
-        const thread = nextThread({ thread: previous, workspaceId, turn, now: Date.now() });
-        return (await save({ thread })) ? { thread, previous } : null;
+    const saved = await withRows({
+      workspaceId,
+      missed: null,
+      work: async ({ rows }) => {
+        const base = targetOf({ rows, threadId, workspaceId });
+        const front = get().voiceThread;
+        const isFront =
+          front === null ||
+          (front.workspaceId === workspaceId && (base === null || base.id === front.id));
+        const thread = nextThread({ thread: base, workspaceId, turn, now: Date.now(), isFront });
+        return (await save({ thread, isFront })) ? { thread, isFront } : null;
       },
     });
     if (saved === null) {
       return false;
     }
-    void closeVoiceThread({ workspaceId, thread: saved.previous, nextId: saved.thread.id });
-    if (foldableTurnsOf({ thread: saved.thread }).length > 0) {
+    if (saved.isFront && foldableTurnsOf({ thread: saved.thread }).length > 0) {
       void foldVoiceThread({ workspaceId, threadId: saved.thread.id });
     }
     return true;
@@ -247,7 +331,7 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
       work: async () => {
         const previous = get().voiceThread;
         const thread = freshThread({ workspaceId, now: Date.now() });
-        return (await save({ thread })) ? { thread, previous } : null;
+        return (await save({ thread, isFront: true })) ? { thread, previous } : null;
       },
     });
     if (started === null) {
@@ -258,16 +342,15 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
   };
 
   const noteVoicePick = ({ workspaceId, turnId, picked }: NoteVoicePickParams): Promise<boolean> =>
-    serial({
-      work: async () => {
-        const thread = get().voiceThread;
+    withRows({
+      workspaceId,
+      missed: false,
+      work: async ({ rows }) => {
+        const front = get().voiceThread;
+        const known = front !== null && front.workspaceId === workspaceId ? [...rows, front] : rows;
+        const thread = known.find((row) => row.turns.some((turn) => turn.id === turnId));
         const turn = thread?.turns.find((candidate) => candidate.id === turnId);
-        if (
-          thread === null ||
-          thread.workspaceId !== workspaceId ||
-          turn?.asked === undefined ||
-          turn.asked.picked !== null
-        ) {
+        if (thread === undefined || turn?.asked === undefined || turn.asked.picked !== null) {
           return false;
         }
         const asked = { ...turn.asked, picked };
@@ -278,6 +361,7 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
               candidate.id === turnId ? { ...candidate, asked } : candidate,
             ),
           },
+          isFront: front !== null && front.id === thread.id,
         });
       },
     });

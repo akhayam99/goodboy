@@ -16,6 +16,7 @@ import { loopTurnOf } from '../../../features/voice/loop/loopTurnOf';
 import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
 import { targetRefOf } from '../../../features/voice/loop/targetRefOf';
 import { voiceTurnInputOf } from '../../../features/voice/loop/voiceTurnInputOf';
+import { liveThreadIdOf } from '../../../features/voice/thread/liveThreadIdOf';
 import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlistOf';
 import { commandToolsOf } from '../../../features/voice/tools/commandToolsOf';
@@ -67,9 +68,7 @@ type EndParams = {
   readonly asked?: AskedParams;
 };
 
-type Step = 'next' | 'wait' | 'over';
-
-type StepsResult = Step | UtteranceRoute;
+type StepsResult = 'next' | 'wait' | 'over' | UtteranceRoute;
 
 type RouteParams = {
   readonly value: StepsResult;
@@ -172,12 +171,8 @@ export const runVoiceLoop =
       addLoopItems({ set, loopId: heardId, items });
     };
 
-    const threadOf = get().voiceThread;
     const meta = {
-      threadId:
-        threadOf !== null && workspaceId !== null && threadOf.workspaceId === workspaceId
-          ? threadOf.id
-          : null,
+      threadId: liveThreadIdOf({ thread: get().voiceThread, workspaceId }),
       workspaceId,
       place: turnPlaceOf({ state: get() }),
     };
@@ -234,6 +229,7 @@ export const runVoiceLoop =
       }
       await get().recordVoiceTurn({
         workspaceId,
+        threadId: meta.threadId,
         turn: {
           id: planId ?? heardId,
           said: shown,
@@ -334,6 +330,7 @@ export const runVoiceLoop =
         });
         return;
       }
+      isTainted = isTainted || plan.steps.some((step) => typeof step.quoted === 'string');
       await save({ status: 'running', outcome: null });
       const route = await think();
       if (route !== null) {
@@ -393,6 +390,7 @@ export const runVoiceLoop =
           said,
           focus,
           workspaceId: phraseWorkspaceId,
+          threadId: meta.threadId,
           handles,
           onSettled: ({ planId: settledPlanId }) => settled({ settledPlanId }),
         };

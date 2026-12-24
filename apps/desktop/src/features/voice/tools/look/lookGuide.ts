@@ -15,8 +15,11 @@ const NOTHING = 'The guide has nothing on those words. Say so, and make nothing 
 
 export const lookGuide = ({ handles, query }: Params) => {
   const index = guideIndexSlot.index;
-  const found = index === null ? [] : searchGuide({ sections: index.sections, query });
-  if (index === null || found.length === 0) {
+  if (index === null) {
+    return null;
+  }
+  const found = searchGuide({ sections: index.sections, query });
+  if (found.length === 0) {
     return { sections: [], note: NOTHING, concluded: 'Nothing in the guide' };
   }
   return {

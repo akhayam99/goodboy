@@ -1,4 +1,6 @@
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
+import { commandWordsSlot } from '../commandWordsSlot';
+import { warmCommandWords } from '../warmCommandWords';
 import type { StartedCapture, VoiceLanguage, VoiceLanguageHints } from '../voiceTypes';
 
 type Params = VoiceLanguageHints & {
@@ -7,18 +9,21 @@ type Params = VoiceLanguageHints & {
   readonly vocabulary: ReadonlyArray<string>;
 };
 
-export const voiceCaptureStart = async ({
+export const voiceCaptureStart = ({
   windowLabel,
   language,
   vocabulary,
   offered,
   settled,
 }: Params): Promise<StartedCapture> => {
-  const { commandWordsOf } = await import('../../commands/commandWordsOf');
+  void warmCommandWords();
   return invokeCommand<StartedCapture>('voice_capture_start', {
     windowLabel,
     language,
-    vocabulary: { names: vocabulary, words: commandWordsOf({ languages: offered }) },
+    vocabulary: {
+      names: vocabulary,
+      words: commandWordsSlot.words?.({ languages: offered }) ?? {},
+    },
     offered,
     settled,
   });

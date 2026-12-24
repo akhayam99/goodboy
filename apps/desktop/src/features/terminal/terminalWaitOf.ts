@@ -29,7 +29,7 @@ export const terminalWaitOf = ({ tab, fact }: Params): TerminalWait => {
   }
   const last = fact.text === null ? undefined : lastLinesOf({ text: fact.text, count: 1 })[0];
   const line = last === undefined ? null : last.replace(CONTROL, '').trim().slice(-QUESTION_CHARS);
-  if (!fact.isBusy && fact.isSecretInput !== true) {
+  if (fact.isBusy === false && fact.isSecretInput === false) {
     return line !== null && SHELL_ASKS.test(line)
       ? { state: 'waiting', question: line }
       : { state: 'atPrompt', question: null };
@@ -37,6 +37,9 @@ export const terminalWaitOf = ({ tab, fact }: Params): TerminalWait => {
   const isPrompt = line !== null && PROMPT_END.test(line);
   if (fact.isSecretInput === true || (line !== null && isPrompt && SECRET.test(line))) {
     return { state: 'secret', question: line };
+  }
+  if (fact.isBusy === null || fact.isSecretInput === null) {
+    return { state: 'unknown', question: null };
   }
   if (line !== null && (isPrompt || ASKS.test(line))) {
     return { state: 'waiting', question: line };

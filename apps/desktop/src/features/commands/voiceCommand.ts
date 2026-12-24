@@ -53,6 +53,7 @@ export type VoiceCommand<A> = {
   readonly isLeaving?: (params: CommandReadParams<A>) => boolean;
   readonly confirmNow?: (params: CommandReadParams<A>) => ConfirmPrompt | null;
   readonly isSaid?: (params: CommandSaidParams<A>) => boolean;
+  readonly quote?: (params: CommandReadParams<A>) => string | null;
   readonly seen?: (params: CommandReadParams<A>) => ResolvedArgs;
   readonly prepare?: (params: PrepareParams) => Promise<void>;
   readonly describe: (params: CommandReadParams<A>) => string;

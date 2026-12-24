@@ -8,6 +8,7 @@ vi.mock('../../../shared/lib/db', async () =>
   (await import('../../storyHarness')).sqliteDbLibModuleMock(),
 );
 
+import { listVoiceThreads } from '@goodboy/db/voice-thread';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
@@ -17,6 +18,7 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import { VOICE_NEW_TOPIC } from '../../../features/commands/map/voiceNewTopic';
+import { openChoiceTurnIdOf } from '../../../features/voice/openChoiceTurnIdOf';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -96,6 +98,27 @@ const say = ({ text, language = 'en', source = 'typed' }: SayParams) =>
   store.getState().submitUtterance({ text, language, source, ports: kit.ports });
 
 const thread = () => store.getState().voiceThread;
+
+type Gate = {
+  readonly promise: Promise<void>;
+  readonly open: () => void;
+};
+
+const gateOf = (): Gate => {
+  let open: () => void = () => undefined;
+  const promise = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return { promise, open };
+};
+
+const foldCalls = () =>
+  model.prompts.filter((prompt) => prompt.systemPrompt.includes('running summary'));
+
+const asked = () =>
+  model.prompts.filter((prompt) => !prompt.systemPrompt.includes('running summary'));
+
+const savedIn = (workspaceId: WorkspaceId) => listVoiceThreads({ db: storySqlite(), workspaceId });
 
 const lastPrompt = (): string =>
   model.prompts.filter((prompt) => !prompt.systemPrompt.includes('running summary')).at(-1)
@@ -262,6 +285,27 @@ describe('a question asked back', () => {
     expect(lastPrompt()).toContain('picked "A browser tab"');
   });
 
+  it('sends "the second one" to the model once the question is ten minutes old', async () => {
+    model.say({ text: askBack(OPEN_WHAT) });
+    await say({ text: 'open one' });
+    const asked = store.getState().voiceTurnIds[0] ?? '';
+    const entry = store.getState().voiceTurns[asked];
+    const old = new Date(Date.now() - 11 * 60_000).toISOString();
+    store.setState({
+      voiceTurns: entry === undefined ? {} : { [asked]: { ...entry, createdAt: old } },
+    });
+
+    expect(openChoiceTurnIdOf({ state: store.getState() })).toBe(asked);
+    await say({ text: 'the second one' });
+
+    expect(store.getState().voiceTurns[asked]?.items).toContainEqual({
+      kind: 'choice',
+      ...OPEN_WHAT,
+      picked: null,
+    });
+    expect(lastPrompt()).toContain('Sentence: "the second one"');
+  });
+
   it('sends a reply in other words to the model with the question', async () => {
     model.say({ text: askBack(OPEN_WHAT) });
     await say({ text: 'open one' });
@@ -319,6 +363,96 @@ describe('one conversation', () => {
 
     expect(lastPrompt()).not.toContain('Two sessions wait for you.');
     expect(thread()?.workspaceId).toBe(HARBORLINE);
+  });
+
+  it('keeps a late answer in the workspace where the phrase was said', async () => {
+    store.setState({ currentWorkspaceId: HARBORLINE, currentSessionId: null });
+    model.say({ text: answer({ text: 'Nothing waits in Harborline.' }) });
+    await say({ text: 'what waits here' });
+    const other = thread();
+    store.setState({ ...fx.state, voiceThread: null });
+    model.say({ text: answer({ text: 'Two sessions wait for you.' }) });
+    await say({ text: 'what needs me' });
+    const first = thread();
+    const gate = gateOf();
+    model.say({ text: answer({ text: 'The webhook retry.' }), gate: gate.promise });
+    const late = say({ text: 'and the first one' });
+    await vi.waitFor(() => expect(asked()).toHaveLength(3));
+
+    store.setState({ currentWorkspaceId: HARBORLINE, currentSessionId: null });
+    await store.getState().loadVoiceThread({ workspaceId: HARBORLINE });
+    gate.open();
+    await late;
+
+    expect(thread()?.id).toBe(other?.id);
+    expect(thread()?.turns.map((turn) => turn.said)).toEqual(['what waits here']);
+    expect(foldCalls()).toEqual([]);
+    expect((await savedIn(HARBORLINE))[0]?.turns).toHaveLength(1);
+    const northwind = await savedIn(fx.workspace.id);
+    expect(northwind.map((row) => row.id)).toEqual([first?.id]);
+    expect(northwind[0]?.turns.map((turn) => turn.said)).toEqual([
+      'what needs me',
+      'and the first one',
+    ]);
+  });
+
+  it('keeps a turn that ends after New topic in the topic where it was said', async () => {
+    model.say({ text: answer({ text: 'Two sessions wait for you.' }) });
+    await say({ text: 'what needs me' });
+    const first = thread();
+    const gate = gateOf();
+    model.say({ text: answer({ text: 'The webhook retry.' }), gate: gate.promise });
+    const late = say({ text: 'and the first one' });
+    await vi.waitFor(() => expect(asked()).toHaveLength(2));
+
+    await store.getState().startVoiceTopic({ workspaceId: fx.workspace.id });
+    const fresh = thread();
+    model.say({ text: 'They asked what needs them.' });
+    gate.open();
+    await late;
+    await vi.waitFor(async () => {
+      const closed = (await savedIn(fx.workspace.id)).find((row) => row.id === first?.id);
+      expect(closed?.summary).toBe('They asked what needs them.');
+    });
+
+    expect(fresh?.id).not.toBe(first?.id);
+    expect(thread()?.id).toBe(fresh?.id);
+    expect(thread()?.turns).toEqual([]);
+    const rows = await savedIn(fx.workspace.id);
+    expect(rows[0]?.id).toBe(fresh?.id);
+    const old = rows.find((row) => row.id === first?.id);
+    const kept = `${foldCalls()[0]?.userMessage ?? ''} ${JSON.stringify(old?.turns ?? [])}`;
+    expect(kept).toContain('and the first one');
+  });
+
+  it('keeps the turns a second window saved in the same topic', async () => {
+    model.say({ text: answer({ text: 'One.' }) });
+    await say({ text: 'first thing' });
+    const stale = thread();
+    model.say({ text: answer({ text: 'Two.' }) });
+    await say({ text: 'second thing' });
+
+    store.setState({ voiceThread: stale });
+    model.say({ text: answer({ text: 'Three.' }) });
+    await say({ text: 'third thing' });
+
+    const all = ['first thing', 'second thing', 'third thing'];
+    expect(thread()?.turns.map((turn) => turn.said)).toEqual(all);
+    expect((await savedIn(fx.workspace.id))[0]?.turns.map((turn) => turn.said)).toEqual(all);
+  });
+
+  it('shows the turns another window added when this one comes back to the front', async () => {
+    model.say({ text: answer({ text: 'One.' }) });
+    await say({ text: 'first thing' });
+    const stale = thread();
+    model.say({ text: answer({ text: 'Two.' }) });
+    await say({ text: 'second thing' });
+    store.setState({ voiceThread: stale, voiceTopics: stale === null ? [] : [stale] });
+
+    await store.getState().loadVoiceThread({ workspaceId: fx.workspace.id, isFresh: true });
+
+    expect(thread()?.turns.map((turn) => turn.said)).toEqual(['first thing', 'second thing']);
+    expect(store.getState().voiceTopics[0]?.turns).toHaveLength(2);
   });
 
   it('starts empty after a new topic', async () => {
