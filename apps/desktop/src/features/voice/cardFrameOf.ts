@@ -1,3 +1,5 @@
+import { CARD_FRAME_SELECTORS } from './cardFrameSelectors';
+
 export type CardFrame = {
   readonly stage: {
     readonly left: number;
@@ -8,19 +10,16 @@ export type CardFrame = {
   readonly viewport: { readonly width: number; readonly height: number };
 };
 
-const STAGE_SELECTOR = '[data-main-stage]';
-const DOCK_SELECTOR = '[data-dock-pane]';
-
 export const cardFrameOf = (): CardFrame => {
   const viewport = { width: window.innerWidth, height: window.innerHeight };
-  const element = document.querySelector(STAGE_SELECTOR);
+  const element = document.querySelector(CARD_FRAME_SELECTORS.column);
   const rect = element === null ? null : element.getBoundingClientRect();
   const stage =
     rect === null || rect.width === 0
       ? null
       : { left: rect.left, right: rect.right, bottom: rect.bottom };
   const middle = stage === null ? 0 : (stage.left + stage.right) / 2;
-  const lefts = Array.from(document.querySelectorAll(DOCK_SELECTOR))
+  const lefts = Array.from(document.querySelectorAll(CARD_FRAME_SELECTORS.dock))
     .map((pane) => pane.getBoundingClientRect())
     .filter((box) => box.width > 0 && box.left > middle)
     .map((box) => box.left);

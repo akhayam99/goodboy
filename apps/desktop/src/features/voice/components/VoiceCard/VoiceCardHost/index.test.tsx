@@ -316,7 +316,7 @@ describe('the card place', () => {
 
   it('sits left of the dock so it never covers a terminal line or a browser tab', () => {
     const stage = document.createElement('div');
-    stage.setAttribute('data-main-stage', '');
+    stage.setAttribute('data-studio-host', '');
     const dock = document.createElement('div');
     dock.setAttribute('data-dock-pane', 'browser');
     document.body.append(stage, dock);
@@ -331,5 +331,41 @@ describe('the card place', () => {
     const host = document.querySelector<HTMLElement>('[data-voice-card-host]');
     const right = Number.parseFloat(host?.style.right ?? '0');
     expect(window.innerWidth - right).toBeLessThanOrEqual(600);
+  });
+
+  it('sits in the page column above the bottom bar on every page', () => {
+    const host = document.createElement('div');
+    host.setAttribute('data-studio-host', '');
+    host.getBoundingClientRect = () => new DOMRect(240, 40, 776, 692);
+    document.body.append(host);
+    mount();
+
+    act(() => {
+      store.setState({ voiceHeard: heardOf({ verdict: 'unheard' }) });
+    });
+
+    const place = document.querySelector<HTMLElement>('[data-voice-card-host]')?.style;
+    expect(window.innerWidth - Number.parseFloat(place?.right ?? '')).toBe(1000);
+    expect(window.innerHeight - Number.parseFloat(place?.bottom ?? '')).toBe(716);
+  });
+
+  it('moves left when a dock opens inside a page that keeps its width', () => {
+    const host = document.createElement('div');
+    host.setAttribute('data-studio-host', '');
+    host.getBoundingClientRect = () => new DOMRect(0, 0, 1024, 768);
+    document.body.append(host);
+    mount();
+    act(() => {
+      store.setState({ voiceHeard: heardOf({ verdict: 'unheard' }) });
+    });
+
+    const dock = document.createElement('div');
+    dock.setAttribute('data-dock-pane', 'monitoring');
+    dock.getBoundingClientRect = () => new DOMRect(600, 0, 424, 768);
+    document.body.append(dock);
+    act(() => store.getState().openDrawer({ kind: 'monitoring', sessionId: null, payload: null }));
+
+    const place = document.querySelector<HTMLElement>('[data-voice-card-host]')?.style;
+    expect(window.innerWidth - Number.parseFloat(place?.right ?? '')).toBe(584);
   });
 });
