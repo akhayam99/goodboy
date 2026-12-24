@@ -325,9 +325,9 @@ Jot a todo, a note or a reminder from the top bar, and find it again on one page
 Say or type what you want done, check the steps, confirm and undo.
 
 - **One chat**: Goodboy is one chat, in the dock.
-- **Click and it listens**: Click the microphone next to Search or run, or tap ⌥ Space.
-- **Hold to talk**: Hold ⌥ Space anywhere in the app for more than a third of a second.
-- **Dictate into a field**: Put the cursor in a text field and hold ⌥ Space.
+- **Click and it listens**: Click the microphone next to Search or run, or tap ⌃ Space.
+- **Hold to talk**: On a Mac, hold fn while Goodboy is in front.
+- **Dictate into a field**: Put the cursor in a text field and hold fn.
 - **Ask a question**: Ask Goodboy about your work and it answers in one short line.
 - **Confirm and undo**: Each step is a row with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
 - **Goodboy in the dock**: Goodboy is the last tool in the dock rail.

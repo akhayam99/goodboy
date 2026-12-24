@@ -18,8 +18,8 @@ afterEach(() => {
 });
 
 describe('shortcutKeysOf', () => {
-  it('splits the voice shortcut into the option glyph and the word Space on darwin', () => {
-    expect(shortcutKeysOf({ id: 'voice.talk' })).toEqual(['⌥', 'Space']);
+  it('splits the voice shortcut into the control glyph and the word Space on darwin', () => {
+    expect(shortcutKeysOf({ id: 'voice.talk' })).toEqual(['⌃', 'Space']);
   });
 
   it('names every key off darwin', () => {

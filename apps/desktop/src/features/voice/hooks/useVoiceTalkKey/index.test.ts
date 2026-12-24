@@ -28,13 +28,13 @@ const settle = async (): Promise<void> => {
 
 const keyDown = (init: KeyboardEventInit = {}): void => {
   window.dispatchEvent(
-    new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true, ...init }),
+    new KeyboardEvent('keydown', { code: 'Space', ctrlKey: true, cancelable: true, ...init }),
   );
 };
 
 const keyUp = (init: KeyboardEventInit = {}): void => {
   holdClock.pass({ ms: 1000 });
-  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true, ...init }));
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', ctrlKey: true, ...init }));
 };
 
 type MountParams = {
@@ -104,10 +104,10 @@ describe('useVoiceTalkKey', () => {
   it('a tap cancels its capture first, then tells the tap, and never stops a phrase', async () => {
     mount();
     window.dispatchEvent(
-      new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true }),
+      new KeyboardEvent('keydown', { code: 'Space', ctrlKey: true, cancelable: true }),
     );
     holdClock.pass({ ms: TAP_MAX_MS - 1 });
-    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', ctrlKey: true }));
     expect(taps).toEqual(['tap-start']);
     await settle();
 
@@ -119,11 +119,11 @@ describe('useVoiceTalkKey', () => {
   it('a key held for the tap limit is push to talk and tells no tap', async () => {
     mount();
     window.dispatchEvent(
-      new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true }),
+      new KeyboardEvent('keydown', { code: 'Space', ctrlKey: true, cancelable: true }),
     );
     await settle();
     holdClock.pass({ ms: TAP_MAX_MS });
-    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', ctrlKey: true }));
     await settle();
 
     expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
@@ -192,11 +192,11 @@ describe('useVoiceTalkKey', () => {
     expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
   });
 
-  it('stops when the option key comes up first', async () => {
+  it('stops when the control key comes up first', async () => {
     mount();
     keyDown();
     await settle();
-    keyUp({ code: 'AltLeft', key: 'Alt', altKey: false });
+    keyUp({ code: 'ControlLeft', key: 'Control', ctrlKey: false });
     await settle();
 
     expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
@@ -283,13 +283,13 @@ describe('useVoiceTalkKey', () => {
   it('an abort during a short hold forgets the press, so the quick release is not a tap', async () => {
     mount();
     window.dispatchEvent(
-      new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true }),
+      new KeyboardEvent('keydown', { code: 'Space', ctrlKey: true, cancelable: true }),
     );
     await settle();
     holdClock.pass({ ms: 100 });
     voiceTalkPort.hold?.abort();
     holdClock.pass({ ms: 100 });
-    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', ctrlKey: true }));
     await settle();
 
     expect(taps).toEqual([]);

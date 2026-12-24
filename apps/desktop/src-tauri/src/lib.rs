@@ -250,7 +250,10 @@ pub fn run() {
                 }
                 return;
             }
-            if let tauri::WindowEvent::Focused(_) = event {
+            if let tauri::WindowEvent::Focused(is_focused) = event {
+                if !is_focused {
+                    voice::fn_key_focus_lost(window.app_handle(), window.label());
+                }
                 calendar::alerts_window::on_main_focus_changed(window);
                 return;
             }
@@ -370,6 +373,7 @@ pub fn run() {
             app.manage(transcribe);
             app.manage(speak::start(app.handle()));
             app.manage(voice::start(app.handle()));
+            voice::start_fn_key(app.handle());
             app.manage(meeting_recorder::start_recorder(app.handle(), engine));
             app.manage(meeting_recorder::start_presence(app.handle()));
             calendar::alerts_runner::start(

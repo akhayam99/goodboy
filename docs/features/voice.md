@@ -9,7 +9,7 @@ Goodboy is one chat, in the dock. Open it with **⌘J**, from Search or run (⌘
 One phrase can mix both, such as "mergia la pull request di payments-api". Goodboy gives the speech engine your command words, project names and session goals. A name like ledger-core then comes out right. A name heard close to one of yours, such as "legger core", is written as your name. Your own names are project names, branches, session titles and open task titles. A "C" or an "Annul" said while a step waits counts as yes or cancel.
 
 - With nothing said yet, the chat shows one sentence and four example phrases. Click a phrase to put it in the box below. Nothing runs until you send it.
-- The box sits under the thread. Enter sends, Esc clears. Click the microphone in it, or tap **⌥ Space**, to talk. While Goodboy listens the box says so, and you can still type in it.
+- The box sits under the thread. Enter sends, Esc clears. Click the microphone in it, or tap **⌃ Space**, to talk. While Goodboy listens the box says so, and you can still type in it.
 - The head reads **Goodboy** with a small status chip, then **N watching** when a watch is open, a widen button, the guide and **…**. The model that answers stays in the box.
 - **Wide** puts the chat at reading width. The widen button in the head turns it on and **Narrow the chat** turns it off. Opening a session, a pull request or a task from a row narrows it, so the thing you opened is not hidden. It is not remembered after a restart.
 - **…** holds **New topic**, **Clear conversation** and the panel entries. **Clear conversation** asks right there, in the menu. Confirm deletes the phrases of this workspace for good and Cancel closes the question. You can also say "clear the Goodboy conversation", and it asks first.
@@ -18,23 +18,27 @@ One phrase can mix both, such as "mergia la pull request di payments-api". Goodb
 
 ### Click and it listens
 
-Click the microphone next to **Search or run**, or tap **⌥ Space**. Goodboy listens and the chat opens. You hold nothing down and you speak as you would in a chat.
+Click the microphone next to **Search or run**, or tap **⌃ Space**. Goodboy listens and the chat opens. You hold nothing down and you speak as you would in a chat.
 
 - The microphone is always in the top bar, at one size. It turns red while it listens, and its bars follow your voice. The microphone in the Goodboy box does the same thing and shows the same state.
 - Your words appear in a bubble on the right as you say them. When you stop for a moment, the bubble becomes your message and Goodboy starts.
 - Every phrase Goodboy hears while it listens goes, as text, to the AI provider you chose. That includes a phrase you did not mean for it. The chat says so the first time you turn it on. The sound stays on your Mac.
 - You can go on talking while Goodboy works. If nothing has run yet, the new words join your phrase and Goodboy starts over with all of it. If something already ran, the new phrase waits and goes next. **Stop** in the box stops the work and drops the phrases that wait.
 - A step that waits for a yes takes a spoken yes or no, said after the question showed. A step that merges, pushes, sends, deletes or allows needs its own word, such as "merge". A plain yes leaves it waiting, and the line says which word works. Any other sentence is a new message, and the step does not run.
-- Click the microphone again, tap **⌥ Space** again or press Esc to stop. The tap also drops a phrase you had not finished. A phrase already written in the chat still runs. Esc first clears the box, then closes a question that waits, then stops listening. Closing the chat stops it too.
+- Click the microphone again, tap **⌃ Space** again or press Esc to stop. The tap also drops a phrase you had not finished. A phrase already written in the chat still runs. Esc first clears the box, then closes a question that waits, then stops listening. Closing the chat stops it too.
 - It stops by itself after a quiet minute, and one line in the chat says so. The minute does not count while Goodboy works on a phrase or waits for your yes. The line also tells you when another Goodboy window took the microphone.
 - When another app comes in front, listening pauses and the box says so. It goes on when you come back to Goodboy. A hold in another Goodboy window takes the microphone from a paused one.
-- While a meeting is being recorded, the click does not start listening and the chat says why. A recording that starts while Goodboy listens stops it, and the chat says so. Holding **⌥ Space** still works.
+- While a meeting is being recorded, the click does not start listening and the chat says why. A recording that starts while Goodboy listens stops it, and the chat says so. Holding **fn** still works.
 - If you change workspace before a phrase runs, it does not run, and a quiet line names it.
 - After a reload of the window the microphone is closed, and you turn listening on again.
 
 ### Hold to talk
 
-Hold **⌥ Space** anywhere in the app for more than a third of a second. Goodboy listens while you hold. Let go to send. A shorter press is the tap that turns listening on or off. You can change the key in Keyboard shortcuts.
+On a Mac, hold **fn** while Goodboy is in front. Goodboy listens while you hold. Let go to send. A tap of fn does nothing. Add any other key or modifier, such as an arrow or Shift, and the hold ends and nothing is sent. The same happens when Goodboy stops being in front. Goodboy hears fn only while it is in front, and macOS asks for no permission.
+
+On a keyboard with no fn, hold **⌃ Space** for more than a third of a second. A shorter press is the tap that turns listening on or off. Off a Mac the key is **Ctrl Shift Alt Space**. You can change this key in Keyboard shortcuts. The fn row there is fixed.
+
+- **⌥ Space** is not bound any more. A key you set yourself stays.
 
 - Your words show as plain text while you speak. A word Goodboy is not sure of yet is fainter, and it turns to the normal colour once it is sure. No bubble shows before the first word. A level bar sits under them. Esc while you hold drops what you said, and nothing runs.
 - You can type instead. Enter sends the line, Esc clears it.
@@ -46,7 +50,7 @@ Hold **⌥ Space** anywhere in the app for more than a third of a second. Goodbo
 
 ### Dictate into a field
 
-Put the cursor in a text field and hold **⌥ Space**. Goodboy writes what you say into that field, at the cursor. It does not run a command and it sends nothing. Only your own Enter sends, as when you type.
+Put the cursor in a text field and hold **fn**. Goodboy writes what you say into that field, at the cursor. It does not run a command and it sends nothing. Only your own Enter sends, as when you type.
 
 - Dictation works in the message and answer boxes of agents and the Lead. It also works in the Ask boxes, the workspace chat and Search or run. The Goodboy box is not a target: a hold there is a spoken turn.
 - The pill reads **Dictating** and the field name. A long name is cut so your words keep the room, and hovering it shows it whole. Words Goodboy is not sure of yet show fainter in the pill, and the field gets only the sure words. The chat never opens.
@@ -59,7 +63,7 @@ Put the cursor in a text field and hold **⌥ Space**. Goodboy writes what you s
 
 ### From any page
 
-You stay where you are. Hold **⌥ Space** on any page and **Search or run** in the top bar becomes the listening pill, with your words as you speak. Let go and it reads Working.
+You stay where you are. Hold **fn** on any page and **Search or run** in the top bar becomes the listening pill, with your words as you speak. Let go and it reads Working.
 
 - When you let go with words, the Goodboy chat opens in the dock with your phrase and the answer. Nothing dims and the page keeps working. If the cursor is in a text field, it stays there: opening the chat never takes the focus from a field where you type. With the chat already open, the pill stays out of the way and the chat shows everything.
 - A question or a confirm is a message in the chat. Enter confirms, Esc cancels, and **1**, **2** or **3** picks a choice. While you type in a field, those keys stay with the field. Enter on a focused control presses that control. Only one confirm is open at a time.
@@ -234,6 +238,10 @@ This part is for contributors and agents who change the feature.
 - Tap or hold: `tapOrHoldOf` reads a key release under `TAP_MAX_MS`, 333 ms, as a tap. `onTapStart` of `useVoiceTalkKey` stops a live listening at the release, before the capture is cancelled, and `onTap` starts one only when none was on. A release that comes from a window blur is never a tap.
 - Heard phrases: `hearPhrase` keeps a transcript that has a `phrase` in `voiceSpoken`, with the workspace of its first words and its `startedAtMs`. `pumpSpoken` sends the finals in order with `isOpenMic`, and drops one whose workspace is no longer in front with `workspaceChangedLineOf`. `spokenStepOf` picks one of three: run, wait, or join the phrase in work through `joinsHeardId` on `submitUtterance`. A phrase that began before the `askedAt` of the waiting step is late and never answers it. `stopVoiceWork`, the Stop of the box, empties `voiceSpoken` through `voiceSpokenForget`.
 - Stops and pauses: `useVoiceControl` stops on a closed chat and calls `setListeningAway` when `watchWindowInFront` reports a change. It follows the app window, so a click in the built-in browser changes nothing. `useListeningEscape` registers Esc after the drawer, so Esc stops listening before it closes the chat, and suspends its layer while a plan waits. `LISTEN_NOTES` holds the lines, and `firstListenNote` shows the provider line once.
+- The fn key: WebKit sends no key event for fn alone, so `platform/key_monitor.rs` adds a local NSEvent monitor for flags changed and key down (`install_fn_hold`). It hears only Goodboy's own windows, so it needs no macOS permission.
+- The fn decision: `platform/fn_hold.rs` is pure, `FnHold::step` over `Input` (`Flags`, `KeyDown`, `FocusLost`) and `Phase` (`Down`, `Up`, `Broken`). Fn alone down is `Down`. Another modifier or any key down while it is held is `Broken`. A hold older than `MAX_HOLD_MS`, a stuck fn after sleep, is `Broken`. A fn held at launch, or still held after a focus loss, starts nothing until it comes up.
+- The fn wire: `voice/fn_key.rs` emits `voice-fn-hold` with `{ phase }` to the front window, and `lib.rs` feeds it `FocusLost` from the window event. `listenFnHold` reads it in the window and `fnGestureOf` turns a release under `TAP_MAX_MS` into a cancel. `useVoiceTalkKey` feeds the same `talkHoldOf` as the web key, and a window blur cancels the hold.
+- Names for the key: `holdKeysOf` names the hold key for the meeting note and the guide. The row **Hold to talk** in Keyboard shortcuts is `holdToTalkRow`, drawn on a Mac only. Tests: `fn_hold.rs`, `fnGestureOf.test.ts`, `useVoiceTalkKey/index.fn.test.ts`, `holdToTalkRow.test.ts`, `holdKeysOf.test.ts`.
 - Listening tests: `listening.test.ts`, `tapOrHoldOf.test.ts`, `ListenButton/index.test.tsx`, `useListeningWait/index.test.ts`, `useListeningEscape/index.test.ts`, `confirmHintOf.test.ts`, `speechNotices.test.tsx` and `voice/session/listen_guard_tests.rs`.
 - Words in: the `voice-transcript` event carries `committed`, `pendingWords` and `isFinal`. `Commits` (`voice/commit.rs`) commits a word once two partials in a row agree on it from the start, and a committed word never moves before the final. `pendingWords` is the text of the words after the committed ones. A partial lands in `voiceHearPartial` as `said` and `pendingWords`.
 - Words on screen: `HeardText` in `@goodboy/ui` writes `said` plain and `pendingWords` after it in the faint colour, the same in the pane, the pill and dictation. It animates nothing, so reduced motion changes nothing. Its polite live region reads only the committed words. `LiveTurn` and `SpokenTurn` draw no bubble while both are empty.
@@ -251,7 +259,7 @@ This part is for contributors and agents who change the feature.
 - Keys: `voice.confirmStep` and `voice.pickFirst` to `voice.pickThird` in the `voiceCard` scope, read through `pageKeyOf`. `useAssistantKeys` is the one owner. `useCardEscape` suspends its layer through `isTypingOutsideCard`.
 - `floatAnnouncementOf` fills one live region that stays mounted for the pill. The line text of a finished step comes from `historyOutcomeOf`, which turns the step into the past through `doneTextOf` and `PAST_VERBS`. `renewConfirmWait` restarts the two minute wait when `ConfirmMessage` shows; an expired wait stays expired and the row offers `askAgain`, which calls `retryHistoryEntry`. `canRepeatTurnOf` hides it, and stops the call, once a step of the phrase is done.
 - Typed from the palette: `CommandsBody` asks `phraseKindOf`, with the start words of the loaded engine, for `strong` or `weak` through `voicePhraseOf` in `buildCommandList`. Question words cover the five `COMMAND_LANGUAGES` of the transcribe helper. `hasMatch` is set when a top 3 row contains the folded query.
-- The command map, the fast lane, the resolver, the round prompt and the thread load on demand. `loadVoiceEngine` fetches them on the first hold of ⌥ Space, the first palette phrase or the first thread. `voiceEngineSlot` keeps them for every later mount. `submitUtterance` and `coordinateLoop` import the rest when a phrase arrives. A failed load marks the phrase `unloaded` through `voiceMarkUnloaded`. `UnloadedPill` (static) and `HeardLine` show it. `retryUnloadedPhrase` loads again and submits the kept phrase only while it still holds the line. `useLoadedOnDemand` reports a failure through `onError` and `hasFailed`. In the palette, `useVoicePhraseOf` turns it into the `notice` row of `CommandsList`. Tests: `useLoadedOnDemand/index.test.ts`, `voiceUnloaded.sqlite.test.tsx`, `voicePhraseUnloaded.sqlite.test.tsx`.
+- The command map, the fast lane, the resolver, the round prompt and the thread load on demand. `loadVoiceEngine` fetches them on the first hold of the talk key, the first palette phrase or the first thread. `voiceEngineSlot` keeps them for every later mount. `submitUtterance` and `coordinateLoop` import the rest when a phrase arrives. A failed load marks the phrase `unloaded` through `voiceMarkUnloaded`. `UnloadedPill` (static) and `HeardLine` show it. `retryUnloadedPhrase` loads again and submits the kept phrase only while it still holds the line. `useLoadedOnDemand` reports a failure through `onError` and `hasFailed`. In the palette, `useVoicePhraseOf` turns it into the `notice` row of `CommandsList`. Tests: `useLoadedOnDemand/index.test.ts`, `voiceUnloaded.sqlite.test.tsx`, `voicePhraseUnloaded.sqlite.test.tsx`.
 - Startup: the Goodboy pane is its own chunk. `useVoiceWatches` loads the engine only while something is watched. Test: `lazy-boundaries.test.ts`.
 - Start words come from `COMMAND_STARTS`: the first word of every `phrases` entry in `COMMAND_MAP` (Italian and English), less a short list of words that are not verbs. Question words stay in `phraseKindOf`.
 - `voicePhraseEntry` opens the chat and runs `submitUtterance` with `source: 'typed'`. Tests: `phraseKindOf.test.ts`, `voicePhrase.sqlite.test.tsx`.

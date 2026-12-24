@@ -13,6 +13,7 @@ pub(crate) mod contacts;
 pub(crate) mod dns_sd;
 #[cfg(target_os = "macos")]
 pub(crate) mod event_kit;
+pub(crate) mod fn_hold;
 pub(crate) mod interface_addresses;
 #[cfg(target_os = "macos")]
 pub(crate) mod key_monitor;

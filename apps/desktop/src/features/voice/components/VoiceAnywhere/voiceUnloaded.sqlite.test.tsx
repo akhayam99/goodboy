@@ -130,13 +130,13 @@ const holdAndSay = async ({ text }: SayParams): Promise<void> => {
   const before = callsTo({ command: 'voice_capture_start' }).length;
   act(() => {
     window.dispatchEvent(
-      new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true }),
+      new KeyboardEvent('keydown', { code: 'Space', ctrlKey: true, cancelable: true }),
     );
   });
   await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(before + 1));
   act(() => {
     holdClock.pass({ ms: 1000 });
-    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', ctrlKey: true }));
   });
   act(() => store.getState().setVoiceMic({ mic: 'ready' }));
   await act(async () => {
