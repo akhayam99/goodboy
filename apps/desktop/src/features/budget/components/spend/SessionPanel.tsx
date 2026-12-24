@@ -1,15 +1,17 @@
 import type { SessionId } from '@goodboy/types';
 import { OpenSessionButton } from '../../../../shared/components/OpenSessionButton';
-import { ErrorStrip, PaneShell, StatCardsSkeleton } from '@goodboy/ui';
+import type { ReactNode } from 'react';
+import { ErrorStrip, PaneShell, StatCardsSkeleton, TruncatedText } from '@goodboy/ui';
 import { failedReadsOf } from '../../../../shared/utils/failedReadsOf';
-import { SpendAnchorTitle } from './SpendAnchorTitle';
+import { NAMES } from '../../../../shared/utils/names';
+import { useStudioBack } from '../../../../shared/hooks/useStudioBack';
 import type { QueryResult } from '../../../../shared/types/queryResult';
 import type { WorkspaceTurn } from './lib';
 import { SessionBudgetContent } from './SessionBudgetContent';
-import type { PaneFrame } from '../../../../shared/types/paneFrame';
 
 type Props = {
-  readonly frame: PaneFrame;
+  readonly onBack: () => void;
+  readonly windowPicker: ReactNode;
   readonly sessionId: SessionId;
   readonly goal: string;
   readonly isCurrent: boolean;
@@ -24,7 +26,8 @@ type Props = {
 };
 
 export const SessionPanel = ({
-  frame,
+  onBack,
+  windowPicker,
   sessionId,
   goal,
   isCurrent,
@@ -37,6 +40,7 @@ export const SessionPanel = ({
   onRetryBudget,
   onOpenSession,
 }: Props) => {
+  const back = useStudioBack({ word: NAMES.spend, onBack });
   const failed = failedReadsOf({
     reads: [
       { label: 'session telemetry', error: telemetryResult.error },
@@ -52,14 +56,14 @@ export const SessionPanel = ({
     }
   };
   return (
-    <PaneShell scroll="body" {...frame}>
-      <SpendAnchorTitle
-        title={goal}
-        meta={isCurrent ? 'Current session' : 'Session spend'}
-        actions={
-          <OpenSessionButton sessionId={sessionId} onOpened={onOpened} variant="secondary" />
-        }
-      />
+    <PaneShell
+      scroll="body"
+      back={back}
+      title={<TruncatedText>{goal}</TruncatedText>}
+      meta={isCurrent ? 'Current session' : 'Session spend'}
+      actions={<OpenSessionButton sessionId={sessionId} onOpened={onOpened} variant="secondary" />}
+    >
+      <div className="flex min-w-0">{windowPicker}</div>
       <ErrorStrip labels={failed.labels} error={failed.error} onRetry={retryFailed} />
       {isLoading && <StatCardsSkeleton label="Loading budget data" />}
       <SessionBudgetContent turns={turns} sessionId={sessionId} onOpenSession={onOpenSession} />

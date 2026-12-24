@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { PullRequestFailureKind } from '@goodboy/core/review-source';
 import type {
   BranchCommit,
@@ -24,6 +25,7 @@ type Props = {
   readonly session: Session;
   readonly host: PullRequestHost;
   readonly pr: PullRequestState | null;
+  readonly heading: ReactNode;
   readonly isBitbucketRemote: boolean;
   readonly isBitbucketConnected: boolean;
   readonly newPullRequestUrl: string | null;
@@ -56,6 +58,7 @@ export const PullRequestTab = ({
   session,
   host,
   pr,
+  heading,
   isBitbucketRemote,
   isBitbucketConnected,
   newPullRequestUrl,
@@ -110,6 +113,7 @@ export const PullRequestTab = ({
       session={session}
       host={host}
       pr={pr}
+      heading={heading}
       mountId={mountId}
       readiness={readiness}
       branch={branchFacts}

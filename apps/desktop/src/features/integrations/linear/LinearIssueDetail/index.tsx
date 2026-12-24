@@ -129,6 +129,7 @@ export const LinearIssueDetail = ({ issue, workspaceId, projectId, frame = null 
           provider="linear"
           identifier={issue.identifier}
           title={issue.title}
+          stateWord={issue.state?.name ?? null}
           byline={recordByline({
             lead: issue.creator == null ? null : `Opened by ${issue.creator.name}`,
             verb: 'updated',

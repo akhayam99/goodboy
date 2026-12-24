@@ -958,7 +958,7 @@ Outside the tooltip, `shadow-md` belongs only to a dragged card.
 `packages/ui/src/floatingSurface.ts`). `floating-edge` is `border` in dark and
 transparent in light, where the 1px ring inside `shadow-lg` draws the edge;
 `Dialog` takes the same edge. `Popover`, `ContextMenu`,
-`MenuChoicePanel`, `MenuSubmenuPanel` (a row with `children` opens its rows beside it: ArrowRight opens, ArrowLeft closes and returns focus to the row, Escape closes the whole menu), the crumb menu, the history arrow menu, the session hover
+`MenuChoicePanel`, `MenuSubmenuPanel` (a row with `children` opens its rows beside it: ArrowRight opens, ArrowLeft closes and returns focus to the row, Escape closes the whole menu), the history arrow menu, the session hover
 card, the session switcher, the update arrival card and the delete confirm
 take it as it is; a site adds layout and padding only, never a border, a fill or
 a shadow of its own. So do the find bars, the selection bars and their confirm,
@@ -1700,7 +1700,7 @@ sign share the same period and dip, and the surface they sit on says which
 one it is. Transition keyframes (`reveal-fade`, `fade-in`, `history-arrive`,
 `nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `sheet-in`, `item-out`, `toast-in`, `toast-fade`, `toast-fade-out`, `studio-in`, `studio-out`, `studio-body-in`,
 `layer-in`, `layer-out`, `drawer-fade-out`, `drawer-overlay-in`,
-`drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`, `trail-crumb-in`, `crumb-menu-in`, `mark-pop`,
+`drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`, `mark-pop`,
 `popover-in`, `popover-out`, `fold-fade-in`, `fold-fade-out`, `wizard-fade-in`,
 `wizard-fade-out`, `wizard-step-in`, `wizard-step-out`) move content between
 states and sit outside the meanings.
@@ -1813,10 +1813,6 @@ pauses every running animation under it: no per-element observer, nothing to
 unsubscribe. Under `forced-colors: active` a pulsing dot or arc takes the
 system `Highlight` colour and the `spin-border` ring traces in `Highlight`, so
 the "who is working" sign never vanishes with the author palette.
-
-The `Trail` closes a crumb label with `grid-template-columns` from
-`1fr` to `0fr` (`--duration-base`, `--ease-enter`, 40ms cascade), the same
-trick as `Reveal` on the other axis.
 
 `Reveal` is the one height transition for disclosed content: `grid-template-rows`
 from `0fr` to `1fr`, `--duration-base` on `--ease-enter`, the pair of the `AppShell` columns,

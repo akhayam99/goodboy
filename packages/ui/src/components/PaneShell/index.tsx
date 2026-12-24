@@ -1,13 +1,14 @@
 import { useContext, type ReactElement, type ReactNode } from 'react';
 import type { FramePage } from '../../frameGeometry';
 import { Divider } from '../Divider';
+import type { PageBack } from '../PageHead';
 import { PageColumn, type PageColumnWidth } from '../PageColumn';
 import { PageHeader } from './PageHeader';
 import { pageWidthOf } from './pageWidthOf';
 import { PaneActionsContext } from './paneActionsContext';
 import { PaneBannerContext } from './paneBannerContext';
 import { PaneTabsContext } from './paneTabsContext';
-import { PageTrailContext } from './pageTrailContext';
+import { PageHeadSlotContext } from './pageHeadSlotContext';
 import { RevealPane } from './RevealPane';
 
 type BaseProps = {
@@ -19,6 +20,7 @@ type BaseProps = {
   readonly dock?: ReactNode;
   readonly dockEdge?: 'line' | 'space';
   readonly lead?: ReactNode;
+  readonly back?: PageBack | undefined;
   readonly isHeaderPinned?: boolean;
   readonly headerRhythm?: 'title' | 'section';
   readonly page?: FramePage;
@@ -62,7 +64,8 @@ export const PaneShell = (props: Props) => {
     dock,
     dockEdge = 'line',
     lead,
-    isHeaderPinned = false,
+    back,
+    isHeaderPinned = back !== undefined,
     headerRhythm = 'title',
     page,
     width: widthOverride,
@@ -80,7 +83,7 @@ export const PaneShell = (props: Props) => {
     <PaneActionsContext.Provider value={null}>
       <PaneTabsContext.Provider value={null}>
         <PaneBannerContext.Provider value={null}>
-          <PageTrailContext.Provider value={null}>{content}</PageTrailContext.Provider>
+          <PageHeadSlotContext.Provider value={null}>{content}</PageHeadSlotContext.Provider>
         </PaneBannerContext.Provider>
       </PaneTabsContext.Provider>
     </PaneActionsContext.Provider>
@@ -90,7 +93,6 @@ export const PaneShell = (props: Props) => {
     props.header !== undefined ? (
       <PageHeader
         isOnColumn
-        isTrailPinned
         isPinned={isHeaderPinned}
         rhythm={headerRhythm}
         tabs={tabs}
@@ -101,10 +103,10 @@ export const PaneShell = (props: Props) => {
     ) : (
       <PageHeader
         isOnColumn
-        isTrailPinned
         isPinned={isHeaderPinned}
         rhythm={headerRhythm}
         tabs={tabs}
+        back={back}
         animationClassName={headerAnimation}
         title={props.title}
         badge={props.badge}

@@ -5,7 +5,6 @@ import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conce
 import { StudioShell } from '../../../../shared/components/StudioShell';
 import { useAppStore, sessionPlace } from '../../../../store';
 import type { PaneFrame } from '../../../../shared/types/paneFrame';
-import { providerLabel } from '../../../budget/providerLabel';
 import { ProviderPanel } from '../../../budget/components/spend/ProviderPanel';
 import { SessionPanel } from '../../../budget/components/spend/SessionPanel';
 import { useWorkspaceSpend } from '../../../budget/hooks/useWorkspaceSpend';
@@ -26,7 +25,6 @@ import { AgentsPanel } from './AgentsPanel';
 import { ImpactTabs } from './ImpactTabs';
 import { OverviewPanel } from './OverviewPanel';
 import { SpendPanel } from './SpendPanel';
-import { SpendRecordTrail } from './SpendRecordTrail';
 import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
 import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 
@@ -38,7 +36,6 @@ type Props = {
 };
 
 const SPEND_SCOPE: ImpactScope = { kind: 'spend' };
-const OVERVIEW_SCOPE: ImpactScope = { kind: 'overview' };
 
 export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose }: Props) => {
   const [windowId, setWindowId] = useState<ImpactWindowId>('last30');
@@ -67,7 +64,6 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
   );
   const selectTab = useCallback((tab: ImpactTab) => setScope({ kind: tab }), [setScope]);
   const backToSpend = useCallback(() => setScope(SPEND_SCOPE), [setScope]);
-  const backToOverview = useCallback(() => setScope(OVERVIEW_SCOPE), [setScope]);
 
   const selectedSession =
     scope.kind === 'session'
@@ -82,18 +78,19 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
 
   const rangeLabel = IMPACT_WINDOW_OPTIONS.find((option) => option.value === windowId)?.label ?? '';
 
+  const windowPicker = (
+    <SegmentedTabs
+      ariaLabel="Impact window"
+      options={IMPACT_WINDOW_OPTIONS}
+      value={windowId}
+      onChange={setWindowId}
+      size="xs"
+    />
+  );
   const frame: PaneFrame = {
     title: 'Impact',
     meta: null,
-    actions: (
-      <SegmentedTabs
-        ariaLabel="Impact window"
-        options={IMPACT_WINDOW_OPTIONS}
-        value={windowId}
-        onChange={setWindowId}
-        size="xs"
-      />
-    ),
+    actions: windowPicker,
     guide: <PageGuideButton />,
     toolbar: null,
     tabs: <ImpactTabs value={impactTabOf({ scope })} onChange={selectTab} />,
@@ -129,13 +126,9 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
       case 'provider':
         return (
           <div data-record-view="" className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <SpendRecordTrail
-              label={providerLabel({ provider: scope.provider })}
-              onImpact={backToOverview}
-              onSpend={backToSpend}
-            />
             <ProviderPanel
-              frame={frame}
+              onBack={backToSpend}
+              windowPicker={windowPicker}
               rangeLabel={rangeLabel}
               provider={scope.provider}
               entry={spend.providers.find((entry) => entry.provider === scope.provider) ?? null}
@@ -157,13 +150,9 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
       case 'session':
         return selectedSession === null ? null : (
           <div data-record-view="" className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <SpendRecordTrail
-              label={inlineMarkdownText({ text: selectedSession.goal })}
-              onImpact={backToOverview}
-              onSpend={backToSpend}
-            />
             <SessionPanel
-              frame={frame}
+              onBack={backToSpend}
+              windowPicker={windowPicker}
               sessionId={selectedSession.sessionId}
               goal={inlineMarkdownText({ text: selectedSession.goal })}
               isCurrent={selectedSession.isCurrent}

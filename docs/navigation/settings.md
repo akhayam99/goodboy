@@ -4,8 +4,7 @@
 
 ## A page with its own scopes rail
 
-- The 40px band holds `‹ Back to app` with its Esc hint and no crumb; its segments
-  are in [trails.md](trails.md#studio-trails).
+- The 40px band holds `‹ Back to app` with its Esc hint and nothing else.
 - `SettingsScopesLayout` draws a `StudioRailLayout` named Settings scopes
   (`placement="page"` beside the column, `chrome` on Workspaces): the fold control in
   its first row, the groups under it, the page as the detail

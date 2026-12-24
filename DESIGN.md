@@ -175,7 +175,9 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   line of the title. Its word names the kind of page it lands on: the page shown
   just before in this session, else the parent. Esc and ⌘↑ do the same. Nothing
   else sits left of the title, a tab has no back button, and the page is named
-  once. Close is drawn on a tab and in a split pane.
+  once, on one line. Under it sits one quiet line of plain text (state, model,
+  number, kind, date), never a chip or a button. A page inside a studio wears the
+  same head, and its word is the parent's name. Close is drawn on a tab and in a split pane.
 - **A document is named once.** An artifact page (a report, a plan, a
   wireframe) draws its title in the page head only. The document below starts
   with its kind and date, and never repeats the title, a footer line or a raw id.
@@ -209,7 +211,7 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
 - **One fact, said once per row.** A row never repeats a state in two columns
   or in its title and its status. One function decides which cell says it.
 - **One state word per thing, from one source.** A run, an agent and a pull
-  request read their word from one function; the crumb, the list, the rail and
+  request read their word from one function; the head, the list, the rail and
   the composer cannot disagree.
 - **A run page says a step in one word.** The tail of a run reads only the
   word from `runStateOf` (Needs you, Needs approval, Stopped, Running) and its
@@ -488,7 +490,7 @@ a circled glyph means settled, a dot means something new, a number counts
 Actions sit with the object they affect. The slots that carry each zone are in
 [layout.md](./packages/ui/design/layout.md#action-zones).
 
-- **Object actions live on the context row.** The fixed breadcrumb or
+- **Object actions live on the context row.** The fixed
   object-title row holds generic object actions (open folder, archive,
   restore, delete) at its far end. Lifecycle actions (close, reopen) sit
   there too, because they change the object, not the current section. A

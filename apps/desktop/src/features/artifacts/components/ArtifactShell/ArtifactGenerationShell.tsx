@@ -1,20 +1,15 @@
 import { useMemo } from 'react';
-import { MetaRow, SectionHeader, PaneShell } from '@goodboy/ui';
+import { SectionHeader, PaneShell } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
-import { useAppStore, useSessionOpenQuestions } from '../../../../store';
-import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
-import { providerIdOf } from '../../../../shared/utils/providerIdOf';
-import { formatDateTime } from '../../../../shared/utils/time/formatDateTime';
-import { RelativeTime } from '../../../../shared/components/RelativeTime';
-import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
+import { useSessionOpenQuestions } from '../../../../store';
 import { OpenQuestionCluster } from '../../../chat/components/ChatView/OpenQuestionCluster';
-import { modelLabel } from '../../../chat/utils/chat-constants';
 import type { ArtifactGeneration } from '../../artifactCollection';
 import { ArtifactScouts } from '../ArtifactStudio/ArtifactScouts';
 import { PageHeadFill, useIsHeadFramed } from '../../../session/pageHeadSurfaces';
 import { ArtifactFollowButton } from './ArtifactFollowButton';
 import { ArtifactShellActions } from './ArtifactShellActions';
 import { ArtifactShellHeader } from './ArtifactShellHeader';
+import { ArtifactShellMeta } from './ArtifactShellMeta';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -26,14 +21,6 @@ const WRITING_SENTENCE = 'Still writing. It opens here when the agent is done.';
 export const ArtifactGenerationShell = ({ sessionId, generation }: Props) => {
   const isFramed = useIsHeadFramed();
   const sessionQuestions = useSessionOpenQuestions(sessionId);
-  const agent = useAppStore(
-    (state) =>
-      (state.sessionPhaseRuns[sessionId] ?? []).find((entry) => entry.id === generation.agentId) ??
-      null,
-  );
-  const routing = useAgentRouting({ agent });
-  const provider = providerIdOf({ value: routing?.provider ?? null });
-  const model = routing?.model ?? null;
   const questions = useMemo(
     () =>
       sessionQuestions.filter(
@@ -45,10 +32,7 @@ export const ArtifactGenerationShell = ({ sessionId, generation }: Props) => {
 
   const head = (
     <ArtifactShellHeader
-      kind={generation.kind}
       title={generation.title}
-      state={null}
-      chip={null}
       actions={
         <span className="flex min-w-0 shrink-0 items-center gap-2">
           {generation.state === 'generating' ? (
@@ -63,26 +47,7 @@ export const ArtifactGenerationShell = ({ sessionId, generation }: Props) => {
           />
         </span>
       }
-      meta={
-        <MetaRow
-          items={[
-            model === null ? null : (
-              <span key="model" className="inline-flex items-center gap-1">
-                {provider === null ? null : <ProviderGlyph id={provider} />}
-                {modelLabel(model, provider)}
-              </span>
-            ),
-            generation.startedAt === null ? null : (
-              <span key="started" className="tabular-nums">
-                <RelativeTime
-                  iso={generation.startedAt}
-                  title={formatDateTime({ at: generation.startedAt, hasYear: true })}
-                />
-              </span>
-            ),
-          ]}
-        />
-      }
+      meta={<ArtifactShellMeta kind={generation.kind} state={null} at={generation.startedAt} />}
     />
   );
 

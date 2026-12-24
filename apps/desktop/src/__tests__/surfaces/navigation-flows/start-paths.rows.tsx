@@ -140,10 +140,10 @@ const inboxRowButton = (identifier: string): HTMLElement => {
   return button;
 };
 
-const fullRecordTrail = (): HTMLElement | null =>
-  screen
-    .queryAllByRole('navigation', { name: 'Breadcrumb' })
-    .find((trail) => within(trail).queryByText('#318') !== null) ?? null;
+const fullRecordHead = (): HTMLElement | null =>
+  [...document.querySelectorAll<HTMLElement>('[data-slot="page-head"]')].find(
+    (head) => head.querySelector('[data-slot="pane-meta"]')?.textContent?.includes('#318') === true,
+  ) ?? null;
 
 const openFullRecord = async (): Promise<void> => {
   await clickButton('Tasks');
@@ -317,7 +317,7 @@ export const START_PATHS_ROWS: ReadonlyArray<Row> = [
       await settle(6);
     },
     lands: async () => {
-      await waitFor(() => expect(fullRecordTrail()).not.toBeNull(), WAIT);
+      await waitFor(() => expect(fullRecordHead()).not.toBeNull(), WAIT);
       expect(screen.queryByRole('option', { name: /^#318 / })).toBeNull();
     },
   },
@@ -338,12 +338,12 @@ export const START_PATHS_ROWS: ReadonlyArray<Row> = [
     open: async (ctx) => {
       installFakes(ctx);
       await openFullRecord();
-      await waitFor(() => expect(fullRecordTrail()).not.toBeNull(), WAIT);
+      await waitFor(() => expect(fullRecordHead()).not.toBeNull(), WAIT);
       pressShortcut({ id: 'nav.up', target: document.body });
       await settle();
     },
     lands: async () => {
-      await waitFor(() => expect(fullRecordTrail()).toBeNull(), WAIT);
+      await waitFor(() => expect(fullRecordHead()).toBeNull(), WAIT);
       await waitFor(() => inboxRowButton('#318'), WAIT);
       expect(useAppStore.getState().appStudio?.kind).toBe('inbox');
     },

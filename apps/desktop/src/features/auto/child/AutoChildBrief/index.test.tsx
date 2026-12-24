@@ -154,7 +154,7 @@ describe('the brief at the top of an Auto child page', () => {
     const block = screen.getByRole('region', { name: 'The task' });
     expect(block.querySelector('[data-auto-child-task]')).toBeNull();
     expect(block.textContent).toContain('Done when: One credit per retry.');
-    expect(screen.getByRole('button', { name: '2 files given' })).toBeDefined();
+    screen.getByRole('button', { name: '2 files given' });
   });
 
   it('keeps the model line when the app moved the work from another model', () => {

@@ -166,13 +166,10 @@ const NO_REVIEW: BranchReviewCounts = {
 type HarnessProps = {
   readonly pr: PullRequestState | null;
   readonly review: BranchReviewCounts;
-  readonly canEditTitle?: boolean;
-  readonly isActive?: boolean;
   readonly isPrimaryYielding?: boolean;
   readonly isStepHidden?: boolean;
   readonly nextStep?: BranchNextStep;
   readonly hasOpenRebaseStop?: boolean;
-  readonly onMutated?: () => void;
 };
 
 const diffOf = (): SessionDiff => ({
@@ -198,13 +195,10 @@ const diffOf = (): SessionDiff => ({
 const Harness = ({
   pr,
   review,
-  canEditTitle = false,
-  isActive = true,
   isPrimaryYielding = false,
   isStepHidden = false,
   nextStep = null,
   hasOpenRebaseStop = false,
-  onMutated,
 }: HarnessProps) => {
   const controls = useBranchControls({
     sessionId: SESSION_ID,
@@ -219,17 +213,11 @@ const Harness = ({
   return (
     <>
       <BranchHeader
-        sessionId={SESSION_ID}
-        pr={pr}
-        fallbackTitle="feat/export"
+        title="feat/export"
         controls={controls}
         isPushBusy={false}
         isPrimaryYielding={isPrimaryYielding}
         isStepHidden={isStepHidden}
-        tab="pr"
-        isActive={isActive}
-        canEditTitle={canEditTitle}
-        onMutated={onMutated ?? vi.fn()}
       />
       <BranchNotices
         sessionId={SESSION_ID}
@@ -244,26 +232,20 @@ const Harness = ({
 const renderHeader = ({
   pr = null,
   review = NO_REVIEW,
-  canEditTitle,
-  isActive,
   isPrimaryYielding,
   isStepHidden,
   nextStep,
   hasOpenRebaseStop,
-  onMutated,
 }: Partial<HarnessProps> = {}) =>
   render(
     <ToastProvider>
       <Harness
         pr={pr}
         review={review}
-        canEditTitle={canEditTitle}
-        isActive={isActive}
         isPrimaryYielding={isPrimaryYielding}
         isStepHidden={isStepHidden}
         nextStep={nextStep}
         hasOpenRebaseStop={hasOpenRebaseStop}
-        onMutated={onMutated}
       />
     </ToastProvider>,
   );

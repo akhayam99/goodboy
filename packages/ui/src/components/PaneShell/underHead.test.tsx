@@ -3,7 +3,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { UnderHeadContext } from '../../underHeadContext';
-import { PageTrailContext } from './pageTrailContext';
 import { PaneShell } from '.';
 
 afterEach(() => {
@@ -19,13 +18,11 @@ type PaneParams = {
 const renderPane = ({ isUnderHead }: PaneParams) =>
   render(
     <UnderHeadContext.Provider value={isUnderHead}>
-      <PageTrailContext.Provider value={<span>Overview</span>}>
-        <PaneShell title="Retried webhooks no longer double credit">
-          <PaneShell title="Ledger notes">
-            <p>Body copy</p>
-          </PaneShell>
+      <PaneShell title="Retried webhooks no longer double credit" lead={<p>Push failed</p>}>
+        <PaneShell title="Ledger notes">
+          <p>Body copy</p>
         </PaneShell>
-      </PageTrailContext.Provider>
+      </PaneShell>
     </UnderHeadContext.Provider>,
   );
 

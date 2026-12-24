@@ -460,8 +460,8 @@ describe('ArtifactStudio shell', () => {
     expect(within(header).getByRole('heading', { level: 1 }).textContent).toBe(
       'Rounding drift in ledger-core postings',
     );
-    expect(within(header).getByTestId('artifact-creator').textContent).toBe('Report 1');
-    expect(within(header).getByText('v2')).toBeDefined();
+    expect(within(header).getByTestId('artifact-shell-meta').textContent).toMatch(/^Report · /);
+    expect(within(header).getByTestId('artifact-shell-meta').querySelector('button')).toBeNull();
     expect(within(header).getByTestId('artifact-action-edit')).toBeDefined();
     expect(within(header).queryByTestId('artifact-action-runPlan')).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Conversation' })).toBeNull();
@@ -715,7 +715,7 @@ describe('ArtifactStudio plan parts', () => {
     };
     focus('plan-1');
     renderStudio();
-    expect(screen.getByTestId('artifact-state-chip').textContent).toContain('Running');
+    expect(screen.getByTestId('artifact-shell-meta').textContent).toContain('Running');
     expect(screen.queryByTestId('artifact-state-word')).toBeNull();
     expect(screen.queryByTestId('artifact-action-runAgain')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Part 1, Add a dry run/ }));

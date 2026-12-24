@@ -1,5 +1,5 @@
 import { NAMES } from '../../../../shared/utils/names';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import {
   ErrorStrip,
   formatUsd,
@@ -13,7 +13,6 @@ import {
 } from '@goodboy/ui';
 import type { BudgetRule, ProviderName, SessionId } from '@goodboy/types';
 import type { QueryResult } from '../../../../shared/types/queryResult';
-import type { PaneFrame } from '../../../../shared/types/paneFrame';
 import { formatDayMonth } from '../../../../shared/utils/time/formatDayMonth';
 import { failedReadsOf } from '../../../../shared/utils/failedReadsOf';
 import { ProviderIcon } from '../../../providers/components/ProviderIcon';
@@ -23,7 +22,7 @@ import { CapEditor, type SaveLimitParams } from './CapEditor';
 import { CostRing } from './CostRing';
 import { CoverageNotice } from './CoverageNotice';
 import { ModelTable } from './ModelTable';
-import { SpendAnchorTitle } from './SpendAnchorTitle';
+import { useStudioBack } from '../../../../shared/hooks/useStudioBack';
 import { TurnsTable } from './TurnsTable';
 import { providerLabel } from '../../providerLabel';
 import { buildModelBreakdown, coverageTurnCounts, type WorkspaceTurn } from './lib';
@@ -31,7 +30,8 @@ import { buildModelBreakdown, coverageTurnCounts, type WorkspaceTurn } from './l
 const RING_SIZE = 96;
 
 type Props = {
-  readonly frame: PaneFrame;
+  readonly onBack: () => void;
+  readonly windowPicker: ReactNode;
   readonly rangeLabel: string;
   readonly provider: ProviderName;
   readonly entry: ProviderBudgetEntry | null;
@@ -48,7 +48,8 @@ type Props = {
 };
 
 export const ProviderPanel = ({
-  frame,
+  onBack,
+  windowPicker,
   rangeLabel,
   provider,
   entry,
@@ -63,6 +64,7 @@ export const ProviderPanel = ({
   onRetryTelemetry,
   onOpenSession,
 }: Props) => {
+  const back = useStudioBack({ word: NAMES.spend, onBack });
   const budget = entry?.budget ?? null;
   const name = providerLabel({ provider });
 
@@ -99,12 +101,18 @@ export const ProviderPanel = ({
   };
 
   return (
-    <PaneShell scroll="body" {...frame}>
-      <SpendAnchorTitle
-        glyph={<ProviderIcon provider={provider} size={ICON_SIZE.hero} />}
-        title={name}
-        meta={`${formatUsd(figures.range.usd)} spent, ${rangeText}`}
-      />
+    <PaneShell
+      scroll="body"
+      back={back}
+      title={
+        <span className="flex min-w-0 items-center gap-tight">
+          <ProviderIcon provider={provider} size={ICON_SIZE.control} />
+          <span className="min-w-0 truncate">{name}</span>
+        </span>
+      }
+      meta={`${formatUsd(figures.range.usd)} spent, ${rangeText}`}
+    >
+      <div className="flex min-w-0">{windowPicker}</div>
       <ErrorStrip labels={failed.labels} error={failed.error} onRetry={retryFailed} />
       {isLoading && <StatCardsSkeleton label="Loading budget data" />}
       {figures.limit !== null && figures.month !== null ? (

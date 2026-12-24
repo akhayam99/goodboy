@@ -1,8 +1,8 @@
-import type { AgentTaskLabel } from '../../../auto/agentTaskLabelOf';
-import { agentDisplayName } from '../../../../shared/utils/agentDisplayName';
-import { firstLineOf } from '../../../../shared/utils/firstLineOf';
-import { AGENT_KIND_META, type AgentKind } from '../../agent-kind';
-import { isDefaultAgentName } from '../../isDefaultAgentName';
+import type { AgentTaskLabel } from '../auto/agentTaskLabelOf';
+import { agentDisplayName } from '../../shared/utils/agentDisplayName';
+import { firstLineOf } from '../../shared/utils/firstLineOf';
+import { AGENT_KIND_META, type AgentKind } from './agent-kind';
+import { isDefaultAgentName } from './isDefaultAgentName';
 
 type Params = {
   readonly name: string;

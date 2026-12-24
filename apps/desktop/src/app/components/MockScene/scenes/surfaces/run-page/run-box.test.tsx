@@ -124,7 +124,7 @@ describe('the message box of a run', () => {
       .getAllByRole('button')
       .map((button) => button.textContent);
     expect(labels).toEqual(['Open plan', 'See notes', 'Stop run']);
-    expect(live.firstElementChild?.className).not.toContain('flex-wrap');
+    expect(live.querySelectorAll('[data-dock-row]')).toHaveLength(1);
     expect(box.querySelectorAll('[data-lead-budget]')).toHaveLength(1);
   });
 

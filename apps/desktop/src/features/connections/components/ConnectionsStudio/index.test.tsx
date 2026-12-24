@@ -75,7 +75,7 @@ describe('ConnectionsStudio', () => {
     screen.getByRole('region', { name: 'Integrations' });
   });
 
-  it('shows the provider page under a trail that leads back to the index', async () => {
+  it('shows the provider page with one back button that leads to the index', async () => {
     useAppStore.getState().navigate({ studio: { kind: 'connections', focus: CLAUDE_FOCUS } });
     render(
       <ConnectionsStudio
@@ -87,7 +87,7 @@ describe('ConnectionsStudio', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'Claude' });
     expect(screen.queryByRole('region', { name: 'Providers' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Accounts' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Accounts' }));
 
     expect(useAppStore.getState().refreshProviders).toHaveBeenCalledOnce();
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
@@ -116,7 +116,7 @@ describe('ConnectionsStudio', () => {
     expect(viewportOf().scrollTop).toBe(240);
   });
 
-  it('shows the integration page under a trail that leads back to the index', async () => {
+  it('shows the integration page with one back button that leads to the index', async () => {
     useAppStore.getState().navigate({ studio: { kind: 'connections', focus: GITLAB_FOCUS } });
     render(
       <ConnectionsStudio
@@ -128,7 +128,7 @@ describe('ConnectionsStudio', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'GitLab' });
     expect(screen.queryByRole('region', { name: 'Providers' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Accounts' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Accounts' }));
 
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
   });

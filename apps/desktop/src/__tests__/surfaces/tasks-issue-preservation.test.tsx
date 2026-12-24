@@ -129,9 +129,9 @@ describe('issues and Tasks rows reachable from the issue pane', () => {
   it('goes back from the full page to Tasks', async () => {
     await mount({ name: 'c12-issue-full' });
 
-    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
-    expect(within(trail).getByRole('button', { name: 'Tasks' })).toBeDefined();
-    expect(within(trail).getByText('HBL-412')).toBeDefined();
+    const head = document.querySelector<HTMLElement>('[data-slot="page-head"]');
+    expect(head?.querySelector('[data-slot="back"]')?.textContent).toBe('Tasks');
+    expect(head?.querySelector('[data-slot="pane-meta"]')?.textContent).toContain('HBL-412');
   });
 
   it('keeps the move of an in-session issue in its Links group', async () => {

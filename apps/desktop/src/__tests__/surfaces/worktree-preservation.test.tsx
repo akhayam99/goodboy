@@ -111,10 +111,12 @@ describe('Branch page capabilities from the branch tree', () => {
     expect(document.querySelector('[data-testid="branch-switcher"]')).toBeNull();
   });
 
-  it('the pull request title edits in place from the page title', async () => {
+  it('the pull request title edits in place at the top of the Conversation', async () => {
     await mount('c04-worktree-pr-draft');
 
-    const trigger = document.querySelector<HTMLElement>('h1 button[aria-keyshortcuts="E"]');
+    const trigger = document.querySelector<HTMLElement>(
+      '[data-pr-heading] button[aria-keyshortcuts="E"]',
+    );
     expect(trigger).not.toBeNull();
     if (trigger !== null) {
       fireEvent.click(trigger);
@@ -143,7 +145,6 @@ describe('Branch page capabilities from the branch tree', () => {
 
     const labels = await branchMenu();
     expect(labels.some((label) => /Close pull request/.test(label))).toBe(true);
-    expect(labels.some((label) => /Copy branch name/.test(label))).toBe(false);
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
     await advance();
     cleanup();

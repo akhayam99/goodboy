@@ -86,7 +86,6 @@ describe('the navigation scenes', () => {
         (back) => back.closest('[data-session-head]') !== null,
       ),
     ).toEqual([true]);
-    expect(document.querySelector('[data-slot="trail"]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Unlink NW-142' })).toBeNull();
     expect(screen.getByRole('button', { name: 'More actions for NW-142' })).toBeDefined();
     const pageLinks = within(mainPane())

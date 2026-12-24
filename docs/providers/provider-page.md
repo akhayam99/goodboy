@@ -5,8 +5,8 @@
 > **Not for** how the numbers are read ([usage-limits.md](usage-limits.md)) or
 > how the standing is worked out ([sign-in-checks.md](sign-in-checks.md)).
 
-A provider tile in **Connections** opens its page under the trail
-`Connections > Claude` (Esc goes back up). A built-in provider's Add tile opens
+A provider tile in **Connections** opens its page, with one back
+button that reads Accounts (Esc does the same). A built-in provider's Add tile opens
 on its install or sign in step. Settings has no provider pages.
 
 ## Layout

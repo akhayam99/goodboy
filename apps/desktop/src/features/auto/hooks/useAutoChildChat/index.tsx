@@ -5,7 +5,7 @@ import { useAppStore, useTranscript } from '../../../../store';
 import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
 import type { TranscriptInsertion } from '../../../../shared/types/transcriptInsertion';
 import { classifyAgent } from '../../../session/agent-kind';
-import { agentPageTitleOf } from '../../../session/components/AgentDetailPane/agentPageTitleOf';
+import { agentPageTitleOf } from '../../../session/agentPageTitleOf';
 import { agentTaskLabelOf } from '../../agentTaskLabelOf';
 import type { AutoTreeOfAgent } from '../../autoTreeOfAgent';
 import { delegationCardOf } from '../../chat/delegationCardOf';

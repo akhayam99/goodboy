@@ -156,7 +156,6 @@ describe('the head of a Lead and of an agent', () => {
 
     const pane = document.querySelector<HTMLElement>('[data-scene-pane]');
     expect(pane?.style.width).toBe(width);
-    expect(pane?.className).toContain('max-w-full');
     expect(pane?.contains(page)).toBe(true);
     expect(pane?.querySelector('[data-drop-composer]')).not.toBeNull();
   });

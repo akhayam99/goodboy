@@ -155,7 +155,7 @@ chip edits the same limit.
 
 On any place that is not a tab (`isTabView`: the Overview, Runs, Artifacts,
 Context), the head starts with one back button (`BackButton` in `@goodboy/ui`,
-drawn by `SessionPageHead` alone), at the left of the page's title and on its line.
+drawn by its `PageHead` alone, which `SessionPageHead` fills), at the left of the page's title and on its line.
 No other button sits left of the title, and a tab has no back button.
 
 - **The word is the page the click lands on.** Both come from `backOf`: the page
@@ -170,8 +170,10 @@ No other button sits left of the title, and a tab has no back button.
 - `SessionPageHead` draws no session name, no New and no More session actions. In a
   split it ends with Restore, while a session is maximized, and Close. Out of a
   split a page has no Close: ⌘W goes up to the parent, then to Home.
-- A page with no title in the slot yet (the Activity page, a GitHub issue, a linked
-  task) keeps its title in its own body, under the button.
+- The page hands its own title, quiet line and menu to that head (`PageHeadFill`, or
+  `PageTitle` from a `PaneShell`), so no page below a tab draws a second title.
+- Pages inside a studio wear the same head
+  ([studios.md](studios.md#a-page-inside-a-studio)).
 
 ### The name of a place
 
@@ -185,6 +187,9 @@ No other button sits left of the title, and a tab has no back button.
 - An agent Auto started that keeps its role name reads `{Role} · {short task}`
   (`agentTaskLabelOf`: the role noun and the first sentence through
   `taskTitleOf`, never the raw prompt), middle cut, the brief one click away.
+- A resolver is named by its verb: `Resolve: index.ts comment` for the maintainer's
+  own comment, `Resolve: Mara Quint on index.ts` for another reviewer, `Resolve: 3
+review comments` for a group (`agentDisplayName`).
 - Selecting an agent leaves the active lens where it was.
 - The top bar arrows walk the history of the window: `Back: {place}` and `Forward:
 {place}`, the session title on a second line and `Hold to show history` on a
@@ -519,11 +524,14 @@ sessions), **Mark all as read**, and **Reset** while anything is off its default
 - `SessionHead/index.test.tsx` pins one head at the same top on every tab.
 - `every-place-has-a-way-up.test.tsx` walks one place per lens and target kind and
   fails when a tab draws a back button, a detail has none or more than one, the
-  click lands elsewhere than `backOf`, a studio trail is drawn, or a back arrow or
+  click lands elsewhere than `backOf`, or a back arrow or
   chevron sits outside `BackButton`, `DrawerFrame` and the history arrows (with a
   named allowlist).
-- `one-back-button-per-head.test.tsx` walks the page scenes: one back button, first
-  in the head, no other button left of the title, no back glyph in a trail.
+- `one-back-button-per-head.test.tsx` walks the titled pages, and
+  `scenes.registry.test.tsx` holds the same on every scene (`pageHeadFaults`): one back
+  button per head, no other button left of the title, a title of one line.
+- `backWords.app.test.tsx` walks six real paths and reads the word and the page at each
+  step back.
 - `SessionPageHead/index.test.tsx` pins the same on the artifact, branch and Lead
   pages, with no New, no Close and no session name. `validate-scenes --only head-height`
   measures the head heights and the head on the content's left edge.

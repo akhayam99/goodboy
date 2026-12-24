@@ -1586,7 +1586,7 @@
   },
   "apps/desktop/src/features/branch/components/BranchHeader/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
+      "count": 4
     }
   },
   "apps/desktop/src/features/branch/components/BranchPage/index.test.tsx": {
@@ -5517,11 +5517,6 @@
     }
   },
   "apps/desktop/src/features/workflows/components/WorkflowStudio/WorkflowEditor/BuilderTitleField.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/workflows/components/WorkflowStudio/WorkflowEditor/EditorTrail.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 2
     }
@@ -11733,11 +11728,6 @@
       "count": 2
     }
   },
-  "packages/ui/src/__tests__/CrumbMenu.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
-    }
-  },
   "packages/ui/src/__tests__/DrawerColumn.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
@@ -12071,31 +12061,6 @@
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 2
-    }
-  },
-  "packages/ui/src/components/Trail/CrumbMenu.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "packages/ui/src/components/Trail/CrumbMenuRow.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 4
-    }
-  },
-  "packages/ui/src/components/Trail/CrumbMenuTrigger.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "packages/ui/src/components/Trail/TrailFold.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "packages/ui/src/components/Trail/useTrailCompaction/index.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
     }
   },
   "packages/ui/src/components/tabListKeys.ts": {

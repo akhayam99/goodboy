@@ -23,8 +23,6 @@ export type WorkflowsFrame = {
   readonly title: ReactNode;
   readonly tabs: ReactNode;
   readonly guide: ReactNode;
-  readonly workspaceName: string;
-  readonly onOpenWorkspace: () => void;
 };
 
 type Props = {
@@ -201,15 +199,11 @@ export const WorkflowsPanel = ({ workspaceId, frame }: Props) => {
         connectedProviders={connectedProviders}
         workflows={presets}
         editor={editor}
-        workspaceName={frame.workspaceName}
-        onOpenWorkspace={frame.onOpenWorkspace}
       />
     ) : view === 'steps' ? (
       <SavedStepsPage
         workspaceId={workspaceId}
-        workspaceName={frame.workspaceName}
         connectedProviders={connectedProviders}
-        onOpenWorkspace={frame.onOpenWorkspace}
         onOpenList={openList}
       />
     ) : (

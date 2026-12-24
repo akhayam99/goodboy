@@ -448,6 +448,7 @@ export const BRANCH_MENU_DIFF: ReadonlyArray<string> = [
   'diff.rebaseOnto',
   'diff.changeBase',
   'diff.copySetupFiles',
+  'diff.copyBranch',
   'diff.copyPatch',
   'diff.archiveSession',
 ];
@@ -468,6 +469,7 @@ const BRANCH_MENU_PRIORITY: ReadonlyArray<string> = [
   'diff.copySetupFiles',
   'pullRequest.close',
   'pullRequest.openOnGithub',
+  'diff.copyBranch',
   'pullRequest.requestReview',
   'pullRequest.convertToDraft',
   'pullRequest.copyLink',

@@ -48,9 +48,7 @@ The bar container stays `h-9`.
 - The bell's unread count sits beside the bell, one toned number with no dot,
   and never covers the icon.
 
-The trail keeps the first crumb's word until every other ancestor has
-shrunk to an icon and folded (`compactTrail`). A fold holds two crumbs or more: a lone ancestor stays an icon, which is as wide as the fold. `Trail` has no lead slot: nothing sits before the first segment, and no crumb carries a back glyph. The session trail band keeps its 24 controls, and trail,
-rail and tree-row buttons are 24.
+Rail and tree-row buttons are 24.
 
 A task chip reserves a 16px trailing slot that shows the unlink on hover, so
 the button never covers the last character of the label.

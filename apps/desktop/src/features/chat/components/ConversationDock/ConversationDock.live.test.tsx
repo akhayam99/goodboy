@@ -89,8 +89,6 @@ describe('DockLiveLine', () => {
       const actions = container.querySelector('[data-dock-actions]');
 
       expect(actions?.parentElement).toBe(row);
-      expect(row?.className).not.toContain('flex-wrap');
-      expect(actions?.className).not.toContain('basis-full');
       cleanup();
     }
   });

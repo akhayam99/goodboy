@@ -186,7 +186,7 @@ sheet's border and background off while it is open, and back on as it leaves.
 The top bar is drawn outside the window grid. Its centred layout uses two
 equal flexible outer columns around the command center. The footer bar (the
 five tools, bottom right) is the `footer` slot of `AppShell`: full window width
-under the sidebar and the page, `h-9`, on the same `bg-backdrop`. Page breadcrumbs stay
+under the sidebar and the page, `h-9`, on the same `bg-backdrop`. The page head stays
 in the content column of the pane that owns them and do not set the top bar's
 size.
 
@@ -310,7 +310,7 @@ keeps a 36px drag strip at its top edge instead.
 
 ## The content column
 
-Every main pane renders through `PaneShell`, and its crumb, header and body
+Every main pane renders through `PaneShell`, and its head and body
 sit in one `PageColumn`. At rest the column is centred in the pane, with equal
 space either side: Overview, Runs, Agents, Artifacts, the session pages, Chat,
 Workflows, Tasks detail, settings pages, agent and pull request detail. The
@@ -446,7 +446,7 @@ draws at; a test fails when the two disagree.
 Five rules:
 
 1. **Band, title and first body edge share one x.** In a split page a studio band (drawn
-   only when it holds Close, a trail or an accessory) moves into the detail (`StudioDetail`,
+   only when it holds Close or an accessory) moves into the detail (`StudioDetail`,
    first child of the detail) and the rail starts at the top of the sheet, so it never sits
    over the rail. A split studio wraps its detail in
    `StudioDetail`; `StudioFrame` hands it the band through `StudioBandContext`.
@@ -513,7 +513,7 @@ and the test asserts it centres `column` and `measure` and not `full`), `PANE_RH
 `DIFF_CAPPED_COLUMN_CLASS` and `max-w-xl` to `max-w-7xl` (with a narrow list
 for cards that still use `max-w-xl`), and on a lens the session workspace
 mounts without `PaneShell`, or a root that draws a back button of its own. The
-session has no trail band, and the panes under it start with their title.
+panes of a session start with their title.
 
 Detail views (an agent, a pull request, an issue from any tracker, a Review
 mode) use `PaneShell` like every other pane. A detail keeps its own header
@@ -559,7 +559,7 @@ region scrolls. The pane itself never scrolls.
 </div>
 ```
 
-The back row (the page trail, or a drawer's title row with its close) never
+The back row (the page head below a tab, or a drawer's title row with its close) never
 scrolls away. The rest of the header steps aside while you read on every page
 and drawer (below). The body (`flex-1 min-h-0`) is
 the only scroll region. `min-h-0` is what makes the overflow happen there
@@ -579,7 +579,7 @@ flex-col` roots and only ever falls.
 
 ### A header that steps aside while you read
 
-Every `PaneShell` keeps the back row (the page trail) and the `lead` pinned at
+Every `PaneShell` keeps the back row (the page head below a tab) and the `lead` pinned at
 the top; the rest of the header sits above the body and steps aside while you
 read. There is no static mode: a body with nothing to scroll keeps its header.
 A page that draws its own `PageHeader` (Board, Chat) wraps the header
@@ -666,8 +666,8 @@ A body with no scroller keeps the header in place. The terminal output (xterm)
 owns its own viewport, not a `ScrollFade`, and is never inside a reveal body,
 since any change to its height refits it: the Terminal panel head holds its folder, tabs and menu in one row. The setup wizard keeps its one header row: it holds the way out
 (**Close** or **Set up later**) and the step progress, so it is the back row
-and nothing in it steps aside. A page whose back sits in a trail of its own
-(the workflow editor) passes that trail as the `lead`. A
+and nothing in it steps aside. A page inside a studio passes `back`, which
+pins its whole head (the workflow editor, a provider in Spend). A
 failure banner never goes in the header: it is the page's `lead`, pinned under
 the back row (rule 13). The one exception is the Branch page history card (a
 stopped or finished rebase): it is a tall card with its own verbs, so it sits in

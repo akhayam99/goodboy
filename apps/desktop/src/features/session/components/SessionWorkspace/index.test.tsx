@@ -266,8 +266,6 @@ vi.mock('../SessionOverviewPane/LinkIssueAction', () => ({
 import { SessionWorkspace } from './index';
 import { SessionHeadContext } from '../../sessionHeadContext';
 
-const trailBands = (): number => document.querySelectorAll('[data-slot="trail-bar"]').length;
-
 const SESSION_ID = brandId<SessionId>({ value: 'session-1' });
 const selectedAgent = anAgent({
   id: brandId<AgentId>({ value: 'agent-1' }),
@@ -318,10 +316,9 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('SessionWorkspace agent overlay', () => {
-  it('gives a workflow agent no trail band and no second ladder', async () => {
+  it('opens a workflow agent beside the agents lane', async () => {
     store.activeLens = { [SESSION_ID]: 'workflows' };
     render(<SessionWorkspace session={session} />);
-    expect(trailBands()).toBe(0);
     screen.getByTestId('agent-detail-pane');
     screen.getByTestId('agents-lane');
   });
@@ -357,7 +354,6 @@ describe('SessionWorkspace agent overlay', () => {
     render(<SessionWorkspace session={session} />);
 
     expect(screen.getByTestId('agent-detail-pane').textContent).toBe('resolver-1');
-    expect(trailBands()).toBe(0);
   });
 
   it('does not show workflow linkage outside the workflows lens', async () => {
@@ -525,23 +521,6 @@ describe('SessionWorkspace pane metadata', () => {
 });
 
 describe('SessionWorkspace page header', () => {
-  it('draws no trail band on any page: the path is the sidebar back row', async () => {
-    store.selectedAgentId = {};
-    store.activeLens = { [SESSION_ID]: null };
-    const view = render(<SessionWorkspace session={session} />);
-    expect(trailBands()).toBe(0);
-
-    store.activeLens = { [SESSION_ID]: 'branch' };
-    view.rerender(<SessionWorkspace session={session} />);
-    expect(trailBands()).toBe(0);
-    expect((await screen.findByTestId('branch-page')).textContent).toBe('');
-
-    store.activeLens = { [SESSION_ID]: 'workflows' };
-    store.selectedAgentId = { [SESSION_ID]: selectedAgent.id };
-    view.rerender(<SessionWorkspace session={session} />);
-    expect(trailBands()).toBe(0);
-  });
-
   it('shows the loading state while the selected agent has not loaded yet', async () => {
     store.activeLens = { [SESSION_ID]: 'workflows' };
     store.selectedAgentId = { [SESSION_ID]: 'agent-not-loaded' };

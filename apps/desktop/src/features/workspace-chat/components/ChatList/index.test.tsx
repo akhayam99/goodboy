@@ -469,11 +469,10 @@ describe('ChatList', () => {
 
       fireEvent.click(await screen.findByRole('button', { name: /Archived 2/ }));
       screen.getByRole('button', { name: 'Northwind invoice export format' });
-      const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
-      within(trail).getByText('Archived');
-      fireEvent.click(within(trail).getByRole('button', { name: 'Chat' }));
+      screen.getByRole('heading', { name: 'Archived' });
+      fireEvent.click(screen.getByRole('button', { name: 'Back to Chat' }));
       screen.getByRole('searchbox', { name: 'Search chats' });
-      expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+      expect(document.querySelector('[data-slot="back"]')).toBeNull();
     });
 
     it('restores one chat', async () => {

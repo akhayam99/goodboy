@@ -16,8 +16,8 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, waitFor, within } from '@testing-library/react';
-import { PaneTitleRow } from '@goodboy/ui';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { PaneShell, PaneTitleRow } from '@goodboy/ui';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import {
@@ -29,6 +29,7 @@ import {
 import { SessionHeadFrame } from '../../../../features/session/components/SessionHeadFrame';
 import { PageHeadFill } from '../../../../features/session/components/PageHeadFill';
 import { ArtifactShellHeader } from '../../../../features/artifacts/components/ArtifactShell/ArtifactShellHeader';
+import { ArtifactShellMeta } from '../../../../features/artifacts/components/ArtifactShell/ArtifactShellMeta';
 import { artifactStateOf } from '../../../../features/artifacts/artifactStateOf';
 import { NO_PLAN_STATE_INPUTS } from '../../../../features/plans/planStateInputs';
 import { branchPlace, sessionPlace } from '../../../../store/slices/navigation/place';
@@ -60,17 +61,20 @@ const LEAD_PLACE = sessionPlace({ sessionId: FLOW_SESSION_ID, agentId: AGENT_ROU
 const ArtifactPage = () => (
   <PageHeadFill>
     <ArtifactShellHeader
-      kind="report"
       title="Rollout plan for payments-api"
-      state={artifactStateOf({
-        kind: 'report',
-        status: 'superseded',
-        isNew: false,
-        ...NO_PLAN_STATE_INPUTS,
-      })}
-      chip={null}
       actions={<button type="button">Copy as Markdown</button>}
-      meta={<span>written by the planner</span>}
+      meta={
+        <ArtifactShellMeta
+          kind="report"
+          state={artifactStateOf({
+            kind: 'report',
+            status: 'superseded',
+            isNew: false,
+            ...NO_PLAN_STATE_INPUTS,
+          })}
+          at={null}
+        />
+      }
     />
   </PageHeadFill>
 );
@@ -244,17 +248,30 @@ describe('SessionPageHead', () => {
     });
   });
 
-  it('puts the artifact state pill right after the title and keeps it out of the actions', async () => {
+  it('says the kind and the state of an artifact as text under the title, with no pill', async () => {
     go({ to: ARTIFACT_PLACE });
     renderFramed({ page: ArtifactPage });
     await waitFor(() => expect(pageSlotOf().childElementCount).toBeGreaterThan(0));
 
-    const title = within(pageSlotOf()).getByTestId('artifact-title');
-    const pill = within(pageSlotOf()).getByTestId('artifact-state-chip');
-    const actions = within(pageSlotOf()).getByRole('button', { name: 'Copy as Markdown' });
-    expect(title.parentElement?.contains(pill)).toBe(true);
-    expect(isBefore(pill, actions)).toBe(true);
-    expect(actions.parentElement?.contains(pill)).toBe(false);
+    expect(within(pageSlotOf()).queryByTestId('artifact-state-chip')).toBeNull();
+    expect(within(pageSlotOf()).getByTestId('artifact-shell-meta').textContent).toBe(
+      'Report · Replaced · newer revision',
+    );
+  });
+
+  it('puts the title of a plain page in the head, with its body left where it was', async () => {
+    go({ to: ARTIFACT_PLACE });
+    renderFramed({
+      page: () => (
+        <PaneShell page="activity" title="Activity">
+          <p>one entry</p>
+        </PaneShell>
+      ),
+    });
+    await waitFor(() => expect(pageSlotOf().textContent).toContain('Activity'));
+
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(headOf().textContent).not.toContain('one entry');
   });
 
   it('keeps the head tabs on a tab page and gives it no page slot', async () => {

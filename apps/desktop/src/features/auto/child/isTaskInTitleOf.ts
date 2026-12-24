@@ -10,13 +10,13 @@ type TextParams = {
 const SEPARATOR = ' · ';
 const SENTENCE_ENDS: ReadonlySet<string> = new Set(['.', '?', '!']);
 
-const plainOf = ({ text }: TextParams): string => {
+const withoutSentenceEndOf = ({ text }: TextParams): string => {
   const line = text.trim();
   return SENTENCE_ENDS.has(line.slice(-1)) ? line.slice(0, -1) : line;
 };
 
 export const isTaskInTitleOf = ({ task, title }: Params): boolean => {
-  const said = plainOf({ text: task });
+  const said = withoutSentenceEndOf({ text: task });
   if (said === '') {
     return true;
   }

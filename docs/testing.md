@@ -154,14 +154,14 @@ A test that needs a `Session`, `Agent`, `Project`, `Workspace` or `WorkflowRun` 
 
 ## Every page has a navigation flow row
 
-The `apps/desktop/src/__tests__/surfaces/navigation-flows/` folder mounts the whole `App` on the real store, with only the Tauri bridge mocked. Each row of its tables clicks a real control (crumb menu, palette, footer, settings rail, mount row, back arrow) and checks that a heading or landmark of the destination renders. A row fails on React #185, "Maximum update depth", "getSnapshot should be cached", the error boundary, or a store action it lists in `covers` that the click never called.
+The `apps/desktop/src/__tests__/surfaces/navigation-flows/` folder mounts the whole `App` on the real store, with only the Tauri bridge mocked. Each row of its tables clicks a real control (palette, footer, settings rail, mount row, back button) and checks that a heading or landmark of the destination renders. A row fails on React #185, "Maximum update depth", "getSnapshot should be cached", the error boundary, or a store action it lists in `covers` that the click never called.
 
 The `target-identity` rows are the template for "view mount A, act on mount B": open mount A, trigger an action that names mount B, and assert that B is the mount shown or written (`docs/typescript/state-writes.md`).
 
 `__tests__/surfaces/one-home.test.tsx` guards the "one home per thing" rule of `docs/navigation/model.md`. It renders the board, the linked-work row and the providers menu from the mock scene seeds, on the real store, and fails when the workspace name shows outside the top bar, a task id shows twice in one row, a stage default (`no PR yet`, `awaiting review`) is given as a reason, or a limit figure shows twice in the Now popover. When a scene seed changes, change the test with it.
 
 - The rows live in the `*.rows.tsx` files of the folder, one per group of controls; each has a `*.test.tsx` twin that runs them, so the suite splits across workers. The ratchet finds every `*.rows.tsx` in the folder and fails when one has no twin that calls `runNavigationRows`. `harness.tsx` holds the bridge mock, `boot` and the click helpers. A new page, studio, lens, settings section or navigation action adds one row to the group it belongs to, in the same commit.
-- `ratchet.test.tsx` greps the store navigation actions (`open*`, `navigate`, `back`, `forward`, `goToHistory`), the `useAppOverlays` openers, the studio kinds, the settings scopes and sections, and reads the live crumb menu and palette. Anything without a row fails the test. `EXEMPT` holds the few actions that open no page, each with its reason; an entry there that gains a row, or whose action is gone, fails too.
+- `ratchet.test.tsx` greps the store navigation actions (`open*`, `navigate`, `back`, `forward`, `goToHistory`), the `useAppOverlays` openers, the studio kinds, the settings scopes and sections, and reads the live palette. Anything without a row fails the test. `EXEMPT` holds the few actions that open no page, each with its reason; an entry there that gains a row, or whose action is gone, fails too.
 
 ## Database tests start from a migrated template
 
@@ -309,15 +309,14 @@ their own; the menu sweep stays advisory.
 
 A layout claim is proved by geometry, here, and by no class or attribute in a unit test. `scripts/validateScenesFrame.mjs` exports `FRAME_SCENES`, the one list of about thirty scenes, and the scene job measures each at 1100, 1440 and 1920 wide with the default frame and its legacy rail query (one viewport change and one reload per pair). A failure names the scene, the width, the variant and the rule. Frames using `AppShell.leftRail` keep the same places rail for both variants. The rules, with a tolerance of 1px:
 
-- the h1, the trail's first crumb when the page draws one (only studio pages under a trail still do) and the first body column share one left edge, and a scene with no h1 fails this rule instead of skipping it; an h1 under an overlay drawer is still measured (an entry marked `isBare: true` is a pane mounted without its studio frame or a drawer with no page title, so it is held to the sheet rules only);
+- the page head (`data-slot="page-head"`) when the page draws one, else the h1, and the first body column share one left edge, and a scene with no h1 fails this rule instead of skipping it; an h1 under an overlay drawer is still measured (an entry marked `isBare: true` is a pane mounted without its studio frame or a drawer with no page title, so it is held to the sheet rules only);
 - every `[data-slot]` inside the page container lies inside it (a slot under a scroller may sit below the fold, and one a horizontal scroller moved out sideways, like a Board lane, is not counted);
-- no rect of the session pages or of a page rail overlaps the trail;
-- the crumb row centre equals the drawer header centre when a drawer is open;
+- no rect of the session pages or of a page rail overlaps the page head;
 - a composer's bottom is at or above the sheet bottom;
 - a `data-container="drawer"` is a sibling of its `data-container="page"`, never inside one;
 - on the empty chat scene, the stage centre is on the detail centre in x and at 40 to 52 percent of the detail height in y.
 
-To add a scene, add its id to `scenes.txt` through the scene registry, then one entry to `FRAME_SCENES`: `{ scene, rail }`, where `rail` is the legacy folded-sidebar query (`&rail=1` for a scene on `WorkspaceFrame` or `BoardShellScene`, `&ctx=rail` for `frame&view=...`) or `null` when no second variant is needed. A scene with no `data-container="page"` fails the probe (wrap a bare scene in `PageSheet`, which is the real `DrawerColumn`), and a crumb that sits outside the detail column is not measured, and an id missing from `scenes.txt` fails before any measure, because an unknown id would silently render the workspace scene. Run one scene with `pnpm validate:scenes --only frames:<text>` against `vite preview` of a mock build; the rule functions have fixtures in `scripts/validate-scenes.test.mjs`.
+To add a scene, add its id to `scenes.txt` through the scene registry, then one entry to `FRAME_SCENES`: `{ scene, rail }`, where `rail` is the legacy folded-sidebar query (`&rail=1` for a scene on `WorkspaceFrame` or `BoardShellScene`, `&ctx=rail` for `frame&view=...`) or `null` when no second variant is needed. A scene with no `data-container="page"` fails the probe (wrap a bare scene in `PageSheet`, which is the real `DrawerColumn`) and an id missing from `scenes.txt` fails before any measure, because an unknown id would silently render the workspace scene. Run one scene with `pnpm validate:scenes --only frames:<text>` against `vite preview` of a mock build; the rule functions have fixtures in `scripts/validate-scenes.test.mjs`.
 
 ### Layer probe
 

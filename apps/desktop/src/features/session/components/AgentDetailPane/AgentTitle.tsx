@@ -12,7 +12,7 @@ import { agentLabelOf } from '../../../auto/graph/agentLabelOf';
 import { useFixRunName } from '../../../resolve/hooks/useFixRunName';
 import { classifyAgent } from '../../agent-kind';
 import { autoRunTitleOf } from '../../autoRunTitleOf';
-import { agentPageTitleOf } from './agentPageTitleOf';
+import { agentPageTitleOf } from '../../agentPageTitleOf';
 
 type Props = {
   readonly agent: Agent;

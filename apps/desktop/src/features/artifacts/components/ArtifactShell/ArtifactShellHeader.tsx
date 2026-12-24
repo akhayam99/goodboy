@@ -1,6 +1,5 @@
-import { ICON_SIZE, PaneTitleRow, TruncatedText } from '@goodboy/ui';
+import { PaneTitleRow, TruncatedText } from '@goodboy/ui';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import type { ArtifactKind } from '@goodboy/types';
 import type { ArtifactActionTarget } from '../../../actions/types';
 import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
 import {
@@ -8,20 +7,14 @@ import {
   ArtifactHeaderMenuContext,
   artifactViewingOf,
 } from './artifactHeaderMenu';
-import { ArtifactKindGlyph } from '../ArtifactList/ArtifactKindGlyph';
-import type { ArtifactState } from '../../artifactStateOf';
-import { ArtifactStateChip } from './ArtifactStateChip';
 
 type Props = {
-  readonly kind: ArtifactKind;
   readonly title: string;
-  readonly state: ArtifactState | null;
-  readonly chip: ReactNode;
   readonly actions: ReactNode;
   readonly meta: ReactNode;
 };
 
-export const ArtifactShellHeader = ({ kind, title, state, chip, actions, meta }: Props) => {
+export const ArtifactShellHeader = ({ title, actions, meta }: Props) => {
   const targetRef = useRef<ArtifactActionTarget | null>(null);
   const [viewingId, setViewingId] = useState<string | null>(null);
   const register = useCallback((target: ArtifactActionTarget | null) => {
@@ -36,23 +29,6 @@ export const ArtifactShellHeader = ({ kind, title, state, chip, actions, meta }:
     viewing: viewingId === null ? null : { kind: 'artifact', id: viewingId },
   });
 
-  const metaLine =
-    meta === null ? null : (
-      <span
-        data-testid="artifact-shell-meta"
-        className="flex min-w-0 text-meta font-normal text-muted-foreground"
-      >
-        {meta}
-      </span>
-    );
-
-  const badge = (
-    <>
-      <ArtifactStateChip state={state} />
-      {chip}
-    </>
-  );
-
   return (
     <ArtifactHeaderMenuContext.Provider value={register}>
       <div
@@ -63,16 +39,8 @@ export const ArtifactShellHeader = ({ kind, title, state, chip, actions, meta }:
       >
         <PaneTitleRow
           titleTestId="artifact-title"
-          title={
-            <span className="flex min-w-0 items-center gap-2">
-              <ArtifactKindGlyph kind={kind} size={ICON_SIZE.control} />
-              <TruncatedText as="span" className="min-w-0 flex-1">
-                {title}
-              </TruncatedText>
-            </span>
-          }
-          badge={badge}
-          meta={metaLine}
+          title={<TruncatedText as="span">{title}</TruncatedText>}
+          meta={meta}
           actions={actions}
         />
       </div>

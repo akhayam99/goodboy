@@ -1,41 +1,20 @@
-import { PaneShell, PaneTitleRow } from '@goodboy/ui';
+import { PaneShell } from '@goodboy/ui';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import { StudioTrail } from '../../../../shared/components/StudioShell/StudioTrail';
+import { useStudioBack } from '../../../../shared/hooks/useStudioBack';
+import { NAMES } from '../../../../shared/utils/names';
 import { SavedStepsList } from './SavedStepsList';
-import { workflowsTrailHead } from './workflowsTrailHead';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
-  readonly workspaceName: string;
   readonly connectedProviders: ReadonlyArray<ProviderId>;
-  readonly onOpenWorkspace: () => void;
   readonly onOpenList: () => void;
 };
 
-export const SavedStepsPage = ({
-  workspaceId,
-  workspaceName,
-  connectedProviders,
-  onOpenWorkspace,
-  onOpenList,
-}: Props) => (
-  <PaneShell
-    page="workflows"
-    lead={
-      <StudioTrail
-        segments={[
-          ...workflowsTrailHead({ workspaceName, onOpenWorkspace, onOpenList }),
-          {
-            id: 'saved-steps',
-            label: 'Saved steps',
-            icon: CONCEPT_ICONS.workflows,
-          },
-        ]}
-      />
-    }
-    header={<PaneTitleRow title="Saved steps" />}
-  >
-    <SavedStepsList workspaceId={workspaceId} connectedProviders={connectedProviders} />
-  </PaneShell>
-);
+export const SavedStepsPage = ({ workspaceId, connectedProviders, onOpenList }: Props) => {
+  const back = useStudioBack({ word: NAMES.workflows, onBack: onOpenList });
+  return (
+    <PaneShell page="workflows" back={back} title="Saved steps">
+      <SavedStepsList workspaceId={workspaceId} connectedProviders={connectedProviders} />
+    </PaneShell>
+  );
+};
