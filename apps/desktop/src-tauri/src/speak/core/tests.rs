@@ -533,6 +533,19 @@ fn a_stop_from_another_window_changes_nothing() {
 }
 
 #[test]
+fn a_hush_ends_the_reply_of_any_window_before_the_queue_is_read() {
+    let mut rig = rig();
+    let line = rig.started("second", "r1");
+    rig.audio(1, line, 25);
+    assert_eq!(rig.pull(Duration::ZERO), vec![0.5; PULL]);
+    rig.remote.hush();
+    assert_eq!(rig.pull_without_pump(), vec![0.0; PULL]);
+    rig.pump();
+    assert_eq!(rig.requests().last(), Some(&Request::Stop { id: line }));
+    assert_eq!(rig.states().last(), Some(&state("r1", ReplyState::Stopped)));
+}
+
+#[test]
 fn a_closed_window_stops_its_line() {
     let mut rig = rig();
     let line = rig.started("second", "r1");

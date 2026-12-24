@@ -18,6 +18,7 @@ type Params = {
   readonly getVocabulary: () => ReadonlyArray<string>;
   readonly getLanguageHints: () => VoiceLanguageHints;
   readonly isEnabled: boolean;
+  readonly onArm?: () => void;
   readonly onPress?: () => void;
   readonly onDictate?: (params: DictateParams) => void;
   readonly onTapStart?: () => void;
@@ -36,6 +37,7 @@ export const useVoiceTalkKey = ({
   getVocabulary,
   getLanguageHints,
   isEnabled,
+  onArm,
   onPress,
   onDictate,
   onTapStart,
@@ -49,6 +51,8 @@ export const useVoiceTalkKey = ({
   vocabularyRef.current = getVocabulary;
   const hintsRef = useRef(getLanguageHints);
   hintsRef.current = getLanguageHints;
+  const armRef = useRef(onArm);
+  armRef.current = onArm;
   const pressRef = useRef(onPress);
   pressRef.current = onPress;
   const dictateRef = useRef(onDictate);
@@ -87,7 +91,10 @@ export const useVoiceTalkKey = ({
     };
     const shared = {
       now: () => performance.now(),
-      onArm: inner.arm,
+      onArm: () => {
+        armRef.current?.();
+        inner.arm();
+      },
       onPress: begin,
       onHoldRelease: inner.release,
       onDrop: inner.abort,

@@ -126,12 +126,14 @@ const mount = async () => {
 const kindOf = (card: Awaited<ReturnType<typeof mount>>): string => card.result.current.wanted.kind;
 
 describe('fn with another key', () => {
-  it('throws the sound away, shows no card and lets the voice read on', async () => {
+  it('throws the sound away, shows no card, and still ends the voice at the press', async () => {
     const card = await mount();
     act(() => store.getState().voiceReplyBegin({ replyId: 'reply-one', key: 'answer:one' }));
 
     await fn('down');
     expect(callsTo('voice_capture_start')).toEqual([expect.objectContaining({ isQuiet: true })]);
+    expect(callsTo('voice_reply_stop')).toHaveLength(1);
+    expect(store.getState().voiceReplySpeaking).toBeNull();
     expect(kindOf(card)).toBe('none');
     expect(store.getState().voiceMic).toBe('ready');
     await pass(TAP_MAX_MS - 1);
@@ -140,8 +142,6 @@ describe('fn with another key', () => {
 
     expect(callsTo('voice_capture_cancel')).toEqual([{ captureId: 'voice-capture-1' }]);
     expect(callsTo('voice_capture_keep')).toEqual([]);
-    expect(callsTo('voice_reply_stop')).toEqual([]);
-    expect(store.getState().voiceReplySpeaking?.replyId).toBe('reply-one');
     expect(store.getState().voiceMic).toBe('ready');
     expect(kindOf(card)).toBe('none');
   });
@@ -196,7 +196,7 @@ describe('a hold of Control Space', () => {
 
     await spaceKey('keydown');
     expect(callsTo('voice_capture_start')).toEqual([expect.objectContaining({ isQuiet: true })]);
-    expect(callsTo('voice_reply_stop')).toEqual([]);
+    expect(callsTo('voice_reply_stop')).toHaveLength(1);
     expect(kindOf(card)).toBe('none');
     await pass(TAP_MAX_MS);
 
@@ -209,13 +209,13 @@ describe('a hold of Control Space', () => {
 });
 
 describe('a hold of fn', () => {
-  it('keeps the sound from the press, and shows the card and stops the voice at the tap time', async () => {
+  it('stops the voice at the press, and shows the card at the tap time', async () => {
     const card = await mount();
     act(() => store.getState().voiceReplyBegin({ replyId: 'reply-one', key: 'answer:one' }));
 
     await fn('down');
     expect(callsTo('voice_capture_start')).toHaveLength(1);
-    expect(callsTo('voice_reply_stop')).toEqual([]);
+    expect(callsTo('voice_reply_stop')).toHaveLength(1);
     await pass(TAP_MAX_MS);
 
     expect(callsTo('voice_capture_start')).toHaveLength(1);

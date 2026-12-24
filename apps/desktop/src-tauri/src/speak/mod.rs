@@ -199,6 +199,16 @@ impl VoiceReply {
         }
     }
 
+    pub(crate) fn hush(&self) {
+        if let Some(remote) = self.remote.as_ref() {
+            remote.hush();
+        }
+    }
+
+    pub(crate) fn ms_to_quiet(&self) -> Option<i64> {
+        self.remote.as_ref()?.player.ms_to_quiet()
+    }
+
     pub(crate) fn shutdown(&self) {
         if let Some(remote) = self.remote.as_ref() {
             remote.shutdown();

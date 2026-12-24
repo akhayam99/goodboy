@@ -207,3 +207,31 @@ fn the_reader_never_waits_when_no_line_is_spoken() {
     player.silence();
     player.wait_for_room();
 }
+
+#[test]
+fn the_player_says_when_its_last_sound_leaves_the_device() {
+    let (player, _played) = player();
+    assert_eq!(player.ms_to_quiet(), None);
+    player.begin(1, "main");
+    pulled(&player, 240, MONO);
+    assert_eq!(player.ms_to_quiet(), None);
+    player.push(1, &[0.5; 2_400]);
+    let mut out = vec![0.0; 240];
+    player.fill(&mut out, MONO, Duration::from_secs(60));
+    player.silence();
+    let left = player.ms_to_quiet().expect("a sound was played");
+    assert!((50_000..=60_010).contains(&left), "{left}");
+    player.fill(&mut out, MONO, Duration::from_secs(600));
+    assert!(player.ms_to_quiet().expect("a sound was played") <= left);
+}
+
+#[test]
+fn a_sound_that_left_the_device_counts_back_from_now() {
+    let (player, _played) = player();
+    player.begin(1, "main");
+    player.push(1, &[0.5; 480]);
+    let mut out = vec![0.0; 24];
+    player.fill(&mut out, MONO, Duration::ZERO);
+    std::thread::sleep(Duration::from_millis(30));
+    assert!(player.ms_to_quiet().expect("a sound was played") < 0);
+}

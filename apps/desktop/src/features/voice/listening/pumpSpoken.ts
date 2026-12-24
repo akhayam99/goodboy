@@ -86,6 +86,7 @@ const pumpQueue = async ({ getState, loadPorts }: Params): Promise<void> => {
         source: 'voice',
         isPicked: step.kind === 'run' && step.isLate,
         isOpenMic: true,
+        isOverReply: head.isOverReply === true,
         ...(step.kind === 'join' ? { joinsHeardId: step.heardId } : {}),
         ports: { ...ports, readWorkspace: () => head.workspaceId },
       })

@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 use std::sync::{Condvar, Mutex, MutexGuard};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use super::wire::SAMPLE_RATE;
 use crate::util::lock_or_recover;
@@ -39,6 +39,7 @@ struct Inner {
     samples: VecDeque<f32>,
     previous: f32,
     phase: f64,
+    sounds_until: Option<Instant>,
 }
 
 pub(crate) struct Player {
@@ -182,6 +183,16 @@ impl Player {
         was_speaking
     }
 
+    pub(crate) fn ms_to_quiet(&self) -> Option<i64> {
+        let until = self.lock().sounds_until?;
+        let now = Instant::now();
+        let (span, sign) = match until > now {
+            true => (until - now, 1),
+            false => (now - until, -1),
+        };
+        i64::try_from(span.as_millis()).ok().map(|ms| ms * sign)
+    }
+
     pub(crate) fn wait_for_room(&self) {
         let mut inner = self.lock();
         while inner.current.is_some() && inner.samples.len() >= ROOM_SAMPLES {
@@ -199,15 +210,20 @@ impl Player {
         let (started, drained) = {
             let mut inner = self.lock();
             let mut started = None;
+            let mut is_sounding = false;
             for frame in out.chunks_mut(channels) {
                 let value = inner.take(step);
                 if value.is_some() && started.is_none() {
                     started = inner.started();
                 }
+                is_sounding = is_sounding || value.is_some();
                 frame.fill(value.unwrap_or(0.0));
             }
             let frames = (out.len() / channels) as f64;
             let buffer = Duration::from_secs_f64(frames / f64::from(format.rate.max(1)));
+            if is_sounding {
+                inner.sounds_until = Some(Instant::now() + delay + buffer);
+            }
             (started, inner.drained(delay + buffer))
         };
         self.room.notify_all();

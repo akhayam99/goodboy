@@ -737,6 +737,32 @@ describe('talking while Goodboy works', () => {
     await vi.waitFor(() => expect(kit.log).toEqual([`send:${fx.s2.id}`]), WAIT);
   });
 
+  it('a word that lost its start under the reply voice confirms nothing', async () => {
+    model.say({ text: callOf({ tool: 'test.send' }) });
+    await listen();
+    await hear({ seq: 1, committed: 'send it to the webhook one', isFinal: true });
+    await vi.waitFor(() => expect(store.getState().voicePlan?.status).toBe('needs'), WAIT);
+
+    await hear({ seq: 2, committed: 'send', isFinal: true, isOverReply: true });
+    await vi.waitFor(() => expect(store.getState().voiceConfirmWait?.isCutOff).toBe(true), WAIT);
+    store.getState().voiceListen({ captureId: 'cap-1' });
+    await hearTranscript({
+      transcript: {
+        captureId: 'cap-1',
+        committed: 'yes',
+        pendingWords: '',
+        language: 'en',
+        isFinal: true,
+        isOverReply: true,
+      },
+      getState: store.getState,
+      loadPorts: () => Promise.resolve(kit.ports),
+    });
+
+    expect(kit.log).toEqual([]);
+    expect(store.getState().voicePlan?.status).toBe('needs');
+  });
+
   it('a yes said while holding the key still confirms the send', async () => {
     model.say({ text: callOf({ tool: 'test.send' }) });
     await listen();

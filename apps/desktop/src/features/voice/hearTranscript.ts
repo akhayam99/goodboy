@@ -76,5 +76,11 @@ export const hearTranscript = async ({
     getState().voiceMarkUnloaded({ heardId: heard.id, said: text.trim(), language });
     return;
   }
-  await getState().submitUtterance({ text, language, source: 'voice', ports });
+  await getState().submitUtterance({
+    text,
+    language,
+    source: 'voice',
+    isOverReply: transcript.isOverReply === true,
+    ports,
+  });
 };

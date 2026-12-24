@@ -45,6 +45,7 @@ pub(crate) struct Said {
 pub(crate) enum Msg {
     Speak(Said),
     Stop { window_label: String },
+    Hush,
     Forget { language: String },
     Heard { generation: u64, heard: Heard },
     Played(Played),
@@ -195,6 +196,7 @@ impl Core {
         match msg {
             Msg::Speak(said) => self.speak(said, now),
             Msg::Stop { window_label } => self.stop(&window_label, now),
+            Msg::Hush => self.end(ReplyState::Stopped, None, now),
             Msg::Forget { language } => self.forget(&language, now),
             Msg::Heard { generation, heard } => self.heard(generation, heard, now),
             Msg::Played(played) => self.played(played, now),

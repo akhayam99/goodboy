@@ -88,6 +88,7 @@ export const submitUtterance =
     source,
     isPicked = false,
     isOpenMic = false,
+    isOverReply = false,
     joinsHeardId,
     ports,
   }: SubmitUtteranceParams): Promise<SubmitVerdict> => {
@@ -124,7 +125,7 @@ export const submitUtterance =
     const verdict =
       control === null
         ? 'none'
-        : await get().runControl({ control, said: controlSaid, isOpenMic, ports });
+        : await get().runControl({ control, said: controlSaid, isOpenMic, isOverReply, ports });
     if (verdict !== 'none') {
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       return verdict === 'ran' ? 'planned' : 'notUnderstood';

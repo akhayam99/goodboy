@@ -39,4 +39,10 @@ describe('the hint under a step that waits', () => {
       confirmHintOf({ ...strict, isSpoken: false, isListening: true, refusedWord: null }),
     ).toBe('Press Enter. Esc cancels.');
   });
+
+  it('says when the start of the word was lost', () => {
+    expect(
+      confirmHintOf({ ...strict, isListening: false, refusedWord: 'merge', isCutOff: true }),
+    ).toBe('The start of “merge” was cut off. Say it again or press Enter.');
+  });
 });

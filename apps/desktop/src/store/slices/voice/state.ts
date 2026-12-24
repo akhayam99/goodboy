@@ -87,6 +87,7 @@ export type VoiceSpoken = {
   readonly workspaceId: WorkspaceId | null;
   readonly isFinal: boolean;
   readonly startedAtMs: number;
+  readonly isOverReply?: boolean;
   readonly workingHeardId: string | null;
 };
 
@@ -95,6 +96,7 @@ export type VoiceConfirmWait = {
   readonly stepIndex: number;
   readonly askedAt: number;
   readonly refusedWord: string | null;
+  readonly isCutOff: boolean;
 };
 
 export type VoiceState = {

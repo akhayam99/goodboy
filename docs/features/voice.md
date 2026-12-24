@@ -152,8 +152,8 @@ Turn on **Reply voice** in Settings › App › Voice and Goodboy reads aloud th
 - It reads two sentences at most, and never code, a list, a link or a path. The full answer is on the card and in the chat.
 - Numbers, times, dates and prices are read as words in the language of the answer. A commit hash is said as "commit".
 - An answer is read in its own language. A question or a confirm uses a short fixed sentence in the language of your phrase. With no voice for that language it stays text.
-- The microphone pauses while the voice speaks and comes back after. The card stays until the voice ends.
-- To stop it, press Esc, close the card or the chat, or start a new phrase. A tap of fn, or fn with another key, does not stop it.
+- The microphone hears nothing while the voice speaks, and it opens a moment after. If you were already talking then, that phrase cannot confirm a step. Goodboy asks you to say it again. The card stays until the voice ends.
+- To stop it, press Esc, close the card or the chat, or press the talk key. It stops at the press, in every Goodboy window.
 - While another app uses the microphone, or a meeting is being recorded, the answer stays text. A call that starts in the middle of an answer stops the voice. When Goodboy cannot tell, it stays silent.
 
 - The first time, it downloads a voice for each language Goodboy listens for. The row says the size before you start.
@@ -350,6 +350,7 @@ This part is for contributors and agents who change the feature.
 - App sentences: `appSentenceOf` reads them from the fixed table `APP_SENTENCES`. Test: `appSentenceOf.test.ts`.
 - A stalled reply: in `speak/core.rs` a line with no sound from the helper, or not played to its end, for `ANSWER_TIMEOUT` fails, so the microphone comes back.
 - Silence in a call: Rust alone decides, so every window follows it. `SystemMicWatch` reads the audio processes when a reply is asked for, at its first sound and every half second after. Any app with the microphone open, a flag it cannot read, a recording or a held key ends the reply as `stopped` with the reason `mic_taken`. Tests: `speak/core/tests.rs`, `speak/mic_watch.rs`.
+- No sound of ours in a phrase: a press calls `ReplySound::hush` for any window. `Gate` drops what the microphone hears until the last sample left the speaker plus `REPLY_TAIL_MS`. Speech already running when it opens goes out as `isOverReply`, and `runControl` never confirms from it. Tests: `voice/session/gate_tests.rs`, `voiceConfirm.strict.test.ts`.
 - The reply in progress: `voiceReplySpeaking` holds it, and `hearReplyState` ends it from the `voice-reply-state` event. `syncMicPause` is the one place that pauses the microphone, for another app in front and for the voice. `stopReply` is the one stop. Tests: `useSpokenReply/index.test.ts`, `spokenReplyOf.test.ts`.
 - Speech language: Settings › App › Voice (`AppVoiceSection`, `SpeechLanguageField`, the `speech-language` row in `settingRows.ts`). It calls `setVoiceLanguage`, which keeps the old choice when the save fails. `noteVoiceLanguage` saves what a final phrase taught: `voice.settledLanguage` and `voice.spokenLanguages`. `offeredLanguagesOf` adds the spoken ones to Italian and English, and every capture carries both.
 - Watches: `watch.create` and `watch.stop` are commands of the map (`watchCreate`, `watchStop`). `look.watches` is a look tool (`lookWatches`). The `then` is `merge` or `open`, and `watchThenOf` builds the step, so the model never names a command.

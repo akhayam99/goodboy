@@ -100,10 +100,16 @@ fn sink_of(heard: Arc<Mutex<Heard>>, meter: Meter) -> CaptureSink {
     Arc::new(move |event| match event {
         CaptureEvent::Samples(Channel::Mic, samples) => {
             let now = (meter.now_ms)();
-            let level = level_of(&samples);
+            let closed = meter.gate.closed_samples(samples.len());
+            let samples = samples.get(closed..).unwrap_or(&[]);
+            let level = level_of(samples);
             let due_peak = {
                 let mut guard = lock(&heard);
-                let phrases = guard.endpoint.push(&samples);
+                if closed > 0 {
+                    let phrases = guard.endpoint.push_muted(closed);
+                    guard.ready.extend(phrases);
+                }
+                let phrases = guard.endpoint.push(samples);
                 guard.ready.extend(phrases);
                 guard.peak = guard.peak.max(level);
                 let is_due = now - guard.level_at_ms >= LEVEL_EVERY_MS;
@@ -157,11 +163,7 @@ impl Captures {
         let first_seq = guard.endpoint.next_seq();
         guard.endpoint = Endpointer::new((self.now_ms)(), first_seq);
         drop(guard);
-        let meter = Meter {
-            events: Arc::clone(&self.events),
-            window_label: window_label.to_string(),
-            now_ms: self.now_ms,
-        };
+        let meter = self.meter_of(window_label);
         self.backend
             .start(Channel::Mic, sink_of(Arc::clone(heard), meter))
     }
@@ -184,6 +186,7 @@ impl Captures {
         if (self.is_meeting_recording)() {
             return Err(VoiceError::MeetingRecording);
         }
+        self.hush_reply();
         let moved = {
             let mut inner = lock(&self.inner);
             if let Some(slot) = inner.slot.as_ref() {
@@ -403,6 +406,7 @@ impl Captures {
         if self.resumes_after_hold(id) {
             return Ok(());
         }
+        self.hush_reply();
         self.resume_listen(id)
     }
 
@@ -707,6 +711,7 @@ impl Captures {
                     started_at_ms: phrase.spoken_at_ms,
                     ended_at_ms: phrase.ended_at_ms,
                 }),
+                is_over_reply: false,
                 error: None,
             },
         );
@@ -755,6 +760,7 @@ impl Captures {
                 settled: None,
                 is_final: true,
                 phrase: Some(info),
+                is_over_reply: false,
                 error: None,
             },
         );
@@ -772,6 +778,7 @@ impl Captures {
                 false => false,
             }
         };
+        let is_over_reply = phrase.is_over_reply;
         let info = PhraseInfo {
             id: phrase_id(id, phrase.seq),
             started_at_ms: phrase.spoken_at_ms,
@@ -807,6 +814,7 @@ impl Captures {
                     settled: spoken.settled,
                     is_final: true,
                     phrase: Some(info),
+                    is_over_reply,
                     error: None,
                 }
             }
@@ -824,6 +832,7 @@ impl Captures {
                 settled: None,
                 is_final: true,
                 phrase: Some(info),
+                is_over_reply: false,
                 error: Some(message),
             },
         };

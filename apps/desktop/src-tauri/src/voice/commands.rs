@@ -40,6 +40,7 @@ pub(crate) async fn voice_capture_start(
 ) -> Result<StartedCapture, VoiceError> {
     check_window(window.label(), &window_label)?;
     if is_quiet && !matches!(mic_permission(), MicPermission::Granted) {
+        captures.hush_reply();
         return Err(VoiceError::Denied);
     }
     blocking(&captures, move |captures| {

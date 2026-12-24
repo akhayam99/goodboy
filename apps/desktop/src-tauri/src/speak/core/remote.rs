@@ -22,6 +22,11 @@ impl Remote {
         })
     }
 
+    pub(crate) fn hush(&self) -> bool {
+        self.player.silence();
+        (self.post)(Msg::Hush)
+    }
+
     pub(crate) fn forget(&self, language: &str) -> bool {
         (self.post)(Msg::Forget {
             language: language.to_string(),

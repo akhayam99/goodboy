@@ -33,6 +33,10 @@ export const ConfirmMessage = ({ planId, stepIndex, commandId, confirm, ports }:
     const wait = state.voiceConfirmWait;
     return wait?.planId === planId && wait.stepIndex === stepIndex ? wait.refusedWord : null;
   });
+  const isCutOff = useAppStore((state) => {
+    const wait = state.voiceConfirmWait;
+    return wait?.planId === planId && wait.stepIndex === stepIndex && wait.isCutOff;
+  });
   const isListening = useAppStore((state) => state.voiceListening !== null);
   const held = useAppStore((state) => heldWatchCountOf({ state, now: Date.now() }));
   useConfirmExpiry({ planId, stepIndex, askedAt });
@@ -89,7 +93,14 @@ export const ConfirmMessage = ({ planId, stepIndex, commandId, confirm, ports }:
             Cancel
           </Button>
           <span className="text-meta text-faint-foreground">
-            {confirmHintOf({ verb: confirm.verb, isSpoken, isStrict, isListening, refusedWord })}
+            {confirmHintOf({
+              verb: confirm.verb,
+              isSpoken,
+              isStrict,
+              isListening,
+              refusedWord,
+              isCutOff,
+            })}
           </span>
         </div>
         <MoreWaiting count={held} />

@@ -31,6 +31,7 @@ export type SubmitUtteranceParams = {
   readonly source: VoiceHistorySource;
   readonly isPicked?: boolean;
   readonly isOpenMic?: boolean;
+  readonly isOverReply?: boolean;
   readonly joinsHeardId?: string;
   readonly ports: VoicePorts;
 };
@@ -162,6 +163,7 @@ export type RunControlParams = {
   readonly control: VoiceControl;
   readonly said: string;
   readonly isOpenMic?: boolean;
+  readonly isOverReply?: boolean;
   readonly ports: VoicePorts;
 };
 

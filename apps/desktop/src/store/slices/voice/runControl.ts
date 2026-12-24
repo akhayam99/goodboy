@@ -34,6 +34,7 @@ export const runControl =
     control,
     said,
     isOpenMic = false,
+    isOverReply = false,
     ports,
   }: RunControlParams): Promise<ControlVerdict> => {
     const plan = planHereOf({ state: get() });
@@ -53,9 +54,9 @@ export const runControl =
       const isStrict = command !== undefined && riskOf({ command }) === 'confirm';
       const answer = { text: said, verb: step.pending.verb };
       const isClear = isStrictConfirm(answer) && (!isOpenMic || holdsConfirmVerb(answer));
-      if (isStrict && !isClear) {
+      if (isOverReply || (isStrict && !isClear)) {
         if (isOwnWait) {
-          set({ voiceConfirmWait: { ...wait, refusedWord: said } });
+          set({ voiceConfirmWait: { ...wait, refusedWord: said, isCutOff: isOverReply } });
         }
         return 'loose';
       }

@@ -53,6 +53,8 @@ pub(crate) struct TranscriptPayload {
     pub is_final: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub phrase: Option<PhraseInfo>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub is_over_reply: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
 }

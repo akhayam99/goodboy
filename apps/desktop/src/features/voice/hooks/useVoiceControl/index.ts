@@ -47,8 +47,9 @@ type DictateParams = {
   readonly target: DictationTarget;
 };
 
+const silenceReply = (): void => stopReply({ getState: useAppStore.getState });
+
 const startDictation = ({ target }: DictateParams): void => {
-  stopReply({ getState: useAppStore.getState });
   beginDictation({ target, getState: useAppStore.getState });
 };
 
@@ -91,7 +92,6 @@ export const useVoiceControl = (): void => {
 
   const heardBeforeRef = useRef<VoiceHeard | null>(null);
   const onPress = useCallback(() => {
-    stopReply({ getState: useAppStore.getState });
     void loadVoiceEngine().catch((error: unknown) =>
       console.warn(`voice engine early load failed, the phrase shows it: ${formatError(error)}`),
     );
@@ -109,7 +109,6 @@ export const useVoiceControl = (): void => {
   const wasListeningRef = useRef(false);
   const onTapStart = useCallback(() => {
     wasListeningRef.current = useAppStore.getState().voiceListening !== null;
-    stopReply({ getState: useAppStore.getState });
     stopListening({ getState: useAppStore.getState, note: null });
   }, []);
 
@@ -154,6 +153,7 @@ export const useVoiceControl = (): void => {
     getVocabulary,
     getLanguageHints,
     isEnabled: true,
+    onArm: silenceReply,
     onPress,
     onDictate: startDictation,
     onTapStart,

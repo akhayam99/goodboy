@@ -12,6 +12,7 @@ vi.mock('../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
+import { VOICE_CANCEL } from '../../../features/commands/map/voiceCancel';
 import { VOICE_CONFIRM } from '../../../features/commands/map/voiceConfirm';
 import { commandFromStoreWrite } from '../../../features/commands/wrap/commandFromStoreWrite';
 import { CONFIRM_EXPIRED } from '../../../features/voice/confirmExpired';
@@ -66,7 +67,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   store.setState({ sessions: [A, B], currentSessionId: A.id });
-  kit = voiceTestKit({ store, extra: [VOICE_CONFIRM, softAsk] });
+  kit = voiceTestKit({ store, extra: [VOICE_CONFIRM, VOICE_CANCEL, softAsk] });
 });
 
 afterEach(() => {
@@ -132,6 +133,57 @@ describe('an irreversible step takes only a clear yes or the verb on its button'
     await say({ text: 'sì' });
 
     expect(kit.log).toEqual([`send:${B.id}`]);
+  });
+});
+
+describe('a phrase whose start was lost under the reply voice', () => {
+  const hearCut = async ({ text }: SayParams) =>
+    store.getState().submitUtterance({
+      text,
+      language: null,
+      source: 'voice',
+      isOverReply: true,
+      ports: kit.ports,
+    });
+
+  it.each(['send', 'yes', 'conferma'])(
+    '"%s" leaves the send waiting and says why',
+    async (word) => {
+      await startSend();
+
+      const verdict = await hearCut({ text: word });
+
+      expect(verdict).toBe('notUnderstood');
+      expect(kit.log).toEqual([]);
+      expect(planOf()?.steps[0]?.status).toBe('needs');
+      expect(store.getState().voiceConfirmWait).toMatchObject({
+        refusedWord: word,
+        isCutOff: true,
+      });
+    },
+  );
+
+  it('confirms once the word is said again after the voice stopped', async () => {
+    await startSend();
+    await hearCut({ text: 'send' });
+
+    await say({ text: 'send' });
+
+    expect(kit.log).toEqual([`send:${B.id}`]);
+  });
+
+  it('does not confirm a softer step either, and still cancels one', async () => {
+    await store.getState().startPlan({
+      utterance: 'run',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.softAsk', args: { sessionId: B.id } }],
+    });
+
+    await hearCut({ text: 'vai' });
+    expect(kit.log).toEqual([]);
+    await hearCut({ text: 'cancel' });
+
+    expect(planOf()?.status).toBe('cancelled');
   });
 });
 

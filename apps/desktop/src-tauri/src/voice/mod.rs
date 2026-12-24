@@ -5,6 +5,7 @@ mod error;
 mod events;
 mod fn_key;
 mod ports;
+mod reply_sound;
 mod session;
 pub(crate) mod types;
 pub(crate) mod whisper;
@@ -33,6 +34,7 @@ pub(crate) fn start(app: &AppHandle) -> Arc<Captures> {
         backend: crate::meeting_recorder::platform_backend(),
         speech: Arc::new(whisper::WhisperSpeech::new(app.clone())),
         events: Arc::new(events::TauriVoiceEvents(app.clone())),
+        reply: Arc::new(reply_sound::AppReplySound(app.clone())),
         now_ms: crate::util::now_ms,
         is_meeting_recording: {
             let app = app.clone();

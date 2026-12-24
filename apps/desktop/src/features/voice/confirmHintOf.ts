@@ -6,6 +6,7 @@ type Params = {
   readonly isStrict: boolean;
   readonly isListening: boolean;
   readonly refusedWord: string | null;
+  readonly isCutOff?: boolean;
 };
 
 export const confirmHintOf = ({
@@ -14,9 +15,13 @@ export const confirmHintOf = ({
   isStrict,
   isListening,
   refusedWord,
+  isCutOff = false,
 }: Params): string => {
   if (!isSpoken) {
     return 'Press Enter. Esc cancels.';
+  }
+  if (refusedWord !== null && isCutOff) {
+    return `The start of “${refusedWord}” was cut off. Say it again or press Enter.`;
   }
   if (!isStrict) {
     return 'Say yes or press Enter. Esc cancels.';
