@@ -11,7 +11,6 @@ import { speakReply } from '../../reply/speakReply';
 import { spokenReplyOf } from '../../reply/spokenReplyOf';
 import { stopReply } from '../../reply/stopReply';
 import { windowLabelOf } from '../../windowLabelOf';
-import { useIsInCall } from '../useIsInCall';
 
 type Handled = Pick<ReplyTarget, 'heardId' | 'key'>;
 
@@ -31,8 +30,6 @@ export const useSpokenReply = (): void => {
   const heardId = useAppStore((state) => state.voiceHeard?.id ?? null);
   const isOn = useAppStore((state) => isReplyVoiceOn({ state }));
   const mic = useAppStore((state) => state.voiceMic);
-  const isInCall = useIsInCall();
-  const isQuiet = !isOn || isInCall;
   const handledRef = useRef<Handled | null>(null);
 
   useEffect(() => {
@@ -43,7 +40,7 @@ export const useSpokenReply = (): void => {
   useEffect(() => {
     const state = useAppStore.getState();
     const speaking = state.voiceReplySpeaking;
-    if (speaking !== null && (isQuiet || speaking.key !== key)) {
+    if (speaking !== null && (!isOn || speaking.key !== key)) {
       stopSpeaking();
     }
     const target = replyTargetOf({ state });
@@ -54,11 +51,11 @@ export const useSpokenReply = (): void => {
     handledRef.current = { heardId: target.heardId, key: target.key };
     const { language } = target;
     const text = spokenReplyOf({ markdown: target.markdown });
-    if (isQuiet || text === null || language === null || !isVoiceReadyIn({ state, language })) {
+    if (!isOn || text === null || language === null || !isVoiceReadyIn({ state, language })) {
       return;
     }
     void speakReply({ key: target.key, text, language, getState: useAppStore.getState });
-  }, [key, heardId, isQuiet]);
+  }, [key, heardId, isOn]);
 
   useEffect(() => {
     void syncMicPause({ getState: useAppStore.getState });

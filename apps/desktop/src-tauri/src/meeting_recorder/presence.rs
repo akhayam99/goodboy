@@ -15,6 +15,8 @@ use families::Kind;
 use machine::Machine;
 use reader::Reader;
 
+#[cfg(target_os = "macos")]
+pub(crate) use reader::read_processes;
 pub(crate) use reader::system_reader;
 
 use crate::util::now_ms;

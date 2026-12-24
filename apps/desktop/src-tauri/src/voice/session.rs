@@ -270,6 +270,10 @@ impl Captures {
         Ok(id)
     }
 
+    pub(crate) fn is_holding(&self) -> bool {
+        lock(&self.inner).slot.is_some()
+    }
+
     fn release(&self, id: &str) {
         let mut inner = lock(&self.inner);
         if inner.slot.as_ref().is_some_and(|slot| slot.id == id) {

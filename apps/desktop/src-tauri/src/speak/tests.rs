@@ -6,7 +6,8 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use super::core::{
-    Core, Msg, Ports, Post, Remote, ReplyEvents, ReplyState, Said, VoiceFault, VoicePaths, Voices,
+    Core, MicWatch, Msg, Ports, Post, Remote, ReplyEvents, ReplyState, Said, VoiceFault,
+    VoicePaths, Voices,
 };
 use super::link::ProcessLauncher;
 use super::output::{DeviceFault, Lost, Opened, Output};
@@ -111,6 +112,14 @@ impl Voices for Fixed {
     fn report_damaged(&self, _language: &str) {}
 }
 
+struct FreeMic;
+
+impl MicWatch for FreeMic {
+    fn is_free(&self) -> bool {
+        true
+    }
+}
+
 struct Tape {
     samples: Arc<Mutex<Vec<f32>>>,
     pace: Duration,
@@ -185,6 +194,7 @@ fn stage(params: StageParams) -> Stage {
             pace: params.pace,
         }),
         player: Arc::clone(&player),
+        mic: Box::new(FreeMic),
         post: Arc::clone(&post),
     };
     let actor = std::thread::spawn(move || run(Core::new(ports), inbox));

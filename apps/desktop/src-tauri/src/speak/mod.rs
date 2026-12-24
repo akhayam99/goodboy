@@ -3,6 +3,7 @@ mod core;
 mod events;
 mod link;
 mod manifest;
+mod mic_watch;
 mod output;
 mod player;
 mod voices;
@@ -132,6 +133,7 @@ fn started(app: &AppHandle) -> VoiceReply {
         launcher,
         output: system_output(),
         player: Arc::clone(&player),
+        mic: Box::new(mic_watch::SystemMicWatch(app.clone())),
         post: Arc::clone(&post),
     };
     let spawned = std::thread::Builder::new()

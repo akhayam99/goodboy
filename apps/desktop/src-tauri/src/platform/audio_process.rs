@@ -83,6 +83,7 @@ pub(crate) struct AudioProcess {
     pub(crate) pid: i32,
     pub(crate) bundle_id: Option<String>,
     pub(crate) owner_bundle_id: Option<String>,
+    pub(crate) is_ours: bool,
     pub(crate) input: Running,
     pub(crate) output: Running,
 }
@@ -137,16 +138,14 @@ pub(crate) fn read_processes(
                 input.is_yes() || output.is_yes(),
                 &is_kept,
             );
-            if owner
+            let is_ours = owner
                 .as_ref()
-                .is_some_and(|owner| owner.pid == Some(own_pid))
-            {
-                return None;
-            }
+                .is_some_and(|owner| owner.pid == Some(own_pid));
             Some(AudioProcess {
                 pid,
                 bundle_id,
                 owner_bundle_id: owner.and_then(|owner| owner.bundle_id),
+                is_ours,
                 input,
                 output,
             })
@@ -353,6 +352,7 @@ mod tests {
                     pid: 4101,
                     bundle_id: Some("com.acme.callapp".to_string()),
                     owner_bundle_id: None,
+                    is_ours: false,
                     input: Running::Yes,
                     output: Running::Yes,
                 },
@@ -360,6 +360,7 @@ mod tests {
                     pid: 4102,
                     bundle_id: Some("com.acme.player".to_string()),
                     owner_bundle_id: None,
+                    is_ours: false,
                     input: Running::No,
                     output: Running::Yes,
                 },
@@ -455,7 +456,7 @@ mod tests {
     }
 
     #[test]
-    fn it_skips_a_process_owned_by_this_app() {
+    fn it_marks_a_process_owned_by_this_app() {
         let owners = FakeOwners {
             owners: HashMap::from([(4101, 77)]),
             bundles: HashMap::new(),
@@ -466,8 +467,11 @@ mod tests {
         else {
             panic!("expected a known reading");
         };
-        assert_eq!(processes.len(), 1);
-        assert_eq!(processes[0].pid, 4102);
+        let ours: Vec<(i32, bool)> = processes
+            .iter()
+            .map(|process| (process.pid, process.is_ours))
+            .collect();
+        assert_eq!(ours, vec![(4101, true), (4102, false)]);
         assert_eq!(memo.len(), 1);
     }
 

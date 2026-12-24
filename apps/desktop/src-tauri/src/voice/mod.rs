@@ -16,7 +16,7 @@ use tauri::AppHandle;
 pub(crate) use fn_key::{on_focus_changed as fn_key_focus_changed, start as start_fn_key};
 pub(crate) use session::Captures;
 
-fn is_meeting_recording(app: &AppHandle) -> bool {
+pub(crate) fn is_meeting_recording(app: &AppHandle) -> bool {
     use crate::meeting_recorder::state::RecorderState;
     use tauri::Manager;
     app.try_state::<crate::meeting_recorder::Recorder>()

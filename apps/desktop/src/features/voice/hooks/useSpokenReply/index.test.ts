@@ -23,9 +23,6 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { IDLE_RECORDER_SNAPSHOT } from '../../../../test/storyHarness/idleRecorderSnapshot';
-import { useCallChipRecorderStore } from '../../../calendar/chip/callChipRecorderStore';
-import { useCallPresenceStore } from '../../../calendar/chip/callPresenceStore';
 import { SETTING_VOICE_REPLY } from '../../../settings/settings';
 import { closeCard } from '../../closeCard';
 import { startListening } from '../../listening/startListening';
@@ -35,7 +32,26 @@ import { aReplyVoice } from '../../testing/aReplyVoice';
 import { turnEntryOf } from '../../turnEntryOf';
 import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
 import { useReplyEscape } from '../useReplyEscape';
+import { useReplyVoices } from '../useReplyVoices';
 import { useSpokenReply } from '.';
+
+type Handler = (event: { readonly payload: unknown }) => void;
+
+type Bridge = {
+  readonly handlers: Map<string, Handler>;
+};
+
+const bridge = vi.hoisted((): Bridge => ({ handlers: new Map() }));
+
+vi.mock('@tauri-apps/api/webviewWindow', () => ({
+  getCurrentWebviewWindow: () => ({
+    label: 'main',
+    listen: async (event: string, handler: Handler) => {
+      bridge.handlers.set(event, handler);
+      return () => bridge.handlers.delete(event);
+    },
+  }),
+}));
 
 const A = aSession({ goal: 'Refund the duplicate payout' });
 const LISTEN = 'voice-listen-1';
@@ -81,8 +97,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers();
   cleanup();
-  useCallChipRecorderStore.setState({ snapshot: null });
-  useCallPresenceStore.setState({ snapshot: null });
+  Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
 });
 
 const callsTo = (command: string): ReadonlyArray<unknown> =>
@@ -370,57 +385,6 @@ describe('what stops the voice', () => {
 
     await expectStopped();
   });
-
-  it('stops when a call starts, and reads nothing during it', async () => {
-    renderHook(() => useSpokenReply());
-    await startSpeaking();
-
-    act(() =>
-      useCallPresenceStore.setState({
-        snapshot: {
-          revision: 1,
-          isWatching: true,
-          families: [
-            {
-              family: 'browser',
-              label: 'Browser',
-              kind: 'browser',
-              phase: 'present',
-              episode: 1,
-              startedAtMs: 1,
-              goneAtMs: null,
-              isMeasured: true,
-              canEndByPresence: true,
-              canFollowMute: false,
-            },
-          ],
-        },
-      }),
-    );
-    await expectStopped();
-    await answer({ id: 'two', markdown: 'Checks passed.' });
-    act(() => useCallPresenceStore.setState({ snapshot: null }));
-    await settle();
-
-    expect(spokenTexts()).toEqual(['Two sessions need you.']);
-  });
-
-  it('stops when a meeting starts to record', async () => {
-    renderHook(() => useSpokenReply());
-    await startSpeaking();
-
-    act(() =>
-      useCallChipRecorderStore.setState({
-        snapshot: {
-          ...IDLE_RECORDER_SNAPSHOT,
-          state: 'recording',
-          meetingKey: 'harborline-weekly',
-        },
-      }),
-    );
-
-    await expectStopped();
-  });
 });
 
 describe('the microphone while the voice speaks', () => {
@@ -473,5 +437,37 @@ describe('the microphone while the voice speaks', () => {
     );
 
     expect(isSpeaking()).toBe(true);
+  });
+});
+
+describe('a call that uses the microphone', () => {
+  const refuse = (): void => {
+    const replyId = store.getState().voiceReplySpeaking?.replyId ?? 'gone';
+    act(() =>
+      bridge.handlers.get('voice-reply-state')?.({
+        payload: { replyId, state: 'stopped', reason: 'mic_taken' },
+      }),
+    );
+  };
+
+  it('ends the reply when the app says so, keeps the answer, and gives the mic back', async () => {
+    Reflect.set(window, '__TAURI_INTERNALS__', {});
+    renderHook(() => useReplyVoices());
+    await settle();
+    Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
+    renderHook(() => useSpokenReply());
+    await act(() => startListening({ getState: store.getState }));
+    await startSpeaking();
+    const reads = callsTo('voice_reply_status').length;
+
+    refuse();
+    await settle();
+
+    expect(isSpeaking()).toBe(false);
+    expect(store.getState().voiceTurns['one']?.items).toEqual([
+      { kind: 'answer', markdown: 'Two sessions need you.', refs: [], asOf: null },
+    ]);
+    expect(callsTo('voice_listen_resume')).toEqual([{ windowLabel: 'main', listenId: LISTEN }]);
+    expect(callsTo('voice_reply_status')).toHaveLength(reads);
   });
 });

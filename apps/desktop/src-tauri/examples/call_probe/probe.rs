@@ -199,7 +199,7 @@ fn print_reading(reading: &Reading, started: Instant, is_quiet: bool) -> Vec<Row
     };
     let mut shown: Vec<&AudioProcess> = processes
         .iter()
-        .filter(|process| !is_goodboy(process))
+        .filter(|process| !process.is_ours && !is_goodboy(process))
         .collect();
     shown.sort_by_key(|process| (bundle_of(process), process.pid));
     let rows: Vec<Row> = shown
@@ -351,6 +351,7 @@ mod tests {
             pid,
             bundle_id: bundle.map(str::to_string),
             owner_bundle_id: None,
+            is_ours: false,
             input: Running::Yes,
             output: Running::No,
         }

@@ -21,6 +21,7 @@ const MAX_RESTARTS: u8 = 1;
 pub(crate) const NO_HELPER: &str = "helper_missing";
 pub(crate) const HELPER_STOPPED: &str = "helper_stopped";
 pub(crate) const VOICE_DAMAGED: &str = "voice_damaged";
+pub(crate) const MIC_TAKEN: &str = "mic_taken";
 pub(crate) const SPEAK_FAILED: &str = "speak_failed";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -75,6 +76,10 @@ pub(crate) trait ReplyEvents: Send {
     fn state(&self, said: &Said, state: ReplyState, reason: Option<&str>);
 }
 
+pub(crate) trait MicWatch: Send {
+    fn is_free(&self) -> bool;
+}
+
 pub(crate) type Post = Arc<dyn Fn(Msg) -> bool + Send + Sync>;
 
 pub(crate) struct Ports {
@@ -83,6 +88,7 @@ pub(crate) struct Ports {
     pub launcher: Arc<dyn Launcher>,
     pub output: Box<dyn Output>,
     pub player: Arc<Player>,
+    pub mic: Box<dyn MicWatch>,
     pub post: Post,
 }
 
@@ -102,6 +108,7 @@ struct Active {
     has_spoken: bool,
     has_audio: bool,
     heard_at: Duration,
+    mic_asked_at: Duration,
     restarts: u8,
 }
 
@@ -163,7 +170,28 @@ impl Core {
         Some((since + stay).saturating_sub(now))
     }
 
+    fn silence_if_taken(&mut self, now: Duration) {
+        let Some(active) = self.active.as_mut() else {
+            return;
+        };
+        active.mic_asked_at = now;
+        if !self.ports.mic.is_free() {
+            self.end(ReplyState::Stopped, Some(MIC_TAKEN), now);
+        }
+    }
+
+    fn watch_mic(&mut self, now: Duration) {
+        let is_due = self
+            .active
+            .as_ref()
+            .is_some_and(|active| now.saturating_sub(active.mic_asked_at) >= WATCH);
+        if is_due {
+            self.silence_if_taken(now);
+        }
+    }
+
     pub(crate) fn handle(&mut self, msg: Msg, now: Duration) {
+        self.watch_mic(now);
         match msg {
             Msg::Speak(said) => self.speak(said, now),
             Msg::Stop { window_label } => self.stop(&window_label, now),
@@ -220,6 +248,10 @@ impl Core {
         self.end(ReplyState::Stopped, None, now);
         self.ports.player.silence();
         self.emit(&said, ReplyState::Loading, None);
+        if !self.ports.mic.is_free() {
+            self.idle_since = Some(now);
+            return self.emit(&said, ReplyState::Stopped, Some(MIC_TAKEN));
+        }
         let paths = match self.ports.voices.paths(&said.language) {
             Ok(paths) => paths,
             Err(fault) => {
@@ -243,6 +275,7 @@ impl Core {
             has_spoken: false,
             has_audio: false,
             heard_at: now,
+            mic_asked_at: now,
             restarts: 0,
         });
         self.drive(now);
@@ -440,6 +473,13 @@ impl Core {
                 message,
             } => self.refused(id, reason, &message, now),
             Response::Audio { id, .. } => {
+                let is_first_sound = self
+                    .active
+                    .as_ref()
+                    .is_some_and(|active| active.line == id && !active.has_audio);
+                if is_first_sound {
+                    self.silence_if_taken(now);
+                }
                 let Some(active) = self.active.as_mut() else {
                     return;
                 };

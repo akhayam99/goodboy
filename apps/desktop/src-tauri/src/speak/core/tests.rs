@@ -4,9 +4,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use super::{
-    Core, Msg, Ports, Remote, ReplyEvents, ReplyState, Said, VoiceFault, VoicePaths, Voices,
-    ANSWER_TIMEOUT, HELPER_STOPPED, IDLE_EXIT, NO_HELPER, OUTPUT_IDLE, SPEAK_FAILED, VOICE_DAMAGED,
-    WATCH,
+    Core, MicWatch, Msg, Ports, Remote, ReplyEvents, ReplyState, Said, VoiceFault, VoicePaths,
+    Voices, ANSWER_TIMEOUT, HELPER_STOPPED, IDLE_EXIT, MIC_TAKEN, NO_HELPER, OUTPUT_IDLE,
+    SPEAK_FAILED, VOICE_DAMAGED, WATCH,
 };
 use crate::speak::link::{Ears, Heard, Launcher, Line};
 use crate::speak::output::{DeviceFault, Lost, Opened, Output, NO_DEVICE};
@@ -41,6 +41,8 @@ struct World {
     lost: Option<Lost>,
     damaged: Vec<String>,
     voice_fault: Option<&'static str>,
+    is_mic_taken: bool,
+    mic_checks: usize,
 }
 
 struct FakeLine {
@@ -163,6 +165,16 @@ impl ReplyEvents for FakeEvents {
     }
 }
 
+struct FakeMic(Shared<World>);
+
+impl MicWatch for FakeMic {
+    fn is_free(&self) -> bool {
+        let mut world = self.0.lock().expect("world");
+        world.mic_checks += 1;
+        !world.is_mic_taken
+    }
+}
+
 struct Rig {
     core: Core,
     remote: Remote,
@@ -196,6 +208,7 @@ fn rig() -> Rig {
         }),
         output: Box::new(FakeOutput(Arc::clone(&world))),
         player: Arc::clone(&player),
+        mic: Box::new(FakeMic(Arc::clone(&world))),
         post: Arc::clone(&post),
     });
     Rig {
@@ -280,6 +293,10 @@ impl Rig {
     fn tick(&mut self) {
         self.core.handle(Msg::Tick, self.now);
         self.pump();
+    }
+
+    fn mic_checks(&self) -> usize {
+        self.world.lock().expect("world").mic_checks
     }
 
     fn requests(&self) -> Vec<Request> {
@@ -884,4 +901,56 @@ fn the_reply_state_goes_out_in_kebab_case() {
         json,
         serde_json::json!(["loading", "speaking", "finished", "stopped", "failed"])
     );
+}
+
+#[test]
+fn a_reply_asked_for_while_the_mic_is_taken_makes_no_sound_at_all() {
+    let mut rig = rig();
+    rig.world.lock().expect("world").is_mic_taken = true;
+    rig.speak("second", "r1");
+    assert_eq!(rig.states().last(), Some(&state("r1", ReplyState::Stopped)));
+    assert_eq!(rig.last_reason().as_deref(), Some(MIC_TAKEN));
+    assert!(rig.requests().is_empty());
+    let world = rig.world.lock().expect("world");
+    assert!(world.opened.is_empty());
+    assert_eq!(world.launches, 0);
+}
+
+#[test]
+fn a_call_that_starts_while_the_voice_is_made_stops_it_before_its_first_sound() {
+    let mut rig = rig();
+    let line = rig.started("main", "r1");
+    rig.world.lock().expect("world").is_mic_taken = true;
+    rig.audio(1, line, 1);
+    assert_eq!(rig.pull(Duration::ZERO), vec![0.0; PULL]);
+    assert_eq!(rig.states().last(), Some(&state("r1", ReplyState::Stopped)));
+    assert_eq!(rig.last_reason().as_deref(), Some(MIC_TAKEN));
+}
+
+#[test]
+fn a_call_that_starts_mid_reply_ends_the_sound_even_when_no_tick_gets_through() {
+    let mut rig = rig();
+    let line = rig.started("main", "r1");
+    rig.audio(1, line, 25);
+    assert_eq!(rig.pull(Duration::ZERO), vec![0.5; PULL]);
+    rig.world.lock().expect("world").is_mic_taken = true;
+    rig.now += WATCH;
+    rig.audio(1, line, 1);
+    assert_eq!(rig.pull(Duration::ZERO), vec![0.0; PULL]);
+    assert_eq!(rig.requests().last(), Some(&Request::Stop { id: line }));
+    assert_eq!(rig.states().last(), Some(&state("r1", ReplyState::Stopped)));
+    assert_eq!(rig.last_reason().as_deref(), Some(MIC_TAKEN));
+}
+
+#[test]
+fn the_mic_is_asked_about_on_time_and_not_for_every_piece_of_sound() {
+    let mut rig = rig();
+    let line = rig.started("main", "r1");
+    rig.audio(1, line, 25);
+    let first = rig.mic_checks();
+    rig.audio(1, line, 25);
+    let second = rig.mic_checks();
+    rig.now += WATCH;
+    rig.tick();
+    assert_eq!((second, rig.mic_checks()), (first, first + 1));
 }
