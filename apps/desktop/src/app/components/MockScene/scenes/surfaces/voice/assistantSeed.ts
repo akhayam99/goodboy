@@ -347,7 +347,7 @@ const NOTES: Readonly<Partial<Record<AssistantVariant, VoiceListenNote>>> = {
 const arrivingOf = (): VoiceSpoken => ({
   id: `${LISTEN_ID}:1`,
   said: 'which sessions wait',
-  pendingWords: 2,
+  pendingWords: 'for me',
   language: 'en',
   workspaceId: voiceWorkspaceOf({ state: useAppStore.getState() }),
   isFinal: false,

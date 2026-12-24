@@ -14,7 +14,7 @@ export const PillBar = ({ view, children }: Props) => (
     {view.kind === 'listening' || view.kind === 'working' ? (
       <ListenPill
         said={view.said}
-        pendingWords={view.kind === 'listening' ? view.pendingWords : 0}
+        pendingWords={view.kind === 'listening' ? view.pendingWords : ''}
         isWorking={view.kind === 'working'}
       />
     ) : null}

@@ -105,7 +105,7 @@ export const submitUtterance =
         id: heardId,
         captureId,
         said,
-        pendingWords: 0,
+        pendingWords: '',
         source,
         language,
         verdict: 'working',

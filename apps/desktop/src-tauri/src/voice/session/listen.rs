@@ -727,7 +727,7 @@ impl Captures {
             &TranscriptPayload {
                 capture_id: id.to_string(),
                 committed: String::new(),
-                pending_words: 0,
+                pending_words: String::new(),
                 language,
                 settled: None,
                 is_final: true,
@@ -779,7 +779,7 @@ impl Captures {
                 TranscriptPayload {
                     capture_id: id.to_string(),
                     committed: spoken.text,
-                    pending_words: 0,
+                    pending_words: String::new(),
                     language: spoken.language.unwrap_or(language),
                     settled: spoken.settled,
                     is_final: true,
@@ -796,7 +796,7 @@ impl Captures {
             Err(Unheard::Failed(message)) => TranscriptPayload {
                 capture_id: id.to_string(),
                 committed: String::new(),
-                pending_words: 0,
+                pending_words: String::new(),
                 language,
                 settled: None,
                 is_final: true,

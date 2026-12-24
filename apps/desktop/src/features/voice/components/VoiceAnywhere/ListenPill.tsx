@@ -1,11 +1,10 @@
 import { Microphone } from '@goodboy/ui/icons';
-import { cn, DecodingText, ICON_SIZE, Kbd, TOP_BAR_PILL, TruncatedText } from '@goodboy/ui';
+import { cn, HeardText, ICON_SIZE, Kbd, TOP_BAR_PILL, TruncatedText } from '@goodboy/ui';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
-import { useIsVoiced } from '../../hooks/useIsVoiced';
 
 type Props = {
   readonly said: string;
-  readonly pendingWords: number;
+  readonly pendingWords: string;
   readonly isWorking: boolean;
   readonly dictationName?: string;
 };
@@ -35,7 +34,6 @@ const lookOf = ({ isWorking, dictationName, glyph }: LookParams): Look => {
 };
 
 export const ListenPill = ({ said, pendingWords, isWorking, dictationName }: Props) => {
-  const isVoiced = useIsVoiced();
   const glyph = shortcutGlyphs('voice.talk');
   const look = lookOf({ isWorking, dictationName, glyph });
   return (
@@ -52,12 +50,7 @@ export const ListenPill = ({ said, pendingWords, isWorking, dictationName }: Pro
       )}
       <span className="flex min-w-0 flex-1 justify-end overflow-hidden whitespace-nowrap">
         <span className="min-w-full shrink-0 text-left">
-          <DecodingText
-            committed={said}
-            pendingCount={pendingWords}
-            isFinal={isWorking}
-            isVoiced={isVoiced}
-          />
+          <HeardText firm={said} unsure={isWorking ? '' : pendingWords} />
         </span>
       </span>
       {isWorking ? (

@@ -481,7 +481,7 @@ fn said(text: &str) -> Spoken {
     }
 }
 
-fn shapes_of(rig: &Rig) -> Vec<(bool, String, usize, String)> {
+fn shapes_of(rig: &Rig) -> Vec<(bool, String, String, String)> {
     rig.events
         .transcripts
         .lock()
@@ -491,7 +491,7 @@ fn shapes_of(rig: &Rig) -> Vec<(bool, String, usize, String)> {
             (
                 payload.is_final,
                 payload.committed.clone(),
-                payload.pending_words,
+                payload.pending_words.clone(),
                 payload.phrase.as_ref().unwrap().id.clone(),
             )
         })
@@ -546,12 +546,12 @@ fn the_words_show_while_the_phrase_is_said_and_the_final_closes_the_same_id() {
     assert_eq!(
         shapes
             .iter()
-            .map(|(is_final, text, pending, _)| (*is_final, text.as_str(), *pending))
+            .map(|(is_final, text, pending, _)| (*is_final, text.as_str(), pending.as_str()))
             .collect::<Vec<_>>(),
         vec![
-            (false, "", 2),
-            (false, "apri il", 1),
-            (true, "apri il calendario", 0)
+            (false, "", "apri il"),
+            (false, "apri il", "calendario"),
+            (true, "apri il calendario", "")
         ]
     );
     assert!(shapes.iter().all(|shape| shape.3 == shapes[0].3));

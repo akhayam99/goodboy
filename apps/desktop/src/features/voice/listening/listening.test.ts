@@ -84,7 +84,7 @@ const hear = ({ seq, ...rest }: HearParams): Promise<void> =>
     transcript: {
       captureId: LISTEN,
       committed: '',
-      pendingWords: 0,
+      pendingWords: '',
       language: 'en',
       isFinal: false,
       phrase: { id: `voice-phrase-1-${seq}`, startedAtMs: Date.now(), endedAtMs: Date.now() },
@@ -551,9 +551,9 @@ describe('a phrase while it listens', () => {
     model.say({ text: sayText('Two sessions wait.') });
     await listen();
 
-    await hear({ seq: 1, committed: 'which sessions', pendingWords: 2 });
+    await hear({ seq: 1, committed: 'which sessions', pendingWords: 'one two' });
     expect(store.getState().voiceSpoken).toMatchObject([
-      { said: 'which sessions', pendingWords: 2, isFinal: false },
+      { said: 'which sessions', pendingWords: 'one two', isFinal: false },
     ]);
 
     await hear({ seq: 1, committed: 'which sessions wait on me', isFinal: true });
@@ -565,7 +565,7 @@ describe('a phrase while it listens', () => {
 
   it('a phrase that gives no words leaves nothing behind', async () => {
     await listen();
-    await hear({ seq: 1, committed: 'uh', pendingWords: 1 });
+    await hear({ seq: 1, committed: 'uh', pendingWords: 'one' });
     await hear({ seq: 1, committed: '', isFinal: true });
 
     expect(store.getState().voiceSpoken).toEqual([]);
@@ -575,7 +575,7 @@ describe('a phrase while it listens', () => {
 
   it('says so when a phrase could not be turned into words, and keeps listening', async () => {
     await listen();
-    await hear({ seq: 1, committed: 'open the', pendingWords: 1 });
+    await hear({ seq: 1, committed: 'open the', pendingWords: 'one' });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     await hear({ seq: 1, isFinal: true, error: 'decoder crashed' });
     expect(warn).toHaveBeenCalledWith('voice phrase transcription failed: decoder crashed');
@@ -593,7 +593,7 @@ describe('a phrase while it listens', () => {
     model.say({ text: sayText('Done.') });
     await listen();
     await hear({ seq: 1, committed: 'show the board', isFinal: true });
-    await hear({ seq: 1, committed: 'show the', pendingWords: 1 });
+    await hear({ seq: 1, committed: 'show the', pendingWords: 'one' });
     await hear({ seq: 1, committed: 'show the board', isFinal: true });
     await vi.waitFor(() => expect(saidTurns()).toEqual(['show the board']), WAIT);
 
@@ -606,7 +606,7 @@ describe('a phrase while it listens', () => {
     await hear({ seq: 1, captureId: 'voice-listen-0', committed: 'old words', isFinal: true });
     expect(store.getState().voiceSpoken).toEqual([]);
 
-    await hear({ seq: 2, committed: 'half a', pendingWords: 1 });
+    await hear({ seq: 2, committed: 'half a', pendingWords: 'one' });
     toggleListening({ getState: store.getState });
     expect(store.getState().voiceSpoken).toEqual([]);
     await hear({ seq: 2, committed: 'half a phrase', isFinal: true });
@@ -617,7 +617,7 @@ describe('a phrase while it listens', () => {
 
   it('a phrase from before a workspace change does not run and says so', async () => {
     await listen();
-    await hear({ seq: 1, committed: 'show', pendingWords: 1 });
+    await hear({ seq: 1, committed: 'show', pendingWords: 'one' });
     store.setState({
       currentWorkspaceId: brandId<WorkspaceId>({ value: 'workspace-cascadia' }),
       currentSessionId: null,
@@ -645,7 +645,7 @@ describe('a phrase while it listens', () => {
       transcript: {
         captureId: 'cap-1',
         committed: 'show the board',
-        pendingWords: 0,
+        pendingWords: '',
         language: 'en',
         isFinal: true,
       },
@@ -748,7 +748,7 @@ describe('talking while Goodboy works', () => {
       transcript: {
         captureId: 'cap-1',
         committed: 'yes',
-        pendingWords: 0,
+        pendingWords: '',
         language: 'en',
         isFinal: true,
       },
@@ -840,7 +840,7 @@ describe('talking while Goodboy works', () => {
     const spoken = {
       id: 'voice-phrase-1-9',
       said: 'show',
-      pendingWords: 1,
+      pendingWords: 'one',
       language: 'en',
       workspaceId: null,
       isFinal: false,
@@ -863,7 +863,7 @@ describe('talking while Goodboy works', () => {
     await hear({ seq: 1, committed: 'hold the webhook one', isFinal: true });
     await vi.waitFor(() => expect(kit.log).toEqual([`hold:start:${fx.s2.id}`]), WAIT);
     await hear({ seq: 2, committed: 'then show the board', isFinal: true });
-    await hear({ seq: 3, committed: 'and the', pendingWords: 1 });
+    await hear({ seq: 3, committed: 'and the', pendingWords: 'one' });
 
     toggleListening({ getState: store.getState });
     expect(store.getState().voiceSpoken.map((spoken) => spoken.said)).toEqual([

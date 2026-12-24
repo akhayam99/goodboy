@@ -332,10 +332,21 @@ const committedOf = ({
   return words.slice(0, Math.max(0, words.length - pending)).join(' ');
 };
 
+const pendingOf = ({
+  text,
+  isFinal,
+  pending,
+}: Required<Pick<HearParams, 'text' | 'isFinal' | 'pending'>>): string => {
+  if (isFinal || pending === 0) {
+    return '';
+  }
+  return text.split(' ').slice(-pending).join(' ');
+};
+
 const transcriptOf = ({ text, isFinal, error, pending = 1 }: HearParams): VoiceTranscript => ({
   captureId: CAPTURE,
   committed: committedOf({ text, isFinal, pending }),
-  pendingWords: isFinal ? 0 : pending,
+  pendingWords: pendingOf({ text, isFinal, pending }),
   language: 'it',
   isFinal,
   ...(error === undefined ? {} : { error }),
@@ -381,7 +392,7 @@ describe('dictating into a focused field', () => {
       await hear({ text: words.slice(0, 5).join(' '), isFinal: false });
       expect(draft.startsWith(INTRO)).toBe(true);
       expect(draft.endsWith(OUTRO)).toBe(true);
-      expect(store.getState().voiceDictation?.pendingWords).toBe(1);
+      expect(store.getState().voiceDictation?.pendingWords).toBe(words[4]);
 
       release();
       await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));
@@ -452,7 +463,7 @@ describe('dictating into a focused field', () => {
     );
     expect(pill.textContent).toContain(`Dictating · ${DICTATION_TARGETS.askSession}`);
     expect(pill.textContent).toContain('controlla il ledger-core');
-    expect(pill.textContent).not.toContain('adesso');
+    expect(pill.querySelector('[data-heard-unsure]')?.textContent).toBe(' adesso');
     expect(draft).not.toContain('adesso');
     expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
   });

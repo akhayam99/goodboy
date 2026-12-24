@@ -27,7 +27,7 @@ let store: StoryStore;
 const FINAL: VoiceTranscript = {
   captureId: 'cap-1',
   committed: 'apri il calendario',
-  pendingWords: 0,
+  pendingWords: '',
   language: 'it',
   settled: 'it',
   isFinal: true,

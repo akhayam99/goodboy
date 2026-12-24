@@ -101,7 +101,7 @@ describe('the quiet working line', () => {
           id: 'heard-one',
           captureId: null,
           said: 'what needs me',
-          pendingWords: 0,
+          pendingWords: '',
           source: 'typed',
           language: null,
           verdict: 'working',
