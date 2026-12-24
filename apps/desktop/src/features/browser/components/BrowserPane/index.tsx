@@ -119,7 +119,7 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
         />
         {pick.picks.length > 0 ? <BrowserPickComposer sessionId={sessionId} pick={pick} /> : null}
         <BrowserVisitLine model={model} />
-        <BrowserLendLine model={model} />
+        <BrowserLendLine lends={model.lends} tab={model.shown?.tab} />
         <BrowserLeadLine sessionId={sessionId} />
         {model.error === null ? null : (
           <p role="alert" className="px-4 text-meta text-danger">
