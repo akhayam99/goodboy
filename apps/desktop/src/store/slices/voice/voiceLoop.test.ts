@@ -158,6 +158,31 @@ describe('the tool loop', () => {
     expect(loop()?.status).toBe('done');
   });
 
+  it('shows no row for a lone target the sentence already names, and still remembers it', async () => {
+    model.say({ text: round({ calls: [{ tool: 'look.sessions' }] }) });
+    model.say({
+      text: (userMessage) =>
+        round({
+          calls: [
+            {
+              tool: 'say',
+              args: {
+                text: `${WEBHOOK_TITLE} is open.`,
+                target: { handle: handleOfWebhook(userMessage) },
+              },
+            },
+          ],
+        }),
+    });
+
+    await say('what is the newest session');
+
+    expect(loop()?.items[1]).toMatchObject({ kind: 'answer', refs: [] });
+    expect(store.getState().voiceThread?.focus).toEqual([
+      expect.objectContaining({ kind: 'session', id: fx.s2.id }),
+    ]);
+  });
+
   it('answers a question on the app from the guide, with the page as a row that is not a topic', async () => {
     model.say({
       text: round({ calls: [{ tool: 'look.guide', args: { query: 'rebase conflict' } }] }),

@@ -255,10 +255,6 @@ describe('the Goodboy pane in the dock', () => {
     const block = required({ value: asked(), name: 'the confirm message' });
     expect(block.closest('[data-testid="ask-thread"]')).not.toBeNull();
     expect(screen.queryByText('Step 1 waits for your yes')).toBeNull();
-    const sentence = required({
-      value: block.querySelector('p')?.textContent ?? null,
-      name: 'the question',
-    });
     within(block).getByRole('button', { name: NAMES.cancelVoiceSteps });
     expect(within(block).getAllByRole('button')).toHaveLength(2);
     expect(kit.log).toEqual([]);
@@ -267,7 +263,9 @@ describe('the Goodboy pane in the dock', () => {
 
     await waitFor(() => expect(kit.log).toEqual([`send:${B.id}`]));
     await waitFor(() => expect(asked()).toBeNull());
-    expect(document.querySelector('[data-assistant-asked]')?.textContent).toBe(sentence);
+    expect(document.querySelector('[data-assistant-asked]')).toBeNull();
+    expect(document.querySelectorAll('[data-voice-step]')).toHaveLength(1);
+    expect(document.querySelector('[data-voice-step="done"]')).not.toBeNull();
   });
 
   it('runs the step from a click on its button and keeps the sentence without buttons', async () => {
@@ -280,19 +278,22 @@ describe('the Goodboy pane in the dock', () => {
     });
     render(<AssistantPane onClose={() => undefined} />);
     const block = required({ value: asked(), name: 'the confirm message' });
-    const sentence = block.querySelector('p')?.textContent ?? '';
     const [filled] = within(block).getAllByRole('button');
 
     fireEvent.click(required({ value: filled ?? null, name: 'the filled button' }));
 
     await waitFor(() => expect(kit.log).toEqual([`send:${B.id}`]));
     await waitFor(() => expect(asked()).toBeNull());
-    const kept = required({
-      value: document.querySelector<HTMLElement>('[data-assistant-asked]'),
-      name: 'the kept sentence',
+    expect(document.querySelector('[data-assistant-asked]')).toBeNull();
+    const row = required({
+      value: document.querySelector<HTMLElement>('[data-voice-step="done"]'),
+      name: 'the one row',
     });
-    expect(kept.textContent).toBe(sentence);
-    expect(within(kept).queryAllByRole('button')).toHaveLength(0);
+    expect(
+      within(row)
+        .queryAllByRole('button')
+        .every((button) => button.textContent === 'Undo'),
+    ).toBe(true);
   });
 
   it('keeps the sentence after Cancel, with no buttons and nothing run', async () => {
@@ -304,14 +305,13 @@ describe('the Goodboy pane in the dock', () => {
       steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
     });
     render(<AssistantPane onClose={() => undefined} />);
-    const sentence = asked()?.querySelector('p')?.textContent ?? '';
 
     fireEvent.click(screen.getByRole('button', { name: NAMES.cancelVoiceSteps }));
 
     await waitFor(() => expect(asked()).toBeNull());
     expect(kit.log).toEqual([]);
-    expect(document.querySelector('[data-assistant-asked]')?.textContent).toBe(sentence);
-    expect(sentence).not.toBe('');
+    expect(document.querySelector('[data-assistant-asked]')).toBeNull();
+    expect(document.querySelectorAll('[data-voice-step]')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: NAMES.cancelVoiceSteps })).toBeNull();
   });
 

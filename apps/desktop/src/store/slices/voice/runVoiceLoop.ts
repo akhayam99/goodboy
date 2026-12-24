@@ -17,6 +17,7 @@ import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
 import { targetRefOf } from '../../../features/voice/loop/targetRefOf';
 import { voiceTurnInputOf } from '../../../features/voice/loop/voiceTurnInputOf';
 import { liveThreadIdOf } from '../../../features/voice/thread/liveThreadIdOf';
+import { rowsShownOf } from '../../../features/voice/thread/rowsShownOf';
 import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlistOf';
 import { commandToolsOf } from '../../../features/voice/tools/commandToolsOf';
@@ -495,7 +496,10 @@ export const runVoiceLoop =
           {
             kind: 'answer',
             markdown: answer.text,
-            refs: sayRefs,
+            refs:
+              sayRefs.length === 1
+                ? rowsShownOf({ refs: sayRefs, rows: sayRefs, sentence: answer.text })
+                : sayRefs,
             asOf: lastLookAt === null ? null : new Date(lastLookAt).toISOString(),
           },
         ],
