@@ -589,6 +589,14 @@ export type MeetingActionTarget = {
   readonly onMerge: (params: MeetingMergeParams) => void;
 };
 
+export type TranscriptLineActionTarget = {
+  readonly kind: 'transcriptLine';
+  readonly isTranscribing: boolean;
+  readonly isInRun: boolean;
+  readonly onRemove: () => void;
+  readonly onRemoveRun: () => void;
+};
+
 export type SavedCommandActionTarget = {
   readonly kind: 'savedCommand';
   readonly name: string;
@@ -659,6 +667,7 @@ export type ObjectTarget =
   | CaptureLineActionTarget
   | MeetingActionTarget
   | SavedCommandActionTarget
+  | TranscriptLineActionTarget
   | ReportActionTarget;
 
 export type ObjectMenuTrigger = {

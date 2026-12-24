@@ -15,6 +15,7 @@ export const MeetingTranscriptSection = ({ detail }: Props) => {
       lines={detail.lines}
       speakers={detail.speakers}
       captures={detail.captures}
+      isTranscribing={detail.state.isTranscribing}
       invitees={speakerInviteesOf({ events: events ?? [], meeting: detail.state.meeting })}
     />
   );

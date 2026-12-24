@@ -346,7 +346,6 @@ describe('the call offer', () => {
 
     expect(useCallChipStore.getState().state.kind).toBe('offered');
     expect(callsTo('meeting_recorder_start')).toEqual([]);
-    expect(callsTo('meeting_recorder_set_mic')).toEqual([]);
   });
 
   it('closes the offer when the call is gone and never offers the same episode again', async () => {

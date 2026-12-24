@@ -10,7 +10,6 @@ type NowRecording = {
   readonly isRecording: boolean;
   readonly isRunning: boolean;
   readonly isStopping: boolean;
-  readonly isMicPaused: boolean;
   readonly pauseCause: MeetingPauseCause | null;
   readonly clockMs: number;
   readonly clock: string | null;
@@ -26,7 +25,6 @@ export const useNowRecording = (): NowRecording => {
       isRecording: false,
       isRunning: false,
       isStopping: false,
-      isMicPaused: false,
       pauseCause: null,
       clockMs: 0,
       clock: null,
@@ -43,7 +41,6 @@ export const useNowRecording = (): NowRecording => {
     isRecording: true,
     isRunning,
     isStopping: recording.state === 'stopping',
-    isMicPaused: recording.isMicPaused,
     pauseCause: recording.pauseCause,
     clockMs,
     clock: formatRecordingClock({ ms: clockMs }),

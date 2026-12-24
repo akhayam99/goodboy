@@ -51,7 +51,6 @@ export type MeetingRecorderSnapshot = Readonly<{
   engine: MeetingEngineStatus;
   segmentCount: number;
   isCaptureAvailable: boolean;
-  isMicPaused: boolean;
   pauseCause: MeetingPauseCause | null;
   leaveEndAt: number | null;
   leftAt: number | null;
@@ -88,6 +87,31 @@ export type MeetingTranscriptSegment = Readonly<{
   endMs: number;
   text: string;
 }>;
+
+export type MeetingRemovedLine = Readonly<{
+  id: string;
+  captureId: string;
+  seq: number;
+  channel: string;
+  startMs: number;
+  endMs: number;
+  text: string;
+  confidence: number | null;
+  speakerKey: string | null;
+  createdAt: number;
+  updatedAt: number;
+}>;
+
+export type MeetingRemovedLines = Readonly<{
+  meetingId: string;
+  lines: ReadonlyArray<MeetingRemovedLine>;
+  firstStartedAt: number | null;
+  purgeMark: string | null;
+}>;
+
+export type MeetingLineRemoval =
+  | Readonly<{ status: 'removed'; removed: MeetingRemovedLines }>
+  | Readonly<{ status: 'busy' | 'missing' }>;
 
 export type MeetingCaptureMove = Readonly<{
   fromMeetingId: string;

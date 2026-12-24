@@ -20,9 +20,17 @@ type Props = {
   readonly speakers: ReadonlyArray<MeetingSpeaker>;
   readonly captures: ReadonlyArray<MeetingCaptureSpan>;
   readonly invitees: ReadonlyArray<string>;
+  readonly isTranscribing: boolean;
 };
 
-export const MeetingTranscript = ({ meeting, lines, speakers, captures, invitees }: Props) => {
+export const MeetingTranscript = ({
+  meeting,
+  lines,
+  speakers,
+  captures,
+  invitees,
+  isTranscribing,
+}: Props) => {
   const [query, setQuery] = useState('');
   if (lines.length === 0) {
     return <EmptyLine>No transcript yet.</EmptyLine>;
@@ -55,12 +63,19 @@ export const MeetingTranscript = ({ meeting, lines, speakers, captures, invitees
                 lines={run.lines}
                 names={names}
                 invitees={invitees}
+                isTranscribing={isTranscribing}
               />
             </section>
           ))
         : null}
       {!isJoined && found.length > 0 ? (
-        <TranscriptTurns meetingId={meeting.id} lines={found} names={names} invitees={invitees} />
+        <TranscriptTurns
+          meetingId={meeting.id}
+          lines={found}
+          names={names}
+          invitees={invitees}
+          isTranscribing={isTranscribing}
+        />
       ) : null}
     </div>
   );

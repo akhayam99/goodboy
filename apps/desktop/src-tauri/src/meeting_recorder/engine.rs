@@ -67,7 +67,6 @@ pub(crate) mod fake {
         ended: Mutex<Vec<String>>,
         language: Mutex<Option<String>>,
         said: Mutex<Vec<(Channel, String)>>,
-        windows: Mutex<Vec<AudioWindow>>,
     }
 
     impl FakeEngine {
@@ -79,7 +78,6 @@ pub(crate) mod fake {
                 ended: Mutex::new(Vec::new()),
                 language: Mutex::new(None),
                 said: Mutex::new(Vec::new()),
-                windows: Mutex::new(Vec::new()),
             }
         }
 
@@ -91,7 +89,6 @@ pub(crate) mod fake {
                 ended: Mutex::new(Vec::new()),
                 language: Mutex::new(None),
                 said: Mutex::new(Vec::new()),
-                windows: Mutex::new(Vec::new()),
             }
         }
 
@@ -117,16 +114,6 @@ pub(crate) mod fake {
         pub(crate) fn ended(&self) -> Vec<String> {
             self.ended.lock().expect("lock").clone()
         }
-
-        pub(crate) fn windows_of(&self, channel: Channel) -> Vec<AudioWindow> {
-            self.windows
-                .lock()
-                .expect("lock")
-                .iter()
-                .filter(|window| window.channel == channel)
-                .cloned()
-                .collect()
-        }
     }
 
     impl TranscriptionEngine for FakeEngine {
@@ -136,7 +123,6 @@ pub(crate) mod fake {
 
         fn transcribe(&self, window: &AudioWindow) -> Result<Vec<Utterance>, EngineError> {
             self.calls.fetch_add(1, Ordering::SeqCst);
-            self.windows.lock().expect("lock").push(window.clone());
             let behavior = *self.behavior.lock().expect("lock");
             let said = self
                 .said

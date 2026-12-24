@@ -4,14 +4,15 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 
 use super::capture::{
-    gated, Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel, MicGate,
-    CHANNELS, SAMPLE_RATE,
+    Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel, CHANNELS,
+    SAMPLE_RATE,
 };
 use super::capture_move::{MoveReceipt, MoveRequest};
 use super::engine::{AudioWindow, TranscriptionEngine};
 use super::error::RecorderError;
 use super::events::EventSink;
 use super::failures::{failure_of, no_window, not_available_here, notice_of, status_of};
+use super::line_removal::{LineRemoval, RemoveOutcome, RemovedLines};
 use super::state::{
     ChannelStatus, Channels, EngineStatus, Failure, Live, Machine, PauseCause, RecorderSnapshot,
     RecorderState, SnapshotExtras,
@@ -68,7 +69,6 @@ struct Shared {
     events: Arc<dyn EventSink>,
     window_samples: usize,
     clock: Clock,
-    mic_gate: Arc<MicGate>,
     gate: Mutex<()>,
     inner: Mutex<Inner>,
 }
@@ -175,10 +175,6 @@ impl Shared {
         (self.clock)()
     }
 
-    fn sync_mic_gate(&self, inner: &Inner) {
-        self.mic_gate.set_closed(inner.machine.is_mic_paused());
-    }
-
     fn count_of(&self, meeting_key: Option<&str>) -> usize {
         let Some(key) = meeting_key else {
             return 0;
@@ -269,7 +265,7 @@ impl Shared {
     }
 
     fn start_channels(&self, tx: &SyncSender<Message>) -> Started {
-        let sink = gated(sink_for(tx), Arc::clone(&self.mic_gate));
+        let sink = sink_for(tx);
         let mut channels = Channels::OFF;
         let mut captures: Captures = Vec::new();
         let mut faults = Vec::new();
@@ -483,7 +479,6 @@ impl Recorder {
                 events,
                 window_samples,
                 clock,
-                mic_gate: Arc::new(MicGate::default()),
                 gate: Mutex::new(()),
                 inner: Mutex::new(Inner {
                     machine: Machine::new(),
@@ -577,7 +572,6 @@ impl Recorder {
         let capture_id = shared.store.open(meeting_key, opened_at)?;
         shared.engine.take_language();
         let worker = shared.spawn_worker(&capture_id, base_ms);
-        shared.mic_gate.set_closed(false);
         let started = shared.start_channels(&worker.tx);
         if started.captures.is_empty() {
             finish(worker, false);
@@ -614,25 +608,6 @@ impl Recorder {
 
     pub(crate) fn pause(&self, meeting_key: &str) -> Result<RecorderSnapshot, RecorderError> {
         self.pause_by(meeting_key, None)
-    }
-
-    pub(crate) fn set_mic(
-        &self,
-        meeting_key: &str,
-        is_paused: bool,
-    ) -> Result<RecorderSnapshot, RecorderError> {
-        let shared = &self.shared;
-        let is_changed = {
-            let mut inner = shared.lock();
-            require_target(&inner, meeting_key)?;
-            let is_changed = inner.machine.set_mic_paused(is_paused)?;
-            shared.sync_mic_gate(&inner);
-            is_changed
-        };
-        if is_changed {
-            shared.publish();
-        }
-        Ok(shared.snapshot())
     }
 
     pub(crate) fn leave(
@@ -855,6 +830,23 @@ impl Recorder {
         let _gate = self.shared.gate();
         self.require_idle_for([&receipt.from_meeting_id, &receipt.to_meeting_id])?;
         Ok(self.shared.store.undo_move(receipt)?)
+    }
+
+    pub(crate) fn remove_lines(
+        &self,
+        request: &LineRemoval,
+    ) -> Result<RemoveOutcome, RecorderError> {
+        let _gate = self.shared.gate();
+        let meeting_id = request.meeting_id.as_str();
+        if self.require_idle_for([meeting_id, meeting_id]).is_err() {
+            return Ok(RemoveOutcome::Busy);
+        }
+        Ok(self.shared.store.remove_lines(request)?)
+    }
+
+    pub(crate) fn restore_lines(&self, removed: &RemovedLines) -> Result<bool, RecorderError> {
+        let _gate = self.shared.gate();
+        Ok(self.shared.store.restore_lines(removed)?)
     }
 
     pub(crate) fn shutdown(&self) {

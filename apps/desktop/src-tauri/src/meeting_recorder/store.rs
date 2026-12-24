@@ -2,6 +2,7 @@ use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 
 use super::capture::Channel;
 use super::capture_move::{move_captures, undo_move, MoveReceipt, MoveRequest};
+use super::line_removal::{remove_lines, restore_lines, LineRemoval, RemoveOutcome, RemovedLines};
 use super::transcript::echo_text::{dedupe, REACH_MS};
 use super::transcript::{CaptureState, Segment, StoreError, TranscriptStore, Written};
 use crate::util::{now_ms, uuid_v4};
@@ -287,6 +288,16 @@ where
     fn undo_move(&self, receipt: &MoveReceipt) -> Result<(), StoreError> {
         let mut conn = (self.open)()?;
         undo_move(&mut conn, receipt)
+    }
+
+    fn remove_lines(&self, request: &LineRemoval) -> Result<RemoveOutcome, StoreError> {
+        let mut conn = (self.open)()?;
+        remove_lines(&mut conn, request)
+    }
+
+    fn restore_lines(&self, removed: &RemovedLines) -> Result<bool, StoreError> {
+        let mut conn = (self.open)()?;
+        restore_lines(&mut conn, removed)
     }
 }
 

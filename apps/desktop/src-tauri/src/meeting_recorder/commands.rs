@@ -2,6 +2,7 @@ use tauri::State;
 
 use super::capture_move::{MoveReceipt, MoveRequest};
 use super::error::RecorderError;
+use super::line_removal::{LineRemoval, RemoveOutcome, RemovedLines};
 use super::recorder::Recorder;
 use super::state::RecorderSnapshot;
 use super::transcript::Segment;
@@ -51,18 +52,6 @@ pub(crate) async fn meeting_recorder_pause(
 }
 
 #[tauri::command]
-pub(crate) async fn meeting_recorder_set_mic(
-    recorder: State<'_, Recorder>,
-    meeting_key: String,
-    is_paused: bool,
-) -> Result<RecorderSnapshot, RecorderError> {
-    blocking(&recorder, move |recorder| {
-        recorder.set_mic(&meeting_key, is_paused)
-    })
-    .await
-}
-
-#[tauri::command]
 pub(crate) async fn meeting_recorder_resume(
     recorder: State<'_, Recorder>,
     meeting_key: String,
@@ -92,4 +81,20 @@ pub(crate) async fn meeting_recorder_undo_move(
     receipt: MoveReceipt,
 ) -> Result<(), RecorderError> {
     blocking(&recorder, move |recorder| recorder.undo_move(&receipt)).await
+}
+
+#[tauri::command]
+pub(crate) async fn meeting_recorder_remove_lines(
+    recorder: State<'_, Recorder>,
+    request: LineRemoval,
+) -> Result<RemoveOutcome, RecorderError> {
+    blocking(&recorder, move |recorder| recorder.remove_lines(&request)).await
+}
+
+#[tauri::command]
+pub(crate) async fn meeting_recorder_restore_lines(
+    recorder: State<'_, Recorder>,
+    removed: RemovedLines,
+) -> Result<bool, RecorderError> {
+    blocking(&recorder, move |recorder| recorder.restore_lines(&removed)).await
 }

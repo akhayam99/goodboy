@@ -208,7 +208,6 @@
     "features/integrations/gitlab/MergeRequest/MrDetailPanel/useMrVerbs/index.ts": 2,
     "features/integrations/jira/TransitionMenu.tsx": 1,
     "features/integrations/sentry/SentryProjectMap/index.tsx": 1,
-    "features/meetings/meetingBarOf.ts": 1,
     "features/onboarding/OnboardingWizard/steps/ToolsStep.tsx": 1,
     "features/permissions/components/PermissionsSettings/IgnoredDenyNotice.tsx": 1,
     "features/providers/components/ProviderConnect/connectView.ts": 1,
