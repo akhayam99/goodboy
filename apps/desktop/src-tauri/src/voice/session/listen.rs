@@ -62,6 +62,10 @@ impl Heard {
     }
 }
 
+struct HoldStart {
+    mark_ms: Option<i64>,
+}
+
 pub(super) struct Listen {
     id: String,
     window_label: String,
@@ -75,6 +79,12 @@ pub(super) struct Listen {
     is_paused: bool,
     is_paused_for_hold: bool,
     has_loop: bool,
+}
+
+impl Listen {
+    pub(super) fn heard_until_ms(&self) -> i64 {
+        lock(&self.heard).endpoint.heard_until_ms()
+    }
 }
 
 pub(crate) struct ListenParams<'a> {
@@ -344,11 +354,12 @@ impl Captures {
 
     pub(crate) fn listen_pause(&self, id: &str, window_label: &str) -> Result<(), VoiceError> {
         self.listen_owned(id, window_label)?;
-        self.pause_listen(id, false);
+        self.pause_listen(id, None);
         Ok(())
     }
 
-    fn pause_listen(&self, id: &str, is_for_hold: bool) {
+    fn pause_listen(&self, id: &str, hold: Option<HoldStart>) {
+        let is_for_hold = hold.is_some();
         let (capture, window_label) = {
             let mut inner = lock(&self.inner);
             let Some(listen) = inner.listen.as_mut().filter(|listen| listen.id == id) else {
@@ -376,9 +387,12 @@ impl Captures {
         if let Some(heard) = flushed {
             let mut guard = lock(&heard);
             let flushed = guard.endpoint.flush();
-            match is_for_hold {
-                true => guard.held = flushed.or(guard.held.take()),
-                false => guard.ready.extend(flushed),
+            match hold {
+                Some(hold) => {
+                    let before = flushed.and_then(|phrase| phrase.until(hold.mark_ms));
+                    guard.held = before.or(guard.held.take());
+                }
+                None => guard.ready.extend(flushed),
             }
         }
         self.listen_event(&window_label, id, ListenState::Paused, None);
@@ -453,7 +467,11 @@ impl Captures {
         Ok(true)
     }
 
-    pub(super) fn listen_yield_to_hold(&self, window_label: &str) -> Result<(), VoiceError> {
+    pub(super) fn listen_yield_to_hold(
+        &self,
+        window_label: &str,
+        mark_ms: Option<i64>,
+    ) -> Result<(), VoiceError> {
         let (id, is_own) = {
             let inner = lock(&self.inner);
             let Some(listen) = inner.listen.as_ref() else {
@@ -469,7 +487,7 @@ impl Captures {
             self.listen_close(&id, ListenStop::Moved);
             return Ok(());
         }
-        self.pause_listen(&id, true);
+        self.pause_listen(&id, Some(HoldStart { mark_ms }));
         Ok(())
     }
 

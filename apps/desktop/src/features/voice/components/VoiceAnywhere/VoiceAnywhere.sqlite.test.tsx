@@ -13,6 +13,7 @@ vi.mock('../../../../shared/platform', () => ({ currentPlatform: () => 'darwin' 
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { holdClock } from '../../../../test/holdClock';
+import { TAP_MAX_MS } from '../../tapOrHoldOf';
 import { warmVoiceCard } from '../../testing/warmVoiceCard';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { aSession } from '@goodboy/types/testing';
@@ -54,6 +55,7 @@ beforeEach(async () => {
   stubStoryInvoke({
     voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
     voice_engine_warm: () => undefined,
+    voice_capture_keep: () => null,
     voice_capture_stop: () => null,
     voice_capture_cancel: () => null,
     voice_listen_start: () => ({ listenId: 'voice-listen-1' }),
@@ -90,6 +92,7 @@ const press = (): void => {
     window.dispatchEvent(
       new KeyboardEvent('keydown', { code: 'Space', ctrlKey: true, cancelable: true }),
     );
+    holdClock.pass({ ms: TAP_MAX_MS });
   });
 };
 

@@ -1,5 +1,6 @@
 import { toCommandError, type CommandError } from '../../shared/lib/invokeCommand';
 import { voiceCaptureCancel } from './commands/voiceCaptureCancel';
+import { voiceCaptureKeep } from './commands/voiceCaptureKeep';
 import { voiceCaptureStart } from './commands/voiceCaptureStart';
 import { voiceCaptureStop } from './commands/voiceCaptureStop';
 import type { VoiceLanguage, VoiceLanguageHints } from './voiceTypes';
@@ -19,7 +20,7 @@ type Params = {
 
 type Hold = {
   captureId: string | null;
-  isReleased: boolean;
+  isKept: boolean;
   isAborted: boolean;
 };
 
@@ -27,15 +28,24 @@ type HoldParams = {
   readonly hold: Hold;
 };
 
-type FailParams = {
-  readonly rejection: unknown;
+type OpenParams = HoldParams & {
+  readonly isQuiet: boolean;
 };
 
-type FinishParams = HoldParams & {
+type EndParams = HoldParams & {
+  readonly call: (params: CaptureParams) => Promise<void>;
+};
+
+type CaptureParams = {
   readonly captureId: string;
 };
 
+type NextParams = {
+  readonly step: () => Promise<void>;
+};
+
 export type TalkHold = {
+  readonly arm: () => void;
   readonly press: () => void;
   readonly release: () => void;
   readonly abort: () => void;
@@ -52,69 +62,90 @@ export const talkHoldOf = ({
   let live: Hold | null = null;
   let work: Promise<void> = Promise.resolve();
 
-  const fail = ({ rejection }: FailParams): void => onFault({ error: toCommandError(rejection) });
+  const next = ({ step }: NextParams): void => {
+    work = work.then(step).catch((rejection: unknown) => {
+      onFault({ error: toCommandError(rejection) });
+    });
+  };
 
-  const finish = async ({ hold, captureId }: FinishParams): Promise<void> => {
-    if (live === hold) {
-      live = null;
-    }
-    const call = hold.isAborted ? voiceCaptureCancel : voiceCaptureStop;
+  const open = async ({ hold, isQuiet }: OpenParams): Promise<void> => {
+    await windowVoiceRelease.whenDone();
+    const { captureId } = await voiceCaptureStart({
+      windowLabel,
+      language: getLanguage(),
+      vocabulary: getVocabulary(),
+      ...getLanguageHints(),
+      isQuiet,
+    });
+    hold.captureId = captureId;
+  };
+
+  const arm = async ({ hold }: HoldParams): Promise<void> => {
     try {
-      await call({ captureId });
+      await open({ hold, isQuiet: true });
     } catch (rejection: unknown) {
-      fail({ rejection });
+      const { kind } = toCommandError(rejection);
+      console.warn(`the microphone did not open early, a real hold tries again: ${kind}`);
     }
   };
 
-  const open = async ({ hold }: HoldParams): Promise<void> => {
-    try {
-      await windowVoiceRelease.whenDone();
-      const { captureId } = await voiceCaptureStart({
-        windowLabel,
-        language: getLanguage(),
-        vocabulary: getVocabulary(),
-        ...getLanguageHints(),
-      });
-      hold.captureId = captureId;
-      if (hold.isReleased || hold.isAborted) {
-        await finish({ hold, captureId });
-      }
-    } catch (rejection: unknown) {
-      if (live === hold) {
-        live = null;
-      }
-      fail({ rejection });
+  const keep = async ({ hold }: HoldParams): Promise<void> => {
+    if (hold.isAborted) {
+      return;
     }
+    const { captureId } = hold;
+    if (captureId === null) {
+      await open({ hold, isQuiet: false });
+      return;
+    }
+    hold.captureId = null;
+    await voiceCaptureKeep({ captureId });
+    hold.captureId = captureId;
+  };
+
+  const end = async ({ hold, call }: EndParams): Promise<void> => {
+    const { captureId } = hold;
+    if (captureId === null) {
+      return;
+    }
+    hold.captureId = null;
+    await call({ captureId });
+  };
+
+  const start = (): Hold => {
+    const hold: Hold = { captureId: null, isKept: false, isAborted: false };
+    live = hold;
+    next({ step: () => arm({ hold }) });
+    return hold;
   };
 
   return {
+    arm: () => {
+      if (live === null) {
+        start();
+      }
+    },
     press: () => {
-      if (live !== null && !live.isAborted) {
+      const hold = live ?? start();
+      if (hold.isKept) {
         return;
       }
-      const hold: Hold = { captureId: null, isReleased: false, isAborted: false };
-      const isAfterAbort = live !== null;
-      live = hold;
-      work = isAfterAbort ? work.then(() => open({ hold })) : open({ hold });
+      hold.isKept = true;
+      next({ step: () => keep({ hold }) });
     },
     release: () => {
-      if (live === null) {
-        return;
-      }
       const hold = live;
-      hold.isReleased = true;
-      if (hold.captureId !== null) {
-        work = finish({ hold, captureId: hold.captureId });
+      live = null;
+      if (hold !== null) {
+        next({ step: () => end({ hold, call: voiceCaptureStop }) });
       }
     },
     abort: () => {
-      if (live === null) {
-        return;
-      }
       const hold = live;
-      hold.isAborted = true;
-      if (hold.captureId !== null) {
-        work = finish({ hold, captureId: hold.captureId });
+      live = null;
+      if (hold !== null) {
+        hold.isAborted = true;
+        next({ step: () => end({ hold, call: voiceCaptureCancel }) });
       }
     },
     whenIdle: () => work,

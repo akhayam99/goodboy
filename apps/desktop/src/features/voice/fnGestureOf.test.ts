@@ -6,15 +6,18 @@ import { TAP_MAX_MS } from './tapOrHoldOf';
 const setup = () => {
   const calls: string[] = [];
   const gesture = fnGestureOf({
+    now: () => performance.now(),
+    onArm: () => calls.push('arm'),
     onPress: () => calls.push('press'),
     onHoldRelease: () => calls.push('release'),
+    onDrop: () => calls.push('drop'),
     onCancel: () => calls.push('cancel'),
   });
   return { calls, gesture };
 };
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
 });
 
 afterEach(() => {
@@ -22,24 +25,25 @@ afterEach(() => {
 });
 
 describe('fnGestureOf', () => {
-  it('presses when the hold lasts the tap limit and releases when fn comes up', () => {
+  it('arms at once, presses when the hold lasts the tap limit and releases when fn comes up', () => {
     const { calls, gesture } = setup();
     gesture.phase({ phase: 'down' });
+    expect(calls).toEqual(['arm']);
     vi.advanceTimersByTime(TAP_MAX_MS);
-    expect(calls).toEqual(['press']);
+    expect(calls).toEqual(['arm', 'press']);
     gesture.phase({ phase: 'up' });
 
-    expect(calls).toEqual(['press', 'release']);
+    expect(calls).toEqual(['arm', 'press', 'release']);
   });
 
-  it.each(['up', 'broken'] as const)('says nothing when %s comes before the limit', (phase) => {
+  it.each(['up', 'broken'] as const)('drops the sound when %s comes before the limit', (phase) => {
     const { calls, gesture } = setup();
     gesture.phase({ phase: 'down' });
     vi.advanceTimersByTime(TAP_MAX_MS - 1);
     gesture.phase({ phase });
     vi.advanceTimersByTime(TAP_MAX_MS);
 
-    expect(calls).toEqual([]);
+    expect(calls).toEqual(['arm', 'drop']);
   });
 
   it('a broken hold cancels and the release after it says nothing', () => {
@@ -49,7 +53,7 @@ describe('fnGestureOf', () => {
     gesture.phase({ phase: 'broken' });
     gesture.phase({ phase: 'up' });
 
-    expect(calls).toEqual(['press', 'cancel']);
+    expect(calls).toEqual(['arm', 'press', 'cancel']);
   });
 
   it('presses once however many downs arrive', () => {
@@ -61,7 +65,7 @@ describe('fnGestureOf', () => {
     gesture.phase({ phase: 'down' });
     vi.advanceTimersByTime(TAP_MAX_MS);
 
-    expect(calls).toEqual(['press']);
+    expect(calls).toEqual(['arm', 'press']);
   });
 
   it('ignores an up or a broken with no hold', () => {
@@ -80,15 +84,15 @@ describe('fnGestureOf', () => {
     gesture.cancel();
     gesture.cancel();
 
-    expect(calls).toEqual(['press', 'cancel']);
+    expect(calls).toEqual(['arm', 'press', 'cancel']);
   });
 
-  it('starts nothing after a blur that came before the limit', () => {
+  it('drops the sound on a blur that came before the limit', () => {
     const { calls, gesture } = setup();
     gesture.phase({ phase: 'down' });
     gesture.cancel();
     vi.advanceTimersByTime(TAP_MAX_MS);
 
-    expect(calls).toEqual([]);
+    expect(calls).toEqual(['arm', 'drop']);
   });
 });

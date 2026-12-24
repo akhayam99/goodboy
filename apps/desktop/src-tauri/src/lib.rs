@@ -482,6 +482,7 @@ pub fn run() {
             voice::commands::voice_capture_stop,
             voice::commands::voice_engine_warm,
             voice::commands::voice_capture_cancel,
+            voice::commands::voice_capture_keep,
             voice::commands::voice_listen_start,
             voice::commands::voice_listen_pause,
             voice::commands::voice_listen_resume,

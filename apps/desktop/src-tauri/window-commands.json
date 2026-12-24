@@ -454,6 +454,7 @@
     "turn_spawn",
     "validate_git_repo",
     "voice_capture_cancel",
+    "voice_capture_keep",
     "voice_capture_start",
     "voice_capture_stop",
     "voice_engine_warm",

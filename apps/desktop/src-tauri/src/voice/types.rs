@@ -164,6 +164,12 @@ pub(crate) struct Vocabulary {
     pub words: LanguageWords,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub(crate) struct LanguageHints {
+    pub offered: Vec<String>,
+    pub settled: Option<String>,
+}
+
 pub(crate) fn vocabulary_of(words: Vec<String>) -> Vec<String> {
     words
         .into_iter()

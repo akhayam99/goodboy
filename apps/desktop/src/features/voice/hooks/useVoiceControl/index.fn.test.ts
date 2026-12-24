@@ -81,6 +81,7 @@ beforeEach(async () => {
   Reflect.set(window, '__TAURI_INTERNALS__', {});
   stubStoryInvoke({
     voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
+    voice_capture_keep: () => null,
     voice_capture_stop: () => null,
     voice_capture_cancel: () => null,
     voice_engine_warm: () => null,
@@ -125,48 +126,125 @@ const mount = async () => {
 const kindOf = (card: Awaited<ReturnType<typeof mount>>): string => card.result.current.wanted.kind;
 
 describe('fn with another key', () => {
-  it('opens no microphone, shows no card and lets the voice read on', async () => {
+  it('throws the sound away, shows no card and lets the voice read on', async () => {
     const card = await mount();
     act(() => store.getState().voiceReplyBegin({ replyId: 'reply-one', key: 'answer:one' }));
 
     await fn('down');
+    expect(callsTo('voice_capture_start')).toEqual([expect.objectContaining({ isQuiet: true })]);
     expect(kindOf(card)).toBe('none');
+    expect(store.getState().voiceMic).toBe('ready');
     await pass(TAP_MAX_MS - 1);
     await fn('broken');
     await pass(TAP_MAX_MS * 2);
 
-    expect(callsTo('voice_capture_start')).toEqual([]);
+    expect(callsTo('voice_capture_cancel')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(callsTo('voice_capture_keep')).toEqual([]);
     expect(callsTo('voice_reply_stop')).toEqual([]);
     expect(store.getState().voiceReplySpeaking?.replyId).toBe('reply-one');
     expect(store.getState().voiceMic).toBe('ready');
     expect(kindOf(card)).toBe('none');
   });
 
-  it('does nothing for a tap of fn alone', async () => {
+  it('shows nothing for a tap of fn alone', async () => {
     const card = await mount();
 
     await fn('down');
     await fn('up');
     await pass(TAP_MAX_MS * 2);
 
-    expect(callsTo('voice_capture_start')).toEqual([]);
+    expect(callsTo('voice_capture_cancel')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(callsTo('voice_capture_stop')).toEqual([]);
+    expect(store.getState().voiceHeard).toBeNull();
     expect(kindOf(card)).toBe('none');
+  });
+
+  it.each(['denied', 'model_downloading', 'failed'])(
+    'says nothing when the early microphone fails with %s',
+    async (kind) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      stubStoryInvoke({
+        voice_capture_start: () => {
+          throw { kind, message: 'the microphone did not open' };
+        },
+      });
+      const card = await mount();
+
+      await fn('down');
+      await fn('up');
+
+      expect(store.getState().voiceMic).toBe('ready');
+      expect(kindOf(card)).toBe('none');
+      warn.mockRestore();
+    },
+  );
+});
+
+const spaceKey = async (type: 'keydown' | 'keyup'): Promise<void> => {
+  act(() => {
+    window.dispatchEvent(
+      new KeyboardEvent(type, { code: 'Space', ctrlKey: true, cancelable: true }),
+    );
+  });
+  await pass(0);
+};
+
+describe('a hold of Control Space', () => {
+  it('opens the microphone at once and shows the card at the tap time', async () => {
+    const card = await mount();
+    act(() => store.getState().voiceReplyBegin({ replyId: 'reply-one', key: 'answer:one' }));
+
+    await spaceKey('keydown');
+    expect(callsTo('voice_capture_start')).toEqual([expect.objectContaining({ isQuiet: true })]);
+    expect(callsTo('voice_reply_stop')).toEqual([]);
+    expect(kindOf(card)).toBe('none');
+    await pass(TAP_MAX_MS);
+
+    expect(callsTo('voice_capture_keep')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(callsTo('voice_reply_stop')).toHaveLength(1);
+    expect(kindOf(card)).toBe('listening');
+    await spaceKey('keyup');
+    expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
   });
 });
 
 describe('a hold of fn', () => {
-  it('starts the phrase after the tap time, and only then stops the voice', async () => {
+  it('keeps the sound from the press, and shows the card and stops the voice at the tap time', async () => {
     const card = await mount();
     act(() => store.getState().voiceReplyBegin({ replyId: 'reply-one', key: 'answer:one' }));
 
     await fn('down');
+    expect(callsTo('voice_capture_start')).toHaveLength(1);
+    expect(callsTo('voice_reply_stop')).toEqual([]);
     await pass(TAP_MAX_MS);
 
     expect(callsTo('voice_capture_start')).toHaveLength(1);
+    expect(callsTo('voice_capture_keep')).toEqual([{ captureId: 'voice-capture-1' }]);
     expect(callsTo('voice_reply_stop')).toHaveLength(1);
     expect(kindOf(card)).toBe('listening');
     await fn('up');
     expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
+  });
+
+  it('opens the microphone again and says why when the early one was refused', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    stubStoryInvoke({
+      voice_capture_start: () => {
+        throw { kind: 'denied', message: 'the microphone is blocked for Goodboy' };
+      },
+      voice_engine_warm: () => null,
+    });
+    await mount();
+
+    await fn('down');
+    await pass(TAP_MAX_MS);
+
+    expect(callsTo('voice_capture_start')).toEqual([
+      expect.objectContaining({ isQuiet: true }),
+      expect.objectContaining({ isQuiet: false }),
+    ]);
+    expect(store.getState().voiceMic).toBe('blocked');
+    warn.mockRestore();
   });
 
   it.each(['broken', 'blur'] as const)(

@@ -1,10 +1,13 @@
-import { TAP_MAX_MS } from './tapOrHoldOf';
+import { tapOrHoldOf } from './tapOrHoldOf';
 
 export type FnPhase = 'down' | 'up' | 'broken';
 
 type Params = {
+  readonly now: () => number;
+  readonly onArm: () => void;
   readonly onPress: () => void;
   readonly onHoldRelease: () => void;
+  readonly onDrop: () => void;
   readonly onCancel: () => void;
 };
 
@@ -15,49 +18,39 @@ type PhaseParams = {
 export type FnGesture = {
   readonly phase: (params: PhaseParams) => void;
   readonly cancel: () => void;
+  readonly reset: () => void;
 };
 
-export const fnGestureOf = ({ onPress, onHoldRelease, onCancel }: Params): FnGesture => {
-  let waiting: ReturnType<typeof setTimeout> | null = null;
-  let isPressed = false;
-  const stopWaiting = (): void => {
-    if (waiting !== null) {
-      clearTimeout(waiting);
-    }
-    waiting = null;
-  };
-  const cancel = (): void => {
-    stopWaiting();
-    if (!isPressed) {
-      return;
-    }
-    isPressed = false;
-    onCancel();
-  };
+export const fnGestureOf = ({
+  now,
+  onArm,
+  onPress,
+  onHoldRelease,
+  onDrop,
+  onCancel,
+}: Params): FnGesture => {
+  const gesture = tapOrHoldOf({
+    now,
+    onArm,
+    onPress,
+    onHoldRelease,
+    onTap: onDrop,
+    onDrop,
+    onCancel,
+  });
   return {
-    cancel,
+    cancel: gesture.cancel,
+    reset: gesture.reset,
     phase: ({ phase }) => {
       if (phase === 'down') {
-        if (isPressed || waiting !== null) {
-          return;
-        }
-        waiting = setTimeout(() => {
-          waiting = null;
-          isPressed = true;
-          onPress();
-        }, TAP_MAX_MS);
+        gesture.press();
         return;
       }
       if (phase === 'broken') {
-        cancel();
+        gesture.cancel();
         return;
       }
-      stopWaiting();
-      if (!isPressed) {
-        return;
-      }
-      isPressed = false;
-      onHoldRelease();
+      gesture.release({ isKeyUp: true });
     },
   };
 };

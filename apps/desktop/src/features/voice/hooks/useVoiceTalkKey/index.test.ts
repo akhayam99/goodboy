@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { holdClock } from '../../../../test/holdClock';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../../store/storyHarness';
 import type { CommandError } from '../../../../shared/lib/invokeCommand';
 import { commandWordsOf } from '../../../commands/commandWordsOf';
@@ -33,7 +32,7 @@ const keyDown = (init: KeyboardEventInit = {}): void => {
 };
 
 const keyUp = (init: KeyboardEventInit = {}): void => {
-  holdClock.pass({ ms: 1000 });
+  vi.advanceTimersByTime(1000);
   window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', ctrlKey: true, ...init }));
 };
 
@@ -65,17 +64,30 @@ const mount = ({ isEnabled = true, language = 'it' }: MountParams = {}) =>
 
 beforeEach(async () => {
   await warmCommandWords();
-  holdClock.start();
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
   resetStorySpies();
   faults.length = 0;
   taps.length = 0;
   presses.length = 0;
   stubStoryInvoke({
     voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
+    voice_capture_keep: () => null,
     voice_capture_stop: () => null,
     voice_capture_cancel: () => null,
   });
 });
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+const becomeHold = async (): Promise<void> => {
+  await settle();
+  vi.advanceTimersByTime(TAP_MAX_MS);
+  await settle();
+};
+
+const quietWarn = () => vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
 describe('useVoiceTalkKey', () => {
   it('starts the capture of its own window on key down and stops that capture on key up', async () => {
@@ -93,8 +105,8 @@ describe('useVoiceTalkKey', () => {
           names: ['ledger-core'],
           words: commandWordsOf({ languages: ['it', 'en'] }),
         },
-        offered: ['it', 'en'],
-        settled: 'it',
+        hints: { offered: ['it', 'en'], settled: 'it' },
+        isQuiet: true,
       },
     ]);
     expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
@@ -106,7 +118,8 @@ describe('useVoiceTalkKey', () => {
     window.dispatchEvent(
       new KeyboardEvent('keydown', { code: 'Space', ctrlKey: true, cancelable: true }),
     );
-    holdClock.pass({ ms: TAP_MAX_MS - 1 });
+    await settle();
+    vi.advanceTimersByTime(TAP_MAX_MS - 1);
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', ctrlKey: true }));
     expect(taps).toEqual(['tap-start']);
     await settle();
@@ -122,7 +135,7 @@ describe('useVoiceTalkKey', () => {
       new KeyboardEvent('keydown', { code: 'Space', ctrlKey: true, cancelable: true }),
     );
     await settle();
-    holdClock.pass({ ms: TAP_MAX_MS });
+    vi.advanceTimersByTime(TAP_MAX_MS);
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', ctrlKey: true }));
     await settle();
 
@@ -153,7 +166,7 @@ describe('useVoiceTalkKey', () => {
 
     screen.remove();
     keyDown();
-    await settle();
+    await becomeHold();
     expect(presses).toEqual(['press']);
   });
 
@@ -181,8 +194,8 @@ describe('useVoiceTalkKey', () => {
           names: ['ledger-core'],
           words: commandWordsOf({ languages: ['it', 'en'] }),
         },
-        offered: ['it', 'en'],
-        settled: 'it',
+        hints: { offered: ['it', 'en'], settled: 'it' },
+        isQuiet: true,
       },
     ]);
   });
@@ -194,6 +207,7 @@ describe('useVoiceTalkKey', () => {
         new Promise((resolve) => {
           open = resolve;
         }),
+      voice_capture_keep: () => null,
       voice_capture_stop: () => null,
     });
     mount();
@@ -212,11 +226,24 @@ describe('useVoiceTalkKey', () => {
   it('stops when the window loses focus while the key is held', async () => {
     mount();
     keyDown();
-    await settle();
+    await becomeHold();
     window.dispatchEvent(new Event('blur'));
     await settle();
 
     expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
+  });
+
+  it('a window that loses focus before the hold throws the sound away', async () => {
+    mount();
+    keyDown();
+    await settle();
+    window.dispatchEvent(new Event('blur'));
+    await settle();
+
+    expect(callsTo('voice_capture_cancel')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(callsTo('voice_capture_stop')).toEqual([]);
+    expect(presses).toEqual([]);
+    expect(taps).toEqual([]);
   });
 
   it('stops when the control key comes up first', async () => {
@@ -230,6 +257,7 @@ describe('useVoiceTalkKey', () => {
   });
 
   it('reports a denied mic with its kind, stops nothing, and lets the next press try again', async () => {
+    const warn = quietWarn();
     stubStoryInvoke({
       voice_capture_start: () => {
         throw { kind: 'denied', message: 'the microphone is blocked for Goodboy' };
@@ -246,6 +274,7 @@ describe('useVoiceTalkKey', () => {
 
     stubStoryInvoke({
       voice_capture_start: () => ({ captureId: 'voice-capture-2' }),
+      voice_capture_keep: () => null,
       voice_capture_stop: () => null,
     });
     keyDown();
@@ -254,9 +283,11 @@ describe('useVoiceTalkKey', () => {
     await settle();
 
     expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-2' }]);
+    warn.mockRestore();
   });
 
   it('reports a window that is not the mic owner as busy', async () => {
+    const warn = quietWarn();
     stubStoryInvoke({
       voice_capture_start: () => {
         throw { kind: 'busy_in_other_window', message: 'another window is using the microphone' };
@@ -264,14 +295,16 @@ describe('useVoiceTalkKey', () => {
     });
     mount();
     keyDown();
-    await settle();
+    await becomeHold();
 
     expect(faults.map((fault) => fault.kind)).toEqual(['busy_in_other_window']);
+    warn.mockRestore();
   });
 
   it('reports a stop that Rust refuses', async () => {
     stubStoryInvoke({
       voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
+      voice_capture_keep: () => null,
       voice_capture_stop: () => {
         throw { kind: 'unknown_capture', message: 'this capture is not live' };
       },
@@ -313,9 +346,9 @@ describe('useVoiceTalkKey', () => {
       new KeyboardEvent('keydown', { code: 'Space', ctrlKey: true, cancelable: true }),
     );
     await settle();
-    holdClock.pass({ ms: 100 });
+    vi.advanceTimersByTime(100);
     voiceTalkPort.hold?.abort();
-    holdClock.pass({ ms: 100 });
+    vi.advanceTimersByTime(100);
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', ctrlKey: true }));
     await settle();
 
@@ -327,12 +360,13 @@ describe('useVoiceTalkKey', () => {
   it('the press after an abort is a normal push to talk', async () => {
     mount();
     keyDown();
-    await settle();
+    await becomeHold();
     voiceTalkPort.hold?.abort();
     keyUp();
     await settle();
     stubStoryInvoke({
       voice_capture_start: () => ({ captureId: 'voice-capture-2' }),
+      voice_capture_keep: () => null,
       voice_capture_stop: () => null,
       voice_capture_cancel: () => null,
     });
@@ -354,12 +388,13 @@ describe('useVoiceTalkKey', () => {
         new Promise((resolve) => {
           opens.push(resolve);
         }),
+      voice_capture_keep: () => null,
       voice_capture_stop: () => null,
       voice_capture_cancel: () => null,
     });
     mount();
     keyDown();
-    await settle();
+    await becomeHold();
     voiceTalkPort.hold?.abort();
     keyUp();
     keyDown();

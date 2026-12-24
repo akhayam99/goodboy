@@ -109,6 +109,7 @@ export const useVoiceControl = (): void => {
   const wasListeningRef = useRef(false);
   const onTapStart = useCallback(() => {
     wasListeningRef.current = useAppStore.getState().voiceListening !== null;
+    stopReply({ getState: useAppStore.getState });
     stopListening({ getState: useAppStore.getState, note: null });
   }, []);
 
@@ -127,11 +128,10 @@ export const useVoiceControl = (): void => {
   }, []);
 
   const onTap = useCallback(() => {
-    dropPhrase();
     if (!wasListeningRef.current) {
       void startListening({ getState: useAppStore.getState });
     }
-  }, [dropPhrase]);
+  }, []);
 
   const onFault = useCallback(({ error }: FaultParams) => {
     const fault = voiceFaultOf({ kind: error.kind, message: error.message });

@@ -40,6 +40,7 @@ describe('voice command wrappers', () => {
       vocabulary: ['ledger-core'],
       offered: ['it', 'en'],
       settled: null,
+      isQuiet: true,
     });
 
     expect(started).toEqual({ captureId: 'voice-capture-1' });
@@ -47,8 +48,8 @@ describe('voice command wrappers', () => {
       windowLabel: 'win-2',
       language: 'auto',
       vocabulary: { names: ['ledger-core'], words: commandWordsOf({ languages: ['it', 'en'] }) },
-      offered: ['it', 'en'],
-      settled: null,
+      hints: { offered: ['it', 'en'], settled: null },
+      isQuiet: true,
     });
   });
 
@@ -64,15 +65,17 @@ describe('voice command wrappers', () => {
       vocabulary: ['ledger-core'],
       offered: ['it', 'en'],
       settled: null,
+      isQuiet: false,
     });
 
-    expect(storySpies.tauriInvoke).toHaveBeenCalledWith(command, {
-      windowLabel: 'main',
-      language: 'auto',
-      vocabulary: { names: ['ledger-core'], words: {} },
-      offered: ['it', 'en'],
-      settled: null,
-    });
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith(
+      command,
+      expect.objectContaining({
+        windowLabel: 'main',
+        language: 'auto',
+        vocabulary: { names: ['ledger-core'], words: {} },
+      }),
+    );
   });
 
   it('opens the microphone without the words when they fail to load', async () => {
@@ -89,6 +92,7 @@ describe('voice command wrappers', () => {
       vocabulary: [],
       offered: ['it', 'en'],
       settled: null,
+      isQuiet: false,
     });
     await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(2));
     vi.doUnmock('../../commands/commandWordsOf');
@@ -124,6 +128,7 @@ describe('voice command wrappers', () => {
         vocabulary: [],
         offered: ['it', 'en'],
         settled: null,
+        isQuiet: false,
       }),
     ).rejects.toMatchObject({
       kind: 'denied',

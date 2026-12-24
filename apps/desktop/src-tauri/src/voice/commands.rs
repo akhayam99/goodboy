@@ -6,7 +6,8 @@ use tauri::{State, Window};
 use super::error::VoiceError;
 use super::session::{Captures, ListenParams, StartParams};
 use super::types::{
-    ListeningStarted, MicPermission, StartedCapture, Vocabulary, LISTEN_STEP_MS, PARTIAL_EVERY_MS,
+    LanguageHints, ListeningStarted, MicPermission, StartedCapture, Vocabulary, LISTEN_STEP_MS,
+    PARTIAL_EVERY_MS,
 };
 
 fn check_window(caller: &str, claimed: &str) -> Result<(), VoiceError> {
@@ -34,24 +35,48 @@ pub(crate) async fn voice_capture_start(
     window_label: String,
     language: String,
     vocabulary: Vocabulary,
-    offered: Vec<String>,
-    settled: Option<String>,
+    hints: LanguageHints,
+    is_quiet: bool,
 ) -> Result<StartedCapture, VoiceError> {
     check_window(window.label(), &window_label)?;
+    if is_quiet && !matches!(mic_permission(), MicPermission::Granted) {
+        return Err(VoiceError::Denied);
+    }
     blocking(&captures, move |captures| {
         let capture_id = captures.start(StartParams {
             window_label: &window_label,
             language: &language,
             vocabulary: vocabulary.names,
             words: vocabulary.words,
-            offered,
-            settled,
+            offered: hints.offered,
+            settled: hints.settled,
+            is_quiet,
         })?;
-        if captures.claim_ticker(&capture_id) {
-            let id = capture_id.clone();
-            std::thread::spawn(move || tick_partials(&captures, &id));
+        if !is_quiet {
+            start_partials(captures, &capture_id);
         }
         Ok(StartedCapture { capture_id })
+    })
+    .await
+}
+
+fn start_partials(captures: Arc<Captures>, id: &str) {
+    if !captures.claim_ticker(id) {
+        return;
+    }
+    let id = id.to_string();
+    std::thread::spawn(move || tick_partials(&captures, &id));
+}
+
+#[tauri::command]
+pub(crate) async fn voice_capture_keep(
+    captures: State<'_, Arc<Captures>>,
+    capture_id: String,
+) -> Result<(), VoiceError> {
+    blocking(&captures, move |captures| {
+        captures.keep(&capture_id)?;
+        start_partials(captures, &capture_id);
+        Ok(())
     })
     .await
 }

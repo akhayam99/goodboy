@@ -21,6 +21,7 @@ struct Heard {
     fault: Option<CaptureFault>,
     level_at_ms: i64,
     peak: f32,
+    is_quiet: bool,
 }
 
 struct Meter {
@@ -45,6 +46,8 @@ struct Slot {
     has_ticker: bool,
     partial_samples: usize,
     commits: Commits,
+    is_quiet: bool,
+    listen_mark_ms: Option<i64>,
 }
 
 #[derive(Default)]
@@ -80,6 +83,7 @@ pub(crate) struct StartParams<'a> {
     pub words: LanguageWords,
     pub offered: Vec<String>,
     pub settled: Option<String>,
+    pub is_quiet: bool,
 }
 
 pub(crate) struct Pending {
@@ -111,7 +115,7 @@ fn sink_of(heard: Arc<Mutex<Heard>>, meter: Meter) -> CaptureSink {
                 let room = MAX_CAPTURE_SAMPLES.saturating_sub(guard.samples.len());
                 guard.samples.extend(samples.into_iter().take(room));
                 guard.peak = guard.peak.max(level);
-                let is_due = now - guard.level_at_ms >= LEVEL_EVERY_MS;
+                let is_due = !guard.is_quiet && now - guard.level_at_ms >= LEVEL_EVERY_MS;
                 is_due.then(|| {
                     guard.level_at_ms = now;
                     std::mem::take(&mut guard.peak)
@@ -165,11 +169,15 @@ impl Captures {
             words,
             offered,
             settled,
+            is_quiet,
         } = params;
         if !is_voice_language(language) {
             return Err(VoiceError::InvalidLanguage);
         }
-        let heard = Arc::new(Mutex::new(Heard::default()));
+        let heard = Arc::new(Mutex::new(Heard {
+            is_quiet,
+            ..Heard::default()
+        }));
         let id = {
             let mut inner = lock(&self.inner);
             if let Some(slot) = inner.slot.as_ref() {
@@ -182,14 +190,16 @@ impl Captures {
                 Readiness::Ready => {}
                 Readiness::Downloading => {
                     drop(inner);
-                    self.events.mic_state(window_label, MicState::Downloading);
+                    if !is_quiet {
+                        self.events.mic_state(window_label, MicState::Downloading);
+                    }
                     return Err(VoiceError::ModelDownloading);
                 }
                 Readiness::Unavailable(message) => return Err(VoiceError::Unavailable(message)),
             }
-            if inner.listen.is_some() {
+            if !is_quiet && inner.listen.is_some() {
                 drop(inner);
-                self.listen_yield_to_hold(window_label)?;
+                self.listen_yield_to_hold(window_label, None)?;
                 inner = lock(&self.inner);
                 if inner.slot.is_some() {
                     return Err(VoiceError::BusyInOtherWindow);
@@ -197,7 +207,10 @@ impl Captures {
             }
             inner.next += 1;
             let id = format!("voice-capture-{}", inner.next);
-            inner.latest = Some(id.clone());
+            if !is_quiet {
+                inner.latest = Some(id.clone());
+            }
+            let listen_mark_ms = inner.listen.as_ref().map(Listen::heard_until_ms);
             inner.slot = Some(Slot {
                 id: id.clone(),
                 window_label: window_label.to_string(),
@@ -215,6 +228,8 @@ impl Captures {
                 has_ticker: false,
                 partial_samples: 0,
                 commits: Commits::default(),
+                is_quiet,
+                listen_mark_ms,
             });
             id
         };
@@ -230,6 +245,9 @@ impl Captures {
                 self.release(&id);
                 self.listen_after_hold();
                 let error = error_of(fault);
+                if is_quiet {
+                    return Err(error);
+                }
                 let state = match error {
                     VoiceError::Denied => MicState::Blocked,
                     _ => MicState::Ready,
@@ -246,7 +264,9 @@ impl Captures {
         };
         slot.capture = Some(capture);
         drop(inner);
-        self.events.mic_state(window_label, MicState::Listening);
+        if !is_quiet {
+            self.events.mic_state(window_label, MicState::Listening);
+        }
         Ok(id)
     }
 
@@ -313,7 +333,9 @@ impl Captures {
         }
         lock(&slot.heard).samples = Vec::new();
         self.listen_after_hold();
-        self.events.mic_state(&slot.window_label, MicState::Ready);
+        if !slot.is_quiet {
+            self.events.mic_state(&slot.window_label, MicState::Ready);
+        }
     }
 
     pub(crate) fn cancel_window(&self, window_label: &str) {
@@ -483,8 +505,11 @@ impl Pending {
     }
 }
 
+mod keep;
 mod listen;
 
+#[cfg(test)]
+mod keep_tests;
 #[cfg(test)]
 mod listen_guard_tests;
 #[cfg(test)]

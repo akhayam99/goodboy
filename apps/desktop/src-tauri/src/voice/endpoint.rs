@@ -27,6 +27,21 @@ pub(crate) struct Phrase {
     pub ended_at_ms: i64,
 }
 
+impl Phrase {
+    pub(crate) fn until(mut self, mark_ms: Option<i64>) -> Option<Self> {
+        let Some(mark_ms) = mark_ms else {
+            return Some(self);
+        };
+        if self.spoken_at_ms >= mark_ms {
+            return None;
+        }
+        let kept_ms = usize::try_from(mark_ms - self.started_at_ms).unwrap_or(0);
+        self.samples.truncate(kept_ms / FRAME_MS * FRAME_SAMPLES);
+        self.ended_at_ms = self.ended_at_ms.min(mark_ms);
+        Some(self)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Mode {
     Idle {
@@ -103,6 +118,10 @@ impl Endpointer {
 
     pub(crate) fn seq_in_phrase(&self) -> Option<u64> {
         self.is_in_phrase().then_some(self.seq)
+    }
+
+    pub(crate) fn heard_until_ms(&self) -> i64 {
+        self.time_of(self.levels.len())
     }
 
     pub(crate) fn phrase_started_at_ms(&self) -> Option<i64> {

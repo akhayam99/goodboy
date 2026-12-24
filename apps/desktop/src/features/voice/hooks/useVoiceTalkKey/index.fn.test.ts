@@ -77,7 +77,7 @@ const listened = async (): Promise<void> => {
 
 beforeEach(async () => {
   await warmCommandWords();
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
   resetStorySpies();
   bridge.handlers = [];
   presses.length = 0;
@@ -85,6 +85,7 @@ beforeEach(async () => {
   Reflect.set(window, '__TAURI_INTERNALS__', {});
   stubStoryInvoke({
     voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
+    voice_capture_keep: () => null,
     voice_capture_stop: () => null,
     voice_capture_cancel: () => null,
   });
@@ -111,7 +112,7 @@ describe('useVoiceTalkKey with fn', () => {
     expect(presses).toEqual(['press']);
   });
 
-  it('a tap of fn does nothing: no listening toggle, no capture', async () => {
+  it('a tap of fn does nothing: no listening toggle, and its sound is thrown away', async () => {
     mount();
     await listened();
     fnPhase({ phase: 'down' });
@@ -122,7 +123,9 @@ describe('useVoiceTalkKey with fn', () => {
 
     expect(taps).toEqual([]);
     expect(presses).toEqual([]);
-    expect(callsTo('voice_capture_start')).toEqual([]);
+    expect(callsTo('voice_capture_cancel')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(callsTo('voice_capture_keep')).toEqual([]);
+    expect(callsTo('voice_capture_stop')).toEqual([]);
   });
 
   it('fn with an arrow breaks the hold, cancels and sends nothing', async () => {

@@ -14,6 +14,7 @@ vi.mock('../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
 import { Fragment, createRef } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { holdClock } from '../../test/holdClock';
+import { TAP_MAX_MS } from './tapOrHoldOf';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { CommandCenter } from '../../app/components/AppTopBar/CommandCenter';
 import { PaletteInputRow } from '../palette/components/PaletteOverlay/PaletteInputRow';
@@ -156,6 +157,7 @@ beforeEach(async () => {
   sent = [];
   stubStoryInvoke({
     voice_capture_start: () => ({ captureId: CAPTURE }),
+    voice_capture_keep: () => null,
     voice_capture_stop: () => null,
     voice_capture_cancel: () => null,
     voice_engine_warm: () => undefined,
@@ -373,6 +375,7 @@ const startHold = async (): Promise<void> => {
   const before = callsTo({ command: 'voice_capture_start' }).length;
   press();
   await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(before + 1));
+  act(() => holdClock.pass({ ms: TAP_MAX_MS }));
   act(() => store.getState().setVoiceMic({ mic: 'listening' }));
 };
 

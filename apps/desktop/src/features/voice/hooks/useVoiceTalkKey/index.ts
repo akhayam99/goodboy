@@ -7,9 +7,9 @@ import { dictationTargetOf } from '../../dictationTargetOf';
 import type { DictationTarget } from '../../../../shared/dictation/dictationTypes';
 import { fnGestureOf } from '../../fnGestureOf';
 import { listenFnHold } from '../../listenFnHold';
-import { talkHoldOf, type FaultParams, type TalkHold } from '../../talkHoldOf';
+import { talkHoldOf, type FaultParams } from '../../talkHoldOf';
 import { tapOrHoldOf } from '../../tapOrHoldOf';
-import { voiceTalkPort } from '../../voiceTalkPort';
+import { voiceTalkPort, type TalkKeyHold } from '../../voiceTalkPort';
 import type { VoiceLanguage, VoiceLanguageHints } from '../../voiceTypes';
 
 type Params = {
@@ -85,33 +85,34 @@ export const useVoiceTalkKey = ({
       pressRef.current?.();
       inner.press();
     };
-    const gesture = tapOrHoldOf({
+    const shared = {
       now: () => performance.now(),
+      onArm: inner.arm,
       onPress: begin,
       onHoldRelease: inner.release,
+      onDrop: inner.abort,
+      onCancel: () => {
+        inner.abort();
+        cancelRef.current?.();
+      },
+    };
+    const gesture = tapOrHoldOf({
+      ...shared,
       onTap: () => {
         tapStartRef.current?.();
         inner.abort();
         void inner.whenIdle().then(() => tapRef.current?.());
       },
     });
-    const fn = fnGestureOf({
-      onPress: begin,
-      onHoldRelease: inner.release,
-      onCancel: () => {
-        inner.abort();
-        cancelRef.current?.();
-      },
-    });
-    const hold: TalkHold = {
+    const fn = fnGestureOf(shared);
+    const hold: TalkKeyHold = {
       press: gesture.press,
       release: () => gesture.release({ isKeyUp: false }),
       abort: () => {
         gesture.reset();
-        fn.cancel();
+        fn.reset();
         inner.abort();
       },
-      whenIdle: inner.whenIdle,
     };
     voiceTalkPort.hold = hold;
     const unregister = registerHoldShortcut({

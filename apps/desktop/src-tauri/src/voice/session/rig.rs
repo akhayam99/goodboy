@@ -226,6 +226,14 @@ pub(super) fn rig_with(now_ms: fn() -> i64) -> Rig {
 }
 
 pub(super) fn begin(rig: &Rig, window_label: &str) -> Result<String, VoiceError> {
+    open_hold(rig, window_label, false)
+}
+
+pub(super) fn begin_quiet(rig: &Rig, window_label: &str) -> Result<String, VoiceError> {
+    open_hold(rig, window_label, true)
+}
+
+fn open_hold(rig: &Rig, window_label: &str, is_quiet: bool) -> Result<String, VoiceError> {
     rig.captures.start(StartParams {
         window_label,
         language: "it",
@@ -233,6 +241,7 @@ pub(super) fn begin(rig: &Rig, window_label: &str) -> Result<String, VoiceError>
         words: Default::default(),
         offered: vec!["it".to_string(), "xx".to_string(), "auto".to_string()],
         settled: Some("it".to_string()),
+        is_quiet,
     })
 }
 
