@@ -21,8 +21,12 @@ type TextParams = {
 const jsonListOf = ({ text }: TextParams): ReadonlyArray<unknown> =>
   parseJsonColumn<ReadonlyArray<unknown>>({ value: text, isValid: isJsonArray, fallback: [] });
 
-const focusRefsOf = ({ text }: TextParams): ReadonlyArray<VoiceFocusRef> =>
-  jsonListOf({ text }).flatMap((entry) => {
+type EntriesParams = {
+  readonly entries: ReadonlyArray<unknown>;
+};
+
+const refsOfEntries = ({ entries }: EntriesParams): ReadonlyArray<VoiceFocusRef> =>
+  entries.flatMap((entry) => {
     if (!isJsonRecord(entry)) {
       return [];
     }
@@ -32,6 +36,9 @@ const focusRefsOf = ({ text }: TextParams): ReadonlyArray<VoiceFocusRef> =>
     }
     return [{ kind, id, label }];
   });
+
+const focusRefsOf = ({ text }: TextParams): ReadonlyArray<VoiceFocusRef> =>
+  refsOfEntries({ entries: jsonListOf({ text }) });
 
 type ValueParams = {
   readonly value: unknown;
@@ -69,6 +76,7 @@ const turnsOf = ({ text }: TextParams): ReadonlyArray<VoiceTurn> =>
     const steps = textLinesOf({ value: entry.steps });
     const reads = textLinesOf({ value: entry.reads });
     const asked = turnAskedOf({ value: entry.asked });
+    const tools = textLinesOf({ value: entry.tools });
     return [
       {
         id,
@@ -81,6 +89,8 @@ const turnsOf = ({ text }: TextParams): ReadonlyArray<VoiceTurn> =>
         ...(typeof entry.answer === 'string' ? { answer: entry.answer } : {}),
         ...(asked === null ? {} : { asked }),
         ...(entry.isTainted === true ? { isTainted: true } : {}),
+        ...(isJsonArray(entry.rows) ? { rows: refsOfEntries({ entries: entry.rows }) } : {}),
+        ...(tools === null ? {} : { tools }),
       },
     ];
   });

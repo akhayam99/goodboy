@@ -1,6 +1,7 @@
 import type { WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import { loadRepoFacts } from '../../commands/answers/loadRepoFacts';
+import { withinLimit } from '../../commands/answers/withinLimit';
 import { dockTerminalsInState } from '../../terminal/dockTerminalsInState';
 import { refreshTerminalFacts } from '../../terminal/refreshTerminalFacts';
 import { loadGuideIndex } from '../guide/loadGuideIndex';
@@ -14,6 +15,7 @@ type Params = {
 const TERMINAL_TOOLS: ReadonlyArray<string> = ['look.terminal', 'look.terminals'];
 const PROJECTS_TOOL = 'look.projects';
 const GUIDE_TOOL = 'look.guide';
+const PORTS_TOOL = 'look.ports';
 
 export const warmLooks = async ({ looks, state, workspaceId }: Params): Promise<void> => {
   const tools = looks.map((look) => look.tool);
@@ -30,6 +32,9 @@ export const warmLooks = async ({ looks, state, workspaceId }: Params): Promise<
   }
   if (workspaceId !== null && tools.includes(PROJECTS_TOOL)) {
     reads.push(loadRepoFacts({ state, workspaceId }));
+  }
+  if (tools.includes(PORTS_TOOL)) {
+    reads.push(withinLimit({ read: state.refreshMonitorSnapshot() }));
   }
   await Promise.allSettled(reads);
 };

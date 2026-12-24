@@ -70,8 +70,20 @@ export const PROJECT_UPDATE_MAIN: AnyVoiceCommand = commandFromStoreWrite<Args>(
     undo: 'none',
     verb: 'Update',
     phrases: {
-      it: ['aggiorna tutti i progetti a main', 'aggiorna tutto', 'fai pull di ledger-core'],
-      en: ['update all my projects to main', 'update all my projects', 'pull main in ledger-core'],
+      it: [
+        'aggiorna tutti i progetti a main',
+        'aggiorna tutto',
+        'fai pull di ledger-core',
+        'porta tutti i progetti su main',
+        'porta i progetti su main',
+      ],
+      en: [
+        'update all my projects to main',
+        'update all my projects',
+        'pull main in ledger-core',
+        'bring every project up to main',
+        'bring all my projects to main',
+      ],
     },
     pre: ({ args, state }) => {
       const target = updateTargetOf({ state, args });

@@ -4,6 +4,7 @@ import { GUIDE_REF_KIND } from '../guide/guideRefKind';
 import { freshThread } from './freshThread';
 import { isThreadLive } from './isThreadLive';
 import { pushFocus } from './pushFocus';
+import { rowsShownOf } from './rowsShownOf';
 import type { VoiceTurnInput } from './voiceTurnInput';
 
 type Params = {
@@ -26,7 +27,8 @@ export const nextThread = ({
       ? thread
       : freshThread({ workspaceId, now });
   const at = new Date(now).toISOString();
-  const { refs, isTainted = false, answer, steps, reads, ...said } = turn;
+  const { refs, rows, isTainted = false, answer, steps, reads, ...said } = turn;
+  const listed = rowsShownOf({ refs, rows });
   return {
     ...base,
     lastAt: isFront ? at : base.lastAt,
@@ -49,6 +51,7 @@ export const nextThread = ({
           ? {}
           : { answer: cutText({ text: answer, max: VOICE_MEMORY_LIMITS.answerChars }) }),
         ...(isTainted ? { isTainted: true } : {}),
+        ...(listed.length === 0 ? {} : { rows: listed }),
       },
     ],
   };

@@ -20,6 +20,7 @@ const READ_NOUNS: Readonly<{ [tool: string]: string }> = {
   'look.page': 'the page in the browser',
   'look.diff': 'the diff',
   'look.guide': 'the guide',
+  'look.ports': 'the ports',
 };
 
 export const readLineOf = ({ tools }: Params): string => {

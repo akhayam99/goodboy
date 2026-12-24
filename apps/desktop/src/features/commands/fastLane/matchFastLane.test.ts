@@ -33,6 +33,23 @@ const firstStepOf = ({ said }: FirstParams) => {
 };
 
 describe('words the fast lane read wrong', () => {
+  it.each([
+    'porta tutti i progetti su main',
+    'porta i progetti su main',
+    'bring every project up to main',
+    'bring all my projects to main',
+  ])('reads "%s" as the pull of every project, with no model', (said) => {
+    expect(firstStepOf({ said })?.commandId).toBe('project.updateMain');
+  });
+
+  it.each([
+    'add a test for the half even rounding',
+    'aggiungi un test per il retry dei webhook',
+    'write a test for the settlement export',
+  ])('never reads the coding work "%s" as a new session', (said) => {
+    expect(firstStepOf({ said })?.commandId).not.toBe('session.start');
+  });
+
   it.each(['ask for a review on the pr', 'chiedi una review sulla pr'])(
     'never reads "%s" as a change to the plan',
     (said) => {

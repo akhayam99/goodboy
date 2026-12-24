@@ -45,7 +45,7 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   look({
     name: 'look.session',
     description:
-      'One session, the one on screen when none is given: stage, whether its Lead is working or finished, agents with state, cost, linked task, pull request with checks, next step.',
+      'One session, the one on screen when none is given: stage, whether its Lead is working or finished, agents with state, the branch of each project, the scripts that run or ended, cost, linked task, pull request with checks, next step.',
     args: [SESSION_ARG],
   }),
   look({
@@ -98,6 +98,11 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
     description:
       'How Goodboy works: searches its guide by a few English words and gives up to three short sections, each with the handle of the guide page it opens. The only source for what the app can do, what a part is for and where something is.',
     args: [toolArgOf({ name: 'query', shape: 'text' })],
+  }),
+  look({
+    name: 'look.ports',
+    description:
+      'What listens on the ports of this computer: the ports, the process, its kind (server, script, terminal, agent), and the project and session that own it.',
   }),
   look({
     name: 'look.checkLog',

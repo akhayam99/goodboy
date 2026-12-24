@@ -7,6 +7,8 @@ import { workLinksOf } from '../../../commands/answers/workLinksOf';
 import { cachedStageInfoOf } from '../../../../store/slices/session-view/cachedStageInfoOf';
 import { leadEntries } from '../../../commands/resolve/entries/leadEntries';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
+import { projectById } from '../../../../store/slices/projects/projectIndex';
+import { sessionMountViews } from '../../../../store/slices/project-mounts/mountRowModel';
 import type { LookParams } from './lookParams';
 import { pullRequestRefOf } from './pullRequestRefOf';
 import { sessionRefOf } from './sessionRefOf';
@@ -43,6 +45,16 @@ export const lookSession = ({ state, handles, now, sessionId }: Params) => {
       .map((entry) => ({
         handle: handles.handleOf({ kind: 'lead', value: entry.value }),
         state: entry.isLive === true ? 'working' : 'finished',
+      })),
+    branches: sessionMountViews({ state, sessionId: session.id }).map((view) => ({
+      project: projectById(state.projects, view.projectId)?.name ?? view.mountName,
+      branch: view.branch,
+    })),
+    scripts: Object.values(state.scriptRuns[session.id] ?? {})
+      .filter((run) => run.status !== 'idle')
+      .map((run) => ({
+        name: run.name ?? 'script',
+        state: run.status === 'pending' ? 'running' : run.status,
       })),
     cost: { spentUsd: spend.spent, limitUsd: spend.limit },
     task:

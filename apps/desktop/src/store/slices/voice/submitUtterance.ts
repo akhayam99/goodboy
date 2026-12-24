@@ -9,6 +9,7 @@ import { planHereOf } from '../../../features/voice/planHereOf';
 import { turnEntryOf } from '../../../features/voice/turnEntryOf';
 import type { WorkspaceId } from '@goodboy/types';
 import { openReplyOf } from '../../../features/voice/openReplyOf';
+import { focusWithRowsOf } from '../../../features/voice/thread/focusWithRowsOf';
 import { isMemoryTainted } from '../../../features/voice/thread/isMemoryTainted';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
 import { voiceContextOf } from '../../../features/voice/thread/voiceContextOf';
@@ -143,6 +144,7 @@ export const submitUtterance =
     }
     const thread = get().voiceThread;
     const live = thread !== null && isThreadLive({ thread, workspaceId }) ? thread : null;
+    const focus = live === null ? [] : focusWithRowsOf({ thread: live });
     const route = await understand.understandUtterance({
       text: said,
       language,
@@ -161,12 +163,12 @@ export const submitUtterance =
           heardId,
           source,
           workspaceId,
-          focus: live?.focus ?? [],
+          focus,
           isMemoryTainted: isMemoryTainted({ thread: live }),
         }),
       ...(live === null
         ? {}
-        : { context: voiceContextOf({ thread: live, now: Date.now() }), focus: live.focus }),
+        : { context: voiceContextOf({ thread: live, now: Date.now() }), focus }),
     });
     if (route.kind === 'looped') {
       return 'planned';
@@ -221,7 +223,7 @@ export const submitUtterance =
       source,
       steps: route.steps,
       ports,
-      focus: live?.focus ?? [],
+      focus,
       workspaceId,
     });
     return 'planned';

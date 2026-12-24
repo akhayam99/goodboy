@@ -52,7 +52,12 @@ export const turnLineOf = ({ turn, isNewest, isForSummary }: Params): string => 
     turn.asked === undefined || !isModelTextKept
       ? null
       : askedPartOf({ asked: turn.asked, isNewest });
-  const hasDetail = reads !== null || steps !== null || answer !== null || asked !== null;
+  const listed = joinedLinesOf({
+    lines: (turn.rows ?? []).map((row, index) => `${index + 1}. ${row.label}`),
+    max: VOICE_MEMORY_LIMITS.rows,
+  });
+  const hasDetail =
+    reads !== null || steps !== null || answer !== null || asked !== null || listed !== null;
   const headline = cutText({
     text: isModelTextKept ? turn.headline : turn.outcome,
     max: VOICE_MEMORY_LIMITS.answerChars,
@@ -69,6 +74,7 @@ export const turnLineOf = ({ turn, isNewest, isForSummary }: Params): string => 
     ...(answer === null
       ? []
       : [`answered${isTainted ? ' after reading outside text' : ''} ${JSON.stringify(answer)}`]),
+    ...(listed === null ? [] : [`listed in this order: ${listed}`]),
     ...(asked === null ? [] : [asked]),
     `ended: ${outcome}`,
   ];

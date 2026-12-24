@@ -239,6 +239,43 @@ describe('look.session', () => {
     expectNoIds(result);
   });
 
+  it('reads the branch of each project and the scripts that run in the session', () => {
+    store.setState({
+      scriptRuns: {
+        [fx.s2.id]: {
+          'script-test': {
+            status: 'pending',
+            result: null,
+            runId: 'run-1',
+            startedAt: NOW,
+            name: 'test',
+          },
+          'script-lint': {
+            status: 'ok',
+            result: null,
+            runId: 'run-2',
+            startedAt: NOW,
+            name: 'lint',
+          },
+        },
+      },
+    });
+
+    const result = lookSession({
+      state: store.getState(),
+      handles: handleTableOf(),
+      now: NOW,
+      sessionId: fx.s2.id,
+    });
+
+    expect(result.branches?.length).toBeGreaterThan(0);
+    expect(result.branches?.every((row) => row.branch !== '' && row.project !== '')).toBe(true);
+    expect(result.scripts).toEqual([
+      { name: 'test', state: 'running' },
+      { name: 'lint', state: 'ok' },
+    ]);
+  });
+
   it('says whether the Lead of the session is working or finished', () => {
     const view = aView({ phase: 'finished' });
     store.setState({
