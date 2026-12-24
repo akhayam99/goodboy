@@ -32,6 +32,14 @@ describe('terminalWaitOf', () => {
     expect(waitOf({ text: 'Proceed? [Y/n] y\r\ndone\r\nnorthwind $ ' }).state).toBe('atPrompt');
   });
 
+  it('reads a password asked at an idle shell as secret, and a plain prompt as a prompt', () => {
+    expect(waitOf({ text: 'Password: ' }).state).toBe('secret');
+    expect(waitOf({ text: 'Enter passphrase for key: ' }).state).toBe('secret');
+    expect(waitOf({ text: 'Password: ', isSecretInput: null }).state).toBe('secret');
+    expect(waitOf({ text: 'secrets > ' }).state).toBe('atPrompt');
+    expect(waitOf({ text: 'northwind/tokens % ' }).state).toBe('atPrompt');
+  });
+
   it('keeps a hidden input of the shell itself secret', () => {
     expect(waitOf({ text: 'Name of the vault', isSecretInput: true }).state).toBe('secret');
   });

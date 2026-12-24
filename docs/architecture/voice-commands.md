@@ -200,7 +200,9 @@ each terminal command and before a terminal look. `terminalWaitOf` reads a fact
 as `atPrompt`, `running`, `waiting` with the last line as the question,
 `secret`, `ended` or `unknown`. `secret` is the echo off with line input
 (`terminal_input_mode.rs`), or a last line that asks for a password, a token
-or a passphrase. No command types into a `secret` tab. A fact whose foreground
+or a passphrase. That line is read before every other answer, the idle shell
+included, where it must end with a colon or a question mark so a prompt like
+`secrets >` stays `atPrompt`. No command types into a `secret` tab. A fact whose foreground
 or echo flag came back null is `unknown`, never `atPrompt`: a command opens
 another tab, a key asks first and an answer refuses. A shell can ask by itself
 at start (an update, `[Y/n]`): no program runs in front, yet the tab is
