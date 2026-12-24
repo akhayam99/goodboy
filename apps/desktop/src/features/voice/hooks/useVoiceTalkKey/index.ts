@@ -1,7 +1,12 @@
 import { useEffect, useRef } from 'react';
+import { currentPlatform } from '../../../../shared/platform';
+import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
 import { registerHoldShortcut } from '../../../../shared/keyboard/dispatcher';
+import { toCommandError } from '../../../../shared/lib/invokeCommand';
 import { dictationTargetOf } from '../../dictationTargetOf';
 import type { DictationTarget } from '../../../../shared/dictation/dictationTypes';
+import { fnGestureOf } from '../../fnGestureOf';
+import { listenFnHold } from '../../listenFnHold';
 import { talkHoldOf, type FaultParams, type TalkHold } from '../../talkHoldOf';
 import { tapOrHoldOf } from '../../tapOrHoldOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
@@ -65,19 +70,20 @@ export const useVoiceTalkKey = ({
       getLanguageHints: () => hintsRef.current(),
       onFault: reportFault,
     });
+    const begin = (): void => {
+      const target = dictationTargetOf({ element: document.activeElement });
+      const dictate = dictateRef.current;
+      if (target !== null && dictate !== undefined) {
+        dictate({ target });
+        inner.press();
+        return;
+      }
+      pressRef.current?.();
+      inner.press();
+    };
     const gesture = tapOrHoldOf({
       now: () => performance.now(),
-      onPress: () => {
-        const target = dictationTargetOf({ element: document.activeElement });
-        const dictate = dictateRef.current;
-        if (target !== null && dictate !== undefined) {
-          dictate({ target });
-          inner.press();
-          return;
-        }
-        pressRef.current?.();
-        inner.press();
-      },
+      onPress: begin,
       onHoldRelease: inner.release,
       onTap: () => {
         tapStartRef.current?.();
@@ -85,11 +91,18 @@ export const useVoiceTalkKey = ({
         void inner.whenIdle().then(() => tapRef.current?.());
       },
     });
+    const fn = fnGestureOf({
+      now: () => performance.now(),
+      onPress: begin,
+      onHoldRelease: inner.release,
+      onCancel: inner.abort,
+    });
     const hold: TalkHold = {
       press: gesture.press,
       release: () => gesture.release({ isKeyUp: false }),
       abort: () => {
         gesture.reset();
+        fn.cancel();
         inner.abort();
       },
       whenIdle: inner.whenIdle,
@@ -100,7 +113,26 @@ export const useVoiceTalkKey = ({
       onPress: hold.press,
       onRelease: gesture.release,
     });
+    const cancelFn = (): void => fn.cancel();
+    let isCurrent = true;
+    let stopFn: () => void = () => undefined;
+    if (currentPlatform() === 'darwin' && isTauriRuntime()) {
+      window.addEventListener('blur', cancelFn);
+      void listenFnHold({ onPhase: fn.phase }).then(
+        (off) => {
+          if (!isCurrent) {
+            off();
+            return;
+          }
+          stopFn = off;
+        },
+        (error: unknown) => reportFault({ error: toCommandError(error) }),
+      );
+    }
     return () => {
+      isCurrent = false;
+      stopFn();
+      window.removeEventListener('blur', cancelFn);
       hold.abort();
       unregister();
       if (voiceTalkPort.hold === hold) {

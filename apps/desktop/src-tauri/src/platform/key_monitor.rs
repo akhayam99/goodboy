@@ -1,3 +1,5 @@
+use super::fn_hold::Input;
+
 const KEY_DOWN_MASK: u64 = 1 << 10;
 
 pub(crate) struct KeyDown {
@@ -61,6 +63,44 @@ pub(crate) fn mark_live_view(platform: tauri::webview::PlatformWebview, identifi
         return;
     }
     let _: () = unsafe { msg_send![view, setIdentifier: name] };
+}
+
+const FLAGS_CHANGED_MASK: u64 = 1 << 12;
+const KEY_DOWN_TYPE: usize = 10;
+const MILLIS_PER_SECOND: f64 = 1000.0;
+
+pub(crate) fn current_flags() -> usize {
+    use objc2::{class, msg_send};
+    unsafe { msg_send![class!(NSEvent), modifierFlags] }
+}
+
+pub(crate) fn install_fn_hold(on_input: impl Fn(Input) + 'static) {
+    use block2::RcBlock;
+    use objc2::rc::Retained;
+    use objc2::runtime::AnyObject;
+    use objc2::{class, msg_send};
+    use std::ptr::NonNull;
+    let handler = RcBlock::new(move |event: NonNull<AnyObject>| -> *mut AnyObject {
+        let raw = event.as_ptr();
+        let kind: usize = unsafe { msg_send![raw, type] };
+        let seconds: f64 = unsafe { msg_send![raw, timestamp] };
+        let at_ms = (seconds * MILLIS_PER_SECOND) as u64;
+        if kind == KEY_DOWN_TYPE {
+            on_input(Input::KeyDown);
+            return raw;
+        }
+        let flags: usize = unsafe { msg_send![raw, modifierFlags] };
+        on_input(Input::Flags { flags, at_ms });
+        raw
+    });
+    let monitor: Option<Retained<AnyObject>> = unsafe {
+        msg_send![
+            class!(NSEvent),
+            addLocalMonitorForEventsMatchingMask: KEY_DOWN_MASK | FLAGS_CHANGED_MASK,
+            handler: &*handler
+        ]
+    };
+    std::mem::forget(monitor);
 }
 
 pub(crate) fn install(on_key: impl Fn(&KeyDown) -> bool + 'static) {

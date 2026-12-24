@@ -126,7 +126,7 @@ describe('featureSectionsOf', () => {
     '',
     '### Hold to talk',
     '',
-    'Hold **⌥ Space** and talk.',
+    'Hold **fn** and talk.',
     '',
     '<picture>',
     '  <img src="x.png" />',
@@ -158,7 +158,7 @@ describe('featureSectionsOf', () => {
         chapterId: 'voice',
         page: 'Voice control',
         heading: 'Hold to talk',
-        text: 'Hold ⌥ Space and talk.',
+        text: 'Hold fn and talk.',
       },
       {
         source: 'feature',
