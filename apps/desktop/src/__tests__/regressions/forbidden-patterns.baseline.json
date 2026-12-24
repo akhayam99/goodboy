@@ -729,7 +729,7 @@
     "apps/desktop/src/features/resolve/components/ReviewFlow/ThreadVerdictCard.tsx": 2,
     "apps/desktop/src/features/resolve/components/ReviewFlow/WorkingRun.tsx": 1,
     "apps/desktop/src/features/resolve/ResolverCommitLine.tsx": 1,
-    "apps/desktop/src/features/resolve/ResolverQuestionCard.tsx": 2,
+    "apps/desktop/src/features/resolve/ResolverQuestionCard.tsx": 1,
     "apps/desktop/src/features/review/components/ReviewThreadContent/index.tsx": 2,
     "apps/desktop/src/features/review/components/WriteReview/index.tsx": 1,
     "apps/desktop/src/features/review/components/WriteReview/LineComment.tsx": 1,
