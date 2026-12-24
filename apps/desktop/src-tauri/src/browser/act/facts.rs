@@ -46,6 +46,7 @@ pub(crate) struct FormFacts {
     pub(crate) method: String,
     pub(crate) action: String,
     pub(crate) has_submit: bool,
+    pub(crate) target: String,
     pub(crate) fields: Vec<FormField>,
     pub(crate) more: usize,
 }
@@ -77,6 +78,7 @@ pub(crate) struct Control {
     pub(crate) autocomplete: String,
     pub(crate) field_name: String,
     pub(crate) is_submit: bool,
+    pub(crate) is_forwarded: bool,
     pub(crate) form: Option<FormFacts>,
 }
 

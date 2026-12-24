@@ -24,8 +24,14 @@ const tokensOf = (text) =>
     .filter(Boolean);
 const isSecretText = (text) => {
   const tokens = tokensOf(text);
-  return SECRET_WORDS.some((phrase) =>
-    tokens.some((_, at) => phrase.every((word, i) => tokens[at + i]?.startsWith(word))),
+  return SECRET_WORDS.some(({ words, prefix }) =>
+    tokens.some((_, at) =>
+      words.every((word, i) => {
+        const token = tokens[at + i];
+        const mayPrefix = prefix && i === words.length - 1 && word.length > 3;
+        return mayPrefix ? token?.startsWith(word) : token === word;
+      }),
+    ),
   );
 };
 const MAX_FIELDS = 60;
@@ -57,7 +63,10 @@ const HOOK_ATTRIBUTES = [
   'data-turbo-confirm',
   'ping',
   'onclick',
+  'onchange',
+  'data-action',
 ];
+const HOOK_PREFIXES = ['wire:', 'x-on:', '@'];
 const HX_METHOD = /^(data-)?hx-(get|post|put|patch|delete)$/;
 const SKIPPED_FIELDS = ['hidden', 'submit', 'button', 'reset', 'image', 'file'];
 
@@ -183,24 +192,47 @@ const addressOf = (form) =>
     ? form.action
     : new URL(form.getAttribute('action') ?? '', document.baseURI).href;
 
-const formOf = (e) => {
+const readForm = (e) => {
   const form = e.form ?? e.closest?.('form') ?? null;
   if (!form) return null;
   const { fields, more } = fieldsOf(form);
-  const sender = isSubmitControl(e) ? e : ([...form.elements].find(isSubmitControl) ?? form);
+  const submit = isSubmitControl(e) ? e : [...form.elements].find(isSubmitControl);
+  const sender = submit ?? form;
+  const own = (button, name) => (button.hasAttribute(name) ? button.getAttribute(name) : null);
+  const target =
+    own(sender, 'formtarget') ??
+    form.getAttribute('target') ??
+    document.querySelector('base[target]')?.getAttribute('target') ??
+    '';
   return {
-    method: (sender.hasAttribute('formmethod')
-      ? sender.getAttribute('formmethod')
-      : (form.getAttribute('method') ?? 'get')
-    ).toLowerCase(),
-    action: sender.hasAttribute('formaction') ? String(sender.formAction) : addressOf(form),
-    hasSubmit: [...form.elements].some(isSubmitControl),
-    fields,
-    more,
+    form,
+    submit,
+    facts: {
+      method: (own(sender, 'formmethod') ?? form.getAttribute('method') ?? 'get').toLowerCase(),
+      action: sender.hasAttribute('formaction') ? String(sender.formAction) : addressOf(form),
+      hasSubmit: !!submit,
+      target: target.trim().toLowerCase(),
+      fields,
+      more,
+    },
   };
 };
 
-const subjectOf = (e) => (e.tagName === 'LABEL' && e.control) || e;
+const NOT_FORWARDED = 'button,a[href],input,select,textarea';
+
+const hasHook = (e) =>
+  HOOK_ATTRIBUTES.some((a) => e.hasAttribute(a)) ||
+  [...e.attributes].some(
+    (a) => HX_METHOD.test(a.name) || HOOK_PREFIXES.some((prefix) => a.name.startsWith(prefix)),
+  );
+
+const subjectOf = (e) => {
+  const label = e.tagName === 'LABEL' ? e : e.closest('label');
+  const control = label?.control;
+  if (!control || control === e) return e;
+  if (e !== label && e.matches(NOT_FORWARDED)) return e;
+  return control;
+};
 
 const visibleOf = (e) => {
   if (e.tagName === 'INPUT' && ['submit', 'button', 'reset'].includes(e.type))
@@ -260,15 +292,13 @@ const factsOf = (e, isCoverRead = true) => {
     hrefRaw: clean(e.getAttribute('href') ?? ''),
     target: (e.getAttribute('target') ?? '').toLowerCase(),
     hasDownload: e.hasAttribute('download'),
-    hasPopup:
-      tag !== 'label' && (e.hasAttribute('aria-expanded') || e.hasAttribute('aria-haspopup')),
-    hasHook:
-      HOOK_ATTRIBUTES.some((a) => e.hasAttribute(a)) ||
-      [...e.attributes].some((a) => HX_METHOD.test(a.name)),
+    hasPopup: s === e && (e.hasAttribute('aria-expanded') || e.hasAttribute('aria-haspopup')),
+    hasHook: [e, s].some(hasHook),
+    isForwarded: s !== e,
     autocomplete: (s.getAttribute('autocomplete') ?? '').toLowerCase(),
     fieldName: clean(s.getAttribute('name') ?? ''),
     isSubmit: !!(s.form ?? s.closest?.('form')) && isSubmitControl(s),
-    form: formOf(s),
+    form: readForm(s)?.facts ?? null,
   };
 };
 
@@ -327,8 +357,12 @@ const hold = (e) => {
   const { host, place } = drawOutline(e);
   addEventListener('scroll', place, true);
   addEventListener('resize', place);
+  const watch = setInterval(() => {
+    if (!e.isConnected) release();
+  }, 250);
   G.held = {
     stop: () => {
+      clearInterval(watch);
       removeEventListener('scroll', place, true);
       removeEventListener('resize', place);
       host.remove();
@@ -410,9 +444,9 @@ const enter = (e) => {
   const isOpen = e.dispatchEvent(new KeyboardEvent('keydown', k));
   e.dispatchEvent(new KeyboardEvent('keypress', k));
   if (isOpen) {
-    const form = e.form ?? e.closest?.('form');
-    if (isEditable(e) && !e.isContentEditable && e.tagName !== 'TEXTAREA' && form)
-      form.requestSubmit();
+    const read = readForm(e);
+    if (isEditable(e) && !e.isContentEditable && e.tagName !== 'TEXTAREA' && read)
+      read.form.requestSubmit(read.submit ?? undefined);
     else if (!isEditable(e)) e.click();
   }
   e.dispatchEvent(new KeyboardEvent('keyup', k));

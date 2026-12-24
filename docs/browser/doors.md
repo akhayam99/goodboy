@@ -197,7 +197,9 @@ try again. A yes that fails ends the ask with the reason on the line
 is `gone`. Type refuses unless the active element, through shadow roots, is the
 field. An ask is kept on the lend (`desk.rs`), one per tab. While it waits,
 `browser/act/held.rs` keeps the control outlined in the page (`hold`) and removes it
-(`release`) when the ask ends. `wait` polls the lend without holding a lock and
+(`release`) when the ask ends or when the control leaves the page. Both run in order on
+one queue (`browser/act/queue.rs`), and a `hold` that comes after its ask ended is dropped, so
+the release wins. `wait` polls the lend without holding a lock and
 ends on the answer, the end of the turn (`TurnProcess` drop) or the end of the
 lend; `poll_once` announces the lend whenever it changed it.
 
@@ -206,20 +208,30 @@ without the text of any control nested in it. When the accessible name
 differs from the visible text, the ask shows the visible text and `also` holds
 the other name. A label is judged by the control it stands for (submit, tick,
 secret, file and never facts come from that control) and is never an opener.
-A secret field matches the words of `words.rs` (token, secret, api key, iban,
-seed phrase, recovery code, private key and the card and password words, in the
-six languages); `act.js` gets the same table from Rust, so there is one list.
+A control inside a label is judged the same way (`isForwarded`), unless it is a
+button, a link with an `href`, an input, a select or a textarea, which the
+browser does not forward. A secret field matches the words of `words.rs` (token,
+secret, api key, iban, pin, totp, ssn, seed phrase, recovery code, private key and
+the card and password words, in the six languages). A word of three letters or
+fewer matches whole words only, and an entry marks whether its last word may be a
+prefix, so Secretary and Card notes pass. `act.js` gets the same table from Rust,
+so there is one list.
 An ask lists the fields of the form, a secret one as `hidden`, and
 `moreFields` counts what the cut at 60 left out. For a submit control the
 target and the method are its `formaction` and `formmethod`, and for Enter the
-form's default button; the never rule and the ask use them, and the ask names
+form's default button, which is also the submitter of `requestSubmit` (a form with
+no submit control uses its own method and action); the never rule and the ask use
+them, a form whose `target`, `formtarget` or base target is not `_self` is
+refused like a `_blank` link, and the ask names
 the address (`to`) when it is not the page's own path. A link asks when its
-path, query or fragment carries a risky word, when it has `data-method`,
+path, query or fragment carries a risky whole word (`/pay` asks, `/payments` does not), when it has `data-method`,
 `data-turbo-method`, `data-confirm`, an `hx-` method attribute, `ping`, an
-inline `onclick` or a named target other than `_self` or `_blank`, or when its
+inline `onclick`, `onchange`, `data-action` or a `wire:`, `x-on:` or `@` attribute, or a named target other than `_self` or `_blank`, or when its
 `href` is empty, only a fragment or `javascript:`. On a page whose language is
 set and is not one of the six we have words for, every link asks. Enter in a
-same origin GET form asks when the form's action carries a risky word.
+same origin GET form asks when the form's action carries a risky whole word. A
+select or a tick with any of those hooks asks even inside a form with a submit
+control.
 
 ## The click rule
 

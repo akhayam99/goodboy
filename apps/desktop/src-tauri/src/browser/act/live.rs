@@ -8,6 +8,7 @@ use super::acts::{self, Actor, Answer, Answering, Env, Outbox, Page, Request, Sc
 use super::controls::{self, Listing};
 use super::desk::DeskRefusal;
 use super::held::{Held, Paint};
+use super::queue::Queue;
 use super::reply;
 use super::wait::{self, Poll};
 use super::words::secret_words_json;
@@ -71,6 +72,8 @@ struct Painting {
     reference: String,
 }
 
+static PAINTS: LazyLock<Queue> = LazyLock::new(Queue::start);
+
 fn paint<R: Runtime>(
     app: &AppHandle<R>,
     Painting {
@@ -80,7 +83,11 @@ fn paint<R: Runtime>(
     }: Painting,
 ) {
     let app = app.clone();
-    std::thread::spawn(move || {
+    PAINTS.push(Box::new(move || {
+        let is_stale = op == "hold" && !HELD.lock().is_ok_and(|held| held.keeps(&tab_id));
+        if is_stale {
+            return;
+        }
         let page = LivePage {
             webview: app.get_webview(&guard::label_of(&tab_id)),
         };
@@ -92,12 +99,14 @@ fn paint<R: Runtime>(
             to: "",
             expect: "",
         });
-    });
+    }));
 }
 
 fn paint_after<R: Runtime>(app: &AppHandle<R>, lend: &TabLend) {
-    let step = HELD.lock().ok().and_then(|mut held| held.step(lend));
-    let painting = match step {
+    let Ok(mut held) = HELD.lock() else {
+        return;
+    };
+    let painting = match held.step(lend) {
         None => return,
         Some(Paint::Hold { reference }) => Painting {
             tab_id: lend.tab_id.clone(),
@@ -117,13 +126,14 @@ pub(crate) fn release_lost<R: Runtime>(app: &AppHandle<R>) {
     let Some(registry) = app.try_state::<BrowserRegistry>() else {
         return;
     };
-    let tabs = HELD.lock().map(|held| held.tabs()).unwrap_or_default();
-    for tab_id in tabs {
+    let Ok(mut held) = HELD.lock() else {
+        return;
+    };
+    for tab_id in held.tabs() {
         let is_asking = registry
             .lend_of(&tab_id)
             .is_some_and(|lend| lend.act.ask.is_some());
-        let is_lost = !is_asking && HELD.lock().is_ok_and(|mut held| held.gone(&tab_id));
-        if is_lost {
+        if !is_asking && held.gone(&tab_id) {
             paint(
                 app,
                 Painting {

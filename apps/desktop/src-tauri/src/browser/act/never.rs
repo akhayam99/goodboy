@@ -30,6 +30,7 @@ fn is_field(control: &Control) -> bool {
         control.tag.as_str(),
         "input" | "textarea" | "select" | "label"
     ) || control.is_editable
+        || control.is_forwarded
 }
 
 pub(crate) fn is_secret_field(control: &Control) -> bool {
@@ -45,7 +46,8 @@ pub(crate) fn is_secret_field(control: &Control) -> bool {
 }
 
 fn is_file_input(control: &Control) -> bool {
-    matches!(control.tag.as_str(), "input" | "label") && control.kind == "file"
+    (matches!(control.tag.as_str(), "input" | "label") || control.is_forwarded)
+        && control.kind == "file"
 }
 
 fn is_passkey_control(control: &Control) -> bool {
@@ -67,7 +69,13 @@ fn leaves_origin_by_form(control: &Control, verb: Verb, origin: &str) -> bool {
         return false;
     };
     let sends = control.is_submit || (verb == Verb::Enter && control.is_editable);
-    sends && origin_of_text(&form.action).as_deref() != Some(origin)
+    sends
+        && (is_other_window(&form.target)
+            || origin_of_text(&form.action).as_deref() != Some(origin))
+}
+
+fn is_other_window(target: &str) -> bool {
+    !matches!(target, "" | "_self")
 }
 
 pub(crate) fn never(
@@ -256,6 +264,7 @@ mod tests {
             method: "post".into(),
             action: "https://northwind.test/collect".into(),
             has_submit: true,
+            target: String::new(),
             fields: vec![],
             more: 0,
         });
@@ -297,5 +306,61 @@ mod tests {
         let mut secret = field("password", "Password");
         secret.is_covered = true;
         assert_eq!(ruled(&secret, Verb::Scroll), None);
+    }
+
+    #[test]
+    fn never_touches_what_a_control_inside_a_label_stands_for() {
+        let secret = Control {
+            tag: "span".into(),
+            kind: "password".into(),
+            is_forwarded: true,
+            name: "Show".into(),
+            ..Control::default()
+        };
+        let file = Control {
+            kind: "file".into(),
+            ..secret.clone()
+        };
+        assert_eq!(ruled(&secret, Verb::Click), Some(Never::Secret));
+        assert_eq!(ruled(&file, Verb::Click), Some(Never::FileInput));
+    }
+
+    #[test]
+    fn never_submits_a_form_that_targets_another_window() {
+        for target in ["_blank", "_top", "_parent", "panel"] {
+            let mut submit = button("Save");
+            submit.is_submit = true;
+            submit.form = Some(FormFacts {
+                method: "post".into(),
+                action: "https://acme.test/x".into(),
+                has_submit: true,
+                target: target.into(),
+                fields: vec![],
+                more: 0,
+            });
+            let mut entry = field("text", "Customer");
+            entry.form = submit.form.clone();
+            assert_eq!(
+                ruled(&submit, Verb::Click),
+                Some(Never::LeavesOrigin),
+                "{target}"
+            );
+            assert_eq!(
+                ruled(&entry, Verb::Enter),
+                Some(Never::LeavesOrigin),
+                "{target}"
+            );
+        }
+        let mut own = button("Save");
+        own.is_submit = true;
+        own.form = Some(FormFacts {
+            method: "post".into(),
+            action: "https://acme.test/x".into(),
+            has_submit: true,
+            target: "_self".into(),
+            fields: vec![],
+            more: 0,
+        });
+        assert_eq!(ruled(&own, Verb::Click), None);
     }
 }

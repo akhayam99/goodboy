@@ -7,6 +7,7 @@ pub(crate) mod gate;
 mod held;
 pub(crate) mod live;
 pub(crate) mod never;
+mod queue;
 pub(crate) mod reply;
 pub(crate) mod rule;
 pub(crate) mod sign_in;

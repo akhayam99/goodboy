@@ -130,95 +130,114 @@ const RISKY: &[&[&str]] = &[
     &["publicar"],
 ];
 
-const SECRET: &[&[&str]] = &[
-    &["password"],
-    &["passwd"],
-    &["passcode"],
-    &["cvc"],
-    &["cvv"],
-    &["card", "num"],
-    &["card", "no"],
-    &["card", "holder"],
-    &["card", "exp"],
-    &["card", "cc"],
-    &["cardholder"],
-    &["cardnumber"],
-    &["credit", "card"],
-    &["debit", "card"],
-    &["cc", "num"],
-    &["cc", "exp"],
-    &["cc", "csc"],
-    &["cc", "cvc"],
-    &["cc", "name"],
-    &["ccnumber"],
-    &["otp"],
-    &["2fa"],
-    &["one", "time"],
-    &["security", "code"],
-    &["verification", "code"],
-    &["codice", "di", "verifica"],
-    &["codice", "monouso"],
-    &["carta"],
-    &["passwort"],
-    &["kennwort"],
-    &["mot", "de", "passe"],
-    &["contrasena"],
-    &["senha"],
-    &["kreditkarte"],
-    &["carte"],
-    &["tarjeta"],
-    &["cartao"],
-    &["token"],
-    &["secret"],
-    &["api", "key"],
-    &["apikey"],
-    &["iban"],
-    &["seed", "phrase"],
-    &["recovery", "code"],
-    &["backup", "code"],
-    &["private", "key"],
-    &["privatekey"],
-    &["pincode"],
-    &["pin", "code"],
-    &["pin", "number"],
-    &["segreto"],
-    &["chiave", "api"],
-    &["chiave", "privata"],
-    &["frase", "di", "recupero"],
-    &["codice", "di", "recupero"],
-    &["geheim"],
-    &["api", "schlussel"],
-    &["privater", "schlussel"],
-    &["geheimer", "schlussel"],
-    &["wiederherstellungscode"],
-    &["sicherheitscode"],
-    &["bestatigungscode"],
-    &["einmalcode"],
-    &["jeton"],
-    &["cle", "api"],
-    &["cle", "privee"],
-    &["cle", "secrete"],
-    &["phrase", "de", "recuperation"],
-    &["code", "de", "recuperation"],
-    &["code", "de", "secours"],
-    &["code", "de", "verification"],
-    &["clave", "api"],
-    &["clave", "privada"],
-    &["clave", "secreta"],
-    &["frase", "semilla"],
-    &["frase", "de", "recuperacion"],
-    &["codigo", "de", "recuperacion"],
-    &["codigo", "de", "verificacion"],
-    &["codigo", "de", "seguridad"],
-    &["segredo"],
-    &["chave", "api"],
-    &["chave", "privada"],
-    &["chave", "secreta"],
-    &["frase", "semente"],
-    &["frase", "de", "recuperacao"],
-    &["codigo", "de", "recuperacao"],
-    &["codigo", "de", "verificacao"],
-    &["codigo", "de", "seguranca"],
+const SECRET: &[(&[&str], bool)] = &[
+    (&["password"], true),
+    (&["passwd"], true),
+    (&["passcode"], true),
+    (&["cvc"], false),
+    (&["cvv"], false),
+    (&["card", "number"], true),
+    (&["card", "no"], false),
+    (&["card", "holder"], true),
+    (&["card", "exp"], false),
+    (&["card", "cc"], false),
+    (&["cardholder"], true),
+    (&["cardnumber"], true),
+    (&["credit", "card"], true),
+    (&["debit", "card"], true),
+    (&["cc", "number"], true),
+    (&["cc", "exp"], false),
+    (&["cc", "csc"], false),
+    (&["cc", "cvc"], false),
+    (&["cc", "name"], true),
+    (&["ccnumber"], true),
+    (&["otp"], false),
+    (&["2fa"], false),
+    (&["one", "time"], true),
+    (&["security", "code"], true),
+    (&["verification", "code"], true),
+    (&["codice", "di", "verifica"], true),
+    (&["codice", "monouso"], true),
+    (&["passwort"], true),
+    (&["kennwort"], true),
+    (&["mot", "de", "passe"], true),
+    (&["contrasena"], true),
+    (&["senha"], true),
+    (&["kreditkarte"], true),
+    (&["token"], true),
+    (&["secret"], false),
+    (&["api", "key"], false),
+    (&["apikey"], true),
+    (&["iban"], false),
+    (&["seed", "phrase"], true),
+    (&["recovery", "code"], true),
+    (&["backup", "code"], true),
+    (&["private", "key"], false),
+    (&["privatekey"], true),
+    (&["pincode"], true),
+    (&["pin", "code"], true),
+    (&["pin", "number"], true),
+    (&["segreto"], true),
+    (&["chiave", "api"], false),
+    (&["chiave", "privata"], true),
+    (&["frase", "di", "recupero"], true),
+    (&["codice", "di", "recupero"], true),
+    (&["geheim"], true),
+    (&["api", "schlussel"], true),
+    (&["privater", "schlussel"], true),
+    (&["geheimer", "schlussel"], true),
+    (&["wiederherstellungscode"], true),
+    (&["sicherheitscode"], true),
+    (&["bestatigungscode"], true),
+    (&["einmalcode"], true),
+    (&["jeton"], true),
+    (&["cle", "api"], false),
+    (&["cle", "privee"], true),
+    (&["cle", "secrete"], true),
+    (&["phrase", "de", "recuperation"], true),
+    (&["code", "de", "recuperation"], true),
+    (&["code", "de", "secours"], true),
+    (&["code", "de", "verification"], true),
+    (&["clave", "api"], false),
+    (&["clave", "privada"], true),
+    (&["clave", "secreta"], true),
+    (&["frase", "semilla"], true),
+    (&["frase", "de", "recuperacion"], true),
+    (&["codigo", "de", "recuperacion"], true),
+    (&["codigo", "de", "verificacion"], true),
+    (&["codigo", "de", "seguridad"], true),
+    (&["segredo"], true),
+    (&["chave", "api"], false),
+    (&["chave", "privada"], true),
+    (&["chave", "secreta"], true),
+    (&["frase", "semente"], true),
+    (&["frase", "de", "recuperacao"], true),
+    (&["codigo", "de", "recuperacao"], true),
+    (&["codigo", "de", "verificacao"], true),
+    (&["codigo", "de", "seguranca"], true),
+    (&["card", "expir"], true),
+    (&["cc", "expir"], true),
+    (&["pin"], false),
+    (&["totp"], false),
+    (&["passphrase"], true),
+    (&["ssn"], false),
+    (&["carta", "di", "credito"], true),
+    (&["carta", "de", "credito"], true),
+    (&["carta", "di", "debito"], true),
+    (&["carta", "numero"], true),
+    (&["numero", "di", "carta"], true),
+    (&["numero", "carta"], true),
+    (&["kartennummer"], true),
+    (&["carte", "bancaire"], true),
+    (&["carte", "de", "credit"], true),
+    (&["numero", "de", "carte"], true),
+    (&["tarjeta", "de", "credito"], true),
+    (&["tarjeta", "de", "debito"], true),
+    (&["numero", "de", "tarjeta"], true),
+    (&["cartao", "de", "credito"], true),
+    (&["cartao", "de", "debito"], true),
+    (&["numero", "do", "cartao"], true),
+    (&["numero", "de", "cartao"], true),
 ];
 
 const PASSKEY: &[&[&str]] = &[
@@ -253,31 +272,68 @@ fn tokens(text: &str) -> Vec<String> {
         .collect()
 }
 
-fn holds(tokens: &[String], table: &[&[&str]]) -> bool {
+fn is_word(token: &str, word: &str, is_prefix: bool) -> bool {
+    is_prefix && token.starts_with(word) || token == word
+}
+
+fn holds(tokens: &[String], table: &[&[&str]], is_prefix: bool) -> bool {
     table.iter().any(|phrase| {
         tokens.windows(phrase.len()).any(|window| {
             window
                 .iter()
                 .zip(phrase.iter())
-                .all(|(token, word)| token.starts_with(word))
+                .all(|(token, word)| is_word(token, word, is_prefix))
+        })
+    })
+}
+
+fn holds_secret(tokens: &[String]) -> bool {
+    SECRET.iter().any(|(phrase, is_prefix)| {
+        tokens.windows(phrase.len()).any(|window| {
+            let last = phrase.len() - 1;
+            window
+                .iter()
+                .zip(phrase.iter())
+                .enumerate()
+                .all(|(at, (token, word))| {
+                    let may_prefix = *is_prefix && at == last && word.chars().count() > 3;
+                    is_word(token, word, may_prefix)
+                })
         })
     })
 }
 
 pub(super) fn is_risky(text: &str) -> bool {
-    holds(&tokens(text), RISKY)
+    holds(&tokens(text), RISKY, true)
+}
+
+pub(super) fn is_risky_path(text: &str) -> bool {
+    holds(&tokens(text), RISKY, false)
 }
 
 pub(super) fn is_secret_text(text: &str) -> bool {
-    holds(&tokens(text), SECRET)
+    holds_secret(&tokens(text))
+}
+
+#[derive(serde::Serialize)]
+struct SecretRow {
+    words: &'static [&'static str],
+    prefix: bool,
 }
 
 pub(super) fn secret_words_json() -> String {
-    serde_json::to_string(SECRET).unwrap_or_else(|_| "[]".to_string())
+    let rows: Vec<SecretRow> = SECRET
+        .iter()
+        .map(|(words, prefix)| SecretRow {
+            words,
+            prefix: *prefix,
+        })
+        .collect();
+    serde_json::to_string(&rows).unwrap_or_else(|_| "[]".to_string())
 }
 
 pub(super) fn is_passkey_text(text: &str) -> bool {
-    holds(&tokens(text), PASSKEY)
+    holds(&tokens(text), PASSKEY, true)
 }
 
 #[cfg(test)]
@@ -406,9 +462,12 @@ mod tests {
 
     #[test]
     fn hands_the_page_script_the_same_secret_words() {
-        let words: Vec<Vec<String>> = serde_json::from_str(&secret_words_json()).expect("json");
-        assert!(words.contains(&vec!["api".to_string(), "key".to_string()]));
-        assert_eq!(words.len(), SECRET.len());
+        let rows: Vec<serde_json::Value> =
+            serde_json::from_str(&secret_words_json()).expect("json");
+        assert!(rows
+            .iter()
+            .any(|row| row["words"] == serde_json::json!(["api", "key"])));
+        assert_eq!(rows.len(), SECRET.len());
     }
 
     #[test]
@@ -465,5 +524,81 @@ mod tests {
         assert!(is_passkey_text("Sign in with a passkey"));
         assert!(is_passkey_text("Use a security key"));
         assert!(!is_passkey_text("Comment"));
+    }
+
+    #[test]
+    fn short_secret_words_match_whole_words_only() {
+        for text in [
+            "Secretary",
+            "Carter",
+            "Card notes",
+            "Carta de presentación",
+            "Pinterest",
+            "Spinner",
+            "Issn",
+        ] {
+            assert!(!is_secret_text(text), "{text}");
+        }
+        for text in [
+            "PIN",
+            "Your pin",
+            "TOTP",
+            "Passphrase",
+            "SSN",
+            "Passphrases",
+            "Cvc",
+        ] {
+            assert!(is_secret_text(text), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_marked_last_word_may_be_a_prefix() {
+        assert!(is_secret_text("Passwords"));
+        assert!(is_secret_text("Card expiry"));
+        assert!(is_secret_text("Kreditkartennummer"));
+        assert!(is_secret_text("Carta di credito"));
+        assert!(is_secret_text("Numéro de carte"));
+    }
+
+    #[test]
+    fn hands_the_page_script_the_table_with_its_prefix_marks() {
+        let rows: Vec<serde_json::Value> =
+            serde_json::from_str(&secret_words_json()).expect("json");
+        assert!(rows
+            .iter()
+            .all(|row| row["words"].is_array() && row["prefix"].is_boolean()));
+        let pin = rows
+            .iter()
+            .find(|row| row["words"] == serde_json::json!(["pin"]));
+        assert_eq!(
+            pin.map(|row| row["prefix"].clone()),
+            Some(serde_json::json!(false))
+        );
+    }
+
+    #[test]
+    fn a_path_is_risky_only_by_whole_words() {
+        for path in [
+            "/pay",
+            "/cart/pay",
+            "/orders/3/delete",
+            "/archive/3",
+            "/sign-out",
+            "/orders?do=remove",
+            "/app#/delete/3",
+        ] {
+            assert!(is_risky_path(path), "{path}");
+        }
+        for path in [
+            "/payments",
+            "/payments/42",
+            "/archives",
+            "/deleted",
+            "/sender",
+            "/invoices/42",
+        ] {
+            assert!(!is_risky_path(path), "{path}");
+        }
     }
 }

@@ -38,6 +38,10 @@ impl Held {
         self.asks.remove(tab_id).is_some()
     }
 
+    pub(crate) fn keeps(&self, tab_id: &str) -> bool {
+        self.asks.contains_key(tab_id)
+    }
+
     pub(crate) fn tabs(&self) -> Vec<String> {
         self.asks.keys().cloned().collect()
     }
@@ -137,5 +141,20 @@ mod tests {
         assert_eq!(held.tabs(), vec!["t1".to_string()]);
         assert!(held.gone("t1"));
         assert!(!held.gone("t1"));
+    }
+
+    #[test]
+    fn a_late_hold_for_an_ask_that_has_ended_is_stale() {
+        let mut held = Held::default();
+        let mut lend = lend();
+        ask(&mut lend, "a1");
+        held.step(&lend);
+        assert!(held.keeps("t1"));
+
+        lend.desk().end_ask();
+        held.step(&lend);
+
+        assert!(!held.keeps("t1"));
+        assert!(!held.keeps("t2"));
     }
 }

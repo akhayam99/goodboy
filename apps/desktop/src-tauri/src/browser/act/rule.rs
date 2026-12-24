@@ -2,7 +2,7 @@ use tauri::Url;
 
 use super::facts::{Control, Verb};
 use super::never::origin_of_text;
-use super::words::is_risky;
+use super::words::{is_risky, is_risky_path};
 
 pub(crate) struct AskParams<'a> {
     pub(crate) control: &'a Control,
@@ -29,6 +29,7 @@ fn is_link(control: &Control) -> bool {
 
 fn is_opener(control: &Control) -> bool {
     control.tag != "label"
+        && !control.is_forwarded
         && (control.role == "tab" || control.tag == "summary" || control.has_popup)
 }
 
@@ -72,14 +73,14 @@ fn target_of(href: &str) -> String {
 }
 
 fn is_risky_link(control: &Control) -> bool {
-    is_risky(&control.name) || is_risky(&target_of(&control.href))
+    is_risky(&control.name) || is_risky_path(&target_of(&control.href))
 }
 
 fn is_gentle_get(control: &Control, origin: &str) -> bool {
     control.form.as_ref().is_some_and(|form| {
         form.method == "get"
             && origin_of_text(&form.action).as_deref() == Some(origin)
-            && !is_risky(&target_of(&form.action))
+            && !is_risky_path(&target_of(&form.action))
     })
 }
 
@@ -100,7 +101,7 @@ fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
         return is_risky(&control.name);
     }
     if is_tick(control) {
-        return !has_submit_form(control);
+        return control.has_hook || !has_submit_form(control);
     }
     true
 }
@@ -116,7 +117,7 @@ fn type_asks(control: &Control) -> bool {
 }
 
 fn choose_asks(control: &Control) -> bool {
-    !has_name(control) || !has_submit_form(control)
+    !has_name(control) || control.has_hook || !has_submit_form(control)
 }
 
 fn enter_asks(control: &Control, origin: &str, lang: &str) -> bool {
@@ -161,6 +162,7 @@ mod tests {
             method: method.into(),
             action: action.into(),
             has_submit,
+            target: String::new(),
             fields: vec![],
             more: 0,
         })
@@ -567,5 +569,70 @@ mod tests {
     fn scrolling_never_asks() {
         assert!(!asks(&button("Archive"), Verb::Scroll));
         assert!(!asks(&Control::default(), Verb::Scroll));
+    }
+
+    #[test]
+    fn a_page_in_a_payments_section_does_not_ask_by_its_path() {
+        assert!(!asks(
+            &link("Next", "https://acme.test/payments/42"),
+            Verb::Click
+        ));
+        assert!(!asks(
+            &link("Next", "https://acme.test/archives"),
+            Verb::Click
+        ));
+        assert!(asks(&link("Next", "https://acme.test/pay"), Verb::Click));
+        assert!(asks(
+            &link("Archive", "https://acme.test/archive/3"),
+            Verb::Click
+        ));
+        let mut query = input("text", "Customer");
+        query.form = form("get", "https://acme.test/payments", true);
+        assert!(!asks(&query, Verb::Enter));
+    }
+
+    #[test]
+    fn a_select_or_a_tick_with_a_hook_asks_even_in_a_form_with_a_submit_control() {
+        let mut status = Control {
+            tag: "select".into(),
+            has_hook: true,
+            ..input("", "Status")
+        };
+        status.form = form("get", "https://acme.test/x", true);
+        let mut paid = input("checkbox", "Paid");
+        paid.has_hook = true;
+        paid.form = status.form.clone();
+        assert!(asks(&status, Verb::Choose));
+        assert!(asks(&paid, Verb::Click));
+    }
+
+    #[test]
+    fn a_control_inside_a_label_is_not_an_opener() {
+        let inside = Control {
+            tag: "span".into(),
+            has_popup: true,
+            is_forwarded: true,
+            kind: "checkbox".into(),
+            ..button("Show more")
+        };
+        assert!(asks(&inside, Verb::Click));
+        let tab = Control {
+            role: "tab".into(),
+            ..inside.clone()
+        };
+        assert!(asks(&tab, Verb::Click));
+    }
+
+    #[test]
+    fn an_opener_inside_a_label_of_a_submit_control_asks() {
+        let inside = Control {
+            tag: "span".into(),
+            has_popup: true,
+            is_forwarded: true,
+            is_submit: true,
+            form: form("post", "https://acme.test/x", true),
+            ..button("Show more")
+        };
+        assert!(asks(&inside, Verb::Click));
     }
 }
