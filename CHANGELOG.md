@@ -21,12 +21,16 @@ This release lets an agent click and type in a browser tab you lend, and asks yo
 #### Agents that work in the apps you use
 <!-- gb area=app pr=2929 -->
 
-Sign in to a site in the browser, lend the tab to the Lead and press **Let it click and type**. The Lead can then open pages, search, filter and fill in forms there while you do something else. A new lend is still read only until you press it, and **Take back** ends it at once. This works on a Mac.
+Sign in to a site in the browser, lend the tab to the Lead and press **Let it click and type**. The Lead can then open pages, search, filter and fill in forms there while the tab is open beside the chat. A new lend is still read only until you press it, and **Take back** ends it at once. This works on a Mac.
 
 #### You press yes before it counts
 <!-- gb area=app pr=2929 -->
 
 Before a button that sends, saves, buys or deletes, the tab stops and asks: Let the Lead press "Send invoice"? You see the fields it filled in, and nothing goes out until you press **Let it press**. The question also waits for you in Needs you and in the session. Passwords, card numbers and one time codes stay yours: the Lead can't type them.
+
+### Fixed
+- Fixed a passkey prompt that sent you to a page your browser could not open. <!-- gb area=app pr=2929 -->
+- Fixed web pages covering the edge of the browser pane. <!-- gb area=app pr=2929 -->
 
 ## Goodboy v0.66.5
 
