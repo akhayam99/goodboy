@@ -5,7 +5,8 @@ import type { AppStore } from '../../store/store';
 import { projectSectionOf } from '../workspace/projectSection';
 import { carryPathsOf } from './newWorktreeSettings';
 import { setupCopyLineOf } from './setupCopyLineOf';
-import { carryIntoWorktree, inspectWorktree, type CarryOutcome } from './worktree';
+import type { CarryOutcome } from './carryOutcome';
+import { carryIntoWorktree, inspectWorktree } from './worktree';
 
 type Params = {
   readonly getState: () => AppStore;

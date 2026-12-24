@@ -1,7 +1,7 @@
 import { autoRemainingForGates, isAutoBudgetBlock, turnGate } from '@goodboy/core/auto';
 import { readAutoTreeSpend, type AutoTree } from '@goodboy/db';
 import { resumePhaseOf } from './resumePhaseOf';
-import type { AgentVerbContext } from './verbContext';
+import type { AgentVerbContext } from '../verbContext';
 
 type Params = {
   readonly ctx: AgentVerbContext;

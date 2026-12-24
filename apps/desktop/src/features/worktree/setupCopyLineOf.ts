@@ -1,5 +1,5 @@
 import { countNoun } from '../../shared/utils/countNoun';
-import type { CarryOutcome } from './worktree';
+import type { CarryOutcome } from './carryOutcome';
 
 type Params = {
   readonly label: string;

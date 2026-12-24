@@ -8,7 +8,7 @@ import {
   type Statement,
 } from '@goodboy/db';
 import { resumePhaseOf } from './resumePhaseOf';
-import type { AgentVerbContext } from './verbContext';
+import type { AgentVerbContext } from '../verbContext';
 
 export type RetryBlockedTreeParams = Readonly<{
   ctx: AgentVerbContext;

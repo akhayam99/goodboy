@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { CarryOutcome } from './worktree';
+import type { CarryOutcome } from './carryOutcome';
 import { setupCopyLineOf } from './setupCopyLineOf';
 
 const LABEL = 'payments-api/retry-webhook';

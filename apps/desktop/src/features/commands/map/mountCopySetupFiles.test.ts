@@ -29,7 +29,7 @@ import {
 import { toProjectMounts } from '../../../store/slices/project-mounts/mountViews';
 import { bindTarget } from '../../actions/registry';
 import type { ActionEnv, ObjectTarget } from '../../actions/types';
-import type { CarryOutcome } from '../../worktree/worktree';
+import type { CarryOutcome } from '../../worktree/carryOutcome';
 import type { AnyVoiceCommand } from '../voiceCommand';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-northwind' });

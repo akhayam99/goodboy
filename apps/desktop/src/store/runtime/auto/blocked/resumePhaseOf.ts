@@ -5,7 +5,7 @@ import {
   type AutoPhase,
   type AutoTree,
 } from '@goodboy/db';
-import type { AgentVerbContext } from './verbContext';
+import type { AgentVerbContext } from '../verbContext';
 
 type Params = {
   readonly ctx: AgentVerbContext;

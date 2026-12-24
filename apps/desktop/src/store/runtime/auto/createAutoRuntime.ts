@@ -15,7 +15,7 @@ import type { AutoTurnEnded, ChildTurnEnded } from './ports';
 import { recoverTree } from './recover';
 import { publishAct, type PublishActParams } from './publishAct';
 import { rerunChecks, type RerunChecksOutcome } from './rerunChecks';
-import { retryBlockedTree, type RetryBlockedTreeOutcome } from './retryBlockedTree';
+import { retryBlockedTree, type RetryBlockedTreeOutcome } from './blocked/retryBlockedTree';
 import { settleAutoTurn } from './settleAutoTurn';
 import type { SleepParams } from './startDeliveredTurn';
 import {
