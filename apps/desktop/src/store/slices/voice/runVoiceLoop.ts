@@ -9,13 +9,10 @@ import {
 } from '@goodboy/core/voice';
 import type { VoiceFocusRef, VoiceHistoryStatus, VoiceTurnItem } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import type { PlanInputStep } from '../../../features/commands/plan';
 import { settleGuessedSteps } from '../../../features/commands/settleGuessedSteps';
 import { heardFixOf } from '../../../features/voice/heardFixOf';
 import { endTextOf } from '../../../features/voice/loop/endTextOf';
 import { loopTurnOf } from '../../../features/voice/loop/loopTurnOf';
-import { lookConclusionOf } from '../../../features/voice/loop/lookConclusionOf';
-import { readItemOf } from '../../../features/voice/loop/readItemOf';
 import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
 import { targetRefOf } from '../../../features/voice/loop/targetRefOf';
 import { voiceTurnInputOf } from '../../../features/voice/loop/voiceTurnInputOf';
@@ -24,12 +21,12 @@ import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlist
 import { commandToolsOf } from '../../../features/voice/tools/commandToolsOf';
 import { handleTableOf } from '../../../features/voice/tools/handleTableOf';
 import { lookToolsOf } from '../../../features/voice/tools/look/lookToolsOf';
-import { hasOutsideTitle } from '../../../features/voice/tools/hasOutsideTitle';
-import { runLookTool } from '../../../features/voice/tools/runLookTool';
 import { warmLooks } from '../../../features/voice/tools/warmLooks';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { addLoopItems } from './addLoopItems';
 import { appendPlanSteps } from './planSteps/appendPlanSteps';
+import { lookOnce } from './looks/lookOnce';
+import { planInputOf } from './planSteps/planInputOf';
 import { LOOP_KEY } from './loopKey';
 import type { LoopRuns } from './loopRuns';
 import { patchHeard } from './patchHeard';
@@ -91,10 +88,6 @@ type CallsParams = {
 
 type AnswerParams = {
   readonly answer: VoiceTurnAnswer;
-};
-
-type CallParams = {
-  readonly call: VoiceToolCall;
 };
 
 type DosParams = {
@@ -296,45 +289,20 @@ export const runVoiceLoop =
           });
           continue;
         }
-        const run = runLookTool({
-          tool: call.tool,
-          args: call.args,
+        const look = lookOnce({
+          call,
           state,
+          tools,
           handles,
           workspaceId: phraseWorkspaceId,
           now,
         });
-        const isUntrusted = tools.find((tool) => tool.name === call.tool)?.isUntrusted === true;
-        const argsLine = JSON.stringify(call.args);
-        if (run.isOk) {
-          const isOutside = isUntrusted || hasOutsideTitle({ tool: call.tool, data: run.data });
-          isTainted = isTainted || isOutside;
-          lastLookAt = now;
-          results.push({ tool: call.tool, argsLine, text: JSON.stringify(run.data), isUntrusted });
-          const concluded = lookConclusionOf({ tool: call.tool, data: run.data });
-          add({ items: [readItemOf({ tool: call.tool, concluded, isUntrusted: isOutside })] });
-        }
-        if (!run.isOk) {
-          results.push({
-            tool: call.tool,
-            argsLine,
-            text: `Could not read: ${run.reason}`,
-            isUntrusted: false,
-          });
-          add({
-            items: [readItemOf({ tool: call.tool, concluded: run.reason, isUntrusted: false })],
-          });
-        }
+        isTainted = isTainted || look.isOutside;
+        lastLookAt = look.isRead ? now : lastLookAt;
+        results.push(look.result);
+        add({ items: [look.item] });
       }
     };
-
-    const inputOf = ({ call }: CallParams): PlanInputStep => ({
-      commandId: call.tool,
-      args: call.args,
-      ...(call.onlyIf === undefined
-        ? {}
-        : { onlyIf: { index: call.onlyIf.step - 1, outcome: call.onlyIf.outcome } }),
-    });
 
     const settled = async ({ settledPlanId }: SettledParams): Promise<void> => {
       if (phase !== 'acting' || !claim.isCurrent() || settledPlanId !== planId) {
@@ -384,7 +352,7 @@ export const runVoiceLoop =
     const startSteps = async ({ dos }: DosParams): Promise<StepsResult> => {
       const inputs = settleGuessedSteps({
         text: said,
-        steps: dos.map((call) => inputOf({ call })),
+        steps: dos.map((call) => planInputOf({ call })),
         commands: ports.commands,
         state: get(),
         shouldDedupe: false,
@@ -422,6 +390,7 @@ export const runVoiceLoop =
           isCurrent: planClaim.isCurrent,
           isTainted: () => isTainted,
           isMemoryTainted: () => isMemoryTainted,
+          said,
           focus,
           workspaceId: phraseWorkspaceId,
           handles,

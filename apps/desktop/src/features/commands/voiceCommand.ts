@@ -19,6 +19,10 @@ export type CommandReadParams<A> = {
   readonly state: AppStore;
 };
 
+type CommandSaidParams<A> = CommandReadParams<A> & {
+  readonly said: string;
+};
+
 export type CommandRunParams<A> = {
   readonly args: A;
   readonly env: ActionEnv;
@@ -48,6 +52,7 @@ export type VoiceCommand<A> = {
   readonly movesTo?: (params: CommandReadParams<A>) => CommandId | null;
   readonly isLeaving?: (params: CommandReadParams<A>) => boolean;
   readonly confirmNow?: (params: CommandReadParams<A>) => ConfirmPrompt | null;
+  readonly isSaid?: (params: CommandSaidParams<A>) => boolean;
   readonly seen?: (params: CommandReadParams<A>) => ResolvedArgs;
   readonly prepare?: (params: PrepareParams) => Promise<void>;
   readonly describe: (params: CommandReadParams<A>) => string;

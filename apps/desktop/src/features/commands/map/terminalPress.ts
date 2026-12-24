@@ -1,4 +1,6 @@
 import type { TerminalTabId } from '../../../shared/types/terminal';
+import { areKeysSaid } from '../../terminal/areKeysSaid';
+import { frontTerminalOf } from '../../terminal/frontTerminalOf';
 import { settleTerminalOutput } from '../../terminal/settleTerminalOutput';
 import { invokeTerminalWrite } from '../../terminal/terminal';
 import { stringToBase64 } from '../../terminal/terminalDriver';
@@ -69,6 +71,9 @@ export const TERMINAL_PRESS: AnyVoiceCommand = commandFromStoreWrite<Args>({
             verb: 'Press',
           };
     },
+    isSaid: ({ args, state, said }) =>
+      areKeysSaid({ keys: args.keys, said }) &&
+      frontTerminalOf({ state, workspaceId: state.currentWorkspaceId })?.tab.id === args.tab,
     seen: ({ args, state }): ResolvedArgs => {
       const target = terminalInputTargetOf({ state, tabId: args.tab });
       return target.isReady

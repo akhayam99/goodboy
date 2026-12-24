@@ -14,6 +14,7 @@ export type PlanRun = {
   readonly workspaceId: WorkspaceId | null;
   readonly isTainted?: () => boolean;
   readonly isMemoryTainted?: () => boolean;
+  readonly said?: string;
   readonly handles?: HandleTable<ResolvedValue>;
   readonly onSettled?: (params: SettledParams) => Promise<void>;
 };

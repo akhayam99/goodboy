@@ -196,7 +196,9 @@ or a passphrase. No command types into a `secret` tab.
 
 - `terminal.press` takes keys from a closed set (`terminalKeysOf`), at most
   six. It runs at once on a `waiting` tab. Ctrl C, a tab that is not `waiting`
-  and a phrase that read text from outside ask first.
+  and a phrase that read text from outside ask first. A key the person said
+  goes at once to the tab in front after such a read too: `isSaid` compares the
+  raw sentence, never the corrected one (`areKeysSaid`).
 - `terminal.answer` types one short line and Enter. It is `confirm` whatever
   the phrase says, and refuses a shell at its prompt.
 - Both keep the tab, the state and the question in `seen`, read the fact again

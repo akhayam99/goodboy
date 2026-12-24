@@ -192,6 +192,8 @@ const gateStep = ({
   }
   const risk = riskOf({ command });
   const isLeaving = command.isLeaving?.({ args, state }) === true;
+  const isSaid =
+    run.said !== undefined && command.isSaid?.({ args, state, said: run.said }) === true;
   const isForcedNow = run.isTainted?.() === true && (risk !== 'read' || isLeaving);
   const isForcedByMemory =
     run.isMemoryTainted?.() === true && ((risk !== 'read' && command.undo === 'none') || isLeaving);
@@ -200,7 +202,7 @@ const gateStep = ({
       ? { text, verb: confirmVerbOf({ command }) }
       : (command.confirmNow?.({ args, state }) ?? null);
   const forced: PendingConfirm | null =
-    asked === null && (isForcedNow || isForcedByMemory)
+    asked === null && !isSaid && (isForcedNow || isForcedByMemory)
       ? { kind: 'confirm', text, verb: confirmVerbOf({ command }), reason: 'outsideText' }
       : null;
   const prompt = asked ?? forced;

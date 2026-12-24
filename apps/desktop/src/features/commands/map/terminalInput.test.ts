@@ -184,6 +184,27 @@ describe('terminal.press', () => {
     expect(written).toHaveLength(1);
   });
 
+  it.each([
+    ['premi Y', 'it'],
+    ['press y', 'en'],
+  ])(
+    'presses at once after reading the terminal when the person said the key: %s',
+    async (text, language) => {
+      model.say({ text: JSON.stringify({ calls: [{ tool: 'look.terminal', args: {} }] }) });
+      model.say({
+        text: JSON.stringify({
+          calls: [{ tool: 'terminal.press', args: { keys: 'y' } }],
+          final: true,
+        }),
+      });
+
+      await store.getState().submitUtterance({ text, language, source: 'typed', ports: ports() });
+
+      expect(stepNow()?.status).toBe('done');
+      expect(written).toEqual([`${FIRST.id}:y`]);
+    },
+  );
+
   it('asks once with the tab, the question and the key when the model chose it after reading the terminal', async () => {
     model.say({ text: JSON.stringify({ calls: [{ tool: 'look.terminal', args: {} }] }) });
     model.say({
@@ -204,6 +225,7 @@ describe('terminal.press', () => {
       kind: 'confirm',
       text: 'Press Y in the terminal tab tab-first, which asks "Proceed? [Y/n]"',
       verb: 'Press',
+      reason: 'outsideText',
     });
     expect(written).toEqual([]);
 
