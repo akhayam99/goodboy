@@ -8,6 +8,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../../storyHarness';
+import { READ_ONLY_FACTS } from '../../../../__tests__/helpers/lendFixtures';
 import type { BrowserTab } from '../../browser/types';
 import type { BrowserLend, TabLend } from '../../browser-lend/types';
 import { buildLendGuard } from './lendGuard';
@@ -33,6 +34,7 @@ const lend: TabLend = {
   origin: ORIGIN,
   lentAt: 1,
   lastRead: null,
+  ...READ_ONLY_FACTS,
 };
 
 const known: BrowserLend = {
@@ -43,6 +45,7 @@ const known: BrowserLend = {
   endReason: null,
   lastRead: null,
   readKinds: [],
+  ...READ_ONLY_FACTS,
 };
 
 const hostileRow: BrowserTab = {
