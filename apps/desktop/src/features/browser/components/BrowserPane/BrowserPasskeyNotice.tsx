@@ -7,8 +7,9 @@ type Props = {
   readonly model: BrowserPaneModel;
 };
 
-const BLOCKED_TITLE = 'This sign-in needs your own browser. Open this page there.';
-const MISSING_TITLE = "This passkey isn't in Goodboy. Sign in another way once, then add one.";
+const BLOCKED_TITLE =
+  "Goodboy can't answer this passkey request. Sign in another way on this page.";
+const MISSING_TITLE = "This passkey isn't in Goodboy yet. Sign in another way, then add one here.";
 const REPEATED_TITLE = 'This site keeps asking for a passkey.';
 
 export const BrowserPasskeyNotice = ({ model }: Props) => {
@@ -69,7 +70,25 @@ export const BrowserPasskeyNotice = ({ model }: Props) => {
       </div>
     );
   }
-  if (ask === null && !model.isPasskeyBlocked) {
+  if (ask !== null) {
+    return (
+      <div className="px-2">
+        <Notice
+          tone="info"
+          placement="banner"
+          role="status"
+          icon={KeyRound}
+          title={MISSING_TITLE}
+          actions={
+            <Button variant="secondary" size="sm" onClick={model.dismissPasskey}>
+              Skip passkey
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
+  if (!model.isPasskeyBlocked) {
     return null;
   }
   return (
@@ -79,16 +98,11 @@ export const BrowserPasskeyNotice = ({ model }: Props) => {
         placement="banner"
         role="status"
         icon={KeyRound}
-        title={ask === null ? BLOCKED_TITLE : MISSING_TITLE}
+        title={BLOCKED_TITLE}
         actions={
-          <>
-            <Button variant="ghost" size="sm" onClick={model.dismissPasskey}>
-              Dismiss
-            </Button>
-            <Button variant="secondary" size="sm" onClick={model.openOutside}>
-              Open in your browser
-            </Button>
-          </>
+          <Button variant="ghost" size="sm" onClick={model.dismissPasskey}>
+            Dismiss
+          </Button>
         }
       />
     </div>

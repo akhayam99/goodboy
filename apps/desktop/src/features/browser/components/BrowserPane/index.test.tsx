@@ -279,13 +279,6 @@ const passkeyNotice = () =>
 
 const hasPasskeyNotice = () => passkeyNotices().length > 0;
 
-const openedUrls = () =>
-  storySpies.tauriInvoke.mock.calls
-    .filter(([name]) => name === 'open_url')
-    .map(([, payload]) =>
-      typeof payload === 'object' && payload !== null ? Reflect.get(payload, 'url') : null,
-    );
-
 const storedUrl = () => store.getState().browserSessionTabs[SESSION_ID]?.[0]?.url;
 
 const argsOf = ({ payload }: PayloadParams): Readonly<Record<string, unknown>> => {
@@ -1083,21 +1076,6 @@ describe('the browser pane', () => {
     expect(document.activeElement).toBe(
       screen.getByRole('combobox', { name: 'Address or search' }),
     );
-  });
-
-  it('says a passkey is blocked on the shown tab and opens its address in your browser', async () => {
-    await openFirstPage();
-    expect(hasPasskeyNotice()).toBe(false);
-
-    pageAsksForPasskey();
-    const notice = await passkeyNotice();
-    expect(notice.textContent).toContain(
-      'This sign-in needs your own browser. Open this page there.',
-    );
-    fireEvent.click(within(notice).getByRole('button', { name: 'Open in your browser' }));
-
-    await waitFor(() => expect(openedUrls()).toEqual(['http://localhost:5173/checkout']));
-    expect(callsOf({ command: 'browser_tab_passkey_dismiss' })).toEqual([]);
   });
 
   it('dismisses the passkey notice on the host for its own tab', async () => {

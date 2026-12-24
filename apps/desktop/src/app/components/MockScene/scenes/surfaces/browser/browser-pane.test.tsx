@@ -493,7 +493,7 @@ describe('the browser pane scenes', () => {
     const pill = await within(pane).findByRole('button', { name: /^Edit address/ }, WAIT);
     expect(pill.textContent).toContain('id.cascadia.dev');
     const title = await within(pane).findByText(
-      'This sign-in needs your own browser. Open this page there.',
+      "Goodboy can't answer this passkey request. Sign in another way on this page.",
       {},
       WAIT,
     );
@@ -501,13 +501,15 @@ describe('the browser pane scenes', () => {
     if (notice === null) {
       throw new Error('The passkey notice has no status region.');
     }
-    within(notice).getByRole('button', { name: 'Open in your browser' });
+    expect(within(notice).queryByRole('button', { name: 'Open in your browser' })).toBeNull();
     fireEvent.click(within(notice).getByRole('button', { name: 'Dismiss' }));
 
     await waitFor(
       () =>
         expect(
-          screen.queryByText('This sign-in needs your own browser. Open this page there.'),
+          screen.queryByText(
+            "Goodboy can't answer this passkey request. Sign in another way on this page.",
+          ),
         ).toBeNull(),
       WAIT,
     );

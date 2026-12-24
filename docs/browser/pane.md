@@ -58,9 +58,9 @@ address. The tabs and New tab sit in the head ([Tabs](#tabs)).
 
 Under the row, a banner (`BrowserSignInNotice`) says
 "This browser keeps its own sign-ins for <workspace>" with Open in your browser
-and Dismiss. It appears when the shown tab's console holds a sign-in error
-(`isSignInEntry`: a fetch, XHR or document answered 401 or 403, an answer
-that names `UNAUTHENTICATED`, or an error line that says the user is not
+(absent on a sign-in step) and Dismiss. It appears when the shown tab's console
+holds a sign-in error (`isSignInEntry`: a fetch, XHR or document answered 401
+or 403, an answer that names `UNAUTHENTICATED`, or an error line that says the user is not
 signed in). Dismiss keeps the pair of workspace and site in
 `goodboy:browser-sign-in-notice:v1`, so it never returns for that pair.
 
@@ -206,7 +206,8 @@ at six rows with the lend row, and each asks inside the submenu (`browserClearRo
 confirms say open tabs close and reopen
 ([lifecycle.md](lifecycle.md#clearing-browser-data)).
 This tab (`browserTabRowsOf`) holds Copy address, Duplicate
-(`model.duplicate`, the shown address in a new tab), Open in your browser and
+(`model.duplicate`, the shown address in a new tab), Open in your browser (off
+on a sign-in step, [lifecycle.md](lifecycle.md#profiles)) and
 Close tab (off for a pin). Develop (`browserDevelopRowsOf`) holds the width
 presets, on macOS Inspect in Safari, and Show site data where the workspace
 has its own store; its hint names the current preset.
