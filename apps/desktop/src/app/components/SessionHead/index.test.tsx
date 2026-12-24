@@ -342,7 +342,7 @@ describe('the session head', () => {
   it('names the parent when no page of the session came before, and lands on it', async () => {
     goCold({ to: ARTIFACT_PLACE });
     renderWorkspace();
-    await waitFor(() => expect(backButton().textContent).toBe('Artifacts'));
+    await waitFor(() => expect(backButton().textContent).toBe('Back to Artifacts'));
 
     fireEvent.click(backButton());
 
@@ -358,7 +358,7 @@ describe('the session head', () => {
     go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'context' }) });
     go({ to: ARTIFACT_PLACE });
     renderWorkspace();
-    await waitFor(() => expect(backButton().textContent).toBe('Context'));
+    await waitFor(() => expect(backButton().textContent).toBe('Back to Context'));
 
     fireEvent.click(backButton());
 
@@ -403,14 +403,14 @@ describe('the session head', () => {
       }),
     );
     renderWorkspace();
-    await waitFor(() => expect(backButton().textContent).toBe('Artifacts'));
-    const buttons = headOf().querySelectorAll('button');
+    await waitFor(() => expect(backButton().textContent).toBe('Back to Artifacts'));
+    const buttons = headOf().querySelectorAll('[data-slot="page-head-end"] button');
     expect(buttons[buttons.length - 1]?.getAttribute('aria-label')).toBe('Close session');
 
     act(() => useAppStore.setState({ currentSessionId: other.id }));
 
     expect(headOf().getAttribute('data-head-nav')).toBe('page');
-    expect(backButton().textContent).toBe('Artifacts');
+    expect(backButton().textContent).toBe('Back to Artifacts');
     within(headOf()).getByRole('button', { name: 'Close session' });
   });
 

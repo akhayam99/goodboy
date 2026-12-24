@@ -234,7 +234,7 @@ describe('every place has a way up', () => {
       throw new Error('no back button');
     }
     expect(back.matches(HEAD_BACK)).toBe(true);
-    expect(back.textContent).toBe(PARENT_WORDS[name] ?? 'Overview');
+    expect(back.textContent).toBe(`Back to ${PARENT_WORDS[name] ?? 'Overview'}`);
     const target = backOf({ state: useAppStore.getState(), sessionId: FLOW_SESSION_ID });
     fireEvent.click(back);
     expect(captureLocation({ state: useAppStore.getState() }).place).toEqual(target?.place);

@@ -258,8 +258,8 @@ the end of the content through `FormActions`.
 
 **A page below a tab.** Its head is `PageHead`
 (`packages/ui/src/components/PageHead.tsx`), in a session and in a studio alike:
-one `BackButton`, then the title on one line, cut with the full text on hover, then
-one quiet line of plain text, and the actions at the right end. Nothing else sits left of the title.
+one `BackButton` on a row of its own, then the title on one line under it, cut with the full text on hover, then
+one quiet line of plain text, and the actions at the right end. Nothing sits left of the title.
 A page inside a studio passes `back` to `PaneShell`, which draws the head and keeps
 it pinned; a session page gets it from `SessionPageHead`
 ([session-rail.md](../../../docs/navigation/session-rail.md#the-back-button)).

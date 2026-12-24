@@ -74,7 +74,7 @@ the one title. `STUDIO_META[kind].close` places the exit:
 A page opened from a studio's own page (a workflow, Saved steps, a provider or a
 session in Spend, a provider or a tool in Connections, a full Tasks record, a
 meeting, the meetings list, Your list, archived chats) wears the head of a session
-page: one back button, then its title on one line.
+page: one back button, then its title on one line under it.
 
 - The page asks `useStudioBack({ word, onBack })` and hands the result to
   `PaneShell` as `back`. The word is the parent's name: `Workflows`, `Spend`,

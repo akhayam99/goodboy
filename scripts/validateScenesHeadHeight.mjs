@@ -1,17 +1,22 @@
 export const HEAD_HEIGHT_SCENES = [
-  { scene: 'run-page-plan', height: 60 },
-  { scene: 'run-page-plan-light', height: 60 },
-  { scene: 'run-head-lead-1200', height: 60, hasFacts: true, dropped: [] },
-  { scene: 'run-head-lead-800', height: 60, hasFacts: true, dropped: ['place'] },
-  { scene: 'run-head-lead-420', height: 60, hasFacts: true, dropped: ['place', 'clock'] },
-  { scene: 'run-head-agent-1200', height: 60, hasFacts: true, dropped: [] },
-  { scene: 'run-head-agent-800', height: 60, hasFacts: true, dropped: ['place'] },
-  { scene: 'run-head-agent-420', height: 60, hasFacts: true, dropped: ['place', 'clock', 'provider'] },
-  { scene: 'run-head-long-1200', height: 60, hasFacts: true, dropped: [] },
-  { scene: 'run-head-long-800', height: 60, hasFacts: true, dropped: ['place'] },
-  { scene: 'run-head-long-420', height: 60, hasFacts: true, dropped: ['place', 'clock'] },
-  { scene: 'session-head-branch', height: 104 },
-  { scene: 'session-head-branch-light', height: 104 },
+  { scene: 'run-page-plan', height: 88 },
+  { scene: 'run-page-plan-light', height: 88 },
+  { scene: 'run-head-lead-1200', height: 88, hasFacts: true, dropped: [] },
+  { scene: 'run-head-lead-800', height: 88, hasFacts: true, dropped: ['place'] },
+  { scene: 'run-head-lead-420', height: 88, hasFacts: true, dropped: ['place', 'clock'] },
+  { scene: 'run-head-agent-1200', height: 88, hasFacts: true, dropped: [] },
+  { scene: 'run-head-agent-800', height: 88, hasFacts: true, dropped: ['place'] },
+  {
+    scene: 'run-head-agent-420',
+    height: 88,
+    hasFacts: true,
+    dropped: ['place', 'clock', 'provider'],
+  },
+  { scene: 'run-head-long-1200', height: 88, hasFacts: true, dropped: [] },
+  { scene: 'run-head-long-800', height: 88, hasFacts: true, dropped: ['place'] },
+  { scene: 'run-head-long-420', height: 88, hasFacts: true, dropped: ['place', 'clock'] },
+  { scene: 'session-head-branch', height: 128 },
+  { scene: 'session-head-branch-light', height: 128 },
   { scene: 'session-head-overview', height: 88 },
   { scene: 'session-head-overview-light', height: 88 },
 ];
@@ -50,7 +55,11 @@ export const headHeightProbe = () => {
     const box = band.querySelector(selector)?.getBoundingClientRect();
     return box !== undefined && box.width > 0 && box.height > 0;
   };
-  const facts = { place: 'data-head-place', clock: 'data-head-clock', provider: 'data-head-provider' };
+  const facts = {
+    place: 'data-head-place',
+    clock: 'data-head-clock',
+    provider: 'data-head-provider',
+  };
   return {
     droppedFacts: Object.entries(facts).flatMap(([fact, attribute]) =>
       band.querySelector(`[${attribute}]`) === null || isShown(`[${attribute}]`) ? [] : [fact],

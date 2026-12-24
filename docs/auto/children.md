@@ -129,7 +129,7 @@ Every door (a tree row, a delegation line, the Overview, a notification, Search
 or run) lands on one page with one box (`useAutoChildChat`, `AgentDetailPane`);
 a saved window that held a removed panel opens it too (`withoutRemovedPages`).
 The head is the one page head of every session page (`SessionPageHead`): the
-back button, which names the Lead or the agent that started it on a cold open, then the
+back button, which names the Lead or the agent that started it on a cold open, on its own row, then the
 title on one line and the `⋯` menu. One quiet line of text sits under it
 (`AgentPageHead`, `SessionHeadMeta`): the state dot and word (`AgentHeadState`), the
 clock while a turn runs, the model on its provider and the branch, or the session when

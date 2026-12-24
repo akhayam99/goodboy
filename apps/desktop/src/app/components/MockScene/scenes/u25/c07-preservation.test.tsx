@@ -152,6 +152,6 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(await screen.findByRole('region', { name: 'The task' }, WAIT)).toBeDefined();
     expect(screen.queryByText('Open the Lead')).toBeNull();
     const row = document.querySelector<HTMLElement>('[data-session-head]');
-    expect(row?.querySelector('[data-slot="back"]')?.textContent).toBe('Lead');
+    expect(row?.querySelector('[data-slot="back"]')?.textContent).toBe('Back to Lead');
   });
 });

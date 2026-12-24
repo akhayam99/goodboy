@@ -1082,19 +1082,19 @@ describe('headHeightFailures', () => {
     assert.deepEqual(
       HEAD_HEIGHT_SCENES.map(({ scene, height }) => `${scene} ${height}`),
       [
-        'run-page-plan 60',
-        'run-page-plan-light 60',
-        'run-head-lead-1200 60',
-        'run-head-lead-800 60',
-        'run-head-lead-420 60',
-        'run-head-agent-1200 60',
-        'run-head-agent-800 60',
-        'run-head-agent-420 60',
-        'run-head-long-1200 60',
-        'run-head-long-800 60',
-        'run-head-long-420 60',
-        'session-head-branch 104',
-        'session-head-branch-light 104',
+        'run-page-plan 88',
+        'run-page-plan-light 88',
+        'run-head-lead-1200 88',
+        'run-head-lead-800 88',
+        'run-head-lead-420 88',
+        'run-head-agent-1200 88',
+        'run-head-agent-800 88',
+        'run-head-agent-420 88',
+        'run-head-long-1200 88',
+        'run-head-long-800 88',
+        'run-head-long-420 88',
+        'session-head-branch 128',
+        'session-head-branch-light 128',
         'session-head-overview 88',
         'session-head-overview-light 88',
       ],
@@ -1143,9 +1143,7 @@ describe('headHeightFailures', () => {
       paneOverflow: 24,
     };
     assert.deepEqual(
-      checksOf(
-        headHeightFailures({ scene: 'fixture', height: 60, dropped: ['place'], measured }),
-      ),
+      checksOf(headHeightFailures({ scene: 'fixture', height: 60, dropped: ['place'], measured })),
       [
         'the head drops the place first, then the clock, then the provider',
         'the pane stays inside the window',

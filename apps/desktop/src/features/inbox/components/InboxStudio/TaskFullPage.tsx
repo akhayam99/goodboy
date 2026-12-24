@@ -15,7 +15,7 @@ export const TaskFullPage = ({ onBack, children }: Props) => {
     <div className="flex h-full min-h-0 flex-col">
       <PageColumn className={cn('shrink-0', PANE_RHYTHM.head.inset)}>
         <PageHead back={back}>
-          <div ref={setSlot} className="flex min-w-0 flex-1 flex-col" />
+          <div ref={setSlot} className="flex min-w-0 flex-col" />
         </PageHead>
       </PageColumn>
       <PageColumn className="flex min-h-0 flex-1 flex-col px-0 @max-[720px]:px-0">

@@ -48,7 +48,7 @@ describe('ProviderPanel head', () => {
 
     const back = document.querySelectorAll('[data-slot="back"]');
     expect(back).toHaveLength(1);
-    expect(back[0]?.textContent).toBe('Spend');
+    expect(back[0]?.textContent).toBe('Back to Spend');
     back.forEach((button) => fireEvent.click(button));
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);

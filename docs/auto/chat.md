@@ -39,8 +39,8 @@ a message reopens it to **Deciding**.
 
 ## The page
 
-The head is the one page head every session page shares (`SessionPageHead`), two
-rows and never more. Row one is the back button, the run title and, at the right,
+The head is the one page head every session page shares (`SessionPageHead`): the
+back button on its own row, then two rows and never more. Row one is the run title and, at the right,
 **Chat** and **Agents** and a `⋯` menu (`LeadHeadTail`): no Stop and no cost, which
 live in the message box. Row two is one quiet line of plain text (`AgentPageHead`,
 `SessionHeadMeta`): the state dot and word, the clock while it runs

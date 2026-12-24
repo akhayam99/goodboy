@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { PAGE_MEASURE, PageColumn, PageHead, PANE_RHYTHM, cn } from '@goodboy/ui';
+import { PAGE_MEASURE, PageColumn, PageHead } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { SessionHeadSlotsContext } from '../../../../features/session/sessionHeadSlotsContext';
 import { selectIsInSplit } from '../../../../shared/navigation/selectIsInSplit';
@@ -26,18 +26,14 @@ export const SessionPageHead = ({ session, isConversation }: Props) => {
           back={{ word, onBack: () => backInSession({ sessionId }) }}
           end={
             isInSplit ? (
-              <div className={cn('flex shrink-0 items-center gap-1', PANE_RHYTHM.headerRow)}>
+              <>
                 <SessionRestoreButton sessionId={sessionId} />
                 <SessionCloseButton sessionId={sessionId} />
-              </div>
+              </>
             ) : null
           }
         >
-          <div
-            ref={slots?.setPage}
-            data-session-head-page=""
-            className="flex min-w-0 flex-1 flex-col"
-          />
+          <div ref={slots?.setPage} data-session-head-page="" className="flex min-w-0 flex-col" />
         </PageHead>
       </div>
     </PageColumn>

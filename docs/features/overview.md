@@ -10,7 +10,7 @@ Read a session as one page, with its goal, what needs you, what runs and where e
 
 The tabs of a session share one head. The title row holds the session name, with its linked issue key in gray before it, then **New** and **⋯**, which holds Ask, pin, refresh, archive and delete. A click on the name opens the Overview from another tab. F2 renames it in place. Enter saves and Escape cancels.
 
-A Lead, agent, branch, pull request, diff, review or artifact page has its own head. It starts with one back button, then the title, state, actions, details and tabs of the page. The button names the page it opens: the one you came from in this session, or the page above it. **Esc** and **⌘↑** do the same.
+A Lead, agent, branch, pull request, diff, review or artifact page has its own head. It starts with one back button above the title, then the title, state, actions, details and tabs of the page. The button names the page it opens: the one you came from in this session, or the page above it. **Esc** and **⌘↑** do the same.
 
 **Close** at the right end of the title row on a tab, or ⌘W on a tab, leaves the session for Home. It stops nothing and archives nothing, so the session stays on the Board and an agent keeps running. Back opens the session again where you left it. Escape doesn't close it.
 

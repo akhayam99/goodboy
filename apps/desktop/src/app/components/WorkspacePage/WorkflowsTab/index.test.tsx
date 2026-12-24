@@ -163,7 +163,7 @@ describe('the Workflows tab', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Open Fix a bug' }, WAIT));
 
-    expect(backButton().textContent).toBe('Workflows');
+    expect(backButton().textContent).toBe('Back to Workflows');
     expect(document.querySelectorAll('[data-slot="back"]')).toHaveLength(1);
     expect(screen.getByRole('textbox', { name: 'Workflow name' })).toHaveProperty(
       'value',
@@ -190,7 +190,7 @@ describe('the Workflows tab', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Open saved steps' }, WAIT));
 
-    expect(backButton().textContent).toBe('Workflows');
+    expect(backButton().textContent).toBe('Back to Workflows');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Saved steps');
 
     goUp({});
