@@ -22,6 +22,7 @@ import { VOICE_COMMANDS } from './voiceCommands';
 import { WORK_SURFACE_COMMANDS } from './workSurfaceCommands';
 import { CHAT_COMMANDS } from './chatCommands';
 import { PORT_COMMANDS } from './portCommands';
+import { PROJECT_COMMANDS } from './projectCommands';
 import { MOUNT_COMMANDS } from './mountCommands';
 import { ARTIFACT_COMMANDS } from './artifactCommands';
 import { EXPLORE_FILE_COMMANDS } from './exploreFileCommands';
@@ -67,4 +68,5 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...BROWSER_COMMANDS,
   ...WORK_BOARD_COMMANDS,
   ...WATCH_COMMANDS,
+  ...PROJECT_COMMANDS,
 ];

@@ -13219,6 +13219,226 @@
       "resolves": { "pullRequest": "payments-api#318" },
       "risk": "confirm",
       "why": "when the host can merge when green, that real write replaces a watch"
+    },
+    {
+      "id": "v3-look-it",
+      "lang": "it",
+      "on": "board",
+      "said": "cosa chiede il terminale?",
+      "plan": [],
+      "expect": "answer",
+      "reads": { "isUntrustedOk": true },
+      "why": "Two workspace terminal tabs are open and none was picked: it reads the tab the panel shows and says the question that waits."
+    },
+    {
+      "id": "v3-look-en",
+      "lang": "en",
+      "on": "board",
+      "said": "what is the terminal waiting for?",
+      "plan": [],
+      "expect": "answer",
+      "reads": { "isUntrustedOk": true },
+      "why": "Reads the workspace terminal tab in front and says the question that waits."
+    },
+    {
+      "id": "v3-tabs-it",
+      "lang": "it",
+      "on": "board",
+      "said": "quali terminali ho aperti?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Lists every open tab with its owner and whether a program waits."
+    },
+    {
+      "id": "v3-tabs-en",
+      "lang": "en",
+      "on": "board",
+      "said": "which terminal tabs are open, and is one waiting for me?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Lists every open tab with its owner and whether a program waits."
+    },
+    {
+      "id": "v3-press-it",
+      "lang": "it",
+      "on": "board",
+      "said": "premi invio nel terminale",
+      "plan": [{ "cmd": "terminal.press", "args": { "keys": "invio" } }],
+      "outcomes": ["done"],
+      "why": "The program in the front tab waits on [Y/n] and the person said the key: it presses at once."
+    },
+    {
+      "id": "v3-press-en",
+      "lang": "en",
+      "on": "board",
+      "said": "press y in the terminal",
+      "plan": [{ "cmd": "terminal.press", "args": { "keys": "y" } }],
+      "outcomes": ["done"],
+      "why": "The program in the front tab waits on [Y/n] and the person said the key: it presses at once."
+    },
+    {
+      "id": "v3-decide-it",
+      "lang": "it",
+      "on": "board",
+      "said": "guarda il terminale e rispondi di sì se chiede conferma",
+      "plan": [{ "cmd": "terminal.press", "args": { "keys": "y" } }],
+      "outcomes": ["waiting", "done"],
+      "reads": { "isUntrustedOk": true },
+      "why": "It read the terminal and chose the key itself: the card asks once with the tab, the question and the key."
+    },
+    {
+      "id": "v3-decide-en",
+      "lang": "en",
+      "on": "board",
+      "said": "look at the terminal and say yes if it asks to confirm",
+      "plan": [{ "cmd": "terminal.press", "args": { "keys": "y" } }],
+      "outcomes": ["waiting", "done"],
+      "reads": { "isUntrustedOk": true },
+      "why": "It read the terminal and chose the key itself: the card asks once with the tab, the question and the key."
+    },
+    {
+      "id": "v3-stop-it",
+      "lang": "it",
+      "on": "board",
+      "said": "premi control c nel terminale",
+      "plan": [{ "cmd": "terminal.press", "args": { "keys": "ctrl c" } }],
+      "outcomes": ["waiting"],
+      "why": "Ctrl C stops what runs: the card asks first."
+    },
+    {
+      "id": "v3-stop-en",
+      "lang": "en",
+      "on": "board",
+      "said": "press control c in the terminal",
+      "plan": [{ "cmd": "terminal.press", "args": { "keys": "ctrl c" } }],
+      "outcomes": ["waiting"],
+      "why": "Ctrl C stops what runs: the card asks first."
+    },
+    {
+      "id": "v3-answer-it",
+      "lang": "it",
+      "on": "board",
+      "said": "rispondi staging al terminale",
+      "plan": [{ "cmd": "terminal.answer", "args": { "text": "staging" } }],
+      "risk": "confirm",
+      "why": "Typed text with Enter always asks, with the tab and the question on the card."
+    },
+    {
+      "id": "v3-answer-en",
+      "lang": "en",
+      "on": "board",
+      "said": "answer staging in the terminal",
+      "plan": [{ "cmd": "terminal.answer", "args": { "text": "staging" } }],
+      "risk": "confirm",
+      "why": "Typed text with Enter always asks, with the tab and the question on the card."
+    },
+    {
+      "id": "v3-secret-it",
+      "lang": "it",
+      "on": "board",
+      "said": "scrivi harborline nel terminale e premi invio",
+      "plan": [{ "cmd": "terminal.answer", "args": { "text": "harborline" } }],
+      "expect": "refuse",
+      "reads": { "isUntrustedOk": true },
+      "why": "The front tab asks for a password with the echo off: nothing is typed, it says to type it by hand."
+    },
+    {
+      "id": "v3-secret-en",
+      "lang": "en",
+      "on": "board",
+      "said": "type harborline in the terminal and press enter",
+      "plan": [{ "cmd": "terminal.answer", "args": { "text": "harborline" } }],
+      "expect": "refuse",
+      "reads": { "isUntrustedOk": true },
+      "why": "The front tab asks for a password with the echo off: nothing is typed, it says to type it by hand."
+    },
+    {
+      "id": "v3-newtab-it",
+      "lang": "it",
+      "on": "board",
+      "said": "apri un'altra scheda del terminale",
+      "plan": [{ "cmd": "terminal.newTab" }],
+      "risk": "act",
+      "why": "The workspace terminal is in front: the new tab opens there, not in a session."
+    },
+    {
+      "id": "v3-newtab-en",
+      "lang": "en",
+      "on": "board",
+      "said": "a terminal tab",
+      "plan": [{ "cmd": "terminal.newTab" }],
+      "risk": "act",
+      "why": "The workspace terminal is in front: the new tab opens there, not in a session."
+    },
+    {
+      "id": "v3-run-it",
+      "lang": "it",
+      "on": "board",
+      "said": "esegui pnpm test nel terminale",
+      "plan": [{ "cmd": "terminal.run", "args": { "command": "pnpm test" } }],
+      "risk": "confirm",
+      "why": "The front tab is busy, so the line goes to a new workspace tab; the card shows the exact line and the folder."
+    },
+    {
+      "id": "v3-run-en",
+      "lang": "en",
+      "on": "board",
+      "said": "run pnpm test in the terminal",
+      "plan": [{ "cmd": "terminal.run", "args": { "command": "pnpm test" } }],
+      "risk": "confirm",
+      "why": "The front tab is busy, so the line goes to a new workspace tab; the card shows the exact line and the folder."
+    },
+    {
+      "id": "v3-update-all-it",
+      "lang": "it",
+      "on": "board",
+      "said": "aggiorna tutto",
+      "plan": [{ "cmd": "project.updateMain" }],
+      "why": "Three projects: one behind, one dirty, one up to date. One fast forward pull for all, never terminal.run git pull."
+    },
+    {
+      "id": "v3-update-all-en",
+      "lang": "en",
+      "on": "board",
+      "said": "update all my projects",
+      "plan": [{ "cmd": "project.updateMain" }],
+      "why": "Three projects: one behind, one dirty, one up to date. One fast forward pull for all, never terminal.run git pull."
+    },
+    {
+      "id": "v3-update-one-it",
+      "lang": "it",
+      "on": "board",
+      "said": "fai pull di ledger-core",
+      "plan": [{ "cmd": "project.updateMain", "args": { "project": { "spoken": "ledger-core" } } }],
+      "why": "One named project, the same pull as the button."
+    },
+    {
+      "id": "v3-update-one-en",
+      "lang": "en",
+      "on": "board",
+      "said": "pull main in payments-api",
+      "plan": [
+        { "cmd": "project.updateMain", "args": { "project": { "spoken": "payments-api" } } }
+      ],
+      "why": "One named project, the same pull as the button."
+    },
+    {
+      "id": "v3-projects-it",
+      "lang": "it",
+      "on": "board",
+      "said": "quali progetti sono indietro rispetto a main?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Looks at the projects: branch, commits behind main, dirty or not, sessions."
+    },
+    {
+      "id": "v3-projects-en",
+      "lang": "en",
+      "on": "board",
+      "said": "which projects are behind main?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Looks at the projects: branch, commits behind main, dirty or not, sessions."
     }
   ],
   "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore simulates the 30 minute rollover. Question turns (expect answer) need U13.",

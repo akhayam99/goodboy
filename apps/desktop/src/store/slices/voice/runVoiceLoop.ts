@@ -24,6 +24,7 @@ import { handleTableOf } from '../../../features/voice/tools/handleTableOf';
 import { lookToolsOf } from '../../../features/voice/tools/look/lookToolsOf';
 import { hasOutsideTitle } from '../../../features/voice/tools/hasOutsideTitle';
 import { runLookTool } from '../../../features/voice/tools/runLookTool';
+import { warmLooks } from '../../../features/voice/tools/warmLooks';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { addLoopItems } from './addLoopItems';
 import { LOOP_KEY } from './loopKey';
@@ -477,6 +478,10 @@ export const runVoiceLoop =
       calls += total;
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       patchLoop({ set, loopId: heardId, patch: { calls } });
+      await warmLooks({ looks: answer.looks, state: get(), workspaceId: phraseWorkspaceId });
+      if (!claim.isCurrent()) {
+        return 'over';
+      }
       lookRound({ answer });
       patchLoop({ set, loopId: heardId, patch: { isTainted } });
       if (answer.dos.length === 0) {

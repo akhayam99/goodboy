@@ -210,13 +210,21 @@ describe.each([
     expect(panels[1]?.shells).toEqual([TESTS.id]);
   });
 
-  it('splits nothing when no shell is focused', async () => {
+  it('splits the shell the panel shows when none was picked', async () => {
     store.setState({ terminalSelection: null });
 
     await runStep({ step: { commandId: id, args: {} }, isSpoken: true });
 
+    expect(stepNow()?.status).toBe('done');
+    expect(panelsNow()[1]?.shells).toEqual([TESTS.id]);
+  });
+
+  it('splits nothing when no terminal tab is open', async () => {
+    store.setState({ terminalSelection: null, terminalTabs: {} });
+
+    await runStep({ step: { commandId: id, args: {} }, isSpoken: true });
+
     expect(stepNow()?.status).not.toBe('done');
-    expect(panelsNow()).toHaveLength(1);
   });
 
   it('says the shell is alone and splits nothing when its panel holds one shell', async () => {

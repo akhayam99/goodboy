@@ -23,6 +23,7 @@ export type LiveTerminal = {
   readonly pid: number | null;
   readonly foregroundPid: number | null;
   readonly foregroundCommand?: string | null;
+  readonly isSecretInput?: boolean | null;
   readonly lastExitCode?: number | null;
   readonly lastExitCommand?: string | null;
 };

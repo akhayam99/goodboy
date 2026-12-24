@@ -36,6 +36,20 @@ export const TERMINAL_LOOK_PATTERNS: ReadonlyArray<FastEntry> = [
     },
   },
   {
+    commandId: 'terminal.press',
+    phrases: {
+      it: ['premi {keys} nel terminale'],
+      en: ['press {keys} in the terminal'],
+    },
+  },
+  {
+    commandId: 'project.updateMain',
+    phrases: {
+      it: ['aggiorna {project} a main', 'fai pull di {project}'],
+      en: ['update {project} to main', 'pull main in {project}'],
+    },
+  },
+  {
     commandId: 'dock.open',
     phrases: {
       it: ['apri il pannello {tool}'],

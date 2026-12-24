@@ -1,12 +1,14 @@
 import type { AppStore } from '../../../../store/store';
+import { frontTerminalOf } from '../../../terminal/frontTerminalOf';
 import type { IndexEntry } from '../indexEntry';
 
 type Params = {
   readonly state: AppStore;
 };
 
-export const terminalTabEntries = ({ state }: Params): ReadonlyArray<IndexEntry> =>
-  Object.values(state.terminalTabs)
+export const terminalTabEntries = ({ state }: Params): ReadonlyArray<IndexEntry> => {
+  const frontId = frontTerminalOf({ state, workspaceId: state.currentWorkspaceId })?.tab.id ?? null;
+  return Object.values(state.terminalTabs)
     .flat()
     .map((tab): IndexEntry => ({
       value: tab.id,
@@ -17,5 +19,6 @@ export const terminalTabEntries = ({ state }: Params): ReadonlyArray<IndexEntry>
       projectId: tab.projectId ?? null,
       activityAt: tab.createdAt,
       isLive: tab.status !== 'exited',
-      isCurrent: tab.id === state.terminalSelection?.terminalId,
+      isCurrent: tab.id === frontId,
     }));
+};

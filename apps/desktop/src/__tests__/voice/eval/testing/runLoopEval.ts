@@ -6,6 +6,7 @@ import {
   storySqlite,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { voiceWarmPool } from '../../../../store/slices/voice/warm/voiceWarmPool';
 import { gradeLoop } from '../gradeLoop';
 import type { EvalModel } from '../loopEvalTypes';
 import type { LoopRow } from '../loopReportOf';
@@ -37,6 +38,7 @@ export const runLoopEval = async ({
   folds,
 }: Params): Promise<ReadonlyArray<LoopRow>> => {
   await resetStoryStore();
+  voiceWarmPool.close();
   await openStorySqlite();
   const fx = evalFixture();
   await storySqlite().execute(

@@ -101,10 +101,17 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Mark a Lead as finished by hand: the lead has finished. The agent is {"spoken":"the lead"}.',
   'terminal.open':
     'Open the built-in terminal: "open the terminal and run the tests" is this call, then script.run.',
-  'terminal.newTab': 'Open a new tab in the built-in terminal of a session.',
+  'terminal.newTab':
+    'Open a new terminal tab where the user looks: the workspace terminal in front, else a session.',
   'script.run': 'Run a saved project script such as tests or build in the terminal of a session.',
   'terminal.run':
-    'Run a spoken shell command in a new terminal tab; asks first. Saved script names use script.run.',
+    'Run a spoken shell command in the terminal; asks first. Updating projects is project.updateMain.',
+  'terminal.press':
+    'Press y, n, a digit, enter, esc, tab, space, an arrow or ctrl c where a program waits. No password.',
+  'terminal.answer':
+    'Type a short answer and Enter where a program waits in the terminal; asks first. No password.',
+  'project.updateMain':
+    'Pull main for one project, or for all with no project given: update all my projects. Never forces.',
   'diff.openFile': 'Open the diff of one changed file of a session by its spoken name.',
   'diff.nextFile': 'Open the next changed file after the file diff on screen.',
   'diff.prevFile': 'Open the previous changed file before the file diff on screen.',
