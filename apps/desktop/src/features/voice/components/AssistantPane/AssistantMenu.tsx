@@ -2,9 +2,8 @@ import { useEffect } from 'react';
 import { ICON_SIZE } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import { useNow } from '../../../../shared/hooks/useNow';
 import { ObjectOverflowMenu } from '../../../actions/ObjectOverflowMenu';
-import { talkingAboutOf } from '../../thread/talkingAboutOf';
+import { hasTopicOf } from '../../thread/hasTopicOf';
 import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
 
 const LABEL = 'More actions';
@@ -12,9 +11,10 @@ const WIDTH_KEYS: ReadonlySet<string> = new Set(['dock.maximize', 'dock.restore'
 
 export const AssistantMenu = () => {
   const workspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));
-  const thread = useAppStore((state) => state.voiceThread);
-  const loadedFor = thread?.workspaceId ?? null;
-  const now = useNow(60_000);
+  const loadedFor = useAppStore((state) => state.voiceThread?.workspaceId ?? null);
+  const hasTopic = useAppStore((state) =>
+    hasTopicOf({ thread: state.voiceThread, workspaceId: voiceWorkspaceOf({ state }) }),
+  );
 
   useEffect(() => {
     if (workspaceId === null || loadedFor === workspaceId) {
@@ -22,8 +22,6 @@ export const AssistantMenu = () => {
     }
     void useAppStore.getState().loadVoiceThread({ workspaceId });
   }, [workspaceId, loadedFor]);
-
-  const hasTopic = talkingAboutOf({ thread, workspaceId, now }) !== null;
 
   return (
     <ObjectOverflowMenu

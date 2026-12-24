@@ -1,0 +1,75 @@
+short|en|open the calendar
+short|en|show me the open sessions
+short|it|chiudine due
+short|it|no, volevo dire la scheda dei task
+short|en|stop
+short|it|apri il calendario
+short|it|mostrami le sessioni aperte
+short|it|vai al progetto Northwind
+short|en|close this tab
+short|it|sì
+short|it|archivia questa sessione
+short|en|undo
+short|en|go to the Northwind project
+short|it|apri
+short|it|fai il push del branch
+short|it|mostrami il diff
+short|en|push the branch
+short|it|annulla
+short|it|apri la sessione di ledger-core
+short|en|yes
+short|it|torna indietro
+short|it|lancia la review
+short|en|show me the diff
+short|it|ferma tutto
+short|it|apri la pull request di payments-api
+short|it|passa alla scheda dei task
+short|en|start the review
+short|en|archive this session
+short|it|mostrami le modifiche di oggi
+short|it|crea una nuova sessione su Harborline
+short|it|apri il browser
+short|en|go back
+short|it|ricordami la review domani mattina
+short|it|mergia il branch in main
+short|en|open the settings
+short|it|quante sessioni aspettano me
+short|it|apri le impostazioni
+short|it|cerca notify-relay
+short|en|search for notify-relay
+short|it|fai il commit
+short|it|rispondi di sì
+short|en|open the pull request for payments-api
+short|it|manda un messaggio al Lead
+short|it|apri l'ultima sessione
+short|it|ripeti
+short|en|that is fine
+short|it|continua
+short|it|apri il progetto Acme
+short|it|va bene così
+short|en|open the last session
+short|it|chiudi questa scheda
+short|it|apri una scheda nuova
+short|en|merge the branch into main
+short|it|riapri la sessione di Cascadia
+short|it|leggi l'ultimo messaggio
+short|en|read the last message
+short|it|scrivi a Northwind
+short|it|apri notify-relay
+short|en|open Harborline
+short|it|basta così
+none|none|<silence>
+none|none|<silence-short>
+none|none|<fan:3>
+none|none|<fan:11>
+none|none|<fan:29>
+none|none|<typing:7>
+none|none|<typing:13>
+none|none|<typing:31>
+none|none|<burst:5>
+none|none|<burst:17>
+none|none|<burst:23>
+none|none|<knock:2>
+none|none|<knock:19>
+none|none|<hum:37>
+none|none|<hum:41>

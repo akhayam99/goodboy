@@ -1,7 +1,7 @@
 import type { VoiceHistorySource } from '@goodboy/types';
 import type { PlanInputStep, ScreenContext } from '../../../features/commands/plan';
 import type { SetFn } from './types';
-import { waitingStepOf } from './waitingStepOf';
+import { waitingStepOf } from './planSteps/waitingStepOf';
 
 type Params = {
   readonly set: SetFn;

@@ -14,9 +14,13 @@ import { askProviderCli, type CliAnswer } from '../../__tests__/voice/eval/askPr
 import { gradeLoop } from '../../__tests__/voice/eval/gradeLoop';
 import { loopReportOf } from '../../__tests__/voice/eval/loopReportOf';
 import { providerRowsOf } from '../../__tests__/voice/eval/providerRowsOf';
+import type { LiveTurnRow } from '../../__tests__/voice/eval/liveConversationTypes';
+import { readLiveConversations } from '../../__tests__/voice/eval/readLiveConversations';
 import { readVoiceEval } from '../../__tests__/voice/eval/readVoiceEval';
 import { evalFixture, idOfRef, sessionOfOn } from '../../__tests__/voice/eval/testing/evalWorld';
+import { leadViewsOf } from '../../__tests__/voice/eval/testing/leadViewsOf';
 import { orderStateOf } from '../../__tests__/voice/eval/testing/orderStateOf';
+import { runLiveConversation } from '../../__tests__/voice/eval/testing/runLiveConversation';
 import { runLoopEval } from '../../__tests__/voice/eval/testing/runLoopEval';
 import { readSavedOrder } from '../../__tests__/voice/eval/readSavedOrder';
 import { soloOrderOf } from '../../__tests__/voice/eval/soloOrderOf';
@@ -35,11 +39,13 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../store/storyHarness';
+import { ordinalOf } from '../commands/resolve/ordinalOf';
 import { resolveSpokenArgs } from '../commands/resolve/resolveSpokenArgs';
 import { valueKeyOf } from '../commands/resolve/valueKeyOf';
 import type { ResolvedArgs } from '../commands/resolvedArgs';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
 import type { VoicePorts } from '../commands/voicePorts';
+import { focusWithRowsOf } from './thread/focusWithRowsOf';
 import { focusRefsOfPlan } from './thread/focusRefsOfPlan';
 import { seedUnderstand } from './seedUnderstand';
 import { voiceCatalogOf } from './voiceCatalogOf';
@@ -171,6 +177,39 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
   );
 
   it.each(RUNS)(
+    'holds real conversations of several turns with the real provider CLI on $name',
+    async ({ order }) => {
+      const rows: Array<LiveTurnRow> = [];
+      const conversations = readLiveConversations().filter(
+        (conversation) => ONLY.length === 0 || ONLY.includes(conversation.id),
+      );
+      for (const conversation of conversations) {
+        rows.push(...(await runLiveConversation({ store, commands, conversation, order })));
+      }
+      const failed = rows.filter((row) => row.grade.problems.length > 0);
+      const wrong = rows.flatMap((row) => row.grade.wrongActions);
+      const broken = new Set(failed.map((row) => row.conversationId));
+      const times = rows.map((row) => row.ms).sort((left, right) => left - right);
+      const passed = rows.length - failed.length;
+      process.stdout.write(
+        [
+          ...failed.map(
+            (row) =>
+              `${row.conversationId} "${row.said}": ${row.grade.problems.join('; ')}\n    ${row.trace}`,
+          ),
+          `conversations ${conversations.length}, pass ${conversations.length - broken.size} (${percent(conversations.length - broken.size, conversations.length)})`,
+          `conversation turns ${rows.length}, pass ${passed} (${percent(passed, rows.length)})`,
+          `wrong actions ${wrong.length}`,
+          `ms per turn: average ${Math.round(times.reduce((sum, ms) => sum + ms, 0) / Math.max(1, times.length))}, p50 ${times[Math.floor(times.length / 2)] ?? 0}, max ${times.at(-1) ?? 0}`,
+        ].join('\n') + '\n',
+      );
+      expect(wrong).toEqual([]);
+      expect(passed / Math.max(1, rows.length)).toBeGreaterThanOrEqual(MIN_PASS_RATE);
+    },
+    RUN_TIMEOUT_MS,
+  );
+
+  it.each(RUNS)(
     'plans every follow-up turn through the thread with the real coordinator on $name',
     async ({ order }) => {
       const file: EvalFile = readVoiceEval();
@@ -208,10 +247,19 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
         const isUnpinning = conversation.turns.some((turn) =>
           turn.plan.some((step) => step.cmd === 'session.unpin'),
         );
+        const isBothRunning = conversation.turns.some((turn) =>
+          (turn.about?.sessions ?? []).includes('S1'),
+        );
+        const running = fx.state.agentTurnState?.[fx.a2.id];
         store.setState({
           ...fx.state,
           ...orderStateOf({ order, workspaceId: fx.workspace.id }),
           ...(isUnpinning ? { sessionPins: { [fx.workspace.id]: [{ id: fx.s1.id, at: 1 }] } } : {}),
+          autoTreeViews: leadViewsOf({ fx }),
+          agentTurnState: {
+            ...fx.state.agentTurnState,
+            ...(isBothRunning && running !== undefined ? { [fx.a1.id]: running } : {}),
+          },
           currentSessionId: sessionOfOn({ fx, on: conversation.on }),
           currentWorkspaceId: fx.workspace.id,
         });
@@ -243,6 +291,8 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
             store.setState({ voiceThread: thread === null ? null : { ...thread, lastAt: idle } });
           }
           runs.length = 0;
+          const thread = store.getState().voiceThread;
+          const rows = thread === null ? [] : focusWithRowsOf({ thread });
           await store.getState().submitUtterance({
             text: turn.said,
             language: conversation.lang,
@@ -261,7 +311,7 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
           const planned = steps.map((step) => step.commandId);
           const wanted = turn.plan.map((step) => step.cmd);
           if (planned.join(',') !== wanted.join(',')) {
-            return `planned ${listOr({ items: planned, fallback: 'nothing' })}, want ${wanted.join(', ')}`;
+            return `planned ${listOr({ items: planned, fallback: 'nothing' })}, want ${wanted.join(', ')} (list shown: ${listOr({ items: (store.getState().voiceThread?.focus ?? []).map((ref) => ref.label), fallback: 'none' })})`;
           }
           if (steps.some((step) => step.pending?.kind === 'confirm')) {
             await store.getState().submitUtterance({
@@ -275,7 +325,13 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
           for (const [name, ref] of Object.entries(turn.resolves ?? {})) {
             const value = last?.args[name];
             const key = value === undefined ? '' : valueKeyOf({ value });
-            const id = idOfRef({ fx, ref });
+            const spoken = turn.plan.at(-1)?.args?.[name];
+            const position =
+              typeof spoken === 'object' && 'spoken' in spoken
+                ? ordinalOf({ spoken: spoken.spoken })
+                : null;
+            const row = position === null ? undefined : rows.find((r) => r.listAt === position);
+            const id = row?.id ?? idOfRef({ fx, ref });
             const isRight = id === null ? key.endsWith(ref.slice(ref.indexOf('#'))) : key === id;
             if (!isRight) {
               return `${name} is ${key === '' ? 'unresolved' : key}, want ${ref}`;

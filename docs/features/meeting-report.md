@@ -8,7 +8,7 @@ Turn the transcript of a call into a short report, with its decisions and action
 
 Under the card one line says **Nothing is sent until you ask for the report**. It adds how many words go out and that a copy may remain in the history of your provider. **Show what is sent** opens the exact text. The agent is picked with the same picker the start forms use, and the choice lasts until you leave the page.
 
-The report follows your question. It is built from a closed kit of sections: summary, decisions, actions, owners, open questions, client update, timeline and risks. The page writes them one under the other, each under its own heading, and an action keeps **Add todo**.
+The report follows your question. It is built from a closed kit of sections: summary, decisions, actions, owners, open questions, client update, timeline and risks. The page writes them one under the other, each under its own heading, and an action keeps **Add as todo**.
 
 Once a report exists it comes first. One row above it says who made it and when, repeats your question, and holds **Copy report**, **Write again** and **Undo**. **Write again** opens the card again. While it writes, a skeleton shows and the button reads **Stop**, which keeps the old report. When the new one lands, **Undo** brings the one before back. Undo lasts until the next write or until you leave the page.
 

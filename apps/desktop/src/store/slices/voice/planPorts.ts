@@ -12,7 +12,10 @@ export type PlanRun = {
   readonly isCurrent: () => boolean;
   readonly focus: ReadonlyArray<VoiceFocusRef>;
   readonly workspaceId: WorkspaceId | null;
+  readonly threadId?: string | null;
   readonly isTainted?: () => boolean;
+  readonly isMemoryTainted?: () => boolean;
+  readonly said?: string;
   readonly handles?: HandleTable<ResolvedValue>;
   readonly onSettled?: (params: SettledParams) => Promise<void>;
 };

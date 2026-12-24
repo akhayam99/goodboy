@@ -184,6 +184,10 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         term: 'The chat',
         desc: 'Your phrases of this workspace sit in the chat, each with Undo or Retry when it has one.',
       },
+      {
+        term: 'Ask about the app',
+        desc: 'Ask how something works: it answers from this guide.',
+      },
     ],
     links: [],
   },

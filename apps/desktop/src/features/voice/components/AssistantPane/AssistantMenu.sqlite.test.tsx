@@ -76,7 +76,8 @@ const openMenu = async (): Promise<void> => {
 
 describe('the Goodboy more actions menu', () => {
   it('starts a new topic from the saved thread and keeps the old one as a row', async () => {
-    await saveVoiceThread({ db: storySqlite(), record: threadOf({ minutesAgo: 2 }) });
+    const seeded = threadOf({ minutesAgo: 2 });
+    await saveVoiceThread({ db: storySqlite(), id: seeded.id, change: () => seeded });
 
     render(<AssistantMenu />);
     await waitFor(() => expect(store.getState().voiceThread?.focus).toHaveLength(3));
@@ -89,13 +90,13 @@ describe('the Goodboy more actions menu', () => {
     expect(rows[1]?.summary).toBe('Asked about the new appointments card.');
   });
 
-  it('offers no new topic once the thread has been idle for thirty minutes', async () => {
+  it('still offers a new topic after a long pause', async () => {
     store.setState({ voiceThread: threadOf({ minutesAgo: 31 }) });
 
     render(<AssistantMenu />);
     await openMenu();
 
-    expect(screen.queryByRole('menuitem', { name: 'New topic' })).toBeNull();
+    screen.getByRole('menuitem', { name: 'New topic' });
     screen.getByRole('menuitem', { name: 'Clear conversation' });
   });
 

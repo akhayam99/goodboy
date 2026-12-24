@@ -171,3 +171,47 @@ describe('buildVoiceTurn', () => {
     expect(prompt.userMessage).toContain('Round 2 of 4. Tool calls left: 7.');
   });
 });
+
+describe('the sentence as it was meant', () => {
+  it('rides the answer as heard, next to the calls, the question or the sentence', () => {
+    const heard = 'send the Lead a note';
+    expect(
+      parse({ calls: [{ tool: 'lead.send', args: { text: 'a note' } }], final: true, heard }),
+    ).toMatchObject({ kind: 'calls', heard });
+    expect(parse({ calls: [{ tool: 'say', args: { text: 'Done.' } }], heard })).toMatchObject({
+      kind: 'say',
+      heard,
+    });
+    expect(
+      parse({
+        calls: [{ tool: 'ask', args: { question: 'Which one?', option1: 'A', option2: 'B' } }],
+        heard,
+      }),
+    ).toMatchObject({ kind: 'ask', heard });
+  });
+
+  it('is left out when empty, not text or longer than a sentence may be', () => {
+    const calls = [{ tool: 'say', args: { text: 'Done.' } }];
+    expect(parse({ calls, heard: '  ' })).not.toHaveProperty('heard');
+    expect(parse({ calls, heard: 7 })).not.toHaveProperty('heard');
+    expect(parse({ calls, heard: 'ledger '.repeat(80) })).not.toHaveProperty('heard');
+  });
+
+  it('is asked for in the rules, and the prompt says whether the sentence was spoken', () => {
+    const spoken = buildVoiceTurn({
+      tools: TOOLS,
+      screen: { place: 'board', titles: [] },
+      utterance: 'open the ledger core terminal',
+      language: 'en',
+      watches: [],
+      openConfirm: null,
+      round: 1,
+      callsLeft: 8,
+      results: [],
+      isTainted: false,
+      isSpoken: true,
+    });
+    expect(spoken.systemPrompt).toContain('"heard":"<the sentence as it was meant>"');
+    expect(spoken.userMessage).toContain('The sentence was spoken.');
+  });
+});

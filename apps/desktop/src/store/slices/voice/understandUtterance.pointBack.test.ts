@@ -11,6 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import type { VoiceFocusRef } from '@goodboy/types';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { aTree, aView } from '../../../features/auto/testing/autoViewFixtures';
 import { resolveSpokenArgs } from '../../../features/commands/resolve/resolveSpokenArgs';
 import { sessionPullRequestsOf } from '../../../features/commands/resolve/sessionPullRequestsOf';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
@@ -98,6 +99,49 @@ describe('a phrase that points back at the conversation', () => {
     await hear({ text: 'aprila', focus: [] });
 
     expect(coordinate).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the second thing of the list just shown for "stop the second one"', async () => {
+    coordinate.mockClear();
+    const listed: ReadonlyArray<VoiceFocusRef> = [
+      { kind: 'session', id: fx.s1.id, label: 'settlement export', listAt: 1 },
+      { kind: 'session', id: fx.s2.id, label: 'webhook retry', listAt: 2 },
+    ];
+    store.setState({
+      autoTreeViews: {
+        [fx.s2.id]: [
+          {
+            ...aView({ phase: 'answering' }),
+            tree: { ...aTree({ phase: 'answering' }), sessionId: fx.s2.id },
+          },
+        ],
+      },
+    });
+
+    const route = await hear({ text: 'stop the second one', focus: listed });
+    const command = commandMap.find((candidate) => candidate.id === 'lead.stop');
+    const resolved = await resolveSpokenArgs({
+      schema: command?.args ?? {},
+      raw: route.kind === 'steps' ? (route.steps[0]?.args ?? {}) : {},
+      picked: {},
+      outcomes: [],
+      screen: portsOf().readScreen(),
+      risk: 'act',
+      state: store.getState(),
+      focus: listed,
+    });
+
+    expect(coordinate).not.toHaveBeenCalled();
+    expect(route.kind === 'steps' && route.steps.map((step) => step.commandId)).toEqual([
+      'lead.stop',
+    ]);
+    expect(resolved.kind === 'resolved' && resolved.args.session).toBe(fx.s2.id);
+  });
+
+  it('reads an ordinal as a name when no list was just shown', async () => {
+    const route = await hear({ text: 'stop the second one', focus: [sessionRef()] });
+
+    expect(route.kind === 'steps' && route.steps[0]?.commandId).not.toBe('lead.stop');
   });
 
   it('never puts a declared phrase that names a missing session on the screen session', async () => {

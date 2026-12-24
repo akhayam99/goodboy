@@ -3,12 +3,12 @@ use std::sync::{Arc, Mutex};
 
 use super::{error_of, lock, Captures, Meter};
 use crate::meeting_recorder::capture::{Capture, CaptureEvent, CaptureFault, CaptureSink, Channel};
-use crate::transcribe::link::CommandRequest;
+use crate::transcribe::link::{CommandRequest, LanguageWords};
 use crate::voice::commit::Commits;
 use crate::voice::endpoint::{Endpointer, Phrase};
 use crate::voice::error::VoiceError;
 use crate::voice::types::{
-    is_spoken_language, is_voice_language, level_of, vocabulary_of, ListenState,
+    is_spoken_language, is_voice_language, level_of, vocabulary_of, words_of, ListenState,
     ListenStatePayload, ListenStop, PhraseInfo, Readiness, StartedListening, TranscriptPayload,
     Unheard, LEVEL_EVERY_MS, LISTEN_HOLD_SETTLE_MS, LISTEN_QUIET_MS, LISTEN_WAIT_CAP_MS,
     LISTEN_WORDLESS_MS, MIN_SPEECH_SAMPLES, PARTIAL_EVERY_MS,
@@ -67,6 +67,7 @@ pub(super) struct Listen {
     window_label: String,
     language: String,
     vocabulary: Vec<String>,
+    words: LanguageWords,
     offered: Vec<String>,
     settled: Option<String>,
     heard: Arc<Mutex<Heard>>,
@@ -80,6 +81,7 @@ pub(crate) struct ListenParams<'a> {
     pub window_label: &'a str,
     pub language: &'a str,
     pub vocabulary: Vec<String>,
+    pub words: LanguageWords,
     pub offered: Vec<String>,
     pub settled: Option<String>,
 }
@@ -162,6 +164,7 @@ impl Captures {
             window_label,
             language,
             vocabulary,
+            words,
             offered,
             settled,
         } = params;
@@ -244,6 +247,7 @@ impl Captures {
                 window_label: window_label.to_string(),
                 language: language.to_string(),
                 vocabulary: vocabulary_of(vocabulary),
+                words: words_of(words),
                 offered: offered
                     .into_iter()
                     .filter(|value| is_spoken_language(value))
@@ -596,6 +600,7 @@ impl Captures {
             samples,
             language: listen.language.clone(),
             vocabulary: listen.vocabulary.clone(),
+            words: listen.words.clone(),
             offered: listen.offered.clone(),
             settled: listen.settled.clone(),
             is_partial,
@@ -727,7 +732,7 @@ impl Captures {
             &TranscriptPayload {
                 capture_id: id.to_string(),
                 committed: String::new(),
-                pending_words: 0,
+                pending_words: String::new(),
                 language,
                 settled: None,
                 is_final: true,
@@ -779,7 +784,7 @@ impl Captures {
                 TranscriptPayload {
                     capture_id: id.to_string(),
                     committed: spoken.text,
-                    pending_words: 0,
+                    pending_words: String::new(),
                     language: spoken.language.unwrap_or(language),
                     settled: spoken.settled,
                     is_final: true,
@@ -796,7 +801,7 @@ impl Captures {
             Err(Unheard::Failed(message)) => TranscriptPayload {
                 capture_id: id.to_string(),
                 committed: String::new(),
-                pending_words: 0,
+                pending_words: String::new(),
                 language,
                 settled: None,
                 is_final: true,

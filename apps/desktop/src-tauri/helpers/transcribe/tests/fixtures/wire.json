@@ -23,6 +23,7 @@
       "language": "auto",
       "sample_count": 24000,
       "vocabulary": ["ledger-core", "notify-relay"],
+      "words": { "en": ["open", "the"], "it": ["apri", "la"] },
       "is_partial": true
     },
     { "kind": "command", "id": 10, "language": "it", "sample_count": 48000 },

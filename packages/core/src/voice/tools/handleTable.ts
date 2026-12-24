@@ -25,6 +25,8 @@ const PREFIX: Readonly<Record<string, string>> = {
   agent: 'a',
   project: 'p',
   event: 'e',
+  terminalTab: 'tab',
+  guide: 'g',
 };
 
 const FALLBACK_PREFIX = 'x';

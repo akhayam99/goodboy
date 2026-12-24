@@ -1,4 +1,5 @@
 import { untrustedBlock } from '../untrustedBlock';
+import { turnLineOf } from './turnLineOf';
 import { VOICE_SUMMARY_MAX } from './voiceSummaryMax';
 import type { VoiceComplete, VoiceContextTurn, VoicePrompt } from './voiceTypes';
 
@@ -21,13 +22,13 @@ const SYSTEM = [
   'You keep a short running summary of what a developer talked about with a desktop coding app.',
   `Answer with the new summary only, plain text, at most ${VOICE_SUMMARY_MAX} characters, no list, no quotes.`,
   'Keep the names of sessions, pull requests, agents, workflows and projects the developer talked about, and what was done to them.',
+  'Keep what is still open: a question that got no reply, a request that failed or was not done, a change that waits for a yes.',
+  'Each turn starts with its day and hour. Keep the day and hour of what matters, so a later reader knows what is old.',
   'Drop small talk. Keep the language of the summary you were given, or English when there is none.',
 ].join('\n');
 
 const foldPromptOf = ({ summary, turns }: PromptParams): VoicePrompt => {
-  const lines = turns.map(
-    (turn) => `said ${JSON.stringify(turn.said)}, did "${turn.headline}", ${turn.outcome}`,
-  );
+  const lines = turns.map((turn) => turnLineOf({ turn, isNewest: false, isForSummary: true }));
   return {
     systemPrompt: SYSTEM,
     userMessage: [

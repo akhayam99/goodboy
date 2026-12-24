@@ -239,14 +239,14 @@ describe('the conversation focus', () => {
 
     const message = prompts.at(-1)?.userMessage ?? '';
     expect(message).toContain(`Talking about, newest first: ${WEBHOOKS.goal} (session)`);
-    expect(message).toContain('Turn: said "mark the webhooks one"');
+    expect(message).toMatch(/Turn \d{4}-\d{2}-\d{2} \d{2}:\d{2}: said "mark the webhooks one"/);
     const talkingLine = message.split('\n').find((line) => line.startsWith('Talking about'));
     expect(talkingLine).not.toContain(WEBHOOKS.id);
   });
 });
 
 describe('a new thread', () => {
-  it('starts after thirty idle minutes and keeps the old one readable', async () => {
+  it('does not start after a long pause: the conversation goes on', async () => {
     await say({ text: 'mark the webhooks one' });
     const old = thread();
     const idle = new Date(Date.now() - 31 * 60_000).toISOString();
@@ -255,10 +255,10 @@ describe('a new thread', () => {
 
     await say({ text: 'mark it' });
 
-    expect(kit.log).toEqual([`mark:${ROUNDING.id}`]);
-    expect(thread()?.id).not.toBe(old?.id);
-    expect(thread()?.turns).toHaveLength(1);
-    expect((await savedThreads()).map((row) => row.id)).toEqual([thread()?.id, old?.id]);
+    expect(kit.log).toEqual([`mark:${WEBHOOKS.id}`]);
+    expect(thread()?.id).toBe(old?.id);
+    expect(thread()?.turns).toHaveLength(2);
+    expect((await savedThreads()).map((row) => row.id)).toEqual([old?.id]);
   });
 
   it('starts when the developer says new topic, and nothing else runs', async () => {
@@ -441,7 +441,7 @@ describe('a failed save', () => {
   it('keeps the old thread and shows the error', async () => {
     await say({ text: 'mark the webhooks one' });
     const before = thread();
-    injectDbFault({ match: /INSERT INTO voice_threads/ });
+    injectDbFault({ match: /UPDATE voice_threads/ });
 
     await say({ text: 'mark the rounding one' });
 

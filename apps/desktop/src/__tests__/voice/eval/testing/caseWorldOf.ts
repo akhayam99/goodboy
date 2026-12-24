@@ -25,8 +25,10 @@ import type { evalFixture } from './evalWorld';
 import { leadViewsOf } from './leadViewsOf';
 import type { CaseWorld, WorldBuilder } from './worlds/caseWorld';
 import { mountWorld } from './worlds/mountWorld';
+import { nextMoveWorld } from './worlds/nextMoveWorld';
 import { reviewWorld } from './worlds/reviewWorld';
 import { sessionWorld } from './worlds/sessionWorld';
+import { terminalSeenWorld } from './worlds/terminalSeenWorld';
 import { workWorld } from './worlds/workWorld';
 
 type Fixture = ReturnType<typeof evalFixture>;
@@ -36,7 +38,13 @@ type Params = {
   readonly evalCase: EvalCase;
 };
 
-const BUILDERS: ReadonlyArray<WorldBuilder> = [reviewWorld, mountWorld, workWorld, sessionWorld];
+const BUILDERS: ReadonlyArray<WorldBuilder> = [
+  nextMoveWorld,
+  reviewWorld,
+  mountWorld,
+  workWorld,
+  sessionWorld,
+];
 
 const NOTHING: CaseWorld = { state: {}, invoke: {}, warm: async () => undefined };
 
@@ -69,6 +77,10 @@ const PART_TITLES = [
 export const caseWorldOf = ({ fx, evalCase }: Params): CaseWorld => {
   const commandIds = evalCase.plan.map((step) => step.cmd);
   const [commandId] = commandIds;
+  const seenWorld = terminalSeenWorld({ fx, evalCase });
+  if (seenWorld !== null) {
+    return seenWorld;
+  }
   if (commandId !== undefined) {
     for (const builder of BUILDERS) {
       const world = builder({ fx, evalCase, commandId });

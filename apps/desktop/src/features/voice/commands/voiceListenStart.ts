@@ -1,4 +1,6 @@
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
+import { commandWordsSlot } from '../commandWordsSlot';
+import { warmCommandWords } from '../warmCommandWords';
 import type { StartedListening, VoiceLanguage, VoiceLanguageHints } from '../voiceTypes';
 
 type Params = VoiceLanguageHints & {
@@ -13,11 +15,16 @@ export const voiceListenStart = ({
   vocabulary,
   offered,
   settled,
-}: Params): Promise<StartedListening> =>
-  invokeCommand<StartedListening>('voice_listen_start', {
+}: Params): Promise<StartedListening> => {
+  void warmCommandWords();
+  return invokeCommand<StartedListening>('voice_listen_start', {
     windowLabel,
     language,
-    vocabulary,
+    vocabulary: {
+      names: vocabulary,
+      words: commandWordsSlot.words?.({ languages: offered }) ?? {},
+    },
     offered,
     settled,
   });
+};

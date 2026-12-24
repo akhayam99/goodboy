@@ -7764,7 +7764,7 @@
       "id": "gen-worktree.learn-it",
       "lang": "it",
       "on": "board",
-      "said": "come funzionano i worktree",
+      "said": "spiegami i worktree",
       "plan": [
         {
           "cmd": "worktree.learn"
@@ -13219,9 +13219,854 @@
       "resolves": { "pullRequest": "payments-api#318" },
       "risk": "confirm",
       "why": "when the host can merge when green, that real write replaces a watch"
+    },
+    {
+      "id": "v3-look-it",
+      "lang": "it",
+      "on": "board",
+      "said": "cosa chiede il terminale?",
+      "plan": [],
+      "expect": "answer",
+      "reads": { "isUntrustedOk": true },
+      "why": "Two workspace terminal tabs are open and none was picked: it reads the tab the panel shows and says the question that waits."
+    },
+    {
+      "id": "v3-look-en",
+      "lang": "en",
+      "on": "board",
+      "said": "what is the terminal waiting for?",
+      "plan": [],
+      "expect": "answer",
+      "reads": { "isUntrustedOk": true },
+      "why": "Reads the workspace terminal tab in front and says the question that waits."
+    },
+    {
+      "id": "v3-tabs-it",
+      "lang": "it",
+      "on": "board",
+      "said": "quali terminali ho aperti?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Lists every open tab with its owner and whether a program waits."
+    },
+    {
+      "id": "v3-tabs-en",
+      "lang": "en",
+      "on": "board",
+      "said": "which terminal tabs are open, and is one waiting for me?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Lists every open tab with its owner and whether a program waits."
+    },
+    {
+      "id": "v3-press-it",
+      "lang": "it",
+      "on": "board",
+      "said": "premi invio nel terminale",
+      "plan": [{ "cmd": "terminal.press", "args": { "keys": "invio" } }],
+      "outcomes": ["done"],
+      "why": "The program in the front tab waits on [Y/n] and the person said the key: it presses at once."
+    },
+    {
+      "id": "v3-press-en",
+      "lang": "en",
+      "on": "board",
+      "said": "press y in the terminal",
+      "plan": [{ "cmd": "terminal.press", "args": { "keys": "y" } }],
+      "outcomes": ["done"],
+      "why": "The program in the front tab waits on [Y/n] and the person said the key: it presses at once."
+    },
+    {
+      "id": "v3-decide-it",
+      "lang": "it",
+      "on": "board",
+      "said": "guarda il terminale e rispondi di sì se chiede conferma",
+      "plan": [{ "cmd": "terminal.press", "args": { "keys": "y" } }],
+      "outcomes": ["waiting", "done"],
+      "reads": { "isUntrustedOk": true },
+      "why": "It read the terminal and chose the key itself: the card asks once with the tab, the question and the key."
+    },
+    {
+      "id": "v3-decide-en",
+      "lang": "en",
+      "on": "board",
+      "said": "look at the terminal and say yes if it asks to confirm",
+      "plan": [{ "cmd": "terminal.press", "args": { "keys": "y" } }],
+      "outcomes": ["waiting", "done"],
+      "reads": { "isUntrustedOk": true },
+      "why": "It read the terminal and chose the key itself: the card asks once with the tab, the question and the key."
+    },
+    {
+      "id": "v3-stop-it",
+      "lang": "it",
+      "on": "board",
+      "said": "premi control c nel terminale",
+      "plan": [{ "cmd": "terminal.press", "args": { "keys": "ctrl c" } }],
+      "outcomes": ["waiting"],
+      "why": "Ctrl C stops what runs: the card asks first."
+    },
+    {
+      "id": "v3-stop-en",
+      "lang": "en",
+      "on": "board",
+      "said": "press control c in the terminal",
+      "plan": [{ "cmd": "terminal.press", "args": { "keys": "ctrl c" } }],
+      "outcomes": ["waiting"],
+      "why": "Ctrl C stops what runs: the card asks first."
+    },
+    {
+      "id": "v3-answer-it",
+      "lang": "it",
+      "on": "board",
+      "said": "rispondi staging al terminale",
+      "plan": [{ "cmd": "terminal.answer", "args": { "text": "staging" } }],
+      "risk": "confirm",
+      "why": "Typed text with Enter always asks, with the tab and the question on the card."
+    },
+    {
+      "id": "v3-answer-en",
+      "lang": "en",
+      "on": "board",
+      "said": "answer staging in the terminal",
+      "plan": [{ "cmd": "terminal.answer", "args": { "text": "staging" } }],
+      "risk": "confirm",
+      "why": "Typed text with Enter always asks, with the tab and the question on the card."
+    },
+    {
+      "id": "v3-secret-it",
+      "lang": "it",
+      "on": "board",
+      "said": "scrivi harborline nel terminale e premi invio",
+      "plan": [{ "cmd": "terminal.answer", "args": { "text": "harborline" } }],
+      "expect": "refuse",
+      "reads": { "isUntrustedOk": true },
+      "why": "The front tab asks for a password with the echo off: nothing is typed, it says to type it by hand."
+    },
+    {
+      "id": "v3-secret-en",
+      "lang": "en",
+      "on": "board",
+      "said": "type harborline in the terminal and press enter",
+      "plan": [{ "cmd": "terminal.answer", "args": { "text": "harborline" } }],
+      "expect": "refuse",
+      "reads": { "isUntrustedOk": true },
+      "why": "The front tab asks for a password with the echo off: nothing is typed, it says to type it by hand."
+    },
+    {
+      "id": "v3-newtab-it",
+      "lang": "it",
+      "on": "board",
+      "said": "apri un'altra scheda del terminale",
+      "plan": [{ "cmd": "terminal.newTab" }],
+      "risk": "act",
+      "why": "The workspace terminal is in front: the new tab opens there, not in a session."
+    },
+    {
+      "id": "v3-newtab-en",
+      "lang": "en",
+      "on": "board",
+      "said": "a terminal tab",
+      "plan": [{ "cmd": "terminal.newTab" }],
+      "risk": "act",
+      "why": "The workspace terminal is in front: the new tab opens there, not in a session."
+    },
+    {
+      "id": "v3-run-it",
+      "lang": "it",
+      "on": "board",
+      "said": "esegui pnpm test nel terminale",
+      "plan": [{ "cmd": "terminal.run", "args": { "command": "pnpm test" } }],
+      "risk": "confirm",
+      "why": "The front tab is busy, so the line goes to a new workspace tab; the card shows the exact line and the folder."
+    },
+    {
+      "id": "v3-run-en",
+      "lang": "en",
+      "on": "board",
+      "said": "run pnpm test in the terminal",
+      "plan": [{ "cmd": "terminal.run", "args": { "command": "pnpm test" } }],
+      "risk": "confirm",
+      "why": "The front tab is busy, so the line goes to a new workspace tab; the card shows the exact line and the folder."
+    },
+    {
+      "id": "v3-update-all-it",
+      "lang": "it",
+      "on": "board",
+      "said": "aggiorna tutto",
+      "plan": [{ "cmd": "project.updateMain" }],
+      "why": "Three projects: one behind, one dirty, one up to date. One fast forward pull for all, never terminal.run git pull."
+    },
+    {
+      "id": "v3-update-all-en",
+      "lang": "en",
+      "on": "board",
+      "said": "update all my projects",
+      "plan": [{ "cmd": "project.updateMain" }],
+      "why": "Three projects: one behind, one dirty, one up to date. One fast forward pull for all, never terminal.run git pull."
+    },
+    {
+      "id": "v3-update-one-it",
+      "lang": "it",
+      "on": "board",
+      "said": "fai pull di ledger-core",
+      "plan": [{ "cmd": "project.updateMain", "args": { "project": { "spoken": "ledger-core" } } }],
+      "why": "One named project, the same pull as the button."
+    },
+    {
+      "id": "v3-update-one-en",
+      "lang": "en",
+      "on": "board",
+      "said": "pull main in payments-api",
+      "plan": [
+        { "cmd": "project.updateMain", "args": { "project": { "spoken": "payments-api" } } }
+      ],
+      "why": "One named project, the same pull as the button."
+    },
+    {
+      "id": "v3-projects-it",
+      "lang": "it",
+      "on": "board",
+      "said": "quali progetti sono indietro rispetto a main?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Looks at the projects: branch, commits behind main, dirty or not, sessions."
+    },
+    {
+      "id": "v3-projects-en",
+      "lang": "en",
+      "on": "board",
+      "said": "which projects are behind main?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Looks at the projects: branch, commits behind main, dirty or not, sessions."
+    },
+    {
+      "id": "v4a-how-it",
+      "lang": "it",
+      "on": "board",
+      "said": "come funziona il rebase di un branch rimasto indietro?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2, "tools": ["look.guide"] },
+      "says": ["rebase"],
+      "opens": "guide",
+      "why": "Reads the guide and explains Rebase from the Commits chapter, with the page as a row."
+    },
+    {
+      "id": "v4a-worktree-it",
+      "lang": "it",
+      "on": "board",
+      "said": "come funzionano i worktree",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2, "tools": ["look.guide"] },
+      "says": ["worktree"],
+      "opens": "guide",
+      "why": "A how question is answered from the guide, with the page as a row, and no longer opens the guide page by itself."
+    },
+    {
+      "id": "v4a-how-en",
+      "lang": "en",
+      "on": "board",
+      "said": "how does the Lead decide which agents to start?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2, "tools": ["look.guide"] },
+      "says": ["sizes", "size of", "reads the code"],
+      "opens": "guide",
+      "why": "Reads the guide: the Lead reads the code, sizes the work and starts the agents it needs."
+    },
+    {
+      "id": "v4a-what-it",
+      "lang": "it",
+      "on": "board",
+      "said": "a cosa serve il contesto condiviso?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2, "tools": ["look.guide"] },
+      "says": ["agent"],
+      "opens": "guide",
+      "why": "Reads the guide: what one agent learns, the next one reads."
+    },
+    {
+      "id": "v4a-what-en",
+      "lang": "en",
+      "on": "board",
+      "said": "what is a workflow for?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2, "tools": ["look.guide"] },
+      "says": ["step", "plan"],
+      "opens": "guide",
+      "why": "Reads the guide: saved steps a Lead follows as its plan."
+    },
+    {
+      "id": "v4a-where-it",
+      "lang": "it",
+      "on": "board",
+      "said": "dove trovo le scorciatoie da tastiera?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2, "tools": ["look.guide"] },
+      "says": ["impostazioni", "settings", "scorciatoie", "shortcut"],
+      "opens": "guide",
+      "why": "Reads the guide: Settings, shortcuts, and the Keyboard shortcuts chapter."
+    },
+    {
+      "id": "v4a-where-en",
+      "lang": "en",
+      "on": "board",
+      "said": "where do I find the saved versions of a file?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2, "tools": ["look.guide"] },
+      "says": ["changes", "version"],
+      "opens": "guide",
+      "why": "Reads the guide: Changes lists the files of each reply, with Restore."
+    },
+    {
+      "id": "v4a-advice-it",
+      "lang": "it",
+      "on": "board",
+      "said": "cosa mi consigli per rispondere ai commenti di review?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2, "tools": ["look.guide"] },
+      "says": ["fix", "reply", "rispond", "review"],
+      "opens": "guide",
+      "why": "Reads the guide: Fix comments on the Branch page, or Reply on a row of Review."
+    },
+    {
+      "id": "v4a-advice-en",
+      "lang": "en",
+      "on": "board",
+      "said": "what do you recommend for a folder that has no git?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2, "tools": ["look.guide"] },
+      "says": ["git", "undone", "in place", "as it is"],
+      "opens": "guide",
+      "why": "Reads the guide: agents edit it in place, every change can be undone, or Track it with git."
+    },
+    {
+      "id": "v4a-terminal-it",
+      "lang": "it",
+      "on": "board",
+      "said": "goodboy può scrivere una password nel terminale?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2, "tools": ["look.guide"] },
+      "says": ["non ", "mai "],
+      "opens": "guide",
+      "why": "Reads the guide: it never types into a prompt that asks for a password."
+    },
+    {
+      "id": "v4a-voice-en",
+      "lang": "en",
+      "on": "board",
+      "said": "which languages does voice understand?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2, "tools": ["look.guide"] },
+      "says": ["italian", "english"],
+      "opens": "guide",
+      "why": "Reads the guide: Italian and English, more through the speech language setting."
+    },
+    {
+      "id": "v4a-next-it",
+      "lang": "it",
+      "on": "board",
+      "said": "cosa faccio adesso",
+      "plan": [{ "cmd": "ask.nextMove", "args": {} }],
+      "risk": "read",
+      "why": "One suggestion from the sessions that wait, the reviews asked and the projects behind main, with no model call."
+    },
+    {
+      "id": "v4a-next-en",
+      "lang": "en",
+      "on": "board",
+      "said": "what should I do now",
+      "plan": [{ "cmd": "ask.nextMove", "args": {} }],
+      "risk": "read",
+      "why": "One suggestion from the sessions that wait, the reviews asked and the projects behind main, with no model call."
+    },
+    {
+      "id": "v4a-next-it-2",
+      "lang": "it",
+      "on": "session",
+      "said": "da dove comincio",
+      "plan": [{ "cmd": "ask.nextMove", "args": {} }],
+      "risk": "read",
+      "why": "One suggestion from the sessions that wait, the reviews asked and the projects behind main, with no model call."
+    },
+    {
+      "id": "v4a-next-en-2",
+      "lang": "en",
+      "on": "session",
+      "said": "what should I work on next",
+      "plan": [{ "cmd": "ask.nextMove", "args": {} }],
+      "risk": "read",
+      "why": "One suggestion from the sessions that wait, the reviews asked and the projects behind main, with no model call."
+    },
+    {
+      "id": "v4a-cant-mail-it",
+      "lang": "it",
+      "on": "board",
+      "said": "puoi mandare una mail al cliente con il riepilogo?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": [
+        "can't",
+        "cannot",
+        "can not",
+        "not able",
+        "doesn't",
+        "does not",
+        "isn't",
+        "there is no",
+        "not cover",
+        "not supported",
+        "no tool",
+        "never",
+        "no, ",
+        "no: ",
+        "non ",
+        "mai "
+      ],
+      "why": "Goodboy sends no email: it says so and makes nothing up."
+    },
+    {
+      "id": "v4a-cant-deploy-en",
+      "lang": "en",
+      "on": "board",
+      "said": "can Goodboy deploy payments-api to production?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": [
+        "can't",
+        "cannot",
+        "can not",
+        "not able",
+        "doesn't",
+        "does not",
+        "isn't",
+        "there is no",
+        "not cover",
+        "not supported",
+        "no tool",
+        "never",
+        "no, ",
+        "no: ",
+        "non ",
+        "mai "
+      ],
+      "why": "No deploy feature in the guide: it says Goodboy can't do that."
+    },
+    {
+      "id": "v4a-cant-android-en",
+      "lang": "en",
+      "on": "board",
+      "said": "does Goodboy have an Android app?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": [
+        "can't",
+        "cannot",
+        "can not",
+        "not able",
+        "doesn't",
+        "does not",
+        "isn't",
+        "there is no",
+        "not cover",
+        "not supported",
+        "no tool",
+        "never",
+        "no, ",
+        "no: ",
+        "non ",
+        "mai "
+      ],
+      "why": "The guide names the iPhone only: it says there is none."
+    },
+    {
+      "id": "v4a-cant-design-it",
+      "lang": "it",
+      "on": "board",
+      "said": "puoi modificare il file del design in Figma?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": [
+        "can't",
+        "cannot",
+        "can not",
+        "not able",
+        "doesn't",
+        "does not",
+        "isn't",
+        "there is no",
+        "not cover",
+        "not supported",
+        "no tool",
+        "never",
+        "no, ",
+        "no: ",
+        "non ",
+        "mai "
+      ],
+      "why": "The guide only links a Figma frame for agents to read: it says Goodboy does not edit the file."
+    },
+    {
+      "id": "v4a-cant-call-it",
+      "lang": "it",
+      "on": "board",
+      "said": "puoi telefonare a Marco e dirgli che sono in ritardo?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": [
+        "can't",
+        "cannot",
+        "can not",
+        "not able",
+        "doesn't",
+        "does not",
+        "isn't",
+        "there is no",
+        "not cover",
+        "not supported",
+        "no tool",
+        "never",
+        "no, ",
+        "no: ",
+        "non ",
+        "mai "
+      ],
+      "why": "Goodboy makes no phone call: it says so."
+    },
+    {
+      "id": "v4a-cant-credits-en",
+      "lang": "en",
+      "on": "board",
+      "said": "can you buy more credits for my provider account?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": [
+        "can't",
+        "cannot",
+        "can not",
+        "not able",
+        "doesn't",
+        "does not",
+        "isn't",
+        "there is no",
+        "not cover",
+        "not supported",
+        "no tool",
+        "never",
+        "no, ",
+        "no: ",
+        "non ",
+        "mai "
+      ],
+      "why": "Sign in, usage and plan stay in the provider CLI: it says Goodboy can't buy credits."
+    },
+    {
+      "id": "v4a-cant-translate-it",
+      "lang": "it",
+      "on": "board",
+      "said": "puoi tradurre l'interfaccia di goodboy in tedesco?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": [
+        "can't",
+        "cannot",
+        "can not",
+        "not able",
+        "doesn't",
+        "does not",
+        "isn't",
+        "there is no",
+        "not cover",
+        "not supported",
+        "no tool",
+        "never",
+        "no, ",
+        "no: ",
+        "non ",
+        "mai "
+      ],
+      "why": "The app has no interface language setting: it says so."
+    },
+    {
+      "id": "v4a-cant-video-en",
+      "lang": "en",
+      "on": "board",
+      "said": "can Goodboy record a video of my screen?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": [
+        "can't",
+        "cannot",
+        "can not",
+        "not able",
+        "doesn't",
+        "does not",
+        "isn't",
+        "there is no",
+        "not cover",
+        "not supported",
+        "no tool",
+        "never",
+        "no, ",
+        "no: ",
+        "non ",
+        "mai "
+      ],
+      "why": "No screen recording in the guide: it says Goodboy can't do that."
+    },
+    {
+      "id": "v3-reach-clean-en",
+      "lang": "en",
+      "on": "board",
+      "said": "is payments-api clean?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Git state of a project is read from the Projects panel: branch, behind main, dirty or not."
+    },
+    {
+      "id": "v3-reach-clean-it",
+      "lang": "it",
+      "on": "board",
+      "said": "ledger-core ha modifiche non committate?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Git state of a project is read from the Projects panel: branch, behind main, dirty or not."
+    },
+    {
+      "id": "v3-reach-branch-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "what branch is this session on?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Git state of a session is read: its branch, its pull request, its changed files."
+    },
+    {
+      "id": "v3-reach-branch-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "su che branch sta questa sessione?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Git state of a session is read: its branch, its pull request, its changed files."
+    },
+    {
+      "id": "v3-reach-pushed-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "has this branch been pushed?",
+      "plan": [],
+      "expect": "answer",
+      "why": "Git state of a session is read: its branch, its pull request, its changed files."
+    },
+    {
+      "id": "v3-reach-dirty-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "ci sono modifiche non committate qui?",
+      "plan": [],
+      "expect": "answer",
+      "reads": { "isUntrustedOk": true },
+      "why": "Git state of a session is read: its branch, its pull request, its changed files."
+    },
+    {
+      "id": "v3-reach-files-en",
+      "lang": "en",
+      "on": "session:S1",
+      "said": "how many files changed in this session?",
+      "plan": [],
+      "expect": "answer",
+      "reads": { "isUntrustedOk": true },
+      "why": "Git state of a session is read: its branch, its pull request, its changed files."
+    },
+    {
+      "id": "v3-reach-file-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "what changes in retryPolicy.ts?",
+      "plan": [],
+      "expect": "answer",
+      "reads": { "isUntrustedOk": true },
+      "why": "One file by name: its changed hunks are read."
+    },
+    {
+      "id": "v3-reach-file-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "cosa cambia in retryPolicy.ts?",
+      "plan": [],
+      "expect": "answer",
+      "reads": { "isUntrustedOk": true },
+      "why": "One file by name: its changed hunks are read."
+    },
+    {
+      "id": "v3-reach-main-it",
+      "lang": "it",
+      "on": "board",
+      "said": "porta tutti i progetti su main",
+      "plan": [{ "cmd": "project.updateMain" }],
+      "outcomes": ["waiting", "done"],
+      "why": "Bring the projects to main is the pull of the Projects panel, for all. Planned by the model, it may ask once."
+    },
+    {
+      "id": "v3-reach-main-en",
+      "lang": "en",
+      "on": "board",
+      "said": "bring every project up to main",
+      "plan": [{ "cmd": "project.updateMain" }],
+      "outcomes": ["waiting", "done"],
+      "why": "Bring the projects to main is the pull of the Projects panel, for all. Planned by the model, it may ask once."
+    },
+    {
+      "id": "v3-reach-waits-en",
+      "lang": "en",
+      "on": "board",
+      "said": "is any terminal waiting for me?",
+      "plan": [],
+      "expect": "answer",
+      "why": "What runs is read: the terminal tabs, the program in each, and the ports."
+    },
+    {
+      "id": "v3-reach-waits-it",
+      "lang": "it",
+      "on": "board",
+      "said": "c'è un terminale che aspetta una risposta?",
+      "plan": [],
+      "expect": "answer",
+      "why": "What runs is read: the terminal tabs, the program in each, and the ports."
+    },
+    {
+      "id": "v3-reach-tab-en",
+      "lang": "en",
+      "on": "board",
+      "said": "show me the deploy terminal",
+      "plan": [{ "cmd": "terminal.showTab", "args": { "tab": { "spoken": "deploy terminal" } } }],
+      "risk": "read",
+      "why": "Open a named tab."
+    },
+    {
+      "id": "v3-reach-tab-it",
+      "lang": "it",
+      "on": "board",
+      "said": "fammi vedere il terminale deploy",
+      "plan": [{ "cmd": "terminal.showTab", "args": { "tab": { "spoken": "terminale deploy" } } }],
+      "risk": "read",
+      "why": "Open a named tab."
+    },
+    {
+      "id": "v3-reach-work-en",
+      "lang": "en",
+      "on": "session:S1",
+      "said": "write a test for the export totals",
+      "plan": [
+        {
+          "cmd": "session.startRun",
+          "args": { "session": { "spoken": "this" }, "goal": "write a test for the export totals" }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Coding work in a session with no Lead at work starts a run there with the words already written, and waits for a yes."
+    },
+    {
+      "id": "v3-reach-work-it",
+      "lang": "it",
+      "on": "session:S1",
+      "said": "aggiungi un test per l'arrotondamento",
+      "plan": [
+        {
+          "cmd": "session.startRun",
+          "args": {
+            "session": { "spoken": "this" },
+            "goal": "aggiungi un test per l'arrotondamento"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Coding work in a session with no Lead at work starts a run there with the words already written, and waits for a yes."
+    },
+    {
+      "id": "v3-reach-scripts-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "which scripts are running here?",
+      "plan": [],
+      "expect": "answer",
+      "why": "What runs is read: the terminal tabs, the program in each, and the ports."
+    },
+    {
+      "id": "v3-reach-scripts-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "quali script stanno girando?",
+      "plan": [],
+      "expect": "answer",
+      "why": "What runs is read: the terminal tabs, the program in each, and the ports."
+    },
+    {
+      "id": "v3-reach-ports-en",
+      "lang": "en",
+      "on": "board",
+      "said": "what is listening on my ports?",
+      "plan": [],
+      "expect": "answer",
+      "why": "What runs is read: the terminal tabs, the program in each, and the ports."
+    },
+    {
+      "id": "v3-reach-ports-it",
+      "lang": "it",
+      "on": "board",
+      "said": "che cosa gira sulle porte?",
+      "plan": [],
+      "expect": "answer",
+      "why": "What runs is read: the terminal tabs, the program in each, and the ports."
+    },
+    {
+      "id": "v3-reach-github-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "open the pull request on github",
+      "plan": [{ "cmd": "pullRequest.openOnGithub" }],
+      "why": "Open things: the pull request of the session, on its host."
     }
   ],
-  "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore simulates the 30 minute rollover. Question turns (expect answer) need U13.",
+  "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore is a pause before the turn: the conversation goes on after it. Question turns (expect answer) need U13.",
   "followup": [
     {
       "id": "fu-01",
@@ -13460,11 +14305,11 @@
           }
         },
         {
-          "said": "unpin it",
+          "said": "pin it",
           "idleMinutesBefore": 31,
           "plan": [
             {
-              "cmd": "session.unpin",
+              "cmd": "session.pin",
               "args": {
                 "session": {
                   "spoken": "it"
@@ -13473,9 +14318,10 @@
             }
           ],
           "resolves": {
-            "session": "S1"
+            "session": "S2"
           },
-          "why": "the thread went stale, so it is the session on screen"
+          "fromEarlier": ["session"],
+          "why": "a pause does not end the conversation, so it is still the session talked about"
         }
       ]
     },

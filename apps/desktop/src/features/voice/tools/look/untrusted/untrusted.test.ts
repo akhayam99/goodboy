@@ -20,8 +20,13 @@ import {
   type Message,
   type MessageId,
   type PrCheckRun,
+  type WorkspaceId,
 } from '@goodboy/types';
-import type { TerminalTabId } from '../../../../../shared/types/terminal';
+import type {
+  TerminalOwner,
+  TerminalTab,
+  TerminalTabId,
+} from '../../../../../shared/types/terminal';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   githubOf,
@@ -30,12 +35,16 @@ import {
   northwindFixture,
   resetStoryStore,
   storySpies,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { registerTerminalText } from '../../../../../shared/components/GenericTerminalPanel/terminalText';
 import type { PullRequestRef } from '../../../../commands/resolvedArgs';
+import { terminalOwnerKey } from '../../../../../store/slices/terminal/terminalOwner';
+import { terminalFacts } from '../../../../terminal/terminalFacts';
 import { handleTableOf } from '../../handleTableOf';
 import { runLookTool } from '../../runLookTool';
+import { warmLooks } from '../../warmLooks';
 import { lookSession } from '../lookSession';
 import { lookCheckLog } from './lookCheckLog';
 import { lookDiff } from './lookDiff';
@@ -46,6 +55,20 @@ import { stripAnsi } from './stripAnsi';
 import { untrustedCache } from './untrustedCache';
 import { UNTRUSTED_CAPS } from './untrustedCaps';
 import type { UntrustedRead } from './untrustedRead';
+
+type TabParams = {
+  readonly id: string;
+};
+
+type LiveParams = {
+  readonly id: string;
+  readonly foregroundPid: number;
+  readonly isSecretInput?: boolean | null;
+};
+
+type ReadParams = {
+  readonly terminalId: string | null;
+};
 
 const NOW = Date.parse('2026-12-15T12:00:00.000Z');
 const JOB = 'https://github.com/northwind/payments-api/actions/runs/9001/job/42';
@@ -204,26 +227,53 @@ describe('look.checkLog', () => {
 });
 
 describe('look.terminal', () => {
-  it('reads the last 60 lines of the tab in front with ANSI stripped', () => {
+  const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-northwind-terminals' });
+  const owner: TerminalOwner = { kind: 'workspace', workspaceId: WORKSPACE };
+  const tabOf = ({ id }: TabParams): TerminalTab => ({
+    id: brandId<TerminalTabId>({ value: id }),
+    owner,
+    title: id,
+    cwd: '/work/northwind',
+    status: 'running',
+    createdAt: 1,
+  });
+  const FRONT = tabOf({ id: 'tab-front' });
+  const NAMED = tabOf({ id: 'tab-named' });
+  const liveOf = ({ id, foregroundPid, isSecretInput = false }: LiveParams) => ({
+    id,
+    cwd: '/work/northwind',
+    pid: 10,
+    foregroundPid,
+    isSecretInput,
+  });
+  const read = ({ terminalId }: ReadParams) =>
+    lookTerminal({ state: store.getState(), terminalId, workspaceId: WORKSPACE });
+
+  beforeEach(() => {
+    terminalFacts.clear();
     store.setState({
-      terminalSelection: {
-        sessionId: null,
-        worktree: null,
-        terminalId: brandId<TerminalTabId>({ value: 'tab-front' }),
-      },
+      currentWorkspaceId: WORKSPACE,
+      terminalSelection: null,
+      terminalTabs: { [terminalOwnerKey({ owner })]: [FRONT, NAMED] },
     });
+    store
+      .getState()
+      .openDrawer({ kind: 'terminal', sessionId: null, payload: { terminalId: FRONT.id } });
+  });
+
+  it('reads the last 60 lines of the tab the panel shows when none was picked', () => {
     const off = registerTerminalText({
       terminalId: 'tab-front',
       reader: () => logLines(100).join('\n'),
     });
 
-    const read = lookTerminal({ state: store.getState(), terminalId: null });
+    const result = read({ terminalId: null });
     off();
 
-    expect(read.text.split('\n')).toHaveLength(UNTRUSTED_CAPS.terminalLines);
-    expect(read.text).not.toContain(ESC);
-    expect(read.isTruncated).toBe(true);
-    expect(read.concluded).toBe('Terminal: last 60 lines');
+    expect(result.text.split('\n')).toHaveLength(UNTRUSTED_CAPS.terminalLines);
+    expect(result.text).not.toContain(ESC);
+    expect(result.isTruncated).toBe(true);
+    expect(result.concluded).toBe('Terminal: last 60 lines');
   });
 
   it('reads a named tab, caps a very long line and the total size', () => {
@@ -232,23 +282,153 @@ describe('look.terminal', () => {
       reader: () => Array.from({ length: 60 }, () => 'x'.repeat(1000)).join('\n'),
     });
 
-    const read = lookTerminal({ state: store.getState(), terminalId: 'tab-named' });
+    const result = read({ terminalId: 'tab-named' });
     off();
 
-    expect(read.text.length).toBeLessThanOrEqual(UNTRUSTED_CAPS.linesChars);
-    expect(read.text.split('\n').every((line) => line.length <= UNTRUSTED_CAPS.lineChars)).toBe(
+    expect(result.text.length).toBeLessThanOrEqual(UNTRUSTED_CAPS.linesChars);
+    expect(result.text.split('\n').every((line) => line.length <= UNTRUSTED_CAPS.lineChars)).toBe(
       true,
     );
-    expect(read.isTruncated).toBe(true);
+    expect(result.isTruncated).toBe(true);
   });
 
-  it('reads no tab and a tab without scrollback as not available', () => {
-    expect(lookTerminal({ state: store.getState(), terminalId: null }).concluded).toContain(
-      'Not available',
+  it('reads a tab that is not on screen from the scrollback Rust keeps and says a program waits', async () => {
+    stubStoryInvoke({
+      terminal_list_live: () => [
+        liveOf({ id: 'tab-front', foregroundPid: 10 }),
+        liveOf({ id: 'tab-named', foregroundPid: 77 }),
+      ],
+      terminal_snapshot: ({ sessionId }: { readonly sessionId: string }) => ({
+        data: btoa(
+          sessionId === 'tab-named' ? `installing${ESC}[0m\r\nProceed? [Y/n] ` : 'northwind % ',
+        ),
+        offset: 12,
+        exitCode: null,
+      }),
+    });
+
+    await warmLooks({
+      looks: [{ tool: 'look.terminal' }],
+      state: store.getState(),
+      workspaceId: WORKSPACE,
+    });
+    const waiting = read({ terminalId: 'tab-named' });
+    const idle = read({ terminalId: null });
+
+    expect(waiting.text).toBe('installing\nProceed? [Y/n]');
+    expect(waiting.shell).toBe('waiting');
+    expect(waiting.question).toBe('Proceed? [Y/n]');
+    expect(waiting.concluded).toBe('Terminal: last 2 lines, a program waits for an answer');
+    expect(idle.shell).toBe('atPrompt');
+    expect(idle.question).toBeNull();
+  });
+
+  it('names a password prompt as a secret, by the echo flag or by its line', async () => {
+    stubStoryInvoke({
+      terminal_list_live: () => [
+        liveOf({ id: 'tab-front', foregroundPid: 77, isSecretInput: true }),
+        liveOf({ id: 'tab-named', foregroundPid: 78 }),
+      ],
+      terminal_snapshot: ({ sessionId }: { readonly sessionId: string }) => ({
+        data: btoa(sessionId === 'tab-named' ? 'Enter passphrase for key:' : 'Continue'),
+        offset: 5,
+        exitCode: null,
+      }),
+    });
+
+    await warmLooks({
+      looks: [{ tool: 'look.terminal' }],
+      state: store.getState(),
+      workspaceId: WORKSPACE,
+    });
+
+    expect(read({ terminalId: null }).shell).toBe('secret');
+    expect(read({ terminalId: 'tab-named' }).shell).toBe('secret');
+  });
+
+  it('keeps the state unknown when the live list cannot be read', async () => {
+    stubStoryInvoke({ terminal_list_live: () => Promise.reject(new Error('gone')) });
+    const off = registerTerminalText({ terminalId: 'tab-front', reader: () => 'northwind %' });
+
+    await warmLooks({
+      looks: [{ tool: 'look.terminal' }],
+      state: store.getState(),
+      workspaceId: WORKSPACE,
+    });
+    const result = read({ terminalId: null });
+    off();
+
+    expect(result.shell).toBe('unknown');
+    expect(result.text).toBe('northwind %');
+  });
+
+  it('reads no tab, a closed tab and a tab without scrollback as not available', () => {
+    expect(read({ terminalId: 'gone' }).concluded).toBe(
+      'Not available: That terminal tab is closed.',
     );
-    expect(lookTerminal({ state: store.getState(), terminalId: 'gone' }).concluded).toContain(
-      'Not available',
-    );
+    expect(read({ terminalId: null }).concluded).toContain('Not available');
+    store.setState({ terminalTabs: {} });
+
+    expect(read({ terminalId: null }).concluded).toBe('Not available: No terminal tab is open.');
+  });
+
+  it('lists every open tab with its owner, the one in front and what its shell does', async () => {
+    stubStoryInvoke({
+      terminal_list_live: () => [
+        liveOf({ id: 'tab-front', foregroundPid: 10 }),
+        liveOf({ id: 'tab-named', foregroundPid: 77 }),
+      ],
+      terminal_snapshot: ({ sessionId }: { readonly sessionId: string }) => ({
+        data: btoa(sessionId === 'tab-front' ? 'northwind % ' : 'Overwrite? (y/n)'),
+        offset: 3,
+        exitCode: null,
+      }),
+    });
+    const handles = handleTableOf();
+
+    await warmLooks({
+      looks: [{ tool: 'look.terminals' }],
+      state: store.getState(),
+      workspaceId: WORKSPACE,
+    });
+    const run = runLookTool({
+      tool: 'look.terminals',
+      args: {},
+      state: store.getState(),
+      handles,
+      workspaceId: WORKSPACE,
+      now: NOW,
+    });
+
+    expect(run).toEqual({
+      isOk: true,
+      data: {
+        count: 2,
+        concluded: '2 terminal tabs',
+        terminals: [
+          {
+            handle: expect.any(String),
+            name: 'tab-front',
+            owner: 'workspace',
+            folder: 'northwind',
+            isInFront: true,
+            shell: 'atPrompt',
+            isWaitingForInput: false,
+          },
+          {
+            handle: expect.any(String),
+            name: 'tab-named',
+            owner: 'workspace',
+            folder: 'northwind',
+            isInFront: false,
+            shell: 'waiting',
+            isWaitingForInput: true,
+          },
+        ],
+      },
+    });
+    expect(JSON.stringify(run)).not.toContain('Overwrite');
+    expect(handles.entryOf({ handle: 'tab2' })?.value).toBe('tab-named');
   });
 
   it('refuses a handle that is not a terminal tab through the dispatch', () => {

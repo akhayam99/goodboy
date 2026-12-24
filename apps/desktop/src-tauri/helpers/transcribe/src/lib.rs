@@ -1,6 +1,7 @@
 pub mod command;
 pub mod diarize;
 pub mod echo;
+pub mod evidence;
 pub mod guard;
 pub mod language_lock;
 pub mod pipeline;

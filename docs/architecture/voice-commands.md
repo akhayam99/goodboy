@@ -113,7 +113,26 @@ write fails it shows the last one that did save (`turnWrites`). The
 store keeps `voiceTurns` by id and `voiceTurnIds` newest first, so a row
 subscribes to one entry. The loop and its plan share one id, so one phrase is
 one row. A turn that read untrusted text keeps `isTainted` once set, and the
-summary fold gets only the outcome line the app wrote for it. A row copied from
+summary fold gets only the lines the app wrote for it (`turnLineOf` with
+`isForSummary`): what was said, the reads, the steps and the outcome, never the
+answer or a question the model wrote. The conversation is one `voice_threads`
+row per topic. A phrase keeps the topic it was said in: `ensureVoiceTopic` gives
+its id before the phrase starts, on the loop and on `PlanRun.threadId`, and
+`notePlanTurn`, `noteAskedTurn` and the loop pass it to `recordVoiceTurn`,
+which takes no null: a turn never goes to "the newest topic". The first
+phrase of a workspace has no topic yet, so `ensureVoiceTopic` holds a new one in
+memory and nothing is written until a turn lands in it. A phrase that did
+nothing leaves no row, so no empty topic shows in the chat or counts among
+the twenty kept. Every write goes through `saveVoiceThread`, a compare and
+swap: it reads the row, applies the change, and writes only where the stored
+row is still the one it read. If another window wrote first it reads again
+and applies the same change, four times at most, then fails with the error
+of a failed save. Recording a turn, a picked option, the fold and the close
+of a topic all pass through it (`write` in `threadActions`). A fold is
+dropped when the summary or the turns it read are no longer there. The result
+goes in `voiceThread` only when that topic is the one in front. A late answer
+after a workspace change or after New topic is saved in its own topic, keeps
+that topic's `lastAt`, and closes no other one. A row copied from
 the old `voice_history` has no workspace or thread. Each step keeps its ids
 and its inverse call. `undoHistoryEntry` undoes the steps of an entry in
 reverse, through the undo stack in the same run and through the saved inverse
@@ -175,17 +194,81 @@ snapshot the step was given, scores it, and decides:
   declares for the argument, so a command that takes one must declare them.
 - A spoken ordinal ("la prima", "the second one", "2") is read by `ordinalOf`.
 
+## The terminal
+
+The terminal tab in front is `frontTerminalOf`: the docked tab, the focused
+panel of a split, or the tab `shownTerminalOf` gives, the function the panel
+itself selects with. The screen default, `look.terminal`, `terminal.closeTab`
+and the tab index all read it, so two open tabs with none picked still have a
+tab in front. `terminalSelection` is written only by a restore, so nothing may
+read it alone.
+
+What a tab does comes from `terminalFacts`, a cache `refreshTerminalFacts`
+fills from `terminal_list_live` and `terminal_snapshot`, in the `prepare` of
+each terminal command and before a terminal look. `terminalWaitOf` reads a fact
+as `atPrompt`, `running`, `waiting` with the last line as the question,
+`secret`, `ended` or `unknown`. `secret` is the echo off with line input
+(`terminal_input_mode.rs`), or a last line that asks for a password, a token
+or a passphrase. That line is read before every other answer, the idle shell
+included, where it must end with a colon or a question mark so a prompt like
+`secrets >` stays `atPrompt`. No command types into a `secret` tab. A fact whose foreground
+or echo flag came back null is `unknown`, never `atPrompt`: a command opens
+another tab, and a key or an answer refuses with the words of
+`terminalUnreadOf`, at the plan and again at the yes. Ctrl C alone types
+nothing, so it stays possible there behind its card. A shell can ask by itself
+at start (an update, `[Y/n]`): no program runs in front, yet the tab is
+`waiting`, so a key answers it and a command opens another tab.
+
+- `terminal.press` takes keys from a closed set (`terminalKeysOf`), at most
+  six. It runs at once when the person said the key and the tab is `waiting`
+  and on screen (`isTabOnScreen`). Ctrl C, a tab that is not `waiting`, a tab
+  that is not on screen and a key the person did not say ask first. That last
+  rule is `gateStep`: a command that declares `isSaid` and gets false asks,
+  in a clean conversation too. `startPlan` puts the words of the person on its
+  `PlanRun` as `said`, so the fast lane answers `isSaid` like the loop does.
+  The card of a tab that is not on screen names the tab and its question. A
+  key the person said goes at once to the tab on screen after a read of
+  outside text too: `isSaid` compares the raw sentence,
+  never the corrected one (`areKeysSaid`), whole keys in the order asked, never
+  their bytes, so "press down" does not say Esc. A sentence that negates the
+  key ("non premere y", "don't press y") does not count.
+- `terminal.answer` types one short line and Enter. It is `confirm` whatever
+  the phrase says, and refuses a shell at its prompt.
+- The question a program printed is text from outside. `quote` names it and
+  `gateStep` keeps it on the step as `quoted`. `stepResultOf` then marks the
+  result untrusted, so the loop fences it, and sets `isTainted` before the
+  round that reads it. The memory and the failure reason say `a question` in
+  its place (`unquotedOf`), so a plan no model read after leaves no taint.
+- Both keep the tab, the state and the question in `seen`, read the fact again
+  at the yes and refuse with `TERMINAL_MOVED` when one changed. After the write
+  `settleTerminalOutput` waits for new output, at most ten short polls.
+- `terminal.newTab` opens in the place `terminalPlaceOf` gives: the terminal in
+  front when the phrase names no other session, else the session.
+
 ## A spoken shell command
 
 `terminal.run` is `confirm` through its declared risk, whatever the phrase
-says, and has no undo. Its card shows the exact line and the folder, and `seen` holds the mount, the
-folder and the line, so a changed mount or saved script refuses. The line is
-one line of text: an empty one or one with a control character fails the step.
-The folder is the mount of the named project, or the mount in front, or a
-failure that asks for a project when the session holds several and none is in
-front. A saved script of that project whose name equals the spoken line wins and
-runs through `startScriptRun` like `script.run`. Any other line is typed into a
-fresh tab of the terminal the app opens, never into a shell the voice picked.
+says, and has no undo. Its card shows the exact line and the folder, and `seen`
+holds the place, the mount, the folder and the line, so a changed place, mount
+or saved script refuses. The line is one line of text: an empty one or one with
+a control character fails the step. `terminalRunTargetOf` picks the place. The
+tab in front takes the line when its shell is at the prompt and the phrase
+names no project, and the card says where that tab was opened, because the
+shell may have moved since. That write starts with a line kill, so characters
+already typed at the prompt are not joined to the command. A busy tab in front gives a fresh tab of the same
+owner. A named project gives its mount in the session, or its own folder in the
+workspace terminal when no session mounts it. A saved script of that project
+whose name equals the spoken line wins and runs through `startScriptRun` like
+`script.run`.
+
+## Projects to main
+
+`project.updateMain` calls `pullRepoBases`, the action behind the pull of the
+Projects panel, for one named project or every repository of the workspace. It
+is `act` with no undo: `checkout_update_base` only fast forwards main and never
+forces, which is why the panel asks nothing either.
+The answer holds one line per project from `pullBaseSummary`. A phrase that
+read text from outside still asks first.
 
 ## The map is covered by a test
 
@@ -239,8 +322,18 @@ keeps them stable.
 
 The look tools are pure readers of the store snapshot they are given, one file
 each in `features/voice/tools/look/`: `lookScreen`, `lookSessions`,
-`lookSession`, `lookPullRequest`, `lookBoard`, `lookTasks`, `lookCalendar`, `lookSettings` and
-`lookWatches`. They reuse the answer builders (`pullRequestReadOf`,
+`lookSession`, `lookPullRequest`, `lookBoard`, `lookTasks`, `lookCalendar`, `lookSettings`,
+`lookWatches`, `lookTerminals`, `lookProjects` and `lookGuide`. Before a look that needs a
+fresh fact, `warmLooks` reads it once, bounded in time: the terminal facts for
+`look.terminal` and `look.terminals`, the base divergence for `look.projects`
+when the last check is older than a minute (`loadRepoFacts`), and the guide index for
+`look.guide` (`loadGuideIndex`, a lazy chunk). `look.guide` is the only source for a
+question on how the app works: the guide chapters and the body of the feature pages,
+never their contributor part. Its handle has the kind `guide`, which `say` shows as a
+row that opens the chapter and which never joins the focus. A guide that did not
+load fails the look with "The guide can't be read right now", never with "the guide
+has nothing" (`runLookTool`). A fact nobody could read comes
+back as `unknown` or `null`, never as no or zero. They reuse the answer builders (`pullRequestReadOf`,
 `boardLanesOf`, `needsYouOf`, `spendOf`, `workLinksOf`, `trackerTasksOf`) so a
 number is computed once. A row of `lookSessions` carries the pull request with its
 checks and whether the Lead works or has finished, so "the session with the
@@ -265,8 +358,9 @@ never as a throw. The caps are in `UNTRUSTED_CAPS`.
   never loaded it calls `readCheckLog`, the loader the PR page uses, and says to
   look again.
 - `look.terminal` takes an optional terminal tab handle, else the tab in front.
-  It reads the scrollback the terminal registers in `terminalText`, last 60
-  lines.
+  It reads the scrollback the terminal registers in `terminalText`, or the Rust
+  scrollback when the tab is not drawn, last 60 lines. It adds `shell`, the
+  state from `terminalWaitOf`, and `question`.
 - `look.transcript` takes an agent handle and reads the last 40 lines of its
   messages.
 - `look.page` reads the text of the page in the browser panel of the session in
@@ -382,7 +476,13 @@ carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 
 `buildVoiceTurn` writes the round prompt. Its size does not grow with the
 thread: the topic summary, the last 6 turns, the focus refs, the screen, the
-open watches, the open confirm and the results of this phrase only.
+open watches, the open confirm and the results of this phrase only. A turn is
+one line from `turnLineOf`: its day and hour, what was said, the one line
+conclusion of each read, the result of each step, the answer shown (400
+characters at most) and a question asked back with its options and its pick.
+Every part is cut by `VOICE_MEMORY_LIMITS`, and `turnLineOf.test.ts` checks that
+60 turns give the same prompt size as 12. The whole block stays inside
+`untrustedBlock`, and a `Now:` line follows it.
 `parseVoiceTurn` reads the answer, `{ "calls": [...], "final": true }`. A round
 holds look calls and do calls, or one `ask`, or one `say`. It refuses an id, an
 unknown tool, a look call that names an object in words and a ninth call. A
@@ -395,7 +495,12 @@ final do calls. One invalid answer gets one retry with the reason.
   phrase that changes something, through `PlanRun.isTainted`. A step that only
   opens a place of the app runs at once. `browser.open` asks when `isLeaving`
   says the address is not on this computer, because an address can carry words
-  out. Free text fields of a look result (titles)
+  out. The answer of such a phrase stays in the memory, so the taint is carried:
+  while a tainted turn is among the turns the model gets (`isMemoryTainted`), a
+  do step of a later loop asks when its command has no undo and is not `read`,
+  or leaves this computer. A step forced this way carries `reason:
+'outsideText'` on its pending confirm, and the card says so. A fast lane plan
+  is not gated: no model read the memory to make it. Free text fields of a look result (titles)
   come back inside `untrustedBlock`.
 - **Dos** become steps of one plan, appended round after round, and run by
   `runVoicePlan` with every gate. `onlyIf` on a step names an earlier step and
@@ -410,9 +515,15 @@ final do calls. One invalid answer gets one retry with the reason.
   phrase took the loop is dropped. A new heard line alone does not end the loop.
   A plan waiting for a yes keeps its own claim, so a yes still runs it after a
   newer phrase answered.
+- **Heard.** The first answer may carry `"heard"`, the sentence as it was
+  meant. `heardFixOf` takes it only for a spoken phrase, when at most 30
+  percent of the letters changed and at most one word was added. The turn and
+  the memory then keep the fixed sentence and a `heard` item keeps the raw
+  words. The shortlist, the control lane and `settleGuessedSteps` read the raw
+  words, so a fix never picks a command or skips a yes.
 - **Turn items** sit on `voiceLoop` for the UI: `read` (tool, label, one-line
   conclusion, `isUntrusted`), `action` (the step index), `choice`, `answer`
-  (markdown, refs, `asOf`) and `end`. Reads have no number and no undo. The
+  (markdown, refs, `asOf`), `heard` and `end`. Reads have no number and no undo. The
   history and the thread record one turn when the phrase ends.
 - **The dock pane reads the turns.** `AssistantPane` draws the stored items of
   each `voiceTurns` row and the live plan of the same id. A pick on an open
@@ -592,6 +703,10 @@ named it spawns `claude` for `anthropic` and refuses the others.
 path instead: the path is the desktop Rust test binary (`cargo test --lib
 --no-run` prints it), and the ignored test `answers_one_eval_prompt` calls
 `run_summarize` with the prompt. It is test code, so no build ships it.
+`voiceEval.conversation.test.ts` says the conversations of
+`fixtures/voice-conversations.json` to the real store and loop with a scripted
+model, and checks what the prompt of each turn holds: a question and its reply,
+a pronoun after an answer, a correction, a restart and a new topic.
 `voiceEval.loopReplay.test.ts` passes `replayModelOf`, which answers each
 round from the recorded turns of `fixtures/voice-replay.json`, keyed by case id,
 and fails a round nobody recorded. That test runs on every pull request, grades
@@ -602,6 +717,7 @@ the same way and never calls a provider.
 - Types and wraps: `apps/desktop/src/features/commands/`; the map is in
   `features/commands/map/`, one file per command and one array per area
   (`navigationCommands`, `sessionCommands`, `leadCommands`, `terminalCommands`,
+  `projectCommands`,
   `lookCommands`, `voiceCommands`, `pullRequestCommands`, `reviewCommands`,
   `diffCommands`, `worktreeCommands`, `branchCommands`, `reportActionCommands`,
   `workBoardCommands` for calendar, reminders, meetings, notifications, linked

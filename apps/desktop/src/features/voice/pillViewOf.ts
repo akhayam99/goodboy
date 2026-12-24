@@ -2,13 +2,13 @@ import type { VoiceDictation, VoiceHeard, VoiceMic } from '../../store/slices/vo
 
 export type PillView =
   | { readonly kind: 'none' }
-  | { readonly kind: 'listening'; readonly said: string; readonly pendingWords: number }
+  | { readonly kind: 'listening'; readonly said: string; readonly pendingWords: string }
   | { readonly kind: 'working'; readonly said: string }
   | {
       readonly kind: 'dictating';
       readonly name: string;
       readonly said: string;
-      readonly pendingWords: number;
+      readonly pendingWords: string;
     }
   | { readonly kind: 'unloaded'; readonly heardId: string; readonly said: string };
 

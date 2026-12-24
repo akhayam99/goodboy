@@ -8,6 +8,9 @@ import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
 import { planHereOf } from '../../../features/voice/planHereOf';
 import { turnEntryOf } from '../../../features/voice/turnEntryOf';
 import type { WorkspaceId } from '@goodboy/types';
+import { openReplyOf } from '../../../features/voice/openReplyOf';
+import { focusWithRowsOf } from '../../../features/voice/thread/focusWithRowsOf';
+import { isMemoryTainted } from '../../../features/voice/thread/isMemoryTainted';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
 import { voiceContextOf } from '../../../features/voice/thread/voiceContextOf';
 import { patchHeard } from './patchHeard';
@@ -105,7 +108,7 @@ export const submitUtterance =
         id: heardId,
         captureId,
         said,
-        pendingWords: 0,
+        pendingWords: '',
         source,
         language,
         verdict: 'working',
@@ -129,14 +132,19 @@ export const submitUtterance =
     if (workspaceId !== null && get().voiceThread?.workspaceId !== workspaceId) {
       await get().loadVoiceThread({ workspaceId });
     }
+    const replied = isPicked ? null : openReplyOf({ state: get(), text: said, now: Date.now() });
+    if (replied !== null) {
+      const isPickedNow = await get().pickTurnChoice({ ...replied, ports });
+      return isPickedNow ? 'planned' : 'notUnderstood';
+    }
     const understand = await loadUnderstand();
     if (understand === null) {
       get().voiceMarkUnloaded({ heardId, said, language });
       return 'unloaded';
     }
     const thread = get().voiceThread;
-    const live =
-      thread !== null && isThreadLive({ thread, workspaceId, now: Date.now() }) ? thread : null;
+    const live = thread !== null && isThreadLive({ thread, workspaceId }) ? thread : null;
+    const focus = live === null ? [] : focusWithRowsOf({ thread: live });
     const route = await understand.understandUtterance({
       text: said,
       language,
@@ -155,9 +163,12 @@ export const submitUtterance =
           heardId,
           source,
           workspaceId,
-          focus: live?.focus ?? [],
+          focus,
+          isMemoryTainted: isMemoryTainted({ thread: live }),
         }),
-      ...(live === null ? {} : { context: voiceContextOf({ thread: live }), focus: live.focus }),
+      ...(live === null
+        ? {}
+        : { context: voiceContextOf({ thread: live, now: Date.now() }), focus }),
     });
     if (route.kind === 'looped') {
       return 'planned';
@@ -186,7 +197,15 @@ export const submitUtterance =
       if (workspaceId !== null) {
         await get().recordVoiceTurn({
           workspaceId,
-          turn: { id: heardId, said, headline: route.question, outcome: 'Asked back', refs: [] },
+          threadId: live?.id ?? get().ensureVoiceTopic({ workspaceId }),
+          turn: {
+            id: heardId,
+            said,
+            headline: route.question,
+            outcome: 'Asked back',
+            refs: [],
+            asked: { question: route.question, options: [], picked: null },
+          },
         });
       }
       return 'notUnderstood';
@@ -204,7 +223,7 @@ export const submitUtterance =
       source,
       steps: route.steps,
       ports,
-      focus: live?.focus ?? [],
+      focus,
       workspaceId,
     });
     return 'planned';

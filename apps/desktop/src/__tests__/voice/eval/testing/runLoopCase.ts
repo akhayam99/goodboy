@@ -8,6 +8,7 @@ import type { VoicePorts } from '../../../../features/commands/voicePorts';
 import type { AppStore } from '../../../../store/store';
 import { stubStoryInvoke, voiceTestKit, type StoryStore } from '../../../../store/storyHarness';
 import type { EvalModel, EvalModelPrompt, LoopObserved, RoundTiming } from '../loopEvalTypes';
+import { answerTextOf } from '../answerTextOf';
 import { failureReasonsOf } from '../failureReasonsOf';
 import { observedOutcomeOf } from '../observedOutcomeOf';
 import { inventedIdsOf } from '../inventedIdsOf';
@@ -277,6 +278,8 @@ export const runLoopCase = async ({
             verdict: state.voiceHeard?.verdict ?? null,
             hasQuestion: state.voiceHeard?.question !== undefined,
           }),
+    answer: answerTextOf({ items }),
+    rows: items.flatMap((item) => (item.kind === 'answer' ? item.refs.map((ref) => ref.kind) : [])),
     roundMs,
     timings,
     promptChars,

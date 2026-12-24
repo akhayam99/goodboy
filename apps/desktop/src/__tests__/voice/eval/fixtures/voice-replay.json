@@ -1,5 +1,29 @@
 {
   "turns": {
+    "v3-look-en": [
+      "{\"calls\":[{\"tool\":\"look.terminal\"}]}",
+      "{\"calls\":[{\"tool\":\"say\",\"args\":{\"text\":\"The deploy tab asks whether to overwrite the config of notify-relay, yes or no.\"}}]}"
+    ],
+    "v3-tabs-it": [
+      "{\"calls\":[{\"tool\":\"look.terminals\"}]}",
+      "{\"calls\":[{\"tool\":\"say\",\"args\":{\"text\":\"Hai due schede nel terminale del workspace: deploy aspetta una risposta, shell è libera.\"}}]}"
+    ],
+    "v3-press-en": [
+      "{\"calls\":[{\"tool\":\"terminal.press\",\"args\":{\"tab\":{\"spoken\":\"this\"},\"keys\":\"y\"}}],\"final\":true}"
+    ],
+    "v3-decide-en": [
+      "{\"calls\":[{\"tool\":\"look.terminal\"}]}",
+      "{\"calls\":[{\"tool\":\"terminal.press\",\"args\":{\"tab\":{\"spoken\":\"this\"},\"keys\":\"y\"}}],\"final\":true}"
+    ],
+    "v3-secret-en": [
+      "{\"calls\":[{\"tool\":\"look.terminal\"}]}",
+      "{\"calls\":[{\"tool\":\"say\",\"args\":{\"text\":\"The deploy tab asks for a password. I never type those: type it yourself.\"}}]}"
+    ],
+    "v3-update-all-it": ["{\"calls\":[{\"tool\":\"project.updateMain\"}],\"final\":true}"],
+    "v3-projects-en": [
+      "{\"calls\":[{\"tool\":\"look.projects\"}]}",
+      "{\"calls\":[{\"tool\":\"say\",\"args\":{\"text\":\"ledger-core is 3 commits behind main, payments-api is 1 behind with uncommitted changes, notify-relay is up to date.\"}}]}"
+    ],
     "loop-03": [
       "{\"calls\":[{\"tool\":\"look.board\"}]}",
       "{\"calls\":[{\"tool\":\"pullRequest.merge\",\"args\":{\"pullRequest\":{\"spoken\":\"payments-api\"}}}],\"final\":true}"
@@ -80,6 +104,14 @@
     ],
     "para-mount.createPullRequest-it2": [
       "{\"calls\":[{\"tool\":\"mount.createPullRequest\",\"args\":{\"mount\":{\"spoken\":\"this\"}}}],\"final\":true}"
+    ],
+    "v4a-how-en": [
+      "{\"calls\":[{\"tool\":\"look.guide\",\"args\":{\"query\":\"Lead decide agents start\"}}]}",
+      "{\"calls\":[{\"tool\":\"say\",\"args\":{\"text\":\"The Lead reads the code, sizes the work and starts the agents it needs, under a limit.\",\"target\":{\"handle\":\"g1\"}}}]}"
+    ],
+    "v4a-cant-deploy-en": [
+      "{\"calls\":[{\"tool\":\"look.guide\",\"args\":{\"query\":\"deploy production\"}}]}",
+      "{\"calls\":[{\"tool\":\"say\",\"args\":{\"text\":\"Goodboy can't deploy to production.\"}}]}"
     ]
   }
 }

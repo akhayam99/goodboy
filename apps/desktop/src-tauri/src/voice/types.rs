@@ -1,6 +1,7 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::meeting_recorder::capture::SAMPLE_RATE;
+use crate::transcribe::link::LanguageWords;
 
 pub(crate) const MAX_CAPTURE_SECONDS: usize = 30;
 pub(crate) const MAX_CAPTURE_SAMPLES: usize = MAX_CAPTURE_SECONDS * SAMPLE_RATE as usize;
@@ -45,7 +46,7 @@ pub(crate) struct StartedCapture {
 pub(crate) struct TranscriptPayload {
     pub capture_id: String,
     pub committed: String,
-    pub pending_words: usize,
+    pub pending_words: String,
     pub language: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub settled: Option<String>,
@@ -156,6 +157,13 @@ pub(crate) enum Unheard {
     Failed(String),
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+pub(crate) struct Vocabulary {
+    pub names: Vec<String>,
+    #[serde(default)]
+    pub words: LanguageWords,
+}
+
 pub(crate) fn vocabulary_of(words: Vec<String>) -> Vec<String> {
     words
         .into_iter()
@@ -167,6 +175,14 @@ pub(crate) fn vocabulary_of(words: Vec<String>) -> Vec<String> {
         })
         .filter(|word| !word.is_empty())
         .take(MAX_VOCABULARY_WORDS)
+        .collect()
+}
+
+pub(crate) fn words_of(words: LanguageWords) -> LanguageWords {
+    words
+        .into_iter()
+        .filter(|(language, _)| is_spoken_language(language))
+        .map(|(language, list)| (language, vocabulary_of(list)))
         .collect()
 }
 

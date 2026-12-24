@@ -61,7 +61,7 @@ const working = {
   id: 'heard-1',
   captureId: null,
   said: 'show me the board',
-  pendingWords: 0,
+  pendingWords: '',
   source: 'voice',
   language: 'en',
   verdict: 'working',

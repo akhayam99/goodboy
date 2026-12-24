@@ -457,19 +457,19 @@ describe('what the mic heard', () => {
     store.getState().voiceHearPartial({
       captureId: 'voice-capture-9',
       committed: 'archive everything',
-      pendingWords: 0,
+      pendingWords: '',
       language: 'en',
     });
     store.getState().voiceHearPartial({
       captureId: 'voice-capture-1',
       committed: 'apri la sessione del',
-      pendingWords: 2,
+      pendingWords: 'one two',
       language: 'it',
     });
 
     expect(store.getState().voiceHeard).toMatchObject({
       said: 'apri la sessione del',
-      pendingWords: 2,
+      pendingWords: 'one two',
       verdict: 'listening',
     });
     expect(store.getState().voiceMic).toBe('listening');
@@ -684,13 +684,14 @@ describe('the turns store', () => {
     expect((await savedRows()).find((row) => row.id === 'old-row')?.status).toBe('undone');
   });
 
-  it('folds a tainted turn as the outcome the app wrote, never the words from outside text', async () => {
+  it('marks a turn that read outside text, so the fold drops the words the model wrote', async () => {
     const workspaceId = kit.ports.readWorkspace();
     if (workspaceId === null) {
       throw new Error('the kit has no workspace');
     }
     await store.getState().recordVoiceTurn({
       workspaceId,
+      threadId: store.getState().ensureVoiceTopic({ workspaceId }),
       turn: {
         id: 'turn-log',
         said: 'why is lint red',
@@ -702,6 +703,7 @@ describe('the turns store', () => {
     });
     await store.getState().recordVoiceTurn({
       workspaceId,
+      threadId: store.getState().ensureVoiceTopic({ workspaceId }),
       turn: {
         id: 'turn-plain',
         said: 'what is open',
@@ -711,9 +713,11 @@ describe('the turns store', () => {
       },
     });
 
-    expect(store.getState().voiceThread?.turns.map((turn) => [turn.id, turn.headline])).toEqual([
-      ['turn-log', 'Answered'],
-      ['turn-plain', 'Two sessions are open.'],
+    expect(
+      store.getState().voiceThread?.turns.map((turn) => [turn.id, turn.isTainted === true]),
+    ).toEqual([
+      ['turn-log', true],
+      ['turn-plain', false],
     ]);
   });
 });

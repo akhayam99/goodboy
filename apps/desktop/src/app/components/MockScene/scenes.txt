@@ -97,6 +97,7 @@ assistant-action
 assistant-answer
 assistant-choice
 assistant-confirm
+assistant-conversation
 assistant-empty
 assistant-failed
 assistant-failover

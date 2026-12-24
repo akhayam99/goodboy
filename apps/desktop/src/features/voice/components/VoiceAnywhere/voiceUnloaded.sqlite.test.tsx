@@ -144,7 +144,7 @@ const holdAndSay = async ({ text }: SayParams): Promise<void> => {
       transcript: {
         captureId: 'voice-capture-1',
         committed: text,
-        pendingWords: 0,
+        pendingWords: '',
         language: 'en',
         isFinal: true,
       },

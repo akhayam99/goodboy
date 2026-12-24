@@ -17,6 +17,7 @@ type Params = {
   readonly callsLeft: number;
   readonly results: ReadonlyArray<VoiceToolResult>;
   readonly isTainted: boolean;
+  readonly isSpoken: boolean;
   readonly sentResults?: number;
 };
 
@@ -39,6 +40,7 @@ export const voiceTurnInputOf = ({
   callsLeft,
   results,
   isTainted,
+  isSpoken,
   sentResults,
 }: Params): VoiceTurnInput => ({
   tools,
@@ -53,5 +55,6 @@ export const voiceTurnInputOf = ({
   callsLeft,
   results,
   isTainted,
+  isSpoken,
   ...(sentResults === undefined ? {} : { sentResults }),
 });

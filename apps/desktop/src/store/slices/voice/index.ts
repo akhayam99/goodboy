@@ -60,9 +60,11 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     ...createLanguageActions({ set, get }),
     ...createListenActions({ set }),
     loadVoiceThread: thread.loadVoiceThread,
+    ensureVoiceTopic: thread.ensureVoiceTopic,
     recordVoiceTurn: thread.recordVoiceTurn,
     startVoiceTopic: thread.startVoiceTopic,
     foldVoiceThread: thread.foldVoiceThread,
+    noteVoicePick: thread.noteVoicePick,
   };
 };
 export { voiceInitialState } from './state';

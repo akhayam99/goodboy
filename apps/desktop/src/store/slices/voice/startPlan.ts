@@ -1,5 +1,6 @@
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { CONTROL_ONLY } from '../../../features/commands/controlOnly';
+import { liveThreadIdOf } from '../../../features/voice/thread/liveThreadIdOf';
 import { turnPlaceOf } from '../../../features/voice/turnPlaceOf';
 import { LOOP_KEY } from './loopKey';
 import { PLAN_KEY } from './planKey';
@@ -39,18 +40,21 @@ export const startPlan =
     stopLoop({ set, get, text: REPLACED_BY_NEWER });
     void closeLoopTurn({ set, get, text: REPLACED_BY_NEWER });
     const planId = crypto.randomUUID();
-    const thread = get().voiceThread;
     const meta = {
-      threadId:
-        thread !== null && workspaceId !== null && thread.workspaceId === workspaceId
-          ? thread.id
-          : null,
+      threadId: liveThreadIdOf({ thread: get().voiceThread, workspaceId }),
       workspaceId,
       origin,
       place: turnPlaceOf({ state: get(), focus }),
     };
     const claim = latest.claim({ key: PLAN_KEY });
-    const run = { ports, isCurrent: claim.isCurrent, focus, workspaceId };
+    const run = {
+      ports,
+      isCurrent: claim.isCurrent,
+      focus,
+      workspaceId,
+      threadId: workspaceId === null ? null : get().ensureVoiceTopic({ workspaceId }),
+      ...(origin === 'user' ? { said: utterance } : {}),
+    };
     planPorts.save({ planId, run });
     seedPlan({
       set,

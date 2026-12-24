@@ -114,7 +114,7 @@ const hear = async ({ committed, isFinal }: HearParams): Promise<void> => {
       transcript: {
         captureId: 'voice-capture-1',
         committed,
-        pendingWords: 0,
+        pendingWords: '',
         language: 'en',
         isFinal,
       },
@@ -161,12 +161,12 @@ describe('voice from any page', () => {
       store.getState().voiceHearPartial({
         captureId: 'voice-capture-1',
         committed: 'allow Lead to run',
-        pendingWords: 2,
+        pendingWords: 'the tests',
         language: 'en',
       }),
     );
-    await waitFor(() => expect(pill.textContent).toContain('allow Lead to run'));
-    expect(pill.textContent).not.toContain('the tests');
+    await waitFor(() => expect(pill.textContent).toContain('allow Lead to run the tests'));
+    expect(pill.querySelector('[data-heard-unsure]')?.textContent).toBe(' the tests');
     expect(store.getState().drawer).toBeNull();
 
     release();
@@ -324,7 +324,7 @@ describe('one tap and it listens', () => {
         spoken: {
           id: 'voice-phrase-1-1',
           said: 'merge the',
-          pendingWords: 1,
+          pendingWords: 'one',
           language: 'en',
           workspaceId: A.workspaceId,
           isFinal: false,
@@ -351,7 +351,7 @@ describe('one tap and it listens', () => {
       id: 'heard-1',
       captureId: null,
       said: 'show me the board',
-      pendingWords: 0,
+      pendingWords: '',
       source: 'voice',
       language: 'en',
       verdict: 'working',

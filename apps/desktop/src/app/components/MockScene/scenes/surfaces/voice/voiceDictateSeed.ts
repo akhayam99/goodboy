@@ -11,7 +11,7 @@ export const installVoiceDictate = (): void => {
       name: DICTATION_TARGETS.askSession,
       captureId: 'capture-dictate',
       said: 'aggiungi un test per payments-api',
-      pendingWords: 2,
+      pendingWords: 'di oggi',
     },
   });
 };

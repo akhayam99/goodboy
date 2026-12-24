@@ -26,7 +26,10 @@ export type EvalCase = {
   readonly reads?: {
     readonly max?: number;
     readonly isUntrustedOk?: boolean;
+    readonly tools?: ReadonlyArray<string>;
   };
+  readonly says?: ReadonlyArray<string>;
+  readonly opens?: string;
 };
 
 export type EvalTurn = {

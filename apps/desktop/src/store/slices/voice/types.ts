@@ -46,14 +46,25 @@ export type LoopParams = CoordinateParams & {
   readonly source: VoiceHistorySource;
   readonly focus: ReadonlyArray<VoiceFocusRef>;
   readonly workspaceId: WorkspaceId | null;
+  readonly isMemoryTainted: boolean;
 };
 
 export type VoiceThreadTargetParams = {
   readonly workspaceId: WorkspaceId;
 };
 
+export type LoadVoiceThreadParams = VoiceThreadTargetParams & {
+  readonly isFresh?: boolean;
+};
+
 export type RecordVoiceTurnParams = VoiceThreadTargetParams & {
+  readonly threadId: string;
   readonly turn: VoiceTurnInput;
+};
+
+export type NoteVoicePickParams = VoiceThreadTargetParams & {
+  readonly turnId: string;
+  readonly picked: string;
 };
 
 export type LoadVoiceTurnsParams = {
@@ -91,7 +102,7 @@ export type NoteVoiceLanguageParams = {
 export type HearPartialParams = {
   readonly captureId: string;
   readonly committed: string;
-  readonly pendingWords: number;
+  readonly pendingWords: string;
   readonly language: string;
 };
 
@@ -103,7 +114,7 @@ export type DictateStartParams = {
 export type DictatePartialParams = {
   readonly captureId: string;
   readonly said: string;
-  readonly pendingWords: number;
+  readonly pendingWords: string;
 };
 
 export type ListenParams = {

@@ -65,7 +65,7 @@ const pumpQueue = async ({ getState, loadPorts }: Params): Promise<void> => {
           id: crypto.randomUUID(),
           captureId: null,
           said: head.said,
-          pendingWords: 0,
+          pendingWords: '',
           source: 'voice',
           language: head.language,
           verdict: 'unloaded',

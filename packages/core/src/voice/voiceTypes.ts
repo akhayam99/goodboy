@@ -26,13 +26,28 @@ export type VoiceContextFocus = {
   readonly label: string;
 };
 
+type VoiceContextAsked = {
+  readonly question: string;
+  readonly options: ReadonlyArray<string>;
+  readonly picked: string | null;
+};
+
 export type VoiceContextTurn = {
   readonly said: string;
   readonly headline: string;
   readonly outcome: string;
+  readonly at?: string;
+  readonly steps?: ReadonlyArray<string>;
+  readonly reads?: ReadonlyArray<string>;
+  readonly answer?: string;
+  readonly asked?: VoiceContextAsked;
+  readonly isTainted?: boolean;
+  readonly rows?: ReadonlyArray<{ readonly label: string }>;
+  readonly tools?: ReadonlyArray<string>;
 };
 
 export type VoiceContext = {
+  readonly now?: string;
   readonly summary: string;
   readonly focus: ReadonlyArray<VoiceContextFocus>;
   readonly turns: ReadonlyArray<VoiceContextTurn>;

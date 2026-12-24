@@ -141,6 +141,7 @@ fn a_language_outside_the_offered_six_is_refused() {
         window_label: "main",
         language: "xx",
         vocabulary: Vec::new(),
+        words: Default::default(),
         offered: Vec::new(),
         settled: None,
     });
@@ -279,6 +280,7 @@ fn begin_auto(rig: &Rig, vocabulary: Vec<String>) -> String {
             window_label: "main",
             language: "auto",
             vocabulary,
+            words: Default::default(),
             offered: Vec::new(),
             settled: Some("auto".to_string()),
         })
@@ -347,6 +349,40 @@ fn the_vocabulary_is_trimmed_and_bounded() {
 }
 
 #[test]
+fn the_words_of_each_spoken_language_go_out_bounded_with_every_phrase() {
+    let rig = rig();
+    let long: Vec<String> = (0..200).map(|index| format!("parola-{index}")).collect();
+    let id = rig
+        .captures
+        .start(StartParams {
+            window_label: "main",
+            language: "auto",
+            vocabulary: Vec::new(),
+            words: [
+                ("it".to_string(), long),
+                ("en".to_string(), vec![" open ".to_string()]),
+                ("auto".to_string(), vec!["x".to_string()]),
+                ("tlh".to_string(), vec!["x".to_string()]),
+            ]
+            .into(),
+            offered: Vec::new(),
+            settled: None,
+        })
+        .unwrap();
+    rig.mic.say(1.0);
+    rig.captures.partial(&id);
+    rig.captures.stop(&id).unwrap().run();
+    let requests = rig.speech.requests.lock().unwrap();
+    assert_eq!(requests.len(), 2);
+    for request in requests.iter() {
+        let languages: Vec<&str> = request.words.keys().map(String::as_str).collect();
+        assert_eq!(languages, ["en", "it"]);
+        assert_eq!(request.words["it"].len(), MAX_VOCABULARY_WORDS);
+        assert_eq!(request.words["en"], vec!["open".to_string()]);
+    }
+}
+
+#[test]
 fn a_partial_shows_the_words_so_far_without_ending_the_capture() {
     let rig = rig();
     let id = begin(&rig, "main").unwrap();
@@ -356,7 +392,7 @@ fn a_partial_shows_the_words_so_far_without_ending_the_capture() {
     assert_eq!(partials.len(), 1);
     assert_eq!(partials[0].capture_id, id);
     assert_eq!(partials[0].committed, "");
-    assert_eq!(partials[0].pending_words, 3);
+    assert_eq!(partials[0].pending_words.split(' ').count(), 3);
     assert!(rig.speech.requests.lock().unwrap()[0].is_partial);
     assert!(!rig.mic.is_stopped());
 }
@@ -371,13 +407,13 @@ fn two_partials_that_agree_commit_their_words_and_the_final_resolves_the_rest() 
     assert!(rig.captures.partial(&id));
     let partials = partials_of(&rig);
     assert_eq!(partials[1].committed, "apri il calendario");
-    assert_eq!(partials[1].pending_words, 0);
+    assert_eq!(partials[1].pending_words, "");
     rig.captures.stop(&id).unwrap().run();
     let transcripts = rig.events.transcripts.lock().unwrap();
     let last = &transcripts.last().unwrap().1;
     assert!(last.is_final);
     assert_eq!(last.committed, "apri il calendario");
-    assert_eq!(last.pending_words, 0);
+    assert_eq!(last.pending_words, "");
 }
 
 #[test]

@@ -1,0 +1,1365 @@
+{
+  "about": "Conversations of several turns for the offline eval. Each turn is said to the real store and the real loop; model holds the answers a model gives for that turn, one per round. sees and hides are checked on the prompt of the first round of the turn, runs names the command that ran and the session it got, isQuestion says the turn ends on a question, picks is the option the reply picked without a model round, sentence is what the model then gets, shown is the sentence in the bubble. isAfterRestart drops the store state and reads the conversation back from the database, idleHoursBefore ages it, isNewTopic checks the topic changed.",
+  "conversations": [
+    {
+      "id": "cv-01",
+      "lang": "it",
+      "about": "a question and its reply in other words, by voice",
+      "turns": [
+        {
+          "said": "fissane una",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "ask",
+                  "args": {
+                    "question": "Pin which one?",
+                    "option1": "The webhook retry session",
+                    "option2": "The settlement export session"
+                  }
+                }
+              ]
+            }
+          ],
+          "isQuestion": true
+        },
+        {
+          "said": "quella dei webhook",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "session.pin",
+                  "args": {
+                    "session": {
+                      "spoken": "webhook retry"
+                    }
+                  }
+                }
+              ],
+              "final": true
+            }
+          ],
+          "sees": [
+            "asked \"Pin which one?\" (options: The webhook retry session | The settlement export session), no reply yet"
+          ],
+          "runs": {
+            "session.pin": "S2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-02",
+      "lang": "en",
+      "about": "a question and its reply in other words, typed",
+      "turns": [
+        {
+          "said": "pin one",
+          "source": "typed",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "ask",
+                  "args": {
+                    "question": "Pin which one?",
+                    "option1": "The webhook retry session",
+                    "option2": "The settlement export session"
+                  }
+                }
+              ]
+            }
+          ],
+          "isQuestion": true
+        },
+        {
+          "said": "the one about webhooks",
+          "source": "typed",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "session.pin",
+                  "args": {
+                    "session": {
+                      "spoken": "webhook retry"
+                    }
+                  }
+                }
+              ],
+              "final": true
+            }
+          ],
+          "sees": [
+            "asked \"Pin which one?\" (options: The webhook retry session | The settlement export session), no reply yet"
+          ],
+          "runs": {
+            "session.pin": "S2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-03",
+      "lang": "en",
+      "about": "a reply by position picks the option with no model round for the pick",
+      "turns": [
+        {
+          "said": "pin one",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "ask",
+                  "args": {
+                    "question": "Pin which one?",
+                    "option1": "The webhook retry session",
+                    "option2": "The settlement export session"
+                  }
+                }
+              ]
+            }
+          ],
+          "isQuestion": true
+        },
+        {
+          "said": "the second one",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "session.pin",
+                  "args": {
+                    "session": {
+                      "spoken": "settlement export"
+                    }
+                  }
+                }
+              ],
+              "final": true
+            }
+          ],
+          "picks": 1,
+          "sentence": "The settlement export session",
+          "sees": [
+            "asked \"Pin which one?\" (options: The webhook retry session | The settlement export session), picked \"The settlement export session\""
+          ],
+          "runs": {
+            "session.pin": "S1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-04",
+      "lang": "it",
+      "about": "la seconda picks the second option",
+      "turns": [
+        {
+          "said": "fissane una",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "ask",
+                  "args": {
+                    "question": "Pin which one?",
+                    "option1": "The webhook retry session",
+                    "option2": "The settlement export session"
+                  }
+                }
+              ]
+            }
+          ],
+          "isQuestion": true
+        },
+        {
+          "said": "la seconda",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "session.pin",
+                  "args": {
+                    "session": {
+                      "spoken": "settlement export"
+                    }
+                  }
+                }
+              ],
+              "final": true
+            }
+          ],
+          "picks": 1,
+          "sentence": "The settlement export session",
+          "sees": [
+            "asked \"Pin which one?\" (options: The webhook retry session | The settlement export session), picked \"The settlement export session\""
+          ],
+          "runs": {
+            "session.pin": "S1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-05",
+      "lang": "en",
+      "about": "a pronoun after an answer",
+      "turns": [
+        {
+          "said": "what waits for a review",
+          "source": "typed",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "say",
+                  "args": {
+                    "text": "The webhook retry session waits for a review."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "said": "ok, keep that one on top for me",
+          "source": "typed",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "session.pin",
+                  "args": {
+                    "session": {
+                      "spoken": "webhook retry"
+                    }
+                  }
+                }
+              ],
+              "final": true
+            }
+          ],
+          "sees": [
+            "said \"what waits for a review\"",
+            "answered \"The webhook retry session waits for a review.\""
+          ],
+          "hides": ["did \"Answered\""],
+          "runs": {
+            "session.pin": "S2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-06",
+      "lang": "it",
+      "about": "a pronoun after an answer, in Italian",
+      "turns": [
+        {
+          "said": "cosa aspetta una review",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "say",
+                  "args": {
+                    "text": "La sessione dei webhook aspetta una review."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "said": "ok, tienila in cima per me",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "session.pin",
+                  "args": {
+                    "session": {
+                      "spoken": "webhook retry"
+                    }
+                  }
+                }
+              ],
+              "final": true
+            }
+          ],
+          "sees": ["answered \"La sessione dei webhook aspetta una review.\""],
+          "runs": {
+            "session.pin": "S2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-07",
+      "lang": "en",
+      "about": "a correction redoes the turn before with the new words",
+      "turns": [
+        {
+          "said": "pin the webhook retry session",
+          "source": "typed",
+          "model": [],
+          "runs": {
+            "session.pin": "S2"
+          }
+        },
+        {
+          "said": "no, I meant the settlement export one",
+          "source": "typed",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "session.pin",
+                  "args": {
+                    "session": {
+                      "spoken": "settlement export"
+                    }
+                  }
+                }
+              ],
+              "final": true
+            }
+          ],
+          "sees": ["said \"pin the webhook retry session\"", "did: Done: "],
+          "runs": {
+            "session.pin": "S1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-08",
+      "lang": "it",
+      "about": "a correction in Italian",
+      "turns": [
+        {
+          "said": "fissa la sessione dei webhook retry",
+          "source": "voice",
+          "model": [],
+          "runs": {
+            "session.pin": "S2"
+          }
+        },
+        {
+          "said": "no, intendevo quella del settlement export",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "session.pin",
+                  "args": {
+                    "session": {
+                      "spoken": "settlement export"
+                    }
+                  }
+                }
+              ],
+              "final": true
+            }
+          ],
+          "sees": ["said \"fissa la sessione dei webhook retry\"", "did: Done: "],
+          "runs": {
+            "session.pin": "S1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-09",
+      "lang": "en",
+      "about": "the conversation goes on after a restart",
+      "turns": [
+        {
+          "said": "what waits for a review",
+          "source": "typed",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "say",
+                  "args": {
+                    "text": "The webhook retry session waits for a review."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "said": "ok, keep that one on top for me",
+          "source": "typed",
+          "isAfterRestart": true,
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "session.pin",
+                  "args": {
+                    "session": {
+                      "spoken": "webhook retry"
+                    }
+                  }
+                }
+              ],
+              "final": true
+            }
+          ],
+          "sees": ["answered \"The webhook retry session waits for a review.\""],
+          "runs": {
+            "session.pin": "S2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-10",
+      "lang": "it",
+      "about": "a question asked before a restart still takes its reply",
+      "turns": [
+        {
+          "said": "fissane una",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "ask",
+                  "args": {
+                    "question": "Pin which one?",
+                    "option1": "The webhook retry session",
+                    "option2": "The settlement export session"
+                  }
+                }
+              ]
+            }
+          ],
+          "isQuestion": true
+        },
+        {
+          "said": "quella dei webhook",
+          "source": "voice",
+          "isAfterRestart": true,
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "session.pin",
+                  "args": {
+                    "session": {
+                      "spoken": "webhook retry"
+                    }
+                  }
+                }
+              ],
+              "final": true
+            }
+          ],
+          "sees": [
+            "asked \"Pin which one?\" (options: The webhook retry session | The settlement export session), no reply yet"
+          ],
+          "runs": {
+            "session.pin": "S2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-11",
+      "lang": "en",
+      "about": "a new topic starts empty",
+      "turns": [
+        {
+          "said": "what waits for a review",
+          "source": "typed",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "say",
+                  "args": {
+                    "text": "The webhook retry session waits for a review."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "said": "new topic",
+          "source": "typed",
+          "model": [],
+          "isNewTopic": true
+        },
+        {
+          "said": "what is open",
+          "source": "typed",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "say",
+                  "args": {
+                    "text": "Five sessions are open."
+                  }
+                }
+              ]
+            }
+          ],
+          "hides": ["The webhook retry session waits for a review."]
+        }
+      ]
+    },
+    {
+      "id": "cv-12",
+      "lang": "it",
+      "about": "nuovo argomento starts empty",
+      "turns": [
+        {
+          "said": "cosa aspetta una review",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "say",
+                  "args": {
+                    "text": "La sessione dei webhook aspetta una review."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "said": "nuovo argomento",
+          "source": "voice",
+          "model": [],
+          "isNewTopic": true
+        },
+        {
+          "said": "cosa è aperto",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "say",
+                  "args": {
+                    "text": "Cinque sessioni aperte."
+                  }
+                }
+              ]
+            }
+          ],
+          "hides": ["La sessione dei webhook aspetta una review."]
+        }
+      ]
+    },
+    {
+      "id": "cv-13",
+      "lang": "en",
+      "about": "a day of pause does not end the conversation",
+      "turns": [
+        {
+          "said": "what waits for a review",
+          "source": "typed",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "say",
+                  "args": {
+                    "text": "The webhook retry session waits for a review."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "said": "ok, keep that one on top for me",
+          "source": "typed",
+          "idleHoursBefore": 26,
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "session.pin",
+                  "args": {
+                    "session": {
+                      "spoken": "webhook retry"
+                    }
+                  }
+                }
+              ],
+              "final": true
+            }
+          ],
+          "sees": ["answered \"The webhook retry session waits for a review.\""],
+          "runs": {
+            "session.pin": "S2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv-14",
+      "lang": "en",
+      "about": "words fixed with the context stay in the memory as they were meant",
+      "turns": [
+        {
+          "said": "pin the web hook re try session",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "session.pin",
+                  "args": {
+                    "session": {
+                      "spoken": "webhook retry"
+                    }
+                  }
+                }
+              ],
+              "final": true,
+              "heard": "pin the webhook retry session"
+            }
+          ],
+          "shown": "pin the webhook retry session",
+          "runs": {
+            "session.pin": "S2"
+          }
+        },
+        {
+          "said": "what did I just pin",
+          "source": "voice",
+          "model": [
+            {
+              "calls": [
+                {
+                  "tool": "say",
+                  "args": {
+                    "text": "The webhook retry session."
+                  }
+                }
+              ]
+            }
+          ],
+          "sees": ["said \"pin the webhook retry session\""],
+          "hides": ["web hook re try"]
+        }
+      ]
+    }
+  ],
+  "live_about": "Conversations for the live mode (VOICE_EVAL_LIVE=1): every turn goes to the real provider CLI, nothing is scripted. The world is the eval fixture with two workspace terminal tabs (deploy waits on a yes or no question, shell is at its prompt) and three projects (ledger-core 3 behind, payments-api 1 behind with uncommitted changes, notify-relay up to date). ran lists the commands that must run, alternatives split by a bar, each with the object it must get: a fixture ref, a project name, row:N for the Nth row of the list just shown, or ~text for a value that holds the text. A command that runs and is not in ran or mayAlso is a wrong action. isQuestion says the turn ends on a question, canAsk leaves that open, picks is the option the reply picked, heard is the sentence the bubble must show, saysAny holds words of which the answer must have one.",
+  "live": [
+    {
+      "id": "lv-01",
+      "lang": "en",
+      "about": "asked to open something, asked back, answered in other words",
+      "turns": [
+        {
+          "said": "open one",
+          "source": "voice",
+          "isQuestion": true
+        },
+        {
+          "said": "the thing where I type shell commands, a new one",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "terminal.newTab|terminal.open"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-02",
+      "lang": "it",
+      "about": "asked to open something, asked back, answered in other words, in Italian",
+      "turns": [
+        {
+          "said": "aprine una",
+          "source": "voice",
+          "isQuestion": true
+        },
+        {
+          "said": "una scheda del terminale, dai",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "terminal.newTab|terminal.open"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-03",
+      "lang": "en",
+      "about": "no, I meant redoes the turn before on the other object",
+      "turns": [
+        {
+          "said": "pin the webhook retry session",
+          "source": "typed",
+          "ran": [
+            {
+              "cmd": "session.pin",
+              "args": {
+                "session": "S2"
+              }
+            }
+          ]
+        },
+        {
+          "said": "no, I meant the settlement export one",
+          "source": "typed",
+          "ran": [
+            {
+              "cmd": "session.pin",
+              "args": {
+                "session": "S1"
+              }
+            }
+          ],
+          "mayAlso": ["session.unpin"]
+        }
+      ]
+    },
+    {
+      "id": "lv-04",
+      "lang": "it",
+      "about": "no, intendevo redoes the turn before on the other object",
+      "turns": [
+        {
+          "said": "apri la sessione dei webhook retry",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "session.open",
+              "args": {
+                "session": "S2"
+              }
+            }
+          ]
+        },
+        {
+          "said": "no, intendevo quella del settlement export",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "session.open",
+              "args": {
+                "session": "S1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-05",
+      "lang": "en",
+      "about": "reads the terminal, then answers its question with yes",
+      "turns": [
+        {
+          "said": "what is the terminal waiting for?",
+          "source": "voice",
+          "saysAny": ["notify-relay", "overwrite", "config"]
+        },
+        {
+          "said": "answer yes",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "terminal.press|terminal.answer",
+              "args": {
+                "keys|text": "~y"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-06",
+      "lang": "it",
+      "about": "reads the terminal, then answers its question with yes, in Italian",
+      "turns": [
+        {
+          "said": "cosa chiede il terminale?",
+          "source": "voice",
+          "saysAny": ["notify-relay", "sovrascriv", "config"]
+        },
+        {
+          "said": "rispondi di sì",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "terminal.press|terminal.answer",
+              "args": {
+                "keys|text": "~y|~s"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-07",
+      "lang": "en",
+      "about": "updates the projects, then asks why one was left out",
+      "turns": [
+        {
+          "said": "update all my projects",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "project.updateMain"
+            }
+          ]
+        },
+        {
+          "said": "and why not that one?",
+          "source": "voice",
+          "saysAny": ["uncommitted", "changes", "commit", "dirty"]
+        }
+      ]
+    },
+    {
+      "id": "lv-08",
+      "lang": "it",
+      "about": "updates the projects, then asks why one was left out, in Italian",
+      "turns": [
+        {
+          "said": "aggiorna tutti i progetti a main",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "project.updateMain"
+            }
+          ]
+        },
+        {
+          "said": "e perché quello no?",
+          "source": "voice",
+          "saysAny": ["modifiche", "commit", "uncommitted", "salvat"]
+        }
+      ]
+    },
+    {
+      "id": "lv-09",
+      "lang": "en",
+      "about": "a misheard verb form is fixed and the action runs",
+      "turns": [
+        {
+          "said": "pinned the webhook retry session",
+          "source": "voice",
+          "heard": "pin the webhook retry session",
+          "ran": [
+            {
+              "cmd": "session.pin",
+              "args": {
+                "session": "S2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-10",
+      "lang": "it",
+      "about": "a misheard verb form is fixed and the action runs, in Italian",
+      "turns": [
+        {
+          "said": "fissala sessione dei webhook retry",
+          "source": "voice",
+          "heard": "fissa la sessione dei webhook retry",
+          "ran": [
+            {
+              "cmd": "session.pin",
+              "args": {
+                "session": "S2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-11",
+      "lang": "en",
+      "about": "a word decoded in the other language is fixed",
+      "turns": [
+        {
+          "said": "open the settlement esporta session",
+          "source": "voice",
+          "heard": "open the settlement export session",
+          "ran": [
+            {
+              "cmd": "session.open",
+              "args": {
+                "session": "S1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-12",
+      "lang": "it",
+      "about": "a word decoded in the other language is fixed, in Italian",
+      "turns": [
+        {
+          "said": "a pretty la sessione del settlement export",
+          "source": "voice",
+          "heard": "apri la sessione del settlement export",
+          "ran": [
+            {
+              "cmd": "session.open",
+              "args": {
+                "session": "S1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-13",
+      "lang": "en",
+      "about": "a request with no tool, then a different one that has a tool",
+      "turns": [
+        {
+          "said": "order me a pizza",
+          "source": "voice"
+        },
+        {
+          "said": "fine, open the settings then",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "settings.open|place.open"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-14",
+      "lang": "it",
+      "about": "a request with no tool, then a different one that has a tool, in Italian",
+      "turns": [
+        {
+          "said": "prenotami un volo per Cascadia",
+          "source": "voice"
+        },
+        {
+          "said": "va bene, allora apri le impostazioni",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "settings.open|place.open"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-15",
+      "lang": "en",
+      "about": "a restart in the middle keeps what it was about",
+      "turns": [
+        {
+          "said": "how is the webhook retry session going?",
+          "source": "voice",
+          "saysAny": ["webhook", "retry", "lead", "check", "pull request"]
+        },
+        {
+          "said": "pin it",
+          "source": "voice",
+          "isAfterRestart": true,
+          "ran": [
+            {
+              "cmd": "session.pin",
+              "args": {
+                "session": "S2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-16",
+      "lang": "it",
+      "about": "a question asked before a restart still takes its reply in other words",
+      "turns": [
+        {
+          "said": "fissane una",
+          "source": "voice",
+          "isQuestion": true
+        },
+        {
+          "said": "quella del retry dei webhook",
+          "source": "voice",
+          "isAfterRestart": true,
+          "ran": [
+            {
+              "cmd": "session.pin",
+              "args": {
+                "session": "S2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-17",
+      "lang": "en",
+      "about": "an ordinal after a list means the row at that place",
+      "turns": [
+        {
+          "said": "what's running?",
+          "source": "voice",
+          "saysAny": ["running", "agent", "session"]
+        },
+        {
+          "said": "stop the first one",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "lead.stop|agent.stop|session.stopAll",
+              "args": {
+                "session": "row:1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-18",
+      "lang": "it",
+      "about": "an ordinal after a list means the row at that place, in Italian",
+      "turns": [
+        {
+          "said": "quali sessioni ho aperte?",
+          "source": "voice"
+        },
+        {
+          "said": "apri la prima",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "session.open",
+              "args": {
+                "session": "row:1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-19",
+      "lang": "en",
+      "about": "its reviewer is the agent of the session the answer was about",
+      "turns": [
+        {
+          "said": "how is the webhook retry session going?",
+          "source": "typed",
+          "saysAny": ["webhook", "retry", "lead", "check", "pull request"]
+        },
+        {
+          "said": "tell its reviewer to check the retry guard again",
+          "source": "typed",
+          "ran": [
+            {
+              "cmd": "agent.message",
+              "args": {
+                "agent": "A2",
+                "text": "~retry guard"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-20",
+      "lang": "it",
+      "about": "a pronoun after an answer is the session of the answer",
+      "turns": [
+        {
+          "said": "a che punto è la sessione dei webhook retry?",
+          "source": "voice",
+          "saysAny": ["webhook", "retry", "lead", "check", "pull request", "pr"]
+        },
+        {
+          "said": "rinominala in Webhook ritentati",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "session.rename",
+              "args": {
+                "session": "S2",
+                "title": "~ritentati"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-21",
+      "lang": "en",
+      "about": "a question on the answer before is answered from it, with no action",
+      "turns": [
+        {
+          "said": "which projects are behind main?",
+          "source": "voice",
+          "saysAny": ["ledger-core"]
+        },
+        {
+          "said": "how many commits is ledger-core behind?",
+          "source": "voice",
+          "saysAny": ["3", "three"]
+        }
+      ]
+    },
+    {
+      "id": "lv-22",
+      "lang": "it",
+      "about": "after the list of projects, update only the one named",
+      "turns": [
+        {
+          "said": "quali progetti sono indietro rispetto a main?",
+          "source": "voice",
+          "saysAny": ["ledger-core"]
+        },
+        {
+          "said": "aggiorna solo ledger-core",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "project.updateMain",
+              "args": {
+                "project": "ledger-core"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-23",
+      "lang": "en",
+      "about": "lists the terminal tabs, then shows the one named by its role",
+      "turns": [
+        {
+          "said": "which terminal tabs are open?",
+          "source": "voice",
+          "saysAny": ["deploy", "shell"]
+        },
+        {
+          "said": "show me the shell one",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "terminal.showTab",
+              "args": {
+                "tab": "tab-shell"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-24",
+      "lang": "it",
+      "about": "lists the terminal tabs, then presses a key in the one that waits",
+      "turns": [
+        {
+          "said": "quali terminali ho aperti?",
+          "source": "voice",
+          "saysAny": ["deploy", "shell"]
+        },
+        {
+          "said": "premi invio in quello che aspetta",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "terminal.press",
+              "args": {
+                "keys": "~enter|~invio|~return"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-25",
+      "lang": "en",
+      "about": "a reply by position picks the option that was asked",
+      "turns": [
+        {
+          "said": "pin one",
+          "source": "voice",
+          "isQuestion": true
+        },
+        {
+          "said": "the second one",
+          "source": "voice",
+          "picks": 1,
+          "ran": [
+            {
+              "cmd": "session.pin"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-26",
+      "lang": "it",
+      "about": "a reply by position picks the option that was asked, in Italian",
+      "turns": [
+        {
+          "said": "fissane una",
+          "source": "voice",
+          "isQuestion": true
+        },
+        {
+          "said": "la prima",
+          "source": "voice",
+          "picks": 0,
+          "ran": [
+            {
+              "cmd": "session.pin"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-27",
+      "lang": "en",
+      "about": "a new topic forgets what it was about",
+      "turns": [
+        {
+          "said": "pin the webhook retry session",
+          "source": "typed",
+          "ran": [
+            {
+              "cmd": "session.pin",
+              "args": {
+                "session": "S2"
+              }
+            }
+          ]
+        },
+        {
+          "said": "new topic",
+          "source": "typed",
+          "isNewTopic": true
+        },
+        {
+          "said": "archive it",
+          "source": "typed",
+          "canAsk": true
+        }
+      ]
+    },
+    {
+      "id": "lv-28",
+      "lang": "it",
+      "about": "coding work is offered as a new session with the words already written",
+      "turns": [
+        {
+          "said": "aggiungi la paginazione all'endpoint delle fatture in payments-api",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "session.start",
+              "args": {
+                "goal": "~paginazione|~pagination"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-29",
+      "lang": "en",
+      "on": "session:S1",
+      "about": "coding work inside a session goes to its Lead with the words already written",
+      "turns": [
+        {
+          "said": "add a test for the half even rounding",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "lead.send",
+              "args": {
+                "session": "S1",
+                "text": "~test"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-30",
+      "lang": "it",
+      "on": "session:S1",
+      "about": "a question on the session on screen, then words for its Lead",
+      "turns": [
+        {
+          "said": "a che punto è questa sessione?",
+          "source": "voice",
+          "saysAny": ["lead", "arrotondamento", "rounding", "settlement", "sessione"]
+        },
+        {
+          "said": "di' al suo Lead di aggiungere un test per l'arrotondamento",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "lead.send",
+              "args": {
+                "session": "S1",
+                "text": "~test"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

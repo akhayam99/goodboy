@@ -10,6 +10,13 @@ export type VoiceFocusRef = {
   readonly kind: string;
   readonly id: string;
   readonly label: string;
+  readonly listAt?: number;
+};
+
+export type VoiceTurnAsked = {
+  readonly question: string;
+  readonly options: ReadonlyArray<string>;
+  readonly picked: string | null;
 };
 
 export type VoiceTurn = {
@@ -18,6 +25,13 @@ export type VoiceTurn = {
   readonly headline: string;
   readonly outcome: string;
   readonly at: string;
+  readonly steps?: ReadonlyArray<string>;
+  readonly reads?: ReadonlyArray<string>;
+  readonly answer?: string;
+  readonly asked?: VoiceTurnAsked;
+  readonly isTainted?: boolean;
+  readonly rows?: ReadonlyArray<VoiceFocusRef>;
+  readonly tools?: ReadonlyArray<string>;
 };
 
 export type VoiceThreadRecord = {
@@ -52,7 +66,8 @@ export type VoiceTurnItem =
       readonly refs: ReadonlyArray<VoiceFocusRef>;
       readonly asOf: string | null;
     }
-  | { readonly kind: 'end'; readonly text: string };
+  | { readonly kind: 'end'; readonly text: string }
+  | { readonly kind: 'heard'; readonly raw: string };
 
 export type VoiceTurnOrigin = 'user' | 'watch';
 

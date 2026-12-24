@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::time::{Duration, Instant};
 
 use crate::command::{answer_command, CommandAnswer, CommandJob};
 use crate::echo::EchoGate;
@@ -10,6 +11,7 @@ use crate::vad::{frame_levels, speech_spans, Span, SAMPLE_RATE};
 
 pub const AUTO_LANGUAGE: &str = "auto";
 pub const CONTEXT_SAMPLES: usize = 30 * SAMPLE_RATE;
+pub const COMMAND_REST: Duration = Duration::from_secs(180);
 const FRAME_MS: u64 = 20;
 const SAMPLES_PER_MS: usize = SAMPLE_RATE / 1_000;
 
@@ -26,6 +28,7 @@ pub struct DecodedSegment {
     pub end_ms: u64,
     pub text: String,
     pub no_speech: f32,
+    pub log_probability: f32,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -56,7 +59,7 @@ pub trait Decoder {
         self.decode(job.samples, job.language)
     }
 
-    fn command_guesses(&mut self) -> Option<Vec<Guess>> {
+    fn command_guesses(&mut self, _samples: &[f32]) -> Option<Vec<Guess>> {
         None
     }
 
@@ -93,6 +96,7 @@ pub struct Pipeline<D: Decoder> {
     listeners: HashMap<Channel, Listener>,
     last_start: HashMap<Channel, u64>,
     command_prior: Prior,
+    last_command: Option<Instant>,
 }
 
 impl<D: Decoder> Pipeline<D> {
@@ -104,10 +108,26 @@ impl<D: Decoder> Pipeline<D> {
             listeners: HashMap::new(),
             last_start: HashMap::new(),
             command_prior: Prior::default(),
+            last_command: None,
         }
     }
 
     pub fn run_command(&mut self, job: &CommandJob) -> Result<CommandAnswer, String> {
+        self.run_command_at(job, Instant::now())
+    }
+
+    pub fn run_command_at(
+        &mut self,
+        job: &CommandJob,
+        now: Instant,
+    ) -> Result<CommandAnswer, String> {
+        let is_rested = self
+            .last_command
+            .is_some_and(|last| now.saturating_duration_since(last) >= COMMAND_REST);
+        if is_rested {
+            self.command_prior.rest();
+        }
+        self.last_command = Some(now);
         answer_command(&mut self.decoder, &mut self.command_prior, job)
     }
 
@@ -295,6 +315,7 @@ pub mod fake {
                     end_ms: (samples.len() as u64 * 1_000) / 16_000,
                     text: self.text.clone(),
                     no_speech: self.no_speech,
+                    log_probability: 0.0,
                 }],
             })
         }
@@ -336,6 +357,57 @@ mod tests {
             .iter()
             .map(|(_, language)| language.as_str())
             .collect()
+    }
+
+    struct Bilingual {
+        detected: &'static str,
+    }
+
+    impl Decoder for Bilingual {
+        fn decode(&mut self, _: &[f32], language: &str) -> Result<Decoded, String> {
+            Ok(Decoded {
+                segments: vec![DecodedSegment {
+                    start_ms: 0,
+                    end_ms: 500,
+                    text: format!("open Northwind in {language}"),
+                    no_speech: 0.0,
+                    log_probability: 0.0,
+                }],
+            })
+        }
+
+        fn command_guesses(&mut self, _: &[f32]) -> Option<Vec<Guess>> {
+            Some(vec![Guess {
+                language: self.detected.to_string(),
+                probability: 0.9,
+            }])
+        }
+    }
+
+    fn settled_after(gap: Duration) -> Option<String> {
+        let mut pipeline = Pipeline::new(Bilingual { detected: "en" });
+        let job = CommandJob {
+            language: AUTO_LANGUAGE.to_string(),
+            vocabulary: Vec::new(),
+            words: Default::default(),
+            offered: Vec::new(),
+            settled: None,
+            is_partial: false,
+            samples: speech_window(),
+        };
+        let start = Instant::now();
+        pipeline.run_command_at(&job, start).expect("first");
+        pipeline.decoder.detected = "it";
+        pipeline
+            .run_command_at(&job, start + gap)
+            .expect("second")
+            .settled
+    }
+
+    #[test]
+    fn a_new_conversation_after_a_rest_does_not_start_on_the_old_language() {
+        assert_eq!(settled_after(Duration::from_secs(5)).as_deref(), Some("en"));
+        assert_eq!(settled_after(COMMAND_REST).as_deref(), Some("it"));
     }
 
     #[test]

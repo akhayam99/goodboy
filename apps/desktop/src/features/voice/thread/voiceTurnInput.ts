@@ -1,4 +1,4 @@
-import type { VoiceFocusRef } from '@goodboy/types';
+import type { VoiceFocusRef, VoiceTurnAsked } from '@goodboy/types';
 
 export type VoiceTurnInput = {
   readonly id: string;
@@ -7,4 +7,10 @@ export type VoiceTurnInput = {
   readonly outcome: string;
   readonly refs: ReadonlyArray<VoiceFocusRef>;
   readonly isTainted?: boolean;
+  readonly steps?: ReadonlyArray<string>;
+  readonly reads?: ReadonlyArray<string>;
+  readonly answer?: string;
+  readonly asked?: VoiceTurnAsked;
+  readonly rows?: ReadonlyArray<VoiceFocusRef>;
+  readonly tools?: ReadonlyArray<string>;
 };

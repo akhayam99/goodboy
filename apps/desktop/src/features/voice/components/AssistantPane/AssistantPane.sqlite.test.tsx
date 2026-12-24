@@ -197,7 +197,7 @@ describe('the Goodboy pane in the dock', () => {
     expect(field().value).toBe('');
   });
 
-  it('shows one quiet line while it works, then drops it and keeps the outside text warning', () => {
+  it('shows one quiet line while it works, then drops it and says in plain words what it read', () => {
     const reads: ReadonlyArray<VoiceTurnItem> = [
       {
         kind: 'read',
@@ -208,7 +208,7 @@ describe('the Goodboy pane in the dock', () => {
       },
       {
         kind: 'read',
-        tool: 'look.log',
+        tool: 'look.checkLog',
         label: 'Lint log of #318',
         concluded: 'Lint log of #318: clean',
         isUntrusted: true,
@@ -236,11 +236,10 @@ describe('the Goodboy pane in the dock', () => {
     expect(screen.queryByText(/Looked at/)).toBeNull();
     expect(screen.queryByText(/6 passed, none running/)).toBeNull();
     screen.getByText('all 6 checks passed');
-    const warnings = document.querySelectorAll('[data-assistant-warning]');
-    expect(warnings).toHaveLength(2);
-    expect(warnings[0]?.textContent).toBe(
-      'Read outside text: Lint log of #318. Every change now asks first.',
-    );
+    const readLines = document.querySelectorAll('[data-assistant-read]');
+    expect(readLines).toHaveLength(2);
+    expect(readLines[0]?.textContent).toBe('Read the check log');
+    expect(screen.queryByText(/asks first/)).toBeNull();
   });
 
   it('asks a confirm in the thread with one filled button, and Enter runs the step', async () => {
@@ -628,7 +627,7 @@ describe('the Goodboy pane in the dock', () => {
     expect(within(lone).getAllByRole('button', { name: NAMES.undoVoiceCommand })).toHaveLength(1);
     expect(within(lone).queryByText('Undo all')).toBeNull();
     expect(lone.querySelector('[data-assistant-end]')).toBeNull();
-    within(lone).getByText('Filter board by payments-api');
+    within(lone).getByText('Filtered board by payments-api');
     const many = required({
       value: document.querySelectorAll<HTMLElement>('[data-assistant-turn]')[1] ?? null,
       name: 'the turn with two changes',
@@ -705,7 +704,7 @@ describe('the Goodboy pane in the dock', () => {
         source: 'typed',
         language: 'en',
         said: 'switch to light theme',
-        pendingWords: 0,
+        pendingWords: '',
         verdict: 'failed',
         error: "Couldn't plan these words: no model answered in time.",
       },
@@ -717,6 +716,39 @@ describe('the Goodboy pane in the dock', () => {
 
     await waitFor(() => expect(themeOf()).toBe('light'));
     expect(screen.queryByRole('button', { name: NAMES.retryVoiceCommand })).toBeNull();
+  });
+
+  it('draws no bubble while nothing is heard, then the words heard as plain text', () => {
+    render(<AssistantPane onClose={() => undefined} />);
+    act(() => store.getState().voiceListen({ captureId: 'capture-live' }));
+
+    expect(document.querySelector('[data-assistant-live]')).toBeNull();
+
+    act(() =>
+      store.getState().voiceHearPartial({
+        captureId: 'capture-live',
+        committed: 'apri la',
+        pendingWords: 'sessione di',
+        language: 'it',
+      }),
+    );
+    const live = required({
+      value: document.querySelector<HTMLElement>('[data-assistant-live]'),
+      name: 'the live turn',
+    });
+    expect(live.textContent).toBe('apri la sessione di');
+    expect(live.querySelector('[data-heard-firm]')?.textContent).toBe('apri la');
+    expect(live.querySelector('[data-heard-unsure]')?.textContent).toBe(' sessione di');
+
+    act(() =>
+      store.getState().voiceHearPartial({
+        captureId: 'capture-live',
+        committed: 'apri la sessione di',
+        pendingWords: 'ledger-core',
+        language: 'it',
+      }),
+    );
+    expect(live.textContent).toBe('apri la sessione di ledger-core');
   });
 
   it('undoes one step from its row and shows what came back', async () => {
@@ -966,7 +998,7 @@ describe('the chat while it listens', () => {
   const spokenOf = ({ said, isFinal }: { readonly said: string; readonly isFinal: boolean }) => ({
     id: 'voice-phrase-1-1',
     said,
-    pendingWords: 0,
+    pendingWords: '',
     language: 'en',
     workspaceId: A.workspaceId,
     isFinal,

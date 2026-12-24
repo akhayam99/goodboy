@@ -4,6 +4,8 @@ export { parseVoiceTurn } from './parseVoiceTurn';
 export { VOICE_LOOP_LIMITS } from './voiceLoopLimits';
 export { foldVoiceSummary } from './foldVoiceSummary';
 export { VOICE_SUMMARY_MAX } from './voiceSummaryMax';
+export { cutText } from './cutText';
+export { VOICE_MEMORY_LIMITS } from './voiceMemoryLimits';
 export { looksLikeId } from './looksLikeId';
 export { CONVERSATION_TOOLS } from './tools/conversationTools';
 export { createHandleTable } from './tools/handleTable';

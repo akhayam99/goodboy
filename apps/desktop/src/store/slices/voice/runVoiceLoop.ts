@@ -9,23 +9,25 @@ import {
 } from '@goodboy/core/voice';
 import type { VoiceFocusRef, VoiceHistoryStatus, VoiceTurnItem } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import type { PlanInputStep } from '../../../features/commands/plan';
 import { settleGuessedSteps } from '../../../features/commands/settleGuessedSteps';
+import { heardFixOf } from '../../../features/voice/heardFixOf';
 import { endTextOf } from '../../../features/voice/loop/endTextOf';
 import { loopTurnOf } from '../../../features/voice/loop/loopTurnOf';
-import { lookConclusionOf } from '../../../features/voice/loop/lookConclusionOf';
-import { lookLabelOf } from '../../../features/voice/loop/lookLabelOf';
 import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
 import { targetRefOf } from '../../../features/voice/loop/targetRefOf';
 import { voiceTurnInputOf } from '../../../features/voice/loop/voiceTurnInputOf';
+import { liveThreadIdOf } from '../../../features/voice/thread/liveThreadIdOf';
+import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlistOf';
 import { commandToolsOf } from '../../../features/voice/tools/commandToolsOf';
 import { handleTableOf } from '../../../features/voice/tools/handleTableOf';
 import { lookToolsOf } from '../../../features/voice/tools/look/lookToolsOf';
-import { hasOutsideTitle } from '../../../features/voice/tools/hasOutsideTitle';
-import { runLookTool } from '../../../features/voice/tools/runLookTool';
+import { warmLooks } from '../../../features/voice/tools/warmLooks';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { addLoopItems } from './addLoopItems';
+import { appendPlanSteps } from './planSteps/appendPlanSteps';
+import { lookOnce } from './looks/lookOnce';
+import { planInputOf } from './planSteps/planInputOf';
 import { LOOP_KEY } from './loopKey';
 import type { LoopRuns } from './loopRuns';
 import { patchHeard } from './patchHeard';
@@ -45,7 +47,6 @@ import { voiceWarmPool } from './warm/voiceWarmPool';
 import { closeLoopTurn } from './closeLoopTurn';
 import { REPLACED_BY_NEWER } from './replacedByNewer';
 import { stopLoop } from './stopLoop';
-import { waitingStepOf } from './waitingStepOf';
 import { writeTurn } from './writeTurn';
 
 type Deps = {
@@ -64,11 +65,10 @@ type EndParams = {
   readonly outcome: string;
   readonly headline: string;
   readonly refs?: ReadonlyArray<VoiceFocusRef>;
+  readonly asked?: AskedParams;
 };
 
-type Step = 'next' | 'wait' | 'over';
-
-type StepsResult = Step | UtteranceRoute;
+type StepsResult = 'next' | 'wait' | 'over' | UtteranceRoute;
 
 type RouteParams = {
   readonly value: StepsResult;
@@ -89,10 +89,6 @@ type AnswerParams = {
   readonly answer: VoiceTurnAnswer;
 };
 
-type CallParams = {
-  readonly call: VoiceToolCall;
-};
-
 type DosParams = {
   readonly dos: ReadonlyArray<VoiceToolCall>;
 };
@@ -108,6 +104,7 @@ type SaveParams = {
 
 type AskedParams = {
   readonly question: string;
+  readonly options: ReadonlyArray<string>;
 };
 
 export const runVoiceLoop =
@@ -121,6 +118,7 @@ export const runVoiceLoop =
     source,
     focus,
     workspaceId,
+    isMemoryTainted,
   }: LoopParams): Promise<UtteranceRoute> => {
     const claim = latest.claim({ key: LOOP_KEY });
     const screen = ports.readScreen();
@@ -147,6 +145,7 @@ export const runVoiceLoop =
     let isFinal = false;
     let lastLookAt: number | null = null;
     let planId: string | null = null;
+    let shown = said;
     const results: Array<VoiceToolResult> = [];
     const phrase = createVoicePhrase({ pool: voiceWarmPool });
     let sentResults: number | undefined;
@@ -172,12 +171,9 @@ export const runVoiceLoop =
       addLoopItems({ set, loopId: heardId, items });
     };
 
-    const threadOf = get().voiceThread;
+    const topicId = workspaceId === null ? null : get().ensureVoiceTopic({ workspaceId });
     const meta = {
-      threadId:
-        threadOf !== null && workspaceId !== null && threadOf.workspaceId === workspaceId
-          ? threadOf.id
-          : null,
+      threadId: liveThreadIdOf({ thread: get().voiceThread, workspaceId }),
       workspaceId,
       place: turnPlaceOf({ state: get() }),
     };
@@ -198,7 +194,7 @@ export const runVoiceLoop =
         get,
         entry: loopTurnOf({
           id: heardId,
-          said,
+          said: shown,
           source,
           language,
           outcome: outcome ?? previous?.outcome ?? '',
@@ -211,7 +207,14 @@ export const runVoiceLoop =
       });
     };
 
-    const end = async ({ status, text, outcome, headline, refs }: EndParams): Promise<void> => {
+    const end = async ({
+      status,
+      text,
+      outcome,
+      headline,
+      refs,
+      asked,
+    }: EndParams): Promise<void> => {
       phase = 'over';
       phrase.close();
       if (text !== null) {
@@ -219,31 +222,48 @@ export const runVoiceLoop =
       }
       patchLoop({ set, loopId: heardId, patch: { status } });
       const plan = planId === null ? null : get().voicePlan;
+      const loop = get().voiceLoop;
+      const items = loop !== null && loop.id === heardId ? loop.items : [];
       await save({ status: status === 'failed' ? 'failed' : 'done', outcome });
-      if (workspaceId === null || status === 'waiting') {
+      if (workspaceId === null || topicId === null) {
         return;
       }
       await get().recordVoiceTurn({
         workspaceId,
+        threadId: topicId,
         turn: {
           id: planId ?? heardId,
-          said,
+          said: shown,
           headline,
           isTainted,
           outcome,
           refs: plan === null ? (refs ?? []) : ports.focusOf({ plan, state: get() }),
+          ...turnMemoryOf({ items, plan }),
+          ...(asked === undefined ? {} : { asked: { ...asked, picked: null } }),
         },
       });
     };
 
-    const endAsked = async ({ question }: AskedParams): Promise<void> => {
+    const endAsked = async ({ question, options }: AskedParams): Promise<void> => {
       patchHeard({ set, heardId, patch: { verdict: 'planned', question } });
       await end({
         status: 'waiting',
         text: null,
         outcome: 'Asked back',
         headline: question,
+        asked: { question, options },
       });
+    };
+
+    const noteHeard = ({ answer }: AnswerParams): void => {
+      const isFixable = answer.kind === 'calls' || answer.kind === 'ask' || answer.kind === 'say';
+      const fixed =
+        source === 'voice' && isFixable ? heardFixOf({ raw: said, heard: answer.heard }) : null;
+      if (fixed === null) {
+        return;
+      }
+      shown = fixed;
+      add({ items: [{ kind: 'heard', raw: said }] });
     };
 
     const lookRound = ({ answer }: CallsParams): void => {
@@ -266,62 +286,20 @@ export const runVoiceLoop =
           });
           continue;
         }
-        const run = runLookTool({
-          tool: call.tool,
-          args: call.args,
+        const look = lookOnce({
+          call,
           state,
+          tools,
           handles,
           workspaceId: phraseWorkspaceId,
           now,
         });
-        const isUntrusted = tools.find((tool) => tool.name === call.tool)?.isUntrusted === true;
-        const argsLine = JSON.stringify(call.args);
-        if (run.isOk) {
-          const isOutside = isUntrusted || hasOutsideTitle({ tool: call.tool, data: run.data });
-          isTainted = isTainted || isOutside;
-          lastLookAt = now;
-          results.push({ tool: call.tool, argsLine, text: JSON.stringify(run.data), isUntrusted });
-          add({
-            items: [
-              {
-                kind: 'read',
-                tool: call.tool,
-                label: lookLabelOf({ tool: call.tool }),
-                concluded: lookConclusionOf({ tool: call.tool, data: run.data }),
-                isUntrusted: isOutside,
-              },
-            ],
-          });
-        }
-        if (!run.isOk) {
-          results.push({
-            tool: call.tool,
-            argsLine,
-            text: `Could not read: ${run.reason}`,
-            isUntrusted: false,
-          });
-          add({
-            items: [
-              {
-                kind: 'read',
-                tool: call.tool,
-                label: lookLabelOf({ tool: call.tool }),
-                concluded: run.reason,
-                isUntrusted: false,
-              },
-            ],
-          });
-        }
+        isTainted = isTainted || look.isOutside;
+        lastLookAt = look.isRead ? now : lastLookAt;
+        results.push(look.result);
+        add({ items: [look.item] });
       }
     };
-
-    const inputOf = ({ call }: CallParams): PlanInputStep => ({
-      commandId: call.tool,
-      args: call.args,
-      ...(call.onlyIf === undefined
-        ? {}
-        : { onlyIf: { index: call.onlyIf.step - 1, outcome: call.onlyIf.outcome } }),
-    });
 
     const settled = async ({ settledPlanId }: SettledParams): Promise<void> => {
       if (phase !== 'acting' || !claim.isCurrent() || settledPlanId !== planId) {
@@ -353,6 +331,7 @@ export const runVoiceLoop =
         });
         return;
       }
+      isTainted = isTainted || plan.steps.some((step) => typeof step.quoted === 'string');
       await save({ status: 'running', outcome: null });
       const route = await think();
       if (route !== null) {
@@ -371,7 +350,7 @@ export const runVoiceLoop =
     const startSteps = async ({ dos }: DosParams): Promise<StepsResult> => {
       const inputs = settleGuessedSteps({
         text: said,
-        steps: dos.map((call) => inputOf({ call })),
+        steps: dos.map((call) => planInputOf({ call })),
         commands: ports.commands,
         state: get(),
         shouldDedupe: false,
@@ -408,8 +387,11 @@ export const runVoiceLoop =
           ports,
           isCurrent: planClaim.isCurrent,
           isTainted: () => isTainted,
+          isMemoryTainted: () => isMemoryTainted,
+          said,
           focus,
           workspaceId: phraseWorkspaceId,
+          threadId: topicId,
           handles,
           onSettled: ({ planId: settledPlanId }) => settled({ settledPlanId }),
         };
@@ -417,7 +399,7 @@ export const runVoiceLoop =
         seedPlan({
           set,
           planId: newPlanId,
-          utterance: said,
+          utterance: shown,
           language,
           source,
           steps: inputs,
@@ -426,23 +408,7 @@ export const runVoiceLoop =
         patchLoop({ set, loopId: heardId, patch: { planId: newPlanId } });
       }
       if (planId !== null && firstIndex > 0) {
-        const appendedTo = planId;
-        set((state) =>
-          state.voicePlan === null || state.voicePlan.id !== appendedTo
-            ? {}
-            : {
-                voicePlan: {
-                  ...state.voicePlan,
-                  status: 'running',
-                  steps: [
-                    ...state.voicePlan.steps,
-                    ...inputs.map((step, offset) =>
-                      waitingStepOf({ index: firstIndex + offset, step }),
-                    ),
-                  ],
-                },
-              },
-        );
+        appendPlanSteps({ set, planId, firstIndex, steps: inputs });
       }
       const runningPlanId = planId;
       if (runningPlanId === null) {
@@ -477,6 +443,10 @@ export const runVoiceLoop =
       calls += total;
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       patchLoop({ set, loopId: heardId, patch: { calls } });
+      await warmLooks({ looks: answer.looks, state: get(), workspaceId: phraseWorkspaceId });
+      if (!claim.isCurrent()) {
+        return 'over';
+      }
       lookRound({ answer });
       patchLoop({ set, loopId: heardId, patch: { isTainted } });
       if (answer.dos.length === 0) {
@@ -509,7 +479,7 @@ export const runVoiceLoop =
             { kind: 'choice', question: answer.question, options: answer.options, picked: null },
           ],
         });
-        await endAsked({ question: answer.question });
+        await endAsked({ question: answer.question, options: answer.options });
         return 'over';
       }
       const sayRefs = answer.targets.flatMap((handle) =>
@@ -566,6 +536,7 @@ export const runVoiceLoop =
               callsLeft: VOICE_LOOP_LIMITS.calls - calls,
               results,
               isTainted,
+              isSpoken: source === 'voice',
               ...(sentResults === undefined ? {} : { sentResults }),
             }),
             complete,
@@ -581,6 +552,9 @@ export const runVoiceLoop =
         }
         if (!claim.isCurrent()) {
           return { kind: 'stale' };
+        }
+        if (round === 1) {
+          noteHeard({ answer });
         }
         const next = await answerStep({ answer });
         const route = loopRouteOf({ value: next });

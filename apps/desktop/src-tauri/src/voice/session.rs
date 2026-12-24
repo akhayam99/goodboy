@@ -6,14 +6,14 @@ use super::commit::Commits;
 use super::error::VoiceError;
 use super::ports::{VoiceEvents, VoiceSpeech};
 use super::types::{
-    is_spoken_language, is_voice_language, level_of, vocabulary_of, MicState, MutedInterval,
-    Readiness, TranscriptPayload, Unheard, LEVEL_EVERY_MS, MAX_CAPTURE_SAMPLES,
+    is_spoken_language, is_voice_language, level_of, vocabulary_of, words_of, MicState,
+    MutedInterval, Readiness, TranscriptPayload, Unheard, LEVEL_EVERY_MS, MAX_CAPTURE_SAMPLES,
     MAX_MUTED_INTERVALS, MIN_SPEECH_SAMPLES,
 };
 use crate::meeting_recorder::capture::{
     Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel,
 };
-use crate::transcribe::link::CommandRequest;
+use crate::transcribe::link::{CommandRequest, LanguageWords};
 
 #[derive(Default)]
 struct Heard {
@@ -36,6 +36,7 @@ struct Slot {
     window_label: String,
     language: String,
     vocabulary: Vec<String>,
+    words: LanguageWords,
     offered: Vec<String>,
     settled: Option<String>,
     heard: Arc<Mutex<Heard>>,
@@ -76,6 +77,7 @@ pub(crate) struct StartParams<'a> {
     pub window_label: &'a str,
     pub language: &'a str,
     pub vocabulary: Vec<String>,
+    pub words: LanguageWords,
     pub offered: Vec<String>,
     pub settled: Option<String>,
 }
@@ -86,6 +88,7 @@ pub(crate) struct Pending {
     window_label: String,
     language: String,
     vocabulary: Vec<String>,
+    words: LanguageWords,
     offered: Vec<String>,
     settled: Option<String>,
     samples: Vec<f32>,
@@ -159,6 +162,7 @@ impl Captures {
             window_label,
             language,
             vocabulary,
+            words,
             offered,
             settled,
         } = params;
@@ -199,6 +203,7 @@ impl Captures {
                 window_label: window_label.to_string(),
                 language: language.to_string(),
                 vocabulary: vocabulary_of(vocabulary),
+                words: words_of(words),
                 offered: offered
                     .into_iter()
                     .filter(|value| is_spoken_language(value))
@@ -287,6 +292,7 @@ impl Captures {
             window_label: slot.window_label.clone(),
             language: slot.language.clone(),
             vocabulary: slot.vocabulary.clone(),
+            words: slot.words.clone(),
             offered: slot.offered.clone(),
             settled: slot.settled.clone(),
             samples: std::mem::take(&mut heard.samples),
@@ -360,6 +366,7 @@ impl Captures {
                 samples,
                 language: slot.language.clone(),
                 vocabulary: slot.vocabulary.clone(),
+                words: slot.words.clone(),
                 offered: slot.offered.clone(),
                 settled: slot.settled.clone(),
                 is_partial: true,
@@ -404,6 +411,7 @@ impl Pending {
             window_label,
             language,
             vocabulary,
+            words,
             offered,
             settled,
             samples,
@@ -418,6 +426,7 @@ impl Pending {
                     samples,
                     language: language.clone(),
                     vocabulary,
+                    words,
                     offered,
                     settled,
                     is_partial: false,
@@ -431,7 +440,7 @@ impl Pending {
             Ok(Some(spoken)) => TranscriptPayload {
                 capture_id: id,
                 committed: spoken.text,
-                pending_words: 0,
+                pending_words: String::new(),
                 language: spoken.language.unwrap_or(language),
                 settled: spoken.settled,
                 is_final: true,
@@ -441,7 +450,7 @@ impl Pending {
             Ok(None) => TranscriptPayload {
                 capture_id: id,
                 committed: String::new(),
-                pending_words: 0,
+                pending_words: String::new(),
                 language,
                 settled: None,
                 is_final: true,
@@ -451,7 +460,7 @@ impl Pending {
             Err(Unheard::Superseded) => TranscriptPayload {
                 capture_id: id,
                 committed: String::new(),
-                pending_words: 0,
+                pending_words: String::new(),
                 language,
                 settled: None,
                 is_final: true,
@@ -461,7 +470,7 @@ impl Pending {
             Err(Unheard::Failed(message)) => TranscriptPayload {
                 capture_id: id,
                 committed: String::new(),
-                pending_words: 0,
+                pending_words: String::new(),
                 language,
                 settled: None,
                 is_final: true,

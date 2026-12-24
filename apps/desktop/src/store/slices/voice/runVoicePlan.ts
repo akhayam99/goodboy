@@ -1,9 +1,10 @@
 import { SEEN_CHANGED } from '../../../features/commands/map/seenChanged';
-import type { PlanStep } from '../../../features/commands/plan';
+import type { PendingConfirm, PlanStep } from '../../../features/commands/plan';
 import type { ResolvedArgs } from '../../../features/commands/resolvedArgs';
 import { riskOf } from '../../../features/commands/riskOf';
 import { settledCommandOf } from '../../../features/commands/settledCommandOf';
 import type { StepOutcome } from '../../../features/commands/stepOutcome';
+import { unquotedOf } from '../../../features/commands/unquotedOf';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import { voiceWorkspaceOf } from '../../../features/voice/voiceWorkspaceOf';
 import { commitAfterConfirm } from '../../runtime/state-writes/commitAfterConfirm';
@@ -15,6 +16,7 @@ import { SKIPPED_BY_FAILURE } from './skippedByFailure';
 import { stepOf } from './stepOf';
 import type { GetFn, SetFn } from './types';
 import { syncPlanHistory } from './syncPlanHistory';
+import { noteAskedTurn } from './noteAskedTurn';
 import { notePlanTurn } from './notePlanTurn';
 
 type Params = {
@@ -146,6 +148,13 @@ const resolveStep = async ({
         },
       },
     });
+    await noteAskedTurn({
+      get,
+      planId,
+      run,
+      question: result.question,
+      options: result.candidates.map((candidate) => candidate.label),
+    });
     return 'paused';
   }
   if (result.kind === 'notFound') {
@@ -182,34 +191,49 @@ const gateStep = ({
 }: ArgsStepParams): StepResult | null => {
   const state = get();
   const text = command.describe({ args, state });
+  const told = { describe: text, quoted: command.quote?.({ args, state }) ?? null };
   const blocked = command.pre({ args, state });
   if (blocked === null && step.seen === null && command.seen !== undefined) {
     patchStep({ set, planId, index, patch: { seen: command.seen({ args, state }) } });
   }
   if (blocked !== null) {
-    patchStep({ set, planId, index, patch: { describe: text } });
+    patchStep({ set, planId, index, patch: told });
     return failStep({ set, get, planId, index, run, reason: blocked.reason });
   }
   const risk = riskOf({ command });
-  const isForced =
-    run.isTainted?.() === true &&
-    (risk !== 'read' || command.isLeaving?.({ args, state }) === true);
-  const prompt =
+  const isLeaving = command.isLeaving?.({ args, state }) === true;
+  const isSaid =
+    run.said !== undefined && command.isSaid?.({ args, state, said: run.said }) === true;
+  const isForcedNow = run.isTainted?.() === true && (risk !== 'read' || isLeaving);
+  const isForcedByMemory =
+    run.isMemoryTainted?.() === true && ((risk !== 'read' && command.undo === 'none') || isLeaving);
+  const asked =
     risk === 'confirm'
       ? { text, verb: confirmVerbOf({ command }) }
-      : (command.confirmNow?.({ args, state }) ??
-        (isForced ? { text, verb: confirmVerbOf({ command }) } : null));
+      : (command.confirmNow?.({ args, state }) ?? null);
+  const isOutside = !isSaid && (isForcedNow || isForcedByMemory);
+  const isUnsaid = command.isSaid !== undefined && !isSaid;
+  const forced: PendingConfirm | null =
+    asked === null && (isOutside || isUnsaid)
+      ? {
+          kind: 'confirm',
+          text,
+          verb: confirmVerbOf({ command }),
+          ...(isOutside ? { reason: 'outsideText' as const } : {}),
+        }
+      : null;
+  const prompt = asked ?? forced;
   const hasTextChanged =
     step.isConfirmed &&
     step.askedText !== undefined &&
     prompt !== null &&
     (prompt.text !== step.askedText || text !== step.describe);
   if (hasTextChanged) {
-    patchStep({ set, planId, index, patch: { describe: text } });
+    patchStep({ set, planId, index, patch: told });
     return failStep({ set, get, planId, index, run, reason: SEEN_CHANGED });
   }
   if (prompt === null || step.isConfirmed) {
-    patchStep({ set, planId, index, patch: { describe: text } });
+    patchStep({ set, planId, index, patch: told });
     return null;
   }
   patchStep({
@@ -220,12 +244,8 @@ const gateStep = ({
       status: 'needs',
       askedIn: voiceWorkspaceOf({ state: get() }),
       askedAt: Date.now(),
-      describe: text,
-      pending: {
-        kind: 'confirm',
-        text: prompt.text,
-        verb: prompt.verb,
-      },
+      ...told,
+      pending: forced ?? { kind: 'confirm', text: prompt.text, verb: prompt.verb },
     },
   });
   set({ voiceConfirmWait: { planId, stepIndex: index, askedAt: Date.now(), refusedWord: null } });
@@ -300,7 +320,11 @@ const runCommand = async ({ command, args, run, seen, key }: RunParams): Promise
   try {
     return await command.run({ args, env: run.ports.env, seen, key });
   } catch {
-    const text = command.describe({ args, state: run.ports.env.getState() });
+    const state = run.ports.env.getState();
+    const text = unquotedOf({
+      text: command.describe({ args, state }),
+      quoted: command.quote?.({ args, state }),
+    });
     return { isOk: false, reason: `Couldn't ${lowerFirst({ text })}.` };
   }
 };
@@ -316,6 +340,7 @@ const executeStep = async ({
   args,
 }: ArgsStepParams): Promise<StepResult> => {
   const text = command.describe({ args, state: get() });
+  const plain = unquotedOf({ text, quoted: command.quote?.({ args, state: get() }) });
   const isConfirmRequired =
     riskOf({ command }) === 'confirm' ||
     (command.confirmNow?.({ args, state: get() }) ?? null) !== null;
@@ -334,7 +359,7 @@ const executeStep = async ({
   patchStep({ set, planId, index, patch: { status: 'running', pending: null, reason: null } });
   const result = await commitAfterConfirm<Landed>({
     get,
-    failureTitle: `Couldn't ${lowerFirst({ text })}`,
+    failureTitle: `Couldn't ${lowerFirst({ text: plain })}`,
     target: {},
     step: async () => ({
       outcome: await runCommand({

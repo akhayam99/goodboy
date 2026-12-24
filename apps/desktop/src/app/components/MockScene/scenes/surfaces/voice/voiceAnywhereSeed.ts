@@ -8,7 +8,7 @@ export const installVoiceAnywhere = (): void => {
       id: 'heard-anywhere',
       captureId: 'capture-anywhere',
       said: 'allow Lead to run',
-      pendingWords: 2,
+      pendingWords: 'the tests',
       source: 'voice',
       language: 'en',
       verdict: 'listening',

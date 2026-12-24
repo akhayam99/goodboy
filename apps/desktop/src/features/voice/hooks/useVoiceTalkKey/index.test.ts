@@ -4,9 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { holdClock } from '../../../../test/holdClock';
 import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../../store/storyHarness';
 import type { CommandError } from '../../../../shared/lib/invokeCommand';
+import { commandWordsOf } from '../../../commands/commandWordsOf';
 import type { VoiceLanguage } from '../../voiceTypes';
 import { TAP_MAX_MS } from '../../tapOrHoldOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
+import { warmCommandWords } from '../../warmCommandWords';
 import { useVoiceTalkKey } from '.';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -61,7 +63,8 @@ const mount = ({ isEnabled = true, language = 'it' }: MountParams = {}) =>
     { initialProps: { isEnabled, language } },
   );
 
-beforeEach(() => {
+beforeEach(async () => {
+  await warmCommandWords();
   holdClock.start();
   resetStorySpies();
   faults.length = 0;
@@ -86,7 +89,10 @@ describe('useVoiceTalkKey', () => {
       {
         windowLabel: 'main',
         language: 'it',
-        vocabulary: ['ledger-core'],
+        vocabulary: {
+          names: ['ledger-core'],
+          words: commandWordsOf({ languages: ['it', 'en'] }),
+        },
         offered: ['it', 'en'],
         settled: 'it',
       },
@@ -144,7 +150,10 @@ describe('useVoiceTalkKey', () => {
       {
         windowLabel: 'main',
         language: 'de',
-        vocabulary: ['ledger-core'],
+        vocabulary: {
+          names: ['ledger-core'],
+          words: commandWordsOf({ languages: ['it', 'en'] }),
+        },
         offered: ['it', 'en'],
         settled: 'it',
       },

@@ -3,13 +3,17 @@ use whisper_rs::{
     WhisperState,
 };
 
+use crate::command::{FINAL_FLOOR_FRAMES, FIRST_PASS_LANGUAGE};
 use crate::pipeline::{CommandDecode, Decoded, DecodedSegment, Decoder, Guess};
 use crate::protocol::FailureReason;
 use crate::server::Failure;
+use crate::vad::SAMPLE_RATE;
 
 const NO_SPEECH_THRESHOLD: f32 = 0.6;
 const CENTISECOND_MS: u64 = 10;
 const MAX_THREADS: usize = 8;
+const SPECIAL_TOKEN_PREFIX: &str = "[_";
+const MIN_TOKEN_PROBABILITY: f32 = 1e-6;
 
 pub struct WhisperDecoder {
     state: WhisperState,
@@ -31,10 +35,24 @@ impl WhisperDecoder {
         let state = context
             .create_state()
             .map_err(|error| Failure::new(FailureReason::BadModel, &error.to_string()))?;
-        Ok(WhisperDecoder {
+        let mut decoder = WhisperDecoder {
             state,
             threads: thread_count(),
+        };
+        decoder.warm();
+        Ok(decoder)
+    }
+
+    fn warm(&mut self) {
+        let quiet = vec![0.0; SAMPLE_RATE];
+        self.decode_command(&CommandDecode {
+            samples: &quiet,
+            language: FIRST_PASS_LANGUAGE,
+            prompt: "",
+            audio_ctx: FINAL_FLOOR_FRAMES as i32,
+            max_tokens: 1,
         })
+        .ok();
     }
 
     fn segments(&self) -> Vec<DecodedSegment> {
@@ -47,9 +65,29 @@ impl WhisperDecoder {
                     .to_str_lossy()
                     .map_or_else(|_| String::new(), |text| text.into_owned()),
                 no_speech: segment.no_speech_probability(),
+                log_probability: mean_log_probability(
+                    (0..segment.n_tokens())
+                        .filter_map(|index| segment.get_token(index))
+                        .filter(|token| {
+                            token
+                                .to_str_lossy()
+                                .is_ok_and(|text| !text.starts_with(SPECIAL_TOKEN_PREFIX))
+                        })
+                        .map(|token| token.token_probability()),
+                ),
             })
             .collect()
     }
+}
+
+fn mean_log_probability(probabilities: impl Iterator<Item = f32>) -> f32 {
+    let logs: Vec<f32> = probabilities
+        .map(|probability| probability.max(MIN_TOKEN_PROBABILITY).ln())
+        .collect();
+    if logs.is_empty() {
+        return 0.0;
+    }
+    logs.iter().sum::<f32>() / logs.len() as f32
 }
 
 fn centiseconds_to_ms(value: i64) -> u64 {
@@ -95,8 +133,10 @@ impl Decoder for WhisperDecoder {
         })
     }
 
-    fn command_guesses(&mut self) -> Option<Vec<Guess>> {
-        let (_, probabilities) = self.state.lang_detect(0, self.threads as usize).ok()?;
+    fn command_guesses(&mut self, samples: &[f32]) -> Option<Vec<Guess>> {
+        let threads = self.threads as usize;
+        self.state.pcm_to_mel(samples, threads).ok()?;
+        let (_, probabilities) = self.state.lang_detect(0, threads).ok()?;
         let guesses = probabilities
             .iter()
             .enumerate()

@@ -230,6 +230,7 @@ pub(super) fn begin(rig: &Rig, window_label: &str) -> Result<String, VoiceError>
         window_label,
         language: "it",
         vocabulary: vec!["ledger-core".to_string()],
+        words: Default::default(),
         offered: vec!["it".to_string(), "xx".to_string(), "auto".to_string()],
         settled: Some("it".to_string()),
     })

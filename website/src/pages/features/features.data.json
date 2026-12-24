@@ -97,14 +97,8 @@
           "also": "level of initiative"
         },
         {
-          "title": "The Kind chip",
-          "text": "Each run leads its settings line with a Kind chip that names what runs: a Lead, a Lead with a preset as its plan, or one agent.",
-          "group": "Start a task",
-          "also": "Change"
-        },
-        {
           "title": "The model of a run",
-          "text": "A run names the model it runs on next to its Kind, Lead or agent, and you can pick another one for that run only.",
+          "text": "A run names the model it runs on, and you can pick another one for that run only.",
           "group": "Start a task",
           "also": "Model"
         },

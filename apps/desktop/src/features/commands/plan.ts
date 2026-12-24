@@ -19,6 +19,7 @@ export type PendingConfirm = {
   readonly kind: 'confirm';
   readonly text: string;
   readonly verb: string;
+  readonly reason?: 'outsideText';
 };
 
 export type PendingClarify = {
@@ -60,6 +61,7 @@ export type PlanStep = {
   readonly raw: RawArgs;
   readonly status: StepStatus;
   readonly describe: string | null;
+  readonly quoted?: string | null;
   readonly resolved: ResolvedArgs | null;
   readonly picked: ResolvedArgs;
   readonly pending: PendingStep | null;

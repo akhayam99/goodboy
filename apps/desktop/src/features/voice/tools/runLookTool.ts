@@ -8,12 +8,16 @@ import { focusedFieldOf } from './focusedFieldOf';
 import type { CalendarLookRange } from './look/calendarRangeOf';
 import { lookBoard } from './look/lookBoard';
 import { lookCalendar } from './look/lookCalendar';
+import { lookGuide } from './look/lookGuide';
 import { lookPullRequest } from './look/lookPullRequest';
 import { lookScreen } from './look/lookScreen';
 import { lookSession } from './look/lookSession';
 import { lookSessions, type SessionsFilter } from './look/lookSessions';
+import { lookPorts } from './look/lookPorts';
+import { lookProjects } from './look/lookProjects';
 import { lookSettings } from './look/lookSettings';
 import { lookTasks } from './look/lookTasks';
+import { lookTerminals } from './look/lookTerminals';
 import { lookWatches } from './look/lookWatches';
 import { lookCheckLog } from './look/untrusted/lookCheckLog';
 import { lookDiff } from './look/untrusted/lookDiff';
@@ -47,6 +51,7 @@ type TextParams = {
 };
 
 const NOT_YET = "That read isn't available yet.";
+const GUIDE_UNREAD = "The guide can't be read right now. Say so, and make nothing up.";
 
 const handleValueOf = ({ args, name, handles, kind }: KindParams): ResolvedValue | null => {
   const raw = args[name];
@@ -161,8 +166,25 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
     }
     return {
       isOk: true,
-      data: lookTerminal({ state, terminalId: typeof value === 'string' ? value : null }),
+      data: lookTerminal({
+        state,
+        terminalId: typeof value === 'string' ? value : null,
+        workspaceId,
+      }),
     };
+  }
+  if (tool === 'look.terminals') {
+    return { isOk: true, data: lookTerminals({ ...base, workspaceId }) };
+  }
+  if (tool === 'look.guide') {
+    const data = lookGuide({ handles, query: argTextOf({ args, name: 'query' }) ?? '' });
+    return data === null ? { isOk: false, reason: GUIDE_UNREAD } : { isOk: true, data };
+  }
+  if (tool === 'look.ports') {
+    return { isOk: true, data: lookPorts(base) };
+  }
+  if (tool === 'look.projects') {
+    return { isOk: true, data: lookProjects({ ...base, workspaceId }) };
   }
   if (tool === 'look.transcript') {
     const value = handleValueOf({ args, name: 'agent', handles, kind: 'agent' });

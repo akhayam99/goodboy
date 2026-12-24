@@ -46,7 +46,7 @@ export type VoiceHeard = {
   readonly id: string;
   readonly captureId: string | null;
   readonly said: string;
-  readonly pendingWords: number;
+  readonly pendingWords: string;
   readonly source: VoiceHistorySource;
   readonly language: string | null;
   readonly verdict: VoiceHeardVerdict;
@@ -60,7 +60,7 @@ export type VoiceDictation = {
   readonly name: string;
   readonly captureId: string | null;
   readonly said: string;
-  readonly pendingWords: number;
+  readonly pendingWords: string;
 };
 
 export type VoiceListening = {
@@ -80,7 +80,7 @@ export type VoiceListenNote = {
 export type VoiceSpoken = {
   readonly id: string;
   readonly said: string;
-  readonly pendingWords: number;
+  readonly pendingWords: string;
   readonly language: string | null;
   readonly workspaceId: WorkspaceId | null;
   readonly isFinal: boolean;

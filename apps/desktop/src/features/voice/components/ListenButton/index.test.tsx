@@ -50,6 +50,7 @@ const clickMic = ({ index }: ClickParams): void => {
 
 beforeAll(async () => {
   store = await importStore();
+  await import('../../../commands/commandWordsOf');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -91,8 +92,8 @@ describe('the microphone button', () => {
     );
     const stop = 'Stop listening';
     expect(buttons().map((mic) => mic.getAttribute('aria-label'))).toEqual([stop, stop]);
-    expect(callsTo('voice_listen_start')).toHaveLength(1);
     await waitFor(() => expect(store.getState().voiceListening?.listenId).toBe(LISTEN));
+    expect(callsTo('voice_listen_start')).toHaveLength(1);
 
     clickMic({ index: 0 });
 

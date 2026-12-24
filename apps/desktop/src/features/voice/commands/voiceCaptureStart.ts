@@ -1,4 +1,6 @@
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
+import { commandWordsSlot } from '../commandWordsSlot';
+import { warmCommandWords } from '../warmCommandWords';
 import type { StartedCapture, VoiceLanguage, VoiceLanguageHints } from '../voiceTypes';
 
 type Params = VoiceLanguageHints & {
@@ -13,11 +15,16 @@ export const voiceCaptureStart = ({
   vocabulary,
   offered,
   settled,
-}: Params): Promise<StartedCapture> =>
-  invokeCommand<StartedCapture>('voice_capture_start', {
+}: Params): Promise<StartedCapture> => {
+  void warmCommandWords();
+  return invokeCommand<StartedCapture>('voice_capture_start', {
     windowLabel,
     language,
-    vocabulary,
+    vocabulary: {
+      names: vocabulary,
+      words: commandWordsSlot.words?.({ languages: offered }) ?? {},
+    },
     offered,
     settled,
   });
+};

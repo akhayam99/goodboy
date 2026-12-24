@@ -13,12 +13,15 @@ import { focusValueOf } from './focusValueOf';
 import type { IndexEntry } from './indexEntry';
 import { askEarlierOrScreen } from './askEarlierOrScreen';
 import { kindNounOf } from './kindNounOf';
+import { listedValueOf } from './listedValueOf';
 import { outcomeValueOf } from './outcomeValueOf';
 import { resolveEntryArg } from './resolveEntryArg';
 import { GLOSS_ARG, resolveThingArg } from './resolveThingArg';
 import { screenValueOf } from './screenValueOf';
 import { tierDirectionOf, type TierDirection } from './tierDirectionOf';
 import { withoutKindNounOf } from './withoutKindNounOf';
+import { withoutPossessivesOf } from './withoutPossessivesOf';
+import { withoutRelativeHeadOf } from './withoutRelativeHeadOf';
 
 type Params = {
   readonly argName: string;
@@ -198,6 +201,11 @@ export const resolveObjectArg = ({
       : { kind: 'value', value };
   }
   const said = spokenOf({ raw });
+  const scopedTo = scopeValueOf({ request, resolved, kind: 'session' });
+  const listed = listedValueOf({ kind, spoken: said, focus: request.focus ?? [], state, now });
+  if (listed !== null) {
+    return { kind: 'value', value: listed, isFromEarlier: true };
+  }
   const entries = scopedEntriesOf({
     state,
     kind,
@@ -210,7 +218,7 @@ export const resolveObjectArg = ({
     }),
     resolved,
     projectArgNames,
-    sessionId: scopeValueOf({ request, resolved, kind: 'session' }),
+    sessionId: scopedTo,
   });
   const { spoken, isNounOnly } = withoutKindNounOf({ spoken: said, kind, entries });
   if (spoken.trim() === '') {
@@ -246,6 +254,9 @@ export const resolveObjectArg = ({
   if (deixis === 'outcome' && screenValue !== null) {
     return { kind: 'value', value: screenValue };
   }
+  if (deixis !== null && SESSION_SCOPED.has(kind) && scopedTo !== null) {
+    return fromContext({ argName, noun, entries });
+  }
   if (deixis !== null) {
     const here = request.screen.sessionId;
     const live = entries.filter((entry) => entry.isLive !== false);
@@ -278,7 +289,7 @@ export const resolveObjectArg = ({
   }
   const ranked = resolveEntryArg({
     argName,
-    spoken,
+    spoken: withoutPossessivesOf({ spoken: withoutRelativeHeadOf({ spoken }) }),
     noun,
     entries,
     risk: request.risk,
