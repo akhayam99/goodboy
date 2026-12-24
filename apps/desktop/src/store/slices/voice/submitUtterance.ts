@@ -197,7 +197,7 @@ export const submitUtterance =
       if (workspaceId !== null) {
         await get().recordVoiceTurn({
           workspaceId,
-          threadId: live?.id ?? get().openVoiceTopic({ workspaceId }),
+          threadId: live?.id ?? get().ensureVoiceTopic({ workspaceId }),
           turn: {
             id: heardId,
             said,

@@ -60,7 +60,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     ...createLanguageActions({ set, get }),
     ...createListenActions({ set }),
     loadVoiceThread: thread.loadVoiceThread,
-    openVoiceTopic: thread.openVoiceTopic,
+    ensureVoiceTopic: thread.ensureVoiceTopic,
     recordVoiceTurn: thread.recordVoiceTurn,
     startVoiceTopic: thread.startVoiceTopic,
     foldVoiceThread: thread.foldVoiceThread,

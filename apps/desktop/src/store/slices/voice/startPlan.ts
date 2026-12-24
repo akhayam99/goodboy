@@ -52,7 +52,7 @@ export const startPlan =
       isCurrent: claim.isCurrent,
       focus,
       workspaceId,
-      threadId: workspaceId === null ? null : get().openVoiceTopic({ workspaceId }),
+      threadId: workspaceId === null ? null : get().ensureVoiceTopic({ workspaceId }),
       ...(origin === 'user' ? { said: utterance } : {}),
     };
     planPorts.save({ planId, run });

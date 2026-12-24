@@ -307,7 +307,7 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
     });
   };
 
-  const openVoiceTopic = ({ workspaceId }: VoiceThreadTargetParams): string => {
+  const ensureVoiceTopic = ({ workspaceId }: VoiceThreadTargetParams): string => {
     const front = get().voiceThread;
     if (front !== null && front.workspaceId === workspaceId) {
       return front.id;
@@ -394,7 +394,7 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
 
   return {
     loadVoiceThread,
-    openVoiceTopic,
+    ensureVoiceTopic,
     recordVoiceTurn,
     startVoiceTopic,
     foldVoiceThread,

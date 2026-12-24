@@ -116,11 +116,11 @@ one row. A turn that read untrusted text keeps `isTainted` once set, and the
 summary fold gets only the lines the app wrote for it (`turnLineOf` with
 `isForSummary`): what was said, the reads, the steps and the outcome, never the
 answer or a question the model wrote. The conversation is one `voice_threads`
-row per topic. A phrase keeps the topic it was said in: `openVoiceTopic` gives
+row per topic. A phrase keeps the topic it was said in: `ensureVoiceTopic` gives
 its id before the phrase starts, on the loop and on `PlanRun.threadId`, and
 `notePlanTurn`, `noteAskedTurn` and the loop pass it to `recordVoiceTurn`,
 which takes no null: a turn never goes to "the newest topic". The first
-phrase of a workspace has no topic yet, so `openVoiceTopic` holds a new one in
+phrase of a workspace has no topic yet, so `ensureVoiceTopic` holds a new one in
 memory and nothing is written until a turn lands in it. A phrase that did
 nothing leaves no row, so no empty topic shows in the chat or counts among
 the twenty kept. Every write goes through `saveVoiceThread`, a compare and

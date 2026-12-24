@@ -107,7 +107,7 @@ const sayTurn = async ({ conversation, turn }: TurnParams): Promise<void> => {
   if (turn.plan.length === 0) {
     await store.getState().recordVoiceTurn({
       workspaceId: fx.workspace.id,
-      threadId: store.getState().openVoiceTopic({ workspaceId: fx.workspace.id }),
+      threadId: store.getState().ensureVoiceTopic({ workspaceId: fx.workspace.id }),
       turn: {
         id: `answer-${turn.said}`,
         said: turn.said,

@@ -171,7 +171,7 @@ export const runVoiceLoop =
       addLoopItems({ set, loopId: heardId, items });
     };
 
-    const topicId = workspaceId === null ? null : get().openVoiceTopic({ workspaceId });
+    const topicId = workspaceId === null ? null : get().ensureVoiceTopic({ workspaceId });
     const meta = {
       threadId: liveThreadIdOf({ thread: get().voiceThread, workspaceId }),
       workspaceId,

@@ -691,7 +691,7 @@ describe('the turns store', () => {
     }
     await store.getState().recordVoiceTurn({
       workspaceId,
-      threadId: store.getState().openVoiceTopic({ workspaceId }),
+      threadId: store.getState().ensureVoiceTopic({ workspaceId }),
       turn: {
         id: 'turn-log',
         said: 'why is lint red',
@@ -703,7 +703,7 @@ describe('the turns store', () => {
     });
     await store.getState().recordVoiceTurn({
       workspaceId,
-      threadId: store.getState().openVoiceTopic({ workspaceId }),
+      threadId: store.getState().ensureVoiceTopic({ workspaceId }),
       turn: {
         id: 'turn-plain',
         said: 'what is open',
