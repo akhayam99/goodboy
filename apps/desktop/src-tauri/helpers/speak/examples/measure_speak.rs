@@ -8,13 +8,14 @@ use goodboy_speak::model::{Voiced, TEMPERATURE};
 use goodboy_speak::protocol::{DoneReason, SAMPLE_RATE};
 use goodboy_speak::server::Paths;
 use goodboy_speak::speak::{speak, speak_as_written};
+use goodboy_speak::text::prepare::Rules;
 use goodboy_speak::text::split::split;
 use goodboy_speak::text::spoken::spoken;
 use goodboy_speak::threads::{limit_threads, THREADS};
 
-const USAGE: &str = "usage: measure_speak <model.safetensors> <tokenizer.json> <voice.safetensors> <lines.json> [threads=N] [temperature=T] [seed=N] [reference=DIR] [out=DIR] [as_written=1]";
+const USAGE: &str = "usage: measure_speak <model.safetensors> <tokenizer.json> <voice.safetensors> <lines.json> [threads=N] [temperature=T] [seed=N] [reference=DIR] [out=DIR] [as_written=1] [language=xx]";
 const MIN_CORRELATION: f64 = 0.98;
-const LANGUAGE: &str = "it";
+const DEFAULT_LANGUAGE: &str = "it";
 
 struct Line {
     parts: Vec<String>,
@@ -140,24 +141,24 @@ fn correlation(ours: &[f32], theirs: &[f32]) -> f64 {
     both / (our_power * their_power).sqrt().max(f64::MIN_POSITIVE)
 }
 
-fn say(engine: &Voiced, text: &str, is_as_written: bool) -> Result<Line, String> {
+fn say(engine: &Voiced, text: &str, language: &str, is_as_written: bool) -> Result<Line, String> {
     let started = Instant::now();
     let mut samples = Vec::new();
     let mut times = Vec::new();
     let should_stop = AtomicBool::new(false);
     let said = match is_as_written {
         true => text.to_string(),
-        false => spoken(text, LANGUAGE),
+        false => spoken(text, language),
     };
-    let parts = split(engine, &said)?;
+    let parts = split(engine, &said, &Rules::of(language))?;
     let mut sink = |_: u32, piece: &[f32]| {
         times.push(started.elapsed().as_secs_f64());
         samples.extend_from_slice(piece);
         Ok(())
     };
     let outcome = match is_as_written {
-        true => speak_as_written(engine, text, &should_stop, &mut sink),
-        false => speak(engine, text, LANGUAGE, &should_stop, &mut sink),
+        true => speak_as_written(engine, text, &Rules::of(language), &should_stop, &mut sink),
+        false => speak(engine, text, language, &should_stop, &mut sink),
     }
     .map_err(|error| format!("{error:?}"))?;
     Ok(Line {
@@ -190,6 +191,7 @@ fn run() -> Result<bool, String> {
     };
     let threads = number("threads").map_or(THREADS, |count| count as usize);
     let temperature = number("temperature").map_or(TEMPERATURE, |value| value as f32);
+    let language = options.get("language").copied().unwrap_or(DEFAULT_LANGUAGE);
     let seed = number("seed").map(|seed| seed as u64);
     limit_threads(threads);
     let paths = Paths {
@@ -215,15 +217,19 @@ fn run() -> Result<bool, String> {
     let mut longest_gap = 0.0_f64;
     let mut first_ever = None;
     for (index, text) in lines.iter().enumerate() {
-        let line = say(&engine, text, options.contains_key("as_written"))?;
+        let line = say(&engine, text, language, options.contains_key("as_written"))?;
         first_ever.get_or_insert(born.elapsed().as_secs_f64() - line.made_secs + line.first_secs);
         let seconds = line.samples.len() as f64 / f64::from(SAMPLE_RATE);
         spoken_secs += seconds;
         made_secs += line.made_secs;
         slowest_first = slowest_first.max(line.first_secs);
         longest_gap = longest_gap.max(line.longest_gap_secs);
+        let peak = line
+            .samples
+            .iter()
+            .fold(0.0_f32, |peak, sample| peak.max(sample.abs()));
         print!(
-            "{index:02} {:?} {seconds:.2} s in {} parts, first sound {:.3} s",
+            "{index:02} {:?} {seconds:.2} s in {} parts, first sound {:.3} s, peak {peak:.3}",
             line.reason,
             line.parts.len(),
             line.first_secs

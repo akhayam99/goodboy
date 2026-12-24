@@ -69,13 +69,14 @@ impl Voiced {
             Some(seed) => StdRng::seed_from_u64(seed),
             None => StdRng::from_os_rng(),
         };
+        let lm = Lm::load(&weights).map_err(|error| bad_model("model", error))?;
         Ok(Self {
             tokenizer,
-            lm: Lm::load(&weights).map_err(|error| bad_model("model", error))?,
+            voice: Voice::load(Path::new(&paths.voice), lm.layers())
+                .map_err(|error| bad_model("voice", error))?,
+            lm,
             flow: Flow::load(&weights).map_err(|error| bad_model("model", error))?,
             codec: Codec::load(&weights).map_err(|error| bad_model("model", error))?,
-            voice: Voice::load(Path::new(&paths.voice))
-                .map_err(|error| bad_model("voice", error))?,
             mean: weights
                 .tensor("flow_lm.emb_mean")
                 .map_err(|error| bad_model("model", error))?,

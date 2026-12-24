@@ -5,21 +5,121 @@
       "voice": "giovanni",
       "model": {
         "fileName": "model.safetensors",
-        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/model.safetensors",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/model-it.safetensors",
         "sha256": "6a751f14c46c6d623d5bfc105cd816c1b96d37dd4566553032d940187bfd2944",
         "sizeBytes": 672178676
       },
       "speaker": {
         "fileName": "giovanni.safetensors",
-        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/giovanni.safetensors",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/voice-it.safetensors",
         "sha256": "5f393cc6b48c14dfacb7f802a02a72f4f5bb06bc8f07c11efc781b2ef68421ae",
         "sizeBytes": 16522552
       },
       "tokenizer": {
         "fileName": "tokenizer.json",
-        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/tokenizer.json",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/tokenizer-it.json",
         "sha256": "4bc1c0d4d54f9480183e94c94cfabf74fd89b0912537d4ef607d1982c4a381ec",
         "sizeBytes": 246586
+      },
+      "licenseFileName": "LICENSE-pocket-tts.txt",
+      "licenseUrl": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/LICENSE-pocket-tts.txt",
+      "isPublished": false
+    },
+    {
+      "language": "en",
+      "voice": "alba",
+      "model": {
+        "fileName": "model.safetensors",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/model-en.safetensors",
+        "sha256": "4c56cbd171c63e8a26ea61f5d48b8a0cd8f3c51f4652c0ab9a19bfcced8c931d",
+        "sizeBytes": 219029196
+      },
+      "speaker": {
+        "fileName": "alba.safetensors",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/voice-en.safetensors",
+        "sha256": "5850f417028fb2bf6de31e5e395e56ee7a21ac0e52ef31aebd4a6a2847d72e9c",
+        "sizeBytes": 6244152
+      },
+      "tokenizer": {
+        "fileName": "tokenizer.json",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/tokenizer-en.json",
+        "sha256": "f498428e1eafee50492f7be13dc9bfafcfc12e508cd0eb1b01c92ecd5d8c6687",
+        "sizeBytes": 245020
+      },
+      "licenseFileName": "LICENSE-pocket-tts.txt",
+      "licenseUrl": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/LICENSE-pocket-tts.txt",
+      "isPublished": false
+    },
+    {
+      "language": "es",
+      "voice": "lola",
+      "model": {
+        "fileName": "model.safetensors",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/model-es.safetensors",
+        "sha256": "0e9dcb4dbd3da8a2bd3570e9bd3aeb4f3588164fe357fb19980472457863818f",
+        "sizeBytes": 672178676
+      },
+      "speaker": {
+        "fileName": "lola.safetensors",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/voice-es.safetensors",
+        "sha256": "3faac2398fb97f01c11af3ce45023063b0aa30b7b5569ab724fe57b87f46e43a",
+        "sizeBytes": 21831000
+      },
+      "tokenizer": {
+        "fileName": "tokenizer.json",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/tokenizer-es.json",
+        "sha256": "9ade09bbdc64ab2b59952b90773fa0890b780ece4fd5aef0d36a00c6ad5f0531",
+        "sizeBytes": 246610
+      },
+      "licenseFileName": "LICENSE-pocket-tts.txt",
+      "licenseUrl": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/LICENSE-pocket-tts.txt",
+      "isPublished": false
+    },
+    {
+      "language": "fr",
+      "voice": "estelle",
+      "model": {
+        "fileName": "model.safetensors",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/model-fr.safetensors",
+        "sha256": "f1d2ac7f063b54b08f8fef5a6c10cd38bc10c3768adaab8c56ab7f7d411ac6e4",
+        "sizeBytes": 672178676
+      },
+      "speaker": {
+        "fileName": "estelle.safetensors",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/voice-fr.safetensors",
+        "sha256": "67e6a77965ff80c91755f29319521069ee3f41e70753afd1a64d7a35b54f48af",
+        "sizeBytes": 30285152
+      },
+      "tokenizer": {
+        "fileName": "tokenizer.json",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/tokenizer-fr.json",
+        "sha256": "6211acffe9cb95172f71f0051f18e26ea305b2b32ea00b331ee976551c70887f",
+        "sizeBytes": 246403
+      },
+      "licenseFileName": "LICENSE-pocket-tts.txt",
+      "licenseUrl": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/LICENSE-pocket-tts.txt",
+      "isPublished": false
+    },
+    {
+      "language": "de",
+      "voice": "juergen",
+      "model": {
+        "fileName": "model.safetensors",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/model-de.safetensors",
+        "sha256": "78d0155b017a6d1222989af521c60d7df5b4a179fa70ef65ce0379b5a1a59312",
+        "sizeBytes": 672178676
+      },
+      "speaker": {
+        "fileName": "juergen.safetensors",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/voice-de.safetensors",
+        "sha256": "d675f5b06f7816bdcd921abf4a4ec5916e30557391372d36747f70852b503f3a",
+        "sizeBytes": 24386904
+      },
+      "tokenizer": {
+        "fileName": "tokenizer.json",
+        "url": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/tokenizer-de.json",
+        "sha256": "2d77849811e3d1b6ae80e5b11b203f57e1847901104d8a0573b34f46f8dddb53",
+        "sizeBytes": 245966
       },
       "licenseFileName": "LICENSE-pocket-tts.txt",
       "licenseUrl": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/LICENSE-pocket-tts.txt",
