@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { commandWordsOf } from './commandWordsOf';
@@ -39,9 +38,8 @@ describe('commandWordsOf', () => {
     expect(three.es?.length).toBeGreaterThan(0);
   });
 
-  it('is the list the speech measure reads', () => {
-    expect(JSON.parse(readFileSync(MEASURED_WORDS, 'utf8'))).toEqual(
-      commandWordsOf({ languages: ['it', 'en'] }),
-    );
+  it('is the list the speech measure reads', async () => {
+    const words = commandWordsOf({ languages: ['it', 'en'] });
+    await expect(`${JSON.stringify(words, null, 2)}\n`).toMatchFileSnapshot(MEASURED_WORDS);
   });
 });
