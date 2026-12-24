@@ -38,6 +38,14 @@ describe('the tab a browser step works in', () => {
     expect(siteTabOf({ tabs, activeTabId: 'docs', url: `${SITE}/`, site: SITE })?.id).toBe('home');
   });
 
+  it('takes a deep page of the site when its root is not open', () => {
+    const deep = tabs.filter(({ id }) => id !== 'home');
+
+    expect(siteTabOf({ tabs: deep, activeTabId: 'docs', url: `${SITE}/`, site: SITE })?.id).toBe(
+      'pull',
+    );
+  });
+
   it('takes only the exact page when the address names one', () => {
     expect(siteTabOf({ tabs, activeTabId: 'home', url: PULL, site: SITE })?.id).toBe('pull');
     expect(

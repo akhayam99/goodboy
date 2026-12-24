@@ -41,30 +41,36 @@ const workerStepOf = ({ delegation }: StepParams): BrowserWorker['step'] => {
   }
 };
 
+type Candidate = {
+  readonly view: AutoTreeView;
+  readonly delegation: AutoDelegation;
+};
+
 export const browserWorkerOf = ({ views, agents, start, tabId }: Params): BrowserWorker | null => {
   const startingId = start?.tabId === tabId ? start.delegationId : null;
-  for (const view of views) {
-    const delegation =
-      view.delegations.find((row) => row.id === startingId) ??
-      view.delegations
-        .filter(
-          (row) =>
-            row.state !== 'awaiting_confirm' &&
-            browserAskOf({ request: row.request })?.tabId === tabId,
-        )
-        .at(-1);
-    if (delegation === undefined) {
-      continue;
-    }
-    const graph = runGraphOf({
-      view,
-      agents: descendantAgentsOf({ agents, rootId: view.tree.rootAgentId }),
-      turnByAgentId: NO_TURNS,
-      openQuestionsByAgentId: NO_QUESTIONS,
-      spendByAgentId: NO_SPEND,
-    });
-    const address = agentAddressOf({ graph, agentId: delegation.childAgentId });
-    return { label: address?.label ?? null, step: workerStepOf({ delegation }) };
+  const rows = views.flatMap((view) =>
+    view.delegations.map((delegation): Candidate => ({ view, delegation })),
+  );
+  const onTab = rows.filter(
+    ({ delegation }) =>
+      delegation.state !== 'awaiting_confirm' &&
+      browserAskOf({ request: delegation.request })?.tabId === tabId,
+  );
+  const found =
+    rows.find(({ delegation }) => delegation.id === startingId) ??
+    onTab.filter(({ delegation }) => workerStepOf({ delegation }) !== 'resting').at(-1) ??
+    onTab.at(-1);
+  if (found === undefined) {
+    return null;
   }
-  return null;
+  const { view, delegation } = found;
+  const graph = runGraphOf({
+    view,
+    agents: descendantAgentsOf({ agents, rootId: view.tree.rootAgentId }),
+    turnByAgentId: NO_TURNS,
+    openQuestionsByAgentId: NO_QUESTIONS,
+    spendByAgentId: NO_SPEND,
+  });
+  const address = agentAddressOf({ graph, agentId: delegation.childAgentId });
+  return { label: address?.label ?? null, step: workerStepOf({ delegation }) };
 };
