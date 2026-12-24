@@ -52,6 +52,7 @@ const DESTRUCTIVE_VERBS: ReadonlySet<string> = new Set([
   'clear site data',
   'clear browser data',
   'remove iphone',
+  'remove passkey',
 ]);
 
 const PRIMARY_VERBS: ReadonlySet<string> = new Set([

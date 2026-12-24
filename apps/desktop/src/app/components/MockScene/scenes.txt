@@ -288,6 +288,7 @@ calendar-meeting-failed
 calendar-meeting-notes
 calendar-meeting-report
 calendar-meeting-transcript
+calendar-meeting-transcript-line
 calendar-notes-list
 calendar-notes-meetings
 calendar-open
@@ -315,8 +316,6 @@ call-chip-message
 call-chip-message-light
 call-chip-model
 call-chip-model-light
-call-chip-muted
-call-chip-muted-light
 call-chip-next-meeting
 call-chip-next-meeting-light
 call-chip-notice

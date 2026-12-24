@@ -4,6 +4,38 @@ import type { BrowserLend } from '../../store/slices/browser-lend/types';
 
 export type BrowserTabState = 'live' | 'asleep' | 'closed';
 
+export type BrowserPasskeyAccount = {
+  readonly credentialId: string;
+  readonly name: string;
+  readonly createdMs: number;
+};
+
+export type BrowserPasskeyAsk =
+  | { readonly kind: 'missing' }
+  | { readonly kind: 'repeated' }
+  | {
+      readonly kind: 'choose';
+      readonly site: string;
+      readonly accounts: ReadonlyArray<BrowserPasskeyAccount>;
+    };
+
+export type BrowserPasskey = {
+  readonly credentialId: string;
+  readonly site: string;
+  readonly account: string;
+  readonly createdMs: number;
+};
+
+type PasskeyParams = {
+  readonly credentialId: string;
+};
+
+export type BrowserPasskeys = {
+  readonly rows: ReadonlyArray<BrowserPasskey> | null;
+  readonly read: () => void;
+  readonly remove: (params: PasskeyParams) => Promise<void>;
+};
+
 export type BrowserTabFacts = {
   readonly id: string;
   readonly sessionId: SessionId;
@@ -14,6 +46,7 @@ export type BrowserTabFacts = {
   readonly hiddenSinceMs: number | null;
   readonly openerId: string | null;
   readonly isPasskeyBlocked: boolean;
+  readonly passkeyAsk?: BrowserPasskeyAsk;
 };
 
 export type BrowserHistoryState = {
@@ -309,7 +342,11 @@ export type BrowserPaneModel = {
   readonly copyAddress: () => void;
   readonly duplicate: () => void;
   readonly isPasskeyBlocked: boolean;
+  readonly passkeyAsk: BrowserPasskeyAsk | null;
   readonly dismissPasskey: () => void;
+  readonly askPasskeyAgain: () => void;
+  readonly choosePasskey: (params: PasskeyParams) => void;
+  readonly passkeys: BrowserPasskeys;
   readonly find: (params: FindParams) => Promise<BrowserFindOutcome>;
   readonly clearFind: () => Promise<void>;
   readonly inspect: () => void;

@@ -17,7 +17,6 @@ const PAUSED_LEFT: MeetingRecorderSnapshot = {
   engine: 'ready',
   segmentCount: 3,
   isCaptureAvailable: true,
-  isMicPaused: false,
   pauseCause: 'left',
   leaveEndAt: null,
   leftAt: NOW - 200_000,

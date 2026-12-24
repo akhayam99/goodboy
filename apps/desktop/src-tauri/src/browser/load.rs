@@ -57,7 +57,8 @@ pub(crate) fn report_load<R: Runtime>(
     super::lend::announce_ends(app);
     if phase == LoadPhase::Started {
         registry.mark_navigated(tab_id);
-        registry.set_passkey_blocked(tab_id, false);
+        super::passkey_host::new_document(app, tab_id);
+        registry.clear_passkey(tab_id);
     }
     if phase == LoadPhase::Finished {
         if let Some(facts) = registry.set_url(tab_id, url) {

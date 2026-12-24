@@ -13,6 +13,7 @@ use super::page_keys::PageKeys;
 use super::page_read::{
     check_navigation, read_page_checked, Bound, PageSource, PageTarget, ReadParams,
 };
+use super::passkey_desk::PasskeyRow;
 use super::pick::{self, PickOp, PickRead, PickRect};
 use super::profile::{self, Isolation, ProfileId};
 use super::reason::{
@@ -75,6 +76,19 @@ pub(crate) struct TabNavigateArgs {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct TabArgs {
     tab_id: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PasskeyChoiceArgs {
+    tab_id: String,
+    credential_id: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PasskeyArgs {
+    credential_id: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -198,6 +212,15 @@ pub(super) fn owned_tab<R: Runtime>(
     host::webview_of(app, tab_id)
 }
 
+pub(super) fn steered_tab<R: Runtime>(
+    caller: &Webview<R>,
+    tab_id: &str,
+) -> Result<Webview<R>, MessageError> {
+    let tab = owned_tab(caller, tab_id)?;
+    super::passkey_host::person_navigated(caller.app_handle(), tab_id);
+    Ok(tab)
+}
+
 fn web_address<R: Runtime>(caller: &Webview<R>, address: &str) -> Result<tauri::Url, MessageError> {
     let origins = AppOrigins::of_app(caller.app_handle());
     guard::parse_address(address)
@@ -252,7 +275,7 @@ pub async fn browser_tab_navigate_local(
     webview: Webview,
     args: TabNavigateLocalArgs,
 ) -> Result<(), MessageError> {
-    owned_tab(&webview, &args.tab_id)?;
+    steered_tab(&webview, &args.tab_id)?;
     let file = local_file(&args.path)?;
     host::load_local(webview.app_handle(), &args.tab_id, &file).map(|_| ())
 }
@@ -286,14 +309,16 @@ pub async fn browser_tab_navigate(
     webview: Webview,
     args: TabNavigateArgs,
 ) -> Result<(), MessageError> {
-    let tab = owned_tab(&webview, &args.tab_id)?;
+    let tab = steered_tab(&webview, &args.tab_id)?;
     let url = web_address(&webview, &args.url)?;
     tab.navigate(url).map_err(failed)
 }
 
 #[tauri::command]
 pub async fn browser_tab_reload(webview: Webview, args: TabArgs) -> Result<(), MessageError> {
-    owned_tab(&webview, &args.tab_id)?.reload().map_err(failed)
+    steered_tab(&webview, &args.tab_id)?
+        .reload()
+        .map_err(failed)
 }
 
 #[tauri::command]
@@ -301,7 +326,7 @@ pub async fn browser_tab_reload_from_origin(
     webview: Webview,
     args: TabArgs,
 ) -> Result<(), MessageError> {
-    host::reload_from_origin(&owned_tab(&webview, &args.tab_id)?)
+    host::reload_from_origin(&steered_tab(&webview, &args.tab_id)?)
 }
 
 fn reopen_targets<R: Runtime>(
@@ -587,12 +612,12 @@ pub async fn browser_console_read(
 
 #[tauri::command]
 pub async fn browser_tab_back(webview: Webview, args: TabArgs) -> Result<(), MessageError> {
-    host::step_history(&owned_tab(&webview, &args.tab_id)?, HistoryStep::Back)
+    host::step_history(&steered_tab(&webview, &args.tab_id)?, HistoryStep::Back)
 }
 
 #[tauri::command]
 pub async fn browser_tab_forward(webview: Webview, args: TabArgs) -> Result<(), MessageError> {
-    host::step_history(&owned_tab(&webview, &args.tab_id)?, HistoryStep::Forward)
+    host::step_history(&steered_tab(&webview, &args.tab_id)?, HistoryStep::Forward)
 }
 
 #[tauri::command]
@@ -621,11 +646,82 @@ pub async fn browser_tab_passkey_dismiss(
     webview: Webview,
     args: TabArgs,
 ) -> Result<TabFacts, MessageError> {
-    check_owner(&webview, &args.tab_id)?;
-    webview
+    dismiss_passkey(&webview, &args.tab_id)
+}
+
+pub(super) fn dismiss_passkey<R: Runtime>(
+    caller: &Webview<R>,
+    tab_id: &str,
+) -> Result<TabFacts, MessageError> {
+    check_owner(caller, tab_id)?;
+    super::passkey_host::end_tab(caller.app_handle(), tab_id);
+    caller
         .state::<BrowserRegistry>()
-        .set_passkey_blocked(&args.tab_id, false)
+        .clear_passkey(tab_id)
         .ok_or_else(|| reason::failed(TAB_GONE))
+}
+
+#[tauri::command]
+pub async fn browser_tab_passkey_choose(
+    webview: Webview,
+    args: PasskeyChoiceArgs,
+) -> Result<(), MessageError> {
+    choose_passkey(&webview, &args.tab_id, &args.credential_id)
+}
+
+pub(super) fn choose_passkey<R: Runtime>(
+    caller: &Webview<R>,
+    tab_id: &str,
+    credential_id: &str,
+) -> Result<(), MessageError> {
+    check_owner(caller, tab_id)?;
+    super::passkey_host::choose(caller.app_handle(), tab_id, credential_id);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn browser_tab_passkey_ask_again(
+    webview: Webview,
+    args: TabArgs,
+) -> Result<(), MessageError> {
+    ask_passkey_again(&webview, &args.tab_id)
+}
+
+pub(super) fn ask_passkey_again<R: Runtime>(
+    caller: &Webview<R>,
+    tab_id: &str,
+) -> Result<(), MessageError> {
+    check_owner(caller, tab_id)?;
+    super::passkey_host::ask_again(caller.app_handle(), tab_id);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn browser_passkey_list(webview: Webview) -> Result<Vec<PasskeyRow>, MessageError> {
+    list_passkeys(&webview)
+}
+
+pub(super) fn list_passkeys<R: Runtime>(
+    caller: &Webview<R>,
+) -> Result<Vec<PasskeyRow>, MessageError> {
+    refuse_browser_caller(caller)?;
+    super::passkey_host::rows(caller.app_handle())
+}
+
+#[tauri::command]
+pub async fn browser_passkey_remove(
+    webview: Webview,
+    args: PasskeyArgs,
+) -> Result<Vec<PasskeyRow>, MessageError> {
+    remove_passkey(&webview, &args.credential_id)
+}
+
+pub(super) fn remove_passkey<R: Runtime>(
+    caller: &Webview<R>,
+    credential_id: &str,
+) -> Result<Vec<PasskeyRow>, MessageError> {
+    refuse_browser_caller(caller)?;
+    super::passkey_host::remove(caller.app_handle(), credential_id)
 }
 
 #[tauri::command]

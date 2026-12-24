@@ -21,7 +21,6 @@ const snapshotOf = (overrides: Partial<MeetingRecorderSnapshot>): MeetingRecorde
   engine: 'ready',
   segmentCount: 0,
   isCaptureAvailable: true,
-  isMicPaused: false,
   pauseCause: null,
   leaveEndAt: null,
   leftAt: null,
@@ -113,17 +112,6 @@ describe('transcribeViewOf', () => {
     expect(mine).toMatchObject({ phase: 'paused', pauseCause: 'me' });
     const left = viewOf({ snapshot: snapshotOf({ state: 'paused', pauseCause: 'left' }) });
     expect(left).toMatchObject({ phase: 'paused', pauseCause: 'left' });
-  });
-
-  it('reads the mic mute from the recorder snapshot, also while the transcript is paused', () => {
-    expect(viewOf({ snapshot: snapshotOf({ isMicPaused: true }) })).toMatchObject({
-      isMicPaused: true,
-    });
-    expect(viewOf({ snapshot: snapshotOf({}) })).toMatchObject({ isMicPaused: false });
-    expect(viewOf({ snapshot: snapshotOf({ state: 'paused', isMicPaused: true }) })).toMatchObject({
-      phase: 'paused',
-      isMicPaused: true,
-    });
   });
 
   it('drops the end clock once Stop was pressed, so the end question is not asked twice', () => {

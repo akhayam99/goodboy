@@ -14,8 +14,22 @@ pub(crate) mod local;
 mod media;
 mod page_keys;
 pub(crate) mod page_read;
-#[cfg(any(target_os = "macos", test))]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 mod passkey;
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+mod passkey_bytes;
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+mod passkey_ceremony;
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+mod passkey_desk;
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+mod passkey_end;
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+mod passkey_host;
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+mod passkey_rp;
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+mod passkey_store;
 mod pick;
 mod profile;
 mod reason;
@@ -40,7 +54,27 @@ pub(crate) use registry::BrowserRegistry;
 pub(crate) fn forget_window<R: Runtime>(app: &AppHandle<R>, window_label: &str) {
     let removed = app.state::<BrowserRegistry>().remove_window(window_label);
     lend::announce_ends(app);
+    for tab_id in &removed {
+        passkey_host::closed_tab(app, tab_id);
+    }
     forget_passkey_watches(&removed);
+}
+
+#[cfg(target_os = "macos")]
+pub(crate) fn passkey_desk_of<R: Runtime>(app: &AppHandle<R>) -> Option<passkey_desk::PasskeyDesk> {
+    let folder = crate::app_paths::data_dir().ok()?;
+    let windows = app.clone();
+    Some(passkey_desk::PasskeyDesk::of(passkey_desk::DeskParts {
+        store: passkey_store::PasskeyStore::at(folder.join(passkey_store::STORE_FILE)),
+        authenticator: std::sync::Arc::new(passkey_desk::ChipAuthenticator),
+        is_public_suffix: crate::platform::public_suffix::is_public_suffix,
+        is_front: Box::new(move |label| {
+            windows
+                .get_window(label)
+                .is_some_and(|window| window.is_focused().unwrap_or(false))
+        }),
+        pace: passkey_desk::Pace::real(),
+    }))
 }
 
 #[cfg(target_os = "macos")]

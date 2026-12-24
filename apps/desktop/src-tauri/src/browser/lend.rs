@@ -182,6 +182,7 @@ pub(super) fn lend_tab<R: Runtime>(
     });
     match begun {
         Ok((lend, is_new)) => {
+            super::passkey_host::end_tab(app, tab_id);
             if is_new {
                 tell(Tell {
                     app,

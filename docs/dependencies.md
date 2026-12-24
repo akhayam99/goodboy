@@ -78,6 +78,14 @@ already ship, a gap on a mature crate with wide use is a watch, not a removal.
   no network or file access. The usual alternative, `qrcodegen`, has an older
   last release (April 2022), so switching gains nothing.
 
+`ring` 0.17 is a dev-dependency of `goodboy-desktop`, already in the lock file
+through `rustls`. It is the software signer behind the passkey tests
+(`browser/passkey_ceremony.rs`), so no test touches the chip, and it never
+ships. The app signs through the Security framework
+(`platform/passkey_enclave.rs`), with no helper binary and no new crate. The
+public suffix list is the one macOS carries (`platform/public_suffix.rs`), so
+no list is bundled and none is fetched.
+
 `core-foundation-sys` (macOS) and `windows-sys` (Windows) are direct
 platform-gated dependencies of `goodboy-desktop` for native default-browser
 detection (`artifact_mirror.rs`, Launch Services and `AssocQueryStringW`).

@@ -26,6 +26,9 @@ export const CALENDAR_PLACE_SCENES = {
   'calendar-meeting-transcript': () => (
     <CalendarScene variant="week" isMeetingOpen meetingTab="transcript" />
   ),
+  'calendar-meeting-transcript-line': () => (
+    <CalendarScene variant="week" isMeetingOpen meetingTab="transcript" isLinePointed />
+  ),
   'calendar-notes-list': () => <CalendarScene variant="week" notesTab="yourList" />,
   'calendar-notes-meetings': () => <CalendarScene variant="week" notesTab="meetings" />,
 };

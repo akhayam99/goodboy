@@ -39,6 +39,7 @@ import { useBrowserWorkspaceTabs } from '../../../../shared/hooks/useBrowserWork
 import { useTabStates } from '../useTabStates';
 import { useSiteTrail } from '../useSiteTrail';
 import { useSiteRecords } from '../useSiteRecords';
+import { usePasskeys } from '../usePasskeys';
 import { recordsClearedText } from '../../recordsClearedText';
 import { currentPlatform } from '../../../../shared/platform';
 
@@ -229,6 +230,9 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
         setError(browserFailureText({ error: failure }));
       }
     },
+  });
+  const passkeys = usePasskeys({
+    onFailed: ({ error: failure }) => setError(browserFailureText({ error: failure })),
   });
   const allTabs = useMemo(() => [...tabs, ...pins], [tabs, pins]);
   const pageSend = useSendPageToAgent({
@@ -564,7 +568,12 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
       });
     },
     isPasskeyBlocked: factOf({ liveId: shownLiveId })?.isPasskeyBlocked === true,
+    passkeyAsk: factOf({ liveId: shownLiveId })?.passkeyAsk ?? null,
     dismissPasskey: () => onShown({ command: browserHost.dismissPasskey }),
+    askPasskeyAgain: () => onShown({ command: browserHost.askPasskeyAgain }),
+    choosePasskey: ({ credentialId }) =>
+      onShown({ command: ({ tabId }) => browserHost.choosePasskey({ tabId, credentialId }) }),
+    passkeys,
     find: async ({ text, isBackwards }) => {
       if (shownLiveId === undefined) {
         throw new Error('tab-gone');

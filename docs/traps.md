@@ -261,7 +261,7 @@ The overview is one set of cards with one reader per fact, and it must open fast
 - [Tabs get the app's initialization scripts](traps/browser.md#every-tab-gets-the-apps-initialization-scripts)
 - [Plugin scripts reach every tab](traps/browser.md#plugin-scripts-reach-every-tab-too)
 - [Webview url() panics on a new tab](traps/browser.md#webviewurl-panics-on-a-tab-with-no-url-yet)
-- [The passkey watch never breaks the call](traps/browser.md#the-passkey-watch-never-breaks-the-pages-call)
+- [The passkey wrap never breaks the call](traps/browser.md#the-passkey-wrap-never-breaks-the-pages-call)
 - [Every local page shares one origin](traps/browser.md#every-local-page-shares-one-origin)
 
 ## Traps in the toolchain

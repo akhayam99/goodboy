@@ -1733,7 +1733,7 @@
     "packages/core/src/first-turn-classifier.ts": 1,
     "packages/core/src/github/classifyGhFailure.ts": 1,
     "packages/core/src/github/details.ts": 12,
-    "packages/core/src/github/diff.ts": 10,
+    "packages/core/src/github/diff.ts": 1,
     "packages/core/src/github/gh.ts": 2,
     "packages/core/src/github/issues.ts": 1,
     "packages/core/src/github/merge-queue.ts": 3,

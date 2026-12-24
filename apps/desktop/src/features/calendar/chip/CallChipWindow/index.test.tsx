@@ -35,7 +35,6 @@ const LIVE: ChipFrame['view'] = {
   text: null,
   clock: { elapsedMs: 754_000, runningSince: null },
   control: 'pause',
-  mic: { isMuted: false, isDisabled: false },
   canStop: true,
   message: null,
 };

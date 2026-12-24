@@ -1625,7 +1625,7 @@ dependencies = [
 
 [[package]]
 name = "goodboy-desktop"
-version = "0.66.3"
+version = "0.66.4"
 dependencies = [
  "base64 0.22.1",
  "block2",
@@ -1642,6 +1642,7 @@ dependencies = [
  "rand 0.10.3",
  "regex",
  "reqwest 0.12.28",
+ "ring",
  "rusqlite",
  "serde",
  "serde_json",

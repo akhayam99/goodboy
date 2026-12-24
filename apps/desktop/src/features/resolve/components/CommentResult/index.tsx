@@ -8,6 +8,7 @@ import { useResolveCandidateDiff } from '../../hooks/useResolveCandidateDiff';
 import { holdsReadyNoteFix } from '../../holdsReadyNoteFix';
 import { replyBlockerOf } from '../../replyBlockerOf';
 import { ResolverQuestionCard } from '../../ResolverQuestionCard';
+import { ResolverQuestionFrame } from '../../ResolverQuestionFrame';
 import { sharedCandidateThreadIds } from '../../sharedCandidateThreadIds';
 import { useCommentRow } from '../ReviewFlow/useCommentRow';
 import type { ReviewEntry } from '../ReviewFlow/useReviewEntries';
@@ -59,6 +60,14 @@ export const CommentResult = ({
     [candidates, entries, itemId],
   );
 
+  if (entry.state === 'needs' && isActionless) {
+    return (
+      <ResolverQuestionFrame
+        threadId={entry.threadId}
+        question={entry.row.thread.question ?? null}
+      />
+    );
+  }
   if (entry.state === 'needs') {
     return <ResolverQuestionCard sessionId={sessionId} row={entry.row} />;
   }

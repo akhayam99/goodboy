@@ -131,6 +131,7 @@ const stubHost = ({
     browser_profile_isolation: isolation,
     browser_site_data_list: list,
     browser_site_data_clear_records: clearRecords,
+    browser_passkey_list: () => [],
     browser_history_state: null,
     browser_console_read: { doc: null, entries: [], watermark: 0, isHeard: false },
     browser_favicon: null,

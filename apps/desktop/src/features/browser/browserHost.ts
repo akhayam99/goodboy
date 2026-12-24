@@ -8,6 +8,7 @@ import type {
   BrowserHistoryState,
   BrowserIsolation,
   BrowserPageText,
+  BrowserPasskey,
   BrowserPickOp,
   BrowserPickRead,
   BrowserPickRect,
@@ -58,6 +59,12 @@ type PlaceParams = TabParams & {
 type NavigateParams = TabParams & {
   readonly url: string;
 };
+
+type PasskeyParams = {
+  readonly credentialId: string;
+};
+
+type PasskeyChoiceParams = TabParams & PasskeyParams;
 
 type UserAgentParams = TabParams & {
   readonly preset: DevicePresetId;
@@ -160,6 +167,15 @@ export const browserHost = {
     invokeCommand<null>('browser_tab_forward', { args: { tabId } }),
   dismissPasskey: ({ tabId }: TabParams) =>
     invokeCommand<BrowserTabFacts>('browser_tab_passkey_dismiss', { args: { tabId } }),
+  choosePasskey: ({ tabId, credentialId }: PasskeyChoiceParams) =>
+    invokeCommand<null>('browser_tab_passkey_choose', { args: { tabId, credentialId } }),
+  askPasskeyAgain: ({ tabId }: TabParams) =>
+    invokeCommand<null>('browser_tab_passkey_ask_again', { args: { tabId } }),
+  passkeyList: () => invokeCommand<ReadonlyArray<BrowserPasskey>>('browser_passkey_list'),
+  passkeyRemove: ({ credentialId }: PasskeyParams) =>
+    invokeCommand<ReadonlyArray<BrowserPasskey>>('browser_passkey_remove', {
+      args: { credentialId },
+    }),
   inspectable: ({ tabId }: TabParams) =>
     invokeCommand<null>('browser_tab_inspectable', { args: { tabId } }),
   close: ({ tabId }: TabParams) => invokeCommand<null>('browser_tab_close', { args: { tabId } }),

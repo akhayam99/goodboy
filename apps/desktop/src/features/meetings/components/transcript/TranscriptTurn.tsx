@@ -8,9 +8,10 @@ type Props = {
   readonly turn: Turn;
   readonly names: ReadonlyMap<string, string>;
   readonly invitees: ReadonlyArray<string>;
+  readonly isTranscribing: boolean;
 };
 
-export const TranscriptTurn = ({ meetingId, turn, names, invitees }: Props) => (
+export const TranscriptTurn = ({ meetingId, turn, names, invitees, isTranscribing }: Props) => (
   <li
     data-transcript-turn=""
     className="flex min-w-0 flex-col [contain-intrinsic-size:auto_96px] [content-visibility:auto]"
@@ -28,7 +29,13 @@ export const TranscriptTurn = ({ meetingId, turn, names, invitees }: Props) => (
     )}
     <ul className="flex min-w-0 flex-col">
       {turn.lines.map((line) => (
-        <TranscriptLine key={line.id} line={line} />
+        <TranscriptLine
+          key={line.id}
+          meetingId={meetingId}
+          line={line}
+          runIds={turn.lines.map((entry) => entry.id)}
+          isTranscribing={isTranscribing}
+        />
       ))}
     </ul>
   </li>

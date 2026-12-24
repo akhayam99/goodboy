@@ -8,6 +8,7 @@ pub(crate) mod engine;
 mod error;
 pub(crate) mod events;
 mod failures;
+mod line_removal;
 #[cfg(target_os = "macos")]
 mod mac_backend;
 pub(crate) mod presence;

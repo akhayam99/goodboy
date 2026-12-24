@@ -207,6 +207,35 @@ describe('replying on a comment whose fix is ready', () => {
     ]);
   });
 
+  it('leaves a comment another window moved on while the agent was starting', async () => {
+    const start = vi.fn(async (_params: StartParams) => {
+      const [opened] = await storedThreads();
+      if (opened === undefined) {
+        throw new Error('The comment is gone');
+      }
+      await upsertResolveThread({
+        db,
+        row: { ...opened, stage: 'working', activeAttemptId: 'attempt-newer' },
+        expectedRevision: opened.revision,
+      });
+      throw new Error('The fix run did not start');
+    });
+
+    await expect(reply({ start })).rejects.toThrow(DISCARD_FIX_ERROR.notRestored);
+
+    const [row] = await storedThreads();
+    expect(row).toMatchObject({
+      state: 'open',
+      stage: 'working',
+      activeAttemptId: 'attempt-newer',
+      replyDraft: null,
+    });
+    expect(await candidateStates()).toEqual(['discarded']);
+    expect(
+      (useAppStore.getState().sessionResolveThreads[sessionId] ?? []).map((held) => held.stage),
+    ).toEqual(['working']);
+  });
+
   it('sends the agent back on every comment a shared fix answers', async () => {
     await seedMember({ id: 'item-2', threadId: 'thread-2' });
     await syncStore();

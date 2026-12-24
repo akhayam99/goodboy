@@ -1,15 +1,7 @@
 import type { MeetingMoment } from './meetingMomentOf';
 
 export type MeetingBarActionKey =
-  | 'join'
-  | 'start'
-  | 'pause'
-  | 'resume'
-  | 'pause-me'
-  | 'resume-me'
-  | 'keep-going'
-  | 'stop'
-  | 'open-settings';
+  'join' | 'start' | 'pause' | 'resume' | 'keep-going' | 'stop' | 'open-settings';
 
 export type MeetingBarAction = Readonly<{
   key: MeetingBarActionKey;
@@ -132,21 +124,7 @@ export const meetingBarOf = ({
       isPulsing: true,
       text: `Transcribing ${clock}`,
       hint: 'Mic and call audio',
-      actions: [
-        barActionOf({ key: 'pause-me', label: 'Mute mic', variant: 'ghost' }),
-        barActionOf({ key: 'pause', label: 'Pause', variant: 'secondary' }),
-        STOP,
-      ],
-    };
-  }
-  if (moment === 'mic-paused') {
-    return {
-      ...base,
-      dot: 'danger',
-      isPulsing: true,
-      text: `Transcribing ${clock}`,
-      hint: 'Your mic is paused. The call is still written.',
-      actions: [barActionOf({ key: 'resume-me', label: 'Unmute mic', variant: 'primary' }), STOP],
+      actions: [barActionOf({ key: 'pause', label: 'Pause', variant: 'secondary' }), STOP],
     };
   }
   if (moment === 'paused') {

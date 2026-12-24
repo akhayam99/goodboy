@@ -8,5 +8,6 @@ export const DISCARD_FIX_ERROR = {
     'This fix also answers a comment you already decided. Undo that decision first, or keep the fix',
   otherWorktree: 'This fix was made in another worktree. Open that branch to discard it',
   noReadyFix: 'This comment has no ready fix to reply to',
-  notRestored: "The reply didn't start and the fix couldn't be put back. Start the fix again",
+  notRestored:
+    "The reply didn't start. This comment changed in the meantime, so its old fix was not put back",
 } as const;

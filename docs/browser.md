@@ -90,8 +90,8 @@ in [keys.md](browser/keys.md).
 
 ## Passkeys
 
-A tab can't finish a passkey sign-in on macOS, so the host watches for the
-request ([host.md](browser/host.md#passkeys)).
+On macOS a tab makes and uses passkeys kept in the Secure Enclave of this Mac,
+with a touch for each ([host.md](browser/host.md#passkeys)).
 
 ## Console
 

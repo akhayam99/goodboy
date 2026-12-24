@@ -39,29 +39,6 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
 - `keep_going` takes the gate before it reads the state, so a leave that lands at
   the same time never turns it into a refusal.
 - A stop, a failure and a new capture clear the cause and every time.
-- **Mute mic** is not a pause. It closes a gate on the `mic` channel and leaves
-  the transcript recording. `set_mic` (the command `meeting_recorder_set_mic`, or
-  the ops `pause-me` and `resume-me` the meeting bar sends) flips `isMicPaused` in the machine and
-  `MicGate` in `capture.rs`. `gated` wraps the sink of every channel start: while
-  the gate is closed a `mic` sample buffer is replaced by zeros of the same
-  length, so no sample is dropped and both channels keep the same timeline
-  (`Windower` cuts by per channel sample count, `windower.rs`). A zero window is
-  skipped as silent, so it makes no line. The `system` channel, `Heard` and the
-  faults pass untouched. The captures stay open, so `mic` stays `capturing`, no
-  `notice` is raised and the macOS microphone indicator stays on. Speech said
-  before the press is written; the gate acts on the next buffer.
-- The gate state is the owner's choice and survives every capture restart:
-  Pause, Resume, a `left` pause, a rejoin and Keep going all stop and start the
-  captures, and each new sink reads the same gate. `set_mic` works while
-  `recording` or `paused`, changes nothing and publishes nothing when the value
-  is the same, and is refused otherwise. It never takes the recorder gate: a
-  `start`, `stop` or `resume` that holds the gate for seconds (a tail flush)
-  must not delay the press, so it only takes the machine lock, and the machine
-  and `MicGate` change under that one lock (`sync_mic_gate`). A stop, a failure
-  and a quit open the mic again in the machine only, so the snapshot says open,
-  and leave `MicGate` closed while the capture is still delivering buffers: muted
-  speech never reaches the last window. A new capture (`start`, a retry after a
-  failure) opens `MicGate` before it starts.
 - The clock of a capture continues the meeting. A second capture of the same
   meeting starts its `base_ms` at its start minus the start of the first capture
   (`TranscriptStore::first_started_at`), so its lines never overlap the first
@@ -75,9 +52,15 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
 - `stop` goes through `stopping` while the last window is transcribed, then
   returns to `idle`. A stop with nothing to stop answers `idle`, so a second
   window stopping the same meeting is not an error.
-- The recorder never deletes text. **Stop transcript** keeps it. Deleting a meeting is a
+- The recorder never deletes text by itself. **Stop transcript** keeps it. Deleting a meeting is a
   database write from the meeting page (`deleteMeetingWithSnapshot`), which
-  refuses a meeting that still has a live capture.
+  refuses a meeting that still has a live capture. **Remove line** is a write
+  in Rust (`apps/desktop/src-tauri/src/meeting_recorder/line_removal.rs`, commands `meeting_recorder_remove_lines` and
+  `meeting_recorder_restore_lines`), with the same refusal. The removed rows
+  travel back to the window as the receipt its Undo sends again.
+- Nothing closes the microphone by hand. The recorder writes what the `mic`
+  channel delivers, and the only thing that stops it is a pause: yours, or the
+  `leave` pause the presence service asks for when you leave the call.
 - Every command names its meeting (`meetingKey`). A command for another meeting
   is refused. One recorder serves every window.
 - A permission refused on one channel keeps the other recording and sets a

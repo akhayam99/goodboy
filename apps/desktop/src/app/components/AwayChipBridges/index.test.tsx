@@ -39,7 +39,6 @@ const RECORDING: MeetingRecorderSnapshot = {
   segmentCount: 2,
   hasHeardCall: true,
   isCaptureAvailable: true,
-  isMicPaused: false,
   pauseCause: null,
   leaveEndAt: null,
   leftAt: null,

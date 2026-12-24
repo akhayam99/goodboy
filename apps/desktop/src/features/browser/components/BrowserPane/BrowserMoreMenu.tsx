@@ -150,7 +150,11 @@ export const BrowserMoreMenu = ({ model }: Props) => {
       }
     >
       {model.siteRecords.canList ? (
-        <SiteDataPanel siteRecords={model.siteRecords} readKey={model.shownLiveId} />
+        <SiteDataPanel
+          siteRecords={model.siteRecords}
+          passkeys={model.passkeys}
+          readKey={model.shownLiveId}
+        />
       ) : null}
     </AnchoredPopover>
   );

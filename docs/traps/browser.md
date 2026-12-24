@@ -62,9 +62,9 @@ The `freezePrototype` script from `tauri.conf.json` reaches tabs the same way an
 
 On macOS wry 0.57 unwraps `WKWebView.URL`, nil until a first navigation commits; a tab restored at launch and read by the facts poll crashed every start. Read addresses with `platform::web_url::live_url_of` (through `with_webview`, `None` on nil, gives up after 500ms), never `url()`, the favicon command and title handler included; `no_tab_reads_its_address_through_the_panicking_getter` in `platform/web_url.rs` fails on any `webview.url()` in `src/`. From a main-thread event handler, read on a blocking task, since `with_webview` runs after the handler returns.
 
-### The passkey watch never breaks the page's call
+### The passkey wrap never breaks the page's call
 
-`browser/passkey.js`, added to every frame of a macOS tab, wraps `navigator.credentials.get` and `create` to report a passkey request ([../browser.md](../browser.md) → Passkeys). It always calls the original with the same arguments and returns its result untouched, and a missing or throwing handler never breaks the call (`passkeyWatchScript.test.ts`). `addScriptMessageHandler:name:` raises an Objective-C exception, aborting the app, when the name is taken, so `platform/passkey_handler.rs` removes it before adding; keep that order.
+`browser/passkey.js`, added to every frame of a macOS tab, wraps `navigator.credentials.get` and `create` to answer a passkey request itself ([../browser.md](../browser.md) → Passkeys). Every call without `publicKey` goes to the original with the same arguments and its result comes back untouched, and a missing or throwing handler falls back to the original call (`passkeyWatchScript.test.ts`). `addScriptMessageHandlerWithReply:contentWorld:name:` raises an Objective-C exception, aborting the app, when the name is taken, so `platform/passkey_handler.rs` removes it before adding; keep that order.
 
 ### Every local page shares one origin
 

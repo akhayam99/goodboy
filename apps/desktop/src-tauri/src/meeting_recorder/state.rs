@@ -78,7 +78,6 @@ pub(crate) struct RecorderSnapshot {
     pub engine: EngineStatus,
     pub segment_count: usize,
     pub is_capture_available: bool,
-    pub is_mic_paused: bool,
     pub pause_cause: Option<PauseCause>,
     pub leave_end_at: Option<i64>,
     pub left_at: Option<i64>,
@@ -127,7 +126,6 @@ pub(crate) struct Machine {
     failure: Option<Failure>,
     notice: Option<Failure>,
     has_heard_call: bool,
-    is_mic_paused: bool,
     pause_cause: Option<PauseCause>,
     leave_end_at_ms: Option<i64>,
     left_at_ms: Option<i64>,
@@ -182,7 +180,6 @@ impl Machine {
             failure: None,
             notice: None,
             has_heard_call: false,
-            is_mic_paused: false,
             pause_cause: None,
             leave_end_at_ms: None,
             left_at_ms: None,
@@ -209,10 +206,6 @@ impl Machine {
 
     pub(crate) fn pause_cause(&self) -> Option<PauseCause> {
         self.pause_cause
-    }
-
-    pub(crate) fn is_mic_paused(&self) -> bool {
-        self.is_mic_paused
     }
 
     fn is_kept(&self, now_ms: i64) -> bool {
@@ -251,7 +244,6 @@ impl Machine {
         self.failure = None;
         self.notice = None;
         self.has_heard_call = false;
-        self.is_mic_paused = false;
         self.clear_leave();
         self.keep_going_until_ms = None;
         self.changed(RecorderState::Idle);
@@ -293,7 +285,6 @@ impl Machine {
         self.notice = live.notice;
         self.failure = None;
         self.has_heard_call = false;
-        self.is_mic_paused = false;
         self.clear_leave();
         self.keep_going_until_ms = None;
         self.changed(RecorderState::Recording);
@@ -379,7 +370,6 @@ impl Machine {
                 self.running_since_ms = None;
                 self.channels = Channels::OFF;
                 self.has_heard_call = false;
-                self.is_mic_paused = false;
                 self.clear_leave();
                 self.keep_going_until_ms = None;
                 self.changed(RecorderState::Stopping);
@@ -409,7 +399,6 @@ impl Machine {
         self.channels = Channels::OFF;
         self.notice = None;
         self.has_heard_call = false;
-        self.is_mic_paused = false;
         self.clear_leave();
         self.keep_going_until_ms = None;
         self.failure = Some(failure);
@@ -438,20 +427,6 @@ impl Machine {
         self.channels.is_capturing_any()
     }
 
-    pub(crate) fn set_mic_paused(&mut self, is_paused: bool) -> Result<bool, RecorderError> {
-        match self.state {
-            RecorderState::Recording | RecorderState::Paused => {
-                if self.is_mic_paused == is_paused {
-                    return Ok(false);
-                }
-                self.is_mic_paused = is_paused;
-                self.revision += 1;
-                Ok(true)
-            }
-            other => Err(refuse("pause the mic", other)),
-        }
-    }
-
     pub(crate) fn note_change(&mut self) {
         self.revision += 1;
     }
@@ -476,7 +451,6 @@ impl Machine {
             failure: self.failure.clone(),
             notice: self.notice.clone(),
             has_heard_call: self.has_heard_call,
-            is_mic_paused: self.is_mic_paused,
             engine: extras.engine,
             segment_count: extras.segment_count,
             is_capture_available: extras.is_capture_available,

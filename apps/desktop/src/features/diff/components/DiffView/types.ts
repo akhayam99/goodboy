@@ -84,6 +84,7 @@ export type DiffComments = {
   readonly submitLabel: string;
   readonly composerLabel: string;
   readonly allowFileLevel: boolean;
+  readonly isReadOnly?: boolean;
   readonly fileComposer?: { readonly label: string; readonly submitLabel: string };
   readonly onSubmit: (filePath: string, anchor: DiffCommentAnchor | null, body: string) => void;
   readonly onAskAgent?: (target: DiffLineTarget) => void;
