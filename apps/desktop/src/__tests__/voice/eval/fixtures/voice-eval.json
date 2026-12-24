@@ -7764,7 +7764,7 @@
       "id": "gen-worktree.learn-it",
       "lang": "it",
       "on": "board",
-      "said": "come funzionano i worktree",
+      "said": "spiegami i worktree",
       "plan": [
         {
           "cmd": "worktree.learn"
@@ -13452,6 +13452,19 @@
       "says": ["rebase"],
       "opens": "guide",
       "why": "Reads the guide and explains Rebase from the Commits chapter, with the page as a row."
+    },
+    {
+      "id": "v4a-worktree-it",
+      "lang": "it",
+      "on": "board",
+      "said": "come funzionano i worktree",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2, "tools": ["look.guide"] },
+      "says": ["worktree"],
+      "opens": "guide",
+      "why": "A how question is answered from the guide, with the page as a row, and no longer opens the guide page by itself."
     },
     {
       "id": "v4a-how-en",
