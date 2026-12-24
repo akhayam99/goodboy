@@ -14,7 +14,8 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../storyHarness';
-import type { BrowserLendEvent, BrowserStart } from './types';
+import { settleStart } from './settleStart';
+import type { BrowserLend, BrowserStart } from './types';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../storyHarness')).tauriCoreModuleMock(),
@@ -39,6 +40,7 @@ const TAB = 'live-1';
 
 let store: StoryStore;
 let answer: (decision: Decision) => void;
+let settled: Promise<void>;
 
 const startOf = ({ delegationId, generation }: RoundParams): BrowserStart => ({
   delegationId,
@@ -50,13 +52,10 @@ const startOf = ({ delegationId, generation }: RoundParams): BrowserStart => ({
   error: null,
 });
 
-const readyOf = ({ generation }: Pick<RoundParams, 'generation'>): BrowserLendEvent => ({
+const readyOf = ({ generation }: Pick<RoundParams, 'generation'>): BrowserLend => ({
   tabId: TAB,
   sessionId: SESSION,
   origin: SITE,
-  state: 'lent',
-  endReason: null,
-  lastRead: null,
   ...READ_ONLY_FACTS,
   canAct: true,
   isReady: true,
@@ -82,8 +81,9 @@ beforeEach(async () => {
   store.setState({
     loadAutoTrees: async () => undefined,
     browserStarts: { [SESSION]: startOf({ delegationId: 'first', generation: 1 }) },
+    browserLends: { [SESSION]: { [TAB]: readyOf({ generation: 1 }) } },
   });
-  store.getState().applyBrowserLendEvent({ event: readyOf({ generation: 1 }) });
+  settled = settleStart({ set: store.setState, get: store.getState })({ sessionId: SESSION });
 });
 
 afterEach(() => registerDelegationDecisionPort({ port: null }));
@@ -93,8 +93,9 @@ describe('the answer to a start of browser work', () => {
     'takes the tab back when the start is still its own: %s',
     async (decision) => {
       answer(decision);
+      await settled;
 
-      await vi.waitFor(() => expect(takeBacks()).toHaveLength(1));
+      expect(takeBacks()).toHaveLength(1);
     },
   );
 
@@ -106,15 +107,14 @@ describe('the answer to a start of browser work', () => {
   ] as const)(
     'leaves a newer lend of the tab alone when %s lands late, asked again by the %s card',
     async (decision, delegationId) => {
-      const late = answer;
       const next = startOf({ delegationId, generation: 2 });
-      store.setState({ browserStarts: { [SESSION]: next } });
-      store
-        .getState()
-        .applyBrowserLendEvent({ event: { ...readyOf({ generation: 2 }), isReady: false } });
+      store.setState({
+        browserStarts: { [SESSION]: next },
+        browserLends: { [SESSION]: { [TAB]: { ...readyOf({ generation: 2 }), isReady: false } } },
+      });
 
-      late(decision);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      answer(decision);
+      await settled;
 
       expect(takeBacks()).toHaveLength(0);
       expect(store.getState().browserStarts[SESSION]).toEqual(next);
