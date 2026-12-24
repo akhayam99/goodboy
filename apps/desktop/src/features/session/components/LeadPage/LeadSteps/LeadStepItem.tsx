@@ -1,9 +1,11 @@
-import { Button, Tooltip, cn } from '@goodboy/ui';
+import { useEffect, useRef } from 'react';
+import { Button, Tooltip, TruncatedText, appScrollIntoView, cn } from '@goodboy/ui';
 import { LeadStepMark } from './LeadStepMark';
 import type { StepLine } from './stepLinesOf';
 
 type Props = {
   readonly line: StepLine;
+  readonly isCurrent: boolean;
 };
 
 const NAME_TONE = {
@@ -16,19 +18,30 @@ const NAME_TONE = {
   added: 'text-foreground',
 } as const satisfies Readonly<Record<StepLine['state'], string>>;
 
-export const LeadStepItem = ({ line }: Props) => {
-  const name = (
-    <span className={cn('min-w-0 truncate text-meta', NAME_TONE[line.state])}>{line.name}</span>
-  );
+export const LeadStepItem = ({ line, isCurrent }: Props) => {
+  const itemRef = useRef<HTMLLIElement | null>(null);
+  useEffect(() => {
+    if (!isCurrent) {
+      return;
+    }
+    appScrollIntoView({ element: itemRef.current, block: 'nearest' });
+  }, [isCurrent]);
+  const nameClass = cn('min-w-0 text-meta', NAME_TONE[line.state]);
   return (
-    <li data-step-state={line.state} className="flex max-w-60 shrink-0 items-center gap-2">
+    <li
+      ref={itemRef}
+      data-step-state={line.state}
+      className="flex max-w-60 shrink-0 items-center gap-2"
+    >
       <LeadStepMark state={line.state} />
       <span className="flex min-w-0 items-baseline gap-1">
         <span className="shrink-0 text-chip tabular-nums text-faint-foreground">
           {line.ordinal}
         </span>
         {line.reason === null ? (
-          name
+          <TruncatedText isFocusable className={nameClass}>
+            {line.name}
+          </TruncatedText>
         ) : (
           <Tooltip content={line.reason}>
             <Button
@@ -38,7 +51,7 @@ export const LeadStepItem = ({ line }: Props) => {
               aria-label={`${line.name}. ${line.reason}`}
               className="min-w-0"
             >
-              {name}
+              <span className={cn('truncate', nameClass)}>{line.name}</span>
             </Button>
           </Tooltip>
         )}

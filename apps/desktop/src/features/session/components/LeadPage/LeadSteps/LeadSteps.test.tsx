@@ -59,6 +59,23 @@ afterEach(() => {
 });
 
 describe('LeadSteps', () => {
+  it('brings the step at work into view', () => {
+    const scroll = vi
+      .spyOn(Element.prototype, 'scrollIntoView')
+      .mockImplementation(() => undefined);
+    show({
+      ...aView({
+        delegations: [aDelegation({ key: 'build', role: 'implementer', state: 'running' })],
+      }),
+      guide: GUIDE,
+    });
+
+    const running = document.querySelector('li[data-step-state="running"]');
+    expect(running).not.toBeNull();
+    expect(scroll.mock.contexts).toEqual([running]);
+    scroll.mockRestore();
+  });
+
   it('lists the usual steps with the skipped and the added ones marked', () => {
     show({ ...aView(), guide: GUIDE });
 

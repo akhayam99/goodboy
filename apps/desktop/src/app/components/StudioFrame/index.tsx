@@ -22,6 +22,7 @@ import {
 } from '@goodboy/ui';
 import { StudioBand } from '../../../shared/components/StudioShell/StudioBand';
 import { StudioBandContext } from '../../../shared/components/StudioShell/studioBandContext';
+import { studioUpSlot } from '../../../shared/components/StudioShell/studioUpSlot';
 import {
   StudioFrameContext,
   type StudioChrome,
@@ -91,7 +92,16 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
     return () => clearTimeout(timer);
   }, [isClosing]);
 
-  useEscapeLayer(requestClose, !isClosing && (chrome?.isEscapeEnabled ?? true));
+  const leave = useCallback(() => {
+    const up = studioUpSlot.current();
+    if (up !== null) {
+      up();
+      return;
+    }
+    requestClose();
+  }, [requestClose]);
+
+  useEscapeLayer(leave, !isClosing && (chrome?.isEscapeEnabled ?? true));
 
   const meta = STUDIO_META[kind];
   const isInSlot = useContext(StudioSlotContext);

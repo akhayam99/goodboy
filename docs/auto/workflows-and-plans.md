@@ -82,7 +82,8 @@ Each button is busy while it runs; a second click does nothing.
 When the Lead has a plan, `LeadSteps` pins its steps under the Lead page header
 after the word **Plan** (`planLinesOf`), on one line in the order of their numbers:
 each step is done, running, waiting or needs you by the latest attempt that cites
-it. A dropped step stays in its place, faint, with the reason on hover. The line
+it. A dropped step stays in its place, faint, with the reason on hover. A long row
+scrolls sideways and brings the step at work into view. The line
 never grows: it scrolls sideways when the steps are too many. A plan note is no
 longer written to the chat as a decision row; the checklist is the one place the
 steps live.

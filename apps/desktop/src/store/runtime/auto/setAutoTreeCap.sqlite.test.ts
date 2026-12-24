@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { AUTO_BLOCK_TEXT, autoBudgetOf } from '@goodboy/core/auto';
-import { getAutoTree, readAutoTreeSpend } from '@goodboy/db';
+import { AUTO_BLOCK_TEXT, AUTO_NOTED_CODE, autoBudgetOf } from '@goodboy/core/auto';
+import { getAutoTree, insertAutoOutbox, readAutoTreeSpend } from '@goodboy/db';
+import { brandId, type AutoOutboxId } from '@goodboy/types';
 import { setAutoTreeCap } from './setAutoTreeCap';
 import { makeRuntimeWorld, userSays, type RuntimeWorld } from './testing/runtimeWorld';
 
@@ -91,6 +92,39 @@ describe('changing the Auto limit of a running conversation', () => {
     });
     expect(world.state.ports.autoTurns).toHaveLength(0);
     expect(world.errors).toEqual([]);
+  });
+
+  it('does not wait on a note that only travels with another message', async () => {
+    const world = await makeRuntimeWorld({ capUsd: 0.2 });
+    await userSays({ world, id: 'outbox-user-1', text: 'Fix the dev server' });
+    const tree = await getAutoTree({ db: world.state.world.db, treeId: world.treeId });
+    await world.state.world.db.execute(`DELETE FROM auto_outbox`);
+    await insertAutoOutbox({
+      db: world.state.world.db,
+      outbox: {
+        id: brandId<AutoOutboxId>({ value: 'outbox-note-1' }),
+        treeId: world.treeId,
+        generation: tree?.generation ?? 0,
+        kind: 'refusal',
+        joinKey: 'note-1',
+        payload: {
+          kind: 'refusal',
+          runId: 'run-note-1',
+          action: 'delegate',
+          code: AUTO_NOTED_CODE,
+          text: 'The Scout finished after its step was closed.',
+          roles: [],
+        },
+        nowMs: world.state.world.clock.now(),
+      },
+    });
+
+    expect(await raise({ world, expectedCapUsd: 0.2, capUsd: 10 })).toEqual({ kind: 'applied' });
+    expect(await getAutoTree({ db: world.state.world.db, treeId: world.treeId })).toMatchObject({
+      phase: 'answering',
+      blockedReason: null,
+    });
+    expect(world.state.ports.autoTurns).toHaveLength(0);
   });
 
   it('keeps the value another window wrote and drives nothing', async () => {

@@ -5,6 +5,7 @@ import {
   type AutoPhase,
   type AutoTree,
 } from '@goodboy/db';
+import { chooseDeliveryRows } from '../deliveryRows';
 import type { AgentVerbContext } from '../verbContext';
 
 type Params = {
@@ -23,7 +24,8 @@ export const resumePhaseOf = async ({ ctx, tree }: Params): Promise<AutoPhase> =
   if (open.length > 0) {
     return 'waiting';
   }
-  if (pending.length > 0) {
+  const next = chooseDeliveryRows({ phase: 'merging', generation: tree.generation, pending });
+  if (next.length > 0) {
     return 'merging';
   }
   const all = await listAutoDelegations({ db: ctx.db, treeId: tree.id });

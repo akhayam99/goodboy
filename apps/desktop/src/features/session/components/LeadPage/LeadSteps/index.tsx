@@ -24,6 +24,8 @@ export const LeadSteps = ({ sessionId, rootAgentId }: Props) => {
   }
   const lines =
     planLines ?? (guide === null ? [] : stepLinesOf({ guide, delegations: view.delegations }));
+  const currentKey =
+    lines.find((line) => line.state === 'attention' || line.state === 'running')?.key ?? null;
   const heading = planLines === null ? 'Usual steps' : 'Plan';
   return (
     <section aria-label={heading} className="flex min-w-0 items-center gap-default">
@@ -36,7 +38,7 @@ export const LeadSteps = ({ sessionId, rootAgentId }: Props) => {
       >
         <ol className="flex w-max items-center gap-x-4">
           {lines.map((line) => (
-            <LeadStepItem key={line.key} line={line} />
+            <LeadStepItem key={line.key} line={line} isCurrent={line.key === currentKey} />
           ))}
         </ol>
       </ScrollFade>

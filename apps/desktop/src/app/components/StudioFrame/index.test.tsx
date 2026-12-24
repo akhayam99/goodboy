@@ -8,6 +8,7 @@ import type { StudioKind } from '../../../store';
 import { STUDIO_META } from './studioMeta';
 import { StudioShell } from '../../../shared/components/StudioShell';
 import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetail';
+import { useStudioBack } from '../../../shared/hooks/useStudioBack';
 import { StudioFrame } from './index';
 
 afterEach(() => {
@@ -283,6 +284,30 @@ describe('StudioFrame', () => {
     });
 
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('goes where the back button says on Escape, and stays open', () => {
+    vi.useFakeTimers();
+    const onClose = vi.fn();
+    const onBack = vi.fn();
+    const SubPage = () => (
+      <PaneShell title="Claude" back={useStudioBack({ word: 'Spend', onBack })}>
+        <p>body</p>
+      </PaneShell>
+    );
+    render(
+      <StudioFrame kind="impact" onClose={onClose}>
+        <SubPage />
+      </StudioFrame>,
+    );
+
+    pressEscape();
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+
+    expect(onBack).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('leaves Escape to the body while the body holds it', () => {
