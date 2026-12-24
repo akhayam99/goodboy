@@ -40,7 +40,7 @@ const show = async ({ id }: ShowParams): Promise<HTMLElement> => {
 };
 
 describe('the Auto force push scenes', () => {
-  it('registers both scenes', () => {
+  it('registers every scene', () => {
     expect(Object.keys(AUTO_PUSH_SCENES).filter((id) => MOCK_SCENES[id] === undefined)).toEqual([]);
   });
 
@@ -49,6 +49,17 @@ describe('the Auto force push scenes', () => {
 
     within(row).getByRole('group', { name: 'Confirm the force push' });
     within(row).getByRole('button', { name: 'Force push' });
+  });
+
+  it('keeps the branch name out of the buttons when it asks for one branch', async () => {
+    const row = await show({ id: 'auto-push-ask-one' });
+
+    within(row).getByText('Force push harborline/fix-offline-copy-on-the-payments-drawer?');
+    expect(
+      within(row)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(["Don't push", "Force push, don't ask again", 'Force push']);
   });
 
   it('shows every branch result in place with its own action', async () => {

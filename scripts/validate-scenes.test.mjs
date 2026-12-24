@@ -29,6 +29,7 @@ import {
 import { headerLineFailures } from './validateScenesHeaderLine.mjs';
 import { toolSignalFailures } from './validateScenesToolSignal.mjs';
 import { listGridFitFailures } from './validateScenesListGridFit.mjs';
+import { terminalFootFailures } from './validateScenesTerminalFoot.mjs';
 import { modelsGridFailures } from './validateScenesModelsGrid.mjs';
 import { questionCardFailures } from './validateScenesQuestionCard.mjs';
 import { rowAlignFailures, rowAlignProbe } from './validateScenesRowAlign.mjs';
@@ -1481,6 +1482,48 @@ describe('layerFailures', () => {
         },
       }),
       [],
+    );
+  });
+});
+
+describe('terminalFootFailures', () => {
+  const paneOf = (width) => ({
+    width,
+    foot: { left: 0, right: width, top: 100, bottom: 124 },
+    folder: { left: 8, right: width - 70, top: 100, bottom: 124 },
+    run: { left: width - 62, right: width - 8, top: 100, bottom: 124 },
+    headFolders: 0,
+  });
+  const panes = [320, 420, 800].map(paneOf);
+  const checksOf = (measured) =>
+    terminalFootFailures({ scene: 'fixture', panes: measured }).map(
+      ({ width, check }) => `${width}: ${check}`,
+    );
+
+  it('passes a folder that ends before Run at every width', () => {
+    assert.deepEqual(checksOf(panes), []);
+  });
+
+  it('fails a folder that runs over Run', () => {
+    const [narrow, ...rest] = panes;
+    const over = { ...narrow, folder: { ...narrow.folder, right: 300 } };
+    assert.deepEqual(checksOf([over, ...rest]), [
+      '320: the folder of the terminal ends before Run',
+    ]);
+  });
+
+  it('fails a head that still names the folder, a missing foot and a missing width', () => {
+    const [narrow, middle] = panes;
+    assert.deepEqual(
+      checksOf([
+        { ...narrow, headFolders: 1 },
+        { ...middle, foot: null },
+      ]),
+      [
+        '800: no terminal to measure',
+        '320: the terminal head names no folder',
+        '420: the terminal foot holds the folder and Run',
+      ],
     );
   });
 });

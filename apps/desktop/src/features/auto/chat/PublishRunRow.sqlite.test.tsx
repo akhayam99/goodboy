@@ -145,7 +145,7 @@ describe('the force push row, read back through the store', () => {
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'Force push, also the next force pushes of ak/ledger-export in this session',
+        name: "Force push, don't ask again",
       }),
     );
 

@@ -249,7 +249,8 @@ Never more than five rows (`branchMenuRowsOf`):
 
 - the lifecycle: Edit title and description, Request review, Convert to draft,
   Close or Reopen, Open with the host logo (named Open on GitHub), Copy link;
-- branch actions: Change base branch… (before a pull request exists), Copy patch,
+- branch actions: Change base branch… (before a pull request exists), Copy setup
+  files (while the branch has a folder on disk and is not merged), Copy patch,
   `Archive session` on a merged request;
 - `Cancel auto-merge` on a queued request with auto-merge; `Merge when green` on an
   open GitHub request with checks running, which asks for the method and hands the

@@ -20,21 +20,36 @@ type LineParams = {
   readonly rows: ReadonlyArray<PublishRow>;
 };
 
-const branchFactsOf = ({ rows }: LineParams): string =>
-  rows
-    .map((row) => (row.facts.length === 0 ? row.branch : `${row.branch} (${row.facts.join(', ')})`))
-    .join(', ');
-
-const forceLineOf = ({ rows }: LineParams): string => {
-  const count = rows.length;
-  const what = count === 1 ? 'Force push 1 branch' : `Force push ${count} branches`;
-  return `${what}? ${branchFactsOf({ rows })}. Each earlier version is kept as a backup.`;
+type AskParams = LineParams & {
+  readonly isForce: boolean;
 };
 
-const plainLineOf = ({ rows }: LineParams): string => {
-  const count = rows.length;
-  const what = count === 1 ? 'Push 1 branch' : `Push ${count} branches`;
-  return `${what}? ${branchFactsOf({ rows })}. Agents never push.`;
+const pushAskTitleOf = ({ rows, isForce }: AskParams): string => {
+  const verb = isForce ? 'Force push' : 'Push';
+  const [only] = rows;
+  return rows.length === 1 && only !== undefined
+    ? `${verb} ${only.branch}?`
+    : `${verb} ${rows.length} branches?`;
+};
+
+const factsLineOf = ({ rows }: LineParams): string | null => {
+  const [only] = rows;
+  if (rows.length === 1 && only !== undefined) {
+    return only.facts.length === 0 ? null : `${only.facts.join(', ')}.`;
+  }
+  const branches = rows.map((row) =>
+    row.facts.length === 0 ? row.branch : `${row.branch} (${row.facts.join(', ')})`,
+  );
+  return `${branches.join(', ')}.`;
+};
+
+const endLineOf = ({ rows, isForce }: AskParams): string => {
+  if (!isForce) {
+    return 'Agents never push.';
+  }
+  return rows.length === 1
+    ? 'The earlier version is kept as a backup.'
+    : 'Each earlier version is kept as a backup.';
 };
 
 export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
@@ -43,45 +58,52 @@ export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
   const [only] = rows;
   const isRememberable =
     isForce && rows.length === 1 && only !== undefined && only.facts.length === 0;
-  const rememberLabel =
-    only === undefined
-      ? ''
-      : `Force push, also the next force pushes of ${only.branch} in this session`;
+  const details = [factsLineOf({ rows }), endLineOf({ rows, isForce })]
+    .filter((line) => line !== null)
+    .join(' ');
   return (
     <div
       role="group"
       aria-label={isForce ? 'Confirm the force push' : 'Confirm the push'}
       data-push-ask={isForce ? 'force' : 'push'}
-      className="flex min-w-0 items-center gap-3 text-meta text-foreground"
+      className="flex min-w-0 flex-col gap-tight"
     >
-      <p className="min-w-0 flex-1">{isForce ? forceLineOf({ rows }) : plainLineOf({ rows })}</p>
-      <Button
-        variant="ghost"
-        size="sm"
-        disabled={isBusy}
-        onClick={() => onAct({ act: 'decline', delegationIds: ids })}
-      >
-        Don&apos;t push
-      </Button>
-      {isRememberable && (
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="text-heading break-words text-foreground">
+          {pushAskTitleOf({ rows, isForce })}
+        </p>
+        <p className="break-words text-meta text-muted-foreground">{details}</p>
+      </div>
+      <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={isBusy}
+          onClick={() => onAct({ act: 'decline', delegationIds: ids })}
+        >
+          Don&apos;t push
+        </Button>
+        {isRememberable && (
+          <Button
+            size="sm"
+            {...actionButtonLookOf({ verb: 'force push', variant: 'secondary' })}
+            title={`Also covers the next force pushes of ${only.branch} in this session`}
+            disabled={isBusy}
+            onClick={() => onAct({ act: 'confirm', delegationIds: ids, isRemembered: true })}
+          >
+            Force push, don&apos;t ask again
+          </Button>
+        )}
         <Button
           size="sm"
-          {...actionButtonLookOf({ verb: 'force push', variant: 'secondary' })}
-          disabled={isBusy}
-          onClick={() => onAct({ act: 'confirm', delegationIds: ids, isRemembered: true })}
+          {...actionButtonLookOf({ verb: isForce ? 'force push' : 'push', variant: 'primary' })}
+          isBusy={isBusy}
+          busyLabel="Pushing"
+          onClick={() => onAct({ act: 'confirm', delegationIds: ids })}
         >
-          {rememberLabel}
+          {isForce ? 'Force push' : 'Push'}
         </Button>
-      )}
-      <Button
-        size="sm"
-        {...actionButtonLookOf({ verb: isForce ? 'force push' : 'push', variant: 'primary' })}
-        isBusy={isBusy}
-        busyLabel="Pushing"
-        onClick={() => onAct({ act: 'confirm', delegationIds: ids })}
-      >
-        {isForce ? 'Force push' : 'Push'}
-      </Button>
+      </div>
     </div>
   );
 };

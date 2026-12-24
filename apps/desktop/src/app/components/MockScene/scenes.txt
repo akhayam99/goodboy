@@ -116,6 +116,7 @@ auto-asks-you
 auto-chat-confirm
 auto-chat-revising
 auto-push-ask
+auto-push-ask-one
 auto-push-results
 b-monitoring-busy
 board
@@ -380,6 +381,8 @@ confirmpopover
 context-drawer
 context-mark-read
 conversation
+copy-setup-files-done
+copy-setup-files-menu
 crash-report
 cta-push-done
 cta-push-failed
@@ -796,6 +799,8 @@ tasks-rail
 tasks-source-failure
 tasks-source-failure-dark
 terminal-drawer-session
+terminal-foot
+terminal-foot-dark
 terminal-run-menu
 terminal-studio
 toast-compact-action

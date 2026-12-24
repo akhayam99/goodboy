@@ -447,6 +447,7 @@ export const BRANCH_MENU_DIFF: ReadonlyArray<string> = [
   'diff.rebase',
   'diff.rebaseOnto',
   'diff.changeBase',
+  'diff.copySetupFiles',
   'diff.copyPatch',
   'diff.archiveSession',
 ];
@@ -464,6 +465,7 @@ const BRANCH_MENU_PRIORITY: ReadonlyArray<string> = [
   'diff.rebaseOnto',
   'diff.changeBase',
   'diff.archiveSession',
+  'diff.copySetupFiles',
   'pullRequest.close',
   'pullRequest.openOnGithub',
   'pullRequest.requestReview',
