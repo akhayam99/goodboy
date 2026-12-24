@@ -49,9 +49,10 @@ address. The tabs and New tab sit in the head ([Tabs](#tabs)).
 - The row's groups sit `gap-tight` (8) apart: navigation, the pill, the
   capsule and the dock buttons. Controls inside a group touch at 2px and keep
   their size.
-- The page sits flush under the row (`BrowserView`, `data-browser-frame`) with
-  no card, border, inset or line: a `border-t` there is a divider the divider
-  guard refuses.
+- The page sits under the row (`BrowserView`, `data-browser-frame`) with 4px on
+  the left, right and bottom, so it never covers the pane's edge. It has no
+  card, border or line: a `border-t` there is a divider the divider guard
+  refuses.
 
 ### The sign-in notice
 
