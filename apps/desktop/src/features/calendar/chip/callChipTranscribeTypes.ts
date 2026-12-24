@@ -4,7 +4,7 @@ import type { CallEnd } from './callEndOf';
 export type TranscribePhase =
   'waiting' | 'live' | 'paused' | 'mic-only' | 'call-only' | 'writing' | 'failed';
 
-export type RecorderOp = 'start' | 'pause' | 'resume' | 'pause-me' | 'resume-me' | 'stop';
+export type RecorderOp = 'start' | 'pause' | 'resume' | 'stop';
 
 export type FaultRetry = 'transcribe' | 'model-retry' | 'join';
 
@@ -32,7 +32,6 @@ export type TranscribeView =
       runningSince: number | null;
       callEnd: CallEnd | null;
       pauseCause: MeetingPauseCause | null;
-      isMicPaused: boolean;
       reason: string | null;
       pane: MeetingSettingsPane | null;
       noticeText: string;

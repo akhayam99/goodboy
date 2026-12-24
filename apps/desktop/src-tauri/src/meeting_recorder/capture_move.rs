@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use super::transcript::StoreError;
 use crate::util::now_ms;
 
-const LIVE_STATES: &str = "('recording', 'paused', 'stopping')";
+pub(super) const LIVE_STATES: &str = "('recording', 'paused', 'stopping')";
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -56,7 +56,7 @@ fn is_known(conn: &Connection, meeting_id: &str) -> Result<bool, StoreError> {
     Ok(found.is_some())
 }
 
-fn first_start(tx: &Transaction, meeting_id: &str) -> Result<Option<i64>, StoreError> {
+pub(super) fn first_start(tx: &Transaction, meeting_id: &str) -> Result<Option<i64>, StoreError> {
     Ok(tx.query_row(
         "SELECT MIN(started_at) FROM meeting_captures WHERE meeting_id = ?1",
         [meeting_id],

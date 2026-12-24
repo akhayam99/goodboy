@@ -71,7 +71,6 @@ const snapshotOf = (overrides: Partial<MeetingRecorderSnapshot>): MeetingRecorde
   segmentCount: 2,
   hasHeardCall: true,
   isCaptureAvailable: true,
-  isMicPaused: false,
   pauseCause: null,
   leaveEndAt: null,
   leftAt: null,
@@ -249,40 +248,30 @@ describe('the live bar in the meeting head', () => {
     );
   });
 
-  it('shows a timer with Mute mic, Pause and Stop while it runs, and sends each through the chip action', async () => {
+  it('shows a timer with Pause and Stop and no mic button while it runs, and sends each through the chip action', async () => {
     await mount({ link: LINK, recorder: { state: 'recording' } });
     const bar = await barOf('live');
 
     expect(bar.textContent).toContain('Transcribing 01:01');
-    fireEvent.click(screen.getByRole('button', { name: 'Mute mic' }));
-    await act(async () => undefined);
+    expect(screen.queryByRole('button', { name: /mic/i })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
     await act(async () => undefined);
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     await act(async () => undefined);
 
     expect(callsTo('calendar_chip_act')).toEqual([
-      { action: { kind: 'recorder', op: 'pause-me', meetingKey: meetingId } },
       { action: { kind: 'recorder', op: 'pause', meetingKey: meetingId } },
       { action: { kind: 'recorder', op: 'stop', meetingKey: meetingId } },
     ]);
   });
 
-  it('offers Resume me while my mic is paused, and Continue while the transcript is paused', async () => {
-    await mount({ link: LINK, recorder: { state: 'recording', isMicPaused: true } });
-    await barOf('mic-paused');
-    expect(screen.queryByRole('button', { name: 'Mute mic' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Unmute mic' }));
-    await act(async () => undefined);
-    cleanup();
-
+  it('offers Continue while the transcript is paused', async () => {
     await mount({ link: LINK, recorder: { state: 'paused', pauseCause: 'me' } });
     await barOf('paused');
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     await act(async () => undefined);
 
     expect(callsTo('calendar_chip_act')).toEqual([
-      { action: { kind: 'recorder', op: 'resume-me', meetingKey: meetingId } },
       { action: { kind: 'recorder', op: 'resume', meetingKey: meetingId } },
     ]);
   });

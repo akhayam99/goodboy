@@ -18,7 +18,6 @@ const transcribing = (overrides: Partial<Transcribing>): Transcribing => ({
   runningSince: START,
   callEnd: null,
   pauseCause: null,
-  isMicPaused: false,
   reason: null,
   pane: null,
   noticeText: 'Heads up',

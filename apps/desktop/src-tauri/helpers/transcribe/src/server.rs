@@ -559,7 +559,7 @@ mod tests {
     }
 
     #[test]
-    fn a_paused_mic_arrives_as_silence_and_is_never_heard_as_room() {
+    fn a_silent_mic_is_never_heard_as_room() {
         let mut requests = load_both_with(true);
         let levels = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.0, 0.0];
         for (index, level) in levels.into_iter().enumerate() {

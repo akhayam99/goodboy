@@ -1,7 +1,7 @@
 {
   "version": "0.66.4",
   "date": "2026-12-24",
-  "summary": "This release lets you sign in to sites in the browser with a touch.",
+  "summary": "This release lets you sign in to sites in the browser with a touch, and take a line out of a transcript.",
   "new": [
     {
       "title": "Sign in with a touch",
@@ -2070,13 +2070,6 @@
           "id": "when-you-leave-the-call",
           "title": "When you leave the call",
           "copy": "Today leaving a call doesn't pause or stop the transcript, in any app.",
-          "image": null,
-          "isNew": false
-        },
-        {
-          "id": "mute-mic",
-          "title": "Mute mic",
-          "copy": "On a call you may mute yourself and talk to someone in the room.",
           "image": null,
           "isNew": false
         },

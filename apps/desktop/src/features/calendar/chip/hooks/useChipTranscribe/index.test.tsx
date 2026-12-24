@@ -37,7 +37,6 @@ const IDLE: MeetingRecorderSnapshot = {
   engine: 'ready',
   segmentCount: 0,
   isCaptureAvailable: true,
-  isMicPaused: false,
   pauseCause: null,
   leaveEndAt: null,
   leftAt: null,
@@ -188,19 +187,7 @@ const LIVE: MeetingRecorderSnapshot = {
   hasHeardCall: true,
 };
 
-describe('the chip while my mic is paused from the meeting page', () => {
-  it('stays the running pill, since the mic pause lives on the meeting page', () => {
-    feed({ snapshot: { ...LIVE, isMicPaused: true } });
-
-    const { result } = renderHook(() => useChipTranscribe());
-
-    expect(result.current.transcribe).toMatchObject({
-      kind: 'transcribing',
-      phase: 'live',
-      pane: null,
-    });
-  });
-
+describe('the chip when a source goes away', () => {
   it('says the mic is not heard when the mic really goes away', () => {
     feed({
       snapshot: {

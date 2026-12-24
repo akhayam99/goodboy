@@ -133,8 +133,8 @@ went away.
 - The buttons of the call chip name their object: **Join call**, **Transcribe
   call**, **Pause transcript**, **Resume transcript**, **Stop transcript** (a
   stop verb, quiet and never filled), **Keep going** and **Retry**
-  (`TRANSCRIBE_CHIP_COPY`). **Mute mic** stops only the microphone and lives on
-  the meeting. No label says me.
+  (`TRANSCRIBE_CHIP_COPY`). No label says me, and nothing in Goodboy mutes the
+  microphone: the call app owns that.
 - A copy action exists only where the content is not already selectable.
 - An ellipsis follows a label only when an input comes before the action runs
   (**Set limit…**), and a `NAMES` value never carries it, so aliases keep

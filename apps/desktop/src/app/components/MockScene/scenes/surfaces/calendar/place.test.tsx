@@ -136,6 +136,7 @@ describe('the Calendar place scenes', () => {
       'calendar-meeting-notes',
       'calendar-meeting-report',
       'calendar-meeting-transcript',
+      'calendar-meeting-transcript-line',
       'calendar-notes-list',
       'calendar-notes-meetings',
       'calendar-open',
@@ -199,6 +200,18 @@ describe('the Calendar place scenes', () => {
       WAIT,
     );
     await within(drawer).findByRole('searchbox', { name: 'Find in the transcript' }, WAIT);
+  });
+
+  it('calendar-meeting-transcript-line points at one line, so its Remove line button shows', async () => {
+    mount({ id: 'calendar-meeting-transcript-line' });
+
+    const drawer = await screen.findByRole(
+      'region',
+      { name: /^Northwind sync: payments-api rollout/ },
+      WAIT,
+    );
+    const [first] = await within(drawer).findAllByRole('button', { name: 'Remove line' }, WAIT);
+    await waitFor(() => expect(document.activeElement).toBe(first), WAIT);
   });
 
   it('calendar-meeting-failed shows the reason under the card and keeps the report', async () => {
@@ -376,7 +389,6 @@ describe('the Calendar place scenes', () => {
           segmentCount: 2,
           hasHeardCall: true,
           isCaptureAvailable: true,
-          isMicPaused: false,
           pauseCause: null,
           leaveEndAt: null,
           leftAt: null,

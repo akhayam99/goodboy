@@ -9,7 +9,9 @@ import { loadMeetings } from './loadMeetings';
 import { prepareMeetingReport } from './prepareMeetingReport';
 import { readMeetingById } from './readMeetingById';
 import { readMeetingReportInput } from './readMeetingReportInput';
+import { removeMeetingLines } from './removeMeetingLines';
 import { restoreMeeting } from './restoreMeeting';
+import { restoreMeetingLines } from './restoreMeetingLines';
 import { restoreMeetingReport } from './restoreMeetingReport';
 import { stopMeetingReport } from './stopMeetingReport';
 import { nameMeetingSpeaker } from './nameMeetingSpeaker';
@@ -37,6 +39,8 @@ export const createMeetingsSlice = ({ set, get }: SliceDeps) => ({
   nameMeetingSpeaker: nameMeetingSpeaker({ set, get }),
   deleteMeetingWithUndo: deleteMeetingWithUndo({ set, get }),
   restoreMeeting: restoreMeeting({ set, get }),
+  removeMeetingLines: removeMeetingLines({ set, get }),
+  restoreMeetingLines: restoreMeetingLines({ set, get }),
   deleteAllMeetingTranscripts: deleteAllMeetingTranscripts({ set, get }),
   prepareMeetingReport: prepareMeetingReport({ set, get }),
   stopMeetingReport: stopMeetingReport({ set, get }),

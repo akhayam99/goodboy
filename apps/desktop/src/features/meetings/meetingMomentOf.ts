@@ -2,15 +2,7 @@ import type { MeetingRecorderSnapshot } from '@goodboy/types';
 import { isRecorderActive } from '../calendar/chip/isRecorderActive';
 
 export type MeetingMoment =
-  | 'before'
-  | 'no-link'
-  | 'no-mic'
-  | 'live'
-  | 'mic-paused'
-  | 'paused'
-  | 'left'
-  | 'stopping'
-  | 'saved';
+  'before' | 'no-link' | 'no-mic' | 'live' | 'paused' | 'left' | 'stopping' | 'saved';
 
 type Params = {
   readonly snapshot: MeetingRecorderSnapshot | null;
@@ -33,7 +25,7 @@ export const meetingMomentOf = ({
     if (own.state === 'paused') {
       return own.pauseCause === 'left' ? 'left' : 'paused';
     }
-    return own.isMicPaused ? 'mic-paused' : 'live';
+    return 'live';
   }
   if (own !== null && own.state === 'failed' && own.failure !== null) {
     return 'no-mic';

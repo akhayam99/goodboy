@@ -28,11 +28,6 @@ export type PillMessage = Readonly<{
   sinceMs: number;
 }>;
 
-export type PillMic = Readonly<{
-  isMuted: boolean;
-  isDisabled: boolean;
-}>;
-
 export type ChipPill = Readonly<{
   kind: 'pill';
   meetingKey: string;
@@ -40,7 +35,6 @@ export type ChipPill = Readonly<{
   text: string | null;
   clock: RecordClock | null;
   control: 'pause' | 'resume' | null;
-  mic: PillMic | null;
   canStop: boolean;
   message: PillMessage | null;
 }>;

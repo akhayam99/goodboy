@@ -46,7 +46,7 @@ A voice on your microphone that is clearly not yours, such as a colleague next t
 
 When it is on, Goodboy needs about 20 seconds of your voice. Your voice must also run at least one and a half times as long as the next voice on the microphone. Otherwise every microphone line stays **You**. A colleague who talks far more than you can be taken for you.
 
-A line under 2 seconds is never **Room**, and a voice that speaks for under 6 seconds in all stays **You**. You can't pick a name for **Room**, and time you paused with **Mute mic** is never **Room**.
+A line under 2 seconds is never **Room**, and a voice that speaks for under 6 seconds in all stays **You**. You can't pick a name for **Room**.
 
 Every Speaker label is marked automatic on the meeting page. A note above the transcript says the match can be wrong, and the copied Markdown carries it too. The note shows when a call line was labelled. Goodboy compares voices in memory during one run and throws them away, so nothing about a voice is stored.
 
@@ -87,14 +87,6 @@ Turning call detection off, or a model state that flickers, never counts as leav
 
 A second part of the same meeting, started after a stop, continues the times of the first part, so the lines never overlap. Time spent paused counts too: after a rejoin, the lines carry the minutes you were away.
 
-### Mute mic
-
-On a call you may mute yourself and talk to someone in the room. **Mute mic** on the meeting keeps that speech out of the transcript. It acts at once, and the call goes on being transcribed. **Unmute mic** brings your voice back. Both stay in the bar of the meeting while the call audio is lost or the transcript is paused, so a muted mic is never stuck. The small pill over other apps has the same button, icon only: a microphone to mute, a crossed one once you are muted. It never brings Goodboy to the front. While the transcript is paused, the button stays but can't be pressed.
-
-Your choice stays until you change it. Pausing the transcript, resuming it, leaving the call and coming back never turn your voice on again. A new transcript starts with it on.
-
-Goodboy doesn't follow the mute of the call app. **Mute mic** is the control. Words said before you press it are written. macOS keeps its microphone dot on, because Goodboy still holds the microphone.
-
 ### Where it works
 
 Transcription works on a Mac with Apple silicon. Every other system doesn't offer it, and the line says why.
@@ -127,8 +119,6 @@ A call needs no calendar event. When Goodboy hears a call in an app or a browser
 - The line clock: `useCallEnd` reads `segmentCount` from the recorder snapshot, which counts the store. `lineClockOf` restarts the clock on a new line, on Resume transcript and after a gap of five minutes between two checks.
 - The stop: `useCallEnd` runs one 15 second check for as long as a meeting records, reads the latest deadline from a ref, stops through `meeting_recorder_stop` and writes no line. The check never restarts when a line lands. The line clock is cleared when the transcript ends, so a restart on the same meeting begins a new watch. A window reload restarts the clock, so a deadline already passed is dropped and the end never comes earlier. The event deadlines come from the meeting row. `endingLineOf` words the chip line from the reason.
 - The ad hoc call: `readMeetingFacts` says `isAdHoc` through `isAdHocMeetingOf`: the row has no calendar source and its event id starts with `AD_HOC_UID_PREFIX`. A reload keeps the rule, and a meeting whose calendar was disconnected keeps the calendar rules. `useCallEnd` then takes the next calendar call from the start of the transcript, not from its four hour end.
-- Mute mic: `Recorder::set_mic` flips `isMicPaused` in the snapshot and `MicGate`, which `gated` in `capture.rs` reads at the sink. A closed gate zero fills `mic` buffers and never drops a sample, so line times stay right. `recorder/tests.rs` mutes 30 seconds and checks a later `mic` line against a `system` line. `set_mic` never takes the recorder gate. A stop, a failure and a quit reset the machine only. `MicGate` stays closed until the next capture starts, so a late buffer stays zero filled. The buttons are the ops `pause-me` and `resume-me` of `calendar_chip_act`, and `meeting_recorder_set_mic` with `useMeetingRecorder.setMic` is the same call for a window.
-- Mute mic and the chip: the pill button reads `isMicPaused` from the recorder snapshot through `transcribeViewOf` and `transcribingFaceOf` (`ChipPill.mic`) and sends `pause-me` or `resume-me` through `calendar_chip_act`. `transcribePhaseOf` never changes the phase for a closed gate. A failed press shows the usual chip fault and the button keeps the state of the snapshot.
 - The helper: `apps/desktop/src-tauri/helpers/transcribe/` is a separate crate with its own `Cargo.lock`. `whisper.rs` binds whisper.cpp through `whisper-rs` behind the `whisper` feature, so a plain `cargo test` needs no CMake.
 - The frames: a frame is a 4 byte header length, a JSON header and little endian f32 samples. `protocol.rs` and `src-tauri/src/transcribe/wire.rs` both parse `tests/fixtures/wire.json`.
 - The process: `proc/engine_helper.rs` starts the helper with a spawn tag, records it in the process ledger, drains its stderr and ends it on drop. `link.rs` kills it after 300 seconds without an answer.
@@ -163,7 +153,6 @@ A call needs no calendar event. When Goodboy hears a call in an app or a browser
 - The listener: `diarize/listener.rs` embeds each call (system) utterance and each microphone utterance that the echo gate kept, in memory, as `server.rs` decodes it. Requests `load_speaker` and `turns` are in `protocol.rs` and `wire.rs`. `turns` clusters, answers and forgets. It answers the call `turns` and a `room` list. The microphone is heard only when `load_speaker` carries `can_hear_room`. The app sets it from `ROOM_MEASURED` in `transcribe/engine.rs`, which is false until a real voice run passes. With the gate closed no microphone window is cloned or embedded. A call that fails or restarts its clock keeps a `room` list that was computed.
 - The room: `diarize/owner.rs` takes the cluster with the most microphone speech as your voice. It must hold 20 seconds and at least 1.5 times the next cluster. A tie or a near tie gives no owner and no `room`. A span of 2 seconds or more in another cluster with 6 seconds in all goes to `room`, and touching spans join.
 - The room write: `speaker_store.rs` `apply` writes the call letters and the `mic` segments in one transaction. A segment is `room` when more than half of it lies in a `room` span. A failure leaves the old labels, and `transcribe-speakers` is not emitted. `match_speakers` also applies `room` when the capture has no call line.
-- Paused time: a closed gate (`MicGate` in `capture.rs`) zeroes the microphone samples before they reach the helper. `speech_spans` finds no speech, so paused time is never embedded. `a_paused_mic_arrives_as_silence_and_is_never_heard_as_room` in `server.rs` proves it.
 - A resume: a clock that restarts inside one call makes the helper answer no call turns, so a shifted timeline never labels a line. A `room` list the helper already computed is kept.
 - The hook: `TranscriptionEngine::call_ended` is called by `Recorder::stop`. `speakers.rs` wraps the engine, runs `match_speakers` on a thread after the stop and emits `transcribe-speakers` when lines were labelled; `useMeetingPageRefresh` reads the open meeting again on it. The meeting key is passed as the capture id. `match_speakers` also refuses turns that start more than 5 seconds before the first call line.
 - `helpers/transcribe/tests/synthetic_voices.rs` clusters generated voices with a stand-in embedder. It proves the plumbing and the clustering rules, not accuracy on real speech. Measures are in `helpers/transcribe/DEPENDENCIES.md`.

@@ -14,7 +14,7 @@ onto its own paragraph.
 
 ## Goodboy v0.66.4
 
-This release lets you sign in to sites in the browser with a touch.
+This release lets you sign in to sites in the browser with a touch, and take a line out of a transcript.
 
 ### New
 
@@ -22,6 +22,13 @@ This release lets you sign in to sites in the browser with a touch.
 <!-- gb area=app pr=2926 -->
 
 Sites in the browser can now make a passkey, so Touch ID signs you in the next time. The Mac asks for your finger on every use and names the site. The key stays on this Mac, and an agent can't use it. A passkey from another browser or your phone doesn't work here: sign in once another way, then add one in Goodboy.
+
+### Improved
+
+#### Remove a line from a transcript
+<!-- gb area=app pr=2926 -->
+
+A saved transcript now lets you take an off topic line out. Point at the line and press **Remove line**, or right click it, and **Undo** puts it back in its place. The mic button on the call pill is gone, because it could drop your words while you were still talking in the call.
 
 ### Fixed
 - Fixed the Changes tab keeping the old text of an edited file whose name has a quote, a backslash or a tab. <!-- gb area=review pr=2926 -->

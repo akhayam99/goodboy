@@ -108,8 +108,7 @@ const openTranscript = async (): Promise<void> => {
 const rowsOf = (container: HTMLElement): ReadonlyArray<string> =>
   Array.from(container.querySelectorAll('[data-transcript-turn]')).map((turn) => {
     const rows = Array.from(turn.querySelectorAll('ul > li')).map(
-      (row) =>
-        `${row.firstElementChild?.textContent ?? ''} ${row.lastElementChild?.textContent ?? ''}`,
+      (row) => `${row.firstElementChild?.textContent ?? ''} ${row.children[1]?.textContent ?? ''}`,
     );
     const label = (turn.firstElementChild?.textContent ?? '').replace(/automatic$/, '');
     return `${label}: ${rows.join(' | ')}`;

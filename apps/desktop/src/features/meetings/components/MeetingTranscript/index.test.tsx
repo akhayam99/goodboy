@@ -44,6 +44,7 @@ describe('a transcript made of two calls', () => {
           { startedAt: START + 24 * MINUTE_MS, endedAt: START + 40 * MINUTE_MS },
         ]}
         invitees={[]}
+        isTranscribing={false}
       />,
     );
 
@@ -65,6 +66,7 @@ describe('a transcript made of two calls', () => {
         speakers={[]}
         captures={[{ startedAt: START, endedAt: START + 20 * MINUTE_MS }]}
         invitees={[]}
+        isTranscribing={false}
       />,
     );
 
@@ -93,6 +95,7 @@ describe('finding in a transcript', () => {
         speakers={[]}
         captures={TWO_CALLS.captures}
         invitees={[]}
+        isTranscribing={false}
       />,
     );
 
@@ -113,6 +116,7 @@ describe('finding in a transcript', () => {
         speakers={[]}
         captures={[{ startedAt: START, endedAt: START + 40 * MINUTE_MS }]}
         invitees={[]}
+        isTranscribing={false}
       />,
     );
     const field = screen.getByRole('searchbox', { name: 'Find in the transcript' });
@@ -134,6 +138,7 @@ describe('finding in a transcript', () => {
         speakers={[]}
         captures={[{ startedAt: START, endedAt: START + 20 * MINUTE_MS }]}
         invitees={[]}
+        isTranscribing={false}
       />,
     );
 

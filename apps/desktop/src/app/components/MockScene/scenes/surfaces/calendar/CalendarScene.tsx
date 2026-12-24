@@ -5,6 +5,7 @@ import type { CalendarNotesTab } from '../../../../../../store/slices/drawer/sta
 import { AppFrame } from '../../audit/AppFrame';
 import { seedFrameChromeStubs } from '../../audit/frameSeed';
 import { useSceneClicks } from '../../audit/useSceneClicks';
+import { useSceneFocus } from '../../audit/useSceneFocus';
 import { seedBoardScene, WORKSPACE_ID } from '../../BoardScene';
 import { mockSceneIpc } from '../../mockSceneIpc';
 import { meetingsSceneAnswerOf, SYNC_ID } from '../meetings/meetingsSceneSeed';
@@ -22,10 +23,12 @@ type Props = {
   readonly isMeetingOpen?: boolean;
   readonly meetingTab?: MeetingSceneTab;
   readonly isReportFailed?: boolean;
+  readonly isLinePointed?: boolean;
   readonly notesTab?: CalendarNotesTab;
 };
 
 const CLICK_MS = 300;
+const POINTED_LINE = '[data-meeting-transcript] button[aria-label="Remove line"]';
 
 export type MeetingSceneTab = 'report' | 'notes' | 'transcript';
 
@@ -61,6 +64,7 @@ export const CalendarScene = ({
   isMeetingOpen = false,
   meetingTab = 'report',
   isReportFailed = false,
+  isLinePointed = false,
   notesTab,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);
@@ -114,6 +118,12 @@ export const CalendarScene = ({
     labels: isReportFailed ? FAILED_REPORT_CLICKS : NO_CLICKS,
     selector: 'button',
     match: 'prefix',
+    intervalMs: CLICK_MS,
+  });
+
+  useSceneFocus({
+    isReady: isReady && isMeetingOpen,
+    selector: isLinePointed ? POINTED_LINE : null,
     intervalMs: CLICK_MS,
   });
 

@@ -2,6 +2,7 @@ use serde::Serialize;
 
 use super::capture::Channel;
 use super::capture_move::{MoveReceipt, MoveRequest};
+use super::line_removal::{LineRemoval, RemoveOutcome, RemovedLines};
 
 pub(crate) mod echo_text;
 #[cfg(test)]
@@ -103,6 +104,14 @@ pub(crate) trait TranscriptStore: Send + Sync {
 
     fn undo_move(&self, _receipt: &MoveReceipt) -> Result<(), StoreError> {
         Err(StoreError::Refused("move_unsupported"))
+    }
+
+    fn remove_lines(&self, _request: &LineRemoval) -> Result<RemoveOutcome, StoreError> {
+        Err(StoreError::Refused("line_removal_unsupported"))
+    }
+
+    fn restore_lines(&self, _removed: &RemovedLines) -> Result<bool, StoreError> {
+        Err(StoreError::Refused("line_removal_unsupported"))
     }
 }
 

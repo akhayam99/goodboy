@@ -15,7 +15,6 @@ const viewOf = (overrides: Partial<Transcribing>): Transcribing => ({
   runningSince: NOW,
   callEnd: null,
   pauseCause: null,
-  isMicPaused: false,
   reason: null,
   pane: null,
   noticeText: 'Heads up',
@@ -67,32 +66,13 @@ describe('transcribingFaceOf, the pill behind a card', () => {
   });
 });
 
-describe('transcribingFaceOf, the mic button of the pill', () => {
-  it('offers Mute mic on a live pill and Unmute mic once the snapshot says muted', () => {
-    expect(transcribingFace({})).toMatchObject({ mic: { isMuted: false, isDisabled: false } });
-    expect(transcribingFace({ isMicPaused: true })).toMatchObject({
-      mic: { isMuted: true, isDisabled: false },
-    });
-  });
+describe('transcribingFaceOf, no mic control', () => {
+  it('gives no pill a mic button, live, paused or behind a lost source card', () => {
+    expect(transcribingFace({})).not.toHaveProperty('mic');
+    expect(transcribingFace({ phase: 'paused' })).not.toHaveProperty('mic');
+    const behind = transcribingFace({ phase: 'call-only', pane: 'microphone' });
 
-  it('keeps the button, disabled, on a paused pill so the pill keeps its width', () => {
-    expect(transcribingFace({ phase: 'paused', isMicPaused: true })).toMatchObject({
-      control: 'resume',
-      mic: { isMuted: true, isDisabled: true },
-    });
-  });
-
-  it('has no mic button while waiting for the call or saving', () => {
-    expect(transcribingFace({ phase: 'waiting' })).toMatchObject({ mic: null });
-    expect(transcribingFace({ phase: 'writing' })).toMatchObject({ mic: null });
-  });
-
-  it('gives the pill behind a lost source card the mute state too', () => {
-    const face = transcribingFace({ phase: 'call-only', pane: 'microphone', isMicPaused: true });
-
-    expect(face).toMatchObject({
-      kind: 'card',
-      pill: { mic: { isMuted: true, isDisabled: false } },
-    });
+    expect(behind).toMatchObject({ kind: 'card' });
+    expect(behind.kind === 'card' ? behind.pill : null).not.toHaveProperty('mic');
   });
 });
