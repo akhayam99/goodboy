@@ -357,13 +357,14 @@ const openPage = async (label: string): Promise<void> => {
     await branchPageReady();
     return;
   }
-  const overviewCrumb = shown('[data-session-crumbs] [data-session-back]');
-  if (
-    label === 'Overview' &&
-    shown(SESSION_TABS) === null &&
-    overviewCrumb instanceof HTMLElement
-  ) {
-    await click(overviewCrumb);
+  if (label === 'Overview' && shown(SESSION_TABS) === null) {
+    const { currentSessionId, navigate } = useAppStore.getState();
+    act(() =>
+      navigate({
+        to: sessionPlace({ sessionId: requireValue({ value: currentSessionId ?? undefined }) }),
+      }),
+    );
+    await settle();
     expect(lensOf()).toBeNull();
     return;
   }

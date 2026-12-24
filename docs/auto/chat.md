@@ -40,17 +40,17 @@ a message reopens it to **Deciding**.
 ## The page
 
 The head is the one page head every session page shares (`SessionPageHead`): the
-session name, the crumbs, then the run title with the Lead mark, the state word and
+back button, then the run title with the Lead mark, the state word and
 a run switcher right after it (`AgentPageHead`, `LeadStateBadge`), and at the right
 **Stop** while it runs, the spend chip and a `⋯` menu (`LeadHeadTail`). The limit
 is changed in the spend chip, nowhere else. No settings or glance line sits under it.
 A long Lead title wraps to a second line at a word, never cut mid-word on one line
 (`AgentTitle` with `isWrapping`).
 
-- The session name, the first crumb of the trail, is one click to the Overview
-  (`OverviewTitle`), with no menu, and Back from the Overview returns to the run.
-  The run title shows once, in the title row. A long run title cuts first; both
-  show whole on hover.
+- The back button names the page you came from, else the Overview
+  ([session-rail.md](../navigation/session-rail.md#the-back-button)). Back from an
+  agent returns to the card that opened it (`useLeadCardReturn`).
+  The run title shows once, in the title row, and whole on hover.
 - The run title is the first line of the ask (`autoRootTitleOf`), carried by the
   tree view (`AutoTreeView.rootAsk`, `readFirstUserText`) so no transcript loads:
   the root's first `operator_text`, else its first `user_text` not marked

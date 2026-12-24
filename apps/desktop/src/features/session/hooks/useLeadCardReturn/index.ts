@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { appScrollIntoView } from '@goodboy/ui';
 import type { AgentId } from '@goodboy/types';
-import { RELEASE_FOLLOW_EVENT } from '../../../../chat/components/ChatView/useScrollPin';
-import { leadCard } from '../../leadCard';
+import { RELEASE_FOLLOW_EVENT } from '../../../chat/releaseFollowEvent';
+import { leadCard } from '../../../auto/chat/leadCard';
 
 const GIVE_UP_MS = 2000;
 

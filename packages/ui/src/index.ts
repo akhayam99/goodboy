@@ -108,6 +108,7 @@ export { DockPanelHead, type TitleSlotParams } from './components/DockPanelHead'
 export { DockToolRow } from './components/DockToolRow';
 export { MidTruncate } from './components/MidTruncate';
 export { midTruncate, type MidTruncated } from './midTruncate';
+export { BackButton } from './components/BackButton';
 export { DrawerBackLink } from './components/DrawerBackLink';
 export { Trail } from './components/Trail';
 export type { TrailSegmentModel } from './components/Trail/types';

@@ -73,11 +73,11 @@ const partOf = ({ root, selector }: PartParams): HTMLElement => {
 };
 
 describe('the run page scenes', () => {
-  it('run-page-plan draws one page head: the session, the crumbs, the run name with its state and the spend', async () => {
+  it('run-page-plan draws one page head: the back button, the run name with its state and the spend', async () => {
     const container = await mount({ name: 'run-page-plan' });
     const head = partOf({ root: container, selector: '[data-session-head]' });
 
-    expect(head.getAttribute('data-head-nav')).toBe('crumbs');
+    expect(head.getAttribute('data-head-nav')).toBe('page');
     const shownHeaders = [...container.querySelectorAll('[data-page-header]')].filter(
       (header) => header.closest('[inert]') === null,
     );
@@ -92,7 +92,7 @@ describe('the run page scenes', () => {
     expect(within(head).queryByRole('button', { name: /^Limit: / })).toBeNull();
     within(head).getByRole('button', { name: /^Spent / });
     expect(screen.queryAllByRole('button', { name: /^Limit: / })).toHaveLength(0);
-    expect(head.querySelectorAll('[data-session-crumbs]')).toHaveLength(1);
+    expect(head.querySelectorAll('[data-slot="back"]')).toHaveLength(1);
     expect(head.querySelector('[data-session-head-meta]')).toBeNull();
     expect(container.querySelectorAll('[data-glance]')).toHaveLength(0);
     expect(container.querySelectorAll('[data-agent-settings]')).toHaveLength(0);

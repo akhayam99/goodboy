@@ -1,14 +1,18 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { brandId, type AgentId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { anAgent, aSession } from '@goodboy/types/testing';
-import { useAppStore } from '../../../../../store';
-import { agentPlace } from '../../../../../store/slices/navigation/place';
-import { RELEASE_FOLLOW_EVENT } from '../../../../chat/components/ChatView/useScrollPin';
-import { aDelegation, aView } from '../../../testing/autoViewFixtures';
-import { AutoDelegationLines } from '../../AutoDelegationLines';
-import { useAutoTreeActions } from '../../useAutoTreeActions';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import { agentPlace } from '../../../../store/slices/navigation/place';
+import { RELEASE_FOLLOW_EVENT } from '../../../chat/releaseFollowEvent';
+import { aDelegation, aView } from '../../../auto/testing/autoViewFixtures';
+import { AutoDelegationLines } from '../../../auto/chat/AutoDelegationLines';
+import { useAutoTreeActions } from '../../../auto/chat/useAutoTreeActions';
 import { useLeadCardReturn } from '.';
 
 const WS = brandId<WorkspaceId>({ value: 'ws-harborline' });
@@ -18,7 +22,13 @@ const CHILD = brandId<AgentId>({ value: 'agent-impl-1' });
 
 const scrollIntoView = vi.fn();
 const released = vi.fn();
-const initial = useAppStore.getState();
+let useAppStore: StoryStore;
+let initial: ReturnType<StoryStore['getState']>;
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+  initial = useAppStore.getState();
+}, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(() => {
   Element.prototype.scrollIntoView = scrollIntoView;

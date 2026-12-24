@@ -31,14 +31,13 @@ Pushing, the push fix agent and stale dependencies are in
   rail of its own. The branch's tree row has no rows under it, only one pill
   ([projects-card.md](projects-card.md#the-current-branch)).
 - **One tab row per page**: its sections are the page tabs under its title
-  (`BranchTabStrip`, on `PageTabs`). In a session the head sits above with
-  `Overview › {branch name}` in place of the session tabs
-  ([session-rail.md](session-rail.md#crumbs)). A host with no session (a scene, a
+  (`BranchTabStrip`, on `PageTabs`). In a session the head starts with
+  the back button in place of the session tabs
+  ([session-rail.md](session-rail.md#the-back-button)). A host with no session (a scene, a
   test) shows the page alone.
 - The header and every section body sit on the 960px column (`PaneShell
 width="column"`, bodies in `PageColumn width="column"`), so nothing moves between
-  sections: the session title, its crumbs, the Branch header, the tabs and the diff
-  share one left edge.
+  sections: the head, the tabs and the diff stay in the same column.
 - **The header holds three things**, 100px at rest with a pull request: the title
   row (48), one meta line (16) and the tab row (36). The running line, the work
   lines, the notices and the base branch row are the top of the body
@@ -73,8 +72,7 @@ A move on a branch opens the tab the fact names (`tabForFactOf`):
 `s/{session}/branch/{tab}[:{mount}][/t/{thread}]`.
 
 - A section switch and a thread selection replace the entry, so Back never walks
-  them. Esc on a thread or a file goes to its section, then to the Overview.
-- The crumbs read `Overview › {branch name}` from every door.
+  them. Back and Esc leave the branch in one step, from any section or thread.
 - `pr`, `review` and `files` (a mount present) are rewritten to this address by
   `canonicalLocation`, on a move and on a restore
   ([addresses.md](addresses.md#aliases-live-in-canonicallocation)).
@@ -113,7 +111,7 @@ mono, `into` the base, the author's picture and name with `opened it` and the ag
 
 **There is no branch switcher in the header.** Choosing a branch in the Projects
 tree (`SessionLevel/WorktreeRow`) makes it the active mount and replaces the address
-with its landing tab (`switchBranchMount`), so the crumb, header and body follow and
+with its landing tab (`switchBranchMount`), so the header and body follow and
 nothing of the old branch carries over. A new branch is the `+` on its folder row
 (`project.newBranch`), opening the new branch form (`forkMount` lands on the new
 worktree); a folder project cannot fork.

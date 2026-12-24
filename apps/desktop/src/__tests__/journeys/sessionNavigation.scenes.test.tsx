@@ -13,7 +13,7 @@ import { installSceneJourney } from './sceneJourney';
 
 const journey = installSceneJourney();
 
-describe('journey: session tabs, crumbs, the back button and Esc', () => {
+describe('journey: session tabs, the back button and Esc', () => {
   it('opens an older run on the Overview, and Esc stays on a tab page', async () => {
     await journey.mount({ name: 'u27-breadcrumbs-after-run-light' });
     expect(journey.view().target).toBeNull();
@@ -33,18 +33,15 @@ describe('journey: session tabs, crumbs, the back button and Esc', () => {
     expect(screen.queryByRole('tab', { name: /Changes/ })).toBeNull();
   });
 
-  it('opens the artifact page under a crumb row with Artifacts as its parent', async () => {
+  it('says on the back button of an artifact the page that was before it, and lands there', async () => {
     await journey.mount({ name: 'u27-breadcrumbs-after-artifact-light' });
 
-    expect(journey.crumbsOf()[0]).toBe(
-      journey.partOf({ selector: '[data-testid="overview-title"]' }).textContent,
-    );
-    expect(journey.crumbsOf()[1]).toBe('Artifacts');
+    expect(journey.backWordOf()).toBe('Overview');
     expect(journey.view().target?.kind).toBe('artifact');
 
-    await journey.clickButton({ name: 'Artifacts' });
+    await journey.clickButton({ name: 'Back to Overview' });
 
     expect(journey.view().target).toBeNull();
-    expect(journey.selectedTabOf()).toBe('Artifacts');
+    expect(journey.selectedTabOf()).toBe('Overview');
   });
 });

@@ -1,4 +1,5 @@
-import { RELEASE_FOLLOW_EVENT, USER_SCROLL_EVENTS } from './useScrollPin';
+import { RELEASE_FOLLOW_EVENT } from '../../releaseFollowEvent';
+import { USER_SCROLL_EVENTS } from './useScrollPin';
 
 type PointerDownParams = {
   readonly target: EventTarget | null;

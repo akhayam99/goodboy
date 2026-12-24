@@ -1,10 +1,6 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { PANE_RHYTHM, UnderHeadContext, cn } from '@goodboy/ui';
-import {
-  SessionHeadSlotsContext,
-  type HeadClaimParams,
-  type SessionHeadSlots,
-} from '../sessionHeadSlotsContext';
+import { SessionHeadSlotsContext, type SessionHeadSlots } from '../sessionHeadSlotsContext';
 import { useHeadInset } from '../hooks/useHeadInset';
 
 type Props = {
@@ -12,36 +8,23 @@ type Props = {
   readonly children: ReactNode;
 };
 
-type Claims = Readonly<Record<HeadClaimParams['part'], number>>;
-
-const NO_CLAIMS: Claims = { page: 0 };
-
 export const SessionHeadFrame = ({ head, children }: Props) => {
   const [frame, setFrame] = useState<HTMLElement | null>(null);
   const [page, setPage] = useState<HTMLElement | null>(null);
   const [aside, setAside] = useState<HTMLElement | null>(null);
   const [lead, setLead] = useState<HTMLElement | null>(null);
-  const [claims, setClaims] = useState<Claims>(NO_CLAIMS);
   const columnRef = useRef<HTMLDivElement | null>(null);
   const headRef = useRef<HTMLDivElement | null>(null);
   useHeadInset({ columnRef, headRef });
-  const claim = useCallback(({ part, isClaimed }: HeadClaimParams) => {
-    setClaims((current) => ({
-      ...current,
-      [part]: Math.max(0, current[part] + (isClaimed ? 1 : -1)),
-    }));
-  }, []);
   const slots = useMemo<SessionHeadSlots>(
     () => ({
       page,
       aside,
       lead,
       frame,
-      isPageClaimed: claims.page > 0,
       setPage,
-      claim,
     }),
-    [page, aside, lead, frame, claims, claim],
+    [page, aside, lead, frame],
   );
   return (
     <SessionHeadSlotsContext.Provider value={slots}>

@@ -322,8 +322,19 @@ export const START_PATHS_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'The up key on a full Tasks record goes up to the Tasks list and keeps Tasks open',
+    name: 'The up key on a session tab goes up to Home',
     covers: ['up', 'key:nav.up'],
+    open: async () => {
+      pressShortcut({ id: 'nav.up', target: document.body });
+      await settle();
+    },
+    lands: async () => {
+      await waitFor(() => expect(useAppStore.getState().currentSessionId).toBeNull(), WAIT);
+    },
+  },
+  {
+    name: 'The up key on a full Tasks record goes up to the Tasks list and keeps Tasks open',
+    covers: ['key:nav.up'],
     open: async (ctx) => {
       installFakes(ctx);
       await openFullRecord();

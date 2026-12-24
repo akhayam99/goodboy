@@ -110,7 +110,7 @@ const expectInHeadSlot = (): void => {
   const title = onlyH1({ scope: document });
   const slot = title.closest<HTMLElement>('[data-session-head-page]');
   expect(slot, 'the branch draws its title in the session head page slot').not.toBeNull();
-  expect(slot?.closest('[data-session-head]')?.getAttribute('data-head-nav')).toBe('crumbs');
+  expect(slot?.closest('[data-session-head]')?.getAttribute('data-head-nav')).toBe('page');
   const outside = [...document.querySelectorAll('[data-page-header]')].filter(
     (header) => header.closest('.invisible, [inert], [hidden], [style*="display: none"]') === null,
   );

@@ -205,7 +205,7 @@ A task is never a kind: **Pick from Tasks** works the same on every kind. Press 
 
 The Linked card in the Context tab holds the linked work list, with older work under **Show history**.
 
-- A row opens its record, with the session title as its first crumb above it.
+- A row opens its record, and the back button above it returns to Context.
 - Unlink returns there after saving. A failure keeps the record open.
 - Sentry rows open in **Tasks**, which their tooltip says, and name their issue, as in **Open PAYMENTS-42 in Tasks**.
 - Only work of a branch the session no longer holds, or already merged, goes under history.

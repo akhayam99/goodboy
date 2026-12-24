@@ -82,10 +82,10 @@ describe('the navigation scenes', () => {
 
     expect(screen.queryByRole('button', { name: 'All issues' })).toBeNull();
     expect(
-      [...document.querySelectorAll('[data-session-back]')].filter(
-        (back) => back.closest('[data-session-head]') === null,
+      [...document.querySelectorAll('[data-slot="back"]')].map(
+        (back) => back.closest('[data-session-head]') !== null,
       ),
-    ).toEqual([]);
+    ).toEqual([true]);
     expect(document.querySelector('[data-slot="trail"]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Unlink NW-142' })).toBeNull();
     expect(screen.getByRole('button', { name: 'More actions for NW-142' })).toBeDefined();

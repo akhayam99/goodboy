@@ -165,7 +165,7 @@ describe('the Esc ladder', () => {
     expect(depthNow()).toBe(depth);
   });
 
-  it('goes up to the page below as a new entry, so Back returns to the issue', () => {
+  it('goes back to the page before as a history step, so Forward returns to the issue', () => {
     useAppStore.getState().navigate({ to: sessionPlace({ sessionId: SESSION }) });
     useAppStore.getState().navigate({ to: ISSUE });
     const depth = depthNow();
@@ -173,11 +173,11 @@ describe('the Esc ladder', () => {
 
     escapeLadder({});
 
-    expect(depthNow()).toBe(depth + 1);
+    expect(depthNow()).toBe(depth);
     expect(keyNow()).toBe(`s/${SESSION}`);
 
-    useAppStore.getState().back();
-    expect(depthNow()).toBe(depth + 1);
+    useAppStore.getState().forward();
+    expect(depthNow()).toBe(depth);
     expect(keyNow()).toBe(issueKey);
   });
 });

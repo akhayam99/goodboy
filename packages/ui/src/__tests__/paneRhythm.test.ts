@@ -66,7 +66,7 @@ describe('PANE_RHYTHM', () => {
       expect(spaceOf(PANE_RHYTHM.head.rows)).toBe(8);
       expect(PANE_RHYTHM.head.inset).toBe('py-tight');
       expect(spaceOf(PANE_RHYTHM.head.inset)).toBe(8);
-      expect(PANE_RHYTHM.head.trail).toBe('h-6');
+      expect(Object.keys(PANE_RHYTHM.head)).toEqual(['block', 'rows', 'inset']);
     });
 
     it('gives a skeleton the same gaps as the content it stands for', () => {

@@ -170,17 +170,17 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
 - **The head never changes height.** Job and error banners (a rebase stop, a
   failed rebase) live in the body under the head, never in it, so the title and
   the tabs stay where they are while a job starts, stops or is dismissed.
-- **A secondary page says so and shows the way out.** Below a tab (an artifact,
-  a pull request, a run, an agent) the head is two rows: a slim trail whose first
-  crumb is the session name, the way back to the Overview, then the page's own
-  title row. The page is named once, never as a crumb and a title. The crumbs
-  and Esc walk the same chain one step up. A tab has no crumbs. Close, an icon at
-  the end of the trail, leaves the session, and no crumb names the Board.
+- **Back goes where you came from, and says so.** Below a tab (an artifact,
+  a pull request, a run, an agent) the head starts with one back button, on the
+  line of the title. Its word names the kind of page it lands on: the page shown
+  just before in this session, else the parent. Esc and ⌘↑ do the same. Nothing
+  else sits left of the title, a tab has no back button, and the page is named
+  once. Close is drawn on a tab and in a split pane.
 - **A document is named once.** An artifact page (a report, a plan, a
   wireframe) draws its title in the page head only. The document below starts
   with its kind and date, and never repeats the title, a footer line or a raw id.
   The exported file has no head, so it carries the title once at the top.
-- **One left edge and one centred column per page.** The head, the crumbs, the
+- **One left edge and one centred column per page.** The head, the
   page header and the content share one left edge and sit in one centred column.
   A page picks its width from the four tiers (measure, reading, column, full),
   never its own.
@@ -222,7 +222,7 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   list stay dense.
 - **One overflow menu per scope.** A page, a row or a panel has at most one `⋯`,
   of five rows or fewer, and its right click lists the same rows, six at most. A detail page shows the menu of what it shows, the
-  session menu is one crumb up. A row enters a menu only when no visible
+  session menu is on the session tabs. A row enters a menu only when no visible
   control on the same screen already offers its verb, and a repair verb
   (refresh, resync) stays out when a key already runs it. The screen's primary
   action is never in its own `⋯`. Order, names and shape are in

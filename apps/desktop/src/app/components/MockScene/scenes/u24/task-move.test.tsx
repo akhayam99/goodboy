@@ -95,10 +95,10 @@ describe('the task move scenes', () => {
     ).toBeDefined();
     expect(screen.queryByRole('button', { name: 'All issues' })).toBeNull();
     expect(
-      [...document.querySelectorAll('[data-session-back]')].filter(
-        (back) => back.closest('[data-session-head]') === null,
+      [...document.querySelectorAll('[data-slot="back"]')].map(
+        (back) => back.closest('[data-session-head]') !== null,
       ),
-    ).toEqual([]);
+    ).toEqual([true]);
     expect(document.querySelector('[data-slot="trail"]')).toBeNull();
   });
 

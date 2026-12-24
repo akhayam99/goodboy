@@ -15,9 +15,7 @@ const SLOTS: SessionHeadSlots = {
   aside: node(),
   lead: node(),
   frame: node(),
-  isPageClaimed: false,
   setPage: () => undefined,
-  claim: () => undefined,
 };
 
 const Probe = () => {

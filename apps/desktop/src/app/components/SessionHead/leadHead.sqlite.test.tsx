@@ -183,11 +183,11 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the Lead page head', () => {
-  it('is one page head: session name, crumbs, the Lead title with its state and a menu', async () => {
+  it('is one page head: the back button, the Lead title with its state and a menu', async () => {
     const { container } = await mountLead();
 
     const head = await waitFor(headOf);
-    within(head).getByRole('button', { name: 'Fix the Northwind drawer links' });
+    within(head).getByRole('button', { name: 'Back to Overview' });
     const page = head.querySelector<HTMLElement>('[data-session-head-page]');
     if (page === null) {
       throw new Error('no page slot');
@@ -197,14 +197,8 @@ describe('the Lead page head', () => {
     within(page).getByRole('img', { name: 'Done' });
     within(head).getByRole('button', { name: /^Spent \$/ });
     within(page).getByRole('button', { name: 'More agent actions' });
-    const crumbs = [...container.querySelectorAll<HTMLElement>('[data-session-crumbs]')];
-    expect(crumbs.map((nav) => nav.closest('[data-session-head]') !== null)).toEqual([true]);
-    const trail = crumbs[0];
-    if (trail === undefined) {
-      throw new Error('no trail');
-    }
-    within(trail).getByRole('button', { name: 'Fix the Northwind drawer links' });
-    expect(within(trail).queryByText('Release checks for payments-api')).toBeNull();
+    expect(head.querySelector('button')?.getAttribute('data-slot')).toBe('back');
+    expect(within(head).queryByText('Fix the Northwind drawer links')).toBeNull();
     expect(container.querySelectorAll('[data-session-head]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-head-nav]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-slot="pane-title-row"]')).toHaveLength(1);
@@ -212,12 +206,10 @@ describe('the Lead page head', () => {
     expect(container.querySelector('[data-glance]')).toBeNull();
   });
 
-  it('opens the Overview in one click on the session title, with no menu', async () => {
+  it('opens the Overview in one click on the back button', async () => {
     await mountLead();
 
-    const title = await screen.findByRole('button', { name: 'Fix the Northwind drawer links' });
-    expect(title.getAttribute('aria-haspopup')).toBeNull();
-    fireEvent.click(title);
+    fireEvent.click(await screen.findByRole('button', { name: 'Back to Overview' }));
 
     expect(captureLocation({ state: useAppStore.getState() }).place).toEqual(
       sessionPlace({ sessionId: FIXTURE_SESSION }),

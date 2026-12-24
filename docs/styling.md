@@ -314,15 +314,15 @@ Every main pane renders through `PaneShell`, and its crumb, header and body
 sit in one `PageColumn`. At rest the column is centred in the pane, with equal
 space either side: Overview, Runs, Agents, Artifacts, the session pages, Chat,
 Workflows, Tasks detail, settings pages, agent and pull request detail. The
-session head (the title row and the tabs or crumbs, drawn once by `SessionWorkspace` on
+session head (the title row and the tabs, or the back button and the page's title, drawn once by `SessionWorkspace` on
 the `column` measure), the page header, the body and the footer share the same column
 edges, so moving from Overview to Runs to Agents to a settings page never shifts the first
 letter, and the head never moves between tabs. Its actions end at the column's right edge,
 the page header actions' right edge. A detail page (an agent, a lead, a run) draws no title
 of its own: `SessionHeadFrame` hands it slots through `SessionHeadSlotsContext` (`page`,
 `aside`, `lead`), and the Lead, agent, branch and artifact pages fill `page` through
-`PageHeadFill`, one title row with its state after the title, details line and tabs under the
-crumbs. A lead or agent page puts the run controls and the more menu at the right end of
+`PageHeadFill`, one title row with its state after the title, details line and tabs beside
+the back button. A lead or agent page puts the run controls and the more menu at the right end of
 that title row, and a side column such as the lead's Agents beside the head and the page, full height, with
 its header on the frame first row (`PANE_RHYTHM.firstRow`). The head and the page then
 centre in the space left of that column, so they keep one left edge. The frame has the same
@@ -336,13 +336,11 @@ banner that arrives lays out with its inset in the same frame) and on every resi
 `UnderHeadContext`, which it clears for everything inside it) reaches up by that inset
 (`relative`, `-top` and a height of 100% plus the inset, the same reach-under a
 `ScrollFade` uses, never a margin) and its `RevealRegion` pads the pinned overlay by it, so
-content scrolls under the title row, the crumbs or tabs and the pinned rows alike, behind
-one opaque `sticky-surface-head`. `RevealRegion` clips only on the vertical axis, so the title row's actions, nudged 8px right to put the last glyph on the content edge, are never cut. A page that is not a `PaneShell` starts below the head. The head is compact and breathes through three tokens, never per page: `PANE_RHYTHM.head.trail`
-(the 24px trail row of a detail page: the session name as the first crumb, the crumbs up to the
-parent, New and Close as icons), `PANE_RHYTHM.head.rows` (8px between the trail, the title row
+content scrolls under the title row, the tabs and the pinned rows alike, behind
+one opaque `sticky-surface-head`. `RevealRegion` clips only on the vertical axis, so the title row's actions, nudged 8px right to put the last glyph on the content edge, are never cut. A page that is not a `PaneShell` starts below the head. The head is compact and breathes through two tokens, never per page: `PANE_RHYTHM.head.rows` (8px between the title row
 and the tabs) and `PANE_RHYTHM.head.inset` (8px above and the same 8px below a session head, on the band). The
-page is named once: by its title row, or by the last crumb when the page draws no title row.
-The open head is 96px on the Lead page, 140px on the branch page with its tabs and 92px on the
+page is named once, by its title row.
+The open head is 60px on the Lead page, 104px on the branch page with its tabs and 88px on the
 Overview; `validate-scenes --only head-height` reads them in both themes and fails a row
 whose text is off its centre or a head off the left edge of the page's content. Inside a page header the blocks (the title with its meta
 line, the tabs, the toolbar) sit `PANE_RHYTHM.head.block` (8px) apart; a title and its meta line
@@ -514,7 +512,7 @@ the Board frame and two centred empty states (centring is `PageColumn`'s job,
 and the test asserts it centres `column` and `measure` and not `full`), `PANE_RHYTHM.measure`,
 `DIFF_CAPPED_COLUMN_CLASS` and `max-w-xl` to `max-w-7xl` (with a narrow list
 for cards that still use `max-w-xl`), and on a lens the session workspace
-mounts without `PaneShell`, or a root that draws a crumb of its own. The
+mounts without `PaneShell`, or a root that draws a back button of its own. The
 session has no trail band, and the panes under it start with their title.
 
 Detail views (an agent, a pull request, an issue from any tracker, a Review

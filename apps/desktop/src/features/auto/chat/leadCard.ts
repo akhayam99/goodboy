@@ -9,20 +9,20 @@ type RememberParams = {
 
 type Params = Record<never, never>;
 
-const rowsOf = ({}: Params): Readonly<Record<string, string>> => {
+const returnRowsOf = ({}: Params): Readonly<Record<string, string>> => {
   const stack = currentStack(useAppStore.getState());
   return stack.entries[stack.index]?.focus.returnRows ?? {};
 };
 
 export const leadCard = {
-  read: ({}: Params): string | null => rowsOf({})[PLACE_ROWS.leadCard] ?? null,
+  read: ({}: Params): string | null => returnRowsOf({})[PLACE_ROWS.leadCard] ?? null,
   remember: ({ agentId }: RememberParams): void => {
-    useAppStore
-      .getState()
-      .amendFocus({ patch: { returnRows: { ...rowsOf({}), [PLACE_ROWS.leadCard]: agentId } } });
+    useAppStore.getState().amendFocus({
+      patch: { returnRows: { ...returnRowsOf({}), [PLACE_ROWS.leadCard]: agentId } },
+    });
   },
   forget: ({}: Params): void => {
-    const { [PLACE_ROWS.leadCard]: _card, ...rest } = rowsOf({});
+    const { [PLACE_ROWS.leadCard]: _card, ...rest } = returnRowsOf({});
     useAppStore.getState().amendFocus({ patch: { returnRows: rest } });
   },
 } as const;

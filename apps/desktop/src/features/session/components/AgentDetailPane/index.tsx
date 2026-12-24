@@ -17,7 +17,7 @@ import { agentHeaderOmitOf } from './agentHeaderOmitOf';
 import { useRewriterComposer } from '../../hooks/useRewriterComposer';
 import { useMoveToAutoOpen } from '../../hooks/useMoveToAutoOpen';
 import { useAutoChat } from '../../../auto/chat/useAutoChat';
-import { useLeadCardReturn } from '../../../auto/chat/hooks/useLeadCardReturn';
+import { useLeadCardReturn } from '../../hooks/useLeadCardReturn';
 import { useAutoMembership } from '../../../auto/useAutoMembership';
 import { useIsHeadFramed } from '../../hooks/useIsHeadFramed';
 import { PageHeadFill } from '../PageHeadFill';

@@ -9,6 +9,4 @@ type Params = {
 };
 
 export const sessionLocationOf = ({ state, sessionId }: Params): Location =>
-  captureLocation({
-    state: state.currentSessionId === sessionId ? state : { ...state, currentSessionId: sessionId },
-  });
+  captureLocation({ state: { ...state, currentSessionId: sessionId } });

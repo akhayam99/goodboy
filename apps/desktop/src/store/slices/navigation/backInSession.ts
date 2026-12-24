@@ -19,7 +19,7 @@ export const backInSession = ({ set, get }: SliceDeps) => {
     if (target === null || target.word === null) {
       return;
     }
-    const { place: from } = sessionLocationOf({ state, sessionId });
+    const { place: from, workspaceId } = sessionLocationOf({ state, sessionId });
     const stack = currentStack(state);
     if (target.isVisited) {
       goHistory({ set, get, delta: target.index - stack.index });
@@ -27,7 +27,7 @@ export const backInSession = ({ set, get }: SliceDeps) => {
       return;
     }
     const next: Location = {
-      workspaceId: state.currentWorkspaceId,
+      workspaceId,
       place: target.place,
       studio: null,
       focus: EMPTY_FOCUS,

@@ -16,7 +16,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, waitFor, within } from '@testing-library/react';
 import { PaneTitleRow } from '@goodboy/ui';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
@@ -31,7 +31,6 @@ import { PageHeadFill } from '../../../../features/session/components/PageHeadFi
 import { ArtifactShellHeader } from '../../../../features/artifacts/components/ArtifactShell/ArtifactShellHeader';
 import { artifactStateOf } from '../../../../features/artifacts/artifactStateOf';
 import { NO_PLAN_STATE_INPUTS } from '../../../../features/plans/planStateInputs';
-import { captureLocation } from '../../../../store/slices/navigation/captureLocation';
 import { branchPlace, sessionPlace } from '../../../../store/slices/navigation/place';
 import type { Place } from '../../../../store/slices/navigation/types';
 import {
@@ -103,7 +102,7 @@ type PageCase = {
   readonly place: Place;
   readonly page: () => React.JSX.Element;
   readonly title: string;
-  readonly crumbs: ReadonlyArray<string>;
+  readonly word: string;
 };
 
 const PAGES: ReadonlyArray<PageCase> = [
@@ -112,21 +111,21 @@ const PAGES: ReadonlyArray<PageCase> = [
     place: ARTIFACT_PLACE,
     page: ArtifactPage,
     title: 'Rollout plan for payments-api',
-    crumbs: ['Artifacts'],
+    word: 'Artifacts',
   },
   {
     name: 'branch',
     place: BRANCH_PLACE,
     page: BranchPageStandIn,
     title: 'Round ledger totals once, at the end',
-    crumbs: [],
+    word: 'Overview',
   },
   {
     name: 'Lead',
     place: LEAD_PLACE,
     page: LeadTitleStandIn,
     title: 'Rebase ledger-core on main',
-    crumbs: [],
+    word: 'Overview',
   },
 ];
 
@@ -165,6 +164,11 @@ const go = ({ to }: GoParams): void => {
   act(() => useAppStore.getState().navigate({ to }));
 };
 
+const goCold = ({ to }: GoParams): void => {
+  go({ to });
+  act(() => useAppStore.setState({ navigation: {} }));
+};
+
 type RenderParams = {
   readonly page: () => React.JSX.Element;
 };
@@ -196,48 +200,36 @@ const pageSlotOf = (): HTMLElement => {
   return slot;
 };
 
-const placeView = () => {
-  const { place } = captureLocation({ state: useAppStore.getState() });
-  return place.at === 'session' ? place.view : null;
-};
-
 const isBefore = (first: Element, second: Element): boolean =>
   (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
 describe('SessionPageHead', () => {
-  describe.each(PAGES)('on the $name page', ({ place, page, title, crumbs }) => {
-    it('draws a trail with the name first, then the page head, and names the page once', async () => {
-      go({ to: place });
+  describe.each(PAGES)('on the $name page', ({ place, page, title, word }) => {
+    it('draws one back button, then the page head, and nothing else left of the title', async () => {
+      goCold({ to: place });
       renderFramed({ page });
       await waitFor(() => expect(pageSlotOf().childElementCount).toBeGreaterThan(0));
 
       const head = headOf();
-      const trail = head.querySelector('[data-session-crumbs]');
-      if (!(trail instanceof HTMLElement)) {
-        throw new Error('no crumbs in the head');
-      }
-      const items = [...trail.querySelectorAll('li')];
-      expect(head.getAttribute('data-head-nav')).toBe('crumbs');
-      expect(items[0]?.querySelector('[data-testid="overview-title"]')).not.toBeNull();
-      expect(items.slice(1).map((item) => item.textContent)).toEqual(crumbs);
-      expect(isBefore(trail, pageSlotOf())).toBe(true);
-      within(pageSlotOf()).getByText(title);
-      expect(within(trail).queryByText(title)).toBeNull();
+      const backs = head.querySelectorAll('[data-slot="back"]');
+      expect(head.getAttribute('data-head-nav')).toBe('page');
+      expect(backs).toHaveLength(1);
+      expect(backs[0]?.textContent).toBe(word);
+      const heading = within(pageSlotOf()).getByText(title);
+      expect([...head.querySelectorAll('button')].filter((one) => isBefore(one, heading))).toEqual([
+        backs[0],
+      ]);
     });
 
-    it('holds New and Close as icons on the trail row', async () => {
+    it('draws no New, no Close and no session name', async () => {
       go({ to: place });
       renderFramed({ page });
       await waitFor(() => expect(pageSlotOf().childElementCount).toBeGreaterThan(0));
 
-      const trailRow = headOf().querySelector('[data-session-trail]');
-      if (!(trailRow instanceof HTMLElement)) {
-        throw new Error('no trail row');
-      }
-      for (const label of ['New in this session', 'Close session']) {
-        const button = within(trailRow).getByRole('button', { name: label });
-        expect(button.textContent).toBe('');
-      }
+      const head = within(headOf());
+      expect(head.queryByRole('button', { name: 'New in this session' })).toBeNull();
+      expect(head.queryByRole('button', { name: 'Close session' })).toBeNull();
+      expect(head.queryByTestId('overview-title')).toBeNull();
     });
 
     it('draws nothing of the page head outside the session head', async () => {
@@ -250,53 +242,6 @@ describe('SessionPageHead', () => {
       );
       expect(outside).toEqual([]);
     });
-
-    it('opens the Overview when the session name is clicked', async () => {
-      go({ to: place });
-      renderFramed({ page });
-      await waitFor(() => expect(pageSlotOf().childElementCount).toBeGreaterThan(0));
-
-      fireEvent.click(within(headOf()).getByTestId('overview-title'));
-
-      expect(placeView()).toMatchObject({ lens: null, target: null, agentId: null });
-    });
-
-    it('starts a rename from F2 and never from a double click on the name', async () => {
-      go({ to: place });
-      renderFramed({ page });
-      await waitFor(() => expect(pageSlotOf().childElementCount).toBeGreaterThan(0));
-      const name = within(headOf()).getByTestId('overview-title');
-
-      fireEvent.doubleClick(name);
-      expect(screen.queryByRole('textbox', { name: 'Session title' })).toBeNull();
-
-      fireEvent.keyDown(name, { key: 'F2' });
-      screen.getByRole('textbox', { name: 'Session title' });
-    });
-
-    it('goes back through the name crumb to the Overview', async () => {
-      go({ to: place });
-      renderFramed({ page });
-      await waitFor(() => expect(pageSlotOf().childElementCount).toBeGreaterThan(0));
-
-      const back = headOf().querySelector('[data-session-crumbs] [data-session-back]');
-      if (!(back instanceof HTMLElement)) {
-        throw new Error('no way back in the trail');
-      }
-      fireEvent.click(back);
-
-      expect(placeView()).toMatchObject({ lens: null, target: null });
-    });
-  });
-
-  it('opens the page of a middle crumb from the artifact page', async () => {
-    go({ to: ARTIFACT_PLACE });
-    renderFramed({ page: ArtifactPage });
-    await waitFor(() => expect(pageSlotOf().childElementCount).toBeGreaterThan(0));
-
-    fireEvent.click(within(headOf()).getByRole('button', { name: 'Artifacts' }));
-
-    expect(placeView()).toMatchObject({ lens: 'plans', target: null });
   });
 
   it('puts the artifact state pill right after the title and keeps it out of the actions', async () => {

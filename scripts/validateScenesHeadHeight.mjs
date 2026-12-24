@@ -1,8 +1,8 @@
 export const HEAD_HEIGHT_SCENES = [
-  { scene: 'run-page-plan', height: 92 },
-  { scene: 'run-page-plan-light', height: 92 },
-  { scene: 'session-head-branch', height: 136 },
-  { scene: 'session-head-branch-light', height: 136 },
+  { scene: 'run-page-plan', height: 60 },
+  { scene: 'run-page-plan-light', height: 60 },
+  { scene: 'session-head-branch', height: 104 },
+  { scene: 'session-head-branch-light', height: 104 },
   { scene: 'session-head-overview', height: 88 },
   { scene: 'session-head-overview-light', height: 88 },
 ];
@@ -19,11 +19,11 @@ export const headHeightProbe = () => {
     const box = node.getBoundingClientRect();
     return box.top + box.height / 2;
   };
-  const rows = [
-    ...band.querySelectorAll('[data-session-trail], [data-slot="pane-title-row"]'),
-  ].filter((row) => row.getBoundingClientRect().height > 0);
+  const rows = [...band.querySelectorAll('[data-slot="pane-title-row"]')].filter(
+    (row) => row.getBoundingClientRect().height > 0,
+  );
   const offsets = rows.flatMap((row) => {
-    const text = row.querySelector('[data-testid="overview-title"], h1, [data-crumb-current]');
+    const text = row.querySelector('[data-testid="overview-title"], h1');
     return text === null ? [] : [Math.abs(centreOf(text) - centreOf(row))];
   });
   const contentLeftOf = (column) =>

@@ -42,7 +42,6 @@ import { sessionPlace } from '../../../store/slices/navigation/place';
 import type { Place } from '../../../store/slices/navigation/types';
 import {
   CHAT_ARTIFACTS,
-  FLOW_AGENTS,
   FLOW_SESSION,
   FLOW_SESSION_ID,
   NOW,
@@ -51,7 +50,6 @@ import {
 import { seedShellChrome } from '../MockScene/scenes/shellChrome';
 import { seedWorkflowRun } from '../MockScene/scenes/flow-audit/seeds';
 import { SessionHead } from '.';
-import { SessionCrumbs } from '../../../features/session/components/SessionCrumbs';
 
 const TABS: ReadonlyArray<readonly [string, LensKind | null]> = [
   ['Overview', null],
@@ -100,6 +98,11 @@ type GoParams = {
 
 const go = ({ to }: GoParams): void => {
   act(() => useAppStore.getState().navigate({ to }));
+};
+
+const goCold = ({ to }: GoParams): void => {
+  go({ to });
+  act(() => useAppStore.setState({ navigation: {} }));
 };
 
 const renderWorkspace = () =>
@@ -154,20 +157,13 @@ const titleRowLabels = (): ReadonlyArray<string> => {
     .slice(1);
 };
 
-const crumbLabels = (): ReadonlyArray<string> =>
-  [...document.querySelectorAll('[data-session-crumbs] li')].map(
-    (crumb) => crumb.textContent ?? '',
-  );
-
-const trailLabels = (): ReadonlyArray<string> => {
-  const trail = headOf().querySelector('[data-session-trail]');
-  return [...(trail?.querySelectorAll('button') ?? [])]
-    .filter((button) => button.closest('[data-session-crumbs]') === null)
-    .map((button) => button.getAttribute('aria-label') ?? button.textContent?.trim() ?? '');
+const backButton = (): HTMLElement => {
+  const [back, ...others] = headOf().querySelectorAll<HTMLElement>('[data-slot="back"]');
+  if (back === undefined || others.length > 0) {
+    throw new Error('the head has no single back button');
+  }
+  return back;
 };
-
-const nameText = (): string =>
-  document.querySelector('[data-testid="overview-title"]')?.textContent ?? '';
 
 describe('the session head', () => {
   it('renders the same title row and tab strip at the same top on every session tab', () => {
@@ -323,78 +319,105 @@ describe('the session head', () => {
     expect(selectGridTool({ state: useAppStore.getState(), kind: 'terminal' })).not.toBeNull();
   });
 
-  it('keeps one menu on a detail page: the trail holds New and Close as icons, and no session menu', async () => {
-    go({ to: ARTIFACT_PLACE });
-    renderWorkspace();
-    await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('crumbs'));
-
-    expect(trailLabels()).toEqual(['New in this session', 'Close session']);
-  });
-
-  it('replaces the tabs with the session name and Artifacts on an artifact, and names the page once', async () => {
+  it('draws the back button first on a page below a tab, with no session name, no New and no Close', async () => {
     expect(FIRST_ARTIFACT_ID).not.toBeNull();
     go({ to: ARTIFACT_PLACE });
     renderWorkspace();
+    await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('page'));
 
-    await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('crumbs'));
-    const labels = crumbLabels();
-    expect(labels.slice(0, 2)).toEqual([nameText(), 'Artifacts']);
-    const titleRow = headOf().querySelector(
-      '[data-session-head-page] [data-slot="pane-title-row"]',
-    );
-    const current = headOf().querySelector('[aria-current="page"]');
-    expect(titleRow === null).toBe(current !== null);
-    expect(labels).toHaveLength(current === null ? 2 : 3);
+    expect(headOf().querySelector('button')).toBe(backButton());
+    expect(within(headOf()).queryByTestId('overview-title')).toBeNull();
+    expect(within(headOf()).queryByRole('button', { name: 'New in this session' })).toBeNull();
+    expect(within(headOf()).queryByRole('button', { name: 'Close session' })).toBeNull();
   });
 
-  it('draws no back button in the title row, and the session name, first in the trail, goes back to the Overview', async () => {
+  it('draws no back button on a tab', () => {
     go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'plans' }) });
-    const tab = renderWorkspace();
-    expect(document.querySelector('[data-session-back]')).toBeNull();
-    tab.unmount();
-
-    go({ to: ARTIFACT_PLACE });
     renderWorkspace();
-    await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('crumbs'));
 
-    const row = headOf().querySelector('[data-slot="pane-title-row"]');
-    expect(row?.querySelector('[data-session-back]') ?? null).toBeNull();
-    const backs = document.querySelectorAll<HTMLButtonElement>('[data-session-back]');
-    expect(backs).toHaveLength(1);
-    const back = backs[0] ?? null;
-    expect(back?.getAttribute('data-testid')).toBe('overview-title');
-    expect(back?.closest('[data-session-crumbs] li:first-child')).not.toBeNull();
-    expect(back?.querySelector('svg')).toBeNull();
-
-    act(() => back?.click());
-
-    const { place } = captureLocation({ state: useAppStore.getState() });
-    expect(place).toEqual(sessionPlace({ sessionId: FLOW_SESSION_ID }));
+    expect(headOf().getAttribute('data-head-nav')).toBe('tabs');
+    expect(document.querySelector('[data-slot="back"]')).toBeNull();
   });
 
-  it.each([
-    ['Artifacts', '[data-crumb="1"]', 'plans'],
-    ['the session overview', '[data-session-back]', null],
-  ] as const)('opens the place of %s when its crumb is pressed', async (_name, selector, lens) => {
-    go({ to: ARTIFACT_PLACE });
+  it('names the parent when no page of the session came before, and lands on it', async () => {
+    goCold({ to: ARTIFACT_PLACE });
     renderWorkspace();
-    await waitFor(() => expect(crumbLabels().length).toBeGreaterThan(1));
+    await waitFor(() => expect(backButton().textContent).toBe('Artifacts'));
 
-    const crumb = document.querySelector(selector);
-    expect(crumb).not.toBeNull();
-    if (crumb !== null) {
-      fireEvent.click(crumb);
-    }
+    fireEvent.click(backButton());
 
     const { place } = captureLocation({ state: useAppStore.getState() });
-    expect(place.at === 'session' ? place.view : null).toMatchObject({ lens, target: null });
+    expect(place.at === 'session' ? place.view : null).toMatchObject({
+      lens: 'plans',
+      target: null,
+    });
     await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('tabs'));
   });
 
-  it('goes one crumb up on Esc', async () => {
+  it('names the page that was on screen before, and lands on it', async () => {
+    go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'context' }) });
     go({ to: ARTIFACT_PLACE });
     renderWorkspace();
-    await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('crumbs'));
+    await waitFor(() => expect(backButton().textContent).toBe('Context'));
+
+    fireEvent.click(backButton());
+
+    expect(captureLocation({ state: useAppStore.getState() }).place).toEqual(
+      sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'context' }),
+    );
+  });
+
+  it('names no page while the agents of the session are not read', () => {
+    useAppStore.setState({ sessionPhaseRuns: {} });
+    goCold({
+      to: sessionPlace({
+        sessionId: FLOW_SESSION_ID,
+        agentId: brandId<AgentId>({ value: 'mock-agent-not-loaded' }),
+      }),
+    });
+    renderWorkspace();
+
+    expect(backButton().getAttribute('aria-label')).toBe('Back');
+    expect(backButton().hasAttribute('disabled')).toBe(true);
+  });
+
+  it('keeps the page head and its Close in a split pane that has lost the focus', async () => {
+    const other = SESSIONS.find((candidate) => candidate.id !== FLOW_SESSION.id);
+    if (other === undefined) {
+      throw new Error('no second session fixture');
+    }
+    goCold({ to: ARTIFACT_PLACE });
+    act(() =>
+      useAppStore.setState({
+        shellStage: {
+          [FLOW_SESSION.workspaceId]: {
+            kind: 'split',
+            axis: 'row',
+            weights: [1, 1],
+            children: [
+              { kind: 'leaf', id: FLOW_SESSION_ID },
+              { kind: 'leaf', id: other.id },
+            ],
+          },
+        },
+      }),
+    );
+    renderWorkspace();
+    await waitFor(() => expect(backButton().textContent).toBe('Artifacts'));
+    const buttons = headOf().querySelectorAll('button');
+    expect(buttons[buttons.length - 1]?.getAttribute('aria-label')).toBe('Close session');
+
+    act(() => useAppStore.setState({ currentSessionId: other.id }));
+
+    expect(headOf().getAttribute('data-head-nav')).toBe('page');
+    expect(backButton().textContent).toBe('Artifacts');
+    within(headOf()).getByRole('button', { name: 'Close session' });
+  });
+
+  it('goes where the back button says on Esc', async () => {
+    goCold({ to: ARTIFACT_PLACE });
+    renderWorkspace();
+    await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('page'));
 
     act(() => escapeLadder({}));
 
@@ -427,80 +450,4 @@ describe('the session head', () => {
 
     expect(captureLocation({ state: useAppStore.getState() }).place.at).toBe('session');
   });
-
-  it('folds the middle crumbs of a five deep agent chain and opens a folded place', async () => {
-    const template = FLOW_AGENTS[0];
-    if (template === undefined) {
-      throw new Error('no agent fixture');
-    }
-    const ids = [1, 2, 3, 4, 5].map((depth) =>
-      brandId<AgentId>({ value: `mock-chain-agent-${depth}` }),
-    );
-    const chain = ids.map((id, index) => ({
-      ...template,
-      id,
-      name: `Chain agent ${index + 1}`,
-      workflowRunId: undefined,
-      stepId: undefined,
-      parentAgentId: ids[index - 1],
-    }));
-    useAppStore.setState({ sessionPhaseRuns: { [FLOW_SESSION_ID]: chain } });
-    go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, agentId: ids[4] ?? null }) });
-    render(
-      <SessionCrumbs
-        session={FLOW_SESSION}
-        name={<span>Harborline checkout retry</span>}
-        isPageNamed
-      />,
-    );
-
-    expect(crumbLabels()).toEqual(['Harborline checkout retry', '', 'Chain agent 4']);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Show hidden crumbs' }));
-    const menu = screen.getByRole('menu', { name: 'Hidden crumbs' });
-    const rows = within(menu).getAllByRole('menuitem');
-    expect(rows.map((row) => row.textContent)).toEqual([
-      'Chain agent 1',
-      'Chain agent 2',
-      'Chain agent 3',
-    ]);
-
-    fireEvent.click(rows[1] ?? menu);
-
-    const { place } = captureLocation({ state: useAppStore.getState() });
-    expect(place.at === 'session' ? place.view.agentId : null).toBe(ids[1]);
-  });
-
-  it.each([
-    [true, ['Harborline checkout retry']],
-    [false, ['Harborline checkout retry', '']],
-  ] as const)(
-    'names a page once for a deep linked agent whose name is not loaded yet (title row: %s)',
-    (isPageNamed, labels) => {
-      useAppStore.setState({ sessionPhaseRuns: { [FLOW_SESSION_ID]: [] } });
-      go({
-        to: sessionPlace({
-          sessionId: FLOW_SESSION_ID,
-          agentId: brandId<AgentId>({ value: 'mock-agent-not-loaded' }),
-        }),
-      });
-      render(
-        <SessionCrumbs
-          session={FLOW_SESSION}
-          name={<span>Harborline checkout retry</span>}
-          isPageNamed={isPageNamed}
-        />,
-      );
-
-      expect(crumbLabels()).toEqual(labels);
-      const current = document.querySelector('[data-crumb-current]');
-      if (isPageNamed) {
-        expect(current).toBeNull();
-        return;
-      }
-      expect(current?.querySelector('[data-crumb-loading]')?.getAttribute('aria-label')).toBe(
-        'Loading',
-      );
-    },
-  );
 });

@@ -1088,10 +1088,10 @@ describe('headHeightFailures', () => {
     assert.deepEqual(
       HEAD_HEIGHT_SCENES.map(({ scene, height }) => `${scene} ${height}`),
       [
-        'run-page-plan 92',
-        'run-page-plan-light 92',
-        'session-head-branch 136',
-        'session-head-branch-light 136',
+        'run-page-plan 60',
+        'run-page-plan-light 60',
+        'session-head-branch 104',
+        'session-head-branch-light 104',
         'session-head-overview 88',
         'session-head-overview-light 88',
       ],

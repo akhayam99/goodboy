@@ -22,8 +22,6 @@ const NON_SCROLL_TARGET_SELECTOR = 'button, a, input, textarea, select';
 
 export const USER_SCROLL_EVENTS = ['wheel', 'touchmove', 'keydown'] as const;
 
-export const RELEASE_FOLLOW_EVENT = 'goodboy:release-follow';
-
 type PointerDownParams = {
   readonly target: EventTarget | null;
 };

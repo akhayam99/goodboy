@@ -271,7 +271,7 @@ frosted row is what the reader sees there. `sticky-surface-subtle` is the light
 frost (the role at 90% over `blur(3px) saturate(1.2)`) for a header on `subtle`
 (a drawer's pinned title row included) and for a diff file header, which parks right under the pinned zone, so a long
 diff never stacks two strong frosts on every scroll frame. Under a session head
-the whole head (title row, crumbs or tabs, the page's pinned rows) is one
+the whole head (title row, tabs, the page's pinned rows) is one
 surface: `sticky-surface-head`, the opaque `background` with no blur, painted
 once by the page's `RevealRegion` overlay from the top of the head to the bottom
 of its pinned rows. The head holds controls (the run settings row, Stop, the
@@ -1284,8 +1284,7 @@ holds the mechanics.
 | Token                                   | Value                              | What it spaces                                                   |
 | --------------------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
 | `PANE_RHYTHM.firstRow`                  | `h-10 pt-2`                        | the frame's first row: sidebar, rails and the head's title row   |
-| `PANE_RHYTHM.head.trail`                | `h-6` (24)                         | a detail head's trail: name, crumbs, New and Close icons         |
-| `PANE_RHYTHM.head.rows`                 | `gap-tight` (8)                    | the trail, the title row, then the tabs                          |
+| `PANE_RHYTHM.head.rows`                 | `gap-tight` (8)                    | the title row, then the tabs                                     |
 | `PANE_RHYTHM.head.inset`                | `py-tight` (8)                     | a session head: the same above and below, open and folded        |
 | `PANE_RHYTHM.below.title`               | `pb-section` (32)                  | a reading page head, before the body                             |
 | `PANE_RHYTHM.below.section`             | `pb-default` (16)                  | a tool page head (`rhythm="section"`), before the body           |
@@ -1296,6 +1295,12 @@ holds the mechanics.
 | `--column-max`                          | 960px                              | the page column (`PageColumn`)                                   |
 | full                                    | the pane                           | the Board, the Terminal, the Browser (`PageColumn width="full"`) |
 | `sticky-surface-head`                   | 86% over `blur(8px) saturate(1.2)` | the whole sticky head as one surface, painted once by the page   |
+
+A page below a session tab starts with `BackButton`: an arrow and one word, `sm`,
+quiet and flush, so the arrow sits on the left edge of the column. It takes the
+word and the action, and a `null` word draws a skeleton with the button off.
+`SessionPageHead` draws it `gap-default` (16) before the title, both on an `h-8`
+line.
 
 A page gets its width from `PAGE_MEASURE` in `frameGeometry.ts`, and
 `columnContract.test.ts` fails on a width or a centring a page picks itself. A

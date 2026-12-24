@@ -39,7 +39,9 @@ const walkBack = ({ state, live }: LiveParams): Walk => {
   const stack = currentStack(state);
   const beside = selectStageSessionIds({ state });
   const liveKey = pageKeyOf({ place: live });
-  const start = state.currentSessionId === sessionId ? stack.index - 1 : stack.index;
+  const top = stack.entries[stack.index]?.place;
+  const isOnTop = top?.at === 'session' && top.sessionId === sessionId;
+  const start = isOnTop ? stack.index - 1 : stack.index;
   for (let index = start; index >= 0; index -= 1) {
     const entry = stack.entries[index];
     if (entry === undefined || entry.place.at !== 'session' || entry.studio !== null) {
