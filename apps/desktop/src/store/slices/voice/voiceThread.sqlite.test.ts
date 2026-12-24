@@ -441,7 +441,7 @@ describe('a failed save', () => {
   it('keeps the old thread and shows the error', async () => {
     await say({ text: 'mark the webhooks one' });
     const before = thread();
-    injectDbFault({ match: /INSERT INTO voice_threads/ });
+    injectDbFault({ match: /UPDATE voice_threads/ });
 
     await say({ text: 'mark the rounding one' });
 

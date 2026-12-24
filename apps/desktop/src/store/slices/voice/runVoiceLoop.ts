@@ -171,6 +171,7 @@ export const runVoiceLoop =
       addLoopItems({ set, loopId: heardId, items });
     };
 
+    const topicId = workspaceId === null ? null : get().openVoiceTopic({ workspaceId });
     const meta = {
       threadId: liveThreadIdOf({ thread: get().voiceThread, workspaceId }),
       workspaceId,
@@ -224,12 +225,12 @@ export const runVoiceLoop =
       const loop = get().voiceLoop;
       const items = loop !== null && loop.id === heardId ? loop.items : [];
       await save({ status: status === 'failed' ? 'failed' : 'done', outcome });
-      if (workspaceId === null) {
+      if (workspaceId === null || topicId === null) {
         return;
       }
       await get().recordVoiceTurn({
         workspaceId,
-        threadId: meta.threadId,
+        threadId: topicId,
         turn: {
           id: planId ?? heardId,
           said: shown,
@@ -390,7 +391,7 @@ export const runVoiceLoop =
           said,
           focus,
           workspaceId: phraseWorkspaceId,
-          threadId: meta.threadId,
+          threadId: topicId,
           handles,
           onSettled: ({ planId: settledPlanId }) => settled({ settledPlanId }),
         };

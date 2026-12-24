@@ -183,6 +183,7 @@ describe('the Goodboy pane and the memory of the conversation', () => {
 
     await store.getState().recordVoiceTurn({
       workspaceId: A.workspaceId,
+      threadId: store.getState().openVoiceTopic({ workspaceId: A.workspaceId }),
       turn: {
         id: 'turn-before',
         said: 'what needs me',

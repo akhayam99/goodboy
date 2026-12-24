@@ -114,10 +114,24 @@ type WorkspaceParams = {
   readonly workspaceId: string;
 };
 
-type RecordParams = {
+type StoredParams = {
+  readonly stored: VoiceThreadRecord | null;
+};
+
+type SaveParams = {
   readonly db: Database;
+  readonly id: string;
+  readonly change: (params: StoredParams) => VoiceThreadRecord | null;
+};
+
+type WriteParams = {
+  readonly db: Database;
+  readonly row: VoiceThreadRow | null;
   readonly record: VoiceThreadRecord;
 };
+
+const SAVE_TRIES = 4;
+const CHANGED_ELSEWHERE = 'The conversation changed in another window while it was saved.';
 
 export const listVoiceThreads = async ({
   db,
@@ -130,29 +144,51 @@ export const listVoiceThreads = async ({
   return rows.map((row) => threadRecordOf({ row }));
 };
 
-export const saveVoiceThread = async ({ db, record }: RecordParams): Promise<void> => {
-  await db.execute(
-    `INSERT INTO voice_threads (id, workspace_id, created_at, updated_at, summary, focus, turns)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT(id) DO UPDATE SET
-       updated_at = excluded.updated_at,
-       summary = excluded.summary,
-       focus = excluded.focus,
-       turns = excluded.turns`,
-    [
-      record.id,
-      record.workspaceId,
-      Date.parse(record.startedAt),
-      Date.parse(record.lastAt),
-      record.summary,
-      JSON.stringify(record.focus),
-      JSON.stringify(record.turns),
-    ],
+const writeThread = async ({ db, row, record }: WriteParams): Promise<boolean> => {
+  const next = [
+    Date.parse(record.lastAt),
+    record.summary,
+    JSON.stringify(record.focus),
+    JSON.stringify(record.turns),
+  ];
+  if (row === null) {
+    const made = await db.execute(
+      `INSERT INTO voice_threads (id, workspace_id, created_at, updated_at, summary, focus, turns)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO NOTHING`,
+      [record.id, record.workspaceId, Date.parse(record.startedAt), ...next],
+    );
+    return made.rowsAffected > 0;
+  }
+  const swapped = await db.execute(
+    `UPDATE voice_threads SET updated_at = ?, summary = ?, focus = ?, turns = ?
+     WHERE id = ? AND updated_at = ? AND summary = ? AND focus = ? AND turns = ?`,
+    [...next, row.id, row.updated_at, row.summary, row.focus, row.turns],
   );
-  await db.execute(
-    `DELETE FROM voice_threads WHERE workspace_id = ? AND id NOT IN (
-       SELECT id FROM voice_threads WHERE workspace_id = ? ORDER BY updated_at DESC, id DESC LIMIT ?
-     )`,
-    [record.workspaceId, record.workspaceId, KEPT_PER_WORKSPACE],
-  );
+  return swapped.rowsAffected > 0;
+};
+
+export const saveVoiceThread = async ({
+  db,
+  id,
+  change,
+}: SaveParams): Promise<VoiceThreadRecord | null> => {
+  for (let attempt = 0; attempt < SAVE_TRIES; attempt += 1) {
+    const rows = await db.select<VoiceThreadRow>('SELECT * FROM voice_threads WHERE id = ?', [id]);
+    const row = rows[0] ?? null;
+    const record = change({ stored: row === null ? null : threadRecordOf({ row }) });
+    if (record === null) {
+      return null;
+    }
+    if (await writeThread({ db, row, record })) {
+      await db.execute(
+        `DELETE FROM voice_threads WHERE workspace_id = ? AND id NOT IN (
+           SELECT id FROM voice_threads WHERE workspace_id = ? ORDER BY updated_at DESC, id DESC LIMIT ?
+         )`,
+        [record.workspaceId, record.workspaceId, KEPT_PER_WORKSPACE],
+      );
+      return record;
+    }
+  }
+  throw new Error(CHANGED_ELSEWHERE);
 };

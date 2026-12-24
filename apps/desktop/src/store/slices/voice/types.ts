@@ -58,7 +58,7 @@ export type LoadVoiceThreadParams = VoiceThreadTargetParams & {
 };
 
 export type RecordVoiceTurnParams = VoiceThreadTargetParams & {
-  readonly threadId?: string | null;
+  readonly threadId: string;
   readonly turn: VoiceTurnInput;
 };
 

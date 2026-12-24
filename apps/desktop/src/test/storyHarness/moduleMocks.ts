@@ -40,7 +40,7 @@ export const tauriEventModuleMock = () => ({ listen: vi.fn(async () => () => und
 
 export const dbLibModuleMock = () => ({
   tauriDatabase: {
-    execute: vi.fn(),
+    execute: vi.fn(async () => ({ rowsAffected: 1 })),
     select: vi.fn(async () => []),
     transaction: vi.fn(async () => ({ status: 'committed', results: [] })),
   },

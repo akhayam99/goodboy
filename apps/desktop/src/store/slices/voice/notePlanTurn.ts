@@ -13,7 +13,8 @@ export const notePlanTurn = async ({ get, planId, run }: Params): Promise<void> 
   const workspaceId = run.workspaceId;
   const state = get();
   const plan = state.voicePlan;
-  if (workspaceId === null || plan === null || plan.id !== planId) {
+  const threadId = run.threadId ?? null;
+  if (workspaceId === null || threadId === null || plan === null || plan.id !== planId) {
     return;
   }
   if (plan.status !== 'done' && plan.status !== 'failed') {
@@ -26,7 +27,7 @@ export const notePlanTurn = async ({ get, planId, run }: Params): Promise<void> 
   const memory = turnMemoryOf({ items: [], plan });
   await state.recordVoiceTurn({
     workspaceId,
-    threadId: run.threadId ?? null,
+    threadId,
     turn: {
       id: planId,
       said: plan.utterance,

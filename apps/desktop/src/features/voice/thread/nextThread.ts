@@ -9,6 +9,7 @@ import type { VoiceTurnInput } from './voiceTurnInput';
 
 type Params = {
   readonly thread: VoiceThreadRecord | null;
+  readonly threadId?: string;
   readonly workspaceId: string;
   readonly turn: VoiceTurnInput;
   readonly now: number;
@@ -17,6 +18,7 @@ type Params = {
 
 export const nextThread = ({
   thread,
+  threadId,
   workspaceId,
   turn,
   now,
@@ -25,7 +27,10 @@ export const nextThread = ({
   const base =
     thread !== null && isThreadLive({ thread, workspaceId })
       ? thread
-      : freshThread({ workspaceId, now });
+      : {
+          ...freshThread({ workspaceId, now }),
+          ...(threadId === undefined ? {} : { id: threadId }),
+        };
   const at = new Date(now).toISOString();
   const { refs, rows, isTainted = false, answer, steps, reads, ...said } = turn;
   const listed = rowsShownOf({ refs, rows });

@@ -116,14 +116,23 @@ one row. A turn that read untrusted text keeps `isTainted` once set, and the
 summary fold gets only the lines the app wrote for it (`turnLineOf` with
 `isForSummary`): what was said, the reads, the steps and the outcome, never the
 answer or a question the model wrote. The conversation is one `voice_threads`
-row per topic. A phrase keeps the topic it was said in (`liveThreadIdOf`, on
-the loop and on `PlanRun.threadId`), and `recordVoiceTurn` writes the turn
-there: it reads the rows inside the serial queue, adds the turn by id to the
-row it read, and puts the result in `voiceThread` only when that topic is the
-one in front. A late answer after a workspace change or after New topic is
-saved in its own topic, keeps that topic's `lastAt`, and closes no other one.
-The fold and a picked option cut the row they read too, so a second window
-never writes over the turns of the first. A row copied from
+row per topic. A phrase keeps the topic it was said in: `openVoiceTopic` gives
+its id before the phrase starts, on the loop and on `PlanRun.threadId`, and
+`notePlanTurn`, `noteAskedTurn` and the loop pass it to `recordVoiceTurn`,
+which takes no null: a turn never goes to "the newest topic". The first
+phrase of a workspace has no topic yet, so `openVoiceTopic` holds a new one in
+memory and nothing is written until a turn lands in it. A phrase that did
+nothing leaves no row, so no empty topic shows in the chat or counts among
+the twenty kept. Every write goes through `saveVoiceThread`, a compare and
+swap: it reads the row, applies the change, and writes only where the stored
+row is still the one it read. If another window wrote first it reads again
+and applies the same change, four times at most, then fails with the error
+of a failed save. Recording a turn, a picked option, the fold and the close
+of a topic all pass through it (`write` in `threadActions`). A fold is
+dropped when the summary or the turns it read are no longer there. The result
+goes in `voiceThread` only when that topic is the one in front. A late answer
+after a workspace change or after New topic is saved in its own topic, keeps
+that topic's `lastAt`, and closes no other one. A row copied from
 the old `voice_history` has no workspace or thread. Each step keeps its ids
 and its inverse call. `undoHistoryEntry` undoes the steps of an entry in
 reverse, through the undo stack in the same run and through the saved inverse
