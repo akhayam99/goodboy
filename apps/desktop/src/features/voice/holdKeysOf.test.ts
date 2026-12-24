@@ -23,7 +23,7 @@ describe('holdKeysOf', () => {
   it('names the whole chord off a Mac', () => {
     platform.current = 'linux';
 
-    expect(holdKeysOf()).toBe('Ctrl Shift Alt Space');
+    expect(holdKeysOf()).toBe('Ctrl+Shift+Alt+Space');
   });
 
   it('puts the hold key in the meeting note, never the old option chord', () => {
