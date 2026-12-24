@@ -33,7 +33,7 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-it('names the model of the turn that runs now, not the one the row was created with', () => {
+it('names the model and the provider of the turn that runs now, not the one the row was created with', () => {
   const agent = agentFixture({
     status: 'running',
     runId: CODEX_RUN,
@@ -50,7 +50,16 @@ it('names the model of the turn that runs now, not the one the row was created w
     },
   });
 
-  render(<AgentPageHead agent={agent} title={agent.name} badge={null} actions={null} />);
+  render(
+    <AgentPageHead
+      agent={agent}
+      title={agent.name}
+      state={<span>Running</span>}
+      actions={null}
+      place={null}
+      isLead={false}
+    />,
+  );
 
-  expect(document.querySelector('[data-head-model]')?.textContent).toBe('GPT-5.6 Terra');
+  expect(document.querySelector('[data-head-model]')?.textContent).toBe('GPT-5.6 Terra on Codex');
 });

@@ -1,6 +1,15 @@
 export const HEAD_HEIGHT_SCENES = [
   { scene: 'run-page-plan', height: 60 },
   { scene: 'run-page-plan-light', height: 60 },
+  { scene: 'run-head-lead-1200', height: 60, hasFacts: true },
+  { scene: 'run-head-lead-800', height: 60, hasFacts: true },
+  { scene: 'run-head-lead-420', height: 60, hasFacts: true },
+  { scene: 'run-head-agent-1200', height: 60, hasFacts: true },
+  { scene: 'run-head-agent-800', height: 60, hasFacts: true },
+  { scene: 'run-head-agent-420', height: 60, hasFacts: true },
+  { scene: 'run-head-long-1200', height: 60, hasFacts: true },
+  { scene: 'run-head-long-800', height: 60, hasFacts: true },
+  { scene: 'run-head-long-420', height: 60, hasFacts: true },
   { scene: 'session-head-branch', height: 104 },
   { scene: 'session-head-branch-light', height: 104 },
   { scene: 'session-head-overview', height: 88 },
@@ -37,7 +46,12 @@ export const headHeightProbe = () => {
         column.closest('[inert]') === null &&
         column.getBoundingClientRect().height > 0,
     ) ?? null;
+  const isShown = (selector) => {
+    const box = band.querySelector(selector)?.getBoundingClientRect();
+    return box !== undefined && box.width > 0 && box.height > 0;
+  };
   return {
+    lostFacts: ['[data-head-state]', '[data-head-model]'].filter((fact) => !isShown(fact)),
     height: band.getBoundingClientRect().height,
     offCentre: offsets.length === 0 ? 0 : Math.max(...offsets),
     edgeDrift:
@@ -52,6 +66,7 @@ const round = (value) => Math.round(value * 10) / 10;
 export const headHeightFailures = ({
   scene,
   height,
+  hasFacts = false,
   measured,
   tolerance = HEAD_HEIGHT_TOLERANCE_PX,
 }) => {
@@ -64,6 +79,13 @@ export const headHeightFailures = ({
       scene,
       check: `the session head and its band are ${height} pixels tall`,
       height: round(measured.height),
+    });
+  }
+  if (hasFacts && measured.lostFacts.length > 0) {
+    failures.push({
+      scene,
+      check: 'the head says the state and the model at every width',
+      lost: measured.lostFacts,
     });
   }
   if (measured.edgeDrift === null || measured.edgeDrift > tolerance) {
@@ -84,7 +106,7 @@ export const headHeightFailures = ({
 };
 
 export const runHeadHeight = async ({ send, only, measure, open, run }) => {
-  for (const { scene, height } of only === undefined || only === 'head-height'
+  for (const { scene, height, hasFacts } of only === undefined || only === 'head-height'
     ? HEAD_HEIGHT_SCENES
     : []) {
     await measure({
@@ -98,7 +120,7 @@ export const runHeadHeight = async ({ send, only, measure, open, run }) => {
           readySelector: HEAD_HEIGHT_READY,
         });
         const measured = await run(send, headHeightProbe, null);
-        const failures = headHeightFailures({ scene, height, measured });
+        const failures = headHeightFailures({ scene, height, hasFacts, measured });
         console.log(`${scene}: head ${measured === null ? 'missing' : round(measured.height)}px`);
         return { failures, wraps: 0 };
       },

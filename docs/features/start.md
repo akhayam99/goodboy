@@ -247,7 +247,7 @@ The other views of a session open from its head and from the keyboard:
 
 #### Agents
 
-**Agents** lists every agent of the session as a tree, the same set as the run switcher. Each run sits with its agents under it, a Lead first, and an agent you started yourself shows as one row with its state word.
+**Agents** lists every agent of the session as a tree, the same set as the Runs tab. Each run sits with its agents under it, a Lead first, and an agent you started yourself shows as one row with its state word.
 
 - The tree follows the run you have open, or shows only what is live when nothing is open. **All runs** opens the list of runs.
 - Click an agent, or press Enter on it, to read it in the page beside the tree. The tree stays open with that agent selected.
@@ -265,7 +265,7 @@ All the work of a session lives in one rail entry, **Runs**: the runs a Lead lea
 - **By branch** puts what needs you first, then what is running, then open branches with the newest work on top. **No branch** follows the same rules.
 - A run sits under the branch it started on, and a Lead and the agents it starts sit under the Lead's branch. A run from before branches were recorded sits under **No branch**.
 - A branch whose pull request is merged or closed, or whose worktree is gone, folds under one **Finished** row at the bottom once its runs are done. The row is closed until you press **Show**.
-- Archived runs never show in the run switcher. The timeline keeps them, and the run's page restores them.
+- Archived runs never show in the Runs tab. The timeline keeps them, and the run's page restores them.
 - A session with no run shows the Start a run field alone.
 
 ### Start blank
@@ -331,7 +331,7 @@ This part is for contributors and agents who change the feature.
 - Setup form: the setup first task is `FirstSessionStep` over `StartRun` with `isPlanHidden`, so it draws the box and no workflow offer.
 - A start no longer writes `newSession.lastStart.<workspaceId>`, and the page never reads it. An older value stays in the database, unread.
 - Levels: the presets are `LEAD_PERMISSION_PRESETS` in `packages/core/src/auto/permissions.ts`. No row is stored per level: the pull request row comes from the Settings threshold (`reach.pullRequest`), and m257 moved the old stored rows into it. Migration m254 moves the old stops, tool modes and rows to levels and writes the note in `auto.levelNotice` (`LevelUpgradeNotice`). Tests: `levelUpgrade.sqlite.test.ts`, `LevelSetting/index.test.tsx`, `WorkflowRulesPanel/rulesBands.test.tsx`; scene `target-look-level`. The old `work.enabled` setting is never read (`admissionRows.sqlite.test.ts`).
-- Runs order: the switcher (`LeadRunMenu`) drops archived runs and lists the rest newest first. A removed worktree keeps its branch in `SessionRun.goneBranches`. `runsOpenLead.test.ts` and `leadHead.sqlite.test.tsx` cover it.
+- Runs order: `runGroupsOf` groups the rows and archived runs stay out. A removed worktree keeps its branch in `SessionRun.goneBranches`. `runsOpenLead.test.ts` covers it.
 
 `StartFailure` owns the recovery line shared by `StartForm`.
 

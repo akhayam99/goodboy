@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { GhostActionButton, HeaderActions } from '@goodboy/ui';
+import { GhostActionButton, HeaderActions, type MenuEntry } from '@goodboy/ui';
 import type { Agent, SessionId } from '@goodboy/types';
 import { ObjectOverflowMenu } from '../../actions/components/ObjectOverflowMenu';
 import { ArmedActionPopover } from '../../../shared/components/HeaderConfirm/ArmedActionPopover';
@@ -16,6 +16,7 @@ type Props = {
   readonly hasStateButton?: boolean;
   readonly omit?: ReadonlyArray<string>;
   readonly menuLead?: ReactNode;
+  readonly links?: ReadonlyArray<MenuEntry> | undefined;
   readonly onDeleted?: () => void;
 };
 
@@ -25,6 +26,7 @@ export const AgentHeaderActions = ({
   hasStateButton = true,
   omit,
   menuLead,
+  links,
   onDeleted,
 }: Props) => {
   const [armed, setArmed] = useState<ArmedAction | null>(null);
@@ -69,6 +71,7 @@ export const AgentHeaderActions = ({
               omit={omit}
               hideWhenEmpty={menuLead === undefined}
               lead={menuLead}
+              leading={links}
               onArm={({ action, run: runAction }) =>
                 setArmed({
                   action,

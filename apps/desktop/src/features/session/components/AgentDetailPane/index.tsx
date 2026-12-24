@@ -2,12 +2,11 @@ import { useMemo, type ReactNode } from 'react';
 import { PaneShell } from '@goodboy/ui';
 import type { Agent, Session } from '@goodboy/types';
 import { ChatView } from '../../../chat/components/ChatView';
-import { useAppStore, useTranscript } from '../../../../store';
+import { EMPTY_ARRAY, useAppStore, useTranscript } from '../../../../store';
 import { classifyAgent } from '../../agent-kind';
 import { agentBriefOf } from './agentBriefOf';
 import type { OpenTranscriptAt } from '../../../chat/openTranscriptAt';
 import { AgentHeaderActions } from '../AgentHeaderActions';
-import { AgentHeader } from './AgentHeader';
 import { useAgentInsertions } from './useAgentInsertions';
 import { AgentPaneTitle } from './AgentPaneTitle';
 import { AgentStoppedNotice } from './AgentStoppedNotice';
@@ -24,10 +23,11 @@ import { PageHeadFill } from '../PageHeadFill';
 import { LeadHeadTail } from '../LeadHead/LeadHeadTail';
 import { RunGraph } from '../LeadPage/RunGraph';
 import { useRunView } from '../../hooks/useRunView';
-import { AgentAddressLine } from './AgentAddressLine';
 import { AgentPageHead } from './AgentPageHead';
-import { AgentStateBadge } from './AgentStateBadge';
-import { LeadStateBadge } from './LeadStateBadge';
+import { AgentHeadState } from './AgentHeadState';
+import { headPlaceOf } from './headPlaceOf';
+import { leadLinksOf } from './leadLinksOf';
+import { LeadHeadState } from '../LeadPage/LeadHeadState';
 import { DockStopButton } from '../../../../shared/components/DockStopButton';
 import { LeadVoiceContext } from '../../../chat/leadVoiceContext';
 import { TranscriptViewingContext } from '../../../chat/transcriptViewingContext';
@@ -39,19 +39,11 @@ type Props = {
   readonly isChatActive: boolean;
   readonly onBack: () => void;
   readonly context?: ReactNode;
-  readonly headOrigin?: ReactNode;
 };
 
 const REWRITER_PLACEHOLDER = 'Tell History rewriter what to do next';
 
-export const AgentDetailPane = ({
-  session,
-  agent,
-  isChatActive,
-  onBack,
-  context,
-  headOrigin,
-}: Props) => {
+export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context }: Props) => {
   const kindOverride = useAppStore((state) => state.agentKindOverride[agent.id] ?? null);
   const kind = classifyAgent({ agent, override: kindOverride });
   const rewriter = useRewriterComposer({
@@ -69,6 +61,7 @@ export const AgentDetailPane = ({
   const { isMoveOpen, setIsMoveOpen } = useMoveToAutoOpen({ agentId: agent.id });
   const openDrawer = useAppStore((state) => state.openDrawer);
   const isInHead = useIsHeadFramed();
+  const tasks = useAppStore((state) => state.sessionExternalTasks[session.id] ?? EMPTY_ARRAY);
   const events = useTranscript(agent.id);
   const viewing = useMemo<ActionViewing>(() => ({ kind: 'agent', id: agent.id }), [agent.id]);
   const briefLine = useMemo(() => agentBriefOf({ events }), [events]);
@@ -106,6 +99,19 @@ export const AgentDetailPane = ({
       onDeleted={onBack}
     />
   ) : null;
+  const { tree, runGraph } = autoChat;
+  const leadLinks = useMemo(
+    () =>
+      tree?.kind !== 'child' || runGraph === null
+        ? undefined
+        : leadLinksOf({
+            sessionId: session.id,
+            leadAgentId: tree.view.tree.rootAgentId,
+            agentId: agent.id,
+            graph: runGraph.graph,
+          }),
+    [agent.id, runGraph, session.id, tree],
+  );
   const actions = isLeadPage ? (
     leadTail
   ) : (
@@ -117,6 +123,7 @@ export const AgentDetailPane = ({
         sessionId={session.id}
         hasStateButton={false}
         omit={agentHeaderOmitOf()}
+        links={leadLinks}
         onDeleted={onBack}
       />
     </>
@@ -126,15 +133,6 @@ export const AgentDetailPane = ({
       {context}
       {isDocked ? null : stoppedNotice}
     </>
-  );
-  const title = (
-    <AgentPaneTitle
-      session={session}
-      agent={agent}
-      brief={brief}
-      isInline={isInHead}
-      isWrapping={isLeadPage}
-    />
   );
   const chat = (
     <TranscriptViewingContext.Provider value={viewing}>
@@ -178,42 +176,27 @@ export const AgentDetailPane = ({
     </TranscriptViewingContext.Provider>
   );
 
-  const badge = isLeadPage ? (
-    <LeadStateBadge session={session} agent={agent} />
-  ) : isInHead ? (
-    <AgentStateBadge session={session} agent={agent} />
-  ) : null;
+  const head = (
+    <AgentPageHead
+      agent={agent}
+      title={<AgentPaneTitle session={session} agent={agent} brief={brief} />}
+      state={
+        isLeadPage ? (
+          <LeadHeadState session={session} agent={agent} />
+        ) : (
+          <AgentHeadState session={session} agent={agent} />
+        )
+      }
+      actions={actions}
+      place={headPlaceOf({ session, tasks, branch: isLeadPage ? null : (agent.branch ?? null) })}
+      isLead={isLeadPage}
+    />
+  );
 
   return (
     <>
-      <PageHeadFill>
-        <AgentPageHead
-          agent={agent}
-          title={title}
-          badge={badge}
-          actions={actions}
-          isWrapping={isLeadPage}
-          address={
-            autoChat.tree?.kind === 'child' && autoChat.runGraph !== null ? (
-              <AgentAddressLine
-                session={session}
-                agent={agent}
-                view={autoChat.tree.view}
-                graph={autoChat.runGraph.graph}
-              />
-            ) : null
-          }
-          origin={headOrigin}
-        />
-      </PageHeadFill>
-      <PaneShell
-        page="agent"
-        scroll="self"
-        lead={lead}
-        {...(!isInHead && {
-          header: <AgentHeader title={title} badge={badge} actions={actions} />,
-        })}
-      >
+      <PageHeadFill>{head}</PageHeadFill>
+      <PaneShell page="agent" scroll="self" lead={lead} {...(!isInHead && { header: head })}>
         {isLeadPage && runView.isAgents && rootView !== null && autoChat.runGraph !== null ? (
           <RunGraph
             session={session}

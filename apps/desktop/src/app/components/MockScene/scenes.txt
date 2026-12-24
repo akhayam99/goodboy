@@ -689,6 +689,17 @@ run-graph-refused
 run-graph-refused-light
 run-graph-retry
 run-graph-retry-light
+run-head-agent-1200
+run-head-agent-1200-light
+run-head-agent-420
+run-head-agent-800
+run-head-lead-1200
+run-head-lead-1200-light
+run-head-lead-420
+run-head-lead-800
+run-head-long-1200
+run-head-long-420
+run-head-long-800
 run-head-menu
 run-head-menu-light
 run-page-agent
@@ -720,8 +731,6 @@ session-head-artifacts
 session-head-branch
 session-head-branch-light
 session-head-context
-session-head-lead-meta
-session-head-lead-meta-light
 session-head-overview
 session-head-overview-light
 session-head-runs

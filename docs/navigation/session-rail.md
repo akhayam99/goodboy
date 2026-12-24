@@ -75,9 +75,9 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
   the 960 column: the back button, then one `page` slot
   (`data-session-head-page`) on the same line.
   The Lead page, the agent pages and the branch, diff, review, pull request and
-  artifact pages fill that slot with `PageHeadFill`: title with its state
-  right after it, actions at the right, one details line, then the page's
-  own tabs. `SessionHead` has one detail mode, so no page draws a second head in
+  artifact pages fill that slot with `PageHeadFill`: title on one line, actions at
+  the right, one details line, then the page's own tabs. On a Lead or an agent the
+  details line starts with the state. `SessionHead` has one detail mode, so no page draws a second head in
   its body. A page with no head frame (a mock scene) keeps its own `PaneShell`
   header; `useIsHeadFramed` picks which. The slot is null on a hidden kept page
   (`HeadSlotsGate`), so a kept page never draws a head.

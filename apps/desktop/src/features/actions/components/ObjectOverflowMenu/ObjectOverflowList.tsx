@@ -28,6 +28,7 @@ type Props = ActionMenuBehavior & {
   readonly onClose: () => void;
   readonly viewing?: ActionViewing | null;
   readonly onArm?: OnArm | undefined;
+  readonly leading?: ReadonlyArray<MenuEntry>;
   readonly trailing?: ReadonlyArray<MenuEntry>;
 };
 
@@ -45,6 +46,7 @@ export const ObjectOverflowList = ({
   onPreview,
   track,
   isHeld,
+  leading = NO_ENTRIES,
   trailing = NO_ENTRIES,
 }: Props) => {
   const base = useActionEnv({ origin: 'overflow', anchorKey, viewing });
@@ -82,7 +84,7 @@ export const ObjectOverflowList = ({
       ...toMenuEntries({ actions: visible, env, run, onPreview, pool: actions, busy }),
       ...readingEntriesOf({ reading, omit, only }),
     ];
-    const base =
+    const held =
       isHeld === undefined
         ? drawn
         : drawn.map((entry): MenuEntry =>
@@ -90,6 +92,10 @@ export const ObjectOverflowList = ({
               ? { ...entry, isDisabled: isHeld({ actionId: entry.key }) }
               : entry,
           );
+    const base =
+      leading.length === 0 || held.length === 0
+        ? [...leading, ...held]
+        : [...leading, { kind: 'separator' as const, key: 'opening-separator' }, ...held];
     const withTrailing: ReadonlyArray<MenuEntry> =
       trailing.length === 0
         ? base
@@ -122,6 +128,7 @@ export const ObjectOverflowList = ({
     busy,
     env,
     isHeld,
+    leading,
     omit,
     onArm,
     onPreview,

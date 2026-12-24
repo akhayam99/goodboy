@@ -42,7 +42,7 @@ through `openQuestion`. Older requests fold into one row each. The head meta sho
 requests, agents, spend (`spentOfLimitTextOf`) and the **Starts in** chip.
 
 An agent has one address everywhere: its role and its graph number, "Reviewer
-4.1" (`agentAddressOf`). The chat card, Activity and the agent page head read it
+4.1" (`agentAddressOf`). The chat card, Activity and the title of the agent page read it
 from the same graph. A link to a story is `Focus.runView.storyAgentId`
 (`openAgentStory`): it opens the run's Agents view, unfolds the request that
 holds the row and opens the story, and Back and reload restore it. An agent the

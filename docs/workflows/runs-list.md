@@ -1,7 +1,7 @@
-# Runs and the run switcher
+# Runs
 
-> **Read this when** you change how the Runs tab lands, the run switcher in the
-> title, the list of runs it holds, or how a run is started from a session.
+> **Read this when** you change how the Runs tab lands, the list of runs it holds,
+> or how a run is started from a session.
 > **Not for** the Branch
 > page itself ([../navigation/branch-page.md](../navigation/branch-page.md)).
 
@@ -23,16 +23,12 @@ With runs, **Start a run** opens the field there (`runs.start` in
 Going up from a Lead, an agent or a run lands on the Overview; the Runs crumb is
 gone, so a page is never two levels under it.
 
-## The switcher
+## The rows
 
-The session title and the run title sit in one row on the Lead page
-([../auto/lead-page.md](../auto/lead-page.md)). When the session has two runs or
-more (`sessionRunCountsOf`), a chevron after the run title opens **Runs**
-(`LeadRunMenu`): every run that is not archived, newest first, with its state
-dot and word (`SessionRun.dot`, `stateWord`). A pick
-opens the run (`openSessionRun`): a Lead or agent on its page, a workflow run on
-its run page. The row of the open Lead is current. Archived runs stay out; the
-timeline keeps them and the run page restores them.
+The Runs tab is the only list of runs: a run page has no switch between them. The
+row carries the state dot and word (`SessionRun.dot`, `stateWord`), and a click opens
+the run (`openSessionRun`): a Lead or agent on its page, a workflow run on its run
+page. Archived runs stay out; the timeline keeps them and the run page restores them.
 
 The rows come from `sessionRunsOf`: preset runs, orchestrated runs, Auto
 conversations and the agents you started by hand. Older engine runs stay there

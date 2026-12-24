@@ -124,10 +124,10 @@ describe('the agent pages of a run', () => {
     );
   });
 
-  it('says the state of an agent in the head dot, and Needs you on a chat line', async () => {
+  it('says the state of an agent under its title, and Needs you on a chat line', async () => {
     await mount({ name: 'run-page-agent' });
 
-    within(headRow()).getByRole('img', { name: 'Running' });
+    expect(headRow().querySelector('[data-head-state]')?.textContent).toBe('Running');
     expect(headRow().querySelector('[data-glance]')).toBeNull();
     const lines = [...document.querySelectorAll('li[data-delegation]')];
     expect(lines.length).toBeGreaterThan(1);
@@ -135,7 +135,7 @@ describe('the agent pages of a run', () => {
     cleanup();
 
     await mount({ name: 'run-page-subagent' });
-    within(headRow()).getByRole('img', { name: 'Done' });
+    expect(headRow().querySelector('[data-head-state]')?.textContent).toBe('Done');
   });
 
   it.each(['run-page-agent', 'run-page-subagent', 'run-page-trace'] as const)(

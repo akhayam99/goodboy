@@ -33,9 +33,9 @@ the first of them; the others draw nothing.
 ### The first message and the renderer
 
 The first message of an agent keeps one shape whether or not an answer exists.
-While an agent is still named by its role, the page title is its brief (first
-line): a click opens **Read full brief**, a double click renames it, and the
-kind chip is dropped. A named agent keeps the chip and its name.
+While an agent is still named by its role, the page title is the role and the first
+line of its brief (`agentPageTitleOf`). A named agent shows its name. A double click
+renames either, and the whole brief is the first message of the chat.
 
 `ReadingOrderMessage` is the only place agent prose reaches `Markdown`. It
 draws the optional `OutcomeLine`, the text, then the chips with **+N** past 4.

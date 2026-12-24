@@ -10,7 +10,7 @@
 
 The **Start a run** field is the one door: the New menu, ⌘K, the Runs place and
 the New session page all open it. Each Auto conversation is a row of the
-run switcher (`sessionRunsOf`), which opens it in the Auto chat.
+Runs tab (`sessionRunsOf`), which opens it in the Auto chat.
 
 - `StartRun` starts Auto when its router picks one agent (rows 4 to 6 of
   `runRouteOf`, see [Start a run](../features/start.md#start-a-run)):

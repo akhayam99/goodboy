@@ -39,13 +39,20 @@ a message reopens it to **Deciding**.
 
 ## The page
 
-The head is the one page head every session page shares (`SessionPageHead`): the
-back button, then the run title with the Lead mark, the state word and
-a run switcher right after it (`AgentPageHead`, `LeadStateBadge`), and at the right
-**Stop** while it runs, the spend chip and a `⋯` menu (`LeadHeadTail`). The limit
-is changed in the spend chip, nowhere else. No settings or glance line sits under it.
-A long Lead title wraps to a second line at a word, never cut mid-word on one line
-(`AgentTitle` with `isWrapping`).
+The head is the one page head every session page shares (`SessionPageHead`), two
+rows and never more. Row one is the back button, the run title and, at the right,
+**Chat** and **Agents**, **Stop** while it runs, the spend chip and a `⋯` menu
+(`LeadHeadTail`). Row two is one quiet line of plain text (`AgentPageHead`,
+`SessionHeadMeta`): the state dot and word, the clock while it runs
+(`leadClockStartOf`, the start the live row of the chat counts from), the model, then
+the ticket and the name of the session (`headPlaceOf`). The limit is changed in the
+spend chip, nowhere else.
+
+The title stays on one line, cut with the whole text on hover, so a head is as tall
+with a title of 200 characters as with a short one. The quiet line gives up its facts
+by the width of the pane, never of the window: the place under 896px, the clock under
+672px, "on provider" on an agent page under 512px. The state and the model never go.
+Until the runs are read the state is a skeleton (`LeadHeadState`).
 
 - The back button names the page you came from, else the Overview
   ([session-rail.md](../navigation/session-rail.md#the-back-button)). Back from an
@@ -56,9 +63,9 @@ A long Lead title wraps to a second line at a word, never cut mid-word on one li
   the root's first `operator_text`, else its first `user_text` not marked
   `deliveredBy: 'auto'`, then the transcript brief, then `agentHeadingOf`. A
   double click renames it.
-- The chevron after the run title (`LeadRunSwitch`) shows only when the session has
-  two Leads or more. It lists them with their state word (`LeadRunMenu`) and a pick
-  opens that Lead. It never switches sections.
+- The Runs tab is the list of runs. The head holds no switch between them.
+- A run started from review comments draws `CommentRunOriginLine` first in the page
+  body, above the steps. The head holds no button on its quiet line.
 - The state word is `LeadHeaderWord`. The agent count and the plan name are not in
   the head; the Runs rows say them.
 - The spend chip of the head (`LeadSpendChip`) is the only limit control of a
@@ -94,7 +101,7 @@ A long Lead title wraps to a second line at a word, never cut mid-word on one li
 ### The state word
 
 The Lead page and an agent page draw no settings line. Their page head holds the
-state right after the title (`AgentStateBadge`, `LeadStateBadge`,
+state first on the quiet line under the title (`AgentHeadState`, `LeadHeadState`,
 `useAgentGlance`), built by `agentGlanceOf` through `glanceOf`.
 
 - The permission picker is always mounted in the composer, so an open event

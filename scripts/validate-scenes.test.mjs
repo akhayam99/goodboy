@@ -1085,12 +1085,21 @@ describe('titleBandFailures', () => {
 describe('headHeightFailures', () => {
   const checksOf = (failures) => failures.map((failure) => failure.check);
 
-  it('reads the Lead, the branch and the Overview head in both themes', () => {
+  it('reads the Lead, the agent, the branch and the Overview head, short title or long, at three widths', () => {
     assert.deepEqual(
       HEAD_HEIGHT_SCENES.map(({ scene, height }) => `${scene} ${height}`),
       [
         'run-page-plan 60',
         'run-page-plan-light 60',
+        'run-head-lead-1200 60',
+        'run-head-lead-800 60',
+        'run-head-lead-420 60',
+        'run-head-agent-1200 60',
+        'run-head-agent-800 60',
+        'run-head-agent-420 60',
+        'run-head-long-1200 60',
+        'run-head-long-800 60',
+        'run-head-long-420 60',
         'session-head-branch 104',
         'session-head-branch-light 104',
         'session-head-overview 88',
@@ -1129,6 +1138,20 @@ describe('headHeightFailures', () => {
       checksOf(headHeightFailures({ scene: 'fixture', height: 96, measured: null })),
       ['the session head is on screen'],
     );
+  });
+
+  it('fails a head that drops its state or its model', () => {
+    const measured = {
+      height: 60,
+      offCentre: 0,
+      edgeDrift: 0,
+      lostFacts: ['[data-head-model]'],
+    };
+    assert.deepEqual(
+      checksOf(headHeightFailures({ scene: 'fixture', height: 60, hasFacts: true, measured })),
+      ['the head says the state and the model at every width'],
+    );
+    assert.deepEqual(headHeightFailures({ scene: 'fixture', height: 60, measured }), []);
   });
 });
 

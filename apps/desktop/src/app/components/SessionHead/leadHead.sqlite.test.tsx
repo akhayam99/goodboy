@@ -183,7 +183,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the Lead page head', () => {
-  it('is one page head: the back button, the Lead title with its state and a menu', async () => {
+  it('is one page head: the back button, the Lead title, its state under it and a menu', async () => {
     const { container } = await mountLead();
 
     const head = await waitFor(headOf);
@@ -193,12 +193,14 @@ describe('the Lead page head', () => {
       throw new Error('no page slot');
     }
     within(page).getByRole('heading', { name: 'Release checks for payments-api' });
-    within(page).getByRole('img', { name: 'Lead' });
-    within(page).getByRole('img', { name: 'Done' });
+    const line = page.querySelector<HTMLElement>('[data-slot="pane-meta"]');
+    expect(line?.querySelector('[data-head-state]')?.textContent).toBe('Done');
+    expect(line?.querySelector('[data-head-place]')?.textContent).toContain(
+      'Fix the Northwind drawer links',
+    );
     within(head).getByRole('button', { name: /^Spent \$/ });
     within(page).getByRole('button', { name: 'More agent actions' });
     expect(head.querySelector('button')?.getAttribute('data-slot')).toBe('back');
-    expect(within(head).queryByText('Fix the Northwind drawer links')).toBeNull();
     expect(container.querySelectorAll('[data-session-head]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-head-nav]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-slot="pane-title-row"]')).toHaveLength(1);
@@ -229,23 +231,11 @@ describe('the Lead page head', () => {
     within(popover).getByRole('form', { name: 'Change limit' });
   });
 
-  it('switches runs from the run title and only when there are two', async () => {
-    const single = await mountLead();
-    await screen.findByRole('heading', { name: 'Release checks for payments-api' });
-    expect(screen.queryByRole('button', { name: 'Switch run' })).toBeNull();
-    single.unmount();
-
+  it('keeps the list of runs in the Runs tab, with no switch beside the title', async () => {
     await mountLead({ hasSecondRun: true });
-    fireEvent.click(await screen.findByRole('button', { name: 'Switch run' }));
-    const menu = await screen.findByRole('group', { name: 'Runs' });
-    expect(within(menu).getAllByRole('button')).toHaveLength(2);
-    expect(within(menu).getAllByRole('img')).toHaveLength(2);
-    fireEvent.click(within(menu).getByRole('button', { name: /Triage notify-relay alerts/ }));
+    await screen.findByRole('heading', { name: 'Release checks for payments-api' });
 
-    expect(captureLocation({ state: useAppStore.getState() }).place).toMatchObject({
-      at: 'session',
-      view: { agentId: SECOND_ROOT },
-    });
+    expect(screen.queryByRole('button', { name: 'Switch run' })).toBeNull();
   });
 
   it('holds the reply length first in the menu and saves it for this Lead only', async () => {
