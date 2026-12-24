@@ -74,7 +74,7 @@ export const START_KIND_COPY = {
     `${count === 1 ? '1 step' : `${count} steps`}: ${roles}`,
   removeWorkflow: 'Remove the workflow',
   clearWorkflow: ({ name }: NameParams) => `Remove ${name}`,
-  noWorkflows: 'No saved workflows yet. Save a run as a workflow to start from it.',
+  noWorkflows: 'No workflows yet. Press New workflow on the Workflows page to make one.',
   suggestion: {
     group: 'Workflow suggestion',
     fits: 'fits this goal',
