@@ -56,9 +56,12 @@ project and branch name on the session's mounts, so a mount that switched
 branch or left the session does not move the run. The other agents follow in
 the order they first used a branch: their mounts (`Agent.mountId`), the mount
 a step inherits from the step before (`inheritedMountIdOf`, shared with
-`selectRunStepMountId`), the worktrees their turns touched, and for a child with
-no mount its delegation target in any generation (`placedAgentsOf`, which the
-Overview board reads too). Any agent that recorded a branch and project, a child
+`selectRunStepMountId`), the worktrees their turns touched, and the targets of
+their delegations in any generation (`workedMountIdsOf` and `placedAgentsOf`,
+which the Overview board reads too). A mount that is detached or no longer in the
+session is read as the mount that holds the same project and branch now
+(`currentMountIdOf`). A mount whose row is gone gets its project and branch from
+the delegation target that names it. Any agent that recorded a branch and project, a child
 included, resolves that place first: the live mount that holds that name, else
 a gone branch, listed once per run. A mount that now holds another branch does
 not replace it. Only an agent with no recorded branch uses its mount. A Lead that started from one branch chip and has a

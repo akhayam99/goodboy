@@ -16,6 +16,7 @@ import type { BranchBoard } from '../../../central/board/boardTypes';
 import { sessionKpisOf, type SessionKpis } from '../../../central/board/sessionKpisOf';
 import { useEndedRunIds } from '../../../../../shared/hooks/useEndedRunIds';
 import { useTouchedMountIds } from '../../../hooks/useTouchedMountIds';
+import { workedMountIdsOf } from '../../../workedMountIdsOf';
 import { placedAgentsOf } from '../../../placedAgentsOf';
 import { agentOwnSpendById } from '../../../../../shared/utils/agentOwnSpendById';
 
@@ -53,7 +54,11 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
   const questions = useSessionOpenQuestions(sessionId);
   const agentRunHistory = useSessionRunHistory({ sessionId });
   const { mountGithub } = useSessionMountHosts({ sessionId });
-  const touchedMountIds = useTouchedMountIds({ sessionId });
+  const spanMountIds = useTouchedMountIds({ sessionId });
+  const touchedMountIds = useMemo(
+    () => workedMountIdsOf({ agents, autoViews: allViews, mounts, touchedMountIds: spanMountIds }),
+    [agents, allViews, mounts, spanMountIds],
+  );
   const now = useNow(CLOCK_MS, true);
   const views = useMemo(() => liveAutoViewsOf({ views: allViews, agents }), [agents, allViews]);
   const rootTurns = useAppStore(

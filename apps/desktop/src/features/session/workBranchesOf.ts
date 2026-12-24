@@ -87,7 +87,10 @@ const recordedBranchOf = ({
   const holders = mounts.filter(
     (mount) => mount.projectId === projectId && mount.branch === branch,
   );
-  const holder = holders.find((mount) => mount.id === agent.mountId) ?? holders[0];
+  const holder =
+    holders.find((mount) => mount.id === agent.mountId) ??
+    holders.find((mount) => mount.isAttached) ??
+    holders[0];
   if (holder !== undefined) {
     return workBranchOf({ mountId: holder.id, mounts, projects, isDetachedIncluded });
   }
