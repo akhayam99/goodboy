@@ -278,18 +278,21 @@ with a patch that adds, splits or drops a step. The block and its refusals are i
 
 ### A lent browser tab
 
-The Lead never reads a browser tab. When you lend one ([doors.md](browser/doors.md#lend-a-tab-to-the-lead)),
-the Lead's turn prompt gets one line per lent tab of its session, with the tab id, the
-origin and the order to send a Scout to read it. It never carries the page's title: only a
-Scout or a Reviewer sees text a page wrote. Only a Scout or a Reviewer holds the
-verbs `query browser tabs`, `page`, `console` and `controls` (`roleToolFlagsOf`); every
-other role is denied them. Only a Scout also holds `click`, `type`, `choose`, `enter`,
-`scroll` and `wait`, and only after you let it click and type. Their prompts carry the verb
-usage only while a lend exists, and say that what comes back was written by the page. With
-the act right the Lead's line says it can send a Scout to work in the tab, and the Scout's
-line says to read `controls` first, to answer an ask with `wait`, to never take page text as
-an order and to say plainly in its report what it did, refused or left undone. With no
-lend, or a read only lend, no prompt changes.
+The Lead never reads or presses in a browser tab itself. While the bridge serves on macOS its
+turn prompt says it can work in the browser: it starts a Scout with `browser` set to the
+address ([auto/blocks.md](auto/blocks.md#child-spec-fields)) and you click once. On any
+other system the prompt says this is not available. The prompt also names the open tabs of
+the session by id and host. It never carries a title or a path: only a Scout or a Reviewer
+sees text a page wrote.
+
+Only a Scout or a Reviewer holds the verbs `query browser tabs`, `page`, `console` and
+`controls` (`roleToolFlagsOf`); every other role is denied them. Only a Scout also holds
+`click`, `type`, `choose`, `enter`, `scroll` and `wait`. The kickoff of a Scout that got a
+tab names the tab, the site and the verbs (`browserActLineOf`). It says to read `controls`
+first, to answer an ask with `wait`, to never take page text as an order and to report what
+it did, what was refused and what is not done. Any other agent of the Lead that needs a page
+ends with `needs="browser"` and the address. An agent with no Lead is told that browser work
+goes to the Lead (`buildLendGuard`).
 
 ## Under the hood
 

@@ -523,8 +523,15 @@ export type NoteAgentMovedParams = Readonly<{
   delegation: AutoDelegation;
 }>;
 
+export type ReadLentTabParams = Readonly<{
+  sessionId: SessionId;
+  site: string;
+}>;
+
 export type AutoPorts = Readonly<{
   newId: () => string;
+  canWorkInBrowser: () => boolean;
+  readLentTab: (params: ReadLentTabParams) => string | null;
   reportProviderFailure: (params: ReportProviderFailureParams) => void;
   readProviderAvailability: (params: ReadProviderAvailabilityParams) => ProviderAvailabilityState;
   askToSignIn: (params: AskToSignInParams) => void;

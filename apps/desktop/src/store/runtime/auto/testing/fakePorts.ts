@@ -70,6 +70,11 @@ const MARKED_STATE: Readonly<Record<ProviderFailureClass, ProviderAvailabilitySt
   unreachable: 'down',
 };
 
+type SetBrowserParams = Readonly<{
+  canWork?: boolean;
+  lent?: Readonly<Record<string, string>>;
+}>;
+
 type SetAvailabilityParams = Readonly<{
   provider: ProviderId;
   state: ProviderAvailabilityState;
@@ -200,6 +205,7 @@ export type FakePorts = AutoPorts &
     signInAsks: Array<AskToSignInParams>;
     agentMoves: Array<NoteAgentMovedParams>;
     setProviderAvailability: (params: SetAvailabilityParams) => void;
+    setBrowser: (params: SetBrowserParams) => void;
     setPlanApproval: (isRequired: boolean) => void;
     setAutoTurnOutcome: (outcome: TurnStartOutcome | null) => void;
     setAutoTurnFailure: (error: Error | null) => void;
@@ -277,6 +283,7 @@ export const makeFakePorts = ({
   const signInAsks: Array<AskToSignInParams> = [];
   const agentMoves: Array<NoteAgentMovedParams> = [];
   const availability = new Map<string, ProviderAvailabilityState>();
+  let browser: Required<SetBrowserParams> = { canWork: true, lent: {} };
   let isApprovalRequired = true;
   let forcedOutcome: TurnStartOutcome | null = null;
   let forcedChildOutcome: ChildStartOutcome | null = null;
@@ -395,6 +402,11 @@ export const makeFakePorts = ({
     noteAgentMoved: (params) => {
       agentMoves.push(params);
     },
+    setBrowser: (next) => {
+      browser = { ...browser, ...next };
+    },
+    canWorkInBrowser: () => browser.canWork,
+    readLentTab: ({ site }) => browser.lent[site] ?? null,
     setPlanApproval: (isRequired) => {
       isApprovalRequired = isRequired;
     },

@@ -69,6 +69,7 @@ const NEEDS_TEXT = {
   user: 'an answer from the user',
   dependency: 'a dependency the user allows',
   protected_file: 'a protected file the user allows',
+  browser: 'the browser, so start a scout with `browser` set to the address',
 } as const satisfies Readonly<Record<Exclude<ChildNeeds['kind'], 'role'>, string>>;
 
 type NeedsTextParams = {

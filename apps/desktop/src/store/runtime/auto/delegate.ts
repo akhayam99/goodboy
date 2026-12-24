@@ -1,6 +1,7 @@
 import {
   AUTO_MAX_RUNNING_CHILDREN,
   AUTO_REFUSAL_TEXT,
+  browserAskOf,
   floorRefusalsOf,
   parseDelegateSpec,
   parseProposeSpec,
@@ -17,6 +18,7 @@ import {
 } from '@goodboy/types';
 import { textOf } from '@goodboy/types/helpers';
 import { resolveRequestReplay, type AdmitChildInput, type AdmitOutcome } from './admit';
+import { browserLabelOf } from './browser/browserLabelOf';
 import { delegationReceipt } from './delegationReceipt';
 import type { AgentCommand, BridgeOutcome } from './ports';
 import { chainStepsOf } from './plan/chainStepsOf';
@@ -225,6 +227,7 @@ export const delegate = async ({
   const recoveries: RecoveredRevise[] = [];
   const batchRebriefs: RebriefLink[] = [];
   const batchRetries = new Set<string>();
+  let browserBusyWith: string | null = null;
   const isBatchWithWriter = await isBatchWithWriterOf({ ctx, children: parsed.children });
   for (const [index, child] of parsed.children.entries()) {
     const slot = parsed.slots[index] ?? index;
@@ -274,8 +277,13 @@ export const delegate = async ({
       isBatchWithWriter,
       isProposal,
       isConfirmAsked,
+      browserBusyWith,
     });
     if (resolved.kind === 'ok') {
+      const { delegationId, request } = resolved.input;
+      if (browserAskOf({ request }) !== null) {
+        browserBusyWith = browserLabelOf({ id: delegationId, request });
+      }
       if (child.replaces !== null) {
         batchRebriefs.push({
           id: brandId<AutoDelegationId>({ value: `batch-replace-${String(slot)}` }),

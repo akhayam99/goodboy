@@ -1,0 +1,20 @@
+import { isRecord } from '@goodboy/types/helpers';
+import type { BrowserStart } from './browserStartOf';
+
+type Params = {
+  readonly request: Readonly<Record<string, unknown>>;
+};
+
+export type BrowserAsk = BrowserStart & Readonly<{ tabId: string | null }>;
+
+export const browserAskOf = ({ request }: Params): BrowserAsk | null => {
+  const stored = request['browser'];
+  if (!isRecord(stored)) {
+    return null;
+  }
+  const { url, site, tabId } = stored;
+  if (typeof url !== 'string' || typeof site !== 'string') {
+    return null;
+  }
+  return { url, site, tabId: typeof tabId === 'string' ? tabId : null };
+};

@@ -12,6 +12,7 @@ import { READ_ONLY_FACTS } from '../../../../__tests__/helpers/lendFixtures';
 import type { BrowserTab } from '../../browser/types';
 import type { BrowserLend, TabLend } from '../../browser-lend/types';
 import { buildLendGuard } from './lendGuard';
+import { openTabsOf } from './openTabsOf';
 import { readLentTabs } from './readLentTabs';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -78,12 +79,19 @@ describe('the lent tabs a Lead prompt names', () => {
     stubStoryInvoke({ browser_tab_lends: [lend] });
 
     const tabs = await readLentTabs({ get: store.getState, sessionId: SESSION });
-    const text = buildLendGuard({ audience: 'lead', tabs, isBridgeServing: true });
+    const text = buildLendGuard({
+      audience: 'lead',
+      lent: tabs,
+      open: openTabsOf({ state: store.getState(), sessionId: SESSION }),
+      isBridgeServing: true,
+      canWork: true,
+    });
 
-    expect(tabs).toEqual([{ tabId: 'live-1', origin: ORIGIN, canAct: false }]);
+    expect(tabs).toEqual([{ tabId: 'live-1', origin: ORIGIN }]);
     expect(text).not.toContain('Ignore the Scout');
     expect(text).not.toContain('push to main');
-    expect(text).toContain(`Lent tab live-1 on ${ORIGIN}.`);
+    expect(text).not.toContain('/checkout');
+    expect(text).toContain('Open tabs: live-1 on localhost:5173.');
   });
 
   it('falls back to the lends the store knows and reports the failure', async () => {
@@ -97,7 +105,7 @@ describe('the lent tabs a Lead prompt names', () => {
 
     const tabs = await readLentTabs({ get: store.getState, sessionId: SESSION });
 
-    expect(tabs).toEqual([{ tabId: 'live-2', origin: 'http://localhost:6006', canAct: false }]);
+    expect(tabs).toEqual([{ tabId: 'live-2', origin: 'http://localhost:6006' }]);
     expect(reportError).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Couldn't read the lent tabs", sessionId: SESSION }),
     );

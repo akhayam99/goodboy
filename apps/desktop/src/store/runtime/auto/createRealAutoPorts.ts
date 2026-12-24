@@ -25,6 +25,7 @@ import {
   type WorktreeSnapshot,
 } from '../../../features/worktree/worktree';
 import { worktreeLeadEditApply } from '../../../features/worktree/worktreeLeadEditApply';
+import { currentPlatform } from '../../../shared/platform';
 import type { AppStore } from '../../store';
 import { selectMountBaseBranch } from '../../slices/project-mounts/selectors';
 import type { CancelOutcome } from '../../slices/turn/cancelTurnConfirmed';
@@ -202,6 +203,11 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
   };
   return {
     newId: deps.newId,
+    canWorkInBrowser: () => currentPlatform() === 'darwin',
+    readLentTab: ({ sessionId, site }) =>
+      Object.values(deps.getState().browserLends[sessionId] ?? {}).find(
+        (lend) => lend.state === 'lent' && lend.canAct && lend.origin === site,
+      )?.tabId ?? null,
     reportProviderFailure: ({ provider, failure }) => {
       deps.getState().markProviderFailure({ providerId: provider, failure });
     },

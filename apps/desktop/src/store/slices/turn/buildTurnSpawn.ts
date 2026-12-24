@@ -7,7 +7,9 @@ import { autoSystemPromptOf } from '../../runtime/auto/level/autoSystemPromptOf'
 import { buildIntegrationsGuard } from './integrationsGuard';
 import { isAutoChildTurn } from './isAutoChildTurn';
 import { buildLendGuard } from './lend/lendGuard';
+import { currentPlatform } from '../../../shared/platform';
 import { lendAudienceOf } from './lend/lendAudienceOf';
+import { openTabsOf } from './lend/openTabsOf';
 import { confinedRoleOf } from './confinedRoleOf';
 import { readLentTabs } from './lend/readLentTabs';
 import { buildProfileGuard, explainMoreTopicsFor } from './profileGuard';
@@ -270,8 +272,13 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
   });
   const lendGuard = buildLendGuard({
     audience: lendAudience,
-    tabs: lendAudience === null || !isBridgeServing ? [] : await readLentTabs({ get, sessionId }),
+    lent:
+      isBridgeServing && (lendAudience === 'lead' || lendAudience === 'reader')
+        ? await readLentTabs({ get, sessionId })
+        : [],
+    open: openTabsOf({ state: get(), sessionId }),
     isBridgeServing,
+    canWork: currentPlatform() === 'darwin',
   });
   const profile = get().workspaces.find(
     (candidate) => candidate.id === session.workspaceId,

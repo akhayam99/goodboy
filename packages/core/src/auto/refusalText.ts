@@ -61,6 +61,8 @@ export const AUTO_REFUSAL_TEXT = {
   edit_too_big:
     'That edit is past what you change yourself: at most 3 files and 30 changed lines. Nothing was written. Hand it to one light implementer.',
   edit_refused: 'The app did not apply that edit.',
+  browser_busy:
+    'One agent works in the browser at a time. Wait for its result, then start the next one.',
 } as const satisfies Readonly<Record<AutoRefusalCode, string>>;
 
 export type RefusalChild = Readonly<{

@@ -3,6 +3,7 @@ import {
   admissionChildRefusals,
   autoRefusalUserReason,
   autoRemainingForGates,
+  browserAskOf,
   type AdmissionChild,
   type AdmissionSnapshot,
   type AutoRefusalCode,
@@ -348,6 +349,8 @@ export const continueChild = async ({
     });
   }
   const input = resolved.input;
+  const browser = browserAskOf({ request: input.request });
+  const isStartConfirmed = from === 'user' && (browser === null || browser.tabId !== null);
   const admission: AdmissionChild = {
     childAgentId: input.childAgentId,
     role: input.role,
@@ -424,7 +427,7 @@ export const continueChild = async ({
             ...(deliveryId !== undefined && { deliveryId }),
             ...(permissionOnceAllows.length > 0 && { permissionOnceAllows }),
             ...(isPermissionAnswer && { isPermissionRetry: true }),
-            isStartConfirmed: from === 'user',
+            isStartConfirmed,
             capture: { mode: 'new' },
             inputArtifacts: input.inputArtifacts.map((ref) => ({
               artifactId: ref.artifactId,
@@ -434,14 +437,13 @@ export const continueChild = async ({
           },
           target: input.target,
           routing: input.routing,
-          state:
-            from === 'user'
-              ? 'accepted'
-              : admissionStateOf({
-                  permissions: snapshot.permissions,
-                  role: input.role,
-                  isConfirmForced: input.isConfirmForced,
-                }),
+          state: isStartConfirmed
+            ? 'accepted'
+            : admissionStateOf({
+                permissions: snapshot.permissions,
+                role: input.role,
+                isConfirmForced: input.isConfirmForced,
+              }),
           retryOf: delegation.id,
           reviseOf: null,
           baseRevision: null,
