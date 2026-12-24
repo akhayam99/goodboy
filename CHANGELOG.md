@@ -23,6 +23,10 @@ This release lets you sign in to sites in the browser with a touch.
 
 Sites in the browser can now make a passkey, so Touch ID signs you in the next time. The Mac asks for your finger on every use and names the site. The key stays on this Mac, and an agent can't use it. A passkey from another browser or your phone doesn't work here: sign in once another way, then add one in Goodboy.
 
+### Fixed
+- Fixed the Changes tab keeping the old text of an edited file whose name has a quote, a backslash or a tab. <!-- gb area=review pr=2926 -->
+- Fixed the diff of a merged or closed pull request still offering Apply, Discard, Reply and Retry under a comment. <!-- gb area=review pr=2926 -->
+
 ## Goodboy v0.66.3
 
 This release shows what a fix did right under your comment, and keeps the diff in step with your files.
