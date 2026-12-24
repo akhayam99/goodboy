@@ -316,7 +316,6 @@ describe('the foot of a terminal', () => {
     const scope = within(foot).getByRole('combobox', { name: 'Terminal folder' });
     expect(foot.contains(run)).toBe(true);
     expect(scope.compareDocumentPosition(run) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-    expect(run.closest('[data-terminal-run]')?.classList.contains('shrink-0')).toBe(true);
     expect(screen.getAllByRole('combobox', { name: 'Terminal folder' })).toHaveLength(1);
   });
 

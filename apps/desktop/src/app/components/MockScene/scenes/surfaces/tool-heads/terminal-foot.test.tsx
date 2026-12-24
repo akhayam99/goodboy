@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 
-vi.mock('@tauri-apps/api/core', async () => {
-  const { sceneInvoke } = await import('../../../../../../test/sceneInvoke');
-  return { invoke: vi.fn((command: string, args?: unknown) => sceneInvoke({ command, args })) };
-});
-vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../../../store/storyHarness')).tauriEventModuleMock(),
+);
 vi.mock(
   '../../../../../../shared/components/GenericTerminalPanel/LazyGenericTerminalPanel',
   () => ({
@@ -19,8 +20,9 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  storySpies,
 } from '../../../../../../store/storyHarness';
-import { clearSceneInvoke } from '../../../../../../test/sceneInvoke';
+import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
 import { TERMINAL_FOOT_SCENES } from './terminal-foot';
 
 beforeAll(async () => {
@@ -29,6 +31,9 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  storySpies.tauriInvoke.mockImplementation((command, args) =>
+    sceneInvoke({ command: String(command), args }),
+  );
 });
 
 afterEach(() => {
