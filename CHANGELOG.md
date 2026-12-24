@@ -21,7 +21,7 @@ This release makes the assistant hold a conversation, use your terminal and expl
 #### A conversation that goes on
 <!-- gb area=app pr=2928 -->
 
-The assistant now remembers what you said, what it did and what it answered, also after a restart. Say "open the terminal", then "update it", or answer its question with "the second one". **New topic** in the head of the chat starts clean, and so does saying "new topic".
+The assistant now remembers what you said, what it did and what it answered until you start a new topic. Before, it forgot after 30 minutes. Say "open the terminal", then "update it", or answer its question with "the second one". **New topic** in the head of the chat starts clean, and so does saying "new topic".
 
 #### Your terminal and your projects, by voice
 <!-- gb area=app pr=2928 -->
