@@ -148,7 +148,7 @@ The terminal has one tab per worktree of the session, named after its project. A
 
 As shells multiply, the tabs shrink evenly like browser tabs, down to the icon and its status dot. Past that the strip scrolls on its own and keeps the tab you picked in view.
 
-The folder picker in the head shows only the last part of the branch, so the tabs keep their room. Hover it for the full name. Its list follows the focused session. It also offers the worktrees of the other open sessions under their titles. You can search it. **Run** floats in the bottom-right corner of the terminal, and **Move to the bottom**, **Maximize** and **Restore** are in the head's **More** menu.
+The row under the shell names its folder on the left and holds **Run** on the right. The folder shows only the last part of the branch. Hover it for the full name, or click it to pick another folder. Its list follows the focused session. It also offers the worktrees of the other open sessions under their titles. You can search it. **Move to the bottom**, **Maximize** and **Restore** are in the head's **More** menu.
 
 Above the prompt, the terminal suggests one command at a time, such as the failing test or a new migration. It shows the whole command and its folder, with **Run** or **Add to prompt**, and **Not now**.
 

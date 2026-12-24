@@ -1,6 +1,6 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
-import { DrawerFrame, cn } from '@goodboy/ui';
+import { DrawerFrame } from '@goodboy/ui';
 import type { TerminalTabId } from '../../../../shared/types/terminal';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
@@ -172,20 +172,6 @@ export const TerminalDrawerBody = ({
         isDock
         title={panel.name}
         titleContent={<TerminalDockHead />}
-        action={
-          <TerminalScopePicker
-            worktree={worktree}
-            targets={targets}
-            isShellBranchless={isShellBranchless}
-            canPickSessionFolder={canPickSessionFolder}
-            busyPaths={busyPaths}
-            elsewhere={elsewhere}
-            elsewhereNote={elsewhereNote}
-            onPickTarget={pickTarget}
-            onPickSessionFolder={pickSessionFolder}
-            onPickElsewhere={(shell) => pickElsewhereShell({ shell })}
-          />
-        }
         menu={
           <TerminalStripActions
             worktree={worktree}
@@ -200,13 +186,7 @@ export const TerminalDrawerBody = ({
         scroll="self"
       >
         <div onKeyDown={handleKeyDown} className="flex h-full min-h-0 flex-1 flex-col gap-2 pb-2">
-          <div
-            data-terminal-body=""
-            className={cn(
-              'relative flex min-h-0 flex-1 flex-col px-2',
-              worktree.path === null ? null : 'pb-section',
-            )}
-          >
+          <div data-terminal-body="" className="relative flex min-h-0 flex-1 flex-col px-2">
             <TerminalPane
               key={selected.id}
               tab={selected}
@@ -225,11 +205,24 @@ export const TerminalDrawerBody = ({
                 )
               }
             />
+          </div>
+          <div data-terminal-foot="" className="flex min-w-0 shrink-0 items-center gap-tight px-2">
+            <div className="flex min-w-0 flex-1 items-center">
+              <TerminalScopePicker
+                worktree={worktree}
+                targets={targets}
+                isShellBranchless={isShellBranchless}
+                canPickSessionFolder={canPickSessionFolder}
+                busyPaths={busyPaths}
+                elsewhere={elsewhere}
+                elsewhereNote={elsewhereNote}
+                onPickTarget={pickTarget}
+                onPickSessionFolder={pickSessionFolder}
+                onPickElsewhere={(shell) => pickElsewhereShell({ shell })}
+              />
+            </div>
             {worktree.path === null ? null : (
-              <div
-                data-terminal-run=""
-                className="absolute bottom-tight right-default z-20 flex items-center"
-              >
+              <div data-terminal-run="" className="flex shrink-0 items-center">
                 <TerminalRunMenu
                   sessionId={shellSessionId}
                   workspaceId={workspaceId}

@@ -796,6 +796,8 @@ tasks-rail
 tasks-source-failure
 tasks-source-failure-dark
 terminal-drawer-session
+terminal-foot
+terminal-foot-dark
 terminal-run-menu
 terminal-studio
 toast-compact-action
