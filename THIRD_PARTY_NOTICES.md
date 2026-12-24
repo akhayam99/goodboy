@@ -148,6 +148,33 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
+## Pocket TTS voices and weights
+
+The speech model and the five voices the reply voice helper speaks with:
+Giovanni (Italian), Alba (English), Lola (Spanish), Estelle (French) and
+Juergen (German). Made by Kyutai, downloaded after install, one set per
+language.
+
+- Source: https://huggingface.co/kyutai/pocket-tts-without-voice-cloning.
+- Licence: Creative Commons Attribution 4.0 International (CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/), as the licence tag of the
+  model page says.
+- Attribution as CC BY 4.0 asks: the model is Pocket TTS by Kyutai
+  (https://github.com/kyutai-labs/pocket-tts). The files are the ones of the
+  model page, byte for byte. Goodboy runs them unchanged.
+- The model card forbids, among other uses, voice impersonation or cloning
+  without explicit and lawful consent, misinformation, disinformation and
+  deception (fake news, fraudulent calls, generated content presented as a
+  genuine recording of a real person or event), and unlawful, harmful,
+  libelous, abusive, harassing, discriminatory, hateful or privacy-invasive
+  content. Goodboy does no voice cloning: it speaks with the five voices as
+  given.
+- The model page names the voices but does not state the licence of each
+  recording they were made from. Goodboy relies on the licence tag of the
+  repository that holds the files.
+- A licence text with the same facts, `LICENSE-pocket-tts.txt`, sits next to
+  the files on the download release.
+
 ## Rust crates of the reply voice helper
 
 The helper's lockfile (`apps/desktop/src-tauri/helpers/speak/Cargo.lock`)

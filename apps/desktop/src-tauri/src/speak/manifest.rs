@@ -128,14 +128,73 @@ mod tests {
     }
 
     #[test]
-    fn the_shipped_manifest_lists_one_italian_voice_that_is_not_published() {
+    fn the_shipped_manifest_lists_five_voices_that_are_not_published() {
         let manifest = current().expect("the manifest parses");
-        assert_eq!(manifest.voices.len(), 1);
-        let voice = &manifest.voices[0];
-        assert_eq!(voice.language, "it");
-        assert_eq!(voice.voice, "giovanni");
-        assert!(!voice.is_published);
-        assert_eq!(voice.validate(), Ok(()));
+        let named: Vec<(&str, &str)> = manifest
+            .voices
+            .iter()
+            .map(|voice| (voice.language.as_str(), voice.voice.as_str()))
+            .collect();
+        assert_eq!(
+            named,
+            vec![
+                ("it", "giovanni"),
+                ("en", "alba"),
+                ("es", "lola"),
+                ("fr", "estelle"),
+                ("de", "juergen"),
+            ]
+        );
+        for voice in &manifest.voices {
+            assert!(!voice.is_published);
+            assert_eq!(voice.validate(), Ok(()));
+        }
+    }
+
+    #[test]
+    fn every_voice_pins_its_own_digests_and_a_release_name_of_its_own() {
+        let manifest = current().expect("the manifest parses");
+        let mut urls = Vec::new();
+        let mut digests = Vec::new();
+        for voice in &manifest.voices {
+            let code = &voice.language;
+            assert!(voice
+                .model
+                .url
+                .ends_with(&format!("/model-{code}.safetensors")));
+            assert!(voice
+                .speaker
+                .url
+                .ends_with(&format!("/voice-{code}.safetensors")));
+            assert!(voice
+                .tokenizer
+                .url
+                .ends_with(&format!("/tokenizer-{code}.json")));
+            assert_eq!(voice.model.file_name, "model.safetensors");
+            assert_eq!(
+                voice.speaker.file_name,
+                format!("{}.safetensors", voice.voice)
+            );
+            assert_eq!(voice.tokenizer.file_name, "tokenizer.json");
+            assert_eq!(voice.license_file_name, "LICENSE-pocket-tts.txt");
+            for file in [&voice.model, &voice.speaker, &voice.tokenizer] {
+                urls.push(file.url.clone());
+                digests.push(file.sha256.clone());
+            }
+        }
+        let count = urls.len();
+        urls.sort();
+        urls.dedup();
+        digests.sort();
+        digests.dedup();
+        assert_eq!(urls.len(), count);
+        assert_eq!(digests.len(), count);
+        let licences: Vec<&str> = manifest
+            .voices
+            .iter()
+            .map(|voice| voice.license_url.as_str())
+            .collect();
+        assert!(licences.windows(2).all(|pair| pair[0] == pair[1]));
     }
 
     #[test]
