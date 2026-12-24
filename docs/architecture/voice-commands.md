@@ -192,7 +192,9 @@ each terminal command and before a terminal look. `terminalWaitOf` reads a fact
 as `atPrompt`, `running`, `waiting` with the last line as the question,
 `secret`, `ended` or `unknown`. `secret` is the echo off with line input
 (`terminal_input_mode.rs`), or a last line that asks for a password, a token
-or a passphrase. No command types into a `secret` tab.
+or a passphrase. No command types into a `secret` tab. A shell can ask by itself
+at start (an update, `[Y/n]`): no program runs in front, yet the tab is
+`waiting`, so a key answers it and a command opens another tab.
 
 - `terminal.press` takes keys from a closed set (`terminalKeysOf`), at most
   six. It runs at once on a `waiting` tab. Ctrl C, a tab that is not `waiting`

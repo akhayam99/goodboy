@@ -16,6 +16,8 @@ const QUESTION_CHARS = 200;
 const CONTROL = /[\u0000-\u001f\u007f]/g;
 const PROMPT_END = /[?:>]$/;
 const ASKS = /\[y\/n\]|\(y\/n\)|\[yes\/no\]|\(yes\/no\)|press (?:an[y] key|enter|return)/i;
+const SHELL_ASKS =
+  /(?:\[y\/n\]|\(y\/n\)|\[yes\/no\]|\(yes\/no\)|press (?:an[y] key|enter|return)[^.]{0,40})[\s:?.]*$/i;
 const SECRET = /pass(?:word|phrase|code)|token|secret|\bpin\b|\botp\b|api key|verification code/i;
 
 export const terminalWaitOf = ({ tab, fact }: Params): TerminalWait => {
@@ -25,11 +27,13 @@ export const terminalWaitOf = ({ tab, fact }: Params): TerminalWait => {
   if (fact === null) {
     return { state: 'unknown', question: null };
   }
-  if (!fact.isBusy) {
-    return { state: 'atPrompt', question: null };
-  }
   const last = fact.text === null ? undefined : lastLinesOf({ text: fact.text, count: 1 })[0];
   const line = last === undefined ? null : last.replace(CONTROL, '').trim().slice(-QUESTION_CHARS);
+  if (!fact.isBusy && fact.isSecretInput !== true) {
+    return line !== null && SHELL_ASKS.test(line)
+      ? { state: 'waiting', question: line }
+      : { state: 'atPrompt', question: null };
+  }
   const isPrompt = line !== null && PROMPT_END.test(line);
   if (fact.isSecretInput === true || (line !== null && isPrompt && SECRET.test(line))) {
     return { state: 'secret', question: line };

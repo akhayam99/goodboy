@@ -353,7 +353,11 @@ describe('look.terminal', () => {
   it('lists every open tab with its owner, the one in front and what its shell does', async () => {
     stubStoryInvoke({
       terminal_list_live: () => [liveOf('tab-front', 10), liveOf('tab-named', 77)],
-      terminal_snapshot: () => ({ data: btoa('Overwrite? (y/n)'), offset: 3, exitCode: null }),
+      terminal_snapshot: ({ sessionId }: { readonly sessionId: string }) => ({
+        data: btoa(sessionId === 'tab-front' ? 'northwind % ' : 'Overwrite? (y/n)'),
+        offset: 3,
+        exitCode: null,
+      }),
     });
     const handles = handleTableOf();
 
