@@ -10,11 +10,14 @@ vi.mock('../../../shared/lib/db', async () =>
   (await import('../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
+import { getCapabilities } from '@goodboy/core/providers';
+import { Profiler } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { aSession } from '@goodboy/types/testing';
 import type { VoiceTurnItem } from '@goodboy/types';
 import {
+  emptyOverrides,
   importStore,
   openStorySqlite,
   resetStoryStore,
@@ -24,6 +27,7 @@ import {
 } from '../../../store/storyHarness';
 import type { VoiceHistoryStepEntry } from '../../../store/slices/voice/state';
 import { turnEntryOf } from '../turnEntryOf';
+import { AgentWorking } from './AgentWorking';
 import { AssistantPane } from './AssistantPane/index';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
@@ -239,6 +243,47 @@ describe('the alive row', () => {
     expect(document.querySelector('[data-assistant-working] svg')?.outerHTML).not.toBe(before);
     expect(document.querySelector('[data-working-agent]')?.textContent).not.toBe('Sonnet 5.6');
     expect(lineText()).toContain('Thinking');
+  });
+});
+
+describe('the alive row before any attempt', () => {
+  it('shows the saved model and is not drawn again when the same model resolves', () => {
+    const onRender = vi.fn();
+    store.setState({
+      voiceWorkingBy: null,
+      providers: [
+        {
+          id: 'anthropic',
+          binary: 'anthropic',
+          capabilities: getCapabilities({ id: 'anthropic' }),
+          connection: 'connected',
+          version: null,
+          identity: null,
+          label: 'anthropic',
+          error: null,
+          docsUrl: '',
+        },
+      ],
+      workspaceOverrides: {
+        [A.workspaceId]: {
+          ...emptyOverrides,
+          taskModels: {
+            voice_coordinator: { providerId: 'anthropic', model: 'claude-haiku-5-5' },
+          },
+        },
+      },
+    });
+    render(
+      <Profiler id="row" onRender={onRender}>
+        <AgentWorking label={null} />
+      </Profiler>,
+    );
+
+    expect(document.querySelector('[data-working-agent]')?.textContent).toBe('Haiku 5.5');
+    const drawn = onRender.mock.calls.length;
+    act(() => store.setState((state) => ({ providers: [...state.providers] })));
+
+    expect(onRender).toHaveBeenCalledTimes(drawn);
   });
 });
 

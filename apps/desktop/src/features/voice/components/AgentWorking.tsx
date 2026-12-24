@@ -1,4 +1,5 @@
 import { ICON_SIZE, StateDot } from '@goodboy/ui';
+import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../store';
 import { voiceModelOf } from '../../../store/slices/voice/voiceModelOf';
 import { ProviderGlyph } from '../../../shared/components/RoutingPicker/ProviderGlyph';
@@ -12,13 +13,15 @@ type Props = {
 
 export const AgentWorking = ({ label }: Props) => {
   const route = useAppStore(
-    (state) =>
-      state.voiceWorkingBy ??
-      voiceModelOf({
-        state,
-        sessionId: state.currentSessionId,
-        workspaceId: state.currentWorkspaceId,
-      }),
+    useShallow(
+      (state) =>
+        state.voiceWorkingBy ??
+        voiceModelOf({
+          state,
+          sessionId: state.currentSessionId,
+          workspaceId: state.currentWorkspaceId,
+        }),
+    ),
   );
   const name = modelLabel(route.model, route.providerId);
   const words = label === null ? THINKING : `Looking at ${label.toLowerCase()}`;
