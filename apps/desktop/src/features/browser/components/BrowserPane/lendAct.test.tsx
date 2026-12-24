@@ -96,7 +96,7 @@ describe('the lend line while read only', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Let it click and type' }));
 
     expect(lends.letAct).toHaveBeenCalledExactlyOnceWith({ tab: TAB });
-    expect(screen.getByRole('button', { name: 'Take back' })).toBeTruthy();
+    screen.getByRole('button', { name: 'Take back' });
   });
 
   it('offers nothing to turn on when the tab cannot act', () => {
@@ -110,13 +110,11 @@ describe('the lend line with the right to act', () => {
   it('says what the Lead can do and that it asks first', () => {
     show(lendOf({ canAct: true }));
 
-    expect(
-      screen.getByText(
-        'The Lead can click and type here while the tab stays on acme.test. It asks before it sends, buys or deletes.',
-      ),
-    ).toBeTruthy();
+    screen.getByText(
+      'The Lead can click and type here while the tab stays on acme.test. It asks before it sends, buys or deletes.',
+    );
     expect(screen.queryByRole('button', { name: 'Let it click and type' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Take back' })).toBeTruthy();
+    screen.getByRole('button', { name: 'Take back' });
   });
 
   it.each([
@@ -151,7 +149,7 @@ describe('the lend line with the right to act', () => {
     show(lendOf({ canAct: true, isAtSignIn: true }));
 
     expect(screen.getByRole('status').textContent).toBe(
-      'The Lead does not act on a sign in page. Sign in and it continues.',
+      "The Lead doesn't act on a sign in page. Sign in and it continues.",
     );
   });
 });
@@ -161,7 +159,7 @@ describe('an ask on the line', () => {
     const lends = show(lendOf({ canAct: true, ask: askOf({ fields: FIELDS }) }));
 
     expect(screen.getByRole('status').textContent).toBe('Let the Lead press "Send invoice"?');
-    expect(screen.getByText('Northwind')).toBeTruthy();
+    screen.getByText('Northwind');
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Let it press',
       "Don't press",
@@ -182,9 +180,9 @@ describe('an ask on the line', () => {
     }));
     show(lendOf({ canAct: true, ask: askOf({ fields: many }) }));
 
-    expect(screen.getByText('Field 8')).toBeTruthy();
+    screen.getByText('Field 8');
     expect(screen.queryByText('Field 9')).toBeNull();
-    expect(screen.getByText('and 3 more fields')).toBeTruthy();
+    screen.getByText('and 3 more fields');
   });
 
   it('shows the full text of a write ask and offers to write', () => {
@@ -195,8 +193,8 @@ describe('an ask on the line', () => {
 
     expect(screen.getByRole('status').textContent).toBe('Let the Lead write this in Comment?');
     expect(document.querySelector('[data-browser-ask-text]')?.textContent).toBe(text);
-    expect(screen.getByRole('button', { name: 'Let it write' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: "Don't write" })).toBeTruthy();
+    screen.getByRole('button', { name: 'Let it write' });
+    screen.getByRole('button', { name: "Don't write" });
   });
 
   it('shows what a page wrote as plain text', () => {
@@ -207,7 +205,7 @@ describe('an ask on the line', () => {
       }),
     );
 
-    expect(screen.getByText('<b>Pay now</b>')).toBeTruthy();
+    screen.getByText('<b>Pay now</b>');
     expect(document.querySelector('[data-browser-ask-details] b')).toBeNull();
   });
 });

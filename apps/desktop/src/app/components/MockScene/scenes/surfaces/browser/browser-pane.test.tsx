@@ -157,10 +157,10 @@ describe('the browser pane scenes', () => {
     ['browser-act-ask-dark', 'Let the Lead press "Pay $85.00"?'],
     ['browser-act-write', 'Let the Lead write this in Comment?'],
     ['browser-act-write-dark', 'Let the Lead write this in Comment?'],
-    ['browser-act-signin', 'The Lead does not act on a sign in page. Sign in and it continues.'],
+    ['browser-act-signin', "The Lead doesn't act on a sign in page. Sign in and it continues."],
     [
       'browser-act-signin-dark',
-      'The Lead does not act on a sign in page. Sign in and it continues.',
+      "The Lead doesn't act on a sign in page. Sign in and it continues.",
     ],
   ])('shows the lend line of %s', async (id, text) => {
     mount({ id });

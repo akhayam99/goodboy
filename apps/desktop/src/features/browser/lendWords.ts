@@ -60,7 +60,7 @@ export const LENT_MARK = 'lent to the Lead';
 export const LENT_MARK_TITLE = 'Lent to the Lead';
 export const LET_ACT = 'Let it click and type';
 export const OPEN_TAB = 'Open the tab';
-export const SIGN_IN_LINE = 'The Lead does not act on a sign in page. Sign in and it continues.';
+export const SIGN_IN_LINE = "The Lead doesn't act on a sign in page. Sign in and it continues.";
 export const STOPPED_WAITING_LINE = 'The Lead stopped waiting. Nothing was pressed.';
 export const MAX_ASK_FIELDS = 8;
 

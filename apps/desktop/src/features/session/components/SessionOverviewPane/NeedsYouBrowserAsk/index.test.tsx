@@ -102,7 +102,7 @@ describe('a browser ask in the Needs you section', () => {
   it('says what the Lead asks and offers only Open the tab, never a yes', () => {
     show();
 
-    expect(screen.getByText('The Lead asks to press Send invoice on acme.test')).toBeTruthy();
+    screen.getByText('The Lead asks to press Send invoice on acme.test');
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Open the tab',
     ]);
