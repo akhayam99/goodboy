@@ -198,6 +198,15 @@ describe('the result of a comment in a read only diff', () => {
     expect(within(block).queryByRole('textbox')).toBeNull();
   });
 
+  it('offers Fix on an open comment only when the diff can change', () => {
+    mount({ key: 'open', isReadOnly: false });
+    within(card()).getByRole('button', { name: 'Fix' });
+    cleanup();
+
+    mount({ key: 'open', isReadOnly: true });
+    expect(within(card()).queryByRole('button', { name: 'Fix' })).toBeNull();
+  });
+
   it('still offers Apply, Reply and Discard on a diff you can change', () => {
     seedReadyFix();
     mount({ key: 'ready', isReadOnly: false });

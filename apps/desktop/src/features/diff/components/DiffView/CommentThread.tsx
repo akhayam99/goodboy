@@ -177,7 +177,7 @@ export const CommentThread = ({ thread, comments }: Props) => {
           {(thread.actions ?? []).map((action) => (
             <ThreadActionButton key={action.id} action={action} />
           ))}
-          <ThreadFixVerb thread={thread} />
+          {comments.isReadOnly === true ? null : <ThreadFixVerb thread={thread} />}
           {verbs.canReply ? (
             <button
               type="button"
