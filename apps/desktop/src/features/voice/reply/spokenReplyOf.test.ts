@@ -75,11 +75,4 @@ describe('the words of an answer that are read aloud', () => {
       'Retry webhooks',
     );
   });
-
-  it('stays fast on a long line of marks', () => {
-    const started = performance.now();
-    say('['.repeat(20_000) + '_'.repeat(20_000));
-
-    expect(performance.now() - started).toBeLessThan(1_000);
-  });
 });

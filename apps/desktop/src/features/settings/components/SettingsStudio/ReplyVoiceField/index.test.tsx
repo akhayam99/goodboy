@@ -1,19 +1,19 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../../shared/lib/db', async () =>
-  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ModelStatus } from '../../../../shared/speechModel/transcribeTypes';
+import type { ModelStatus } from '../../../../../shared/speechModel/transcribeTypes';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -23,12 +23,12 @@ import {
   storySpies,
   stubStoryInvoke,
   type StoryStore,
-} from '../../../../store/storyHarness';
-import { NAMES } from '../../../../shared/utils/names';
-import type { ReplyVoice } from '../../../voice/reply/replyTypes';
-import { aReplyVoice } from '../../../voice/testing/aReplyVoice';
-import { SETTING_VOICE_REPLY } from '../../settings';
-import { ReplyVoiceField } from './ReplyVoiceField';
+} from '../../../../../store/storyHarness';
+import { NAMES } from '../../../../../shared/utils/names';
+import type { ReplyVoice } from '../../../../voice/reply/replyTypes';
+import { aReplyVoice } from '../../../../voice/testing/aReplyVoice';
+import { SETTING_VOICE_REPLY } from '../../../settings';
+import { ReplyVoiceField } from '.';
 
 let store: StoryStore;
 let voices: ReadonlyArray<ReplyVoice> = [];

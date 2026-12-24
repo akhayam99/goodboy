@@ -15,7 +15,7 @@ import { useIsInCall } from '../useIsInCall';
 
 type Handled = Pick<ReplyTarget, 'heardId' | 'key'>;
 
-const stop = (): void => stopReply({ getState: useAppStore.getState });
+const stopSpeaking = (): void => stopReply({ getState: useAppStore.getState });
 
 const stopLeftover = (): void => {
   if (!isTauriRuntime()) {
@@ -37,14 +37,14 @@ export const useSpokenReply = (): void => {
 
   useEffect(() => {
     stopLeftover();
-    return stop;
+    return stopSpeaking;
   }, []);
 
   useEffect(() => {
     const state = useAppStore.getState();
     const speaking = state.voiceReplySpeaking;
     if (speaking !== null && (isQuiet || speaking.key !== key)) {
-      stop();
+      stopSpeaking();
     }
     const target = replyTargetOf({ state });
     const handled = handledRef.current;

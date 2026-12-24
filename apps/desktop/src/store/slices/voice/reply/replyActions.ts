@@ -10,7 +10,7 @@ import { replyVoicesOfferedOf } from '../../../../features/voice/reply/replyVoic
 import { replyVoicesWith } from '../../../../features/voice/reply/replyVoicesWith';
 import type { ReplyVoice } from '../../../../features/voice/reply/replyTypes';
 import { NOTHING_CHANGED } from '../../notifications/errorRecovery';
-import type { GetFn, NoteReplyVoiceParams, SetFn, SetReplyVoiceParams } from '../types';
+import type { GetFn, SetFn, SetReplyVoiceParams } from '../types';
 
 type Deps = {
   readonly set: SetFn;
@@ -24,12 +24,6 @@ type RunParams = {
 };
 
 export const createReplyActions = ({ set, get }: Deps) => {
-  const note = ({ voice }: NoteReplyVoiceParams): void => {
-    set(({ voiceReplyVoices: voices }) =>
-      voices === null ? {} : { voiceReplyVoices: replyVoicesWith({ voices, voice }) },
-    );
-  };
-
   const known = (): ReadonlyArray<ReplyVoice> => get().voiceReplyVoices?.voices ?? [];
 
   const offered = (): ReadonlyArray<ReplyVoice> =>
@@ -40,7 +34,7 @@ export const createReplyActions = ({ set, get }: Deps) => {
       for (const { language } of voices) {
         const voice = parsedReplyVoiceOf({ value: await command({ language }) });
         if (voice !== null) {
-          note({ voice });
+          get().noteReplyVoice({ voice });
         }
       }
     } catch (error: unknown) {
@@ -83,7 +77,6 @@ export const createReplyActions = ({ set, get }: Deps) => {
     });
 
   return {
-    noteReplyVoice: note,
     loadReplyVoices: async (): Promise<void> => {
       try {
         const [status] = await Promise.all([

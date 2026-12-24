@@ -54,7 +54,7 @@ const unmarkedOf = ({ text }: TextParams): string =>
     .replace(OPEN_UNDERSCORE, '$1')
     .replace(CLOSE_UNDERSCORE, '');
 
-const sentencesOf = ({ text }: TextParams): ReadonlyArray<string> => {
+const spokenSentencesOf = ({ text }: TextParams): ReadonlyArray<string> => {
   const sentences: string[] = [];
   let words: string[] = [];
   for (const word of text.split(/\s/).filter((part) => part !== '')) {
@@ -79,7 +79,7 @@ const cutAtWord = ({ text }: TextParams): string => {
 export const spokenReplyOf = ({ markdown }: Params): string | null => {
   const text = plainTextOf({ text: markdown }) ?? '';
   const spoken = paragraphsOf({ markdown: text })
-    .flatMap((paragraph) => sentencesOf({ text: unmarkedOf({ text: paragraph }) }))
+    .flatMap((paragraph) => spokenSentencesOf({ text: unmarkedOf({ text: paragraph }) }))
     .filter((sentence) => isSpeakableSentence({ sentence }))
     .slice(0, MAX_SENTENCES);
   const [first] = spoken;

@@ -20,7 +20,7 @@ import { retryHistoryEntry } from './retryHistoryEntry';
 import { renewConfirmWait } from './renewConfirmWait';
 import { retryStep } from './retryStep';
 import { createReplyActions } from './reply/replyActions';
-import { createSpeakingActions } from './reply/speakingActions';
+import { createReplyNotes } from './reply/replyNotes';
 import { runControl } from './runControl';
 import { runNearest } from './runNearest';
 import { startPlan } from './startPlan';
@@ -64,7 +64,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     ...createListenActions({ set }),
     ...createCardActions({ set }),
     ...createReplyActions({ set, get }),
-    ...createSpeakingActions({ set }),
+    ...createReplyNotes({ set }),
     loadVoiceThread: thread.loadVoiceThread,
     ensureVoiceTopic: thread.ensureVoiceTopic,
     recordVoiceTurn: thread.recordVoiceTurn,

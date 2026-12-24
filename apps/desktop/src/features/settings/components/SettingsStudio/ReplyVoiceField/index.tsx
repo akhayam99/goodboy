@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import { Button, Switch } from '@goodboy/ui';
-import { useAppStore } from '../../../../store';
-import { NAMES } from '../../../../shared/utils/names';
-import { isReplyVoiceOn } from '../../../voice/reply/isReplyVoiceOn';
-import { replyVoiceRowOf, type ReplyVoiceAction } from '../../../voice/reply/replyVoiceRowOf';
-import { replyVoicesOfferedOf } from '../../../voice/reply/replyVoicesOfferedOf';
-import { REPLY_VOICE_ROW } from '../../replyVoiceRow';
-import { SettingRow } from './SettingRow';
+import { useAppStore } from '../../../../../store';
+import { NAMES } from '../../../../../shared/utils/names';
+import { isReplyVoiceOn } from '../../../../voice/reply/isReplyVoiceOn';
+import { replyVoiceRowOf, type ReplyVoiceAction } from '../../../../voice/reply/replyVoiceRowOf';
+import { replyVoicesOfferedOf } from '../../../../voice/reply/replyVoicesOfferedOf';
+import { REPLY_VOICE_ROW } from '../../../replyVoiceRow';
+import { SettingRow } from '../SettingRow';
 
 const ACTION_LABELS = {
   cancel: 'Cancel download',

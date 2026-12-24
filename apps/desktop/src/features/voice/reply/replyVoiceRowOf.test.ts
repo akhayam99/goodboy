@@ -3,7 +3,7 @@ import type { ModelFailureKind } from '../../../shared/speechModel/transcribeTyp
 import { aReplyVoice } from '../testing/aReplyVoice';
 import { replyVoiceRowOf } from './replyVoiceRowOf';
 
-const READS = 'Goodboy reads aloud the answers to what you say.';
+const READS = 'Reads aloud the answers to what you say.';
 
 describe('replyVoiceRowOf', () => {
   it('draws no row when no voice can be offered', () => {

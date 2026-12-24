@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { IconButton } from '@goodboy/ui';
 import { VolumeMute, VolumeUp } from '@goodboy/ui/icons';
-import { useAppStore } from '../../../../store';
-import { openSettings } from '../../../settings/openSettings';
-import { REPLY_VOICE_ROW } from '../../../settings/replyVoiceRow';
-import { isReplyVoiceOn } from '../../reply/isReplyVoiceOn';
-import { replyVoicesOfferedOf } from '../../reply/replyVoicesOfferedOf';
+import { useAppStore } from '../../../../../store';
+import { openSettings } from '../../../../settings/openSettings';
+import { REPLY_VOICE_ROW } from '../../../../settings/replyVoiceRow';
+import { isReplyVoiceOn } from '../../../reply/isReplyVoiceOn';
+import { replyVoicesOfferedOf } from '../../../reply/replyVoicesOfferedOf';
 
 export const ReplyVoiceButton = () => {
   const voices = useAppStore((state) => state.voiceReplyVoices);

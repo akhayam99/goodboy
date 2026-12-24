@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../../shared/lib/db', async () =>
-  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,11 +20,11 @@ import {
   resetStoryStore,
   storySpies,
   type StoryStore,
-} from '../../../../store/storyHarness';
-import { SETTING_VOICE_REPLY } from '../../../settings/settings';
-import type { ReplyVoice } from '../../reply/replyTypes';
-import { aReplyVoice } from '../../testing/aReplyVoice';
-import { ReplyVoiceButton } from './ReplyVoiceButton';
+} from '../../../../../store/storyHarness';
+import { SETTING_VOICE_REPLY } from '../../../../settings/settings';
+import type { ReplyVoice } from '../../../reply/replyTypes';
+import { aReplyVoice } from '../../../testing/aReplyVoice';
+import { ReplyVoiceButton } from '.';
 
 const NAME = 'Read answers aloud';
 const READY = [

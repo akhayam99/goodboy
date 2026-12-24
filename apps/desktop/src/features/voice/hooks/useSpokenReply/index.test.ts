@@ -59,6 +59,7 @@ const stubVoice = ({ speak }: { readonly speak: () => unknown }): void =>
   });
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   await resetStoryStore();
   vi.spyOn(document, 'hasFocus').mockReturnValue(true);
   stubVoice({ speak: () => null });
@@ -78,6 +79,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   useCallChipRecorderStore.setState({ snapshot: null });
   useCallPresenceStore.setState({ snapshot: null });
@@ -93,7 +95,7 @@ const spokenTexts = (): ReadonlyArray<unknown> =>
 
 const settle = (): Promise<void> =>
   act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await vi.advanceTimersByTimeAsync(0);
   });
 
 type AnswerParams = {

@@ -260,7 +260,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
     key: REPLY_VOICE_ROW,
     label: NAMES.replyVoice,
-    help: 'Goodboy reads aloud the answers to what you say.',
+    help: 'Reads aloud the answers to what you say.',
     page: VOICE,
     band: 'Speech',
     formerNames: ['Read answers aloud', 'Spoken answers'],

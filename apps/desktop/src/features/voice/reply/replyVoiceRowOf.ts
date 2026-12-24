@@ -23,15 +23,16 @@ type StateParams = SizeParams & {
   readonly state: ModelState;
 };
 
-const READS = 'Goodboy reads aloud the answers to what you say.';
+const READS = 'Reads aloud the answers to what you say.';
 
-const bytesOf = ({ voices }: SizeParams): number =>
+const voiceBytesOf = ({ voices }: SizeParams): number =>
   voices.reduce((total, { model }) => total + model.sizeBytes, 0);
 
-const sizeOf = ({ voices }: SizeParams): string => formatBytes({ bytes: bytesOf({ voices }) });
+const voiceSizeOf = ({ voices }: SizeParams): string =>
+  formatBytes({ bytes: voiceBytesOf({ voices }) });
 
-const percentOf = ({ voices }: SizeParams): number => {
-  const total = bytesOf({ voices });
+const donePercentOf = ({ voices }: SizeParams): number => {
+  const total = voiceBytesOf({ voices });
   const done = voices.reduce(
     (sum, { model }) => sum + (model.state === 'ready' ? model.sizeBytes : model.doneBytes),
     0,
@@ -48,7 +49,7 @@ export const replyVoiceRowOf = ({ voices, isOn }: Params): ReplyVoiceRow | null 
   }
   if (hasState({ voices, state: 'downloading' })) {
     return {
-      line: `Downloading the voice, ${percentOf({ voices })}% of ${sizeOf({ voices })}.`,
+      line: `Downloading the voice, ${donePercentOf({ voices })}% of ${voiceSizeOf({ voices })}.`,
       isProblem: false,
       action: 'cancel',
     };
@@ -63,7 +64,7 @@ export const replyVoiceRowOf = ({ voices, isOn }: Params): ReplyVoiceRow | null 
   const missing = voices.filter(({ model }) => model.state !== 'ready');
   if (isOn && missing.length > 0) {
     return {
-      line: `${READS} ${sizeOf({ voices: missing })} left to download.`,
+      line: `${READS} ${voiceSizeOf({ voices: missing })} left to download.`,
       isProblem: false,
       action: 'download',
     };
@@ -71,13 +72,13 @@ export const replyVoiceRowOf = ({ voices, isOn }: Params): ReplyVoiceRow | null 
   const ready = voices.filter(({ model }) => model.state === 'ready');
   if (ready.length === 0) {
     return {
-      line: `${READS} One download of ${sizeOf({ voices })}.`,
+      line: `${READS} One download of ${voiceSizeOf({ voices })}.`,
       isProblem: false,
       action: null,
     };
   }
   return {
-    line: `${READS} ${sizeOf({ voices: ready })} on disk.`,
+    line: `${READS} ${voiceSizeOf({ voices: ready })} on disk.`,
     isProblem: false,
     action: 'remove',
   };
