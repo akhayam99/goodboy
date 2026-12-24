@@ -12,6 +12,41 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.66.5
+
+This release makes the assistant hold a conversation, use your terminal and explain how Goodboy works.
+
+### New
+
+#### A conversation that goes on
+<!-- gb area=app pr=2928 -->
+
+The assistant now remembers what you said, what it did and what it answered, also after a restart. Say "open the terminal", then "update it", or answer its question with "the second one". **New topic** in the head of the chat starts clean, and so does saying "new topic".
+
+#### Your terminal and your projects, by voice
+<!-- gb area=app pr=2928 -->
+
+Say "press y" and the key goes to the program that waits on screen. Ask what a terminal shows, or have a command run there after you read it and say yes. "Update all my projects" brings main up to date and tells you how each one went. Goodboy never types into a password prompt.
+
+#### Ask how Goodboy works
+<!-- gb area=app pr=2928 -->
+
+Ask "how do workflows work?" or "where do I find the shortcuts?" and you get a short answer from the guide, with its page one click away. "What should I do now" gives you one next step.
+
+### Improved
+
+#### Your words, heard and shown better
+<!-- gb area=app pr=2928 -->
+
+Your words now show as plain text while you speak, in place of the moving characters. A doubtful phrase is listened to twice, which takes about half a second more. When speech still gets a word wrong, the chat shows the sentence you meant, and you can hover it to read what was heard.
+
+### Fixed
+- Fixed Italian phrases written as English ones when you switch between the two languages. <!-- gb area=app pr=2928 -->
+- Fixed words that showed up from noise when nobody was speaking. <!-- gb area=app pr=2928 -->
+- Fixed an answer landing in the wrong conversation when you changed workspace before it arrived. <!-- gb area=app pr=2928 -->
+- Fixed one window losing what you had said in another window of the same workspace. <!-- gb area=app pr=2928 -->
+- Fixed the empty workflow list naming a button that does not exist. <!-- gb area=app pr=2928 -->
+
 ## Goodboy v0.66.4
 
 This release lets you sign in to sites in the browser with a touch, and take a line out of a transcript.
