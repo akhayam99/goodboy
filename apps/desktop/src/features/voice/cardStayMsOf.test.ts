@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cardStayMsOf } from './cardStayMsOf';
 import type { CardView } from './cardViewOf';
+import { DOWNLOADING_LINE } from './downloadingLine';
 
 const words = (count: number): string => Array.from({ length: count }, () => 'word').join(' ');
 
@@ -64,5 +65,13 @@ describe('how long a card stays', () => {
     ).toBeNull();
     expect(cardStayMsOf({ view: { ...notice, line: words(6) } })).toBe(6_000);
     expect(cardStayMsOf({ view: { ...notice, line: words(24) } })).toBe(8_000);
+  });
+
+  it('keeps the line of a speech model on its way', () => {
+    expect(
+      cardStayMsOf({
+        view: { kind: 'notice', id: 'downloading', line: DOWNLOADING_LINE, action: null },
+      }),
+    ).toBeNull();
   });
 });

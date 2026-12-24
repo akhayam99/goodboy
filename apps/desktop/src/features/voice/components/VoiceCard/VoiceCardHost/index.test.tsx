@@ -377,6 +377,38 @@ describe('the lines that used to live only in the chat', () => {
     Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
   });
 
+  it('keeps the download on the card until it is ready or fails, retry included', async () => {
+    Reflect.set(window, '__TAURI_INTERNALS__', {});
+    let status = modelStatusOf({ state: 'failed', failure: 'network', revision: 1 });
+    stubStoryInvoke({
+      transcribe_model_status: () => status,
+      transcribe_model_retry: () => status,
+    });
+    mount();
+    act(() => store.getState().setVoiceMic({ mic: 'downloading' }));
+    await settle();
+    pass(60_000);
+    expect(buttons()).toEqual(['Retry download']);
+
+    status = modelStatusOf({ state: 'downloading', revision: 2 });
+    fireEvent.click(must(card()?.querySelector('button:not([aria-label="Close"])') ?? null));
+    await settle();
+    expect(buttons()).toEqual([]);
+    pass(60_000);
+    expect(card()?.textContent).toContain('percent. Typing works now.');
+    cleanup();
+
+    status = modelStatusOf({ state: 'ready', revision: 3 });
+    mount();
+    await settle();
+    expect(card()?.textContent).toContain('The speech model is ready.');
+    pass(5_900);
+    expect(card()).not.toBeNull();
+    pass(200);
+    expect(card()).toBeNull();
+    Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
+  });
+
   it.each([
     LISTEN_NOTES.quiet,
     LISTEN_NOTES.deviceLost,

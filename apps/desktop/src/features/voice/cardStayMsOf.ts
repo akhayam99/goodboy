@@ -1,4 +1,5 @@
 import type { CardView } from './cardViewOf';
+import { DOWNLOADING_LINE } from './downloadingLine';
 
 const DONE_MS = 6_000;
 const UNHEARD_MS = 4_000;
@@ -31,7 +32,7 @@ export const cardStayMsOf = ({ view }: Params): number | null => {
   if (view.kind === 'answer') {
     return readMsOf({ text: view.markdown });
   }
-  if (view.kind === 'notice' && view.action === null) {
+  if (view.kind === 'notice' && view.action === null && view.line !== DOWNLOADING_LINE) {
     return readMsOf({ text: view.line });
   }
   return null;
