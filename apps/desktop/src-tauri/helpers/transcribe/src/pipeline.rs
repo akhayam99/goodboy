@@ -59,7 +59,7 @@ pub trait Decoder {
         self.decode(job.samples, job.language)
     }
 
-    fn command_guesses(&mut self) -> Option<Vec<Guess>> {
+    fn command_guesses(&mut self, _samples: &[f32]) -> Option<Vec<Guess>> {
         None
     }
 
@@ -376,7 +376,7 @@ mod tests {
             })
         }
 
-        fn command_guesses(&mut self) -> Option<Vec<Guess>> {
+        fn command_guesses(&mut self, _: &[f32]) -> Option<Vec<Guess>> {
             Some(vec![Guess {
                 language: self.detected.to_string(),
                 probability: 0.9,
@@ -389,6 +389,7 @@ mod tests {
         let job = CommandJob {
             language: AUTO_LANGUAGE.to_string(),
             vocabulary: Vec::new(),
+            words: Default::default(),
             offered: Vec::new(),
             settled: None,
             is_partial: false,

@@ -141,6 +141,7 @@ fn a_language_outside_the_offered_six_is_refused() {
         window_label: "main",
         language: "xx",
         vocabulary: Vec::new(),
+        words: Default::default(),
         offered: Vec::new(),
         settled: None,
     });
@@ -279,6 +280,7 @@ fn begin_auto(rig: &Rig, vocabulary: Vec<String>) -> String {
             window_label: "main",
             language: "auto",
             vocabulary,
+            words: Default::default(),
             offered: Vec::new(),
             settled: Some("auto".to_string()),
         })
@@ -344,6 +346,40 @@ fn the_vocabulary_is_trimmed_and_bounded() {
     let requests = rig.speech.requests.lock().unwrap();
     assert_eq!(requests[0].vocabulary.len(), MAX_VOCABULARY_WORDS);
     assert_eq!(requests[0].vocabulary[0], "payments-api");
+}
+
+#[test]
+fn the_words_of_each_spoken_language_go_out_bounded_with_every_phrase() {
+    let rig = rig();
+    let long: Vec<String> = (0..200).map(|index| format!("parola-{index}")).collect();
+    let id = rig
+        .captures
+        .start(StartParams {
+            window_label: "main",
+            language: "auto",
+            vocabulary: Vec::new(),
+            words: [
+                ("it".to_string(), long),
+                ("en".to_string(), vec![" open ".to_string()]),
+                ("auto".to_string(), vec!["x".to_string()]),
+                ("tlh".to_string(), vec!["x".to_string()]),
+            ]
+            .into(),
+            offered: Vec::new(),
+            settled: None,
+        })
+        .unwrap();
+    rig.mic.say(1.0);
+    rig.captures.partial(&id);
+    rig.captures.stop(&id).unwrap().run();
+    let requests = rig.speech.requests.lock().unwrap();
+    assert_eq!(requests.len(), 2);
+    for request in requests.iter() {
+        let languages: Vec<&str> = request.words.keys().map(String::as_str).collect();
+        assert_eq!(languages, ["en", "it"]);
+        assert_eq!(request.words["it"].len(), MAX_VOCABULARY_WORDS);
+        assert_eq!(request.words["en"], vec!["open".to_string()]);
+    }
 }
 
 #[test]

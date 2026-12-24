@@ -30,11 +30,14 @@ pub(crate) struct Reply {
     pub utterances: Vec<WireUtterance>,
 }
 
+pub(crate) type LanguageWords = std::collections::BTreeMap<String, Vec<String>>;
+
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct CommandRequest {
     pub samples: Vec<f32>,
     pub language: String,
     pub vocabulary: Vec<String>,
+    pub words: LanguageWords,
     pub offered: Vec<String>,
     pub settled: Option<String>,
     pub is_partial: bool,
@@ -275,6 +278,7 @@ impl HelperLink for ProcessLink {
             language: request.language.clone(),
             sample_count: request.samples.len() as u32,
             vocabulary: request.vocabulary.clone(),
+            words: request.words.clone(),
             offered: request.offered.clone(),
             settled: request.settled.clone(),
             is_partial: request.is_partial,

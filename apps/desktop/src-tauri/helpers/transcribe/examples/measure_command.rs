@@ -4,6 +4,7 @@ use std::process::ExitCode;
 use std::time::Instant;
 
 use goodboy_transcribe::command::CommandJob;
+use goodboy_transcribe::evidence::LanguageWords;
 use goodboy_transcribe::pipeline::Pipeline;
 use goodboy_transcribe::whisper::WhisperDecoder;
 
@@ -17,31 +18,6 @@ const NAMES: [&str; 5] = [
     "Harborline",
     "Northwind",
 ];
-const VERBS: [&str; 22] = [
-    "merge",
-    "mergia",
-    "pull request",
-    "push",
-    "deploy",
-    "branch",
-    "commit",
-    "review",
-    "archivia",
-    "archive",
-    "sessione",
-    "session",
-    "apri",
-    "open",
-    "lancia",
-    "launch",
-    "diff",
-    "rebase",
-    "staging",
-    "production",
-    "terminale",
-    "calendario",
-];
-
 struct Phrase {
     kind: String,
     language: String,
@@ -51,9 +27,11 @@ struct Phrase {
 struct Spoken {
     language: String,
     offered: Vec<String>,
+    words: LanguageWords,
 }
 
 struct Outcome {
+    line: usize,
     errors: usize,
     words: usize,
     names_seen: usize,
@@ -246,16 +224,18 @@ fn phrases(dir: &Path, set: &str) -> Vec<Phrase> {
 }
 
 fn vocabulary(mode: &str) -> Vec<String> {
-    let names = NAMES.iter().map(|name| name.to_string());
     match mode {
         "none" => Vec::new(),
-        "names" => names.collect(),
-        _ => VERBS
-            .iter()
-            .map(|verb| verb.to_string())
-            .chain(names)
-            .collect(),
+        _ => NAMES.iter().map(|name| name.to_string()).collect(),
     }
+}
+
+fn command_words(path: &str) -> LanguageWords {
+    if path == "none" {
+        return LanguageWords::new();
+    }
+    let text = fs::read_to_string(path).unwrap_or_else(|error| panic!("{path}: {error}"));
+    serde_json::from_str(&text).expect("the command words by language")
 }
 
 fn run(
@@ -267,6 +247,7 @@ fn run(
     let job = CommandJob {
         language: spoken.language.clone(),
         vocabulary: vocabulary.to_vec(),
+        words: spoken.words.clone(),
         offered: spoken.offered.clone(),
         settled: None,
         is_partial: false,
@@ -290,7 +271,7 @@ fn main() -> ExitCode {
             .find_map(|arg| arg.strip_prefix(&format!("--{name}=")).map(str::to_string))
             .unwrap_or_else(|| fallback.to_string())
     };
-    let vocab = vocabulary(&flag("vocab", "full"));
+    let vocab = vocabulary(&flag("vocab", "names"));
     let set = flag("set", "cmd_mix");
     let floor: f32 = flag("noise", "0").parse().expect("a noise amplitude");
     let spoken = Spoken {
@@ -300,6 +281,13 @@ fn main() -> ExitCode {
             .filter(|entry| !entry.is_empty())
             .map(str::to_string)
             .collect(),
+        words: command_words(&flag(
+            "words",
+            concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/tests/speech/command_words.json"
+            ),
+        )),
     };
     let is_fresh = flag("fresh", "no") == "yes";
     let load = || Pipeline::new(WhisperDecoder::load(model).expect("load the model"));
@@ -341,6 +329,7 @@ fn main() -> ExitCode {
         outcomes.push((
             phrase,
             Outcome {
+                line: index + 1,
                 errors: edit_distance(&reference, &fold(&heard)),
                 words: reference.len(),
                 names_seen,
@@ -411,6 +400,25 @@ fn main() -> ExitCode {
         outcomes.len(),
         errors as f32 / words.max(1) as f32 * 100.0
     );
+    for (name, parity) in [("odd", 1), ("even", 0)] {
+        let half: Vec<&(Phrase, Outcome)> = outcomes
+            .iter()
+            .filter(|(_, outcome)| outcome.line % 2 == parity)
+            .collect();
+        let right = half
+            .iter()
+            .filter(|(phrase, outcome)| {
+                outcome.language.as_deref() == Some(phrase.language.as_str())
+            })
+            .count();
+        let errors: usize = half.iter().map(|(_, outcome)| outcome.errors).sum();
+        let words: usize = half.iter().map(|(_, outcome)| outcome.words).sum();
+        println!(
+            "{name:5} lines language right {right}/{} WER {:.1}%",
+            half.len(),
+            errors as f32 / words.max(1) as f32 * 100.0
+        );
+    }
     println!("ms per phrase mean {mean:.0} p50 {p50:.0} p95 {p95:.0} (bar {P50_BAR_MS:.0})");
     match mixed_wer <= MIXED_WER_BAR && p50 <= P50_BAR_MS && false_texts == 0 {
         true => ExitCode::SUCCESS,

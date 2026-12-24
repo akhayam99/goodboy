@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::io::{self, Read, Write};
 
 use serde::{Deserialize, Serialize};
@@ -33,6 +34,8 @@ pub enum Request {
         sample_count: u32,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         vocabulary: Vec<String>,
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        words: BTreeMap<String, Vec<String>>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         offered: Vec<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -247,6 +250,7 @@ mod tests {
             language: "auto".to_string(),
             sample_count: 2,
             vocabulary: vec!["ledger-core".to_string(), "notify-relay".to_string()],
+            words: BTreeMap::from([("it".to_string(), vec!["apri".to_string()])]),
             offered: vec!["it".to_string(), "en".to_string()],
             settled: Some("it".to_string()),
             is_partial: true,
@@ -275,6 +279,7 @@ mod tests {
                 language: "it".to_string(),
                 sample_count: 0,
                 vocabulary: Vec::new(),
+                words: BTreeMap::new(),
                 offered: Vec::new(),
                 settled: None,
                 is_partial: false

@@ -177,6 +177,7 @@ fn answer(request: Request, samples: Vec<f32>, backend: &mut impl Backend) -> Re
             id,
             language,
             vocabulary,
+            words,
             offered,
             settled,
             is_partial,
@@ -185,6 +186,7 @@ fn answer(request: Request, samples: Vec<f32>, backend: &mut impl Backend) -> Re
             let job = CommandJob {
                 language,
                 vocabulary,
+                words,
                 offered,
                 settled,
                 is_partial,
@@ -679,6 +681,7 @@ mod tests {
             language: language.to_string(),
             sample_count: samples.len() as u32,
             vocabulary: vec!["ledger-core".to_string()],
+            words: std::collections::BTreeMap::new(),
             offered: Vec::new(),
             settled: None,
             is_partial: false,

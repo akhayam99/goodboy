@@ -6,7 +6,7 @@ use tauri::{State, Window};
 use super::error::VoiceError;
 use super::session::{Captures, ListenParams, StartParams};
 use super::types::{
-    ListeningStarted, MicPermission, StartedCapture, LISTEN_STEP_MS, PARTIAL_EVERY_MS,
+    ListeningStarted, MicPermission, StartedCapture, Vocabulary, LISTEN_STEP_MS, PARTIAL_EVERY_MS,
 };
 
 fn check_window(caller: &str, claimed: &str) -> Result<(), VoiceError> {
@@ -33,7 +33,7 @@ pub(crate) async fn voice_capture_start(
     window: Window,
     window_label: String,
     language: String,
-    vocabulary: Vec<String>,
+    vocabulary: Vocabulary,
     offered: Vec<String>,
     settled: Option<String>,
 ) -> Result<StartedCapture, VoiceError> {
@@ -42,7 +42,8 @@ pub(crate) async fn voice_capture_start(
         let capture_id = captures.start(StartParams {
             window_label: &window_label,
             language: &language,
-            vocabulary,
+            vocabulary: vocabulary.names,
+            words: vocabulary.words,
             offered,
             settled,
         })?;
@@ -70,7 +71,7 @@ pub(crate) async fn voice_listen_start(
     window: Window,
     window_label: String,
     language: String,
-    vocabulary: Vec<String>,
+    vocabulary: Vocabulary,
     offered: Vec<String>,
     settled: Option<String>,
 ) -> Result<ListeningStarted, VoiceError> {
@@ -79,7 +80,8 @@ pub(crate) async fn voice_listen_start(
         let started = captures.listen_start(ListenParams {
             window_label: &window_label,
             language: &language,
-            vocabulary,
+            vocabulary: vocabulary.names,
+            words: vocabulary.words,
             offered,
             settled,
         })?;

@@ -7,17 +7,19 @@ type Params = VoiceLanguageHints & {
   readonly vocabulary: ReadonlyArray<string>;
 };
 
-export const voiceCaptureStart = ({
+export const voiceCaptureStart = async ({
   windowLabel,
   language,
   vocabulary,
   offered,
   settled,
-}: Params): Promise<StartedCapture> =>
-  invokeCommand<StartedCapture>('voice_capture_start', {
+}: Params): Promise<StartedCapture> => {
+  const { commandWordsOf } = await import('../../commands/commandWordsOf');
+  return invokeCommand<StartedCapture>('voice_capture_start', {
     windowLabel,
     language,
-    vocabulary,
+    vocabulary: { names: vocabulary, words: commandWordsOf({ languages: offered }) },
     offered,
     settled,
   });
+};

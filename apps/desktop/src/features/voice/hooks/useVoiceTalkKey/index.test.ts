@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { holdClock } from '../../../../test/holdClock';
 import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../../store/storyHarness';
 import type { CommandError } from '../../../../shared/lib/invokeCommand';
+import { commandWordsOf } from '../../../commands/commandWordsOf';
 import type { VoiceLanguage } from '../../voiceTypes';
 import { TAP_MAX_MS } from '../../tapOrHoldOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
@@ -86,7 +87,10 @@ describe('useVoiceTalkKey', () => {
       {
         windowLabel: 'main',
         language: 'it',
-        vocabulary: ['ledger-core'],
+        vocabulary: {
+          names: ['ledger-core'],
+          words: commandWordsOf({ languages: ['it', 'en'] }),
+        },
         offered: ['it', 'en'],
         settled: 'it',
       },
@@ -144,7 +148,10 @@ describe('useVoiceTalkKey', () => {
       {
         windowLabel: 'main',
         language: 'de',
-        vocabulary: ['ledger-core'],
+        vocabulary: {
+          names: ['ledger-core'],
+          words: commandWordsOf({ languages: ['it', 'en'] }),
+        },
         offered: ['it', 'en'],
         settled: 'it',
       },

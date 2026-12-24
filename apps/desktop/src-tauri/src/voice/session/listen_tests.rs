@@ -39,6 +39,7 @@ pub(super) fn listen(rig: &Rig, window_label: &str) -> Result<String, VoiceError
             window_label,
             language: "it",
             vocabulary: vec!["ledger-core".to_string()],
+            words: Default::default(),
             offered: vec!["it".to_string()],
             settled: None,
         })
@@ -343,6 +344,7 @@ fn a_second_start_from_the_same_window_returns_the_live_listening() {
             window_label: "main",
             language: "it",
             vocabulary: Vec::new(),
+            words: Default::default(),
             offered: Vec::new(),
             settled: None,
         })
@@ -522,6 +524,7 @@ fn other_window_params() -> ListenParams<'static> {
         window_label: "win-2",
         language: "it",
         vocabulary: Vec::new(),
+        words: Default::default(),
         offered: Vec::new(),
         settled: None,
     }

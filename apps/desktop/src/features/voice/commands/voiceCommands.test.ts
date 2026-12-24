@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../store/storyHarness';
+import { commandWordsOf } from '../../commands/commandWordsOf';
 import { voiceCaptureCancel } from './voiceCaptureCancel';
 import { voiceCaptureStart } from './voiceCaptureStart';
 import { voiceCaptureStop } from './voiceCaptureStop';
@@ -41,7 +42,7 @@ describe('voice command wrappers', () => {
     expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_capture_start', {
       windowLabel: 'win-2',
       language: 'auto',
-      vocabulary: ['ledger-core'],
+      vocabulary: { names: ['ledger-core'], words: commandWordsOf({ languages: ['it', 'en'] }) },
       offered: ['it', 'en'],
       settled: null,
     });
@@ -92,7 +93,7 @@ describe('voice command wrappers', () => {
     expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_listen_start', {
       windowLabel: 'win-2',
       language: 'auto',
-      vocabulary: ['ledger-core'],
+      vocabulary: { names: ['ledger-core'], words: commandWordsOf({ languages: ['it', 'en'] }) },
       offered: ['it', 'en'],
       settled: 'it',
     });
