@@ -240,30 +240,51 @@ fn report_of(state: DivergenceState) -> BaseDivergence {
     }
 }
 
-#[test]
-fn a_second_caller_during_a_check_waits_for_it_instead_of_fetching_again() {
-    let key = format!("coalesce-in-flight-{}", std::process::id());
+fn two_callers(key: &str, second_max_age: Duration, delay_ms: u64) -> (u32, Vec<BaseDivergence>) {
     let runs = Arc::new(AtomicU32::new(0));
-    let threads: Vec<_> = (0..2)
-        .map(|_| {
-            let key = key.clone();
+    let threads: Vec<_> = [Duration::ZERO, second_max_age]
+        .into_iter()
+        .enumerate()
+        .map(|(index, max_age)| {
+            let key = key.to_string();
             let runs = Arc::clone(&runs);
             std::thread::spawn(move || {
-                coalesced(&key, Duration::ZERO, || {
-                    runs.fetch_add(1, Ordering::SeqCst);
+                if index == 1 {
+                    std::thread::sleep(Duration::from_millis(delay_ms));
+                }
+                coalesced(&key, max_age, || {
+                    let run = runs.fetch_add(1, Ordering::SeqCst);
                     std::thread::sleep(Duration::from_millis(300));
-                    report_of(DivergenceState::Behind)
+                    report_of(
+                        [DivergenceState::Behind, DivergenceState::UpToDate][run.min(1) as usize],
+                    )
                 })
             })
         })
         .collect();
-
-    let reports: Vec<_> = threads
+    let reports = threads
         .into_iter()
         .map(|thread| thread.join().unwrap())
         .collect();
+    (runs.load(Ordering::SeqCst), reports)
+}
 
-    assert_eq!(runs.load(Ordering::SeqCst), 1);
+#[test]
+fn a_forced_caller_entering_during_a_check_gets_its_own_check() {
+    let key = format!("coalesce-forced-{}", std::process::id());
+    let (runs, reports) = two_callers(&key, Duration::ZERO, 100);
+
+    assert_eq!(runs, 2);
+    assert_eq!(reports[0].state, DivergenceState::Behind);
+    assert_eq!(reports[1].state, DivergenceState::UpToDate);
+}
+
+#[test]
+fn a_caller_with_an_age_limit_entering_during_a_check_waits_for_it() {
+    let key = format!("coalesce-in-flight-{}", std::process::id());
+    let (runs, reports) = two_callers(&key, Duration::from_secs(300), 100);
+
+    assert_eq!(runs, 1);
     assert!(reports
         .iter()
         .all(|report| report.state == DivergenceState::Behind));

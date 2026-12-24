@@ -1,4 +1,4 @@
-use super::prepare::prepare;
+use super::prepare::{prepare, Rules};
 
 pub const MAX_TOKENS: usize = 50;
 const SENTENCE_ENDINGS: &str = ".!...?";
@@ -67,8 +67,8 @@ fn segments(tokens: &dyn Tokens, ids: &[u32], starts: &[usize]) -> Result<Vec<Se
         .collect()
 }
 
-pub fn split(tokens: &dyn Tokens, text: &str) -> Result<Vec<String>, String> {
-    let Some(prepared) = prepare(text) else {
+pub fn split(tokens: &dyn Tokens, text: &str, rules: &Rules) -> Result<Vec<String>, String> {
+    let Some(prepared) = prepare(text, rules) else {
         return Ok(Vec::new());
     };
     let ids = tokens.encode(prepared.text.trim())?;
@@ -137,14 +137,19 @@ mod tests {
 
     #[test]
     fn a_short_text_is_one_chunk() {
-        let chunks = split(&WordTokens, "Fatto. Se cambi idea, puoi annullare.").expect("split");
+        let chunks = split(
+            &WordTokens,
+            "Fatto. Se cambi idea, puoi annullare.",
+            &Rules::of("it"),
+        )
+        .expect("split");
         assert_eq!(chunks, vec!["Fatto. Se cambi idea, puoi annullare."]);
     }
 
     #[test]
     fn a_long_text_breaks_between_sentences() {
         let text = [sentence(30, "."), sentence(30, "?"), sentence(5, "!")].join(" ");
-        let chunks = split(&WordTokens, &text).expect("split");
+        let chunks = split(&WordTokens, &text, &Rules::of("it")).expect("split");
         assert_eq!(chunks.len(), 2);
         assert!(chunks[0].ends_with("parola29."));
         assert!(chunks[1].starts_with("parola0"));
@@ -154,27 +159,29 @@ mod tests {
     #[test]
     fn a_sentence_that_is_too_long_breaks_on_commas() {
         let text = format!("{} {}", sentence(40, ","), sentence(40, "."));
-        let chunks = split(&WordTokens, &text).expect("split");
+        let chunks = split(&WordTokens, &text, &Rules::of("it")).expect("split");
         assert_eq!(chunks.len(), 2);
         assert!(chunks[0].ends_with("parola39,"));
     }
 
     #[test]
     fn a_sentence_that_is_too_long_and_has_no_comma_stays_whole() {
-        let chunks = split(&WordTokens, &sentence(80, ".")).expect("split");
+        let chunks = split(&WordTokens, &sentence(80, "."), &Rules::of("it")).expect("split");
         assert_eq!(chunks.len(), 1);
     }
 
     #[test]
     fn a_decimal_number_is_not_a_sentence_end() {
         let text = format!("{} La versione 3.14 \u{e8} uscita.", sentence(48, "."));
-        let chunks = split(&WordTokens, &text).expect("split");
+        let chunks = split(&WordTokens, &text, &Rules::of("it")).expect("split");
         assert_eq!(chunks.len(), 2);
         assert_eq!(chunks[1], "La versione 3.14 \u{e8} uscita.");
     }
 
     #[test]
     fn an_empty_text_has_no_chunk() {
-        assert!(split(&WordTokens, "   ").expect("split").is_empty());
+        assert!(split(&WordTokens, "   ", &Rules::of("it"))
+            .expect("split")
+            .is_empty());
     }
 }

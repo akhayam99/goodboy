@@ -295,7 +295,7 @@ const placeCaret = ({ element, value, at }: CaretParams): void => {
 const press = (): void => {
   act(() => {
     window.dispatchEvent(
-      new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true }),
+      new KeyboardEvent('keydown', { code: 'Space', ctrlKey: true, cancelable: true }),
     );
   });
 };
@@ -303,7 +303,7 @@ const press = (): void => {
 const release = (): void => {
   act(() => {
     holdClock.pass({ ms: 1000 });
-    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', ctrlKey: true }));
   });
 };
 

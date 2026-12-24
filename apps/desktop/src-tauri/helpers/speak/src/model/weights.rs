@@ -69,6 +69,18 @@ impl Weights {
         })
     }
 
+    pub fn has(&self, name: &str) -> bool {
+        self.entries.contains_key(name)
+    }
+
+    pub fn layer_count(&self) -> usize {
+        (0..)
+            .take_while(|index| {
+                self.has(&format!("flow_lm.transformer.layers.{index}.norm1.weight"))
+            })
+            .count()
+    }
+
     fn bytes(&self, name: &str) -> Result<(&Entry, Vec<u8>)> {
         let Some(entry) = self.entries.get(name) else {
             candle_core::bail!("the weights have no {name}");
@@ -226,6 +238,36 @@ mod tests {
         ));
         std::fs::write(&path, 4_096_u64.to_le_bytes()).expect("written");
         assert!(Weights::open(&path).is_err());
+        std::fs::remove_file(path).expect("removed");
+    }
+
+    fn header_of_layers(count: usize) -> String {
+        let fields: Vec<String> = (0..count)
+            .map(|index| {
+                format!(
+                    r#""flow_lm.transformer.layers.{index}.norm1.weight":{{"dtype":"F32","shape":[1],"data_offsets":[0,4]}}"#
+                )
+            })
+            .collect();
+        format!("{{{}}}", fields.join(","))
+    }
+
+    #[test]
+    fn the_layers_of_the_model_are_counted_from_its_header() {
+        for count in [0, 5, 6, 24] {
+            let path = file_with(&header_of_layers(count), &[0; 4]);
+            let weights = Weights::open(&path).expect("opens");
+            assert_eq!(weights.layer_count(), count);
+            std::fs::remove_file(path).expect("removed");
+        }
+    }
+
+    #[test]
+    fn a_gap_in_the_layers_stops_the_count() {
+        let header = header_of_layers(3).replace("layers.1.", "layers.9.");
+        let path = file_with(&header, &[0; 4]);
+        let weights = Weights::open(&path).expect("opens");
+        assert_eq!(weights.layer_count(), 1);
         std::fs::remove_file(path).expect("removed");
     }
 }

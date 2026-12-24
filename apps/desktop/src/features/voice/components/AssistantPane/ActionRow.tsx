@@ -5,6 +5,7 @@ import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { actionViewOf } from '../../actionViewOf';
+import { askedLineOf } from '../../askedLineOf';
 import { canRepeatTurnOf } from '../../canRepeatTurnOf';
 import { canRetryStepOf } from '../../canRetryStepOf';
 import { CONFIRM_EXPIRED } from '../../confirmExpired';
@@ -125,11 +126,12 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
       )}
     </li>
   );
-  return asked === null ? (
+  const sentence = askedLineOf({ asked, text: view.text });
+  return sentence === null ? (
     line
   ) : (
     <>
-      <AskedSentence text={asked} />
+      <AskedSentence text={sentence} />
       {line}
     </>
   );

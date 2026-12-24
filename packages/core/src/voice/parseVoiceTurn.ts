@@ -1,5 +1,6 @@
 import { asRecord } from '../asRecord';
 import { extractJson } from '../summarizer/extract-json';
+import { isBareQuestion } from './isBareQuestion';
 import { isHandle } from './tools/isHandle';
 import type { VoiceTool } from './tools/voiceTool';
 import { validateArg } from './validateArg';
@@ -177,6 +178,9 @@ export const parseVoiceTurn = ({ text, tools, doOffset }: Params): VoiceTurnPars
   if (legacy !== null) {
     return legacy;
   }
+  if (record.notForMe === true && record.calls === undefined) {
+    return { kind: 'notForMe' };
+  }
   const rawCalls = record.calls;
   if (!Array.isArray(rawCalls) || rawCalls.length === 0) {
     return { kind: 'invalid', error: 'Answer with {"calls":[...]} and at least one call.' };
@@ -225,6 +229,10 @@ export const parseVoiceTurn = ({ text, tools, doOffset }: Params): VoiceTurnPars
       options,
       ...heardPartOf({ value: record.heard }),
     };
+  }
+  const bare = only?.call.args.text;
+  if (typeof bare === 'string' && isBareQuestion({ text: bare })) {
+    return { kind: 'notUnderstood' };
   }
   if (only !== undefined) {
     const spoken = only.call.args.text;

@@ -6,7 +6,7 @@ use super::dense::Dense;
 use super::voice::Voice;
 use super::weights::Weights;
 
-pub const LAYERS: usize = 24;
+pub const SUPPORTED_LAYERS: [usize; 2] = [6, 24];
 pub const WIDTH: usize = 1024;
 pub const HEADS: usize = 16;
 pub const LATENT: usize = 32;
@@ -41,9 +41,9 @@ impl Memory {
     pub fn after(voice: &Voice, room: usize) -> Result<Self> {
         let known = voice.known();
         let shape = (1, HEADS, known + room, HEAD_WIDTH);
-        let mut keys = Vec::with_capacity(LAYERS);
-        let mut values = Vec::with_capacity(LAYERS);
-        for layer in 0..LAYERS {
+        let mut keys = Vec::with_capacity(voice.layers());
+        let mut values = Vec::with_capacity(voice.layers());
+        for layer in 0..voice.layers() {
             let key = Tensor::zeros(shape, DType::F32, &Device::Cpu)?;
             let value = Tensor::zeros(shape, DType::F32, &Device::Cpu)?;
             key.slice_set(voice.keys(layer), 2, 0)?;
@@ -66,8 +66,12 @@ pub struct Thought {
 
 impl Lm {
     pub fn load(weights: &Weights) -> Result<Self> {
-        let mut layers = Vec::with_capacity(LAYERS);
-        for index in 0..LAYERS {
+        let count = weights.layer_count();
+        if !SUPPORTED_LAYERS.contains(&count) {
+            candle_core::bail!("the model has {count} layers, this helper reads 6 or 24");
+        }
+        let mut layers = Vec::with_capacity(count);
+        for index in 0..count {
             let name = format!("flow_lm.transformer.layers.{index}");
             layers.push(Layer {
                 norm1: weights.layer_norm(&format!("{name}.norm1"), NORM_EPS)?,
@@ -88,6 +92,10 @@ impl Lm {
             out_eos: weights.linear("flow_lm.out_eos", true)?,
             start: weights.tensor("flow_lm.bos_emb")?.reshape((1, 1, LATENT))?,
         })
+    }
+
+    pub fn layers(&self) -> usize {
+        self.layers.len()
     }
 
     pub fn start(&self) -> Tensor {
@@ -139,5 +147,43 @@ impl Lm {
             .flatten_all()?
             .to_vec1::<f32>()?[0];
         Ok(Thought { last, end_score })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+
+    fn weights_with_layers(count: usize) -> std::path::PathBuf {
+        let fields: Vec<String> = (0..count)
+            .map(|index| {
+                format!(
+                    r#""flow_lm.transformer.layers.{index}.norm1.weight":{{"dtype":"F32","shape":[1],"data_offsets":[0,4]}}"#
+                )
+            })
+            .collect();
+        let header = format!("{{{}}}", fields.join(","));
+        let path = std::env::temp_dir().join(format!(
+            "goodboy-speak-lm-{}-{count}.safetensors",
+            std::process::id()
+        ));
+        let mut file = std::fs::File::create(&path).expect("a file");
+        file.write_all(&(header.len() as u64).to_le_bytes())
+            .and_then(|()| file.write_all(header.as_bytes()))
+            .and_then(|()| file.write_all(&[0; 4]))
+            .expect("written");
+        path
+    }
+
+    #[test]
+    fn a_layer_count_other_than_six_or_twenty_four_is_refused() {
+        for count in [0, 5, 12, 25] {
+            let path = weights_with_layers(count);
+            let weights = Weights::open(&path).expect("opens");
+            let message = Lm::load(&weights).err().expect("refused").to_string();
+            assert!(message.contains("6 or 24"), "{message}");
+            std::fs::remove_file(path).expect("removed");
+        }
     }
 }

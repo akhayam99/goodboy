@@ -104,6 +104,9 @@ const refsOfAbout = ({ turn }: AboutParams): ReadonlyArray<VoiceFocusRef> => {
 };
 
 const sayTurn = async ({ conversation, turn }: TurnParams): Promise<void> => {
+  if (turn.expect === 'notUnderstood' || turn.expect === 'noBareQuestion') {
+    return;
+  }
   if (turn.plan.length === 0) {
     await store.getState().recordVoiceTurn({
       workspaceId: fx.workspace.id,
