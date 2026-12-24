@@ -12,6 +12,9 @@ type CardParams = {
 };
 
 const cardTextOf = ({ card }: CardParams): string => {
+  if (card.kind === 'live' && card.note !== undefined) {
+    return card.note;
+  }
   if (card.kind === 'listening' || card.kind === 'live') {
     return 'Listening';
   }
@@ -21,7 +24,7 @@ const cardTextOf = ({ card }: CardParams): string => {
   if (card.kind === 'question' || card.kind === 'confirm') {
     return card.sentence;
   }
-  if (card.kind === 'done' || card.kind === 'unheard') {
+  if (card.kind === 'done' || card.kind === 'unheard' || card.kind === 'notice') {
     return card.line;
   }
   if (card.kind === 'answer') {

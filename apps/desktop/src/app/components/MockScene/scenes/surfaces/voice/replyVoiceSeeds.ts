@@ -12,7 +12,7 @@ const VOICES = {
   off: [aReplyVoice({ language: 'it' }), aReplyVoice({ language: 'en' })],
   downloading: [
     aReplyVoice({ language: 'it', state: 'downloading', doneBytes: 384_000_000 }),
-    aReplyVoice({ language: 'en', state: 'downloading' }),
+    aReplyVoice({ language: 'en', state: 'queued' }),
   ],
   failed: [READY_IT, aReplyVoice({ language: 'en', state: 'failed', failure: 'network' })],
   missing: [READY_IT, aReplyVoice({ language: 'en' })],

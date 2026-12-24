@@ -6,6 +6,7 @@ type Params = {
   readonly now: () => number;
   readonly onArm: () => void;
   readonly onPress: () => void;
+  readonly onNearEnd: () => void;
   readonly onHoldRelease: () => void;
   readonly onDrop: () => void;
   readonly onCancel: () => void;
@@ -25,6 +26,7 @@ export const fnGestureOf = ({
   now,
   onArm,
   onPress,
+  onNearEnd,
   onHoldRelease,
   onDrop,
   onCancel,
@@ -33,6 +35,7 @@ export const fnGestureOf = ({
     now,
     onArm,
     onPress,
+    onNearEnd,
     onHoldRelease,
     onTap: onDrop,
     onDrop,

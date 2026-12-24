@@ -13,16 +13,21 @@ vi.mock('../../../../../shared/lib/db', async () =>
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { aSession } from '@goodboy/types/testing';
+import { modelStatusOf } from '../../../../../shared/speechModel/testing/modelStatusOf';
 import { OVERLAY_SELECTOR } from '../../../../../shared/keyboard/overlaySelector';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   openStorySqlite,
   resetStoryStore,
+  storySpies,
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import type { VoiceHeard } from '../../../../../store/slices/voice/state';
+import { STORAGE_KEYS } from '../../../../../shared/lib/storage-keys';
+import { LISTEN_NOTES } from '../../../listening/listenNotes';
+import { firstListenNote } from '../../../listening/firstListenNote';
 import { warmVoiceCard } from '../../../testing/warmVoiceCard';
 import { turnEntryOf } from '../../../turnEntryOf';
 import { VoiceAnywhere } from '../../VoiceAnywhere';
@@ -309,6 +314,119 @@ describe('the card host', () => {
     act(() => {
       store.setState({ maximizedDock: 'assistant', voiceHeard: heardOf({ verdict: 'unheard' }) });
     });
+
+    expect(card()).toBeNull();
+  });
+});
+
+const settle = async (): Promise<void> => {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(0);
+  });
+};
+
+const buttons = (): ReadonlyArray<string> =>
+  Array.from(card()?.querySelectorAll('button') ?? [])
+    .filter((button) => button.getAttribute('aria-label') !== 'Close')
+    .map((button) => button.textContent ?? '');
+
+describe('the lines that used to live only in the chat', () => {
+  it('opens System Settings from the line of a blocked microphone', async () => {
+    stubStoryInvoke({ open_privacy_settings: () => null });
+    mount();
+    act(() => store.getState().setVoiceMic({ mic: 'blocked' }));
+
+    expect(card()?.textContent).toContain('macOS is blocking the microphone for Goodboy.');
+    expect(buttons()).toEqual(['Open System Settings']);
+    fireEvent.click(must(card()?.querySelector('button:not([aria-label="Close"])') ?? null));
+    await settle();
+
+    expect(storySpies.tauriInvoke.mock.calls).toContainEqual([
+      'open_privacy_settings',
+      { pane: 'microphone' },
+    ]);
+    pass(60_000);
+    expect(card()).not.toBeNull();
+    act(() => store.getState().setVoiceMic({ mic: 'ready' }));
+    expect(card()).toBeNull();
+  });
+
+  it('comes back at the next try after it was closed', () => {
+    mount();
+    act(() => store.getState().setVoiceMic({ mic: 'blocked' }));
+    fireEvent.click(must(document.querySelector('[aria-label="Close"]')));
+    expect(card()).toBeNull();
+
+    act(() => store.getState().setVoiceMic({ mic: 'blocked' }));
+
+    expect(card()).not.toBeNull();
+  });
+
+  it('names a speech model that is not here yet, and one that failed with its retry', async () => {
+    Reflect.set(window, '__TAURI_INTERNALS__', {});
+    stubStoryInvoke({
+      transcribe_model_status: () => modelStatusOf({ state: 'failed', failure: 'network' }),
+    });
+    mount();
+    act(() => store.getState().setVoiceMic({ mic: 'downloading' }));
+    expect(card()?.textContent).toContain('The speech model is downloading.');
+    await settle();
+
+    expect(card()?.textContent).toContain("Couldn't download the speech model.");
+    expect(buttons()).toEqual(['Retry download']);
+    Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
+  });
+
+  it.each([
+    LISTEN_NOTES.quiet,
+    LISTEN_NOTES.deviceLost,
+    LISTEN_NOTES.meeting,
+    LISTEN_NOTES.meetingStopped,
+    LISTEN_NOTES.busy,
+    LISTEN_NOTES.moved,
+  ])('says "%s" on the card with no button, then goes', (text) => {
+    mount();
+    act(() => store.getState().voiceListenEnd({ note: { text, isFault: false } }));
+
+    expect(card()?.textContent).toContain(text);
+    expect(buttons()).toEqual([]);
+    expect(announced()).toEqual([text]);
+    pass(6_100);
+    expect(card()).toBeNull();
+  });
+
+  it('says the same line again when it happens again', () => {
+    mount();
+    const note = { text: LISTEN_NOTES.quiet, isFault: false };
+    act(() => store.getState().voiceListenEnd({ note }));
+    pass(6_100);
+
+    act(() => store.getState().voiceListenEnd({ note }));
+
+    expect(card()?.textContent).toContain(LISTEN_NOTES.quiet);
+  });
+
+  it('counts the note about the provider as told only once it was drawn', () => {
+    localStorage.removeItem(STORAGE_KEYS.voiceListenTold);
+    expect(firstListenNote()?.text).toBe(LISTEN_NOTES.sends);
+    const note = firstListenNote();
+    expect(note?.text).toBe(LISTEN_NOTES.sends);
+
+    mount();
+    act(() => store.getState().voiceListenTell({ note }));
+
+    expect(card()?.textContent).toContain(LISTEN_NOTES.sends);
+    expect(firstListenNote()).toBeNull();
+  });
+
+  it('does not repeat on the card what the open chat already said', () => {
+    mount();
+    act(() => store.getState().openDrawer({ kind: 'assistant', sessionId: null, payload: null }));
+    act(() =>
+      store.getState().voiceListenEnd({ note: { text: LISTEN_NOTES.quiet, isFault: false } }),
+    );
+
+    act(() => store.getState().closeDrawer());
 
     expect(card()).toBeNull();
   });

@@ -1,8 +1,10 @@
 import { Notice } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { useNoteSeen } from '../../hooks/useNoteSeen';
 
 export const ListenLine = () => {
   const note = useAppStore((state) => state.voiceListenNote);
+  useNoteSeen({ text: note?.text ?? null });
   if (note === null) {
     return null;
   }

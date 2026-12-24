@@ -215,7 +215,7 @@ export type CardDismissParams = {
 };
 
 export type ListenTellParams = {
-  readonly note: VoiceListenNote;
+  readonly note: VoiceListenNote | null;
 };
 
 export type ListenEndParams = {

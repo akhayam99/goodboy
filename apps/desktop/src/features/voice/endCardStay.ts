@@ -8,5 +8,9 @@ type Params = {
 };
 
 export const endCardStay = ({ getState, view }: Params): void => {
+  if (view.kind === 'notice') {
+    getState().voiceNoticeDismiss({ key: cardKeyOf({ view }) });
+    return;
+  }
   getState().voiceCardDismiss({ key: cardKeyOf({ view }) });
 };

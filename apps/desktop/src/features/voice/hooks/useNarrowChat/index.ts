@@ -10,6 +10,7 @@ const NEEDS_CHAT: ReadonlySet<string> = new Set([
   'answer',
   'failed',
   'unheard',
+  'notice',
 ]);
 
 export const useNarrowChat = ({ wanted, place, isPaneOpen }: CardState): void => {

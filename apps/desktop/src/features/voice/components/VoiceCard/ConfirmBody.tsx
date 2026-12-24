@@ -4,6 +4,7 @@ import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import type { CardView } from '../../cardViewOf';
+import { ConfirmLine } from './ConfirmLine';
 
 type Props = {
   readonly view: Extract<CardView, { readonly kind: 'confirm' }>;
@@ -16,6 +17,7 @@ export const ConfirmBody = ({ view }: Props) => {
   return (
     <div className="flex min-w-0 flex-col gap-default">
       <p className="line-clamp-3 text-prose text-foreground">{view.sentence}</p>
+      <ConfirmLine view={view} />
       <div className="flex min-w-0 items-center gap-tight">
         <Button
           variant="primary"

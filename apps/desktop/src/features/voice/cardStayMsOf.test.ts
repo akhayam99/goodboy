@@ -55,4 +55,14 @@ describe('how long a card stays', () => {
   ] satisfies ReadonlyArray<CardView>)('has no end for the $kind state', (view) => {
     expect(cardStayMsOf({ view })).toBeNull();
   });
+
+  it('keeps a notice with an action, and gives any other one the time to be read', () => {
+    const notice = { kind: 'notice', id: 'one', action: null } as const;
+
+    expect(
+      cardStayMsOf({ view: { ...notice, line: words(6), action: 'openSettings' } }),
+    ).toBeNull();
+    expect(cardStayMsOf({ view: { ...notice, line: words(6) } })).toBe(6_000);
+    expect(cardStayMsOf({ view: { ...notice, line: words(24) } })).toBe(8_000);
+  });
 });

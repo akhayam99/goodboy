@@ -20,6 +20,8 @@ type Params = {
   readonly isEnabled: boolean;
   readonly onArm?: () => void;
   readonly onPress?: () => void;
+  readonly onNearEnd?: () => void;
+  readonly onRelease?: () => void;
   readonly onDictate?: (params: DictateParams) => void;
   readonly onTapStart?: () => void;
   readonly onTap?: () => void;
@@ -39,6 +41,8 @@ export const useVoiceTalkKey = ({
   isEnabled,
   onArm,
   onPress,
+  onNearEnd,
+  onRelease,
   onDictate,
   onTapStart,
   onTap,
@@ -55,6 +59,10 @@ export const useVoiceTalkKey = ({
   armRef.current = onArm;
   const pressRef = useRef(onPress);
   pressRef.current = onPress;
+  const nearEndRef = useRef(onNearEnd);
+  nearEndRef.current = onNearEnd;
+  const releaseRef = useRef(onRelease);
+  releaseRef.current = onRelease;
   const dictateRef = useRef(onDictate);
   dictateRef.current = onDictate;
   const tapStartRef = useRef(onTapStart);
@@ -96,7 +104,11 @@ export const useVoiceTalkKey = ({
         inner.arm();
       },
       onPress: begin,
-      onHoldRelease: inner.release,
+      onNearEnd: () => nearEndRef.current?.(),
+      onHoldRelease: () => {
+        inner.release();
+        releaseRef.current?.();
+      },
       onDrop: inner.abort,
       onCancel: () => {
         inner.abort();

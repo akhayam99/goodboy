@@ -5,6 +5,7 @@ import { endCardStay } from '../../../endCardStay';
 import { useCardState } from '../../../hooks/useCardState';
 import { useCardStay } from '../../../hooks/useCardStay';
 import { useNarrowChat } from '../../../hooks/useNarrowChat';
+import { useNoticeInChat } from '../../../hooks/useNoticeInChat';
 import { openAssistantChat } from '../../../openAssistantChat';
 import { LazyCardKeys } from '../LazyCardKeys';
 import { LazyVoiceCard } from '../LazyVoiceCard';
@@ -15,6 +16,7 @@ export const VoiceCardHost = () => {
   const [isHovered, setHovered] = useState(false);
   useCardStay({ view, isPaused: isHovered });
   useNarrowChat(card);
+  useNoticeInChat({ isPaneOpen: card.isPaneOpen });
   if (view.kind === 'none' || place === null) {
     return null;
   }

@@ -34,6 +34,7 @@ describe('the one announcement', () => {
     [{ kind: 'answer', id: 'turn-one', markdown: 'Two need you.' }, 'Two need you.'],
     [{ kind: 'failed', id: 'turn-one', reason: 'No mic.', retry: null }, 'No mic.'],
     [{ kind: 'unheard', id: 'turn-one', line: 'I did not catch that.' }, 'I did not catch that.'],
+    [{ kind: 'notice', id: 'one', line: 'Stopped listening.', action: null }, 'Stopped listening.'],
   ])('says the card %#', (card, text) => {
     expect(floatAnnouncementOf({ view: { kind: 'none' }, card })).toBe(text);
   });

@@ -1,9 +1,12 @@
 export const TAP_MAX_MS = 333;
+export const HOLD_WARN_MS = 25_000;
+export const HOLD_MAX_MS = 30_000;
 
 type Params = {
   readonly now: () => number;
   readonly onArm: () => void;
   readonly onPress: () => void;
+  readonly onNearEnd: () => void;
   readonly onHoldRelease: () => void;
   readonly onTap: () => void;
   readonly onDrop: () => void;
@@ -16,7 +19,7 @@ type ReleaseParams = {
 
 type Press = {
   readonly at: number;
-  readonly timer: ReturnType<typeof setTimeout>;
+  readonly timers: ReadonlyArray<ReturnType<typeof setTimeout>>;
   isHold: boolean;
 };
 
@@ -31,6 +34,7 @@ export const tapOrHoldOf = ({
   now,
   onArm,
   onPress,
+  onNearEnd,
   onHoldRelease,
   onTap,
   onDrop,
@@ -48,16 +52,29 @@ export const tapOrHoldOf = ({
     const ended = live;
     live = null;
     if (ended !== null) {
-      clearTimeout(ended.timer);
+      ended.timers.forEach((timer) => clearTimeout(timer));
     }
     return ended;
+  };
+  const endLongHold = (): void => {
+    if (end() !== null) {
+      onHoldRelease();
+    }
   };
   return {
     press: () => {
       if (live !== null) {
         return;
       }
-      live = { at: now(), timer: setTimeout(becomeHold, TAP_MAX_MS), isHold: false };
+      live = {
+        at: now(),
+        timers: [
+          setTimeout(becomeHold, TAP_MAX_MS),
+          setTimeout(onNearEnd, HOLD_WARN_MS),
+          setTimeout(endLongHold, HOLD_MAX_MS),
+        ],
+        isHold: false,
+      };
       onArm();
     },
     release: ({ isKeyUp }) => {

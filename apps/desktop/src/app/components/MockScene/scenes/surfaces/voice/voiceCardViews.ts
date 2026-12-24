@@ -37,4 +37,10 @@ export const VOICE_CARD_VIEWS = {
     retry: 'turn',
   },
   unheard: { kind: 'unheard', id: 'scene-turn', line: 'I did not catch that. Say it again.' },
+  notice: {
+    kind: 'notice',
+    id: 'blocked',
+    line: 'macOS is blocking the microphone for Goodboy.',
+    action: 'openSettings',
+  },
 } as const satisfies Readonly<Record<string, CardView>>;

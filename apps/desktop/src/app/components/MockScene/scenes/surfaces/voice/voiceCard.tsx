@@ -26,6 +26,8 @@ export const VOICE_CARD_SCENES = {
   'voice-card-failed-dark': () => <VoiceCardScene view={VOICE_CARD_VIEWS.failed} theme="dark" />,
   'voice-card-unheard': () => <VoiceCardScene view={VOICE_CARD_VIEWS.unheard} theme="light" />,
   'voice-card-unheard-dark': () => <VoiceCardScene view={VOICE_CARD_VIEWS.unheard} theme="dark" />,
+  'voice-card-notice': () => <VoiceCardScene view={VOICE_CARD_VIEWS.notice} theme="light" />,
+  'voice-card-notice-dark': () => <VoiceCardScene view={VOICE_CARD_VIEWS.notice} theme="dark" />,
   'voice-working-row': () => <VoiceAssistantScene variant="working" theme="light" />,
   'voice-working-row-dark': () => <VoiceAssistantScene variant="working" theme="dark" />,
   'voice-box-picker': () => <VoiceAssistantScene variant="empty" theme="light" />,

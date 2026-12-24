@@ -33,6 +33,7 @@ import { hearTranscript } from '../hearTranscript';
 import type { VoiceListenStop, VoiceTranscript } from '../voiceTypes';
 import { hearListenState } from './hearListenState';
 import { LISTEN_NOTES } from './listenNotes';
+import { markNoteSeen } from './markNoteSeen';
 import { setListeningAway } from './setListeningAway';
 import { startListening } from './startListening';
 import { stopVoiceWork } from './stopVoiceWork';
@@ -171,12 +172,17 @@ describe('turning listening on and off', () => {
     expect(selectGridTool({ state: store.getState(), kind: 'assistant' })).toBeNull();
   });
 
-  it('says once, the first time it is turned on, where every phrase goes', async () => {
+  it('says where every phrase goes at each start until that line was seen', async () => {
     localStorage.removeItem(STORAGE_KEYS.voiceListenTold);
     await listen();
     expect(store.getState().voiceListenNote).toEqual({ text: LISTEN_NOTES.sends, isFault: false });
     expect(LISTEN_NOTES.sends).toContain('every phrase it hears goes as text to the AI provider');
 
+    toggleListening({ getState: store.getState });
+    await listen();
+    expect(store.getState().voiceListenNote?.text).toBe(LISTEN_NOTES.sends);
+
+    markNoteSeen({ text: LISTEN_NOTES.sends });
     toggleListening({ getState: store.getState });
     await listen();
     expect(store.getState().voiceListenNote).toBeNull();

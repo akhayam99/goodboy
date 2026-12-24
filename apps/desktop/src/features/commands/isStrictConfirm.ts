@@ -6,7 +6,16 @@ type Params = {
   readonly verb: string;
 };
 
-const STRICT_WORDS: ReadonlySet<string> = new Set(['yes', 'si', 'confirm', 'conferma']);
+const STRICT_WORDS: ReadonlySet<string> = new Set([
+  'yes',
+  'si',
+  'ja',
+  'oui',
+  'vale',
+  'ok',
+  'confirm',
+  'conferma',
+]);
 
 export const isStrictConfirm = ({ text, verb }: Params): boolean => {
   const words = wordsOf({ text });

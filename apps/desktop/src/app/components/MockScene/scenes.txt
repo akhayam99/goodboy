@@ -1040,6 +1040,8 @@ voice-card-listening
 voice-card-listening-dark
 voice-card-live
 voice-card-live-dark
+voice-card-notice
+voice-card-notice-dark
 voice-card-question
 voice-card-question-dark
 voice-card-unheard

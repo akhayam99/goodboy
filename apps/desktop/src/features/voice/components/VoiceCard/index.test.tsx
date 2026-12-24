@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OVERLAY_SELECTOR } from '../../../../shared/keyboard/overlaySelector';
 import {
@@ -171,6 +171,38 @@ describe('the voice card', () => {
     expect(cancelPlan).toHaveBeenCalledWith({ planId: 'turn-one' });
   });
 
+  it('says which word was refused, then why a step from outside text asks', () => {
+    const view = {
+      kind: 'confirm',
+      id: 'turn-one',
+      stepIndex: 0,
+      sentence: 'Merge payments-api into main?',
+      verb: 'Merge',
+      reason: 'outsideText',
+    } as const;
+    show(view);
+    expect(card().querySelector('[data-voice-confirm-line]')?.textContent).toBe(
+      'It asks because this conversation read text from outside the app.',
+    );
+
+    act(() => {
+      store.setState({
+        voiceConfirmWait: {
+          planId: 'turn-one',
+          stepIndex: 0,
+          askedAt: Date.now(),
+          refusedWord: 'sure',
+          isCutOff: false,
+        },
+      });
+    });
+
+    expect(card().querySelectorAll('[data-voice-confirm-line]')).toHaveLength(1);
+    expect(card().querySelector('[data-voice-confirm-line]')?.textContent).toBe(
+      "“sure” doesn't confirm this. Say yes or “merge”, or press Enter.",
+    );
+  });
+
   it('says what it did and undoes it', () => {
     show({ kind: 'done', id: 'turn-one', line: 'Filtered board by payments-api', canUndo: true });
 
@@ -264,6 +296,7 @@ describe('the voice card', () => {
     { kind: 'answer', id: 'turn-one', markdown: 'Two need you.' },
     { kind: 'failed', id: 'turn-one', reason: 'No mic.', retry: 'turn' },
     { kind: 'unheard', id: 'turn-one', line: 'I did not catch that.' },
+    { kind: 'notice', id: 'blocked', line: 'No mic.', action: 'openSettings' },
   ] satisfies ReadonlyArray<CardView>)('hides no browser tab in the $kind state', (view) => {
     show(view);
 

@@ -103,6 +103,8 @@ const viewOf = (patch: Patch): CardView =>
     choiceTurn: null,
     spoken: null,
     dismissedKey: null,
+    note: null,
+    noticeDismissedKey: null,
     ...patch,
   });
 
@@ -321,5 +323,75 @@ describe('the card view', () => {
     const heard = heardOf({ verdict: 'unheard' });
 
     expect(viewOf({ heard, dismissedKey: 'unheard:other' })).toMatchObject({ kind: 'unheard' });
+  });
+
+  it('says the microphone is off for Goodboy with one action', () => {
+    expect(viewOf({ mic: 'blocked' })).toEqual({
+      kind: 'notice',
+      id: 'blocked',
+      line: 'macOS is blocking the microphone for Goodboy.',
+      action: 'openSettings',
+    });
+  });
+
+  it('says the speech model is still on its way', () => {
+    expect(viewOf({ mic: 'downloading' })).toEqual({
+      kind: 'notice',
+      id: 'downloading',
+      line: 'The speech model is downloading. Typing works now.',
+      action: null,
+    });
+  });
+
+  it('says a note over an older result and over the Listening pill', () => {
+    const notice = { kind: 'notice', id: 'Stopped.', line: 'Stopped.', action: null };
+    const note = { text: 'Stopped.', isFault: false };
+
+    expect(viewOf({ note, heard: heardOf({ verdict: 'unheard' }) })).toEqual(notice);
+    expect(viewOf({ note, isListeningOn: true })).toEqual(notice);
+  });
+
+  it('puts a note under the words of a hold, also before the first word', () => {
+    const note = { text: 'Sent in 5 seconds.', isFault: false };
+    const heard = heardOf({ verdict: 'listening', said: '' });
+
+    expect(viewOf({ mic: 'listening', heard, note })).toEqual({
+      kind: 'live',
+      said: '',
+      pendingWords: '',
+      note: 'Sent in 5 seconds.',
+    });
+    expect(viewOf({ mic: 'listening', heard: { ...heard, said: 'merge' }, note })).toEqual({
+      kind: 'live',
+      said: 'merge',
+      pendingWords: '',
+      note: 'Sent in 5 seconds.',
+    });
+  });
+
+  it('leaves a waiting step and running work in front of a notice', () => {
+    const plan = planOf({ kind: 'confirm', text: 'Merge payments-api into main?', verb: 'Merge' });
+
+    expect(viewOf({ mic: 'blocked', plan }).kind).toBe('confirm');
+    expect(viewOf({ mic: 'blocked', heard: heardOf({ verdict: 'working' }) }).kind).toBe('working');
+  });
+
+  it('shows the older result again once the notice was closed', () => {
+    const heard = heardOf({ verdict: 'unheard' });
+
+    expect(viewOf({ mic: 'blocked', heard, noticeDismissedKey: 'notice:blocked' })).toMatchObject({
+      kind: 'unheard',
+    });
+  });
+
+  it('carries the reason of a step that comes from outside text', () => {
+    const plan = planOf({
+      kind: 'confirm',
+      text: 'Merge payments-api into main?',
+      verb: 'Merge',
+      reason: 'outsideText',
+    });
+
+    expect(viewOf({ plan })).toMatchObject({ kind: 'confirm', reason: 'outsideText' });
   });
 });

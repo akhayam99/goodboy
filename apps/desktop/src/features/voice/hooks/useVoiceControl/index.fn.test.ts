@@ -12,7 +12,8 @@ import {
 import type { VoiceHeard } from '../../../../store/slices/voice/state';
 import { dictationFields } from '../../../../shared/dictation/dictationFields';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
-import { TAP_MAX_MS } from '../../tapOrHoldOf';
+import { LISTEN_NOTES } from '../../listening/listenNotes';
+import { HOLD_MAX_MS, HOLD_WARN_MS, TAP_MAX_MS } from '../../tapOrHoldOf';
 import { useCardState } from '../useCardState';
 import { useVoiceControl } from '.';
 
@@ -304,5 +305,34 @@ describe('a hold of fn', () => {
     expect(store.getState().voiceDictation).toBeNull();
     expect(field.value).toBe('Ship ledger-core');
     dictationFields.delete('ask-one');
+  });
+
+  it('says on the card that a long hold ends, then sends it by itself', async () => {
+    const card = await mount();
+
+    await fn('down');
+    await pass(HOLD_WARN_MS);
+    expect(card.result.current.wanted).toMatchObject({ note: LISTEN_NOTES.holdEnds });
+    expect(callsTo('voice_capture_stop')).toEqual([]);
+    await pass(HOLD_MAX_MS - HOLD_WARN_MS);
+
+    expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(store.getState().voiceListenNote).toBeNull();
+    await fn('up');
+    expect(callsTo('voice_capture_stop')).toHaveLength(1);
+    expect(callsTo('voice_capture_cancel')).toEqual([]);
+  });
+
+  it('says that a phrase still being written was dropped by a second quick hold', async () => {
+    const card = await mount();
+    await fn('down');
+    await pass(TAP_MAX_MS * 2);
+    await fn('up');
+    expect(store.getState().voiceListenNote).toBeNull();
+
+    await fn('down');
+    await pass(TAP_MAX_MS);
+
+    expect(card.result.current.wanted).toMatchObject({ note: LISTEN_NOTES.dropped });
   });
 });

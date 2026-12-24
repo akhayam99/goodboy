@@ -25,6 +25,8 @@ import { voiceFaultOf } from '../../voiceFaultOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
 import { windowLabelOf } from '../../windowLabelOf';
 import { windowVoiceRelease } from '../../windowVoiceRelease';
+import { clearHoldNote } from '../../listening/clearHoldNote';
+import { LISTEN_NOTES } from '../../listening/listenNotes';
 import { hearListenState } from '../../listening/hearListenState';
 import { setListeningAway } from '../../listening/setListeningAway';
 import { stopListening } from '../../listening/stopListening';
@@ -37,9 +39,15 @@ import { useVoiceSpare } from '../useVoiceSpare';
 import { useVoiceTalkKey } from '../useVoiceTalkKey';
 import { ensureVoiceSpare } from '../../../../store/slices/voice/warm/ensureVoiceSpare';
 
+const forgetHoldNote = (): void => clearHoldNote({ getState: useAppStore.getState });
+
+const sayHoldEnds = (): void =>
+  useAppStore.getState().voiceListenTell({ note: { text: LISTEN_NOTES.holdEnds, isFault: false } });
+
 const abortListening = (): void => {
   voiceTalkPort.hold?.abort();
   cancelDictation({ getState: useAppStore.getState });
+  forgetHoldNote();
   useAppStore.getState().voiceForgetHeard();
 };
 
@@ -103,6 +111,10 @@ export const useVoiceControl = (): void => {
       workspaceId: state.currentWorkspaceId,
     });
     heardBeforeRef.current = state.voiceHeard;
+    const isPhraseDropped = state.voiceHeard?.verdict === 'listening';
+    state.voiceListenTell({
+      note: isPhraseDropped ? { text: LISTEN_NOTES.dropped, isFault: false } : null,
+    });
     state.voiceListen({ captureId: null });
   }, []);
 
@@ -114,6 +126,7 @@ export const useVoiceControl = (): void => {
 
   const dropPhrase = useCallback(() => {
     cancelDictation({ getState: useAppStore.getState });
+    forgetHoldNote();
     const state = useAppStore.getState();
     const before = heardBeforeRef.current;
     heardBeforeRef.current = null;
@@ -155,6 +168,8 @@ export const useVoiceControl = (): void => {
     isEnabled: true,
     onArm: silenceReply,
     onPress,
+    onNearEnd: sayHoldEnds,
+    onRelease: forgetHoldNote,
     onDictate: startDictation,
     onTapStart,
     onTap,

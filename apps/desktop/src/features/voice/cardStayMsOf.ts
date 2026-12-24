@@ -16,6 +16,11 @@ type WordsParams = {
 const wordCountOf = ({ text }: WordsParams): number =>
   text.split(/\s+/).filter((word) => word !== '').length;
 
+const readMsOf = ({ text }: WordsParams): number => {
+  const readMs = Math.ceil(wordCountOf({ text }) / WORDS_PER_SECOND) * 1_000;
+  return Math.min(MAX_ANSWER_MS, Math.max(DONE_MS, readMs));
+};
+
 export const cardStayMsOf = ({ view }: Params): number | null => {
   if (view.kind === 'done') {
     return DONE_MS;
@@ -24,8 +29,10 @@ export const cardStayMsOf = ({ view }: Params): number | null => {
     return UNHEARD_MS;
   }
   if (view.kind === 'answer') {
-    const readMs = Math.ceil(wordCountOf({ text: view.markdown }) / WORDS_PER_SECOND) * 1_000;
-    return Math.min(MAX_ANSWER_MS, Math.max(DONE_MS, readMs));
+    return readMsOf({ text: view.markdown });
+  }
+  if (view.kind === 'notice' && view.action === null) {
+    return readMsOf({ text: view.line });
   }
   return null;
 };

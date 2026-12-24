@@ -101,18 +101,31 @@ describe('an irreversible step takes only a clear yes or the verb on its button'
     },
   );
 
-  it.each(['sì', 'yes', 'conferma', 'confirm', 'sì, conferma', 'send', 'invia', 'mandalo'])(
-    '"%s" confirms the send',
-    async (word) => {
-      await startSend();
+  it.each([
+    'sì',
+    'yes',
+    'ja',
+    'oui',
+    'si',
+    'sí',
+    'vale',
+    'ok',
+    'OK.',
+    'conferma',
+    'confirm',
+    'sì, conferma',
+    'send',
+    'invia',
+    'mandalo',
+  ])('"%s" confirms the send', async (word) => {
+    await startSend();
 
-      await say({ text: word });
+    await say({ text: word });
 
-      expect(kit.log).toEqual([`send:${B.id}`]);
-      expect(planOf()?.status).toBe('done');
-      expect(store.getState().voiceConfirmWait).toBeNull();
-    },
-  );
+    expect(kit.log).toEqual([`send:${B.id}`]);
+    expect(planOf()?.status).toBe('done');
+    expect(store.getState().voiceConfirmWait).toBeNull();
+  });
 
   it('a loose word still confirms a step that is not irreversible', async () => {
     await store.getState().startPlan({
@@ -197,7 +210,7 @@ describe('an open microphone asks for the word of the step', () => {
       ports: kit.ports,
     });
 
-  it.each(['sì', 'yes', 'conferma', 'confirm', 'sì, conferma'])(
+  it.each(['sì', 'yes', 'ja', 'oui', 'vale', 'ok', 'conferma', 'confirm', 'sì, conferma'])(
     '"%s" heard by the open microphone leaves the send waiting',
     async (word) => {
       await startSend();

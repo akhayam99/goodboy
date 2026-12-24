@@ -118,6 +118,7 @@ export type VoiceState = {
   readonly voiceAnsweredBy: TaskModelPreference | null;
   readonly voiceWorkingBy: TaskModelPreference | null;
   readonly voiceCardDismissedKey: string | null;
+  readonly voiceNoticeDismissedKey: string | null;
   readonly voiceSilentProviders: ProviderCooldowns;
   readonly voiceListening: VoiceListening | null;
   readonly voiceListenNote: VoiceListenNote | null;
@@ -145,6 +146,7 @@ export const voiceInitialState: VoiceState = {
   voiceAnsweredBy: null,
   voiceWorkingBy: null,
   voiceCardDismissedKey: null,
+  voiceNoticeDismissedKey: null,
   voiceSilentProviders: {},
   voiceListening: null,
   voiceListenNote: null,

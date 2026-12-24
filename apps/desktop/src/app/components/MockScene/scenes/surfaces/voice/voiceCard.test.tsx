@@ -47,6 +47,7 @@ const CARD_TEXT: ReadonlyArray<readonly [string, string]> = [
   ['answer', 'Two sessions wait on you'],
   ['failed', 'No model answered in time.'],
   ['unheard', 'I did not catch that. Say it again.'],
+  ['notice', 'macOS is blocking the microphone for Goodboy.'],
 ];
 
 describe('the voice card scenes', () => {

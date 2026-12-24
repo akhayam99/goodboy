@@ -111,6 +111,10 @@ export const createHeardActions = ({ set }: Deps) => ({
     set({ voiceDraft: text });
   },
   setVoiceMic: ({ mic }: SetVoiceMicParams): void => {
+    if (mic === 'blocked' || mic === 'downloading') {
+      set({ voiceMic: mic, voiceLevel: 0, voiceListenNote: null, voiceNoticeDismissedKey: null });
+      return;
+    }
     set((state) =>
       mic === 'listening' || state.voiceListening?.state === 'listening'
         ? { voiceMic: mic }

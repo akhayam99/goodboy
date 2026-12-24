@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TAP_MAX_MS, tapOrHoldOf } from './tapOrHoldOf';
+import { HOLD_MAX_MS, HOLD_WARN_MS, TAP_MAX_MS, tapOrHoldOf } from './tapOrHoldOf';
 
 const setup = () => {
   const calls: string[] = [];
@@ -8,6 +8,7 @@ const setup = () => {
     now: () => performance.now(),
     onArm: () => calls.push('arm'),
     onPress: () => calls.push('press'),
+    onNearEnd: () => calls.push('near'),
     onHoldRelease: () => calls.push('release'),
     onTap: () => calls.push('tap'),
     onDrop: () => calls.push('drop'),
@@ -57,6 +58,7 @@ describe('tap or hold', () => {
       now: () => clock.at,
       onArm: () => calls.push('arm'),
       onPress: () => calls.push('press'),
+      onNearEnd: () => calls.push('near'),
       onHoldRelease: () => calls.push('release'),
       onTap: () => calls.push('tap'),
       onDrop: () => calls.push('drop'),
@@ -142,5 +144,31 @@ describe('tap or hold', () => {
     gesture.release({ isKeyUp: true });
 
     expect(calls).toEqual(['arm', 'press', 'cancel']);
+  });
+
+  it('warns at 25 seconds and sends at 30, and the key going up after says nothing', () => {
+    const { calls, gesture } = setup();
+
+    gesture.press();
+    vi.advanceTimersByTime(HOLD_WARN_MS - 1);
+    expect(calls).toEqual(['arm', 'press']);
+    vi.advanceTimersByTime(1);
+    expect(calls).toEqual(['arm', 'press', 'near']);
+    vi.advanceTimersByTime(HOLD_MAX_MS - HOLD_WARN_MS);
+    gesture.release({ isKeyUp: true });
+
+    expect([HOLD_WARN_MS, HOLD_MAX_MS]).toEqual([25_000, 30_000]);
+    expect(calls).toEqual(['arm', 'press', 'near', 'release']);
+  });
+
+  it('says nothing about the end of a hold that was released before it', () => {
+    const { calls, gesture } = setup();
+
+    gesture.press();
+    vi.advanceTimersByTime(10_000);
+    gesture.release({ isKeyUp: true });
+    vi.advanceTimersByTime(HOLD_MAX_MS);
+
+    expect(calls).toEqual(['arm', 'press', 'release']);
   });
 });

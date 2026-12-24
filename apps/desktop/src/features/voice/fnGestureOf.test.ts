@@ -9,6 +9,7 @@ const setup = () => {
     now: () => performance.now(),
     onArm: () => calls.push('arm'),
     onPress: () => calls.push('press'),
+    onNearEnd: () => calls.push('near'),
     onHoldRelease: () => calls.push('release'),
     onDrop: () => calls.push('drop'),
     onCancel: () => calls.push('cancel'),

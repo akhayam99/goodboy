@@ -1,6 +1,6 @@
 import type { AppStore } from '../../store/store';
-import { cardKeyOf } from './cardKeyOf';
 import type { CardView } from './cardViewOf';
+import { endCardStay } from './endCardStay';
 import { stopListening } from './listening/stopListening';
 import { planHereOf } from './planHereOf';
 import { stopReply } from './reply/stopReply';
@@ -11,6 +11,10 @@ type Params = {
 };
 
 export const closeCard = ({ getState, view }: Params): void => {
+  if (view.kind === 'notice') {
+    endCardStay({ getState, view });
+    return;
+  }
   stopReply({ getState });
   const state = getState();
   const plan = planHereOf({ state });
@@ -18,5 +22,5 @@ export const closeCard = ({ getState, view }: Params): void => {
     void state.cancelPlan({ planId: plan.id });
   }
   stopListening({ getState, note: null });
-  state.voiceCardDismiss({ key: cardKeyOf({ view }) });
+  endCardStay({ getState, view });
 };

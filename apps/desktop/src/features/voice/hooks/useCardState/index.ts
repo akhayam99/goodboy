@@ -4,6 +4,7 @@ import type { VoiceTurnEntry } from '../../../../store/slices/voice/state';
 import type { CardPlace } from '../../cardPlaceOf';
 import { cardViewOf, type CardView } from '../../cardViewOf';
 import { isTurnHere } from '../../isTurnHere';
+import { noticeCardOf } from '../../noticeCardOf';
 import { openChoiceTurnIdOf } from '../../openChoiceTurnIdOf';
 import { planHereOf } from '../../planHereOf';
 import { useCardPlace } from '../useCardPlace';
@@ -27,6 +28,8 @@ export const useCardState = (): CardState => {
   const heard = useAppStore((state) => state.voiceHeard);
   const plan = useAppStore((state) => planHereOf({ state }));
   const dismissedKey = useAppStore((state) => state.voiceCardDismissedKey);
+  const note = useAppStore((state) => state.voiceListenNote);
+  const noticeDismissedKey = useAppStore((state) => state.voiceNoticeDismissedKey);
   const heardTurn = useAppStore((state): VoiceTurnEntry | null => {
     const id = state.voiceHeard?.id;
     const turn = id === undefined ? undefined : state.voiceTurns[id];
@@ -40,7 +43,7 @@ export const useCardState = (): CardState => {
   const wanted = useMemo(
     () =>
       isDictating
-        ? NONE
+        ? (noticeCardOf({ mic, note, dismissedKey: noticeDismissedKey }) ?? NONE)
         : cardViewOf({
             mic,
             isListeningOn,
@@ -50,8 +53,22 @@ export const useCardState = (): CardState => {
             choiceTurn,
             spoken,
             dismissedKey,
+            note,
+            noticeDismissedKey,
           }),
-    [isDictating, mic, isListeningOn, heard, plan, heardTurn, choiceTurn, spoken, dismissedKey],
+    [
+      isDictating,
+      mic,
+      isListeningOn,
+      heard,
+      plan,
+      heardTurn,
+      choiceTurn,
+      spoken,
+      dismissedKey,
+      note,
+      noticeDismissedKey,
+    ],
   );
   const view = isPaneOpen || place === null ? NONE : wanted;
   return { view, wanted, place, isPaneOpen };
