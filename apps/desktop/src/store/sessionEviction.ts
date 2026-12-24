@@ -492,6 +492,7 @@ export const NON_SESSION_STATE_KEYS = [
   'voiceLoop',
   'voiceAnsweredBy',
   'voiceWorkingBy',
+  'voiceCardDismissedKey',
   'voiceSilentProviders',
   'voiceListening',
   'voiceListenNote',

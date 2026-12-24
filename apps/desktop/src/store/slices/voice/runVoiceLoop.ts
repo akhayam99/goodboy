@@ -39,7 +39,8 @@ import { seedPlan } from './seedPlan';
 import { syncPlanHistory } from './syncPlanHistory';
 import type { LoopParams, GetFn, SetFn } from './types';
 import type { UtteranceRoute } from './utteranceRoute';
-import { noteVoiceAnswer } from './noteVoiceAnswer';
+import { noteVoiceAnswer } from './voiceModelNotes/noteVoiceAnswer';
+import { noteVoiceWorking } from './voiceModelNotes/noteVoiceWorking';
 import { voiceModelComplete } from './voiceModelComplete';
 import { voiceWorkspaceIdOf } from './voiceWorkspaceIdOf';
 import { createVoicePhrase } from './warm/createVoicePhrase';
@@ -161,7 +162,7 @@ export const runVoiceLoop =
       },
       onAttempt: ({ model }) => {
         if (claim.isCurrent()) {
-          set({ voiceWorkingBy: model });
+          noteVoiceWorking({ set, model });
         }
       },
       onAnswered: ({ model }) => {

@@ -1,4 +1,4 @@
-import { StateDot } from '@goodboy/ui';
+import { ICON_SIZE, StateDot } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { voiceModelOf } from '../../../store/slices/voice/voiceModelOf';
 import { ProviderGlyph } from '../../../shared/components/RoutingPicker/ProviderGlyph';
@@ -29,7 +29,7 @@ export const AgentWorking = ({ label }: Props) => {
       className="flex min-w-0 items-center gap-default text-meta text-faint-foreground"
     >
       <StateDot state="running" isLive label="Working" />
-      <ProviderGlyph id={route.providerId} size={12} />
+      <ProviderGlyph id={route.providerId} size={ICON_SIZE.row} />
       <span data-working-agent="" className="shrink-0">
         {name}
       </span>

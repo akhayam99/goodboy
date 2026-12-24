@@ -3,7 +3,6 @@ import type { VoicePorts } from '../commands/voicePorts';
 import type { AppStore } from '../../store/store';
 import { hearDictation } from './hearDictation';
 import { hearPhrase } from './listening/hearPhrase';
-import { openAssistantChat } from './openAssistantChat';
 import { snapNamesOf } from './snapNamesOf';
 import { snapTargetsOf } from './snapTargetsOf';
 import type { VoiceTranscript } from './voiceTypes';
@@ -59,7 +58,6 @@ export const hearTranscript = async ({
     });
     return;
   }
-  openAssistantChat({ isWide: false });
   if (transcript.error !== undefined && transcript.error !== '') {
     state.voiceHearFailed({ error: transcript.error });
     return;

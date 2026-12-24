@@ -13,6 +13,7 @@ vi.mock('../../../../shared/platform', () => ({ currentPlatform: () => 'darwin' 
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { holdClock } from '../../../../test/holdClock';
+import { warmVoiceCard } from '../../testing/warmVoiceCard';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { aSession } from '@goodboy/types/testing';
 import {
@@ -31,6 +32,7 @@ import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { NAMES } from '../../../../shared/utils/names';
 import { hearTranscript } from '../../hearTranscript';
 import { startListening } from '../../listening/startListening';
+import { VoiceCardHost } from '../VoiceCard/VoiceCardHost';
 import { VoiceControlBridge } from '../VoiceControlBridge';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 
@@ -42,6 +44,7 @@ let store: StoryStore;
 beforeAll(async () => {
   store = await importStore();
   await loadVoiceEngine();
+  await warmVoiceCard();
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -66,6 +69,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers();
   cleanup();
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 });
 });
 
 type CallParams = {
@@ -128,10 +132,20 @@ const renderBar = () =>
   render(
     <>
       <VoiceControlBridge />
+      <VoiceCardHost />
       <textarea aria-label="Composer" />
       <CommandCenter />
     </>,
   );
+
+const NARROW_WIDTH = 400;
+
+const goNarrow = (): void => {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: NARROW_WIDTH });
+};
+
+const card = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>('[data-voice-card="float"]');
 
 const announced = () => document.querySelector('[data-voice-announce]')?.textContent ?? '';
 
@@ -148,7 +162,8 @@ describe('voice from any page', () => {
     await waitFor(() => expect(callsTo({ command: 'voice_engine_warm' })).toHaveLength(1));
   });
 
-  it('turns Search or run into the listening pill while held, stays on the page, and reads Working on release', async () => {
+  it('turns Search or run into the listening pill while held when the page is narrow, stays on the page, and reads Working on release', async () => {
+    goNarrow();
     renderBar();
     press();
     await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(1));
@@ -178,10 +193,12 @@ describe('voice from any page', () => {
     expect(store.getState().currentSessionId).toBe(A.id);
   });
 
-  it('keeps the chat closed while words arrive and opens it on the final phrase', async () => {
+  it('shows a card while held, with no pill, and keeps the chat closed through the final phrase', async () => {
     renderBar();
     press();
     await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(1));
+    expect(card()?.textContent).toContain('Listening');
+    expect(document.querySelector('[data-voice-pill]')).toBeNull();
 
     await hear({ committed: 'show me the board', isFinal: false });
     expect(store.getState().drawer).toBeNull();
@@ -189,11 +206,12 @@ describe('voice from any page', () => {
     release();
     await hear({ committed: 'show me the board', isFinal: true });
 
-    expect(store.getState().drawer?.kind).toBe('assistant');
+    expect(store.getState().drawer).toBeNull();
     expect(store.getState().maximizedDock).toBeNull();
+    expect(card()).not.toBeNull();
   });
 
-  it('opens the chat for a phrase that is not heard, so the failure shows in it', async () => {
+  it('says on a card that a phrase was not heard, without opening the chat', async () => {
     renderBar();
     press();
     await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(1));
@@ -201,10 +219,12 @@ describe('voice from any page', () => {
 
     await hear({ committed: '', isFinal: true });
 
-    expect(store.getState().drawer?.kind).toBe('assistant');
+    expect(store.getState().drawer).toBeNull();
+    expect(card()?.textContent).toContain('I did not catch that. Say it again.');
+    expect(announced()).toBe('I did not catch that. Say it again.');
   });
 
-  it('leaves the field you type in alone when the chat opens', async () => {
+  it('leaves the field you type in alone while the card shows', async () => {
     renderBar();
     const field = screen.getByRole('textbox', { name: 'Composer' });
     field.focus();
@@ -214,8 +234,21 @@ describe('voice from any page', () => {
 
     await hear({ committed: 'show me the board', isFinal: true });
 
-    expect(store.getState().drawer?.kind).toBe('assistant');
+    expect(store.getState().drawer).toBeNull();
     expect(document.activeElement).toBe(field);
+  });
+
+  it('opens the chat for the phrase when the page is too narrow for a card', async () => {
+    goNarrow();
+    renderBar();
+    press();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(1));
+    release();
+
+    await hear({ committed: 'show me the board', isFinal: true });
+
+    expect(card()).toBeNull();
+    expect(store.getState().drawer?.kind).toBe('assistant');
   });
 });
 
@@ -280,12 +313,13 @@ describe('a window that boots', () => {
 });
 
 describe('one tap and it listens', () => {
-  it('a tap turns listening on and opens the chat, and sends no hold phrase', async () => {
+  it('a tap turns listening on, shows a card without the chat, and sends no hold phrase', async () => {
     renderBar();
     tap();
 
     await waitFor(() => expect(listening()?.listenId).toBe('voice-listen-1'));
-    expect(store.getState().drawer?.kind).toBe('assistant');
+    expect(store.getState().drawer).toBeNull();
+    expect(card()?.textContent).toContain('Listening');
     expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(0);
     expect(callsTo({ command: 'voice_capture_cancel' })).toHaveLength(1);
     expect(store.getState().voiceHeard).toBeNull();
@@ -382,6 +416,7 @@ describe('one tap and it listens', () => {
     renderBar();
     tap();
     await waitFor(() => expect(listening()?.listenId).toBe('voice-listen-1'));
+    act(() => store.getState().openDrawer({ kind: 'assistant', sessionId: null, payload: null }));
 
     act(() => store.getState().closeDrawer());
 

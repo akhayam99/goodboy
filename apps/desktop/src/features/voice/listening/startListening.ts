@@ -6,7 +6,6 @@ import { voiceListenStart } from '../commands/voiceListenStart';
 import { voiceListenStop } from '../commands/voiceListenStop';
 import { loadVoiceEngine } from '../loadVoiceEngine';
 import { offeredLanguagesOf } from '../offeredLanguagesOf';
-import { openAssistantChat } from '../openAssistantChat';
 import { vocabularyOf } from '../vocabularyOf';
 import { warmSpeechEngine } from '../warmSpeechEngine';
 import { windowLabelOf } from '../windowLabelOf';
@@ -82,7 +81,6 @@ export const startListening = async ({ getState }: Params): Promise<void> => {
   const token = crypto.randomUUID();
   const windowLabel = windowLabelOf();
   state.voiceListenBegin({ token, windowLabel });
-  openAssistantChat({ isWide: false });
   void loadVoiceEngine().catch((error: unknown) =>
     console.warn(`voice engine early load failed, the phrase shows it: ${formatError(error)}`),
   );

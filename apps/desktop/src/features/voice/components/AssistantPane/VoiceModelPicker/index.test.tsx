@@ -1,25 +1,25 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
 import { getCapabilities } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ProviderDisplayInfo } from '../../../providers/providers';
+import type { ProviderDisplayInfo } from '../../../../providers/providers';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   northwindFixture,
   resetStoryStore,
   type StoryStore,
-} from '../../../../store/storyHarness';
-import { VoiceModelPicker } from './VoiceModelPicker';
+} from '../../../../../store/storyHarness';
+import { VoiceModelPicker } from '.';
 
 let store: StoryStore;
 const patch = vi.fn(async (_params: unknown) => undefined);

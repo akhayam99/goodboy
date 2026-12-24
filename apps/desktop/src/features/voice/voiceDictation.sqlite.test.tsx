@@ -594,9 +594,8 @@ describe('dictating into a focused field', () => {
 
     expect(store.getState().voiceDictation).toBeNull();
     expect(store.getState().voiceHeard?.verdict).toBe('listening');
-    expect(
-      screen.getByLabelText(/^Listening, release .* to run$/u).getAttribute('data-voice-pill'),
-    ).toBe('listening');
+    expect(document.querySelector('[data-voice-pill]')).toBeNull();
+    expect(document.querySelector('[data-voice-announce]')?.textContent).toBe('Listening');
   });
 
   it('runs a command from a field that is not a dictation target', async () => {

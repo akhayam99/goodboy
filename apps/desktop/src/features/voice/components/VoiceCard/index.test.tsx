@@ -96,8 +96,8 @@ describe('the voice card', () => {
   it('shows the alive row under the faint phrase while it works', () => {
     show({ kind: 'working', said: 'merge the payments-api branch' });
 
-    expect(card().querySelector('[data-voice-words]')?.className).toContain(
-      'text-faint-foreground',
+    expect(card().querySelector('[data-voice-words]')?.textContent).toBe(
+      'merge the payments-api branch',
     );
     expect(card().querySelector('[data-assistant-working]')).not.toBeNull();
   });

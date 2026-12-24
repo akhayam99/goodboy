@@ -1,5 +1,5 @@
 import type { TaskModelPreference } from '@goodboy/types';
-import type { SetFn } from './types';
+import type { SetFn } from '../types';
 
 type Params = {
   readonly set: SetFn;

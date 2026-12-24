@@ -163,12 +163,12 @@ beforeEach(async () => {
 });
 
 describe('turning listening on and off', () => {
-  it('starts once, opens the chat and shows the mic on', async () => {
+  it('starts once, leaves the chat closed and shows the mic on', async () => {
     await listen();
 
     expect(callsTo('voice_listen_start')).toHaveLength(1);
     expect(store.getState().voiceListening).toMatchObject({ listenId: LISTEN, state: 'listening' });
-    expect(selectGridTool({ state: store.getState(), kind: 'assistant' })).not.toBeNull();
+    expect(selectGridTool({ state: store.getState(), kind: 'assistant' })).toBeNull();
   });
 
   it('says once, the first time it is turned on, where every phrase goes', async () => {

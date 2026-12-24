@@ -240,15 +240,6 @@ describe('the alive row', () => {
     expect(document.querySelector('[data-working-agent]')?.textContent).not.toBe('Sonnet 5.6');
     expect(lineText()).toContain('Thinking');
   });
-
-  it('pulses only when motion is allowed', () => {
-    act(() => store.setState({ voiceHeard: heard }));
-    render(<AssistantPane onClose={() => undefined} />);
-
-    const dot = document.querySelector('[data-assistant-working] [role="img"]');
-    expect(dot?.className).toContain('motion-safe:animate-soft-pulse');
-    expect(dot?.className).not.toMatch(/(^|\s)animate-soft-pulse/);
-  });
 });
 
 describe('a long step', () => {

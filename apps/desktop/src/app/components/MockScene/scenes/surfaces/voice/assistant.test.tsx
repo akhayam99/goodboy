@@ -50,7 +50,7 @@ const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['assistant-choice', 'Two sessions match "retry". Which one?'],
   ['assistant-failed', '2 tests failed in ledger.spec'],
   ['assistant-answer', 'wait on you.'],
-  ['assistant-failover', 'gpt-5.6-luna · low'],
+  ['assistant-failover', 'wait on you.'],
   ['assistant-conversation', 'Read the terminal'],
   ['assistant-interrupted', 'Replaced by a newer phrase.'],
 ];

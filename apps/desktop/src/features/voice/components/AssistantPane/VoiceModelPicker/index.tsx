@@ -1,10 +1,16 @@
-import type { AuxTaskId, TaskModelPreference, TaskModelPreferences } from '@goodboy/types';
+import type {
+  AuxTaskId,
+  TaskModelPreference,
+  TaskModelPreferences,
+  WorkspaceId,
+} from '@goodboy/types';
 import { useShallow } from 'zustand/react/shallow';
-import { RoutingPicker } from '../../../../shared/components/RoutingPicker';
-import type { PickedRoute } from '../../../../shared/components/RoutingPicker/PickedRoute';
-import { useAppStore } from '../../../../store';
-import { voiceWorkspaceIdOf } from '../../../../store/slices/voice/voiceWorkspaceIdOf';
-import { useResolution } from '../../../providers/hooks/useResolution';
+import { RoutingPicker } from '../../../../../shared/components/RoutingPicker';
+import type { PickedRoute } from '../../../../../shared/components/RoutingPicker/PickedRoute';
+import { useAppStore } from '../../../../../store';
+import { selectResolution } from '../../../../../store/runtime/models/selectResolution';
+import { voiceWorkspaceIdOf } from '../../../../../store/slices/voice/voiceWorkspaceIdOf';
+import type { AppState } from '../../../../../store/types';
 
 const TASK = 'voice_coordinator';
 
@@ -20,6 +26,23 @@ const tasksWith = ({ current, route }: TasksParams): TaskModelPreferences | null
     next[TASK] = { providerId: route.provider, model: route.model, effort: route.effort };
   }
   return Object.keys(next).length > 0 ? next : null;
+};
+
+type ResolvedParams = {
+  readonly state: AppState;
+  readonly workspaceId: WorkspaceId | null;
+  readonly isAutoOnly: boolean;
+};
+
+const resolvedOf = ({ state, workspaceId, isAutoOnly }: ResolvedParams) => {
+  const { provider, model, effort } = selectResolution({
+    state,
+    sessionId: state.currentSessionId,
+    workspaceId,
+    slot: { kind: 'task', id: TASK },
+    isAutoOnly,
+  });
+  return { provider, model, effort };
 };
 
 type SaveParams = {
@@ -46,8 +69,12 @@ export const VoiceModelPicker = () => {
     ),
   );
   const preference = tasks?.[TASK] ?? null;
-  const resolution = useResolution({ task: TASK, workspaceId });
-  const auto = useResolution({ task: TASK, workspaceId, isAutoOnly: true });
+  const resolution = useAppStore(
+    useShallow((state) => resolvedOf({ state, workspaceId, isAutoOnly: false })),
+  );
+  const auto = useAppStore(
+    useShallow((state) => resolvedOf({ state, workspaceId, isAutoOnly: true })),
+  );
 
   const save = ({ route }: SaveParams): void => {
     if (workspaceId === null) {

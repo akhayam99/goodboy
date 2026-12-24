@@ -198,6 +198,10 @@ export type ListenAwayParams = {
   readonly isAway: boolean;
 };
 
+export type CardDismissParams = {
+  readonly key: string;
+};
+
 export type ListenTellParams = {
   readonly note: VoiceListenNote;
 };

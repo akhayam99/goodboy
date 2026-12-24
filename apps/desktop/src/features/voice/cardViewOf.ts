@@ -62,7 +62,7 @@ type PlanParams = {
   readonly plan: Plan | null;
 };
 
-const askOf = ({ plan }: PlanParams): CardView | null => {
+const planAskOf = ({ plan }: PlanParams): CardView | null => {
   const step = plan?.steps.find((candidate) => candidate.status === 'needs');
   if (plan === null || step === undefined || step.pending === null) {
     return null;
@@ -90,7 +90,7 @@ type TurnParams = {
   readonly turn: VoiceTurnEntry | null;
 };
 
-const choiceOf = ({ turn }: TurnParams): CardView | null => {
+const turnChoiceOf = ({ turn }: TurnParams): CardView | null => {
   const open = turn === null ? null : openChoiceOf({ items: turn.items });
   if (turn === null || open === null) {
     return null;
@@ -128,7 +128,7 @@ const endsOf = ({ turn }: EndsParams): Ends => {
   return { answer, end };
 };
 
-const outcomeOf = ({ turn }: TurnParams): CardView | null => {
+const turnOutcomeOf = ({ turn }: TurnParams): CardView | null => {
   if (turn === null || turn.status === 'running') {
     return null;
   }
@@ -199,7 +199,7 @@ const heardCardOf = ({ heard, mic, turn }: HeardParams): CardView => {
   if (turn !== null && turn.status === 'running') {
     return { kind: 'working', said: heard.said };
   }
-  return outcomeOf({ turn }) ?? NONE;
+  return turnOutcomeOf({ turn }) ?? NONE;
 };
 
 export const cardViewOf = ({
@@ -212,11 +212,10 @@ export const cardViewOf = ({
   dismissedKey,
 }: Params): CardView => {
   const view =
-    askOf({ plan }) ??
-    choiceOf({ turn: choiceTurn }) ??
+    planAskOf({ plan }) ??
+    turnChoiceOf({ turn: choiceTurn }) ??
     (heard === null ? NONE : heardCardOf({ heard, mic, turn: heardTurn }));
-  const isStill = view.kind === 'listening' || view.kind === 'live' || view.kind === 'working';
-  if (isStill || (view.kind !== 'none' && cardKeyOf({ view }) !== dismissedKey)) {
+  if (view.kind === 'listening' || (view.kind !== 'none' && cardKeyOf({ view }) !== dismissedKey)) {
     return view;
   }
   return isListeningOn ? { kind: 'listening' } : NONE;

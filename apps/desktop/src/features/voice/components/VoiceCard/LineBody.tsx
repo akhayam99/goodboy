@@ -1,4 +1,5 @@
 import { Button, Markdown } from '@goodboy/ui';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import type { CardView } from '../../cardViewOf';
@@ -10,6 +11,7 @@ type Props = {
 
 export const LineBody = ({ view }: Props) => {
   const ports = useVoicePorts();
+  const { pendingKeys, run } = usePendingAction();
   return (
     <div className="flex min-w-0 flex-col items-start gap-default">
       {view.kind === 'answer' ? (
@@ -24,7 +26,14 @@ export const LineBody = ({ view }: Props) => {
           variant="quiet"
           size="sm"
           aria-label={NAMES.undoVoiceCommand}
-          onClick={() => void useAppStore.getState().undoHistoryEntry({ entryId: view.id, ports })}
+          isBusy={pendingKeys.has(view.id)}
+          onClick={() => {
+            void run({
+              key: view.id,
+              failureTitle: NAMES.undoVoiceCommand,
+              task: () => useAppStore.getState().undoHistoryEntry({ entryId: view.id, ports }),
+            });
+          }}
         >
           Undo
         </Button>

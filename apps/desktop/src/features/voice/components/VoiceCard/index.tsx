@@ -1,3 +1,4 @@
+import { FLOATING_SURFACE } from '@goodboy/ui';
 import type { MouseEvent } from 'react';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import type { CardView } from '../../cardViewOf';
@@ -31,7 +32,7 @@ export const VoiceCard = ({ view, onClose, onOpen }: Props) => {
           onOpen();
         }
       }}
-      className="pointer-events-auto flex max-h-60 w-90 min-w-0 cursor-default items-start gap-default overflow-hidden rounded-lg border border-floating-edge p-default material-floating"
+      className={`pointer-events-auto flex max-h-60 w-90 min-w-0 cursor-default items-start gap-default overflow-hidden p-default ${FLOATING_SURFACE}`}
     >
       <div className="min-w-0 flex-1">
         <CardBody view={view} />

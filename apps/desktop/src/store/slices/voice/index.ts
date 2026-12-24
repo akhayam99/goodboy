@@ -6,6 +6,7 @@ import { clearVoiceTurns } from './clearVoiceTurns';
 import { coordinateLoop } from './coordinateLoop';
 import { createLoopRuns } from './loopRuns';
 import { confirmStep } from './confirmStep';
+import { createCardActions } from './card/cardActions';
 import { createDictationActions } from './dictationActions';
 import { expireConfirm } from './expireConfirm';
 import { createHeardActions } from './heardActions';
@@ -59,6 +60,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     ...createDictationActions({ set }),
     ...createLanguageActions({ set, get }),
     ...createListenActions({ set }),
+    ...createCardActions({ set }),
     loadVoiceThread: thread.loadVoiceThread,
     ensureVoiceTopic: thread.ensureVoiceTopic,
     recordVoiceTurn: thread.recordVoiceTurn,
