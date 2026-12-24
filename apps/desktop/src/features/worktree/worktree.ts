@@ -392,6 +392,7 @@ export type CarryOutcome = {
   readonly path: string;
   readonly status: CarryStatus;
   readonly isSecret: boolean;
+  readonly keptOut: ReadonlyArray<string>;
 };
 
 export type CarryCandidate = {

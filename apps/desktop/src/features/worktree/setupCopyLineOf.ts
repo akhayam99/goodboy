@@ -46,6 +46,7 @@ export const setupCopyLineOf = ({ label, outcomes }: Params): string => {
     const paths = pathsOf({ outcomes, status });
     return paths.length === 0 ? [] : [`${text}: ${shownNamesOf({ paths })}.`];
   });
+  const keptOut = outcomes.flatMap((outcome) => outcome.keptOut);
   return [
     copied.length === 0
       ? `Nothing was copied into ${label}.`
@@ -54,5 +55,8 @@ export const setupCopyLineOf = ({ label, outcomes }: Params): string => {
       ? []
       : [`${countNoun({ count: present, one: 'file was', many: 'files were' })} already there.`]),
     ...skipped,
+    ...(keptOut.length === 0
+      ? []
+      : [`Left out, can hold a secret: ${shownNamesOf({ paths: keptOut })}.`]),
   ].join(' ');
 };

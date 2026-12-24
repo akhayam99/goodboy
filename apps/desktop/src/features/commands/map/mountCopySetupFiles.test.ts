@@ -75,11 +75,12 @@ type WorldParams = {
   readonly views?: ReadonlyArray<SessionMountView>;
   readonly carry?: string | null;
   readonly inspection?: WorktreeInspection;
+  readonly outcomes?: ReadonlyArray<CarryOutcome>;
 };
 
 const COPIED: ReadonlyArray<CarryOutcome> = [
-  { path: '.env.local', status: 'copied', isSecret: true },
-  { path: '.env', status: 'skipped-exists', isSecret: true },
+  { path: '.env.local', status: 'copied', isSecret: true, keptOut: [] },
+  { path: '.env', status: 'skipped-exists', isSecret: true, keptOut: [] },
 ];
 
 const REGISTERED: WorktreeInspection = {
@@ -113,6 +114,7 @@ const seed = ({
   views = [viewOf()],
   carry = '[".env",".env.local"]',
   inspection = REGISTERED,
+  outcomes = COPIED,
 }: WorldParams = {}): void => {
   store.setState({
     currentWorkspaceId: WORKSPACE,
@@ -127,7 +129,7 @@ const seed = ({
     if (command === 'worktree_inspect') {
       return inspection;
     }
-    return command === 'worktree_carry_into' ? COPIED : null;
+    return command === 'worktree_carry_into' ? outcomes : null;
   });
 };
 
@@ -193,6 +195,22 @@ describe('mount.copySetupFiles', () => {
         },
       ],
     ]);
+  });
+
+  it('is done, not failed, when every file is already there', async () => {
+    seed({
+      outcomes: [{ path: '.env', status: 'skipped-exists', isSecret: true, keptOut: [] }],
+    });
+
+    const step = await say();
+
+    expect(step?.status).toBe('done');
+    expect(step?.outcome).toMatchObject({
+      isOk: true,
+      answer: {
+        headline: 'Nothing was copied into payments-api/retry-webhook. 1 file was already there.',
+      },
+    });
   });
 
   it('says no file is chosen yet and opens Worktree setup of that project', async () => {

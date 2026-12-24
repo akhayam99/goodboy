@@ -33,15 +33,15 @@ export const MOUNT_COPY_SETUP_FILES: AnyVoiceCommand = commandFromStoreWrite<Arg
       if (owner === null) {
         return { isOk: false, reason: GONE };
       }
-      const { isCopied, line } = await copySetupFiles({
+      const { isCopied, isInPlace, line } = await copySetupFiles({
         getState: env.getState,
         sessionId: owner.sessionId,
         mountId: owner.view.id,
       });
-      if (!isCopied) {
+      if (!isCopied && !isInPlace) {
         return { isOk: false, reason: line };
       }
-      env.showToast({ kind: 'success', message: line });
+      env.showToast({ kind: isCopied ? 'success' : 'info', message: line });
       return {
         isOk: true,
         touched: [],

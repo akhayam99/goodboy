@@ -142,12 +142,25 @@ fn a_secret_inside_a_folder_stays_behind_unless_its_own_path_is_ticked() {
     assert!(world.worktree.join("notes/todo.md").is_file());
     assert!(!world.worktree.join("notes/deploy.pem").exists());
     assert!(!world.worktree.join("notes/.env").exists());
+    assert_eq!(folder[0].kept_out, vec!["notes/.env", "notes/deploy.pem"]);
 
     let named = carry(&world, &["notes/deploy.pem"]);
 
     assert_eq!(statuses(&named), vec![CarryStatus::Copied]);
     assert!(named[0].is_secret);
     assert!(world.worktree.join("notes/deploy.pem").is_file());
+}
+
+#[test]
+fn a_folder_with_nothing_but_a_secret_is_named_and_not_made_empty() {
+    let world = world("only-secret");
+    write(&world.repo, "notes/.env", "TOKEN=x\n");
+
+    let folder = carry(&world, &["notes"]);
+
+    assert_eq!(statuses(&folder), vec![CarryStatus::SkippedUnsafe]);
+    assert_eq!(folder[0].kept_out, vec!["notes/.env"]);
+    assert!(!world.worktree.join("notes").exists());
 }
 
 #[test]
@@ -301,7 +314,13 @@ fn the_wire_shape_names_each_status_in_kebab_case() {
             path: ".env.local".to_string(),
             status: CarryStatus::SkippedNotIgnored,
             is_secret: true,
+            kept_out: vec!["config/.env".to_string()],
         },
-        json!({ "path": ".env.local", "status": "skipped-not-ignored", "isSecret": true }),
+        json!({
+            "path": ".env.local",
+            "status": "skipped-not-ignored",
+            "isSecret": true,
+            "keptOut": ["config/.env"],
+        }),
     );
 }
