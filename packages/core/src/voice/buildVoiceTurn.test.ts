@@ -49,6 +49,12 @@ describe('a voice round prompt', () => {
     expect(userMessage).toContain('look.tools');
   });
 
+  it('tells the model that a question always comes with choices', () => {
+    const { systemPrompt } = buildVoiceTurn(inputOf({}));
+
+    expect(systemPrompt).toContain('A question without choices is never said');
+  });
+
   it('lets the model end a spoken phrase as not meant for it, and never a follow up', () => {
     const { systemPrompt } = buildVoiceTurn(inputOf({ isSpoken: true }));
 

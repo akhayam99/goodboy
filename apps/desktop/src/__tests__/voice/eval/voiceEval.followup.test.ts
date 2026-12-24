@@ -104,7 +104,7 @@ const refsOfAbout = ({ turn }: AboutParams): ReadonlyArray<VoiceFocusRef> => {
 };
 
 const sayTurn = async ({ conversation, turn }: TurnParams): Promise<void> => {
-  if (turn.expect === 'notUnderstood') {
+  if (turn.expect === 'notUnderstood' || turn.expect === 'noBareQuestion') {
     return;
   }
   if (turn.plan.length === 0) {

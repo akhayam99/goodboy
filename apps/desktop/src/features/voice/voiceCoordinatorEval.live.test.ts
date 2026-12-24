@@ -310,6 +310,15 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
               ? null
               : `not dropped: ${store.getState().voiceHeard?.verdict ?? 'no verdict'}`;
           }
+          if (turn.expect === 'noBareQuestion') {
+            const heard = store.getState().voiceHeard;
+            const lines = (store.getState().voiceLoop?.items ?? []).flatMap((item) =>
+              item.kind === 'answer' ? [item.markdown] : [],
+            );
+            return heard?.verdict === 'failed' || lines.some((line) => line.trim().endsWith('?'))
+              ? `bare question or failure: ${heard?.verdict ?? 'no verdict'} ${lines.join(' ')}`
+              : null;
+          }
           if (turn.plan.length === 0) {
             return steps.length > 0 && steps.every((step) => step.commandId.startsWith('ask.'))
               ? null
