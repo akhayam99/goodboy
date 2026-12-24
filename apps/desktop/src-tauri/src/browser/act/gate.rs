@@ -172,7 +172,7 @@ pub(crate) fn error_of(refusal: &Refusal) -> BridgeError {
 fn refusal_message(refusal: &Refusal) -> &'static str {
     match refusal {
         Refusal::ActOff => {
-            "the user has not let the Lead click and type in this tab. Read it, or ask the user to allow it."
+            "this tab is lent to read only, so nothing can click or type in it. Read it, and tell the user what to press."
         }
         Refusal::Unreadable => "the tab did not answer. Try again in a moment.",
         Refusal::SignIn => {

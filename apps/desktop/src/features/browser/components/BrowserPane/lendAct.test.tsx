@@ -124,7 +124,7 @@ describe('whose turn it is', () => {
   ])('asks for the sign in before the start %s', (_place, facts) => {
     show(lendOf({ isReady: false, ...facts }), STARTING);
 
-    expect(lineText()).toBe('Your turn: sign in. Scout 2 starts by itself.');
+    expect(lineText()).toBe('Your turn: sign in or open another page. Scout 2 starts by itself.');
   });
 
   it('says which site opened instead of asking for a sign in', () => {
@@ -151,7 +151,7 @@ describe('whose turn it is', () => {
   it('asks for the sign in during the work and promises no start', () => {
     show(lendOf({ isReady: false, isAway: true, isAtSignIn: true }));
 
-    expect(lineText()).toBe('Your turn: sign in');
+    expect(lineText()).toBe('Your turn: sign in or open another page');
   });
 
   it('says the tab left its site and never the last act there', () => {

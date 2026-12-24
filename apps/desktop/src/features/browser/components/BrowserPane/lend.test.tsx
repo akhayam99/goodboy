@@ -370,7 +370,9 @@ describe('the lend line', () => {
 
     await renderPane();
 
-    expect(await lineTextOf()).toBe('Your turn: sign in. Scout 2 starts by itself.');
+    expect(await lineTextOf()).toBe(
+      'Your turn: sign in or open another page. Scout 2 starts by itself.',
+    );
   });
 
   it('is the one line under the address: no sign in banner and no visit line with it', async () => {
@@ -397,7 +399,7 @@ describe('the lend line', () => {
 
     emit({ event: { isAtSignIn: true } });
 
-    expect(await lineTextOf()).toBe('Your turn: sign in');
+    expect(await lineTextOf()).toBe('Your turn: sign in or open another page');
     expect(screen.queryByText(SIGN_IN_BANNER)).toBeNull();
     cleanup();
 
@@ -507,7 +509,9 @@ describe('the dot of a lent tab', () => {
 
     emit({ event: { isAtSignIn: true } });
 
-    await screen.findByRole('button', { name: 'Checkout, Your turn: sign in' });
+    await screen.findByRole('button', {
+      name: 'Checkout, Your turn: sign in or open another page',
+    });
   });
 });
 

@@ -53,7 +53,7 @@ export const SHOW_TAB = 'Show the tab';
 export const PAUSED_LINE = "Paused: the tab isn't on screen";
 export const MAX_ASK_FIELDS = 8;
 const UNNAMED_WORKER = 'The Scout';
-const YOUR_SIGN_IN = 'Your turn: sign in';
+const YOUR_SIGN_IN = 'Your turn: sign in or open another page';
 const NO_BUTTON_NAME = 'a button with no name';
 const NO_FIELD_NAME = 'a field with no name';
 

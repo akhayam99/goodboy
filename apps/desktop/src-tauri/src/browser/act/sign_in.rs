@@ -15,7 +15,19 @@ const SIGN_IN_HOSTS: &[&str] = &[
     "login.gov",
 ];
 
-const SIGN_IN_NAMES: &[&str] = &["login", "signin", "sign-in", "sso", "two-factor", "mfa"];
+const SIGN_IN_NAMES: &[&str] = &[
+    "login",
+    "log-in",
+    "signin",
+    "sign-in",
+    "sign_in",
+    "sso",
+    "two-factor",
+    "two_factor",
+    "2fa",
+    "mfa",
+    "otp",
+];
 
 fn is_sign_in_name(name: &str) -> bool {
     SIGN_IN_NAMES
@@ -79,6 +91,11 @@ mod tests {
             "https://acme.test/users/sign-in?next=/orders",
             "https://acme.test/sessions/two-factor/app",
             "https://acme.test/mfa",
+            "https://acme.test/users/sign_in",
+            "https://acme.test/log-in",
+            "https://acme.test/account/2fa",
+            "https://acme.test/two_factor",
+            "https://acme.test/otp",
         ] {
             assert!(is_sign_in_page(url, false), "{url}");
         }
