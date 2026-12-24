@@ -2,12 +2,7 @@ import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecover
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { Session, SessionId, SessionProjectMount, WorkspaceId } from '@goodboy/types';
-import type {
-  TerminalOwner,
-  TerminalSelection,
-  TerminalTab,
-  TerminalTabId,
-} from '../../../../shared/types/terminal';
+import type { TerminalOwner, TerminalTab, TerminalTabId } from '../../../../shared/types/terminal';
 import { homeFolder } from '../../../../shared/lib/homeFolder';
 import { useAppStore } from '../../../../store';
 import { selectTerminalWorkspaceFolder } from '../../../../store/slices/terminal/selectors';
@@ -20,7 +15,6 @@ import {
 import {
   activeTabOf,
   allWorktrees,
-  selectedWorktree,
   terminalGroups,
   type TerminalGroup,
   type TerminalWorktree,
@@ -31,6 +25,7 @@ import { forgetTerminalCommand, lastCommandOf } from '../../commandTracker';
 import type { TerminalExit } from '../../TerminalExit';
 import { terminalCommandOf } from '../../terminalCommandOf';
 import { restartPrefillOf } from '../../restartPrefillOf';
+import { shownTerminalOf } from '../../shownTerminalOf';
 import { invokeTerminalWrite } from '../../terminal';
 import { stringToBase64 } from '../../terminalDriver';
 import { sessionTitle } from '../../../../shared/utils/sessionTitle';
@@ -156,29 +151,17 @@ export const useTerminalStudioModel = ({
       }),
     [workspaceId, terminalTabs, sessions, archivedSessions, sessionMounts, projects],
   );
-  const hasPlaceSelection = selectedId !== null || selectedWorktreeKey !== null;
-  const selection: TerminalSelection = useMemo(
+  const { worktree, selected } = useMemo(
     () =>
-      hasPlaceSelection
-        ? { sessionId: focusSessionId, worktree: selectedWorktreeKey, terminalId: selectedId }
-        : (storedSelection ?? { sessionId: focusSessionId, worktree: null, terminalId: null }),
-    [hasPlaceSelection, focusSessionId, selectedWorktreeKey, selectedId, storedSelection],
-  );
-  const worktree = useMemo(
-    () =>
-      selectedWorktree({
+      shownTerminalOf({
         groups,
-        selection,
-        focusSessionId: focusSessionId ?? selection.sessionId,
+        selectedId,
+        selectedWorktreeKey,
+        focusSessionId,
+        storedSelection,
+        worktreeActive,
       }),
-    [groups, selection, focusSessionId],
-  );
-  const selected = useMemo(
-    () =>
-      worktree === null
-        ? null
-        : activeTabOf({ worktree, active: worktreeActive, terminalId: selection.terminalId }),
-    [worktree, worktreeActive, selection.terminalId],
+    [groups, selectedId, selectedWorktreeKey, focusSessionId, storedSelection, worktreeActive],
   );
   const allTabs = useMemo(
     () => allWorktrees({ groups }).flatMap((candidate) => candidate.tabs),

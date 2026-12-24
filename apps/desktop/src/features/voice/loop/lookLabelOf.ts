@@ -19,6 +19,8 @@ const LABELS: Readonly<{ [tool: string]: string }> = {
   'look.transcript': 'Transcript',
   'look.page': 'Browser page',
   'look.diff': 'Diff',
+  'look.terminals': 'Terminals',
+  'look.projects': 'Projects',
 };
 
 export const lookLabelOf = ({ tool }: Params): string => {

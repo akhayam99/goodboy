@@ -12,8 +12,10 @@ import { lookPullRequest } from './look/lookPullRequest';
 import { lookScreen } from './look/lookScreen';
 import { lookSession } from './look/lookSession';
 import { lookSessions, type SessionsFilter } from './look/lookSessions';
+import { lookProjects } from './look/lookProjects';
 import { lookSettings } from './look/lookSettings';
 import { lookTasks } from './look/lookTasks';
+import { lookTerminals } from './look/lookTerminals';
 import { lookWatches } from './look/lookWatches';
 import { lookCheckLog } from './look/untrusted/lookCheckLog';
 import { lookDiff } from './look/untrusted/lookDiff';
@@ -161,8 +163,18 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
     }
     return {
       isOk: true,
-      data: lookTerminal({ state, terminalId: typeof value === 'string' ? value : null }),
+      data: lookTerminal({
+        state,
+        terminalId: typeof value === 'string' ? value : null,
+        workspaceId,
+      }),
     };
+  }
+  if (tool === 'look.terminals') {
+    return { isOk: true, data: lookTerminals({ ...base, workspaceId }) };
+  }
+  if (tool === 'look.projects') {
+    return { isOk: true, data: lookProjects({ ...base, workspaceId }) };
   }
   if (tool === 'look.transcript') {
     const value = handleValueOf({ args, name: 'agent', handles, kind: 'agent' });

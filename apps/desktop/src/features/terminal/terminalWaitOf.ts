@@ -1,0 +1,41 @@
+import type { TerminalTab } from '../../shared/types/terminal';
+import { lastLinesOf } from './lastLinesOf';
+import type { TerminalFact } from './terminalFact';
+
+type Params = {
+  readonly tab: Pick<TerminalTab, 'status'>;
+  readonly fact: TerminalFact | null;
+};
+
+export type TerminalWait = {
+  readonly state: 'atPrompt' | 'running' | 'waiting' | 'secret' | 'ended' | 'unknown';
+  readonly question: string | null;
+};
+
+const QUESTION_CHARS = 200;
+const CONTROL = /[\u0000-\u001f\u007f]/g;
+const PROMPT_END = /[?:>]$/;
+const ASKS = /\[y\/n\]|\(y\/n\)|\[yes\/no\]|\(yes\/no\)|press (?:an[y] key|enter|return)/i;
+const SECRET = /pass(?:word|phrase|code)|token|secret|\bpin\b|\botp\b|api key|verification code/i;
+
+export const terminalWaitOf = ({ tab, fact }: Params): TerminalWait => {
+  if (tab.status === 'exited') {
+    return { state: 'ended', question: null };
+  }
+  if (fact === null) {
+    return { state: 'unknown', question: null };
+  }
+  if (!fact.isBusy) {
+    return { state: 'atPrompt', question: null };
+  }
+  const last = fact.text === null ? undefined : lastLinesOf({ text: fact.text, count: 1 })[0];
+  const line = last === undefined ? null : last.replace(CONTROL, '').trim().slice(-QUESTION_CHARS);
+  const isPrompt = line !== null && PROMPT_END.test(line);
+  if (fact.isSecretInput === true || (line !== null && isPrompt && SECRET.test(line))) {
+    return { state: 'secret', question: line };
+  }
+  if (line !== null && (isPrompt || ASKS.test(line))) {
+    return { state: 'waiting', question: line };
+  }
+  return { state: 'running', question: null };
+};

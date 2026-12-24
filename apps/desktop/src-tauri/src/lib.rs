@@ -107,6 +107,7 @@ mod summarize;
 mod terminal;
 mod terminal_exit_mark;
 mod terminal_foreground;
+mod terminal_input_mode;
 mod terminal_scrollback;
 mod terminal_shell_hook;
 mod thread_git;

@@ -177,17 +177,57 @@ snapshot the step was given, scores it, and decides:
   declares for the argument, so a command that takes one must declare them.
 - A spoken ordinal ("la prima", "the second one", "2") is read by `ordinalOf`.
 
+## The terminal
+
+The terminal tab in front is `frontTerminalOf`: the docked tab, the focused
+panel of a split, or the tab `shownTerminalOf` gives, the function the panel
+itself selects with. The screen default, `look.terminal`, `terminal.closeTab`
+and the tab index all read it, so two open tabs with none picked still have a
+tab in front. `terminalSelection` is written only by a restore, so nothing may
+read it alone.
+
+What a tab does comes from `terminalFacts`, a cache `refreshTerminalFacts`
+fills from `terminal_list_live` and `terminal_snapshot`, in the `prepare` of
+each terminal command and before a terminal look. `terminalWaitOf` reads a fact
+as `atPrompt`, `running`, `waiting` with the last line as the question,
+`secret`, `ended` or `unknown`. `secret` is the echo off with line input
+(`terminal_input_mode.rs`), or a last line that asks for a password, a token
+or a passphrase. No command types into a `secret` tab.
+
+- `terminal.press` takes keys from a closed set (`terminalKeysOf`), at most
+  six. It runs at once on a `waiting` tab. Ctrl C, a tab that is not `waiting`
+  and a phrase that read text from outside ask first.
+- `terminal.answer` types one short line and Enter. It is `confirm` whatever
+  the phrase says, and refuses a shell at its prompt.
+- Both keep the tab, the state and the question in `seen`, read the fact again
+  at the yes and refuse with `TERMINAL_MOVED` when one changed. After the write
+  `settleTerminalOutput` waits for new output, at most ten short polls.
+- `terminal.newTab` opens in the place `terminalPlaceOf` gives: the terminal in
+  front when the phrase names no other session, else the session.
+
 ## A spoken shell command
 
 `terminal.run` is `confirm` through its declared risk, whatever the phrase
-says, and has no undo. Its card shows the exact line and the folder, and `seen` holds the mount, the
-folder and the line, so a changed mount or saved script refuses. The line is
-one line of text: an empty one or one with a control character fails the step.
-The folder is the mount of the named project, or the mount in front, or a
-failure that asks for a project when the session holds several and none is in
-front. A saved script of that project whose name equals the spoken line wins and
-runs through `startScriptRun` like `script.run`. Any other line is typed into a
-fresh tab of the terminal the app opens, never into a shell the voice picked.
+says, and has no undo. Its card shows the exact line and the folder, and `seen`
+holds the place, the mount, the folder and the line, so a changed place, mount
+or saved script refuses. The line is one line of text: an empty one or one with
+a control character fails the step. `terminalRunTargetOf` picks the place. The
+tab in front takes the line when its shell is at the prompt and the phrase
+names no project, and the card says where that tab was opened, because the
+shell may have moved since. A busy tab in front gives a fresh tab of the same
+owner. A named project gives its mount in the session, or its own folder in the
+workspace terminal when no session mounts it. A saved script of that project
+whose name equals the spoken line wins and runs through `startScriptRun` like
+`script.run`.
+
+## Projects to main
+
+`project.updateMain` calls `pullRepoBases`, the action behind the pull of the
+Projects panel, for one named project or every repository of the workspace. It
+is `act` with no undo: `checkout_update_base` only fast forwards main and never
+forces, which is why the panel asks nothing either.
+The answer holds one line per project from `pullBaseSummary`. A phrase that
+read text from outside still asks first.
 
 ## The map is covered by a test
 
@@ -241,8 +281,12 @@ keeps them stable.
 
 The look tools are pure readers of the store snapshot they are given, one file
 each in `features/voice/tools/look/`: `lookScreen`, `lookSessions`,
-`lookSession`, `lookPullRequest`, `lookBoard`, `lookTasks`, `lookCalendar`, `lookSettings` and
-`lookWatches`. They reuse the answer builders (`pullRequestReadOf`,
+`lookSession`, `lookPullRequest`, `lookBoard`, `lookTasks`, `lookCalendar`, `lookSettings`,
+`lookWatches`, `lookTerminals` and `lookProjects`. Before a look that needs a
+fresh fact, `warmLooks` reads it once, bounded in time: the terminal facts for
+`look.terminal` and `look.terminals`, the base divergence for `look.projects`
+when the last check is older than a minute. A fact nobody could read comes
+back as `unknown` or `null`, never as no or zero. They reuse the answer builders (`pullRequestReadOf`,
 `boardLanesOf`, `needsYouOf`, `spendOf`, `workLinksOf`, `trackerTasksOf`) so a
 number is computed once. A row of `lookSessions` carries the pull request with its
 checks and whether the Lead works or has finished, so "the session with the
@@ -267,8 +311,9 @@ never as a throw. The caps are in `UNTRUSTED_CAPS`.
   never loaded it calls `readCheckLog`, the loader the PR page uses, and says to
   look again.
 - `look.terminal` takes an optional terminal tab handle, else the tab in front.
-  It reads the scrollback the terminal registers in `terminalText`, last 60
-  lines.
+  It reads the scrollback the terminal registers in `terminalText`, or the Rust
+  scrollback when the tab is not drawn, last 60 lines. It adds `shell`, the
+  state from `terminalWaitOf`, and `question`.
 - `look.transcript` takes an agent handle and reads the last 40 lines of its
   messages.
 - `look.page` reads the text of the page in the browser panel of the session in
@@ -625,6 +670,7 @@ the same way and never calls a provider.
 - Types and wraps: `apps/desktop/src/features/commands/`; the map is in
   `features/commands/map/`, one file per command and one array per area
   (`navigationCommands`, `sessionCommands`, `leadCommands`, `terminalCommands`,
+  `projectCommands`,
   `lookCommands`, `voiceCommands`, `pullRequestCommands`, `reviewCommands`,
   `diffCommands`, `worktreeCommands`, `branchCommands`, `reportActionCommands`,
   `workBoardCommands` for calendar, reminders, meetings, notifications, linked

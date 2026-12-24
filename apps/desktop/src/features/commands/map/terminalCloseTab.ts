@@ -1,3 +1,4 @@
+import { frontTerminalOf } from '../../terminal/frontTerminalOf';
 import type { TerminalTabId } from '../../../shared/types/terminal';
 import { forgetTerminalCommand } from '../../terminal/commandTracker';
 import { hideTerminalDock } from '../../terminal/hideTerminalDock';
@@ -50,7 +51,10 @@ export const TERMINAL_CLOSE_TAB: AnyVoiceCommand = commandFromStoreWrite<CloseAr
         return { isOk: false, reason: GONE };
       }
       const { tab } = found;
-      const wasShown = env.getState().terminalSelection?.terminalId === tab.id;
+      const before = env.getState();
+      const wasShown =
+        frontTerminalOf({ state: before, workspaceId: before.currentWorkspaceId })?.tab.id ===
+        tab.id;
       forgetTerminalCommand({ terminalId: tab.id });
       env.getState().closeTerminalTab({ owner: tab.owner, tabId: tab.id });
       if (!wasShown) {
