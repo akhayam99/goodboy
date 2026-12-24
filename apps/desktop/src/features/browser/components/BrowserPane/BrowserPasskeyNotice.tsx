@@ -8,7 +8,7 @@ type Props = {
 };
 
 const BLOCKED_TITLE =
-  "Goodboy can't answer this passkey request. Sign in another way on this page.";
+  "This passkey request can't be answered here. Sign in another way on this page.";
 const MISSING_TITLE = "This passkey isn't in Goodboy yet. Sign in another way, then add one here.";
 const REPEATED_TITLE = 'This site keeps asking for a passkey.';
 

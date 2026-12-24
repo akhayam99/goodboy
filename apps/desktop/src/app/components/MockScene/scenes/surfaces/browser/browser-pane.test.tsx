@@ -493,7 +493,7 @@ describe('the browser pane scenes', () => {
     const pill = await within(pane).findByRole('button', { name: /^Edit address/ }, WAIT);
     expect(pill.textContent).toContain('id.cascadia.dev');
     const title = await within(pane).findByText(
-      "Goodboy can't answer this passkey request. Sign in another way on this page.",
+      "This passkey request can't be answered here. Sign in another way on this page.",
       {},
       WAIT,
     );
@@ -508,7 +508,7 @@ describe('the browser pane scenes', () => {
       () =>
         expect(
           screen.queryByText(
-            "Goodboy can't answer this passkey request. Sign in another way on this page.",
+            "This passkey request can't be answered here. Sign in another way on this page.",
           ),
         ).toBeNull(),
       WAIT,

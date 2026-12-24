@@ -341,7 +341,7 @@ describe('the passkey notice above the tab', () => {
     const notice = await passkeyNotice();
 
     expect(notice.textContent).toContain(
-      "Goodboy can't answer this passkey request. Sign in another way on this page.",
+      "This passkey request can't be answered here. Sign in another way on this page.",
     );
     expect(buttonNamesOf({ notice })).toEqual(['Dismiss']);
   });
