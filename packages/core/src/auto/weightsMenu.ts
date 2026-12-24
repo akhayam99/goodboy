@@ -19,7 +19,13 @@ const PROVIDER_NAME: Readonly<Partial<Record<ProviderId, string>>> = {
   copilot: 'Copilot',
 };
 
-const SHOWN_CAUSES: ReadonlyArray<string> = ['at-limit', 'cooldown', 'breaker', 'budget'];
+const SHOWN_CAUSES: ReadonlyArray<string> = [
+  'at-limit',
+  'cooldown',
+  'signed-out',
+  'breaker',
+  'budget',
+];
 
 type NameParams = {
   readonly provider: ProviderId;

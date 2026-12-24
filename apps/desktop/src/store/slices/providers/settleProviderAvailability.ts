@@ -5,6 +5,7 @@ import {
 } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
 import { availabilityOfProvider } from './availabilityOfProvider';
+import type { HealthEvent } from './providerHealth';
 import type { GetFn, SetFn } from './types';
 
 type Params = {
@@ -14,6 +15,16 @@ type Params = {
   readonly nowMs: number;
   readonly isCheck?: boolean;
 };
+
+type CameBackParams = {
+  readonly events: ReadonlyArray<HealthEvent>;
+  readonly sinceMs: number;
+};
+
+const cameBackSince = ({ events, sinceMs }: CameBackParams): boolean =>
+  events.some(
+    (event) => event.at > sinceMs && event.from === 'signed_out' && event.to === 'connected',
+  );
 
 export const settleProviderAvailability = ({
   set,
@@ -33,7 +44,9 @@ export const settleProviderAvailability = ({
       held?.failure?.failure === 'authentication' &&
       health.evidence.lastProbeOutcome === 'good' &&
       health.evidence.lastProbeAt !== null &&
-      health.evidence.lastProbeAt > held.failure.at;
+      health.evidence.lastProbeAt > held.failure.at &&
+      (health.evidence.serverAccepted ||
+        cameBackSince({ events: health.events, sinceMs: held.failure.at }));
     const previous = isSignedInAgain ? { ...held, failure: null } : held;
     const availability = availabilityOfProvider({
       state: isSignedInAgain
@@ -69,5 +82,12 @@ export const settleProviderAvailability = ({
   }
   set((current) => ({
     providerAvailability: { ...current.providerAvailability, ...next },
+    providers: current.providers.map((provider) => {
+      const settled = next[provider.id];
+      const isSignInRefused = settled?.failure?.failure === 'authentication';
+      return settled === undefined || (provider.isSignInRefused === true) === isSignInRefused
+        ? provider
+        : { ...provider, isSignInRefused };
+    }),
   }));
 };

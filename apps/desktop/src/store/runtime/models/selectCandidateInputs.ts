@@ -109,6 +109,9 @@ export const selectCandidateInputs = ({
     ]),
   );
   const unavailable = unavailableProvidersOf({ availability: state.providerAvailability });
+  const signedOut = providers
+    .filter((provider) => provider.isSignInRefused === true)
+    .map((provider) => provider.id);
   const { context } = scope;
   const noAccess = selectNoAccessModels({ state });
   const modelWeights =
@@ -129,10 +132,12 @@ export const selectCandidateInputs = ({
     ...(merged.providerPool !== null && { policy: merged.providerPool }),
     coolingDown: availability.coolingDownProviders,
     budgetBlocked: availability.budgetBlockedProviders,
+    signedOut,
     breakerOpen: providers
       .filter(
         (provider) =>
           provider.connection === 'connected' &&
+          !signedOut.includes(provider.id) &&
           (provider.isBreakerOpen === true || unavailable.includes(provider.id)),
       )
       .map((provider) => provider.id),

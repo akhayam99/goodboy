@@ -43,6 +43,9 @@ const isIn = ({ list, provider }: IsInParams): boolean => list != null && list.i
 
 const standingCause = ({ provider, inputs, need }: ProviderParams): CandidateCause | null => {
   const standing = providerStanding({ provider, context: inputs });
+  if (standing !== 'off' && isIn({ list: inputs.signedOut, provider })) {
+    return 'signed-out';
+  }
   if (standing === 'not-connected' || standing === 'off' || standing === 'at-limit') {
     return standing;
   }
