@@ -17,7 +17,7 @@ import {
   aDelegation,
   aPlanRow,
   aView,
-} from '../../../features/auto/testing/autoViewFixtures';
+} from '../../../../features/auto/testing/autoViewFixtures';
 import { attentionWaitsOf } from './attentionWaitsOf';
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const AT = brandId<IsoDateTime>({ value: '2026-10-07T09:00:00.000Z' });

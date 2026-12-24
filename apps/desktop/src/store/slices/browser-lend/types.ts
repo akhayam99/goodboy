@@ -10,7 +10,47 @@ export type BrowserLendRead = {
 
 export type BrowserLendEndReason = 'origin' | 'taken' | 'closed' | 'session' | 'window';
 
-export type BrowserLend = {
+export type BrowserActKind = 'click' | 'type' | 'choose' | 'enter' | 'scroll';
+
+export type BrowserAskKind = 'click' | 'type' | 'choose' | 'enter';
+
+export type BrowserAskEnd =
+  'turnEnded' | 'pageMoved' | 'pageChanged' | 'controlGone' | 'covered' | 'pageSlow' | 'failed';
+
+export type BrowserLendLastAct = {
+  readonly at: number;
+  readonly kind: BrowserActKind;
+  readonly label: string;
+  readonly text: string | null;
+};
+
+export type BrowserAskField = {
+  readonly label: string;
+  readonly value: string;
+};
+
+export type BrowserLendAsk = {
+  readonly id: string;
+  readonly kind: BrowserAskKind;
+  readonly label: string;
+  readonly text: string | null;
+  readonly askedAt: number;
+  readonly also: string | null;
+  readonly to: string | null;
+  readonly fields: ReadonlyArray<BrowserAskField>;
+  readonly moreFields: number;
+};
+
+export type BrowserLendActFacts = {
+  readonly canAct: boolean;
+  readonly isActSupported: boolean;
+  readonly lastAct: BrowserLendLastAct | null;
+  readonly ask: BrowserLendAsk | null;
+  readonly isAtSignIn: boolean;
+  readonly askEnd: BrowserAskEnd | null;
+};
+
+export type BrowserLend = BrowserLendActFacts & {
   readonly tabId: string;
   readonly sessionId: SessionId;
   readonly origin: string;
@@ -20,7 +60,7 @@ export type BrowserLend = {
   readonly readKinds: ReadonlyArray<BrowserLendReadKind>;
 };
 
-export type TabLend = {
+export type TabLend = BrowserLendActFacts & {
   readonly tabId: string;
   readonly sessionId: SessionId;
   readonly origin: string;
@@ -28,7 +68,7 @@ export type TabLend = {
   readonly lastRead: BrowserLendRead | null;
 };
 
-export type BrowserLendEvent = {
+export type BrowserLendEvent = BrowserLendActFacts & {
   readonly tabId: string;
   readonly sessionId: SessionId;
   readonly origin: string;
@@ -49,6 +89,11 @@ export type LoadLendsParams = {
 export type LendTabParams = {
   readonly tabId: string;
   readonly sessionId: SessionId;
+};
+
+export type AnswerAskParams = LendTabParams & {
+  readonly askId: string;
+  readonly isAllowed: boolean;
 };
 
 export type ApplyLendEventParams = {

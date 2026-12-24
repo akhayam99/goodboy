@@ -10,6 +10,7 @@ use crate::proc::kernel::Identity;
 const MAX_ANCESTRY: usize = 64;
 
 pub(crate) const READING_ROLES: [&str; 2] = ["scout", "reviewer"];
+const ACTING_ROLE: &str = "scout";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TurnKind {
@@ -29,11 +30,18 @@ pub(crate) struct TurnScope {
     pub(crate) session_id: Option<String>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct TurnId {
+    pid: u32,
+    start: Option<u64>,
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct Peer {
     pub(crate) caller: Caller,
     pub(crate) scope: Option<TurnScope>,
     pub(crate) role: Option<String>,
+    pub(crate) turn: Option<TurnId>,
 }
 
 #[derive(Debug, Clone)]
@@ -59,9 +67,59 @@ pub(crate) struct TurnProcess {
     pid: u32,
 }
 
+type EndHook = Box<dyn Fn(u32) + Send + Sync>;
+
+fn end_hook() -> &'static OnceLock<EndHook> {
+    static HOOK: OnceLock<EndHook> = OnceLock::new();
+    &HOOK
+}
+
+pub(crate) fn on_turn_end(hook: impl Fn(u32) + Send + Sync + 'static) {
+    let _ = end_hook().set(Box::new(hook));
+}
+
+impl TurnId {
+    #[cfg(test)]
+    pub(crate) fn of_test(pid: u32) -> Self {
+        Self { pid, start: None }
+    }
+
+    pub(crate) fn pid(self) -> u32 {
+        self.pid
+    }
+
+    pub(crate) fn is_live(self) -> bool {
+        lock()
+            .get(&self.pid)
+            .is_some_and(|turn| turn.start == self.start)
+    }
+}
+
+#[cfg(test)]
+impl TurnProcess {
+    pub(crate) fn of_test(pid: u32) -> (TurnId, Self) {
+        lock().insert(
+            pid,
+            Registered {
+                start: None,
+                kind: TurnKind::AutoChild,
+                scope: TurnScope {
+                    workspace_id: None,
+                    session_id: None,
+                },
+                role: None,
+            },
+        );
+        (TurnId::of_test(pid), Self { pid })
+    }
+}
+
 impl Drop for TurnProcess {
     fn drop(&mut self) {
         lock().remove(&self.pid);
+        if let Some(hook) = end_hook().get() {
+            hook(self.pid);
+        }
     }
 }
 
@@ -100,7 +158,7 @@ fn registered_in(
     turns: &Turns,
     pid: u32,
     identity: &dyn Fn(u32) -> Option<Identity>,
-) -> Option<Registered> {
+) -> Option<(u32, Registered)> {
     let mut current = pid;
     for _ in 0..MAX_ANCESTRY {
         if current <= 1 || current == std::process::id() {
@@ -109,7 +167,7 @@ fn registered_in(
         let found = identity(current)?;
         if let Some(turn) = turns.get(&current) {
             if turn.start.is_none_or(|start| start == found.start) {
-                return Some(turn.clone());
+                return Some((current, turn.clone()));
             }
         }
         current = found.ppid;
@@ -119,15 +177,20 @@ fn registered_in(
 
 fn peer_in(turns: &Turns, pid: u32, identity: &dyn Fn(u32) -> Option<Identity>) -> Peer {
     match registered_in(turns, pid, identity) {
-        Some(turn) => Peer {
+        Some((root, turn)) => Peer {
             caller: Caller::Turn(turn.kind),
             scope: Some(turn.scope),
             role: turn.role,
+            turn: Some(TurnId {
+                pid: root,
+                start: turn.start,
+            }),
         },
         None => Peer {
             caller: Caller::Unknown,
             scope: None,
             role: None,
+            turn: None,
         },
     }
 }
@@ -143,6 +206,7 @@ pub(crate) fn peer_of(peer_pid: Option<u32>) -> Peer {
             caller: Caller::Unknown,
             scope: None,
             role: None,
+            turn: None,
         };
     };
     peer_in(&lock(), pid, &crate::proc::kernel::identity)
@@ -191,6 +255,21 @@ pub(super) fn reading_role_of(peer: &Peer) -> Result<String, BridgeError> {
         None => Err(BridgeError::coded(
             ROLE_REFUSED,
             "browser reads are for the Scout and the Reviewer of an Auto tree. Ask the Lead to send one.",
+        )),
+    }
+}
+
+pub(super) fn acting_role_of(peer: &Peer) -> Result<String, BridgeError> {
+    let role = peer
+        .role
+        .as_deref()
+        .filter(|role| *role == ACTING_ROLE)
+        .filter(|_| peer.caller == Caller::Turn(TurnKind::AutoChild));
+    match role {
+        Some(role) => Ok(role.to_string()),
+        None => Err(BridgeError::coded(
+            ROLE_REFUSED,
+            "clicking and typing in a lent tab is for the Scout of an Auto tree. Ask the Lead to send one.",
         )),
     }
 }

@@ -191,6 +191,12 @@ export type BrowserPageSend = {
   readonly retry: () => void;
 };
 
+type AnswerParams = {
+  readonly tab: BrowserTab;
+  readonly askId: string;
+  readonly isAllowed: boolean;
+};
+
 export type BrowserLendFacts = {
   readonly shown: BrowserLend | null;
   readonly canLendShown: boolean;
@@ -198,6 +204,8 @@ export type BrowserLendFacts = {
   readonly isLentTab: (params: TabParams) => boolean;
   readonly lend: (params: TabParams) => void;
   readonly takeBack: (params: TabParams) => void;
+  readonly letAct: (params: TabParams) => void;
+  readonly answer: (params: AnswerParams) => void;
   readonly dismiss: () => void;
 };
 

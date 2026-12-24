@@ -293,7 +293,9 @@ const bridgeVerbs = (): ReadonlyArray<BridgeVerb> => {
 
 const READ_ROLES = ['scout', 'reviewer', 'scribe', 'git'] as const;
 
-const BROWSER_VERBS = ['tabs', 'page', 'console'] as const;
+const BROWSER_VERBS = ['tabs', 'page', 'console', 'controls'] as const;
+
+const BROWSER_ACT_VERBS = ['click', 'type', 'choose', 'enter', 'scroll', 'wait'] as const;
 
 const BINS = ['"$GOODBOY_BIN"', '$GOODBOY_BIN'] as const;
 
@@ -332,7 +334,15 @@ describe("the app's own query tool through the flags", () => {
 
   it.each(READ_ROLES)('denies a %s every verb that writes or publishes', (role) => {
     const flags = roleToolFlagsOf({ role });
-    for (const { provider, verb } of bridgeVerbs().filter((entry) => !entry.isRead)) {
+    for (const { provider, verb } of bridgeVerbs().filter(
+      (entry) =>
+        !entry.isRead &&
+        !(
+          role === 'scout' &&
+          entry.provider === 'browser' &&
+          BROWSER_ACT_VERBS.some((act) => act === entry.verb)
+        ),
+    )) {
       for (const bin of ['"$GOODBOY_BIN"', '$GOODBOY_BIN']) {
         const command = `${bin} query ${provider} ${verb} --body x`;
         expect(
@@ -377,7 +387,7 @@ describe('the lent browser tab through the flags', () => {
       const flags = roleToolFlagsOf({ role });
       expect(flags.allowed.some((grant) => grant.includes('query browser'))).toBe(false);
       for (const bin of BINS) {
-        for (const verb of BROWSER_VERBS) {
+        for (const verb of [...BROWSER_VERBS, ...BROWSER_ACT_VERBS]) {
           const command = `${bin} query browser ${verb} --tab t1`;
           expect(
             flags.denied.some((pattern) => globOf({ pattern }).test(command)),
@@ -391,13 +401,45 @@ describe('the lent browser tab through the flags', () => {
     },
   );
 
-  it('keeps the browser verbs read-only for the roles that read them', () => {
-    for (const role of ['scout', 'reviewer'] as const) {
-      const { allowed } = roleToolFlagsOf({ role });
-      const granted = allowed.filter((grant) => grant.includes('query browser'));
-      expect(granted.length).toBeGreaterThan(0);
-      for (const grant of granted) {
-        expect(grant).toMatch(/query browser (tabs|page|console|--help)/);
+  it('keeps the browser verbs read-only for the reviewer', () => {
+    const { allowed } = roleToolFlagsOf({ role: 'reviewer' });
+    const granted = allowed.filter((grant) => grant.includes('query browser'));
+    expect(granted.length).toBeGreaterThan(0);
+    for (const grant of granted) {
+      expect(grant).toMatch(/query browser (tabs|page|console|controls|--help)/);
+    }
+  });
+
+  it('lets only a scout click, type, choose, press Enter, scroll and wait', () => {
+    const scout = roleToolFlagsOf({ role: 'scout' });
+    for (const bin of BINS) {
+      for (const verb of BROWSER_ACT_VERBS) {
+        const command = `${bin} query browser ${verb} --tab t1`;
+        expect(
+          scout.denied.some((pattern) => globOf({ pattern }).test(command)),
+          command,
+        ).toBe(false);
+        expect(
+          scout.allowed.some((pattern) => globOf({ pattern }).test(command)),
+          command,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('denies the reviewer every acting verb and grants it controls', () => {
+    const reviewer = roleToolFlagsOf({ role: 'reviewer' });
+    for (const bin of BINS) {
+      for (const verb of BROWSER_ACT_VERBS) {
+        const command = `${bin} query browser ${verb} --tab t1`;
+        expect(
+          reviewer.denied.some((pattern) => globOf({ pattern }).test(command)),
+          command,
+        ).toBe(true);
+        expect(
+          reviewer.allowed.some((pattern) => globOf({ pattern }).test(command)),
+          command,
+        ).toBe(false);
       }
     }
   });

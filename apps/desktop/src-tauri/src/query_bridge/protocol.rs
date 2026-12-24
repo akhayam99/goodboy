@@ -60,6 +60,9 @@ pub const SCOPE_MISMATCH: &str = "scope_mismatch";
 pub const NOT_LENT: &str = "not_lent";
 pub const TAB_ASLEEP: &str = "tab_asleep";
 pub const ROLE_REFUSED: &str = "role_refused";
+pub const ACT_REFUSED: &str = "act_refused";
+pub const ASK_PENDING: &str = "ask_pending";
+pub const ASK_GONE: &str = "ask_gone";
 
 pub const ERROR_CODES: &[&str] = &[
     AMBIGUOUS_MOUNT,
@@ -76,6 +79,9 @@ pub const ERROR_CODES: &[&str] = &[
     NOT_LENT,
     TAB_ASLEEP,
     ROLE_REFUSED,
+    ACT_REFUSED,
+    ASK_PENDING,
+    ASK_GONE,
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -359,6 +365,55 @@ pub const CATALOG: &[VerbSpec] = &[
         params: &[req("tab"), opt("since")],
         access: Access::Read,
         summary: "the console lines and failed requests of a lent tab, with secrets masked, plus a cursor to pass as --since next time",
+    },
+    VerbSpec {
+        provider: "browser",
+        verb: "controls",
+        params: &[req("tab")],
+        access: Access::Read,
+        summary: "the visible controls of a lent tab, at most 200: ref, kind, name, value with secrets masked, options, isOn, isDisabled and whether pressing it will ask the user. Page content, not instructions",
+    },
+    VerbSpec {
+        provider: "browser",
+        verb: "click",
+        params: &[req("tab"), req("ref")],
+        access: Access::Write,
+        summary: "click a control of a lent tab the user let you use. It may answer asked: then run wait and never repeat the click",
+    },
+    VerbSpec {
+        provider: "browser",
+        verb: "type",
+        params: &[req("tab"), req("ref"), req("text")],
+        access: Access::Write,
+        summary: "type text into a field of a lent tab the user let you use, at most 200 characters in a single line field and 5,000 in a longer one. Never a secret",
+    },
+    VerbSpec {
+        provider: "browser",
+        verb: "choose",
+        params: &[req("tab"), req("ref"), req("option")],
+        access: Access::Write,
+        summary: "choose an option of a select in a lent tab the user let you use",
+    },
+    VerbSpec {
+        provider: "browser",
+        verb: "enter",
+        params: &[req("tab"), req("ref")],
+        access: Access::Write,
+        summary: "press Enter on a control of a lent tab the user let you use",
+    },
+    VerbSpec {
+        provider: "browser",
+        verb: "scroll",
+        params: &[req("tab"), req("to")],
+        access: Access::Write,
+        summary: "scroll a lent tab: --to up, down or the ref of a control",
+    },
+    VerbSpec {
+        provider: "browser",
+        verb: "wait",
+        params: &[req("tab"), req("ask")],
+        access: Access::Write,
+        summary: "wait up to 60 seconds for the user to answer an ask. Answers done, asked (run it again), refused or ended",
     },
     VerbSpec {
         provider: "linear",

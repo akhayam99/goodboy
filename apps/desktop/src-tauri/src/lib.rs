@@ -968,6 +968,8 @@ pub fn run() {
             browser::commands::browser_tab_close,
             browser::commands::browser_tab_list,
             browser::commands::browser_tab_lend,
+            browser::act::commands::browser_tab_let_act,
+            browser::act::commands::browser_act_answer,
             browser::commands::browser_tab_take_back,
             browser::commands::browser_tab_lends,
             browser::commands::browser_session_close,

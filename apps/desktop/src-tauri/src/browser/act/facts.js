@@ -1,0 +1,472 @@
+const G = (globalThis.__goodboyAct ??= {
+  id: Math.random().toString(36).slice(2, 8),
+  n: 0,
+  byRef: new Map(),
+  refOf: new WeakMap(),
+  held: null,
+  prints: new Map(),
+});
+const MAX_PRINTS = 8;
+const json = JSON.stringify.bind(JSON);
+const clean = (v, n = 200) =>
+  String(v ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, n);
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+const SECRET_WORDS = JSON.parse(secrets || '[]');
+const tokensOf = (text) =>
+  String(text ?? '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/ß/g, 'ss')
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+const isSecretText = (text) => {
+  const tokens = tokensOf(text);
+  return SECRET_WORDS.some(({ words, prefix }) =>
+    tokens.some((_, at) =>
+      words.every((word, i) => {
+        const token = tokens[at + i];
+        const mayPrefix = prefix && i === words.length - 1 && word.length > 3;
+        return mayPrefix ? token?.startsWith(word) : token === word;
+      }),
+    ),
+  );
+};
+const MAX_FIELDS = 60;
+const CUSTOM_FIELDS =
+  '[contenteditable=""],[contenteditable=true],[role=textbox],[role=combobox],[role=searchbox],[role=checkbox],[role=switch],[role=radio]';
+const OWN_CONTROLS =
+  'input,select,textarea,button,option,output,[contenteditable=""],[contenteditable=true],[role=textbox],[role=combobox],[role=searchbox],[role=listbox],[role=checkbox],[role=switch],[role=radio],[role=button]';
+const SELECTOR =
+  'a[href],button,input:not([type=hidden]),textarea,select,summary,[role=button],[role=link],[role=menuitem],[role=tab],[role=option],[role=checkbox],[role=switch],[role=radio],[role=combobox],[role=textbox],[role=searchbox],[contenteditable=""],[contenteditable=true],[aria-expanded],[aria-haspopup]';
+const TEXT_TYPES = [
+  '',
+  'text',
+  'search',
+  'email',
+  'url',
+  'tel',
+  'number',
+  'password',
+  'date',
+  'time',
+  'datetime-local',
+  'month',
+  'week',
+];
+const HOOK_ATTRIBUTES = [
+  'data-method',
+  'data-turbo-method',
+  'data-confirm',
+  'data-turbo-confirm',
+  'ping',
+  'onclick',
+  'onchange',
+  'data-action',
+];
+const HOOK_PREFIXES = ['wire:', 'x-on:', '@'];
+const HX_METHOD = /^(data-)?hx-(get|post|put|patch|delete)$/;
+const SENT_ATTRIBUTES = [
+  'href',
+  'xlink:href',
+  'target',
+  'download',
+  'type',
+  'name',
+  'value',
+  'form',
+  'method',
+  'action',
+  'enctype',
+  'onsubmit',
+  'formaction',
+  'formmethod',
+  'formtarget',
+  'formenctype',
+];
+const PRINTED_FIELDS = `input,textarea,select,[contenteditable],${CUSTOM_FIELDS}`;
+const elementsOf = (form) => [...get(form, 'elements')];
+const SKIPPED_FIELDS = ['hidden', 'submit', 'button', 'reset', 'image', 'file'];
+
+const rootsOf = (root) => {
+  const found = [root];
+  for (const node of queryAll(root, '*')) {
+    const shadow = get(node, 'shadowRoot');
+    if (shadow) found.push(...rootsOf(shadow));
+  }
+  return found;
+};
+
+const isSeen = (e) => {
+  const r = call(e, 'getBoundingClientRect');
+  const s = getComputedStyle(e);
+  return (
+    r.width > 1 &&
+    r.height > 1 &&
+    s.visibility !== 'hidden' &&
+    s.display !== 'none' &&
+    Number(s.opacity) > 0.05
+  );
+};
+
+const isShown = (e) => {
+  if (get(e, 'hidden') || attr(e, 'aria-hidden') === 'true') return false;
+  const s = getComputedStyle(e);
+  return s.display !== 'none' && s.visibility !== 'hidden';
+};
+
+const labelTextOf = (node, isRoot = false) => {
+  if (get(node, 'nodeType') === Node.TEXT_NODE) return node.textContent;
+  if (!isElement(node)) return '';
+  if (!isRoot && (matches(node, OWN_CONTROLS) || !isShown(node))) return '';
+  return [...get(node, 'childNodes')].map((child) => labelTextOf(child)).join(' ');
+};
+
+const nameOf = (e) => {
+  const by = attr(e, 'aria-labelledby');
+  if (by) {
+    const root = call(e, 'getRootNode');
+    const text = by
+      .split(/\s+/)
+      .map((id) => {
+        const holder = call(root, 'getElementById', id);
+        return holder && holder !== e ? labelTextOf(holder, true) : '';
+      })
+      .join(' ');
+    if (clean(text)) return clean(text);
+  }
+  if (clean(attr(e, 'aria-label'))) return clean(attr(e, 'aria-label'));
+  const labels = get(e, 'labels');
+  if (labels?.length) {
+    const text = clean([...labels].map((l) => labelTextOf(l)).join(' '));
+    if (text) return text;
+  }
+  if (isTag(e, 'input') && ['submit', 'button', 'reset'].includes(e.type))
+    return clean(e.value || e.type);
+  const text = matches(e, 'input,textarea,select') ? '' : clean(get(e, 'innerText'));
+  return (
+    text ||
+    clean(attr(e, 'title')) ||
+    clean(attr(e, 'placeholder')) ||
+    clean(queryAll(e, 'img[alt]')[0]?.alt) ||
+    clean(queryAll(e, 'svg title')[0]?.textContent)
+  );
+};
+
+const isSubmitControl = (e) =>
+  (isTag(e, 'button') && e.type !== 'button' && e.type !== 'reset') ||
+  (isTag(e, 'input') && ['submit', 'image'].includes(e.type));
+
+const isSecret = (e) => {
+  const type = (attr(e, 'type') ?? '').toLowerCase();
+  const complete = (attr(e, 'autocomplete') ?? '').toLowerCase();
+  return (
+    type === 'password' ||
+    /(^|\s)(cc-|one-time-code|current-password|new-password)/.test(complete) ||
+    isSecretText(`${attr(e, 'name') ?? ''} ${attr(e, 'id') ?? ''} ${nameOf(e)}`)
+  );
+};
+
+const valueOf = (e) => {
+  if (isSecret(e)) return '';
+  if (get(e, 'isContentEditable')) return clean(get(e, 'innerText'));
+  if (isTag(e, 'select')) return clean(e.selectedOptions[0]?.text);
+  if (['checkbox', 'radio'].includes(get(e, 'type'))) return '';
+  return clean(get(e, 'value'));
+};
+
+const isListed = (f) => {
+  const type = (attr(f, 'type') ?? '').toLowerCase();
+  return !SKIPPED_FIELDS.includes(type) && isSeen(f);
+};
+
+const fieldOf = (f) => {
+  const type = (attr(f, 'type') ?? '').toLowerCase();
+  const role = (attr(f, 'role') ?? '').toLowerCase();
+  const isTick =
+    type === 'checkbox' || type === 'radio' || ['checkbox', 'switch', 'radio'].includes(role);
+  const label = nameOf(f) || clean(attr(f, 'name')) || type || role || f.tagName.toLowerCase();
+  if (isSecret(f)) return { label, value: 'hidden' };
+  if (!isTick) return { label, value: valueOf(f) || clean(get(f, 'innerText')) };
+  const isOn = f.tagName === 'INPUT' ? f.checked : attr(f, 'aria-checked') === 'true';
+  return { label, value: isOn ? 'on' : 'off' };
+};
+
+const fieldsOf = (form, skipped) => {
+  const native = elementsOf(form).filter(
+    (f) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(f.tagName) && isListed(f),
+  );
+  const custom = queryAll(form, CUSTOM_FIELDS).filter(
+    (f) =>
+      !native.includes(f) && !['INPUT', 'TEXTAREA', 'SELECT'].includes(f.tagName) && isListed(f),
+  );
+  const all = [...native, ...custom].filter((f) => !skipped.includes(f));
+  return {
+    fields: all.slice(0, MAX_FIELDS).map(fieldOf),
+    more: Math.max(0, all.length - MAX_FIELDS),
+  };
+};
+
+const baseOf = () => get(document, 'baseURI');
+
+const addressOf = (form) => {
+  const action = get(form, 'action');
+  return typeof action === 'string' ? action : new URL(attr(form, 'action') ?? '', baseOf()).href;
+};
+
+const baseTargetOf = () => attr(queryAll(document, 'base[target]')[0], 'target') ?? '';
+
+const formOf = (e) => (isTag(e, 'form') ? e : (get(e, 'form') ?? call(e, 'closest', 'form')));
+
+const readForm = (e, skipped = []) => {
+  const form = formOf(e);
+  if (!form) return null;
+  const { fields, more } = fieldsOf(form, skipped);
+  const submit = isSubmitControl(e) ? e : elementsOf(form).find(isSubmitControl);
+  const target = attr(submit, 'formtarget') ?? attr(form, 'target') ?? baseTargetOf();
+  return {
+    form,
+    submit,
+    facts: {
+      method: (attr(submit, 'formmethod') ?? attr(form, 'method') ?? 'get').toLowerCase(),
+      action: attr(submit, 'formaction') == null ? addressOf(form) : String(submit.formAction),
+      hasSubmit: !!submit,
+      target: target.trim().toLowerCase(),
+      fields,
+      more,
+    },
+  };
+};
+
+const NOT_FORWARDED = 'button,a[href],input,select,textarea';
+
+const isHook = (name) =>
+  HOOK_ATTRIBUTES.includes(name) ||
+  HX_METHOD.test(name) ||
+  HOOK_PREFIXES.some((prefix) => name.startsWith(prefix));
+
+const hasHook = (e) => [...get(e, 'attributes')].some((a) => isHook(a.name));
+
+const isLink = (e) => rawHrefOf(e) !== null;
+
+const pathOf = (e) => {
+  const path = [];
+  let node = e;
+  while (node) {
+    path.push(node);
+    node =
+      get(node, 'assignedSlot') ??
+      get(node, 'parentNode') ??
+      (get(node, 'nodeType') === Node.DOCUMENT_FRAGMENT_NODE ? get(node, 'host') : null);
+  }
+  return path;
+};
+
+const around = (e) => {
+  const carriers = new Set();
+  const controls = new Set();
+  const visit = (start) => {
+    const interactive = [];
+    for (const node of pathOf(start).filter(isElement)) {
+      if (node !== start && (matches(node, SELECTOR) || isLink(node))) carriers.add(node);
+      const control = isTag(node, 'label') ? node.control : null;
+      const root = call(node, 'getRootNode');
+      if (control && control !== start && !controls.has(control) && !interactive.includes(root)) {
+        controls.add(control);
+        visit(control);
+      }
+      if (matches(node, NOT_FORWARDED)) interactive.push(root);
+    }
+  };
+  visit(e);
+  const [subject = e, ...others] = controls;
+  const all = new Set([...carriers, ...others]);
+  all.delete(e);
+  all.delete(subject);
+  return { subject, carriers: [...all] };
+};
+
+const visibleOf = (e) => {
+  if (isTag(e, 'input') && ['submit', 'button', 'reset'].includes(e.type)) return clean(e.value);
+  return matches(e, 'input,textarea,select') ? '' : clean(get(e, 'innerText'));
+};
+
+const isEditable = (e) => {
+  if (get(e, 'isContentEditable') && attr(e, 'contenteditable') !== 'false') return true;
+  if (isTag(e, 'textarea')) return !e.readOnly;
+  if (isTag(e, 'input'))
+    return TEXT_TYPES.includes((attr(e, 'type') ?? '').toLowerCase()) && !e.readOnly;
+  return false;
+};
+
+const hitOf = (e) => {
+  call(e, 'scrollIntoView', { block: 'center', inline: 'center', behavior: 'instant' });
+  const r = call(e, 'getBoundingClientRect');
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  let hit = call(document, 'elementFromPoint', x, y);
+  while (hit && get(hit, 'shadowRoot')) {
+    const deeper = get(hit, 'shadowRoot').elementFromPoint(x, y);
+    if (!deeper || deeper === hit) break;
+    hit = deeper;
+  }
+  const isClear =
+    !!hit &&
+    (e === hit ||
+      call(e, 'contains', hit) ||
+      call(hit, 'contains', e) ||
+      [...(get(e, 'labels') ?? [])].some((l) => l.contains(hit)));
+  return { x, y, isClear };
+};
+
+const ownFactsOf = (e, s, form) => {
+  const tag = localOf(e);
+  const type = (attr(s, 'type') ?? '').toLowerCase();
+  const isTick = type === 'checkbox' || type === 'radio';
+  const aria = ['aria-checked', 'aria-pressed', 'aria-selected'].map((a) => attr(s, a));
+  return {
+    sent: {
+      tag,
+      role: (attr(e, 'role') ?? '').toLowerCase(),
+      type,
+      isEditable: isEditable(e),
+      isMultiline: tag === 'textarea' || (!!get(e, 'isContentEditable') && tag !== 'input'),
+      href: hrefOf(e),
+      hrefRaw: clean(rawHrefOf(e) ?? ''),
+      target: (attr(e, 'target') ?? baseTargetOf()).trim().toLowerCase(),
+      hasDownload: attr(e, 'download') !== null,
+      hasHook: [e, s].some(hasHook),
+      isForwarded: s !== e,
+      isSecret: [e, s].some(isSecret),
+      autocomplete: (attr(s, 'autocomplete') ?? '').toLowerCase(),
+      fieldName: clean(attr(s, 'name') ?? ''),
+      isSubmit: isSubmitControl(s) && !!formOf(s),
+      form,
+    },
+    own: {
+      name: nameOf(e),
+      visible: visibleOf(e),
+      value: valueOf(e),
+      options: tag === 'select' ? [...e.options].slice(0, 30).map((o) => clean(o.text)) : [],
+      isOn: isTick ? !!s.checked : aria.includes('true'),
+      isDisabled: matches(s, ':disabled') || attr(s, 'aria-disabled') === 'true',
+      hasPopup: s === e && (attr(e, 'aria-expanded') !== null || attr(e, 'aria-haspopup') !== null),
+    },
+  };
+};
+
+const flatFactsOf = (e, isListing) => {
+  const { subject } = around(e);
+  const form = readForm(subject)?.facts ?? null;
+  const { sent, own } = ownFactsOf(e, subject, form && isListing ? { ...form, fields: [] } : form);
+  return { ...sent, ...own };
+};
+
+const factsOf = (e, isListing = false) => {
+  const { subject, carriers } = around(e);
+  const { sent, own } = ownFactsOf(e, subject, readForm(subject)?.facts ?? null);
+  return {
+    ...sent,
+    ...own,
+    isCovered: isListing ? false : !hitOf(e).isClear,
+    carriers: carriers.map((carrier) => flatFactsOf(carrier, isListing)),
+  };
+};
+
+const leadsAway = (e) => {
+  const [there, here] = [hrefOf(e), location.href].map((href) => href.split('#')[0]);
+  return there !== '' && there !== here;
+};
+
+const needsClick = (e) => {
+  const { subject, carriers } = around(e);
+  return [e, subject, ...carriers].some(
+    (node) => leadsAway(node) || (isSubmitControl(node) && !!formOf(node)),
+  );
+};
+
+const hasPassword = () =>
+  rootsOf(document).some((r) => queryAll(r, 'input[type=password]').some(isSeen));
+
+const pageOf = () => ({
+  url: location.href,
+  title: clean(get(document, 'title')),
+  lang: clean(attr(get(document, 'documentElement'), 'lang')).toLowerCase(),
+  hasPassword: hasPassword(),
+});
+
+const refFor = (e) => {
+  let ref = G.refOf.get(e);
+  if (!ref) {
+    ref = `${G.id}-e${++G.n}`;
+    G.refOf.set(e, ref);
+    G.byRef.set(ref, new WeakRef(e));
+  }
+  return ref;
+};
+
+const attributesOf = (e) =>
+  [...get(e, 'attributes')]
+    .filter((a) => SENT_ATTRIBUTES.includes(a.name) || isHook(a.name))
+    .map((a) => [a.name, a.value]);
+
+const contentOf = (f) => [
+  localOf(f),
+  get(f, 'type'),
+  attr(f, 'name'),
+  matches(f, ':disabled'),
+  get(f, 'isContentEditable') ? get(f, 'textContent') : String(get(f, 'value') ?? ''),
+  !!get(f, 'checked'),
+  attr(f, 'aria-checked'),
+  [...(get(f, 'selectedOptions') ?? [])].map((o) => o.value),
+  [...(get(f, 'files') ?? [])].map((file) => [file.name, file.size, file.lastModified]),
+];
+
+const sentBy = (form, skipped) => {
+  const nested = rootsOf(form).flatMap((r) => queryAll(r, PRINTED_FIELDS));
+  return [...new Set([...elementsOf(form), ...nested])]
+    .filter((f) => !skipped.includes(f))
+    .map(contentOf);
+};
+
+const printOf = (e) => {
+  const { subject, carriers } = around(e);
+  const pressed = [...new Set([e, subject])];
+  const parts = [e, ...carriers].map((node) => {
+    const s = node === e ? subject : around(node).subject;
+    const read = readForm(s, pressed);
+    const kept = [node, s, read?.submit, read?.form].map((one) => (one ? attributesOf(one) : null));
+    const { sent, own } = ownFactsOf(node, s, read?.facts ?? null);
+    const fields = read ? sentBy(read.form, pressed) : [];
+    const options = isTag(s, 'select') ? [...s.options].map((o) => [o.value, o.text]) : [];
+    return {
+      sent: [refFor(node), refFor(s), sent, kept, fields],
+      own: [own, options, [node, s].map(contentOf)],
+    };
+  });
+  return {
+    sent: json([location.href, parts.map((part) => part.sent)]),
+    own: json(parts.map((part) => part.own)),
+  };
+};
+
+const keyOf = () =>
+  [...crypto.getRandomValues(new Uint8Array(16))]
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+
+const keep = (print) => {
+  const key = keyOf();
+  G.prints.set(key, print);
+  while (G.prints.size > MAX_PRINTS) G.prints.delete(G.prints.keys().next().value);
+  return json({ href: location.href, print: key });
+};
+
+const elementOf = (ref) => {
+  const e = G.byRef.get(ref)?.deref();
+  return e && get(e, 'isConnected') ? e : null;
+};

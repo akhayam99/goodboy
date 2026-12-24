@@ -15,6 +15,7 @@ import { hostOf } from '../../hostOf';
 import { isFileAddress } from '../../isFileAddress';
 import { isTabGone } from '../../isTabGone';
 import { openPage } from '../../openPage';
+import { outsideAddressOf } from '../../outsideAddressOf';
 import { showBrowserTab } from '../../showBrowserTab';
 import { pinProjectOf } from '../../pinProjectOf';
 import { workspaceNameOf } from '../../workspaceNameOf';
@@ -181,9 +182,13 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     return state === 'asleep' || state === 'closed';
   };
   const hasShownView = shownLiveId !== undefined && states.get(shownLiveId) !== 'closed';
-  const url = factOf({ liveId: shownLiveId })?.url ?? shown?.tab.url ?? '';
+  const shownFact = factOf({ liveId: shownLiveId });
+  const url = shownFact?.url ?? shown?.tab.url ?? '';
+  const isPasskeyBlocked = shownFact?.isPasskeyBlocked === true;
+  const passkeyAsk = shownFact?.passkeyAsk ?? null;
   const address = addressTextOf({ url });
-  const canOpenOutside = url !== '' && !isFileAddress({ url });
+  const canOpenOutside =
+    outsideAddressOf({ url }) !== null && passkeyAsk === null && !isPasskeyBlocked;
   const siteHost = siteHostOf({ url });
   const titleOfTab = ({ tab }: TitleParams): string => {
     const fact = factOf({ liveId: liveOf({ tab }) });
@@ -567,8 +572,8 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
         }
       });
     },
-    isPasskeyBlocked: factOf({ liveId: shownLiveId })?.isPasskeyBlocked === true,
-    passkeyAsk: factOf({ liveId: shownLiveId })?.passkeyAsk ?? null,
+    isPasskeyBlocked,
+    passkeyAsk,
     dismissPasskey: () => onShown({ command: browserHost.dismissPasskey }),
     askPasskeyAgain: () => onShown({ command: browserHost.askPasskeyAgain }),
     choosePasskey: ({ credentialId }) =>

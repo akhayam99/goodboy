@@ -41,10 +41,10 @@ export const BROWSER_TAKE_BACK: AnyVoiceCommand = commandFromStoreWrite<BrowserA
     },
     seen: ({ args, state }) => browserSeenOf({ state, sessionId: args.session }),
     describe: ({ args, state }) => {
-      const { shown } = browserShownOf({ state, sessionId: args.session });
+      const { shown, ownerSessionId } = browserShownOf({ state, sessionId: args.session });
       return shown === null
         ? 'Take the browser tab back from the Lead'
-        : `Take ${browserTabLabelOf({ tab: shown.tab })} back from the Lead of ${sessionLabelOf({ state, sessionId: args.session })}`;
+        : `Take ${browserTabLabelOf({ tab: shown.tab })} back from the Lead of ${sessionLabelOf({ state, sessionId: ownerSessionId })}`;
     },
     run: async ({ args, env, seen }) => {
       const tabId = seenTabIdOf({ seen });

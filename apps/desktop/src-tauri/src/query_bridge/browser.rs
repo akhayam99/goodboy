@@ -3,6 +3,7 @@ use tauri::AppHandle;
 
 use super::args::{optional_text, required_text};
 use super::auto_child::{reading_role_of, Peer};
+use super::browser_act;
 use super::protocol::{BridgeError, QueryRequest, SCOPE_MISMATCH};
 use crate::browser::lend_bridge::{self, ConsoleCall, ReadCall};
 
@@ -16,7 +17,7 @@ pub(super) struct Reader {
     pub(super) role: String,
 }
 
-fn session_of(peer: &Peer) -> Result<String, BridgeError> {
+pub(super) fn session_of(peer: &Peer) -> Result<String, BridgeError> {
     peer.scope
         .as_ref()
         .and_then(|scope| scope.session_id.clone())
@@ -39,11 +40,17 @@ pub(super) async fn dispatch(
     request: &QueryRequest,
     peer: &Peer,
 ) -> Result<Value, BridgeError> {
+    if browser_act::is_act_verb(&request.verb) {
+        return browser_act::dispatch(app, request, peer).await;
+    }
     let reader = reader_of(peer)?;
     if request.verb == "tabs" {
         return encode(lend_bridge::tabs(app, &reader.session));
     }
     let tab = required_text(&request.args, "tab")?;
+    if request.verb == "controls" {
+        return browser_act::controls(app, &reader, &tab).await;
+    }
     let since = optional_text(&request.args, "since");
     let run = request.run_id.clone();
     let app = app.clone();
@@ -89,6 +96,7 @@ mod tests {
             caller: Caller::Turn(kind),
             scope: Some(scope(session)),
             role: role.map(str::to_string),
+            turn: None,
         }
     }
 
@@ -100,12 +108,23 @@ mod tests {
     }
 
     #[test]
-    fn offers_three_read_verbs_and_nothing_that_writes() {
+    fn offers_the_reads_and_the_acts_and_marks_only_the_acts_as_writes() {
         let verbs: Vec<&str> = browser_specs().iter().map(|spec| spec.verb).collect();
 
-        assert_eq!(verbs, vec!["tabs", "page", "console"]);
+        assert_eq!(
+            verbs,
+            vec![
+                "tabs", "page", "console", "controls", "click", "type", "choose", "enter",
+                "scroll", "wait"
+            ]
+        );
         for spec in browser_specs() {
-            assert_eq!(spec.access, super::super::protocol::Access::Read);
+            let is_act = browser_act::is_act_verb(spec.verb);
+            let expected = match is_act {
+                true => super::super::protocol::Access::Write,
+                false => super::super::protocol::Access::Read,
+            };
+            assert_eq!(spec.access, expected, "{}", spec.verb);
         }
     }
 
@@ -119,6 +138,7 @@ mod tests {
             caller: Caller::Unknown,
             scope: None,
             role: None,
+            turn: None,
         };
         assert!(reader_of(&stranger).is_err());
     }
@@ -171,6 +191,7 @@ mod tests {
             caller: Caller::Turn(TurnKind::AutoChild),
             scope: None,
             role: Some("scout".to_string()),
+            turn: None,
         };
         assert_eq!(
             reader_of(&no_scope).expect_err("refused").code.as_deref(),

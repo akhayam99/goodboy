@@ -5,6 +5,7 @@ use std::sync::{Mutex, MutexGuard};
 use serde::Serialize;
 use tauri::Rect;
 
+use super::act::wire::ActView;
 use super::lend::{EndReason, LendChange, LendRead, LendWhat, TabLend};
 use super::local::{self, LocalFile, LocalGrant};
 use super::page_read::origin_of;
@@ -228,6 +229,12 @@ pub(crate) struct EndLend<'a> {
     pub(crate) tab_id: &'a str,
     pub(crate) generation: u64,
     pub(crate) reason: EndReason,
+}
+
+pub(crate) struct LendUpdate<T> {
+    pub(crate) window_label: String,
+    pub(crate) lend: TabLend,
+    pub(crate) out: T,
 }
 
 pub(crate) struct ReadNote<'a> {
@@ -779,6 +786,8 @@ impl BrowserRegistry {
             lent_at: request.now_ms,
             generation: tabs.lend_generation,
             last_read: None,
+            act: ActView::fresh(),
+            pending: None,
         };
         tabs.lends.insert(request.tab_id.to_string(), lend.clone());
         Ok((lend, true))
@@ -853,6 +862,44 @@ impl BrowserRegistry {
             role: note.role.to_string(),
         });
         Some((window_label, LendChange::lent(lend)))
+    }
+
+    pub(crate) fn update_lend<T>(
+        &self,
+        id: &str,
+        change: impl FnOnce(&mut TabLend) -> T,
+    ) -> Option<LendUpdate<T>> {
+        let mut tabs = lock_or_recover(&self.tabs);
+        let window_label = tabs.by_id.get(id)?.window_label.clone();
+        let lend = tabs.lends.get_mut(id)?;
+        let out = change(lend);
+        Some(LendUpdate {
+            window_label,
+            lend: lend.clone(),
+            out,
+        })
+    }
+
+    pub(crate) fn update_each_lend(
+        &self,
+        mut change: impl FnMut(&mut TabLend) -> bool,
+    ) -> Vec<(String, TabLend)> {
+        let mut tabs = lock_or_recover(&self.tabs);
+        let ids: Vec<String> = tabs.lends.keys().cloned().collect();
+        let mut changed = Vec::new();
+        for id in ids {
+            let window_label = tabs
+                .by_id
+                .get(&id)
+                .map(|tab| tab.window_label.clone())
+                .unwrap_or_default();
+            if let Some(lend) = tabs.lends.get_mut(&id) {
+                if change(lend) {
+                    changed.push((window_label, lend.clone()));
+                }
+            }
+        }
+        changed
     }
 
     pub(crate) fn take_lend_ends(&self) -> Vec<(String, LendChange)> {

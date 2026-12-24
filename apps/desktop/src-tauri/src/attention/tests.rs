@@ -280,7 +280,7 @@ fn a_memory_only_reason_is_never_one_sql_counts() {
         .map(|reason| reason.as_str().unwrap())
         .collect();
 
-    assert_eq!(memory_only.len(), 12);
+    assert_eq!(memory_only.len(), 13);
     for reason in REASONS.iter() {
         assert!(!memory_only.contains(&reason.code), "{}", reason.code);
     }

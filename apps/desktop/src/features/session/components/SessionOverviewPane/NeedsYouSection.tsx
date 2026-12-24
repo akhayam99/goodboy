@@ -9,6 +9,8 @@ import type { PointerHold } from '../../../../shared/hooks/usePointerHold';
 import type { ActionCardModel } from '../../central/next/actionCardsOf';
 import type { ActionCardActions } from '../../central/next/useActionCardActions';
 import { MoveCard } from '../MoveCard';
+import type { BrowserLend } from '../../../../store/slices/browser-lend/types';
+import { NeedsYouBrowserAsk } from './NeedsYouBrowserAsk';
 import { NeedsYouPermission } from './NeedsYouPermission';
 import { NeedsYouQuestion } from './NeedsYouQuestion';
 import type { SessionPermissionAsk } from './useSessionPermissionAsk';
@@ -18,6 +20,7 @@ type Props = {
   readonly slots: ReadonlyArray<HeldSlot<ActionCardModel>>;
   readonly questions: ReadonlyArray<OpenQuestion>;
   readonly permission: SessionPermissionAsk | null;
+  readonly browserAsk: BrowserLend | null;
   readonly actionsFor: ActionCardActions['actionsFor'];
   readonly kickerById: ReadonlyMap<string, string>;
   readonly isMovePrimary: boolean;
@@ -31,6 +34,7 @@ export const NeedsYouSection = ({
   slots,
   questions,
   permission,
+  browserAsk,
   actionsFor,
   kickerById,
   isMovePrimary,
@@ -54,7 +58,7 @@ export const NeedsYouSection = ({
       ?.focus({ preventScroll: true });
   }, [hasFrontQuestion]);
 
-  if (move === undefined && questions.length === 0 && permission === null) {
+  if (move === undefined && questions.length === 0 && permission === null && browserAsk === null) {
     return null;
   }
   return (
@@ -99,6 +103,12 @@ export const NeedsYouSection = ({
             agentId={permission.agentId}
             ask={permission.ask}
             isPrimary={move === undefined && questions.length === 0}
+          />
+        )}
+        {browserAsk === null ? null : (
+          <NeedsYouBrowserAsk
+            lend={browserAsk}
+            isPrimary={move === undefined && questions.length === 0 && permission === null}
           />
         )}
       </div>

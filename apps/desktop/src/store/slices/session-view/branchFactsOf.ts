@@ -5,6 +5,7 @@ import {
   sessionRequestFetchOf,
   type SessionRequestFetch,
 } from '../review-source/sessionRequestFetchOf';
+import { outsideWaitsOf, type OutsideWaits } from './waits/outsideWaitsOf';
 import { resolveSessionRequest, type SessionRequest } from './resolveSessionRequest';
 import { sessionStageRequestOf, type StageRequest } from './sessionStageRequest';
 import type { StageInfoState } from './stageInfoOf';
@@ -14,6 +15,7 @@ export type BranchFacts = Readonly<{
   request: StageRequest | SessionRequest;
   work: MountWorkSummary;
   requestFetch: SessionRequestFetch;
+  outside: OutsideWaits;
 }>;
 
 type Params = {
@@ -33,5 +35,6 @@ export const branchFactsOf = ({ state, sessionId }: Params): BranchFacts => {
       }),
     work: summarizeMountWork({ state, sessionId }),
     requestFetch: sessionRequestFetchOf({ state, sessionId }),
+    outside: outsideWaitsOf({ state, sessionId }),
   };
 };

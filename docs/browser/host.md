@@ -220,7 +220,8 @@ The tab's facts carry what the person must see, above that tab only
 ([pane.md](pane.md#show-site-data)):
 
 - `passkeyAsk` of kind `missing`: the site asked for a passkey Goodboy does not
-  hold.
+  hold. Its one button, Skip passkey, dismisses the ask, so the page gets its
+  answer now and can offer another way in.
 - `passkeyAsk` of kind `choose`: more than one account can sign in. The ask
   waits for `browser_tab_passkey_choose` from the owning window. Each account
   carries the time it was made, so two with the same name can be told apart.
@@ -228,7 +229,11 @@ The tab's facts carry what the person must see, above that tab only
   ended with no credential.
 - `isPasskeyBlocked`: Goodboy cannot answer here. The request allows only a
   security key or a phone, it comes from an inner frame, or the Mac has no
-  chip that can verify its owner.
+  chip that can verify its owner. The page already has its answer, so the bar
+  only closes.
+
+No passkey bar offers the user's own browser: a sign-in there never reaches
+this tab ([lifecycle.md](lifecycle.md#profiles)).
 
 Dismiss clears them on the host (`browser_tab_passkey_dismiss`) and ends a
 waiting choice, a repeated ask and a held miss, as does a new document load;

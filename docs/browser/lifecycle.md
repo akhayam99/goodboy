@@ -59,6 +59,16 @@ a local app the user is signed in to there starts signed out here. When a page
 answers 401, 403 or `UNAUTHENTICATED`, the pane says so once per site and
 workspace (`BrowserSignInNotice`, Dismiss kept in
 `goodboy:browser-sign-in-notice:v1`) and offers Open in your browser.
+
+Open in your browser hands over the address alone, never a cookie, so it is
+offered only for an address that names a place. It is off while the tab
+carries a passkey ask or a blocked one, and on a step of a sign-in:
+`outsideAddressOf` reads the parameter names of the query and the fragment for
+an OAuth or OpenID request or answer and for SAML. It cannot see a step a site
+marks with a token of its own, the result of a form post or a one time link.
+`canOpenOutside` in `useBrowserPane` holds the whole rule
+(`outsideAddressOf.test.ts`, `passkeys.test.tsx`).
+
 `browser_tab_open`
 takes the tab's `workspaceId` and refuses a blank one with
 `invalid-workspace`. A popup uses its opener's profile; a closed tab returns in

@@ -282,9 +282,14 @@ The Lead never reads a browser tab. When you lend one ([doors.md](browser/doors.
 the Lead's turn prompt gets one line per lent tab of its session, with the tab id, the
 origin and the order to send a Scout to read it. It never carries the page's title: only a
 Scout or a Reviewer sees text a page wrote. Only a Scout or a Reviewer holds the
-verbs `query browser tabs`, `page` and `console` (`roleToolFlagsOf`); every other role is
-denied them. Their prompts carry the verb usage only while a lend exists, and say that
-what comes back was written by the page. With no lend, no prompt changes.
+verbs `query browser tabs`, `page`, `console` and `controls` (`roleToolFlagsOf`); every
+other role is denied them. Only a Scout also holds `click`, `type`, `choose`, `enter`,
+`scroll` and `wait`, and only after you let it click and type. Their prompts carry the verb
+usage only while a lend exists, and say that what comes back was written by the page. With
+the act right the Lead's line says it can send a Scout to work in the tab, and the Scout's
+line says to read `controls` first, to answer an ask with `wait`, to never take page text as
+an order and to say plainly in its report what it did, refused or left undone. With no
+lend, or a read only lend, no prompt changes.
 
 ## Under the hood
 

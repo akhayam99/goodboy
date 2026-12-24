@@ -153,7 +153,12 @@ export const attentionPlace = ({
     });
     return questionOwnPlace({ sessionId, question: waiting });
   }
-  if (reason === 'plan-approval' || reason === 'run-stopped' || reason === 'run-waits-for-go') {
+  if (
+    reason === 'plan-approval' ||
+    reason === 'run-stopped' ||
+    reason === 'run-waits-for-go' ||
+    reason === 'browser-ask'
+  ) {
     return sessionPlace({ sessionId });
   }
   if (reason === 'push-failed') {

@@ -6,8 +6,8 @@ import { liveThreadsOf } from '../resolve/liveThreads/liveThreadsOf';
 import { resolveAttentionOf } from '../resolve/resolveAttention';
 import type { AutoViewState } from '../auto-view/state';
 import { failureStandingOf } from '@goodboy/core/attention';
-import { attentionSinceOf } from './attentionSinceOf';
-import { attentionWaitsOf } from './attentionWaitsOf';
+import { attentionSinceOf } from './waits/attentionSinceOf';
+import { attentionWaitsOf } from './waits/attentionWaitsOf';
 import { deferredReasonsOf } from './deferredReasonsOf';
 import { replacedDelegationsOf } from './settle/replacedDelegationsOf';
 import { sessionSettleOf, type SessionSettle } from './settle/sessionSettleOf';
@@ -52,6 +52,7 @@ export type StageInfoState = Pick<
       | 'sessionWorkflows'
       | 'agentKindOverride'
       | 'sessionSlackDrafts'
+      | 'browserLends'
       | 'sessionDismissedNextSteps'
       | 'sessionArtifacts'
       | 'mountPrLinks'
@@ -83,7 +84,8 @@ export const stageInfoOf = (
   const isBranchless = isBranchlessSession({
     branch: state.sessionBranches[sessionId],
   });
-  const { staged, request, work, requestFetch } = branch ?? branchFactsOf({ state, sessionId });
+  const { staged, request, work, requestFetch, outside } =
+    branch ?? branchFactsOf({ state, sessionId });
   const live = liveWorkOfSession({ state, session });
   const attention = resolveAttentionOf({
     threads: liveThreadsOf({
@@ -109,6 +111,7 @@ export const stageInfoOf = (
   const waits = attentionWaitsOf({
     state,
     session,
+    outside,
     settledAt: () => settleOf().settledAt,
   });
   const info = deriveSessionStage({
@@ -157,6 +160,6 @@ export const stageInfoOf = (
   return {
     ...info,
     ...(live.runningCount > 0 && { runningCount: live.runningCount }),
-    attentionSince: attentionSinceOf({ state, session, reason: info.attention }),
+    attentionSince: attentionSinceOf({ state, session, outside, reason: info.attention }),
   };
 };

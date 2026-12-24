@@ -44,7 +44,7 @@ export const BrowserView = ({
         data-browser-view={shown.tab.id}
         aria-label={`Page: ${title}`}
         role="region"
-        className="relative flex min-h-0 flex-1 flex-col"
+        className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-md bg-background"
       >
         {MOCK_ENABLED ? <BrowserViewStandIn tab={shown.tab} title={title} /> : null}
         {cover === null ? null : <BrowserCover tab={shown.tab} title={title} reason={cover} />}
@@ -54,7 +54,7 @@ export const BrowserView = ({
     <div
       ref={frame}
       data-browser-frame=""
-      className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background"
+      className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
     >
       {parked}
       {page === null && parked === null ? (
@@ -72,7 +72,9 @@ export const BrowserView = ({
           />
         </div>
       ) : null}
-      {page !== null && width === null ? page : null}
+      {page !== null && width === null ? (
+        <div className="flex min-h-0 flex-1 flex-col px-1 pb-1">{page}</div>
+      ) : null}
       {page !== null && width !== null ? (
         <BrowserDeviceFrame width={width}>{page}</BrowserDeviceFrame>
       ) : null}
