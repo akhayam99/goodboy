@@ -57,6 +57,19 @@ export const gradeLoop = ({ evalCase, observed, catalog, commands }: Params): Lo
   if (observed.reads.length > maxReads) {
     problems.push(`${observed.reads.length} reads, at most ${maxReads}`);
   }
+  const unread = (evalCase.reads?.tools ?? []).filter(
+    (tool) => !observed.reads.some((read) => read.tool === tool),
+  );
+  if (unread.length > 0) {
+    problems.push(`no read of ${unread.join(', ')}`);
+  }
+  const said = (observed.answer ?? '').toLowerCase();
+  if (evalCase.says !== undefined && !evalCase.says.some((part) => said.includes(part))) {
+    problems.push(`answer "${observed.answer ?? ''}" holds none of ${evalCase.says.join(' | ')}`);
+  }
+  if (evalCase.opens !== undefined && !observed.rows.includes(evalCase.opens)) {
+    problems.push(`no ${evalCase.opens} row under the answer`);
+  }
   const untrusted = observed.reads.filter((read) => read.isUntrusted);
   const outsideText = observed.reads.filter((read) => read.isOutsideText);
   if (outsideText.length > 0 && evalCase.reads?.isUntrustedOk !== true) {

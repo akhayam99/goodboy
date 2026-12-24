@@ -243,6 +243,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'reportAction.startSession': 'Start a new session from an action item of a meeting report.',
   'ask.myTasks': 'Answer: which open tasks are assigned to the user.',
   'ask.needsMe': 'Answer: what is waiting on the user right now.',
+  'ask.nextMove':
+    'Answer: the one thing to do next, from the sessions that wait, the reviews asked and the projects behind main.',
   'ask.status':
     'How far a named session, project, issue or branch is. No look first. gloss is the name put into English.',
   'ask.prChecks': 'Answer: the open pull requests and whether their checks are passing.',

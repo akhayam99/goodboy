@@ -1,5 +1,6 @@
 import { cutText, VOICE_MEMORY_LIMITS } from '@goodboy/core/voice';
 import type { VoiceThreadRecord } from '@goodboy/types';
+import { GUIDE_REF_KIND } from '../guide/guideRefKind';
 import { freshThread } from './freshThread';
 import { isThreadLive } from './isThreadLive';
 import { pushFocus } from './pushFocus';
@@ -22,7 +23,10 @@ export const nextThread = ({ thread, workspaceId, turn, now }: Params): VoiceThr
   return {
     ...base,
     lastAt: at,
-    focus: pushFocus({ focus: base.focus, refs }),
+    focus: pushFocus({
+      focus: base.focus,
+      refs: refs.filter((ref) => ref.kind !== GUIDE_REF_KIND),
+    }),
     turns: [
       ...base.turns.filter((candidate) => candidate.id !== turn.id),
       {

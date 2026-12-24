@@ -2,9 +2,11 @@ import type { VoiceFocusRef } from '@goodboy/types';
 import { useAppStore } from '../../store';
 import { branchPlace, sessionPlace } from '../../store/slices/navigation/place';
 import { openDestination } from '../../shared/navigation/openDestination';
+import { openGuideChapter } from '../../shared/navigation/openGuideChapter';
 import { entriesOf } from '../commands/resolve/entriesOf';
 import { OBJECT_ARG_KINDS } from '../commands/resolve/objectArgKinds';
 import { valueKeyOf } from '../commands/resolve/valueKeyOf';
+import { GUIDE_REF_KIND } from './guide/guideRefKind';
 import { PLACE_DESTINATIONS } from './placeDestinations';
 
 type Params = {
@@ -21,6 +23,10 @@ export const openFocusRef = ({ ref }: Params): void => {
     if (destination !== undefined) {
       openDestination({ id: destination });
     }
+    return;
+  }
+  if (ref.kind === GUIDE_REF_KIND) {
+    openGuideChapter({ id: ref.id });
     return;
   }
   const kind = OBJECT_ARG_KINDS.find((candidate) => candidate === ref.kind);

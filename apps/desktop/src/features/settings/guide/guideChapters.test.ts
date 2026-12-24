@@ -368,7 +368,6 @@ describe('the start, agent and workflow chapters', () => {
     );
     const all = pointOf('commits', 'Rebase all');
     expect(all).toContain('one Lead run');
-    expect(all).toContain('Also tidy commits with the Lead');
   });
 
   it('names the Overview sections in their reading order', () => {

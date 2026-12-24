@@ -232,7 +232,7 @@ Everything that needs you sits in one block joined to the box you type in. The h
 #### Permissions and questions
 
 - A permission asks there, with **Allow and continue**, **Always allow**, **Deny** and a `⋯` for the rarer answers. The button you press shows it is working at once, and the others wait. One line stays in the chat for each answer, such as "Allowed rm -rf node_modules".
-- A question asks there too, with its options and **Write an answer** in the dock, and the chat keeps "You answered". **Undo** takes the answer back until the agent starts on it.
+- A question asks there too, with its options and **Write your own answer** in the dock, and the chat keeps "You answered". **Undo** takes the answer back until the agent starts on it.
 - When two asks wait, the dock shows `1 of 2`, and the agent goes on once you've answered both.
 - On a Lead, a subagent's permission reaches the same dock and names the agent. **Open Implementer** goes to its page.
 - On a read, **Always allow** names the folder ("Always allow reads in apps/billing") and a session or workspace allow stops the ask. The Lead never asks to read inside your projects, and in Full access it runs without asking, still read only.
@@ -265,7 +265,7 @@ Stop an agent without losing its work.
 #### Stop
 
 - While a turn runs, the dock says what the agent does now, with its clock and one labeled **Stop**.
-- On a Lead it names what it stops, as in **Stop Lead and 2 agents**. On a step page it reads **Stop this reply**, and then the step reads Stopped and the run is paused. You stop a single subagent from its right click menu or from its own page.
+- On a Lead it names what it stops, as in **Stop Lead and 2 agents**. On a step page it reads **Stop step**, and then the step reads Stopped and the run is paused. You stop a single subagent from its right click menu or from its own page.
 - Search or run and the right click menu say **Stop** too. **Esc** twice presses that same button, when no menu, drawer or dialog is open.
 - Stopping keeps what the agent wrote and offers **Continue**. A turn that waits on a permission ask stops the same way, and the ask stays undecided.
 - **Stop** waits until the process has exited, and the button and the line read **Stopping** and stay busy. When the exit takes more than 5 seconds, they read **Still stopping** with **Force stop**, which asks again.
@@ -421,9 +421,9 @@ The plan waits in the dock joined to the message field with **Approve and start 
 - Change, raise or remove the **Limit** of a running conversation from its word under the title, such as "Limit $5.00". Clear the amount to remove it. **Undo** is there. When the limit comes from the workspace, the "from Harborline" tag in the popover is a link to Workflows, Every run.
 - The smallest limit pauses the Lead. A session limit under the Lead's own lowers it, and the chip says which one wins.
 - An agent's page, a run's page and a Lead page have the same line under their title, with the state, one sentence, what that agent spent and its settings. A Lead reads "Stops after the plan · Ask first · Limit $10.00", an agent "Ask first · No limit". Each word opens one choice, and its tooltip says what it changes.
-- A Lead that started agents shows two amounts there. **Lead** is what its own conversation cost. **Run total** adds every agent under it.
+- A Lead that started agents shows two amounts there. **Lead** is what its own conversation cost. **This run** adds every agent under it.
 - Next to the Lead's amount, a percent such as **18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads in the warning color. The Lead's figures count from your last message to it, so an old run doesn't inflate them.
-- The **Limit** popover shows **Spent so far**, the amount the limit is checked against. It can differ from **Run total**.
+- The **Limit** popover shows **Spent so far**, the amount the limit is checked against. It can differ from **This run**.
 - The model is picked in the message box, beside **Send**. A dot on it means this message is off the default, and the picker names the default with **Use default**. **⌘⇧M** opens the picker, **⌘⇧E** opens it on the effort row.
 - A Lead page shows its level of initiative in the message box, and **⌘⇧P** opens it. It starts on the workspace default, a pick changes this Lead only, and it applies to what the Lead starts next. An agent already waiting for your go keeps waiting.
 

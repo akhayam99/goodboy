@@ -68,7 +68,7 @@ Disconnecting your calendars never deletes a meeting.
 
 ### Settings
 
-Settings has a Meetings group with two rows. The first is the speech model, described in [transcription](transcription.md). The second counts the transcripts and their minutes, or says there are none yet. **Delete all transcripts** removes every transcript after a confirm that names what stays. It has no Undo. A meeting that is still recording keeps its transcript.
+Settings has a Meetings group with two rows. The first is the speech model, described in [transcription](transcription.md). The second counts the transcripts and their minutes, or says there are none yet. **Delete all** removes every transcript after a confirm that names what stays. It has no Undo. A meeting that is still recording keeps its transcript.
 
 ## Under the hood
 

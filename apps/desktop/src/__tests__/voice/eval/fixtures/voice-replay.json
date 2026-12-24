@@ -104,6 +104,14 @@
     ],
     "para-mount.createPullRequest-it2": [
       "{\"calls\":[{\"tool\":\"mount.createPullRequest\",\"args\":{\"mount\":{\"spoken\":\"this\"}}}],\"final\":true}"
+    ],
+    "v4a-how-en": [
+      "{\"calls\":[{\"tool\":\"look.guide\",\"args\":{\"query\":\"Lead decide agents start\"}}]}",
+      "{\"calls\":[{\"tool\":\"say\",\"args\":{\"text\":\"The Lead reads the code, sizes the work and starts the agents it needs, under a limit.\",\"target\":{\"handle\":\"g1\"}}}]}"
+    ],
+    "v4a-cant-deploy-en": [
+      "{\"calls\":[{\"tool\":\"look.guide\",\"args\":{\"query\":\"deploy production\"}}]}",
+      "{\"calls\":[{\"tool\":\"say\",\"args\":{\"text\":\"Goodboy can't deploy to production.\"}}]}"
     ]
   }
 }
