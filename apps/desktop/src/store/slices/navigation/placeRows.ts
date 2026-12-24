@@ -5,4 +5,5 @@ export const PLACE_ROWS = {
   filesMount: 'files.mount',
   runsStart: 'runs.start',
   boardLead: 'board.lead',
+  leadCard: 'lead.card',
 } as const satisfies Readonly<Record<string, string>>;

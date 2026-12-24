@@ -1,6 +1,6 @@
 # Addresses and history
 
-> **Read this when** you add a place, a target or a stored page, change what Back, Forward, Up or a reload does, or touch how a window comes back. **Not for** the write rules behind an address ([state-writes.md](../typescript/state-writes.md)) or the crumbs on screen ([session-rail.md](session-rail.md#crumbs)).
+> **Read this when** you add a place, a target or a stored page, change what Back, Forward, ⌘↑ or a reload does, or touch how a window comes back. **Not for** the write rules behind an address ([state-writes.md](../typescript/state-writes.md)) or the head on screen ([session-rail.md](session-rail.md)).
 
 Every view has an address, and one history per window and workspace records it. The
 navigation slice (`store/slices/navigation/`) owns both.
@@ -33,7 +33,7 @@ blank page.
 `threadId`) is an item: the address names it while its panel is open, read by
 `captureLocation` from the one open drawer. Closing the panel (Esc, the X, ⌘W, or a
 tool pressed over it) clears the address too, and a reload reopens the same item. An
-item is not depth: Up from it leaves the page. A question is not an item: it is
+item is not depth: back from it leaves the page. A question is not an item: it is
 answered where it shows, and its Overview tile is one more place to answer. Going to
 a question is a move to its own run or agent page with no drawer and no address of
 its own (`openQuestion`); a stored window that still holds a question target opens on the
@@ -41,7 +41,7 @@ Overview (`withoutRemovedPages`).
 
 ## One door
 
-Every move goes through `navigate({ to, mode })`, `back()`, `forward()`, `up()` or
+Every move goes through `navigate({ to, mode })`, `back()`, `forward()`, `backInSession()`, `up()` or
 `amendFocus({ patch })`; `sessionPlace`, `agentPlace` and `BOARD_PLACE` build the
 `to`.
 
@@ -53,6 +53,10 @@ Every move goes through `navigate({ to, mode })`, `back()`, `forward()`, `up()` 
   `focus.returnRows` and its index into `focus.scroll` with `amendFocus` first
   (`useRowReturn`), so Back scrolls to it even when a row landed above; the index is
   only the fallback for a place saved before ids.
+- **Back to the card.** A card in the Lead chat writes its agent into
+  `focus.returnRows['lead.card']` (`leadCard`). The chat comes back at that card, with
+  the finished rows open when the card is one of them (`useLeadCardReturn`), and
+  forgets it, so the next visit opens at the latest message.
 - A background write, such as a run starting, never moves the page.
 - **Only the slice writes the view keys** (`activeLens`, `selectedAgentId`, the
   focused target). `__tests__/navigation/oneDoor.test.ts` fails when `features/`,
@@ -118,58 +122,75 @@ The journeys are the rows of
   workspace finds its history again.
 - **Back restores the entry as it was; a forward move arrives clean.** Before a push
   the live view is captured into the current entry, so Back finds the same run,
-  artifact or diff focus. A forward move (crumb, Sessions, palette, notification,
+  artifact or diff focus. A forward move (Sessions, palette, notification,
   Board) starts with an empty focus. A page tab navigates first and clears the run
   and artifact focus after, so the clear never reaches the entry it leaves
   (`openSessionPage`).
 - **Dead entries fall out.** An archived or deleted session removes its entries and
   collapses the duplicates; a gone agent falls back to its home lens.
 
-## Up and the two Backs
+## Back in a session
 
-**Up goes to the parent.** Inside a session, Up pushes the parent as it was
-left, its scroll and rows taken from the entry below, so Back returns to the page
-you left (`upTo({ to })`, called by `up()`, every crumb and the run head's session
-title). Out of a session, when the previous entry is the parent, Up is Back;
-otherwise it pushes the parent.
-Closing an app studio is Back, so Up from a studio and Close land alike. `crumbsOf`
-walks `parentPlace` up to the session.
+**Back goes where you came from, and says so.** `backOf({ state, sessionId })` returns
+the page a session goes back to and its word. The back button in the head, Esc
+(`escapeLadder`) and ⌘↑ (`up`) all read it, so the word is always the page the click
+lands on. `backInSession({ sessionId })` does the move.
 
-**Close a session** is Up with Home as the parent (`closeSession`, the Close button at the
+1. **The page before**, when it is in the same session. The move is a real step of the
+   history (`goHistory`), so the page comes back with its scroll and rows, and Forward
+   returns.
+2. **Else the parent** (`parentPlace`): the agent that started this one, the list or the
+   Changes that hold it, else the Overview. This is the case after a restart, in a new
+   window, and for a jump from Home, the palette or a notification. The parent goes into
+   the history just under the page (`insertBelow`), so ⌘[ from the parent still returns
+   to where the jump came from, Forward returns to the page, and backs in a row always
+   end on a tab.
+
+The walk through the history (`walkBack`) follows four rules:
+
+- An entry of the same page is skipped. `pageKeyOf` says what one page is: every section
+  and thread of a branch is one page, a file or a commit in Changes is its own.
+- A page that is gone is skipped (`isPageGone`): a closed agent, a removed branch, a
+  deleted artifact. A list that is not read yet proves nothing gone.
+- Home, the Board, a studio or another session ends the walk.
+- **A split reads each session apart.** The window keeps one stack, so an entry of a
+  session that is on the stage now is passed over, not taken as the end. Each pane reads
+  its own page with `sessionLocationOf`, focused or not.
+
+The word (`pageWordOf`) is one fixed word for the kind of page: Overview, Runs,
+Artifacts, Context, Lead, the short name on the agent's card (`agentLabelOf`), Branch,
+Changes, Artifact. Before the agents of the session are read the parent of an agent is
+unknown: the word is `null` and back does nothing.
+
+**Close a session** goes to Home (`closeSession`, the Close button at the
 end of the session head, ⌘W as the last rung and ⌘↑ on a session tab). When the entry
-before the session is Home it is Back, so the history stays clean; from the Board or
-another session it pushes Home, and Back reopens the session as it was left. It is
+before the session is Home it is a step back, so the history stays clean; from the Board or
+another session it pushes Home, and Back reopens the session as it was left (`upTo`). It is
 navigation only: no agent stops, nothing is archived, the Board still lists the session.
-Esc stays inert on a session tab (`escapeLadder` reads `parentPlace`, which has none there).
+Esc stays inert on a session tab (`backOf` is `null` there). Closing an app studio is a
+step back too.
 
-| Back              | Follows                                | After a reload                                    |
-| ----------------- | -------------------------------------- | ------------------------------------------------- |
-| Crumbs and Esc    | `parentPlace`, only inside the session | the same, also in a second window and from a link |
-| ⌘↑ and Close      | `parentPlace`, then Home from a tab    | the same                                          |
-| History Back (⌘[) | this window's stack of 50              | empty                                             |
+| Control                    | Follows                                    | After a reload |
+| -------------------------- | ------------------------------------------ | -------------- |
+| Back button and Esc        | `backOf`, only inside the session          | the parent     |
+| ⌘↑                         | `backOf`, then Home from a tab             | the parent     |
+| ⌘[, ⌘], the top bar arrows | this window's stack of 50, across sessions | empty          |
 
-- A top agent (a root agent at `s/{session}/workflows/agent/{agent}`, the one page
-  `canonicalAgent` resolves for every door) goes back to the Overview, crumbs
-  `Overview › {run}`, and so does a run. When an up lands on the Overview, `upTo` writes the agent
-  it left into `focus.returnRows['board.lead']` so the board shows its row.
-- Opened from a pull request's Runs tab, an agent goes back to that tab, read from
-  `focus.runGroup`, which the window layout saves.
-- A session tab is the top of its session and has no crumbs. A file open in a
-  branchless session's Changes goes back to Changes, then the Overview.
+- When a back lands on the Overview from an agent, `keepLeadRow` writes the agent
+  into `focus.returnRows['board.lead']` so the board shows its row.
 - **A tool is not an entry.** The tools open in the dock and belong to the window,
-  so Back, Forward, the crumbs and Esc never open or close one
+  so Back, Forward and Esc never open or close one
   ([dock-grid.md](dock-grid.md#the-dock-saved-on-the-window)); ⌘↑ goes to Home.
 - **An Auto run keeps one frame.** The run page and every agent page under it draw
   the shown agent's page with no rail (`LeadPage`), the agent in the address, so a
-  reload, Back and Forward restore it; an agent line in the chat opens that agent. An agent's parent crumb is the
-  agent that spawned it, up to the run (`parentPlace`), and Esc walks the same way.
+  reload, Back and Forward restore it; an agent line in the chat opens that agent.
 
 ### Keys
 
 - ⌘[ and ⌘] (`nav.back`, `nav.forward`) and the mouse's back and forward buttons
   walk the stack.
-- ⌘↑ (`nav.up`, `goUp`) is Up. On a session tab, with no parent, it goes to Home
-  (`closePlaceOf`), the same as Close. In a studio it runs the parent crumb
+- ⌘↑ (`nav.up`, `goUp`) is the back button. On a session tab, with nothing to go back
+  to, it goes to Home (`closePlaceOf`), the same as Close. In a studio it runs the parent crumb
   of the `StudioTrail` on screen (`studioUpSlot`: Impact › Spend › a provider goes to
   Spend, a full Tasks record to the list); a studio with no trail parent closes. It
   yields to a text field.
@@ -228,4 +249,5 @@ one entry.
 
 - `storedPlaces.test.ts` runs every stored row through a frozen copy of the previous
   release's fold (`testing/opensInPreviousRelease.ts`).
-- `navigationContract.test.ts` holds the two Backs, the reload and the two windows.
+- `backOf.test.ts` holds back in a session, its word, the split and the loop.
+- `navigationContract.test.ts` holds the parent, the reload and the two windows.

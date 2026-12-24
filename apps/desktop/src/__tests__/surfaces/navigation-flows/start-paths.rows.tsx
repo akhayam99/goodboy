@@ -323,7 +323,7 @@ export const START_PATHS_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'The up key on a full Tasks record goes up to the Tasks list and keeps Tasks open',
-    covers: ['key:nav.up'],
+    covers: ['up', 'key:nav.up'],
     open: async (ctx) => {
       installFakes(ctx);
       await openFullRecord();

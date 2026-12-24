@@ -17,6 +17,7 @@ import { agentHeaderOmitOf } from './agentHeaderOmitOf';
 import { useRewriterComposer } from '../../hooks/useRewriterComposer';
 import { useMoveToAutoOpen } from '../../hooks/useMoveToAutoOpen';
 import { useAutoChat } from '../../../auto/chat/useAutoChat';
+import { useLeadCardReturn } from '../../../auto/chat/hooks/useLeadCardReturn';
 import { useAutoMembership } from '../../../auto/useAutoMembership';
 import { useIsHeadFramed } from '../../hooks/useIsHeadFramed';
 import { PageHeadFill } from '../PageHeadFill';
@@ -62,6 +63,7 @@ export const AgentDetailPane = ({
   const autoChat = useAutoChat({ session, agent });
   const isAutoChild = autoChat.tree?.kind === 'child';
   const isAutoRoot = kind === 'auto';
+  useLeadCardReturn({ agentId: agent.id, isLead: isAutoRoot });
   const membership = useAutoMembership({ sessionId: session.id, agentId: agent.id });
   const adoption = membership.adoption;
   const { isMoveOpen, setIsMoveOpen } = useMoveToAutoOpen({ agentId: agent.id });

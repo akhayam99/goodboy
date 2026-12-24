@@ -1,3 +1,4 @@
+import { backOf } from './backOf';
 import { captureLocation } from './captureLocation';
 import { closePlaceOf } from './closePlaceOf';
 import { parentPlace } from './parentPlace';
@@ -6,12 +7,16 @@ import type { GetFn, SetFn } from './types';
 export const up = (_set: SetFn, get: GetFn) => {
   return (): void => {
     const state = get();
-    const live = captureLocation({ state });
-    if (live.studio !== null) {
+    const { place, studio } = captureLocation({ state });
+    if (studio !== null) {
       get().closeStudio();
       return;
     }
-    const parent = parentPlace({ state, place: live.place }) ?? closePlaceOf({ place: live.place });
+    if (place.at === 'session' && backOf({ state, sessionId: place.sessionId }) !== null) {
+      get().backInSession({ sessionId: place.sessionId });
+      return;
+    }
+    const parent = closePlaceOf({ place }) ?? parentPlace({ state, place });
     if (parent === null) {
       return;
     }

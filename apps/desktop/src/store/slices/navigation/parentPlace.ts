@@ -1,23 +1,15 @@
 import { resolveRootAgent } from '../../../features/session/agent-kind';
 import type { AppState } from '../../types';
 import { agentHomeFor } from './agentHomeFor';
-import { branchPlace, sessionPlace } from './place';
+import { sessionPlace } from './place';
 import { placeBeforeDraft } from './placeBeforeDraft';
-import { runGroupFocusOf } from './runGroupFocusOf';
 import { SESSION_TAB_LENSES } from './sessionTabLenses';
-import type { Place, SessionView } from './types';
+import type { Place } from './types';
 
 type Params = {
   readonly state: AppState;
   readonly place: Place;
 };
-
-type ItemParams = {
-  readonly view: SessionView;
-};
-
-const isBranchWorkItem = ({ view }: ItemParams): boolean =>
-  view.agentId !== null || view.target?.kind === 'run' || view.target?.kind === 'artifact';
 
 export const parentPlace = ({ state, place }: Params): Place | null => {
   if (place.at === 'home' || place.at === 'board') {
@@ -29,11 +21,6 @@ export const parentPlace = ({ state, place }: Params): Place | null => {
   const { sessionId, view } = place;
   if (view.target?.kind === 'branch') {
     const { target } = view;
-    const isItemOpen =
-      state.drawer?.kind === 'conversation' && state.drawer.sessionId === sessionId;
-    if (target.threadId !== null && !isItemOpen) {
-      return { ...place, view: { ...view, target: { ...target, threadId: null } } };
-    }
     if (target.tab === 'files' && target.focus?.path != null) {
       const isPlainFile = target.focus.kind === 'branch' && target.focus.threadId == null;
       return {
@@ -47,11 +34,13 @@ export const parentPlace = ({ state, place }: Params): Place | null => {
         },
       };
     }
+    if (target.tab === 'files' && target.focus?.kind === 'commit') {
+      return { ...place, view: { ...view, target: { ...target, tab: 'commits', focus: null } } };
+    }
     return sessionPlace({ sessionId });
   }
-  const fromBranch = runGroupFocusOf({ state });
-  if (fromBranch !== null && isBranchWorkItem({ view })) {
-    return branchPlace({ sessionId, mountPath: fromBranch.mountPath, tab: 'work' });
+  if (view.target?.kind === 'artifact') {
+    return sessionPlace({ sessionId, lens: view.lens });
   }
   if (view.agentId !== null && view.target?.kind === 'thread' && view.lens === 'review') {
     return sessionPlace({ sessionId, lens: 'review' });

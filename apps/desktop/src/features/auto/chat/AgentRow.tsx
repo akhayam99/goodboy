@@ -100,6 +100,7 @@ export const AgentRow = ({
       surface={({ content }) => (
         <div
           data-agents-row={delegation.id}
+          data-agent-card={card.childAgentId}
           data-state={state}
           data-linked={linkedId === delegation.id}
           onMouseEnter={() => link({ id: delegation.id })}

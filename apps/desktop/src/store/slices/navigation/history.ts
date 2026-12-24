@@ -69,6 +69,28 @@ export const replaceTop = ({ stack, next }: PushParams): NavigationStack => ({
   index: stack.index,
 });
 
+type InsertParams = PushParams & {
+  readonly at: number;
+};
+
+type Inserted = {
+  readonly stack: NavigationStack;
+  readonly at: number;
+};
+
+export const insertBelow = ({ stack, next, at }: InsertParams): Inserted => {
+  const entries = [...stack.entries.slice(0, at), next, ...stack.entries.slice(at)];
+  const index = stack.index + 1;
+  if (entries.length <= HISTORY_LIMIT) {
+    return { stack: { entries, index }, at };
+  }
+  if (at === 0) {
+    const kept = entries.slice(0, HISTORY_LIMIT);
+    return { stack: { entries: kept, index: Math.min(index, kept.length - 1) }, at };
+  }
+  return { stack: { entries: entries.slice(1), index: index - 1 }, at: at - 1 };
+};
+
 type DropParams = {
   readonly stack: NavigationStack;
   readonly sessionId: SessionId;

@@ -208,7 +208,7 @@ describe('a session with no Lead and one older run', () => {
     expect(top()).toEqual(before);
   });
 
-  it('goes Up from a step agent of the run to the Overview, and Back returns to the agent', () => {
+  it('goes Up from a step agent of the run to the Overview, and Forward returns to the agent', () => {
     const step = seedOlderRun();
     useAppStore.getState().navigate({
       to: sessionPlace({
@@ -224,7 +224,7 @@ describe('a session with no Lead and one older run', () => {
 
     expect(top().place).toEqual(sessionPlace({ sessionId: NOW_SESSION }));
 
-    useAppStore.getState().back();
+    useAppStore.getState().forward();
 
     expect(top().place).toMatchObject({ view: { agentId: step.id } });
   });

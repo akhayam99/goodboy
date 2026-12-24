@@ -9,7 +9,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'palette.open': 'Open Search or run to find or run anything.',
   'assistant.open': 'Open the Goodboy chat pane beside the page; it stays open until closed.',
   'search.run': 'Search the app or the code for the spoken text.',
-  'nav.up': 'Go up one level to the parent page of the current one.',
+  'nav.up': 'Go up from this page, to the page of the session it was opened from or to its parent.',
   'workspace.open': 'Switch to another workspace by name.',
   'session.nextNeedsYou':
     'Jump to the next session that waits on the user, when the words say waiting or needs me.',

@@ -2,13 +2,12 @@ import type { Agent, AgentId, OpenQuestion, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { countsByStateOf } from './countsByStateOf';
 import { foldsOf } from './foldsOf';
+import { graphNumbersOf } from './graphNumbersOf';
 import { nodesOf } from './nodesOf';
 import { numberOrderOf } from './numberOrderOf';
-import { numbersOf } from './numbersOf';
 import { requestBoundariesOf } from './requestBoundariesOf';
 import { rowOf, type RowContext } from './rowOf';
 import type { RunGraph, RunGraphNote, RunGraphRow } from './runGraphTypes';
-import { runParentsOf } from './runParentsOf';
 
 type Params = {
   readonly view: AutoTreeView;
@@ -48,30 +47,8 @@ const buildOf = ({
   endedAgentIds = NO_ENDED,
 }: Params): RunGraph => {
   const { nodes, folds: refusalFolds } = nodesOf({ view, agents });
-  const keyByDelegationId = new Map<string, string>();
+  const { numbers, parents, keyByDelegationId } = graphNumbersOf({ view, nodes });
   const replacedByKeyOf = new Map<string, string>();
-  for (const node of nodes) {
-    for (const attempt of node.attempts) {
-      keyByDelegationId.set(attempt.id, node.key);
-    }
-  }
-  const parents = runParentsOf({
-    deliveredResults: view.deliveredResults,
-    refusals: view.refusals ?? [],
-    keyByDelegationId,
-  });
-  const numbers = numbersOf({
-    entries: nodes.map((node) => ({
-      key: node.key,
-      createdAt: node.createdAt,
-      order: node.order,
-      parentKey: node.isFixedParent
-        ? node.fixedParentKey
-        : node.spawnRunId === null
-          ? null
-          : parents.parentKeyOf({ runId: node.spawnRunId }),
-    })),
-  });
   for (const node of nodes) {
     const target = node.attempts[0]?.request['replaces'];
     const replaced = typeof target === 'string' ? keyByDelegationId.get(target) : undefined;
