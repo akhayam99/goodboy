@@ -204,6 +204,8 @@ const scroll = (e, to) => {
   return { ok: true };
 };
 
+if (op !== 'release' && location.origin !== site) return json({ error: 'away' });
+
 if (op === 'controls') {
   const seen = rootsOf(document)
     .flatMap((r) => queryAll(r, SELECTOR))

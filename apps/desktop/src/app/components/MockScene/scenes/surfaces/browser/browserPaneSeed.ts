@@ -172,6 +172,9 @@ const actFactsOf = ({ state }: ActFactsParams) => {
         : null,
     ask: ASK_OF[state] ?? null,
     isAtSignIn: state === 'act-signin',
+    isAway: false,
+    isReady: state !== 'act-signin',
+    generation: 1,
     askEnd: null,
   };
 };
@@ -742,6 +745,9 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
             lastAct: null,
             ask: null,
             isAtSignIn: false,
+            isAway: false,
+            isReady: false,
+            generation: 1,
             askEnd: null,
           },
         },

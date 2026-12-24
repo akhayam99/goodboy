@@ -55,6 +55,7 @@ pub(super) struct Fake {
     pub(super) answers_ok: bool,
     pub(super) did_react: bool,
     pub(super) fails: RefCell<Vec<(String, String)>>,
+    pub(super) is_loading: RefCell<bool>,
 }
 
 impl Fake {
@@ -69,6 +70,7 @@ impl Fake {
             answers_ok: true,
             did_react: false,
             fails: RefCell::new(Vec::new()),
+            is_loading: RefCell::new(false),
         }
     }
 
@@ -84,7 +86,7 @@ impl Fake {
         self.ops().iter().any(|op| {
             !matches!(
                 op.as_str(),
-                "facts" | "controls" | "outline" | "hold" | "release"
+                "facts" | "controls" | "page" | "outline" | "hold" | "release"
             )
         })
     }
@@ -110,6 +112,9 @@ impl Page for Fake {
         if matches!(script.op, "hold" | "release") {
             return Ok(json!({ "ok": true }).to_string());
         }
+        if script.op == "page" {
+            return Ok(json!({ "page": self.page_json() }).to_string());
+        }
         if script.op == "controls" {
             return Ok(json!({
                 "page": self.page_json(),
@@ -125,7 +130,8 @@ impl Page for Fake {
         if script.expect != bound && script.op != "scroll" {
             return Ok(json!({ "error": "changed" }).to_string());
         }
-        if let Some(next) = self.live_after_act.borrow().clone() {
+        let moved = self.live_after_act.borrow().clone();
+        if let Some(next) = moved.filter(|_| script.op != "outline") {
             *self.live.borrow_mut() = next;
         }
         Ok(json!({
@@ -140,21 +146,20 @@ impl Page for Fake {
     fn live_url(&self) -> Option<Url> {
         Url::parse(&self.live.borrow()).ok()
     }
+
+    fn is_loading(&self) -> bool {
+        *self.is_loading.borrow()
+    }
 }
 
 #[derive(Default)]
 pub(super) struct Events {
     pub(super) changed: RefCell<usize>,
-    pub(super) ended: RefCell<usize>,
 }
 
 impl Outbox for Events {
     fn lend_changed(&self, _window_label: &str, _lend: &TabLend) {
         *self.changed.borrow_mut() += 1;
-    }
-
-    fn lends_ended(&self) {
-        *self.ended.borrow_mut() += 1;
     }
 }
 
@@ -276,6 +281,10 @@ impl Page for Rival<'_> {
     fn live_url(&self) -> Option<Url> {
         self.fake.live_url()
     }
+
+    fn is_loading(&self) -> bool {
+        self.fake.is_loading()
+    }
 }
 
 pub(super) fn code_of(
@@ -288,4 +297,5 @@ mod carried;
 mod flow;
 mod lifetime;
 mod press;
+mod ready;
 mod refusals;

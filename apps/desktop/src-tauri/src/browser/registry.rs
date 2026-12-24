@@ -5,10 +5,11 @@ use std::sync::{Mutex, MutexGuard};
 use serde::Serialize;
 use tauri::Rect;
 
+use super::act::sign_in::is_sign_in_page;
 use super::act::wire::ActView;
 use super::lend::{EndReason, LendChange, LendRead, LendWhat, TabLend};
 use super::local::{self, LocalFile, LocalGrant};
-use super::page_read::origin_of;
+use super::page_read::place_of;
 use super::profile::ProfileId;
 use crate::util::lock_or_recover;
 
@@ -70,6 +71,7 @@ struct Tab {
     navigation: u64,
     hosts: VecDeque<String>,
     trail_parent: Option<String>,
+    place: Option<String>,
 }
 
 impl Tab {
@@ -120,6 +122,31 @@ impl Tabs {
             .unwrap_or_default();
         self.ended_lends
             .push((window_label, LendChange::ended(&lend, reason)));
+    }
+
+    fn add_lend(&mut self, request: SiteLend<'_>) -> TabLend {
+        self.lend_generation += 1;
+        let is_away = self
+            .by_id
+            .get(request.tab_id)
+            .and_then(|tab| tab.place.as_deref())
+            .is_some_and(|place| place != request.site);
+        let lend = TabLend {
+            tab_id: request.tab_id.to_string(),
+            session_id: request.session_id.to_string(),
+            origin: request.site.to_string(),
+            lent_at: request.now_ms,
+            generation: self.lend_generation,
+            last_read: None,
+            act: ActView {
+                can_act: request.can_act,
+                is_away,
+                ..ActView::fresh()
+            },
+            pending: None,
+        };
+        self.lends.insert(request.tab_id.to_string(), lend.clone());
+        lend
     }
 
     fn end_lends_where(&mut self, reason: EndReason, matches: impl Fn(&Tab) -> bool) {
@@ -225,10 +252,24 @@ pub(crate) struct LendRequest<'a> {
     pub(crate) now_ms: i64,
 }
 
-pub(crate) struct EndLend<'a> {
+pub(crate) struct SiteLend<'a> {
+    pub(crate) tab_id: &'a str,
+    pub(crate) session_id: &'a str,
+    pub(crate) site: &'a str,
+    pub(crate) can_act: bool,
+    pub(crate) now_ms: i64,
+}
+
+pub(crate) struct Arrival<'a> {
+    pub(crate) tab_id: &'a str,
+    pub(crate) url: &'a str,
+}
+
+pub(crate) struct ReadyNote<'a> {
     pub(crate) tab_id: &'a str,
     pub(crate) generation: u64,
-    pub(crate) reason: EndReason,
+    pub(crate) navigation: u64,
+    pub(crate) is_at_sign_in: bool,
 }
 
 pub(crate) struct LendUpdate<T> {
@@ -369,6 +410,7 @@ impl BrowserRegistry {
                 navigation: 0,
                 hosts: VecDeque::new(),
                 trail_parent: tab.opener_id.map(str::to_string),
+                place: None,
             },
         );
         facts
@@ -778,19 +820,38 @@ impl BrowserRegistry {
         if tab.navigation != request.navigation {
             return Err(LendRefusal::Moved);
         }
-        tabs.lend_generation += 1;
-        let lend = TabLend {
-            tab_id: request.tab_id.to_string(),
-            session_id: request.session_id.to_string(),
-            origin: request.origin.to_string(),
-            lent_at: request.now_ms,
-            generation: tabs.lend_generation,
-            last_read: None,
-            act: ActView::fresh(),
-            pending: None,
-        };
-        tabs.lends.insert(request.tab_id.to_string(), lend.clone());
+        let lend = tabs.add_lend(SiteLend {
+            tab_id: request.tab_id,
+            session_id: request.session_id,
+            site: request.origin,
+            can_act: false,
+            now_ms: request.now_ms,
+        });
         Ok((lend, true))
+    }
+
+    pub(crate) fn begin_site_lend(
+        &self,
+        request: SiteLend<'_>,
+    ) -> Result<(TabLend, bool), LendRefusal> {
+        let mut tabs = lock_or_recover(&self.tabs);
+        let tab = tabs.by_id.get(request.tab_id).ok_or(LendRefusal::Gone)?;
+        if tab.facts.session_id != request.session_id {
+            return Err(LendRefusal::OtherSession);
+        }
+        let state = tab.facts.state;
+        let same = tabs
+            .lends
+            .get(request.tab_id)
+            .filter(|lend| lend.origin == request.site && lend.act.can_act == request.can_act);
+        if let Some(lend) = same {
+            return Ok((lend.clone(), false));
+        }
+        if state != TabState::Live {
+            return Err(LendRefusal::NotLive);
+        }
+        tabs.end_lend(request.tab_id, EndReason::Taken);
+        Ok((tabs.add_lend(request), true))
     }
 
     pub(crate) fn lend_of(&self, id: &str) -> Option<TabLend> {
@@ -826,27 +887,51 @@ impl BrowserRegistry {
         lock_or_recover(&self.tabs).end_lend(id, reason);
     }
 
-    pub(crate) fn end_lend_made_at(&self, request: EndLend<'_>) {
+    pub(crate) fn note_arrival(
+        &self,
+        Arrival { tab_id, url }: Arrival<'_>,
+    ) -> Option<LendUpdate<bool>> {
         let mut tabs = lock_or_recover(&self.tabs);
-        let is_same = tabs
-            .lends
-            .get(request.tab_id)
-            .is_some_and(|lend| lend.generation == request.generation);
-        if is_same {
-            tabs.end_lend(request.tab_id, request.reason);
+        let Tabs { by_id, lends, .. } = &mut *tabs;
+        let tab = by_id.get_mut(tab_id)?;
+        let place = place_of(url);
+        tab.place = Some(place.clone());
+        let lend = lends.get_mut(tab_id)?;
+        let before = lend.act.clone();
+        let is_away = place != lend.origin;
+        lend.desk().navigated();
+        lend.act.is_ready = false;
+        if before.is_away && !is_away {
+            tab.facts.title.clear();
         }
+        lend.act.is_away = is_away;
+        if is_away || before.is_away {
+            lend.act.is_at_sign_in = is_sign_in_page(url, false);
+        }
+        Some(LendUpdate {
+            window_label: tab.window_label.clone(),
+            lend: lend.clone(),
+            out: before != lend.act,
+        })
     }
 
-    pub(crate) fn end_lend_off_origin(&self, id: &str, url: &str) {
+    pub(crate) fn note_ready(&self, note: ReadyNote<'_>) -> Option<LendUpdate<bool>> {
         let mut tabs = lock_or_recover(&self.tabs);
-        let Some(lend) = tabs.lends.get(id) else {
-            return;
-        };
-        let origin = super::guard::parse_address(url).and_then(|parsed| origin_of(&parsed));
-        if origin.as_deref() == Some(lend.origin.as_str()) {
-            return;
-        }
-        tabs.end_lend(id, EndReason::Origin);
+        let Tabs { by_id, lends, .. } = &mut *tabs;
+        let tab = by_id
+            .get(note.tab_id)
+            .filter(|tab| tab.navigation == note.navigation)?;
+        let lend = lends
+            .get_mut(note.tab_id)
+            .filter(|lend| lend.generation == note.generation && !lend.act.is_away)?;
+        let before = lend.act.clone();
+        lend.act.set_at_sign_in(note.is_at_sign_in);
+        lend.act.is_ready = !note.is_at_sign_in;
+        Some(LendUpdate {
+            window_label: tab.window_label.clone(),
+            lend: lend.clone(),
+            out: before != lend.act,
+        })
     }
 
     pub(crate) fn note_lend_read(&self, note: ReadNote<'_>) -> Option<(String, LendChange)> {

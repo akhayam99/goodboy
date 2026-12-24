@@ -415,6 +415,9 @@ const BROWSER_LEND: BrowserLend = {
   isActSupported: true,
   lastAct: null,
   isAtSignIn: false,
+  isAway: false,
+  isReady: true,
+  generation: 1,
   askEnd: null,
   ask: {
     id: 'mock-marks-ask-browser',

@@ -58,6 +58,7 @@ pub const AUTO_CHILD_ACT: &str = "auto_child_act";
 pub const CALLER_UNKNOWN: &str = "caller_unknown";
 pub const SCOPE_MISMATCH: &str = "scope_mismatch";
 pub const NOT_LENT: &str = "not_lent";
+pub const AWAY: &str = "away";
 pub const TAB_ASLEEP: &str = "tab_asleep";
 pub const ROLE_REFUSED: &str = "role_refused";
 pub const ACT_REFUSED: &str = "act_refused";
@@ -77,6 +78,7 @@ pub const ERROR_CODES: &[&str] = &[
     CALLER_UNKNOWN,
     SCOPE_MISMATCH,
     NOT_LENT,
+    AWAY,
     TAB_ASLEEP,
     ROLE_REFUSED,
     ACT_REFUSED,
@@ -350,7 +352,7 @@ pub const CATALOG: &[VerbSpec] = &[
         verb: "tabs",
         params: &[],
         access: Access::Read,
-        summary: "the browser tabs the user lent to this session: tab id, title, site and whether it is live or asleep",
+        summary: "the browser tabs the user lent to this session: tab id, title, site and whether it is live, asleep or away from its site",
     },
     VerbSpec {
         provider: "browser",

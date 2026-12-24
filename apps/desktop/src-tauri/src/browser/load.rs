@@ -3,7 +3,7 @@ use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Emitter, EventTarget, Manager, Runtime};
 
 use super::guard;
-use super::registry::BrowserRegistry;
+use super::registry::{Arrival, BrowserRegistry};
 use super::site_data;
 use super::visit_rows;
 
@@ -53,11 +53,9 @@ pub(crate) fn report_load<R: Runtime>(
 ) {
     let registry = app.state::<BrowserRegistry>();
     remember_load(&registry, tab_id, url);
-    registry.end_lend_off_origin(tab_id, url);
-    super::lend::announce_ends(app);
     if phase == LoadPhase::Started {
         registry.mark_navigated(tab_id);
-        super::act::after_navigation(app, tab_id);
+        super::act::after_landing(app, Arrival { tab_id, url });
         super::passkey_host::new_document(app, tab_id);
         registry.clear_passkey(tab_id);
     }

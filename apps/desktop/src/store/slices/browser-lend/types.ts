@@ -47,6 +47,9 @@ export type BrowserLendActFacts = {
   readonly lastAct: BrowserLendLastAct | null;
   readonly ask: BrowserLendAsk | null;
   readonly isAtSignIn: boolean;
+  readonly isAway: boolean;
+  readonly isReady: boolean;
+  readonly generation: number;
   readonly askEnd: BrowserAskEnd | null;
 };
 

@@ -1,3 +1,4 @@
+mod lend_site_tests;
 mod lend_tests;
 mod passkey_tests;
 

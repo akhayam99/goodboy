@@ -52,6 +52,8 @@ pub(crate) struct ActView {
     pub(crate) last_act: Option<LastAct>,
     pub(crate) ask: Option<Ask>,
     pub(crate) is_at_sign_in: bool,
+    pub(crate) is_away: bool,
+    pub(crate) is_ready: bool,
     pub(crate) ask_end: Option<AskEnd>,
 }
 
@@ -61,6 +63,11 @@ impl ActView {
             is_act_supported: crate::platform::web_act::is_supported(),
             ..Self::default()
         }
+    }
+
+    pub(crate) fn set_at_sign_in(&mut self, is_at_sign_in: bool) {
+        self.is_at_sign_in = is_at_sign_in;
+        self.is_ready = self.is_ready && !is_at_sign_in;
     }
 }
 
@@ -97,6 +104,8 @@ mod tests {
                 more_fields: 11,
             }),
             is_at_sign_in: false,
+            is_away: false,
+            is_ready: true,
             ask_end: Some(AskEnd::TurnEnded),
         };
 
@@ -112,6 +121,8 @@ mod tests {
                     "moreFields": 11
                 },
                 "isAtSignIn": false,
+                "isAway": false,
+                "isReady": true,
                 "askEnd": "turnEnded",
             }),
         );
@@ -127,6 +138,8 @@ mod tests {
                 "lastAct": null,
                 "ask": null,
                 "isAtSignIn": false,
+                "isAway": false,
+                "isReady": false,
                 "askEnd": null,
             }),
         );

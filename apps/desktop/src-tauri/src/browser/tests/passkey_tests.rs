@@ -428,6 +428,7 @@ fn lending_the_tab_ends_the_touch_and_a_lent_tab_asks_for_none() {
         LendParams {
             tab_id: &id,
             session_id: SESSION,
+            site: None,
             is_serving: true,
         },
     )

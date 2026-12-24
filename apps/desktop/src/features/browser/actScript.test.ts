@@ -32,6 +32,7 @@ type RunParams = {
   readonly expect?: string;
   readonly text?: string;
   readonly option?: string;
+  readonly site?: string;
 };
 
 type Runner = (
@@ -43,6 +44,7 @@ type Runner = (
   expected: string,
   deadline: string,
   secrets: string,
+  site: string,
 ) => Promise<string>;
 
 type NameParams = {
@@ -75,7 +77,7 @@ type ActParams = NameParams & {
 };
 
 const RUNNER: Runner = runInThisContext(
-  `(async (op, ref, text, option, to, expect, deadline, secrets) => {\n${SCRIPT}\n})`,
+  `(async (op, ref, text, option, to, expect, deadline, secrets, site) => {\n${SCRIPT}\n})`,
 );
 
 const run = async ({
@@ -84,8 +86,9 @@ const run = async ({
   expect: expected = '',
   text = '',
   option = '',
+  site = location.origin,
 }: RunParams): Promise<Answer> =>
-  JSON.parse(await RUNNER(op, ref, text, option, 'down', expected, '0', SECRETS));
+  JSON.parse(await RUNNER(op, ref, text, option, 'down', expected, '0', SECRETS, site));
 
 const refOf = async ({ name }: NameParams): Promise<string> => {
   const { controls = [] } = await run({ op: 'controls' });
@@ -525,5 +528,17 @@ describe('the answer after an act', () => {
 
     expect(await act({ op, name })).toMatchObject({ ok: true });
     expect(timer).not.toHaveBeenCalled();
+  });
+});
+
+describe('a page on another site', () => {
+  it('answers away to everything but the release of an outline', async () => {
+    showHtml({ html: '<button>Open filters</button>' });
+    const site = 'https://northwind.test';
+
+    for (const op of ['controls', 'facts', 'page', 'outline', 'click', 'type', 'scroll', 'hold']) {
+      expect(await run({ op, site }), op).toEqual({ error: 'away' });
+    }
+    expect((await run({ op: 'release', site })).error).toBeUndefined();
   });
 });

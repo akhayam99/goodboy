@@ -258,7 +258,7 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 - An ask that waits also shows in Needs you, on the session, in the Home widget and in the sidebar count, with **Open the tab**. It works for a session you have not opened.
 - The line says what the Scout did last, and the question is the line's main text. Every word from the page is in quotes. A control with no name reads "a button with no name". While an ask waits, the control keeps an outline in the page. On a sign-in page it says "This page wants a sign in. Do it yourself, then ask again.": you sign in, the Scout never does. When the Scout's turn ends, or your yes could not press (the page moved on, changed or was slow), it says so and that nothing was pressed.
 - A lent tab carries a dot in the Lead's colour. The line under the address says who read it and when, with **Take back**.
-- The lend ends when the tab leaves the site, when you take it back, close the tab or close the session. Coming back to the site does not lend it again: the line offers **Lend again**.
+- The lend sleeps while the tab is on another site, and nothing is read there. It wakes when the tab is back. It ends when you take it back, close the tab or close the session.
 
 #### Clear the cache or a site
 

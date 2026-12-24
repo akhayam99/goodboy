@@ -43,9 +43,9 @@ fn checks_the_lend_then_the_right_then_the_tab_then_the_site_before_it_reads_the
     *moved.page.live.borrow_mut() = "https://northwind.test/".into();
     assert_eq!(
         code_of(moved.act(Verb::Click, None)).as_deref(),
-        Some(NOT_LENT)
+        Some("away")
     );
-    assert!(moved.lend().is_none());
+    assert!(moved.lend().is_some());
 
     for rig in [&no_lend, &read_only, &asleep, &moved] {
         assert!(rig.page.calls.borrow().is_empty());

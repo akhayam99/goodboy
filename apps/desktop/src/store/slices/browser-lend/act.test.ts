@@ -128,6 +128,16 @@ describe('letting a lent tab act', () => {
     expect(entry(store)?.canAct).toBe(true);
   });
 
+  it('keeps a lend that is away and wakes it under the same generation', () => {
+    const away = { canAct: true, isAway: true, isReady: false, generation: 4 };
+    store.getState().applyBrowserLendEvent({ event: eventOf(away) });
+    expect(entry(store)).toMatchObject({ state: 'lent', ...away });
+
+    const back = { ...away, isAway: false, isReady: true };
+    store.getState().applyBrowserLendEvent({ event: eventOf(back) });
+    expect(entry(store)).toMatchObject({ state: 'lent', ...back });
+  });
+
   it('counts two presses as one', async () => {
     const calls: Array<number> = [];
     let answer: (lend: TabLend) => void = () => undefined;

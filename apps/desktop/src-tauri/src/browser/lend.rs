@@ -10,8 +10,8 @@ use super::reason::{
     self, LEND_UNAVAILABLE, NOT_WEB_ADDRESS, OTHER_SESSION, PAGE_MOVED, PAGE_TEXT_UNAVAILABLE,
     TAB_GONE, TAB_NOT_LIVE,
 };
-use super::registry::{BrowserRegistry, LendRefusal, LendRequest, TabState};
-use crate::platform::web_url;
+use super::registry::{BrowserRegistry, LendRefusal, LendRequest, SiteLend, TabState};
+use crate::platform::{web_act, web_url};
 use crate::util::{now_ms, MessageError};
 
 pub(crate) const TAB_LEND_EVENT: &str = "browser://tab-lend";
@@ -38,7 +38,6 @@ pub(crate) struct TabLend {
     pub(crate) session_id: String,
     pub(crate) origin: String,
     pub(crate) lent_at: i64,
-    #[serde(skip)]
     pub(crate) generation: u64,
     pub(crate) last_read: Option<LendRead>,
     #[serde(flatten)]
@@ -64,7 +63,6 @@ impl TabLend {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum EndReason {
-    Origin,
     Taken,
     Closed,
     Session,
@@ -84,6 +82,7 @@ pub(crate) struct LendChange {
     tab_id: String,
     session_id: String,
     origin: String,
+    generation: u64,
     state: LendState,
     end_reason: Option<EndReason>,
     last_read: Option<LendRead>,
@@ -97,6 +96,7 @@ impl LendChange {
             tab_id: lend.tab_id.clone(),
             session_id: lend.session_id.clone(),
             origin: lend.origin.clone(),
+            generation: lend.generation,
             state: LendState::Lent,
             end_reason: None,
             last_read: lend.last_read.clone(),
@@ -168,6 +168,7 @@ pub(crate) fn announce_read<R: Runtime>(app: &AppHandle<R>, noted: Option<(Strin
 pub(super) struct LendParams<'a> {
     pub(super) tab_id: &'a str,
     pub(super) session_id: &'a str,
+    pub(super) site: Option<&'a str>,
     pub(super) is_serving: bool,
 }
 
@@ -176,6 +177,7 @@ pub(super) fn lend_tab<R: Runtime>(
     LendParams {
         tab_id,
         session_id,
+        site,
         is_serving,
     }: LendParams<'_>,
 ) -> Result<TabLend, MessageError> {
@@ -190,6 +192,17 @@ pub(super) fn lend_tab<R: Runtime>(
         .ok_or_else(|| reason::failed(TAB_GONE))?;
     if facts.session_id != session_id {
         return Err(reason::refused(OTHER_SESSION));
+    }
+    if let Some(site) = site {
+        let site = site_of(site, &AppOrigins::of_app(app))?;
+        let begun = registry.begin_site_lend(SiteLend {
+            tab_id,
+            session_id,
+            site: &site,
+            can_act: web_act::is_supported(),
+            now_ms: now_ms(),
+        });
+        return told(caller, begun);
     }
     if let Some(existing) = registry.lend_of(tab_id) {
         return Ok(existing);
@@ -212,16 +225,29 @@ pub(super) fn lend_tab<R: Runtime>(
         navigation,
         now_ms: now_ms(),
     });
+    told(caller, begun)
+}
+
+fn site_of(site: &str, origins: &AppOrigins) -> Result<String, MessageError> {
+    super::guard::parse_address(site)
+        .filter(|url| super::guard::may_lend(url, origins))
+        .and_then(|url| origin_of(&url))
+        .ok_or_else(|| reason::refused(NOT_WEB_ADDRESS))
+}
+
+fn told<R: Runtime>(
+    caller: &Webview<R>,
+    begun: Result<(TabLend, bool), LendRefusal>,
+) -> Result<TabLend, MessageError> {
+    let app = caller.app_handle();
     match begun {
         Ok((lend, is_new)) => {
-            super::passkey_host::end_tab(app, tab_id);
+            super::passkey_host::end_tab(app, &lend.tab_id);
             if is_new {
-                tell(Tell {
-                    app,
-                    window_label: caller.window().label(),
-                    change: &LendChange::lent(&lend),
-                });
+                announce_ends(app);
+                announce_lend(app, caller.window().label(), &lend);
             }
+            super::act::follow(app, &lend);
             Ok(lend)
         }
         Err(LendRefusal::Gone) => Err(reason::failed(TAB_GONE)),
@@ -285,6 +311,9 @@ mod tests {
             "lastAct": null,
             "ask": null,
             "isAtSignIn": false,
+            "isAway": false,
+            "isReady": false,
+            "generation": 1,
             "askEnd": null,
         })
     }
@@ -344,7 +373,6 @@ mod tests {
             })),
         );
         for (reason, word) in [
-            (EndReason::Origin, "origin"),
             (EndReason::Taken, "taken"),
             (EndReason::Closed, "closed"),
             (EndReason::Session, "session"),

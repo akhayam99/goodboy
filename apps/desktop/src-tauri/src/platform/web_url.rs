@@ -49,6 +49,38 @@ pub(crate) fn live_url_of<R: Runtime>(webview: &Webview<R>) -> Option<Url> {
     Url::parse(&text).ok()
 }
 
+#[cfg(target_os = "macos")]
+fn is_view_loading(view: *mut objc2::runtime::AnyObject) -> bool {
+    use objc2::msg_send;
+    use objc2::runtime::Bool;
+    if view.is_null() {
+        return true;
+    }
+    let is_loading: Bool = unsafe { msg_send![view, isLoading] };
+    is_loading.as_bool()
+}
+
+#[cfg(target_os = "macos")]
+pub(crate) fn is_loading<R: Runtime>(webview: &Webview<R>) -> bool {
+    if std::any::TypeId::of::<R>() != std::any::TypeId::of::<tauri::Wry>() {
+        return false;
+    }
+    let (sender, receiver) = std::sync::mpsc::sync_channel::<bool>(1);
+    let asked = webview.with_webview(move |platform| {
+        let view = platform.inner().cast::<objc2::runtime::AnyObject>();
+        let _ = sender.try_send(is_view_loading(view));
+    });
+    if asked.is_err() {
+        return true;
+    }
+    receiver.recv_timeout(READ_WAIT).unwrap_or(true)
+}
+
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn is_loading<R: Runtime>(_webview: &Webview<R>) -> bool {
+    false
+}
+
 #[cfg(not(target_os = "macos"))]
 pub(crate) fn live_url_of<R: Runtime>(webview: &Webview<R>) -> Option<Url> {
     let _ = READ_WAIT;

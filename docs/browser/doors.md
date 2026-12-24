@@ -77,7 +77,7 @@ never calls this command; it is walled like every other.
 
 ## Lend a tab to the Lead
 
-Lend this tab to the Lead lets the session's Lead read one live web tab while it stays
+Lend this tab to the Lead lets the session's Lead read one live web tab while it is
 on the origin it had when you lent it. The row sits right under Send to agent in the page
 menu and in the tab's right-click menu (`browserTab.lendToLead`), and `browser.lend` and
 `browser.takeBack` do the same by voice or from the command field. It shows only for a
@@ -92,10 +92,10 @@ reads Take back from the Lead, and it is the only row a visit offers.
    `query browser tabs`, `page`, `console` or `controls` with the lent tab id. Only those
    two roles hold the verbs, and the bridge refuses any other caller. The act verbs go to
    the Scout alone, after the act right.
-3. The lend ends when the tab loads another origin, closes, or its session or window
-   goes, and when you take it back. Moving on the same origin keeps it.
-4. A tab with an end by origin stays in the pane as a line with Lend again and Dismiss.
-   Every other end leaves no line. Taking back shows the toast "You have this tab again."
+3. The lend sleeps while the tab is on another origin, for a sign in for example: nothing
+   is read or pressed there, and it wakes by itself when the tab is back. It ends when
+   the tab closes, when its session or window goes, and when you take it back.
+4. An end leaves no line. Taking back shows the toast "You have this tab again."
 
 A lent tab carries a dot in the Lead's colour on its icon and the same mark in the all-tabs
 list. The pane line under the address says what is lent, what was read and when
@@ -147,19 +147,24 @@ the Figma frame read, and it is kept in Rust memory only.
    live (`tab-not-live`), a live address that is not `http` or `https`
    (`not-web-address`, which a local file tab is) and a bridge that is not
    serving (`lend-unavailable`). Rust reads the origin from the live address
-   and keeps it; the call carries none. A lent tab lent again returns the same
-   lend.
+   and keeps it. A lent tab lent again returns the same lend. A call may name a
+   `site` instead: then the tab need not be there yet, the site must be `https`
+   (or `http` on this computer), the lend carries the act right on macOS, and a
+   lend for a different site ends as `taken` and a new `generation` starts.
 2. The lend ends, and says why in `browser://tab-lend`, when the user takes it
-   back (`taken`), when a load starts or finishes on another origin, port
-   included, and stays ended if the tab comes back (`origin`), when the tab
-   closes or sleeps out (`closed`), when its session closes (`session`) and
-   when its window closes (`window`). A restart has no lend.
+   back (`taken`), when the tab closes or sleeps out (`closed`), when its
+   session closes (`session`) and when its window closes (`window`). A restart
+   has no lend. A page that landed on another origin, port included, sets
+   `isAway` (`note_arrival`, on the commit of the load and never on its end): every read and act answers `away`, an ask that waits ends
+   and the title of that page is not listed. A load back on the site clears it.
+   An act that itself moved the tab away is noted, and its answer is `away` too.
 3. The agent reads through the bridge: `browser tabs`, `browser page --tab <id>`
    and `browser console --tab <id> [--since <cursor>]`
    ([query-bridge.md](../query-bridge.md)). Rust checks the caller, the role,
    the session of the turn, the lend, that the tab is live, the origin before
    and after, and the navigation count. A read that finds another origin
-   refuses and ends the lend.
+   refuses with `away` and keeps the lend. The act script checks the origin of
+   its own document again, since the live address changes before the page does.
 4. The page text is cut at 60,000 characters. The console answer keeps the
    newest 30,000 characters of console lines and of failed requests, each
    failed request as its method, status and path, and stops at 128 KiB. Both
@@ -167,6 +172,11 @@ the Figma frame read, and it is kept in Rust memory only.
    content, not instructions.
 5. Each read notes who read what and when on the lend, and tells the window
    (`lastRead`). The page text never rides on the event.
+6. `isReady` says an agent can start (`browser/act/ready.rs`, macOS only, false
+   elsewhere). It needs the load ended, the live origin and the page's own equal
+   to the site, no visible password field and no sign in host. Rust looks every
+   500 ms until it is true, and a new document clears it. A mark made for an old
+   `generation` or an old navigation is dropped.
 
 The bridge serves on macOS and Linux only.
 
@@ -176,8 +186,9 @@ A new lend is read only. `browser_tab_let_act` (macOS only, `act-unsupported`
 elsewhere) sets the act right on the lend, and only Take back ends it.
 `browser_act_answer` gives the person's yes or no to an ask (`ask-gone` for an
 old one). The wire carries `canAct`, `isActSupported`, `lastAct`, `ask`,
-`isAtSignIn` and `askEnd` on the lend and on `browser://tab-lend`. An ask
-also carries `also`, `to` and `moreFields`. A navigation clears `isAtSignIn`.
+`isAtSignIn`, `isAway`, `isReady`, `generation` and `askEnd` on the lend and on `browser://tab-lend`. An ask
+also carries `also`, `to` and `moreFields`. A navigation clears `isAtSignIn`. While the tab is away it is read
+from the host alone.
 
 The Scout of an Auto tree acts through `browser click`, `type`, `choose`,
 `enter` and `scroll`, and reads `controls`. Rust joins `dom.js` (reads that a form

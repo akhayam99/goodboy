@@ -4,7 +4,7 @@ use tauri::Url;
 use super::console::{ConsoleRead, Cursor};
 use super::console_text::console_text_of;
 use super::guard::{self, AppOrigins};
-use super::lend::{EndReason, TabLend};
+use super::lend::TabLend;
 use super::page_read::{
     check_navigation, check_page_read, read_page_checked, Bound, LiveCheck, PageSource, PageTarget,
     ReadParams,
@@ -12,8 +12,8 @@ use super::page_read::{
 use super::reason::{
     NOT_WEB_ADDRESS, OTHER_SESSION, PAGE_MOVED, PAGE_TEXT_UNAVAILABLE, SITE_MOVED, TAB_GONE,
 };
-use super::registry::{BrowserRegistry, EndLend, TabState};
-use crate::query_bridge::protocol::{BridgeError, NOT_LENT, TAB_ASLEEP};
+use super::registry::{BrowserRegistry, TabState};
+use crate::query_bridge::protocol::{BridgeError, AWAY, NOT_LENT, TAB_ASLEEP};
 use crate::util::redact::redact_text;
 use crate::util::MessageError;
 
@@ -50,6 +50,7 @@ pub(crate) struct ConsoleParams<'a, L, C> {
 pub(crate) enum LentState {
     Live,
     Asleep,
+    Away,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -67,16 +68,9 @@ pub(crate) struct Lent<T> {
     pub(crate) body: T,
 }
 
-struct Refusal<'a> {
-    target: &'a Target<'a>,
-    generation: u64,
-    error: MessageError,
-}
-
 struct CheckLive<'a> {
     target: &'a Target<'a>,
     bound: &'a Bound,
-    generation: u64,
     live: Option<Url>,
 }
 
@@ -110,10 +104,10 @@ fn asleep() -> BridgeError {
     )
 }
 
-fn site_left() -> BridgeError {
+pub(crate) fn away() -> BridgeError {
     BridgeError::coded(
-        NOT_LENT,
-        "this tab left the site it was lent for, so the lend ended. Ask the Lead to lend it again.",
+        AWAY,
+        "this tab is away from the site it was lent for, so nothing is read or pressed. It works again by itself when the tab is back. If it stays away, say so in your report.",
     )
 }
 
@@ -124,13 +118,17 @@ pub(crate) fn lent_tabs(registry: &BrowserRegistry, session_id: &str) -> Vec<Len
         .filter_map(|lend| {
             let facts = registry.facts(&lend.tab_id)?;
             let state = match facts.state {
+                TabState::Live if lend.act.is_away => LentState::Away,
                 TabState::Live => LentState::Live,
                 TabState::Asleep => LentState::Asleep,
                 TabState::Closed => return None,
             };
             Some(LentTab {
                 tab: lend.tab_id,
-                title: title_of(&facts.title),
+                title: match lend.act.is_away {
+                    true => String::new(),
+                    false => title_of(&facts.title),
+                },
                 origin: lend.origin,
                 state,
             })
@@ -149,6 +147,14 @@ fn title_of(raw: &str) -> String {
 }
 
 pub(crate) fn gate(target: &Target<'_>) -> Result<TabLend, BridgeError> {
+    let lend = held(target)?;
+    match lend.act.is_away {
+        true => Err(away()),
+        false => Ok(lend),
+    }
+}
+
+pub(crate) fn held(target: &Target<'_>) -> Result<TabLend, BridgeError> {
     let lend = target
         .registry
         .lend_of(target.tab_id)
@@ -161,22 +167,9 @@ pub(crate) fn gate(target: &Target<'_>) -> Result<TabLend, BridgeError> {
     }
 }
 
-fn refusal_of(
-    Refusal {
-        target,
-        generation,
-        error,
-    }: Refusal<'_>,
-) -> BridgeError {
+fn refusal_of(error: MessageError) -> BridgeError {
     match error.to_string().as_str() {
-        SITE_MOVED | NOT_WEB_ADDRESS => {
-            target.registry.end_lend_made_at(EndLend {
-                tab_id: target.tab_id,
-                generation,
-                reason: EndReason::Origin,
-            });
-            site_left()
-        }
+        SITE_MOVED | NOT_WEB_ADDRESS => away(),
         TAB_GONE | OTHER_SESSION => not_lent(),
         PAGE_MOVED => BridgeError::from(
             "the tab navigated while it was read, so nothing was returned. Read it again.",
@@ -207,13 +200,7 @@ where
         },
         source,
     })
-    .map_err(|error| {
-        refusal_of(Refusal {
-            target: &target,
-            generation: lend.generation,
-            error,
-        })
-    })?;
+    .map_err(refusal_of)?;
     let title = title_of(&page.title);
     let url = guard::parse_address(&page.url)
         .map(|address| address_of(&address))
@@ -235,18 +222,11 @@ fn check_live(
     CheckLive {
         target,
         bound,
-        generation,
         live,
     }: CheckLive<'_>,
 ) -> Result<Url, BridgeError> {
-    let refuse = |error: MessageError| {
-        refusal_of(Refusal {
-            target,
-            generation,
-            error,
-        })
-    };
-    let live = live.ok_or_else(|| refuse(MessageError::Failed(PAGE_TEXT_UNAVAILABLE.into())))?;
+    let live =
+        live.ok_or_else(|| refusal_of(MessageError::Failed(PAGE_TEXT_UNAVAILABLE.into())))?;
     let owner = target
         .registry
         .facts(target.tab_id)
@@ -259,7 +239,7 @@ fn check_live(
         origins: target.origins,
         bound,
     })
-    .map_err(refuse)?;
+    .map_err(refusal_of)?;
     Ok(live)
 }
 
@@ -286,19 +266,10 @@ where
         })?,
     };
     let bound = Bound::Origin(lend.origin.clone());
-    let generation = lend.generation;
-    let refuse = |error: MessageError| {
-        refusal_of(Refusal {
-            target: &target,
-            generation,
-            error,
-        })
-    };
     let live_of = || {
         check_live(CheckLive {
             target: &target,
             bound: &bound,
-            generation,
             live: (source.live_url)(),
         })
     };
@@ -307,8 +278,9 @@ where
         .navigation_of(target.tab_id)
         .ok_or_else(not_lent)?;
     live_of()?;
-    let read = (source.console)(cursor).map_err(refuse)?;
-    check_navigation(navigation, target.registry.navigation_of(target.tab_id)).map_err(refuse)?;
+    let read = (source.console)(cursor).map_err(refusal_of)?;
+    check_navigation(navigation, target.registry.navigation_of(target.tab_id))
+        .map_err(refusal_of)?;
     let after = live_of()?;
     let text = console_text_of(&address_of(&after), &read.entries);
     Ok(Lent {
@@ -328,9 +300,9 @@ mod tests {
     use super::*;
     use crate::browser::console::{ConsoleEntry, EntryKind, EntryLevel};
     use crate::browser::guard;
-    use crate::browser::lend::LendWhat;
+    use crate::browser::lend::{EndReason, LendWhat};
     use crate::browser::profile::ProfileId;
-    use crate::browser::registry::{LendRequest, NewTab, ReadNote};
+    use crate::browser::registry::{Arrival, LendRequest, NewTab, ReadNote, ReadyNote};
     use crate::platform::web_text::PageText;
     use crate::query_bridge::protocol::{NOT_LENT, TAB_ASLEEP};
 
@@ -524,26 +496,28 @@ mod tests {
     }
 
     #[test]
-    fn a_stale_refusal_does_not_end_a_newer_lend_made_in_the_same_millisecond() {
+    fn a_stale_mark_never_touches_a_newer_lend_made_in_the_same_millisecond() {
         let registry = BrowserRegistry::default();
         lent(&registry, "t1", "harborline");
         let old = generation_of(&registry);
         registry.end_lend("t1", EndReason::Taken);
         lend_again_at(&registry, 5);
 
-        registry.end_lend_made_at(EndLend {
-            tab_id: "t1",
-            generation: old,
-            reason: EndReason::Origin,
-        });
+        let mark = |generation| {
+            registry
+                .note_ready(ReadyNote {
+                    tab_id: "t1",
+                    generation,
+                    navigation: 0,
+                    is_at_sign_in: false,
+                })
+                .is_some()
+        };
 
-        assert!(registry.lend_of("t1").is_some());
-        registry.end_lend_made_at(EndLend {
-            tab_id: "t1",
-            generation: generation_of(&registry),
-            reason: EndReason::Origin,
-        });
-        assert_eq!(registry.lend_of("t1"), None);
+        assert!(!mark(old));
+        assert!(!registry.lend_of("t1").expect("lent").act.is_ready);
+        assert!(mark(generation_of(&registry)));
+        assert!(registry.lend_of("t1").expect("lent").act.is_ready);
     }
 
     #[test]
@@ -602,7 +576,7 @@ mod tests {
     }
 
     #[test]
-    fn refuses_and_ends_the_lend_when_the_live_page_is_on_another_origin() {
+    fn answers_away_and_keeps_the_lend_when_the_live_page_is_on_another_origin() {
         for live in [
             "https://northwind.test/",
             "http://acme.test/",
@@ -620,14 +594,14 @@ mod tests {
                 page("https://acme.test/", "Total"),
             );
 
-            assert_eq!(code_of(error).as_deref(), Some(NOT_LENT), "{live}");
-            assert_eq!(registry.lend_of("t1"), None, "{live}");
-            assert_eq!(registry.take_lend_ends().len(), 1, "{live}");
+            assert_eq!(code_of(error).as_deref(), Some("away"), "{live}");
+            assert!(registry.lend_of("t1").is_some(), "{live}");
+            assert!(registry.take_lend_ends().is_empty(), "{live}");
         }
     }
 
     #[test]
-    fn refuses_and_ends_the_lend_when_the_page_answers_from_another_origin() {
+    fn answers_away_and_returns_nothing_when_the_page_answers_from_another_origin() {
         let registry = BrowserRegistry::default();
         lent(&registry, "t1", "harborline");
 
@@ -638,8 +612,8 @@ mod tests {
             page("https://acme.test:8443/", "Total"),
         );
 
-        assert_eq!(code_of(error).as_deref(), Some(NOT_LENT));
-        assert_eq!(registry.lend_of("t1"), None);
+        assert_eq!(code_of(error).as_deref(), Some("away"));
+        assert!(registry.lend_of("t1").is_some());
     }
 
     #[test]
@@ -674,21 +648,29 @@ mod tests {
     }
 
     #[test]
-    fn keeps_a_lend_ended_by_a_visit_to_another_site_and_back() {
+    fn reads_nothing_while_away_even_when_the_live_address_looks_right_and_reads_again_after() {
         let registry = BrowserRegistry::default();
         lent(&registry, "t1", "harborline");
+        let arrive = |url| registry.note_arrival(Arrival { tab_id: "t1", url });
+        let read = || {
+            read_of(
+                &registry,
+                "harborline",
+                "https://acme.test/",
+                page("https://acme.test/", "Total"),
+            )
+        };
 
-        registry.end_lend_off_origin("t1", "https://northwind.test/");
-        registry.end_lend_off_origin("t1", "https://acme.test/");
+        arrive("https://northwind.test/");
+        registry.set_title("t1", "Northwind inbox");
+        assert_eq!(code_of(read()).as_deref(), Some("away"));
+        let listed = lent_tabs(&registry, "harborline");
+        assert_eq!(listed[0].state, LentState::Away);
+        assert_eq!(listed[0].title, "");
 
-        assert_eq!(registry.lend_of("t1"), None);
-        let error = read_of(
-            &registry,
-            "harborline",
-            "https://acme.test/",
-            page("https://acme.test/", "Total"),
-        );
-        assert_eq!(code_of(error).as_deref(), Some(NOT_LENT));
+        arrive("https://acme.test/");
+        assert_eq!(lent_tabs(&registry, "harborline")[0].title, "");
+        assert!(read().is_ok());
     }
 
     #[test]
@@ -849,8 +831,8 @@ mod tests {
         let registry = BrowserRegistry::default();
         lent(&registry, "t1", "harborline");
         let moved = console_of(&registry, "https://northwind.test/", None, heard(vec![]));
-        assert_eq!(moved.expect_err("refused").code.as_deref(), Some(NOT_LENT));
-        assert_eq!(registry.lend_of("t1"), None);
+        assert_eq!(moved.expect_err("refused").code.as_deref(), Some("away"));
+        assert!(registry.lend_of("t1").is_some());
     }
 
     #[test]
@@ -881,8 +863,8 @@ mod tests {
         })
         .expect_err("refused");
 
-        assert_eq!(error.code.as_deref(), Some(NOT_LENT));
-        assert_eq!(registry.lend_of("t1"), None);
+        assert_eq!(error.code.as_deref(), Some("away"));
+        assert!(registry.lend_of("t1").is_some());
     }
 
     #[test]

@@ -44,6 +44,9 @@ export const applyEvent = ({ set }: SliceDeps) => {
         lastAct: event.lastAct ?? before?.lastAct ?? null,
         ask: null,
         isAtSignIn: false,
+        isAway: false,
+        isReady: false,
+        generation: event.generation,
         askEnd: null,
       };
       return { browserLends: withLend({ lends: state.browserLends, lend: ended }) };

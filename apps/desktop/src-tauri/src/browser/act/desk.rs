@@ -28,6 +28,7 @@ pub(crate) enum Resolution {
     Done(Done),
     Refused,
     Ended,
+    Away,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -49,6 +50,7 @@ pub(crate) enum DeskRefusal {
     Busy,
     Gone,
     TurnEnded,
+    Away,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -92,6 +94,9 @@ impl DeskRef<'_> {
         }
         if opened.planned.is_turn_over() {
             return Err(DeskRefusal::TurnEnded);
+        }
+        if self.view.is_away {
+            return Err(DeskRefusal::Away);
         }
         if self.is_busy() {
             return Err(DeskRefusal::Busy);

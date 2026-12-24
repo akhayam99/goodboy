@@ -9,13 +9,14 @@ use super::controls::{self, Listing};
 use super::desk::DeskRefusal;
 use super::held::{Held, Paint};
 use super::queue::Queue;
+use super::ready::follow;
 use super::reply;
 use super::wait::{self, Poll};
 use super::words::secret_words_json;
 use crate::browser::guard::{self, AppOrigins};
 use crate::browser::lend::{announce_ends, announce_lend, TabLend};
 use crate::browser::reason::{self, ASK_GONE, PAGE_TEXT_UNAVAILABLE};
-use crate::browser::registry::BrowserRegistry;
+use crate::browser::registry::{Arrival, BrowserRegistry};
 use crate::platform::{web_act, web_url};
 use crate::query_bridge::protocol::BridgeError;
 use crate::query_bridge::TurnId;
@@ -57,6 +58,7 @@ impl<R: Runtime> Page for LivePage<R> {
                     ("option", script.option),
                     ("to", script.to),
                     ("expect", script.expect),
+                    ("site", script.site),
                     ("deadline", &deadline),
                     ("secrets", &secrets),
                 ],
@@ -68,6 +70,10 @@ impl<R: Runtime> Page for LivePage<R> {
     fn live_url(&self) -> Option<Url> {
         self.webview.as_ref().and_then(web_url::live_url_of)
     }
+
+    fn is_loading(&self) -> bool {
+        self.webview.as_ref().is_none_or(web_url::is_loading)
+    }
 }
 
 static HELD: LazyLock<Mutex<Held>> = LazyLock::new(|| Mutex::new(Held::default()));
@@ -76,6 +82,7 @@ struct Painting {
     tab_id: String,
     op: &'static str,
     reference: String,
+    site: String,
 }
 
 static PAINTS: LazyLock<Queue> = LazyLock::new(Queue::start);
@@ -86,6 +93,7 @@ fn paint<R: Runtime>(
         tab_id,
         op,
         reference,
+        site,
     }: Painting,
 ) {
     let app = app.clone();
@@ -104,6 +112,7 @@ fn paint<R: Runtime>(
             option: "",
             to: "",
             expect: "",
+            site: &site,
         });
     }));
 }
@@ -118,11 +127,13 @@ fn paint_after<R: Runtime>(app: &AppHandle<R>, lend: &TabLend) {
             tab_id: lend.tab_id.clone(),
             op: "hold",
             reference,
+            site: lend.origin.clone(),
         },
         Some(Paint::Release) => Painting {
             tab_id: lend.tab_id.clone(),
             op: "release",
             reference: String::new(),
+            site: lend.origin.clone(),
         },
     };
     paint(app, painting);
@@ -146,6 +157,7 @@ pub(crate) fn release_lost<R: Runtime>(app: &AppHandle<R>) {
                     tab_id,
                     op: "release",
                     reference: String::new(),
+                    site: String::new(),
                 },
             );
         }
@@ -160,14 +172,15 @@ impl<R: Runtime> Outbox for LiveOutbox<'_, R> {
     fn lend_changed(&self, window_label: &str, lend: &TabLend) {
         announce_lend(self.app, window_label, lend);
         paint_after(self.app, lend);
-    }
-
-    fn lends_ended(&self) {
-        announce_ends(self.app);
+        follow(self.app, lend);
     }
 }
 
-fn with_env<R: Runtime, T>(app: &AppHandle<R>, tab_id: &str, run: impl FnOnce(&Env<'_>) -> T) -> T {
+pub(super) fn with_env<R: Runtime, T>(
+    app: &AppHandle<R>,
+    tab_id: &str,
+    run: impl FnOnce(&Env<'_>) -> T,
+) -> T {
     let registry = app.state::<BrowserRegistry>();
     let origins = AppOrigins::of_app(app);
     let page = LivePage {
@@ -315,7 +328,9 @@ pub(crate) fn answer<R: Runtime>(
         )
     })
     .map_err(|refusal| match refusal {
-        DeskRefusal::Gone | DeskRefusal::Busy | DeskRefusal::TurnEnded => reason::refused(ASK_GONE),
+        DeskRefusal::Gone | DeskRefusal::Busy | DeskRefusal::TurnEnded | DeskRefusal::Away => {
+            reason::refused(ASK_GONE)
+        }
     })
 }
 
@@ -329,12 +344,12 @@ pub(crate) fn turn_ended<R: Runtime>(app: &AppHandle<R>, pid: u32) {
     }
 }
 
-pub(crate) fn after_navigation<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
+pub(crate) fn after_landing<R: Runtime>(app: &AppHandle<R>, arrival: Arrival<'_>) {
     let Some(registry) = app.try_state::<BrowserRegistry>() else {
         return;
     };
-    let ended = registry.update_lend(tab_id, |lend| lend.desk().navigated());
-    if let Some(update) = ended.filter(|update| update.out) {
+    let moved = registry.note_arrival(arrival);
+    if let Some(update) = moved.filter(|update| update.out) {
         LiveOutbox { app }.lend_changed(&update.window_label, &update.lend);
     }
 }

@@ -1,6 +1,6 @@
 use serde::Serialize;
 
-use super::acts::{change, live_origin_of, refuse, Env, Script};
+use super::acts::{change, live_origin_of, Env, Script};
 use super::facts::{parse, Control, ControlList, Verb};
 use super::gate::{error_of, Refusal};
 use super::never::{is_secret_field, never, origin_of_text, NeverParams};
@@ -136,7 +136,7 @@ pub(crate) fn controls(
         tab_id,
     };
     let lend = lend_gate(&target)?;
-    let refused = |refusal| refuse(env, tab_id, lend.generation, refusal);
+    let refused = |refusal: Refusal| error_of(&refusal);
     let live_here = || {
         env.page
             .live_url()
@@ -151,6 +151,7 @@ pub(crate) fn controls(
         option: "",
         to: "",
         expect: "",
+        site: &lend.origin,
     };
     let raw = env
         .page
@@ -168,7 +169,7 @@ pub(crate) fn controls(
         if held.generation != lend.generation || held.session_id != session_id {
             return false;
         }
-        held.act.is_at_sign_in = is_at_sign_in;
+        held.act.set_at_sign_in(is_at_sign_in);
         held.last_read = Some(LendRead {
             at: env.now_ms,
             what: LendWhat::Page,

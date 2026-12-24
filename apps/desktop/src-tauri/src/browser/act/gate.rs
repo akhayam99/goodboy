@@ -5,7 +5,7 @@ use super::sign_in::is_sign_in_page;
 use super::text::{checked_text, TextRefusal};
 use crate::browser::lend::TabLend;
 use crate::browser::registry::TabState;
-use crate::query_bridge::protocol::{BridgeError, ACT_REFUSED, ASK_PENDING, NOT_LENT, TAB_ASLEEP};
+use crate::query_bridge::protocol::{BridgeError, ACT_REFUSED, ASK_PENDING, AWAY, TAB_ASLEEP};
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Refusal {
@@ -13,6 +13,7 @@ pub(crate) enum Refusal {
     ActOff,
     Asleep,
     SiteLeft,
+    WentAway,
     Unreadable,
     Busy,
     SignIn,
@@ -55,6 +56,9 @@ pub(crate) fn early(
         Some(TabState::Live) => {}
         Some(TabState::Asleep) => return Err(Refusal::Asleep),
         Some(TabState::Closed) | None => return Err(Refusal::NotLent),
+    }
+    if lend.act.is_away {
+        return Err(Refusal::SiteLeft);
     }
     match live_origin {
         None => return Err(Refusal::Unreadable),
@@ -148,9 +152,10 @@ pub(crate) fn judge(
 pub(crate) fn error_of(refusal: &Refusal) -> BridgeError {
     match refusal {
         Refusal::NotLent => crate::browser::lend_read::not_lent(),
-        Refusal::SiteLeft => BridgeError::coded(
-            NOT_LENT,
-            "this tab left the site it was lent for, so the lend ended. Ask the Lead to lend it again.",
+        Refusal::SiteLeft => crate::browser::lend_read::away(),
+        Refusal::WentAway => BridgeError::coded(
+            AWAY,
+            "the act went through and the tab left the site it was lent for, so nothing is read until it is back. Do not repeat the act.",
         ),
         Refusal::Asleep => BridgeError::coded(
             TAB_ASLEEP,
@@ -206,7 +211,11 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
             "the page took the focus away, so nothing was typed. Run controls again."
         }
         Refusal::PageDidNotAnswer => "The page was slow, look again before you repeat it.",
-        Refusal::NotLent | Refusal::SiteLeft | Refusal::Asleep | Refusal::Busy => "refused.",
+        Refusal::NotLent
+        | Refusal::SiteLeft
+        | Refusal::WentAway
+        | Refusal::Asleep
+        | Refusal::Busy => "refused.",
     }
 }
 
@@ -214,6 +223,7 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
 mod tests {
     use super::*;
     use crate::browser::act::wire::ActView;
+    use crate::query_bridge::protocol::NOT_LENT;
 
     const ORIGIN: &str = "https://acme.test";
 
@@ -286,6 +296,16 @@ mod tests {
         assert_eq!(
             early_of(Some(&on), Some(TabState::Live), None),
             Err(Refusal::Unreadable)
+        );
+    }
+
+    #[test]
+    fn an_away_lend_refuses_even_when_the_live_address_is_the_site() {
+        let mut away = lend(true);
+        away.act.is_away = true;
+        assert_eq!(
+            early_of(Some(&away), Some(TabState::Live), Some(ORIGIN)),
+            Err(Refusal::SiteLeft)
         );
     }
 
@@ -507,7 +527,8 @@ mod tests {
     #[test]
     fn answers_a_refusal_with_a_code_an_agent_can_act_on() {
         assert_eq!(error_of(&Refusal::NotLent).code.as_deref(), Some(NOT_LENT));
-        assert_eq!(error_of(&Refusal::SiteLeft).code.as_deref(), Some(NOT_LENT));
+        assert_eq!(error_of(&Refusal::SiteLeft).code.as_deref(), Some(AWAY));
+        assert_eq!(error_of(&Refusal::WentAway).code.as_deref(), Some(AWAY));
         assert_eq!(error_of(&Refusal::Asleep).code.as_deref(), Some(TAB_ASLEEP));
         for refusal in [
             Refusal::ActOff,
