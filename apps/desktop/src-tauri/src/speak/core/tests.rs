@@ -5,7 +5,8 @@ use std::time::Duration;
 
 use super::{
     Core, Msg, Ports, Remote, ReplyEvents, ReplyState, Said, VoiceFault, VoicePaths, Voices,
-    ANSWER_TIMEOUT, HELPER_STOPPED, IDLE_EXIT, NO_HELPER, SPEAK_FAILED, VOICE_DAMAGED, WATCH,
+    ANSWER_TIMEOUT, HELPER_STOPPED, IDLE_EXIT, NO_HELPER, OUTPUT_IDLE, SPEAK_FAILED, VOICE_DAMAGED,
+    WATCH,
 };
 use crate::speak::link::{Ears, Heard, Launcher, Line};
 use crate::speak::output::{DeviceFault, Lost, Opened, Output, NO_DEVICE};
@@ -704,20 +705,27 @@ fn a_line_cut_short_still_plays_what_was_made_and_finishes() {
 }
 
 #[test]
-fn the_helper_and_the_output_are_dropped_after_five_idle_minutes() {
+fn the_output_closes_ten_seconds_after_the_line_and_the_helper_after_five_minutes() {
     let mut rig = rig();
     let line = rig.started("main", "r1");
     rig.done(1, line, DoneReason::Finished);
-    assert_eq!(rig.core.wait(rig.now), Some(IDLE_EXIT));
-    rig.now += IDLE_EXIT - Duration::from_secs(1);
+    assert_eq!(rig.core.wait(rig.now), Some(OUTPUT_IDLE));
+    rig.now += OUTPUT_IDLE - Duration::from_secs(1);
     rig.tick();
     assert_eq!(rig.world.lock().expect("world").open_streams, 1);
-    assert_eq!(rig.core.wait(rig.now), Some(Duration::from_secs(1)));
     rig.now += Duration::from_secs(1);
     rig.tick();
     assert_eq!(rig.world.lock().expect("world").open_streams, 0);
-    assert_eq!(rig.core.wait(rig.now), None);
+    assert_eq!(rig.core.wait(rig.now), Some(IDLE_EXIT - OUTPUT_IDLE));
     rig.speak("main", "r2");
+    assert_eq!(rig.world.lock().expect("world").launches, 1);
+    assert_eq!(rig.world.lock().expect("world").open_streams, 1);
+    rig.remote.stop("main");
+    rig.pump();
+    rig.now += IDLE_EXIT;
+    rig.tick();
+    assert_eq!(rig.core.wait(rig.now), None);
+    rig.speak("main", "r3");
     assert_eq!(rig.world.lock().expect("world").launches, 2);
     assert!(matches!(rig.requests().last(), Some(Request::Load { .. })));
 }

@@ -1,3 +1,5 @@
+mod remote;
+
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
@@ -8,8 +10,10 @@ use super::link::{Ears, Heard, Launcher, Line};
 use super::output::{DeviceFault, Opened, Output};
 use super::player::{Played, Player};
 use super::wire::{DoneReason, FailureReason, Frame, Request, Response};
+pub(crate) use remote::Remote;
 
 pub(crate) const IDLE_EXIT: Duration = Duration::from_secs(300);
+pub(crate) const OUTPUT_IDLE: Duration = Duration::from_secs(10);
 pub(crate) const ANSWER_TIMEOUT: Duration = Duration::from_secs(60);
 pub(crate) const WATCH: Duration = Duration::from_millis(500);
 const MAX_RESTARTS: u8 = 1;
@@ -82,37 +86,6 @@ pub(crate) struct Ports {
     pub post: Post,
 }
 
-#[derive(Clone)]
-pub(crate) struct Remote {
-    pub player: Arc<Player>,
-    pub post: Post,
-}
-
-impl Remote {
-    pub(crate) fn speak(&self, said: Said) -> bool {
-        self.player.silence();
-        (self.post)(Msg::Speak(said))
-    }
-
-    pub(crate) fn stop(&self, window_label: &str) -> bool {
-        self.player.silence_for(window_label);
-        (self.post)(Msg::Stop {
-            window_label: window_label.to_string(),
-        })
-    }
-
-    pub(crate) fn forget(&self, language: &str) -> bool {
-        (self.post)(Msg::Forget {
-            language: language.to_string(),
-        })
-    }
-
-    pub(crate) fn shutdown(&self) {
-        self.player.silence();
-        (self.post)(Msg::Shutdown);
-    }
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Phase {
     Waiting,
@@ -181,11 +154,13 @@ impl Core {
             };
             return Some(left.min(WATCH));
         }
-        if self.helper.is_none() && self.stream.is_none() {
-            return None;
-        }
+        let stay = match (&self.stream, &self.helper) {
+            (Some(_), _) => OUTPUT_IDLE,
+            (None, Some(_)) => IDLE_EXIT,
+            (None, None) => return None,
+        };
         let since = self.idle_since.unwrap_or(now);
-        Some((since + IDLE_EXIT).saturating_sub(now))
+        Some((since + stay).saturating_sub(now))
     }
 
     pub(crate) fn handle(&mut self, msg: Msg, now: Duration) {
@@ -576,10 +551,12 @@ impl Core {
     fn tick(&mut self, now: Duration) {
         self.settle(now);
         let Some(active) = self.active.as_ref() else {
-            let since = self.idle_since.unwrap_or(now);
-            if now.saturating_sub(since) >= IDLE_EXIT {
-                self.helper = None;
+            let idle = now.saturating_sub(self.idle_since.unwrap_or(now));
+            if idle >= OUTPUT_IDLE {
                 self.stream = None;
+            }
+            if idle >= IDLE_EXIT {
+                self.helper = None;
             }
             return;
         };
