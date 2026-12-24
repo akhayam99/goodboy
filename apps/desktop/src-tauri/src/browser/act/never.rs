@@ -37,7 +37,8 @@ pub(crate) fn is_secret_field(control: &Control) -> bool {
     if !is_field(control) {
         return false;
     }
-    control.kind == "password"
+    control.is_secret
+        || control.kind == "password"
         || ["cc-", "one-time-code", "password"]
             .iter()
             .any(|word| control.autocomplete.contains(word))

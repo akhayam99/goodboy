@@ -79,6 +79,7 @@ pub(crate) struct Control {
     pub(crate) field_name: String,
     pub(crate) is_submit: bool,
     pub(crate) is_forwarded: bool,
+    pub(crate) is_secret: bool,
     pub(crate) form: Option<FormFacts>,
 }
 

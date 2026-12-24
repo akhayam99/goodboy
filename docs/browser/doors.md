@@ -180,18 +180,26 @@ old one). The wire carries `canAct`, `isActSupported`, `lastAct`, `ask`,
 also carries `also`, `to` and `moreFields`. A navigation clears `isAtSignIn`.
 
 The Scout of an Auto tree acts through `browser click`, `type`, `choose`,
-`enter` and `scroll`, and reads `controls`. Rust runs `act.js` in the content
+`enter` and `scroll`, and reads `controls`. Rust joins `facts.js` (what the page
+holds) and `act.js` (what it does) into one script, runs it in the content
 world `goodboyAct` (`platform/web_act.rs`), reads the facts of the control,
 decides in `browser/act/` (`never.rs`, `rule.rs`, `sign_in.rs`, `gate.rs`).
-An act is two calls. The `outline` op re-reads the same facts and the address
-(`location.href` is part of the bound facts), shows the outline for 600 ms and
-presses nothing. Rust then checks again that the lend, the act right, the
-generation, the owner and the ask are the same, and only then runs the act op
-with no sleep. Take back during the outline presses nothing. The script gets a
-deadline made in Rust from the same 3 s limit as the call and answers `late`
-right before the act when it is past, so a timeout never leaves a press
-queued. After a timeout Rust says to look again before repeating, never to
-try again. A yes that fails ends the ask with the reason on the line
+A yes covers a fingerprint made in the page: the address, the facts of the control,
+its attributes that decide what happens, and every field of the form in order, with
+hidden and disabled ones, file names and full values. It is a salted hash (SHA-256, or
+a plain hash on an `http` page, which has no `crypto.subtle`), so no value leaves the
+page in it. What the person reads stays cut and redacted.
+An act is two calls. The `outline` op compares the fingerprint, shows the outline for
+600 ms and presses nothing. Rust then checks again that the lend, the act right, the
+generation, the owner, the turn and the ask are the same, and only then runs the act op.
+Take back during the outline presses nothing. The act op sends the pointer, focus and key
+events first, then checks the deadline, the sign in page, the fingerprint and what covers
+the control, and clicks, types or submits with nothing in between. When the page reacted
+to those events by changing, it stops and answers `changed`. The deadline is made in Rust
+from the same 3 s limit as the call (`late` when it is past), so a timeout never leaves a
+press queued. The answer comes back at once after the act: `changed` in it says what is
+known then, and the next `controls` reads the rest. After a timeout Rust says to look
+again before repeating, never to try again. A yes that fails ends the ask with the reason on the line
 (`askEnd`: `pageMoved`, `pageChanged`, `controlGone`, `covered`, `pageSlow`,
 `failed`). A ref carries the id of its document and a ref of another document
 is `gone`. Type refuses unless the active element, through shadow roots, is the
@@ -217,15 +225,16 @@ browser does not forward. A secret field matches the words of `words.rs` (token,
 secret, api key, iban, pin, totp, ssn, seed phrase, recovery code, private key and
 the card and password words, in the six languages). A word of three letters or
 fewer matches whole words only, and an entry marks whether its last word may be a
-prefix, so Secretary and Card notes pass. `act.js` gets the same table from Rust,
-so there is one list.
+prefix, so Secretary and Card notes pass. `facts.js` gets the same table from Rust,
+so there is one list. It also reads the `id` and says `isSecret`, and Rust refuses on
+that as well as on its own reading.
 An ask lists the fields of the form, a secret one as `hidden`, and
 `moreFields` counts what the cut at 60 left out. For a submit control the
 target and the method are its `formaction` and `formmethod`, and for Enter the
 form's default button, which is also the submitter of `requestSubmit` (a form with
 no submit control uses its own method and action); the never rule and the ask use
 them, a form whose `target`, `formtarget` or base target is not `_self` is
-refused like a `_blank` link, and the ask names
+refused like a `_blank` link (a link with no target of its own takes the base one), and the ask names
 the address (`to`) when it is not the page's own path. A link asks when its
 path, query or fragment carries a risky whole word (`/pay` asks, `/payments` does not), when it has `data-method`,
 `data-turbo-method`, `data-confirm`, an `hx-` method attribute, `ping`, an

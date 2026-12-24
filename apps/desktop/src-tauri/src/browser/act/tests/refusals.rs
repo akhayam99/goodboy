@@ -99,6 +99,15 @@ fn the_never_list_holds_even_for_a_control_that_would_act_at_once() {
             ],
         ),
         with(
+            control("Code"),
+            &[
+                ("tag", json!("input")),
+                ("type", json!("text")),
+                ("isEditable", json!(true)),
+                ("isSecret", json!(true)),
+            ],
+        ),
+        with(
             control("Attachment"),
             &[("tag", json!("input")), ("type", json!("file"))],
         ),

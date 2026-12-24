@@ -75,7 +75,8 @@ mod apple {
     }
 
     fn dictionary_of(arguments: &[(&str, &str)]) -> Option<*mut AnyObject> {
-        let dictionary: *mut AnyObject = unsafe { msg_send![class!(NSMutableDictionary), new] };
+        let dictionary: *mut AnyObject =
+            unsafe { msg_send![class!(NSMutableDictionary), dictionary] };
         if dictionary.is_null() {
             return None;
         }

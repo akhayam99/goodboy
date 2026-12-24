@@ -21,7 +21,7 @@ use crate::query_bridge::protocol::BridgeError;
 use crate::query_bridge::TurnId;
 use crate::util::{now_ms, MessageError};
 
-const ACT_SCRIPT: &str = include_str!("act.js");
+const ACT_SCRIPT: &str = concat!(include_str!("facts.js"), "\n", include_str!("act.js"));
 
 static NEXT_ASK: AtomicU64 = AtomicU64::new(1);
 
