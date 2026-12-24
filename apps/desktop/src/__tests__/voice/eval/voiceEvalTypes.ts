@@ -22,6 +22,7 @@ export type EvalCase = {
   readonly candidates?: ReadonlyArray<string>;
   readonly why?: string;
   readonly isCore?: boolean;
+  readonly isSpoken?: boolean;
   readonly outcomes?: ReadonlyArray<LoopOutcome>;
   readonly reads?: {
     readonly max?: number;
@@ -37,6 +38,7 @@ export type EvalTurn = {
   readonly plan: ReadonlyArray<EvalStep>;
   readonly expect?: string;
   readonly risk?: string;
+  readonly isSpoken?: boolean;
   readonly resolves?: { readonly [name: string]: string };
   readonly fromEarlier?: ReadonlyArray<string>;
   readonly idleMinutesBefore?: number;

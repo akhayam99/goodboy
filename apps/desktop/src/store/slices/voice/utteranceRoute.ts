@@ -8,6 +8,7 @@ export type UtteranceRoute =
     }
   | { readonly kind: 'clarify'; readonly question: string }
   | { readonly kind: 'notUnderstood' }
+  | { readonly kind: 'notForMe' }
   | { readonly kind: 'failed'; readonly reason: string }
   | { readonly kind: 'unloaded' }
   | { readonly kind: 'looped' }

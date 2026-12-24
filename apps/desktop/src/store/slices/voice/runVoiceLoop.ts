@@ -461,7 +461,11 @@ export const runVoiceLoop =
         return callsStep({ answer });
       }
       const isFirst = round === 1 && planId === null && calls === 0;
-      if (answer.kind === 'clarify' || answer.kind === 'notUnderstood') {
+      if (
+        answer.kind === 'clarify' ||
+        answer.kind === 'notUnderstood' ||
+        answer.kind === 'notForMe'
+      ) {
         if (isFirst) {
           return answer;
         }

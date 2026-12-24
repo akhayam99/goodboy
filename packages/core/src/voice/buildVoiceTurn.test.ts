@@ -49,6 +49,13 @@ describe('a voice round prompt', () => {
     expect(userMessage).toContain('look.tools');
   });
 
+  it('lets the model end a spoken phrase as not meant for it, and never a follow up', () => {
+    const { systemPrompt } = buildVoiceTurn(inputOf({ isSpoken: true }));
+
+    expect(systemPrompt).toContain('{"notForMe":true}');
+    expect(systemPrompt).toContain('and the second one');
+  });
+
   it('keeps the rules and the look, ask and say tools in the stable system prompt', () => {
     const first = buildVoiceTurn(inputOf({ shortlist: ['pullRequest.merge'] }));
     const second = buildVoiceTurn(

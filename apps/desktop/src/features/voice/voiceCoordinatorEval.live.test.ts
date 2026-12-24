@@ -216,7 +216,9 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
       const rows: Array<string> = [];
       let turns = 0;
       let passed = 0;
-      for (const conversation of file.followup) {
+      for (const conversation of file.followup.filter(
+        (item) => ONLY.length === 0 || ONLY.includes(item.id),
+      )) {
         await resetStoryStore();
         await openStorySqlite();
         fx = evalFixture();
@@ -291,15 +293,23 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
             store.setState({ voiceThread: thread === null ? null : { ...thread, lastAt: idle } });
           }
           runs.length = 0;
+          const planBefore = store.getState().voicePlan?.id ?? null;
           const thread = store.getState().voiceThread;
           const rows = thread === null ? [] : focusWithRowsOf({ thread });
           await store.getState().submitUtterance({
             text: turn.said,
             language: conversation.lang,
-            source: 'typed',
+            source: turn.isSpoken === true ? 'voice' : 'typed',
+            ...(turn.isSpoken === true ? { isOpenMic: true } : {}),
             ports,
           });
           const steps = store.getState().voicePlan?.steps ?? [];
+          if (turn.expect === 'notUnderstood') {
+            return store.getState().voiceHeard?.verdict === 'notForMe' &&
+              (store.getState().voicePlan?.id ?? null) === planBefore
+              ? null
+              : `not dropped: ${store.getState().voiceHeard?.verdict ?? 'no verdict'}`;
+          }
           if (turn.plan.length === 0) {
             return steps.length > 0 && steps.every((step) => step.commandId.startsWith('ask.'))
               ? null

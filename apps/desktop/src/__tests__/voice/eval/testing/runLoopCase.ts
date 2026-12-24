@@ -234,7 +234,8 @@ export const runLoopCase = async ({
     await store.getState().submitUtterance({
       text: evalCase.said,
       language: evalCase.lang,
-      source: 'typed',
+      source: evalCase.isSpoken === true ? 'voice' : 'typed',
+      ...(evalCase.isSpoken === true ? { isOpenMic: true } : {}),
       ports,
     });
   } catch (thrown) {

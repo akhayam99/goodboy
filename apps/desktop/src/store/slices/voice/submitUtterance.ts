@@ -210,7 +210,11 @@ export const submitUtterance =
       }
       return 'notUnderstood';
     }
-    if (route.kind === 'notUnderstood') {
+    if (route.kind === 'notForMe' && isOpenMic) {
+      patchHeard({ set, heardId, patch: { verdict: 'notForMe' } });
+      return 'notUnderstood';
+    }
+    if (route.kind === 'notUnderstood' || route.kind === 'notForMe') {
       await writeUnplanned({ ...unplanned, outcome: NOT_UNDERSTOOD });
       const nearest = nearestCommandsOf({ text: said, commands: ports.commands });
       patchHeard({ set, heardId, patch: { verdict: 'notUnderstood', nearest } });

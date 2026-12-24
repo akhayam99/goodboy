@@ -177,6 +177,9 @@ export const parseVoiceTurn = ({ text, tools, doOffset }: Params): VoiceTurnPars
   if (legacy !== null) {
     return legacy;
   }
+  if (record.notForMe === true && record.calls === undefined) {
+    return { kind: 'notForMe' };
+  }
   const rawCalls = record.calls;
   if (!Array.isArray(rawCalls) || rawCalls.length === 0) {
     return { kind: 'invalid', error: 'Answer with {"calls":[...]} and at least one call.' };

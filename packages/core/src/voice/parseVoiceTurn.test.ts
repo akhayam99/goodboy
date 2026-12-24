@@ -138,6 +138,11 @@ describe('parseVoiceTurn', () => {
     expect(parse({ steps: [], notUnderstood: true })).toEqual({ kind: 'notUnderstood' });
   });
 
+  it('reads a phrase that is not meant for the assistant as its own answer', () => {
+    expect(parse({ notForMe: true })).toEqual({ kind: 'notForMe' });
+    expect(parse({ notForMe: false })).toMatchObject({ kind: 'invalid' });
+  });
+
   it('refuses a ninth call and an unknown tool', () => {
     const calls = Array.from({ length: 9 }, () => ({ tool: 'look.board', args: {} }));
     expect(parse({ calls }).kind).toBe('invalid');

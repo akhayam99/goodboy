@@ -38,6 +38,7 @@ export type VoiceHeardVerdict =
   | 'working'
   | 'planned'
   | 'notUnderstood'
+  | 'notForMe'
   | 'unheard'
   | 'failed'
   | 'unloaded';

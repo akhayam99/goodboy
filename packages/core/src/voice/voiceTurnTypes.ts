@@ -40,7 +40,8 @@ export type VoiceTurnAnswer =
       readonly heard?: string;
     }
   | { readonly kind: 'clarify'; readonly question: string }
-  | { readonly kind: 'notUnderstood' };
+  | { readonly kind: 'notUnderstood' }
+  | { readonly kind: 'notForMe' };
 
 export type VoiceTurnParsed =
   VoiceTurnAnswer | { readonly kind: 'invalid'; readonly error: string };
