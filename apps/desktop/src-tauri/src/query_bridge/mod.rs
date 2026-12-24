@@ -1,6 +1,7 @@
 mod args;
 mod auto_child;
 mod browser;
+mod browser_act;
 mod cli;
 mod dispatch;
 mod github;
@@ -20,7 +21,9 @@ use protocol::{
     SOCKET_PREFIX, SOCKET_SUFFIX, WORKSPACE_ENV,
 };
 
-pub(crate) use auto_child::{spawn_turn, SpawnTurnParams, TurnKind, TurnProcess, TurnScope};
+pub(crate) use auto_child::{
+    spawn_turn, SpawnTurnParams, TurnId, TurnKind, TurnProcess, TurnScope,
+};
 pub(crate) use cli::dispatch as run_cli;
 
 #[cfg(test)]
@@ -256,10 +259,17 @@ fn prepare_socket_dir_racing(dir: &Path, between: &dyn Fn()) -> std::io::Result<
     Ok(())
 }
 
+fn watch_turn_ends(app: &tauri::AppHandle) {
+    let app = app.clone();
+    auto_child::on_turn_end(move |pid| crate::browser::act::turn_ended(&app, pid));
+}
+
 #[cfg(unix)]
 pub(crate) fn start(app: tauri::AppHandle) {
     use std::os::unix::fs::PermissionsExt;
     use tokio::net::UnixListener;
+
+    watch_turn_ends(&app);
 
     let Some(path) = socket_path() else {
         return;
@@ -317,7 +327,9 @@ pub(crate) fn start(app: tauri::AppHandle) {
 }
 
 #[cfg(not(unix))]
-pub(crate) fn start(_app: tauri::AppHandle) {}
+pub(crate) fn start(app: tauri::AppHandle) {
+    watch_turn_ends(&app);
+}
 
 pub(crate) fn shutdown() {
     LISTENING.store(false, Ordering::SeqCst);

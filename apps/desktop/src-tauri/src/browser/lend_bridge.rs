@@ -27,7 +27,7 @@ pub(crate) struct ConsoleCall<'a> {
     pub(crate) since: Option<&'a str>,
 }
 
-fn loggable(value: &str) -> String {
+pub(crate) fn loggable(value: &str) -> String {
     let kept: String = value
         .chars()
         .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))

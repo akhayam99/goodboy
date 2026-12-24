@@ -1,0 +1,439 @@
+use tauri::Url;
+
+use super::facts::{Control, Verb};
+use super::never::origin_of_text;
+use super::words::is_risky;
+
+pub(crate) struct AskParams<'a> {
+    pub(crate) control: &'a Control,
+    pub(crate) verb: Verb,
+    pub(crate) origin: &'a str,
+}
+
+fn has_name(control: &Control) -> bool {
+    !control.name.trim().is_empty()
+}
+
+fn has_submit_form(control: &Control) -> bool {
+    control.form.as_ref().is_some_and(|form| form.has_submit)
+}
+
+fn is_search(control: &Control) -> bool {
+    control.kind == "search" || control.role == "searchbox"
+}
+
+fn is_link(control: &Control) -> bool {
+    !control.href.is_empty()
+}
+
+fn is_opener(control: &Control) -> bool {
+    control.role == "tab" || control.tag == "summary" || control.has_popup
+}
+
+fn is_tick(control: &Control) -> bool {
+    matches!(control.kind.as_str(), "checkbox" | "radio")
+        || matches!(control.role.as_str(), "checkbox" | "switch" | "radio")
+}
+
+fn is_bare(control: &Control) -> bool {
+    matches!(control.href_raw.trim(), "" | "#")
+}
+
+fn path_of(href: &str) -> String {
+    Url::parse(href)
+        .map(|url| url.path().to_string())
+        .unwrap_or_default()
+}
+
+fn is_risky_link(control: &Control) -> bool {
+    is_risky(&control.name) || is_risky(&path_of(&control.href))
+}
+
+fn is_gentle_get(control: &Control, origin: &str) -> bool {
+    control.form.as_ref().is_some_and(|form| {
+        form.method == "get" && origin_of_text(&form.action).as_deref() == Some(origin)
+    })
+}
+
+fn click_asks(control: &Control, origin: &str) -> bool {
+    if !has_name(control) || control.is_submit {
+        return true;
+    }
+    if is_link(control) {
+        let is_same = origin_of_text(&control.href).as_deref() == Some(origin);
+        return !is_same || is_bare(control) || is_risky_link(control);
+    }
+    if is_opener(control) {
+        return is_risky(&control.name);
+    }
+    if is_tick(control) {
+        return !has_submit_form(control);
+    }
+    true
+}
+
+fn type_asks(control: &Control) -> bool {
+    if !has_name(control) {
+        return true;
+    }
+    if is_search(control) {
+        return false;
+    }
+    !has_submit_form(control)
+}
+
+fn choose_asks(control: &Control) -> bool {
+    !has_name(control) || !has_submit_form(control)
+}
+
+fn enter_asks(control: &Control, origin: &str) -> bool {
+    if !has_name(control) {
+        return true;
+    }
+    if !control.is_editable {
+        return click_asks(control, origin);
+    }
+    match (&control.form, is_search(control)) {
+        (None, is_search) => !is_search,
+        (Some(_), _) => !is_gentle_get(control, origin),
+    }
+}
+
+pub(crate) fn needs_ask(
+    AskParams {
+        control,
+        verb,
+        origin,
+    }: AskParams<'_>,
+) -> bool {
+    match verb {
+        Verb::Scroll => false,
+        Verb::Click => click_asks(control, origin),
+        Verb::Type => type_asks(control),
+        Verb::Choose => choose_asks(control),
+        Verb::Enter => enter_asks(control, origin),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::browser::act::facts::FormFacts;
+
+    const ORIGIN: &str = "https://acme.test";
+
+    fn form(method: &str, action: &str, has_submit: bool) -> Option<FormFacts> {
+        Some(FormFacts {
+            method: method.into(),
+            action: action.into(),
+            has_submit,
+            fields: vec![],
+        })
+    }
+
+    fn link(name: &str, href: &str) -> Control {
+        Control {
+            tag: "a".into(),
+            name: name.into(),
+            href: href.into(),
+            href_raw: href.into(),
+            ..Control::default()
+        }
+    }
+
+    fn button(name: &str) -> Control {
+        Control {
+            tag: "button".into(),
+            name: name.into(),
+            ..Control::default()
+        }
+    }
+
+    fn input(kind: &str, name: &str) -> Control {
+        Control {
+            tag: "input".into(),
+            kind: kind.into(),
+            name: name.into(),
+            is_editable: true,
+            ..Control::default()
+        }
+    }
+
+    fn asks(control: &Control, verb: Verb) -> bool {
+        needs_ask(AskParams {
+            control,
+            verb,
+            origin: ORIGIN,
+        })
+    }
+
+    #[test]
+    fn a_same_origin_link_acts_at_once() {
+        assert!(!asks(
+            &link("Orders", "https://acme.test/orders"),
+            Verb::Click
+        ));
+        assert!(!asks(
+            &link("Orders", "https://acme.test/orders"),
+            Verb::Enter
+        ));
+    }
+
+    #[test]
+    fn a_link_with_a_risky_name_in_any_of_six_languages_asks() {
+        for name in [
+            "Delete",
+            "Elimina",
+            "Löschen",
+            "Supprimer",
+            "Eliminar",
+            "Excluir",
+            "Sign out",
+            "Esci",
+            "Abmelden",
+            "Déconnexion",
+            "Cerrar sesión",
+            "Sair",
+            "Pay",
+            "Paga",
+            "Bezahlen",
+            "Payer",
+            "Pagar",
+            "Publish",
+            "Pubblica",
+            "Senden",
+            "Envoyer",
+            "Enviar",
+        ] {
+            assert!(
+                asks(&link(name, "https://acme.test/x"), Verb::Click),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_link_whose_path_carries_a_risky_word_asks() {
+        for path in [
+            "/logout",
+            "/sign-out",
+            "/invoices/42/delete",
+            "/cart/pay",
+            "/unsubscribe",
+        ] {
+            let href = format!("https://acme.test{path}");
+            assert!(asks(&link("Next", &href), Verb::Click), "{path}");
+        }
+    }
+
+    #[test]
+    fn a_bare_or_empty_link_counts_as_a_button_and_asks() {
+        let mut bare = link("Menu", "https://acme.test/#");
+        bare.href_raw = "#".into();
+        let mut empty = link("Menu", "https://acme.test/");
+        empty.href_raw = String::new();
+        assert!(asks(&bare, Verb::Click));
+        assert!(asks(&empty, Verb::Click));
+    }
+
+    #[test]
+    fn a_link_with_no_name_asks() {
+        assert!(asks(&link("", "https://acme.test/orders"), Verb::Click));
+    }
+
+    #[test]
+    fn a_tab_a_summary_and_an_opener_act_at_once_unless_risky() {
+        let tab = Control {
+            role: "tab".into(),
+            ..button("Invoices")
+        };
+        let summary = Control {
+            tag: "summary".into(),
+            ..button("Details")
+        };
+        let menu = Control {
+            has_popup: true,
+            ..button("Open filters")
+        };
+        for control in [&tab, &summary, &menu] {
+            assert!(!asks(control, Verb::Click));
+        }
+        let risky = Control {
+            has_popup: true,
+            ..button("Delete options")
+        };
+        assert!(asks(&risky, Verb::Click));
+    }
+
+    #[test]
+    fn an_opener_that_submits_a_form_asks() {
+        let submit = Control {
+            has_popup: true,
+            is_submit: true,
+            form: form("post", "https://acme.test/x", true),
+            ..button("More")
+        };
+        assert!(asks(&submit, Verb::Click));
+    }
+
+    #[test]
+    fn typing_in_a_form_with_a_submit_control_acts_at_once() {
+        let mut customer = input("text", "Customer");
+        customer.form = form("post", "https://acme.test/x", true);
+        let mut note = Control {
+            tag: "textarea".into(),
+            is_multiline: true,
+            ..customer.clone()
+        };
+        note.name = "Note".into();
+        assert!(!asks(&customer, Verb::Type));
+        assert!(!asks(&note, Verb::Type));
+    }
+
+    #[test]
+    fn typing_in_a_form_without_a_submit_control_asks() {
+        let mut customer = input("text", "Customer");
+        customer.form = form("post", "https://acme.test/x", false);
+        assert!(asks(&customer, Verb::Type));
+    }
+
+    #[test]
+    fn a_textarea_or_contenteditable_outside_a_form_asks() {
+        let area = Control {
+            tag: "textarea".into(),
+            is_multiline: true,
+            ..input("", "Comment")
+        };
+        let rich = Control {
+            tag: "div".into(),
+            role: "textbox".into(),
+            is_multiline: true,
+            ..input("", "Note")
+        };
+        assert!(asks(&area, Verb::Type));
+        assert!(asks(&rich, Verb::Type));
+    }
+
+    #[test]
+    fn typing_in_a_searchbox_acts_at_once_even_with_no_form() {
+        assert!(!asks(&input("search", "Search orders"), Verb::Type));
+        let role = Control {
+            tag: "div".into(),
+            role: "searchbox".into(),
+            ..input("", "Search")
+        };
+        assert!(!asks(&role, Verb::Type));
+    }
+
+    #[test]
+    fn a_control_with_no_name_asks_for_every_verb() {
+        let mut nameless = input("text", "");
+        nameless.form = form("get", "https://acme.test/s", true);
+        for verb in [Verb::Click, Verb::Type, Verb::Choose, Verb::Enter] {
+            assert!(asks(&nameless, verb), "{verb:?}");
+        }
+    }
+
+    #[test]
+    fn choosing_and_ticking_in_a_form_with_a_submit_control_acts_at_once() {
+        let mut status = Control {
+            tag: "select".into(),
+            ..input("", "Status")
+        };
+        status.form = form("post", "https://acme.test/x", true);
+        let mut paid = input("checkbox", "Paid");
+        paid.form = status.form.clone();
+        assert!(!asks(&status, Verb::Choose));
+        assert!(!asks(&paid, Verb::Click));
+    }
+
+    #[test]
+    fn choosing_and_ticking_outside_such_a_form_asks() {
+        let status = Control {
+            tag: "select".into(),
+            ..input("", "Status")
+        };
+        let paid = input("checkbox", "Paid");
+        let switch = Control {
+            role: "switch".into(),
+            ..button("Autosave")
+        };
+        assert!(asks(&status, Verb::Choose));
+        assert!(asks(&paid, Verb::Click));
+        assert!(asks(&switch, Verb::Click));
+    }
+
+    #[test]
+    fn enter_in_a_get_form_to_the_same_origin_acts_at_once() {
+        let mut query = input("text", "Customer");
+        query.form = form("get", "https://acme.test/orders", true);
+        assert!(!asks(&query, Verb::Enter));
+    }
+
+    #[test]
+    fn enter_in_a_post_form_or_a_form_to_another_origin_asks() {
+        let mut posted = input("text", "Customer");
+        posted.form = form("post", "https://acme.test/orders", true);
+        let mut away = input("text", "Customer");
+        away.form = form("get", "https://northwind.test/orders", true);
+        assert!(asks(&posted, Verb::Enter));
+        assert!(asks(&away, Verb::Enter));
+    }
+
+    #[test]
+    fn enter_in_a_searchbox_acts_at_once_only_outside_a_form_or_in_a_gentle_one() {
+        let search = input("search", "Search");
+        let mut in_get = input("search", "Search");
+        in_get.form = form("get", "https://acme.test/s", false);
+        let mut in_post = input("search", "Search");
+        in_post.form = form("post", "https://acme.test/s", true);
+        assert!(!asks(&search, Verb::Enter));
+        assert!(!asks(&in_get, Verb::Enter));
+        assert!(asks(&in_post, Verb::Enter));
+    }
+
+    #[test]
+    fn enter_in_a_chat_box_or_any_text_field_elsewhere_asks() {
+        let chat = Control {
+            tag: "div".into(),
+            role: "textbox".into(),
+            is_multiline: true,
+            ..input("", "Message")
+        };
+        assert!(asks(&chat, Verb::Enter));
+        assert!(asks(&input("text", "Customer"), Verb::Enter));
+    }
+
+    #[test]
+    fn enter_on_a_button_or_a_link_follows_the_click_rule() {
+        assert!(asks(&button("Archive"), Verb::Enter));
+        assert!(!asks(
+            &link("Orders", "https://acme.test/orders"),
+            Verb::Enter
+        ));
+        assert!(asks(
+            &link("Delete", "https://acme.test/orders"),
+            Verb::Enter
+        ));
+    }
+
+    #[test]
+    fn every_other_button_and_every_submit_asks() {
+        let submit = Control {
+            is_submit: true,
+            form: form("post", "https://acme.test/x", true),
+            ..button("Save")
+        };
+        for name in ["Archive", "Comment", "Reply", "Confirm", "Eliminar", "Save"] {
+            assert!(asks(&button(name), Verb::Click), "{name}");
+        }
+        assert!(asks(&submit, Verb::Click));
+        assert!(asks(&submit, Verb::Enter));
+    }
+
+    #[test]
+    fn scrolling_never_asks() {
+        assert!(!asks(&button("Archive"), Verb::Scroll));
+        assert!(!asks(&Control::default(), Verb::Scroll));
+    }
+}

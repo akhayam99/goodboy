@@ -152,6 +152,24 @@ the Figma frame read, and it is kept in Rust memory only.
 
 The bridge serves on macOS and Linux only.
 
+### Let it click and type
+
+A new lend is read only. `browser_tab_let_act` (macOS only, `act-unsupported`
+elsewhere) sets the act right on the lend, and only Take back ends it.
+`browser_act_answer` gives the person's yes or no to an ask (`ask-gone` for an
+old one). The wire carries `canAct`, `isActSupported`, `lastAct`, `ask`,
+`isAtSignIn` and `askEnd` on the lend and on `browser://tab-lend`.
+
+The Scout of an Auto tree acts through `browser click`, `type`, `choose`,
+`enter` and `scroll`, and reads `controls`. Rust runs `act.js` in the content
+world `goodboyAct` (`platform/web_act.rs`), reads the facts of the control,
+decides in `browser/act/` (`never.rs`, `rule.rs`, `sign_in.rs`, `gate.rs`),
+and the script re-reads the same facts in the call that acts, outlines the
+control for 600 ms and presses nothing if they changed. An ask is kept on the
+lend (`desk.rs`), one per tab. `wait` polls the lend without holding a lock
+and ends on the answer, the end of the turn (`TurnProcess` drop) or the end
+of the lend.
+
 ## The click rule
 
 `openTarget` in `features/open/` decides where a target opens: a web address, a
@@ -225,7 +243,10 @@ open resolves. Retry is the click; there is no undo, close the tab.
   page read shares with `browser_page_text`, host or origin bound),
   `browser/lend_read.rs` (the gate and the two reads), `browser/lend_bridge.rs`
   (the webview wiring and the log line), `browser/console_text.rs` (the cut)
-  and `query_bridge/browser.rs` (the caller and role gates). Tests:
+  and `query_bridge/browser.rs` (the caller and role gates). The act half:
+  `browser/act/` (`act.js`, `rule.rs`, `never.rs`, `sign_in.rs`, `gate.rs`,
+  `desk.rs`, `acts.rs`, `wait.rs`), `platform/web_act.rs` and
+  `query_bridge/browser_act.rs`; tests `browser::act`. Tests:
   `browser::tests::lend_tests`, `browser::lend_read::tests`,
   `browser::page_read::tests`, `browser::console_text::tests`,
   `query_bridge::browser::tests`.

@@ -1323,6 +1323,7 @@ mod tests {
         ("browser", "tabs"),
         ("browser", "page"),
         ("browser", "console"),
+        ("browser", "controls"),
         ("mount", "inspect"),
         ("mount", "operation"),
         ("linear", "issue"),
@@ -1369,6 +1370,12 @@ mod tests {
 
     const WRITE_VERBS: &[(&str, &str)] = &[
         ("project", "materialize"),
+        ("browser", "click"),
+        ("browser", "type"),
+        ("browser", "choose"),
+        ("browser", "enter"),
+        ("browser", "scroll"),
+        ("browser", "wait"),
         ("mount", "fork"),
         ("mount", "switch"),
         ("mount", "attach"),

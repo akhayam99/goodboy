@@ -1,0 +1,508 @@
+use super::facts::{Control, PageFacts, Verb};
+use super::never::{never, Never, NeverParams};
+use super::rule::{needs_ask, AskParams};
+use super::sign_in::is_sign_in_page;
+use super::text::{checked_text, TextRefusal};
+use crate::browser::lend::TabLend;
+use crate::browser::registry::TabState;
+use crate::query_bridge::protocol::{BridgeError, ACT_REFUSED, ASK_PENDING, NOT_LENT, TAB_ASLEEP};
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Refusal {
+    NotLent,
+    ActOff,
+    Asleep,
+    SiteLeft,
+    Unreadable,
+    Busy,
+    SignIn,
+    Gone,
+    Never(Never),
+    Text(TextRefusal),
+    NoText,
+    NoOption,
+    NotTypable,
+    NotChoosable,
+    Changed,
+    PageDidNotAnswer,
+}
+
+pub(crate) struct EarlyInput<'a> {
+    pub(crate) lend: Option<&'a TabLend>,
+    pub(crate) session_id: &'a str,
+    pub(crate) state: Option<TabState>,
+    pub(crate) live_origin: Option<&'a str>,
+}
+
+pub(crate) fn early(
+    EarlyInput {
+        lend,
+        session_id,
+        state,
+        live_origin,
+    }: EarlyInput<'_>,
+) -> Result<(), Refusal> {
+    let lend = lend
+        .filter(|lend| lend.session_id == session_id)
+        .ok_or(Refusal::NotLent)?;
+    if !lend.act.can_act {
+        return Err(Refusal::ActOff);
+    }
+    match state {
+        Some(TabState::Live) => {}
+        Some(TabState::Asleep) => return Err(Refusal::Asleep),
+        Some(TabState::Closed) | None => return Err(Refusal::NotLent),
+    }
+    match live_origin {
+        None => return Err(Refusal::Unreadable),
+        Some(origin) if origin != lend.origin => return Err(Refusal::SiteLeft),
+        Some(_) => {}
+    }
+    Ok(())
+}
+
+pub(crate) fn idle(lend: &TabLend) -> Result<(), Refusal> {
+    match lend.is_asking() {
+        true => Err(Refusal::Busy),
+        false => Ok(()),
+    }
+}
+
+pub(crate) struct JudgeInput<'a> {
+    pub(crate) page: &'a PageFacts,
+    pub(crate) control: Option<&'a Control>,
+    pub(crate) verb: Verb,
+    pub(crate) origin: &'a str,
+    pub(crate) text: Option<&'a str>,
+    pub(crate) option: Option<&'a str>,
+    pub(crate) is_passkey_busy: bool,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct Judged {
+    pub(crate) is_ask: bool,
+    pub(crate) text: Option<String>,
+}
+
+pub(crate) fn judge(
+    JudgeInput {
+        page,
+        control,
+        verb,
+        origin,
+        text,
+        option,
+        is_passkey_busy,
+    }: JudgeInput<'_>,
+) -> Result<Judged, Refusal> {
+    if is_sign_in_page(&page.url, page.has_password) {
+        return Err(Refusal::SignIn);
+    }
+    let Some(control) = control else {
+        return match verb {
+            Verb::Scroll => Ok(Judged {
+                is_ask: false,
+                text: None,
+            }),
+            _ => Err(Refusal::Gone),
+        };
+    };
+    if let Some(blocked) = never(NeverParams {
+        control,
+        verb,
+        origin,
+        is_passkey_busy,
+    }) {
+        return Err(Refusal::Never(blocked));
+    }
+    let typed = match verb {
+        Verb::Type => {
+            let text = text.ok_or(Refusal::NoText)?;
+            if !control.is_editable {
+                return Err(Refusal::NotTypable);
+            }
+            Some(checked_text(text, control.is_multiline).map_err(Refusal::Text)?)
+        }
+        _ => None,
+    };
+    if verb == Verb::Choose && option.is_none_or(|option| option.trim().is_empty()) {
+        return Err(Refusal::NoOption);
+    }
+    if verb == Verb::Choose && control.tag != "select" {
+        return Err(Refusal::NotChoosable);
+    }
+    Ok(Judged {
+        is_ask: needs_ask(AskParams {
+            control,
+            verb,
+            origin,
+        }),
+        text: typed,
+    })
+}
+
+pub(crate) fn error_of(refusal: &Refusal) -> BridgeError {
+    match refusal {
+        Refusal::NotLent => crate::browser::lend_read::not_lent(),
+        Refusal::SiteLeft => BridgeError::coded(
+            NOT_LENT,
+            "this tab left the site it was lent for, so the lend ended. Ask the Lead to lend it again.",
+        ),
+        Refusal::Asleep => BridgeError::coded(
+            TAB_ASLEEP,
+            "this tab is asleep. Ask the user to bring it back to the pane, then try again.",
+        ),
+        Refusal::Busy => BridgeError::coded(
+            ASK_PENDING,
+            "an ask is waiting on this tab. Run wait with its id, and do not repeat the act.",
+        ),
+        other => BridgeError::coded(ACT_REFUSED, refusal_message(other)),
+    }
+}
+
+fn refusal_message(refusal: &Refusal) -> &'static str {
+    match refusal {
+        Refusal::ActOff => {
+            "the user has not let the Lead click and type in this tab. Read it, or ask the user to allow it."
+        }
+        Refusal::Unreadable => "the tab did not answer. Try again in a moment.",
+        Refusal::SignIn => {
+            "this is a sign in page. Goodboy does not act here. The user signs in, then you continue."
+        }
+        Refusal::Gone => "that control is gone. Run controls again.",
+        Refusal::Never(Never::Secret) => {
+            "Goodboy never touches a password, card or one time code field."
+        }
+        Refusal::Never(Never::FileInput) => "Goodboy never touches a file input.",
+        Refusal::Never(Never::LeavesOrigin) => {
+            "Goodboy never follows a link or sends a form to another site, opens a new tab or downloads."
+        }
+        Refusal::Never(Never::Passkey) => "Goodboy never answers a passkey request.",
+        Refusal::Never(Never::Disabled) => "that control is disabled.",
+        Refusal::Never(Never::Covered) => "that control is covered by something else. Scroll or close what covers it.",
+        Refusal::Text(TextRefusal::TooLong) => {
+            "that text is too long: 200 characters in a single line field, 5,000 in a longer one."
+        }
+        Refusal::Text(TextRefusal::Secret) => {
+            "that text looks like a secret, so it was not typed. Never type keys, tokens or passwords."
+        }
+        Refusal::Text(TextRefusal::NotOneLine) => "that field takes a single line.",
+        Refusal::NoText => "type needs --text.",
+        Refusal::NoOption => "choose needs --option.",
+        Refusal::NotTypable => "that control does not take text.",
+        Refusal::NotChoosable => "that control is not a select. Click it, then click an option.",
+        Refusal::Changed => {
+            "the page changed before the act, so nothing was done. Run controls again."
+        }
+        Refusal::PageDidNotAnswer => {
+            "the page did not answer. Run controls again before you try again."
+        }
+        Refusal::NotLent | Refusal::SiteLeft | Refusal::Asleep | Refusal::Busy => "refused.",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::browser::act::wire::ActView;
+
+    const ORIGIN: &str = "https://acme.test";
+
+    fn lend(can_act: bool) -> TabLend {
+        TabLend {
+            tab_id: "t1".into(),
+            session_id: "s1".into(),
+            origin: ORIGIN.into(),
+            lent_at: 1,
+            generation: 1,
+            last_read: None,
+            act: ActView {
+                can_act,
+                ..ActView::fresh()
+            },
+            pending: None,
+        }
+    }
+
+    fn early_of(
+        lend: Option<&TabLend>,
+        state: Option<TabState>,
+        live: Option<&str>,
+    ) -> Result<(), Refusal> {
+        early(EarlyInput {
+            lend,
+            session_id: "s1",
+            state,
+            live_origin: live,
+        })
+    }
+
+    #[test]
+    fn passes_a_lent_live_tab_with_the_right_on_its_own_site() {
+        let held = lend(true);
+        assert_eq!(
+            early_of(Some(&held), Some(TabState::Live), Some(ORIGIN)),
+            Ok(())
+        );
+    }
+
+    #[test]
+    fn checks_the_lend_before_the_right_before_the_tab_before_the_site() {
+        let off = lend(false);
+        let on = lend(true);
+        assert_eq!(
+            early_of(None, Some(TabState::Closed), Some("https://other.test")),
+            Err(Refusal::NotLent)
+        );
+        assert_eq!(
+            early_of(
+                Some(&off),
+                Some(TabState::Asleep),
+                Some("https://other.test")
+            ),
+            Err(Refusal::ActOff)
+        );
+        assert_eq!(
+            early_of(
+                Some(&on),
+                Some(TabState::Asleep),
+                Some("https://other.test")
+            ),
+            Err(Refusal::Asleep)
+        );
+        assert_eq!(
+            early_of(Some(&on), Some(TabState::Live), Some("https://other.test")),
+            Err(Refusal::SiteLeft)
+        );
+        assert_eq!(
+            early_of(Some(&on), Some(TabState::Live), None),
+            Err(Refusal::Unreadable)
+        );
+    }
+
+    #[test]
+    fn refuses_a_lend_of_another_session_a_closed_tab_and_an_unknown_one() {
+        let held = lend(true);
+        let other = early(EarlyInput {
+            lend: Some(&held),
+            session_id: "s2",
+            state: Some(TabState::Live),
+            live_origin: Some(ORIGIN),
+        });
+        assert_eq!(other, Err(Refusal::NotLent));
+        assert_eq!(
+            early_of(Some(&held), Some(TabState::Closed), Some(ORIGIN)),
+            Err(Refusal::NotLent)
+        );
+        assert_eq!(
+            early_of(Some(&held), None, Some(ORIGIN)),
+            Err(Refusal::NotLent)
+        );
+    }
+
+    #[test]
+    fn refuses_a_second_act_while_an_ask_waits_once_the_tab_checks_pass() {
+        use crate::browser::act::desk::{Opened, Planned};
+        use crate::browser::act::wire::Ask;
+        let mut held = lend(true);
+        held.desk()
+            .open(Opened {
+                ask: Ask {
+                    id: "a1".into(),
+                    kind: Verb::Click,
+                    label: "Send".into(),
+                    text: None,
+                    asked_at: 1,
+                    fields: vec![],
+                },
+                turn: None,
+                planned: Planned {
+                    verb: Verb::Click,
+                    reference: "e1".into(),
+                    bound: String::new(),
+                    text: None,
+                    option: None,
+                    to: None,
+                    label: "Send".into(),
+                    run_id: None,
+                },
+            })
+            .expect("opens");
+
+        assert_eq!(
+            early_of(Some(&held), Some(TabState::Live), Some(ORIGIN)),
+            Ok(())
+        );
+        assert_eq!(idle(&held), Err(Refusal::Busy));
+        assert_eq!(idle(&lend(true)), Ok(()));
+        assert_eq!(error_of(&Refusal::Busy).code.as_deref(), Some(ASK_PENDING));
+    }
+
+    fn page(url: &str, has_password: bool) -> PageFacts {
+        PageFacts {
+            url: url.into(),
+            title: "Orders".into(),
+            has_password,
+        }
+    }
+
+    fn button(name: &str) -> Control {
+        Control {
+            tag: "button".into(),
+            name: name.into(),
+            ..Control::default()
+        }
+    }
+
+    fn judged(
+        page: &PageFacts,
+        control: Option<&Control>,
+        verb: Verb,
+        text: Option<&str>,
+    ) -> Result<Judged, Refusal> {
+        judge(JudgeInput {
+            page,
+            control,
+            verb,
+            origin: ORIGIN,
+            text,
+            option: None,
+            is_passkey_busy: false,
+        })
+    }
+
+    #[test]
+    fn checks_the_sign_in_page_before_the_element_before_the_never_list_before_the_text() {
+        let mut secret = Control {
+            tag: "input".into(),
+            kind: "password".into(),
+            is_editable: true,
+            name: "Password".into(),
+            ..Control::default()
+        };
+        let sign_in = page("https://acme.test/login", true);
+        let plain = page("https://acme.test/orders", false);
+        let leak = Some("password: hunter2hunter2");
+
+        assert_eq!(
+            judged(&sign_in, None, Verb::Type, leak),
+            Err(Refusal::SignIn)
+        );
+        assert_eq!(judged(&plain, None, Verb::Type, leak), Err(Refusal::Gone));
+        assert_eq!(
+            judged(&plain, Some(&secret), Verb::Type, leak),
+            Err(Refusal::Never(Never::Secret))
+        );
+        secret.kind = "text".into();
+        secret.name = "Comment".into();
+        assert_eq!(
+            judged(&plain, Some(&secret), Verb::Type, leak),
+            Err(Refusal::Text(TextRefusal::Secret))
+        );
+    }
+
+    #[test]
+    fn checks_the_text_before_it_asks() {
+        let area = Control {
+            tag: "textarea".into(),
+            name: "Comment".into(),
+            is_editable: true,
+            is_multiline: true,
+            ..Control::default()
+        };
+        let plain = page("https://acme.test/orders", false);
+
+        let ok = judged(&plain, Some(&area), Verb::Type, Some("Looks good")).expect("judged");
+
+        assert!(ok.is_ask);
+        assert_eq!(ok.text.as_deref(), Some("Looks good"));
+        assert_eq!(
+            judged(&plain, Some(&area), Verb::Type, None),
+            Err(Refusal::NoText)
+        );
+    }
+
+    #[test]
+    fn a_visible_password_field_or_a_sign_in_host_stops_every_verb() {
+        let control = button("Open filters");
+        for verb in [Verb::Click, Verb::Enter, Verb::Scroll] {
+            assert_eq!(
+                judged(
+                    &page("https://acme.test/", true),
+                    Some(&control),
+                    verb,
+                    None
+                ),
+                Err(Refusal::SignIn)
+            );
+            assert_eq!(
+                judged(
+                    &page("https://accounts.google.com/signin", false),
+                    Some(&control),
+                    verb,
+                    None
+                ),
+                Err(Refusal::SignIn)
+            );
+        }
+    }
+
+    #[test]
+    fn scroll_needs_no_element_and_never_asks() {
+        let plain = page("https://acme.test/orders", false);
+
+        assert_eq!(
+            judged(&plain, None, Verb::Scroll, None),
+            Ok(Judged {
+                is_ask: false,
+                text: None
+            })
+        );
+    }
+
+    #[test]
+    fn choose_needs_an_option_and_a_select() {
+        let plain = page("https://acme.test/orders", false);
+        let select = Control {
+            tag: "select".into(),
+            name: "Status".into(),
+            ..Control::default()
+        };
+        let none = judge(JudgeInput {
+            page: &plain,
+            control: Some(&select),
+            verb: Verb::Choose,
+            origin: ORIGIN,
+            text: None,
+            option: None,
+            is_passkey_busy: false,
+        });
+        let wrong = judge(JudgeInput {
+            page: &plain,
+            control: Some(&button("Status")),
+            verb: Verb::Choose,
+            origin: ORIGIN,
+            text: None,
+            option: Some("Paid"),
+            is_passkey_busy: false,
+        });
+        assert_eq!(none, Err(Refusal::NoOption));
+        assert_eq!(wrong, Err(Refusal::NotChoosable));
+    }
+
+    #[test]
+    fn answers_a_refusal_with_a_code_an_agent_can_act_on() {
+        assert_eq!(error_of(&Refusal::NotLent).code.as_deref(), Some(NOT_LENT));
+        assert_eq!(error_of(&Refusal::SiteLeft).code.as_deref(), Some(NOT_LENT));
+        assert_eq!(error_of(&Refusal::Asleep).code.as_deref(), Some(TAB_ASLEEP));
+        for refusal in [
+            Refusal::ActOff,
+            Refusal::SignIn,
+            Refusal::Gone,
+            Refusal::Never(Never::Covered),
+            Refusal::Text(TextRefusal::Secret),
+        ] {
+            assert_eq!(error_of(&refusal).code.as_deref(), Some(ACT_REFUSED));
+        }
+    }
+}

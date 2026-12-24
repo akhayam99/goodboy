@@ -1,6 +1,8 @@
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, EventTarget, Manager, Runtime, Webview};
 
+use super::act::desk::{DeskRef, Pending};
+use super::act::wire::ActView;
 use super::commands::{check_owner, owned_tab, refuse_browser_caller};
 use super::guard::AppOrigins;
 use super::page_read::origin_of;
@@ -39,6 +41,23 @@ pub(crate) struct TabLend {
     #[serde(skip)]
     pub(crate) generation: u64,
     pub(crate) last_read: Option<LendRead>,
+    #[serde(flatten)]
+    pub(crate) act: ActView,
+    #[serde(skip)]
+    pub(crate) pending: Option<Pending>,
+}
+
+impl TabLend {
+    pub(crate) fn is_asking(&self) -> bool {
+        super::act::desk::is_open(&self.pending)
+    }
+
+    pub(crate) fn desk(&mut self) -> DeskRef<'_> {
+        DeskRef {
+            view: &mut self.act,
+            pending: &mut self.pending,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -67,6 +86,8 @@ pub(crate) struct LendChange {
     state: LendState,
     end_reason: Option<EndReason>,
     last_read: Option<LendRead>,
+    #[serde(flatten)]
+    act: ActView,
 }
 
 impl LendChange {
@@ -78,6 +99,7 @@ impl LendChange {
             state: LendState::Lent,
             end_reason: None,
             last_read: lend.last_read.clone(),
+            act: lend.act.clone(),
         }
     }
 
@@ -121,6 +143,14 @@ pub(crate) fn announce_ends<R: Runtime>(app: &AppHandle<R>) {
             change: &change,
         });
     }
+}
+
+pub(crate) fn announce_lend<R: Runtime>(app: &AppHandle<R>, window_label: &str, lend: &TabLend) {
+    tell(Tell {
+        app,
+        window_label,
+        change: &LendChange::lent(lend),
+    });
 }
 
 pub(crate) fn announce_read<R: Runtime>(app: &AppHandle<R>, noted: Option<(String, LendChange)>) {
@@ -241,20 +271,41 @@ mod tests {
                 what: LendWhat::Console,
                 role: "scout".to_string(),
             }),
+            act: ActView::fresh(),
+            pending: None,
         }
+    }
+
+    fn act_wire() -> serde_json::Value {
+        json!({
+            "canAct": false,
+            "isActSupported": cfg!(target_os = "macos"),
+            "lastAct": null,
+            "ask": null,
+            "isAtSignIn": false,
+            "askEnd": null,
+        })
+    }
+
+    fn with_act(mut wire: serde_json::Value) -> serde_json::Value {
+        let extra = act_wire();
+        wire.as_object_mut()
+            .expect("an object")
+            .extend(extra.as_object().expect("an object").clone());
+        wire
     }
 
     #[test]
     fn wire_shape_tab_lend() {
         assert_wire_value(
             &lend(),
-            json!({
+            with_act(json!({
                 "tabId": "0f1e",
                 "sessionId": "harborline",
                 "origin": "https://acme.test",
                 "lentAt": 1000,
                 "lastRead": { "at": 2000, "what": "console", "role": "scout" },
-            }),
+            })),
         );
     }
 
@@ -267,13 +318,13 @@ mod tests {
 
         assert_wire_value(
             &unread,
-            json!({
+            with_act(json!({
                 "tabId": "0f1e",
                 "sessionId": "harborline",
                 "origin": "https://acme.test",
                 "lentAt": 1000,
                 "lastRead": null,
-            }),
+            })),
         );
     }
 
@@ -281,14 +332,14 @@ mod tests {
     fn wire_shape_a_lend_event_and_its_end() {
         assert_wire_value(
             &LendChange::lent(&lend()),
-            json!({
+            with_act(json!({
                 "tabId": "0f1e",
                 "sessionId": "harborline",
                 "origin": "https://acme.test",
                 "state": "lent",
                 "endReason": null,
                 "lastRead": { "at": 2000, "what": "console", "role": "scout" },
-            }),
+            })),
         );
         for (reason, word) in [
             (EndReason::Origin, "origin"),
@@ -299,14 +350,14 @@ mod tests {
         ] {
             assert_wire_value(
                 &LendChange::ended(&lend(), reason),
-                json!({
+                with_act(json!({
                     "tabId": "0f1e",
                     "sessionId": "harborline",
                     "origin": "https://acme.test",
                     "state": "ended",
                     "endReason": word,
                     "lastRead": { "at": 2000, "what": "console", "role": "scout" },
-                }),
+                })),
             );
         }
     }

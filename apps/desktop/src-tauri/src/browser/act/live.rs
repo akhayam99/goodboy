@@ -1,0 +1,240 @@
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager, Runtime, Url, Webview};
+
+use super::acts::{self, Actor, Answer, Answering, Env, Outbox, Page, Request, Script};
+use super::controls::{self, Listing};
+use super::desk::DeskRefusal;
+use super::reply;
+use super::wait::{self, Poll};
+use crate::browser::guard::{self, AppOrigins};
+use crate::browser::lend::{announce_ends, announce_lend, TabLend};
+use crate::browser::reason::{self, ASK_GONE, PAGE_TEXT_UNAVAILABLE};
+use crate::browser::registry::BrowserRegistry;
+use crate::platform::{web_act, web_url};
+use crate::query_bridge::protocol::BridgeError;
+use crate::query_bridge::TurnId;
+use crate::util::{now_ms, MessageError};
+
+const ACT_SCRIPT: &str = include_str!("act.js");
+
+static NEXT_ASK: AtomicU64 = AtomicU64::new(1);
+
+fn next_ask_id() -> String {
+    format!("ask-{}", NEXT_ASK.fetch_add(1, Ordering::Relaxed))
+}
+
+struct LivePage<R: Runtime> {
+    webview: Option<Webview<R>>,
+}
+
+impl<R: Runtime> Page for LivePage<R> {
+    fn run(&self, script: &Script<'_>) -> Result<String, MessageError> {
+        let Some(webview) = &self.webview else {
+            return Err(reason::failed(PAGE_TEXT_UNAVAILABLE));
+        };
+        web_act::run_act(
+            webview,
+            web_act::ActCall {
+                body: ACT_SCRIPT,
+                arguments: &[
+                    ("op", script.op),
+                    ("ref", script.reference),
+                    ("text", script.text),
+                    ("option", script.option),
+                    ("to", script.to),
+                    ("expect", script.expect),
+                ],
+            },
+            PAGE_TEXT_UNAVAILABLE,
+        )
+    }
+
+    fn live_url(&self) -> Option<Url> {
+        self.webview.as_ref().and_then(web_url::live_url_of)
+    }
+}
+
+struct LiveOutbox<'a, R: Runtime> {
+    app: &'a AppHandle<R>,
+}
+
+impl<R: Runtime> Outbox for LiveOutbox<'_, R> {
+    fn lend_changed(&self, window_label: &str, lend: &TabLend) {
+        announce_lend(self.app, window_label, lend);
+    }
+
+    fn lends_ended(&self) {
+        announce_ends(self.app);
+    }
+}
+
+fn with_env<R: Runtime, T>(app: &AppHandle<R>, tab_id: &str, run: impl FnOnce(&Env<'_>) -> T) -> T {
+    let registry = app.state::<BrowserRegistry>();
+    let origins = AppOrigins::of_app(app);
+    let page = LivePage {
+        webview: app.get_webview(&guard::label_of(tab_id)),
+    };
+    let outbox = LiveOutbox { app };
+    let ask_id = next_ask_id;
+    run(&Env {
+        registry: &registry,
+        origins: &origins,
+        page: &page,
+        outbox: &outbox,
+        now_ms: now_ms(),
+        ask_id: &ask_id,
+    })
+}
+
+pub(crate) struct ActCall<'a> {
+    pub(crate) actor: Actor,
+    pub(crate) tab_id: &'a str,
+    pub(crate) verb: super::facts::Verb,
+    pub(crate) reference: &'a str,
+    pub(crate) text: Option<&'a str>,
+    pub(crate) option: Option<&'a str>,
+    pub(crate) to: Option<&'a str>,
+}
+
+pub(crate) fn act<R: Runtime>(
+    app: &AppHandle<R>,
+    ActCall {
+        actor,
+        tab_id,
+        verb,
+        reference,
+        text,
+        option,
+        to,
+    }: ActCall<'_>,
+) -> Result<Value, BridgeError> {
+    with_env(app, tab_id, |env| {
+        acts::act(
+            env,
+            &actor,
+            Request {
+                tab_id,
+                verb,
+                reference,
+                text,
+                option,
+                to,
+            },
+        )
+        .map(|answer: Answer| reply::of_answer(&answer))
+    })
+}
+
+pub(crate) struct ListCall<'a> {
+    pub(crate) tab_id: &'a str,
+    pub(crate) session_id: &'a str,
+    pub(crate) role: &'a str,
+}
+
+pub(crate) fn list<R: Runtime>(
+    app: &AppHandle<R>,
+    ListCall {
+        tab_id,
+        session_id,
+        role,
+    }: ListCall<'_>,
+) -> Result<Value, BridgeError> {
+    with_env(app, tab_id, |env| {
+        controls::controls(
+            env,
+            Listing {
+                tab_id,
+                session_id,
+                role,
+            },
+        )
+    })
+    .and_then(|answer| {
+        serde_json::to_value(answer).map_err(|error| BridgeError::from(error.to_string()))
+    })
+}
+
+pub(crate) struct WaitCall<'a> {
+    pub(crate) tab_id: &'a str,
+    pub(crate) session_id: &'a str,
+    pub(crate) ask_id: &'a str,
+    pub(crate) turn: Option<TurnId>,
+}
+
+pub(crate) async fn wait<R: Runtime>(
+    app: &AppHandle<R>,
+    WaitCall {
+        tab_id,
+        session_id,
+        ask_id,
+        turn,
+    }: WaitCall<'_>,
+) -> Result<Value, BridgeError> {
+    let polled = wait::wait_loop(wait::WAIT_LIMIT, wait::WAIT_STEP, || {
+        let registry = app.state::<BrowserRegistry>();
+        let polled = wait::poll_once(Poll {
+            registry: &registry,
+            tab_id,
+            session_id,
+            ask_id,
+            turn,
+        });
+        announce_ends(app);
+        polled
+    })
+    .await;
+    wait::settled_value(polled, ask_id)
+}
+
+pub(crate) struct AnswerCall<'a> {
+    pub(crate) tab_id: &'a str,
+    pub(crate) session_id: &'a str,
+    pub(crate) ask_id: &'a str,
+    pub(crate) is_allowed: bool,
+}
+
+pub(crate) fn answer<R: Runtime>(
+    app: &AppHandle<R>,
+    AnswerCall {
+        tab_id,
+        session_id,
+        ask_id,
+        is_allowed,
+    }: AnswerCall<'_>,
+) -> Result<(), MessageError> {
+    with_env(app, tab_id, |env| {
+        acts::answer(
+            env,
+            Answering {
+                tab_id,
+                session_id,
+                ask_id,
+                is_allowed,
+            },
+        )
+    })
+    .map_err(|refusal| match refusal {
+        DeskRefusal::Gone | DeskRefusal::Busy => reason::refused(ASK_GONE),
+    })
+}
+
+pub(crate) fn turn_ended<R: Runtime>(app: &AppHandle<R>, pid: u32) {
+    let Some(registry) = app.try_state::<BrowserRegistry>() else {
+        return;
+    };
+    for (window_label, lend) in registry.update_each_lend(|lend| lend.desk().end_for_turn(pid)) {
+        announce_lend(app, &window_label, &lend);
+    }
+}
+
+pub(crate) fn after_navigation<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
+    let Some(registry) = app.try_state::<BrowserRegistry>() else {
+        return;
+    };
+    let ended = registry.update_lend(tab_id, |lend| lend.desk().end_ask());
+    if let Some(update) = ended.filter(|update| update.out) {
+        announce_lend(app, &update.window_label, &update.lend);
+    }
+}

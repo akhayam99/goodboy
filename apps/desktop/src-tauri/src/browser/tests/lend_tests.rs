@@ -124,7 +124,13 @@ fn tells_the_window_the_origin_and_no_page_content() {
     assert_eq!(
         keys,
         vec![
+            "ask",
+            "askEnd",
+            "canAct",
             "endReason",
+            "isActSupported",
+            "isAtSignIn",
+            "lastAct",
             "lastRead",
             "origin",
             "sessionId",

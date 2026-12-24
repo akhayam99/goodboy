@@ -1,0 +1,179 @@
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum Verb {
+    Click,
+    Type,
+    Choose,
+    Enter,
+    Scroll,
+}
+
+impl Verb {
+    pub(crate) fn script_op(self) -> &'static str {
+        match self {
+            Verb::Click => "click",
+            Verb::Type => "type",
+            Verb::Choose => "choose",
+            Verb::Enter => "enter",
+            Verb::Scroll => "scroll",
+        }
+    }
+
+    pub(crate) fn from_word(word: &str) -> Option<Self> {
+        match word {
+            "click" => Some(Verb::Click),
+            "type" => Some(Verb::Type),
+            "choose" => Some(Verb::Choose),
+            "enter" => Some(Verb::Enter),
+            "scroll" => Some(Verb::Scroll),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct FormField {
+    pub(crate) label: String,
+    pub(crate) value: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct FormFacts {
+    pub(crate) method: String,
+    pub(crate) action: String,
+    pub(crate) has_submit: bool,
+    pub(crate) fields: Vec<FormField>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct Control {
+    #[serde(rename = "ref")]
+    pub(crate) reference: String,
+    pub(crate) tag: String,
+    pub(crate) role: String,
+    #[serde(rename = "type")]
+    pub(crate) kind: String,
+    pub(crate) name: String,
+    pub(crate) value: String,
+    pub(crate) options: Vec<String>,
+    pub(crate) is_on: bool,
+    pub(crate) is_disabled: bool,
+    pub(crate) is_covered: bool,
+    pub(crate) is_editable: bool,
+    pub(crate) is_multiline: bool,
+    pub(crate) href: String,
+    pub(crate) href_raw: String,
+    pub(crate) target: String,
+    pub(crate) has_download: bool,
+    pub(crate) has_popup: bool,
+    pub(crate) autocomplete: String,
+    pub(crate) field_name: String,
+    pub(crate) is_submit: bool,
+    pub(crate) form: Option<FormFacts>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct PageFacts {
+    pub(crate) url: String,
+    pub(crate) title: String,
+    pub(crate) has_password: bool,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct ControlList {
+    pub(crate) page: PageFacts,
+    pub(crate) controls: Vec<Control>,
+    pub(crate) is_cut: bool,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct ControlRead {
+    pub(crate) page: PageFacts,
+    pub(crate) control: Option<Control>,
+    pub(crate) bound: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct ActOutcome {
+    pub(crate) ok: bool,
+    pub(crate) error: Option<String>,
+    pub(crate) before: PageFacts,
+    pub(crate) after: PageFacts,
+}
+
+pub(crate) fn parse<T: serde::de::DeserializeOwned>(raw: &str) -> Option<T> {
+    let value: serde_json::Value = serde_json::from_str(raw.trim()).ok()?;
+    match value {
+        serde_json::Value::String(inner) => serde_json::from_str(&inner).ok(),
+        object @ serde_json::Value::Object(_) => serde_json::from_value(object).ok(),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn reads_a_control_the_page_script_described() {
+        let raw = json!({
+            "ref": "e3", "tag": "input", "role": "", "type": "text", "name": "Customer",
+            "value": "Acme", "isEditable": true, "hrefRaw": "",
+            "form": { "method": "post", "action": "https://acme.test/x", "hasSubmit": true,
+                      "fields": [{ "label": "Customer", "value": "Acme" }] }
+        })
+        .to_string();
+
+        let control: Control = parse(&raw).expect("reads");
+
+        assert_eq!(control.reference, "e3");
+        assert_eq!(control.kind, "text");
+        assert!(control.is_editable);
+        assert!(!control.is_covered);
+        assert_eq!(control.form.expect("form").fields[0].label, "Customer");
+    }
+
+    #[test]
+    fn reads_an_answer_the_script_returned_as_text_or_as_an_object() {
+        let inner = json!({ "page": { "url": "https://acme.test/", "title": "Orders" } });
+
+        let as_text: ControlList = parse(&json!(inner.to_string()).to_string()).expect("text");
+        let as_object: ControlList = parse(&inner.to_string()).expect("object");
+
+        assert_eq!(as_text.page.title, "Orders");
+        assert_eq!(as_object.page.url, "https://acme.test/");
+    }
+
+    #[test]
+    fn reads_nothing_from_an_answer_that_is_not_an_object() {
+        assert!(parse::<ControlList>("").is_none());
+        assert!(parse::<ControlList>("42").is_none());
+        assert!(parse::<ControlList>("\"\"").is_none());
+    }
+
+    #[test]
+    fn names_the_five_verbs_both_ways() {
+        for (word, verb) in [
+            ("click", Verb::Click),
+            ("type", Verb::Type),
+            ("choose", Verb::Choose),
+            ("enter", Verb::Enter),
+            ("scroll", Verb::Scroll),
+        ] {
+            assert_eq!(Verb::from_word(word), Some(verb));
+            assert_eq!(verb.script_op(), word);
+        }
+        assert_eq!(Verb::from_word("go"), None);
+    }
+}

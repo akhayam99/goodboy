@@ -1,0 +1,134 @@
+use serde::Serialize;
+
+use super::facts::Verb;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct LastAct {
+    pub(crate) at: i64,
+    pub(crate) kind: Verb,
+    pub(crate) label: String,
+    pub(crate) text: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AskField {
+    pub(crate) label: String,
+    pub(crate) value: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Ask {
+    pub(crate) id: String,
+    pub(crate) kind: Verb,
+    pub(crate) label: String,
+    pub(crate) text: Option<String>,
+    pub(crate) asked_at: i64,
+    pub(crate) fields: Vec<AskField>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum AskEnd {
+    TurnEnded,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ActView {
+    pub(crate) can_act: bool,
+    pub(crate) is_act_supported: bool,
+    pub(crate) last_act: Option<LastAct>,
+    pub(crate) ask: Option<Ask>,
+    pub(crate) is_at_sign_in: bool,
+    pub(crate) ask_end: Option<AskEnd>,
+}
+
+impl ActView {
+    pub(crate) fn fresh() -> Self {
+        Self {
+            is_act_supported: crate::platform::web_act::is_supported(),
+            ..Self::default()
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::util::wire_shape::assert_wire_value;
+
+    #[test]
+    fn wire_shape_act_view() {
+        let view = ActView {
+            can_act: true,
+            is_act_supported: true,
+            last_act: Some(LastAct {
+                at: 1_000,
+                kind: Verb::Type,
+                label: "Customer".into(),
+                text: Some("Northwind 42".into()),
+            }),
+            ask: Some(Ask {
+                id: "ask-1".into(),
+                kind: Verb::Click,
+                label: "Send invoice".into(),
+                text: None,
+                asked_at: 2_000,
+                fields: vec![AskField {
+                    label: "Customer".into(),
+                    value: "Acme".into(),
+                }],
+            }),
+            is_at_sign_in: false,
+            ask_end: Some(AskEnd::TurnEnded),
+        };
+
+        assert_wire_value(
+            &view,
+            json!({
+                "canAct": true,
+                "isActSupported": true,
+                "lastAct": { "at": 1000, "kind": "type", "label": "Customer", "text": "Northwind 42" },
+                "ask": {
+                    "id": "ask-1", "kind": "click", "label": "Send invoice", "text": null,
+                    "askedAt": 2000, "fields": [{ "label": "Customer", "value": "Acme" }]
+                },
+                "isAtSignIn": false,
+                "askEnd": "turnEnded",
+            }),
+        );
+    }
+
+    #[test]
+    fn wire_shape_a_fresh_view_is_read_only_with_nothing_to_say() {
+        assert_wire_value(
+            &ActView::fresh(),
+            json!({
+                "canAct": false,
+                "isActSupported": cfg!(target_os = "macos"),
+                "lastAct": null,
+                "ask": null,
+                "isAtSignIn": false,
+                "askEnd": null,
+            }),
+        );
+    }
+
+    #[test]
+    fn names_every_verb_a_line_can_say() {
+        for (verb, word) in [
+            (Verb::Click, "click"),
+            (Verb::Type, "type"),
+            (Verb::Choose, "choose"),
+            (Verb::Enter, "enter"),
+            (Verb::Scroll, "scroll"),
+        ] {
+            assert_eq!(serde_json::to_value(verb).expect("encodes"), json!(word));
+        }
+    }
+}
