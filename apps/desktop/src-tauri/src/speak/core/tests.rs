@@ -604,6 +604,40 @@ fn a_helper_that_never_answers_is_dropped_after_the_timeout_and_started_again() 
 }
 
 #[test]
+fn a_helper_that_stalls_mid_sound_fails_the_line_after_the_timeout() {
+    let mut rig = rig();
+    let line = rig.started("main", "r1");
+    rig.audio(1, line, 1);
+    rig.pull(Duration::ZERO);
+    rig.now = ANSWER_TIMEOUT - Duration::from_millis(1);
+    rig.tick();
+    assert_eq!(
+        rig.states().last(),
+        Some(&state("r1", ReplyState::Speaking))
+    );
+    rig.now += Duration::from_millis(1);
+    rig.tick();
+    assert_eq!(rig.states().last(), Some(&state("r1", ReplyState::Failed)));
+    assert_eq!(rig.last_reason().as_deref(), Some(HELPER_STOPPED));
+    assert_eq!(rig.world.lock().expect("world").launches, 1);
+}
+
+#[test]
+fn an_output_that_stalls_after_the_line_was_made_fails_it_and_keeps_the_helper() {
+    let mut rig = rig();
+    let line = rig.started("main", "r1");
+    rig.audio(1, line, 1);
+    rig.done(1, line, DoneReason::Finished);
+    rig.pull(Duration::ZERO);
+    rig.now = ANSWER_TIMEOUT;
+    rig.tick();
+    assert_eq!(rig.states().last(), Some(&state("r1", ReplyState::Failed)));
+    assert_eq!(rig.last_reason().as_deref(), Some(SPEAK_FAILED));
+    rig.speak("main", "r2");
+    assert_eq!(rig.world.lock().expect("world").launches, 1);
+}
+
+#[test]
 fn a_helper_whose_pipe_is_broken_fails_after_one_restart() {
     let mut rig = rig();
     rig.world.lock().expect("world").is_helper_deaf = true;
@@ -734,9 +768,13 @@ fn the_output_closes_ten_seconds_after_the_line_and_the_helper_after_five_minute
 fn a_line_in_progress_keeps_the_helper_past_five_minutes() {
     let mut rig = rig();
     let line = rig.started("main", "r1");
-    rig.audio(1, line, 1);
-    rig.now += IDLE_EXIT * 2;
-    rig.tick();
+    let mut spoken_for = Duration::ZERO;
+    while spoken_for < IDLE_EXIT * 2 {
+        rig.audio(1, line, 1);
+        rig.now += ANSWER_TIMEOUT / 2;
+        rig.tick();
+        spoken_for += ANSWER_TIMEOUT / 2;
+    }
     assert_eq!(rig.world.lock().expect("world").open_streams, 1);
     assert_eq!(rig.world.lock().expect("world").launches, 1);
     assert_eq!(rig.core.wait(rig.now), Some(WATCH));

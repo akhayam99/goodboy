@@ -101,7 +101,7 @@ struct Active {
     phase: Phase,
     has_spoken: bool,
     has_audio: bool,
-    awaiting_since: Option<Duration>,
+    heard_at: Duration,
     restarts: u8,
 }
 
@@ -242,7 +242,7 @@ impl Core {
             phase: Phase::Waiting,
             has_spoken: false,
             has_audio: false,
-            awaiting_since: Some(now),
+            heard_at: now,
             restarts: 0,
         });
         self.drive(now);
@@ -374,7 +374,7 @@ impl Core {
         }
         active.restarts += 1;
         active.phase = Phase::Waiting;
-        active.awaiting_since = Some(now);
+        active.heard_at = now;
         self.drive(now);
     }
 
@@ -447,7 +447,7 @@ impl Core {
                     return;
                 }
                 active.has_audio = true;
-                active.awaiting_since = None;
+                active.heard_at = now;
                 self.ports.player.push(id, &frame.samples);
             }
             Response::Done { id, reason, .. } => {
@@ -462,7 +462,7 @@ impl Core {
                     log::warn!("[speak] line_cut_short reply={}", active.said.reply_id);
                 }
                 active.phase = Phase::Made;
-                active.awaiting_since = None;
+                active.heard_at = now;
                 self.ports.player.end(id);
             }
             Response::Pong { .. } => {}
@@ -560,10 +560,12 @@ impl Core {
             }
             return;
         };
-        let is_silent = active
-            .awaiting_since
-            .is_some_and(|since| now.saturating_sub(since) >= ANSWER_TIMEOUT);
-        if is_silent {
+        let is_stalled = now.saturating_sub(active.heard_at) >= ANSWER_TIMEOUT;
+        if is_stalled && active.is_all_made() {
+            log::warn!("[speak] output_stopped_playing");
+            return self.fail(SPEAK_FAILED, now);
+        }
+        if is_stalled {
             log::warn!("[speak] helper_stopped_answering");
             return self.lost_helper(now);
         }
