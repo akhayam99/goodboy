@@ -76,6 +76,7 @@ const turnsOf = ({ text }: TextParams): ReadonlyArray<VoiceTurn> =>
     const steps = textLinesOf({ value: entry.steps });
     const reads = textLinesOf({ value: entry.reads });
     const asked = turnAskedOf({ value: entry.asked });
+    const tools = textLinesOf({ value: entry.tools });
     return [
       {
         id,
@@ -89,6 +90,7 @@ const turnsOf = ({ text }: TextParams): ReadonlyArray<VoiceTurn> =>
         ...(asked === null ? {} : { asked }),
         ...(entry.isTainted === true ? { isTainted: true } : {}),
         ...(isJsonArray(entry.rows) ? { rows: refsOfEntries({ entries: entry.rows }) } : {}),
+        ...(tools === null ? {} : { tools }),
       },
     ];
   });

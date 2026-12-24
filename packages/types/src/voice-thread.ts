@@ -31,6 +31,7 @@ export type VoiceTurn = {
   readonly asked?: VoiceTurnAsked;
   readonly isTainted?: boolean;
   readonly rows?: ReadonlyArray<VoiceFocusRef>;
+  readonly tools?: ReadonlyArray<string>;
 };
 
 export type VoiceThreadRecord = {

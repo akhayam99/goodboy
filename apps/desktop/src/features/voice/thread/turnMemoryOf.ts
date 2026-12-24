@@ -9,7 +9,9 @@ type Params = {
   readonly plan: Plan | null;
 };
 
-type TurnMemory = Pick<VoiceTurnInput, 'reads' | 'steps' | 'answer' | 'rows'>;
+type TurnMemory = Pick<VoiceTurnInput, 'reads' | 'steps' | 'answer' | 'rows' | 'tools'>;
+
+const TOOLS_KEPT = 3;
 
 export const turnMemoryOf = ({ items, plan }: Params): TurnMemory => {
   const reads = items.flatMap((item) =>
@@ -25,10 +27,15 @@ export const turnMemoryOf = ({ items, plan }: Params): TurnMemory => {
     .flatMap(({ target, label }) =>
       target.kind === 'session' ? [{ kind: 'session', id: target.sessionId, label }] : [],
     );
+  const tools = [...new Set((plan?.steps ?? []).map((step) => step.commandId))].slice(
+    0,
+    TOOLS_KEPT,
+  );
   return {
     reads,
     steps,
     ...(answer === undefined ? {} : { answer }),
-    ...(rows.length > 1 ? { rows } : {}),
+    ...(rows.length > 0 ? { rows } : {}),
+    ...(tools.length > 0 ? { tools } : {}),
   };
 };

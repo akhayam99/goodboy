@@ -12,5 +12,6 @@ export const rowsShownOf = ({ refs, rows }: Params): ReadonlyArray<VoiceFocusRef
     (ref, index) => given.findIndex((other) => other.id === ref.id) === index,
   );
   const isOneKind = shown.every((ref) => ref.kind === shown[0]?.kind);
-  return shown.length > 1 && isOneKind ? shown.slice(0, VOICE_MEMORY_LIMITS.rows) : [];
+  const least = rows === undefined ? 2 : 1;
+  return shown.length >= least && isOneKind ? shown.slice(0, VOICE_MEMORY_LIMITS.rows) : [];
 };

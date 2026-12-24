@@ -15,6 +15,7 @@ import { SKIPPED_BY_FAILURE } from './skippedByFailure';
 import { stepOf } from './stepOf';
 import type { GetFn, SetFn } from './types';
 import { syncPlanHistory } from './syncPlanHistory';
+import { noteAskedTurn } from './noteAskedTurn';
 import { notePlanTurn } from './notePlanTurn';
 
 type Params = {
@@ -145,6 +146,13 @@ const resolveStep = async ({
           ...moreOf({ result }),
         },
       },
+    });
+    await noteAskedTurn({
+      get,
+      planId,
+      run,
+      question: result.question,
+      options: result.candidates.map((candidate) => candidate.label),
     });
     return 'paused';
   }

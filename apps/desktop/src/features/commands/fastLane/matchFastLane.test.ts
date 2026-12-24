@@ -33,6 +33,14 @@ const firstStepOf = ({ said }: FirstParams) => {
 };
 
 describe('words the fast lane read wrong', () => {
+  it.each([
+    'add a test for the half even rounding',
+    'aggiungi un test per il retry dei webhook',
+    'write a test for the settlement export',
+  ])('never reads the coding work "%s" as a new session', (said) => {
+    expect(firstStepOf({ said })?.commandId).not.toBe('session.start');
+  });
+
   it.each(['ask for a review on the pr', 'chiedi una review sulla pr'])(
     'never reads "%s" as a change to the plan',
     (said) => {

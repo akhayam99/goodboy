@@ -12,4 +12,5 @@ export type VoiceTurnInput = {
   readonly answer?: string;
   readonly asked?: VoiceTurnAsked;
   readonly rows?: ReadonlyArray<VoiceFocusRef>;
+  readonly tools?: ReadonlyArray<string>;
 };
