@@ -1,4 +1,6 @@
 import { untrustedBlock } from '../untrustedBlock';
+import { stampOf } from './stampOf';
+import { turnLineOf } from './turnLineOf';
 import type { VoiceContext } from './voiceTypes';
 
 type Params = {
@@ -18,16 +20,18 @@ export const contextBlockOf = ({ context }: Params): ReadonlyArray<string> => {
             .map((ref) => `${ref.label} (${ref.kind})`)
             .join('; ')}`,
         ]),
-    ...context.turns.map(
-      (turn) => `Turn: said ${JSON.stringify(turn.said)}, did "${turn.headline}", ${turn.outcome}`,
+    ...context.turns.map((turn, index) =>
+      turnLineOf({ turn, isNewest: index === context.turns.length - 1, isForSummary: false }),
     ),
   ];
   if (lines.length === 0) {
     return [];
   }
+  const now = context.now === undefined ? null : stampOf({ at: context.now });
   return [
-    'Conversation so far:',
+    'Conversation so far, oldest turn first:',
     untrustedBlock({ source: 'the conversation so far', text: lines.join('\n') }),
+    ...(now === null ? [] : [`Now: ${now}`]),
     '',
   ];
 };

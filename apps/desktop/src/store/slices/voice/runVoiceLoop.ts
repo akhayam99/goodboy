@@ -11,13 +11,15 @@ import type { VoiceFocusRef, VoiceHistoryStatus, VoiceTurnItem } from '@goodboy/
 import { formatError } from '@goodboy/ui';
 import type { PlanInputStep } from '../../../features/commands/plan';
 import { settleGuessedSteps } from '../../../features/commands/settleGuessedSteps';
+import { heardFixOf } from '../../../features/voice/heardFixOf';
 import { endTextOf } from '../../../features/voice/loop/endTextOf';
 import { loopTurnOf } from '../../../features/voice/loop/loopTurnOf';
 import { lookConclusionOf } from '../../../features/voice/loop/lookConclusionOf';
-import { lookLabelOf } from '../../../features/voice/loop/lookLabelOf';
+import { readItemOf } from '../../../features/voice/loop/readItemOf';
 import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
 import { targetRefOf } from '../../../features/voice/loop/targetRefOf';
 import { voiceTurnInputOf } from '../../../features/voice/loop/voiceTurnInputOf';
+import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlistOf';
 import { commandToolsOf } from '../../../features/voice/tools/commandToolsOf';
 import { handleTableOf } from '../../../features/voice/tools/handleTableOf';
@@ -26,6 +28,7 @@ import { hasOutsideTitle } from '../../../features/voice/tools/hasOutsideTitle';
 import { runLookTool } from '../../../features/voice/tools/runLookTool';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { addLoopItems } from './addLoopItems';
+import { appendPlanSteps } from './planSteps/appendPlanSteps';
 import { LOOP_KEY } from './loopKey';
 import type { LoopRuns } from './loopRuns';
 import { patchHeard } from './patchHeard';
@@ -45,7 +48,6 @@ import { voiceWarmPool } from './warm/voiceWarmPool';
 import { closeLoopTurn } from './closeLoopTurn';
 import { REPLACED_BY_NEWER } from './replacedByNewer';
 import { stopLoop } from './stopLoop';
-import { waitingStepOf } from './waitingStepOf';
 import { writeTurn } from './writeTurn';
 
 type Deps = {
@@ -64,6 +66,7 @@ type EndParams = {
   readonly outcome: string;
   readonly headline: string;
   readonly refs?: ReadonlyArray<VoiceFocusRef>;
+  readonly asked?: AskedParams;
 };
 
 type Step = 'next' | 'wait' | 'over';
@@ -108,6 +111,7 @@ type SaveParams = {
 
 type AskedParams = {
   readonly question: string;
+  readonly options: ReadonlyArray<string>;
 };
 
 export const runVoiceLoop =
@@ -121,6 +125,7 @@ export const runVoiceLoop =
     source,
     focus,
     workspaceId,
+    isMemoryTainted,
   }: LoopParams): Promise<UtteranceRoute> => {
     const claim = latest.claim({ key: LOOP_KEY });
     const screen = ports.readScreen();
@@ -147,6 +152,7 @@ export const runVoiceLoop =
     let isFinal = false;
     let lastLookAt: number | null = null;
     let planId: string | null = null;
+    let shown = said;
     const results: Array<VoiceToolResult> = [];
     const phrase = createVoicePhrase({ pool: voiceWarmPool });
     let sentResults: number | undefined;
@@ -198,7 +204,7 @@ export const runVoiceLoop =
         get,
         entry: loopTurnOf({
           id: heardId,
-          said,
+          said: shown,
           source,
           language,
           outcome: outcome ?? previous?.outcome ?? '',
@@ -211,7 +217,14 @@ export const runVoiceLoop =
       });
     };
 
-    const end = async ({ status, text, outcome, headline, refs }: EndParams): Promise<void> => {
+    const end = async ({
+      status,
+      text,
+      outcome,
+      headline,
+      refs,
+      asked,
+    }: EndParams): Promise<void> => {
       phase = 'over';
       phrase.close();
       if (text !== null) {
@@ -219,31 +232,47 @@ export const runVoiceLoop =
       }
       patchLoop({ set, loopId: heardId, patch: { status } });
       const plan = planId === null ? null : get().voicePlan;
+      const loop = get().voiceLoop;
+      const items = loop !== null && loop.id === heardId ? loop.items : [];
       await save({ status: status === 'failed' ? 'failed' : 'done', outcome });
-      if (workspaceId === null || status === 'waiting') {
+      if (workspaceId === null) {
         return;
       }
       await get().recordVoiceTurn({
         workspaceId,
         turn: {
           id: planId ?? heardId,
-          said,
+          said: shown,
           headline,
           isTainted,
           outcome,
           refs: plan === null ? (refs ?? []) : ports.focusOf({ plan, state: get() }),
+          ...turnMemoryOf({ items, plan }),
+          ...(asked === undefined ? {} : { asked: { ...asked, picked: null } }),
         },
       });
     };
 
-    const endAsked = async ({ question }: AskedParams): Promise<void> => {
+    const endAsked = async ({ question, options }: AskedParams): Promise<void> => {
       patchHeard({ set, heardId, patch: { verdict: 'planned', question } });
       await end({
         status: 'waiting',
         text: null,
         outcome: 'Asked back',
         headline: question,
+        asked: { question, options },
       });
+    };
+
+    const noteHeard = ({ answer }: AnswerParams): void => {
+      const isFixable = answer.kind === 'calls' || answer.kind === 'ask' || answer.kind === 'say';
+      const fixed =
+        source === 'voice' && isFixable ? heardFixOf({ raw: said, heard: answer.heard }) : null;
+      if (fixed === null) {
+        return;
+      }
+      shown = fixed;
+      add({ items: [{ kind: 'heard', raw: said }] });
     };
 
     const lookRound = ({ answer }: CallsParams): void => {
@@ -281,17 +310,8 @@ export const runVoiceLoop =
           isTainted = isTainted || isOutside;
           lastLookAt = now;
           results.push({ tool: call.tool, argsLine, text: JSON.stringify(run.data), isUntrusted });
-          add({
-            items: [
-              {
-                kind: 'read',
-                tool: call.tool,
-                label: lookLabelOf({ tool: call.tool }),
-                concluded: lookConclusionOf({ tool: call.tool, data: run.data }),
-                isUntrusted: isOutside,
-              },
-            ],
-          });
+          const concluded = lookConclusionOf({ tool: call.tool, data: run.data });
+          add({ items: [readItemOf({ tool: call.tool, concluded, isUntrusted: isOutside })] });
         }
         if (!run.isOk) {
           results.push({
@@ -301,15 +321,7 @@ export const runVoiceLoop =
             isUntrusted: false,
           });
           add({
-            items: [
-              {
-                kind: 'read',
-                tool: call.tool,
-                label: lookLabelOf({ tool: call.tool }),
-                concluded: run.reason,
-                isUntrusted: false,
-              },
-            ],
+            items: [readItemOf({ tool: call.tool, concluded: run.reason, isUntrusted: false })],
           });
         }
       }
@@ -408,6 +420,7 @@ export const runVoiceLoop =
           ports,
           isCurrent: planClaim.isCurrent,
           isTainted: () => isTainted,
+          isMemoryTainted: () => isMemoryTainted,
           focus,
           workspaceId: phraseWorkspaceId,
           handles,
@@ -417,7 +430,7 @@ export const runVoiceLoop =
         seedPlan({
           set,
           planId: newPlanId,
-          utterance: said,
+          utterance: shown,
           language,
           source,
           steps: inputs,
@@ -426,23 +439,7 @@ export const runVoiceLoop =
         patchLoop({ set, loopId: heardId, patch: { planId: newPlanId } });
       }
       if (planId !== null && firstIndex > 0) {
-        const appendedTo = planId;
-        set((state) =>
-          state.voicePlan === null || state.voicePlan.id !== appendedTo
-            ? {}
-            : {
-                voicePlan: {
-                  ...state.voicePlan,
-                  status: 'running',
-                  steps: [
-                    ...state.voicePlan.steps,
-                    ...inputs.map((step, offset) =>
-                      waitingStepOf({ index: firstIndex + offset, step }),
-                    ),
-                  ],
-                },
-              },
-        );
+        appendPlanSteps({ set, planId, firstIndex, steps: inputs });
       }
       const runningPlanId = planId;
       if (runningPlanId === null) {
@@ -509,7 +506,7 @@ export const runVoiceLoop =
             { kind: 'choice', question: answer.question, options: answer.options, picked: null },
           ],
         });
-        await endAsked({ question: answer.question });
+        await endAsked({ question: answer.question, options: answer.options });
         return 'over';
       }
       const sayRefs = answer.targets.flatMap((handle) =>
@@ -566,6 +563,7 @@ export const runVoiceLoop =
               callsLeft: VOICE_LOOP_LIMITS.calls - calls,
               results,
               isTainted,
+              isSpoken: source === 'voice',
               ...(sentResults === undefined ? {} : { sentResults }),
             }),
             complete,
@@ -581,6 +579,9 @@ export const runVoiceLoop =
         }
         if (!claim.isCurrent()) {
           return { kind: 'stale' };
+        }
+        if (round === 1) {
+          noteHeard({ answer });
         }
         const next = await answerStep({ answer });
         const route = loopRouteOf({ value: next });

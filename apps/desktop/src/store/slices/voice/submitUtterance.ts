@@ -8,6 +8,10 @@ import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
 import { planHereOf } from '../../../features/voice/planHereOf';
 import { turnEntryOf } from '../../../features/voice/turnEntryOf';
 import type { WorkspaceId } from '@goodboy/types';
+import { openChoiceOf } from '../../../features/voice/openChoiceOf';
+import { openChoiceTurnIdOf } from '../../../features/voice/openChoiceTurnIdOf';
+import { replyOptionOf } from '../../../features/voice/replyOptionOf';
+import { isMemoryTainted } from '../../../features/voice/thread/isMemoryTainted';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
 import { voiceContextOf } from '../../../features/voice/thread/voiceContextOf';
 import { patchHeard } from './patchHeard';
@@ -129,14 +133,27 @@ export const submitUtterance =
     if (workspaceId !== null && get().voiceThread?.workspaceId !== workspaceId) {
       await get().loadVoiceThread({ workspaceId });
     }
+    const askedTurnId = isPicked ? null : openChoiceTurnIdOf({ state: get() });
+    const askedItems = askedTurnId === null ? [] : (get().voiceTurns[askedTurnId]?.items ?? []);
+    const replied = replyOptionOf({
+      text: said,
+      options: openChoiceOf({ items: askedItems })?.choice.options ?? [],
+    });
+    if (askedTurnId !== null && replied !== null) {
+      const isPickedNow = await get().pickTurnChoice({
+        turnId: askedTurnId,
+        optionIndex: replied,
+        ports,
+      });
+      return isPickedNow ? 'planned' : 'notUnderstood';
+    }
     const understand = await loadUnderstand();
     if (understand === null) {
       get().voiceMarkUnloaded({ heardId, said, language });
       return 'unloaded';
     }
     const thread = get().voiceThread;
-    const live =
-      thread !== null && isThreadLive({ thread, workspaceId, now: Date.now() }) ? thread : null;
+    const live = thread !== null && isThreadLive({ thread, workspaceId }) ? thread : null;
     const route = await understand.understandUtterance({
       text: said,
       language,
@@ -156,8 +173,11 @@ export const submitUtterance =
           source,
           workspaceId,
           focus: live?.focus ?? [],
+          isMemoryTainted: isMemoryTainted({ thread: live }),
         }),
-      ...(live === null ? {} : { context: voiceContextOf({ thread: live }), focus: live.focus }),
+      ...(live === null
+        ? {}
+        : { context: voiceContextOf({ thread: live, now: Date.now() }), focus: live.focus }),
     });
     if (route.kind === 'looped') {
       return 'planned';
@@ -186,7 +206,14 @@ export const submitUtterance =
       if (workspaceId !== null) {
         await get().recordVoiceTurn({
           workspaceId,
-          turn: { id: heardId, said, headline: route.question, outcome: 'Asked back', refs: [] },
+          turn: {
+            id: heardId,
+            said,
+            headline: route.question,
+            outcome: 'Asked back',
+            refs: [],
+            asked: { question: route.question, options: [], picked: null },
+          },
         });
       }
       return 'notUnderstood';

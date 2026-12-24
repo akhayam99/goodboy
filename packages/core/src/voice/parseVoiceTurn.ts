@@ -4,6 +4,7 @@ import { isHandle } from './tools/isHandle';
 import type { VoiceTool } from './tools/voiceTool';
 import { validateArg } from './validateArg';
 import { VOICE_LOOP_LIMITS } from './voiceLoopLimits';
+import { VOICE_MEMORY_LIMITS } from './voiceMemoryLimits';
 import type { VoiceOnlyIf, VoiceToolCall, VoiceTurnParsed } from './voiceTurnTypes';
 import type { VoicePlanArg } from './voiceTypes';
 
@@ -156,6 +157,15 @@ const legacyOf = ({ record, tools, doOffset }: LegacyParams): VoiceTurnParsed | 
   });
 };
 
+type HeardPart = {
+  readonly heard?: string;
+};
+
+const heardPartOf = ({ value }: TextParams): HeardPart => {
+  const heard = trimmedTextOf({ value });
+  return heard === '' || heard.length > VOICE_MEMORY_LIMITS.saidChars ? {} : { heard };
+};
+
 const SAY_TARGETS = ['target', 'target2', 'target3', 'target4', 'target5'] as const;
 
 export const parseVoiceTurn = ({ text, tools, doOffset }: Params): VoiceTurnParsed => {
@@ -209,7 +219,12 @@ export const parseVoiceTurn = ({ text, tools, doOffset }: Params): VoiceTurnPars
       .map((name) => only.call.args[name])
       .filter((value): value is string => typeof value === 'string');
     const question = only.call.args.question;
-    return { kind: 'ask', question: typeof question === 'string' ? question : '', options };
+    return {
+      kind: 'ask',
+      question: typeof question === 'string' ? question : '',
+      options,
+      ...heardPartOf({ value: record.heard }),
+    };
   }
   if (only !== undefined) {
     const spoken = only.call.args.text;
@@ -223,7 +238,14 @@ export const parseVoiceTurn = ({ text, tools, doOffset }: Params): VoiceTurnPars
       kind: 'say',
       text: typeof spoken === 'string' ? spoken : '',
       targets: [...new Set(targets)],
+      ...heardPartOf({ value: record.heard }),
     };
   }
-  return { kind: 'calls', looks, dos, isFinal: record.final === true };
+  return {
+    kind: 'calls',
+    looks,
+    dos,
+    isFinal: record.final === true,
+    ...heardPartOf({ value: record.heard }),
+  };
 };

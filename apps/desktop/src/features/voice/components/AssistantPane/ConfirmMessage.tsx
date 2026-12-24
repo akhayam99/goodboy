@@ -13,6 +13,8 @@ import { isSpokenControlOn } from '../../isSpokenControlOn';
 import { heldWatchCountOf } from '../../watch/heldWatchCountOf';
 import { MoreWaiting } from './MoreWaiting';
 
+const OUTSIDE_TEXT_REASON = 'It asks because this conversation read text from outside the app.';
+
 type Props = {
   readonly planId: string;
   readonly stepIndex: number;
@@ -50,6 +52,11 @@ export const ConfirmMessage = ({ planId, stepIndex, commandId, confirm, ports }:
     >
       <div role="group" aria-label={confirm.text} className="flex min-w-0 flex-col gap-default">
         <p className="text-prose text-foreground">{confirm.text}</p>
+        {confirm.reason === 'outsideText' ? (
+          <p data-voice-confirm-reason="" className="text-meta text-muted-foreground">
+            {OUTSIDE_TEXT_REASON}
+          </p>
+        ) : null}
         <div className="flex flex-wrap items-center gap-tight">
           <Button
             variant="primary"

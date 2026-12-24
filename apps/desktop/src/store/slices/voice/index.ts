@@ -63,6 +63,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     recordVoiceTurn: thread.recordVoiceTurn,
     startVoiceTopic: thread.startVoiceTopic,
     foldVoiceThread: thread.foldVoiceThread,
+    noteVoicePick: thread.noteVoicePick,
   };
 };
 export { voiceInitialState } from './state';

@@ -8,7 +8,13 @@ import { topicsWith } from '../../../features/voice/thread/topicsWith';
 import { tauriDatabase } from '../../../shared/lib/db';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { NOTHING_CHANGED, READ_FAILED } from '../notifications/errorRecovery';
-import type { GetFn, RecordVoiceTurnParams, SetFn, VoiceThreadTargetParams } from './types';
+import type {
+  GetFn,
+  NoteVoicePickParams,
+  RecordVoiceTurnParams,
+  SetFn,
+  VoiceThreadTargetParams,
+} from './types';
 import { isVoiceBusy } from './isVoiceBusy';
 import { untilVoiceIdle } from './untilVoiceIdle';
 import { voiceModelComplete } from './voiceModelComplete';
@@ -251,5 +257,30 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
     return true;
   };
 
-  return { loadVoiceThread, recordVoiceTurn, startVoiceTopic, foldVoiceThread };
+  const noteVoicePick = ({ workspaceId, turnId, picked }: NoteVoicePickParams): Promise<boolean> =>
+    serial({
+      work: async () => {
+        const thread = get().voiceThread;
+        const turn = thread?.turns.find((candidate) => candidate.id === turnId);
+        if (
+          thread === null ||
+          thread.workspaceId !== workspaceId ||
+          turn?.asked === undefined ||
+          turn.asked.picked !== null
+        ) {
+          return false;
+        }
+        const asked = { ...turn.asked, picked };
+        return save({
+          thread: {
+            ...thread,
+            turns: thread.turns.map((candidate) =>
+              candidate.id === turnId ? { ...candidate, asked } : candidate,
+            ),
+          },
+        });
+      },
+    });
+
+  return { loadVoiceThread, recordVoiceTurn, startVoiceTopic, foldVoiceThread, noteVoicePick };
 };

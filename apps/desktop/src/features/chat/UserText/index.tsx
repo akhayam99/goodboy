@@ -18,6 +18,7 @@ type Props = {
   sessionId?: SessionId | null;
   agentId?: AgentId | null;
   isPlain?: boolean;
+  plainNote?: string;
   children?: ReactNode;
 };
 
@@ -35,8 +36,11 @@ export const UserText = ({
   sessionId = null,
   agentId = null,
   isPlain = false,
+  plainNote,
   children,
 }: Props) => {
+  const clock = formatClock({ at });
+  const plainTip = plainNote === undefined ? clock : `${plainNote} · ${clock}`;
   const atts = attachments ?? [];
   const viewing = useContext(TranscriptViewingContext);
   const menu = useObjectMenuTrigger({
@@ -51,7 +55,7 @@ export const UserText = ({
       onContextMenu={menu.onContextMenu}
       className={`ml-auto flex w-fit min-w-0 ${PANE_RHYTHM.message.user} flex-col items-end gap-1`}
     >
-      <OptionalTooltip content={isPlain ? formatClock({ at }) : undefined} side="left">
+      <OptionalTooltip content={isPlain ? plainTip : undefined} side="left">
         <div className="flex min-w-0 flex-col gap-2 rounded-frame bg-muted px-3 py-2">
           {atts.length > 0 && (
             <AttachmentStrip

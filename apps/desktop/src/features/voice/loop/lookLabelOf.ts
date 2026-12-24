@@ -1,3 +1,5 @@
+import { plainToolNameOf } from './plainToolNameOf';
+
 type Params = {
   readonly tool: string;
 };
@@ -12,6 +14,18 @@ const LABELS: Readonly<{ [tool: string]: string }> = {
   'look.calendar': 'Calendar',
   'look.settings': 'Settings',
   'look.watches': 'Watches',
+  'look.checkLog': 'Check log',
+  'look.terminal': 'Terminal',
+  'look.transcript': 'Transcript',
+  'look.page': 'Browser page',
+  'look.diff': 'Diff',
 };
 
-export const lookLabelOf = ({ tool }: Params): string => LABELS[tool] ?? tool;
+export const lookLabelOf = ({ tool }: Params): string => {
+  const known = LABELS[tool];
+  if (known !== undefined) {
+    return known;
+  }
+  const plain = plainToolNameOf({ tool });
+  return `${plain.charAt(0).toUpperCase()}${plain.slice(1)}`;
+};

@@ -197,7 +197,7 @@ describe('the Goodboy pane in the dock', () => {
     expect(field().value).toBe('');
   });
 
-  it('shows one quiet line while it works, then drops it and keeps the outside text warning', () => {
+  it('shows one quiet line while it works, then drops it and says in plain words what it read', () => {
     const reads: ReadonlyArray<VoiceTurnItem> = [
       {
         kind: 'read',
@@ -208,7 +208,7 @@ describe('the Goodboy pane in the dock', () => {
       },
       {
         kind: 'read',
-        tool: 'look.log',
+        tool: 'look.checkLog',
         label: 'Lint log of #318',
         concluded: 'Lint log of #318: clean',
         isUntrusted: true,
@@ -236,11 +236,10 @@ describe('the Goodboy pane in the dock', () => {
     expect(screen.queryByText(/Looked at/)).toBeNull();
     expect(screen.queryByText(/6 passed, none running/)).toBeNull();
     screen.getByText('all 6 checks passed');
-    const warnings = document.querySelectorAll('[data-assistant-warning]');
-    expect(warnings).toHaveLength(2);
-    expect(warnings[0]?.textContent).toBe(
-      'Read outside text: Lint log of #318. Every change now asks first.',
-    );
+    const readLines = document.querySelectorAll('[data-assistant-read]');
+    expect(readLines).toHaveLength(2);
+    expect(readLines[0]?.textContent).toBe('Read the check log');
+    expect(screen.queryByText(/asks first/)).toBeNull();
   });
 
   it('asks a confirm in the thread with one filled button, and Enter runs the step', async () => {

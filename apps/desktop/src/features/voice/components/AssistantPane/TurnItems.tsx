@@ -12,7 +12,7 @@ import { AskHandoffRow } from './AskHandoffRow';
 import { AssistantAnswer } from './AssistantAnswer';
 import { ChoiceItem } from './ChoiceItem';
 import { EndLine } from './EndLine';
-import { ReadWarning } from './ReadWarning';
+import { ReadLine } from './ReadLine';
 import { WorkingLine } from './WorkingLine';
 
 type Props = {
@@ -54,11 +54,8 @@ export const TurnItems = ({ turn, ports }: Props) => {
     <>
       {groups.map((group, index) => {
         if (group.kind === 'reads') {
-          return group.reads
-            .filter((read) => read.isUntrusted)
-            .map((read, readIndex) => (
-              <ReadWarning key={`${index}-${readIndex}`} label={read.label} />
-            ));
+          const outside = group.reads.filter((read) => read.isUntrusted).map((read) => read.tool);
+          return outside.length === 0 ? null : <ReadLine key={index} tools={outside} />;
         }
         if (group.kind === 'actions') {
           return (

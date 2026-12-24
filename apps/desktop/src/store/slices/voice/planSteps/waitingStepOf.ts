@@ -1,4 +1,4 @@
-import type { PlanInputStep, PlanStep } from '../../../features/commands/plan';
+import type { PlanInputStep, PlanStep } from '../../../../features/commands/plan';
 
 type Params = {
   readonly index: number;

@@ -1,4 +1,5 @@
 import { answerLineOf } from '../../../features/voice/thread/answerLineOf';
+import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import type { PlanRun } from './planPorts';
 import type { GetFn } from './types';
 
@@ -31,6 +32,7 @@ export const notePlanTurn = async ({ get, planId, run }: Params): Promise<void> 
       headline: answered.length === 0 ? outcome : answered.join('; '),
       outcome,
       refs: run.ports.focusOf({ plan, state }),
+      ...turnMemoryOf({ items: [], plan }),
     },
   });
 };

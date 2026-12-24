@@ -113,7 +113,9 @@ write fails it shows the last one that did save (`turnWrites`). The
 store keeps `voiceTurns` by id and `voiceTurnIds` newest first, so a row
 subscribes to one entry. The loop and its plan share one id, so one phrase is
 one row. A turn that read untrusted text keeps `isTainted` once set, and the
-summary fold gets only the outcome line the app wrote for it. A row copied from
+summary fold gets only the lines the app wrote for it (`turnLineOf` with
+`isForSummary`): what was said, the reads, the steps and the outcome, never the
+answer or a question the model wrote. A row copied from
 the old `voice_history` has no workspace or thread. Each step keeps its ids
 and its inverse call. `undoHistoryEntry` undoes the steps of an entry in
 reverse, through the undo stack in the same run and through the saved inverse
@@ -382,7 +384,13 @@ carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 
 `buildVoiceTurn` writes the round prompt. Its size does not grow with the
 thread: the topic summary, the last 6 turns, the focus refs, the screen, the
-open watches, the open confirm and the results of this phrase only.
+open watches, the open confirm and the results of this phrase only. A turn is
+one line from `turnLineOf`: its day and hour, what was said, the one line
+conclusion of each read, the result of each step, the answer shown (400
+characters at most) and a question asked back with its options and its pick.
+Every part is cut by `VOICE_MEMORY_LIMITS`, and `turnLineOf.test.ts` checks that
+60 turns give the same prompt size as 12. The whole block stays inside
+`untrustedBlock`, and a `Now:` line follows it.
 `parseVoiceTurn` reads the answer, `{ "calls": [...], "final": true }`. A round
 holds look calls and do calls, or one `ask`, or one `say`. It refuses an id, an
 unknown tool, a look call that names an object in words and a ninth call. A
@@ -395,7 +403,12 @@ final do calls. One invalid answer gets one retry with the reason.
   phrase that changes something, through `PlanRun.isTainted`. A step that only
   opens a place of the app runs at once. `browser.open` asks when `isLeaving`
   says the address is not on this computer, because an address can carry words
-  out. Free text fields of a look result (titles)
+  out. The answer of such a phrase stays in the memory, so the taint is carried:
+  while a tainted turn is among the turns the model gets (`isMemoryTainted`), a
+  do step of a later loop asks when its command has no undo and is not `read`,
+  or leaves this computer. A step forced this way carries `reason:
+'outsideText'` on its pending confirm, and the card says so. A fast lane plan
+  is not gated: no model read the memory to make it. Free text fields of a look result (titles)
   come back inside `untrustedBlock`.
 - **Dos** become steps of one plan, appended round after round, and run by
   `runVoicePlan` with every gate. `onlyIf` on a step names an earlier step and
@@ -410,9 +423,15 @@ final do calls. One invalid answer gets one retry with the reason.
   phrase took the loop is dropped. A new heard line alone does not end the loop.
   A plan waiting for a yes keeps its own claim, so a yes still runs it after a
   newer phrase answered.
+- **Heard.** The first answer may carry `"heard"`, the sentence as it was
+  meant. `heardFixOf` takes it only for a spoken phrase, when at most 30
+  percent of the letters changed and at most one word was added. The turn and
+  the memory then keep the fixed sentence and a `heard` item keeps the raw
+  words. The shortlist, the control lane and `settleGuessedSteps` read the raw
+  words, so a fix never picks a command or skips a yes.
 - **Turn items** sit on `voiceLoop` for the UI: `read` (tool, label, one-line
   conclusion, `isUntrusted`), `action` (the step index), `choice`, `answer`
-  (markdown, refs, `asOf`) and `end`. Reads have no number and no undo. The
+  (markdown, refs, `asOf`), `heard` and `end`. Reads have no number and no undo. The
   history and the thread record one turn when the phrase ends.
 - **The dock pane reads the turns.** `AssistantPane` draws the stored items of
   each `voiceTurns` row and the live plan of the same id. A pick on an open
@@ -592,6 +611,10 @@ named it spawns `claude` for `anthropic` and refuses the others.
 path instead: the path is the desktop Rust test binary (`cargo test --lib
 --no-run` prints it), and the ignored test `answers_one_eval_prompt` calls
 `run_summarize` with the prompt. It is test code, so no build ships it.
+`voiceEval.conversation.test.ts` says the conversations of
+`fixtures/voice-conversations.json` to the real store and loop with a scripted
+model, and checks what the prompt of each turn holds: a question and its reply,
+a pronoun after an answer, a correction, a restart and a new topic.
 `voiceEval.loopReplay.test.ts` passes `replayModelOf`, which answers each
 round from the recorded turns of `fixtures/voice-replay.json`, keyed by case id,
 and fails a round nobody recorded. That test runs on every pull request, grades

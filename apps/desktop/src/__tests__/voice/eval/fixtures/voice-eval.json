@@ -13221,7 +13221,7 @@
       "why": "when the host can merge when green, that real write replaces a watch"
     }
   ],
-  "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore simulates the 30 minute rollover. Question turns (expect answer) need U13.",
+  "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore is a pause before the turn: the conversation goes on after it. Question turns (expect answer) need U13.",
   "followup": [
     {
       "id": "fu-01",
@@ -13460,11 +13460,11 @@
           }
         },
         {
-          "said": "unpin it",
+          "said": "pin it",
           "idleMinutesBefore": 31,
           "plan": [
             {
-              "cmd": "session.unpin",
+              "cmd": "session.pin",
               "args": {
                 "session": {
                   "spoken": "it"
@@ -13473,9 +13473,10 @@
             }
           ],
           "resolves": {
-            "session": "S1"
+            "session": "S2"
           },
-          "why": "the thread went stale, so it is the session on screen"
+          "fromEarlier": ["session"],
+          "why": "a pause does not end the conversation, so it is still the session talked about"
         }
       ]
     },

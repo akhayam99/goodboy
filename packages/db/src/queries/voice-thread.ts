@@ -1,4 +1,4 @@
-import type { VoiceFocusRef, VoiceThreadRecord, VoiceTurn } from '@goodboy/types';
+import type { VoiceFocusRef, VoiceThreadRecord, VoiceTurn, VoiceTurnAsked } from '@goodboy/types';
 import type { Database } from '../client';
 import { isJsonArray, isJsonRecord, parseJsonColumn } from '../shared/parseJsonColumn';
 
@@ -33,6 +33,24 @@ const focusRefsOf = ({ text }: TextParams): ReadonlyArray<VoiceFocusRef> =>
     return [{ kind, id, label }];
   });
 
+type ValueParams = {
+  readonly value: unknown;
+};
+
+const textLinesOf = ({ value }: ValueParams): ReadonlyArray<string> | null =>
+  isJsonArray(value) ? value.filter((line): line is string => typeof line === 'string') : null;
+
+const turnAskedOf = ({ value }: ValueParams): VoiceTurnAsked | null => {
+  if (!isJsonRecord(value) || typeof value.question !== 'string') {
+    return null;
+  }
+  return {
+    question: value.question,
+    options: textLinesOf({ value: value.options }) ?? [],
+    picked: typeof value.picked === 'string' ? value.picked : null,
+  };
+};
+
 const turnsOf = ({ text }: TextParams): ReadonlyArray<VoiceTurn> =>
   jsonListOf({ text }).flatMap((entry) => {
     if (!isJsonRecord(entry)) {
@@ -48,7 +66,23 @@ const turnsOf = ({ text }: TextParams): ReadonlyArray<VoiceTurn> =>
     ) {
       return [];
     }
-    return [{ id, said, headline, outcome, at }];
+    const steps = textLinesOf({ value: entry.steps });
+    const reads = textLinesOf({ value: entry.reads });
+    const asked = turnAskedOf({ value: entry.asked });
+    return [
+      {
+        id,
+        said,
+        headline,
+        outcome,
+        at,
+        ...(steps === null ? {} : { steps }),
+        ...(reads === null ? {} : { reads }),
+        ...(typeof entry.answer === 'string' ? { answer: entry.answer } : {}),
+        ...(asked === null ? {} : { asked }),
+        ...(entry.isTainted === true ? { isTainted: true } : {}),
+      },
+    ];
   });
 
 type RowParams = {

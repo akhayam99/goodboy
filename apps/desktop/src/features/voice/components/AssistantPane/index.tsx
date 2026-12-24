@@ -20,6 +20,7 @@ import { AssistantThread } from './AssistantThread';
 import { HeardLine } from './HeardLine';
 import { ListenLine } from './ListenLine';
 import { MicNotice } from './MicNotice';
+import { NewTopicButton } from './NewTopicButton';
 import { ReadingColumn } from './ReadingColumn';
 import { WidenButton } from './WidenButton';
 import { WatchCount } from '../Watches/WatchCount';
@@ -70,6 +71,7 @@ export const AssistantPane = ({ onClose }: Props) => {
             isOpen={isWatchesOpen}
             onToggle={() => setWatchesOpen((isOpen) => !isOpen)}
           />
+          <NewTopicButton />
           <WidenButton />
           <PageGuideButton />
         </>

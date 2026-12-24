@@ -25,13 +25,20 @@ export type VoiceTurnAnswer =
       readonly looks: ReadonlyArray<VoiceToolCall>;
       readonly dos: ReadonlyArray<VoiceToolCall>;
       readonly isFinal: boolean;
+      readonly heard?: string;
     }
   | {
       readonly kind: 'ask';
       readonly question: string;
       readonly options: ReadonlyArray<string>;
+      readonly heard?: string;
     }
-  | { readonly kind: 'say'; readonly text: string; readonly targets: ReadonlyArray<string> }
+  | {
+      readonly kind: 'say';
+      readonly text: string;
+      readonly targets: ReadonlyArray<string>;
+      readonly heard?: string;
+    }
   | { readonly kind: 'clarify'; readonly question: string }
   | { readonly kind: 'notUnderstood' };
 
@@ -52,4 +59,5 @@ export type VoiceTurnInput = {
   readonly results: ReadonlyArray<VoiceToolResult>;
   readonly isTainted: boolean;
   readonly sentResults?: number;
+  readonly isSpoken?: boolean;
 };
