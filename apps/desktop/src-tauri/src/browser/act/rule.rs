@@ -167,5 +167,5 @@ pub(crate) fn needs_ask(
 }
 
 #[cfg(test)]
-#[path = "rule_tests.rs"]
+#[path = "tests/rule.rs"]
 mod tests;
