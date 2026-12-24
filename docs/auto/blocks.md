@@ -102,7 +102,7 @@ that starts its first steps. `hold` is the last block of its turn.
 - `browser` is an address, `https` or `http` on this computer (`browserAddressOf`); any
   other is refused `spec_invalid`. It makes the child a Scout that works in a tab, and that
   child waits for your click at every level. The tab opens at the whole address only when
-  your latest message holds it; otherwise at the site alone (`browserStartOf`). One agent
+  your latest message holds that exact address; otherwise at the site alone (`browserStartOf`). One agent
   works in the browser at a time: a second one is refused `browser_busy` with the name of
   the first (`childBrowserOf`). A continue keeps the address and starts at once while its
   tab is still lent.

@@ -1,4 +1,4 @@
-import { isModelNamedIn } from './userAskOf';
+import { isAddressWrittenIn } from './isAddressWrittenIn';
 
 type Params = {
   readonly address: string;
@@ -8,11 +8,7 @@ type Params = {
 export type BrowserStart = Readonly<{ url: string; site: string }>;
 
 export const browserStartOf = ({ address, userText }: Params): BrowserStart => {
-  const { host, href, origin, protocol } = new URL(address);
-  const written = href.slice(`${protocol}//`.length);
-  const isWritten =
-    written !== `${host}/` &&
-    userText !== null &&
-    isModelNamedIn({ text: userText, model: written });
+  const { href, origin } = new URL(address);
+  const isWritten = userText !== null && isAddressWrittenIn({ address, text: userText });
   return { url: isWritten ? href : `${origin}/`, site: origin };
 };

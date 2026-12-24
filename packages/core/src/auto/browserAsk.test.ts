@@ -83,6 +83,32 @@ describe('a child that works in the browser', () => {
 describe('the address a tab opens at', () => {
   const address = 'https://github.com/acme/ledger-core/pull/318?tab=files#top';
 
+  it.each([
+    ['another separator', 'https://acme.test/reset/password', 'https://acme.test/reset-password'],
+    ['another case', 'https://acme.test/Orders', 'https://acme.test/orders'],
+    ['only the start', 'https://acme.test/orders/42/lines', 'https://acme.test/orders/42'],
+    ['the words apart', 'acme.test reset password', 'https://acme.test/reset/password'],
+    ['a longer query', 'https://acme.test/x?a=1', 'https://acme.test/x?a=1&b=2'],
+    ['another host in front', 'https://my.acme.test/x', 'https://acme.test/x'],
+  ])('opens the site alone when the person wrote %s', (_, userText, asked) => {
+    expect(browserStartOf({ address: asked, userText })).toEqual({
+      url: 'https://acme.test/',
+      site: 'https://acme.test',
+    });
+  });
+
+  it.each([
+    'Open https://acme.test/orders/42.',
+    'open (https://acme.test/orders/42), then stop',
+    'see [the order](https://acme.test/orders/42)!',
+    '"acme.test/orders/42"',
+    'ACME.test/orders/42?',
+  ])('reads the address inside a sentence: %s', (userText) => {
+    expect(browserStartOf({ address: 'https://acme.test/orders/42', userText }).url).toBe(
+      'https://acme.test/orders/42',
+    );
+  });
+
   it('opens the whole address when the person wrote it', () => {
     expect(
       browserStartOf({
