@@ -11,9 +11,9 @@ start it. CI checks it on Linux (`speak` job in `.github/workflows/rust.yml`).
 The notices are in
 [THIRD_PARTY_NOTICES.md](../../../../../THIRD_PARTY_NOTICES.md).
 
-It turns text into speech with the `italian_24l` weights of Kyutai's Pocket
-TTS and the voice `giovanni`, on the CPU, offline. It opens no network
-connection and reads only the three files a `load` names.
+It turns text into speech with Kyutai's Pocket TTS, on the CPU, offline, in
+Italian, English, Spanish, French or German. It opens no network connection and
+reads only the three files a `load` names.
 
 ## Direct dependencies
 
@@ -60,8 +60,10 @@ helper after two sources. Their notices are in `THIRD_PARTY_NOTICES.md`.
   candle.
 
 Only what speaks is here. There is no encoder, no voice cloning, no wasm and
-no Python binding. The shape of `italian_24l` is written as constants in
-`src/model`.
+no Python binding. The shape of the weights is written as constants in
+`src/model`, except the number of layers: the helper counts them in the weights
+header and refuses anything but 6 (the English weights) or 24 (the other four).
+The voice file must hold the same count, or the `load` fails with `bad_model`.
 
 ## Messages
 
@@ -109,9 +111,16 @@ split. Every rule has a test on the text alone.
 - Markdown marks are removed. A heading or a list item becomes a sentence. A
   code block is left out.
 
-The words depend on the `language` of the `say`, read from its first part
-(`it-IT` is `it`). Italian says "punto" and "numero" and uses the three
-spellings. English says "dot" and "number" and has no spelling. Any other
+The text rules depend on the `language` of the `say`, read from its first part
+(`it-IT` is `it`), and follow the config of that language in the Python
+package: English keeps quotes and brackets and only turns curly apostrophes
+straight. Italian drops quotes and brackets and turns an en dash into a comma.
+Spanish also drops the inverted exclamation and question marks. French
+turns a colon into a comma and a semicolon into a comma. German turns a
+semicolon and an em dash into commas. Any other language reads like English.
+
+The spoken words depend on the language too. Italian says "punto" and "numero"
+and uses the three spellings. English says "dot" and "number" and has no spelling. Any other
 language gets a space for the dot and the bare number.
 
 ## Features and build
@@ -145,7 +154,10 @@ and the sound output. No screen calls it yet.
   build `GOODBOY_SPEAK_HELPER` names the helper to use.
 - The voices: `voices-manifest.json` lists one voice per language, with three
   files pinned by size and SHA-256 and served from the `models-voice-v1`
-  release. Italian is the only voice and its `isPublished` is `false`, so the
+  release, each under its own release name (`model-<language>.safetensors`,
+  `voice-<language>.safetensors`, `tokenizer-<language>.json`) and one shared
+  `LICENSE-pocket-tts.txt`. On disk the names stay `model.safetensors`, the
+  voice name and `tokenizer.json` inside the folder of the language. The five voices (Italian `giovanni`, English `alba`, Spanish `lola`, French `estelle`, German `juergen`) have `isPublished` `false`, so the
   app offers no download until the owner mirrors the files and the licence
   text. `local_model/manager.rs` downloads, resumes, checks and removes them,
   the same code the speech model uses. Files land in

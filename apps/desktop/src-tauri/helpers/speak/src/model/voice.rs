@@ -3,7 +3,7 @@ use std::path::Path;
 use candle_core::{IndexOp, Result, Tensor};
 
 use super::attention::HEAD_WIDTH;
-use super::lm::{HEADS, LAYERS};
+use super::lm::HEADS;
 use super::weights::Weights;
 
 pub struct Voice {
@@ -13,12 +13,18 @@ pub struct Voice {
 }
 
 impl Voice {
-    pub fn load(path: &Path) -> Result<Self> {
+    pub fn load(path: &Path, layers: usize) -> Result<Self> {
         let file = Weights::open(path)?;
-        let mut keys = Vec::with_capacity(LAYERS);
-        let mut values = Vec::with_capacity(LAYERS);
+        let stored = (0..)
+            .take_while(|layer| file.has(&format!("transformer.layers.{layer}.self_attn/cache")))
+            .count();
+        if stored != layers {
+            candle_core::bail!("the voice holds {stored} layers, the model has {layers}");
+        }
+        let mut keys = Vec::with_capacity(layers);
+        let mut values = Vec::with_capacity(layers);
         let mut known = 0;
-        for layer in 0..LAYERS {
+        for layer in 0..layers {
             let name = format!("transformer.layers.{layer}.self_attn");
             let cache = file.tensor(&format!("{name}/cache"))?;
             let offset = file.number(&format!("{name}/offset"))?;
@@ -46,6 +52,10 @@ impl Voice {
             values,
             known,
         })
+    }
+
+    pub fn layers(&self) -> usize {
+        self.keys.len()
     }
 
     pub fn known(&self) -> usize {

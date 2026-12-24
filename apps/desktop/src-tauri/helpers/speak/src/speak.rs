@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 
 use crate::protocol::DoneReason;
-use crate::text::prepare::prepare;
+use crate::text::prepare::{prepare, Rules};
 use crate::text::split::{split, Tokens};
 use crate::text::spoken::spoken;
 
@@ -97,11 +97,12 @@ impl<E: Engine> Walk<'_, E> {
 fn speak_line<E: Engine>(
     engine: &E,
     chunk: &str,
+    rules: &Rules,
     first: u32,
     should_stop: &AtomicBool,
     sink: &mut Sink,
 ) -> Result<Outcome, SpeakError> {
-    let Some(prepared) = prepare(chunk) else {
+    let Some(prepared) = prepare(chunk, rules) else {
         return Ok(Outcome {
             pieces: 0,
             reason: DoneReason::Finished,
@@ -159,16 +160,23 @@ pub fn speak<E: Engine>(
     should_stop: &AtomicBool,
     sink: &mut Sink,
 ) -> Result<Outcome, SpeakError> {
-    speak_as_written(engine, &spoken(text, language), should_stop, sink)
+    speak_as_written(
+        engine,
+        &spoken(text, language),
+        &Rules::of(language),
+        should_stop,
+        sink,
+    )
 }
 
 pub fn speak_as_written<E: Engine>(
     engine: &E,
     text: &str,
+    rules: &Rules,
     should_stop: &AtomicBool,
     sink: &mut Sink,
 ) -> Result<Outcome, SpeakError> {
-    let chunks = split(engine, text).map_err(SpeakError::Model)?;
+    let chunks = split(engine, text, rules).map_err(SpeakError::Model)?;
     let mut total = Outcome {
         pieces: 0,
         reason: DoneReason::Finished,
@@ -178,7 +186,7 @@ pub fn speak_as_written<E: Engine>(
             total.reason = DoneReason::Stopped;
             return Ok(total);
         }
-        let line = speak_line(engine, &chunk, total.pieces, should_stop, sink)?;
+        let line = speak_line(engine, &chunk, rules, total.pieces, should_stop, sink)?;
         total.pieces += line.pieces;
         if line.reason != DoneReason::Finished {
             total.reason = line.reason;
