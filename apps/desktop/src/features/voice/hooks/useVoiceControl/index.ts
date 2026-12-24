@@ -44,6 +44,14 @@ const forgetHoldNote = (): void => clearHoldNote({ getState: useAppStore.getStat
 const sayHoldEnds = (): void =>
   useAppStore.getState().voiceListenTell({ note: { text: LISTEN_NOTES.holdEnds, isFault: false } });
 
+const sayIfPhraseDropped = (): void => {
+  const state = useAppStore.getState();
+  const isDropped = state.voiceHeard?.verdict === 'listening';
+  state.voiceListenTell({
+    note: isDropped ? { text: LISTEN_NOTES.dropped, isFault: false } : null,
+  });
+};
+
 const abortListening = (): void => {
   voiceTalkPort.hold?.abort();
   cancelDictation({ getState: useAppStore.getState });
@@ -58,6 +66,7 @@ type DictateParams = {
 const silenceReply = (): void => stopReply({ getState: useAppStore.getState });
 
 const startDictation = ({ target }: DictateParams): void => {
+  sayIfPhraseDropped();
   beginDictation({ target, getState: useAppStore.getState });
 };
 
@@ -111,10 +120,7 @@ export const useVoiceControl = (): void => {
       workspaceId: state.currentWorkspaceId,
     });
     heardBeforeRef.current = state.voiceHeard;
-    const isPhraseDropped = state.voiceHeard?.verdict === 'listening';
-    state.voiceListenTell({
-      note: isPhraseDropped ? { text: LISTEN_NOTES.dropped, isFault: false } : null,
-    });
+    sayIfPhraseDropped();
     state.voiceListen({ captureId: null });
   }, []);
 

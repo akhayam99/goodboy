@@ -4,7 +4,9 @@ import { controlOf } from '../../../features/commands/controlOf';
 import { nearestCommandsOf } from '../../../features/commands/nearestCommandsOf';
 import { verbConfirmOf } from '../../../features/commands/verbConfirmOf';
 import { waitingWordOf } from '../../../features/commands/waitingWordOf';
+import { cardKeyOf } from '../../../features/voice/cardKeyOf';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
+import { noticeCardOf } from '../../../features/voice/noticeCardOf';
 import { planHereOf } from '../../../features/voice/planHereOf';
 import { turnEntryOf } from '../../../features/voice/turnEntryOf';
 import type { WorkspaceId } from '@goodboy/types';
@@ -102,7 +104,11 @@ export const submitUtterance =
       void writeTurn({ set, get, entry: { ...joined, said, items: [], outcome: '' } });
     }
     const workspaceId = ports.readWorkspace();
-    set({ voiceListenNote: null });
+    const micNotice = noticeCardOf({ mic: get().voiceMic, note: null, dismissedKey: null });
+    set({
+      voiceListenNote: null,
+      voiceNoticeDismissedKey: micNotice === null ? null : cardKeyOf({ view: micNotice }),
+    });
     const captureId = source === 'voice' ? (get().voiceHeard?.captureId ?? null) : null;
     get().voiceShowHeard({
       heard: {

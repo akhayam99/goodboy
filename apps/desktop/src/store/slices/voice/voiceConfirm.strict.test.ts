@@ -9,6 +9,7 @@ vi.mock('../../../shared/lib/db', async () =>
   (await import('../../storyHarness')).dbLibModuleMock(),
 );
 
+import { noticeCardOf } from '../../../features/voice/noticeCardOf';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
@@ -146,6 +147,24 @@ describe('an irreversible step takes only a clear yes or the verb on its button'
     await say({ text: 'sì' });
 
     expect(kit.log).toEqual([`send:${B.id}`]);
+  });
+});
+
+describe('a phrase typed while macOS blocks the microphone', () => {
+  it('puts the line about the microphone away, so its answer can show', async () => {
+    store.getState().setVoiceMic({ mic: 'blocked' });
+
+    await say({ text: 'yes' });
+
+    const { voiceMic, voiceListenNote, voiceNoticeDismissedKey } = store.getState();
+    expect(voiceMic).toBe('blocked');
+    expect(
+      noticeCardOf({
+        mic: voiceMic,
+        note: voiceListenNote,
+        dismissedKey: voiceNoticeDismissedKey,
+      }),
+    ).toBeNull();
   });
 });
 

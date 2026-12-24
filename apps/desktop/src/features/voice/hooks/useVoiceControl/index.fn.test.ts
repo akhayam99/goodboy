@@ -307,6 +307,28 @@ describe('a hold of fn', () => {
     dictationFields.delete('ask-one');
   });
 
+  it('says that a phrase still being written was dropped by a dictation', async () => {
+    const field = document.createElement('textarea');
+    field.setAttribute('data-dictation-id', 'ask-one');
+    document.body.append(field);
+    dictationFields.set('ask-one', {
+      name: 'Ask',
+      getValue: () => field.value,
+      setValue: () => undefined,
+    });
+    const card = await mount();
+    await fn('down');
+    await pass(TAP_MAX_MS * 2);
+    await fn('up');
+    field.focus();
+
+    await fn('down');
+    await pass(TAP_MAX_MS);
+
+    expect(card.result.current.wanted).toMatchObject({ line: LISTEN_NOTES.dropped });
+    dictationFields.delete('ask-one');
+  });
+
   it('says on the card that a long hold ends, then sends it by itself', async () => {
     const card = await mount();
 
