@@ -24,7 +24,7 @@ type AskParams = LineParams & {
   readonly isForce: boolean;
 };
 
-const titleOf = ({ rows, isForce }: AskParams): string => {
+const pushAskTitleOf = ({ rows, isForce }: AskParams): string => {
   const verb = isForce ? 'Force push' : 'Push';
   const [only] = rows;
   return rows.length === 1 && only !== undefined
@@ -69,7 +69,9 @@ export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
       className="flex min-w-0 flex-col gap-tight"
     >
       <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-heading break-words text-foreground">{titleOf({ rows, isForce })}</p>
+        <p className="text-heading break-words text-foreground">
+          {pushAskTitleOf({ rows, isForce })}
+        </p>
         <p className="break-words text-meta text-muted-foreground">{details}</p>
       </div>
       <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">
