@@ -7,6 +7,7 @@ import { sessionMarkOf } from '../../session/sessionMarkOf';
 import { sessionNodeOf } from '../../session/sessionNode';
 import type { SessionLane, SessionRow, SessionsFields } from '../contract/projections';
 import { isLiveSession } from './isLiveSession';
+import { phoneReasonOf } from './phoneReasonOf';
 import { sessionRefOf } from './sessionRefOf';
 import { trainOfferOf } from './trainOfferOf';
 import { waitingTextOf } from './waitingTextOf';
@@ -51,7 +52,7 @@ const sessionRowOf = ({ scope, session, now }: RowParams): SessionRow | null => 
     mark: companionMarkOf({ mark: sessionMarkOf({ node }) }),
     words: node.kind === 'needs' || node.kind === 'queue' ? node.label : null,
     tone: reason === null ? null : ATTENTION_REASON_META[reason].tone,
-    reason,
+    reason: reason === null ? null : phoneReasonOf({ reason }),
     waitingText:
       reason === null ? null : waitingTextOf({ since: info.attentionSince ?? null, now }),
     branch: scope.pullRequests[session.id]?.headBranch ?? null,

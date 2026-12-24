@@ -37,6 +37,7 @@ export const CentralColumn = ({ session }: Props) => {
     moves,
     looseQuestions,
     permission,
+    browserAsk,
     shownAskIds,
     hasNeedsYou,
     kickerById,
@@ -54,10 +55,13 @@ export const CentralColumn = ({ session }: Props) => {
     isHeld: hold.isHeld,
   });
   const hasHeldNeedsYou =
-    needsYou.slots.length > 0 || looseQuestions.length > 0 || permission !== null;
+    needsYou.slots.length > 0 ||
+    looseQuestions.length > 0 ||
+    permission !== null ||
+    browserAsk !== null;
   const columnRef = useRef<HTMLDivElement>(null);
   const hasNeedsYouAtEntry = useAtFirstPaint({ key: sessionId, value: hasNeedsYou });
-  const hasLiveAsk = looseQuestions.length > 0 || permission !== null;
+  const hasLiveAsk = looseQuestions.length > 0 || permission !== null || browserAsk !== null;
   const hasFilledMove = hasNeedsYouAtEntry ? !hasNeedsYou : !hasLiveAsk;
   useMoveKeys({ sessionId, containerRef: columnRef, moves, actionsFor });
   useVoiceMoves({ sessionId, moves, actionsFor });
@@ -81,6 +85,7 @@ export const CentralColumn = ({ session }: Props) => {
             slots={needsYou.slots}
             questions={looseQuestions}
             permission={permission}
+            browserAsk={browserAsk}
             actionsFor={actionsFor}
             kickerById={kickerById}
             isMovePrimary={hasNeedsYouAtEntry}

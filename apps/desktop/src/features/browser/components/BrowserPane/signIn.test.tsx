@@ -29,6 +29,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 const WORKSPACE_ID = nextWorkspaceId();
 const SESSION_ID = nextSessionId();
 const LOCAL_URL = 'http://localhost:5005/start';
+const STEP_URL = 'http://localhost:5005/authorize?client_id=ledger-core&redirect_uri=one';
 const SEEN_KEY = 'goodboy:browser-sign-in-notice:v1';
 const NOTICE_TITLE = 'Sign in here once, or open the page in your browser.';
 
@@ -37,6 +38,7 @@ type EntriesParams = {
 };
 
 let store: StoryStore;
+let shownUrl: string;
 let entries: ReadonlyArray<BrowserConsoleEntry>;
 
 const row: BrowserTab = {
@@ -108,6 +110,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   entries = [REFUSED_GRAPHQL, PLAIN_LOG];
+  shownUrl = LOCAL_URL;
   localStorage.removeItem(SEEN_KEY);
   Object.defineProperty(window, '__TAURI_INTERNALS__', { configurable: true, value: {} });
   await resetStoryStore();
@@ -125,7 +128,8 @@ beforeEach(async () => {
   stubStoryInvoke({
     browser_tab_rows_list: [row],
     browser_workspace_tab_rows_list: [row],
-    browser_tab_list: [facts],
+    browser_tab_row_save: () => ({ ...row, url: shownUrl }),
+    browser_tab_list: () => [{ ...facts, url: shownUrl }],
     browser_tab_place: null,
     browser_tab_show: facts,
     browser_tab_hide: facts,
@@ -149,6 +153,17 @@ describe('the sign-in notice of the browser', () => {
     await screen.findByText(NOTICE_TITLE);
     screen.getByRole('button', { name: 'Open in your browser' });
     screen.getByRole('button', { name: 'Dismiss' });
+  });
+
+  it('offers no outside browser on a sign-in step', async () => {
+    shownUrl = STEP_URL;
+    await renderPane();
+
+    await screen.findByText(NOTICE_TITLE);
+    screen.getByRole('button', { name: 'Dismiss' });
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Open in your browser' })).toBeNull(),
+    );
   });
 
   it('stays silent while the page raises no sign-in error', async () => {

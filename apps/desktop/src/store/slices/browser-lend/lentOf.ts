@@ -1,6 +1,13 @@
-import type { BrowserLend, BrowserLendRead, BrowserLendReadKind, TabLend } from './types';
+import type {
+  BrowserLend,
+  BrowserLendActFacts,
+  BrowserLendLastAct,
+  BrowserLendRead,
+  BrowserLendReadKind,
+  TabLend,
+} from './types';
 
-type LentFacts = Pick<TabLend, 'tabId' | 'sessionId' | 'origin' | 'lastRead'>;
+type LentFacts = Pick<TabLend, 'tabId' | 'sessionId' | 'origin' | 'lastRead'> & BrowserLendActFacts;
 
 type Params = {
   readonly lend: LentFacts;
@@ -31,6 +38,18 @@ const newerOf = ({ first, second }: NewerParams): BrowserLendRead | null => {
   return second.at > first.at ? second : first;
 };
 
+type NewerActParams = {
+  readonly first: BrowserLendLastAct | null;
+  readonly second: BrowserLendLastAct | null;
+};
+
+const newerActOf = ({ first, second }: NewerActParams): BrowserLendLastAct | null => {
+  if (first === null || second === null) {
+    return first ?? second;
+  }
+  return second.at > first.at ? second : first;
+};
+
 export const lentOf = ({ lend, before }: Params): BrowserLend => {
   const kept = before?.state === 'lent' && before.origin === lend.origin ? before : null;
   return {
@@ -41,5 +60,11 @@ export const lentOf = ({ lend, before }: Params): BrowserLend => {
     endReason: null,
     lastRead: newerOf({ first: lend.lastRead, second: kept?.lastRead ?? null }),
     readKinds: kindsOf({ before: kept?.readKinds ?? [], read: lend.lastRead }),
+    canAct: lend.canAct,
+    isActSupported: lend.isActSupported,
+    lastAct: newerActOf({ first: lend.lastAct, second: kept?.lastAct ?? null }),
+    ask: lend.ask,
+    isAtSignIn: lend.isAtSignIn,
+    askEnd: lend.askEnd,
   };
 };

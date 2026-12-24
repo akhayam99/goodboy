@@ -1,0 +1,171 @@
+use tauri::Url;
+
+use super::carried::pressed_through;
+use super::facts::{Control, Verb};
+use super::never::origin_of_text;
+use super::words::{is_risky, is_risky_path};
+
+pub(crate) struct AskParams<'a> {
+    pub(crate) control: &'a Control,
+    pub(crate) verb: Verb,
+    pub(crate) origin: &'a str,
+    pub(crate) lang: &'a str,
+}
+
+fn has_name(control: &Control) -> bool {
+    !control.name.trim().is_empty()
+}
+
+fn has_submit_form(control: &Control) -> bool {
+    control.form.as_ref().is_some_and(|form| form.has_submit)
+}
+
+fn is_search(control: &Control) -> bool {
+    control.kind == "search" || control.role == "searchbox"
+}
+
+fn is_link(control: &Control) -> bool {
+    !control.href.is_empty()
+}
+
+fn has_opener_shape(control: &Control) -> bool {
+    control.role == "tab" || control.tag == "summary" || control.has_popup
+}
+
+fn is_opener(control: &Control) -> bool {
+    control.tag != "label"
+        && !control.is_forwarded
+        && control.carriers.is_empty()
+        && has_opener_shape(control)
+}
+
+fn is_opener_in_link(control: &Control) -> bool {
+    has_opener_shape(control) && control.carriers.iter().any(is_link)
+}
+
+const LANGS_WITH_WORDS: [&str; 6] = ["en", "it", "de", "fr", "es", "pt"];
+
+fn is_lang_without_words(lang: &str) -> bool {
+    let primary = lang
+        .split(['-', '_'])
+        .next()
+        .unwrap_or_default()
+        .trim()
+        .to_lowercase();
+    !primary.is_empty() && !LANGS_WITH_WORDS.contains(&primary.as_str())
+}
+
+fn is_odd_target(control: &Control) -> bool {
+    !matches!(control.target.as_str(), "" | "_self" | "_blank" | "blank")
+}
+
+fn is_odd_href(control: &Control) -> bool {
+    let raw = control.href_raw.trim().to_lowercase();
+    raw.is_empty() || raw.starts_with('#') || raw.starts_with("javascript:")
+}
+
+fn is_tick(control: &Control) -> bool {
+    matches!(control.kind.as_str(), "checkbox" | "radio")
+        || matches!(control.role.as_str(), "checkbox" | "switch" | "radio")
+}
+
+fn target_of(href: &str) -> String {
+    Url::parse(href)
+        .map(|url| {
+            format!(
+                "{} {} {}",
+                url.path(),
+                url.query().unwrap_or_default(),
+                url.fragment().unwrap_or_default()
+            )
+        })
+        .unwrap_or_default()
+}
+
+fn is_risky_link(control: &Control) -> bool {
+    is_risky(&control.name) || is_risky_path(&target_of(&control.href))
+}
+
+fn is_gentle_get(control: &Control, origin: &str) -> bool {
+    control.form.as_ref().is_some_and(|form| {
+        form.method == "get"
+            && origin_of_text(&form.action).as_deref() == Some(origin)
+            && !is_risky_path(&target_of(&form.action))
+    })
+}
+
+fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
+    if !has_name(control) || control.is_submit {
+        return true;
+    }
+    if is_link(control) {
+        let is_same = origin_of_text(&control.href).as_deref() == Some(origin);
+        return !is_same
+            || is_odd_href(control)
+            || is_odd_target(control)
+            || control.has_hook
+            || is_lang_without_words(lang)
+            || is_risky_link(control);
+    }
+    if is_opener(control) {
+        return is_risky(&control.name);
+    }
+    if is_opener_in_link(control) {
+        return control.has_hook || is_risky(&control.name);
+    }
+    if is_tick(control) {
+        return control.has_hook || !has_submit_form(control);
+    }
+    true
+}
+
+fn type_asks(control: &Control) -> bool {
+    if !has_name(control) {
+        return true;
+    }
+    if is_search(control) {
+        return false;
+    }
+    !has_submit_form(control)
+}
+
+fn choose_asks(control: &Control) -> bool {
+    !has_name(control) || control.has_hook || !has_submit_form(control)
+}
+
+fn enter_asks(control: &Control, origin: &str, lang: &str) -> bool {
+    if !has_name(control) {
+        return true;
+    }
+    if !control.is_editable {
+        return click_asks(control, origin, lang);
+    }
+    match (&control.form, is_search(control)) {
+        (None, is_search) => !is_search,
+        (Some(_), _) => !is_gentle_get(control, origin),
+    }
+}
+
+pub(crate) fn needs_ask(
+    AskParams {
+        control,
+        verb,
+        origin,
+        lang,
+    }: AskParams<'_>,
+) -> bool {
+    let own = match verb {
+        Verb::Scroll => false,
+        Verb::Click => click_asks(control, origin, lang),
+        Verb::Type => type_asks(control),
+        Verb::Choose => choose_asks(control),
+        Verb::Enter => enter_asks(control, origin, lang),
+    };
+    own || pressed_through(control, verb)
+        .iter()
+        .any(|carrier| click_asks(carrier, origin, lang))
+}
+
+#[cfg(test)]
+#[path = "tests/rule.rs"]
+mod tests;

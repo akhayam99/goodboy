@@ -125,6 +125,7 @@ const show = () => {
       slots={cards.map((item) => ({ item, isGone: false }))}
       questions={[]}
       permission={null}
+      browserAsk={null}
       actionsFor={actionsFor}
       kickerById={new Map()}
       isMovePrimary
@@ -159,6 +160,7 @@ const showQuestions = ({ hasMove }: ShowQuestionsParams) => {
       slots={cards.map((item) => ({ item, isGone: false }))}
       questions={QUESTIONS}
       permission={null}
+      browserAsk={null}
       actionsFor={actionsFor}
       kickerById={new Map()}
       isMovePrimary

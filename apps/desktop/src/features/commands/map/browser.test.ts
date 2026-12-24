@@ -22,6 +22,7 @@ import {
 } from '../../../store/storyHarness';
 import type { BrowserTab } from '../../../store/slices/browser/types';
 import { outputHandoffOf } from '../../../shared/utils/outputHandoff';
+import { READ_ONLY_FACTS } from '../../../__tests__/helpers/lendFixtures';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
 
@@ -569,6 +570,7 @@ describe('browser.lend and browser.takeBack', () => {
     endReason: null,
     lastRead: null,
     readKinds: [],
+    ...READ_ONLY_FACTS,
   };
 
   it('lends exactly the live tab it saw and says what it did before it does', async () => {

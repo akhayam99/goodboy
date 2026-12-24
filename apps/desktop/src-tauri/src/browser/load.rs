@@ -57,6 +57,7 @@ pub(crate) fn report_load<R: Runtime>(
     super::lend::announce_ends(app);
     if phase == LoadPhase::Started {
         registry.mark_navigated(tab_id);
+        super::act::after_navigation(app, tab_id);
         super::passkey_host::new_document(app, tab_id);
         registry.clear_passkey(tab_id);
     }

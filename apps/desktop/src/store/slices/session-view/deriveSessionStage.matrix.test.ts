@@ -791,6 +791,12 @@ describe('deriveSessionStage on a settled branch, one case per reason', () => {
       isDroppedWhileLive: false,
     },
     {
+      reason: 'browser-ask',
+      params: { hasBrowserAsk: true },
+      isDroppedAtRest: true,
+      isDroppedWhileLive: false,
+    },
+    {
       reason: 'slack-reply-waiting',
       params: { hasSlackReplyWaiting: true },
       isDroppedAtRest: false,

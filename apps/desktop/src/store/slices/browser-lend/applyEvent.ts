@@ -39,6 +39,12 @@ export const applyEvent = ({ set }: SliceDeps) => {
         endReason: 'origin',
         lastRead: event.lastRead ?? before?.lastRead ?? null,
         readKinds: before?.readKinds ?? [],
+        canAct: false,
+        isActSupported: event.isActSupported,
+        lastAct: event.lastAct ?? before?.lastAct ?? null,
+        ask: null,
+        isAtSignIn: false,
+        askEnd: null,
       };
       return { browserLends: withLend({ lends: state.browserLends, lend: ended }) };
     });

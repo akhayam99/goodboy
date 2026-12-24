@@ -1,4 +1,4 @@
-import { isLendReadingRole, parseAutoDelegationRole } from '@goodboy/core/auto';
+import { isLendActingRole, isLendReadingRole, parseAutoDelegationRole } from '@goodboy/core/auto';
 import { AUTO_CONFINED_ROLE } from '../confinedRoleOf';
 import type { LendAudience } from './lendGuard';
 
@@ -15,5 +15,8 @@ export const lendAudienceOf = ({ confinedRole, isAutoChild }: Params): LendAudie
     return null;
   }
   const role = parseAutoDelegationRole({ role: confinedRole });
-  return role !== null && isLendReadingRole({ role }) ? 'reader' : null;
+  if (role === null || !isLendReadingRole({ role })) {
+    return null;
+  }
+  return isLendActingRole({ role }) ? 'scout' : 'reader';
 };

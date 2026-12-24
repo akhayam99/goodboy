@@ -1,3 +1,4 @@
+pub(crate) mod act;
 pub(crate) mod commands;
 mod console;
 mod console_text;

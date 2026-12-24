@@ -252,7 +252,11 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 #### Lend a tab to the Lead
 
 - **Lend this tab to the Lead** in the page menu, or in a tab's right-click menu, lets the Lead's Scout and Reviewer read that tab. It shows in a session with a Lead, on a web page, and not for a local file.
-- They read the page text and the console, with secrets masked. They never click, type or see your other tabs, and the Lead itself never reads the page.
+- They read the page text and the console, with secrets masked. They never see your other tabs, and the Lead itself never reads the page.
+- **Let it click and type** on the line under the address lets the Lead's Scout act in that tab. Until you press it, the tab is read only.
+- Each press, text or choice the Scout wants waits for you on the same line. The buttons read **Let it press** or **Don't press**, **Let it write** or **Don't write**, **Let it pick** or **Don't pick**. The line shows the page's own words and fields as plain text.
+- An ask that waits also shows in Needs you, on the session, in the Home widget and in the sidebar count, with **Open the tab**. It works for a session you have not opened.
+- The line says what the Scout did last, and the question is the line's main text. Every word from the page is in quotes. A control with no name reads "a button with no name". While an ask waits, the control keeps an outline in the page. On a sign-in page it says "This page wants a sign in. Do it yourself, then ask again.": you sign in, the Scout never does. When the Scout's turn ends, or your yes could not press (the page moved on, changed or was slow), it says so and that nothing was pressed.
 - A lent tab carries a dot in the Lead's colour. The line under the address says who read it and when, with **Take back**.
 - The lend ends when the tab leaves the site, when you take it back, close the tab or close the session. Coming back to the site does not lend it again: the line offers **Lend again**.
 
@@ -336,7 +340,7 @@ Each error shows once, with how many times it happened, when first and when last
 - **⌘K** lists the tabs of every session in the workspace and the pins. Pick one to show it.
 - Each workspace keeps its own cookies and site data, so a sign-in never shows in another workspace. Switching workspace closes the other one's tabs, and they reopen at their address when you show them.
 - On a Mac with Touch ID, a site can make a passkey in a tab: the Mac asks for a touch and names the site. Later a touch signs you in. With more than one account, the line above the tab asks which one. A site that asks again after you cancelled twice gets no system prompt: the line above the tab offers **Ask again**.
-- A passkey made here stays on this Mac and works in every workspace. A passkey from another browser, a phone or a security key does not work here: the line above the tab says so. Sign in another way once, then add a passkey in Goodboy.
+- A passkey made here stays on this Mac and works in every workspace. A passkey from another browser, a phone or a security key does not work here: the line above the tab says so. Press **Skip passkey**, sign in another way on the page, then add a passkey in Goodboy.
 - **Develop › Show site data** lists the passkeys made here, with the site, the account and the date. **Remove** asks on that row. The site still lists the passkey, so keep another way to sign in there.
 - A tab hidden for 10 minutes closes its page and keeps its address and title in the list. A window keeps four live tabs, and a fifth closes the one hidden longest. A tab you are looking at never closes.
 

@@ -3,7 +3,7 @@ import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 
 type Props = {
   readonly label: string;
-  readonly variant: 'secondary' | 'quiet';
+  readonly variant: 'primary' | 'secondary' | 'quiet';
   readonly onClick: () => void;
 };
 

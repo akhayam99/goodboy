@@ -9,6 +9,7 @@ import { isLiveSession } from './isLiveSession';
 import { isoOrNull } from './isoOrNull';
 import { leadAskOf } from './leadAskOf';
 import { leadProposalOf } from './leadProposalOf';
+import { phoneReasonOf } from './phoneReasonOf';
 import { sessionRefOf } from './sessionRefOf';
 import { waitingTextOf } from './waitingTextOf';
 import type { WorkspaceScope } from './workspaceScope';
@@ -58,7 +59,7 @@ const needsYouRowOf = ({ scope, move, now }: MoveParams): NeedsYouRow => {
     sessionId: move.sessionId,
     sessionRef: sessionRefOf({ tasks: scope.tasks[move.sessionId] }),
     goal: session?.goal ?? '',
-    reason: move.reason,
+    reason: phoneReasonOf({ reason: move.reason }),
     tone: ATTENTION_REASON_META[move.reason].tone,
     mark: companionMarkOf({ mark: attentionMarkOf({ reason: move.reason }) }),
     words: move.title,

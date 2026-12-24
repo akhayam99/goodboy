@@ -9,12 +9,21 @@ type TabParams = {
   readonly tabId: string;
 };
 
+type AskParams = {
+  readonly askId: string;
+};
+
+type PressParams = {
+  readonly key: string;
+};
+
 type SinceParams = TabParams & {
   readonly since: number;
 };
 
 const heardAt = new Map<string, number>();
 const takingBack = new Map<string, number>();
+const pressing = new Set<string>();
 let clock = 0;
 
 export const browserLendWrites = {
@@ -42,5 +51,17 @@ export const browserLendWrites = {
     takingBack.delete(tabId);
   },
   isTakingBack: ({ tabId }: TabParams): boolean => takingBack.has(tabId),
+  actKey: ({ tabId }: TabParams) => `act:${tabId}`,
+  askKey: ({ askId }: AskParams) => `ask:${askId}`,
+  beginPress: ({ key }: PressParams): boolean => {
+    if (pressing.has(key)) {
+      return false;
+    }
+    pressing.add(key);
+    return true;
+  },
+  endPress: ({ key }: PressParams): void => {
+    pressing.delete(key);
+  },
   wasHeardSince: ({ tabId, since }: SinceParams): boolean => (heardAt.get(tabId) ?? 0) > since,
 };

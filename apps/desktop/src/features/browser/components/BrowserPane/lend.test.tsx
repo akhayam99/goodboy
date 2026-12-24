@@ -14,6 +14,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { READ_ONLY_FACTS } from '../../../../__tests__/helpers/lendFixtures';
 import type { BrowserTab } from '../../../../store/slices/browser/types';
 import type { BrowserLendEvent, TabLend } from '../../../../store/slices/browser-lend/types';
 import { agentPlace } from '../../../../store/slices/navigation/place';
@@ -126,6 +127,7 @@ const lendOf = ({
   origin: 'http://localhost:5173',
   lentAt: 1,
   lastRead: null,
+  ...READ_ONLY_FACTS,
 });
 
 const callsOf = ({ command }: { readonly command: string }) =>
@@ -146,6 +148,7 @@ const emit = ({ event }: EventParams) => {
           state: 'lent',
           endReason: null,
           lastRead: null,
+          ...READ_ONLY_FACTS,
           ...event,
         },
       }),

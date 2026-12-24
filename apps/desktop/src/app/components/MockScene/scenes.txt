@@ -171,6 +171,14 @@ brand-security-findings
 brand-slack
 brand-storage
 brand-tools
+browser-act
+browser-act-ask
+browser-act-ask-dark
+browser-act-dark
+browser-act-signin
+browser-act-signin-dark
+browser-act-write
+browser-act-write-dark
 browser-console
 browser-console-dark
 browser-console-right

@@ -74,6 +74,7 @@ const REASON_TEXT: Record<SessionAttentionReason, (params: ReasonTextParams) => 
   'run-waits-for-go': () => ATTENTION_REASON_META['run-waits-for-go'].words,
   'auto-needs-you': () => ATTENTION_REASON_META['auto-needs-you'].words,
   'slack-reply-waiting': () => ATTENTION_REASON_META['slack-reply-waiting'].words,
+  'browser-ask': () => ATTENTION_REASON_META['browser-ask'].words,
 };
 
 const SETTLED_TEXT: Record<SettledOutcome, string> = {

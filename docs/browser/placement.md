@@ -30,8 +30,9 @@ keeps its zoom and `applyStoredZoom` sets the same factor. WebKit raises
 when the ratio changes.
 
 The native view is a layer of its own, so the pane's CSS clip never reaches it.
-At spawn the host rounds the view's bottom corners to the pane radius
-(`--radius-frame`), so the page meets the rounded pane edge.
+The page therefore sits 4px inside the pane on the left, right and bottom, so
+the pane's edge stays visible, and at spawn the host rounds the view's four
+corners to `--radius-md`.
 
 The `ResizeObserver` watches the view's frame (`BrowserView`), mounted with the
 pane, never the placeholder, which mounts only once a tab is shown. A row or

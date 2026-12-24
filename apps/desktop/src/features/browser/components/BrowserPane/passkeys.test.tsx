@@ -30,6 +30,8 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 const WORKSPACE_ID = nextWorkspaceId();
 const SESSION_ID = nextSessionId();
+const OUTSIDE = 'Open in your browser';
+const STEP_URL = 'https://id.northwind.dev/authorize?client_id=ledger-core&redirect_uri=one';
 const VIEW_RECT = new DOMRect(480, 96, 640, 720);
 const MAC_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15';
 
@@ -45,8 +47,11 @@ type HostParams = {
   readonly passkeys?: () => PasskeysAnswer;
   readonly removePasskey?: (params: PasskeyArgs) => PasskeysAnswer;
   readonly choose?: (params: TabArgs) => null | Promise<null>;
+  readonly dismiss?: (params: TabArgs) => BrowserTabFacts | undefined | Promise<BrowserTabFacts>;
 };
 type PasskeyAskParams = { readonly ask: BrowserPasskeyAsk };
+type NoticeParams = { readonly notice: HTMLElement };
+type UrlParams = { readonly url: string };
 type PasskeyRowParams = { readonly panel: HTMLElement; readonly credentialId: string };
 
 let store: StoryStore;
@@ -64,6 +69,10 @@ const stubHost = ({
   choose = (params) => {
     withoutAsk(params);
     return null;
+  },
+  dismiss = (params) => {
+    withoutAsk(params);
+    return live.find((facts) => facts.id === params.args.tabId);
   },
 }: HostParams = {}) => {
   stubStoryInvoke({
@@ -106,10 +115,7 @@ const stubHost = ({
       withoutAsk(params);
       return null;
     },
-    browser_tab_passkey_dismiss: (params: TabArgs) => {
-      withoutAsk(params);
-      return live.find((facts) => facts.id === params.args.tabId);
-    },
+    browser_tab_passkey_dismiss: dismiss,
     browser_history_state: null,
     browser_console_read: { doc: null, entries: [], watermark: 0, isHeard: false },
     browser_favicon: null,
@@ -166,10 +172,39 @@ const hostShowsPasskeyAsk = ({ ask }: PasskeyAskParams) => {
   fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
 };
 
+const hostBlocksPasskey = () => {
+  live = live.map((facts) =>
+    facts.id === 'live-1' ? { ...facts, isPasskeyBlocked: true } : facts,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+};
+
+const pageGoesTo = ({ url }: UrlParams) => {
+  live = live.map((facts) => (facts.id === 'live-1' ? { ...facts, url } : facts));
+  fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+};
+
+const openThisTabMenu = async () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Page menu' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'This tab' }));
+  await screen.findByRole('menuitem', { name: OUTSIDE });
+};
+
+const isOutsideRowOff = () =>
+  screen.getByRole('menuitem', { name: OUTSIDE }).getAttribute('aria-disabled') === 'true';
+
+const buttonNamesOf = ({ notice }: NoticeParams) =>
+  within(notice)
+    .getAllByRole('button')
+    .map((button) => button.textContent);
+
 const passkeyNotices = () =>
   screen
     .queryAllByRole('status')
-    .filter((candidate) => within(candidate).queryByRole('button', { name: 'Dismiss' }) !== null);
+    .filter(
+      (candidate) =>
+        within(candidate).queryByRole('button', { name: /^(Dismiss|Skip passkey)$/ }) !== null,
+    );
 
 const passkeyNotice = () =>
   waitFor(() => {
@@ -264,7 +299,7 @@ afterEach(() => {
 });
 
 describe('the passkey notice above the tab', () => {
-  it('says a passkey is not in Goodboy and how to add one', async () => {
+  it('says a passkey is not in Goodboy yet and answers the page with one press', async () => {
     renderPane();
     await openPage();
 
@@ -272,14 +307,43 @@ describe('the passkey notice above the tab', () => {
     const notice = await passkeyNotice();
 
     expect(notice.textContent).toContain(
-      "This passkey isn't in Goodboy. Sign in another way once, then add one.",
+      "This passkey isn't in Goodboy yet. Sign in another way, then add one here.",
     );
-    within(notice).getByRole('button', { name: 'Open in your browser' });
-    fireEvent.click(within(notice).getByRole('button', { name: 'Dismiss' }));
+    expect(buttonNamesOf({ notice })).toEqual(['Skip passkey']);
+    fireEvent.click(within(notice).getByRole('button', { name: 'Skip passkey' }));
     await waitFor(() => expect(hasPasskeyNotice()).toBe(false));
     expect(callsOf({ command: 'browser_tab_passkey_dismiss' })).toEqual([
       ['browser_tab_passkey_dismiss', { args: { tabId: 'live-1' } }],
     ]);
+    expect(callsOf({ command: 'open_url' })).toEqual([]);
+  });
+
+  it('keeps the bar and says why when the host refuses to skip the passkey', async () => {
+    stubHost({ dismiss: () => Promise.reject({ kind: 'refused', message: 'other-window' }) });
+    renderPane();
+    await openPage();
+    hostShowsPasskeyAsk({ ask: { kind: 'missing' } });
+    const notice = await passkeyNotice();
+
+    fireEvent.click(within(notice).getByRole('button', { name: 'Skip passkey' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe('This tab is open in another window.'),
+    );
+    expect(hasPasskeyNotice()).toBe(true);
+  });
+
+  it('says Goodboy cannot answer a blocked request and only closes', async () => {
+    renderPane();
+    await openPage();
+
+    hostBlocksPasskey();
+    const notice = await passkeyNotice();
+
+    expect(notice.textContent).toContain(
+      "This passkey request can't be answered here. Sign in another way on this page.",
+    );
+    expect(buttonNamesOf({ notice })).toEqual(['Dismiss']);
   });
 
   it('asks which account above the tab and tells the host the one chosen', async () => {
@@ -291,7 +355,7 @@ describe('the passkey notice above the tab', () => {
 
     expect(notice.textContent).toContain('Choose the account to sign in to harborline.dev.');
     within(notice).getByRole('button', { name: 'dana@harborline.dev' });
-    expect(within(notice).queryByRole('button', { name: 'Open in your browser' })).toBeNull();
+    expect(within(notice).queryByRole('button', { name: OUTSIDE })).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(within(notice).getByRole('button', { name: 'mara@harborline.dev' }));
 
@@ -343,7 +407,7 @@ describe('the passkey notice above the tab', () => {
     const notice = await passkeyNotice();
 
     expect(notice.textContent).toContain('This site keeps asking for a passkey.');
-    expect(within(notice).queryByRole('button', { name: 'Open in your browser' })).toBeNull();
+    expect(within(notice).queryByRole('button', { name: OUTSIDE })).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(within(notice).getByRole('button', { name: 'Ask again' }));
 
@@ -377,6 +441,43 @@ describe('the passkey notice above the tab', () => {
 
     await waitFor(() => expect(hasPasskeyNotice()).toBe(false));
     expect(callsOf({ command: 'browser_tab_passkey_choose' })).toEqual([]);
+  });
+});
+
+describe('the outside browser row of the page menu', () => {
+  it('is off while the page asks for a passkey and on again after it', async () => {
+    renderPane();
+    await openPage();
+    await openThisTabMenu();
+    expect(isOutsideRowOff()).toBe(false);
+
+    hostShowsPasskeyAsk({ ask: { kind: 'missing' } });
+    await waitFor(() => expect(isOutsideRowOff()).toBe(true));
+    fireEvent.click(await screen.findByRole('button', { name: 'Skip passkey' }));
+
+    await waitFor(() => expect(isOutsideRowOff()).toBe(false));
+  });
+
+  it('is off while Goodboy cannot answer the passkey request', async () => {
+    renderPane();
+    await openPage();
+    await openThisTabMenu();
+
+    hostBlocksPasskey();
+
+    await waitFor(() => expect(isOutsideRowOff()).toBe(true));
+  });
+
+  it('is off on a sign-in step and on again on a plain page', async () => {
+    renderPane();
+    await openPage();
+    await openThisTabMenu();
+
+    pageGoesTo({ url: STEP_URL });
+    await waitFor(() => expect(isOutsideRowOff()).toBe(true));
+    pageGoesTo({ url: 'https://harborline.dev/checkout' });
+
+    await waitFor(() => expect(isOutsideRowOff()).toBe(false));
   });
 });
 

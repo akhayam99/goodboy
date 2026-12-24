@@ -1,7 +1,7 @@
 export const SHELL_BUDGETS = {
   agentsScannedPerAgentWrite: 150,
   stageDerivationsPerAgentWrite: 1,
-  stageReadsComparedPerAgentWrite: 3137,
+  stageReadsComparedPerAgentWrite: 3050,
   stageDerivationsPerUnrelatedWrite: 0,
   sessionToolsTreesMounted: 1,
   allSessionLoopsPerWriteFromToolRail: 0,
