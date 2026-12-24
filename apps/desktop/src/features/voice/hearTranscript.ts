@@ -49,6 +49,9 @@ export const hearTranscript = async ({
   if (heard.captureId !== null && heard.captureId !== transcript.captureId) {
     return;
   }
+  if (transcript.isFinal && heard.captureId === null && state.voiceMic === 'listening') {
+    return;
+  }
   if (!transcript.isFinal) {
     state.voiceHearPartial({
       captureId: transcript.captureId,

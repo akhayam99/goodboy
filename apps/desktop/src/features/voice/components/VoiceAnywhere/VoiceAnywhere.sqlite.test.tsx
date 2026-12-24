@@ -118,6 +118,9 @@ const listening = () => store.getState().voiceListening;
 const hear = async ({ committed, isFinal }: HearParams): Promise<void> => {
   const { ports } = voiceTestKit({ store });
   await act(async () => {
+    if (isFinal) {
+      store.getState().setVoiceMic({ mic: 'working' });
+    }
     await hearTranscript({
       transcript: {
         captureId: 'voice-capture-1',

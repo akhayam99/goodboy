@@ -46,7 +46,7 @@ const sayHoldEnds = (): void =>
 
 const sayIfPhraseDropped = (): void => {
   const state = useAppStore.getState();
-  const isDropped = state.voiceHeard?.verdict === 'listening';
+  const isDropped = state.voiceHeard?.verdict === 'listening' || state.voiceDictation !== null;
   state.voiceListenTell({
     note: isDropped ? { text: LISTEN_NOTES.dropped, isFault: false } : null,
   });
@@ -121,6 +121,7 @@ export const useVoiceControl = (): void => {
     });
     heardBeforeRef.current = state.voiceHeard;
     sayIfPhraseDropped();
+    cancelDictation({ getState: useAppStore.getState });
     state.voiceListen({ captureId: null });
   }, []);
 

@@ -11,6 +11,7 @@ import {
 } from '../../../../store/storyHarness';
 import type { VoiceHeard } from '../../../../store/slices/voice/state';
 import { dictationFields } from '../../../../shared/dictation/dictationFields';
+import { hearDictation } from '../../hearDictation';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 import { LISTEN_NOTES } from '../../listening/listenNotes';
 import { HOLD_MAX_MS, HOLD_WARN_MS, TAP_MAX_MS } from '../../tapOrHoldOf';
@@ -326,6 +327,50 @@ describe('a hold of fn', () => {
     await pass(TAP_MAX_MS);
 
     expect(card.result.current.wanted).toMatchObject({ line: LISTEN_NOTES.dropped });
+    dictationFields.delete('ask-one');
+  });
+
+  it('closes a dictation whose words are not written yet before a spoken hold', async () => {
+    const field = document.createElement('textarea');
+    field.setAttribute('data-dictation-id', 'ask-one');
+    field.value = 'Ship ledger-core';
+    document.body.append(field);
+    dictationFields.set('ask-one', {
+      name: 'Ask',
+      getValue: () => field.value,
+      setValue: ({ value }) => {
+        field.value = value;
+      },
+    });
+    const card = await mount();
+    field.focus();
+    await fn('down');
+    await pass(TAP_MAX_MS * 2);
+    await fn('up');
+    act(() =>
+      hearDictation({
+        transcript: {
+          captureId: 'voice-capture-1',
+          committed: 'on Friday',
+          pendingWords: '',
+          language: 'en',
+          isFinal: false,
+        },
+        getState: store.getState,
+      }),
+    );
+    expect(field.value).toBe('Ship ledger-core on Friday');
+    field.blur();
+
+    await fn('down');
+    await pass(TAP_MAX_MS);
+
+    expect(store.getState().voiceDictation).toBeNull();
+    expect(field.value).toBe('Ship ledger-core');
+    expect(card.result.current.wanted).toMatchObject({
+      kind: 'live',
+      note: LISTEN_NOTES.dropped,
+    });
     dictationFields.delete('ask-one');
   });
 
