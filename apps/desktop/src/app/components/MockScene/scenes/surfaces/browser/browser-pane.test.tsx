@@ -76,6 +76,14 @@ const mount = ({ id }: MountParams) => {
 describe('the browser pane scenes', () => {
   it('registers every state in light and dark for the capture', () => {
     expect(Object.keys(BROWSER_PANE_SCENES).sort()).toEqual([
+      'browser-act',
+      'browser-act-ask',
+      'browser-act-ask-dark',
+      'browser-act-dark',
+      'browser-act-signin',
+      'browser-act-signin-dark',
+      'browser-act-write',
+      'browser-act-write-dark',
       'browser-console',
       'browser-console-dark',
       'browser-console-right',
@@ -143,6 +151,17 @@ describe('the browser pane scenes', () => {
     ['browser-lend-read-dark', /A Scout of the Lead read the page, last at/],
     ['browser-lend-ended', 'The Lead can no longer read this tab: it left localhost:5173.'],
     ['browser-lend-ended-dark', 'The Lead can no longer read this tab: it left localhost:5173.'],
+    ['browser-act', /^Typed "Northwind 42" in Customer, at /],
+    ['browser-act-dark', /^Typed "Northwind 42" in Customer, at /],
+    ['browser-act-ask', 'Let the Lead press "Pay $85.00"?'],
+    ['browser-act-ask-dark', 'Let the Lead press "Pay $85.00"?'],
+    ['browser-act-write', 'Let the Lead write this in Comment?'],
+    ['browser-act-write-dark', 'Let the Lead write this in Comment?'],
+    ['browser-act-signin', 'The Lead does not act on a sign in page. Sign in and it continues.'],
+    [
+      'browser-act-signin-dark',
+      'The Lead does not act on a sign in page. Sign in and it continues.',
+    ],
   ])('shows the lend line of %s', async (id, text) => {
     mount({ id });
 
