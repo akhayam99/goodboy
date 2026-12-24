@@ -53,6 +53,7 @@ pub(super) struct Fake {
     pub(super) live_after_act: RefCell<Option<String>>,
     pub(super) calls: RefCell<Vec<(String, String)>>,
     pub(super) answers_ok: bool,
+    pub(super) did_react: bool,
     pub(super) fails: RefCell<Vec<(String, String)>>,
 }
 
@@ -66,6 +67,7 @@ impl Fake {
             live_after_act: RefCell::new(None),
             calls: RefCell::new(Vec::new()),
             answers_ok: true,
+            did_react: false,
             fails: RefCell::new(Vec::new()),
         }
     }
@@ -128,6 +130,7 @@ impl Page for Fake {
         }
         Ok(json!({
             "ok": true,
+            "isChanged": self.did_react,
             "before": { "url": self.page_url, "title": "Orders" },
             "after": { "url": self.page_url, "title": "Orders" },
         })
@@ -281,6 +284,7 @@ pub(super) fn code_of(
     result.expect_err("refused").code
 }
 
+mod carried;
 mod flow;
 mod lifetime;
 mod press;

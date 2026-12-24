@@ -180,22 +180,30 @@ old one). The wire carries `canAct`, `isActSupported`, `lastAct`, `ask`,
 also carries `also`, `to` and `moreFields`. A navigation clears `isAtSignIn`.
 
 The Scout of an Auto tree acts through `browser click`, `type`, `choose`,
-`enter` and `scroll`, and reads `controls`. Rust joins `facts.js` (what the page
-holds) and `act.js` (what it does) into one script, runs it in the content
+`enter` and `scroll`, and reads `controls`. Rust joins `dom.js` (reads that a form
+cannot hide behind the name of a field), `facts.js` (what the page holds) and `act.js`
+(what it does) into one script, runs it in the content
 world `goodboyAct` (`platform/web_act.rs`), reads the facts of the control,
 decides in `browser/act/` (`never.rs`, `rule.rs`, `sign_in.rs`, `gate.rs`).
 A yes covers a fingerprint made in the page: the address, the facts of the control,
 its attributes that decide what happens, and every field of the form in order, with
-hidden and disabled ones, file names and full values. It is a salted hash (SHA-256, or
-a plain hash on an `http` page, which has no `crypto.subtle`), so no value leaves the
-page in it. What the person reads stays cut and redacted.
+hidden and disabled ones, file names and full values. The fingerprint stays in the
+content world under a random key, the last 8 are kept and they go with the page. Rust
+holds only the address and the key, and a key the page does not hold is `changed`. What
+the person reads stays cut and redacted. A form whose hidden field changes on a timer
+while the ask waits, such as a refreshed token, ends the yes with `changed`.
 An act is two calls. The `outline` op compares the fingerprint, shows the outline for
 600 ms and presses nothing. Rust then checks again that the lend, the act right, the
 generation, the owner, the turn and the ask are the same, and only then runs the act op.
 Take back during the outline presses nothing. The act op sends the pointer, focus and key
 events first, then checks the deadline, the sign in page, the fingerprint and what covers
-the control, and clicks, types or submits with nothing in between. When the page reacted
-to those events by changing, it stops and answers `changed`. The deadline is made in Rust
+the control, and clicks, types or submits with nothing in between. The focus moves only
+when the page did not cancel `mousedown`. When the page reacted to those events by
+changing the address or what would be sent, it stops and answers `changed`. When only the
+control's own state or its cover changed, as in a tab that opens on `mousedown`, the
+events did the work: there is no click, and the act is noted as done. A submit or a link
+to another page is only ever done by the click, so there the answer stays `changed`. The
+same holds for typing, choosing and Enter in a field. The deadline is made in Rust
 from the same 3 s limit as the call (`late` when it is past), so a timeout never leaves a
 press queued. The answer comes back at once after the act: `changed` in it says what is
 known then, and the next `controls` reads the rest. After a timeout Rust says to look
@@ -221,7 +229,18 @@ the other name. A label is judged by the control it stands for (submit, tick,
 secret, file and never facts come from that control) and is never an opener.
 A control inside a label is judged the same way (`isForwarded`), unless it is a
 button, a link with an `href`, an input, a select or a textarea, which the
-browser does not forward. A secret field matches the words of `words.rs` (token,
+browser does not forward.
+
+A press also reaches every control around the one it lands on, so `carriers` holds each
+link (drawn ones too), button, summary and listed control on the way up, through shadow
+roots and slots. For a click and for Enter, `carried.rs` hands them to the never list and
+the ask rule, and the strictest answer wins. An opener inside another control acts at
+once only when that control is a link that acts at once itself. The ask names the button
+or link around it when its name says more, and shows the form it sends. The carriers are
+in the fingerprint, and a different element in their place is `changed`. A shadow root
+the page made closed cannot be read, so a link inside one is not seen.
+
+A secret field matches the words of `words.rs` (token,
 secret, api key, iban, pin, totp, ssn, seed phrase, recovery code, private key and
 the card and password words, in the six languages). A word of three letters or
 fewer matches whole words only, and an entry marks whether its last word may be a
@@ -319,7 +338,7 @@ open resolves. Retry is the click; there is no undo, close the tab.
   `browser/lend_read.rs` (the gate and the two reads), `browser/lend_bridge.rs`
   (the webview wiring and the log line), `browser/console_text.rs` (the cut)
   and `query_bridge/browser.rs` (the caller and role gates). The act half:
-  `browser/act/` (`act.js`, `rule.rs`, `never.rs`, `sign_in.rs`, `gate.rs`,
+  `browser/act/` (`dom.js`, `facts.js`, `act.js`, `carried.rs`, `rule.rs`, `never.rs`, `sign_in.rs`, `gate.rs`,
   `desk.rs`, `browser/act/held.rs`, `acts.rs`, `wait.rs`), `platform/web_act.rs` and
   `query_bridge/browser_act.rs`; tests `browser::act`. Tests:
   `browser::tests::lend_tests`, `browser::lend_read::tests`,

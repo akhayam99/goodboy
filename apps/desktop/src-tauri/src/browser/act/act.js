@@ -1,15 +1,14 @@
 const drawOutline = (e) => {
-  const host = document.createElement('div');
-  const box = document.createElement('div');
+  const [host, box] = ['div', 'div'].map((tag) => call(document, 'createElement', tag));
   box.style.cssText =
     'position:absolute;inset:-2px;outline:2px solid #1a73e8;border-radius:4px;box-sizing:border-box';
   host.attachShadow({ mode: 'closed' }).append(box);
   const place = () => {
-    const r = e.getBoundingClientRect();
+    const r = call(e, 'getBoundingClientRect');
     host.style.cssText = `all:initial;position:fixed;pointer-events:none;z-index:2147483647;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
   };
   place();
-  document.documentElement.append(host);
+  get(document, 'documentElement').append(host);
   return { host, place };
 };
 
@@ -30,7 +29,7 @@ const hold = (e) => {
   addEventListener('scroll', place, true);
   addEventListener('resize', place);
   const watch = setInterval(() => {
-    if (!e.isConnected) release();
+    if (!get(e, 'isConnected')) release();
   }, 250);
   G.held = {
     stop: () => {
@@ -44,23 +43,51 @@ const hold = (e) => {
 
 const isLate = () => Number(deadline) > 0 && Date.now() > Number(deadline);
 const target = ref ? elementOf(ref) : null;
-let approved = '';
+let approved = null;
 
 const pageStop = () => {
   if (isLate()) return 'late';
   return hasPassword() ? 'sign_in' : '';
 };
 
+const differenceOf = () => {
+  if (!get(target, 'isConnected')) return 'changed';
+  const now = printOf(target);
+  if (now.sent !== approved.sent) return 'changed';
+  return now.own === approved.own ? '' : 'reacted';
+};
+
 const stopOf = () => {
   const stopped = pageStop();
   if (stopped) return stopped;
-  if (!target.isConnected || rawPrintOf(target) !== approved) return 'changed';
+  if (differenceOf()) return 'changed';
   return hitOf(target).isClear ? '' : 'covered';
 };
 
 const reactionOf = () => {
-  const stopped = stopOf();
-  return stopped === 'covered' ? 'changed' : stopped;
+  const stopped = pageStop() || differenceOf();
+  if (stopped) return stopped;
+  return hitOf(target).isClear ? '' : 'reacted';
+};
+
+const strictReactionOf = () => {
+  const reaction = reactionOf();
+  return reaction === 'reacted' ? 'changed' : reaction;
+};
+
+const settled = (e, reaction) => {
+  if (reaction !== 'reacted') return { error: reaction };
+  return needsClick(e) ? { error: 'changed' } : { ok: true, isChanged: true };
+};
+
+const fire = (e, event) => call(e, 'dispatchEvent', event);
+const focusOn = (e) => call(e, 'focus', { preventScroll: true });
+const press = (e) => {
+  if (get(e, 'click')) return call(e, 'click');
+  return fire(
+    e,
+    new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window }),
+  );
 };
 
 const click = (e) => {
@@ -74,7 +101,8 @@ const click = (e) => {
     button: 0,
     view: window,
   };
-  e.dispatchEvent(
+  fire(
+    e,
     new PointerEvent('pointerdown', {
       ...o,
       buttons: 1,
@@ -83,45 +111,49 @@ const click = (e) => {
       pointerType: 'mouse',
     }),
   );
-  e.dispatchEvent(new MouseEvent('mousedown', { ...o, buttons: 1 }));
-  e.focus?.({ preventScroll: true });
-  e.dispatchEvent(
+  if (fire(e, new MouseEvent('mousedown', { ...o, buttons: 1 }))) focusOn(e);
+  fire(
+    e,
     new PointerEvent('pointerup', { ...o, pointerId: 1, isPrimary: true, pointerType: 'mouse' }),
   );
-  e.dispatchEvent(new MouseEvent('mouseup', o));
-  const stopped = reactionOf();
-  if (stopped) return { error: stopped };
-  e.click();
+  fire(e, new MouseEvent('mouseup', o));
+  const reaction = reactionOf();
+  if (reaction) return settled(e, reaction);
+  press(e);
   return { ok: true };
 };
 
 const activeOf = () => {
-  let active = document.activeElement;
-  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  let active = get(document, 'activeElement');
+  while (active) {
+    const deeper = get(active, 'shadowRoot')?.activeElement;
+    if (!deeper) break;
+    active = deeper;
+  }
   return active;
 };
 
 const type = (e, text) => {
   if (!isEditable(e)) return { error: 'not_typable' };
-  e.focus({ preventScroll: true });
+  focusOn(e);
   if (activeOf() !== e) return { error: 'not_focused' };
-  const stopped = reactionOf();
+  const stopped = strictReactionOf();
   if (stopped) return { error: stopped };
-  if (e.isContentEditable) getSelection().selectAllChildren(e);
+  if (get(e, 'isContentEditable')) getSelection().selectAllChildren(e);
   else e.select?.();
-  const didType = document.execCommand('insertText', false, text);
+  const didType = call(document, 'execCommand', 'insertText', false, text);
   return didType ? { ok: true } : { error: 'not_typable' };
 };
 
 const choose = (e, option) => {
-  if (e.tagName !== 'SELECT') return { error: 'not_choosable' };
+  if (!isTag(e, 'select')) return { error: 'not_choosable' };
   const wanted = clean(option).toLowerCase();
   const hit =
     [...e.options].find((o) => clean(o.text).toLowerCase() === wanted) ??
     [...e.options].find((o) => clean(o.text).toLowerCase().includes(wanted));
   if (!hit || wanted === '') return { error: 'no_option' };
-  e.focus({ preventScroll: true });
-  const stopped = reactionOf();
+  focusOn(e);
+  const stopped = strictReactionOf();
   if (stopped) return { error: stopped };
   e.value = hit.value;
   e.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
@@ -129,9 +161,21 @@ const choose = (e, option) => {
   return { ok: true };
 };
 
+const entered = (e) => {
+  const reaction = isEditable(e) ? strictReactionOf() : reactionOf();
+  if (reaction) return settled(e, reaction);
+  if (!isEditable(e)) {
+    press(e);
+    return { ok: true };
+  }
+  const read = readForm(e);
+  if (read && isTag(e, 'input')) call(read.form, 'requestSubmit', read.submit ?? undefined);
+  return { ok: true };
+};
+
 const enter = (e) => {
-  e.focus?.({ preventScroll: true });
-  const refocused = reactionOf();
+  focusOn(e);
+  const refocused = strictReactionOf();
   if (refocused) return { error: refocused };
   const k = {
     key: 'Enter',
@@ -142,22 +186,16 @@ const enter = (e) => {
     cancelable: true,
     composed: true,
   };
-  const isOpen = e.dispatchEvent(new KeyboardEvent('keydown', k));
-  e.dispatchEvent(new KeyboardEvent('keypress', k));
-  if (isOpen) {
-    const stopped = reactionOf();
-    if (stopped) return { error: stopped };
-    const read = readForm(e);
-    if (isEditable(e) && !e.isContentEditable && e.tagName !== 'TEXTAREA' && read)
-      read.form.requestSubmit(read.submit ?? undefined);
-    else if (!isEditable(e)) e.click();
-  }
-  e.dispatchEvent(new KeyboardEvent('keyup', k));
-  return { ok: true };
+  const isOpen = fire(e, new KeyboardEvent('keydown', k));
+  fire(e, new KeyboardEvent('keypress', k));
+  const done = isOpen ? entered(e) : { ok: true };
+  if (done.error) return done;
+  fire(e, new KeyboardEvent('keyup', k));
+  return done;
 };
 
 const scroll = (e, to) => {
-  if (e) e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+  if (e) call(e, 'scrollIntoView', { block: 'center', inline: 'center', behavior: 'instant' });
   else
     window.scrollBy({
       top: (to === 'up' ? -1 : 1) * Math.round(innerHeight * 0.8),
@@ -168,9 +206,9 @@ const scroll = (e, to) => {
 
 if (op === 'controls') {
   const seen = rootsOf(document)
-    .flatMap((r) => [...r.querySelectorAll(SELECTOR)])
+    .flatMap((r) => queryAll(r, SELECTOR))
     .filter(isSeen);
-  const kept = seen.slice(0, 200).map((e) => ({ ref: refFor(e), ...factsOf(e, false) }));
+  const kept = seen.slice(0, 200).map((e) => ({ ref: refFor(e), ...factsOf(e, true) }));
   return json({ page: pageOf(), controls: kept, isCut: seen.length > kept.length });
 }
 
@@ -180,7 +218,7 @@ if (op === 'facts') {
   const page = pageOf();
   if (!target) return json({ page, control: null, bound: '' });
   const control = { ref, ...factsOf(target) };
-  return json({ page, control, bound: await boundOf(rawPrintOf(target)) });
+  return json({ page, control, bound: keep(printOf(target)) });
 }
 
 if (op === 'release') {
@@ -200,11 +238,10 @@ if (blocked) return json({ error: blocked });
 
 if (op !== 'scroll') {
   if (!target) return json({ error: 'gone' });
-  approved = rawPrintOf(target);
   const wanted = JSON.parse(expect || '{}');
-  const bound = await boundOf(approved);
   if (wanted.href !== location.href) return json({ error: 'moved' });
-  if (bound !== expect) return json({ error: 'changed' });
+  approved = G.prints.get(wanted.print) ?? null;
+  if (!approved) return json({ error: 'changed' });
   const stopped = stopOf();
   if (stopped) return json({ error: stopped });
 }

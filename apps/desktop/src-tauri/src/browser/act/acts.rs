@@ -1,5 +1,6 @@
 use tauri::Url;
 
+use super::carried::{labels_of, sender_of};
 use super::desk::{DeskRefusal, Done, Opened, Planned, Resolution, Stage};
 use super::facts::{parse, ActOutcome, Control, ControlRead, Verb};
 use super::gate::{self, early, idle, judge, EarlyInput, JudgeInput, Judged, Refusal};
@@ -147,7 +148,7 @@ fn ask_fields(control: &Control, verb: Verb) -> Vec<AskField> {
     if verb == Verb::Type {
         return Vec::new();
     }
-    control
+    sender_of(control, verb)
         .form
         .as_ref()
         .map(|form| {
@@ -166,34 +167,14 @@ fn more_fields(control: &Control, verb: Verb) -> usize {
     if verb == Verb::Type {
         return 0;
     }
-    control.form.as_ref().map_or(0, |form| form.more)
-}
-
-fn same_text(left: &str, right: &str) -> bool {
-    let words = |text: &str| {
-        text.split_whitespace()
-            .collect::<Vec<_>>()
-            .join(" ")
-            .to_lowercase()
-    };
-    words(left) == words(right)
-}
-
-fn labels_of(control: Option<&Control>) -> (String, Option<String>) {
-    let Some(control) = control else {
-        return (String::new(), None);
-    };
-    let name = shown(&control.name, MAX_LINE_CHARS);
-    let visible = shown(&control.visible, MAX_LINE_CHARS);
-    if visible.is_empty() || same_text(&visible, &name) {
-        return (name, None);
-    }
-    let other = (!name.is_empty()).then_some(name);
-    (visible, other)
+    sender_of(control, verb)
+        .form
+        .as_ref()
+        .map_or(0, |form| form.more)
 }
 
 fn address_of(control: Option<&Control>, verb: Verb, page_url: &str) -> Option<String> {
-    let control = control?;
+    let control = sender_of(control?, verb);
     let sends = control.is_submit || (verb == Verb::Enter && control.is_editable);
     if !sends {
         return None;
@@ -247,7 +228,7 @@ fn judged_of(
         option: request.option,
         is_passkey_busy: is_passkey_busy(env, request.tab_id),
     })?;
-    let (label, also) = labels_of(read.control.as_ref());
+    let (label, also) = labels_of(read.control.as_ref(), request.verb);
     let planned = Planned {
         generation: lend.generation,
         turn: actor.turn,
@@ -488,7 +469,8 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
     let path = live
         .map(|url| shown(url.path(), MAX_LINE_CHARS))
         .unwrap_or_default();
-    let is_changed = env.registry.navigation_of(tab_id) != navigation
+    let is_changed = outcome.is_changed
+        || env.registry.navigation_of(tab_id) != navigation
         || outcome.before.url != outcome.after.url
         || outcome.before.title != outcome.after.title;
     let at = env.now_ms;

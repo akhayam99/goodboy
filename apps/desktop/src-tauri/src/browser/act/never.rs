@@ -1,5 +1,6 @@
 use tauri::Url;
 
+use super::carried::pressed_through;
 use super::facts::{Control, Verb};
 use super::words::{is_passkey_text, is_secret_text};
 use crate::browser::page_read::origin_of;
@@ -90,6 +91,26 @@ pub(crate) fn never(
     if verb == Verb::Scroll {
         return None;
     }
+    std::iter::once(control)
+        .chain(pressed_through(control, verb))
+        .find_map(|pressed| {
+            never_one(NeverParams {
+                control: pressed,
+                verb,
+                origin,
+                is_passkey_busy,
+            })
+        })
+}
+
+fn never_one(
+    NeverParams {
+        control,
+        verb,
+        origin,
+        is_passkey_busy,
+    }: NeverParams<'_>,
+) -> Option<Never> {
     if is_secret_field(control) {
         return Some(Never::Secret);
     }

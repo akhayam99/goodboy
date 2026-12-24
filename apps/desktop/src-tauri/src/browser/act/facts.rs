@@ -81,6 +81,7 @@ pub(crate) struct Control {
     pub(crate) is_forwarded: bool,
     pub(crate) is_secret: bool,
     pub(crate) form: Option<FormFacts>,
+    pub(crate) carriers: Vec<Control>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -113,6 +114,7 @@ pub(crate) struct ControlRead {
 pub(crate) struct ActOutcome {
     pub(crate) ok: bool,
     pub(crate) error: Option<String>,
+    pub(crate) is_changed: bool,
     pub(crate) before: PageFacts,
     pub(crate) after: PageFacts,
 }
