@@ -136,7 +136,9 @@ Each turn ends with a quiet footer with its time. The footer shows the provider 
 
 #### The head
 
-An agent page starts with a back button that names the page it opens, such as **Lead** or **Branch**. The title comes next, on one line, with the same number as the agent's card. Hover it to read a long one whole. One quiet line under it says the state, how long the turn has run, the model on its provider and the branch. In a narrow pane the branch goes first, then the time, then the provider. The menu holds **Show in graph** and **Show in Lead chat**. A Lead has the same head, with **Chat** and **Agents** and a menu with the reply length at the right.
+An agent page starts with a back button that names the page it opens, such as **Lead** or **Branch**. The title comes next, on one line, with the same number as the agent's card. Hover it to read a long one whole. One quiet line under it says the state, how long the turn has run, the model on its provider and the branch. In a narrow pane the branch goes first, then the time, then the provider. The menu holds **Show in graph** and **Show in Lead chat**.
+
+A Lead has the same head, with **Chat** and **Agents** and a menu with the reply length at the right. In **Agents** the menu also holds **Stop run** while the run is live.
 
 Until the runs are read, the state, the view switch and the cost are empty boxes. An amount you see is always one that was read.
 

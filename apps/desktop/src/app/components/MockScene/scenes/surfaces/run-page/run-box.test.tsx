@@ -106,6 +106,28 @@ describe('the message box of a run', () => {
     within(notice).getByRole('button', { name: 'Raise to $75.00' });
   });
 
+  it('names one model in the head and in the box', async () => {
+    const box = await mount({ name: 'run-box-running' });
+
+    expect(document.querySelector('[data-head-model]')?.textContent).toBe('Opus 5.5');
+    expect(box.textContent).toContain('Opus 5.5');
+  });
+
+  it('puts the notice on one row and the plan, the notes and Stop on the next', async () => {
+    const box = await mount({ name: 'run-box-limit-420' });
+
+    const live = box.querySelector<HTMLElement>('[data-dock-live]');
+    if (live === null) {
+      throw new Error('no stop row');
+    }
+    const labels = within(live)
+      .getAllByRole('button')
+      .map((button) => button.textContent);
+    expect(labels).toEqual(['Open plan', 'See notes', 'Stop run']);
+    expect(live.firstElementChild?.className).not.toContain('flex-wrap');
+    expect(box.querySelectorAll('[data-lead-budget]')).toHaveLength(1);
+  });
+
   it('draws a skeleton and no amount until the spend is read', async () => {
     const box = await mount({ name: 'run-box-not-read' });
     const toolbar = box.querySelector<HTMLElement>('[data-composer-toolbar]');

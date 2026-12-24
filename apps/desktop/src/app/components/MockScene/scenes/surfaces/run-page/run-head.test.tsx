@@ -147,6 +147,20 @@ describe('the head of a Lead and of an agent', () => {
     expect(within(page).queryByRole('button', { name: 'Switch run' })).toBeNull();
   });
 
+  it.each([
+    { name: 'run-head-agent-1200', width: '1200px' },
+    { name: 'run-head-agent-800', width: '800px' },
+    { name: 'run-head-agent-420', width: '420px' },
+  ] as const)('$name narrows the head and the body as one pane', async ({ name, width }) => {
+    const page = await mount({ name });
+
+    const pane = document.querySelector<HTMLElement>('[data-scene-pane]');
+    expect(pane?.style.width).toBe(width);
+    expect(pane?.className).toContain('max-w-full');
+    expect(pane?.contains(page)).toBe(true);
+    expect(pane?.querySelector('[data-drop-composer]')).not.toBeNull();
+  });
+
   it('keeps a title of 200 characters whole in the page and on one line', async () => {
     const page = await mount({ name: 'run-head-long-420' });
 

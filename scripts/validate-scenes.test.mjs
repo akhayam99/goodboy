@@ -1140,6 +1140,35 @@ describe('headHeightFailures', () => {
     );
   });
 
+  it('fails a head that drops its facts out of order and a pane wider than the window', () => {
+    const measured = {
+      height: 60,
+      offCentre: 0,
+      edgeDrift: 0,
+      lostFacts: [],
+      droppedFacts: ['clock'],
+      paneOverflow: 24,
+    };
+    assert.deepEqual(
+      checksOf(
+        headHeightFailures({ scene: 'fixture', height: 60, dropped: ['place'], measured }),
+      ),
+      [
+        'the head drops the place first, then the clock, then the provider',
+        'the pane stays inside the window',
+      ],
+    );
+    assert.deepEqual(
+      headHeightFailures({
+        scene: 'fixture',
+        height: 60,
+        dropped: ['clock'],
+        measured: { ...measured, paneOverflow: 0 },
+      }),
+      [],
+    );
+  });
+
   it('fails a head that drops its state or its model', () => {
     const measured = {
       height: 60,
