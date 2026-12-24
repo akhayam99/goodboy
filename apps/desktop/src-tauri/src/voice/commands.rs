@@ -6,8 +6,8 @@ use tauri::{State, Window};
 use super::error::VoiceError;
 use super::session::{Captures, ListenParams, StartParams};
 use super::types::{
-    LanguageHints, ListeningStarted, MicPermission, StartedCapture, Vocabulary, LISTEN_STEP_MS,
-    PARTIAL_EVERY_MS,
+    LanguageHints, ListeningStarted, MicPermission, StartedCapture, Vocabulary, HOLD_CHECK_MS,
+    LISTEN_STEP_MS, PARTIAL_EVERY_MS,
 };
 
 fn check_window(caller: &str, claimed: &str) -> Result<(), VoiceError> {
@@ -53,12 +53,22 @@ pub(crate) async fn voice_capture_start(
             settled: hints.settled,
             is_quiet,
         })?;
+        start_hold_watch(Arc::clone(&captures), &capture_id);
         if !is_quiet {
             start_partials(captures, &capture_id);
         }
         Ok(StartedCapture { capture_id })
     })
     .await
+}
+
+fn start_hold_watch(captures: Arc<Captures>, id: &str) {
+    let id = id.to_string();
+    std::thread::spawn(move || {
+        captures.watch_hold(&id, || {
+            std::thread::sleep(Duration::from_millis(HOLD_CHECK_MS));
+        });
+    });
 }
 
 fn start_partials(captures: Arc<Captures>, id: &str) {

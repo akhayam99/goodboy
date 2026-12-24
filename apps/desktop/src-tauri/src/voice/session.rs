@@ -358,9 +358,11 @@ impl Captures {
     }
 
     pub(crate) fn cancel(&self, id: &str) {
-        let Some(mut slot) = self.take_slot(id) else {
-            return;
-        };
+        self.drop_hold(id);
+    }
+
+    fn drop_hold(&self, id: &str) -> Option<Slot> {
+        let mut slot = self.take_slot(id)?;
         if let Some(capture) = slot.capture.take() {
             capture.stop();
         }
@@ -369,6 +371,7 @@ impl Captures {
         if !slot.is_quiet {
             self.events.mic_state(&slot.window_label, MicState::Ready);
         }
+        Some(slot)
     }
 
     pub(crate) fn cancel_window(&self, window_label: &str) {
@@ -547,6 +550,7 @@ impl Pending {
 mod gate;
 mod keep;
 mod listen;
+mod watch;
 
 #[cfg(test)]
 mod gate_tests;
@@ -560,3 +564,5 @@ mod listen_tests;
 mod rig;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod watch_tests;

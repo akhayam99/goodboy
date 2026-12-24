@@ -5,6 +5,8 @@ use crate::transcribe::link::LanguageWords;
 
 pub(crate) const MAX_CAPTURE_SECONDS: usize = 30;
 pub(crate) const MAX_CAPTURE_SAMPLES: usize = MAX_CAPTURE_SECONDS * SAMPLE_RATE as usize;
+pub(crate) const MAX_HOLD_MS: i64 = 35_000;
+pub(crate) const HOLD_CHECK_MS: u64 = 1_000;
 pub(crate) const MIN_SPEECH_SAMPLES: usize = SAMPLE_RATE as usize * 3 / 10;
 pub(crate) const MAX_MUTED_INTERVALS: usize = 256;
 pub(crate) const AUTO_LANGUAGE: &str = "auto";
