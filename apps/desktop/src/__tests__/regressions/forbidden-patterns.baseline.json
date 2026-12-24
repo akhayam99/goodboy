@@ -298,7 +298,6 @@
     "apps/desktop/src/features/auto/adopt/MoveToAutoPanel.tsx": 1,
     "apps/desktop/src/features/auto/AutoLimitChip.tsx": 1,
     "apps/desktop/src/features/auto/chat/CommentRunQuote/index.tsx": 1,
-    "apps/desktop/src/features/auto/chat/PublishPushAsk.tsx": 1,
     "apps/desktop/src/features/auto/chat/PublishResultLine.tsx": 1,
     "apps/desktop/src/features/auto/child/AutoChildEnd/index.tsx": 1,
     "apps/desktop/src/features/auto/child/AutoChildGiven.tsx": 1,

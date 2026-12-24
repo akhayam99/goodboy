@@ -20,11 +20,11 @@ type LineParams = {
   readonly rows: ReadonlyArray<PublishRow>;
 };
 
-type TitleParams = LineParams & {
+type AskParams = LineParams & {
   readonly isForce: boolean;
 };
 
-const titleOf = ({ rows, isForce }: TitleParams): string => {
+const titleOf = ({ rows, isForce }: AskParams): string => {
   const verb = isForce ? 'Force push' : 'Push';
   const [only] = rows;
   return rows.length === 1 && only !== undefined
@@ -43,7 +43,7 @@ const factsLineOf = ({ rows }: LineParams): string | null => {
   return `${branches.join(', ')}.`;
 };
 
-const endLineOf = ({ rows, isForce }: TitleParams): string => {
+const endLineOf = ({ rows, isForce }: AskParams): string => {
   if (!isForce) {
     return 'Agents never push.';
   }
