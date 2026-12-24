@@ -107,7 +107,24 @@ split. Every rule has a test on the text alone.
 - Three spellings, the ones that were tested by ear: `checkout`,
   `pull request` and `payments-api`, as whole words.
 - A name with a dash or a slash is read as words. A file path is read as its
-  file name. A link is read as its site. `#12` is read as "numero 12".
+  file name. A link is read as its site.
+- `src/text/numbers` writes every number as words, because the voices read
+  digits as noise in four of the five languages. One module per language
+  (`english.rs`, `italian.rs`, `spanish.rs`, `french.rs`, `german.rs`) holds the
+  number words, the gender rules and the names of units, months and letters.
+  `worded` is the one way in.
+- It understands whole numbers up to the millions, decimals, times, durations,
+  percentages, money, dates, ordinals, versions, `#12`, issue keys, ranges,
+  negative numbers, sizes and model names. A date that can be two days, such as
+  `3/5` in English, is read as it is written.
+- A commit hash is said as "commit", or left out after that word. A long id is
+  left out.
+- A number it does not understand is said digit by digit. No digit reaches the
+  voice: a test checks ten thousand generated texts per language, and another
+  one checks that the time grows with the length.
+- No crate is used for this: none that covers the five languages with gender
+  passes the rules in [docs/dependencies.md](../../../../../docs/dependencies.md),
+  and the grammar needed is small.
 - Markdown marks are removed. A heading or a list item becomes a sentence. A
   code block is left out.
 
@@ -119,9 +136,9 @@ Spanish also drops the inverted exclamation and question marks. French
 turns a colon into a comma and a semicolon into a comma. German turns a
 semicolon and an em dash into commas. Any other language reads like English.
 
-The spoken words depend on the language too. Italian says "punto" and "numero"
-and uses the three spellings. English says "dot" and "number" and has no spelling. Any other
-language gets a space for the dot and the bare number.
+The spoken words depend on the language too: each one has its own words for a
+dot, a number and a version, and says `api` letter by letter. Only Italian uses the
+three spellings.
 
 ## Features and build
 

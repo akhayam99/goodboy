@@ -150,6 +150,7 @@ Turn on **Reply voice** in Settings › App › Voice and Goodboy reads aloud th
 
 - It reads the answer, the question or the confirm that follows a spoken phrase, once. An answer to a typed phrase stays text.
 - It reads two sentences at most, and never code, a list, a link or a path. The full answer is on the card and in the chat.
+- Numbers, times, dates and prices are read as words in the language of the answer. A commit hash is said as "commit".
 - An answer is read in its own language. A question or a confirm uses a short fixed sentence in the language of your phrase. With no voice for that language it stays text.
 - The microphone pauses while the voice speaks and comes back after. The card stays until the voice ends.
 - To stop it, press Esc, close the card or the chat, or start a new phrase. A tap of fn, or fn with another key, does not stop it.

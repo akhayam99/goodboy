@@ -2,6 +2,9 @@ use std::sync::LazyLock;
 
 use regex::{Captures, Regex};
 
+use super::numbers::{dot_of, worded};
+use super::tongue::Tongue;
+
 const SPELLINGS: [(&str, &str); 3] = [
     ("checkout", "cec\u{e0}ut"),
     ("pull request", "pul requ\u{e8}st"),
@@ -9,44 +12,6 @@ const SPELLINGS: [(&str, &str); 3] = [
 ];
 const LINE_ENDINGS: [char; 7] = ['.', '!', '?', '\u{2026}', ',', ';', ':'];
 const TRAILING_MARKS: [char; 7] = ['.', ',', ';', ':', '!', '?', ')'];
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Forms {
-    Italian,
-    English,
-    Plain,
-}
-
-impl Forms {
-    fn of(language: &str) -> Self {
-        let code = language
-            .split(['-', '_'])
-            .next()
-            .unwrap_or_default()
-            .to_ascii_lowercase();
-        match code.as_str() {
-            "it" => Forms::Italian,
-            "en" => Forms::English,
-            _ => Forms::Plain,
-        }
-    }
-
-    fn dot(self) -> &'static str {
-        match self {
-            Forms::Italian => " punto ",
-            Forms::English => " dot ",
-            Forms::Plain => " ",
-        }
-    }
-
-    fn number(self) -> &'static str {
-        match self {
-            Forms::Italian => "numero ",
-            Forms::English => "number ",
-            Forms::Plain => "",
-        }
-    }
-}
 
 fn pattern(source: &str) -> Regex {
     Regex::new(source).expect("a fixed pattern compiles")
@@ -68,8 +33,8 @@ static SLASHED: LazyLock<Regex> = LazyLock::new(|| {
     pattern(r"(?:~|\.{1,2})?/[\w@.+-]+(?:/[\w@.+-]+)*/?|[\w@.+-]+(?:/[\w@.+-]+)+/?")
 });
 static EXTENSION: LazyLock<Regex> = LazyLock::new(|| pattern(r"\.[A-Za-z0-9]{1,8}$"));
-static NUMBERED: LazyLock<Regex> = LazyLock::new(|| pattern(r"(^|[^\w&#])#(\d+)\b"));
-static DASHED: LazyLock<Regex> = LazyLock::new(|| pattern(r"[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+"));
+static RATE: LazyLock<Regex> =
+    LazyLock::new(|| pattern(r"^(?:[\d.,]+)?(?:[kKMGT]i?[Bo])?/(?:s|sec|m|min|h|hr)$"));
 static SPELLED: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
     SPELLINGS
         .iter()
@@ -132,35 +97,35 @@ fn with_its_tail(found: &str, speak: impl Fn(&str) -> String) -> String {
     format!("{}{}", speak(body), &found[body.len()..])
 }
 
-fn host_of(address: &str, forms: Forms) -> String {
+fn host_of(address: &str, tongue: Tongue) -> String {
     let rest = address
         .trim_start_matches("https://")
         .trim_start_matches("http://")
         .trim_start_matches("www.");
     let host = rest.split(['/', '?', '#', ':']).next().unwrap_or(rest);
-    host.replace('.', forms.dot())
+    host.replace('.', &format!(" {} ", dot_of(tongue)))
 }
 
-fn name_of(path: &str, forms: Forms) -> String {
+fn name_of(path: &str, tongue: Tongue) -> String {
     let is_rooted = ["/", "./", "../", "~/"]
         .iter()
         .any(|start| path.starts_with(start));
     let trimmed = path.trim_end_matches('/');
     let last = trimmed.rsplit('/').next().unwrap_or(trimmed);
     let has_letter = path.chars().any(char::is_alphabetic);
-    if !has_letter {
+    if !has_letter || RATE.is_match(path) {
         return path.to_string();
     }
     if !is_rooted && !EXTENSION.is_match(last) {
         return path.replace('/', " ");
     }
     last.trim_start_matches('.')
-        .replace('.', forms.dot())
+        .replace('.', &format!(" {} ", dot_of(tongue)))
         .replace(['-', '_'], " ")
 }
 
-fn spelled(text: &str, forms: Forms) -> String {
-    if forms != Forms::Italian {
+fn spelled(text: &str, tongue: Tongue) -> String {
+    if tongue != Tongue::Italian {
         return text.to_string();
     }
     SPELLED
@@ -170,27 +135,17 @@ fn spelled(text: &str, forms: Forms) -> String {
         })
 }
 
-fn undashed(found: &Captures) -> String {
-    let name = &found[0];
-    match name.chars().any(char::is_alphabetic) {
-        true => name.replace('-', " "),
-        false => name.to_string(),
-    }
-}
-
 pub fn spoken(text: &str, language: &str) -> String {
-    let forms = Forms::of(language);
+    let tongue = Tongue::of(language);
     let text = without_blocks(text);
     let text = ADDRESS.replace_all(&text, |found: &Captures| {
-        with_its_tail(&found[0], |address| host_of(address, forms))
+        with_its_tail(&found[0], |address| host_of(address, tongue))
     });
     let text = SLASHED.replace_all(&text, |found: &Captures| {
-        with_its_tail(&found[0], |path| name_of(path, forms))
+        with_its_tail(&found[0], |path| name_of(path, tongue))
     });
-    let text = spelled(&text, forms);
-    let text = NUMBERED.replace_all(&text, format!("${{1}}{}$2", forms.number()));
-    let text = DASHED.replace_all(&text, undashed);
-    text.split_whitespace().collect::<Vec<_>>().join(" ")
+    let text = spelled(&text, tongue);
+    worded(&text, tongue)
 }
 
 #[cfg(test)]
@@ -205,7 +160,7 @@ mod tests {
     fn english_says_dot_and_number_and_keeps_its_own_words() {
         assert_eq!(
             super::spoken("See www.acme.io for #12.", "en"),
-            "See acme dot io for number 12."
+            "See acme dot io for number twelve."
         );
         assert_eq!(
             super::spoken("Open src/main.rs after the checkout.", "en-US"),
@@ -214,10 +169,10 @@ mod tests {
     }
 
     #[test]
-    fn another_language_gets_plain_forms() {
+    fn every_language_says_its_own_dot_and_number() {
         assert_eq!(
             super::spoken("Voir www.acme.io et src/main.rs pour #12.", "fr"),
-            "Voir acme io et main rs pour 12."
+            "Voir acme point io et main point rs pour num\u{e9}ro douze."
         );
         assert_eq!(
             super::spoken("Le checkout de notify-relay.", ""),
@@ -227,9 +182,9 @@ mod tests {
 
     #[test]
     fn the_language_is_read_from_its_first_part_in_any_case() {
-        assert_eq!(Forms::of("it-IT"), Forms::Italian);
-        assert_eq!(Forms::of("EN_gb"), Forms::English);
-        assert_eq!(Forms::of("auto"), Forms::Plain);
+        assert_eq!(Tongue::of("it-IT"), Tongue::Italian);
+        assert_eq!(Tongue::of("EN_gb"), Tongue::English);
+        assert_eq!(Tongue::of("auto"), Tongue::English);
     }
 
     #[test]
@@ -254,7 +209,7 @@ mod tests {
         );
         assert_eq!(
             spoken("Dal 10-12 al 2026-12-22."),
-            "Dal 10-12 al 2026-12-22."
+            "Dal dieci a dodici al ventidue dicembre duemila ventisei."
         );
         assert_eq!(spoken("Aspetta - poi riparti."), "Aspetta - poi riparti.");
     }
@@ -265,17 +220,23 @@ mod tests {
             spoken("Ho aperto acme/ledger-core."),
             "Ho aperto acme ledger core."
         );
-        assert_eq!(spoken("Aperto 24/7 e/o chiuso."), "Aperto 24/7 e o chiuso.");
+        assert_eq!(
+            spoken("Aperto 24/7 e/o chiuso."),
+            "Aperto ventiquattro su sette e o chiuso."
+        );
     }
 
     #[test]
     fn a_number_with_a_hash_is_read_as_a_number() {
         assert_eq!(
             spoken("Ho unito la #2918 e la #7."),
-            "Ho unito la numero 2918 e la numero 7."
+            "Ho unito la numero duemila novecentodiciotto e la numero sette."
         );
-        assert_eq!(spoken("#42 \u{e8} pronta"), "numero 42 \u{e8} pronta");
-        assert_eq!(spoken("Il colore a#12 resta."), "Il colore a#12 resta.");
+        assert_eq!(
+            spoken("#42 \u{e8} pronta"),
+            "numero quarantadue \u{e8} pronta"
+        );
+        assert_eq!(spoken("Il colore a#12 resta."), "Il colore a dodici resta.");
     }
 
     #[test]
@@ -313,7 +274,7 @@ mod tests {
         );
         assert_eq!(
             spoken("Unita [#12](https://acme.dev/pull/12)."),
-            "Unita numero 12."
+            "Unita numero dodici."
         );
     }
 
