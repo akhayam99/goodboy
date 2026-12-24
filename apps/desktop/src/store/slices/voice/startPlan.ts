@@ -47,7 +47,14 @@ export const startPlan =
       place: turnPlaceOf({ state: get(), focus }),
     };
     const claim = latest.claim({ key: PLAN_KEY });
-    const run = { ports, isCurrent: claim.isCurrent, focus, workspaceId, threadId: meta.threadId };
+    const run = {
+      ports,
+      isCurrent: claim.isCurrent,
+      focus,
+      workspaceId,
+      threadId: meta.threadId,
+      ...(origin === 'user' ? { said: utterance } : {}),
+    };
     planPorts.save({ planId, run });
     seedPlan({
       set,

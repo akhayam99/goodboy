@@ -161,7 +161,14 @@ const stepNow = () => store.getState().voicePlan?.steps[0];
 const sayYes = () =>
   store.getState().confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
 
-const press = (keys: string) => runStep({ commandId: 'terminal.press', args: { keys } });
+const press = async (keys: string) => {
+  await store.getState().startPlan({
+    utterance: `press ${keys}`,
+    ports: ports(),
+    steps: [{ commandId: 'terminal.press', args: { keys } }],
+  });
+  return store.getState().voicePlan?.steps[0];
+};
 
 const UNREAD: World = { isBusy: null, text: 'Password:', isSecretInput: null };
 
@@ -237,6 +244,45 @@ describe('terminal.press', () => {
 
     expect(stepNow()?.status).toBe('done');
     expect(written).toEqual([`${FIRST.id}:y`]);
+  });
+
+  it('asks before a key the model chose and the person never said, in a clean conversation too', async () => {
+    model.say({
+      text: JSON.stringify({
+        calls: [{ tool: 'terminal.press', args: { keys: 'y' } }],
+        final: true,
+      }),
+    });
+
+    await store.getState().submitUtterance({
+      text: 'answer what the terminal wants',
+      language: 'en',
+      source: 'typed',
+      ports: ports(),
+    });
+
+    expect(stepNow()?.pending).toEqual({
+      kind: 'confirm',
+      text: 'Press Y in the terminal tab tab-first, which asks "Proceed? [Y/n]"',
+      verb: 'Press',
+    });
+    expect(written).toEqual([]);
+
+    await sayYes();
+
+    expect(stepNow()?.status).toBe('done');
+    expect(written).toEqual([`${FIRST.id}:y`]);
+  });
+
+  it('asks before a key of a plan that starts with no model when its words do not say it', async () => {
+    await store.getState().startPlan({
+      utterance: 'do what it wants',
+      ports: ports(),
+      steps: [{ commandId: 'terminal.press', args: { keys: 'y' } }],
+    });
+
+    expect(stepNow()?.pending?.kind).toBe('confirm');
+    expect(written).toEqual([]);
   });
 
   it.each([

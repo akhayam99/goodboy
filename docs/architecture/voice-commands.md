@@ -211,11 +211,15 @@ at start (an update, `[Y/n]`): no program runs in front, yet the tab is
 `waiting`, so a key answers it and a command opens another tab.
 
 - `terminal.press` takes keys from a closed set (`terminalKeysOf`), at most
-  six. It runs at once on a `waiting` tab that is on screen (`isTabOnScreen`).
-  Ctrl C, a tab that is not `waiting`, a tab that is not on screen and a phrase
-  that read text from outside ask first. The card of a tab that is not on
-  screen names the tab and its question. A key the person said goes at once to
-  the tab on screen after such a read too: `isSaid` compares the raw sentence,
+  six. It runs at once when the person said the key and the tab is `waiting`
+  and on screen (`isTabOnScreen`). Ctrl C, a tab that is not `waiting`, a tab
+  that is not on screen and a key the person did not say ask first. That last
+  rule is `gateStep`: a command that declares `isSaid` and gets false asks,
+  in a clean conversation too. `startPlan` puts the words of the person on its
+  `PlanRun` as `said`, so the fast lane answers `isSaid` like the loop does.
+  The card of a tab that is not on screen names the tab and its question. A
+  key the person said goes at once to the tab on screen after a read of
+  outside text too: `isSaid` compares the raw sentence,
   never the corrected one (`areKeysSaid`), whole keys in the order asked, never
   their bytes, so "press down" does not say Esc. A sentence that negates the
   key ("non premere y", "don't press y") does not count.
