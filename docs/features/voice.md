@@ -43,7 +43,7 @@ On a keyboard with no fn, hold **⌃ Space** for more than a third of a second. 
 
 - **⌥ Space** is not bound any more. A key you set yourself stays.
 - One hold lasts 30 seconds at most. At 25 the card says it ends soon, and at 30 Goodboy sends what it has.
-- If you hold again before the words of the last hold are written, Goodboy drops the last one and the card says so. If they were going into a field, the field goes back to what it held.
+- If you hold again before the words of the last hold are written, Goodboy drops the last one and the card says so. If the last hold was a dictation and this one is a command, the field goes back to what it held.
 
 - Your words show as plain text while you speak. A word Goodboy is not sure of yet is fainter, and it turns to the normal colour once it is sure. No bubble shows before the first word. A level bar sits under them. Esc while you hold drops what you said, and nothing runs.
 - You can type instead. Enter sends the line, Esc clears it.
