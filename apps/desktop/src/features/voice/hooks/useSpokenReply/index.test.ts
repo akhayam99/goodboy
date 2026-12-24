@@ -219,7 +219,7 @@ describe('what is read aloud', () => {
     const kit = voiceTestKit({ store });
     renderHook(() => useSpokenReply());
     const ask = async (source: VoiceHistorySource): Promise<void> => {
-      act(() => hearPhrase({ id: `phrase-${source}`, source }));
+      act(() => hearPhrase({ id: `phrase-${source}`, source, language: 'it' }));
       await act(async () => {
         await store.getState().startPlan({
           utterance: 'send it',
@@ -237,7 +237,28 @@ describe('what is read aloud', () => {
     await ask('voice');
 
     expect(callsTo('voice_reply_speak')).toHaveLength(1);
-    expect(callsTo('voice_reply_speak')[0]).toMatchObject({ language: 'en' });
+    expect(callsTo('voice_reply_speak')[0]).toMatchObject({
+      language: 'it',
+      text: "Confermi l'invio?",
+    });
+  });
+
+  it('stays silent for a confirm in a language with no voice, and never borrows another', async () => {
+    const kit = voiceTestKit({ store });
+    renderHook(() => useSpokenReply());
+    act(() => hearPhrase({ id: 'one', language: 'de' }));
+    await act(async () => {
+      await store.getState().startPlan({
+        utterance: 'send it',
+        source: 'voice',
+        ports: kit.ports,
+        steps: [{ commandId: 'test.send', args: { sessionId: A.id } }],
+      });
+    });
+    await settle();
+
+    expect(store.getState().voicePlan?.status).toBe('needs');
+    expect(spokenTexts()).toEqual([]);
   });
 
   it('reads a turn once, also when it is written again', async () => {

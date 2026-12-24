@@ -5,8 +5,7 @@ import { openChoiceOf } from '../openChoiceOf';
 import { planHereOf } from '../planHereOf';
 import { recentLanguagesOf } from '../thread/recentLanguagesOf';
 import { replyLanguageOf } from '../thread/replyLanguageOf';
-
-const APP_LANGUAGE = 'en';
+import { appSentenceOf } from './appSentenceOf';
 
 export type ReplyTarget = {
   readonly heardId: string;
@@ -23,9 +22,13 @@ type HeardParams = Params & {
   readonly heard: VoiceHeard;
 };
 
+type LanguageParams = Params & {
+  readonly language: string | null;
+};
+
 type Line = Pick<ReplyTarget, 'key' | 'markdown'>;
 
-const planLineOf = ({ state }: Params): Line | null => {
+const planLineOf = ({ state, language }: LanguageParams): Line | null => {
   const plan = planHereOf({ state });
   const step = plan?.steps.find((candidate) => candidate.status === 'needs');
   if (plan === null || plan.source !== 'voice' || step === undefined || step.pending === null) {
@@ -33,7 +36,7 @@ const planLineOf = ({ state }: Params): Line | null => {
   }
   return {
     key: `plan:${plan.id}:${step.index}:${step.pending.kind}`,
-    markdown: step.pending.kind === 'confirm' ? step.pending.text : step.pending.question,
+    markdown: appSentenceOf({ pending: step.pending, language }) ?? '',
   };
 };
 
@@ -71,21 +74,11 @@ export const replyTargetOf = ({ state }: Params): ReplyTarget | null => {
   ) {
     return null;
   }
-  const asked = planLineOf({ state });
-  if (asked !== null) {
-    return { ...asked, heardId: heard.id, language: APP_LANGUAGE };
-  }
-  const line = modelLineOf({ state, heard });
-  if (line === null) {
-    return null;
-  }
-  return {
-    ...line,
-    heardId: heard.id,
-    language: replyLanguageOf({
-      said: heard.said,
-      language: heard.language,
-      recent: recentLanguagesOf({ state, exceptId: heard.id }),
-    }),
-  };
+  const language = replyLanguageOf({
+    said: heard.said,
+    language: heard.language,
+    recent: recentLanguagesOf({ state, exceptId: heard.id }),
+  });
+  const line = planLineOf({ state, language }) ?? modelLineOf({ state, heard });
+  return line === null ? null : { ...line, heardId: heard.id, language };
 };
