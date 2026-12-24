@@ -1,7 +1,7 @@
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent } from '@goodboy/types';
+import type { AgentRouting } from '../../../store/slices/turn/agentRoutingOf';
 import { delegationResultOf } from '../chat/delegationResultOf';
-import { textField } from '../chat/readJson';
 import { madeOf } from './madeOf';
 import type { RunGraphStartedBy, RunGraphStory } from './runGraphTypes';
 import { triesOf } from './triesOf';
@@ -9,6 +9,7 @@ import { triesOf } from './triesOf';
 type Params = {
   readonly attempts: ReadonlyArray<AutoDelegation>;
   readonly agent: Agent | null;
+  readonly routing: AgentRouting | null;
   readonly stateWord: string;
   readonly spendUsd: number | null;
   readonly startedBy: RunGraphStartedBy;
@@ -27,11 +28,17 @@ const EMPTY_MADE: RunGraphStory['made'] = {
 export const storyOf = ({
   attempts,
   agent,
+  routing,
   stateWord,
   spendUsd,
   startedBy,
   gitlabHosts,
 }: Params): RunGraphStory => {
+  const ran = {
+    provider: routing?.provider ?? null,
+    model: routing?.model ?? null,
+    effort: routing?.effort ?? null,
+  };
   const latest = attempts[attempts.length - 1];
   if (latest === undefined) {
     return {
@@ -39,9 +46,7 @@ export const storyOf = ({
       verdict: null,
       made: EMPTY_MADE,
       startedBy,
-      provider: agent?.providerOverride ?? null,
-      model: agent?.modelOverride ?? null,
-      effort: agent?.effort ?? null,
+      ...ran,
       spendUsd,
       tries: [],
     };
@@ -54,9 +59,7 @@ export const storyOf = ({
     verdict,
     made: madeOf({ result: latest.result, view, gitlabHosts }),
     startedBy,
-    provider: textField({ source: latest.routing, key: 'provider' }),
-    model: textField({ source: latest.routing, key: 'model' }),
-    effort: textField({ source: latest.routing, key: 'effort' }),
+    ...ran,
     spendUsd,
     tries: triesOf({ attempts }),
   };

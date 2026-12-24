@@ -106,7 +106,9 @@ person and no wake of the Lead (`failover/tryFailover.ts`, `launchFailover.ts`).
 - The router picks again for the same role, weight and effort with the provider
   that stopped left out (`failedStarts`), and the reviewer's family guard holds.
   The new pick and one line, "moved Scout from Claude to Codex: signed out", go into
-  `routing_json` (`failovers`). The Lead reads the line in the delegation result
+  `routing_json` (`failovers`). The same transaction moves the provider, model and
+  effort of the agent row (`moveLiveAutoDelegation`). After it commits, the store
+  follows (`noteAgentMoved`) and the other windows read the row again. The Lead reads the line in the delegation result
   (`DelegationResultV1.failovers`) when it settles
 - The new provider has no session of the old one, so the kickoff
   (`composeFailoverKickoff`) holds the brief, the reason, the files still in the

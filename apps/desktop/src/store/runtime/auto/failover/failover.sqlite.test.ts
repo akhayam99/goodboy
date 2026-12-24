@@ -132,6 +132,31 @@ describe('a helper whose provider stops', () => {
     },
   );
 
+  it('moves the agent row in the same write as the delegation and tells the store', async () => {
+    const world = await startWith();
+    const { childAgentId } = await delegationOf(world);
+    const { db } = world.state.world;
+    await db.execute(
+      `INSERT INTO agents (id, session_id, name, ordinal, status, provider_override, model_override)
+        VALUES (?, ?, 'Implementer', 9, 'running', 'anthropic', 'first-model')`,
+      [childAgentId, AUTO_SEED_SESSION],
+    );
+    world.state.ports.setRouting(ready('codex'));
+
+    await providerFails({ world, index: 0, failure: 'authentication' });
+
+    const rows = await db.select(
+      'SELECT provider_override, model_override, effort FROM agents WHERE id = ?',
+      [childAgentId],
+    );
+    expect(rows).toEqual([
+      { provider_override: 'codex', model_override: 'standard-model', effort: 'medium' },
+    ]);
+    expect(world.state.ports.agentMoves).toMatchObject([
+      { delegation: { childAgentId, routing: { provider: 'codex', model: 'standard-model' } } },
+    ]);
+  });
+
   it('asks the router for the same weight and leaves out the provider that stopped', async () => {
     const world = await startWith();
     world.state.ports.setRouting(ready('codex'));

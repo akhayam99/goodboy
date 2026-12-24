@@ -8,6 +8,8 @@ import {
 import { Button, Notice } from '@goodboy/ui';
 import type { SessionId, WireframeArtifact } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
+import { providerIdOf } from '../../../../shared/utils/providerIdOf';
 import { modelLabel } from '../../../chat/utils/chat-constants';
 import { useWireframeImport } from '../../useWireframeImport';
 import { useWireframeIteration } from '../../hooks/useWireframeIteration';
@@ -40,6 +42,7 @@ export const WireframeWorkspace = ({
     (s) =>
       (s.sessionPhaseRuns[sessionId] ?? []).find((agent) => agent.id === artifact.agentId) ?? null,
   );
+  const routing = useAgentRouting({ agent: creator });
   const [viewing, setViewing] = useState<number | null>(null);
   const [compare, setCompare] = useState<Readonly<{ before: number; after: number }> | null>(null);
   const [screen, setScreen] = useState<Readonly<{ id: string; title: string }> | null>(null);
@@ -76,7 +79,7 @@ export const WireframeWorkspace = ({
       ? null
       : diffChangeCount({ diff: diffWireframeDocuments({ before: from, after: to }) });
   }, [draft, versions]);
-  const model = creator?.modelOverride ?? null;
+  const model = routing?.model ?? null;
 
   const latest = useRef({ shownDocument, onScreenChange });
   latest.current = { shownDocument, onScreenChange };
@@ -213,7 +216,11 @@ export const WireframeWorkspace = ({
           <ChangeComposer
             iteration={iteration}
             screenTitle={iteration.scope === 'screen' ? current.title : null}
-            modelLabel={model === null ? null : modelLabel(model)}
+            modelLabel={
+              model === null
+                ? null
+                : modelLabel(model, providerIdOf({ value: routing?.provider ?? null }))
+            }
             isBusy={isDrafting}
           />
         )

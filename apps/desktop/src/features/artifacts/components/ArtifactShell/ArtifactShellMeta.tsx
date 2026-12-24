@@ -1,6 +1,8 @@
 import { MetaRow, cn } from '@goodboy/ui';
 import type { Agent, PlanWithCount, SessionArtifact } from '@goodboy/types';
 import { RelativeTime } from '../../../../shared/components/RelativeTime';
+import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
+import { providerIdOf } from '../../../../shared/utils/providerIdOf';
 import { formatDateTime } from '../../../../shared/utils/time/formatDateTime';
 import { planConsumerLabel, resolvePlanConsumer } from '../../../../shared/utils/planConsumer';
 import { modelLabel } from '../../../chat/utils/chat-constants';
@@ -17,6 +19,7 @@ const LINK_CLASS =
 
 export const ArtifactShellMeta = ({ artifact, plan, agents, onOpenAgent }: Props) => {
   const creator = agents.find((agent) => agent.id === artifact.agentId) ?? null;
+  const routing = useAgentRouting({ agent: creator });
   const lastConsumer = plan?.lastConsumer ?? null;
   const consumer =
     plan === null || lastConsumer === null || plan.consumptionCount === 0
@@ -26,7 +29,7 @@ export const ArtifactShellMeta = ({ artifact, plan, agents, onOpenAgent }: Props
           agentName: lastConsumer.name,
           agents,
         });
-  const model = creator?.modelOverride ?? null;
+  const model = routing?.model ?? null;
 
   return (
     <MetaRow
@@ -44,7 +47,11 @@ export const ArtifactShellMeta = ({ artifact, plan, agents, onOpenAgent }: Props
             {creator.name}
           </button>
         ),
-        model === null ? null : <span key="model">{modelLabel(model)}</span>,
+        model === null ? null : (
+          <span key="model">
+            {modelLabel(model, providerIdOf({ value: routing?.provider ?? null }))}
+          </span>
+        ),
         artifact.kind === 'wireframe' ? null : <span key="revision">v{artifact.revision}</span>,
         <span key="created" className="tabular-nums">
           <RelativeTime

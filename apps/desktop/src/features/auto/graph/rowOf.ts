@@ -1,6 +1,7 @@
 import { autoRefusalUserReason } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, AgentId, OpenQuestion, TurnState } from '@goodboy/types';
+import { agentRoutingOf, type AgentRouting } from '../../../store/slices/turn/agentRoutingOf';
 import { agentStateOf } from '../../workTreeModel/agentStateOf';
 import { delegationClosedOf } from '../delegationClosedOf';
 import { textField } from '../chat/readJson';
@@ -30,6 +31,7 @@ export type RowContext = Readonly<{
   turnByAgentId: Readonly<Record<AgentId, TurnState | undefined>>;
   openQuestionsByAgentId: Readonly<Record<AgentId, ReadonlyArray<OpenQuestion> | undefined>>;
   spendByAgentId: ReadonlyMap<AgentId, number>;
+  routingByAgentId: ReadonlyMap<AgentId, AgentRouting>;
   gitlabHosts: ReadonlyArray<string>;
   endedAgentIds: ReadonlySet<AgentId>;
 }>;
@@ -135,6 +137,15 @@ const agentRowOf = ({ node, agent, context }: AgentRowParams): RunGraphRow => {
     story: storyOf({
       attempts: node.attempts,
       agent,
+      routing:
+        context.routingByAgentId.get(agent.id) ??
+        agentRoutingOf({
+          agent,
+          delegations: node.attempts,
+          runHistory: [],
+          records: [],
+          liveRouting: {},
+        }),
       stateWord: state.word,
       spendUsd: context.spendByAgentId.get(agent.id) ?? null,
       startedBy,
@@ -188,6 +199,7 @@ const refusalRowOf = ({ node, context }: RefusalRowParams): RunGraphRow | null =
     story: storyOf({
       attempts: [],
       agent: null,
+      routing: null,
       stateWord: 'Refused',
       spendUsd: null,
       startedBy,

@@ -2,13 +2,12 @@ import { useMemo } from 'react';
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, Session } from '@goodboy/types';
 import { useTranscript } from '../../../../store';
+import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
 import type { TranscriptInsertion } from '../../../../shared/types/transcriptInsertion';
 import type { AutoTreeOfAgent } from '../../autoTreeOfAgent';
 import { delegationCardOf } from '../../chat/delegationCardOf';
-import { executedRoutingOf } from '../../executedRoutingOf';
 import { isAutoDelegationReplaced } from '../../isAutoDelegationReplaced';
 import { isAutoLeadActiveOf } from '../../isAutoLeadActiveOf';
-import { useExecutedRoutingOf } from '../../useExecutedRoutingOf';
 import { AutoChildBrief } from '../../child/AutoChildBrief';
 import { AutoChildEnd } from '../../child/AutoChildEnd';
 import { briefImagesOf } from '../../child/briefImagesOf';
@@ -41,7 +40,7 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
   const events = useTranscript(agent.id);
   const images = useMemo(() => briefImagesOf({ events }), [events]);
   const endSlot = useMemo(() => childEndSlotOf({ events }), [events]);
-  const executed = useExecutedRoutingOf({ agent });
+  const routing = useAgentRouting({ agent });
   const delegation = tree?.kind === 'child' ? tree.delegation : null;
   const leadAgentId = tree?.view.tree.rootAgentId ?? null;
   const phase = tree?.view.tree.phase ?? null;
@@ -49,7 +48,7 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
   const launchSnapshots = tree?.view.launchSnapshots ?? NO_SNAPSHOTS;
 
   return useMemo(() => {
-    if (delegation === null || leadAgentId === null) {
+    if (delegation === null || leadAgentId === null || routing === null) {
       return NOT_A_CHILD;
     }
     const isReplaced = isAutoDelegationReplaced({ delegation, delegations });
@@ -65,15 +64,7 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
               card={card}
               images={images}
               given={childGivenOf({ agentId: agent.id, delegations, launchSnapshots })}
-              routing={executedRoutingOf({
-                executed,
-                fallback: {
-                  provider: card.provider,
-                  model: card.model,
-                  effort: card.effort,
-                  route: null,
-                },
-              })}
+              routing={routing}
             />
           ),
         },
@@ -103,7 +94,7 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
     phase,
     delegations,
     launchSnapshots,
-    executed,
+    routing,
     images,
     endSlot,
     session.id,

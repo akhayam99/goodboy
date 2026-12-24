@@ -34,6 +34,14 @@ export const executedAgentRouting = ({
       latestByRunId.set(record.runId, record);
     }
   }
+  const isNewerRunUnread =
+    agentRunId !== null &&
+    !runIds.includes(agentRunId) &&
+    !latestByRunId.has(agentRunId) &&
+    liveRouting[agentRunId] === undefined;
+  if (isNewerRunUnread) {
+    return null;
+  }
   for (let index = runIds.length - 1; index >= 0; index -= 1) {
     const runId = runIds[index]!;
     const record = latestByRunId.get(runId);

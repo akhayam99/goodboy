@@ -518,11 +518,17 @@ export type AskToSignInParams = Readonly<{
   body: string;
 }>;
 
+export type NoteAgentMovedParams = Readonly<{
+  sessionId: SessionId;
+  delegation: AutoDelegation;
+}>;
+
 export type AutoPorts = Readonly<{
   newId: () => string;
   reportProviderFailure: (params: ReportProviderFailureParams) => void;
   readProviderAvailability: (params: ReadProviderAvailabilityParams) => ProviderAvailabilityState;
   askToSignIn: (params: AskToSignInParams) => void;
+  noteAgentMoved: (params: NoteAgentMovedParams) => void;
   refreshSessionArtifacts: (params: RefreshSessionArtifactsParams) => Promise<void>;
   noteApproval: (params: NoteApprovalParams) => void;
   retireAsks: (params: RetireAsksParams) => ReadonlyArray<DeniedAsk>;

@@ -134,7 +134,7 @@ export const AgentRow = ({
             {addressLabelOf({ noun: card.roleLabel, number })}
           </span>
           <AgentsCardModel
-            agentId={card.childAgentId}
+            sessionId={sessionId}
             card={card}
             className="min-w-0 flex-1 truncate text-meta text-faint-foreground"
           />

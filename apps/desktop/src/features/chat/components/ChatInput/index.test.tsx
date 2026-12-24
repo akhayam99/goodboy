@@ -98,6 +98,7 @@ const {
     consumeOutputHandoffs: (params: { agentId: string; ids: ReadonlyArray<string> }) => void;
     agentQueue: Record<string, ReadonlyArray<{ id: string }>>;
     sessionTelemetry: Record<string, ReadonlyArray<{ kind: string; estimatedCostUsd: number }>>;
+    runRouting: Record<string, never>;
     sessionNudges: Record<string, null>;
     sessionPhaseRuns: Record<string, ReadonlyArray<Record<string, unknown>>>;
     setAgentDraft: (agentId: string, value: string) => void;
@@ -187,6 +188,7 @@ const {
       })),
     agentQueue: {},
     sessionTelemetry: {},
+    runRouting: {},
     sessionNudges: {},
     sessionPhaseRuns: { 'session-1': [] },
     setAgentDraft: (agentId, value) =>
@@ -261,13 +263,15 @@ function resetMockStore() {
     sessionPhaseRuns: { 'session-1': [] },
     sessionWorktrees: {},
     sessionTelemetry: {},
+    autoTreeViews: {},
+    agentRunHistory: {},
+    runRouting: {},
   });
 }
 
 vi.mock('../../../../store', () => ({
   useAppStore: mockStore,
   EMPTY_ARRAY: [] as never[],
-  useExecutedAgentRouting: () => null,
   useAgentKindOverrides: () => mockStore.getState().agentKindOverride,
   useSessionCost: (sessionId: string) =>
     (mockStore.getState().sessionTelemetry[sessionId] ?? []).reduce(

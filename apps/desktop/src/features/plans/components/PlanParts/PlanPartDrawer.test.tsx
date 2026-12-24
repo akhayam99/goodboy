@@ -9,6 +9,10 @@ const { state } = vi.hoisted(() => ({
     navigate: vi.fn(),
     loadAgentTranscript: vi.fn(async () => undefined),
     plans: [] as ReadonlyArray<unknown>,
+    sessionTelemetry: {},
+    autoTreeViews: {},
+    agentRunHistory: {},
+    runRouting: {},
   },
 }));
 

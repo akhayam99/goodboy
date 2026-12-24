@@ -74,8 +74,6 @@ const generation = (overrides: Partial<ArtifactGeneration>): ArtifactGeneration 
   title: 'Wireframe 2',
   state: 'generating',
   startedAt: '2026-09-14T18:39:00.000Z' as IsoDateTime,
-  provider: null,
-  model: null,
   isTurnRunning: true,
   scouts: [],
   canStop: true,

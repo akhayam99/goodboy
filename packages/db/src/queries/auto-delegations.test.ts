@@ -20,7 +20,7 @@ import {
   markAutoAttemptRunningStatement,
   pauseAutoAttemptStatement,
 } from './auto-attempts';
-import { patchLiveAutoDelegationRoutingStatement } from './auto-run-slots';
+import { moveLiveAutoDelegation } from './auto-run-slots';
 import {
   casAutoDelegationStateStatement,
   getAutoDelegation,
@@ -236,15 +236,28 @@ describe('auto delegations', () => {
   });
 });
 
-describe('a live delegation routing patch', () => {
-  const patch = (generation: number) =>
-    patchLiveAutoDelegationRoutingStatement({
+describe('a move of a live delegation to another provider', () => {
+  const childAgentId = brandId<AgentId>({ value: 'agent-scout' });
+  const move = ({ db, generation }: { readonly db: Database; readonly generation: number }) =>
+    moveLiveAutoDelegation({
+      db,
       delegationId: brandId<AutoDelegationId>({ value: 'delegation-1' }),
       generation,
       routing: { provider: 'codex', model: 'standard-model', failovers: ['moved'] },
+      childAgentId,
+      provider: 'codex',
+      model: 'standard-model',
+      effort: 'medium',
     });
+  const pickOf = async ({ db }: { readonly db: Database }) =>
+    (
+      await db.select<{ readonly provider_override: string | null }>(
+        'SELECT provider_override FROM agents WHERE id = ?',
+        [childAgentId],
+      )
+    )[0]?.provider_override;
 
-  it('writes the routing of a starting delegation of the current generation', async () => {
+  it('writes the delegation and the agent row together for the current generation', async () => {
     const db = await world();
     await run({
       db,
@@ -259,11 +272,12 @@ describe('a live delegation routing patch', () => {
         }),
       ],
     });
+    const before = await pickOf({ db });
 
-    const stale = patch(2);
-    expect((await db.execute(stale.sql, stale.params)).rowsAffected).toBe(0);
-    const current = patch(1);
-    expect((await db.execute(current.sql, current.params)).rowsAffected).toBe(1);
+    expect(await move({ db, generation: 2 })).toBe(false);
+    expect(await pickOf({ db })).toBe(before);
+    expect(await move({ db, generation: 1 })).toBe(true);
+    expect(await pickOf({ db })).toBe('codex');
 
     const stored = await getAutoDelegation({
       db,
@@ -272,7 +286,7 @@ describe('a live delegation routing patch', () => {
     expect(stored?.routing).toMatchObject({ provider: 'codex', failovers: ['moved'] });
   });
 
-  it('leaves an accepted delegation to the queued patch', async () => {
+  it('leaves an accepted delegation and its agent to the queued patch', async () => {
     const db = await world();
     await run({
       db,
@@ -281,9 +295,8 @@ describe('a live delegation routing patch', () => {
       ],
     });
 
-    const written = patch(1);
-
-    expect((await db.execute(written.sql, written.params)).rowsAffected).toBe(0);
+    expect(await move({ db, generation: 1 })).toBe(false);
+    expect(await pickOf({ db })).not.toBe('codex');
   });
 });
 

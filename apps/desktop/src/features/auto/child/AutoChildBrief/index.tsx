@@ -2,18 +2,18 @@ import { useState } from 'react';
 import type { MessageAttachment } from '@goodboy/types';
 import { Button, Chip, cn, Reveal } from '@goodboy/ui';
 import { AttributionLine } from '../../../../shared/components/AttributionLine';
+import type { AgentRouting } from '../../../../store/slices/turn/agentRoutingOf';
 import { NAMES } from '../../../../shared/utils/names';
 import { modelLineOf } from '../../../providers/modelLine/modelLineOf';
 import { attributionOf } from '../../../chat/utils/attributionOf';
 import type { DelegationCardModel } from '../../chat/delegationCardOf';
 import type { GivenSnapshotItem } from '../../chat/launchSnapshotOf';
-import type { ShownRouting } from '../../executedRoutingOf';
 import { AutoChildGiven } from '../AutoChildGiven';
 import { RoutingWhy } from '../RoutingWhy';
 
 type Props = {
   readonly card: DelegationCardModel;
-  readonly routing: ShownRouting;
+  readonly routing: AgentRouting;
   readonly images: ReadonlyArray<MessageAttachment>;
   readonly given: ReadonlyArray<GivenSnapshotItem> | null;
 };

@@ -1,25 +1,24 @@
-import { useContext } from 'react';
-import type { MeasuredTurnSpan } from '@goodboy/types';
+import { useMemo } from 'react';
+import type { SessionId } from '@goodboy/types';
 import { ICON_SIZE, OptionalTooltip } from '@goodboy/ui';
 import { ProviderGlyph } from '../../../shared/components/RoutingPicker/ProviderGlyph';
+import { useAgentRoutings } from '../../../shared/hooks/useAgentRoutings';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
-import { WorkTimeContext } from '../../workTreeModel/workTimeSource';
 import { agentModelOf } from './agentModelOf';
 import type { DelegationCardModel } from './delegationCardOf';
 
 type Props = {
+  readonly sessionId: SessionId;
   readonly cards: ReadonlyArray<DelegationCardModel>;
 };
 
-const NO_SPANS: ReadonlyArray<MeasuredTurnSpan> = [];
-
-export const AgentsCardProviders = ({ cards }: Props) => {
-  const source = useContext(WorkTimeContext);
-  const spans = source?.spans ?? NO_SPANS;
+export const AgentsCardProviders = ({ sessionId, cards }: Props) => {
+  const agentIds = useMemo(() => cards.map((card) => card.childAgentId), [cards]);
+  const routings = useAgentRoutings({ sessionId, agentIds });
   const providers = [
     ...new Set(
       cards.flatMap((card) => {
-        const model = agentModelOf({ agentId: card.childAgentId, card, spans });
+        const model = agentModelOf({ card, routing: routings.get(card.childAgentId) });
         return model === null ? [] : [model.provider];
       }),
     ),

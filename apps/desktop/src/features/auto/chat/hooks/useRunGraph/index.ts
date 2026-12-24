@@ -10,6 +10,7 @@ import type {
 } from '@goodboy/types';
 import { useAppStore, useSessionOpenQuestions } from '../../../../../store';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
+import { useAgentRoutings } from '../../../../../shared/hooks/useAgentRoutings';
 import { useSessionRunHistory } from '../../../../../shared/hooks/useSessionRunHistory';
 import { agentSpendById } from '../../../../../shared/utils/agentSpendById';
 import { agentEventsOf } from '../../../graph/agentEventsOf';
@@ -55,6 +56,8 @@ export const useRunGraph = ({ sessionId, rootAgentId, view }: Params): RunGraphM
     () => descendantAgentsOf({ agents, rootId: rootAgentId }),
     [agents, rootAgentId],
   );
+  const descendantIds = useMemo(() => descendants.map((agent) => agent.id), [descendants]);
+  const routingByAgentId = useAgentRoutings({ sessionId, agentIds: descendantIds });
   const turnByAgentId = useAppStore(
     useShallow((state) => {
       const turns: Record<AgentId, TurnState> = {};
@@ -83,8 +86,17 @@ export const useRunGraph = ({ sessionId, rootAgentId, view }: Params): RunGraphM
       turnByAgentId,
       openQuestionsByAgentId,
       spendByAgentId,
+      routingByAgentId,
       endedAgentIds,
     });
     return { graph, events: agentEventsOf({ view, graph }) };
-  }, [descendants, endedAgentIds, openQuestionsByAgentId, spendByAgentId, turnByAgentId, view]);
+  }, [
+    descendants,
+    endedAgentIds,
+    openQuestionsByAgentId,
+    routingByAgentId,
+    spendByAgentId,
+    turnByAgentId,
+    view,
+  ]);
 };

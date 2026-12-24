@@ -1,4 +1,6 @@
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
+import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
+import { providerIdOf } from '../../../../shared/utils/providerIdOf';
 import { modelLabel } from '../../../chat/utils/chat-constants';
 import { excerptOf } from '../../excerptOf';
 import type { PaletteEntry } from '../../types';
@@ -33,6 +35,7 @@ export const EntryPreview = ({ entry, subject }: Props) => {
         ) ?? null)
       : null,
   );
+  const routing = useAgentRouting({ agent });
   const excerpt = useAppStore((s) => {
     if (entry.kind !== 'artifact') {
       return null;
@@ -64,9 +67,14 @@ export const EntryPreview = ({ entry, subject }: Props) => {
         <PreviewFacts
           facts={[
             { label: 'Status', value: sentenceCase(agent.status) },
-            ...(agent.modelOverride == null
+            ...(routing === null || routing.model === null
               ? []
-              : [{ label: 'Model', value: modelLabel(agent.modelOverride) }]),
+              : [
+                  {
+                    label: 'Model',
+                    value: modelLabel(routing.model, providerIdOf({ value: routing.provider })),
+                  },
+                ]),
           ]}
         />
       </div>

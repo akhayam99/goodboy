@@ -5,6 +5,8 @@ import type {
   ImplementationCluster,
   PlanWithCount,
 } from '@goodboy/types';
+import type { AgentRouting } from '../../store/slices/turn/agentRoutingOf';
+import { EFFORT_LEVELS } from '../chat/utils/chat-constants';
 import { resolveAgentRowState } from '../workTreeModel/rowState';
 import { ROW_NODE_LABEL, rowStateNode, type RowNode } from '../workTreeModel/rowStateCopy';
 
@@ -26,11 +28,14 @@ type Params = Readonly<{
   plan: PlanWithCount;
   agents: ReadonlyArray<Agent>;
   askingAgentIds: ReadonlySet<AgentId>;
+  routingByAgentId?: ReadonlyMap<AgentId, AgentRouting>;
 }>;
+
+const NO_ROUTINGS: ReadonlyMap<AgentId, AgentRouting> = new Map();
 
 const NOT_STARTED: RowNode = { state: 'queued', label: ROW_NODE_LABEL.queued };
 
-const runnerOf = ({ plan, agents }: Omit<Params, 'askingAgentIds'>): Agent | null => {
+const runnerOf = ({ plan, agents }: Pick<Params, 'plan' | 'agents'>): Agent | null => {
   const consumer = plan.lastConsumer ?? null;
   if (consumer === null || plan.consumptionCount === 0) {
     return null;
@@ -66,10 +71,18 @@ const listOf = (values: ReadonlyArray<string> | undefined): ReadonlyArray<string
 const routingOf = ({
   cluster,
   agent,
+  ran,
 }: {
   readonly cluster: ImplementationCluster;
   readonly agent: Agent | null;
+  readonly ran: AgentRouting | null;
 }): Pick<PlanPartRow, 'model' | 'effort'> => {
+  if (ran !== null && ran.model !== null) {
+    return {
+      model: ran.model,
+      effort: EFFORT_LEVELS.find((level) => level === ran.effort) ?? null,
+    };
+  }
   if (agent !== null && agent.modelOverride !== undefined) {
     return { model: agent.modelOverride, effort: agent.effort ?? null };
   }
@@ -81,6 +94,7 @@ export const planPartRows = ({
   plan,
   agents,
   askingAgentIds,
+  routingByAgentId = NO_ROUTINGS,
 }: Params): ReadonlyArray<PlanPartRow> => {
   const clusters = plan.clusters ?? [];
   const runner = runnerOf({ plan, agents });
@@ -107,7 +121,11 @@ export const planPartRows = ({
       touches: listOf(cluster.touches),
       node,
       agentId: agent?.id ?? null,
-      ...routingOf({ cluster, agent }),
+      ...routingOf({
+        cluster,
+        agent,
+        ran: agent === null ? null : (routingByAgentId.get(agent.id) ?? null),
+      }),
     };
   });
 };

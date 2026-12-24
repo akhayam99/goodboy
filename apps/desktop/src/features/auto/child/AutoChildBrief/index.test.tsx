@@ -5,6 +5,7 @@ import type { MessageAttachment } from '@goodboy/types';
 import { aDelegation } from '../../testing/autoViewFixtures';
 import { delegationCardOf } from '../../chat/delegationCardOf';
 import type { GivenSnapshotItem } from '../../chat/launchSnapshotOf';
+import { providerIdOf } from '../../../../shared/utils/providerIdOf';
 import { AutoChildBrief } from '.';
 
 const LONG_TASK =
@@ -36,7 +37,12 @@ const show = ({ task, doneWhen, given = null, images = [] }: ShowParams) => {
   render(
     <AutoChildBrief
       card={card}
-      routing={{ provider: card.provider, model: card.model, effort: card.effort, route: null }}
+      routing={{
+        provider: providerIdOf({ value: card.provider }),
+        model: card.model,
+        effort: card.effort,
+        route: null,
+      }}
       images={images}
       given={given}
     />,

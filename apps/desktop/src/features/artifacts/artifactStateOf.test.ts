@@ -248,8 +248,6 @@ describe('generationStateOf', () => {
     title: 'Session summary',
     state: 'generating',
     startedAt: NOW,
-    provider: null,
-    model: null,
     isTurnRunning: true,
     scouts: [],
     canStop: true,
