@@ -164,6 +164,30 @@ describe('the reply voice in Settings', () => {
     await screen.findByText('Downloading the Italian voice, 0% of 657 MB. Next: English.');
   });
 
+  it.each([
+    ['spoken', { choice: 'auto', spoken: ['fr'] }],
+    ['picked', { choice: 'fr', spoken: [] }],
+  ] as const)(
+    'says that French stays written when it is %s, and downloads no voice for it',
+    async (_, language) => {
+      voices = [...voices, aReplyVoice({ language: 'fr', state: 'unpublished' })];
+      store.setState({ voiceLanguage: { detected: null, settled: null, ...language } });
+      await show();
+      screen.getByText('Replies in French stay written.');
+
+      await userEvent.setup().click(toggle());
+
+      await waitFor(() => expect(downloadsAsked()).toEqual([['it', 'en']]));
+    },
+  );
+
+  it('says nothing about French to a person who does not use it', async () => {
+    voices = [...voices, aReplyVoice({ language: 'fr', state: 'unpublished' })];
+    await show();
+
+    expect(screen.queryByText(/stay written/)).toBeNull();
+  });
+
   it('follows the percent and drops an older report', async () => {
     await show();
     await userEvent.setup().click(toggle());

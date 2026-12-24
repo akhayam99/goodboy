@@ -150,9 +150,8 @@ DEALINGS IN THE SOFTWARE.
 
 ## Pocket TTS voices and weights
 
-The speech model and the five voices the reply voice helper speaks with:
-Giovanni (Italian), Alba (English), Lola (Spanish), Estelle (French) and
-Juergen (German). Made by Kyutai, downloaded after install, one set per
+The speech model and the four voices the reply voice helper speaks with:
+Giovanni (Italian), Alba (English), Lola (Spanish) and Juergen (German). Made by Kyutai, downloaded after install, one set per
 language.
 
 - Source: https://huggingface.co/kyutai/pocket-tts-without-voice-cloning.
@@ -167,11 +166,11 @@ language.
   deception (fake news, fraudulent calls, generated content presented as a
   genuine recording of a real person or event), and unlawful, harmful,
   libelous, abusive, harassing, discriminatory, hateful or privacy-invasive
-  content. Goodboy does no voice cloning: it speaks with the five voices as
+  content. Goodboy does no voice cloning: it speaks with the four voices as
   given.
 - Alba is the voice of Alba MacKenna, released under CC BY 4.0
   (https://huggingface.co/kyutai/tts-voices). The model page names Giovanni,
-  Lola, Estelle and Juergen but does not state the licence of each recording
+  Lola and Juergen but does not state the licence of each recording
   they were made from. For those Goodboy relies on the licence tag of the
   repository that holds the files.
 - A licence text with the same facts, `LICENSE-pocket-tts.txt`, sits next to

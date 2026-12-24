@@ -174,9 +174,10 @@ and the sound output. No screen calls it yet.
   release, each under its own release name (`model-<language>.safetensors`,
   `voice-<language>.safetensors`, `tokenizer-<language>.json`) and one shared
   `LICENSE-pocket-tts.txt`. On disk the names stay `model.safetensors`, the
-  voice name and `tokenizer.json` inside the folder of the language. The five voices (Italian `giovanni`, English `alba`, Spanish `lola`, French `estelle`, German `juergen`) have `isPublished` `false`, so the
-  app offers no download until the owner mirrors the files and the licence
-  text. `local_model/manager.rs` downloads, resumes, checks and removes them,
+  voice name and `tokenizer.json` inside the folder of the language. The voices of Italian (`giovanni`), English (`alba`), Spanish (`lola`)
+  and German (`juergen`) have `isPublished` `true`. French (`estelle`) has
+  `false`, so the app offers no download for it and its replies stay written.
+  A published voice needs its files and the licence text on that release. `local_model/manager.rs` downloads, resumes, checks and removes them,
   the same code the speech model uses. Files land in
   `models/reply-voice-<language>`.
 - The commands: `voice_reply_status`, `voice_reply_speak`, `voice_reply_stop`,

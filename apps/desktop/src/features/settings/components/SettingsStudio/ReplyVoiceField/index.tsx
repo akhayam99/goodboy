@@ -5,6 +5,7 @@ import { NAMES } from '../../../../../shared/utils/names';
 import { isReplyVoiceOn } from '../../../../voice/reply/isReplyVoiceOn';
 import { replyVoiceRowOf, type ReplyVoiceAction } from '../../../../voice/reply/replyVoiceRowOf';
 import { replyVoicesOfferedOf } from '../../../../voice/reply/replyVoicesOfferedOf';
+import { writtenRepliesLineOf } from '../../../../voice/reply/writtenRepliesLineOf';
 import { REPLY_VOICE_ROW } from '../../../replyVoiceRow';
 import { SettingRow } from '../SettingRow';
 
@@ -35,6 +36,7 @@ const runAction = ({ action }: ActionParams): void => {
 export const ReplyVoiceField = () => {
   const voices = useAppStore((state) => state.voiceReplyVoices);
   const spoken = useAppStore((state) => state.voiceLanguage.spoken);
+  const choice = useAppStore((state) => state.voiceLanguage.choice);
   const isOn = useAppStore((state) => isReplyVoiceOn({ state }));
   const row = useMemo(
     () => replyVoiceRowOf({ voices: replyVoicesOfferedOf({ voices, spoken }), isOn }),
@@ -44,13 +46,17 @@ export const ReplyVoiceField = () => {
     return null;
   }
   const { action } = row;
+  const written = writtenRepliesLineOf({ voices, spoken, choice });
   return (
     <SettingRow
       label={NAMES.replyVoice}
       rowKey={REPLY_VOICE_ROW}
       help={
-        <span role="status" className={row.isProblem ? 'text-foreground' : ''}>
-          {row.line}
+        <span className="flex flex-col">
+          <span role="status" className={row.isProblem ? 'text-foreground' : ''}>
+            {row.line}
+          </span>
+          {written === null ? null : <span>{written}</span>}
         </span>
       }
     >

@@ -6,6 +6,7 @@ const VOICE_BYTES = {
   it: 688_947_814,
   en: 225_518_368,
   de: 696_811_546,
+  fr: 690_000_000,
 } as const;
 
 type Params = Partial<ModelStatus> & {

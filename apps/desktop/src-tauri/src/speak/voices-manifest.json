@@ -23,7 +23,7 @@
       },
       "licenseFileName": "LICENSE-pocket-tts.txt",
       "licenseUrl": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/LICENSE-pocket-tts.txt",
-      "isPublished": false
+      "isPublished": true
     },
     {
       "language": "en",
@@ -48,7 +48,7 @@
       },
       "licenseFileName": "LICENSE-pocket-tts.txt",
       "licenseUrl": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/LICENSE-pocket-tts.txt",
-      "isPublished": false
+      "isPublished": true
     },
     {
       "language": "es",
@@ -73,7 +73,7 @@
       },
       "licenseFileName": "LICENSE-pocket-tts.txt",
       "licenseUrl": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/LICENSE-pocket-tts.txt",
-      "isPublished": false
+      "isPublished": true
     },
     {
       "language": "fr",
@@ -123,7 +123,7 @@
       },
       "licenseFileName": "LICENSE-pocket-tts.txt",
       "licenseUrl": "https://github.com/akhayam99/goodboy/releases/download/models-voice-v1/LICENSE-pocket-tts.txt",
-      "isPublished": false
+      "isPublished": true
     }
   ]
 }

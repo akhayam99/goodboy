@@ -113,12 +113,17 @@ fn downloaded(store: &VoiceStore) {
 }
 
 #[test]
-fn the_shipped_voice_is_unpublished_and_asks_no_network() {
+fn french_is_unpublished_and_asks_no_network() {
     let manifest = current().expect("the manifest parses");
+    let french = manifest
+        .voices
+        .iter()
+        .find(|voice| voice.language == "fr")
+        .expect("french is listed");
     assert_eq!(
-        plan_of(&manifest.voices[0], true),
+        plan_of(french, true),
         Plan::Unpublished {
-            model: "giovanni".to_string()
+            model: "estelle".to_string()
         }
     );
 }

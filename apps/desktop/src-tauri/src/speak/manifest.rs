@@ -128,7 +128,7 @@ mod tests {
     }
 
     #[test]
-    fn the_shipped_manifest_lists_five_voices_that_are_not_published() {
+    fn the_shipped_manifest_publishes_every_voice_but_french() {
         let manifest = current().expect("the manifest parses");
         let named: Vec<(&str, &str)> = manifest
             .voices
@@ -146,7 +146,7 @@ mod tests {
             ]
         );
         for voice in &manifest.voices {
-            assert!(!voice.is_published);
+            assert_eq!(voice.is_published, voice.language != "fr");
             assert_eq!(voice.validate(), Ok(()));
         }
     }
