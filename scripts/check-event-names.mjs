@@ -15,7 +15,6 @@ const IGNORED_WINDOW_EVENTS = new Set([
 ]);
 const UNHEARD_REASON_BY_EVENT = new Map([
   ['voice-reply-state', 'the chat that speaks a reply lands in the next unit'],
-  ['voice-reply-model', 'the voice download row lands in the next unit'],
 ]);
 
 const RUST_CONSTANT =

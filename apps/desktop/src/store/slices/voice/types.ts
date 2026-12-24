@@ -8,6 +8,7 @@ import type {
 import type { PlanInputStep } from '../../../features/commands/plan';
 import type { VoiceControl } from '../../../features/commands/voiceControl';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
+import type { ReplyVoice } from '../../../features/voice/reply/replyTypes';
 import type { VoiceTurnInput } from '../../../features/voice/thread/voiceTurnInput';
 
 export type { GetFn, SetFn } from '../../slice-types';
@@ -196,6 +197,14 @@ export type ListenShowParams = {
 export type ListenAwayParams = {
   readonly token: string;
   readonly isAway: boolean;
+};
+
+export type SetReplyVoiceParams = {
+  readonly isOn: boolean;
+};
+
+export type NoteReplyVoiceParams = {
+  readonly voice: ReplyVoice;
 };
 
 export type CardDismissParams = {

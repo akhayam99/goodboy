@@ -581,6 +581,12 @@
           "also": "ask a question"
         },
         {
+          "title": "Answers read aloud",
+          "text": "Turn on Reply voice in Settings and Goodboy gets a voice on this Mac, downloaded once for each language you speak.",
+          "group": "Voice control",
+          "also": "answers read aloud"
+        },
+        {
           "title": "Settings, the board filter, reminders and the browser",
           "text": "Say it and it is done: flip a setting, filter the board by project, set a reminder with a time or reload the browser page.",
           "group": "Voice control",

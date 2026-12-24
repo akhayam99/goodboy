@@ -217,8 +217,8 @@ The helper in `apps/desktop/src-tauri/helpers/speak` turns text into speech on
 the CPU with Kyutai's Pocket TTS weights. It is a separate crate with its own
 `Cargo.toml` and `Cargo.lock`, outside the app build. `release.yml` builds it
 for Apple silicon only and signs it with the speech engine helper, and the
-app starts it from `src-tauri/src/speak` on the first line to say. No screen
-asks for a line yet. CI checks it in the `speak` job of
+app starts it from `src-tauri/src/speak` on the first line to say. Its voices
+download when you turn on **Reply voice** in Settings. CI checks it in the `speak` job of
 `.github/workflows/rust.yml`. Its crate table, messages, platforms and
 measurements are in its
 [DEPENDENCIES.md](../apps/desktop/src-tauri/helpers/speak/DEPENDENCIES.md).

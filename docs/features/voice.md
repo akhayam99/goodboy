@@ -11,7 +11,7 @@ One phrase can mix both, such as "mergia la pull request di payments-api". Goodb
 - With nothing said yet, the chat shows one sentence and four example phrases. Click a phrase to put it in the box below. Nothing runs until you send it.
 - The box sits under the thread. Enter sends, Esc clears. Click the microphone in it, or tap **⌃ Space**, to talk. While Goodboy listens the box says so, and you can still type in it.
 - The picker in the box is the one used everywhere else, with the provider logo. **Auto** shows the glyph and the model it resolves to, such as "Sonnet 5.6 · Medium". It follows your provider order. A pick sets the **Voice commands** model of the workspace, the same one Settings shows under Models, and **Back to Auto** clears it.
-- The head reads **Goodboy** with a small status chip, then **N watching** when a watch is open, a widen button, the guide and **…**. The model that answers is the picker in the box.
+- The head reads **Goodboy** with a small status chip, then **N watching** when a watch is open, a widen button, the guide and **…**. The model that answers is the picker in the box. The speaker button of **Reply voice** sits there too.
 - **Wide** puts the chat at reading width. The widen button in the head turns it on and **Narrow the chat** turns it off. Opening a session, a pull request or a task from a row narrows it, so the thing you opened is not hidden. It is not remembered after a restart.
 - **…** holds **New topic**, **Clear conversation** and the panel entries. **Clear conversation** asks right there, in the menu. Confirm deletes the phrases of this workspace for good and Cancel closes the question. You can also say "clear the Goodboy conversation", and it asks first.
 - The chat lists the phrases of this workspace. Phrases from before Goodboy had a thread have no workspace. They are not shown and not deleted.
@@ -141,6 +141,17 @@ Ask Goodboy about your work and it answers in one short line.
 - **Ask what to do next.** "Cosa faccio adesso" or "what should I do now" gives one suggestion. It is the session that has waited for you the longest, else a review asked of you, else the projects behind main with the phrase that updates them. **Open** takes you there. It makes no model call.
 - A typed status question, such as "a che punto è la card degli appuntamenti", puts **Ask Goodboy** first in the palette. A question about code, such as "where do we validate IBANs?", keeps **Ask in chat** first.
 
+### Answers read aloud
+
+Turn on **Reply voice** in Settings › App › Voice and Goodboy gets a voice. It is off until you turn it on.
+
+- The first time, it downloads a voice for each language Goodboy listens for. The row says the size before you start.
+- While it downloads, the row shows the percent and **Cancel download**. If it fails, the row says why and offers **Retry download**.
+- **Remove voice** deletes the files and turns the setting off.
+- If you start to speak another language later, the row offers **Download voice** for it.
+- The speaker button in the head of the chat, **Read answers aloud**, turns the same setting on and off. With no voice on this Mac yet, it opens Settings at that row.
+- It needs a Mac with Apple silicon. On any other computer the row and the button are not there.
+
 ### Settings, the board filter, reminders and the browser
 
 Say it and it is done, except three settings that ask first. Each one can be undone.
@@ -267,7 +278,7 @@ This part is for contributors and agents who change the feature.
 - Old phrases: `isTurnHere` keeps a turn when its workspace is the one in front. Rows with no workspace are loaded but never shown, and `clearVoiceTurns` leaves them alone.
 - Clear conversation: the `voice` kind (`apps/desktop/src/features/actions/kinds/voiceChat.ts`, drawn by `AssistantMenu`) holds the **Clear conversation** verb with an in place `confirm`, then calls `clearVoiceTurns`. It names the workspace and deletes its rows that are not running (`deleteVoiceTurnsOfWorkspace`). The store drops them only after the delete worked. Tests: `AssistantMenu.sqlite.test.tsx`, `clearVoiceTurns.sqlite.test.ts`.
 - History rows: the action comes from `historyActionOf`, the row text from `historyOutcomeOf`, which reads `restoredText` and `keptNoun` from the step. A command sets them in the map and the step carries them into the history row. The download percent comes from `useModelStatus` in `shared/hooks/`, with the speech model modules in `shared/speechModel/`. `DownloadNotice` reads its status, takes the failed line from `modelStatusLineOf` and calls `retry`. The spoken half of the hints shows only when `isSpokenControlOn` finds `voice.confirm` in the map.
-- From any page: `VoiceCardHost`, mounted in `ShellBridges`, draws the card. `useCardState` feeds `cardViewOf` from the heard phrase, the plan, the turn of this window (`isTurnHere`) and the dismissed key `voiceCardDismissedKey`. `cardPlaceOf` places it from the page column `[data-studio-host]`, which every page has and which ends above the bottom bar, and `[data-dock-pane]`, and gives none when the page column is under 420 or a dock tool is maximized.
+- From any page: `VoiceCardHost`, mounted in `ShellBridges`, draws the card. `useCardState` feeds `cardViewOf` from the heard phrase, the plan, the turn of this window (`isTurnHere`) and the dismissed key `voiceCardDismissedKey`. `cardPlaceOf` places it from the page column `[data-studio-host]` and `[data-dock-pane]`. Every page has that column, and it ends above the bottom bar. There is no place when the page column is under 420 or a dock tool is maximized.
 - The card has no overlay role, so `OVERLAY_SELECTOR` never matches it and no tab hides. Its choices are a `group`, never a `listbox`. `CardKeys` mounts `useAssistantKeys` and a card Escape only while a card shows, because the pane owns them when it is open.
 - `useCardStay` runs `cardStayMsOf` and ends a card through `endCardStay`, the one place for the end of a stay. `closeCard` cancels a waiting plan, stops listening and dismisses. `useNarrowChat` opens the chat for a result when no card can show.
 - The pill: `VoiceAnywhere` renders `PillBar`. `pillViewOf` shows nothing while the chat is open or a card shows, except for dictation. `hearTranscript` and `startListening` no longer open the chat. A phrase from the palette goes through `voicePhraseEntry`, which opens the chat.
@@ -320,6 +331,7 @@ This part is for contributors and agents who change the feature.
 - Dock choices: `ChoiceItem` is read only. `pickTurnChoice` saves the pick on the turn first. It submits the option as a typed phrase only after the save worked. With `isPicked` the option skips the control words, so an option named yes never confirms another step.
 - Dock keys: `useAssistantKeys` mounts `useFloatKeys` and `useCardEscape` for a waiting plan. It maps `voice.pickFirst` to `voice.pickThird` for an open choice, all behind `isTypingTarget`.
 - Dock tests: `AssistantPane.sqlite.test.tsx`, `voiceTurnChoice.sqlite.test.ts` and the `assistant-*` scenes.
+- Reply voice: `ReplyVoiceField` in `AppVoiceSection` and `ReplyVoiceButton` in the chat head both write the setting `voice.reply` through `setReplyVoice`. Every window reads it from `settings`, so a change in one shows in all. `loadReplyVoices` reads support, sizes and states with `voice_reply_status`, and `useReplyVoices` follows the `voice-reply-model` event. `replyVoicesOfferedOf` keeps the languages of `offeredLanguagesOf` that have a published voice; when it is empty, or the status is not read, nothing is drawn. `replyVoiceRowOf` gives the line and its one action. Tests: `ReplyVoiceField.test.tsx`, `ReplyVoiceButton.test.tsx`, `replyVoiceRowOf.test.ts`.
 - Speech language: Settings › App › Voice (`AppVoiceSection`, `SpeechLanguageField`, the `speech-language` row in `settingRows.ts`). It calls `setVoiceLanguage`, which keeps the old choice when the save fails. `noteVoiceLanguage` saves what a final phrase taught: `voice.settledLanguage` and `voice.spokenLanguages`. `offeredLanguagesOf` adds the spoken ones to Italian and English, and every capture carries both.
 - Watches: `watch.create` and `watch.stop` are commands of the map (`watchCreate`, `watchStop`). `look.watches` is a look tool (`lookWatches`). The `then` is `merge` or `open`, and `watchThenOf` builds the step, so the model never names a command.
 - Conditions: the closed list `WATCH_KINDS`. `watchStateOf` picks the pure reader: `pullRequestWatchReadOf` for the four of a pull request, one in `features/voice/watch/readers/` for the others. `watch.create` refuses a thing that already happened, a second watch of it and an eleventh open one. For checks then merge it refuses when `canMergeWhenGreenOf` says the host can merge when green.

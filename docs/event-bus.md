@@ -134,7 +134,7 @@ Rust sends these to the webview with `AppHandle::emit`. A rename in Rust compile
 | `transcribe-model`                                     | the speech model status after every change, to every window                                            | transcribe/events.rs       | shared/speechModel/transcribeEvents.ts       |
 | `transcribe-speakers`                                  | `{ captureId, speakers }` once a call's lines got their speaker labels                                 | transcribe/events.rs       | shared/speechModel/transcribeEvents.ts       |
 | `voice-reply-state`                                    | `{ replyId, state, reason? }` of a spoken reply, to the window that asked                              | speak/events.rs            | none yet                                     |
-| `voice-reply-model`                                    | `{ language, voice, model }`, a voice's download status after every change, to every window            | speak/events.rs            | none yet                                     |
+| `voice-reply-model`                                    | `{ language, voice, model }`, a voice's download status after every change, to every window            | speak/events.rs            | voice/reply/listenReplyEvents.ts             |
 
 ## Git and request state is not on the bus
 

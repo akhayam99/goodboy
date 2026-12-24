@@ -11,6 +11,7 @@ import type { ProviderCooldowns } from '../../../features/providers/routing';
 import type { NearCommand } from '../../../features/commands/nearCommand';
 import type { Plan } from '../../../features/commands/plan';
 import type { VoiceLoop } from '../../../features/voice/loop/voiceLoopTypes';
+import type { ReplyVoices } from '../../../features/voice/reply/replyTypes';
 import type { SpokenLanguage } from '../../../features/voice/voiceTypes';
 
 export type VoiceMic = 'ready' | 'listening' | 'working' | 'blocked' | 'downloading';
@@ -119,6 +120,7 @@ export type VoiceState = {
   readonly voiceListening: VoiceListening | null;
   readonly voiceListenNote: VoiceListenNote | null;
   readonly voiceSpoken: ReadonlyArray<VoiceSpoken>;
+  readonly voiceReplyVoices: ReplyVoices | null;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -144,4 +146,5 @@ export const voiceInitialState: VoiceState = {
   voiceListening: null,
   voiceListenNote: null,
   voiceSpoken: [],
+  voiceReplyVoices: null,
 };

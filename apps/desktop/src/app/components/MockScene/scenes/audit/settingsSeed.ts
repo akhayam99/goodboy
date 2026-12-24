@@ -12,6 +12,7 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import type { ProviderDisplayInfo } from '../../../../../features/providers/providers';
+import { aReplyVoice } from '../../../../../features/voice/testing/aReplyVoice';
 import { useAppStore } from '../../../../../store';
 import {
   mergeWorkspaceOverrides,
@@ -456,6 +457,10 @@ export const seedSettingsBase = (): void => {
       checkedAt: Date.parse(SETTINGS_NOW),
     },
     storageStatsLoading: false,
+    voiceReplyVoices: {
+      isSupported: true,
+      voices: [aReplyVoice({ language: 'it' }), aReplyVoice({ language: 'en' })],
+    },
     storageRoots: [
       {
         repoRoot: '/mock/harborline/ledger-core',

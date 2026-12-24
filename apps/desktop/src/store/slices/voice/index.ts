@@ -19,6 +19,7 @@ import { createPlanPorts } from './planPorts';
 import { retryHistoryEntry } from './retryHistoryEntry';
 import { renewConfirmWait } from './renewConfirmWait';
 import { retryStep } from './retryStep';
+import { createReplyActions } from './reply/replyActions';
 import { runControl } from './runControl';
 import { runNearest } from './runNearest';
 import { startPlan } from './startPlan';
@@ -61,6 +62,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     ...createLanguageActions({ set, get }),
     ...createListenActions({ set }),
     ...createCardActions({ set }),
+    ...createReplyActions({ set, get }),
     loadVoiceThread: thread.loadVoiceThread,
     ensureVoiceTopic: thread.ensureVoiceTopic,
     recordVoiceTurn: thread.recordVoiceTurn,

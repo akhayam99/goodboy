@@ -10,6 +10,7 @@ import {
   TRANSCRIPTION_LANGUAGE_HELP,
   TRANSCRIPTION_LANGUAGE_LABEL,
 } from './transcriptionLanguageHelp';
+import { REPLY_VOICE_ROW } from './replyVoiceRow';
 import { SPEECH_LANGUAGE_HELP } from './speechLanguageHelp';
 import type { RulesSection } from '../workspace/rulesSection';
 import type { WorkspaceTab } from '../workspace/workspaceTab';
@@ -255,6 +256,14 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     page: VOICE,
     band: 'Speech',
     formerNames: ['Voice language', 'Language of the voice'],
+  }),
+  row({
+    key: REPLY_VOICE_ROW,
+    label: NAMES.replyVoice,
+    help: 'Goodboy reads aloud the answers to what you say.',
+    page: VOICE,
+    band: 'Speech',
+    formerNames: ['Read answers aloud', 'Spoken answers'],
   }),
   row({
     key: 'pair-iphone',
