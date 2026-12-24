@@ -16,6 +16,7 @@ import { loopReportOf } from '../../__tests__/voice/eval/loopReportOf';
 import { providerRowsOf } from '../../__tests__/voice/eval/providerRowsOf';
 import { readVoiceEval } from '../../__tests__/voice/eval/readVoiceEval';
 import { evalFixture, idOfRef, sessionOfOn } from '../../__tests__/voice/eval/testing/evalWorld';
+import { leadViewsOf } from '../../__tests__/voice/eval/testing/leadViewsOf';
 import { orderStateOf } from '../../__tests__/voice/eval/testing/orderStateOf';
 import { runLoopEval } from '../../__tests__/voice/eval/testing/runLoopEval';
 import { readSavedOrder } from '../../__tests__/voice/eval/readSavedOrder';
@@ -35,11 +36,13 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../store/storyHarness';
+import { ordinalOf } from '../commands/resolve/ordinalOf';
 import { resolveSpokenArgs } from '../commands/resolve/resolveSpokenArgs';
 import { valueKeyOf } from '../commands/resolve/valueKeyOf';
 import type { ResolvedArgs } from '../commands/resolvedArgs';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
 import type { VoicePorts } from '../commands/voicePorts';
+import { focusWithRowsOf } from './thread/focusWithRowsOf';
 import { focusRefsOfPlan } from './thread/focusRefsOfPlan';
 import { seedUnderstand } from './seedUnderstand';
 import { voiceCatalogOf } from './voiceCatalogOf';
@@ -208,10 +211,19 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
         const isUnpinning = conversation.turns.some((turn) =>
           turn.plan.some((step) => step.cmd === 'session.unpin'),
         );
+        const isBothRunning = conversation.turns.some((turn) =>
+          (turn.about?.sessions ?? []).includes('S1'),
+        );
+        const running = fx.state.agentTurnState?.[fx.a2.id];
         store.setState({
           ...fx.state,
           ...orderStateOf({ order, workspaceId: fx.workspace.id }),
           ...(isUnpinning ? { sessionPins: { [fx.workspace.id]: [{ id: fx.s1.id, at: 1 }] } } : {}),
+          autoTreeViews: leadViewsOf({ fx }),
+          agentTurnState: {
+            ...fx.state.agentTurnState,
+            ...(isBothRunning && running !== undefined ? { [fx.a1.id]: running } : {}),
+          },
           currentSessionId: sessionOfOn({ fx, on: conversation.on }),
           currentWorkspaceId: fx.workspace.id,
         });
@@ -243,6 +255,8 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
             store.setState({ voiceThread: thread === null ? null : { ...thread, lastAt: idle } });
           }
           runs.length = 0;
+          const thread = store.getState().voiceThread;
+          const rows = thread === null ? [] : focusWithRowsOf({ thread });
           await store.getState().submitUtterance({
             text: turn.said,
             language: conversation.lang,
@@ -261,7 +275,7 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
           const planned = steps.map((step) => step.commandId);
           const wanted = turn.plan.map((step) => step.cmd);
           if (planned.join(',') !== wanted.join(',')) {
-            return `planned ${listOr({ items: planned, fallback: 'nothing' })}, want ${wanted.join(', ')}`;
+            return `planned ${listOr({ items: planned, fallback: 'nothing' })}, want ${wanted.join(', ')} (list shown: ${listOr({ items: (store.getState().voiceThread?.focus ?? []).map((ref) => ref.label), fallback: 'none' })})`;
           }
           if (steps.some((step) => step.pending?.kind === 'confirm')) {
             await store.getState().submitUtterance({
@@ -275,7 +289,13 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
           for (const [name, ref] of Object.entries(turn.resolves ?? {})) {
             const value = last?.args[name];
             const key = value === undefined ? '' : valueKeyOf({ value });
-            const id = idOfRef({ fx, ref });
+            const spoken = turn.plan.at(-1)?.args?.[name];
+            const position =
+              typeof spoken === 'object' && 'spoken' in spoken
+                ? ordinalOf({ spoken: spoken.spoken })
+                : null;
+            const row = position === null ? undefined : rows.find((r) => r.listAt === position);
+            const id = row?.id ?? idOfRef({ fx, ref });
             const isRight = id === null ? key.endsWith(ref.slice(ref.indexOf('#'))) : key === id;
             if (!isRight) {
               return `${name} is ${key === '' ? 'unresolved' : key}, want ${ref}`;

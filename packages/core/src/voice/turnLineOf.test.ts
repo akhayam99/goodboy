@@ -66,6 +66,20 @@ describe('a turn in the memory', () => {
     );
   });
 
+  it('says the rows of a list in the order they were shown', () => {
+    const line = turnLineOf({
+      turn: turnOf({
+        said: 'what is running',
+        answer: 'Two sessions run.',
+        rows: [{ label: 'Retry webhooks' }, { label: 'Settlement export' }],
+      }),
+      isNewest: true,
+      isForSummary: false,
+    });
+
+    expect(line).toContain('listed in this order: 1. Retry webhooks | 2. Settlement export');
+  });
+
   it('says the pick of a question, and marks only the newest one as open', () => {
     const asked = { question: 'Open what?', options: ['A terminal tab'], picked: null };
 

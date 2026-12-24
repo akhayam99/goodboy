@@ -21,6 +21,10 @@ const thread: VoiceThreadRecord = {
       headline: 'Open session New appointments card',
       outcome: 'Done',
       at: '2026-12-16T09:04:00.000Z',
+      rows: [
+        { kind: 'session', id: 'session-ledger', label: 'Ledger export' },
+        { kind: 'session', id: 'session-notify', label: 'Notify relay' },
+      ],
     },
   ],
 };

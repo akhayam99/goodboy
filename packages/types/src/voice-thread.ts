@@ -10,6 +10,7 @@ export type VoiceFocusRef = {
   readonly kind: string;
   readonly id: string;
   readonly label: string;
+  readonly listAt?: number;
 };
 
 export type VoiceTurnAsked = {
@@ -29,6 +30,7 @@ export type VoiceTurn = {
   readonly answer?: string;
   readonly asked?: VoiceTurnAsked;
   readonly isTainted?: boolean;
+  readonly rows?: ReadonlyArray<VoiceFocusRef>;
 };
 
 export type VoiceThreadRecord = {

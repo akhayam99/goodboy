@@ -86,7 +86,8 @@ export const focusValueOf = ({ kind, focus, state, now }: Params): ResolvedValue
   if (kind === 'thing') {
     return thingFocusOf({ focus, state, now });
   }
-  for (const ref of focus) {
+  const named = focus.filter((ref) => ref.listAt === undefined);
+  for (const ref of named) {
     if (ref.kind !== kind) {
       continue;
     }
@@ -95,7 +96,7 @@ export const focusValueOf = ({ kind, focus, state, now }: Params): ResolvedValue
       return entry.value;
     }
   }
-  for (const ref of focus) {
+  for (const ref of named) {
     if (ref.kind === kind) {
       continue;
     }

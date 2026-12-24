@@ -42,6 +42,7 @@ export type VoiceContextTurn = {
   readonly answer?: string;
   readonly asked?: VoiceContextAsked;
   readonly isTainted?: boolean;
+  readonly rows?: ReadonlyArray<{ readonly label: string }>;
 };
 
 export type VoiceContext = {

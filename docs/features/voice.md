@@ -93,6 +93,7 @@ Goodboy remembers what you are talking about, so a follow-up can say "it" or "th
 - A step whose target came from earlier says **(from earlier)**.
 - One conversation lasts until you start a new topic. A pause does not end it, and it goes on after you restart the app.
 - Goodboy remembers what you said, what each step did, what it read and the answer it gave. So "no, I meant the other one" or a question on the last answer works.
+- A list Goodboy showed is remembered in its order. After "what's running?", say "stop the second one" and it stops the Lead of the second row. **It** never means a row of a list.
 - A question Goodboy asks back is remembered with its choices. Your next phrase is read as the reply first: say "the second one", "la seconda", the choice itself, or answer in your own words.
 - The **New topic** icon in the head of the chat starts over, and so does **New topic** in the **…** menu. Both show only while a topic is open. A thin line that says **New topic** marks where it starts, and the older phrases stay above it.
 - Say **new topic**, **forget that** or **nuovo argomento** to start over.

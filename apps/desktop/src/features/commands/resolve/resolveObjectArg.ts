@@ -13,6 +13,7 @@ import { focusValueOf } from './focusValueOf';
 import type { IndexEntry } from './indexEntry';
 import { askEarlierOrScreen } from './askEarlierOrScreen';
 import { kindNounOf } from './kindNounOf';
+import { listedValueOf } from './listedValueOf';
 import { outcomeValueOf } from './outcomeValueOf';
 import { resolveEntryArg } from './resolveEntryArg';
 import { GLOSS_ARG, resolveThingArg } from './resolveThingArg';
@@ -198,6 +199,10 @@ export const resolveObjectArg = ({
       : { kind: 'value', value };
   }
   const said = spokenOf({ raw });
+  const listed = listedValueOf({ kind, spoken: said, focus: request.focus ?? [], state, now });
+  if (listed !== null) {
+    return { kind: 'value', value: listed, isFromEarlier: true };
+  }
   const entries = scopedEntriesOf({
     state,
     kind,

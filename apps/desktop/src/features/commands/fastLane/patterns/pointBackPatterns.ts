@@ -4,7 +4,22 @@ const PULL_REQUEST_IT = { pullRequest: { spoken: 'it' } } as const satisfies Fas
 const SESSION_IT = { session: { spoken: 'it' } } as const satisfies FastEntry['fixed'];
 const AGENT_IT = { agent: { spoken: 'it' } } as const satisfies FastEntry['fixed'];
 
+const LISTED: ReadonlyArray<FastEntry> = [
+  { said: 'the first one', it: ['ferma la prima', 'ferma il primo'], en: 'stop the first one' },
+  {
+    said: 'the second one',
+    it: ['ferma la seconda', 'ferma il secondo'],
+    en: 'stop the second one',
+  },
+  { said: 'the third one', it: ['ferma la terza', 'ferma il terzo'], en: 'stop the third one' },
+].map(({ said, it, en }) => ({
+  commandId: 'lead.stop',
+  fixed: { session: { spoken: said } },
+  phrases: { it, en: [en] },
+}));
+
 export const POINT_BACK_PATTERNS: ReadonlyArray<FastEntry> = [
+  ...LISTED,
   {
     commandId: 'pullRequest.merge',
     fixed: PULL_REQUEST_IT,

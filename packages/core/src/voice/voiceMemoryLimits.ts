@@ -5,4 +5,5 @@ export const VOICE_MEMORY_LIMITS = {
   steps: 6,
   reads: 4,
   options: 3,
+  rows: 5,
 } as const;

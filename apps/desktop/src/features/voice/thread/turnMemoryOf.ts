@@ -9,7 +9,7 @@ type Params = {
   readonly plan: Plan | null;
 };
 
-type TurnMemory = Pick<VoiceTurnInput, 'reads' | 'steps' | 'answer'>;
+type TurnMemory = Pick<VoiceTurnInput, 'reads' | 'steps' | 'answer' | 'rows'>;
 
 export const turnMemoryOf = ({ items, plan }: Params): TurnMemory => {
   const reads = items.flatMap((item) =>
@@ -18,5 +18,17 @@ export const turnMemoryOf = ({ items, plan }: Params): TurnMemory => {
   const steps = (plan?.steps ?? []).map((step) => stepResultOf({ step }).text);
   const answers = items.flatMap((item) => (item.kind === 'answer' ? [item.markdown] : []));
   const answer = answers[answers.length - 1];
-  return { reads, steps, ...(answer === undefined ? {} : { answer }) };
+  const rows = (plan?.steps ?? [])
+    .flatMap((step) =>
+      step.outcome !== null && step.outcome.isOk ? (step.outcome.answer?.items ?? []) : [],
+    )
+    .flatMap(({ target, label }) =>
+      target.kind === 'session' ? [{ kind: 'session', id: target.sessionId, label }] : [],
+    );
+  return {
+    reads,
+    steps,
+    ...(answer === undefined ? {} : { answer }),
+    ...(rows.length > 1 ? { rows } : {}),
+  };
 };
