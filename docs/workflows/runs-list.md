@@ -60,8 +60,10 @@ a step inherits from the step before (`inheritedMountIdOf`, shared with
 their delegations in any generation (`workedMountIdsOf` and `placedAgentsOf`,
 which the Overview board reads too). A mount that is detached or no longer in the
 session is read as the mount that holds the same project and branch now
-(`currentMountIdOf`). A mount whose row is gone gets its project and branch from
-the delegation target that names it. Any agent that recorded a branch and project, a child
+(`currentMountIdOf`, `branchHolderOf`). A delegation counts for the project and
+branch its target names, so a folder that switched branch since does not take
+the run along. A touched mount whose row is gone gets its project and branch
+from the delegation target that names it. Any agent that recorded a branch and project, a child
 included, resolves that place first: the live mount that holds that name, else
 a gone branch, listed once per run. A mount that now holds another branch does
 not replace it. Only an agent with no recorded branch uses its mount. A Lead that started from one branch chip and has a

@@ -8,6 +8,7 @@ import {
 } from '@goodboy/types';
 import { projectById } from '../../store/slices/projects/projectIndex';
 import { inheritedMountIdOf } from '../../store/slices/workflows/runMount/inheritedMountIdOf';
+import { branchHolderOf } from './branchHolderOf';
 import { NO_TOUCHED_MOUNT_IDS, type TouchedMountIds } from './touchedMountIdsOf';
 
 export type WorkBranch = Readonly<{
@@ -84,15 +85,13 @@ const recordedBranchOf = ({
   if (branch === undefined || projectId === undefined) {
     return null;
   }
-  const holders = mounts.filter(
-    (mount) => mount.projectId === projectId && mount.branch === branch,
-  );
-  const holder =
-    holders.find((mount) => mount.id === agent.mountId) ??
-    holders.find((mount) => mount.isAttached) ??
-    holders[0];
-  if (holder !== undefined) {
-    return workBranchOf({ mountId: holder.id, mounts, projects, isDetachedIncluded });
+  const holderId = branchHolderOf({
+    place: { projectId, branch },
+    mounts,
+    mountId: agent.mountId ?? null,
+  });
+  if (holderId !== null) {
+    return workBranchOf({ mountId: holderId, mounts, projects, isDetachedIncluded });
   }
   if (isDetachedIncluded !== true) {
     return null;

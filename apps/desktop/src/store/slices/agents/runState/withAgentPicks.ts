@@ -14,6 +14,9 @@ type Params = {
 const NO_AGENTS: ReadonlyArray<Agent> = [];
 
 export const withAgentPicks = ({ state, sessionId, picks }: Params): Params['state'] => {
+  if (picks.size === 0) {
+    return state;
+  }
   const agentProviderOverride = { ...state.agentProviderOverride };
   const agentModelOverride = { ...state.agentModelOverride };
   const agentEffortOverride = { ...state.agentEffortOverride };

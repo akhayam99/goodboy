@@ -1,17 +1,13 @@
-import type { MountId, ProjectId, SessionMountView } from '@goodboy/types';
-
-export type MountPlace = Readonly<{
-  projectId: ProjectId | string;
-  branch: string;
-}>;
+import type { MountId, SessionMountView } from '@goodboy/types';
+import { branchHolderOf, type BranchPlace } from './branchHolderOf';
 
 type Params = {
   readonly mountId: string;
   readonly mounts: ReadonlyArray<SessionMountView>;
-  readonly placeByMountId?: ReadonlyMap<string, MountPlace>;
+  readonly placeByMountId?: ReadonlyMap<string, BranchPlace>;
 };
 
-const NO_PLACES: ReadonlyMap<string, MountPlace> = new Map();
+const NO_PLACES: ReadonlyMap<string, BranchPlace> = new Map();
 
 export const currentMountIdOf = ({
   mountId,
@@ -26,8 +22,5 @@ export const currentMountIdOf = ({
   if (place === undefined || place.branch === '') {
     return known?.id ?? null;
   }
-  const holders = mounts.filter(
-    (mount) => mount.projectId === place.projectId && mount.branch === place.branch,
-  );
-  return (holders.find((mount) => mount.isAttached) ?? holders.at(-1))?.id ?? null;
+  return branchHolderOf({ place, mounts, mountId });
 };

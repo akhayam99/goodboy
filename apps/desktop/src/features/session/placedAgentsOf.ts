@@ -1,7 +1,16 @@
-import type { Agent, MountId, SessionMountView } from '@goodboy/types';
+import type { AutoDelegation } from '@goodboy/db';
+import {
+  brandId,
+  type Agent,
+  type MountId,
+  type ProjectId,
+  type SessionMountView,
+} from '@goodboy/types';
 import type { AutoTreeView } from '../../store/slices/auto-view/state';
 import { delegationMountIdOf } from '../auto/delegationMountIdOf';
+import { branchHolderOf } from './branchHolderOf';
 import { currentMountIdOf } from './currentMountIdOf';
+import { delegationPlaceOf } from './delegationPlaceOf';
 import { NO_TOUCHED_MOUNT_IDS, type TouchedMountIds } from './touchedMountIdsOf';
 
 type Params = {
@@ -38,22 +47,44 @@ type KnownParams = {
 const knownMountIdOf = ({ value, mounts }: KnownParams): MountId | null =>
   value === null ? null : (mounts.find((mount) => mount.id === value)?.id ?? null);
 
+type SentPlace = Readonly<Pick<Agent, 'mountId' | 'projectId' | 'branch'>>;
+
+type SentParams = {
+  readonly delegation: AutoDelegation;
+  readonly mounts: ReadonlyArray<SessionMountView>;
+};
+
+const sentPlaceOf = ({ delegation, mounts }: SentParams): SentPlace | null => {
+  const mountId = delegationMountIdOf({ delegation });
+  const place = delegationPlaceOf({ delegation });
+  if (place === null) {
+    const known = knownMountIdOf({ value: mountId, mounts });
+    return known === null ? null : { mountId: known };
+  }
+  const holderId = branchHolderOf({ place, mounts, mountId });
+  return {
+    projectId: brandId<ProjectId>({ value: place.projectId }),
+    branch: place.branch,
+    ...(holderId !== null && { mountId: holderId }),
+  };
+};
+
 type LeadParams = {
   readonly autoViews: ReadonlyArray<AutoTreeView>;
   readonly mounts: ReadonlyArray<SessionMountView>;
 };
 
-const leadMountsOf = ({ autoViews, mounts }: LeadParams): ReadonlyMap<string, MountId> => {
-  const leadMounts = new Map<string, MountId>();
+const sentPlacesOf = ({ autoViews, mounts }: LeadParams): ReadonlyMap<string, SentPlace> => {
+  const sentPlaces = new Map<string, SentPlace>();
   for (const view of autoViews) {
     for (const delegation of view.delegations) {
-      const child = knownMountIdOf({ value: delegationMountIdOf({ delegation }), mounts });
-      if (child !== null) {
-        leadMounts.set(delegation.childAgentId, child);
+      const place = sentPlaceOf({ delegation, mounts });
+      if (place !== null) {
+        sentPlaces.set(delegation.childAgentId, place);
       }
     }
   }
-  return leadMounts;
+  return sentPlaces;
 };
 
 export const placedAgentsOf = ({
@@ -65,16 +96,19 @@ export const placedAgentsOf = ({
   if (!agents.some((agent) => isUnplacedAgent({ agent }) || isMovedAgent({ agent, mounts }))) {
     return agents;
   }
-  const leadMounts = leadMountsOf({ autoViews, mounts });
+  const sentPlaces = sentPlacesOf({ autoViews, mounts });
   return agents.map((agent) => {
     if (!isUnplacedAgent({ agent })) {
       const current = currentOf({ agent, mounts });
       return current === null || current === agent.mountId ? agent : { ...agent, mountId: current };
     }
-    const touched = (touchedMountIds.get(agent.id) ?? []).find(
-      (candidate) => knownMountIdOf({ value: candidate, mounts }) !== null,
+    const sent = sentPlaces.get(agent.id);
+    if (sent !== undefined) {
+      return { ...agent, ...sent };
+    }
+    const mountId = (touchedMountIds.get(agent.id) ?? []).find((candidate) =>
+      mounts.some((mount) => mount.id === candidate),
     );
-    const mountId = leadMounts.get(agent.id) ?? touched ?? null;
-    return mountId === null ? agent : { ...agent, mountId };
+    return mountId === undefined ? agent : { ...agent, mountId };
   });
 };

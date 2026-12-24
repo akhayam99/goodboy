@@ -183,6 +183,27 @@ describe('the runs of a branch', () => {
     ).toEqual(expect.arrayContaining([FIXTURE_ROOT, other.id]));
   });
 
+  it('leaves a Lead off the branch a folder switched to after its helper was done', () => {
+    const switched: SessionMountView = { ...API, branch: 'fix/credit-v2' };
+    const view = aView({
+      phase: 'done',
+      delegations: [
+        sentTo({ key: 'fixer', mountId: API.id, mount: API }),
+        sentTo({ key: 'backfill', mountId: BOOKS.id, mount: BOOKS }),
+      ],
+    });
+
+    const byKey = runIdsByKey({
+      agents: [lead(), childOf({ key: 'fixer' }), childOf({ key: 'backfill', mountId: BOOKS.id })],
+      autoViews: [view],
+      mounts: [switched, BOOKS],
+    });
+
+    expect(byKey[keyOf(BOOKS)]).toEqual([FIXTURE_ROOT]);
+    expect(byKey[keyOf(switched)]).toBeUndefined();
+    expect(Object.values(byKey)).toEqual([[FIXTURE_ROOT], [FIXTURE_ROOT]]);
+  });
+
   it('keeps a branch of the same name in another project apart', () => {
     const twin: SessionMountView = { ...BOOKS, branch: API.branch };
     const view = aView({
