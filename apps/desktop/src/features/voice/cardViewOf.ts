@@ -1,5 +1,10 @@
 import type { Plan } from '../commands/plan';
-import type { VoiceHeard, VoiceMic, VoiceTurnEntry } from '../../store/slices/voice/state';
+import type {
+  VoiceHeard,
+  VoiceMic,
+  VoiceSpoken,
+  VoiceTurnEntry,
+} from '../../store/slices/voice/state';
 import { cardKeyOf } from './cardKeyOf';
 import { doneTextOf } from './doneTextOf';
 import { NOT_UNDERSTOOD } from './historyOutcomeOf';
@@ -53,6 +58,7 @@ type Params = {
   readonly plan: Plan | null;
   readonly heardTurn: VoiceTurnEntry | null;
   readonly choiceTurn: VoiceTurnEntry | null;
+  readonly spoken: VoiceSpoken | null;
   readonly dismissedKey: string | null;
 };
 
@@ -202,6 +208,29 @@ const heardCardOf = ({ heard, mic, turn }: HeardParams): CardView => {
   return turnOutcomeOf({ turn }) ?? NONE;
 };
 
+type SpokenParams = {
+  readonly spoken: VoiceSpoken | null;
+};
+
+type PhraseParams = SpokenParams & {
+  readonly heard: VoiceHeard | null;
+  readonly mic: VoiceMic;
+  readonly turn: VoiceTurnEntry | null;
+};
+
+const spokenCardOf = ({ spoken }: SpokenParams): CardView | null =>
+  spoken === null || (spoken.said === '' && spoken.pendingWords === '')
+    ? null
+    : { kind: 'live', said: spoken.said, pendingWords: spoken.pendingWords };
+
+const phraseCardOf = ({ heard, mic, turn, spoken }: PhraseParams): CardView => {
+  const current = heard === null ? NONE : heardCardOf({ heard, mic, turn });
+  if (current.kind === 'working' || current.kind === 'live' || heard?.verdict === 'listening') {
+    return current;
+  }
+  return spokenCardOf({ spoken }) ?? current;
+};
+
 export const cardViewOf = ({
   mic,
   isListeningOn,
@@ -209,12 +238,13 @@ export const cardViewOf = ({
   plan,
   heardTurn,
   choiceTurn,
+  spoken,
   dismissedKey,
 }: Params): CardView => {
   const view =
     planAskOf({ plan }) ??
     turnChoiceOf({ turn: choiceTurn }) ??
-    (heard === null ? NONE : heardCardOf({ heard, mic, turn: heardTurn }));
+    phraseCardOf({ heard, mic, turn: heardTurn, spoken });
   if (view.kind === 'listening' || (view.kind !== 'none' && cardKeyOf({ view }) !== dismissedKey)) {
     return view;
   }

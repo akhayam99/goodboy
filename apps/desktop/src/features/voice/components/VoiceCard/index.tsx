@@ -1,4 +1,4 @@
-import { FLOATING_SURFACE } from '@goodboy/ui';
+import { cn, FLOATING_SURFACE } from '@goodboy/ui';
 import type { MouseEvent } from 'react';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import type { CardView } from '../../cardViewOf';
@@ -21,18 +21,24 @@ export const VoiceCard = ({ view, onClose, onOpen }: Props) => {
   if (view.kind === 'none') {
     return null;
   }
+  const isPill = view.kind === 'listening';
   return (
     <section
       aria-label={ASSISTANT_NAME}
       data-voice-card="float"
       data-voice-card-kind={view.kind}
+      data-voice-card-size={isPill ? 'pill' : 'card'}
       onMouseDown={(event) => keepFocus({ event })}
       onClick={(event) => {
         if (event.target instanceof Element && event.target.closest('button') === null) {
           onOpen();
         }
       }}
-      className={`pointer-events-auto flex max-h-60 w-90 min-w-0 cursor-default items-start gap-default overflow-hidden p-default ${FLOATING_SURFACE}`}
+      className={cn(
+        'pointer-events-auto flex min-w-0 cursor-default gap-default overflow-hidden',
+        isPill ? 'w-fit items-center px-default py-tight' : 'max-h-60 w-90 items-start p-default',
+        FLOATING_SURFACE,
+      )}
     >
       <div className="min-w-0 flex-1">
         <CardBody view={view} />

@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { VoiceTurnItem } from '@goodboy/types';
 import type { PendingStep, Plan } from '../commands/plan';
-import type { VoiceHeard, VoiceHistoryStepEntry } from '../../store/slices/voice/state';
+import type {
+  VoiceHeard,
+  VoiceHistoryStepEntry,
+  VoiceSpoken,
+} from '../../store/slices/voice/state';
 import { cardKeyOf } from './cardKeyOf';
 import { cardViewOf, type CardView } from './cardViewOf';
 import { turnEntryOf } from './turnEntryOf';
@@ -28,6 +32,18 @@ const STEP: VoiceHistoryStepEntry = {
   inverse: null,
   undoId: 'undo-0',
 };
+
+const spokenOf = (patch: Partial<VoiceSpoken>): VoiceSpoken => ({
+  id: 'phrase-one',
+  said: 'merge the',
+  pendingWords: 'payments',
+  language: 'en',
+  workspaceId: null,
+  isFinal: false,
+  startedAtMs: 0,
+  workingHeardId: null,
+  ...patch,
+});
 
 type TurnParams = {
   readonly status: 'running' | 'done' | 'failed' | 'cancelled' | 'stopped';
@@ -85,6 +101,7 @@ const viewOf = (patch: Patch): CardView =>
     plan: null,
     heardTurn: null,
     choiceTurn: null,
+    spoken: null,
     dismissedKey: null,
     ...patch,
   });
@@ -113,6 +130,38 @@ describe('the card view', () => {
         heard: heardOf({ verdict: 'listening', said: 'merge the', pendingWords: 'payments' }),
       }),
     ).toEqual({ kind: 'live', said: 'merge the', pendingWords: 'payments' });
+  });
+
+  it('shows the words of an open microphone as they come, over an older result', () => {
+    const live = { kind: 'live', said: 'merge the', pendingWords: 'payments' };
+
+    expect(viewOf({ isListeningOn: true, spoken: spokenOf({}) })).toEqual(live);
+    expect(
+      viewOf({
+        isListeningOn: true,
+        spoken: spokenOf({}),
+        heard: heardOf({ verdict: 'unheard' }),
+      }),
+    ).toEqual(live);
+  });
+
+  it('stays small while a phrase of an open microphone has no words', () => {
+    const spoken = spokenOf({ said: '', pendingWords: '' });
+
+    expect(viewOf({ isListeningOn: true, spoken })).toEqual({ kind: 'listening' });
+  });
+
+  it('keeps the work and the question in front of a new phrase', () => {
+    const plan = planOf({ kind: 'confirm', text: 'Merge payments-api into main?', verb: 'Merge' });
+
+    expect(
+      viewOf({
+        isListeningOn: true,
+        spoken: spokenOf({}),
+        heard: heardOf({ verdict: 'working' }),
+      }).kind,
+    ).toBe('working');
+    expect(viewOf({ isListeningOn: true, spoken: spokenOf({}), plan }).kind).toBe('confirm');
   });
 
   it('works once the phrase is sent', () => {

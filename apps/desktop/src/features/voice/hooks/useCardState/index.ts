@@ -36,12 +36,22 @@ export const useCardState = (): CardState => {
     const id = openChoiceTurnIdOf({ state });
     return id === null ? null : (state.voiceTurns[id] ?? null);
   });
+  const spoken = useAppStore((state) => state.voiceSpoken.at(-1) ?? null);
   const wanted = useMemo(
     () =>
       isDictating
         ? NONE
-        : cardViewOf({ mic, isListeningOn, heard, plan, heardTurn, choiceTurn, dismissedKey }),
-    [isDictating, mic, isListeningOn, heard, plan, heardTurn, choiceTurn, dismissedKey],
+        : cardViewOf({
+            mic,
+            isListeningOn,
+            heard,
+            plan,
+            heardTurn,
+            choiceTurn,
+            spoken,
+            dismissedKey,
+          }),
+    [isDictating, mic, isListeningOn, heard, plan, heardTurn, choiceTurn, spoken, dismissedKey],
   );
   const view = isPaneOpen || place === null ? NONE : wanted;
   return { view, wanted, place, isPaneOpen };

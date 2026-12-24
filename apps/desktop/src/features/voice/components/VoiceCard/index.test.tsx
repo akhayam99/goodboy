@@ -86,6 +86,21 @@ describe('the voice card', () => {
     expect(card().querySelector('[data-listen-bars]')).not.toBeNull();
   });
 
+  it('is a small pill of its own width until words come', () => {
+    const { rerender } = show({ kind: 'listening' });
+    expect(card().dataset.voiceCardSize).toBe('pill');
+
+    rerender(
+      <VoiceCard
+        view={{ kind: 'live', said: 'merge', pendingWords: '' }}
+        onClose={onClose}
+        onOpen={onOpen}
+      />,
+    );
+
+    expect(card().dataset.voiceCardSize).toBe('card');
+  });
+
   it('shows the live words with the unsure ones fainter', () => {
     show({ kind: 'live', said: 'merge the', pendingWords: 'payments' });
 

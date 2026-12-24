@@ -164,6 +164,32 @@ describe('the card host', () => {
     expect(card()?.textContent).toContain('Listening');
   });
 
+  it('grows from the pill to the words of an open microphone, and back when they are dropped', () => {
+    mount();
+    act(() => store.getState().voiceListenBegin({ token: 'token-1', windowLabel: 'main' }));
+    expect(card()?.dataset.voiceCardSize).toBe('pill');
+
+    act(() =>
+      store.getState().voiceSpokenHear({
+        spoken: {
+          id: 'phrase-one',
+          said: 'merge the',
+          pendingWords: 'branch',
+          language: 'en',
+          workspaceId: null,
+          isFinal: false,
+          startedAtMs: 0,
+          workingHeardId: null,
+        },
+      }),
+    );
+    expect(card()?.dataset.voiceCardSize).toBe('card');
+    expect(card()?.textContent).toContain('merge the branch');
+
+    act(() => store.getState().voiceSpokenDrop({ id: 'phrase-one' }));
+    expect(card()?.dataset.voiceCardSize).toBe('pill');
+  });
+
   it('waits while the pointer is over it', () => {
     mount();
     act(() => {
