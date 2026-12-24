@@ -4,6 +4,9 @@ import type { AppStore } from '../../../store/store';
 import { OBJECT_ARG_KINDS } from '../../commands/resolve/objectArgKinds';
 import { valueKeyOf } from '../../commands/resolve/valueKeyOf';
 import type { ResolvedValue } from '../../commands/resolvedArgs';
+import { guideIndexSlot } from '../guide/guideIndexSlot';
+import { guideRowLabelOf } from '../guide/guideRowLabelOf';
+import { GUIDE_REF_KIND } from '../guide/guideRefKind';
 import { focusRefOf } from '../thread/focusRefOf';
 
 type Params = {
@@ -22,6 +25,13 @@ export const targetRefOf = ({
   const entry = handle === null ? null : handles.entryOf({ handle });
   if (entry === null) {
     return [];
+  }
+  if (entry.kind === GUIDE_REF_KIND) {
+    const id = valueKeyOf({ value: entry.value });
+    const title = guideIndexSlot.index?.titles[id];
+    return title === undefined
+      ? []
+      : [{ kind: GUIDE_REF_KIND, id, label: guideRowLabelOf({ title }) }];
   }
   const named = entry.kind === 'record' ? 'task' : entry.kind;
   const kind = OBJECT_ARG_KINDS.find((candidate) => candidate === named);

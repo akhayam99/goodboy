@@ -1,7 +1,9 @@
 import type { WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
+import { loadRepoFacts } from '../../commands/answers/loadRepoFacts';
 import { dockTerminalsInState } from '../../terminal/dockTerminalsInState';
 import { refreshTerminalFacts } from '../../terminal/refreshTerminalFacts';
+import { loadGuideIndex } from '../guide/loadGuideIndex';
 
 type Params = {
   readonly looks: ReadonlyArray<{ readonly tool: string }>;
@@ -11,39 +13,23 @@ type Params = {
 
 const TERMINAL_TOOLS: ReadonlyArray<string> = ['look.terminal', 'look.terminals'];
 const PROJECTS_TOOL = 'look.projects';
-const PROJECTS_MAX_AGE_MS = 60_000;
-const PROJECTS_LIMIT_MS = 3000;
+const GUIDE_TOOL = 'look.guide';
 
 export const warmLooks = async ({ looks, state, workspaceId }: Params): Promise<void> => {
-  if (workspaceId === null) {
-    return;
-  }
   const tools = looks.map((look) => look.tool);
   const reads: Promise<unknown>[] = [];
-  if (tools.some((tool) => TERMINAL_TOOLS.includes(tool))) {
+  if (tools.includes(GUIDE_TOOL)) {
+    reads.push(loadGuideIndex());
+  }
+  if (workspaceId !== null && tools.some((tool) => TERMINAL_TOOLS.includes(tool))) {
     reads.push(
       refreshTerminalFacts({
         terminalIds: dockTerminalsInState({ state, workspaceId }).map((item) => item.tab.id),
       }),
     );
   }
-  const checkedAt = state.repoCheckedAt[workspaceId];
-  const isStale = checkedAt === undefined || Date.now() - checkedAt > PROJECTS_MAX_AGE_MS;
-  if (tools.includes(PROJECTS_TOOL) && isStale) {
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const limit = new Promise<void>((resolve) => {
-      timer = setTimeout(resolve, PROJECTS_LIMIT_MS);
-    });
-    reads.push(
-      Promise.race([
-        state.checkRepoDivergence({ workspaceId, maxAgeMs: PROJECTS_MAX_AGE_MS }),
-        limit,
-      ]).finally(() => {
-        if (timer !== null) {
-          clearTimeout(timer);
-        }
-      }),
-    );
+  if (workspaceId !== null && tools.includes(PROJECTS_TOOL)) {
+    reads.push(loadRepoFacts({ state, workspaceId }));
   }
   await Promise.allSettled(reads);
 };

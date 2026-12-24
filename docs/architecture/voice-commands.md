@@ -284,10 +284,14 @@ keeps them stable.
 The look tools are pure readers of the store snapshot they are given, one file
 each in `features/voice/tools/look/`: `lookScreen`, `lookSessions`,
 `lookSession`, `lookPullRequest`, `lookBoard`, `lookTasks`, `lookCalendar`, `lookSettings`,
-`lookWatches`, `lookTerminals` and `lookProjects`. Before a look that needs a
+`lookWatches`, `lookTerminals`, `lookProjects` and `lookGuide`. Before a look that needs a
 fresh fact, `warmLooks` reads it once, bounded in time: the terminal facts for
 `look.terminal` and `look.terminals`, the base divergence for `look.projects`
-when the last check is older than a minute. A fact nobody could read comes
+when the last check is older than a minute (`loadRepoFacts`), and the guide index for
+`look.guide` (`loadGuideIndex`, a lazy chunk). `look.guide` is the only source for a
+question on how the app works: the guide chapters and the body of the feature pages,
+never their contributor part. Its handle has the kind `guide`, which `say` shows as a
+row that opens the chapter and which never joins the focus. A fact nobody could read comes
 back as `unknown` or `null`, never as no or zero. They reuse the answer builders (`pullRequestReadOf`,
 `boardLanesOf`, `needsYouOf`, `spendOf`, `workLinksOf`, `trackerTasksOf`) so a
 number is computed once. A row of `lookSessions` carries the pull request with its

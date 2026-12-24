@@ -8,6 +8,7 @@ import { focusedFieldOf } from './focusedFieldOf';
 import type { CalendarLookRange } from './look/calendarRangeOf';
 import { lookBoard } from './look/lookBoard';
 import { lookCalendar } from './look/lookCalendar';
+import { lookGuide } from './look/lookGuide';
 import { lookPullRequest } from './look/lookPullRequest';
 import { lookScreen } from './look/lookScreen';
 import { lookSession } from './look/lookSession';
@@ -172,6 +173,12 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
   }
   if (tool === 'look.terminals') {
     return { isOk: true, data: lookTerminals({ ...base, workspaceId }) };
+  }
+  if (tool === 'look.guide') {
+    return {
+      isOk: true,
+      data: lookGuide({ handles, query: argTextOf({ args, name: 'query' }) ?? '' }),
+    };
   }
   if (tool === 'look.projects') {
     return { isOk: true, data: lookProjects({ ...base, workspaceId }) };

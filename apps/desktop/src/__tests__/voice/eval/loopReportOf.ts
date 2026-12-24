@@ -44,7 +44,9 @@ const rowLineOf = ({ evalCase, observed, grade }: LoopRow): string => {
   const why = grade.isPass
     ? ''
     : ` "${evalCase.said}" ${[...grade.problems, ...reasons].join('; ')}; args ${JSON.stringify(observed.steps.map((step) => step.args))}`;
-  return `${head} ${facts}${timings}${warmFails}${why}`;
+  const answer =
+    observed.answer === null ? '' : ` answer "${observed.answer}" rows ${observed.rows.length}`;
+  return `${head} ${facts}${timings}${warmFails}${answer}${why}`;
 };
 
 export const loopReportOf = ({ rows }: Params): ReadonlyArray<string> => {

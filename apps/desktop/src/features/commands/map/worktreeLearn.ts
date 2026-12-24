@@ -14,8 +14,8 @@ export const WORKTREE_LEARN: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
     risk: 'read',
     undo: 'none',
     phrases: {
-      it: ["cos'è un worktree", 'spiegami i worktree'],
-      en: ['what is a worktree', 'explain worktrees'],
+      it: ["cos'è un worktree", 'spiegami i worktree', 'come funzionano i worktree'],
+      en: ['what is a worktree', 'explain worktrees', 'how do worktrees work'],
     },
     pre: () => null,
     describe: () => 'Open the guide on worktrees',

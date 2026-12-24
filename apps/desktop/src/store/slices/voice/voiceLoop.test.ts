@@ -157,6 +157,39 @@ describe('the tool loop', () => {
     expect(loop()?.status).toBe('done');
   });
 
+  it('answers a question on the app from the guide, with the page as a row that is not a topic', async () => {
+    model.say({
+      text: round({ calls: [{ tool: 'look.guide', args: { query: 'rebase conflict' } }] }),
+    });
+    model.say({
+      text: (userMessage) =>
+        round({
+          calls: [
+            {
+              tool: 'say',
+              args: {
+                text: 'A rebase conflict keeps the branch and asks what to do.',
+                target: { handle: /"opens":"(g\d+)"/.exec(userMessage)?.[1] ?? 'none' },
+              },
+            },
+          ],
+        }),
+    });
+
+    await say('how does a rebase conflict work');
+
+    expect(model.prompts[1]?.userMessage).toContain('look.guide({"query":"rebase conflict"})');
+    expect(model.prompts[1]?.userMessage).toContain('"page":"Guide: Commits"');
+    expect(kinds()).toEqual(['read', 'answer']);
+    expect(loop()?.items[0]).toMatchObject({ kind: 'read', label: 'Guide', isUntrusted: false });
+    expect(loop()?.items[1]).toMatchObject({
+      kind: 'answer',
+      refs: [{ kind: 'guide', id: 'commits', label: 'Guide: Commits' }],
+    });
+    expect(store.getState().voiceThread?.focus.some((ref) => ref.kind === 'guide')).toBe(false);
+    expect(kit.log).toEqual([]);
+  });
+
   it('refuses a fifth round with an end line', async () => {
     for (let index = 0; index < 5; index += 1) {
       model.say({ text: round({ calls: [{ tool: 'look.board' }] }) });

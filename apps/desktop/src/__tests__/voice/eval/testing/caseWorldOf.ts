@@ -25,6 +25,7 @@ import type { evalFixture } from './evalWorld';
 import { leadViewsOf } from './leadViewsOf';
 import type { CaseWorld, WorldBuilder } from './worlds/caseWorld';
 import { mountWorld } from './worlds/mountWorld';
+import { nextMoveWorld } from './worlds/nextMoveWorld';
 import { reviewWorld } from './worlds/reviewWorld';
 import { sessionWorld } from './worlds/sessionWorld';
 import { terminalSeenWorld } from './worlds/terminalSeenWorld';
@@ -37,7 +38,13 @@ type Params = {
   readonly evalCase: EvalCase;
 };
 
-const BUILDERS: ReadonlyArray<WorldBuilder> = [reviewWorld, mountWorld, workWorld, sessionWorld];
+const BUILDERS: ReadonlyArray<WorldBuilder> = [
+  nextMoveWorld,
+  reviewWorld,
+  mountWorld,
+  workWorld,
+  sessionWorld,
+];
 
 const NOTHING: CaseWorld = { state: {}, invoke: {}, warm: async () => undefined };
 
