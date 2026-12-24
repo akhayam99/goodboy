@@ -4,7 +4,9 @@ import { featureSectionsOf } from './featureSectionsOf';
 import type { GuideSection } from './guideSection';
 import { searchGuide } from './searchGuide';
 
-const section = (chapterId: string, heading: string, text: string): GuideSection => ({
+type SectionParams = Pick<GuideSection, 'chapterId' | 'heading' | 'text'>;
+
+const section = ({ chapterId, heading, text }: SectionParams): GuideSection => ({
   source: 'guide',
   chapterId,
   page: chapterId,
@@ -13,12 +15,36 @@ const section = (chapterId: string, heading: string, text: string): GuideSection
 });
 
 const SECTIONS: ReadonlyArray<GuideSection> = [
-  section('board', 'Columns', 'Sessions move across the columns of the board.'),
-  section('commits', 'Rebase', 'Rebase moves a branch that is behind onto the latest base.'),
-  section('commits', 'Force push', 'Replaces the online branch only when nothing newer is there.'),
-  section('voice', 'Hold to talk', 'Hold the key and say what you want done.'),
-  section('voice', 'Passwords', 'It never types into a prompt that asks for a password.'),
-  section('calendar', 'Reminders', 'A reminder rings at its hour and stays on Your list.'),
+  section({
+    chapterId: 'board',
+    heading: 'Columns',
+    text: 'Sessions move across the columns of the board.',
+  }),
+  section({
+    chapterId: 'commits',
+    heading: 'Rebase',
+    text: 'Rebase moves a branch that is behind onto the latest base.',
+  }),
+  section({
+    chapterId: 'commits',
+    heading: 'Force push',
+    text: 'Replaces the online branch only when nothing newer is there.',
+  }),
+  section({
+    chapterId: 'voice',
+    heading: 'Hold to talk',
+    text: 'Hold the key and say what you want done.',
+  }),
+  section({
+    chapterId: 'voice',
+    heading: 'Passwords',
+    text: 'It never types into a prompt that asks for a password.',
+  }),
+  section({
+    chapterId: 'calendar',
+    heading: 'Reminders',
+    text: 'A reminder rings at its hour and stays on Your list.',
+  }),
 ];
 
 describe('searchGuide', () => {
@@ -36,7 +62,7 @@ describe('searchGuide', () => {
 
   it('gives at most three sections', () => {
     const many = Array.from({ length: 9 }, (_, index) =>
-      section('board', `Card ${index}`, 'A card on the board.'),
+      section({ chapterId: 'board', heading: `Card ${index}`, text: 'A card on the board.' }),
     );
 
     expect(searchGuide({ sections: many, query: 'card' })).toHaveLength(3);
@@ -49,9 +75,13 @@ describe('searchGuide', () => {
 
   it('gives one section per heading, joined from its two best parts, best first', () => {
     const parts = [
-      section('voice', 'Languages', 'Voice opens from the dock.'),
-      section('voice', 'Languages', 'Voice listens for Italian and English.'),
-      section('voice', 'Languages', 'A third line on voice.'),
+      section({ chapterId: 'voice', heading: 'Languages', text: 'Voice opens from the dock.' }),
+      section({
+        chapterId: 'voice',
+        heading: 'Languages',
+        text: 'Voice listens for Italian and English.',
+      }),
+      section({ chapterId: 'voice', heading: 'Languages', text: 'A third line on voice.' }),
     ];
 
     const found = searchGuide({ sections: parts, query: 'voice italian english' });
@@ -65,8 +95,11 @@ describe('searchGuide', () => {
     const same = 'Rebase moves a branch onto the latest base.';
     const found = searchGuide({
       sections: [
-        { ...section('commits', 'Rebase on main', same), source: 'feature' },
-        section('commits', 'Rebase', same),
+        {
+          ...section({ chapterId: 'commits', heading: 'Rebase on main', text: same }),
+          source: 'feature',
+        },
+        section({ chapterId: 'commits', heading: 'Rebase', text: same }),
       ],
       query: 'rebase',
     });

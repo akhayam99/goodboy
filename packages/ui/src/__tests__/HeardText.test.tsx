@@ -4,10 +4,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { HeardText } from '../components/HeardText';
 
-const firmIn = (container: HTMLElement): Element | null =>
+type InParams = {
+  readonly container: HTMLElement;
+};
+
+const firmIn = ({ container }: InParams): Element | null =>
   container.querySelector('[data-heard-firm]');
 
-const unsureIn = (container: HTMLElement): Element | null =>
+const unsureIn = ({ container }: InParams): Element | null =>
   container.querySelector('[data-heard-unsure]');
 
 afterEach(cleanup);
@@ -17,9 +21,9 @@ describe('HeardText', () => {
     const { container } = render(<HeardText firm="apri la" unsure="sessione di" />);
 
     expect(container.textContent).toBe('apri la sessione di');
-    expect(firmIn(container)?.textContent).toBe('apri la');
-    expect(unsureIn(container)?.textContent).toBe(' sessione di');
-    expect(unsureIn(container)?.className).toContain('text-faint-foreground');
+    expect(firmIn({ container })?.textContent).toBe('apri la');
+    expect(unsureIn({ container })?.textContent).toBe(' sessione di');
+    expect(unsureIn({ container })?.className).toContain('text-faint-foreground');
   });
 
   it('never draws a letter that was not heard', () => {
@@ -39,26 +43,26 @@ describe('HeardText', () => {
 
   it('keeps a firm word in the same node when more words arrive', () => {
     const { container, rerender } = render(<HeardText firm="open" unsure="ledger-core" />);
-    const firm = firmIn(container);
+    const firm = firmIn({ container });
 
     rerender(<HeardText firm="open ledger-core" unsure="and push" />);
 
-    expect(firmIn(container)).toBe(firm);
+    expect(firmIn({ container })).toBe(firm);
     expect(firm?.textContent).toBe('open ledger-core');
   });
 
   it('reads only the firm words aloud and animates nothing', () => {
     const { container } = render(<HeardText firm="open" unsure="ledger-core" />);
 
-    expect(firmIn(container)?.getAttribute('aria-live')).toBe('polite');
-    expect(unsureIn(container)?.getAttribute('aria-hidden')).toBe('true');
+    expect(firmIn({ container })?.getAttribute('aria-live')).toBe('polite');
+    expect(unsureIn({ container })?.getAttribute('aria-hidden')).toBe('true');
     expect(container.innerHTML).not.toMatch(/animate-|transition/);
   });
 
   it('draws no unsure node once every word is firm, and no leading space alone', () => {
     const { container, rerender } = render(<HeardText firm="open ledger-core" unsure="" />);
 
-    expect(unsureIn(container)).toBeNull();
+    expect(unsureIn({ container })).toBeNull();
 
     rerender(<HeardText firm="" unsure="open" />);
 

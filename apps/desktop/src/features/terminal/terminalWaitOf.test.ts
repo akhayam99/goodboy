@@ -4,17 +4,10 @@ import { terminalWaitOf } from './terminalWaitOf';
 
 type FactParams = Partial<Pick<TerminalFact, 'isBusy' | 'isSecretInput' | 'text'>>;
 
-const waitOf = (fact: FactParams) =>
+const waitOf = ({ isBusy = false, isSecretInput = false, text = '' }: FactParams) =>
   terminalWaitOf({
     tab: { status: 'running' },
-    fact: {
-      terminalId: 'tab-1',
-      isBusy: false,
-      isSecretInput: false,
-      text: '',
-      offset: 1,
-      ...fact,
-    },
+    fact: { terminalId: 'tab-1', isBusy, isSecretInput, text, offset: 1 },
   });
 
 describe('terminalWaitOf', () => {
