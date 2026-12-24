@@ -47,7 +47,9 @@ describe('the words of an answer that are read aloud', () => {
   });
 
   it('keeps short pairs and versions', () => {
-    expect(say('CI/CD passed on 3/5 and 0.66.7.')).toBe('CI/CD passed on 3/5 and 0.66.7.');
+    expect(say('Checks (CI/CD) passed on 3/5, and 0.66.7.')).toBe(
+      'Checks (CI/CD) passed on 3/5, and 0.66.7.',
+    );
   });
 
   it('says nothing when only code or a list is left', () => {
