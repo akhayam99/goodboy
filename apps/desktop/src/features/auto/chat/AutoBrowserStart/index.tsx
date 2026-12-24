@@ -5,7 +5,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { AUTO_STATE_TONE } from '../autoStateTone';
 import { ACT_NOTE, RESTARTED, WAITING_SIGN_IN } from '../browserStartWords';
 import type { NextAction } from '../nextActionOf';
-import { useBrowserStart } from '../useBrowserStart';
+import { useBrowserStart } from '../hooks/useBrowserStart';
 
 type Props = {
   readonly sessionId: SessionId;

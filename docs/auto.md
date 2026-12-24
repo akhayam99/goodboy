@@ -309,6 +309,8 @@ Decline (`AutoBrowserStart`), and the Scout's own page offers the same button.
    (`askBrowserAgain`). The click starts the same agent again as a new attempt.
 6. The lend stays for that Scout and its continues, so a follow-up needs no click while the
    tab is lent. It ends when the Lead finishes or stops (`followBrowserWork`).
+7. While it works, the line over the page and the row in the chat say the same last act
+   ([browser/doors.md](browser/doors.md#a-tab-a-scout-works-in)).
 
 A confirm without a tab is refused by the runtime (`confirmDelegation`), so no other
 surface can start this step.

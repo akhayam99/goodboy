@@ -68,7 +68,7 @@ describe('the browser lend slice', () => {
     await store.getState().loadBrowserLends({ sessionId: SESSION });
 
     expect(Object.keys(store.getState().browserLends)).toEqual([SESSION]);
-    expect(store.getState().browserLends[SESSION]?.['live-1']?.state).toBe('lent');
+    expect(store.getState().browserLends[SESSION]?.['live-1']).toBeDefined();
   });
 
   it('applies a lend only after the command answered, and keeps the state when it is refused', async () => {
@@ -78,7 +78,9 @@ describe('the browser lend slice', () => {
       },
     });
 
-    const outcome = await store.getState().lendBrowserTab({ tabId: 'live-1', sessionId: SESSION });
+    const outcome = await store
+      .getState()
+      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN });
 
     expect(outcome.kind).toBe('refused');
     expect(store.getState().browserLends).toEqual({});
@@ -93,7 +95,9 @@ describe('the browser lend slice', () => {
         }),
     });
 
-    const pending = store.getState().lendBrowserTab({ tabId: 'live-1', sessionId: SESSION });
+    const pending = store
+      .getState()
+      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN });
     store
       .getState()
       .applyBrowserLendEvent({ event: eventOf({ state: 'ended', endReason: 'closed' }) });
@@ -103,53 +107,51 @@ describe('the browser lend slice', () => {
     expect(store.getState().browserLends).toEqual({});
   });
 
-  it('keeps an ended entry only for an origin end, and drops every other end', () => {
-    store.getState().applyBrowserLendEvent({ event: eventOf({}) });
-    store
-      .getState()
-      .applyBrowserLendEvent({ event: eventOf({ state: 'ended', endReason: 'origin' }) });
-    expect(store.getState().browserLends[SESSION]?.['live-1']?.state).toBe('ended');
-
-    for (const endReason of ['taken', 'closed', 'session', 'window'] as const) {
-      store.getState().applyBrowserLendEvent({ event: eventOf({}) });
-      store.getState().applyBrowserLendEvent({ event: eventOf({ state: 'ended', endReason }) });
-      expect(store.getState().browserLends).toEqual({});
-    }
-  });
-
-  it('accumulates what was read across events and keeps lends of two sessions apart', () => {
-    store.getState().applyBrowserLendEvent({ event: eventOf({}) });
+  it('drops the lend on every end and leaves the lend of another session', () => {
     store
       .getState()
       .applyBrowserLendEvent({ event: eventOf({ tabId: 'live-9', sessionId: OTHER }) });
-    store.getState().applyBrowserLendEvent({
-      event: eventOf({ lastRead: { at: 5, what: 'page', role: 'scout' } }),
-    });
-    store.getState().applyBrowserLendEvent({
-      event: eventOf({ lastRead: { at: 6, what: 'console', role: 'scout' } }),
-    });
 
-    expect(store.getState().browserLends[SESSION]?.['live-1']?.readKinds).toEqual([
-      'page',
-      'console',
-    ]);
-    expect(store.getState().browserLends[OTHER]?.['live-9']?.readKinds).toEqual([]);
+    for (const endReason of ['taken', 'closed', 'session', 'window'] as const) {
+      store.getState().applyBrowserLendEvent({ event: eventOf({}) });
+      expect(store.getState().browserLends[SESSION]?.['live-1']).toBeDefined();
+      store.getState().applyBrowserLendEvent({ event: eventOf({ state: 'ended', endReason }) });
+      expect(store.getState().browserLends[SESSION]).toBeUndefined();
+    }
+
+    expect(store.getState().browserLends[OTHER]?.['live-9']).toBeDefined();
   });
 
-  it('takes a lend back through the host and drops an ended entry on dismiss', async () => {
+  it('takes a lend back through the host', async () => {
     stubStoryInvoke({ browser_tab_take_back: null });
     store.getState().applyBrowserLendEvent({ event: eventOf({}) });
 
     const outcome = await store
       .getState()
       .takeBackBrowserTab({ tabId: 'live-1', sessionId: SESSION });
-    store
-      .getState()
-      .applyBrowserLendEvent({ event: eventOf({ state: 'ended', endReason: 'origin' }) });
-    store.getState().dismissBrowserLend({ tabId: 'live-1', sessionId: SESSION });
 
     expect(outcome.kind).toBe('done');
     expect(store.getState().browserLends).toEqual({});
+  });
+
+  it('keeps the newer act when the lend answer arrives after an act event', async () => {
+    let answer: (lend: TabLend) => void = () => undefined;
+    stubStoryInvoke({
+      browser_tab_lend: () =>
+        new Promise<TabLend>((resolve) => {
+          answer = resolve;
+        }),
+    });
+    const lastAct = { at: 9, kind: 'click', label: 'Open filters', text: null } as const;
+
+    const pending = store
+      .getState()
+      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN });
+    store.getState().applyBrowserLendEvent({ event: eventOf({ lastAct }) });
+    answer(lendOf({ tabId: 'live-1', sessionId: SESSION }));
+
+    expect((await pending).kind).toBe('done');
+    expect(store.getState().browserLends[SESSION]?.['live-1']?.lastAct).toEqual(lastAct);
   });
 
   it('keeps what an event said when an older load of the same session lands after a load of another', async () => {
@@ -192,7 +194,7 @@ describe('the browser lend slice', () => {
 
     const outcome = await pending;
     expect(outcome.kind).toBe('refused');
-    expect(store.getState().browserLends[SESSION]?.['live-1']?.state).toBe('lent');
+    expect(store.getState().browserLends[SESSION]?.['live-1']).toBeDefined();
   });
 
   it('settles a take back as done when the ended taken event of that tab lands before the answer', async () => {
@@ -254,50 +256,5 @@ describe('the browser lend slice', () => {
     answer();
 
     expect((await pending).kind).toBe('stale');
-  });
-
-  it('keeps the newer read when the lend answer arrives after a read event', async () => {
-    let answer: (lend: TabLend) => void = () => undefined;
-    stubStoryInvoke({
-      browser_tab_lend: () =>
-        new Promise<TabLend>((resolve) => {
-          answer = resolve;
-        }),
-    });
-    store.getState().applyBrowserLendEvent({ event: eventOf({}) });
-
-    const pending = store.getState().lendBrowserTab({ tabId: 'live-1', sessionId: SESSION });
-    store.getState().applyBrowserLendEvent({
-      event: eventOf({ lastRead: { at: 9, what: 'console', role: 'scout' } }),
-    });
-    answer({
-      ...lendOf({ tabId: 'live-1', sessionId: SESSION }),
-      lastRead: { at: 4, what: 'page', role: 'scout' },
-    });
-
-    expect((await pending).kind).toBe('done');
-    const entry = store.getState().browserLends[SESSION]?.['live-1'];
-    expect(entry?.lastRead).toEqual({ at: 9, what: 'console', role: 'scout' });
-    expect(entry?.readKinds).toEqual(['console', 'page']);
-  });
-
-  it('keeps the read of an event when the lend answer carries none', async () => {
-    let answer: (lend: TabLend) => void = () => undefined;
-    stubStoryInvoke({
-      browser_tab_lend: () =>
-        new Promise<TabLend>((resolve) => {
-          answer = resolve;
-        }),
-    });
-    store.getState().applyBrowserLendEvent({ event: eventOf({}) });
-
-    const pending = store.getState().lendBrowserTab({ tabId: 'live-1', sessionId: SESSION });
-    store.getState().applyBrowserLendEvent({
-      event: eventOf({ lastRead: { at: 9, what: 'page', role: 'scout' } }),
-    });
-    answer(lendOf({ tabId: 'live-1', sessionId: SESSION }));
-    await pending;
-
-    expect(store.getState().browserLends[SESSION]?.['live-1']?.lastRead?.at).toBe(9);
   });
 });

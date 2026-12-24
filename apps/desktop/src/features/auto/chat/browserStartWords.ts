@@ -8,7 +8,7 @@ type LabelParams = {
 
 export const RESTARTED = 'Goodboy restarted';
 export const WAITING_SIGN_IN = 'Waiting for you to sign in';
-export const ACT_NOTE = 'It can click and type on this site. It asks before it sends or deletes.';
+export const ACT_NOTE = 'It can click and type, and asks before it sends or deletes.';
 
 export const browserStartLabelOf = ({ site, hasTab, isRestarted }: LabelParams): string => {
   const host = hostOf({ url: site });

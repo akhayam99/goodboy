@@ -3,34 +3,25 @@ import { CONFIRM_REFUSED_REASON } from '../../../features/auto/CONFIRM_REFUSED_R
 import { currentDelegationDecisionPort } from '../../../features/auto/delegationDecisionPort';
 import { LEAD_NOT_READY } from '../../../features/auto/LEAD_NOT_READY';
 import type { SliceDeps } from '../../slice-types';
+import { startWrites } from './startWrites';
 import type { BrowserStart, BrowserWorkParams } from './types';
-import { withoutStart, withStart } from './withStart';
 
 export const settleStart = ({ set, get }: SliceDeps) => {
+  const writes = startWrites({ set });
   return async ({ sessionId }: BrowserWorkParams): Promise<void> => {
     const start = get().browserStarts[sessionId];
     if (start?.step !== 'waiting' || start.tabId === null) {
       return;
     }
     const { delegationId, tabId } = start;
-    const drop = (): void =>
-      set((state) => ({
-        browserStarts: withoutStart({ starts: state.browserStarts, sessionId, delegationId }),
-      }));
-    const put = ({ step, error }: Pick<BrowserStart, 'step' | 'error'>): void =>
-      set((state) =>
-        state.browserStarts[sessionId]?.delegationId === delegationId
-          ? {
-              browserStarts: withStart({
-                starts: state.browserStarts,
-                sessionId,
-                start: { ...start, step, error },
-              }),
-            }
-          : state,
-      );
+    const drop = (): void => writes.drop({ sessionId, delegationId });
+    const put = ({ step, error }: Pick<BrowserStart, 'step' | 'error'>): void => {
+      if (get().browserStarts[sessionId]?.delegationId === delegationId) {
+        writes.put({ sessionId, start: { ...start, step, error } });
+      }
+    };
     const lend = get().browserLends[sessionId]?.[tabId];
-    if (lend?.state !== 'lent' || lend.generation !== start.generation) {
+    if (lend === undefined || lend.generation !== start.generation) {
       drop();
       return;
     }

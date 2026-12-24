@@ -37,7 +37,7 @@ export const BROWSER_TAKE_BACK: AnyVoiceCommand = commandFromStoreWrite<BrowserA
         ownerSessionId: found.ownerSessionId,
         tab: found.shown.tab,
       });
-      return target.lend?.state === 'lent' ? null : { reason: NOT_LENT };
+      return target.lend === null ? { reason: NOT_LENT } : null;
     },
     seen: ({ args, state }) => browserSeenOf({ state, sessionId: args.session }),
     describe: ({ args, state }) => {

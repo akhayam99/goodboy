@@ -1,12 +1,11 @@
 import { browserActFailureText } from '../../../features/browser/browserActFailureText';
 import { browserFailureText } from '../../../features/browser/browserFailureText';
 import { browserLendFailureText } from '../../../features/browser/browserLendFailureText';
-import { openSiteTab } from '../../../features/browser/openSiteTab';
 import type { SliceDeps } from '../../slice-types';
 import { browserLendWrites } from './browserLendWrites';
 import { settleStart } from './settleStart';
+import { startWrites } from './startWrites';
 import type { BrowserStart, StartWorkParams } from './types';
-import { withoutStart, withStart } from './withStart';
 
 type PutParams = Pick<BrowserStart, 'step'> &
   Partial<Pick<BrowserStart, 'tabId' | 'generation' | 'error'>>;
@@ -14,7 +13,9 @@ type PutParams = Pick<BrowserStart, 'step'> &
 const UNSUPPORTED = { kind: 'refused', message: 'act-unsupported' };
 
 export const startWork = ({ set, get }: SliceDeps) => {
-  return async ({ sessionId, delegationId, url, site }: StartWorkParams): Promise<void> => {
+  const writes = startWrites({ set });
+  return async (params: StartWorkParams): Promise<void> => {
+    const { sessionId, delegationId, url, site, openTab } = params;
     const before = get().browserStarts[sessionId];
     const isSame = before?.delegationId === delegationId;
     if (isSame && before.step !== 'failed') {
@@ -27,13 +28,10 @@ export const startWork = ({ set, get }: SliceDeps) => {
       key: browserLendWrites.startKey({ sessionId }),
     });
     const put = ({ step, tabId = null, generation = null, error = null }: PutParams): void =>
-      set((state) => ({
-        browserStarts: withStart({
-          starts: state.browserStarts,
-          sessionId,
-          start: { delegationId, url, site, step, tabId, generation, error },
-        }),
-      }));
+      writes.put({
+        sessionId,
+        start: { delegationId, url, site, step, tabId, generation, error },
+      });
     const keptTabId = isSame ? before.tabId : null;
     const isKept =
       keptTabId !== null &&
@@ -41,7 +39,7 @@ export const startWork = ({ set, get }: SliceDeps) => {
     put({ step: 'opening' });
     let tabId: string;
     try {
-      tabId = isKept ? keptTabId : await openSiteTab({ sessionId, url, site });
+      tabId = isKept ? keptTabId : await openTab({ sessionId, url, site });
     } catch (error) {
       if (claimed.isCurrent()) {
         put({ step: 'failed', error: browserFailureText({ error }) });
@@ -53,7 +51,7 @@ export const startWork = ({ set, get }: SliceDeps) => {
     }
     const outcome = await get().lendBrowserTab({ tabId, sessionId, site });
     const lend = get().browserLends[sessionId]?.[tabId];
-    const isLent = lend?.state === 'lent' && lend.origin === site;
+    const isLent = lend?.origin === site;
     if (!claimed.isCurrent()) {
       if (isLent && get().browserStarts[sessionId] === undefined) {
         await get().takeBackBrowserTab({ tabId, sessionId });
@@ -65,9 +63,7 @@ export const startWork = ({ set, get }: SliceDeps) => {
       return;
     }
     if (!isLent) {
-      set((state) => ({
-        browserStarts: withoutStart({ starts: state.browserStarts, sessionId, delegationId }),
-      }));
+      writes.drop({ sessionId, delegationId });
       return;
     }
     if (!lend.canAct) {

@@ -10,7 +10,7 @@ import { TailLine } from '../../../live-state/TailLine';
 import { autoChildLive } from '../../../live-state/adapters/autoChildLive';
 import type { TailActionId, TailFacts } from '../../../live-state/tailFacts';
 import { DelegationResult } from '../../chat/DelegationResult';
-import { useBrowserStart } from '../../chat/useBrowserStart';
+import { useBrowserStart } from '../../chat/hooks/useBrowserStart';
 import { useChecksRerun } from '../../chat/useChecksRerun';
 import { useDelegationDecision } from '../../chat/useDelegationDecision';
 import type { DelegationDecision } from '../../delegationDecisionPort';

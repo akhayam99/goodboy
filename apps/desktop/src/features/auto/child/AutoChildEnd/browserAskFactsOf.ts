@@ -3,7 +3,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { TAIL_ACTION } from '../../../live-state/tailAction';
 import type { TailAction, TailFacts } from '../../../live-state/tailFacts';
 import { RESTARTED, WAITING_SIGN_IN } from '../../chat/browserStartWords';
-import type { BrowserStartModel } from '../../chat/useBrowserStart';
+import type { BrowserStartModel } from '../../chat/hooks/useBrowserStart';
 
 type Params = {
   readonly ask: BrowserAsk;

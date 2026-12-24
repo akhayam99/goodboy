@@ -206,7 +206,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     canWorkInBrowser: () => currentPlatform() === 'darwin',
     readLentTab: ({ sessionId, site }) =>
       Object.values(deps.getState().browserLends[sessionId] ?? {}).find(
-        (lend) => lend.state === 'lent' && lend.canAct && lend.origin === site,
+        (lend) => lend.canAct && lend.origin === site,
       )?.tabId ?? null,
     reportProviderFailure: ({ provider, failure }) => {
       deps.getState().markProviderFailure({ providerId: provider, failure });

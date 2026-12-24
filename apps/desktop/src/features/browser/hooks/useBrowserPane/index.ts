@@ -257,11 +257,8 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     liveSessionId,
     hostSessionId: sessionId,
     visitedTabId: visitedTab?.id ?? null,
-    isVisiting: visitedTab !== null,
     shown: shown?.tab ?? null,
     liveIdOf: liveOf,
-    urlOf: ({ tab }) => factOf({ liveId: liveOf({ tab }) })?.url ?? tab.url,
-    isAsleep: ({ tab }) => isLiveAsleep({ liveId: liveOf({ tab }) }),
     setError: ({ text }) => setError(text),
   });
 

@@ -2,12 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import type { BrowserAsk } from '@goodboy/core/auto';
 import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import { NAMES } from '../../../../shared/utils/names';
-import { useAppStore } from '../../../../store';
-import { siteTabOf } from '../../../browser/siteTabOf';
-import { currentDelegationDecisionPort } from '../../delegationDecisionPort';
-import { LEAD_NOT_READY } from '../../LEAD_NOT_READY';
-import { browserStartLabelOf } from '../browserStartWords';
+import { NAMES } from '../../../../../shared/utils/names';
+import { useAppStore } from '../../../../../store';
+import { openSiteTab } from '../../../../browser/openSiteTab';
+import { siteTabOf } from '../../../../browser/siteTabOf';
+import { currentDelegationDecisionPort } from '../../../delegationDecisionPort';
+import { LEAD_NOT_READY } from '../../../LEAD_NOT_READY';
+import { browserStartLabelOf } from '../../browserStartWords';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -95,7 +96,13 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
     error: declineError ?? start?.error ?? null,
     start: () => {
       if (ask !== null) {
-        void startWork({ sessionId, delegationId, url: ask.url, site: ask.site });
+        void startWork({
+          sessionId,
+          delegationId,
+          url: ask.url,
+          site: ask.site,
+          openTab: openSiteTab,
+        });
       }
     },
     decline,

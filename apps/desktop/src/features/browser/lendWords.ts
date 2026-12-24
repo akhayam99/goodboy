@@ -1,20 +1,24 @@
-import { formatClock } from '../../shared/utils/time/formatClock';
+import { joinFacts } from '../../shared/utils/joinFacts';
 import { hostOf } from './hostOf';
+import type { BrowserWorker } from './types';
 import type {
   BrowserAskEnd,
   BrowserAskKind,
   BrowserLend,
   BrowserLendAsk,
   BrowserLendLastAct,
-  BrowserLendReadKind,
 } from '../../store/slices/browser-lend/types';
 
 type OriginParams = {
   readonly origin: string;
 };
 
-type LineParams = {
+type LendParams = {
   readonly lend: BrowserLend;
+};
+
+type LineParams = LendParams & {
+  readonly worker: BrowserWorker | null;
 };
 
 type AskParams = {
@@ -37,47 +41,23 @@ type ActParams = {
   readonly act: BrowserLendLastAct;
 };
 
-type KindsParams = {
-  readonly kinds: ReadonlyArray<BrowserLendReadKind>;
-};
-
-type RoleParams = {
-  readonly role: string;
-};
-
 type AskVerbs = {
   readonly allow: string;
   readonly deny: string;
 };
 
-export const LEND_ROW = 'Lend this tab to the Lead';
-export const TAKE_BACK_ROW = 'Take back from the Lead';
 export const TAKE_BACK = 'Take back';
-export const LEND_AGAIN = 'Lend again';
-export const DISMISS = 'Dismiss';
-export const OPEN_LEAD = 'Open the Lead';
-export const TAKEN_TOAST = 'You have this tab again.';
 export const LENT_MARK = 'lent to the Lead';
-export const LENT_MARK_TITLE = 'Lent to the Lead';
-export const LET_ACT = 'Let it click and type';
 export const OPEN_TAB = 'Open the tab';
-export const SIGN_IN_LINE = 'This page wants a sign in. Do it yourself, then ask again.';
-export const STOPPED_WAITING_LINE = 'The Lead stopped waiting. Nothing was pressed.';
+export const SHOW_TAB = 'Show the tab';
+export const PAUSED_LINE = "Paused: the tab isn't on screen";
+export const MAX_ASK_FIELDS = 8;
+const UNNAMED_WORKER = 'The Scout';
+const YOUR_SIGN_IN = 'Your turn: sign in';
 const NO_BUTTON_NAME = 'a button with no name';
 const NO_FIELD_NAME = 'a field with no name';
-export const MAX_ASK_FIELDS = 8;
 
 export const originTextOf = ({ origin }: OriginParams): string => hostOf({ url: origin });
-
-const roleTextOf = ({ role }: RoleParams): string =>
-  role === '' ? 'Reader' : `${role.charAt(0).toUpperCase()}${role.slice(1)}`;
-
-const whatTextOf = ({ kinds }: KindsParams): string => {
-  if (kinds.includes('page') && kinds.includes('console')) {
-    return 'the page and its console';
-  }
-  return kinds.includes('console') ? 'the console' : 'the page';
-};
 
 const ASK_VERBS: Readonly<Record<BrowserAskKind, AskVerbs>> = {
   click: { allow: 'Let it press', deny: "Don't press" },
@@ -89,101 +69,113 @@ const ASK_VERBS: Readonly<Record<BrowserAskKind, AskVerbs>> = {
 export const askVerbsOf = ({ kind }: AskKindParams): AskVerbs => ASK_VERBS[kind];
 
 const ASK_END_LINES: Readonly<Record<BrowserAskEnd, string>> = {
-  turnEnded: STOPPED_WAITING_LINE,
+  turnEnded: 'The Scout stopped waiting. Nothing was pressed.',
   pageMoved: 'The page moved on. Nothing was pressed.',
-  pageChanged: 'The page changed, so the Lead stopped. Look at it before you ask again.',
+  pageChanged: 'The page changed, so the Scout stopped. Look at it before you ask again.',
   controlGone: 'The control is gone. Nothing was pressed.',
   covered: 'Something covers the control. Nothing was pressed.',
   pageSlow: 'The page was slow. Look at it before you ask again.',
-  failed: 'It did not go through. Nothing was pressed.',
+  failed: "It didn't go through. Nothing was pressed.",
 };
-
-const isButtonAsk = ({ ask }: AskParams): boolean => ask.kind === 'click';
 
 const nameTextOf = ({ ask }: AskParams): string => {
   if (ask.label === '') {
-    return isButtonAsk({ ask }) ? NO_BUTTON_NAME : NO_FIELD_NAME;
+    return ask.kind === 'click' ? NO_BUTTON_NAME : NO_FIELD_NAME;
   }
   const named = `"${ask.label}"`;
   return ask.also === null ? named : `${named} (named "${ask.also}")`;
 };
 
-const sendsToOf = ({ ask }: AskParams): string => (ask.to === null ? '' : ` to "${ask.to}"`);
+const leadsToOf = ({ ask }: AskParams): string => {
+  if (ask.to === null) {
+    return '';
+  }
+  const isLink = ask.kind === 'click' && ask.fields.length === 0 && ask.moreFields === 0;
+  return isLink ? ` and open "${ask.to}"` : ` and send to "${ask.to}"`;
+};
 
-export const askQuestionOf = ({ ask }: AskParams): string => {
+const askQuestionOf = ({ ask }: AskParams): string => {
   const target = nameTextOf({ ask });
-  const sends = sendsToOf({ ask });
   if (ask.kind === 'click') {
-    return `Let the Lead press ${target}${sends === '' ? '' : ` and send${sends}`}?`;
+    return `let the Scout press ${target}${leadsToOf({ ask })}?`;
   }
   if (ask.kind === 'enter') {
-    return `Let the Lead press Enter in ${target}${sends === '' ? '' : ` and send${sends}`}?`;
+    return `let the Scout press Enter in ${target}${leadsToOf({ ask })}?`;
   }
   if (ask.kind === 'choose') {
-    return `Let the Lead pick "${ask.text ?? ''}" in ${target}?`;
+    return `let the Scout pick "${ask.text ?? ''}" in ${target}?`;
   }
-  return `Let the Lead write this in ${target}?`;
+  return `let the Scout write this in ${target}?`;
 };
 
 export const askWaitingTextOf = ({ ask, origin }: AskWaitingParams): string => {
   const host = originTextOf({ origin });
   const target = nameTextOf({ ask });
   if (ask.kind === 'click') {
-    return `The Lead asks to press ${target} on ${host}`;
+    return `The Scout asks to press ${target} on ${host}`;
   }
   if (ask.kind === 'enter') {
-    return `The Lead asks to press Enter in ${target} on ${host}`;
+    return `The Scout asks to press Enter in ${target} on ${host}`;
   }
   if (ask.kind === 'choose') {
-    return `The Lead asks to pick an option in ${target} on ${host}`;
+    return `The Scout asks to pick an option in ${target} on ${host}`;
   }
-  return `The Lead asks to write in ${target} on ${host}`;
+  return `The Scout asks to write in ${target} on ${host}`;
 };
 
 export const moreFieldsTextOf = ({ count }: CountParams): string =>
   `and ${count} more ${count === 1 ? 'field' : 'fields'}`;
 
-const actTextOf = ({ act }: ActParams): string => {
-  const at = formatClock({ at: act.at });
+export const actTextOf = ({ act }: ActParams): string => {
   const field = act.label === '' ? NO_FIELD_NAME : act.label;
   if (act.kind === 'type') {
-    return `Typed "${act.text ?? ''}" in ${field}, at ${at}.`;
+    return `Typed "${act.text ?? ''}" in ${field}`;
   }
   if (act.kind === 'choose') {
-    return `Picked ${act.text ?? ''} in ${field}, at ${at}.`;
+    return `Picked ${act.text ?? ''} in ${field}`;
   }
   if (act.kind === 'scroll') {
-    return `Scrolled ${act.label === '' ? 'the page' : act.label}, at ${at}.`;
+    return `Scrolled ${act.label === '' ? 'the page' : act.label}`;
   }
   if (act.kind === 'enter') {
-    return `Pressed Enter in ${field}, at ${at}.`;
+    return `Pressed Enter in ${field}`;
   }
-  return `Pressed ${act.label === '' ? NO_BUTTON_NAME : act.label}, at ${at}.`;
+  return `Pressed ${act.label === '' ? NO_BUTTON_NAME : act.label}`;
 };
 
-export const lendLineOf = ({ lend }: LineParams): string => {
-  const origin = originTextOf({ origin: lend.origin });
-  if (lend.state === 'ended') {
-    return `The Lead can no longer read this tab: it left ${origin}.`;
+const isOnItsSite = ({ lend }: LendParams): boolean =>
+  lend.ask === null && !lend.isAtSignIn && !lend.isAway;
+
+export const turnTextOf = ({ lend, worker }: LineParams): string => {
+  const who = worker?.label ?? UNNAMED_WORKER;
+  const isStarting = worker?.step === 'starting';
+  if (lend.ask !== null) {
+    return `Your turn: ${askQuestionOf({ ask: lend.ask })}`;
   }
-  if (lend.canAct) {
-    if (lend.ask !== null) {
-      return askQuestionOf({ ask: lend.ask });
-    }
-    if (lend.isAtSignIn) {
-      return SIGN_IN_LINE;
-    }
-    if (lend.askEnd !== null) {
-      return ASK_END_LINES[lend.askEnd];
-    }
-    if (lend.lastAct !== null) {
-      return actTextOf({ act: lend.lastAct });
-    }
-    return `The Lead can click and type here while the tab stays on ${origin}. It asks before it sends, buys or deletes.`;
+  if (isStarting && !isOnItsSite({ lend })) {
+    return `${YOUR_SIGN_IN}. ${who} starts by itself.`;
   }
-  if (lend.lastRead === null) {
-    return `The Lead can read this tab while it stays on ${origin}.`;
+  if (lend.isAtSignIn) {
+    return YOUR_SIGN_IN;
   }
-  const kinds = lend.readKinds.length === 0 ? [lend.lastRead.what] : lend.readKinds;
-  return `A ${roleTextOf({ role: lend.lastRead.role })} of the Lead read ${whatTextOf({ kinds })}, last at ${formatClock({ at: lend.lastRead.at })}.`;
+  if (lend.isAway) {
+    return `Waiting: this tab left ${originTextOf({ origin: lend.origin })}`;
+  }
+  if (isStarting) {
+    return `${who} starts when the page is ready`;
+  }
+  return worker?.step === 'working' ? `${who} is working` : `${who} has this tab`;
 };
+
+const noteTextOf = ({ lend }: LendParams): string | null => {
+  if (!isOnItsSite({ lend })) {
+    return null;
+  }
+  if (lend.askEnd !== null) {
+    return ASK_END_LINES[lend.askEnd];
+  }
+  return lend.lastAct === null ? null : actTextOf({ act: lend.lastAct });
+};
+
+export const lendLineOf = ({ lend, worker }: LineParams): string =>
+  joinFacts({ facts: [turnTextOf({ lend, worker }), noteTextOf({ lend })] });

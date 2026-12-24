@@ -53,7 +53,6 @@ export const browserLendWrites = {
     takingBack.delete(tabId);
   },
   isTakingBack: ({ tabId }: TabParams): boolean => takingBack.has(tabId),
-  actKey: ({ tabId }: TabParams) => `act:${tabId}`,
   askKey: ({ askId }: AskParams) => `ask:${askId}`,
   beginPress: ({ key }: PressParams): boolean => {
     if (pressing.has(key)) {

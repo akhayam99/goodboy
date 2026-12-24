@@ -112,6 +112,7 @@ describe('the end of an Auto child page', () => {
       delegationId: base.id,
       url: browser.url,
       site: browser.site,
+      openTab: expect.any(Function),
     });
   });
 

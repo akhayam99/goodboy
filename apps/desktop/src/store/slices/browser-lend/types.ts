@@ -1,14 +1,12 @@
 import type { SessionId } from '@goodboy/types';
 
-export type BrowserLendReadKind = 'page' | 'console';
-
 export type BrowserLendRead = {
   readonly at: number;
-  readonly what: BrowserLendReadKind;
+  readonly what: 'page' | 'console';
   readonly role: string;
 };
 
-export type BrowserLendEndReason = 'origin' | 'taken' | 'closed' | 'session' | 'window';
+export type BrowserLendEndReason = 'taken' | 'closed' | 'session' | 'window';
 
 export type BrowserActKind = 'click' | 'type' | 'choose' | 'enter' | 'scroll';
 
@@ -57,24 +55,14 @@ export type BrowserLend = BrowserLendActFacts & {
   readonly tabId: string;
   readonly sessionId: SessionId;
   readonly origin: string;
-  readonly state: 'lent' | 'ended';
-  readonly endReason: BrowserLendEndReason | null;
-  readonly lastRead: BrowserLendRead | null;
-  readonly readKinds: ReadonlyArray<BrowserLendReadKind>;
 };
 
-export type TabLend = BrowserLendActFacts & {
-  readonly tabId: string;
-  readonly sessionId: SessionId;
-  readonly origin: string;
+export type TabLend = BrowserLend & {
   readonly lentAt: number;
   readonly lastRead: BrowserLendRead | null;
 };
 
-export type BrowserLendEvent = BrowserLendActFacts & {
-  readonly tabId: string;
-  readonly sessionId: SessionId;
-  readonly origin: string;
+export type BrowserLendEvent = BrowserLend & {
   readonly state: 'lent' | 'ended';
   readonly endReason: BrowserLendEndReason | null;
   readonly lastRead: BrowserLendRead | null;
@@ -95,7 +83,7 @@ export type LendTabParams = {
 };
 
 export type LendSiteParams = LendTabParams & {
-  readonly site?: string;
+  readonly site: string;
 };
 
 export type BrowserStart = {
@@ -108,11 +96,15 @@ export type BrowserStart = {
   readonly error: string | null;
 };
 
-export type StartWorkParams = {
+export type OpenTabParams = {
   readonly sessionId: SessionId;
-  readonly delegationId: string;
   readonly url: string;
   readonly site: string;
+};
+
+export type StartWorkParams = OpenTabParams & {
+  readonly delegationId: string;
+  readonly openTab: (params: OpenTabParams) => Promise<string>;
 };
 
 export type CancelStartParams = {

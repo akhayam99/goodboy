@@ -6,8 +6,7 @@ import { importStore, STORE_IMPORT_TIMEOUT_MS } from '../../../../store/storyHar
 import { READ_ONLY_FACTS } from '../../../../__tests__/helpers/lendFixtures';
 import type { BrowserTab } from '../../../../store/slices/browser/types';
 import type { BrowserLend, BrowserLendAsk } from '../../../../store/slices/browser-lend/types';
-import { formatClock } from '../../../../shared/utils/time/formatClock';
-import type { BrowserLendFacts } from '../../types';
+import type { BrowserLendFacts, BrowserWorker } from '../../types';
 import { BrowserLendLine } from './BrowserLendLine';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -34,15 +33,16 @@ const TAB: BrowserTab = {
   updatedAt: 1,
 };
 
+const WORKING: BrowserWorker = { label: 'Scout 2', step: 'working' };
+const STARTING: BrowserWorker = { label: 'Scout 2', step: 'starting' };
+const RESTING: BrowserWorker = { label: 'Scout 2', step: 'resting' };
+
 const lendOf = (patch: Partial<BrowserLend>): BrowserLend => ({
   tabId: 'live-invoices',
   sessionId: SESSION,
   origin: 'https://acme.test',
-  state: 'lent',
-  endReason: null,
-  lastRead: null,
-  readKinds: [],
   ...READ_ONLY_FACTS,
+  canAct: true,
   ...patch,
 });
 
@@ -65,26 +65,21 @@ const FIELDS = [
   { label: 'Due', value: '2026-12-31' },
 ];
 
-const factsOf = (lend: BrowserLend) => {
+const show = (lend: BrowserLend, worker: BrowserWorker | null = WORKING): BrowserLendFacts => {
   const lends: BrowserLendFacts = {
     shown: lend,
-    canLendShown: false,
-    canLendTab: () => false,
-    isLentTab: () => true,
-    lend: vi.fn(),
+    shownWorker: worker,
+    turnTextOf: () => null,
     takeBack: vi.fn(),
-    letAct: vi.fn(),
     answer: vi.fn(),
-    dismiss: vi.fn(),
   };
-  return lends;
-};
-
-const show = (lend: BrowserLend) => {
-  const lends = factsOf(lend);
   render(<BrowserLendLine lends={lends} tab={TAB} />);
   return lends;
 };
+
+const lineText = () => screen.getByRole('status').textContent;
+
+const buttonNames = () => screen.getAllByRole('button').map((button) => button.textContent);
 
 beforeAll(async () => {
   await importStore();
@@ -92,99 +87,108 @@ beforeAll(async () => {
 
 afterEach(cleanup);
 
-describe('the lend line while read only', () => {
-  it('offers Let it click and type and sends the press to the tab', () => {
+describe('whose turn it is', () => {
+  it('says who works and offers only Take back', () => {
     const lends = show(lendOf({}));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Let it click and type' }));
-
-    expect(lends.letAct).toHaveBeenCalledExactlyOnceWith({ tab: TAB });
-    screen.getByRole('button', { name: 'Take back' });
+    expect(lineText()).toBe('Scout 2 is working');
+    expect(buttonNames()).toEqual(['Take back']);
+    fireEvent.click(screen.getByRole('button', { name: 'Take back' }));
+    expect(lends.takeBack).toHaveBeenCalledExactlyOnceWith({ tab: TAB });
   });
 
-  it('offers nothing to turn on when the tab cannot act', () => {
-    show(lendOf({ isActSupported: false }));
+  it('names the agent by its role while its number is not known', () => {
+    show(lendOf({}), null);
 
-    expect(screen.queryByRole('button', { name: 'Let it click and type' })).toBeNull();
+    expect(lineText()).toBe('The Scout has this tab');
+  });
+
+  it('does not say an agent works after its turn ended', () => {
+    show(
+      lendOf({ lastAct: { at: AT, kind: 'click', label: 'Open filters', text: null } }),
+      RESTING,
+    );
+
+    expect(lineText()).toBe('Scout 2 has this tab · Pressed Open filters');
+  });
+
+  it('says the agent starts by itself while the page is not ready', () => {
+    show(lendOf({ isReady: false }), STARTING);
+
+    expect(lineText()).toBe('Scout 2 starts when the page is ready');
+  });
+
+  it.each([
+    ['on the sign in page of the site', { isAtSignIn: true }],
+    ['on the sign in page of another site', { isAway: true, isAtSignIn: true }],
+    ['on another site', { isAway: true }],
+  ])('asks for the sign in before the start %s', (_place, facts) => {
+    show(lendOf({ isReady: false, ...facts }), STARTING);
+
+    expect(lineText()).toBe('Your turn: sign in. Scout 2 starts by itself.');
+  });
+
+  it('asks for the sign in during the work and promises no start', () => {
+    show(lendOf({ isReady: false, isAway: true, isAtSignIn: true }));
+
+    expect(lineText()).toBe('Your turn: sign in');
+  });
+
+  it('says the tab left its site and never the last act there', () => {
+    show(
+      lendOf({
+        isAway: true,
+        isReady: false,
+        lastAct: { at: AT, kind: 'click', label: 'Open filters', text: null },
+      }),
+    );
+
+    expect(lineText()).toBe('Waiting: this tab left acme.test');
   });
 });
 
-describe('the lend line with the right to act', () => {
-  it('says what the Lead can do and that it asks first', () => {
-    show(lendOf({ canAct: true }));
-
-    screen.getByText(
-      'The Lead can click and type here while the tab stays on acme.test. It asks before it sends, buys or deletes.',
-    );
-    expect(screen.queryByRole('button', { name: 'Let it click and type' })).toBeNull();
-    screen.getByRole('button', { name: 'Take back' });
-  });
-
+describe('the last act on the line', () => {
   it.each([
     [
       { at: AT, kind: 'type', label: 'Customer', text: 'Northwind 42' } as const,
-      'Typed "Northwind 42" in Customer, at',
+      'Typed "Northwind 42" in Customer',
     ],
+    [{ at: AT, kind: 'click', label: 'Open filters', text: null } as const, 'Pressed Open filters'],
     [
-      { at: AT, kind: 'click', label: 'Open filters', text: null } as const,
-      'Pressed Open filters, at',
+      { at: AT, kind: 'choose', label: 'Date range', text: 'Last 7 days' } as const,
+      'Picked Last 7 days in Date range',
     ],
-    [
-      { at: AT, kind: 'choose', label: 'Status', text: 'Paid' } as const,
-      'Picked Paid in Status, at',
-    ],
-    [{ at: AT, kind: 'scroll', label: '', text: null } as const, 'Scrolled the page, at'],
-    [
-      { at: AT, kind: 'click', label: '', text: null } as const,
-      'Pressed a button with no name, at',
-    ],
-  ])('says the last act: %#', (lastAct, start) => {
-    show(lendOf({ canAct: true, lastAct }));
+    [{ at: AT, kind: 'enter', label: 'Search', text: null } as const, 'Pressed Enter in Search'],
+    [{ at: AT, kind: 'scroll', label: '', text: null } as const, 'Scrolled the page'],
+    [{ at: AT, kind: 'click', label: '', text: null } as const, 'Pressed a button with no name'],
+  ])('says the last act: %#', (lastAct, words) => {
+    show(lendOf({ lastAct }));
 
-    expect(screen.getByRole('status').textContent).toBe(`${start} ${formatClock({ at: AT })}.`);
-  });
-
-  it('says the Lead stopped waiting after a turn that ended', () => {
-    show(lendOf({ canAct: true, askEnd: 'turnEnded' }));
-
-    expect(screen.getByRole('status').textContent).toBe(
-      'The Lead stopped waiting. Nothing was pressed.',
-    );
-  });
-
-  it('says the Lead does not act on a sign in page and who does the sign in', () => {
-    show(lendOf({ canAct: true, isAtSignIn: true }));
-
-    expect(screen.getByRole('status').textContent).toBe(
-      'This page wants a sign in. Do it yourself, then ask again.',
-    );
+    expect(lineText()).toBe(`Scout 2 is working · ${words}`);
   });
 
   it.each([
+    ['turnEnded', 'The Scout stopped waiting. Nothing was pressed.'],
     ['pageMoved', 'The page moved on. Nothing was pressed.'],
-    ['pageChanged', 'The page changed, so the Lead stopped. Look at it before you ask again.'],
+    ['pageChanged', 'The page changed, so the Scout stopped. Look at it before you ask again.'],
     ['controlGone', 'The control is gone. Nothing was pressed.'],
     ['covered', 'Something covers the control. Nothing was pressed.'],
     ['pageSlow', 'The page was slow. Look at it before you ask again.'],
-    ['failed', 'It did not go through. Nothing was pressed.'],
+    ['failed', "It didn't go through. Nothing was pressed."],
   ] as const)('says why a yes did not press: %s', (askEnd, line) => {
-    show(lendOf({ canAct: true, askEnd }));
+    show(lendOf({ askEnd }));
 
-    expect(screen.getByRole('status').textContent).toBe(line);
+    expect(lineText()).toBe(`Scout 2 is working · ${line}`);
   });
 });
 
 describe('an ask on the line', () => {
   it('asks to press, lists the fields and answers on the line only', () => {
-    const lends = show(lendOf({ canAct: true, ask: askOf({ fields: FIELDS }) }));
+    const lends = show(lendOf({ ask: askOf({ fields: FIELDS }) }));
 
-    expect(screen.getByRole('status').textContent).toBe('Let the Lead press "Send invoice"?');
+    expect(lineText()).toBe('Your turn: let the Scout press "Send invoice"?');
     screen.getByText('Northwind');
-    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'Let it press',
-      "Don't press",
-      'Take back',
-    ]);
+    expect(buttonNames()).toEqual(['Let it press', "Don't press", 'Take back']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Let it press' }));
     fireEvent.click(screen.getByRole('button', { name: "Don't press" }));
@@ -193,32 +197,32 @@ describe('an ask on the line', () => {
     expect(lends.answer).toHaveBeenNthCalledWith(2, { tab: TAB, askId: 'ask-1', isAllowed: false });
   });
 
-  it('quotes page text and says a control with no name in plain words', () => {
-    show(lendOf({ canAct: true, ask: askOf({ label: '' }) }));
-    expect(screen.getByRole('status').textContent).toBe(
-      'Let the Lead press a button with no name?',
-    );
+  it('says a control with no name in plain words', () => {
+    show(lendOf({ ask: askOf({ label: '' }) }));
+    expect(lineText()).toBe('Your turn: let the Scout press a button with no name?');
     cleanup();
 
-    show(lendOf({ canAct: true, ask: askOf({ kind: 'type', label: '', text: 'Hi' }) }));
-    expect(screen.getByRole('status').textContent).toBe(
-      'Let the Lead write this in a field with no name?',
-    );
+    show(lendOf({ ask: askOf({ kind: 'type', label: '', text: 'Hi' }) }));
+    expect(lineText()).toBe('Your turn: let the Scout write this in a field with no name?');
   });
 
   it('shows the visible text first and the other name after it', () => {
-    show(lendOf({ canAct: true, ask: askOf({ label: 'Pay now', also: 'Complete order' }) }));
+    show(lendOf({ ask: askOf({ label: 'Pay now', also: 'Complete order' }) }));
 
-    expect(screen.getByRole('status').textContent).toBe(
-      'Let the Lead press "Pay now" (named "Complete order")?',
-    );
+    expect(lineText()).toBe('Your turn: let the Scout press "Pay now" (named "Complete order")?');
   });
 
-  it('names the address a submit sends to', () => {
-    show(lendOf({ canAct: true, ask: askOf({ label: 'Save', to: '/billing/close' }) }));
+  it('names the address a form sends to', () => {
+    show(lendOf({ ask: askOf({ label: 'Save', to: '/billing/close', fields: FIELDS }) }));
 
-    expect(screen.getByRole('status').textContent).toBe(
-      'Let the Lead press "Save" and send to "/billing/close"?',
+    expect(lineText()).toBe('Your turn: let the Scout press "Save" and send to "/billing/close"?');
+  });
+
+  it('names the address a link opens and never says it sends', () => {
+    show(lendOf({ ask: askOf({ label: 'Delete report', to: '#/reports/12/delete' }) }));
+
+    expect(lineText()).toBe(
+      'Your turn: let the Scout press "Delete report" and open "#/reports/12/delete"?',
     );
   });
 
@@ -227,7 +231,7 @@ describe('an ask on the line', () => {
       label: `Field ${index + 1}`,
       value: `Value ${index + 1}`,
     }));
-    show(lendOf({ canAct: true, ask: askOf({ fields: many, moreFields: 11 }) }));
+    show(lendOf({ ask: askOf({ fields: many, moreFields: 11 }) }));
 
     screen.getByText('and 13 more fields');
   });
@@ -237,7 +241,7 @@ describe('an ask on the line', () => {
       label: `Field ${index + 1}`,
       value: `Value ${index + 1}`,
     }));
-    show(lendOf({ canAct: true, ask: askOf({ fields: many }) }));
+    show(lendOf({ ask: askOf({ fields: many }) }));
 
     screen.getByText('Field 8');
     expect(screen.queryByText('Field 9')).toBeNull();
@@ -248,21 +252,16 @@ describe('an ask on the line', () => {
     const text = Array.from({ length: 12 }, (_, index) => `Line ${index + 1} for Northwind`).join(
       '\n',
     );
-    show(lendOf({ canAct: true, ask: askOf({ kind: 'type', label: 'Comment', text }) }));
+    show(lendOf({ ask: askOf({ kind: 'type', label: 'Comment', text }) }));
 
-    expect(screen.getByRole('status').textContent).toBe('Let the Lead write this in "Comment"?');
+    expect(lineText()).toBe('Your turn: let the Scout write this in "Comment"?');
     expect(document.querySelector('[data-browser-ask-text]')?.textContent).toBe(text);
     screen.getByRole('button', { name: 'Let it write' });
     screen.getByRole('button', { name: "Don't write" });
   });
 
   it('shows what a page wrote as plain text', () => {
-    show(
-      lendOf({
-        canAct: true,
-        ask: askOf({ fields: [{ label: 'Note', value: '<b>Pay now</b>' }] }),
-      }),
-    );
+    show(lendOf({ ask: askOf({ fields: [{ label: 'Note', value: '<b>Pay now</b>' }] }) }));
 
     screen.getByText('<b>Pay now</b>');
     expect(document.querySelector('[data-browser-ask-details] b')).toBeNull();

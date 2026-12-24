@@ -197,16 +197,17 @@ type AnswerParams = {
   readonly isAllowed: boolean;
 };
 
+export type BrowserWorker = {
+  readonly label: string | null;
+  readonly step: 'starting' | 'working' | 'resting';
+};
+
 export type BrowserLendFacts = {
   readonly shown: BrowserLend | null;
-  readonly canLendShown: boolean;
-  readonly canLendTab: (params: TabParams) => boolean;
-  readonly isLentTab: (params: TabParams) => boolean;
-  readonly lend: (params: TabParams) => void;
+  readonly shownWorker: BrowserWorker | null;
+  readonly turnTextOf: (params: TabParams) => string | null;
   readonly takeBack: (params: TabParams) => void;
-  readonly letAct: (params: TabParams) => void;
   readonly answer: (params: AnswerParams) => void;
-  readonly dismiss: () => void;
 };
 
 export type BrowserTabFavicon = {

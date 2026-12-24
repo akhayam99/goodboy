@@ -11,9 +11,10 @@ type Params = {
 };
 
 const knownLendsOf = ({ get, sessionId }: Params): ReadonlyArray<LentTabLine> =>
-  Object.values(get().browserLends[sessionId] ?? {})
-    .filter((lend) => lend.state === 'lent')
-    .map((lend) => ({ tabId: lend.tabId, origin: lend.origin }));
+  Object.values(get().browserLends[sessionId] ?? {}).map((lend) => ({
+    tabId: lend.tabId,
+    origin: lend.origin,
+  }));
 
 export const readLentTabs = async ({
   get,

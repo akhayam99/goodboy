@@ -10,7 +10,7 @@ export const lendTab = ({ set }: SliceDeps) => {
     const claimed = browserLendWrites.tabs.claim({ key: browserLendWrites.tabKey({ tabId }) });
     try {
       const lend = await invokeCommand<TabLend>('browser_tab_lend', {
-        args: { tabId, sessionId, ...(site === undefined ? {} : { site }) },
+        args: { tabId, sessionId, site },
       });
       if (!claimed.isCurrent()) {
         return { kind: 'stale' };

@@ -3,8 +3,6 @@ import { BROWSER_BACK } from './browserBack';
 import { BROWSER_ALL_TABS } from './browserAllTabs';
 import { BROWSER_CLOSE_TAB } from './browserCloseTab';
 import { BROWSER_FORWARD } from './browserForward';
-import { BROWSER_LEND } from './browserLend';
-import { BROWSER_LET_ACT } from './browserLetAct';
 import { BROWSER_NEXT_TAB } from './browserNextTab';
 import { BROWSER_OPEN } from './browserOpen';
 import { BROWSER_PIN } from './browserPin';
@@ -28,7 +26,5 @@ export const BROWSER_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   BROWSER_FORWARD,
   BROWSER_ALL_TABS,
   BROWSER_SHOW_TAB,
-  BROWSER_LEND,
-  BROWSER_LET_ACT,
   BROWSER_TAKE_BACK,
 ];

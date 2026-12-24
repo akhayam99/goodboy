@@ -18,8 +18,10 @@ import type { BrowserVisit } from '../../../../../../store/slices/browser-visits
 import { SESSION, SESSION_ID, seedActivityRunScene } from '../../activityRunSeed';
 import { mockSceneIpc } from '../../mockSceneIpc';
 import { sceneClock } from '../../../sceneClock';
+import { browserLendsOf, type BrowserLendSceneState } from './browserLendsOf';
 import { NETWORK_READ } from './browserNetworkRead';
 import { BROWSER_SITE_RECORDS } from './browserSiteRecords';
+import { seedBrowserScout } from './seedBrowserScout';
 
 export type BrowserPaneSceneState =
   | 'pane'
@@ -47,13 +49,7 @@ export type BrowserPaneSceneState =
   | 'errors'
   | 'site-data'
   | 'workspace'
-  | 'lend'
-  | 'lend-read'
-  | 'lend-ended'
-  | 'act'
-  | 'act-ask'
-  | 'act-write'
-  | 'act-signin';
+  | BrowserLendSceneState;
 
 const PICK_READ: BrowserPickRead = {
   doc: 'mockload',
@@ -95,105 +91,6 @@ const CONSOLE_STATES: ReadonlyArray<BrowserPaneSceneState> = [
   'network-detail',
   'errors',
 ];
-
-const LEND_ORIGIN = 'http://localhost:5173';
-const LEND_LIVE_ID = 'mock-live-mock-browser-checkout';
-const LEND_READ_AT = new Date(2026, 11, 19, 14, 32).getTime();
-
-type LendsParams = {
-  readonly state: BrowserPaneSceneState;
-};
-
-const ACT_AT = new Date(2026, 12 - 1, 24, 14, 2).getTime();
-
-const ACT_STATES: ReadonlyArray<BrowserPaneSceneState> = [
-  'act',
-  'act-ask',
-  'act-write',
-  'act-signin',
-];
-
-const LONG_COMMENT = [
-  'Northwind asked for the ledger-core export before the 31st.',
-  'The payments-api retry is fixed in staging and the webhook',
-  'from notify-relay now lands once per delivery.',
-  '',
-  'Cascadia confirmed the totals match their own report.',
-  'Harborline can close the month as soon as Acme signs off.',
-  'Please keep the receipt attached to the invoice.',
-  'Next steps:',
-  '1. Send the corrected invoice to Northwind.',
-  '2. Ask Acme to approve the adjustment.',
-  '3. Archive the old draft once both are done.',
-  'Thank you for the quick turnaround.',
-].join('\n');
-
-const ASK_OF: Readonly<Partial<Record<BrowserPaneSceneState, object>>> = {
-  'act-ask': {
-    id: 'mock-ask-1',
-    kind: 'click',
-    label: 'Pay $85.00',
-    text: null,
-    askedAt: ACT_AT,
-    also: null,
-    to: null,
-    moreFields: 0,
-    fields: [
-      { label: 'Customer', value: 'Northwind' },
-      { label: 'Amount', value: '$85.00' },
-      { label: 'Reference', value: 'INV-2041' },
-    ],
-  },
-  'act-write': {
-    id: 'mock-ask-2',
-    kind: 'type',
-    label: 'Comment',
-    text: LONG_COMMENT,
-    askedAt: ACT_AT,
-    also: null,
-    to: null,
-    moreFields: 0,
-    fields: [],
-  },
-};
-
-type ActFactsParams = {
-  readonly state: BrowserPaneSceneState;
-};
-
-const actFactsOf = ({ state }: ActFactsParams) => {
-  const canAct = ACT_STATES.includes(state);
-  return {
-    canAct,
-    isActSupported: true,
-    lastAct:
-      state === 'act'
-        ? { at: ACT_AT, kind: 'type', label: 'Customer', text: 'Northwind 42' }
-        : null,
-    ask: ASK_OF[state] ?? null,
-    isAtSignIn: state === 'act-signin',
-    isAway: false,
-    isReady: state !== 'act-signin',
-    generation: 1,
-    askEnd: null,
-  };
-};
-
-const lendsOf = ({ state }: LendsParams) => {
-  if (state !== 'lend' && state !== 'lend-read' && !ACT_STATES.includes(state)) {
-    return [];
-  }
-  return [
-    {
-      tabId: LEND_LIVE_ID,
-      sessionId: SESSION_ID,
-      origin: LEND_ORIGIN,
-      lentAt: 1,
-      lastRead: state === 'lend-read' ? { at: LEND_READ_AT, what: 'page', role: 'scout' } : null,
-      ...actFactsOf({ state }),
-    },
-  ];
-};
 
 const NETWORK_STATES: ReadonlyArray<BrowserPaneSceneState> = ['network', 'network-detail'];
 
@@ -505,6 +402,8 @@ const firstTabTitle = ({ isPasskey, isSavedCopy }: FirstTabParams): string => {
   return isPasskey ? 'Sign in to Cascadia' : 'Checkout';
 };
 
+const LEAD_ID = brandId<AgentId>({ value: 'mock-browser-lead' });
+
 const ROUNDING_ID = brandId<SessionId>({ value: 'mock-browser-rounding' });
 
 const rowOf = ({ id, url, title, sessionId, projectId, position }: RowParams): BrowserTab => ({
@@ -568,7 +467,7 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
   const projectId = pinProjectOf({ state: useAppStore.getState(), sessionId: SESSION_ID });
   const isPasskey = state === 'passkey';
   const isSavedCopy = state === 'saved-copy';
-  const isSignInPage = isPasskey || state === 'lend-ended' || state === 'act-signin';
+  const isSignInPage = isPasskey || state === 'act-signin';
   const workspaceId = useAppStore.getState().currentWorkspaceId;
   const owner =
     state === 'workspace' && workspaceId !== null
@@ -668,7 +567,7 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
       case 'query_bridge_serving':
         return true;
       case 'browser_tab_lends':
-        return lendsOf({ state });
+        return browserLendsOf({ state });
       case 'browser_profile_isolation':
         return 'perWorkspace';
       case 'browser_site_data_list':
@@ -718,7 +617,7 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
     }
     const lead = {
       ...first,
-      id: brandId<AgentId>({ value: 'mock-browser-lead' }),
+      id: LEAD_ID,
       kind: 'auto',
       name: 'Lead',
       parentAgentId: undefined,
@@ -728,31 +627,8 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
       loadPhaseRunsForSession: async () => undefined,
     };
   });
-  if (state === 'lend-ended') {
-    useAppStore.setState({
-      browserLends: {
-        [SESSION_ID]: {
-          [LEND_LIVE_ID]: {
-            tabId: LEND_LIVE_ID,
-            sessionId: SESSION_ID,
-            origin: LEND_ORIGIN,
-            state: 'ended',
-            endReason: 'origin',
-            lastRead: null,
-            readKinds: [],
-            canAct: false,
-            isActSupported: true,
-            lastAct: null,
-            ask: null,
-            isAtSignIn: false,
-            isAway: false,
-            isReady: false,
-            generation: 1,
-            askEnd: null,
-          },
-        },
-      },
-    });
+  for (const lend of browserLendsOf({ state })) {
+    seedBrowserScout({ leadId: LEAD_ID, lend });
   }
   if (state === 'page' || state === 'keys') {
     useAppStore.setState((current) => ({

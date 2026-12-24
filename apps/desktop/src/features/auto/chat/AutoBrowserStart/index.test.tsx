@@ -162,7 +162,7 @@ afterEach(() => {
 describe('the card of a scout that works in the browser', () => {
   it('opens the page, lends it and starts the scout once the page is ready', async () => {
     renderDock();
-    screen.getByText('It can click and type on this site. It asks before it sends or deletes.');
+    screen.getByText('It can click and type, and asks before it sends or deletes.');
     expect(screen.queryByRole('option')).toBeNull();
 
     await pressOpen();

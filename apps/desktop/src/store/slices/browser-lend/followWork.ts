@@ -27,7 +27,7 @@ export const followWork = ({ get }: SliceDeps) => {
       return;
     }
     for (const lend of Object.values(get().browserLends[sessionId] ?? {})) {
-      if (lend.state === 'lent' && !browserLendWrites.isTakingBack({ tabId: lend.tabId })) {
+      if (!browserLendWrites.isTakingBack({ tabId: lend.tabId })) {
         void get().takeBackBrowserTab({ tabId: lend.tabId, sessionId });
       }
     }

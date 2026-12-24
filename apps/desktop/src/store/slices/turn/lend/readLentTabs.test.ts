@@ -42,10 +42,6 @@ const known: BrowserLend = {
   tabId: 'live-2',
   sessionId: SESSION,
   origin: 'http://localhost:6006',
-  state: 'lent',
-  endReason: null,
-  lastRead: null,
-  readKinds: [],
   ...READ_ONLY_FACTS,
 };
 
@@ -109,18 +105,5 @@ describe('the lent tabs a Lead prompt names', () => {
     expect(reportError).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Couldn't read the lent tabs", sessionId: SESSION }),
     );
-  });
-
-  it('leaves out an ended lend when it falls back', async () => {
-    store.setState({
-      browserLends: { [SESSION]: { 'live-2': { ...known, state: 'ended', endReason: 'origin' } } },
-    });
-    stubStoryInvoke({
-      browser_tab_lends: () => {
-        throw new Error('host unavailable');
-      },
-    });
-
-    expect(await readLentTabs({ get: store.getState, sessionId: SESSION })).toEqual([]);
   });
 });
