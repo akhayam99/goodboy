@@ -169,8 +169,10 @@ language.
   libelous, abusive, harassing, discriminatory, hateful or privacy-invasive
   content. Goodboy does no voice cloning: it speaks with the five voices as
   given.
-- The model page names the voices but does not state the licence of each
-  recording they were made from. Goodboy relies on the licence tag of the
+- Alba is the voice of Alba MacKenna, released under CC BY 4.0
+  (https://huggingface.co/kyutai/tts-voices). The model page names Giovanni,
+  Lola, Estelle and Juergen but does not state the licence of each recording
+  they were made from. For those Goodboy relies on the licence tag of the
   repository that holds the files.
 - A licence text with the same facts, `LICENSE-pocket-tts.txt`, sits next to
   the files on the download release.
