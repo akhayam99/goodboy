@@ -13,6 +13,7 @@ import { refreshWorkspaceTerminals } from './refreshWorkspaceTerminals';
 import { seenTextOf } from './seenTextOf';
 import { terminalInputTargetOf } from './terminalInputTargetOf';
 import { TERMINAL_MOVED } from './terminalMoved';
+import { terminalUnreadOf } from './terminalUnreadOf';
 
 type Args = {
   readonly tab: TerminalTabId;
@@ -45,6 +46,9 @@ export const TERMINAL_PRESS: AnyVoiceCommand = commandFromStoreWrite<Args>({
       const target = terminalInputTargetOf({ state, tabId: args.tab });
       if (!target.isReady) {
         return { reason: target.reason };
+      }
+      if (target.wait.state === 'unknown' && !keys.isInterruptOnly) {
+        return { reason: terminalUnreadOf({ label: target.label }) };
       }
       return target.wait.state === 'atPrompt'
         ? {
@@ -109,6 +113,9 @@ export const TERMINAL_PRESS: AnyVoiceCommand = commandFromStoreWrite<Args>({
       const target = terminalInputTargetOf({ state: env.getState(), tabId: args.tab, fact });
       if (!target.isReady) {
         return { isOk: false, reason: target.reason };
+      }
+      if (target.wait.state === 'unknown' && !keys.isInterruptOnly) {
+        return { isOk: false, reason: terminalUnreadOf({ label: target.label }) };
       }
       if (
         seenTextOf({ seen, name: 'tab' }) !== target.tab.id ||

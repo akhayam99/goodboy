@@ -268,13 +268,46 @@ describe('terminal.press', () => {
     expect(written).toEqual([`${SHELL.id}:y`]);
   });
 
-  it('asks before a key in a tab whose state could not be read', async () => {
+  it('presses no key in a tab whose state could not be read, and says so', async () => {
     world[FIRST.id] = { ...UNREAD, text: 'Still installing' };
 
     const step = await press('enter');
 
-    expect(step?.pending?.kind).toBe('confirm');
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe("What the terminal tab tab-first is doing can't be read right now.");
     expect(written).toEqual([]);
+  });
+
+  it('presses no key after the yes when the state can no longer be read', async () => {
+    world[FIRST.id] = { isBusy: true, text: 'Still installing' };
+    await press('y');
+    expect(stepNow()?.pending?.kind).toBe('confirm');
+
+    world[FIRST.id] = { ...UNREAD, text: 'Still installing' };
+    await sayYes();
+
+    expect(stepNow()?.status).toBe('failed');
+    expect(stepNow()?.reason).toBe(
+      "What the terminal tab tab-first is doing can't be read right now.",
+    );
+    expect(written).toEqual([]);
+  });
+
+  it('still stops what runs with Ctrl C alone in a tab whose state could not be read', async () => {
+    world[FIRST.id] = { ...UNREAD, text: 'Still installing' };
+
+    const mixed = await press('ctrl c, y');
+    expect(mixed?.reason).toBe("What the terminal tab tab-first is doing can't be read right now.");
+
+    const step = await press('ctrl c');
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Press Ctrl C in the terminal tab tab-first and stop what runs there',
+    );
+    expect(written).toEqual([]);
+
+    await sayYes();
+
+    expect(written).toEqual([`${FIRST.id}:\u0003`]);
   });
 
   it('gives the model the question a program printed as outside text and marks the turn', async () => {

@@ -11,8 +11,10 @@ export type TerminalKeys =
   | {
       readonly isOk: true;
       readonly label: string;
+      readonly names: ReadonlyArray<string>;
       readonly bytes: string;
       readonly hasInterrupt: boolean;
+      readonly isInterruptOnly: boolean;
     }
   | { readonly isOk: false; readonly reason: string };
 
@@ -79,7 +81,9 @@ export const terminalKeysOf = ({ text }: Params): TerminalKeys => {
   return {
     isOk: true,
     label: keys.map((key) => key.label).join(', '),
+    names: keys.map((key) => key.label),
     bytes: keys.map((key) => key.bytes).join(''),
     hasInterrupt: keys.includes(INTERRUPT),
+    isInterruptOnly: keys.every((key) => key === INTERRUPT),
   };
 };

@@ -204,7 +204,9 @@ or a passphrase. That line is read before every other answer, the idle shell
 included, where it must end with a colon or a question mark so a prompt like
 `secrets >` stays `atPrompt`. No command types into a `secret` tab. A fact whose foreground
 or echo flag came back null is `unknown`, never `atPrompt`: a command opens
-another tab, a key asks first and an answer refuses. A shell can ask by itself
+another tab, and a key or an answer refuses with the words of
+`terminalUnreadOf`, at the plan and again at the yes. Ctrl C alone types
+nothing, so it stays possible there behind its card. A shell can ask by itself
 at start (an update, `[Y/n]`): no program runs in front, yet the tab is
 `waiting`, so a key answers it and a command opens another tab.
 
@@ -214,8 +216,9 @@ at start (an update, `[Y/n]`): no program runs in front, yet the tab is
   that read text from outside ask first. The card of a tab that is not on
   screen names the tab and its question. A key the person said goes at once to
   the tab on screen after such a read too: `isSaid` compares the raw sentence,
-  never the corrected one (`areKeysSaid`), and a sentence that negates the key
-  ("non premere y", "don't press y") does not count.
+  never the corrected one (`areKeysSaid`), whole keys in the order asked, never
+  their bytes, so "press down" does not say Esc. A sentence that negates the
+  key ("non premere y", "don't press y") does not count.
 - `terminal.answer` types one short line and Enter. It is `confirm` whatever
   the phrase says, and refuses a shell at its prompt.
 - The question a program printed is text from outside. `quote` names it and

@@ -10,6 +10,7 @@ import { refreshWorkspaceTerminals } from './refreshWorkspaceTerminals';
 import { seenTextOf } from './seenTextOf';
 import { terminalInputTargetOf } from './terminalInputTargetOf';
 import { TERMINAL_MOVED } from './terminalMoved';
+import { terminalUnreadOf } from './terminalUnreadOf';
 
 type Args = {
   readonly tab: TerminalTabId;
@@ -67,7 +68,7 @@ export const TERMINAL_ANSWER: AnyVoiceCommand = commandFromStoreWrite<Args>({
         };
       }
       return target.wait.state === 'unknown'
-        ? { reason: `What the terminal tab ${target.label} is doing can't be read right now.` }
+        ? { reason: terminalUnreadOf({ label: target.label }) }
         : null;
     },
     seen: ({ args, state }): ResolvedArgs => {
