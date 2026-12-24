@@ -107,9 +107,9 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'terminal.run':
     'Run a spoken shell command in the terminal; asks first. Updating projects is project.updateMain.',
   'terminal.press':
-    'Press y, n, a digit, enter, esc, tab, space, arrow or ctrl c where a program waits: yes is y.',
+    'Answer yes (y) or no (n), or press a digit, enter, esc, tab, space, arrow or ctrl c in a terminal.',
   'terminal.answer':
-    'Type a word and Enter where a program waits, never for a yes or a no; asks first. No password.',
+    'Type a word and Enter where a program waits; asks first. For yes or no: terminal.press.',
   'project.updateMain':
     'Pull main for one project, or for all with no project given: update all my projects. Never forces.',
   'diff.openFile': 'Open the diff of one changed file of a session by its spoken name.',
