@@ -31,6 +31,7 @@ import { STORY_NOW } from '../../store/storyHarness';
 import { anAgent } from '@goodboy/types/testing';
 import { HOME_PLACE, agentPlace, sessionPlace } from '../../store/slices/navigation/place';
 import { captureLocation } from '../../store/slices/navigation/captureLocation';
+import type { SessionView } from '../../store/slices/navigation/types';
 import { sessionTitle } from '../../shared/utils/sessionTitle';
 import {
   WAIT,
@@ -190,39 +191,23 @@ const selectedTab = (): string | null => {
   return selected === undefined ? null : (selected.textContent ?? '').replace(/\d+$/, '');
 };
 
-const sessionName = ({ sessionId }: SeedParams): HTMLElement => {
-  const session = useAppStore.getState().sessions.find((candidate) => candidate.id === sessionId);
-  if (session === undefined) {
-    throw new Error('the seed has no session');
-  }
-  const title = sessionTitle({ session });
-  const shown = screen
-    .getAllByRole('button', { name: (name) => name.includes(title) })
-    .filter(
-      (button) =>
-        button.closest('[data-session-head]') !== null && button.closest('[inert]') === null,
-    );
-  if (shown.length !== 1) {
-    throw new Error(`expected one session name in the head, found ${shown.length}`);
-  }
-  const [name] = shown;
-  if (name === undefined) {
-    throw new Error('no session name');
-  }
-  return name;
-};
-
 const LONG_SETTLE_ROUNDS = 12;
 
-const clickNameAndStay = async ({ sessionId }: SeedParams): Promise<void> => {
-  const name = await waitFor(() => sessionName({ sessionId }), WAIT);
-  await userEvent.setup({ pointerEventsCheck: 0 }).click(name);
-  await settle(LONG_SETTLE_ROUNDS);
+type BackParams = {
+  readonly word: string;
+  readonly lands: Partial<SessionView>;
+};
 
-  expect(placeNow()).toEqual(sessionPlace({ sessionId }));
-  expect(selectedTab()).toBe('Overview');
-  expect(document.querySelector('[data-lead-page]')).toBeNull();
-  expect(document.querySelector('[data-head-nav="crumbs"]')).toBeNull();
+const pressBack = async ({ word, lands }: BackParams): Promise<void> => {
+  const back = await screen.findByRole('button', { name: `Back to ${word}` }, WAIT);
+  await userEvent.setup({ pointerEventsCheck: 0 }).click(back);
+  await settle(LONG_SETTLE_ROUNDS);
+  expect(placeNow()).toMatchObject({ at: 'session', view: lands });
+};
+
+const OVERVIEW_BACK: BackParams = {
+  word: 'Overview',
+  lands: { lens: null, target: null, agentId: null },
 };
 
 type OpenParams = SeedParams & {
@@ -237,8 +222,8 @@ const openAgent = async ({ sessionId, agentId }: OpenParams): Promise<void> => {
   expect(placeNow()).toMatchObject({ at: 'session', view: { agentId } });
 };
 
-const backTo = async ({ agentId }: { readonly agentId: AgentId }): Promise<void> => {
-  act(() => useAppStore.getState().back());
+const forwardTo = async ({ agentId }: { readonly agentId: AgentId }): Promise<void> => {
+  act(() => useAppStore.getState().forward());
   await settle(LONG_SETTLE_ROUNDS);
   expect(placeNow()).toMatchObject({ at: 'session', view: { agentId } });
 };
@@ -275,8 +260,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('journey: the session name inside a run opens the Overview, with the pane motion of a real window', () => {
-  it('from the Lead page opened from Runs, and Back returns to the Lead', async () => {
+describe('journey: the back button inside a run lands on the page it names, with the pane motion of a real window', () => {
+  it('from the Lead page opened from Runs, and Forward returns to the Lead', async () => {
     const sessionId = await startOnOverview();
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     await user.click(
@@ -289,11 +274,11 @@ describe('journey: the session name inside a run opens the Overview, with the pa
     await settle(LONG_SETTLE_ROUNDS);
     expect(placeNow()).toMatchObject({ at: 'session', view: { agentId: LEAD } });
 
-    await clickNameAndStay({ sessionId });
-    await backTo({ agentId: LEAD });
+    await pressBack({ word: 'Runs', lands: { lens: 'workflows', agentId: null } });
+    await forwardTo({ agentId: LEAD });
   });
 
-  it('from a step of a run whose page is gone, and Back returns to the step', async () => {
+  it('from a step of a run whose page is gone, and Forward returns to the step', async () => {
     const sessionId = await startOnOverview();
     seedPresetRun({ sessionId });
     act(() => {
@@ -303,20 +288,20 @@ describe('journey: the session name inside a run opens the Overview, with the pa
     expect(placeNow()).toEqual(sessionPlace({ sessionId }));
 
     await openAgent({ sessionId, agentId: RUN_STEP });
-    await clickNameAndStay({ sessionId });
-    await backTo({ agentId: RUN_STEP });
+    await pressBack(OVERVIEW_BACK);
+    await forwardTo({ agentId: RUN_STEP });
   });
 
   it.each([
     ['a step agent of the live run', CHILD],
     ['a child agent two levels down', GRANDCHILD],
     ['a step of an older read only run', OLDER_STEP],
-  ] as const)('from %s, and Back returns to it', async (_label, agentId) => {
+  ] as const)('from %s, and Forward returns to it', async (_label, agentId) => {
     const sessionId = await startOnOverview();
     await openAgent({ sessionId, agentId });
 
-    await clickNameAndStay({ sessionId });
-    await backTo({ agentId });
+    await pressBack(OVERVIEW_BACK);
+    await forwardTo({ agentId });
   });
 
   it('from a run opened through the Board', async () => {
@@ -343,8 +328,8 @@ describe('journey: the session name inside a run opens the Overview, with the pa
     await settle();
     await openAgent({ sessionId, agentId: CHILD });
 
-    await clickNameAndStay({ sessionId });
-    await backTo({ agentId: CHILD });
+    await pressBack(OVERVIEW_BACK);
+    await forwardTo({ agentId: CHILD });
   });
 
   it('from the agent a Home Needs you row opened', async () => {
@@ -365,8 +350,8 @@ describe('journey: the session name inside a run opens the Overview, with the pa
     const opened = placeNow();
     expect(opened.at).toBe('session');
 
-    await clickNameAndStay({ sessionId });
-    act(() => useAppStore.getState().back());
+    await pressBack({ word: 'Lead', lands: { agentId: LEAD } });
+    act(() => useAppStore.getState().forward());
     await settle(LONG_SETTLE_ROUNDS);
     expect(placeNow()).toEqual(opened);
   });
@@ -383,8 +368,8 @@ describe('journey: the session name inside a run opens the Overview, with the pa
     await settle(LONG_SETTLE_ROUNDS);
     expect(placeNow()).toMatchObject({ at: 'session', view: { agentId: GRANDCHILD } });
 
-    await clickNameAndStay({ sessionId });
-    await backTo({ agentId: GRANDCHILD });
+    await pressBack({ word: 'Implementer', lands: { agentId: CHILD } });
+    await forwardTo({ agentId: GRANDCHILD });
   });
 
   it('from a deep link to a run page that is gone, with no history', async () => {
@@ -401,7 +386,7 @@ describe('journey: the session name inside a run opens the Overview, with the pa
     expect(placeNow()).toEqual(sessionPlace({ sessionId }));
 
     await openAgent({ sessionId, agentId: RUN_STEP });
-    await clickNameAndStay({ sessionId });
-    await backTo({ agentId: RUN_STEP });
+    await pressBack(OVERVIEW_BACK);
+    await forwardTo({ agentId: RUN_STEP });
   });
 });

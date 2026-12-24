@@ -477,7 +477,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   }),
   keyRow({
     id: 'nav.up',
-    note: 'goes up to the parent as a new entry, so Back returns to the page it left',
+    note: 'steps back to the page before, as the back button does',
     open: async (ctx) => {
       await openCrumb(/^Artifacts/);
       useAppStore.getState().navigate({
@@ -493,7 +493,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     },
     lands: async (ctx) => {
       await lens('plans')(ctx);
-      expect(currentStack(useAppStore.getState()).index).toBe((upIndexes.at(-1) ?? 0) + 1);
+      expect(currentStack(useAppStore.getState()).index).toBe((upIndexes.at(-1) ?? 0) - 1);
     },
   }),
   keyRow({
@@ -537,7 +537,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   }),
   keyRow({
     id: 'nav.crumbUp',
-    note: 'goes one crumb up from an artifact, the place the head back button names',
+    note: 'goes back from an artifact, to the place the back button names',
     open: async (ctx) => {
       await openCrumb(/^Artifacts/);
       useAppStore.getState().navigate({

@@ -7,10 +7,9 @@ import { SessionLevelActions } from './SessionLevelActions';
 
 type Props = {
   readonly session: Session;
-  readonly isMenuShown?: boolean;
 };
 
-export const SessionHeaderActions = ({ session, isMenuShown = true }: Props) => {
+export const SessionHeaderActions = ({ session }: Props) => {
   const sessionId = session.id;
   const target = useMemo<ObjectTarget>(() => ({ kind: 'session', sessionId }), [sessionId]);
   const controls = useActionControls({ target, scopeKey: sessionId });
@@ -21,7 +20,7 @@ export const SessionHeaderActions = ({ session, isMenuShown = true }: Props) => 
           <ActionStatusLine controls={controls} showReasons={false} />
         </div>
       )}
-      {isMenuShown ? <SessionLevelActions session={session} controls={controls} /> : null}
+      <SessionLevelActions session={session} controls={controls} />
     </>
   );
 };

@@ -49,7 +49,7 @@ type Store = {
   pullRequestModes: Record<string, string>;
   setPullRequestMode: ReturnType<typeof vi.fn>;
   navigate: ReturnType<typeof vi.fn>;
-  up: ReturnType<typeof vi.fn>;
+  backInSession: ReturnType<typeof vi.fn>;
   setFocusedWorkflowRun: ReturnType<typeof vi.fn>;
   reconcileSessionBranch: ReturnType<typeof vi.fn>;
   loadPhaseRunsForSession: ReturnType<typeof vi.fn>;
@@ -102,7 +102,7 @@ const { store, hooks } = vi.hoisted(() => {
       closeAsk: vi.fn(),
       setPullRequestMode: vi.fn(),
       navigate: vi.fn(),
-      up: vi.fn(),
+      backInSession: vi.fn(),
       loadAgentTranscript: vi.fn(async () => undefined),
       returnFromResolveAgent: vi.fn(),
       setFocusedWorkflowRun: vi.fn(),
@@ -305,7 +305,7 @@ beforeEach(() => {
   store.sessionLoading = {};
   store.currentSessionId = null;
   store.navigate.mockReset();
-  store.up.mockReset();
+  store.backInSession.mockReset();
   hooks.escapeLadder.mockReset();
   store.loadPhaseRunsForSession.mockClear();
   store.loadSessionPlans.mockClear();
@@ -588,7 +588,7 @@ describe('SessionWorkspace page header', () => {
     render(<SessionWorkspace session={session} />);
     fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
     expect(hooks.escapeLadder).toHaveBeenCalledTimes(1);
-    expect(store.up).not.toHaveBeenCalled();
+    expect(store.backInSession).not.toHaveBeenCalled();
   });
 
   it('draws a run step without a Part of line', async () => {

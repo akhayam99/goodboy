@@ -136,7 +136,7 @@ Each turn ends with a quiet footer with its time. The footer shows the provider 
 
 #### The head
 
-An agent page has the same head as every page of a session. The session name opens the Overview, the crumbs show every agent above it, and the agent's title comes next with its state right after it. The branch and the model sit on one line under the title, with the one action and the menu at the right. The branch is a chip, and a click copies its name. The model shows its display name. A Lead has the same head. Its title shows the state and a switcher between runs, and the right side holds the spend chip and a menu with the reply length.
+An agent page starts with a back button that names the page it opens, such as **Lead** or **Branch**. The agent's title comes next with its state right after it. The branch and the model sit on one line under the title, with the one action and the menu at the right. The branch is a chip, and a click copies its name. The model shows its display name. A Lead has the same head. Its title shows the state and a switcher between runs, and the right side holds the spend chip and a menu with the reply length.
 
 Until the runs are read, the switcher and the spend slot are empty boxes of their own size. Nothing moves when they land. A Lead with no run shows the limit setting in place of the chip.
 
@@ -211,8 +211,8 @@ A Lead run and every agent under it share one page, with one session head and no
 #### Using the page
 
 - In the chat, the agents the Lead started in a turn are the rows of one card. A row shows its role icon, line, provider and model, time, cost and state, and **Open** is a click on the row.
-- A page has one **Stop**. On a running agent it sits in the box you type in. **Esc** goes up one crumb.
-- A step of an older run has no run crumb, so the session name comes first. A deep agent keeps the session name and its parent, and the crumbs between them fold into one **…** that lists them.
+- A page has one **Stop**. On a running agent it sits in the box you type in. **Esc** goes back.
+- Back from an agent opened in the Lead's chat returns to its row in the chat. After a restart, back opens the agent that started it.
 
 #### An agent's page
 

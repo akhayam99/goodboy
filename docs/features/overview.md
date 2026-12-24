@@ -8,15 +8,15 @@ Read a session as one page, with its goal, what needs you, what runs and where e
 
 #### The head and the tabs
 
-Every page of a session shares one head. The title row holds the session name, with its linked issue key in gray before it, then **New** and **⋯**, which holds Ask, pin, refresh, archive and delete. A click on the name opens the Overview, on every page. F2 renames it in place. Enter saves and Escape cancels.
+The tabs of a session share one head. The title row holds the session name, with its linked issue key in gray before it, then **New** and **⋯**, which holds Ask, pin, refresh, archive and delete. A click on the name opens the Overview from another tab. F2 renames it in place. Enter saves and Escape cancels.
 
-A Lead, agent, branch, pull request, diff, review or artifact page keeps that head. Under the crumbs it adds its own title, state, actions, details and tabs. The Lead and agent pages have no second head of their own.
+A Lead, agent, branch, pull request, diff, review or artifact page has its own head. It starts with one back button, then the title, state, actions, details and tabs of the page. The button names the page it opens: the one you came from in this session, or the page above it. **Esc** and **⌘↑** do the same.
 
-**Close** at the right end of the title row, or ⌘W, leaves the session for Home. It stops nothing and archives nothing, so the session stays on the Board and an agent keeps running. Back opens the session again where you left it. Escape doesn't close it.
+**Close** at the right end of the title row on a tab, or ⌘W on a tab, leaves the session for Home. It stops nothing and archives nothing, so the session stays on the Board and an agent keeps running. Back opens the session again where you left it. Escape doesn't close it.
 
 Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**, and Runs, Artifacts and Questions show a count. There is no Changes tab, because changes belong to a branch and its pull request. They open from the pull request row under **Projects**.
 
-**New** in the header starts an agent, a workflow or a write-up. **Ask about this session** in the **⋯**, or ⌘L, opens the Ask pane beside the page. While the pane is closed, the foot of the Overview keeps one **Ask about this session** button, which opens the pane for you to type. Your Ask conversations also show in Chat. A branch, a pull request, an artifact or a run opens under the same head, and crumbs such as **Overview › Artifacts › Plan** replace the tabs. Each crumb is a link, and Esc goes up one crumb.
+**New** in the header starts an agent, a workflow or a write-up. **Ask about this session** in the **⋯**, or ⌘L, opens the Ask pane beside the page. While the pane is closed, the foot of the Overview keeps one **Ask about this session** button, which opens the pane for you to type. Your Ask conversations also show in Chat.
 
 #### What the Overview shows
 
@@ -68,7 +68,7 @@ Pull requests opened outside Goodboy, by an agent or from a terminal, show up wh
 
 ### Activity
 
-Follow what happened in a session in one list. **Activity** on the Overview shows the last three rows, and **Open activity** opens the Activity page under the Overview, with the crumbs Overview › Activity. **Open › Activity** in the Board card's menu and **Open activity** in ⌘K open it too.
+Follow what happened in a session in one list. **Activity** on the Overview shows the last three rows, and **Open activity** opens the Activity page under the Overview. **Open › Activity** in the Board card's menu and **Open activity** in ⌘K open it too.
 
 #### What a row shows
 
@@ -230,7 +230,7 @@ Each writing turn in the chat ends in a card with **Open in Changes** and **Undo
 
 This part is for contributors and agents who change the feature.
 
-- Session head: `SessionHead` (`app/components/SessionHead`) is drawn once by `SessionWorkspace` through `SessionHeadContext`. It draws the tabs on a tab view (`isTabView`) and the crumbs from `crumbsOf` otherwise. Esc goes up through `parentPlace`. The `session.ask` verb opens the Ask pane from the palette. `AskFoot` ends `CentralColumn` while `selectIsAskOpen` is false, draws `AskStarters` and `AskComposer`, and sends through `openAsk` then `sendAskQuestion`; `CentralColumn.askFoot.test.tsx` proves it.
+- Session head: `SessionHead` (`app/components/SessionHead`) is drawn once by `SessionWorkspace` through `SessionHeadContext`. It draws the tabs on a tab view (`isTabView`) and one `BackButton` otherwise. The button, Esc and ⌘↑ read `backOf`. The `session.ask` verb opens the Ask pane from the palette. `AskFoot` ends `CentralColumn` while `selectIsAskOpen` is false, draws `AskStarters` and `AskComposer`, and sends through `openAsk` then `sendAskQuestion`; `CentralColumn.askFoot.test.tsx` proves it.
 - Close a session: `SessionCloseButton` calls `closeSession` (`store/slices/navigation/`), which runs `upTo` with the Home place; `closePlaceOf` is the parent a session tab takes for ⌘↑ and ⌘W. `closeSession.test.ts` pins Back, no archive and the id it names.
 - Reading order: `CentralColumn` draws `OverviewFacts`, the notices, `NeedsYouSection`, `NowSection`, `NextSection`, `ProjectBlocks` and `OverviewLog`, spaced with `PANE_RHYTHM.stack`. `CentralColumn.readingOrder.test.tsx` pins the order.
 - Facts: `OverviewFacts` leads with `OverviewTicket`. It reads `sessionExternalTasks` with no fetch and no tracker state, and names the first session part-of task. Its menu verb is `task.openInTracker`, and `+N` opens the `context` lens (`OverviewFacts/index.test.tsx`, u50 overview scene). Then `SessionCostChip` (the one spend number), the agent time from `sessionKpisOf`, and the summary age from `summarizerStatus`. The head draws no project state; the pull request state lives on the `ProjectBlocks` rows.

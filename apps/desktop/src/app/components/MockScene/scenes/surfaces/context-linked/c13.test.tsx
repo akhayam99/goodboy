@@ -76,7 +76,7 @@ describe.each(['light', 'dark'])('u36 Context and linked work in %s', (theme) =>
         );
         screen.getByRole('button', { name: 'More actions for HBL-142' });
         expect(
-          document.querySelector('[data-session-back]')?.closest('[data-session-head]'),
+          document.querySelector('[data-slot="back"]')?.closest('[data-session-head]'),
         ).not.toBeNull();
         return;
       }

@@ -81,8 +81,8 @@ The tab body comes from one registration module of the session feature,
 - A run or an agent opened from Work, by a row or by a row menu action, marks the
   new history entry with `Focus.runGroup` (`useMarkBranchWorkLeave`, written on the
   entry as it lands, not through `amendFocus`, which would sync that entry to the
-  page still showing). So its parent crumb and Esc lead to this tab
-  (`parentPlace`), even after Back from a child agent.
+  page still showing). So Scripts keep the mount the run was opened from
+  (`selectPlaceMount`). Back is a history step to this tab, at the same row.
 - `Answer` goes to the question's tile on the Overview, scrolled into view and
   focused (`openQuestion`, `questionFocusTarget`), and Back returns to this tab.
 - Back also reopens the `N finished` or `N archived` fold that held the row you

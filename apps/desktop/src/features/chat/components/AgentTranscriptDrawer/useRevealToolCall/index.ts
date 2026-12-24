@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 import { appScrollIntoView } from '@goodboy/ui';
-import { RELEASE_FOLLOW_EVENT } from '../../ChatView/useScrollPin';
+import { RELEASE_FOLLOW_EVENT } from '../../../releaseFollowEvent';
 
 const GIVE_UP_MS = 2000;
 

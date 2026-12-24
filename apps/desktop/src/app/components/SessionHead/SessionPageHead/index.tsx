@@ -1,11 +1,12 @@
 import { useContext } from 'react';
-import { PAGE_MEASURE, PageColumn, PANE_RHYTHM, cn } from '@goodboy/ui';
+import { BackButton, PAGE_MEASURE, PageColumn, PANE_RHYTHM, cn } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
-import { ObjectMenuArea } from '../../../../features/actions/ObjectMenuArea';
-import { OverviewTitle } from '../../../../features/session/components/SessionOverviewPane/OverviewTitle';
-import { SessionCrumbs } from '../../../../features/session/components/SessionCrumbs';
 import { SessionHeadSlotsContext } from '../../../../features/session/sessionHeadSlotsContext';
-import { SessionHeadActions } from '../SessionHeadActions';
+import { selectIsInSplit } from '../../../../shared/navigation/selectIsInSplit';
+import { useAppStore } from '../../../../store';
+import { backOf } from '../../../../store/slices/navigation/backOf';
+import { SessionCloseButton } from '../SessionCloseButton';
+import { SessionRestoreButton } from '../SessionRestoreButton';
 
 type Props = {
   readonly session: Session;
@@ -13,44 +14,32 @@ type Props = {
 };
 
 export const SessionPageHead = ({ session, isConversation }: Props) => {
+  const sessionId = session.id;
   const slots = useContext(SessionHeadSlotsContext);
+  const word = useAppStore((state) => backOf({ state, sessionId })?.word ?? null);
+  const isInSplit = useAppStore((state) => selectIsInSplit({ state, sessionId }));
+  const backInSession = useAppStore((state) => state.backInSession);
   return (
     <PageColumn width={isConversation ? PAGE_MEASURE.agent : 'column'}>
       <header
         data-session-head=""
-        data-head-nav="crumbs"
-        className={cn('flex min-w-0 shrink-0 flex-col', PANE_RHYTHM.head.rows)}
+        data-head-nav="page"
+        className="flex min-w-0 shrink-0 items-start gap-default"
       >
-        <ObjectMenuArea
-          target={{ kind: 'session', sessionId: session.id }}
-          anchorKey={`head:${session.id}`}
-        >
-          <div
-            data-session-trail=""
-            className={cn(
-              'flex min-w-0 items-center justify-between gap-default',
-              PANE_RHYTHM.head.trail,
-            )}
-          >
-            <div data-session-trail-crumbs="" className="flex min-w-0 flex-1">
-              <SessionCrumbs
-                session={session}
-                name={<OverviewTitle session={session} isTrail />}
-                isPageNamed={slots?.isPageClaimed === true}
-              />
-            </div>
-            <div className="flex shrink-0 items-center gap-1">
-              <SessionHeadActions session={session} isDetail />
-            </div>
+        <div className={cn('flex shrink-0 items-center', PANE_RHYTHM.headerRow)}>
+          <BackButton word={word} onBack={() => backInSession({ sessionId })} />
+        </div>
+        <div
+          ref={slots?.setPage}
+          data-session-head-page=""
+          className="flex min-w-0 flex-1 flex-col"
+        />
+        {isInSplit ? (
+          <div className={cn('flex shrink-0 items-center gap-1', PANE_RHYTHM.headerRow)}>
+            <SessionRestoreButton sessionId={sessionId} />
+            <SessionCloseButton sessionId={sessionId} />
           </div>
-        </ObjectMenuArea>
-        {slots === null ? null : (
-          <div
-            ref={slots.setPage}
-            data-session-head-page=""
-            className="flex min-w-0 flex-col empty:hidden"
-          />
-        )}
+        ) : null}
       </header>
     </PageColumn>
   );

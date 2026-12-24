@@ -36,7 +36,7 @@ const word = ({ title }: TitleParams): PlaceTitle => ({ title, isName: false, is
 
 const name = ({ title }: TitleParams): PlaceTitle => ({ title, isName: true, isLoading: false });
 
-export const LOADING_TITLE: PlaceTitle = { title: '', isName: false, isLoading: true };
+const LOADING_TITLE: PlaceTitle = { title: '', isName: false, isLoading: true };
 
 export const placeTitleOf = ({ state, place }: Params): PlaceTitle => {
   if (place.at === 'home') {

@@ -34,7 +34,7 @@ export type SceneJourney = {
   readonly settle: () => Promise<void>;
   readonly location: () => Location;
   readonly partOf: (params: PartParams) => HTMLElement;
-  readonly crumbsOf: () => ReadonlyArray<string>;
+  readonly backWordOf: () => string | null;
   readonly tabsOf: () => ReadonlyArray<string>;
   readonly selectedTabOf: () => string | null;
   readonly clickButton: (params: NameParams) => Promise<void>;
@@ -92,14 +92,8 @@ export const installSceneJourney = (): SceneJourney => {
     return part;
   };
 
-  const crumbsOf = (): ReadonlyArray<string> => {
-    const crumbs = screen.queryByRole('navigation', { name: 'Breadcrumb' });
-    return crumbs === null
-      ? []
-      : within(crumbs)
-          .getAllByRole('listitem')
-          .map((item) => item.textContent ?? '');
-  };
+  const backWordOf = (): string | null =>
+    document.querySelector('[data-session-head] [data-slot="back"]')?.textContent ?? null;
 
   const tabsOf = (): ReadonlyArray<string> => {
     const tabs = screen.queryByRole('tablist', { name: 'Session pages' });
@@ -155,7 +149,7 @@ export const installSceneJourney = (): SceneJourney => {
       return place.view;
     },
     partOf,
-    crumbsOf,
+    backWordOf,
     tabsOf,
     selectedTabOf,
     clickButton,

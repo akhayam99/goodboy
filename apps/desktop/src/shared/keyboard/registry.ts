@@ -96,14 +96,14 @@ export const SHORTCUTS = {
   ...PLACE_SHORTCUTS,
   'nav.up': {
     combo: 'cmd+ArrowUp',
-    label: 'Up one level',
+    label: 'Back in a session, or Home',
     plane: 'app',
     group: 'navigate',
     yieldsToText: true,
   },
   'nav.crumbUp': {
     combo: 'Escape',
-    label: 'Back one crumb in a session',
+    label: 'Back in a session',
     plane: 'pane',
     group: 'navigate',
   },

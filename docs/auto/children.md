@@ -129,7 +129,7 @@ Every door (a tree row, a delegation line, the Overview, a notification, Search
 or run) lands on one page with one box (`useAutoChildChat`, `AgentDetailPane`);
 a saved window that held a removed panel opens it too (`withoutRemovedPages`).
 The head is the one page head of every session page (`SessionPageHead`): the
-session name, every agent above it as the crumb trail (`SessionCrumbs`), then the
+back button, which names the Lead or the agent that started it on a cold open, then the
 role mark with the role and the task, a state dot after it that names the state on
 hover, and a details line with the branch and the model (`AgentPageHead`,
 `SessionHeadMeta`). The branch is a chip that copies its name on click and cuts in
@@ -174,7 +174,7 @@ delegated run, above any message sent after it, whenever the join lands
 stored notes, a delegation id, the number of attempts and the raw delivery
 never show. It is a pure function of that agent's rows, so a late result for
 another agent does not repaint it. The brief is the first message, the full
-brief opens from the crumb (`AgentBriefCrumb`) and there is no side panel for
+brief opens from the title (`AgentBriefCrumb`) and there is no side panel for
 the record.
 
 ### Given

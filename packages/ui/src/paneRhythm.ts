@@ -28,7 +28,6 @@ export const PANE_RHYTHM = {
   inset: 'px-inset',
   headerInset: 'pt-2',
   head: {
-    trail: 'h-6',
     block: 'gap-tight',
     rows: 'gap-tight',
     inset: 'py-tight',

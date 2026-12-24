@@ -23,7 +23,7 @@ sheet. Settings keeps its scopes in a page rail beside its detail.
 **Sessions open from the sidebar.** `PinnedSessions` and `OpenSessions` list them,
 Pinned first and the open ones below, newest activity first. A row
 opens the session on Overview. Its pages are tabs below the title, replaced
-by crumbs on a detail; Projects and Linked live in Context. The places rail
+by one back button on a detail; Projects and Linked live in Context. The places rail
 keeps Board current while a session is open. The session head and cards are
 owned by [the session page tabs](../../../docs/navigation/session-rail.md).
 
@@ -275,9 +275,8 @@ title row in the header's 8px gap, on the title's left edge, with no band,
 border or background. `PaneShell` clears the context for its body, so only the
 page's own header draws it. The last trail crumb names the kind and carries
 `aria-current="page"`; a link crumb may carry a `tooltip` and a `shortcut`. A
-session page has no trail and no back row: its head draws crumbs whose first,
-Board, carries the back arrow
-([session-rail.md](../../../docs/navigation/session-rail.md#crumbs)).
+session page has no trail: its head starts with one back button
+([session-rail.md](../../../docs/navigation/session-rail.md#the-back-button)).
 
 **Crumb menus.** Every trail segment with siblings opens one `CrumbMenu`: a
 `floating` popover, radius 8, `border-soft`, 4px padding, a 26px heading

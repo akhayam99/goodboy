@@ -1,6 +1,6 @@
 # Studio trails and segment menus
 
-> **Read this when** you change the trail in a studio band, how it compacts, or a crumb segment menu. **Not for** the session crumbs, which are plain links ([session-rail.md](session-rail.md#crumbs)).
+> **Read this when** you change the trail in a studio band, how it compacts, or a crumb segment menu. **Not for** the way back of a session page, which is one button ([session-rail.md](session-rail.md#the-back-button)).
 
 ## Studio trails
 
@@ -13,7 +13,7 @@
   crumb, the title and the body share one x
   ([frame map](../styling.md#the-frame-map)).
 - **The parent crumb is Up, and the last crumb names the kind.** No crumb carries a
-  back glyph, and `Trail` has no lead slot (`no-back-glyph-in-trail.test.tsx`).
+  back glyph, and `Trail` has no lead slot (`one-back-button-per-head.test.tsx`).
 - **Depth compacts the trail.** Every crumb has an icon. The last crumb and its
   parent stay full, and the first keeps its name through five crumbs. From five
   every other ancestor becomes an icon, from six the first crumb too. Still no
@@ -43,8 +43,7 @@
 ## Segment menus
 
 `Trail` can still give a segment a menu (`menu`, a `CrumbMenuModel` drawn by
-`CrumbMenuTrigger`), but no trail in the app passes one today. Session crumbs
-carry no segment menu ([session-rail.md](session-rail.md#crumbs)), and the
+`CrumbMenuTrigger`), but no trail in the app passes one today. The
 session page counts live with the page tabs
 ([session-rail.md](session-rail.md#counts-and-the-current-sign)).
 
