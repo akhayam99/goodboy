@@ -28,7 +28,8 @@ fn take_back_during_the_outline_presses_nothing() {
     let rival = Rival {
         fake: &rig.page,
         registry: &rig.registry,
-        during_outline: &|registry| registry.end_lend("t1", crate::browser::lend::EndReason::Taken),
+        op: "outline",
+        meanwhile: &|registry| registry.end_lend("t1", crate::browser::lend::EndReason::Taken),
     };
 
     let result = rig.run_on(&rival, |env| {
@@ -57,7 +58,8 @@ fn take_back_during_the_outline_of_a_yes_presses_nothing() {
     let rival = Rival {
         fake: &rig.page,
         registry: &rig.registry,
-        during_outline: &|registry| registry.end_lend("t1", crate::browser::lend::EndReason::Taken),
+        op: "outline",
+        meanwhile: &|registry| registry.end_lend("t1", crate::browser::lend::EndReason::Taken),
     };
 
     answer_yes(&rig, &rival);
@@ -79,7 +81,8 @@ fn a_lend_made_again_or_an_act_right_taken_back_during_the_outline_presses_nothi
         let rival = Rival {
             fake: &rig.page,
             registry: &rig.registry,
-            during_outline: change,
+            op: "outline",
+            meanwhile: change,
         };
 
         let result = rig.run_on(&rival, |env| {
@@ -109,7 +112,8 @@ fn another_ask_replacing_the_one_that_was_answered_presses_nothing() {
     let rival = Rival {
         fake: &rig.page,
         registry: &rig.registry,
-        during_outline: &|registry| {
+        op: "outline",
+        meanwhile: &|registry| {
             registry.update_lend("t1", |lend| {
                 lend.desk().end_ask();
                 lend.pending = None;
@@ -287,11 +291,12 @@ fn a_submit_that_sends_to_the_page_own_path_names_no_address() {
 #[test]
 fn a_waiter_that_sees_the_turn_dead_first_announces_the_lend() {
     let rig = Rig::new(true, control("Send invoice"));
+    let (turn, process) = crate::query_bridge::TurnProcess::of_test(4_000_002);
     rig.run(|env| {
         act(
             env,
             &Actor {
-                turn: Some(crate::query_bridge::TurnId::of_test(4_000_001)),
+                turn: Some(turn),
                 ..actor()
             },
             Request {
@@ -305,6 +310,7 @@ fn a_waiter_that_sees_the_turn_dead_first_announces_the_lend() {
         )
     })
     .expect("asks");
+    drop(process);
     let before = *rig.events.changed.borrow();
 
     let polled = poll_once(Poll {
@@ -312,7 +318,7 @@ fn a_waiter_that_sees_the_turn_dead_first_announces_the_lend() {
         tab_id: "t1",
         session_id: "s1",
         ask_id: "ask-1",
-        turn: Some(crate::query_bridge::TurnId::of_test(4_000_001)),
+        turn: Some(turn),
         outbox: &rig.events,
     });
 

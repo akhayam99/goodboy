@@ -309,7 +309,7 @@ pub(crate) fn answer<R: Runtime>(
         )
     })
     .map_err(|refusal| match refusal {
-        DeskRefusal::Gone | DeskRefusal::Busy => reason::refused(ASK_GONE),
+        DeskRefusal::Gone | DeskRefusal::Busy | DeskRefusal::TurnEnded => reason::refused(ASK_GONE),
     })
 }
 

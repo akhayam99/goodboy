@@ -54,6 +54,7 @@ impl TabLend {
 
     pub(crate) fn desk(&mut self) -> DeskRef<'_> {
         DeskRef {
+            generation: self.generation,
             view: &mut self.act,
             pending: &mut self.pending,
         }

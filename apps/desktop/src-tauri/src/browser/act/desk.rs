@@ -4,6 +4,8 @@ use crate::query_bridge::TurnId;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Planned {
+    pub(crate) generation: u64,
+    pub(crate) turn: Option<TurnId>,
     pub(crate) verb: Verb,
     pub(crate) reference: String,
     pub(crate) bound: String,
@@ -38,7 +40,6 @@ pub(crate) enum Stage {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Pending {
     pub(crate) id: String,
-    pub(crate) turn: Option<TurnId>,
     pub(crate) stage: Stage,
     pub(crate) planned: Planned,
 }
@@ -47,6 +48,7 @@ pub(crate) struct Pending {
 pub(crate) enum DeskRefusal {
     Busy,
     Gone,
+    TurnEnded,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -58,11 +60,11 @@ pub(crate) enum Watched {
 
 pub(crate) struct Opened {
     pub(crate) ask: Ask,
-    pub(crate) turn: Option<TurnId>,
     pub(crate) planned: Planned,
 }
 
 pub(crate) struct DeskRef<'a> {
+    pub(crate) generation: u64,
     pub(crate) view: &'a mut ActView,
     pub(crate) pending: &'a mut Option<Pending>,
 }
@@ -73,18 +75,29 @@ pub(crate) fn is_open(pending: &Option<Pending>) -> bool {
         .is_some_and(|pending| !matches!(pending.stage, Stage::Resolved(_)))
 }
 
+impl Planned {
+    pub(crate) fn is_turn_over(&self) -> bool {
+        self.turn.is_some_and(|turn| !turn.is_live())
+    }
+}
+
 impl DeskRef<'_> {
     pub(crate) fn is_busy(&self) -> bool {
         is_open(self.pending)
     }
 
     pub(crate) fn open(&mut self, opened: Opened) -> Result<(), DeskRefusal> {
+        if opened.planned.generation != self.generation {
+            return Err(DeskRefusal::Gone);
+        }
+        if opened.planned.is_turn_over() {
+            return Err(DeskRefusal::TurnEnded);
+        }
         if self.is_busy() {
             return Err(DeskRefusal::Busy);
         }
         *self.pending = Some(Pending {
             id: opened.ask.id.clone(),
-            turn: opened.turn,
             stage: Stage::Waiting,
             planned: opened.planned,
         });
@@ -103,6 +116,10 @@ impl DeskRef<'_> {
             .as_mut()
             .filter(|pending| pending.id == ask_id && pending.stage == Stage::Waiting)
             .ok_or(DeskRefusal::Gone)?;
+        if pending.planned.is_turn_over() {
+            self.drop_for_ended_turn();
+            return Err(DeskRefusal::TurnEnded);
+        }
         self.view.ask = None;
         if !is_allowed {
             pending.stage = Stage::Resolved(Resolution::Refused);
@@ -167,24 +184,32 @@ impl DeskRef<'_> {
 
     pub(crate) fn end_for_turn(&mut self, pid: u32) -> bool {
         let is_theirs = self.pending.as_ref().is_some_and(|pending| {
-            pending.stage == Stage::Waiting && pending.turn.is_some_and(|turn| turn.pid() == pid)
+            pending.stage == Stage::Waiting
+                && pending.planned.turn.is_some_and(|turn| turn.pid() == pid)
         });
         if !is_theirs {
             return false;
         }
+        self.drop_for_ended_turn();
+        true
+    }
+
+    fn drop_for_ended_turn(&mut self) {
         *self.pending = None;
         self.view.ask = None;
         self.view.ask_end = Some(AskEnd::TurnEnded);
-        true
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::query_bridge::TurnProcess;
 
     fn planned() -> Planned {
         Planned {
+            generation: 1,
+            turn: None,
             verb: Verb::Click,
             reference: "e4".into(),
             bound: "{}".into(),
@@ -209,7 +234,6 @@ mod tests {
                 fields: vec![],
                 more_fields: 0,
             },
-            turn: None,
             planned: planned(),
         }
     }
@@ -229,6 +253,7 @@ mod tests {
 
         fn desk(&mut self) -> DeskRef<'_> {
             DeskRef {
+                generation: 1,
                 view: &mut self.view,
                 pending: &mut self.pending,
             }
@@ -375,13 +400,14 @@ mod tests {
     #[test]
     fn a_turn_ending_takes_its_own_waiting_ask_off_the_line_and_says_so() {
         let mut held = Held::new();
+        let (turn, _process) = TurnProcess::of_test(4_200_077);
         let mut mine = opened("a1");
-        mine.turn = Some(TurnId::of_test(77));
+        mine.planned.turn = Some(turn);
         held.desk().open(mine).expect("opens");
 
-        assert!(!held.desk().end_for_turn(78));
+        assert!(!held.desk().end_for_turn(4_200_078));
         assert!(held.view.ask.is_some());
-        assert!(held.desk().end_for_turn(77));
+        assert!(held.desk().end_for_turn(4_200_077));
 
         assert_eq!(held.view.ask, None);
         assert_eq!(held.view.ask_end, Some(AskEnd::TurnEnded));
@@ -391,12 +417,28 @@ mod tests {
     #[test]
     fn a_turn_ending_leaves_a_press_under_way_alone() {
         let mut held = Held::new();
+        let (turn, _process) = TurnProcess::of_test(4_200_079);
         let mut mine = opened("a1");
-        mine.turn = Some(TurnId::of_test(77));
+        mine.planned.turn = Some(turn);
         held.desk().open(mine).expect("opens");
         held.desk().answer("a1", true).expect("answers");
 
-        assert!(!held.desk().end_for_turn(77));
+        assert!(!held.desk().end_for_turn(4_200_079));
+    }
+
+    #[test]
+    fn an_ask_read_under_another_lend_or_by_a_turn_that_is_over_never_opens() {
+        let mut held = Held::new();
+        let mut old = opened("a1");
+        old.planned.generation = 0;
+        let mut late = opened("a2");
+        late.planned.turn = Some(TurnId::of_test(4_200_080));
+
+        assert_eq!(held.desk().open(old), Err(DeskRefusal::Gone));
+        assert_eq!(held.desk().open(late), Err(DeskRefusal::TurnEnded));
+
+        assert_eq!(held.view.ask, None);
+        assert_eq!(held.pending, None);
     }
 
     #[test]

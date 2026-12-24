@@ -1,15 +1,14 @@
 use serde::Serialize;
 
-use super::acts::{live_origin_of, Env, Script};
+use super::acts::{change, live_origin_of, refuse, Env, Script};
 use super::facts::{parse, Control, ControlList, Verb};
 use super::gate::{error_of, Refusal};
-use super::never::{is_secret_field, never, NeverParams};
+use super::never::{is_secret_field, never, origin_of_text, NeverParams};
 use super::rule::{needs_ask, AskParams};
 use super::sign_in::is_sign_in_page;
 use super::text::{shown, MAX_LINE_CHARS};
-use crate::browser::lend::{EndReason, LendRead, LendWhat};
+use crate::browser::lend::{LendRead, LendWhat};
 use crate::browser::lend_read::{gate as lend_gate, Target};
-use crate::browser::registry::EndLend;
 use crate::query_bridge::protocol::BridgeError;
 
 pub(crate) const CONTROLS_NOTE: &str =
@@ -137,16 +136,14 @@ pub(crate) fn controls(
         tab_id,
     };
     let lend = lend_gate(&target)?;
-    let live = env.page.live_url();
-    if live_origin_of(env, live.as_ref()).as_deref() != Some(lend.origin.as_str()) {
-        env.registry.end_lend_made_at(EndLend {
-            tab_id,
-            generation: lend.generation,
-            reason: EndReason::Origin,
-        });
-        env.outbox.lends_ended();
-        return Err(error_of(&Refusal::SiteLeft));
-    }
+    let refused = |refusal| refuse(env, tab_id, lend.generation, refusal);
+    let live_here = || {
+        env.page
+            .live_url()
+            .filter(|url| live_origin_of(env, Some(url)).as_deref() == Some(lend.origin.as_str()))
+    };
+    let navigation = env.registry.navigation_of(tab_id);
+    live_here().ok_or_else(|| refused(Refusal::SiteLeft))?;
     let script = Script {
         op: "controls",
         reference: "",
@@ -160,10 +157,16 @@ pub(crate) fn controls(
         .run(&script)
         .map_err(|_| error_of(&Refusal::PageDidNotAnswer))?;
     let list: ControlList = parse(&raw).ok_or_else(|| error_of(&Refusal::PageDidNotAnswer))?;
+    let live = live_here()
+        .filter(|_| origin_of_text(&list.page.url).as_deref() == Some(lend.origin.as_str()))
+        .ok_or_else(|| refused(Refusal::SiteLeft))?;
+    if env.registry.navigation_of(tab_id) != navigation {
+        return Err(refused(Refusal::Moved));
+    }
     let is_at_sign_in = is_sign_in_page(&list.page.url, list.page.has_password);
-    super::acts::change(env, tab_id, |held| {
-        if held.generation != lend.generation {
-            return;
+    let is_same_lend = change(env, tab_id, |held| {
+        if held.generation != lend.generation || held.session_id != session_id {
+            return false;
         }
         held.act.is_at_sign_in = is_at_sign_in;
         held.last_read = Some(LendRead {
@@ -171,7 +174,11 @@ pub(crate) fn controls(
             what: LendWhat::Page,
             role: role.to_string(),
         });
+        true
     });
+    if is_same_lend != Some(true) {
+        return Err(refused(Refusal::NotLent));
+    }
     let controls: Vec<ControlRow> = list
         .controls
         .iter()
@@ -185,14 +192,10 @@ pub(crate) fn controls(
         .collect();
     Ok(ControlsAnswer {
         note: CONTROLS_NOTE,
-        url: live
-            .map(|url| {
-                shown(
-                    &format!("{}{}", url.origin().ascii_serialization(), url.path()),
-                    400,
-                )
-            })
-            .unwrap_or_default(),
+        url: shown(
+            &format!("{}{}", live.origin().ascii_serialization(), live.path()),
+            400,
+        ),
         title: shown(&list.page.title, MAX_LINE_CHARS),
         is_cut: list.is_cut,
         controls,

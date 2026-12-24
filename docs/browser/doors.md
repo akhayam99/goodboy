@@ -195,7 +195,10 @@ try again. A yes that fails ends the ask with the reason on the line
 (`askEnd`: `pageMoved`, `pageChanged`, `controlGone`, `covered`, `pageSlow`,
 `failed`). A ref carries the id of its document and a ref of another document
 is `gone`. Type refuses unless the active element, through shadow roots, is the
-field. An ask is kept on the lend (`desk.rs`), one per tab. While it waits,
+field. An ask is kept on the lend (`desk.rs`), one per tab. Its plan carries the
+generation of the lend it was read under and the turn that asked: under a newer lend, or
+once the turn is over, it neither opens nor presses. `controls` drops what it read when
+the lend, the site or the page changed during the read. While an ask waits,
 `browser/act/held.rs` keeps the control outlined in the page (`hold`) and removes it
 (`release`) when the ask ends or when the control leaves the page. Both run in order on
 one queue (`browser/act/queue.rs`), and a `hold` that comes after its ask ended is dropped, so

@@ -25,6 +25,7 @@ pub(crate) enum Refusal {
     NotChoosable,
     Changed,
     Moved,
+    TurnEnded,
     FocusMoved,
     PageDidNotAnswer,
 }
@@ -195,11 +196,12 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
         Refusal::NotTypable => "that control does not take text.",
         Refusal::NotChoosable => "that control is not a select. Click it, then click an option.",
         Refusal::Changed => {
-            "the page changed before the act, so nothing was done. Run controls again."
+            "the page changed before the act was finished, so it was stopped. Run controls and look before you repeat it."
         }
         Refusal::Moved => {
             "the page moved on before the act, so nothing was done. Run controls again."
         }
+        Refusal::TurnEnded => "the turn that asked is over, so nothing was done.",
         Refusal::FocusMoved => {
             "the page took the focus away, so nothing was typed. Run controls again."
         }
@@ -325,8 +327,9 @@ mod tests {
                     fields: vec![],
                     more_fields: 0,
                 },
-                turn: None,
                 planned: Planned {
+                    generation: 1,
+                    turn: None,
                     verb: Verb::Click,
                     reference: "e1".into(),
                     bound: String::new(),

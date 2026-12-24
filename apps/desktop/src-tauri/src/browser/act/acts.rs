@@ -136,8 +136,10 @@ fn mark_sign_in(env: &Env<'_>, lend: &TabLend, is_at_sign_in: bool) {
     if lend.act.is_at_sign_in == is_at_sign_in {
         return;
     }
-    change(env, &lend.tab_id, |lend| {
-        lend.act.is_at_sign_in = is_at_sign_in
+    change(env, &lend.tab_id, |held| {
+        if held.generation == lend.generation {
+            held.act.is_at_sign_in = is_at_sign_in;
+        }
     });
 }
 
@@ -209,13 +211,18 @@ fn address_of(control: Option<&Control>, verb: Verb, page_url: &str) -> Option<S
 }
 
 struct Judging<'a> {
+    actor: &'a Actor,
     request: &'a Request<'a>,
     lend: &'a TabLend,
 }
 
 fn judged_of(
     env: &Env<'_>,
-    Judging { request, lend }: Judging<'_>,
+    Judging {
+        actor,
+        request,
+        lend,
+    }: Judging<'_>,
 ) -> Result<(Judged, Planned, Ask), Refusal> {
     let script = Script {
         op: "facts",
@@ -242,6 +249,8 @@ fn judged_of(
     })?;
     let (label, also) = labels_of(read.control.as_ref());
     let planned = Planned {
+        generation: lend.generation,
+        turn: actor.turn,
         verb: request.verb,
         reference: request.reference.to_string(),
         bound: read.bound,
@@ -249,7 +258,7 @@ fn judged_of(
         option: request.option.map(str::to_string),
         to: request.to.map(str::to_string),
         label: label.clone(),
-        run_id: None,
+        run_id: actor.run_id.clone(),
     };
     let shown_text = match request.verb {
         Verb::Type => judged.text.as_deref().map(shown_block),
@@ -300,15 +309,15 @@ pub(crate) fn act(
     .map_err(refused)?;
     let lend = lend.ok_or_else(|| refused(Refusal::NotLent))?;
     idle(&lend).map_err(refused)?;
-    let (judged, mut planned, ask) = judged_of(
+    let (judged, planned, ask) = judged_of(
         env,
         Judging {
+            actor,
             request: &request,
             lend: &lend,
         },
     )
     .map_err(refused)?;
-    planned.run_id = actor.run_id.clone();
     if !judged.is_ask {
         return press(
             env,
@@ -324,16 +333,13 @@ pub(crate) fn act(
     }
     let ask_id = ask.id.clone();
     let opened = change(env, request.tab_id, |lend| {
-        lend.desk().open(Opened {
-            ask,
-            turn: actor.turn,
-            planned,
-        })
+        lend.desk().open(Opened { ask, planned })
     });
     match opened {
         None => Err(refused(Refusal::NotLent)),
         Some(Err(DeskRefusal::Busy)) => Err(refused(Refusal::Busy)),
         Some(Err(DeskRefusal::Gone)) => Err(refused(Refusal::NotLent)),
+        Some(Err(DeskRefusal::TurnEnded)) => Err(refused(Refusal::TurnEnded)),
         Some(Ok(())) => Ok(Answer::Asked(ask_id)),
     }
 }
@@ -365,6 +371,7 @@ fn refusal_of(error: &str) -> Refusal {
         "changed" => Refusal::Changed,
         "moved" => Refusal::Moved,
         "covered" => Refusal::Never(Never::Covered),
+        "sign_in" => Refusal::SignIn,
         "not_typable" => Refusal::NotTypable,
         "not_focused" => Refusal::FocusMoved,
         "not_choosable" => Refusal::NotChoosable,
@@ -387,10 +394,9 @@ fn still_ours(
     Pressing {
         actor_session,
         tab_id,
-        planned: _,
+        planned,
         ask_id,
     }: &Pressing<'_>,
-    first: &TabLend,
 ) -> Result<(), Refusal> {
     let lend = env.registry.lend_of(tab_id);
     let live = env.page.live_url();
@@ -402,8 +408,11 @@ fn still_ours(
         live_origin: live_origin.as_deref(),
     })?;
     let lend = lend.ok_or(Refusal::NotLent)?;
-    if lend.generation != first.generation {
+    if lend.generation != planned.generation {
         return Err(Refusal::NotLent);
+    }
+    if planned.is_turn_over() {
+        return Err(Refusal::TurnEnded);
     }
     match ask_id {
         Some(id) => {
@@ -428,8 +437,11 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
         ask_id: _,
     } = pressing;
     let lend = env.registry.lend_of(tab_id).ok_or(Refusal::NotLent)?;
-    if lend.session_id != actor_session {
+    if lend.session_id != actor_session || lend.generation != planned.generation {
         return Err(Refusal::NotLent);
+    }
+    if planned.is_turn_over() {
+        return Err(Refusal::TurnEnded);
     }
     let navigation = env.registry.navigation_of(tab_id);
     let script_of = |op| Script {
@@ -440,11 +452,18 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
         to: planned.to.as_deref().unwrap_or_default(),
         expect: &planned.bound,
     };
+    let run = |op| {
+        run_checked(env, &script_of(op)).inspect_err(|refusal| {
+            if *refusal == Refusal::SignIn {
+                mark_sign_in(env, &lend, true);
+            }
+        })
+    };
     if planned.verb != Verb::Scroll {
-        run_checked(env, &script_of("outline"))?;
-        still_ours(env, &pressing, &lend)?;
+        run("outline")?;
+        still_ours(env, &pressing)?;
     }
-    let outcome = run_checked(env, &script_of(planned.verb.script_op()))?;
+    let outcome = run(planned.verb.script_op())?;
     log::info!(
         "{}",
         log_line(
@@ -479,7 +498,11 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
         label: planned.label.clone(),
         text: typed_note(planned),
     };
-    change(env, tab_id, |lend| lend.desk().note_act(act));
+    change(env, tab_id, |held| {
+        if held.generation == planned.generation {
+            held.desk().note_act(act);
+        }
+    });
     Ok(Done {
         title,
         path,
@@ -514,17 +537,15 @@ pub(crate) fn answer(
     let (resolution, end) = match press_asked(env, tab_id, session_id, ask_id, &planned) {
         Ok(done) => (Resolution::Done(done), None),
         Err(refusal) => {
-            let generation = env
-                .registry
-                .lend_of(tab_id)
-                .map(|lend| lend.generation)
-                .unwrap_or_default();
             let end = end_of(&refusal);
-            refuse(env, tab_id, generation, refusal);
+            refuse(env, tab_id, planned.generation, refusal);
             (Resolution::Ended, end)
         }
     };
     change(env, tab_id, |lend| {
+        if lend.generation != planned.generation {
+            return;
+        }
         lend.desk().resolve(ask_id, resolution);
         if let Some(end) = end {
             lend.desk().note_end(end);
@@ -536,6 +557,7 @@ pub(crate) fn answer(
 fn end_of(refusal: &Refusal) -> Option<AskEnd> {
     match refusal {
         Refusal::NotLent | Refusal::SiteLeft => None,
+        Refusal::TurnEnded => Some(AskEnd::TurnEnded),
         Refusal::Moved => Some(AskEnd::PageMoved),
         Refusal::Changed => Some(AskEnd::PageChanged),
         Refusal::Gone => Some(AskEnd::ControlGone),

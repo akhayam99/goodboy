@@ -160,8 +160,9 @@ mod tests {
                         fields: vec![],
                         more_fields: 0,
                     },
-                    turn,
                     planned: Planned {
+                        generation: 1,
+                        turn,
                         verb: Verb::Click,
                         reference: "e1".into(),
                         bound: String::new(),
@@ -257,14 +258,16 @@ mod tests {
 
     #[test]
     fn hears_ended_when_the_turn_that_asked_is_over() {
-        let registry = registry_with_ask(Some(TurnId::of_test(4_000_001)));
+        let (turn, process) = crate::query_bridge::TurnProcess::of_test(4_000_001);
+        let registry = registry_with_ask(Some(turn));
+        drop(process);
 
         let polled = poll_once(Poll {
             registry: &registry,
             tab_id: "t1",
             session_id: "s1",
             ask_id: "a1",
-            turn: Some(TurnId::of_test(4_000_001)),
+            turn: Some(turn),
             outbox: &Silent,
         });
 

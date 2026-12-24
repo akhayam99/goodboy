@@ -95,6 +95,25 @@ impl TurnId {
     }
 }
 
+#[cfg(test)]
+impl TurnProcess {
+    pub(crate) fn of_test(pid: u32) -> (TurnId, Self) {
+        lock().insert(
+            pid,
+            Registered {
+                start: None,
+                kind: TurnKind::AutoChild,
+                scope: TurnScope {
+                    workspace_id: None,
+                    session_id: None,
+                },
+                role: None,
+            },
+        );
+        (TurnId::of_test(pid), Self { pid })
+    }
+}
+
 impl Drop for TurnProcess {
     fn drop(&mut self) {
         lock().remove(&self.pid);

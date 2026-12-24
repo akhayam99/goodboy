@@ -79,9 +79,12 @@ impl Fake {
     }
 
     pub(super) fn pressed(&self) -> bool {
-        self.ops()
-            .iter()
-            .any(|op| !matches!(op.as_str(), "facts" | "outline" | "hold" | "release"))
+        self.ops().iter().any(|op| {
+            !matches!(
+                op.as_str(),
+                "facts" | "controls" | "outline" | "hold" | "release"
+            )
+        })
     }
 
     pub(super) fn page_json(&self) -> Value {
@@ -104,6 +107,13 @@ impl Page for Fake {
         }
         if matches!(script.op, "hold" | "release") {
             return Ok(json!({ "ok": true }).to_string());
+        }
+        if script.op == "controls" {
+            return Ok(json!({
+                "page": self.page_json(),
+                "controls": control.into_iter().collect::<Vec<_>>(),
+            })
+            .to_string());
         }
         if script.op == "facts" {
             return Ok(
@@ -247,15 +257,17 @@ impl Rig {
 pub(super) struct Rival<'a> {
     pub(super) fake: &'a Fake,
     pub(super) registry: &'a BrowserRegistry,
-    pub(super) during_outline: &'a dyn Fn(&BrowserRegistry),
+    pub(super) op: &'static str,
+    pub(super) meanwhile: &'a dyn Fn(&BrowserRegistry),
 }
 
 impl Page for Rival<'_> {
     fn run(&self, script: &Script<'_>) -> Result<String, MessageError> {
-        if script.op == "outline" {
-            (self.during_outline)(self.registry);
+        let answer = self.fake.run(script);
+        if script.op == self.op {
+            (self.meanwhile)(self.registry);
         }
-        self.fake.run(script)
+        answer
     }
 
     fn live_url(&self) -> Option<Url> {
@@ -270,5 +282,6 @@ pub(super) fn code_of(
 }
 
 mod flow;
+mod lifetime;
 mod press;
 mod refusals;

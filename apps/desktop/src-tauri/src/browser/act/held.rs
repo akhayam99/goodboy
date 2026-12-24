@@ -84,8 +84,9 @@ mod tests {
                     fields: vec![],
                     more_fields: 0,
                 },
-                turn: None,
                 planned: Planned {
+                    generation: 1,
+                    turn: None,
                     verb: Verb::Click,
                     reference: "d1-e4".into(),
                     bound: String::new(),
