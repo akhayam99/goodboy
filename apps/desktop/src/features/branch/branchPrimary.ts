@@ -431,61 +431,33 @@ export const branchActionsOf = ({ ...facts }: Params): BranchActions => {
   return { steps, step, primary, secondary };
 };
 
-export const BRANCH_MENU_PULL_REQUEST: ReadonlyArray<string> = [
-  'pullRequest.merge',
-  'pullRequest.mergeWhenGreen',
-  'pullRequest.markReady',
-  'pullRequest.reopen',
-  'pullRequest.editDetails',
-  'pullRequest.requestReview',
-  'pullRequest.convertToDraft',
-  'pullRequest.cancelAutoMerge',
-  'pullRequest.close',
-  'pullRequest.openOnGithub',
-  'pullRequest.copyLink',
-];
+export type BranchMenuSource = 'pullRequest' | 'diff';
 
-export const BRANCH_MENU_DIFF: ReadonlyArray<string> = [
-  'diff.push',
-  'diff.rebase',
-  'diff.rebaseOnto',
-  'diff.changeBase',
-  'diff.copySetupFiles',
-  'diff.copyBranch',
-  'diff.copyPatch',
-  'diff.archiveSession',
-];
-
-const BRANCH_MENU_MAX_ROWS = 5;
-
-const BRANCH_MENU_PRIORITY: ReadonlyArray<string> = [
-  'pullRequest.merge',
-  'pullRequest.mergeWhenGreen',
-  'pullRequest.markReady',
-  'pullRequest.reopen',
-  'pullRequest.cancelAutoMerge',
-  'diff.push',
-  'diff.rebase',
-  'diff.rebaseOnto',
-  'diff.changeBase',
-  'diff.archiveSession',
-  'diff.copySetupFiles',
-  'pullRequest.close',
-  'pullRequest.openOnGithub',
-  'diff.copyBranch',
-  'pullRequest.requestReview',
-  'pullRequest.convertToDraft',
-  'pullRequest.copyLink',
-  'pullRequest.editDetails',
-  'diff.copyPatch',
-];
-
-type MenuRowsParams = {
-  readonly ids: ReadonlyArray<string>;
+type BranchMenuRow = {
+  readonly source: BranchMenuSource;
+  readonly id: string;
 };
 
-export const branchMenuRowsOf = ({ ids }: MenuRowsParams): ReadonlySet<string> =>
-  new Set(BRANCH_MENU_PRIORITY.filter((id) => ids.includes(id)).slice(0, BRANCH_MENU_MAX_ROWS));
+export const BRANCH_PUSH_ROW = 'diff.push';
+
+export const BRANCH_MENU: ReadonlyArray<ReadonlyArray<BranchMenuRow>> = [
+  [
+    { source: 'pullRequest', id: 'pullRequest.openOnGithub' },
+    { source: 'pullRequest', id: 'pullRequest.copyLink' },
+    { source: 'diff', id: 'diff.copyBranch' },
+  ],
+  [
+    { source: 'pullRequest', id: 'pullRequest.convertToDraft' },
+    { source: 'pullRequest', id: 'pullRequest.markReady' },
+    { source: 'pullRequest', id: 'pullRequest.mergeWhenGreen' },
+    { source: 'pullRequest', id: 'pullRequest.cancelAutoMerge' },
+    { source: 'diff', id: BRANCH_PUSH_ROW },
+    { source: 'diff', id: 'diff.rebaseOnto' },
+    { source: 'diff', id: 'diff.copySetupFiles' },
+    { source: 'diff', id: 'diff.archiveSession' },
+  ],
+  [{ source: 'pullRequest', id: 'pullRequest.close' }],
+];
 
 const PUSH_STEPS: ReadonlySet<BranchStep> = new Set<BranchStep>([
   'push',

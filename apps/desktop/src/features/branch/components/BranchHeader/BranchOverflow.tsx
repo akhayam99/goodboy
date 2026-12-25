@@ -15,7 +15,7 @@ import { runObjectActionWithOutcome } from '../../../actions/registry';
 import { toMenuEntries } from '../../../actions/toMenuEntries';
 import { useActionEnv } from '../../../actions/useActionEnv';
 import type { ActionControls } from '../../../actions/useActionControls';
-import { BRANCH_MENU_DIFF, BRANCH_MENU_PULL_REQUEST, branchMenuRowsOf } from '../../branchPrimary';
+import { BRANCH_MENU, BRANCH_PUSH_ROW, type BranchMenuSource } from '../../branchPrimary';
 
 type Props = {
   readonly diffControls: ActionControls;
@@ -26,7 +26,6 @@ type Props = {
 };
 
 const MENU_LABEL = 'Branch actions';
-const PUSH_ID = 'diff.push';
 
 export const BranchOverflow = ({
   diffControls,
@@ -45,58 +44,54 @@ export const BranchOverflow = ({
   const env = useActionEnv({ origin: 'overflow' });
 
   const entries = useMemo((): ReadonlyArray<MenuEntry> => {
-    const listed = [
-      { controls: pullRequestControls, ids: BRANCH_MENU_PULL_REQUEST },
-      { controls: diffControls, ids: BRANCH_MENU_DIFF },
-    ].map(({ controls, ids }) => ({
-      controls,
-      actions: controls.actions.filter(
-        (action) =>
-          ids.includes(action.id) &&
-          !shownIds.includes(action.id) &&
-          (action.id !== PUSH_ID || action.slot === 'menu' || !isRebaseStopOpen),
-      ),
-    }));
-    const rows = branchMenuRowsOf({
-      ids: listed.flatMap(({ actions }) => actions.map((action) => action.id)),
-    });
-    const groups = listed.map(({ controls, actions: candidates }) => {
-      const { target } = controls;
-      const actions = candidates
-        .filter((action) => rows.has(action.id))
-        .map((action) => ({ ...action, confirm: null }));
-      return target === null
-        ? []
-        : toMenuEntries({
-            actions,
-            env,
-            busy:
-              controls.pendingId === null
-                ? null
-                : { actionId: controls.pendingId, word: null, seconds: controls.pendingSeconds },
-            run: async ({ actionId }) => {
-              if (actionId === PUSH_ID) {
-                onPush();
-                return;
-              }
-              const action = controls.actions.find((candidate) => candidate.id === actionId);
-              if (action?.pendingLabel == null) {
-                await runObjectActionWithOutcome({ target, actionId, env });
-                return;
-              }
-              if (controls.heldId !== null && controls.heldId !== actionId) {
-                throw new Error(ANOTHER_ACTION_RUNNING);
-              }
-              controls.trigger({ actionId });
-            },
-          });
-    });
+    const controlsOf = { pullRequest: pullRequestControls, diff: diffControls } satisfies Record<
+      BranchMenuSource,
+      ActionControls
+    >;
+    const groups = BRANCH_MENU.map((rows) =>
+      rows.flatMap(({ source, id }) => {
+        const controls = controlsOf[source];
+        const { target } = controls;
+        const action = controls.actions.find((candidate) => candidate.id === id);
+        const isDrawn =
+          action !== undefined &&
+          !shownIds.includes(id) &&
+          (id !== BRANCH_PUSH_ROW || action.slot === 'menu' || !isRebaseStopOpen);
+        if (target === null || action === undefined || !isDrawn) {
+          return [];
+        }
+        return toMenuEntries({
+          actions: [{ ...action, confirm: null }],
+          env,
+          busy:
+            controls.pendingId === null
+              ? null
+              : { actionId: controls.pendingId, word: null, seconds: controls.pendingSeconds },
+          run: async () => {
+            if (id === BRANCH_PUSH_ROW) {
+              onPush();
+              return;
+            }
+            if (action.pendingLabel === null) {
+              await runObjectActionWithOutcome({ target, actionId: id, env });
+              return;
+            }
+            if (controls.heldId !== null && controls.heldId !== id) {
+              throw new Error(ANOTHER_ACTION_RUNNING);
+            }
+            controls.trigger({ actionId: id });
+          },
+        });
+      }),
+    ).filter((group) => group.length > 0);
     return groups.flatMap((group, index) =>
-      index > 0 && group.length > 0 && groups[index - 1]?.length !== 0
-        ? [{ kind: 'separator' as const, key: `separator-${index}` }, ...group]
-        : group,
+      index === 0 ? group : [{ kind: 'separator' as const, key: `separator-${index}` }, ...group],
     );
-  }, [diffControls, env, isRebaseStopOpen, onPush, pullRequestControls, shownIds]);
+  }, [diffControls, env, onPush, pullRequestControls, shownIds, isRebaseStopOpen]);
+
+  const isRunning = [diffControls.pendingId, pullRequestControls.pendingId].some(
+    (id) => id !== null && !shownIds.includes(id),
+  );
 
   if (!menuShapeOf({ entries }).isWorthAMenu) {
     return null;
@@ -111,7 +106,7 @@ export const BranchOverflow = ({
           label={MENU_LABEL}
           isOpen={dropdown.open}
           size="control"
-          isBusy={entries.some((entry) => entry.kind === 'item' && entry.isBusy === true)}
+          isBusy={isRunning}
           onClick={dropdown.toggle}
         >
           <CONCEPT_ICONS.more size={ICON_SIZE.row} aria-hidden />

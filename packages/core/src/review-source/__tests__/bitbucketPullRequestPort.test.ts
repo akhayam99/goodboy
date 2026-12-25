@@ -199,6 +199,7 @@ describe('bitbucketPullRequestPort writes', () => {
         canEditBody: true,
         canRequestReviewers: true,
         canAskAgain: false,
+        canChangeTarget: false,
         canSetDraft: false,
         canReadChecks: false,
         canChooseMergeMethod: true,

@@ -299,7 +299,9 @@ The header holds one next step, the same on every tab, and never a disabled butt
 
 **Fix checks** starts a Debugger at the first press, and hovering over it names the model. Once the Debugger proposes a fix, the step reads **Start fix**, then **Push fix**.
 
-While an agent works, the header has no filled button. A check agent shows on its check row with **Stop**, and a comment fix run shows on a line under the tabs. Anything blocked waits in **⋯** with its reason.
+While an agent works, the header has no filled button. A check agent shows on its check row with **Stop**, and a comment fix run shows on a line under the tabs. The merge box says why a merge can't go ahead yet. **⋯** always holds the same rows in the same order.
+
+The line under the title says where the pull request goes, such as **into main**. On your own open one, on GitHub and GitLab, it is a button: pick another branch and the target changes, with Undo. **Changes** keeps comparing with the base of your branch.
 
 #### Merge and other actions
 

@@ -55,7 +55,6 @@ import { useBranchControls } from '../../hooks/useBranchControls';
 import { pullRequestStateWordOf } from '../../pullRequestStateWordOf';
 import { BranchNotices } from '../BranchNotices';
 import { BranchStateChip } from './BranchStateChip';
-import { BRANCH_MENU_DIFF } from '../../branchPrimary';
 import { BranchHeader } from './index';
 
 const SESSION_ID = 'session-ledger-export' as SessionId;
@@ -631,14 +630,15 @@ describe('BranchHeader while a rebase runs', () => {
     expect(verb?.textContent).toContain('Replaying 2 of 5');
   });
 
-  it('offers Rebase on main and Rebase on another branch for a branch with no commits that is behind', () => {
+  it('offers one Rebase, on a branch you pick, for a branch with no commits that is behind', () => {
     withMountPr();
     status = statusOf({ ahead: 0, behind: 2 });
     renderHeader({ pr: PR });
 
     fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
-    expect(screen.queryByRole('menuitem', { name: /Rebase on main/ })).not.toBeNull();
-    expect(screen.queryByRole('menuitem', { name: /Rebase on another branch/ })).not.toBeNull();
+    expect(
+      screen.getAllByRole('menuitem', { name: /Rebase/ }).map((row) => row.textContent),
+    ).toEqual(['Rebase…']);
   });
 });
 
@@ -669,7 +669,7 @@ describe('BranchHeader while an action of the branch waits', () => {
     });
     fireEvent.click(more);
 
-    const other = screen.getByRole('menuitem', { name: /Rebase on another branch/ });
+    const other = screen.getByRole('menuitem', { name: /Rebase…/ });
     expect(other.getAttribute('aria-disabled')).toBeNull();
     fireEvent.click(other);
     await waitFor(() => expect(onRebaseOnto).toHaveBeenCalledTimes(1));
@@ -678,7 +678,7 @@ describe('BranchHeader while an action of the branch waits', () => {
 });
 
 describe('BranchHeader blocked reason', () => {
-  it('never draws a disabled primary: a blocked Merge waits in the menu with its reason', () => {
+  it('never draws a blocked Merge, in the header or in the menu: the box says why', () => {
     const readyPr: PullRequestState = { ...PR, isDraft: false, checks: 'pending' };
     withRequest(readyPr);
     status = statusOf({});
@@ -688,8 +688,7 @@ describe('BranchHeader blocked reason', () => {
     expect(screen.queryByRole('button', { name: /Merge/ })).toBeNull();
     expect(titleRowOf().textContent).not.toMatch(/still running/);
     fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
-    const merge = screen.getByRole('menuitem', { name: /Merge/ });
-    expect(merge.getAttribute('aria-disabled')).toBe('true');
+    expect(screen.queryByRole('menuitem', { name: /^Merge$/ })).toBeNull();
   });
 
   it('gives up the primary and the push while a rebase stop is open, the stop panel owns them', () => {
@@ -755,17 +754,7 @@ describe('BranchHeader action row', () => {
 });
 
 describe('BranchHeader overflow', () => {
-  it('holds the pull request verbs and Change base, never a worktree verb of the identity menu', () => {
-    expect(BRANCH_MENU_DIFF).toEqual([
-      'diff.push',
-      'diff.rebase',
-      'diff.rebaseOnto',
-      'diff.changeBase',
-      'diff.copySetupFiles',
-      'diff.copyBranch',
-      'diff.copyPatch',
-      'diff.archiveSession',
-    ]);
+  it('holds the pull request verbs, never a worktree verb of the identity menu', () => {
     withMountPr();
     status = statusOf({ changed: 3 });
     renderHeader({ pr: PR });
@@ -777,6 +766,64 @@ describe('BranchHeader overflow', () => {
     const labels = screen.queryAllByRole('menuitem').map((item) => item.textContent ?? '');
     expect(labels.some((label) => label.startsWith('Open in Terminal'))).toBe(false);
     expect(labels.some((label) => /Edit commits|Restore a backup/.test(label))).toBe(false);
+  });
+});
+
+describe('the menu of an own open pull request', () => {
+  const SAME_ROWS = [
+    'Open on GitHub',
+    'Copy pull request link',
+    'Copy branch name',
+    'Convert to draft',
+    'Rebase…',
+    'Copy setup files',
+    'Close pull request',
+  ];
+  const open: PullRequestState = { ...PR, isDraft: false };
+
+  it.each([
+    { name: 'ready to merge', pr: open, step: 'merge' as const, at: statusOf({}) },
+    {
+      name: 'a check failed',
+      pr: { ...open, checks: 'failure' as const },
+      step: null,
+      at: statusOf({}),
+    },
+    { name: 'behind main', pr: open, step: 'rebase' as const, at: statusOf({ behind: 4 }) },
+    { name: 'work not committed', pr: open, step: null, at: statusOf({ changed: 2 }) },
+    {
+      name: 'conflicts',
+      pr: { ...open, mergeable: false },
+      step: 'rebase' as const,
+      at: statusOf({ behind: 2 }),
+    },
+    {
+      name: 'commits to push',
+      pr: open,
+      step: 'merge' as const,
+      at: { ...statusOf({}), upstreamDistance: { kind: 'known' as const, ahead: 2, behind: 0 } },
+    },
+  ])('holds the same seven rows in the same order: $name', ({ pr, step, at }) => {
+    withRequest(pr);
+    status = at;
+    renderHeader({ pr, nextStep: step });
+    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
+
+    expect(screen.getAllByRole('menuitem').map((row) => row.textContent)).toEqual(SAME_ROWS);
+  });
+
+  it('adds the push while the header does not draw it: main moved and commits wait', () => {
+    withRequest(open);
+    status = {
+      ...statusOf({ behind: 2 }),
+      upstreamDistance: { kind: 'known', ahead: 2, behind: 0 },
+    };
+    renderHeader({ pr: open });
+    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
+
+    const rows = screen.getAllByRole('menuitem').map((row) => row.textContent ?? '');
+    expect(rows.filter((row) => !SAME_ROWS.includes(row))).toEqual(['Push 2 commits']);
+    expect(rows.filter((row) => SAME_ROWS.includes(row))).toEqual(SAME_ROWS);
   });
 });
 

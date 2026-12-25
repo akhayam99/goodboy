@@ -111,6 +111,9 @@ const githubFake = (): Fake => {
       if (args[0] === 'repo') {
         return jsonOk({ squashMergeAllowed: true });
       }
+      if (args[0] === 'api' && joined.includes('PATCH')) {
+        return jsonOk({ base: { ref: (args.at(-1) ?? '').replace('base=', '') } });
+      }
       if (args[0] === 'pr') {
         return { stdout: '', stderr: '', exitCode: 0 };
       }
@@ -357,6 +360,7 @@ describe.each(SOURCES)('review source contract on %s', (name, build) => {
         canEditBody: () => port.updateBody({ body: 'Rewritten' }),
         canRequestReviewers: () => port.requestReviewers({ logins: ['kenji-w'] }),
         canAskAgain: () => port.requestReviewers({ logins: ['kenji-w'] }),
+        canChangeTarget: () => port.changeTarget({ target: 'release/2.4' }),
         canSetDraft: () => port.setDraft({ isDraft: false }),
         canReadChecks: async () => (await port.read()).checks,
         canChooseMergeMethod: () => port.merge({ method: 'squash', expectedHeadSha: null }),
