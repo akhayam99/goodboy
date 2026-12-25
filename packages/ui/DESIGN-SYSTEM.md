@@ -641,7 +641,8 @@ A group is a `SectionLabel` title and its rows on the page background:
 `variant="card"` is the one filled surface, for a true list, with no border and
 no shadow. `SectionHeader` shows its `hint` as a tooltip on the title, never as
 a line. A `FieldRow` reads label `text-ui` in foreground over help `text-meta` in muted,
-and every control ends on the right edge of one fixed-width trailing cell.
+2px apart, with 16px to the next field. It is at most 600px wide (`--form`), so the
+control stays near its name on any window.
 
 Ten roles, no more. What an agent says is `text-prose`; what the machine
 reports about it is one `text-meta` line under it. The names `text-lead`,
@@ -1245,6 +1246,7 @@ holds the mechanics.
 | `PANE_RHYTHM.below.section`             | `pb-default` (16)                  | a tool page head (`rhythm="section"`), before the body           |
 | `PANE_RHYTHM.head.block`                | `gap-tight` (8)                    | blocks of a page header: title and meta, tabs, toolbar           |
 | `PANE_RHYTHM.transcript.turns` / blocks | `gap-section` / `gap-default`      | turns of a transcript, then the blocks inside one turn           |
+| `--form`                                | 600px                              | Settings pages (`PageColumn width="form"`) and every `FieldRow`  |
 | `--measure`                             | 720px                              | prose, the chat room (`PageColumn width="measure"`)              |
 | `--reading`                             | 880px                              | an agent conversation: transcript and composer                   |
 | `--column-max`                          | 960px                              | the page column (`PageColumn`)                                   |

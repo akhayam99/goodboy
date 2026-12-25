@@ -60,13 +60,17 @@ describe('FieldRow', () => {
     expect(second?.querySelector('button')?.textContent).toBe('reset');
   });
 
-  it('spaces fields 16 apart outside a band and 8 apart inside one', () => {
+  it('keeps 2 inside a field and 16 between two, in a band and outside one, in a 600 column', () => {
     const { container, rerender } = render(
       <FieldRow label="Theme">
         <button type="button">Dark</button>
       </FieldRow>,
     );
-    expect(container.firstElementChild?.className).toContain('py-2');
+    const shape = container.firstElementChild?.className.split(' ');
+    expect(shape).toEqual(
+      expect.arrayContaining(['py-2', 'first:pt-0', 'last:pb-0', 'max-w-[var(--form)]']),
+    );
+    expect(screen.getByText('Theme').parentElement?.className).toContain('gap-0.5');
 
     rerender(
       <Band>
@@ -76,6 +80,7 @@ describe('FieldRow', () => {
       </Band>,
     );
     const row = container.querySelector('[data-band]')?.firstElementChild;
-    expect(row?.className).toContain('py-1');
+    expect(container.querySelector('[data-band]')?.className).toContain('gap-tight');
+    expect(row?.className).toContain('[[data-band]>&]:py-1');
   });
 });

@@ -434,7 +434,7 @@ const askChipAwayFrom = async ({ lens }: { readonly lens: string }): Promise<Ask
   return requireValue({ value: found });
 };
 
-const RAIL_TOKEN = /^(mx-auto|max-w-\[var\(--(column|measure)-frame\)\])$/;
+const RAIL_TOKEN = /^(mx-auto|max-w-\[var\(--(column|measure|form)-frame\)\])$/;
 
 const railOf = (element: Element | null): string => {
   const column = element?.closest<HTMLElement>('[data-page-column]') ?? null;
@@ -446,6 +446,8 @@ const railOf = (element: Element | null): string => {
 };
 
 const COLUMN_RAIL = 'column mx-auto max-w-[var(--column-frame)]';
+
+const FORM_RAIL = 'form mx-auto max-w-[var(--form-frame)]';
 
 const MEASURE_RAIL = 'measure mx-auto max-w-[var(--measure-frame)]';
 
@@ -765,7 +767,7 @@ describe('moving across every place keeps one frame', () => {
     ].filter((column) => column.getAttribute('data-width') !== 'full');
     expect(settingsColumns.length).toBeGreaterThan(0);
     for (const column of settingsColumns) {
-      expect(['column', 'measure']).toContain(column.getAttribute('data-width'));
+      expect(column.getAttribute('data-width')).toBe('form');
     }
   });
 
@@ -845,7 +847,7 @@ describe('moving across every place keeps one frame', () => {
         header: shown('[data-slot="pane-header"]'),
         body: shown('[data-slot="pane-body"]'),
       },
-      rail: COLUMN_RAIL,
+      rail: FORM_RAIL,
     });
   });
 

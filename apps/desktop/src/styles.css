@@ -263,7 +263,9 @@
   --column-max: 960px;
   --column-frame: calc(var(--column-max) + 48px);
   --measure: 720px;
+  --form: 600px;
   --measure-frame: calc(var(--measure) + 48px);
+  --form-frame: calc(var(--form) + 48px);
 
   --container-chrome-wide: 1280px;
   --container-page-title: 560px;

@@ -31,6 +31,12 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
   {
     page: 'settings',
     files: ['features/settings/components/SettingsStudio/AppScopePanel.tsx'],
+    prop: 'page=\\{appSectionPage\\(',
+  },
+  {
+    page: 'storage',
+    files: ['features/settings/components/SettingsStudio/AppScopePanel.tsx'],
+    prop: 'page=\\{appSectionPage\\(',
   },
   {
     page: 'connections',
@@ -108,7 +114,8 @@ const PAGE_KIND_MEASURE: Readonly<Record<string, PageColumnWidth>> = {
   inbox: 'column',
   chat: 'measure',
   workflows: 'column',
-  settings: 'column',
+  settings: 'form',
+  storage: 'column',
   calendar: 'full',
   yourList: 'column',
   calendarMeeting: 'column',

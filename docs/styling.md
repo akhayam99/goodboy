@@ -410,11 +410,12 @@ column and measure nothing until they are pointed at the rail.
 A page root names its kind (`page="overview"`, `page="terminal"`) and
 `PAGE_MEASURE` in `packages/ui/src/frameGeometry.ts` gives the column it sits on:
 
-| Measure | Pages                                                                                                                                                      |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| column  | Overview, Runs, a run, an Auto run, Artifacts, a plan or report, Questions, the branch pages, Tasks, Workflows, Settings, Monitoring, Notifications, Guide |
-| measure | an agent conversation and the chat room (header, thread, composer)                                                                                         |
-| full    | the Board, the Terminal, the Browser                                                                                                                       |
+| Measure | Pages                                                                                                                                                     |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| column  | Overview, Runs, a run, an Auto run, Artifacts, a plan or report, Questions, the branch pages, Tasks, Workflows, Storage, Monitoring, Notifications, Guide |
+| form    | Settings (600px), but for Storage, which holds tables                                                                                                     |
+| measure | an agent conversation and the chat room (header, thread, composer)                                                                                        |
+| full    | the Board, the Terminal, the Browser                                                                                                                      |
 
 A loading page draws `PageSkeleton` with the same kind, so its title bar and
 body start where the page will: `STUDIO_META[kind].skeleton` names the body shape
