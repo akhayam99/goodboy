@@ -68,6 +68,7 @@ const actions = (): ColumnActions => ({
   openNewChat: vi.fn(),
   openConnections: vi.fn(),
   openWorkspacePage: vi.fn(),
+  openMail: vi.fn(),
   openCalendar: vi.fn(),
   openImpact: vi.fn(),
   openSettings: vi.fn(),

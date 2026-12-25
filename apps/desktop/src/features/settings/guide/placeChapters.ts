@@ -118,6 +118,32 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     links: [],
   },
   {
+    id: 'mail',
+    group: 'places',
+    place: 'mail',
+    title: NAMES.mail,
+    lead: `${placeMeaning({ id: 'mail' })} Nothing in your mailbox is sent, moved or deleted.`,
+    points: [
+      {
+        term: 'For you',
+        desc: 'Mail that waits for you: a person who asks something, a review, a bill to pay. Each row offers the one job it calls for.',
+      },
+      {
+        term: 'Good to know',
+        desc: 'Cards with the fact in large type: a parcel that arrives, a payment, a meeting.',
+      },
+      {
+        term: 'Put away',
+        desc: 'Newsletters, receipts and notices, each in one closed group.',
+      },
+      {
+        term: 'Check sender',
+        desc: 'Says who signed the mail, how old the domain is and where the links go. It runs when you press it.',
+      },
+    ],
+    links: [],
+  },
+  {
     id: 'calendar',
     group: 'places',
     place: 'calendar',

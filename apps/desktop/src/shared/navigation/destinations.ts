@@ -11,6 +11,7 @@ export type DestinationId =
   | 'inbox'
   | 'workflows'
   | 'chat'
+  | 'mail'
   | 'calendar'
   | 'workspacePage'
   | 'voice'
@@ -65,6 +66,7 @@ export const PLACE_ORDER = [
   'home',
   'board',
   'inbox',
+  'mail',
   'chat',
   'calendar',
   'workspacePage',
@@ -77,12 +79,13 @@ export const PLACE_ORDER = [
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
 export const CHORD_PLACE_ORDER: ReadonlyArray<(typeof PLACE_ORDER)[number]> = PLACE_ORDER.filter(
-  (id) => id !== 'voice' && id !== 'workspacePage',
+  (id) => id !== 'voice' && id !== 'workspacePage' && id !== 'mail',
 );
 
 export const RAIL_ORDER = [
   'board',
   'inbox',
+  'mail',
   'chat',
   'calendar',
   'workspacePage',
@@ -151,6 +154,17 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     aliases: [],
     group: 'daily',
     meaning: 'Ask about the workspace without starting a session.',
+  },
+  {
+    id: 'mail',
+    label: NAMES.mail,
+    icon: CONCEPT_ICONS.mail,
+    menuId: 'menu.mail',
+    home: 'column',
+    scope: 'workspace',
+    aliases: ['Email', 'Posta'],
+    group: 'daily',
+    meaning: 'The mail that needs you, apart from the rest.',
   },
   {
     id: 'calendar',

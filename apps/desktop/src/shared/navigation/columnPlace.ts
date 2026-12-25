@@ -54,6 +54,7 @@ export const columnPlaceOf = ({
 
 const STUDIO_OVER_SESSION: ReadonlySet<ColumnPlace> = new Set<ColumnPlace>([
   'inbox',
+  'mail',
   'chat',
   'calendar',
   'workspacePage',

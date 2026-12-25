@@ -5,10 +5,12 @@ import { openHome } from '../../../shared/navigation/openHome';
 
 type Params = Omit<
   ColumnActions,
-  'openConnections' | 'openCalendar' | 'openWorkspacePage' | 'openHome'
+  'openConnections' | 'openMail' | 'openCalendar' | 'openWorkspacePage' | 'openHome'
 >;
 
 const openConnections = (): void => openDestination({ id: 'connections' });
+
+const openMail = (): void => openDestination({ id: 'mail' });
 
 const openCalendar = (): void => openDestination({ id: 'calendar' });
 
@@ -30,6 +32,7 @@ export const useColumnActions = ({
       openInbox,
       openChat,
       openNewChat,
+      openMail,
       openCalendar,
       openWorkspacePage,
       openConnections,

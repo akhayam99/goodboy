@@ -60,6 +60,7 @@ const ACTIONS: ColumnActions = {
   openChat: noop,
   openNewChat: noop,
   openConnections: noop,
+  openMail: noop,
   openCalendar: noop,
   openWorkspacePage: noop,
   openImpact: noop,
