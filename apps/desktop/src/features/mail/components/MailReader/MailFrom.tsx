@@ -21,8 +21,9 @@ export const MailFrom = ({ entry, isChecking, onCheck }: Props) => {
         <span className="truncate text-heading text-foreground">
           {sender.name === '' ? sender.address : sender.name}
         </span>
-        <span className="break-all text-meta text-muted-foreground">
-          {`${sender.address}, ${entry.ago}`}
+        <span className="flex min-w-0 flex-wrap gap-x-1 text-meta text-muted-foreground">
+          <span className="min-w-0 truncate">{`${sender.address},`}</span>
+          <span className="shrink-0">{entry.ago}</span>
         </span>
       </div>
       <Button

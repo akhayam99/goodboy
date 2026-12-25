@@ -19,7 +19,7 @@ const WORDS = { ok: 'Fine', bad: 'Wrong', unknown: 'Unknown' } as const;
 export const MailCheckRow = ({ row }: Props) => {
   const Icon = ICONS[row.tone];
   return (
-    <li data-tone={row.tone} className="flex min-h-8 min-w-0 items-center gap-tight text-ui">
+    <li data-tone={row.tone} className="flex min-h-8 min-w-0 items-center gap-tight py-1 text-ui">
       <span className="flex w-5 shrink-0">
         <Icon
           size={ICON_SIZE.row}

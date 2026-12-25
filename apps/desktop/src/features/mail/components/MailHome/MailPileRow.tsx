@@ -26,7 +26,10 @@ export const MailPileRow = ({ pile, isOpen, cursor, onToggle, onHide, onOpen }: 
         selected={false}
         isExpanded={isOpen}
         onClick={onToggle}
-        className="h-10 min-w-0 items-center gap-default px-tight"
+        className={cn(
+          'relative isolate h-10 min-w-0 items-center gap-default px-0 hover:bg-transparent',
+          'before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 before:rounded-md hover:before:bg-hover',
+        )}
       >
         <span className="flex w-20 shrink-0 gap-1">
           {pile.faces.map((face) => (
