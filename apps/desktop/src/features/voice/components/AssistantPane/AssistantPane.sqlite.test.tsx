@@ -718,6 +718,56 @@ describe('the Goodboy pane in the dock', () => {
     expect(screen.queryByRole('button', { name: NAMES.retryVoiceCommand })).toBeNull();
   });
 
+  it('says who is out, keeps the raw text behind Details and offers the sign-in', () => {
+    const line = "Codex isn't signed in.";
+    seedTurn({
+      id: 'turn-out',
+      said: 'switch to light theme',
+      status: 'failed',
+      items: [{ kind: 'end', text: line }],
+    });
+    store.setState({
+      voiceHeard: {
+        id: 'turn-out',
+        captureId: null,
+        source: 'typed',
+        language: 'en',
+        said: 'switch to light theme',
+        pendingWords: '',
+        verdict: 'failed',
+        error: line,
+        failure: {
+          line,
+          detail: 'unexpected status 401 Unauthorized',
+          signIn: 'codex',
+        },
+      },
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    screen.getByText(line);
+    screen.getByRole('button', { name: 'Sign in to Codex' });
+    screen.getByRole('button', { name: NAMES.retryVoiceCommand });
+    expect(screen.queryByText(/401 Unauthorized/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    screen.getByText(/401 Unauthorized/);
+  });
+
+  it('shows in one quiet line which provider stood in', () => {
+    seedTurn({
+      id: 'turn-stand-in',
+      said: 'what runs now',
+      items: [
+        { kind: 'standIn', text: 'Codex is at its limit until 16:00. Claude answered.' },
+        { kind: 'answer', markdown: 'Two agents run.', refs: [], asOf: null },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    screen.getByText('Codex is at its limit until 16:00. Claude answered.');
+    screen.getByText('Two agents run.');
+  });
+
   it('draws no bubble while nothing is heard, then the words heard as plain text', () => {
     render(<AssistantPane onClose={() => undefined} />);
     act(() => store.getState().voiceListen({ captureId: 'capture-live' }));

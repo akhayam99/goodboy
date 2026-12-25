@@ -37,7 +37,17 @@ vi.mock('@goodboy/core/workflows', async (importOriginal) => {
   };
 });
 
+import { runSideJob } from '../providerLimits/runSideJob';
 import { startWorkflowGeneration } from './startWorkflowGeneration';
+
+type StateParams = {
+  readonly state: object;
+};
+
+const getOf = ({ state }: StateParams): never => {
+  const get = () => ({ ...state, runSideJob: runSideJob({ set: vi.fn(), get }) });
+  return get as never;
+};
 
 describe('startWorkflowGeneration', () => {
   it('saves an agent-drafted preset as custom', async () => {
@@ -81,7 +91,7 @@ describe('startWorkflowGeneration', () => {
     const set = vi.fn((updater: (current: typeof state) => Partial<typeof state>) => {
       Object.assign(state, updater(state));
     });
-    const generate = startWorkflowGeneration(set as never, (() => state) as never);
+    const generate = startWorkflowGeneration(set as never, getOf({ state }));
 
     const accepted = await generate({
       workspaceId: 'ws-1' as never,
@@ -130,7 +140,7 @@ describe('startWorkflowGeneration', () => {
     const set = vi.fn((updater: (current: typeof state) => Partial<typeof state>) => {
       Object.assign(state, updater(state));
     });
-    const generate = startWorkflowGeneration(set as never, (() => state) as never);
+    const generate = startWorkflowGeneration(set as never, getOf({ state }));
 
     await generate({
       workspaceId: 'ws-1' as never,
@@ -179,7 +189,7 @@ describe('startWorkflowGeneration', () => {
     const set = vi.fn((updater: (current: typeof state) => Partial<typeof state>) => {
       Object.assign(state, updater(state));
     });
-    const generate = startWorkflowGeneration(set as never, (() => state) as never);
+    const generate = startWorkflowGeneration(set as never, getOf({ state }));
 
     await generate({
       workspaceId: 'ws-1' as never,
@@ -225,7 +235,7 @@ describe('startWorkflowGeneration', () => {
     const set = vi.fn((updater: (current: typeof state) => Partial<typeof state>) => {
       Object.assign(state, updater(state));
     });
-    const generate = startWorkflowGeneration(set as never, (() => state) as never);
+    const generate = startWorkflowGeneration(set as never, getOf({ state }));
 
     await generate({
       workspaceId: 'ws-1' as never,
@@ -287,7 +297,7 @@ describe('startWorkflowGeneration', () => {
     const set = vi.fn((updater: (current: typeof state) => Partial<typeof state>) => {
       Object.assign(state, updater(state));
     });
-    const generate = startWorkflowGeneration(set as never, (() => state) as never);
+    const generate = startWorkflowGeneration(set as never, getOf({ state }));
 
     await generate({
       workspaceId: 'ws-1' as never,
@@ -378,7 +388,7 @@ describe('startWorkflowGeneration model metadata', () => {
 
     const accepted = await startWorkflowGeneration(
       set as never,
-      (() => state) as never,
+      getOf({ state }),
     )({
       workspaceId: 'ws-1' as never,
       description: 'Review and ship this change',

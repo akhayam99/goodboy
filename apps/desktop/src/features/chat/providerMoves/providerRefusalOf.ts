@@ -1,8 +1,8 @@
+import { classifyProviderError } from '@goodboy/core/providers';
 import type { FailoverCause } from '@goodboy/core/auto';
 import type { ProviderId, ProviderRunId } from '@goodboy/types';
 import type { ExecutedAgentRouting } from '../../../store/slices/turn/executedAgentRouting';
 import { providerIdOf } from '../../../shared/utils/providerIdOf';
-import { classifyProviderError } from '../classifyProviderError';
 import type { TranscriptItem } from '../utils/transcript-items';
 
 type Params = {
@@ -31,7 +31,7 @@ export const providerRefusalOf = ({ item, routings }: Params): ProviderRefusal |
   }
   const from = providerIdOf({ value: routings[item.runId]?.provider ?? null });
   const { kind } = classifyProviderError({ message: item.message });
-  if (from === null || kind === 'other' || kind === 'cli_too_old') {
+  if (from === null || kind === 'other' || kind === 'cli_too_old' || kind === 'timeout') {
     return null;
   }
   return { runId: item.runId, from, cause: kind, detail: item.message };

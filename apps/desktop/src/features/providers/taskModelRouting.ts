@@ -1,11 +1,13 @@
-import { planTaskModelFallback, type HiddenModels } from '@goodboy/core/providers';
+import {
+  type ProviderErrorClassification,
+  planTaskModelFallback,
+  type HiddenModels,
+} from '@goodboy/core/providers';
 import type { ProviderId, TaskModelPreference } from '@goodboy/types';
-import type { ProviderErrorClassification } from '../chat/classifyProviderError';
 import type { ProviderCooldowns } from './routing';
 
 const USAGE_LIMIT_COOLDOWN_MS = 30 * 60 * 1000;
 const RATE_LIMIT_COOLDOWN_MS = 60 * 1000;
-const AUTHENTICATION_COOLDOWN_MS = 5 * 60 * 1000;
 
 type CoolingDownParams = {
   readonly cooldowns: ProviderCooldowns;
@@ -76,9 +78,6 @@ const cooldownUntilFor = ({ failure, nowMs }: CooldownUntilParams): number | nul
   }
   if (failure.kind === 'rate_limit') {
     return nowMs + RATE_LIMIT_COOLDOWN_MS;
-  }
-  if (failure.kind === 'authentication') {
-    return nowMs + AUTHENTICATION_COOLDOWN_MS;
   }
   return null;
 };

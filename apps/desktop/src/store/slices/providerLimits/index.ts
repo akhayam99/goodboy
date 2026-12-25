@@ -4,6 +4,7 @@ import { probeProviderLimits } from './probeProviderLimits';
 import { recordProviderLimits } from './recordProviderLimits';
 import { refreshClaudeUsage } from './refreshClaudeUsage';
 import { refreshCodexLimits } from './refreshCodexLimits';
+import { runSideJob } from './runSideJob';
 import { providerLimitsInitialState } from './state';
 import type { ProviderLimitsSlice } from './types';
 import type { SliceDeps } from '../../slice-types';
@@ -16,4 +17,5 @@ export const createProviderLimitsSlice = ({ set, get }: SliceDeps): ProviderLimi
   refreshClaudeUsage: refreshClaudeUsage({ set, get }),
   probeProviderLimits: probeProviderLimits(get),
   consumeCodexResetCredit: consumeCodexResetCredit(set, get),
+  runSideJob: runSideJob({ set, get }),
 });

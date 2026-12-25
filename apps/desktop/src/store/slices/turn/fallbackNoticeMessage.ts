@@ -22,6 +22,8 @@ const reasonFor = ({ failure }: { readonly failure: TurnFailureKind }): string =
       return 'does not accept this model';
     case 'cli_too_old':
       return 'runs a CLI too old for this model';
+    case 'timeout':
+      return 'took too long';
     case 'other':
       return 'failed';
     default: {

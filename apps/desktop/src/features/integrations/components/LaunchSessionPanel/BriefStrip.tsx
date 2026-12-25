@@ -35,7 +35,7 @@ export const BriefStrip = ({ source, entry, isShowingBrief, onToggle, onRetry }:
     {entry.status === 'failed' && (
       <>
         <span role="alert" className="min-w-0 flex-1 truncate text-meta text-danger">
-          {`Couldn't write a brief. ${issueBriefFailureText({ failure: entry.failure })}`}
+          {`Couldn't write a brief. ${issueBriefFailureText(entry)}`}
         </span>
         <Button variant="ghost" size="sm" onClick={onRetry}>
           Retry

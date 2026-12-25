@@ -1,8 +1,6 @@
 export {
   Summarizer,
-  SummarizerCliError,
   SummarizerParseError,
-  SummarizerSpawnError,
   type ContextSlotDelta,
   type ContextSlotDeltaUpsert,
   type SummarizeInput,

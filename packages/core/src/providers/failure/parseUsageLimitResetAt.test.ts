@@ -34,4 +34,37 @@ describe('parseUsageLimitResetAt', () => {
     expect(parseUsageLimitResetAt({ message: 'try again at 25:99', nowMs: NOW })).toBeNull();
     expect(parseUsageLimitResetAt({ message: 'try again at 15:10 PM', nowMs: NOW })).toBeNull();
   });
+
+  it('reads a date a few days away', () => {
+    expect(
+      parseUsageLimitResetAt({ message: 'or try again at Aug 2nd, 2026 2:48 PM.', nowMs: NOW }),
+    ).toBe(new Date(2026, 7, 2, 14, 48).getTime());
+  });
+
+  it('reads a clock in the time zone the provider names', () => {
+    expect(
+      parseUsageLimitResetAt({
+        message: "You've hit your limit · resets 3pm (Europe/Rome)",
+        nowMs: Date.UTC(2026, 6, 30, 7, 0),
+      }),
+    ).toBe(Date.UTC(2026, 6, 30, 13, 0));
+  });
+
+  it('moves a zoned clock that already passed to the next day', () => {
+    expect(
+      parseUsageLimitResetAt({
+        message: "You've hit your limit · resets 1am (Europe/Rome)",
+        nowMs: Date.UTC(2026, 6, 30, 21, 0),
+      }),
+    ).toBe(Date.UTC(2026, 6, 30, 23, 0));
+  });
+
+  it('counts the time left when the provider gives a span', () => {
+    expect(
+      parseUsageLimitResetAt({
+        message: '5 hour usage limit reached. It will reset in 2 hours 10 minutes.',
+        nowMs: NOW,
+      }),
+    ).toBe(NOW + 130 * 60 * 1000);
+  });
 });

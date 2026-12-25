@@ -68,7 +68,8 @@ export type VoiceTurnItem =
       readonly asOf: string | null;
     }
   | { readonly kind: 'end'; readonly text: string }
-  | { readonly kind: 'heard'; readonly raw: string };
+  | { readonly kind: 'heard'; readonly raw: string }
+  | { readonly kind: 'standIn'; readonly text: string };
 
 export type VoiceTurnOrigin = 'user' | 'watch';
 

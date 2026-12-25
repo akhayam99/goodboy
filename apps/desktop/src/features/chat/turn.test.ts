@@ -1,3 +1,5 @@
+import { classifyProviderError } from '@goodboy/core/providers';
+import { CONNECTOR_NOISE } from '@goodboy/core/provider-run-ends';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
@@ -152,6 +154,42 @@ describe('runTurn', () => {
       'provider exited without a response. check that the CLI is configured correctly.',
     );
     expect(unlistenMock).toHaveBeenCalledOnce();
+  });
+
+  it('says that the network was lost, not what a connector logged', async () => {
+    const runId = brandId<ProviderRunId>({ value: 'offline-codex-run' });
+    const lines = [
+      { type: 'thread.started', thread_id: 'thread-offline' },
+      { type: 'error', message: 'Reconnecting... waiting for network (Connection failed)' },
+    ];
+    invokeMock.mockImplementation(async (command: string) => {
+      if (command === 'turn_spawn') {
+        for (const line of lines) {
+          capturedListeners[0]?.({ runId, type: 'line', line: JSON.stringify(line) });
+        }
+        capturedListeners[0]?.({ runId, type: 'end', exit_code: 1, stderr: CONNECTOR_NOISE });
+      }
+      return runId;
+    });
+    const seen: Array<string> = [];
+
+    const reading = async () => {
+      for await (const event of runTurn({
+        runId,
+        provider: 'codex',
+        model: 'gpt-5.6-terra',
+        workingDir: '/tmp/worktree',
+        writableRoots: [],
+        prompt: 'hello',
+      })) {
+        seen.push(event.kind);
+      }
+    };
+    const error = await reading().catch((thrown: unknown) => thrown);
+    const message = error instanceof Error ? error.message : '';
+
+    expect(seen).toEqual(['provider_session_init']);
+    expect(classifyProviderError({ message }).kind).toBe('unreachable');
   });
 
   it('surfaces stderr when a provider exits without parseable events', async () => {

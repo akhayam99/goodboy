@@ -178,19 +178,7 @@ export class LearningExtractor {
       ...(this.workingDir != null && { workingDir: this.workingDir }),
       invokeFn: this.invokeFn,
     });
-    if ((result.exitCode ?? 0) !== 0) {
-      throw new LearningExtractorError(
-        `learning cli exited with code ${result.exitCode ?? 'null'}`,
-        result.stderr,
-      );
-    }
     const output = extractAuxOutput({ providerId: this.providerId, stdout: result.stdout });
-    if (output.isError) {
-      throw new LearningExtractorError(
-        output.errorMessage ?? 'learning cli reported an error',
-        result.stdout,
-      );
-    }
     const usage: SummarizerUsage = {
       ...output.usage,
       estimatedCostUsd: computeProviderCostUsd({

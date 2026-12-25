@@ -60,9 +60,6 @@ export const rewriteWorkflowGoal = async (
     ...(deps.workingDir != null && { workingDir: deps.workingDir }),
     invokeFn: deps.invokeFn,
   });
-  if ((result.exitCode ?? 0) !== 0) {
-    return null;
-  }
 
   const cleaned = extractAuxOutput({
     providerId: deps.providerId,

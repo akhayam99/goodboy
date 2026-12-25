@@ -200,9 +200,14 @@ export const submitUtterance =
     }
     const unplanned = { set, get, heardId, said, language, source, workspaceId };
     if (route.kind === 'failed') {
-      const error = `Couldn't plan these words: ${route.reason}`;
+      const { failure, reason } = route;
+      const error = failure === undefined ? `Couldn't plan these words: ${reason}` : reason;
       await writeUnplanned({ ...unplanned, outcome: error });
-      patchHeard({ set, heardId, patch: { verdict: 'failed', error } });
+      patchHeard({
+        set,
+        heardId,
+        patch: { verdict: 'failed', error, ...(failure !== undefined && { failure }) },
+      });
       return 'notUnderstood';
     }
     if (route.kind === 'clarify') {

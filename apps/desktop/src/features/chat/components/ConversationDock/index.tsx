@@ -62,7 +62,7 @@ export const ConversationDock = ({
           />
         ) : null}
         {lead}
-        {failure === null ? null : <DockFailureLine failure={failure} />}
+        {failure === null ? null : <DockFailureLine failure={failure} agentId={agentId} />}
         {stopped === null || agentId === null || failure !== null ? null : (
           <DockStoppedLine sessionId={session.id} agentId={agentId} stopped={stopped} />
         )}

@@ -15,7 +15,7 @@ fn answers_one_eval_prompt() {
     let prompt = fs::read(input).expect("the eval wrote the prompt");
     let args: SummarizeArgs = serde_json::from_slice(&prompt).expect("the prompt is valid");
     let registry = SummarizeRegistry::new();
-    let result = run_summarize(&registry.0, args).expect("the one-shot starts");
+    let result = run_summarize(&registry.0, &args, &[]).expect("the one-shot starts");
     let answer = serde_json::to_vec(&result).expect("the answer is plain data");
     fs::write(output, answer).expect("the answer is saved for the eval");
 }

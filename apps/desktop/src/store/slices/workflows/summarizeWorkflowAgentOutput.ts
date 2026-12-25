@@ -4,6 +4,8 @@ import { selectTaskModel } from '../../runtime/models/selectTaskModel';
 import { routeTaskModel } from '../../../features/providers/taskModelRouting';
 import { modelLabel } from '../../../features/chat/utils/chat-constants';
 import { stepForAgent } from '../../../features/workflows/stepForAgent';
+import { providersOutLineOf } from '../../../features/providers/failure/providersOutLineOf';
+import { helperProvidersOutOf } from '../providerLimits/helperProvidersOutOf';
 import { summarizeAgentOutput } from './summarizeAgentOutput';
 import { notifyStepSummaryFailed, resolveStepSummaryNotice } from './stepSummaryNotice';
 import { getSessionRepo } from '../worktrees/getSessionRepo';
@@ -77,7 +79,8 @@ export const summarizeWorkflowAgentOutput = async ({
     nowMs: Date.now(),
   });
   if (taskModel === null) {
-    notifyStepSummaryFailed({ get, sessionId, agent, attempts: [] });
+    const outs = helperProvidersOutOf({ get, sessionId });
+    notifyStepSummaryFailed({ get, sessionId, agent, line: providersOutLineOf({ outs }) });
     return fallbackStepOutputSummary({ output });
   }
   const worktreePath = getSessionRepo({ get, sessionId })?.worktreePath ?? null;
@@ -115,7 +118,7 @@ export const summarizeWorkflowAgentOutput = async ({
     return result.summary;
   }
   if (result.degraded) {
-    notifyStepSummaryFailed({ get, sessionId, agent, attempts: result.attempts });
+    notifyStepSummaryFailed({ get, sessionId, agent, line: result.line ?? '' });
     return result.summary;
   }
   resolveStepSummaryNotice({ get, sessionId });

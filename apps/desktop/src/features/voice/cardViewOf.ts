@@ -1,3 +1,4 @@
+import type { ProviderId } from '@goodboy/types';
 import type { Plan } from '../commands/plan';
 import type {
   VoiceHeard,
@@ -57,13 +58,20 @@ export type CardView =
       readonly id: string;
       readonly line: string;
       readonly canUndo: boolean;
+      readonly standIn?: string;
     }
-  | { readonly kind: 'answer'; readonly id: string; readonly markdown: string }
+  | {
+      readonly kind: 'answer';
+      readonly id: string;
+      readonly markdown: string;
+      readonly standIn?: string;
+    }
   | {
       readonly kind: 'failed';
       readonly id: string;
       readonly reason: string;
       readonly retry: 'turn' | 'phrase' | null;
+      readonly signIn?: ProviderId;
     }
   | { readonly kind: 'unheard'; readonly id: string; readonly line: string };
 
@@ -137,11 +145,13 @@ type EndsParams = {
 type Ends = {
   readonly answer: string | null;
   readonly end: string | null;
+  readonly standIn: string | null;
 };
 
 const endsOf = ({ turn }: EndsParams): Ends => {
   let answer: string | null = null;
   let end: string | null = null;
+  let standIn: string | null = null;
   for (const item of turn.items) {
     if (item.kind === 'answer') {
       answer = item.markdown;
@@ -149,17 +159,21 @@ const endsOf = ({ turn }: EndsParams): Ends => {
     if (item.kind === 'end') {
       end = item.text;
     }
+    if (item.kind === 'standIn') {
+      standIn = item.text;
+    }
   }
-  return { answer, end };
+  return { answer, end, standIn };
 };
 
 const turnOutcomeOf = ({ turn }: TurnParams): CardView | null => {
   if (turn === null || turn.status === 'running') {
     return null;
   }
-  const { answer, end } = endsOf({ turn });
+  const { answer, end, standIn } = endsOf({ turn });
+  const swapped = standIn === null ? {} : { standIn };
   if (answer !== null) {
-    return { kind: 'answer', id: turn.id, markdown: answer };
+    return { kind: 'answer', id: turn.id, markdown: answer, ...swapped };
   }
   if (turn.status !== 'done') {
     return null;
@@ -178,6 +192,7 @@ const turnOutcomeOf = ({ turn }: TurnParams): CardView | null => {
     id: turn.id,
     line,
     canUndo: historyActionOf({ entry: turn }) === 'undo',
+    ...swapped,
   };
 };
 
@@ -216,6 +231,7 @@ const heardCardOf = ({ heard, mic, turn }: HeardParams): CardView => {
       id: heard.id,
       reason: heard.error ?? turn?.outcome ?? 'It did not work.',
       retry: turn !== null && canRepeatTurnOf({ entry: turn }) ? 'turn' : null,
+      ...(heard.failure?.signIn != null && { signIn: heard.failure.signIn }),
     };
   }
   if (heard.verdict === 'notUnderstood') {

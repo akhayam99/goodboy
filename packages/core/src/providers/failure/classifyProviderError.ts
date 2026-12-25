@@ -1,30 +1,12 @@
 import { parseUsageLimitResetAt } from './parseUsageLimitResetAt';
-
-type ModelUnavailableAction = 'enable_max_mode' | 'choose_supported_model';
+import type { ModelUnavailableAction, ProviderErrorClassification } from './types';
+import { withoutCliNoise } from './withoutCliNoise';
 
 type ModelUnavailablePattern = {
   readonly pattern: RegExp;
   readonly action: ModelUnavailableAction;
   readonly isAccountWide?: boolean;
 };
-
-export type ProviderErrorClassification =
-  | { readonly kind: 'authentication' }
-  | {
-      readonly kind: 'model_not_available';
-      readonly model: string;
-      readonly action: ModelUnavailableAction;
-      readonly isAccountWide?: boolean;
-    }
-  | {
-      readonly kind: 'cli_too_old';
-      readonly installedVersion: string;
-      readonly requiredVersion: string;
-    }
-  | { readonly kind: 'rate_limit' }
-  | { readonly kind: 'usage_limit'; readonly resetAtMs?: number }
-  | { readonly kind: 'unreachable' }
-  | { readonly kind: 'other' };
 
 type Params = {
   readonly message: string;
@@ -42,6 +24,10 @@ const AUTH_ERROR_PATTERNS = [
   /unauthorized/i,
   /login required/i,
   /not signed in/i,
+  /please run \/login/i,
+  /\boauth token (?:expired|revoked)/i,
+  /\binvalid api key\b/i,
+  /\bprovider ?auth ?error\b/i,
 ];
 
 const MODEL_NOT_AVAILABLE_PATTERNS = [
@@ -79,7 +65,22 @@ const MODEL_NOT_AVAILABLE_PATTERNS = [
 const CLI_TOO_OLD_PATTERN =
   /(\d+(?:\.\d+)+) does not support this model; version (\d+(?:\.\d+)+) or newer is required/i;
 
-const USAGE_LIMIT_PATTERNS = [/usage limit/i];
+const NEWER_CLI_PATTERN = /\brequires a newer version of [a-z]+/i;
+
+const TIMEOUT_PATTERNS = [
+  /went quiet for too long/i,
+  /\bvoice call timed out/i,
+  /\b(?:generation|summarization) timed out/i,
+];
+
+const USAGE_LIMIT_PATTERNS = [
+  /usage limit/i,
+  /\bhit your (?:\w+ ){0,3}limit\b/i,
+  /\bout of extra usage\b/i,
+  /\bquota exceeded\. check your plan\b/i,
+];
+
+const OUT_OF_CREDIT_PATTERN = /\bcredit balance is too low\b/i;
 
 const RATE_LIMIT_PATTERNS = [
   /rate.?limit/i,
@@ -88,6 +89,7 @@ const RATE_LIMIT_PATTERNS = [
   /token limit/i,
   /limit reached/i,
   /too many requests/i,
+  /\bresource_exhausted\b/i,
   /\b429\b/,
 ];
 
@@ -104,10 +106,15 @@ const UNREACHABLE_PATTERNS = [
   /service unavailable/i,
   /gateway timeout/i,
   /timed out/i,
+  /waiting for network/i,
+  /error sending request/i,
+  /stream disconnected before completion/i,
+  /unable to connect to api/i,
   /\b50[234]\b/,
 ];
 
-export const classifyProviderError = ({ message }: Params): ProviderErrorClassification => {
+export const classifyProviderError = ({ message: said }: Params): ProviderErrorClassification => {
+  const message = withoutCliNoise({ text: said });
   if (AUTH_ERROR_PATTERNS.some((pattern) => pattern.test(message))) {
     return { kind: 'authentication' };
   }
@@ -130,6 +137,18 @@ export const classifyProviderError = ({ message }: Params): ProviderErrorClassif
   const requiredVersion = cliTooOld?.[2];
   if (installedVersion != null && requiredVersion != null) {
     return { kind: 'cli_too_old', installedVersion, requiredVersion };
+  }
+
+  if (NEWER_CLI_PATTERN.test(message)) {
+    return { kind: 'cli_too_old', installedVersion: null, requiredVersion: null };
+  }
+
+  if (TIMEOUT_PATTERNS.some((pattern) => pattern.test(message))) {
+    return { kind: 'timeout' };
+  }
+
+  if (OUT_OF_CREDIT_PATTERN.test(message)) {
+    return { kind: 'usage_limit', isOutOfCredit: true };
   }
 
   if (USAGE_LIMIT_PATTERNS.some((pattern) => pattern.test(message))) {

@@ -15,8 +15,11 @@ const KNOWN_TYPES = new Set([
   'item.started',
   'item.completed',
   'turn.completed',
+  'turn.failed',
   'error',
 ]);
+
+const RECONNECTING = 'Reconnecting...';
 
 type UsagePayload = {
   readonly input_tokens?: number;
@@ -224,6 +227,9 @@ export const parseJsonLine = (line: string, ctx: ParseContext): ReadonlyArray<Tu
         typeof payload['message'] === 'string'
           ? (payload['message'] as string)
           : JSON.stringify(payload);
+      if (msg.startsWith(RECONNECTING)) {
+        return [];
+      }
       resetTextBoundary({ runId: ctx.runId });
       return [{ kind: 'error', runId: ctx.runId, message: msg, at }];
     }

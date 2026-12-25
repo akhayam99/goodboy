@@ -21,6 +21,9 @@ export const LineBody = ({ view }: Props) => {
       ) : (
         <p className="line-clamp-3 text-prose text-foreground">{view.line}</p>
       )}
+      {view.kind === 'unheard' || view.standIn === undefined ? null : (
+        <p className="text-meta text-muted-foreground">{view.standIn}</p>
+      )}
       {view.kind === 'done' && view.canUndo ? (
         <Button
           variant="quiet"

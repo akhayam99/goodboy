@@ -1,4 +1,4 @@
-import { classifyProviderError } from '../../../../features/chat/classifyProviderError';
+import { classifyProviderError } from '@goodboy/core/providers';
 import type { TurnFailureReason } from '../types';
 
 type Params = {

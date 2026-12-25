@@ -7,7 +7,6 @@ export const REPORT_COPY = {
   noAgentLine: "That agent isn't connected. Connect it or pick another.",
   noTranscriptLine: 'Nothing to report on until a call is transcribed.',
   noWorkspaceLine: 'Open a workspace first.',
-  timedOutLine: 'The provider took too long to answer.',
   invalidLine: 'The reply was not a report we can read.',
   noReportLine: 'No report yet.',
   noActionsLine: 'No actions.',

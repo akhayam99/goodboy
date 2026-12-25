@@ -1,19 +1,13 @@
 import type { ModelCostTier, ModelDescriptor, ProviderId } from '@goodboy/types';
 import { PROVIDER_CAPABILITIES } from './capabilities';
 import { outdatedCliModels, type CliRequirement } from './cliGate';
+import type { ProviderErrorClassification } from './failure/types';
 import { taskModelProviderPool } from './providerFallbackPool';
 import { resolveStoredModelSelection } from './resolveStoredModelSelection';
 import { isModelHidden, type HiddenModels } from './modelVisibility';
 import { strongestModelForTier } from './strongestModelForTier';
 
-export type TurnFailureKind =
-  | 'authentication'
-  | 'rate_limit'
-  | 'usage_limit'
-  | 'model_not_available'
-  | 'cli_too_old'
-  | 'unreachable'
-  | 'other';
+export type TurnFailureKind = ProviderErrorClassification['kind'];
 
 export type TurnFallbackPlan = {
   readonly provider: ProviderId;
@@ -270,7 +264,7 @@ export const planTurnFallback = ({
   cliVersions,
   learned,
 }: Params): TurnFallbackPlan | null => {
-  if (attempt >= MAX_ATTEMPTS || failure === 'other') {
+  if (attempt >= MAX_ATTEMPTS || failure === 'other' || failure === 'timeout') {
     return null;
   }
   const candidateProviders = taskModelProviderPool({

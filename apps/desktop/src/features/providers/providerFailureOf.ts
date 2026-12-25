@@ -1,5 +1,4 @@
-import type { ProviderFailureClass } from '@goodboy/core/providers';
-import { classifyProviderError } from '../chat/classifyProviderError';
+import { classifyProviderError, type ProviderFailureClass } from '@goodboy/core/providers';
 
 type Params = {
   readonly message: string;
@@ -18,6 +17,7 @@ export const providerFailureOf = ({ message }: Params): ProviderFailureClass | n
       return 'unreachable';
     case 'model_not_available':
     case 'cli_too_old':
+    case 'timeout':
     case 'other':
       return null;
   }
