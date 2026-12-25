@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { isRefusalPayload, serializeGuideRecord, startGuideRecord } from '@goodboy/core/auto';
-import { getAutoTree, listAutoOutbox } from '@goodboy/db';
+import { getAutoTree, listAutoOutbox, setWorkspacePermissionDefault } from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
+import { brandId, type ClaudePermissionMode, type WorkspaceId } from '@goodboy/types';
 import type { ApplyLeadEditOutcome } from '../ports';
 import { NOTIFY_MOUNT } from '../testing/fakePorts';
 import {
@@ -26,10 +27,25 @@ type TurnParams = {
   readonly edits: ReadonlyArray<EditPart>;
   readonly outcome?: ApplyLeadEditOutcome;
   readonly mount?: string | null;
+  readonly workspaceMode?: ClaudePermissionMode;
 };
 
-const editTurn = async ({ edits, outcome, mount }: TurnParams): Promise<RuntimeWorld> => {
+const HARBORLINE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
+
+const editTurn = async ({
+  edits,
+  outcome,
+  mount,
+  workspaceMode,
+}: TurnParams): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld({ capUsd: 10 });
+  if (workspaceMode !== undefined) {
+    await setWorkspacePermissionDefault({
+      db: world.state.world.db,
+      id: HARBORLINE,
+      mode: workspaceMode,
+    });
+  }
   if (outcome !== undefined) {
     world.state.ports.setLeadEditOutcome(outcome);
   }
@@ -92,6 +108,13 @@ describe('the edit action of the block', () => {
     });
     expect(await refusalsOf(world)).toEqual([]);
     expect(world.errors).toEqual([]);
+  });
+
+  it('writes nothing when new sessions are Read only', async () => {
+    const world = await editTurn({ edits: [FIX], workspaceMode: 'plan' });
+
+    expect(world.state.ports.leadEditCalls).toEqual([]);
+    expect((await refusalsOf(world))[0]).toMatchObject({ action: 'edit', code: 'edit_refused' });
   });
 
   it('counts an applied edit as progress and starts no agent', async () => {

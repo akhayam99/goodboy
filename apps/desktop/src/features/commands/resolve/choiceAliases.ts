@@ -79,10 +79,9 @@ export const CHOICE_ALIASES: Readonly<Record<string, ReadonlyArray<string>>> = {
     'aggiornamenti in background',
   ],
   attribution: ['sign replies', 'firma le risposte', 'firma', 'attribution'],
-  parallelAgents: ['parallel agents', 'agenti in parallelo', 'agenti paralleli'],
   verbosity: ['reply length', 'lunghezza delle risposte', 'verbosita', 'lunghezza risposte'],
   afterMerge: ['after merge', 'dopo il merge', 'cartella e branch', 'folder and branch'],
-  replyVoice: ['reply voice', 'voce delle risposte', 'tono delle risposte', 'tono'],
+  replyVoice: ['reply tone', 'tone', 'tono delle risposte', 'tono'],
   resolveOnGithub: ['resolve the thread', 'risolvi il thread', 'chiudi il thread su github'],
   editPostedReply: [
     'update reply after squash',

@@ -17,6 +17,8 @@ import { startFormNoteOf, startLimitKindOf, startReasonOf } from './startFormWor
 import { LEVEL_REACH } from '../../../../shared/utils/levelReach';
 import { useMergeReachSetting } from '../../../../shared/hooks/useMergeReachSetting';
 import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
+import { useModeHold } from '../../../../shared/hooks/useModeHold';
+import { modeHoldLineOf } from '../../../permissions/modeHoldLineOf';
 import { startSettingItemsOf } from './startSettingItemsOf';
 import { useStartHintAsk } from './useStartHintAsk';
 
@@ -89,6 +91,7 @@ export const RunsStartForm = ({
 
   const reach = LEVEL_REACH[useMergeReachSetting({ workspaceId })];
   const pullRequestFrom = usePullRequestFromSetting({ workspaceId });
+  const hold = useModeHold({ workspaceId, sessionId });
   const hintAsk = useStartHintAsk({ workspaceId, picked: run.guidance, offer });
   const settings = startSettingItemsOf({
     isGuidanceShown: hintAsk.isShown,
@@ -121,6 +124,7 @@ export const RunsStartForm = ({
     level: {
       value: run.level,
       workspaceLevel: run.workspaceLevel,
+      hold,
       onPick: ({ next }) => run.setLevel(next),
     },
     guidance: {
@@ -137,6 +141,7 @@ export const RunsStartForm = ({
       hint={shownHint}
       isRouteHint={isRouting && hasText}
       settings={settings}
+      held={modeHoldLineOf({ level: run.level, hold })}
       note={note}
       blocked={blockedReason}
       error={run.error}

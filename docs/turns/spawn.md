@@ -104,7 +104,7 @@ refused cancel for a run already gone counts as `exited`.
 
 ### Leaving everything
 
-A workspace switch, a disconnect and the window close sheet call `stopWork`
+A workspace switch, a disconnect, the window close sheet and the quit sheet call `stopWork`
 with reason `leave` and scope `all`.
 
 - It skips a `blocked` agent whose run already left `turn_list_live`: there is

@@ -23,7 +23,7 @@ import { autoRestOf, type AutoRest } from '../../auto/autoRestOf';
 import { moveAutoRestingPhase } from '../../auto/moveAutoRestingPhase';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { detachFromAuto } from '../../auto/detachFromAuto';
-import { classifyAgent } from '../../session/agent-kind';
+import { AGENT_KIND_META, classifyAgent } from '../../session/agent-kind';
 import { parseRunRoutes, runRoutesKey } from '../../session/startRun/runRoutesSetting';
 import { NAMES } from '../../../shared/utils/names';
 import {
@@ -36,6 +36,7 @@ import { agentObjectKey } from '../agentObjectKey';
 import { RENAME_REQUEST_EVENT, requestRename } from '../../../shared/utils/renameRequest';
 import { OPEN_AGENT_INTENT } from '../../../shared/utils/openAgentReveal';
 import { factReadOf, type FactRead } from '../../../shared/lib/factRead';
+import { agentDeleteAskOf } from './agentDeleteAskOf';
 import { agentProviderOf } from './agentProviderOf';
 import type { ActionEnv, AgentActionTarget, ObjectKindDefinition } from '../types';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
@@ -45,6 +46,9 @@ export type AgentFacts = {
   readonly agent: Agent;
   readonly sessionId: SessionId;
   readonly name: string;
+  readonly noun: string;
+  readonly isRun: boolean;
+  readonly liveCount: number;
   readonly status: AgentStatus;
   readonly isTurnLive: boolean;
   readonly isTurnRunning: boolean;
@@ -89,6 +93,15 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
     }
     const session = sessionById(state.sessions, target.sessionId) ?? null;
     const turnState = state.agentTurnState[agent.id];
+    const run = (state.autoTreeViews[target.sessionId] ?? []).find(
+      (view) => view.tree.rootAgentId === agent.id,
+    );
+    const stopIds = new Set([
+      agent.id,
+      ...(run?.delegations ?? []).flatMap(({ childAgentId }) =>
+        childAgentId === null ? [] : [childAgentId],
+      ),
+    ]);
     const membership = autoMembershipOf({
       views: state.autoTreeViews[target.sessionId] ?? [],
       agentId: agent.id,
@@ -109,6 +122,11 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       }),
       sessionId: target.sessionId,
       name: agent.name,
+      noun: AGENT_KIND_META[kind].noun,
+      isRun: run !== undefined,
+      liveCount: [...stopIds].filter((id) =>
+        isTurnStateLive({ turnState: state.agentTurnState[id] }),
+      ).length,
       status,
       isTurnLive,
       isTurnRunning: turnState?.kind === 'running',
@@ -373,12 +391,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       icon: CONCEPT_ICONS.delete,
       group: 'danger',
       when: () => true,
-      confirm: () => ({
-        title: 'Delete agent?',
-        description: 'Removes this agent and its transcript from the session.',
-        confirmLabel: 'Delete',
-        role: 'danger',
-      }),
+      confirm: ({ facts }) => agentDeleteAskOf(facts),
       run: ({ facts, env }) => env.getState().deleteAgent(facts.sessionId, facts.agent.id),
     },
   ],

@@ -341,13 +341,6 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     formerNames: ['Written by Goodboy'],
   }),
   fieldRow({
-    key: 'parallel-agents',
-    section: 'initiative',
-    field: 'parallelAgents',
-    help: 'Eligible agents split independent work, then merge one result.',
-    band: 'Advanced',
-  }),
-  fieldRow({
     key: 'reply-length',
     section: 'about-you',
     field: 'verbosity',
@@ -392,7 +385,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     key: 'default-permission-mode',
     section: 'permissions',
     field: 'permissionMode',
-    help: 'The permission mode a new session starts with.',
+    help: DEFAULT_MODE_COPY.rule,
     band: DEFAULT_MODE_COPY.band,
   }),
   row({
@@ -406,7 +399,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
     key: 'spend-limit',
     label: NAMES.spendCap,
-    help: 'Per new run, saved on Enter. The session limit still applies.',
+    help: 'A new run pauses at this amount.',
     page: rulesPage({ section: 'spending' }),
     band: NAMES.spendEachRun,
   }),

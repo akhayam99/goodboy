@@ -19,7 +19,7 @@ import {
   type SessionId,
   type WorkspaceId,
 } from '@goodboy/types';
-import { aWorkflowRun } from '@goodboy/types/testing';
+import { aWorkflowRun, aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   buildStoryAgent,
@@ -66,6 +66,7 @@ type SeedParams = {
 const seed = ({ level, agents, askerId = LEAD }: SeedParams) => {
   const session = buildStorySession({ id: SESSION_ID, workspaceId: WORKSPACE_ID });
   storySpies.getSessionById.mockResolvedValue(session);
+  storySpies.getWorkspaceById.mockResolvedValue(aWorkspace({ id: session.workspaceId }));
   storySpies.getWorkspaceValue.mockResolvedValue(
     JSON.stringify({ defaultLevel: 3, sessions: { [SESSION_ID]: level } }),
   );

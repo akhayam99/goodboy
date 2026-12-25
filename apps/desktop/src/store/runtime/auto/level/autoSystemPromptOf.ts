@@ -8,8 +8,8 @@ import { selectCandidateInputs } from '../../models/selectCandidateInputs';
 import { ensureRunGuide } from '../../runGuide/ensureRunGuide';
 import { readRunGuidance } from '../../runGuidance/readRunGuidance';
 import { leadVerbosityOf } from './leadVerbosityOf';
-import { readAutoLevel } from './readAutoLevel';
 import { readIsLeadClosing } from './readIsLeadClosing';
+import { readSessionReach } from './readSessionReach';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -22,7 +22,7 @@ export const autoSystemPromptOf = async ({
   state,
   agentId = null,
 }: Params): Promise<string> => {
-  const level = await readAutoLevel({ db: tauriDatabase, target: { sessionId } });
+  const { level, mode } = await readSessionReach({ db: tauriDatabase, sessionId });
   const session = agentId === null ? null : await getSessionById(tauriDatabase, sessionId);
   const guidance =
     agentId === null || session === null
@@ -38,6 +38,7 @@ export const autoSystemPromptOf = async ({
   const nowMs = Date.now();
   return buildAutoSystemPrompt({
     level,
+    isReadOnly: mode === 'plan',
     guidance,
     isLeadClosing,
     guide,

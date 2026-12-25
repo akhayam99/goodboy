@@ -74,7 +74,18 @@ describe('GitlabFormBody', () => {
     const link = screen.getByRole('link', { name: /get one from GitLab/i });
 
     expect(field.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
-    expect(link.getAttribute('href')).toBe('https://gitlab.com/-/profile/personal_access_tokens');
+    expect(link.getAttribute('href')).toBe(
+      'https://gitlab.com/-/user_settings/personal_access_tokens?name=Goodboy&scopes=api',
+    );
+  });
+
+  it('asks for the right the app needs to write', () => {
+    render(<GitlabFormBody workspaceId={WS_ID} />);
+    fireEvent.click(screen.getByRole('button', { name: /scopes needed/i }));
+
+    expect(screen.getByText(/Tick api:/).textContent).toContain(
+      'A token with read_api can only read.',
+    );
   });
 
   describe('connect form (happy path)', () => {
@@ -155,7 +166,7 @@ describe('GitlabFormBody', () => {
       });
       const link = screen.getByRole('link', { name: /get one from GitLab/i });
       expect(link.getAttribute('href')).toBe(
-        'https://gitlab.example.com/-/profile/personal_access_tokens',
+        'https://gitlab.example.com/-/user_settings/personal_access_tokens?name=Goodboy&scopes=api',
       );
     });
 

@@ -10,7 +10,6 @@ describe('rulesRowsOf', () => {
         pullRequestFrom: 3,
         merging: 'goal',
         spendLimitUsd: 5,
-        spendLimitMode: 'pause',
       }),
     ).toEqual([
       { label: 'Level', value: '3 · Works on its own' },
@@ -26,21 +25,9 @@ describe('rulesRowsOf', () => {
       pullRequestFrom: 'never',
       merging: 'never',
       spendLimitUsd: null,
-      spendLimitMode: 'notify',
     });
     expect(rows[1]?.value).toBe('Asks you first');
     expect(rows[2]?.value).toBe('Never merge');
     expect(rows[3]?.value).toBe('No limit for each new run');
-  });
-
-  it('says warns when the limit only warns', () => {
-    const rows = rulesRowsOf({
-      level: 2,
-      pullRequestFrom: 4,
-      merging: 'green',
-      spendLimitUsd: 2.5,
-      spendLimitMode: 'notify',
-    });
-    expect(rows[3]?.value).toBe('$2.50 for each new run, then warns');
   });
 });

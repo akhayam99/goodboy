@@ -4,10 +4,9 @@ import { CLONE_HOSTS } from './cloneHosts';
 import type { CloneFailure } from './cloneFailureTypes';
 
 const LOGIN_STEPS = {
-  github: 'Run gh auth login, or connect GitHub in Accounts.',
-  gitlab: 'Run glab auth login, or connect GitLab in Accounts.',
-  bitbucket:
-    'Sign in with git so it can read your Bitbucket login, or connect Bitbucket in Accounts.',
+  github: 'Run gh auth login in a terminal, then clone again.',
+  gitlab: 'Run glab auth login in a terminal, then clone again.',
+  bitbucket: 'Sign in to Bitbucket with git in a terminal, then clone again.',
 } as const satisfies Record<CloneHostKey, string>;
 
 type Params = {
@@ -36,7 +35,7 @@ export const cloneFailureLine = ({ failure }: Params): string => {
     case 'not_found':
       return failure.host === null
         ? failure.message
-        : `No ${label} login found for this repository. ${LOGIN_STEPS[failure.host]} A public repository needs no login.`;
+        : `${label} shows no such repository: it's private, or it isn't there. ${LOGIN_STEPS[failure.host]}`;
     case 'failed':
       return failure.message;
     default: {

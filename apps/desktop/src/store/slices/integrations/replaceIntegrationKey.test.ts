@@ -65,7 +65,7 @@ beforeEach(async () => {
   await resetStoryStore();
   useAppStore.setState({
     workspaceIntegrations: { [WORKSPACE_ID]: [GITLAB] },
-    integrationKeyChecks: { [CREDENTIAL_ID]: { isPresent: false, checkedAt: 1 } },
+    integrationKeyChecks: { [CREDENTIAL_ID]: { status: 'missing', checkedAt: 1 } },
   });
 });
 
@@ -96,13 +96,13 @@ describe('replaceIntegrationKey', () => {
     expect(commandsCalled()).not.toContain('gitlab_connect');
     const state = useAppStore.getState();
     expect(state.workspaceIntegrations[WORKSPACE_ID]).toEqual([GITLAB]);
-    expect(state.integrationKeyChecks[CREDENTIAL_ID]?.isPresent).toBe(true);
+    expect(state.integrationKeyChecks[CREDENTIAL_ID]?.status).toBe('works');
   });
 
   it('leaves the old state and says why when the host refuses the key', async () => {
     stubStoryInvoke({
       gitlab_validate_connection: () => {
-        throw new Error('401 Unauthorized');
+        throw { kind: 'http', message: 'http error 401', failureKind: 'bad_credentials' };
       },
       integration_binding_replace_secret: null,
     });
@@ -116,8 +116,29 @@ describe('replaceIntegrationKey', () => {
     ).rejects.toThrow("GitLab didn't accept this key. Check it and try again.");
 
     expect(commandsCalled()).not.toContain('integration_binding_replace_secret');
-    expect(useAppStore.getState().integrationKeyChecks[CREDENTIAL_ID]?.isPresent).toBe(false);
+    expect(useAppStore.getState().integrationKeyChecks[CREDENTIAL_ID]?.status).toBe('missing');
     expect(useAppStore.getState().workspaceIntegrations[WORKSPACE_ID]).toEqual([GITLAB]);
+  });
+
+  it.each([
+    ['network', "GitLab didn't answer. Your key may be fine. Try again."],
+    ['timeout', "GitLab didn't answer. Your key may be fine. Try again."],
+    ['denied', 'GitLab knows this key, but the key lacks a right.'],
+    ['failed', 'GitLab answered with an error. Try again in a while.'],
+  ])('never blames the key for a failure of kind %s', async (failureKind, line) => {
+    stubStoryInvoke({
+      gitlab_validate_connection: () =>
+        Promise.reject({ kind: 'http', message: 'http error', failureKind }),
+    });
+
+    await expect(
+      useAppStore.getState().replaceIntegrationKey({
+        workspaceId: WORKSPACE_ID,
+        provider: 'gitlab',
+        secret: 'glpat-new',
+      }),
+    ).rejects.toThrow(line);
+    expect(commandsCalled()).not.toContain('integration_binding_replace_secret');
   });
 
   it('leaves the old state when the keychain write fails, and a retry saves', async () => {
@@ -139,12 +160,12 @@ describe('replaceIntegrationKey', () => {
       });
 
     await expect(replace()).rejects.toThrow("Couldn't save the key in your Mac's keychain.");
-    expect(useAppStore.getState().integrationKeyChecks[CREDENTIAL_ID]?.isPresent).toBe(false);
+    expect(useAppStore.getState().integrationKeyChecks[CREDENTIAL_ID]?.status).toBe('missing');
 
     shouldFail = false;
     await replace();
 
-    expect(useAppStore.getState().integrationKeyChecks[CREDENTIAL_ID]?.isPresent).toBe(true);
+    expect(useAppStore.getState().integrationKeyChecks[CREDENTIAL_ID]?.status).toBe('works');
     expect(useAppStore.getState().workspaceIntegrations[WORKSPACE_ID]).toEqual([GITLAB]);
   });
 
@@ -169,7 +190,9 @@ describe('replaceIntegrationKey', () => {
       integration_binding_replace_secret: null,
     });
 
-    const check = useAppStore.getState().checkIntegrationKey({ credentialId: CREDENTIAL_ID });
+    const check = useAppStore
+      .getState()
+      .checkIntegrationKey({ workspaceId: WORKSPACE_ID, credentialId: CREDENTIAL_ID });
     await useAppStore.getState().replaceIntegrationKey({
       workspaceId: WORKSPACE_ID,
       provider: 'gitlab',
@@ -178,7 +201,7 @@ describe('replaceIntegrationKey', () => {
     lateCheck.resolve(false);
     await check;
 
-    expect(useAppStore.getState().integrationKeyChecks[CREDENTIAL_ID]?.isPresent).toBe(true);
+    expect(useAppStore.getState().integrationKeyChecks[CREDENTIAL_ID]?.status).toBe('works');
   });
 
   it('drops a key check asked while the host checks the new key, once the key is saved', async () => {
@@ -195,24 +218,31 @@ describe('replaceIntegrationKey', () => {
       provider: 'gitlab',
       secret: 'glpat-new',
     });
-    const check = useAppStore.getState().checkIntegrationKey({ credentialId: CREDENTIAL_ID });
+    const check = useAppStore
+      .getState()
+      .checkIntegrationKey({ workspaceId: WORKSPACE_ID, credentialId: CREDENTIAL_ID });
     hostCheck.resolve({ id: 7, username: 'platform-lead', name: 'Platform Lead' });
     await replace;
     lateCheck.resolve(false);
     await check;
 
-    expect(useAppStore.getState().integrationKeyChecks[CREDENTIAL_ID]?.isPresent).toBe(true);
+    expect(useAppStore.getState().integrationKeyChecks[CREDENTIAL_ID]?.status).toBe('works');
   });
 });
 
 describe('checkIntegrationKey', () => {
-  it('stores whether the keychain holds the key, with the time of the check', async () => {
-    stubStoryInvoke({ integration_credential_has_secret: true });
+  it('stores that the host took the key, with the time of the check', async () => {
+    stubStoryInvoke({
+      integration_credential_has_secret: true,
+      gitlab_validate_connection: { id: 7, username: 'platform-lead', name: 'Platform Lead' },
+    });
 
-    await useAppStore.getState().checkIntegrationKey({ credentialId: CREDENTIAL_ID });
+    await useAppStore
+      .getState()
+      .checkIntegrationKey({ workspaceId: WORKSPACE_ID, credentialId: CREDENTIAL_ID });
 
     const check = useAppStore.getState().integrationKeyChecks[CREDENTIAL_ID];
-    expect(check?.isPresent).toBe(true);
+    expect(check?.status).toBe('works');
     expect(check?.checkedAt).toBeGreaterThan(1);
   });
 });

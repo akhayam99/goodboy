@@ -5,7 +5,6 @@ import { WorkspaceDefaultModeBand } from '../../../../features/settings/componen
 import { PermissionsSettings } from '../../../../features/permissions/components/PermissionsSettings';
 import { MergeReachSection } from '../../../../features/settings/components/SettingsStudio/MergeReachSection';
 import { RepoTrustSection } from '../../../../features/settings/components/SettingsStudio/RepoTrustSection';
-import { RunsAdvancedBand } from '../../../../features/settings/components/SettingsStudio/RunsAdvancedBand';
 import { SecurityFindingsSection } from '../../../../features/settings/components/SettingsStudio/SecurityFindingsSection';
 import { WorkspaceAfterMergeSection } from '../../../../features/settings/components/SettingsStudio/WorkspaceAfterMergeSection';
 import { WorkspaceBranchNamingBand } from '../../../../features/settings/components/SettingsStudio/WorkspaceBranchNamingBand';
@@ -44,7 +43,6 @@ export const RulesSectionBody = ({ workspaceId, section }: Props): ReactNode => 
         <>
           <LevelBand workspaceId={workspaceId} />
           <MergeReachSection workspaceId={workspaceId} />
-          <RunsAdvancedBand workspaceId={workspaceId} />
         </>
       );
     case 'permissions':

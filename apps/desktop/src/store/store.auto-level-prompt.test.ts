@@ -55,6 +55,7 @@ beforeEach(async () => {
   storySpies.invokeAgentList.mockResolvedValue([agent]);
   stubStoryInvoke({ query_bridge_serving: false });
   storySpies.getSessionById.mockResolvedValue(session);
+  storySpies.getWorkspaceById.mockResolvedValue(aWorkspace({ id: session.workspaceId }));
   useAppStore.setState({
     sessions: [session],
     sessionWorktrees: { [session.id]: ['/tmp/harborline'] },

@@ -4,6 +4,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { AutoLimitChip } from '../../../auto/AutoLimitChip';
 import type { AutoLimitKind } from '../../../auto/autoLimitCopy';
 import { LevelChip } from '../../../auto/level/LevelChip';
+import type { ModeHold } from '../../../../shared/hooks/useModeHold';
 import { openRunDefaults } from '../../../settings/openRunDefaults';
 import { StartGuidanceSetting } from './StartGuidanceSetting';
 import type { StartFormKind } from './startFormKinds';
@@ -25,6 +26,7 @@ type Params = {
   readonly level: {
     readonly value: AutoLevel;
     readonly workspaceLevel: AutoLevel;
+    readonly hold: ModeHold;
     readonly onPick: (params: NextParams<AutoLevel>) => void;
   };
   readonly guidance: {
@@ -68,6 +70,7 @@ export const startSettingItemsOf = ({
           value={level.value}
           reach={reach}
           pullRequestFrom={pullRequestFrom}
+          hold={level.hold}
           isDisabled={isDisabled}
           hasShortcut={false}
           isChanged={isLevelChanged}

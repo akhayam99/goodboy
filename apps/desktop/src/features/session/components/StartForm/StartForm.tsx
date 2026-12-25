@@ -21,6 +21,7 @@ type Props = {
   readonly isRouteHint?: boolean;
   readonly settings: ReadonlyArray<StartSettingItem>;
   readonly model: ReactNode;
+  readonly held?: string | null;
   readonly note: string | null;
   readonly blocked?: string | null;
   readonly error: string | null;
@@ -34,6 +35,7 @@ export const StartForm = ({
   isRouteHint = false,
   settings,
   model,
+  held = null,
   note,
   blocked = null,
   error,
@@ -60,6 +62,7 @@ export const StartForm = ({
           {blocked}
         </p>
       )}
+      {held === null ? null : <p className="text-meta text-foreground">{held}</p>}
       {hint === null ? null : (
         <p
           className="text-meta text-muted-foreground"

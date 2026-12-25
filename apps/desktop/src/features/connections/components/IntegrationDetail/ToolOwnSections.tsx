@@ -1,5 +1,5 @@
 import type { WorkspaceId } from '@goodboy/types';
-import type { KeyBinding } from '../../../../store/slices/integrations/verifyReplacementKey';
+import type { KeyBinding } from '../../../../store/slices/integrations/verifyKey';
 import { SentryProjectMap } from '../../../integrations/sentry/SentryProjectMap';
 import { SlackAgentPolicy } from '../../../integrations/slack/SlackSettings/SlackAgentPolicy';
 import { SlackChannels } from '../../../integrations/slack/SlackSettings/SlackChannels';

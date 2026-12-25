@@ -5,12 +5,12 @@ import type { SessionAccess } from '../contract/vocabulary';
 import { workspaceIdOf } from './ids';
 import { doneResult, failedResult, refusedResult } from './handlerResults';
 import type { HandlerResult, StartPorts, StoreHandlerParams } from './handlerTypes';
-import { startLimitAmountsOf } from './startOptions';
+import { DEFAULT_START_ACCESS, startLimitAmountsOf } from './startOptions';
 import { phoneStartLimitOf } from './phoneStartLimitOf';
 import { AUTO_LEVEL_OF_STOPS, hasStopsOf } from './startStops';
 import { MAX_GOAL_LENGTH, recordStart, startsLeftToday } from './startState';
 
-export const ACCESS_MODE = {
+const ACCESS_MODE = {
   readOnly: 'plan',
   askFirst: 'default',
   editsAllowed: 'acceptEdits',
@@ -104,7 +104,7 @@ export const startSession = async ({
     sessionId = session.id;
     await ports.launch({
       sessionId: session.id,
-      mode: ACCESS_MODE[action.access],
+      mode: action.access === DEFAULT_START_ACCESS ? null : ACCESS_MODE[action.access],
       startKind: action.startKind,
       preset,
       ask: goal,

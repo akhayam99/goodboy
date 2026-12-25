@@ -62,11 +62,11 @@ export const REMINDER_KIND: ObjectKindDefinition<ReminderActionTarget, ReminderF
     {
       id: 'reminder.snoozeTomorrow',
       label: ({ facts }) =>
-        `Snooze until tomorrow ${formatClock({ at: facts.snooze.tomorrowMorning })}`,
+        `Snooze until ${facts.snooze.nextMorningName} ${formatClock({ at: facts.snooze.nextMorning })}`,
       icon: Clock,
       group: 'act',
       when: () => true,
-      run: ({ facts, env }) => snooze({ facts, env, until: facts.snooze.tomorrowMorning }),
+      run: ({ facts, env }) => snooze({ facts, env, until: facts.snooze.nextMorning }),
     },
     {
       id: 'reminder.markDone',

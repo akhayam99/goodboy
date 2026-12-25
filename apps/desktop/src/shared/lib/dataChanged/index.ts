@@ -6,10 +6,11 @@ const DATA_CHANGED_EVENT = 'goodboy:data-changed';
 
 const ORIGIN = globalThis.crypto?.randomUUID?.() ?? `window-${Math.random().toString(36).slice(2)}`;
 
-type WorkspaceDataKey =
+export type WorkspaceDataKey =
   | 'auto.level'
   | 'auto.levelNotice'
   | 'overrides'
+  | 'permissionDefault'
   | 'home.layout'
   | 'session.language'
   | 'calendar.span'

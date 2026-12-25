@@ -5,7 +5,7 @@ import { delegateRoutingOf } from '../../../features/context/delegateRoutingOf';
 import { canDelegateQuestion, questionDelegates } from '../../../features/context/questionDelegate';
 import { runLevelOf } from '../../../features/workflows/runAutonomy';
 import { tauriDatabase } from '../../../shared/lib/db';
-import { readAutoLevel } from '../../runtime/auto/level/readAutoLevel';
+import { readSessionReach } from '../../runtime/auto/level/readSessionReach';
 import { selectResolution } from '../../runtime/models/selectResolution';
 import type { GetFn, SliceDeps } from '../../slice-types';
 import { sessionById } from '../sessions/sessionIndex';
@@ -33,7 +33,8 @@ const askerLevelOf = async ({ get, sessionId, asker }: LevelParams): Promise<Aut
   if (run !== undefined) {
     return runLevelOf({ autoRun: run.autoRun, snapshot: run.rulesSnapshot });
   }
-  return readAutoLevel({ db: tauriDatabase, target: { sessionId } });
+  const { level } = await readSessionReach({ db: tauriDatabase, sessionId });
+  return level;
 };
 
 export const delegateDoubts = ({ get }: SliceDeps) => {

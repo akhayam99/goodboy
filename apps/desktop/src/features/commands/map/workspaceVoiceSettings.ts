@@ -20,7 +20,6 @@ const FLAG_OPTIONS: ReadonlyArray<string> = ['on', 'off'];
 
 const VOICE_FIELDS: ReadonlyArray<WorkspaceSettingField> = [
   'attribution',
-  'parallelAgents',
   'verbosity',
   'afterMerge',
   'replyVoice',
@@ -29,11 +28,7 @@ const VOICE_FIELDS: ReadonlyArray<WorkspaceSettingField> = [
   'resolveCommitStyle',
 ];
 
-const ACTS_LATER: ReadonlySet<WorkspaceSettingField> = new Set([
-  'afterMerge',
-  'parallelAgents',
-  'resolveOnGithub',
-]);
+const ACTS_LATER: ReadonlySet<WorkspaceSettingField> = new Set(['afterMerge', 'resolveOnGithub']);
 
 const flagWord = ({ isOn }: FlagParams): string => (isOn ? 'on' : 'off');
 

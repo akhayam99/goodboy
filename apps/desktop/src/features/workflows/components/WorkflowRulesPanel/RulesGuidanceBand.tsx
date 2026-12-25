@@ -5,7 +5,6 @@ import { Band, cn, ICON_SIZE } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { PromptField } from '../../../../shared/components/PromptField';
 import { usePolishGuidance } from '../../hooks/usePolishGuidance';
-import { GuidanceRecipients } from '../WorkflowGuidance/GuidanceRecipients';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -86,11 +85,9 @@ export const RulesGuidanceBand = ({ workspaceId, rules, onChange }: Props) => {
         }
       />
       {isEmpty ? null : (
-        <GuidanceRecipients
-          roles={rules.guidanceRoles}
-          lead="Sent to the planner and"
-          onRoles={(guidanceRoles) => onChange({ guidanceRoles })}
-        />
+        <p className="text-meta text-muted-foreground">
+          The Lead and every agent it starts read this.
+        </p>
       )}
     </Band>
   );
