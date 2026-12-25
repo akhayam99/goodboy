@@ -147,7 +147,7 @@ export const BackupPage = () => {
             <ImportPreviewSection
               preview={importPreview}
               workspaceTargets={importWorkspaceTargets}
-              onWorkspaceTargetChange={setWorkspaceTarget}
+              onWorkspaceTargetChange={(params) => void setWorkspaceTarget(params)}
               onChooseProjectParent={() => void chooseImportProjectParent()}
               hasWildcardConsent={hasWildcardConsent}
               onWildcardConsentChange={setWildcardConsent}
@@ -165,7 +165,7 @@ export const BackupPage = () => {
               <Button
                 isBusy={isImporting}
                 busyLabel="Importing…"
-                disabled={isMissingWildcardConsent}
+                disabled={isMissingWildcardConsent || importPhase === 'previewing'}
                 onClick={() => void applyImport()}
               >
                 Import now

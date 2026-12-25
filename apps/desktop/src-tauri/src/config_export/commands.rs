@@ -4,7 +4,8 @@ use crate::config_export::error::ConfigExportError;
 use crate::config_export::export::{build_bundle, open_findings_for_groups};
 use crate::config_export::file::{read_bundle_file, write_config_file};
 use crate::config_export::groups::{ExportCounts, ExportGroups, ExportPreview};
-use crate::config_export::preview::{build_import_preview, ImportPreview};
+use crate::config_export::preview::{build_import_preview, ImportPreview, PreviewRequest};
+use crate::config_export::retarget::WorkspaceTargets;
 use crate::db::Db;
 use std::collections::HashMap;
 use std::collections::HashSet;
@@ -64,6 +65,7 @@ pub async fn config_import_preview(
     app: AppHandle,
     path: String,
     #[allow(non_snake_case)] projectParent: Option<String>,
+    #[allow(non_snake_case)] workspaceTargets: WorkspaceTargets,
 ) -> Result<ImportPreview, ConfigExportError> {
     tauri::async_runtime::spawn_blocking(move || {
         let file = read_bundle_file(&path)?;
@@ -76,7 +78,15 @@ pub async fn config_import_preview(
         }
         let db = app.state::<Db>();
         let conn = db.0.lock().map_err(|_| ConfigExportError::Poisoned)?;
-        build_import_preview(&conn, &bundle, &file.sha256, projectParent.as_deref())
+        build_import_preview(
+            &conn,
+            bundle,
+            PreviewRequest {
+                sha256: &file.sha256,
+                project_parent: projectParent.as_deref(),
+                workspace_targets: &workspaceTargets,
+            },
+        )
     })
     .await
     .map_err(|e| ConfigExportError::Validation(e.to_string()))?
@@ -86,7 +96,7 @@ pub async fn config_import_preview(
 pub async fn config_import_apply(
     app: AppHandle,
     path: String,
-    #[allow(non_snake_case)] workspaceTargets: HashMap<String, String>,
+    #[allow(non_snake_case)] workspaceTargets: WorkspaceTargets,
     #[allow(non_snake_case)] resolvedProjectPaths: HashMap<String, String>,
     #[allow(non_snake_case)] expectedSha256: String,
     #[allow(non_snake_case)] acceptWildcardAllow: bool,

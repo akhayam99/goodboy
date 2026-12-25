@@ -5,6 +5,7 @@ import type {
   ImportPreview,
 } from '@goodboy/types';
 import { DEFAULT_EXPORT_GROUPS } from '@goodboy/types';
+import type { ImportWorkspaceTargets } from '../../../features/settings/config-export';
 
 type BackupExportPhase = 'idle' | 'previewing' | 'writing' | 'done' | 'error';
 type BackupImportPhase = 'idle' | 'choosing' | 'previewing' | 'applying' | 'done';
@@ -20,7 +21,7 @@ export type BackupState = {
   readonly backupImportPath: string | null;
   readonly backupImportProjectParent: string | null;
   readonly backupImportPreview: ImportPreview | null;
-  readonly backupImportWorkspaceTargets: Readonly<Record<string, string>>;
+  readonly backupImportWorkspaceTargets: ImportWorkspaceTargets;
   readonly backupImportResolvedPaths: Readonly<Record<string, string>>;
   readonly hasBackupImportWildcardConsent: boolean;
   readonly backupImportPhase: BackupImportPhase;

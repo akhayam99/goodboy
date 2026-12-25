@@ -5,6 +5,7 @@ use crate::config_export::bundle::{
 use crate::config_export::error::ConfigExportError;
 use crate::config_export::file::read_bundle_file;
 use crate::config_export::fixtures::export_conn;
+use crate::config_export::retarget::WorkspaceTargets;
 use std::collections::HashMap;
 
 fn rule(id: &str, tool: &str, matcher: Option<&str>, decision: &str) -> PermissionRuleBundle {
@@ -173,11 +174,12 @@ fn request<'a>(
     path: &'a str,
     expected_sha256: &'a str,
     empty: &'a HashMap<String, String>,
+    no_targets: &'a WorkspaceTargets,
 ) -> ApplyFileRequest<'a> {
     ApplyFileRequest {
         path,
         expected_sha256,
-        workspace_targets: empty,
+        workspace_targets: no_targets,
         resolved_project_paths: empty,
         accept_wildcard_allow: false,
     }
@@ -194,8 +196,11 @@ fn a_backup_with_a_different_sha_is_refused_and_nothing_is_written() {
     std::fs::write(file.path(), serde_json::to_string(&swapped).unwrap()).unwrap();
 
     let empty = HashMap::new();
-    let error = apply_backup_file(&conn, request(file.path(), &previewed, &empty))
-        .expect_err("changed file refused");
+    let error = apply_backup_file(
+        &conn,
+        request(file.path(), &previewed, &empty, &HashMap::new()),
+    )
+    .expect_err("changed file refused");
     assert!(matches!(error, ConfigExportError::FileChanged));
     let count: i64 = conn
         .query_row("SELECT COUNT(*) FROM project_scripts", [], |row| row.get(0))
@@ -211,8 +216,11 @@ fn a_backup_with_the_previewed_sha_applies() {
     let previewed = read_bundle_file(file.path()).expect("read failed").sha256;
 
     let empty = HashMap::new();
-    let result =
-        apply_backup_file(&conn, request(file.path(), &previewed, &empty)).expect("import failed");
+    let result = apply_backup_file(
+        &conn,
+        request(file.path(), &previewed, &empty, &HashMap::new()),
+    )
+    .expect("import failed");
     assert!(result.ok);
     assert_eq!(result.stats.scripts, 1);
 }

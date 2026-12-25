@@ -1,9 +1,10 @@
-use super::build_import_preview;
+use super::{build_import_preview, PreviewRequest};
 use crate::config_export::bundle::{
     AppPreferencesBundle, ConfigBundle, SkillBundle, ToolBindingBundle, WorkspaceBundle,
     WorkspaceOverridesBundle, SCHEMA_VERSION,
 };
 use crate::config_export::fixtures::{bundled_project, export_conn};
+use std::collections::HashMap;
 
 #[test]
 fn import_preview_group_stats_split_adds_from_updates() {
@@ -83,7 +84,16 @@ fn import_preview_group_stats_split_adds_from_updates() {
         app_preferences: AppPreferencesBundle::default(),
     };
 
-    let preview = build_import_preview(&conn, &bundle, "sha", None).expect("preview failed");
+    let preview = build_import_preview(
+        &conn,
+        bundle,
+        PreviewRequest {
+            sha256: "sha",
+            project_parent: None,
+            workspace_targets: &HashMap::new(),
+        },
+    )
+    .expect("preview failed");
     let stat = |group: &str| {
         preview
             .group_stats

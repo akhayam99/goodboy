@@ -1,8 +1,10 @@
 import { Button } from '@goodboy/ui';
 import type { ImportPreview } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
+import type { ImportWorkspaceTargets } from '../../../settings/config-export';
 import type { WildcardConsentParams } from '../../wildcardConsent';
 import { ImportAllowRules } from './ImportAllowRules';
+import { ImportKeptHosts } from './ImportKeptHosts';
 import { ImportScripts } from './ImportScripts';
 
 const VERDICT_LABEL: Readonly<Record<string, string>> = {
@@ -25,7 +27,7 @@ const GROUP_LABEL: Readonly<Record<string, string>> = {
 
 type Props = {
   readonly preview: ImportPreview;
-  readonly workspaceTargets: Readonly<Record<string, string>>;
+  readonly workspaceTargets: ImportWorkspaceTargets;
   readonly onWorkspaceTargetChange: (params: {
     readonly bundleId: string;
     readonly targetId: string | null;
@@ -71,9 +73,10 @@ export const ImportPreviewSection = ({
         isDisabled={disabled}
       />
       <ImportScripts scripts={preview.scripts} />
+      <ImportKeptHosts hosts={preview.keptHosts} />
       <ul className="flex flex-col gap-2">
         {preview.workspaceMatches.map((match) => {
-          const chosenTarget = workspaceTargets[match.bundleId] ?? match.existingId ?? null;
+          const chosenTarget = workspaceTargets[match.bundleId] ?? null;
           return (
             <li
               key={match.bundleId}
