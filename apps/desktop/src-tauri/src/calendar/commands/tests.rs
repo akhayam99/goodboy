@@ -318,3 +318,91 @@ async fn granted_contacts_return_photos_for_the_event_asked_for() {
         .unwrap();
     assert_eq!(book.read_count(), 1);
 }
+
+fn hostile_feed(line: &str) -> String {
+    format!(
+        "BEGIN:VCALENDAR\r\nBEGIN:VTIMEZONE\r\nTZID:Cascadia/Odd\r\nBEGIN:STANDARD\r\nDTSTART:19700101T000000\r\nTZOFFSETFROM:+0000\r\nTZOFFSETTO:+0é0\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nUID:odd@cascadia\r\n{line}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    )
+}
+
+#[tokio::test]
+async fn a_feed_with_letters_where_digits_belong_never_takes_the_good_one_along() {
+    for line in [
+        "DTSTART:202é101",
+        "DTSTART:20261127T1é000",
+        "DTSTART:20261127T100000Z\r\nRRULE:FREQ=WEEKLY;BYDAY=1€",
+        "DTSTART:20261127T100000Z\r\nRRULE:FREQ=WEEKLY;BYDAY=-2147483648MO",
+        "DTSTART:20261127T100000Z\r\nRRULE:FREQ=MONTHLY;BYMONTHDAY=-2147483648",
+        "DTSTART:20261127T100000Z\r\nRRULE:FREQ=YEARLY;INTERVAL=4294967295;BYDAY=MO",
+        "DTSTART:20261127T100000Z\r\nDURATION:PT9000000000000000000S",
+        "DTSTART;VALUE=DATE:20261127\r\nDURATION:PT9000000000000000000S\r\nRRULE:FREQ=DAILY",
+    ] {
+        let (base, _server) = serve_sequence(vec![
+            http_response("200 OK", &[], &hostile_feed(line)),
+            http_response("200 OK", &[], &feed("sync@acme")),
+        ])
+        .await;
+        let (bad, good) = (new_link_id(), new_link_id());
+        let vault = Arc::new(FakeVault::default());
+        for id in [&bad, &good] {
+            vault
+                .save(&key_of(id).unwrap(), &format!("{base}/basic.ics"))
+                .unwrap();
+        }
+        let listing = within_bound(events_with(
+            vec![link(&bad), link(&good)],
+            day(),
+            &deps(FakeStore::with(AccessState::Unsupported), vault),
+        ))
+        .await;
+        assert_eq!(listing.failed_sources, vec![], "{line}");
+        assert!(
+            listing.items.iter().any(|event| event.uid == "sync@acme"),
+            "{line}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_body_that_failed_is_not_read_again_until_the_feed_changes() {
+    let sign_in = || http_response("200 OK", &[], "<html>sign in</html>");
+    let (base, server) = serve_sequence(vec![
+        sign_in(),
+        sign_in(),
+        http_response("200 OK", &[], &feed("back@acme")),
+    ])
+    .await;
+    let id = new_link_id();
+    let vault = Arc::new(FakeVault::holding(&id, &format!("{base}/basic.ics")));
+    let deps = deps(FakeStore::with(AccessState::Unsupported), vault);
+    let reads = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counted = reads.clone();
+    let failing: Reader<CalendarEvent> = Arc::new(move |_| {
+        counted.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        panic!("a crafted feed");
+    });
+    let first = within_bound(events_with(vec![link(&id)], day(), &deps)).await;
+    assert_eq!(first.failed_sources[0].kind, "parse");
+    let second = within_bound(read_link(&id, &deps, &failing)).await;
+    assert!(matches!(second, Err(CalendarError::Parse(_))));
+    assert_eq!(reads.load(std::sync::atomic::Ordering::SeqCst), 0);
+    let third = within_bound(events_with(vec![link(&id)], day(), &deps)).await;
+    assert_eq!(third.items[0].uid, "back@acme");
+    assert_eq!(server.await.unwrap().len(), 3);
+}
+
+#[tokio::test]
+async fn a_reader_that_panics_is_one_failed_calendar_in_plain_words() {
+    let (base, _server) =
+        serve_sequence(vec![http_response("200 OK", &[], &feed("sync@acme"))]).await;
+    let id = new_link_id();
+    let vault = Arc::new(FakeVault::holding(&id, &format!("{base}/basic.ics")));
+    let deps = deps(FakeStore::with(AccessState::Unsupported), vault);
+    let panicking: Reader<CalendarEvent> = Arc::new(|_| panic!("a crafted feed"));
+    let listing = within_bound(listing(vec![link(&id)], &deps, panicking)).await;
+    assert_eq!(listing.failed_sources[0].kind, "failed");
+    assert_eq!(
+        listing.failed_sources[0].message,
+        "this calendar couldn't be read"
+    );
+}

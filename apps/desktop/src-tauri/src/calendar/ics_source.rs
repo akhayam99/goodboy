@@ -34,12 +34,12 @@ impl CalendarSource for IcsSource {
     }
 
     fn events(&self, range: Range) -> Result<Vec<CalendarEvent>, CalendarError> {
-        Ok(self.calendar.events(&Window {
+        self.calendar.events(&Window {
             source_id: &self.id,
             calendar_id: &self.id,
             from_ms: range.from_ms,
             to_ms: range.to_ms,
-        }))
+        })
     }
 }
 
