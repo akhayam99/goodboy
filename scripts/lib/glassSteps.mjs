@@ -173,6 +173,3 @@ export const selectorRegion = ({ selector }) =>
     },
     args: [String(selector)],
   });
-
-export const inOrder = ({ steps }) =>
-  `(async () => { ${steps.map((step) => `await ${step};`).join(' ')} return 1; })()`;
