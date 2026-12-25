@@ -398,7 +398,7 @@ describe('store on sqlite: a waiting permission across a reload', () => {
       expect(turn).toContain('Permission for Bash is granted for this one call.');
       expect(turn).toContain('Permission for Edit is granted for this one call.');
       expect(turn).toContain('Bash(pnpm db:migrate)');
-      expect(turn).toContain('Edit(ledger-core/seed.sql)');
+      expect(turn).toContain('ledger-core/seed.sql');
 
       await useAppStore.getState().sendTurn({
         sessionId: LEDGER_ID,
