@@ -38,32 +38,7 @@ export type {
   IntegrationBindingId,
   IntegrationDraftId,
 } from './ids';
-export type {
-  MountBranchObservation,
-  MountBranchObservationState,
-  MountBranchResolution,
-  MountCleanupDecision,
-  MountCleanupProposal,
-  BranchOrigin,
-  MountDiskState,
-  MountOperation,
-  MountOperationKind,
-  MountOperationStatus,
-  MountPullRequestIdentity,
-  MountPullRequestLink,
-  MountPullRequestProvider,
-  MountPullRequestState,
-  MountRecoveryCode,
-  MountTargetSnapshot,
-  RetainedWorktreePath,
-  RetainedWorktreeReason,
-  SessionMount,
-  SessionMountView,
-  SessionProjectMount,
-  WorktreeLedgerEntry,
-  WorktreeRoot,
-  WorktreeRootSource,
-} from './mount';
+export * from './mount';
 export type {
   PrSeries,
   PrSeriesMember,

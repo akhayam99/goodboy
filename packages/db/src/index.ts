@@ -103,12 +103,7 @@ export {
   deleteIntegrationBinding,
   deleteIntegrationBindingsForProvider,
 } from './queries/integration-binding';
-export {
-  listIntegrationCredentials,
-  upsertIntegrationCredential,
-  deleteIntegrationCredential,
-  countWorkspacesPerIntegrationCredential,
-} from './queries/integration-credential';
+export * from './queries/integration-credential';
 export {
   upsertSessionExternalTask,
   listExternalTasksForWorkspace,
