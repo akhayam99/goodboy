@@ -379,6 +379,7 @@ chat, in the Tool calls drawer.
 "Message Lead" at rest and while the Lead waits, or "Message Lead, or describe
 changes to plan v1", with **Ask first** like any agent composer. The composer of
 Auto and its children hides the session's permission mode picker: a tree member
-runs with its role's access. The composer toolbar holds the level chip and the
+runs with its role's access. The Lead shows it only while a chosen mode is
+stricter than its level ([permissions.md](permissions.md#the-mode-a-person-chose-wins-when-it-is-stricter)). The composer toolbar holds the level chip and the
 permission chips ([permissions.md](permissions.md#the-level-chip)); the limit
 setting holds the limit ([limits.md](limits.md)).

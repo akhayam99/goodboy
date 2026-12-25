@@ -1,10 +1,13 @@
+import { chosenModeOf } from '@goodboy/core/auto';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import { tauriDatabase } from '../../shared/lib/db';
 import { useAppStore } from '../../store';
+import { readAutoLevel } from '../../store/runtime/auto/level/readAutoLevel';
 import { readRunGuidance } from '../../store/runtime/runGuidance/readRunGuidance';
 import { discardUncreatedSession } from '../../store/slices/sessions/discardUncreatedSession';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import { sessionProjectIdsOf } from '../session/sessionProjectIdsOf';
+import { holdSessionMode } from '../session/startRun/holdSessionMode';
 import { leadRouteOf } from '../session/startRun/routeChoiceOf';
 import { RUN_ROUTE_COPY } from '../session/startRun/runRouteCopy';
 import { startRoutedRun } from '../session/startRun/startRoutedRun';
@@ -28,10 +31,11 @@ export const realLeadStartPorts: LeadStartPorts = {
     const session = sessionById(state.sessions, sessionId);
     const view = (state.autoTreeViews[sessionId] ?? [])[0];
     if (session === undefined || session === null || view === undefined) {
-      return { level: null, limitUsd: null, guidance: null };
+      return { level: null, mode: null, limitUsd: null, guidance: null };
     }
     return {
-      level: view.level ?? null,
+      level: await readAutoLevel({ db: tauriDatabase, target: { sessionId } }),
+      mode: chosenModeOf({ workspaceMode: null, sessionMode: session.permissionMode }),
       limitUsd: view.tree.capUsd,
       guidance: await readRunGuidance({
         db: tauriDatabase,
@@ -51,6 +55,10 @@ export const realLeadStartPorts: LeadStartPorts = {
     return session.id;
   },
   startLead: async ({ sessionId, ask, carry }) => {
+    const created = sessionById(useAppStore.getState().sessions, sessionId);
+    if (created !== undefined && created !== null) {
+      await holdSessionMode({ session: created, mode: carry.mode });
+    }
     await startRoutedRun({
       sessionId,
       result: {

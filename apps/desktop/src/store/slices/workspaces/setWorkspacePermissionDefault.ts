@@ -7,6 +7,7 @@ import {
 } from '@goodboy/types';
 import { setWorkspacePermissionDefault as setWorkspacePermissionDefaultRow } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { announceWorkspaceChange } from '../settings/announceWorkspaceChange';
 import type { GetFn, SetFn } from './types';
 
 type Input = {
@@ -36,6 +37,7 @@ export const setWorkspacePermissionDefault = (set: SetFn, get: GetFn) => {
         candidate.id === workspaceId ? updated : candidate,
       ),
     }));
+    announceWorkspaceChange({ get, workspaceId, key: 'permissionDefault' });
     return updated;
   };
 };

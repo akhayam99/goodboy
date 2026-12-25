@@ -1,10 +1,13 @@
 import { exactGrantOf, oncePatternText, toolClassOf } from '@goodboy/core/permissions';
 import type { AgentId, SessionId } from '@goodboy/types';
 import type { AppStore } from '../../store';
-import { sessionById } from '../sessions/sessionIndex';
+import { shownToolModeOf } from './shownToolModeOf';
 
 type ReadOnlyParams = {
-  readonly state: Pick<AppStore, 'sessions' | 'sessionPhaseRuns'>;
+  readonly state: Pick<
+    AppStore,
+    'sessions' | 'sessionPhaseRuns' | 'workspaces' | 'workspaceValues' | 'autoTreeViews'
+  >;
   readonly sessionId: SessionId | null;
   readonly agentId: AgentId | null;
 };
@@ -25,10 +28,10 @@ const isReadOnlyAgent = ({ state, sessionId, agentId }: ReadOnlyParams): boolean
     return false;
   }
   const agent = (state.sessionPhaseRuns[sessionId] ?? []).find((run) => run.id === agentId);
-  if (agent?.kind === 'auto' || agent?.parentAgentId !== undefined) {
+  if (agent?.kind === 'auto') {
     return false;
   }
-  return sessionById(state.sessions, sessionId)?.permissionMode === 'plan';
+  return shownToolModeOf({ state, sessionId }) === 'plan';
 };
 
 export const onceRefusalOf = ({

@@ -864,7 +864,7 @@ describe('New session settings row', () => {
     }
   });
 
-  it('starts a Lead in the tool mode of the level you picked', async () => {
+  it('never writes the mode of the level over the mode the session starts with', async () => {
     useAppStore.setState({
       startSessionFromDraft: startThenRun,
       loadSetting: noSetting,
@@ -878,7 +878,7 @@ describe('New session settings row', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(setToolMode).toHaveBeenCalledWith(cameFrom.id, 'acceptEdits');
+    expect(setToolMode).not.toHaveBeenCalled();
   });
 
   it('starts the Lead on the level picked for it', async () => {

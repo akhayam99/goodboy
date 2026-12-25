@@ -377,7 +377,7 @@ describe('stopTrain', () => {
 describe('startSession', () => {
   it.each([
     ['readOnly', 'plan'],
-    ['askFirst', 'default'],
+    ['askFirst', null],
     ['editsAllowed', 'acceptEdits'],
   ])('maps %s to the %s mode and never to full access', async (access, mode) => {
     const ports = portsOf();

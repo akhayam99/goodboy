@@ -104,6 +104,8 @@ export {
   type AutoLevel,
 } from './level';
 
+export { chosenModeOf, heldModeOf, levelWithin, toolModeWithin } from './modeHold';
+
 export { levelGateOf, type LevelPermissionAction } from './levelGate';
 export { waitingPlanOf } from './waitingPlanOf';
 export { approvalRefusalTextOf } from './approvalRefusalText';

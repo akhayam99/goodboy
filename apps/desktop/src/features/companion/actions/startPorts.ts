@@ -1,8 +1,10 @@
 import { useAppStore } from '../../../store/store';
+import { tauriDatabase } from '../../../shared/lib/db';
+import { readAutoLevel } from '../../../store/runtime/auto/level/readAutoLevel';
 import { loadSessionById } from '../../../store/slices/sessions/loadSessionById';
 import { discardUncreatedSession } from '../../../store/slices/sessions/discardUncreatedSession';
-import { applyStartEdits } from '../../session/startRun/applyStartEdits';
 import { guidanceToSendOf } from '../../session/startRun/guidanceToSendOf';
+import { holdSessionMode } from '../../session/startRun/holdSessionMode';
 import { pickedRouteOf } from '../../session/startRun/pickedRouteOf';
 import { startRoutedRun } from '../../session/startRun/startRoutedRun';
 import { workspaceGuidanceOf } from '../../session/startRun/workspaceGuidanceOf';
@@ -24,7 +26,6 @@ type Params = {
 export const startPortsOf = ({ resolveTask }: Params): StartPorts => ({
   resolveTask,
   launch: async ({ sessionId, mode, startKind, preset, ask, limit, level }) => {
-    await applyStartEdits({ sessionId, mode });
     const session = await loadSessionById({
       set: useAppStore.setState,
       get: useAppStore.getState,
@@ -33,12 +34,14 @@ export const startPortsOf = ({ resolveTask }: Params): StartPorts => ({
     if (session === null) {
       throw new Error('The session is no longer here');
     }
+    await holdSessionMode({ session, mode });
+    const savedLevel = await readAutoLevel({ db: tauriDatabase, target: { sessionId } });
     const state = useAppStore.getState();
     const shape = SHAPE_OF[startKind];
     await startRoutedRun({
       sessionId,
       result: pickedRouteOf({ shape, ask, preset, closeness: 'adapt' }),
-      level: startLevelOf({ startKind, level }),
+      level: startLevelOf({ startKind, level, savedLevel, mode }),
       limit,
       guidance: guidanceToSendOf({
         picked: null,

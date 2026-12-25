@@ -4,6 +4,7 @@ import { createWorkspace } from './createWorkspace';
 import { createWorkspaceWithFolders } from './createWorkspaceWithFolders';
 import { disconnectWorkspace } from './disconnectWorkspace';
 import { loadDisconnectedWorkspaces } from './loadDisconnectedWorkspaces';
+import { loadWorkspacePermissionDefault } from './loadWorkspacePermissionDefault';
 import { mergeWorkspaces } from './mergeWorkspaces';
 import { reconnectMovedProject } from './reconnectMovedProject';
 import { reconnectWorkspaceById } from './reconnectWorkspaceById';
@@ -29,6 +30,7 @@ export const createWorkspacesSlice = ({ set, get, initialState }: WorkspacesDeps
     createWorkspaceWithFolders: createWorkspaceWithFolders(set, get),
     disconnectWorkspace: disconnectWorkspace(set, get),
     loadDisconnectedWorkspaces: loadDisconnectedWorkspaces(set),
+    loadWorkspacePermissionDefault: loadWorkspacePermissionDefault({ set }),
     reconnectMovedProject: reconnectMovedProject(set, get),
     reconnectWorkspaceById: reconnectWorkspaceById(set, get),
     mergeWorkspaces: mergeWorkspaces(set, get),

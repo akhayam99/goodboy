@@ -24,6 +24,8 @@ import { startFormNoteOf, startLimitKindOf, startReasonOf } from './startFormWor
 import { LEVEL_REACH } from '../../../../shared/utils/levelReach';
 import { useMergeReachSetting } from '../../../../shared/hooks/useMergeReachSetting';
 import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
+import { useModeHold } from '../../../../shared/hooks/useModeHold';
+import { modeHoldLineOf } from '../../../permissions/modeHoldLineOf';
 import { startSettingItemsOf } from './startSettingItemsOf';
 import { useStartHintAsk } from './useStartHintAsk';
 
@@ -119,6 +121,7 @@ export const NewSessionStartForm = ({
 
   const reach = LEVEL_REACH[useMergeReachSetting({ workspaceId })];
   const pullRequestFrom = usePullRequestFromSetting({ workspaceId });
+  const hold = useModeHold({ workspaceId, sessionId: null });
   const hintAsk = useStartHintAsk({ workspaceId, picked: draft.guidance, offer });
   const settings = startSettingItemsOf({
     isGuidanceShown: hintAsk.isShown,
@@ -143,6 +146,7 @@ export const NewSessionStartForm = ({
     level: {
       value: autoRun.level,
       workspaceLevel: autoRun.workspaceLevel,
+      hold,
       onPick: ({ next }) => autoRun.setLevel(next),
     },
     guidance: {
@@ -159,6 +163,7 @@ export const NewSessionStartForm = ({
       hint={hint}
       isRouteHint={isRouteHint}
       settings={settings}
+      held={modeHoldLineOf({ level: autoRun.level, hold })}
       note={
         kind === 'preset'
           ? startFormNoteOf({ kind, workflow, closeness: draft.presetCloseness })
