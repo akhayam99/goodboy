@@ -262,6 +262,26 @@ plan's agents). The trace numbers nothing itself.
   (`traceInsertionOf`), and takes the plan approval line of its replies.
 - While an agent runs, the strip above the composer holds only actions (`DockLiveLine`): **Stop run**, then **Open plan** (a settled plan, never at level 4 or 5) and **See notes** (notes changed) (`ConversationStop.extras`). Below 32rem of strip width (a container rule, not the window) two or more of them take a second line. It says no state text: that lives in the live row at the end of the chat. When nothing runs, **Notes updated** shows alone (`AutoDockNotes`). A plan that needs approval, a question and the next step keep their own block.
 
+## Decisions
+
+Everything that asks the person has one shape, in `features/decisions`.
+
+- `DecisionAsk` is the open card: who asks, the question, the answers, one filled
+  verb. A yes or no has buttons, a choice has numbered rows and marks the preset one.
+- `DecisionListContext` says which decision is open and how many wait. The others are
+  one line each at their own place (`DecisionWaiting`), and a click opens that one.
+- `DecisionLine` is what an answer folds to, and what a decision that is on hold or
+  gone says.
+- The keys live in one place, the decision desk (`createDecisionDesk`, rules in
+  `decisionKeyActionOf`). They work only with an empty box, and only after the card
+  has been in view for 800 ms (`DECISION_KEYS_AFTER_MS`), counted again when another
+  decision takes its place. A number marks a row. Enter sends the mark, or the one main
+  verb. Esc takes the mark away and never says no. A number followed by a letter becomes
+  the start of the message.
+- A push, a pull request, a deletion and money pass `isKeyAllowed={false}`: Enter never
+  answers them and their button shows no key.
+- An answer gives the focus back to the box, with no scroll.
+
 ## The dock
 
 The plan and Auto's state live in the **dock**, the top of the message box

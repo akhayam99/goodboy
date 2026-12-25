@@ -398,6 +398,8 @@ debugger-drawer-ci-log
 debugger-drawer-options
 debugger-drawer-proposal
 debugger-drawer-running
+decision-cards
+decision-cards-360
 deleted-branch-merged-dark
 deleted-branch-merged-light
 demo

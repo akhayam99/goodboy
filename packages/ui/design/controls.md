@@ -76,6 +76,21 @@ section label goes through `Eyebrow`.
 still has to change, and a mock scene (`design-scale-ladders`, `design-controls-scale`)
 draws every step from the tokens.
 
+## Decisions
+
+A card in a chat means that the person is needed, and nothing else is a card.
+`DecisionCard` draws it: who asks, the question, what it means, the body and the
+answers. It is a `group` named by its question, it takes focus only from code, and
+a failure is an alert inside it. `ChoiceRows` are its numbered answers, a
+`radiogroup` where a click, an arrow or a number marks a row and never sends it;
+`ChoiceRow` is one row, shared with the voice chat, where a click answers at once.
+`FoldLine` is what is over: a glyph, one sentence, an optional action beside it and
+an optional body behind a chevron. `look="row"` is the narrow glyph slot inside
+another row. A marked number is `Kbd` with `isMarked`.
+
+The desktop composes them in `features/decisions` (`DecisionAsk`, `DecisionLine`),
+with the key rules of the box ([docs/auto/chat.md](../../../docs/auto/chat.md#decisions)).
+
 ## Listbox
 
 `Listbox` is the one control for picking a value from a list. There is no
