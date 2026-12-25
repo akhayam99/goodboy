@@ -29,6 +29,19 @@ describe('workflow actions', () => {
   });
 });
 
+describe('checkout', () => {
+  it('leaves no token on disk, except for the tap that is pushed', () => {
+    const kept = sources.flatMap(({ path, text }) =>
+      text
+        .split(/^ {6}- /m)
+        .filter((step) => step.includes('uses: actions/checkout@'))
+        .filter((step) => !/^ {10}persist-credentials: false$/m.test(step))
+        .map((step) => `${path}: ${step.match(/^name: (.+)$/m)?.[1]}`),
+    );
+    assert.deepEqual(kept, ['.github/workflows/homebrew.yml: checkout tap']);
+  });
+});
+
 describe('the Vercel token', () => {
   const { text } = sources.find(({ path }) => path.endsWith('vercel.yml'));
   const [head, ...steps] = text.split(/^ {6}- /m);

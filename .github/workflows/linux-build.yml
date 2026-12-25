@@ -36,6 +36,8 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Same extras as the release job, plus dpkg-dev for dpkg-shlibdeps, which
       # is how bundle.linux.deb.depends is derived from the real binary instead
