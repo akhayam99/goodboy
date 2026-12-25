@@ -113,6 +113,7 @@ export const AutoDock = ({
         />
       ) : (
         <AutoNextAction
+          key={nextStep.action.delegationId}
           sessionId={sessionId}
           rootAgentId={view.tree.rootAgentId}
           action={nextStep.action}

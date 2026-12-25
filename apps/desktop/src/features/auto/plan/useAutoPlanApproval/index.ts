@@ -24,6 +24,7 @@ import { AUTO_BRIDGE_EVENT, type AutoArtifactsChanged } from '../../bridge/autoB
 import { tauriAutoBridgeBus } from '../../bridge/tauriAutoBridgeBus';
 import { useAutoTreeViews } from '../../useAutoTreeViews';
 import { approveAutoPlan } from '../approveAutoPlan';
+import { approvedPlanTextOf } from '../approvedPlanReply';
 import { dropAutoPlan } from '../dropAutoPlan';
 
 type Params = {
@@ -47,6 +48,11 @@ export type AutoPlanApprovalModel = Readonly<{
   keep: (params: KeepParams) => Promise<void>;
 }>;
 
+type ToldFailed = Readonly<{
+  artifactId: ArtifactId;
+  revision: number;
+}>;
+
 type KeepParams = {
   readonly delegationId: string;
 };
@@ -63,7 +69,7 @@ export const useAutoPlanApproval = ({
   const loadAutoTrees = useAppStore((state) => state.loadAutoTrees);
   const closeDrawer = useAppStore((state) => state.closeDrawer);
   const [isBusy, setIsBusy] = useState(false);
-  const [toldFailedRevision, setToldFailedRevision] = useState<number | null>(null);
+  const [toldFailed, setToldFailed] = useState<ToldFailed | null>(null);
 
   const found = useMemo(() => {
     for (const view of views) {
@@ -77,6 +83,7 @@ export const useAutoPlanApproval = ({
 
   const rootAgentId = found?.view.tree.rootAgentId ?? null;
   const version = found?.row.revision ?? 0;
+  const isToldFailed = toldFailed?.artifactId === artifactId && toldFailed.revision === version;
   const latest = useMemo(() => createLatestOnly(), []);
 
   useEffect(() => {
@@ -140,7 +147,7 @@ export const useAutoPlanApproval = ({
         });
       }
       if (result.kind === 'told_failed') {
-        setToldFailedRevision(result.revision);
+        setToldFailed({ artifactId, revision: result.revision });
         await reportError({
           recovery: CHECK_STATE,
           title: "The plan is approved, but the Lead wasn't told",
@@ -187,7 +194,7 @@ export const useAutoPlanApproval = ({
   ]);
 
   const tellAuto = useCallback(async (): Promise<void> => {
-    if (rootAgentId === null || toldFailedRevision === null || isBusy) {
+    if (rootAgentId === null || !isToldFailed || isBusy) {
       return;
     }
     setIsBusy(true);
@@ -195,9 +202,9 @@ export const useAutoPlanApproval = ({
       await sendTurn({
         sessionId,
         agentId: rootAgentId,
-        content: `Approved plan v${toldFailedRevision}.`,
+        content: approvedPlanTextOf({ revision: version }),
       });
-      setToldFailedRevision(null);
+      setToldFailed(null);
       closeDrawer();
     } catch (error) {
       await reportError({
@@ -209,7 +216,7 @@ export const useAutoPlanApproval = ({
     } finally {
       setIsBusy(false);
     }
-  }, [closeDrawer, isBusy, reportError, rootAgentId, sendTurn, sessionId, toldFailedRevision]);
+  }, [closeDrawer, isBusy, reportError, rootAgentId, sendTurn, sessionId, isToldFailed, version]);
 
   const treeId = found?.view.tree.id ?? null;
 
@@ -297,7 +304,7 @@ export const useAutoPlanApproval = ({
         : null,
     rootAgentId,
     isBusy,
-    isToldFailed: toldFailedRevision !== null,
+    isToldFailed,
     approve,
     tellAuto,
     askForChanges,
