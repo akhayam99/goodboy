@@ -20,6 +20,7 @@ mod changelog_images;
 mod chat;
 mod chat_images;
 mod codex_app_server;
+mod codex_connectors;
 mod codex_mcp;
 mod codex_rollout;
 mod config_export;

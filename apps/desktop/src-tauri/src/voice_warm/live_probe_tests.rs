@@ -166,7 +166,7 @@ fn probe_oneshot(
         let began = Instant::now();
         let output = run_summarize(
             &registry.live,
-            SummarizeArgs {
+            &SummarizeArgs {
                 provider_id: provider_id.to_string(),
                 model: model.to_string(),
                 binary: binary.clone(),
@@ -177,6 +177,7 @@ fn probe_oneshot(
                 run_id: None,
                 custom_run: None,
             },
+            &[],
         )
         .map_err(|error| error.to_string())?;
         let total_ms = millis(began.elapsed());

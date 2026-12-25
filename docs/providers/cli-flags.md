@@ -297,6 +297,17 @@ people wrote, so its CLI gets no working tool:
 | opencode family | `OPENCODE_CONFIG_CONTENT` with `{"*": {"**": "deny"}}` as the permission of the `plan` and `build` agents                   |
 | Cursor          | `CURSOR_CONFIG_DIR` set to the `cursor-no-tools` folder: no allow rule, and a deny for reads, commands, web fetches and MCP |
 
+- Codex starts without the connectors of the person: `codex_connectors.rs` adds
+  `-c mcp_servers.<name>.enabled=false` for each enabled one, plus
+  `-c features.apps=false -c features.plugins=false`. A connector that wants a
+  sign-in costs about a second at each start and prints an error on stderr. The
+  names come from `codex mcp list --json` (`codex_mcp.rs`), read off to the side
+  and kept 10 minutes, so the first job of a launch still starts them. A name
+  that is gone makes Codex refuse its config: the job runs once more without
+  the settings, and the names are read again 10 minutes later
+- `codex exec --ignore-user-config` is not used: it drops the whole config
+  of the person, a custom endpoint too. `-c mcp_servers={}` changes nothing, since
+  Codex merges the table
 - `tools_off_env` (`apps/desktop/src-tauri/src/tools_off.rs`) builds the last two and
   keeps the endpoint a custom provider puts in the same opencode variable
 - The opencode rule sits on the agent because a rule there beats
