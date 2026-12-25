@@ -1,12 +1,10 @@
 import {
   brandId,
-  type IsoDateTime,
   type MailAccount,
   type MailAccountId,
   type MailHide,
   type MailMark,
   type MailMessage,
-  type ProjectId,
 } from '@goodboy/types';
 import { SETTING_PROFILE_NAME } from '../../../../../../features/settings/settings';
 import { mailRowHashOf } from '../../../../../../features/mail/view/mailRowHashOf';
@@ -297,17 +295,11 @@ export const installMailScene = async ({ variant }: VariantParams): Promise<void
         ]
       : [];
   const isConnected = variant !== 'connect';
-  const stamp = new Date(NOW).toISOString() as IsoDateTime;
   useAppStore.setState((state) => ({
     settings: { ...state.settings, [SETTING_PROFILE_NAME]: 'Robin Hale' },
     projects: state.projects.map((project) =>
       project.name === 'payments-api'
-        ? {
-            ...project,
-            id: project.id as ProjectId,
-            remoteUrl: 'https://github.com/harborline/payments-api.git',
-            updatedAt: stamp,
-          }
+        ? { ...project, remoteUrl: 'https://github.com/harborline/payments-api.git' }
         : project,
     ),
     mailAccounts: isConnected ? [ACCOUNT] : [],
