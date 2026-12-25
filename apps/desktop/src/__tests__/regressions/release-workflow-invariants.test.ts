@@ -8,8 +8,19 @@ const REPO_ROOT = join(DESKTOP_SRC, '..', '..', '..');
 const RELEASE_WORKFLOW = join(REPO_ROOT, '.github', 'workflows', 'release.yml');
 const HOMEBREW_WORKFLOW = join(REPO_ROOT, '.github', 'workflows', 'homebrew.yml');
 const RELEASE_CACHE_WORKFLOW = join(REPO_ROOT, '.github', 'workflows', 'release-cache.yml');
+const DRAFT_SCRIPT = join(REPO_ROOT, 'scripts', 'release-draft.mjs');
+const TAURI_CONFIG = join(DESKTOP_SRC, '..', 'src-tauri', 'tauri.conf.json');
 
-const TAURI_ACTION_SHA = '1deb371b0cd8bd54025b384f1cd735e725c4060f';
+const SIGNING_SECRETS = [
+  'APPLE_CERTIFICATE',
+  'APPLE_CERTIFICATE_PASSWORD',
+  'APPLE_ID',
+  'APPLE_PASSWORD',
+  'APPLE_SIGNING_IDENTITY',
+  'APPLE_TEAM_ID',
+  'TAURI_SIGNING_PRIVATE_KEY',
+  'TAURI_SIGNING_PRIVATE_KEY_PASSWORD',
+];
 
 const stripComments = (block: string): string =>
   block
@@ -69,6 +80,9 @@ const stepBlock = ({ block, name }: StepBlockParams): string => {
   const end = starts[at + 1] ?? lines.length;
   return lines.slice(starts[at], end).join('\n');
 };
+
+const secretsIn = (block: string): string[] =>
+  [...new Set([...block.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((match) => match[1] ?? ''))].sort();
 
 const contentsPermission = (block: string): string | null => {
   const lines = block.split('\n');
@@ -133,7 +147,8 @@ describe('release workflow guardrails', () => {
   const content = readFileSync(RELEASE_WORKFLOW, 'utf8');
   const { header, jobs } = splitAtJobs(content);
   const blocks = extractJobBlocks(jobs);
-  const macos = jobBlock(blocks, 'macos');
+  const build = jobBlock(blocks, 'build');
+  const sign = jobBlock(blocks, 'sign');
   const linux = jobBlock(blocks, 'linux');
   const attach = jobBlock(blocks, 'attach');
   const workflow = stripComments(content);
@@ -141,45 +156,114 @@ describe('release workflow guardrails', () => {
   const effectiveContents = (block: string): string =>
     contentsPermission(block) ?? contentsPermission(header) ?? 'write';
 
-  it('has exactly the macos, linux and attach jobs', () => {
-    expect([...blocks.keys()].sort()).toEqual(['attach', 'linux', 'macos']);
+  it('has exactly the build, sign, linux and attach jobs', () => {
+    expect([...blocks.keys()].sort()).toEqual(['attach', 'build', 'linux', 'sign']);
+  });
+
+  it('builds with no secret, no token and no write scope', () => {
+    expect(/\bsecrets\b|github\.token|toJSON\(/.test(build)).toBe(false);
+    expect(/^ {4}environment:/m.test(build), 'an environment could bring secrets').toBe(false);
+    expect(contentsPermission(build)).toBe('read');
+    expect(/:\s*write/.test(build)).toBe(false);
+    expect(
+      /tauri build --target universal-apple-darwin --bundles app --no-sign\s*$/m.test(build),
+    ).toBe(true);
+    expect(/GOODBOY_BUILD_SHA:\s*\$\{\{\s*github\.sha\s*\}\}/.test(build)).toBe(true);
+  });
+
+  it('compiles and installs nothing in sign', () => {
+    expect(/\b(pnpm|npm|npx|yarn|corepack|vite|turbo)\b/.test(sign)).toBe(false);
+    expect(/\bcargo\b|\brustc\b/.test(sign)).toBe(false);
+    expect(/tauri(\.js"?)? build\b/.test(sign)).toBe(false);
+    expect(/actions\/cache/.test(sign), 'a cache could bring files of another job').toBe(false);
+    expect(/package-manager-cache:\s*false/.test(sign)).toBe(true);
+    expect(countMatches(sign, /tauri\.js" bundle /)).toBe(1);
+  });
+
+  it('has no bundle hook that would run next to the keys', () => {
+    const config: unknown = JSON.parse(readFileSync(TAURI_CONFIG, 'utf8'));
+    expect(config).toHaveProperty('build.beforeBuildCommand');
+    expect(config).not.toHaveProperty('build.beforeBundleCommand');
+  });
+
+  it('hands the unsigned app to sign as a tar and checks its digest before it is opened', () => {
+    expect(parseNeeds(sign)).toEqual(['build']);
+    expect(/^ {6}sha256:\s*\$\{\{\s*steps\.pack\.outputs\.sha256\s*\}\}\s*$/m.test(build)).toBe(
+      true,
+    );
+    const upload = stepBlock({ block: build, name: 'upload the unsigned app' });
+    expect(/name:\s*goodboy-unsigned-app\s*$/m.test(upload)).toBe(true);
+    expect(/goodboy-unsigned\.tar\.gz\s*$/m.test(upload)).toBe(true);
+    expect(/retention-days:\s*30\s*$/m.test(upload), 'sign can run again for 30 days').toBe(true);
+    const check = stepBlock({ block: sign, name: 'check the digest' });
+    expect(/DIGEST:\s*\$\{\{\s*needs\.build\.outputs\.sha256\s*\}\}/.test(check)).toBe(true);
+    expect(/\[ -z "\$DIGEST" \] \|\| \[ "\$actual" != "\$DIGEST" \]/.test(check)).toBe(true);
+    expect(sign.indexOf('- name: check the digest')).toBeLessThan(sign.indexOf('tar -xzf'));
+  });
+
+  it('gives each secret only to the step of sign that needs it', () => {
+    const holders = [...sign.matchAll(/- name: (.+)$/gm)]
+      .map((match) => match[1] ?? '')
+      .map((name) => [name, secretsIn(stepBlock({ block: sign, name }))] as const)
+      .filter(([, secrets]) => secrets.length > 0);
+    expect(holders).toEqual([
+      [
+        'sign the helpers',
+        ['APPLE_CERTIFICATE', 'APPLE_CERTIFICATE_PASSWORD', 'APPLE_SIGNING_IDENTITY'],
+      ],
+      ['bundle, sign and notarize', SIGNING_SECRETS],
+      ['write the draft release', ['GITHUB_TOKEN']],
+    ]);
+    const head = sign.slice(0, sign.indexOf('- name:'));
+    expect(secretsIn(head), 'no secret for the whole job').toEqual([]);
+    expect(/^ {4}environment:\s*release\s*$/m.test(head)).toBe(true);
+  });
+
+  it('signs the helpers first and checks the result before it writes a draft', () => {
+    const order = [
+      'fetch the tauri cli of the lock file',
+      'sign the helpers',
+      'bundle, sign and notarize',
+      'check the signature and the ticket',
+      'write the draft release',
+    ].map((name) => sign.indexOf(`- name: ${name}\n`));
+    expect(order.every((at) => at > -1)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    const helpers = stepBlock({ block: sign, name: 'sign the helpers' });
+    expect(/no signing certificate[^\n]*\n\s*exit 1/.test(helpers)).toBe(true);
+    expect(/codesign --force --timestamp --options runtime/.test(helpers)).toBe(true);
+    const check = stepBlock({ block: sign, name: 'check the signature and the ticket' });
+    expect(/certificate leaf\[subject\.OU\] = "M3R9H4QX65"/.test(check)).toBe(true);
+    expect(/codesign --verify --deep --strict/.test(check)).toBe(true);
+    expect(/xcrun stapler validate/.test(check)).toBe(true);
   });
 
   it('restores the keychain search list on exit with every path kept whole', () => {
-    const trapAt = macos.indexOf('trap restore_keychains EXIT');
-    const createAt = macos.indexOf('security create-keychain');
+    const trapAt = sign.indexOf('trap restore_keychains EXIT');
+    const createAt = sign.indexOf('security create-keychain');
     expect(trapAt, 'the signing step sets an EXIT trap').toBeGreaterThan(-1);
     expect(trapAt, 'the trap is set before the keychain exists').toBeLessThan(createAt);
-    expect(/\$previous_keychains\b/.test(macos), 'the list expands only as a quoted array').toBe(
+    expect(/\$previous_keychains\b/.test(sign), 'the list expands only as a quoted array').toBe(
       false,
     );
-    expect(/list-keychains[^\n]*-s \$/.test(macos), 'no unquoted search list').toBe(false);
+    expect(/list-keychains[^\n]*-s \$/.test(sign), 'no unquoted search list').toBe(false);
   });
 
   it('never publishes a release, only drafts', () => {
-    const drafts = [...workflow.matchAll(/releaseDraft:\s*(\S+)/g)].map((match) => match[1]);
-    expect(drafts.length, 'the tauri-action step must set releaseDraft').toBeGreaterThan(0);
-    expect(
-      drafts.every((value) => value === 'true'),
-      'every releaseDraft must be true',
-    ).toBe(true);
-    expect(/releaseDraft:\s*true/.test(macos), 'macos job must set releaseDraft: true').toBe(true);
+    const script = readFileSync(DRAFT_SCRIPT, 'utf8');
+    expect(countMatches(script, /\bdraft:\s*true\b/), 'the script creates a draft').toBe(1);
+    expect(/\bdraft:(?!\s*true\b)/.test(script), 'and never anything else').toBe(false);
+    expect(/PATCH|'(edit|create|delete)'|make_latest/.test(script)).toBe(false);
     expect(/--draft(=|\s+)false/.test(workflow), 'no gh call may un-draft a release').toBe(false);
     expect(/gh release (edit|create|delete)/.test(workflow), 'no gh call may publish').toBe(false);
     expect(/--latest/.test(workflow), 'no gh call may mark a release latest').toBe(false);
   });
 
-  it('lets only the macos job create the release and write latest.json and signatures', () => {
-    expect(countMatches(workflow, /uses:\s*tauri-apps\/tauri-action@/)).toBe(1);
-    expect(/uses:\s*tauri-apps\/tauri-action@/.test(macos)).toBe(true);
-    expect(/uploadUpdaterJson:\s*false/.test(macos), 'macos must keep latest.json on').toBe(false);
-    expect(/uploadUpdaterSignatures:\s*false/.test(macos), 'macos must keep signatures on').toBe(
-      false,
-    );
-    expect(
-      /TAURI_SIGNING_PRIVATE_KEY:\s*\$\{\{\s*secrets\.TAURI_SIGNING_PRIVATE_KEY\s*\}\}/.test(macos),
-    ).toBe(true);
+  it('lets only the sign job create the release and write latest.json and signatures', () => {
+    expect(countMatches(workflow, /scripts\/release-draft\.mjs/)).toBe(1);
+    expect(/scripts\/release-draft\.mjs/.test(sign)).toBe(true);
     for (const [name, block] of [
+      ['build', build],
       ['linux', linux],
       ['attach', attach],
     ] as const) {
@@ -259,8 +343,7 @@ describe('release workflow guardrails', () => {
     expect(/select\(\.tag_name/.test(attach)).toBe(false);
   });
 
-  it('never signs linux bundles and never runs tauri-action in linux', () => {
-    expect(/tauri-apps\/tauri-action/.test(linux)).toBe(false);
+  it('never signs linux bundles', () => {
     expect(
       /tauri build --bundles appimage,deb,rpm --no-sign\s*$/m.test(linux),
       'linux job must build appimage,deb,rpm with --no-sign',
@@ -269,7 +352,7 @@ describe('release workflow guardrails', () => {
   });
 
   it('builds linux in parallel with macos and hands its bundles to attach by artifact', () => {
-    expect(parseNeeds(macos)).toEqual([]);
+    expect(parseNeeds(build)).toEqual([]);
     expect(parseNeeds(linux)).toEqual([]);
     expect(/^\s*name:\s*goodboy-linux-bundles\s*$/m.test(linux)).toBe(true);
     expect(/if-no-files-found:\s*error/.test(linux)).toBe(true);
@@ -277,15 +360,16 @@ describe('release workflow guardrails', () => {
   });
 
   it('makes attach wait for both platform jobs', () => {
-    expect(parseNeeds(attach)).toEqual(['linux', 'macos']);
+    expect(parseNeeds(attach)).toEqual(['linux', 'sign']);
   });
 
-  it('gives contents: write only to macos and attach, and keeps linux read-only', () => {
+  it('gives contents: write only to sign and attach, and keeps the rest read-only', () => {
+    expect(contentsPermission(header)).toBe('read');
     const writers = [...blocks.entries()]
       .filter(([, block]) => canWrite(effectiveContents(block)))
       .map(([name]) => name)
       .sort();
-    expect(writers).toEqual(['attach', 'macos']);
+    expect(writers).toEqual(['attach', 'sign']);
     expect(contentsPermission(attach)).toBe('write');
     expect(contentsPermission(linux)).toBe('read');
     expect(/:\s*write/.test(linux), 'linux must not request any write scope').toBe(false);
@@ -297,13 +381,15 @@ describe('release workflow guardrails', () => {
     expect(secrets.every((secret) => secret === 'GITHUB_TOKEN')).toBe(true);
   });
 
-  it('pins tauri-action to the reviewed sha in the macos job', () => {
-    const pin = new RegExp(`tauri-apps/tauri-action@${TAURI_ACTION_SHA}(\\s|$)`);
-    expect(pin.test(macos), 'macos job must pin tauri-action to the reviewed sha').toBe(true);
-    const uses = [...workflow.matchAll(/uses:\s*tauri-apps\/tauri-action@(\S+)/g)].map(
-      (match) => match[1],
+  it('runs the tauri cli of the lock file and no action that builds for us', () => {
+    expect(/tauri-apps\/tauri-action/.test(workflow)).toBe(false);
+    const fetchCli = stepBlock({ block: sign, name: 'fetch the tauri cli of the lock file' });
+    expect(/node scripts\/fetch-tauri-cli\.mjs "\$RUNNER_TEMP\/tauri-cli"/.test(fetchCli)).toBe(
+      true,
     );
-    expect(uses).toEqual([TAURI_ACTION_SHA]);
+    expect(
+      sign.includes('node "$RUNNER_TEMP/tauri-cli/node_modules/@tauri-apps/cli/tauri.js" bundle'),
+    ).toBe(true);
   });
 });
 

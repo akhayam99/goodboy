@@ -180,8 +180,7 @@
   },
   "config-comment": {
     ".github/workflows/homebrew.yml": 6,
-    ".github/workflows/linux-build.yml": 25,
-    ".github/workflows/release.yml": 15
+    ".github/workflows/linux-build.yml": 25
   },
   "em-dash": {
     "packages/db/src/migrations/m031-rename-soft-delete-persist.ts": 2,

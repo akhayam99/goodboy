@@ -35,7 +35,8 @@ changes rarely, like `.github/workflows/linux-build.yml`.
   symbol. GitHub no longer hosts macOS 13, so a start on 13.x is part of the
   clean machine matrix below, by hand.
 - The build is unsigned and debug. Entitlements, the hardened runtime and
-  notarization only exist on a signed build, which only `release.yml` makes.
+  notarization only exist on a signed build, which only the `sign` job of
+  `release.yml` makes.
   A permission that works in `tauri dev` can still be refused in the signed
   app.
 - The launch job does not ask for a permission and does not capture audio.
