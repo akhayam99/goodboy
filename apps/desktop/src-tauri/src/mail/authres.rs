@@ -3,6 +3,7 @@ use std::collections::HashSet;
 use super::mime::headers::Headers;
 
 const HEADER_NAME: &str = "authentication-results";
+const HOP_HEADER: &str = "received";
 const MAX_RESULT_HEADERS: usize = 30;
 const PUBLIC_SECOND_LABELS: [&str; 7] = ["ac", "co", "com", "edu", "gov", "net", "org"];
 
@@ -106,10 +107,30 @@ fn is_under(name: &str, parent: &str) -> bool {
 
 fn is_receiver(server: &str, imap_host: &str) -> bool {
     match imap_host {
-        "imap.gmail.com" => server == "mx.google.com",
+        "imap.gmail.com" | "imap.googlemail.com" => server == "mx.google.com",
         "imap.mail.me.com" => is_under(server, "icloud.com"),
         other => is_under(server, &registrable(other)),
     }
+}
+
+fn always_reports(imap_host: &str) -> bool {
+    matches!(
+        imap_host,
+        "imap.gmail.com" | "imap.googlemail.com" | "imap.mail.me.com"
+    )
+}
+
+fn report_values<'a>(headers: &'a Headers, imap_host: &str) -> Vec<&'a [u8]> {
+    if always_reports(imap_host) {
+        return headers.all(HEADER_NAME).take(MAX_RESULT_HEADERS).collect();
+    }
+    headers
+        .entries()
+        .take_while(|(name, _)| *name != HOP_HEADER)
+        .filter(|(name, _)| *name == HEADER_NAME)
+        .map(|(_, value)| value)
+        .take(MAX_RESULT_HEADERS)
+        .collect()
 }
 
 fn is_aligned(domain: &str, from: &str) -> bool {
@@ -154,9 +175,8 @@ fn signer_of(segment: &[String]) -> Option<String> {
 
 fn trusted_reports(headers: &Headers, imap_host: &str) -> Vec<Report> {
     let mut seen = HashSet::new();
-    headers
-        .all(HEADER_NAME)
-        .take(MAX_RESULT_HEADERS)
+    report_values(headers, imap_host)
+        .into_iter()
         .filter_map(report_of)
         .filter(|report| is_receiver(&report.server, imap_host))
         .filter(|report| seen.insert(report.server.clone()))

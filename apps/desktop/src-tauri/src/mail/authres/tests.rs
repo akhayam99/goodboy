@@ -130,3 +130,22 @@ fn a_passing_signature_without_dmarc_signs_but_does_not_verify() {
         }
     );
 }
+
+#[test]
+fn a_host_that_may_not_report_is_trusted_only_above_its_own_hop() {
+    let report =
+        "Authentication-Results: mx.cascadia.example; dmarc=pass header.from=acme.example\r\n";
+    let hop = "Received: from mail.attacker.example by mx.cascadia.example\r\n";
+    let written_by_the_sender = format!("{hop}{report}");
+    let written_by_the_host = format!("{report}{hop}");
+    assert_eq!(
+        verdict(&written_by_the_sender, HOSTED, "acme.example"),
+        unknown()
+    );
+    assert!(verdict(&written_by_the_host, HOSTED, "acme.example").is_verified);
+}
+
+#[test]
+fn google_mail_answers_on_both_of_its_names() {
+    assert!(verdict(GOOGLE_PASS, "imap.googlemail.com", "northwind.example").is_verified);
+}
