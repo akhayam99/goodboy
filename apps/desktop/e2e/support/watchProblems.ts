@@ -9,7 +9,11 @@ type OriginParams = {
 };
 
 const VISIT_COUNTER = '**/_vercel/insights/script.js';
-const LEFT_THE_PAGE = 'net::ERR_ABORTED';
+const LEFT_THE_PAGE: ReadonlySet<string> = new Set([
+  'net::ERR_ABORTED',
+  'cancelled',
+  'Load request cancelled',
+]);
 const LOCAL_SCHEMES: ReadonlySet<string> = new Set(['data:', 'blob:', 'about:']);
 
 export const watchProblems = async ({ page }: Params): Promise<ReadonlyArray<string>> => {
@@ -45,7 +49,7 @@ export const watchProblems = async ({ page }: Params): Promise<ReadonlyArray<str
   });
   page.on('requestfailed', (request) => {
     const reason = request.failure()?.errorText ?? 'unknown reason';
-    if (reason !== LEFT_THE_PAGE) {
+    if (!LEFT_THE_PAGE.has(reason)) {
       problems.push(`request failed, ${reason}: ${request.url()}`);
     }
   });

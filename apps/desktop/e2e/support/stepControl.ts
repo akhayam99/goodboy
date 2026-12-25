@@ -30,9 +30,12 @@ const problemOf = ({ control }: SpotParams): string => {
 
 export const stepControl = async ({ page, step }: Params): Promise<OutlinedControl> => {
   const note = page.getByRole('note', { name: 'Hint' });
-  await expect(note, `step ${step.id}: its hint never showed`).toContainText(step.copy, {
-    timeout: HINT_LIMIT_MS,
-  });
+  await expect(note, `step ${step.id}: no hint, so its control is not on the page`).toContainText(
+    step.copy,
+    {
+      timeout: HINT_LIMIT_MS,
+    },
+  );
   await expect(
     page.getByRole('button', { name: 'Show control' }),
     `step ${step.id}: its control is off the screen`,
