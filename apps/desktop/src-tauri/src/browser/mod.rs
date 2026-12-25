@@ -32,6 +32,7 @@ mod passkey_rp;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 mod passkey_store;
 mod pick;
+mod popup;
 mod profile;
 mod reason;
 mod registry;

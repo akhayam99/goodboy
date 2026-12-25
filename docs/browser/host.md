@@ -42,15 +42,48 @@ address.
 ### Popups
 
 A popup (`window.open`, a link with a target) never becomes a window. When its
-address passes the rule, it opens as a new hidden tab in the opener's session
-and window, which hears `browser://tab-opened` with the tab's facts
-(`openerId` names the opener). A `window.open('about:blank')` opens a blank
-hidden tab too, but the opener still gets no window back, so a later
-`location` change on it goes nowhere. Otherwise nothing opens.
+address passes the rule, it opens as a new hidden tab in the opener's session,
+window and profile, which hears `browser://tab-opened` with the tab's facts
+(`openerId` names the opener). The pane shows it in front
+([pane.md](pane.md#a-window-a-page-opens)).
 
-A session holds at most four hidden popups, those still opening included; past
-that a popup is refused with `too-many-popups` in the log. Showing or closing a
-popup (by hand, by the sweep or by the cap) frees its seat.
+On macOS the popup keeps its thread with the page that opened it, which a sign
+in by popup needs to finish:
+
+- `window.open` returns the live window. `window.opener`, `postMessage`,
+  `popup.closed` and `noopener` follow the rules of the web, and so does a
+  `Cross-Origin-Opener-Policy` that cuts the two pages apart.
+- A popup first opened as `about:blank`, or with no address, keeps what the
+  opener wrote in it, and a later `location` change on it works.
+- `window.close()` closes the tab, and the window hears `browser://tab-ended`
+  with the opener's id. Only a tab a page opened can close itself.
+- A `window.open` with no click behind it is refused by WebKit and returns
+  `null`.
+
+WebKit asks for the view while the opener's script waits, so the host answers
+on the main thread, in the same call, and takes no lifecycle lock: a thread
+that holds the lock may be waiting for the main thread. The tab enters the
+registry in one step that checks the session, the opener and a running data
+clear. A worker then takes the lock and closes the popup if a profile switch
+closed its opener meanwhile, else it tells the window.
+
+WebKit hands over a configuration made from the opener's. It carries the
+cookies and the thread, so the view must be built with it. It also carries the
+opener's scripts and message handlers, so the host puts an empty set in its
+place and the popup gets its own: each script runs once, and a passkey ask
+reaches the popup's tab. The scheme handlers cannot be replaced, so a request
+from a popup on an app scheme comes in under the opener's label
+([local-files.md](local-files.md#what-a-request-reads)). A popup that slept and
+was closed comes back as a plain tab, without its thread.
+
+Windows and Linux open the address in a tab of its own: `window.open` returns
+`null` there.
+
+A session holds at most four hidden popups, those still opening included.
+Showing or closing a popup (by hand, by the sweep or by the cap) frees its
+seat. A popup that does not open sends `browser://popup-refused` with the
+opener and the reason code (`not-web-address`, `too-many-popups` or the reason
+of the failed open), and the log says the same.
 
 ## Tabs and windows
 
@@ -282,10 +315,17 @@ a passkey, and a log line never holds a key, an id, a user or page text.
 
 ## Under the hood
 
-- `browser/host.rs` builds a webview with the rule, popups, the download
-  refusal and the tab script; `commands.rs` holds the commands; `registry.rs`
-  the tabs, the popup seats (`MAX_HIDDEN_POPUPS`) and the pure close picks.
-  `load.rs` sends `browser://tab-load` (`started`, `finished`, tab id,
+- `browser/host.rs` builds a webview with the rule, the download refusal and
+  the tab script; `commands.rs` holds the commands; `registry.rs` the tabs, the
+  popup seats and the pure close picks.
+- `browser/popup.rs` holds the seat limit (`MAX_HIDDEN_POPUPS`), the refusal,
+  the end of a popup and the plain way (`open_apart`); `popup/threaded.rs` the
+  macOS way. `platform/web_popup.rs` puts `GoodboyPopupDelegate` in front of
+  wry's UI delegate: it answers the two popup calls and hands every other call
+  (camera, microphone, file picker) to wry. Tauri's own `on_new_window` answer
+  takes a whole window, never a child view, and wry does not hear
+  `window.close()`.
+- `browser/load.rs` sends `browser://tab-load` (`started`, `finished`, tab id,
   address) to the owning window only, ends the tab's passkey ask on a start and
   records the page's host on the tab at both (`remember_load`).
 - `src-tauri/src/platform/web_history.rs` holds the native back, forward,
@@ -302,7 +342,7 @@ a passkey, and a log line never holds a key, an id, a user or page text.
   RP ID rule, `passkey_store.rs` the file and `passkey_end.rs` the ending.
   `platform/passkey_enclave.rs` makes and uses the key through the Security
   framework and `platform/public_suffix.rs` asks macOS for the suffix list.
-- Those `platform/` files, `platform/web_history.rs`,
+- Those `platform/` files, `platform/web_popup.rs`, `platform/web_history.rs`,
   `platform/key_monitor.rs` and `platform/web_inspect.rs` are the only
   `unsafe` the host needs, enforced by the unsafe ratchet in `proc/signal.rs`.
 - `add_child` needs the `unstable` feature of `tauri`, so `Cargo.toml` pins the
@@ -319,3 +359,7 @@ a passkey, and a log line never holds a key, an id, a user or page text.
   flow on the mock runtime. The passkey scenes are `browser-pane-passkey` and
   `browser-pane-passkey-dark`. The native back step, the reply handler and the
   touch itself cannot run headless: a person tries them before a release.
+- `browser/popup/tests/native_tests.rs` drives real WebKit views in a hidden window,
+  through `open_tab` and the delegate, with two local sites that play a site
+  and its sign-in provider (`cargo test --lib popup::tests::native_tests -- --ignored
+--nocapture`). CI skips it: run it after a change to popups or a Tauri bump.

@@ -18,8 +18,7 @@ use super::commands::{close_session, list_session, owned_tab, set_page_keys};
 use super::find::{find_in_page, MAX_NEEDLE_CHARS};
 use super::guard::label_of;
 use super::host::{
-    close_each, close_tab, fill_popup, load_local, open_tab, refresh_with, reserve_popup, OpenTab,
-    SessionClosed, TabBounds, MAX_HIDDEN_POPUPS, TAB_OPENED_EVENT,
+    close_each, close_tab, load_local, open_tab, refresh_with, OpenTab, SessionClosed, TabBounds,
 };
 use super::lifecycle::{
     close_switched, hide_tab, place_tab, show_tab, sweep, SLEEP_LIMIT_MS, TAB_STATE_EVENT,
@@ -27,6 +26,10 @@ use super::lifecycle::{
 use super::load::{report_load, LoadPhase, TAB_LOAD_EVENT};
 use super::local::{self, LocalFile};
 use super::page_keys::{route_page_key, PageKeys, PAGE_KEY_EVENT};
+use super::popup::{
+    end_popup, fill_popup, reserve_popup, target_of, tell_refused, MAX_HIDDEN_POPUPS,
+    POPUP_REFUSED_EVENT, TAB_ENDED_EVENT, TAB_OPENED_EVENT,
+};
 use super::profile::{begin_site_clear, ProfileId};
 use super::reason::{
     BROWSER_CALLER, INVALID_ADDRESS, NEEDLE_TOO_LONG, NOT_WEB_ADDRESS, OTHER_WINDOW, PROFILE_BUSY,
@@ -507,6 +510,110 @@ fn opens_popups_hidden_beside_the_opener_up_to_the_cap_and_tells_the_window() {
             .len(),
         MAX_HIDDEN_POPUPS + 1
     );
+}
+
+fn told_of(app: &App<MockRuntime>, event: &'static str) -> Arc<Mutex<Vec<serde_json::Value>>> {
+    let told: Arc<Mutex<Vec<serde_json::Value>>> = Arc::default();
+    let sink = Arc::clone(&told);
+    app.listen_any(event, move |heard| {
+        let payload = serde_json::from_str(heard.payload()).expect("json");
+        sink.lock().expect("told").push(payload);
+    });
+    told
+}
+
+#[test]
+fn a_popup_that_closes_itself_leaves_no_tab_and_names_its_opener() {
+    let app = app_with_windows(&["main"]);
+    let opener = open(&app, "main", "harborline");
+    let seat = reserve_popup(app.handle(), &opener).expect("seat");
+    let popup = fill_popup(app.handle(), &seat, url("https://example.com/")).expect("opens");
+    let told = told_of(&app, TAB_ENDED_EVENT);
+
+    let ended = end_popup(app.handle(), &popup.id)
+        .expect("ends")
+        .expect("a popup");
+
+    assert_eq!(ended.opener_id, opener);
+    assert!(!is_live_webview(&app, &popup.id));
+    assert_eq!(state_of(&app, &popup.id), None);
+    assert_eq!(state_of(&app, &opener), Some(TabState::Live));
+    assert_eq!(end_popup(app.handle(), &popup.id).expect("again"), None);
+    assert_eq!(
+        *told.lock().expect("told"),
+        vec![serde_json::json!({
+            "tabId": popup.id,
+            "sessionId": "harborline",
+            "openerId": opener,
+        })]
+    );
+}
+
+#[test]
+fn a_tab_the_person_opened_stays_when_its_page_asks_to_close() {
+    let app = app_with_windows(&["main"]);
+    let tab = open(&app, "main", "harborline");
+    let told = told_of(&app, TAB_ENDED_EVENT);
+    assert_eq!(end_popup(app.handle(), &tab).expect("answers"), None);
+    assert_eq!(state_of(&app, &tab), Some(TabState::Live));
+    assert!(told.lock().expect("told").is_empty());
+}
+
+#[test]
+fn a_refused_popup_tells_the_window_of_its_opener_why() {
+    let app = app_with_windows(&["main"]);
+    let opener = open(&app, "main", "harborline");
+    let told = told_of(&app, POPUP_REFUSED_EVENT);
+
+    for address in ["tauri://localhost/index.html", "mailto:mock@example.com"] {
+        assert_eq!(target_of(app.handle(), &opener, &url(address)), None);
+    }
+    for address in ["about:blank", "https://example.com/"] {
+        assert_eq!(
+            target_of(app.handle(), &opener, &url(address)),
+            Some(url(address))
+        );
+    }
+    let seats: Vec<_> = (0..MAX_HIDDEN_POPUPS)
+        .map(|_| reserve_popup(app.handle(), &opener).expect("seat"))
+        .collect();
+    let full = reserve_popup(app.handle(), &opener).expect_err("full");
+    tell_refused(app.handle(), &opener, &full);
+    tell_refused(app.handle(), "gone", &full);
+
+    assert_eq!(seats.len(), MAX_HIDDEN_POPUPS);
+    let refused = |reason: &str| {
+        serde_json::json!({
+            "openerId": opener,
+            "sessionId": "harborline",
+            "reason": reason,
+        })
+    };
+    assert_eq!(
+        *told.lock().expect("told"),
+        vec![
+            refused(NOT_WEB_ADDRESS),
+            refused(NOT_WEB_ADDRESS),
+            refused(TOO_MANY_POPUPS)
+        ]
+    );
+}
+
+#[test]
+fn the_page_behind_a_shown_popup_stays_alive_past_the_sleep_limit() {
+    let app = app_with_windows(&["main"]);
+    let opener = open(&app, "main", "harborline");
+    let seat = reserve_popup(app.handle(), &opener).expect("seat");
+    let popup = fill_popup(app.handle(), &seat, url("https://example.com/")).expect("opens");
+    show_tab(&window(&app, "main"), &popup.id, 1_000).expect("shows");
+    hide_tab(app.handle(), &opener, 1_000).expect("hides");
+
+    sweep(app.handle(), 1_000 + SLEEP_LIMIT_MS);
+    assert_eq!(state_of(&app, &opener), Some(TabState::Asleep));
+
+    end_popup(app.handle(), &popup.id).expect("ends");
+    sweep(app.handle(), 1_000 + SLEEP_LIMIT_MS);
+    assert_eq!(state_of(&app, &opener), Some(TabState::Closed));
 }
 
 #[test]
