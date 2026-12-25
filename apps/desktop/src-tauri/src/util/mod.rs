@@ -89,8 +89,7 @@ pub(crate) use ids::uuid_v4;
 pub(crate) use lock::lock_or_recover;
 pub(crate) use time::{
     epoch_seconds_to_year_month, epoch_secs_to_datetime, iso_now, iso_now_whole_seconds, iso_to_ms,
-    ms_to_iso, now_millis_u64, now_ms, now_nanos, now_secs, optional_ms_to_iso, system_now,
-    ymd_to_epoch_ms,
+    ms_to_iso, now_millis_u64, now_ms, now_nanos, now_secs, system_now, ymd_to_epoch_ms,
 };
 
 #[cfg(test)]

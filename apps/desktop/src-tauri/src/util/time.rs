@@ -48,10 +48,6 @@ fn whole_seconds_stamp(ms: i64) -> String {
     ms_to_iso(ms.div_euclid(1000) * 1000)
 }
 
-pub(crate) fn optional_ms_to_iso(ms: Option<i64>) -> Option<String> {
-    ms.map(ms_to_iso)
-}
-
 pub(crate) fn iso_to_ms(value: &str) -> Option<i64> {
     if value.len() < 19 {
         return None;
