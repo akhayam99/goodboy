@@ -60,6 +60,13 @@ and a zero limit is always over. The provider status, the provider alerts and th
 session alerts all ask it. A provider warns at its rule threshold, a session
 limit at the `warnRatio` the backend sends with it, so no screen holds its own 80.
 
+An alert row opens once and shows only while it still stands. `budget_alerts_list`
+(`src-tauri/src/budget/alerts.rs`) reads the spend and the limit again and leaves
+out an alert whose limit was raised or removed, whose month is over, or whose
+session is archived or deleted. Setting a limit reads the list again, so a raised
+limit frees its runs at once. The alert of a session that only warns carries
+`isWarnOnly` and stops nothing.
+
 The month comes from one clock, `SpendClock`: the time now and the UTC offset the
 app sends with each call, so the month turns at local midnight and today never
 exceeds this month.

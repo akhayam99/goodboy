@@ -47,7 +47,9 @@ export const invokeSessionBudgetGet = async (sessionId: string): Promise<Session
 };
 
 export const invokeBudgetAlertsList = async (): Promise<BudgetAlert[]> => {
-  return invokeCommand<BudgetAlert[]>('budget_alerts_list');
+  return invokeCommand<BudgetAlert[]>('budget_alerts_list', {
+    utcOffsetMinutes: utcOffsetMinutes(),
+  });
 };
 
 export const invokeBudgetEmitAlerts = async ({

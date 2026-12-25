@@ -6,10 +6,14 @@ import { pausingSessionCapOf } from '../../../features/budget/pausingSessionCapO
 import { tauriDatabase } from '../../../shared/lib/db';
 import { lowerAutoLimitsToSession } from '../../runtime/auto/lowerAutoLimitsToSession';
 import type { GetFn, SetFn } from '../../slice-types';
+import { loadBudgetAlerts } from './loadBudgetAlerts';
 
 type FailureParams = {
   readonly error: unknown;
+  readonly title?: string;
 };
+
+const ALERTS_FAILED = "The session limit is set, but its alert wasn't read again";
 
 const LOWER_FAILED = 'The session limit is set, but a running Auto kept its larger limit';
 
@@ -23,13 +27,18 @@ export const setSessionBudget = (set: SetFn, get: GetFn) => {
     set((state) => ({
       sessionBudgets: { ...state.sessionBudgets, [sessionId]: budget },
     }));
+    const reportError = ({ error, title = LOWER_FAILED }: FailureParams) => {
+      void get().reportError({ recovery: CHECK_STATE, title, error, sessionId });
+    };
+    try {
+      await loadBudgetAlerts(set)();
+    } catch (error) {
+      reportError({ error, title: ALERTS_FAILED });
+    }
     const capUsd = pausingSessionCapOf({ budget });
     if (capUsd === null) {
       return;
     }
-    const reportError = ({ error }: FailureParams) => {
-      void get().reportError({ recovery: CHECK_STATE, title: LOWER_FAILED, error, sessionId });
-    };
     try {
       const lowered = await lowerAutoLimitsToSession({
         db: tauriDatabase,
