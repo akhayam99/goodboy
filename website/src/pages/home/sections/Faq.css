@@ -9,6 +9,31 @@
   gap: 24px;
 }
 
+.faqHead {
+  display: grid;
+  gap: 8px;
+}
+
+.faqContact {
+  font: 400 16px/24px var(--sans);
+  color: var(--t2);
+}
+
+.faqContact a {
+  color: var(--t1);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .faqContact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 .faqList {
   display: grid;
   border-bottom: 1px solid var(--line);
@@ -73,6 +98,10 @@
 
   .faqItem summary {
     min-height: 64px;
+  }
+
+  .faqHead {
+    gap: 16px;
   }
 
   .faqShell {

@@ -178,7 +178,7 @@ is too long.
   a `guide`, a plain text link to the guide that goes deeper, and `hasDownload`, a download button under its picture.
   AdeIntro says in a few lines when you need an ADE instead of an editor and links the ADE guide, which owns the full answer.
   Install is the close band, `id="install"`, right after Faq, so its button is also the one that follows the questions. Faq holds the questions about Goodboy
-  itself (price, agents, data, systems), with its copy in `HOME_FAQ.ts`; a guide
+  itself (price, agents, data, systems), with the contact address (`SITE.controller.email`) under its heading and its copy in `HOME_FAQ.ts`; a guide
   never repeats one. Every heading and lead is plain text
   in the prerendered HTML.
 - `/features`, one cluster per topic, from `website/features.html` and
