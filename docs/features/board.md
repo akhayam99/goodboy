@@ -61,7 +61,7 @@ Merge several pull requests, across sessions and repositories, with one gesture.
 
 Nothing merges until you start the train, and it stops when you say so.
 
-**Merge when green**, in the branch page menu while checks run, hands the merge to GitHub: it merges the reviewed head once every check passes. **Cancel auto-merge** takes it back.
+**Merge when green**, a button on the branch page while only checks are missing, hands the merge to GitHub: it merges the reviewed head once every check passes. **Cancel auto-merge** takes it back.
 
 ### Stage board
 
@@ -90,7 +90,7 @@ With no session yet, **No sessions yet** says a session is one goal, its agents 
 
 ### Done and Archived lanes
 
-Finished work stays in view. The sidebar lists them under the others, newest activity first, so a merged session is one click from reopening.
+Finished work stays in view. The sidebar folds it into one row, such as **2 finished**. Click it to see those sessions.
 
 A pull request that was deleted or closed on the host leaves **In review** at the next check and reads "closed" on its card, never "draft". A failed check, such as no network, keeps what the card showed and tries again.
 

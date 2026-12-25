@@ -68,7 +68,7 @@ A repository that isn't on this Mac clones from the same step. **Clone it** take
 - The destination starts as `~/Developer/<name>` and stays editable.
 - The clone shows its progress with **Cancel**, and a cancel removes the partial folder.
 - A folder that already holds files is never overwritten. Setup offers the next free name, such as `name-2`.
-- A private repository clones with the login `gh`, `glab` or git already holds. With none, the line names the command to run and Accounts, where hosts connect. A public repository needs no login.
+- A private repository clones with the login `gh`, `glab` or git already holds. With none, the line names the command to run in a terminal. A key saved in Accounts doesn't sign in a clone. A public repository needs no login.
 - A network failure offers **Retry**.
 - On success the folder is added exactly like a ticked one.
 
@@ -129,6 +129,10 @@ See which permission modes a provider can honor before you pick one, from **Read
 
 Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from **Accounts**, and see the account behind each. A folder can use a different account than its workspace. Keys stay in your system credential store. Each tile says when it was last checked and turns red only when the tool needs you, for example a key that left this Mac's keychain. A page menu holds **Open in Tasks**, **Check again** and **Disconnect**.
 
+Goodboy asks each tool whether your key still works. A key that ended or was removed reads **Key refused** in red, and its page takes a new one. With no network the last answer stays. **Replace key** says what went wrong: the key, a missing right or no answer.
+
+Each form names what the token needs. GitLab needs **api**. Bitbucket needs an API token with scopes. GitHub needs `gh` on this Mac, and says so before it asks for a token.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-dark.webp">
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-light.webp" alt="The GitHub page in Accounts: what GitHub does in Harborline (Your pull requests, Reviews waiting on you and Issues in Tasks), the all workspaces account connected as harborline-bot with a personal API key, and Use a different key for Harborline">
@@ -179,9 +183,9 @@ Its pages sit in their own list at its left, which folds. Each page is one thing
 
 #### Look and alerts
 
-- **Appearance** holds the theme and **More contrast**. Search or run has the theme too: type Theme for **Theme: dark**, **Theme: light** and **Theme: system**.
+- **Appearance** holds the theme, **Glass** and **More contrast**. Search or run has the theme too: type Theme for **Theme: dark**, **Theme: light** and **Theme: system**.
 - **More contrast** gives stronger borders, hover marks and quiet text. It turns on by itself when your system asks for more contrast, and on request with the switch, which is remembered on this Mac.
-- The drop in the top bar turns the window translucent: the sidebar, the bars and the menus let your desktop show through. The page you read stays solid. Click it again to go back. The choice is remembered on this Mac.
+- **Glass** lets your desktop show through the left column, the bars and the menus. The page you read stays solid. Search or run has it too: **Turn on glass** and **Turn off glass**. The choice is remembered on this Mac.
 - **Notifications** holds **Banner when away** and **Dock badge**. The banner asks once and the badge starts on. Both are remembered on this Mac. **Call prompt** sits in **Meetings**.
 - **Updates** ends the page: the version you run, **Check for updates**, What's new and the switch to download in the background. A new version puts its dot on Look and alerts.
 
@@ -189,7 +193,7 @@ Its pages sit in their own list at its left, which folds. Each page is one thing
 
 - **Editor, terminal, git** holds the apps that open your files, the built-in terminal's command status and how often Goodboy checks origin.
 - **Storage and search** ends with the search index, since the index is disk too.
-- When folders hold a value of their own for a setting, its row says how many ("2 folders use their own"). A folder's own After merge rule is marked **From project**, so you stop wondering why one folder behaves differently.
+- When folders hold an After merge rule of their own, its row says how many ("2 folders use their own"). A folder's own rule is marked **From project**, so you stop wondering why one folder behaves differently.
 
 **Also in this area**
 

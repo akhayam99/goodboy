@@ -143,7 +143,14 @@ describe('lint:ts bare conditions and loose compares', () => {
     const runs = lintRunsOf({ argv: ['--prune-suppressions'] });
     assert.deepEqual(
       runs.flatMap((run, index) => run.slice(-LINT_ROOT_GROUPS[index].length)),
-      ['apps/desktop/src', 'packages', 'website/src'],
+      [
+        'apps/desktop/src/features',
+        '--ignore-pattern',
+        'apps/desktop/src/features/**',
+        'apps/desktop/src',
+        'packages',
+        'website/src',
+      ],
     );
     runs.forEach((run) => {
       assert.ok(run.includes('--prune-suppressions'));

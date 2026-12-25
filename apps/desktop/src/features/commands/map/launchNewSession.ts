@@ -1,7 +1,6 @@
 import type { ProjectId, SessionId, Workflow, WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import type { StartPorts } from '../../companion/actions/handlerTypes';
-import { ACCESS_MODE } from '../../companion/actions/startSession';
 import { phoneStartLimitOf } from '../../companion/actions/phoneStartLimitOf';
 import type { LaunchExternalTask } from '../../inbox/launchSpecFor';
 import type { StepOutcome } from '../stepOutcome';
@@ -46,7 +45,7 @@ export const launchNewSession = async ({
     const defaultUsd = startLimitUsdOf({ state: getState(), workspaceId });
     await ports.launch({
       sessionId: session.id,
-      mode: ACCESS_MODE.askFirst,
+      mode: null,
       startKind: preset === null ? 'lead' : 'leadPlan',
       preset,
       ask: goal,

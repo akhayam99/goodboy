@@ -101,7 +101,12 @@ names the repository when the session has several.
    (`branchFocusOf`).
 2. **One quiet line.** With a pull request, its number, its state and `into` the base
    (`pullRequestLineOf`); without one, `Not pushed`, `Pushed` or `Rebasing` and the
-   distance to the base; on a file or a commit, the lines added and removed.
+   distance to the base; on a file or a commit, the lines added and removed. `into
+main` is a button (`BranchTarget`) on your own live request where the host can
+   move it (`canChangeTarget`: GitHub, GitLab): it lists the branches and runs
+   `changePrTarget`, with an Undo that stops when the target moved since or the
+   request is closed. The base the branch is compared with stays the mount's own.
+   Without a request the button opens the base row (`diff.changeBase`).
 3. **One primary and `⋯`**, both 28px, `⋯` last. A blocked primary's reason (`1
 check still running.` on Merge) reads in its tooltip.
 
@@ -179,21 +184,28 @@ push`) in the secondary alone, no primary beside it; `Publish N replies` stays i
   the mount's status cache, the write destination's when no mount is named) leaves
   the header with no primary and no push; `Abort rebase` sits in the rebase banner
   only.
-- A blocked `Merge`, `Mark ready` or `Reopen` draws no primary: it waits in `⋯`,
-  disabled with its reason, and runs through the header's own confirm and failure
-  line. The header never repeats its primary in `⋯`.
-- While the branch is behind and another step leads, `Rebase on main` waits in
-  `⋯`, its one home.
+- A blocked `Merge`, `Mark ready` or `Reopen` draws no primary. The merge box says
+  why a merge can't run; `Mark ready` waits in `⋯`, disabled with its reason. The
+  header never repeats its primary in `⋯`.
+- While the branch is behind and another step leads, `Rebase…` waits in `⋯`, its
+  one home.
 
 ### The pull request's own step
 
 `pullRequestNextStepOf`: `Mark ready for review` on a draft; `Request review` while
-nobody was asked, or once changes were requested and nothing is left to fix; the
+nobody was asked; `Ask omar-t again` once changes were requested and nothing is left
+to fix (`pullRequest.askAgain`, one press, no picker, only the people whose last
+answer is a request for changes: `askAgainLoginsOf`); the
 merge method (`Squash and merge`) once ready; `Rebase on main` when only the base
 moved; `Reopen` when closed. None while a reviewer, a check or a comment that needs
 you is on it (counted for the shown request only, `pullRequestThreadsOf`), on a
 queued or merged one, or while a banner holds the next action. On someone else's
 open request the step is `Review` (`pullRequest.writeReview`).
+
+The second button is `Merge when green` (`pullRequest.mergeWhenGreen`) while the
+running checks are the one thing missing, on GitHub only: its tooltip and its question
+say that GitHub does the merge. While it is on, the same place holds `Cancel
+auto-merge` (`autoMergeOf`).
 
 Without a pull request the comment steps come first, then `branchNextStepOf`: `Push
 N commits` while commits are not on origin, `Rebase on main` while behind, and none
@@ -238,21 +250,26 @@ One rule decides the step, the merge box and the merge action
 
 ### The `⋯` menu
 
-Never more than five rows (`branchMenuRowsOf`):
+One fixed list (`BRANCH_MENU`), in one order, so a row never moves and never drops out
+for another. An own open pull request always holds seven:
 
-- the lifecycle: Edit title and description, Request review, Convert to draft,
-  Close or Reopen, Open with the host logo (named Open on GitHub), Copy link;
-- branch actions: Change base branch… (before a pull request exists), Copy setup
-  files (while the branch has a folder on disk and is not merged), Copy branch
-  name, Copy patch,
-  `Archive session` on a merged request;
-- `Cancel auto-merge` on a queued request with auto-merge; `Merge when green` on an
-  open GitHub request with checks running, which asks for the method and hands the
-  merge of the reviewed head to the host (`pullRequest.mergeWhenGreen`);
-- the push whenever the header does not draw one (`branchShownIdsOf`).
+1. Open on GitHub (the host's name and logo), Copy pull request link, Copy branch name;
+2. Convert to draft (`Mark ready for review` on a draft), Rebase…, Copy setup files;
+3. Close pull request, which asks.
 
-Rows with another home drop first: Edit title and description, Copy link, Copy
-patch, and Rebase and Request review, which live on Commits and Conversation.
+- A row the host or the state lacks is left out: a branch without a pull request has
+  Copy branch name, Rebase… and Copy setup files; a merged one adds `Archive session`.
+- `Rebase…` opens `RebaseOntoRow` with the branch's own base picked, or pick another.
+- The push joins the second group only while the header does not draw it
+  (`branchShownIdsOf`): a comment leads, main moved, or the online copy moved.
+- `Cancel auto-merge` joins it only while the header can't draw it.
+- A merge that is blocked has no row: the merge box says why. Edit title and
+  description is a click on the text, Request review is `+` at Reviewers, Change base
+  is the target in the line, and Copy patch is in the palette.
+
+This is the one `⋯` past the five rows of
+[lens-surfaces.md](lens-surfaces.md#five-rows-in-a-menu): the owner approved the
+fixed seven.
 
 ## Sections and landing
 

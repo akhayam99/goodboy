@@ -54,7 +54,7 @@ export const WorkspaceDefaultModeBand = ({ workspaceId }: Props) => {
       <WorkspaceFieldRow
         workspaceId={workspaceId}
         field="permissionMode"
-        help={MODE_COPY[save.value].promise}
+        help={`${MODE_COPY[save.value].promise} ${DEFAULT_MODE_COPY.rule}`}
       >
         <SegmentedTabs
           ariaLabel={DEFAULT_MODE_COPY.label}

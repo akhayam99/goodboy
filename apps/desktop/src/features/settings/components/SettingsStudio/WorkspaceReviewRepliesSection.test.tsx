@@ -104,7 +104,7 @@ describe('WorkspaceReviewRepliesSection', () => {
     expect(preview.textContent).toContain('Retry-After');
     expect(preview.textContent).toContain('4f21c8b');
     expect(preview.textContent).toContain('Written by Goodboy');
-    const voice = screen.getByRole('tablist', { name: 'Reply voice' });
+    const voice = screen.getByRole('tablist', { name: 'Reply tone' });
     expect(voice.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(
       screen.getByRole('button', { name: 'Reply wording' }).getAttribute('aria-expanded'),
@@ -444,7 +444,7 @@ describe('WorkspaceReviewRepliesSection', () => {
 
     const band = screen.getByRole('region', { name: 'How replies read' });
     const attribution = within(band).getByRole('switch', { name: 'Sign replies' });
-    within(band).getByRole('tablist', { name: 'Reply voice' });
+    within(band).getByRole('tablist', { name: 'Reply tone' });
     expect(attribution.getAttribute('aria-checked')).toBe('false');
     fireEvent.click(attribution);
 

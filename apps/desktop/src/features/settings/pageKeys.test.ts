@@ -15,14 +15,15 @@ const snapshot = (overrides: Partial<OverrideSettings>): WorkspaceSettingsSnapsh
 });
 
 describe('pageKeys', () => {
-  it('gives every stored override key a workspace field or the provider defaults', () => {
+  it('gives every stored override key a workspace field, the provider defaults or no control', () => {
     const owned = Object.keys(EMPTY_OVERRIDES).filter(isWorkspaceOwnedOverride);
     const providers = Object.keys(EMPTY_OVERRIDES).filter((key) => !isWorkspaceOwnedOverride(key));
 
-    expect(owned).toHaveLength(13);
+    expect(owned).toHaveLength(12);
     expect(providers.sort()).toEqual([
       'defaultProviderId',
       'modelWeights',
+      'parallelAgents',
       'providerBindings',
       'providerPool',
       'roleModels',
@@ -53,7 +54,6 @@ describe('pageKeys', () => {
 
   it('puts each field on the page that holds its row', () => {
     expect(FIELD_PAGE).toEqual({
-      parallelAgents: 'general',
       verbosity: 'general',
       workflowRules: 'general',
       branchPrefix: 'branches',
@@ -190,7 +190,7 @@ describe('workspace settings plans', () => {
     expect(copy[0]?.items.map((item) => [item.from, item.to, item.write])).toEqual([
       [
         'No limit · No guidance',
-        '$25 limit, pause · No guidance',
+        '$25 limit · No guidance',
         { overrides: { workflowRules: rules } },
       ],
     ]);

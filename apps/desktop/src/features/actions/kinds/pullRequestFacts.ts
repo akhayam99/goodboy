@@ -8,6 +8,7 @@ import type {
   PrReview,
   ProjectId,
   PullRequestHost,
+  PullRequestReviewer,
   PullRequestState,
   PullRequestView,
   ResolveThread,
@@ -17,6 +18,8 @@ import type { FactRead } from '../../../shared/lib/factRead';
 import { openReviewThreadIds } from '../../../store/slices/resolve/openReviewThreadIds';
 import type { AppState, SessionGithubState } from '../../../store/types';
 import { reviewCounts } from '../../resolve/reviewCounts';
+import { askAgainLoginsOf } from './askAgainLoginsOf';
+import { requestReviewersOf } from './requestReviewersOf';
 import { checksCountsOf, checksGroupsOf } from '../../integrations/github/checksRollup';
 
 type PullRequestPhase = 'none' | 'draft' | 'open' | 'queued' | 'merged' | 'closed';
@@ -36,6 +39,7 @@ export type PullRequestFacts = {
   readonly failingLogUrl: string | null;
   readonly review: PullRequestState['reviewDecision'];
   readonly changesRequestedBy: ReadonlyArray<string>;
+  readonly askAgain: ReadonlyArray<string>;
   readonly hasConflicts: boolean;
   readonly openComments: number;
   readonly isOwn: boolean;
@@ -104,6 +108,7 @@ type Params = {
   readonly checksRead?: PrDetailRead | null;
   readonly comments: ReadonlyArray<PrComment>;
   readonly reviews: ReadonlyArray<PrReview>;
+  readonly reviewers?: ReadonlyArray<PullRequestReviewer>;
   readonly viewer: string | null;
   readonly writeInFlight: string | null;
   readonly isScribeWriting: boolean;
@@ -188,6 +193,7 @@ export const pullRequestFacts = ({
   checksRead = null,
   comments,
   reviews,
+  reviewers = [],
   viewer,
   writeInFlight,
   isScribeWriting,
@@ -218,6 +224,7 @@ export const pullRequestFacts = ({
     failingLogUrl: failing.find((check) => check.detailsUrl !== null)?.detailsUrl ?? null,
     review: pr?.reviewDecision ?? null,
     changesRequestedBy: changesRequestedByOf({ reviews }),
+    askAgain: askAgainLoginsOf({ host, reviewers }),
     hasConflicts: pr?.mergeable === false,
     openComments: openReviewThreadIds({ comments }).length,
     isOwn: author === null || viewer === null || author === viewer,
@@ -300,6 +307,7 @@ export const sessionMergeFacts = ({
     ...pullRequestChecksOf({ host, detail, view: mergeView }),
     comments: detail?.comments ?? [],
     reviews: detail?.reviews ?? [],
+    reviewers: requestReviewersOf({ detail, view: mergeView }),
     viewer,
     writeInFlight: null,
     isScribeWriting: false,

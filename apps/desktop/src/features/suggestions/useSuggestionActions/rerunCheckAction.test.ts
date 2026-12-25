@@ -8,6 +8,7 @@ const { rerunFailedJobs } = vi.hoisted(() => ({
 
 vi.mock('../../integrations/github/rerunFailedJobs', () => ({ rerunFailedJobs }));
 
+import { checkReruns } from '../../integrations/github/checkReruns';
 import { rerunNotes } from '../../integrations/github/rerunNotes';
 import { rerunCheckAction } from './rerunCheckAction';
 
@@ -25,6 +26,7 @@ const projectId = brandId<ProjectId>({ value: 'project-ledger-core' });
 describe('rerunCheckAction', () => {
   beforeEach(() => {
     rerunNotes.reset();
+    checkReruns.reset();
     rerunFailedJobs.mockClear();
     rerunFailedJobs.mockResolvedValue(undefined);
   });

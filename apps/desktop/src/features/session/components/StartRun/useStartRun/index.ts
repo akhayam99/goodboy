@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatError } from '@goodboy/ui';
-import { toolModeOfLevel, type AutoLevel } from '@goodboy/core/auto';
+import type { AutoLevel } from '@goodboy/core/auto';
 import type {
   MountId,
   Session,
@@ -19,7 +19,6 @@ import { RUN_ROUTE_COPY } from '../../../startRun/runRouteCopy';
 import type { RunRouteFacts, RunRouteResult } from '../../../startRun/runRouteOf';
 import { usePromptFiles } from '../../../../../shared/hooks/usePromptFiles';
 import { toAttachmentInputs } from '../../../../attachments/pendingAttachment';
-import { applyStartEdits } from '../../../startRun/applyStartEdits';
 import { guidanceToSendOf } from '../../../startRun/guidanceToSendOf';
 import { startRoutedRun } from '../../../startRun/startRoutedRun';
 import { suggestedWorkflowOf } from '../../../startRun/suggestedWorkflowOf';
@@ -367,9 +366,7 @@ export const useStartRun = ({
           sessionId === null ? selectSessionDraft({ state, workspaceId }).guidance : pickedGuidance,
         workspace: workspaceGuidanceOf({ state, workspaceId }),
       });
-      const toolMode = toolModeOfLevel({ level: pickedLevel ?? appliedLevel });
       const run = async (created: Session): Promise<void> => {
-        await applyStartEdits({ sessionId: created.id, mode: toolMode });
         await startRoutedRun({
           sessionId: created.id,
           result,
@@ -432,7 +429,6 @@ export const useStartRun = ({
     onLaunched,
     onStarted,
     pickedLevel,
-    appliedLevel,
     pickedGuidance,
     pinFor,
     prepare,

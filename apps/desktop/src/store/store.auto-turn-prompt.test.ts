@@ -97,6 +97,7 @@ describe('the system prompt of an Auto turn', () => {
       state: { kind: 'idle', lastActivityAt: STORY_NOW },
     });
     storySpies.getSessionById.mockResolvedValue(session);
+    storySpies.getWorkspaceById.mockResolvedValue(buildStoryWorkspace({ id: session.workspaceId }));
     useAppStore.setState({
       sessions: [session],
       projects: [],

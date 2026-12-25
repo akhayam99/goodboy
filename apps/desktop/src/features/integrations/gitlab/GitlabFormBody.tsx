@@ -55,7 +55,7 @@ export const GitlabFormBody = ({
       tokenPlaceholder="glpat-…"
       tokenLink={{
         label: 'Get one from GitLab',
-        href: `${normalizeHostUrl({ input: host, fallback: DEFAULT_HOST })}/-/profile/personal_access_tokens`,
+        href: `${normalizeHostUrl({ input: host, fallback: DEFAULT_HOST })}/-/user_settings/personal_access_tokens?name=Goodboy&scopes=api`,
       }}
       credentialProvider="gitlab"
       config={{
@@ -73,7 +73,12 @@ export const GitlabFormBody = ({
       }}
       note={{
         label: 'Scopes needed',
-        body: <p>The read_api scope is enough.</p>,
+        body: (
+          <p>
+            Tick api: it lets agents open, review and merge merge requests. A token with read_api
+            can only read.
+          </p>
+        ),
       }}
       shouldAutoFocus={shouldAutoFocus}
       onCredentialSelect={(credential) => {

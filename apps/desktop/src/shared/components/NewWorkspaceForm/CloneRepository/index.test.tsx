@@ -242,10 +242,10 @@ describe('cloning a repository on the Workspace step', () => {
       host: 'bitbucket',
       label: 'Bitbucket',
       text: 'https://bitbucket.org/cascadia/notify-relay',
-      step: 'Sign in with git',
+      step: 'Sign in to Bitbucket with git',
     },
   ])(
-    'says one line and points to Accounts when $label has no login',
+    'says one line with the step that helps when $label has no login',
     async ({ label, text, step }) => {
       stubStoryInvoke({
         ...FOLDER_ANSWERS,
@@ -256,10 +256,10 @@ describe('cloning a repository on the Workspace step', () => {
       await pressClone();
 
       const alert = await screen.findByRole('alert');
-      expect(alert.textContent).toContain(`No ${label} login found`);
+      expect(alert.textContent).toContain(`${label} shows no such repository`);
       expect(alert.textContent).toContain(step);
-      expect(alert.textContent).toContain('in Accounts');
-      expect(alert.textContent).toContain('A public repository needs no login.');
+      expect(alert.textContent).toContain('then clone again');
+      expect(alert.textContent).not.toContain('Accounts');
       expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
       expect(callsOf({ command: 'clone_repository' })).toHaveLength(0);
     },

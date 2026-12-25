@@ -5,6 +5,7 @@ import { DEFAULT_MODE_COPY } from '../permissions/defaultModeCopy';
 import { LEVEL_SETTING_COPY } from '../workflows/levelSettingCopy';
 import { PULL_REQUEST_FROM_HELP, PULL_REQUEST_FROM_LABEL } from './pullRequestFromCopy';
 import type { WorkspaceSettingField } from './pageKeys';
+import { GLASS_HELP, GLASS_LABEL } from './glassHelp';
 import { CALL_CHIP_HELP, CALL_CHIP_LABEL } from './callChipHelp';
 import {
   TRANSCRIPTION_LANGUAGE_HELP,
@@ -99,6 +100,14 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     page: GENERAL,
     band: 'Appearance',
     formerNames: ['Dark mode', 'Light mode', 'Color scheme'],
+  }),
+  row({
+    key: 'glass',
+    label: GLASS_LABEL,
+    help: GLASS_HELP,
+    page: GENERAL,
+    band: 'Appearance',
+    formerNames: ['Translucent', 'Transparency', 'Solid'],
   }),
   row({
     key: 'contrast',
@@ -341,13 +350,6 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     formerNames: ['Written by Goodboy'],
   }),
   fieldRow({
-    key: 'parallel-agents',
-    section: 'initiative',
-    field: 'parallelAgents',
-    help: 'Eligible agents split independent work, then merge one result.',
-    band: 'Advanced',
-  }),
-  fieldRow({
     key: 'reply-length',
     section: 'about-you',
     field: 'verbosity',
@@ -392,7 +394,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     key: 'default-permission-mode',
     section: 'permissions',
     field: 'permissionMode',
-    help: 'The permission mode a new session starts with.',
+    help: DEFAULT_MODE_COPY.rule,
     band: DEFAULT_MODE_COPY.band,
   }),
   row({
@@ -406,7 +408,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
     key: 'spend-limit',
     label: NAMES.spendCap,
-    help: 'Per new run, saved on Enter. The session limit still applies.',
+    help: 'A new run pauses at this amount.',
     page: rulesPage({ section: 'spending' }),
     band: NAMES.spendEachRun,
   }),

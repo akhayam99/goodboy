@@ -11,6 +11,7 @@ import type { PlanDiscardAsk } from '../../planDiscardAskOf';
 import { PlanStepList } from '../PlanStepList';
 import { planNameOf } from '../planNameOf';
 import { PlanCommentsDecision } from './PlanCommentsDecision';
+import { planHoldNoteOf } from './planHoldNoteOf';
 import { PlanReadButton } from './PlanReadButton';
 
 type Props = {
@@ -82,11 +83,7 @@ export const LeadPlanDecision = ({ id, sessionId, plan, discardAsk, isHeld, onOp
         id={id}
         kind="reading"
         text={`Plan ${version} is on hold.`}
-        note={
-          plan.by === 'lead'
-            ? 'The Lead reads your message'
-            : `The Planner works on plan ${version + 1}`
-        }
+        note={planHoldNoteOf({ plan })}
         actions={readButton}
       />
     );

@@ -31,6 +31,9 @@ const AUTO_LEVEL_RULES = {
   5: `Initiative 5 of 5. Every agent starts without asking and a planner is optional. Force pushing its own branch needs no asking. Never ask the user inside the goal: a light scout that knows the product settles doubts. You close the work when the goal is met. ${INSIDE_THE_GOAL}`,
 } satisfies Readonly<Record<AutoLevel, string>>;
 
+const READ_ONLY_RULE =
+  'READ ONLY. The user keeps this session on Read only: no agent can change a file, whatever its job. Never start a writer and never send an edit block. Read, answer, and name what you would change.';
+
 const AUTO_FLOW_RULES = [
   'FLOW RULES',
   '1. Your step estimate is a soft cap; pass it only when the findings justify it.',
@@ -83,6 +86,7 @@ const delegationRules = ({ closer }: DelegationRulesParams): string =>
 
 type AutoSystemPromptParams = {
   readonly level?: AutoLevel;
+  readonly isReadOnly?: boolean;
   readonly guidance?: string | null;
   readonly isLeadClosing?: boolean;
   readonly guide?: GuideRecord | null;
@@ -105,6 +109,7 @@ const guidanceBlockOf = ({ guidance }: GuidanceBlockParams): ReadonlyArray<strin
 
 export const buildAutoSystemPrompt = ({
   level = DEFAULT_AUTO_LEVEL,
+  isReadOnly = false,
   guidance = null,
   isLeadClosing = false,
   guide = null,
@@ -116,6 +121,7 @@ export const buildAutoSystemPrompt = ({
     delegationRules({ closer: isLeadClosing ? 'lead' : 'you' }),
     ...(weights === null ? [] : [weights]),
     AUTO_LEVEL_RULES[level],
+    ...(isReadOnly ? [READ_ONLY_RULE] : []),
     AUTO_NEVER_REFUSE_RULE,
     AUTO_FLOW_RULES,
     READING_ORDER_RULE,

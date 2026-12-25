@@ -89,7 +89,7 @@ describe('the next step scene', () => {
         .map((button) => button.textContent),
     ).toEqual(['Add a hint', expect.stringContaining('Continue')]);
     expect(card.querySelectorAll('[data-testid="tone-bar"]')).toHaveLength(0);
-    expect(card.querySelectorAll('.bg-warning')).toHaveLength(1);
+    expect(card.querySelectorAll('.bg-warning-mark')).toHaveLength(1);
   });
 
   it('opens the hint field from Add a hint and keeps the card to the same rows', async () => {

@@ -14,7 +14,7 @@ type Props = {
   readonly children: ReactNode;
 };
 
-const COLUMNS = 'grid min-w-0 grid-cols-[1.75rem_minmax(0,1fr)] gap-x-tight';
+const COLUMNS = 'grid min-w-0 grid-cols-[28px_minmax(0,1fr)] gap-x-tight';
 
 export const AgentRowFrame = ({
   mark,

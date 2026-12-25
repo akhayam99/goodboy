@@ -94,4 +94,16 @@ describe('providerRunFailureOf', () => {
       providerRunFailureOf({ providerId: 'gemini', exitCode: null, stdout: '', stderr: '' }),
     ).toMatchObject({ cause: { kind: 'other' }, reason: null });
   });
+
+  it('keeps the log out of the message when no reason can be read', () => {
+    const failure = {
+      providerId: 'codex',
+      cause: { kind: 'other' },
+      reason: null,
+      raw: 'WARN rmcp::transport: connector closed',
+    } as const;
+    const error = new ProviderRunError({ failure });
+    expect(error.message).toBe('The CLI stopped without a reason.');
+    expect(error.failure.raw).toBe(failure.raw);
+  });
 });

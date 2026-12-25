@@ -101,11 +101,10 @@ Put a light weight on a scout and a heavy one on the planner. A step follows its
 Set what every new run starts with on the **Rules** tab of **Workspace**. Settings has no Runs page. A search for Runs or Run defaults, and any older link to them, opens **Rules › Initiative**.
 
 - **New runs** holds the **Level**, one level for workflows and the Lead.
-- **Each new run** holds the **Limit** with **Pause the run** or **Warn only**. It used to be called Limit.
+- **Each new run** holds the **Limit**. A new run pauses there.
 - **How agents answer you** holds **Reply length** and **Preferred language**. It used to be called Replies.
 - **Models in older plan runs** shows only while the workspace has a plan run that isn't discarded. Models are chosen on the **Models** page, by weight.
-- **Guidance** is one field for the agents that write code, with **Polish**.
-- **Advanced** stays closed and holds **Parallel agents**. It says so while they are on.
+- **Guidance** is one field for the Lead and every agent it starts, with **Polish**.
 
 Providers and their priority stay on the **Models** tab. A change reaches new runs only.
 
@@ -113,7 +112,7 @@ The limit here applies to a run started from a chat prefix or a suggestion, and 
 
 ### Limit
 
-Cap what a run or a session can spend, and choose **Pause runs** or **Warn only**. Amounts take cents, such as `2.50`, and Enter applies them. A paused run offers **Raise limit**.
+Cap what a run or a session can spend. A run pauses at its limit. For a session you choose **Pause runs** or **Warn only**. Amounts take cents, such as `2.50`, and Enter applies them. A paused run offers **Raise limit**.
 
 A workspace that never set a limit starts every new Lead or preset run on $5 and pauses there. Clear the amount to choose No limit.
 

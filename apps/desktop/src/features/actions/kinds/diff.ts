@@ -120,7 +120,7 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
   },
   {
     id: 'diff.rebaseOnto',
-    label: 'Rebase on another branch…',
+    label: 'Rebase…',
     icon: GitBranch,
     group: 'act',
     when: ({ facts }) =>

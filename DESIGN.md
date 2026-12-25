@@ -182,10 +182,16 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   wireframe) draws its title in the page head only. The document below starts
   with its kind and date, and never repeats the title, a footer line or a raw id.
   The exported file has no head, so it carries the title once at the top.
-- **One left edge and one centred column per page.** The head, the
-  page header and the content share one left edge and sit in one centred column.
-  A page picks its width from the four tiers (measure, reading, column, full),
-  never its own.
+- **The title leads.** The page title is 22px, clearly the biggest text on the
+  page, on the same line height as before, so no head grows. In a narrow pane it
+  is 18px.
+- **One left edge and one centred column per page.** The title, the tab labels,
+  the headings and the rows start on one left edge, and a hover or tab fill grows
+  outward from it. All of it sits in one centred column. A page picks its width
+  from the tiers (form, measure, reading, column, full), never its own.
+- **A setting is one group.** The help sits right under its label, more space
+  separates it from the next one, and the control stays near its name, in a
+  column of 600px.
 - **Side rails on the left drive the centre.** A list that changes what the
   centre shows (the Files of a pull request) is a rail on
   the left of the content, with its own first row, scroll and remembered width.
@@ -321,6 +327,15 @@ about its effect is a worse defect than one that reads badly.
   that follows the OS. The choice is saved in **Settings › This Mac › Look and
   alerts**, and Search or run offers **Theme: dark**, **Theme: light** and
   **Theme: system** ([docs/navigation/shell.md](docs/navigation/shell.md)).
+- **Glass is the frame, never a control.** With Glass on, the desktop shows
+  through the left column and the bars, and what floats is frosted. The page is
+  solid and flat: a button, a tab, a row, a field and a card look the same with
+  glass on and off. This turns around the choice of 14 December 2026 on
+  purpose. Theme and glass are preferences, so they live in Settings and in
+  Search or run, not in the top bar.
+- **You are here is one light pill.** One row of the left column is a solid light
+  pill with dark ink, on every page, Home included. Never two, and nothing else
+  in the app uses that look.
 - **More contrast is one switch, not a slider.** `data-contrast="more"` on the
   root, set by `prefers-contrast: more` or by the More contrast switch on the
   same Settings page, moves the soft border to the control border value, lifts the hover and

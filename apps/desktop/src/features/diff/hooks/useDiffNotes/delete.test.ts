@@ -118,7 +118,7 @@ describe('useDiffNotes delete', () => {
     );
   });
 
-  it('says the comment was not saved when the write is refused', async () => {
+  it('leaves the reason to the box when the write is refused, with no second notice', async () => {
     const reportError = vi.fn();
     useAppStore.setState({ reportError });
     storySpies.insertDiffComment.mockRejectedValueOnce(new Error('database is locked'));
@@ -126,13 +126,10 @@ describe('useDiffNotes delete', () => {
       wrapper: ToastProvider,
     });
 
-    await act(async () => {
-      result.current.onSubmit('src/ledger.ts', null, 'Round the fee before the split');
-      await Promise.resolve();
-    });
+    await expect(
+      result.current.onSubmit('src/ledger.ts', null, 'Round the fee before the split'),
+    ).rejects.toThrow('database is locked');
 
-    expect(reportError).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "Couldn't save the comment", sessionId: SESSION_ID }),
-    );
+    expect(reportError).not.toHaveBeenCalled();
   });
 });

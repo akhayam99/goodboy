@@ -123,7 +123,7 @@ A workflow runs several agents in one session, each step with its own role, weig
 - **Run a preset**: Run a preset from Use a workflow in the + menu, or take the one Start a run offers.
 - **Older runs**: A run started before runs had a Lead is kept as a note.
 - **Rules for every run**: Set what every new run starts with on the Rules tab of Workspace.
-- **Limit**: Cap what a run or a session can spend, and choose Pause runs or Warn only.
+- **Limit**: Cap what a run or a session can spend.
 
 [More on workflows](docs/features/workflows.md)
 

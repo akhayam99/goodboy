@@ -22,7 +22,10 @@ type Clock = {
   readonly minute: number;
 };
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+const NEXT_DAY_PROBES_MS: ReadonlyArray<number> = [22 * HOUR_MS, 26 * HOUR_MS];
+const STARTS_WITH_MONTH = /^\s*[a-z]/i;
 
 const CLOCK_PATTERNS = [
   /try again at\s+(\d{1,2}):(\d{2})\s*(am|pm)?/i,
@@ -69,11 +72,20 @@ const datedResetOf = ({ message }: TextParams): number | null => {
 const zonedResetOf = ({ message, nowMs }: TextParams): number | null => {
   const text = ZONED_PATTERN.exec(message)?.[1];
   const iso = text === undefined ? null : claudeResetsAtOf({ text, nowMs });
-  if (iso === null) {
+  if (text === undefined || iso === null) {
     return null;
   }
   const at = Date.parse(iso);
-  return at <= nowMs ? at + DAY_MS : at;
+  if (at > nowMs) {
+    return at;
+  }
+  if (STARTS_WITH_MONTH.test(text)) {
+    return at + DAY_MS;
+  }
+  const nextDay = NEXT_DAY_PROBES_MS.map((probeMs) =>
+    Date.parse(claudeResetsAtOf({ text, nowMs: at + probeMs }) ?? iso),
+  ).find((candidate) => candidate > nowMs);
+  return nextDay ?? at + DAY_MS;
 };
 
 const spanResetOf = ({ message, nowMs }: TextParams): number | null => {

@@ -348,15 +348,15 @@ latest** while it shows, and it moves neither the text nor the box.
 (`planAskedAtOf`, `placedBeforeOf`), and `dockPlanOf` decides its state; the glance, the
 placeholder and the retry targets read it too. It keeps its place through every state.
 
-| State    | Item                                                                                                                                   |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Waits    | The card **Approve the plan?** (**Approve plan 2?** from the second version): the steps, **Approve and build**, **Read the plan**      |
-| On hold  | The line "Plan 1 is on hold. The Lead reads your message", or "The Planner works on plan 2"; no Approve until then (`sentAboutPlanOf`) |
-| Failed   | The card **Plan 2 failed. Try again?** with the reason, **Retry plan 2**, **Keep plan 1**                                              |
-| Drop     | The card **Drop the plan?** with the reason of the Lead, **Approve and build**, **Drop plan 1**, no key                                |
-| Approved | The line "You approved the plan", which opens the steps, and **Read**                                                                  |
-| Replaced | The line "Plan 1 replaced by plan 2", at the place of the old version                                                                  |
-| Level 4+ | Nothing. The plan is consumed, and the steps are pinned by `LeadSteps`                                                                 |
+| State    | Item                                                                                                                                                               |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Waits    | The card **Approve the plan?** (**Approve plan 2?** from the second version): the steps, **Approve and build**, **Read the plan**                                  |
+| On hold  | The line "Plan 1 is on hold. The Lead reads your message", "The next step changes it", or "The Planner works on plan 2"; no Approve until then (`sentAboutPlanOf`) |
+| Failed   | The card **Plan 2 failed. Try again?** with the reason, **Retry plan 2**, **Keep plan 1**                                                                          |
+| Drop     | The card **Drop the plan?** with the reason of the Lead, **Approve and build**, **Drop plan 1**, no key                                                            |
+| Approved | The line "You approved the plan", which opens the steps, and **Read**                                                                                              |
+| Replaced | The line "Plan 1 replaced by plan 2", at the place of the old version                                                                                              |
+| Level 4+ | Nothing. The plan is consumed, and the steps are pinned by `LeadSteps`                                                                                             |
 
 A plan page at that level shows the badge "No approval needed" and no **Approve** or **Ask for changes** button (`AutoPlanToolbar`); the Lead starts the Build on its own.
 
@@ -447,6 +447,7 @@ steps of the failed turn open from the **N steps** line of the chat, in the Tool
 "Message the Lead" at rest and while the Lead waits, or "Message the Lead, or say what to
 change" while a plan waits, with **Ask first** like any agent composer. The composer of
 Auto and its children hides the session's permission mode picker: a tree member
-runs with its role's access. The composer toolbar holds the level chip and the
+runs with its role's access. The Lead shows it only while a chosen mode is
+stricter than its level ([permissions.md](permissions.md#the-mode-a-person-chose-wins-when-it-is-stricter)). The composer toolbar holds the level chip and the
 permission chips ([permissions.md](permissions.md#the-level-chip)); the limit
 setting holds the limit ([limits.md](limits.md)).

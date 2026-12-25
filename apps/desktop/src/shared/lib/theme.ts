@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
+import { matchNativeAppearance } from './matchNativeAppearance';
 import { STORAGE_KEYS, persistedPref } from './storage-keys';
 
 export type Theme = 'dark' | 'light';
@@ -129,6 +130,7 @@ const resolvePreference = ({ preference }: { readonly preference: ThemePreferenc
 
 const applyPreference = ({ preference }: { readonly preference: ThemePreference }): void => {
   applyDocumentTheme({ theme: resolvePreference({ preference }) });
+  void matchNativeAppearance({ preference });
 };
 
 type ThemeState = {

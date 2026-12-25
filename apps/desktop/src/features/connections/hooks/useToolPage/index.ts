@@ -1,14 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { formatError } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import type { IntegrationGlyphProvider } from '../../../../shared/components/IntegrationGlyph';
 import { integrationLabel } from '../../../../shared/utils/integrationLabel';
 import { useAppStore } from '../../../../store';
 import { selectIntegrationKeyCheck } from '../../../../store/slices/integrations/selectIntegrationKeyCheck';
-import type { KeyBinding } from '../../../../store/slices/integrations/verifyReplacementKey';
+import type { KeyBinding } from '../../../../store/slices/integrations/verifyKey';
 import { isGithubConnected } from '../../../integrations/github/isGithubConnected';
 import { useGithubConnection } from '../../../integrations/github/useGithubConnection';
 import { integrationTargetOf } from '../../../integrations/integrationTargetOf';
 import { toolStateOf } from '../../model/toolStateOf';
+
+type PageFailure = {
+  readonly pageKey: string;
+  readonly message: string;
+};
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -31,9 +37,12 @@ export const useToolPage = ({ workspaceId, tool }: Params) => {
   const refreshGithubStatus = useAppStore((state) => state.refreshGithubStatus);
   const globalGithub = useAppStore((state) => state.githubStatus);
   const github = useGithubConnection({ workspaceId });
-  const [checkError, setCheckError] = useState<string | null>(null);
-  const [isChecking, setIsChecking] = useState(false);
-  const inFlight = useRef(false);
+  const pageKey = `${workspaceId}:${tool}:${credentialId ?? ''}`;
+  const [failed, setFailed] = useState<PageFailure | null>(null);
+  const [checkingKey, setCheckingKey] = useState<string | null>(null);
+  const inFlight = useRef<string | null>(null);
+  const checkError = failed?.pageKey === pageKey ? failed.message : null;
+  const isChecking = checkingKey === pageKey;
 
   const isGithub = tool === 'github';
   const isConnected = isGithub
@@ -51,27 +60,37 @@ export const useToolPage = ({ workspaceId, tool }: Params) => {
     if (credentialId === null) {
       return;
     }
-    setCheckError(null);
+    setFailed(null);
     try {
-      await checkIntegrationKey({ credentialId });
-    } catch {
-      setCheckError(`Couldn't check the ${integrationLabel({ provider: tool })} key.`);
+      await checkIntegrationKey({ workspaceId, credentialId });
+    } catch (error) {
+      setFailed({ pageKey, message: formatError(error) });
     }
-  }, [isGithub, credentialId, checkIntegrationKey, refreshGithubStatus, refreshGithub, tool]);
+  }, [
+    isGithub,
+    workspaceId,
+    credentialId,
+    pageKey,
+    checkIntegrationKey,
+    refreshGithubStatus,
+    refreshGithub,
+  ]);
 
   const check = useCallback(async (): Promise<void> => {
-    if (inFlight.current) {
+    if (inFlight.current === pageKey) {
       return;
     }
-    inFlight.current = true;
-    setIsChecking(true);
+    inFlight.current = pageKey;
+    setCheckingKey(pageKey);
     try {
       await verify();
     } finally {
-      inFlight.current = false;
-      setIsChecking(false);
+      if (inFlight.current === pageKey) {
+        inFlight.current = null;
+        setCheckingKey(null);
+      }
     }
-  }, [verify]);
+  }, [pageKey, verify]);
 
   useEffect(() => {
     if (isGithub || credentialId === null) {

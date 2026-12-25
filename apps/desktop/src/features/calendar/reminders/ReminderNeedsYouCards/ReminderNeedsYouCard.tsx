@@ -17,7 +17,7 @@ export const ReminderNeedsYouCard = ({ reminderId, title, context, meta, onOpen 
     onOpen={onOpen}
     radius="lg"
     dataAttributes={{ 'data-needs-you-reminder': reminderId }}
-    frameClassName="flex w-full shrink-0 flex-col border border-border-soft bg-elevated text-foreground shadow-sm hover:border-border"
+    frameClassName="flex w-full shrink-0 flex-col border border-border-soft bg-elevated text-foreground hover:border-border"
     className="flex min-h-0 flex-1 flex-col gap-2 p-3 pl-4 text-left select-none"
   >
     <ToneBar tone="warning" density="card" />

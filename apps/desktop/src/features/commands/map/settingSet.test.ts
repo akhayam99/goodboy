@@ -107,7 +107,6 @@ describe('setting.set on a workspace setting', () => {
 
   it.each([
     ['afterMerge', 'ask'],
-    ['parallelAgents', 'unlimited'],
     ['resolveOnGithub', 'off'],
   ])('asks before %s, which acts later than the phrase', async (setting, value) => {
     const def = VOICE_SETTINGS.find(({ key }) => key === setting);

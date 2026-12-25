@@ -109,6 +109,26 @@ describe('the decisions of the Lead in the chat', () => {
     screen.getByRole('button', { name: 'Read the plan Retry-safe credit retries' });
   });
 
+  it('never says the Planner works on a revise that still waits for your next step', () => {
+    renderDock({
+      view: aView({
+        phase: 'waiting',
+        artifacts: [aPlanRow({ approvalState: 'revising', openRevise: 'delegation-revise' })],
+        delegations: [
+          aDelegation({
+            key: 'revise',
+            role: 'planner',
+            state: 'awaiting_confirm',
+            reviseOf: 'artifact-plan',
+            baseRevision: 1,
+          }),
+        ],
+      }),
+    });
+
+    expect(lineOf()).toBe('Plan 1 is on hold. The next step changes it');
+  });
+
   it('folds an approved plan to one line', () => {
     renderDock({
       view: aView({

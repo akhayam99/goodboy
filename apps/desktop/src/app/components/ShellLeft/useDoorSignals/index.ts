@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
-import { useAppStore } from '../../../../store';
+import { useAppStore, useSessions, useWorkspaceAttention } from '../../../../store';
 import { useChatActivity } from '../../../../features/workspace-chat/hooks/useChatActivity';
-import { useNowSessions } from '../../../../shared/hooks/useNowSessions';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { useToolChecks } from '../../../../features/connections/hooks/useToolChecks';
 import { connectionsAttentionOf } from '../../../../features/connections/model/connectionsAttentionOf';
@@ -19,9 +18,10 @@ export const useDoorSignals = ({}: Params): Partial<Record<ColumnDoorId, DoorSig
       ? 0
       : (state.taskNewKeys[state.currentWorkspaceId]?.length ?? 0),
   );
-  const { attention } = useNowSessions({});
-  const nowMs = useNow(PROVIDER_CLOCK_MS);
   const currentWorkspaceId = useAppStore((state) => state.currentWorkspaceId);
+  const sessions = useSessions();
+  const attention = useWorkspaceAttention({ workspaceId: currentWorkspaceId, sessions });
+  const nowMs = useNow(PROVIDER_CLOCK_MS);
   useToolChecks({ workspaceId: currentWorkspaceId });
   const connectionsAttention = useAppStore((state) => connectionsAttentionOf({ state, nowMs }));
 

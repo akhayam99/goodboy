@@ -14,7 +14,7 @@ type CountParams = {
   readonly count: number;
 };
 
-const PRESSED = 'aria-pressed:border-border aria-pressed:bg-segment-active aria-pressed:shadow-sm';
+const PRESSED = 'aria-pressed:border-segment-edge aria-pressed:bg-segment-active';
 
 const PRESSED_TEXT = 'aria-pressed:text-foreground';
 

@@ -42,7 +42,7 @@ import { leadPlanBlockOf } from './plan/leadPlanBlockOf';
 import { runLedgerBlockOf } from './runLedger/runLedgerBlockOf';
 import { treeArtifacts } from './treeArtifacts';
 import { treeBudget } from './treeBudget';
-import { readAutoLevel } from './level/readAutoLevel';
+import { readSessionReach } from './level/readSessionReach';
 import { waitingReturnsOf } from './returns/waitingReturnsOf';
 
 export type BuildDeliveryMessageParams = Readonly<{
@@ -356,7 +356,7 @@ export const buildDeliveryMessage = async ({
     mountsLine: `${buildMountsLine({ mounts, finishedIds })}${divergedLine}`,
     pullRequestLine: openPullRequestLineOf({ facts: pullRequests }),
     userActsLine,
-    level: await readAutoLevel({ db, target: { sessionId: tree.sessionId } }),
+    level: (await readSessionReach({ db, sessionId: tree.sessionId })).level,
     asksBlock: userAsksBlockOf({ asks: await earlierUserAsksOf({ db, tree, rows }) }),
     digestBlock: buildStateDigest({ delegations: digest, nowMs }),
     openDigestBlock: buildStateDigest({ delegations: digest, nowMs, isOpenOnly: true }),

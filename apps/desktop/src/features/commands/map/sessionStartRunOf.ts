@@ -97,7 +97,7 @@ export const sessionStartRunOf = ({ ports }: Params): AnyVoiceCommand =>
         try {
           await ports.launch({
             sessionId: session.id,
-            mode: session.permissionMode,
+            mode: null,
             startKind: preset === null ? 'lead' : 'leadPlan',
             preset,
             ask: args.goal.trim(),

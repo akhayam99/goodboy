@@ -82,6 +82,8 @@ An agent that you stopped, or a restart stopped, stays under **Idle** as **Stopp
 
 The role, the task and the mark of the agent's provider share one row with its menu. The menu holds **Rename** and **Delete agent**. Right click lists the same rows. It adds **Open agent**, **Message this agent**, **Stop** and **Change model** when they apply. The other verbs are in the command palette: **Open in Changes**, **Close**, **Reopen**, **Send to Lead, read only**, **Take over from the Lead**, **Mark finished** and **Copy name**. The model control stays on the page.
 
+Delete asks first and says what goes. The chat can't be brought back, and commits stay. On a Lead it reads "Delete this run?" and counts the agents that stop with it.
+
 An agent still named by its role is titled by its brief, and a click on the title opens the full text. A double click on the title renames the agent, a run step or a Lead. A step keeps the new name in that run only. If a save fails, the old name stays and the error shows.
 
 The header never repeats the agent's state or model. The state is the line at the end of the conversation, and a footer names the model when it changes.

@@ -114,3 +114,33 @@ describe('pull request on Bitbucket', () => {
     expect(closeConfirm?.description).toContain("Bitbucket can't reopen a declined pull request");
   });
 });
+
+describe('asking a reviewer again', () => {
+  const answered = {
+    person: { login: 'omar-t', name: null, avatarUrl: null },
+    state: 'changes_requested',
+  } as const;
+  const idsOn = (host: 'github' | 'gitlab' | 'bitbucket'): ReadonlyArray<string> => {
+    const built = pullRequestFacts({
+      sessionId: facts().sessionId,
+      host,
+      pr: { ...PR, reviewDecision: 'changes_requested' },
+      checks: null,
+      comments: [],
+      reviews: [],
+      reviewers: [answered],
+      viewer: null,
+      writeInFlight: null,
+      isScribeWriting: false,
+    });
+    return definitions
+      .filter((definition) => definition.when?.({ facts: built }) !== false)
+      .map((definition) => definition.id);
+  };
+
+  it('is there on GitHub only, where the request really reaches the person', () => {
+    expect(idsOn('github')).toContain('pullRequest.askAgain');
+    expect(idsOn('gitlab')).not.toContain('pullRequest.askAgain');
+    expect(idsOn('bitbucket')).not.toContain('pullRequest.askAgain');
+  });
+});

@@ -929,7 +929,7 @@ describe('session.startRun', () => {
         startKind: 'leadPlan',
         preset: PRESET,
         ask: 'add tests for the retry guard',
-        mode: other.permissionMode,
+        mode: null,
       }),
     );
   });

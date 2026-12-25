@@ -96,7 +96,7 @@ describe('the next step card', () => {
     const card = screen.getByRole('group', { name: 'What comes next?' });
 
     expect(card.querySelectorAll('[data-testid="tone-bar"]')).toHaveLength(0);
-    expect(container.querySelectorAll('[data-decision] .bg-warning')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-decision] .bg-warning-mark')).toHaveLength(1);
     expect(card.innerHTML).not.toMatch(/text-warning|bg-warning\/|border-warning|bg-elevated/);
   });
 

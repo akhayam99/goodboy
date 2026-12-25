@@ -44,7 +44,7 @@ import { mountRowMenuOf } from '../../features/session/mountRowMenuOf';
 import { HISTORY_ROW_MENU_IDS } from '../../features/history/components/CommitsHistory/historyRowMenuIds';
 import { WORKTREE_ROW_MENU_IDS } from '../../features/storage/components/StoragePage/worktreeRowMenuIds';
 import { MAX_OVERFLOW_ROWS } from '../../features/actions/overflowCutOf';
-import { branchMenuRowsOf } from '../../features/branch/branchPrimary';
+import { BRANCH_MENU } from '../../features/branch/branchPrimary';
 import {
   AGENT,
   SESSION,
@@ -272,28 +272,13 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
   });
 
   describe('branch page header', () => {
-    it('never draws more than five rows whatever the pull request and the diff offer', () => {
-      const everything = [
-        'pullRequest.merge',
-        'pullRequest.markReady',
-        'pullRequest.reopen',
-        'pullRequest.editDetails',
-        'pullRequest.requestReview',
-        'pullRequest.convertToDraft',
-        'pullRequest.cancelAutoMerge',
-        'pullRequest.close',
-        'pullRequest.openOnGithub',
-        'pullRequest.copyLink',
-        'diff.push',
-        'diff.rebase',
-        'diff.changeBase',
-        'diff.copySetupFiles',
-        'diff.copyPatch',
-        'diff.archiveSession',
-      ];
-      const drawn = Array.from(branchMenuRowsOf({ ids: everything }));
-      expectWithinFive({ kinds: ['pullRequest', 'diff'], rows: drawn });
-      expect(drawn.length).toBe(MAX_OVERFLOW_ROWS);
+    it('is the one menu past five rows: seven fixed ones, listed in branchMenuRows.test.ts', () => {
+      const own = ['openOnGithub', 'copyLink', 'convertToDraft', 'close'];
+      const branch = ['copyBranch', 'rebaseOnto', 'copySetupFiles'];
+      const ids = BRANCH_MENU.flat().map((row) => row.id);
+      MEASURED_KINDS.add('pullRequest').add('diff');
+      expect(ids).toEqual(expect.arrayContaining(own.map((id) => `pullRequest.${id}`)));
+      expect(ids).toEqual(expect.arrayContaining(branch.map((id) => `diff.${id}`)));
     });
   });
 
@@ -579,7 +564,7 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
 const CALLER_MARKERS: ReadonlyArray<string> = [
   '<ObjectOverflowMenu',
   '<ObjectOverflowList',
-  'branchMenuRowsOf(',
+  'BRANCH_MENU.map(',
 ];
 
 const IMPLEMENTATION_PREFIXES: ReadonlyArray<string> = [

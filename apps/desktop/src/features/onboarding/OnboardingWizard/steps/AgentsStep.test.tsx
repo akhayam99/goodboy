@@ -19,9 +19,14 @@ import {
   resetStoryStore,
   storySpies,
   stubStoryInvoke,
+  type StoryStore,
 } from '../../../../store/storyHarness';
+import { brandId, type WorkspaceId } from '@goodboy/types';
+import { EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import { agentHandlers } from '../testing/agentHandlers';
 import { AgentsStep } from './AgentsStep';
+
+const HARBORLINE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 
 const onDone = vi.fn();
 
@@ -44,8 +49,10 @@ const continueButton = () => {
   return button;
 };
 
+let useAppStore: StoryStore;
+
 beforeAll(async () => {
-  await importStore();
+  useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -105,6 +112,55 @@ describe('AgentsStep', () => {
     });
 
     fireEvent.click(makeDefault);
+    fireEvent.click(continueButton());
+
+    await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
+    expect(storySpies.setSetting).toHaveBeenLastCalledWith(
+      expect.anything(),
+      'agents.default',
+      'codex',
+    );
+  });
+
+  it('picks no agent by rule when several are ready', async () => {
+    stubStoryInvoke(
+      agentHandlers({
+        signedIn: ['anthropic', 'codex'],
+        claudeVersion: '2.1.280',
+        codexVersion: 'codex-cli 0.62.0',
+      }),
+    );
+    renderStep();
+
+    await screen.findByText('Make one agent the default to continue.');
+    expect(screen.queryByText('Default')).toBeNull();
+    expect(continueButton().disabled).toBe(true);
+  });
+
+  it('follows the provider order of the workspace when it has one', async () => {
+    stubStoryInvoke(
+      agentHandlers({
+        signedIn: ['anthropic', 'codex'],
+        claudeVersion: '2.1.280',
+        codexVersion: 'codex-cli 0.62.0',
+      }),
+    );
+    useAppStore.setState({
+      currentWorkspaceId: HARBORLINE,
+      workspaceOverrides: {
+        [HARBORLINE]: {
+          ...EMPTY_OVERRIDES,
+          providerPool: [
+            { id: 'codex', state: 'on' },
+            { id: 'anthropic', state: 'on' },
+          ],
+        },
+      },
+    });
+    renderStep();
+
+    await screen.findByRole('button', { name: 'Make Claude the default agent' });
+    await waitFor(() => expect(continueButton().disabled).toBe(false));
     fireEvent.click(continueButton());
 
     await waitFor(() => expect(onDone).toHaveBeenCalledOnce());

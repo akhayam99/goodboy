@@ -28,12 +28,16 @@ and Copy from on the Rules tab still carry the run defaults and list them as
 Every run.
 
 Each section is a band (`RulesSectionBody`): `LevelBand`, `SpendBand` and
-`GuidanceBand` from `WorkflowRulesPanel/`, and last and closed **Advanced** with
-**Parallel agents** (`RunsAdvancedBand`). **Older plan runs**
+`GuidanceBand` from `WorkflowRulesPanel/`. **Older plan runs**
 (`OlderPlanRunsBand`, only while `useHasPlanRuns`) sits at the bottom of the
-Models tab. Advanced says **Parallel agents on** beside its title while the
-switch is on. A failed save keeps the old value and shows the error under its
+Models tab. A failed save keeps the old value and shows the error under its
 row.
+
+Three stored values have no control, because a new run ignores them: a Lead
+always pauses at its limit (`spendLimitMode`), hands the guidance to every child
+(`guidanceRoles`) and never fans out a child (`parallelAgents`,
+`completeResolvedAgent`). They stay readable: a run started before keeps its own
+copy, and `scoutTree` still reads `parallelAgents` for one.
 
 ### Initiative
 
@@ -56,8 +60,8 @@ data-changed bus (`announceWorkspaceChange`, `listenSettingChanges`).
 
 ## Limits
 
-Each run can have a limit in dollars and a choice of **Pause runs** or **Warn
-only** at it, in the same editor as the session's (`SpendLimitFields`).
+Each run can have a limit in dollars, and pauses at it. **Pause runs** or **Warn
+only** is a choice of the session's limit (`SpendLimitFields`).
 
 - The run limit starts at the **Limit** of Every run. A workspace that never saved
   rules reads $5 (`DEFAULT_RUN_LIMIT_USD`), shown in the field too; saved rules with
@@ -94,9 +98,8 @@ run.` and notifies "Run is over its limit"
 The rules carry a markdown text every new run starts with. An empty text adds
 nothing.
 
-- A custom or preset run adds it to the brief of the roles in the run's copy of
-  the rules, Implementer and Docs by default. The tester or the reviewer get it
-  only when you pick them.
+- A run started before the Lead ran every start keeps the roles of its own copy
+  of the rules (`guidanceRoles`).
 - A run started with its own guidance snapshots that text instead.
 - A lone agent gets a **Guidance** section ahead of its ask. An Auto agent
   keeps it in the `run.guidance` workspace value and sends it to every child
@@ -104,9 +107,7 @@ nothing.
 
 Steps whose role got it show a **Guidance** tag. **Polish** uses `polishWorkflowGuidance` in `packages/core`: one rule per
 line, the input's language, every rule kept and none added. The band
-(`RulesGuidanceBand`) names who gets the text (`guidanceRoleNames`,
-`guidanceLeftOutText`) and which roles never read the profile's working rules
-(from `PROFILE_ACCESS`).
+(`RulesGuidanceBand`) says that the Lead and every agent it starts read it.
 
 ## Provider priority for steps
 

@@ -399,7 +399,7 @@ describe('reminders that land in needs you', () => {
     expect(snoozed).toBeGreaterThan(Date.now() + HOUR_MS - 60_000);
   });
 
-  it('snoozes a due reminder until tomorrow at nine', async () => {
+  it('snoozes a due reminder until the next morning of work at nine', async () => {
     const reminder = await add({
       text: 'Ping Teo about notify-relay',
       trigger: 'time',
@@ -413,9 +413,7 @@ describe('reminders that land in needs you', () => {
     });
 
     expect(dueTexts()).toEqual([]);
-    expect((await stored())[0]?.snoozedUntil).toBe(
-      snoozeTimesOf({ now: Date.now() }).tomorrowMorning,
-    );
+    expect((await stored())[0]?.snoozedUntil).toBe(snoozeTimesOf({ now: Date.now() }).nextMorning);
   });
 
   it('marks a due reminder done from its row and brings it back with undo', async () => {

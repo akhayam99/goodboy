@@ -4,6 +4,7 @@ import { OpenSessions } from '../../../features/workspace/components/OpenSession
 import { PinnedSessions } from '../../../features/workspace/components/PinnedSessions';
 import { PinDropGhost } from '../../../features/workspace/pinDrag/PinDropGhost';
 import { WorkspaceIdentityRow } from '../../../features/workspace/components/WorkspaceIdentityRow';
+import { useCurrentSession } from '../../../store';
 import { useColumnPlace } from '../../hooks/useColumnPlace';
 import type { ShellArrangement } from '../../shellArrangement';
 import { UpdateArrivalCard } from '../../../features/updater/components/UpdateArrivalCard';
@@ -18,7 +19,7 @@ import { useDoorSignals } from './useDoorSignals';
 import { useRailFootEffects } from './useRailFootEffects';
 import type { ColumnPlace } from '../../../shared/navigation/columnPlace';
 import { destinationOf } from '../../../shared/navigation/destinationOf';
-import { railPlaceOf } from '../../../shared/navigation/railPlaceOf';
+import { railRowOf } from '../../../shared/navigation/railRowOf';
 
 type Props = {
   readonly arrangement: ShellArrangement;
@@ -38,8 +39,9 @@ const SETUP_DOORS = COLUMN_DOORS.filter((door) => door.group === 'setup');
 export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: Props) => {
   const storePlace = useColumnPlace();
   const columnPlace = placeOverride === undefined ? storePlace : placeOverride;
-  const place = railPlaceOf({ place: columnPlace });
-  const isInSession = columnPlace === null;
+  const isSessionListed = useCurrentSession() !== null;
+  const place = railRowOf({ place: columnPlace, isSessionListed });
+  const isInSession = place === 'session';
   const signals = useDoorSignals({});
   const { anchorRef } = useRailFootEffects({});
   const hasUpdate = useUpdateCardState().state !== null;
@@ -48,15 +50,19 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
     <ShellRail label="Places" form="sidebar">
       {isInWorkspace ? (
         <>
-          <WorkspaceIdentityRow onOpenHome={actions.openHome} onOpenImpact={actions.openImpact} />
-          <NewSessionRow />
-          <SidebarSection label="Places">
+          <WorkspaceIdentityRow
+            isCurrent={place === 'workspace'}
+            isStandIn={columnPlace !== 'home'}
+            onOpenHome={actions.openHome}
+            onOpenImpact={actions.openImpact}
+          />
+          <NewSessionRow isCurrent={place === 'new'} />
+          <SidebarSection label="Places" isLabelShown={false}>
             {DAILY_DOORS.map((door) => (
               <RailDoor
                 key={door.id}
                 door={door}
                 place={place}
-                isInSession={isInSession}
                 signal={signals[door.id]}
                 actions={actions}
               />
@@ -80,7 +86,6 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
               key={door.id}
               door={door}
               place={place}
-              isInSession={isInSession}
               signal={signals[door.id]}
               actions={actions}
             />

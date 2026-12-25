@@ -8,7 +8,6 @@ export const SPACE_PX = {
 export const EDGE_PX = {
   text: SPACE_PX.inset,
   actionsEnd: SPACE_PX.inset,
-  cardBleed: SPACE_PX.default,
   rowBleed: 12,
 } as const;
 
@@ -64,7 +63,7 @@ export const PANE_RHYTHM = {
   property: {
     group: 'flex flex-col gap-1',
     grid: 'grid grid-cols-[88px_minmax(0,1fr)] items-start gap-x-2 gap-y-1',
-    label: 'flex h-7 items-center pl-2',
+    label: 'flex h-7 items-center',
     value: 'flex min-h-7 min-w-0 flex-wrap items-center gap-x-2 gap-y-1 px-2',
     groupGap: 'gap-section',
   },

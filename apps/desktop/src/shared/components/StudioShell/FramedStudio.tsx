@@ -12,6 +12,7 @@ export const FramedStudio = ({
   tone,
   glyph,
   title,
+  page,
   subtitle,
   headerAccessory,
   isEscapeEnabled = true,
@@ -25,11 +26,12 @@ export const FramedStudio = ({
       ...(tone !== undefined && { tone }),
       ...(glyph !== undefined && { glyph }),
       title,
+      ...(page !== undefined && { page }),
       ...(subtitle !== undefined && { subtitle }),
       ...(headerAccessory !== undefined && { accessory: headerAccessory }),
       isEscapeEnabled,
     });
-  }, [setChrome, icon, tone, glyph, title, subtitle, headerAccessory, isEscapeEnabled]);
+  }, [setChrome, icon, tone, glyph, title, page, subtitle, headerAccessory, isEscapeEnabled]);
 
   useLayoutEffect(() => () => setChrome(null), [setChrome]);
 

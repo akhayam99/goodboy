@@ -2,8 +2,12 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
+import { SHEET_CLASSES } from '@goodboy/ui';
 
-const styles = readFileSync(join(__dirname, '..', '..', 'styles.css'), 'utf8');
+const SRC = join(__dirname, '..', '..');
+const UI = join(SRC, '..', '..', '..', 'packages', 'ui', 'src', 'components');
+
+const styles = readFileSync(join(SRC, 'styles.css'), 'utf8');
 
 type BodyParams = {
   readonly selector: string;
@@ -19,29 +23,34 @@ const bodyOf = ({ selector }: BodyParams): string => {
   return styles.slice(open, close);
 };
 
-describe('a pinned head reads over what scrolls under it, in glass and in solid', () => {
-  it('keeps the solid sheet colour on the root, out of reach of the glass sheet fill', () => {
-    expect(bodyOf({ selector: '\n:root {\n  --sheet-solid' })).toContain(
-      '--sheet-solid: var(--color-background)',
-    );
-    expect(bodyOf({ selector: '@utility bg-sheet' })).toContain(
-      '--color-background: var(--material-sheet-fill)',
-    );
+describe('the page is a solid sheet, in glass and in solid', () => {
+  it('has no see-through sheet fill left in the styles', () => {
+    expect(styles).not.toMatch(/sheet-fill|sheet-solid|@utility bg-sheet/);
   });
 
-  it('paints the page head with the solid sheet colour, never the translucent sheet fill', () => {
-    const head = bodyOf({ selector: '@utility sticky-surface-head' });
+  it.each(['AppShell.tsx', 'DrawerColumn.tsx', 'DrawerDetailGroup.tsx', 'StudioRailLayout.tsx'])(
+    'paints the sheet of %s with the page background',
+    (file) => {
+      expect(readFileSync(join(UI, file), 'utf8')).toContain('bg-background');
+    },
+  );
 
-    expect(head).toContain('background-color: var(--sheet-solid)');
-    expect(head).not.toContain('--color-background');
+  it('gives a sheet one edge line and no shadow', () => {
+    Object.values(SHEET_CLASSES).forEach((classes) => {
+      expect(classes).toContain('border-frame-edge');
+      expect(classes).not.toMatch(/shadow|material/);
+    });
   });
 
-  it('frosts the other sticky surfaces from the solid colour too', () => {
+  it('paints the page head and the frosts from the same background', () => {
+    expect(bodyOf({ selector: '@utility sticky-surface-head' })).toContain(
+      'background-color: var(--color-background)',
+    );
     expect(bodyOf({ selector: '@utility sticky-surface {' })).toContain(
-      'color-mix(in oklab, var(--sheet-solid) 80%, transparent)',
+      'color-mix(in oklab, var(--color-background) 80%, transparent)',
     );
     expect(bodyOf({ selector: '@utility panel-on-page' })).toContain(
-      '--panel-surface: var(--sheet-solid)',
+      '--panel-surface: var(--color-background)',
     );
   });
 });

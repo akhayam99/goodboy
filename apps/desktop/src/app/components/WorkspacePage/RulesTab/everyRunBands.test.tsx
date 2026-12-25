@@ -36,7 +36,6 @@ import { LevelBand } from '../../../../features/workflows/components/WorkflowRul
 import { ReplyLengthBand } from '../../../../features/workflows/components/WorkflowRulesPanel/ReplyLengthBand';
 import { SpendBand } from '../../../../features/workflows/components/WorkflowRulesPanel/SpendBand';
 import { EveryRunModels } from '../../../../features/workflows/components/EveryRun/EveryRunModels';
-import { RunsAdvancedBand } from '../../../../features/settings/components/SettingsStudio/RunsAdvancedBand';
 import type { WorkspaceId } from '@goodboy/types';
 import { SettingRowFocusContext } from '../../../../features/settings/settingRowFocusContext';
 
@@ -55,7 +54,6 @@ const EveryRun = ({ workspaceId, row = null, onShown = noopShown }: EveryRunProp
     <ReplyLengthBand workspaceId={workspaceId} />
     <EveryRunModels workspaceId={workspaceId} />
     <GuidanceBand workspaceId={workspaceId} />
-    <RunsAdvancedBand workspaceId={workspaceId} />
   </SettingRowFocusContext>
 );
 
@@ -200,7 +198,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('Every run', () => {
-  it('holds the run rules, reply length, Guidance and Advanced, with no role or task models', () => {
+  it('holds the run rules, reply length and Guidance, with no role or task models', () => {
     useAppStore.setState({
       workspaceOverrides: {
         [HARBORLINE.id]: {
@@ -219,7 +217,9 @@ describe('Every run', () => {
       NAMES.howAgentsAnswer,
       'Guidance',
     ]);
-    screen.getByTestId('runs-advanced');
+    expect(screen.queryByText('Advanced')).toBeNull();
+    expect(screen.queryByText('Parallel agents')).toBeNull();
+    expect(screen.queryByText('Warn only')).toBeNull();
     screen.getByText('Reply length');
     expect(screen.queryByRole('region', { name: 'Runs' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Run models' })).toBeNull();
@@ -333,16 +333,15 @@ describe('Every run', () => {
     expect(savedOverrides()?.workflowRules?.autonomy).toBeUndefined();
   });
 
-  it('opens Advanced on a searched Parallel agents row, scrolls to it and hands the row back', async () => {
+  it('scrolls to a searched Limit row and hands the row back', async () => {
     const scrollIntoView = vi.fn();
     Object.defineProperty(Element.prototype, 'scrollIntoView', {
       configurable: true,
       value: scrollIntoView,
     });
     const onShown = vi.fn();
-    render(<EveryRun workspaceId={HARBORLINE.id} row="parallel-agents" onShown={onShown} />);
+    render(<EveryRun workspaceId={HARBORLINE.id} row="spend-limit" onShown={onShown} />);
 
-    screen.getByRole('switch', { name: 'Parallel agents' });
     expect(scrollIntoView).toHaveBeenCalled();
     await waitFor(() => expect(onShown).toHaveBeenCalled());
   });

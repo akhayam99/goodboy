@@ -1,9 +1,11 @@
-import { DEFAULT_AUTO_LEVEL, leadPermissionsOf, type LeadPermissions } from '@goodboy/core/auto';
+import { leadPermissionsOf, type AutoLevel, type LeadPermissions } from '@goodboy/core/auto';
 import { getAutoTree, type Database } from '@goodboy/db';
 import type { AgentId, AutoTreeId, SessionId, WorkspaceId } from '@goodboy/types';
 import { readIsPullRequestAsked } from '../../reach/readIsPullRequestAsked';
 import { readPullRequestFrom } from '../../reach/readPullRequestFrom';
 import { autoLevelSetting, type AutoLevelTarget } from './autoLevelSetting';
+import { readAutoLevel } from './readAutoLevel';
+import { readSessionReach } from './readSessionReach';
 
 export type LeadPermissionsTarget =
   | { readonly treeId: AutoTreeId }
@@ -36,13 +38,24 @@ const leadFactsOf = async ({ db, target }: Params): Promise<LeadFacts> => {
   };
 };
 
+type LevelParams = {
+  readonly db: Database;
+  readonly target: AutoLevelTarget;
+};
+
+const levelOf = async ({ db, target }: LevelParams): Promise<AutoLevel> => {
+  if ('workspaceId' in target) {
+    return readAutoLevel({ db, target });
+  }
+  const { level } = await readSessionReach({ db, sessionId: target.sessionId });
+  return level;
+};
+
 export const readLeadPermissions = async ({ db, target }: Params): Promise<LeadPermissions> => {
   const { levelTarget, rootAgentId, spendLimitUsd } = await leadFactsOf({ db, target });
   const setting = await autoLevelSetting({ db, target: levelTarget });
-  const sessionLevel =
-    'sessionId' in levelTarget ? setting.value.sessions[levelTarget.sessionId] : undefined;
   return leadPermissionsOf({
-    level: sessionLevel ?? setting.value.defaultLevel ?? DEFAULT_AUTO_LEVEL,
+    level: await levelOf({ db, target: levelTarget }),
     pullRequestFrom: await readPullRequestFrom({ db, workspaceId: setting.workspaceId }),
     isPullRequestAsked:
       'sessionId' in levelTarget && rootAgentId !== null

@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Button, Dialog, FormActions } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { endedWaitingRunsOf } from '../../../../store/runtime/live-work/endedWaitingRunsOf';
 import { liveWorkCountOf } from '../../../../store/runtime/live-work/liveWorkCountOf';
 import { stopWork } from '../../../../store/runtime/live-work/stopWork';
 import { currentPlatform } from '../../../../shared/platform';
-import { NAMES } from '../../../../shared/utils/names';
 import { closeWindowNow, isMainWindow } from '../../window';
 import { setWindowCloseGuard } from '../../windowCloseGuard';
+import { LeaveSheet } from './LeaveSheet';
 import { windowCloseCopyOf } from './windowCloseCopyOf';
 
 type Ask = Readonly<{
@@ -71,29 +70,11 @@ export const WindowCloseSheet = ({ initialAsk = null }: Props) => {
   };
 
   return (
-    <Dialog
-      open
-      onClose={() => setAsk(null)}
-      title={copy.title}
-      description={copy.description}
-      size="sm"
-      showClose={false}
-      headerBordered={false}
-    >
-      <FormActions>
-        <Button variant="quiet" size="sm" onClick={() => setAsk(null)} disabled={isStopping}>
-          Cancel
-        </Button>
-        <Button
-          variant="danger"
-          size="sm"
-          isBusy={isStopping}
-          busyLabel={NAMES.stopping}
-          onClick={() => void stopAndClose()}
-        >
-          {copy.confirmLabel}
-        </Button>
-      </FormActions>
-    </Dialog>
+    <LeaveSheet
+      copy={copy}
+      isStopping={isStopping}
+      onCancel={() => setAsk(null)}
+      onConfirm={() => void stopAndClose()}
+    />
   );
 };

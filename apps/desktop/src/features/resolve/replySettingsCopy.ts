@@ -1,5 +1,7 @@
 import type { ReplyVoice, ResolveCommitStyle } from '@goodboy/types';
 
+export const REPLY_TONE_LABEL = 'Reply tone';
+
 export const VOICE_LABEL: Record<ReplyVoice, string> = {
   terse: 'Terse',
   friendly: 'Friendly',

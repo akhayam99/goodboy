@@ -40,7 +40,9 @@ type KeyParams = {
 
 const keyChecked = ({ isPresent }: KeyParams): void => {
   useAppStore.setState({
-    integrationKeyChecks: { [CREDENTIAL_ID]: { isPresent, checkedAt: 0 } },
+    integrationKeyChecks: {
+      [CREDENTIAL_ID]: { status: isPresent ? 'works' : 'missing', checkedAt: 0 },
+    },
   });
 };
 

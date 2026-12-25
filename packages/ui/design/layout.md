@@ -21,10 +21,10 @@ places rail. `StudioFrame` with `placement="content"` draws its band on that
 sheet. Settings keeps its scopes in a page rail beside its detail.
 
 **Sessions open from the sidebar.** `PinnedSessions` and `OpenSessions` list them,
-Pinned first and the open ones below, newest activity first. A row
-opens the session on Overview. Its pages are tabs below the title, replaced
-by one back button on a detail; Projects and Linked live in Context. The places rail
-keeps Board current while a session is open. The session head and cards are
+Pinned first and the open ones below, newest activity first. The finished ones fold into
+one **N finished** row at the end. A row opens the session on Overview. Its pages are tabs below the title, replaced
+by one back button on a detail; Projects and Linked live in Context. While a session is
+open its own row is the light pill, and no place is lit. The session head and cards are
 owned by [the session page tabs](../../../docs/navigation/session-rail.md).
 
 A list that belongs to a studio's page (Chat's chats, Changelog's releases) or
@@ -99,7 +99,7 @@ owns the gap below the header, and children add no top margins. The root is
 **One header grid.** Every page, sub-page, studio and the Board draws its header
 through `PageHeader` (`packages/ui/src/components/PaneShell/PageHeader.tsx`): the
 8px header inset (`PANE_RHYTHM.headerInset`), or a 40px studio band where the band
-still holds Close, a 32px title row (`PaneTitleRow`) with the page's `h1` at `text-title` and the
+still holds Close, a 32px title row (`PaneTitleRow`) with the page's `h1` at `text-page` (22px, 18 under 560px) and the
 actions at its right, 32px under the row (16px on a tool page), and an optional 16px muted meta line in the row's
 block, so the band is 72px (88px with the meta line, 56px on a tool page). The
 title's centre is therefore 24px under the pane top (56px under a band) and its left
