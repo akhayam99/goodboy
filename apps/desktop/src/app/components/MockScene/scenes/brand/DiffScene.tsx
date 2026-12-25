@@ -4,8 +4,14 @@ import type { DiffComment } from '@goodboy/types';
 import { fileSignature, writeReviewedMap } from '../../../../../features/diff/lib/reviewedFiles';
 import { useAppStore } from '../../../../../store';
 import { ShellFrame } from '../shellChrome';
-import { BRAND_PEOPLE } from './canon';
-import { CTX_SESSION, CTX_SESSION_ID, minutesAgo, seedContextBase } from './contextBase';
+import { BRAND_PEOPLE, BRAND_SESSION } from './canon';
+import {
+  CTX_PAYMENTS_ID,
+  CTX_SESSION,
+  CTX_SESSION_ID,
+  minutesAgo,
+  seedContextBase,
+} from './contextBase';
 import {
   APPLY_WEBHOOK_NOTE_LINE,
   APPLY_WEBHOOK_PATH,
@@ -73,7 +79,13 @@ export const BrandDiffScene = ({
     seedContextBase({ lens: 'branch' });
     markViewed();
     useAppStore.setState({
-      diffComments: { [CTX_SESSION_ID]: NOTES },
+      diffComments: {
+        [CTX_SESSION_ID]: NOTES.map((note) => ({
+          ...note,
+          projectId: CTX_PAYMENTS_ID,
+          branch: BRAND_SESSION.branch,
+        })),
+      },
       diffFocus:
         empty === 'clean' ? { [CTX_SESSION_ID]: { kind: 'working' as const, path: null } } : {},
       branchTab: { [CTX_SESSION_ID]: 'files' },
