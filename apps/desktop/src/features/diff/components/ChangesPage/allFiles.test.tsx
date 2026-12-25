@@ -325,7 +325,9 @@ describe('Changes with its files mode', () => {
     await pressRow('ledger-core/README.md');
     await screen.findByText(/Unchanged against/);
 
-    act(() => pressShortcut({ id: 'diff.nextUnviewed' }));
+    act(() => {
+      pressShortcut({ id: 'diff.nextUnviewed' });
+    });
 
     await waitFor(() => expect(screen.queryByText(/Unchanged against/)).toBeNull());
     await waitFor(() => expect(scrolled.length).toBeGreaterThan(0));
