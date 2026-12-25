@@ -20,6 +20,7 @@ const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
   session: ['Open Dana Ortiz', 'Start a session'],
   check: ['Open Northwind Parcel', 'Check sender'],
   imitation: ['See why', 'Not cascadia'],
+  unsigned: ['See why'],
   pile: ['Newsletters'],
   folded: [],
   empty: [],

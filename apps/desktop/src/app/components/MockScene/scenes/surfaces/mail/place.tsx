@@ -8,6 +8,7 @@ export const MAIL_PLACE_SCENES = {
   'mail-session': () => <MailScene variant="session" />,
   'mail-check': () => <MailScene variant="check" />,
   'mail-imitation': () => <MailScene variant="imitation" />,
+  'mail-unsigned': () => <MailScene variant="unsigned" />,
   'mail-pile': () => <MailScene variant="pile" />,
   'mail-folded': () => <MailScene variant="folded" />,
   'mail-empty': () => <MailScene variant="empty" />,

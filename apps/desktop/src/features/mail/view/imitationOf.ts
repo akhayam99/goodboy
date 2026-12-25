@@ -117,7 +117,9 @@ export const imitationOf = ({
   const known = knownPeople.find((person) => person.address.toLowerCase() === address);
   if (known !== undefined) {
     const isRefuted = message.isReported && !message.isVerified;
-    return isRefuted ? { of: known.name || known.address, reason: 'unsigned' } : null;
+    return isRefuted
+      ? { of: known.name === '' ? known.address : known.name, reason: 'unsigned' }
+      : null;
   }
   return peopleImitationOf({ message, domain, knownPeople });
 };

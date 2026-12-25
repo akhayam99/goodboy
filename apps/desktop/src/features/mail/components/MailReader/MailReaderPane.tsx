@@ -87,7 +87,11 @@ export const MailReaderPane = ({
             )}
             {hasSubject ? (
               <h2 className="min-w-0 break-words pt-default text-title text-foreground">
-                {isPrivate && !isClosed ? message.subject || entry.subject : entry.subject}
+                {isPrivate && !isClosed
+                  ? message.subject === ''
+                    ? entry.subject
+                    : message.subject
+                  : entry.subject}
               </h2>
             ) : null}
             {fact === null || isClosed ? null : <MailFactCard fact={fact} />}

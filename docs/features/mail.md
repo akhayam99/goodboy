@@ -20,7 +20,9 @@ Zones two and three fold from their title, and Goodboy remembers it. The search 
 
 A mail opens beside the group it came from, as plain text, with attachments listed and never opened.
 
-A link shows as text with its real host beside it, and opens only after you confirm. A mail with a code or a sign-in link stays closed, and its subject stays hidden. A mail that imitates someone you write to stays closed until you press **Show text**, and its links stay off.
+A link shows as text with its real host beside it, and opens only after you confirm. A mail with a code or a sign-in link stays closed until you press **Show text**. Its subject stays hidden in the lists, and no agent reads it.
+
+A mail that imitates someone you write to stays closed too, and its links stay off. So does a mail from their own address when its signature fails: you can only mark it **Done**. The same name from another address says **Not the address you write to**.
 
 **Done** and **Later** sit above the mail. **Later** brings it back tomorrow at 9:00.
 
@@ -42,7 +44,7 @@ The panel at the bottom of a mail offers the one job it calls for.
 
 Check sender says who signed a mail, how old the domain is and where its links go.
 
-It runs only when you press it. It answers with **This is** a company when the signature and a certified logo agree, **Nothing looks wrong**, or **This isn't** who it says. An answer it cannot find reads as unknown, never as good. A warning row on the page points at a mail that imitates someone.
+It runs only when you press it. It answers with **This is** a company when the signature and a certified logo agree, **Nothing looks wrong**, or **This isn't** who it says. When your mail host says nothing about the signature, it answers **Can't tell who sent this**. A company logo shows by itself only for well known companies and domains you wrote to, and for others after the check. An answer it cannot find reads as unknown, never as good. A warning row on the page points at a mail that imitates someone.
 
 ### Connect a mailbox
 
@@ -53,7 +55,7 @@ The page says where to make an app password for Google and Apple. The server nam
 ## Under the hood
 
 - **What needs you**: the view comes from `mailViewOf` in `apps/desktop/src/features/mail/view/mailViewOf.ts`, and the page from `apps/desktop/src/features/mail/components/MailPage/index.tsx`. `loadMail` reads 30 days. Marks and hides live in the database, the mail itself only in memory.
-- **Reading a mail**: links go through `apps/desktop/src/features/mail/components/MailReader/MailProseLink.tsx` and `requestOpenLink`. A private mail never draws its text (`MailReaderPane.tsx`).
+- **Reading a mail**: links go through `apps/desktop/src/features/mail/components/MailReader/MailProseLink.tsx` and `requestOpenLink`. A private mail draws its text only after **Show text** (`MailReaderPane.tsx`). `isSecretMail` in `apps/desktop/src/features/mail/rules/isSecretMail.ts` decides which mail is private.
 - **The next step**: `useMailDock` in `apps/desktop/src/features/mail/hooks/useMailDock/index.ts` over the functions in `apps/desktop/src/features/mail/work/`. `readMailAnswer` is the only way a mail reaches a model.
-- **Check sender**: `senderCheckOf` in `apps/desktop/src/features/mail/view/senderCheckOf.ts`. The logo is asked only for a verified mail (`useSenderLogo`), the domain age only on the press (`useSenderCheck`).
+- **Check sender**: `senderCheckOf` in `apps/desktop/src/features/mail/view/senderCheckOf.ts`. The logo is asked only for a verified mail, and by itself only for a listed brand or a domain written to (`useSenderLogo`). The domain age is asked only on the press (`useSenderCheck`).
 - **Connect a mailbox**: `apps/desktop/src/features/mail/connect/MailConnectForm.tsx`. The password goes to the system password store and is never kept by the page.

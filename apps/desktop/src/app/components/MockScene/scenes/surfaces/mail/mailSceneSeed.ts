@@ -25,6 +25,7 @@ export type MailSceneVariant =
   | 'session'
   | 'check'
   | 'imitation'
+  | 'unsigned'
   | 'pile'
   | 'folded'
   | 'empty'
@@ -137,6 +138,17 @@ const WARNING = mail({
   text: 'Dear customer, we limited your account. Confirm your details within 24 hours at https://login-secure.example/confirm',
 });
 
+const UNSIGNED = mail({
+  uid: 40,
+  from: 'dana@cascadia.example',
+  name: 'Dana Ortiz',
+  subject: 'New bank details for our invoices',
+  hoursAgo: 2.5,
+  isVerified: false,
+  signedBy: null,
+  text: 'Hello Robin,\n\nour bank changed. Please pay the next invoice to the new account, I will send the number today.\n\nDana',
+});
+
 const KNOW: ReadonlyArray<MailMessage> = [
   mail({
     uid: 6,
@@ -247,14 +259,20 @@ const PILED: ReadonlyArray<MailMessage> = [
 const SENT: ReadonlyArray<MailMessage> = [
   sent({ uid: 90, to: 'dana@cascadia.example' }),
   sent({ uid: 91, to: 'nora@northwind.example' }),
+  sent({ uid: 92, to: 'help@northwindparcel.example' }),
+  sent({ uid: 93, to: 'help@acmepay.example' }),
+  sent({ uid: 94, to: 'help@cascadiabank.example' }),
 ];
 
 type VariantParams = { readonly variant: MailSceneVariant };
 
-const messagesOf = ({ variant }: VariantParams) =>
-  variant === 'empty'
-    ? [WARNING, ...PILED, ...SENT]
-    : [...YOU, WARNING, ...KNOW, ...PILED, ...SENT];
+const messagesOf = ({ variant }: VariantParams) => {
+  if (variant === 'empty') {
+    return [WARNING, ...PILED, ...SENT];
+  }
+  const suspect = variant === 'unsigned' ? UNSIGNED : WARNING;
+  return [...YOU, suspect, ...KNOW, ...PILED, ...SENT];
+};
 
 const LOGOS: Readonly<Record<string, string>> = {
   'northwindparcel.example': 'royalblue',
