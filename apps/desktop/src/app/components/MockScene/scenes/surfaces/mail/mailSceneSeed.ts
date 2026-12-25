@@ -315,7 +315,35 @@ const DRAFTED = JSON.stringify({
   project: 'payments-api',
 });
 
-export const installMailScene = async ({ variant }: VariantParams): Promise<void> => {
+const seedHashedRows = async ({ variant }: VariantParams): Promise<void> => {
+  const checkedHash = await mailRowHashOf({ key: 'talk:scene-mail-1' });
+  const marks: ReadonlyArray<MailMark> = await Promise.all(
+    SEEN_KEYS.map(async (key): Promise<MailMark> => ({
+      rowHash: await mailRowHashOf({ key }),
+      kind: 'seen',
+      lastMailAt: NOW,
+      until: null,
+      createdAt: NOW,
+    })),
+  );
+  useAppStore.setState({
+    mailMarks: marks,
+    mailChecks:
+      variant === 'finding'
+        ? {
+            [checkedHash]: {
+              status: 'done',
+              finding:
+                'The rounding fix is in payments-api and its checks pass. It is not released yet, so both invoices still show the old total.',
+              sessionId: brandId<SessionId>({ value: 'scene-mail-check' }),
+              agentId: brandId<AgentId>({ value: 'scene-mail-checker' }),
+            },
+          }
+        : {},
+  });
+};
+
+export const installMailScene = ({ variant }: VariantParams): void => {
   mockSceneIpc((command, payload) => {
     if (command === 'mail_sender_logo') {
       const domain = payloadString({ payload, key: 'domain' }) ?? '';
@@ -336,16 +364,6 @@ export const installMailScene = async ({ variant }: VariantParams): Promise<void
     }
     return null;
   });
-  const checkedHash = await mailRowHashOf({ key: 'talk:scene-mail-1' });
-  const marks: ReadonlyArray<MailMark> = await Promise.all(
-    SEEN_KEYS.map(async (key): Promise<MailMark> => ({
-      rowHash: await mailRowHashOf({ key }),
-      kind: 'seen',
-      lastMailAt: NOW,
-      until: null,
-      createdAt: NOW,
-    })),
-  );
   const hides: ReadonlyArray<MailHide> =
     variant === 'folded'
       ? [
@@ -380,22 +398,12 @@ export const installMailScene = async ({ variant }: VariantParams): Promise<void
     },
     mailWaiting: { [WORKSPACE_ID]: variant === 'empty' || variant === 'connect' ? 0 : 4 },
     providers: [READER],
-    mailChecks:
-      variant === 'finding'
-        ? {
-            [checkedHash]: {
-              status: 'done',
-              finding:
-                'The rounding fix is in payments-api and its checks pass. It is not released yet, so both invoices still show the old total.',
-              sessionId: brandId<SessionId>({ value: 'scene-mail-check' }),
-              agentId: brandId<AgentId>({ value: 'scene-mail-checker' }),
-            },
-          }
-        : {},
-    mailMarks: marks,
+    mailChecks: {},
+    mailMarks: [],
     mailHides: hides,
     loadMail: async () => undefined,
     loadMailAccounts: async () => undefined,
     markMailRow: async (): Promise<CommitResult<void>> => ({ isOk: true, value: undefined }),
   }));
+  void seedHashedRows({ variant });
 };

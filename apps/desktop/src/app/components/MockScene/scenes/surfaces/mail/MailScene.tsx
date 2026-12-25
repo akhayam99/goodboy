@@ -35,10 +35,9 @@ export const MailScene = ({ variant }: Props) => {
     seedBoardScene();
     seedFrameChromeStubs();
     useAppStore.setState({ currentWorkspaceId: WORKSPACE_ID });
-    void installMailScene({ variant }).then(() => {
-      useAppStore.getState().navigate({ studio: { kind: 'mail' } });
-      setIsReady(true);
-    });
+    installMailScene({ variant });
+    useAppStore.getState().navigate({ studio: { kind: 'mail' } });
+    setIsReady(true);
   }, [variant]);
 
   useSceneClicks({
