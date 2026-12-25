@@ -146,6 +146,7 @@ const build = ({
       runningChecks: merged.runningChecks,
     },
     reviewers,
+    changesRequestedBy: merged.changesRequestedBy,
     readiness,
     hasConflicts: merged.hasConflicts,
     mergeWord: 'Squash and merge',
@@ -255,6 +256,30 @@ describe('mergeBoxOf', () => {
     expect(header.step).toBeNull();
     expect(linesOf({ box })).toEqual(['Waiting on omar-t (info)']);
     expect(box.verdict).toMatchObject({ kind: 'waiting', word: 'Waiting for a review' });
+  });
+
+  it('names only the people asked again, not one who waits for a first review', () => {
+    const box = boxOf({
+      reviewers: [
+        reviewer({ login: 'omar-t', state: 'pending' }),
+        reviewer({ login: 'priya-n', state: 'pending' }),
+      ],
+      facts: { review: 'changes_requested', changesRequestedBy: ['Omar-T'] },
+    });
+
+    expect(box.rows[0]).toMatchObject({
+      title: 'Waiting on omar-t',
+      detail: 'Asked to review again',
+    });
+  });
+
+  it('keeps Changes requested while only a first review is pending', () => {
+    const box = boxOf({
+      reviewers: [reviewer({ login: 'priya-n', state: 'pending' })],
+      facts: { review: 'changes_requested', changesRequestedBy: ['omar-t'] },
+    });
+
+    expect(linesOf({ box })).toEqual(['Changes requested by omar-t (warning)']);
   });
 
   it('does not repeat the comments when answering then fixing them', () => {
