@@ -128,22 +128,32 @@ async fn a_slow_read_answers_in_slices_newest_first_and_the_next_one_goes_on() {
 
 #[tokio::test]
 async fn a_read_out_of_time_keeps_what_came_and_fails_only_when_nothing_did() {
-    let server = FakeServer::start(Script {
-        delay: Duration::from_millis(100),
-        ..inbox_of(1..=500)
+    let slow = FakeServer::start(Script {
+        fault: Some(Fault::SilenceOnUid(150)),
+        ..inbox_of(1..=250)
     })
     .await;
-    let (mut deps, _) = server.deps();
+    let (mut deps, _) = slow.deps();
     let account = connected(&deps).await;
-    deps.limits.account = Duration::from_millis(1_100);
+    deps.limits.step = Duration::from_secs(60);
+    deps.limits.account = Duration::from_secs(4);
     let first = listed(&account, &deps).await;
     assert!(first.failed_accounts.is_empty() && first.is_partial);
-    assert!(!first.items.is_empty() && first.items.len() < 500);
-    deps.limits.account = Duration::from_millis(150);
+    assert_eq!(uids(&first), (151..=250).collect::<Vec<_>>());
+    let silent = FakeServer::start(Script {
+        fault: Some(Fault::Silence("UID SEARCH")),
+        ..inbox_of(1..=250)
+    })
+    .await;
+    let mut deps = moved(Moved {
+        server: &silent,
+        from: &deps,
+    });
+    deps.limits.account = Duration::from_millis(300);
     let second = listed(&account, &deps).await;
     assert_eq!(second.failed_accounts[0].kind, "timeout");
     assert!(!second.is_partial);
-    assert_eq!(second.items.len(), first.items.len());
+    assert_eq!(uids(&second), uids(&first));
 }
 
 #[tokio::test]

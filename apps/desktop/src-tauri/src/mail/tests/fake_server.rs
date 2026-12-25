@@ -52,6 +52,7 @@ pub(super) enum Fault {
     ShortLiteral,
     RefuseUid(u32),
     HangUpOnUid(u32),
+    SilenceOnUid(u32),
 }
 
 fn asks_for(command: &str, uid: u32) -> bool {
@@ -370,6 +371,9 @@ impl Connection {
                     continue;
                 }
                 Some(Fault::HangUpOnUid(uid)) if asks_for(&command.text, uid) => return None,
+                Some(Fault::SilenceOnUid(uid)) if asks_for(&command.text, uid) => {
+                    tokio::time::sleep(Duration::from_secs(60)).await;
+                }
                 Some(Fault::HangUp(word)) if is_hit(word) => return None,
                 Some(Fault::Silence(word)) if is_hit(word) => {
                     tokio::time::sleep(Duration::from_secs(60)).await;
