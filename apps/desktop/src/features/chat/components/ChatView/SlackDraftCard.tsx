@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { IntegrationDraft, SessionId } from '@goodboy/types';
-import { Button, cn, formatError, ICON_SIZE, Textarea, tintClasses } from '@goodboy/ui';
+import { Button, cn, ICON_SIZE, Textarea, tintClasses } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { CHECK_STATE, NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { slackUserNames } from '../../../integrations/slack/nameMaps';
 import { slackThreadFirstLine } from '../../../integrations/slack/threadFormulas';
@@ -23,11 +24,11 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
   const thread = useSlackThread({ workspaceId, channelId, threadTs, isEnabled });
   const threadActions = useSlackThreadActions({ workspaceId, channelId, threadTs, isEnabled });
   const decideSessionSlackDraft = useAppStore((s) => s.decideSessionSlackDraft);
+  const reportError = useAppStore((s) => s.reportError);
   const [body, setBody] = useState(draft.body);
   const [isEditing, setIsEditing] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [postedBody, setPostedBody] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const isPosted = postedBody !== null;
   const tint = tintClasses('info');
 
@@ -46,7 +47,6 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
       return;
     }
     setIsSending(true);
-    setError(null);
     let sentBody = postedBody;
     try {
       if (sentBody === null) {
@@ -61,20 +61,32 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
         body: sentBody,
       });
     } catch (failure) {
-      const title =
-        sentBody === null
-          ? "Couldn't send the reply."
-          : "The reply is in Slack. Couldn't mark it as sent.";
-      setError(`${title} ${formatError(failure)}`);
+      void reportError({
+        recovery: CHECK_STATE,
+        title:
+          sentBody === null
+            ? "Couldn't send the Slack reply"
+            : "Couldn't mark the Slack reply as sent",
+        error: failure,
+        sessionId,
+        ...(sentBody === null
+          ? {}
+          : { stays: 'The reply is in Slack. Only its card is still open.' }),
+      });
     } finally {
       setIsSending(false);
     }
   };
 
   const handleDiscard = (): void => {
-    setError(null);
     decideSessionSlackDraft({ sessionId, draftId: draft.id, status: 'discarded' }).catch(
-      (failure: unknown) => setError(`Couldn't discard the reply. ${formatError(failure)}`),
+      (error: unknown) =>
+        reportError({
+          recovery: NOTHING_CHANGED,
+          title: "Couldn't discard the Slack reply",
+          error,
+          sessionId,
+        }),
     );
   };
 
@@ -106,11 +118,6 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
         />
       ) : (
         <p className="text-meta text-foreground">{body}</p>
-      )}
-      {error === null ? null : (
-        <p role="alert" className="text-meta text-danger">
-          {error}
-        </p>
       )}
       <div className="flex items-center gap-2">
         <Button
