@@ -7,6 +7,7 @@ import { READ_ONLY_FACTS } from '../../../../__tests__/helpers/lendFixtures';
 import type { BrowserTab } from '../../../../store/slices/browser/types';
 import type { BrowserLend, BrowserLendAsk } from '../../../../store/slices/browser-lend/types';
 import type { BrowserLendFacts, BrowserWorker } from '../../types';
+import { askWaitingTextOf } from '../../lendWords';
 import { BrowserLendLine } from './BrowserLendLine';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -223,7 +224,7 @@ describe('an ask on the line', () => {
     cleanup();
 
     show(lendOf({ ask: askOf({ kind: 'type', label: '', text: 'Hi' }) }));
-    expect(lineText()).toBe('Your turn: let the Scout write this in a field with no name?');
+    expect(lineText()).toBe('Your turn: let the Scout write 2 characters in a field with no name?');
   });
 
   it('shows the visible text first and the other name after it', () => {
@@ -274,10 +275,26 @@ describe('an ask on the line', () => {
     );
     show(lendOf({ ask: askOf({ kind: 'type', label: 'Comment', text }) }));
 
-    expect(lineText()).toBe('Your turn: let the Scout write this in "Comment"?');
+    expect(lineText()).toBe(
+      `Your turn: let the Scout write ${text.length} characters in "Comment"?`,
+    );
     expect(document.querySelector('[data-browser-ask-text]')?.textContent).toBe(text);
     screen.getByRole('button', { name: 'Let it write' });
     screen.getByRole('button', { name: "Don't write" });
+  });
+
+  it.each([
+    ['é'.repeat(1_240), 'write 1,240 characters in "Comment"'],
+    ['👍', 'write 1 character in "Comment"'],
+    ['', 'clear "Comment"'],
+  ])('says how many characters go into which field: %#', (text, words) => {
+    const ask = askOf({ kind: 'type', label: 'Comment', text });
+    show(lendOf({ ask }));
+
+    expect(lineText()).toBe(`Your turn: let the Scout ${words}?`);
+    expect(askWaitingTextOf({ ask, origin: 'https://acme.test' })).toBe(
+      `The Scout asks to ${words} on acme.test`,
+    );
   });
 
   it('shows what a page wrote as plain text', () => {

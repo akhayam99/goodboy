@@ -217,6 +217,21 @@ describe('sendTurn, permission proxy integration', () => {
     expect(args.permissionMode).toBe('bypassPermissions');
   });
 
+  it('sends the once allows apart from the saved rules, so Rust can check them (claude)', async () => {
+    permissionRuleListSpy.mockResolvedValue([]);
+    setupSession(useAppStore);
+    await useAppStore.getState().sendTurn({
+      sessionId: SESSION_ID,
+      content: 'hi',
+      permissionOnceAllows: ['Bash(pnpm build)'],
+    });
+
+    expect(runTurnSpy.mock.calls[0]?.[0]).toMatchObject({
+      onceAllows: ['Bash(pnpm build)'],
+      allowedTools: [],
+    });
+  });
+
   it('forwards allowedTools when an allow rule is configured (claude)', async () => {
     permissionRuleListSpy.mockImplementation(async (args: { scope: string }) => {
       if (args.scope === 'session') {

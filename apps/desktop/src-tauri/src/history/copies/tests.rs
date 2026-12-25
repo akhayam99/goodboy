@@ -1,5 +1,7 @@
 use super::deps::link_dependencies;
-use super::{clean_stale_copies_in, copy_git_dirs, create_copy, prepare_resolve_copy_at};
+use super::{
+    clean_stale_copies_in, copy_git_dirs, create_copy, discard_our_copy, prepare_resolve_copy_at,
+};
 use crate::history::fixtures::{
     git_ok, ledger, ledger_plan, picks, slug, temp_root, worktree_count, Ledger,
 };
@@ -146,6 +148,40 @@ fn a_copy_another_process_holds_is_never_cleaned() {
     drop(active);
     assert_eq!(clean_released(&scratch, 0, 0), 1);
     assert!(!root.exists());
+}
+
+#[test]
+fn the_app_window_discards_only_a_copy_in_our_own_folder() {
+    let l = ledger("discard-ours");
+    let cwd = l.root.to_string_lossy().to_string();
+    let make = |copy: &Path| {
+        let mut guard = create_copy(&l.root, copy, &l.base).unwrap();
+        guard.is_kept = true;
+    };
+    let outside =
+        temp_root("discard-outside").join(format!("{COPY_PREFIX}{TRIAL_SLUG_PREFIX}outside"));
+    make(&outside.join(COPY_DIR));
+    let refused = discard_our_copy(cwd.clone(), &outside.join(COPY_DIR).to_string_lossy());
+    assert!(refused.is_err());
+    assert!(outside.join(COPY_DIR).exists());
+
+    let ours = copy_path_of(&slug("discard-ours")).unwrap();
+    make(&ours);
+    #[cfg(unix)]
+    {
+        let link = ours
+            .parent()
+            .unwrap()
+            .with_file_name(format!("{COPY_PREFIX}{}-link", slug("discard-ours")));
+        std::os::unix::fs::symlink(&outside, &link).unwrap();
+        let through = discard_our_copy(cwd.clone(), &link.join(COPY_DIR).to_string_lossy());
+        std::fs::remove_file(&link).unwrap();
+        assert!(through.is_err());
+        assert!(outside.join(COPY_DIR).exists());
+    }
+    discard_our_copy(cwd, &ours.to_string_lossy()).unwrap();
+    assert!(!ours.exists());
+    discard_copy(&outside.join(COPY_DIR).to_string_lossy());
 }
 
 #[test]

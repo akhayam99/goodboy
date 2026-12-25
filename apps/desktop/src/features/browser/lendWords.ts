@@ -1,3 +1,4 @@
+import { formatInteger } from '../../shared/utils/formatInteger';
 import { joinFacts } from '../../shared/utils/joinFacts';
 import { fullHostOf } from './fullHostOf';
 import type { BrowserWorker } from './types';
@@ -90,6 +91,18 @@ const leadsToOf = ({ ask }: AskParams): string => {
   return isLink ? ` and open "${ask.to}"` : ` and send to "${ask.to}"`;
 };
 
+const writingTextOf = ({ ask }: AskParams): string => {
+  const target = nameTextOf({ ask });
+  if (ask.text === null) {
+    return `write in ${target}`;
+  }
+  const count = [...ask.text].length;
+  if (count === 0) {
+    return `clear ${target}`;
+  }
+  return `write ${formatInteger(count)} ${count === 1 ? 'character' : 'characters'} in ${target}`;
+};
+
 const askQuestionOf = ({ ask }: AskParams): string => {
   const target = nameTextOf({ ask });
   if (ask.kind === 'click') {
@@ -101,7 +114,7 @@ const askQuestionOf = ({ ask }: AskParams): string => {
   if (ask.kind === 'choose') {
     return `let the Scout pick "${ask.text ?? ''}" in ${target}?`;
   }
-  return `let the Scout write this in ${target}?`;
+  return `let the Scout ${writingTextOf({ ask })}?`;
 };
 
 export const lendWaitingTextOf = ({ lend }: LendParams): string => {
@@ -120,7 +133,7 @@ export const lendWaitingTextOf = ({ lend }: LendParams): string => {
   if (ask.kind === 'choose') {
     return `The Scout asks to pick an option in ${target} on ${host}`;
   }
-  return `The Scout asks to write in ${target} on ${host}`;
+  return `The Scout asks to ${writingTextOf({ ask })} on ${host}`;
 };
 
 export const moreFieldsTextOf = ({ count }: CountParams): string =>

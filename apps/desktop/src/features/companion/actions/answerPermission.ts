@@ -1,4 +1,5 @@
 import { prefixRuleFor } from '@goodboy/core/permissions';
+import { onceRefusalOf } from '../../../store/slices/permissions/onceRefusalOf';
 import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
 import type { HandlerParams, HandlerResult } from './handlerTypes';
 import type { DecideActionOf } from './decideAction';
@@ -20,6 +21,9 @@ type DeliverParams = {
   readonly store: AppStore;
   readonly pending: UndeliveredPermission;
 };
+
+const NOT_SAVABLE =
+  "This request can't be always allowed. Allow it once, or answer it on your Mac.";
 
 const deliverPending = async ({ store, pending }: DeliverParams): Promise<HandlerResult> => {
   try {
@@ -82,6 +86,15 @@ export const answerPermission = async ({
     toolName: ask.toolName,
     runId: ask.runId,
   };
+  const rule = prefixRuleFor({ toolName: ask.toolName, input: ask.input });
+  const refusal = {
+    allow: onceRefusalOf({ state: store, ...target, input: ask.input }),
+    allowAlways: rule.isSavable ? null : NOT_SAVABLE,
+    deny: null,
+  }[action.verdict];
+  if (refusal !== null) {
+    return refusedResult({ code: 'not-permitted', message: refusal });
+  }
   try {
     if (action.verdict === 'allow') {
       await store.allowAndContinue({ ...target, input: ask.input });
@@ -91,7 +104,7 @@ export const answerPermission = async ({
       const ruleId = await store.allowWithRule({
         ...target,
         scope: 'workspace',
-        pattern: prefixRuleFor({ toolName: ask.toolName, input: ask.input }).pattern,
+        pattern: rule.pattern,
       });
       await tagPhoneRule({ phoneId, ruleId });
       return doneResult();

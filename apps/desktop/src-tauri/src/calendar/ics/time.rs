@@ -6,6 +6,7 @@ use chrono::{
 
 use super::lines::{Component, Property};
 
+const MAX_DURATION_SECS: i64 = 10 * 366 * 86_400;
 const UTC_NAMES: [&str; 6] = ["UTC", "GMT", "ETC/UTC", "ETC/GMT", "Z", "ZULU"];
 const WEEKDAYS: [(&str, Weekday); 7] = [
     ("MO", Weekday::Mon),
@@ -42,8 +43,8 @@ fn parse_date(text: &str) -> Option<NaiveDate> {
     if text.len() != 8 {
         return None;
     }
-    let year = i32::try_from(digits(&text[0..4])?).ok()?;
-    NaiveDate::from_ymd_opt(year, digits(&text[4..6])?, digits(&text[6..8])?)
+    let year = i32::try_from(digits(text.get(0..4)?)?).ok()?;
+    NaiveDate::from_ymd_opt(year, digits(text.get(4..6)?)?, digits(text.get(6..8)?)?)
 }
 
 pub(crate) fn parse_local(text: &str) -> Option<(NaiveDateTime, bool, bool)> {
@@ -60,9 +61,9 @@ pub(crate) fn parse_local(text: &str) -> Option<(NaiveDateTime, bool, bool)> {
         return None;
     }
     let time = NaiveTime::from_hms_opt(
-        digits(&clock[0..2])?,
-        digits(&clock[2..4])?,
-        digits(&clock[4..6])?,
+        digits(clock.get(0..2)?)?,
+        digits(clock.get(2..4)?)?,
+        digits(clock.get(4..6)?)?,
     )?;
     Some((parse_date(day)?.and_time(time), false, is_utc))
 }
@@ -123,21 +124,18 @@ pub(crate) fn weekday_of(token: &str) -> Option<Weekday> {
 
 pub(crate) fn parse_weekday_token(token: &str) -> Option<(i32, Weekday)> {
     let token = token.trim();
-    if token.len() < 2 {
-        return None;
-    }
-    let (ordinal, code) = token.split_at(token.len() - 2);
+    let (ordinal, code) = token.split_at_checked(token.len().checked_sub(2)?)?;
     let weekday = weekday_of(code)?;
     if ordinal.is_empty() {
         return Some((0, weekday));
     }
     let ordinal: i32 = ordinal.trim_start_matches('+').parse().ok()?;
-    (ordinal != 0 && ordinal.abs() <= 5).then_some((ordinal, weekday))
+    (ordinal != 0 && ordinal.unsigned_abs() <= 5).then_some((ordinal, weekday))
 }
 
 pub(crate) fn first_of_next_month(year: i32, month: u32) -> Option<NaiveDate> {
     match month {
-        12 => NaiveDate::from_ymd_opt(year + 1, 1, 1),
+        12 => NaiveDate::from_ymd_opt(year.checked_add(1)?, 1, 1),
         _ => NaiveDate::from_ymd_opt(year, month + 1, 1),
     }
 }
@@ -173,8 +171,8 @@ fn parse_offset(text: &str) -> Option<i64> {
     if body.len() != 4 && body.len() != 6 {
         return None;
     }
-    let hours = i64::from(digits(&body[0..2])?);
-    let minutes = i64::from(digits(&body[2..4])?);
+    let hours = i64::from(digits(body.get(0..2)?)?);
+    let minutes = i64::from(digits(body.get(2..4)?)?);
     let seconds = body
         .get(4..6)
         .map_or(Some(0), |part| digits(part).map(i64::from))?;
@@ -288,6 +286,13 @@ impl Zones {
             .map(|observance| observance.offset_from)
     }
 
+    pub(crate) fn cost_of(&self, zone: &Zone) -> usize {
+        let Zone::Named(tzid) = zone else {
+            return 1;
+        };
+        1 + self.by_id.get(tzid).map_or(0, Vec::len) / 4
+    }
+
     pub(crate) fn instant_ms(&self, local: NaiveDateTime, zone: &Zone) -> i64 {
         match zone {
             Zone::Utc => local.and_utc().timestamp_millis(),
@@ -302,9 +307,8 @@ impl Zones {
 
 pub(crate) fn floating_ms(local: NaiveDateTime) -> i64 {
     let resolved = Local.from_local_datetime(&local).earliest().or_else(|| {
-        Local
-            .from_local_datetime(&(local + TimeDelta::hours(1)))
-            .earliest()
+        let later = local.checked_add_signed(TimeDelta::hours(1))?;
+        Local.from_local_datetime(&later).earliest()
     });
     match resolved {
         Some(at) => at.timestamp_millis(),
@@ -343,7 +347,9 @@ pub(crate) fn parse_duration_secs(text: &str) -> Option<i64> {
         };
         total = total.checked_add(value.checked_mul(unit)?)?;
     }
-    number.is_empty().then_some(sign * total)
+    number
+        .is_empty()
+        .then_some(sign * total.min(MAX_DURATION_SECS))
 }
 
 #[cfg(test)]
@@ -424,6 +430,8 @@ mod tests {
             "20261327T100000",
             "20261127T25",
             "2026112xT100000Z",
+            "202é101",
+            "20261127T1é000",
         ] {
             assert!(parse_local(broken).is_none(), "{broken}");
         }
@@ -449,6 +457,10 @@ mod tests {
         assert_eq!(parse_duration_secs("P1W"), Some(604_800));
         assert_eq!(parse_duration_secs("-PT5M"), Some(-300));
         assert_eq!(parse_duration_secs("PT5"), None);
+        assert_eq!(
+            parse_duration_secs("PT9000000000000000000S"),
+            Some(MAX_DURATION_SECS)
+        );
         assert_eq!(parse_duration_secs("15M"), None);
     }
 
@@ -459,5 +471,14 @@ mod tests {
         assert_eq!(parse_weekday_token("+2TU"), Some((2, Weekday::Tue)));
         assert_eq!(parse_weekday_token("9MO"), None);
         assert_eq!(parse_weekday_token("XX"), None);
+        assert_eq!(parse_weekday_token("1€"), None);
+        assert_eq!(parse_weekday_token("-2147483648MO"), None);
+    }
+
+    #[test]
+    fn an_offset_with_a_letter_in_it_is_refused() {
+        assert_eq!(parse_offset("+0130"), Some(5_400));
+        assert_eq!(parse_offset("+0é0"), None);
+        assert_eq!(parse_offset("é0100"), None);
     }
 }

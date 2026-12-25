@@ -133,7 +133,7 @@ const readOpenMarkerAttrs = (line: string): string | null => {
 };
 
 const parseAttrs = (raw: string): Readonly<Record<string, string>> => {
-  const attrs: Record<string, string> = {};
+  const attrs: Array<readonly [string, string]> = [];
   let index = 0;
   while (index < raw.length) {
     if (!isNameChar(raw[index])) {
@@ -149,7 +149,7 @@ const parseAttrs = (raw: string): Readonly<Record<string, string>> => {
     const valueStart = nameEnd + 1;
     const quoted = readQuotedValue({ text: raw, from: valueStart });
     if (quoted !== null) {
-      attrs[name] = quoted.value;
+      attrs.push([name, quoted.value]);
       index = quoted.end;
       continue;
     }
@@ -158,10 +158,10 @@ const parseAttrs = (raw: string): Readonly<Record<string, string>> => {
       index = valueStart;
       continue;
     }
-    attrs[name] = bare.value;
+    attrs.push([name, bare.value]);
     index = bare.end;
   }
-  return attrs;
+  return Object.fromEntries(attrs);
 };
 
 type LineParams = {

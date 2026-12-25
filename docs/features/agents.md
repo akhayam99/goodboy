@@ -238,6 +238,8 @@ Everything that needs you sits in one block joined to the box you type in. The h
 - A question asks there too, with its options and **Write your own answer** in the dock, and the chat keeps "You answered". **Undo** takes the answer back until the agent starts on it.
 - When two asks wait, the dock shows `1 of 2`, and the agent goes on once you've answered both.
 - On a Lead, a subagent's permission reaches the same dock and names the agent. **Open Implementer** goes to its page.
+- **Allow and continue** covers the one command or file on the card and nothing else. If it can't be allowed that way, the button is gone and a sentence says what to do instead.
+- Goodboy never offers **Always allow** for a command that can run any other, such as `bash` or `sudo`.
 - On a read, **Always allow** names the folder ("Always allow reads in apps/billing") and a session or workspace allow stops the ask. The Lead never asks to read inside your projects, and in Full access it runs without asking, still read only.
 - An **Always allow** that couldn't resume reads **Stopped before your answer** with a filled **Continue**.
 

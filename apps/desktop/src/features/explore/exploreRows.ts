@@ -1,3 +1,4 @@
+import { ownValue } from '@goodboy/core/own-value';
 import type { ExploreEntry } from './explore';
 import type { ExploreOpenFailure } from './openFailure';
 
@@ -75,10 +76,10 @@ export const flattenExploreRows = ({
 }: FlattenParams): ReadonlyArray<ExploreRow> => {
   const rows: ExploreRow[] = [];
   const visit = ({ path, depth }: VisitParams): void => {
-    for (const entry of entriesByPath[path] ?? []) {
+    for (const entry of ownValue({ table: entriesByPath, key: path }) ?? []) {
       const isExpanded = entry.isDir && expanded[entry.relPath] === true;
       rows.push({ kind: 'entry', id: entry.relPath, entry, depth, parentPath: path, isExpanded });
-      const failure = failureByPath[entry.relPath] ?? null;
+      const failure = ownValue({ table: failureByPath, key: entry.relPath }) ?? null;
       if (failure !== null) {
         rows.push(
           statusRow({
@@ -93,9 +94,9 @@ export const flattenExploreRows = ({
       if (!isExpanded) {
         continue;
       }
-      const children = entriesByPath[entry.relPath];
+      const children = ownValue({ table: entriesByPath, key: entry.relPath });
       const isFetching = loadingByPath[entry.relPath] === true;
-      const error = errorByPath[entry.relPath] ?? null;
+      const error = ownValue({ table: errorByPath, key: entry.relPath }) ?? null;
       const childDepth = depth + 1;
       if (children === undefined && isFetching) {
         rows.push(

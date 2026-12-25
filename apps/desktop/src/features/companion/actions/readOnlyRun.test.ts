@@ -15,7 +15,6 @@ import { executeDecideAction } from './executeDecideAction';
 import { clearLimitUndos } from './limitUndos';
 import { clearSendSequences } from './sendSequence';
 import { parseDecideAction } from './parseDecideAction';
-import { resetDecideScope } from './phoneScope';
 
 type Fields = Readonly<Record<string, unknown>>;
 
@@ -57,7 +56,6 @@ beforeEach(() => {
   clearRateSlots();
   clearLimitUndos();
   clearSendSequences();
-  resetDecideScope();
 });
 
 describe.each(CASES)('a $stop.kind run with a $status step', ({ stop, status }) => {

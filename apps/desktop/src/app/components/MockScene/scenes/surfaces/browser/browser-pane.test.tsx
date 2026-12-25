@@ -147,8 +147,8 @@ describe('the browser pane scenes', () => {
     ['browser-act-dark', 'Scout 1 is working · Typed "Northwind 42" in Customer'],
     ['browser-act-ask', 'Your turn: let the Scout press "Pay $85.00"?'],
     ['browser-act-ask-dark', 'Your turn: let the Scout press "Pay $85.00"?'],
-    ['browser-act-write', 'Your turn: let the Scout write this in "Comment"?'],
-    ['browser-act-write-dark', 'Your turn: let the Scout write this in "Comment"?'],
+    ['browser-act-write', 'Your turn: let the Scout write 503 characters in "Comment"?'],
+    ['browser-act-write-dark', 'Your turn: let the Scout write 503 characters in "Comment"?'],
     ['browser-act-signin', 'Your turn: sign in or open another page'],
     ['browser-act-signin-dark', 'Your turn: sign in or open another page'],
   ])('shows the lend line of %s', async (id, text) => {

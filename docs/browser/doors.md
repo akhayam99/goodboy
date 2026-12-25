@@ -303,6 +303,14 @@ same origin GET form asks when the form's action carries a risky whole word. A
 select or a tick with any of those hooks asks even inside a form with a submit
 control.
 
+Typing into a named field of a form with a submit button acts at once, because nothing is
+sent yet. A page can still read each letter as it lands, so length asks too
+(`is_long_typing` in `rule.rs`): more than 200 characters in one act, or more than 1,000 in
+one lend that nobody was asked about. A yes to that second question starts the count again,
+and a yes to any other question leaves it. A single line search box never asks for length
+and never counts; a long field that calls itself a search box does. The question names the
+count and the field, with the whole text under it (`writingTextOf`).
+
 ## The click rule
 
 `openTarget` in `features/open/` decides where a target opens: a web address, a

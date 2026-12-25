@@ -60,7 +60,6 @@ import type { DecidePorts } from './handlerTypes';
 import { clearLimitUndos } from './limitUndos';
 import { parseDecideAction } from './parseDecideAction';
 import { clearPosted } from './postedSlackDrafts';
-import { registerDecideScope, resetDecideScope } from './phoneScope';
 import { planTargetOf } from './planTargetOf';
 import { registerTreeStopPort } from '../../auto/treeStopPort';
 import { agentFactsOf } from '../projections/agentFactsOf';
@@ -169,7 +168,6 @@ beforeEach(async () => {
   clearSendSequences();
   clearPosted();
   clearUndelivered();
-  resetDecideScope();
   vi.mocked(ports.setTreeCap).mockClear();
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   stubStoryInvoke({
@@ -184,16 +182,6 @@ beforeEach(async () => {
   });
 });
 describe('the ledger', () => {
-  it('does not hand a stored outcome to a phone that may no longer decide', async () => {
-    seed({ budget: 10 });
-    const raise = { runId: RUN, seenLimit: 10, offeredAmount: 15 };
-    expect((await act({ kind: 'raiseLimit', fields: raise })).result).toBe('done');
-    registerDecideScope({ read: () => false });
-    const replay = await act({ kind: 'raiseLimit', fields: raise });
-    expect(replay.refusal?.code).toBe('not-permitted');
-    expect(replay.isReplay).toBe(false);
-  });
-
   it('refuses fields that do not match a stored action id instead of replaying done', async () => {
     seed({ budget: 10 });
     const raise = { runId: RUN, seenLimit: 10, offeredAmount: 15 };

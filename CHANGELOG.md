@@ -14,25 +14,42 @@ onto its own paragraph.
 
 ## Goodboy v0.66.10
 
-This release makes Goodboy ask first when a project brings programs of its own, and keeps your tokens where you put them.
+This release finishes a sign in that opens a second window, keeps files and folders that could go missing, and asks before a project runs programs of its own.
 
-### Improved
+### New
+
+#### Sign in with Google, GitHub or Apple in the browser
+<!-- gb area=app pr=2933 -->
+
+A site that signs you in through a second window now works. The window opens as a tab beside the site, closes by itself when you are done, and brings you back signed in. If Google asks for a passkey that lives in another app, press **Skip passkey**, use your password, then add a passkey on this Mac for next time. This works on a Mac.
 
 #### A project's own plugins and hooks wait for your yes
 <!-- gb area=app pr=2933 -->
 
-Some projects carry plugins, tools or hooks that an agent's command line tool runs by itself. Goodboy now finds them for OpenCode, Copilot and Gemini too, and also in a copied folder whose Git settings start a program. It asks once if you trust the project, and nothing runs before your yes. If those files change, it asks again.
+Some projects carry plugins or hooks that an agent runs by itself. Goodboy now finds them for OpenCode, Copilot and Gemini too, and in a copied folder whose Git settings start a program. It asks once if you trust the project, and nothing runs before your yes.
 
-#### An import shows which address keeps your sign-in
+### Improved
+
+#### A sign in that waits for you says so
 <!-- gb area=app pr=2933 -->
 
-When a backup names another GitLab or Jira address, your saved sign-in stays with the address you use today. The preview shows both.
+When the Scout stops at a sign in page, its session shows that it needs you, with the same dot and count as a question. Before, it read as running.
+
+#### Spending limits do what they say
+<!-- gb area=app pr=2933 -->
+
+An open alert now shows, a session set to pause at its limit pauses, and a provider past its monthly limit is skipped.
 
 ### Fixed
+- Fixed pictures and files of sent messages that were removed from the project folder. <!-- gb area=app pr=2933 -->
+- Fixed a restore that could remove a folder with the same name as the file. <!-- gb area=app pr=2933 -->
+- Fixed an app that opened empty when the disk was full during a database restore. <!-- gb area=app pr=2933 -->
 - Fixed answers that stayed silent because Siri or a screen recorder had the microphone. <!-- gb area=app pr=2933 -->
-- Fixed an import that added a new workspace while the page said it would merge into yours. <!-- gb area=app pr=2933 -->
-- Fixed text printed in the terminal that could reach the clipboard without you. <!-- gb area=app pr=2933 -->
-- Fixed Google, npm and Stripe keys that stayed readable in saved output and reports. <!-- gb area=app pr=2933 -->
+- Fixed a button that built the old plan after you had asked for a change. <!-- gb area=app pr=2933 -->
+- Fixed a yes to one command that could cover more than that command. <!-- gb area=app pr=2933 -->
+- Fixed a saved sign in that a backup could move to another address, and an import that added a workspace instead of merging. <!-- gb area=app pr=2933 -->
+- Fixed a Slack reply, a branch delete and a message with a file that failed without a word. <!-- gb area=app pr=2933 -->
+- Fixed one broken calendar link that hid the other calendars. <!-- gb area=app pr=2933 -->
 
 ## Goodboy v0.66.9
 

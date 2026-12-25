@@ -10,7 +10,8 @@ type Props = {
   readonly canAct: boolean;
   readonly isBusy: boolean;
   readonly pending: AskAction | null;
-  readonly alwaysAllowLabel: string;
+  readonly alwaysAllowLabel: string | null;
+  readonly allowRefusal: string | null;
   readonly openAsker: ReactNode;
   readonly moreActions: ReactNode;
   readonly onAllow: () => void;
@@ -31,6 +32,7 @@ export const PermissionDockAsk = ({
   isBusy,
   pending,
   alwaysAllowLabel,
+  allowRefusal,
   openAsker,
   moreActions,
   onAllow,
@@ -50,31 +52,38 @@ export const PermissionDockAsk = ({
       )}
     </div>
     {preview}
+    {allowRefusal === null ? null : (
+      <p className="text-meta text-muted-foreground">{allowRefusal}</p>
+    )}
     {isMessageTyped ? <p className="text-meta text-muted-foreground">{DENIES_BY_MESSAGE}</p> : null}
     {canAct ? (
       <div className="flex min-w-0 items-end gap-2">
         {isMessageTyped ? (
-          <Button
-            variant="quiet"
-            size="xs"
-            disabled={isBusy}
-            isBusy={pending === 'allow'}
-            onClick={onAllow}
-          >
-            {ALLOW}
-          </Button>
+          allowRefusal === null && (
+            <Button
+              variant="quiet"
+              size="xs"
+              disabled={isBusy}
+              isBusy={pending === 'allow'}
+              onClick={onAllow}
+            >
+              {ALLOW}
+            </Button>
+          )
         ) : (
           <>
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-              <Button
-                variant="quiet"
-                size="xs"
-                disabled={isBusy}
-                isBusy={pending === 'alwaysAllow'}
-                onClick={onAlwaysAllow}
-              >
-                {alwaysAllowLabel}
-              </Button>
+              {alwaysAllowLabel !== null && (
+                <Button
+                  variant="quiet"
+                  size="xs"
+                  disabled={isBusy}
+                  isBusy={pending === 'alwaysAllow'}
+                  onClick={onAlwaysAllow}
+                >
+                  {alwaysAllowLabel}
+                </Button>
+              )}
               <Button
                 variant="ghost-danger"
                 size="xs"
@@ -87,15 +96,17 @@ export const PermissionDockAsk = ({
               {openAsker}
               {moreActions}
             </div>
-            <Button
-              size="sm"
-              className="shrink-0"
-              disabled={isBusy}
-              isBusy={pending === 'allow'}
-              onClick={onAllow}
-            >
-              {ALLOW}
-            </Button>
+            {allowRefusal === null && (
+              <Button
+                size="sm"
+                className="shrink-0"
+                disabled={isBusy}
+                isBusy={pending === 'allow'}
+                onClick={onAllow}
+              >
+                {ALLOW}
+              </Button>
+            )}
           </>
         )}
       </div>

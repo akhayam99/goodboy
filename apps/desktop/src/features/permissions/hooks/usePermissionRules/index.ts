@@ -1,5 +1,6 @@
 import { toError } from '../../../../shared/utils/toError';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ruleRefusalOf } from '@goodboy/core/permissions';
 import type { PermissionRule, WorkspaceId } from '@goodboy/types';
 import {
   invokePermissionRuleDelete,
@@ -77,11 +78,19 @@ export const usePermissionRules = ({ workspaceId }: Params): PermissionRules => 
 
   const add = useCallback(
     async ({ decision, command, where }: NewRule) => {
+      const patternArgsMatcher = `${command.trim()} *`;
+      const refusal = ruleRefusalOf({
+        pattern: { tool: 'Bash', argsMatcher: patternArgsMatcher },
+        decision,
+      });
+      if (refusal !== null) {
+        throw new Error(refusal);
+      }
       const created = await invokePermissionRuleUpsert({
         scope: where,
         ...(where === 'workspace' ? { workspaceId } : {}),
         patternTool: 'Bash',
-        patternArgsMatcher: `${command.trim()} *`,
+        patternArgsMatcher,
         decision,
         priority: 100,
       });

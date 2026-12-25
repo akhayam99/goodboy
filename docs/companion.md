@@ -123,7 +123,10 @@ The phone requests only a closed set of actions, decoded from fixed opcodes.
 It never supplies an origin, a path, a working directory, or tool or
 permission flags. The bridge stamps every command `mobile` from the channel it
 arrived on and forwards it to the desktop frontend, which is the trusted gate:
-it checks scope and runs the same store actions the desktop UI uses. There is
+it checks the target and the version the phone saw, and runs the same store
+actions the desktop UI uses. What a phone may do is checked in one place, the
+bridge (`permission_for` in `bridge/permissions.rs`), which reads the rights of
+the pairing again for every command, before the frontend hears of it. There is
 no raw or exec action. Merge policy lives in the frontend executor, not in the
 bridge.
 
@@ -252,7 +255,7 @@ rules, kept in `features/companion/actions/`:
 - The action id is `act:<kind>:<objectId>:<version>`, built by the Mac in the
   projection that offers the action, so a retry reuses it. The executor
   recomputes it from the action's own fields and refuses an id that differs, and
-  checks the phone's scope and the session before it looks at stored outcomes. It
+  checks the session before it looks at stored outcomes. It
   keeps the last 500 finished outcomes and answers a repeated id with the first
   outcome and `isReplay: true`. An id that is still running is refused as a
   duplicate. A failed action is not kept, so a retry with the same id runs again.
@@ -293,9 +296,8 @@ rules, kept in `features/companion/actions/`:
 - A message to an agent (`sendToAgent`) uses a counter of the messages the Mac
   already accepted for that agent as its version, so the second message gets a
   new id and a repeated one is replayed, never sent twice.
-- The phone needs the permission to decide. The check reads one scope function
-  (`phoneScope.ts`) that allows every phone until the pairing settings register
-  their own reader.
+- The phone needs the permission to decide, which the bridge checks before the
+  frontend runs anything, a repeated id included.
 - The same store action runs as on the desktop: a permission goes through
   Allow and continue or Deny, a plan through the Lead approval, a stop through
   the confirmed stop of the turn.

@@ -20,8 +20,12 @@ fn window(from: &str, to: &str) -> (i64, i64) {
 }
 
 fn read(text: &str, from: &str, to: &str) -> Vec<CalendarEvent> {
+    try_read(text, from, to).unwrap()
+}
+
+fn try_read(text: &str, from: &str, to: &str) -> Result<Vec<CalendarEvent>, CalendarError> {
     let (from_ms, to_ms) = window(from, to);
-    parse_calendar(text).unwrap().events(&Window {
+    parse_calendar(text)?.events(&Window {
         source_id: "src-ics",
         calendar_id: "cal-ics",
         from_ms,
@@ -244,4 +248,88 @@ fn events_outside_the_window_are_left_out() {
         "20261128T000000",
     );
     assert!(events.is_empty());
+}
+
+fn series(index: usize, rule: &str) -> String {
+    format!("BEGIN:VEVENT\r\nUID:s{index}@cascadia\r\nDTSTART:19000101T090000Z\r\nRRULE:{rule}\r\nEND:VEVENT\r\n")
+}
+
+#[test]
+fn a_feed_made_to_keep_the_reader_busy_is_refused_in_time() {
+    let zone = |count: usize| {
+        let part = "BEGIN:STANDARD\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\nDTSTART:19701025T030000\r\nRRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU\r\nEND:STANDARD\r\n";
+        format!(
+            "BEGIN:VTIMEZONE\r\nTZID:Cascadia/Long\r\n{}END:VTIMEZONE\r\n",
+            part.repeat(count)
+        )
+    };
+    let never = |count: usize| -> String {
+        (0..count)
+            .map(|index| series(index, "FREQ=MONTHLY;INTERVAL=1;COUNT=9999;BYMONTHDAY=0"))
+            .collect()
+    };
+    let empty_weeks: String = (0..2_000)
+        .map(|index| {
+            format!("BEGIN:VEVENT\r\nUID:e{index}@cascadia\r\nDTSTART:20260230T090000Z\r\nEND:VEVENT\r\n")
+                + &series(index, "FREQ=DAILY;COUNT=60000")
+        })
+        .collect();
+    let long_zone = zone(5_000)
+        + &"BEGIN:VEVENT\r\nDTSTART;TZID=Cascadia/Long:20261127T100000\r\nEND:VEVENT\r\n"
+            .repeat(5_000);
+    let many_guests = format!(
+        "BEGIN:VEVENT\r\nUID:all@cascadia\r\nDTSTART:20261101T090000Z\r\nDURATION:P400D\r\nRRULE:FREQ=DAILY\r\n{}END:VEVENT\r\n",
+        (0..20_000)
+            .map(|index| format!("ATTENDEE;CN=Guest {index}:mailto:g{index}@acme.example\r\n"))
+            .collect::<String>()
+    );
+    for (name, events) in [
+        ("long series", never(2_000) + &empty_weeks),
+        ("long zone", long_zone),
+        ("guests on every day", many_guests),
+        (
+            "too many events",
+            "BEGIN:VEVENT\r\nEND:VEVENT\r\n".repeat(MAX_EVENTS + 1),
+        ),
+    ] {
+        let began = std::time::Instant::now();
+        let error = try_read(&calendar(&events), "20261127T000000", "20261227T000000")
+            .expect_err(name)
+            .to_string();
+        assert_eq!(error, "this calendar is too large to read", "{name}");
+        assert!(
+            began.elapsed().as_secs() < 20,
+            "{name}: {:?}",
+            began.elapsed()
+        );
+    }
+}
+
+#[test]
+fn a_large_real_calendar_is_read_whole() {
+    let events: String = (0..3_000)
+        .map(|index| {
+            format!("BEGIN:VEVENT\r\nUID:w{index}@northwind\r\nDTSTART;TZID=Europe/Rome:20200106T093000\r\nDTEND;TZID=Europe/Rome:20200106T094500\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,TH\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:o{index}@northwind\r\nDTSTART:20240115T100000Z\r\nDTEND:20240115T103000Z\r\nEND:VEVENT\r\n")
+        })
+        .collect();
+    let found = read(&calendar(&events), "20261123T000000", "20261130T000000");
+    assert_eq!(found.len(), 6_000);
+}
+
+#[test]
+fn long_text_is_clipped_at_a_whole_letter() {
+    let long = "é".repeat(5_000);
+    let found = read(
+        &calendar(&format!("BEGIN:VEVENT\r\nUID:long@acme\r\nSUMMARY:{long}\r\nLOCATION:{long}\r\nDESCRIPTION:{}\r\nDTSTART:20261127T100000Z\r\nATTENDEE;CN={long}:mailto:ana@acme.example\r\nEND:VEVENT\r\n", "https://".repeat(200_000))),
+        "20261127T000000",
+        "20261128T000000",
+    );
+    let event = &found[0];
+    assert_eq!(event.title.chars().count(), MAX_TEXT_CHARS);
+    assert_eq!(
+        event.location.as_deref().map(|text| text.chars().count()),
+        Some(MAX_TEXT_CHARS)
+    );
+    assert_eq!(event.attendees[0].name.chars().count(), MAX_TEXT_CHARS);
+    assert_eq!(event.call_link, None);
 }

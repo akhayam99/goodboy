@@ -52,6 +52,15 @@ a test that feeds the inherited names. Pattern expansion copies keys with
 `Object.fromEntries`, so a `__proto__` key stays data. A new table keyed by an
 outside string uses `ownValue` or a `Map`.
 
+Writing has its own rule. The app freezes `Object.prototype` at start, so
+`table[key] = value` on a plain object throws when the text names `constructor`
+or `toString`, and a chat that throws while it draws never opens again. Collect
+the pairs and return `Object.fromEntries(pairs)`, or keep a `Map`. The tests of
+`packages/core` and of the desktop app run with the same freeze
+(`apps/desktop/src/test/freezePrototype.ts`), and
+`packages/core/src/hostile-names.test.ts` feeds those names to
+the parsers of agent text.
+
 ## In a remote image fetch
 
 `remote_image.rs` refuses these ranges, for the address given and for every

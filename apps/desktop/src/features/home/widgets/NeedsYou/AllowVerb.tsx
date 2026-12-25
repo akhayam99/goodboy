@@ -20,6 +20,9 @@ export const AllowVerb = ({ sessionId, ask, isFirst }: Props) => {
     isDocked: false,
     onAnswered: () => undefined,
   });
+  if (!permission.canAllow) {
+    return null;
+  }
   const look = actionButtonLookOf({ verb: ALLOW_VERB, variant: isFirst ? 'primary' : 'quiet' });
   return (
     <Button

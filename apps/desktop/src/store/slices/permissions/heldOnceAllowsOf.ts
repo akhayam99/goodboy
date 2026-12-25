@@ -8,4 +8,4 @@ type Params = {
 export const heldOnceAllowsOf = ({ held }: Params): ReadonlyArray<string> =>
   held
     .filter((ask) => ask.decision === 'allow' && ask.scope === 'once')
-    .map((ask) => oncePatternText({ toolName: ask.toolName, input: ask.input }));
+    .flatMap((ask) => oncePatternText({ toolName: ask.toolName, input: ask.input }) ?? []);

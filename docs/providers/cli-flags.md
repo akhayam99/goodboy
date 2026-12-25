@@ -35,6 +35,9 @@ the app was started from. An untrusted repository gets `--setting-sources ""`
 and `--strict-mcp-config` instead. `--bare` is no replacement: it forces `ANTHROPIC_API_KEY` auth and breaks
 subscription and keychain sign-in, and the arg builders check it is never added.
 
+A turn that carries an exact allow also gets `--settings` with one hook that
+runs before a tool call, the app's own ([permission-modes.md](permission-modes.md#an-exact-allow-on-claude)).
+
 ## Repository agent config
 
 A repository's own agent config can run code (hooks, tool servers), so it loads

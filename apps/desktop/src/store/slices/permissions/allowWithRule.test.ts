@@ -50,6 +50,25 @@ beforeEach(async () => {
   });
 });
 
+describe('a rule that would allow any command', () => {
+  it('is never saved, and the ask stays open', async () => {
+    await expect(
+      useAppStore.getState().allowWithRule({
+        sessionId: SESSION_ID,
+        agentId: AGENT_ID,
+        toolUseId: 'tu-1',
+        toolName: 'Bash',
+        runId: RUN_ID,
+        scope: 'workspace',
+        pattern: { tool: 'Bash', argsMatcher: 'bash *' },
+      }),
+    ).rejects.toThrow('"bash" can run any command');
+    expect(storySpies.invokePermissionRuleUpsert).not.toHaveBeenCalled();
+    expect(useAppStore.getState().transcripts[AGENT_ID] ?? []).toEqual([]);
+    expect(followUps).toEqual([]);
+  });
+});
+
 const allow = () =>
   useAppStore.getState().allowWithRule({
     sessionId: SESSION_ID,

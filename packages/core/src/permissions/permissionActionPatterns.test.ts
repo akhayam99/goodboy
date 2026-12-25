@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { exactGrantOf } from './exactGrantOf';
+import { ruleRefusalOf } from './ruleRefusalOf';
 import {
   actionNounOf,
   commandPrefix,
@@ -54,10 +56,55 @@ describe('oncePatternText', () => {
     ).toBe('Bash(pnpm test --filter ledger-core)');
   });
 
-  it('renders the exact file path for an edit tool', () => {
-    expect(oncePatternText({ toolName: 'Edit', input: { file_path: '/repo/src/refund.ts' } })).toBe(
-      'Edit(/repo/src/refund.ts)',
-    );
+  it('names the one file of an edit exactly, never a rule the CLI reads its own way', () => {
+    const cases = [
+      { toolName: 'Edit', field: 'file_path', path: '/repo/src/refund.ts' },
+      { toolName: 'Write', field: 'file_path', path: '/repo/app/(auth)/[id]/page.tsx' },
+      { toolName: 'NotebookEdit', field: 'notebook_path', path: '/repo/ledger.ipynb' },
+    ];
+    for (const { toolName, field, path } of cases) {
+      const grant = oncePatternText({ toolName, input: { [field]: path } });
+      expect(exactGrantOf({ grant: grant ?? '' })).toEqual({ tool: toolName, field, value: path });
+    }
+  });
+
+  it('never writes a command with rule syntax in it as a rule', () => {
+    const commands = [
+      'rm -rf build/*',
+      'echo a),Bash(*',
+      'grep "a(b" src',
+      'git commit -m "fix(ledger-core): round, then pay"',
+      'ls src/[id]',
+      'ls a?.ts',
+      'echo a\\ b',
+      'cat <<EOF\nhello\nEOF',
+    ];
+    for (const command of commands) {
+      const grant = oncePatternText({ toolName: 'Bash', input: { command } });
+      expect(grant).not.toMatch(/^Bash/);
+      expect(exactGrantOf({ grant: grant ?? '' })).toEqual({
+        tool: 'Bash',
+        field: 'command',
+        value: command,
+      });
+    }
+  });
+
+  it('never writes a read path with rule syntax in it as a rule', () => {
+    const page = '/work/ledger-core/app/[id]/page.tsx';
+    const read = oncePatternText({ toolName: 'Read', input: { file_path: page } });
+    expect(exactGrantOf({ grant: read ?? '' })).toEqual({
+      tool: 'Read',
+      field: 'file_path',
+      value: page,
+    });
+    const folder = '/work/ledger-core/app/(auth)';
+    const grep = oncePatternText({ toolName: 'Grep', input: { pattern: 'x', path: folder } });
+    expect(exactGrantOf({ grant: grep ?? '' })).toEqual({
+      tool: 'Grep',
+      field: 'path',
+      value: folder,
+    });
   });
 
   it('turns a Grep or Glob into a scoped read of the directory it searches', () => {
@@ -114,9 +161,15 @@ describe('oncePatternText', () => {
     expect(oncePatternText({ toolName: 'Glob', input: { pattern: 'x', path: '/' } })).toBe('Glob');
   });
 
-  it('falls back to the bare tool name when the field is missing', () => {
-    expect(oncePatternText({ toolName: 'Bash', input: {} })).toBe('Bash');
+  it('falls back to the bare tool name of a read when the field is missing', () => {
     expect(oncePatternText({ toolName: 'Read', input: {} })).toBe('Read');
+  });
+
+  it('grants nothing when a command or an edit names no target', () => {
+    expect(oncePatternText({ toolName: 'Bash', input: {} })).toBeNull();
+    expect(oncePatternText({ toolName: 'Bash', input: { command: ' ' } })).toBeNull();
+    expect(oncePatternText({ toolName: 'Edit', input: {} })).toBeNull();
+    expect(oncePatternText({ toolName: 'NotebookEdit', input: {} })).toBeNull();
   });
 });
 
@@ -149,6 +202,59 @@ describe('prefixRuleFor', () => {
     expect(rule.pattern).toEqual({ tool: 'Edit' });
     expect(rule.label).toBe('Always allow edits');
     expect(rule.subject).toBe('edits');
+  });
+});
+
+describe('what a saved rule may hold', () => {
+  it('refuses a prefix that would allow any command', () => {
+    const commands = [
+      'bash -c "pnpm test"',
+      '/bin/sh -c ls',
+      'zsh run.sh',
+      'env A=1 ls',
+      'sudo ls',
+      'xargs rm',
+      'eval ls',
+      'exec ls',
+      'nohup pnpm dev',
+      'time pnpm test',
+      'CI=1 bash x.sh',
+      '"bash" -c ls',
+    ];
+    for (const command of commands) {
+      const rule = prefixRuleFor({ toolName: 'Bash', input: { command } });
+      expect(rule.isSavable, command).toBe(false);
+      expect(rule.isDeniable, command).toBe(true);
+    }
+    expect(prefixRuleFor({ toolName: 'Bash', input: { command: 'pnpm test' } }).isSavable).toBe(
+      true,
+    );
+  });
+
+  it('refuses a prefix or a folder that the rule list would read as something else', () => {
+    for (const command of ['x),Bash( y', 'r* y', '']) {
+      const rule = prefixRuleFor({ toolName: 'Bash', input: { command } });
+      expect(rule.isSavable, command).toBe(false);
+      expect(rule.isDeniable, command).toBe(false);
+    }
+    const read = prefixRuleFor({
+      toolName: 'Read',
+      input: { file_path: '/work/ledger-core/app/[id]/page.tsx' },
+    });
+    expect(read.isSavable).toBe(false);
+  });
+
+  it('says why a typed rule is refused and lets a plain one through', () => {
+    const refusal = (argsMatcher: string) =>
+      ruleRefusalOf({ pattern: { tool: 'Bash', argsMatcher }, decision: 'allow' });
+    expect(refusal('sudo *')).toContain('"sudo" can run any command');
+    expect(refusal('bash:*')).toContain('"bash" can run any command');
+    expect(refusal('echo a, b *')).toContain('a comma');
+    expect(refusal('git push *')).toBeNull();
+    expect(ruleRefusalOf({ pattern: { tool: 'Bash' }, decision: 'allow' })).toBeNull();
+    expect(
+      ruleRefusalOf({ pattern: { tool: 'Bash', argsMatcher: 'sudo *' }, decision: 'deny' }),
+    ).toBeNull();
   });
 });
 

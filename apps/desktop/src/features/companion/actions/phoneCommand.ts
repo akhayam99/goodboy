@@ -1,5 +1,4 @@
 import { useAppStore } from '../../../store/store';
-import { asString } from '../asString';
 import { BridgeSafeError } from '../bridgeSafeError';
 import { executePhoneAction } from './executePhoneAction';
 import { parsePhoneAction, phoneKindOf } from './parsePhoneAction';
@@ -22,7 +21,6 @@ export const phoneCommand = ({ kind, data, resolveTask }: Params) => {
   }
   return executePhoneAction({
     action,
-    phoneId: asString({ value: data.phoneId }) ?? null,
     getStore: () => useAppStore.getState(),
     ports: startPortsOf({ resolveTask }),
   });

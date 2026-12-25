@@ -112,6 +112,7 @@ type SpawnArgs = {
   readonly prompt: string;
   readonly binary?: string;
   readonly allowedTools?: ReadonlyArray<string>;
+  readonly onceAllows?: ReadonlyArray<string>;
   readonly disallowedTools?: ReadonlyArray<string>;
   readonly permissionMode?: ClaudePermissionMode;
   readonly resumeSessionId?: string;

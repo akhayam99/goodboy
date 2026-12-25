@@ -1,0 +1,49 @@
+import { exactGrantOf, oncePatternText, toolClassOf } from '@goodboy/core/permissions';
+import type { AgentId, SessionId } from '@goodboy/types';
+import type { AppStore } from '../../store';
+import { sessionById } from '../sessions/sessionIndex';
+
+type ReadOnlyParams = {
+  readonly state: Pick<AppStore, 'sessions' | 'sessionPhaseRuns'>;
+  readonly sessionId: SessionId | null;
+  readonly agentId: AgentId | null;
+};
+
+type Params = ReadOnlyParams & {
+  readonly toolName: string;
+  readonly input: unknown;
+};
+
+const NO_TARGET =
+  "This request doesn't say what it would act on, so you can't allow it. Deny it and tell the agent why.";
+
+const READ_ONLY =
+  "You can't allow this one while the session is Read only. Run it in the terminal, or switch the session to Ask first.";
+
+const isReadOnlyAgent = ({ state, sessionId, agentId }: ReadOnlyParams): boolean => {
+  if (sessionId === null) {
+    return false;
+  }
+  const agent = (state.sessionPhaseRuns[sessionId] ?? []).find((run) => run.id === agentId);
+  if (agent?.kind === 'auto' || agent?.parentAgentId !== undefined) {
+    return false;
+  }
+  return sessionById(state.sessions, sessionId)?.permissionMode === 'plan';
+};
+
+export const onceRefusalOf = ({
+  state,
+  sessionId,
+  agentId,
+  toolName,
+  input,
+}: Params): string | null => {
+  const grant = oncePatternText({ toolName, input });
+  if (grant === null) {
+    return NO_TARGET;
+  }
+  if (exactGrantOf({ grant }) === null || toolClassOf({ toolName }) === 'read') {
+    return null;
+  }
+  return isReadOnlyAgent({ state, sessionId, agentId }) ? READ_ONLY : null;
+};

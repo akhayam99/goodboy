@@ -152,7 +152,8 @@ The rewriter works on a temporary copy of the branch.
 - Each copy lives in a folder Goodboy reserves atomically under
   `~/.goodboy/history-copies`, never in a temp folder a sandboxed agent can write,
   with an owner file and a lock it holds while the copy is in use. Nothing deletes a
-  copy without both, so a second window never removes a copy in use.
+  copy without both, so a second window never removes a copy in use. A discard the
+  app window asks for (`history_copy_discard`) is refused for a copy outside that folder.
 - The owner file records the copy's git admin folder when the copy is made. The
   rewriter's roots and the cleanup use it only while it is
   `<common>/worktrees/<name>` and its `gitdir` names exactly that reserved copy,

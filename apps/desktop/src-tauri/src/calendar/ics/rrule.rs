@@ -1,6 +1,7 @@
 use chrono::{Datelike, Days, NaiveDate, NaiveDateTime, NaiveTime, Weekday};
 
 use super::time::{first_of_next_month, nth_weekday, parse_local, parse_weekday_token, weekday_of};
+use super::work::Work;
 
 const MAX_PERIODS: u32 = 40_000;
 const MAX_OCCURRENCES: usize = 2_000;
@@ -71,13 +72,18 @@ pub(crate) fn parse_rule(value: &str) -> Option<Rule> {
                 rule.by_month_day = raw
                     .split(',')
                     .filter_map(|day| day.trim().parse().ok())
-                    .filter(|day: &i32| *day != 0 && day.abs() <= 31)
+                    .filter(|day: &i32| *day != 0 && day.unsigned_abs() <= 31)
                     .collect()
             }
             "WKST" => rule.week_start = weekday_of(raw).unwrap_or(Weekday::Mon),
             _ => {}
         }
     }
+    rule.by_day
+        .sort_unstable_by_key(|(ordinal, day)| (*ordinal, day.num_days_from_monday()));
+    rule.by_day.dedup();
+    rule.by_month_day.sort_unstable();
+    rule.by_month_day.dedup();
     rule.freq = freq?;
     Some(rule)
 }
@@ -154,7 +160,11 @@ fn days_in_period(rule: &Rule, start: NaiveDate, period: u32) -> Vec<NaiveDate> 
         Freq::Yearly => i32::try_from(step)
             .ok()
             .and_then(|years| {
-                NaiveDate::from_ymd_opt(start.year() + years, start.month(), start.day())
+                NaiveDate::from_ymd_opt(
+                    start.year().checked_add(years)?,
+                    start.month(),
+                    start.day(),
+                )
             })
             .into_iter()
             .collect(),
@@ -203,6 +213,7 @@ pub(crate) struct Expansion<'a> {
     pub from_ms: i64,
     pub to_ms: i64,
     pub instant: &'a dyn Fn(NaiveDateTime) -> i64,
+    pub work: &'a Work,
 }
 
 pub(crate) fn expand(expansion: &Expansion) -> Vec<(NaiveDateTime, i64)> {
@@ -213,7 +224,9 @@ pub(crate) fn expand(expansion: &Expansion) -> Vec<(NaiveDateTime, i64)> {
         from_ms,
         to_ms,
         instant,
+        work,
     } = expansion;
+    let period_cost = 1 + rule.by_day.len() + rule.by_month_day.len();
     let mut found = Vec::new();
     let mut count = 0u32;
     let mut take = |local: NaiveDateTime, found: &mut Vec<(NaiveDateTime, i64)>| -> bool {
@@ -235,6 +248,9 @@ pub(crate) fn expand(expansion: &Expansion) -> Vec<(NaiveDateTime, i64)> {
     }
     let first = first_period(rule, start.date(), from_ms - duration_ms - SKIP_MARGIN_MS);
     for period in first..first.saturating_add(MAX_PERIODS) {
+        if !work.spend(period_cost) {
+            return found;
+        }
         for date in days_in_period(rule, start.date(), period) {
             let local = date.and_time(start.time());
             if local <= *start {
@@ -269,6 +285,7 @@ mod tests {
             from_ms: utc(at(from)),
             to_ms: utc(at(to)),
             instant: &utc,
+            work: &Work::full(),
         })
         .into_iter()
         .map(|(local, _)| local)

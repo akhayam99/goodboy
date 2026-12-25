@@ -470,6 +470,7 @@ fn build_chat_cli_args(
         prompt: &prompt,
         permission_mode: READ_ONLY_MODE,
         allowed_tools: &allowed_tools,
+        once_allows: &[],
         disallowed_tools: &disallowed_tools,
         resume_session_id: None,
         system_prompt: args.system_prompt.as_deref(),

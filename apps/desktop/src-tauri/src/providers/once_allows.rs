@@ -1,0 +1,362 @@
+use serde::Deserialize;
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::io::Read;
+
+use super::role_tools::shell_quoted;
+
+const EXACT_PREFIX: &str = "exact:";
+const HOOK_SUBCOMMAND: &str = "allow-once-hook";
+const HOOK_TIMEOUT_SECS: u32 = 10;
+const HOOK_INPUT_LIMIT: u64 = 32 * 1024 * 1024;
+const ALLOW_REASON: &str = "You allowed this exact call in Goodboy.";
+
+const FIELDS: &[(&str, &str)] = &[
+    ("Bash", "command"),
+    ("Read", "file_path"),
+    ("Edit", "file_path"),
+    ("Write", "file_path"),
+    ("MultiEdit", "file_path"),
+    ("NotebookEdit", "notebook_path"),
+    ("Grep", "path"),
+    ("Glob", "path"),
+];
+const READ_TOOLS: &[&str] = &["Read", "Grep", "Glob"];
+const RULE_SYNTAX: &[char] = &['*', '?', '(', ')', '[', ']', ',', '\\', '\n', '\r'];
+const LIST_SYNTAX: &[char] = &['(', ')', ',', '\n', '\r'];
+
+#[derive(Debug, Deserialize, PartialEq, Eq)]
+struct ExactGrant {
+    tool: String,
+    field: String,
+    value: String,
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(crate) struct OnceAllows {
+    pub rules: Vec<String>,
+    exact: Vec<ExactGrant>,
+}
+
+fn inner_of(rule: &str) -> Option<&str> {
+    rule.split_once('(')
+        .and_then(|(_, rest)| rest.strip_suffix(')'))
+}
+
+pub(crate) fn is_one_rule(rule: &str) -> bool {
+    match rule.contains('(') {
+        true => inner_of(rule).is_some_and(|inner| !inner.contains(LIST_SYNTAX)),
+        false => !rule.contains(LIST_SYNTAX),
+    }
+}
+
+fn is_plain_act(rule: &str) -> bool {
+    let Some(inner) = inner_of(rule) else {
+        return !rule.contains(RULE_SYNTAX);
+    };
+    let scope = match rule.starts_with("Read(") {
+        true => inner.strip_suffix("/**").unwrap_or(inner),
+        false => inner,
+    };
+    !scope.contains(RULE_SYNTAX)
+}
+
+fn exact_of(allow: &str) -> Option<ExactGrant> {
+    let grant: ExactGrant = serde_json::from_str(allow.strip_prefix(EXACT_PREFIX)?).ok()?;
+    FIELDS
+        .contains(&(grant.tool.as_str(), grant.field.as_str()))
+        .then_some(grant)
+}
+
+fn plain_command_of(rule: &str) -> Option<ExactGrant> {
+    let command = rule.strip_prefix("Bash(")?.strip_suffix(')')?;
+    Some(ExactGrant {
+        tool: "Bash".to_string(),
+        field: "command".to_string(),
+        value: command.to_string(),
+    })
+}
+
+pub(crate) fn once_allows_of(allows: &[String]) -> OnceAllows {
+    let mut out = OnceAllows::default();
+    for allow in allows {
+        if allow.starts_with(EXACT_PREFIX) {
+            out.exact.extend(exact_of(allow));
+            continue;
+        }
+        if is_plain_act(allow) {
+            out.exact.extend(plain_command_of(allow));
+            out.rules.push(allow.clone());
+        }
+    }
+    out
+}
+
+impl OnceAllows {
+    pub(crate) fn keep_reads(&mut self) {
+        self.exact
+            .retain(|grant| READ_TOOLS.contains(&grant.tool.as_str()));
+    }
+
+    pub(crate) fn hook_settings(&self, exe: Option<&str>) -> Option<String> {
+        let exe = exe.filter(|_| !self.exact.is_empty())?;
+        let mut tools: Vec<&str> = self.exact.iter().map(|grant| grant.tool.as_str()).collect();
+        tools.sort_unstable();
+        tools.dedup();
+        let digests: Vec<String> = self
+            .exact
+            .iter()
+            .map(|grant| digest_of(&grant.tool, &grant.value))
+            .collect();
+        let command = format!(
+            "{} {HOOK_SUBCOMMAND} {}",
+            shell_quoted(exe),
+            digests.join(" ")
+        );
+        let settings = json!({
+            "hooks": {
+                "PreToolUse": [{
+                    "matcher": tools.join("|"),
+                    "hooks": [{
+                        "type": "command",
+                        "command": command,
+                        "timeout": HOOK_TIMEOUT_SECS,
+                    }],
+                }],
+            },
+        });
+        Some(settings.to_string())
+    }
+}
+
+fn digest_of(tool: &str, value: &str) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(tool.as_bytes());
+    hasher.update([0]);
+    hasher.update(value.as_bytes());
+    format!("{:x}", hasher.finalize())
+}
+
+fn hook_answer(input: &str, digests: &[String]) -> Option<String> {
+    let call: Value = serde_json::from_str(input).ok()?;
+    let tool = call.get("tool_name")?.as_str()?;
+    let field = FIELDS.iter().find(|(name, _)| *name == tool)?.1;
+    let value = call.get("tool_input")?.get(field)?.as_str()?;
+    let relative = (tool != "Bash")
+        .then(|| call.get("cwd").and_then(Value::as_str))
+        .flatten()
+        .and_then(|cwd| value.strip_prefix(cwd))
+        .and_then(|rest| rest.strip_prefix('/'));
+    let is_granted = std::iter::once(value)
+        .chain(relative)
+        .any(|candidate| digests.contains(&digest_of(tool, candidate)));
+    is_granted.then(|| {
+        json!({
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "allow",
+                "permissionDecisionReason": ALLOW_REASON,
+            },
+        })
+        .to_string()
+    })
+}
+
+pub(crate) fn dispatch() -> Option<i32> {
+    let mut tokens = std::env::args().skip(1);
+    if tokens.next().as_deref() != Some(HOOK_SUBCOMMAND) {
+        return None;
+    }
+    let digests: Vec<String> = tokens.collect();
+    let mut input = String::new();
+    let read = std::io::stdin()
+        .lock()
+        .take(HOOK_INPUT_LIMIT)
+        .read_to_string(&mut input);
+    if let Some(answer) = read.ok().and_then(|_| hook_answer(&input, &digests)) {
+        println!("{answer}");
+    }
+    Some(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn strings(parts: &[&str]) -> Vec<String> {
+        parts.iter().map(|part| part.to_string()).collect()
+    }
+
+    fn exact(tool: &str, field: &str, value: &str) -> String {
+        format!(
+            "{EXACT_PREFIX}{}",
+            json!({ "tool": tool, "field": field, "value": value })
+        )
+    }
+
+    fn call(tool: &str, input: Value) -> String {
+        json!({ "cwd": "/work/ledger-core", "tool_name": tool, "tool_input": input }).to_string()
+    }
+
+    fn digests_in(settings: &str) -> Vec<String> {
+        let parsed: Value = serde_json::from_str(settings).expect("settings are json");
+        parsed["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+            .as_str()
+            .expect("a command")
+            .rsplit_once(HOOK_SUBCOMMAND)
+            .expect("the subcommand")
+            .1
+            .split_whitespace()
+            .map(str::to_string)
+            .collect()
+    }
+
+    #[test]
+    fn an_act_with_rule_syntax_never_becomes_a_rule() {
+        for act in [
+            "Bash(rm -rf build/*)",
+            "Bash(echo a),Bash(*)",
+            "Bash(grep \"a(b\")",
+            "Bash(ls a?.ts)",
+            "Bash(ls [id])",
+            "Bash(echo a\\ b)",
+            "Bash(ls\nrm x)",
+            "Edit(/repo/**)",
+            "Read(//repo/*)",
+            "Bash(ls",
+            "Read,Bash",
+        ] {
+            assert_eq!(
+                once_allows_of(&strings(&[act])),
+                OnceAllows::default(),
+                "{act}"
+            );
+        }
+        let plain = strings(&[
+            "Bash(pnpm test --filter ledger-core)",
+            "Read(//notify-relay/README.md)",
+            "Read(//ledger-core/apps/billing/**)",
+            "Read",
+        ]);
+        assert_eq!(once_allows_of(&plain).rules, plain);
+    }
+
+    #[test]
+    fn a_plain_command_is_also_compared_whole_so_a_chain_is_allowed() {
+        let chain = "pnpm build && pnpm test | tail -5; git status";
+        let allows = once_allows_of(&strings(&[&format!("Bash({chain})")]));
+        assert_eq!(allows.rules.len(), 1);
+        let digests = digests_in(
+            &allows
+                .hook_settings(Some("/opt/goodboy"))
+                .expect("settings"),
+        );
+        let answer = |command: &str| {
+            hook_answer(&call("Bash", json!({ "command": command })), &digests).is_some()
+        };
+        assert!(answer(chain));
+        assert!(!answer("pnpm build && pnpm test"));
+        assert!(!answer(&format!("{chain} && rm x")));
+    }
+
+    #[test]
+    fn a_rule_that_would_split_the_list_is_told_apart_from_one_rule() {
+        for rule in [
+            "Bash(x),Bash( *)",
+            "Bash(a, b *)",
+            "Bash(foo( *)",
+            "Read,Bash",
+        ] {
+            assert!(!is_one_rule(rule), "{rule}");
+        }
+        for rule in [
+            "Bash",
+            "Bash(git push *)",
+            "Bash(*--no-verify*)",
+            "Read(//repo/**)",
+            "mcp__figma__whoami",
+        ] {
+            assert!(is_one_rule(rule), "{rule}");
+        }
+    }
+
+    #[test]
+    fn the_hook_allows_the_shown_call_and_no_other() {
+        let shown = "rm -rf build/*";
+        let allows = once_allows_of(&[exact("Bash", "command", shown)]);
+        let settings = allows
+            .hook_settings(Some("/Apps/Good boy.app/goodboy"))
+            .expect("settings");
+        assert!(!settings.contains("rm -rf"));
+        assert!(settings.contains("'/Apps/Good boy.app/goodboy' allow-once-hook "));
+        let digests = digests_in(&settings);
+        let answer = hook_answer(&call("Bash", json!({ "command": shown })), &digests)
+            .expect("the shown command is allowed");
+        let parsed: Value = serde_json::from_str(&answer).expect("json");
+        assert_eq!(
+            parsed["hookSpecificOutput"]["permissionDecision"],
+            json!("allow")
+        );
+        for other in [
+            "rm -rf build/* ~",
+            "rm -rf build/x",
+            "rm -rf build/*\nls",
+            "",
+        ] {
+            assert_eq!(
+                hook_answer(&call("Bash", json!({ "command": other })), &digests),
+                None,
+                "{other}"
+            );
+        }
+        assert_eq!(
+            hook_answer(&call("Read", json!({ "file_path": shown })), &digests),
+            None
+        );
+        assert_eq!(hook_answer("not json", &digests), None);
+    }
+
+    #[test]
+    fn the_hook_reads_a_relative_path_against_the_folder_of_the_call() {
+        let allows = once_allows_of(&[exact("Edit", "file_path", "app/(auth)/page.tsx")]);
+        let digests = digests_in(
+            &allows
+                .hook_settings(Some("/opt/goodboy"))
+                .expect("settings"),
+        );
+        let edit = |path: &str| hook_answer(&call("Edit", json!({ "file_path": path })), &digests);
+        assert!(edit("/work/ledger-core/app/(auth)/page.tsx").is_some());
+        assert!(edit("app/(auth)/page.tsx").is_some());
+        assert!(edit("/work/ledger-core-2/app/(auth)/page.tsx").is_none());
+        assert!(edit("/work/notify-relay/app/(auth)/page.tsx").is_none());
+    }
+
+    #[test]
+    fn a_grant_for_an_unknown_tool_or_field_is_dropped() {
+        for allow in [
+            exact("Bash", "description", "ls"),
+            exact("Bash|.*", "command", "ls"),
+            "exact:{}".to_string(),
+            "exact:Bash(*)".to_string(),
+        ] {
+            let allows = once_allows_of(&[allow]);
+            assert_eq!(allows, OnceAllows::default());
+            assert_eq!(allows.hook_settings(Some("/opt/goodboy")), None);
+        }
+    }
+
+    #[test]
+    fn a_reading_role_keeps_only_exact_reads() {
+        let mut allows = once_allows_of(&[
+            exact("Bash", "command", "rm build/*"),
+            exact("Read", "file_path", "/work/[id]/page.tsx"),
+        ]);
+        allows.keep_reads();
+        let settings = allows
+            .hook_settings(Some("/opt/goodboy"))
+            .expect("settings");
+        let parsed: Value = serde_json::from_str(&settings).expect("json");
+        assert_eq!(parsed["hooks"]["PreToolUse"][0]["matcher"], json!("Read"));
+        assert_eq!(digests_in(&settings).len(), 1);
+    }
+}

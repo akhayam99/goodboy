@@ -261,6 +261,7 @@ fn judged_of(
         origin: &lend.origin,
         text: request.text,
         option: request.option,
+        typed_before: lend.typed,
         is_passkey_busy: is_passkey_busy(env, request.tab_id),
     })?;
     let (label, also) = labels_of(read.control.as_ref(), request.verb);
@@ -271,6 +272,7 @@ fn judged_of(
         reference: request.reference.to_string(),
         bound: read.bound,
         text: judged.text.clone(),
+        unasked: judged.unasked,
         option: request.option.map(str::to_string),
         to: request.to.map(str::to_string),
         label: label.clone(),
@@ -470,6 +472,13 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
     if planned.verb != Verb::Scroll {
         run("outline")?;
         still_ours(env, &pressing)?;
+    }
+    if planned.verb == Verb::Type {
+        env.registry.update_lend(tab_id, |held| {
+            if held.generation == planned.generation {
+                held.count_typed(planned.unasked, ask_id.is_some());
+            }
+        });
     }
     let outcome = run(planned.verb.script_op())?;
     log::info!(

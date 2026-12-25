@@ -1,3 +1,4 @@
+import { ownValue } from '../../ownValue';
 import type { WireframeDocument, WireframeNode, WireframeScreen } from './schema';
 import { wireframeNodeChildren } from './wireframeNodeChildren';
 
@@ -213,7 +214,7 @@ export const diffWireframeDocuments = ({
     ...after.screens.map((screen): WireframeScreenChange => {
       const previous = beforeScreens.get(screen.id);
       const statesAdded = Object.keys(screen.states ?? {}).filter(
-        (state) => previous?.states?.[state] === undefined,
+        (state) => ownValue({ table: previous?.states ?? {}, key: state }) === undefined,
       ).length;
       if (previous === undefined) {
         return { screenId: screen.id, title: screen.title, change: 'added', statesAdded };

@@ -63,4 +63,6 @@ The policy lives in `apps/desktop/src-tauri/tauri.conf.json`, and the dev server
 
 `vite/xtermFrozenPrototype.ts` rewrites the assignment to `Object.defineProperty` for those two packages, and `vite/xtermFrozenPrototype.test.ts` runs the shipped namespace under a frozen prototype. The plugin also keeps every `@xterm/*` package out of `optimizeDeps`, because the dev server's pre-bundle in `node_modules/.vite/deps` skips the rewrite; each ships one ES module, so this costs no start time. A new `@xterm/*` dependency is listed there, or the test fails.
 
+The desktop tests freeze the prototype too (`apps/desktop/src/test/freezePrototype.ts`), so `vitest.config.ts` runs the same plugin and inlines `@xterm/*`. A new package that throws "Cannot assign to read only property" there would throw in the installed app as well.
+
 After an xterm upgrade, build and grep the `GenericTerminalPanel` chunk for `.toString=`. The test fails when a shipped file loses the pattern; remove the plugin then.

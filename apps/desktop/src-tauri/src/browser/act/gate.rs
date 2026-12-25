@@ -1,6 +1,6 @@
 use super::facts::{Control, PageFacts, Verb};
 use super::never::{never, Never, NeverParams};
-use super::rule::{needs_ask, AskParams};
+use super::rule::{is_long_typing, needs_ask, unasked_chars, AskParams};
 use super::sign_in::is_sign_in_page;
 use super::text::{checked_text, TextRefusal};
 use crate::browser::lend::TabLend;
@@ -82,6 +82,7 @@ pub(crate) struct JudgeInput<'a> {
     pub(crate) origin: &'a str,
     pub(crate) text: Option<&'a str>,
     pub(crate) option: Option<&'a str>,
+    pub(crate) typed_before: usize,
     pub(crate) is_passkey_busy: bool,
 }
 
@@ -89,6 +90,7 @@ pub(crate) struct JudgeInput<'a> {
 pub(crate) struct Judged {
     pub(crate) is_ask: bool,
     pub(crate) text: Option<String>,
+    pub(crate) unasked: usize,
 }
 
 pub(crate) fn judge(
@@ -99,6 +101,7 @@ pub(crate) fn judge(
         origin,
         text,
         option,
+        typed_before,
         is_passkey_busy,
     }: JudgeInput<'_>,
 ) -> Result<Judged, Refusal> {
@@ -110,6 +113,7 @@ pub(crate) fn judge(
             Verb::Scroll => Ok(Judged {
                 is_ask: false,
                 text: None,
+                unasked: 0,
             }),
             _ => Err(Refusal::Gone),
         };
@@ -138,13 +142,16 @@ pub(crate) fn judge(
     if verb == Verb::Choose && control.tag != "select" {
         return Err(Refusal::NotChoosable);
     }
+    let written = typed.as_deref().unwrap_or_default();
+    let is_ask = needs_ask(AskParams {
+        control,
+        verb,
+        origin,
+        lang: &page.lang,
+    }) || is_long_typing(control, written, typed_before);
     Ok(Judged {
-        is_ask: needs_ask(AskParams {
-            control,
-            verb,
-            origin,
-            lang: &page.lang,
-        }),
+        is_ask,
+        unasked: unasked_chars(control, written),
         text: typed,
     })
 }
@@ -240,6 +247,7 @@ mod tests {
                 ..ActView::fresh()
             },
             pending: None,
+            typed: 0,
         }
     }
 
@@ -354,6 +362,7 @@ mod tests {
                     reference: "e1".into(),
                     bound: String::new(),
                     text: None,
+                    unasked: 0,
                     option: None,
                     to: None,
                     label: "Send".into(),
@@ -401,6 +410,7 @@ mod tests {
             origin: ORIGIN,
             text,
             option: None,
+            typed_before: 0,
             is_passkey_busy: false,
         })
     }
@@ -489,7 +499,8 @@ mod tests {
             judged(&plain, None, Verb::Scroll, None),
             Ok(Judged {
                 is_ask: false,
-                text: None
+                text: None,
+                unasked: 0
             })
         );
     }
@@ -509,6 +520,7 @@ mod tests {
             origin: ORIGIN,
             text: None,
             option: None,
+            typed_before: 0,
             is_passkey_busy: false,
         });
         let wrong = judge(JudgeInput {
@@ -518,6 +530,7 @@ mod tests {
             origin: ORIGIN,
             text: None,
             option: Some("Paid"),
+            typed_before: 0,
             is_passkey_busy: false,
         });
         assert_eq!(none, Err(Refusal::NoOption));

@@ -1,8 +1,19 @@
 {
   "version": "0.66.10",
   "date": "2026-12-25",
-  "summary": "This release makes Goodboy ask first when a project brings programs of its own, and keeps your tokens where you put them.",
-  "new": [],
+  "summary": "This release finishes a sign in that opens a second window, keeps files and folders that could go missing, and asks before a project runs programs of its own.",
+  "new": [
+    {
+      "title": "Sign in with Google, GitHub or Apple in the browser",
+      "area": "app",
+      "copy": "A site that signs you in through a second window now works."
+    },
+    {
+      "title": "A project's own plugins and hooks wait for your yes",
+      "area": "app",
+      "copy": "Some projects carry plugins or hooks that an agent runs by itself."
+    }
+  ],
   "groups": [
     {
       "id": "set-up",
