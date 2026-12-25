@@ -249,7 +249,6 @@
     "apps/desktop/src/features/bug-report/reportNames.ts": 1,
     "apps/desktop/src/features/changelog/changelogAreas.ts": 1,
     "apps/desktop/src/features/changelog/changelogScreens.ts": 1,
-    "apps/desktop/src/features/changelog/components/ChangelogStudio/FeatureBlock.tsx": 1,
     "apps/desktop/src/features/changelog/components/ChangelogStudio/OpenScreenLink.tsx": 1,
     "apps/desktop/src/features/changelog/components/ChangelogStudio/ReleaseBody.tsx": 1,
     "apps/desktop/src/features/changelog/components/ChangelogStudio/ReleaseReader.tsx": 1,
