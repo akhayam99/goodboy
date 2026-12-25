@@ -47,6 +47,11 @@ type MetaFailure = {
   readonly message: string;
 };
 
+type PatchFailure = {
+  readonly source: string;
+  readonly message: string;
+};
+
 type MetaKeyParams = {
   readonly worktreePath: string | null;
   readonly baseBranch: string | null;
@@ -126,6 +131,7 @@ export type SessionDiff = {
   readonly isRefreshing: boolean;
   readonly bodies: DiffBodies | null;
   readonly error: string | null;
+  readonly patchError: string | null;
   readonly view: DiffView;
   readonly setView: (view: DiffView) => void;
   readonly alternate: DiffAlternate | null;
@@ -152,6 +158,7 @@ export const useSessionDiff = ({
   const [isLazy, setIsLazy] = useState(false);
   const [patch, setPatch] = useState('');
   const [patchSource, setPatchSource] = useState<string | null>(null);
+  const [patchFailure, setPatchFailure] = useState<PatchFailure | null>(null);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const loadedSource = useRef<string | null>(null);
@@ -298,6 +305,22 @@ export const useSessionDiff = ({
     const canList = worktreePath !== null && view.kind === 'branch' && loader === null;
     let hasFullDiff = false;
     let isListed = false;
+    let isListPending = canList;
+    let failure: string | null = null;
+    const showFailure = () => {
+      if (failure === null || isListPending) {
+        return;
+      }
+      if (isListed) {
+        setPatchFailure({ source, message: failure });
+        flushDirty();
+        return;
+      }
+      setError(failure);
+      setLoadedPath(worktreePath);
+      setLoading(false);
+      setIsRefreshing(false);
+    };
     const flushDirty = () => {
       if (isDirtyRef.current) {
         isDirtyRef.current = false;
@@ -313,7 +336,12 @@ export const useSessionDiff = ({
     if (canList) {
       worktreeDiffFiles({ worktreePath, baseBranch })
         .then((entries) => {
-          if (cancelled || hasFullDiff || !Array.isArray(entries) || entries.length === 0) {
+          isListPending = false;
+          if (cancelled || hasFullDiff) {
+            return;
+          }
+          if (!Array.isArray(entries) || entries.length === 0) {
+            showFailure();
             return;
           }
           isListed = true;
@@ -323,9 +351,13 @@ export const useSessionDiff = ({
           setLoadedPath(worktreePath);
           setLoading(false);
           setIsRefreshing(false);
+          showFailure();
         })
         .catch(() => {
-          isListed = false;
+          isListPending = false;
+          if (!cancelled) {
+            showFailure();
+          }
         });
     }
     fetcher()
@@ -337,6 +369,7 @@ export const useSessionDiff = ({
         patchRef.current = raw;
         setPatch(raw);
         setPatchSource(source);
+        setPatchFailure(null);
         if (isListed) {
           flushDirty();
           return;
@@ -358,14 +391,8 @@ export const useSessionDiff = ({
         if (cancelled) {
           return;
         }
-        hasFullDiff = true;
-        if (isListed) {
-          return;
-        }
-        setError(formatError(err));
-        setLoadedPath(worktreePath);
-        setLoading(false);
-        setIsRefreshing(false);
+        failure = formatError(err);
+        showFailure();
       });
     return () => {
       cancelled = true;
@@ -454,6 +481,8 @@ export const useSessionDiff = ({
         const entries = listed.status === 'fulfilled' ? listed.value : null;
         nextPollAtRef.current =
           Date.now() + Math.max(POLL_FLOOR_MS, POLL_COST_FACTOR * (Date.now() - startedAt));
+        setPatchSource(source);
+        setPatchFailure(null);
         if (raw === patchRef.current) {
           return;
         }
@@ -475,7 +504,6 @@ export const useSessionDiff = ({
             : nextFiles;
         patchRef.current = raw;
         setPatch(raw);
-        setPatchSource(source);
         if (isListed) {
           setEntryFiles(kept);
         }
@@ -506,14 +534,17 @@ export const useSessionDiff = ({
     [worktreePath, baseBranch, view],
   );
   const isPatchRead = patchSource === sourceKey;
-  const { files, bodies } = useDiffBodies({
+  const patchError =
+    patchFailure !== null && patchFailure.source === sourceKey ? patchFailure.message : null;
+  const patchRead = patchError !== null ? 'failed' : isPatchRead ? 'read' : 'reading';
+  const { files, bodies, contentOf } = useDiffBodies({
     baseFiles,
     isLazy,
     worktreePath,
     baseBranch,
     sourceKey,
     patch,
-    isPatchRead,
+    patchRead,
   });
   const isEmptyView = !loading && error === null && files.length === 0;
 
@@ -552,7 +583,8 @@ export const useSessionDiff = ({
     sessionId,
     view,
     mountId,
-    patch: isPatchRead ? patch : null,
+    patch: patchRead === 'read' ? patch : null,
+    bodyContentOf: patchRead === 'failed' ? contentOf : null,
   });
 
   return {
@@ -562,6 +594,7 @@ export const useSessionDiff = ({
     isRefreshing,
     bodies,
     error,
+    patchError,
     view,
     setView,
     alternate,
