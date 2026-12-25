@@ -174,7 +174,7 @@ beforeEach(async () => {
         throw new Error(`git refused to restore ${args.branch}`);
       }
       restoredBranches.push(args.branch);
-      return { restored: true };
+      return { pushedToOrigin: false, originError: null };
     },
     gh_run: (payload: GhPayload) => {
       if (payload.args[0] === 'repo') {
