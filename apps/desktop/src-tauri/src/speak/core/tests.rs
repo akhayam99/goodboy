@@ -902,6 +902,27 @@ fn removing_a_voice_stops_its_line_and_drops_the_helper_that_holds_it() {
 }
 
 #[test]
+fn removing_a_voice_that_is_loading_starts_the_waiting_reply_of_another_language() {
+    let mut rig = rig();
+    rig.speak("main", "r1");
+    rig.remote.speak(Said {
+        language: "en".to_string(),
+        ..said("main", "r2")
+    });
+    rig.pump();
+    assert_eq!(rig.world.lock().expect("world").launches, 1);
+
+    rig.remote.forget("it");
+    rig.pump();
+
+    assert_eq!(rig.world.lock().expect("world").launches, 2);
+    let requests = rig.requests();
+    assert!(
+        matches!(requests.last(), Some(Request::Load { voice_path, .. }) if voice_path.contains("/en/"))
+    );
+}
+
+#[test]
 fn a_played_event_of_an_older_line_changes_nothing() {
     let mut rig = rig();
     let line = rig.started("main", "r1");
