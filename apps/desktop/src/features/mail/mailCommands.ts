@@ -69,6 +69,11 @@ export const mailCommands = {
     if (!isTauriRuntime()) {
       return () => undefined;
     }
-    return listen<AccountParams>('mail://changed', ({ payload }) => onChanged(payload));
+    const stop = await listen<AccountParams>('mail://changed', ({ payload }) => onChanged(payload));
+    return () => {
+      if (isTauriRuntime()) {
+        stop();
+      }
+    };
   },
 };

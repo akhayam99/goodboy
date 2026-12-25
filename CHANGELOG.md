@@ -21,19 +21,19 @@ This version updates your data in one direction. To go back to 0.66, restore the
 ### New
 
 #### Mail
-<!-- gb area=app image=mail pr=2947 -->
+<!-- gb area=app image=mail pr=2948 -->
 
 You can now read your mailbox in Goodboy. Press ⌘K, type Mail and connect Gmail or iCloud with an app password. For you holds what waits for you, Good to know the facts of the day, and Put away newsletters and notices, in groups you can hide.
 
 We wanted your mail to say what to do, not how much there is. Goodboy never sends, moves or deletes a mail.
 
 #### The next step of a mail
-<!-- gb area=app pr=2947 -->
+<!-- gb area=app pr=2948 -->
 
 Each mail offers the one job it calls for. Goodboy drafts a reply you edit and saves it in your drafts, reviews a GitHub pull request, checks your code before you answer, or adds a bill to Your list with a reminder.
 
 #### Check sender
-<!-- gb area=app pr=2947 -->
+<!-- gb area=app pr=2948 -->
 
 Press Check sender and Goodboy says who signed a mail, how old the domain is and where its links go. A mail that imitates someone you write to stays closed, and so does a mail with a code until you press Show text.
 
