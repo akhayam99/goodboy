@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { maskMailSecrets } from './maskMailSecrets';
+
+const mask = (text: string) => maskMailSecrets({ text });
+
+describe('maskMailSecrets', () => {
+  it.each([
+    'Your verification code is 914220.',
+    'Il tuo codice di verifica: 914 220',
+    'Codice OTP 914-220, scade tra 10 minuti',
+    'Use 4021 as your PIN.',
+    'Your code:\n\n    91422033\n',
+  ])('covers the one-time code in %s', (text) => {
+    expect(mask(text)).toContain('[code]');
+    expect(mask(text)).not.toMatch(/914|4021/);
+  });
+
+  it.each([
+    'The export fails with error code 500 on 2 invoices.',
+    'Il codice fiscale non entra: servono 340 euro entro il 2027.',
+    'Invoice 4021 from Cascadia is due.',
+  ])('keeps the plain number in %s', (text) => {
+    expect(mask(text)).toBe(text);
+  });
+
+  it('covers keys and tokens', () => {
+    const token = `ghp_${'a1B2c3D4'.repeat(4)}`;
+    const key = '-----BEGIN RSA PRIVATE KEY-----\nMIIEfakefakefake\n-----END RSA PRIVATE KEY-----';
+
+    const masked = mask(`use ${token} and ${key} thanks`);
+
+    expect(masked).toBe('use [secret] and [secret] thanks');
+  });
+
+  it.each([
+    [
+      'Reset it at https://app.northwind.example/password/reset?u=4 today.',
+      'Reset it at https://app.northwind.example/[link] today.',
+    ],
+    [
+      'Magic link: https://acme.example/e/abc (works once)',
+      'Magic link: https://acme.example/[link] (works once)',
+    ],
+    ['open app.harborline.example/sign-in/abc.', 'open app.harborline.example/[link].'],
+    [
+      'see https://cascadia.example/files/9f8a7b6c5d4e3f2a1b0c9d8e7f6a?page=2',
+      'see https://cascadia.example/files/[token]?page=2',
+    ],
+    ['see https://robin:hunter2@acme.example/docs', 'see https://acme.example/docs'],
+  ])('keeps the host and covers %s', (text, expected) => {
+    expect(mask(text)).toBe(expected);
+  });
+
+  it('keeps an ordinary link and ordinary words', () => {
+    const text = 'The doc is at https://github.com/acme/ledger-core/pull/12 for review.';
+
+    expect(mask(text)).toBe(text);
+  });
+
+  it('cuts a huge text before it works on it', () => {
+    expect(mask('word '.repeat(200_000)).length).toBeLessThanOrEqual(20_000);
+  });
+});
