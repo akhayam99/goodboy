@@ -499,6 +499,31 @@ describe('plan.approve and plan.requestChanges', () => {
     expect(step?.reason).not.toBeNull();
   });
 
+  it('approves nothing while the Lead still reads a message about the plan', async () => {
+    const approve = vi.mocked(goodboyDb.approveAutoArtifact);
+    approve.mockClear();
+    store.setState({
+      autoTreeViews: {
+        [session.id]: [
+          {
+            ...aView({ artifacts: [aPlanRow()] }),
+            sentChange: { artifactId: 'artifact-plan', revision: 1, isChange: false },
+          },
+        ],
+      },
+    });
+
+    const step = await runStep({
+      step: { commandId: 'plan.approve', args: { session: session.id } },
+    });
+
+    expect(step?.pending).toBeNull();
+    expect(step?.reason).toBe(
+      'The Lead is reading your message about the plan. Wait for its answer.',
+    );
+    expect(approve).not.toHaveBeenCalled();
+  });
+
   it('a cancel writes nothing for a change request', async () => {
     const sendTurn = okTurn();
     store.setState({ sendTurn });

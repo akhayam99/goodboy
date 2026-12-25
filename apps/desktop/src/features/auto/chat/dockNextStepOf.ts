@@ -11,12 +11,7 @@ type Params = {
   readonly untold: Readonly<Record<string, string>>;
 };
 
-export type DockNextStep = Readonly<{
-  action: NextAction;
-  reviseOf: string | null;
-}>;
-
-export const dockNextStepOf = ({ view, agents, untold }: Params): DockNextStep | null => {
+export const dockNextStepOf = ({ view, agents, untold }: Params): NextAction | null => {
   const delegation = view.delegations.find(
     (candidate) => candidate.state === 'awaiting_confirm' || untold[candidate.id] !== undefined,
   );
@@ -30,8 +25,5 @@ export const dockNextStepOf = ({ view, agents, untold }: Params): DockNextStep |
     isReplaced: isAutoDelegationReplaced({ delegation, delegations: view.delegations }),
     isLeadActive: isAutoLeadActiveOf({ phase: view.tree.phase }),
   });
-  return {
-    action: nextActionOf({ view, delegation, card }),
-    reviseOf: delegation.reviseOf,
-  };
+  return nextActionOf({ view, delegation, card });
 };

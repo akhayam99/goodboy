@@ -165,4 +165,56 @@ describe('the Auto dock when Auto was not told', () => {
       ),
     );
   });
+
+  it('asks for the next version of a plan whose approval was never told', async () => {
+    useAppStore.setState({
+      sendTurn: vi.fn(async () => ({ blockedOverBudget: false })),
+      reportError: vi.fn(async () => undefined),
+      loadAutoTrees: async () => undefined,
+    });
+    approveAutoPlan.mockResolvedValue({
+      kind: 'told_failed',
+      revision: 1,
+      error: new Error('offline'),
+    });
+    const dock = renderDock({ view: aView({ phase: 'waiting', artifacts: [aPlanRow()] }) });
+    fireEvent.click(screen.getByRole('button', { name: 'Approve and start Build' }));
+    await screen.findByRole('button', { name: 'Resend approval' });
+
+    const next = aView({ phase: 'waiting', artifacts: [aPlanRow({ revision: 2 })] });
+    useAppStore.setState({ autoTreeViews: { [FIXTURE_SESSION]: [next] } });
+    dock.rerender(<AutoDockUnderTest view={next} rootAgent={ROOT} onOpenArtifact={vi.fn()} />);
+
+    screen.getByText('Plan v2 needs approval');
+    screen.getByRole('button', { name: 'Approve and start Build' });
+    expect(screen.queryByRole('button', { name: 'Resend approval' })).toBeNull();
+  });
+});
+
+describe('the Auto dock next step', () => {
+  it('starts clean when another next step takes the place of the one before', () => {
+    const asked = ({ key }: { readonly key: string }) =>
+      aDelegation({
+        key,
+        role: 'scout',
+        state: 'awaiting_confirm',
+        alternatives: [{ label: 'Start with a review', role: 'reviewer' }],
+      });
+    const first = aView({ phase: 'waiting', delegations: [asked({ key: 'one' })] });
+    const dock = renderDock({ view: first });
+    fireEvent.click(screen.getByRole('option', { name: /Start with a review/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add a hint' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Add a hint' }), {
+      target: { value: 'only for ledger-core' },
+    });
+
+    const second = aView({ phase: 'waiting', delegations: [asked({ key: 'two' })] });
+    useAppStore.setState({ autoTreeViews: { [FIXTURE_SESSION]: [second] } });
+    dock.rerender(<AutoDockUnderTest view={second} rootAgent={ROOT} onOpenArtifact={vi.fn()} />);
+
+    expect(screen.queryByRole('textbox', { name: 'Add a hint' })).toBeNull();
+    expect(
+      screen.getByRole('option', { name: /Start with a review/ }).getAttribute('aria-selected'),
+    ).toBe('false');
+  });
 });

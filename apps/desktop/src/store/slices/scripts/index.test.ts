@@ -28,6 +28,7 @@ import type {
 } from '@goodboy/types';
 import { autoChecksKey } from '../../../features/scripts/autoChecksKey';
 import { parseScriptPins } from '../../../features/scripts/parseScriptPins';
+import { scriptPinsKey } from '../../../features/scripts/scriptPinsKey';
 import { makeGate } from '../../runtime/auto/testing/makeGate';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -669,6 +670,23 @@ describe('store contract', () => {
       await toggleAutoCheck({ projectId: PROJECT_ID, pinId: 'typecheck' });
 
       expect(tickedOf()).toEqual([]);
+    });
+  });
+
+  describe('toggleScriptPin', () => {
+    it('keeps both of two quick pins', async () => {
+      const { toggleScriptPin } = useAppStore.getState();
+
+      await Promise.all([
+        toggleScriptPin({ projectId: PROJECT_ID, pinId: 'typecheck' }),
+        toggleScriptPin({ projectId: PROJECT_ID, pinId: 'lint' }),
+      ]);
+
+      expect(
+        parseScriptPins({
+          raw: useAppStore.getState().settings[scriptPinsKey({ projectId: PROJECT_ID })],
+        }),
+      ).toEqual(['typecheck', 'lint']);
     });
   });
 });

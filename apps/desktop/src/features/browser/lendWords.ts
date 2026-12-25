@@ -29,10 +29,6 @@ type AskKindParams = {
   readonly kind: BrowserAskKind;
 };
 
-type AskWaitingParams = AskParams & {
-  readonly origin: string;
-};
-
 type CountParams = {
   readonly count: number;
 };
@@ -108,8 +104,12 @@ const askQuestionOf = ({ ask }: AskParams): string => {
   return `let the Scout write this in ${target}?`;
 };
 
-export const askWaitingTextOf = ({ ask, origin }: AskWaitingParams): string => {
-  const host = originTextOf({ origin });
+export const lendWaitingTextOf = ({ lend }: LendParams): string => {
+  const { ask } = lend;
+  const host = originTextOf({ origin: lend.origin });
+  if (ask === null) {
+    return `The Scout waits for you to sign in to ${host}`;
+  }
   const target = nameTextOf({ ask });
   if (ask.kind === 'click') {
     return `The Scout asks to press ${target} on ${host}`;

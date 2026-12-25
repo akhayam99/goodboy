@@ -1,5 +1,6 @@
 import type { AutoArtifactLedgerRow } from '@goodboy/db';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import { sentAboutPlanOf } from '../sentAboutPlanOf';
 import { planLineOf } from '../planLineOf';
 import { artifactApprovalOf, type ArtifactApprovalView } from './artifactApprovalOf';
 import { AUTO_STATE_TONE } from './autoStateTone';
@@ -16,5 +17,8 @@ export const planApprovalInViewOf = ({ view, row }: Params): ArtifactApprovalVie
   if (entry?.isSuperseded === true) {
     return { word: 'Superseded', tone: AUTO_STATE_TONE.artifact, state: 'superseded' };
   }
-  return artifactApprovalOf({ row, level: view.level });
+  const approval = artifactApprovalOf({ row, level: view.level });
+  return approval?.state === 'needs_approval' && sentAboutPlanOf({ view, row }) !== null
+    ? { word: 'Lead is reading', tone: AUTO_STATE_TONE.running, state: 'reading' }
+    : approval;
 };

@@ -52,7 +52,7 @@ const isCall = (value: unknown): value is AutoBridgeCall => {
       isRecord(turn) &&
       isText(turn['agentId']) &&
       isText(turn['sessionId']) &&
-      isText(turn['text']) &&
+      typeof turn['text'] === 'string' &&
       (turn['from'] === 'user' || turn['from'] === 'auto-message') &&
       typeof turn['hasFiles'] === 'boolean' &&
       typeof turn['isBusy'] === 'boolean' &&

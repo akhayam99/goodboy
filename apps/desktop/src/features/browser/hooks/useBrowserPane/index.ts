@@ -85,7 +85,6 @@ type UrlParams = {
 };
 
 const FIGMA_LINKED_NOTICE = 'Linked this frame to the session.';
-const FIGMA_LINK_FAILED = "Couldn't link the frame to the session.";
 const INSPECT_NOTICE = 'Open the Develop menu in Safari and pick this tab.';
 const NO_TABS: ReadonlyArray<BrowserTab> = [];
 const OWNER_FALLBACK = 'another session';
@@ -611,7 +610,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
           setIsFigmaBusy(false);
           setNotice(result.isSaved ? FIGMA_LINKED_NOTICE : null);
           if (!result.isSaved) {
-            setError(FIGMA_LINK_FAILED);
+            setError(result.message);
           }
         });
       },

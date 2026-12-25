@@ -295,4 +295,14 @@ describe('CapEditor, the limit', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('The database is locked');
     expect(limitInput().value).toBe('50');
   });
+
+  it('reads a decimal comma like every other limit', async () => {
+    const onSave = vi.fn(async () => undefined);
+    renderEditor({ currentCapUsd: null, currentThresholdPct: null, onSave });
+
+    fireEvent.change(limitInput(), { target: { value: '2,50' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save limit' }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ capUsd: 2.5, thresholdPct: 80 }));
+  });
 });

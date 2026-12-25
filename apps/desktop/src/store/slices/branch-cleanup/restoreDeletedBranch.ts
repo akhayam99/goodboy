@@ -2,6 +2,7 @@ import { getDeletedBranch, markDeletedBranchRestored } from '@goodboy/db';
 import type { DeletedBranch, IsoDateTime } from '@goodboy/types';
 import { restoreDeletedBranch as restoreBranchRef } from '../../../features/worktree/branchCleanup';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { GetFn, RestoreDeletedBranchParams, SetFn } from './types';
 
 export const restoreDeletedBranch = (set: SetFn, get: GetFn) => {
@@ -10,7 +11,7 @@ export const restoreDeletedBranch = (set: SetFn, get: GetFn) => {
     if (entry === null || entry.restoredAt !== null) {
       return;
     }
-    await restoreBranchRef({
+    const outcome = await restoreBranchRef({
       repoRoot: entry.repoRoot,
       branch: entry.branch,
       sha: entry.sha,
@@ -30,6 +31,17 @@ export const restoreDeletedBranch = (set: SetFn, get: GetFn) => {
         ),
       },
     }));
+    if (outcome.originError !== null) {
+      void get().reportError({
+        recovery: CHECK_STATE,
+        severity: 'warning',
+        title: `Couldn't put ${entry.branch} back on origin`,
+        error: outcome.originError,
+        stays: 'The branch is back on this Mac. Push it to put it back on origin.',
+        workspaceId: entry.workspaceId,
+        ...(entry.sessionId === null ? {} : { sessionId: entry.sessionId }),
+      });
+    }
     if (entry.sessionId === null) {
       return;
     }

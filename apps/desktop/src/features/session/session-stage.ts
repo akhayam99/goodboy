@@ -139,7 +139,8 @@ export const ATTENTION_REASON_META: Record<SessionAttentionReason, AttentionEntr
     icon: 'browser',
     tone: 'warning',
     mark: 'approval',
-    words: 'A browser tab waits for your yes',
+    words: 'A browser tab needs you',
+    isBlocking: true,
   }),
 };
 

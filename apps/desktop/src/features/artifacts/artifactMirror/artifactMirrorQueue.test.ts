@@ -121,6 +121,22 @@ describe('mirrorArtifacts', () => {
     expect(args.entries[0]?.rendererVersion).toBe(ARTIFACT_RENDERER_VERSION);
   });
 
+  it('keeps writing the other artifacts after one that cannot be drawn', async () => {
+    const broken = report({ id: 'report-broken', sourceText: null });
+
+    await mirrorArtifacts({
+      items: [
+        { artifact: broken, workspaceSlug: 'harborline' },
+        { artifact: report(), workspaceSlug: 'harborline' },
+      ],
+    });
+    await mirrorArtifacts({
+      items: [{ artifact: report({ revision: 2 }), workspaceSlug: 'harborline' }],
+    });
+
+    expect(writeSpy).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps going when a write fails, and retries it next time', async () => {
     writeSpy.mockRejectedValueOnce(new Error('disk full'));
     await mirrorArtifacts({ items: [{ artifact: report(), workspaceSlug: 'harborline' }] });

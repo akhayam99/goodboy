@@ -92,6 +92,22 @@ describe('openAskedTab', () => {
     expect(store.getState().drawer).toMatchObject({ kind: 'browser', sessionId: SESSION });
   });
 
+  it('shows the tab that waits for a sign in, after one that asks', () => {
+    const orders = { ...askingOf({ id: 'orders' }), ask: null, isAtSignIn: true };
+    store.setState({ browserLends: { [SESSION]: { 'live-orders': orders } } });
+
+    openAskedTab({ sessionId: SESSION });
+    expect(store.getState().browserActiveTab[SESSION]).toBe('orders');
+
+    store.setState({
+      browserLends: {
+        [SESSION]: { 'live-orders': orders, 'live-docs': askingOf({ id: 'docs' }) },
+      },
+    });
+    openAskedTab({ sessionId: SESSION });
+    expect(store.getState().browserActiveTab[SESSION]).toBe('docs');
+  });
+
   it('shows the project pin that asks instead of the tab that was open', () => {
     store.setState({
       browserLends: { [SESSION]: { 'live-billing': askingOf({ id: 'billing' }) } },

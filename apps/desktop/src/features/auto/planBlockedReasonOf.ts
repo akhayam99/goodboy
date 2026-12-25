@@ -11,6 +11,9 @@ export const planBlockedReasonOf = ({ plan }: Params): string | null => {
       ? `The Lead is reading your changes to plan v${plan.version}`
       : `The Planner is writing plan v${next}`;
   }
+  if (plan.kind === 'reading') {
+    return 'The Lead is reading your message';
+  }
   if (plan.kind === 'failed') {
     return `Plan v${next} failed. Keep plan v${plan.version} to approve it.`;
   }

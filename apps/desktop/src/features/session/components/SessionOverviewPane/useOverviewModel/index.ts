@@ -14,7 +14,7 @@ import { useLiveGroups } from '../../../central/now/useLiveGroups';
 import { useNowModel } from '../../../central/now/hooks/useNowModel';
 import { overviewHasContentOf } from '../../../central/overviewHasContentOf';
 import { useSessionWorkModel } from '../../../central/useSessionWorkModel';
-import { firstAskedLendOf } from '../../../../../store/slices/browser-lend/pendingAsksOf';
+import { waitingLendsOf } from '../../../../../store/slices/browser-lend/waitingLendsOf';
 import { attentionReasonsOf } from '../../../../../store/slices/session-view/attentionReasonsOf';
 import { cachedStageInfoOf } from '../../../../../store/slices/session-view/cachedStageInfoOf';
 import { sessionSettleOf } from '../../../../../store/slices/session-view/settle/sessionSettleOf';
@@ -69,7 +69,7 @@ export const useOverviewModel = ({ session }: Params) => {
   );
   const permission = useSessionPermissionAsk({ sessionId, isEnabled: !isArchived });
   const browserAsk = useAppStore((state) =>
-    isArchived ? null : firstAskedLendOf({ lends: state.browserLends[sessionId] }),
+    isArchived ? null : (waitingLendsOf({ lends: state.browserLends[sessionId] })[0] ?? null),
   );
   const hasNeedsYou =
     moves.needsYou.length > 0 ||

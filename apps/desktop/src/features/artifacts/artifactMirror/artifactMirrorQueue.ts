@@ -60,13 +60,13 @@ const writeOne = async ({ artifact, workspaceSlug }: ArtifactMirrorItem): Promis
   if (written.get(artifact.id) === key) {
     return;
   }
-  const { folder, files } = await artifactMirrorFiles({
-    artifact,
-    workspaceSlug,
-    appVersion: await appVersion(),
-    versions: await versionsOf({ artifact }),
-  });
   try {
+    const { folder, files } = await artifactMirrorFiles({
+      artifact,
+      workspaceSlug,
+      appVersion: await appVersion(),
+      versions: await versionsOf({ artifact }),
+    });
     await writeArtifactMirror({ workspaceSlug, folder, files });
     written.set(artifact.id, key);
   } catch {

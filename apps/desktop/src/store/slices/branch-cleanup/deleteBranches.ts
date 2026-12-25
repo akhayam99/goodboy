@@ -5,6 +5,7 @@ import {
   deleteBranchChecked,
 } from '../../../features/worktree/branchCleanup';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { CHECK_STATE } from '../notifications/errorRecovery';
 import { keptBecauseOfError } from './keptBecause';
 import type {
   DeleteBranchesOutcome,
@@ -77,6 +78,17 @@ const deleteEach = async ({ get, targets, deleted, kept }: DeleteEachParams): Pr
     };
     await insertDeletedBranch({ db: tauriDatabase, entry });
     deleted.push(entry);
+    if (outcome.originError !== null) {
+      void get().reportError({
+        recovery: CHECK_STATE,
+        severity: 'warning',
+        title: `Couldn't delete ${target.branch} on origin`,
+        error: outcome.originError,
+        stays: 'The branch is gone from this Mac. Check it on origin.',
+        workspaceId: project.workspaceId,
+        ...(target.sessionId === null ? {} : { sessionId: target.sessionId }),
+      });
+    }
     if (target.sessionId !== null) {
       await get()
         .recordSessionEvent({

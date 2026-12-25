@@ -83,7 +83,7 @@ export const autoGlanceOf = ({ view, rootTurn, isEnded }: Params): Glance => {
   if (isAutoPausedAtLimit({ view })) {
     return glanceOf({ state: 'paused', sentence: 'At the limit' });
   }
-  if (plan?.kind === 'updating') {
+  if (plan?.kind === 'updating' || plan?.kind === 'reading') {
     return glanceOf({ state: 'running', sentence: planBlockedReasonOf({ plan }) ?? '' });
   }
   const nouns = openRoleNouns({ delegations: view.delegations });

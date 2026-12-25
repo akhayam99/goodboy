@@ -309,6 +309,31 @@ describe('ArtifactCreationPane', () => {
     expect(screen.getByText(/No folder in this session/)).toBeDefined();
   });
 
+  it('says the artifact is based on the run when it was opened from one', () => {
+    state.artifactDrafts = {
+      [SESSION_ID]: {
+        report: {
+          kind: 'report',
+          reportType: 'session-summary',
+          brief: '',
+          attachments: [],
+          mountIds: [],
+          basedOn: { kind: 'workflow-run', workflowRunId: 'run-harborline' },
+          routing: null,
+          updatedAt: '2026-10-06T09:00:00.000Z',
+        },
+      },
+    };
+    renderPane();
+    openContext();
+    const basedOn = screen.getByText('Based on').closest('section');
+    if (basedOn === null) {
+      throw new Error('no Based on section');
+    }
+    within(basedOn).getByText('This run');
+    within(basedOn).getByText(/^Agents and artifacts come from this run/);
+  });
+
   it('lists what the pack carries and what it cuts short', async () => {
     renderPane();
     await settle();
@@ -518,6 +543,45 @@ describe('ArtifactCreationPane', () => {
       });
     },
   );
+
+  it('keeps the files of a draft that is opened again, and removes the stored one', async () => {
+    const stored = {
+      id: 'att-1',
+      fileName: 'inbox.png',
+      mimeType: 'image/png',
+      relPath: '.goodboy/attachments/att-1-inbox.png',
+    };
+    state.artifactDrafts = {
+      [SESSION_ID]: {
+        report: {
+          kind: 'report',
+          reportType: 'session-summary',
+          brief: 'match this layout',
+          attachments: [stored],
+          mountIds: [],
+          basedOn: { kind: 'session' },
+          routing: null,
+          updatedAt: '2026-10-06T09:00:00.000Z',
+        },
+      },
+    };
+    renderPane();
+    await settle();
+
+    const remove = screen.getByRole('button', { name: 'Remove inbox.png' });
+    expect(state.setArtifactDraft).toHaveBeenLastCalledWith(
+      expect.objectContaining({ draft: expect.objectContaining({ attachments: [stored] }) }),
+    );
+
+    fireEvent.click(remove);
+
+    await waitFor(() =>
+      expect(state.setArtifactDraft).toHaveBeenLastCalledWith(
+        expect.objectContaining({ draft: expect.objectContaining({ attachments: [] }) }),
+      ),
+    );
+    expect(deleteAttachmentSpy).toHaveBeenCalledWith(WORKTREE, stored.relPath);
+  });
 
   it('drops the chip and the file on disk when the draft is discarded', async () => {
     renderPane();

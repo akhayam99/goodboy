@@ -27,6 +27,7 @@ type Props = {
 const SETTLED_COPY = {
   needs_approval: ' · changes asked',
   revising: ' · changes asked',
+  reading: ' waits',
   approved: ' approved',
   used: ' used',
   not_needed: ' · no approval needed',
@@ -66,6 +67,24 @@ export const AutoDockPlan = ({
       Open plan
     </Button>
   );
+  if (dockPlan.kind === 'reading') {
+    return (
+      <div
+        data-dock-plan="reading"
+        className="flex min-h-7 min-w-0 flex-wrap items-center gap-tight text-meta"
+      >
+        <span
+          role="status"
+          aria-live="polite"
+          className={tintClasses(AUTO_STATE_TONE.running).text}
+        >
+          {`Plan v${version} waits. The Lead is reading your message.`}
+        </span>
+        <span className="flex-1" />
+        {openPlan}
+      </div>
+    );
+  }
   if (model.isToldFailed) {
     return (
       <div

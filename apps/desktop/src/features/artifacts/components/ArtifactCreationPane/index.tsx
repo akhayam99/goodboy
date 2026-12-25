@@ -78,7 +78,11 @@ export const ArtifactCreationPane = ({
   const handle = useArtifactCreationDraft({ sessionId, kind, defaultMountIds });
   const { draft, brief, attachments, mountIds, choice, secondChoice, basedOn, routing, isEmpty } =
     handle;
-  const files = useArtifactAttachments({ sessionId, onChange: handle.setAttachments });
+  const files = useArtifactAttachments({
+    sessionId,
+    initial: attachments,
+    onChange: handle.setAttachments,
+  });
   const [isStarting, setIsStarting] = useState(false);
   const [isDiscardArmed, setIsDiscardArmed] = useState(false);
   const [isContextOpen, setIsContextOpen] = useState(false);
@@ -207,6 +211,7 @@ export const ArtifactCreationPane = ({
       });
   };
 
+  const isRunBased = basedOn.kind === 'workflow-run';
   const choiceLabel =
     adapter.choice.options.find((option) => option.value === choice)?.label ?? null;
   const placeholder = `${adapter.brief.placeholder} ${emptyBriefLine({ kind, choiceLabel })}`;
@@ -268,7 +273,10 @@ export const ArtifactCreationPane = ({
               />
             </section>
           )}
-          <ArtifactBasedOnField scopeLine={adapter.scopeCopy.session} />
+          <ArtifactBasedOnField
+            isRun={isRunBased}
+            scopeLine={isRunBased ? adapter.scopeCopy.run : adapter.scopeCopy.session}
+          />
         </ArtifactContextDisclosure>
       </div>
       <Docked node={actionsHost}>

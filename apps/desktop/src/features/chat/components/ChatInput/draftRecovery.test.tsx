@@ -110,6 +110,37 @@ const heldRow = async () => {
   };
 };
 
+describe('the session composer while the agent runs', () => {
+  it('puts the message and its file back when the file can no longer be read', async () => {
+    storySpies.tauriInvoke.mockImplementation((command?: unknown, args?: unknown) =>
+      command === 'attachment_write'
+        ? Promise.resolve('attachments/credits.png')
+        : queueOnlyInvoke({ command, args }),
+    );
+    const { container } = renderScene();
+    const box = await findBox();
+    const input = container.querySelector('input[type="file"]');
+    if (input === null) {
+      throw new Error('the composer takes no files');
+    }
+    fireEvent.change(input, {
+      target: { files: [new File(['bytes'], 'credits.png', { type: 'image/png' })] },
+    });
+    await screen.findByAltText('credits.png', undefined, { timeout: 3_000 });
+    const read = vi.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(() => {
+      throw new Error('The file could not be read');
+    });
+
+    await userEvent.type(box, '{Enter}');
+
+    await screen.findByText('The file could not be read', undefined, { timeout: 3_000 });
+    read.mockRestore();
+    expect(box.value).toBe(DRAFT);
+    screen.getByAltText('credits.png');
+    expect(screen.queryByTestId('queued-message-row')).toBeNull();
+  });
+});
+
 describe('the session composer when a send is refused', () => {
   it('keeps the refused message in a Not delivered row and empties the box', async () => {
     const { sent, box } = await mountIdleChild({ sendTurn: async () => BLOCKED });
