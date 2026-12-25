@@ -61,8 +61,10 @@ export const runCheckSeo = ({ pages, args = [] }) => {
     writeFileSync(
       join(root, 'dist', 'changelog.xml'),
       [
-        `<id>${ORIGIN}/changelog.xml</id>`,
-        ...paths.filter((path) => path.startsWith('/changelog/')).map((path) => `<id>${ORIGIN}${path}</id>`),
+        `<link href="${ORIGIN}/changelog" />`,
+        ...paths
+          .filter((path) => path.startsWith('/changelog/'))
+          .map((path) => `<link href="${ORIGIN}${path}" />`),
       ].join('\n'),
     );
     const result = spawnSync(process.execPath, [CHECK, ...args], {

@@ -117,10 +117,10 @@ describe('demo playground chrome', () => {
   it('links the logo and a back link to the website', () => {
     render(<DemoPlayground />);
     expect(screen.getByRole('link', { name: 'Goodboy website' }).getAttribute('href')).toBe(
-      'https://goodboy-ai.dev/?theme=dark',
+      'https://getgoodboy.dev/?theme=dark',
     );
-    expect(screen.getByRole('link', { name: 'goodboy-ai.dev' }).getAttribute('href')).toBe(
-      'https://goodboy-ai.dev/?theme=dark',
+    expect(screen.getByRole('link', { name: 'getgoodboy.dev' }).getAttribute('href')).toBe(
+      'https://getgoodboy.dev/?theme=dark',
     );
   });
 
@@ -161,7 +161,7 @@ describe('demo playground chrome', () => {
       within(closing)
         .getByRole('link', { name: /Download for macOS/ })
         .getAttribute('href'),
-    ).toBe('https://goodboy-ai.dev/?theme=dark#install');
+    ).toBe('https://getgoodboy.dev/?theme=dark#install');
     expect(within(closing).getByRole('link', { name: 'Star on GitHub' }).getAttribute('href')).toBe(
       'https://github.com/akhayam99/goodboy',
     );
@@ -245,7 +245,7 @@ describe('demo playground chrome', () => {
       within(closing)
         .getByRole('link', { name: /Download for Linux/ })
         .getAttribute('href'),
-    ).toBe('https://goodboy-ai.dev/?theme=dark#install');
+    ).toBe('https://getgoodboy.dev/?theme=dark#install');
     expect(screen.queryAllByRole('link', { name: /Download for macOS/ })).toHaveLength(0);
   });
 
@@ -271,7 +271,7 @@ describe('demo playground chrome', () => {
       within(screen.getByTestId('demo-closing'))
         .getByRole('link', { name: /Download for macOS/ })
         .getAttribute('href'),
-    ).toBe('https://goodboy-ai.dev/?theme=light#install');
+    ).toBe('https://getgoodboy.dev/?theme=light#install');
   });
 
   it('draws no rail, no chapter title and no footer navigation around the stage', () => {

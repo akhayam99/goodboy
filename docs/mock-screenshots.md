@@ -58,7 +58,7 @@ import.meta.env.VITE_GOODBOY_MOCK === '1' && import.meta.env.MODE !== 'test'`.
 site into the gitignored `apps/desktop/dist-demo/`. The script in
 `apps/desktop/package.json` enables `VITE_GOODBOY_MOCK=1`, uses mode `demo`
 and sets a relative asset base, so the same output serves the root of
-`demo.goodboy-ai.dev` and `vite preview` without the Tauri runtime. It uses the existing mock entry in `apps/desktop/src/main.tsx`.
+`demo.getgoodboy.dev` and `vite preview` without the Tauri runtime. It uses the existing mock entry in `apps/desktop/src/main.tsx`.
 `apps/desktop/src/shared/lib/scrollerStyle.ts` returns the browser scrollbar
 default before scene IPC is installed, so the root provider does not call
 native IPC during that first mount.
@@ -91,7 +91,7 @@ fails CI on any of the three under `MockScene/`.
 
 ### Published demo
 
-The demo lives at `demo.goodboy-ai.dev`, a Vercel project of its own next to
+The demo lives at `demo.getgoodboy.dev`, a Vercel project of its own next to
 the website's. `apps/desktop/vercel.json` holds the build: no framework,
 `pnpm install --frozen-lockfile --ignore-scripts` (the root `prepare` runs
 `lefthook install`, which fails without a `.git` folder, and the demo needs no
@@ -143,7 +143,7 @@ The owner sets these by hand in the Vercel project, since `vercel.json` cannot:
 - Production Branch `main`, Node.js version 22.x or later.
 - Environment variable `ENABLE_EXPERIMENTAL_COREPACK=1`, so the build uses the
   `packageManager` pin in the root `package.json`.
-- Domain `demo.goodboy-ai.dev`, with the DNS record Vercel asks for.
+- Domain `demo.getgoodboy.dev`, with the DNS record Vercel asks for.
 - Web Analytics on for this project, which serves `/_vercel/insights/script.js`,
   and Speed Insights off. Leave every other environment variable empty:
   anything named `VITE_*` would ship in the bundle.
@@ -387,7 +387,7 @@ navigation around the app: the page is the top bar, the stage and the dock. A
 done tick carries a check, the open one is selected, a locked one is muted. Each
 tick names its group and its "n of m" count to a screen reader, and a hidden
 `h1` carries the group title. Get Goodboy joins the ticks as a sixth tick once
-every group is done. A tick label never wraps. Below 1280 px the goodboy-ai.dev
+every group is done. A tick label never wraps. Below 1280 px the getgoodboy.dev
 link leaves the top bar, and below 1024 px the Playground word goes and Show
 hint, Hide hints and Restart keep only their icon (`DemoTopBar`), so every tick
 and Get fit from 768 px up. Keys still move between groups (`useDemoKeys`).
@@ -424,7 +424,7 @@ to the playground. While a step runs after its press, the dock shows the step's 
 320ms crossfade of a frame swap to end, so a hint never lands on the frame
 that is fading out.
 Restart clears every group and goes back to the first step of Set up. The top bar's
-left side holds the logo and a goodboy-ai.dev link back to the website (both
+left side holds the logo and a getgoodboy.dev link back to the website (both
 carry the current `?theme=`). The download lives only on the Get Goodboy
 screen (`DemoClosing`) and follows the visitor's system (`currentPlatform`,
 `closingCopyOf`): Download for macOS, Download for Linux, or on Windows a note

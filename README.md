@@ -10,9 +10,9 @@ Run them side by side and let Goodboy pick the right model and effort for every 
 One goal in, a reviewed branch out. Free, with no account.<br>
 Goodboy pushes nothing until you say so. The app has no servers of ours.
 
-<a href="https://goodboy-ai.dev"><img src="./docs/readme/readme-hero-dark.webp" width="100%" alt="A Harborline session: the Lead runs three agents on one task, tests run below and the changes sit on the right"></a>
+<a href="https://getgoodboy.dev"><img src="./docs/readme/readme-hero-dark.webp" width="100%" alt="A Harborline session: the Lead runs three agents on one task, tests run below and the changes sit on the right"></a>
 
-[Live demo](https://demo.goodboy-ai.dev) &nbsp;&bull;&nbsp; [Features](#what-it-does) &nbsp;&bull;&nbsp; [Documentation](#documentation) &nbsp;&bull;&nbsp; [Changelog](./CHANGELOG.md)
+[Live demo](https://demo.getgoodboy.dev) &nbsp;&bull;&nbsp; [Features](#what-it-does) &nbsp;&bull;&nbsp; [Documentation](#documentation) &nbsp;&bull;&nbsp; [Changelog](./CHANGELOG.md)
 
 [![Stars](https://img.shields.io/github/stars/akhayam99/goodboy?style=flat&logo=github&label=stars&color=0e9aa4)](https://github.com/akhayam99/goodboy/stargazers)
 [![Release](https://img.shields.io/github/v/release/akhayam99/goodboy?style=flat&label=release&color=0e9aa4)](https://github.com/akhayam99/goodboy/releases/latest)
