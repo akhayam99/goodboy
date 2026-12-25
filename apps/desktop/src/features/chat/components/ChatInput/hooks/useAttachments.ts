@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AgentId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import type { DraftAttachment } from '../../../../../store/slices/agents/setAgentAttachments';
-import { deleteAttachment, readAttachment, writeAttachment } from '../../../turn';
+import { readAttachment, writeAttachment } from '../../../turn';
 import type { ShowToast } from '../../../../../shared/components/Toast';
 import {
   ATTACHMENT_LIMIT,
@@ -18,8 +18,7 @@ import {
   type PersistArgs,
 } from '../../../../../shared/hooks/usePendingAttachments';
 
-export type CleanupSentParams = {
-  readonly atts: ReadonlyArray<PendingAttachment>;
+export type ClearSentParams = {
   readonly agentId: AgentId;
 };
 
@@ -153,15 +152,7 @@ export const useAttachments = ({
     void restoreAttachments(stored, selectedAgentId);
   }, [selectedAgentId, sessionWorktree, restoreAttachments]);
 
-  const cleanupSentAttachments = useCallback(({ atts, agentId }: CleanupSentParams) => {
-    const worktree = sessionWorktreeRef.current;
-    if (worktree) {
-      for (const att of atts) {
-        if (att.relPath !== null) {
-          void deleteAttachment(worktree, att.relPath).catch(() => {});
-        }
-      }
-    }
+  const clearSentAttachments = useCallback(({ agentId }: ClearSentParams) => {
     useAppStore.getState().clearAgentAttachments(agentId);
   }, []);
 
@@ -211,7 +202,7 @@ export const useAttachments = ({
     onPaste,
     onFileInputChange,
     removeAttachment,
-    cleanupSentAttachments,
+    clearSentAttachments,
     files: {
       attachments,
       isDragging,

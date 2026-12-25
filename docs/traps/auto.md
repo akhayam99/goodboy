@@ -25,7 +25,7 @@ Every agent gets a `lastViewedAt` after its `lastFinishedAt`, or the chat marks 
 
 ### An agent page's composer takes its own agent id
 
-It never reads the session's `selectedAgentId`, which in an Auto session is often the root: the child would show the root's draft, queue and "running" state and send its message to Auto. `AgentDetailPane` gives `ChatView` the `agentId`, remounting the input per agent so a late failure dies with its page, and `ChatInput` threads it through `useAgentSelection`, `useTurnRouting` and `cleanupSentAttachments`. A new composer hook takes the id from there; `ChatInput/childComposer.test.tsx` pins it.
+It never reads the session's `selectedAgentId`, which in an Auto session is often the root: the child would show the root's draft, queue and "running" state and send its message to Auto. `AgentDetailPane` gives `ChatView` the `agentId`, remounting the input per agent so a late failure dies with its page, and `ChatInput` threads it through `useAgentSelection`, `useTurnRouting` and `clearSentAttachments`. A new composer hook takes the id from there; `ChatInput/childComposer.test.tsx` pins it.
 
 ### A prompt line never calls a possible action impossible
 

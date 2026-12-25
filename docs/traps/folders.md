@@ -37,7 +37,7 @@ Moving a legacy marker file into `.goodboy/session.json`:
 
 They stay at `file-versions/<session-id>/<version-id>-<name>` with a `file_versions` row. Everything new (the first copy, the index, staged runs, turn manifests) lives in `folder-versions/`, which older builds never read. A new place or name for the before copies is a new on-disk format and a minor release.
 
-Nothing is written inside the user's folder: a restore writes a temporary file beside the target and renames it over. Startup finishes a staged run only when it is not live and older than a minute, so a second window booting mid-turn never ends that turn early.
+Nothing is written inside the user's folder: a restore writes a temporary file beside the target and renames it over. It never removes a folder: when one now sits at the path of the file, the restore refuses with `FolderInTheWay` before it changes anything, forced or not. Startup finishes a staged run only when it is not live and older than a minute, so a second window booting mid-turn never ends that turn early.
 
 ### History of a folder is not where an agent may write
 
@@ -56,6 +56,10 @@ Unlinking forgets the first copy and staging, so `removeProject` reads `isTurnOp
 ### Attachments are checked twice
 
 The size ceiling and type whitelist run in the composer and again in `attachment.rs`, because paths also come from persisted turn events and an OS drop skips the picker. A stored name is reduced to `[A-Za-z0-9._-]` with no folder part, against traversal and shell-hostile names.
+
+### A sent file outlives its message box
+
+The composer and the sent message share one file, under one id, in `.goodboy/attachments` of the mount. A send clears the draft and never deletes the file: the transcript, Retry and the agent read it later. `attachment_cleanup_orphans` removes what neither `goal_attachments` nor a message in `turn_events` names, and only when the file is a day old, because a file is written before the row that names it. A new place that stores a `relPath` joins `referenced_paths` in `attachment.rs`.
 
 ### A dropped file is read through its handle
 

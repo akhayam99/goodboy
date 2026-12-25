@@ -837,7 +837,7 @@ describe('ChatInput, attachment persistence', () => {
     expect(readAttachmentMock).toHaveBeenCalledWith('/wt', 'attachments/att-pic.png');
   });
 
-  it('clears stored attachments and deletes the disk file on send', async () => {
+  it('clears the draft on send and keeps the file the message shows', async () => {
     mockStore.setState({ sessionWorktrees: { 'session-1': ['/wt'] } });
     const user = userEvent.setup();
     const { container } = render(<ChatInput session={makeSession()} />);
@@ -859,11 +859,9 @@ describe('ChatInput, attachment persistence', () => {
       }),
     );
     await waitFor(() => {
-      expect(deleteAttachmentMock).toHaveBeenCalledWith('/wt', 'attachments/att-pic.png');
-    });
-    await waitFor(() => {
       expect(mockStore.getState().agentAttachments['agent-1']).toBeUndefined();
     });
+    expect(deleteAttachmentMock).not.toHaveBeenCalled();
   });
 });
 

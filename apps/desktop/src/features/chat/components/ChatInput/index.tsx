@@ -71,7 +71,7 @@ export const ChatInput = ({
     onFileInputChange,
     removeAttachment,
     files,
-    cleanupSentAttachments,
+    clearSentAttachments,
     isRestored,
     attachOutputHandoffs,
   } = useAttachments({
@@ -86,7 +86,7 @@ export const ChatInput = ({
   const prefix = useChatPrefix({ session, value, setValue });
 
   const routing = useTurnRouting({ session, agentId: selectedAgentId });
-  const dispatch = useTurnDispatch({ sessionId: session.id, cleanupSentAttachments });
+  const dispatch = useTurnDispatch({ sessionId: session.id, clearSentAttachments });
 
   const { enqueue, sendNow, queued, sendHeldAnyway } = useComposerQueue({
     sessionId: session.id,
