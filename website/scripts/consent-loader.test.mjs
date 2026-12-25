@@ -15,7 +15,25 @@ const loaderOf = ({ file }) =>
     (tag) => tag.name === 'script' && (tag.body ?? '').includes('GTM_ID'),
   ).body;
 
-const boot = ({ file }) => {
+const PHONE =
+  'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36';
+
+const storage = () => {
+  const entries = new Map();
+  return {
+    getItem: (key) => entries.get(key) ?? null,
+    setItem: (key, value) => entries.set(key, value),
+    removeItem: (key) => entries.delete(key),
+  };
+};
+
+const boot = ({
+  file,
+  search = '',
+  userAgent = PHONE,
+  isWebdriver = false,
+  localStorage = storage(),
+}) => {
   const inserted = [];
   const timers = [];
   const reloads = [];
@@ -23,7 +41,10 @@ const boot = ({ file }) => {
     dataLayer: [],
     requestIdleCallback: (callback) => timers.push(callback),
     setTimeout: (callback) => timers.push(callback),
-    location: { reload: () => reloads.push('reload') },
+    location: { search, reload: () => reloads.push('reload') },
+    navigator: { userAgent, webdriver: isWebdriver },
+    localStorage,
+    URLSearchParams,
   };
   window.gtag = function () {
     window.dataLayer.push(arguments);
@@ -108,6 +129,54 @@ describe('templates', () => {
       next.window.goodboyConsent.onPreference(refused);
       next.flush();
       assert.equal(next.reloads.length, 0);
+    });
+  });
+
+  describe(`counted visits in ${file}`, () => {
+    const isCounted = (params) => boot({ file, ...params }).window.goodboyConsent.isCounted;
+
+    it('counts a person', () => {
+      assert.equal(isCounted({}), true);
+    });
+
+    it('leaves out crawlers and automated browsers', () => {
+      [
+        'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) Chrome/158.0.8127.107 Mobile Safari/537.36 (compatible; GoogleOther)',
+        'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) Chrome/158.0.8127.107 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+        'PromptingBot/1.0.0',
+        'Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/159.0.8154.107 Safari/537.36',
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Claude/20.3155.1 Chrome/156.0.8078.159 Safari/537.36',
+      ].forEach((userAgent) => assert.equal(isCounted({ userAgent }), false, userAgent));
+      assert.equal(isCounted({ isWebdriver: true }), false);
+    });
+
+    it('counts a phone whose brand ends in bot', () => {
+      const userAgent = 'Mozilla/5.0 (Linux; Android 11; CUBOT NOTE 20) Chrome/159.0.0.0 Mobile';
+      assert.equal(isCounted({ userAgent }), true);
+    });
+
+    it('remembers ?count=off on the next page and forgets it with ?count=on', () => {
+      const localStorage = storage();
+      assert.equal(isCounted({ localStorage, search: '?count=off' }), false);
+      assert.equal(isCounted({ localStorage }), false);
+      assert.equal(isCounted({ localStorage, search: '?count=on' }), true);
+      assert.equal(isCounted({ localStorage }), true);
+    });
+
+    it('still counts when the browser blocks storage', () => {
+      const localStorage = {
+        getItem: () => {
+          throw new Error('blocked');
+        },
+      };
+      assert.equal(isCounted({ localStorage }), true);
+    });
+
+    it('loads nothing from Google on a browser that is switched off', () => {
+      const { window, inserted, flush } = boot({ file, search: '?count=off' });
+      window.goodboyConsent.onPreference(accepted);
+      flush();
+      assert.equal(inserted.length, 0);
     });
   });
 });

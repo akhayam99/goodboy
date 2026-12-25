@@ -9,6 +9,7 @@ import { Faq } from './sections/Faq';
 import { Install } from './sections/Install';
 import { Footer } from './sections/Footer';
 import { useReveal } from '../../hooks/useReveal';
+import { isVisitCounted } from '../../lib/isVisitCounted';
 
 export const HomePage = () => {
   useReveal();
@@ -25,7 +26,7 @@ export const HomePage = () => {
         <Install />
       </main>
       <Footer />
-      <Analytics />
+      <Analytics beforeSend={(event) => (isVisitCounted() ? event : null)} />
     </>
   );
 };

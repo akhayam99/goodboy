@@ -395,6 +395,16 @@ JavaScript, goes to `/cookies`. The policies are our own pages, `/privacy` and
 `STATIC_PAGES.ts` and `CONTENT_PAGES.tsx`; the controller line is `SITE.controller`.
 A change to what the site collects changes those two pages in the same commit.
 
+## Counted visits
+
+`head.html` sets `window.goodboyConsent.isCounted` before anything can count. It is false
+for a known crawler, for an automated browser and for a browser we switched off. When it is
+false, `website/src/lib/isVisitCounted.ts` drops the Vercel page view and the Tag Manager
+loader stops, even after consent. To keep your own visits out, open
+`https://getgoodboy.dev/?count=off` once in each browser you use, phone included. It writes
+`goodboy.count` to local storage, and `?count=on` removes it. A bot that sends the user agent
+of a normal browser still counts, so read the country and the referrer before you trust a peak.
+
 ## Tracking events
 
 Four actions carry an event, and no link text, class or menu is read. The spec is

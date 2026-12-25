@@ -14,6 +14,7 @@ export const COOKIE_SECTIONS: readonly LegalSection[] = [
     items: [
       'goodboy_consent, a first-party cookie that remembers your choice on the banner. It lasts 6 months.',
       'goodboy.release-assets, an entry in the session storage of your browser with the names and links of the download files, so the home page asks GitHub for them once per visit. It is gone when you close the tab.',
+      'goodboy.count, an entry in the local storage of your browser that keeps your visits out of our numbers. It is written only if you open the site with ?count=off at the end of the address, and ?count=on removes it.',
     ],
   },
   {
@@ -29,7 +30,7 @@ export const COOKIE_SECTIONS: readonly LegalSection[] = [
   {
     heading: 'Counted without a cookie',
     paragraphs: [
-      'The site and the demo at demo.getgoodboy.dev count page views with Vercel Web Analytics, which sets no cookie. It tells visits apart with a hash made from the request, which resets every day. It runs without consent because it stores nothing on your device.',
+      'The site and the demo at demo.getgoodboy.dev count page views with Vercel Web Analytics, which sets no cookie. It tells visits apart with a hash made from the request, which resets every day. It runs without consent because it stores nothing on your device. On the site, visits from known bots and automated browsers are not counted.',
     ],
   },
   {

@@ -22,8 +22,21 @@
     var GTM_ID = 'GTM-5NM3VX7Q';
     var consent = w.goodboyConsent;
     var isLoaded = false;
+    var AUTOMATED = /compatible;|bot\/|headless|claude\//i;
+    var isSwitchedOff = function () {
+      try {
+        var choice = new w.URLSearchParams(w.location.search).get('count');
+        if (choice === 'off') w.localStorage.setItem('goodboy.count', 'off');
+        if (choice === 'on') w.localStorage.removeItem('goodboy.count');
+        return w.localStorage.getItem('goodboy.count') === 'off';
+      } catch (error) {
+        return false;
+      }
+    };
+    consent.isCounted =
+      !isSwitchedOff() && !w.navigator.webdriver && !AUTOMATED.test(w.navigator.userAgent);
     var load = function () {
-      if (isLoaded || !consent.isMeasurementGranted) return;
+      if (isLoaded || !consent.isMeasurementGranted || !consent.isCounted) return;
       isLoaded = true;
       w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
       var first = d.getElementsByTagName('script')[0];

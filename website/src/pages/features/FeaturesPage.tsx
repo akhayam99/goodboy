@@ -7,6 +7,7 @@ import { LATEST_VERSION } from '../../data/latestVersion';
 import { Footer } from '../home/sections/Footer';
 import { Nav } from '../home/sections/Nav';
 import { useReveal } from '../../hooks/useReveal';
+import { isVisitCounted } from '../../lib/isVisitCounted';
 import { SITE } from '../../lib/site';
 import { Cluster, type FeatureCluster } from './Cluster';
 import { ClusterRail } from './ClusterRail';
@@ -56,7 +57,7 @@ export const FeaturesPage = () => {
         </div>
       </main>
       <Footer />
-      <Analytics />
+      <Analytics beforeSend={(event) => (isVisitCounted() ? event : null)} />
     </>
   );
 };

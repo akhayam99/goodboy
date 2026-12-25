@@ -1,4 +1,5 @@
 import { inject } from '@vercel/analytics';
+import { isVisitCounted } from '../../lib/isVisitCounted';
 import { mountRoot } from '../../lib/mountRoot';
 import type { NavSection } from '../../lib/NavSection';
 import { Nav } from '../home/sections/Nav';
@@ -28,4 +29,6 @@ if (navRoot !== null) {
   });
 }
 
-inject();
+if (isVisitCounted()) {
+  inject();
+}
