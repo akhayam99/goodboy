@@ -48,6 +48,7 @@ type Params = {
   readonly notices?: AttachmentDropNotices;
   readonly persistToDisk?: (att: PersistArgs) => Promise<string | null>;
   readonly isAccepted?: (file: AttachableFile) => boolean;
+  readonly keptCount?: number;
 };
 
 type DroppedPaths = {
@@ -78,6 +79,7 @@ export const usePendingAttachments = ({
   notices = COMPOSER_DROP_NOTICES,
   persistToDisk,
   isAccepted = isAllowedAttachment,
+  keptCount = 0,
 }: Params) => {
   const [attachments, setAttachments] = useState<ReadonlyArray<PendingAttachment>>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -99,7 +101,7 @@ export const usePendingAttachments = ({
         return;
       }
       setAttachments((previous) => {
-        const room = ATTACHMENT_LIMIT - previous.length;
+        const room = ATTACHMENT_LIMIT - keptCount - previous.length;
         if (accepted.length > room) {
           showToast({ kind: 'warning', message: ATTACHMENT_LIMIT_NOTICE });
         }
@@ -109,7 +111,7 @@ export const usePendingAttachments = ({
         return [...previous, ...accepted.slice(0, room)];
       });
     },
-    [showToast],
+    [showToast, keptCount],
   );
 
   const addFiles = useCallback(

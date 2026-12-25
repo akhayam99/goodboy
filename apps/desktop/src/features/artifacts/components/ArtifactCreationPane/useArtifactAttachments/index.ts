@@ -13,6 +13,7 @@ import type { ArtifactAttachment } from '../../../artifactAttachments';
 
 type Params = Readonly<{
   sessionId: SessionId;
+  initial: ReadonlyArray<ArtifactAttachment>;
   onChange: (attachments: ReadonlyArray<ArtifactAttachment>) => void;
 }>;
 
@@ -38,12 +39,14 @@ const DROP_NOTICES: AttachmentDropNotices = {
 
 export const useArtifactAttachments = ({
   sessionId,
+  initial,
   onChange,
 }: Params): ArtifactAttachmentsHandle => {
   const worktree = useAppStore((s) => s.sessionWorktrees[sessionId]?.[0] ?? null);
   const worktreeRef = useRef<string | null>(worktree);
   worktreeRef.current = worktree;
   const [note, setNote] = useState<string | null>(null);
+  const [kept, setKept] = useState<ReadonlyArray<ArtifactAttachment>>(initial);
 
   const persistToDisk = useCallback(async (att: PersistArgs): Promise<string | null> => {
     const dir = worktreeRef.current;
@@ -68,9 +71,10 @@ export const useArtifactAttachments = ({
       enabled: worktree !== null,
       notices: DROP_NOTICES,
       persistToDisk,
+      keptCount: kept.length,
     });
 
-  const emitted: ReadonlyArray<ArtifactAttachment> = attachments.flatMap((attachment) =>
+  const added: ReadonlyArray<ArtifactAttachment> = attachments.flatMap((attachment) =>
     attachment.relPath === null
       ? []
       : [
@@ -82,7 +86,8 @@ export const useArtifactAttachments = ({
           },
         ],
   );
-  const hasUnstored = emitted.length < attachments.length;
+  const emitted = [...kept, ...added];
+  const hasUnstored = added.length < attachments.length;
 
   useEffect(() => {
     if (!hasUnstored) {
@@ -117,6 +122,7 @@ export const useArtifactAttachments = ({
       if (target !== undefined) {
         forget({ relPath: target.relPath });
       }
+      setKept((previous) => previous.filter((entry) => entry.id !== id));
       setAttachments((previous) => previous.filter((entry) => entry.id !== id));
     },
     [forget, setAttachments],
@@ -126,6 +132,7 @@ export const useArtifactAttachments = ({
     for (const entry of emittedRef.current) {
       forget({ relPath: entry.relPath });
     }
+    setKept([]);
     setAttachments([]);
   }, [forget, setAttachments]);
 
