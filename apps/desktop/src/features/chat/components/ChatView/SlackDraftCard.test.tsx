@@ -187,4 +187,34 @@ describe('SlackDraftCard inside the transcript', () => {
     expect(client.slackPostReply).not.toHaveBeenCalled();
     expect(useAppStore.getState().sessionSlackDrafts[SESSION_ID]).toEqual([]);
   });
+
+  it('says why a reply did not go out and keeps the draft', async () => {
+    client.slackPostReply.mockRejectedValueOnce(new Error('channel_not_found'));
+    renderTranscript([draft]);
+    await screen.findByText('Reply ready for #payments');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      "Couldn't send the reply. channel_not_found",
+    );
+    expect(drafts.decideSlackDraft).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(client.slackPostReply).toHaveBeenCalledTimes(2));
+  });
+
+  it('never posts a reply twice when only the draft failed to close', async () => {
+    drafts.decideSlackDraft.mockRejectedValueOnce(new Error('database is locked'));
+    renderTranscript([draft]);
+    await screen.findByText('Reply ready for #payments');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      "The reply is in Slack. Couldn't mark it as sent. database is locked",
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as sent' }));
+
+    await waitFor(() => expect(drafts.decideSlackDraft).toHaveBeenCalledTimes(2));
+    expect(client.slackPostReply).toHaveBeenCalledTimes(1);
+  });
 });
