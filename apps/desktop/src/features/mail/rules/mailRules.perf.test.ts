@@ -15,6 +15,11 @@ describe('mail rules in time', () => {
     ['digits', '1 is your '.repeat(9_000)],
     ['links', 'https://github.com/a/b/pull/'.repeat(4_000)],
     ['keys', 'AAAAAAAAAA-'.repeat(8_000)],
+    ['years after a cue', 'code 2027 '.repeat(9_000)],
+    ['split digits', 'pin 1 2 3 '.repeat(9_000)],
+    ['link paths', 'https://a.example/login?'.repeat(4_000)],
+    ['one link', `https://a.example/verify/${'a-'.repeat(45_000)}`],
+    ['passwords', 'password: '.repeat(9_000)],
   ])('stays fast on repeated %s', (_, text) => {
     const from = 'no-reply@unknown.example';
     const start = performance.now();

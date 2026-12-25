@@ -7,18 +7,6 @@ const DAYS = [
 ];
 
 export const MAIL_WORDS = {
-  private: phrasePatternOf({
-    phrases: [
-      '(?:verification|security|sign[- ]?in|login|one[- ]time|access) code',
-      'codice (?:di (?:verifica|accesso|sicurezza)|otp|monouso)',
-      'tuo codice|your (?:[\\w-]{1,40} ){0,3}code',
-      '\\d{3,8} (?:is your|[eè] il (?:tuo )?codice)',
-      '(?:reset|change) your password|(?:reimposta|cambia|recupera) la (?:tua )?password',
-      "(?:sign|log) in to|accedi a|magic link|link (?:di|per l['’]) ?accesso",
-      'link works once|link (?:scade|vale|funziona) (?:tra|per|una)',
-      '(?:code|link) (?:expires|is valid)|2fa|otp',
-    ],
-  }),
   invoice: phrasePatternOf({
     phrases: [
       'invoice|payment (?:due|reminder)|amount due',

@@ -16,6 +16,10 @@ const HOSTILE: ReadonlyArray<readonly [string, string]> = [
   ['code words', 'code 123456 '],
   ['split digits', '123 456 '],
   ['backticks', '`'],
+  ['password names', 'password: '],
+  ['password blanks', 'password      '],
+  ['code groups', 'code AB12-'],
+  ['spaced digits', 'pin 1 '],
 ];
 
 describe('maskMailSecrets on hostile text', () => {

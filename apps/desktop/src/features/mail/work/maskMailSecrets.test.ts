@@ -16,9 +16,24 @@ describe('maskMailSecrets', () => {
   });
 
   it.each([
+    ['Your code is AB12-CD34.', 'AB12-CD34'],
+    ['confirmation code: R4T-9PQ', 'R4T-9PQ'],
+    ['Your code: 4 8 2 9 1 3', '4 8 2 9 1 3'],
+    ['password: something', 'something'],
+    ['Passwort: geheim', 'geheim'],
+    ['La password è Xy7#kq2m', 'Xy7#kq2m'],
+    ['Ihr Code 482913', '482913'],
+    ['Tu código 482913', '482913'],
+  ])('covers %s', (text, secret) => {
+    expect(mask(text)).not.toContain(secret);
+  });
+
+  it.each([
     'The export fails with error code 500 on 2 invoices.',
     'Il codice fiscale non entra: servono 340 euro entro il 2027.',
     'Invoice 4021 from Cascadia is due.',
+    'The code for HBL-412 is merged.',
+    'The password is wrong again.',
   ])('keeps the plain number in %s', (text) => {
     expect(mask(text)).toBe(text);
   });
