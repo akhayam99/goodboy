@@ -357,7 +357,7 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
     doneLabel: ({ facts }) => `${numberLabel({ facts })} merges when its checks pass.`,
     confirm: ({ facts }) => ({
       title: `Merge ${numberLabel({ facts })} when its checks pass?`,
-      description: 'Merges once every check passes. Cancel auto-merge stops it.',
+      description: 'GitHub merges it once every check passes. Cancel auto-merge stops it.',
       confirmLabel: NAMES.mergeWhenGreen,
       role: 'primary',
       choice: {
@@ -370,7 +370,7 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
       writeAutoMerge({
         facts,
         env,
-        unsupported: "This pull request can't merge when green",
+        unsupported: "This pull request can't merge by itself",
         write: ({ port }) =>
           port.mergeWhenGreen?.({
             method: isMergeMethod(choice) ? choice : defaultMergeMethod({ facts }),

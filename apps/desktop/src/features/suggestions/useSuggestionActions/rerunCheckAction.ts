@@ -1,7 +1,6 @@
 import type { ProjectId, WorkspaceId } from '@goodboy/types';
 import { NAMES } from '../../../shared/utils/names';
-import { rerunNotes } from '../../integrations/github/rerunNotes';
-import { rerunFailedJobs } from '../../integrations/github/rerunFailedJobs';
+import { checkReruns } from '../../integrations/github/checkReruns';
 import type { SessionSuggestion } from '../types';
 import type { SuggestionActions } from '.';
 
@@ -25,7 +24,13 @@ export const rerunCheckAction = ({
     if (projectId === null) {
       return;
     }
-    await rerunFailedJobs({ runId: payload.runId, cwd: payload.cwd, workspaceId, projectId });
-    rerunNotes.note({ mountId: payload.mountId, at: Date.now() });
+    await checkReruns.ask({
+      urls: [payload.detailsUrl],
+      runId: payload.runId,
+      mountId: payload.mountId,
+      cwd: payload.cwd,
+      workspaceId,
+      projectId,
+    });
   },
 });

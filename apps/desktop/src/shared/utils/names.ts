@@ -247,7 +247,7 @@ export const NAMES = {
   home: 'Home',
   workspaces: 'Workspaces',
   mergeInOrder: 'Merge in order',
-  mergeWhenGreen: 'Merge when green',
+  mergeWhenGreen: 'Merge when checks pass',
   stopAfterThisOne: 'Stop after this one',
   workflows: 'Workflows',
   chat: 'Chat',

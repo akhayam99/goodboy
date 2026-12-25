@@ -486,15 +486,15 @@ describe('BranchHeader actions by state', () => {
     expect(screen.queryByTestId('branch-queue-line')).toBeNull();
   });
 
-  it('adds Cancel auto-merge to the menu of a queued pull request that allows it', () => {
+  it('draws Cancel auto-merge beside a queued pull request that allows it, and not in the menu too', () => {
     const queued: PullRequestState = { ...PR, isDraft: false, state: 'queued', isAutoMerge: true };
     withRequest(queued);
     status = statusOf({});
     renderHeader({ pr: queued });
 
+    screen.getByRole('button', { name: 'Cancel auto-merge' });
     fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
-
-    screen.getByRole('menuitem', { name: /Cancel auto-merge/ });
+    expect(screen.queryByRole('menuitem', { name: /Cancel auto-merge/ })).toBeNull();
   });
 
   it('puts Push N as the primary ahead of Publish and Retry, counting commits ahead of origin', () => {
@@ -766,6 +766,66 @@ describe('BranchHeader overflow', () => {
     const labels = screen.queryAllByRole('menuitem').map((item) => item.textContent ?? '');
     expect(labels.some((label) => label.startsWith('Open in Terminal'))).toBe(false);
     expect(labels.some((label) => /Edit commits|Restore a backup/.test(label))).toBe(false);
+  });
+});
+
+describe('Merge when checks pass', () => {
+  const waiting: PullRequestState = {
+    ...PR,
+    isDraft: false,
+    checks: 'pending',
+    reviewDecision: 'approved',
+    headSha: 'a41c9e2b7d3',
+  };
+  const button = () => screen.queryByRole('button', { name: 'Merge when checks pass' });
+
+  it('is the second button while the checks are all that is missing', async () => {
+    withRequest(waiting);
+    status = statusOf({});
+    renderHeader({ pr: waiting });
+
+    expect(primaries()).toHaveLength(0);
+    expect(secondaries().map((node) => node.textContent)).toEqual(['Merge when checks pass']);
+    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
+    expect(screen.queryByRole('menuitem', { name: /Merge when/ })).toBeNull();
+  });
+
+  it('asks first and says who merges', async () => {
+    withRequest(waiting);
+    status = statusOf({});
+    renderHeader({ pr: waiting });
+
+    const press = button();
+    if (press === null) {
+      throw new Error('no button');
+    }
+    fireEvent.click(press);
+
+    screen.getByText('Merge #318 when its checks pass?');
+    screen.getByText(/GitHub merges it once every check passes/);
+  });
+
+  it.each([
+    { name: 'a review is missing', pr: { ...waiting, reviewDecision: 'review_required' as const } },
+    { name: 'the checks passed', pr: { ...waiting, checks: 'success' as const } },
+    { name: 'a check failed', pr: { ...waiting, checks: 'failure' as const } },
+    { name: 'it conflicts', pr: { ...waiting, mergeable: false } },
+  ])('is not there while $name', ({ pr }) => {
+    withRequest(pr);
+    status = statusOf({});
+    renderHeader({ pr });
+
+    expect(button()).toBeNull();
+  });
+
+  it('becomes Cancel auto-merge once it is on', () => {
+    const armed = { ...waiting, isAutoMerge: true };
+    withRequest(armed);
+    status = statusOf({});
+    renderHeader({ pr: armed });
+
+    expect(button()).toBeNull();
+    expect(secondaries().map((node) => node.textContent)).toEqual(['Cancel auto-merge']);
   });
 });
 

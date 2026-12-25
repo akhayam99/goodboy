@@ -80,6 +80,7 @@ export type BranchActions = {
   readonly secondary: BranchPrimary | null;
 };
 
+const AUTO_MERGE_NOTE = 'GitHub merges it by itself once every check passes';
 const REVIEW_PUSH_ID = 'review.push';
 const SESSION_ARCHIVE_ID = 'session.archive';
 
@@ -402,7 +403,7 @@ const stepsFor = ({
   });
 };
 
-export const branchActionsOf = ({ ...facts }: Params): BranchActions => {
+const stepActionsOf = ({ ...facts }: Params): BranchActions => {
   const steps = stepsFor(facts);
   const step = steps[0] ?? null;
   if (step === null || step === 'working') {
@@ -431,6 +432,25 @@ export const branchActionsOf = ({ ...facts }: Params): BranchActions => {
   return { steps, step, primary, secondary };
 };
 
+type AutoMergeParams = DiffStopParams & Pick<Params, 'pullRequest'>;
+
+const autoMergeOf = ({ pullRequest, ...stop }: AutoMergeParams): BranchPrimary | null => {
+  const cancel = find({ actions: pullRequest, id: 'pullRequest.cancelAutoMerge' });
+  if (cancel !== null) {
+    return fromAction({ source: 'pullRequest', action: cancel });
+  }
+  const merge = find({ actions: pullRequest, id: 'pullRequest.mergeWhenGreen' });
+  if (merge === null || merge.blockedReason !== null || isRebaseStopped(stop)) {
+    return null;
+  }
+  return { ...fromAction({ source: 'pullRequest', action: merge }), note: AUTO_MERGE_NOTE };
+};
+
+export const branchActionsOf = ({ ...facts }: Params): BranchActions => {
+  const actions = stepActionsOf(facts);
+  return actions.secondary === null ? { ...actions, secondary: autoMergeOf(facts) } : actions;
+};
+
 export type BranchMenuSource = 'pullRequest' | 'diff';
 
 type BranchMenuRow = {
@@ -449,7 +469,6 @@ export const BRANCH_MENU: ReadonlyArray<ReadonlyArray<BranchMenuRow>> = [
   [
     { source: 'pullRequest', id: 'pullRequest.convertToDraft' },
     { source: 'pullRequest', id: 'pullRequest.markReady' },
-    { source: 'pullRequest', id: 'pullRequest.mergeWhenGreen' },
     { source: 'pullRequest', id: 'pullRequest.cancelAutoMerge' },
     { source: 'diff', id: BRANCH_PUSH_ROW },
     { source: 'diff', id: 'diff.rebaseOnto' },

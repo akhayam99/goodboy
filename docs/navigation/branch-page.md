@@ -202,6 +202,11 @@ you is on it (counted for the shown request only, `pullRequestThreadsOf`), on a
 queued or merged one, or while a banner holds the next action. On someone else's
 open request the step is `Review` (`pullRequest.writeReview`).
 
+The second button is `Merge when checks pass` (`pullRequest.mergeWhenGreen`) while the
+running checks are the one thing missing, on GitHub only: its tooltip and its question
+say that GitHub does the merge. While it is on, the same place holds `Cancel
+auto-merge` (`autoMergeOf`).
+
 Without a pull request the comment steps come first, then `branchNextStepOf`: `Push
 N commits` while commits are not on origin, `Rebase on main` while behind, and none
 once pushed and up to date, where the create form's `Create pull request` is the
@@ -257,7 +262,7 @@ for another. An own open pull request always holds seven:
 - `Rebase…` opens `RebaseOntoRow` with the branch's own base picked, or pick another.
 - The push joins the second group only while the header does not draw it
   (`branchShownIdsOf`): a comment leads, main moved, or the online copy moved.
-- `Merge when green` and `Cancel auto-merge` join it while they apply.
+- `Cancel auto-merge` joins it only while the header can't draw it.
 - A merge that is blocked has no row: the merge box says why. Edit title and
   description is a click on the text, Request review is `+` at Reviewers, Change base
   is the target in the line, and Copy patch is in the palette.

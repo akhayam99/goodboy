@@ -9,7 +9,6 @@ describe('the branch menu', () => {
       [
         'pullRequest.convertToDraft',
         'pullRequest.markReady',
-        'pullRequest.mergeWhenGreen',
         'pullRequest.cancelAutoMerge',
         'diff.push',
         'diff.rebaseOnto',
