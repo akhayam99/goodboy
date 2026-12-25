@@ -117,4 +117,6 @@ Give each workspace its own window, so switching doesn't interrupt running agent
 
 If you close a window while its agents work, Goodboy asks once with **Stop 2 agents** or **Cancel**. An agent that doesn't stop says so, with **Close anyway**. On a Mac the main window hides instead of closing, so agents keep working, and the dock icon brings it back.
 
+**Quit Goodboy** in the menu bar and ⌘Q ask too when agents work, in any window: **Stop 3 agents and quit** or **Cancel**. Your agents wait with **Continue** when you are back. With no agent at work Goodboy quits at once. Quit from the Dock doesn't ask yet, and a log out, a shutdown or an update never waits for an answer.
+
 Switching workspace or disconnecting one stops its agents the way **Stop** does. On return each one reads **Stopped by you** with **Continue**, and nothing half done reads Done. If an agent doesn't stop, you stay where you are. Nothing is switched or disconnected, a warning says so, and you can stop the agent and try again.

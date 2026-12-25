@@ -3,6 +3,9 @@ use std::fs;
 use std::path::Path;
 
 const IN_MEMORY_SYNC_COMMANDS: &[&str] = &[
+    "app_quit.rs::app_quit_claim",
+    "app_quit.rs::app_quit_confirm",
+    "app_quit.rs::app_quit_stopped",
     "db.rs::db_path",
     "frame_protocol.rs::frame_release",
     "frame_protocol.rs::frame_stage",
