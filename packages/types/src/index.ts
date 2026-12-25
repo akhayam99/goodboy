@@ -598,4 +598,5 @@ export type {
   SearchQuery,
 } from './search';
 export * from './calendar';
+export * from './mail';
 export * from './meeting-recorder';

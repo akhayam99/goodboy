@@ -1,0 +1,117 @@
+export type MailAccountId = string & { readonly __brand: 'MailAccountId' };
+
+export type MailAccount = Readonly<{
+  id: MailAccountId;
+  address: string;
+  host: string;
+  port: number;
+  createdAt: number;
+}>;
+
+export type MailConnectRequest = Readonly<{
+  address: string;
+  host: string;
+  port: number;
+  password: string;
+}>;
+
+export const MAIL_FAILURE_KINDS = [
+  'sign_in_refused',
+  'host_refused',
+  'network',
+  'timeout',
+  'keychain',
+  'refused',
+  'failed',
+] as const;
+export type MailFailureKind = (typeof MAIL_FAILURE_KINDS)[number];
+
+export type MailAccountFailure = Readonly<{
+  accountId: MailAccountId;
+  kind: MailFailureKind;
+  message: string;
+}>;
+
+export type MailBoxName = 'inbox' | 'sent';
+
+export type MailInvite = Readonly<{
+  uid: string;
+  method: 'REQUEST' | 'REPLY' | 'CANCEL';
+}>;
+
+export type MailAttachment = Readonly<{
+  name: string;
+  mimeType: string;
+  size: number;
+}>;
+
+export type MailMessage = Readonly<{
+  id: string;
+  accountId: MailAccountId;
+  box: MailBoxName;
+  uid: number;
+  from: Readonly<{ name: string; address: string }>;
+  to: ReadonlyArray<string>;
+  cc: ReadonlyArray<string>;
+  replyTo: string | null;
+  subject: string;
+  at: number;
+  text: string;
+  isTextCut: boolean;
+  headers: Readonly<Record<string, string>>;
+  refs: ReadonlyArray<string>;
+  invite: MailInvite | null;
+  isVerified: boolean;
+  signedBy: string | null;
+  linkHosts: ReadonlyArray<string>;
+  attachments: ReadonlyArray<MailAttachment>;
+}>;
+
+export type MailListRequest = Readonly<{
+  accounts: ReadonlyArray<MailAccount>;
+  since: number;
+}>;
+
+export type MailList = Readonly<{
+  items: ReadonlyArray<MailMessage>;
+  failedAccounts: ReadonlyArray<MailAccountFailure>;
+}>;
+
+export type MailDraftRequest = Readonly<{
+  account: MailAccount;
+  to: string;
+  subject: string;
+  text: string;
+  inReplyTo: string | null;
+  refs: ReadonlyArray<string>;
+}>;
+
+export type MailSenderLogo = Readonly<{
+  domain: string;
+  logo: string | null;
+}>;
+
+export type MailDomainAge = Readonly<{
+  domain: string;
+  registeredAt: number | null;
+}>;
+
+export const MAIL_MARK_KINDS = ['done', 'later', 'seen'] as const;
+export type MailMarkKind = (typeof MAIL_MARK_KINDS)[number];
+
+export type MailMark = Readonly<{
+  rowHash: string;
+  kind: MailMarkKind;
+  lastMailAt: number;
+  until: number | null;
+  createdAt: number;
+}>;
+
+export const MAIL_HIDE_KINDS = ['sender', 'pile', 'zone'] as const;
+export type MailHideKind = (typeof MAIL_HIDE_KINDS)[number];
+
+export type MailHide = Readonly<{
+  kind: MailHideKind;
+  value: string;
+  createdAt: number;
+}>;
