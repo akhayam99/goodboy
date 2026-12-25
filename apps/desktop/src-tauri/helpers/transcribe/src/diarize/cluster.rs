@@ -308,14 +308,14 @@ pub fn turns_of(voices: &[Voice]) -> Result<Vec<Turn>, ClusterError> {
     if usable.len() < MIN_VOICES || span_of(&usable) < MIN_CALL_MS {
         return Err(ClusterError::TooShort);
     }
-    let turns = absorb_short(merged(spans_by_voice(&usable)));
-    let speakers = turns
-        .iter()
-        .map(|turn| turn.speaker)
-        .max()
-        .map_or(0, |top| top + 1);
-    if speakers < 2 {
+    let mut turns = absorb_short(merged(spans_by_voice(&usable)));
+    let held: Vec<usize> = turns.iter().map(|turn| turn.speaker as usize).collect();
+    let speakers = in_order_of_appearance(&held);
+    if speakers.iter().all(|speaker| *speaker == 0) {
         return Err(ClusterError::OneVoice);
+    }
+    for (turn, speaker) in turns.iter_mut().zip(speakers) {
+        turn.speaker = speaker;
     }
     Ok(turns)
 }
@@ -398,6 +398,39 @@ mod tests {
         ];
         let turns = turns_of(&voices).unwrap();
         assert_eq!(turns.len(), 4);
+    }
+
+    fn first_word(embedding: [f32; 3]) -> Voice {
+        Voice {
+            start_ms: 0,
+            end_ms: 1_200,
+            embedding: embedding.to_vec(),
+        }
+    }
+
+    #[test]
+    fn a_first_word_joined_to_the_only_other_voice_gives_no_speakers() {
+        let voices = vec![
+            first_word(ADA),
+            voice(2, 30, TEO),
+            voice(30, 60, TEO),
+            voice(60, 90, TEO),
+        ];
+        assert_eq!(turns_of(&voices), Err(ClusterError::OneVoice));
+    }
+
+    #[test]
+    fn speakers_are_counted_from_zero_after_a_first_word_is_joined() {
+        const MIA: [f32; 3] = [0.0, 1.0, 0.0];
+        let voices = vec![
+            first_word(ADA),
+            voice(2, 30, TEO),
+            voice(30, 60, MIA),
+            voice(60, 90, TEO),
+        ];
+        let turns = turns_of(&voices).unwrap();
+        let speakers: Vec<u8> = turns.iter().map(|turn| turn.speaker).collect();
+        assert_eq!(speakers, [0, 1, 0]);
     }
 
     #[test]

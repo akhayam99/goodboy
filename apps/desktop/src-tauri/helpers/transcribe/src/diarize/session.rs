@@ -57,18 +57,12 @@ impl<E: Embedder> Session<E> {
         Ok(())
     }
 
-    pub fn spans(mut self) -> Vec<Turn> {
-        let mut voices = std::mem::take(&mut self.voices);
-        let spans = labelled(&voices);
-        for voice in &mut voices {
-            voice.embedding.iter_mut().for_each(|value| *value = 0.0);
-        }
-        spans
+    pub fn spans(self) -> Vec<Turn> {
+        labelled(&self.voices)
     }
 
-    pub fn finish(mut self) -> Result<Vec<Turn>, SessionError> {
-        let voices = std::mem::take(&mut self.voices);
-        turns_of(&voices).map_err(SessionError::Cluster)
+    pub fn finish(self) -> Result<Vec<Turn>, SessionError> {
+        turns_of(&self.voices).map_err(SessionError::Cluster)
     }
 }
 
