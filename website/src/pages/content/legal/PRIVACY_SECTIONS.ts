@@ -41,6 +41,7 @@ export const PRIVACY_SECTIONS: readonly LegalSection[] = [
     paragraphs: ['Access may be granted to providers that run the site for us:'],
     items: [
       'Vercel Inc. (United States) hosts the site and provides the cookieless visit counter. It processes usage data as described in Vercel privacy policy.',
+      `Plus Five Five, Inc. (United States) provides Resend, which receives and stores the messages you send to ${SITE.controller.email}. It processes your email address, the content of your message with any attachments, and delivery details such as the recipient and the time.`,
       'Google Ireland Limited (Ireland) provides Google Tag Manager, to manage tags and scripts, and Google Analytics 4, to analyze traffic and behavior. They process usage data, number of users, session statistics and tracking tools, and only after you accept. Google deletes IP addresses before the data is recorded in a data center, and it may use the data to contextualize and personalize ads in its own advertising network.',
     ],
   },
