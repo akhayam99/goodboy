@@ -10,7 +10,7 @@ const runMessageOf = ({ failure }: Params): string => {
   if (failure.cause.kind === 'timeout') {
     return 'The model CLI went quiet for too long and was stopped';
   }
-  return failure.reason ?? (failure.raw === '' ? NO_REASON : failure.raw);
+  return failure.reason ?? NO_REASON;
 };
 
 export class ProviderRunError extends Error {

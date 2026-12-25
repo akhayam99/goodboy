@@ -12,5 +12,5 @@ export const canUndoWholeTurnOf = ({ turn }: Params): boolean =>
       step.status !== 'done' ||
       step.undoId !== null ||
       step.inverse !== null ||
-      step.touched.every((touched) => touched.kind === 'place'),
+      (step.touched.length > 0 && step.touched.every((touched) => touched.kind === 'place')),
   );

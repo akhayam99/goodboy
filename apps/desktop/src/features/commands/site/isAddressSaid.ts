@@ -12,11 +12,14 @@ type AddressParams = {
   readonly address: string;
 };
 
-const PREFIX = /^(?:https?:\/\/)?(?:www\.)?/u;
+const PREFIX = /^(?:https?:\/\/)?(?:www\.)?/iu;
+const HOST = /^[^/?#]*/u;
 const SIGN_IN_PATHS: ReadonlyArray<string> = ['', '/login', '/signin', '/sign-in', '/sign_in'];
 
 const bareOf = ({ address }: AddressParams): string =>
-  trimEdges({ text: address.toLowerCase().replace(PREFIX, '') });
+  trimEdges({
+    text: address.replace(PREFIX, '').replace(HOST, (host) => host.toLowerCase()),
+  });
 
 export const isAddressSaid = ({ url, said }: Params): boolean => {
   if (isLoopbackHost({ host: new URL(url).hostname })) {

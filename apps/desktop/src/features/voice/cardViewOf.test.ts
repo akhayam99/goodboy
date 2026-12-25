@@ -272,6 +272,24 @@ describe('the card view', () => {
     });
   });
 
+  it('offers no undo when a step does not say what it touched', () => {
+    const deleted = {
+      ...STEP,
+      text: 'Delete all notifications',
+      undoId: null,
+      inverse: null,
+      touched: [],
+    };
+    const view = viewOf({
+      heard: heardOf({ verdict: 'planned' }),
+      heardTurn: turnOf({
+        status: 'done',
+        steps: [deleted, { ...STEP, index: 1, undoId: 'undo-1' }],
+      }),
+    });
+    expect(view).toMatchObject({ kind: 'done', canUndo: false });
+  });
+
   it('says what it does now, and shows the steps of a phrase with several', () => {
     const plan = planOf({ kind: 'confirm', text: 'Merge payments-api#318', verb: 'Merge' });
     const [asking] = plan.steps;

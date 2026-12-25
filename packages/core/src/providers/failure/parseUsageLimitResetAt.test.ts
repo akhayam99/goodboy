@@ -59,6 +59,19 @@ describe('parseUsageLimitResetAt', () => {
     ).toBe(Date.UTC(2026, 6, 30, 23, 0));
   });
 
+  it.each([
+    ['4am', Date.UTC(2026, 9, 24, 20, 0), Date.UTC(2026, 9, 25, 3, 0)],
+    ['12am', Date.UTC(2026, 9, 25, 10, 0), Date.UTC(2026, 9, 25, 23, 0)],
+    ['11pm', Date.UTC(2026, 2, 28, 22, 30), Date.UTC(2026, 2, 29, 21, 0)],
+  ])('keeps the local hour of %s when the clocks change', (hour, nowMs, expected) => {
+    expect(
+      parseUsageLimitResetAt({
+        message: `You've hit your limit · resets ${hour} (Europe/Rome)`,
+        nowMs,
+      }),
+    ).toBe(expected);
+  });
+
   it('counts the time left when the provider gives a span', () => {
     expect(
       parseUsageLimitResetAt({
