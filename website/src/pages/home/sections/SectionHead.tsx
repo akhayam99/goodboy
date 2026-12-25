@@ -1,5 +1,6 @@
 import './SectionHead.css';
 import { ReadMore } from '../../../components/ReadMore';
+import type { SectionGuide } from './SectionGuide';
 
 type Props = {
   readonly headingId: string;
@@ -8,9 +9,10 @@ type Props = {
   readonly lead?: string;
   readonly href?: string;
   readonly about?: string;
+  readonly guide?: SectionGuide;
 };
 
-export const SectionHead = ({ headingId, title, rest, lead, href, about }: Props) => (
+export const SectionHead = ({ headingId, title, rest, lead, href, about, guide }: Props) => (
   <div className="sectionHead">
     <h2 id={headingId} className="sectionTitle" data-reveal="">
       {title}
@@ -26,6 +28,15 @@ export const SectionHead = ({ headingId, title, rest, lead, href, about }: Props
         {lead}
       </p>
     )}
-    {href === undefined || about === undefined ? null : <ReadMore href={href} about={about} />}
+    {href === undefined || about === undefined ? null : (
+      <div className="sectionLinks">
+        <ReadMore href={href} about={about} />
+        {guide === undefined ? null : (
+          <a className="sectionGuide" href={guide.href} data-reveal="">
+            {guide.label}
+          </a>
+        )}
+      </div>
+    )}
   </div>
 );

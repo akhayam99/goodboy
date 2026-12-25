@@ -1,5 +1,5 @@
 .hero {
-  padding-top: 56px;
+  padding-top: 40px;
 }
 
 .heroShell {
@@ -26,6 +26,12 @@
   text-wrap: balance;
 }
 
+.heroActions {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
 .heroCtas {
   gap: 8px;
 }
@@ -49,7 +55,11 @@
   }
 
   .heroShell {
-    gap: 72px;
+    gap: 48px;
+  }
+
+  .heroTop {
+    gap: 24px;
   }
 
   .heroTitle {

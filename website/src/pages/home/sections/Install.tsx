@@ -1,10 +1,12 @@
 import './Install.css';
 import './SectionHead.css';
 import { useEffect, useRef, useState } from 'react';
+import { CtaNote } from '../../../components/CtaNote';
 import { DownloadLink } from '../../../components/DownloadLink';
 import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
 import { SITE } from '../../../lib/site';
+import { TOUCH_DOWNLOAD_NOTE } from '../../../lib/TOUCH_DOWNLOAD_NOTE';
 import { trackAttributes } from '../../../lib/trackAttributes';
 
 const COPIED_MS = 1600;
@@ -62,8 +64,11 @@ export const Install = () => {
             {primary.label}
           </DownloadLink>
         </div>
-        <div className="ctaRow onlyCoarse installCtas" data-reveal="">
-          <StarButton location="install" variant="touch" />
+        <div className="installActions onlyCoarse" data-reveal="">
+          <div className="ctaRow installCtas">
+            <StarButton location="install" variant="touch" />
+          </div>
+          <CtaNote text={TOUCH_DOWNLOAD_NOTE} />
         </div>
         <div className="installMore onlyFine" data-reveal="">
           {platform === 'mac' ? (

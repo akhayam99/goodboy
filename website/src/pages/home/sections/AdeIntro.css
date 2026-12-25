@@ -1,0 +1,26 @@
+.adeIntro {
+  padding-bottom: 64px;
+}
+
+.adeIntroShell {
+  display: grid;
+  gap: 24px;
+}
+
+.adeIntroText {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+@media (min-width: 760px) {
+  .adeIntro {
+    padding-bottom: 160px;
+  }
+
+  .adeIntroShell {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: start;
+    gap: 64px;
+  }
+}

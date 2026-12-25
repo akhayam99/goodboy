@@ -122,7 +122,8 @@ next to it.
 - **The reassurance sits next to the action.** "Free on macOS and Linux"
   belongs beside the download button, where the cursor already is.
 - **One link per section, and no repeats.** The hero has no second call to
-  action when the header already has it.
+  action when the header already has it. A home beat can add one plain text link
+  to the guide that goes deeper on its topic.
 - **Leave out what the picture already says.** No count of repos next to a
   goal, no caption that names the example.
 - **Sentences on a marketing page stay at 20 words or fewer.** `pnpm

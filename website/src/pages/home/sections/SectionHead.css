@@ -23,6 +23,39 @@
   text-wrap: pretty;
 }
 
+.sectionLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.sectionGuide {
+  display: inline-flex;
+  align-items: center;
+  font: 500 15px/20px var(--sans);
+  color: var(--t2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+  transition: color 0.16s ease-out;
+}
+
+.sectionGuide:hover {
+  color: var(--t1);
+  transition: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .sectionLinks {
+    gap: 0 24px;
+  }
+
+  .sectionGuide {
+    min-height: 44px;
+  }
+}
+
 @media (min-width: 760px) {
   .sectionTitle {
     font-size: 44px;
