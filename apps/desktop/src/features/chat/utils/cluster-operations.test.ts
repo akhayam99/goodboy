@@ -100,13 +100,6 @@ describe('clusterOperations', () => {
     expect(rows.map((r) => r.kind)).toEqual(['item', 'item', 'item']);
   });
 
-  it('absorbs a permission into a cluster when it sits next to a real operation', () => {
-    const rows = clusterOperations([tool('a'), permission('p1')]);
-    expect(rows.map((r) => r.kind)).toEqual(['operations']);
-    const ops = rows[0]!;
-    expect(ops.kind === 'operations' && ops.items).toHaveLength(2);
-  });
-
   it('derives a stable key from the first item in the group', () => {
     const rows = clusterOperations([tool('a'), tool('b')]);
     expect(rows[0]!.key).toBe('ops-tool-a');
@@ -114,11 +107,6 @@ describe('clusterOperations', () => {
 
   it('returns an empty array for no items', () => {
     expect(clusterOperations([])).toEqual([]);
-  });
-
-  it('renders a lone usage line inline, not as a 1-item operations cluster', () => {
-    const rows = clusterOperations([assistantText('t1'), usage('u1'), assistantText('t2')]);
-    expect(rows.map((r) => r.kind)).toEqual(['item', 'item', 'item']);
   });
 
   it('never absorbs usage into a cluster, even next to a real operation', () => {

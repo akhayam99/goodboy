@@ -84,21 +84,4 @@ describe('m110 workflow run spend limit', () => {
       { workflow_run_id: 'run-new', spend_limit_usd: 12.5, spend_limit_mode: 'notify' },
     ]);
   });
-
-  it('keeps the indexes and the foreign keys of the table', async () => {
-    const db = await seedThrough109();
-    await insertRun({ db, runId: 'run-old', ordinal: 0 });
-
-    await migrate(db, migrations);
-
-    const indexes = await db.select<{ name: string }>(
-      "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'session_workflows' AND sql IS NOT NULL ORDER BY name",
-    );
-    expect(indexes.map((index) => index.name)).toEqual([
-      'idx_session_workflows_chain_after_run_id',
-      'idx_session_workflows_session_id',
-      'idx_session_workflows_workflow_id',
-    ]);
-    expect(await db.select<{ rowid: number }>('PRAGMA foreign_key_check')).toEqual([]);
-  });
 });

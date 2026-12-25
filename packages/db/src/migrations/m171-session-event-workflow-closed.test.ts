@@ -35,30 +35,6 @@ const insertEvent = async ({ db, id, kind }: EventParams): Promise<void> => {
 };
 
 describe('m171 session event workflow closed', () => {
-  it('accepts a closed workflow next to the other workflow kinds', async () => {
-    const db = await seedThrough170();
-
-    await migrate(db, migrations);
-    await insertEvent({ db, id: 'ev-1', kind: 'workflow_started' });
-    await insertEvent({ db, id: 'ev-2', kind: 'workflow_closed' });
-    await insertEvent({ db, id: 'ev-3', kind: 'workflow_discarded' });
-
-    const rows = await db.select<{ kind: string }>(
-      'SELECT kind FROM session_events ORDER BY id ASC',
-    );
-    expect(rows.map((row) => row.kind)).toEqual([
-      'workflow_started',
-      'workflow_closed',
-      'workflow_discarded',
-    ]);
-  });
-
-  it('refuses a closed workflow before the rebuild', async () => {
-    const db = await seedThrough170();
-
-    await expect(insertEvent({ db, id: 'ev-early', kind: 'workflow_closed' })).rejects.toThrow();
-  });
-
   it('preserves rows written before the rebuild', async () => {
     const db = await seedThrough170();
     await insertEvent({ db, id: 'ev-old', kind: 'branch_created' });

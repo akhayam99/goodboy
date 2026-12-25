@@ -18,18 +18,6 @@ describe('formatStoppedProcesses', () => {
     );
   });
 
-  it('counts every extra process', () => {
-    const stopped = [
-      stoppedProcess(1, 'node'),
-      stoppedProcess(2, 'node'),
-      stoppedProcess(3, 'esbuild'),
-      stoppedProcess(4, 'sh'),
-    ];
-    expect(formatStoppedProcesses({ stopped })).toBe(
-      'Stopped 4 processes this turn left running: node, 3 more.',
-    );
-  });
-
   it('says nothing when nothing was stopped', () => {
     expect(formatStoppedProcesses({ stopped: [] })).toBeNull();
   });

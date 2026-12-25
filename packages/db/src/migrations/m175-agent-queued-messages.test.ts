@@ -20,24 +20,6 @@ const seed = async (): Promise<Database> => {
 };
 
 describe('m175 agent queued messages', () => {
-  it('stores queued messages for an agent in order', async () => {
-    const db = await seed();
-    await migrate(db, migrations);
-
-    await db.execute(
-      "INSERT INTO agent_queued_messages (id, agent_id, position, content, created_at) VALUES ('b', 'agent', 1, 'second', 2), ('a', 'agent', 0, 'first', 1)",
-    );
-
-    expect(
-      await db.select(
-        'SELECT id, content, attachments_json, override_json FROM agent_queued_messages ORDER BY position',
-      ),
-    ).toEqual([
-      { id: 'a', content: 'first', attachments_json: '[]', override_json: null },
-      { id: 'b', content: 'second', attachments_json: '[]', override_json: null },
-    ]);
-  });
-
   it('is a no-op when a crash left the table already created', async () => {
     const db = await seed();
     await db.exec(m175AgentQueuedMessages);

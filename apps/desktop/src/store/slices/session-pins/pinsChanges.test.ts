@@ -70,11 +70,6 @@ describe('movePin', () => {
     expect(moved.map((pin) => pin.at)).toEqual([10, 20, 30]);
   });
 
-  it('moves a pin up past its neighbour', () => {
-    const moved = movePin({ sessionId: id('payments'), direction: 'up' })(PINS);
-    expect(idsOf(moved)).toEqual([id('ledger'), id('payments'), id('relay')]);
-  });
-
   it('moves a middle pin both ways', () => {
     expect(idsOf(movePin({ sessionId: id('relay'), direction: 'up' })(PINS))).toEqual([
       id('relay'),

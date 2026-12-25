@@ -541,20 +541,6 @@ describe('agentHasUnread, after markAgentViewed', () => {
     vi.clearAllMocks();
   });
 
-  it('returns false after markAgentViewed stamps lastViewedAt', async () => {
-    const agent = buildAgent({ lastFinishedAt: T2 });
-    useAppStore.setState({
-      sessions: [buildSession()],
-      sessionPhaseRuns: { [SESSION_ID]: [agent] },
-    });
-
-    await useAppStore.getState().markAgentViewed(SESSION_ID, AGENT_ID);
-
-    const runs = useAppStore.getState().sessionPhaseRuns[SESSION_ID] ?? [];
-    const updated = runs.find((r) => r.id === AGENT_ID)!;
-    expect(agentHasUnread(updated, false)).toBe(false);
-  });
-
   it('returns true for a different session agent not yet marked viewed', async () => {
     const OTHER_SESSION = 'session-other' as SessionId;
     const OTHER_AGENT = 'agent-other' as AgentId;

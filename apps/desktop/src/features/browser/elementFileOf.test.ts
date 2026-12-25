@@ -69,17 +69,6 @@ describe('elementFileOf', () => {
     ).toBe('apps/web/src/checkout/PayButton.tsx:42');
   });
 
-  it('keeps the served path when the server runs at the worktree root', () => {
-    expect(
-      elementFileOf({
-        element: PAY,
-        sessionId: SESSION,
-        rows: [rowOf(SESSION)],
-        processes: [processOf(WORKTREE)],
-      }),
-    ).toBe('src/checkout/PayButton.tsx:42');
-  });
-
   it('knows no file when the port belongs to another session or to nobody', () => {
     expect(
       elementFileOf({

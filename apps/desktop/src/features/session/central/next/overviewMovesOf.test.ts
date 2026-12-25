@@ -52,14 +52,6 @@ describe('overviewMovesOf', () => {
     expect(moves.rest.map((card) => card.id)).toEqual(['clean']);
   });
 
-  it('shows each move once', () => {
-    const cards = [cardOf({ id: 'a', band: 0 }), cardOf({ id: 'b', band: 1 })];
-    const moves = overviewMovesOf({ cards });
-    const ids = [...moves.needsYou, ...moves.next, ...moves.rest].map((card) => card.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toHaveLength(cards.length);
-  });
-
   it('leaves a question to its tile, so it is never a move of its own', () => {
     const question: ActionCardModel = {
       ...cardOf({ id: 'ask', band: 0 }),

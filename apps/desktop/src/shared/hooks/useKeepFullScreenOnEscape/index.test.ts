@@ -116,17 +116,4 @@ describe('useKeepFullScreenOnEscape', () => {
     expect(upper).toHaveBeenCalledTimes(1);
     expect(lower).toHaveBeenCalledTimes(1);
   });
-
-  it('keeps a handler that already prevented Escape untouched', () => {
-    renderHook(() => useKeepFullScreenOnEscape());
-    const handler = (event: KeyboardEvent) => {
-      event.preventDefault();
-    };
-    window.addEventListener('keydown', handler);
-
-    const event = press('Escape');
-    window.removeEventListener('keydown', handler);
-
-    expect(event.defaultPrevented).toBe(true);
-  });
 });

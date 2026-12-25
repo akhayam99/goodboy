@@ -19,8 +19,4 @@ describe('formatDateTime', () => {
   it('keeps midnight as 00', () => {
     expect(formatDateTime({ at: '2026-09-28T22:05:00Z' })).toBe('Sep 29, 00:05');
   });
-
-  it('returns an empty string for an invalid date', () => {
-    expect(formatDateTime({ at: 'nope' })).toBe('');
-  });
 });

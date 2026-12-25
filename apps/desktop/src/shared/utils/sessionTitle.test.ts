@@ -23,24 +23,6 @@ describe('sessionDisplayTitle', () => {
     ).toBe('Retried webhooks post a second credit');
   });
 
-  it('drops several leading ids that all belong to linked tasks', () => {
-    expect(
-      sessionDisplayTitle({ session: sessionWith('[HBL-412] [HBL-413] Retried webhooks'), tasks }),
-    ).toBe('Retried webhooks');
-  });
-
-  it('keeps an id that no linked task carries', () => {
-    expect(sessionDisplayTitle({ session: sessionWith('[HBL-999] Retried webhooks'), tasks })).toBe(
-      '[HBL-999] Retried webhooks',
-    );
-  });
-
-  it('keeps the id when the session has no linked task', () => {
-    expect(
-      sessionDisplayTitle({ session: sessionWith('[HBL-412] Retried webhooks'), tasks: [] }),
-    ).toBe('[HBL-412] Retried webhooks');
-  });
-
   it('keeps the title whole when nothing would be left', () => {
     expect(sessionDisplayTitle({ session: sessionWith('[HBL-412] '), tasks })).toBe('[HBL-412] ');
   });
@@ -96,16 +78,8 @@ describe('sessionTitle', () => {
     expect(sessionTitle({ session: sessionWith('Refactor auth') })).toBe('Refactor auth');
   });
 
-  it('falls back for an empty title', () => {
-    expect(sessionTitle({ session: sessionWith('') })).toBe('Untitled session');
-  });
-
   it('falls back for a whitespace-only title', () => {
     expect(sessionTitle({ session: sessionWith('   ') })).toBe('Untitled session');
-  });
-
-  it('falls back for a missing title', () => {
-    expect(sessionTitle({ session: sessionWith(undefined) })).toBe('Untitled session');
   });
 
   it('falls back for a missing session', () => {

@@ -50,13 +50,6 @@ describe('summaryDisplayBlocks', () => {
     expect(blocks.map((block) => block.body)).toEqual(['', '']);
   });
 
-  it('leaves State to the status box at the top of the tab, however long it is', () => {
-    const long = ['#### State', '- one line', '- and another', '', '#### Next', '- later'].join(
-      '\n',
-    );
-    expect(titlesOf({ text: long })).toEqual(['Next', 'Learned']);
-  });
-
   it('hides a Problem section an older summary still carries', () => {
     const text = ['#### Problem', 'why', '', '#### State', '- now'].join('\n');
     expect(titlesOf({ text: text })).toEqual(['Next', 'Learned']);

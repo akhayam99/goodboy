@@ -48,18 +48,6 @@ describe('BrandTile', () => {
     expect(tile.children).toHaveLength(1);
   });
 
-  it('scales every size by the same ratios', () => {
-    [22, 40, 84].forEach((size) => {
-      const { container, unmount } = render(<BrandTile size={size} />);
-      expect(Number.parseFloat(tileOf({ container }).style.borderRadius) / size).toBeCloseTo(
-        0.28,
-        10,
-      );
-      expect(Number.parseFloat(markOf({ container }).style.width) / size).toBeCloseTo(0.76, 10);
-      unmount();
-    });
-  });
-
   it('stays black with no border, ring, shadow or lighter variant in light and dark', () => {
     const markupIn = ({ theme }: { readonly theme: 'dark' | 'light' }): string => {
       applyDocumentTheme({ theme });

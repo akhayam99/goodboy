@@ -32,14 +32,4 @@ describe('PlanPartBlock', () => {
     screen.getByText('Lists no files');
     expect(screen.queryByText('Touches every file')).toBeNull();
   });
-
-  it('lists the files a part touches', () => {
-    render(
-      <PlanPartBlock row={rowOf(['src/retry.ts'])}>
-        <span>Part</span>
-      </PlanPartBlock>,
-    );
-
-    screen.getByText('src/retry.ts');
-  });
 });

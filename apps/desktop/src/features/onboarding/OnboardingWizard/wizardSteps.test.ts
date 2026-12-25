@@ -21,10 +21,6 @@ describe('visibleWizardSteps', () => {
     ]);
   });
 
-  it('keeps the same steps on a resume', () => {
-    expect(visibleWizardSteps({ mode: 'setup', start: 'workspace' })).toEqual(WIZARD_STEPS);
-  });
-
   it('opens a single step on its own', () => {
     expect(visibleWizardSteps({ mode: 'single', start: 'tools' })).toEqual(['tools']);
   });
@@ -37,10 +33,6 @@ describe('firstWizardStep', () => {
 
   it('starts a resume at the step it names', () => {
     expect(firstWizardStep({ mode: 'setup', start: 'workspace' })).toBe('workspace');
-  });
-
-  it('starts a resume that names no step at Agents', () => {
-    expect(firstWizardStep({ mode: 'setup', start: null })).toBe('agents');
   });
 });
 

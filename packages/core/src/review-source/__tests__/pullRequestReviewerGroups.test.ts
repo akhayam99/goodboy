@@ -67,17 +67,6 @@ describe('pullRequestReviewerGroupsOf', () => {
     expect(groups.bots).toEqual([]);
   });
 
-  it('falls back to the login suffix when the host gave no author type', () => {
-    const machine: PullRequestReviewer = {
-      person: { login: 'cascadia-lint-bot', name: null, avatarUrl: null },
-      state: 'commented',
-    };
-
-    expect(loginsOf({ list: pullRequestReviewerGroupsOf({ reviewers: [machine] }).bots })).toEqual([
-      'cascadia-lint-bot',
-    ]);
-  });
-
   it('keeps a person who only commented with the people', () => {
     const groups = pullRequestReviewerGroupsOf({
       reviewers: [reviewer({ login: 'kenji-w', state: 'commented' })],

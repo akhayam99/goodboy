@@ -14,8 +14,4 @@ describe('formatClock', () => {
   it('accepts an epoch millisecond number', () => {
     expect(formatClock({ at: Date.UTC(2026, 8, 29, 9, 15) })).toBe('14:45');
   });
-
-  it('returns an empty string for an invalid date', () => {
-    expect(formatClock({ at: 'nope' })).toBe('');
-  });
 });

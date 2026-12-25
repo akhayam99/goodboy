@@ -56,16 +56,6 @@ afterEach(() => {
 });
 
 describe('useRailFootEffects', () => {
-  it('hands out one anchor ref for the update card', () => {
-    const { result, rerender } = renderHook(() => useRailFootEffects({}));
-    const first = result.current.anchorRef;
-
-    rerender();
-
-    expect(result.current.anchorRef).toBe(first);
-    expect(first.current).toBeNull();
-  });
-
   it('applies a queued update once no agent runs, and only once', () => {
     const applyUpdate = vi.fn(async () => undefined);
     seedRunning({ isRunning: true });

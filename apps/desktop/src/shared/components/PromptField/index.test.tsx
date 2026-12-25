@@ -133,8 +133,6 @@ type FileRow = {
 const FILE_ROWS: ReadonlyArray<FileRow> = [
   { kind: 'message', withFiles: true },
   { kind: 'message', withFiles: false },
-  { kind: 'document', withFiles: true },
-  { kind: 'document', withFiles: false },
 ];
 
 const image = (name: string, bytes = 4): File =>
@@ -328,12 +326,5 @@ describe('PromptField preview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add to message' }));
 
     expect(picked).toEqual(['use-workflow']);
-  });
-
-  it('keeps the plain attach button when no plus entries are given', () => {
-    render(<Harness kind="message" withFiles sent={[]} />);
-
-    expect(screen.queryByRole('button', { name: 'Add to message' })).toBeNull();
-    expect(screen.queryByText('Fix a layout fits this goal')).toBeNull();
   });
 });

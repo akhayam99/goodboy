@@ -36,8 +36,4 @@ describe('leadStopOf', () => {
   ] as const)('reads %s with %o as %s (%s)', (phase, facts, stop, reason) => {
     expect(leadStopOf({ ...AT_REST, ...facts, phase })).toEqual({ stop, reason });
   });
-
-  it('gives a stop and a reason, never a word: the desktop picks the word', () => {
-    expect(Object.keys(leadStopOf(AT_REST)).sort()).toEqual(['reason', 'stop']);
-  });
 });

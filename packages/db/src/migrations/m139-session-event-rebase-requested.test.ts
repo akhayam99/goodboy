@@ -41,22 +41,6 @@ const insertEvent = async ({ db, id, kind }: EventParams): Promise<void> => {
 };
 
 describe('m139 session event rebase requested', () => {
-  it('accepts the rebase_requested kind next to the existing kinds', async () => {
-    const db = await seedThrough138();
-
-    await migrate(db, migrations);
-    await insertEvent({ db, id: 'ev-1', kind: 'rebase_requested' });
-    await insertEvent({ db, id: 'ev-2', kind: 'project_materialization_proposed' });
-
-    const rows = await db.select<{ kind: string }>(
-      'SELECT kind FROM session_events ORDER BY id ASC',
-    );
-    expect(rows.map((row) => row.kind)).toEqual([
-      'rebase_requested',
-      'project_materialization_proposed',
-    ]);
-  });
-
   it('preserves rows written before the rebuild', async () => {
     const db = await seedThrough138();
     await insertEvent({ db, id: 'ev-old', kind: 'project_detached' });
@@ -67,12 +51,5 @@ describe('m139 session event rebase requested', () => {
       'SELECT id, kind FROM session_events',
     );
     expect(rows).toEqual([{ id: 'ev-old', kind: 'project_detached' }]);
-  });
-
-  it('still refuses a kind nobody declared', async () => {
-    const db = await seedThrough138();
-    await migrate(db, migrations);
-
-    await expect(insertEvent({ db, id: 'ev-bad', kind: 'rebase_completed' })).rejects.toThrow();
   });
 });

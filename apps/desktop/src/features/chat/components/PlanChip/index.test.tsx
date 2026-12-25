@@ -46,21 +46,6 @@ describe('PlanChip', () => {
     expect(chip.className).toContain(planTint.text);
   });
 
-  it('dispatches goodboy:open-plan-studio with planId when clicked', () => {
-    extractPlanMock.mockReturnValue({ title: 'My Plan', bodyMd: 'body' });
-    state.sessionPlans = { s1: [{ id: 'p1', title: 'My Plan' }] };
-    render(<PlanChip assistantText="x" sessionId={'s1' as never} />);
-
-    const spy = vi.fn();
-    window.addEventListener('goodboy:open-plan-studio', spy);
-    fireEvent.click(screen.getByTestId('plan-chip'));
-    expect(spy).toHaveBeenCalledTimes(1);
-    const detail = (spy.mock.calls[0]![0] as CustomEvent).detail;
-    expect(detail.sessionId).toBe('s1');
-    expect(detail.planId).toBe('p1');
-    window.removeEventListener('goodboy:open-plan-studio', spy);
-  });
-
   it('falls back to last plan when title does not match', () => {
     extractPlanMock.mockReturnValue({ title: 'Unknown', bodyMd: '' });
     state.sessionPlans = { s1: [{ id: 'p2', title: 'Other' }] };

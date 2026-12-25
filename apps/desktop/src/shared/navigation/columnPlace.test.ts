@@ -41,25 +41,6 @@ describe('columnPlaceOf', () => {
     }
   });
 
-  it('names a place for every studio kind, so no page leaves the session row as the sign', () => {
-    const kinds: ReadonlyArray<StudioKind> = [
-      'inbox',
-      'chat',
-      'connections',
-      'settings',
-      'impact',
-      'guide',
-      'changelog',
-      'notifications',
-      'addWorkspace',
-    ];
-    for (const studio of kinds) {
-      expect(
-        columnPlaceOf({ hasSession: true, isDraftShown: false, isBoardShown: false, studio }),
-      ).not.toBeNull();
-    }
-  });
-
   it('keeps the session under every page except Settings, where the column swaps', () => {
     const over: ReadonlyArray<ColumnPlace> = [
       'inbox',

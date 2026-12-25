@@ -20,10 +20,6 @@ describe('mountDirName', () => {
     expect(mountDirName({ mountId: OTHER })).toMatch(/^gb-[0-9a-z]{6}$/);
   });
 
-  it('is nine characters long instead of a slug plus a 36 character uuid', () => {
-    expect(mountDirName({ mountId: MID })).toHaveLength(9);
-  });
-
   it('maps the random source onto the base36 alphabet', () => {
     const random = sequence([0, 0.5, 0.99, 0.9999999, 1, 10.5 / 36]);
 

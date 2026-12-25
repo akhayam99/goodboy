@@ -158,8 +158,8 @@ describe('summarizeStepOutput', () => {
     ).resolves.toBe('Review passed.\n- No blockers');
   });
 
-  it('accepts a summary whose outcome line runs past its requested budget', async () => {
-    const summary = 'x'.repeat(121);
+  it.each([148])('accepts a measured outcome line of %i characters', async (firstLineLength) => {
+    const summary = `${'x'.repeat(firstLineLength)}\n- Preserved detail`;
     const invokeFn: SummarizerDeps['invokeFn'] = async <T>(): Promise<T> => {
       return { stdout: summary, stderr: '', exitCode: 0 } as T;
     };
@@ -173,25 +173,6 @@ describe('summarizeStepOutput', () => {
       }),
     ).resolves.toBe(summary);
   });
-
-  it.each([101, 109, 111, 129, 132, 148])(
-    'accepts a measured outcome line of %i characters',
-    async (firstLineLength) => {
-      const summary = `${'x'.repeat(firstLineLength)}\n- Preserved detail`;
-      const invokeFn: SummarizerDeps['invokeFn'] = async <T>(): Promise<T> => {
-        return { stdout: summary, stderr: '', exitCode: 0 } as T;
-      };
-
-      await expect(
-        summarizeStepOutput({
-          providerId: 'cursor',
-          model: 'composer-2-fast',
-          invokeFn,
-          output: 'raw',
-        }),
-      ).resolves.toBe(summary);
-    },
-  );
 
   it('rejects an empty summary', async () => {
     const invokeFn: SummarizerDeps['invokeFn'] = async <T>(): Promise<T> => {

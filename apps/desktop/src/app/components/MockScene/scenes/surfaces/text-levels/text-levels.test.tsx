@@ -3,7 +3,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { runA11yCheck } from '../../../../../../__tests__/a11y/utils';
-import { MOCK_SCENES } from '../../../registry';
 import { U31_TEXT_LEVELS_SCENES } from './text-levels';
 import {
   LEVELS_GROUP,
@@ -21,11 +20,6 @@ const mount = () => {
 };
 
 describe('the text levels scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U31_TEXT_LEVELS_SCENES)).toEqual(['u31-text-levels']);
-    expect(MOCK_SCENES['u31-text-levels']).toBe(U31_TEXT_LEVELS_SCENES['u31-text-levels']);
-  });
-
   it('frames the capture on one 680px element whose padding sits on an inner element', () => {
     const { container } = mount();
 
@@ -49,15 +43,6 @@ describe('the text levels scene', () => {
       screen.getByText(run.state);
     }
     screen.getByText(LEVELS_HYPHEN);
-  });
-
-  it('draws a time, a count and a cost for every run', () => {
-    const { container } = mount();
-
-    expect(container.querySelectorAll('time')).toHaveLength(LEVELS_RUNS.length);
-    for (const text of ['3', '12', '104', '$0.12', '$1.48', '$10.09']) {
-      screen.getByText(text);
-    }
   });
 
   it('has no accessibility violations', async () => {

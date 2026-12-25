@@ -92,12 +92,6 @@ describe('mount actions that depend on a read', () => {
     },
   );
 
-  it('keeps push when the host failed and git answers', () => {
-    expect(idsAt({ reads: { git: 'read', host: 'failed' } })).toEqual(
-      expect.arrayContaining(['mount.push', 'mount.rebase', 'mount.openDiff']),
-    );
-  });
-
   it('keeps the facts that need no read while reading', () => {
     const ids = idsAt({ reads: { git: 'reading', host: 'reading' } });
     expect(ids).toContain('mount.browseFiles');

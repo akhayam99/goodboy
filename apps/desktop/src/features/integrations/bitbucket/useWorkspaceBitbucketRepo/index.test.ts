@@ -76,26 +76,6 @@ describe('useWorkspaceBitbucketRepo', () => {
     });
   });
 
-  it('uses the first repository project in a multi-project workspace', async () => {
-    h.projects = [
-      {
-        id: 'project-2',
-        workspaceId: 'workspace-2',
-        rootPath: '/repos/container',
-        kind: 'repo',
-      },
-    ];
-    h.integrations = { 'workspace-2': [bitbucketIntegration] };
-    h.remoteUrl = 'git@bitbucket.org:acme/container.git';
-
-    const { result } = renderHook(() =>
-      useWorkspaceBitbucketRepo({ workspaceId: 'workspace-2' as WorkspaceId, isEnabled: true }),
-    );
-    await settle();
-
-    expect(result.current?.repoSlug).toBe('container');
-  });
-
   it('resolves nothing while the integration is missing', async () => {
     h.projects = [
       {

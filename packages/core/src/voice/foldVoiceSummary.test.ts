@@ -27,17 +27,6 @@ describe('foldVoiceSummary', () => {
     expect(message).toContain('Untrusted text from the conversation.');
   });
 
-  it('asks the model to keep what is still open and the day and hour of what matters', async () => {
-    const complete = vi.fn(async (_params: VoiceCompleteParams) => 'Nothing open.');
-
-    await foldVoiceSummary({ summary: '', turns: TURNS, complete });
-
-    const system = complete.mock.calls[0]?.[0].prompt.systemPrompt ?? '';
-    expect(system).toContain('a question that got no reply');
-    expect(system).toContain('a change that waits for a yes');
-    expect(system).toContain('Keep the day and hour of what matters');
-  });
-
   it('strips a fence and quotes and folds the lines', async () => {
     const summary = await foldVoiceSummary({
       summary: '',

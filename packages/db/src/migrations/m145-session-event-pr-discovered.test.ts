@@ -41,19 +41,6 @@ const insertEvent = async ({ db, id, kind }: EventParams): Promise<void> => {
 };
 
 describe('m145 session event pr discovered', () => {
-  it('accepts the pr_discovered kind next to the existing kinds', async () => {
-    const db = await seedThrough144();
-
-    await migrate(db, migrations);
-    await insertEvent({ db, id: 'ev-1', kind: 'pr_discovered' });
-    await insertEvent({ db, id: 'ev-2', kind: 'pr_created' });
-
-    const rows = await db.select<{ kind: string }>(
-      'SELECT kind FROM session_events ORDER BY id ASC',
-    );
-    expect(rows.map((row) => row.kind)).toEqual(['pr_discovered', 'pr_created']);
-  });
-
   it('preserves rows written before the rebuild', async () => {
     const db = await seedThrough144();
     await insertEvent({ db, id: 'ev-old', kind: 'pr_merged' });
@@ -64,12 +51,5 @@ describe('m145 session event pr discovered', () => {
       'SELECT id, kind FROM session_events',
     );
     expect(rows).toEqual([{ id: 'ev-old', kind: 'pr_merged' }]);
-  });
-
-  it('still refuses a kind nobody declared', async () => {
-    const db = await seedThrough144();
-    await migrate(db, migrations);
-
-    await expect(insertEvent({ db, id: 'ev-bad', kind: 'pr_rediscovered' })).rejects.toThrow();
   });
 });

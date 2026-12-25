@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import { brandId, type Agent, type MountId } from '@goodboy/types';
 import { gAgent, gDelegation, gRootAgent, gView, AT } from '../../auto/testing/runGraphFixtures';
-import { sessionSpineOf } from './sessionSpineOf';
 import type { SpineItem, SpineRun } from './sessionSpineTypes';
 import { spineViewOf } from './spineViewOf';
 import {
@@ -158,24 +157,5 @@ describe('spineViewOf', () => {
   it('shows the Today, now rule on the first day when nothing is filtered', () => {
     const shown = viewOf({ items: mixedItems() });
     expect(shown.items[0]).toMatchObject({ kind: 'day', label: 'Today, now' });
-  });
-
-  it('keeps the same items when sessionSpineOf is rebuilt with the same input', () => {
-    const first = sessionSpineOf({
-      entries: [leadEntry],
-      autoViews: [mixedView],
-      agents: mixedAgents,
-      turnByAgentId: new Map(),
-      openQuestions: [],
-      spendByAgentId: new Map(),
-      resolveFactsByAgentId: new Map(),
-      jobFactsByAgentId: new Map(),
-      autoFactsByAgentId: new Map(),
-      endedAgentIds: new Set(),
-      unreadAgentIds: new Set(),
-      mounts: [],
-      now: SPINE_NOW,
-    });
-    expect(JSON.stringify(first)).toBe(JSON.stringify(mixedItems()));
   });
 });

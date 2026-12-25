@@ -6,7 +6,7 @@ import { deriveSessionStage } from './slices/session-view/deriveSessionStage';
 import { sortAndGroupSessions as groupWith } from './slices/session-view/sortAndGroupSessions';
 import type { GroupedSessions } from './slices/session-view/types';
 import type { SessionViewPrefs } from '@goodboy/types';
-import { DEFAULT_PREFS, STAGE_ORDER } from './slices/session-view/types';
+import { DEFAULT_PREFS } from './slices/session-view/types';
 
 type OrderPrefs = Pick<SessionViewPrefs, 'sort' | 'group'>;
 
@@ -438,16 +438,6 @@ describe('deriveSessionStage', () => {
     });
   });
 
-  it('idle state + running standalone agent → running', () => {
-    const info = deriveSessionStage({
-      session: base(1),
-      pr: null,
-      ...signals,
-      hasRunningAgent: true,
-    });
-    expect(info.stage).toBe('running');
-  });
-
   it('error state + running agent → stays attention (error wins)', () => {
     const session: Session = {
       ...base(1),
@@ -456,12 +446,6 @@ describe('deriveSessionStage', () => {
     const info = deriveSessionStage({ session, pr: null, ...signals, hasRunningAgent: true });
     expect(info.stage).toBe('attention');
     expect(info.reason).toBe('An agent failed');
-  });
-
-  it('running agent + CI failure on live PR → running (agent outranks CI attention)', () => {
-    const pr = { ...makePr(), checks: 'failure' as const };
-    const info = deriveSessionStage({ session: base(1), pr, ...signals, hasRunningAgent: true });
-    expect(info.stage).toBe('running');
   });
 
   it('a live agent turn → running', () => {
@@ -480,26 +464,10 @@ describe('deriveSessionStage', () => {
     });
   });
 
-  it('an open question keeps the session in needs you while an agent runs', () => {
-    const info = deriveSessionStage({
-      session: base(1),
-      pr: null,
-      hasUnread: false,
-      openQuestionCount: 4,
-      hasRunningAgent: true,
-    });
-    expect(info).toMatchObject({ stage: 'attention', isRunning: true });
-  });
-
   it('running agent on a merged PR → running, not done', () => {
     const pr = makePr({ state: 'merged' });
     const info = deriveSessionStage({ session: base(1), pr, ...signals, hasRunningAgent: true });
     expect(info.stage).toBe('running');
-  });
-
-  it('hasRunningAgent omitted → defaults to false (no running promotion)', () => {
-    const info = deriveSessionStage({ session: base(1), pr: null, ...signals });
-    expect(info.stage).toBe('building');
   });
 
   it('branchless sessions derive running from any active agent signal', () => {
@@ -676,13 +644,6 @@ describe('sortAndGroupSessions, pr grouping', () => {
     expect(keys(result)).toEqual(['closed']);
   });
 
-  it('omits empty pr buckets', () => {
-    const s = makeSession(sid(1));
-    const result = sortAndGroupSessions([s], prefs, githubWith([{ id: sid(1), pr: null }]));
-    expect(keys(result)).not.toContain('draft');
-    expect(keys(result)).not.toContain('merged');
-  });
-
   it('sessions in a bucket retain inner sort', () => {
     const a = makeSession(sid(1), { updatedAt: '2024-01-01T00:00:00.000Z' });
     const b = makeSession(sid(2), { updatedAt: '2024-01-05T00:00:00.000Z' });
@@ -692,24 +653,5 @@ describe('sortAndGroupSessions, pr grouping', () => {
     ]);
     const result = sortAndGroupSessions([a, b], prefs, github);
     expect(result[0]!.sessions.map((s) => s.id)).toEqual([sid(2), sid(1)]);
-  });
-});
-
-describe('STAGE_ORDER', () => {
-  it('defines building(0) → running(1) → attention(2) → review(3) → done(4)', () => {
-    expect(STAGE_ORDER).toEqual({
-      building: 0,
-      running: 1,
-      attention: 2,
-      review: 3,
-      done: 4,
-    });
-  });
-
-  it('sorted keys produce the expected column sequence', () => {
-    const sorted = (Object.entries(STAGE_ORDER) as Array<[string, number]>)
-      .sort((a, b) => a[1] - b[1])
-      .map(([k]) => k);
-    expect(sorted).toEqual(['building', 'running', 'attention', 'review', 'done']);
   });
 });

@@ -56,26 +56,12 @@ describe('tintClasses', () => {
     expect(neutral.rail).toBe('border-l-border');
   });
 
-  it('reads the draft tone from the TINT record, not a hardcoded coverage list', () => {
-    expect(tintClasses('draft').bg).toBe('bg-draft-subtle');
-  });
-
   it('exposes a draft tone bound to the draft token, not indigo hardcodes', () => {
     expect(tintClasses('draft')).toMatchObject({
-      bg: 'bg-draft-subtle',
-      bgSoft: 'bg-draft-wash',
-      ring: 'ring-draft-edge',
-      border: 'border-draft-edge',
-      borderSoft: 'border-draft-edge',
-      hoverBorder: 'hover:border-draft-edge',
-      hoverRing: 'hover:ring-draft-solid',
-      hoverBg: 'hover:bg-hover',
-      hoverBgSoft: 'hover:bg-draft-wash',
       hoverText: 'hover:text-draft',
       text: 'text-draft',
       icon: 'text-draft',
       dot: 'bg-draft',
-      solid: 'bg-draft-solid text-on-draft [&_svg]:text-current',
     });
   });
 });

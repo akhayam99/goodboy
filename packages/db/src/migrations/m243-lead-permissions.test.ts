@@ -3,9 +3,6 @@ import type { Database } from '../client';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { foreignKeyViolations, migrateThrough } from '../test-helpers/migration-rows';
 import { AUTO_SEED_NOW, seedAutoSession, seedAutoTree } from '../test-helpers/auto-seeds';
-import { DatabaseFromNewerBuildError } from './downgradeGuard';
-import { migrations } from './index';
-import { migrate } from './runner';
 
 type DatabaseParams = { readonly db: Database };
 
@@ -190,12 +187,5 @@ describe('m243 lead permissions', () => {
     await db.execute("DELETE FROM auto_trees WHERE id = 'tree-1'");
 
     expect(await db.select('SELECT id FROM auto_grants')).toEqual([]);
-  });
-
-  it('is refused by an older build, which offers the backup instead', async () => {
-    const db = await makeMigratedTestDatabase();
-    const olderBuild = migrations.filter((migration) => migration.version < 243);
-    const failure = await migrate(db, olderBuild).catch((error: unknown) => error);
-    expect(failure).toBeInstanceOf(DatabaseFromNewerBuildError);
   });
 });

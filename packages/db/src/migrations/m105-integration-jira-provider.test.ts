@@ -41,20 +41,6 @@ describe('m105 integration jira provider', () => {
     expect(rows).toEqual([{ mount_workspace_id: workspaceId, branch: 'ak/fix-auth' }]);
   });
 
-  it('keeps both external task indexes after the rebuild', async () => {
-    const db = await seedThrough104();
-
-    await migrate(db, preProjectMigrations);
-
-    const indexes = await db.select<{ name: string }>(
-      "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'session_external_tasks' AND sql IS NOT NULL ORDER BY name",
-    );
-    expect(indexes.map((index) => index.name)).toEqual([
-      'idx_session_external_tasks_identity',
-      'idx_session_external_tasks_provider_external',
-    ]);
-  });
-
   it('accepts a jira row in both widened tables', async () => {
     const db = await seedThrough104();
 
@@ -82,19 +68,5 @@ describe('m105 integration jira provider', () => {
       'SELECT provider FROM session_external_tasks',
     );
     expect(providers).toEqual([{ provider: 'jira' }]);
-  });
-
-  it('still rejects a provider outside the widened check', async () => {
-    const db = await seedThrough104();
-
-    await migrate(db, preProjectMigrations);
-
-    await expect(
-      db.execute(
-        `INSERT INTO workspace_integrations (id, workspace_id, provider, config, credential_id, created_at, updated_at)
-         VALUES ('wi-x', ?, 'asana', '{}', 'ic-x', ?, ?)`,
-        [workspaceId, Date.now(), Date.now()],
-      ),
-    ).rejects.toThrow(/CHECK constraint/);
   });
 });

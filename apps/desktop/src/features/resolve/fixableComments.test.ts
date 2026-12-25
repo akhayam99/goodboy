@@ -71,15 +71,4 @@ describe('fixable comments', () => {
       threads.filter((item) => isFixableThread({ thread: item })).map((item) => item.threadId),
     ).toEqual(['a', 'c']);
   });
-
-  it('keeps open and could-not-fix comments out of a mixed list, in order', () => {
-    const threads = [
-      thread({ threadId: 'a', stage: 'new', state: 'open' }),
-      thread({ threadId: 'b', stage: 'asking', state: 'needs_answer' }),
-      thread({ threadId: 'c', stage: 'failed', state: 'failed' }),
-    ];
-    expect(
-      threads.filter((item) => isFixableThread({ thread: item })).map((item) => item.threadId),
-    ).toEqual(['a', 'c']);
-  });
 });

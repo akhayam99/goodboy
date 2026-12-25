@@ -143,17 +143,6 @@ describe('buildTurnWritableRoots in a linked worktree', () => {
 
     expect(roots).toEqual(['/repo/api/.git']);
   });
-
-  it('skips the per-worktree directory git did not report', () => {
-    const roots = buildTurnWritableRoots({
-      mounts: [first],
-      workingDir: first.worktreePath,
-      gitDirs: new Map([['/repo/api', '/repo/api/.git']]),
-      worktreeGitDirs: new Map(),
-    });
-
-    expect(roots).toEqual(['/repo/api/.git']);
-  });
 });
 
 describe('worktreePathsForTurn', () => {

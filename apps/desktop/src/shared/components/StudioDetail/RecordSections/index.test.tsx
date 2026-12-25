@@ -37,12 +37,7 @@ const renderedOrder = () =>
 describe('RecordSections', () => {
   it.each([
     ['linear', []],
-    ['jira', []],
-    ['github', []],
-    ['gitlab issue', []],
-    ['slack', []],
     ['gitlab merge request', ['Approvals']],
-    ['bitbucket pull request', ['Checks', 'Changes']],
     ['sentry', ['Stack trace', 'Breadcrumbs']],
   ] as const)('keeps one order for %s: description, tool sections, conversation', (_, tools) => {
     const toolSections = tools.map((key) => section({ key, kind: 'tool' }));

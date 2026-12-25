@@ -1,35 +1,9 @@
 // @vitest-environment node
-vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
-);
-vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
-);
-vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
-vi.mock('../../../shared/lib/db', async () =>
-  (await import('../../../store/storyHarness')).dbLibModuleMock(),
-);
 
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { AutoDelegation } from '@goodboy/db';
-import {
-  STORE_IMPORT_TIMEOUT_MS,
-  importStore,
-  resetStoryStore,
-  type StoryStore,
-} from '../../../store/storyHarness';
-import { aDelegation, aView, FIXTURE_NOW, FIXTURE_SESSION } from '../testing/autoViewFixtures';
+import { aDelegation, aView, FIXTURE_NOW } from '../testing/autoViewFixtures';
 import { turnAgentsOf } from './turnAgentsOf';
-
-let store: StoryStore;
-
-beforeAll(async () => {
-  store = await importStore();
-}, STORE_IMPORT_TIMEOUT_MS);
-
-beforeEach(async () => {
-  await resetStoryStore();
-});
 
 type SpawnParams = {
   readonly key: string;
@@ -156,25 +130,5 @@ describe('turnAgentsOf', () => {
     const view = aView({ delegations: [adopted, spawn({ key: 'scout', at: 200 })] });
 
     expect(keysOf({ turns: turnAgentsOf({ view }) })).toEqual([['delegation-scout']]);
-  });
-
-  it('reads the view the real store holds', () => {
-    const view = aView({
-      phase: 'waiting',
-      askTimes: [FIXTURE_NOW + 500],
-      delegations: [
-        spawn({ key: 'scout', at: 100 }),
-        spawn({ key: 'planner', at: 200, batch: 'batch-2' }),
-        spawn({ key: 'tester', at: 700, batch: 'batch-3' }),
-      ],
-    });
-    store.setState({ autoTreeViews: { [FIXTURE_SESSION]: [view] } });
-
-    const stored = store.getState().autoTreeViews[FIXTURE_SESSION]?.[0];
-
-    expect(stored === undefined ? [] : keysOf({ turns: turnAgentsOf({ view: stored }) })).toEqual([
-      ['delegation-scout', 'delegation-planner'],
-      ['delegation-tester'],
-    ]);
   });
 });

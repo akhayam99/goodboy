@@ -10,7 +10,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { U23P25_NEW_WORKTREE_SCENES } from './NewWorktreeScenes';
 
 const WAIT = { timeout: 15_000 };
@@ -36,15 +35,6 @@ const show = ({ id }: { readonly id: SceneId }) => {
 };
 
 describe('the new worktree scenes', () => {
-  it('registers both for the capture', () => {
-    expect(MOCK_SCENES['p25-worktree-offer']).toBe(
-      U23P25_NEW_WORKTREE_SCENES['p25-worktree-offer'],
-    );
-    expect(MOCK_SCENES['p25-worktree-carry']).toBe(
-      U23P25_NEW_WORKTREE_SCENES['p25-worktree-carry'],
-    );
-  });
-
   it('p25-worktree-offer says the worktree is ready and runs the setup only on Run', async () => {
     show({ id: 'p25-worktree-offer' });
 

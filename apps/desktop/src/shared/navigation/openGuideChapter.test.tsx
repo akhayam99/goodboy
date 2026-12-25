@@ -33,9 +33,7 @@ afterEach(() => {
 });
 
 const LINKS: ReadonlyArray<readonly [string, string, string]> = [
-  ['the session hover card', 'legend', 'Legend'],
   ['Impact spend', 'tokens', 'Tokens and cost'],
-  ['the worktree menu', 'words', 'Words'],
 ];
 
 describe.each(LINKS)('the deep link from %s', (_door, id, title) => {

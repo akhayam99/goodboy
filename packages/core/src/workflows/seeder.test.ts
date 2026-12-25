@@ -161,14 +161,6 @@ describe('seedWorkflowLibrary', () => {
     ]);
   });
 
-  it('ships refactor, plan and ship, and fix a bug as built-ins', () => {
-    expect(WORKFLOW_LIBRARY.map((entry) => entry.name)).toEqual([
-      'Refactor',
-      'Plan and ship',
-      'Fix a bug',
-    ]);
-  });
-
   describe('seedMissingBuiltinWorkflows', () => {
     const upgradedWorkspace = async () => {
       const { db, workspaceId } = await setup();

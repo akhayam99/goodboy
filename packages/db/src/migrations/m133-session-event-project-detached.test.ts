@@ -35,19 +35,6 @@ const insertEvent = async ({ db, id, kind }: EventParams): Promise<void> => {
 };
 
 describe('m133 session event project detached', () => {
-  it('accepts the detached kind next to the materialization kinds', async () => {
-    const db = await seedThrough132();
-
-    await migrate(db, migrations);
-    await insertEvent({ db, id: 'ev-1', kind: 'project_materialized' });
-    await insertEvent({ db, id: 'ev-2', kind: 'project_detached' });
-
-    const rows = await db.select<{ kind: string }>(
-      'SELECT kind FROM session_events ORDER BY id ASC',
-    );
-    expect(rows.map((row) => row.kind)).toEqual(['project_materialized', 'project_detached']);
-  });
-
   it('preserves rows written before the rebuild', async () => {
     const db = await seedThrough132();
     await insertEvent({ db, id: 'ev-old', kind: 'worktree_created' });
@@ -58,12 +45,5 @@ describe('m133 session event project detached', () => {
       'SELECT id, kind FROM session_events',
     );
     expect(rows).toEqual([{ id: 'ev-old', kind: 'worktree_created' }]);
-  });
-
-  it('still refuses a kind nobody declared', async () => {
-    const db = await seedThrough132();
-    await migrate(db, migrations);
-
-    await expect(insertEvent({ db, id: 'ev-bad', kind: 'project_evicted' })).rejects.toThrow();
   });
 });

@@ -26,8 +26,4 @@ describe('liveAutoViewsOf', () => {
       liveAutoViewsOf({ views: [kept, secondView()], agents: [anAgent({ id: FIXTURE_ROOT })] }),
     ).toEqual([kept]);
   });
-
-  it('drops a tree whose root agent was moved to another session', () => {
-    expect(liveAutoViewsOf({ views: [aView({ phase: 'blocked' })], agents: [] })).toEqual([]);
-  });
 });

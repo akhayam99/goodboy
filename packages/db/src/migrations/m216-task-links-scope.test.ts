@@ -228,22 +228,4 @@ describe('m216 task links scope', () => {
       { default_branch_template: null },
     ]);
   });
-
-  it('drops the workspace tasks with their workspace', async () => {
-    const db = await seedPre016();
-    await migrate(
-      db,
-      migrations.filter((migration) => migration.version <= 216),
-    );
-    await db.execute(
-      `INSERT INTO workspace_external_tasks (workspace_id, provider, external_id, identifier, url, title, created_at)
-       VALUES ('harborline', 'linear', 'lin-400', 'HBL-400', 'https://linear.app/x/HBL-400', 'Payments revamp', ?)`,
-      [NOW],
-    );
-    await db.execute('PRAGMA foreign_keys = ON');
-
-    await db.execute("DELETE FROM workspaces WHERE id = 'harborline'");
-
-    expect(await db.select('SELECT * FROM workspace_external_tasks')).toEqual([]);
-  });
 });

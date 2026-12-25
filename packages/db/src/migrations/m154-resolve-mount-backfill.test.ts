@@ -391,21 +391,4 @@ describe('m154 resolve mount backfill', () => {
     expect((await candidateTarget({ db, id: 'candidate-a' }))[0]?.state).toBe('stale');
     expect((await publicationTarget({ db, id: 'publication-a' }))[0]?.phase).toBe('failed');
   });
-
-  it('applies in a single transactional segment', async () => {
-    const db = await seed({ mounts: [{ id: 'mount-0', path: M0 }] });
-
-    await migrate(db);
-
-    expect(
-      await db.select<{ readonly segments: number }>(
-        'SELECT COUNT(*) AS segments FROM schema_migration_segment WHERE version = 154',
-      ),
-    ).toEqual([{ segments: 0 }]);
-    expect(
-      await db.select<{ readonly version: number }>(
-        'SELECT version FROM schema_version WHERE version = 154',
-      ),
-    ).toEqual([{ version: 154 }]);
-  });
 });

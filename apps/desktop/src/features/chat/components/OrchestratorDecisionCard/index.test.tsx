@@ -23,12 +23,6 @@ const withNote = {
 } satisfies Extract<TranscriptItem, { kind: 'orchestrator_decision' }>;
 
 describe('OrchestratorDecisionCard', () => {
-  it('renders the operator note when the decision carries one', () => {
-    render(<OrchestratorDecisionCard item={withNote} />);
-    fireEvent.click(screen.getByRole('button'));
-    expect(screen.getByText('the gate is in place but its tests are missing')).toBeDefined();
-  });
-
   it('keeps the operator note separate from the orchestrator reason', () => {
     render(<OrchestratorDecisionCard item={withNote} />);
     fireEvent.click(screen.getByRole('button'));

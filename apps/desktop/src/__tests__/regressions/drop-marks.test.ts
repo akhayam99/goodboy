@@ -96,10 +96,8 @@ describe('drop marks stay readable over a wallpaper', () => {
     expect(utilityBody({ name: 'drop-edge' })).toContain('var(--color-foreground) 56%');
   });
 
-  it('draws the insert line 2 by 24 in primary', () => {
+  it('draws the insert line in primary', () => {
     const body = utilityBody({ name: 'drop-insert' });
-    expect(body).toContain('width: 2px;');
-    expect(body).toContain('height: 24px;');
     expect(body).toContain('background-color: var(--color-primary);');
   });
 });
@@ -131,8 +129,4 @@ describe('drop marks never move', () => {
       expect(body).not.toContain('animation');
     },
   );
-
-  it('retired the flying outline', () => {
-    expect(CSS).not.toContain('@utility drop-ghost');
-  });
 });

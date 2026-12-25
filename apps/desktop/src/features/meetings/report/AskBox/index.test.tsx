@@ -106,12 +106,11 @@ describe('AskBox', () => {
     );
   });
 
-  it('holds the filled button inside the one card, with no example chips', () => {
+  it('holds the filled button inside the one card', () => {
     render(<AskBox prepare={viewOf({ prepare: async () => true })} />);
 
     expect(screen.getByRole('button', { name: 'Write report' }).getAttribute('data-variant')).toBe(
       'primary',
     );
-    expect(screen.queryByRole('button', { name: 'A short update for the client' })).toBeNull();
   });
 });

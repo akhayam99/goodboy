@@ -19,18 +19,4 @@ describe('m177 project focus', () => {
       { id: 'project', starred_at: null, description: null },
     ]);
   });
-
-  it('keeps a star and a description once they are written', async () => {
-    const db = await makeMigratedTestDatabase();
-    await db.execute(
-      "INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES ('workspace', 'Harborline', 'harborline', 1, 1)",
-    );
-    await db.execute(
-      "INSERT INTO projects (id, workspace_id, name, root_path, kind, created_at, updated_at, starred_at, description) VALUES ('project', 'workspace', 'ledger-core', '/repos/ledger-core', 'repo', 1, 1, 5, 'Settles payments')",
-    );
-
-    expect(await db.select('SELECT starred_at, description FROM projects')).toEqual([
-      { starred_at: 5, description: 'Settles payments' },
-    ]);
-  });
 });

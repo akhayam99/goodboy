@@ -162,14 +162,6 @@ const treeRow = (index: number) =>
   });
 
 describe('ChangesPage with the real DiffView', () => {
-  it('scrolls the content to the file whose tree row was clicked', async () => {
-    render(<Host />);
-
-    fireEvent.click(treeRow(45));
-
-    await waitFor(() => expect(scrolled).toContain(fileAt(45).path));
-  });
-
   it('scrolls on every click, far and near, one after another', async () => {
     render(<Host />);
 

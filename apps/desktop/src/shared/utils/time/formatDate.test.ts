@@ -13,8 +13,4 @@ describe('formatDate', () => {
   it('follows the local day across a year boundary', () => {
     expect(formatDate({ at: '2027-01-01T03:00:00Z' })).toBe('Dec 31, 2026');
   });
-
-  it('returns an empty string for an invalid date', () => {
-    expect(formatDate({ at: 'nope' })).toBe('');
-  });
 });

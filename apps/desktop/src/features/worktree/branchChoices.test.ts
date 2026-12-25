@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { branchChoiceGroup, branchChoiceOrigin, mergeBranchChoices } from './branchChoices';
+import { branchChoiceOrigin, mergeBranchChoices } from './branchChoices';
 
 const local = (name: string, overrides: Partial<{ inUse: boolean }> = {}) => ({
   name,
@@ -92,13 +92,5 @@ describe('branchChoiceOrigin', () => {
     expect(branchChoiceOrigin({ choice: { author: null, prNumber: null, isDraft: false } })).toBe(
       null,
     );
-  });
-});
-
-describe('branchChoiceGroup', () => {
-  it('groups by where the branch lives', () => {
-    expect(branchChoiceGroup({ source: 'local' })).toBe('On this Mac');
-    expect(branchChoiceGroup({ source: 'pr' })).toBe('Open pull requests');
-    expect(branchChoiceGroup({ source: 'remote' })).toBe('On origin');
   });
 });

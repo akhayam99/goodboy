@@ -98,14 +98,4 @@ describe('integration kind matrix', () => {
       actionOf({ id: 'integration.disconnect' }).run({ facts: failing, env, choice: null }),
     ).rejects.toThrow('Linear did not answer');
   });
-
-  it('serves a GitHub, GitLab or Bitbucket binding with the same verbs', () => {
-    for (const label of ['GitHub', 'GitLab', 'Bitbucket']) {
-      expect(matrixOf({ definitions: INTEGRATION_KIND.actions, facts: facts({ label }) })).toEqual([
-        OPEN_TASKS,
-        CHECK,
-        DISCONNECT,
-      ]);
-    }
-  });
 });

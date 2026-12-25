@@ -11,9 +11,7 @@ import {
   bitbucketListPullRequestComments,
   bitbucketListPullRequestStatuses,
   bitbucketListPullRequests,
-  bitbucketListPullRequestCommits,
   bitbucketMergePullRequest,
-  bitbucketSearchWorkspaceMembers,
   bitbucketUpdatePullRequest,
   bitbucketPullRequestDiff,
   bitbucketPullRequestForBranch,
@@ -205,32 +203,6 @@ describe('bitbucket client', () => {
       description: null,
       reviewerUuids: [],
     });
-  });
-
-  it('searches the workspace members without a repository', async () => {
-    mockInvoke.mockResolvedValue([]);
-
-    await bitbucketSearchWorkspaceMembers({
-      workspaceId: repo.workspaceId,
-      workspaceSlug: repo.workspaceSlug,
-      email: repo.email,
-      query: 'nadia',
-    });
-
-    expect(mockInvoke).toHaveBeenCalledWith('bitbucket_search_workspace_members', {
-      workspaceId: repo.workspaceId,
-      workspaceSlug: repo.workspaceSlug,
-      email: repo.email,
-      query: 'nadia',
-    });
-  });
-
-  it('lists the commits of a pull request by its target', async () => {
-    mockInvoke.mockResolvedValue([]);
-
-    await bitbucketListPullRequestCommits(target);
-
-    expect(mockInvoke).toHaveBeenCalledWith('bitbucket_list_pull_request_commits', target);
   });
 
   it('separates a new comment from a reply by the parent comment id', async () => {

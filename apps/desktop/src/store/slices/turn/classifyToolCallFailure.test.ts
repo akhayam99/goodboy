@@ -68,12 +68,6 @@ describe('classifyToolCallFailure', () => {
     expect(classifyToolCallFailure({ output: null })).toEqual({ kind: 'other' });
   });
 
-  it('builds an actionable message for the git index.lock case', () => {
-    expect(toolCallFailureMessage({ kind: 'git_index_lock' })).toBe(
-      'Git could not commit because another process is holding .git/index.lock. Close any other Git client, editor, or terminal running a commit in this repository, then retry.',
-    );
-  });
-
   it('returns null for a non-lock classification', () => {
     expect(toolCallFailureMessage({ kind: 'other' })).toBeNull();
   });

@@ -21,15 +21,6 @@ describe('the active chat backend', () => {
     registerChatBackend({ backend: tauriChatBackend });
   });
 
-  it('answers through the backend that was registered last', async () => {
-    const listChats = vi.fn(async () => []);
-    registerChatBackend({ backend: { ...memoryBackend(), listChats } });
-
-    await activeChatBackend.listChats({ workspaceId });
-
-    expect(listChats).toHaveBeenCalledWith({ workspaceId });
-  });
-
   it('switches to a later registration without a new import', async () => {
     const first = vi.fn(async () => []);
     const second = vi.fn(async () => []);

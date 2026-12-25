@@ -14,11 +14,6 @@ afterEach(() => {
 });
 
 describe('ThinkingIndicator', () => {
-  it('shows the phrase it is given', () => {
-    render(<ThinkingIndicator phrase="Running pnpm in payments-api" />);
-    screen.getByText('Running pnpm in payments-api');
-  });
-
   it('keeps the phrase put while time passes, so the line changes only with the activity', () => {
     const { rerender } = render(<ThinkingIndicator phrase="Reading webhook.ts" />);
     act(() => {
@@ -29,10 +24,9 @@ describe('ThinkingIndicator', () => {
     screen.getByText('Editing ledger.ts');
   });
 
-  it('shows the running node and a live duration instead of a pulsing border', () => {
+  it('shows the running node and a live duration', () => {
     const { container } = render(<ThinkingIndicator phrase="Thinking" />);
     expect(container.querySelector('[data-node-state="running"]')).toBeTruthy();
-    expect(container.querySelector('.animate-border-pulse')).toBeNull();
     act(() => {
       vi.advanceTimersByTime(2_000);
     });

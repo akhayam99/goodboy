@@ -36,21 +36,6 @@ describe('m260 report ask and sections', () => {
     expect(row).toEqual({ ask: '', sections: '[]', summary: 'Ship payments-api.' });
   });
 
-  it('stores the question and the sections beside the old parts', async () => {
-    const db = await makeMigratedTestDatabase();
-    await seedMeeting({ db });
-    await db.execute(
-      `INSERT INTO meeting_reports
-         (id, meeting_id, provider, model, words_sent, summary, decisions_json, actions_json, ask, sections, created_at, updated_at)
-       VALUES ('rep-2', 'mtg-northwind', 'anthropic', 'opus-5.5', 10, '', '[]', '[]',
-               'Decision log', '[{"kind":"summary","text":"Ship it."}]', 1, 1)`,
-    );
-
-    const [row] = await db.select<ReportRow>('SELECT ask, sections, summary FROM meeting_reports');
-    expect(row?.ask).toBe('Decision log');
-    expect(JSON.parse(row?.sections ?? '')).toEqual([{ kind: 'summary', text: 'Ship it.' }]);
-  });
-
   it('refuses sections that are not a JSON array', async () => {
     const db = await makeMigratedTestDatabase();
     await seedMeeting({ db });

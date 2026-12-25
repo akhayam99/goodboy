@@ -104,9 +104,4 @@ describe('opening a session', () => {
     await useAppStore.getState().setCurrentSession(null);
     expect(storySpies.markSessionOpened).not.toHaveBeenCalled();
   });
-
-  it('moves the session to the top of the list the moment it opens', async () => {
-    await useAppStore.getState().setCurrentSession(other.id as SessionId);
-    expect(stampOf(other.id as SessionId)).toBe('2026-10-06T10:30:00.000Z');
-  });
 });

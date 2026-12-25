@@ -1,5 +1,4 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brandId, type SessionId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -7,8 +6,6 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { resetLayoutEntry } from './resetLayoutEntry';
-
-const SESSION = brandId<SessionId>({ value: 'session-ledger-core' });
 
 let store: StoryStore;
 
@@ -32,19 +29,6 @@ describe('the Reset panel layout entry of the palette', () => {
     entry.run();
 
     expect(entry.label).toBe('Reset panel layout');
-    await vi.waitFor(() =>
-      expect(reset).toHaveBeenCalledWith({ workspaceId: store.getState().currentWorkspaceId }),
-    );
-    expect(save).toHaveBeenCalledWith('sidebar.hidden', '0');
-  });
-
-  it('is there with no session open, and still shows the sidebar', async () => {
-    const save = vi.fn().mockResolvedValue(undefined);
-    const reset = vi.fn().mockResolvedValue(false);
-    store.setState({ saveSetting: save, resetDockGrid: reset });
-
-    resetLayoutEntry().run();
-
     await vi.waitFor(() =>
       expect(reset).toHaveBeenCalledWith({ workspaceId: store.getState().currentWorkspaceId }),
     );

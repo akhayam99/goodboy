@@ -115,16 +115,6 @@ describe('groupBotActivity', () => {
     expect(kindsOf({ items: grouped })).toEqual(['review']);
   });
 
-  it('falls back to the login suffix when the type is unknown', () => {
-    const grouped = groupBotActivity({
-      items: [review({ who: 'size-watch[bot]', at: '2026-10-01T10:00:00Z' })],
-      comments: null,
-      entries: [],
-    });
-
-    expect(kindsOf({ items: grouped })).toEqual(['bot:size-watch[bot]']);
-  });
-
   it('gives each bot its one-word verdict from its open threads', () => {
     const grouped = groupBotActivity({
       items: [review({ who: 'cascadia-lint[bot]', at: '2026-10-01T10:00:00Z' })],

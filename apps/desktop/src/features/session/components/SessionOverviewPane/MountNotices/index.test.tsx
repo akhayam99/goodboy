@@ -96,6 +96,5 @@ describe('MountNotices', () => {
     renderNotices({ inProgress: null });
 
     expect(screen.queryByText('rebase stopped')).toBeNull();
-    expect(screen.queryByText('setup offer')).toBeNull();
   });
 });

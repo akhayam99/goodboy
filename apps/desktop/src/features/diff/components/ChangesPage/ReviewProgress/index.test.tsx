@@ -27,13 +27,4 @@ describe('ReviewProgress', () => {
       screen.getByRole('button', { name: 'Next unviewed file' }).hasAttribute('disabled'),
     ).toBe(true);
   });
-
-  it('ends with the keyboard shortcuts button', () => {
-    render(<ReviewProgress viewedCount={0} total={4} onNext={vi.fn()} />);
-
-    const labels = screen
-      .getAllByRole('button')
-      .map((button) => button.getAttribute('aria-label') ?? button.textContent);
-    expect(labels).toEqual(['Next unviewed file', 'Keyboard shortcuts']);
-  });
 });

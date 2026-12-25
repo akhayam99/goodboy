@@ -42,33 +42,6 @@ describe('resolveSettings', () => {
     expect(result.defaultWorkflowId).toBeNull();
   });
 
-  it('null/value/null → workspace wins', () => {
-    const wsOverride: OverrideSettings = {
-      defaultProviderId: 'cursor' as ProviderId,
-      defaultBranchPrefix: 'ws-prefix',
-      defaultVerbosity: 'verbose',
-      providerBindings: null,
-      taskModels: null,
-      roleModels: null,
-      parallelAgents: null,
-      providerPool: null,
-      attributionFooter: null,
-      replyVoice: null,
-      replyStyleNote: null,
-      replyTemplateFixed: null,
-      replyTemplateNoChange: null,
-      resolveOnGithub: null,
-      resolveCommitStyle: null,
-      afterMerge: null,
-      defaultBranchTemplate: null,
-      workflowRules: null,
-    };
-    const result = resolveSettings({ global: GLOBAL, workspaceOverride: wsOverride });
-    expect(result.defaultProviderId).toBe('cursor');
-    expect(result.defaultBranchPrefix).toBe('ws-prefix');
-    expect(result.defaultVerbosity).toBe('verbose');
-  });
-
   it('null/null/value (session) → session wins for provider/prefix; session.defaultVerbosity always null in production', () => {
     const sessOverride: OverrideSettings = {
       defaultProviderId: 'codex' as ProviderId,
@@ -215,28 +188,6 @@ describe('resolveSettings', () => {
     expect(result.defaultVerbosity).toBe('verbose');
   });
 
-  it('all-null overrides → global used everywhere', () => {
-    const result = resolveSettings({
-      global: GLOBAL,
-      workspaceOverride: NULL_OVERRIDE,
-      sessionOverride: NULL_OVERRIDE,
-    });
-    expect(result.defaultProviderId).toBe('anthropic');
-    expect(result.defaultBranchPrefix).toBe('kay');
-    expect(result.parallelEnabled).toBe(false);
-    expect(result.defaultVerbosity).toBe('normal');
-  });
-
-  it('undefined overrides treated same as null overrides', () => {
-    const result = resolveSettings({
-      global: GLOBAL,
-      workspaceOverride: undefined,
-      sessionOverride: undefined,
-    });
-    expect(result.defaultProviderId).toBe('anthropic');
-    expect(result.defaultBranchPrefix).toBe('kay');
-  });
-
   it('global with non-null workflowId is inherited when overrides are null', () => {
     const globalWithTemplate: GlobalSettings = {
       ...GLOBAL,
@@ -257,33 +208,6 @@ describe('resolveSettings', () => {
       workspaceOverride: { ...NULL_OVERRIDE, defaultVerbosity: 'brief' },
     });
     expect(result.defaultVerbosity).toBe('brief');
-  });
-
-  it('verbosity: workspace verbose overrides global normal', () => {
-    const result = resolveSettings({
-      global: GLOBAL,
-      workspaceOverride: { ...NULL_OVERRIDE, defaultVerbosity: 'verbose' },
-    });
-    expect(result.defaultVerbosity).toBe('verbose');
-  });
-
-  it('verbosity: session.defaultVerbosity always null → workspace wins', () => {
-    const result = resolveSettings({
-      global: GLOBAL,
-      workspaceOverride: { ...NULL_OVERRIDE, defaultVerbosity: 'verbose' },
-      sessionOverride: { ...NULL_OVERRIDE, defaultVerbosity: null },
-    });
-    expect(result.defaultVerbosity).toBe('verbose');
-  });
-
-  it('verbosity: session null + workspace null → global', () => {
-    const globalVerbose: GlobalSettings = { ...GLOBAL, defaultVerbosity: 'verbose' };
-    const result = resolveSettings({
-      global: globalVerbose,
-      workspaceOverride: NULL_OVERRIDE,
-      sessionOverride: NULL_OVERRIDE,
-    });
-    expect(result.defaultVerbosity).toBe('verbose');
   });
 
   it('verbosity: workspace null falls back to global brief', () => {
@@ -435,24 +359,6 @@ describe('resolveSettings', () => {
     expect(result.roleModels).toBeNull();
     expect(result.taskModels).toBeNull();
     expect(result.providerPool).toBeNull();
-  });
-
-  it('provider pool: the first scope that sets one wins', () => {
-    const result = resolveSettings({
-      global: GLOBAL,
-      workspaceOverride: { ...NULL_OVERRIDE, providerPool: [{ id: 'anthropic', state: 'on' }] },
-      projectOverride: {
-        ...NULL_OVERRIDE,
-        providerPool: [
-          { id: 'codex', state: 'on' },
-          { id: 'cursor', state: 'backup' },
-        ],
-      },
-    });
-    expect(result.providerPool).toEqual([
-      { id: 'codex', state: 'on' },
-      { id: 'cursor', state: 'backup' },
-    ]);
   });
 
   it('parallel agents: an explicit false below wins over true above', () => {

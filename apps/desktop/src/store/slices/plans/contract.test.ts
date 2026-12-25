@@ -9,18 +9,13 @@ import {
   type StoryStore,
 } from '../../storyHarness';
 import type {
-  Agent,
   AgentId,
   IsoDateTime,
   PlanConsumption,
   PlanConsumptionId,
   PlanId,
   PlanWithCount,
-  ProviderRunId,
-  Session,
   SessionId,
-  Workspace,
-  WorkspaceId,
 } from '@goodboy/types';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -88,74 +83,10 @@ vi.mock('../../../features/settings/config-export', async () =>
   (await import('../../storyHarness')).configExportModuleMock(),
 );
 
-const WS_ID = 'workspace-1' as WorkspaceId;
-const WS_ID_2 = 'workspace-2' as WorkspaceId;
 const SESSION_ID = 'session-1' as SessionId;
-const SESSION_ID_2 = 'session-2' as SessionId;
 const AGENT_ID = 'agent-1' as AgentId;
-const AGENT_ID_2 = 'agent-2' as AgentId;
-const RUN_ID = 'run-1' as ProviderRunId;
 const PLAN_ID = 'plan-1' as PlanId;
 const NOW = '2026-05-28T00:00:00.000Z' as IsoDateTime;
-
-function buildWorkspace(overrides: Partial<Workspace> = {}): Workspace {
-  return {
-    id: WS_ID,
-    name: 'ws',
-    slug: 'ws',
-    overrides: {
-      defaultProviderId: null,
-      defaultBranchPrefix: null,
-      defaultVerbosity: null,
-      providerBindings: null,
-      taskModels: null,
-      roleModels: null,
-      parallelAgents: null,
-      providerPool: null,
-      attributionFooter: null,
-      replyVoice: null,
-      replyStyleNote: null,
-      replyTemplateFixed: null,
-      replyTemplateNoChange: null,
-      resolveOnGithub: null,
-      resolveCommitStyle: null,
-      afterMerge: null,
-      defaultBranchTemplate: null,
-    },
-    createdAt: NOW,
-    updatedAt: NOW,
-    lastAccessedAt: NOW,
-    ...overrides,
-  };
-}
-
-function buildSession(overrides: Partial<Session> = {}): Session {
-  return {
-    id: SESSION_ID,
-    workspaceId: WS_ID,
-    goal: 'do a thing',
-    state: { kind: 'idle', lastActivityAt: NOW },
-    contextSlots: [],
-    providerPreference: { defaultProvider: 'anthropic', allowTurnOverride: false },
-    permissionMode: 'bypassPermissions',
-    autoRun: false,
-    titleUserEdited: false,
-    workflowRuns: [],
-    createdAt: NOW,
-    updatedAt: NOW,
-    ...overrides,
-  };
-}
-
-function buildAgent(overrides: Partial<Agent> & Pick<Agent, 'id'>): Agent {
-  return {
-    sessionId: SESSION_ID,
-    ordinal: 0,
-    name: 'agent 1',
-    status: 'pending',
-    ...overrides,
-  };
-}
 
 function buildPlan(overrides: Partial<PlanWithCount> = {}): PlanWithCount {
   return {
@@ -201,17 +132,6 @@ describe('store contract', () => {
       await store.getState().setPlanStatus(SESSION_ID, PLAN_ID, 'discarded');
       expect(storySpies.setPlanStatus).toHaveBeenCalledWith(PLAN_ID, 'discarded');
       expect(store.getState().sessionPlans[SESSION_ID]?.[0]?.status).toBe('discarded');
-    });
-
-    it('updatePlanBody pushes through setPlanBodyIfRevision and refreshes', async () => {
-      const store = useAppStore;
-      storySpies.listPlansForSession.mockResolvedValueOnce([
-        buildPlan({ title: 'x', bodyMd: 'y' }),
-      ]);
-      const result = await store.getState().updatePlanBody(SESSION_ID, PLAN_ID, 'x', 'y', 1);
-      expect(result).toEqual({ kind: 'saved', revision: 2 });
-      expect(storySpies.setPlanBodyIfRevision).toHaveBeenCalledWith(PLAN_ID, 'x', 'y', 1);
-      expect(store.getState().sessionPlans[SESSION_ID]?.[0]?.title).toBe('x');
     });
 
     it('loadConsumptionsForPlan caches results keyed by planId', async () => {

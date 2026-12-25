@@ -26,13 +26,6 @@ describe('quick action grammar', () => {
     });
   });
 
-  it('carries a short noun for compact surfaces and a longer hint for the palette', () => {
-    const agents = PREFIXES.find((prefix) => prefix.symbol === '@');
-
-    expect(agents?.noun).toBe('agents');
-    expect(agents?.hint).toBe('agents in current session');
-  });
-
   it('places every prefix on the composer, in the palette or both', () => {
     expect(
       PREFIXES.filter(

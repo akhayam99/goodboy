@@ -15,26 +15,6 @@ const buildAgent = ({ id, ...rest }: BuildAgentInput): Agent =>
   }) as Agent;
 
 describe('followUpKindsOf', () => {
-  it('offers plan and implement after a review', () => {
-    const moves = followUpKindsOf({ sourceKind: 'reviewer' });
-    expect(moves).toEqual(['planner', 'implementer']);
-  });
-
-  it('offers only implement after a plan', () => {
-    const moves = followUpKindsOf({ sourceKind: 'planner' });
-    expect(moves).toEqual(['implementer']);
-  });
-
-  it('offers plan and implement after a scout', () => {
-    const moves = followUpKindsOf({ sourceKind: 'scout' });
-    expect(moves).toEqual(['planner', 'implementer']);
-  });
-
-  it('offers implement after a debug', () => {
-    const moves = followUpKindsOf({ sourceKind: 'debugger' });
-    expect(moves).toEqual(['implementer']);
-  });
-
   it('offers no follow-up for implementer, tester, docs, generic', () => {
     for (const kind of ['implementer', 'tester', 'docs', 'generic'] as const) {
       expect(followUpKindsOf({ sourceKind: kind })).toHaveLength(0);

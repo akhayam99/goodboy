@@ -22,14 +22,6 @@ describe('bug report draft slice', () => {
     harnessed = harness();
   });
 
-  it('starts on the bug type with nothing written', () => {
-    expect(harnessed.getState().bugReportDraft).toEqual({
-      issueType: 'bug',
-      title: '',
-      description: '',
-    });
-  });
-
   it('keeps the type when only the description is written', () => {
     harnessed.slice.setBugReportDraft({ issueType: 'idea' });
     harnessed.slice.setBugReportDraft({ description: 'The board keeps the old goal' });

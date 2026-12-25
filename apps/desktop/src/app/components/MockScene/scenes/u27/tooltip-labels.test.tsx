@@ -2,17 +2,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { shortcutGlyphs } from '../../../../../shared/keyboard/registry';
-import { MOCK_SCENES } from '../../registry';
 import { U27_TOOLTIP_LABELS_SCENES } from './tooltip-labels';
 
 afterEach(cleanup);
 
 describe('tooltip labels scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U27_TOOLTIP_LABELS_SCENES)).toEqual(['tooltip-labels']);
-    expect(MOCK_SCENES['tooltip-labels']).toBe(U27_TOOLTIP_LABELS_SCENES['tooltip-labels']);
-  });
-
   it('opens every label on the floating surface at once', () => {
     const Scene = U27_TOOLTIP_LABELS_SCENES['tooltip-labels'];
     render(<Scene />);

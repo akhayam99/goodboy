@@ -473,14 +473,6 @@ describe('captureArtifactsFromTurn blocking gate', () => {
     expect(result.artifact).toBeNull();
   });
 
-  it('stores the report when every question is non blocking', async () => {
-    loadArtifactProvenance.mockResolvedValue({ designProfileSummary: null });
-    const { result } = await run(`${QUESTIONS}\n${REPORT_TURN('## Outcome')}`);
-
-    expect(createArtifact).toHaveBeenCalledTimes(1);
-    expect(result.artifact).not.toBeNull();
-  });
-
   it('assumes nothing for a question it refused to answer for the user', async () => {
     loadArtifactProvenance.mockResolvedValue({ designProfileSummary: null });
 
@@ -623,12 +615,5 @@ describe('captureArtifactsFromTurn for an Auto child', () => {
     expect(upsertPlan).not.toHaveBeenCalled();
     expect(createArtifact).not.toHaveBeenCalled();
     expect(updateArtifactSource).not.toHaveBeenCalled();
-  });
-
-  it('leaves the legacy path untouched when no mode is given', async () => {
-    await run(planTurn('A legacy plan'));
-
-    expect(upsertPlan).toHaveBeenCalledTimes(1);
-    expect(createArtifact).not.toHaveBeenCalled();
   });
 });

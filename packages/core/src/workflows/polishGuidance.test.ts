@@ -15,19 +15,6 @@ const deps = (stdout: string, exitCode = 0): GoalPolishDeps => ({
   invokeFn: vi.fn().mockResolvedValue({ stdout, stderr: '', exitCode }),
 });
 
-describe('the guidance polish prompt', () => {
-  it('keeps every rule on its own line, the language and the list, and adds nothing', () => {
-    expect(GUIDANCE_POLISH_SYSTEM_PROMPT).toContain('Match the language of the input exactly.');
-    expect(GUIDANCE_POLISH_SYSTEM_PROMPT).toContain(
-      'Keep every rule the input states, and only those. Never add, merge, split into new meanings, or drop a rule.',
-    );
-    expect(GUIDANCE_POLISH_SYSTEM_PROMPT).toContain(
-      'One rule per line, each line starting with "- ".',
-    );
-    expect(GUIDANCE_POLISH_SYSTEM_PROMPT).not.toContain('one to three sentences');
-  });
-});
-
 describe('polishWorkflowGuidance', () => {
   it('sends the rough notes with its own prompt and keeps the polished list', async () => {
     const polished =

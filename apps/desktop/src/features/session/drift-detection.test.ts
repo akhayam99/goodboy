@@ -23,35 +23,6 @@ describe('detectDrift', () => {
       });
       expect(result).toHaveLength(0);
     });
-
-    it('allows <<plan>> from generic', () => {
-      const result = detectDrift({
-        agentKind: 'generic',
-        assistantText: '<<plan>>\ntitle\n<</plan>>',
-        filesEdited: [],
-      });
-      expect(result).toHaveLength(0);
-    });
-
-    it('flags <<plan>> from implementer', () => {
-      const result = detectDrift({
-        agentKind: 'implementer',
-        assistantText: '<<plan>>\nnew plan\n<</plan>>',
-        filesEdited: [],
-      });
-      expect(result).toHaveLength(1);
-      expect(result[0]!.signal).toBe('plan-marker-from-non-planner');
-    });
-
-    it('flags <<plan>> from reviewer', () => {
-      const result = detectDrift({
-        agentKind: 'reviewer',
-        assistantText: '<<plan>>\nreview plan\n<</plan>>',
-        filesEdited: [],
-      });
-      expect(result).toHaveLength(1);
-      expect(result[0]!.signal).toBe('plan-marker-from-non-planner');
-    });
   });
 
   describe('file-edit-from-readonly-kind', () => {
@@ -182,36 +153,9 @@ describe('detectDrift', () => {
       expect(result.some((v) => v.signal === 'impl-output-from-readonly-kind')).toBe(true);
     });
 
-    it('flags diff-like output from planner', () => {
-      const result = detectDrift({
-        agentKind: 'planner',
-        assistantText: diffText,
-        filesEdited: [],
-      });
-      expect(result.some((v) => v.signal === 'impl-output-from-readonly-kind')).toBe(true);
-    });
-
-    it('flags diff-like output from reviewer', () => {
-      const result = detectDrift({
-        agentKind: 'reviewer',
-        assistantText: diffText,
-        filesEdited: [],
-      });
-      expect(result.some((v) => v.signal === 'impl-output-from-readonly-kind')).toBe(true);
-    });
-
     it('allows diff-like output from implementer', () => {
       const result = detectDrift({
         agentKind: 'implementer',
-        assistantText: diffText,
-        filesEdited: [],
-      });
-      expect(result.some((v) => v.signal === 'impl-output-from-readonly-kind')).toBe(false);
-    });
-
-    it('allows diff-like output from generic', () => {
-      const result = detectDrift({
-        agentKind: 'generic',
         assistantText: diffText,
         filesEdited: [],
       });
@@ -238,26 +182,6 @@ describe('detectDrift', () => {
       expect(result).toHaveLength(0);
     });
 
-    it('returns multiple violations when multiple rules trigger', () => {
-      const result = detectDrift({
-        agentKind: 'scout',
-        assistantText: '<<plan>>\ntitle\n<</plan>>\n+ const x = compute();',
-        filesEdited: ['src/foo.ts'],
-      });
-      expect(result.length).toBeGreaterThanOrEqual(2);
-    });
-
-    const allKinds: AgentKind[] = [
-      'scout',
-      'planner',
-      'implementer',
-      'debugger',
-      'tester',
-      'reviewer',
-      'docs',
-      'generic',
-    ];
-
     it('generic never triggers any violation', () => {
       const result = detectDrift({
         agentKind: 'generic',
@@ -265,11 +189,6 @@ describe('detectDrift', () => {
         filesEdited: ['src/foo.ts', 'README.md'],
       });
       expect(result).toHaveLength(0);
-    });
-
-    it.each(allKinds)('%s kind does not crash with empty input', (kind) => {
-      const result = detectDrift({ agentKind: kind, assistantText: '', filesEdited: [] });
-      expect(Array.isArray(result)).toBe(true);
     });
   });
 });

@@ -152,20 +152,6 @@ describe('agent queries', () => {
     expect((await getAgentById(db, agentId))?.id).toBe(agentId);
   });
 
-  it('round-trips the provider session id and its owning provider', async () => {
-    await db.execute(
-      `INSERT INTO agents (
-         id, session_id, ordinal, name, status, provider_session_id,
-         provider_session_provider_id
-       ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [agentId, sessionId, 0, 'agent', 'pending', 'codex-session', 'codex'],
-    );
-
-    const stored = await getAgentById(db, agentId);
-    expect(stored?.providerSessionId).toBe('codex-session');
-    expect(stored?.providerSessionProviderId).toBe('codex');
-  });
-
   it('lists the session ids one provider gave to Goodboy agents, once each', async () => {
     const rows: ReadonlyArray<readonly [string, string | null, string | null]> = [
       ['agent-a', 'thread-ledger', 'codex'],

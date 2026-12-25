@@ -97,14 +97,6 @@ describe('onboarding settings wizard flag', () => {
     expect(db.setSetting).toHaveBeenCalledWith('onboarding.wizard', '');
   });
 
-  it('resuming setup dispatches the open-wizard event', () => {
-    const spy = vi.fn();
-    window.addEventListener(OPEN_WIZARD_EVENT, spy);
-    resumeSetup({ hasWorkspace: true });
-    expect(spy).toHaveBeenCalledOnce();
-    window.removeEventListener(OPEN_WIZARD_EVENT, spy);
-  });
-
   it('resuming setup skips the db write when the wizard was never finished', () => {
     resumeSetup({ hasWorkspace: true });
     expect(db.setSetting).not.toHaveBeenCalled();

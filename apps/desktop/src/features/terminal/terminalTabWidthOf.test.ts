@@ -40,8 +40,4 @@ describe('the width of a terminal tab in the dock head', () => {
     expect(terminalTabWidthOf({ head: 480, count: 8 })).toBe(FLOOR_PX);
     expect(terminalTabWidthOf({ head: 900, count: 8 })).toBe(106);
   });
-
-  it('holds the floor with 20 shells in a narrow head', () => {
-    expect(terminalTabWidthOf({ head: 240, count: 20 })).toBe(FLOOR_PX);
-  });
 });

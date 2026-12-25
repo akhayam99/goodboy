@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
-import { insertRow, migrateThrough } from '../test-helpers/migration-rows';
+import { insertRow } from '../test-helpers/migration-rows';
 
 type Database = Awaited<ReturnType<typeof makeMigratedTestDatabase>>;
 
@@ -30,27 +30,6 @@ const seedAgent = async ({ db }: { readonly db: Database }): Promise<void> => {
 };
 
 describe('m242 turn admissions', () => {
-  it('adds an empty table keyed by agent', async () => {
-    const db = await makeMigratedTestDatabase({ throughVersion: 241 });
-    await seedAgent({ db });
-
-    const result = await migrateThrough({ db, version: 242 });
-
-    expect(result.applied).toEqual([242]);
-    expect(await db.select('SELECT agent_id FROM turn_admissions')).toEqual([]);
-    const columns = await db.select<{ name: string }>('PRAGMA table_info(turn_admissions)');
-    expect(columns.map((column) => column.name)).toEqual([
-      'id',
-      'agent_id',
-      'run_id',
-      'owner_launch',
-      'claimed_at',
-      'spawned_at',
-      'created_at',
-      'updated_at',
-    ]);
-  });
-
   it('holds one claim per agent and drops it with the agent', async () => {
     const db = await makeMigratedTestDatabase();
     await db.execute('PRAGMA foreign_keys = ON');

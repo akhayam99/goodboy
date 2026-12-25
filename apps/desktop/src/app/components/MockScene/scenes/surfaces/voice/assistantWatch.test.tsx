@@ -34,13 +34,6 @@ afterEach(() => {
 });
 
 describe('the watch scenes', () => {
-  it('registers the turn and the list', () => {
-    expect(Object.keys(ASSISTANT_WATCH_SCENES).sort()).toEqual([
-      'assistant-watch',
-      'assistant-watch-list',
-    ]);
-  });
-
   it('writes the firing turn by itself and pins the exact step that waits for a yes', async () => {
     const Scene = ASSISTANT_WATCH_SCENES['assistant-watch'];
     render(<Scene />);

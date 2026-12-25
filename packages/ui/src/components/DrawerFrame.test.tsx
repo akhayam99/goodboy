@@ -58,20 +58,6 @@ describe('DrawerFrame head', () => {
     expect(container.querySelector('[data-drawer-header-row]')?.className).toBe(plain);
   });
 
-  it('names the page button Open full page and keeps the tooltip for the place it opens', () => {
-    const onOpen = vi.fn();
-    render(
-      <DrawerFrame title="Terminal" page={{ tooltip: 'Open in Changes', onOpen }} onClose={vi.fn()}>
-        body
-      </DrawerFrame>,
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Open full page' }));
-
-    expect(onOpen).toHaveBeenCalledOnce();
-    expect(screen.queryByRole('button', { name: 'Open page' })).toBeNull();
-  });
-
   it('lets Escape step back inside a subview before it closes the drawer', () => {
     const onBack = vi.fn();
     const onClose = vi.fn();

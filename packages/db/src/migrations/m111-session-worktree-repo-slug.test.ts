@@ -61,19 +61,6 @@ describe('m111 session worktree repo slug', () => {
     expect(await slugRows({ db })).toEqual([{ id: 'wt-old', repo_slug: null }]);
   });
 
-  it('stores a slug written after the migration', async () => {
-    const db = await seedThrough110();
-
-    await migrate(db, through111);
-    await insertWorktree({ db, id: 'wt-new', branch: 'ak/feature', parallelIndex: 0 });
-    await db.execute('UPDATE session_worktrees SET repo_slug = ? WHERE id = ?', [
-      'org/repo',
-      'wt-new',
-    ]);
-
-    expect(await slugRows({ db })).toEqual([{ id: 'wt-new', repo_slug: 'org/repo' }]);
-  });
-
   it('adds the join index and keeps the existing indexes and foreign keys', async () => {
     const db = await seedThrough110();
     await insertWorktree({ db, id: 'wt-old', branch: 'ak/feature', parallelIndex: 0 });

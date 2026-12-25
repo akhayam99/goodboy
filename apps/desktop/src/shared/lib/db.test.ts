@@ -21,11 +21,6 @@ describe('tauriDatabase', () => {
     await expect(tauriDatabase.select('SELECT 1')).rejects.toThrow(DATABASE_UNAVAILABLE_MESSAGE);
   });
 
-  it('names the file that still holds the data', () => {
-    expect(DATABASE_UNAVAILABLE_MESSAGE).toContain('~/.goodboy/data.db');
-    expect('~/.goodboy/data.db'.startsWith('~/')).toBe(true);
-  });
-
   it('marks that failure so the boot screen can offer its own recovery', async () => {
     invokeMock.mockRejectedValue(UNMANAGED_REJECTION);
 

@@ -114,54 +114,7 @@ describe('summarizer notifications', () => {
     const { enqueueSummarizer, summarizerQueues } = await import('./slices/turn/turnHelpers');
 
     summarizerQueues.delete(SESSION_ID);
-    useAppStore.setState({
-      sessions: [
-        {
-          id: SESSION_ID,
-          workspaceId: WORKSPACE_ID,
-          goal: 'test',
-          state: { kind: 'idle', lastActivityAt: NOW },
-          contextSlots: [],
-          providerPreference: { defaultProvider: 'anthropic', allowTurnOverride: false },
-          permissionMode: 'bypassPermissions' as const,
-          autoRun: false,
-          titleUserEdited: false,
-          workflowRuns: [],
-          createdAt: NOW,
-          updatedAt: NOW,
-        },
-      ],
-      sessionSlots: {},
-      summarizerStatus: {},
-      workspaces: [
-        {
-          id: WORKSPACE_ID,
-          name: 'ws',
-          slug: 'ws',
-          overrides: {
-            defaultProviderId: null,
-            defaultBranchPrefix: null,
-            defaultVerbosity: null,
-            providerBindings: null,
-            taskModels: null,
-            roleModels: null,
-            parallelAgents: null,
-            providerPool: null,
-            attributionFooter: null,
-            replyVoice: null,
-            replyStyleNote: null,
-            replyTemplateFixed: null,
-            replyTemplateNoChange: null,
-            resolveOnGithub: null,
-            resolveCommitStyle: null,
-            afterMerge: null,
-            defaultBranchTemplate: null,
-          },
-          createdAt: NOW,
-          updatedAt: NOW,
-        },
-      ],
-    });
+    await seedSummarizerState({ connected: ['anthropic'] });
 
     enqueueSummarizer({
       set: useAppStore.setState,
@@ -186,54 +139,7 @@ describe('summarizer notifications', () => {
     const { enqueueSummarizer, summarizerQueues } = await import('./slices/turn/turnHelpers');
 
     summarizerQueues.delete(SESSION_ID);
-    useAppStore.setState({
-      sessions: [
-        {
-          id: SESSION_ID,
-          workspaceId: WORKSPACE_ID,
-          goal: 'test',
-          state: { kind: 'idle', lastActivityAt: NOW },
-          contextSlots: [],
-          providerPreference: { defaultProvider: 'anthropic', allowTurnOverride: false },
-          permissionMode: 'bypassPermissions' as const,
-          autoRun: false,
-          titleUserEdited: false,
-          workflowRuns: [],
-          createdAt: NOW,
-          updatedAt: NOW,
-        },
-      ],
-      sessionSlots: {},
-      summarizerStatus: {},
-      workspaces: [
-        {
-          id: WORKSPACE_ID,
-          name: 'ws',
-          slug: 'ws',
-          overrides: {
-            defaultProviderId: null,
-            defaultBranchPrefix: null,
-            defaultVerbosity: null,
-            providerBindings: null,
-            taskModels: null,
-            roleModels: null,
-            parallelAgents: null,
-            providerPool: null,
-            attributionFooter: null,
-            replyVoice: null,
-            replyStyleNote: null,
-            replyTemplateFixed: null,
-            replyTemplateNoChange: null,
-            resolveOnGithub: null,
-            resolveCommitStyle: null,
-            afterMerge: null,
-            defaultBranchTemplate: null,
-          },
-          createdAt: NOW,
-          updatedAt: NOW,
-        },
-      ],
-    });
+    await seedSummarizerState({ connected: ['anthropic'] });
 
     enqueueSummarizer({
       set: useAppStore.setState,
@@ -264,54 +170,7 @@ describe('summarizer notifications', () => {
     const { enqueueSummarizer, summarizerQueues } = await import('./slices/turn/turnHelpers');
 
     summarizerQueues.delete(SESSION_ID);
-    useAppStore.setState({
-      sessions: [
-        {
-          id: SESSION_ID,
-          workspaceId: WORKSPACE_ID,
-          goal: 'test',
-          state: { kind: 'idle', lastActivityAt: NOW },
-          contextSlots: [],
-          providerPreference: { defaultProvider: 'anthropic', allowTurnOverride: false },
-          permissionMode: 'bypassPermissions' as const,
-          autoRun: false,
-          titleUserEdited: false,
-          workflowRuns: [],
-          createdAt: NOW,
-          updatedAt: NOW,
-        },
-      ],
-      sessionSlots: {},
-      summarizerStatus: {},
-      workspaces: [
-        {
-          id: WORKSPACE_ID,
-          name: 'ws',
-          slug: 'ws',
-          overrides: {
-            defaultProviderId: null,
-            defaultBranchPrefix: null,
-            defaultVerbosity: null,
-            providerBindings: null,
-            taskModels: null,
-            roleModels: null,
-            parallelAgents: null,
-            providerPool: null,
-            attributionFooter: null,
-            replyVoice: null,
-            replyStyleNote: null,
-            replyTemplateFixed: null,
-            replyTemplateNoChange: null,
-            resolveOnGithub: null,
-            resolveCommitStyle: null,
-            afterMerge: null,
-            defaultBranchTemplate: null,
-          },
-          createdAt: NOW,
-          updatedAt: NOW,
-        },
-      ],
-    });
+    await seedSummarizerState({ connected: ['anthropic'] });
 
     enqueueSummarizer({
       set: useAppStore.setState,

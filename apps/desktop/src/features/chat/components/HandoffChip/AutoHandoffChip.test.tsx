@@ -35,11 +35,4 @@ describe('the chip where an agent suggests Auto', () => {
 
     await waitFor(() => expect(heard).toEqual([{ agentId: AGENT }]));
   });
-
-  it('shows the chip even when an old experiment row still says false', () => {
-    useAppStore.setState({ settings: { 'agents.autoExperiment': 'false' } });
-    mount();
-
-    expect(screen.getByText('Agent suggests: the Lead')).toBeDefined();
-  });
 });

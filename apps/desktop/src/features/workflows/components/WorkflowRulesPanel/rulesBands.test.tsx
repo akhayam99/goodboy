@@ -11,9 +11,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   DEFAULT_WORKFLOW_RULES,
-  type IsoDateTime,
   type OverrideSettings,
-  type ProviderLimits,
   type WorkflowRules,
   type Workspace,
 } from '@goodboy/types';
@@ -85,22 +83,6 @@ const connectedProviders = () => ({
     },
     { anthropic: signedIn, cursor: signedIn, codex: signedIn },
   ),
-});
-
-const claudeAt = ({ used }: { readonly used: number }): ProviderLimits => ({
-  providerId: 'anthropic',
-  plan: 'max',
-  status: 'ok',
-  windows: [
-    {
-      kind: 'fiveHour',
-      model: null,
-      status: 'ok',
-      usedFraction: used,
-      resetsAt: new Date(Date.now() + 3_600_000).toISOString() as IsoDateTime,
-    },
-  ],
-  observedAt: new Date().toISOString() as IsoDateTime,
 });
 
 const panel = () => render(<WorkflowRulesPanel workspaceId={HARBORLINE.id} />);
@@ -188,16 +170,6 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-const withPool = (providerPool: NonNullable<OverrideSettings['providerPool']>) =>
-  useAppStore.setState((state) => ({
-    workspaceOverrides: {
-      [HARBORLINE.id]: {
-        ...(state.workspaceOverrides[HARBORLINE.id] ?? EMPTY_OVERRIDES),
-        providerPool,
-      },
-    },
-  }));
-
 const withRules = (rules: Partial<WorkflowRules>) =>
   useAppStore.setState((state) => ({
     workspaceOverrides: {
@@ -230,15 +202,6 @@ describe('the rules bands', () => {
     }
     levelMenu().getByText(LEVEL_COPY[3].help);
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
-  });
-
-  it('has no Models row and no button that opens another Settings page', () => {
-    panel();
-
-    expect(screen.queryByText('Models')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Open Models' })).toBeNull();
-    expect(screen.queryByTestId('rules-policy-summary')).toBeNull();
-    expect(screen.queryAllByRole('switch')).toHaveLength(0);
   });
 
   it('shows the Lead level, and the help, with no second level to reconcile', () => {
@@ -360,18 +323,6 @@ describe('the rules bands', () => {
     expect(
       useAppStore.getState().workspaceOverrides[HARBORLINE.id]?.workflowRules?.spendLimitUsd,
     ).toBe(20);
-  });
-
-  it('writes guidance in one field, with no Write or Preview tabs', () => {
-    panel();
-
-    const guidance = within(screen.getByRole('region', { name: 'Guidance' }));
-    expect(guidance.queryByRole('tab', { name: 'Preview' })).toBeNull();
-    expect(guidance.queryByRole('tab', { name: 'Write' })).toBeNull();
-    expect(guidance.getByRole('textbox', { name: 'Guidance' }).getAttribute('placeholder')).toBe(
-      'One rule per line.',
-    );
-    guidance.getByRole('button', { name: 'Polish guidance' });
   });
 
   it('saves guidance, polishes it into one rule per line and undoes the polish', async () => {

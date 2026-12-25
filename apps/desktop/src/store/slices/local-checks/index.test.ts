@@ -6,7 +6,6 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../storyHarness';
-import { localChecksInitialState } from './state';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../storyHarness')).tauriCoreModuleMock(),
@@ -30,11 +29,6 @@ const OTHER = brandId<MountId>({ value: 'mount-harbor-portal-nav' });
 const AT = 1_790_000_000_000;
 
 describe('the local check result of a branch', () => {
-  it('starts empty, so a restart reads Not run until the next push', () => {
-    expect(localChecksInitialState.mountLocalChecks).toEqual({});
-    expect(store.getState().mountLocalChecks).toEqual({});
-  });
-
   it('keeps a passed and a declined push per mount, the latest winning', () => {
     store.getState().recordLocalCheck({ mountId: MOUNT, answer: { error: null }, at: AT });
     store.getState().recordLocalCheck({

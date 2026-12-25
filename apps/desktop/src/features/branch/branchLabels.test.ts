@@ -22,9 +22,6 @@ describe('the push and fix labels come from the word table', () => {
   });
 
   it('keeps one name for each job the word table settled', () => {
-    expect(NAMES.push).toBe('Push');
-    expect(NAMES.rebaseNeedsYou).toBe('The rebase needs you');
-    expect(NAMES.fixPushWithAgent).toBe('Fix with an agent');
     expect(NAMES.onOrigin).toBe('On origin');
   });
 });

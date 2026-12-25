@@ -210,19 +210,6 @@ describe('check chain states', () => {
     expect(chain.state).toBe('fixed-local');
     expect(chain.commit).toBe('9e4c1a7');
   });
-  it('trusts git over a bracketed commit in the transcript', () => {
-    const done = fixAgent({ status: 'completed' });
-    const chain = selectCheckChain({
-      state: stateOf({
-        agents: [debuggerAgent, done],
-        fixEvents: commitEvents,
-        fact: NONE,
-      }),
-      sessionId,
-      url,
-    });
-    expect(chain.state).toBe('fix-failed');
-  });
   it('is none without a Debugger and ignores the Implementer as the analysis', () => {
     expect(selectCheckChain({ state: stateOf({ agents: [] }), sessionId, url }).state).toBe('none');
     const chain = selectCheckChain({

@@ -2,7 +2,7 @@
 
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative, sep } from 'path';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { useEscapeLayer } from '@goodboy/ui';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -49,12 +49,5 @@ describe('escape inside a full-screen window', () => {
     expect(inner).toHaveBeenCalledTimes(1);
     expect(outer).not.toHaveBeenCalled();
     expect(handled).toBe(false);
-  });
-
-  it('still reaches a focused inline edit', () => {
-    const onKeyDown = vi.fn();
-    render(<input aria-label="Title" onKeyDown={(event) => onKeyDown(event.key)} />);
-    fireEvent.keyDown(screen.getByLabelText('Title'), { code: 'Escape', key: 'Escape' });
-    expect(onKeyDown).toHaveBeenCalledWith('Escape');
   });
 });

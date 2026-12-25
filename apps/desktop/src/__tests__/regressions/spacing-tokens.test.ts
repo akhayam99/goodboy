@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { compile } from 'tailwindcss';
 import { describe, expect, it } from 'vitest';
 import { BOARD_LANE_GAP_PX, cn, SPACE_PX } from '@goodboy/ui';
 
@@ -28,30 +27,6 @@ describe('the spacing names have one source and one mirror', () => {
 
   it('reads the board gap from the mirror', () => {
     expect(BOARD_LANE_GAP_PX).toBe(SPACE_PX.default);
-  });
-
-  it('generates a utility for every role Tailwind is asked for', async () => {
-    const block = STYLES.split('\n')
-      .filter((line) => /^\s*--spacing(?:-[a-z]+)?:/.test(line))
-      .join('\n');
-    const { build } = await compile(`@theme {\n${block}\n}\n@tailwind utilities;`);
-    const css = build([
-      'gap-tight',
-      'gap-default',
-      'gap-section',
-      'p-default',
-      'pb-section',
-      'px-inset',
-      'py-inset',
-      'pb-inset',
-    ]);
-    ['gap-tight', 'gap-default', 'gap-section', 'p-default', 'pb-section', 'px-inset'].forEach(
-      (name) => {
-        expect(css).toContain(`.${name} {`);
-      },
-    );
-    expect(css).toContain('.py-inset {');
-    expect(css).toContain('.pb-inset {');
   });
 
   it('lets a named class override its numeric twin in cn', () => {

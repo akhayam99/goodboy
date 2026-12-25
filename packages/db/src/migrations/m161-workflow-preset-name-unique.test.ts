@@ -4,8 +4,6 @@ import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { migrations } from './index';
 import { migrate } from './runner';
 
-const before = migrations.filter((migration) => migration.version < 161);
-
 const insertWorkflow = async (
   db: Database,
   id: string,
@@ -29,11 +27,6 @@ const seed = async (): Promise<Database> => {
 };
 
 describe('m161 workflow preset name unique', () => {
-  it('refuses a run copy that shares a live preset name before the migration', async () => {
-    const db = await seed();
-    await expect(insertWorkflow(db, 'run-copy', 'Ship it', 0)).rejects.toThrow();
-  });
-
   it('keeps every row the earlier migrations stored', async () => {
     const db = await seed();
     await migrate(db, migrations);

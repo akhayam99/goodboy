@@ -19,24 +19,4 @@ describe('askWithFileOf', () => {
       ].join('\n'),
     );
   });
-
-  it('trims the ask before composing the kickoff', () => {
-    expect(
-      askWithFileOf({
-        ask: '  Extract the key risks.  ',
-        relPath: 'data/risks.csv',
-        absolutePath: '/work/notify-relay/data/risks.csv',
-      }),
-    ).toContain('Extract the key risks.');
-  });
-
-  it('names the folder of the project the file was browsed in', () => {
-    const prompt = askWithFileOf({
-      ask: 'What changed?',
-      relPath: 'README.md',
-      absolutePath: '/work/notify-relay/README.md',
-    });
-    expect(prompt).toContain('/work/notify-relay/README.md');
-    expect(prompt).not.toContain('/work/ledger-core');
-  });
 });

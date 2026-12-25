@@ -135,13 +135,6 @@ const CASES: ReadonlyArray<Case> = [
     },
   },
   {
-    name: 'shows the one mount of a session',
-    requestedPath: null,
-    mounts: [LEDGER],
-    fallback: LEDGER,
-    expected: LEDGER_TARGET,
-  },
-  {
     name: 'shows a folder project by its name alone',
     requestedPath: null,
     mounts: [{ ...LEDGER, branch: '' }],

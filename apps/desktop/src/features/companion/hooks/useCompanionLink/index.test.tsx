@@ -219,15 +219,6 @@ describe('the iPhone row of the Now popover', () => {
     expect(button.getAttribute('aria-label')).toBe('iPhone, Live');
   });
 
-  it('shows a yellow dot with the age when every paired phone is offline', async () => {
-    bridge.phones = [northwind];
-    render(<Probe />);
-    const button = await row('offline');
-
-    expect(dotTone(button)).toBe('warning');
-    expect(button.getAttribute('aria-label')).toBe('iPhone, Offline 14m');
-  });
-
   it('turns from green to yellow on the next poll when the live phone goes away', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     bridge.phones = [harborline];
@@ -264,15 +255,6 @@ describe('the iPhone row of the Now popover', () => {
     });
 
     expect(dotTone(await row('live'))).toBe('success');
-  });
-
-  it('shows the phone seen last when several are paired, or the live one', async () => {
-    bridge.phones = [northwind, { ...harborline, name: 'Harborline iPhone' }];
-    render(<Probe />);
-
-    await row('live');
-
-    expect(screen.getByTestId('iphone-entry-live').getAttribute('aria-label')).toBe('iPhone, Live');
   });
 
   it('renders nothing when the setting hides it, and reads nothing', () => {

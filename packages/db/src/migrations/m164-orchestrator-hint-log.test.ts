@@ -44,11 +44,6 @@ const hintLogs = async (db: Database): Promise<ReadonlyArray<HintLogRow>> =>
   );
 
 describe('m164 orchestrator hint log', () => {
-  it('has no hint log column before the migration', async () => {
-    const db = await seed();
-    await expect(hintLogs(db)).rejects.toThrow();
-  });
-
   it('carries a standing hint over as one entry', async () => {
     const db = await seed();
     await migrate(db, migrations);

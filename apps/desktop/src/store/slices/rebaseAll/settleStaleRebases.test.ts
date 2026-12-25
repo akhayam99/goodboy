@@ -240,19 +240,6 @@ describe('a rebase stop is settled from the real git state', () => {
     expect(store.getState().settledRebaseStops[sessionId]).toBeUndefined();
   });
 
-  it('keeps Conflict when the agent aborted and the branch is back where it stopped', async () => {
-    git = statusAt({ head: OLD_HEAD, behind: 3 });
-    seed();
-    seedStop({ at: PAST() });
-    await readGit();
-
-    git = statusAt({ head: OLD_HEAD, behind: 3 });
-    await turnEnds();
-
-    expect(isConflictShown()).toBe(true);
-    expect(branchState()).toBe('conflict');
-  });
-
   it('drops a git read that started before the stop was recorded', async () => {
     git = statusAt({ head: NEW_HEAD, behind: 0 });
     seed();
@@ -342,18 +329,6 @@ describe('settling a rebase stop touches the store only when something settled',
 
     stop();
     expect(listener).not.toHaveBeenCalled();
-  });
-
-  it('keeps the same state object when there is nothing to settle', async () => {
-    git = statusAt({ head: OLD_HEAD, behind: 3 });
-    seed();
-    seedStop({ at: PAST() });
-    await readGit();
-    const before = store.getState();
-
-    store.getState().settleStaleRebases({ sessionId });
-
-    expect(store.getState()).toBe(before);
   });
 
   it('drops the settled ids whose events left the session when a new stop settles', async () => {

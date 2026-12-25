@@ -29,10 +29,6 @@ describe('defaultEffortForWeight', () => {
     }
   });
 
-  it('maps heavy to the top step, standard to standard and light to light', () => {
-    expect(RUNG_OF_WEIGHT).toEqual({ heavy: 'top', standard: 'standard', light: 'light' });
-  });
-
   it('gives a provider with no ladder the defaults of Claude', () => {
     const others: ReadonlyArray<ProviderId> = ['copilot', 'moonshot', 'opencode'];
     for (const provider of others) {

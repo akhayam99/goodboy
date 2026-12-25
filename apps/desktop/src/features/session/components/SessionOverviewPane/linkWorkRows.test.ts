@@ -70,11 +70,4 @@ describe('linkWorkView with linked keys', () => {
       { key: 'cleanup', isLinked: false },
     ]);
   });
-
-  it('flags nothing when no task is linked', () => {
-    expect(rowsOf(new Set())).toEqual([
-      { key: 'revamp', isLinked: false },
-      { key: 'cleanup', isLinked: false },
-    ]);
-  });
 });
