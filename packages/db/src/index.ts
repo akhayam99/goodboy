@@ -432,6 +432,7 @@ export {
 } from './queries/notification';
 export { listThreadReads, markThreadsRead, type ThreadRead } from './queries/thread-read';
 export * from './queries/calendar-source';
+export * from './queries/mail';
 export * from './queries/reminder';
 export {
   deleteNudgeEvent,
