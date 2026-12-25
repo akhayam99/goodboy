@@ -1555,6 +1555,12 @@ dark, a pale fill with dark initials in light, the initials at 4.5:1 on every
 hue (`avatar-tone-contrast.test.ts`). The app wires `loadAvatarImage`, which keeps one request per
 address per run.
 
+Seven sizes: `xs` 16, `sm` 20, `md` 24, `lg` 28, `xl` 32, `2xl` 40 and `3xl` 48.
+`shape` says what the sender is before the name is read: `round` for a person,
+`square` for a company or a tool. `picture` takes a picture the app already
+holds as a `data:image/` uri, such as a certified logo, and any other value
+falls back to the initials.
+
 `Person` (in the app's `shared/components/Person`) is the one chip for a person:
 the picture and the login, `Someone` when the login is missing, said once.
 Three sizes: `xs` at 16 in a meta line, `sm` at 20 in the properties rail, `md`
