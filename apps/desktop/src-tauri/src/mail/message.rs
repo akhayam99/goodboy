@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use super::authres::verdict_of;
 use super::imap::bodystructure::Leaf;
@@ -9,7 +9,7 @@ use super::mime::html::text_of_html;
 use super::mime::invite::{invite_of, method_of};
 use super::mime::links::LinkHosts;
 use super::mime::transfer::decode_transfer;
-use super::mime::words::{decode_words, tidy_line};
+use super::mime::words::{decode_words, is_hidden_mark, tidy_line};
 use super::wire::{MailAttachment, MailBoxName, MailFrom, MailInvite, MailMessage};
 
 const HEADER_NAMES: [&str; 5] = [
@@ -62,6 +62,7 @@ fn plain_text(decoded: String) -> String {
         .replace("\r\n", "\n")
         .chars()
         .filter(|character| !character.is_control() || matches!(character, '\n' | '\t'))
+        .filter(|character| !is_hidden_mark(*character))
         .collect::<String>()
         .trim_end()
         .to_string()
@@ -124,14 +125,13 @@ fn message_id(headers: &Headers) -> Option<String> {
 }
 
 fn refs_of(headers: &Headers) -> Vec<String> {
-    let mut refs: Vec<String> = Vec::new();
-    for name in ["references", "in-reply-to"] {
-        for id in headers.all(name).flat_map(bracketed_ids) {
-            if !refs.contains(&id) {
-                refs.push(id);
-            }
-        }
-    }
+    let mut seen = HashSet::new();
+    let mut refs: Vec<String> = ["references", "in-reply-to"]
+        .into_iter()
+        .flat_map(|name| headers.all(name))
+        .flat_map(bracketed_ids)
+        .filter(|id| seen.insert(id.clone()))
+        .collect();
     if refs.len() > MAX_REFS {
         refs.drain(1..=refs.len() - MAX_REFS);
     }

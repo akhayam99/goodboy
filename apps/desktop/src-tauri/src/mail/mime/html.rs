@@ -1,5 +1,6 @@
 use super::html_entity::entity_at;
-use super::links::LinkHosts;
+use super::links::{written_address, LinkHosts};
+use super::words::is_hidden_mark;
 
 const MAX_DEPTH: usize = 256;
 const MAX_ATTRIBUTES: usize = 64;
@@ -27,10 +28,7 @@ impl Page {
     }
 
     fn push(&mut self, character: char) {
-        if matches!(
-            character,
-            '\u{ad}' | '\u{34f}' | '\u{200b}'..='\u{200f}' | '\u{2060}' | '\u{feff}'
-        ) {
+        if is_hidden_mark(character) {
             return;
         }
         if character.is_whitespace() || character.is_control() {
@@ -185,6 +183,12 @@ struct Reader {
     hosts: LinkHosts,
     open: Vec<String>,
     hidden_from: Option<usize>,
+    link: Option<Link>,
+}
+
+struct Link {
+    address: String,
+    text_from: usize,
 }
 
 impl Reader {
@@ -199,7 +203,40 @@ impl Reader {
         }
     }
 
+    fn write_link(&mut self) {
+        let Some(Link { address, text_from }) = self.link.take() else {
+            return;
+        };
+        let shown = self.page.text.get(text_from..).unwrap_or_default().trim();
+        if shown.trim_end_matches('/') == address.trim_end_matches('/') {
+            return;
+        }
+        self.page.space();
+        self.page.push('(');
+        address
+            .chars()
+            .for_each(|character| self.page.push(character));
+        self.page.push(')');
+    }
+
+    fn start_link(&mut self, tag: &Tag<'_>) {
+        if tag.is_closing || tag.is_self_closing || self.is_unseen() || is_hidden(tag) {
+            return;
+        }
+        let Some((_, href)) = tag.attributes.iter().find(|(name, _)| name == "href") else {
+            return;
+        };
+        self.link = written_address(&decoded(href)).map(|address| Link {
+            address,
+            text_from: self.page.text.len(),
+        });
+    }
+
     fn apply(&mut self, tag: &Tag<'_>) {
+        if tag.name == "a" {
+            self.write_link();
+            self.start_link(tag);
+        }
         if tag.name == "body" && !tag.is_closing {
             if let Some(head) = self.open.iter().position(|name| name == "head") {
                 self.close_to(head);
@@ -301,6 +338,7 @@ pub(crate) struct HtmlText {
 pub(crate) fn text_of_html(html: &str) -> HtmlText {
     let mut reader = Reader::default();
     reader.read(html);
+    reader.write_link();
     let Reader {
         page, mut hosts, ..
     } = reader;
