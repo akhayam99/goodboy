@@ -3,7 +3,6 @@ import type { MailHide, MailMark, MailMessage } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import { MAIL_CONTEXT } from '../rules/testing/MAIL_CONTEXT';
 import { imitatedMailsOf } from './imitatedMailsOf';
-import { mailCountsOf } from './mailCountsOf';
 import { mailRowHashOf } from './mailRowHashOf';
 import type { MailView } from './mailViewTypes';
 import { mailViewOf } from './mailViewOf';
@@ -212,9 +211,9 @@ describe('mailViewOf, done, later and hidden', () => {
 
     const after = await viewOf({ messages: [ASK], marks: [seen] });
 
-    expect(mailCountsOf({ view: first }).unread).toBe(1);
-    expect(mailCountsOf({ view: after }).unread).toBe(0);
-    expect(mailCountsOf({ view: after }).you).toBe(1);
+    expect(first.you.filter((row) => row.isUnread)).toHaveLength(1);
+    expect(after.you.filter((row) => row.isUnread)).toHaveLength(0);
+    expect(after.you).toHaveLength(1);
   });
 
   it('counts hidden senders and piles and lists the folded zones', async () => {
@@ -231,7 +230,9 @@ describe('mailViewOf, done, later and hidden', () => {
     expect(view.hidden.piles.map((pile) => pile.name)).toEqual(['news']);
     expect(view.away.map((pile) => pile.name)).not.toContain('news');
     expect(view.hidden.zones).toEqual(['know']);
-    expect(mailCountsOf({ view }).hidden).toBe(2);
+    expect(
+      view.hidden.piles.reduce((sum, pile) => sum + pile.count, view.hidden.mails.length),
+    ).toBe(2);
   });
 
   it('holds every mail in exactly one place, over a random mix', async () => {

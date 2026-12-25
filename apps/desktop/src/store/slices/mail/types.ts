@@ -35,11 +35,6 @@ export type SetWorkspaceMailAccountsParams = {
   readonly accountIds: ReadonlyArray<MailAccountId>;
 };
 
-export type SetMailWaitingParams = {
-  readonly workspaceId: WorkspaceId;
-  readonly count: number;
-};
-
 export type MarkMailRowParams = {
   readonly rowHash: string;
   readonly lastMailAt: number;
