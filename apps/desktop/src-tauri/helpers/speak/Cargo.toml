@@ -1,0 +1,36 @@
+[package]
+name = "goodboy-speak"
+version = "0.1.0"
+description = "Goodboy reply voice helper: a small speech model in its own process"
+license = "MIT"
+edition = "2021"
+rust-version = "1.95"
+publish = false
+
+[dependencies]
+candle-core = "=0.9.2"
+candle-nn = "=0.9.2"
+rand = "0.9"
+rand_distr = "0.5"
+rayon = "1"
+regex = "1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokenizers = { version = "=0.21.4", default-features = false, features = ["fancy-regex"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+candle-core = { version = "=0.9.2", features = ["accelerate"] }
+candle-nn = { version = "=0.9.2", features = ["accelerate"] }
+
+[target.'cfg(unix)'.dev-dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[profile.test]
+opt-level = 2

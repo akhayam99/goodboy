@@ -11,6 +11,7 @@ import { hearTranscript } from '../../hearTranscript';
 import { listenVoiceEvents } from '../../listenVoiceEvents';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 import { recheckMicPermission } from '../../recheckMicPermission';
+import { stopReply } from '../../reply/stopReply';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
 import { planHereOf } from '../../planHereOf';
 import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
@@ -24,6 +25,8 @@ import { voiceFaultOf } from '../../voiceFaultOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
 import { windowLabelOf } from '../../windowLabelOf';
 import { windowVoiceRelease } from '../../windowVoiceRelease';
+import { clearHoldNote } from '../../listening/clearHoldNote';
+import { LISTEN_NOTES } from '../../listening/listenNotes';
 import { hearListenState } from '../../listening/hearListenState';
 import { setListeningAway } from '../../listening/setListeningAway';
 import { stopListening } from '../../listening/stopListening';
@@ -36,9 +39,23 @@ import { useVoiceSpare } from '../useVoiceSpare';
 import { useVoiceTalkKey } from '../useVoiceTalkKey';
 import { ensureVoiceSpare } from '../../../../store/slices/voice/warm/ensureVoiceSpare';
 
+const forgetHoldNote = (): void => clearHoldNote({ getState: useAppStore.getState });
+
+const sayHoldEnds = (): void =>
+  useAppStore.getState().voiceListenTell({ note: { text: LISTEN_NOTES.holdEnds, isFault: false } });
+
+const sayIfPhraseDropped = (): void => {
+  const state = useAppStore.getState();
+  const isDropped = state.voiceHeard?.verdict === 'listening' || state.voiceDictation !== null;
+  state.voiceListenTell({
+    note: isDropped ? { text: LISTEN_NOTES.dropped, isFault: false } : null,
+  });
+};
+
 const abortListening = (): void => {
   voiceTalkPort.hold?.abort();
   cancelDictation({ getState: useAppStore.getState });
+  forgetHoldNote();
   useAppStore.getState().voiceForgetHeard();
 };
 
@@ -46,8 +63,12 @@ type DictateParams = {
   readonly target: DictationTarget;
 };
 
-const startDictation = ({ target }: DictateParams): void =>
+const silenceReply = (): void => stopReply({ getState: useAppStore.getState });
+
+const startDictation = ({ target }: DictateParams): void => {
+  sayIfPhraseDropped();
   beginDictation({ target, getState: useAppStore.getState });
+};
 
 const recheckOnFocus = (): void => {
   void recheckMicPermission({ getState: useAppStore.getState });
@@ -87,6 +108,12 @@ export const useVoiceControl = (): void => {
   const getVocabulary = useCallback(() => vocabularyOf({ state: useAppStore.getState() }), []);
 
   const heardBeforeRef = useRef<VoiceHeard | null>(null);
+  const pressedAtRef = useRef(0);
+  const onArm = useCallback(() => {
+    pressedAtRef.current = Date.now();
+    silenceReply();
+  }, []);
+
   const onPress = useCallback(() => {
     void loadVoiceEngine().catch((error: unknown) =>
       console.warn(`voice engine early load failed, the phrase shows it: ${formatError(error)}`),
@@ -99,7 +126,9 @@ export const useVoiceControl = (): void => {
       workspaceId: state.currentWorkspaceId,
     });
     heardBeforeRef.current = state.voiceHeard;
-    state.voiceListen({ captureId: null });
+    sayIfPhraseDropped();
+    cancelDictation({ getState: useAppStore.getState });
+    state.voiceListen({ captureId: null, startedAtMs: pressedAtRef.current });
   }, []);
 
   const wasListeningRef = useRef(false);
@@ -108,17 +137,22 @@ export const useVoiceControl = (): void => {
     stopListening({ getState: useAppStore.getState, note: null });
   }, []);
 
-  const onTap = useCallback(() => {
+  const dropPhrase = useCallback(() => {
     cancelDictation({ getState: useAppStore.getState });
+    forgetHoldNote();
     const state = useAppStore.getState();
     const before = heardBeforeRef.current;
     heardBeforeRef.current = null;
-    if (state.voiceHeard?.verdict === 'listening') {
-      state.voiceForgetHeard();
-      if (before !== null && before.verdict !== 'listening') {
-        state.voiceShowHeard({ heard: before });
-      }
+    if (state.voiceHeard?.verdict !== 'listening') {
+      return;
     }
+    state.voiceForgetHeard();
+    if (before !== null && before.verdict !== 'listening') {
+      state.voiceShowHeard({ heard: before });
+    }
+  }, []);
+
+  const onTap = useCallback(() => {
     if (!wasListeningRef.current) {
       void startListening({ getState: useAppStore.getState });
     }
@@ -145,10 +179,14 @@ export const useVoiceControl = (): void => {
     getVocabulary,
     getLanguageHints,
     isEnabled: true,
+    onArm,
     onPress,
+    onNearEnd: sayHoldEnds,
+    onRelease: forgetHoldNote,
     onDictate: startDictation,
     onTapStart,
     onTap,
+    onCancel: dropPhrase,
     onFault,
   });
 
@@ -198,6 +236,7 @@ export const useVoiceControl = (): void => {
   const isPaneOpen = useIsPaneOpen();
   useEffect(() => {
     if (!isPaneOpen) {
+      stopReply({ getState: useAppStore.getState });
       stopListening({ getState: useAppStore.getState, note: null });
     }
   }, [isPaneOpen]);

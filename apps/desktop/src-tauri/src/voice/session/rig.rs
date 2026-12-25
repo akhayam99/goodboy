@@ -7,7 +7,7 @@ use crate::meeting_recorder::capture::{
 };
 use crate::transcribe::link::CommandRequest;
 use crate::voice::error::VoiceError;
-use crate::voice::ports::{VoiceEvents, VoiceSpeech};
+use crate::voice::ports::{ReplySound, VoiceEvents, VoiceSpeech};
 use crate::voice::types::{
     ListenStatePayload, MicState, Readiness, Spoken, TranscriptPayload, Unheard,
 };
@@ -152,6 +152,22 @@ impl VoiceSpeech for FakeSpeech {
 }
 
 #[derive(Default)]
+pub(super) struct FakeReply {
+    pub(super) quiet_in_ms: Mutex<Option<i64>>,
+    pub(super) hushes: AtomicUsize,
+}
+
+impl ReplySound for FakeReply {
+    fn hush(&self) {
+        self.hushes.fetch_add(1, Ordering::SeqCst);
+    }
+
+    fn ms_to_quiet(&self) -> Option<i64> {
+        *self.quiet_in_ms.lock().unwrap()
+    }
+}
+
+#[derive(Default)]
 pub(super) struct Recorded {
     pub(super) transcripts: Mutex<Vec<(String, TranscriptPayload)>>,
     pub(super) states: Mutex<Vec<(String, MicState)>>,
@@ -194,6 +210,7 @@ pub(super) struct Rig {
     pub(super) mic: Arc<FakeMic>,
     pub(super) speech: Arc<FakeSpeech>,
     pub(super) events: Arc<Recorded>,
+    pub(super) reply: Arc<FakeReply>,
     pub(super) is_meeting: Arc<AtomicBool>,
 }
 
@@ -205,11 +222,13 @@ pub(super) fn rig_with(now_ms: fn() -> i64) -> Rig {
     let mic = Arc::new(FakeMic::default());
     let speech = Arc::new(FakeSpeech::saying("apri il calendario"));
     let events = Arc::new(Recorded::default());
+    let reply = Arc::new(FakeReply::default());
     let is_meeting = Arc::new(AtomicBool::new(false));
     let captures = Captures::new(CapturesParams {
         backend: mic.clone(),
         speech: speech.clone(),
         events: events.clone(),
+        reply: reply.clone(),
         now_ms,
         is_meeting_recording: {
             let is_meeting = Arc::clone(&is_meeting);
@@ -221,11 +240,20 @@ pub(super) fn rig_with(now_ms: fn() -> i64) -> Rig {
         mic,
         speech,
         events,
+        reply,
         is_meeting,
     }
 }
 
 pub(super) fn begin(rig: &Rig, window_label: &str) -> Result<String, VoiceError> {
+    open_hold(rig, window_label, false)
+}
+
+pub(super) fn begin_quiet(rig: &Rig, window_label: &str) -> Result<String, VoiceError> {
+    open_hold(rig, window_label, true)
+}
+
+fn open_hold(rig: &Rig, window_label: &str, is_quiet: bool) -> Result<String, VoiceError> {
     rig.captures.start(StartParams {
         window_label,
         language: "it",
@@ -233,6 +261,7 @@ pub(super) fn begin(rig: &Rig, window_label: &str) -> Result<String, VoiceError>
         words: Default::default(),
         offered: vec!["it".to_string(), "xx".to_string(), "auto".to_string()],
         settled: Some("it".to_string()),
+        is_quiet,
     })
 }
 

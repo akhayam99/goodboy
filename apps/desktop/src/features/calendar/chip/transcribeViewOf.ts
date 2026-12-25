@@ -42,7 +42,7 @@ const modelViewOf = ({ model }: ModelParams): TranscribeView | null => {
   if (model === null || model.state === 'ready') {
     return null;
   }
-  if (model.state === 'verifying') {
+  if (model.state === 'queued' || model.state === 'verifying') {
     return { kind: 'model', percent: null };
   }
   const line = modelStatusLineOf({ status: model, variant: 'settings' });

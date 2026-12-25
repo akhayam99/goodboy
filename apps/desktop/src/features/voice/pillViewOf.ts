@@ -14,6 +14,7 @@ export type PillView =
 
 type Params = {
   readonly isPaneOpen: boolean;
+  readonly isCardShown: boolean;
   readonly mic: VoiceMic;
   readonly heard: VoiceHeard | null;
   readonly dictation: VoiceDictation | null;
@@ -21,7 +22,13 @@ type Params = {
 
 const NONE: PillView = { kind: 'none' };
 
-export const pillViewOf = ({ isPaneOpen, mic, heard, dictation }: Params): PillView => {
+export const pillViewOf = ({
+  isPaneOpen,
+  isCardShown,
+  mic,
+  heard,
+  dictation,
+}: Params): PillView => {
   if (dictation !== null) {
     return {
       kind: 'dictating',
@@ -30,7 +37,7 @@ export const pillViewOf = ({ isPaneOpen, mic, heard, dictation }: Params): PillV
       pendingWords: dictation.pendingWords,
     };
   }
-  if (isPaneOpen || heard === null) {
+  if (isPaneOpen || isCardShown || heard === null) {
     return NONE;
   }
   if (heard.verdict === 'listening' && mic === 'listening') {

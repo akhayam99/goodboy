@@ -254,6 +254,8 @@ export { Upload } from './generated/Upload';
 export { UserFollow as UserPlus } from './generated/UserFollow';
 export { User as UserRound } from './generated/User';
 export { UserMinus as UserX } from './generated/UserMinus';
+export { VolumeMute } from './generated/VolumeMute';
+export { VolumeUp } from './generated/VolumeUp';
 export { Wallet } from './generated/Wallet';
 export { FlowConnection as Waypoints } from './generated/FlowConnection';
 export { FlowConnection as Workflow } from './generated/FlowConnection';

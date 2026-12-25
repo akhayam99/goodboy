@@ -33,6 +33,7 @@ export type VoiceTranscript = {
   readonly settled?: string;
   readonly isFinal: boolean;
   readonly phrase?: VoicePhrase;
+  readonly isOverReply?: boolean;
   readonly error?: string;
 };
 

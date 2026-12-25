@@ -540,19 +540,19 @@
         },
         {
           "title": "Click and it listens",
-          "text": "Click the microphone in the top bar or tap ⌥ Space, then talk as in a chat. While it listens, every phrase it hears goes as text to the AI provider you chose, and it stops after a quiet minute.",
+          "text": "Click the microphone in the top bar or tap ⌃ Space, then talk as in a chat. While it listens, every phrase it hears goes as text to the AI provider you chose, and it stops after a quiet minute.",
           "group": "Voice control",
           "also": "click and it listens"
         },
         {
           "title": "Hold to talk",
-          "text": "Hold ⌥ Space anywhere in the app, let go to send, or type the phrase instead. The sound never leaves your Mac.",
+          "text": "On a Mac, hold fn while Goodboy is in front, let go to send, or type the phrase instead. The sound never leaves your Mac.",
           "group": "Voice control",
           "also": "hold to talk"
         },
         {
           "title": "Dictate into a field",
-          "text": "Put the cursor in a text field and hold ⌥ Space to write what you say at the cursor. Nothing is sent until you press Enter.",
+          "text": "Put the cursor in a text field and hold fn to write what you say at the cursor. Nothing is sent until you press Enter.",
           "group": "Voice control",
           "also": "dictate into a field"
         },
@@ -579,6 +579,12 @@
           "text": "Ask what your open tasks are or whether the open PR is green, and get the answer in one short line.",
           "group": "Voice control",
           "also": "ask a question"
+        },
+        {
+          "title": "Answers read aloud",
+          "text": "Turn on Reply voice in Settings and Goodboy reads aloud the answers to what you say, with a voice that runs on your Mac.",
+          "group": "Voice control",
+          "also": "answers read aloud"
         },
         {
           "title": "Settings, the board filter, reminders and the browser",

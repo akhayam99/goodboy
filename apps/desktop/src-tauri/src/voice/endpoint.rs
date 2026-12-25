@@ -8,6 +8,7 @@ pub(crate) const FRAME_SAMPLES: usize = SAMPLE_RATE as usize / 50;
 const FRAME_MS: usize = 20;
 const END_FRAMES: usize = PHRASE_END_SILENCE_MS / FRAME_MS;
 const START_FRAMES: usize = 5;
+const OPENING_VOICED_FRAMES: usize = 2;
 const PAD_FRAMES: usize = 20;
 const MIN_VOICED_FRAMES: usize = 6;
 const WINDOW_FRAMES: usize = 250;
@@ -25,6 +26,22 @@ pub(crate) struct Phrase {
     pub started_at_ms: i64,
     pub spoken_at_ms: i64,
     pub ended_at_ms: i64,
+    pub is_over_reply: bool,
+}
+
+impl Phrase {
+    pub(crate) fn until(mut self, mark_ms: Option<i64>) -> Option<Self> {
+        let Some(mark_ms) = mark_ms else {
+            return Some(self);
+        };
+        if self.spoken_at_ms >= mark_ms {
+            return None;
+        }
+        let kept_ms = usize::try_from(mark_ms - self.started_at_ms).unwrap_or(0);
+        self.samples.truncate(kept_ms / FRAME_MS * FRAME_SAMPLES);
+        self.ended_at_ms = self.ended_at_ms.min(mark_ms);
+        Some(self)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,6 +66,7 @@ pub(crate) struct Endpointer {
     samples: Vec<f32>,
     levels: Vec<f32>,
     mode: Mode,
+    muted_until: Option<usize>,
 }
 
 fn percentile(sorted: &[f32], per_hundred: usize) -> f32 {
@@ -77,6 +95,21 @@ fn level_of_frame(frame: &[f32]) -> f32 {
     (energy / frame.len() as f32).sqrt()
 }
 
+pub(crate) fn is_speech_at(samples: &[f32], from: usize) -> bool {
+    let mut levels: Vec<f32> = samples.chunks(FRAME_SAMPLES).map(level_of_frame).collect();
+    let opening: Vec<f32> = samples
+        .get(from..)
+        .unwrap_or(&[])
+        .chunks(FRAME_SAMPLES)
+        .take(START_FRAMES)
+        .map(level_of_frame)
+        .collect();
+    levels.sort_by(|a, b| a.total_cmp(b));
+    let threshold = (percentile(&levels, 90) * LOUD_SHARE).max(ABSOLUTE_FLOOR);
+    let voiced = opening.iter().filter(|level| **level > threshold).count();
+    voiced >= OPENING_VOICED_FRAMES
+}
+
 impl Endpointer {
     pub(crate) fn new(origin_ms: i64, first_seq: u64) -> Self {
         Endpointer {
@@ -90,6 +123,7 @@ impl Endpointer {
             samples: Vec::new(),
             levels: Vec::new(),
             mode: Mode::Idle { voiced_run: 0 },
+            muted_until: None,
         }
     }
 
@@ -103,6 +137,10 @@ impl Endpointer {
 
     pub(crate) fn seq_in_phrase(&self) -> Option<u64> {
         self.is_in_phrase().then_some(self.seq)
+    }
+
+    pub(crate) fn heard_until_ms(&self) -> i64 {
+        self.time_of(self.levels.len())
     }
 
     pub(crate) fn phrase_started_at_ms(&self) -> Option<i64> {
@@ -119,6 +157,7 @@ impl Endpointer {
             started_at_ms: self.time_of(0),
             spoken_at_ms: self.spoken_at_ms(),
             ended_at_ms: self.time_of(self.levels.len()),
+            is_over_reply: false,
         })
     }
 
@@ -128,12 +167,22 @@ impl Endpointer {
     }
 
     pub(crate) fn push(&mut self, incoming: &[f32]) -> Vec<Phrase> {
+        self.take(incoming, false)
+    }
+
+    pub(crate) fn push_muted(&mut self, count: usize) -> Vec<Phrase> {
+        let done = self.take(&vec![0.0; count], true);
+        self.muted_until = Some(self.first_frame + self.levels.len());
+        done
+    }
+
+    fn take(&mut self, incoming: &[f32], is_muted: bool) -> Vec<Phrase> {
         let mut done = Vec::new();
         self.tail.extend_from_slice(incoming);
         let whole = self.tail.len() / FRAME_SAMPLES * FRAME_SAMPLES;
         let frames: Vec<f32> = self.tail.drain(..whole).collect();
         for frame in frames.chunks(FRAME_SAMPLES) {
-            self.step(frame, &mut done);
+            self.step(frame, is_muted, &mut done);
         }
         done
     }
@@ -163,6 +212,16 @@ impl Endpointer {
         self.origin_ms + (self.spoken_frame * FRAME_MS) as i64
     }
 
+    fn is_over_reply(&self, end: usize) -> bool {
+        let reopened = self
+            .muted_until
+            .and_then(|until| until.checked_sub(self.first_frame))
+            .filter(|from| *from < end);
+        reopened.is_some_and(|from| {
+            is_speech_at(&self.samples[..end * FRAME_SAMPLES], from * FRAME_SAMPLES)
+        })
+    }
+
     fn cut(&self, end: usize) -> Option<Phrase> {
         let threshold = threshold_of(&self.recent);
         let voiced = self.levels[..end]
@@ -178,15 +237,18 @@ impl Endpointer {
             started_at_ms: self.time_of(0),
             spoken_at_ms: self.spoken_at_ms(),
             ended_at_ms: self.time_of(end),
+            is_over_reply: self.is_over_reply(end),
         })
     }
 
-    fn step(&mut self, frame: &[f32], done: &mut Vec<Phrase>) {
+    fn step(&mut self, frame: &[f32], is_muted: bool, done: &mut Vec<Phrase>) {
         let level = level_of_frame(frame);
-        if self.recent.len() == WINDOW_FRAMES {
-            self.recent.pop_front();
+        if !is_muted {
+            if self.recent.len() == WINDOW_FRAMES {
+                self.recent.pop_front();
+            }
+            self.recent.push_back(level);
         }
-        self.recent.push_back(level);
         self.samples.extend_from_slice(frame);
         self.levels.push(level);
         let threshold = threshold_of(&self.recent);

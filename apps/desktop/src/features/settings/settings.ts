@@ -18,6 +18,7 @@ export const SETTING_SHELL_TOUR = 'shell.tourSeen';
 export const SETTING_VOICE_LANGUAGE = 'voice.language';
 export const SETTING_VOICE_SETTLED_LANGUAGE = 'voice.settledLanguage';
 export const SETTING_VOICE_SPOKEN_LANGUAGES = 'voice.spokenLanguages';
+export const SETTING_VOICE_REPLY = 'voice.reply';
 export const DEFAULT_EDITOR_BINARY = 'code';
 export const DEFAULT_BROWSER_APP = 'system';
 export const DEFAULT_TERMINAL_APP = 'terminal';

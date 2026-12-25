@@ -28,6 +28,7 @@ export const createListenActions = ({ set }: Deps) => ({
         closedPhraseIds: [],
       },
       voiceListenNote: null,
+      voiceNoticeDismissedKey: null,
       voiceLevel: 0,
     });
   },
@@ -68,12 +69,13 @@ export const createListenActions = ({ set }: Deps) => ({
     });
   },
   voiceListenTell: ({ note }: ListenTellParams): void => {
-    set({ voiceListenNote: note });
+    set({ voiceListenNote: note, voiceNoticeDismissedKey: null });
   },
   voiceListenEnd: ({ note }: ListenEndParams): void => {
     set((state) => ({
       voiceListening: null,
       voiceListenNote: note,
+      voiceNoticeDismissedKey: null,
       voiceLevel: state.voiceMic === 'listening' ? state.voiceLevel : 0,
       voiceSpoken: state.voiceSpoken.filter((spoken) => spoken.isFinal),
     }));

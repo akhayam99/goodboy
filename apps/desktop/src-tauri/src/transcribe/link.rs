@@ -10,6 +10,7 @@ use super::wire::{
 use crate::meeting_recorder::capture::Channel;
 use crate::meeting_recorder::engine::AudioWindow;
 use crate::proc::engine_helper::{start_helper, HelperCommand, HelperProcess};
+use crate::proc::helper_frames::{listen, Inbox};
 
 pub(crate) const DECODE_TIMEOUT: Duration = Duration::from_secs(300);
 pub(crate) const LOAD_TIMEOUT: Duration = Duration::from_secs(120);
@@ -89,14 +90,9 @@ pub(crate) trait HelperLauncher: Send + Sync {
     fn launch(&self) -> Result<Box<dyn HelperLink>, LinkError>;
 }
 
-enum Inbox {
-    Frame(Response),
-    Closed,
-}
-
 pub(crate) struct ProcessLink {
     process: HelperProcess,
-    inbox: Receiver<Inbox>,
+    inbox: Receiver<Inbox<Response>>,
     next_id: u64,
     decode_timeout: Duration,
     load_timeout: Duration,
@@ -132,22 +128,6 @@ fn wire_channel(channel: Channel) -> WireChannel {
     }
 }
 
-fn read_frames(mut stdout: impl std::io::Read, sender: std::sync::mpsc::Sender<Inbox>) {
-    loop {
-        match read_response(&mut stdout) {
-            Ok(Some(response)) => {
-                if sender.send(Inbox::Frame(response)).is_err() {
-                    return;
-                }
-            }
-            Ok(None) | Err(_) => {
-                let _ = sender.send(Inbox::Closed);
-                return;
-            }
-        }
-    }
-}
-
 impl HelperLauncher for ProcessLauncher {
     fn is_present(&self) -> bool {
         self.command.program.is_file()
@@ -163,9 +143,12 @@ impl HelperLauncher for ProcessLauncher {
             ));
         };
         let (sender, inbox) = channel();
-        let reader = std::thread::Builder::new()
-            .name("engine-helper-reader".to_string())
-            .spawn(move || read_frames(stdout, sender));
+        let reader = listen(
+            stdout,
+            "engine-helper-reader",
+            read_response,
+            move |frame| sender.send(frame).is_ok(),
+        );
         if let Err(error) = reader {
             return Err(LinkError::Gone(format!(
                 "the speech engine reader did not start: {error}"

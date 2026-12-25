@@ -113,6 +113,20 @@ describe('a transcript from the mic', () => {
     expect(heardTexts).toEqual([]);
   });
 
+  it('drops the late final of an earlier hold while a new one is still held', async () => {
+    store.getState().voiceListen({ captureId: null });
+    await hear({
+      transcript: { ...partial, captureId: 'cap-0', isFinal: true, committed: 'old words' },
+    });
+
+    expect(heardTexts).toEqual([]);
+    expect(store.getState().voiceHeard).toMatchObject({ verdict: 'listening', said: '' });
+
+    store.getState().setVoiceMic({ mic: 'working' });
+    await hear({ transcript: { ...partial, isFinal: true, committed: 'archivia la sessione' } });
+    expect(heardTexts).toEqual(['archivia la sessione']);
+  });
+
   it('sends the final words as a voice phrase in the heard language', async () => {
     store.getState().voiceListen({ captureId: 'cap-1' });
     await hear({ transcript: { ...partial, isFinal: true, committed: 'archivia la sessione' } });

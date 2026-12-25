@@ -12,6 +12,28 @@ pub(crate) struct HelperCommand {
     pub args: Vec<String>,
 }
 
+#[cfg(debug_assertions)]
+fn overridden(variable: &str) -> Option<PathBuf> {
+    std::env::var_os(variable).map(PathBuf::from)
+}
+
+#[cfg(not(debug_assertions))]
+fn overridden(_variable: &str) -> Option<PathBuf> {
+    None
+}
+
+fn beside(exe: Option<PathBuf>, name: &str) -> PathBuf {
+    exe.and_then(|exe| exe.parent().map(|dir| dir.join(name)))
+        .unwrap_or_else(|| PathBuf::from(name))
+}
+
+pub(crate) fn bundled_helper(name: &str, override_variable: &str) -> PathBuf {
+    if let Some(path) = overridden(override_variable) {
+        return path;
+    }
+    beside(std::env::current_exe().ok(), name)
+}
+
 pub(crate) struct HelperProcess {
     child: Child,
     stdin: Option<ChildStdin>,
@@ -121,6 +143,19 @@ mod tests {
         let pid = process.pid();
         drop(process);
         assert!(is_gone(pid));
+    }
+
+    #[test]
+    fn a_bundled_helper_sits_beside_the_app_binary() {
+        let exe = PathBuf::from("/Applications/Acme.app/Contents/MacOS/acme");
+        assert_eq!(
+            beside(Some(exe), "goodboy-transcribe"),
+            PathBuf::from("/Applications/Acme.app/Contents/MacOS/goodboy-transcribe")
+        );
+        assert_eq!(
+            beside(None, "goodboy-transcribe"),
+            PathBuf::from("goodboy-transcribe")
+        );
     }
 
     #[test]

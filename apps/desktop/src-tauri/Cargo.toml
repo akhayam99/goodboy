@@ -1,6 +1,6 @@
 [package]
 name = "goodboy-desktop"
-version = "0.66.8"
+version = "0.66.9"
 description = "Goodboy desktop app"
 authors = ["Amin Khayam"]
 license = "MIT"
@@ -72,6 +72,7 @@ nix = { version = "0.31", default-features = false, features = ["net"] }
 objc2 = { version = "0.6", features = ["exception"] }
 block2 = "0.6"
 core-foundation-sys = "0.8"
+cpal = "0.18.2"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_UI_Shell", "Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }

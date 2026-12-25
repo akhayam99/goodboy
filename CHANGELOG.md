@@ -12,6 +12,38 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.66.9
+
+This release lets you hold one key, say what you need and keep working, while a small card shows the work and a voice reads the answer.
+
+### New
+
+#### Hold fn and talk
+<!-- gb area=app pr=2932 -->
+
+On a Mac, hold **fn** in Goodboy, say what you want and let go. **⌃ Space** does the same on a keyboard with no fn, and a tap of it turns listening on or off. **⌥ Space** is free again for your other apps. If you had set your own key, it stays. macOS asks for no new permission.
+
+#### A small card, and your page stays as it was
+<!-- gb area=app pr=2932 -->
+
+Talking no longer opens the chat. A card at the bottom right shows your words, then a blue dot with the logo and the name of the model at work, then the answer or the question. You can confirm or cancel right there. Open the chat only when you want the whole conversation.
+
+#### Answers read aloud
+<!-- gb area=app pr=2932 -->
+
+Turn on **Reply voice** in Settings, under Voice, and Goodboy reads the answer to what you said. It speaks Italian, English, Spanish and German. The voice runs on your Mac and needs Apple silicon. It stays silent while you are in a call, and Esc stops it.
+
+### Improved
+
+#### The usual model picker, in the Goodboy box
+<!-- gb area=app pr=2932 -->
+
+The box now has the picker you know from every other chat, with the provider logo and the effort. Auto says which model it uses, such as Sonnet 5.6 at medium effort.
+
+### Fixed
+- Fixed a word said before a question showed, which could confirm it or pick an answer. <!-- gb area=app pr=2932 -->
+- Fixed a microphone that could stay open when the window hung while you held the key. <!-- gb area=app pr=2932 -->
+
 ## Goodboy v0.66.8
 
 This release lets you ask for work on a site in one sentence, and an agent does it in a tab beside the chat.

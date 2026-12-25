@@ -1,10 +1,11 @@
 import type { Plan } from '../../../features/commands/plan';
 import { holdsConfirmVerb } from '../../../features/commands/holdsConfirmVerb';
 import { isStrictConfirm } from '../../../features/commands/isStrictConfirm';
+import { refusedWordOf } from '../../../features/commands/refusedWordOf';
 import { riskOf } from '../../../features/commands/riskOf';
-import { CONFIRM_EXPIRED } from '../../../features/voice/confirmExpired';
 import { isConfirmExpired } from '../../../features/voice/isConfirmExpired';
 import { planHereOf } from '../../../features/voice/planHereOf';
+import { expirePlan } from './expirePlan';
 import type { ControlVerdict, GetFn, RunControlParams, SetFn } from './types';
 
 type Deps = {
@@ -33,7 +34,10 @@ export const runControl =
   async ({
     control,
     said,
+    spoken = said,
     isOpenMic = false,
+    isOverReply = false,
+    isLate = false,
     ports,
   }: RunControlParams): Promise<ControlVerdict> => {
     const plan = planHereOf({ state: get() });
@@ -46,16 +50,20 @@ export const runControl =
       const wait = get().voiceConfirmWait;
       const isOwnWait = wait?.planId === plan.id && wait.stepIndex === stepIndex;
       if (isOwnWait && isConfirmExpired({ askedAt: wait.askedAt, now: Date.now() })) {
-        await get().cancelPlan({ planId: plan.id, reason: CONFIRM_EXPIRED });
+        await expirePlan({ get, planId: plan.id });
         return 'expired';
+      }
+      if (isLate) {
+        return 'loose';
       }
       const command = ports.commands.find((candidate) => candidate.id === step.commandId);
       const isStrict = command !== undefined && riskOf({ command }) === 'confirm';
       const answer = { text: said, verb: step.pending.verb };
       const isClear = isStrictConfirm(answer) && (!isOpenMic || holdsConfirmVerb(answer));
-      if (isStrict && !isClear) {
+      if (isOverReply || (isStrict && !isClear)) {
         if (isOwnWait) {
-          set({ voiceConfirmWait: { ...wait, refusedWord: said } });
+          const refusedWord = refusedWordOf({ said, spoken, verb: step.pending.verb });
+          set({ voiceConfirmWait: { ...wait, refusedWord, isCutOff: isOverReply } });
         }
         return 'loose';
       }
@@ -73,6 +81,9 @@ export const runControl =
         pending.candidates[candidateIndex] === undefined
       ) {
         return 'none';
+      }
+      if (isLate) {
+        return 'loose';
       }
       await get().pickCandidate({ planId: plan.id, stepIndex, candidateIndex });
       return 'ran';

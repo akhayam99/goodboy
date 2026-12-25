@@ -8,8 +8,8 @@ export const VOICE_RETRY: AnyVoiceCommand = controlCommand<NoArgs>({
   control: 'retry',
   args: {},
   phrases: {
-    it: ['riprova', 'prova di nuovo', 'ripeti', 'fallo ancora', 'rifallo'],
-    en: ['try again', 'try that again', 'do it again', 'once more'],
+    it: ['riprova', 'prova di nuovo', 'ripeti', 'fallo ancora', 'rifallo', 'la stessa cosa'],
+    en: ['try again', 'try that again', 'do it again', 'once more', 'the same thing'],
     es: ['inténtalo de nuevo', 'repite'],
     fr: ['réessaie', 'recommence'],
     de: ['versuch es nochmal', 'wiederhole'],

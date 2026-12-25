@@ -24,7 +24,7 @@ export const createHeardActions = ({ set }: Deps) => ({
   voiceShowHeard: ({ heard }: ShowHeardParams): void => {
     set({ voiceHeard: heard });
   },
-  voiceListen: ({ captureId }: ListenParams): void => {
+  voiceListen: ({ captureId, startedAtMs = Date.now() }: ListenParams): void => {
     set({
       voiceMic: 'listening',
       voiceLevel: 0,
@@ -36,6 +36,7 @@ export const createHeardActions = ({ set }: Deps) => ({
         source: 'voice',
         language: null,
         verdict: 'listening',
+        startedAtMs,
         error: null,
       },
     });
@@ -111,6 +112,10 @@ export const createHeardActions = ({ set }: Deps) => ({
     set({ voiceDraft: text });
   },
   setVoiceMic: ({ mic }: SetVoiceMicParams): void => {
+    if (mic === 'blocked' || mic === 'downloading') {
+      set({ voiceMic: mic, voiceLevel: 0, voiceListenNote: null, voiceNoticeDismissedKey: null });
+      return;
+    }
     set((state) =>
       mic === 'listening' || state.voiceListening?.state === 'listening'
         ? { voiceMic: mic }

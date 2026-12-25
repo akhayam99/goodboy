@@ -102,16 +102,34 @@ jobs:
             target/x86_64-apple-darwin/release/goodboy-transcribe
           lipo -info dist/goodboy-transcribe
 
-      - name: sign speech engine helper
+      - name: build reply voice helper (arm64 only)
+        working-directory: apps/desktop/src-tauri/helpers/speak
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '13.0'
+        run: |
+          set -euo pipefail
+          cargo build --release --locked --target aarch64-apple-darwin
+          mkdir -p dist
+          cp target/aarch64-apple-darwin/release/goodboy-speak dist/goodboy-speak
+          slices="$(lipo -archs dist/goodboy-speak)"
+          if [ "$slices" != "arm64" ]; then
+            echo "the reply voice helper must be arm64 only, got: $slices" >&2
+            exit 1
+          fi
+
+      - name: sign the helpers
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
         run: |
           set -euo pipefail
-          helper=apps/desktop/src-tauri/helpers/transcribe/dist/goodboy-transcribe
+          helpers=(
+            apps/desktop/src-tauri/helpers/transcribe/dist/goodboy-transcribe
+            apps/desktop/src-tauri/helpers/speak/dist/goodboy-speak
+          )
           if [ -z "${APPLE_CERTIFICATE:-}" ]; then
-            echo "no signing certificate, the helper stays unsigned"
+            echo "no signing certificate, the helpers stay unsigned"
             exit 0
           fi
           keychain="$RUNNER_TEMP/helper-signing.keychain-db"
@@ -146,8 +164,10 @@ jobs:
           security import "$certificate" -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
           rm -f "$certificate"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain"
-          codesign --force --timestamp --options runtime --keychain "$keychain" --sign "$APPLE_SIGNING_IDENTITY" "$helper"
-          codesign --verify --strict --verbose=2 "$helper"
+          for helper in "${helpers[@]}"; do
+            codesign --force --timestamp --options runtime --keychain "$keychain" --sign "$APPLE_SIGNING_IDENTITY" "$helper"
+            codesign --verify --strict --verbose=2 "$helper"
+          done
 
       - name: build, release (universal)
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0

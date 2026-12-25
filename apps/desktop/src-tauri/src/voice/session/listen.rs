@@ -62,6 +62,10 @@ impl Heard {
     }
 }
 
+struct HoldStart {
+    mark_ms: Option<i64>,
+}
+
 pub(super) struct Listen {
     id: String,
     window_label: String,
@@ -77,6 +81,12 @@ pub(super) struct Listen {
     has_loop: bool,
 }
 
+impl Listen {
+    pub(super) fn heard_until_ms(&self) -> i64 {
+        lock(&self.heard).endpoint.heard_until_ms()
+    }
+}
+
 pub(crate) struct ListenParams<'a> {
     pub window_label: &'a str,
     pub language: &'a str,
@@ -90,10 +100,16 @@ fn sink_of(heard: Arc<Mutex<Heard>>, meter: Meter) -> CaptureSink {
     Arc::new(move |event| match event {
         CaptureEvent::Samples(Channel::Mic, samples) => {
             let now = (meter.now_ms)();
-            let level = level_of(&samples);
+            let closed = meter.gate.closed_samples(samples.len());
+            let samples = samples.get(closed..).unwrap_or(&[]);
+            let level = level_of(samples);
             let due_peak = {
                 let mut guard = lock(&heard);
-                let phrases = guard.endpoint.push(&samples);
+                if closed > 0 {
+                    let phrases = guard.endpoint.push_muted(closed);
+                    guard.ready.extend(phrases);
+                }
+                let phrases = guard.endpoint.push(samples);
                 guard.ready.extend(phrases);
                 guard.peak = guard.peak.max(level);
                 let is_due = now - guard.level_at_ms >= LEVEL_EVERY_MS;
@@ -147,11 +163,7 @@ impl Captures {
         let first_seq = guard.endpoint.next_seq();
         guard.endpoint = Endpointer::new((self.now_ms)(), first_seq);
         drop(guard);
-        let meter = Meter {
-            events: Arc::clone(&self.events),
-            window_label: window_label.to_string(),
-            now_ms: self.now_ms,
-        };
+        let meter = self.meter_of(window_label);
         self.backend
             .start(Channel::Mic, sink_of(Arc::clone(heard), meter))
     }
@@ -174,6 +186,7 @@ impl Captures {
         if (self.is_meeting_recording)() {
             return Err(VoiceError::MeetingRecording);
         }
+        self.hush_reply();
         let moved = {
             let mut inner = lock(&self.inner);
             if let Some(slot) = inner.slot.as_ref() {
@@ -344,11 +357,12 @@ impl Captures {
 
     pub(crate) fn listen_pause(&self, id: &str, window_label: &str) -> Result<(), VoiceError> {
         self.listen_owned(id, window_label)?;
-        self.pause_listen(id, false);
+        self.pause_listen(id, None);
         Ok(())
     }
 
-    fn pause_listen(&self, id: &str, is_for_hold: bool) {
+    fn pause_listen(&self, id: &str, hold: Option<HoldStart>) {
+        let is_for_hold = hold.is_some();
         let (capture, window_label) = {
             let mut inner = lock(&self.inner);
             let Some(listen) = inner.listen.as_mut().filter(|listen| listen.id == id) else {
@@ -376,9 +390,12 @@ impl Captures {
         if let Some(heard) = flushed {
             let mut guard = lock(&heard);
             let flushed = guard.endpoint.flush();
-            match is_for_hold {
-                true => guard.held = flushed.or(guard.held.take()),
-                false => guard.ready.extend(flushed),
+            match hold {
+                Some(hold) => {
+                    let before = flushed.and_then(|phrase| phrase.until(hold.mark_ms));
+                    guard.held = before.or(guard.held.take());
+                }
+                None => guard.ready.extend(flushed),
             }
         }
         self.listen_event(&window_label, id, ListenState::Paused, None);
@@ -389,6 +406,7 @@ impl Captures {
         if self.resumes_after_hold(id) {
             return Ok(());
         }
+        self.hush_reply();
         self.resume_listen(id)
     }
 
@@ -453,7 +471,11 @@ impl Captures {
         Ok(true)
     }
 
-    pub(super) fn listen_yield_to_hold(&self, window_label: &str) -> Result<(), VoiceError> {
+    pub(super) fn listen_yield_to_hold(
+        &self,
+        window_label: &str,
+        mark_ms: Option<i64>,
+    ) -> Result<(), VoiceError> {
         let (id, is_own) = {
             let inner = lock(&self.inner);
             let Some(listen) = inner.listen.as_ref() else {
@@ -469,7 +491,7 @@ impl Captures {
             self.listen_close(&id, ListenStop::Moved);
             return Ok(());
         }
-        self.pause_listen(&id, true);
+        self.pause_listen(&id, Some(HoldStart { mark_ms }));
         Ok(())
     }
 
@@ -689,6 +711,7 @@ impl Captures {
                     started_at_ms: phrase.spoken_at_ms,
                     ended_at_ms: phrase.ended_at_ms,
                 }),
+                is_over_reply: false,
                 error: None,
             },
         );
@@ -737,6 +760,7 @@ impl Captures {
                 settled: None,
                 is_final: true,
                 phrase: Some(info),
+                is_over_reply: false,
                 error: None,
             },
         );
@@ -754,6 +778,7 @@ impl Captures {
                 false => false,
             }
         };
+        let is_over_reply = phrase.is_over_reply;
         let info = PhraseInfo {
             id: phrase_id(id, phrase.seq),
             started_at_ms: phrase.spoken_at_ms,
@@ -789,6 +814,7 @@ impl Captures {
                     settled: spoken.settled,
                     is_final: true,
                     phrase: Some(info),
+                    is_over_reply,
                     error: None,
                 }
             }
@@ -806,6 +832,7 @@ impl Captures {
                 settled: None,
                 is_final: true,
                 phrase: Some(info),
+                is_over_reply: false,
                 error: Some(message),
             },
         };

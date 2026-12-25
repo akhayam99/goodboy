@@ -10,6 +10,7 @@ import {
 import type { VoiceFocusRef, VoiceHistoryStatus, VoiceTurnItem } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { settleGuessedSteps } from '../../../features/commands/settleGuessedSteps';
+import { askedChoiceOf } from '../../../features/voice/askedChoiceOf';
 import { heardFixOf } from '../../../features/voice/heardFixOf';
 import { endTextOf } from '../../../features/voice/loop/endTextOf';
 import { loopTurnOf } from '../../../features/voice/loop/loopTurnOf';
@@ -17,6 +18,7 @@ import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
 import { targetRefOf } from '../../../features/voice/loop/targetRefOf';
 import { voiceTurnInputOf } from '../../../features/voice/loop/voiceTurnInputOf';
 import { liveThreadIdOf } from '../../../features/voice/thread/liveThreadIdOf';
+import { rowsShownOf } from '../../../features/voice/thread/rowsShownOf';
 import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlistOf';
 import { commandToolsOf } from '../../../features/voice/tools/commandToolsOf';
@@ -39,7 +41,8 @@ import { seedPlan } from './seedPlan';
 import { syncPlanHistory } from './syncPlanHistory';
 import type { LoopParams, GetFn, SetFn } from './types';
 import type { UtteranceRoute } from './utteranceRoute';
-import { noteVoiceAnswer } from './noteVoiceAnswer';
+import { noteVoiceAnswer } from './voiceModelNotes/noteVoiceAnswer';
+import { noteVoiceWorking } from './voiceModelNotes/noteVoiceWorking';
 import { voiceModelComplete } from './voiceModelComplete';
 import { voiceWorkspaceIdOf } from './voiceWorkspaceIdOf';
 import { createVoicePhrase } from './warm/createVoicePhrase';
@@ -158,6 +161,11 @@ export const runVoiceLoop =
       shouldStop: () => !claim.isCurrent(),
       onRun: ({ runId }) => {
         activeRunId = runId;
+      },
+      onAttempt: ({ model }) => {
+        if (claim.isCurrent()) {
+          noteVoiceWorking({ set, model });
+        }
       },
       onAnswered: ({ model }) => {
         if (claim.isCurrent()) {
@@ -461,7 +469,11 @@ export const runVoiceLoop =
         return callsStep({ answer });
       }
       const isFirst = round === 1 && planId === null && calls === 0;
-      if (answer.kind === 'clarify' || answer.kind === 'notUnderstood') {
+      if (
+        answer.kind === 'clarify' ||
+        answer.kind === 'notUnderstood' ||
+        answer.kind === 'notForMe'
+      ) {
         if (isFirst) {
           return answer;
         }
@@ -474,11 +486,7 @@ export const runVoiceLoop =
         return 'over';
       }
       if (answer.kind === 'ask') {
-        add({
-          items: [
-            { kind: 'choice', question: answer.question, options: answer.options, picked: null },
-          ],
-        });
+        add({ items: [askedChoiceOf(answer)] });
         await endAsked({ question: answer.question, options: answer.options });
         return 'over';
       }
@@ -491,7 +499,10 @@ export const runVoiceLoop =
           {
             kind: 'answer',
             markdown: answer.text,
-            refs: sayRefs,
+            refs:
+              sayRefs.length === 1
+                ? rowsShownOf({ refs: sayRefs, rows: sayRefs, sentence: answer.text })
+                : sayRefs,
             asOf: lastLookAt === null ? null : new Date(lastLookAt).toISOString(),
           },
         ],
@@ -575,6 +586,7 @@ export const runVoiceLoop =
     }
     set({
       voiceAnsweredBy: null,
+      voiceWorkingBy: null,
       voiceLoop: {
         id: heardId,
         said,

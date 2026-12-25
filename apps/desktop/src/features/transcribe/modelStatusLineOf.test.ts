@@ -51,6 +51,7 @@ describe('modelStatusLineOf', () => {
       'Not enough free space for the speech model (547 MB). Free some space, then retry.',
     ],
     ['network', "Couldn't download the speech model. Check your connection, then retry."],
+    ['missing', "The speech model isn't available to download right now. Retry later."],
     ['checksum', "The speech model didn't pass its integrity check. Retry downloads it again."],
     ['corrupt', 'Speech engine stopped: the model is damaged. Retry downloads it again.'],
     ['disk', "Couldn't save the speech model. Check the free space, then retry."],

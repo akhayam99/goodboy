@@ -58,6 +58,7 @@ export type VoiceTurnItem =
       readonly question: string;
       readonly options: ReadonlyArray<string>;
       readonly picked: number | null;
+      readonly askedAt?: number;
       readonly steps?: ReadonlyArray<VoiceHistoryInverse | null>;
     }
   | {

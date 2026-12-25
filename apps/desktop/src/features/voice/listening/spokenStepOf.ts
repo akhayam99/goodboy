@@ -1,6 +1,7 @@
 import type { AppStore } from '../../../store/store';
 import type { VoiceSpoken } from '../../../store/slices/voice/state';
 import { planHereOf } from '../planHereOf';
+import { isBegunBeforeAsk } from './isBegunBeforeAsk';
 import { isVoiceWorking } from './isVoiceWorking';
 
 export type SpokenStep =
@@ -18,8 +19,7 @@ const WAIT: SpokenStep = { kind: 'wait' };
 export const spokenStepOf = ({ state, spoken }: Params): SpokenStep => {
   const asking = planHereOf({ state });
   if (asking !== null && asking.status === 'needs') {
-    const askedAt = asking.steps.find((step) => step.status === 'needs')?.askedAt;
-    return { kind: 'run', isLate: askedAt === undefined || spoken.startedAtMs < askedAt };
+    return { kind: 'run', isLate: isBegunBeforeAsk({ state, startedAtMs: spoken.startedAtMs }) };
   }
   if (!isVoiceWorking({ state })) {
     return { kind: 'run', isLate: false };

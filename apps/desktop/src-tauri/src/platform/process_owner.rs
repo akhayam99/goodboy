@@ -100,6 +100,24 @@ fn responsible_fn() -> Option<ResponsibleFn> {
     })
 }
 
+pub(crate) fn running_app(pid: i32) -> Option<Retained<AnyObject>> {
+    let class = AnyClass::get(c"NSRunningApplication")?;
+    unsafe { msg_send![class, runningApplicationWithProcessIdentifier: pid] }
+}
+
+pub(crate) fn text_of(string: Option<Retained<AnyObject>>) -> Option<String> {
+    let string = string?;
+    let utf8: *const c_char = unsafe { msg_send![&*string, UTF8String] };
+    if utf8.is_null() {
+        return None;
+    }
+    Some(
+        unsafe { CStr::from_ptr(utf8) }
+            .to_string_lossy()
+            .into_owned(),
+    )
+}
+
 impl OwnerSource for SystemOwners {
     fn owner_pid(&self, pid: i32) -> Option<i32> {
         let find = responsible_fn()?;
@@ -109,20 +127,8 @@ impl OwnerSource for SystemOwners {
 
     fn bundle_id_of(&self, pid: i32) -> Option<String> {
         autoreleasepool(|_| {
-            let class = AnyClass::get(c"NSRunningApplication")?;
-            let app: Option<Retained<AnyObject>> =
-                unsafe { msg_send![class, runningApplicationWithProcessIdentifier: pid] };
-            let id: Option<Retained<AnyObject>> = unsafe { msg_send![&*app?, bundleIdentifier] };
-            let id = id?;
-            let utf8: *const c_char = unsafe { msg_send![&*id, UTF8String] };
-            if utf8.is_null() {
-                return None;
-            }
-            Some(
-                unsafe { CStr::from_ptr(utf8) }
-                    .to_string_lossy()
-                    .into_owned(),
-            )
+            let app = running_app(pid)?;
+            text_of(unsafe { msg_send![&*app, bundleIdentifier] })
         })
     }
 }

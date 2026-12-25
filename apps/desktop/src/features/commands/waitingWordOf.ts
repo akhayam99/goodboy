@@ -6,7 +6,16 @@ type Params = {
   readonly plan: Plan | null;
 };
 
-const YES_HEARD: ReadonlySet<string> = new Set(['c', 'see', 'si', 'yes']);
+const YES_HEARD: ReadonlySet<string> = new Set([
+  'c',
+  'see',
+  'si',
+  'yes',
+  'ja',
+  'oui',
+  'vale',
+  'ok',
+]);
 const CANCEL_HEARD: ReadonlySet<string> = new Set([
   'annul',
   'annula',

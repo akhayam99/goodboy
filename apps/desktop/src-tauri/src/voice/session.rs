@@ -1,10 +1,12 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use self::gate::Gate;
 use self::listen::Listen;
 use super::commit::Commits;
+use super::endpoint::is_speech_at;
 use super::error::VoiceError;
-use super::ports::{VoiceEvents, VoiceSpeech};
+use super::ports::{ReplySound, VoiceEvents, VoiceSpeech};
 use super::types::{
     is_spoken_language, is_voice_language, level_of, vocabulary_of, words_of, MicState,
     MutedInterval, Readiness, TranscriptPayload, Unheard, LEVEL_EVERY_MS, MAX_CAPTURE_SAMPLES,
@@ -21,9 +23,12 @@ struct Heard {
     fault: Option<CaptureFault>,
     level_at_ms: i64,
     peak: f32,
+    is_quiet: bool,
+    reopened_at: Option<usize>,
 }
 
 struct Meter {
+    gate: Gate,
     events: Arc<dyn VoiceEvents>,
     window_label: String,
     now_ms: fn() -> i64,
@@ -45,6 +50,8 @@ struct Slot {
     has_ticker: bool,
     partial_samples: usize,
     commits: Commits,
+    is_quiet: bool,
+    listen_mark_ms: Option<i64>,
 }
 
 #[derive(Default)]
@@ -60,6 +67,7 @@ pub(crate) struct CapturesParams {
     pub backend: Arc<dyn CaptureBackend>,
     pub speech: Arc<dyn VoiceSpeech>,
     pub events: Arc<dyn VoiceEvents>,
+    pub reply: Arc<dyn ReplySound>,
     pub now_ms: fn() -> i64,
     pub is_meeting_recording: Arc<dyn Fn() -> bool + Send + Sync>,
 }
@@ -68,6 +76,7 @@ pub(crate) struct Captures {
     backend: Arc<dyn CaptureBackend>,
     speech: Arc<dyn VoiceSpeech>,
     events: Arc<dyn VoiceEvents>,
+    reply: Arc<dyn ReplySound>,
     now_ms: fn() -> i64,
     is_meeting_recording: Arc<dyn Fn() -> bool + Send + Sync>,
     inner: Mutex<Inner>,
@@ -80,6 +89,7 @@ pub(crate) struct StartParams<'a> {
     pub words: LanguageWords,
     pub offered: Vec<String>,
     pub settled: Option<String>,
+    pub is_quiet: bool,
 }
 
 pub(crate) struct Pending {
@@ -92,6 +102,7 @@ pub(crate) struct Pending {
     offered: Vec<String>,
     settled: Option<String>,
     samples: Vec<f32>,
+    is_over_reply: bool,
     fault: Option<CaptureFault>,
 }
 
@@ -105,13 +116,18 @@ fn sink_of(heard: Arc<Mutex<Heard>>, meter: Meter) -> CaptureSink {
     Arc::new(move |event| match event {
         CaptureEvent::Samples(Channel::Mic, samples) => {
             let now = (meter.now_ms)();
-            let level = level_of(&samples);
+            let closed = meter.gate.closed_samples(samples.len());
+            let samples = samples.get(closed..).unwrap_or(&[]);
+            let level = level_of(samples);
             let due_peak = {
                 let mut guard = lock(&heard);
+                if closed > 0 {
+                    guard.reopened_at = Some(guard.samples.len());
+                }
                 let room = MAX_CAPTURE_SAMPLES.saturating_sub(guard.samples.len());
-                guard.samples.extend(samples.into_iter().take(room));
+                guard.samples.extend(samples.iter().take(room));
                 guard.peak = guard.peak.max(level);
-                let is_due = now - guard.level_at_ms >= LEVEL_EVERY_MS;
+                let is_due = !guard.is_quiet && now - guard.level_at_ms >= LEVEL_EVERY_MS;
                 is_due.then(|| {
                     guard.level_at_ms = now;
                     std::mem::take(&mut guard.peak)
@@ -146,6 +162,7 @@ impl Captures {
             backend: params.backend,
             speech: params.speech,
             events: params.events,
+            reply: params.reply,
             now_ms: params.now_ms,
             is_meeting_recording: params.is_meeting_recording,
             inner: Mutex::new(Inner::default()),
@@ -165,11 +182,16 @@ impl Captures {
             words,
             offered,
             settled,
+            is_quiet,
         } = params;
         if !is_voice_language(language) {
             return Err(VoiceError::InvalidLanguage);
         }
-        let heard = Arc::new(Mutex::new(Heard::default()));
+        self.hush_reply();
+        let heard = Arc::new(Mutex::new(Heard {
+            is_quiet,
+            ..Heard::default()
+        }));
         let id = {
             let mut inner = lock(&self.inner);
             if let Some(slot) = inner.slot.as_ref() {
@@ -182,14 +204,16 @@ impl Captures {
                 Readiness::Ready => {}
                 Readiness::Downloading => {
                     drop(inner);
-                    self.events.mic_state(window_label, MicState::Downloading);
+                    if !is_quiet {
+                        self.events.mic_state(window_label, MicState::Downloading);
+                    }
                     return Err(VoiceError::ModelDownloading);
                 }
                 Readiness::Unavailable(message) => return Err(VoiceError::Unavailable(message)),
             }
-            if inner.listen.is_some() {
+            if !is_quiet && inner.listen.is_some() {
                 drop(inner);
-                self.listen_yield_to_hold(window_label)?;
+                self.listen_yield_to_hold(window_label, None)?;
                 inner = lock(&self.inner);
                 if inner.slot.is_some() {
                     return Err(VoiceError::BusyInOtherWindow);
@@ -197,7 +221,10 @@ impl Captures {
             }
             inner.next += 1;
             let id = format!("voice-capture-{}", inner.next);
-            inner.latest = Some(id.clone());
+            if !is_quiet {
+                inner.latest = Some(id.clone());
+            }
+            let listen_mark_ms = inner.listen.as_ref().map(Listen::heard_until_ms);
             inner.slot = Some(Slot {
                 id: id.clone(),
                 window_label: window_label.to_string(),
@@ -215,14 +242,12 @@ impl Captures {
                 has_ticker: false,
                 partial_samples: 0,
                 commits: Commits::default(),
+                is_quiet,
+                listen_mark_ms,
             });
             id
         };
-        let meter = Meter {
-            events: Arc::clone(&self.events),
-            window_label: window_label.to_string(),
-            now_ms: self.now_ms,
-        };
+        let meter = self.meter_of(window_label);
         let opened = self.backend.start(Channel::Mic, sink_of(heard, meter));
         let capture = match opened {
             Ok(capture) => capture,
@@ -230,6 +255,9 @@ impl Captures {
                 self.release(&id);
                 self.listen_after_hold();
                 let error = error_of(fault);
+                if is_quiet {
+                    return Err(error);
+                }
                 let state = match error {
                     VoiceError::Denied => MicState::Blocked,
                     _ => MicState::Ready,
@@ -246,8 +274,29 @@ impl Captures {
         };
         slot.capture = Some(capture);
         drop(inner);
-        self.events.mic_state(window_label, MicState::Listening);
+        if !is_quiet {
+            self.events.mic_state(window_label, MicState::Listening);
+        }
         Ok(id)
+    }
+
+    pub(crate) fn hush_reply(&self) {
+        self.reply.hush();
+    }
+
+    fn meter_of(&self, window_label: &str) -> Meter {
+        Meter {
+            gate: Gate {
+                reply: Arc::clone(&self.reply),
+            },
+            events: Arc::clone(&self.events),
+            window_label: window_label.to_string(),
+            now_ms: self.now_ms,
+        }
+    }
+
+    pub(crate) fn is_holding(&self) -> bool {
+        lock(&self.inner).slot.is_some()
     }
 
     fn release(&self, id: &str) {
@@ -286,6 +335,9 @@ impl Captures {
         self.listen_after_hold();
         self.events.mic_state(&slot.window_label, MicState::Working);
         let mut heard = lock(&slot.heard);
+        let is_over_reply = heard
+            .reopened_at
+            .is_some_and(|from| is_speech_at(&heard.samples, from));
         Ok(Pending {
             captures: Arc::clone(self),
             id: slot.id.clone(),
@@ -296,6 +348,7 @@ impl Captures {
             offered: slot.offered.clone(),
             settled: slot.settled.clone(),
             samples: std::mem::take(&mut heard.samples),
+            is_over_reply,
             fault: heard.fault.take(),
         })
     }
@@ -305,15 +358,20 @@ impl Captures {
     }
 
     pub(crate) fn cancel(&self, id: &str) {
-        let Some(mut slot) = self.take_slot(id) else {
-            return;
-        };
+        self.drop_hold(id);
+    }
+
+    fn drop_hold(&self, id: &str) -> Option<Slot> {
+        let mut slot = self.take_slot(id)?;
         if let Some(capture) = slot.capture.take() {
             capture.stop();
         }
         lock(&slot.heard).samples = Vec::new();
         self.listen_after_hold();
-        self.events.mic_state(&slot.window_label, MicState::Ready);
+        if !slot.is_quiet {
+            self.events.mic_state(&slot.window_label, MicState::Ready);
+        }
+        Some(slot)
     }
 
     pub(crate) fn cancel_window(&self, window_label: &str) {
@@ -396,6 +454,7 @@ impl Captures {
             settled: None,
             is_final: false,
             phrase: None,
+            is_over_reply: false,
             error: None,
         };
         self.events.transcript(&window_label, &payload);
@@ -415,6 +474,7 @@ impl Pending {
             offered,
             settled,
             samples,
+            is_over_reply,
             fault,
         } = self;
         let outcome = match (samples.len() < MIN_SPEECH_SAMPLES, fault) {
@@ -445,6 +505,7 @@ impl Pending {
                 settled: spoken.settled,
                 is_final: true,
                 phrase: None,
+                is_over_reply,
                 error: None,
             },
             Ok(None) => TranscriptPayload {
@@ -455,6 +516,7 @@ impl Pending {
                 settled: None,
                 is_final: true,
                 phrase: None,
+                is_over_reply: false,
                 error: None,
             },
             Err(Unheard::Superseded) => TranscriptPayload {
@@ -465,6 +527,7 @@ impl Pending {
                 settled: None,
                 is_final: true,
                 phrase: None,
+                is_over_reply: false,
                 error: None,
             },
             Err(Unheard::Failed(message)) => TranscriptPayload {
@@ -475,6 +538,7 @@ impl Pending {
                 settled: None,
                 is_final: true,
                 phrase: None,
+                is_over_reply: false,
                 error: Some(message),
             },
         };
@@ -483,8 +547,15 @@ impl Pending {
     }
 }
 
+mod gate;
+mod keep;
 mod listen;
+mod watch;
 
+#[cfg(test)]
+mod gate_tests;
+#[cfg(test)]
+mod keep_tests;
 #[cfg(test)]
 mod listen_guard_tests;
 #[cfg(test)]
@@ -493,3 +564,5 @@ mod listen_tests;
 mod rig;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod watch_tests;

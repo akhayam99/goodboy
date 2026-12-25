@@ -45,7 +45,7 @@ describe('the voice from any page scenes', () => {
     expect(Object.keys(VOICE_ANYWHERE_SCENES).sort()).toEqual(EXPECTED.map(([id]) => id).sort());
   });
 
-  it.each(EXPECTED)('draws %s in the pill over the board', async (id, text) => {
+  it.each(EXPECTED)('draws %s as the card over the board', async (id, text) => {
     const Scene = VOICE_ANYWHERE_SCENES[id];
     render(<Scene />);
 

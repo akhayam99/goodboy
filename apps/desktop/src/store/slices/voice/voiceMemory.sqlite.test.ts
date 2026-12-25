@@ -319,6 +319,7 @@ describe('a question asked back', () => {
       kind: 'choice',
       ...OPEN_WHAT,
       picked: 1,
+      askedAt: expect.any(Number),
     });
     expect(thread()?.turns[0]?.asked?.picked).toBe('A browser tab');
     expect(lastPrompt()).toContain('Sentence: "A browser tab"');
@@ -342,6 +343,7 @@ describe('a question asked back', () => {
       kind: 'choice',
       ...OPEN_WHAT,
       picked: null,
+      askedAt: expect.any(Number),
     });
     expect(lastPrompt()).toContain('Sentence: "the second one"');
   });

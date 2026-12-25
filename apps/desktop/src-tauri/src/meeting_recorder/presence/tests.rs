@@ -1009,6 +1009,7 @@ mod samples {
             pid: 4242,
             bundle_id: bundle_id.map(str::to_string),
             owner_bundle_id: bundle_id.map(|_| "com.acme.owner".to_string()),
+            is_ours: false,
             input,
             output,
         }
@@ -1017,6 +1018,15 @@ mod samples {
     #[test]
     fn it_maps_an_unreadable_list_to_none() {
         assert_eq!(samples_of(Reading::Unknown), None);
+    }
+
+    #[test]
+    fn it_leaves_out_a_process_of_this_app() {
+        let ours = AudioProcess {
+            is_ours: true,
+            ..process(Some("com.google.Chrome"), Running::Yes, Running::Yes)
+        };
+        assert_eq!(samples_of(Reading::Known(vec![ours])), Some(Vec::new()));
     }
 
     #[test]

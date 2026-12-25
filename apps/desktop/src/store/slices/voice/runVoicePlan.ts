@@ -248,7 +248,15 @@ const gateStep = ({
       pending: forced ?? { kind: 'confirm', text: prompt.text, verb: prompt.verb },
     },
   });
-  set({ voiceConfirmWait: { planId, stepIndex: index, askedAt: Date.now(), refusedWord: null } });
+  set({
+    voiceConfirmWait: {
+      planId,
+      stepIndex: index,
+      askedAt: Date.now(),
+      refusedWord: null,
+      isCutOff: false,
+    },
+  });
   return 'paused';
 };
 

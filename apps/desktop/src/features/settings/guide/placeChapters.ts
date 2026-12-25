@@ -1,4 +1,5 @@
 import { WORKFLOWS_TAB_PLACE } from '../../workflows/workflowsPlace';
+import { holdKeysOf } from '../../voice/holdKeysOf';
 import type { GuideChapter } from './guideChapters';
 import { placeMeaning } from '../../../shared/navigation/placeMeaning';
 import { KEY_STORAGE_NOTE } from '../../../shared/copy/storageNotes';
@@ -174,7 +175,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: NAMES.startListening,
-        desc: `Click the microphone or tap ${shortcutGlyphs('voice.talk')} to talk. Every phrase heard goes as text to your chosen AI provider. Esc stops it. Hold the keys for one phrase.`,
+        desc: `Click the microphone or tap ${shortcutGlyphs('voice.talk')} to talk. Every phrase heard goes as text to your chosen AI provider. Esc stops it. Hold ${holdKeysOf()} for one phrase.`,
       },
       {
         term: 'Confirm and pick',

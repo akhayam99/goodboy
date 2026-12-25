@@ -6,6 +6,7 @@ import { clearVoiceTurns } from './clearVoiceTurns';
 import { coordinateLoop } from './coordinateLoop';
 import { createLoopRuns } from './loopRuns';
 import { confirmStep } from './confirmStep';
+import { createCardActions } from './card/cardActions';
 import { createDictationActions } from './dictationActions';
 import { expireConfirm } from './expireConfirm';
 import { createHeardActions } from './heardActions';
@@ -18,6 +19,8 @@ import { createPlanPorts } from './planPorts';
 import { retryHistoryEntry } from './retryHistoryEntry';
 import { renewConfirmWait } from './renewConfirmWait';
 import { retryStep } from './retryStep';
+import { createReplyActions } from './reply/replyActions';
+import { createReplyNotes } from './reply/replyNotes';
 import { runControl } from './runControl';
 import { runNearest } from './runNearest';
 import { startPlan } from './startPlan';
@@ -59,6 +62,9 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     ...createDictationActions({ set }),
     ...createLanguageActions({ set, get }),
     ...createListenActions({ set }),
+    ...createCardActions({ set }),
+    ...createReplyActions({ set, get }),
+    ...createReplyNotes({ set }),
     loadVoiceThread: thread.loadVoiceThread,
     ensureVoiceTopic: thread.ensureVoiceTopic,
     recordVoiceTurn: thread.recordVoiceTurn,

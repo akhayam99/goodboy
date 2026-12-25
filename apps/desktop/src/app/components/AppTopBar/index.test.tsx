@@ -101,6 +101,11 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
       voiceDictation: null,
       voiceTurns: {},
       voiceTurnIds: [],
+      voiceSpoken: [],
+      voiceListening: null,
+      voiceListenNote: null,
+      voiceNoticeDismissedKey: null,
+      voiceCardDismissedKey: null,
     },
   };
 });

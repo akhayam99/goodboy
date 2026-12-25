@@ -138,6 +138,28 @@ describe('parseVoiceTurn', () => {
     expect(parse({ steps: [], notUnderstood: true })).toEqual({ kind: 'notUnderstood' });
   });
 
+  it('ends a say that is only a question in not understood, and keeps a question after an answer', () => {
+    expect(parse({ calls: [{ tool: 'say', args: { text: 'Which should I do again?' } }] })).toEqual(
+      {
+        kind: 'notUnderstood',
+      },
+    );
+    expect(parse({ calls: [{ tool: 'say', args: { text: 'Quale devo rifare?' } }] })).toEqual({
+      kind: 'notUnderstood',
+    });
+    expect(
+      parse({ calls: [{ tool: 'say', args: { text: 'Which project? Which branch?' } }] }),
+    ).toEqual({ kind: 'notUnderstood' });
+    expect(
+      parse({ calls: [{ tool: 'say', args: { text: 'Merged. Anything else?' } }] }),
+    ).toMatchObject({ kind: 'say' });
+  });
+
+  it('reads a phrase that is not meant for the assistant as its own answer', () => {
+    expect(parse({ notForMe: true })).toEqual({ kind: 'notForMe' });
+    expect(parse({ notForMe: false })).toMatchObject({ kind: 'invalid' });
+  });
+
   it('refuses a ninth call and an unknown tool', () => {
     const calls = Array.from({ length: 9 }, () => ({ tool: 'look.board', args: {} }));
     expect(parse({ calls }).kind).toBe('invalid');

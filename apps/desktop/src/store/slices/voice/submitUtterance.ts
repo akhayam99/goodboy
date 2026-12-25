@@ -88,6 +88,8 @@ export const submitUtterance =
     source,
     isPicked = false,
     isOpenMic = false,
+    isOverReply = false,
+    isLate = false,
     joinsHeardId,
     ports,
   }: SubmitUtteranceParams): Promise<SubmitVerdict> => {
@@ -101,7 +103,7 @@ export const submitUtterance =
       void writeTurn({ set, get, entry: { ...joined, said, items: [], outcome: '' } });
     }
     const workspaceId = ports.readWorkspace();
-    set({ voiceListenNote: null });
+    set({ voiceListenNote: null, voiceNoticeDismissedKey: `notice:${get().voiceMic}` });
     const captureId = source === 'voice' ? (get().voiceHeard?.captureId ?? null) : null;
     get().voiceShowHeard({
       heard: {
@@ -124,7 +126,15 @@ export const submitUtterance =
     const verdict =
       control === null
         ? 'none'
-        : await get().runControl({ control, said: controlSaid, isOpenMic, ports });
+        : await get().runControl({
+            control,
+            said: controlSaid,
+            spoken: said,
+            isOpenMic,
+            isOverReply,
+            isLate,
+            ports,
+          });
     if (verdict !== 'none') {
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       return verdict === 'ran' ? 'planned' : 'notUnderstood';
@@ -133,8 +143,12 @@ export const submitUtterance =
       await get().loadVoiceThread({ workspaceId });
     }
     const replied = isPicked ? null : openReplyOf({ state: get(), text: said, now: Date.now() });
+    if (replied !== null && isLate) {
+      patchHeard({ set, heardId, patch: { verdict: 'planned' } });
+      return 'notUnderstood';
+    }
     if (replied !== null) {
-      const isPickedNow = await get().pickTurnChoice({ ...replied, ports });
+      const isPickedNow = await get().pickTurnChoice({ ...replied, source, ports });
       return isPickedNow ? 'planned' : 'notUnderstood';
     }
     const understand = await loadUnderstand();
@@ -210,7 +224,11 @@ export const submitUtterance =
       }
       return 'notUnderstood';
     }
-    if (route.kind === 'notUnderstood') {
+    if (route.kind === 'notForMe' && isOpenMic) {
+      patchHeard({ set, heardId, patch: { verdict: 'notForMe' } });
+      return 'notUnderstood';
+    }
+    if (route.kind === 'notUnderstood' || route.kind === 'notForMe') {
       await writeUnplanned({ ...unplanned, outcome: NOT_UNDERSTOOD });
       const nearest = nearestCommandsOf({ text: said, commands: ports.commands });
       patchHeard({ set, heardId, patch: { verdict: 'notUnderstood', nearest } });

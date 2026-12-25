@@ -11,6 +11,7 @@ import type { ProviderCooldowns } from '../../../features/providers/routing';
 import type { NearCommand } from '../../../features/commands/nearCommand';
 import type { Plan } from '../../../features/commands/plan';
 import type { VoiceLoop } from '../../../features/voice/loop/voiceLoopTypes';
+import type { ReplySpeaking, ReplyVoices } from '../../../features/voice/reply/replyTypes';
 import type { SpokenLanguage } from '../../../features/voice/voiceTypes';
 
 export type VoiceMic = 'ready' | 'listening' | 'working' | 'blocked' | 'downloading';
@@ -38,6 +39,7 @@ export type VoiceHeardVerdict =
   | 'working'
   | 'planned'
   | 'notUnderstood'
+  | 'notForMe'
   | 'unheard'
   | 'failed'
   | 'unloaded';
@@ -50,6 +52,7 @@ export type VoiceHeard = {
   readonly source: VoiceHistorySource;
   readonly language: string | null;
   readonly verdict: VoiceHeardVerdict;
+  readonly startedAtMs?: number;
   readonly error: string | null;
   readonly question?: string;
   readonly nearest?: ReadonlyArray<NearCommand>;
@@ -85,6 +88,7 @@ export type VoiceSpoken = {
   readonly workspaceId: WorkspaceId | null;
   readonly isFinal: boolean;
   readonly startedAtMs: number;
+  readonly isOverReply?: boolean;
   readonly workingHeardId: string | null;
 };
 
@@ -93,6 +97,7 @@ export type VoiceConfirmWait = {
   readonly stepIndex: number;
   readonly askedAt: number;
   readonly refusedWord: string | null;
+  readonly isCutOff: boolean;
 };
 
 export type VoiceState = {
@@ -112,10 +117,15 @@ export type VoiceState = {
   readonly voiceConfirmWait: VoiceConfirmWait | null;
   readonly voiceLoop: VoiceLoop | null;
   readonly voiceAnsweredBy: TaskModelPreference | null;
+  readonly voiceWorkingBy: TaskModelPreference | null;
+  readonly voiceCardDismissedKey: string | null;
+  readonly voiceNoticeDismissedKey: string | null;
   readonly voiceSilentProviders: ProviderCooldowns;
   readonly voiceListening: VoiceListening | null;
   readonly voiceListenNote: VoiceListenNote | null;
   readonly voiceSpoken: ReadonlyArray<VoiceSpoken>;
+  readonly voiceReplyVoices: ReplyVoices | null;
+  readonly voiceReplySpeaking: ReplySpeaking | null;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -135,8 +145,13 @@ export const voiceInitialState: VoiceState = {
   voiceConfirmWait: null,
   voiceLoop: null,
   voiceAnsweredBy: null,
+  voiceWorkingBy: null,
+  voiceCardDismissedKey: null,
+  voiceNoticeDismissedKey: null,
   voiceSilentProviders: {},
   voiceListening: null,
   voiceListenNote: null,
   voiceSpoken: [],
+  voiceReplyVoices: null,
+  voiceReplySpeaking: null,
 };

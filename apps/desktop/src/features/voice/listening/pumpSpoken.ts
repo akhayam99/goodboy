@@ -4,6 +4,7 @@ import type { AppStore } from '../../../store/store';
 import type { VoiceSpoken } from '../../../store/slices/voice/state';
 import { VOICE_UNLOADED_LINE } from '../voiceUnloadedLine';
 import { voiceWorkspaceOf } from '../voiceWorkspaceOf';
+import { isBegunBeforeAsk } from './isBegunBeforeAsk';
 import { spokenStepOf } from './spokenStepOf';
 import { workspaceChangedLineOf } from './workspaceChangedLineOf';
 
@@ -86,6 +87,8 @@ const pumpQueue = async ({ getState, loadPorts }: Params): Promise<void> => {
         source: 'voice',
         isPicked: step.kind === 'run' && step.isLate,
         isOpenMic: true,
+        isLate: isBegunBeforeAsk({ state, startedAtMs: head.startedAtMs }),
+        isOverReply: head.isOverReply === true,
         ...(step.kind === 'join' ? { joinsHeardId: step.heardId } : {}),
         ports: { ...ports, readWorkspace: () => head.workspaceId },
       })

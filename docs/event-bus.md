@@ -127,11 +127,14 @@ Rust sends these to the webview with `AppHandle::emit`. A rename in Rust compile
 | `voice-mic-state`                                      | `{ state }` of the mic, to the capturing window                                                       | voice/events.rs            | voice/listenVoiceEvents.ts                   |
 | `voice-level`                                          | `{ level }` from 0 to 1, at most every 100 ms, to the capturing window                                | voice/events.rs            | voice/listenVoiceEvents.ts                   |
 | `voice-listen-state`                                   | `{ listenId, state, reason? }` of listening, to its window                                            | voice/events.rs            | voice/listenVoiceEvents.ts                   |
+| `voice-fn-hold`                                        | `{ phase }` with `down`, `up` or `broken`, when fn is held in the front window                        | voice/fn_key.rs            | voice/listenFnHold.ts                        |
 | `calendar-chip-action`                                 | `{ kind }` of a click in the call chip, to the main window only                                       | alerts_commands.rs         | calendar/chip/callChipEvents.ts              |
 | `meeting-recorder-state`                               | the recorder snapshot after every change, to every window                                             | meeting_recorder/events.rs | meeting-recorder/meetingRecorderEvents.ts    |
 | `call-presence`                                        | the call presence snapshot after every change, to every window                                        | meeting_recorder/events.rs | meeting-recorder/meetingRecorderEvents.ts    |
 | `transcribe-model`                                     | the speech model status after every change, to every window                                           | transcribe/events.rs       | shared/speechModel/transcribeEvents.ts       |
 | `transcribe-speakers`                                  | `{ captureId, speakers }` once a call's lines got their speaker labels                                | transcribe/events.rs       | shared/speechModel/transcribeEvents.ts       |
+| `voice-reply-state`                                    | `{ replyId, state, reason? }` of a spoken reply, to the window that asked                             | speak/events.rs            | voice/reply/listenReplyEvents.ts             |
+| `voice-reply-model`                                    | `{ language, voice, model }`, a voice's download status after every change, to every window           | speak/events.rs            | voice/reply/listenReplyEvents.ts             |
 
 ## Git and request state is not on the bus
 

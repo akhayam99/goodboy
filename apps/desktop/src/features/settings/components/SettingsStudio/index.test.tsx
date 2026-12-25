@@ -67,6 +67,7 @@ const { scrollIntoViewMock, state, toastMock } = vi.hoisted(() => {
       wipeLocalDatabase: vi.fn(async () => undefined),
       relaunchApp: vi.fn(async () => undefined),
       voiceLanguage: { choice: 'auto', detected: null, settled: null, spoken: [] },
+      voiceReplyVoices: null,
       loadDetectedEditors: vi.fn(async () => undefined),
       detectedEditors: [] as ReadonlyArray<{ binary: string; label: string }>,
       loadDetectedBrowsers: vi.fn(async () => undefined),

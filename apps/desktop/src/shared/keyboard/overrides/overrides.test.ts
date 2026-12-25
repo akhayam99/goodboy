@@ -132,6 +132,40 @@ describe('which rows can be rebound', () => {
     expect(open.filter((id) => !isRebindable({ id }))).toEqual([]);
   });
 
+  it('talks on Control Space on a Mac and leaves Option Space unbound', () => {
+    expect(shortcutGlyphs('voice.talk')).toBe('⌃␣');
+    expect(
+      eventMatches({
+        event: keyEvent({ code: 'Space', ctrlKey: true }),
+        entry: SHORTCUTS['voice.talk'],
+      }),
+    ).toBe(true);
+    expect(
+      eventMatches({
+        event: keyEvent({ code: 'Space', altKey: true }),
+        entry: SHORTCUTS['voice.talk'],
+      }),
+    ).toBe(false);
+  });
+
+  it('keeps the old chord when a person saved it as their own', () => {
+    setShortcutOverrides({ overrides: { 'voice.talk': 'alt+Space' } });
+
+    expect(shortcutGlyphs('voice.talk')).toBe('⌥␣');
+    expect(
+      eventMatches({
+        event: keyEvent({ code: 'Space', altKey: true }),
+        entry: SHORTCUTS['voice.talk'],
+      }),
+    ).toBe(true);
+  });
+
+  it('keeps Control Space on the same chord off a Mac', () => {
+    platform.current = 'linux';
+
+    expect(shortcutGlyphs('voice.talk')).toBe('Ctrl+Shift+Alt+Space');
+  });
+
   it('moves the hold-to-talk key and its hint to the saved chord', () => {
     setShortcutOverrides({ overrides: { 'voice.talk': 'ctrl+alt+KeyT' } });
 

@@ -8,6 +8,10 @@ use std::time::Duration;
 use sha2::{Digest, Sha256};
 
 use super::{is_language_code, TurnsFault, WhisperEngine};
+use crate::local_model::manager::{
+    DiskProbe, FailureKind, ModelEvents, ModelManager, ModelParams, ModelSnapshot, ModelState,
+    Pause,
+};
 use crate::meeting_recorder::capture::{
     Capture, CaptureBackend, CaptureFault, CaptureSink, Channel,
 };
@@ -21,10 +25,7 @@ use crate::transcribe::link::{
     CommandReply, CommandRequest, HelperLauncher, HelperLink, LinkError, Reply,
 };
 use crate::transcribe::manifest::Manifest;
-use crate::transcribe::model::{
-    DiskProbe, FailureKind, ModelEvents, ModelManager, ModelParams, ModelSnapshot, ModelState,
-    Pause,
-};
+use crate::transcribe::model::{plan_of, WORDING};
 use crate::transcribe::offer::Offer;
 use crate::transcribe::wire::{FailureReason, WireHeard, WireTurn, WireUtterance};
 
@@ -107,8 +108,8 @@ fn idle_model() -> (ModelManager, Scratch) {
     };
     let manager = ModelManager::new(ModelParams {
         dir: dir.clone(),
-        manifest: Ok(manifest),
-        offer: Offer::Yes,
+        plan: plan_of(Ok(manifest), Offer::Yes),
+        wording: WORDING,
         source: Arc::new(Whole(data)),
         events: Arc::new(Quiet),
         disk: Arc::new(Quiet),

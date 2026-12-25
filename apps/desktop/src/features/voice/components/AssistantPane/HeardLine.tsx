@@ -6,6 +6,7 @@ import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { useRetryUnloadedPhrase } from '../../hooks/useRetryUnloadedPhrase';
 import { unloadedTextOf } from '../../unloadedTextOf';
 import { NOT_UNDERSTOOD } from '../../historyOutcomeOf';
+import { NOT_FOR_GOODBOY } from '../../notForGoodboyLine';
 import { UNHEARD_LINE } from '../../unheardLine';
 import { MissChoices } from './MissChoices';
 
@@ -55,6 +56,13 @@ export const HeardLine = ({ ports }: Props) => {
           <MissChoices heardId={heardId} said={said} nearest={nearest} ports={ports} />
         )}
       </div>
+    );
+  }
+  if (verdict === 'notForMe') {
+    return (
+      <p role="status" className="text-ui text-muted-foreground">
+        {`“${said}”: ${NOT_FOR_GOODBOY}`}
+      </p>
     );
   }
   if (verdict === 'unheard') {

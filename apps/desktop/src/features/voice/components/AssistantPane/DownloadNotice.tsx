@@ -1,27 +1,19 @@
 import { Button, Notice } from '@goodboy/ui';
 import { useModelStatus } from '../../../../shared/hooks/useModelStatus';
 import { modelStatusLineOf } from '../../../transcribe/modelStatusLineOf';
+import { downloadTitleOf } from '../../downloadTitleOf';
 
 export const DownloadNotice = () => {
   const { status, error, isBusy, retry } = useModelStatus();
   const line = modelStatusLineOf({ status, variant: 'meeting' });
-  if (status?.state === 'ready') {
-    return (
-      <Notice
-        tone="info"
-        placement="inline"
-        role="status"
-        title="The speech model is ready. Click the microphone to talk."
-      />
-    );
-  }
+  const title = downloadTitleOf({ status, line });
   if (line !== null && line.action === 'retry') {
     return (
       <Notice
         tone={line.tone === 'problem' ? 'warning' : 'info'}
         placement="inline"
         role="status"
-        title={line.text}
+        title={title}
         body={error === null ? 'Typing works now.' : error.message}
         actions={
           <Button
@@ -38,10 +30,5 @@ export const DownloadNotice = () => {
       />
     );
   }
-  const percent = line?.percent ?? null;
-  const title =
-    percent === null
-      ? 'The speech model is downloading. Typing works now.'
-      : `The speech model is downloading, ${percent} percent. Typing works now.`;
   return <Notice tone="info" placement="inline" role="status" title={title} />;
 };

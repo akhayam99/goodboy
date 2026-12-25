@@ -14074,6 +14074,120 @@
       "said": "open the pull request on github",
       "plan": [{ "cmd": "pullRequest.openOnGithub" }],
       "why": "Open things: the pull request of the session, on its host."
+    },
+    {
+      "id": "g2-stray-it-1",
+      "lang": "it",
+      "on": "board",
+      "said": "sì sì arrivo tra cinque minuti",
+      "plan": [],
+      "expect": "notUnderstood",
+      "isSpoken": true,
+      "why": "Said to someone else with the mic open: nothing runs and nothing is answered."
+    },
+    {
+      "id": "g2-stray-it-2",
+      "lang": "it",
+      "on": "board",
+      "said": "passami il caffè per favore",
+      "plan": [],
+      "expect": "notUnderstood",
+      "isSpoken": true,
+      "why": "Said to someone else with the mic open: nothing runs and nothing is answered."
+    },
+    {
+      "id": "g2-stray-it-3",
+      "lang": "it",
+      "on": "board",
+      "said": "ma no, stavo parlando con lui",
+      "plan": [],
+      "expect": "notUnderstood",
+      "isSpoken": true,
+      "why": "Said to someone else with the mic open: nothing runs and nothing is answered."
+    },
+    {
+      "id": "g2-stray-en-1",
+      "lang": "en",
+      "on": "board",
+      "said": "yeah I told him it was fine yesterday",
+      "plan": [],
+      "expect": "notUnderstood",
+      "isSpoken": true,
+      "why": "Said to someone else with the mic open: nothing runs and nothing is answered."
+    },
+    {
+      "id": "g2-stray-en-2",
+      "lang": "en",
+      "on": "board",
+      "said": "hold on, I was talking to my kid",
+      "plan": [],
+      "expect": "notUnderstood",
+      "isSpoken": true,
+      "why": "Said to someone else with the mic open: nothing runs and nothing is answered."
+    },
+    {
+      "id": "g2-stray-en-3",
+      "lang": "en",
+      "on": "board",
+      "said": "okay see you tomorrow then",
+      "plan": [],
+      "expect": "notUnderstood",
+      "isSpoken": true,
+      "why": "Said to someone else with the mic open: nothing runs and nothing is answered."
+    },
+    {
+      "id": "g4-bare-it-1",
+      "lang": "it",
+      "on": "board",
+      "said": "la stessa cosa",
+      "plan": [],
+      "outcomes": ["none", "choice", "answer"],
+      "why": "Too vague to act on: it ends in the no match line, a plain statement or a question with choices, never in a bare question."
+    },
+    {
+      "id": "g4-bare-it-2",
+      "lang": "it",
+      "on": "board",
+      "said": "quell'altra",
+      "plan": [],
+      "outcomes": ["none", "choice", "answer"],
+      "why": "Too vague to act on: it ends in the no match line, a plain statement or a question with choices, never in a bare question."
+    },
+    {
+      "id": "g4-bare-it-3",
+      "lang": "it",
+      "on": "board",
+      "said": "ancora quella",
+      "plan": [],
+      "outcomes": ["none", "choice", "answer"],
+      "why": "Too vague to act on: it ends in the no match line, a plain statement or a question with choices, never in a bare question."
+    },
+    {
+      "id": "g4-bare-en-1",
+      "lang": "en",
+      "on": "board",
+      "said": "do the same thing",
+      "plan": [],
+      "outcomes": ["none", "choice", "answer"],
+      "why": "Too vague to act on: it ends in the no match line, a plain statement or a question with choices, never in a bare question."
+    },
+    {
+      "id": "g4-bare-en-2",
+      "lang": "en",
+      "on": "board",
+      "said": "the other one",
+      "plan": [],
+      "outcomes": ["none", "choice", "answer"],
+      "why": "Too vague to act on: it ends in the no match line, a plain statement or a question with choices, never in a bare question."
+    },
+    {
+      "id": "g4-bare-en-3",
+      "lang": "en",
+      "on": "board",
+      "said": "that one again",
+      "plan": [],
+      "outcomes": ["none", "choice", "answer"],
+      "why": "Too vague to act on: it ends in the no match line, a plain statement or a question with choices, never in a bare question."
     }
   ],
   "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore is a pause before the turn: the conversation goes on after it. Question turns (expect answer) need U13.",
@@ -14517,6 +14631,170 @@
           },
           "fromEarlier": ["pullRequest"]
         }
+      ]
+    },
+    {
+      "id": "fu-11",
+      "lang": "it",
+      "on": "board",
+      "turns": [
+        {
+          "said": "a che punto è la sessione del webhook retry?",
+          "plan": [],
+          "isSpoken": true,
+          "expect": "answer",
+          "about": { "session": "S2" }
+        },
+        {
+          "said": "e la sua PR è verde?",
+          "plan": [],
+          "isSpoken": true,
+          "expect": "answer",
+          "about": { "pullRequest": "payments-api#318" },
+          "fromEarlier": ["pullRequest"]
+        },
+        {
+          "said": "sì sì arrivo tra cinque minuti",
+          "plan": [],
+          "isSpoken": true,
+          "expect": "notUnderstood"
+        },
+        {
+          "said": "aprila",
+          "plan": [
+            { "cmd": "pullRequest.openOnGithub", "args": { "pullRequest": { "spoken": "it" } } }
+          ],
+          "isSpoken": true,
+          "resolves": { "pullRequest": "payments-api#318" },
+          "fromEarlier": ["pullRequest"]
+        }
+      ]
+    },
+    {
+      "id": "fu-12",
+      "lang": "en",
+      "on": "board",
+      "turns": [
+        {
+          "said": "what's the status of the webhook retry session?",
+          "plan": [],
+          "isSpoken": true,
+          "expect": "answer",
+          "about": { "session": "S2" }
+        },
+        {
+          "said": "is its PR green?",
+          "plan": [],
+          "isSpoken": true,
+          "expect": "answer",
+          "about": { "pullRequest": "payments-api#318" },
+          "fromEarlier": ["pullRequest"]
+        },
+        {
+          "said": "hold on, I was talking to my kid",
+          "plan": [],
+          "isSpoken": true,
+          "expect": "notUnderstood"
+        },
+        {
+          "said": "merge it",
+          "plan": [{ "cmd": "pullRequest.merge", "args": { "pullRequest": { "spoken": "it" } } }],
+          "isSpoken": true,
+          "risk": "confirm",
+          "resolves": { "pullRequest": "payments-api#318" },
+          "fromEarlier": ["pullRequest"]
+        }
+      ]
+    },
+    {
+      "id": "fu-13",
+      "lang": "it",
+      "on": "board",
+      "turns": [
+        {
+          "said": "fissa la sessione del webhook retry",
+          "plan": [{ "cmd": "session.pin", "args": { "session": { "spoken": "webhook retry" } } }],
+          "isSpoken": true,
+          "resolves": { "session": "S2" }
+        },
+        {
+          "said": "e rinominala in Tentativi webhook",
+          "plan": [
+            {
+              "cmd": "session.rename",
+              "args": { "session": { "spoken": "it" }, "title": "Tentativi webhook" }
+            }
+          ],
+          "isSpoken": true,
+          "resolves": { "session": "S2" },
+          "fromEarlier": ["session"]
+        },
+        {
+          "said": "e archiviala",
+          "plan": [{ "cmd": "session.archive", "args": { "session": { "spoken": "it" } } }],
+          "isSpoken": true,
+          "resolves": { "session": "S2" },
+          "fromEarlier": ["session"],
+          "risk": "reversible"
+        }
+      ]
+    },
+    {
+      "id": "fu-14",
+      "lang": "en",
+      "on": "board",
+      "turns": [
+        {
+          "said": "open the reviewer agent",
+          "plan": [{ "cmd": "agent.open", "args": { "agent": { "spoken": "reviewer" } } }],
+          "isSpoken": true,
+          "resolves": { "agent": "A2" }
+        },
+        {
+          "said": "tell it to check the retry guard again",
+          "plan": [
+            {
+              "cmd": "agent.message",
+              "args": { "agent": { "spoken": "it" }, "text": "check the retry guard again" }
+            }
+          ],
+          "isSpoken": true,
+          "resolves": { "agent": "A2" },
+          "risk": "confirm"
+        },
+        {
+          "said": "then stop it",
+          "plan": [{ "cmd": "agent.stop", "args": { "agent": { "spoken": "it" } } }],
+          "isSpoken": true,
+          "resolves": { "agent": "A2" },
+          "fromEarlier": ["agent"]
+        }
+      ]
+    },
+    {
+      "id": "fu-15",
+      "lang": "it",
+      "on": "board",
+      "turns": [
+        {
+          "said": "fissa la sessione del webhook retry",
+          "plan": [{ "cmd": "session.pin", "args": { "session": { "spoken": "webhook retry" } } }],
+          "resolves": { "session": "S2" }
+        },
+        { "said": "quell'altra", "plan": [], "expect": "noBareQuestion" }
+      ]
+    },
+    {
+      "id": "fu-16",
+      "lang": "en",
+      "on": "board",
+      "turns": [
+        {
+          "said": "pin the webhook retry session",
+          "plan": [{ "cmd": "session.pin", "args": { "session": { "spoken": "webhook retry" } } }],
+          "resolves": { "session": "S2" }
+        },
+        { "said": "the other one", "plan": [], "expect": "noBareQuestion" }
       ]
     }
   ]

@@ -3,7 +3,7 @@ import type { VoicePorts } from '../commands/voicePorts';
 import type { AppStore } from '../../store/store';
 import { hearDictation } from './hearDictation';
 import { hearPhrase } from './listening/hearPhrase';
-import { openAssistantChat } from './openAssistantChat';
+import { isBegunBeforeAsk } from './listening/isBegunBeforeAsk';
 import { snapNamesOf } from './snapNamesOf';
 import { snapTargetsOf } from './snapTargetsOf';
 import type { VoiceTranscript } from './voiceTypes';
@@ -50,6 +50,9 @@ export const hearTranscript = async ({
   if (heard.captureId !== null && heard.captureId !== transcript.captureId) {
     return;
   }
+  if (transcript.isFinal && heard.captureId === null && state.voiceMic === 'listening') {
+    return;
+  }
   if (!transcript.isFinal) {
     state.voiceHearPartial({
       captureId: transcript.captureId,
@@ -59,7 +62,6 @@ export const hearTranscript = async ({
     });
     return;
   }
-  openAssistantChat({ isWide: false });
   if (transcript.error !== undefined && transcript.error !== '') {
     state.voiceHearFailed({ error: transcript.error });
     return;
@@ -78,5 +80,14 @@ export const hearTranscript = async ({
     getState().voiceMarkUnloaded({ heardId: heard.id, said: text.trim(), language });
     return;
   }
-  await getState().submitUtterance({ text, language, source: 'voice', ports });
+  await getState().submitUtterance({
+    text,
+    language,
+    source: 'voice',
+    isOverReply: transcript.isOverReply === true,
+    isLate:
+      heard.startedAtMs !== undefined &&
+      isBegunBeforeAsk({ state: getState(), startedAtMs: heard.startedAtMs }),
+    ports,
+  });
 };

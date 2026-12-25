@@ -95,7 +95,7 @@ export const VOICE_KEY_ROWS: ReadonlyArray<Row> = [
     },
     lands: async () => {
       await waitFor(() => expect(captureStarts()).toBe(1), WAIT);
-      fireEvent.keyUp(window, { code: 'Space', altKey: true });
+      fireEvent.keyUp(window, { code: 'Space', ctrlKey: true });
       await settle();
     },
   }),

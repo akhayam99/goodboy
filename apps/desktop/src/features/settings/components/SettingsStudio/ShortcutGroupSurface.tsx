@@ -1,4 +1,6 @@
-import { Band, TruncatedText } from '@goodboy/ui';
+import { Band, KeyHint, TruncatedText } from '@goodboy/ui';
+import { currentPlatform } from '../../../../shared/platform';
+import { HOLD_TO_TALK_ROW, isHoldToTalkRowShown } from './holdToTalkRow';
 import { ShortcutRowKeys } from './ShortcutRowKeys';
 import { shortcutRowsMatching } from './shortcutRows';
 import { SHORTCUT_DOMAINS } from './shortcutDomains';
@@ -15,7 +17,12 @@ type Props = {
 export const ShortcutGroupSurface = ({ domain, query, overrides, recorder }: Props) => {
   const entry = SHORTCUT_DOMAINS.find((candidate) => candidate.domain === domain);
   const rows = shortcutRowsMatching({ domain, query });
-  if (entry === undefined || rows.length === 0) {
+  const isHoldShown = isHoldToTalkRowShown({
+    domain,
+    query,
+    isMac: currentPlatform() === 'darwin',
+  });
+  if (entry === undefined || (rows.length === 0 && !isHoldShown)) {
     return null;
   }
   return (
@@ -43,6 +50,20 @@ export const ShortcutGroupSurface = ({ domain, query, overrides, recorder }: Pro
             </span>
           </li>
         ))}
+        {isHoldShown ? (
+          <li className="flex items-center justify-between gap-default text-meta">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <TruncatedText className="text-muted-foreground">
+                {HOLD_TO_TALK_ROW.label}
+              </TruncatedText>
+              <span className="text-faint-foreground">{HOLD_TO_TALK_ROW.hint}</span>
+              <span className="text-faint-foreground">{HOLD_TO_TALK_ROW.hintPath}</span>
+            </span>
+            <span className="flex shrink-0 items-center gap-tight">
+              <KeyHint keys={HOLD_TO_TALK_ROW.keys} />
+            </span>
+          </li>
+        ) : null}
       </ul>
     </Band>
   );

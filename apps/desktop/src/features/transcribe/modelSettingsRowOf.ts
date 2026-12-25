@@ -63,6 +63,7 @@ export const modelSettingsRowOf = ({ status, hasFailed }: Params): ModelSettings
         action: 'retry',
         actionLabel: 'Download speech model',
       };
+    case 'queued':
     case 'verifying':
       return quietRowOf({ title: TITLE, line: CHECKING });
     case 'not-offered':

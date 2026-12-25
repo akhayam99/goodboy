@@ -26,6 +26,8 @@ pub(crate) enum DownloadError {
     Io(String),
     #[error("{0}")]
     Network(String),
+    #[error("the model was not found on the server")]
+    Missing,
     #[error("the downloaded model does not match its checksum")]
     ChecksumMismatch,
     #[error("the downloaded model has the wrong size")]
@@ -45,7 +47,6 @@ pub(crate) trait ModelSource: Send + Sync {
 
 pub(crate) struct Progress {
     pub done_bytes: u64,
-    pub total_bytes: u64,
 }
 
 fn io_error(error: std::io::Error) -> DownloadError {
@@ -90,6 +91,12 @@ pub(crate) fn length_of_part(dir: &Path, spec: &ModelSpec) -> u64 {
 
 pub(crate) fn discard_part(dir: &Path, spec: &ModelSpec) {
     discard(&part_path(dir, spec));
+}
+
+pub(crate) fn remove_files(dir: &Path, spec: &ModelSpec) {
+    discard(&final_path(dir, spec));
+    discard(&part_path(dir, spec));
+    discard(&stamp_path(dir, spec));
 }
 
 fn digest_of(path: &Path) -> Result<String, DownloadError> {
@@ -188,10 +195,7 @@ fn copy_body(
         if done > spec.size_bytes {
             return Err(DownloadError::SizeMismatch);
         }
-        on_progress(Progress {
-            done_bytes: done,
-            total_bytes: spec.size_bytes,
-        });
+        on_progress(Progress { done_bytes: done });
     }
 }
 

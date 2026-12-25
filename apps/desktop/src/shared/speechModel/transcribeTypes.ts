@@ -1,7 +1,14 @@
 export type ModelState =
-  'not-offered' | 'unpublished' | 'idle' | 'verifying' | 'downloading' | 'ready' | 'failed';
+  | 'not-offered'
+  | 'unpublished'
+  | 'idle'
+  | 'queued'
+  | 'verifying'
+  | 'downloading'
+  | 'ready'
+  | 'failed';
 
-export type ModelFailureKind = 'low-disk' | 'network' | 'checksum' | 'corrupt' | 'disk';
+export type ModelFailureKind = 'low-disk' | 'network' | 'missing' | 'checksum' | 'corrupt' | 'disk';
 
 export type ModelStatus = {
   readonly revision: number;

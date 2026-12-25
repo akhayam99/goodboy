@@ -9,11 +9,11 @@ import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { confirmHintOf } from '../../confirmHintOf';
 import { useConfirmExpiry } from '../../hooks/useConfirmExpiry';
+import { useConfirmWait } from '../../hooks/useConfirmWait';
 import { isSpokenControlOn } from '../../isSpokenControlOn';
+import { OUTSIDE_TEXT_REASON } from '../../outsideTextReason';
 import { heldWatchCountOf } from '../../watch/heldWatchCountOf';
 import { MoreWaiting } from './MoreWaiting';
-
-const OUTSIDE_TEXT_REASON = 'It asks because this conversation read text from outside the app.';
 
 type Props = {
   readonly planId: string;
@@ -25,17 +25,10 @@ type Props = {
 
 export const ConfirmMessage = ({ planId, stepIndex, commandId, confirm, ports }: Props) => {
   const { pendingKeys, run } = usePendingAction();
-  const askedAt = useAppStore((state) => {
-    const wait = state.voiceConfirmWait;
-    return wait?.planId === planId && wait.stepIndex === stepIndex ? wait.askedAt : null;
-  });
-  const refusedWord = useAppStore((state) => {
-    const wait = state.voiceConfirmWait;
-    return wait?.planId === planId && wait.stepIndex === stepIndex ? wait.refusedWord : null;
-  });
+  const wait = useConfirmWait({ planId, stepIndex });
   const isListening = useAppStore((state) => state.voiceListening !== null);
   const held = useAppStore((state) => heldWatchCountOf({ state, now: Date.now() }));
-  useConfirmExpiry({ planId, stepIndex, askedAt });
+  useConfirmExpiry({ planId, stepIndex, askedAt: wait?.askedAt ?? null });
   useEffect(() => {
     useAppStore.getState().renewConfirmWait({ planId, stepIndex });
   }, [planId, stepIndex]);
@@ -89,7 +82,14 @@ export const ConfirmMessage = ({ planId, stepIndex, commandId, confirm, ports }:
             Cancel
           </Button>
           <span className="text-meta text-faint-foreground">
-            {confirmHintOf({ verb: confirm.verb, isSpoken, isStrict, isListening, refusedWord })}
+            {confirmHintOf({
+              verb: confirm.verb,
+              isSpoken,
+              isStrict,
+              isListening,
+              refusedWord: wait?.refusedWord ?? null,
+              isCutOff: wait?.isCutOff ?? false,
+            })}
           </span>
         </div>
         <MoreWaiting count={held} />

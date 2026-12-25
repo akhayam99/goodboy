@@ -1,85 +1,174 @@
-import { describe, expect, it, vi } from 'vitest';
-import { TAP_MAX_MS, tapOrHoldOf } from './tapOrHoldOf';
+// @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { HOLD_MAX_MS, HOLD_WARN_MS, TAP_MAX_MS, tapOrHoldOf } from './tapOrHoldOf';
 
-const rigOf = () => {
-  const clock = { at: 1000 };
-  const onPress = vi.fn();
-  const onHoldRelease = vi.fn();
-  const onTap = vi.fn();
-  const gesture = tapOrHoldOf({ now: () => clock.at, onPress, onHoldRelease, onTap });
-  return { clock, onPress, onHoldRelease, onTap, gesture };
+const setup = () => {
+  const calls: string[] = [];
+  const gesture = tapOrHoldOf({
+    now: () => performance.now(),
+    onArm: () => calls.push('arm'),
+    onPress: () => calls.push('press'),
+    onNearEnd: () => calls.push('near'),
+    onHoldRelease: () => calls.push('release'),
+    onTap: () => calls.push('tap'),
+    onDrop: () => calls.push('drop'),
+    onCancel: () => calls.push('cancel'),
+  });
+  return { calls, gesture };
 };
 
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('tap or hold', () => {
-  it('a release one millisecond under the limit is a tap', () => {
-    const { clock, onPress, onHoldRelease, onTap, gesture } = rigOf();
+  it('arms at once and presses only when the key stayed down for the limit', () => {
+    const { calls, gesture } = setup();
 
     gesture.press();
-    clock.at += TAP_MAX_MS - 1;
+    expect(calls).toEqual(['arm']);
+    vi.advanceTimersByTime(TAP_MAX_MS - 1);
+    expect(calls).toEqual(['arm']);
+    vi.advanceTimersByTime(1);
+    expect(calls).toEqual(['arm', 'press']);
     gesture.release({ isKeyUp: true });
 
-    expect(onPress).toHaveBeenCalledTimes(1);
-    expect(onTap).toHaveBeenCalledTimes(1);
-    expect(onHoldRelease).not.toHaveBeenCalled();
+    expect(calls).toEqual(['arm', 'press', 'release']);
   });
 
-  it('a release at the limit is a hold', () => {
-    const { clock, onHoldRelease, onTap, gesture } = rigOf();
+  it('a release one millisecond under the limit is a tap', () => {
+    const { calls, gesture } = setup();
+
+    gesture.press();
+    vi.advanceTimersByTime(TAP_MAX_MS - 1);
+    gesture.release({ isKeyUp: true });
+    vi.advanceTimersByTime(TAP_MAX_MS);
+
+    expect(calls).toEqual(['arm', 'tap']);
+  });
+
+  it('a long hold is a hold even when its timer comes late', () => {
+    const clock = { at: 1000 };
+    const calls: string[] = [];
+    const gesture = tapOrHoldOf({
+      now: () => clock.at,
+      onArm: () => calls.push('arm'),
+      onPress: () => calls.push('press'),
+      onNearEnd: () => calls.push('near'),
+      onHoldRelease: () => calls.push('release'),
+      onTap: () => calls.push('tap'),
+      onDrop: () => calls.push('drop'),
+      onCancel: () => calls.push('cancel'),
+    });
 
     gesture.press();
     clock.at += TAP_MAX_MS;
     gesture.release({ isKeyUp: true });
+    vi.advanceTimersByTime(TAP_MAX_MS);
 
-    expect(onHoldRelease).toHaveBeenCalledTimes(1);
-    expect(onTap).not.toHaveBeenCalled();
+    expect(calls).toEqual(['arm', 'press', 'release']);
   });
 
   it('a second press before the release starts nothing new', () => {
-    const { clock, onPress, onTap, gesture } = rigOf();
+    const { calls, gesture } = setup();
 
     gesture.press();
-    clock.at += 50;
     gesture.press();
-    clock.at += 50;
-    gesture.release({ isKeyUp: true });
+    vi.advanceTimersByTime(TAP_MAX_MS);
+    gesture.press();
+    vi.advanceTimersByTime(TAP_MAX_MS);
 
-    expect(onPress).toHaveBeenCalledTimes(1);
-    expect(onTap).toHaveBeenCalledTimes(1);
+    expect(calls).toEqual(['arm', 'press']);
   });
 
-  it('a short release that is not the key going up, like a window blur, is never a tap', () => {
-    const { clock, onHoldRelease, onTap, gesture } = rigOf();
+  it('a short release that is not the key going up, like a window blur, drops the sound', () => {
+    const { calls, gesture } = setup();
 
     gesture.press();
-    clock.at += 20;
+    vi.advanceTimersByTime(20);
     gesture.release({ isKeyUp: false });
 
-    expect(onTap).not.toHaveBeenCalled();
-    expect(onHoldRelease).toHaveBeenCalledTimes(1);
+    expect(calls).toEqual(['arm', 'drop']);
   });
 
-  it('a release with no press does nothing', () => {
-    const { onHoldRelease, onTap, gesture } = rigOf();
+  it('a release or a cancel with no press does nothing', () => {
+    const { calls, gesture } = setup();
 
     gesture.release({ isKeyUp: true });
+    gesture.cancel();
 
-    expect(onTap).not.toHaveBeenCalled();
-    expect(onHoldRelease).not.toHaveBeenCalled();
+    expect(calls).toEqual([]);
   });
 
-  it('a reset forgets the press, so the release after it is neither a tap nor a hold', () => {
-    const { clock, onPress, onHoldRelease, onTap, gesture } = rigOf();
+  it('a cancel before the limit drops, and the release after it is neither a tap nor a hold', () => {
+    const { calls, gesture } = setup();
 
     gesture.press();
-    clock.at += 50;
+    vi.advanceTimersByTime(50);
+    gesture.cancel();
+    vi.advanceTimersByTime(TAP_MAX_MS);
+    gesture.release({ isKeyUp: true });
+
+    expect(calls).toEqual(['arm', 'drop']);
+    gesture.press();
+    expect(calls).toEqual(['arm', 'drop', 'arm']);
+  });
+
+  it('a reset forgets the press and says nothing, before the limit and after it', () => {
+    const { calls, gesture } = setup();
+
+    gesture.press();
     gesture.reset();
-    clock.at += 50;
+    vi.advanceTimersByTime(TAP_MAX_MS);
     gesture.release({ isKeyUp: true });
-
-    expect(onTap).not.toHaveBeenCalled();
-    expect(onHoldRelease).not.toHaveBeenCalled();
+    expect(calls).toEqual(['arm']);
 
     gesture.press();
-    expect(onPress).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(TAP_MAX_MS);
+    gesture.reset();
+    gesture.release({ isKeyUp: true });
+    expect(calls).toEqual(['arm', 'arm', 'press']);
+  });
+
+  it('a cancel of a live hold cancels it once', () => {
+    const { calls, gesture } = setup();
+
+    gesture.press();
+    vi.advanceTimersByTime(TAP_MAX_MS);
+    gesture.cancel();
+    gesture.cancel();
+    gesture.release({ isKeyUp: true });
+
+    expect(calls).toEqual(['arm', 'press', 'cancel']);
+  });
+
+  it('warns at 25 seconds and sends at 30, and the key going up after says nothing', () => {
+    const { calls, gesture } = setup();
+
+    gesture.press();
+    vi.advanceTimersByTime(HOLD_WARN_MS - 1);
+    expect(calls).toEqual(['arm', 'press']);
+    vi.advanceTimersByTime(1);
+    expect(calls).toEqual(['arm', 'press', 'near']);
+    vi.advanceTimersByTime(HOLD_MAX_MS - HOLD_WARN_MS);
+    gesture.release({ isKeyUp: true });
+
+    expect([HOLD_WARN_MS, HOLD_MAX_MS]).toEqual([25_000, 30_000]);
+    expect(calls).toEqual(['arm', 'press', 'near', 'release']);
+  });
+
+  it('says nothing about the end of a hold that was released before it', () => {
+    const { calls, gesture } = setup();
+
+    gesture.press();
+    vi.advanceTimersByTime(10_000);
+    gesture.release({ isKeyUp: true });
+    vi.advanceTimersByTime(HOLD_MAX_MS);
+
+    expect(calls).toEqual(['arm', 'press', 'release']);
   });
 });

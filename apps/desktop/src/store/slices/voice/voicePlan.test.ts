@@ -265,4 +265,33 @@ describe('an ambiguous name', () => {
 
     expect(planOf()?.status).toBe('needs');
   });
+
+  it('a number said in a hold begun before the question picks nothing, the next hold does', async () => {
+    kit = voiceTestKit({ store });
+    const ports = {
+      ...kit.ports,
+      resolveArgs: (await import('../../storyHarness')).resolveArgsDouble({
+        names: {},
+        ambiguous: {
+          webhook: {
+            question: 'Which session?',
+            candidates: [A.id, B.id].map((id) => ({ label: id, detail: null, value: id })),
+          },
+        },
+      }),
+    };
+    await store.getState().startPlan({
+      utterance: 'mark the webhook',
+      ports,
+      steps: [{ commandId: 'test.mark', args: { sessionId: { spoken: 'webhook' } } }],
+    });
+    const second = { control: { kind: 'pick', index: 2 } as const, said: 'two', ports };
+
+    expect(await store.getState().runControl({ ...second, isLate: true })).toBe('loose');
+    expect(kit.log).toEqual([]);
+    expect(planOf()?.status).toBe('needs');
+
+    expect(await store.getState().runControl(second)).toBe('ran');
+    expect(kit.log).toEqual([`mark:${B.id}`]);
+  });
 });

@@ -9,6 +9,7 @@ import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import { useAssistantInput } from '../../hooks/useAssistantInput';
 import { useAssistantKeys } from '../../hooks/useAssistantKeys';
 import { useListeningEscape } from '../../hooks/useListeningEscape';
+import { useReplyEscape } from '../../hooks/useReplyEscape';
 import { useSpokenIds } from '../../hooks/useSpokenIds';
 import { useVoiceTurnIds } from '../../hooks/useVoiceTurnIds';
 import { openChoiceTurnIdOf } from '../../openChoiceTurnIdOf';
@@ -22,6 +23,7 @@ import { ListenLine } from './ListenLine';
 import { MicNotice } from './MicNotice';
 import { NewTopicButton } from './NewTopicButton';
 import { ReadingColumn } from './ReadingColumn';
+import { ReplyVoiceButton } from './ReplyVoiceButton';
 import { WidenButton } from './WidenButton';
 import { WatchCount } from '../Watches/WatchCount';
 import { WatchList } from '../Watches/WatchList';
@@ -38,6 +40,7 @@ export const AssistantPane = ({ onClose }: Props) => {
   const hasTurns = useVoiceTurnIds().length > 0;
   const hasSpoken = useSpokenIds().length > 0;
   useListeningEscape();
+  useReplyEscape();
   const mic = useAppStore((state) => state.voiceMic);
   const isLive = useAppStore(
     (state) => state.voiceMic === 'listening' || state.voiceHeard?.verdict === 'working',
@@ -72,6 +75,7 @@ export const AssistantPane = ({ onClose }: Props) => {
             onToggle={() => setWatchesOpen((isOpen) => !isOpen)}
           />
           <NewTopicButton />
+          <ReplyVoiceButton />
           <WidenButton />
           <PageGuideButton />
         </>

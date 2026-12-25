@@ -5,6 +5,8 @@ use crate::transcribe::link::LanguageWords;
 
 pub(crate) const MAX_CAPTURE_SECONDS: usize = 30;
 pub(crate) const MAX_CAPTURE_SAMPLES: usize = MAX_CAPTURE_SECONDS * SAMPLE_RATE as usize;
+pub(crate) const MAX_HOLD_MS: i64 = 35_000;
+pub(crate) const HOLD_CHECK_MS: u64 = 1_000;
 pub(crate) const MIN_SPEECH_SAMPLES: usize = SAMPLE_RATE as usize * 3 / 10;
 pub(crate) const MAX_MUTED_INTERVALS: usize = 256;
 pub(crate) const AUTO_LANGUAGE: &str = "auto";
@@ -53,6 +55,8 @@ pub(crate) struct TranscriptPayload {
     pub is_final: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub phrase: Option<PhraseInfo>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub is_over_reply: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
 }
@@ -162,6 +166,12 @@ pub(crate) struct Vocabulary {
     pub names: Vec<String>,
     #[serde(default)]
     pub words: LanguageWords,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub(crate) struct LanguageHints {
+    pub offered: Vec<String>,
+    pub settled: Option<String>,
 }
 
 pub(crate) fn vocabulary_of(words: Vec<String>) -> Vec<String> {

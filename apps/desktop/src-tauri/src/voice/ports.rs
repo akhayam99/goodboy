@@ -11,6 +11,12 @@ pub(crate) trait VoiceEvents: Send + Sync {
     fn listen_state(&self, window_label: &str, payload: &ListenStatePayload);
 }
 
+pub(crate) trait ReplySound: Send + Sync {
+    fn hush(&self);
+
+    fn ms_to_quiet(&self) -> Option<i64>;
+}
+
 pub(crate) trait VoiceSpeech: Send + Sync {
     fn readiness(&self) -> Readiness;
 

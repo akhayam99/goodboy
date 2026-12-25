@@ -1,7 +1,11 @@
-import type { TalkHold } from './talkHoldOf';
+export type TalkKeyHold = {
+  readonly press: () => void;
+  readonly release: () => void;
+  readonly abort: () => void;
+};
 
 type VoiceTalkPort = {
-  hold: TalkHold | null;
+  hold: TalkKeyHold | null;
 };
 
 export const voiceTalkPort: VoiceTalkPort = { hold: null };

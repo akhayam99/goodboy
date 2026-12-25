@@ -14,6 +14,7 @@ vi.mock('../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
 import { Fragment, createRef } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { holdClock } from '../../test/holdClock';
+import { TAP_MAX_MS } from './tapOrHoldOf';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { CommandCenter } from '../../app/components/AppTopBar/CommandCenter';
 import { PaletteInputRow } from '../palette/components/PaletteOverlay/PaletteInputRow';
@@ -156,6 +157,7 @@ beforeEach(async () => {
   sent = [];
   stubStoryInvoke({
     voice_capture_start: () => ({ captureId: CAPTURE }),
+    voice_capture_keep: () => null,
     voice_capture_stop: () => null,
     voice_capture_cancel: () => null,
     voice_engine_warm: () => undefined,
@@ -295,7 +297,7 @@ const placeCaret = ({ element, value, at }: CaretParams): void => {
 const press = (): void => {
   act(() => {
     window.dispatchEvent(
-      new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true }),
+      new KeyboardEvent('keydown', { code: 'Space', ctrlKey: true, cancelable: true }),
     );
   });
 };
@@ -303,7 +305,7 @@ const press = (): void => {
 const release = (): void => {
   act(() => {
     holdClock.pass({ ms: 1000 });
-    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', ctrlKey: true }));
   });
 };
 
@@ -373,6 +375,7 @@ const startHold = async (): Promise<void> => {
   const before = callsTo({ command: 'voice_capture_start' }).length;
   press();
   await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(before + 1));
+  act(() => holdClock.pass({ ms: TAP_MAX_MS }));
   act(() => store.getState().setVoiceMic({ mic: 'listening' }));
 };
 
@@ -594,9 +597,8 @@ describe('dictating into a focused field', () => {
 
     expect(store.getState().voiceDictation).toBeNull();
     expect(store.getState().voiceHeard?.verdict).toBe('listening');
-    expect(
-      screen.getByLabelText(/^Listening, release .* to run$/u).getAttribute('data-voice-pill'),
-    ).toBe('listening');
+    expect(document.querySelector('[data-voice-pill]')).toBeNull();
+    expect(document.querySelector('[data-voice-announce]')?.textContent).toBe('Listening');
   });
 
   it('runs a command from a field that is not a dictation target', async () => {

@@ -104,6 +104,9 @@ const seed = (projects: ReadonlyArray<Project>): void => {
 const isDivergenceArgs = (args: unknown): args is DivergenceArgs =>
   typeof args === 'object' && args !== null && 'maxAgeMs' in args && 'projectPath' in args;
 
+const isPathArgs = (args: unknown): args is { readonly projectPath: string } =>
+  typeof args === 'object' && args !== null && 'projectPath' in args;
+
 const divergenceCalls = (): ReadonlyArray<DivergenceArgs> =>
   storySpies.tauriInvoke.mock.calls
     .filter(([command]) => command === 'repo_base_divergence')
@@ -256,6 +259,29 @@ describe('pulling the base branch from the repositories entry', () => {
     expect(useAppStore.getState().repoPull[PAYMENTS.id]).toBeUndefined();
     expect(useAppStore.getState().repoDivergence[PAYMENTS.id]?.state).toBe('up-to-date');
     expect(divergenceCalls().at(-1)?.maxAgeMs).toBe(0);
+  });
+
+  it('reads the git status of every pulled repo after the fast-forward', async () => {
+    seed([PAYMENTS, LEDGER]);
+    stubStoryInvoke({
+      ...GIT_STUBS,
+      checkout_update_base: { base: 'main', checkoutBranch: 'main', commitsPulled: 2 },
+      repo_base_divergence: reportOf({ state: 'up-to-date' }),
+    });
+
+    await useAppStore
+      .getState()
+      .pullRepoBases({ workspaceId: WORKSPACE, projectIds: [PAYMENTS.id, LEDGER.id] });
+
+    const statePaths = storySpies.tauriInvoke.mock.calls
+      .filter(([command]) => command === 'project_git_status')
+      .flatMap(([, args]) => (isPathArgs(args) ? [args.projectPath] : []));
+    expect(statePaths).toEqual(expect.arrayContaining([PAYMENTS.rootPath, LEDGER.rootPath]));
+    const { projectGitStatus, repoDivergence } = useAppStore.getState();
+    expect(projectGitStatus[PAYMENTS.id]).toBeDefined();
+    expect(projectGitStatus[LEDGER.id]).toBeDefined();
+    expect(repoDivergence[PAYMENTS.id]?.state).toBe('up-to-date');
+    expect(repoDivergence[LEDGER.id]?.state).toBe('up-to-date');
   });
 
   it('keeps the reason on the repo when git refuses a dirty checkout', async () => {

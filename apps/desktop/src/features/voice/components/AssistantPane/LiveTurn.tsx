@@ -1,6 +1,6 @@
 import { useAppStore } from '../../../../store';
 import { SaidBubble } from './SaidBubble';
-import { WorkingLine } from './WorkingLine';
+import { AgentWorking } from '../AgentWorking';
 
 export const LiveTurn = () => {
   const mic = useAppStore((state) => state.voiceMic);
@@ -22,7 +22,7 @@ export const LiveTurn = () => {
       {hasWords ? <SaidBubble said={said} pendingWords={isListening ? pendingWords : ''} /> : null}
       {isWorking ? (
         <div className="flex w-full min-w-0 flex-col items-start">
-          <WorkingLine label={null} />
+          <AgentWorking label={null} />
         </div>
       ) : null}
     </li>

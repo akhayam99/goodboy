@@ -13,7 +13,7 @@ import { AssistantAnswer } from './AssistantAnswer';
 import { ChoiceItem } from './ChoiceItem';
 import { EndLine } from './EndLine';
 import { ReadLine } from './ReadLine';
-import { WorkingLine } from './WorkingLine';
+import { AgentWorking } from '../AgentWorking';
 
 type Props = {
   readonly turn: VoiceTurnEntry;
@@ -95,7 +95,9 @@ export const TurnItems = ({ turn, ports }: Props) => {
         }
         return null;
       })}
-      {isWorking ? <WorkingLine label={lastRead?.kind === 'read' ? lastRead.label : null} /> : null}
+      {isWorking ? (
+        <AgentWorking label={lastRead?.kind === 'read' ? lastRead.label : null} />
+      ) : null}
       {handoff === null ? null : <AskHandoffRow handoff={handoff} />}
     </>
   );

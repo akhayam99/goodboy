@@ -42,6 +42,7 @@ export const hearPhrase = ({ transcript, phrase, getState, loadPorts }: Params):
       workspaceId: voiceWorkspaceOf({ state }),
       isFinal: transcript.isFinal,
       startedAtMs: phrase.startedAtMs,
+      isOverReply: transcript.isOverReply === true,
       workingHeardId: heard !== null && isVoiceWorking({ state }) ? heard.id : null,
     },
   });
