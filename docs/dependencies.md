@@ -270,8 +270,8 @@ Follow the stable release most people use, not the latest tag.
   back version updates for every lockfile and for the actions, and does not
   hold back security updates. The website installs with `--ignore-workspace`, so
   for its lockfile only the cooldown applies. When a security fix cannot wait,
-  name that one package in `minimumReleaseAgeExclude` in the same PR, and take
-  the line out once the version is a week old.
+  name that one package in pnpm's exclude list for this setting in the same PR,
+  and take the line out once the version is a week old.
 
 ## Enforcement
 
