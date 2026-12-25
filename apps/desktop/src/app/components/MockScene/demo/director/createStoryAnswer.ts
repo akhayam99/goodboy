@@ -5,7 +5,6 @@ import { STORY_PLANNER_ID } from '../../scenes/story/storyWorld';
 import type { DirectorStore } from './directorTypes';
 import { createSimulatedAnswer } from './createSimulatedAnswer';
 import { patchDelegationState } from './patchDelegationState';
-import { releasePointerHold } from './releasePointerHold';
 import { scheduleCues } from './scheduleCues';
 import { capCues } from './capCues';
 import { storyAnswerCues } from './storyAnswerCues';
@@ -37,9 +36,5 @@ export const createStoryAnswer = ({ store }: Params): AppStore['answerOpenQuesti
     });
     return { blockedOverBudget: false };
   }) satisfies AppStore['sendTurn'];
-  const answer = createSimulatedAnswer({ store, send, now: () => nowIso({}) });
-  return async (...input) => {
-    releasePointerHold({ root: document });
-    await answer(...input);
-  };
+  return createSimulatedAnswer({ store, send, now: () => nowIso({}) });
 };
