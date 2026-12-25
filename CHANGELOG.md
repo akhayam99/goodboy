@@ -12,6 +12,27 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.66.10
+
+This release makes Goodboy ask first when a project brings programs of its own, and keeps your tokens where you put them.
+
+### Improved
+
+#### A project's own plugins and hooks wait for your yes
+<!-- gb area=app pr=2933 -->
+
+Some projects carry plugins, tools or hooks that an agent's command line tool runs by itself. Goodboy now finds them for OpenCode, Copilot and Gemini too, and also in a copied folder whose Git settings start a program. It asks once if you trust the project, and nothing runs before your yes. If those files change, it asks again.
+
+#### An import shows which address keeps your sign-in
+<!-- gb area=app pr=2933 -->
+
+When a backup names another GitLab or Jira address, your saved sign-in stays with the address you use today. The preview shows both.
+
+### Fixed
+- Fixed an import that added a new workspace while the page said it would merge into yours. <!-- gb area=app pr=2933 -->
+- Fixed text printed in the terminal that could reach the clipboard without you. <!-- gb area=app pr=2933 -->
+- Fixed Google, npm and Stripe keys that stayed readable in saved output and reports. <!-- gb area=app pr=2933 -->
+
 ## Goodboy v0.66.9
 
 This release lets you hold one key, say what you need and keep working, while a small card shows the work and a voice reads the answer.
