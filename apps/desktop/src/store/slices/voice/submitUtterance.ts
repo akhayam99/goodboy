@@ -236,6 +236,7 @@ export const submitUtterance =
     }
     patchHeard({ set, heardId, patch: { verdict: 'planned' } });
     await get().startPlan({
+      planId: heardId,
       utterance: said,
       language,
       source,
