@@ -21,6 +21,7 @@ import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
 import { demoRuns } from '../../demo/director/demoRunRegistry';
 import { DIRECTION_HINTS } from '../../demo/hints/directionHints';
 import { reviewPlanAnchorOf } from '../../demo/hints/reviewPlanAnchorOf';
+import { MOUNT_READ_DEADLINE_MS } from '../../../../../shared/hooks/useMountReads';
 import { StoryDirectionScene } from './StoryDirectionScene';
 import { StoryPlanScene } from './StoryPlanScene';
 
@@ -81,6 +82,30 @@ describe('the story direction scene as the hints see it', () => {
     expect(
       document.querySelector('[data-needs-you-rows] [data-needs-you-question]'),
     ).not.toBeNull();
+  });
+});
+
+describe('the branches of the story', () => {
+  it.each([
+    ['direction', StoryDirectionScene],
+    ['plan', StoryPlanScene],
+  ])('are read in the %s scene, also after the deadline of a read', async (_name, Scene) => {
+    await mount({ Scene });
+    await waitFor(
+      () => expect(document.querySelector('[data-needs-you-rows]')).not.toBeNull(),
+      WAIT,
+    );
+    const { mountGithub, sessionProjectMounts } = store.getState();
+    const mounts = Object.values(sessionProjectMounts).flat();
+    expect(mounts).toHaveLength(2);
+    await act(
+      () =>
+        new Promise<void>((done) => {
+          setTimeout(done, MOUNT_READ_DEADLINE_MS + 500);
+        }),
+    );
+    expect(document.body.textContent).not.toContain("Couldn't read");
+    expect(Object.keys(mountGithub)).toEqual(mounts.map((mount) => mount.mountId));
   });
 });
 

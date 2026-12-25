@@ -15,6 +15,7 @@ import {
   storySlackHeads,
   storySlackThread,
 } from './storyTasks';
+import { STORY_WORKTREES } from './storyWorktrees';
 
 type AnswerParams = {
   readonly command: string;
@@ -81,6 +82,10 @@ export const storyIpcAnswer = ({ command, payload }: AnswerParams): unknown => {
         throw demoIpcRejection({ message: 'Linear did not accept that API key' });
       }
       return STORY_VIEWER;
+    case 'worktree_status': {
+      const worktreePath = fieldOf({ payload, key: 'worktreePath' });
+      return typeof worktreePath === 'string' ? STORY_WORKTREES.get(worktreePath) : undefined;
+    }
     case 'linear_connect':
       return null;
     case 'linear_fetch_assigned_issues':

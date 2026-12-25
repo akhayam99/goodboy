@@ -50,7 +50,8 @@ failed. A mount is read when its git push state and its pull request read
 when it has no remote, which is a definitive answer and never a failure. It is
 failed when a read errored or did not finish within six seconds, counted per mount, and only when that mount
 was never read: a pull request read that landed once stays the last known state while a newer read runs or
-fails, and its moves keep their age through **Checked 12m ago** and **Recheck**. While a
+fails, and its moves keep their age through **Checked 12m ago** and **Recheck**. An answer that lands after the
+six seconds clears the failure by itself. While a
 mount is reading or failed, `deriveNextSteps` drops every move built from its
 pull request, push, merged or checks facts (push, open PR, fix checks, rerun
 check, run failing test, next script, rebase, cleanup, unmount, retry, review).
