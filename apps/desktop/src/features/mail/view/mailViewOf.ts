@@ -1,4 +1,5 @@
 import type { MailMessage } from '@goodboy/types';
+import { mailKindOf } from '../rules/mailKindOf';
 import { mailRowsOf } from '../rules/mailRowsOf';
 import type { MailItem } from '../rules/mailRuleTypes';
 import { isFromHiddenSender } from './isFromHiddenSender';
@@ -54,7 +55,7 @@ export const mailViewOf = async ({
           mails: [message],
           row: {
             key: `warning:${mailUidKeyOf({ message })}`,
-            kind: 'person',
+            kind: mailKindOf({ mail: message }) === 'private' ? 'private' : 'person',
             reason: 'alone',
             turn: 'done',
             work: 'openMail',

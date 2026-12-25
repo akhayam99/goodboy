@@ -20,7 +20,8 @@ export const namesakeOf = ({ message, knownPeople }: Params): string | null => {
   const address = message.from.address.toLowerCase();
   const isKnown = knownPeople.some((person) => person.address.toLowerCase() === address);
   const shown = shownNameOf({ name: message.from.name });
-  if (isKnown || shown === null || hostEventOf({ mail: message }) !== null) {
+  const isMine = message.box !== 'inbox';
+  if (isMine || isKnown || shown === null || hostEventOf({ mail: message }) !== null) {
     return null;
   }
   return knownPeople.find(({ name }) => shownNameOf({ name }) === shown)?.name ?? null;

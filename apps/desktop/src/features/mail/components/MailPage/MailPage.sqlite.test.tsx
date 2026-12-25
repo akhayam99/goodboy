@@ -416,6 +416,22 @@ describe('the mail page', () => {
     expect(calls).not.toContain('summarize_session');
   });
 
+  it('hides the subject of a refused mail that holds a code', async () => {
+    stubMail({
+      items: [
+        { ...CODE(), from: { name: '', address: 'dana@cascadia.example' }, isVerified: false },
+        SENT(),
+      ],
+    });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'See why' }, WAIT));
+
+    await screen.findByText('This mail holds a code', undefined, WAIT);
+    expect(document.body.innerHTML).not.toContain('482913');
+  });
+
   it('never shows the count of one workspace on another', async () => {
     await connectBox();
     render(<Page workspaceId={harborline} />);
