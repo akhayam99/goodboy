@@ -7,7 +7,7 @@ import { READ_ONLY_FACTS } from '../../../../__tests__/helpers/lendFixtures';
 import type { BrowserTab } from '../../../../store/slices/browser/types';
 import type { BrowserLend, BrowserLendAsk } from '../../../../store/slices/browser-lend/types';
 import type { BrowserLendFacts, BrowserWorker } from '../../types';
-import { askWaitingTextOf } from '../../lendWords';
+import { lendWaitingTextOf } from '../../lendWords';
 import { BrowserLendLine } from './BrowserLendLine';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -292,7 +292,7 @@ describe('an ask on the line', () => {
     show(lendOf({ ask }));
 
     expect(lineText()).toBe(`Your turn: let the Scout ${words}?`);
-    expect(askWaitingTextOf({ ask, origin: 'https://acme.test' })).toBe(
+    expect(lendWaitingTextOf({ lend: lendOf({ ask }) })).toBe(
       `The Scout asks to ${words} on acme.test`,
     );
   });
