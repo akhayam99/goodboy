@@ -2,6 +2,7 @@ export { DecisionAsk } from './components/DecisionAsk';
 export { DecisionCommand } from './components/DecisionCommand';
 export { DecisionHook } from './components/DecisionHook';
 export { DecisionLine } from './components/DecisionLine';
+export { DecisionMark } from './components/DecisionMark';
 export { DecisionSteps } from './components/DecisionSteps';
 export { useDecisionDesk } from './hooks/useDecisionDesk';
 export { useDecisionOffscreen } from './hooks/useDecisionOffscreen';

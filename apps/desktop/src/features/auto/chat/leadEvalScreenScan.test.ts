@@ -1,20 +1,14 @@
-// @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
 import { leadEvalStatusOf } from '@goodboy/core/auto/lead-eval';
 import type { AutoDelegation } from '@goodboy/db';
-import { brandId, type Agent, type SessionId } from '@goodboy/types';
-import { aView } from '../testing/autoViewFixtures';
 import { aStep } from '../testing/traceFixtures';
 import { agentCardOf } from './agentCardOf';
-import { agentRowFactOf } from './agentRowFactOf';
+import { agentNewsOf } from './agentNewsOf';
 import { agentRowStateOf } from './agentRowStateOf';
 import { delegationCardOf } from './delegationCardOf';
-import { SentWorkLine } from './SentWorkLine';
-import { sentWorkOf } from './sentWorkOf';
+import { moreWorkOf } from './moreWorkOf';
 import { displayPlacesOf } from '../displayPlacesOf';
-
-afterEach(cleanup);
 
 const WORKTREE_ID_RE = /\bgb-[0-9a-z]{5,}\b/;
 const HOME_PATH_RE = /(?:\/(?:Users|home)\/[\w.-]+|~)\/\S*/;
@@ -62,42 +56,38 @@ const settledOf = ({ text }: LineParams): AutoDelegation =>
 describe('screen-scan: no worktree id, home path, uuid or reason code on screen', () => {
   it('shows an area and a branch where the Lead surfaces carry a raw id or path', () => {
     const failures: string[] = [];
-    const agents: ReadonlyArray<Agent> = [];
     for (const text of TEXTS) {
       const sent = sentOf({ text });
-      const [work] = sentWorkOf({ view: aView({ delegations: [sent] }), agents });
-      const { container, unmount } = render(
-        work === undefined ? (
-          <span />
-        ) : (
-          <SentWorkLine
-            sessionId={brandId<SessionId>({ value: 'session-1' })}
-            work={work}
-            onOpen={() => undefined}
-          />
-        ),
-      );
-      const delegation = settledOf({ text });
-      const card = delegationCardOf({
-        isReplaced: false,
-        isLeadActive: false,
-        delegation,
-        childAgent: null,
-      });
-      const fact = agentRowFactOf({
-        card,
-        lines: agentCardOf({ card }),
-        state: agentRowStateOf({ card }),
-        places: displayPlacesOf({ delegations: [sent, delegation] }),
-        handoff: null,
-      });
-      const shown = `${container.textContent ?? ''} ${container.innerHTML} ${fact ?? ''}`;
+      const settled = settledOf({ text });
+      const shown = [sent, settled]
+        .map((delegation) => {
+          const card = delegationCardOf({
+            isReplaced: false,
+            isLeadActive: false,
+            delegation,
+            childAgent: null,
+          });
+          return agentNewsOf({
+            card,
+            lines: agentCardOf({ card }),
+            state: agentRowStateOf({ card }),
+            places: displayPlacesOf({ delegations: [sent, delegation] }),
+            revision: null,
+            handoff: null,
+            reason: null,
+            closed: null,
+            isStoppedByUser: false,
+            phrase: null,
+            moreWork: moreWorkOf({ delegation, delegations: [sent, settled] }),
+            helperCount: 0,
+          });
+        })
+        .join(' ');
       for (const [label, pattern] of SCANS) {
         if (pattern.test(shown)) {
           failures.push(`${label} reaches the screen from: ${text}`);
         }
       }
-      unmount();
     }
 
     expect(leadEvalStatusOf({ tag: undefined, failures }), failures.join('; ')).toBe('pass');

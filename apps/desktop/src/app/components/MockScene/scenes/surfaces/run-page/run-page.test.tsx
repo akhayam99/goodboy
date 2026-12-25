@@ -127,9 +127,8 @@ describe('the run page scenes', () => {
     await mount({ name: 'run-page-plan' });
 
     const card = screen.getByRole('group', { name: 'Plan' });
-    const states = card.querySelectorAll('[data-agents-state="done"]');
-    expect(states).toHaveLength(1);
-    expect(states[0]?.textContent).toBe('Done');
+    expect(card.querySelectorAll('[data-agents-row][data-state="done"]')).toHaveLength(1);
+    expect(card.querySelector('[data-agents-group-head]')).toBeNull();
   });
 
   it('run-page-lead-next lists the choices one per row under a title with no raw id, one primary', async () => {

@@ -15,6 +15,7 @@ export type FoldLineProps = {
   readonly isOpen?: boolean;
   readonly onSelect?: () => void;
   readonly body?: ReactNode;
+  readonly isBodyFlush?: boolean;
   readonly dataAttributes?: Readonly<Record<`data-${string}`, string | undefined>>;
 };
 
@@ -31,6 +32,7 @@ export const FoldLine = ({
   isOpen = false,
   onSelect,
   body = null,
+  isBodyFlush = false,
   dataAttributes,
 }: FoldLineProps) => {
   const bodyId = useId();
@@ -69,7 +71,7 @@ export const FoldLine = ({
       </div>
       {hasBody && onSelect !== undefined ? (
         <Reveal open={isOpen} id={bodyId} className="flex min-w-0 gap-tight">
-          <span aria-hidden className={GLYPH_CLASSES[look]} />
+          {isBodyFlush ? null : <span aria-hidden className={GLYPH_CLASSES[look]} />}
           <div className="min-w-0 flex-1 text-ui text-muted-foreground">{body}</div>
         </Reveal>
       ) : null}

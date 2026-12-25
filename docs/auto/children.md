@@ -93,22 +93,21 @@ stays. **Retry** after the child left reloads the trees, sends nothing and says
 
 ## What the agents reported
 
-One result has one place: its row on the turn card (`AutoDelegationLines`,
-`AgentRow`), the same row the trace draws. The row reads one line, taken by
-`agentRowFactOf` from the envelope the child sent back (`declared.envelope`:
+One result has one place: its row in the chat (`AutoDelegationLines`,
+`AgentRow`), the same row the trace draws. Line two of the row is taken by
+`agentNewsOf` from the envelope the child sent back (`declared.envelope`:
 verdict, said, needs, notes), read by `storedEnvelopeOf` and worded by
 `verdictWordOf`, the same two the Lead's report uses: what it said when it is
-done, the reason when it failed, stopped or needs you, else its name. In a
-workflow the step number leads the row (`stepLabel`). A red check run turns an
-`ok` into `not ok`. The row has no Transcript or Changes button: **Open in
+done, the reason when it failed, stopped or needs you, else its state in a word
+([chat.md](chat.md#the-agents-of-a-turn)). Red checks come first on that line. The row
+has no Transcript or Changes button: **Open in
 Changes** is in the agent's menu, and the agent's page shows everything the
 agent did.
 
-A result with no stored envelope keeps the row it always had: the state word and
-the outcome line `delegationResultOf` computes. The whole row opens the child.
-Under it sit the artifacts the child delivered (`delegationArtifactsOf`,
-`AutoArtifactRow`), none while a plan waits for approval, because its ask is on
-the line.
+A result with no stored envelope reads the outcome line `delegationResultOf` computes.
+The whole row opens the child. A link for each artifact the child delivered ends the
+line (`delegationArtifactsOf`, `AgentArtifactLink`), none while a plan waits for
+approval, because its ask is a decision of its own.
 
 There is no second card for the same result and no row for the text Auto built
 for its own agent: the `auto_delivery` item still marks the start of a turn but
@@ -118,10 +117,9 @@ An accepted `results` row keeps the root run that read it
 (`accepted_run_id`), read as `deliveredResults`, which also feeds the agent
 groups (`autoGroupOf`) and the artifact rows.
 
-The Lead's own line under a card is plain text at the card's left edge: no
+The Lead's own line under a group is plain text at the left edge of the chat: no
 outcome heading and no **Show more** on a short line (`LeadVoiceContext`,
-`AssistantText`). The card, its title row, its replies and that line share one
-left edge, the row's own padding.
+`AssistantText`). The rows, their head and that line share that edge.
 
 ## The child page
 

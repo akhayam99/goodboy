@@ -85,8 +85,9 @@ a failure is an alert inside it. `ChoiceRows` are its numbered answers, a
 `radiogroup` where a click, an arrow or a number marks a row and never sends it;
 `ChoiceRow` is one row, shared with the voice chat, where a click answers at once.
 `FoldLine` is what is over: a glyph, one sentence, an optional action beside it and
-an optional body behind a chevron. `look="row"` is the narrow glyph slot inside
-another row. A marked number is `Kbd` with `isMarked`.
+an optional body behind a chevron, indented to the text unless `isBodyFlush` (a body with
+marks of its own, such as the rows of a group). `look="row"` is the narrow glyph slot
+inside another row. A marked number is `Kbd` with `isMarked`.
 
 The desktop composes them in `features/decisions` (`DecisionAsk`, `DecisionLine`),
 with the key rules of the box ([docs/auto/chat.md](../../../docs/auto/chat.md#decisions)).

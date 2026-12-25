@@ -6,7 +6,6 @@ type Params = {
   readonly foldKind: TraceFoldKind;
   readonly nodes: ReadonlyArray<TraceNode>;
   readonly all: ReadonlyArray<TraceNode>;
-  readonly leadCount: number;
 };
 
 type NodesParams = {
@@ -26,24 +25,12 @@ const fixedWordOf = ({ nodes, all }: Pick<Params, 'nodes' | 'all'>): string => {
     return '';
   }
   const isFixed = failed.every((node) => traceFixerOf({ node, all }) !== null);
-  return ` · ${failed.length} not ok${isFixed ? ', fixed by a later agent' : ''}`;
+  return `, ${failed.length} not ok${isFixed ? ', fixed by a later agent' : ''}`;
 };
 
-const changedWordOf = ({ count }: CountParams): string => {
-  if (count === 0) {
-    return '';
-  }
-  return count === 1 ? ' · plan changed once' : ` · plan changed ${count} times`;
-};
-
-export const traceFoldLabelOf = ({ foldKind, nodes, all, leadCount }: Params): string => {
+export const traceFoldLabelOf = ({ foldKind, nodes, all }: Params): string => {
   if (foldKind === 'waiting') {
-    const named = nodes.map((node) => node.title).join(', ');
-    return `${nodes.length} more waiting: ${named}`;
+    return `${nodes.length} more steps`;
   }
-  const fixed = fixedWordOf({ nodes, all });
-  if (foldKind === 'all') {
-    return `All ${traceAgentsWordOf({ count: nodes.length })} done${fixed}${changedWordOf({ count: leadCount })}`;
-  }
-  return `${traceAgentsWordOf({ count: nodes.length })} done${fixed}`;
+  return `${traceAgentsWordOf({ count: nodes.length })} done${fixedWordOf({ nodes, all })}`;
 };

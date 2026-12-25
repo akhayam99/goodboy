@@ -1200,8 +1200,8 @@ default and any `size` for a bigger mark. It has three modes. A `fraction` from
 0 to 1 draws a determinate arc that eases with `--duration-base` and
 `--ease-enter`. `isIndeterminate` draws a quarter arc that turns once per
 `--loop-spin` and stays still under reduced motion. A null `fraction` draws the
-track alone. The `tone` is neutral, warning or danger. A feature never draws its
-own ring: the usage gauge, the agent nodes of the agents card and the trace use
+track alone. The `tone` is neutral, info, success, warning or danger. A feature never draws its
+own ring: the usage gauge and the agent rows of a Lead chat use
 this one.
 
 ### Usage gauge

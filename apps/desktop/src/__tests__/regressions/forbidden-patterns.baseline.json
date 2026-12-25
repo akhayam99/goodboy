@@ -397,7 +397,6 @@
     "apps/desktop/src/features/attachments/components/AttachmentChip/index.tsx": 4,
     "apps/desktop/src/features/auto/adopt/AdoptedNotice.tsx": 1,
     "apps/desktop/src/features/auto/AutoLimitChip.tsx": 2,
-    "apps/desktop/src/features/auto/chat/AutoCardReply.tsx": 1,
     "apps/desktop/src/features/auto/chat/AutoDock.tsx": 1,
     "apps/desktop/src/features/auto/chat/AutoDockAsk.tsx": 3,
     "apps/desktop/src/features/auto/chat/AutoDockHold.tsx": 3,

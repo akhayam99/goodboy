@@ -1,47 +1,57 @@
 import type { ReactNode } from 'react';
 import { cn } from '@goodboy/ui';
-import type { TraceRailPosition } from './trace/traceTypes';
 
 type SurfaceParams = {
   readonly content: ReactNode;
 };
 
 type Props = {
-  readonly position: TraceRailPosition;
   readonly mark: ReactNode;
-  readonly isDone?: boolean;
   readonly dataAttributes?: Readonly<Record<`data-${string}`, string>>;
   readonly surface?: (params: SurfaceParams) => ReactNode;
+  readonly below?: ReactNode;
+  readonly asks?: ReactNode;
   readonly children: ReactNode;
 };
 
+const COLUMNS = 'grid min-w-0 grid-cols-[1.75rem_minmax(0,1fr)] gap-x-tight';
+
 export const AgentRowFrame = ({
-  position,
   mark,
-  isDone = false,
   dataAttributes,
   surface,
+  below = null,
+  asks = null,
   children,
 }: Props) => {
   const content = (
-    <div className="grid min-w-0 grid-cols-[1.75rem_minmax(0,1fr)] gap-x-tight p-tight">
+    <div className={COLUMNS}>
       <span className="flex h-7 items-center justify-center">{mark}</span>
-      <div className="flex min-w-0 flex-col gap-tight">{children}</div>
+      <div className="flex min-w-0 flex-col">{children}</div>
     </div>
   );
+  const hasMore = below !== null || asks !== null;
   return (
-    <li {...dataAttributes} className="relative min-w-0">
+    <li {...dataAttributes} className="flex min-w-0 flex-col gap-1">
       {surface === undefined ? content : surface({ content })}
-      {position === 'last' || position === 'only' ? null : (
-        <span
-          aria-hidden
-          data-agent-rail={isDone ? 'done' : 'plain'}
-          className={cn(
-            'pointer-events-none absolute top-10 -bottom-2 left-[21px] w-0.5 rounded-full',
-            isDone ? 'bg-success-edge' : 'bg-border-soft',
+      {hasMore ? (
+        <div className={COLUMNS}>
+          {below === null ? null : (
+            <div className="col-start-2 flex min-w-0 flex-col gap-1">{below}</div>
           )}
-        />
-      )}
+          {asks === null ? null : (
+            <div
+              data-agent-asks=""
+              className={cn(
+                'col-start-2 flex min-w-0 flex-col gap-1',
+                '@max-[480px]/agents:col-span-2 @max-[480px]/agents:col-start-1',
+              )}
+            >
+              {asks}
+            </div>
+          )}
+        </div>
+      ) : null}
     </li>
   );
 };

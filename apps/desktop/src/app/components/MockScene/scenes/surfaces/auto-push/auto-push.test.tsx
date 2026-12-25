@@ -36,7 +36,7 @@ type ShowParams = {
 const show = async ({ id }: ShowParams): Promise<HTMLElement> => {
   const Scene = AUTO_PUSH_SCENES[id];
   render(<Scene />);
-  return screen.findByRole('group', { name: 'Force push' });
+  return screen.findByRole('list', { name: 'Agents' });
 };
 
 describe('the Auto force push scenes', () => {
@@ -58,7 +58,8 @@ describe('the Auto force push scenes', () => {
     expect(
       within(row)
         .getAllByRole('button')
-        .map((button) => button.textContent),
+        .map((button) => button.textContent)
+        .filter((text) => text !== ''),
     ).toEqual(["Don't push", "Force push, don't ask again", 'Force push']);
   });
 

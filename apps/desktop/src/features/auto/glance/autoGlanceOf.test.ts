@@ -205,7 +205,7 @@ describe('autoGlanceOf', () => {
     expect(glance.sentence).toBe('2 of 2 steps');
   });
 
-  it('prints the same step count as the plan card head for one plan', () => {
+  it('counts the same steps as the head of the plan in the chat', () => {
     const view = aView({
       phase: 'finished',
       artifacts: [
@@ -232,6 +232,6 @@ describe('autoGlanceOf', () => {
     const glance = autoGlanceOf({ view, rootTurn: null, isEnded: false });
 
     expect(glance.sentence).toBe('2 of 3 steps');
-    expect(head.counts).toBe(`${glance.sentence} done`);
+    expect(head.counts).toBe('2 of 3 done');
   });
 });

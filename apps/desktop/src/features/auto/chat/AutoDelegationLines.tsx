@@ -1,22 +1,20 @@
-import { useState } from 'react';
-import { useRunGraph } from './hooks/useRunGraph';
-import { agentAddressOf } from '../graph/agentAddressOf';
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, AgentId, SessionId } from '@goodboy/types';
-import { Button } from '@goodboy/ui';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
-import { useAgentSpendById } from '../../../shared/hooks/useAgentSpendById';
-import { spendTextOf } from '../../../shared/utils/spendTextOf';
+import { agentAddressOf } from '../graph/agentAddressOf';
 import { AgentRow } from './AgentRow';
 import { AgentRowFrame } from './AgentRowFrame';
-import { agentRailsOf } from './agentRailsOf';
+import { AgentRowList, type AgentRowItem } from './AgentRowList';
 import { agentRowsOf } from './agentRowsOf';
-import { agentsCardFoldOf } from './agentsCardFoldOf';
 import { delegationArtifactsOf } from './delegationArtifactsOf';
-import { leadCard } from './leadCard';
+import { groupFactsOf } from './groupFactsOf';
+import { groupTriesOf } from './groupTriesOf';
+import { useRowArrivals } from './hooks/useRowArrivals';
+import { useRunGraph } from './hooks/useRunGraph';
+import { moreWorkOf } from './moreWorkOf';
 import { publishRowsOf } from './publishRowsOf';
 import { PublishRunRow } from './PublishRunRow';
-import { useRowArrivals } from './hooks/useRowArrivals';
+import { publishSlotsOf } from './publishSlotsOf';
 import { usePublishAct } from './usePublishAct';
 
 type Props = {
@@ -37,98 +35,82 @@ export const AutoDelegationLines = ({
   onOpenArtifact,
 }: Props) => {
   const publishing = usePublishAct();
-  const spend = useAgentSpendById({ sessionId });
-  const rows = agentRowsOf({ view, delegations, agents });
-  const fold = agentsCardFoldOf({ states: rows.map((row) => row.state) });
-  const [returnCard] = useState(() => leadCard.read({}));
-  const returnIndex = rows.findIndex((row) => row.card.childAgentId === returnCard);
-  const [isExpanded, setIsExpanded] = useState(fold.isFolded[returnIndex] === true);
-  const [isTriesExpanded, setIsTriesExpanded] = useState(rows[returnIndex]?.state === 'retried');
-  const model = useRunGraph({
-    sessionId,
-    rootAgentId: view.tree.rootAgentId,
-    view,
-  });
+  const { rootAgentId } = view.tree;
+  const model = useRunGraph({ sessionId, rootAgentId, view });
+  const tries = groupTriesOf({ delegations, all: view.delegations });
+  const rows = agentRowsOf({ view, delegations, agents }).filter(
+    (row) => !tries.claimedIds.has(row.delegation.id),
+  );
   const arrivals = useRowArrivals({
     rows: rows.map((row) => ({ id: row.delegation.id, isSettled: row.state === 'done' })),
   });
-  const publishRows = publishRowsOf({ delegations });
-  const triesCount = rows.filter((row) => row.state === 'retried').length;
-  const shown = rows.filter(
-    (row, index) =>
-      (fold.isFolded[index] !== true || isExpanded) && (row.state !== 'retried' || isTriesExpanded),
+  const facts = groupFactsOf({
+    delegations: rows.map((row) => row.delegation),
+    all: view.delegations,
+    hasHead: rows.length > 1,
+  });
+  const publish = publishSlotsOf({
+    rows: publishRowsOf({ delegations }),
+    shownIds: new Set(rows.map((row) => row.delegation.id)),
+  });
+  const pushRowOf = ({ rows: shown }: Pick<Parameters<typeof PublishRunRow>[0], 'rows'>) => (
+    <PublishRunRow
+      rows={shown}
+      busyIds={publishing.busyIds}
+      onAct={({ act, delegationIds, isRemembered }) =>
+        void publishing.act({ act, delegationIds, sessionId, isRemembered })
+      }
+    />
   );
-  const rails = agentRailsOf({ delegations: shown.map((row) => row.delegation) });
-  return (
-    <ol aria-label="Delegations" className="flex min-w-0 flex-col">
-      {fold.foldedCount === 0 ? null : (
-        <AgentRowFrame position="only" mark={null} dataAttributes={{ 'data-agents-fold': '' }}>
-          <div className="flex">
-            <Button
-              variant="quiet"
-              size="xs"
-              aria-expanded={isExpanded}
-              onClick={() => setIsExpanded((was) => !was)}
-            >
-              {isExpanded ? 'Hide finished' : `Show ${fold.foldedCount} finished`}
-            </Button>
-          </div>
-        </AgentRowFrame>
-      )}
-      {triesCount === 0 ? null : (
-        <AgentRowFrame position="only" mark={null} dataAttributes={{ 'data-agents-tries': '' }}>
-          <div className="flex">
-            <Button
-              variant="quiet"
-              size="xs"
-              aria-expanded={isTriesExpanded}
-              onClick={() => setIsTriesExpanded((was) => !was)}
-            >
-              {isTriesExpanded
-                ? 'Hide earlier tries'
-                : `${triesCount} earlier ${triesCount === 1 ? 'try' : 'tries'}`}
-            </Button>
-          </div>
-        </AgentRowFrame>
-      )}
-      {shown.map((row, index) => (
+  const items = rows.map((row): AgentRowItem => {
+    const { delegation, card } = row;
+    const own = publish.byDelegation.get(delegation.id);
+    const address =
+      model === null ? null : agentAddressOf({ graph: model.graph, agentId: card.childAgentId });
+    return {
+      key: delegation.id,
+      isWaiting: row.state === 'queued',
+      node: (
         <AgentRow
-          key={row.delegation.id}
+          key={delegation.id}
           sessionId={sessionId}
-          delegation={row.delegation}
-          card={row.card}
+          rootAgentId={rootAgentId}
+          delegation={delegation}
+          card={card}
           name={row.name}
-          number={
-            model === null
-              ? null
-              : (agentAddressOf({ graph: model.graph, agentId: row.card.childAgentId })?.number ??
-                null)
-          }
+          number={address?.number ?? null}
           revision={row.revision}
-          position={rails[index] ?? 'only'}
           isNotOk={false}
           handoff={row.handoff?.sentence ?? null}
           waitText="Waiting"
+          moreWork={moreWorkOf({ delegation, delegations: view.delegations })}
+          project={facts.projectOf({ delegation })}
+          tries={tries.byDelegation.get(delegation.id) ?? []}
           estimateKey={row.estimateKey}
-          artifacts={delegationArtifactsOf({ view, delegationId: row.delegation.id })}
-          costText={spendTextOf({ spentUsd: spend.get(row.card.childAgentId) ?? 0 })}
-          isEntering={!arrivals.presentIds.has(row.delegation.id)}
-          isSettling={row.state === 'done' && !arrivals.settledIds.has(row.delegation.id)}
+          artifacts={delegationArtifactsOf({ view, delegationId: delegation.id })}
+          isEntering={!arrivals.presentIds.has(delegation.id)}
+          isSettling={row.state === 'done' && !arrivals.settledIds.has(delegation.id)}
           onOpen={onOpenChild}
           onOpenArtifact={onOpenArtifact}
-        />
-      ))}
-      {publishRows.length === 0 ? null : (
-        <AgentRowFrame position="only" mark={null} dataAttributes={{ 'data-publish-run': '' }}>
-          <PublishRunRow
-            rows={publishRows}
-            busyIds={publishing.busyIds}
-            onAct={({ act, delegationIds, isRemembered }) =>
-              void publishing.act({ act, delegationIds, sessionId, isRemembered })
-            }
-          />
-        </AgentRowFrame>
-      )}
-    </ol>
-  );
+        >
+          {own === undefined ? null : pushRowOf({ rows: [own] })}
+        </AgentRow>
+      ),
+    };
+  });
+  const pushes: ReadonlyArray<AgentRowItem> =
+    publish.rest.length === 0
+      ? []
+      : [
+          {
+            key: 'publish',
+            isWaiting: false,
+            node: (
+              <AgentRowFrame key="publish" mark={null} dataAttributes={{ 'data-publish-run': '' }}>
+                {pushRowOf({ rows: publish.rest })}
+              </AgentRowFrame>
+            ),
+          },
+        ];
+  return <AgentRowList label="Agents" items={[...items, ...pushes]} />;
 };

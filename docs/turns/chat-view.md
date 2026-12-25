@@ -114,7 +114,7 @@ and duration, from `attributionOf`) and premium requests. Every footer names its
 model; the effort and the route are in the line's hover, and nothing hides a repeat.
 
 - A footer draws only under a turn that shows something. A turn whose text was
-  folded into the agents card, only ran tools or wrote only control markers has
+  folded into a group of agents, only ran tools or wrote only control markers has
   no body, so its footer is not drawn (`bodylessUsageKeysOf`, read by
   `TranscriptRows`) and the next turn with a body keeps its own. A text that is
   blank after the markers are stripped draws no row at all
