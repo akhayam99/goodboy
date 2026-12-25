@@ -235,8 +235,11 @@ Homebrew removes the quarantine attribute when it installs the cask.
 
 1. The public repo `akhayam99/homebrew-tap` holds the cask (the `homebrew-`
    prefix is required, and users type `akhayam99/tap`).
-2. On publish, the `homebrew` workflow renders the cask from
-   `packaging/goodboy.rb` and pushes it to `Casks/goodboy.rb` in the tap.
+2. On publish, the `verify` job of the `homebrew` workflow downloads the dmg on
+   a macOS runner. It stops unless the app inside is signed with a Developer ID
+   of the team above and carries a stapled ticket. Only then does the `bump` job,
+   on Linux, render the cask from `packaging/goodboy.rb` with the hash of that
+   same file and push it to `Casks/goodboy.rb` in the tap.
 3. It authenticates with the `HOMEBREW_TAP_TOKEN` secret on `akhayam99/goodboy`
    (fine-grained PAT, `contents: write` on the tap repo).
 4. The `released` event has not always fired when a draft was published (it
@@ -252,6 +255,13 @@ If `homebrew.yml` fails after publishing, that is a real failure, not an
 expected skip. Check the run, fix it and re-run it before you call the release
 done. An expired token goes to the owner, because agents are not allowed to
 rotate secrets.
+
+macOS runners are scarce, so `verify` can wait 15 minutes and end as cancelled.
+The tap is untouched then. Start the workflow again with the tag, as in step 4:
+running it twice for one tag is safe, because an unchanged cask makes no commit.
+A `verify` that is red on `codesign` or `stapler` is different: do not run it
+again. Compare the published dmg with the one checked before publishing and
+tell the owner.
 
 ## Troubleshooting
 
