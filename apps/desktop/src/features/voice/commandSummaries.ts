@@ -123,7 +123,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'theme.set': 'Switch the app theme between light, dark or system.',
   'window.translucent': 'Make window surfaces translucent or solid.',
   'sidebar.toggle': 'Show or hide the sidebar.',
-  'dock.open': 'Open a dock panel such as the browser or monitoring tool for a session.',
+  'dock.open': 'Show a dock panel as it is, such as monitoring or the browser, with no site named.',
   'dock.close': 'Close an open dock panel.',
   'dock.maximize': 'Make a dock panel fill the whole window area.',
   'zoom.in': 'Increase the interface zoom by one step.',
@@ -284,7 +284,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Start a new session for an issue or task by key or title: a session for NW-42. No project needed.',
   'chat.send': 'Send a message in a chat, a new one unless a chat is named.',
   'browser.open':
-    'Open a web address such as localhost:3000/settings in the in-app browser, not a bare port.',
+    'Open any website in the browser by name or address, also to sign in: Figma, localhost:3000; not a bare port.',
   'project.detach': 'Remove a project from a session without deleting the project.',
   'chat.new': 'Start a new chat.',
   'chat.rename': 'Change the title of a chat.',

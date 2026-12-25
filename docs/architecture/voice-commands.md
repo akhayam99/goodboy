@@ -160,12 +160,16 @@ snapshot the step was given, scores it, and decides:
 
 - **One match** with a clear margin over the second resolves. Two or three
   close ones stop the step with a clarify (up to three candidates, each with its
-  project and last activity). None fails the step in plain words ("No session
-  matches "webhooks"."). The resolver never guesses between two.
+  project and last activity). With none, `nearEntriesOf` looks for a title that
+  shares a rare word, by letters or by sound (`soundScoreOf`), and the step asks
+  with those names (`isNear`). The fast lane reads a near name as no match. When
+  none is near, the step fails in plain words ("No session matches
+  "webhooks"."). The resolver never guesses between two.
 - **Risk** is part of the request. A `confirm` command clarifies whenever more
   than one name matches, even when the first is far ahead.
 - **Matching** folds case and accents, joins and splits words ("legger core",
-  "ledgercore"), compares a phonetic key, reads number words in Italian,
+  "ledgercore"), compares a phonetic key, takes a word that only sounds close
+  when the name has another word that agrees, reads number words in Italian,
   English, Spanish, French and German, and knows place and lens aliases in the
   same languages. A number is tried on pull requests first.
 - **A pull request** is keyed by owner and name and number
@@ -495,7 +499,8 @@ final do calls. One invalid answer gets one retry with the reason.
   phrase that changes something, through `PlanRun.isTainted`. A step that only
   opens a place of the app runs at once. `browser.open` asks when `isLeaving`
   says the address is not on this computer, because an address can carry words
-  out. The answer of such a phrase stays in the memory, so the taint is carried:
+  out. It also asks, in a clean conversation too, for an address the person did
+  not say (`isSaid`): a known site by its name, or the address itself, runs. The answer of such a phrase stays in the memory, so the taint is carried:
   while a tainted turn is among the turns the model gets (`isMemoryTainted`), a
   do step of a later loop asks when its command has no undo and is not `read`,
   or leaves this computer. A step forced this way carries `reason:

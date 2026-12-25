@@ -1,0 +1,54 @@
+loan|it|mostrami l'overview della sidebar
+loan|it|apri il drawer degli ordini
+loan|it|fammi vedere la board
+loan|it|aggiorna main su ledger-core
+loan|it|fai il rebase del branch su main
+loan|it|fai il merge della pull request
+loan|it|apri la review della sidebar delle fatture
+loan|it|apri YouTube in un nuovo tab del browser
+loan|it|vai su Figma e fammi fare il login
+loan|it|apri il diff dell'ultimo commit
+loan|it|controlla il deploy di payments-api
+loan|it|com'è andato il setup del worktree
+loan|it|apri la card del retry dei webhook
+loan|it|sposta la card nella colonna review
+loan|it|apri la sessione della dark mode del checkout
+loan|it|lancia lo script di build su ledger-core
+loan|it|fai il push e poi apri la pull request
+loan|it|mostrami i check della pull request
+loan|it|apri GitHub nel browser
+loan|it|collegati a Linear
+loan|it|fammi vedere la board di Northwind
+loan|it|apri l'onboarding di Cascadia
+loan|it|manda il feedback al reviewer
+loan|it|apri il terminale e lancia il deploy
+plain|it|sì, aggiorna pure
+plain|it|sì, altrimenti lascia stare
+plain|it|chiudi il terminale
+plain|it|va bene, procedi
+plain|it|quante sessioni aspettano me
+plain|it|torna alla pagina di prima
+plain|it|no, quella di ieri
+plain|it|mostrami le modifiche di oggi
+plain|en|show me the overview of the sidebar
+plain|en|open the orders drawer
+plain|en|open YouTube in the browser
+plain|en|update main please
+plain|en|yes, go ahead
+plain|en|rebase the branch on main
+plain|en|close the terminal and open Figma
+plain|en|how is the deploy of payments-api going
+plain|en|merge the pull request
+plain|en|show me the board
+short|it|sì, vai
+short|it|apri pure
+short|it|ok vai
+short|it|apri la review
+short|it|main
+short|it|apri il browser
+short|en|open the board
+short|en|close it
+none|none|<silence>
+none|none|<fan:5>
+none|none|<typing:9>
+none|none|<burst:3>

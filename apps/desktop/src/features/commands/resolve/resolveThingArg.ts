@@ -4,6 +4,8 @@ import type { ArgResult } from './argResult';
 import { candidateOf } from './candidateOf';
 import { decideMatches } from './decideMatches';
 import type { IndexEntry } from './indexEntry';
+import { nearEntriesOf } from './nearEntriesOf';
+import { nearResultOf } from './nearResultOf';
 import { rankEntries, type Ranked } from './rankEntries';
 import { spokenQueryOf } from './spokenQueryOf';
 import { valueKeyOf } from './valueKeyOf';
@@ -70,7 +72,11 @@ export const resolveThingArg = ({ argName, spoken, gloss, entries, risk }: Param
     return { kind: 'value', value: decision.ranked.entry.value };
   }
   if (decision.kind === 'none') {
-    return { kind: 'notFound', reason: `Nothing matches "${spoken.trim()}".` };
+    return nearResultOf({
+      argName,
+      reason: `Nothing matches "${spoken.trim()}".`,
+      near: nearEntriesOf({ query: spokenQueryOf({ text: spoken }), entries }),
+    });
   }
   return {
     kind: 'clarify',

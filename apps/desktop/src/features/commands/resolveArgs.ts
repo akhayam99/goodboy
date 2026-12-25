@@ -32,6 +32,7 @@ export type ResolveResult =
       readonly argName: string;
       readonly candidates: ReadonlyArray<Candidate>;
       readonly more?: number;
+      readonly isNear?: boolean;
     }
   | { readonly kind: 'notFound'; readonly reason: string };
 

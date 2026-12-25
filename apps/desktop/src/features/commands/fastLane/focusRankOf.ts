@@ -30,7 +30,7 @@ export const focusRankOf = async ({ step, ports, focus }: Params): Promise<numbe
     state: ports.env.getState(),
     focus,
   });
-  if (result.kind === 'notFound') {
+  if (result.kind === 'notFound' || (result.kind === 'clarify' && result.isNear === true)) {
     return null;
   }
   if (result.kind !== 'resolved') {
