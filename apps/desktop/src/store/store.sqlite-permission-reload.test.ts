@@ -397,8 +397,12 @@ describe('store on sqlite: a waiting permission across a reload', () => {
       const turn = JSON.stringify(storySpies.runTurn.mock.calls.at(-1));
       expect(turn).toContain('Permission for Bash is granted for this one call.');
       expect(turn).toContain('Permission for Edit is granted for this one call.');
-      expect(turn).toContain('Bash(pnpm db:migrate)');
-      expect(turn).toContain('ledger-core/seed.sql');
+      expect(storySpies.runTurn.mock.calls.at(-1)?.[0]).toMatchObject({
+        onceAllows: [
+          'Bash(pnpm db:migrate)',
+          'exact:{"tool":"Edit","field":"file_path","value":"ledger-core/seed.sql"}',
+        ],
+      });
 
       await useAppStore.getState().sendTurn({
         sessionId: LEDGER_ID,
@@ -410,6 +414,7 @@ describe('store on sqlite: a waiting permission across a reload', () => {
       const next = JSON.stringify(storySpies.runTurn.mock.calls.at(-1));
       expect(next).not.toContain('Permission for Bash');
       expect(next).not.toContain('Bash(pnpm db:migrate)');
+      expect(next).not.toContain('onceAllows');
     });
 
     it('a turn nobody typed carries them too, and an answered turn does not repeat them', async () => {
