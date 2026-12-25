@@ -359,9 +359,29 @@ describe('homebrew workflow guardrails', () => {
     expect(/\[ "\$is_draft" != "false" \]/.test(resolve), 'only false passes').toBe(true);
   });
 
-  it('hands step outputs to later steps through env, never inline in a run block', () => {
-    const inline = jobs.replace(/^\s+[A-Z0-9_]+:\s*\$\{\{[^\n]*\}\}\s*$/gm, '');
-    expect(/\$\{\{\s*steps\.meta\.outputs\./.test(inline)).toBe(false);
+  it('writes the hash only after our signature and the stapled ticket are checked', () => {
+    const verify = jobBlock(extractJobBlocks(jobs), 'verify');
+    const signedAt = verify.indexOf('codesign --verify --deep --strict');
+    const stapledAt = verify.indexOf('xcrun stapler validate "$app"');
+    const hashAt = verify.indexOf('echo "sha256=$sha" >> "$GITHUB_OUTPUT"');
+    expect(/^ {4}runs-on: macos-/m.test(verify)).toBe(true);
+    expect(/certificate leaf\[subject\.OU\] = "M3R9H4QX65"/.test(verify)).toBe(true);
+    expect(signedAt).toBeGreaterThan(verify.indexOf('gh release download "$TAG"'));
+    expect(stapledAt).toBeGreaterThan(signedAt);
+    expect(hashAt).toBeGreaterThan(stapledAt);
+  });
+
+  it('bumps the cask on linux with the checked hash and never downloads the dmg again', () => {
+    const bump = jobBlock(extractJobBlocks(jobs), 'bump');
+    expect(parseNeeds(bump)).toEqual(['verify']);
+    expect(/^ {4}runs-on: ubuntu-/m.test(bump)).toBe(true);
+    expect(/SHA256: \$\{\{ needs\.verify\.outputs\.sha256 \}\}/.test(bump)).toBe(true);
+    expect(/gh release|shasum/.test(bump)).toBe(false);
+  });
+
+  it('hands outputs to a run block through env, never inline', () => {
+    const inline = jobs.replace(/^\s+[A-Za-z0-9_]+:\s*\$\{\{[^\n]*\}\}\s*$/gm, '');
+    expect(/\$\{\{\s*(?:steps|needs)\.\w+\.outputs\./.test(inline)).toBe(false);
   });
 });
 

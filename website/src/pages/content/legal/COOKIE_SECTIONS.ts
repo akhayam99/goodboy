@@ -13,6 +13,7 @@ export const COOKIE_SECTIONS: readonly LegalSection[] = [
     paragraphs: ['These keep the site working and need no consent. They hold no personal data.'],
     items: [
       'goodboy_consent, a first-party cookie that remembers your choice on the banner. It lasts 6 months.',
+      'goodboy.release-assets, an entry in the session storage of your browser with the names and links of the download files, so the home page asks GitHub for them once per visit. It is gone when you close the tab.',
     ],
   },
   {

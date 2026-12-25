@@ -263,7 +263,16 @@ Follow the stable release most people use, not the latest tag.
   typecheck + suite before merging, plus `cargo test --locked` when
   `Cargo.lock` changed.
 - **Close the upgrades we are not ready to migrate**, and write the reason in the PR.
+- **A version waits seven days.** A harmful release is usually found and pulled
+  within days, so we let others meet it first. `minimumReleaseAge` in
+  `pnpm-workspace.yaml` (10080 minutes) makes pnpm refuse a younger version when
+  it resolves the root lockfile. `cooldown` in `.github/dependabot.yml` holds
+  back version updates for every lockfile and for the actions, and does not
+  hold back security updates. The website installs with `--ignore-workspace`, so
+  for its lockfile only the cooldown applies. When a security fix cannot wait,
+  name that one package in pnpm's exclude list for this setting in the same PR,
+  and take the line out once the version is a week old.
 
 ## Enforcement
 
-`pnpm audit --prod` runs in CI on every pull request that changes `pnpm-lock.yaml`, and nightly on `main` ([CONVENTIONS.md](../CONVENTIONS.md#ci-pipeline), `audit`). Someone reviews the `pnpm-lock.yaml` diff by hand on every PR.
+`pnpm audit --prod` runs in CI on every pull request that changes `pnpm-lock.yaml` ([CONVENTIONS.md](../CONVENTIONS.md#ci-pipeline), `audit`). Every night on `main` the same script also reads `website/pnpm-lock.yaml` and, with `cargo audit`, the three `Cargo.lock` files: the app and its two helpers. It opens or updates one issue labeled `security` when a list has an advisory, and also when a list could not be checked. `cargo-audit` is a tool of that job at a fixed version, never a dependency of the app. Someone reviews the `pnpm-lock.yaml` diff by hand on every PR.

@@ -26,7 +26,7 @@ const AFTER_LOAD = `
 })()
 `;
 
-export const capturePass = async ({ base, scene, width, height, scale, settleMs, after, region, output, frozenAt = null }) => {
+export const capturePass = async ({ base, scene, width, height, scale, settleMs, after = [], region, output, frozenAt = null }) => {
   const { send, close } = await openBrowser({ width, height });
   try {
     await send('Emulation.setDeviceMetricsOverride', {
@@ -53,9 +53,9 @@ export const capturePass = async ({ base, scene, width, height, scale, settleMs,
     if (isHealed !== true) {
       throw new Error(`${scene} still shows a failed read after healing`);
     }
-    if (after !== undefined) {
+    for (const step of after) {
       const stepped = await send('Runtime.evaluate', {
-        expression: after,
+        expression: step,
         awaitPromise: true,
         returnByValue: true,
       });

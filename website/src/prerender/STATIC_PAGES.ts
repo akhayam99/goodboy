@@ -53,7 +53,7 @@ export const STATIC_PAGES = {
     ogType: 'website',
     kind: 'legal',
     crumbs: [HOME, { name: 'Privacy policy', path: SITE.privacy }],
-    lastmod: '2026-11-25',
+    lastmod: '2026-12-25',
     isIndexed: true,
   },
   cookies: {
@@ -64,7 +64,7 @@ export const STATIC_PAGES = {
     ogType: 'website',
     kind: 'legal',
     crumbs: [HOME, { name: 'Cookie policy', path: SITE.cookies }],
-    lastmod: '2026-11-25',
+    lastmod: '2026-12-25',
     isIndexed: true,
   },
   notFound: {
