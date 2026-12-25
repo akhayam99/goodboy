@@ -1,4 +1,5 @@
 import type { MailWorkspaceAccount } from '@goodboy/db';
+import type { MailCheck } from '../../../features/mail/work/mailWorkTypes';
 import type { MailAccount, MailHide, MailList, MailMark, WorkspaceId } from '@goodboy/types';
 
 export type MailInbox = Readonly<{
@@ -14,6 +15,7 @@ export type MailState = {
   readonly mailMarks: ReadonlyArray<MailMark>;
   readonly mailHides: ReadonlyArray<MailHide>;
   readonly mailError: string | null;
+  readonly mailChecks: Readonly<Record<string, MailCheck>>;
 };
 
 export const mailInitialState: MailState = {
@@ -23,4 +25,5 @@ export const mailInitialState: MailState = {
   mailMarks: [],
   mailHides: [],
   mailError: null,
+  mailChecks: {},
 };

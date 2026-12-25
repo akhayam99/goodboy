@@ -5,6 +5,7 @@ import type {
   MailFailureKind,
   MailHideKind,
   MailMarkKind,
+  ProjectId,
   WorkspaceId,
 } from '@goodboy/types';
 
@@ -47,4 +48,11 @@ export type UndoMailMarkParams = {
 export type MailHideParams = {
   readonly kind: MailHideKind;
   readonly value: string;
+};
+
+export type StartMailCheckParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly rowHash: string;
+  readonly projectId: ProjectId | null;
+  readonly question: string;
 };

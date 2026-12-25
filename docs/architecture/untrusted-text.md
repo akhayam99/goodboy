@@ -25,6 +25,23 @@ roots and no saved session (`meeting_report.rs`), so a line in a call cannot
 start an action. Only the `anthropic` provider is accepted; every other id is
 refused because it has no mode without tools.
 
+A mail is stranger text. The builders in
+`apps/desktop/src/features/mail/work/` keep these rules:
+
+- A mail of kind private is refused before anything else.
+- `maskMailSecrets` covers codes, keys, sign in links and long tokens in a
+  link, in the subject and the text, before a call.
+- The mail reaches a model only inside `untrustedBlock`, in a side job with no
+  folder. Only a provider with `canRunWithoutTools` in `PROVIDER_FLAGS` reads
+  it, in the order of the workspace. Claude takes it on stdin and keeps no
+  session. Copilot and the opencode family take it as an argument of the
+  process, and no flag of ours stops them keeping a session.
+- The answer is JSON of one shape, cut and kept as text. A reply draft with a
+  link or an address that the given facts don't hold is refused.
+- A check of a question starts a read only Investigator that gets the question
+  and nothing of the mail. A session gets the mail only when the person asks,
+  inside `untrustedBlock`, and starts at initiative level 2.
+
 ## In the renderer
 
 - **Callouts.** `parseMarkdown` opens at most six nested `<<tag>>` callouts
