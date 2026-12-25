@@ -4,8 +4,9 @@ import { Hero } from './sections/Hero';
 import { Rings } from './sections/Rings';
 import { Tour } from './sections/Tour';
 import { More } from './sections/More';
-import { Install } from './sections/Install';
+import { AdeIntro } from './sections/AdeIntro';
 import { Faq } from './sections/Faq';
+import { Install } from './sections/Install';
 import { Footer } from './sections/Footer';
 import { useReveal } from '../../hooks/useReveal';
 
@@ -19,8 +20,9 @@ export const HomePage = () => {
         <Rings />
         <Tour />
         <More />
-        <Install />
+        <AdeIntro />
         <Faq />
+        <Install />
       </main>
       <Footer />
       <Analytics />

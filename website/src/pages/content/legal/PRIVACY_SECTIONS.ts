@@ -15,6 +15,7 @@ export const PRIVACY_SECTIONS: readonly LegalSection[] = [
       'The site collects usage data automatically when you visit: the pages you open, number of users, session statistics and the data that tracking tools such as cookies produce. Server logs kept for operation and maintenance may include IP addresses.',
       'Without your consent, the site counts page views with the Vercel Web Analytics counter, which sets no cookie and tells visits apart with a hash made from the request that resets every day. The mock-data demo at demo.goodboy-ai.dev does the same.',
       'With your consent, the site also loads Google Tag Manager and Google Analytics 4, which set cookies and collect usage data. If you refuse or do not answer, nothing from Google loads.',
+      `If you write to ${SITE.controller.email}, your email address and your message are used to answer you.`,
     ],
   },
   {
@@ -23,6 +24,7 @@ export const PRIVACY_SECTIONS: readonly LegalSection[] = [
     items: [
       'hosting and backend infrastructure',
       'tag management',
+      'answering the messages you send',
       'statistics: understanding how many people visit and how they use the site',
       'meeting legal obligations, answering requests from authorities, protecting rights and interests, and detecting malicious or fraudulent activity',
     ],

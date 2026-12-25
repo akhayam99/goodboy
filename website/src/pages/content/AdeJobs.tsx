@@ -6,6 +6,7 @@ export const AdeJobs = () => (
     <div className="prose">
       <h2 id="ade-jobs">{ADE_GUIDE.jobs.heading}</h2>
       <p>{ADE_GUIDE.jobs.intro}</p>
+      <GuideLinks links={ADE_GUIDE.jobs.links} />
       {ADE_GUIDE.jobs.items.map((job) => (
         <div key={job.id} className="guideItem">
           <h3 id={job.id}>{job.title}</h3>

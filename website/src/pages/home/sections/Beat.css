@@ -17,6 +17,15 @@
   width: 100%;
 }
 
+.beatCta .btn {
+  height: auto;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 10px;
+  text-align: center;
+  white-space: normal;
+}
+
 @media (min-width: 760px) {
   .beat[data-layout^='bleed'] .beatMedia {
     width: 1200px;

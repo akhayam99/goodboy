@@ -25,7 +25,7 @@ export const CONSENT_CONFIG = {
       en: {
         consentModal: {
           title: 'Your choice on measurement',
-          description: `Goodboy counts visits with Google Analytics, only if you accept. Until then nothing from Google loads. <a href="${SITE.privacy}">Privacy policy</a> and <a href="${SITE.cookies}">cookie policy</a>.`,
+          description: `Goodboy counts visits with Google Analytics, only if you accept. <span class="consentDetail">Until then nothing from Google loads.</span> <a href="${SITE.privacy}">Privacy policy</a> and <a href="${SITE.cookies}">cookie policy</a>.`,
           acceptAllBtn: 'Accept all',
           acceptNecessaryBtn: 'Reject all',
           showPreferencesBtn: 'Preferences',

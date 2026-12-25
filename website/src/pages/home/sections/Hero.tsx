@@ -1,10 +1,15 @@
 import './Hero.css';
 import { Capture } from '../../../components/Capture';
+import { CtaNote } from '../../../components/CtaNote';
 import { DownloadLink } from '../../../components/DownloadLink';
 import { Eyebrow } from '../../../components/Eyebrow';
 import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
 import { HOME_HERO } from '../../../lib/HOME_HERO';
+import { TOUCH_DOWNLOAD_NOTE } from '../../../lib/TOUCH_DOWNLOAD_NOTE';
+
+const PRIVACY_NOTE =
+  'Your code stays on your computer, except for what goes to the providers you connect.';
 
 export const Hero = () => {
   const { platform, urls, versions, primary } = useDownloads();
@@ -23,31 +28,35 @@ export const Hero = () => {
               the right model and effort for every step.
             </p>
           </div>
-          <div className="ctaRow onlyFine heroCtas" data-reveal="">
-            <DownloadLink
-              packageName={primary.packageName}
-              location="hero"
-              urls={urls}
-              versions={versions}
-              className="btn"
-            >
-              {primary.label}
-            </DownloadLink>
-            <StarButton location="hero" variant="ghost" />
-            {platform === 'other' ? (
+          <div className="heroActions" data-reveal="">
+            <div className="ctaRow onlyFine heroCtas">
               <DownloadLink
-                packageName="appimage"
+                packageName={primary.packageName}
                 location="hero"
                 urls={urls}
                 versions={versions}
-                className="heroAlt"
+                className="btn"
               >
-                Linux build
+                {primary.label}
               </DownloadLink>
-            ) : null}
-          </div>
-          <div className="ctaRow onlyCoarse heroCtas" data-reveal="">
-            <StarButton location="hero" variant="touch" />
+              <StarButton location="hero" variant="ghost" />
+              {platform === 'other' ? (
+                <DownloadLink
+                  packageName="appimage"
+                  location="hero"
+                  urls={urls}
+                  versions={versions}
+                  className="heroAlt"
+                >
+                  Download for Linux
+                </DownloadLink>
+              ) : null}
+            </div>
+            <div className="ctaRow onlyCoarse heroCtas">
+              <StarButton location="hero" variant="touch" />
+            </div>
+            <CtaNote text={TOUCH_DOWNLOAD_NOTE} isTouchOnly />
+            <CtaNote text={PRIVACY_NOTE} />
           </div>
         </div>
         <Capture capture={HOME_HERO} isHero />

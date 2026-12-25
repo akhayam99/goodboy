@@ -5,7 +5,7 @@ import type { AssetKind, AssetUrls } from '../lib/downloads';
 
 type Props = {
   readonly packageName: AssetKind;
-  readonly location: 'hero' | 'install';
+  readonly location: 'hero' | 'models' | 'install';
   readonly urls: AssetUrls;
   readonly versions: AssetVersions;
   readonly className?: string;

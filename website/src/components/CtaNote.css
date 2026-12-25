@@ -1,0 +1,6 @@
+.ctaNote {
+  max-width: 640px;
+  font: 400 14px/20px var(--sans);
+  color: var(--t3);
+  text-wrap: pretty;
+}
