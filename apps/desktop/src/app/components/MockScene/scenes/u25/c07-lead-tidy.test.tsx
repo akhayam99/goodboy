@@ -53,27 +53,21 @@ const mount = (): void => {
 };
 
 describe('the Lead tidies its run after a replan', () => {
-  it('asks in the dock before it drops the plan, and keeps Approve as the one filled button', async () => {
+  it('asks in the chat before it drops the plan, and keeps Approve as the one filled button', async () => {
     mount();
 
-    const line = await screen.findByText(
-      'The Lead wants to drop plan v1: a new plan with everything we said replaces it',
-      undefined,
-      WAIT,
-    );
-    const dock = line.closest<HTMLElement>('[data-dock-plan="discard_asked"]');
-    expect(dock).not.toBeNull();
-    const row = within(dock ?? document.body);
-    expect(row.getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'Open plan',
-      'Drop plan v1',
-      'Approve and start Build',
-    ]);
+    const card = await screen.findByRole('group', { name: 'Drop the plan?' }, WAIT);
+    within(card).getByText('a new plan with everything we said replaces it');
+    expect(
+      within(card)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Approve and build', 'Drop plan 1', 'Read the plan']);
   });
 
   it('shows the agent the Lead closed as done with its reason', async () => {
     mount();
-    await screen.findByText(/The Lead wants to drop plan v1/, undefined, WAIT);
+    await screen.findByRole('group', { name: 'Drop the plan?' }, WAIT);
 
     const view = store.getState().autoTreeViews[AUTO_SESSION.id]?.[0];
     const agents = store.getState().sessionPhaseRuns[AUTO_SESSION.id] ?? [];

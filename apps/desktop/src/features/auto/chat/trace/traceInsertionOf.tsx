@@ -28,7 +28,7 @@ export const traceInsertionOf = ({
   key: `auto-${segment.key}`,
   beforeMs,
   claimsReply: ({ text }) => approvedPlanLabelOf({ text }) !== null,
-  node: ({ replies }) => (
+  node: (
     <AutoWorkTime session={session}>
       <AutoTrace
         sessionId={session.id}
@@ -36,7 +36,6 @@ export const traceInsertionOf = ({
         trace={segment.model}
         segmentKey={segment.key}
         isLatest={isLatest}
-        replies={replies}
         onOpenChild={onOpenChild}
         onOpenArtifact={onOpenArtifact}
       />

@@ -1,0 +1,39 @@
+import { useMemo } from 'react';
+import type { AgentId, SessionId } from '@goodboy/types';
+import type { TranscriptInsertion } from '../../../../../shared/types/transcriptInsertion';
+import type { ConversationDecision } from '../../../../decisions/conversationDecision';
+import type { DecisionDesk } from '../../../../decisions/decisionDesk';
+import type { DecisionList } from '../../../../decisions/decisionListContext';
+import { useDecisionDesk, useDecisionRows } from '../../../../decisions/decisionSurfaces';
+import { useAskDecisions } from '../useAskDecisions';
+
+type Params = {
+  readonly sessionId: SessionId;
+  readonly agentId: AgentId | null;
+  readonly isAskInChat: boolean;
+  readonly given: ReadonlyArray<ConversationDecision>;
+  readonly insertions: ReadonlyArray<TranscriptInsertion> | undefined;
+};
+
+type Result = Readonly<{
+  desk: DecisionDesk;
+  list: DecisionList;
+  insertions: ReadonlyArray<TranscriptInsertion> | undefined;
+}>;
+
+export const useConversationDecisions = ({
+  sessionId,
+  agentId,
+  isAskInChat,
+  given,
+  insertions,
+}: Params): Result => {
+  const desk = useDecisionDesk({ scope: sessionId });
+  const decisions = useAskDecisions({ sessionId, agentId, isAskInChat, given });
+  const rows = useDecisionRows({ desk, decisions });
+  const shown = useMemo(
+    () => (rows.insertions.length === 0 ? insertions : [...(insertions ?? []), ...rows.insertions]),
+    [insertions, rows.insertions],
+  );
+  return { desk, list: rows.list, insertions: shown };
+};

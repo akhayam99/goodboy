@@ -1,5 +1,9 @@
+import { useContext, useEffect } from 'react';
 import { Button, FOCUS_RING, cn } from '@goodboy/ui';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
+import { DecisionDeskContext } from '../../decisions/decisionDeskContext';
+import { DecisionListContext } from '../../decisions/decisionListContext';
+import { sayDecision } from '../../decisions/sayDecision';
 import type { DeskDecision } from '../../decisions/decisionDesk';
 import { useDeskDecision } from '../../decisions/decisionSurfaces';
 import type { PublishAct } from '../publishPort';
@@ -58,7 +62,6 @@ const NO_KEYS: DeskDecision = {
   choiceCount: 0,
   isKeyAllowed: false,
   canAnswer: false,
-  hasMark: false,
   mark: () => undefined,
   clear: () => undefined,
   answer: () => undefined,
@@ -73,10 +76,29 @@ export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
   const details = [factsLineOf({ rows }), endLineOf({ rows, isForce })]
     .filter((line) => line !== null)
     .join(' ');
+  const list = useContext(DecisionListContext);
+  const desk = useContext(DecisionDeskContext);
+  const id = `push:${ids[0] ?? ''}`;
+  const question = pushAskTitleOf({ rows, isForce });
+  useEffect(() => {
+    desk?.tell({ decision: { id, question, hasOwnFold: true } });
+    if (desk !== null) {
+      sayDecision({
+        scope: desk.scope,
+        id,
+        asker: 'The Lead asks',
+        question,
+        choiceCount: 0,
+        waitingCount: list?.count ?? 1,
+      });
+    }
+  }, [desk, id, list?.count, question]);
   const { cardRef, onKeyDown } = useDeskDecision({
-    id: `push:${ids.join(',')}`,
+    id,
     short: isForce ? 'A force push waits for you' : 'A push waits for you',
-    isOpen: true,
+    isOpen:
+      list === null || list.openId === null || ids.some((row) => list.openId === `push:${row}`),
+    hasMark: false,
     decision: NO_KEYS,
   });
   return (
@@ -90,9 +112,7 @@ export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
       className={cn('flex min-w-0 flex-col gap-tight rounded-md', FOCUS_RING)}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-heading break-words text-foreground">
-          {pushAskTitleOf({ rows, isForce })}
-        </p>
+        <p className="text-heading break-words text-foreground">{question}</p>
         <p className="break-words text-meta text-muted-foreground">{details}</p>
       </div>
       <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">

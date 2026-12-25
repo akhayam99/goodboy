@@ -8,8 +8,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from 'react';
-import { eventMatches } from '../../../../shared/keyboard/dispatcher';
-import { SHORTCUTS } from '../../../../shared/keyboard/registry';
+import { useEscapeLayer } from '@goodboy/ui';
 import type { DeskDecision } from '../../decisionDesk';
 import { DecisionDeskContext } from '../../decisionDeskContext';
 
@@ -17,6 +16,7 @@ type Params = {
   readonly id: string;
   readonly short: string;
   readonly isOpen: boolean;
+  readonly hasMark: boolean;
   readonly decision: DeskDecision;
 };
 
@@ -30,9 +30,6 @@ type EventParams = {
   readonly event: KeyboardEvent<HTMLElement>;
 };
 
-const isEscapeOf = ({ event }: EventParams): boolean =>
-  eventMatches({ event: event.nativeEvent, entry: SHORTCUTS['agent.stop'] });
-
 const isWritingIn = ({ event }: EventParams): boolean =>
   event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement;
 
@@ -42,7 +39,7 @@ const isPressOfButton = ({ event }: EventParams): boolean =>
   event.target.closest('button, a') !== null &&
   event.target.closest('[data-choice-row][data-marked="true"]') === null;
 
-export const useDeskDecision = ({ id, short, isOpen, decision }: Params): Result => {
+export const useDeskDecision = ({ id, short, isOpen, hasMark, decision }: Params): Result => {
   const desk = useContext(DecisionDeskContext);
   const cardRef = useRef<HTMLElement | null>(null);
   const latest = useRef(decision);
@@ -73,6 +70,8 @@ export const useDeskDecision = ({ id, short, isOpen, decision }: Params): Result
     (listener: () => void) => desk?.subscribe({ listener }) ?? (() => undefined),
     [desk],
   );
+  useEscapeLayer(() => desk?.clear(), desk !== null && isOpen && hasMark);
+
   const isFieldEmpty = useSyncExternalStore(subscribe, () => desk?.isFieldEmpty() ?? true);
 
   const onKeyDown = useCallback(
@@ -84,7 +83,7 @@ export const useDeskDecision = ({ id, short, isOpen, decision }: Params): Result
       if (isPressOfButton({ event })) {
         return;
       }
-      if (desk.press({ key: event.key, hasModifier, isEscape: isEscapeOf({ event }) })) {
+      if (desk.press({ key: event.key, hasModifier, isOnCard: true })) {
         event.preventDefault();
         event.stopPropagation();
         return;

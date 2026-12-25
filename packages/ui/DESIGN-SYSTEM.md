@@ -356,19 +356,8 @@ shows the current tab as a quiet `bg-selected` pill after the title. Tabs change
 page is and sit under the page title; the boxed
 `SegmentedTabs` filters what a page lists. A page never stacks two boxed groups.
 
-`ChoiceChips` is the compact choice: one wrapping row of chips for two to nine
-short answers to one question, where `ChoiceCards` is a column of cards with a
-hint. It is a horizontal `listbox` of `option` buttons, not a tablist and not a menu, with
-roving focus: one tab stop on the picked chip, the arrows (and Home and End) move
-and pick, wrapping, and the keys 1 to 9 pick by the faint number each chip
-shows (`keyScope` widens the number keys to a whole card, and a field inside it
-keeps its own typing). A chip is 28px (`min-h-7`) and wraps a long label
-instead of cutting it. The selected chip follows the selected row rule with a
-stronger border and no ring; the others sit on a hairline. The advised answer
-carries quiet `Recommended` text, never a tone. Past nine chips the numbers and their keys go away. `AutoNextAction` is
-the first use: a neutral `bg-subtle` card of about 116px (12px padding, a title
-row, a chip row, an action row, 8px gaps) whose only colour is a 6px warning
-`StatusDot` before its label, one primary and a quiet `Not now`.
+`ChoiceRows` is the compact choice of a decision in a chat: numbered rows, one marked
+([controls.md](design/controls.md#decisions)).
 
 A row that holds its own links or buttons is `InteractiveRow`: one overlay
 button stretched over the row opens it, and the inner controls sit above it.

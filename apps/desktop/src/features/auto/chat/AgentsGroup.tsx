@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
 import { FoldLine } from '@goodboy/ui';
-import type { InsertionLeadLine, InsertionReply } from '../../../shared/types/transcriptInsertion';
+import type { InsertionLeadLine } from '../../../shared/types/transcriptInsertion';
 import { DecisionMark } from '../../decisions/decisionSurfaces';
 import { AgentsGroupHead, type AgentsGroupHeadFacts } from './AgentsGroupHead';
 import { AutoCardLead } from './AutoCardLead';
-import { AutoCardReply } from './AutoCardReply';
 import { useGroupFold } from './hooks/useGroupFold';
 
 type Props = {
@@ -15,7 +14,6 @@ type Props = {
   readonly isStopped: boolean;
   readonly isFoldable: boolean;
   readonly isOpenAtStart: boolean;
-  readonly replies: ReadonlyArray<InsertionReply>;
   readonly leadLines: ReadonlyArray<InsertionLeadLine>;
   readonly dataAttributes?: Readonly<Record<`data-${string}`, string>>;
   readonly children: ReactNode;
@@ -29,7 +27,6 @@ export const AgentsGroup = ({
   isStopped,
   isFoldable,
   isOpenAtStart,
-  replies,
   leadLines,
   dataAttributes,
   children,
@@ -44,9 +41,6 @@ export const AgentsGroup = ({
       {...dataAttributes}
       className="@container/agents flex min-w-0 flex-col gap-tight"
     >
-      {replies.map((reply) => (
-        <AutoCardReply key={reply.key} reply={reply} />
-      ))}
       {look === 'whole' ? (
         <>
           {head === null ? null : <AgentsGroupHead {...head} />}

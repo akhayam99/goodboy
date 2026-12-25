@@ -53,7 +53,7 @@
   "apps/desktop/src/app/components/MockScene/scenes/u24/task-move.test.tsx": 3,
   "apps/desktop/src/app/components/MockScene/scenes/u24/tooltip-shortcuts.test.tsx": 1,
   "apps/desktop/src/app/components/MockScene/scenes/u25/b-diff-file-actions.test.tsx": 1,
-  "apps/desktop/src/app/components/MockScene/scenes/u25/c07-preservation.test.tsx": 8,
+  "apps/desktop/src/app/components/MockScene/scenes/u25/c07-preservation.test.tsx": 6,
   "apps/desktop/src/app/components/MockScene/scenes/u25/c13-terminal.preservation.test.tsx": 3,
   "apps/desktop/src/app/components/MockScene/scenes/u25/c13-workflows.preservation.test.tsx": 6,
   "apps/desktop/src/app/components/MockScene/scenes/u25/debugger.test.tsx": 1,

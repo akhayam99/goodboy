@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import type { AgentId, SessionId } from '@goodboy/types';
-import type { InsertionReply } from '../../../../../shared/types/transcriptInsertion';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { isAutoPlanStartedOf } from '../../../isAutoPlanStartedOf';
 import { agentEstimateKeyOf } from '../../agentEstimateKeyOf';
@@ -38,7 +37,6 @@ type Props = {
   readonly trace: TraceModel;
   readonly segmentKey: string;
   readonly isLatest?: boolean;
-  readonly replies?: ReadonlyArray<InsertionReply>;
   readonly onOpenChild: (agentId: AgentId) => void;
   readonly onOpenArtifact: (artifactId: string) => void;
 };
@@ -51,15 +49,12 @@ type PushParams = {
   readonly rows: ReadonlyArray<PublishRow>;
 };
 
-const NO_REPLIES: ReadonlyArray<InsertionReply> = [];
-
 export const AutoTrace = ({
   sessionId,
   view,
   trace,
   segmentKey,
   isLatest = true,
-  replies = NO_REPLIES,
   onOpenChild,
   onOpenArtifact,
 }: Props) => {
@@ -184,7 +179,6 @@ export const AutoTrace = ({
         isGroupFoldableOf({ states: ['done'], publishRows })
       }
       isOpenAtStart={isLatest || cards.some((card) => card.childAgentId === returnCard)}
-      replies={replies}
       leadLines={[]}
       dataAttributes={{ 'data-auto-trace': segmentKey }}
     >

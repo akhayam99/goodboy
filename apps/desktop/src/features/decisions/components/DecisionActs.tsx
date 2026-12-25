@@ -7,6 +7,7 @@ export type DecisionQuiet = Readonly<{
   label: string;
   verb?: string;
   hint?: string;
+  isNo?: boolean;
   isBusy?: boolean;
   isDisabled?: boolean;
   onSelect: () => void;

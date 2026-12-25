@@ -106,8 +106,8 @@ agent did.
 
 A result with no stored envelope reads the outcome line `delegationResultOf` computes.
 The whole row opens the child. A link for each artifact the child delivered ends the
-line (`delegationArtifactsOf`, `AgentArtifactLink`), none while a plan waits for
-approval, because its ask is a decision of its own.
+line (`delegationArtifactsOf`, `AgentArtifactLink`), but not its plan, which is a line of
+its own in the chat.
 
 There is no second card for the same result and no row for the text Auto built
 for its own agent: the `auto_delivery` item still marks the start of a turn but

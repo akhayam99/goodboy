@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, SessionId } from '@goodboy/types';
-import type { InsertionLeadLine, InsertionReply } from '../../../shared/types/transcriptInsertion';
+import type { InsertionLeadLine } from '../../../shared/types/transcriptInsertion';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { agentRowsOf } from './agentRowsOf';
 import { agentsCardProgressOf } from './agentsCardProgressOf';
@@ -22,12 +22,10 @@ type Props = {
   readonly delegations: ReadonlyArray<AutoDelegation>;
   readonly agents: ReadonlyArray<Agent>;
   readonly isLatest?: boolean;
-  readonly replies?: ReadonlyArray<InsertionReply>;
   readonly leadLines?: ReadonlyArray<InsertionLeadLine>;
   readonly children: ReactNode;
 };
 
-const NO_REPLIES: ReadonlyArray<InsertionReply> = [];
 const NO_LEAD_LINES: ReadonlyArray<InsertionLeadLine> = [];
 
 export const AutoTurnCard = ({
@@ -35,7 +33,6 @@ export const AutoTurnCard = ({
   delegations,
   agents,
   isLatest = true,
-  replies = NO_REPLIES,
   leadLines = NO_LEAD_LINES,
   children,
 }: Props) => {
@@ -69,7 +66,6 @@ export const AutoTurnCard = ({
       isOpenAtStart={
         isLatest || delegations.some((delegation) => delegation.childAgentId === returnCard)
       }
-      replies={replies}
       leadLines={leadLines}
       dataAttributes={{ 'data-lead-runs': leadRunsOf({ delegations }) }}
     >

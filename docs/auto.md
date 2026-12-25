@@ -295,7 +295,7 @@ ends with `needs="browser"` and the address. An agent with no Lead is told that 
 goes to the Lead (`buildLendGuard`).
 
 A Scout with `browser` waits for your click at every level. The card holds one button and
-Decline (`AutoBrowserStart`), and the Scout's own page offers the same button.
+Decline (`LeadSite`), and the Scout's own page offers the same button.
 
 1. The button opens the site beside the chat, or uses the tab of that site when one is open,
    without a reload (`openSiteTab`). It lends the tab for that site (`startBrowserWork`).

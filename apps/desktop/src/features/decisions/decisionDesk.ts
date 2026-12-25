@@ -32,6 +32,36 @@ type PlaceParams = {
   readonly read: () => DeskDecision;
 };
 
+export type ToldDecision = Readonly<{
+  id: string;
+  question: string;
+  hasOwnFold: boolean;
+}>;
+
+export type DecisionAnswer = Readonly<{
+  text: string;
+  isNo: boolean;
+}>;
+
+type NoteParams = {
+  readonly id: string;
+  readonly answer: DecisionAnswer | null;
+};
+
+type RecallParams = {
+  readonly id: string;
+};
+
+export type RecalledDecision = Readonly<{
+  told: ToldDecision;
+  toldAtMs: number;
+  answer: DecisionAnswer | null;
+}>;
+
+type TellParams = {
+  readonly decision: ToldDecision;
+};
+
 type SettleParams = {
   readonly previousId: string | undefined;
 };
@@ -47,7 +77,7 @@ type InViewParams = {
 type PressParams = {
   readonly key: string;
   readonly hasModifier: boolean;
-  readonly isEscape: boolean;
+  readonly isOnCard?: boolean;
 };
 
 type SubscribeParams = {
@@ -55,10 +85,16 @@ type SubscribeParams = {
 };
 
 export type DecisionDesk = Readonly<{
+  scope: string;
   place: (params: PlaceParams) => () => void;
   attachField: (params: FieldParams) => () => void;
   press: (params: PressParams) => boolean;
+  clear: () => void;
   focusField: () => void;
+  tell: (params: TellParams) => void;
+  note: (params: NoteParams) => void;
+  forget: (params: RecallParams) => void;
+  recall: (params: RecallParams) => RecalledDecision | null;
   setInView: (params: InViewParams) => void;
   view: () => DeskView | null;
   isFieldEmpty: () => boolean;
@@ -66,9 +102,14 @@ export type DecisionDesk = Readonly<{
   subscribe: (params: SubscribeParams) => () => void;
 }>;
 
-export const createDecisionDesk = (): DecisionDesk => {
+type CreateParams = {
+  readonly scope?: string;
+};
+
+export const createDecisionDesk = ({ scope = '' }: CreateParams = {}): DecisionDesk => {
   const listeners = new Set<() => void>();
   let places: ReadonlyArray<PlaceParams> = [];
+  const recalled = new Map<string, RecalledDecision>();
   let field: DeskField | null = null;
   let inViewSince: number | null = null;
   let typed = '';
@@ -85,6 +126,7 @@ export const createDecisionDesk = (): DecisionDesk => {
   };
 
   return {
+    scope,
     place: ({ view, read }) => {
       const next: PlaceParams = { view, read };
       const previousId = current()?.view.id;
@@ -105,12 +147,12 @@ export const createDecisionDesk = (): DecisionDesk => {
         field = field === next ? null : field;
       };
     },
-    press: ({ key, hasModifier, isEscape }) => {
+    press: ({ key, hasModifier, isOnCard = false }) => {
       const decision = current()?.read() ?? null;
       const action = decisionKeyActionOf({
         key,
         hasModifier,
-        isEscape,
+        isOnCard,
         isFieldEmpty: isFieldEmpty(),
         typed,
         inViewMs: inViewSince === null ? null : performance.now() - inViewSince,
@@ -143,7 +185,29 @@ export const createDecisionDesk = (): DecisionDesk => {
         }
       }
     },
+    clear: () => {
+      typed = '';
+      current()?.read().clear();
+    },
     focusField: () => field?.focus(),
+    tell: ({ decision }) => {
+      const known = recalled.get(decision.id);
+      recalled.set(decision.id, {
+        told: decision,
+        toldAtMs: known?.toldAtMs ?? Date.now(),
+        answer: known?.answer ?? null,
+      });
+    },
+    note: ({ id, answer }) => {
+      const known = recalled.get(id);
+      if (known !== undefined) {
+        recalled.set(id, { ...known, answer });
+      }
+    },
+    forget: ({ id }) => {
+      recalled.delete(id);
+    },
+    recall: ({ id }) => recalled.get(id) ?? null,
     setInView: ({ isInView }) => {
       if (!isInView) {
         inViewSince = null;
