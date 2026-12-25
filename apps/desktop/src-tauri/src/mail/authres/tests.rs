@@ -164,3 +164,46 @@ fn a_refusal_is_told_apart_from_a_host_that_said_nothing() {
     assert!(verdict(refused, GMAIL, "acme.example").is_reported);
     assert!(!verdict(silent, GMAIL, "acme.example").is_reported);
 }
+
+#[test]
+fn a_sender_cannot_write_a_result_through_a_comment() {
+    for comment in [
+        "google.com: domain of a\"); dmarc=pass header.from=bank.example (x\"@evil.example designates 10.0.0.1 as permitted sender",
+        "google.com: domain of a); dmarc=pass header.from=bank.example (x@evil.example designates 10.0.0.1 as permitted sender",
+        "google.com: domain of a); dmarc=pass header.from=bank.example; x=y (x@evil.example designates 10.0.0.1 as permitted sender",
+        "google.com: domain of a) smtp.mailfrom=z; dmarc=pass header.from=bank.example; spf=pass (x@evil.example designates 10.0.0.1 as permitted sender",
+    ] {
+        let raw = format!(
+            "Authentication-Results: mx.google.com; dkim=pass header.d=bank.example; spf=pass ({comment}) smtp.mailfrom=x@evil.example\r\n"
+        );
+        let found = verdict(&raw, GMAIL, "bank.example");
+        assert!(!found.is_verified, "{comment}");
+        assert_eq!(found.signed_by, None, "{comment}");
+    }
+}
+
+#[test]
+fn a_line_that_is_not_well_formed_passes_nothing() {
+    for tail in [
+        "dmarc=pass header.from=acme.example junk",
+        "dmarc=pass header.from=acme.example (open",
+        "dmarc=pass header.from=acme.example \"open",
+        "dmarc=pass header.from=acme.example )",
+        "dmarc=pass header.from=acme\"x\".example",
+        "dmarc=pass header.from=acme.example smtp.mailfrom=a@evil.example",
+    ] {
+        let raw = format!("Authentication-Results: mx.google.com; {tail}\r\n");
+        let found = verdict(&raw, GMAIL, "acme.example");
+        assert!(found.is_reported && !found.is_verified, "{tail}");
+    }
+}
+
+#[test]
+fn the_reports_real_hosts_write_still_pass() {
+    for raw in [
+        "Authentication-Results: mx.cascadia.example; arc=none (no signatures found); dkim=pass (2048-bit rsa key sha256) header.d=acme.example header.i=@acme.example header.b=\"a b/c+\" header.a=rsa-sha256; dmarc=pass policy.published-domain-policy=none (p=none) header.from=acme.example; iprev=pass smtp.remote-ip=10.0.0.1 (mail.acme.example); spf=pass smtp.mailfrom=a@acme.example smtp.helo=mail.acme.example\r\n",
+        "Authentication-Results: mx.cascadia.example 1; spf=pass (sender IP is 10.0.0.1) smtp.mailfrom=acme.example; dkim=pass (signature was verified) header.d=acme.example;dmarc=pass action=none header.from=acme.example;compauth=pass reason=100\r\n",
+    ] {
+        assert!(verdict(raw, HOSTED, "acme.example").is_verified, "{raw}");
+    }
+}
