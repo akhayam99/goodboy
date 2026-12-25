@@ -31,7 +31,7 @@ const repo: BitbucketRepo = {
   workspaceId: 'workspace-1' as WorkspaceId,
   workspaceSlug: 'goodboy',
   repoSlug: 'goodboy',
-  email: 'dev@goodboy.works',
+  email: 'dev@harborline.test',
 };
 
 describe('adaptBitbucketPrs', () => {
