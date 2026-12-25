@@ -36,7 +36,7 @@ const planLineOf = ({ state, language }: LanguageParams): Line | null => {
   }
   return {
     key: `plan:${plan.id}:${step.index}:${step.pending.kind}`,
-    markdown: appSentenceOf({ pending: step.pending, language }) ?? '',
+    markdown: appSentenceOf({ pending: step.pending, args: step.resolved, language }) ?? '',
   };
 };
 

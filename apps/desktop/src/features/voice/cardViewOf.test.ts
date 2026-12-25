@@ -242,12 +242,69 @@ describe('the card view', () => {
         items: [
           { kind: 'action', stepIndex: 0 },
           { kind: 'action', stepIndex: 1 },
-          { kind: 'end', text: 'Filtered the board and opened the PR' },
+          { kind: 'end', text: 'Done, 2 steps.' },
         ],
-        steps: [STEP, { ...STEP, index: 1, undoId: 'undo-1' }],
+        steps: [STEP, { ...STEP, index: 1, text: 'Open Calendar', undoId: 'undo-1' }],
       }),
     });
-    expect(view).toMatchObject({ kind: 'done', line: 'Filtered the board and opened the PR' });
+    expect(view).toMatchObject({
+      kind: 'done',
+      line: 'Filtered board by payments-api and opened Calendar',
+      canUndo: true,
+    });
+  });
+
+  it('offers no undo when one of the steps would stay', () => {
+    const merged = {
+      ...STEP,
+      text: 'Merge payments-api#318',
+      undoId: null,
+      touched: [{ kind: 'pullRequest', id: 'payments-api#318' }],
+    };
+    const view = viewOf({
+      heard: heardOf({ verdict: 'planned' }),
+      heardTurn: turnOf({ status: 'done', steps: [merged, { ...STEP, index: 1 }] }),
+    });
+    expect(view).toMatchObject({
+      kind: 'done',
+      line: 'Merged payments-api#318 and filtered board by payments-api',
+      canUndo: false,
+    });
+  });
+
+  it('says what it does now, and shows the steps of a phrase with several', () => {
+    const plan = planOf({ kind: 'confirm', text: 'Merge payments-api#318', verb: 'Merge' });
+    const [asking] = plan.steps;
+    if (asking === undefined) {
+      throw new Error('no step');
+    }
+    const merging = {
+      ...asking,
+      status: 'running',
+      pending: null,
+      describe: 'Merge payments-api#318',
+    } as const;
+    const heard = heardOf({ verdict: 'planned' });
+    const heardTurn = turnOf({ status: 'running' });
+    expect(
+      viewOf({ heard, heardTurn, plan: { ...plan, status: 'running', steps: [merging] } }),
+    ).toEqual({
+      kind: 'working',
+      said: 'merge the payments-api branch',
+      doing: 'Merging payments-api#318',
+    });
+    const next = { ...merging, index: 1, status: 'waiting', describe: 'Open Calendar' } as const;
+    expect(
+      viewOf({ heard, heardTurn, plan: { ...plan, status: 'running', steps: [merging, next] } }),
+    ).toMatchObject({
+      steps: {
+        rows: [
+          { index: 0, status: 'running', text: 'Merge payments-api#318' },
+          { index: 1, status: 'waiting', text: 'Open Calendar' },
+        ],
+        more: 0,
+      },
+    });
   });
 
   it('answers with the sentence', () => {

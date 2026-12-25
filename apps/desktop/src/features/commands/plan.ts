@@ -15,11 +15,22 @@ export type Candidate = {
   readonly value: ResolvedValue;
 };
 
+export type StepGrant = {
+  readonly text: string;
+  readonly args: ResolvedArgs;
+  readonly seen: ResolvedArgs | null;
+};
+
+export type CoveredStep = StepGrant & {
+  readonly index: number;
+};
+
 export type PendingConfirm = {
   readonly kind: 'confirm';
   readonly text: string;
   readonly verb: string;
   readonly reason?: 'outsideText';
+  readonly covers?: ReadonlyArray<CoveredStep>;
 };
 
 export type PendingClarify = {
@@ -66,6 +77,7 @@ export type PlanStep = {
   readonly picked: ResolvedArgs;
   readonly pending: PendingStep | null;
   readonly isConfirmed: boolean;
+  readonly grant?: StepGrant | null;
   readonly askedText?: string;
   readonly askedQuestion?: string;
   readonly askedIn?: string | null;

@@ -19,6 +19,7 @@ export const reopenFailedStep = ({ set, planId, stepIndex }: Params): void => {
           reason: null,
           pending: null,
           isConfirmed: false,
+          grant: null,
           outcome: null,
           undoId: null,
           seen: null,
@@ -27,7 +28,13 @@ export const reopenFailedStep = ({ set, planId, stepIndex }: Params): void => {
       return candidate.index > stepIndex &&
         candidate.status === 'skipped' &&
         (candidate.reason === SKIPPED_BY_FAILURE || candidate.onlyIf !== undefined)
-        ? { ...candidate, status: 'waiting' as const, reason: null }
+        ? {
+            ...candidate,
+            status: 'waiting' as const,
+            reason: null,
+            isConfirmed: false,
+            grant: null,
+          }
         : candidate;
     });
     return { voicePlan: { ...plan, steps, status: 'running' as const } };

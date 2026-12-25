@@ -4,6 +4,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import type { CardView } from '../../cardViewOf';
 import { useVoicePorts } from '../../hooks/useVoicePorts';
+import { ActLine } from '../ActLine';
 
 type Props = {
   readonly view: Extract<CardView, { readonly kind: 'done' | 'answer' | 'unheard' }>;
@@ -12,32 +13,37 @@ type Props = {
 export const LineBody = ({ view }: Props) => {
   const ports = useVoicePorts();
   const { pendingKeys, run } = usePendingAction();
+  if (view.kind === 'answer') {
+    return (
+      <div className="line-clamp-3 min-w-0 text-prose text-foreground">
+        <Markdown text={view.markdown} />
+      </div>
+    );
+  }
+  if (view.kind === 'unheard') {
+    return <p className="line-clamp-3 text-prose text-foreground">{view.line}</p>;
+  }
+  const undo = view.canUndo ? (
+    <Button
+      variant="quiet"
+      size="sm"
+      isFlush
+      aria-label={NAMES.undoVoiceCommand}
+      isBusy={pendingKeys.has(view.id)}
+      onClick={() => {
+        void run({
+          key: view.id,
+          failureTitle: NAMES.undoVoiceCommand,
+          task: () => useAppStore.getState().undoHistoryEntry({ entryId: view.id, ports }),
+        });
+      }}
+    >
+      Undo
+    </Button>
+  ) : null;
   return (
-    <div className="flex min-w-0 flex-col items-start gap-default">
-      {view.kind === 'answer' ? (
-        <div className="line-clamp-3 min-w-0 text-prose text-foreground">
-          <Markdown text={view.markdown} />
-        </div>
-      ) : (
-        <p className="line-clamp-3 text-prose text-foreground">{view.line}</p>
-      )}
-      {view.kind === 'done' && view.canUndo ? (
-        <Button
-          variant="quiet"
-          size="sm"
-          aria-label={NAMES.undoVoiceCommand}
-          isBusy={pendingKeys.has(view.id)}
-          onClick={() => {
-            void run({
-              key: view.id,
-              failureTitle: NAMES.undoVoiceCommand,
-              task: () => useAppStore.getState().undoHistoryEntry({ entryId: view.id, ports }),
-            });
-          }}
-        >
-          Undo
-        </Button>
-      ) : null}
-    </div>
+    <ol className="flex min-w-0 flex-col">
+      <ActLine status="done" text={view.line} action={undo} />
+    </ol>
   );
 };

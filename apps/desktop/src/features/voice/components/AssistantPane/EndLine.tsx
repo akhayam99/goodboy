@@ -5,7 +5,6 @@ import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { canRepeatTurnOf } from '../../canRepeatTurnOf';
-import { historyActionOf } from '../../historyActionOf';
 
 type Props = {
   readonly turnId: string;
@@ -16,16 +15,6 @@ type Props = {
 
 export const EndLine = ({ turnId, text, isStopped, ports }: Props) => {
   const { pendingKeys, run } = usePendingAction();
-  const canUndoAll = useAppStore((state) => {
-    const turn = state.voiceTurns[turnId];
-    return (
-      turn !== undefined &&
-      historyActionOf({ entry: turn }) === 'undo' &&
-      turn.steps.filter(
-        (step) => step.status === 'done' && (step.undoId !== null || step.inverse !== null),
-      ).length > 1
-    );
-  });
   const canRetry = useAppStore((state) => {
     const turn = state.voiceTurns[turnId];
     return (
@@ -46,23 +35,6 @@ export const EndLine = ({ turnId, text, isStopped, ports }: Props) => {
         <CircleCheck size={ICON_SIZE.notice} aria-hidden className="shrink-0 text-success" />
       )}
       <span className="min-w-0 flex-1">{text}</span>
-      {canUndoAll ? (
-        <Button
-          variant="quiet"
-          size="sm"
-          aria-label={NAMES.undoVoiceCommand}
-          isBusy={pendingKeys.has(turnId)}
-          onClick={() => {
-            void run({
-              key: turnId,
-              failureTitle: NAMES.undoVoiceCommand,
-              task: () => useAppStore.getState().undoHistoryEntry({ entryId: turnId, ports }),
-            });
-          }}
-        >
-          Undo all
-        </Button>
-      ) : null}
       {canRetry ? (
         <Button
           variant="quiet"

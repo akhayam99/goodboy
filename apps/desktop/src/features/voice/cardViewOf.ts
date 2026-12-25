@@ -6,11 +6,16 @@ import type {
   VoiceSpoken,
   VoiceTurnEntry,
 } from '../../store/slices/voice/state';
+import { answerHeadlineOf } from './answerHeadlineOf';
+import { askQuestionOf } from './askQuestionOf';
+import { canUndoWholeTurnOf } from './canUndoWholeTurnOf';
 import { cardKeyOf } from './cardKeyOf';
+import { cardStepsOf, type CardSteps } from './cardStepsOf';
+import { doingTextOf } from './doingTextOf';
 import { doneTextOf } from './doneTextOf';
+import { foldedLineOf } from './foldedLineOf';
 import { NOT_UNDERSTOOD } from './historyOutcomeOf';
 import { canRepeatTurnOf } from './canRepeatTurnOf';
-import { historyActionOf } from './historyActionOf';
 import { noticeCardOf } from './noticeCardOf';
 import { openChoiceOf } from './openChoiceOf';
 import { UNHEARD_LINE } from './unheardLine';
@@ -35,7 +40,12 @@ export type CardView =
       readonly pendingWords: string;
       readonly note?: string;
     }
-  | { readonly kind: 'working'; readonly said: string }
+  | {
+      readonly kind: 'working';
+      readonly said: string;
+      readonly doing?: string;
+      readonly steps?: CardSteps;
+    }
   | {
       readonly kind: 'question';
       readonly source: 'plan' | 'turn';
@@ -43,6 +53,8 @@ export type CardView =
       readonly stepIndex: number;
       readonly sentence: string;
       readonly options: ReadonlyArray<string>;
+      readonly details?: ReadonlyArray<string | null>;
+      readonly steps?: CardSteps;
     }
   | {
       readonly kind: 'confirm';
@@ -51,6 +63,7 @@ export type CardView =
       readonly sentence: string;
       readonly verb: string;
       readonly reason?: 'outsideText';
+      readonly steps?: CardSteps;
     }
   | {
       readonly kind: 'done';
@@ -86,6 +99,15 @@ type PlanParams = {
   readonly plan: Plan | null;
 };
 
+type StepsField = {
+  readonly steps?: CardSteps;
+};
+
+const stepsFieldOf = ({ plan }: PlanParams): StepsField => {
+  const steps = plan === null ? null : cardStepsOf({ plan });
+  return steps === null || steps.rows.length === 0 ? {} : { steps };
+};
+
 const planAskOf = ({ plan }: PlanParams): CardView | null => {
   const step = plan?.steps.find((candidate) => candidate.status === 'needs');
   if (plan === null || step === undefined || step.pending === null) {
@@ -96,18 +118,24 @@ const planAskOf = ({ plan }: PlanParams): CardView | null => {
       kind: 'confirm',
       id: plan.id,
       stepIndex: step.index,
-      sentence: step.pending.text,
+      sentence: askQuestionOf({ pending: step.pending }),
       verb: step.pending.verb,
+      ...stepsFieldOf({ plan }),
       ...(step.pending.reason === undefined ? {} : { reason: step.pending.reason }),
     };
   }
+  const shown = step.pending.candidates.slice(0, MAX_CHOICES);
   return {
     kind: 'question',
     source: 'plan',
     id: plan.id,
     stepIndex: step.index,
     sentence: step.pending.question,
-    options: step.pending.candidates.slice(0, MAX_CHOICES).map((candidate) => candidate.label),
+    options: shown.map((candidate) => candidate.label),
+    ...(shown.some((candidate) => candidate.detail !== null)
+      ? { details: shown.map((candidate) => candidate.detail) }
+      : {}),
+    ...stepsFieldOf({ plan }),
   };
 };
 
@@ -157,7 +185,8 @@ const turnOutcomeOf = ({ turn }: TurnParams): CardView | null => {
   if (turn === null || turn.status === 'running') {
     return null;
   }
-  const { answer, end } = endsOf({ turn });
+  const { answer: said, end } = endsOf({ turn });
+  const answer = said ?? answerHeadlineOf({ turn });
   if (answer !== null) {
     return { kind: 'answer', id: turn.id, markdown: answer };
   }
@@ -169,7 +198,7 @@ const turnOutcomeOf = ({ turn }: TurnParams): CardView | null => {
   const line =
     lone !== undefined && end === null
       ? (doneTextOf({ text: lone.text }) ?? lone.text)
-      : (end ?? '');
+      : (foldedLineOf({ turn }) ?? end ?? '');
   if (line === '') {
     return null;
   }
@@ -177,7 +206,7 @@ const turnOutcomeOf = ({ turn }: TurnParams): CardView | null => {
     kind: 'done',
     id: turn.id,
     line,
-    canUndo: historyActionOf({ entry: turn }) === 'undo',
+    canUndo: canUndoWholeTurnOf({ turn }),
   };
 };
 
@@ -185,9 +214,26 @@ type HeardParams = {
   readonly heard: VoiceHeard;
   readonly mic: VoiceMic;
   readonly turn: VoiceTurnEntry | null;
+  readonly plan: Plan | null;
 };
 
-const heardCardOf = ({ heard, mic, turn }: HeardParams): CardView => {
+type WorkingParams = {
+  readonly said: string;
+  readonly plan: Plan | null;
+};
+
+const workingCardOf = ({ said, plan }: WorkingParams): CardView => {
+  const running = plan?.steps.find((step) => step.status === 'running');
+  const doing = running?.describe ?? null;
+  return {
+    kind: 'working',
+    said,
+    ...(doing === null ? {} : { doing: doingTextOf({ text: doing }) ?? doing }),
+    ...stepsFieldOf({ plan }),
+  };
+};
+
+const heardCardOf = ({ heard, mic, turn, plan }: HeardParams): CardView => {
   if (heard.verdict === 'working') {
     return { kind: 'working', said: heard.said };
   }
@@ -222,7 +268,7 @@ const heardCardOf = ({ heard, mic, turn }: HeardParams): CardView => {
     return { kind: 'answer', id: heard.id, markdown: heard.question ?? NOT_UNDERSTOOD };
   }
   if (turn !== null && turn.status === 'running') {
-    return { kind: 'working', said: heard.said };
+    return workingCardOf({ said: heard.said, plan: plan?.id === turn.id ? plan : null });
   }
   return turnOutcomeOf({ turn }) ?? NONE;
 };
@@ -235,6 +281,7 @@ type PhraseParams = SpokenParams & {
   readonly heard: VoiceHeard | null;
   readonly mic: VoiceMic;
   readonly turn: VoiceTurnEntry | null;
+  readonly plan: Plan | null;
 };
 
 const spokenCardOf = ({ spoken }: SpokenParams): CardView | null =>
@@ -242,8 +289,8 @@ const spokenCardOf = ({ spoken }: SpokenParams): CardView | null =>
     ? null
     : { kind: 'live', said: spoken.said, pendingWords: spoken.pendingWords };
 
-const phraseCardOf = ({ heard, mic, turn, spoken }: PhraseParams): CardView => {
-  const current = heard === null ? NONE : heardCardOf({ heard, mic, turn });
+const phraseCardOf = ({ heard, mic, turn, plan, spoken }: PhraseParams): CardView => {
+  const current = heard === null ? NONE : heardCardOf({ heard, mic, turn, plan });
   if (current.kind === 'working' || current.kind === 'live' || heard?.verdict === 'listening') {
     return current;
   }
@@ -264,7 +311,7 @@ export const cardViewOf = ({
 }: Params): CardView => {
   const notice = noticeCardOf({ mic, note, dismissedKey: noticeDismissedKey });
   const ask = planAskOf({ plan }) ?? turnChoiceOf({ turn: choiceTurn });
-  const phrase = phraseCardOf({ heard, mic, turn: heardTurn, spoken });
+  const phrase = phraseCardOf({ heard, mic, turn: heardTurn, plan, spoken });
   if (ask === null && notice !== null && phrase.kind === 'live') {
     return { ...phrase, note: notice.line };
   }

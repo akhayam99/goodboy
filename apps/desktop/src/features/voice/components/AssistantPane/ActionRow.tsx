@@ -9,10 +9,10 @@ import { askedLineOf } from '../../askedLineOf';
 import { canRepeatTurnOf } from '../../canRepeatTurnOf';
 import { canRetryStepOf } from '../../canRetryStepOf';
 import { CONFIRM_EXPIRED } from '../../confirmExpired';
-import { doneTextOf } from '../../doneTextOf';
+import { coveredIndexesOf } from '../../coveredIndexesOf';
 import { useStepAsk } from '../../hooks/useStepAsk';
 import { stepTargetOf } from '../../stepTargetOf';
-import { ActionGlyph } from './ActionGlyph';
+import { ActLine } from '../ActLine';
 import { AskedSentence } from './AskedSentence';
 import { ClarifyMessage } from './ClarifyMessage';
 import { ConfirmMessage } from './ConfirmMessage';
@@ -20,10 +20,11 @@ import { ConfirmMessage } from './ConfirmMessage';
 type Props = {
   readonly turnId: string;
   readonly stepIndex: number;
+  readonly isInList: boolean;
   readonly ports: VoicePorts;
 };
 
-export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
+export const ActionRow = ({ turnId, stepIndex, isInList, ports }: Props) => {
   const { pendingKeys, run } = usePendingAction();
   const stored = useAppStore((state) => state.voiceTurns[turnId]?.steps[stepIndex]);
   const live = useAppStore((state) =>
@@ -34,6 +35,11 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
     const isLiveFailure = state.voicePlan?.id === turnId && state.voicePlan.status === 'failed';
     return isLiveFailure || (turn !== undefined && canRepeatTurnOf({ entry: turn }));
   });
+  const isCovered = useAppStore(
+    (state) =>
+      state.voicePlan?.id === turnId &&
+      coveredIndexesOf({ plan: state.voicePlan }).includes(stepIndex),
+  );
   const { pending, asked } = useStepAsk({ turnId, stepIndex });
   const commandId = live?.commandId ?? stored?.commandId;
   const command = ports.commands.find((candidate) => candidate.id === commandId);
@@ -45,21 +51,29 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
     [live, command],
   );
   const view = actionViewOf({ live, stored, command, target });
-  if (pending?.kind === 'confirm' && commandId !== undefined) {
+  if (pending?.kind === 'confirm') {
     return (
       <ConfirmMessage
         planId={turnId}
         stepIndex={stepIndex}
-        commandId={commandId}
         confirm={pending}
+        isInList={isInList}
         ports={ports}
       />
     );
   }
   if (pending?.kind === 'clarify') {
-    return <ClarifyMessage planId={turnId} stepIndex={stepIndex} clarify={pending} ports={ports} />;
+    return (
+      <ClarifyMessage
+        planId={turnId}
+        stepIndex={stepIndex}
+        clarify={pending}
+        isInList={isInList}
+        ports={ports}
+      />
+    );
   }
-  if (view === null) {
+  if (view === null || isCovered) {
     return null;
   }
   const key = `${turnId}:${stepIndex}`;
@@ -68,6 +82,7 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
     <Button
       variant="quiet"
       size="sm"
+      isFlush
       aria-label={NAMES.undoVoiceCommand}
       isBusy={isBusy}
       onClick={() => {
@@ -90,6 +105,7 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
       <Button
         variant="quiet"
         size="sm"
+        isFlush
         aria-label={NAMES.retryVoiceStep}
         isBusy={isBusy}
         onClick={() => {
@@ -103,30 +119,11 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
         {isExpired ? 'Ask again' : 'Retry'}
       </Button>
     ) : null;
-  const isLineReplaced = view.status === 'undone' && view.meta !== null;
-  const text = isLineReplaced
-    ? (view.meta ?? view.text)
-    : view.status === 'done'
-      ? (doneTextOf({ text: view.text }) ?? view.text)
-      : view.text;
+  const text = view.status === 'undone' ? (view.meta ?? view.text) : view.text;
   const reason =
     view.status === 'failed' || view.status === 'skipped' || isExpired ? view.meta : null;
-  const action = retry ?? undo;
-  const line = (
-    <li data-voice-step={view.status} className="flex min-w-0 items-start gap-tight">
-      <ActionGlyph status={view.status} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="line-clamp-2 text-meta text-muted-foreground">{text}</span>
-        {reason === null ? null : <span className="text-meta text-faint-foreground">{reason}</span>}
-      </span>
-      {action === null ? null : (
-        <span data-step-action="" className="flex h-[1lh] shrink-0 items-center text-meta">
-          {action}
-        </span>
-      )}
-    </li>
-  );
-  const sentence = askedLineOf({ asked, text: view.text });
+  const line = <ActLine status={view.status} text={text} reason={reason} action={retry ?? undo} />;
+  const sentence = isInList ? null : askedLineOf({ asked, text: view.text });
   return sentence === null ? (
     line
   ) : (

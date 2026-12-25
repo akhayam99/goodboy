@@ -86,7 +86,10 @@ clarify when two are live, never the first tree in the list.
 steps one by one. For each step it resolves the arguments once and keeps the
 ids on the step, checks `pre`, pauses on `needs` for a clarify or a confirm,
 then runs through `commitAfterConfirm`. A confirm command cannot run without an
-explicit `confirmStep`: the executor throws if it is asked to. The first failure
+explicit `confirmStep`: the executor throws if it is asked to. Steps of the
+same command that need a yes are asked once: the pending confirm lists them in
+`covers`, and the yes leaves a `grant` on each. A step whose text, ids or `seen`
+facts differ from its grant when its turn comes asks again. The first failure
 stops the plan and the later steps are skipped. `retryStep` reruns the failed
 step on its stored ids, then puts back the steps the failure skipped and
 continues with them. A retry of a confirm step asks again, and a confirm step in
@@ -531,7 +534,8 @@ final do calls. One invalid answer gets one retry with the reason.
   only after the write succeeds it submits the option as a typed phrase. A
   second pick on the same turn does nothing. Row Undo calls `undoHistoryEntry`
   with a `stepIndex`, so it undoes that step and no other. Keys while a plan
-  waits are Enter, Esc and 1 to 3, behind the typing guard.
+  waits are Enter, Esc and 1 to 3, behind the typing guard. Enter also confirms
+  from the chat's own box while it is empty (`useBoxEnter`).
 
 A failed step does not end the phrase: the next round sees `Failed: <reason>`.
 A retry of a step runs through the same plan and never runs a done step again.

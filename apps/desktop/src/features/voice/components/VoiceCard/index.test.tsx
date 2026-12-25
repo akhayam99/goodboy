@@ -16,6 +16,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import type { CardView } from '../../cardViewOf';
 import { VoiceCard } from '.';
 
@@ -181,9 +182,10 @@ describe('the voice card', () => {
       reason: 'outsideText',
     } as const;
     show(view);
-    expect(card().querySelector('[data-voice-confirm-line]')?.textContent).toBe(
+    expect(card().querySelector('[data-voice-confirm-reason]')?.textContent).toBe(
       'It asks because this conversation read text from outside the app.',
     );
+    expect(card().querySelector('[data-voice-refusal]')).toBeNull();
 
     act(() => {
       store.setState({
@@ -197,10 +199,45 @@ describe('the voice card', () => {
       });
     });
 
-    expect(card().querySelectorAll('[data-voice-confirm-line]')).toHaveLength(1);
-    expect(card().querySelector('[data-voice-confirm-line]')?.textContent).toBe(
-      "“sure” doesn't confirm this. Say yes or “merge”, or press Enter.",
+    expect(card().querySelector('[data-voice-refusal]')?.textContent).toBe(
+      "“sure” isn't enough. Type “yes”.",
     );
+  });
+
+  it('shows the keys on the buttons, and hides them while you type somewhere else', () => {
+    const outside = document.createElement('input');
+    document.body.append(outside);
+    show({ kind: 'confirm', id: 'turn-one', stepIndex: 0, sentence: 'Merge it?', verb: 'Merge' });
+    const keysOf = () => [...card().querySelectorAll('kbd')].map((key) => key.textContent);
+    expect(keysOf()).toEqual([shortcutGlyphs('voice.confirmStep'), 'Esc']);
+
+    act(() => outside.focus());
+
+    expect(keysOf()).toEqual([]);
+    outside.remove();
+  });
+
+  it('opens the question at its place between the steps', () => {
+    show({
+      kind: 'confirm',
+      id: 'turn-one',
+      stepIndex: 1,
+      sentence: 'Merge payments-api#318?',
+      verb: 'Merge',
+      steps: {
+        rows: [
+          { index: 0, status: 'done', text: 'Open Calendar' },
+          { index: 1, status: 'needs', text: 'Merge payments-api#318' },
+          { index: 2, status: 'waiting', text: 'Archive Retry the webhook' },
+        ],
+        more: 0,
+      },
+    });
+    const rows = [...card().querySelectorAll('[data-card-steps] > li')];
+    expect(rows).toHaveLength(3);
+    expect(rows[0]?.textContent).toBe('Opened Calendar');
+    expect(rows[1]?.querySelector('button')?.textContent).toContain('Merge');
+    expect(rows[2]?.textContent).toBe('Archive Retry the webhook');
   });
 
   it('says what it did and undoes it', () => {

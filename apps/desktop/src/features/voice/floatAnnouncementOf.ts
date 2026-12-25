@@ -19,7 +19,7 @@ const cardTextOf = ({ card }: CardParams): string => {
     return 'Listening';
   }
   if (card.kind === 'working') {
-    return 'Working';
+    return card.doing ?? 'Working';
   }
   if (card.kind === 'question' || card.kind === 'confirm') {
     return card.sentence;
