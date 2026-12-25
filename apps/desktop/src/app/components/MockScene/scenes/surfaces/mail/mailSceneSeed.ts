@@ -391,6 +391,8 @@ export const installMailScene = ({ variant }: VariantParams): void => {
             variant === 'failed'
               ? [{ accountId: ACCOUNT.id, kind: 'network', message: 'The host did not answer' }]
               : [],
+          isCut: false,
+          isPartial: false,
         },
         readAt: NOW - 2 * HOUR_MS,
         error: null,

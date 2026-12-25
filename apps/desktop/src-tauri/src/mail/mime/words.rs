@@ -119,10 +119,16 @@ pub(crate) fn decode_words(raw: &[u8]) -> String {
     decoded.finish()
 }
 
-fn is_hidden_mark(character: char) -> bool {
+pub(crate) fn is_hidden_mark(character: char) -> bool {
     matches!(
         character,
-        '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}'
+        '\u{ad}'
+            | '\u{34f}'
+            | '\u{61c}'
+            | '\u{200b}'..='\u{200f}'
+            | '\u{202a}'..='\u{202e}'
+            | '\u{2060}'..='\u{2069}'
+            | '\u{feff}'
     )
 }
 

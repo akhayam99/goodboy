@@ -1,5 +1,48 @@
+use super::words::is_hidden_mark;
+
 const MAX_HOSTS: usize = 20;
 const MAX_HOST_BYTES: usize = 253;
+const MAX_ADDRESS_BYTES: usize = 2_000;
+const ENCODED: [(char, &str); 6] = [
+    ('"', "%22"),
+    ('\'', "%27"),
+    ('<', "%3C"),
+    ('>', "%3E"),
+    ('(', "%28"),
+    (')', "%29"),
+];
+
+pub(crate) fn written_address(href: &str) -> Option<String> {
+    let clean: String = href
+        .trim()
+        .chars()
+        .filter(|character| !character.is_control() && !is_hidden_mark(*character))
+        .collect();
+    let (scheme, rest) = clean.split_once("://")?;
+    if !(scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("https")) {
+        return None;
+    }
+    if rest.is_empty() {
+        return None;
+    }
+    let mut address = String::with_capacity(clean.len());
+    for character in clean.chars() {
+        if character.is_whitespace() {
+            address.push_str("%20");
+            continue;
+        }
+        match ENCODED.iter().find(|(found, _)| *found == character) {
+            Some((_, code)) => address.push_str(code),
+            None => address.push(character),
+        }
+    }
+    if address.len() <= MAX_ADDRESS_BYTES {
+        return Some(address);
+    }
+    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let authority = &rest[..end];
+    (authority.len() <= MAX_HOST_BYTES).then(|| format!("{scheme}://{authority}/"))
+}
 
 #[derive(Default)]
 pub(crate) struct LinkHosts {

@@ -73,7 +73,7 @@ Mail is off until you connect a mailbox with an app password. Goodboy signs in o
 - **Check** starts an Investigator that only reads your code. It gets the question you see on screen, not the mail
 - **Start session** sends the goal you write. The mail goes with it only when you turn on **Add the text of the mail**, marked as untrusted text, and the session asks before it does something risky
 - A sender logo and the age of a domain send a domain name and nothing else. A logo is asked by itself only for the companies the app lists and for domains you wrote to; for others only when you press **Check sender**. See **Network requests**
-- **Disconnect** removes a mailbox and its password, and **Erase mail data** removes every mailbox and your marks
+- **Disconnect** removes a mailbox and its password, and **Erase mail data** removes every mailbox, your marks and the sender logos kept on disk
 
 ### Your calendar
 

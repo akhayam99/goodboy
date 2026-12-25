@@ -11,6 +11,7 @@ use super::wire::MailAccount;
 use crate::util::lock_or_recover;
 
 const MAX_WATCHED: usize = 20;
+const MAX_REFUSALS: u32 = 3;
 
 pub(crate) type Notify = Arc<dyn Fn(&str) + Send + Sync>;
 
@@ -22,17 +23,19 @@ pub(crate) struct WatchTimings {
     pub backoff_most: Duration,
     pub healthy_after: Duration,
     pub throttle: Duration,
+    pub refused_pause: Duration,
 }
 
 impl Default for WatchTimings {
     fn default() -> Self {
         Self {
-            renew: Duration::from_secs(25 * 60),
+            renew: Duration::from_secs(4 * 60),
             noop: Duration::from_secs(60),
             backoff_first: Duration::from_secs(5),
             backoff_most: Duration::from_secs(10 * 60),
             healthy_after: Duration::from_secs(60),
             throttle: Duration::from_secs(2),
+            refused_pause: Duration::from_secs(5 * 60),
         }
     }
 }
@@ -92,6 +95,8 @@ struct Watcher {
     timings: WatchTimings,
     pace: Pace,
     has_failed: bool,
+    has_signed_in: bool,
+    refusals: u32,
 }
 
 impl Watcher {
@@ -106,6 +111,8 @@ impl Watcher {
         })
         .await
         .map_err(|_| MailError::Timeout(host))??;
+        self.has_signed_in = true;
+        self.refusals = 0;
         self.pace.mark(self.has_failed);
         self.has_failed = false;
         if !has_idle {
@@ -139,13 +146,19 @@ impl Watcher {
             let Err(error) = self.connection().await else {
                 return;
             };
-            log::warn!(
-                "[mail] {} while watching {}",
-                error.kind(),
-                self.account.host.escape_default()
-            );
-            if matches!(error, MailError::SignInRefused(_) | MailError::Refused(_)) {
+            log::warn!("[mail] {} while watching", error.kind());
+            if matches!(error, MailError::Refused(_)) {
                 return;
+            }
+            if matches!(error, MailError::SignInRefused(_)) {
+                if !self.has_signed_in || self.refusals >= MAX_REFUSALS {
+                    return;
+                }
+                let pause = self.timings.refused_pause * (1 << self.refusals);
+                self.refusals += 1;
+                self.has_failed = true;
+                self.pace.rest(Instant::now() + pause).await;
+                continue;
             }
             if started.elapsed() >= self.timings.healthy_after {
                 delay = self.timings.backoff_first;
@@ -214,6 +227,8 @@ impl WatchSet {
                     is_waiting: false,
                 },
                 has_failed: false,
+                has_signed_in: false,
+                refusals: 0,
             };
             let task = tokio::spawn(watcher.run());
             watched.insert(account.id.clone(), Watched { account, task });

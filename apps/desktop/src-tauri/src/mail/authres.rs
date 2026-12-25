@@ -17,25 +17,51 @@ pub(crate) struct Verdict {
 struct Report {
     server: String,
     results: Vec<Vec<String>>,
+    is_well_formed: bool,
 }
 
-fn segments_of(value: &str) -> Vec<Vec<String>> {
-    let mut segments = Vec::new();
-    let mut tokens = Vec::new();
-    let mut token = String::new();
+#[derive(Default)]
+struct Segment {
+    tokens: Vec<String>,
+    has_comment: bool,
+}
+
+#[derive(Default)]
+struct Scan {
+    segments: Vec<Segment>,
+    current: Segment,
+    token: String,
+    is_broken: bool,
+}
+
+impl Scan {
+    fn cut(&mut self) {
+        if !self.token.is_empty() {
+            self.current.tokens.push(std::mem::take(&mut self.token));
+        }
+    }
+
+    fn close(&mut self) {
+        self.cut();
+        self.segments.push(std::mem::take(&mut self.current));
+    }
+}
+
+fn may_follow_quote(next: Option<&char>) -> bool {
+    next.is_none_or(|next| next.is_whitespace() || matches!(next, ';' | '(' | '@' | '.'))
+}
+
+fn scan(value: &str) -> Scan {
+    let mut scan = Scan::default();
     let mut is_quoted = false;
     let mut is_escaped = false;
     let mut depth = 0u32;
-    let cut = |token: &mut String, tokens: &mut Vec<String>| {
-        if !token.is_empty() {
-            tokens.push(std::mem::take(token));
-        }
-    };
-    for character in value.chars() {
+    let mut characters = value.chars().peekable();
+    while let Some(character) = characters.next() {
         if is_escaped {
             is_escaped = false;
             if depth == 0 {
-                token.push(character);
+                scan.token.push(character);
             }
             continue;
         }
@@ -47,46 +73,109 @@ fn segments_of(value: &str) -> Vec<Vec<String>> {
             match character {
                 '(' => depth = depth.saturating_add(1),
                 ')' => depth -= 1,
+                '"' => scan.is_broken = true,
                 _ => {}
             }
             continue;
         }
         if character == '"' {
-            is_quoted = !is_quoted;
-            token.push(character);
+            let is_opening = !is_quoted;
+            let is_misplaced = match is_opening {
+                true => !(scan.token.is_empty() || scan.token.ends_with(['=', '.'])),
+                false => !may_follow_quote(characters.peek()),
+            };
+            scan.is_broken = scan.is_broken || is_misplaced;
+            is_quoted = is_opening;
+            scan.token.push(character);
             continue;
         }
         if is_quoted {
-            token.push(character);
+            scan.token.push(character);
             continue;
         }
         match character {
             '(' => {
                 depth = 1;
-                cut(&mut token, &mut tokens);
+                scan.current.has_comment = true;
+                scan.cut();
             }
-            ';' => {
-                cut(&mut token, &mut tokens);
-                segments.push(std::mem::take(&mut tokens));
-            }
-            space if space.is_whitespace() => cut(&mut token, &mut tokens),
-            other => token.push(other),
+            ')' => scan.is_broken = true,
+            ';' => scan.close(),
+            space if space.is_whitespace() => scan.cut(),
+            other => scan.token.push(other),
         }
     }
-    cut(&mut token, &mut tokens);
-    segments.push(tokens);
-    segments
+    scan.is_broken = scan.is_broken || is_quoted || is_escaped || depth > 0;
+    scan.close();
+    scan
+}
+
+fn pair_of(token: &str) -> Option<(&str, &str)> {
+    token
+        .split_once('=')
+        .filter(|(key, value)| !key.is_empty() && !value.is_empty())
+}
+
+fn method_of(segment: &Segment) -> Option<String> {
+    let (method, _) = pair_of(segment.tokens.first()?)?;
+    let name = method.split('/').next()?;
+    let is_name = !name.is_empty()
+        && name
+            .chars()
+            .all(|character| character.is_ascii_alphanumeric() || character == '-');
+    is_name.then(|| name.to_ascii_lowercase())
+}
+
+fn is_result_line(segment: &Segment) -> bool {
+    if let [only] = segment.tokens.as_slice() {
+        if only.eq_ignore_ascii_case("none") {
+            return true;
+        }
+    }
+    let Some(method) = method_of(segment) else {
+        return false;
+    };
+    let properties = &segment.tokens[1..];
+    if !properties.iter().all(|token| pair_of(token).is_some()) {
+        return false;
+    }
+    let is_spf = method == "spf";
+    if is_spf && segment.has_comment && properties.is_empty() {
+        return false;
+    }
+    is_spf
+        || !properties
+            .iter()
+            .filter_map(|token| pair_of(token))
+            .any(|(key, _)| {
+                key.eq_ignore_ascii_case("smtp.mailfrom") || key.eq_ignore_ascii_case("smtp.helo")
+            })
 }
 
 fn report_of(value: &[u8]) -> Option<Report> {
-    let mut segments = segments_of(&String::from_utf8_lossy(value)).into_iter();
-    let server = segments.next()?.first()?.to_ascii_lowercase();
+    let scanned = scan(&String::from_utf8_lossy(value));
+    let is_broken = scanned.is_broken;
+    let mut segments = scanned.segments.into_iter();
+    let server = segments.next()?.tokens.first()?.to_ascii_lowercase();
     if server.contains('=') {
         return None;
     }
+    let results: Vec<Segment> = segments
+        .filter(|segment| !segment.tokens.is_empty() || segment.has_comment)
+        .collect();
+    let spf_lines = results
+        .iter()
+        .filter(|segment| method_of(segment).as_deref() == Some("spf"))
+        .count();
+    let is_well_formed = !is_broken && spf_lines <= 1 && results.iter().all(is_result_line);
     Some(Report {
         server: server.trim_end_matches('.').to_string(),
-        results: segments.filter(|segment| !segment.is_empty()).collect(),
+        results: results
+            .into_iter()
+            .map(|segment| segment.tokens)
+            .filter(|tokens| !tokens.is_empty())
+            .collect(),
+        is_well_formed,
     })
 }
 
@@ -167,6 +256,13 @@ fn has_passed(segment: &[String]) -> bool {
         .is_some_and(|(_, result)| result.eq_ignore_ascii_case("pass"))
 }
 
+fn has_failed(segment: &[String]) -> bool {
+    segment
+        .first()
+        .and_then(|token| token.split_once('='))
+        .is_some_and(|(_, result)| result.eq_ignore_ascii_case("fail"))
+}
+
 fn signer_of(segment: &[String]) -> Option<String> {
     property(segment, "header.d").or_else(|| {
         let identity = property(segment, "header.i")?;
@@ -187,32 +283,38 @@ fn trusted_reports(headers: &Headers, imap_host: &str) -> Vec<Report> {
 pub(crate) fn verdict_of(headers: &Headers, imap_host: &str, from: &str) -> Verdict {
     let reports = trusted_reports(headers, imap_host);
     let first_reporting = |method: &str| {
-        reports
-            .iter()
-            .find(|report| {
-                report
-                    .results
-                    .iter()
-                    .any(|segment| is_method(segment, method))
-            })
+        reports.iter().find(|report| {
+            report
+                .results
+                .iter()
+                .any(|segment| is_method(segment, method))
+        })
+    };
+    let lines = |report: Option<&Report>, method: &str| -> Vec<Vec<String>> {
+        report
             .into_iter()
             .flat_map(|report| report.results.iter())
-            .filter(move |segment| is_method(segment, method))
-            .collect::<Vec<_>>()
+            .filter(|segment| is_method(segment, method))
+            .cloned()
+            .collect()
     };
-    let dmarc = first_reporting("dmarc");
-    let is_verified = !dmarc.is_empty()
+    let dmarc_report = first_reporting("dmarc");
+    let dmarc = lines(dmarc_report, "dmarc");
+    let is_verified = dmarc_report.is_some_and(|report| report.is_well_formed)
         && dmarc.iter().all(|segment| {
             has_passed(segment)
                 && property(segment, "header.from").is_some_and(|domain| is_aligned(&domain, from))
         });
-    let signed_by = first_reporting("dkim")
-        .into_iter()
-        .filter(|segment| has_passed(segment))
-        .filter_map(|segment| signer_of(segment))
-        .find(|signer| is_aligned(signer, from));
+    let signed_by = lines(
+        first_reporting("dkim").filter(|report| report.is_well_formed),
+        "dkim",
+    )
+    .iter()
+    .filter(|segment| has_passed(segment))
+    .filter_map(|segment| signer_of(segment))
+    .find(|signer| is_aligned(signer, from));
     Verdict {
-        is_reported: !dmarc.is_empty(),
+        is_reported: is_verified || dmarc.iter().any(|segment| has_failed(segment)),
         is_verified,
         signed_by,
     }

@@ -1,4 +1,4 @@
-use super::cache::logo_dir;
+use super::cache::{forget_logos, logo_dir};
 use super::dns::Resolver;
 use super::domain::Domain;
 use super::failure::SenderFailure;
@@ -15,14 +15,8 @@ fn data_dir() -> Result<std::path::PathBuf, SenderFailure> {
     app_paths::data_dir().map_err(|error| SenderFailure::Failed(error.to_string()))
 }
 
-fn logged<T>(domain: &Domain, result: Result<T, SenderFailure>) -> Result<T, SenderFailure> {
-    result.inspect_err(|failure| {
-        log::warn!(
-            "mail sender check of {} failed: {}",
-            domain.as_str(),
-            failure.kind()
-        );
-    })
+fn logged<T>(result: Result<T, SenderFailure>) -> Result<T, SenderFailure> {
+    result.inspect_err(|failure| log::warn!("mail sender check failed: {}", failure.kind()))
 }
 
 #[tauri::command]
@@ -39,7 +33,7 @@ pub async fn mail_sender_logo(domain: String) -> Result<MailSenderLogo, SenderFa
         now_ms: now_ms(),
     })
     .await;
-    logged(&domain, result)
+    logged(result)
 }
 
 #[tauri::command]
@@ -54,5 +48,11 @@ pub async fn mail_domain_age(domain: String) -> Result<MailDomainAge, SenderFail
         now_ms: now_ms(),
     })
     .await;
-    logged(&domain, result)
+    logged(result)
+}
+
+#[tauri::command]
+pub async fn mail_forget_logos() -> Result<(), SenderFailure> {
+    forget_logos(&logo_dir(&data_dir()?))
+        .map_err(|_| SenderFailure::Failed("the sender logos were not removed".to_string()))
 }

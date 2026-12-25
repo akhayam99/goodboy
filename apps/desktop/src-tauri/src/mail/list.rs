@@ -1,173 +1,291 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashSet};
+use std::sync::atomic::Ordering;
 
-use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::task::JoinSet;
-use tokio::time::timeout;
+use tokio::time::{timeout, Instant};
 
 use super::account::{checked_account, open, Deps};
 use super::boxes::find_boxes;
+use super::cache::{AccountCache, LastRead};
+use super::dial::BoxStream;
 use super::error::MailError;
-use super::imap::bodystructure::{leaves, text_leaf, Leaf};
-use super::imap::date::{internal_date_ms, search_date};
-use super::imap::fetch::{fetch, search_since, Fetched};
+use super::imap::date::search_date;
+use super::imap::fetch::search_since;
 use super::imap::session::Session;
-use super::message::{message_of, RawMail};
+use super::load::{load, Chunk, Loaded};
 use super::wire::{
     MailAccount, MailAccountFailure, MailBoxName, MailList, MailListRequest, MailMessage,
 };
 
 const MAX_ACCOUNTS: usize = 20;
 const MAX_PER_BOX: usize = 500;
-const BATCH: usize = 50;
-const PART_BYTES: usize = 16 * 1024;
-const HEAD_ITEMS: &str = "UID INTERNALDATE RFC822.SIZE BODY.PEEK[HEADER]<0.65536> BODYSTRUCTURE";
+const BATCH: usize = 100;
+const MAX_CONNECTIONS: usize = 8;
+const SAME_SINCE_MS: u64 = 60 * 1000;
 
-struct Found {
-    head: Fetched,
-    at: i64,
-    leaves: Vec<Leaf>,
-}
-
-async fn parts<S: AsyncRead + AsyncWrite + Unpin>(
-    session: &mut Session<S>,
-    wanted: BTreeMap<String, Vec<u32>>,
-) -> Result<HashMap<u32, Vec<u8>>, MailError> {
-    let mut found = HashMap::new();
-    for (section, uids) in wanted {
-        let items = format!("UID BODY.PEEK[{section}]<0.{PART_BYTES}>");
-        for part in fetch(session, &uids, &items).await? {
-            let Some(bytes) = part.section(&section) else {
-                continue;
-            };
-            found.insert(part.uid, bytes[..bytes.len().min(PART_BYTES)].to_vec());
-        }
-    }
-    Ok(found)
-}
-
-struct BoxRead<'a> {
-    account: &'a MailAccount,
+struct Plan {
     mailbox: MailBoxName,
+    name: Vec<u8>,
+    wanted: Vec<u32>,
+}
+
+#[derive(Default)]
+struct Progress {
+    gained: usize,
+    is_complete: bool,
+    trouble: Option<MailError>,
+}
+
+struct Link<'a> {
+    deps: &'a Deps,
+    account: &'a MailAccount,
+    session: Option<Session<BoxStream>>,
+    selected: Vec<u8>,
+    connections: usize,
+}
+
+impl Link<'_> {
+    async fn session(&mut self) -> Result<&mut Session<BoxStream>, MailError> {
+        let session = match self.session.take() {
+            Some(session) => session,
+            None => {
+                self.connections += 1;
+                self.selected.clear();
+                open(self.deps, self.account).await?
+            }
+        };
+        Ok(self.session.insert(session))
+    }
+
+    async fn examine(&mut self, name: &[u8]) -> Result<(), MailError> {
+        self.session().await?;
+        if self.selected == name {
+            return Ok(());
+        }
+        self.session().await?.examine(name).await?;
+        self.selected = name.to_vec();
+        Ok(())
+    }
+
+    async fn load(
+        &mut self,
+        name: &[u8],
+        chunk: Chunk<'_>,
+    ) -> Result<Result<Loaded, MailError>, MailError> {
+        self.examine(name).await?;
+        let found = load(self.session().await?, chunk).await;
+        let Err(error) = found else {
+            return Ok(found);
+        };
+        self.session = None;
+        if self.connections >= MAX_CONNECTIONS {
+            return Err(error);
+        }
+        Ok(Err(error))
+    }
+}
+
+struct Reading<'a> {
+    link: Link<'a>,
+    cache: &'a mut AccountCache,
+    progress: &'a mut Progress,
     since: i64,
 }
 
-impl BoxRead<'_> {
-    async fn read<S: AsyncRead + AsyncWrite + Unpin>(
-        &self,
-        session: &mut Session<S>,
-    ) -> Result<Vec<MailMessage>, MailError> {
-        let uids = search_since(session, &search_date(self.since), MAX_PER_BOX).await?;
-        let mut items = Vec::new();
-        for batch in uids.chunks(BATCH) {
-            items.extend(self.batch(session, batch).await?);
+impl Reading<'_> {
+    async fn plan(&mut self) -> Result<Vec<Plan>, MailError> {
+        let boxes = find_boxes(self.link.session().await?).await?;
+        let listed = [
+            (Some(b"INBOX".to_vec()), MailBoxName::Inbox),
+            (boxes.sent, MailBoxName::Sent),
+        ];
+        let mut plans = Vec::new();
+        for (name, mailbox) in listed {
+            let Some(name) = name else {
+                self.cache.mailbox(mailbox).renew(None);
+                continue;
+            };
+            let session = self.link.session().await?;
+            let validity = session.examine(&name).await?;
+            let search = search_since(session, &search_date(self.since), MAX_PER_BOX).await?;
+            self.link.selected.clone_from(&name);
+            let cache = self.cache.mailbox(mailbox);
+            cache.renew(validity);
+            cache.retain(&search.uids);
+            cache.is_cut = search.is_cut;
+            let wanted = search
+                .uids
+                .into_iter()
+                .rev()
+                .filter(|uid| cache.is_wanted(*uid))
+                .collect();
+            plans.push(Plan {
+                mailbox,
+                name,
+                wanted,
+            });
         }
-        Ok(items)
+        Ok(plans)
     }
 
-    async fn batch<S: AsyncRead + AsyncWrite + Unpin>(
-        &self,
-        session: &mut Session<S>,
+    async fn take(
+        &mut self,
+        plan: &Plan,
         uids: &[u32],
-    ) -> Result<Vec<MailMessage>, MailError> {
-        let found: Vec<Found> = fetch(session, uids, HEAD_ITEMS)
-            .await?
-            .into_iter()
-            .map(|head| Found {
-                at: head
-                    .internal_date
-                    .as_deref()
-                    .and_then(internal_date_ms)
-                    .unwrap_or(self.since),
-                leaves: head.structure.as_ref().map(leaves).unwrap_or_default(),
-                head,
-            })
-            .filter(|found| found.at >= self.since)
-            .collect();
-        let mut texts: BTreeMap<String, Vec<u32>> = BTreeMap::new();
-        let mut calendars: BTreeMap<String, Vec<u32>> = BTreeMap::new();
-        for mail in &found {
-            if let Some(leaf) = text_leaf(&mail.leaves) {
-                texts
-                    .entry(leaf.section.clone())
-                    .or_default()
-                    .push(mail.head.uid);
+        is_last_try: bool,
+    ) -> Result<Vec<u32>, MailError> {
+        let chunk = Chunk {
+            account_id: &self.link.account.id,
+            mailbox: plan.mailbox,
+            since: self.since,
+            uids,
+            is_last_try,
+        };
+        let mails: Vec<MailMessage> = match self.link.load(&plan.name, chunk).await? {
+            Ok(loaded) => {
+                if loaded.is_refused {
+                    let session = self.link.session().await?;
+                    self.progress.trouble = Some(session.refused());
+                }
+                loaded.mails
             }
-            if let Some(leaf) = mail.leaves.iter().find(|leaf| leaf.is_calendar()) {
-                calendars
-                    .entry(leaf.section.clone())
-                    .or_default()
-                    .push(mail.head.uid);
+            Err(error) => {
+                self.progress.trouble = Some(error);
+                Vec::new()
+            }
+        };
+        let found: HashSet<u32> = mails.iter().map(|mail| mail.uid).collect();
+        let cache = self.cache.mailbox(plan.mailbox);
+        for mail in mails {
+            cache.keep(mail);
+        }
+        self.progress.gained += found.len();
+        Ok(uids
+            .iter()
+            .copied()
+            .filter(|uid| !found.contains(uid))
+            .collect())
+    }
+
+    async fn chunk(&mut self, plan: &Plan, uids: &[u32]) -> Result<(), MailError> {
+        let is_alone = uids.len() == 1;
+        let missing = self.take(plan, uids, is_alone).await?;
+        for uid in missing {
+            if !is_alone && self.take(plan, &[uid], true).await?.is_empty() {
+                continue;
+            }
+            self.cache.mailbox(plan.mailbox).skip(uid);
+            self.progress.gained += 1;
+        }
+        Ok(())
+    }
+
+    async fn run(&mut self) -> Result<(), MailError> {
+        let started = Instant::now();
+        let plans = self.plan().await?;
+        let most = plans
+            .iter()
+            .map(|plan| plan.wanted.len().div_ceil(BATCH))
+            .max()
+            .unwrap_or_default();
+        for round in 0..most {
+            for plan in &plans {
+                let Some(uids) = plan.wanted.chunks(BATCH).nth(round) else {
+                    continue;
+                };
+                if self.progress.gained > 0 && started.elapsed() >= self.link.deps.limits.slice {
+                    return Ok(());
+                }
+                self.chunk(plan, uids).await?;
+                self.cache.trim(self.link.deps.limits.cache_bytes);
             }
         }
-        let texts = parts(session, texts).await?;
-        let calendars = parts(session, calendars).await?;
-        let host = session.host().to_string();
-        Ok(found
-            .iter()
-            .map(|mail| {
-                let body =
-                    text_leaf(&mail.leaves).zip(texts.get(&mail.head.uid).map(Vec::as_slice));
-                let raw = RawMail {
-                    account_id: &self.account.id,
-                    imap_host: &host,
-                    mailbox: self.mailbox,
-                    uid: mail.head.uid,
-                    at: mail.at,
-                    header: mail.head.section("HEADER").unwrap_or_default(),
-                    leaves: &mail.leaves,
-                    body,
-                    calendar: calendars.get(&mail.head.uid).map(Vec::as_slice),
-                };
-                message_of(raw, PART_BYTES)
-            })
-            .collect())
+        self.progress.is_complete = true;
+        Ok(())
+    }
+}
+
+struct AccountRead {
+    items: Vec<MailMessage>,
+    failure: Option<MailError>,
+    is_partial: bool,
+    is_cut: bool,
+}
+
+fn snapshot(cache: &AccountCache, last: &LastRead, since: i64) -> AccountRead {
+    AccountRead {
+        items: cache.items(since),
+        failure: last.failure.clone(),
+        is_partial: last.is_partial,
+        is_cut: cache.is_cut(),
+    }
+}
+
+async fn refresh(
+    deps: &Deps,
+    account: &MailAccount,
+    cache: &mut AccountCache,
+    since: i64,
+) -> LastRead {
+    let mut progress = Progress::default();
+    let mut reading = Reading {
+        link: Link {
+            deps,
+            account,
+            session: None,
+            selected: Vec::new(),
+            connections: 0,
+        },
+        cache,
+        progress: &mut progress,
+        since,
+    };
+    let ended = timeout(deps.limits.account, reading.run()).await;
+    let is_nothing_read = cache.is_empty() && progress.trouble.is_some();
+    let failure = match ended {
+        Ok(Err(error)) => Some(error),
+        Ok(Ok(())) if is_nothing_read => progress.trouble.clone(),
+        Ok(Ok(())) => None,
+        Err(_) if progress.gained > 0 && !is_nothing_read => None,
+        Err(_) => Some(MailError::Timeout(account.host.clone())),
+    };
+    if is_nothing_read {
+        cache.forget_tries();
+    }
+    LastRead {
+        since,
+        is_partial: failure.is_none() && !progress.is_complete,
+        failure,
     }
 }
 
 async fn read_account(
-    deps: &Deps,
-    account: &MailAccount,
-    since: i64,
-) -> Result<Vec<MailMessage>, MailError> {
-    let mut session = open(deps, account).await?;
-    let boxes = find_boxes(&mut session).await?;
-    let wanted = [
-        (Some(b"INBOX".to_vec()), MailBoxName::Inbox),
-        (boxes.sent, MailBoxName::Sent),
-    ];
-    let mut items = Vec::new();
-    for (name, mailbox) in wanted {
-        let Some(name) = name else {
-            continue;
-        };
-        session.examine(&name).await?;
-        let read = BoxRead {
-            account,
-            mailbox,
-            since,
-        };
-        items.extend(read.read(&mut session).await?);
-    }
-    Ok(items)
-}
-
-async fn read_in_time(
     deps: Deps,
     account: MailAccount,
     since: i64,
-) -> Result<Vec<MailMessage>, MailError> {
-    let endpoint = checked_account(&account)?;
-    timeout(deps.limits.account, read_account(&deps, &account, since))
-        .await
-        .map_err(|_| MailError::Timeout(endpoint.host))?
+) -> Result<AccountRead, MailError> {
+    checked_account(&account)?;
+    let slot = deps.cache.slot(&account.id);
+    let seen = slot.finished.load(Ordering::SeqCst);
+    let mut cache = slot.state.lock().await;
+    cache.belongs_to(&account);
+    let shared = cache
+        .last
+        .as_ref()
+        .filter(|_| slot.finished.load(Ordering::SeqCst) != seen)
+        .filter(|last| last.since.abs_diff(since) < SAME_SINCE_MS);
+    if let Some(last) = shared {
+        return Ok(snapshot(&cache, last, since));
+    }
+    let last = refresh(&deps, &account, &mut cache, since).await;
+    let read = snapshot(&cache, &last, since);
+    cache.last = Some(last);
+    slot.finished.fetch_add(1, Ordering::SeqCst);
+    Ok(read)
 }
 
 fn failure_of(account: &MailAccount, error: &MailError) -> MailAccountFailure {
-    log::warn!(
-        "[mail] {} while reading {}",
-        error.kind(),
-        account.host.escape_default()
-    );
+    log::warn!("[mail] {} while reading", error.kind());
     MailAccountFailure {
         account_id: account.id.clone(),
         kind: error.kind().to_string(),
@@ -185,7 +303,7 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
         .collect();
     let mut tasks = JoinSet::new();
     for (index, account) in accounts.iter().enumerate() {
-        let read = read_in_time(deps.clone(), account.clone(), request.since);
+        let read = read_account(deps.clone(), account.clone(), request.since);
         tasks.spawn(async move { (index, read.await) });
     }
     let mut results = BTreeMap::new();
@@ -195,18 +313,27 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
         };
         results.insert(index, result);
     }
-    let mut items = Vec::new();
-    let mut failed_accounts = Vec::new();
+    let mut list = MailList {
+        items: Vec::new(),
+        failed_accounts: Vec::new(),
+        is_cut: false,
+        is_partial: false,
+    };
     for (index, account) in accounts.iter().enumerate() {
         let lost = || Err(MailError::Failed("the mail task stopped".to_string()));
         match results.remove(&index).unwrap_or_else(lost) {
-            Ok(found) => items.extend(found),
-            Err(error) => failed_accounts.push(failure_of(account, &error)),
+            Ok(read) => {
+                list.items.extend(read.items);
+                list.is_cut = list.is_cut || read.is_cut;
+                list.is_partial = list.is_partial || read.is_partial;
+                if let Some(error) = read.failure {
+                    list.failed_accounts.push(failure_of(account, &error));
+                }
+            }
+            Err(error) => list.failed_accounts.push(failure_of(account, &error)),
         }
     }
-    items.sort_by(|left, right| right.at.cmp(&left.at).then(right.uid.cmp(&left.uid)));
-    MailList {
-        items,
-        failed_accounts,
-    }
+    list.items
+        .sort_by(|left, right| right.at.cmp(&left.at).then(right.uid.cmp(&left.uid)));
+    list
 }

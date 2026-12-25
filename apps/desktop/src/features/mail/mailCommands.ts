@@ -52,6 +52,7 @@ export const mailCommands = {
     invokeCommand<MailAccount>('mail_connect', { request }),
   forget: ({ accountId }: AccountParams): Promise<void> =>
     invokeCommand<void>('mail_forget', { accountId }),
+  forgetLogos: (): Promise<void> => invokeCommand<void>('mail_forget_logos'),
   list: ({ request }: ListParams): Promise<MailList> =>
     invokeCommand<MailList>('mail_list', { request }),
   text: ({ account, box, uid }: TextParams): Promise<string> =>

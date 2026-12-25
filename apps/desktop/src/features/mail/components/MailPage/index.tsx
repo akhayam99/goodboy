@@ -190,18 +190,25 @@ export const MailPage = ({ workspaceId }: Props) => {
                 <SkeletonRows label="Reading your mail" count={4} />
               ) : (
                 <MailWrittenDomainsContext.Provider value={writtenDomains}>
-                  <MailHome
-                    board={board}
-                    folded={folded}
-                    openPile={openPile}
-                    cursor={cursor}
-                    actions={actions}
-                    onOpen={selection.open}
-                    onToggleZone={toggleZone}
-                    onTogglePile={(name) =>
-                      setOpenPile((current) => (current === name ? null : name))
-                    }
-                  />
+                  <>
+                    <MailHome
+                      board={board}
+                      folded={folded}
+                      openPile={openPile}
+                      cursor={cursor}
+                      actions={actions}
+                      onOpen={selection.open}
+                      onToggleZone={toggleZone}
+                      onTogglePile={(name) =>
+                        setOpenPile((current) => (current === name ? null : name))
+                      }
+                    />
+                    {read.isCut ? (
+                      <p className="text-meta text-muted-foreground">
+                        Older mail of the last 30 days isn't shown
+                      </p>
+                    ) : null}
+                  </>
                 </MailWrittenDomainsContext.Provider>
               )}
             </>

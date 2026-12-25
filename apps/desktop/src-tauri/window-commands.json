@@ -322,6 +322,7 @@
     "mail_connect",
     "mail_domain_age",
     "mail_forget",
+    "mail_forget_logos",
     "mail_list",
     "mail_put_draft",
     "mail_sender_logo",

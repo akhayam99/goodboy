@@ -64,3 +64,18 @@ fn a_flood_of_parts_is_capped() {
     let many = PLAIN.repeat(150);
     assert_eq!(read(&format!("({many} \"mixed\")")).len(), MAX_PARTS);
 }
+
+#[test]
+fn an_empty_plain_part_gives_way_to_the_html_one() {
+    let blank = "(\"text\" \"plain\" NIL NIL NIL \"7bit\" 2 1 NIL NIL NIL NIL)";
+    let found = read(&format!("({blank} {HTML} \"alternative\" NIL NIL NIL)"));
+    assert_eq!(
+        text_leaf(&found).map(|leaf| leaf.section.as_str()),
+        Some("2")
+    );
+    let found = read(blank);
+    assert_eq!(
+        text_leaf(&found).map(|leaf| leaf.section.as_str()),
+        Some("1")
+    );
+}

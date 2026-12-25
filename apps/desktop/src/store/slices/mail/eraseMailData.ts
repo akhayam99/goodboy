@@ -22,6 +22,7 @@ export const eraseMailData = ({ set, get }: SliceDeps) => {
             for (const account of await listMailAccounts({ db: tauriDatabase })) {
               await mailCommands.forget({ accountId: account.id });
             }
+            await mailCommands.forgetLogos();
             await eraseStoredMailData({ db: tauriDatabase });
           },
           commit: () => {

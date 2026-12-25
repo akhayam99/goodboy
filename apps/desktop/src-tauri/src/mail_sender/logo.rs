@@ -87,10 +87,7 @@ pub(super) async fn sender_logo<R: Resolve, W: Web>(
         budget: cache::LOGO_BUDGET,
     });
     if let Err(error) = written {
-        log::warn!(
-            "mail sender logo of {domain} was not kept: {}",
-            error.kind()
-        );
+        log::warn!("a mail sender logo was not kept: {}", error.kind());
     }
     Ok(MailSenderLogo {
         domain: domain.to_string(),
@@ -139,7 +136,7 @@ async fn fetch<R: Resolve, W: Web>(
     let leaf = match leaf {
         Ok(leaf) => leaf,
         Err(refusal) => {
-            log::info!("mail sender logo of {domain} refused: {refusal:?}");
+            log::info!("a mail sender logo was refused: {refusal:?}");
             return Ok(Fetched::kept(None));
         }
     };

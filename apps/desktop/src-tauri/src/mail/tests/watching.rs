@@ -14,6 +14,7 @@ fn timings() -> WatchTimings {
         backoff_most: Duration::from_millis(80),
         healthy_after: Duration::from_secs(30),
         throttle: Duration::from_millis(300),
+        refused_pause: Duration::from_millis(20),
     }
 }
 
@@ -163,4 +164,39 @@ async fn an_id_goodboy_did_not_make_is_refused_and_nothing_starts() {
     let error = set.replace(plan(vec![account], &deps, &heard)).unwrap_err();
     assert_eq!(error.kind(), "refused");
     assert!(set.running().is_empty());
+}
+
+#[tokio::test]
+async fn a_flag_change_is_not_news() {
+    let server = FakeServer::start(Script::default()).await;
+    let (deps, _) = server.deps();
+    let account = connected(&deps).await;
+    let (set, heard) = (WatchSet::default(), Heard::default());
+    set.replace(plan(vec![account], &deps, &heard)).unwrap();
+    eventually(|| count_of(&server, "IDLE") == 1).await;
+    server
+        .news
+        .send("* 4 FETCH (FLAGS (\\Seen))".to_string())
+        .unwrap();
+    server.news.send("* 1 RECENT".to_string()).unwrap();
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert_eq!(heard.count(), 0);
+    server.news.send("* 5 EXISTS".to_string()).unwrap();
+    eventually(|| heard.count() == 1).await;
+}
+
+#[tokio::test]
+async fn a_refusal_after_a_good_sign_in_is_tried_again_before_the_watch_stops() {
+    let server = FakeServer::start(Script::default()).await;
+    let (deps, vault) = server.deps();
+    let account = connected(&deps).await;
+    let (set, heard) = (WatchSet::default(), Heard::default());
+    set.replace(plan(vec![account], &deps, &heard)).unwrap();
+    eventually(|| count_of(&server, "IDLE") == 1).await;
+    for value in vault.entries.lock().unwrap().values_mut() {
+        *value = value.replace('\u{e8}', "e");
+    }
+    server.news.send("hang up".to_string()).unwrap();
+    eventually(|| set.running().is_empty()).await;
+    assert_eq!(count_of(&server, "LOGIN ? ?"), 6);
 }

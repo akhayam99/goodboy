@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
 import {
   brandId,
@@ -112,7 +112,12 @@ const payment = ({ domain, isVerified, uid }: PaymentParams) =>
 
 type ListParams = { readonly items: ReadonlyArray<MailMessage> };
 
-const listed = ({ items }: ListParams): MailList => ({ items, failedAccounts: [] });
+const listed = ({ items }: ListParams): MailList => ({
+  items,
+  failedAccounts: [],
+  isCut: false,
+  isPartial: false,
+});
 
 type Handlers = Readonly<Record<string, unknown>>;
 
@@ -220,6 +225,14 @@ describe('the mail page', () => {
     await waitFor(() => expect(useAppStore.getState().mailWaiting[harborline]).toBe(0), WAIT);
   });
 
+  it('says when the mailbox holds more than the list', async () => {
+    stubMail({ handlers: { mail_list: { ...listed({ items: [ASK()] }), isCut: true } } });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+
+    await screen.findByText("Older mail of the last 30 days isn't shown", undefined, WAIT);
+  });
+
   it('takes a mail away with Done and brings it back with Undo', async () => {
     await connectBox();
     render(<Page workspaceId={harborline} />);
@@ -298,7 +311,7 @@ describe('the mail page', () => {
       },
     });
 
-    fireEvent.focus(window);
+    await act(() => useAppStore.getState().loadMail({ workspaceId: harborline }));
 
     await screen.findByText("Couldn't read your mail", undefined, WAIT);
     screen.getByRole('button', { name: /^Open Nora Vale/ });

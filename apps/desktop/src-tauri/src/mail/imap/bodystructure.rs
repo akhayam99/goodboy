@@ -5,6 +5,7 @@ use crate::mail::mime::words::{decode_words, tidy_line};
 const MAX_PARTS: usize = 100;
 const MAX_PARAMS: usize = 64;
 const MAX_NESTING: usize = 16;
+const BLANK_PART_BYTES: u64 = 4;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Leaf {
@@ -185,7 +186,13 @@ pub(crate) fn text_leaf(leaves: &[Leaf]) -> Option<&Leaf> {
             .iter()
             .find(|leaf| !leaf.is_attached && leaf.mime_type == wanted)
     };
-    body("text/plain").or_else(|| body("text/html"))
+    let filled = |leaf: &&Leaf| leaf.size > BLANK_PART_BYTES;
+    let (plain, html) = (body("text/plain"), body("text/html"));
+    plain
+        .filter(filled)
+        .or_else(|| html.filter(filled))
+        .or(plain)
+        .or(html)
 }
 
 #[cfg(test)]

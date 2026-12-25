@@ -53,7 +53,32 @@ fn word(line: &[u8], index: usize) -> &[u8] {
 
 pub(crate) fn is_news(line: &[u8]) -> bool {
     let number = word(line, 1);
-    word(line, 0) == b"*" && !number.is_empty() && number.iter().all(u8::is_ascii_digit)
+    let kind = word(line, 2);
+    word(line, 0) == b"*"
+        && !number.is_empty()
+        && number.iter().all(u8::is_ascii_digit)
+        && !kind.eq_ignore_ascii_case(b"FETCH")
+        && !kind.eq_ignore_ascii_case(b"RECENT")
+}
+
+fn status_of(line: &[u8]) -> Option<Status> {
+    match word(line, 1).to_ascii_uppercase().as_slice() {
+        b"OK" => Some(Status::Ok),
+        b"NO" => Some(Status::No),
+        b"BAD" => Some(Status::Bad),
+        _ => None,
+    }
+}
+
+fn validity_of(untagged: &[Vec<Chunk>]) -> Option<u32> {
+    untagged.iter().find_map(|response| {
+        let Some(Chunk::Text(line)) = response.first() else {
+            return None;
+        };
+        let line = String::from_utf8_lossy(line).to_ascii_uppercase();
+        let (_, rest) = line.split_once("[UIDVALIDITY ")?;
+        rest.split_once(']')?.0.parse().ok()
+    })
 }
 
 pub(crate) struct Session<S> {
@@ -131,6 +156,9 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
     ) -> Result<Option<Status>, MailError> {
         loop {
             let response = self.response().await?;
+            if response.is_empty() {
+                continue;
+            }
             let Some(Chunk::Text(line)) = response.first() else {
                 return Err(self.broken());
             };
@@ -147,12 +175,9 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
             if word(line, 0) != tag.as_bytes() {
                 return Err(self.broken());
             }
-            let status = word(line, 1).to_ascii_uppercase();
-            return match status.as_slice() {
-                b"OK" => Ok(Some(Status::Ok)),
-                b"NO" => Ok(Some(Status::No)),
-                b"BAD" => Ok(Some(Status::Bad)),
-                _ => Err(self.broken()),
+            return match status_of(line) {
+                Some(status) => Ok(Some(status)),
+                None => Err(self.broken()),
             };
         }
     }
@@ -191,13 +216,74 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
             .map_err(|_| self.timed_out())?
     }
 
+    async fn tagged(
+        &mut self,
+        waiting: &mut Vec<String>,
+        untagged: &mut Vec<Vec<Chunk>>,
+    ) -> Result<Status, MailError> {
+        let step = self.step;
+        loop {
+            let response = timeout(step, self.response())
+                .await
+                .map_err(|_| self.timed_out())??;
+            if response.is_empty() {
+                continue;
+            }
+            let Some(Chunk::Text(line)) = response.first() else {
+                return Err(self.broken());
+            };
+            if word(line, 0) == b"*" {
+                if untagged.len() >= MAX_UNTAGGED {
+                    return Err(self.read_error(ReadError::TooBig));
+                }
+                untagged.push(response);
+                continue;
+            }
+            let Some(at) = waiting
+                .iter()
+                .position(|tag| tag.as_bytes() == word(line, 0))
+            else {
+                return Err(self.broken());
+            };
+            let status = status_of(line).ok_or_else(|| self.broken())?;
+            waiting.swap_remove(at);
+            return Ok(status);
+        }
+    }
+
+    pub(crate) async fn pipeline(&mut self, commands: &[String]) -> Result<Reply, MailError> {
+        self.buffer.renew_allowance();
+        let mut pending = Vec::new();
+        let mut waiting = Vec::new();
+        for command in commands {
+            self.tag += 1;
+            let tag = format!("A{}", self.tag);
+            pending.extend_from_slice(format!("{tag} {command}\r\n").as_bytes());
+            waiting.push(tag);
+        }
+        let step = self.step;
+        timeout(step, self.write(&pending))
+            .await
+            .map_err(|_| self.timed_out())??;
+        let mut untagged = Vec::new();
+        let mut status = Status::Ok;
+        while !waiting.is_empty() {
+            let found = self.tagged(&mut waiting, &mut untagged).await?;
+            if found != Status::Ok {
+                status = found;
+            }
+        }
+        Ok(Reply { status, untagged })
+    }
+
+    pub(crate) fn refused(&self) -> MailError {
+        MailError::Failed(format!("{} refused a mail command", self.host))
+    }
+
     pub(crate) async fn expect(&mut self, parts: &[Part<'_>]) -> Result<Reply, MailError> {
         let reply = self.command(parts).await?;
         if reply.status != Status::Ok {
-            return Err(MailError::Failed(format!(
-                "{} refused a mail command",
-                self.host
-            )));
+            return Err(self.refused());
         }
         Ok(reply)
     }
@@ -239,10 +325,11 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
         Ok(())
     }
 
-    pub(crate) async fn examine(&mut self, mailbox: &[u8]) -> Result<(), MailError> {
-        self.expect(&[Part::Text("EXAMINE "), Part::Literal(mailbox)])
+    pub(crate) async fn examine(&mut self, mailbox: &[u8]) -> Result<Option<u32>, MailError> {
+        let reply = self
+            .expect(&[Part::Text("EXAMINE "), Part::Literal(mailbox)])
             .await?;
-        Ok(())
+        Ok(validity_of(&reply.untagged))
     }
 
     pub(crate) async fn noop(&mut self) -> Result<bool, MailError> {

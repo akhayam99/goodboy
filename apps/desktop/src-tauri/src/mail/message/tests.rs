@@ -215,3 +215,44 @@ fn an_invite_and_the_attachments_come_from_the_structure() {
     assert_eq!(mail.attachments[0].name, "offerta.pdf");
     assert_eq!(mail.attachments[0].size, 5_700);
 }
+
+#[test]
+fn a_link_of_an_html_mail_is_written_after_its_text_with_its_real_address() {
+    let mail = read(
+        "Subject: Sign in\r\n",
+        "text/html",
+        "7bit",
+        "<p>Open <a href=\"https://evil.example/a (b)?x=1&amp;y=2\">bank.example</a> now</p><p><a href=\"https://acme.example/\">https://acme.example</a> <a href=\"mailto:a@acme.example\">write</a> <a href=\"https://img.acme.example/go\"><img src=x></a></p><a hidden href=\"https://hidden.example\">no</a>",
+    );
+    assert_eq!(
+        mail.text,
+        "Open bank.example (https://evil.example/a%20%28b%29?x=1&y=2) now\n\nhttps://acme.example write (https://img.acme.example/go)"
+    );
+    let long = format!(
+        "<a href=\"https://acme.example/{}\">go</a>",
+        "a".repeat(5_000)
+    );
+    let mail = read("Subject: s\r\n", "text/html", "7bit", &long);
+    assert_eq!(mail.text, "go (https://acme.example/)");
+}
+
+#[test]
+fn the_text_carries_no_direction_marks_or_zero_width_characters() {
+    let mail = read(
+        "Subject: s\r\n",
+        "text/plain",
+        "8bit",
+        "pay\u{200b}pal \u{202e}moc.elpmaxe\u{2066}",
+    );
+    assert_eq!(mail.text, "paypal moc.elpmaxe");
+}
+
+#[test]
+fn a_very_long_references_header_is_read_once() {
+    let refs: String = (0..20_000).map(|index| format!("<{index}>")).collect();
+    let header = format!("References: {refs}\r\n");
+    let started = std::time::Instant::now();
+    let mail = read(&header, "text/plain", "7bit", "");
+    assert_eq!(mail.refs.len(), MAX_REFS);
+    assert!(started.elapsed() < std::time::Duration::from_secs(1));
+}
