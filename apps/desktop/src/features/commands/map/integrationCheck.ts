@@ -1,3 +1,4 @@
+import { formatError } from '@goodboy/ui';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import type { IntegrationArg } from './integrationArg';
@@ -55,7 +56,18 @@ export const INTEGRATION_CHECK: AnyVoiceCommand = commandFromStoreWrite<Integrat
       if (facts.credentialId === null) {
         return { isOk: false, reason: GONE };
       }
-      await state.checkIntegrationKey({ credentialId: facts.credentialId });
+      try {
+        await state.checkIntegrationKey({ workspaceId, credentialId: facts.credentialId });
+      } catch (error) {
+        return { isOk: false, reason: formatError(error) };
+      }
+      const status = env.getState().integrationKeyChecks[facts.credentialId]?.status;
+      if (status === 'refused') {
+        return { isOk: false, reason: `${facts.label} no longer accepts its key.` };
+      }
+      if (status === 'missing') {
+        return { isOk: false, reason: `The ${facts.label} key is missing.` };
+      }
       return { isOk: true, touched: [{ kind: 'setting', id: tool }] };
     },
   },

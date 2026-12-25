@@ -10,10 +10,10 @@ export type KeyBinding = Exclude<IntegrationBinding, GithubIntegrationBinding>;
 
 type Params = {
   readonly binding: KeyBinding;
-  readonly secret: string;
+  readonly secret: string | null;
 };
 
-export const verifyReplacementKey = async ({ binding, secret }: Params): Promise<void> => {
+export const verifyKey = async ({ binding, secret }: Params): Promise<void> => {
   const { credentialId } = binding;
   switch (binding.provider) {
     case 'linear':

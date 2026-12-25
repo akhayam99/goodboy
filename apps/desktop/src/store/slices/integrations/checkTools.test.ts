@@ -56,6 +56,11 @@ const sentryBinding = ({ workspaceId }: BindingParams): IntegrationBinding => ({
   updatedAt: AT,
 });
 
+const HOSTS_ANSWER = {
+  linear_validate_connection: { id: 'u-1', name: 'Mara Quint' },
+  sentry_validate_connection: { id: '1', slug: 'payments-api', name: 'payments-api' },
+};
+
 type SecretPayload = {
   readonly credentialId?: string;
 };
@@ -82,13 +87,13 @@ beforeEach(async () => {
 describe('checkTools', () => {
   it('writes the key state and the time of each key the named workspace uses', async () => {
     const calls = vi.fn((payload: SecretPayload) => payload.credentialId === LINEAR_KEY);
-    stubStoryInvoke({ integration_credential_has_secret: calls });
+    stubStoryInvoke({ ...HOSTS_ANSWER, integration_credential_has_secret: calls });
 
     await useAppStore.getState().checkTools({ workspaceId: HARBORLINE });
 
     const checks = useAppStore.getState().integrationKeyChecks;
-    expect(checks[LINEAR_KEY]).toMatchObject({ isPresent: true });
-    expect(checks[SENTRY_KEY]).toMatchObject({ isPresent: false });
+    expect(checks[LINEAR_KEY]).toMatchObject({ status: 'works' });
+    expect(checks[SENTRY_KEY]).toMatchObject({ status: 'missing' });
     expect(checks[SENTRY_KEY]?.checkedAt).toBeGreaterThan(0);
     expect(calls.mock.calls.map(([payload]) => payload.credentialId)).toEqual([
       LINEAR_KEY,
@@ -98,16 +103,17 @@ describe('checkTools', () => {
 
   it('keeps the last key state and stores the failure on the named workspace', async () => {
     useAppStore.setState({
-      integrationKeyChecks: { [LINEAR_KEY]: { isPresent: true, checkedAt: 1 } },
+      integrationKeyChecks: { [LINEAR_KEY]: { status: 'works', checkedAt: 1 } },
     });
     stubStoryInvoke({
+      ...HOSTS_ANSWER,
       integration_credential_has_secret: () => Promise.reject(new Error('keychain locked')),
     });
 
     await useAppStore.getState().checkTools({ workspaceId: NORTHWIND, isForced: true });
 
     expect(useAppStore.getState().integrationKeyChecks[LINEAR_KEY]).toEqual({
-      isPresent: true,
+      status: 'works',
       checkedAt: 1,
     });
     expect(useAppStore.getState().toolCheckErrors).toEqual({ [NORTHWIND]: 'keychain locked' });
@@ -115,7 +121,7 @@ describe('checkTools', () => {
 
   it('clears the failure once a later check of the same workspace succeeds', async () => {
     const answers = [Promise.reject(new Error('keychain locked')), Promise.resolve(true)];
-    stubStoryInvoke({ integration_credential_has_secret: () => answers.shift() });
+    stubStoryInvoke({ ...HOSTS_ANSWER, integration_credential_has_secret: () => answers.shift() });
 
     await useAppStore.getState().checkTools({ workspaceId: NORTHWIND, isForced: true });
     expect(useAppStore.getState().toolCheckErrors[NORTHWIND]).toBe('keychain locked');
@@ -125,12 +131,29 @@ describe('checkTools', () => {
     expect(useAppStore.getState().toolCheckErrors[NORTHWIND]).toBeUndefined();
   });
 
+  it('turns a key red that ended since the last check', async () => {
+    useAppStore.setState({
+      integrationKeyChecks: { [LINEAR_KEY]: { status: 'works', checkedAt: 1 } },
+    });
+    stubStoryInvoke({
+      integration_credential_has_secret: true,
+      linear_validate_connection: () =>
+        Promise.reject({ kind: 'http', message: '401', failureKind: 'bad_credentials' }),
+    });
+
+    await useAppStore.getState().checkTools({ workspaceId: NORTHWIND });
+
+    expect(useAppStore.getState().integrationKeyChecks[LINEAR_KEY]?.status).toBe('refused');
+    expect(useAppStore.getState().toolCheckErrors[NORTHWIND]).toBeUndefined();
+  });
+
   it('drops a late failure of an older check and keeps each workspace its own result', async () => {
     const answers: Array<{
       readonly resolve: (value: boolean) => void;
       readonly reject: (reason: Error) => void;
     }> = [];
     stubStoryInvoke({
+      ...HOSTS_ANSWER,
       integration_credential_has_secret: () =>
         new Promise<boolean>((resolve, reject) => {
           answers.push({ resolve, reject });
@@ -156,7 +179,7 @@ describe('checkTools', () => {
 
   it('skips a tool checked less than a minute ago, unless forced', async () => {
     const calls = vi.fn(() => true);
-    stubStoryInvoke({ integration_credential_has_secret: calls });
+    stubStoryInvoke({ ...HOSTS_ANSWER, integration_credential_has_secret: calls });
 
     await useAppStore.getState().checkTools({ workspaceId: NORTHWIND });
     await useAppStore.getState().checkTools({ workspaceId: NORTHWIND });
@@ -169,6 +192,7 @@ describe('checkTools', () => {
   it('drops a late answer for an older check of the same tool', async () => {
     const answers: Array<(value: boolean) => void> = [];
     stubStoryInvoke({
+      ...HOSTS_ANSWER,
       integration_credential_has_secret: () =>
         new Promise<boolean>((resolve) => {
           answers.push(resolve);
@@ -182,6 +206,6 @@ describe('checkTools', () => {
     answers[0]?.(false);
     await first;
 
-    expect(useAppStore.getState().integrationKeyChecks[LINEAR_KEY]?.isPresent).toBe(true);
+    expect(useAppStore.getState().integrationKeyChecks[LINEAR_KEY]?.status).toBe('works');
   });
 });

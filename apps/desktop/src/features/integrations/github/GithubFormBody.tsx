@@ -3,6 +3,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { ConnectForm } from '../components/ConnectForm';
 import { IntegrationConnectedRow } from '../components/IntegrationConnectedRow';
+import { GhMissingNotice } from './GithubAccountRows/GhMissingNotice';
 import { useGithubConnection } from './useGithubConnection';
 import { ICON_SIZE } from '@goodboy/ui';
 
@@ -16,7 +17,10 @@ const TOKEN_CREATE_URL = 'https://github.com/settings/tokens/new?scopes=repo&des
 const TOKEN_LIST_URL = 'https://github.com/settings/tokens';
 
 export const GithubFormBody = ({ workspaceId, onConnected, shouldAutoFocus = false }: Props) => {
-  const { status } = useGithubConnection({ workspaceId });
+  const { status, refresh } = useGithubConnection({ workspaceId });
+  const globalStatus = useAppStore((s) => s.githubStatus);
+  const refreshGithubStatus = useAppStore((s) => s.refreshGithubStatus);
+  const isGhMissing = (status ?? globalStatus)?.available === false;
   const setGithubToken = useAppStore((s) => s.setGithubToken);
   const clearGithubToken = useAppStore((s) => s.clearGithubToken);
 
@@ -29,6 +33,17 @@ export const GithubFormBody = ({ workspaceId, onConnected, shouldAutoFocus = fal
         disconnectDescription="Deletes this workspace's key. The gh CLI stays signed in."
         onDisconnect={async () => {
           await clearGithubToken({ workspaceId });
+        }}
+      />
+    );
+  }
+
+  if (isGhMissing) {
+    return (
+      <GhMissingNotice
+        onCheck={() => {
+          refresh();
+          void refreshGithubStatus();
         }}
       />
     );

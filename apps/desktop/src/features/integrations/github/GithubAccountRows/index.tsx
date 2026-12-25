@@ -39,7 +39,7 @@ export const GithubAccountRows = ({ workspaceId, workspaceName, connection }: Pr
   }
 
   if (!status.available) {
-    return <GhMissingNotice />;
+    return <GhMissingNotice onCheck={() => void check()} />;
   }
 
   return (

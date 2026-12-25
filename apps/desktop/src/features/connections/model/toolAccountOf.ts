@@ -1,4 +1,4 @@
-import type { KeyBinding } from '../../../store/slices/integrations/verifyReplacementKey';
+import type { KeyBinding } from '../../../store/slices/integrations/verifyKey';
 
 export type ToolAccount = {
   readonly who: string;

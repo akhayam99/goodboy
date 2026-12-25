@@ -75,7 +75,10 @@ const typeKey = (value: string): void => {
 
 describe('IntegrationDetail', () => {
   it('shows what the tool does in the workspace with the counts Tasks wrote', async () => {
-    stubStoryInvoke({ integration_credential_has_secret: true });
+    stubStoryInvoke({
+      integration_credential_has_secret: true,
+      gitlab_validate_connection: GITLAB_USER,
+    });
     renderGitlab();
 
     const uses = await screen.findByRole('region', { name: 'In Harborline' });
@@ -95,7 +98,10 @@ describe('IntegrationDetail', () => {
           answer = resolve;
         }),
     );
-    stubStoryInvoke({ integration_credential_has_secret: hasSecret });
+    stubStoryInvoke({
+      integration_credential_has_secret: hasSecret,
+      gitlab_validate_connection: GITLAB_USER,
+    });
     renderGitlab();
 
     const again = await screen.findByRole('button', { name: 'Check GitLab again' });
@@ -120,13 +126,27 @@ describe('IntegrationDetail', () => {
     expect(screen.queryByRole('button', { name: /Disconnect/ })).toBeNull();
   });
 
+  it('turns red and offers a new key when the host refuses the saved one', async () => {
+    stubStoryInvoke({
+      integration_credential_has_secret: true,
+      gitlab_validate_connection: () =>
+        Promise.reject({ kind: 'http', message: 'http error 401', failureKind: 'bad_credentials' }),
+    });
+    renderGitlab();
+
+    const alert = await screen.findByRole('alert');
+    within(alert).getByText('GitLab no longer accepts this key.');
+    within(alert).getByRole('button', { name: 'Paste a new key' });
+    screen.getByText('Key refused');
+  });
+
   it('keeps the old state and the typed key when the host refuses, then saves on retry', async () => {
     let isRefused = true;
     stubStoryInvoke({
       integration_credential_has_secret: false,
       gitlab_validate_connection: () => {
         if (isRefused) {
-          throw new Error('401 Unauthorized');
+          throw { kind: 'http', message: 'http error 401', failureKind: 'bad_credentials' };
         }
         return GITLAB_USER;
       },

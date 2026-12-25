@@ -33,10 +33,10 @@ export const IntegrationConnectedRow = ({
   onDisconnect,
 }: Props) => {
   const label = integrationLabel({ provider });
-  const isKeyMissing = useAppStore(
-    (state) =>
-      provider !== 'github' &&
-      selectIntegrationKeyCheck({ state, credentialId })?.isPresent === false,
+  const keyStatus = useAppStore((state) =>
+    provider === 'github'
+      ? null
+      : (selectIntegrationKeyCheck({ state, credentialId })?.status ?? null),
   );
   const reportError = useAppStore((state) => state.reportError);
   const [isArmed, setIsArmed] = useState(false);
@@ -72,7 +72,8 @@ export const IntegrationConnectedRow = ({
             <span className="truncate font-mono text-meta text-muted-foreground">{secondary}</span>
           ) : null}
         </div>
-        {isKeyMissing ? <Chip kind="state" tone="danger" label="Key missing" /> : null}
+        {keyStatus === 'missing' ? <Chip kind="state" tone="danger" label="Key missing" /> : null}
+        {keyStatus === 'refused' ? <Chip kind="state" tone="danger" label="Key refused" /> : null}
         {badge != null ? <Chip kind="state" tone="neutral" bordered label={badge} /> : null}
         {hasHeaderDisconnect ? null : (
           <ConfirmPopover

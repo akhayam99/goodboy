@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { appScrollIntoView } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
-import type { KeyBinding } from '../../../../store/slices/integrations/verifyReplacementKey';
+import type { KeyBinding } from '../../../../store/slices/integrations/verifyKey';
+import { hasKeyProblemOf } from '../../model/hasKeyProblemOf';
 import type { ToolState } from '../../model/toolStateOf';
 import { ToolUsesSection } from '../ToolUsesSection';
 import { AccountSection } from './AccountSection';
 import { CHANNELS_SECTION_ID } from './channelsSectionId';
-import { KeyMissingNotice } from './KeyMissingNotice';
+import { KeyProblemNotice } from './KeyProblemNotice';
 import { ToolOwnSections } from './ToolOwnSections';
 
 type Props = {
@@ -23,17 +24,18 @@ const openChannels = (): void => {
 
 export const ToolBody = ({ workspaceId, workspaceName, binding, label, toolState }: Props) => {
   const [isReplacing, setIsReplacing] = useState(false);
-  const isKeyMissing = toolState.kind === 'keyMissing';
+  const hasKeyProblem = hasKeyProblemOf({ toolState });
   const replace = () => setIsReplacing(true);
   const done = () => setIsReplacing(false);
 
   return (
     <>
-      {isKeyMissing ? (
-        <KeyMissingNotice
+      {hasKeyProblem ? (
+        <KeyProblemNotice
           workspaceId={workspaceId}
           binding={binding}
           label={label}
+          isRefused={toolState.kind === 'keyRefused'}
           isReplacing={isReplacing}
           onReplace={replace}
           onReplaceDone={done}
@@ -43,7 +45,7 @@ export const ToolBody = ({ workspaceId, workspaceName, binding, label, toolState
         workspaceId={workspaceId}
         workspaceName={workspaceName}
         tool={binding.provider}
-        isPaused={isKeyMissing}
+        isPaused={hasKeyProblem}
         onOpenChannels={openChannels}
       />
       <AccountSection
