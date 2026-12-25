@@ -4,6 +4,7 @@ import type { AutoDelegation } from '@goodboy/db';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { ICON_SIZE, InteractiveRow, cn, prefersReducedMotion } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
+import { NAMES } from '../../../shared/utils/names';
 import { ObjectMenuArea } from '../../actions/ObjectMenuArea';
 import { agentKindPalette } from '../../session/agent-kind';
 import { WorkTimeContext } from '../../workTreeModel/workTimeSource';
@@ -11,6 +12,7 @@ import { delegationClosedOf } from '../delegationClosedOf';
 import { delegationSentenceOf } from '../delegationSentenceOf';
 import { displayPlacesOf } from '../displayPlacesOf';
 import { addressLabelOf } from '../graph/addressLabelOf';
+import { AgentAsks } from './AgentAsks';
 import { AgentBrowserLine } from './AgentBrowserLine';
 import { agentCardOf } from './agentCardOf';
 import { agentNewsOf } from './agentNewsOf';
@@ -30,6 +32,7 @@ import type { DelegationCardModel } from './delegationCardOf';
 import { DelegationClock } from './DelegationClock';
 import { useAgentLive } from './hooks/useAgentLive';
 import { useAgentRetry } from './hooks/useAgentRetry';
+import { useRowAsks } from './hooks/useRowAsks';
 import { leadCard } from './leadCard';
 import { shortPathsOf } from './shortPathsOf';
 
@@ -49,6 +52,7 @@ type Props = {
   readonly tries?: ReadonlyArray<AgentTry>;
   readonly estimateKey: EstimateKey | null;
   readonly artifacts: ReadonlyArray<ArtifactLinkModel>;
+  readonly isAskOwner?: boolean;
   readonly isEntering?: boolean;
   readonly isSettling?: boolean;
   readonly children?: ReactNode;
@@ -84,6 +88,7 @@ export const AgentRow = ({
   tries = NO_TRIES,
   estimateKey,
   artifacts,
+  isAskOwner = false,
   isEntering = false,
   isSettling = false,
   children = null,
@@ -91,9 +96,12 @@ export const AgentRow = ({
   onOpenArtifact,
 }: Props) => {
   const agentId = card.childAgentId;
-  const state = shownStateOf({ card, isNotOk });
+  const { asks, isAsking } = useRowAsks({ sessionId, agentId, isAskOwner });
+  const ownState = shownStateOf({ card, isNotOk });
+  const state = isAsking ? 'needsYou' : ownState;
   const isRunning = state === 'running';
   const isWaiting = state === 'queued';
+  const isHeld = isAsking && ownState === 'running';
   const lines = agentCardOf({ card });
   const source = useContext(WorkTimeContext);
   const [isTryOpen, setIsTryOpen] = useState(() =>
@@ -103,7 +111,7 @@ export const AgentRow = ({
     sessionId,
     delegation,
     isRunning,
-    hasMoreWork: moreWork !== null,
+    hasOwnWords: moreWork !== null || revision !== null,
   });
   const retry = useAgentRetry({ sessionId, agentId, rootAgentId, status: card.status.state });
   const isStoppedByUser = useAppStore(
@@ -111,22 +119,28 @@ export const AgentRow = ({
       state === 'stopped' &&
       store.sessionPhaseRuns[sessionId]?.find((agent) => agent.id === agentId)?.stoppedBy === 'you',
   );
-  const news = agentNewsOf({
-    card,
-    lines,
-    state,
-    places: displayPlacesOf({ delegations: [delegation] }),
-    revision,
-    handoff,
-    reason: delegationSentenceOf({ delegation }),
-    closed: delegationClosedOf({ delegation }),
-    isStoppedByUser,
-    moreWork,
-    ...live,
-  });
+  const news = isHeld
+    ? 'Waits for your answer'
+    : agentNewsOf({
+        card,
+        lines,
+        state: ownState,
+        places: displayPlacesOf({ delegations: [delegation] }),
+        revision,
+        handoff,
+        reason: delegationSentenceOf({ delegation }),
+        closed: delegationClosedOf({ delegation }),
+        isStoppedByUser,
+        moreWork,
+        ...live,
+      });
   const role = addressLabelOf({ noun: card.roleLabel, number });
   const title = shortPathsOf({ text: name });
-  const word = isWaiting ? waitText : (lines.verdict?.word ?? card.status.word);
+  const word = isWaiting
+    ? waitText
+    : isAsking
+      ? NAMES.needsYou
+      : (lines.verdict?.word ?? card.status.word);
   const isMoving = !prefersReducedMotion();
   const ring = agentRingOf({
     state,
@@ -152,7 +166,21 @@ export const AgentRow = ({
           </>
         ) : null
       }
-      asks={children}
+      asks={
+        isAskOwner || children !== null ? (
+          <>
+            {isAskOwner ? (
+              <AgentAsks
+                sessionId={sessionId}
+                agentId={agentId}
+                asks={asks}
+                isAnswerShown={card.isOpen}
+              />
+            ) : null}
+            {children}
+          </>
+        ) : null
+      }
       surface={({ content }) => (
         <div
           data-agents-row={delegation.id}
@@ -200,7 +228,7 @@ export const AgentRow = ({
           ) : (
             <DelegationClock
               agentId={agentId}
-              isLive={card.status.isLive}
+              isLive={card.status.isLive && !isAsking}
               estimateKey={estimateKey}
             />
           )

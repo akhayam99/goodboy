@@ -2,6 +2,12 @@ import type { ComponentType } from 'react';
 import { AgentRowsScene } from './AgentRowsScene';
 
 export const AGENT_ROWS_SCENES = {
+  'agent-rows-asks': () => <AgentRowsScene stage="asks" />,
+  'agent-rows-asks-360': () => <AgentRowsScene stage="asks" isNarrow />,
+  'agent-rows-own-page': () => <AgentRowsScene stage="asks" shownKey="write" />,
+  'agent-rows-own-page-360': () => <AgentRowsScene stage="asks" shownKey="write" isNarrow />,
+  'agent-rows-own-push': () => <AgentRowsScene stage="pushes" shownKey="write" />,
+  'agent-rows-own-push-360': () => <AgentRowsScene stage="pushes" shownKey="write" isNarrow />,
   'agent-rows-pushes': () => <AgentRowsScene stage="pushes" />,
   'agent-rows-pushes-360': () => <AgentRowsScene stage="pushes" isNarrow />,
   'agent-rows-states': () => <AgentRowsScene stage="states" />,

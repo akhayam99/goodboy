@@ -32,10 +32,10 @@ export const AgentRowFrame = ({
   );
   const hasMore = below !== null || asks !== null;
   return (
-    <li {...dataAttributes} className="flex min-w-0 flex-col gap-1">
+    <li {...dataAttributes} className="flex min-w-0 flex-col gap-tight">
       {surface === undefined ? content : surface({ content })}
       {hasMore ? (
-        <div className={COLUMNS}>
+        <div className={cn(COLUMNS, 'has-[>[data-agent-asks]:only-child:empty]:hidden')}>
           {below === null ? null : (
             <div className="col-start-2 flex min-w-0 flex-col gap-1">{below}</div>
           )}
@@ -43,7 +43,7 @@ export const AgentRowFrame = ({
             <div
               data-agent-asks=""
               className={cn(
-                'col-start-2 flex min-w-0 flex-col gap-1',
+                'col-start-2 flex min-w-0 flex-col gap-1 empty:hidden',
                 '@max-[480px]/agents:col-span-2 @max-[480px]/agents:col-start-1',
               )}
             >

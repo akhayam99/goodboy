@@ -1,7 +1,6 @@
 import type { AutoDelegation } from '@goodboy/db';
-import { displayPlacesOf } from '../displayPlacesOf';
-import { displayTextOf } from '../displayTextOf';
 import { joinNouns } from '../joinNouns';
+import { delegationProjectOf } from './delegationProjectOf';
 
 const NAMED_PROJECTS = 3;
 
@@ -20,18 +19,8 @@ export type GroupFacts = Readonly<{
   projectOf: (params: ProjectParams) => string | null;
 }>;
 
-const shownProjectOf = ({ delegation }: ProjectParams): string | null => {
-  const mount = delegation.target['mountName'];
-  if (typeof mount !== 'string') {
-    return null;
-  }
-  const places = displayPlacesOf({ delegations: [delegation] });
-  const name = displayTextOf({ text: mount, places });
-  return name === '' ? null : name;
-};
-
 const shownProjectsOf = ({ delegations }: Pick<Params, 'delegations'>): ReadonlyArray<string> => [
-  ...new Set(delegations.flatMap((delegation) => shownProjectOf({ delegation }) ?? [])),
+  ...new Set(delegations.flatMap((delegation) => delegationProjectOf({ delegation }) ?? [])),
 ];
 
 export const groupFactsOf = ({ delegations, all, hasHead }: Params): GroupFacts => {
@@ -41,6 +30,6 @@ export const groupFactsOf = ({ delegations, all, hasHead }: Params): GroupFacts 
   const named = isNamed ? `in ${joinNouns({ nouns: projects })}` : `in ${projects.length} projects`;
   return {
     where: projects.length === 0 ? '' : named,
-    projectOf: ({ delegation }) => (isTold ? null : shownProjectOf({ delegation })),
+    projectOf: ({ delegation }) => (isTold ? null : delegationProjectOf({ delegation })),
   };
 };

@@ -91,6 +91,14 @@ describe('the agent rows scenes', () => {
     );
   });
 
+  it('opens one ask under its agent and keeps the next one as a line under its own', async () => {
+    await mount({ id: 'agent-rows-asks' });
+
+    expect(screen.getAllByRole('group', { name: 'Run this command?' })).toHaveLength(1);
+    screen.getByText('1 of 2');
+    screen.getByRole('button', { name: /^When does a delivery count as stuck\? waits/ });
+  });
+
   it('starts an old run with its first group folded and the live one whole', async () => {
     await mount({ id: 'agent-rows-story' });
 

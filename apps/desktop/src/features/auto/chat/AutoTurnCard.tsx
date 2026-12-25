@@ -11,6 +11,7 @@ import { groupDetailOf } from './groupDetailOf';
 import { groupFactsOf } from './groupFactsOf';
 import { groupTriesOf } from './groupTriesOf';
 import { useAgentsTime } from './hooks/useAgentsTime';
+import { useAskingAgentIds } from './hooks/useAskingAgentIds';
 import { isGroupFoldableOf } from './isGroupFoldableOf';
 import { leadCard } from './leadCard';
 import { leadRunsOf } from './leadRunsOf';
@@ -29,6 +30,7 @@ type Props = {
 const NO_LEAD_LINES: ReadonlyArray<InsertionLeadLine> = [];
 
 export const AutoTurnCard = ({
+  sessionId,
   view,
   delegations,
   agents,
@@ -48,7 +50,9 @@ export const AutoTurnCard = ({
     all: view.delegations,
     hasHead,
   });
-  const time = useAgentsTime({ agentIds: rows.map((row) => row.card.childAgentId) });
+  const agentIds = rows.map((row) => row.card.childAgentId);
+  const time = useAgentsTime({ agentIds });
+  const isAsking = useAskingAgentIds({ sessionId, agentIds }).length > 0;
   const [returnCard] = useState(() => leadCard.read({}));
   const isStopped = states.every((state) => state === 'stopped');
   return (
@@ -62,7 +66,11 @@ export const AutoTurnCard = ({
       past={isStopped ? `${name} stopped` : past}
       detail={groupDetailOf({ roleLabels: rows.map((row) => row.card.roleLabel), states, time })}
       isStopped={isStopped}
-      isFoldable={isGroupFoldableOf({ states, publishRows: publishRowsOf({ delegations }) })}
+      isFoldable={isGroupFoldableOf({
+        states,
+        publishRows: publishRowsOf({ delegations }),
+        isAsking,
+      })}
       isOpenAtStart={
         isLatest || delegations.some((delegation) => delegation.childAgentId === returnCard)
       }

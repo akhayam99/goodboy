@@ -1,7 +1,7 @@
 import type { AutoPhase } from '@goodboy/db';
 import type { AgentRowSpec, LeadSpeech } from './agentRowsSeed';
 
-export type AgentRowsStage = 'states' | 'work' | 'story' | 'pushes';
+export type AgentRowsStage = 'states' | 'work' | 'story' | 'pushes' | 'asks';
 
 type StageData = Readonly<{
   phase: AutoPhase;
@@ -273,9 +273,28 @@ const PUSHES: StageData = {
   ],
 };
 
+const ASKS: StageData = {
+  ...WORK,
+  specs: WORK.specs.map((spec) => {
+    if (spec.key === 'write') {
+      return { ...spec, command: 'pnpm db:migrate --env test' };
+    }
+    return spec.key === 'list'
+      ? {
+          ...spec,
+          question: {
+            text: 'When does a delivery count as stuck?',
+            answers: ['After three failed tries', 'After one hour'],
+          },
+        }
+      : spec;
+  }),
+};
+
 export const AGENT_ROWS_STAGES = {
   states: STATES,
   work: WORK,
   story: STORY,
   pushes: PUSHES,
+  asks: ASKS,
 } as const satisfies Readonly<Record<AgentRowsStage, StageData>>;

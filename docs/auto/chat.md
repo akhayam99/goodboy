@@ -275,8 +275,8 @@ Everything that asks the person has one shape, in `features/decisions`.
   gone says.
 - `leadDecisionsOf` lists what the Lead asks: a merged branch, nothing started, a block with
   Retry, a held run, the limit, the plan, the next step, a project, a grant, a push.
-  `useAskDecisions` adds the permissions of the Lead and its agents and the questions of
-  this agent. `useDecisionRows` orders them (what stops the whole run first, then the
+  `useAskDecisions` adds the permissions and the questions of the Lead, of its agents and of
+  the helpers of an agent. `useDecisionRows` orders them (what stops the whole run first, then the
   oldest), opens one and places each at the time it was asked. That one list gives the card,
   the `1 of 2` and the count of the line over the box.
 - A next step waits behind a plan that waits. One that revises the plan is the one
@@ -296,6 +296,28 @@ Everything that asks the person has one shape, in `features/decisions`.
 - A push, a pull request, a deletion and money pass `isKeyAllowed={false}`: Enter never
   answers them and their button shows no key.
 - An answer gives the focus back to the box, with no scroll.
+
+### Under the agent that asks
+
+A permission, a question or a push of an agent opens in the row of that agent
+(`AgentAsks`, `PublishPushAsk`, `look="row"`), and the row says **Waits for your answer**.
+The list keeps its entry with an empty node, so the count and the order stay one.
+
+- `askOwnersOf` says which row draws the asks of an agent: its latest delegation, unless a
+  later try took over. `useAskDecisions` and the rows read the same map, so an ask is drawn
+  once, and an ask with no row, such as one of an adopted agent, goes to the end of the chat.
+- A helper asks in the row of the agent that started it (`agentRunIdsOf`). The card names the
+  helper, and **Open agent** goes to its page.
+- An answer folds to one line in the row while the agent works (`AnsweredPermission` reads
+  the stored decision, `AnsweredQuestion` the stored answer). Once the agent is done the row
+  is two lines again, and its own page keeps the record.
+- An agent that still asks keeps its group whole and its step out of a fold
+  (`useAskingAgentIds`).
+- Pushes that wait together in one group are one card at the end of the group
+  (`publishSlotsOf`). One push alone sits under its agent, and so does its result.
+- The page of the agent draws the same cards at the end of its chat, its push too
+  (`AgentPush`). There the end line of the child (`AutoChildEnd`) doesn't repeat that it
+  waits.
 
 ### The line over the box
 

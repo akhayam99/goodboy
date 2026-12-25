@@ -47,7 +47,7 @@ describe('the Auto force push scenes', () => {
   it('asks once for the whole batch', async () => {
     const row = await show({ id: 'auto-push-ask' });
 
-    within(row).getByRole('group', { name: 'Confirm the force push' });
+    within(row).getByRole('group', { name: 'Force push 2 branches?' });
     within(row).getByRole('button', { name: 'Force push' });
   });
 
@@ -60,7 +60,7 @@ describe('the Auto force push scenes', () => {
         .getAllByRole('button')
         .map((button) => button.textContent)
         .filter((text) => text !== ''),
-    ).toEqual(["Don't push", "Force push, don't ask again", 'Force push']);
+    ).toEqual(['Force push', "Don't push", "Force push, don't ask again"]);
   });
 
   it('shows every branch result in place with its own action', async () => {

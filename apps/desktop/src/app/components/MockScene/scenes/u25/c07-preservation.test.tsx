@@ -98,20 +98,20 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(screen.getByText('Not checked: timed out')).toBeDefined();
   });
 
-  it('Auto phase words and the one Stop: the live row in the chat and the message box', async () => {
+  it('Auto phase words and the one Stop: the row of the agent and the message box', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-working'] });
 
     const row = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>('[data-auto-live-row]');
+      const found = document.querySelector<HTMLElement>('[data-agents-row][data-state="running"]');
       expect(found?.textContent).toContain('Implementer');
       return found;
     }, WAIT);
     if (row === null) {
-      throw new Error('no live row');
+      throw new Error('no running row');
     }
     const dock = document.querySelector<HTMLElement>('[data-dock-live]');
     expect(dock?.textContent ?? '').not.toContain('Implementer');
-    expect(row.closest('[data-dock-live]')).toBeNull();
+    expect(document.querySelector('[data-auto-live-row]')).toBeNull();
     const stop = await screen.findByRole('button', { name: 'Stop run' }, WAIT);
     expect(dock?.contains(stop)).toBe(true);
     expect(screen.queryByRole('button', { name: 'Change approach' })).toBeNull();
@@ -123,10 +123,10 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(await screen.findByPlaceholderText('Message Lead', undefined, WAIT)).toBeDefined();
   });
 
-  it('Revision line: the same producer line says revising v2', async () => {
+  it('Revision line: the same producer line says Revising v2', async () => {
     mount({ Scene: U24_AUTO_CHAT_SCENES['auto-chat-revising'] });
 
-    expect(await screen.findByText('revising v2', undefined, WAIT)).toBeDefined();
+    expect(await screen.findByText('Revising v2', undefined, WAIT)).toBeDefined();
   });
 
   it('Confirm a revise: the Next step card with Not now as its last row', async () => {

@@ -263,13 +263,12 @@ describe('the one confirm row of a batch of force pushes', () => {
   it('names every branch once and offers one Force push and one Do not push', () => {
     renderPushes();
 
-    expect(screen.getAllByRole('group', { name: 'Confirm the force push' })).toHaveLength(1);
+    expect(screen.getAllByRole('group', { name: 'Force push 2 branches?' })).toHaveLength(1);
     expect(
       screen.getByText(
         'harborline/fix-ledger, harborline/fix-notify. Each earlier version is kept as a backup.',
       ),
     ).toBeDefined();
-    screen.getByText('Force push 2 branches?');
   });
 
   it('says on the row what differs for one branch', () => {
@@ -346,7 +345,7 @@ describe('the one confirm row of a batch of force pushes', () => {
       }),
     });
 
-    expect(screen.queryByRole('group', { name: 'Confirm the force push' })).toBeNull();
+    expect(screen.queryByRole('group', { name: /^Force push/ })).toBeNull();
   });
 });
 

@@ -1,11 +1,7 @@
-import { useContext, useEffect } from 'react';
-import { Button, FOCUS_RING, cn } from '@goodboy/ui';
-import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
-import { DecisionDeskContext } from '../../decisions/decisionDeskContext';
+import { useContext } from 'react';
 import { DecisionListContext } from '../../decisions/decisionListContext';
-import { sayDecision } from '../../decisions/sayDecision';
-import type { DeskDecision } from '../../decisions/decisionDesk';
-import { useDeskDecision } from '../../decisions/decisionSurfaces';
+import { DecisionAsk } from '../../decisions/decisionSurfaces';
+import { joinNouns } from '../joinNouns';
 import type { PublishAct } from '../publishPort';
 import type { PublishRow } from './publishRowsOf';
 
@@ -19,6 +15,7 @@ type Props = {
   readonly rows: ReadonlyArray<PublishRow>;
   readonly busyIds: ReadonlyArray<string>;
   readonly isForce: boolean;
+  readonly look?: 'page' | 'row';
   readonly onAct: (params: ActParams) => void;
 };
 
@@ -58,16 +55,15 @@ const endLineOf = ({ rows, isForce }: AskParams): string => {
     : 'Each earlier version is kept as a backup.';
 };
 
-const NO_KEYS: DeskDecision = {
-  choiceCount: 0,
-  isKeyAllowed: false,
-  canAnswer: false,
-  mark: () => undefined,
-  clear: () => undefined,
-  answer: () => undefined,
+const askerOf = ({ rows }: LineParams): string => {
+  const projects = [...new Set(rows.flatMap((row) => row.project ?? []))];
+  return projects.length === 0
+    ? 'The Lead asks'
+    : `The Lead asks, in ${joinNouns({ nouns: projects })}`;
 };
 
-export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
+export const PublishPushAsk = ({ rows, busyIds, isForce, look = 'row', onAct }: Props) => {
+  const list = useContext(DecisionListContext);
   const ids = rows.map((row) => row.delegationId);
   const isBusy = ids.some((id) => busyIds.includes(id));
   const [only] = rows;
@@ -76,75 +72,41 @@ export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
   const details = [factsLineOf({ rows }), endLineOf({ rows, isForce })]
     .filter((line) => line !== null)
     .join(' ');
-  const list = useContext(DecisionListContext);
-  const desk = useContext(DecisionDeskContext);
-  const id = `push:${ids[0] ?? ''}`;
-  const question = pushAskTitleOf({ rows, isForce });
-  useEffect(() => {
-    desk?.tell({ decision: { id, question, hasOwnFold: true } });
-    if (desk !== null) {
-      sayDecision({
-        scope: desk.scope,
-        id,
-        asker: 'The Lead asks',
-        question,
-        choiceCount: 0,
-        waitingCount: list?.count ?? 1,
-      });
-    }
-  }, [desk, id, list?.count, question]);
-  const { cardRef, onKeyDown } = useDeskDecision({
-    id,
-    short: isForce ? 'A force push waits for you' : 'A push waits for you',
-    isOpen:
-      list === null || list.openId === null || ids.some((row) => list.openId === `push:${row}`),
-    hasMark: false,
-    decision: NO_KEYS,
-  });
+  const openId = ids.find((id) => list?.openId === `push:${id}`) ?? ids[0] ?? '';
+  const label = isForce ? 'Force push' : 'Push';
   return (
-    <section
-      ref={cardRef}
-      tabIndex={-1}
-      onKeyDown={onKeyDown}
-      role="group"
-      aria-label={isForce ? 'Confirm the force push' : 'Confirm the push'}
-      data-push-ask={isForce ? 'force' : 'push'}
-      className={cn('flex min-w-0 flex-col gap-tight rounded-md', FOCUS_RING)}
-    >
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-heading break-words text-foreground">{question}</p>
-        <p className="break-words text-meta text-muted-foreground">{details}</p>
-      </div>
-      <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={isBusy}
-          onClick={() => onAct({ act: 'decline', delegationIds: ids })}
-        >
-          Don&apos;t push
-        </Button>
-        {isRememberable && (
-          <Button
-            size="sm"
-            {...actionButtonLookOf({ verb: 'force push', variant: 'secondary' })}
-            title={`Also covers the next force pushes of ${only.branch} in this session`}
-            disabled={isBusy}
-            onClick={() => onAct({ act: 'confirm', delegationIds: ids, isRemembered: true })}
-          >
-            Force push, don&apos;t ask again
-          </Button>
-        )}
-        <Button
-          size="sm"
-          {...actionButtonLookOf({ verb: isForce ? 'force push' : 'push', variant: 'primary' })}
-          isBusy={isBusy}
-          busyLabel="Pushing"
-          onClick={() => onAct({ act: 'confirm', delegationIds: ids })}
-        >
-          {isForce ? 'Force push' : 'Push'}
-        </Button>
-      </div>
-    </section>
+    <div data-push-ask={isForce ? 'force' : 'push'} className="min-w-0">
+      <DecisionAsk
+        id={`push:${openId}`}
+        asker={askerOf({ rows })}
+        question={pushAskTitleOf({ rows, isForce })}
+        short={isForce ? 'A force push waits for you' : 'A push waits for you'}
+        detail={details}
+        look={look}
+        isKeyAllowed={false}
+        hasOwnFold
+        main={{ label, busyLabel: 'Pushing', isBusy, isDisabled: false }}
+        quiet={[
+          {
+            label: "Don't push",
+            isNo: true,
+            isDisabled: isBusy,
+            onSelect: () => onAct({ act: 'decline', delegationIds: ids }),
+          },
+          ...(isRememberable
+            ? [
+                {
+                  label: "Force push, don't ask again",
+                  verb: 'force push',
+                  hint: `Also covers the next force pushes of ${only.branch} in this session`,
+                  isDisabled: isBusy,
+                  onSelect: () => onAct({ act: 'confirm', delegationIds: ids, isRemembered: true }),
+                },
+              ]
+            : []),
+        ]}
+        onAnswer={() => onAct({ act: 'confirm', delegationIds: ids })}
+      />
+    </div>
   );
 };

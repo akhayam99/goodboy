@@ -2,10 +2,12 @@ import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, AgentId, SessionId } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { agentAddressOf } from '../graph/agentAddressOf';
+import { AgentPush } from './AgentPush';
 import { AgentRow } from './AgentRow';
 import { AgentRowFrame } from './AgentRowFrame';
 import { AgentRowList, type AgentRowItem } from './AgentRowList';
 import { agentRowsOf } from './agentRowsOf';
+import { askOwnersOf } from './askOwnersOf';
 import { delegationArtifactsOf } from './delegationArtifactsOf';
 import { groupFactsOf } from './groupFactsOf';
 import { groupTriesOf } from './groupTriesOf';
@@ -13,9 +15,7 @@ import { useRowArrivals } from './hooks/useRowArrivals';
 import { useRunGraph } from './hooks/useRunGraph';
 import { moreWorkOf } from './moreWorkOf';
 import { publishRowsOf } from './publishRowsOf';
-import { PublishRunRow } from './PublishRunRow';
 import { publishSlotsOf } from './publishSlotsOf';
-import { usePublishAct } from './usePublishAct';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -34,10 +34,10 @@ export const AutoDelegationLines = ({
   onOpenChild,
   onOpenArtifact,
 }: Props) => {
-  const publishing = usePublishAct();
   const { rootAgentId } = view.tree;
   const model = useRunGraph({ sessionId, rootAgentId, view });
   const tries = groupTriesOf({ delegations, all: view.delegations });
+  const askOwners = askOwnersOf({ view });
   const rows = agentRowsOf({ view, delegations, agents }).filter(
     (row) => !tries.claimedIds.has(row.delegation.id),
   );
@@ -53,15 +53,6 @@ export const AutoDelegationLines = ({
     rows: publishRowsOf({ delegations }),
     shownIds: new Set(rows.map((row) => row.delegation.id)),
   });
-  const pushRowOf = ({ rows: shown }: Pick<Parameters<typeof PublishRunRow>[0], 'rows'>) => (
-    <PublishRunRow
-      rows={shown}
-      busyIds={publishing.busyIds}
-      onAct={({ act, delegationIds, isRemembered }) =>
-        void publishing.act({ act, delegationIds, sessionId, isRemembered })
-      }
-    />
-  );
   const items = rows.map((row): AgentRowItem => {
     const { delegation, card } = row;
     const own = publish.byDelegation.get(delegation.id);
@@ -88,12 +79,13 @@ export const AutoDelegationLines = ({
           tries={tries.byDelegation.get(delegation.id) ?? []}
           estimateKey={row.estimateKey}
           artifacts={delegationArtifactsOf({ view, delegationId: delegation.id })}
+          isAskOwner={askOwners.get(card.childAgentId) === delegation.id}
           isEntering={!arrivals.presentIds.has(delegation.id)}
           isSettling={row.state === 'done' && !arrivals.settledIds.has(delegation.id)}
           onOpen={onOpenChild}
           onOpenArtifact={onOpenArtifact}
         >
-          {own === undefined ? null : pushRowOf({ rows: [own] })}
+          {own === undefined ? null : <AgentPush sessionId={sessionId} rows={[own]} look="row" />}
         </AgentRow>
       ),
     };
@@ -107,7 +99,7 @@ export const AutoDelegationLines = ({
             isWaiting: false,
             node: (
               <AgentRowFrame key="publish" mark={null} dataAttributes={{ 'data-publish-run': '' }}>
-                {pushRowOf({ rows: publish.rest })}
+                <AgentPush sessionId={sessionId} rows={publish.rest} look="row" />
               </AgentRowFrame>
             ),
           },

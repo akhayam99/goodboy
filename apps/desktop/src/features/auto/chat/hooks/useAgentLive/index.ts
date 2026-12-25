@@ -11,7 +11,7 @@ type Params = {
   readonly sessionId: SessionId;
   readonly delegation: AutoDelegation;
   readonly isRunning: boolean;
-  readonly hasMoreWork: boolean;
+  readonly hasOwnWords: boolean;
 };
 
 export type AgentLive = Readonly<{
@@ -24,7 +24,7 @@ export const useAgentLive = ({
   sessionId,
   delegation,
   isRunning,
-  hasMoreWork,
+  hasOwnWords,
 }: Params): AgentLive => {
   const agentId = delegation.childAgentId;
   const tabId = browserAskOf({ request: delegation.request })?.tabId ?? null;
@@ -58,7 +58,7 @@ export const useAgentLive = ({
   );
   const shown = act === null ? phrase : actTextOf({ act });
   return {
-    phrase: hasMoreWork && shown === THINKING_PHRASE ? null : shown,
+    phrase: hasOwnWords && shown === THINKING_PHRASE ? null : shown,
     helperCount,
     hiddenTabId,
   };

@@ -27,6 +27,12 @@ activity-run-hover
 activity-spine
 agent-brief
 agent-brief-question
+agent-rows-asks
+agent-rows-asks-360
+agent-rows-own-page
+agent-rows-own-page-360
+agent-rows-own-push
+agent-rows-own-push-360
 agent-rows-pushes
 agent-rows-pushes-360
 agent-rows-states

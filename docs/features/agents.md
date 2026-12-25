@@ -241,7 +241,7 @@ With an empty message box you can answer from the keyboard, once the card has be
 
 - A permission asks with **Allow and continue**, **Always allow**, **Deny** and a `⋯` for the rarer answers. The button you press shows it is working at once, and the others wait. One line stays in the chat for each answer, such as "Allowed rm -rf node_modules".
 - A question asks with its options as numbered rows and **Something else** for your own words. **Undo** takes the answer back until the agent starts on it.
-- On a Lead, a subagent's permission shows in the same chat and names the agent and its project. **Open agent** goes to its page.
+- On a Lead, a permission, a question or a push of an agent opens in the row of that agent, and names it and its project. When two wait, one is open and the other is one line in its own row. An answer folds to one line there. **Open agent** goes to its page.
 - **Allow and continue** covers the one command or file on the card and nothing else. If it can't be allowed that way, the button is gone and a sentence says what to do instead.
 - Goodboy never offers **Always allow** for a command that can run any other, such as `bash` or `sudo`.
 - On a read, **Always allow** names the folder ("Always allow reads in apps/billing") and a session or workspace allow stops the ask. The Lead never asks to read inside your projects, and in Full access it runs without asking, still read only.
@@ -488,11 +488,11 @@ The agent keeps its chat and its files, but you can only read them from then on.
 
 - In a project's settings, a script row has a second button, **Use as an Auto check**.
 - After an agent that writes finishes on a clean tree, Goodboy runs the scripts you ticked, one at a time, with a 5 minute limit each.
-- The agent's card says **Checks green**, **Checks red** with the script names, or **Not checked** with the reason. The Lead reads the same line. With no script ticked, the card says nothing about checks.
+- The agent's page says **Checks green**, **Checks red** with the script names, or **Not checked** with the reason. The Lead reads the same line. Its row in the chat names only red checks. With no script ticked, nothing is said about checks.
 - **Not checked** gives one of these reasons: timed out, the tree changed or has uncommitted changes, or the checks couldn't run.
-- **Retry checks** on the card repeats them on the same commit from any window.
-- When you ask the Lead to push, Goodboy pushes the checked commit after the agent finishes and its checks aren't red. The Lead's row says **Pushed**, **Not pushed** with the reason, or **Waiting for you to confirm**. An agent's own page never shows the push.
-- A force push keeps a backup of the online version it replaces. It pushes exactly the commit that was checked and waits for one **Force push** for the whole batch. You answer it on its row in the chat. When the row is out of view, the line over the box takes you to it. The button reads **Pushing** while it works, and it still reads so after a reload or in a second window.
+- **Retry checks** on that page repeats them on the same commit from any window.
+- When you ask the Lead to push, Goodboy pushes the checked commit after the agent finishes and its checks aren't red. The row of the agent says **Pushed**, **Not pushed** with the reason, or asks you. The agent's own page shows the same.
+- A force push keeps a backup of the online version it replaces. It pushes exactly the commit that was checked and waits for one **Force push** for the whole batch. You answer it in the chat, on the row of its agent or, for more than one branch, at the end of the group. When the row is out of view, the line over the box takes you to it. The button reads **Pushing** while it works, and it still reads so after a reload or in a second window.
 - On a branch you brought in, the row can also skip the question for the next force pushes of that branch in this session. Changed files and unseen commits on origin still ask. The answer ends with the session.
 - Then the row shows each branch in place: pushed, **Not pushed**, or the reason with **Retry push**. A failure reads in one sentence, such as a failed hook, a changed origin, an unfinished agent or red checks. A refusal by the host, such as a protected branch, reads as the remote's rules, not as your hook. The full output of git and its hooks waits under **Details**. **Undo force push** on that row restores the branch on origin first, then here.
 - A branch that is not online yet is pushed as a first push, with no **Force push** row. When the changes of the branch differ from where the agent started, the row says how many files differ and always asks.

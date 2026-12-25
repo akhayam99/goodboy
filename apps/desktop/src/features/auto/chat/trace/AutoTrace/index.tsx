@@ -3,24 +3,25 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { isAutoPlanStartedOf } from '../../../isAutoPlanStartedOf';
 import { agentEstimateKeyOf } from '../../agentEstimateKeyOf';
+import { AgentPush } from '../../AgentPush';
 import { AgentRow } from '../../AgentRow';
 import { AgentRowFrame } from '../../AgentRowFrame';
 import { AgentRowList, type AgentRowItem } from '../../AgentRowList';
 import { agentRowStateOf } from '../../agentRowStateOf';
 import { AgentsGroup } from '../../AgentsGroup';
+import { askOwnersOf } from '../../askOwnersOf';
 import { delegationArtifactsOf } from '../../delegationArtifactsOf';
 import { groupDetailOf } from '../../groupDetailOf';
 import { groupFactsOf } from '../../groupFactsOf';
 import { groupTriesOf } from '../../groupTriesOf';
 import { useAgentsTime } from '../../hooks/useAgentsTime';
+import { useAskingAgentIds } from '../../hooks/useAskingAgentIds';
 import { isGroupFoldableOf } from '../../isGroupFoldableOf';
 import { leadCard } from '../../leadCard';
 import { moreWorkOf } from '../../moreWorkOf';
-import { publishRowsOf, type PublishRow } from '../../publishRowsOf';
-import { PublishRunRow } from '../../PublishRunRow';
+import { publishRowsOf } from '../../publishRowsOf';
 import { publishSlotsOf } from '../../publishSlotsOf';
 import { revisionWordOf } from '../../revisionWordOf';
-import { usePublishAct } from '../../usePublishAct';
 import { TraceFold } from '../TraceFold';
 import { traceFoldOf } from '../traceFoldOf';
 import { traceHeadOf } from '../traceHeadOf';
@@ -45,10 +46,6 @@ type ItemParams = {
   readonly item: TraceItem;
 };
 
-type PushParams = {
-  readonly rows: ReadonlyArray<PublishRow>;
-};
-
 export const AutoTrace = ({
   sessionId,
   view,
@@ -58,7 +55,6 @@ export const AutoTrace = ({
   onOpenChild,
   onOpenArtifact,
 }: Props) => {
-  const publishing = usePublishAct();
   const [returnCard] = useState(() => leadCard.read({}));
   const items = useMemo(() => traceItemsOf({ nodes: trace.nodes }), [trace]);
   const delegations = trace.nodes.flatMap((node) => node.delegation ?? []);
@@ -69,24 +65,23 @@ export const AutoTrace = ({
     rows: publishRows,
     shownIds: new Set(delegations.map((delegation) => delegation.id)),
   });
-  const rows = traceFoldOf({ items, keptOpenIds: new Set(publish.byDelegation.keys()) });
+  const agentIds = cards.map((card) => card.childAgentId);
+  const askingIds = useAskingAgentIds({ sessionId, agentIds });
+  const askOwners = askOwnersOf({ view });
+  const rows = traceFoldOf({
+    items,
+    keptOpenIds: new Set([
+      ...publish.byDelegation.keys(),
+      ...askingIds.flatMap((agentId) => askOwners.get(agentId) ?? []),
+    ]),
+  });
   const head = traceHeadOf({ trace, isPlanStarted: isAutoPlanStartedOf({ view }) });
   const hasHead = trace.nodes.length > 1;
   const facts = groupFactsOf({ delegations, all: view.delegations, hasHead });
   const tries = groupTriesOf({ delegations, all: view.delegations });
-  const time = useAgentsTime({ agentIds: cards.map((card) => card.childAgentId) });
+  const time = useAgentsTime({ agentIds });
   const isOver = trace.nodes.every(
     (node, index) => traceIsSettledOkOf({ node, all: trace.nodes }) || states[index] === 'stopped',
-  );
-
-  const pushRowOf = ({ rows: shown }: PushParams) => (
-    <PublishRunRow
-      rows={shown}
-      busyIds={publishing.busyIds}
-      onAct={({ act, delegationIds, isRemembered }) =>
-        void publishing.act({ act, delegationIds, sessionId, isRemembered })
-      }
-    />
   );
 
   const rowItemOf = ({ item }: ItemParams): AgentRowItem => {
@@ -127,10 +122,11 @@ export const AutoTrace = ({
           tries={tries.byDelegation.get(delegation.id) ?? []}
           estimateKey={agentEstimateKeyOf({ delegation, card })}
           artifacts={delegationArtifactsOf({ view, delegationId: delegation.id })}
+          isAskOwner={askOwners.get(card.childAgentId) === delegation.id}
           onOpen={onOpenChild}
           onOpenArtifact={onOpenArtifact}
         >
-          {own === undefined ? null : pushRowOf({ rows: [own] })}
+          {own === undefined ? null : <AgentPush sessionId={sessionId} rows={[own]} look="row" />}
         </AgentRow>
       ),
     };
@@ -160,7 +156,7 @@ export const AutoTrace = ({
             isWaiting: false,
             node: (
               <AgentRowFrame key="publish" mark={null} dataAttributes={{ 'data-publish-run': '' }}>
-                {pushRowOf({ rows: publish.rest })}
+                <AgentPush sessionId={sessionId} rows={publish.rest} look="row" />
               </AgentRowFrame>
             ),
           },
@@ -176,7 +172,7 @@ export const AutoTrace = ({
       isFoldable={
         isOver &&
         cards.length === trace.nodes.length &&
-        isGroupFoldableOf({ states: ['done'], publishRows })
+        isGroupFoldableOf({ states: ['done'], publishRows, isAsking: askingIds.length > 0 })
       }
       isOpenAtStart={isLatest || cards.some((card) => card.childAgentId === returnCard)}
       leadLines={[]}
