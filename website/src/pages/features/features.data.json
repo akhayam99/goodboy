@@ -1669,7 +1669,7 @@
       "items": [
         {
           "title": "Cleanup",
-          "text": "Clean every leftover from one list.",
+          "text": "Clean every other leftover from one list.",
           "group": "Storage",
           "main": true
         },
