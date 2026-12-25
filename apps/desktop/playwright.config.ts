@@ -7,7 +7,7 @@ const isWebkit = process.env.GOODBOY_E2E_WEBKIT === '1';
 
 const browser = isWebkit
   ? { name: 'webkit', use: { ...devices['Desktop Safari'] } }
-  : { name: 'chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome' } };
+  : { name: 'chrome', use: { channel: 'chrome' } };
 
 export default defineConfig({
   testDir: 'e2e',
