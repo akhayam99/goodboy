@@ -51,21 +51,29 @@ export const configExportWrite = async ({
   await invokeCommand<void>('config_export_write', { path, groups, leaveOut });
 };
 
+export type ImportWorkspaceTargets = Readonly<Record<string, string | null>>;
+
 type ImportPreviewParams = {
   readonly path: string;
   readonly projectParent: string | null;
+  readonly workspaceTargets: ImportWorkspaceTargets;
 };
 
 export const configImportPreview = async ({
   path,
   projectParent,
+  workspaceTargets,
 }: ImportPreviewParams): Promise<ImportPreview> => {
-  return invokeCommand<ImportPreview>('config_import_preview', { path, projectParent });
+  return invokeCommand<ImportPreview>('config_import_preview', {
+    path,
+    projectParent,
+    workspaceTargets,
+  });
 };
 
 type ImportApplyParams = {
   readonly path: string;
-  readonly workspaceTargets: Readonly<Record<string, string>>;
+  readonly workspaceTargets: ImportWorkspaceTargets;
   readonly resolvedProjectPaths: Readonly<Record<string, string>>;
   readonly expectedSha256: string;
   readonly hasWildcardConsent: boolean;

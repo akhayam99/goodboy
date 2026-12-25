@@ -208,6 +208,10 @@ fn normalize_bound(value: &str) -> String {
     value.trim().trim_end_matches('/').to_ascii_lowercase()
 }
 
+pub(crate) fn is_same_bound_value(held: &str, supplied: &str) -> bool {
+    normalize_bound(held) == normalize_bound(supplied)
+}
+
 fn check_bound(
     provider: &str,
     config: Option<&str>,
@@ -220,7 +224,7 @@ fn check_bound(
             .and_then(|config| config.get(value.key))
             .and_then(|held| held.as_str());
         let matches = bound
-            .map(|held| normalize_bound(held) == normalize_bound(value.supplied))
+            .map(|held| is_same_bound_value(held, value.supplied))
             .unwrap_or(false);
         if !matches {
             return Err(IntegrationCredentialError::UnboundValue {

@@ -77,17 +77,96 @@ fn a_declined_config_stays_unloaded_and_is_not_asked_again() {
 }
 
 #[test]
-fn opencode_and_gemini_configs_count_only_when_they_declare_mcp_servers() {
-    let plain = repo(&[("opencode.json", r#"{"theme":"dark"}"#)]);
-    assert_eq!(inspect(&plain).state, TrustState::None);
-    let mcp = repo(&[
-        ("opencode.json", r#"{"mcp":{"ledger":{}}}"#),
-        (".gemini/settings.json", r#"{"mcpServers":{}}"#),
+fn every_project_file_that_can_run_a_program_asks() {
+    for name in [
+        ".gemini/settings.json",
+        ".github/copilot/settings.json",
+        ".github/hooks/audit.json",
+        ".opencode/opencode.json",
+        ".opencode/opencode.jsonc",
+        ".opencode/plugin/relay.ts",
+        ".opencode/plugins/relay.js",
+        ".opencode/tool/relay.ts",
+        ".opencode/tools/relay.ts",
+        "opencode.json",
+        "opencode.jsonc",
+    ] {
+        let dir = repo(&[(name, r#"{"theme":"dark"}"#)]);
+        let inspection = inspect(&dir);
+        assert_eq!(inspection.state, TrustState::Ask, "{name}");
+        assert_eq!(inspection.files, [name]);
+        assert!(!loads_config(dir.to_str().unwrap()), "{name}");
+    }
+}
+
+#[test]
+fn a_folder_of_the_same_tools_without_code_has_nothing_to_trust() {
+    let dir = repo(&[
+        (".github/hooks/README.md", "ledger-core"),
+        (".github/workflows/ci.yml", "on: push"),
+        (".opencode/agents/reviewer.md", "review"),
+        (".opencode/plugins/.gitkeep", ""),
+        (".gemini/GEMINI.md", "notes"),
+    ]);
+    assert_eq!(inspect(&dir).state, TrustState::None);
+}
+
+#[test]
+fn a_changed_or_added_plugin_asks_again() {
+    let dir = repo(&[
+        (".opencode/plugins/relay.js", "export const a = 1"),
+        (".opencode/plugins/audit/index.ts", "export const b = 1"),
     ]);
     assert_eq!(
-        inspect(&mcp).files,
-        [".gemini/settings.json", "opencode.json"]
+        inspect(&dir).files,
+        [".opencode/plugins/audit/", ".opencode/plugins/relay.js"]
     );
+    decide(&dir, true);
+    assert_eq!(inspect(&dir).state, TrustState::Trusted);
+
+    fs::write(
+        dir.join(".opencode/plugins/audit/index.ts"),
+        "export const b = 2",
+    )
+    .unwrap();
+    assert_eq!(inspect(&dir).state, TrustState::Ask);
+    fs::write(
+        dir.join(".opencode/plugins/audit/index.ts"),
+        "export const b = 1",
+    )
+    .unwrap();
+    assert_eq!(inspect(&dir).state, TrustState::Trusted);
+
+    fs::write(dir.join(".opencode/plugins/late.js"), "").unwrap();
+    assert_eq!(inspect(&dir).state, TrustState::Ask);
+}
+
+#[test]
+fn config_at_the_top_of_the_repository_counts_for_a_project_in_a_subfolder() {
+    let dir = repo(&[
+        (".opencode/plugins/relay.js", "export const a = 1"),
+        ("apps/billing/README.md", "payments-api"),
+    ]);
+    let inspection = inspect(&dir.join("apps/billing"));
+    assert_eq!(inspection.state, TrustState::Ask);
+    assert_eq!(inspection.files, ["../../.opencode/plugins/relay.js"]);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_plugin_folder_that_links_in_a_circle_or_outside_still_asks() {
+    let dir = repo(&[(".opencode/plugins/relay.js", "export const a = 1")]);
+    std::os::unix::fs::symlink(
+        dir.join(".opencode/plugins"),
+        dir.join(".opencode/plugins/loop"),
+    )
+    .unwrap();
+    std::os::unix::fs::symlink("/usr/share", dir.join(".opencode/plugins/shared")).unwrap();
+    let inspection = inspect(&dir);
+    assert_eq!(inspection.state, TrustState::Ask);
+    assert!(inspection
+        .files
+        .contains(&".opencode/plugins/shared/".to_string()));
 }
 
 #[test]
@@ -145,9 +224,12 @@ fn a_branch_that_tracks_a_named_remote_is_not_a_fork() {
 #[test]
 fn an_untrusted_repository_runs_git_with_the_safe_config_and_a_trusted_one_does_not() {
     let dir = repo(&[(".claude/settings.json", HOOKS)]);
-    assert_eq!(untrusted_git_config(&dir), UNTRUSTED_GIT_CONFIG);
+    assert_eq!(
+        untrusted_git_config(&dir, GitUse::Look).args,
+        UNTRUSTED_GIT_CONFIG
+    );
     decide(&dir, true);
-    assert!(untrusted_git_config(&dir).is_empty());
+    assert!(untrusted_git_config(&dir, GitUse::Look).args.is_empty());
 }
 
 #[test]

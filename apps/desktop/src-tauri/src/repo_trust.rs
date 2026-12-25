@@ -3,28 +3,21 @@ use crate::util::lock_or_recover;
 use crate::util::MessageError;
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Mutex;
 
+mod config_files;
+mod file_stamp;
+mod git_config;
+mod git_program;
+mod unheld_config;
+
+use config_files::ConfigFiles;
+pub use git_program::GitUse;
+pub use unheld_config::unheld_config_problem;
+
 pub const ENTRIES_KEY: &str = "repo_trust.entries";
-
-const ALWAYS_CONFIG_FILES: [&str; 7] = [
-    ".claude/settings.json",
-    ".claude/settings.local.json",
-    ".codex/config.toml",
-    ".cursor/cli.json",
-    ".cursor/hooks.json",
-    ".cursor/mcp.json",
-    ".mcp.json",
-];
-
-const MCP_CONFIG_FILES: [&str; 3] = [
-    ".gemini/settings.json",
-    ".opencode/opencode.json",
-    "opencode.json",
-];
 
 const OPENCODE_DISABLE_PROJECT_CONFIG: &str = "OPENCODE_DISABLE_PROJECT_CONFIG";
 const UNTRUSTED_GIT_CONFIG: [&str; 6] = [
@@ -66,73 +59,40 @@ pub struct Inspection {
 
 static ENTRIES: Mutex<Vec<TrustEntry>> = Mutex::new(Vec::new());
 
-fn declares_mcp(path: &Path) -> bool {
-    std::fs::read_to_string(path)
-        .map(|text| text.to_ascii_lowercase().contains("mcp"))
-        .unwrap_or(false)
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GitOverrides {
+    pub args: Vec<String>,
+    pub envs: Vec<(String, String)>,
 }
 
-fn config_files(dir: &Path) -> Vec<String> {
-    let mut found: Vec<String> = ALWAYS_CONFIG_FILES
-        .iter()
-        .filter(|name| dir.join(name).is_file())
-        .map(|name| name.to_string())
-        .collect();
-    found.extend(
-        MCP_CONFIG_FILES
-            .iter()
-            .filter(|name| declares_mcp(&dir.join(name)))
-            .map(|name| name.to_string()),
-    );
-    found.sort();
-    found
-}
-
-fn digest_of(dir: &Path, files: &[String]) -> Option<String> {
-    if files.is_empty() {
-        return None;
+fn git_folder_in(folder: &Path) -> Option<PathBuf> {
+    let dot_git = folder.join(".git");
+    if dot_git.is_dir() {
+        return Some(dot_git);
     }
-    let mut hasher = Sha256::new();
-    for name in files {
-        let content = std::fs::read(dir.join(name)).unwrap_or_default();
-        hasher.update(name.as_bytes());
-        hasher.update([0]);
-        hasher.update(content.len().to_le_bytes());
-        hasher.update(&content);
-    }
-    Some(
-        hasher
-            .finalize()
-            .iter()
-            .map(|byte| format!("{byte:02x}"))
-            .collect(),
-    )
+    let text = std::fs::read_to_string(&dot_git).ok()?;
+    let target = text.trim().strip_prefix("gitdir:")?.trim();
+    Some(folder.join(target))
 }
 
 fn git_dir_of(dir: &Path) -> Option<PathBuf> {
-    for ancestor in dir.ancestors() {
-        let dot_git = ancestor.join(".git");
-        if dot_git.is_dir() {
-            return Some(dot_git);
-        }
-        if dot_git.is_file() {
-            let text = std::fs::read_to_string(&dot_git).ok()?;
-            let target = text.trim().strip_prefix("gitdir:")?.trim();
-            return Some(ancestor.join(target));
-        }
+    let holder = dir
+        .ancestors()
+        .find(|ancestor| ancestor.join(".git").exists())?;
+    git_folder_in(holder)
+}
+
+fn common_folder_of(git_dir: PathBuf) -> PathBuf {
+    match std::fs::read_to_string(git_dir.join("commondir")) {
+        Ok(relative) => git_dir.join(relative.trim()),
+        Err(_) => git_dir,
     }
-    None
 }
 
 pub fn repo_key_of(dir: &Path) -> String {
-    let common =
-        git_dir_of(dir).map(
-            |git_dir| match std::fs::read_to_string(git_dir.join("commondir")) {
-                Ok(relative) => git_dir.join(relative.trim()),
-                Err(_) => git_dir,
-            },
-        );
-    let chosen = common.unwrap_or_else(|| dir.to_path_buf());
+    let chosen = git_dir_of(dir)
+        .map(common_folder_of)
+        .unwrap_or_else(|| dir.to_path_buf());
     std::fs::canonicalize(&chosen)
         .unwrap_or(chosen)
         .to_string_lossy()
@@ -173,9 +133,10 @@ fn entry_for(repo_key: &str, digest: &str) -> Option<TrustEntry> {
 }
 
 pub fn inspect(dir: &Path) -> Inspection {
-    let files = config_files(dir);
+    let found = ConfigFiles::find(dir);
+    let files = found.shown();
     let repo_key = repo_key_of(dir);
-    let Some(digest) = digest_of(dir, &files) else {
+    let Some(digest) = found.digest(dir) else {
         return Inspection {
             repo_key,
             state: TrustState::None,
@@ -208,21 +169,55 @@ pub fn loads_config(dir: &str) -> bool {
 }
 
 pub fn withholds_git_config(dir: &Path) -> bool {
-    let files = config_files(dir);
-    let Some(digest) = digest_of(dir, &files) else {
+    let Some(digest) = ConfigFiles::find(dir).digest(dir) else {
         return false;
     };
     !entry_for(&repo_key_of(dir), &digest).is_some_and(|entry| entry.is_trusted)
 }
 
-pub fn untrusted_git_config(dir: &Path) -> &'static [&'static str] {
-    match withholds_git_config(dir) {
-        true => &UNTRUSTED_GIT_CONFIG,
-        false => &[],
+pub fn untrusted_git_config(dir: &Path, git_use: GitUse) -> GitOverrides {
+    let mut overrides = GitOverrides {
+        args: Vec::new(),
+        envs: Vec::new(),
+    };
+    if !withholds_git_config(dir) {
+        return overrides;
+    }
+    overrides
+        .args
+        .extend(UNTRUSTED_GIT_CONFIG.map(str::to_string));
+    for (index, (key, value)) in git_config::settings_without_programs(dir, git_use)
+        .into_iter()
+        .enumerate()
+    {
+        if !key.contains('=') {
+            overrides
+                .args
+                .extend(["-c".to_string(), format!("{key}={value}")]);
+            continue;
+        }
+        let name = format!("GOODBOY_GIT_VALUE_{index}");
+        overrides.args.push(format!("--config-env={key}={name}"));
+        overrides.envs.push((name, value));
+    }
+    overrides
+}
+
+fn withhold_git_programs(command: &mut Command, dir: &str) {
+    let dir = Path::new(dir);
+    if !withholds_git_config(dir) {
+        return;
+    }
+    let settings = git_config::settings_without_programs(dir, GitUse::Write);
+    if !settings.is_empty() {
+        crate::proc::git_env::append_git_config(command, &settings);
     }
 }
 
 pub fn withhold_config_env(command: &mut Command, binary: &str, dir: Option<&str>) {
+    if let Some(dir) = dir.filter(|dir| !dir.is_empty()) {
+        withhold_git_programs(command, dir);
+    }
     if Cli::of_binary(binary) != Some(Cli::Opencode) {
         return;
     }

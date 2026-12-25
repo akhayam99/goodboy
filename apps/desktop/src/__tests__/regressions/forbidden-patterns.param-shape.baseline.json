@@ -1040,7 +1040,7 @@
     "apps/desktop/src/store/slices/auto-view/index.ts": 1,
     "apps/desktop/src/store/slices/auto-view/sameAutoTreeViews.ts": 1,
     "apps/desktop/src/store/slices/backup/exportActions.ts": 7,
-    "apps/desktop/src/store/slices/backup/importActions.ts": 9,
+    "apps/desktop/src/store/slices/backup/importActions.ts": 8,
     "apps/desktop/src/store/slices/boot/auditRetryQueue.ts": 2,
     "apps/desktop/src/store/slices/boot/hydrate.ts": 2,
     "apps/desktop/src/store/slices/boot/loadDetectedBrowsers.ts": 1,

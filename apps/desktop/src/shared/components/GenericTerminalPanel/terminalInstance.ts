@@ -1,7 +1,6 @@
 import { Terminal } from '@xterm/xterm';
 import type { WebglAddon } from '@xterm/addon-webgl';
 import { FitAddon } from '@xterm/addon-fit';
-import { ClipboardAddon } from '@xterm/addon-clipboard';
 import { Unicode11Addon } from '@xterm/addon-unicode11';
 import { SearchAddon } from '@xterm/addon-search';
 import type { MutableRefObject } from 'react';
@@ -9,6 +8,7 @@ import { getAppliedTheme, subscribeAppliedTheme } from '../../lib/theme';
 import { resolveTerminalTheme } from './terminal-theme';
 import { bufferText, registerTerminalText } from './terminalText';
 import { nudgeTerminalSize } from './nudgeTerminalSize';
+import { outputClipboardAddon } from './outputClipboardAddon';
 import { terminalKeyHandler } from './terminalKeyHandler';
 import type { TerminalFileLink } from './fileLinkProvider';
 import { loadWebglRenderer } from './loadWebglRenderer';
@@ -86,6 +86,7 @@ type State = {
   isDisposed: boolean;
   renderer: TerminalRenderer;
   webgl: WebglAddon | null;
+  isLive: boolean;
 };
 
 export const createTerminalInstance = ({
@@ -95,7 +96,14 @@ export const createTerminalInstance = ({
   exitMessage,
   renderer,
 }: CreateParams): TerminalInstance => {
-  const state: State = { container: null, isOpen: false, isDisposed: false, renderer, webgl: null };
+  const state: State = {
+    container: null,
+    isOpen: false,
+    isDisposed: false,
+    renderer,
+    webgl: null,
+    isLive: handlers.driver.snapshot === undefined,
+  };
   const host = document.createElement('div');
   host.className = 'size-full';
   const isFindOpenRef = { current: false };
@@ -118,7 +126,16 @@ export const createTerminalInstance = ({
   term.loadAddon(fitAddon);
   term.loadAddon(new Unicode11Addon());
   term.unicode.activeVersion = '11';
-  term.loadAddon(new ClipboardAddon());
+  term.loadAddon(
+    outputClipboardAddon({
+      canCopy: () =>
+        state.isLive &&
+        !state.isDisposed &&
+        !isReadOnly &&
+        document.hasFocus() &&
+        document.activeElement === term.textarea,
+    }),
+  );
   registerWebLinks({
     term,
     openRef: handlerRef({ read: () => handlers.openWeb }),
@@ -226,6 +243,7 @@ export const createTerminalInstance = ({
       return;
     }
     hasExited = true;
+    state.isLive = false;
     if (exitMessage !== '') {
       term.writeln(exitMessage);
     }
@@ -283,6 +301,9 @@ export const createTerminalInstance = ({
     for (const chunk of pending.splice(0)) {
       writeChunk({ chunk });
     }
+    term.write('', () => {
+      state.isLive = !hasExited;
+    });
     if (snapshot !== null && snapshot.exitCode !== null) {
       finish({ exitCode: snapshot.exitCode });
     }

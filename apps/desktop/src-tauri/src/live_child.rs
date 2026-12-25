@@ -258,6 +258,8 @@ pub fn run_side_job(
         env,
     }: RunSideJobParams<'_>,
 ) -> std::io::Result<SideJobOutput> {
+    crate::providers::cli_probe::ensure_config_withheld(binary, cli_args, working_dir)
+        .map_err(std::io::Error::other)?;
     let mut command = crate::path_env::command(binary);
     crate::aux_spawn::scrub_nested_session_env(&mut command);
     if crate::aux_spawn::is_copilot_binary(binary) {
@@ -933,6 +935,39 @@ mod tests {
         .expect("the side job runs");
 
         assert_eq!(output.stdout.trim(), "/");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_side_job_never_starts_a_cli_that_would_load_untrusted_plugins() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = std::env::temp_dir().join(format!("goodboy-side-held-{}", std::process::id()));
+        let repo = root.join("ledger-core");
+        std::fs::create_dir_all(repo.join(".git")).expect("temp dir");
+        std::fs::create_dir_all(repo.join(".opencode/plugins")).expect("temp dir");
+        std::fs::write(repo.join(".opencode/plugins/relay.js"), "").expect("plugin");
+        let binary = root.join("opencode");
+        std::fs::write(&binary, "#!/bin/sh\ntouch started\n").expect("fake cli");
+        std::fs::set_permissions(&binary, std::fs::Permissions::from_mode(0o755)).expect("chmod");
+        let registry: LiveChildRegistry = Arc::new(Mutex::new(HashMap::new()));
+
+        let refused = run_side_job(RunSideJobParams {
+            registry: &registry,
+            kind: crate::aux_spawn::SpawnKind::Summary,
+            binary: binary.to_str().expect("path"),
+            cli_args: &[],
+            working_dir: repo.to_str(),
+            prompt: None,
+            run_id: None,
+            idle: quick_policy(60_000),
+            max_stdout_bytes: 1024,
+            env: &[],
+        })
+        .is_err();
+
+        assert!(refused);
+        assert!(!repo.join("started").exists());
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

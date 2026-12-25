@@ -290,11 +290,7 @@ pub(crate) fn apply_push_block_config(command: &mut Command, url: &str) {
     for prefix in PUSH_REWRITTEN_PREFIXES {
         entries.push((rewrite.clone(), prefix.to_string()));
     }
-    command.env("GIT_CONFIG_COUNT", entries.len().to_string());
-    for (index, (key, value)) in entries.iter().enumerate() {
-        command.env(format!("GIT_CONFIG_KEY_{index}"), key);
-        command.env(format!("GIT_CONFIG_VALUE_{index}"), value);
-    }
+    crate::proc::git_env::append_git_config(command, &entries);
 }
 
 fn remove_host_tokens(command: &mut Command) {
@@ -528,12 +524,8 @@ fn spawn_one<E: TurnEmitter>(
         .ok_or_else(|| TurnError::ConfigWithheld(CURSOR_RUN_CONFIG_UNAVAILABLE.to_string()))?;
         command.env("CURSOR_CONFIG_DIR", directory);
     }
-    crate::providers::cli_probe::ensure_config_withheld(
-        args.binary,
-        &cli_args,
-        Some(args.working_dir),
-    )
-    .map_err(TurnError::ConfigWithheld)?;
+    crate::providers::cli_probe::ensure_config_withheld(program, &cli_args, Some(args.working_dir))
+        .map_err(TurnError::ConfigWithheld)?;
     cli_args.extend(crate::providers::cli_probe::partial_output_args(
         args.binary,
     ));

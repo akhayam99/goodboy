@@ -1,12 +1,15 @@
+use crate::config_export::binding_host::{binding_plan, BindingPlan, BindingScope};
 use crate::config_export::bundle::{ConfigBundle, ProjectBundle};
 use crate::config_export::convert::{normalized_root_path, workspace_projects};
 use crate::config_export::error::ConfigExportError;
+use crate::config_export::retarget::{retarget_bundle, RetargetParams, WorkspaceTargets};
 use crate::config_export::validate::is_wildcard_allow;
 use crate::repo::{
     find_moved_projects_blocking, FindMovedProjectsArgs, MovedProjectInput, MovedProjectVerdict,
 };
 use rusqlite::OptionalExtension;
 use serde::Serialize;
+use std::collections::HashMap;
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -68,6 +71,15 @@ pub struct ScriptPreview {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct KeptHostPreview {
+    pub workspace_name: String,
+    pub provider: String,
+    pub kept_host: String,
+    pub imported_host: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ImportPreview {
     pub sha256: String,
     pub manifest: ImportManifest,
@@ -76,6 +88,13 @@ pub struct ImportPreview {
     pub group_stats: Vec<ImportGroupStat>,
     pub allow_rules: Vec<AllowRulePreview>,
     pub scripts: Vec<ScriptPreview>,
+    pub kept_hosts: Vec<KeptHostPreview>,
+}
+
+pub(super) struct PreviewRequest<'a> {
+    pub sha256: &'a str,
+    pub project_parent: Option<&'a str>,
+    pub workspace_targets: &'a WorkspaceTargets,
 }
 
 const SCRIPT_HEAD_CHARS: usize = 120;
@@ -155,27 +174,32 @@ fn count_id_group<'a>(
     })
 }
 
+fn existing_projects(
+    conn: &rusqlite::Connection,
+) -> Result<Vec<(String, String)>, rusqlite::Error> {
+    conn.prepare("SELECT id, root_path FROM projects")?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect()
+}
+
 fn project_group_stat(
     conn: &rusqlite::Connection,
     bundle: &ConfigBundle,
-    project_matches: &[ProjectMatch],
+    resolved_paths: &HashMap<String, String>,
 ) -> Result<ImportGroupStat, rusqlite::Error> {
     let all_projects: Vec<ProjectBundle> = bundle
         .workspaces
         .iter()
         .flat_map(workspace_projects)
         .collect();
-    let mut stmt = conn.prepare("SELECT id, root_path FROM projects")?;
-    let existing: Vec<(String, String)> = stmt
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
-        .collect::<Result<_, _>>()?;
+    let existing = existing_projects(conn)?;
     let mut adds = 0usize;
     let mut updates = 0usize;
     for project in &all_projects {
-        let Some(root_path) = project_matches
-            .iter()
-            .find(|m| m.bundle_project_id == project.id)
-            .and_then(|m| m.resolved_path.as_deref())
+        let Some(root_path) = project
+            .root_path
+            .as_ref()
+            .or_else(|| resolved_paths.get(&project.id))
         else {
             continue;
         };
@@ -193,31 +217,55 @@ fn project_group_stat(
     })
 }
 
-fn tool_binding_group_stat(
+fn tool_binding_preview(
     conn: &rusqlite::Connection,
     bundle: &ConfigBundle,
-) -> Result<ImportGroupStat, rusqlite::Error> {
-    let mut stmt = conn.prepare(
-        "SELECT 1 FROM integration_bindings
-         WHERE workspace_id = ?1 AND COALESCE(project_id, '') = COALESCE(?2, '') AND provider = ?3
-         LIMIT 1",
-    )?;
-    let mut adds = 0usize;
-    let mut updates = 0usize;
-    for binding in &bundle.tool_bindings {
-        let exists = stmt.exists(rusqlite::params![
-            binding.workspace_id,
-            binding.project_id,
-            binding.provider,
-        ])?;
-        updates += usize::from(exists);
-        adds += usize::from(!exists);
-    }
-    Ok(ImportGroupStat {
+) -> Result<(ImportGroupStat, Vec<KeptHostPreview>), rusqlite::Error> {
+    let existing = existing_projects(conn)?;
+    let project_ids: HashMap<String, String> = bundle
+        .workspaces
+        .iter()
+        .flat_map(workspace_projects)
+        .filter_map(|project| {
+            let folder = normalized_root_path(project.root_path.as_deref()?);
+            let (id, _) = existing
+                .iter()
+                .find(|(_, path)| normalized_root_path(path) == folder)?;
+            Some((project.id, id.clone()))
+        })
+        .collect();
+    let mut stat = ImportGroupStat {
         group: "toolBindings".to_string(),
-        adds,
-        updates,
-    })
+        adds: 0,
+        updates: 0,
+    };
+    let mut kept_hosts = Vec::new();
+    for binding in &bundle.tool_bindings {
+        let project_id = binding
+            .project_id
+            .as_ref()
+            .map(|id| project_ids.get(id).unwrap_or(id).as_str());
+        let scope = BindingScope {
+            workspace_id: &binding.workspace_id,
+            project_id,
+        };
+        match binding_plan(conn, &scope, binding)? {
+            BindingPlan::Create => stat.adds += 1,
+            BindingPlan::Update { .. } => stat.updates += 1,
+            BindingPlan::KeepHost(host) => kept_hosts.push(KeptHostPreview {
+                workspace_name: bundle
+                    .workspaces
+                    .iter()
+                    .find(|workspace| workspace.id == binding.workspace_id)
+                    .map(|workspace| workspace.name.clone())
+                    .unwrap_or_default(),
+                provider: binding.provider.clone(),
+                kept_host: host.kept,
+                imported_host: host.imported,
+            }),
+        }
+    }
+    Ok((stat, kept_hosts))
 }
 
 fn verdict_label(verdict: &MovedProjectVerdict) -> String {
@@ -231,9 +279,12 @@ fn verdict_label(verdict: &MovedProjectVerdict) -> String {
 
 pub(super) fn build_import_preview(
     conn: &rusqlite::Connection,
-    bundle: &ConfigBundle,
-    sha256: &str,
-    project_parent: Option<&str>,
+    mut bundle: ConfigBundle,
+    PreviewRequest {
+        sha256,
+        project_parent,
+        workspace_targets,
+    }: PreviewRequest<'_>,
 ) -> Result<ImportPreview, ConfigExportError> {
     let project_count: usize = bundle
         .workspaces
@@ -325,18 +376,33 @@ pub(super) fn build_import_preview(
         }
     }
 
-    let workspace_adds = workspace_matches
+    let resolved_paths: HashMap<String, String> = project_matches
         .iter()
-        .filter(|m| m.action == "add")
-        .count();
-    let workspace_updates = workspace_matches.len() - workspace_adds;
-    let mut group_stats = vec![
-        ImportGroupStat {
-            group: "workspaces".to_string(),
-            adds: workspace_adds,
-            updates: workspace_updates,
+        .filter_map(|m| Some((m.bundle_project_id.clone(), m.resolved_path.clone()?)))
+        .collect();
+    let mut targets: WorkspaceTargets = workspace_matches
+        .iter()
+        .filter_map(|m| Some((m.bundle_id.clone(), Some(m.existing_id.clone()?))))
+        .collect();
+    targets.extend(workspace_targets.clone());
+    retarget_bundle(
+        &mut bundle,
+        RetargetParams {
+            conn,
+            targets: &targets,
+            resolved_project_paths: &resolved_paths,
         },
-        project_group_stat(conn, bundle, &project_matches)?,
+    )?;
+    let bundle = &bundle;
+    let (tool_bindings, kept_hosts) = tool_binding_preview(conn, bundle)?;
+    let mut group_stats = vec![
+        count_id_group(
+            conn,
+            "workspaces",
+            "workspaces",
+            bundle.workspaces.iter().map(|w| w.id.as_str()),
+        )?,
+        project_group_stat(conn, bundle, &resolved_paths)?,
         count_id_group(
             conn,
             "skills",
@@ -367,7 +433,7 @@ pub(super) fn build_import_preview(
             "scripts",
             bundle.scripts.iter().map(|s| s.id.as_str()),
         )?,
-        tool_binding_group_stat(conn, bundle)?,
+        tool_bindings,
     ];
     group_stats.retain(|stat| stat.adds > 0 || stat.updates > 0);
 
@@ -379,6 +445,7 @@ pub(super) fn build_import_preview(
         group_stats,
         allow_rules: allow_rule_previews(conn, bundle)?,
         scripts: script_previews(conn, bundle)?,
+        kept_hosts,
     })
 }
 

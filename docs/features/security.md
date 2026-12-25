@@ -15,7 +15,9 @@ Catch a token pasted into a saved script before it travels. Each time you save a
 
 ### Repository agent config
 
-Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. A Cursor agent on Full access waits too, because it would load that config. **Workspace › Rules › Trust › Repository agent config** lists each repository that ships one, with **Trust this config** and **Stop trusting**. If the config changes, Goodboy asks again, and it never loads the config of a branch from a fork. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
+Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. An agent that would load that config anyway doesn't start: Cursor on Full access, or OpenCode, Copilot and Antigravity when the repository ships plugins or hooks for them. **Workspace › Rules › Trust › Repository agent config** lists each repository that ships one, with **Trust this config** and **Stop trusting**. If the config changes, Goodboy asks again, and it never loads the config of a branch from a fork. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
+
+A copied folder whose own git settings run a program asks the same question. Goodboy runs none of those programs before your yes.
 
 ### Pull requests and merging
 
@@ -48,6 +50,8 @@ A finished export says **Saved** with the file name and a button to show the fil
 #### Import
 
 - **Import** shows what it adds before writing and never deletes.
+- **Merge into** adds to a workspace you have. **Add as a new workspace** leaves that one alone, and a folder it holds stays there.
+- A saved GitLab or Jira sign-in stays on its own address. If the backup names another one, the preview shows both and keeps yours.
 - The preview lists every allow rule and the first line of every script, and it carries the file's SHA-256. Import refuses a file that changed after the preview.
 - A rule that allows anything needs its own checkbox.
 - Imported scripts arrive disabled until you open one and save it.

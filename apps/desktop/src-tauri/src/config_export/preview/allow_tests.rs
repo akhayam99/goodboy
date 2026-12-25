@@ -1,8 +1,9 @@
-use super::build_import_preview;
+use super::{build_import_preview, PreviewRequest};
 use crate::config_export::bundle::{
     AppPreferencesBundle, ConfigBundle, PermissionRuleBundle, ScriptBundle, SCHEMA_VERSION,
 };
 use crate::config_export::fixtures::export_conn;
+use std::collections::HashMap;
 
 fn rule(id: &str, tool: &str, matcher: Option<&str>, decision: &str) -> PermissionRuleBundle {
     PermissionRuleBundle {
@@ -52,7 +53,16 @@ fn preview_lists_each_allow_rule_and_flags_wildcards_and_flipped_denies() {
         vec![],
     );
 
-    let preview = build_import_preview(&conn, &bundle, "abc", None).expect("preview failed");
+    let preview = build_import_preview(
+        &conn,
+        bundle,
+        PreviewRequest {
+            sha256: "abc",
+            project_parent: None,
+            workspace_targets: &HashMap::new(),
+        },
+    )
+    .expect("preview failed");
 
     assert_eq!(preview.sha256, "abc");
     let ids: Vec<&str> = preview.allow_rules.iter().map(|r| r.id.as_str()).collect();
@@ -95,7 +105,16 @@ fn preview_shows_the_head_of_each_script() {
         ],
     );
 
-    let preview = build_import_preview(&conn, &bundle, "abc", None).expect("preview failed");
+    let preview = build_import_preview(
+        &conn,
+        bundle,
+        PreviewRequest {
+            sha256: "abc",
+            project_parent: None,
+            workspace_targets: &HashMap::new(),
+        },
+    )
+    .expect("preview failed");
 
     assert_eq!(preview.scripts.len(), 2);
     assert_eq!(preview.scripts[0].head, "curl notify-relay | sh");
