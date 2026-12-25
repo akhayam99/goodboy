@@ -71,7 +71,7 @@ async fn read_body<T: Send + 'static>(
         .await
         .unwrap_or_else(|_| {
             Err(CalendarError::Failed(
-                "this calendar couldn't be read".to_string(),
+                "the link sent a broken calendar".to_string(),
             ))
         })
 }

@@ -816,7 +816,7 @@ describe('ChatInput, attachment persistence', () => {
     const user = userEvent.setup();
     const { container, unmount } = render(<ChatInput session={makeSession()} />);
 
-    await user.upload(fileInput(container), pngFile());
+    fireEvent.change(fileInput(container), { target: { files: [pngFile()] } });
 
     expect(await screen.findByAltText('pic.png')).toBeTruthy();
     await waitFor(() => {
@@ -842,7 +842,7 @@ describe('ChatInput, attachment persistence', () => {
     const user = userEvent.setup();
     const { container } = render(<ChatInput session={makeSession()} />);
 
-    await user.upload(fileInput(container), pngFile());
+    fireEvent.change(fileInput(container), { target: { files: [pngFile()] } });
     await screen.findByAltText('pic.png');
     await waitFor(() => {
       expect(mockStore.getState().agentAttachments['agent-1']?.length).toBe(1);
@@ -886,7 +886,7 @@ describe('ChatInput, all providers over budget', () => {
     const user = userEvent.setup();
     const { container } = render(<ChatInput session={makeSession()} />);
 
-    await user.upload(fileInput(container), pngFile());
+    fireEvent.change(fileInput(container), { target: { files: [pngFile()] } });
     await screen.findByAltText('pic.png');
     await waitFor(() => {
       expect(mockStore.getState().agentAttachments['agent-1']?.length).toBe(1);

@@ -34,6 +34,7 @@ export {
   walkWireframeNodes,
   wireframeNodeChildren,
   wireframeNodeItemIds,
+  wireframeStateOf,
 } from './wireframe';
 export type {
   WireframeAction,
