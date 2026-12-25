@@ -43,6 +43,7 @@ export const PRIVACY_SECTIONS: readonly LegalSection[] = [
       'Vercel Inc. (United States) hosts the site and provides the cookieless visit counter. It processes usage data as described in Vercel privacy policy.',
       'GitHub, Inc. (United States) hosts the download files and the pictures of the docs pages. The home page asks GitHub for the links of the newest version when it opens, and a docs page loads its pictures from there. Both happen whatever you choose on the banner, and GitHub receives your IP address and the browser details that come with any request.',
       `Plus Five Five, Inc. (United States) provides Resend, which receives and stores the messages you send to ${SITE.controller.email}. It processes your email address, the content of your message with any attachments, and delivery details such as the recipient and the time.`,
+      `Google also provides Gmail, where a copy of each message to ${SITE.controller.email} arrives with its attachments. Vercel runs the step that forwards the copy.`,
       'Google Ireland Limited (Ireland) provides Google Tag Manager, to manage tags and scripts, and Google Analytics 4, to analyze traffic and behavior. They process usage data, number of users, session statistics and tracking tools, and only after you accept. Google deletes IP addresses before the data is recorded in a data center, and it may use the data to contextualize and personalize ads in its own advertising network.',
     ],
   },
