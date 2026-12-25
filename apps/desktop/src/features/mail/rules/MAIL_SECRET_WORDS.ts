@@ -23,7 +23,7 @@ export const MAIL_SECRET_WORDS = {
     phrases: [
       'link works once|link (?:scade|vale|funziona) (?:tra|per|una)',
       '(?:code|link) (?:expires|is valid)',
-      'link to (?:sign|log) ?in|(?:click|tap) (?:here |the link |this link |below )?to (?:sign|log) ?in',
+      'link to (?:sign|log) ?in|(?:click|tap) (?:\\p{L}{1,8} ){0,3}to (?:sign|log) ?in',
     ],
   }),
   action: phrasePatternOf({
@@ -31,7 +31,7 @@ export const MAIL_SECRET_WORDS = {
       '(?:verify|confirm) (?:your|the|my) (?:new )?(?:e-?mail|account|address|identity)',
       'activate your account|password reset|(?:reset|change|set) (?:your|the|my) password',
       'magic link|(?:sign|log)[- ]?in link|link works once|link to (?:sign|log) ?in',
-      '(?:click|tap) (?:here |the link |this link |below )?to (?:sign|log) ?in',
+      '(?:click|tap) (?:\\p{L}{1,8} ){0,3}to (?:sign|log) ?in',
       '(?:conferma|verifica) (?:il tuo |la tua )?(?:indirizzo|e-?mail|account|identit[aà])',
       "attiva (?:il tuo )?account|link (?:di|per l['’]) ?accesso",
       '(?:reimposta|recupera|cambia) (?:la )?(?:tua )?password|reimpostazione (?:della )?password',

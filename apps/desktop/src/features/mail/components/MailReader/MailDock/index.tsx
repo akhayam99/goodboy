@@ -33,6 +33,7 @@ export const MailDock = ({ workspaceId, entry, message, projects, actions, takeA
             Check with them another way before you act on it.
           </span>
           <Button
+            variant="secondary"
             isBusy={pressedKey === 'done'}
             onClick={() => void press({ key: 'done', task: () => actions.done({ entry }) })}
           >
