@@ -682,7 +682,9 @@ three take its id from `BRAND_WORKSPACE_ID` in `brand/canon.ts`. The avatar
 color is a hash of the workspace id, so a seed with its own id paints
 Harborline another color (`scenes/demo/harborlineAccent.test.ts`).
 
-To walk the playground in a real browser, start the mock dev server on 5230,
+`pnpm e2e` is the check of the playground
+([testing.md](testing.md#the-app-is-pressed-in-a-real-browser)). For a picture of
+every step, or its layout shift and long tasks, start the mock dev server on 5230,
 then run `pnpm demo:walk --out-dir <folder>` (`scripts/demo-walk.mjs`). It
 presses every step's control in headless Chrome, as a visitor would, and saves a
 coach and a result picture per step plus `walk-<size>-<theme>.json`. Before each

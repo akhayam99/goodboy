@@ -268,6 +268,51 @@ An id that cannot reach its context sits in the exemption list of that file with
 reason, and the list can only get shorter. Review and activity keys run on a seeded
 world of the same app (`bootWorld`).
 
+## The app is pressed in a real browser
+
+`pnpm e2e` (`apps/desktop/e2e/`, Playwright) builds the public demo, serves it on
+port 5381 and presses it in the Chrome of the machine, headless, with two
+workers. It downloads no browser. A server that already listens on 5381 is
+reused as it is, so stop yours after a change in `src`, or run
+`pnpm --filter @goodboy/desktop run build:e2e` again. `GOODBOY_E2E_URL` presses another
+server, such as a dev server or the published demo. `pnpm e2e places` runs one
+file and `pnpm e2e --grep Linear` one test. Traces and pictures of a failed test go to `e2e-results/`,
+outside `apps/desktop`: a dev server that sees them reloads the page.
+
+- **The demo walk** (`e2e/demo/walk.spec.ts`) plays the whole demo four times:
+  1440x900 by mouse and by keyboard, 1000x628 in light, and with reduced motion. It
+  reads its steps from `demoChapters.ts` (`e2e/support/loadDemoSteps.ts`), so a new
+  step is walked with no change to the test. A step fails with its id when it has
+  no hint, when its control is covered, disabled, moving or off the screen,
+  when the bold word of its instruction is not the control in the outline,
+  when Tab does not reach it, or when its result takes more than 8 seconds.
+  `e2e/demo/moves.spec.ts` goes Back, refreshes and changes the theme.
+- **The core flows** (`e2e/flows/`) are short tests over the mock scenes, in the
+  words of a person.
+- Every test also fails on a console error, an uncaught error, a request that
+  fails and a request to another site (`e2e/support/watchProblems.ts`).
+
+To add a flow:
+
+1. Pick a scene that runs what you press. `&director=1` (`isPlayed` of
+   `openScene`) installs the demo's own answers, and the `story-*` scenes play a
+   whole run. A scene with no answers behind it raises console errors.
+2. Find controls by role and visible name. No class, no test id, no picture as
+   an assertion: a test fails when a person can't do the thing any more, not
+   when a box moves.
+3. Wait on what the page shows, never on a time. `expect` waits by itself. A
+   step of the setup is ready when its title has the focus.
+4. End on what the person gets: the plan, the comment, the pushed branch.
+
+There are no retries: a test that fails now and then is a defect of the app or
+of the test, and both get fixed. `browser-tests.yml` runs the walk and the rest as two
+jobs on a pull request that touches the app, and keeps the trace of a failure
+for seven days. Every night it also runs all of it in WebKit, the engine of the
+real app on macOS, and opens one issue labeled `e2e` when something fails.
+
+A quit of the app, a real provider and the native windows are out of its
+reach: they have no scene.
+
 ## Scenes
 
 ### Scene registry
