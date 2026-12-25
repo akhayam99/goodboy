@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// @vitest-environment-options {"settings":{"navigation":{"disableChildFrameNavigation":true}}}
+// @vitest-environment-options {"settings":{"enableIframePageLoading":true,"navigation":{"disableChildFrameNavigation":true}}}
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { forwardDemoKeys } from './forwardDemoKeys';
