@@ -167,6 +167,7 @@ beforeEach(async () => {
   vi.mocked(ports.setTreeCap).mockClear();
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   stubStoryInvoke({
+    budget_alerts_list: () => [],
     session_budget_set: (args: { sessionId: string; softCapUsd: number; onExceed: string }) => ({
       ...args,
       warnRatio: 0.8,
