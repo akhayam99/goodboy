@@ -188,6 +188,20 @@ pub(super) fn check_folder_restore(
     })
 }
 
+fn refuse_a_folder_in_the_way(
+    folder: &FolderPaths,
+    pending: &[Pending<'_>],
+) -> Result<(), FileVersionsError> {
+    let taken = pending
+        .iter()
+        .map(|item| &item.change.relative_path)
+        .find(|relative| folder.root.join(relative).is_dir());
+    match taken {
+        Some(relative) => Err(FileVersionsError::FolderInTheWay(relative.clone())),
+        None => Ok(()),
+    }
+}
+
 fn stored_copy(
     store: &Store,
     session_id: &str,
@@ -233,6 +247,7 @@ pub(super) fn restore_folder_turn(
             kept: Vec::new(),
         });
     }
+    refuse_a_folder_in_the_way(&folder, &pending)?;
     if !changed_since.is_empty() && !args.is_forced {
         return Ok(FolderRestoreResult {
             status: RestoreStatus::ChangedSince,

@@ -457,6 +457,57 @@ fn a_failed_restore_leaves_the_file_unchanged() {
     assert_eq!(fx.read("launch-memo.md").unwrap(), b"after");
 }
 
+#[test]
+fn restore_never_replaces_a_folder_made_at_the_path_of_the_file() {
+    let fx = Fixture::new("restore-folder-in-the-way");
+    fx.write("launch-memo", b"before");
+    fx.write("notes.md", b"before");
+    let turn = fx.turn(SESSION, RUN_1, |fx| {
+        fs::remove_file(fx.folder.join("launch-memo")).unwrap();
+        fx.write("notes.md", b"after");
+    });
+    fx.write("launch-memo/draft.md", b"written by hand");
+
+    for is_forced in [false, true] {
+        let result = fx.restore(&turn.run_id, RESTORE_1, None, is_forced);
+        assert!(
+            matches!(result, Err(FileVersionsError::FolderInTheWay(path)) if path == "launch-memo")
+        );
+    }
+
+    assert_eq!(fx.read("launch-memo/draft.md").unwrap(), b"written by hand");
+    assert_eq!(fx.read("notes.md").unwrap(), b"after");
+}
+
+#[test]
+fn a_copy_that_fails_leaves_no_file_behind_and_keeps_the_folder() {
+    let fx = Fixture::new("copy-fails");
+    fx.write("memo.md", b"memo");
+    fx.write("taken/inside.md", b"kept");
+    let source = fx.folder.join("memo.md");
+    let before = fx.folder_entries();
+
+    assert!(copy_file_into(&source, &fx.folder.join("taken"), true).is_err());
+    assert!(copy_file_into(&fx.folder.join("taken"), &fx.folder.join("new.md"), false).is_err());
+
+    assert_eq!(fx.folder_entries(), before);
+    assert_eq!(fx.read("taken/inside.md").unwrap(), b"kept");
+}
+
+#[test]
+fn a_turn_that_puts_a_file_where_a_folder_was_is_recorded() {
+    let fx = Fixture::new("folder-becomes-file");
+    fx.write("notes/one.md", b"one");
+    let turn = fx.turn(SESSION, RUN_1, |fx| {
+        fs::remove_dir_all(fx.folder.join("notes")).unwrap();
+        fx.write("notes", b"one file now");
+    });
+
+    assert_eq!(turn.changes.len(), 2);
+    let next = fx.turn(SESSION, RUN_2, |fx| fx.write("notes", b"edited"));
+    assert_eq!(change_of(&next, "notes").change, ChangeKind::Modified);
+}
+
 #[cfg(unix)]
 #[test]
 fn a_link_that_leaves_the_folder_is_never_followed_or_written_through() {

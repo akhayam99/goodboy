@@ -301,7 +301,14 @@ pub(super) fn write_json_atomic<T: Serialize>(
 pub(super) fn remove_if_present(path: &Path) -> Result<(), FileVersionsError> {
     match fs::remove_file(path) {
         Ok(()) => Ok(()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error)
+            if matches!(
+                error.kind(),
+                std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
+            ) =>
+        {
+            Ok(())
+        }
         Err(error) => Err(FileVersionsError::Io(error)),
     }
 }
@@ -373,6 +380,23 @@ pub(super) fn copy_atomic(source: &Path, target: &Path) -> Result<(), FileVersio
     Ok(())
 }
 
+fn write_copy(
+    source: &Path,
+    temp: &Path,
+    target: &Path,
+    can_clone: bool,
+) -> Result<CopyMethod, FileVersionsError> {
+    let method = match can_clone && try_clone(source, temp) {
+        true => CopyMethod::Clone,
+        false => {
+            fs::copy(source, temp)?;
+            CopyMethod::Copy
+        }
+    };
+    fs::rename(temp, target)?;
+    Ok(method)
+}
+
 pub(super) fn copy_file_into(
     source: &Path,
     target: &Path,
@@ -383,21 +407,23 @@ pub(super) fn copy_file_into(
         .ok_or(FileVersionsError::InvalidRelativePath)?;
     fs::create_dir_all(parent)?;
     let temp = parent.join(format!(".gb-{}.tmp", crate::util::uuid_v4()));
-    let method = match can_clone && try_clone(source, &temp) {
-        true => CopyMethod::Clone,
-        false => {
-            fs::copy(source, &temp)?;
-            CopyMethod::Copy
-        }
-    };
-    if target.is_dir() {
-        fs::remove_dir_all(target)?;
-    }
-    if let Err(error) = fs::rename(&temp, target) {
+    let copied = write_copy(source, &temp, target, can_clone);
+    if copied.is_err() {
         let _ = fs::remove_file(&temp);
-        return Err(FileVersionsError::Io(error));
     }
-    Ok(method)
+    copied
+}
+
+pub(super) fn copy_into_mirror(
+    folder: &FolderPaths,
+    source: &Path,
+    relative_path: &str,
+) -> Result<CopyMethod, FileVersionsError> {
+    let mirror = folder.mirror_path(relative_path);
+    if mirror.is_dir() {
+        fs::remove_dir_all(&mirror)?;
+    }
+    copy_file_into(source, &mirror, true)
 }
 
 fn push_skip(walk: &mut Walk, relative_path: String, reason: &str, size_bytes: Option<u64>) {
@@ -576,7 +602,7 @@ pub(super) fn sync_mirror(
         if is_current {
             continue;
         }
-        match copy_file_into(&file.path, &mirror, true) {
+        match copy_into_mirror(folder, &file.path, &file.relative_path) {
             Ok(used) => method = Some(used),
             Err(FileVersionsError::Io(error)) if error.kind() == std::io::ErrorKind::NotFound => {
                 index.entries.remove(&file.relative_path);
