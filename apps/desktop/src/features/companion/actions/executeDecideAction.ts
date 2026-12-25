@@ -14,7 +14,6 @@ import type { DecideAction } from './decideAction';
 import type { DecidePorts, HandlerResult } from './handlerTypes';
 import { isRecordedRefusal, outcomeOf, plainRefusal } from './guardedOutcome';
 import { isReplayableKind, isStaleReplay } from './replayPolicy';
-import { mayDecideFromPhone } from './phoneScope';
 import { raiseLimit } from './raiseLimit';
 import { requestPlanChanges } from './requestPlanChanges';
 import { sendToAgent } from './sendToAgent';
@@ -88,13 +87,6 @@ export const executeDecideAction = async ({
       action,
       code: 'unknown-target',
       message: 'Your Mac did not offer this action. Refresh and try again.',
-    });
-  }
-  if (!mayDecideFromPhone({ phoneId })) {
-    return plainRefusal({
-      action,
-      code: 'not-permitted',
-      message: 'This iPhone may not decide. Turn it on in Settings, iPhone on your Mac.',
     });
   }
   if (

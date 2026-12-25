@@ -6,7 +6,6 @@ import { RATE_WINDOWS, clearRateSlots } from './actionLimits';
 import type { ResolvedTask, StartPorts } from './handlerTypes';
 import { executePhoneAction } from './executePhoneAction';
 import { parsePhoneAction } from './parsePhoneAction';
-import { registerPhoneScope, resetPhoneScope } from './phonePermissionScope';
 import {
   mergePrActionIdOf,
   startActionIdOf,
@@ -188,14 +187,13 @@ const run = async ({ raw, kit, ports = portsOf(), now = 1_000 }: RunParams) => {
   if (action === null) {
     throw new Error('the action did not parse');
   }
-  return executePhoneAction({ action, phoneId: 'phone-1', getStore: () => kit.store, ports, now });
+  return executePhoneAction({ action, getStore: () => kit.store, ports, now });
 };
 
 beforeEach(() => {
   clearActionLedger();
   clearRateSlots();
   clearStartState();
-  resetPhoneScope();
   facts.byId.clear();
   facts.blocked.clear();
   setPr({ number: 11, head: HEAD_ONE });
@@ -236,14 +234,6 @@ describe('mergePr', () => {
     const kit = kitOf();
     const refused = await run({ raw: mergeRaw({ actionId: 'act:mergePr:11:other' }), kit });
     expect(refused.refusal?.code).toBe('unknown-target');
-  });
-
-  it('refuses without the merge permission', async () => {
-    registerPhoneScope({ read: ({ permission }) => permission !== 'merge' });
-    const kit = kitOf();
-    const refused = await run({ raw: mergeRaw(), kit });
-    expect(refused.refusal?.code).toBe('not-permitted');
-    expect(kit.mergePr).not.toHaveBeenCalled();
   });
 
   it('replays a retry with the same id and merges once', async () => {
@@ -346,13 +336,6 @@ describe('mergeTrain', () => {
     expect(outsider.refusal?.code).toBe('unknown-target');
   });
 
-  it('needs the merge permission', async () => {
-    registerPhoneScope({ read: ({ permission }) => permission !== 'merge' });
-    const kit = kitOf();
-    const refused = await run({ raw: trainRaw(), kit });
-    expect(refused.refusal?.code).toBe('not-permitted');
-  });
-
   it('starts one train for a retry with the same id and a new id for the next train', async () => {
     const kit = kitOf();
     const firstId = trainActionIdOf({ workspaceId: WORKSPACE, entries: ENTRIES });
@@ -409,15 +392,6 @@ describe('startSession', () => {
     expect(parsePhoneAction({ raw: startRaw({ access: 'bypassPermissions' }) })).toBeNull();
     expect(parsePhoneAction({ raw: startRaw({ access: 'fullAccess' }) })).toBeNull();
     expect(parsePhoneAction({ raw: startRaw({ startKind: 'workflow' }) })).toBeNull();
-  });
-
-  it('is refused when the phone may not start sessions', async () => {
-    registerPhoneScope({ read: ({ permission }) => permission !== 'start' });
-    const kit = kitOf();
-    const ports = portsOf();
-    const refused = await run({ raw: startRaw(), kit, ports });
-    expect(refused.refusal?.code).toBe('not-permitted');
-    expect(kit.createSession).not.toHaveBeenCalled();
   });
 
   it('makes one session for a retry with the same id and a new id for the next start', async () => {

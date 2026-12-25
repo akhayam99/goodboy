@@ -110,6 +110,22 @@ pub(crate) fn is_owned_copy(copy: &Path) -> bool {
     reservation_root_of(copy).is_some_and(|root| owner_repo(&root).is_some())
 }
 
+pub(super) fn is_in_our_folder(copy: &Path) -> bool {
+    let Some(root) = reservation_root_of(copy).filter(|root| is_real_dir(root)) else {
+        return false;
+    };
+    let is_named = root
+        .file_name()
+        .is_some_and(|name| name.to_string_lossy().starts_with(COPY_PREFIX));
+    let ours = reservations_dir()
+        .ok()
+        .and_then(|dir| std::fs::canonicalize(dir).ok());
+    let holder = root
+        .parent()
+        .and_then(|dir| std::fs::canonicalize(dir).ok());
+    is_named && ours.is_some() && ours == holder
+}
+
 pub(super) fn is_regular_file(path: &Path) -> bool {
     std::fs::symlink_metadata(path).is_ok_and(|meta| meta.file_type().is_file())
 }

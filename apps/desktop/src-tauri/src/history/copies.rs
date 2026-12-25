@@ -1,8 +1,9 @@
 use super::plan::plan_error;
 use super::reservation::{
-    copy_path_of, created_admin_dir, discard_copy, held_locks, is_held, is_owned_copy, is_real_dir,
-    is_regular_file, open_lock, owner_repo, owner_text, recorded_admin_dir, remove_reservation,
-    reservation_root_of, reservations_dir, COPY_PREFIX, RESERVATION_FILE, RESOLVE_SLUG_PREFIX,
+    copy_path_of, created_admin_dir, discard_copy, held_locks, is_held, is_in_our_folder,
+    is_owned_copy, is_real_dir, is_regular_file, open_lock, owner_repo, owner_text,
+    recorded_admin_dir, remove_reservation, reservation_root_of, reservations_dir, COPY_PREFIX,
+    RESERVATION_FILE, RESOLVE_SLUG_PREFIX,
 };
 use super::trial::TRIAL_SLUG_PREFIX;
 use crate::app_paths::AppPathsError;
@@ -249,27 +250,32 @@ pub async fn history_copy_git_dirs(copy_path: String) -> Option<CopyGitDirs> {
         .flatten()
 }
 
+pub(super) fn discard_our_copy(
+    worktree_path: String,
+    copy_path: &str,
+) -> Result<(), WorktreeError> {
+    if !Path::new(&worktree_path).exists() {
+        return Err(WorktreeError::RepoNotFound(worktree_path));
+    }
+    let copy = Path::new(copy_path);
+    if !is_in_our_folder(copy) || !is_owned_copy(copy) {
+        return Err(plan_error("that folder is not a history copy Goodboy made"));
+    }
+    discard_copy(copy_path);
+    if copy.exists() {
+        return Err(plan_error("couldn't remove the history copy"));
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn history_copy_discard(
     worktree_path: String,
     copy_path: String,
 ) -> Result<(), WorktreeError> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let cwd = PathBuf::from(&worktree_path);
-        if !cwd.exists() {
-            return Err(WorktreeError::RepoNotFound(worktree_path));
-        }
-        if !is_owned_copy(Path::new(&copy_path)) {
-            return Err(plan_error("that folder is not a history copy Goodboy made"));
-        }
-        discard_copy(&copy_path);
-        if Path::new(&copy_path).exists() {
-            return Err(plan_error("couldn't remove the history copy"));
-        }
-        Ok(())
-    })
-    .await
-    .map_err(|e| WorktreeError::Io(std::io::Error::other(e.to_string())))?
+    tauri::async_runtime::spawn_blocking(move || discard_our_copy(worktree_path, &copy_path))
+        .await
+        .map_err(|e| WorktreeError::Io(std::io::Error::other(e.to_string())))?
 }
 
 #[derive(Debug, Deserialize)]

@@ -7,7 +7,6 @@ import { chatMessagesOf } from './chatMessagesOf';
 import type { StartPorts } from './handlerTypes';
 import { executePhoneAction } from './executePhoneAction';
 import { parsePhoneAction, phoneKindOf } from './parsePhoneAction';
-import { registerPhoneScope, resetPhoneScope } from './phonePermissionScope';
 import { chatSendVersionOf, createChatActionIdOf, sendChatActionIdOf } from './phoneActionIds';
 import { clearSendSequences } from './sendSequence';
 
@@ -126,7 +125,6 @@ beforeEach(() => {
   clearActionLedger();
   clearRateSlots();
   clearSendSequences();
-  resetPhoneScope();
 });
 
 describe('sendChatMessage', () => {
@@ -143,7 +141,6 @@ describe('sendChatMessage', () => {
 
     const outcome = await executePhoneAction({
       action: sendOf(),
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW,
@@ -160,14 +157,12 @@ describe('sendChatMessage', () => {
 
     const first = await executePhoneAction({
       action,
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW,
     });
     const again = await executePhoneAction({
       action,
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW,
@@ -184,7 +179,6 @@ describe('sendChatMessage', () => {
 
     const outcome = await executePhoneAction({
       action: { ...action, actionId: 'act:sendChatMessage:chat-other:0' },
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW,
@@ -198,7 +192,6 @@ describe('sendChatMessage', () => {
     const kit = kitOf();
     await executePhoneAction({
       action: sendOf(),
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW,
@@ -207,7 +200,6 @@ describe('sendChatMessage', () => {
 
     const outcome = await executePhoneAction({
       action: sendOf({ version: '9', text: 'A second one' }),
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW + 1,
@@ -227,7 +219,6 @@ describe('sendChatMessage', () => {
     ]) {
       const outcome = await executePhoneAction({
         action,
-        phoneId: null,
         getStore: () => kit.store,
         ports: portsOf(),
         now: NOW,
@@ -242,7 +233,6 @@ describe('sendChatMessage', () => {
 
     const outcome = await executePhoneAction({
       action: sendOf(),
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW,
@@ -256,7 +246,6 @@ describe('sendChatMessage', () => {
     const kit = kitOf();
     const empty = await executePhoneAction({
       action: sendOf({ text: '   ' }),
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW,
@@ -266,7 +255,6 @@ describe('sendChatMessage', () => {
     kit.sendChatMessage.mockResolvedValueOnce(false);
     const refused = await executePhoneAction({
       action: sendOf({ text: 'Try again' }),
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW + 1,
@@ -275,23 +263,11 @@ describe('sendChatMessage', () => {
     expect(chatSendVersionOf({ chatId: CHAT })).toBe('0');
   });
 
-  it('is refused for a phone that may not decide, and rate limited', async () => {
+  it('is rate limited', async () => {
     const kit = kitOf();
-    registerPhoneScope({ read: ({ permission }) => permission !== 'decide' });
-    const denied = await executePhoneAction({
-      action: sendOf(),
-      phoneId: 'phone-1',
-      getStore: () => kit.store,
-      ports: portsOf(),
-      now: NOW,
-    });
-    expect(denied.refusal?.code).toBe('not-permitted');
-    resetPhoneScope();
-
     for (let index = 0; index < 20; index += 1) {
       await executePhoneAction({
         action: sendOf({ version: String(index + 1), text: `m${index}` }),
-        phoneId: null,
         getStore: () => kit.store,
         ports: portsOf(),
         now: NOW + index,
@@ -299,7 +275,6 @@ describe('sendChatMessage', () => {
     }
     const limited = await executePhoneAction({
       action: sendOf({ version: '99' }),
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW + 100,
@@ -314,7 +289,6 @@ describe('createChat', () => {
 
     const outcome = await executePhoneAction({
       action: createOf(),
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW,
@@ -337,7 +311,6 @@ describe('createChat', () => {
     const run = () =>
       executePhoneAction({
         action,
-        phoneId: null,
         getStore: () => kit.store,
         ports: portsOf(),
         now: NOW,
@@ -354,7 +327,6 @@ describe('createChat', () => {
     const kit = kitOf();
     const unknown = await executePhoneAction({
       action: createOf({ workspaceId: 'ws-missing' }),
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW,
@@ -364,14 +336,12 @@ describe('createChat', () => {
     const stale = createOf();
     await executePhoneAction({
       action: createOf(),
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW,
     });
     const afterwards = await executePhoneAction({
       action: { ...stale, actionId: `act:createChat:${WORKSPACE}:7` },
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW + 1,
@@ -386,7 +356,6 @@ describe('createChat', () => {
 
     const outcome = await executePhoneAction({
       action: createOf(),
-      phoneId: null,
       getStore: () => kit.store,
       ports: portsOf(),
       now: NOW,
