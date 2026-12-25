@@ -246,7 +246,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        zone: [Pacific/Kiritimati, Pacific/Pago_Pago, before-midnight, after-midnight]
+        zone: ${{ fromJSON(github.event_name == 'pull_request' && '["Pacific/Kiritimati","Pacific/Pago_Pago"]' || '["Pacific/Kiritimati","Pacific/Pago_Pago","before-midnight","after-midnight"]') }}
     steps:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
