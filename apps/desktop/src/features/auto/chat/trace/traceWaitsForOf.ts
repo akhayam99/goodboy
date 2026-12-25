@@ -1,3 +1,4 @@
+import { joinNouns } from '../../joinNouns';
 import { traceIsSettledOkOf } from './traceIsSettledOkOf';
 import type { TraceNode } from './traceTypes';
 
@@ -25,7 +26,7 @@ export const traceWaitsForOf = ({ node, all }: Params): string | null => {
     ),
   ];
   if (names.length > 0) {
-    return `Waits for ${names.join(' and ')}`;
+    return `After the ${joinNouns({ nouns: names })}`;
   }
-  return earlier.length === 0 ? null : `Starts after step ${last}`;
+  return earlier.length === 0 ? null : `After step ${last}`;
 };

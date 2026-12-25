@@ -27,8 +27,6 @@ import { useAutoTreeActions, type AutoTreeActions } from '../useAutoTreeActions'
 import type { RunGraphModel } from '../../graph/runGraphTypes';
 import { useRunGraph } from '../hooks/useRunGraph';
 import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
-import { SentWorkLine } from '../SentWorkLine';
-import { sentWorkOf } from '../sentWorkOf';
 import { traceInsertionOf } from '../trace/traceInsertionOf';
 import { traceSegmentsOf } from '../trace/traceSegmentsOf';
 
@@ -79,6 +77,15 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
         delegations: turn.delegations.filter((delegation) => !traced.has(delegation.id)),
       }))
       .filter((turn) => turn.delegations.length > 0);
+    const segmentTurns = segments.map((segment) => ({
+      segment,
+      beforeMs:
+        turns.find((turn) => [...segment.delegationIds].some((id) => turn.spawnedIds.has(id)))
+          ?.beforeMs ?? null,
+    }));
+    const latestMs = Math.max(
+      ...[...cardTurns, ...segmentTurns].map((group) => group.beforeMs ?? Number.POSITIVE_INFINITY),
+    );
     const cards = cardTurns.map((batch): TranscriptInsertion => ({
       key: batch.key,
       beforeMs: batch.beforeMs,
@@ -93,6 +100,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
             view={view}
             delegations={batch.delegations}
             agents={agents}
+            isLatest={batch.beforeMs === latestMs}
             leadLines={leadLines}
           >
             <AutoDelegationLines
@@ -107,24 +115,18 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
         </AutoWorkTime>
       ),
     }));
-    const traces = segments.map((segment) =>
+    const traces = segmentTurns.map(({ segment, beforeMs }) =>
       traceInsertionOf({
         session,
         view,
         segment,
-        beforeMs:
-          turns.find((turn) => [...segment.delegationIds].some((id) => turn.spawnedIds.has(id)))
-            ?.beforeMs ?? null,
+        beforeMs,
+        isLatest: (beforeMs ?? Number.POSITIVE_INFINITY) === latestMs,
         onOpenChild: openChild,
         onOpenArtifact: openArtifact,
       }),
     );
-    const sent = sentWorkOf({ view, agents }).map((work): TranscriptInsertion => ({
-      key: work.key,
-      beforeMs: work.beforeMs,
-      node: <SentWorkLine sessionId={session.id} work={work} onOpen={openChild} />,
-    }));
-    const lines = [...(commentQuote === null ? [] : [commentQuote]), ...traces, ...cards, ...sent];
+    const lines = [...(commentQuote === null ? [] : [commentQuote]), ...traces, ...cards];
     const tail: TranscriptInsertion = {
       key: `auto-tail-${view.tree.id}`,
       beforeMs: null,

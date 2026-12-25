@@ -101,14 +101,15 @@ const stepOf = ({
 type ChatProps = {
   readonly given?: ReadonlyArray<ConversationDecision>;
   readonly isAskInChat?: boolean;
+  readonly agentId?: AgentId;
 };
 
 const NONE: ReadonlyArray<ConversationDecision> = [];
 
-const Chat = ({ given = NONE, isAskInChat = true }: ChatProps) => {
+const Chat = ({ given = NONE, isAskInChat = true, agentId = LEAD }: ChatProps) => {
   const { desk, list, insertions } = useConversationDecisions({
     sessionId: session.id,
-    agentId: LEAD,
+    agentId,
     isAskInChat,
     given,
     insertions: undefined,
@@ -217,13 +218,14 @@ describe('the decisions of a chat', () => {
     });
   });
 
-  it('reads the transcript of a subagent held after a reload, so its ask reaches the Lead', async () => {
+  it('reads the transcript of a held agent with no row, so its ask reaches the end of the chat', async () => {
     const load = vi.fn(async () => undefined);
     const view = aView({
       delegations: [
         {
           ...aDelegation({ key: 'tester', role: 'tester', state: 'running' }),
           childAgentId: TESTER,
+          isAdopted: true,
         },
       ],
     });
@@ -241,6 +243,57 @@ describe('the decisions of a chat', () => {
     const card = screen.getByRole('group', { name: 'Run this command?' });
     expect(card.textContent).toContain('The Tester asks');
     screen.getByRole('button', { name: 'Open agent' });
+  });
+
+  it('counts the ask of an agent with a row here, and leaves the card to that row', () => {
+    const view = aView({
+      delegations: [
+        {
+          ...aDelegation({ key: 'tester', role: 'tester', state: 'running' }),
+          childAgentId: TESTER,
+        },
+      ],
+    });
+    useAppStore.setState({
+      agentTurnState: { [TESTER]: { kind: 'blocked', runId: RUN, blockedAt: AT } },
+      transcripts: { [TESTER]: [asking] },
+      autoTreeViews: { [session.id]: [{ ...view, tree: { ...view.tree, rootAgentId: LEAD } }] },
+    });
+    render(<Chat given={[stepOf({ askedAtMs: Date.parse(AT) - 1000 })]} />);
+
+    expect(openCards()).toEqual(['What comes next?']);
+    screen.getByText('1 of 2');
+    expect(document.querySelector('[data-row="decision:permission:tool-1"]')).toBeNull();
+  });
+
+  it('asks for the push of an agent on its own page too, with no key', () => {
+    const pushed = aDelegation({
+      key: 'tester',
+      role: 'tester',
+      state: 'settled',
+      outcome: 'completed',
+      settledAt: 1_000,
+      result: {
+        verified: {
+          publish: {
+            mode: 'push',
+            state: 'awaiting_confirm',
+            branch: 'hl/credit-once',
+            sha: 'abc1234',
+            isConfirmed: false,
+            tries: 0,
+          },
+        },
+      },
+    });
+    const view = aView({ delegations: [{ ...pushed, childAgentId: TESTER }] });
+    useAppStore.setState({
+      autoTreeViews: { [session.id]: [{ ...view, tree: { ...view.tree, rootAgentId: LEAD } }] },
+    });
+    render(<Chat agentId={TESTER} />);
+
+    const card = screen.getByRole('group', { name: 'Push hl/credit-once?' });
+    expect(card.querySelector('[data-decision-key]')).toBeNull();
   });
 
   it('asks nothing in a transcript that is only a record', () => {

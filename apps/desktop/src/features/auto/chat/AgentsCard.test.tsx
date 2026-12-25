@@ -21,8 +21,6 @@ import {
   type TelemetryRecord,
   type WorkspaceId,
 } from '@goodboy/types';
-import { formatUsd } from '@goodboy/ui';
-import { leadSpendOf } from '../../session/timeline/leadSpendOf';
 import { ToastProvider } from '../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -96,6 +94,7 @@ type MountParams = {
   readonly spans?: ReadonlyArray<MeasuredTurnSpan>;
   readonly runs?: ReadonlyArray<RunRecord>;
   readonly history?: DurationHistory;
+  readonly isLatest?: boolean;
 };
 
 type RunRecord = {
@@ -120,6 +119,7 @@ const aCard = ({
   spans = [],
   runs = [],
   history = EMPTY_DURATION_HISTORY,
+  isLatest = true,
 }: MountParams) => {
   const agentRunHistory: Record<AgentId, ReadonlyArray<ProviderRunId>> = {};
   const runRouting: Record<AgentId, Record<ProviderRunId, ExecutedAgentRouting>> = {};
@@ -153,6 +153,7 @@ const aCard = ({
             view={view}
             delegations={delegations}
             agents={[]}
+            isLatest={isLatest}
           >
             <AutoDelegationLines
               sessionId={FIXTURE_SESSION}
@@ -179,6 +180,9 @@ const firstRow = (): HTMLElement => {
   return row;
 };
 
+const newsOf = ({ key }: { readonly key: string }): string | null | undefined =>
+  document.querySelector(`[data-agent-frame="delegation-${key}"] [data-agent-fact]`)?.textContent;
+
 const stubReducedMotion = ({ isReduced }: { readonly isReduced: boolean }) => {
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: isReduced && query.includes('reduce'),
@@ -193,25 +197,39 @@ const stubReducedMotion = ({ isReduced }: { readonly isReduced: boolean }) => {
 };
 
 describe('the agents card', () => {
-  it.each([1, 3, 10])('draws %i agents as one card with one row each', (count) => {
+  it.each([1, 3, 10])('draws %i agents as one group with one row each', (count) => {
     show({ delegations: runningOf({ count }) });
 
     expect(screen.getAllByRole('group', { name: 'Build' })).toHaveLength(1);
     expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(count);
-    expect(document.querySelectorAll('[data-agents-strip]')).toHaveLength(0);
-    expect(screen.queryByText(`0 of ${count} done`)).not.toBeNull();
   });
 
-  it('shows the role and the state on the head line, and the title on the line below', () => {
+  it('gives one agent no head, and several a head with their project and the progress', () => {
+    show({ delegations: runningOf({ count: 1 }) });
+    expect(document.querySelector('[data-agents-group-head]')).toBeNull();
+    cleanup();
+
+    show({ delegations: runningOf({ count: 3 }) });
+
+    expect(document.querySelector('[data-agents-group-head]')?.textContent).toBe(
+      'Buildin payments-api0 of 3 done',
+    );
+    expect(newsOf({ key: 'impl-0' })).toBe('Working');
+  });
+
+  it('puts the role and the task on line one, and the news on line two', () => {
     show({ delegations: runningOf({ count: 1 }) });
 
     const row = firstRow();
-    expect(within(row).queryByText('Running')).not.toBeNull();
     expect(within(row).queryByText('Implementer')).not.toBeNull();
+    expect(row.querySelector('[data-agent-task]')?.textContent).toBe('work for impl-0');
+    expect(newsOf({ key: 'impl-0' })).toBe('Working');
     expect(row.querySelector('[data-agent-node]')?.getAttribute('data-agent-node')).toBe('running');
-    const state = row.querySelector('[data-agents-state]');
-    expect(state?.getAttribute('data-agents-state')).toBe('running');
-    expect(state?.parentElement?.nextElementSibling?.textContent).toContain('work for impl-0');
+    expect(
+      within(row)
+        .getByRole('button', { name: /^Open / })
+        .getAttribute('aria-label'),
+    ).toMatch(/, Running$/);
   });
 
   it('shows the last summary once the agent is done and counts it in the head', () => {
@@ -233,7 +251,7 @@ describe('the agents card', () => {
     const rings = [...document.querySelectorAll('[data-agent-frame]')].map(
       (row) => row.querySelector('[data-ring]')?.getAttribute('data-ring') ?? 'none',
     );
-    expect(rings).toEqual(['none', 'indeterminate']);
+    expect(rings).toEqual(['determinate', 'indeterminate']);
   });
 
   it('never says Needs you in the head when every row is done', () => {
@@ -255,16 +273,17 @@ describe('the agents card', () => {
     expect(screen.queryByText('Needs you')).toBeNull();
   });
 
-  it('says Needs you in the head when a row still waits for you', () => {
+  it('says it needs you on the row that waits for you, never in the head', () => {
     show({
       delegations: [
-        specOf({ key: 'a', role: 'implementer', state: 'settled', outcome: 'blocked' }),
+        specOf({ key: 'a', role: 'implementer', state: 'paused' }),
         specOf({ key: 'b', role: 'tester', state: 'settled', outcome: 'completed' }),
       ],
     });
 
     expect(screen.queryByText('1 of 2 done')).not.toBeNull();
-    expect(screen.queryAllByText('Needs you').length).toBeGreaterThan(0);
+    expect(newsOf({ key: 'a' })).toBe('Needs you');
+    expect(screen.getAllByText('Needs you')).toHaveLength(1);
   });
 
   it('opens the agent from its row', () => {
@@ -297,71 +316,19 @@ describe('the agents card', () => {
     expect(document.querySelector('[data-agents-row]')?.getAttribute('data-state')).toBe('failed');
   });
 
-  it('keeps a failed row with no reason on its title, with the state on the mark', () => {
+  it('says Failed in words when the agent gave no reason', () => {
     show({
       delegations: [
         specOf({ key: 'impl', role: 'implementer', state: 'settled', outcome: 'failed' }),
       ],
     });
 
-    const row = firstRow();
-    expect(row.querySelector('[data-agents-state]')?.textContent).toBe('Failed');
-    expect(within(row).queryByText('work for impl')).not.toBeNull();
+    expect(newsOf({ key: 'impl' })).toBe('Failed');
+    expect(within(firstRow()).queryByText('work for impl')).not.toBeNull();
   });
 });
 
-const fixtureOf = <Value,>({ value }: { readonly value: unknown }): Value =>
-  JSON.parse(JSON.stringify(value));
-
 describe('the facts of a row', () => {
-  it('shows the cost of its agent, the same number the head split sums', () => {
-    const lead = fixtureOf<Agent>({ value: { id: 'agent-lead', runId: 'run-lead' } });
-    const child = fixtureOf<Agent>({
-      value: { id: 'agent-impl-0', parentAgentId: 'agent-lead', runId: 'run-impl-0' },
-    });
-    const records = [
-      fixtureOf<TelemetryRecord>({
-        value: {
-          kind: 'turn',
-          runId: 'run-lead',
-          provider: 'anthropic',
-          model: 'claude-sonnet-5-5',
-          estimatedCostUsd: 0.4,
-        },
-      }),
-      fixtureOf<TelemetryRecord>({
-        value: {
-          kind: 'turn',
-          runId: 'run-impl-0',
-          provider: 'anthropic',
-          model: 'claude-sonnet-5-5',
-          estimatedCostUsd: 1.25,
-        },
-      }),
-    ];
-    useAppStore.setState({
-      sessionPhaseRuns: { [FIXTURE_SESSION]: [lead, child] },
-      sessionTelemetry: { [FIXTURE_SESSION]: records },
-    });
-    show({ delegations: runningOf({ count: 1 }) });
-
-    const split = leadSpendOf({
-      records,
-      agents: [lead, child],
-      agentRunHistory: {},
-      agentId: lead.id,
-    });
-    const cost = firstRow().querySelector('[data-agents-cost]');
-    expect(cost?.textContent).toBe(formatUsd(split.runUsd - split.ownUsd));
-    expect(cost?.textContent).toBe('$1.25');
-  });
-
-  it('keeps the cost slot empty when the agent spent nothing yet', () => {
-    show({ delegations: runningOf({ count: 1 }) });
-
-    expect(firstRow().querySelector('[data-agents-cost]')).toBeNull();
-  });
-
   it('never prints a raw tag in the line of a row', () => {
     show({
       delegations: [
@@ -376,7 +343,7 @@ describe('the facts of a row', () => {
     });
 
     expect(firstRow().textContent).not.toMatch(/verdict|<<|not_ok/);
-    expect(screen.queryByText(/^Lint still red/)).not.toBeNull();
+    expect(screen.queryByText(/Lint still red/)).not.toBeNull();
   });
 
   it('names the failed check when the agent gave no words', () => {
@@ -397,19 +364,19 @@ describe('the facts of a row', () => {
       ],
     });
 
-    expect(screen.queryByText('lint failed')).not.toBeNull();
+    expect(screen.queryByText('Failed: lint failed')).not.toBeNull();
   });
 });
 
-describe('the Lead line of a card', () => {
+describe('the short lines the Lead wrote between its agents', () => {
   const LINES = [
     { key: 'a1', text: 'Starting the rebase in ledger-core.', atMs: 1 },
     { key: 'a2', text: 'Tests are green, opening the review.', atMs: 2 },
   ];
 
-  const showLead = ({ lines }: { readonly lines: typeof LINES }) => {
-    const delegations = runningOf({ count: 1 });
-    const view = aView({ phase: 'waiting', delegations: [...delegations] });
+  const showLead = ({ isLatest }: { readonly isLatest: boolean }) => {
+    const delegations = doneOf({ count: 1 });
+    const view = aView({ phase: 'done', delegations: [...delegations] });
     render(
       <ToastProvider>
         <ObjectMenuProvider>
@@ -418,98 +385,95 @@ describe('the Lead line of a card', () => {
             view={view}
             delegations={delegations}
             agents={[]}
-            leadLines={lines}
+            isLatest={isLatest}
+            leadLines={LINES}
           >
-            <span />
+            <span>rows</span>
           </AutoTurnCard>
         </ObjectMenuProvider>
       </ToastProvider>,
     );
   };
 
-  it('folds the in between messages into one faint line with a count', () => {
-    showLead({ lines: LINES });
+  it('stay out of a group that is still whole', () => {
+    showLead({ isLatest: true });
+
+    expect(screen.queryByText('rows')).not.toBeNull();
+    expect(screen.queryByTestId('card-lead')).toBeNull();
+  });
+
+  it('open with the fold of the group', () => {
+    showLead({ isLatest: false });
+    expect(screen.queryByTestId('card-lead')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Built it/ }));
 
     const lead = screen.getByTestId('card-lead');
     expect(within(lead).queryByText('Starting the rebase in ledger-core.')).not.toBeNull();
-    expect(within(lead).queryByText('+1')).not.toBeNull();
-    expect(within(lead).queryByText('Tests are green, opening the review.')).toBeNull();
-  });
-
-  it('expands to every message on click and folds again', () => {
-    showLead({ lines: LINES });
-
-    const toggle = within(screen.getByTestId('card-lead')).getByRole('button');
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-
-    fireEvent.click(toggle);
-
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.queryByText('Tests are green, opening the review.')).not.toBeNull();
-    expect(screen.queryByText('Starting the rebase in ledger-core.')).not.toBeNull();
-
-    fireEvent.click(toggle);
-
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-  });
-
-  it('draws no line when nothing was folded', () => {
-    showLead({ lines: [] });
-
-    expect(screen.queryByTestId('card-lead')).toBeNull();
+    expect(within(lead).queryByText('Tests are green, opening the review.')).not.toBeNull();
+    expect(screen.queryByText('rows')).not.toBeNull();
   });
 });
 
-describe('the fold of a settled card', () => {
-  it('shows every row up to six', () => {
-    show({ delegations: doneOf({ count: 6 }) });
+describe('the fold of a group that is over', () => {
+  const rowCount = (): number => document.querySelectorAll('[data-agents-row]').length;
 
-    expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(6);
-    expect(screen.queryByRole('button', { name: /finished/ })).toBeNull();
-  });
-
-  it('folds finished rows above six and expands them on request', () => {
+  it('keeps every row of the latest group, however many there are', () => {
     show({ delegations: doneOf({ count: 8 }) });
 
-    expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(0);
-    const toggle = screen.getByRole('button', { name: 'Show 8 finished' });
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-
-    fireEvent.click(toggle);
-
-    expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(8);
-    expect(
-      screen.getByRole('button', { name: 'Hide finished' }).getAttribute('aria-expanded'),
-    ).toBe('true');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Hide finished' }));
-
-    expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(0);
+    expect(rowCount()).toBe(8);
+    expect(document.querySelector('[data-agents-fold]')).toBeNull();
   });
 
-  it('keeps a problem row visible and folds the done ones', () => {
+  it('starts folded when it is not the latest, says what was done and opens again', () => {
     show({
       delegations: [
-        ...doneOf({ count: 7 }),
-        specOf({ key: 'bad', role: 'tester', state: 'settled', outcome: 'failed' }),
+        ...doneOf({ count: 3 }),
+        specOf({ key: 'review', role: 'reviewer', state: 'settled', outcome: 'completed' }),
       ],
+      isLatest: false,
     });
 
-    expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(1);
-    expect(document.querySelector('[data-agents-row]')?.getAttribute('data-state')).toBe('failed');
-    expect(screen.queryByRole('button', { name: 'Show 7 finished' })).not.toBeNull();
+    expect(rowCount()).toBe(0);
+    const fold = screen.getByRole('button', { name: /^Built and checked it 4 agents/ });
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(fold);
+
+    expect(rowCount()).toBe(4);
+    expect(fold.getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.click(fold);
+
+    expect(rowCount()).toBe(0);
   });
 
-  it('keeps every row open while one still runs', () => {
+  it.each([
+    { case: 'a failed agent', state: 'settled' as const, outcome: 'failed' as const },
+    { case: 'an agent that waits for you', state: 'paused' as const, outcome: null },
+    { case: 'an agent at work', state: 'running' as const, outcome: null },
+  ])('never folds a group with $case', ({ state, outcome }) => {
     show({
       delegations: [
-        ...doneOf({ count: 7 }),
-        specOf({ key: 'live', role: 'tester', state: 'running' }),
+        ...doneOf({ count: 3 }),
+        specOf({ key: 'last', role: 'tester', state, outcome }),
       ],
+      isLatest: false,
     });
 
-    expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(8);
-    expect(screen.queryByRole('button', { name: /finished/ })).toBeNull();
+    expect(rowCount()).toBe(4);
+    expect(document.querySelector('[data-agents-fold]')).toBeNull();
+  });
+
+  it('says how many were stopped, and does not call a stopped group done', () => {
+    const stopped = specOf({ key: 's', role: 'tester', state: 'settled', outcome: 'stopped' });
+    show({ delegations: [...doneOf({ count: 1 }), stopped], isLatest: false });
+    expect(screen.queryByText(/2 agents, 1 stopped/)).not.toBeNull();
+    cleanup();
+
+    show({ delegations: [stopped], isLatest: false });
+
+    screen.getByRole('button', { name: /^Test stopped Tester/ });
   });
 });
 
@@ -536,23 +500,23 @@ describe('the left edge of a card', () => {
       },
     });
 
-  it('draws the head and every row inside one frame, with the rows in one list', () => {
+  it('draws the head and every row inside one group, with the rows in one list', () => {
     show({ delegations: [...runningOf({ count: 1 }), pushedOf({ key: 'ship' })] });
 
     expect(screen.queryByText('Pushed ak/ledger-export at abc1234')).not.toBeNull();
-    const frame = screen.getByRole('group', { name: 'Build' });
-    expect(frame.querySelector('[data-agents-card-head]')).not.toBeNull();
-    expect(frame.querySelectorAll('ol[aria-label="Delegations"] > li').length).toBeGreaterThan(1);
+    const group = screen.getByRole('group', { name: 'Build' });
+    expect(group.querySelector('[data-agents-group-head]')).not.toBeNull();
+    expect(group.querySelectorAll('ol[aria-label="Agents"] > li')).toHaveLength(2);
   });
 
-  it('puts a pushed row in the text column of the agent rows, not under the node column', () => {
+  it('puts the push of an agent under its own row', () => {
     show({ delegations: [...runningOf({ count: 1 }), pushedOf({ key: 'ship' })] });
 
     const pushed = document.querySelector('[data-publish-mark]');
-    const frame = pushed?.closest('[data-publish-run]');
-    expect(frame).not.toBeNull();
-    expect(frame?.querySelector('[data-agent-node]')).toBeNull();
-    expect(frame?.parentElement?.getAttribute('aria-label')).toBe('Delegations');
+    expect(pushed?.closest('[data-agent-frame]')?.getAttribute('data-agent-frame')).toBe(
+      'delegation-ship',
+    );
+    expect(pushed?.closest('[data-agents-row]')).toBeNull();
   });
 });
 
@@ -620,19 +584,10 @@ describe('which agent did what', () => {
     expect(agentKindPalette({ kind: 'implementer' }).icon).not.toBe(
       agentKindPalette({ kind: 'ci-fixer' }).icon,
     );
-    expect(implCell.querySelector('svg')).not.toBeNull();
-    expect(implCell.querySelector('svg')?.outerHTML).not.toBe(
-      fixCell.querySelector('svg')?.outerHTML,
-    );
+    const iconOf = ({ cell }: { readonly cell: HTMLElement }) =>
+      [...cell.querySelectorAll('svg')].at(-1);
+    expect(iconOf({ cell: implCell })?.outerHTML).not.toBe(iconOf({ cell: fixCell })?.outerHTML);
   });
-
-  const lightOf = ({ key }: { readonly key: string }): HTMLElement => {
-    const inner = rowOf({ key }).querySelector<HTMLElement>('[data-agents-row]');
-    if (inner === null) {
-      throw new Error(`The row of ${key} drew no light.`);
-    }
-    return inner;
-  };
 
   it('draws one press surface per agent that holds the role mark and the text', () => {
     show({
@@ -646,32 +601,8 @@ describe('which agent did what', () => {
     expect(surfaces).toHaveLength(1);
     const surface = surfaces[0];
     expect(surface?.querySelector('[data-agent-node]')).not.toBeNull();
-    expect(surface?.querySelector('[data-agents-state]')).not.toBeNull();
+    expect(surface?.querySelector('[data-agent-fact]')).not.toBeNull();
     expect(surface?.querySelectorAll('button[aria-label^="Open "]')).toHaveLength(1);
-  });
-
-  it('lights the row that is hovered or focused, and no other', () => {
-    show({
-      delegations: [
-        done({ key: 'impl', role: 'implementer' }),
-        done({ key: 'fix', role: 'ci-fixer' }),
-      ],
-    });
-
-    expect(lightOf({ key: 'impl' }).getAttribute('data-linked')).toBe('false');
-
-    fireEvent.mouseEnter(lightOf({ key: 'impl' }));
-
-    expect(lightOf({ key: 'impl' }).getAttribute('data-linked')).toBe('true');
-    expect(lightOf({ key: 'fix' }).getAttribute('data-linked')).toBe('false');
-
-    fireEvent.mouseLeave(lightOf({ key: 'impl' }));
-
-    expect(lightOf({ key: 'impl' }).getAttribute('data-linked')).toBe('false');
-
-    fireEvent.focus(lightOf({ key: 'fix' }));
-
-    expect(lightOf({ key: 'fix' }).getAttribute('data-linked')).toBe('true');
   });
 
   it('shows the provider and model each agent really ran with, from its run record', () => {
@@ -712,7 +643,7 @@ describe('which agent did what', () => {
     expect(modelOf({ key: 'rev' })).toBe('GPT-5.5');
   });
 
-  it('names the provider that works now on the row and in the head, not the one that refused', () => {
+  it('names the provider that works now on the row, not the one that refused', () => {
     show({
       delegations: [
         aDelegation({
@@ -730,9 +661,6 @@ describe('which agent did what', () => {
     });
 
     expect(firstRow().querySelector('[data-agents-model]')?.textContent).toBe('GPT-5.5');
-    const head = document.querySelector('[data-agents-providers]');
-    expect(head?.querySelector('[data-provider="codex"]')).not.toBeNull();
-    expect(head?.querySelector('[data-provider="cursor"]')).toBeNull();
   });
 
   it('shows the provider alone when the record has no model', () => {
@@ -765,7 +693,7 @@ describe('which agent did what', () => {
     expect(firstRow().querySelector('[data-agents-model]')?.textContent).toBe('');
   });
 
-  it('puts a failed agent as its reason on the row and its state at the end', () => {
+  it('puts the reason of a failed agent on line two, with its state in words', () => {
     show({
       delegations: [
         specOf({
@@ -778,12 +706,7 @@ describe('which agent did what', () => {
       ],
     });
 
-    const row = firstRow();
-    expect(within(row).queryByText(/github\.com not reachable/)).not.toBeNull();
-    const end = row.querySelector('[data-agents-state]');
-    expect(end?.getAttribute('data-agents-state')).toBe('failed');
-    expect(end?.textContent).toBe('Failed');
-    expect(end?.nextElementSibling).toBeNull();
+    expect(newsOf({ key: 'impl' })).toBe('Failed: github.com not reachable');
   });
 });
 
@@ -881,7 +804,7 @@ describe('the ring around the role icon of a row', () => {
       ring?.querySelector('[data-ring-arc]')?.getAttribute('stroke-dasharray')?.split(' ')[0],
     );
     expect(ring?.getAttribute('data-ring')).toBe('determinate');
-    expect(ring?.getAttribute('data-tone')).toBe('neutral');
+    expect(ring?.getAttribute('data-tone')).toBe('info');
     expect(share).toBeGreaterThan(0);
     expect(share).toBeLessThan(CIRCUMFERENCE);
   });
@@ -917,7 +840,7 @@ describe('the ring around the role icon of a row', () => {
     );
   });
 
-  it('draws no ring around a done, stopped or queued agent', () => {
+  it('closes the ring of a done and of a stopped agent, and gives a waiting one a dashed node', () => {
     show({
       delegations: [
         ...doneOf({ count: 1 }),
@@ -926,8 +849,10 @@ describe('the ring around the role icon of a row', () => {
       ],
     });
 
-    expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(3);
-    expect(ringOf()).toBeNull();
+    const tones = [...document.querySelectorAll('[data-agent-frame]')].map(
+      (row) => row.querySelector('[data-ring]')?.getAttribute('data-tone') ?? 'none',
+    );
+    expect(tones).toEqual(['success', 'neutral', 'none']);
   });
 
   it('keeps the arc of an agent with no estimate still under reduced motion', () => {
@@ -939,52 +864,7 @@ describe('the ring around the role icon of a row', () => {
   });
 });
 
-describe('the providers of the card head', () => {
-  it('shows each provider once, as a glyph next to the agent count', () => {
-    show({
-      delegations: [
-        aDelegation({
-          key: 'a',
-          role: 'implementer',
-          state: 'running',
-          routing: { provider: 'codex', model: 'gpt-5.5' },
-        }),
-        aDelegation({
-          key: 'b',
-          role: 'reviewer',
-          state: 'running',
-          routing: { provider: 'codex', model: 'gpt-5.5' },
-        }),
-        aDelegation({
-          key: 'c',
-          role: 'tester',
-          state: 'running',
-          routing: { provider: 'anthropic', model: 'claude-sonnet-5-5' },
-        }),
-      ],
-    });
-
-    const providers = [...document.querySelectorAll('[data-agents-providers] [data-provider]')].map(
-      (node) => node.getAttribute('data-provider'),
-    );
-    expect(providers).toEqual(['codex', 'anthropic']);
-  });
-
-  it('draws no providers when no agent has one recorded', () => {
-    show({
-      delegations: [
-        aDelegation({
-          key: 'a',
-          role: 'implementer',
-          state: 'running',
-          routing: { provider: null, model: null },
-        }),
-      ],
-    });
-
-    expect(document.querySelector('[data-agents-providers]')).toBeNull();
-  });
-
+describe('the provider of a row', () => {
   it('puts the glyph of the provider before the model on its row', () => {
     show({
       delegations: [

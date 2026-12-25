@@ -59,7 +59,7 @@ const viewOf = ({ phase }: ViewParams) => {
           ]
         : [],
   });
-  return { ...view, tree: { ...view.tree, updatedAt: PHASE_AT } };
+  return { ...view, askTimes: [PHASE_AT] };
 };
 
 const FACTS: Record<LeadLiveRowState, () => AutoLiveRowFacts | null> = {

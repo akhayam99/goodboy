@@ -3,7 +3,6 @@ import { brandId, type ArtifactId } from '@goodboy/types';
 import type { AutoDeliveredArtifact, AutoTreeView } from '../../../store/slices/auto-view/state';
 import { anArtifactRow, aPlanRow, aView } from '../testing/autoViewFixtures';
 import { artifactLinksOf, type ArtifactLinkModel } from './artifactLinksOf';
-import { isAwaitingApproval } from './isAwaitingApproval';
 
 const REPORT_SOURCE = [
   '<<summary>>',
@@ -55,7 +54,6 @@ describe('artifactLinksOf', () => {
       approval: null,
       replacedBy: null,
     });
-    expect(isAwaitingApproval({ link })).toBe(false);
   });
 
   it('links a wireframe with no lead and no approval', () => {
@@ -87,7 +85,6 @@ describe('artifactLinksOf', () => {
     });
 
     expect(link.approval?.state).toBe('needs_approval');
-    expect(isAwaitingApproval({ link })).toBe(true);
   });
 
   it('marks an approved plan as approved, which stays a row', () => {
@@ -97,7 +94,6 @@ describe('artifactLinksOf', () => {
     });
 
     expect(link.approval).toEqual({ word: 'Approved', tone: 'merged', state: 'approved' });
-    expect(isAwaitingApproval({ link })).toBe(false);
   });
 
   it('falls back to the result when the ledger has no row', () => {

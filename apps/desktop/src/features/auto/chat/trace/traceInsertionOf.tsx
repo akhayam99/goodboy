@@ -11,6 +11,7 @@ type Params = {
   readonly view: AutoTreeView;
   readonly segment: TraceSegment;
   readonly beforeMs: number | null;
+  readonly isLatest: boolean;
   readonly onOpenChild: (agentId: AgentId) => void;
   readonly onOpenArtifact: (artifactId: string) => void;
 };
@@ -20,6 +21,7 @@ export const traceInsertionOf = ({
   view,
   segment,
   beforeMs,
+  isLatest,
   onOpenChild,
   onOpenArtifact,
 }: Params): TranscriptInsertion => ({
@@ -33,6 +35,7 @@ export const traceInsertionOf = ({
         view={view}
         trace={segment.model}
         segmentKey={segment.key}
+        isLatest={isLatest}
         onOpenChild={onOpenChild}
         onOpenArtifact={onOpenArtifact}
       />
