@@ -19,7 +19,7 @@ import { bodyEstimatePx } from '../../lib/bodyEstimatePx';
 import { isGeneratedPath } from '../../lib/fileStatus';
 import { lineText } from '../../lib/lineText';
 import { BodyNotice } from './BodyNotice';
-import { CommentComposer } from './CommentComposer';
+import { NewCommentComposer } from './NewCommentComposer';
 import { anchorEnd, spotKey, useFileThreads } from '../../hooks/useFileThreads';
 import { CommentThread } from './CommentThread';
 import { scrollWidthScope } from '../../lib/scrollWidthScope';
@@ -101,15 +101,15 @@ const DiffFileView = ({
   }, [context.gaps, file.hunks]);
   const viewedState = isReadOnly ? null : (viewed?.stateOf(file) ?? null);
   const isHeavy = file.binary || isGeneratedPath(file.path);
-  const [collapsed, setCollapsed] = useState(viewedState === 'viewed' || isHeavy);
-  const wasViewed = useRef(viewedState === 'viewed');
+  const isMarked = viewedState === 'viewed' || viewedState === 'checking';
+  const [collapsed, setCollapsed] = useState(isMarked || isHeavy);
+  const wasMarked = useRef(isMarked);
   useEffect(() => {
-    const isViewed = viewedState === 'viewed';
-    if (isViewed !== wasViewed.current) {
-      wasViewed.current = isViewed;
-      setCollapsed(isViewed);
+    if (isMarked !== wasMarked.current) {
+      wasMarked.current = isMarked;
+      setCollapsed(isMarked);
     }
-  }, [viewedState]);
+  }, [isMarked]);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [composer, setComposer] = useState<Composer | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -227,17 +227,15 @@ const DiffFileView = ({
       <div className="flex flex-col gap-2 font-sans">
         {renderThreads(list)}
         {isComposerHere && comments !== null && composer?.kind === 'line' ? (
-          <CommentComposer
+          <NewCommentComposer
             label={`${comments.composerLabel} on ${rangeLabel(composer.anchor)}`}
             submitLabel={comments.submitLabel}
-            onSubmit={({ body }) => {
-              comments.onSubmit(file.path, composer.anchor, body);
-              closeLine(composer.anchor);
-            }}
-            onCancel={() => closeLine(composer.anchor)}
+            onSave={({ body }) => comments.onSubmit(file.path, composer.anchor, body)}
+            onClose={() => closeLine(composer.anchor)}
+            onAsked={() => setComposer(null)}
             onAskAgent={
               comments.onAskAgent
-                ? ({ body: note }) => {
+                ? ({ body: note }) =>
                     comments.onAskAgent?.({
                       filePath: file.path,
                       anchor: composer.anchor,
@@ -246,9 +244,7 @@ const DiffFileView = ({
                         anchor: composer.anchor,
                       }),
                       ...(note.length > 0 && { note }),
-                    });
-                    setComposer(null);
-                  }
+                    }) === true
                 : undefined
             }
           />
@@ -338,7 +334,7 @@ const DiffFileView = ({
         }
       />
       {collapsed ? (
-        isHeavy && viewedState !== 'viewed' ? (
+        isHeavy && !isMarked ? (
           <div className="flex items-center gap-2 px-3 py-2 text-meta text-muted-foreground">
             <span>{file.binary ? 'Binary file' : 'Generated file, hidden by default'}</span>
             {file.binary ? null : (
@@ -359,14 +355,11 @@ const DiffFileView = ({
               {renderThreads(outdated)}
               {renderThreads(onFile)}
               {composer?.kind === 'file' && comments !== null ? (
-                <CommentComposer
+                <NewCommentComposer
                   label={comments.fileComposer?.label ?? `${comments.composerLabel} on this file`}
                   submitLabel={comments.fileComposer?.submitLabel ?? comments.submitLabel}
-                  onSubmit={({ body }) => {
-                    comments.onSubmit(file.path, null, body);
-                    closeFile();
-                  }}
-                  onCancel={closeFile}
+                  onSave={({ body }) => comments.onSubmit(file.path, null, body)}
+                  onClose={closeFile}
                 />
               ) : null}
             </div>

@@ -229,7 +229,7 @@ describe('DiffView rendering', () => {
 });
 
 describe('DiffView comments', () => {
-  it('opens the composer on a line number and submits with cmd+enter', () => {
+  it('opens the composer on a line number and submits with cmd+enter', async () => {
     const comments = commentsWith([]);
     render(<DiffView files={[LEDGER]} comments={comments} />);
     const gutter = screen.getByRole('button', { name: 'Comment on new line 39' });
@@ -239,7 +239,9 @@ describe('DiffView comments', () => {
     });
     const box = screen.getByRole('textbox', { name: 'Comment on line 39' });
     fireEvent.change(box, { target: { value: 'Name this floorToCents' } });
-    fireEvent.keyDown(box, { key: 'Enter', metaKey: true });
+    await act(async () => {
+      fireEvent.keyDown(box, { key: 'Enter', metaKey: true });
+    });
     expect(comments.onSubmit).toHaveBeenCalledWith(
       LEDGER.path,
       { side: 'new', lineNumber: 39 },
@@ -311,14 +313,16 @@ describe('DiffView comments', () => {
     );
   });
 
-  it('gives focus back to the gutter after the comment is saved', () => {
+  it('gives focus back to the gutter after the comment is saved', async () => {
     render(<DiffView files={[LEDGER]} comments={commentsWith([])} />);
     fireEvent.keyDown(screen.getByRole('button', { name: 'Comment on new line 40' }), {
       key: 'Enter',
     });
     const box = screen.getByRole('textbox', { name: 'Comment on line 40' });
     fireEvent.change(box, { target: { value: 'Guard a zero weight' } });
-    fireEvent.keyDown(box, { key: 'Enter', metaKey: true });
+    await act(async () => {
+      fireEvent.keyDown(box, { key: 'Enter', metaKey: true });
+    });
 
     expect(document.activeElement).toBe(
       screen.getByRole('button', { name: 'Comment on new line 40' }),
@@ -415,6 +419,96 @@ describe('DiffView comments', () => {
       note: 'Rebuild this from the intro question.',
     });
     expect(comments.onSubmit).not.toHaveBeenCalled();
+  });
+
+  describe('a comment that is being saved', () => {
+    const typeOnLine = (body: string): void => {
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Comment on new line 40' }), {
+        key: 'Enter',
+      });
+      fireEvent.change(screen.getByRole('textbox', { name: 'Comment on line 40' }), {
+        target: { value: body },
+      });
+    };
+    const field = () => screen.queryByRole<HTMLTextAreaElement>('textbox');
+
+    it('keeps the box until the save is done, then closes it', async () => {
+      let done = (): void => undefined;
+      const onSubmit = vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            done = resolve;
+          }),
+      );
+      render(<DiffView files={[LEDGER]} comments={{ ...commentsWith([]), onSubmit }} />);
+      typeOnLine('Guard the residual');
+      fireEvent.click(screen.getByRole('button', { name: 'Add comment' }));
+
+      expect(field()?.value).toBe('Guard the residual');
+      fireEvent.click(screen.getByRole('button', { name: 'Add comment' }));
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+
+      await act(async () => done());
+      expect(field()).toBeNull();
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: 'Comment on new line 40' }),
+      );
+    });
+
+    it('keeps the box, the text and the reason when the save fails, and saves on the next try', async () => {
+      const onSubmit = vi
+        .fn<DiffComments['onSubmit']>()
+        .mockRejectedValueOnce(new Error('The database is locked'))
+        .mockResolvedValueOnce(undefined);
+      render(<DiffView files={[LEDGER]} comments={{ ...commentsWith([]), onSubmit }} />);
+      typeOnLine('Guard the residual');
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Add comment' }));
+      });
+
+      expect(field()?.value).toBe('Guard the residual');
+      expect(screen.getByRole('alert').textContent).toContain('The database is locked');
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Add comment' }));
+      });
+      expect(onSubmit).toHaveBeenCalledTimes(2);
+      expect(field()).toBeNull();
+    });
+
+    it('does the same for a comment on the file', async () => {
+      const onSubmit = vi
+        .fn<DiffComments['onSubmit']>()
+        .mockRejectedValue(new Error('The database is locked'));
+      render(<DiffView files={[LEDGER]} comments={{ ...commentsWith([]), onSubmit }} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Comment' }));
+      fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Split this file' } });
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Add comment' }));
+      });
+
+      expect(field()?.value).toBe('Split this file');
+      expect(screen.getByRole('alert').textContent).toContain('The database is locked');
+    });
+
+    it('keeps the text when there is no agent to ask', () => {
+      const onAskAgent = vi.fn(() => false);
+      render(<DiffView files={[LEDGER]} comments={{ ...commentsWith([]), onAskAgent }} />);
+      typeOnLine('Why a second credit?');
+      fireEvent.click(screen.getByRole('button', { name: 'Ask agent' }));
+
+      expect(onAskAgent).toHaveBeenCalledTimes(1);
+      expect(field()?.value).toBe('Why a second credit?');
+    });
+
+    it('closes the box when the agent got the question', () => {
+      const onAskAgent = vi.fn(() => true);
+      render(<DiffView files={[LEDGER]} comments={{ ...commentsWith([]), onAskAgent }} />);
+      typeOnLine('Why a second credit?');
+      fireEvent.click(screen.getByRole('button', { name: 'Ask agent' }));
+
+      expect(field()).toBeNull();
+    });
   });
 
   it('shows a note under its line with Fix, and no control says Close comment or Resolve', () => {

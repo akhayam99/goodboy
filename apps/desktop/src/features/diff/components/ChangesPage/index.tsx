@@ -121,6 +121,11 @@ export const ChangesPage = ({
     [review.allFiles, review.viewed.stateOf],
   );
 
+  const isCheckingViewed = useMemo(
+    () => review.allFiles.some((file) => review.viewed.stateOf(file) === 'checking'),
+    [review.allFiles, review.viewed],
+  );
+
   const nextUnviewed = useNextUnviewed({ review, pickFile });
 
   const selector = (
@@ -141,7 +146,11 @@ export const ChangesPage = ({
     <>
       {jump.label === '' ? null : <ResultsButton label={jump.label} onNext={jump.next} />}
       {hasTree ? (
-        <ReviewProgress viewedCount={viewedCount} total={filesTotal} onNext={nextUnviewed} />
+        <ReviewProgress
+          viewedCount={isCheckingViewed ? null : viewedCount}
+          total={filesTotal}
+          onNext={nextUnviewed}
+        />
       ) : null}
       {toolbarEnd}
     </>

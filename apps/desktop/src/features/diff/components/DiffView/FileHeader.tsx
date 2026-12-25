@@ -30,7 +30,10 @@ type Props = {
   readonly isCompact?: boolean;
 };
 
-const STALE_TIP = 'Changed since you viewed it';
+const VIEWED_TIP: Partial<Record<ViewedState, string>> = {
+  stale: 'Changed since you viewed it',
+  checking: 'Checking if it changed since you viewed it',
+};
 
 const FILE_HEADER_PX = 44;
 
@@ -51,6 +54,7 @@ export const FileHeader = ({
   const { dir, name } = splitPath(file.path);
   const isViewed = viewed === 'viewed';
   const isStale = viewed === 'stale';
+  const viewedTip = viewed === null ? undefined : VIEWED_TIP[viewed];
   const target: DiffFileActionTarget = {
     kind: 'diffFile',
     facts: { path: file.path, onOpenInEditor, onShowWhole },
@@ -102,10 +106,15 @@ export const FileHeader = ({
         </span>
       </button>
       {onToggleViewed === null ? null : (
-        <Tooltip content={STALE_TIP} isSuppressed={!isStale} anchorClassName="shrink-0">
+        <Tooltip
+          content={viewedTip ?? ''}
+          isSuppressed={viewedTip === undefined}
+          anchorClassName="shrink-0"
+        >
           <span className="inline-flex">
             <Checkbox
               checked={isViewed}
+              disabled={viewed === 'checking'}
               onChange={onToggleViewed}
               label={
                 <>

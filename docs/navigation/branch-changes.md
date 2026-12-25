@@ -83,9 +83,18 @@ outside a session frame) and hands it to `ChangesPage` (`BranchRailSlotContext`)
 
 ### Viewed marks, folds and scroll
 
-- Viewed marks are stored per session, mount and view, so two repos keep their own;
-  older marks are read until the mount saves its own. A mark is read from status and
-  counts alone (`fileSignature`), with or without hunks loaded.
+- Viewed marks are stored per session, mount and view, so two repos keep their own
+  (`useViewedMarks`). A mark holds the digest of what the file's part of the patch
+  says (`fileContentsOf`), so an edit that keeps both counts makes it stale, and a
+  rebase that leaves the change as it was does not. A binary file is told apart by
+  the object names in its `index` line.
+- The list never waits for the content. Until the patch is read a marked file is
+  `checking`: folded, its box off, no `Viewed N of M` yet. A mark made meanwhile is
+  saved when the patch is there.
+- A mark saved before 0.66.12 holds the counts only. It can't say what was read, so
+  the file is not viewed.
+- A mark merges one file into what is saved at that moment, and a `storage` event or
+  a focus reads the map again, so two windows keep each other's marks.
 - Folds are remembered per session and project in `localStorage`
   (`goodboy:diff-folds:v1:<session>:<mount>`, only your changes, at most 500
   entries, `useFoldState`).
