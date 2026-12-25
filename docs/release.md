@@ -263,6 +263,43 @@ A `verify` that is red on `codesign` or `stapler` is different: do not run it
 again. Compare the published dmg with the one checked before publishing and
 tell the owner.
 
+## Protect the release
+
+These are settings of the repository on GitHub. No file here can change them and
+only the owner can. All of them start from the **Settings** tab.
+
+1. **Only the owner makes a release tag.** Rules → Rulesets → New ruleset → New
+   tag ruleset. Set it to Active, add the target pattern `v*`, and turn on
+   Restrict creations, Restrict updates and Restrict deletions. In the bypass
+   list put the Repository admin role and nothing else. The rc tags match `v*`
+   too, so whoever cuts a release uses the owner's account.
+2. **Only a release tag reaches the signing keys.** This needs a change in the
+   code and one in the settings, in this order:
+   1. Environments → New environment, named `release`. Under Deployment branches
+      and tags choose Selected branches and tags, and add the tag rule `v*`.
+      Required reviewers is optional: it asks for one click on each release and
+      each rc.
+   2. Add the six `APPLE_*` secrets and the two `TAURI_*` secrets to that
+      environment. GitHub never shows a stored value, so take them from where you
+      keep the originals. If the original of the updater key is lost, stop here:
+      installed apps accept updates from that key only.
+   3. Merge a pull request that adds `environment: release` to each job of
+      `release.yml` that signs.
+   4. Cut an rc and check that it is signed and notarized.
+   5. Delete the eight secrets under Secrets and variables → Actions →
+      Repository secrets. Until this step any branch can still read them.
+
+   `HOMEBREW_TAP_TOKEN` and `VERCEL_TOKEN` stay repository secrets, because their
+   workflows also run from `main` or from a pull request.
+
+3. **A published file never changes.** General → Releases → Enable release
+   immutability. A draft can still take files, so the release steps stay the same.
+   After publishing, a wrong file means a new version.
+4. **Every action is pinned.** Actions → General → Require actions to be pinned to
+   a full-length commit SHA. Our workflows already are, and
+   `scripts/workflow-safety.test.mjs` keeps them so. Open a pull request right
+   after and read its checks: the rule also covers an action used inside another.
+
 ## Troubleshooting
 
 - **Build fails in the universal step**: most likely the workspace deps were not
