@@ -204,6 +204,20 @@ describe('startMailCheck', () => {
     }
   });
 
+  it('starts nothing when no connected provider can be held to reading', async () => {
+    useAppStore.setState((state) => ({
+      providers: state.providers.map((provider) => ({ ...provider, id: 'opencode' })),
+    }));
+
+    const result = await check();
+
+    expect(result).toEqual({
+      isOk: false,
+      message: 'No connected provider can check a question without changing files.',
+    });
+    expect(await sessionCount()).toBe(0);
+  });
+
   it('keeps one check running for a row', async () => {
     holdRun();
 

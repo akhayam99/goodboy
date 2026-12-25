@@ -39,7 +39,7 @@ A mail is stranger text. The builders in
 - The answer is JSON of one shape, cut and kept as text. A reply draft with a
   link or an address that the given facts don't hold is refused.
 - A check of a question starts a read only Investigator that gets the question
-  and nothing of the mail. A session gets the mail only when the person asks,
+  and nothing of the mail, on a provider the app can hold to reading. A session gets the mail only when the person asks,
   inside `untrustedBlock`, and starts at initiative level 2.
 
 ## In the renderer

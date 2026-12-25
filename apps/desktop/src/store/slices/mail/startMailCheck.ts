@@ -1,6 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { mailCheckBriefOf } from '../../../features/mail/work/mailCheckBriefOf';
+import { mailCheckModelOf } from '../../../features/mail/work/mailCheckModelOf';
 import { mailFindingOf } from '../../../features/mail/work/mailFindingOf';
 import type { MailWorkResult } from '../../../features/mail/work/mailWorkTypes';
 import { maskMailSecrets } from '../../../features/mail/work/maskMailSecrets';
@@ -15,6 +16,7 @@ type Started = MailWorkResult<{ readonly sessionId: SessionId }>;
 
 const EMPTY_QUESTION = 'Write the question to check.';
 const AGENT_NAME = 'Check a question';
+const NO_READ_ONLY = 'No connected provider can check a question without changing files.';
 
 export const startMailCheck = ({ set, get }: SliceDeps) => {
   const inflight = new Map<string, Promise<Started>>();
@@ -31,6 +33,10 @@ export const startMailCheck = ({ set, get }: SliceDeps) => {
     }
     let sessionId: SessionId | null = null;
     try {
+      const routed = mailCheckModelOf({ state: get(), workspaceId });
+      if (routed === null) {
+        return { isOk: false, message: NO_READ_ONLY };
+      }
       const { session } = await get().createSession({
         workspaceId,
         goal: asked,
@@ -41,6 +47,8 @@ export const startMailCheck = ({ set, get }: SliceDeps) => {
       const brief = mailCheckBriefOf({ question: asked });
       const agentId = await get().spawnAgent(session.id, {
         kindOverride: 'debugger',
+        provider: routed.provider,
+        model: routed.model,
         name: AGENT_NAME,
         initialPrompt: brief,
         shouldDeferKickoff: true,
