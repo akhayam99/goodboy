@@ -23,7 +23,8 @@ vi.mock('../../store', () => ({
   useAppStore: (selector: (state: StoreState) => unknown) => selector(store.state),
 }));
 
-import { useSessionPrFetchState } from './selectors';
+import { useAppStore } from '../../store';
+import { sessionRequestFetchOf } from '../review-source/sessionRequestFetchOf';
 
 const SESSION_ID = 'session-1' as SessionId;
 const WORKSPACE_ID = 'workspace-1' as WorkspaceId;
@@ -103,7 +104,10 @@ beforeEach(() => {
   };
 });
 
-describe('useSessionPrFetchState', () => {
+const readFetchState = () =>
+  useAppStore((state) => sessionRequestFetchOf({ state, sessionId: SESSION_ID }).state);
+
+describe('the fetch state of a session', () => {
   const fetchableSession = () => {
     const session = createSession(SESSION_ID);
     store.state.sessions = [session];
@@ -117,7 +121,7 @@ describe('useSessionPrFetchState', () => {
   it('reports unknown while a fetchable session is still waiting on its first fetch', () => {
     fetchableSession();
 
-    const { result } = renderHook(() => useSessionPrFetchState(SESSION_ID));
+    const { result } = renderHook(readFetchState);
 
     expect(result.current).toBe('unknown');
   });
@@ -128,7 +132,7 @@ describe('useSessionPrFetchState', () => {
       [MOUNT_ID]: { pr: null, fetchedAt: '2026-08-04T10:00:00.000Z', failedAt: null },
     };
 
-    const { result } = renderHook(() => useSessionPrFetchState(SESSION_ID));
+    const { result } = renderHook(readFetchState);
 
     expect(result.current).toBe('known');
   });
@@ -139,7 +143,7 @@ describe('useSessionPrFetchState', () => {
       [MOUNT_ID]: { pr: null, fetchedAt: null, failedAt: '2026-08-04T10:00:00.000Z' },
     };
 
-    const { result } = renderHook(() => useSessionPrFetchState(SESSION_ID));
+    const { result } = renderHook(readFetchState);
 
     expect(result.current).toBe('unreachable');
   });
@@ -152,7 +156,7 @@ describe('useSessionPrFetchState', () => {
     store.state.sessionWorktrees = { [SESSION_ID]: ['/tmp/ws-worktree'] };
     store.state.githubStatus = { available: true };
 
-    const { result } = renderHook(() => useSessionPrFetchState(SESSION_ID));
+    const { result } = renderHook(readFetchState);
 
     expect(result.current).toBe('known');
   });
@@ -162,7 +166,7 @@ describe('useSessionPrFetchState', () => {
     setProjectScope({ kind: 'folder' });
     store.state.sessionBranches = {};
 
-    const { result } = renderHook(() => useSessionPrFetchState(SESSION_ID));
+    const { result } = renderHook(readFetchState);
 
     expect(result.current).toBe('known');
   });

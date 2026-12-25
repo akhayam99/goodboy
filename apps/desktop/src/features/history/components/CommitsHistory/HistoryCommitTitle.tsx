@@ -9,7 +9,7 @@ type Props = {
   readonly pills: HistoryRowPillState;
 };
 
-const toneOf = ({ isRemoved, isQuiet }: Pick<Props, 'isRemoved' | 'isQuiet'>): string => {
+const titleToneOf = ({ isRemoved, isQuiet }: Pick<Props, 'isRemoved' | 'isQuiet'>): string => {
   if (isRemoved) {
     return 'text-faint-foreground line-through decoration-danger';
   }
@@ -20,7 +20,9 @@ export const HistoryCommitTitle = ({ title, isRemoved, isQuiet, isTall, pills }:
   <span
     className={cn('flex min-h-7 min-w-0 flex-1 items-center gap-tight', isTall && 'basis-full')}
   >
-    <span className={cn('min-w-0 truncate text-ui', toneOf({ isRemoved, isQuiet }))}>{title}</span>
+    <span className={cn('min-w-0 truncate text-ui', titleToneOf({ isRemoved, isQuiet }))}>
+      {title}
+    </span>
     <HistoryRowPills isHead={pills.isHead} prNumber={pills.prNumber} />
   </span>
 );

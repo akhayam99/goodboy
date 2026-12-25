@@ -105,7 +105,7 @@ describe('DiffViewSelector', () => {
     fireEvent.click(screen.getByRole('button', { expanded: false }));
 
     expect(screen.getByText('branch vs release/2026.10')).toBeDefined();
-    expect(screen.getByText(/everything this branch changes vs release\/2026.10/)).toBeDefined();
+    screen.getByText('Uncommitted edits included');
   });
 
   it('shows the commit, not a comparison, for a single commit view', () => {

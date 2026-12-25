@@ -88,7 +88,7 @@ export const PAGE_FRAME: Readonly<Record<FramePage, FrameType>> = {
   guide: 'split',
   whatsNew: 'split',
   inbox: 'split',
-  notifications: 'split',
+  notifications: 'column',
   settings: 'split',
 };
 

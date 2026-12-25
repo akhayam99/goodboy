@@ -103,7 +103,7 @@ export const diffViewSectionsOf = ({
     ...branchSections,
     {
       label: 'compare',
-      hint: `everything this branch changes vs ${base}, uncommitted edits included`,
+      hint: 'Uncommitted edits included',
       rows: [{ kind: 'option', view: { kind: 'branch' }, label: `branch vs ${base}` }],
     },
     {
