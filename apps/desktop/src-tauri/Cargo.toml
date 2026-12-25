@@ -51,6 +51,10 @@ rusqlite = { version = "0.40", features = ["bundled", "functions", "hooks"] }
 dirs = "7"
 regex = "1"
 sha2 = "0.10"
+flate2 = "1"
+quick-xml = "0.39"
+rustls-pki-types = { version = "1", features = ["std"] }
+rustls-webpki = { version = "0.103", default-features = false, features = ["ring", "std"] }
 base64 = "0.22"
 tauri-plugin-dialog = "2"
 tauri-plugin-updater = "2"

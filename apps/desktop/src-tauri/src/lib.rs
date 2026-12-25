@@ -59,6 +59,7 @@ mod local_image;
 mod local_model;
 mod logging;
 mod mail;
+mod mail_sender;
 mod mcp_claude_config;
 mod mcp_read_allowlist;
 mod meeting_recorder;
@@ -512,6 +513,8 @@ pub fn run() {
             releases::releases_list,
             releases::release_changelog,
             changelog_images::changelog_image,
+            mail_sender::commands::mail_sender_logo,
+            mail_sender::commands::mail_domain_age,
             explore::explore_list,
             explore::explore_read,
             explore::explore_open,

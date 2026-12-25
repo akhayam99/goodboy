@@ -174,6 +174,12 @@ reader (`apps/desktop/src-tauri/src/mail/dial.rs`), which speaks IMAP over TLS. 
 in the lock file through `reqwest`, so this adds zero new crates. The IMAP
 client and the MIME reader are ours.
 
+The mail sender check (`mail_sender/`) takes four crates that were already in
+`Cargo.lock`, at the locked versions, so no new crate is compiled for it except
+where a feature adds code: `rustls-webpki` 0.103 (`ring`, verifies a mark
+certificate chain), `rustls-pki-types` 1 (reads PEM), `flate2` 1 (unpacks the
+certified SVG) and `quick-xml` 0.39 (reads that SVG before it is shown).
+
 ## Speech engine helper
 
 The helper in `apps/desktop/src-tauri/helpers/transcribe` is a separate crate

@@ -97,6 +97,23 @@ only the topmost one counts. The raw header never reaches the webview. A cargo
 test fails on any command that would change or select a mailbox, and on an
 append outside the draft writer.
 
+## In a mail sender check
+
+`mail_sender/` takes a domain from the webview and reads what that domain and
+its registry publish. Every address it follows goes through the guards of
+`remote_image.rs` above.
+
+- The brand record is a TXT question to the computer's own DNS server
+  (`apps/desktop/src-tauri/src/mail_sender/dns/client.rs`). Its answer can be
+  forged on a bad network, so it only says where a certificate is: the
+  certificate decides. On Windows nothing is asked and no logo shows.
+- A logo is the picture inside a mark certificate, never the one the DNS record
+  links. The chain must reach a root in `mail_sender/roots/`, carry the BIMI key
+  usage and name the domain (`apps/desktop/src-tauri/src/mail_sender/certificate.rs`).
+- The SVG is unpacked to at most 64 KB and refused for a script, an outside
+  reference, an event attribute, a style import or a doctype (`apps/desktop/src-tauri/src/mail_sender/svg.rs`). The
+  webview shows it in an `img` tag only.
+
 ## In a browser tab
 
 The page runtime (`browser/page_runtime/`, joined by `console::tab_script`)
