@@ -32,6 +32,7 @@ export const useCallChipView = ({ onShowFailed, transcribe, canTranscribe }: Par
   const chip = useCallChipStore((state) => state.state);
   const [decisionKey, setDecisionKey] = useState<string | null>(null);
   const isShown = useRef(false);
+  const isWanted = useRef(false);
   const isMounted = useRef(true);
   const sent = useRef(0);
 
@@ -61,6 +62,7 @@ export const useCallChipView = ({ onShowFailed, transcribe, canTranscribe }: Par
     const view = callChipViewOf({ state: chip, canTranscribe, transcribe, now });
     sent.current += 1;
     const mine = sent.current;
+    isWanted.current = view !== null;
     if (view === null) {
       if (!isShown.current) {
         return;
@@ -72,7 +74,7 @@ export const useCallChipView = ({ onShowFailed, transcribe, canTranscribe }: Par
     callChipCommands
       .show({ view: chipFaceOf({ view, now }), decision: chipDecisionOf({ view, now }) })
       .then(() => {
-        if (!isMounted.current) {
+        if (!isMounted.current || !isWanted.current) {
           hideChip();
           return;
         }
