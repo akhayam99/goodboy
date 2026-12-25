@@ -40,7 +40,7 @@ describe('the watch scenes', () => {
 
     await screen.findByText('Checks of #318 passed. You asked me to merge it then.', {}, WAIT);
     screen.getByText(/you are on Tasks/);
-    screen.getByRole('group', { name: 'Merge payments-api #318 with a squash into main' });
+    screen.getByRole('group', { name: 'Merge payments-api #318 with a squash into main?' });
     screen.getByRole('button', { name: 'Merge #318' });
   });
 

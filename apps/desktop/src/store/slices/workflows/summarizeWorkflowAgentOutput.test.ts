@@ -63,6 +63,7 @@ type HarnessParams = {
 const buildHarness = ({ connected, cooldowns, defaultProviderId, taskModels }: HarnessParams) => {
   const emitNotification = vi.fn(async (..._args: ReadonlyArray<unknown>) => undefined);
   const resolveNotifications = vi.fn(async (..._args: ReadonlyArray<unknown>) => undefined);
+  const markProviderFailure = vi.fn();
   const state: Record<string, unknown> & {
     providerCooldowns: Readonly<Partial<Record<ProviderId, number>>>;
     helperProviderFailures: Readonly<Partial<Record<ProviderId, number>>>;
@@ -99,6 +100,8 @@ const buildHarness = ({ connected, cooldowns, defaultProviderId, taskModels }: H
     settings: {},
     emitNotification,
     resolveNotifications,
+    markProviderFailure,
+    notifications: [],
   };
   const set = vi.fn((updater: unknown) => {
     const patch =
@@ -115,7 +118,7 @@ const buildHarness = ({ connected, cooldowns, defaultProviderId, taskModels }: H
       agent,
       output: 'the step wrote three files and ran the suite',
     });
-  return { call, set, emitNotification, resolveNotifications, state };
+  return { call, set, emitNotification, resolveNotifications, markProviderFailure, state };
 };
 
 describe('summarizeWorkflowAgentOutput', () => {
@@ -141,7 +144,12 @@ describe('summarizeWorkflowAgentOutput', () => {
       'anthropic',
       'codex',
     ]);
-    expect(emitNotification).not.toHaveBeenCalled();
+    expect(emitNotification).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        severity: 'info',
+        title: 'Claude is at its limit. Codex answered.',
+      }),
+    );
   });
 
   it('retries a generic cli exit on another provider and does not notify', async () => {
@@ -203,15 +211,21 @@ describe('summarizeWorkflowAgentOutput', () => {
     expect(state.providerCooldowns.anthropic).toBeGreaterThan(Date.now());
   });
 
-  it('records a cooldown when the provider is unauthenticated', async () => {
+  it('marks a provider that is signed out instead of cooling it down', async () => {
     summarizeStepOutputSpy
       .mockRejectedValueOnce(new Error('401 unauthorized'))
       .mockResolvedValueOnce('summary');
-    const { call, state } = buildHarness({ connected: ['anthropic', 'codex'] });
+    const { call, state, markProviderFailure } = buildHarness({
+      connected: ['anthropic', 'codex'],
+    });
 
     await call();
 
-    expect(state.providerCooldowns.anthropic).toBeGreaterThan(Date.now());
+    expect(markProviderFailure).toHaveBeenCalledWith({
+      providerId: 'anthropic',
+      failure: 'authentication',
+    });
+    expect(state.providerCooldowns).toEqual({});
   });
 
   it('records a cooldown when the provider is rate limited', async () => {
@@ -246,7 +260,7 @@ describe('summarizeWorkflowAgentOutput', () => {
     expect(summary).toContain('the step wrote three files');
     expect(emitNotification).toHaveBeenCalledTimes(1);
     expect((emitNotification.mock.calls[0]?.[0] as { body?: string } | undefined)?.body).toContain(
-      'cooling down',
+      'Claude is at its limit. The output of Implement was carried over unsummarized.',
     );
   });
 

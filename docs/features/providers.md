@@ -32,6 +32,8 @@ Spend a free Codex reset at the right moment. When Codex offers one, its page sh
 
 Keep a task moving when a provider runs out. With another eligible provider connected, the turn can move there, and the chat records where it went.
 
+Small jobs, such as titles, summaries and briefs, move to the next provider in your order too. A provider that is out is skipped until it is back, and the notification list says who answered.
+
 When no provider can take the turn, because you pinned the model or only one provider is connected, the stopped turn offers **Continue at 18:40** (the reset time the provider gave) next to **Retry**. Nothing starts until you click it. After the click the turn waits and starts at that time, and **Cancel** takes it back. Goodboy has to stay open for it to start, and a new message to the same agent drops the offer.
 
 #### A provider that stops

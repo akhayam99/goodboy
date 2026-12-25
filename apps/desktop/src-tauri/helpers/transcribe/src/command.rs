@@ -1,7 +1,8 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::evidence::{
-    is_invented, probability_of, strongest, Candidate, LanguageWords, Measure, Scene, Spoken,
+    is_invented, lean_of, probability_of, strongest, Candidate, LanguageWords, Measure, Scene,
+    Spoken,
 };
 use crate::guard::{is_stock_phrase, normalized};
 use crate::pipeline::{CommandDecode, Decoded, Decoder, Guess, AUTO_LANGUAGE};
@@ -12,8 +13,10 @@ pub const COMMAND_LANGUAGES: [&str; 5] = ["it", "en", "es", "fr", "de"];
 pub const FIRST_PASS_LANGUAGE: &str = "en";
 pub const MIN_CONFIDENCE: f32 = 0.6;
 pub const SURE_DETECTION: f32 = 0.9;
-pub const PROMPT_WORDS: usize = 40;
-pub const PROMPT_TOKEN_CAP: usize = 200;
+pub const PROMPT_WORDS: usize = 12;
+pub const PROMPT_WORD_LETTERS: usize = 4;
+pub const PROMPT_TOKEN_CAP: usize = 300;
+pub const BRIEF_MS: u64 = 2_500;
 pub const ENCODER_FRAMES_PER_SECOND: usize = 50;
 pub const FINAL_FLOOR_FRAMES: usize = 320;
 pub const PARTIAL_FLOOR_FRAMES: usize = 192;
@@ -103,7 +106,7 @@ pub fn prompt_of(vocabulary: &[String]) -> String {
         }
         let cost = word.chars().count().div_ceil(CHARS_PER_TOKEN) + 1;
         if tokens + cost > PROMPT_TOKEN_CAP {
-            break;
+            continue;
         }
         tokens += cost;
         kept.push(word);
@@ -283,6 +286,7 @@ fn prompt_for(pass: &Pass, language: &str) -> String {
     let own = pass.words.get(language).map_or(&[][..], Vec::as_slice);
     let listed: Vec<String> = own
         .iter()
+        .filter(|word| word.chars().count() >= PROMPT_WORD_LETTERS)
         .take(PROMPT_WORDS)
         .chain(pass.vocabulary)
         .cloned()
@@ -451,13 +455,19 @@ fn heard_command(
         return Ok(answer(spoken.text, language, 0.0));
     };
     let top = &ranked.guesses[0];
-    if ranked.is_sure() {
+    let is_turn = held
+        .as_deref()
+        .is_some_and(|language| language != top.language);
+    if ranked.is_sure() && !(is_turn && pass.voiced_ms < BRIEF_MS) {
         let first = decode_in(decoder, &pass, &placed(&top.language))?;
-        let spoken = look_again(decoder, &pass, &top.language, first)?;
-        if !spoken.text.is_empty() {
-            prior.settle(&top.language, true);
+        let is_other = is_turn && lean_of(&first.text, &top.language, &job.words) < 0.0;
+        if !is_other {
+            let spoken = look_again(decoder, &pass, &top.language, first)?;
+            if !spoken.text.is_empty() {
+                prior.settle(&top.language, true);
+            }
+            return Ok(answer(spoken.text, top.language.clone(), top.probability));
         }
-        return Ok(answer(spoken.text, top.language.clone(), top.probability));
     }
     let gate = decode_with(decoder, &pass, "", &doubted(&top.language))?;
     if gate.text.is_empty() {
@@ -472,6 +482,7 @@ fn heard_command(
         ranked: &ranked.guesses,
         mass: ranked.mass,
         words: &job.words,
+        held: held.as_deref(),
         voiced_ms: pass.voiced_ms,
     };
     let first = strongest(candidates, &scene).expect("a candidate");
@@ -884,16 +895,13 @@ mod tests {
             .iter()
             .map(|call| call.prompt.as_str())
             .collect();
-        assert_eq!(
-            prompts,
-            ["", "open, the, ledger-core", "apri, la, ledger-core"]
-        );
+        assert_eq!(prompts, ["", "open, ledger-core", "apri, ledger-core"]);
     }
 
     #[test]
     fn the_prompt_takes_only_the_first_words_of_a_long_list() {
         let many: Vec<String> = (0..PROMPT_WORDS + 20)
-            .map(|index| format!("w{index}"))
+            .map(|index| format!("word{index}"))
             .collect();
         let mut decoder = Fake::new(vec![("it", "apri")], None);
         let mut request = job("it", voice(1.5));
@@ -1132,14 +1140,55 @@ mod tests {
     }
 
     #[test]
-    fn a_very_confident_other_language_is_used_for_the_phrase_but_does_not_move_the_prior() {
+    fn a_brief_italian_phrase_the_detector_calls_english_stays_italian() {
+        let words: &[(&str, &[&str])] = &[("it", &["apri", "il"]), ("en", &["open", "the"])];
+        let mut decoder = Fake::new(
+            vec![("en", "April browser"), ("it", "apri il browser")],
+            Some(vec![guess("en", 0.95), guess("it", 0.05)]),
+        );
+        decoder.likelihoods = vec![("en", -0.3), ("it", -0.35)];
+        let mut request = job("auto", voice(0.7));
+        request.words = words_of(words);
+        let answer = answer_command(&mut decoder, &mut settled("it"), &request).expect("answer");
+        assert_eq!(answer.text, "apri il browser");
+        assert_eq!(answer.language.as_deref(), Some("it"));
+    }
+
+    #[test]
+    fn a_long_sure_phrase_is_checked_only_when_its_words_are_of_the_held_language() {
+        let words: &[(&str, &[&str])] = &[("it", &["apri", "la", "di"]), ("en", &["open", "the"])];
+        let long = |decoder: &mut Fake| {
+            let mut request = job("auto", voice(4.0));
+            request.words = words_of(words);
+            answer_command(decoder, &mut settled("it"), &request).expect("answer")
+        };
+        let ranked = Some(vec![guess("en", 0.92), guess("it", 0.08)]);
+        let mut wrong = Fake::new(
+            vec![
+                ("en", "Apri la pull request di payment api"),
+                ("it", "apri la pull request di payments-api"),
+            ],
+            ranked.clone(),
+        );
+        wrong.likelihoods = vec![("en", -0.6), ("it", -0.2)];
+        assert_eq!(long(&mut wrong).language.as_deref(), Some("it"));
+        let mut right = Fake::new(
+            vec![("en", "open the board"), ("it", "apri la board")],
+            ranked,
+        );
+        assert_eq!(long(&mut right).text, "open the board");
+        assert_eq!(languages(&right), ["en"]);
+    }
+
+    #[test]
+    fn a_brief_clear_phrase_in_another_language_is_checked_and_kept_but_does_not_move_the_prior() {
         let mut decoder = Fake::new(
             vec![("it", "garbled"), ("en", "open the calendar")],
             Some(vec![guess("en", 0.98), guess("it", 0.02)]),
         );
         let mut prior = settled("it");
         let answer = auto(&mut decoder, &mut prior, &[]);
-        assert_eq!(languages(&decoder), ["en"]);
+        assert_eq!(languages(&decoder), ["en", "en", "it"]);
         assert_eq!(answer.text, "open the calendar");
         assert_eq!(prior.language(), Some("it"));
         auto(&mut decoder, &mut prior, &[]);

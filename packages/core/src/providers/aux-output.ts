@@ -149,6 +149,7 @@ const CODEX_EVENT_TYPES: ReadonlySet<string> = new Set([
   'item.started',
   'item.completed',
   'turn.completed',
+  'turn.failed',
   'error',
 ]);
 
@@ -227,6 +228,15 @@ const extractCodexStream = (lines: ReadonlyArray<Record<string, unknown>>): AuxO
     }
     if (payload['type'] === 'turn.completed') {
       usage = readCodexUsage(payload['usage']);
+      isError = false;
+      errorMessage = null;
+    }
+    if (payload['type'] === 'turn.failed') {
+      isError = true;
+      errorMessage =
+        asString(asRecord({ value: payload['error'] })?.['message']) ??
+        errorMessage ??
+        'codex reported an error';
     }
     if (payload['type'] === 'error') {
       isError = true;

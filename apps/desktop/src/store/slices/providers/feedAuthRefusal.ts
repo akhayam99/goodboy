@@ -1,5 +1,5 @@
+import { classifyProviderError } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
-import { classifyProviderError } from '../../../features/chat/classifyProviderError';
 import { recordProviderRun } from './recordProviderRun';
 import type { GetFn, SetFn } from './types';
 

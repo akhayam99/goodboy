@@ -1,6 +1,5 @@
-import { catalogModelForId } from '@goodboy/core/providers';
+import { classifyProviderError, catalogModelForId } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
-import { classifyProviderError } from '../../../features/chat/classifyProviderError';
 import type { GetFn } from './types';
 
 type Params = {
@@ -51,12 +50,11 @@ export const learnFromCliRefusal = ({
       .catch((error: unknown) => console.warn('remembering an unavailable model failed', error));
     return;
   }
+  const { requiredVersion, installedVersion } = failure;
+  if (requiredVersion === null || installedVersion === null) {
+    return;
+  }
   void get()
-    .learnCliRequirement({
-      providerId,
-      modelKey,
-      requiredVersion: failure.requiredVersion,
-      installedVersion: failure.installedVersion,
-    })
+    .learnCliRequirement({ providerId, modelKey, requiredVersion, installedVersion })
     .catch(() => undefined);
 };

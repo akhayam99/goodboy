@@ -354,7 +354,7 @@ describe('the Meetings page', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Write report' }));
 
-    await screen.findByText(/Credit balance is too low/);
+    await screen.findByText(/Claude is out of credit/);
     expect(await readMeetingReport({ db: storySqlite(), meetingId: sync })).toBeNull();
     expect(screen.getByRole('textbox', { name: 'What should the report cover?' })).toHaveProperty(
       'value',
@@ -417,7 +417,7 @@ describe('the Meetings page', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Write report' }));
 
-    await screen.findByText(/Credit balance is too low/);
+    await screen.findByText(/Claude is out of credit/);
     screen.getByText('Your earlier report is kept.');
     screen.getByText('Harborline keeps the Friday cutover');
     expect(screen.getByRole('textbox', { name: 'What should the report cover?' })).toHaveProperty(

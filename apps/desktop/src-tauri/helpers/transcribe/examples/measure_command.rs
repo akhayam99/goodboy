@@ -18,6 +18,36 @@ const NAMES: [&str; 5] = [
     "Harborline",
     "Northwind",
 ];
+const LOAN_WORDS: [&str; 27] = [
+    "overview",
+    "card",
+    "drawer",
+    "board",
+    "main",
+    "rebase",
+    "branch",
+    "merge",
+    "pull request",
+    "review",
+    "sidebar",
+    "browser",
+    "YouTube",
+    "Figma",
+    "login",
+    "diff",
+    "commit",
+    "deploy",
+    "setup",
+    "worktree",
+    "retry",
+    "webhook",
+    "checkout",
+    "push",
+    "GitHub",
+    "Linear",
+    "onboarding",
+];
+
 struct Phrase {
     kind: String,
     language: String,
@@ -28,6 +58,7 @@ struct Spoken {
     language: String,
     offered: Vec<String>,
     words: LanguageWords,
+    settled: Option<String>,
 }
 
 struct Outcome {
@@ -36,6 +67,8 @@ struct Outcome {
     words: usize,
     names_seen: usize,
     names_total: usize,
+    loans_seen: usize,
+    loans_total: usize,
     ms: f32,
     language: Option<String>,
     heard: String,
@@ -183,13 +216,14 @@ fn edit_distance(reference: &[String], heard: &[String]) -> usize {
     row[heard.len()]
 }
 
-fn names_in(reference: &str, heard: &str) -> (usize, usize) {
+fn names_in(names: &[&str], reference: &str, heard: &str) -> (usize, usize) {
     let joined = format!(" {} ", fold(heard).join(" "));
     let mut seen = 0;
     let mut total = 0;
-    for name in NAMES {
+    let said = format!(" {} ", fold(reference).join(" "));
+    for name in names {
         let words = fold(name).join(" ");
-        if fold(reference).join(" ").contains(&words) {
+        if said.contains(&format!(" {words} ")) {
             total += 1;
             if joined.contains(&format!(" {words} ")) {
                 seen += 1;
@@ -223,10 +257,14 @@ fn phrases(dir: &Path, set: &str) -> Vec<Phrase> {
         .collect()
 }
 
-fn vocabulary(mode: &str) -> Vec<String> {
-    match mode {
-        "none" => Vec::new(),
-        _ => NAMES.iter().map(|name| name.to_string()).collect(),
+fn vocabulary(mode: &str, path: &str) -> Vec<String> {
+    match (mode, path) {
+        ("none", _) => Vec::new(),
+        (_, "") => NAMES.iter().map(|name| name.to_string()).collect(),
+        (_, path) => {
+            let text = fs::read_to_string(path).unwrap_or_else(|error| panic!("{path}: {error}"));
+            serde_json::from_str(&text).expect("a list of names")
+        }
     }
 }
 
@@ -249,7 +287,7 @@ fn run(
         vocabulary: vocabulary.to_vec(),
         words: spoken.words.clone(),
         offered: spoken.offered.clone(),
-        settled: None,
+        settled: spoken.settled.clone(),
         is_partial: false,
         samples: samples.to_vec(),
     };
@@ -271,7 +309,7 @@ fn main() -> ExitCode {
             .find_map(|arg| arg.strip_prefix(&format!("--{name}=")).map(str::to_string))
             .unwrap_or_else(|| fallback.to_string())
     };
-    let vocab = vocabulary(&flag("vocab", "names"));
+    let vocab = vocabulary(&flag("vocab", "names"), &flag("names", ""));
     let set = flag("set", "cmd_mix");
     let floor: f32 = flag("noise", "0").parse().expect("a noise amplitude");
     let spoken = Spoken {
@@ -288,6 +326,7 @@ fn main() -> ExitCode {
                 "/tests/speech/command_words.json"
             ),
         )),
+        settled: Some(flag("settled", "")).filter(|language| !language.is_empty()),
     };
     let is_fresh = flag("fresh", "no") == "yes";
     let load = || Pipeline::new(WhisperDecoder::load(model).expect("load the model"));
@@ -301,6 +340,8 @@ fn main() -> ExitCode {
     let mut false_texts = 0;
     let mut negatives = 0;
     let mut ordered: Vec<(usize, Phrase)> = phrases(&dir, &set).into_iter().enumerate().collect();
+    let only = flag("only", "");
+    ordered.retain(|(_, phrase)| only.is_empty() || phrase.language == only);
     if flag("order", "file") == "language" {
         ordered.sort_by(|(_, left), (_, right)| left.language.cmp(&right.language));
     }
@@ -325,7 +366,8 @@ fn main() -> ExitCode {
             continue;
         }
         let reference = fold(&phrase.text);
-        let (names_seen, names_total) = names_in(&phrase.text, &heard);
+        let (names_seen, names_total) = names_in(&NAMES, &phrase.text, &heard);
+        let (loans_seen, loans_total) = names_in(&LOAN_WORDS, &phrase.text, &heard);
         outcomes.push((
             phrase,
             Outcome {
@@ -334,6 +376,8 @@ fn main() -> ExitCode {
                 words: reference.len(),
                 names_seen,
                 names_total,
+                loans_seen,
+                loans_total,
                 ms,
                 language: picked,
                 heard,
@@ -369,6 +413,8 @@ fn main() -> ExitCode {
         let words: usize = group.iter().map(|(_, outcome)| outcome.words).sum();
         let seen: usize = group.iter().map(|(_, outcome)| outcome.names_seen).sum();
         let total: usize = group.iter().map(|(_, outcome)| outcome.names_total).sum();
+        let loans_seen: usize = group.iter().map(|(_, outcome)| outcome.loans_seen).sum();
+        let loans_total: usize = group.iter().map(|(_, outcome)| outcome.loans_total).sum();
         let picked = group
             .iter()
             .filter(|(phrase, outcome)| {
@@ -380,7 +426,7 @@ fn main() -> ExitCode {
             mixed_wer = wer;
         }
         println!(
-            "{kind:5} WER {:.1}% name recall {seen}/{total} language pick {picked}/{}",
+            "{kind:5} WER {:.1}% name recall {seen}/{total} english words {loans_seen}/{loans_total} language pick {picked}/{}",
             wer * 100.0,
             group.len()
         );

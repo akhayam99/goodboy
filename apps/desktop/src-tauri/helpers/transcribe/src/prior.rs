@@ -8,6 +8,7 @@ pub struct Prior {
     challenger: Option<String>,
     streak: u8,
     is_loose: bool,
+    hint: Option<String>,
 }
 
 impl Prior {
@@ -16,10 +17,16 @@ impl Prior {
     }
 
     pub fn seed(&mut self, settled: &str) {
-        if self.language.is_none() {
-            self.language = Some(settled.to_string());
-            self.is_loose = true;
+        let is_new = self.hint.as_deref() != Some(settled);
+        self.hint = Some(settled.to_string());
+        let is_held = self.language.as_deref() == Some(settled);
+        if self.language.is_some() && (is_held || !is_new) {
+            return;
         }
+        self.language = Some(settled.to_string());
+        self.challenger = None;
+        self.streak = 0;
+        self.is_loose = true;
     }
 
     pub fn rest(&mut self) {
@@ -99,12 +106,35 @@ mod tests {
     }
 
     #[test]
-    fn a_seed_fills_an_empty_prior_and_never_replaces_a_set_one() {
+    fn the_same_seed_never_replaces_what_was_heard_after_it() {
         let mut prior = Prior::default();
         prior.seed("en");
         assert_eq!(prior.language(), Some("en"));
+        prior.settle("it", true);
+        prior.seed("en");
+        assert_eq!(prior.language(), Some("it"));
+    }
+
+    #[test]
+    fn a_new_seed_from_another_workspace_replaces_the_prior_until_a_sure_phrase() {
+        let mut prior = Prior::default();
+        prior.seed("en");
+        prior.settle("en", true);
         prior.seed("it");
+        assert_eq!(prior.language(), Some("it"));
+        prior.settle("en", true);
         assert_eq!(prior.language(), Some("en"));
+    }
+
+    #[test]
+    fn a_seed_that_agrees_with_the_prior_leaves_it_as_firm_as_it_was() {
+        let mut prior = Prior::default();
+        prior.seed("en");
+        prior.settle("it", true);
+        prior.settle("it", true);
+        prior.seed("it");
+        prior.settle("en", true);
+        assert_eq!(prior.language(), Some("it"));
     }
 
     #[test]

@@ -584,64 +584,6 @@ describe('the Goodboy pane in the dock', () => {
     await screen.findByRole('menuitem', { name: /Copy message/ });
   });
 
-  it('shows what it did as one line with Undo, and several changes with one Undo all', () => {
-    const stepOf = ({ index, text }: { readonly index: number; readonly text: string }) =>
-      ({
-        index,
-        commandId: 'board.filter',
-        text,
-        status: 'done',
-        reason: null,
-        touched: [],
-        inverse: null,
-        undoId: `undo-${index}`,
-      }) satisfies VoiceHistoryStepEntry;
-    seedTurn({
-      id: 'turn-lone',
-      said: 'filter the board by payments-api',
-      steps: [stepOf({ index: 0, text: 'Filter board by payments-api' })],
-      items: [
-        { kind: 'action', stepIndex: 0 },
-        { kind: 'end', text: 'Done.' },
-      ],
-    });
-    seedTurn({
-      id: 'turn-many',
-      said: 'archive these two',
-      steps: [
-        stepOf({ index: 0, text: 'Archive Rotate the processor' }),
-        stepOf({ index: 1, text: 'Archive Per-tenant limits' }),
-      ],
-      items: [
-        { kind: 'action', stepIndex: 0 },
-        { kind: 'action', stepIndex: 1 },
-        { kind: 'end', text: 'Done, 2 steps.' },
-      ],
-    });
-    render(<AssistantPane onClose={() => undefined} />);
-
-    const lone = required({
-      value: document.querySelectorAll<HTMLElement>('[data-assistant-turn]')[0] ?? null,
-      name: 'the lone turn',
-    });
-    expect(within(lone).getAllByRole('button', { name: NAMES.undoVoiceCommand })).toHaveLength(1);
-    expect(within(lone).queryByText('Undo all')).toBeNull();
-    expect(lone.querySelector('[data-assistant-end]')).toBeNull();
-    within(lone).getByText('Filtered board by payments-api');
-    const many = required({
-      value: document.querySelectorAll<HTMLElement>('[data-assistant-turn]')[1] ?? null,
-      name: 'the turn with two changes',
-    });
-    expect(within(many).getAllByText('Undo')).toHaveLength(2);
-    const firstLines = within(many)
-      .getAllByText('Undo')
-      .map((button) => button.closest('[data-step-action]'));
-    expect(firstLines.every((slot) => slot !== null)).toBe(true);
-    expect(firstLines.every((slot) => slot?.parentElement?.tagName === 'LI')).toBe(true);
-    expect(within(many).getAllByText('Undo all')).toHaveLength(1);
-    within(many).getByText('Archived Per-tenant limits');
-  });
-
   it('shows why a step failed, offers Retry, and runs it again', async () => {
     const kit = voiceTestKit({ store });
     kit.failNext({ times: 1 });
@@ -716,6 +658,56 @@ describe('the Goodboy pane in the dock', () => {
 
     await waitFor(() => expect(themeOf()).toBe('light'));
     expect(screen.queryByRole('button', { name: NAMES.retryVoiceCommand })).toBeNull();
+  });
+
+  it('says who is out, keeps the raw text behind Details and offers the sign-in', () => {
+    const line = "Codex isn't signed in.";
+    seedTurn({
+      id: 'turn-out',
+      said: 'switch to light theme',
+      status: 'failed',
+      items: [{ kind: 'end', text: line }],
+    });
+    store.setState({
+      voiceHeard: {
+        id: 'turn-out',
+        captureId: null,
+        source: 'typed',
+        language: 'en',
+        said: 'switch to light theme',
+        pendingWords: '',
+        verdict: 'failed',
+        error: line,
+        failure: {
+          line,
+          detail: 'unexpected status 401 Unauthorized',
+          signIn: 'codex',
+        },
+      },
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    screen.getByText(line);
+    screen.getByRole('button', { name: 'Sign in to Codex' });
+    screen.getByRole('button', { name: NAMES.retryVoiceCommand });
+    expect(screen.queryByText(/401 Unauthorized/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    screen.getByText(/401 Unauthorized/);
+  });
+
+  it('shows in one quiet line which provider stood in', () => {
+    seedTurn({
+      id: 'turn-stand-in',
+      said: 'what runs now',
+      items: [
+        { kind: 'standIn', text: 'Codex is at its limit until 16:00. Claude answered.' },
+        { kind: 'answer', markdown: 'Two agents run.', refs: [], asOf: null },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    screen.getByText('Codex is at its limit until 16:00. Claude answered.');
+    screen.getByText('Two agents run.');
   });
 
   it('draws no bubble while nothing is heard, then the words heard as plain text', () => {

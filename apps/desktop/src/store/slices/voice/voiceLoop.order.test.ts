@@ -194,7 +194,7 @@ describe('the voice model order', () => {
     await expect(store.getState().submitUtterance(said)).resolves.toBe('notUnderstood');
 
     expect(store.getState().voiceHeard?.verdict).toBe('failed');
-    expect(store.getState().voiceHeard?.error).toContain(LIMIT_ERROR);
+    expect(store.getState().voiceHeard?.error).toBe('Codex and Claude are at their limit.');
     expect(store.getState().voiceAnsweredBy).toBeNull();
 
     down.clear();

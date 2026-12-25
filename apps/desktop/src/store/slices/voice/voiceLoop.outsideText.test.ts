@@ -14,6 +14,7 @@ import { brandId, type CalendarEvent, type CalendarSourceId } from '@goodboy/typ
 import { BROWSER_OPEN } from '../../../features/commands/map/browserOpen';
 import {
   STORE_IMPORT_TIMEOUT_MS,
+  browserTabHandlersOf,
   importStore,
   northwindFixture,
   resetStoryStore,
@@ -101,7 +102,11 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   model = scriptedVoiceModel();
-  stubStoryInvoke({ summarize_session: model.summarize, summarize_cancel: null, open_url: null });
+  stubStoryInvoke({
+    summarize_session: model.summarize,
+    summarize_cancel: null,
+    ...browserTabHandlersOf().handlers,
+  });
   fx = northwindFixture();
   store.setState(fx.state);
   kit = voiceTestKit({

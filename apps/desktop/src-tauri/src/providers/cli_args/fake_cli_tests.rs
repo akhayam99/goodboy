@@ -51,7 +51,7 @@ fn run_side_job_with_stdin(
     assert_eq!(job, Job::Summarizer);
     let exit_code = crate::summarize::run_summarize(
         &registry(),
-        crate::summarize::SummarizeArgs {
+        &crate::summarize::SummarizeArgs {
             provider_id: provider_id.to_string(),
             model: "fake-model".to_string(),
             binary: binary_path,
@@ -62,6 +62,7 @@ fn run_side_job_with_stdin(
             run_id: None,
             custom_run: None,
         },
+        &[],
     )
     .expect("the summarizer spawns")
     .exit_code;

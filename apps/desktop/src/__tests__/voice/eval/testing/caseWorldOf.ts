@@ -101,6 +101,18 @@ export const caseWorldOf = ({ fx, evalCase }: Params): CaseWorld => {
       state: { captureEntries: [reminderOf({ workspaceId: fx.workspace.id })] },
     };
   }
+  if (commandId === 'dock.close' && commandIds.includes('browser.open')) {
+    return {
+      ...NOTHING,
+      state: {
+        drawer: {
+          kind: 'terminal',
+          sessionId: fx.s2.id,
+          payload: { terminalId: brandId<TerminalTabId>({ value: 'terminal-open' }) },
+        },
+      },
+    };
+  }
   if (commandId === 'integration.disconnect') {
     const at = brandId<IsoDateTime>({ value: '2026-12-15T09:00:00.000Z' });
     return {

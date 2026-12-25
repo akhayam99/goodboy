@@ -20,11 +20,12 @@ export const turnItemGroupsOf = ({ items }: Params): ReadonlyArray<TurnItemGroup
         : [...groups, { kind: 'reads', reads: [item] }];
     }
     if (item.kind === 'action') {
-      return last?.kind === 'actions'
-        ? [
-            ...groups.slice(0, -1),
-            { kind: 'actions', stepIndexes: [...last.stepIndexes, item.stepIndex] },
-          ]
+      return groups.some((group) => group.kind === 'actions')
+        ? groups.map((group) =>
+            group.kind === 'actions'
+              ? { kind: 'actions', stepIndexes: [...group.stepIndexes, item.stepIndex] }
+              : group,
+          )
         : [...groups, { kind: 'actions', stepIndexes: [item.stepIndex] }];
     }
     return [...groups, { kind: 'item', item }];

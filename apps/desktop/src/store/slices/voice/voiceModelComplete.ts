@@ -6,6 +6,8 @@ import {
   providersCoolingDown,
   withProviderCooldown,
 } from '../../../features/providers/taskModelRouting';
+import { HelperTaskError } from '../../../features/providers/failure/HelperTaskError';
+import type { ProviderStandIn } from '../../../features/providers/failure/providerFailureTypes';
 import { runHelperTask } from '../providerLimits/runHelperTask';
 import { withCallLimit } from './call/withCallLimit';
 import type { GetFn, SetFn } from './types';
@@ -16,8 +18,6 @@ import type { WarmTiming } from './warm/warmTypes';
 const VOICE_MODEL_BUDGET_MS = 45_000;
 
 const SILENT_WINDOW_MS = 3 * 60 * 1000;
-
-const NOBODY_ANSWERED = 'no model answered in time.';
 
 type Params = {
   readonly set: SetFn;
@@ -30,6 +30,11 @@ type Params = {
   readonly onTiming?: (params: TimingParams) => void;
   readonly onAnswered?: (params: AnsweredParams) => void;
   readonly onAttempt?: (params: AnsweredParams) => void;
+  readonly onStandIn?: (params: StandInParams) => void;
+};
+
+type StandInParams = {
+  readonly standIn: ProviderStandIn;
 };
 
 type AnsweredParams = {
@@ -65,14 +70,7 @@ const askOnce = async ({ model, prompt, runId }: AskParams): Promise<string> => 
     runId,
     invokeFn: invokeCommand,
   });
-  if ((result.exitCode ?? 0) !== 0) {
-    throw new Error(result.stderr.trim() === '' ? `exit ${result.exitCode}` : result.stderr);
-  }
-  const output = extractAuxOutput({ providerId: model.providerId, stdout: result.stdout });
-  if (output.isError) {
-    throw new Error(output.errorMessage ?? 'The model answered with an error.');
-  }
-  return output.text;
+  return extractAuxOutput({ providerId: model.providerId, stdout: result.stdout }).text;
 };
 
 export const voiceModelComplete = ({
@@ -86,6 +84,7 @@ export const voiceModelComplete = ({
   onTiming,
   onAnswered,
   onAttempt,
+  onStandIn,
 }: Params): VoiceComplete => {
   const first = voiceModelOf({ state: get(), sessionId, workspaceId });
   const answerOf = async ({ model, prompt, runId, isExpired }: LimitedParams): Promise<string> => {
@@ -121,6 +120,7 @@ export const voiceModelComplete = ({
       first,
       budgetMs: VOICE_MODEL_BUDGET_MS,
       shouldStop,
+      isStandInShown: onStandIn !== undefined,
       avoid: () =>
         providersCoolingDown({ cooldowns: get().voiceSilentProviders, nowMs: Date.now() }),
       run: ({ ...model }) => {
@@ -146,8 +146,10 @@ export const voiceModelComplete = ({
       },
     });
     if (!chain.ok) {
-      const isSilent = chain.attempts.at(-1)?.failure === 'timeout';
-      throw new Error(isSilent ? NOBODY_ANSWERED : chain.error);
+      throw new HelperTaskError({ failure: chain.failure });
+    }
+    if (chain.standIn !== null) {
+      onStandIn?.({ standIn: chain.standIn });
     }
     onAnswered?.({ model: chain.model });
     return chain.value;

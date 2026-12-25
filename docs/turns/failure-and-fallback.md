@@ -1,10 +1,36 @@
 # Failure and fallback
 
-> **Read this when** you change how a failed turn is classified, which model a
-> fallback moves to, the usage-limit stop, or how a background helper call
-> (summarizer, step summary, titles, orchestrator) retries. **Not for** a lost
+> **Read this when** you change how a failed provider run is read and worded,
+> which model a fallback moves to, the usage-limit stop, or how a background
+> helper call (summarizer, step summary, titles, voice) retries. **Not for** a lost
 > admission ([recovery.md](recovery.md#turn-admission)) or which errors end a
 > stream ([stream.md](stream.md#when-a-turn-ends)).
+
+## One failure, one reading
+
+`providerRunFailureOf` (`packages/core/src/providers/failure/`) turns the raw end
+of a run (exit code, stdout, stderr, timeout) into one `ProviderFailure`: the
+provider, the cause with the reset time when the provider named one, the reason
+in the provider's words, and the raw text apart. `runAuxOneShot` throws it as a
+`ProviderRunError`, so a side job never reads an exit code of its own.
+
+- **The provider's own event wins.** A Codex `turn.failed` or `error` event, a
+  Claude or Cursor result with `is_error` and an opencode `error` come before
+  stderr. A Codex `Reconnecting...` event is not a failure when the turn then
+  completes.
+- **A log line is never the reason.** `withoutCliNoise` drops lines with a time
+  stamp and a level, anything a connector (MCP, `rmcp`) prints, update notices
+  and deprecation warnings. `classifyProviderError` reads only what is left, so
+  a connector that wants a sign-in never marks its provider as signed out.
+- **The words live in one place.** `providerFailureLineOf`
+  (`apps/desktop/src/features/providers/failure/`) writes the sentence for each
+  cause, and `formatErrorForHumans` uses it for a stored message. The raw text
+  goes to **Details**, redacted, never into the sentence. An unknown end reads
+  "Codex stopped without a reason." In a chat turn, a short plain line of the
+  provider that no cause covers stays as the sentence.
+- The recorded shapes of each CLI are the fixtures in
+  `failure/testing/providerRunEnds.ts` (`@goodboy/core/provider-run-ends`). A new
+  wording starts there.
 
 ## A failed turn
 
@@ -22,7 +48,7 @@ attempts. An unclassified failure or a cancelled turn never falls back.
 | Anything else                       | Another provider                                                                          |
 
 Candidates are connected, enabled for the session, not cooling down and runnable
-on the installed CLI.
+on the installed CLI, in the order of the workspace: On first, then Backup.
 
 An authentication, usage limit, rate limit or unreachable failure also marks the
 provider (`providerFailureOf`, `markProviderFailure`) so its
@@ -68,21 +94,29 @@ the new cause as no recorded reason (`failureCauseOf` maps an unknown word to
 ## Helper retry chain
 
 Background model calls that nobody waits on retry on their own: the session
-summarizer, the workflow step summary, the titles (session, workflow, workflow
-run, suggested) and the orchestrator's decision. They all go through
+summarizer, the workflow step summary, the learnings, the titles, the branch
+names, the issue brief and the voice rounds. They all go through
 `runHelperTask` (`store/slices/providerLimits`), which wraps
-`runWithModelFallback` (`packages/core/src/providers/background-retry.ts`).
+`runWithModelFallback` (`packages/core/src/providers/background-retry.ts`). The
+jobs a person asks for by hand (workflow generation, the four polish buttons,
+the reply style note) use the store action `runSideJob`, which throws the
+sentence when nobody answered. A meeting report runs on Claude only, so it says
+why and does not move.
 
 ### Order and bounds
 
 1. The task's own model goes first: an explicit task model setting, or the one
-   a retry with another model picked. Cooldown routing still moves a cooling
-   provider off the front.
+   a retry with another model picked. A provider known to be out
+   (`providerOutageOf`: a used up limit, a cooldown, a sign-in it asked for) is
+   not tried while another one can answer, also when its model was picked by
+   hand. The pick stays saved. With nobody else left it is tried once, unless it
+   refused and named the time it comes back.
 2. A generic failure (non-zero exit, empty or unparseable output, network)
    retries the same model once after 1.5 seconds. A timeout, a quota or rate
    limit, an authentication or model error moves straight to the next
    provider.
-3. Fallbacks are one aligned model per other provider, in pool order. They
+3. Fallbacks are one aligned model per other provider, in the order of the
+   workspace. They
    stay inside the session's enabled providers, skip a provider that already
    failed in this chain or is cooling down, and never pick a hidden model.
 
@@ -98,12 +132,21 @@ meanwhile (the orchestrator's restart or stop), it stops.
   voice calls only, for the same 3 minutes (`voiceSilentProviders`).
 - That memory is never written to `providerCooldowns`, so turns are
   unaffected.
-- A usage, authentication or rate limit still records the provider cooldown.
+- A usage or rate limit records the provider cooldown and the failure with its
+  reset time (`markProviderFailure`), so the picker says **At limit until** that
+  time. A sign-in failure records the mark only, and it goes when the provider
+  signs in again.
+- A usage reading newer than the refusal that shows room opens the provider
+  again before its time.
 
 ### Notices
 
-Nothing notifies while a chain runs or after it succeeds. Only a chain that ran
-out of models raises one notice, with Retry. A later success clears it, and
+A chain that succeeded on another provider after a limit or a sign-in leaves one
+line in the notification list, already read and with no toast: "Codex is at its
+limit until 16:00. Claude answered." (`noteStandIn`, once per provider and
+time). Voice puts the same line in its chat instead. A chain that ran out of
+models raises one notice, with Retry, that says who is out and who comes back
+first (`providersOutLineOf`). A later success clears it, and
 rows that were resolved while the app was closed are cleared when
 notifications load.
 

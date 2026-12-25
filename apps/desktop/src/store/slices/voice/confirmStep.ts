@@ -40,5 +40,8 @@ export const confirmStep =
         askedText: step.pending.text,
       },
     });
+    for (const { index, text, args, seen } of step.pending.covers ?? []) {
+      patchStep({ set, planId, index, patch: { grant: { text, args, seen } } });
+    }
     await runVoicePlan({ set, get, planId, fromIndex: stepIndex, run });
   };

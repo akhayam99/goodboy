@@ -13,17 +13,11 @@ export const taskModelProviderPool = ({
   enabledProviders,
   coolingDownProviders,
 }: PoolParams): ReadonlyArray<ProviderId> => {
-  return connectedProviders.filter((candidate) => {
-    if (candidate === provider) {
-      return false;
-    }
-    if (
-      enabledProviders != null &&
-      enabledProviders.length > 0 &&
-      !enabledProviders.includes(candidate)
-    ) {
-      return false;
-    }
-    return !coolingDownProviders.includes(candidate);
-  });
+  const hasOrder = enabledProviders != null && enabledProviders.length > 0;
+  const ordered = hasOrder
+    ? enabledProviders.filter((candidate) => connectedProviders.includes(candidate))
+    : connectedProviders;
+  return ordered.filter(
+    (candidate) => candidate !== provider && !coolingDownProviders.includes(candidate),
+  );
 };

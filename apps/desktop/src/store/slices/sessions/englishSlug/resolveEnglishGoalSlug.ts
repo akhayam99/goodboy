@@ -68,9 +68,6 @@ const askEnglishSlug = async ({
     if (result === TIMED_OUT) {
       throw new Error(TIMED_OUT_MESSAGE);
     }
-    if ((result.exitCode ?? 0) !== 0) {
-      return null;
-    }
     return parseEnglishSlug({ providerId, stdout: result.stdout, goal: text });
   } finally {
     if (timeoutId !== null) {

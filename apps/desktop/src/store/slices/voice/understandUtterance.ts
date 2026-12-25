@@ -2,6 +2,7 @@ import { matchFastLane } from '../../../features/commands/fastLane/matchFastLane
 import { settleGroups } from '../../../features/commands/fastLane/settleGroups';
 import { retargetIssueStep } from '../../../features/commands/retargetIssueStep';
 import { settleGuessedSteps } from '../../../features/commands/settleGuessedSteps';
+import { siteStepOf } from '../../../features/commands/site/siteStepOf';
 import type { VoiceFocusRef } from '@goodboy/types';
 import type { CoordinateParams } from './types';
 import type { UtteranceRoute } from './utteranceRoute';
@@ -32,6 +33,10 @@ export const understandUtterance = async ({
     if (fast !== null) {
       return { kind: 'steps', steps: fast };
     }
+  }
+  const site = siteStepOf({ text, commands: ports.commands, isWholePhrase: true });
+  if (site !== null) {
+    return { kind: 'steps', steps: [site] };
   }
   const steps = await ports.understand({ text, language });
   if (steps !== null && steps.length > 0) {

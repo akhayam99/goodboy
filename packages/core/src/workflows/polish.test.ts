@@ -56,7 +56,9 @@ describe('polishWorkflowGoal', () => {
     );
   });
 
-  it('returns null on non-zero exit code', async () => {
-    expect(await polishWorkflowGoal(deps('whatever', 1), 'rough goal')).toBeNull();
+  it('throws when the run fails, so the reason can be shown', async () => {
+    await expect(polishWorkflowGoal(deps('whatever', 1), 'rough goal')).rejects.toMatchObject({
+      name: 'ProviderRunError',
+    });
   });
 });

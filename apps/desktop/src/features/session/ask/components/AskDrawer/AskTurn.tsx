@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
-import { Notice, SkeletonText, splitErrorMessage } from '@goodboy/ui';
+import { Notice, SkeletonText } from '@goodboy/ui';
+import { formatErrorForHumans } from '../../../../chat/formatErrorForHumans';
 import type { ChatMessage, ChatMessageId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { useRevealedMarkdown } from '../../../../chat/reveal/useRevealedMarkdown';
@@ -54,7 +55,9 @@ const AskTurnView = ({ sessionId, question, reply, facts, onOpen, onStartWork }:
   const actions = useAskActions({ sessionId, answer: isDone ? answer : EMPTY_ANSWER, facts });
   const hasText = shown.blocks.length > 0;
   const failure =
-    reply?.status === 'failed' ? splitErrorMessage({ message: reply.error ?? '' }) : null;
+    reply?.status === 'failed'
+      ? formatErrorForHumans({ message: reply.error ?? '', providerId: reply.provider })
+      : null;
   return (
     <div data-testid="ask-turn" className="flex flex-col gap-3">
       <UserText text={question.content} at={question.createdAt} />
@@ -80,7 +83,7 @@ const AskTurnView = ({ sessionId, question, reply, facts, onOpen, onStartWork }:
               placement="inline"
               role="alert"
               title="No answer"
-              body={failure.summary ?? 'The provider stopped without an answer.'}
+              body={failure.body ?? 'The provider stopped without an answer.'}
               detail={failure.detail}
             />
           )}

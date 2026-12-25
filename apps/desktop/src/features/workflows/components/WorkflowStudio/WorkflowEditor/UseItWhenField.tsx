@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { usePolish } from '../../../hooks/usePolish';
 import { useProsePolishDeps } from '../../../hooks/useProsePolishDeps';
+import { polishInOrder } from '../../../polishInOrder';
 import { polishWorkflowGoalText } from '../../../workflows';
 import { GoalField } from './GoalField';
 import { WorkflowSection } from './WorkflowSection';
@@ -43,7 +44,11 @@ export const UseItWhenField = ({ workspaceId, workingDir, value, isDisabled, onC
             id: POLISH_ID,
             current: value,
             keptMessage: "Kept your wording. It couldn't be polished.",
-            polish: () => polishWorkflowGoalText({ deps: polishDeps, goal: value }),
+            polish: () =>
+              polishInOrder({
+                deps: polishDeps,
+                run: ({ ...deps }) => polishWorkflowGoalText({ deps, goal: value }),
+              }),
             apply: onChange,
           });
         }}

@@ -1,6 +1,6 @@
-import type { StepPolishDeps } from '@goodboy/core/workflows';
 import type { StepDraft } from './engine';
 import type { Polish } from './hooks/usePolish';
+import { polishInOrder, type ProsePolishDeps } from './polishInOrder';
 import { polishWorkflowExpectedOutput, polishWorkflowStep } from './workflows';
 
 export type PolishField = {
@@ -18,7 +18,7 @@ export type StepPolishFields = {
 
 type Params = {
   readonly polish: Polish;
-  readonly deps: Omit<StepPolishDeps, 'invokeFn'>;
+  readonly deps: ProsePolishDeps;
   readonly goal: string;
   readonly step: StepDraft;
   readonly patchStep: (key: string, patch: Partial<StepDraft>) => void;
@@ -48,9 +48,18 @@ export const stepPolishFields = ({
           current: step.prompt,
           keptMessage: KEPT_STEP,
           polish: () =>
-            polishWorkflowStep({
+            polishInOrder({
               deps,
-              input: { role: step.role, name: step.name, instruction: step.prompt, ...goalPart },
+              run: ({ ...model }) =>
+                polishWorkflowStep({
+                  deps: model,
+                  input: {
+                    role: step.role,
+                    name: step.name,
+                    instruction: step.prompt,
+                    ...goalPart,
+                  },
+                }),
             }),
           apply: (prompt) => patchStep(step.key, { prompt }),
         }),
@@ -71,15 +80,19 @@ export const stepPolishFields = ({
           current: step.expectedOutput,
           keptMessage: KEPT_STEP,
           polish: () =>
-            polishWorkflowExpectedOutput({
+            polishInOrder({
               deps,
-              input: {
-                role: step.role,
-                name: step.name,
-                instruction: step.prompt,
-                expectedOutput: step.expectedOutput,
-                ...goalPart,
-              },
+              run: ({ ...model }) =>
+                polishWorkflowExpectedOutput({
+                  deps: model,
+                  input: {
+                    role: step.role,
+                    name: step.name,
+                    instruction: step.prompt,
+                    expectedOutput: step.expectedOutput,
+                    ...goalPart,
+                  },
+                }),
             }),
           apply: (expectedOutput) => patchStep(step.key, { expectedOutput }),
         }),

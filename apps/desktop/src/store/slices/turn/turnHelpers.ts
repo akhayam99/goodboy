@@ -86,6 +86,7 @@ import { sessionAwaitsPullRequest } from '../github/sessionAwaitsPullRequest';
 import { selectMountById } from '../project-mounts/selectors';
 import { mountContinuationRefusal, queueMountContinuation } from './mountContinuations';
 import { summarizerFailureNotice, summarizerNoticeKey } from './summarizerFailureNotice';
+import { helperPausedLineOf } from '../providerLimits/helperPausedLineOf';
 import { runHelperTask } from '../providerLimits/runHelperTask';
 import { sessionById } from '../sessions/sessionIndex';
 import { autoRoutableProviders } from '../../../features/providers/autoRoutableProviders';
@@ -379,26 +380,24 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
     });
 
   if (taskModel === null) {
+    const pausedLine = helperPausedLineOf({ get, sessionId });
     const windowEnd = cooldownWindowEnd({ cooldowns: get().providerCooldowns, nowMs: Date.now() });
-    set((state) => {
-      const prev = state.summarizerStatus[sessionId];
-      return {
-        summarizerStatus: {
-          ...state.summarizerStatus,
-          [sessionId]: {
-            status: 'error',
-            lastUpdate: now(),
-            error: 'every summarizer provider is cooling down',
-            lastAttempt: { turnInput, turnOutput, workingDir },
-          },
+    set((state) => ({
+      summarizerStatus: {
+        ...state.summarizerStatus,
+        [sessionId]: {
+          status: 'error',
+          lastUpdate: now(),
+          error: pausedLine,
+          lastAttempt: { turnInput, turnOutput, workingDir },
         },
-      };
-    });
+      },
+    }));
     void get().emitNotification({
       kind: 'error',
       severity: 'error',
       title: 'Summarizer paused',
-      body: 'every summarizer provider is cooling down',
+      body: pausedLine,
       sessionId,
       action: { kind: 'retry-summarizer', sessionId },
       coalesceKey: `summarizer-cooling:${sessionId}:${windowEnd ?? 'unknown'}`,
@@ -464,7 +463,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
     });
     if (!chain.ok) {
       failedModel = chain.model;
-      throw new SummarizerModelsExhausted(chain.error);
+      throw new SummarizerModelsExhausted(chain.failure.line);
     }
     const result = chain.value;
     const usedModel = chain.model;

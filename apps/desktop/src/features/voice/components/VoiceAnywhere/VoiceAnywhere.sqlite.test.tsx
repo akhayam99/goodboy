@@ -15,11 +15,12 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { holdClock } from '../../../../test/holdClock';
 import { TAP_MAX_MS } from '../../tapOrHoldOf';
 import { warmVoiceCard } from '../../testing/warmVoiceCard';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { aSession } from '@goodboy/types/testing';
 import {
   importStore,
   openStorySqlite,
+  storySqlite,
   resetStoryStore,
   storySpies,
   stubStoryInvoke,
@@ -36,6 +37,7 @@ import { startListening } from '../../listening/startListening';
 import { VoiceCardHost } from '../VoiceCard/VoiceCardHost';
 import { VoiceControlBridge } from '../VoiceControlBridge';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
+import { voicePortsOf } from '../../voicePortsOf';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
 const B = aSession({ goal: 'Retry the webhook in payments-api' });
@@ -67,6 +69,10 @@ beforeEach(async () => {
   vi.spyOn(document, 'hasFocus').mockReturnValue(true);
   localStorage.setItem(STORAGE_KEYS.voiceListenTold, '1');
   store.setState({ sessions: [A, B], currentSessionId: A.id });
+  await storySqlite().execute(
+    'INSERT OR IGNORE INTO workspaces (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+    [A.workspaceId, 'Harborline', 'harborline', 1, 1],
+  );
 });
 
 afterEach(() => {
@@ -80,6 +86,7 @@ type CallParams = {
 };
 
 type HearParams = {
+  readonly isReal?: boolean;
   readonly committed: string;
   readonly isFinal: boolean;
 };
@@ -115,8 +122,9 @@ const tap = (): void => {
 
 const listening = () => store.getState().voiceListening;
 
-const hear = async ({ committed, isFinal }: HearParams): Promise<void> => {
-  const { ports } = voiceTestKit({ store });
+const hear = async ({ committed, isFinal, isReal = false }: HearParams): Promise<void> => {
+  const kit = voiceTestKit({ store });
+  const ports = isReal ? voicePortsOf({ env: kit.ports.env }) : kit.ports;
   await act(async () => {
     if (isFinal) {
       store.getState().setVoiceMic({ mic: 'working' });
@@ -216,6 +224,18 @@ describe('voice from any page', () => {
     expect(store.getState().drawer).toBeNull();
     expect(store.getState().maximizedDock).toBeNull();
     expect(card()).not.toBeNull();
+  });
+
+  it('says on the card what a phrase changed when no model was needed, with Undo', async () => {
+    renderBar();
+    press();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(1));
+    release();
+
+    await hear({ committed: 'switch to light theme', isFinal: true, isReal: true });
+
+    await waitFor(() => expect(card()?.textContent).toContain('Switched to the light theme'));
+    within(card() ?? document.body).getByText('Undo');
   });
 
   it('says on a card that a phrase was not heard, without opening the chat', async () => {

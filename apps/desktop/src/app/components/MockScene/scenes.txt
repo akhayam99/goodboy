@@ -97,6 +97,9 @@ assistant-action
 assistant-answer
 assistant-choice
 assistant-confirm
+assistant-confirm-group
+assistant-confirm-refused
+assistant-confirm-typed
 assistant-conversation
 assistant-empty
 assistant-failed
@@ -105,6 +108,9 @@ assistant-interrupted
 assistant-listening
 assistant-listening-paused
 assistant-listening-stopped
+assistant-steps
+assistant-steps-done
+assistant-steps-running
 assistant-thinking
 assistant-watch
 assistant-watch-list
@@ -1069,6 +1075,12 @@ voice-card-answer
 voice-card-answer-dark
 voice-card-confirm
 voice-card-confirm-dark
+voice-card-confirm-refused
+voice-card-confirm-refused-dark
+voice-card-confirm-spoken
+voice-card-confirm-spoken-dark
+voice-card-doing
+voice-card-doing-dark
 voice-card-done
 voice-card-done-dark
 voice-card-failed
@@ -1081,6 +1093,12 @@ voice-card-notice
 voice-card-notice-dark
 voice-card-question
 voice-card-question-dark
+voice-card-question-spoken
+voice-card-question-spoken-dark
+voice-card-steps
+voice-card-steps-dark
+voice-card-steps-running
+voice-card-steps-running-dark
 voice-card-unheard
 voice-card-unheard-dark
 voice-card-working

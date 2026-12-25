@@ -86,7 +86,10 @@ clarify when two are live, never the first tree in the list.
 steps one by one. For each step it resolves the arguments once and keeps the
 ids on the step, checks `pre`, pauses on `needs` for a clarify or a confirm,
 then runs through `commitAfterConfirm`. A confirm command cannot run without an
-explicit `confirmStep`: the executor throws if it is asked to. The first failure
+explicit `confirmStep`: the executor throws if it is asked to. Steps of the
+same command that need a yes are asked once: the pending confirm lists them in
+`covers`, and the yes leaves a `grant` on each. A step whose text, ids or `seen`
+facts differ from its grant when its turn comes asks again. The first failure
 stops the plan and the later steps are skipped. `retryStep` reruns the failed
 step on its stored ids, then puts back the steps the failure skipped and
 continues with them. A retry of a confirm step asks again, and a confirm step in
@@ -160,12 +163,16 @@ snapshot the step was given, scores it, and decides:
 
 - **One match** with a clear margin over the second resolves. Two or three
   close ones stop the step with a clarify (up to three candidates, each with its
-  project and last activity). None fails the step in plain words ("No session
-  matches "webhooks"."). The resolver never guesses between two.
+  project and last activity). With none, `nearEntriesOf` looks for a title that
+  shares a rare word, by letters or by sound (`soundScoreOf`), and the step asks
+  with those names (`isNear`). The fast lane reads a near name as no match. When
+  none is near, the step fails in plain words ("No session matches
+  "webhooks"."). The resolver never guesses between two.
 - **Risk** is part of the request. A `confirm` command clarifies whenever more
   than one name matches, even when the first is far ahead.
 - **Matching** folds case and accents, joins and splits words ("legger core",
-  "ledgercore"), compares a phonetic key, reads number words in Italian,
+  "ledgercore"), compares a phonetic key, takes a word that only sounds close
+  when the name has another word that agrees, reads number words in Italian,
   English, Spanish, French and German, and knows place and lens aliases in the
   same languages. A number is tried on pull requests first.
 - **A pull request** is keyed by owner and name and number
@@ -495,7 +502,8 @@ final do calls. One invalid answer gets one retry with the reason.
   phrase that changes something, through `PlanRun.isTainted`. A step that only
   opens a place of the app runs at once. `browser.open` asks when `isLeaving`
   says the address is not on this computer, because an address can carry words
-  out. The answer of such a phrase stays in the memory, so the taint is carried:
+  out. It also asks, in a clean conversation too, for an address the person did
+  not say (`isSaid`): a known site by its name, or the address itself, runs. The answer of such a phrase stays in the memory, so the taint is carried:
   while a tainted turn is among the turns the model gets (`isMemoryTainted`), a
   do step of a later loop asks when its command has no undo and is not `read`,
   or leaves this computer. A step forced this way carries `reason:
@@ -531,7 +539,8 @@ final do calls. One invalid answer gets one retry with the reason.
   only after the write succeeds it submits the option as a typed phrase. A
   second pick on the same turn does nothing. Row Undo calls `undoHistoryEntry`
   with a `stepIndex`, so it undoes that step and no other. Keys while a plan
-  waits are Enter, Esc and 1 to 3, behind the typing guard.
+  waits are Enter, Esc and 1 to 3, behind the typing guard. Enter also confirms
+  from the chat's own box while it is empty (`useBoxEnter`).
 
 A failed step does not end the phrase: the next round sees `Failed: <reason>`.
 A retry of a step runs through the same plan and never runs a done step again.

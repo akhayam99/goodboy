@@ -228,6 +228,9 @@ const itemOf = ({ value }: ValueParams): VoiceTurnItem | null => {
   if (record.kind === 'end' && typeof record.text === 'string') {
     return { kind: 'end', text: record.text };
   }
+  if (record.kind === 'standIn' && typeof record.text === 'string') {
+    return { kind: 'standIn', text: record.text };
+  }
   if (record.kind === 'heard' && typeof record.raw === 'string') {
     return { kind: 'heard', raw: record.raw };
   }

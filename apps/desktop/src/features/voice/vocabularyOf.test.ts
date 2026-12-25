@@ -37,18 +37,30 @@ const stateOf = ({ projects, goals = [] }: StateParams): AppStore => ({
 });
 
 describe('vocabularyOf', () => {
-  it('lists the projects first, then the session goals, and no command word', () => {
+  it('lists the projects, then the words of the trade, then the session titles', () => {
     const words = vocabularyOf({
       state: stateOf({ projects: ['ledger-core', 'notify-relay'], goals: ['Fix the rounding'] }),
     });
     expect(words.slice(0, 2)).toEqual(['ledger-core', 'notify-relay']);
-    expect(words.indexOf('Fix the rounding')).toBeGreaterThan(words.indexOf('notify-relay'));
+    expect(words.indexOf('drawer')).toBeGreaterThan(words.indexOf('notify-relay'));
+    expect(words.indexOf('Fix the rounding')).toBeGreaterThan(words.indexOf('drawer'));
+    expect(words).toEqual(expect.arrayContaining(['overview', 'card', 'main', 'rebase', 'login']));
     expect(words).not.toContain('mergia');
-    expect(words).not.toContain('merge');
     expect(words).not.toContain('open the calendar');
   });
 
-  it('adds the branches and the titles of the sessions and the agent roles after the projects', () => {
+  it('adds the words of a title that is too long to say whole', () => {
+    const words = vocabularyOf({
+      state: stateOf({
+        projects: [],
+        goals: ['Drawer degli ordini con il filtro per cliente e la paginazione nuova'],
+      }),
+    });
+    expect(words).toEqual(expect.arrayContaining(['Drawer', 'ordini', 'filtro', 'paginazione']));
+    expect(words).not.toContain('degli');
+  });
+
+  it('puts the branches after the titles and the agent roles, so they never push a title out', () => {
     const session = aSession({ workspaceId: WORKSPACE, goal: 'Fix the rounding' });
     const state: AppStore = {
       ...stateOf({ projects: ['ledger-core'] }),
@@ -58,9 +70,9 @@ describe('vocabularyOf', () => {
       },
     };
     const words = vocabularyOf({ state });
-    expect(words.slice(0, 2)).toEqual(['ledger-core', 'fix-ledger-sync']);
+    expect(words[0]).toBe('ledger-core');
     expect(words).toContain('planner');
-    expect(words).toContain('Fix the rounding');
+    expect(words.indexOf('fix-ledger-sync')).toBeGreaterThan(words.indexOf('Fix the rounding'));
   });
 
   it('ignores the projects of another workspace', () => {
@@ -81,6 +93,7 @@ describe('vocabularyOf', () => {
     const words = vocabularyOf({ state: stateOf({ projects }) });
     expect(words.length).toBeLessThanOrEqual(MAX_VOCABULARY_NAMES);
     expect(words[0]).toBe('project-0');
+    expect(words).toContain('drawer');
   });
 
   it('lists a word once', () => {

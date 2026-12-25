@@ -134,8 +134,7 @@ describe('summarizer notifications', () => {
   });
 
   it('failure notification says what failed in plain words and carries a retry action', async () => {
-    const { SummarizerSpawnError } = await import('@goodboy/core/summarizer');
-    summarizeSpy.mockRejectedValue(new SummarizerSpawnError(1, '', 'b: [internal] stream closed'));
+    summarizeSpy.mockRejectedValue(new Error('b: [internal] stream closed'));
     const { enqueueSummarizer, summarizerQueues } = await import('./slices/turn/turnHelpers');
 
     summarizerQueues.delete(SESSION_ID);
@@ -157,9 +156,7 @@ describe('summarizer notifications', () => {
     const call = calls.find((c) => c[1].severity === 'error');
     expect(call).not.toBeUndefined();
     const n = call?.[1] ?? {};
-    expect(n.body).toBe(
-      'Claude stopped before it could summarize this session. Retry, or pick another summarizer model in Providers.',
-    );
+    expect(n.body).toBe('Claude stopped with an error.');
     expect(n.coalesceKey).toBe(`summarizer-failed:${SESSION_ID}`);
     expect(n.action).toEqual({ kind: 'retry-summarizer', sessionId: SESSION_ID });
   });
@@ -216,6 +213,8 @@ const seedSummarizerState = async ({ connected, cooldowns }: SeedParams) => {
     summarizerStatus: {},
     providerCooldowns: cooldowns ?? {},
     helperProviderFailures: {},
+    providerAvailability: {},
+    notifications: [],
     providers: connected.map((id) => ({
       id,
       label: id,
@@ -298,14 +297,16 @@ describe('summarizer provider fallback', () => {
     );
 
     expect(summarizerRoutes.map((route) => route.providerId)).toEqual(['anthropic', 'codex']);
-    expect(insertNotificationSpy).not.toHaveBeenCalled();
+    expect(insertNotificationSpy).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      expect.objectContaining({ title: 'Claude is at its limit. Codex answered.', read: true }),
+    );
   });
 
   it('retries a generic cli exit on another provider without telling the owner', async () => {
-    const { SummarizerSpawnError } = await import('@goodboy/core/summarizer');
     summarizeSpy
-      .mockRejectedValueOnce(new SummarizerSpawnError(1, '', 'b: [internal] stream closed'))
-      .mockRejectedValueOnce(new SummarizerSpawnError(1, '', 'b: [internal] stream closed'))
+      .mockRejectedValueOnce(new Error('b: [internal] stream closed'))
+      .mockRejectedValueOnce(new Error('b: [internal] stream closed'))
       .mockResolvedValue({
         delta: { upserts: [], decisionOps: [] },
         usage: { inputTokens: 4, outputTokens: 2, cachedInputTokens: 0, estimatedCostUsd: 0 },
@@ -364,7 +365,7 @@ describe('summarizer provider fallback', () => {
     expect(summarizerRoutes.map((route) => route.providerId)).toEqual(['anthropic', 'codex']);
   });
 
-  it('records a cooldown for a provider that is unauthenticated', async () => {
+  it('marks a provider that is signed out until it signs in again', async () => {
     summarizeSpy.mockRejectedValueOnce(new Error('401 unauthorized')).mockResolvedValue({
       delta: { upserts: [], decisionOps: [] },
       usage: { inputTokens: 4, outputTokens: 2, cachedInputTokens: 0, estimatedCostUsd: 0 },
@@ -379,7 +380,10 @@ describe('summarizer provider fallback', () => {
       { timeout: 5000 },
     );
 
-    expect(useAppStore.getState().providerCooldowns.anthropic).toBeGreaterThan(Date.now());
+    expect(useAppStore.getState().providerAvailability.anthropic).toMatchObject({
+      failure: { failure: 'authentication' },
+    });
+    expect(useAppStore.getState().providerCooldowns).toEqual({});
   });
 
   it('records a cooldown for a provider that is rate limited', async () => {
@@ -449,7 +453,10 @@ describe('summarizer provider fallback', () => {
 
     await enqueue();
     await vi.waitFor(
-      () => expect(useAppStore.getState().summarizerStatus[SESSION_ID]?.error).toContain('cooling'),
+      () =>
+        expect(useAppStore.getState().summarizerStatus[SESSION_ID]?.error).toBe(
+          'Claude is at its limit.',
+        ),
       { timeout: 5000 },
     );
 
@@ -490,7 +497,10 @@ describe('summarizer provider fallback', () => {
     });
     await enqueue();
     await vi.waitFor(
-      () => expect(useAppStore.getState().summarizerStatus[SESSION_ID]?.error).toContain('cooling'),
+      () =>
+        expect(useAppStore.getState().summarizerStatus[SESSION_ID]?.error).toBe(
+          'Claude is at its limit.',
+        ),
       { timeout: 5000 },
     );
     await enqueue();
@@ -504,11 +514,8 @@ describe('summarizer provider fallback', () => {
     expect(keys[0]).toContain(`summarizer-cooling:${SESSION_ID}:`);
   });
   it('falls back from a cursor exit whose stderr names a usage limit', async () => {
-    const { SummarizerSpawnError } = await import('@goodboy/core/summarizer');
     summarizeSpy
-      .mockRejectedValueOnce(
-        new SummarizerSpawnError(1, '', 'b: [resource_exhausted] You hit your usage limit'),
-      )
+      .mockRejectedValueOnce(new Error('b: [resource_exhausted] You hit your usage limit'))
       .mockResolvedValue({
         delta: { upserts: [], decisionOps: [] },
         usage: { inputTokens: 4, outputTokens: 2, cachedInputTokens: 0, estimatedCostUsd: 0 },
@@ -530,7 +537,14 @@ describe('summarizer provider fallback', () => {
     );
 
     expect(summarizerRoutes.map((route) => route.providerId)).toEqual(['cursor', 'codex']);
-    expect(insertNotificationSpy).not.toHaveBeenCalled();
+    expect(insertNotificationSpy).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      expect.objectContaining({
+        title: 'Cursor is at its limit. Codex answered.',
+        coalesceKey: 'provider-stand-in:cursor',
+        read: true,
+      }),
+    );
   });
 
   it('never falls back to a hidden model and says the provider hit its limit', async () => {
@@ -549,7 +563,7 @@ describe('summarizer provider fallback', () => {
     expect(summarizerRoutes.map((route) => route.providerId)).toEqual(['anthropic']);
     expect(insertNotificationSpy).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ body: 'Claude reached the usage limit for this account.' }),
+      expect.objectContaining({ body: 'Claude is at its limit.' }),
     );
   });
 
@@ -623,7 +637,10 @@ describe('summarizer provider fallback', () => {
     );
 
     expect(summarizerRoutes.map((route) => route.providerId)).toEqual(['codex', 'anthropic']);
-    expect(insertNotificationSpy).not.toHaveBeenCalled();
+    expect(insertNotificationSpy).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      expect.objectContaining({ title: 'Codex is at its limit. Claude answered.', read: true }),
+    );
   });
 
   it('skips a provider that keeps failing for the next summaries of the window', async () => {

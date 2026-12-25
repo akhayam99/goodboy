@@ -1,7 +1,6 @@
 import { generateIssueBrief } from '@goodboy/core/summarizer';
 import { selectTaskModel } from '../../runtime/models/selectTaskModel';
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
-import { routeTaskModel } from '../../../features/providers/taskModelRouting';
 import { cutAtBoundary } from '../../../shared/utils/cutAtBoundary';
 import { issueBriefKey } from './issueBriefKey';
 import type {
@@ -13,8 +12,7 @@ import type {
 } from './types';
 import { autoRoutableProviders } from '../../../features/providers/autoRoutableProviders';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
-import { selectBlockedModels } from '../providers/selectBlockedModels';
-import { liveEnabledProviders } from '../../runtime/models/liveEnabledProviders';
+import { runHelperTask } from '../providerLimits/runHelperTask';
 
 const ISSUE_BRIEF_BODY_CAP = 12_000;
 
@@ -84,15 +82,8 @@ export const requestIssueBrief = ({ set, get }: Params) => {
     }
 
     const connectedProviders = autoRoutableProviders({ providers: state.providers });
-    const taskModel = routeTaskModel({
-      taskModel: selectTaskModel({ state, sessionId, workspaceId, task: 'issue_brief' }),
-      connectedProviders,
-      enabledProviders: liveEnabledProviders({ state, sessionId, workspaceId }) ?? null,
-      cooldowns: state.providerCooldowns,
-      hidden: selectBlockedModels({ state }),
-      nowMs: Date.now(),
-    });
-    if (taskModel == null || !connectedProviders.includes(taskModel.providerId)) {
+    const taskModel = selectTaskModel({ state, sessionId, workspaceId, task: 'issue_brief' });
+    if (!connectedProviders.includes(taskModel.providerId)) {
       latest.cancel({ key });
       if (existing?.status === 'unavailable' && existing.signature === signature) {
         return;
@@ -111,18 +102,45 @@ export const requestIssueBrief = ({ set, get }: Params) => {
     await latest.run({
       key,
       request: () =>
-        generateIssueBrief({
-          deps: { ...taskModel, invokeFn: invokeCommand },
-          input: {
-            items: sources.map((source) => ({
-              identifier: source.identifier,
-              title: source.title,
-              body: cutAtBoundary({ text: source.body.trim(), capChars: ISSUE_BRIEF_BODY_CAP })
-                .text,
-            })),
-          },
+        runHelperTask({
+          set,
+          get,
+          sessionId,
+          workspaceId,
+          first: taskModel,
+          run: ({ ...model }) =>
+            generateIssueBrief({
+              deps: { ...model, invokeFn: invokeCommand },
+              input: {
+                items: sources.map((source) => ({
+                  identifier: source.identifier,
+                  title: source.title,
+                  body: cutAtBoundary({ text: source.body.trim(), capChars: ISSUE_BRIEF_BODY_CAP })
+                    .text,
+                })),
+              },
+            }),
         }),
-      apply: (result) => {
+      apply: (chain) => {
+        const answeredBy = { providerId: chain.model.providerId, model: chain.model.model };
+        if (!chain.ok) {
+          const { line, detail } = chain.failure;
+          writeIfCurrent({
+            set,
+            get,
+            key,
+            entry: {
+              status: 'failed',
+              signature,
+              route: answeredBy,
+              failure: 'provider_failed',
+              line,
+              detail,
+            },
+          });
+          return;
+        }
+        const result = chain.value;
         if (result.kind === 'failed') {
           writeIfCurrent({
             set,
@@ -131,7 +149,7 @@ export const requestIssueBrief = ({ set, get }: Params) => {
             entry: {
               status: 'failed',
               signature,
-              route,
+              route: answeredBy,
               failure: result.failure,
               detail: result.detail,
             },
@@ -145,7 +163,7 @@ export const requestIssueBrief = ({ set, get }: Params) => {
           entry: {
             status: 'ready',
             signature,
-            route,
+            route: answeredBy,
             brief: result.brief,
             durationMs: result.durationMs,
             costUsd: result.costUsd,

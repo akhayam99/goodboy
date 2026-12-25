@@ -1,6 +1,4 @@
-import type { BackgroundAttempt } from '@goodboy/core/providers';
 import type { Agent, SessionId } from '@goodboy/types';
-import { PROVIDER_LABEL } from '../../../features/providers/providerLabel';
 import type { GetFn } from './types';
 
 const stepSummaryNoticeKey = ({ sessionId }: { readonly sessionId: SessionId }): string =>
@@ -10,29 +8,15 @@ type FailedParams = {
   readonly get: GetFn;
   readonly sessionId: SessionId;
   readonly agent: Agent;
-  readonly attempts: ReadonlyArray<BackgroundAttempt>;
+  readonly line: string;
 };
 
-const triedProviders = (attempts: ReadonlyArray<BackgroundAttempt>): string => {
-  const labels = [...new Set(attempts.map((attempt) => PROVIDER_LABEL[attempt.model.providerId]))];
-  return labels.join(', ');
-};
-
-export const notifyStepSummaryFailed = ({
-  get,
-  sessionId,
-  agent,
-  attempts,
-}: FailedParams): void => {
-  const cause =
-    attempts.length === 0
-      ? 'Every summarizer provider is cooling down'
-      : `Every summarizer model failed (${triedProviders(attempts)})`;
+export const notifyStepSummaryFailed = ({ get, sessionId, agent, line }: FailedParams): void => {
   void get().emitNotification({
     kind: 'summarizer-degraded',
     severity: 'warning',
     title: 'Step summary unavailable',
-    body: `${cause}, so the output of ${agent.name} was carried over unsummarized.`,
+    body: `${line} The output of ${agent.name} was carried over unsummarized.`,
     sessionId,
     coalesceKey: stepSummaryNoticeKey({ sessionId }),
     isOnce: true,

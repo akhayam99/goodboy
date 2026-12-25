@@ -72,9 +72,6 @@ const objectTextOf = ({ text }: TextParams): string | null => {
 
 export const reportOutputOf = ({ providerId, stdout }: Params): ReportOutput => {
   const extracted = extractAuxOutput({ providerId, stdout });
-  if (extracted.isError) {
-    throw new Error(extracted.errorMessage ?? 'The provider returned an error.');
-  }
   const objectText = objectTextOf({ text: extracted.text });
   if (objectText === null) {
     throw new Error(REPORT_COPY.invalidLine);

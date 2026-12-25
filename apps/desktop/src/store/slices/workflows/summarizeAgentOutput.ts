@@ -26,6 +26,7 @@ export type SummarizeAgentOutputResult = {
   readonly summary: string;
   readonly degraded: boolean;
   readonly error?: string;
+  readonly line?: string;
   readonly model: TaskModelPreference;
   readonly attempts: ReadonlyArray<BackgroundAttempt>;
 };
@@ -118,6 +119,7 @@ const summarizeWithFallback = async ({
     summary: fallbackStepOutputSummary({ output }),
     degraded: true,
     error: result.error,
+    line: result.failure.line,
     model: result.model,
     attempts: result.attempts,
   };

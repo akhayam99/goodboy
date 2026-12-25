@@ -44,6 +44,7 @@ export type IssueBriefEntry =
       readonly signature: string;
       readonly route: IssueBriefRoute;
       readonly failure: IssueBriefFailure;
+      readonly line?: string;
       readonly detail: string | null;
     };
 
