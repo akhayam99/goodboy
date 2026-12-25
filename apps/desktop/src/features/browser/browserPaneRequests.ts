@@ -12,6 +12,7 @@ export const browserPaneRequests = {
   favicons: createLatestOnly(),
   waking: new Map<string, Promise<string | null>>(),
   opened: new Set<string>(),
+  ended: new Set<string>(),
   openKey: ({ sessionId }: SessionKeyParams) => `open:${sessionId}`,
   factsKey: ({ sessionId }: SessionKeyParams) => `facts:${sessionId}`,
 };

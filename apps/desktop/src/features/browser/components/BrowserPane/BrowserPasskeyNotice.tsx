@@ -9,7 +9,8 @@ type Props = {
 
 const BLOCKED_TITLE =
   "This passkey request can't be answered here. Sign in another way on this page.";
-const MISSING_TITLE = "This passkey isn't in Goodboy yet. Sign in another way, then add one here.";
+const MISSING_TITLE =
+  "Passkeys saved in iCloud or another app can't open here. Sign in another way, then add one.";
 const REPEATED_TITLE = 'This site keeps asking for a passkey.';
 
 export const BrowserPasskeyNotice = ({ model }: Props) => {

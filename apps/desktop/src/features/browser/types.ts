@@ -49,6 +49,18 @@ export type BrowserTabFacts = {
   readonly passkeyAsk?: BrowserPasskeyAsk;
 };
 
+export type BrowserTabEnded = {
+  readonly tabId: string;
+  readonly sessionId: SessionId;
+  readonly openerId: string;
+};
+
+export type BrowserPopupRefused = {
+  readonly openerId: string;
+  readonly sessionId: SessionId;
+  readonly reason: string;
+};
+
 export type BrowserHistoryState = {
   readonly canGoBack: boolean;
   readonly canGoForward: boolean;
