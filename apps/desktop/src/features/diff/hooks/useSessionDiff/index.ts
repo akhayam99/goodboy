@@ -505,6 +505,7 @@ export const useSessionDiff = ({
     () => JSON.stringify([worktreePath, baseBranch, view]),
     [worktreePath, baseBranch, view],
   );
+  const isPatchRead = patchSource === sourceKey;
   const { files, bodies } = useDiffBodies({
     baseFiles,
     isLazy,
@@ -512,6 +513,7 @@ export const useSessionDiff = ({
     baseBranch,
     sourceKey,
     patch,
+    isPatchRead,
   });
   const isEmptyView = !loading && error === null && files.length === 0;
 
@@ -550,7 +552,7 @@ export const useSessionDiff = ({
     sessionId,
     view,
     mountId,
-    patch: patchSource === sourceKey ? patch : null,
+    patch: isPatchRead ? patch : null,
   });
 
   return {

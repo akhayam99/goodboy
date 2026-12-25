@@ -15,6 +15,7 @@ import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conce
 import { useFileSides, type FileSidesLoader } from '../../hooks/useFileSides';
 import { useDiffTokens } from '../../hooks/useDiffTokens';
 import { useRevealInFile } from '../../hooks/useRevealInFile';
+import { useVisibleLines } from '../../hooks/useVisibleLines';
 import { bodyEstimatePx } from '../../lib/bodyEstimatePx';
 import { isGeneratedPath } from '../../lib/fileStatus';
 import { lineText } from '../../lib/lineText';
@@ -27,9 +28,6 @@ import { DiffRows, type LineSelection, type LineSpot } from './DiffRows';
 import { FileHeader } from './FileHeader';
 import type { Composer, Drag, DiffBodyState, DiffBodyTarget } from './types';
 import type { DiffComments, DiffFileActions, DiffReveal, DiffThread, DiffViewed } from './types';
-
-const INITIAL_VISIBLE_LINES = 1000;
-const VISIBLE_LINES_STEP = 2000;
 
 type Props = {
   readonly file: FileDiff;
@@ -134,11 +132,15 @@ const DiffFileView = ({
   useRevealInFile({
     sectionRef,
     reveal,
+    isBodyPending: bodyState === 'pending',
     onOpen: () => setCollapsed(false),
     onPlaced: onRevealPlaced,
     onDone: onRevealed,
   });
-  const [visibleLines, setVisibleLines] = useState(INITIAL_VISIBLE_LINES);
+  const { visibleLines, totalLines, nextStep, showMore, showAll } = useVisibleLines({
+    file,
+    reveal,
+  });
   const dragRef = useRef<Drag | null>(null);
   dragRef.current = drag;
 
@@ -254,8 +256,6 @@ const DiffFileView = ({
   };
 
   const hasContext = context.gaps.some((gap) => gap.before.length > 0 || gap.after.length > 0);
-  const totalLines = file.hunks.reduce((sum, hunk) => sum + hunk.lines.length, 0);
-  const remaining = Math.max(0, totalLines - visibleLines);
   const isSplit = layout === 'split';
   const bodyPx = useMemo(
     () => bodyEstimatePx({ file, isSplit, visibleLines }),
@@ -267,9 +267,9 @@ const DiffFileView = ({
     if (!hasExpanded) {
       return;
     }
-    setVisibleLines(totalLines);
+    showAll();
     setCollapsed(false);
-  }, [expandContextAll, totalLines]);
+  }, [expandContextAll, showAll]);
   const autoExpanded = useRef<{
     readonly path: string;
     readonly hunks: FileDiff['hunks'];
@@ -402,17 +402,16 @@ const DiffFileView = ({
               />
             </ScrollFade>
           )}
-          {remaining > 0 ? (
-            <div className="flex items-center justify-center gap-2 py-1 text-meta text-muted-foreground">
+          {nextStep > 0 ? (
+            <div
+              data-find-skip=""
+              className="flex items-center justify-center gap-2 py-1 text-meta text-muted-foreground"
+            >
               <span className="tabular-nums">
                 {Math.min(visibleLines, totalLines)} of {totalLines} lines
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setVisibleLines((value) => value + VISIBLE_LINES_STEP)}
-              >
-                Show {Math.min(VISIBLE_LINES_STEP, remaining)} more lines
+              <Button variant="ghost" size="sm" onClick={showMore}>
+                Show {nextStep} more lines
               </Button>
             </div>
           ) : null}

@@ -11,6 +11,7 @@ import {
 } from '@goodboy/ui';
 import type { FileDiff } from '@goodboy/types';
 import { splitPath } from '../../lib/fileStatus';
+import { PATH_SPOT } from '../../lib/findSpotOf';
 import { FileStatusMark } from '../FileStatusMark';
 import { fileCardOf } from '../../lib/fileCardOf';
 import type { ViewedState } from '../../lib/reviewedFiles';
@@ -93,13 +94,13 @@ export const FileHeader = ({
         <FileStatusMark status={file.status} />
         <FactCard card={fileCardOf({ file })}>
           <span dir="rtl" className="min-w-0 flex-1 truncate text-left text-code">
-            <bdi dir="ltr">
+            <bdi dir="ltr" data-find-line={PATH_SPOT}>
               <span className="text-faint-foreground">{dir}</span>
               <span className="text-foreground">{name}</span>
             </bdi>
           </span>
         </FactCard>
-        <span className="shrink-0 text-meta tabular-nums">
+        <span data-find-skip="" className="shrink-0 text-meta tabular-nums">
           {file.additions > 0 ? <span className="text-success">+{file.additions}</span> : null}
           {file.additions > 0 && file.deletions > 0 ? ' ' : null}
           {file.deletions > 0 ? <span className="text-danger">−{file.deletions}</span> : null}
@@ -111,7 +112,7 @@ export const FileHeader = ({
           isSuppressed={viewedTip === undefined}
           anchorClassName="shrink-0"
         >
-          <span className="inline-flex">
+          <span data-find-skip="" className="inline-flex">
             <Checkbox
               checked={isViewed}
               disabled={viewed === 'checking'}
@@ -132,7 +133,13 @@ export const FileHeader = ({
           content={commentCount > 0 ? `Comment, ${commentCount} open` : 'Comment'}
           anchorClassName="shrink-0"
         >
-          <Button size="sm" variant="ghost" data-file-comment-trigger="" onClick={onCommentOnFile}>
+          <Button
+            size="sm"
+            variant="ghost"
+            data-file-comment-trigger=""
+            data-find-skip=""
+            onClick={onCommentOnFile}
+          >
             Comment
           </Button>
         </Tooltip>

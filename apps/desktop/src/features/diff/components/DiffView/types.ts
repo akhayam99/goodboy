@@ -70,6 +70,7 @@ export type DiffReveal = {
   readonly path: string;
   readonly threadId: string | null;
   readonly line: number | null;
+  readonly spot?: string;
 };
 
 export type DiffLineTarget = {
@@ -121,6 +122,7 @@ export type DiffBodyTarget = {
 };
 
 export type DiffBodies = {
+  readonly wholePatch: string | null;
   readonly stateOf: (target: DiffBodyTarget) => DiffBodyState;
   readonly request: (target: DiffBodyTarget) => void;
   readonly retry: (target: DiffBodyTarget) => void;

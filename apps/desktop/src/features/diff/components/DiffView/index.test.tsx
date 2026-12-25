@@ -874,6 +874,7 @@ describe('DiffView with bodies on demand', () => {
     const request = vi.fn();
     const retry = vi.fn();
     const bodies: DiffBodies = {
+      wholePatch: null,
       stateOf: ({ path }) => states[path] ?? 'pending',
       request,
       retry,

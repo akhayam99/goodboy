@@ -12,6 +12,7 @@ type Params = {
   readonly baseBranch: string | null;
   readonly sourceKey: string;
   readonly patch: string;
+  readonly isPatchRead: boolean;
 };
 
 type Body =
@@ -38,6 +39,7 @@ export const useDiffBodies = ({
   baseBranch,
   sourceKey,
   patch,
+  isPatchRead,
 }: Params): DiffBodiesState => {
   const [bodyMap, setBodyMap] = useState<ReadonlyMap<string, Body>>(NOTHING_LOADED);
   const generationRef = useRef(0);
@@ -150,8 +152,8 @@ export const useDiffBodies = ({
       const body = bodyMap.get(path);
       return body === undefined ? 'pending' : body.kind;
     };
-    return { stateOf, request, retry };
-  }, [binaryPaths, bodyMap, isLazy, request, retry]);
+    return { wholePatch: isPatchRead ? patch : null, stateOf, request, retry };
+  }, [binaryPaths, bodyMap, isLazy, isPatchRead, patch, request, retry]);
 
   const files = useMemo(() => {
     if (!isLazy) {

@@ -6,6 +6,7 @@ import { placeInView } from '../../lib/placeInView';
 type Params = {
   readonly sectionRef: RefObject<HTMLElement | null>;
   readonly reveal: DiffReveal | null;
+  readonly isBodyPending: boolean;
   readonly onOpen: () => void;
   readonly onPlaced: () => void;
   readonly onDone: () => void;
@@ -20,21 +21,36 @@ const SETTLE_FRAMES = 30;
 const STABLE_FRAMES = 3;
 const USER_SCROLL_EVENTS = ['wheel', 'touchmove', 'pointerdown', 'keydown'] as const;
 
-const selectorOf = ({ reveal }: SelectorParams): string =>
-  reveal.threadId === null
+const selectorOf = ({ reveal }: SelectorParams): string => {
+  if (reveal.spot !== undefined) {
+    return `[data-find-line="${reveal.spot}"]`;
+  }
+  return reveal.threadId === null
     ? `[data-gutter="new:${reveal.line ?? 0}"]`
     : `[data-thread-id="${CSS.escape(reveal.threadId)}"]`;
+};
 
-export const useRevealInFile = ({ sectionRef, reveal, onOpen, onPlaced, onDone }: Params): void => {
+export const useRevealInFile = ({
+  sectionRef,
+  reveal,
+  isBodyPending,
+  onOpen,
+  onPlaced,
+  onDone,
+}: Params): void => {
   const holdAppScroll = useHoldAppScroll();
   const handlers = useRef({ onOpen, onPlaced, onDone });
   handlers.current = { onOpen, onPlaced, onDone };
+  const isWaiting = isBodyPending && reveal?.spot !== undefined;
 
   useEffect(() => {
     if (reveal === null) {
       return;
     }
     handlers.current.onOpen();
+    if (isWaiting) {
+      return;
+    }
     const selector = selectorOf({ reveal });
     let misses = 0;
     let frames = 0;
@@ -88,5 +104,5 @@ export const useRevealInFile = ({ sectionRef, reveal, onOpen, onPlaced, onDone }
       cancelAnimationFrame(frame);
       listening.abort();
     };
-  }, [holdAppScroll, reveal, sectionRef]);
+  }, [holdAppScroll, isWaiting, reveal, sectionRef]);
 };

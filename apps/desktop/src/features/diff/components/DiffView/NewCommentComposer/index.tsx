@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatError } from '@goodboy/ui';
-import { useAppStore } from '../../../../store';
-import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
-import type { CommentComposerBody } from '../../../../shared/components/CommentComposer';
-import { CommentComposer } from './CommentComposer';
+import { useAppStore } from '../../../../../store';
+import { CHECK_STATE } from '../../../../../store/slices/notifications/errorRecovery';
+import type { CommentComposerBody } from '../../../../../shared/components/CommentComposer';
+import { CommentComposer } from '../CommentComposer';
 
 type Props = {
   readonly label: string;
