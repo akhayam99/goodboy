@@ -1,7 +1,9 @@
 // @vitest-environment node
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { sourceText } from '../helpers/sourceText';
+import { treeFiles } from '../helpers/treeFiles';
 import { failOnSlack } from './failOnSlack';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
@@ -38,19 +40,6 @@ const RULES: ReadonlyArray<Rule> = [
 
 type Counts = Readonly<Record<string, Readonly<Record<string, number>>>>;
 
-const walk = (directory: string): ReadonlyArray<string> => {
-  if (!existsSync(directory)) {
-    return [];
-  }
-  return readdirSync(directory).flatMap((entry) => {
-    if (SKIPPED_DIRECTORIES.has(entry)) {
-      return [];
-    }
-    const full = join(directory, entry);
-    return statSync(full).isDirectory() ? walk(full) : [full];
-  });
-};
-
 const toPath = (full: string): string => relative(REPO_ROOT, full).split(sep).join('/');
 
 const isTypeScript = (path: string): boolean => /\.tsx?$/.test(path) && !path.endsWith('.d.ts');
@@ -71,7 +60,7 @@ const sourceRoots = (): ReadonlyArray<string> => [
 
 const allSources = (): ReadonlyArray<string> =>
   sourceRoots()
-    .flatMap(walk)
+    .flatMap((directory) => treeFiles({ directory, skipped: SKIPPED_DIRECTORIES }))
     .map(toPath)
     .filter(isTypeScript)
     .sort((left, right) => left.localeCompare(right));
@@ -92,7 +81,7 @@ const countMatches = ({
 
 const measure = (): Counts => {
   const tests = allSources().filter(isTestSupport);
-  const texts = tests.map((path) => [path, readFileSync(join(REPO_ROOT, path), 'utf8')] as const);
+  const texts = tests.map((path) => [path, sourceText({ path: join(REPO_ROOT, path) })] as const);
   return Object.fromEntries(
     RULES.map((rule) => [
       rule.id,
@@ -178,7 +167,7 @@ describe('casts in tests only ever shrink', () => {
   it('keeps the test data module out of product code', () => {
     const importers = allSources()
       .filter((path) => !isTestSupport(path))
-      .filter((path) => TESTING_IMPORT.test(readFileSync(join(REPO_ROOT, path), 'utf8')));
+      .filter((path) => TESTING_IMPORT.test(sourceText({ path: join(REPO_ROOT, path) })));
 
     expect(importers).toEqual([]);
   });

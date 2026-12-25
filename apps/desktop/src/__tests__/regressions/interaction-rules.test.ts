@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { sourceText } from '../helpers/sourceText';
+import { treeFiles } from '../helpers/treeFiles';
 import { ACTION_VERBS, CHOICE_OVERFLOW_LABEL, CHOICE_SEGMENT_LIMIT } from './interactionRules';
 
 const SRC = join(__dirname, '..', '..');
@@ -14,33 +15,23 @@ const SKIPPED: ReadonlySet<string> = new Set([
   'MockScene',
 ]);
 
-const walk = (directory: string): ReadonlyArray<string> => {
-  if (!existsSync(directory)) {
-    return [];
-  }
-  return readdirSync(directory).flatMap((entry) => {
-    if (SKIPPED.has(entry)) {
-      return [];
-    }
-    const full = join(directory, entry);
-    return statSync(full).isDirectory() ? walk(full) : [full];
-  });
-};
-
 const isProduct = (path: string): boolean => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path);
 
-const sources = (): ReadonlyArray<readonly [string, string]> =>
-  [...walk(SRC), ...walk(join(SRC, '..', '..', '..', 'packages', 'ui', 'src'))]
-    .filter(isProduct)
-    .map(
-      (path) =>
-        [
-          relative(join(SRC, '..', '..', '..'), path)
-            .split(sep)
-            .join('/'),
-          readFileSync(path, 'utf8'),
-        ] as const,
-    );
+const SOURCES: ReadonlyArray<readonly [string, string]> = [
+  SRC,
+  join(SRC, '..', '..', '..', 'packages', 'ui', 'src'),
+]
+  .flatMap((directory) => treeFiles({ directory, skipped: SKIPPED }))
+  .filter(isProduct)
+  .map(
+    (path) =>
+      [
+        relative(join(SRC, '..', '..', '..'), path)
+          .split(sep)
+          .join('/'),
+        sourceText({ path }),
+      ] as const,
+  );
 
 const BRACES = String.raw`\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}`;
 
@@ -91,7 +82,7 @@ const variantOf = (attrs: string): string | null => {
 
 const verbButtons = (): ReadonlyArray<VerbButton> => {
   const verbs = new Set(ACTION_VERBS.map((entry) => entry.verb));
-  return sources().flatMap(([path, text]) =>
+  return SOURCES.flatMap(([path, text]) =>
     Array.from(text.matchAll(BUTTON_PATTERN)).flatMap((match): ReadonlyArray<VerbButton> => {
       const label = textOf(match[3] ?? '');
       return verbs.has(label)
@@ -101,9 +92,11 @@ const verbButtons = (): ReadonlyArray<VerbButton> => {
   );
 };
 
+const VERB_BUTTONS = verbButtons();
+
 describe('one button variant per verb', () => {
   it('finds the verb buttons, never an empty sweep', () => {
-    const found = verbButtons();
+    const found = VERB_BUTTONS;
     expect(found.length).toBeGreaterThan(15);
     for (const entry of ACTION_VERBS) {
       expect(found.some((button) => button.verb === entry.verb)).toBe(true);
@@ -113,9 +106,9 @@ describe('one button variant per verb', () => {
   it.each(ACTION_VERBS.filter((entry) => entry.variant !== null))(
     '$verb always renders as the $variant variant',
     ({ verb, variant }) => {
-      const off = verbButtons()
-        .filter((button) => button.verb === verb && button.variant !== variant)
-        .map((button) => `${button.path} (${button.variant})`);
+      const off = VERB_BUTTONS.filter(
+        (button) => button.verb === verb && button.variant !== variant,
+      ).map((button) => `${button.path} (${button.variant})`);
 
       expect(off).toEqual([]);
     },
@@ -125,9 +118,9 @@ describe('one button variant per verb', () => {
     const pinned = new Set(
       ACTION_VERBS.filter((entry) => entry.variant !== null).map((entry) => entry.verb),
     );
-    const raw = verbButtons()
-      .filter((button) => button.tag === 'button' && pinned.has(button.verb))
-      .map((button) => `${button.path} (${button.verb})`);
+    const raw = VERB_BUTTONS.filter(
+      (button) => button.tag === 'button' && pinned.has(button.verb),
+    ).map((button) => `${button.path} (${button.verb})`);
 
     expect(raw).toEqual([]);
   });
@@ -170,14 +163,12 @@ type OptionList = {
 };
 
 const segmentedOptionLists = (): ReadonlyArray<OptionList> =>
-  sources()
-    .filter(([, text]) => text.includes('SegmentedTab'))
-    .flatMap(([path, text]) =>
-      Array.from(text.matchAll(OPTIONS_PATTERN)).map((match) => {
-        const body = balancedArray({ text, start: match.index + match[0].length - 1 });
-        return { path, count: (body.match(/\{\s*value:/g) ?? []).length, body };
-      }),
-    );
+  SOURCES.filter(([, text]) => text.includes('SegmentedTab')).flatMap(([path, text]) =>
+    Array.from(text.matchAll(OPTIONS_PATTERN)).map((match) => {
+      const body = balancedArray({ text, start: match.index + match[0].length - 1 });
+      return { path, count: (body.match(/\{\s*value:/g) ?? []).length, body };
+    }),
+  );
 
 describe('a choice of a value is a segmented control up to four options, a list after', () => {
   it('finds the option lists, never an empty sweep', () => {
@@ -205,8 +196,7 @@ describe('a choice of a value is a segmented control up to four options, a list 
 
 describe('keys that submit come from the registry', () => {
   it('has no hand-written Cmd or Ctrl plus Enter check', () => {
-    const handmade = sources()
-      .filter(([path]) => path.startsWith('apps/desktop/src/'))
+    const handmade = SOURCES.filter(([path]) => path.startsWith('apps/desktop/src/'))
       .filter(([path]) => !path.startsWith('apps/desktop/src/shared/keyboard/'))
       .filter(([, text]) =>
         /\.key === 'Enter' && \(\w+\.metaKey \|\| \w+\.ctrlKey\)|\(\w+\.metaKey \|\| \w+\.ctrlKey\) && \w+\.key === 'Enter'/.test(
@@ -219,9 +209,9 @@ describe('keys that submit come from the registry', () => {
   });
 
   it('prints no submit hint by hand', () => {
-    const handmade = sources()
-      .filter(([, text]) => /formatCombo\(\{ combo: 'cmd\+Enter' \}\)/.test(text))
-      .map(([path]) => path);
+    const handmade = SOURCES.filter(([, text]) =>
+      /formatCombo\(\{ combo: 'cmd\+Enter' \}\)/.test(text),
+    ).map(([path]) => path);
 
     expect(handmade).toEqual([
       'apps/desktop/src/features/palette/components/CommandsMode/PreviewHints.tsx',

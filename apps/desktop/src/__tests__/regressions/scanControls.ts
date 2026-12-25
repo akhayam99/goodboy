@@ -1,5 +1,7 @@
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
+import { sourceText } from '../helpers/sourceText';
+import { treeFiles } from '../helpers/treeFiles';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([
@@ -20,56 +22,59 @@ export type SourceFile = {
 
 export type FileCounts = Readonly<Record<string, number>>;
 
-const walk = (directory: string): ReadonlyArray<string> => {
-  if (!existsSync(directory)) {
-    return [];
-  }
-  return readdirSync(directory).flatMap((entry) => {
-    if (SKIPPED_DIRECTORIES.has(entry)) {
-      return [];
-    }
-    const full = join(directory, entry);
-    return statSync(full).isDirectory() ? walk(full) : [full];
-  });
+const TEST_SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([
+  'node_modules',
+  'dist',
+  'target',
+  'gen',
+]);
+
+type SourceFilesParams = {
+  readonly roots: ReadonlyArray<string>;
+  readonly skipped: ReadonlySet<string>;
+  readonly isWanted: (path: string) => boolean;
 };
 
-export const productSources = (): ReadonlyArray<SourceFile> =>
-  [join(REPO_ROOT, 'apps', 'desktop', 'src'), join(REPO_ROOT, 'packages', 'ui', 'src')]
-    .flatMap(walk)
-    .filter((full) => /\.tsx?$/.test(full) && !/\.test\.tsx?$/.test(full))
+const sourceFiles = ({ roots, skipped, isWanted }: SourceFilesParams): ReadonlyArray<SourceFile> =>
+  roots
+    .flatMap((directory) => treeFiles({ directory, skipped }))
+    .filter(isWanted)
     .map((full) => ({
       path: relative(REPO_ROOT, full).split(sep).join('/'),
-      text: readFileSync(full, 'utf8'),
+      text: sourceText({ path: full }),
     }))
     .sort((left, right) => left.path.localeCompare(right.path));
 
-const walkAll = (directory: string): ReadonlyArray<string> => {
-  if (!existsSync(directory)) {
-    return [];
-  }
-  return readdirSync(directory).flatMap((entry) => {
-    if (['node_modules', 'dist', 'target', 'gen'].includes(entry)) {
-      return [];
-    }
-    const full = join(directory, entry);
-    return statSync(full).isDirectory() ? walkAll(full) : [full];
-  });
+const known = new Map<'product' | 'test', ReadonlyArray<SourceFile>>();
+
+export const productSources = (): ReadonlyArray<SourceFile> => {
+  const files =
+    known.get('product') ??
+    sourceFiles({
+      roots: [join(REPO_ROOT, 'apps', 'desktop', 'src'), join(REPO_ROOT, 'packages', 'ui', 'src')],
+      skipped: SKIPPED_DIRECTORIES,
+      isWanted: (full) => /\.tsx?$/.test(full) && !/\.test\.tsx?$/.test(full),
+    });
+  known.set('product', files);
+  return files;
 };
 
-export const testSources = (): ReadonlyArray<SourceFile> =>
-  [
-    join(REPO_ROOT, 'apps', 'desktop', 'src'),
-    ...readdirSync(join(REPO_ROOT, 'packages')).map((name) =>
-      join(REPO_ROOT, 'packages', name, 'src'),
-    ),
-  ]
-    .flatMap(walkAll)
-    .filter((full) => /\.test\.tsx?$/.test(full))
-    .map((full) => ({
-      path: relative(REPO_ROOT, full).split(sep).join('/'),
-      text: readFileSync(full, 'utf8'),
-    }))
-    .sort((left, right) => left.path.localeCompare(right.path));
+export const testSources = (): ReadonlyArray<SourceFile> => {
+  const files =
+    known.get('test') ??
+    sourceFiles({
+      roots: [
+        join(REPO_ROOT, 'apps', 'desktop', 'src'),
+        ...readdirSync(join(REPO_ROOT, 'packages')).map((name) =>
+          join(REPO_ROOT, 'packages', name, 'src'),
+        ),
+      ],
+      skipped: TEST_SKIPPED_DIRECTORIES,
+      isWanted: (full) => /\.test\.tsx?$/.test(full),
+    });
+  known.set('test', files);
+  return files;
+};
 
 type TagParams = {
   readonly text: string;

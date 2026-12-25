@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { BalancedSequencer } from './src/test/BalancedSequencer.mjs';
 
 const A11Y_TESTS = 'src/__tests__/a11y/**';
 const PERF_TESTS = '**/*.perf.test.{ts,tsx}';
@@ -27,6 +28,7 @@ export default defineConfig({
     ],
     globalSetup: ['src/test/refuseBaselineUpdateInCi.ts', 'src/test/consoleBaselineReport.ts'],
     css: { include: [/\.css\?raw$/] },
+    sequence: { sequencer: BalancedSequencer },
     projects: [
       {
         extends: true,
