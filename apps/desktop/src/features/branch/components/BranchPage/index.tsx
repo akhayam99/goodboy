@@ -268,7 +268,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   const request: ReviewerRequest = !hasRequestAction
     ? { kind: 'hidden' }
     : requestReason === null
-      ? { kind: 'allowed' }
+      ? { kind: 'allowed', canAskAgain: capabilities.canAskAgain }
       : { kind: 'disabled', reason: requestReason };
 
   const body = () => {

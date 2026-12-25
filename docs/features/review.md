@@ -27,7 +27,7 @@ The Review section lists pull request comments and your own notes together. Each
 
 The Open and Resolved switch shows a count on each side, and its Open count is the one the Review tab shows. A bot comment shows as its first plain line, without headings, HTML comments, severity badges or boilerplate.
 
-One header button follows the state: **Fix N threads**, **Apply N fixes**, **Push N commits** or **Request review**. A line at the end of the list counts unpushed commits.
+One header button follows the state: **Fix N threads**, **Apply N fixes**, **Push N commits**, **Request review** or, on GitHub, **Ask omar-t again**. A line at the end of the list counts unpushed commits.
 
 #### The comment drawer
 
@@ -269,7 +269,7 @@ The activity is one timeline, with each item's age at the right. A person's item
 
 A rail beside it holds four sections:
 
-- **Reviewers** shows each state in words: **Not yet reviewed**, **Asked for changes** or **Approved**. The person you asked first shows their verdict next to the name.
+- **Reviewers** shows each state in words: **Not yet reviewed**, **Asked for changes** or **Approved**. The person you asked first shows their verdict next to the name. On GitHub, **Ask again** beside a person who asked for changes sends them a new request to look, and the header offers the same once nothing is left to fix.
 - **Checks** shows **6 of 7 passed** and a bar.
 - **People** lists the author and the bots. Every bot has its own **Bots** group with one word, such as **1 issue** for the open threads it started.
 - **Linked issues** closes the rail.

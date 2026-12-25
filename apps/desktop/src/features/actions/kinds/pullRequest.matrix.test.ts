@@ -36,6 +36,7 @@ const facts = (overrides: Partial<PullRequestFacts>): PullRequestFacts => ({
   failingLogUrl: null,
   review: null,
   changesRequestedBy: [],
+  askAgain: [],
   hasConflicts: false,
   openComments: 0,
   isOwn: true,

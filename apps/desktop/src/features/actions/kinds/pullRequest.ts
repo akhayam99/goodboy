@@ -66,6 +66,8 @@ import {
 import { pullRequestDetailOf } from './pullRequestDetailOf';
 import { pullRequestReadOf } from './pullRequestReadOf';
 import { numberedPullRequestOf } from './numberedPullRequestOf';
+import { ASK_AGAIN_ACTION } from './askAgainAction';
+import { requestReviewersOf } from './requestReviewersOf';
 import { writeAutoMerge } from './writeAutoMerge';
 import { writePullRequest } from './writePullRequest';
 import { VERBS } from '../../../shared/utils/verbs';
@@ -438,6 +440,7 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
       });
     },
   },
+  ASK_AGAIN_ACTION,
   {
     id: 'pullRequest.convertToDraft',
     label: 'Convert to draft',
@@ -586,6 +589,7 @@ export const PULL_REQUEST_KIND: ObjectKindDefinition<PullRequestActionTarget, Pu
       ...pullRequestChecksOf({ host, detail, view }),
       comments: detail?.comments ?? [],
       reviews: detail?.reviews ?? [],
+      reviewers: requestReviewersOf({ detail, view }),
       viewer: pullRequestViewerOf({ host, state }),
       writeInFlight:
         claim === null || pr === null

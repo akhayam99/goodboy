@@ -188,7 +188,9 @@ push`) in the secondary alone, no primary beside it; `Publish N replies` stays i
 ### The pull request's own step
 
 `pullRequestNextStepOf`: `Mark ready for review` on a draft; `Request review` while
-nobody was asked, or once changes were requested and nothing is left to fix; the
+nobody was asked; `Ask omar-t again` once changes were requested and nothing is left
+to fix (`pullRequest.askAgain`, one press, no picker, only the people whose last
+answer is a request for changes: `askAgainLoginsOf`); the
 merge method (`Squash and merge`) once ready; `Rebase on main` when only the base
 moved; `Reopen` when closed. None while a reviewer, a check or a comment that needs
 you is on it (counted for the shown request only, `pullRequestThreadsOf`), on a

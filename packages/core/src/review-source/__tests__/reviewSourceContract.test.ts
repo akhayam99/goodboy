@@ -356,6 +356,7 @@ describe.each(SOURCES)('review source contract on %s', (name, build) => {
         canEditTitle: () => port.updateTitle({ title: 'Retitled' }),
         canEditBody: () => port.updateBody({ body: 'Rewritten' }),
         canRequestReviewers: () => port.requestReviewers({ logins: ['kenji-w'] }),
+        canAskAgain: () => port.requestReviewers({ logins: ['kenji-w'] }),
         canSetDraft: () => port.setDraft({ isDraft: false }),
         canReadChecks: async () => (await port.read()).checks,
         canChooseMergeMethod: () => port.merge({ method: 'squash', expectedHeadSha: null }),

@@ -251,7 +251,7 @@ type StepParams = Params & {
 };
 
 type RequestActionParams = Pick<FindParams, 'id'> & {
-  readonly label: string;
+  readonly label?: string;
   readonly icon: IconGlyph;
 };
 
@@ -325,11 +325,14 @@ const stepPrimaryOf = ({
         icon: Send,
       });
     case 'requestReview':
-      return requestAction({
-        id: 'pullRequest.requestReview',
-        label: 'Request review',
-        icon: UserPlus,
-      });
+      return (
+        requestAction({ id: 'pullRequest.askAgain', icon: UserPlus }) ??
+        requestAction({
+          id: 'pullRequest.requestReview',
+          label: 'Request review',
+          icon: UserPlus,
+        })
+      );
     case 'merge':
       return requestAction({ id: 'pullRequest.merge', label: mergeLabel, icon: GitMerge });
     case 'review':

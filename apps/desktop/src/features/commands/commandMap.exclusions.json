@@ -61,6 +61,7 @@
   "action:project.newBranch": "a session owns its branch: say the session, or start a new one on the project",
   "action:provider.copyCliPath": "copies text to the clipboard, nothing to say aloud",
   "action:provider.history": "acts on a selection inside an open view; say the command that opens it and use the keys there",
+  "action:pullRequest.askAgain": "covered by pullRequest.requestReview",
   "action:pullRequest.copyBranch": "copies text to the clipboard, nothing to say aloud",
   "action:pullRequest.copyLink": "copies text to the clipboard, nothing to say aloud",
   "action:record.copyKey": "copies text to the clipboard, nothing to say aloud",

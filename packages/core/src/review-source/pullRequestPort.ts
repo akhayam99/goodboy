@@ -102,6 +102,7 @@ export const PULL_REQUEST_CAPABILITY_METHODS = {
   canEditTitle: 'updateTitle',
   canEditBody: 'updateBody',
   canRequestReviewers: 'requestReviewers',
+  canAskAgain: 'requestReviewers',
   canSetDraft: 'setDraft',
   canReadChecks: 'read',
   canChooseMergeMethod: 'merge',

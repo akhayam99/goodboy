@@ -1,14 +1,31 @@
-import { Avatar, cn } from '@goodboy/ui';
+import { Avatar, Button, cn } from '@goodboy/ui';
 import type { PullRequestReviewer } from '@goodboy/types';
 import { PROPERTY_ROW } from './propertyRow';
 import { REVIEWER_STATE_TEXT } from './reviewerStateTone';
 import { REVIEWER_STATE_WORD } from './reviewerStateWord';
 
-type Props = {
-  readonly people: ReadonlyArray<PullRequestReviewer>;
+type AskParams = {
+  readonly login: string;
 };
 
-export const ReviewerRows = ({ people }: Props) => (
+type AskAgain = {
+  readonly isBusy: boolean;
+  readonly onAsk: (params: AskParams) => void;
+};
+
+type AnsweredParams = {
+  readonly reviewer: PullRequestReviewer;
+};
+
+const hasOpenAnswer = ({ reviewer }: AnsweredParams): boolean =>
+  reviewer.state !== 'pending' && reviewer.state !== 'approved';
+
+type Props = {
+  readonly people: ReadonlyArray<PullRequestReviewer>;
+  readonly askAgain?: AskAgain | null;
+};
+
+export const ReviewerRows = ({ people, askAgain = null }: Props) => (
   <ul className="flex min-w-0 flex-col">
     {people.map((reviewer) => (
       <li key={reviewer.person.login} data-reviewer-state={reviewer.state} className={PROPERTY_ROW}>
@@ -17,6 +34,17 @@ export const ReviewerRows = ({ people }: Props) => (
         <span className={cn('shrink-0 text-meta', REVIEWER_STATE_TEXT[reviewer.state])}>
           {REVIEWER_STATE_WORD[reviewer.state]}
         </span>
+        {askAgain === null || !hasOpenAnswer({ reviewer }) ? null : (
+          <Button
+            size="xs"
+            variant="ghost"
+            aria-label={`Ask ${reviewer.person.login} again`}
+            disabled={askAgain.isBusy}
+            onClick={() => askAgain.onAsk({ login: reviewer.person.login })}
+          >
+            Ask again
+          </Button>
+        )}
       </li>
     ))}
   </ul>

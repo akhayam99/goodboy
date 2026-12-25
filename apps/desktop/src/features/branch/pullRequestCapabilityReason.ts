@@ -15,6 +15,7 @@ const VERB: Readonly<Record<PullRequestCapability, string>> = {
   canEditTitle: 'edit the title of',
   canEditBody: 'edit the description of',
   canRequestReviewers: 'request reviewers for',
+  canAskAgain: 'ask a reviewer again on',
   canSetDraft: 'change the draft state of',
   canReadChecks: 'read the checks of',
   canChooseMergeMethod: 'choose a merge method for',

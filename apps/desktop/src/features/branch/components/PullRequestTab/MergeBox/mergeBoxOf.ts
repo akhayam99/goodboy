@@ -177,6 +177,19 @@ const reviewPart = ({ state, pr, reviewers, threads, canRequestReview }: ReviewP
   }
   if (pr.reviewDecision === 'changes_requested') {
     const by = loginsIn({ reviewers, states: ['changes_requested'] });
+    const askedAgain = by === null ? loginsIn({ reviewers, states: ['pending'] }) : null;
+    if (askedAgain !== null) {
+      return rowOnly({
+        row: {
+          id: 'review',
+          glyph: 'waiting',
+          title: `Waiting on ${askedAgain}`,
+          detail: 'Asked to review again',
+          tone: BRANCH_STATE_TONE['in-review'],
+          opens: 'comments',
+        },
+      });
+    }
     return rowOnly({
       row: {
         id: 'review',

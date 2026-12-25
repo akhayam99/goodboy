@@ -10,6 +10,7 @@ export type ReviewSourceCapabilities = Readonly<{
   canEditTitle: boolean;
   canEditBody: boolean;
   canRequestReviewers: boolean;
+  canAskAgain: boolean;
   canSetDraft: boolean;
   canReadChecks: boolean;
   canChooseMergeMethod: boolean;
@@ -63,6 +64,7 @@ const NO_PULL_REQUEST_WRITES = {
   canEditTitle: false,
   canEditBody: false,
   canRequestReviewers: false,
+  canAskAgain: false,
   canSetDraft: false,
   canReadChecks: false,
   canChooseMergeMethod: false,
@@ -79,6 +81,7 @@ export const REVIEW_SOURCE_CAPABILITIES = {
     canEditTitle: true,
     canEditBody: true,
     canRequestReviewers: true,
+    canAskAgain: true,
     canSetDraft: true,
     canReadChecks: true,
     canChooseMergeMethod: true,
@@ -93,6 +96,7 @@ export const REVIEW_SOURCE_CAPABILITIES = {
     canEditTitle: true,
     canEditBody: true,
     canRequestReviewers: true,
+    canAskAgain: false,
     canSetDraft: true,
     canReadChecks: true,
     canChooseMergeMethod: true,
@@ -107,6 +111,7 @@ export const REVIEW_SOURCE_CAPABILITIES = {
     canEditTitle: true,
     canEditBody: true,
     canRequestReviewers: true,
+    canAskAgain: false,
     canSetDraft: false,
     canReadChecks: true,
     canChooseMergeMethod: true,
