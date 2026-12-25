@@ -12,21 +12,21 @@ deployed by Vercel from `website/vercel.json`.
 
 Find a file by what you want to change.
 
-| I want to change                               | Look in                                                                                                                                            |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| the hero or any landing section                | `src/pages/home/sections/` (`Hero.tsx`, `Rings.tsx`, `Tour.tsx`, `More.tsx`, `Install.tsx`, `Faq.tsx`), assembled by `src/pages/home/HomePage.tsx` |
-| a product mock shown on the page               | `src/mocks/` (`kit/` is the shared app look)                                                                                                       |
-| the features page or its copy                  | `src/pages/features/`, copy in `features.data.json`                                                                                                |
-| the ADE guide page and its copy                | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                                                             |
-| one of the seventeen topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts`                                   |
-| docs, changelog, release or 404 pages          | `src/pages/content/`                                                                                                                               |
-| titles, JSON-LD, sitemap, feed, markdown       | `src/prerender/`                                                                                                                                   |
-| a release snapshot                             | `src/data/releases/` (written by the release flow)                                                                                                 |
-| colours, type, layout tokens                   | `src/styles/base.css`                                                                                                                              |
-| shared button, chapter or logo pieces          | `src/components/`                                                                                                                                  |
-| shared helpers, theme, links and URLs          | `src/lib/` (`site.ts` holds every link)                                                                                                            |
-| a hook                                         | `src/hooks/useFoo/index.ts`                                                                                                                        |
-| fonts, hero images, favicon, brand assets      | `public/`                                                                                                                                          |
+| I want to change                               | Look in                                                                                                                                                            |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| the hero or any landing section                | `src/pages/home/sections/` (`Hero.tsx`, `Rings.tsx`, `Tour.tsx`, `More.tsx`, `AdeIntro.tsx`, `Faq.tsx`, `Install.tsx`), assembled by `src/pages/home/HomePage.tsx` |
+| a product mock shown on the page               | `src/mocks/` (`kit/` is the shared app look)                                                                                                                       |
+| the features page or its copy                  | `src/pages/features/`, copy in `features.data.json`                                                                                                                |
+| the ADE guide page and its copy                | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                                                                             |
+| one of the seventeen topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts`                                                   |
+| docs, changelog, release or 404 pages          | `src/pages/content/`                                                                                                                                               |
+| titles, JSON-LD, sitemap, feed, markdown       | `src/prerender/`                                                                                                                                                   |
+| a release snapshot                             | `src/data/releases/` (written by the release flow)                                                                                                                 |
+| colours, type, layout tokens                   | `src/styles/base.css`                                                                                                                                              |
+| shared button, chapter or logo pieces          | `src/components/`                                                                                                                                                  |
+| shared helpers, theme, links and URLs          | `src/lib/` (`site.ts` holds every link)                                                                                                                            |
+| a hook                                         | `src/hooks/useFoo/index.ts`                                                                                                                                        |
+| fonts, hero images, favicon, brand assets      | `public/`                                                                                                                                                          |
 
 Where code runs:
 
@@ -176,14 +176,16 @@ is too long.
 
 - `/`, the landing page, from `website/index.html` and `website/src/pages/home/HomePage.tsx`.
   Its sections live in `website/src/pages/home/sections/`, in this order: Nav, Hero,
-  Rings, Tour, More, Install, Faq, Footer. Rings orbit the coding agents on the outer
+  Rings, Tour, More, AdeIntro, Faq, Install, Footer. Rings orbit the coding agents on the outer
   ring and the tools on the inner one, with CSS alone; `useIsOnScreen` pauses them
   off screen and `prefers-reduced-motion` stops them. Tour is `<div id="tour">`,
   which `SITE.howItWorks` points at, and holds one `Beat` per entry of
   `TOUR_BEATS.ts`: a heading with a dimmed second half, a lead of one or two
-  sentences, a Read more link to a `/features#<cluster>` anchor and a `Capture`.
-  Install is the close band, `id="install"`. Faq holds the questions about Goodboy
-  itself (price, agents, data, systems), with its copy in `HOME_FAQ.ts`; a guide
+  sentences, a Read more link to a `/features#<cluster>` anchor and a `Capture`. A beat can add
+  a `guide`, a plain text link to the guide that goes deeper, and `hasDownload`, a download button under its picture.
+  AdeIntro says in a few lines when you need an ADE instead of an editor and links the ADE guide, which owns the full answer.
+  Install is the close band, `id="install"`, right after Faq, so its button is also the one that follows the questions. Faq holds the questions about Goodboy
+  itself (price, agents, data, systems), with the contact address (`SITE.controller.email`) under its heading and its copy in `HOME_FAQ.ts`; a guide
   never repeats one. Every heading and lead is plain text
   in the prerendered HTML.
 - `/features`, one cluster per topic, from `website/features.html` and
@@ -245,7 +247,8 @@ is too long.
   page per release, titled `Goodboy <version>: <summary theme>` in 60 characters or fewer and described by its summary, plus the first note entries when the summary is short: its date and summary from the snapshot in
   `website/src/data/releases/`, and its New, Improved and Fixed notes from the
   `## Goodboy v<version>` entry in `CHANGELOG.md`. `/changelog.xml` is the
-  Atom feed of the same list.
+  Atom feed of the same list. Its ids keep the first domain (`changelogFeedId.ts`),
+  so a domain change never shows old releases as new in a feed reader.
 - `/docs`, the feature guide, and `/docs/<area>`, one page per
   `docs/features/<area>.md`, in `FEATURES.md` index order. The doc's title is
   the h1, its first paragraph the lead, and each `###` an h2 with the same
@@ -367,7 +370,9 @@ into every page by `website/src/lib/mountRoot.tsx`, so no consent script comes f
 `goodboy_consent` cookie (180 days) and two categories: necessary, read only, and
 `analytics`, the Measurement choice. The card sits at the bottom left, and
 `website/src/styles/consent.css` maps the library's variables onto the site tokens, so
-it matches the page. Consent Mode defaults to denied in the first script of
+it matches the page. Up to 640 px wide the card is a bar at the bottom edge with its
+three choices in one row, so the first button of the hero stays visible. Its title stays for
+screen readers, and the line that says nothing loads before you accept shows on wider screens only. Consent Mode defaults to denied in the first script of
 `head.html`, with one `wait_for_update`. Nothing from Google loads before consent: the Tag
 Manager loader in `head.html` runs only when `reportPreference` (called by the
 library's `onConsent` and `onChange`) hands it `{ isMeasurementGranted: true }`, for a new
@@ -446,7 +451,7 @@ All in `website/src/components/`, each with its own CSS file.
   count. The `ghost` variant says Star on GitHub and sits next to the download in
   the hero and at the end of a guide. On touch devices the filled `touch` variant
   says Save on GitHub, in the hero, the install block, the features page and the
-  nav sheet.
+  nav sheet. On the home page a `CtaNote` below it says to download Goodboy on your computer.
 - `BrandIcons`, the provider marks, in their brand colours with the names in
   tier 3. Each hex is sourced and recorded in `brandIcons.source.json`.
 
@@ -476,7 +481,7 @@ scrolls inside its own box.
 
 ## Downloads
 
-Downloads live in the hero and the install block only; the nav carries none.
+Downloads live in the hero, under the tour beat on models and in the install block; the nav carries none.
 Every `[data-download]` link is a direct file download from
 `https://github.com/akhayam99/goodboy/releases/download/v<version>/<asset>`,
 never the releases page. `src/lib/downloads.ts` builds the four asset URLs
@@ -494,7 +499,7 @@ the stored list: change them with it.
 `usePlatform` picks the primary button: macOS visitors get the DMG
 ("Download for macOS"), Linux visitors the AppImage ("Download for Linux") and
 Install adds `.deb` and `.rpm` links. Any other system gets the macOS button
-and a quiet "Linux build" link. The Homebrew line shows on macOS only, since
+and a quiet "Download for Linux" link, and its button under the models beat goes to `#install`. The Homebrew line shows on macOS only, since
 the tap holds casks and has no Linux formula. A phone has no download buttons.
 
 ## Check the page
@@ -515,7 +520,8 @@ Rules that run on every page:
   with a period, and Inter loaded. Marketing pages also have no middot
   triplet; the docs quote app labels that use one.
 - A section never runs into the next one, and its content never spills below
-  it. The consent card never covers the h1.
+  it. The consent card never covers the h1. On `/`, the first button of the hero and the card fit together in
+  660 px, what a phone shows with its browser bars open.
 - Marketing pages: no raster image in `main`, no `img` and no `picture`,
   except inside a `.capture`.
 - No shadow on a mock window or a stage, outside `data-shadow-exception`. The
@@ -550,7 +556,7 @@ Rules that run on every page:
 
 Budgets, in the `PAGE_BUDGETS` constant:
 
-- `/`: at most 11000 px tall at 1440 and 9300 px on a phone, and no section over
+- `/`: at most 11000 px tall at 1440 and 10000 px on a phone, and no section over
   1400 px.
 - `/features`: at most 8400 px tall at 1440 and 11500 px on a phone, and no
   cluster over 900 px at 1440 or 1300 px on a phone.

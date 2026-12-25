@@ -10,7 +10,7 @@ import { checkSections } from './checkSections.mjs';
 import { checkTouch } from './checkTouch.mjs';
 
 const PAGE_BUDGETS = {
-  home: { heightByViewport: { desktop: 11000, phone: 9300 }, sectionMaxPx: 1400 },
+  home: { heightByViewport: { desktop: 11000, phone: 10000 }, sectionMaxPx: 1400 },
   features: {
     heightByViewport: { desktop: 9800, phone: 12500 },
     clusterMaxByViewport: { desktop: 900, phone: 1400 },

@@ -112,6 +112,7 @@ export const PAGE_PROBE = `(async () => {
     return box.width > 0 && box.height > 0 && getComputedStyle(node).visibility !== 'hidden';
   };
   const overlaps = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+  const heroCta = [...document.querySelectorAll('.heroCtas .btn')].find(isVisible) ?? null;
   return {
     isCoarse: matchMedia('(hover: none) and (pointer: coarse)').matches,
     downloads: [...document.querySelectorAll('[data-download]')].filter(isVisible).length,
@@ -140,6 +141,8 @@ export const PAGE_PROBE = `(async () => {
     spills,
     heroOpacity: heroRise === null ? null : Number(getComputedStyle(heroRise).opacity),
     bannerCoversH1: banner !== null && h1 !== null && overlaps(banner.getBoundingClientRect(), h1.getBoundingClientRect()),
+    heroCtaBottom: heroCta === null ? null : heroCta.getBoundingClientRect().bottom + window.scrollY,
+    bannerHeight: banner === null ? null : banner.offsetHeight,
     eyebrows: [...document.querySelectorAll('.eyebrow')].map((node) => ({
       text: node.textContent.trim(),
       group: node.getAttribute('data-group'),

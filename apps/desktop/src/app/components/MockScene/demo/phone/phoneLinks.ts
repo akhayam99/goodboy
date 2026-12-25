@@ -1,4 +1,4 @@
 export const PHONE_LINKS = {
-  demo: 'https://demo.goodboy-ai.dev/',
-  site: 'https://goodboy-ai.dev',
+  demo: 'https://demo.getgoodboy.dev/',
+  site: 'https://getgoodboy.dev',
 } as const;

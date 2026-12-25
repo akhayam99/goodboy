@@ -174,7 +174,7 @@ const privacyPolicy = (): ContentPageEntry => ({
     <LegalPage
       crumbs={STATIC_PAGES.privacy.crumbs}
       title="Privacy policy"
-      lead="What goodboy-ai.dev collects, why, who processes it and what you can ask for."
+      lead="What getgoodboy.dev collects, why, who processes it and what you can ask for."
       updated={STATIC_PAGES.privacy.lastmod}
       sections={PRIVACY_SECTIONS}
     />

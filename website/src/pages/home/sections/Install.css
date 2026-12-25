@@ -1,7 +1,6 @@
 .install {
-  padding-block: 128px 96px;
+  padding-block: 64px;
   background: var(--band);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
   text-align: center;
 }
 
@@ -32,6 +31,13 @@
   height: 44px;
   padding: 0 18px;
   border-radius: 10px;
+}
+
+.installActions {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
 }
 
 .installMore {
@@ -108,6 +114,6 @@
 
 @media (min-width: 760px) {
   .install {
-    padding-block: 192px 128px;
+    padding-block: 96px 128px;
   }
 }

@@ -79,6 +79,7 @@ export const ADE_GUIDE = {
     heading: 'What an ADE has to do',
     intro:
       'An ADE earns the name by doing six jobs. Each one is below: what the job is, then how Goodboy does it.',
+    links: [{ label: 'Download the Goodboy agentic development environment', href: '/' }],
     items: [
       {
         id: 'parallel-sessions',
@@ -221,6 +222,7 @@ export const ADE_GUIDE = {
   readonly jobs: {
     readonly heading: string;
     readonly intro: string;
+    readonly links: readonly AdeLink[];
     readonly items: readonly AdeJob[];
   };
   readonly choose: {
