@@ -1,6 +1,6 @@
 import type { VoiceHistoryStatus, VoiceHistoryStep } from '@goodboy/types';
 import { CONFIRM_EXPIRED } from './confirmExpired';
-import { doneTextOf } from './doneTextOf';
+import { doneLineOf } from './doneLineOf';
 
 type OutcomeStep = VoiceHistoryStep & {
   readonly undoId?: string | null;
@@ -58,19 +58,6 @@ const undoneOf = ({ steps }: Pick<Params, 'steps'>): string => {
   return noun === undefined ? restored : `${restored} · The ${noun} stays`;
 };
 
-type DoneParams = {
-  readonly done: ReadonlyArray<OutcomeStep>;
-};
-
-const doneLineOf = ({ done }: DoneParams): string => {
-  const first = done[0];
-  const past = first === undefined ? null : doneTextOf({ text: first.text });
-  if (past === null) {
-    return `${done.length} ${done.length === 1 ? 'step' : 'steps'} done`;
-  }
-  return done.length === 1 ? past : `${past} and ${done.length - 1} more`;
-};
-
 export const historyOutcomeOf = ({ status, steps }: Params): string => {
   if (status === 'stopped') {
     return 'Stopped when the app quit';
@@ -88,7 +75,9 @@ export const historyOutcomeOf = ({ status, steps }: Params): string => {
   const noun = done.find(
     (step) => !isUndoable({ step }) && isLasting({ step }) && step.keptNoun !== undefined,
   )?.keptNoun;
-  const count = doneLineOf({ done });
+  const texts = done.map((step) => step.text);
+  const count =
+    doneLineOf({ texts }) ?? `${done.length} ${done.length === 1 ? 'step' : 'steps'} done`;
   const hasUndo = done.some((step) => isUndoable({ step }));
   return hasUndo && noun !== undefined
     ? `${count} · ${upperFirst({ text: noun })} can't be undone`

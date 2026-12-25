@@ -1,5 +1,10 @@
 import type { VoiceThreadRecord, VoiceTurnItem } from '@goodboy/types';
-import type { Plan, PlanStep, StepStatus } from '../../../../../../features/commands/plan';
+import type {
+  CoveredStep,
+  Plan,
+  PlanStep,
+  StepStatus,
+} from '../../../../../../features/commands/plan';
 import { LISTEN_NOTES } from '../../../../../../features/voice/listening/listenNotes';
 import { historyOutcomeOf } from '../../../../../../features/voice/historyOutcomeOf';
 import { voiceWorkspaceOf } from '../../../../../../features/voice/voiceWorkspaceOf';
@@ -21,6 +26,12 @@ export type AssistantVariant =
   | 'working'
   | 'action'
   | 'confirm'
+  | 'confirm-typed'
+  | 'confirm-group'
+  | 'confirm-refused'
+  | 'steps'
+  | 'steps-running'
+  | 'steps-done'
   | 'choice'
   | 'failed'
   | 'answer'
@@ -44,6 +55,7 @@ type SceneStep = {
   readonly pendingText: string | null;
   readonly verb: string;
   readonly undoId?: string;
+  readonly covers?: ReadonlyArray<CoveredStep>;
 };
 
 type TurnParams = {
@@ -54,6 +66,7 @@ type TurnParams = {
   readonly steps: ReadonlyArray<SceneStep>;
   readonly items: ReadonlyArray<VoiceTurnItem>;
   readonly minutesAgo: number;
+  readonly source?: 'voice' | 'typed';
 };
 
 const NOW = Date.now();
@@ -76,7 +89,14 @@ const stepOf = ({ step, index }: StepParams): PlanStep => ({
   resolved: null,
   picked: {},
   pending:
-    step.pendingText === null ? null : { kind: 'confirm', text: step.pendingText, verb: step.verb },
+    step.pendingText === null
+      ? null
+      : {
+          kind: 'confirm',
+          text: step.pendingText,
+          verb: step.verb,
+          ...(step.covers === undefined ? {} : { covers: step.covers }),
+        },
   isConfirmed: step.status !== 'needs',
   outcome: null,
   reason: step.reason,
@@ -89,7 +109,7 @@ const planOf = ({ turn }: SceneTurnParams): Plan => ({
   id: turn.id,
   utterance: turn.said,
   language: turn.languages[0] ?? null,
-  source: 'voice',
+  source: turn.source ?? 'voice',
   status: turn.steps.some((step) => step.status === 'needs')
     ? 'needs'
     : turn.steps.some((step) => step.status === 'running')
@@ -116,7 +136,7 @@ const entryOf = ({ turn }: SceneTurnParams): VoiceTurnEntry => {
     id: turn.id,
     said: turn.said,
     languages: turn.languages,
-    source: 'voice',
+    source: turn.source ?? 'voice',
     outcome: historyOutcomeOf({ status: turn.status, steps }),
     status: turn.status,
     steps,
@@ -186,31 +206,115 @@ const ACTION: TurnParams = {
   ],
 };
 
+type ActParams = {
+  readonly commandId: string;
+  readonly text: string;
+  readonly status: StepStatus;
+  readonly verb: string;
+  readonly undoId?: string;
+};
+
+const actOf = ({ commandId, text, status, verb, undoId }: ActParams): SceneStep => ({
+  commandId,
+  text,
+  status,
+  reason: null,
+  pendingText: status === 'needs' ? text : null,
+  verb,
+  ...(undoId === undefined ? {} : { undoId }),
+});
+
+const MERGE = {
+  commandId: 'pullRequest.merge',
+  text: 'Merge payments-api#318 Retry failed charges',
+  verb: 'Merge',
+} as const;
+
+const MERGE_NEXT = {
+  commandId: 'pullRequest.merge',
+  text: 'Merge ledger-core#57 Round the totals',
+  verb: 'Merge',
+} as const;
+
+const FILTER = {
+  commandId: 'board.filter',
+  text: 'Filter board by payments-api',
+  verb: 'Filter',
+  undoId: 'scene-undo-filter',
+} as const;
+
+const ARCHIVE = {
+  commandId: 'session.archive',
+  text: 'Archive Retry failed charges',
+  verb: 'Archive',
+  undoId: 'scene-undo-archive',
+} as const;
+
 const CONFIRM: TurnParams = {
   id: 'scene-confirm',
   said: 'mergia la 318 di payments-api',
   languages: ['it'],
   status: 'running',
   minutesAgo: 1,
+  steps: [actOf({ ...MERGE, status: 'needs' })],
+  items: [...READS, { kind: 'action', stepIndex: 0 }],
+};
+
+const CONFIRM_TYPED: TurnParams = {
+  ...CONFIRM,
+  said: 'merge 318 of payments-api',
+  languages: [],
+  source: 'typed',
+};
+
+const CONFIRM_GROUP: TurnParams = {
+  ...CONFIRM,
+  said: 'mergia la 318 e la 57, poi archivia la sessione',
   steps: [
     {
-      commandId: 'pullRequest.merge',
-      text: 'Merge pull request #318',
-      status: 'needs',
-      reason: null,
-      pendingText: 'Merge pull request #318 into main? payments-api, squash, 6 checks passed.',
-      verb: 'Merge',
+      ...actOf({ ...MERGE, status: 'needs' }),
+      covers: [{ index: 1, text: MERGE_NEXT.text, args: {}, seen: null }],
     },
-    {
-      commandId: 'agent.message',
-      text: 'Tell the Lead of payments-api that #318 is merged',
-      status: 'waiting',
-      reason: null,
-      pendingText: null,
-      verb: 'Send',
-    },
+    actOf({ ...MERGE_NEXT, status: 'waiting' }),
+    actOf({ ...ARCHIVE, status: 'waiting' }),
   ],
-  items: [...READS, { kind: 'action', stepIndex: 0 }, { kind: 'action', stepIndex: 1 }],
+  items: [
+    { kind: 'action', stepIndex: 0 },
+    { kind: 'action', stepIndex: 1 },
+    { kind: 'action', stepIndex: 2 },
+  ],
+};
+
+const STEPS: TurnParams = {
+  ...CONFIRM_GROUP,
+  id: 'scene-steps',
+  said: 'filter the board by payments-api, merge 318 and archive the session',
+  languages: ['en'],
+  steps: [
+    actOf({ ...FILTER, status: 'done' }),
+    actOf({ ...MERGE, status: 'needs' }),
+    actOf({ ...ARCHIVE, status: 'waiting' }),
+  ],
+};
+
+const STEPS_RUNNING: TurnParams = {
+  ...STEPS,
+  steps: [
+    actOf({ ...FILTER, status: 'done' }),
+    actOf({ ...MERGE, status: 'running' }),
+    actOf({ ...ARCHIVE, status: 'waiting' }),
+  ],
+};
+
+const STEPS_DONE: TurnParams = {
+  ...STEPS,
+  said: 'filter the board by payments-api and archive the session',
+  status: 'done',
+  steps: [actOf({ ...FILTER, status: 'done' }), actOf({ ...ARCHIVE, status: 'done' })],
+  items: [
+    { kind: 'action', stepIndex: 0 },
+    { kind: 'action', stepIndex: 1 },
+  ],
 };
 
 const CONVERSATION: ReadonlyArray<TurnParams> = [
@@ -230,10 +334,7 @@ const CONVERSATION: ReadonlyArray<TurnParams> = [
         verb: 'Press',
       },
     ],
-    items: [
-      { kind: 'action', stepIndex: 0 },
-      { kind: 'end', text: 'Fatto, sta installando.' },
-    ],
+    items: [{ kind: 'action', stepIndex: 0 }],
   },
   {
     id: 'scene-talk-3',
@@ -275,10 +376,7 @@ const CONVERSATION: ReadonlyArray<TurnParams> = [
         verb: 'Open',
       },
     ],
-    items: [
-      { kind: 'action', stepIndex: 0 },
-      { kind: 'end', text: 'Aperta.' },
-    ],
+    items: [{ kind: 'action', stepIndex: 0 }],
   },
   {
     id: 'scene-talk-1',
@@ -400,6 +498,12 @@ const OPEN_FIRST: Readonly<Record<AssistantVariant, TurnParams | null>> = {
   working: WORKING,
   action: ACTION,
   confirm: CONFIRM,
+  'confirm-typed': CONFIRM_TYPED,
+  'confirm-group': CONFIRM_GROUP,
+  'confirm-refused': CONFIRM,
+  steps: STEPS,
+  'steps-running': STEPS_RUNNING,
+  'steps-done': STEPS_DONE,
   choice: CHOICE,
   failed: FAILED,
   answer: ANSWER,
@@ -425,6 +529,7 @@ const LISTENING: VoiceListening = {
 
 const LISTENS: Readonly<Partial<Record<AssistantVariant, VoiceListening>>> = {
   listening: LISTENING,
+  'confirm-refused': LISTENING,
   'listening-paused': { ...LISTENING, state: 'paused', isAway: true },
 };
 
@@ -464,6 +569,14 @@ const threadOf = (): VoiceThreadRecord | null => {
       };
 };
 
+const REFUSED = {
+  planId: CONFIRM.id,
+  stepIndex: 0,
+  askedAt: NOW,
+  refusedWord: 'sì',
+  isCutOff: false,
+} as const;
+
 export const installAssistantScene = ({ variant }: VariantParams): void => {
   const turn = OPEN_FIRST[variant];
   useAppStore.setState({
@@ -473,6 +586,7 @@ export const installAssistantScene = ({ variant }: VariantParams): void => {
     voiceListening: LISTENS[variant] ?? null,
     voiceListenNote: NOTES[variant] ?? null,
     voiceSpoken: variant === 'listening' ? [arrivingOf()] : [],
+    voiceConfirmWait: variant === 'confirm-refused' ? { ...REFUSED, askedAt: Date.now() } : null,
     voiceLevel: variant === 'listening' ? 0.3 : 0,
     voicePlan: turn !== null && turn.steps.length > 0 ? planOf({ turn }) : null,
     voiceAnsweredBy:

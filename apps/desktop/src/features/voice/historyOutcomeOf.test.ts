@@ -93,11 +93,11 @@ describe('historyOutcomeOf', () => {
     );
   });
 
-  it('names the first step and counts the rest', () => {
+  it('names both steps of a phrase with two', () => {
     const open = stepOf({ index: 0, commandId: 'place.open', text: 'Open Calendar' });
     const theme = stepOf({ index: 1, commandId: 'theme.set', text: 'Switch to the dark theme' });
     expect(historyOutcomeOf({ status: 'done', steps: [open, theme] })).toBe(
-      'Opened Calendar and 1 more',
+      'Opened Calendar and switched to the dark theme',
     );
   });
 

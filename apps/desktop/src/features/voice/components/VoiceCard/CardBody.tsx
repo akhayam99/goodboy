@@ -6,6 +6,7 @@ import { ListeningBody } from './ListeningBody';
 import { NoticeBody } from './NoticeBody';
 import { QuestionBody } from './QuestionBody';
 import { WordsBody } from './WordsBody';
+import { WorkingBody } from './WorkingBody';
 
 type Props = {
   readonly view: CardView;
@@ -16,17 +17,10 @@ export const CardBody = ({ view }: Props) => {
     return <ListeningBody />;
   }
   if (view.kind === 'live') {
-    return (
-      <WordsBody
-        said={view.said}
-        pendingWords={view.pendingWords}
-        note={view.note ?? null}
-        isWorking={false}
-      />
-    );
+    return <WordsBody said={view.said} pendingWords={view.pendingWords} note={view.note ?? null} />;
   }
   if (view.kind === 'working') {
-    return <WordsBody said={view.said} pendingWords="" note={null} isWorking />;
+    return <WorkingBody view={view} />;
   }
   if (view.kind === 'question') {
     return <QuestionBody view={view} />;

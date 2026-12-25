@@ -10,7 +10,13 @@ type Props = {
 export const ActionList = ({ turnId, stepIndexes, ports }: Props) => (
   <ol className="flex min-w-0 flex-col gap-tight">
     {stepIndexes.map((stepIndex) => (
-      <ActionRow key={stepIndex} turnId={turnId} stepIndex={stepIndex} ports={ports} />
+      <ActionRow
+        key={stepIndex}
+        turnId={turnId}
+        stepIndex={stepIndex}
+        isInList={stepIndexes.length > 1}
+        ports={ports}
+      />
     ))}
   </ol>
 );

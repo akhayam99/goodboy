@@ -1,7 +1,10 @@
 import type { VoicePorts } from '../../../commands/voicePorts';
 import type { VoiceTurnEntry } from '../../../../store/slices/voice/state';
 import { useAppStore } from '../../../../store';
+import { answerHeadlineOf } from '../../answerHeadlineOf';
 import { askHandoffOf } from '../../askHandoffOf';
+import { foldedLineOf } from '../../foldedLineOf';
+import { isEndOfSteps } from '../../isEndOfSteps';
 import { openChoiceOf } from '../../openChoiceOf';
 import { openChoiceTurnIdOf } from '../../openChoiceTurnIdOf';
 import { planHereOf } from '../../planHereOf';
@@ -12,6 +15,7 @@ import { AskHandoffRow } from './AskHandoffRow';
 import { AssistantAnswer } from './AssistantAnswer';
 import { ChoiceItem } from './ChoiceItem';
 import { EndLine } from './EndLine';
+import { FoldedActs } from './FoldedActs';
 import { ReadLine } from './ReadLine';
 import { AgentWorking } from '../AgentWorking';
 
@@ -40,7 +44,8 @@ export const TurnItems = ({ turn, ports }: Props) => {
   const reads = items.filter((item) => item.kind === 'read');
   const lastRead = reads[reads.length - 1];
   const hasAnswer = items.some((item) => item.kind === 'answer');
-  const isLoneDone = !isStopped && items.filter((item) => item.kind === 'action').length === 1;
+  const folded = foldedLineOf({ turn });
+  const headline = hasAnswer ? null : answerHeadlineOf({ turn });
   const hasActionOrQuestion = items.some(
     (item) => item.kind === 'action' || item.kind === 'choice',
   );
@@ -58,10 +63,21 @@ export const TurnItems = ({ turn, ports }: Props) => {
           return outside.length === 0 ? null : <ReadLine key={index} tools={outside} />;
         }
         if (group.kind === 'actions') {
-          return (
+          if (headline !== null && turn.steps.length === 1) {
+            return null;
+          }
+          return folded === null ? (
             <ActionList
               key={index}
               turnId={turn.id}
+              stepIndexes={group.stepIndexes}
+              ports={ports}
+            />
+          ) : (
+            <FoldedActs
+              key={index}
+              turn={turn}
+              line={folded}
               stepIndexes={group.stepIndexes}
               ports={ports}
             />
@@ -90,7 +106,7 @@ export const TurnItems = ({ turn, ports }: Props) => {
           );
         }
         if (item.kind === 'end') {
-          return isLoneDone ? null : (
+          return isEndOfSteps({ turn, text: item.text }) ? null : (
             <EndLine
               key={index}
               turnId={turn.id}
@@ -102,6 +118,9 @@ export const TurnItems = ({ turn, ports }: Props) => {
         }
         return null;
       })}
+      {headline === null ? null : (
+        <AssistantAnswer answer={{ kind: 'answer', markdown: headline, refs: [], asOf: null }} />
+      )}
       {isWorking ? (
         <AgentWorking label={lastRead?.kind === 'read' ? lastRead.label : null} />
       ) : null}

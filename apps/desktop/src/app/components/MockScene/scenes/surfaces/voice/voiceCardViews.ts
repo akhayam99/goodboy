@@ -1,4 +1,13 @@
+import type { CardStep } from '../../../../../../features/voice/cardStepsOf';
 import type { CardView } from '../../../../../../features/voice/cardViewOf';
+
+const FILTERED: CardStep = { index: 0, status: 'done', text: 'Filter board by payments-api' };
+const ARCHIVE: CardStep = {
+  index: 2,
+  status: 'waiting',
+  text: 'Archive Retry failed charges',
+};
+const MERGE = 'Merge payments-api#318 Retry failed charges';
 
 export const VOICE_CARD_VIEWS = {
   listening: { kind: 'listening' },
@@ -16,8 +25,26 @@ export const VOICE_CARD_VIEWS = {
     kind: 'confirm',
     id: 'scene-turn',
     stepIndex: 0,
-    sentence: 'Merge payments-api into main?',
+    sentence: `${MERGE}?`,
     verb: 'Merge',
+  },
+  steps: {
+    kind: 'confirm',
+    id: 'scene-turn',
+    stepIndex: 1,
+    sentence: `${MERGE}?`,
+    verb: 'Merge',
+    steps: { rows: [FILTERED, { index: 1, status: 'needs', text: MERGE }, ARCHIVE], more: 0 },
+  },
+  stepsRunning: {
+    kind: 'working',
+    said: 'filter the board by payments-api, merge 318 and archive the session',
+    steps: { rows: [FILTERED, { index: 1, status: 'running', text: MERGE }, ARCHIVE], more: 0 },
+  },
+  doing: {
+    kind: 'working',
+    said: 'merge 318',
+    doing: 'Merging payments-api#318 Retry failed charges',
   },
   done: {
     kind: 'done',

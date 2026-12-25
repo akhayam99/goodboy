@@ -17,13 +17,14 @@ export const FailedBody = ({ view }: Props) => {
   const ports = useVoicePorts();
   const retryPhrase = useRetryUnloadedPhrase();
   return (
-    <div className="flex min-w-0 flex-col items-start gap-default">
+    <div className="flex min-w-0 flex-col items-start gap-tight">
       <p className="line-clamp-3 text-prose text-foreground">{view.reason}</p>
       {view.signIn === undefined ? null : <VoiceSignInButton providerId={view.signIn} />}
       {view.retry === null ? null : (
         <Button
           variant="quiet"
           size="sm"
+          isFlush
           intent={actionIntentOf({ verb: RETRY })}
           aria-label={NAMES.retryVoiceCommand}
           onClick={() => {

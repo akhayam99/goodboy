@@ -1,7 +1,8 @@
-import { Kbd, SelectableRow } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import type { CardView } from '../../cardViewOf';
 import { useVoicePorts } from '../../hooks/useVoicePorts';
+import { ChoiceAsk } from '../ChoiceAsk';
+import { CardRows } from './CardRows';
 
 type Props = {
   readonly view: Extract<CardView, { readonly kind: 'question' }>;
@@ -25,22 +26,18 @@ export const QuestionBody = ({ view }: Props) => {
     }
     void state.pickTurnChoice({ turnId: view.id, optionIndex: index, ports });
   };
-  return (
-    <div className="flex min-w-0 flex-col gap-default">
-      <p className="line-clamp-3 text-prose text-foreground">{view.sentence}</p>
-      <div role="group" aria-label={view.sentence} className="flex min-w-0 flex-col">
-        {view.options.map((option, index) => (
-          <SelectableRow
-            key={`${option}-${index}`}
-            selected={false}
-            onClick={() => pick({ index })}
-            className="h-8 min-w-0 items-center gap-tight px-2"
-          >
-            <Kbd look="cap">{index + 1}</Kbd>
-            <span className="min-w-0 flex-1 truncate text-ui text-foreground">{option}</span>
-          </SelectableRow>
-        ))}
-      </div>
-    </div>
+  const asking = (
+    <ChoiceAsk
+      turnId={view.id}
+      question={view.sentence}
+      options={view.options.map((label, index) => ({
+        label,
+        detail: view.details?.[index] ?? null,
+      }))}
+      isFloating
+      ports={ports}
+      onPick={pick}
+    />
   );
+  return view.steps === undefined ? asking : <CardRows steps={view.steps} asking={asking} />;
 };

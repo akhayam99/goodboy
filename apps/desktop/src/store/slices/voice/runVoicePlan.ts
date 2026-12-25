@@ -1,5 +1,5 @@
 import { SEEN_CHANGED } from '../../../features/commands/map/seenChanged';
-import type { PendingConfirm, PlanStep } from '../../../features/commands/plan';
+import type { CoveredStep, PendingConfirm, PlanStep } from '../../../features/commands/plan';
 import type { ResolvedArgs } from '../../../features/commands/resolvedArgs';
 import { riskOf } from '../../../features/commands/riskOf';
 import { settledCommandOf } from '../../../features/commands/settledCommandOf';
@@ -7,10 +7,14 @@ import type { StepOutcome } from '../../../features/commands/stepOutcome';
 import { unquotedOf } from '../../../features/commands/unquotedOf';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import { voiceWorkspaceOf } from '../../../features/voice/voiceWorkspaceOf';
+import { lowerFirst } from '../../../shared/utils/lowerFirst';
 import { commitAfterConfirm } from '../../runtime/state-writes/commitAfterConfirm';
 import { conditionReasonOf } from './conditionReasonOf';
 import { patchStep } from './patchStep';
 import type { PlanRun } from './planPorts';
+import { coveredStepsOf } from './planSteps/coveredStepsOf';
+import { isGrantHeld } from './planSteps/isGrantHeld';
+import { nameWaitingSteps } from './planSteps/nameWaitingSteps';
 import { registerUndo } from './registerUndo';
 import { SKIPPED_BY_FAILURE } from './skippedByFailure';
 import { stepOf } from './stepOf';
@@ -44,6 +48,10 @@ type ArgsStepParams = CommandStepParams & {
   readonly args: ResolvedArgs;
 };
 
+type GateParams = ArgsStepParams & {
+  readonly covers: ReadonlyArray<CoveredStep>;
+};
+
 type FailParams = StepParams & {
   readonly reason: string;
 };
@@ -64,13 +72,6 @@ const confirmVerbOf = ({ command }: CommandParams): string => {
 type CommandParams = {
   readonly command: AnyVoiceCommand;
 };
-
-type TextParams = {
-  readonly text: string;
-};
-
-const lowerFirst = ({ text }: TextParams): string =>
-  `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
 
 type ClarifyResult = {
   readonly candidates: ReadonlyArray<unknown>;
@@ -188,7 +189,8 @@ const gateStep = ({
   step,
   command,
   args,
-}: ArgsStepParams): StepResult | null => {
+  covers,
+}: GateParams): StepResult | null => {
   const state = get();
   const text = command.describe({ args, state });
   const told = { describe: text, quoted: command.quote?.({ args, state }) ?? null };
@@ -245,7 +247,12 @@ const gateStep = ({
       askedIn: voiceWorkspaceOf({ state: get() }),
       askedAt: Date.now(),
       ...told,
-      pending: forced ?? { kind: 'confirm', text: prompt.text, verb: prompt.verb },
+      pending: forced ?? {
+        kind: 'confirm',
+        text: prompt.text,
+        verb: prompt.verb,
+        ...(covers.length === 0 ? {} : { covers }),
+      },
     },
   });
   set({
@@ -258,6 +265,32 @@ const gateStep = ({
     },
   });
   return 'paused';
+};
+
+const grantedStepOf = ({
+  set,
+  get,
+  planId,
+  index,
+  step,
+  command,
+  args,
+}: ArgsStepParams): PlanStep => {
+  if (step.isConfirmed || step.grant == null) {
+    return step;
+  }
+  const { grant } = step;
+  const patch = isGrantHeld({ grant, command, args, state: get() })
+    ? {
+        grant: null,
+        isConfirmed: true,
+        askedText: grant.text,
+        describe: grant.text,
+        seen: grant.seen,
+      }
+    : { grant: null };
+  patchStep({ set, planId, index, patch });
+  return { ...step, ...patch };
 };
 
 type Landed = {
@@ -426,8 +459,15 @@ const runStep = async ({ set, get, planId, index, run }: StepParams): Promise<St
     const patch = { commandId: moved.command.id, resolved: moved.args };
     patchStep({ set, planId, index, patch });
   }
-  const settled = { ...base, ...moved };
-  const gated = gateStep(settled);
+  const settled = { ...base, ...moved, step: grantedStepOf({ ...base, ...moved }) };
+  const covers = await coveredStepsOf({
+    ...settled,
+    text: moved.command.describe({ args: moved.args, state: get() }),
+  });
+  if (!run.isCurrent()) {
+    return 'stop';
+  }
+  const gated = gateStep({ ...settled, covers });
   if (gated !== null) {
     return gated;
   }
@@ -471,6 +511,7 @@ const settlePlan = async ({ get, planId, run }: SettleParams): Promise<void> => 
 };
 
 export const runVoicePlan = async ({ set, get, planId, fromIndex, run }: Params): Promise<void> => {
+  await nameWaitingSteps({ set, get, planId, afterIndex: fromIndex, run });
   const count = get().voicePlan?.steps.length ?? 0;
   for (let index = fromIndex; index < count; index += 1) {
     if (!run.isCurrent()) {

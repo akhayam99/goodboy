@@ -6,6 +6,12 @@ import { installAssistantScene } from './assistantSeed';
 const seedEmpty = (): void => installAssistantScene({ variant: 'empty' });
 const seedWorking = (): void => installAssistantScene({ variant: 'working' });
 const seedConfirm = (): void => installAssistantScene({ variant: 'confirm' });
+const seedConfirmTyped = (): void => installAssistantScene({ variant: 'confirm-typed' });
+const seedConfirmGroup = (): void => installAssistantScene({ variant: 'confirm-group' });
+const seedConfirmRefused = (): void => installAssistantScene({ variant: 'confirm-refused' });
+const seedSteps = (): void => installAssistantScene({ variant: 'steps' });
+const seedStepsRunning = (): void => installAssistantScene({ variant: 'steps-running' });
+const seedStepsDone = (): void => installAssistantScene({ variant: 'steps-done' });
 const seedChoice = (): void => installAssistantScene({ variant: 'choice' });
 const seedFailed = (): void => installAssistantScene({ variant: 'failed' });
 const seedThinking = (): void => installAssistantScene({ variant: 'thinking' });
@@ -19,6 +25,12 @@ export const ASSISTANT_SCENES = {
   'assistant-empty': () => <BoardShellScene afterSeed={seedEmpty} />,
   'assistant-working': () => <BoardShellScene afterSeed={seedWorking} />,
   'assistant-confirm': () => <BoardShellScene afterSeed={seedConfirm} />,
+  'assistant-confirm-typed': () => <BoardShellScene afterSeed={seedConfirmTyped} />,
+  'assistant-confirm-group': () => <BoardShellScene afterSeed={seedConfirmGroup} />,
+  'assistant-confirm-refused': () => <BoardShellScene afterSeed={seedConfirmRefused} />,
+  'assistant-steps': () => <BoardShellScene afterSeed={seedSteps} />,
+  'assistant-steps-running': () => <BoardShellScene afterSeed={seedStepsRunning} />,
+  'assistant-steps-done': () => <BoardShellScene afterSeed={seedStepsDone} />,
   'assistant-choice': () => <BoardShellScene afterSeed={seedChoice} />,
   'assistant-failed': () => <BoardShellScene afterSeed={seedFailed} />,
   'assistant-failover': () => <AnswerScene variant="failover" />,
