@@ -54,7 +54,7 @@ If a folder couldn't come back, the notice says which one and why, and offers **
 
 Delete old branches with confidence. **Branch cleanup**, under **Worktrees** in **Storage**, lists the branches that are **Safe to delete** in the picked scope and shows how each was merged. **Check again** in the page header reads the branches again, with their sizes.
 
-Deleted branches wait in **Recently deleted** with **Restore**, and you can undo the removal of a merged branch with **Undo**. The **Branches** page in the settings of a workspace keeps the branch name and the **After merge** rule.
+Deleted branches wait in **Recently deleted** with **Restore**, and you can undo the removal of a merged branch with **Undo**. When origin refuses a delete or a restore, a notice names the branch and says why. The **Branches** page in the settings of a workspace keeps the branch name and the **After merge** rule.
 
 ### Storage scope
 

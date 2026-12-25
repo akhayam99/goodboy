@@ -129,6 +129,7 @@ const makeStore = ({
       unmountMount: vi.fn(async () => ({ kept: keptReason !== null, reason: keptReason })),
       recordSessionEvent: vi.fn(async () => undefined),
       loadWorkspaceOverrides: vi.fn(async () => undefined),
+      reportError: vi.fn(async () => undefined),
     } as unknown as AppStore,
   };
   const set: SetFn = (partial) => {
@@ -156,6 +157,7 @@ beforeEach(() => {
   h.listAutoTreesOfSession.mockResolvedValue([]);
   h.listAutoDelegations.mockResolvedValue([]);
   h.readAutoTreeRootMountId.mockResolvedValue(null);
+  h.restoreDeletedBranch.mockResolvedValue({ pushedToOrigin: true, originError: null });
   h.deleteBranchChecked.mockResolvedValue({
     keepRef: `refs/goodboy/deleted/${BRANCH}`,
     deletedOnOrigin: false,
@@ -587,20 +589,42 @@ describe('runAfterMergeCleanup', () => {
 });
 
 describe('restoreDeletedBranch', () => {
+  const entry = {
+    id: 'deleted-1',
+    workspaceId: WORKSPACE_ID,
+    projectId: PROJECT_ID,
+    sessionId: SESSION_ID,
+    repoRoot: '/repos/ledger-core',
+    branch: BRANCH,
+    sha: 'sha-tip',
+    keepRef: `refs/goodboy/deleted/${BRANCH}`,
+    onOrigin: true,
+    deletedAt: '2026-09-20T10:00:00.000Z',
+    restoredAt: null,
+  };
+
+  it('says the branch is back here only when the push to origin fails', async () => {
+    h.getDeletedBranch.mockResolvedValueOnce(entry);
+    h.restoreDeletedBranch.mockResolvedValueOnce({
+      pushedToOrigin: false,
+      originError: 'remote: Permission denied',
+    });
+    const context = makeStore();
+
+    await restoreDeletedBranch(context.set, context.get)({ id: 'deleted-1' });
+
+    expect(h.markDeletedBranchRestored).toHaveBeenCalled();
+    expect(context.store.state.reportError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: `Couldn't put ${BRANCH} back on origin`,
+        error: 'remote: Permission denied',
+        sessionId: SESSION_ID,
+        workspaceId: WORKSPACE_ID,
+      }),
+    );
+  });
+
   it('puts the branch back once and records it', async () => {
-    const entry = {
-      id: 'deleted-1',
-      workspaceId: WORKSPACE_ID,
-      projectId: PROJECT_ID,
-      sessionId: SESSION_ID,
-      repoRoot: '/repos/ledger-core',
-      branch: BRANCH,
-      sha: 'sha-tip',
-      keepRef: `refs/goodboy/deleted/${BRANCH}`,
-      onOrigin: true,
-      deletedAt: '2026-09-20T10:00:00.000Z',
-      restoredAt: null,
-    };
     h.getDeletedBranch.mockResolvedValueOnce(entry);
     const context = makeStore();
 
@@ -623,6 +647,7 @@ describe('restoreDeletedBranch', () => {
     h.getDeletedBranch.mockResolvedValueOnce({ ...entry, restoredAt: '2026-09-21T10:00:00.000Z' });
     await restoreDeletedBranch(context.set, context.get)({ id: 'deleted-1' });
     expect(h.restoreDeletedBranch).toHaveBeenCalledTimes(1);
+    expect(context.store.state.reportError).not.toHaveBeenCalled();
   });
 });
 
@@ -712,6 +737,39 @@ describe('deleteBranches', () => {
       expect.objectContaining({ kind: 'branch_deleted' }),
     );
     expect(h.listProjectBranches).toHaveBeenCalled();
+  });
+
+  it('says a branch is still on origin when only the delete here went through', async () => {
+    h.deleteBranchChecked.mockResolvedValueOnce({
+      keepRef: `refs/goodboy/deleted/${BRANCH}`,
+      deletedOnOrigin: false,
+      originError: 'remote: protected branch',
+    });
+    const context = makeStore();
+    context.set({ loadProjectBranches: vi.fn(async () => undefined) });
+
+    const outcome = await deleteBranches(
+      context.set,
+      context.get,
+    )({
+      targets: [
+        {
+          projectId: PROJECT_ID,
+          branch: BRANCH,
+          sha: 'sha-1',
+          sessionId: null,
+          alsoOrigin: true,
+        },
+      ],
+    });
+
+    expect(outcome.deleted[0]?.onOrigin).toBe(false);
+    expect(context.store.state.reportError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: `Couldn't delete ${BRANCH} on origin`,
+        error: 'remote: protected branch',
+      }),
+    );
   });
 
   it('keeps the branches it already deleted restorable when a later record fails', async () => {
