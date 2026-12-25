@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { FeatureBlock } from './FeatureBlock';
-import { FixRow } from './FixRow';
+import { FeatureBlock } from '.';
+import { FixRow } from '../FixRow';
 
 afterEach(cleanup);
 
