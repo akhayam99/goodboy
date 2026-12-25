@@ -282,6 +282,19 @@ Everything that asks the person has one shape, in `features/decisions`.
   answers them and their button shows no key.
 - An answer gives the focus back to the box, with no scroll.
 
+### The line over the box
+
+When the open decision is out of view, one line floats over the box (`DecisionHook`, as
+wide as the box): what is needed, how many more wait, and an arrow up or down. A click
+scrolls the card to the middle and puts the focus on it. It takes the place of **Scroll to
+latest** while it shows, and it moves neither the text nor the box.
+
+- `useDecisionOffscreen` measures the card the desk holds, on a scroll and when the chat
+  or the card changes size. `isDecisionInView` is the rule: the question and the buttons
+  must both show. A card taller than the view counts while its buttons show.
+- The same measure starts the 800 ms of the keys, so Enter never answers a card nobody
+  sees.
+
 ## The dock
 
 The plan and Auto's state live in the **dock**, the top of the message box

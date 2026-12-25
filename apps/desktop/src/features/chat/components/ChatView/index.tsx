@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  type ReactNode,
-} from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import type { AgentId, OpenQuestion, ProviderRunId, Session } from '@goodboy/types';
 import { ErrorStrip, PANE_RHYTHM, ScrollFade, appScrollIntoView, appScrollTo } from '@goodboy/ui';
 import {
@@ -42,8 +34,10 @@ import type { TranscriptInsertion } from '../../../../shared/types/transcriptIns
 import { revealPacer } from '../../reveal/revealPacer';
 import { TRANSCRIPT_FLOOR_PX, useScrollPin } from './useScrollPin';
 import { anchorKeyOf } from './anchorKeyOf';
-import { listenUserInput } from './listenUserInput';
+import { DecisionDeskContext } from '../../../decisions/decisionDeskContext';
+import { useDecisionDesk } from '../../../decisions/decisionSurfaces';
 import { useAskDock } from './useAskDock';
+import { useTranscriptViewport } from './useTranscriptViewport';
 import { useTranscriptAnchor } from './useTranscriptAnchor';
 import { TranscriptSkeleton } from './parts/TranscriptSkeleton';
 import { TranscriptFloats } from './parts/TranscriptFloats';
@@ -164,6 +158,7 @@ export const ChatView = ({
         }
       },
     });
+  const desk = useDecisionDesk();
   const fadeHostRef = useRef<HTMLDivElement>(null);
 
   const provider = session.providerPreference.defaultProvider;
@@ -251,20 +246,7 @@ export const ChatView = ({
     [phaseRuns, selectedAgentId],
   );
 
-  useLayoutEffect(() => {
-    const inputRoot = fadeHostRef.current;
-    const viewport = inputRoot?.querySelector<HTMLDivElement>('.overflow-y-auto');
-    if (inputRoot == null || viewport == null) {
-      return;
-    }
-    scrollerRef.current = viewport;
-    viewport.addEventListener('scroll', onScroll, { passive: true });
-    const stopInput = listenUserInput({ root: inputRoot, ...userInput });
-    return () => {
-      viewport.removeEventListener('scroll', onScroll);
-      stopInput();
-    };
-  }, [scrollerRef, onScroll, userInput]);
+  useTranscriptViewport({ hostRef: fadeHostRef, scrollerRef, onScroll, userInput });
 
   const { suspend: suspendAnchor } = useTranscriptAnchor({ scrollerRef, isHolding });
 
@@ -441,142 +423,149 @@ export const ChatView = ({
   ]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div ref={fadeHostRef} className="relative flex min-h-0 flex-1 flex-col">
-        <ScrollFade
-          className="flex-1"
-          fadeSize="h-12"
-          viewportClassName={topInset === 'tight' ? 'pt-2' : 'pt-6'}
-        >
-          <ConversationColumn className="h-full">
-            {isTranscriptPending || (loading.transcript && deferredItems.length === 0) ? (
-              <TranscriptSkeleton />
-            ) : failedLoad !== null ? (
-              <ErrorStrip
-                labels={['this transcript']}
-                error={failedLoad.error}
-                onRetry={transcriptLoad.retry}
-              />
-            ) : deferredItems.length === 0 &&
-              oqByTurnOrdinal.size === 0 &&
-              slackDrafts.length === 0 &&
-              isProviderDisconnected ? (
-              <div className="flex h-full items-center justify-center">
-                <div>
-                  <AuthRequiredCallout
-                    providerId={provider}
-                    identity={providerIdentity}
-                    onRefresh={() => void refreshProviders()}
+    <DecisionDeskContext.Provider value={desk}>
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div ref={fadeHostRef} className="relative flex min-h-0 flex-1 flex-col">
+          <ScrollFade
+            className="flex-1"
+            fadeSize="h-12"
+            viewportClassName={topInset === 'tight' ? 'pt-2' : 'pt-6'}
+          >
+            <ConversationColumn className="h-full">
+              {isTranscriptPending || (loading.transcript && deferredItems.length === 0) ? (
+                <TranscriptSkeleton />
+              ) : failedLoad !== null ? (
+                <ErrorStrip
+                  labels={['this transcript']}
+                  error={failedLoad.error}
+                  onRetry={transcriptLoad.retry}
+                />
+              ) : deferredItems.length === 0 &&
+                oqByTurnOrdinal.size === 0 &&
+                slackDrafts.length === 0 &&
+                isProviderDisconnected ? (
+                <div className="flex h-full items-center justify-center">
+                  <div>
+                    <AuthRequiredCallout
+                      providerId={provider}
+                      identity={providerIdentity}
+                      onRefresh={() => void refreshProviders()}
+                    />
+                  </div>
+                </div>
+              ) : deferredItems.length === 0 &&
+                oqByTurnOrdinal.size === 0 &&
+                slackDrafts.length === 0 &&
+                (insertions ?? []).length === 0 ? (
+                <div className="flex h-full items-center justify-center">
+                  <ChatEmptyState
+                    sessionId={session.id}
+                    selectedAgentId={selectedAgentId}
+                    phaseRuns={phaseRuns}
+                    hasWorkflow={session.workflowRuns.length > 0}
                   />
                 </div>
-              </div>
-            ) : deferredItems.length === 0 &&
-              oqByTurnOrdinal.size === 0 &&
-              slackDrafts.length === 0 &&
-              (insertions ?? []).length === 0 ? (
-              <div className="flex h-full items-center justify-center">
-                <ChatEmptyState
-                  sessionId={session.id}
-                  selectedAgentId={selectedAgentId}
-                  phaseRuns={phaseRuns}
-                  hasWorkflow={session.workflowRuns.length > 0}
-                />
-              </div>
-            ) : (
-              <>
-                <ul data-find-root data-scroll-content="" className={PANE_RHYTHM.transcript.turns}>
-                  <ChatImageLoaderProvider key={session.id} sessionId={session.id}>
-                    <TranscriptRows
-                      rows={rows}
-                      newFromKey={newFromKey}
-                      oqByTurnOrdinal={oqByTurnOrdinal}
-                      slackDrafts={slackDrafts}
-                      sessionId={session.id}
-                      selectedAgentId={selectedAgentId}
-                      workingDir={worktreePath}
-                      onRefreshAuth={refreshProviders}
-                      onOpenDiff={handleOpenDiff}
-                      isThinking={isThinking && !canStop}
-                      thinkingPhrase={thinkingPhrase}
-                      thinkingStartedAt={thinkingStartedAt}
-                      onRetryRun={retryRun}
-                      retryingRunId={retryingRunId}
-                      mountSuggestionsByRun={mountSuggestionsByRun}
-                      activeRunId={activeRunId}
-                      turnFooters={turnFooters}
-                      briefLabel={briefLabel}
-                      {...(insertions !== undefined && { insertions })}
-                      {...(onOpenTranscript !== undefined && { onOpenTranscript })}
-                      isStepsOnly={mode === 'steps'}
-                      errorDock={errorDock}
-                      scrollerRef={scrollerRef}
-                    />
-                  </ChatImageLoaderProvider>
-                </ul>
-                <div
-                  ref={tailRef}
-                  aria-hidden
-                  data-transcript-tail=""
-                  style={{ height: TRANSCRIPT_FLOOR_PX }}
-                />
-              </>
-            )}
-          </ConversationColumn>
-        </ScrollFade>
-        <TranscriptFloats
-          scrollerRef={scrollerRef}
-          waitingHere={waitingHere}
-          isAskInDock={isAskInDock}
-          isPinned={pinned}
-          isStepsOnly={mode === 'steps'}
-          isBehind={isBehind}
-          onSuspendAnchor={suspendAnchor}
-          onJump={jumpToLatest}
-        />
+              ) : (
+                <>
+                  <ul
+                    data-find-root
+                    data-scroll-content=""
+                    className={PANE_RHYTHM.transcript.turns}
+                  >
+                    <ChatImageLoaderProvider key={session.id} sessionId={session.id}>
+                      <TranscriptRows
+                        rows={rows}
+                        newFromKey={newFromKey}
+                        oqByTurnOrdinal={oqByTurnOrdinal}
+                        slackDrafts={slackDrafts}
+                        sessionId={session.id}
+                        selectedAgentId={selectedAgentId}
+                        workingDir={worktreePath}
+                        onRefreshAuth={refreshProviders}
+                        onOpenDiff={handleOpenDiff}
+                        isThinking={isThinking && !canStop}
+                        thinkingPhrase={thinkingPhrase}
+                        thinkingStartedAt={thinkingStartedAt}
+                        onRetryRun={retryRun}
+                        retryingRunId={retryingRunId}
+                        mountSuggestionsByRun={mountSuggestionsByRun}
+                        activeRunId={activeRunId}
+                        turnFooters={turnFooters}
+                        briefLabel={briefLabel}
+                        {...(insertions !== undefined && { insertions })}
+                        {...(onOpenTranscript !== undefined && { onOpenTranscript })}
+                        isStepsOnly={mode === 'steps'}
+                        errorDock={errorDock}
+                        scrollerRef={scrollerRef}
+                      />
+                    </ChatImageLoaderProvider>
+                  </ul>
+                  <div
+                    ref={tailRef}
+                    aria-hidden
+                    data-transcript-tail=""
+                    style={{ height: TRANSCRIPT_FLOOR_PX }}
+                  />
+                </>
+              )}
+            </ConversationColumn>
+          </ScrollFade>
+          <TranscriptFloats
+            desk={desk}
+            scrollerRef={scrollerRef}
+            waitingHere={waitingHere}
+            isAskInDock={isAskInDock}
+            isPinned={pinned}
+            isStepsOnly={mode === 'steps'}
+            isBehind={isBehind}
+            onSuspendAnchor={suspendAnchor}
+            onJump={jumpToLatest}
+          />
+        </div>
+        {hasComposer &&
+        selectedAgentId != null &&
+        otherAgentQuestion != null &&
+        otherAgentId != null &&
+        otherAgentQuestionCount > 0 ? (
+          <OtherAgentQuestionButton
+            sessionId={session.id}
+            agentName={otherAgentName}
+            questionId={otherAgentQuestion.id}
+            count={otherAgentQuestionCount}
+          />
+        ) : null}
+        {!hasComposer ? (
+          composerNotice === undefined ? null : (
+            <ConversationColumn className="py-3">{composerNotice}</ConversationColumn>
+          )
+        ) : isEnded ? (
+          agentQuestionCount > 0 ? null : (
+            <ConversationColumn className="py-3 text-meta text-muted-foreground">
+              Session ended. No more turns run here, and the branch is kept.
+            </ConversationColumn>
+          )
+        ) : selectedAgentId ? (
+          <ChatInput
+            key={agentId === undefined ? session.id : `${session.id}:${agentId}`}
+            session={session}
+            agentId={agentId}
+            providerDisconnected={isProviderDisconnected}
+            placeholderOverride={composerPlaceholder}
+            composerDock={{
+              lead: composerLead,
+              hasAsks: isAskInDock,
+              live: {
+                phrase: thinkingPhrase,
+                startedAt: thinkingStartedAt,
+                waitingFor,
+                stepAgentId: null,
+              },
+              stop: composerStop,
+              failure: dockFailure,
+            }}
+          />
+        ) : null}
       </div>
-      {hasComposer &&
-      selectedAgentId != null &&
-      otherAgentQuestion != null &&
-      otherAgentId != null &&
-      otherAgentQuestionCount > 0 ? (
-        <OtherAgentQuestionButton
-          sessionId={session.id}
-          agentName={otherAgentName}
-          questionId={otherAgentQuestion.id}
-          count={otherAgentQuestionCount}
-        />
-      ) : null}
-      {!hasComposer ? (
-        composerNotice === undefined ? null : (
-          <ConversationColumn className="py-3">{composerNotice}</ConversationColumn>
-        )
-      ) : isEnded ? (
-        agentQuestionCount > 0 ? null : (
-          <ConversationColumn className="py-3 text-meta text-muted-foreground">
-            Session ended. No more turns run here, and the branch is kept.
-          </ConversationColumn>
-        )
-      ) : selectedAgentId ? (
-        <ChatInput
-          key={agentId === undefined ? session.id : `${session.id}:${agentId}`}
-          session={session}
-          agentId={agentId}
-          providerDisconnected={isProviderDisconnected}
-          placeholderOverride={composerPlaceholder}
-          composerDock={{
-            lead: composerLead,
-            hasAsks: isAskInDock,
-            live: {
-              phrase: thinkingPhrase,
-              startedAt: thinkingStartedAt,
-              waitingFor,
-              stepAgentId: null,
-            },
-            stop: composerStop,
-            failure: dockFailure,
-          }}
-        />
-      ) : null}
-    </div>
+    </DecisionDeskContext.Provider>
   );
 };

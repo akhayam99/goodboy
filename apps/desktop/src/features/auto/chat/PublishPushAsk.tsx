@@ -1,5 +1,7 @@
-import { Button } from '@goodboy/ui';
+import { Button, FOCUS_RING, cn } from '@goodboy/ui';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
+import type { DeskDecision } from '../../decisions/decisionDesk';
+import { useDeskDecision } from '../../decisions/decisionSurfaces';
 import type { PublishAct } from '../publishPort';
 import type { PublishRow } from './publishRowsOf';
 
@@ -52,6 +54,16 @@ const endLineOf = ({ rows, isForce }: AskParams): string => {
     : 'Each earlier version is kept as a backup.';
 };
 
+const NO_KEYS: DeskDecision = {
+  choiceCount: 0,
+  isKeyAllowed: false,
+  canAnswer: false,
+  hasMark: false,
+  mark: () => undefined,
+  clear: () => undefined,
+  answer: () => undefined,
+};
+
 export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
   const ids = rows.map((row) => row.delegationId);
   const isBusy = ids.some((id) => busyIds.includes(id));
@@ -61,12 +73,21 @@ export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
   const details = [factsLineOf({ rows }), endLineOf({ rows, isForce })]
     .filter((line) => line !== null)
     .join(' ');
+  const { cardRef, onKeyDown } = useDeskDecision({
+    id: `push:${ids.join(',')}`,
+    short: isForce ? 'A force push waits for you' : 'A push waits for you',
+    isOpen: true,
+    decision: NO_KEYS,
+  });
   return (
-    <div
+    <section
+      ref={cardRef}
+      tabIndex={-1}
+      onKeyDown={onKeyDown}
       role="group"
       aria-label={isForce ? 'Confirm the force push' : 'Confirm the push'}
       data-push-ask={isForce ? 'force' : 'push'}
-      className="flex min-w-0 flex-col gap-tight"
+      className={cn('flex min-w-0 flex-col gap-tight rounded-md', FOCUS_RING)}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="text-heading break-words text-foreground">
@@ -104,6 +125,6 @@ export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
           {isForce ? 'Force push' : 'Push'}
         </Button>
       </div>
-    </div>
+    </section>
   );
 };

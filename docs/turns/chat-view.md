@@ -214,16 +214,16 @@ it, so the message rests below the header.
   (the full read after the first 50 events, `refreshAgentAsks`) once shifted
   every index key, re-anchored and pulled a reader who had scrolled up back
   to the last turn.
-- `[data-transcript-tail]` is the one floor, 24 px (`TRANSCRIPT_FLOOR_PX`)
+- `[data-transcript-tail]` is the one floor, 60 px (`TRANSCRIPT_FLOOR_PX`)
   under the last line. After a send it gets a spacer,
-  `clientHeight - anchor line - (sent turn to the end) - 24`, never below zero, which
+  `clientHeight - anchor line - (sent turn to the end) - 60`, never below zero, which
   shrinks as the reply grows. A different agent resets it.
 
 ### Scroll to latest and the New divider
 
 `JumpToLatest` is mounted all the time. It shows when the content (not the
 spacer) ends 32 px or more under the view (`isBehind`). At the bottom, or while
-a question pill shows, it is `inert`, `aria-hidden` and transparent, and it
+the line over the box or a question pill shows, it is `inert`, `aria-hidden` and transparent, and it
 fades in instead of mounting, so it never pops in during streaming.
 
 **New** (`NewRowsDivider`) marks the first unseen row of an agent with an

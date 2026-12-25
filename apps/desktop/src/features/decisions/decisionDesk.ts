@@ -32,6 +32,10 @@ type PlaceParams = {
   readonly read: () => DeskDecision;
 };
 
+type SettleParams = {
+  readonly previousId: string | undefined;
+};
+
 type FieldParams = {
   readonly field: DeskField;
 };
@@ -64,31 +68,35 @@ export type DecisionDesk = Readonly<{
 
 export const createDecisionDesk = (): DecisionDesk => {
   const listeners = new Set<() => void>();
-  let placed: PlaceParams | null = null;
+  let places: ReadonlyArray<PlaceParams> = [];
   let field: DeskField | null = null;
   let inViewSince: number | null = null;
   let typed = '';
 
   const notify = (): void => listeners.forEach((listener) => listener());
   const isFieldEmpty = (): boolean => field?.isEmpty() ?? true;
+  const current = (): PlaceParams | null => places[0] ?? null;
+  const settle = ({ previousId }: SettleParams): void => {
+    if (current()?.view.id !== previousId) {
+      inViewSince = null;
+      typed = '';
+    }
+    notify();
+  };
 
   return {
     place: ({ view, read }) => {
       const next: PlaceParams = { view, read };
-      if (placed?.view.id !== view.id) {
-        inViewSince = null;
-        typed = '';
-      }
-      placed = next;
-      notify();
+      const previousId = current()?.view.id;
+      const isKnown = places.some((place) => place.view.id === view.id);
+      places = isKnown
+        ? places.map((place) => (place.view.id === view.id ? next : place))
+        : [...places, next];
+      settle({ previousId });
       return () => {
-        if (placed !== next) {
-          return;
-        }
-        placed = null;
-        inViewSince = null;
-        typed = '';
-        notify();
+        const leavingId = current()?.view.id;
+        places = places.filter((place) => place !== next);
+        settle({ previousId: leavingId });
       };
     },
     attachField: ({ field: next }) => {
@@ -98,7 +106,7 @@ export const createDecisionDesk = (): DecisionDesk => {
       };
     },
     press: ({ key, hasModifier, isEscape }) => {
-      const decision = placed?.read() ?? null;
+      const decision = current()?.read() ?? null;
       const action = decisionKeyActionOf({
         key,
         hasModifier,
@@ -143,7 +151,7 @@ export const createDecisionDesk = (): DecisionDesk => {
       }
       inViewSince = inViewSince ?? performance.now();
     },
-    view: () => placed?.view ?? null,
+    view: () => current()?.view ?? null,
     isFieldEmpty,
     notify,
     subscribe: ({ listener }) => {

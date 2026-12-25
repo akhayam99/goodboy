@@ -279,7 +279,6 @@
     "packages/ui/src/components/Dialog.tsx": 1
   },
   "raw-scroller": {
-    "apps/desktop/src/features/chat/components/ChatView/index.tsx": 1,
     "apps/desktop/src/features/wireframes/components/WireframeViewer/WireframeFlowOverview.tsx": 1,
     "apps/desktop/src/features/wireframes/components/WireframeViewer/WireframeIssues.tsx": 1
   },

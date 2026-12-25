@@ -317,9 +317,9 @@ state, one primary, one quiet answer, and "+N more".
 
 A push or force push is never drawn in the dock: it is answered on its row in
 the chat (`PublishPushAsk`, `data-push-ask`). When that row is out of the
-transcript's view, a "Force push waiting" or "Push waiting" pill points at it
-(`ChatView/useOffscreenPushAsk`, `PushWaitingPill`). The pill looks only inside
-this Lead's own transcript, so another Lead's push never shows here.
+transcript's view, the line over the box says **A push waits for you** or **A force
+push waits for you** ([chat.md](chat.md#the-line-over-the-box)). Each chat has its own
+desk, so another Lead's push never shows here.
 
 - The answer goes through `answerAsk` by ask id
   (`chat/hooks/useAnswerAsk/index.ts`), so a second answer to the same ask is

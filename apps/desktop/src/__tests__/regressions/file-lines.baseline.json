@@ -5,7 +5,7 @@
   "apps/desktop/src/features/artifacts/components/ArtifactShell/ArtifactDocumentShell.tsx": 283,
   "apps/desktop/src/features/branch/components/BranchPage/index.tsx": 427,
   "apps/desktop/src/features/bug-report/components/ReportComposer.tsx": 288,
-  "apps/desktop/src/features/chat/components/ChatView/index.tsx": 559,
+  "apps/desktop/src/features/chat/components/ChatView/index.tsx": 548,
   "apps/desktop/src/features/chat/components/ChatView/TranscriptRows.tsx": 341,
   "apps/desktop/src/features/companion/commandExecutor.ts": 682,
   "apps/desktop/src/features/diff/components/ChangeTree/index.tsx": 304,

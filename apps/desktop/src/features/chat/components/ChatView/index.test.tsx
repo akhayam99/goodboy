@@ -280,7 +280,7 @@ describe('ChatView', () => {
     const tail = container.querySelector<HTMLElement>('[data-transcript-tail]');
 
     expect(tail?.style.height).toBe(`${TRANSCRIPT_FLOOR_PX}px`);
-    expect(TRANSCRIPT_FLOOR_PX).toBe(24);
+    expect(TRANSCRIPT_FLOOR_PX).toBe(60);
     expect(tail?.previousElementSibling?.hasAttribute('data-scroll-content')).toBe(true);
   });
 
