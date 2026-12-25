@@ -1,4 +1,5 @@
 import type { CommandPhrases } from './commandPhrases';
+import { EVERYDAY_WORDS } from './everydayWords';
 import { COMMAND_MAP } from './map/commandMap';
 
 type Language = keyof CommandPhrases;
@@ -11,6 +12,10 @@ type CountParams = {
 
 type Params = {
   readonly languages: ReadonlyArray<Language>;
+};
+
+type WordParams = {
+  readonly word: string;
 };
 
 type OwnParams = Params & {
@@ -44,13 +49,18 @@ const COUNTS: ReadonlyMap<Language, Counts> = new Map(
 
 const ownWordsOf = ({ language, languages }: OwnParams): ReadonlyArray<string> => {
   const others = languages.filter((other) => other !== language);
-  return [...(COUNTS.get(language) ?? new Map<string, number>())]
-    .filter(([word]) => others.every((other) => COUNTS.get(other)?.has(word) !== true))
+  const isOwn = ({ word }: WordParams): boolean =>
+    others.every(
+      (other) => COUNTS.get(other)?.has(word) !== true && !EVERYDAY_WORDS[other].includes(word),
+    );
+  const said = [...(COUNTS.get(language) ?? new Map<string, number>())]
+    .filter(([word]) => isOwn({ word }))
     .sort(([wordA, countA], [wordB, countB]) =>
       countA === countB ? Number(wordA > wordB) - Number(wordA < wordB) : countB - countA,
     )
     .slice(0, MAX_WORDS)
     .map(([word]) => word);
+  return [...new Set([...said, ...EVERYDAY_WORDS[language].filter((word) => isOwn({ word }))])];
 };
 
 export const commandWordsOf = ({

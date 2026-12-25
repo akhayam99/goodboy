@@ -11,6 +11,7 @@ const DETECTOR_WEIGHT: f32 = 0.5;
 const DETECTOR_FLOOR: f32 = 0.01;
 const SHORT_TRUST_FLOOR: f32 = 0.25;
 const WORDS_WEIGHT: f32 = 1.0;
+const HELD_WEIGHT: f32 = 0.2;
 const TIE_MARGIN: f32 = 0.05;
 
 pub type LanguageWords = BTreeMap<String, Vec<String>>;
@@ -31,6 +32,7 @@ pub struct Scene<'a> {
     pub ranked: &'a [Guess],
     pub mass: f32,
     pub words: &'a LanguageWords,
+    pub held: Option<&'a str>,
     pub voiced_ms: u64,
 }
 
@@ -70,19 +72,32 @@ pub fn own_share(text: &str, own: &[String]) -> f32 {
     hits as f32 / words.len() as f32
 }
 
+pub fn lean_of(text: &str, language: &str, words: &LanguageWords) -> f32 {
+    let own = words
+        .get(language)
+        .map_or(0.0, |list| own_share(text, list));
+    let other = words
+        .iter()
+        .filter(|(name, _)| name.as_str() != language)
+        .map(|(_, list)| own_share(text, list))
+        .fold(0.0, f32::max);
+    own - other
+}
+
 pub fn evidence_of(candidate: &Candidate, scene: &Scene) -> f32 {
     if candidate.spoken.text.is_empty() {
         return f32::NEG_INFINITY;
     }
     let detected = probability_of(scene.ranked, &candidate.language).max(DETECTOR_FLOOR);
-    let own = scene
-        .words
-        .get(&candidate.language)
-        .map_or(&[][..], Vec::as_slice);
     let weight = DETECTOR_WEIGHT * detector_trust(scene.voiced_ms) * scene.mass.clamp(0.0, 1.0);
+    let held = match scene.held == Some(candidate.language.as_str()) {
+        true => HELD_WEIGHT,
+        false => 0.0,
+    };
     detected.ln() * weight
+        + held
         + candidate.spoken.log_probability
-        + own_share(&candidate.spoken.text, own) * WORDS_WEIGHT
+        + lean_of(&candidate.spoken.text, &candidate.language, scene.words) * WORDS_WEIGHT
 }
 
 pub fn strongest(candidates: Vec<Candidate>, scene: &Scene) -> Option<Candidate> {
@@ -140,6 +155,7 @@ mod tests {
             ranked,
             mass: 1.0,
             words,
+            held: None,
             voiced_ms,
         }
     }
@@ -244,6 +260,41 @@ mod tests {
         assert_eq!(own_share("Apri la scheda.", &words["it"]), 1.0);
         assert_eq!(own_share("open ledger-core", &words["en"]), 1.0 / 3.0);
         assert_eq!(own_share("", &words["en"]), 0.0);
+    }
+
+    #[test]
+    fn a_text_in_the_words_of_another_language_speaks_against_its_own() {
+        let ranked = [guess("en", 0.8), guess("it", 0.2)];
+        let words = words();
+        let picked = strongest(
+            vec![
+                candidate("en", "Apri la pull request", -0.3),
+                candidate("it", "apri la pull request", -0.3),
+            ],
+            &scene(&ranked, &words, 2_000),
+        )
+        .expect("a candidate");
+        assert_eq!(picked.language, "it");
+        assert_eq!(lean_of("Apri la tab", "en", &words), -1.0 / 3.0);
+    }
+
+    #[test]
+    fn the_held_language_wins_a_close_call_and_nothing_more() {
+        let ranked = [guess("en", 0.55), guess("it", 0.45)];
+        let none = LanguageWords::new();
+        let held = |english: f32| {
+            let scene = Scene {
+                held: Some("it"),
+                ..scene(&ranked, &none, 1_500)
+            };
+            let pair = vec![
+                candidate("en", "May", english),
+                candidate("it", "main", -0.4),
+            ];
+            strongest(pair, &scene).expect("one").language
+        };
+        assert_eq!(held(-0.4), "it");
+        assert_eq!(held(-0.1), "en");
     }
 
     #[test]
