@@ -10,6 +10,7 @@ fn verdict(raw: &str, host: &str, from: &str) -> Verdict {
 
 fn verified(signer: &str) -> Verdict {
     Verdict {
+        is_reported: true,
         is_verified: true,
         signed_by: Some(signer.to_string()),
     }
@@ -17,6 +18,11 @@ fn verified(signer: &str) -> Verdict {
 
 fn unknown() -> Verdict {
     Verdict::default()
+}
+
+fn trust(raw: &str, host: &str, from: &str) -> (bool, Option<String>) {
+    let found = verdict(raw, host, from);
+    (found.is_verified, found.signed_by)
 }
 
 const GOOGLE_PASS: &str = "Authentication-Results: mx.google.com;\r\n       dkim=pass header.i=@northwind.example header.s=s1 header.b=abc;\r\n       spf=pass (google.com: domain of billing@northwind.example designates 10.0.0.1 as permitted sender) smtp.mailfrom=billing@northwind.example;\r\n       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=northwind.example\r\n";
@@ -76,10 +82,10 @@ fn a_two_part_suffix_does_not_trust_the_whole_country() {
 #[test]
 fn a_forged_report_with_another_id_never_counts() {
     let forged = "Authentication-Results: mx.attacker.example; dmarc=pass header.from=northwind.example; dkim=pass header.d=northwind.example\r\n";
-    assert_eq!(verdict(forged, GMAIL, "northwind.example"), unknown());
+    assert_eq!(trust(forged, GMAIL, "northwind.example"), (false, None));
     let failed = "Authentication-Results: mx.google.com; dkim=fail header.i=@northwind.example; dmarc=fail header.from=northwind.example\r\n";
     let both = format!("{failed}{forged}{forged}");
-    assert_eq!(verdict(&both, GMAIL, "northwind.example"), unknown());
+    assert_eq!(trust(&both, GMAIL, "northwind.example"), (false, None));
 }
 
 #[test]
@@ -87,15 +93,15 @@ fn a_forged_report_that_copies_the_id_never_beats_the_one_above_it() {
     let failed =
         "Authentication-Results: mx.google.com; dmarc=fail header.from=northwind.example\r\n";
     let both = format!("{failed}{GOOGLE_PASS}");
-    assert_eq!(verdict(&both, GMAIL, "northwind.example"), unknown());
+    assert_eq!(trust(&both, GMAIL, "northwind.example"), (false, None));
     let silent = "Authentication-Results: mx.google.com; spf=none\r\n";
     let both = format!("{silent}{GOOGLE_PASS}");
-    assert_eq!(verdict(&both, GMAIL, "northwind.example"), unknown());
+    assert_eq!(trust(&both, GMAIL, "northwind.example"), (false, None));
     let icloud_fail =
         "Authentication-Results: dmarc.icloud.com; dmarc=fail header.from=acme.example\r\n";
     let forged = "Authentication-Results: x.icloud.com; dmarc=pass header.from=acme.example\r\n";
     let both = format!("{icloud_fail}{forged}");
-    assert_eq!(verdict(&both, ICLOUD, "acme.example"), unknown());
+    assert_eq!(trust(&both, ICLOUD, "acme.example"), (false, None));
 }
 
 #[test]
@@ -108,14 +114,14 @@ fn pass_words_hidden_in_comments_and_quotes_are_not_results() {
         "Authentication-Results: spf=pass smtp.mailfrom=acme.example; dmarc=pass header.from=acme.example\r\n",
         "ARC-Authentication-Results: i=1; mx.google.com; dmarc=pass header.from=acme.example\r\n",
     ] {
-        assert_eq!(verdict(raw, GMAIL, "acme.example"), unknown(), "{raw}");
+        assert_eq!(trust(raw, GMAIL, "acme.example"), (false, None), "{raw}");
     }
 }
 
 #[test]
 fn a_pass_for_another_domain_neither_verifies_nor_signs() {
     for from in ["acme.example", "notnorthwind.example", "example", ""] {
-        assert_eq!(verdict(GOOGLE_PASS, GMAIL, from), unknown(), "{from}");
+        assert_eq!(trust(GOOGLE_PASS, GMAIL, from), (false, None), "{from}");
     }
 }
 
@@ -125,6 +131,7 @@ fn a_passing_signature_without_dmarc_signs_but_does_not_verify() {
     assert_eq!(
         verdict(raw, GMAIL, "acme.example"),
         Verdict {
+            is_reported: false,
             is_verified: false,
             signed_by: Some("acme.example".to_string()),
         }
@@ -148,4 +155,12 @@ fn a_host_that_may_not_report_is_trusted_only_above_its_own_hop() {
 #[test]
 fn google_mail_answers_on_both_of_its_names() {
     assert!(verdict(GOOGLE_PASS, "imap.googlemail.com", "northwind.example").is_verified);
+}
+
+#[test]
+fn a_refusal_is_told_apart_from_a_host_that_said_nothing() {
+    let refused = "Authentication-Results: mx.google.com; dmarc=fail header.from=acme.example\r\n";
+    let silent = "Authentication-Results: mx.google.com; spf=none\r\n";
+    assert!(verdict(refused, GMAIL, "acme.example").is_reported);
+    assert!(!verdict(silent, GMAIL, "acme.example").is_reported);
 }

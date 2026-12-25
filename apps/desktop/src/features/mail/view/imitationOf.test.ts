@@ -10,13 +10,14 @@ type CaseParams = {
   readonly from: string;
   readonly name?: string;
   readonly isVerified?: boolean;
+  readonly isReported?: boolean;
 };
 
 const PEOPLE = [{ name: 'Nora Vale', address: 'nora@northwind.example' }];
 
-const judge = ({ from, name = '', isVerified = true }: CaseParams) =>
+const judge = ({ from, name = '', isVerified = true, isReported = true }: CaseParams) =>
   imitationOf({
-    message: mailMessageOf({ from, name, isVerified }),
+    message: mailMessageOf({ from, name, isVerified, isReported }),
     knownPeople: PEOPLE,
     knownBrands: MAIL_BRANDS,
   });
@@ -102,5 +103,11 @@ describe('senderFactsOf', () => {
       foreignLinkHosts: ['login-secure.example'],
       imitation: null,
     });
+  });
+
+  it('accuses nobody when the mail host reported nothing', () => {
+    const silent = { isVerified: false, isReported: false };
+    expect(judge({ from: 'service@paypal.com', ...silent })).toBeNull();
+    expect(judge({ from: 'n.vale@gmail.com', name: 'Nora Vale', ...silent })).toBeNull();
   });
 });

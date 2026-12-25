@@ -9,6 +9,7 @@ const PUBLIC_SECOND_LABELS: [&str; 7] = ["ac", "co", "com", "edu", "gov", "net",
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Verdict {
+    pub is_reported: bool,
     pub is_verified: bool,
     pub signed_by: Option<String>,
 }
@@ -211,6 +212,7 @@ pub(crate) fn verdict_of(headers: &Headers, imap_host: &str, from: &str) -> Verd
         .filter_map(|segment| signer_of(segment))
         .find(|signer| is_aligned(signer, from));
     Verdict {
+        is_reported: !dmarc.is_empty(),
         is_verified,
         signed_by,
     }

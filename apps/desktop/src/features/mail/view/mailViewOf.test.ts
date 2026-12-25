@@ -61,6 +61,7 @@ const FAKE = mailMessageOf({
   name: 'PayPal Security',
   subject: 'Your account is limited',
   text: 'Can you confirm your details?',
+  isReported: true,
   isVerified: true,
 });
 const INVITE = mailMessageOf({

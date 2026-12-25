@@ -4,7 +4,7 @@ import { MAIL_WORDS } from './mailWords';
 type Params = { readonly mail: MailItem };
 
 const SERVICE_ADDRESS =
-  /^(?:no-?reply|do-?not-?reply|notifications?|mailer-daemon|postmaster|bounces?|alerts?|avvisi|billing|bollette|invoices?|fattur[ae]|fatturazione|receipts?|ricevut[ae]|orders?|ordini|bookings?|prenotazioni|tracking|shipping|spedizioni|servizio|login|accounts?|security|status|reminders?|promemoria|newsletter|news)(?:[+.-][^@]{0,64})?@/i;
+  /^(?:[^@]{1,64}[+._-])?(?:no-?reply|do-?not-?reply|notifications?|mailer-daemon|postmaster|bounces?|alerts?|avvisi|billing|bollette|invoices?|fattur[ae]|fatturazione|receipts?|ricevut[ae]|orders?|shipments?|ordini|bookings?|prenotazioni|tracking|shipping|spedizioni|servizio|login|accounts?|security|status|reminders?|promemoria|newsletter|news)(?:[+.-][^@]{0,64})?@/i;
 const BULK = /^(?:bulk|junk)$/i;
 
 export const isAutomaticMail = ({ mail }: Params): boolean => {

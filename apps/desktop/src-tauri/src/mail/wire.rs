@@ -71,6 +71,7 @@ pub(crate) struct MailMessage {
     pub headers: BTreeMap<String, String>,
     pub refs: Vec<String>,
     pub invite: Option<MailInvite>,
+    pub is_reported: bool,
     pub is_verified: bool,
     pub signed_by: Option<String>,
     pub link_hosts: Vec<String>,

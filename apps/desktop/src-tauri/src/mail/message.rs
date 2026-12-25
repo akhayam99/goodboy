@@ -239,6 +239,7 @@ pub(crate) fn message_of(raw: RawMail<'_>, max_text_bytes: usize) -> MailMessage
         headers: kept_headers(&headers),
         refs: refs_of(&headers),
         invite: invite(raw.leaves, raw.calendar),
+        is_reported: verdict.is_reported,
         is_verified: verdict.is_verified,
         signed_by: verdict.signed_by,
         link_hosts,

@@ -13,9 +13,7 @@ const IGNORED_WINDOW_EVENTS = new Set([
   'goodboy:test-flag',
   'goodboy:goal-hint-dismissed',
 ]);
-const UNHEARD_REASON_BY_EVENT = new Map([
-  ['mail://changed', 'the mail store that listens lands in the same release, on its own branch'],
-]);
+const UNHEARD_REASON_BY_EVENT = new Map();
 
 const RUST_CONSTANT =
   /\bconst\s+[A-Z0-9_]*EVENT[A-Z0-9_]*\s*:\s*&(?:'static\s+)?str\s*=\s*"([^"]+)"/g;

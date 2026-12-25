@@ -31,6 +31,7 @@ export const mailMessageOf = ({
   headers: {},
   refs: [],
   invite: null,
+  isReported: true,
   isVerified: true,
   signedBy: null,
   linkHosts: [],

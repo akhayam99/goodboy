@@ -61,6 +61,7 @@ export type MailMessage = Readonly<{
   headers: Readonly<Record<string, string>>;
   refs: ReadonlyArray<string>;
   invite: MailInvite | null;
+  isReported: boolean;
   isVerified: boolean;
   signedBy: string | null;
   linkHosts: ReadonlyArray<string>;

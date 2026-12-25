@@ -40,7 +40,8 @@ const brandImitationOf = ({ message, domain, knownBrands }: BrandParams): MailIm
     brand.domains.some((parent) => isDomainWithin({ domain, parent })),
   );
   if (owner !== undefined) {
-    return message.isVerified ? null : { of: owner.label, reason: 'unsigned' };
+    const isRefuted = message.isReported && !message.isVerified;
+    return isRefuted ? { of: owner.label, reason: 'unsigned' } : null;
   }
   const labels = domainLabelsOf({ domain });
   const words = mailNameWordsOf({ name: message.from.name });
@@ -91,7 +92,7 @@ const peopleImitationOf = ({
       }
     }
   }
-  if (message.isVerified) {
+  if (message.isVerified || !message.isReported) {
     return null;
   }
   const words = mailNameWordsOf({ name: message.from.name });

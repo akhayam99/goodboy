@@ -137,7 +137,7 @@ Rust sends these to the webview with `AppHandle::emit`. A rename in Rust compile
 | `transcribe-speakers`                                  | `{ captureId, speakers }` once a call's lines got their speaker labels                                | transcribe/events.rs       | shared/speechModel/transcribeEvents.ts             |
 | `voice-reply-state`                                    | `{ replyId, state, reason? }` of a spoken reply, to the window that asked                             | speak/events.rs            | voice/reply/listenReplyEvents.ts                   |
 | `voice-reply-model`                                    | `{ language, voice, model }`, a voice's download status after every change, to every window           | speak/events.rs            | voice/reply/listenReplyEvents.ts                   |
-| `mail://changed`                                       | `{ accountId }`, at most one every 2 seconds per watched account                                      | mail/commands.rs           | the mail store, in a later commit                  |
+| `mail://changed`                                       | `{ accountId }`, at most one every 2 seconds per watched account                                      | mail/commands.rs           | features/mail/mailCommands.ts                      |
 
 ## Git and request state is not on the bus
 

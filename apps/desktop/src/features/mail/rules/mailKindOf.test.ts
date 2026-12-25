@@ -46,6 +46,11 @@ describe('mailKindOf', () => {
     expect(mailKindOf({ mail: mailOf({ from: SERVICE, subject, headers }) })).toBe(kind);
   });
 
+  it('reads a service address with a longer name as a notice', () => {
+    const mail = mailOf({ from: 'shipment-tracking@acme.example', subject: 'Arriving today' });
+    expect(mailKindOf({ mail })).toBe('notice');
+  });
+
   it('reads an away reply as a notice', () => {
     const mail = mailOf({ subject: 'Risposta automatica: Access', text: 'Serve altro?' });
     expect(mailKindOf({ mail })).toBe('notice');
