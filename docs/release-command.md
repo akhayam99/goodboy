@@ -158,7 +158,10 @@ Below, `X` is the new version and `X-1` is the current latest.
    demo at `demo.goodboy-ai.dev` ([release.md](release.md#how-it-works)).
 4. rc dry-run (a practice release):
    `git tag vX-rc.1 <merge-sha> && git push origin vX-rc.1`.
-   Wait for `release.yml` to finish green. VERIFY notarization: download the
+   Wait for `release.yml` to finish green. When a job was cancelled in the
+   queue or `sign` is red for a reason outside the code, run
+   `gh run rerun <run id> --failed`: it keeps the finished build
+   ([release.md](release.md#how-it-works)). VERIFY notarization: download the
    dmg, `hdiutil attach`, copy `Goodboy.app` out of the mounted volume, then
    run `spctl -a -vvv`, `codesign -dv --verbose=4` and
    `xcrun stapler validate Goodboy.app` against the copy. Expect
@@ -179,8 +182,8 @@ Below, `X` is the new version and `X-1` is the current latest.
 5. Cut the real release: `git tag vX <merge-sha> && git push origin vX`. Wait
    for the build to create the draft release. macOS gives dmg + app.tar.gz +
    .sig + latest.json. Linux gives AppImage + deb + rpm (x86_64, no updater
-   manifest and no signatures), attached by the `attach` job after both
-   platform jobs are green. That is seven assets. A missing asset is a red
+   manifest and no signatures), attached by the `attach` job after `sign` and
+   `linux` are green. That is seven assets. A missing asset is a red
    job, not an expected skip, and a red run means the draft is not to be
    published.
 

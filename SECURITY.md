@@ -126,7 +126,7 @@ Once a phone is paired, Goodboy listens for it on your local network from the mo
 
 ## Releases
 
-macOS builds are signed and notarized by Apple, under the team named in [docs/release.md](./docs/release.md). To check a build, run `spctl -a -vvv`. You should see `accepted, source=Notarized Developer ID`. The macOS job of the release workflow on GitHub Actions gets the signing keys from GitHub secrets when it builds and signs. An agent that prepares a release is not allowed to read or change them.
+macOS builds are signed and notarized by Apple, under the team named in [docs/release.md](./docs/release.md). To check a build, run `spctl -a -vvv`. You should see `accepted, source=Notarized Developer ID`. The release workflow on GitHub Actions builds the app in a job that has no secret. A second job, on a fresh machine, gets the signing keys from GitHub secrets and signs that build. It compiles nothing. An agent that prepares a release is not allowed to read or change them.
 
 The Linux AppImage, `.deb` and `.rpm` are not signed and do not update from inside the app. To get a new version, download the package from the release page.
 
