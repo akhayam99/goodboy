@@ -19,6 +19,7 @@ import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
 import { DenyReasonPanel } from './DenyReasonPanel';
 import { PermissionDockAsk } from './PermissionDockAsk';
 import { askedCommandOf } from './askedCommandOf';
+import { ruleAskEntriesOf } from './ruleAskEntriesOf';
 import { usePermissionAsk } from '../../hooks/usePermissionAsk';
 
 const warningTint = tintClasses('warning');
@@ -102,28 +103,10 @@ export const PermissionRequestCard = ({
               label="More permission actions"
               onClose={closeOverflow}
               entries={[
-                {
-                  kind: 'item',
-                  key: 'allow-session',
-                  label: ask.sessionLabel,
-                  isDisabled: ask.isBusy,
-                  shouldStayOpen: true,
-                  onSelect: ask.allowSession,
-                },
-                {
-                  kind: 'item',
-                  key: 'allow-everywhere',
-                  label: `${ask.ruleLabel} everywhere`,
-                  isDisabled: ask.isBusy,
-                  onSelect: () => setIsConfirmingGlobal(true),
-                },
-                {
-                  kind: 'item',
-                  key: 'never-allow',
-                  label: ask.neverLabel,
-                  isDisabled: ask.isBusy,
-                  onSelect: ask.neverAllow,
-                },
+                ...ruleAskEntriesOf({
+                  ask,
+                  onAllowEverywhere: () => setIsConfirmingGlobal(true),
+                }),
                 {
                   kind: 'item',
                   key: 'deny-reason',
@@ -173,7 +156,8 @@ export const PermissionRequestCard = ({
         canAct={ask.canAct}
         isBusy={ask.isBusy}
         pending={ask.pending}
-        alwaysAllowLabel={ask.alwaysAllowLabel}
+        alwaysAllowLabel={ask.canAlwaysAllow ? ask.alwaysAllowLabel : null}
+        allowRefusal={ask.allowRefusal}
         openAsker={openAsker}
         moreActions={moreActions}
         onAllow={ask.allow}
@@ -203,25 +187,32 @@ export const PermissionRequestCard = ({
           <span className="font-medium text-foreground">{ask.modeLabel}</span> is on
         </span>
       )}
+      {ask.canAct && ask.allowRefusal !== null && (
+        <span className="text-muted-foreground">{ask.allowRefusal}</span>
+      )}
       {ask.canAct && (
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            disabled={ask.isBusy}
-            isBusy={ask.pending === 'allow'}
-            onClick={ask.allow}
-          >
-            Allow and continue
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={ask.isBusy}
-            isBusy={ask.pending === 'alwaysAllow'}
-            onClick={() => void ask.alwaysAllow({ scope: 'workspace' })}
-          >
-            {ask.alwaysAllowLabel}
-          </Button>
+          {ask.canAllow && (
+            <Button
+              size="sm"
+              disabled={ask.isBusy}
+              isBusy={ask.pending === 'allow'}
+              onClick={ask.allow}
+            >
+              Allow and continue
+            </Button>
+          )}
+          {ask.canAlwaysAllow && (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={ask.isBusy}
+              isBusy={ask.pending === 'alwaysAllow'}
+              onClick={() => void ask.alwaysAllow({ scope: 'workspace' })}
+            >
+              {ask.alwaysAllowLabel}
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="sm"

@@ -59,7 +59,7 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props
         facts: [PERMISSION, permissionSubjectOf({ toolName: ask.toolName, input: ask.input })],
       })}
       actions={
-        isPrimary ? (
+        !permission.canAllow ? null : isPrimary ? (
           <Tooltip content={ALLOW} shortcut="list.open">
             {allow}
           </Tooltip>
@@ -70,6 +70,9 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props
       below={
         full === null ? null : (
           <div className="flex min-w-0 flex-col gap-1">
+            {permission.allowRefusal === null ? null : (
+              <p className="text-meta text-muted-foreground">{permission.allowRefusal}</p>
+            )}
             <Button
               size="sm"
               variant="quiet"

@@ -1,3 +1,5 @@
+import { exactGrantOf, toolClassOf } from '@goodboy/core/permissions';
+
 type Params = {
   readonly grants: ReadonlyArray<unknown>;
 };
@@ -8,6 +10,11 @@ type GrantParams = {
 
 const READ_GRANT_OPEN = 'Read(';
 
+const isExactRead = ({ grant }: GrantParams): boolean => {
+  const exact = exactGrantOf({ grant });
+  return exact !== null && toolClassOf({ toolName: exact.tool }) === 'read';
+};
+
 const isScopedReadGrant = ({ grant }: GrantParams): boolean =>
   grant.startsWith(READ_GRANT_OPEN) &&
   grant.endsWith(')') &&
@@ -15,5 +22,7 @@ const isScopedReadGrant = ({ grant }: GrantParams): boolean =>
 
 export const scopedReadGrantsOf = ({ grants }: Params): ReadonlyArray<string> =>
   grants.flatMap((grant) =>
-    typeof grant === 'string' && isScopedReadGrant({ grant }) ? [grant] : [],
+    typeof grant === 'string' && (isScopedReadGrant({ grant }) || isExactRead({ grant }))
+      ? [grant]
+      : [],
   );

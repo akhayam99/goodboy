@@ -1,3 +1,4 @@
+use super::once_allows::{is_one_rule, once_allows_of, OnceAllows};
 use super::role_tools::{grant_only, prompt_with_query_bin, with_query_bin, RoleToolsArgs};
 use super::spec::{cli_of_binary_name, spec_of};
 use crate::aux_spawn::CLAUDE_SETTING_SOURCES;
@@ -538,11 +539,30 @@ fn is_scoped_read_grant(grant: &str) -> bool {
     !scope.is_empty() && !scope.contains([',', '(', ')'])
 }
 
-fn claude_allowed_tools(args: &SpawnOneArgs<'_>, access: Option<RoleAccess>) -> Vec<String> {
+fn claude_once_allows(args: &SpawnOneArgs<'_>, access: Option<RoleAccess>) -> OnceAllows {
+    let mut allows = once_allows_of(args.once_allows);
     if access == Some(RoleAccess::ReadOnly) {
-        let mut grants: Vec<String> = args
-            .allowed_tools
-            .iter()
+        allows.keep_reads();
+    }
+    allows
+}
+
+fn claude_allowed_tools(
+    args: &SpawnOneArgs<'_>,
+    access: Option<RoleAccess>,
+    once: &OnceAllows,
+) -> Vec<String> {
+    let granted = args
+        .allowed_tools
+        .iter()
+        .filter(|rule| is_one_rule(rule))
+        .chain(
+            once.rules
+                .iter()
+                .filter(|rule| !args.allowed_tools.contains(rule)),
+        );
+    if access == Some(RoleAccess::ReadOnly) {
+        let mut grants: Vec<String> = granted
             .filter(|grant| is_scoped_read_grant(grant))
             .cloned()
             .collect();
@@ -551,7 +571,7 @@ fn claude_allowed_tools(args: &SpawnOneArgs<'_>, access: Option<RoleAccess>) -> 
         }
         return grants;
     }
-    args.allowed_tools.to_vec()
+    granted.cloned().collect()
 }
 
 fn role_tools_of<'a>(args: &SpawnOneArgs<'a>) -> Option<&'a RoleToolsArgs> {
@@ -855,7 +875,12 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                     None => claude_read_tools(args).to_string(),
                 });
             }
-            let mut allowed_tools = claude_allowed_tools(args, access);
+            let once = claude_once_allows(args, access);
+            if let Some(settings) = once.hook_settings(query_bin()) {
+                v.push("--settings".to_string());
+                v.push(settings);
+            }
+            let mut allowed_tools = claude_allowed_tools(args, access, &once);
             let has_mcp_config = args.claude_mcp_config.is_some();
             if has_mcp_config {
                 allowed_tools.extend(crate::mcp_read_allowlist::claude_allow_rules());
@@ -867,7 +892,7 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
             let mut disallowed_tools: Vec<String> = args
                 .disallowed_tools
                 .iter()
-                .filter(|tool| tool.as_str() != "mcp__*")
+                .filter(|tool| tool.as_str() != "mcp__*" && is_one_rule(tool))
                 .cloned()
                 .collect();
             if access.is_some() {
@@ -1135,6 +1160,7 @@ mod tests {
             prompt: "do it",
             permission_mode,
             allowed_tools: allowed,
+            once_allows: &[],
             disallowed_tools: disallowed,
             resume_session_id: None,
             system_prompt: None,
@@ -1261,6 +1287,47 @@ mod tests {
         value_after(argv, "--allowedTools")
             .map(|value| value.split(',').map(str::to_string).collect())
             .unwrap_or_default()
+    }
+
+    #[test]
+    fn a_grant_that_holds_a_second_rule_never_reaches_the_argument_list() {
+        let saved = strings(&["Bash(x),Bash( *)", "Bash(pnpm test *)"]);
+        let denied = strings(&["Bash(foo( *)", "Bash(git push *)"]);
+        let once = strings(&[
+            "Bash(echo a),Bash(*)",
+            "Bash(rm -rf build/*)",
+            "Bash(pnpm build)",
+        ]);
+        let mut args = spawn_args("default", None, &saved, &denied, &[]);
+        args.once_allows = &once;
+        let argv = turn_args("claude", &args);
+        let mut expected = strings(&["Bash(pnpm test *)", "Bash(pnpm build)"]);
+        expected.extend(mcp_grants());
+        assert_eq!(allowed_of(&argv), expected);
+        assert!(!argv.iter().any(|arg| arg == "--settings"));
+        let deny_list = value_after(&argv, "--disallowedTools").expect("deny list");
+        assert!(!deny_list.contains("foo("));
+        assert!(deny_list.contains("Bash(git push *)"));
+    }
+
+    #[test]
+    fn an_exact_grant_goes_through_the_hook_and_not_the_list() {
+        let command = r#"exact:{"tool":"Bash","field":"command","value":"rm -rf build*"}"#;
+        let read = r#"exact:{"tool":"Read","field":"file_path","value":"/work/[id]/a.ts"}"#;
+        let once = strings(&[command, read]);
+        let mut args = spawn_args("default", None, &[], &[], &[]);
+        args.once_allows = &once;
+        let argv = turn_args("claude", &args);
+        assert_eq!(allowed_of(&argv), mcp_grants());
+        let settings = value_after(&argv, "--settings").expect("hook settings");
+        assert!(settings.contains(r#""matcher":"Bash|Read""#));
+        assert!(!argv.iter().any(|arg| arg.contains("rm -rf")));
+
+        let mut reading = spawn_args("default", Some("auto"), &[], &[], &[]);
+        reading.once_allows = &once;
+        let settings =
+            value_after(&turn_args("claude", &reading), "--settings").expect("hook settings");
+        assert!(settings.contains(r#""matcher":"Read""#));
     }
 
     #[test]

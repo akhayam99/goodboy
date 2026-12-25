@@ -63,7 +63,9 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     provider,
     mode: await readSessionToolMode({ db: tauriDatabase, session }),
   });
-  let claudeFlags: Partial<ClaudeFlagSet> = { permissionMode };
+  let claudeFlags: Partial<ClaudeFlagSet> & { readonly onceAllows?: ReadonlyArray<string> } = {
+    permissionMode,
+  };
   let effectiveRules: ReadonlyArray<PermissionRule> = [];
   if (provider === 'anthropic') {
     try {
@@ -79,7 +81,8 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
         permissionMode,
       });
       claudeFlags = {
-        allowedTools: [...new Set([...flags.allowedTools, ...permissionOnceAllows])],
+        allowedTools: flags.allowedTools,
+        ...(permissionOnceAllows.length > 0 && { onceAllows: permissionOnceAllows }),
         disallowedTools: flags.disallowedTools,
         permissionMode: flags.permissionMode,
       };
@@ -89,7 +92,8 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
         err,
       );
       claudeFlags = {
-        allowedTools: permissionOnceAllows,
+        allowedTools: [],
+        ...(permissionOnceAllows.length > 0 && { onceAllows: permissionOnceAllows }),
         disallowedTools: [],
         permissionMode,
       };

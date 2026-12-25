@@ -64,6 +64,7 @@ fn run_agent(script: &str, permission_mode: &str) -> Outcome {
         prompt: "push the ledger branch",
         permission_mode,
         allowed_tools: &empty,
+        once_allows: &empty,
         disallowed_tools: &empty,
         resume_session_id: None,
         system_prompt: None,

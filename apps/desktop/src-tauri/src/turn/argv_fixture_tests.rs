@@ -99,6 +99,7 @@ fn run_scenario(binary: &str, scenario: &Scenario) -> (Run, Vec<String>) {
         prompt: PROMPT,
         permission_mode: scenario.permission_mode,
         allowed_tools: &allowed,
+        once_allows: &[],
         disallowed_tools: &disallowed,
         resume_session_id: scenario.resume_session_id,
         system_prompt: scenario.system_prompt,

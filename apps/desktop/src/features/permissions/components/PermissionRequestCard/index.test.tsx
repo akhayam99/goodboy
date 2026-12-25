@@ -117,6 +117,41 @@ describe('PermissionRequestCard', () => {
     expect(screen.getByRole('button', { name: 'Always allow "pnpm test"' })).toBeDefined();
   });
 
+  it.each([false, true])(
+    'keeps Allow away and says what to do when nothing exact can be allowed, docked %s',
+    async (isDocked) => {
+      useAppStore.setState({
+        sessions: [aSession({ id: SESSION_ID, workspaceId: WORKSPACE_ID, permissionMode: 'plan' })],
+      });
+      render(
+        <PermissionRequestCard
+          item={makeItem({ over: { input: { command: 'rm build/*' } } })}
+          sessionId={SESSION_ID}
+          agentId={AGENT_ID}
+          isDocked={isDocked}
+        />,
+      );
+      expect(screen.queryByRole('button', { name: 'Allow and continue' })).toBeNull();
+      expect(screen.queryAllByText(/Run it in the terminal/)).toHaveLength(1);
+      expect(screen.queryAllByRole('button', { name: 'Deny' })).toHaveLength(1);
+    },
+  );
+
+  it('offers no saved rule for a shell that can run anything, and still allows it once', () => {
+    render(
+      <PermissionRequestCard
+        item={makeItem({ over: { input: { command: 'bash -c "rm build/*"' } } })}
+        sessionId={SESSION_ID}
+        agentId={AGENT_ID}
+      />,
+    );
+    expect(screen.queryAllByRole('button', { name: 'Allow and continue' })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /^Always allow/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'More permission actions' }));
+    expect(screen.queryByText('Always allow "bash" everywhere')).toBeNull();
+    expect(screen.queryAllByText('Never allow "bash" in this session')).toHaveLength(1);
+  });
+
   it('always-allow button for a file edit names the workspace', () => {
     render(
       <PermissionRequestCard
