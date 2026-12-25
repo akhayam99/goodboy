@@ -3,6 +3,10 @@ use std::time::Duration;
 use crate::github::{gh_available, GhRunResult};
 use crate::proc::git::{Git, GitError};
 
+mod token_door;
+
+use token_door::TokenDoor;
+
 struct HostHelper {
     key: &'static str,
     helper: &'static str,
@@ -10,24 +14,25 @@ struct HostHelper {
 
 const HOST_HELPERS: [HostHelper; 1] = [HostHelper {
     key: "credential.https://github.com.helper",
-    helper: "!gh auth git-credential",
+    helper: "gh auth git-credential",
 }];
 
-fn helper_args() -> Vec<String> {
-    match gh_available() {
-        true => HOST_HELPERS
-            .iter()
-            .flat_map(|entry| {
-                [
-                    "-c".to_string(),
-                    format!("{}=", entry.key),
-                    "-c".to_string(),
-                    format!("{}={}", entry.key, entry.helper),
-                ]
-            })
-            .collect(),
-        false => Vec::new(),
-    }
+fn helper_args(door: Option<&TokenDoor>) -> Vec<String> {
+    HOST_HELPERS
+        .iter()
+        .flat_map(|entry| {
+            let helper = door.map_or_else(
+                || format!("!{}", entry.helper),
+                |door| door.helper(entry.helper),
+            );
+            [
+                "-c".to_string(),
+                format!("{}=", entry.key),
+                "-c".to_string(),
+                format!("{}={helper}", entry.key),
+            ]
+        })
+        .collect()
 }
 
 pub(crate) fn run_git_authenticated(
@@ -58,14 +63,21 @@ pub(crate) fn run_git_authenticated_cancellable(
     if let Some(limit) = timeout {
         git = git.timeout(limit);
     }
-    git = git.args(helper_args()).args(args);
+    let has_helper = gh_available();
+    let door = token
+        .filter(|token| has_helper && !token.is_empty())
+        .map(TokenDoor::open)
+        .transpose()
+        .map_err(GitError::Spawn)?;
+    if has_helper {
+        git = git.args(helper_args(door.as_ref()));
+    }
+    git = git.args(args);
     if !cwd.is_empty() {
         git = git.cwd(cwd);
     }
-    if let Some(t) = token.filter(|t| !t.is_empty()) {
-        git = git.env("GH_TOKEN", t).env("GITHUB_TOKEN", t);
-    }
     let output = git.output()?;
+    drop(door);
     Ok(GhRunResult {
         stdout: output.stdout_lossy(),
         stderr: String::from_utf8_lossy(&output.stderr).to_string(),
@@ -121,5 +133,82 @@ mod tests {
     fn the_helper_table_names_github_only() {
         assert_eq!(HOST_HELPERS.len(), 1);
         assert_eq!(HOST_HELPERS[0].key, "credential.https://github.com.helper");
+    }
+
+    #[cfg(unix)]
+    fn scratch(name: &str) -> std::path::PathBuf {
+        let root =
+            std::env::temp_dir().join(format!("goodboy-remote-auth-{name}-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        root
+    }
+
+    #[cfg(unix)]
+    fn executable(path: &std::path::Path, body: &str) {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::write(path, body).unwrap();
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_hook_never_receives_the_saved_token() {
+        let root = scratch("hook-env");
+        let repo = root.join("ledger-core");
+        std::fs::create_dir_all(&repo).unwrap();
+        let cwd = repo.to_string_lossy().to_string();
+        let remote = root.join("remote.git").to_string_lossy().to_string();
+        let seen = root.join("seen.txt");
+        let git = |args: &[&str]| {
+            let run = run_git_authenticated(args, &cwd, Some("harborline-token")).unwrap();
+            assert_eq!(run.exit_code, 0, "{args:?}: {}", run.stderr);
+        };
+        git(&["init", "-q", "-b", "main"]);
+        git(&["init", "-q", "--bare", &remote]);
+        git(&["config", "user.email", "dev@acme.test"]);
+        git(&["config", "user.name", "Dev"]);
+        let hooks = root.join("hooks");
+        std::fs::create_dir_all(&hooks).unwrap();
+        executable(
+            &hooks.join("pre-push"),
+            &format!("#!/bin/sh\nenv >> '{}'\n", seen.display()),
+        );
+        let hooks_path = format!("core.hooksPath={}", hooks.display());
+        git(&["commit", "-q", "--allow-empty", "-m", "start"]);
+        git(&["-c", &hooks_path, "push", "-q", &remote, "main"]);
+
+        let env = std::fs::read_to_string(&seen).expect("the hook ran");
+        assert!(!env.contains("harborline-token"));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_credential_helper_gets_the_token_every_time_git_asks() {
+        let root = scratch("it's a helper");
+        executable(
+            &root.join("gh"),
+            "#!/bin/sh\ncat >/dev/null\necho \"username=$1-$2-$3\"\necho \"password=$GH_TOKEN\"\n",
+        );
+        let path = format!("{}:/usr/bin:/bin", root.display());
+        let door = TokenDoor::open("harborline-token").unwrap();
+        let folder = door.folder().to_path_buf();
+        for _ in 0..3 {
+            let filled = Git::new()
+                .args(helper_args(Some(&door)))
+                .args(["credential", "fill"])
+                .env("PATH", &path)
+                .input("protocol=https\nhost=github.com\n\n")
+                .timeout(Duration::from_secs(20))
+                .stdout()
+                .unwrap();
+            assert!(filled.contains("username=auth-git-credential-get"));
+            assert!(filled.contains("password=harborline-token\n"));
+        }
+        let kept = std::fs::metadata(folder.join("token")).unwrap();
+        assert!(!kept.is_file(), "the token never sits in a file");
+        drop(door);
+        assert!(!folder.exists());
+        std::fs::remove_dir_all(root).unwrap();
     }
 }

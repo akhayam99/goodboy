@@ -40,6 +40,11 @@ finds one.
 - **`login_env()`** starts git with the login environment, for the one caller
   whose `pre-push` hook needs it (`remote_auth::run_git_authenticated`, which
   returns `GitError`).
+- **The saved GitHub token reaches the credential helper only.** Git and its
+  hooks start without it. The helper reads it from a private pipe that lasts as
+  long as the call (`TokenDoor` in `remote_auth/token_door.rs`), so on macOS and
+  Linux it is never written to a file. A hook runs as you, so one that looks for
+  the pipe on purpose can still read it.
 - **`english()`** forces `LC_ALL=C`. A caller that matches git's error text
   (the worktree removal retry, the fetch that tells a missing branch from an
   outage) must use it, because git translates its messages.
