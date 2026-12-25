@@ -43,8 +43,10 @@ Role or task models a project held in an older version stay as saved settings
 longer used, and **Show** lists the page and each project with **Discard**,
 behind a confirm on the button.
 
-A workspace row a folder can override says how many folders hold their own
-value (`countFoldersWithOwn`). A folder's value is marked **From project**, a
+A workspace row says how many folders hold their own value
+(`countFoldersWithOwn`) only where a screen shows and changes the folder's value:
+After merge (`useFoldersWithOwn`). A stored folder value of another setting still
+works and shows no count. A folder's value is marked **From project**, a
 session's **From session** (`levelOfSetting`, `levelChipLabel`). Which levels can
 hold a setting is one table, `OVERRIDE_REACH`; the reply, attribution and
 workflow-rule settings are workspace only and never show a chip.

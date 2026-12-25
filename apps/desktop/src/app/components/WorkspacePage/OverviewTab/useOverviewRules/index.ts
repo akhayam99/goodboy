@@ -22,8 +22,7 @@ export const useOverviewRules = ({ workspaceId }: Params): ReadonlyArray<RuleRow
         pullRequestFrom,
         merging,
         spendLimitUsd: rules.spendLimitUsd,
-        spendLimitMode: rules.spendLimitMode,
       }),
-    [level, merging, pullRequestFrom, rules.spendLimitMode, rules.spendLimitUsd],
+    [level, merging, pullRequestFrom, rules.spendLimitUsd],
   );
 };

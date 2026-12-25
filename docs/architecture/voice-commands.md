@@ -33,7 +33,7 @@ runs commands, and only commands.
 
 A command that depends on the state it finds can also ask at run time
 (`confirmNow`): archive asks only when agents are running. A `setting.set` of
-`afterMerge`, `parallelAgents` or `resolveOnGithub` always asks, and its undo does not
+`afterMerge` or `resolveOnGithub` always asks, and its undo does not
 (`canUndoUnasked`).
 
 A command can hand its step to another command once the arguments are resolved

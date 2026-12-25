@@ -193,7 +193,7 @@ Its pages sit in their own list at its left, which folds. Each page is one thing
 
 - **Editor, terminal, git** holds the apps that open your files, the built-in terminal's command status and how often Goodboy checks origin.
 - **Storage and search** ends with the search index, since the index is disk too.
-- When folders hold a value of their own for a setting, its row says how many ("2 folders use their own"). A folder's own After merge rule is marked **From project**, so you stop wondering why one folder behaves differently.
+- When folders hold an After merge rule of their own, its row says how many ("2 folders use their own"). A folder's own rule is marked **From project**, so you stop wondering why one folder behaves differently.
 
 **Also in this area**
 

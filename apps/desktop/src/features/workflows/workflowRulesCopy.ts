@@ -12,9 +12,7 @@ const capAmount = ({ usd }: AmountParams): string =>
   Number.isInteger(usd) ? `$${usd}` : `$${usd.toFixed(2)}`;
 
 const spendRuleText = ({ rules }: RulesParams): string =>
-  rules.spendLimitUsd === null
-    ? 'No limit'
-    : `${capAmount({ usd: rules.spendLimitUsd })} limit, ${rules.spendLimitMode === 'pause' ? 'pause' : 'warn'}`;
+  rules.spendLimitUsd === null ? 'No limit' : `${capAmount({ usd: rules.spendLimitUsd })} limit`;
 
 const guidanceRuleText = ({ rules }: RulesParams): string =>
   rules.standingGuidance.trim() === '' ? 'No guidance' : 'Guidance set';
