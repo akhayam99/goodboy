@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative } from 'path';
 import { describe, expect, it } from 'vitest';
+import { sourceText } from '../helpers/sourceText';
+import { treeFiles } from '../helpers/treeFiles';
 
 const SRC = join(__dirname, '..', '..');
 
@@ -12,26 +13,12 @@ const isSource = (name: string): boolean =>
   !name.endsWith('.test.ts') &&
   !name.endsWith('.test.tsx');
 
-const sources = ({ directory }: { readonly directory: string }): ReadonlyArray<string> => {
-  if (!existsSync(directory)) {
-    return [];
-  }
-  return readdirSync(directory).flatMap((entry) => {
-    if (SKIPPED.has(entry)) {
-      return [];
-    }
-    const full = join(directory, entry);
-    if (statSync(full).isDirectory()) {
-      return sources({ directory: full });
-    }
-    return isSource(entry) ? [full] : [];
-  });
-};
+const FILES: ReadonlyArray<string> = treeFiles({ directory: SRC, skipped: SKIPPED }).filter(
+  isSource,
+);
 
 const filesMentioning = ({ needle }: { readonly needle: string }): ReadonlyArray<string> =>
-  sources({ directory: SRC })
-    .filter((file) => readFileSync(file, 'utf8').includes(needle))
-    .map((file) => relative(SRC, file));
+  FILES.filter((path) => sourceText({ path }).includes(needle)).map((file) => relative(SRC, file));
 
 describe('a theme switch is one paint', () => {
   it('never wraps the swap in a document view transition', () => {
@@ -43,7 +30,7 @@ describe('a theme switch is one paint', () => {
   });
 
   it('keeps element transitions off while the palette swaps', () => {
-    const styles = readFileSync(join(SRC, 'styles.css'), 'utf8');
+    const styles = sourceText({ path: join(SRC, 'styles.css') });
 
     expect(styles).toContain('html[data-theme-switching] *,');
     expect(styles).toMatch(

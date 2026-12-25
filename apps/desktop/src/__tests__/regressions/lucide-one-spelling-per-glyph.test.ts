@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { sourceText } from '../helpers/sourceText';
+import { treeFiles } from '../helpers/treeFiles';
 
 const DESKTOP_SRC = join(__dirname, '..', '..');
 const REPO_ROOT = join(DESKTOP_SRC, '..', '..', '..');
@@ -37,27 +38,19 @@ const RESERVED_GLYPHS: Readonly<
   },
 };
 
-type ListParams = {
-  readonly dir: string;
-  readonly acc?: string[];
+type SourceFile = {
+  readonly path: string;
+  readonly source: string;
 };
 
-const listSourceFiles = ({ dir, acc = [] }: ListParams): string[] => {
-  for (const entry of readdirSync(dir)) {
-    if (SKIP_SEGMENTS.has(entry)) {
-      continue;
-    }
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) {
-      listSourceFiles({ dir: full, acc });
-      continue;
-    }
-    if (entry.endsWith('.tsx') || entry.endsWith('.ts')) {
-      acc.push(full);
-    }
-  }
-  return acc;
-};
+const SOURCES: ReadonlyArray<SourceFile> = SCANNED_ROOTS.flatMap((directory) =>
+  treeFiles({ directory, skipped: SKIP_SEGMENTS }),
+)
+  .filter((file) => file.endsWith('.tsx') || file.endsWith('.ts'))
+  .map((file) => ({
+    path: relative(REPO_ROOT, file).split(sep).join('/'),
+    source: sourceText({ path: file }),
+  }));
 
 type NamesParams = {
   readonly source: string;
@@ -88,12 +81,9 @@ const bannedImportsOf = ({ source }: BannedParams): string[] => {
 describe('lucide spellings', () => {
   it('imports one spelling per glyph: the registry spelling, never an alias', () => {
     const offenders: string[] = [];
-    for (const root of SCANNED_ROOTS) {
-      for (const file of listSourceFiles({ dir: root })) {
-        const path = relative(REPO_ROOT, file).split(sep).join('/');
-        for (const name of bannedImportsOf({ source: readFileSync(file, 'utf8') })) {
-          offenders.push(`${path} imports ${name}, use ${BANNED_ALIASES[name]}`);
-        }
+    for (const { path, source } of SOURCES) {
+      for (const name of bannedImportsOf({ source })) {
+        offenders.push(`${path} imports ${name}, use ${BANNED_ALIASES[name]}`);
       }
     }
     expect(
@@ -104,14 +94,11 @@ describe('lucide spellings', () => {
 
   it('keeps a reserved glyph inside the homes that own its meaning', () => {
     const offenders: string[] = [];
-    for (const root of SCANNED_ROOTS) {
-      for (const file of listSourceFiles({ dir: root })) {
-        const path = relative(REPO_ROOT, file).split(sep).join('/');
-        for (const name of importedNamesOf({ source: readFileSync(file, 'utf8') })) {
-          const reserved = RESERVED_GLYPHS[name];
-          if (reserved !== undefined && !reserved.homes.some((home) => path.startsWith(home))) {
-            offenders.push(`${path} imports ${name}: ${reserved.reason}`);
-          }
+    for (const { path, source } of SOURCES) {
+      for (const name of importedNamesOf({ source })) {
+        const reserved = RESERVED_GLYPHS[name];
+        if (reserved !== undefined && !reserved.homes.some((home) => path.startsWith(home))) {
+          offenders.push(`${path} imports ${name}: ${reserved.reason}`);
         }
       }
     }
@@ -119,9 +106,7 @@ describe('lucide spellings', () => {
   });
 
   it('keeps every banned alias pointing at a spelling the registry or a feature really imports', () => {
-    const corpus = SCANNED_ROOTS.flatMap((root) => listSourceFiles({ dir: root }))
-      .map((file) => readFileSync(file, 'utf8'))
-      .join('\n');
+    const corpus = SOURCES.map(({ source }) => source).join('\n');
     const unused = Object.values(BANNED_ALIASES).filter((name) => !corpus.includes(name));
     expect(unused).toEqual([]);
   });

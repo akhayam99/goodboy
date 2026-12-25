@@ -1,7 +1,9 @@
 // @vitest-environment node
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { join, relative, sep } from 'path';
+import { readFileSync } from 'fs';
+import { basename, join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { sourceText } from '../helpers/sourceText';
+import { treeFiles } from '../helpers/treeFiles';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const SOURCE_ROOTS = [
@@ -199,25 +201,22 @@ const RULES = [
   },
 ] satisfies ReadonlyArray<Rule>;
 
-const listSourceFiles = ({ dir, files = [] }: { dir: string; files?: string[] }): string[] => {
-  for (const entry of readdirSync(dir)) {
-    if (SKIP_SEGMENTS.has(entry)) {
-      continue;
-    }
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) {
-      listSourceFiles({ dir: full, files });
-      continue;
-    }
-    if (entry.includes('.test.')) {
-      continue;
-    }
-    if (entry.endsWith('.ts') || entry.endsWith('.tsx')) {
-      files.push(full);
-    }
-  }
-  return files;
+type SourceLines = {
+  readonly path: string;
+  readonly lines: ReadonlyArray<string>;
 };
+
+const isScanned = (file: string): boolean =>
+  !basename(file).includes('.test.') && (file.endsWith('.ts') || file.endsWith('.tsx'));
+
+const SOURCES: ReadonlyArray<SourceLines> = SOURCE_ROOTS.flatMap((directory) =>
+  treeFiles({ directory, skipped: SKIP_SEGMENTS }),
+)
+  .filter(isScanned)
+  .map((file) => ({
+    path: relative(REPO_ROOT, file).split(sep).join('/'),
+    lines: sourceText({ path: file }).split('\n'),
+  }));
 
 const STYLES = join(REPO_ROOT, 'apps', 'desktop', 'src', 'styles.css');
 const COLOR_CLASS =
@@ -270,20 +269,15 @@ describe('token boundaries', () => {
   it('resolves every colour class to a defined token', () => {
     const defined = definedColorNames();
     const offenders: string[] = [];
-    for (const root of SOURCE_ROOTS) {
-      for (const file of listSourceFiles({ dir: root })) {
-        const path = relative(REPO_ROOT, file).split(sep).join('/');
-        readFileSync(file, 'utf8')
-          .split('\n')
-          .forEach((line, index) => {
-            for (const match of line.matchAll(COLOR_CLASS)) {
-              const name = String(match[3]);
-              if (!defined.has(name) && !BORDER_SIDE.test(name)) {
-                offenders.push(`${path}:${index + 1} ${match[2]}-${name}`);
-              }
-            }
-          });
-      }
+    for (const { path, lines } of SOURCES) {
+      lines.forEach((line, index) => {
+        for (const match of line.matchAll(COLOR_CLASS)) {
+          const name = String(match[3]);
+          if (!defined.has(name) && !BORDER_SIDE.test(name)) {
+            offenders.push(`${path}:${index + 1} ${match[2]}-${name}`);
+          }
+        }
+      });
     }
     expect(offenders, offenders.join('\n')).toEqual([]);
   });
@@ -294,20 +288,15 @@ describe('token boundaries', () => {
 
   it.each(RULES)('$why', ({ pattern, allow }) => {
     const offenders: string[] = [];
-    for (const root of SOURCE_ROOTS) {
-      for (const file of listSourceFiles({ dir: root })) {
-        const path = relative(REPO_ROOT, file).split(sep).join('/');
-        if (allow.includes(path)) {
-          continue;
-        }
-        readFileSync(file, 'utf8')
-          .split('\n')
-          .forEach((line, index) => {
-            if (pattern.test(line)) {
-              offenders.push(`${path}:${index + 1} ${line.trim()}`);
-            }
-          });
+    for (const { path, lines } of SOURCES) {
+      if (allow.includes(path)) {
+        continue;
       }
+      lines.forEach((line, index) => {
+        if (pattern.test(line)) {
+          offenders.push(`${path}:${index + 1} ${line.trim()}`);
+        }
+      });
     }
     expect(offenders, offenders.join('\n')).toEqual([]);
   });

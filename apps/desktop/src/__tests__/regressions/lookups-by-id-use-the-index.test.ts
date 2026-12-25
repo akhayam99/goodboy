@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { sourceText } from '../helpers/sourceText';
+import { treeFiles } from '../helpers/treeFiles';
 
 const DESKTOP_SRC = join(__dirname, '..', '..');
 const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set(['node_modules', 'dist', 'gen']);
@@ -18,19 +19,6 @@ const ALLOWED: Readonly<Record<string, number>> = {
   'store/slices/worktrees/reconcileOrphanWorktrees.ts': 1,
 };
 
-const walk = (directory: string): ReadonlyArray<string> => {
-  if (!existsSync(directory)) {
-    return [];
-  }
-  return readdirSync(directory).flatMap((entry) => {
-    if (SKIPPED_DIRECTORIES.has(entry)) {
-      return [];
-    }
-    const full = join(directory, entry);
-    return statSync(full).isDirectory() ? walk(full) : [full];
-  });
-};
-
 const toPath = (full: string): string => relative(DESKTOP_SRC, full).split(sep).join('/');
 
 const isProductSource = (path: string): boolean =>
@@ -43,7 +31,9 @@ const isProductSource = (path: string): boolean =>
   !path.endsWith('/mockFixtureData.ts');
 
 const productSources = (): ReadonlyArray<string> =>
-  walk(DESKTOP_SRC).map(toPath).filter(isProductSource);
+  treeFiles({ directory: DESKTOP_SRC, skipped: SKIPPED_DIRECTORIES })
+    .map(toPath)
+    .filter(isProductSource);
 
 const countLookups = (text: string): number => (text.match(LINEAR_LOOKUP) ?? []).length;
 
@@ -57,7 +47,7 @@ const idLookupsIn = (text: string): number =>
 const measure = (): Readonly<Record<string, number>> =>
   Object.fromEntries(
     productSources()
-      .map((path) => [path, countLookups(readFileSync(join(DESKTOP_SRC, path), 'utf8'))] as const)
+      .map((path) => [path, countLookups(sourceText({ path: join(DESKTOP_SRC, path) }))] as const)
       .filter(([, count]) => count > 0),
   );
 
@@ -105,7 +95,7 @@ describe('lookups by id go through the index', () => {
 
   it('keeps every lookup by id on the index, even in an allowlisted file', () => {
     const offenders = productSources().filter(
-      (path) => idLookupsIn(readFileSync(join(DESKTOP_SRC, path), 'utf8')) > 0,
+      (path) => idLookupsIn(sourceText({ path: join(DESKTOP_SRC, path) })) > 0,
     );
 
     expect(offenders).toEqual([]);

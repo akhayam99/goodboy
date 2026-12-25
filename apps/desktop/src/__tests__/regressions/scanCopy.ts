@@ -1,5 +1,7 @@
-import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
 import { join, relative, sep } from 'path';
+import { sourceText } from '../helpers/sourceText';
+import { treeFiles } from '../helpers/treeFiles';
+import { scanCopySource, type CopyString } from './scanCopySource';
 
 const SRC_ROOT = join(__dirname, '..', '..');
 const SCANNED_ROOTS = ['features', join('app', 'components'), join('shared', 'components')];
@@ -10,29 +12,12 @@ const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([
   'MockScene',
 ]);
 
-import { scanCopySource, type CopyString } from './scanCopySource';
-
-type WalkParams = {
-  readonly directory: string;
+type SourceParams = {
+  readonly path: string;
 };
 
-const walk = ({ directory }: WalkParams): ReadonlyArray<string> => {
-  if (!existsSync(directory)) {
-    return [];
-  }
-  return readdirSync(directory).flatMap((entry) => {
-    if (SKIPPED_DIRECTORIES.has(entry)) {
-      return [];
-    }
-    const full = join(directory, entry);
-    if (statSync(full).isDirectory()) {
-      return walk({ directory: full });
-    }
-    const isSource =
-      /\.tsx?$/.test(entry) && !/\.test\.tsx?$/.test(entry) && !entry.endsWith('.d.ts');
-    return isSource ? [full] : [];
-  });
-};
+const isCopySource = ({ path }: SourceParams): boolean =>
+  /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path) && !path.endsWith('.d.ts');
 
 const SUBJECT_ROOTS = [...SCANNED_ROOTS, join('shared', 'utils'), join('store', 'slices')];
 
@@ -42,25 +27,18 @@ type RootsParams = {
 
 const pathsOf = ({ roots }: RootsParams): ReadonlyArray<string> =>
   roots
-    .flatMap((root) => walk({ directory: join(SRC_ROOT, root) }))
+    .flatMap((root) => treeFiles({ directory: join(SRC_ROOT, root), skipped: SKIPPED_DIRECTORIES }))
+    .filter((path) => isCopySource({ path }))
     .map((path) => relative(SRC_ROOT, path).split(sep).join('/'));
 
 export const copySourcePaths = (): ReadonlyArray<string> => pathsOf({ roots: SCANNED_ROOTS });
 
-type ReadParams = {
-  readonly path: string;
-};
-
-export const readCopySource = ({ path }: ReadParams): string =>
-  readFileSync(join(SRC_ROOT, path), 'utf8');
+export const readCopySource = ({ path }: SourceParams): string =>
+  sourceText({ path: join(SRC_ROOT, path) });
 
 const scannedFiles = new Map<string, ReadonlyArray<CopyString>>();
 
-type FileParams = {
-  readonly path: string;
-};
-
-const copiesOfFile = ({ path }: FileParams): ReadonlyArray<CopyString> => {
+const copiesOfFile = ({ path }: SourceParams): ReadonlyArray<CopyString> => {
   const known = scannedFiles.get(path);
   if (known !== undefined) {
     return known;

@@ -1,7 +1,9 @@
 // @vitest-environment node
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { sourceText } from '../helpers/sourceText';
+import { treeFiles } from '../helpers/treeFiles';
 import { failOnSlack } from './failOnSlack';
 
 const DESKTOP_SRC = join(__dirname, '..', '..');
@@ -39,15 +41,6 @@ const COUNTERS: ReadonlyArray<Counter> = [
   },
 ];
 
-const walk = (directory: string): ReadonlyArray<string> =>
-  readdirSync(directory).flatMap((entry) => {
-    if (SKIPPED_DIRECTORIES.has(entry)) {
-      return [];
-    }
-    const full = join(directory, entry);
-    return statSync(full).isDirectory() ? walk(full) : [full];
-  });
-
 const toPath = (full: string): string => relative(REPO_ROOT, full).split(sep).join('/');
 
 const countHandWritten = ({ text, pattern }: { text: string; pattern: RegExp }): number =>
@@ -58,11 +51,11 @@ const countHandWritten = ({ text, pattern }: { text: string; pattern: RegExp }):
 
 const measure = (pattern: RegExp): Counts =>
   Object.fromEntries(
-    walk(DESKTOP_SRC)
+    treeFiles({ directory: DESKTOP_SRC, skipped: SKIPPED_DIRECTORIES })
       .filter((full) => /\.test\.tsx?$/.test(full) && full !== HARNESS)
       .map(
         (full) =>
-          [toPath(full), countHandWritten({ text: readFileSync(full, 'utf8'), pattern })] as const,
+          [toPath(full), countHandWritten({ text: sourceText({ path: full }), pattern })] as const,
       )
       .filter(([, count]) => count > 0)
       .sort(([left], [right]) => left.localeCompare(right)),
