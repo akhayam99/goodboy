@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use tokio::time::timeout;
 
+use super::cache::MailCache;
 use super::dial::{BoxStream, Dialer, TlsDialer};
 use super::endpoint::{checked_endpoint, Endpoint};
 use super::error::MailError;
@@ -12,11 +13,15 @@ use super::wire::MailAccount;
 
 const STEP: Duration = Duration::from_secs(10);
 const ACCOUNT: Duration = Duration::from_secs(30);
+const SLICE: Duration = Duration::from_millis(2_000);
+const CACHE_BYTES: usize = 48 * 1024 * 1024;
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Limits {
     pub step: Duration,
     pub account: Duration,
+    pub slice: Duration,
+    pub cache_bytes: usize,
 }
 
 impl Default for Limits {
@@ -24,6 +29,8 @@ impl Default for Limits {
         Self {
             step: STEP,
             account: ACCOUNT,
+            slice: SLICE,
+            cache_bytes: CACHE_BYTES,
         }
     }
 }
@@ -33,6 +40,7 @@ pub(crate) struct Deps {
     pub vault: Arc<dyn PasswordVault>,
     pub dialer: Arc<dyn Dialer>,
     pub limits: Limits,
+    pub cache: Arc<MailCache>,
 }
 
 impl Deps {
@@ -41,6 +49,7 @@ impl Deps {
             vault: Arc::new(Keychain),
             dialer: Arc::new(TlsDialer),
             limits: Limits::default(),
+            cache: MailCache::shared(),
         }
     }
 }

@@ -50,6 +50,15 @@ pub(super) enum Fault {
     Silence(&'static str),
     HugeLiteral,
     ShortLiteral,
+    RefuseUid(u32),
+    HangUpOnUid(u32),
+}
+
+fn asks_for(command: &str, uid: u32) -> bool {
+    command
+        .strip_prefix("UID FETCH ")
+        .and_then(|rest| rest.split(' ').next())
+        .is_some_and(|set| set.split(',').any(|found| found == uid.to_string()))
 }
 
 #[derive(Clone)]
@@ -61,6 +70,8 @@ pub(super) struct Script {
     pub fault: Option<Fault>,
     pub is_noisy: bool,
     pub is_split: bool,
+    pub validity: u32,
+    pub delay: Duration,
 }
 
 impl Default for Script {
@@ -77,6 +88,8 @@ impl Default for Script {
             fault: None,
             is_noisy: false,
             is_split: false,
+            validity: 1,
+            delay: Duration::ZERO,
         }
     }
 }
@@ -118,6 +131,19 @@ struct Connection {
 }
 
 impl Connection {
+    async fn receive(&mut self) -> Option<()> {
+        let mut chunk = [0u8; 64 * 1024];
+        let count = self.socket.read(&mut chunk).await.ok()?;
+        if count == 0 {
+            return None;
+        }
+        if !self.script.delay.is_zero() {
+            tokio::time::sleep(self.script.delay).await;
+        }
+        self.held.extend_from_slice(&chunk[..count]);
+        Some(())
+    }
+
     async fn line(&mut self) -> Option<Vec<u8>> {
         loop {
             if let Some(end) = self.held.iter().position(|byte| *byte == b'\n') {
@@ -127,23 +153,13 @@ impl Connection {
                 }
                 return Some(line);
             }
-            let mut chunk = [0u8; 4096];
-            let count = self.socket.read(&mut chunk).await.ok()?;
-            if count == 0 {
-                return None;
-            }
-            self.held.extend_from_slice(&chunk[..count]);
+            self.receive().await?;
         }
     }
 
     async fn exact(&mut self, length: usize) -> Option<Vec<u8>> {
         while self.held.len() < length {
-            let mut chunk = [0u8; 4096];
-            let count = self.socket.read(&mut chunk).await.ok()?;
-            if count == 0 {
-                return None;
-            }
-            self.held.extend_from_slice(&chunk[..count]);
+            self.receive().await?;
         }
         Some(self.held.drain(..length).collect())
     }
@@ -272,7 +288,12 @@ impl Connection {
                     );
                 }
             }
-            "EXAMINE" => self.mailbox = literal(0)?,
+            "EXAMINE" => {
+                self.mailbox = literal(0)?;
+                reply.extend_from_slice(
+                    format!("* OK [UIDVALIDITY {}] ok\r\n", self.script.validity).as_bytes(),
+                );
+            }
             "NOOP" => {
                 while let Ok(line) = self.news.try_recv() {
                     reply.extend_from_slice(format!("{line}\r\n").as_bytes());
@@ -343,6 +364,12 @@ impl Connection {
                 .push(command.text.clone());
             let is_hit = |word: &str| command.text.starts_with(word);
             match self.script.fault {
+                Some(Fault::RefuseUid(uid)) if asks_for(&command.text, uid) => {
+                    self.send(format!("{} NO not that one\r\n", command.tag).as_bytes())
+                        .await?;
+                    continue;
+                }
+                Some(Fault::HangUpOnUid(uid)) if asks_for(&command.text, uid) => return None,
                 Some(Fault::HangUp(word)) if is_hit(word) => return None,
                 Some(Fault::Silence(word)) if is_hit(word) => {
                     tokio::time::sleep(Duration::from_secs(60)).await;
@@ -420,7 +447,10 @@ impl FakeServer {
             limits: Limits {
                 step: Duration::from_millis(800),
                 account: Duration::from_millis(2_500),
+                slice: Duration::from_secs(30),
+                cache_bytes: 16 * 1024 * 1024,
             },
+            cache: Arc::default(),
         };
         (deps, vault)
     }

@@ -105,14 +105,32 @@ a new range changes both lists.
 ## From a mail server
 
 Everything an IMAP server sends is written by a stranger. The reader in
-`apps/desktop/src-tauri/src/mail/` caps each line, literal, response and session,
-the depth and count of parsed values and the parts of one mail, and puts a
-deadline on each step and each account. HTML becomes text in Rust, and nothing a
-mail names is fetched. An `Authentication-Results` header is trusted only when
-its server id belongs to the host the mail was read from, and for each check
-only the topmost one counts. The raw header never reaches the webview. A cargo
-test fails on any command that would change or select a mailbox, and on an
-append outside the draft writer.
+`apps/desktop/src-tauri/src/mail/` caps each line, literal, response and fetch
+batch, the depth and count of parsed values and the parts of one mail, and puts
+a deadline on each response and each account.
+
+- **One bad mail costs itself.** An answer over a limit is drained and dropped
+  (`apps/desktop/src-tauri/src/mail/imap/reader.rs`). A mail the server refuses,
+  breaks on or leaves out is asked again alone, then left out
+  (`apps/desktop/src-tauri/src/mail/list.rs`).
+- **What was read is kept in memory only.** The cache is by account, box,
+  uidvalidity and uid, capped in bytes per account, oldest out first
+  (`apps/desktop/src-tauri/src/mail/cache.rs`). Forget, erase and a new
+  uidvalidity empty it. `isCut` says a box had more than the cap, `isPartial`
+  that the next read has more to bring.
+- **Text.** HTML becomes text in Rust, and nothing a mail names is fetched. A
+  web link is written after its own words with its real address. Direction
+  marks and zero width characters are dropped from text and names, never from an
+  address.
+- **Authentication results.** A header is trusted only when its server id
+  belongs to the host the mail was read from, and for each check only the
+  topmost one counts. A header that is not well formed passes nothing, because a
+  host may copy a sender's address into a comment unescaped
+  (`apps/desktop/src-tauri/src/mail/authres.rs`). The raw header never reaches
+  the webview.
+- **Writing.** A cargo test fails on any command that would change or select a
+  mailbox, and on an append outside the draft writer.
+- **Logs** carry the kind of a failure, never a host, a domain or an address.
 
 ## In a mail sender check
 

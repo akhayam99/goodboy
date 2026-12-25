@@ -90,6 +90,8 @@ pub(crate) struct MailListRequest {
 pub(crate) struct MailList {
     pub items: Vec<MailMessage>,
     pub failed_accounts: Vec<MailAccountFailure>,
+    pub is_cut: bool,
+    pub is_partial: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]

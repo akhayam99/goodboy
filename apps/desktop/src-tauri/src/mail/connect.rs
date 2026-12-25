@@ -20,7 +20,7 @@ pub(crate) async fn connect_with(
     }
     timeout(deps.limits.account, async {
         let mut session = sign_in(deps, &endpoint, &address, &request.password).await?;
-        session.examine(INBOX).await
+        session.examine(INBOX).await.map(|_| ())
     })
     .await
     .map_err(|_| MailError::Timeout(endpoint.host.clone()))??;
@@ -45,6 +45,7 @@ pub(crate) async fn connect_with(
 
 pub(crate) async fn forget_with(id: &str, deps: &Deps) -> Result<(), MailError> {
     let key = key_of(id)?;
+    deps.cache.forget(id);
     let vault = deps.vault.clone();
     blocking(move || vault.forget(&key)).await
 }

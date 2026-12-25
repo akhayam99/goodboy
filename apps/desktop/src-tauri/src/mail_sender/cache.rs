@@ -42,6 +42,13 @@ fn entry_path(dir: &Path, key: &str) -> PathBuf {
     dir.join(name)
 }
 
+pub(super) fn forget_logos(dir: &Path) -> std::io::Result<()> {
+    match fs::remove_dir_all(dir) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
+    }
+}
+
 pub(super) struct ReadParams<'a> {
     pub dir: &'a Path,
     pub key: &'a str,
@@ -211,6 +218,16 @@ mod tests {
             },
         );
         assert_eq!(fs::read_dir(dir).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn forgetting_removes_the_folder_and_a_missing_one_is_fine() {
+        let scratch = Scratch::new();
+        let dir = logo_dir(scratch.path());
+        put(&dir, "acme.example", None, LOGO_BUDGET);
+        forget_logos(&dir).unwrap();
+        assert!(!dir.exists());
+        forget_logos(&dir).unwrap();
     }
 
     #[cfg(unix)]

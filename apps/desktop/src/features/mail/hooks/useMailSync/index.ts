@@ -6,6 +6,8 @@ import { isMainOrOnlyWindow } from '../../../workspace/isMainOrOnlyWindow';
 import { mailCommands } from '../../mailCommands';
 import { reportMailWatch } from '../../reportMailWatch';
 
+const FOCUS_EVERY_MS = 30 * 1000;
+
 type Params = {
   readonly workspaceId: WorkspaceId;
   readonly shownKey: string;
@@ -49,11 +51,21 @@ export const useMailSync = ({ workspaceId, shownKey }: Params): void => {
       }
       unlisten = stop;
     });
-    window.addEventListener('focus', reload);
+    let focusReadAt = 0;
+    const reloadOnFocus = (): void => {
+      const readAt = useAppStore.getState().mailInboxes[workspaceId]?.readAt ?? 0;
+      const now = Date.now();
+      if (now - Math.max(readAt, focusReadAt) < FOCUS_EVERY_MS) {
+        return;
+      }
+      focusReadAt = now;
+      reload();
+    };
+    window.addEventListener('focus', reloadOnFocus);
     return () => {
       isLive = false;
       unlisten?.();
-      window.removeEventListener('focus', reload);
+      window.removeEventListener('focus', reloadOnFocus);
     };
   }, [workspaceId]);
 };

@@ -62,10 +62,13 @@ const SECRET_MAIL = (): MailMessage =>
 type ListedParams = {
   readonly items?: ReadonlyArray<MailMessage>;
   readonly failed?: ReadonlyArray<MailAccountId>;
+  readonly isPartial?: boolean;
 };
 
-const listed = ({ items = [], failed = [] }: ListedParams = {}): MailList => ({
+const listed = ({ items = [], failed = [], isPartial = false }: ListedParams = {}): MailList => ({
   items,
+  isCut: false,
+  isPartial,
   failedAccounts: failed.map((accountId) => ({
     accountId,
     kind: 'network',
@@ -84,6 +87,7 @@ const stubMail = ({ handlers = {} }: HandlerParams = {}) => {
     mail_connect: (args: { readonly request: { readonly address: string } }) =>
       args.request.address === HOME.address ? HOME : WORK,
     mail_forget: undefined,
+    mail_forget_logos: undefined,
     mail_list: listed({ items: [SECRET_MAIL()] }),
     ...handlers,
   };
@@ -241,7 +245,7 @@ describe('disconnecting and choosing mailboxes', () => {
     const result = await useAppStore.getState().eraseMailData();
 
     expect(result.isOk).toBe(true);
-    expect(commands).toEqual(['mail_forget']);
+    expect(commands).toEqual(['mail_forget', 'mail_forget_logos']);
     expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toEqual([]);
     expect(await rowsOf({ sql: 'SELECT id FROM mail_hides' })).toEqual([]);
     expect(useAppStore.getState().mailInboxes).toEqual({});
@@ -316,16 +320,16 @@ describe('loading mail', () => {
     expect(useAppStore.getState().mailInboxes[harborline]?.list?.failedAccounts).toHaveLength(1);
   });
 
-  it('drops the answer of an older request', async () => {
+  it('shares a running read and runs once more after it', async () => {
     let answerFirst: (value: MailList) => void = () => undefined;
-    let isFirst = true;
+    let reads = 0;
     stubMail({
       handlers: {
         mail_list: () => {
-          if (!isFirst) {
+          reads += 1;
+          if (reads > 1) {
             return listed();
           }
-          isFirst = false;
           return new Promise<MailList>((resolve) => {
             answerFirst = resolve;
           });
@@ -333,13 +337,49 @@ describe('loading mail', () => {
       },
     });
 
-    const older = load();
-    await vi.waitFor(() => expect(isFirst).toBe(false));
-    await load();
+    const first = load();
+    await vi.waitFor(() => expect(reads).toBe(1));
+    const second = load();
+    const third = load();
     answerFirst(listed({ items: [SECRET_MAIL()] }));
-    await older;
+    await Promise.all([first, second, third]);
 
+    expect(reads).toBe(2);
     expect(inboxItems()).toEqual([]);
+  });
+
+  it('reads again while the answer is partial and shows each part', async () => {
+    let reads = 0;
+    stubMail({
+      handlers: {
+        mail_list: () => {
+          reads += 1;
+          return listed({ items: [SECRET_MAIL()], isPartial: reads < 3 });
+        },
+      },
+    });
+
+    await load();
+
+    expect(reads).toBe(3);
+    expect(inboxItems()).toHaveLength(1);
+    expect(useAppStore.getState().mailInboxes[harborline]?.list?.isPartial).toBe(false);
+  });
+
+  it('stops reading a box that stays partial', async () => {
+    let reads = 0;
+    stubMail({
+      handlers: {
+        mail_list: () => {
+          reads += 1;
+          return listed({ isPartial: true });
+        },
+      },
+    });
+
+    await load();
+
+    expect(reads).toBe(40);
   });
 
   it('drops the mail of a mailbox disconnected while it was read', async () => {

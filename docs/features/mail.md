@@ -18,7 +18,7 @@ Zones two and three fold from their title, and Goodboy remembers it. The search 
 
 ### Reading a mail
 
-A mail opens beside the group it came from, as plain text, with attachments listed and never opened.
+A mail opens beside the group it came from, as plain text, with attachments listed and never opened. A link of a formatted mail is written after its words with its real address.
 
 A link shows as text with its real host beside it, and opens only after you confirm. A mail with a code or a sign-in link stays closed, and its subject stays hidden. A mail that imitates someone you write to stays closed until you press **Show text**, and its links stay off.
 
@@ -52,7 +52,7 @@ The page says where to make an app password for Google and Apple. The server nam
 
 ## Under the hood
 
-- **What needs you**: the view comes from `mailViewOf` in `apps/desktop/src/features/mail/view/mailViewOf.ts`, and the page from `apps/desktop/src/features/mail/components/MailPage/index.tsx`. `loadMail` reads 30 days. Marks and hides live in the database, the mail itself only in memory.
+- **What needs you**: the view comes from `mailViewOf` in `apps/desktop/src/features/mail/view/mailViewOf.ts`, and the page from `apps/desktop/src/features/mail/components/MailPage/index.tsx`. `loadMail` reads 30 days, and reads again while there is more to bring (`apps/desktop/src/store/slices/mail/loadMail.ts`). Marks and hides live in the database, the mail itself only in memory.
 - **Reading a mail**: links go through `apps/desktop/src/features/mail/components/MailReader/MailProseLink.tsx` and `requestOpenLink`. A private mail never draws its text (`MailReaderPane.tsx`).
 - **The next step**: `useMailDock` in `apps/desktop/src/features/mail/hooks/useMailDock/index.ts` over the functions in `apps/desktop/src/features/mail/work/`. `readMailAnswer` is the only way a mail reaches a model.
 - **Check sender**: `senderCheckOf` in `apps/desktop/src/features/mail/view/senderCheckOf.ts`. The logo is asked only for a verified mail (`useSenderLogo`), the domain age only on the press (`useSenderCheck`).

@@ -459,6 +459,7 @@ pub fn run() {
             calendar::alerts_commands::calendar_chip_act,
             mail::commands::mail_connect,
             mail::commands::mail_forget,
+            mail_sender::commands::mail_forget_logos,
             mail::commands::mail_list,
             mail::commands::mail_text,
             mail::commands::mail_watch,

@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
 import {
   brandId,
@@ -95,7 +95,12 @@ const FAKE = () =>
 
 type ListParams = { readonly items: ReadonlyArray<MailMessage> };
 
-const listed = ({ items }: ListParams): MailList => ({ items, failedAccounts: [] });
+const listed = ({ items }: ListParams): MailList => ({
+  items,
+  failedAccounts: [],
+  isCut: false,
+  isPartial: false,
+});
 
 type Handlers = Readonly<Record<string, unknown>>;
 
@@ -280,7 +285,7 @@ describe('the mail page', () => {
       },
     });
 
-    fireEvent.focus(window);
+    await act(() => useAppStore.getState().loadMail({ workspaceId: harborline }));
 
     await screen.findByText("Couldn't read your mail", undefined, WAIT);
     screen.getByRole('button', { name: /^Open Nora Vale/ });

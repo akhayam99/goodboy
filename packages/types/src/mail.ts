@@ -76,6 +76,8 @@ export type MailListRequest = Readonly<{
 export type MailList = Readonly<{
   items: ReadonlyArray<MailMessage>;
   failedAccounts: ReadonlyArray<MailAccountFailure>;
+  isCut: boolean;
+  isPartial: boolean;
 }>;
 
 export type MailDraftRequest = Readonly<{

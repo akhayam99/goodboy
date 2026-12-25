@@ -5,6 +5,8 @@ pub(crate) const MAX_LITERAL_BYTES: usize = 2 * 1024 * 1024;
 pub(crate) const MAX_RESPONSE_BYTES: usize = 4 * 1024 * 1024;
 pub(crate) const MAX_SESSION_BYTES: usize = 96 * 1024 * 1024;
 const MAX_LITERALS: usize = 200;
+const MAX_DRAINED_BYTES: usize = 32 * 1024 * 1024;
+const MAX_DRAINED_LITERALS: usize = 10_000;
 const CHUNK_BYTES: usize = 16 * 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -107,6 +109,24 @@ impl Buffer {
         Ok(found)
     }
 
+    async fn discard<S: AsyncRead + Unpin>(
+        &mut self,
+        stream: &mut S,
+        length: usize,
+    ) -> Result<(), ReadError> {
+        let mut left = length;
+        loop {
+            let taken = left.min(self.held.len() - self.start);
+            self.start += taken;
+            self.scanned = self.start;
+            left -= taken;
+            if left == 0 {
+                return Ok(());
+            }
+            self.more(stream).await?;
+        }
+    }
+
     pub(crate) async fn response<S: AsyncRead + Unpin>(
         &mut self,
         stream: &mut S,
@@ -114,21 +134,37 @@ impl Buffer {
         let mut chunks = Vec::new();
         let mut size = 0usize;
         let mut literals = 0usize;
+        let mut drained = 0usize;
+        let mut is_over = false;
         loop {
             let line = self.line(stream).await?;
             size = size.saturating_add(line.len());
             let literal = literal_length(&line);
-            chunks.push(Chunk::Text(line));
+            if !is_over {
+                chunks.push(Chunk::Text(line));
+            }
             let Some(length) = literal else {
+                if is_over {
+                    chunks.clear();
+                }
                 return Ok(chunks);
             };
             let length = length?;
             literals += 1;
             size = size.saturating_add(length);
-            if length > MAX_LITERAL_BYTES || size > MAX_RESPONSE_BYTES || literals > MAX_LITERALS {
+            is_over = is_over
+                || length > MAX_LITERAL_BYTES
+                || size > MAX_RESPONSE_BYTES
+                || literals > MAX_LITERALS;
+            if !is_over {
+                chunks.push(Chunk::Literal(self.exact(stream, length).await?));
+                continue;
+            }
+            drained = drained.saturating_add(length);
+            if drained > MAX_DRAINED_BYTES || literals > MAX_DRAINED_LITERALS {
                 return Err(ReadError::TooBig);
             }
-            chunks.push(Chunk::Literal(self.exact(stream, length).await?));
+            self.discard(stream, length).await?;
         }
     }
 }

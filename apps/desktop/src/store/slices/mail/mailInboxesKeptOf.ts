@@ -20,6 +20,7 @@ export const mailInboxesKeptOf = ({ inboxes, isKept }: Params): MailState['mailI
       }
       const { items, failedAccounts } = inbox.list;
       const list = {
+        ...inbox.list,
         items: items.filter(({ accountId }) => isKept({ workspaceId, accountId })),
         failedAccounts: failedAccounts.filter(({ accountId }) =>
           isKept({ workspaceId, accountId }),
