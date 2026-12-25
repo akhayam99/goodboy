@@ -1,4 +1,4 @@
-import { ObjectOverflowMenu } from '../../../actions/components/ObjectOverflowMenu';
+import { ObjectOverflowMenu } from '../../../actions/ObjectOverflowMenu';
 import type { MailActions } from '../../hooks/useMailActions';
 import type { MailEntry } from '../../view/mailEntryTypes';
 import type { MailOpen } from '../mailOpenTypes';

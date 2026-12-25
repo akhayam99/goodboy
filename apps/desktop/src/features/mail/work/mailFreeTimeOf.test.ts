@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { brandId, type CalendarEvent, type CalendarSourceId } from '@goodboy/types';
-import { usePinnedTimeZone } from '../../../test/usePinnedTimeZone';
 import { MAIL_NOW, mailMessageOf } from '../view/testing/mailMessageOf';
 import { mailFreeTimeOf } from './mailFreeTimeOf';
-
-usePinnedTimeZone({ timeZone: 'Europe/Rome' });
 
 type EventParams = {
   readonly day: number;
@@ -39,16 +36,16 @@ const ask = (text: string, events: ReadonlyArray<CalendarEvent> = []) =>
 
 describe('mailFreeTimeOf', () => {
   it.each([
-    ['Can we talk Thursday at 15:00?', at(31, 15)],
-    ['Ci sentiamo giovedì alle 15?', at(31, 15)],
-    ['Does tomorrow at 3pm work?', at(26, 15)],
-    ['Call on 29 December at 10:30?', at(29, 10, 30)],
-    ['Call on December 29, 10:30 am?', at(29, 10, 30)],
-    ['Ci vediamo il 29/12 alle 11', at(29, 11)],
-    ['Meet on 2026-12-30 at 09:00', at(30, 9)],
-    ['Thursday 31 December at 15:00', at(31, 15)],
-  ])('reads %s', (text, from) => {
-    expect(ask(text)?.from).toBe(from);
+    ['Can we talk Thursday at 15:00?', 31, 15, 0],
+    ['Ci sentiamo giovedì alle 15?', 31, 15, 0],
+    ['Does tomorrow at 3pm work?', 26, 15, 0],
+    ['Call on 29 December at 10:30?', 29, 10, 30],
+    ['Call on December 29, 10:30 am?', 29, 10, 30],
+    ['Ci vediamo il 29/12 alle 11', 29, 11, 0],
+    ['Meet on 2026-12-30 at 09:00', 30, 9, 0],
+    ['Thursday 31 December at 15:00', 31, 15, 0],
+  ])('reads %s', (text, day, hour, minute) => {
+    expect(ask(text)?.from).toBe(at(day, hour, minute));
   });
 
   it.each([
