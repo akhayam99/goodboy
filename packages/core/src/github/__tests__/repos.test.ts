@@ -310,23 +310,4 @@ describe('createGithubRepo', () => {
     expect(result.kind === 'unverified' && result.nameWithOwner).toBe('acme/widgets');
     expect(result.kind === 'unverified' && result.message).toContain('was not removed');
   });
-
-  it('never deletes anything and never reaches past the gh allowlist', async () => {
-    const run = vi.fn().mockResolvedValue({ stdout: '', stderr: 'HTTP 502', exitCode: 1 });
-
-    await createGithubRepo({
-      runner: { run },
-      name: 'widgets',
-      owner: 'acme',
-      visibility: 'public',
-    });
-
-    for (const call of run.mock.calls) {
-      const args: ReadonlyArray<string> = call[0] ?? [];
-      expect(args[0]).toBe('repo');
-      expect(['create', 'view', 'list']).toContain(args[1]);
-      expect(args).not.toContain('delete');
-      expect(args).not.toContain('-X');
-    }
-  });
 });

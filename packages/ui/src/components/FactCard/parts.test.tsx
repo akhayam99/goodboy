@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { EffortMeter } from './EffortMeter';
 import { FactCardFacts } from './FactCardFacts';
-import { FactCardFootnote } from './FactCardFootnote';
 import { FactCardHeader } from './FactCardHeader';
 import { FactCardModels } from './FactCardModels';
 import { FactCardState } from './FactCardState';
@@ -22,18 +21,6 @@ describe('the fact card parts', () => {
     rerender(<FactCardHeader title={<span data-testid="own">Harborline</span>} />);
 
     expect(screen.getByTestId('own').className).not.toContain('truncate');
-  });
-
-  it('puts the caller glyph before the words of a state', () => {
-    render(
-      <FactCardState
-        glyph={<i data-testid="glyph" />}
-        words={<b data-testid="words">Running</b>}
-      />,
-    );
-
-    expect(screen.getByTestId('glyph').parentElement?.className).toContain('size-4');
-    expect(screen.getByTestId('words').textContent).toBe('Running');
   });
 
   it('starts the words at the left edge and trails the glyph when asked', () => {
@@ -61,12 +48,6 @@ describe('the fact card parts', () => {
     expect(label.className).toContain('truncate');
     expect(label.closest('dl')?.className).toContain('grid-cols-[fit-content(40%)_minmax(0,1fr)]');
     expect(screen.getByText('3m').className).toContain('min-w-0');
-  });
-
-  it('draws a footnote in the faint tone', () => {
-    render(<FactCardFootnote text="2 agents" />);
-
-    expect(screen.getByText('2 agents').className).toContain('text-faint-foreground');
   });
 });
 

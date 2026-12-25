@@ -11,13 +11,6 @@ const WITH_IMAGE = '![board](https://example.com/board.png)';
 afterEach(cleanup);
 
 describe('DescriptionSection', () => {
-  it('renders the prose instead of the markdown source', () => {
-    render(<DescriptionSection text={SOURCE} />);
-
-    expect(screen.getByRole('heading', { name: 'Goal' })).toBeDefined();
-    expect(screen.queryByText('## Goal')).toBeNull();
-  });
-
   it('keeps a description that is one code fence rendered as a code block', () => {
     const { container } = render(<DescriptionSection text={FENCED} />);
 

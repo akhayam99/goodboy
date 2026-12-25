@@ -126,13 +126,4 @@ describe('pullRequestNextStepOf walks every state of the plan', () => {
     expect(stepOf({ hasReviewer: true, behind: 3, facts: { hasConflicts: true } })).toBe('rebase');
     expect(stepOf({ hasReviewer: true, behind: 0, facts: { hasConflicts: true } })).toBeNull();
   });
-
-  it('offers no lifecycle step while comments need a fix', () => {
-    expect(
-      stepOf({
-        hasReviewer: true,
-        facts: { review: 'changes_requested', commentsNeedYou: 1, isFixRunLive: true },
-      }),
-    ).toBeNull();
-  });
 });

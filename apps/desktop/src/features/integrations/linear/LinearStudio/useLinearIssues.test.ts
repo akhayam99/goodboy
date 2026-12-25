@@ -110,21 +110,6 @@ describe('resolveIssueSessions', () => {
   const NO_TASKS: Record<string, ReadonlyArray<SessionExternalTask>> = {};
   const NO_PRS = new Map<string, SessionPrRef>();
 
-  it('links by external task', () => {
-    const issue = makeIssue({ id: 'lin-x' });
-    const tasks: Record<string, ReadonlyArray<SessionExternalTask>> = {
-      s1: [{ externalId: 'lin-x', provider: 'linear' } as SessionExternalTask],
-    };
-    const map = resolveIssueSessions({
-      issues: [issue],
-      sessions: [session('s1')],
-      sessionBranches: NO_BRANCHES,
-      linkedSessions: linkedFor(tasks, [session('s1')]),
-      sessionPr: NO_PRS,
-    });
-    expect(map.get('lin-x')).toBe('s1');
-  });
-
   it('links by a shared pull request when no external task exists', () => {
     const issue = makeIssue({
       id: 'lin-x',

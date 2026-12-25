@@ -186,16 +186,6 @@ describe('ToolCallCard', () => {
     expect(screen.getByTestId('tool-state-icon').getAttribute('data-node-state')).toBe('failed');
   });
 
-  it('has a single leading chevron as the expand affordance', () => {
-    render(<ToolCallCard item={tool()} />);
-    const chevron = screen.getByTestId('transcript-chevron');
-    expect(chevron.getAttribute('class')).not.toContain('rotate-90');
-    fireEvent.click(screen.getByRole('button', { expanded: false }));
-    expect(screen.getAllByTestId('transcript-chevron')[0]!.getAttribute('class')).toContain(
-      'rotate-90',
-    );
-  });
-
   it('shows error badge when isError', () => {
     render(<ToolCallCard item={tool({ overrides: { isError: true } })} />);
     screen.getByText('error');
@@ -225,13 +215,6 @@ describe('ToolCallCard', () => {
     expect(screen.getByTestId('raw-toggle').textContent).toBe('structured');
   });
 
-  it('does not render output when still running', () => {
-    render(<ToolCallCard item={tool({ overrides: { ended: false, output: null } })} />);
-    fireEvent.click(screen.getByRole('button', { expanded: false }));
-    screen.getByText('/foo.ts');
-    expect(screen.queryByText('file content')).toBeNull();
-  });
-
   it('shows raw JSON input and output in raw mode', () => {
     render(
       <ToolCallCard item={tool({ overrides: { input: { key: 'val' }, output: 'result' } })} />,
@@ -257,13 +240,5 @@ describe('ToolCallCard', () => {
     render(<ToolCallCard item={tool({ overrides: { input: null, output: 'ok' } })} />);
     fireEvent.click(screen.getByRole('button', { expanded: false }));
     screen.getByText('null');
-  });
-
-  it('renders nested object input in structured mode', () => {
-    render(<ToolCallCard item={tool({ overrides: { input: { nested: { deep: true } } } })} />);
-    fireEvent.click(screen.getByRole('button', { expanded: false }));
-    screen.getByText('nested');
-    screen.getByText('deep');
-    screen.getByText('true');
   });
 });

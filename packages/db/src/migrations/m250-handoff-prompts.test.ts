@@ -61,16 +61,6 @@ describe('m250 handoff prompts', () => {
     expect(await foreignKeyViolations(db)).toEqual([]);
   });
 
-  it('drops the unread resolve session settings table', async () => {
-    const db = await seed();
-
-    await migrateThrough({ db, version: 250 });
-
-    expect(
-      await db.select("SELECT name FROM sqlite_master WHERE name = 'resolve_session_settings'"),
-    ).toEqual([]);
-  });
-
   it('leaves the old schema whole when the migration stops halfway, then applies cleanly', async () => {
     const source = await seed();
     let hasFailed = false;

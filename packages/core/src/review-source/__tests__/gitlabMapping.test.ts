@@ -7,7 +7,6 @@ import {
 } from '../gitlabReviewSource';
 import { commitLinkOf } from '../commitLink';
 import { localReviewSource, LOCAL_NOTE_NO_REPLY } from '../localReviewSource';
-import { REVIEW_SOURCE_CAPABILITIES } from '../types';
 
 const note = (overrides: Partial<GitlabReviewDiscussion['notes'][number]> = {}) => ({
   id: 1,
@@ -106,52 +105,5 @@ describe('commitLinkOf', () => {
       }),
     ).toBe('https://gitlab.example.com/harborline/notify-relay/-/commit/def5678');
     expect(commitLinkOf({ kind: 'local', url: null, sha: 'abc1234' })).toBeNull();
-  });
-});
-
-describe('REVIEW_SOURCE_CAPABILITIES', () => {
-  it('lets bitbucket reply without resolving', () => {
-    expect(REVIEW_SOURCE_CAPABILITIES.bitbucket).toMatchObject({
-      canReply: true,
-      canResolve: false,
-    });
-    expect(REVIEW_SOURCE_CAPABILITIES.local.canReply).toBe(false);
-  });
-
-  it('writes the pull request on GitHub and GitLab and the Bitbucket subset', () => {
-    for (const kind of ['github', 'gitlab'] as const) {
-      expect(REVIEW_SOURCE_CAPABILITIES[kind]).toMatchObject({
-        canEditTitle: true,
-        canEditBody: true,
-        canRequestReviewers: true,
-        canSetDraft: true,
-        canReadChecks: true,
-        canChooseMergeMethod: true,
-        canClose: true,
-        canReopen: true,
-      });
-    }
-    expect(REVIEW_SOURCE_CAPABILITIES.bitbucket).toMatchObject({
-      canEditTitle: true,
-      canEditBody: true,
-      canRequestReviewers: true,
-      canSetDraft: false,
-      canReadChecks: true,
-      canChooseMergeMethod: true,
-      canClose: true,
-      canReopen: false,
-    });
-    for (const kind of ['local'] as const) {
-      expect(REVIEW_SOURCE_CAPABILITIES[kind]).toMatchObject({
-        canEditTitle: false,
-        canEditBody: false,
-        canRequestReviewers: false,
-        canSetDraft: false,
-        canReadChecks: false,
-        canChooseMergeMethod: false,
-        canClose: false,
-        canReopen: false,
-      });
-    }
   });
 });

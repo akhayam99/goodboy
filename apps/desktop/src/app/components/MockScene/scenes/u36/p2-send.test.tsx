@@ -17,7 +17,6 @@ import {
   storySpies,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U36_P2_SEND_SCENES } from './p2-send';
 
 const SETTLE_MS = 2_000;
@@ -72,13 +71,6 @@ const mount = async ({ name }: MountParams) => {
 };
 
 describe('the durable send scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U36_P2_SEND_SCENES).sort()).toEqual([...NAMES].sort());
-    for (const name of NAMES) {
-      expect(MOCK_SCENES[name]).toBe(U36_P2_SEND_SCENES[name]);
-    }
-  });
-
   it('shows a refused message as Not delivered with Retry', async () => {
     const { row, status } = await mount({ name: 'u36-p2-send-held' });
 

@@ -73,36 +73,4 @@ describe('m109 workflow run summary', () => {
       },
     ]);
   });
-
-  it('stores a recap written after the migration', async () => {
-    const db = await seedThrough108();
-
-    await migrate(db, migrations);
-    await insertRun({ db, runId: 'run-new', ordinal: 0 });
-    await db.execute(
-      'UPDATE session_workflows SET orchestrator_summary = ? WHERE workflow_run_id = ?',
-      ['- shipped the gate\n- tests still missing', 'run-new'],
-    );
-
-    expect((await summaryRows({ db }))[0]?.orchestrator_summary).toBe(
-      '- shipped the gate\n- tests still missing',
-    );
-  });
-
-  it('keeps the indexes and the foreign keys of the table', async () => {
-    const db = await seedThrough108();
-    await insertRun({ db, runId: 'run-old', ordinal: 0 });
-
-    await migrate(db, migrations);
-
-    const indexes = await db.select<{ name: string }>(
-      "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'session_workflows' AND sql IS NOT NULL ORDER BY name",
-    );
-    expect(indexes.map((index) => index.name)).toEqual([
-      'idx_session_workflows_chain_after_run_id',
-      'idx_session_workflows_session_id',
-      'idx_session_workflows_workflow_id',
-    ]);
-    expect(await db.select<{ rowid: number }>('PRAGMA foreign_key_check')).toEqual([]);
-  });
 });

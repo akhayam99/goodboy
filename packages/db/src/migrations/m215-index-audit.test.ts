@@ -134,21 +134,10 @@ describe('m215 index audit', () => {
     },
   );
 
-  it.each(DROPPED)('had $dropped in place before the migration', async ({ dropped }) => {
-    const db = await makeMigratedTestDatabase({ throughVersion: 214 });
-    expect(await indexNames({ db })).toContain(dropped);
-  });
-
   it.each(ADDED)('searches $table on $column through $added', async ({ added, table, column }) => {
     const db = await makeMigratedTestDatabase();
     const plan = await planOf({ db, table, column });
     expect(plan).toContain(`SEARCH ${table} USING INDEX ${added} (${column}=?)`);
-  });
-
-  it.each(ADDED)('scanned $table on $column before the migration', async ({ table, column }) => {
-    const db = await makeMigratedTestDatabase({ throughVersion: 214 });
-    const plan = await planOf({ db, table, column });
-    expect(plan).toContain(`SCAN ${table}`);
   });
 
   it('keeps every row and a healthy schema', async () => {

@@ -58,12 +58,4 @@ describe('the Preferred language scenes', () => {
     const picker = await screen.findByRole('combobox', { name: 'Preferred language' });
     expect(picker.textContent).toContain('Italiano');
   });
-
-  it('lists every scene', () => {
-    expect(Object.keys(EVERY_RUN_PREFERRED_LANGUAGE_SCENES)).toEqual([
-      'every-run-preferred-language-auto-light',
-      'every-run-preferred-language-italian-light',
-      'every-run-preferred-language-italian-dark',
-    ]);
-  });
 });

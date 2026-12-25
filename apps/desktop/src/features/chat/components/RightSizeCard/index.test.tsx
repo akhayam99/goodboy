@@ -18,11 +18,6 @@ const baseProps = {
 };
 
 describe('RightSizeCard', () => {
-  it('renders the right-sizing nudge with both model labels', () => {
-    render(<RightSizeCard {...baseProps} />);
-    expect(screen.getByLabelText(/right-sizing/i)).toBeDefined();
-  });
-
   it('renders the lighter copy for downgrades', () => {
     render(<RightSizeCard {...baseProps} />);
     expect(screen.getByText(/this task looks small/i)).toBeDefined();

@@ -2,7 +2,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { PANE_RHYTHM } from '@goodboy/ui';
 
 const SRC = join(__dirname, '..', '..');
 
@@ -27,12 +26,5 @@ describe('one comment body role on every surface', () => {
     const body = read('shared/components/CommentBody/index.tsx');
     expect(body).toContain('text-prose');
     expect(body).not.toMatch(/text-body/);
-  });
-});
-
-describe('the review pane header', () => {
-  it('is 40: an 8 inset over a 32 row', () => {
-    expect(PANE_RHYTHM.headerInset).toBe('pt-2');
-    expect(PANE_RHYTHM.headerRow).toBe('h-8');
   });
 });

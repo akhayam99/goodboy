@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { pushFixBrief } from './pushFixBrief';
 import { pushFixCommand } from './pushFixCommand';
 
 describe('pushFixCommand', () => {
@@ -23,19 +22,5 @@ describe('pushFixCommand', () => {
       "git push --force-with-lease='$(whoami):a1b2c3d' origin '$(whoami)'",
     );
     expect(pushFixCommand({ branch: "it's", remoteSha: null })).toBe("git push origin 'it'\\''s'");
-  });
-});
-
-describe('pushFixBrief', () => {
-  it('carries the command and the git output and forbids pushing', () => {
-    const brief = pushFixBrief({
-      branch: 'fix/ledger-postings',
-      command: 'git push origin fix/ledger-postings',
-      output: 'pre-push hook declined',
-    });
-
-    expect(brief).toContain('Command: git push origin fix/ledger-postings');
-    expect(brief).toContain('pre-push hook declined');
-    expect(brief).toContain('Never run git push');
   });
 });

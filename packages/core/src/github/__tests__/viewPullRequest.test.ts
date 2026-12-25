@@ -44,12 +44,4 @@ describe('viewPullRequest', () => {
     expect(calls[0]?.slice(0, 5)).toEqual(['pr', 'view', '412', '--repo', 'acme/ledger-core']);
     expect(pr).toMatchObject({ number: 412, state: 'merged', mergedAt: '2026-09-30T10:00:00Z' });
   });
-
-  it('answers null when gh cannot find it', async () => {
-    const { runner } = runnerOf({ stdout: '', stderr: 'no pull requests found', exitCode: 1 });
-
-    await expect(
-      viewPullRequest({ runner, repo: 'acme/ledger-core', number: 9 }),
-    ).resolves.toBeNull();
-  });
 });

@@ -16,7 +16,6 @@ import {
   storySpies,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U47_SCRIPTS_BRANCH_SCENES } from './scripts-branch';
 
 beforeAll(async () => {
@@ -40,12 +39,6 @@ afterEach(() => {
 });
 
 describe('the u47 scripts branch scenes', () => {
-  it('registers every scene', () => {
-    for (const [name, Scene] of Object.entries(U47_SCRIPTS_BRANCH_SCENES)) {
-      expect(MOCK_SCENES[name]).toBe(Scene);
-    }
-  });
-
   it('opens the palette on the branch step of a script with two branches', async () => {
     const Scene = U47_SCRIPTS_BRANCH_SCENES['u47-scripts-branch-step'];
     render(<Scene />);

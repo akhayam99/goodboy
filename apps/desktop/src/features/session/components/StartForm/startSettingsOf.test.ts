@@ -35,10 +35,6 @@ describe('startSettingsOf', () => {
     expect(keys).toEqual(['where', 'level', 'limit', 'guidance']);
   });
 
-  it('has no replies setting, which stays in Settings', () => {
-    expect(keysOf({ kind: 'lead' })).not.toContain('replies');
-  });
-
   it('marks the changed settings', () => {
     const items = startSettingsOf({ kind: 'lead', nodes: NODES, changed: ['limit'] });
 

@@ -76,10 +76,4 @@ describe('findById', () => {
     expect(findById(second, 'ledger-core')).toBeUndefined();
     expect(findById(first, 'ledger-core')).toBe(ledger);
   });
-
-  it('accepts readonly lists of a wider row type', () => {
-    const rows: ReadonlyArray<Row & { readonly extra: number }> = [{ ...ledger, extra: 1 }];
-
-    expect(findById(rows, 'ledger-core')?.extra).toBe(1);
-  });
 });

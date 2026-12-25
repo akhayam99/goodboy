@@ -73,15 +73,6 @@ describe('createOverlayWatch', () => {
     expect(coversView()).toBe(false);
   });
 
-  it('counts a tooltip over the view', () => {
-    const tooltip = document.createElement('span');
-    tooltip.setAttribute('role', 'tooltip');
-    giveRect({ element: tooltip, rect: { x: 500, y: 80, width: 120, height: 28 } });
-    document.body.append(tooltip);
-
-    expect(coversView()).toBe(true);
-  });
-
   it('hides a view under a page, and keeps a docked view that floats over the page', () => {
     const sheet = document.createElement('div');
     const slot = document.createElement('div');

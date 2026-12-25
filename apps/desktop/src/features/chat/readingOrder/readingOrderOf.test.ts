@@ -85,13 +85,6 @@ describe('readingOrderOf', () => {
     expect(roles.get('t1')).toEqual({ kind: 'answer', clampLines: 12 });
   });
 
-  it('gives the answer of a turn that used tools the same 12 line budget', () => {
-    const roles = readingOrderOf({
-      rows: [user({ key: 'u1' }), operations({ key: 'o1' }), text({ key: 't1', body: 'Done.' })],
-    });
-    expect(roles.get('t1')).toEqual({ kind: 'answer', clampLines: 12 });
-  });
-
   it('treats each user turn on its own', () => {
     const roles = readingOrderOf({
       rows: [

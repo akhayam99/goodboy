@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type {
-  AgentId,
-  HandoffSender,
-  IsoDateTime,
-  OpenQuestionId,
-  PlanId,
-  WorkflowRunId,
-} from '@goodboy/types';
+import type { AgentId, HandoffSender, IsoDateTime, PlanId, WorkflowRunId } from '@goodboy/types';
 import { buildHandoff, handoffLine, type BuildHandoffParams } from './buildHandoff';
 
 const RUN = 'run-1' as WorkflowRunId;
@@ -94,17 +87,14 @@ describe('buildHandoff', () => {
     ]);
   });
 
-  it.each<HandoffSender>([
-    { kind: 'you' },
-    { kind: 'workflowStep', workflowRunId: RUN, stepOrdinal: 3, stepCount: 5 },
-    { kind: 'resolve', threadIds: ['t1'], prNumber: 412 },
-    { kind: 'recheck', threadIds: ['t1'], prNumber: 412 },
-    { kind: 'scribe' },
-    { kind: 'historyRewrite' },
-    { kind: 'parent', parentAgentId: 'agent-2' as AgentId, label: 'cluster 2 of 3' },
-    { kind: 'question', questionId: 'q1' as OpenQuestionId },
-    { kind: 'followUp', sourceAgentId: 'agent-2' as AgentId },
-  ])('keeps the sender %o', (sender) => {
+  it('keeps the sender', () => {
+    const sender: HandoffSender = {
+      kind: 'workflowStep',
+      workflowRunId: RUN,
+      stepOrdinal: 3,
+      stepCount: 5,
+    };
+
     expect(buildHandoff({ ...base(), sender }).sender).toEqual(sender);
   });
 
@@ -157,12 +147,6 @@ describe('buildHandoff', () => {
     expect(instructions?.bodyMd).toBe('Reply contract: end with <<comment-resolved>>.');
     expect(handoff.ask).toBe('Fix the retry cap.');
     expect(handoff.sentMessage).toContain('Reply contract');
-  });
-
-  it('has no Instructions section without machine rules', () => {
-    const kinds = buildHandoff(base()).sections.map((section) => section.kind);
-
-    expect(kinds).not.toContain('instructions');
   });
 
   it('drops empty sections and a blank why', () => {

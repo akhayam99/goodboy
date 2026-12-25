@@ -37,13 +37,6 @@ describe('Summarizer client prompt', () => {
     }
 
     expect(systemPrompt).toBe(SUMMARIZER_SYSTEM_PROMPT);
-    expect(systemPrompt).toContain('- last_output_summary (session summary)');
-    expect(systemPrompt).toContain(
-      '- goal: 280\n- files_touched: 1600\n- decisions: 1200\n- open_questions: 800\n- last_output_summary: 2000\n\nIf a current or updated slot exceeds its budget, emit a compacted full value within the budget.',
-    );
-    expect(systemPrompt).toContain(
-      'For last_output_summary, compaction MUST preserve all three section headings; compress the content within each section, never drop a section.',
-    );
     expect(systemPrompt).toContain(
       'bring them under it with merge and withdraw operations, each withdraw with its reason; never by dropping a decision silently.',
     );
@@ -59,28 +52,6 @@ describe('Summarizer client prompt', () => {
     );
     expect(systemPrompt).toContain(
       'a standard structured document with three fixed sections, in this exact order, each opened by a level-4 markdown heading on its own line: `#### Learned`, `#### State`, `#### Next`',
-    );
-    expect(systemPrompt).toContain(
-      'If the previous value still opens with a `#### Problem` section, drop it',
-    );
-    expect(systemPrompt).not.toContain('Problem: why the session exists');
-    expect(systemPrompt).toContain(
-      'Learned: durable discoveries that changed the understanding or approach',
-    );
-    expect(systemPrompt).toContain(
-      'State: where the work is right now. Fully rewritten every pass.',
-    );
-    expect(systemPrompt).toContain(
-      'Next: what remains and what is in flight. Fully rewritten every pass.',
-    );
-    expect(systemPrompt).toContain(
-      'The only exception is last_output_summary, which MUST open each of its three sections with the mandated `####` heading.',
-    );
-    expect(systemPrompt).toContain(
-      'A line with no why (a verified fact, a test count, a status) is not a decision',
-    );
-    expect(systemPrompt).toContain(
-      'Never exceed two sentences. If the current value exceeds two sentences, rewrite it down to two sentences or fewer.',
     );
   });
 

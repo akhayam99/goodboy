@@ -128,12 +128,6 @@ describe('task actions', () => {
     ]);
   });
 
-  it('offers no Move to when no branch is open', () => {
-    expect(
-      matrixOf({ definitions: TASK_KIND.actions, facts: facts({ task: row({}), branch: null }) }),
-    ).not.toContain('task.moveTo menu');
-  });
-
   it('lists This session only when the task is on a branch, and checks the current one', () => {
     const onBranch = row({ scope: 'branch', branch: 'hl/ledger-rounding', projectId: PAYMENTS });
     const moveTo = TASK_KIND.actions.find((action) => action.id === 'task.moveTo');

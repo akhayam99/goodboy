@@ -18,8 +18,4 @@ describe('formatDayMonth', () => {
   it('accepts an epoch millisecond number', () => {
     expect(formatDayMonth({ at: Date.UTC(2026, 8, 29, 0, 0) })).toBe('Sep 29');
   });
-
-  it('returns an empty string for an invalid date', () => {
-    expect(formatDayMonth({ at: 'nope' })).toBe('');
-  });
 });

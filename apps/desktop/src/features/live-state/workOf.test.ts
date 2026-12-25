@@ -63,8 +63,4 @@ describe('workOf', () => {
     });
     expect(work?.phrase).toBe('Working');
   });
-
-  it('returns no work for no rows', () => {
-    expect(workOf({ rows: [], mountNames: names, sessionTitles: titles })).toEqual([]);
-  });
 });

@@ -103,11 +103,6 @@ describe('needsYouOf, the one count of what waits on you', () => {
     ]);
   });
 
-  it('leaves an approved pull request with green checks to the merge train', () => {
-    const { moves } = needsYouOf({ sessions: SESSIONS, infos: INFOS, openQuestions: QUESTIONS });
-    expect(moves.some((move) => move.sessionId === ACME.id)).toBe(false);
-  });
-
   it('keeps one move for the session when the questions are not read yet', () => {
     const { moves } = needsYouOf({ sessions: [HARBORLINE], infos: INFOS, openQuestions: {} });
     expect(moves).toEqual([

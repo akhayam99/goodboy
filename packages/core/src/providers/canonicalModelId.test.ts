@@ -5,9 +5,6 @@ import { resolveModelIdForProvider } from './resolveModelIdForProvider';
 
 describe('canonicalModelId', () => {
   it('reads a cursor key and its base slug as the same execution', () => {
-    expect(canonicalModelId({ provider: 'cursor', modelId: 'composer-2.5' })).toBe(
-      canonicalModelId({ provider: 'cursor', modelId: 'composer-2.5' }),
-    );
     expect(canonicalModelId({ provider: 'cursor', modelId: 'composer-2.5' })).toBe('composer-2.5');
   });
 
@@ -78,12 +75,6 @@ describe('resolveModelIdForProvider', () => {
       'sonnet-4.6',
     );
   });
-
-  it('never reinterprets a collapsed id as a combo', () => {
-    expect(resolveModelIdForProvider({ provider: 'cursor', modelId: 'composer-2.5' })).not.toBe(
-      'composer-2.5-fast',
-    );
-  });
 });
 
 describe('canonicalModelId, ids nobody can resolve', () => {
@@ -102,10 +93,5 @@ describe('canonicalModelId, ids nobody can resolve', () => {
     expect(canonicalModelId({ provider: 'cursor', modelId: 'not-a-model' })).not.toBe(
       canonicalModelId({ provider: 'cursor', modelId: getDefaultTurnModel({ id: 'cursor' }) }),
     );
-  });
-
-  it('keeps two different unknown ids from agreeing with each other', () => {
-    expect(canonicalModelId({ provider: 'cursor', modelId: 'not-a-model' })).toBeNull();
-    expect(canonicalModelId({ provider: 'cursor', modelId: 'also-not-a-model' })).toBeNull();
   });
 });

@@ -8,11 +8,6 @@ describe('WIREFRAME_SCOUTS', () => {
   it('is two scouts and only two', () => {
     expect(WIREFRAME_SCOUTS.map((scout) => scout.id)).toEqual(['screens', 'data']);
   });
-
-  it('answers prior art inside the screens scope, never as its own traversal', () => {
-    expect(screens!.scope).toContain('near neighbour');
-    expect(screens!.scope).toContain('never walk the repository a second time');
-  });
 });
 
 describe('composeWireframeScoutKickoff', () => {

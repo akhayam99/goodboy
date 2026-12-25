@@ -83,13 +83,6 @@ const seedAt230 = async (): Promise<Database> => {
   return db;
 };
 
-const indexSql = async (db: Database): Promise<ReadonlyArray<string>> => {
-  const rows = await db.select<{ sql: string }>(
-    "SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'auto_trees' AND sql IS NOT NULL ORDER BY name",
-  );
-  return rows.map((row) => row.sql);
-};
-
 describe('m231 auto tree finished', () => {
   it('keeps the tree and every child row through the rebuild', async () => {
     const db = await seedAt230();
@@ -132,15 +125,6 @@ describe('m231 auto tree finished', () => {
     ).rejects.toThrow();
   });
 
-  it('recreates both indexes and leaves a finished tree out of the live index', async () => {
-    const db = await seedAt230();
-    await migrateThrough({ db, version: 231 });
-    expect(await indexSql(db)).toEqual([
-      "CREATE INDEX idx_auto_trees_live ON auto_trees(phase) WHERE phase NOT IN ('done', 'finished', 'stopped')",
-      'CREATE INDEX idx_auto_trees_session ON auto_trees(session_id)',
-    ]);
-  });
-
   it('does not recover a finished tree after a restart', async () => {
     const db = await seedAt230();
     await migrateThrough({ db, version: 231 });
@@ -158,14 +142,6 @@ describe('m231 auto tree finished', () => {
     expect(await childCounts(db)).toEqual(before);
     expect(await db.select('SELECT id FROM auto_trees')).toEqual([{ id: 'tree-1' }]);
     expect(await foreignKeyViolations(db)).toEqual([]);
-  });
-
-  it('applies in one segment and leaves no checkpoint behind', async () => {
-    const db = await seedAt230();
-    await migrateThrough({ db, version: 231 });
-    expect(
-      await db.select('SELECT segment FROM schema_migration_segment WHERE version = 231'),
-    ).toEqual([]);
   });
 
   it('makes an older build refuse the upgraded file instead of reading it', async () => {

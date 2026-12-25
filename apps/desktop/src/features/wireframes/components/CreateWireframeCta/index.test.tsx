@@ -45,13 +45,4 @@ describe('CreateWireframeCta', () => {
       workflowRunId: RUN_ID,
     });
   });
-
-  it('stays enabled while nothing has run', () => {
-    render(<CreateWireframeCta sessionId={SESSION_ID} />);
-    const trigger = screen.getByTestId('create-wireframe-cta');
-    expect(trigger.hasAttribute('disabled')).toBe(false);
-    expect(trigger.getAttribute('title')).toBe(
-      'Draw a screen or flow from a brief and what this session did',
-    );
-  });
 });

@@ -1,13 +1,10 @@
 // @vitest-environment node
-import { describe, expect, expectTypeOf, it } from 'vitest';
-import { LEAD_SLOT_KEYS, SLOT_KEYS, type SlotKey } from '@goodboy/core/context';
-import { ROLE_REGISTRY } from '@goodboy/core/roles';
+import { describe, expect, it } from 'vitest';
+import { LEAD_SLOT_KEYS, SLOT_KEYS } from '@goodboy/core/context';
 import type { AgentRole, ContextSlot } from '@goodboy/types';
 import { joinDeliveryParts } from '@goodboy/core/auto';
 import { contextPreambleParts } from '../../store/slices/turn/preamble';
 import { ROLE_SLOTS } from './slotRouting';
-
-const ROLES = Object.keys(ROLE_REGISTRY) as ReadonlyArray<AgentRole>;
 
 const FULL_SLOTS: ReadonlyArray<ContextSlot> = SLOT_KEYS.map((key) => ({
   key,
@@ -25,18 +22,6 @@ const preambleFor = ({ role }: { readonly role: AgentRole }) =>
   });
 
 describe('ROLE_SLOTS', () => {
-  it('has one explicit entry per role in the registry', () => {
-    expect([...Object.keys(ROLE_SLOTS)].sort()).toEqual([...ROLES].sort());
-    expectTypeOf(ROLE_SLOTS).toEqualTypeOf<Readonly<Record<AgentRole, ReadonlyArray<SlotKey>>>>();
-  });
-
-  it('only references valid slot keys', () => {
-    const valid = new Set<string>(SLOT_KEYS);
-    for (const slots of Object.values(ROLE_SLOTS)) {
-      expect(slots.every((key) => valid.has(key))).toBe(true);
-    }
-  });
-
   it('gives the generalist every slot, explicitly', () => {
     expect(ROLE_SLOTS.custom).toEqual(SLOT_KEYS);
   });

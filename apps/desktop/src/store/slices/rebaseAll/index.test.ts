@@ -334,14 +334,6 @@ describe('rebase all', () => {
     expect(prompt).toContain('Never push and never force push');
   });
 
-  it('starts no Auto at all when tidy is off and nothing conflicts, and keeps tidy off by default', async () => {
-    stub({ outcomes: {} });
-    await store
-      .getState()
-      .rebaseAll({ sessionId: SESSION_ID, mountIds: [LEDGER_MOUNT], shouldTidy: false });
-    expect(spawned).toHaveLength(0);
-  });
-
   it('drops a late Auto answer for a conflict the person already aborted', async () => {
     store.setState({
       historyRuns: { [RELAY_MOUNT]: conflictRun({ mountId: RELAY_MOUNT, files: ['a.ts'] }) },

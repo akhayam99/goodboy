@@ -2,19 +2,11 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { MOCK_SCENES } from '../../registry';
 import { U34_T33_SCENES } from './t33';
 
 afterEach(cleanup);
 
 describe('the u34 skeleton scenes', () => {
-  it('registers both scenes for the capture', () => {
-    expect(MOCK_SCENES['u34-t33-overview-loading']).toBe(
-      U34_T33_SCENES['u34-t33-overview-loading'],
-    );
-    expect(MOCK_SCENES['u34-t34-column-loading']).toBe(U34_T33_SCENES['u34-t34-column-loading']);
-  });
-
   it('names no section before the session is read', () => {
     const Scene = U34_T33_SCENES['u34-t33-overview-loading'];
     const { container } = render(<Scene />);

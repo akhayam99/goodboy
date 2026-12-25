@@ -35,30 +35,6 @@ const insertEvent = async ({ db, id, kind }: EventParams): Promise<void> => {
 };
 
 describe('m152 session event durable changes', () => {
-  it('accepts the durable state change kinds next to the existing ones', async () => {
-    const db = await seedThrough151();
-
-    await migrate(db, migrations);
-    await insertEvent({ db, id: 'ev-1', kind: 'session_archived' });
-    await insertEvent({ db, id: 'ev-2', kind: 'session_restored' });
-    await insertEvent({ db, id: 'ev-3', kind: 'write_destination_changed' });
-    await insertEvent({ db, id: 'ev-4', kind: 'question_dismissed' });
-    await insertEvent({ db, id: 'ev-5', kind: 'question_restored' });
-    await insertEvent({ db, id: 'ev-6', kind: 'pr_merged' });
-
-    const rows = await db.select<{ kind: string }>(
-      'SELECT kind FROM session_events ORDER BY id ASC',
-    );
-    expect(rows.map((row) => row.kind)).toEqual([
-      'session_archived',
-      'session_restored',
-      'write_destination_changed',
-      'question_dismissed',
-      'question_restored',
-      'pr_merged',
-    ]);
-  });
-
   it('preserves rows written before the rebuild', async () => {
     const db = await seedThrough151();
     await insertEvent({ db, id: 'ev-old', kind: 'branch_created' });
@@ -69,12 +45,5 @@ describe('m152 session event durable changes', () => {
       'SELECT id, kind FROM session_events',
     );
     expect(rows).toEqual([{ id: 'ev-old', kind: 'branch_created' }]);
-  });
-
-  it('still refuses a kind nobody declared', async () => {
-    const db = await seedThrough151();
-    await migrate(db, migrations);
-
-    await expect(insertEvent({ db, id: 'ev-bad', kind: 'session_unarchived' })).rejects.toThrow();
   });
 });

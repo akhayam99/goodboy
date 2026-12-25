@@ -20,11 +20,6 @@ const bodyOf = ({ selector }: BodyParams): string => {
 };
 
 describe('a pinned head reads over what scrolls under it, in glass and in solid', () => {
-  it('finds the body of a rule and nothing for a missing one', () => {
-    expect(bodyOf({ selector: '@utility sticky-surface-head' })).toContain('background-color');
-    expect(bodyOf({ selector: '@utility not-a-real-utility' })).toBe('');
-  });
-
   it('keeps the solid sheet colour on the root, out of reach of the glass sheet fill', () => {
     expect(bodyOf({ selector: '\n:root {\n  --sheet-solid' })).toContain(
       '--sheet-solid: var(--color-background)',

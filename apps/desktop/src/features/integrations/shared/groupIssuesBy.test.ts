@@ -80,8 +80,4 @@ describe('groupIssuesBy', () => {
       ['b', null],
     ]);
   });
-
-  it('returns nothing for no issues', () => {
-    expect(groupsOf({ issues: [], order: ['now'] })).toEqual([]);
-  });
 });

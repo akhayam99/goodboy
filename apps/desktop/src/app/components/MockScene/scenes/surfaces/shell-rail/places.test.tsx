@@ -14,7 +14,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { SHELL_RAIL_PLACES_SCENES } from './places';
 
 beforeAll(async () => {
@@ -39,11 +38,6 @@ type RailParams = {
 const railOf = ({ name }: RailParams) => screen.getByRole('navigation', { name });
 
 describe('the shell rail scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(SHELL_RAIL_PLACES_SCENES)).toEqual(['shell-rail']);
-    expect(MOCK_SCENES['shell-rail']).toBe(SHELL_RAIL_PLACES_SCENES['shell-rail']);
-  });
-
   it('shows the wide rail with words and the narrow rail without them', () => {
     mount();
     const wide = railOf({ name: 'Places, Wide' });

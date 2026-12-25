@@ -60,20 +60,6 @@ describe('sessionMarkOf', () => {
     });
   });
 
-  it('draws a question as one bare glyph, never inside a ring', () => {
-    expect(markOf({ info: { stage: 'attention', attention: 'open-question' } })).toEqual({
-      kind: 'state',
-      state: 'question',
-    });
-  });
-
-  it('draws an approval as one bare glyph', () => {
-    expect(markOf({ info: { stage: 'attention', attention: 'needs-approval' } })).toEqual({
-      kind: 'state',
-      state: 'approval',
-    });
-  });
-
   it('keeps the ask over a running session', () => {
     expect(
       markOf({ info: { stage: 'attention', attention: 'open-question', isRunning: true } }),

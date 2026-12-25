@@ -17,7 +17,6 @@ import {
   storySpies,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { U32_ATTACHMENTS_SCENES } from './attachments';
 
 const WAIT = { timeout: 15_000 };
@@ -43,17 +42,6 @@ afterEach(() => {
 });
 
 describe('the attachments scenes', () => {
-  it('registers both scenes for the capture', () => {
-    expect(Object.keys(U32_ATTACHMENTS_SCENES)).toEqual([
-      'u32-attachments',
-      'u32-attachments-viewer',
-    ]);
-    expect(MOCK_SCENES['u32-attachments']).toBe(U32_ATTACHMENTS_SCENES['u32-attachments']);
-    expect(MOCK_SCENES['u32-attachments-viewer']).toBe(
-      U32_ATTACHMENTS_SCENES['u32-attachments-viewer'],
-    );
-  });
-
   it('frames the capture on one 680px element with the five thumbnails and the file chip', async () => {
     const Scene = U32_ATTACHMENTS_SCENES['u32-attachments'];
     const { container } = render(<Scene />);

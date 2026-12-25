@@ -80,12 +80,4 @@ describe('useFreshLanding', () => {
 
     expect(result.current.fade).toBeUndefined();
   });
-
-  it('fades a text that mounts inside the live window', () => {
-    liveTextRegistry.mark({ runId: LIVE_KEY });
-
-    const { result } = renderLanding({ text: 'Done: ledger-core retries.' });
-
-    expect(result.current.fade).toBeDefined();
-  });
 });

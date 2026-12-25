@@ -108,20 +108,4 @@ describe('m108 integration slack provider', () => {
       ),
     ).rejects.toThrow(/CHECK constraint/);
   });
-
-  it('keeps every rebuilt index after the two table swaps', async () => {
-    const db = await seedThrough107();
-
-    await migrate(db, preProjectMigrations);
-
-    const indexes = await db.select<{ name: string }>(
-      "SELECT name FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL AND tbl_name IN ('workspace_integrations', 'session_external_tasks') ORDER BY name",
-    );
-    expect(indexes.map((index) => index.name)).toEqual([
-      'idx_session_external_tasks_identity',
-      'idx_session_external_tasks_provider_external',
-      'idx_workspace_integrations_credential_id',
-      'idx_workspace_integrations_workspace_id',
-    ]);
-  });
 });

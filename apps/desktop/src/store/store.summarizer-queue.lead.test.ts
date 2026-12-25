@@ -337,55 +337,6 @@ describe('summarizer queue, Lead notes', () => {
     });
   });
 
-  it('keeps the user source when a user turn was merged with an agent turn', async () => {
-    dbSlots = [{ key: 'goal', value: 'Pause a subscription in payments-api', enabled: true }];
-    const {
-      enqueueSummarizer,
-      mergeQueuedSummarizerEntries,
-      summarizerQueues: queues,
-    } = await import('./slices/turn/turnHelpers');
-    queues.clear();
-    useAppStore.setState({
-      sessions: [buildSession()],
-      sessionSlots: { [SESSION_ID]: dbSlots },
-      sessionPhaseRuns: { [SESSION_ID]: [LEAD] },
-      summarizerStatus: {},
-      summarizerRounds: {},
-      summarizerPending: {},
-    });
-    const merged = mergeQueuedSummarizerEntries({
-      entries: [
-        {
-          turnInput: 'start invoices',
-          turnOutput: 'a',
-          workingDir: null,
-          oversizeRetried: false,
-          leadSource: 'user',
-        },
-        {
-          turnInput: 'Scout 1 finished',
-          turnOutput: 'b',
-          workingDir: null,
-          oversizeRetried: false,
-          leadSource: 'agent',
-        },
-      ],
-    });
-
-    enqueueSummarizer({
-      set: useAppStore.setState,
-      get: useAppStore.getState,
-      sessionId: SESSION_ID,
-      turnInput: merged.turnInput,
-      turnOutput: merged.turnOutput,
-      workingDir: null,
-      ...(merged.leadSource !== undefined && { leadSource: merged.leadSource }),
-    });
-    await vi.waitFor(() => expect(queues.has(SESSION_ID)).toBe(false));
-
-    expect(summarizeLeadCalls[0]?.turnSource).toBe('user');
-  });
-
   it('leaves a session without a Lead on the normal summary', async () => {
     summarizerUpserts = [{ key: 'goal', value: 'summarized goal' }];
     dbSlotAuthors = { goal: 'user' };

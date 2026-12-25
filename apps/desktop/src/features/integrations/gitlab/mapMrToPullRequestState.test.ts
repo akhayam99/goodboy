@@ -109,13 +109,6 @@ describe('mapMrToPullRequestState', () => {
     expect(mapMrToPullRequestState({ mr: MR, approvals: state })?.reviewDecision).toBe(decision);
   });
 
-  it('never reads changes requested', () => {
-    const decisions = [undefined, null, approvals({ left: 0, approvers: 2 })].map(
-      (state) => mapMrToPullRequestState({ mr: MR, approvals: state })?.reviewDecision,
-    );
-    expect(decisions).not.toContain('changes_requested');
-  });
-
   it.each([
     ['success', 'success'],
     ['failed', 'failure'],

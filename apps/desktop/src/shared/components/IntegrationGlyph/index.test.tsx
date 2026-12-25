@@ -14,15 +14,6 @@ const CASES: ReadonlyArray<{ provider: IntegrationGlyphProvider; label: string }
 ];
 
 describe('IntegrationGlyph, brand marks', () => {
-  for (const { provider, label } of CASES) {
-    it(`renders the ${provider} mark under the accessible name ${label}`, () => {
-      render(<IntegrationGlyph provider={provider} />);
-      const mark = screen.getByRole('img', { name: label });
-      expect(mark.tagName.toLowerCase()).toBe('svg');
-      expect(mark.querySelector('path')).not.toBeNull();
-    });
-  }
-
   it('maps every provider to a different mark', () => {
     const outlines = CASES.map(({ provider, label }) => {
       cleanup();
@@ -30,18 +21,6 @@ describe('IntegrationGlyph, brand marks', () => {
       return screen.getByRole('img', { name: label }).querySelector('path')?.getAttribute('d');
     });
     expect(new Set(outlines).size).toBe(CASES.length);
-  });
-});
-
-describe('IntegrationGlyph, sizes', () => {
-  it('renders the sm size by default', () => {
-    render(<IntegrationGlyph provider="linear" />);
-    expect(screen.getByRole('img', { name: 'Linear' }).getAttribute('width')).toBe('14');
-  });
-
-  it('shrinks the mark for the xs size', () => {
-    render(<IntegrationGlyph provider="github" size="xs" />);
-    expect(screen.getByRole('img', { name: 'GitHub' }).getAttribute('width')).toBe('12');
   });
 });
 

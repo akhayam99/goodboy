@@ -10,7 +10,6 @@
   "apps/desktop/src/features/artifacts/components/ArtifactList/ArtifactNewMenu.tsx": 1,
   "apps/desktop/src/features/artifacts/components/ArtifactShell/ArtifactRevisionsSection.tsx": 1,
   "apps/desktop/src/features/artifacts/components/ArtifactShell/ArtifactSavedCopy.tsx": 1,
-  "apps/desktop/src/features/artifacts/components/ArtifactStudio/ArtifactFilterTabs.tsx": 1,
   "apps/desktop/src/features/artifacts/components/ArtifactStudio/ArtifactScoutList.tsx": 1,
   "apps/desktop/src/features/artifacts/components/PlanComments/PlanCommentsProvider.tsx": 1,
   "apps/desktop/src/features/attachments/components/PendingAttachmentChip.tsx": 1,

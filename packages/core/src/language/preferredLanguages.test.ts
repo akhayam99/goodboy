@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PREFERRED_LANGUAGES, parsePreferredLanguage } from './preferredLanguages';
+import { parsePreferredLanguage } from './preferredLanguages';
 
 describe('parsePreferredLanguage', () => {
   it('reads a known code', () => {
@@ -10,11 +10,5 @@ describe('parsePreferredLanguage', () => {
     expect(parsePreferredLanguage({ raw: null })).toBeNull();
     expect(parsePreferredLanguage({ raw: undefined })).toBeNull();
     expect(parsePreferredLanguage({ raw: 'xx' })).toBeNull();
-  });
-
-  it('labels each language by its native name', () => {
-    expect(PREFERRED_LANGUAGES.find((language) => language.code === 'de')?.nativeName).toBe(
-      'Deutsch',
-    );
   });
 });

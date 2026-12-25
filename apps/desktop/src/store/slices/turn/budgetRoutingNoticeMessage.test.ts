@@ -22,31 +22,6 @@ describe('budgetRoutingNoticeMessage', () => {
 
     expect(message).toBe('anthropic is over its monthly limit. running this turn on gemini.');
   });
-
-  it('reads the two cases differently', () => {
-    const threshold = budgetRoutingNoticeMessage({
-      from: 'anthropic',
-      to: 'codex',
-      reason: 'fallback-threshold',
-    });
-    const cap = budgetRoutingNoticeMessage({
-      from: 'anthropic',
-      to: 'codex',
-      reason: 'fallback-budget',
-    });
-
-    expect(threshold).not.toBe(cap);
-  });
-
-  it('carries no em-dash', () => {
-    const message = budgetRoutingNoticeMessage({
-      from: 'anthropic',
-      to: 'codex',
-      reason: 'fallback-threshold',
-    });
-
-    expect(message).not.toContain('\u2014');
-  });
 });
 
 describe('budgetRoutingReason', () => {

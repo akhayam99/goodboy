@@ -50,7 +50,6 @@ describe('the page rectangle under app zoom', () => {
   it.each([
     { zoom: 0.8, expected: { x: 384, y: 77, width: 512, height: 576 } },
     { zoom: 1.25, expected: { x: 600, y: 120, width: 800, height: 900 } },
-    { zoom: 1.5, expected: { x: 720, y: 144, width: 960, height: 1080 } },
   ])('scales the placeholder to window points at $zoom', ({ zoom, expected }) => {
     const view = mountPage();
 

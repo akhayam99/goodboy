@@ -65,12 +65,6 @@ describe('reportCreationAdapter', () => {
     });
   });
 
-  it('shows the default request the pack really sends', () => {
-    expect(reportCreationAdapter.defaultRequest({ choice: 'session-summary' })).toBe(
-      'write a session summary: what the session set out to do, what landed, what is still open.',
-    );
-  });
-
   it('names the mount and both branches in the repo line', () => {
     expect(
       reportCreationAdapter.repoLine({

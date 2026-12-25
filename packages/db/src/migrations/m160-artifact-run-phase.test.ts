@@ -4,8 +4,6 @@ import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { migrations } from './index';
 import { migrate } from './runner';
 
-const before = migrations.filter((migration) => migration.version < 160);
-
 const EVIDENCE = JSON.stringify([{ kind: 'session', id: 'session', label: 'ship notify-relay' }]);
 
 const seed = async (): Promise<Database> => {
@@ -69,26 +67,6 @@ describe('m160 artifact run phase', () => {
     expect(rows[0]?.omissions_json).toBe('["agents: kept the last 12 of 30"]');
     expect(rows[0]?.design_profile_summary).toBe('theme name: generic');
     expect(rows[0]?.has_design_evidence).toBe(1);
-  });
-
-  it('stores a run that is still gathering evidence', async () => {
-    const db = await seed();
-    await migrate(db, migrations);
-    const plan = JSON.stringify([
-      { roleId: 'screens', mountId: 'mount', reason: 'the goal names a route', agentId: null },
-    ]);
-    await db.execute(
-      `UPDATE artifact_provenance SET phase = 'gathering', scout_plan_json = ?,
-         mount_ids_json = '["mount"]', target = 'mobile', deadline_at = 361000
-       WHERE agent_id = 'agent'`,
-      [plan],
-    );
-    const rows = await db.select<RunRow>(RUN_SELECT);
-    expect(rows[0]?.phase).toBe('gathering');
-    expect(rows[0]?.scout_plan_json).toBe(plan);
-    expect(rows[0]?.mount_ids_json).toBe('["mount"]');
-    expect(rows[0]?.target).toBe('mobile');
-    expect(rows[0]?.deadline_at).toBe(361000);
   });
 
   it('refuses a phase the run can never be in', async () => {

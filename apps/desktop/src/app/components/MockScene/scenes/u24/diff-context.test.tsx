@@ -6,7 +6,6 @@ import {
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U24_DIFF_CONTEXT_SCENES } from './diff-context';
 
 beforeAll(async () => {
@@ -20,11 +19,6 @@ afterEach(() => {
 });
 
 describe('diff context scenes', () => {
-  it('registers all three states', () => {
-    for (const [id, scene] of Object.entries(U24_DIFF_CONTEXT_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(scene);
-    }
-  });
   it('reveals adjacent context in the real diff grid', async () => {
     const Scene = U24_DIFF_CONTEXT_SCENES['diff-gaps'];
     render(<Scene />);

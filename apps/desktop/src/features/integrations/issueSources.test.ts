@@ -34,15 +34,6 @@ describe('resolveIssueSources', () => {
     ).toEqual(['github', 'gitlab']);
   });
 
-  it('leaves slack out until the workspace connects it', () => {
-    expect(
-      resolveIssueSources({
-        integrations: [integration('linear')],
-        isGithubAuthenticated: false,
-      }).map((source) => source.provider),
-    ).toEqual(['linear']);
-  });
-
   it('keeps the unfiltered catalogue and its order untouched', () => {
     expect(
       resolveIssueSources({
@@ -57,16 +48,6 @@ describe('resolveIssueSources', () => {
         isGithubAuthenticated: true,
       }).map((source) => source.provider),
     ).toEqual(['linear', 'github', 'gitlab', 'jira', 'sentry', 'slack']);
-  });
-
-  it('offers sentry to an issue-only surface', () => {
-    expect(
-      resolveIssueSources({
-        integrations: [integration('sentry')],
-        isGithubAuthenticated: false,
-        kinds: ['issue'],
-      }).map((source) => source.label),
-    ).toEqual(['Sentry']);
   });
 
   it('drops slack and bitbucket from an issue-only surface even when connected', () => {

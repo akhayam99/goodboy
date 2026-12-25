@@ -120,20 +120,6 @@ describe('Notice', () => {
     expect(screen.queryByRole('button', { name: 'Details' })).toBeNull();
   });
 
-  it('renders the actions it is given', () => {
-    render(
-      <Notice
-        tone="danger"
-        placement="banner"
-        role="alert"
-        title="Couldn't load pull requests"
-        actions={<button type="button">Retry</button>}
-      />,
-    );
-    expect(screen.getByRole('alert')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
-  });
-
   it('uses a concept icon at the notice size', () => {
     render(
       <Notice

@@ -39,12 +39,6 @@ describe('searchChapters', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('no longer finds what the shell moved or renamed', () => {
-    expect(hits('pulse icon')).toEqual([]);
-    expect(hits('monthly cap')).toEqual([]);
-    expect(hits('more panes')).toEqual([]);
-  });
-
   it('returns nothing when a word matches no point', () => {
     expect(hits('reset kubernetes')).toEqual([]);
   });

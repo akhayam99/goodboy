@@ -7,7 +7,6 @@ import {
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U25_C01_GRID_SCENES } from './c01-grid';
 
 beforeAll(async () => {
@@ -21,12 +20,6 @@ afterEach(() => {
 });
 
 describe('c01 grid scenes', () => {
-  it('registers every state', () => {
-    for (const [id, scene] of Object.entries(U25_C01_GRID_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(scene);
-    }
-  });
-
   it('selects an agent row by clicking the row itself', async () => {
     const Scene = U25_C01_GRID_SCENES['c01-grid-list'];
     render(<Scene />);

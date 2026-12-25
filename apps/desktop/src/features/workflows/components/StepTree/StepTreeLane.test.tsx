@@ -31,8 +31,4 @@ describe('StepTreeLane', () => {
     expect(line?.getAttribute('y1')).toBe('0');
     expect(line?.getAttribute('y2')).toBe('100%');
   });
-
-  it('draws nothing for the none span', () => {
-    expect(lineOf({ span: 'none' })).toBeNull();
-  });
 });

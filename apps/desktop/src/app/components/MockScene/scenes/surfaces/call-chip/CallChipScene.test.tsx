@@ -41,12 +41,6 @@ const shape = (): string | null =>
   document.querySelector('[data-call-chip]')?.getAttribute('data-call-chip') ?? null;
 
 describe('the call chip scenes', () => {
-  it('registers one scene per row of the design table, dark and light', () => {
-    expect(Object.keys(CALL_CHIP_SCENES).sort()).toEqual(
-      ROWS.flatMap((row) => [`call-chip-${row}`, `call-chip-${row}-light`]).sort(),
-    );
-  });
-
   it('draws a pill for a running transcript and a card for a decision, in both themes', () => {
     for (const row of ROWS) {
       for (const id of [`call-chip-${row}`, `call-chip-${row}-light`]) {

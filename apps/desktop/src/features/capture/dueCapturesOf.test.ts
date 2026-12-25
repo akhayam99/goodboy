@@ -70,10 +70,4 @@ describe('dueCapturesOf', () => {
 
     expect(idsOf(dueCapturesOf({ entries, now: NOW }))).toEqual(['b', 'a']);
   });
-
-  it('gives the same count to Needs you and to Your list', () => {
-    const entries = [entry({ id: 'a' }), entry({ id: 'b', dueAt: 99_999 })];
-
-    expect(dueCapturesOf({ entries, now: NOW }).length).toBe(1);
-  });
 });

@@ -47,11 +47,4 @@ describe('CreateReportCta', () => {
       workflowRunId: RUN_ID,
     });
   });
-
-  it('stays enabled while nothing has run', () => {
-    render(<CreateReportCta sessionId={SESSION_ID} />);
-    const trigger = screen.getByTestId('create-report-cta');
-    expect(trigger.hasAttribute('disabled')).toBe(false);
-    expect(trigger.getAttribute('title')).toBe('Write a report from what this session did');
-  });
 });

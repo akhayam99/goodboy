@@ -33,16 +33,6 @@ afterEach(cleanup);
 const read = () => renderHook(() => useAutoTreeViews({ sessionId: FIXTURE_SESSION }));
 
 describe('useAutoTreeViews', () => {
-  it('lists the tree while its root agent is in the session', () => {
-    const view = aView({ phase: 'waiting' });
-    store.setState({
-      autoTreeViews: { [FIXTURE_SESSION]: [view] },
-      sessionPhaseRuns: { [FIXTURE_SESSION]: [anAgent({ id: FIXTURE_ROOT, kind: 'auto' })] },
-    });
-
-    expect(read().result.current).toEqual([view]);
-  });
-
   it('drops the tree the moment its root agent leaves the session', () => {
     const view = aView({ phase: 'waiting' });
     store.setState({

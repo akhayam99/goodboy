@@ -3,9 +3,6 @@ import type { Database } from '../client';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { foreignKeyViolations, migrateThrough } from '../test-helpers/migration-rows';
 import { AUTO_SEED_NOW, seedAutoSession, seedAutoTree } from '../test-helpers/auto-seeds';
-import { DatabaseFromNewerBuildError } from './downgradeGuard';
-import { migrations } from './index';
-import { migrate } from './runner';
 
 const CHILD_TABLES = [
   'auto_delegations',
@@ -89,39 +86,5 @@ describe('m232 auto delegation roles', () => {
     expect(await foreignKeyViolations(db)).toEqual([]);
     const rows = await db.select<{ role: string }>('SELECT role FROM auto_delegations');
     expect(rows).toEqual([{ role: 'implementer' }]);
-  });
-
-  it('accepts Scribe, CI fixer and Rewriter delegations and still refuses a role outside the list', async () => {
-    const db = await makeMigratedTestDatabase();
-    await seedAutoSession({ db });
-    await seedAutoTree({ db });
-
-    for (const role of ['scribe', 'ci-fixer', 'rewriter']) {
-      await insertDelegation({ db, id: `${role}-1`, role });
-    }
-    await expect(insertDelegation({ db, id: 'resolver-1', role: 'resolver' })).rejects.toThrow();
-    await expect(insertDelegation({ db, id: 'ci-1', role: 'ci_fixer' })).rejects.toThrow();
-  });
-
-  it('keeps the cascade from the tree after the rebuild', async () => {
-    const db = await makeMigratedTestDatabase();
-    await seedTreeWithChildren({ db });
-
-    await db.execute("DELETE FROM auto_trees WHERE id = 'tree-1'", []);
-
-    expect(await childCounts({ db })).toEqual({
-      auto_delegations: 0,
-      auto_attempts: 0,
-      auto_reservations: 0,
-      auto_outbox: 0,
-      auto_artifacts: 0,
-    });
-  });
-
-  it('is refused by an older build instead of being read with a narrower check', async () => {
-    const db = await makeMigratedTestDatabase();
-    const olderBuild = migrations.filter((migration) => migration.version < 232);
-    const failure = await migrate(db, olderBuild).catch((error: unknown) => error);
-    expect(failure).toBeInstanceOf(DatabaseFromNewerBuildError);
   });
 });

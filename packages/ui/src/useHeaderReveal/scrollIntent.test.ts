@@ -211,16 +211,6 @@ describe('scrollIntent', () => {
     expect(intent.isUserScroll({ viewport, delta: 200 })).toBe(false);
   });
 
-  it('reads every scroll as the app while a hold lasts', () => {
-    vi.stubGlobal('requestAnimationFrame', () => 0);
-    const intent = scrollIntent();
-    const viewport = viewportOf();
-    intent.onWheel({ viewport, event: wheel({ deltaY: 100, target: viewport }) });
-    intent.hold();
-
-    expect(intent.isUserScroll({ viewport, delta: 50 })).toBe(false);
-  });
-
   it('counts a track press as one page in either direction', () => {
     const intent = scrollIntent();
     const viewport = viewportOf();

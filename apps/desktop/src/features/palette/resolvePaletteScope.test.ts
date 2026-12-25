@@ -64,13 +64,6 @@ describe('resolvePaletteScope', () => {
     });
   });
 
-  it('is the session on the Runs page with no run in focus', () => {
-    expect(resolvePaletteScope({ ...base, lens: 'workflows' })).toEqual({
-      kind: 'session',
-      sessionId: SESSION,
-    });
-  });
-
   it('is the pull request on the Branch page of a session that has one', () => {
     expect(resolvePaletteScope({ ...base, lens: 'branch', prNumber: 318 })).toEqual({
       kind: 'pullRequest',

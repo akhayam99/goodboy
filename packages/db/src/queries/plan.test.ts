@@ -197,20 +197,6 @@ describe('plan artifact queries', () => {
     expect(plans[0]!.clusters).toBeUndefined();
   });
 
-  it('updatePlanStatus changes the status', async () => {
-    const db = await seedFixture();
-    const plan = await upsertPlan(db, {
-      id: 'p1' as PlanId,
-      sessionId: sessionId,
-      agentId: agentA1,
-      title: 'x',
-      bodyMd: 'b',
-    });
-    await updatePlanStatus(db, plan.id, 'consumed');
-    const refreshed = await listPlansForSession(db, sessionId);
-    expect(refreshed[0]!.status).toBe('consumed');
-  });
-
   it('deletePlan removes the row', async () => {
     const db = await seedFixture();
     const plan = await upsertPlan(db, {
@@ -237,21 +223,6 @@ describe('plan artifact queries', () => {
     const plans = await listPlansForSession(db, sessionId);
     expect(plans[0]!.consumptionCount).toBe(0);
     expect(plans[0]!.lastConsumer).toBeNull();
-  });
-
-  it('names the single consumer of a plan that ran once', async () => {
-    const db = await seedFixture();
-    await upsertPlan(db, {
-      id: 'p1' as PlanId,
-      sessionId: sessionId,
-      agentId: agentA1,
-      title: 'ran once',
-      bodyMd: 'b',
-    });
-    await seedConsumption(db, { id: 'c1', planId: 'p1', agentId: 'a2', consumedAt: 1_000 });
-    const plans = await listPlansForSession(db, sessionId);
-    expect(plans[0]!.consumptionCount).toBe(1);
-    expect(plans[0]!.lastConsumer).toEqual({ agentId: 'a2', name: 'second planner' });
   });
 
   it('returns the most recent consumer when a plan ran several times', async () => {

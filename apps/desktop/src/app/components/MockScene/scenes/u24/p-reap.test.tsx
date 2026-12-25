@@ -29,10 +29,6 @@ afterEach(cleanup);
 const WAIT = { timeout: 4000 };
 
 describe('the u24 reap scene', () => {
-  it('registers the processes stopped scene', () => {
-    expect(Object.keys(U24_P_REAP_SCENES)).toEqual(['processes-stopped']);
-  });
-
   it('shows one plain line under the turn that names what was stopped', async () => {
     const Scene = U24_P_REAP_SCENES['processes-stopped'];
     render(

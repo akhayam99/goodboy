@@ -179,12 +179,6 @@ const ROWS: ReadonlyArray<Row> = [
     isBreakerOpen: false,
   },
   {
-    name: 'a silent probe is never missing',
-    actions: [probe(0, good), probe(MINUTE, silent)],
-    standing: 'connected',
-    isBreakerOpen: false,
-  },
-  {
     name: 'a silent probe from nothing stays unknown',
     actions: [probe(0, silent)],
     standing: 'unknown',

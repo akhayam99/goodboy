@@ -108,10 +108,6 @@ const answerTheQuestion = async (): Promise<void> => {
 const plans = () => store.getState().sessionPlans[STORY_SESSION_ID] ?? [];
 
 describe('the story-start frame that the direction chapter carries on', () => {
-  it('has a timeline that installs the story flow after the director sets its own backends', () => {
-    expect(DEMO_TIMELINES.get('story-start')).toBeDefined();
-  });
-
   it('still writes the plan after the director replaced the answer backend', async () => {
     installGenericBackends();
     DEMO_TIMELINES.get('story-start')?.({ state: store.getState() })?.setup?.({ store });

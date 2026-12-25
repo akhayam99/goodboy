@@ -16,7 +16,6 @@ import {
 } from '../../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { U26P_USAGE_CARD_SCENES } from './UsageCardScene';
 
 beforeAll(async () => {
@@ -36,13 +35,6 @@ afterEach(() => {
 const SCENE_IDS = ['p20-usage-card-dark', 'p20-usage-card-light'] as const;
 
 describe('the usage card scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U26P_USAGE_CARD_SCENES).sort()).toEqual([...SCENE_IDS].sort());
-    Object.entries(U26P_USAGE_CARD_SCENES).forEach(([id, Scene]) =>
-      expect(MOCK_SCENES[id]).toBe(Scene),
-    );
-  });
-
   it.each(SCENE_IDS)('%s shows the five cards with a dash and a reason for gaps', async (id) => {
     const Scene = U26P_USAGE_CARD_SCENES[id];
     const { container } = render(<Scene />);

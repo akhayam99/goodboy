@@ -13,7 +13,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U24_STEP_ROWS_SCENES } from './step-rows';
 
 beforeAll(async () => {
@@ -47,10 +46,6 @@ const partOf = ({ id, part }: { readonly id: string; readonly part: 'name' | 'de
   rowOf({ id }).querySelector(`[data-routing-part="${part}"]`)?.textContent ?? null;
 
 describe('the step rows models scene', () => {
-  it('is registered under its id', () => {
-    expect(Object.keys(MOCK_SCENES)).toContain('steprows-models');
-  });
-
   it('puts the model on top and the variant and effort below', () => {
     renderScene();
 

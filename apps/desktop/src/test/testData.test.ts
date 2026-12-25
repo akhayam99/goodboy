@@ -18,16 +18,6 @@ describe('test data builders', () => {
     expect(new Set(agentIds).size).toBe(2);
   });
 
-  it('lets an override win and keeps the other defaults', () => {
-    const session = aSession({ goal: 'Close the Northwind books', autoRun: true });
-
-    expect(session.goal).toBe('Close the Northwind books');
-    expect(session.autoRun).toBe(true);
-    expect(session.state).toEqual({ kind: 'draft' });
-    expect(session.contextSlots).toEqual([]);
-    expect(session.workflowRuns).toEqual([]);
-  });
-
   it('fills every field a consumer reads, never leaving one undefined', () => {
     const complete = [aSession(), anAgent(), aProject(), aWorkspace(), aWorkflowRun()];
 

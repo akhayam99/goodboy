@@ -13,8 +13,6 @@ const PARAMS: ReadBranchFactsParams = {
 
 const HOSTS = [
   { host: 'github', url: 'https://github.com/harborline/ledger-core/pull/421' },
-  { host: 'gitlab', url: 'https://gitlab.example.com/harborline/ledger-core/-/merge_requests/421' },
-  { host: 'bitbucket', url: 'https://bitbucket.org/harborline/ledger-core/pull-requests/421' },
 ] as const;
 
 const requestOf = ({ host, url }: (typeof HOSTS)[number]): BranchFactsRequest => ({

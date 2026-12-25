@@ -30,19 +30,6 @@ describe('m174 agent stopped', () => {
     ]);
   });
 
-  it('stores who stopped an agent and when', async () => {
-    const db = await seed();
-    await migrate(db, migrations);
-
-    await db.execute(
-      "UPDATE agents SET status = 'stopped', stopped_at = 42, stopped_by = 'you' WHERE id = 'agent'",
-    );
-
-    expect(await db.select('SELECT status, stopped_at, stopped_by FROM agents')).toEqual([
-      { status: 'stopped', stopped_at: 42, stopped_by: 'you' },
-    ]);
-  });
-
   it('is a no-op when a crash left the columns already added', async () => {
     const db = await seed();
     await db.exec(m174AgentStopped);

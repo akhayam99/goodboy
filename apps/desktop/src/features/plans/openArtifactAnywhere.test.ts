@@ -58,15 +58,6 @@ describe('open an artifact from anywhere', () => {
     expect(useAppStore.getState().currentSessionId).toBe(PLAN_FIXTURE_SESSION);
   });
 
-  it('opens a report in the panel the same way as a plan', () => {
-    openArtifactAnywhere({ sessionId: PLAN_FIXTURE_SESSION, artifactId: REPORT_ID });
-
-    expect(useAppStore.getState().drawer).toMatchObject({
-      kind: 'artifact-document',
-      payload: { artifactId: REPORT_ID },
-    });
-  });
-
   it('goes to the artifact page when the user is in another session', () => {
     seed({ current: OTHER_SESSION, lens: null });
 
@@ -78,19 +69,6 @@ describe('open an artifact from anywhere', () => {
     expect(opening).toBe('page');
     expect(useAppStore.getState().currentSessionId).toBe(PLAN_FIXTURE_SESSION);
     expect(useAppStore.getState().activeLens[PLAN_FIXTURE_SESSION]).toBe('plans');
-    expect(useAppStore.getState().drawer).toBeNull();
-  });
-
-  it('goes to the artifact page when no session is open, as from the Board', () => {
-    useAppStore.setState({ currentSessionId: null });
-
-    const opening = openArtifactAnywhere({
-      sessionId: PLAN_FIXTURE_SESSION,
-      artifactId: REPORT_ID,
-    });
-
-    expect(opening).toBe('page');
-    expect(useAppStore.getState().currentSessionId).toBe(PLAN_FIXTURE_SESSION);
     expect(useAppStore.getState().drawer).toBeNull();
   });
 

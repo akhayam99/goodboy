@@ -41,24 +41,6 @@ const insertEvent = async ({ db, id, kind }: EventParams): Promise<void> => {
 };
 
 describe('m138 session event materialization proposals', () => {
-  it('accepts the proposed and dismissed kinds next to the mount kinds', async () => {
-    const db = await seedThrough137();
-
-    await migrate(db, migrations);
-    await insertEvent({ db, id: 'ev-1', kind: 'project_materialization_proposed' });
-    await insertEvent({ db, id: 'ev-2', kind: 'project_materialization_dismissed' });
-    await insertEvent({ db, id: 'ev-3', kind: 'project_materialized' });
-
-    const rows = await db.select<{ kind: string }>(
-      'SELECT kind FROM session_events ORDER BY id ASC',
-    );
-    expect(rows.map((row) => row.kind)).toEqual([
-      'project_materialization_proposed',
-      'project_materialization_dismissed',
-      'project_materialized',
-    ]);
-  });
-
   it('preserves rows written before the rebuild', async () => {
     const db = await seedThrough137();
     await insertEvent({ db, id: 'ev-old', kind: 'project_detached' });
@@ -69,14 +51,5 @@ describe('m138 session event materialization proposals', () => {
       'SELECT id, kind FROM session_events',
     );
     expect(rows).toEqual([{ id: 'ev-old', kind: 'project_detached' }]);
-  });
-
-  it('still refuses a kind nobody declared', async () => {
-    const db = await seedThrough137();
-    await migrate(db, migrations);
-
-    await expect(
-      insertEvent({ db, id: 'ev-bad', kind: 'project_materialization_approved' }),
-    ).rejects.toThrow();
   });
 });

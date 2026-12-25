@@ -25,10 +25,6 @@ beforeEach(async () => {
 });
 
 describe('maximizing a dock tool', () => {
-  it('starts with nothing maximized', () => {
-    expect(store.getState().maximizedDock ?? null).toBeNull();
-  });
-
   it('names the tool, and restore clears it', () => {
     store.getState().maximizeDock({ kind: 'terminal' });
     expect(store.getState().maximizedDock).toBe('terminal');

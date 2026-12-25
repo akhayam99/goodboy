@@ -115,12 +115,4 @@ describe('useListSelection', () => {
 
     expect(result.current.selectedIds).toEqual(['b', 'c', 'd']);
   });
-
-  it('does nothing on Escape when nothing is selected', () => {
-    const { result } = setup();
-
-    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
-
-    expect(result.current.hasSelection).toBe(false);
-  });
 });

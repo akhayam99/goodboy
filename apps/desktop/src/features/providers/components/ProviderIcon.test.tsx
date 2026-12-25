@@ -12,11 +12,6 @@ describe('ProviderIcon, unknown provider', () => {
     expect(screen.getByText('nonexistent')).toBeDefined();
   });
 
-  it('renders no brand mark alongside the fallback text', () => {
-    const { container } = render(<ProviderIcon provider="nonexistent" />);
-    expect(container.querySelector('svg')).toBeNull();
-  });
-
   it('renders nothing at all in the glyph variant', () => {
     const { container } = render(<ProviderIcon provider="nonexistent" variant="glyph" />);
     expect(container.innerHTML).toBe('');

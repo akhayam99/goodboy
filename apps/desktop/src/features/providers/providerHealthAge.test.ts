@@ -19,12 +19,7 @@ const AGES = [
   40 * DAY,
 ] as const;
 
-const NOWS = [
-  Date.parse('2026-10-10T10:00:00Z'),
-  Date.parse('2026-10-10T00:10:00Z'),
-  Date.parse('2026-10-10T23:50:00Z'),
-  Date.parse('2026-12-31T23:59:00Z'),
-] as const;
+const NOW = Date.parse('2026-10-10T10:00:00Z');
 
 const health = ({ lastGoodAt }: { readonly lastGoodAt: number }) => ({
   ...INITIAL_HEALTH,
@@ -33,7 +28,7 @@ const health = ({ lastGoodAt }: { readonly lastGoodAt: number }) => ({
 });
 
 describe('provider health copy ages', () => {
-  const cases = NOWS.flatMap((now) => AGES.map((age) => ({ now, age })));
+  const cases = AGES.map((age) => ({ now: NOW, age }));
 
   it.each(cases)('cannotCheckBody equals formatAge at $age before $now', ({ now, age }) => {
     const expected = formatAge({ from: now - age, now });

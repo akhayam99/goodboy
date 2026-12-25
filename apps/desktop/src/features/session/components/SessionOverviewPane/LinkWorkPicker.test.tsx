@@ -94,14 +94,6 @@ describe('LinkWorkPicker', () => {
     expect(linked.map((entry) => entry.choice)).toEqual([{ relation: 'part-of' }]);
   });
 
-  it('has no scope tabs and no Whole workspace choice', () => {
-    renderPicker();
-
-    expect(screen.queryByRole('tablist', { name: 'Link scope' })).toBeNull();
-    expect(screen.queryByRole('tab', { name: /Whole workspace/ })).toBeNull();
-    expect(screen.queryByText(/Ongoing/)).toBeNull();
-  });
-
   it('stars a tracker issue for the workspace without linking it', () => {
     const { linked, starred } = renderPicker();
     fireEvent.mouseMove(screen.getByRole('option', { name: /Payments revamp/ }));

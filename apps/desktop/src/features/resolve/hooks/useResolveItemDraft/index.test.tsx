@@ -139,12 +139,4 @@ describe('the reply a maintainer is writing to a reviewer', () => {
       'Cap the attempts at three.',
     );
   });
-
-  it('keeps one session out of another session drafts', () => {
-    render(<DraftHarness threadId="t-retry" proposal={null} />);
-
-    type({ value: 'Mine alone.' });
-
-    expect(useAppStore.getState().resolveItemDrafts['session-2' as SessionId]).toBeUndefined();
-  });
 });

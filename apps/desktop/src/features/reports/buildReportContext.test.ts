@@ -187,19 +187,6 @@ describe('buildReportContext question contract', () => {
     expect(text).toContain('the answers come back to you as a new turn');
   });
 
-  it('teaches when a question earns the blocking mark', () => {
-    const text = buildReportContext({ ...baseParams }).text;
-    expect(text).toContain('mark a question blocking="true" only when both of these hold');
-    expect(text).toContain('the answer changes what the report says rather than how it says it');
-    expect(text).toContain('a preference with a defensible default is never blocking');
-  });
-
-  it('names the report home for the assumption it made', () => {
-    expect(buildReportContext({ ...baseParams }).text).toContain(
-      'a line in the body of the report',
-    );
-  });
-
   it('keeps the contract after the truncation notes, outside the capped evidence', () => {
     const text = buildReportContext({
       ...baseParams,

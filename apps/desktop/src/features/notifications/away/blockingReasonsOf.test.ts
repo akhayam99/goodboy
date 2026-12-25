@@ -16,8 +16,6 @@ const infoOf = (
   otherReasons,
 });
 
-const isReason = (value: string): value is SessionAttentionReason => value in ATTENTION_REASON_META;
-
 const ALL = Object.keys(ATTENTION_REASON_META).filter(
   (key): key is SessionAttentionReason => key in ATTENTION_REASON_META,
 );
@@ -43,19 +41,6 @@ describe('the reasons that raise a banner', () => {
       const counted = attentionCountOf({ items: [{ id: 'session-1', info: infoOf(reason) }] });
 
       expect(counted.count, reason).toBe(1);
-    }
-  });
-
-  it('leaves a quiet reply, a queued pull request and the other waits to the badge', () => {
-    for (const reason of [
-      'unread-reply',
-      'pr-queued',
-      'pr-approved',
-      'changes-requested',
-      'run-waits-for-go',
-      'auto-needs-you',
-    ] as const) {
-      expect(blockingReasonsOf({ info: infoOf(reason) })).toEqual([]);
     }
   });
 

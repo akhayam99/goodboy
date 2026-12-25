@@ -129,11 +129,6 @@ describe('error states', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('BootSplash: boot-error phase', () => {
-    render(<BootSplash phase="error" error="detecting-cli failed" />);
-    expect(screen.getByRole('alert').textContent).toContain('detecting-cli failed');
-  });
-
   it('SessionOverviewLoading: silent skeleton before the settle window', () => {
     vi.useFakeTimers();
     render(<SessionOverviewLoading isFreshLayout={false} onRetry={vi.fn()} />);

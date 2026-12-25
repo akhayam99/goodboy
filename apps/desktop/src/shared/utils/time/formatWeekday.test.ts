@@ -17,8 +17,4 @@ describe('formatWeekday', () => {
   it('follows the local day', () => {
     expect(formatWeekday({ at: '2026-09-29T22:30:00Z' })).toBe('Wednesday');
   });
-
-  it('returns an empty string for an invalid date', () => {
-    expect(formatWeekday({ at: 'nope' })).toBe('');
-  });
 });

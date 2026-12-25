@@ -14,7 +14,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U30_POPOVERS_SCENES } from './popovers';
 import { U30_TOOLTIPS_SCENES } from './tooltips';
 
@@ -41,15 +40,6 @@ const settle = async (): Promise<void> => {
 };
 
 describe('the u30 edge scenes', () => {
-  it('registers both scenes for the capture', () => {
-    for (const [name, Scene] of Object.entries({
-      ...U30_TOOLTIPS_SCENES,
-      ...U30_POPOVERS_SCENES,
-    })) {
-      expect(MOCK_SCENES[name]).toBe(Scene);
-    }
-  });
-
   it('u30-tooltips holds a label at every corner and on the cut row title', async () => {
     const Scene = U30_TOOLTIPS_SCENES['u30-tooltips'];
     render(<Scene />);

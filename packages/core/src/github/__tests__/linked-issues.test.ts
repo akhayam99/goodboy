@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { GhRunner } from '../gh';
-import { GhCliError } from '../gh';
 import { fetchLinkedIssues, parseLinkedIssuesFromBody } from '../resolver';
 import type { PullRequestState } from '@goodboy/types';
 
@@ -137,21 +136,6 @@ describe('fetchLinkedIssues', () => {
     expect(issue10?.closes).toBe(true);
     const issue20 = result.find((i) => i.number === 20);
     expect(issue20?.closes).toBe(false);
-  });
-
-  it('closing ref title overrides body-parsed entry (no title)', async () => {
-    const closingRefs = [{ number: 3, title: 'Real title', url: `${REPO_BASE}/issues/3` }];
-    const runner: GhRunner = {
-      run: vi.fn().mockResolvedValue({
-        stdout: JSON.stringify({ closingIssuesReferences: closingRefs }),
-        stderr: '',
-        exitCode: 0,
-      }),
-    };
-    const pr = { ...BASE_PR, body: 'closes #3' };
-    const result = await fetchLinkedIssues(runner, 'org/repo', pr);
-    const issue = result.find((i) => i.number === 3);
-    expect(issue?.title).toBe('Real title');
   });
 
   it('handles empty closingIssuesReferences', async () => {

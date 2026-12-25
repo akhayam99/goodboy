@@ -92,17 +92,6 @@ describe('resolveSessionLanguageGoal', () => {
     expect(resolved).toBe(ITALIAN_GOAL);
   });
 
-  it('resolves the same goal for a sub-step of the run as for the step itself', () => {
-    const state = {
-      session: session({ workflowRuns: [run({ goal: ITALIAN_GOAL })] }),
-      workflows: [workflow({ goal: 'template goal' })],
-      workflowRunId: RUN_ID,
-    };
-
-    expect(resolveSessionLanguageGoal(state)).toBe(resolveSessionLanguageGoal(state));
-    expect(resolveSessionLanguageGoal(state)).toBe(ITALIAN_GOAL);
-  });
-
   it('returns an empty string when nothing states a goal', () => {
     expect(
       resolveSessionLanguageGoal({

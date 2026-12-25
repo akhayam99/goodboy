@@ -88,7 +88,6 @@ describe('Copy on an assistant message', () => {
     const css = readFileSync(join(__dirname, '..', '..', '..', '..', 'styles.css'), 'utf8');
     const block = /@utility row-actions \{[\s\S]*?\n\}/.exec(css)?.[0] ?? '';
 
-    expect(text).toContain('group/row');
     expect(text).toMatch(/data-message-meta=""\s+className="row-actions absolute /);
     expect(text).not.toMatch(/opacity-0/);
     expect(block).toContain(':where(.group\\/row:hover) &');

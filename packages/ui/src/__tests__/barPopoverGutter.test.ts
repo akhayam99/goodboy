@@ -161,10 +161,6 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('bar and rail foot popovers in the smallest window keep the shell gutter', () => {
-  it('uses one 12px gutter', () => {
-    expect(SHELL_GUTTER_PX).toBe(12);
-  });
-
   it.each(CASES)('$name stays inside the gutter on every edge', (entry) => {
     const box = place({ entry });
     expect(box.left).toBeGreaterThanOrEqual(SHELL_GUTTER_PX);
@@ -196,16 +192,5 @@ describe('bar and rail foot popovers in the smallest window keep the shell gutte
     const box = place({ entry: bell });
     expect(box.bottom).toBe(WINDOW_HEIGHT - SHELL_GUTTER_PX);
     expect(box.maxHeight).toBeLessThan(bell.height);
-  });
-
-  it('keeps the tall Sessions list 500 wide and 12 above the window floor', () => {
-    const sessions = CASES.find((entry) => entry.name.startsWith('Sessions'));
-    expect(sessions).toBeDefined();
-    if (sessions === undefined) {
-      return;
-    }
-    const box = place({ entry: sessions });
-    expect(box.right - box.left).toBe(500);
-    expect(box.bottom).toBe(WINDOW_HEIGHT - SHELL_GUTTER_PX);
   });
 });

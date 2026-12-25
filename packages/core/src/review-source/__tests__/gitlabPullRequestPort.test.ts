@@ -96,15 +96,6 @@ describe('gitlab state mapping', () => {
       gitlabReviewDecisionOf({ approvals: { approvalsLeft: 0, approvedBy: [{ user: KENJI }] } }),
     ).toBe('approved');
   });
-
-  it('never reads changes requested, GitLab has no such state', () => {
-    const states = [
-      gitlabReviewDecisionOf({ approvals: null }),
-      gitlabReviewDecisionOf({ approvals: APPROVALS_JSON }),
-      gitlabReviewDecisionOf({ approvals: { approvalsLeft: 0, approvedBy: [{ user: KENJI }] } }),
-    ];
-    expect(states).not.toContain('changes_requested');
-  });
 });
 
 describe('gitlab reviewers', () => {

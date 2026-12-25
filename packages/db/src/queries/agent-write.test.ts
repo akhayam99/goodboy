@@ -15,7 +15,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import type { Database } from '../client';
-import { InvalidWorkflowNodeError, NodeNotMutableError, NotFoundError } from '../shared/errors';
+import { NodeNotMutableError, NotFoundError } from '../shared/errors';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { getAgentById } from './agent';
 import {
@@ -818,16 +818,6 @@ describe('agent writes', () => {
       await expect(
         updateWorkflowNodeRouting(db, { nodeKind: 'step', id: 'missing' as StepId, ...routing }),
       ).rejects.toThrow(new NotFoundError('workflow', 'missing'));
-    });
-
-    it('refuses an unknown node kind', async () => {
-      await expect(
-        updateWorkflowNodeRouting(db, {
-          nodeKind: malformed('"phase"'),
-          id: stepId,
-          ...routing,
-        }),
-      ).rejects.toThrow(new InvalidWorkflowNodeError('phase'));
     });
 
     it('rejects an invalid routing value and writes nothing', async () => {

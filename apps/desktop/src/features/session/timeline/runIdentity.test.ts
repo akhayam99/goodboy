@@ -10,10 +10,6 @@ describe('runIdentity', () => {
     expect(runIdentity({ laneIndex: 8, seed: 3 }).index).toBe(3);
   });
 
-  it('cycles the eight-slot palette', () => {
-    expect(runIdentity({ laneIndex: 8, seed: 0 })).toEqual(runIdentity({ laneIndex: 0, seed: 0 }));
-  });
-
   it('returns a deterministic seed for a session', () => {
     expect(runIdentitySeed({ sessionId: 'session-1' })).toBe(
       runIdentitySeed({ sessionId: 'session-1' }),

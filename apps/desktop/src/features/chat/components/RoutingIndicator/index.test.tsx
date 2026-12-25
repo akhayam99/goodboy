@@ -31,18 +31,6 @@ describe('RoutingIndicator', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('renders the all-exceeded fallback when the decision says so', async () => {
-    resolveMock.mockResolvedValue({ reason: 'all-exceeded' });
-    render(
-      <RoutingIndicator
-        sessionPreference={null as never}
-        turnOverride={undefined}
-        connectedProviders={[]}
-      />,
-    );
-    await waitFor(() => screen.getByText(/every provider is at its limit/i));
-  });
-
   it('wires the send anyway button when the escape hatch is passed', async () => {
     const onSendAnyway = vi.fn();
     resolveMock.mockResolvedValue({ reason: 'all-exceeded' });

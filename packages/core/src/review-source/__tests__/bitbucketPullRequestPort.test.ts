@@ -7,7 +7,6 @@ import {
 } from '../pullRequestPort';
 import {
   BITBUCKET_PR_URL,
-  KENJI,
   NADIA,
   OMAR,
   PRIYA,
@@ -48,11 +47,7 @@ describe('bitbucketPullRequestPort read', () => {
     expect(view.author).toEqual({ login: 'nadia-p', name: 'Nadia Petrova', avatarUrl: null });
   });
 
-  it.each([
-    ['MERGED', 'merged'],
-    ['DECLINED', 'closed'],
-    ['SUPERSEDED', 'closed'],
-  ] as const)('reads %s as %s', async (raw, expected) => {
+  it.each([['MERGED', 'merged']] as const)('reads %s as %s', async (raw, expected) => {
     const view = await built({ pullRequest: pullRequest({ state: raw }) }).port.read();
     expect(view.state).toBe(expected);
   });

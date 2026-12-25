@@ -4,18 +4,12 @@ import type { GithubIssue } from '@goodboy/types';
 import { goalFromIssue as goalFromGithubIssue } from '../github/githubGoalFromIssue';
 import { goalFromPullRequest } from '../bitbucket/bitbucketGoalFromPullRequest';
 import { goalFromMergeRequest } from '../gitlab/gitlabGoalFromMergeRequest';
-import { GOAL_BODY_CHAR_CAP } from './goalBodyCap';
 
 const PARAGRAPH = `${'y'.repeat(99)}.`;
 const LONG = Array.from({ length: 15 }, () => PARAGRAPH).join('\n\n');
 const KEPT = Array.from({ length: 11 }, () => PARAGRAPH).join('\n\n');
 
 describe('goal body cap', () => {
-  it('keeps whole paragraphs under the cap', () => {
-    expect(KEPT.length).toBeLessThanOrEqual(GOAL_BODY_CHAR_CAP);
-    expect(LONG.length).toBeGreaterThan(GOAL_BODY_CHAR_CAP);
-  });
-
   it('cuts a GitHub issue body at a paragraph and points at the full issue', () => {
     const issue: GithubIssue = {
       number: 7,

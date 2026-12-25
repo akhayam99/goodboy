@@ -83,8 +83,4 @@ describe('lazyPreloadDeps', () => {
     built.generate({}, { 'assets/worker.js': { type: 'chunk', imports: ['assets/core.js'] } });
     expect(resolved({ built, hostType: 'js' })).toEqual(LAZY_DEPS);
   });
-
-  it('runs on build only', () => {
-    expect(lazyPreloadDeps().apply).toBe('build');
-  });
 });

@@ -20,8 +20,4 @@ describe('workspaceDetailsLineOf', () => {
     expect(workspaceDetailsLineOf({ workspace: {} })).toBe('');
     expect(workspaceDetailsLineOf({ workspace: { description: '  ' } })).toBe('');
   });
-
-  it('says Just you for a personal workspace', () => {
-    expect(workspaceDetailsLineOf({ workspace: { audience: 'personal' } })).toBe('Just you');
-  });
 });

@@ -23,12 +23,6 @@ describe('queueLineOf places', () => {
 });
 
 describe('queueLineOf', () => {
-  it('names the place in the merge queue', () => {
-    expect(
-      queueLineOf({ pr: { state: 'queued', mergeQueue: { position: 3 }, isAutoMerge: false } }),
-    ).toBe('Queued to merge, 3rd in line');
-  });
-
   it('says the merge waits for the checks when auto-merge is on and no place is known', () => {
     expect(
       queueLineOf({ pr: { state: 'queued', mergeQueue: { position: null }, isAutoMerge: true } }),

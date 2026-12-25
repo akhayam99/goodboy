@@ -61,15 +61,4 @@ describe('startPoll gates', () => {
     expect(run).toHaveBeenCalledTimes(1);
     stop();
   });
-
-  it('a focused gate is quiet in a visible window that is not focused', () => {
-    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
-    const run = vi.fn();
-    const stop = startPoll({ run, everyMs: 1000, gate: 'focused', isImmediate: false });
-
-    vi.advanceTimersByTime(5000);
-
-    expect(run).not.toHaveBeenCalled();
-    stop();
-  });
 });

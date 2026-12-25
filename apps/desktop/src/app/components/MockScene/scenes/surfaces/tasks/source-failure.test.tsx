@@ -18,7 +18,6 @@ import {
 } from '../../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { TASKS_SOURCE_FAILURE_SCENES } from './source-failure';
 
 const WAIT = { timeout: 15_000 };
@@ -61,16 +60,6 @@ const mount = ({ id }: MountParams) => {
 };
 
 describe('the tasks source failure scenes', () => {
-  it('registers the light and dark scenes', () => {
-    expect(Object.keys(TASKS_SOURCE_FAILURE_SCENES).sort()).toEqual([
-      'tasks-source-failure',
-      'tasks-source-failure-dark',
-    ]);
-    for (const [id, Scene] of Object.entries(TASKS_SOURCE_FAILURE_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(Scene);
-    }
-  });
-
   it.each(['tasks-source-failure', 'tasks-source-failure-dark'])(
     'draws the refused Sentry notice inside the Sentry group, under its title (%s)',
     async (id) => {

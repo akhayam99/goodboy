@@ -42,18 +42,6 @@ describe('m159 artifact design evidence', () => {
     expect(rows).toEqual([{ agent_id: 'agent', has_design_evidence: 0 }]);
   });
 
-  it('stores the fact the walk reported', async () => {
-    const db = await seed();
-    await migrate(db, migrations);
-    await db.execute('UPDATE artifact_provenance SET has_design_evidence = 1 WHERE agent_id = ?', [
-      'agent',
-    ]);
-    const rows = await db.select<EvidenceRow>(
-      'SELECT agent_id, has_design_evidence FROM artifact_provenance',
-    );
-    expect(rows[0]?.has_design_evidence).toBe(1);
-  });
-
   it('refuses a value that is neither found nor not found', async () => {
     const db = await seed();
     await migrate(db, migrations);

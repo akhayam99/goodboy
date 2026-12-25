@@ -7,10 +7,6 @@ describe('the least width a terminal panel head keeps for its tabs', () => {
     expect(terminalHeadMinWidthOf({ hasNewTab: true })).toBe(128);
   });
 
-  it('drops the plus slot in the other panels', () => {
-    expect(terminalHeadMinWidthOf({ hasNewTab: false })).toBe(100);
-  });
-
   it('fits the first tab at the width the strip gives it', () => {
     const head = terminalHeadMinWidthOf({ hasNewTab: true });
 

@@ -24,7 +24,6 @@ import type {
 } from '@goodboy/types';
 import type { SessionWorktree } from '@goodboy/db';
 import { buildTimelineGroups, type TimelineAgentEntry } from './buildTimelineGroups';
-import { runIdentity } from './runIdentity';
 
 type TypedStringParams = {
   readonly value: string;
@@ -239,17 +238,6 @@ describe('buildTimelineGroups', () => {
     expect(entry?.kind).toBe('agent');
     expect(entry?.at).toBe('2026-08-17T10:00:00Z');
     expect(entry?.kind === 'agent' ? entry.hasDuration : true).toBe(false);
-  });
-
-  it('assigns adjacent lanes different palette indices for every seed', () => {
-    for (let seed = 0; seed < 5; seed += 1) {
-      for (let laneIndex = 0; laneIndex < 5; laneIndex += 1) {
-        const current = runIdentity({ laneIndex, seed });
-        const adjacent = runIdentity({ laneIndex: laneIndex + 1, seed });
-
-        expect(current.index).not.toBe(adjacent.index);
-      }
-    }
   });
 
   it('never lists the same entry twice across the model', () => {
