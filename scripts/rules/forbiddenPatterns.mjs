@@ -129,6 +129,7 @@ export const collectSources = () => {
   );
   const directories = [
     join(REPO_ROOT, 'apps', 'desktop', 'src'),
+    join(REPO_ROOT, 'apps', 'desktop', 'e2e'),
     join(REPO_ROOT, 'apps', 'desktop', 'src-tauri', 'src'),
     join(REPO_ROOT, 'apps', 'desktop', 'src-tauri', 'examples'),
     join(REPO_ROOT, 'website', 'src'),

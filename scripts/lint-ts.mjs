@@ -6,7 +6,7 @@ const LINT_HEAP_MB = 9216;
 export const LINT_ROOT_GROUPS = [
   ['apps/desktop/src/features'],
   ['--ignore-pattern', 'apps/desktop/src/features/**', 'apps/desktop/src'],
-  ['packages', 'website/src'],
+  ['packages', 'website/src', 'apps/desktop/e2e'],
 ];
 
 export const lintRunsOf = ({ argv }) =>
