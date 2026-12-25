@@ -165,9 +165,8 @@ an answer or a message of origin `continue`, `permission`, `answers` or `system`
 never held. The row stays in the database, so the card survives a restart.
 
 `readAutoTreeViews` reads every held row of the current generation, oldest first,
-as `mergedHold`, and `AutoDockMerged` draws "This branch is merged." (or "This
-pull request is closed.") and "Your message is waiting. Choose where it goes."
-with two buttons. The hold is also an ask: `leadAsksOf` lists it as `branch_ended`,
+as `mergedHold`, and `LeadMerged` asks "This branch is merged. Where should the work
+go?" (or "This pull request is closed.") with two rows. The hold is also an ask: `leadAsksOf` lists it as `branch_ended`,
 `autoTreeWordOf` passes it to `leadStopOf` as held, so the session reads **Needs you**
 with the same title as its reason (`MERGED_HOLD_WORDS`, `mergedHoldWaitWords`,
 `autoGlanceOf`) and the row opens the Lead. Every caller reads the outcome:
@@ -182,7 +181,7 @@ while it waits, and the phone answer says the message waits.
   pending rows and sends nothing more. Later messages of the tree find a row with
   `isMergedWaived` and are not held, and the delivery states the choice instead of
   "This branch is finished" (see `docs/auto/blocks.md`).
-- **Start a new Lead** first takes each held message without a picture off this
+- **A new run, on a new branch** first takes each held message without a picture off this
   branch through the withdraw port (which takes `branch_merged` rows like `stopped`
   ones), then runs `startLeadFromNotes` with the texts it took as the goal and opens
   the new task. A message that already went to the Lead is not carried. If a withdraw

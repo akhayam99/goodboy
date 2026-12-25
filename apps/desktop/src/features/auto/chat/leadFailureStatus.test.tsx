@@ -149,7 +149,6 @@ const dockOf = ({ delegations, phase, childKey, status = 'failed' }: DockParams)
       agentId={brandId<AgentId>({ value: `agent-${childKey}` })}
       lead={null}
       hasAsks={false}
-      isMessageTyped={false}
       live={null}
       stop={null}
       isStopArmed={false}

@@ -151,6 +151,7 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
           mode="conversation"
           onOpenTranscript={openTranscript}
           composerStop={autoChat.stop}
+          decisions={autoChat.decisions}
           isFailureOwned={autoChat.isFailureOwned}
           hasComposer={hasComposer}
           composerPlaceholder={

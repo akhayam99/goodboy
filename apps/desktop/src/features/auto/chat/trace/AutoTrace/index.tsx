@@ -6,7 +6,6 @@ import { agentEstimateKeyOf } from '../../agentEstimateKeyOf';
 import { isAutoPlanStartedOf } from '../../../isAutoPlanStartedOf';
 import { isAutoTreeAtRestOf } from '../../isAutoTreeAtRestOf';
 import { revisionWordOf } from '../../revisionWordOf';
-import { AutoCardReply } from '../../AutoCardReply';
 import { delegationArtifactsOf } from '../../delegationArtifactsOf';
 import { AgentRow } from '../../AgentRow';
 import { AgentRowFrame } from '../../AgentRowFrame';
@@ -33,7 +32,6 @@ type Props = {
   readonly view: AutoTreeView;
   readonly trace: TraceModel;
   readonly segmentKey: string;
-  readonly replies?: ReadonlyArray<InsertionReply>;
   readonly onOpenChild: (agentId: AgentId) => void;
   readonly onOpenArtifact: (artifactId: string) => void;
 };
@@ -45,7 +43,6 @@ export const AutoTrace = ({
   view,
   trace,
   segmentKey,
-  replies = NO_REPLIES,
   onOpenChild,
   onOpenArtifact,
 }: Props) => {
@@ -89,9 +86,6 @@ export const AutoTrace = ({
           />
         }
       />
-      {replies.map((reply) => (
-        <AutoCardReply key={reply.key} reply={reply} />
-      ))}
       <ol aria-label="Steps" className="flex min-w-0 flex-col">
         {rows.map((row, index) => {
           const position = traceRailPositionOf({ index, count: rows.length });

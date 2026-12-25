@@ -135,15 +135,14 @@ describe('the run page scenes', () => {
   it('run-page-lead-next lists the choices one per row under a title with no raw id, one primary', async () => {
     const container = await mount({ name: 'run-page-lead-next' });
 
-    const next = screen.getByRole('region', { name: 'Next step' });
+    const next = screen.getByRole('group', { name: 'What comes next?' });
     expect(next.textContent).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}/);
-    const list = within(next).getByRole('listbox', { name: 'Next step choices' });
-    expect(list.getAttribute('aria-orientation')).toBe('vertical');
-    expect(within(list).getAllByRole('option')).toHaveLength(3);
+    const list = within(next).getByRole('radiogroup', { name: 'What comes next?' });
+    expect(within(list).getAllByRole('radio')).toHaveLength(4);
     expect(within(list).getAllByText('Recommended')).toHaveLength(1);
     within(next).getByRole('button', { name: 'Continue' });
     expect(container.textContent).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}/);
-    expect(screen.queryByRole('button', { name: 'Approve and start Build' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Approve and build' })).toBeNull();
     screen.getByPlaceholderText('Message Lead');
   });
 

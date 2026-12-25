@@ -408,7 +408,7 @@ that does not parse.
   `AUTO_TREE_LIMITS.refusalsPerUserMessage` is the limit.
 - The chat shows a blocked tree of this kind as a card, **Nothing started**, under
   the Lead's last reply: one plain line per reason (`AutoTreeView.breaker`,
-  `breakerOf`, `AutoDockBreaker`) and **Retry the request**. A message typed in
+  `breakerOf`, `LeadRetry`) and **Retry the request**. A message typed in
   the chat does the same (`say` runs `retryBlockedTree`) and wakes the Lead with
   every reason.
 - Every child refusal names the field or phrase to change, so the Lead fixes it

@@ -16,7 +16,7 @@ export const composerPlaceholderOf = ({ view }: Params): string | undefined => {
   }
   const plan = dockPlanOf({ view });
   if (plan?.kind === 'waiting') {
-    return `Message Lead, or describe changes to plan v${plan.version}`;
+    return 'Message Lead, or say what to change';
   }
   return plan === null ? undefined : 'Message Lead';
 };

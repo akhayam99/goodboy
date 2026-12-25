@@ -9,6 +9,9 @@ import { useAutoChildChat } from '../../hooks/useAutoChildChat';
 import type { ConversationStop } from '../../../../shared/types/conversationStop';
 import { levelGateOf } from '@goodboy/core/auto';
 import { approvedPlanLabelOf } from '../../plan/approvedPlanReply';
+import type { ConversationDecision } from '../../../decisions/conversationDecision';
+import { planInsertionsOf } from '../../decisions/planInsertionsOf';
+import { useLeadDecisions } from '../../decisions/hooks/useLeadDecisions';
 import { AutoDelegationLines } from '../AutoDelegationLines';
 import { autoDockStopOf } from '../autoDockStopOf';
 import { isAutoTreeAtRestOf } from '../isAutoTreeAtRestOf';
@@ -41,6 +44,7 @@ type Params = {
 export type AutoChat = Readonly<{
   tree: AutoTreeOfAgent | null;
   insertions: ReadonlyArray<TranscriptInsertion> | undefined;
+  decisions: ReadonlyArray<ConversationDecision>;
   dock: ReactNode | undefined;
   composerPlaceholder: string | undefined;
   childTask: string | null;
@@ -86,14 +90,13 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
       claimsLead: ({ text }) => isFoldableLeadText({ text }),
       claimsRecovery: ({ text, atMs, prevAtMs, nextAtMs }) =>
         isRecoveryLeadLine({ view, text, atMs, prevAtMs, nextAtMs }),
-      node: ({ replies, leadLines }) => (
+      node: ({ leadLines }) => (
         <AutoWorkTime session={session}>
           <AutoTurnCard
             sessionId={session.id}
             view={view}
             delegations={batch.delegations}
             agents={agents}
-            replies={replies}
             leadLines={leadLines}
           >
             <AutoDelegationLines
@@ -130,6 +133,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
       key: `auto-tail-${view.tree.id}`,
       beforeMs: null,
       keptEchoIds: view.droppedMessageIds,
+      claimsReply: ({ text }) => approvedPlanLabelOf({ text }) !== null,
       node: null,
     };
     const mounted = mountedLineOf({ view });
@@ -147,7 +151,12 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
               ),
             },
           ];
-    return [...lines, ...mountedLine, tail];
+    const plans = planInsertionsOf({
+      sessionId: session.id,
+      view,
+      onOpenArtifact: openArtifact,
+    });
+    return [...lines, ...plans, ...mountedLine, tail];
   }, [view, segments, agents, openChild, openArtifact, session, commentQuote]);
 
   const runGraph = useRunGraph({
@@ -155,6 +164,8 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
     rootAgentId: tree === null ? agent.id : tree.view.tree.rootAgentId,
     view: tree === null ? null : tree.view,
   });
+
+  const decisions = useLeadDecisions({ sessionId: session.id, view, rootAgent: agent, actions });
 
   const liveRow = useAutoLiveRow({ agent, view });
   const shownInsertions = useMemo(
@@ -208,7 +219,6 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
         sessionId={session.id}
         view={view}
         rootAgent={agent}
-        onOpenArtifact={openArtifact}
         actions={actions}
         isInStrip={stop !== null}
       />
@@ -217,6 +227,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
   return {
     tree,
     insertions: shownInsertions ?? child.insertions,
+    decisions,
     dock,
     composerPlaceholder:
       view === null ? child.composerPlaceholder : composerPlaceholderOf({ view }),

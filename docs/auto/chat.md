@@ -272,11 +272,25 @@ Everything that asks the person has one shape, in `features/decisions`.
   one line each at their own place (`DecisionWaiting`), and a click opens that one.
 - `DecisionLine` is what an answer folds to, and what a decision that is on hold or
   gone says.
+- `leadDecisionsOf` lists what the Lead asks: a merged branch, nothing started, a block with
+  Retry, a held run, the limit, the plan, the next step, a project, a grant, a push.
+  `useAskDecisions` adds the permissions of the Lead and its agents and the questions of
+  this agent. `useDecisionRows` orders them (what stops the whole run first, then the
+  oldest), opens one and places each at the time it was asked. That one list gives the card,
+  the `1 of 2` and the count of the line over the box.
+- A next step waits behind a plan that waits. One that revises the plan is the one
+  decision, because the plan is on hold then.
+- When a decision leaves the list, its line stays where it was, with the answer given in
+  this window, or **not asked any more** when it was answered elsewhere (`DecisionPast`).
+  The plan, a question and a permission keep a line of their own, from what is stored.
+- A new decision is read aloud once (`sayDecision`): who asks, the question, how many
+  choices, how many wait. `useNeedsYouAnnouncement` leaves the open run to it.
 - The keys live in one place, the decision desk (`createDecisionDesk`, rules in
   `decisionKeyActionOf`). They work only with an empty box, and only after the card
   has been in view for 800 ms (`DECISION_KEYS_AFTER_MS`), counted again when another
   decision takes its place. A number marks a row. Enter sends the mark, or the one main
-  verb. Esc takes the mark away and never says no. A number followed by a letter becomes
+  verb. Esc takes the mark away and never says no: it is a layer of the shared Esc stack,
+  so a run is not armed to stop by the same press. A number followed by a letter becomes
   the start of the message.
 - A push, a pull request, a deletion and money pass `isKeyAllowed={false}`: Enter never
   answers them and their button shows no key.
@@ -295,62 +309,47 @@ latest** while it shows, and it moves neither the text nor the box.
 - The same measure starts the 800 ms of the keys, so Enter never answers a card nobody
   sees.
 
-## The dock
+## The plan in the chat
 
-The plan and Auto's state live in the **dock**, the top of the message box
-(`ConversationDock`, filled by `AutoDock` and `AutoDockPlan`), never in the
-transcript. A plan that waits always keeps its row and its **Approve**, beside an
-open permission, question or next step; only the hold card replaces it. A project
-ask waits behind a plan. A subagent's permission ask reaches the dock, oldest first, with `1 of 2`
-and **Open Implementer**. Push, pull request and grant asks are in
-[permissions.md](permissions.md#action-bar-asks).
+`planInsertionsOf` places one item per plan, where its Planner finished
+(`planAskedAtOf`, `placedBeforeOf`), and `dockPlanOf` decides its state; the glance, the
+placeholder and the retry targets read it too. It keeps its place through every state.
 
-### The plan line
-
-`dockPlanOf` decides the line; the glance, the placeholder and the retry targets
-read it too.
-
-| State    | Line                                                                                                                                                                           |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Waits    | "Plan v1 needs approval": **Approve and start Build** (the page's one primary), **Ask for changes** (opens the Auto page and focuses the composer), **Open plan**              |
-| Updating | "Updating plan v1 to v2" with the planner's state and Open plan; no Approve in the dock, Ask for changes is disabled                                                           |
-| Reading  | "Plan v1 waits. The Lead is reading your message." with Open plan; no Approve in the dock until the Lead's turn ends (`sentAboutPlanOf`)                                       |
-| Failed   | "Plan v2 failed" with the reason, **Retry plan v2**, **Keep plan v1**                                                                                                          |
-| Approved | "Plan v1 approved" with **Open plan**, artifact colour (`AUTO_STATE_TONE.artifact`), never green                                                                               |
-| Used     | "Plan v1 used"                                                                                                                                                                 |
-| Level 4+ | Nothing. The plan is consumed: no row, no **Open plan** chip, no pane (`AutoDock` passes `isSettledHidden`, `useAutoChat` skips the chip). The steps are pinned by `LeadSteps` |
+| State    | Item                                                                                                                                   |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Waits    | The card **Approve the plan?** (**Approve plan 2?** from the second version): the steps, **Approve and build**, **Read the plan**      |
+| On hold  | The line "Plan 1 is on hold. The Lead reads your message", or "The Planner works on plan 2"; no Approve until then (`sentAboutPlanOf`) |
+| Failed   | The card **Plan 2 failed. Try again?** with the reason, **Retry plan 2**, **Keep plan 1**                                              |
+| Drop     | The card **Drop the plan?** with the reason of the Lead, **Approve and build**, **Drop plan 1**, no key                                |
+| Approved | The line "You approved the plan", which opens the steps, and **Read**                                                                  |
+| Replaced | The line "Plan 1 replaced by plan 2", at the place of the old version                                                                  |
+| Level 4+ | Nothing. The plan is consumed, and the steps are pinned by `LeadSteps`                                                                 |
 
 A plan page at that level shows the badge "No approval needed" and no **Approve** or **Ask for changes** button (`AutoPlanToolbar`); the Lead starts the Build on its own.
 
-- The label is `planApproveLabelOf`, shared with the run plan button. The button
-  uses `useAutoPlanApproval`, like the plan view, and tells the Auto root.
-- Approval saved but Auto not told: the plan view and the dock offer **Resend
-  approval**, which sends "Approved plan v1." again.
+- There is no button to ask for changes in the chat. What you write while the plan waits is
+  the change, and the old plan can't be approved until the Lead has read it. If the Lead
+  only answers, the card comes back.
+- The card uses `useAutoPlanApproval`, like the plan view, and tells the Auto root. The
+  label is `AUTO_PLAN_APPROVE_LABEL` in both.
+- Approval saved but Auto not told: the plan view and the chat offer **Resend
+  approval**, which sends "Approved plan v1." again. That message is never a bubble: the
+  tail insertion or the agents card claims it (`claimsReply`), and the line of the plan says it.
 - A discarded or superseded plan never asks; used and no approval are not asks.
-- A planner delegated after a waiting plan replaces it (`planLineOf`): Ask for
-  changes says why it is disabled (`planBlockedReasonOf`), and the dock shows
-  no Approve: its CTA would name the plan being replaced. v1 reads Superseded.
-  An open revise, even one that waits for its Next step, reads Updating
-  (`dockPlanOf`); the owner who still wants v1 approves it from the plan view
-  (`AutoPlanToolbar`). A planner still at `awaiting_confirm` does not replace it.
+- A planner delegated after a waiting plan replaces it (`planLineOf`). An open revise, even
+  one that waits for its next step, puts the plan on hold (`dockPlanOf`); the owner who
+  still wants plan 1 approves it from the plan view (`AutoPlanToolbar`). A planner still at
+  `awaiting_confirm` does not replace it.
 - A plan card in the chat that was delivered before a newer version says
   "Replaced by v3. Open it" and opens the latest version, whose Approve works.
-  It never offers a dead Approve (`replacedBy` in `artifactLinksOf`). A plan that
-  waits shows no card in the chat only while the dock shows it
-  (`delegationArtifactsOf`), so one is always reachable.
-- **Keep plan v1** stores `request.keptBase` (`keepAutoPlanBase`, refused once v1
+  It never offers a dead Approve (`replacedBy` in `artifactLinksOf`).
+- **Keep plan 1** stores `request.keptBase` (`keepAutoPlanBase`, refused once v1
   is not current); only then does v1 ask again. A late failure or change for an
   older version says nothing.
-- The approved line does not unmount; it leaves once the tree rests. An artifact
-  that needs no approval shows only on its result card.
-
-**Comments not sent** reads "2 comments on plan v1 not sent to the Planner" with
-a filled **Send to planner**; **Approve anyway** and **Discard your comments**
-are in its menu (`AutoDockPlanComments`, rule from `planPrimaryOf`); Discard
-asks first inside the menu and names a failure. Review
-changes stays out while a project ask, a next step or a plan waits
-(`isAutoTreeAtRestOf`). The dock shows one decision at a time: a next step
-waits behind a plan, and the revise of that plan replaces its Approve.
+- Comments you did not send ask first: **Send your 2 comments on the plan?** with **Send to
+  planner**. **Approve anyway** and **Discard your comments** are in its menu
+  (`PlanCommentsDecision`, rule from `planPrimaryOf`); Discard asks first inside the menu
+  and names a failure.
 
 ### The live row
 
@@ -387,30 +386,23 @@ or fails, and it asks nothing: those states keep their dock block.
 
 ### The state
 
-Auto's attention state is said once, in the dock (`AutoDock`, `AutoDockAttention`,
-phrases from `autoTreeLive`). What runs is said once, in the live row at the end
-of the chat. The state covers what runs,
-**Starting agents**, **Reading the results**, **Deciding what to do next**, a
-refused hand over in the user voice, the limit row with one **Raise to $15.00**
-(`LeadBudgetNotice`, [limits.md](limits.md#at-the-limit)) that names the agents still
-running when there are any, and a block reason with
-**Retry**. A block caused by two refused hand overs is the **Nothing started** card
-instead (`AutoDockBreaker`), with one line per reason and **Retry the request**. The steps of the failed turn open from the **N steps** line of the
-chat, in the Tool calls drawer.
+What runs is said once, in the live row at the end of the chat (phrases from
+`autoTreeLive`). What stops the run is a card in the chat: the limit (`LeadLimit`,
+[limits.md](limits.md#at-the-limit)), which names the agents still running when there are
+any, and a block with **Retry** (`LeadRetry`). A block caused by two refused hand overs asks
+**No agent could start. Try again?** with one line per reason and **Retry the request**. The
+steps of the failed turn open from the **N steps** line of the chat, in the Tool calls drawer.
 
-- The reason wraps to two lines and opens whole in a tooltip on hover and focus
-  (`TailLine`, `TruncatedText` `lines={2}`, `isFocusable`).
 - Only `deciding` reads **Deciding what to do next**. A resting tree
   (`answering`, `done`, `finished`) draws no tail and no Stop.
-- A failed Stop or Retry says why inline under the line, never only in the
-  notifications.
+- A failed Stop or Retry says why in the chat, never only in the notifications.
 - While Auto's turn runs, the live row speaks with the tool or thinking phrase.
   No separate strip lists running children.
 
 ## The composer
 
-"Message Lead" at rest and while the Lead waits, or "Message Lead, or describe
-changes to plan v1", with **Ask first** like any agent composer. The composer of
+"Message Lead" at rest and while the Lead waits, or "Message Lead, or say what to
+change" while a plan waits, with **Ask first** like any agent composer. The composer of
 Auto and its children hides the session's permission mode picker: a tree member
 runs with its role's access. The composer toolbar holds the level chip and the
 permission chips ([permissions.md](permissions.md#the-level-chip)); the limit

@@ -2,7 +2,7 @@ import type { Agent, Session } from '@goodboy/types';
 import { autoTreeOfAgent } from '../autoTreeOfAgent';
 import { ComposerSpend } from '../spend/ComposerSpend';
 import { useAutoTreeViews } from '../useAutoTreeViews';
-import { AutoDockFromStore } from './AutoDockFromStore';
+import { LeadChatFromStore } from './LeadChatFromStore';
 
 type Props = {
   readonly session: Session;
@@ -13,7 +13,7 @@ export const SpendBoxFromStore = ({ session, rootAgent }: Props) => {
   const views = useAutoTreeViews({ sessionId: session.id });
   return (
     <>
-      <AutoDockFromStore
+      <LeadChatFromStore
         sessionId={session.id}
         rootAgent={rootAgent}
         onOpenArtifact={() => undefined}

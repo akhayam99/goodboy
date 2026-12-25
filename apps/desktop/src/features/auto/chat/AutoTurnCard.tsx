@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, SessionId } from '@goodboy/types';
 import { cn } from '@goodboy/ui';
-import type { InsertionLeadLine, InsertionReply } from '../../../shared/types/transcriptInsertion';
+import type { InsertionLeadLine } from '../../../shared/types/transcriptInsertion';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { isAutoLeadActiveOf } from '../isAutoLeadActiveOf';
 import { AgentsCardFrame } from './AgentsCardFrame';
@@ -12,7 +12,6 @@ import { AgentsCardProviders } from './AgentsCardProviders';
 import { agentRowsOf } from './agentRowsOf';
 import { agentsCardProgressOf } from './agentsCardProgressOf';
 import { AutoCardLead } from './AutoCardLead';
-import { AutoCardReply } from './AutoCardReply';
 import { autoCardHeadOf, type AutoCardHead } from './autoCardHeadOf';
 import { leadRunsOf } from './leadRunsOf';
 import { useAgentsTotal } from './hooks/useAgentsTotal';
@@ -22,7 +21,6 @@ type Props = {
   readonly view: AutoTreeView;
   readonly delegations: ReadonlyArray<AutoDelegation>;
   readonly agents: ReadonlyArray<Agent>;
-  readonly replies?: ReadonlyArray<InsertionReply>;
   readonly leadLines?: ReadonlyArray<InsertionLeadLine>;
   readonly children: ReactNode;
 };
@@ -46,7 +44,6 @@ export const AutoTurnCard = ({
   view,
   delegations,
   agents,
-  replies = [],
   leadLines = [],
   children,
 }: Props) => {
@@ -88,9 +85,6 @@ export const AutoTurnCard = ({
             ) : null
           }
         />
-        {replies.map((reply) => (
-          <AutoCardReply key={reply.key} reply={reply} />
-        ))}
         {leadLines.length === 0 ? null : (
           <div className="min-w-0 p-tight">
             <AutoCardLead lines={leadLines} />

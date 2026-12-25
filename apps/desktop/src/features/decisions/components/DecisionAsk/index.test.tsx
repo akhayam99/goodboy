@@ -43,7 +43,6 @@ const Box = ({ desk }: BoxProps) => {
           desk.press({
             key: event.key,
             hasModifier: event.metaKey,
-            isEscape: event.key === 'Escape',
           })
         ) {
           event.preventDefault();

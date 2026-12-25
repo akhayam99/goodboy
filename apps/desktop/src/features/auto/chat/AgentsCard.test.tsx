@@ -554,41 +554,6 @@ describe('the left edge of a card', () => {
     expect(frame?.querySelector('[data-agent-node]')).toBeNull();
     expect(frame?.parentElement?.getAttribute('aria-label')).toBe('Delegations');
   });
-
-  it('keeps the reply line inside the card frame', () => {
-    const delegations = doneOf({ count: 8 });
-    const view = aView({ phase: 'waiting', delegations: [...delegations] });
-    const reply = {
-      key: 'r1',
-      text: 'Approved plan v1',
-      at: brandId<IsoDateTime>({ value: '2026-12-07T18:42:00.000Z' }),
-    };
-    render(
-      <ToastProvider>
-        <ObjectMenuProvider>
-          <AutoTurnCard
-            sessionId={FIXTURE_SESSION}
-            view={view}
-            delegations={delegations}
-            agents={[]}
-            replies={[reply]}
-          >
-            <AutoDelegationLines
-              sessionId={FIXTURE_SESSION}
-              view={view}
-              delegations={delegations}
-              agents={[]}
-              onOpenChild={vi.fn()}
-              onOpenArtifact={vi.fn()}
-            />
-          </AutoTurnCard>
-        </ObjectMenuProvider>
-      </ToastProvider>,
-    );
-
-    const card = screen.getByRole('group', { name: 'Build' });
-    expect(card.querySelector('[data-card-reply] time')).not.toBeNull();
-  });
 });
 
 describe('which agent did what', () => {

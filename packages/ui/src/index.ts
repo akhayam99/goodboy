@@ -542,11 +542,6 @@ export {
   type ChoiceCardOption,
   type ChoiceCardsProps,
 } from './components/ChoiceCards';
-export {
-  ChoiceChips,
-  type ChoiceChipOption,
-  type ChoiceChipsProps,
-} from './components/ChoiceChips';
 export { ChoiceRow, type ChoiceRowKind, type ChoiceRowProps } from './components/ChoiceRow';
 export { ChoiceRows, type ChoiceRowOption, type ChoiceRowsProps } from './components/ChoiceRows';
 export { DecisionCard, type DecisionCardProps } from './components/DecisionCard';

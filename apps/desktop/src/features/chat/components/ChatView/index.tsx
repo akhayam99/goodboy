@@ -4,9 +4,7 @@ import { ErrorStrip, PANE_RHYTHM, ScrollFade, appScrollIntoView, appScrollTo } f
 import {
   EMPTY_ARRAY,
   useAppStore,
-  useSessionAnsweredQuestions,
   useSessionLoading,
-  useSessionOpenQuestions,
   useSessionSlackDrafts,
   useTranscript,
 } from '../../../../store';
@@ -34,8 +32,10 @@ import type { TranscriptInsertion } from '../../../../shared/types/transcriptIns
 import { revealPacer } from '../../reveal/revealPacer';
 import { TRANSCRIPT_FLOOR_PX, useScrollPin } from './useScrollPin';
 import { anchorKeyOf } from './anchorKeyOf';
-import { DecisionDeskContext } from '../../../decisions/decisionDeskContext';
-import { useDecisionDesk } from '../../../decisions/decisionSurfaces';
+import { DecisionScope } from '../../../decisions/decisionSurfaces';
+import { useConversationDecisions } from './useConversationDecisions';
+import type { ConversationDecision } from '../../../decisions/conversationDecision';
+import { useSessionQuestions } from './useSessionQuestions';
 import { useAskDock } from './useAskDock';
 import { useTranscriptViewport } from './useTranscriptViewport';
 import { useTranscriptAnchor } from './useTranscriptAnchor';
@@ -64,6 +64,7 @@ type Props = {
   readonly briefLabel?: string;
   readonly insertions?: ReadonlyArray<TranscriptInsertion>;
   readonly composerLead?: ReactNode;
+  readonly decisions?: ReadonlyArray<ConversationDecision>;
   readonly mode?: ChatViewMode;
   readonly onOpenTranscript?: OpenTranscriptAt;
   readonly composerStop?: ConversationStop | null;
@@ -81,8 +82,9 @@ export const ChatView = ({
   composerPlaceholder,
   composerNotice,
   briefLabel,
-  insertions,
+  insertions: given,
   composerLead,
+  decisions = EMPTY_ARRAY,
   mode = 'record',
   onOpenTranscript,
   composerStop = null,
@@ -136,7 +138,7 @@ export const ChatView = ({
   );
   const authResults = useAppStore((s) => s.authResults);
   const refreshProviders = useAppStore((s) => s.refreshProviders);
-  const openQuestions = useSessionOpenQuestions(session.id);
+  const { openQuestions, answeredQuestions } = useSessionQuestions({ sessionId: session.id });
   const agentQuestionCount = openQuestions.filter(
     (question) => question.createdByAgentId === selectedAgentId,
   ).length;
@@ -158,7 +160,6 @@ export const ChatView = ({
         }
       },
     });
-  const desk = useDecisionDesk();
   const fadeHostRef = useRef<HTMLDivElement>(null);
 
   const provider = session.providerPreference.defaultProvider;
@@ -180,6 +181,13 @@ export const ChatView = ({
   const isConversation = mode === 'conversation';
   const isTurnLive = activeRunId !== null;
   const isAskInDock = isConversation && hasComposer && !isEnded && selectedAgentId != null;
+  const { desk, list, insertions } = useConversationDecisions({
+    sessionId: session.id,
+    agentId: selectedAgentId,
+    isAskInChat: isAskInDock,
+    given: decisions,
+    insertions: given,
+  });
   const askDock = useAskDock({
     sessionId: session.id,
     agentId: selectedAgentId,
@@ -303,19 +311,8 @@ export const ChatView = ({
     return nodes;
   }, [mountProposalActions, mountProposals, phaseRuns]);
 
-  const answeredQuestions = useSessionAnsweredQuestions(session.id);
-  const loadSessionOpenQuestions = useAppStore((s) => s.loadSessionOpenQuestions);
-  const loadSessionAnsweredQuestions = useAppStore((s) => s.loadSessionAnsweredQuestions);
   const openQuestionScrollTarget = useAppStore((s) => s.openQuestionScrollTarget);
   const clearOpenQuestionScroll = useAppStore((s) => s.clearOpenQuestionScroll);
-
-  useEffect(() => {
-    void loadSessionOpenQuestions(session.id);
-  }, [session.id, loadSessionOpenQuestions]);
-
-  useEffect(() => {
-    void loadSessionAnsweredQuestions(session.id);
-  }, [session.id, loadSessionAnsweredQuestions]);
 
   const slackDrafts = useSessionSlackDrafts(session.id);
   const loadSessionSlackDrafts = useAppStore((s) => s.loadSessionSlackDrafts);
@@ -423,7 +420,7 @@ export const ChatView = ({
   ]);
 
   return (
-    <DecisionDeskContext.Provider value={desk}>
+    <DecisionScope desk={desk} list={list}>
       <div className="flex min-h-0 flex-1 flex-col">
         <div ref={fadeHostRef} className="relative flex min-h-0 flex-1 flex-col">
           <ScrollFade
@@ -566,6 +563,6 @@ export const ChatView = ({
           />
         ) : null}
       </div>
-    </DecisionDeskContext.Provider>
+    </DecisionScope>
   );
 };

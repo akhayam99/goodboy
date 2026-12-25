@@ -9,7 +9,6 @@ const CHOICE: DecisionKeyFacts = {
   choiceCount: 3,
   isKeyAllowed: true,
   canAnswer: true,
-  hasMark: false,
 };
 
 type PressParams = {
@@ -36,7 +35,6 @@ const press = ({
     isFieldEmpty,
     inViewMs,
     hasModifier,
-    isEscape: key === 'Escape',
   });
 
 describe('decisionKeyActionOf', () => {
@@ -71,15 +69,13 @@ describe('decisionKeyActionOf', () => {
     });
   });
 
-  it('takes the mark away on Esc, and leaves Esc alone when there is none', () => {
-    expect(press({ key: 'Escape', decision: { ...CHOICE, hasMark: true } })).toEqual({
-      kind: 'clear',
-    });
-    expect(press({ key: 'Escape' })).toEqual({ kind: 'none' });
+  it('takes a marked number back on Backspace, and leaves Backspace alone otherwise', () => {
+    expect(press({ key: 'Backspace', typed: '2' })).toEqual({ kind: 'clear' });
+    expect(press({ key: 'Backspace' })).toEqual({ kind: 'none' });
   });
 
   it('leaves every key to the message once something is written', () => {
-    for (const key of ['1', 'Enter', 'Escape', 'x']) {
+    for (const key of ['1', 'Enter', 'Backspace', 'x']) {
       expect(press({ key, isFieldEmpty: false })).toEqual({ kind: 'none' });
     }
   });

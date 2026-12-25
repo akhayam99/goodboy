@@ -31,8 +31,9 @@ import { U25_C07_AUTO_SCENES } from './c07-auto';
 
 const WAIT = { timeout: 15_000 };
 const CHANGE = 'Follow the project guidelines and reuse the patterns used elsewhere.';
-const BOX = 'Message Lead, or describe changes to plan v1';
-const APPROVE = 'Approve and start Build';
+const BOX = 'Message Lead, or say what to change';
+const APPROVE = 'Approve and build';
+const ON_HOLD = 'Plan 1 is on hold. The Lead reads your message';
 const SINCE = brandId<IsoDateTime>({ value: '2026-10-13T12:09:16.000Z' });
 
 let store: StoryStore;
@@ -67,11 +68,13 @@ const mount = ({ id }: MountParams): void => {
   );
 };
 
-const dock = async (): Promise<HTMLElement> => {
-  await screen.findByRole('button', { name: /^Open plan / }, WAIT);
-  const found = document.querySelector<HTMLElement>('[data-auto-dock]');
+const planPart = async (): Promise<HTMLElement> => {
+  await screen.findByRole('button', { name: /^Read the plan/ }, WAIT);
+  const found = document.querySelector<HTMLElement>(
+    '[data-decision^="plan:"], [data-decision-line^="plan:"]',
+  );
   if (found === null) {
-    throw new Error('no dock');
+    throw new Error('no plan in the chat');
   }
   return found;
 };
@@ -139,21 +142,17 @@ describe('a message to the Lead while its plan waits for approval', () => {
     await waitFor(() => expect(store.getState().agentQueue[AUTO_ROOT_ID] ?? []).toEqual([]));
   });
 
-  it('says plan v1 is updating to v2 for an explicit change, with no Approve for the old plan', async () => {
+  it('puts plan 1 on hold for an explicit change, with no Approve for the old plan', async () => {
     mount({ id: 'c07-auto-plan' });
-    within(await dock()).getByRole('button', { name: APPROVE });
+    within(await planPart()).getByRole('button', { name: APPROVE });
 
     loadView({
       sentChange: { artifactId: AUTO_PLAN_ID, revision: 1, isChange: true },
       phase: 'deciding',
     });
 
-    const line = await within(await dock()).findByText('Updating plan v1 to v2');
-    expect(line.getAttribute('role')).toBe('status');
+    await waitFor(async () => expect((await planPart()).textContent).toContain(ON_HOLD));
     expect(screen.queryByRole('button', { name: APPROVE })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Ask for changes' }).hasAttribute('disabled')).toBe(
-      true,
-    );
     expect(screen.getByRole('textbox').getAttribute('placeholder')).toBe('Message Lead');
   });
 
@@ -165,58 +164,41 @@ describe('a message to the Lead while its plan waits for approval', () => {
     await send({ box: await leadBox() });
 
     await waitFor(() => expect(port).toHaveBeenCalledTimes(1), WAIT);
-    const plan = within(await dock());
-    expect(plan.queryByText('Updating plan v1 to v2')).toBeNull();
+    const plan = within(await planPart());
+    expect(document.body.textContent).not.toContain('is on hold');
     expect(plan.getByRole('button', { name: APPROVE }).hasAttribute('disabled')).toBe(false);
-    expect(plan.getByRole('button', { name: 'Ask for changes' }).hasAttribute('disabled')).toBe(
-      false,
-    );
   });
 
   it('offers no Approve while the Lead reads a message about the plan, then asks again', async () => {
     mount({ id: 'c07-auto-plan' });
-    await dock();
+    await planPart();
 
     loadView({
       sentChange: { artifactId: AUTO_PLAN_ID, revision: 1, isChange: false },
       phase: 'deciding',
     });
 
-    await within(await dock()).findByText('Plan v1 waits. The Lead is reading your message.');
+    await waitFor(async () => expect((await planPart()).textContent).toContain(ON_HOLD));
     expect(screen.queryByRole('button', { name: APPROVE })).toBeNull();
 
     loadView({ sentChange: null });
 
-    await screen.findByText('Plan v1 needs approval', undefined, WAIT);
+    await screen.findByRole('group', { name: 'Approve the plan?' }, WAIT);
     screen.getByRole('button', { name: APPROVE });
   });
 
   it('asks again for v2 once it lands, and a late change for v1 says nothing', async () => {
     mount({ id: 'c07-auto-plan' });
-    await dock();
+    await planPart();
 
     loadView({
       sentChange: { artifactId: AUTO_PLAN_ID, revision: 1, isChange: true },
       revision: 2,
     });
 
-    await screen.findByText('Plan v2 needs approval', undefined, WAIT);
-    expect(screen.queryByText('Updating plan v1 to v2')).toBeNull();
+    await screen.findByRole('group', { name: 'Approve plan 2?' }, WAIT);
+    expect(document.body.textContent).not.toContain('is on hold');
     screen.getByRole('button', { name: APPROVE });
-  });
-
-  it('Ask for changes puts the cursor in the same box, which sends the same way', async () => {
-    const port = vi.fn<AutoUserTurnPort>(async () => 'queued');
-    registerAutoUserTurnPort({ port });
-    mount({ id: 'c07-auto-plan' });
-
-    fireEvent.click(within(await dock()).getByRole('button', { name: 'Ask for changes' }));
-
-    const box = await leadBox();
-    await waitFor(() => expect(document.activeElement).toBe(box));
-    await send({ box });
-    await waitFor(() => expect(port).toHaveBeenCalledTimes(1), WAIT);
-    expect(port).toHaveBeenCalledWith(expect.objectContaining({ text: CHANGE }));
   });
 
   it('waits in the queue while the Lead is working, as today', async () => {
@@ -251,8 +233,8 @@ describe('a message to the Lead while its plan waits for approval', () => {
   it('c07-auto-plan-changes shows every window the same line from the stored explicit change', async () => {
     mount({ id: 'c07-auto-plan-changes' });
 
-    const shown = within(await dock());
-    await shown.findByText('Updating plan v1 to v2', undefined, WAIT);
-    expect(shown.queryByRole('button', { name: APPROVE })).toBeNull();
+    const shown = await planPart();
+    expect(shown.textContent).toContain(ON_HOLD);
+    expect(within(shown).queryByRole('button', { name: APPROVE })).toBeNull();
   });
 });

@@ -106,7 +106,7 @@ export const GUIDE_HINTS: ReadonlyArray<DemoHint> = [
     label: 'Approve revised plan',
     copy: 'Approve the revised plan',
     progressCopy: 'Auto is coordinating',
-    instruction: 'Press **Approve and start Build** to run the plan you have reviewed.',
+    instruction: 'Press **Approve and build** to run the plan you have reviewed.',
     progress: 'Auto starts a Codex implementer in payments-api and a tester against ledger-core.',
     result: 'Plan approved. One agent wrote the fix, another ran the checks, and they passed.',
     beat: 0,

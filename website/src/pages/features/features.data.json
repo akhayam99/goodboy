@@ -1524,10 +1524,10 @@
           "shown": true
         },
         {
-          "title": "One dock",
-          "text": "Everything that needs you sits in one block joined to the box you type in: permissions, failures, stops and the next step.",
+          "title": "Questions in the chat",
+          "text": "Everything that needs you is a card in the chat, at the place where it came up: questions, permissions, plans, limits and the next step.",
           "group": "Agents",
-          "also": "one dock",
+          "also": "one dock, questions in the chat",
           "shown": true
         },
         {

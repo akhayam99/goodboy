@@ -76,7 +76,6 @@
     "apps/desktop/src/features/onboarding/OnboardingWizard/WizardFrame.tsx": 2,
     "apps/desktop/src/features/palette/components/PaletteOverlay/index.tsx": 1,
     "apps/desktop/src/features/permissions/components/PermissionModePicker/index.tsx": 1,
-    "apps/desktop/src/features/permissions/components/PermissionRequestCard/PermissionDockAsk.tsx": 1,
     "apps/desktop/src/features/providers/components/ProviderConnect/GuidePanel.tsx": 1,
     "apps/desktop/src/features/providers/components/ProviderConnect/ManualNote.tsx": 1,
     "apps/desktop/src/features/providers/components/ProviderPolicyList/PolicyDropZone.tsx": 1,

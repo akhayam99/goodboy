@@ -129,29 +129,23 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(await screen.findByText('revising v2', undefined, WAIT)).toBeDefined();
   });
 
-  it('Confirm a revise: the Next step card with Not now under its line', async () => {
+  it('Confirm a revise: the Next step card with Not now as its last row', async () => {
     mount({ Scene: U24_AUTO_CHAT_SCENES['auto-chat-confirm'] });
 
-    const card = await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    const card = await screen.findByRole('group', { name: 'What comes next?' }, WAIT);
     expect(
       within(card).getAllByText('Revise Retry-safe credit retries to v2').length,
     ).toBeGreaterThan(0);
-    expect(within(card).getByRole('button', { name: 'Decline' })).toBeDefined();
+    within(card).getByRole('radio', { name: 'Not now' });
   });
 
-  it('Auto plan approval: the dock asks with the approve label and keeps Open plan one click away', async () => {
+  it('Auto plan approval: the chat asks with the approve label and keeps the plan one click away', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-plan'] });
 
-    expect(await screen.findByText('Plan v1 needs approval', undefined, WAIT)).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Approve and start Build' })).toBeDefined();
-    const openPlan = screen.getByText('Open plan').closest('button');
-    if (openPlan === null) {
-      throw new Error('no Open plan');
-    }
-    fireEvent.click(openPlan);
-    expect(await screen.findAllByText('Approve and start Build', undefined, WAIT)).not.toHaveLength(
-      0,
-    );
+    const card = await screen.findByRole('group', { name: 'Approve the plan?' }, WAIT);
+    within(card).getByRole('button', { name: 'Approve and build' });
+    fireEvent.click(within(card).getByRole('button', { name: 'Read the plan' }));
+    expect(await screen.findAllByText('Approve and build', undefined, WAIT)).not.toHaveLength(0);
   });
 
   it('Child page notice: the head holds the task, the back button names the Lead', async () => {

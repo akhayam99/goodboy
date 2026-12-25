@@ -1,7 +1,7 @@
 # Lead projects and mounts
 
 > **Read this when** you change how a Lead attaches a project (the `mount`
-> block), the project ask in its dock, or how a child of the tree gets the
+> block), the project ask in its chat, or how a child of the tree gets the
 > folder it works in. **Not for** how a single agent picks its folders
 > ([mounts.md](../mounts.md)) or the Add a project row itself
 > ([permissions.md](permissions.md)).
@@ -44,28 +44,28 @@ repository elsewhere.
 ## The project ask
 
 A `mount_ambiguous` or `mount_missing` refusal is asked instead (`projectAskOf`,
-`AutoProjectAsk`). The composer reads "Pick a project, or write to Auto", so a
-chat reply answers too.
+`LeadProject`). A chat reply answers too.
 
 When the refusal comes from a `mount` block, or from a writer whose `mount` names
-a known workspace project not added yet (`refusalMountNote`), the ask is one
-inline step: "To do this, mount payments-api", one line on the worktree to be
+a known workspace project not added yet (`refusalMountNote`), the ask is
+**Mount payments-api?**, one line on the worktree to be
 created, the primary **Mount payments-api** (a failure keeps the card with the
-reason), then **Add project**, **Answer without a project** and **Decline**. The
+reason), then **Another project**, **Answer without a project** and **Decline**. The
 card says the verb "mount"; the `jargon-copy` guard bans only the noun on screen.
 The click mounts on the named branch and tells Auto "Mounted payments-api on
 ak/feat-new-explore. Go on with my request.". A mount done at once draws one line
 (`mountedLineOf`) until Auto's next turn takes the row.
 
-Otherwise "Where should the Implementer work?" lists the session's projects with
-their branch. **Add project** filters the workspace's other projects; the primary
+Otherwise "Where should the Implementer work?" lists the session's projects as rows with
+their branch. **Another project** opens the list with a search over the workspace's other
+projects, where more than one can be picked; the primary
 follows the choice (**Use payments-api**, **Use both**, **Use 3 projects**)
 beside **Answer without a project**, with **Decline** as a quiet verb (the
 `projectAsk` registry kind, drawn by `ObjectActionVerb`). The answer is a message
 through `sendTurn` ("Use payments-api and ledger-core: start one Implementer per
 project."). A project not in the session is mounted first
 (`ensureProjectMounted`), and a failure keeps the ask with the reason. The ask
-collapses to its answered line until Auto's next turn.
+folds to one line in the window that answered.
 
 ## The mount of a child
 

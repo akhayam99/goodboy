@@ -527,7 +527,7 @@ describe('waiting text and composer line', () => {
       composerPlaceholderOf({
         view: aView({ phase: 'waiting', artifacts: [aPlanRow({ revision: 2 })] }),
       }),
-    ).toBe('Message Lead, or describe changes to plan v2');
+    ).toBe('Message Lead, or say what to change');
     expect(composerPlaceholderOf({ view: aView({ phase: 'answering' }) })).toBeUndefined();
   });
 });
