@@ -96,6 +96,17 @@ describe('a scribe that updates a pull request which is already open', () => {
     expect(lastLeadText(world)).toContain(AUTO_MERGE_REFUSED);
   });
 
+  it('leaves the open pull request to you when no merging choice was saved', async () => {
+    const world = await worldOf({ reach: null });
+    world.state.ports.setPublications([
+      { kind: 'opened', number: 421, url: URL, headSha: 'head-from-host', isKept: false },
+    ]);
+    await runScribe({ world, isMergeAsked: true });
+
+    expect(world.state.ports.autoMerges).toEqual([]);
+    expect(lastLeadText(world)).toContain(AUTO_MERGE_REFUSED);
+  });
+
   it('turns on the host auto merge against the head the host reported', async () => {
     const world = await worldOf({ reach: { merging: 'goal', method: 'rebase' } });
     world.state.ports.setPublications([

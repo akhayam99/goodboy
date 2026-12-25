@@ -27,11 +27,11 @@ Choose from which level the Lead opens a pull request by itself, and when that p
 
 Merging is set separately:
 
-- **When the goal or the workflow says so** is the default. A pull request merges only when your goal or the workflow asks for it in words.
-- **Never merge** keeps every merge yours, even when a goal asks.
+- **Never merge** is the default. A pull request the Lead opens waits for you to merge it, even when a goal asks.
+- **When the goal or the workflow says so** lets the Lead decide. It reads your goal and the workflow, and turns on auto merge if they ask for it.
 - **Merge when green** merges each pull request a run opens once reviews and checks pass. You pick the merge method and can cancel it on the pull request.
 
-Every merge goes through the host's own auto merge, so only GitHub pull requests merge this way. On GitLab and Bitbucket the pull request waits for you. A run never releases or deploys on its own. If a save fails, the old choice stays and the page says why. Goodboy never force pushes to the default branch of a repository or to the base branch of a mount, from a button, a run or an agent's request. If it cannot tell which branch is the default, it refuses force pushes and still allows plain ones.
+Every merge goes through the host's own auto merge, so only GitHub pull requests merge this way. On GitLab and Bitbucket the pull request waits for you. A run never releases or deploys on its own. A choice you saved before Never merge became the default stays as it was. If a save fails, the old choice stays and the page says why. Goodboy never force pushes to the default branch of a repository or to the base branch of a mount, from a button, a run or an agent's request. If it cannot tell which branch is the default, it refuses force pushes and still allows plain ones.
 
 ### Findings kept out of the export
 

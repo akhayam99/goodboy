@@ -24,18 +24,23 @@ const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 type WorldParams = {
   readonly reach: MergeReachSetting | null;
   readonly pullRequest?: 'ask' | 'allow';
+  readonly stored?: string | null;
 };
 
-const worldOf = async ({ reach, pullRequest = 'allow' }: WorldParams): Promise<RuntimeWorld> => {
+const worldOf = async ({
+  reach,
+  pullRequest = 'allow',
+  stored = reach === null ? null : JSON.stringify(reach),
+}: WorldParams): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld({ capUsd: 10 });
   world.state.ports.setMounts([LEDGER_MOUNT]);
   world.state.ports.setSnapshots(LEDGER_MOUNT.worktreePath ?? '', [START, END]);
-  if (reach !== null) {
+  if (stored !== null) {
     await setWorkspaceValue({
       db: world.state.world.db,
       workspaceId: WORKSPACE,
       key: 'reach.merging',
-      value: JSON.stringify(reach),
+      value: stored,
     });
   }
   await setWorkspaceValue({
@@ -98,6 +103,43 @@ describe('a pull request a run opens, by the workspace merging choice', () => {
     expect(world.state.ports.autoMerges).toEqual([]);
     expect(world.state.ports.publications[0]?.isDraft).toBe(true);
     expect(lastLeadText(world)).not.toContain(AUTO_MERGE_ON);
+  });
+
+  it.each([
+    ['no choice was ever saved', null],
+    ['the saved choice is unreadable', 'not json'],
+    ['the saved choice is unknown', '{"merging":"always","method":"squash"}'],
+    ['the saved row names no choice', '{"method":"squash"}'],
+  ])('ignores the merge ask of the Lead when %s', async (_reason, stored) => {
+    const world = await worldOf({ reach: null, stored });
+    await runScribe({ world, child: scribe({ isMergeAsked: true }) });
+
+    expect(world.state.ports.publications).toHaveLength(1);
+    expect(world.state.ports.autoMerges).toEqual([]);
+    expect(world.state.ports.publications[0]?.isDraft).toBe(true);
+    expect(lastLeadText(world)).toContain(AUTO_MERGE_REFUSED);
+  });
+
+  it('does not turn on auto merge when you open a held pull request and never chose merging', async () => {
+    const world = await worldOf({ reach: null, pullRequest: 'ask' });
+    await runScribe({ world, child: scribe({ isMergeAsked: true }) });
+    const views = await readAutoTreeViews({
+      db: world.state.world.db,
+      sessionId: AUTO_SEED_SESSION,
+    });
+    const [ask] = views.flatMap((view) => leadAsksOf({ view }));
+    if (ask === undefined) {
+      throw new Error('an ask was expected');
+    }
+
+    await createAskAnswerer({ runtimeOf: () => world.runtime })({
+      askId: ask.id,
+      answer: 'allow',
+    });
+
+    expect(world.state.ports.publications).toHaveLength(1);
+    expect(world.state.ports.autoMerges).toEqual([]);
+    expect(world.state.ports.publications[0]?.isDraft).toBe(true);
   });
 
   it('opens it ready for review and turns on the host auto merge when the goal asked for it', async () => {

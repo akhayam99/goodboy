@@ -12,7 +12,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { getWorkspaceValue } from '@goodboy/db';
+import { getWorkspaceValue, setWorkspaceValue } from '@goodboy/db';
 import { aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -91,13 +91,27 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('what a goal may reach', () => {
-  it('starts on the goal or the workflow', () => {
+  it('starts on Never merge', () => {
     render(<MergeReachSection workspaceId={WORKSPACE.id} />);
 
-    expect(choice(/^When the goal or the workflow says so/).getAttribute('aria-selected')).toBe(
-      'true',
-    );
+    expect(choice(/^Never merge/).getAttribute('aria-selected')).toBe('true');
     expect(screen.queryByRole('tablist', { name: 'Merge method' })).toBeNull();
+  });
+
+  it('keeps a choice of the goal or the workflow saved before Never merge was the default', async () => {
+    await setWorkspaceValue({
+      db: storySqlite(),
+      workspaceId: WORKSPACE.id,
+      key: 'reach.merging',
+      value: '{"merging":"goal","method":"squash"}',
+    });
+    render(<MergeReachSection workspaceId={WORKSPACE.id} />);
+
+    await waitFor(() =>
+      expect(choice(/^When the goal or the workflow says so/).getAttribute('aria-selected')).toBe(
+        'true',
+      ),
+    );
   });
 
   it('saves each choice at once, with the merge method of Merge when green', async () => {
@@ -124,24 +138,20 @@ describe('what a goal may reach', () => {
     holdSaves();
     render(<MergeReachSection workspaceId={WORKSPACE.id} />);
 
-    fireEvent.click(choice(/^Never merge/));
-    expect(choice(/^Never merge/).getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(choice(/^Merge when green/));
+    expect(choice(/^Merge when green/).getAttribute('aria-selected')).toBe('true');
     await answer({ index: 0, isOk: false });
 
-    expect(choice(/^When the goal or the workflow says so/).getAttribute('aria-selected')).toBe(
-      'true',
-    );
-    expect(screen.getByRole('alert').textContent).toContain(
-      "Couldn't save. Still When the goal or the workflow says so.",
-    );
+    expect(choice(/^Never merge/).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('alert').textContent).toContain("Couldn't save. Still Never merge.");
     expect(await stored()).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await answer({ index: 1, isOk: true });
 
-    expect(choice(/^Never merge/).getAttribute('aria-selected')).toBe('true');
+    expect(choice(/^Merge when green/).getAttribute('aria-selected')).toBe('true');
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(JSON.parse((await stored()) ?? '{}')).toEqual({ merging: 'never', method: 'squash' });
+    expect(JSON.parse((await stored()) ?? '{}')).toEqual({ merging: 'green', method: 'squash' });
   });
 
   it('keeps only the latest pick when two saves race', async () => {

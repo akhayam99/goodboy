@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseDelegateSpec } from './delegateSpec';
-import { DEFAULT_MERGE_REACH, isRunMergeOn, parseMergeReach } from './mergeReach';
+import { isRunMergeOn, parseMergeReach } from './mergeReach';
 import { buildAutoSystemPrompt } from './prompt';
 
 describe('the workspace merging choice', () => {
@@ -11,12 +11,23 @@ describe('the workspace merging choice', () => {
     });
   });
 
-  it.each([null, '', 'not json', '{"merging":"always","method":"octopus"}'])(
-    'falls back to the goal or the workflow for %s',
-    (raw) => {
-      expect(parseMergeReach({ raw })).toEqual(DEFAULT_MERGE_REACH);
-    },
-  );
+  it('keeps a stored choice of the goal or the workflow', () => {
+    expect(parseMergeReach({ raw: '{"merging":"goal","method":"squash"}' })).toEqual({
+      merging: 'goal',
+      method: 'squash',
+    });
+  });
+
+  it.each([
+    null,
+    '',
+    'not json',
+    '"goal"',
+    '{"method":"squash"}',
+    '{"merging":"always","method":"octopus"}',
+  ])('never merges for %s', (raw) => {
+    expect(parseMergeReach({ raw })).toEqual({ merging: 'never', method: 'squash' });
+  });
 
   it('merges when green always, at the goal only when asked, and never at never', () => {
     expect(isRunMergeOn({ merging: 'green', isMergeAsked: false })).toBe(true);
