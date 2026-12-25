@@ -403,6 +403,6 @@ async fn a_reader_that_panics_is_one_failed_calendar_in_plain_words() {
     assert_eq!(listing.failed_sources[0].kind, "failed");
     assert_eq!(
         listing.failed_sources[0].message,
-        "this calendar couldn't be read"
+        "the link sent a broken calendar"
     );
 }
