@@ -49,6 +49,10 @@ fix to the tail, the offset or the replay lands once.
   The panel does not turn a bare line feed into a carriage return and line
   feed: the pty already does it when the program wants it. Fits are batched to
   one per frame.
+- **The clipboard.** A program may set the clipboard with OSC 52
+  (`outputClipboardAddon`) only while its terminal runs, takes input and has the
+  focus. The snapshot and the output written with it set nothing. A program that
+  asks to read the clipboard gets no answer.
 - **Scripts.** The scripts slice does the same for every live run on boot
   (`registerScriptRunListeners` with `shouldReplay`). A script's transcript
   stays capped at 64KB.
