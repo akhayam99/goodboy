@@ -13,6 +13,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../../../store/storyHarness';
+import type { PageSource } from '../../../../../../shared/types/pageSource';
 import type { PendingAttachment } from '../../../../../attachments/pendingAttachment';
 import { restoreFailedAttachments } from './restoreFailedAttachments';
 
@@ -54,6 +55,26 @@ describe('restoreFailedAttachments', () => {
       'sent',
       'added-later',
     ]);
+  });
+
+  it('keeps the page a restored attachment came from', () => {
+    const source: PageSource = {
+      kind: 'page',
+      title: 'Orders',
+      host: 'acme.test',
+      url: 'https://acme.test/orders',
+      wordCount: 12,
+      readAt: 1,
+      iconSrc: null,
+    };
+
+    restoreFailedAttachments({
+      agentId: AGENT,
+      sent: [{ ...pendingOf('shot'), source }],
+      setAttachments: vi.fn(),
+    });
+
+    expect(store.getState().agentAttachments[AGENT]?.[0]?.source).toEqual(source);
   });
 
   it('does not duplicate an attachment already in the stored draft', () => {

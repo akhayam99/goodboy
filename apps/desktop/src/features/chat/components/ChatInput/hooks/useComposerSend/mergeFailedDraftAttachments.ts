@@ -19,6 +19,7 @@ export const mergeFailedDraftAttachments = ({
             fileName: attachment.fileName,
             mimeType: attachment.mimeType,
             relPath: attachment.relPath,
+            ...(attachment.source === undefined ? {} : { source: attachment.source }),
           },
         ],
   );
