@@ -78,6 +78,7 @@ A key that ended shows **Key refused** in red and its page takes a new one. With
 - Fixed the first agent in setup, which was always Claude when it was ready. <!-- gb area=providers pr=2947 -->
 - Fixed a reminder moved to the next morning on a Friday, which rang on Saturday. <!-- gb area=app pr=2947 -->
 - Fixed settings that had no effect in a new run: they are gone from the page. <!-- gb area=settings pr=2947 -->
+- Fixed a session page that did not show the next thing to do after you answered the last question. <!-- gb area=sessions pr=2947 -->
 - Fixed release notes in the app that showed asterisks around the name of a button. <!-- gb area=app pr=2947 -->
 
 ## Goodboy v0.66.11
