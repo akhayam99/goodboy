@@ -28,7 +28,7 @@ export const MailReaderBar = ({ entry, actions, onOpen }: Props) => {
         busy={pressedKey === 'later'}
         onClick={() => void press({ key: 'later', task: () => actions.later({ entry }) })}
       />
-      <MailRowMore entry={entry} actions={actions} onOpen={onOpen} />
+      <MailRowMore entry={entry} actions={actions} onOpen={onOpen} isLaterShown />
     </div>
   );
 };
