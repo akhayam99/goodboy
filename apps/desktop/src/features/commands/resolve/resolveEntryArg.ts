@@ -3,6 +3,8 @@ import type { ArgResult } from './argResult';
 import { candidateOf } from './candidateOf';
 import { decideMatches } from './decideMatches';
 import type { IndexEntry } from './indexEntry';
+import { nearEntriesOf } from './nearEntriesOf';
+import { nearResultOf } from './nearResultOf';
 import { numberOfWords } from './numberOfWords';
 import { rankEntries } from './rankEntries';
 import { spokenQueryOf, type SpokenQuery } from './spokenQueryOf';
@@ -21,8 +23,30 @@ type QueryParams = {
   readonly isNumeric: boolean;
 };
 
+const POINTER_WORDS: ReadonlySet<string> = new Set([
+  'quella',
+  'quello',
+  'quelle',
+  'quelli',
+  'sulla',
+  'sulle',
+  'sullo',
+  'sui',
+  'nello',
+  'nei',
+  'nelle',
+  'allo',
+  'alle',
+  'dai',
+  'dalle',
+  'that',
+  'about',
+]);
+
 const queryOf = ({ spoken, isNumeric }: QueryParams): SpokenQuery => {
-  const query = spokenQueryOf({ text: spoken });
+  const said = spokenQueryOf({ text: spoken });
+  const words = said.words.filter((word) => !POINTER_WORDS.has(word));
+  const query = words.length === 0 ? said : { words, joined: words.join('') };
   const number = isNumeric ? numberOfWords({ text: query.words.join(' ') }) : null;
   return number === null ? query : { words: [String(number)], joined: String(number) };
 };
@@ -35,13 +59,18 @@ export const resolveEntryArg = ({
   risk,
   isNumeric,
 }: Params): ArgResult => {
-  const ranked = rankEntries({ query: queryOf({ spoken, isNumeric }), entries });
+  const query = queryOf({ spoken, isNumeric });
+  const ranked = rankEntries({ query, entries });
   const decision = decideMatches({ ranked, risk });
   if (decision.kind === 'one') {
     return { kind: 'value', value: decision.ranked.entry.value };
   }
   if (decision.kind === 'none') {
-    return { kind: 'notFound', reason: `No ${noun} matches "${spoken.trim()}".` };
+    return nearResultOf({
+      argName,
+      reason: `No ${noun} matches "${spoken.trim()}".`,
+      near: nearEntriesOf({ query, entries }),
+    });
   }
   return {
     kind: 'clarify',

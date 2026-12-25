@@ -3,13 +3,14 @@ import {
   askVoiceTurn,
   VOICE_LOOP_LIMITS,
   voiceToolsOf,
-  type VoiceToolCall,
   type VoiceToolResult,
   type VoiceTurnAnswer,
 } from '@goodboy/core/voice';
 import type { VoiceFocusRef, VoiceHistoryStatus, VoiceTurnItem } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
+import type { PlanInputStep } from '../../../features/commands/plan';
 import { settleGuessedSteps } from '../../../features/commands/settleGuessedSteps';
+import { siteStepOf } from '../../../features/commands/site/siteStepOf';
 import { askedChoiceOf } from '../../../features/voice/askedChoiceOf';
 import { heardFixOf } from '../../../features/voice/heardFixOf';
 import { endTextOf } from '../../../features/voice/loop/endTextOf';
@@ -92,8 +93,8 @@ type AnswerParams = {
   readonly answer: VoiceTurnAnswer;
 };
 
-type DosParams = {
-  readonly dos: ReadonlyArray<VoiceToolCall>;
+type StartParams = {
+  readonly steps: ReadonlyArray<PlanInputStep>;
 };
 
 type SettledParams = {
@@ -355,10 +356,10 @@ export const runVoiceLoop =
       }
     };
 
-    const startSteps = async ({ dos }: DosParams): Promise<StepsResult> => {
+    const startSteps = async ({ steps }: StartParams): Promise<StepsResult> => {
       const inputs = settleGuessedSteps({
         text: said,
-        steps: dos.map((call) => planInputOf({ call })),
+        steps,
         commands: ports.commands,
         state: get(),
         shouldDedupe: false,
@@ -461,12 +462,20 @@ export const runVoiceLoop =
         return 'next';
       }
       isFinal = answer.isFinal;
-      return startSteps({ dos: answer.dos });
+      return startSteps({ steps: answer.dos.map((call) => planInputOf({ call })) });
     };
 
     const answerStep = async ({ answer }: AnswerParams): Promise<StepsResult> => {
       if (answer.kind === 'calls') {
         return callsStep({ answer });
+      }
+      const site =
+        doCount > 0 || answer.kind === 'notForMe' || answer.kind === 'ask'
+          ? null
+          : siteStepOf({ text: said, commands: ports.commands, isWholePhrase: false });
+      if (site !== null) {
+        isFinal = true;
+        return startSteps({ steps: [site] });
       }
       const isFirst = round === 1 && planId === null && calls === 0;
       if (

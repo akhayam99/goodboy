@@ -4,6 +4,7 @@ import { controlOf } from '../../../features/commands/controlOf';
 import { nearestCommandsOf } from '../../../features/commands/nearestCommandsOf';
 import { verbConfirmOf } from '../../../features/commands/verbConfirmOf';
 import { waitingWordOf } from '../../../features/commands/waitingWordOf';
+import { waitingYesOf } from '../../../features/commands/waitingYesOf';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
 import { planHereOf } from '../../../features/voice/planHereOf';
 import { turnEntryOf } from '../../../features/voice/turnEntryOf';
@@ -122,7 +123,8 @@ export const submitUtterance =
     const control = isPicked
       ? null
       : (controlOf({ text: controlSaid, commands: ports.commands }) ??
-        verbConfirmOf({ text: controlSaid, plan: waiting }));
+        verbConfirmOf({ text: controlSaid, plan: waiting }) ??
+        waitingYesOf({ text: controlSaid, plan: waiting, commands: ports.commands }));
     const verdict =
       control === null
         ? 'none'

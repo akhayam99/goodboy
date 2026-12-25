@@ -25,6 +25,7 @@ export const NOUN_KINDS: Readonly<Record<string, ReadonlyArray<ArgKind>>> = {
   meeting: ['meeting', 'reportAction'],
   riunione: ['meeting', 'reportAction'],
   workspace: ['workspace'],
+  card: ['session', 'record', 'task'],
   issue: ['record', 'task'],
   task: ['task', 'record'],
   document: ['artifact'],

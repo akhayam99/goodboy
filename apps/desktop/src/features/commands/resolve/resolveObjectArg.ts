@@ -295,7 +295,7 @@ export const resolveObjectArg = ({
     risk: request.risk,
     isNumeric: NUMERIC_KINDS.has(kind),
   });
-  return ranked.kind === 'notFound' && isNounOnly
-    ? fromContext({ argName, noun, entries })
-    : ranked;
+  const isMiss =
+    ranked.kind === 'notFound' || (ranked.kind === 'clarify' && ranked.isNear === true);
+  return isMiss && isNounOnly ? fromContext({ argName, noun, entries }) : ranked;
 };

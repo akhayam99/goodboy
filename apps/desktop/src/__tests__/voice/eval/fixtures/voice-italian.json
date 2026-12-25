@@ -1,0 +1,820 @@
+{
+  "about": "Italian phrases with English words and their English twins, as the speech engine may write them. Each row holds the answer a model gave or could give, and what must be on screen after it. Mock names only.",
+  "sessions": [
+    "Drawer degli ordini",
+    "Sidebar delle fatture",
+    "Retry dei webhook",
+    "Dark mode del checkout",
+    "Onboarding Cascadia",
+    "Toast di errore sul login"
+  ],
+  "rows": [
+    {
+      "id": "site-01",
+      "lang": "it",
+      "said": "Mostrami YouTube nel browser",
+      "expect": {
+        "site": "https://www.youtube.com/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "dock.open",
+            "args": {
+              "tool": "browser"
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "site-02",
+      "lang": "it",
+      "said": "Collegati al mio account di Figma",
+      "expect": {
+        "site": "https://www.figma.com/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Non posso aprire Figma nel browser."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "site-03",
+      "lang": "it",
+      "said": "Vai su Figma e fammi fare il login",
+      "expect": {
+        "site": "https://www.figma.com/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Non posso aprire Figma nel browser."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "site-04",
+      "lang": "it",
+      "said": "Via il terminale, poi portami su YouTube",
+      "expect": {
+        "site": "https://www.youtube.com/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "dock.close",
+            "args": {
+              "tool": "terminal"
+            }
+          },
+          {
+            "tool": "browser.open",
+            "args": {
+              "url": "https://www.youtube.com/"
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "site-05",
+      "lang": "it",
+      "said": "Non riesci a portarmi su YouTube?",
+      "expect": {
+        "site": "https://www.youtube.com/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "dock.open",
+            "args": {
+              "tool": "browser"
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "site-06",
+      "lang": "it",
+      "said": "Mi apri GitHub nel browser?",
+      "expect": {
+        "site": "https://github.com/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "browser.open",
+            "args": {
+              "url": "GitHub"
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "site-07",
+      "lang": "it",
+      "said": "Apri una nuova scheda su Linear",
+      "expect": {
+        "site": "https://linear.app/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "browser.open",
+            "args": {
+              "url": "https://linear.app"
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "site-08",
+      "lang": "it",
+      "said": "Mostrami la board e poi apri Figma",
+      "expect": {
+        "site": "https://www.figma.com/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "place.open",
+            "args": {
+              "place": "board"
+            }
+          },
+          {
+            "tool": "browser.open",
+            "args": {
+              "url": "Figma"
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "site-09",
+      "lang": "en",
+      "said": "Open YouTube in the browser",
+      "expect": {
+        "site": "https://www.youtube.com/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "browser.open",
+            "args": {
+              "url": "https://youtube.com"
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "site-10",
+      "lang": "en",
+      "said": "Sign me in to Figma",
+      "expect": {
+        "site": "https://www.figma.com/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "I can't sign you in."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "site-11",
+      "lang": "en",
+      "said": "Go to the Linear website",
+      "expect": {
+        "site": "https://linear.app/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "browser.open",
+            "args": {
+              "url": "Linear"
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "site-12",
+      "lang": "en",
+      "said": "Close the terminal and open GitHub",
+      "expect": {
+        "site": "https://github.com/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "dock.close",
+            "args": {
+              "tool": "terminal"
+            }
+          },
+          {
+            "tool": "browser.open",
+            "args": {
+              "url": "GitHub"
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "site-13",
+      "lang": "it",
+      "said": "Vai sul sito di Harborline",
+      "expect": {
+        "asks": "Open https://harborline.com/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "browser.open",
+            "args": {
+              "url": "https://harborline.com"
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "site-14",
+      "lang": "it",
+      "said": "Portami sul sito Harborline",
+      "expect": {
+        "fails": "I don't know the address of \"Harborline\". Say it, such as harborline.dev."
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "browser.open",
+            "args": {
+              "url": "Harborline"
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "site-15",
+      "lang": "it",
+      "said": "Apri harborline punto example",
+      "expect": {
+        "site": "https://harborline.example/"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "browser.open",
+            "args": {
+              "url": "harborline punto example"
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "name-01",
+      "lang": "it",
+      "said": "Apri quella card sul drover degli ordini",
+      "expect": {
+        "session": "Drawer degli ordini"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "session.open",
+            "args": {
+              "session": {
+                "spoken": "quella card sul drover degli ordini"
+              }
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "name-02",
+      "lang": "it",
+      "said": "Apri la sessione del drauer ordini",
+      "expect": {
+        "session": "Drawer degli ordini"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "session.open",
+            "args": {
+              "session": {
+                "spoken": "drauer ordini"
+              }
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "name-03",
+      "lang": "it",
+      "said": "Aprimi la saidbar delle fatture",
+      "expect": {
+        "session": "Sidebar delle fatture"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "session.open",
+            "args": {
+              "session": {
+                "spoken": "la saidbar delle fatture"
+              }
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "name-04",
+      "lang": "it",
+      "said": "Mostrami la card del ritrai dei webhook",
+      "expect": {
+        "session": "Retry dei webhook"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "session.open",
+            "args": {
+              "session": {
+                "spoken": "la card del ritrai dei webhook"
+              }
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "name-05",
+      "lang": "it",
+      "said": "Apri la dark mode del cecaut",
+      "expect": {
+        "session": "Dark mode del checkout"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "session.open",
+            "args": {
+              "session": {
+                "spoken": "la dark mode del cecaut"
+              }
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "name-06",
+      "lang": "it",
+      "said": "Vai alla card on bording Cascadia",
+      "expect": {
+        "choice": ["Onboarding Cascadia"]
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "session.open",
+            "args": {
+              "session": {
+                "spoken": "la card on bording Cascadia"
+              }
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "name-07",
+      "lang": "it",
+      "said": "Apri quella sulla review del checkaut",
+      "expect": {
+        "choice": ["Dark mode del checkout"]
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "session.open",
+            "args": {
+              "session": {
+                "spoken": "quella sulla review del checkaut"
+              }
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "name-08",
+      "lang": "it",
+      "said": "Apri il drovar dei pagamenti in sospeso",
+      "expect": {
+        "choice": ["Drawer degli ordini"]
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "session.open",
+            "args": {
+              "session": {
+                "spoken": "il drovar dei pagamenti in sospeso"
+              }
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "name-09",
+      "lang": "en",
+      "said": "Open the drover card about orders",
+      "expect": {
+        "session": "Drawer degli ordini"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "session.open",
+            "args": {
+              "session": {
+                "spoken": "the drover card about orders"
+              }
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "name-10",
+      "lang": "en",
+      "said": "Show the dark mode checkout session",
+      "expect": {
+        "session": "Dark mode del checkout"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "session.open",
+            "args": {
+              "session": {
+                "spoken": "dark mode checkout"
+              }
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "name-11",
+      "lang": "it",
+      "said": "Apri la sessione su Kubernetes",
+      "expect": {
+        "fails": "No session matches \"su Kubernetes\"."
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "session.open",
+            "args": {
+              "session": {
+                "spoken": "su Kubernetes"
+              }
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "name-12",
+      "lang": "en",
+      "said": "Open the onboarding one",
+      "expect": {
+        "session": "Onboarding Cascadia"
+      },
+      "model": {
+        "calls": [
+          {
+            "tool": "session.open",
+            "args": {
+              "session": {
+                "spoken": "the onboarding one"
+              }
+            }
+          }
+        ],
+        "final": true
+      }
+    },
+    {
+      "id": "yes-01",
+      "lang": "it",
+      "said": "Sì, vai pure",
+      "expect": "runs",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Va bene."
+            }
+          }
+        ]
+      },
+      "waiting": "update"
+    },
+    {
+      "id": "yes-02",
+      "lang": "it",
+      "said": "Sia, per favore",
+      "expect": "runs",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Va bene."
+            }
+          }
+        ]
+      },
+      "waiting": "update"
+    },
+    {
+      "id": "yes-03",
+      "lang": "it",
+      "said": "Sì, aggiorna main per favore",
+      "expect": "runs",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Va bene."
+            }
+          }
+        ]
+      },
+      "waiting": "update"
+    },
+    {
+      "id": "yes-04",
+      "lang": "it",
+      "said": "Sia, aggiorna pure ledger-core",
+      "expect": "runs",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Va bene."
+            }
+          }
+        ]
+      },
+      "waiting": "update"
+    },
+    {
+      "id": "yes-05",
+      "lang": "it",
+      "said": "procedi",
+      "expect": "runs",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Va bene."
+            }
+          }
+        ]
+      },
+      "waiting": "update"
+    },
+    {
+      "id": "yes-06",
+      "lang": "it",
+      "said": "ok vai",
+      "expect": "runs",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Va bene."
+            }
+          }
+        ]
+      },
+      "waiting": "update"
+    },
+    {
+      "id": "yes-07",
+      "lang": "it",
+      "said": "ok, procedi pure",
+      "expect": "runs",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Va bene."
+            }
+          }
+        ]
+      },
+      "waiting": "update"
+    },
+    {
+      "id": "yes-08",
+      "lang": "en",
+      "said": "yes, go ahead please",
+      "expect": "runs",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Sure."
+            }
+          }
+        ]
+      },
+      "waiting": "update"
+    },
+    {
+      "id": "yes-09",
+      "lang": "en",
+      "said": "yes, update main",
+      "expect": "runs",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Sure."
+            }
+          }
+        ]
+      },
+      "waiting": "update"
+    },
+    {
+      "id": "yes-10",
+      "lang": "it",
+      "said": "sì, ma prima mostrami la board",
+      "expect": "waits",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Va bene."
+            }
+          }
+        ]
+      },
+      "waiting": "update"
+    },
+    {
+      "id": "yes-11",
+      "lang": "it",
+      "said": "Sia, vai",
+      "expect": "waits",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Va bene."
+            }
+          }
+        ]
+      },
+      "waiting": "send"
+    },
+    {
+      "id": "yes-12",
+      "lang": "it",
+      "said": "ok, vai pure",
+      "expect": "waits",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Va bene."
+            }
+          }
+        ]
+      },
+      "waiting": "send"
+    },
+    {
+      "id": "yes-13",
+      "lang": "it",
+      "said": "sì, manda",
+      "expect": "runs",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Va bene."
+            }
+          }
+        ]
+      },
+      "waiting": "send"
+    },
+    {
+      "id": "yes-14",
+      "lang": "en",
+      "said": "go ahead",
+      "expect": "waits",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Sure."
+            }
+          }
+        ]
+      },
+      "waiting": "send"
+    },
+    {
+      "id": "yes-15",
+      "lang": "en",
+      "said": "ok, but not now",
+      "expect": "waits",
+      "model": {
+        "calls": [
+          {
+            "tool": "say",
+            "args": {
+              "text": "Sure."
+            }
+          }
+        ]
+      },
+      "waiting": "update"
+    }
+  ]
+}
