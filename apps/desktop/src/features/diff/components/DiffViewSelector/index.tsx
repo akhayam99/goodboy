@@ -239,7 +239,7 @@ export const DiffViewSelector = ({
             )}
           >
             {place.project === '' ? null : (
-              <span className="min-w-0 truncate text-foreground">{place.project}</span>
+              <span className="min-w-0 truncate text-foreground">{`${place.project} `}</span>
             )}
             <span className="shrink-0">{label}</span>
             {loading ? (

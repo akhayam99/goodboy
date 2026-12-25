@@ -1158,7 +1158,6 @@
     "apps/desktop/src/store/slices/github/reopenPr.ts": 1,
     "apps/desktop/src/store/slices/github/requestReview.ts": 1,
     "apps/desktop/src/store/slices/github/resolveSessionPrFetch.ts": 2,
-    "apps/desktop/src/store/slices/github/selectors.ts": 1,
     "apps/desktop/src/store/slices/github/selectSessionForPr.ts": 1,
     "apps/desktop/src/store/slices/github/selectSessionPr.ts": 1,
     "apps/desktop/src/store/slices/github/setGithubToken.ts": 1,
