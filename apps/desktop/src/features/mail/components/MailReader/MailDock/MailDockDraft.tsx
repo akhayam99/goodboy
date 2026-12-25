@@ -19,6 +19,8 @@ export const MailDockDraft = ({ state: dock }: Props) => {
       </span>
       <Textarea
         aria-label="Draft"
+        autoGrow
+        minRows={3}
         value={draft.text}
         onChange={(event) => dock.setDraftText({ text: event.target.value })}
       />
