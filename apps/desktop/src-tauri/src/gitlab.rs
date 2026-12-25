@@ -1528,6 +1528,43 @@ pub async fn gitlab_search_project_users(
     get_json(&host, &token, &project_users_path(&encoded, &query)).await
 }
 
+#[derive(Debug, Deserialize)]
+struct GitlabBranchRaw {
+    name: String,
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GitlabBranches {
+    pub names: Vec<String>,
+    pub is_cut: bool,
+}
+
+async fn read_project_branches(
+    host: &str,
+    token: &str,
+    encoded_project: &str,
+) -> Result<GitlabBranches, GitlabError> {
+    let path = format!("/projects/{encoded_project}/repository/branches");
+    let paged = get_json_paged_marked::<GitlabBranchRaw>(host, token, &path).await?;
+    Ok(GitlabBranches {
+        names: paged.items.into_iter().map(|branch| branch.name).collect(),
+        is_cut: paged.is_truncated,
+    })
+}
+
+#[tauri::command]
+pub async fn gitlab_project_branches(
+    workspace_id: String,
+    project_id: Option<String>,
+    host: String,
+    project_path: String,
+    cache: State<'_, GitlabTokenCache>,
+) -> Result<GitlabBranches, GitlabError> {
+    let token = read_bound_token(&workspace_id, project_id.as_deref(), &host, &cache)?;
+    read_project_branches(&host, &token, &encode_project_path(&project_path)).await
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GitlabPipeline {
@@ -2847,6 +2884,30 @@ mod tests {
         assert_eq!(page_step(3, None), PageStep::Done);
         assert_eq!(page_step(3, Some(3)), PageStep::Done);
         assert_eq!(page_step(3, Some(2)), PageStep::Done);
+    }
+
+    #[tokio::test]
+    async fn the_branches_of_a_project_come_from_every_page() {
+        use crate::integrations::http::test_support::{
+            http_response, serve_sequence, within_bound,
+        };
+        let (base, server) = serve_sequence(vec![
+            http_response(
+                "200 OK",
+                &[("x-next-page", "2")],
+                r#"[{"name":"main","merged":false}]"#,
+            ),
+            http_response("200 OK", &[], r#"[{"name":"release/2.4"}]"#),
+        ])
+        .await;
+        let branches = within_bound(read_project_branches(&base, "token", "harborline%2Fweb"))
+            .await
+            .unwrap();
+        server.abort();
+        assert_eq!(
+            serde_json::to_value(&branches).unwrap(),
+            serde_json::json!({ "names": ["main", "release/2.4"], "isCut": false })
+        );
     }
 
     #[tokio::test]
