@@ -279,6 +279,19 @@ describe('unusableReason and enabledProvidersOf', () => {
     ]);
   });
 
+  it('lists a Backup provider after every On one', () => {
+    expect(
+      enabledProvidersOf({
+        policy: [
+          { id: 'codex', state: 'on' },
+          { id: 'cursor', state: 'backup' },
+          { id: 'anthropic', state: 'on' },
+        ],
+        fallbackDefault: 'anthropic',
+      }),
+    ).toEqual(['codex', 'anthropic', 'cursor']);
+  });
+
   it('falls back to the default provider when no provider is On', () => {
     expect(
       enabledProvidersOf({

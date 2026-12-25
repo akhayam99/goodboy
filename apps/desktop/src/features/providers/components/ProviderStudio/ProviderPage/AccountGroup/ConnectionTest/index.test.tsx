@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import {
   importStore,
   resetStoryStore,
@@ -47,7 +47,7 @@ it('holds no button of its own, only the row and the result of the last test', (
   expect(screen.queryByRole('button')).toBeNull();
 });
 
-it('shows a failure with the first line only, then the answer time after a good test', async () => {
+it('shows a failure in plain words with the raw text one click away, then the answer time after a good test', async () => {
   const info = infoOf({ id: 'cursor' });
   render(
     <ConnectionTest info={info}>
@@ -66,9 +66,10 @@ it('shows a failure with the first line only, then the answer time after a good 
   await act(async () => {
     await store.getState().testProviderConnection({ providerId: 'cursor' });
   });
-  expect(screen.getByText('Cursor did not accept the call: Not logged in.')).toBeDefined();
+  expect(screen.getByText("Cursor isn't signed in.")).toBeDefined();
   expect(screen.queryByText(/Private diagnostic/)).toBeNull();
-  expect(screen.queryByRole('button')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+  expect(screen.getByText(/Private diagnostic/)).toBeDefined();
 
   stubStoryInvoke({
     provider_test_connection: {

@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { detectRepoSlug, learnReplyStyle, listMyReviewReplies } from '@goodboy/core/github';
 import { formatError } from '@goodboy/ui';
 import type { TaskModelPreference, WorkspaceId } from '@goodboy/types';
+import { useAppStore } from '../../store';
 import { tauriGhRunner } from '../integrations/github/github';
 
 const NOTE_IS_SAFE = 'Your note is unchanged.';
@@ -59,10 +60,12 @@ export const learnWorkspaceReplyStyle = async ({
   if (replies.length === 0) {
     throw new Error(NO_REVIEW_REPLIES);
   }
-  const note = await learnReplyStyle(
-    { ...taskModel, workingDir: firstRoot, invokeFn: invoke },
-    replies,
-  );
+  const { value: note } = await useAppStore.getState().runSideJob({
+    first: taskModel,
+    workspaceId,
+    run: ({ ...model }) =>
+      learnReplyStyle({ ...model, workingDir: firstRoot, invokeFn: invoke }, replies),
+  });
   if (note === null) {
     throw new Error(NO_STYLE_NOTE);
   }

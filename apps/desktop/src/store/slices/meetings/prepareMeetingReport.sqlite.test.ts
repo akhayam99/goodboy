@@ -309,7 +309,7 @@ describe('prepare report', () => {
       .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW + 1 });
 
     expect(result.isOk).toBe(false);
-    expect(result.isOk ? '' : String(result.error)).toContain('Credit balance is too low');
+    expect(result.isOk ? '' : String(result.error)).toContain('Claude is out of credit.');
     expect((await readMeetingReport({ db: storySqlite(), meetingId }))?.summary).toBe(
       REPORT_JSON.summary,
     );
@@ -332,7 +332,7 @@ describe('prepare report', () => {
     await vi.waitFor(() => {
       expect(failureOf()?.read).toBe(false);
     });
-    expect(failureOf()?.body).toContain('Credit balance is too low');
+    expect(failureOf()?.body).toContain('Claude is out of credit.');
   });
 
   it('stores the failure as read while the meeting is open, so the card is the one place it shows', async () => {
@@ -345,11 +345,11 @@ describe('prepare report', () => {
       .getState()
       .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
 
-    expect(result.isOk ? '' : String(result.error)).toContain('Credit balance is too low');
+    expect(result.isOk ? '' : String(result.error)).toContain('Claude is out of credit.');
     await vi.waitFor(() => {
       expect(failureOf()?.read).toBe(true);
     });
-    expect(failureOf()?.body).toContain('Credit balance is too low');
+    expect(failureOf()?.body).toContain('Claude is out of credit.');
   });
 
   it('shows nothing partial when the reply is not valid JSON', async () => {

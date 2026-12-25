@@ -136,16 +136,6 @@ describe('reportOutputOf', () => {
         stdout: envelopeOf({ text: JSON.stringify({ decisions: [], actions: [] }) }),
       }),
     ).toThrow();
-    expect(() =>
-      reportOutputOf({
-        providerId: 'anthropic',
-        stdout: JSON.stringify({
-          type: 'result',
-          is_error: true,
-          error: 'Credit balance is too low',
-        }),
-      }),
-    ).toThrow('Credit balance is too low');
   });
 });
 

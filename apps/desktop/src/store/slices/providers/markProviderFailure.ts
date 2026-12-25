@@ -6,13 +6,14 @@ import type { GetFn, SetFn } from './types';
 export type MarkProviderFailureParams = {
   readonly providerId: ProviderId;
   readonly failure: ProviderFailureClass;
+  readonly resetAtMs?: number | null;
 };
 
 type Params = { readonly set: SetFn; readonly get: GetFn };
 
 export const markProviderFailure =
   ({ set, get }: Params) =>
-  ({ providerId, failure }: MarkProviderFailureParams): void => {
+  ({ providerId, failure, resetAtMs = null }: MarkProviderFailureParams): void => {
     const nowMs = Date.now();
     const previous = get().providerAvailability[providerId];
     set((state) => ({
@@ -22,7 +23,7 @@ export const markProviderFailure =
           state: previous?.state ?? 'unknown',
           checkedAt: previous?.checkedAt ?? null,
           nextCheckAt: previous?.nextCheckAt ?? null,
-          failure: { failure, at: nowMs },
+          failure: { failure, at: nowMs, ...(resetAtMs !== null && { resetAtMs }) },
         },
       },
     }));

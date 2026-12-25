@@ -275,9 +275,10 @@ export { planAlternateTaskModel, planTaskModelFallback } from './task-model-fall
 
 export {
   runWithModelFallback,
+  type BackgroundAnswer,
   type BackgroundAttempt,
+  type BackgroundMiss,
   type BackgroundPool,
-  type BackgroundResult,
 } from './background-retry';
 
 export { cliModelId } from './cliModelId';
@@ -292,7 +293,13 @@ export { extractAuxOutput, type AuxOutput, type AuxUsage } from './aux-output';
 
 export { runAuxOneShot, type AuxSpawnResult } from './aux-spawn';
 
-export { AuxTimedOutError } from './auxTimedOut';
+export { classifyProviderError } from './failure/classifyProviderError';
+export { parseUsageLimitResetAt } from './failure/parseUsageLimitResetAt';
+export { providerFailureOfError } from './failure/providerFailureOfError';
+export { providerRunFailureOf } from './failure/providerRunFailureOf';
+export { ProviderRunError } from './failure/ProviderRunError';
+export { withoutCliNoise } from './failure/withoutCliNoise';
+export type { ProviderErrorClassification, ProviderFailure } from './failure/types';
 
 export { getModelDescriptor, getModelProvider } from './model-display';
 

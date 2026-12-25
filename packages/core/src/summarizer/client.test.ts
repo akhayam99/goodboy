@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  Summarizer,
-  SummarizerCliError,
-  SummarizerSpawnError,
-  type SummarizerDeps,
-} from './client';
-import { cliFailureDetail } from './spawn-failure';
+import { Summarizer, type SummarizerDeps } from './client';
+import { ProviderRunError } from '../providers/failure/ProviderRunError';
 import { SUMMARIZER_SYSTEM_PROMPT } from './prompt';
 
 describe('Summarizer client prompt', () => {
@@ -206,7 +201,7 @@ describe('Summarizer client transport', () => {
 
     await expect(
       summarizer.summarize({ prevSlots: [], turnInput: 'q', turnOutput: 'a' }),
-    ).rejects.toBeInstanceOf(SummarizerCliError);
+    ).rejects.toBeInstanceOf(ProviderRunError);
   });
 
   it('keeps a slot value that contains a markdown code fence', async () => {
@@ -232,17 +227,17 @@ describe('Summarizer client failed exit', () => {
     async <T>(): Promise<T> =>
       result as T;
 
-  const failure = async (deps: SummarizerDeps): Promise<SummarizerSpawnError> => {
+  const failure = async (deps: SummarizerDeps): Promise<ProviderRunError> => {
     const error = await new Summarizer(deps)
       .summarize({ prevSlots: [], turnInput: 'q', turnOutput: 'a' })
       .catch((err: unknown) => err);
-    if (!(error instanceof SummarizerSpawnError)) {
-      throw new Error('expected a spawn error');
+    if (!(error instanceof ProviderRunError)) {
+      throw new Error('expected a run error');
     }
     return error;
   };
 
-  it('carries the last stderr lines in the message so the failure can be classified', async () => {
+  it('carries what the cli said in the message so the failure can be classified', async () => {
     const error = await failure({
       providerId: 'cursor',
       invokeFn: invokeFailing({
@@ -253,10 +248,8 @@ describe('Summarizer client failed exit', () => {
       }),
     });
 
-    expect(error.message).toBe(
-      'summarizer cli exited with code 1: warning: slow start b: [resource_exhausted] You have hit your usage limit',
-    );
-    expect(error.exitCode).toBe(1);
+    expect(error.message).toBe('b: [resource_exhausted] You have hit your usage limit');
+    expect(error.failure.cause.kind).toBe('usage_limit');
   });
 
   it('prefers the error a cursor result event reports on stdout', async () => {
@@ -275,25 +268,12 @@ describe('Summarizer client failed exit', () => {
     expect(error.message).not.toContain('noise');
   });
 
-  it('keeps the bare message when the cli said nothing', async () => {
+  it('says that the cli gave no reason when it said nothing', async () => {
     const error = await failure({
       providerId: 'cursor',
       invokeFn: invokeFailing({ stdout: '', stderr: '', exitCode: 1 }),
     });
 
-    expect(error.message).toBe('summarizer cli exited with code 1');
-  });
-});
-
-describe('cliFailureDetail', () => {
-  it('caps a long stderr line', () => {
-    const detail = cliFailureDetail({
-      providerId: 'codex',
-      stdout: 'not json at all',
-      stderr: 'x'.repeat(2000),
-    });
-
-    expect(detail.length).toBeLessThan(500);
-    expect(detail.endsWith('...')).toBe(true);
+    expect(error.message).toBe('The CLI stopped without a reason.');
   });
 });

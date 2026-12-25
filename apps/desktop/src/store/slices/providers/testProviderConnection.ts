@@ -1,6 +1,6 @@
+import { classifyProviderError } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import { classifyProviderError } from '../../../features/chat/classifyProviderError';
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import type { SliceDeps } from '../../slice-types';
 import { accountIdOf } from './accountIdOf';

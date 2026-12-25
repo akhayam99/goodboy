@@ -8,7 +8,7 @@ import {
   type VoiceTurnAnswer,
 } from '@goodboy/core/voice';
 import type { VoiceFocusRef, VoiceHistoryStatus, VoiceTurnItem } from '@goodboy/types';
-import { formatError } from '@goodboy/ui';
+import { standInLineOf } from '../../../features/providers/failure/standInLineOf';
 import { settleGuessedSteps } from '../../../features/commands/settleGuessedSteps';
 import { askedChoiceOf } from '../../../features/voice/askedChoiceOf';
 import { heardFixOf } from '../../../features/voice/heardFixOf';
@@ -31,6 +31,7 @@ import { appendPlanSteps } from './planSteps/appendPlanSteps';
 import { lookOnce } from './looks/lookOnce';
 import { planInputOf } from './planSteps/planInputOf';
 import { LOOP_KEY } from './loopKey';
+import { failedRouteOf } from './failedRouteOf';
 import type { LoopRuns } from './loopRuns';
 import { patchHeard } from './patchHeard';
 import { patchLoop } from './patchLoop';
@@ -170,6 +171,11 @@ export const runVoiceLoop =
       onAnswered: ({ model }) => {
         if (claim.isCurrent()) {
           noteVoiceAnswer({ set, model });
+        }
+      },
+      onStandIn: ({ standIn }) => {
+        if (claim.isCurrent() && runs.isNewStandIn({ standIn })) {
+          add({ items: [{ kind: 'standIn', text: standInLineOf({ standIn }) }] });
         }
       },
     });
@@ -348,7 +354,10 @@ export const runVoiceLoop =
       if (route !== null && route.kind === 'failed') {
         await end({
           status: 'failed',
-          text: `Couldn't finish: ${route.reason}`,
+          text:
+            route.failure === undefined
+              ? `Couldn't finish: ${route.reason}`
+              : `Couldn't finish. ${route.reason}`,
           outcome: route.reason,
           headline: route.reason,
         });
@@ -554,9 +563,7 @@ export const runVoiceLoop =
             doOffset: doCount,
           });
         } catch (error) {
-          return claim.isCurrent()
-            ? { kind: 'failed', reason: formatError(error) }
-            : { kind: 'stale' };
+          return claim.isCurrent() ? failedRouteOf({ error }) : { kind: 'stale' };
         } finally {
           activeRunId = null;
           sentResults = results.length;

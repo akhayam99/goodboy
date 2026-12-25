@@ -7,6 +7,7 @@ import type {
   VoiceWatchRecord,
   WorkspaceId,
 } from '@goodboy/types';
+import type { HelperFailure } from '../../../features/providers/failure/providerFailureTypes';
 import type { ProviderCooldowns } from '../../../features/providers/routing';
 import type { NearCommand } from '../../../features/commands/nearCommand';
 import type { Plan } from '../../../features/commands/plan';
@@ -54,6 +55,7 @@ export type VoiceHeard = {
   readonly verdict: VoiceHeardVerdict;
   readonly startedAtMs?: number;
   readonly error: string | null;
+  readonly failure?: HelperFailure;
   readonly question?: string;
   readonly nearest?: ReadonlyArray<NearCommand>;
 };

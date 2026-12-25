@@ -87,6 +87,10 @@ type PolicyParams = {
 export const firstOnProvider = ({ policy }: PolicyParams): ProviderId | null =>
   policy?.find((entry) => entry.state === 'on')?.id ?? null;
 
+type StateParams = {
+  readonly state: ProviderPolicyEntry['state'];
+};
+
 type EnabledParams = {
   readonly policy: ProviderPolicy | null | undefined;
   readonly fallbackDefault: ProviderId;
@@ -100,9 +104,9 @@ export const enabledProvidersOf = ({
     return undefined;
   }
   const first = firstOnProvider({ policy }) ?? fallbackDefault;
-  return Array.from(
-    new Set([first, ...policy.filter((entry) => entry.state !== 'off').map((entry) => entry.id)]),
-  );
+  const inState = ({ state }: StateParams): ReadonlyArray<ProviderId> =>
+    policy.filter((entry) => entry.state === state).map((entry) => entry.id);
+  return Array.from(new Set([first, ...inState({ state: 'on' }), ...inState({ state: 'backup' })]));
 };
 
 const legacyCandidates = (context: ProviderCandidatesContext): ReadonlyArray<ProviderId> => {
@@ -114,10 +118,6 @@ const legacyCandidates = (context: ProviderCandidatesContext): ReadonlyArray<Pro
   );
   const rest = usable.filter((provider) => !curatedFirst.includes(provider));
   return [...curatedFirst, ...rest];
-};
-
-type StateParams = {
-  readonly state: ProviderPolicyEntry['state'];
 };
 
 export const providerCandidates = (

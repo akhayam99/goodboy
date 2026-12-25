@@ -6,6 +6,7 @@ export type ProviderFailureClass = 'authentication' | 'usage_limit' | 'rate_limi
 export type ProviderFailureMark = Readonly<{
   failure: ProviderFailureClass;
   at: number;
+  resetAtMs?: number;
 }>;
 
 export type ProviderAvailability = Readonly<{

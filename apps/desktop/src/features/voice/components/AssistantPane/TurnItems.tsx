@@ -82,6 +82,13 @@ export const TurnItems = ({ turn, ports }: Props) => {
         if (item.kind === 'answer') {
           return <AssistantAnswer key={index} answer={item} />;
         }
+        if (item.kind === 'standIn') {
+          return (
+            <p key={index} data-assistant-stand-in="" className="text-meta text-faint-foreground">
+              {item.text}
+            </p>
+          );
+        }
         if (item.kind === 'end') {
           return isLoneDone ? null : (
             <EndLine

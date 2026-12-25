@@ -236,7 +236,7 @@ describe('the coordinator lane', () => {
     await say({ text: 'mark the webhook one please' });
 
     expect(heard()?.verdict).toBe('failed');
-    expect(heard()?.error).toContain('usage limit');
+    expect(heard()?.error).toBe('Claude is at its limit.');
     expect(store.getState().voicePlan).toBeNull();
     expect(kit.log).toEqual([]);
 

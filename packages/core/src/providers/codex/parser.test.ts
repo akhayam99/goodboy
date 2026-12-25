@@ -221,6 +221,24 @@ describe('parseJsonLine (codex v0.130.0)', () => {
     expect(events[0]).toMatchObject({ kind: 'error', message: 'rate limit exceeded' });
   });
 
+  it('waits through a reconnect, and leaves the end of a failed turn to its error event', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    expect(
+      parse(
+        JSON.stringify({
+          type: 'error',
+          message: 'Reconnecting... 2/5 (stream disconnected before completion)',
+        }),
+      ),
+    ).toEqual([]);
+    expect(
+      parse(JSON.stringify({ type: 'turn.failed', error: { message: 'usage limit' } })),
+    ).toEqual([]);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it('emits unknown_payload for unrecognized types', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const onUnknown = vi.fn();

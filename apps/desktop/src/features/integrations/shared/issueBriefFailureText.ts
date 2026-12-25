@@ -10,6 +10,8 @@ const FAILURE_TEXT = {
 
 type Params = {
   readonly failure: IssueBriefFailure;
+  readonly line?: string;
 };
 
-export const issueBriefFailureText = ({ failure }: Params): string => FAILURE_TEXT[failure];
+export const issueBriefFailureText = ({ failure, line }: Params): string =>
+  line ?? FAILURE_TEXT[failure];

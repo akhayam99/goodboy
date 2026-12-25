@@ -18,8 +18,5 @@ export const summarizeForWorkViaAux = async ({
     systemPrompt,
     invokeFn: invokeCommand,
   });
-  if ((result.exitCode ?? 0) !== 0) {
-    throw new Error(result.stderr.trim() === '' ? 'The summary did not finish' : result.stderr);
-  }
   return extractAuxOutput({ providerId: provider, stdout: result.stdout }).text;
 };

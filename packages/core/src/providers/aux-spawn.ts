@@ -1,7 +1,8 @@
 import type { EffortLevel, ProviderId } from '@goodboy/types';
-import { AuxTimedOutError } from './auxTimedOut';
 import { cliModelId } from './cliModelId';
 import { customRunOf } from './custom/customRun';
+import { ProviderRunError } from './failure/ProviderRunError';
+import { providerRunFailureOf } from './failure/providerRunFailureOf';
 import { providerFlags } from './providerFlags';
 
 export type AuxSpawnResult = {
@@ -50,8 +51,9 @@ export const runAuxOneShot = async ({
       ...(runId != null && { runId }),
     },
   });
-  if (result.isTimedOut === true) {
-    throw new AuxTimedOutError();
+  const failure = providerRunFailureOf({ providerId, ...result });
+  if (failure !== null) {
+    throw new ProviderRunError({ failure });
   }
   return result;
 };

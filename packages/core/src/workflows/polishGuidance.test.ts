@@ -46,12 +46,14 @@ describe('polishWorkflowGuidance', () => {
     );
   });
 
-  it('runs nothing for empty guidance and gives nothing back on a failed run', async () => {
+  it('runs nothing for empty guidance and throws on a failed run', async () => {
     const empty = deps('');
 
     expect(await polishWorkflowGuidance(empty, '  \n ')).toBeNull();
     expect(empty.invokeFn).not.toHaveBeenCalled();
-    expect(await polishWorkflowGuidance(deps('<<guidance>>- x<</guidance>>', 1), ROUGH)).toBeNull();
+    await expect(
+      polishWorkflowGuidance(deps('<<guidance>>- x<</guidance>>', 1), ROUGH),
+    ).rejects.toMatchObject({ name: 'ProviderRunError' });
   });
 });
 

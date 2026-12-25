@@ -6,6 +6,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { canRepeatTurnOf } from '../../canRepeatTurnOf';
 import { historyActionOf } from '../../historyActionOf';
+import { VoiceFailureNotice } from './VoiceFailureNotice';
 
 type Props = {
   readonly turnId: string;
@@ -35,6 +36,27 @@ export const EndLine = ({ turnId, text, isStopped, ports }: Props) => {
       canRepeatTurnOf({ entry: turn })
     );
   });
+  const failure = useAppStore((state) =>
+    state.voiceHeard?.id === turnId && state.voiceHeard.verdict === 'failed'
+      ? (state.voiceHeard.failure ?? null)
+      : null,
+  );
+  const retry = () => {
+    void run({
+      key: turnId,
+      failureTitle: NAMES.retryVoiceCommand,
+      task: () => useAppStore.getState().retryHistoryEntry({ entryId: turnId, ports }),
+    });
+  };
+  if (failure !== null) {
+    return (
+      <VoiceFailureNotice
+        failure={failure}
+        isRetrying={pendingKeys.has(turnId)}
+        onRetry={canRetry ? retry : null}
+      />
+    );
+  }
   return (
     <div
       data-assistant-end={isStopped ? 'stopped' : 'done'}
@@ -69,13 +91,7 @@ export const EndLine = ({ turnId, text, isStopped, ports }: Props) => {
           size="sm"
           aria-label={NAMES.retryVoiceCommand}
           isBusy={pendingKeys.has(turnId)}
-          onClick={() => {
-            void run({
-              key: turnId,
-              failureTitle: NAMES.retryVoiceCommand,
-              task: () => useAppStore.getState().retryHistoryEntry({ entryId: turnId, ports }),
-            });
-          }}
+          onClick={retry}
         >
           Retry
         </Button>

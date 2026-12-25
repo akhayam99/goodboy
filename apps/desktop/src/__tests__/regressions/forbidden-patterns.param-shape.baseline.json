@@ -288,7 +288,6 @@
     "apps/desktop/src/features/chat/components/RightSizeCard/index.tsx": 2,
     "apps/desktop/src/features/chat/components/TurnFooter/TurnFooterDetail.tsx": 1,
     "apps/desktop/src/features/chat/formatErrorForHumans.ts": 2,
-    "apps/desktop/src/features/chat/parseUsageLimitResetAt.ts": 1,
     "apps/desktop/src/features/chat/reveal/healMarkdownPrefix.ts": 2,
     "apps/desktop/src/features/chat/reveal/liveTextRegistry.ts": 1,
     "apps/desktop/src/features/chat/reveal/revealPacer.ts": 5,

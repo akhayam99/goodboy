@@ -178,7 +178,7 @@ describe('a voice call that never answers', () => {
     const heard = store.getState().voiceHeard;
     expect(heard).toMatchObject({
       verdict: 'failed',
-      error: "Couldn't plan these words: no model answered in time.",
+      error: 'Claude and Codex took too long to answer.',
     });
     const [turn] = voiceTurnListOf({ state: store.getState() });
     expect(turn).toMatchObject({ status: 'failed', outcome: heard?.error });
@@ -220,7 +220,7 @@ describe('a voice call that never answers', () => {
     const [turn] = voiceTurnListOf({ state: store.getState() });
     expect(turn?.items.at(-1)).toEqual({
       kind: 'end',
-      text: "Couldn't finish: no model answered in time.",
+      text: "Couldn't finish. Claude took too long to answer.",
     });
     expect(store.getState().voiceLoop?.status).toBe('failed');
     expect(turn?.steps.map((step) => step.status)).toEqual(['done']);

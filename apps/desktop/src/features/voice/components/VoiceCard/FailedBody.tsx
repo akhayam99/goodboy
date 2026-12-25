@@ -4,6 +4,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import type { CardView } from '../../cardViewOf';
 import { useRetryUnloadedPhrase } from '../../hooks/useRetryUnloadedPhrase';
+import { VoiceSignInButton } from '../VoiceSignInButton';
 import { useVoicePorts } from '../../hooks/useVoicePorts';
 
 const RETRY = 'Retry';
@@ -18,6 +19,7 @@ export const FailedBody = ({ view }: Props) => {
   return (
     <div className="flex min-w-0 flex-col items-start gap-default">
       <p className="line-clamp-3 text-prose text-foreground">{view.reason}</p>
+      {view.signIn === undefined ? null : <VoiceSignInButton providerId={view.signIn} />}
       {view.retry === null ? null : (
         <Button
           variant="quiet"

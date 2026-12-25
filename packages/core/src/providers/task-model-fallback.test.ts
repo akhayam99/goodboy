@@ -30,6 +30,17 @@ describe('taskModelProviderPool', () => {
     ).toEqual(['codex']);
   });
 
+  it('follows the order of the workspace, not the order they connected in', () => {
+    expect(
+      taskModelProviderPool({
+        provider: 'codex',
+        connectedProviders: ['anthropic', 'codex', 'gemini', 'cursor'],
+        enabledProviders: ['codex', 'cursor', 'anthropic'],
+        coolingDownProviders: [],
+      }),
+    ).toEqual(['cursor', 'anthropic']);
+  });
+
   it('keeps every connected provider when the pool is empty', () => {
     expect(
       taskModelProviderPool({

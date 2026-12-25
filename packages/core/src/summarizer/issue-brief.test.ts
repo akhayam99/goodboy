@@ -189,7 +189,7 @@ describe('generateIssueBrief', () => {
     );
   });
 
-  it('reports a provider failure with its stderr', async () => {
+  it('throws what the provider said when its run fails', async () => {
     const invokeFn = vi.fn().mockResolvedValue({ stdout: '', stderr: 'boom', exitCode: 1 });
 
     await expect(
@@ -197,18 +197,7 @@ describe('generateIssueBrief', () => {
         deps: { providerId: 'anthropic', model: 'haiku-4.5', invokeFn },
         input: INPUT,
       }),
-    ).resolves.toEqual({ kind: 'failed', failure: 'provider_failed', detail: 'boom' });
-  });
-
-  it('reports a thrown spawn as a provider failure', async () => {
-    const invokeFn = vi.fn().mockRejectedValue(new Error('spawn failed'));
-
-    await expect(
-      generateIssueBrief({
-        deps: { providerId: 'anthropic', model: 'haiku-4.5', invokeFn },
-        input: INPUT,
-      }),
-    ).resolves.toEqual({ kind: 'failed', failure: 'provider_failed', detail: 'spawn failed' });
+    ).rejects.toMatchObject({ failure: { providerId: 'anthropic', reason: 'boom' } });
   });
 
   it('refuses free prose in place of the JSON object', async () => {

@@ -10,6 +10,7 @@ import { useAppStore } from '../../../../store';
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { selectOpenDrawer } from '../../../../store/slices/drawer/selectOpenDrawer';
 import { formatErrorForHumans } from '../../formatErrorForHumans';
+import { useRunProvider } from '../../hooks/useRunProvider';
 import { LimitContinueAction } from './LimitContinueAction';
 
 type Props = {
@@ -41,7 +42,8 @@ export const TranscriptErrorRow = ({
   isRecordOnly = false,
   isReadOnly = false,
 }: Props) => {
-  const { body, detail } = formatErrorForHumans({ message });
+  const providerId = useRunProvider({ agentId, runId });
+  const { body, detail } = formatErrorForHumans({ message, providerId });
   const hasLimitStop = useAppStore(
     (state) => runId !== null && state.limitStops[runId] !== undefined,
   );

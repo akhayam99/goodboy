@@ -1,3 +1,4 @@
+import { parseUsageLimitResetAt } from '@goodboy/core/providers';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
@@ -10,7 +11,6 @@ import {
   type TurnEvent,
   type WorkspaceId,
 } from '@goodboy/types';
-import { parseUsageLimitResetAt } from '../features/chat/parseUsageLimitResetAt';
 import {
   buildStoryAgent,
   buildStorySession,

@@ -11,7 +11,7 @@ import { setCustomProviders } from './custom/customCatalog';
 
 const BUILT_IN_PROVIDER_IDS = PROVIDER_IDS.filter((id) => id !== 'custom' && id !== 'acp');
 import { runAuxOneShot } from './aux-spawn';
-import { AuxTimedOutError } from './auxTimedOut';
+import { ProviderRunError } from './failure/ProviderRunError';
 import { cliModelId } from './cliModelId';
 import { getCheapModel } from './cli-defaults';
 import { MODEL_CATALOGS } from './catalogs';
@@ -212,7 +212,10 @@ describe('cliModelId', () => {
         systemPrompt: 's',
         invokeFn,
       }),
-    ).rejects.toBeInstanceOf(AuxTimedOutError);
+    ).rejects.toMatchObject({
+      name: ProviderRunError.name,
+      failure: { providerId: 'anthropic', cause: { kind: 'timeout' } },
+    });
   });
 
   it('hands back a result that did not time out', async () => {

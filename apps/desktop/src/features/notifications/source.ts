@@ -48,6 +48,7 @@ export const notificationSource = ({
     case 'provider-connected':
     case 'provider-cli-outdated':
     case 'provider-cli-updated':
+    case 'provider-stand-in':
       return 'providers';
     case 'workspace-deleted':
     case 'workspace-merged':

@@ -117,29 +117,33 @@ export const startWorkflowGeneration = (set: SetFn, get: GetFn) => {
       },
     }));
     try {
-      const taskModel = generationTaskModel({ state: get(), workspaceId });
       const availability = generationAvailability({ state: get() });
       const modelMenu: ReadonlyArray<OrchestratorModelOption> = orchestratorModelPool({
         availability,
         hidden: selectBlockedModels({ state: get() }),
       });
-      const formatted = await formatWorkflowFromNL({
-        deps: {
-          ...taskModel,
-          invokeFn: invokeCommand,
-          ...(workingDir !== undefined && { workingDir }),
-        },
-        input: {
-          description: cleanDescription,
-          ...(modelMenu.length > 0 && { modelMenu }),
-          ...(form !== null && {
-            currentName: form.name,
-            currentDescription: form.description,
-            currentStepNames: form.steps
-              .map((step) => step.name)
-              .filter((name) => name.trim().length > 0),
+      const { value: formatted, model: answeredBy } = await get().runSideJob({
+        first: generationTaskModel({ state: get(), workspaceId }),
+        workspaceId,
+        run: ({ ...model }) =>
+          formatWorkflowFromNL({
+            deps: {
+              ...model,
+              invokeFn: invokeCommand,
+              ...(workingDir !== undefined && { workingDir }),
+            },
+            input: {
+              description: cleanDescription,
+              ...(modelMenu.length > 0 && { modelMenu }),
+              ...(form !== null && {
+                currentName: form.name,
+                currentDescription: form.description,
+                currentStepNames: form.steps
+                  .map((step) => step.name)
+                  .filter((name) => name.trim().length > 0),
+              }),
+            },
           }),
-        },
       });
       if (formatted === null) {
         throw new Error(
@@ -166,7 +170,7 @@ export const startWorkflowGeneration = (set: SetFn, get: GetFn) => {
           generatedStepArgs({
             step,
             ordinal,
-            emittingProvider: taskModel.providerId,
+            emittingProvider: answeredBy.providerId,
           }),
         ),
         isPreset: true,

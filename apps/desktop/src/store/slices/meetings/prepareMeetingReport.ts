@@ -1,4 +1,4 @@
-import { getDefaultBinary } from '@goodboy/core/providers';
+import { getDefaultBinary, providerRunFailureOf } from '@goodboy/core/providers';
 import {
   listMeetingSpeakers,
   readMeeting,
@@ -17,6 +17,11 @@ import {
 } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { autoRoutableProviders } from '../../../features/providers/autoRoutableProviders';
+import { HelperTaskError } from '../../../features/providers/failure/HelperTaskError';
+import { providerFailureLineOf } from '../../../features/providers/failure/providerFailureLineOf';
+import { providersOutLineOf } from '../../../features/providers/failure/providersOutLineOf';
+import { helperOutageOf } from '../providerLimits/helperOutageOf';
+import { redactSecrets } from '../../../shared/utils/redactSecrets';
 import { REPORT_COPY } from '../../../features/meetings/report/reportCopy';
 import { reportCommands } from '../../../features/meetings/report/reportCommands';
 import { reportMergeOf, type ReportPart } from '../../../features/meetings/report/reportMergeOf';
@@ -91,11 +96,12 @@ const runPart = async ({
   if (!isCurrent()) {
     return null;
   }
-  if (result.isTimedOut) {
-    throw new Error(REPORT_COPY.timedOutLine);
-  }
-  if ((result.exitCode ?? 0) !== 0 && result.stdout.trim() === '') {
-    throw new Error(result.stderr.trim() === '' ? REPORT_COPY.invalidLine : result.stderr.trim());
+  const failure = providerRunFailureOf({ providerId: provider, ...result });
+  if (failure !== null) {
+    const { cause, providerId, reason, raw } = failure;
+    const line = providerFailureLineOf({ cause, providerId, hasReason: reason !== null });
+    const detail = raw === '' ? null : redactSecrets({ text: raw });
+    throw new HelperTaskError({ failure: { providerId, cause, line, detail } });
   }
   const first = lines[0];
   return {
@@ -142,6 +148,12 @@ export const prepareMeetingReport = ({ get }: SliceDeps) => {
       const isConnected = autoRoutableProviders({ providers: state.providers }).includes(provider);
       if (!isConnected) {
         throw new Error(REPORT_COPY.noAgentLine);
+      }
+      const out = helperOutageOf({ get, sessionId: null, providerId: provider });
+      if (out?.isRefused === true) {
+        const line = providersOutLineOf({ outs: [out] });
+        const { cause, providerId } = out;
+        throw new HelperTaskError({ failure: { providerId, cause, line, detail: null } });
       }
       const names = speakerNamesOf({ speakers });
       const parts: Array<ReportPart> = [];
