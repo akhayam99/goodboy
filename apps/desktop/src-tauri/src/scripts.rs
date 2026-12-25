@@ -424,7 +424,10 @@ fn load_enabled_script(
                 ))
             },
         )
-        .map_err(|_| ScriptError::NotFound(script_id.to_string()))?;
+        .map_err(|error| match error {
+            rusqlite::Error::QueryReturnedNoRows => ScriptError::NotFound(script_id.to_string()),
+            other => ScriptError::Db(other),
+        })?;
     if is_enabled == 0 {
         return Err(ScriptError::Disabled(script_id.to_string()));
     }
@@ -613,6 +616,17 @@ mod tests {
         let conn = scripts_conn();
         let error = load_enabled_script(&conn, "imported").expect_err("disabled script refused");
         assert!(matches!(error, ScriptError::Disabled(id) if id == "imported"));
+    }
+
+    #[test]
+    fn a_missing_script_and_a_database_that_cannot_answer_are_told_apart() {
+        let conn = scripts_conn();
+        let missing = load_enabled_script(&conn, "gone").expect_err("missing script refused");
+        assert!(matches!(missing, ScriptError::NotFound(id) if id == "gone"));
+
+        conn.execute_batch("DROP TABLE project_scripts").unwrap();
+        let broken = load_enabled_script(&conn, "lint").expect_err("the database is broken");
+        assert!(matches!(broken, ScriptError::Db(_)));
     }
 
     #[test]
