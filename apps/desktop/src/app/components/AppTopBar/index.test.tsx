@@ -307,19 +307,16 @@ describe('AppTopBar', () => {
     expect(center.textContent).toContain('Search or run');
   });
 
-  it('puts the theme switch, the material switch and the bell after the status chips', () => {
+  it('keeps preferences out of the bar: the bell alone stands after the status chips', () => {
     const { container } = renderBar();
     const right = zoneOf({ container, name: 'end' });
-    const theme = screen.getByRole('button', { name: /^Switch to (light|dark) theme$/ });
-    const material = screen.getByRole('button', { name: /^Make surfaces (translucent|solid)$/ });
     const bell = screen.getByTestId('notification-center');
     const controls = right.lastElementChild;
 
     expect(right.firstElementChild?.getAttribute('data-top-bar-group')).toBe('status');
     expect(controls?.getAttribute('data-top-bar-group')).toBe('controls');
-    expect(controls?.children[0]?.contains(theme)).toBe(true);
-    expect(controls?.children[1]?.contains(material)).toBe(true);
-    expect(controls?.lastElementChild).toBe(bell);
+    expect(Array.from(controls?.children ?? [])).toEqual([bell]);
+    expect(screen.queryByRole('button', { name: /theme|translucent|solid|glass/i })).toBeNull();
   });
 
   it('keeps needs you out of the Now chip, which counts only what runs', () => {

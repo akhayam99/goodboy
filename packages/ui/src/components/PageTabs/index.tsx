@@ -71,7 +71,7 @@ export const PageTabs = <T extends string>({ options, value, onChange, ariaLabel
             data-slot="page-tabs-fill"
             data-animated={isAnimated}
             style={{ translate: `${fill.left}px 0`, width: fill.width }}
-            className="material-raised pointer-events-none absolute left-0 top-1 h-7 rounded-full bg-selected data-[animated=true]:transition-[translate,width] data-[animated=true]:duration-settle data-[animated=true]:ease-settle"
+            className="pointer-events-none absolute left-0 top-1 h-7 rounded-full bg-selected data-[animated=true]:transition-[translate,width] data-[animated=true]:duration-settle data-[animated=true]:ease-settle"
           />
         )}
         {options.map((option, index) => {

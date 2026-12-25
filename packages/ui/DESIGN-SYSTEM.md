@@ -92,10 +92,9 @@ elevation axis (what sits in front) chrome < content < raised = floating:
 nothing is brighter than white, so above raised the lift is `shadow-lg`, whose
 first layer is a 1px ring. On the nesting axis (what sits inside) content >
 panel > inset: the deeper, the darker. The sheet sits near white (`0.984`) and
-the chrome a step under it, so the left column reads as a frame and not as a
-grey slab; panel and inset step down from the sheet at 1.04:1 or more
-(`token-contrast-floor.test.ts`). Light `shadow-sm` is a soft contact shadow,
-enough to seat a raised card or a picked segment on the page.
+the chrome (`0.94`) clearly under it, so the left column reads as a frame and
+the white pill stands on it; panel and inset step down from the sheet at 1.04:1
+or more (`token-contrast-floor.test.ts`). Nothing on the page has a shadow.
 
 Each level has one cue and never two. A row inside a panel or a card paints
 `bg-nested`, a veil over whatever holds it: white at 4% in dark, so the row
@@ -103,7 +102,7 @@ lifts above the panel instead of sinking to the sheet, and ink at 3.5% in
 light. A text field inside a panel keeps `bg-background`: it is a well, not a
 row.
 
-Every shadow step (`shadow-xs` to `shadow-xl`) reads a per-theme
+Every shadow step (`shadow-md` to `shadow-xl`, for what floats or is dragged) reads a per-theme
 `--elevation-*` variable. Tailwind writes a theme shadow into its utility, so a
 light value declared under the same name would never reach the class; the
 indirection is what lets light draw its own shadows, cool ink at 6 to 18%
@@ -118,54 +117,45 @@ behind the window, unless the glass material is on. On macOS the window is
 clear over the native sidebar material (`transparent` and `windowEffects` in
 `tauri.conf.json`, which needs `macOSPrivateApi`); the boot marks the root
 `data-vibrancy`, and in glass the root goes clear and `bg-backdrop` paints
-`--material-canvas`, the chrome at 55% in dark and 62% in light, so the desktop
-shows through blurred. Without glass, or with reduced transparency, the canvas
+`--material-canvas`, a tint over that material, so the desktop shows through
+blurred. Without glass, or with reduced transparency, the canvas
 stays opaque chrome. A layer that only sets the canvas (a cover studio, a studio
 rail, the slot behind a studio sheet) uses `bg-canvas`, which is chrome and goes
 clear under vibrancy in glass, so no opaque square shows behind a rounded sheet;
 under vibrancy the page under an open studio is hidden for the same reason. Only
 the main window is marked `data-vibrancy`. A content sheet (the page, the detail
-panel, help, a studio body) uses `bg-sheet`: the page background, which under
-vibrancy in glass becomes `--material-sheet-fill`, the background at 93%, so the
-desktop tints it the way macOS tints a window. Everything inside reads the same
-background, so a nested surface keeps the tint, and reduced transparency keeps
-it opaque. Content stays on this sheet, never on glass. A pinned page head paints that background a second time, so in glass it stays clear while its page sits at the top (`data-reveal-top` on the reveal region) and covers the content only once it scrolls under; otherwise the head would show as a whiter band.
+panel, help, a studio body) is `bg-background`: solid in both materials, one
+`frame-edge` line, a 14px radius and no shadow.
 
-**Glass material.** The top bar switch next to the theme puts
-`data-material="glass"` on the root (off by default, kept in local storage like
-the theme). The material lives in tokens and nine utilities inside the
-primitives, never at a call site, and it never changes a size, a padding or a
-border width: it only paints. Glass sits on the controls and the layers that
-float over content. Content itself stays opaque: the page, lanes, cards and
-the frame keep their solid fills, so nothing tints, bands or patches.
+**Glass material.** The Glass switch in Settings, and **Turn on glass** in Search
+or run, put `data-material="glass"` on the root (off by default, kept in local
+storage like the theme). Glass sits in two places only: the frame (left column,
+top bar, footer bar) and the layers that float (menus, popovers, tooltips,
+toasts, dialogs, the voice card). Everything on the page is flat and looks the
+same with glass on and off: buttons, tabs, selected rows, fields, cards and the
+sheet keep their shape and their fill, and have no gloss, rim or glow. On 14
+December 2026 glass sat on the controls as well. The owner turned that around on
+25 December 2026: the effect was on the wrong layer, and with every control
+shining nothing came first. So this is on purpose, and
+`glass-stays-on-the-frame.test.ts` fails when a control names a material, forks
+on glass or takes a resting shadow.
 
-Glass reads through depth, not through transparency alone. The window canvas
-(`chrome`) takes a cool tone in light (`oklch(0.915 0.012 255)`) and sinks in
-dark, so the white controls on it have something to stand off; it stays opaque
-and every text token keeps 4.5:1 on it. In light, glass redraws the surface
-ladder the way a grouped list does: the sheet (`background`, and the drawer)
-turns a cool near white, panels (`subtle`, the `Band` card and the
-`StudioWidget` frame) take a veil a breath under white (`oklch(0.985 0.003 264)`)
-with a half-pixel ring and a 1px contact shadow in `--material-pane-rim`, so a
-white card inside a panel (a board card in its lane) still stands off it, and
-a row inside a panel takes `bg-nested`.
-Every surface glass redraws stays opaque and keeps text at 4.5:1. The content sheet floats on it with a
-soft shadow under its one edge line (`material-sheet`, `--material-sheet`; no
-inner highlight, so the edge never reads double) and its radius grows to 14px.
-A closed detail panel drops the shadow, so nothing bleeds from a zero width
-frame. Every button, every icon button, menu triggers, the search field,
-quiet select triggers, the find bar, the selection bar, reference chips, the segmented track and its
-segments, the page tabs and the top bar search are capsules (`rounded-full`) in
-both materials: glass changes the fill and the light, never the shape.
-A button that draws its own radius (a tile, a card) keeps it. A studio closes
-with the same icon-only X as a session page, never a worded Close.
-
-- `material-raised` makes a selected row, the page tab fill and the top bar
-  search a piece of raised glass that stays see-through in both themes: ink at
-  9% in light and white at 8% in dark (through `--color-overlay-selected`, so
-  `bg-selected` paints it), never an opaque white chip, with a soft drop shadow
-  and a hairline edge (`--material-raised`).
-
+- **The frame.** `--material-canvas` tints the native sidebar material: near black
+  at 34% in dark, near white at 74% in light. The desktop shows through and the
+  text still reads. `glass-material-contrast.test.ts` runs the recipe of the macOS
+  sidebar material (a fill at 80% in dark and 84% in light, then a floor or a
+  ceiling) over white, black and six full colours, and holds 4.5:1 for text, at
+  rest and under a hover, and 3:1 for a state mark and the focus ring. In dark a
+  white desktop is the hard case: at 22% a hovered gray count fell to 4.0:1, so
+  the tint is 34%.
+- **The ink of the frame.** `frame-ink` on the three frame slots of `AppShell`
+  gives the text there one step more: `frame-foreground`, `frame-muted` and
+  `frame-faint` stand in for the three grays. It is the same with glass off.
+- **The native material follows the theme of the app.** macOS picks the light or
+  the dark material from the appearance of the app, so `matchNativeAppearance`
+  sets it with every theme change (`null` for System). Dark text on a dark
+  material, or light on light, would read at 1:1. If the window refuses, the root
+  loses `data-vibrancy` and the frame turns opaque.
 - `material-floating` is the fill of `FLOATING_SURFACE` (menus, tooltips,
   toasts) and of the floating `Dialog`: floating at 80% over an 18px blur with
   1.4 saturation, so it frosts the content it covers without lighting up a
@@ -174,53 +164,16 @@ with the same icon-only X as a session page, never a worded Close.
   (`sticky-surface`, `sticky-surface-subtle`, `sticky-surface-panel`). A popover
   grows from `--popover-origin` (its top by default, since most open under
   their trigger) and closes on the same ease-out curve it opened with, faster.
-- `material-lens` makes a filled or outlined button, an outlined icon button
-  and the active segment from 28px up read as a lens (a 24px segment lies
-  flat on `segment-active` and its border): a light line on top, a faint caustic
-  at the bottom, a soft inner glow and a gloss that fades by the middle, with
-  the 1px border turned into light where `--material-light-angle` hits. A
-  press deepens the glow and blooms the control by 4%, never more than 6px
-  across, so a wide row stays inside its container (`sizeBloom` in `material.ts`
-  sets `--material-bloom` for the pressed control); on release it springs back
-  on `--ease-spring` in `--duration-spring`. One
-  delegated pointer listener (`followPointer` in `material.ts`) moves a small
-  highlight on the control under the pointer through `--material-x` and
-  `--material-y`. `material-lens-quiet` gives ghost and quiet buttons the same
-  lens and bloom only while hovered, while its popup is open
-  (`aria-haspopup` with `aria-expanded`) or pressed, and never on a flush button
-  (`data-flush`). An open disclosure toggle stays flat.
-- In glass the secondary button fill is white at 7% in dark, so it reads as
-  clear glass rather than grey paint. `material-tint` fills a caution or
-  destructive outline button with its own tone at 10% (from `currentColor`),
-  so it reads as tinted glass; hover and disabled keep their usual fills.
-- `material-rim` gives chips and stat cards a half-pixel inner
-  highlight, and `material-well` sinks the segmented track and the switch
-  track. A content container carries one edge, never an effect: in dark
-  `--material-pane-rim` is a half-pixel ring with half a pixel of light on top,
-  no inner glow and no drop shadow; in light it is the ring and a 1px contact
-  shadow. Glass lives on the frame, the sheet, menus and buttons, not on
-  content. `material-pane` gives a content container that edge with no change
-  to its fill: the `Band` card, the
-  `StudioWidget` frame and the inline and banner `Notice` carry it. A raw
-  rounded lane, card or panel (`subtle`, `muted`, `elevated`) gets the same edge.
-  A panel that already draws a border (or a 1px ring) keeps only the depth of
-  the rim (`--material-pane-depth`): its border is its one edge line, so a card
-  never shows a border and a rim side by side.
-- `material-veil` is the bar pinned over scrolling content: in glass it paints
-  the full page fill with no fade above it, since the scroller already fades
-  its own edge, and a lens button inside it lies flat (the `fill` and a
-  half-pixel ring), so the ask field reads as a field. The session overview ask
-  bar carries it; without glass the bar stays opaque.
+  In glass a floating layer also gets a brighter edge and a half-pixel highlight.
 
-Glass also brightens `frame-edge` and `floating-edge` and gives the elevation
-shadows the same half-pixel highlight. A disabled control keeps its plain
-border. Every text token stays at 4.5:1 on the floating material over every
-surface it can cover, and the glass blocks never redefine a content token
-(`glass-material-contrast.test.ts`). With reduced transparency, reduced motion
-or forced colors everything falls back to the opaque fills with no blur, no
-bloom and no pointer light. The engine in the macOS window cannot bend or show
-what is behind the window, so a see-through top bar and left column need a
-transparent window with the native vibrancy effect behind it.
+Every button, every icon button, menu triggers, the search field, quiet select
+triggers, the find bar, the selection bar, reference chips, the segmented track
+and its segments, the page tabs and the top bar search are capsules
+(`rounded-full`). A button that draws its own radius (a tile, a card) keeps it.
+Every text token stays at 4.5:1 on the floating material over every surface it
+can cover. With reduced transparency, reduced motion or forced colors, and on a
+system with no native material, the frame is opaque chrome and a floating layer
+is an opaque fill with no blur.
 
 `drawer` sits beside the page surface, not on the ladder: a right drawer is its
 own container next to the sheet and is painted one step quieter than
@@ -234,10 +187,8 @@ with a border.
 Two tokens are relations, not steps. `fill` is one step inside whatever parent
 it sits on (white 6% in dark, ink 6% in light), so a neutral chip or a
 skeleton moves the right way on any surface. The secondary button paints
-`button-secondary`: `fill` in dark, white with `shadow-xs` (its
-`shadow-button-secondary`) in light, so it stands on the page instead of
-sinking into it. In glass it stays see-through in both themes (white 7% in dark,
-ink 6% in light) and its rim and shadow lift it. `idle` is
+`button-secondary`, a flat veil (white 7% in dark, ink 6% in light), and its
+border `button-edge` is clear until More contrast draws it. `idle` is
 the single grey for "not yet" and "off": pending and queued dots, an off switch
 track, inactive bars. States that share it differ by shape (filled, ring,
 dash), never by another opacity.
@@ -247,7 +198,7 @@ Four borders, each with one job:
 | token            | job                                                              | floor                           |
 | ---------------- | ---------------------------------------------------------------- | ------------------------------- |
 | `border-soft`    | decorative hairline: dividers, image frames, resting raised card | 1.2:1, 1.3:1 on raised/floating |
-| `border`         | the quiet box edge: card hover, secondary button, dark floating  | 1.4:1, above `border-soft`      |
+| `border`         | the quiet box edge: card hover, dark floating                    | 1.4:1, above `border-soft`      |
 | `border-control` | fields, checkboxes, search and listbox fields, listbox ticks     | 3:1 on every step               |
 | `border-strong`  | emphasis: control hover                                          | 4.5:1 on every step             |
 
@@ -258,7 +209,7 @@ light), never a solid value, so each keeps its floor on every step from
 the user acts on carries the 3:1 edge (`token-contrast-floor.test.ts`).
 
 Three translucent tokens paint over whatever sits below them: `frame-edge`
-(white 8% in dark, ink 10.5% in light) draws the content sheet and the right
+(white 10% in dark, ink 10.5% in light) draws the content sheet and the right
 drawer container at 1.2:1 or more on chrome and background, and
 `scrollbar-thumb` and `scrollbar-thumb-active` clear 1.8:1 and 3:1 on
 background, panel and floating.
@@ -305,10 +256,8 @@ A selected row has one treatment everywhere: `bg-selected`, foreground text and
 medium weight, driven by `data-selected` (`selectedRow.ts`, used by
 `SelectableRow`). `SegmentedTabs` is the one exception, because a segment that
 only darkens read as disabled in light mode: a `fill` track, and the active
-segment raised on it (`bg-segment-active`, white in light and white 10% in dark;
-in glass light the same see-through ink at 9% as a selected row),
-outlined in the quiet `border` and with no shadow; the white step and the
-hairline carry it. A
+segment raised on it (`bg-segment-active`, white in light with a soft
+`segment-edge`, white 13% in dark with no edge). A
 selected nav entry also lights its icon in its own kind color, never the
 label: `selectedIconClass` (`SelectableRow selectedIconTone`, the places
 rail items and the pressed session tool) over one function,
@@ -926,14 +875,14 @@ Bare `rounded` comes out at 3.75px on the 15px root, so it is always written
 Five levels plus the tooltip. A level sets surface, shadow, border and radius
 together, and there is no arbitrary shadow.
 
-| level      | surface                         | shadow      | border                        | radius                     | holds                            |
-| ---------- | ------------------------------- | ----------- | ----------------------------- | -------------------------- | -------------------------------- |
-| 0 frame    | `chrome`                        | none        | none                          | n/a                        | top bar, left column, rail       |
-| 1 sheet    | `background`                    | none        | `frame-edge`                  | `frame` where chrome wraps | content, studio detail           |
-| 2 band     | `fill` (band), `subtle` (panel) | none        | none                          | `lg`                       | groups, panels on the sheet      |
-| 3 card     | `elevated`                      | `shadow-sm` | `border-soft`, hover `border` | `lg`                       | board cards                      |
-| 4 floating | `floating`                      | `shadow-lg` | `floating-edge`               | `lg`                       | popovers, menus, toasts, dialogs |
-| 5 tooltip  | `floating`                      | `shadow-lg` | `border-soft`                 | `md`                       | label tooltips                   |
+| level      | surface                     | shadow      | border                        | radius                     | holds                            |
+| ---------- | --------------------------- | ----------- | ----------------------------- | -------------------------- | -------------------------------- |
+| 0 frame    | `chrome`                    | none        | none                          | n/a                        | top bar, left column, rail       |
+| 1 sheet    | `background`                | none        | `frame-edge`                  | `frame` where chrome wraps | content, studio detail           |
+| 2 band     | `subtle` (band card, panel) | none        | none                          | `lg`                       | groups, panels on the sheet      |
+| 3 card     | `elevated`                  | none        | `border-soft`, hover `border` | `lg`                       | board cards                      |
+| 4 floating | `floating`                  | `shadow-lg` | `floating-edge`               | `lg`                       | popovers, menus, toasts, dialogs |
+| 5 tooltip  | `floating`                  | `shadow-lg` | `border-soft`                 | `md`                       | label tooltips                   |
 
 The label tooltip is `FLOATING_SURFACE` with the `md` radius and a soft border: foreground text in `text-meta` medium, `px-2 py-1`, at most 280px wide, fading in over 120ms when motion is allowed. Its shortcut is a plain `Kbd` in the faint color. The shared `Tooltip` gives its node an `id` and sets `aria-describedby` on the trigger while it is open, unless its text equals the trigger's `aria-label`, so a screen reader never hears a name twice. `Tooltip` has no variant; a mark with two facts or more uses the fact card below. It opens on the side it is given and flips to the other side when it would cross the window edge by the gap, so it never sits under the edge or over its own target; along the edge it shifts instead. A trigger that opens a popover passes `isSuppressed` with the popover state, so its label never lies over the popover it opened.
 
@@ -1723,14 +1672,12 @@ same gate for a button that is not known yet: it holds the height of the button
 `size` and one of two widths (one word, two words) from the first frame, so the row
 does not move when the button lands, and draws the bar after the 150 ms.
 
-**Three durations, two curves, two springs.** Every transition and animation takes one of
+**Three durations, two curves, one spring.** Every transition and animation takes one of
 `--duration-quick` (120ms: a popover, a fade, anything that leaves),
 `--duration-base` (200ms: a width, a drawer, a level, a swap) and
 `--duration-slow` (280ms: a studio opening), and one of `--ease-enter`
 (`cubic-bezier(0.2, 0, 0, 1)`: what arrives) and `--ease-exit`
-(`cubic-bezier(0.4, 0, 1, 1)`: what leaves). The glass press is the one
-spring: `--ease-spring`, a `linear()` curve that overshoots and settles, over
-`--duration-spring` (520ms), only on the release of a lens control. The switch
+(`cubic-bezier(0.4, 0, 1, 1)`: what leaves). The switch
 thumb, the page tab fill and the segmented track's active fill settle on
 `--ease-settle`, a softer `linear()` overshoot, over `--duration-settle`
 (360ms): the active segment slides to the one picked instead of swapping in

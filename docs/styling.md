@@ -143,10 +143,11 @@ class with no `--color-*` token behind it fails `no-token-bypass.test.ts`.
 `bg-chrome` is the app frame and nothing else. `AppShell` paints the window
 once with `bg-backdrop` (flat chrome, no glow), and the top bar and the left
 column stay transparent on it, so one field runs behind both. The glass
-material changes that field through tokens only
+material changes that field and the floating layers through tokens only
 ([DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#surface-ladder)): never
 add a blur or a translucent fill at a call site, a floating surface takes
-`FLOATING_SURFACE` and gets the material with it. The main pane
+`FLOATING_SURFACE` and gets the material with it, and a control on the page is
+flat with glass on and off (`glass-stays-on-the-frame.test.ts`). The main pane
 stays on `bg-background`, one step in front, and every panel and drawer stays
 flat. `no-token-bypass.test.ts` fails a `bg-chrome` anywhere else and a
 `bg-backdrop` outside `AppShell` (the c02 levels scene, which draws the shell

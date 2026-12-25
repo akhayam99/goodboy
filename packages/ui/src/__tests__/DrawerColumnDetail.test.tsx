@@ -120,7 +120,7 @@ describe('DrawerColumn with a detail panel and a tool dock', () => {
     renderFrame({ dock: 'Terminal output', detail: 'Artifact' });
 
     expect(dockBox()?.className).toContain('bg-drawer');
-    expect(detailBox()?.className).toContain('bg-sheet');
+    expect(detailBox()?.className).toContain('bg-background');
     expect(detailBox()?.className).not.toContain('bg-drawer');
   });
 

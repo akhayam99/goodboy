@@ -90,8 +90,8 @@ the bell its own popover.
   centre group sits truly centred on the window: the sidebar toggle at the left (with a compact New
   session only while the sidebar is hidden), movement, the command center and the
   pen in the centre, and on the right the status chips (Now, Providers) then,
-  8px apart, the theme switch and the bell, 4px apart, the bell last and in the
-  far corner. The empty space of the two outer columns drags the window. When the right
+  8px apart, the bell in the far corner. The theme and the glass switch are
+  preferences: they live in Settings and in Search or run. The empty space of the two outer columns drags the window. When the right
   group outgrows its column the grid grows it, never clips it, and the centre moves
   off true centre; the left column shrinks first.
 - The five tools and the New session row are not in the bar. The tools sit in the

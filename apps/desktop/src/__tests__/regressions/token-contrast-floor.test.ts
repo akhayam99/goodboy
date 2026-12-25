@@ -525,11 +525,11 @@ describe('surface ladder', () => {
       lightness({ theme: 'light', token: 'elevated' }),
     );
     expect(readShadow({ block: blocks.light, name: 'lg' })).not.toEqual(
-      readShadow({ block: blocks.light, name: 'sm' }),
+      readShadow({ block: blocks.light, name: 'md' }),
     );
   });
 
-  it.each(['xs', 'sm', 'md', 'lg', 'xl'])(
+  it.each(['md', 'lg', 'xl'])(
     'lets shadow-%s follow the theme instead of the inlined dark value',
     (name) => {
       expect(blocks.dark).toContain(`--shadow-${name}: var(--elevation-${name});`);

@@ -139,7 +139,7 @@ export const WorkspaceLauncher = ({ isCreating, onCloseCreate }: Props) => {
         ) : (
           <ul
             aria-label="Workspaces"
-            className="material-pane flex flex-col gap-0.5 overflow-hidden rounded-lg bg-subtle ring-1 ring-border-soft"
+            className="flex flex-col gap-0.5 overflow-hidden rounded-lg bg-subtle ring-1 ring-border-soft"
           >
             {shown.map((workspace) => (
               <WorkspaceRow

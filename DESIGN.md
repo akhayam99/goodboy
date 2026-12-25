@@ -321,6 +321,15 @@ about its effect is a worse defect than one that reads badly.
   that follows the OS. The choice is saved in **Settings › This Mac › Look and
   alerts**, and Search or run offers **Theme: dark**, **Theme: light** and
   **Theme: system** ([docs/navigation/shell.md](docs/navigation/shell.md)).
+- **Glass is the frame, never a control.** With Glass on, the desktop shows
+  through the left column and the bars, and what floats is frosted. The page is
+  solid and flat: a button, a tab, a row, a field and a card look the same with
+  glass on and off. This turns around the choice of 14 December 2026 on
+  purpose. Theme and glass are preferences, so they live in Settings and in
+  Search or run, not in the top bar.
+- **You are here is one light pill.** One row of the left column is a solid light
+  pill with dark ink, on every page, Home included. Never two, and nothing else
+  in the app uses that look.
 - **More contrast is one switch, not a slider.** `data-contrast="more"` on the
   root, set by `prefers-contrast: more` or by the More contrast switch on the
   same Settings page, moves the soft border to the control border value, lifts the hover and
