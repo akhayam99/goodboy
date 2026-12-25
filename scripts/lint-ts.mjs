@@ -1,9 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const LINT_HEAP_MB = 7168;
+const LINT_HEAP_MB = 9216;
 
-export const LINT_ROOT_GROUPS = [['apps/desktop/src'], ['packages', 'website/src']];
+export const LINT_ROOT_GROUPS = [
+  ['apps/desktop/src/features'],
+  ['--ignore-pattern', 'apps/desktop/src/features/**', 'apps/desktop/src'],
+  ['packages', 'website/src'],
+];
 
 export const lintRunsOf = ({ argv }) =>
   LINT_ROOT_GROUPS.map((roots) => [
