@@ -238,6 +238,7 @@ export { ShellRailItem } from './components/ShellRail/ShellRailItem';
 export { SidebarSection } from './components/ShellRail/SidebarSection';
 export { PinnedRow } from './components/ShellRail/PinnedRow';
 export type { ShellRailMark } from './components/ShellRail/shellRailMark';
+export { SIDEBAR_ROW_CLASS, SIDEBAR_TEXT_ROW_CLASS } from './components/ShellRail/sidebarRowClass';
 export { SHELL_RAIL_POPOVER } from './components/ShellRail/shellRailPopover';
 export { TOOL_RAIL_WIDTH_PX, SHELL_RAIL_FOOT_PX } from './components/ShellRail/shellRailGeometry';
 export { useShellRailForm } from './components/ShellRail/useShellRailForm';

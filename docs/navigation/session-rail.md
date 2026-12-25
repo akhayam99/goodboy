@@ -238,8 +238,8 @@ not load says "Couldn't load this run" with Retry and Back (an `ErrorStrip`), ne
 
 ### A Sessions row
 
-One line: one leading `StatusMark` and the readable title (`PinnedSessionRow`, the
-same row in Pinned and in Sessions).
+One line: the readable title, then one `StatusMark` at the right end (`PinnedSessionRow`,
+the same row in Pinned and in Sessions).
 
 - A linked task's key leads when the goal starts with `[KEY]` in the sidebar row,
   the switcher row and the hover card title: `sessionRowTitle` strips and returns
@@ -250,8 +250,8 @@ same row in Pinned and in Sessions).
   question glyph, the approval hand, the amber alert, the green check of an
   approved pull request, and the red failed glyph only for an agent error, a
   stopped run, a failed push or failing checks. Running is the ring, done the
-  merged check; in review, building and archived leave the box empty. Colour is
-  never the only sign.
+  merged check; in review, building and archived draw nothing, and the title takes the
+  room. Colour is never the only sign.
 
 ### The hover card
 

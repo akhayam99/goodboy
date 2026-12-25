@@ -70,7 +70,13 @@
   --color-segment-active: oklch(1 0 0 / 0.13);
   --color-segment-edge: transparent;
   --color-scrim: oklch(0 0 0 / 0.6);
-  --color-frame-edge: oklch(1 0 0 / 0.08);
+  --color-frame-edge: oklch(1 0 0 / 0.1);
+  --color-frame-foreground: oklch(0.93 0.004 264);
+  --color-frame-muted: oklch(0.86 0.008 264);
+  --color-frame-faint: oklch(0.79 0.01 264);
+  --color-frame-field: oklch(1 0 0 / 0.1);
+  --color-pill: oklch(0.955 0.004 264);
+  --color-on-pill: oklch(0.193 0.005 264);
   --color-scrollbar-thumb: oklch(1 0 0 / 0.2);
   --color-scrollbar-thumb-active: oklch(1 0 0 / 0.38);
 
@@ -445,8 +451,7 @@
   --avatar-ink-lightness: 0.9;
   --avatar-ink-chroma: 0.06;
   --material-blur-thin: blur(8px) saturate(1.2);
-  --elevation-xs: 0 1px 2px 0 oklch(0 0 0 / 0.3);
-  --elevation-sm: 0 1px 2px 0 oklch(0 0 0 / 0.32), inset 0 1px 0 0 oklch(1 0 0 / 0.035);
+  --elevation-pill: 0 1px 2px 0 oklch(0 0 0 / 0.35);
   --elevation-md:
     0 2px 4px -1px oklch(0 0 0 / 0.3), 0 8px 18px -4px oklch(0 0 0 / 0.42),
     inset 0 1px 0 0 oklch(1 0 0 / 0.04);
@@ -805,6 +810,12 @@ html[data-theme='light'] {
   --color-segment-edge: var(--color-border-soft);
   --color-scrim: oklch(0.2 0.02 264 / 0.32);
   --color-frame-edge: oklch(0.215 0.012 264 / 0.105);
+  --color-frame-foreground: oklch(0.25 0.012 264);
+  --color-frame-muted: oklch(0.33 0.013 264);
+  --color-frame-faint: oklch(0.4 0.013 264);
+  --color-frame-field: oklch(1 0 0 / 0.5);
+  --color-pill: oklch(1 0 0);
+  --color-on-pill: oklch(0.215 0.012 264);
   --color-scrollbar-thumb: oklch(0.215 0.012 264 / 0.29);
   --color-scrollbar-thumb-active: oklch(0.215 0.012 264 / 0.5);
   --color-selection: oklch(0.893 0.052 259);
@@ -911,10 +922,8 @@ html[data-theme='light'] {
   --color-diff-remove-line: oklch(0.953 0.022 25);
   --color-diff-remove-gutter: oklch(0.925 0.038 25);
   --color-diff-remove-word: oklch(0.893 0.056 25);
-  /* Light shadows: a soft contact shadow at sm/md so a raised card or a picked
-     segment sits on the page. Only shadow-lg lifts, reserved for popovers and dialogs. */
-  --elevation-xs: 0 1px 2px 0 oklch(0.25 0.03 264 / 0.06);
-  --elevation-sm: 0 1px 2px 0 oklch(0.25 0.03 264 / 0.06), 0 1px 3px 0 oklch(0.25 0.03 264 / 0.07);
+  --elevation-pill: 0 0 0 0.5px oklch(0.3 0.03 260 / 0.14), 0 1px 3px 0 oklch(0.3 0.03 260 / 0.16);
+  /* Light shadows: a page has none. Only a layer that floats lifts, with shadow-lg. */
   --elevation-md:
     0 2px 4px -1px oklch(0.25 0.03 264 / 0.06), 0 6px 16px -2px oklch(0.25 0.03 264 / 0.09);
   --elevation-lg:
@@ -1178,6 +1187,28 @@ body {
   --color-muted-foreground: var(--color-frame-muted);
   --color-faint-foreground: var(--color-frame-faint);
   color: var(--color-foreground);
+}
+
+@utility place-pill {
+  background-color: var(--color-pill);
+  color: var(--color-on-pill);
+  --color-foreground: var(--color-on-pill);
+  --color-muted-foreground: oklch(0.387 0.013 264);
+  --color-faint-foreground: oklch(0.387 0.013 264);
+  --color-warning: oklch(0.448 0.115 72);
+  --color-warning-mark: oklch(0.63 0.15 58);
+  --color-danger: oklch(0.466 0.19 25);
+  --color-success: oklch(0.427 0.13 150);
+  --color-info: oklch(0.435 0.085 220);
+  --color-merged: oklch(0.466 0.19 300);
+  --color-draft: oklch(0.495 0.013 264);
+  --color-unread: oklch(0.56 0.13 259);
+  --color-idle: oklch(0.61 0.012 264);
+  --color-border-soft: oklch(0.215 0.012 264 / 0.135);
+  --tw-shadow: var(--elevation-pill);
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
 @utility bg-canvas {

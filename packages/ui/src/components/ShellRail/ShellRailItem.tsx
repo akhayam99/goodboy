@@ -28,6 +28,7 @@ export const ShellRailItem = ({
   hasPopup,
   isBusy = false,
   isCurrent = false,
+  isStandIn = false,
   canReselect = false,
   isPressed,
   isQuiet = false,
@@ -54,6 +55,7 @@ export const ShellRailItem = ({
         hasPopup={hasPopup}
         isBusy={isBusy}
         isCurrent={isCurrent}
+        isStandIn={isStandIn}
         canReselect={canReselect}
         isPressed={isPressed}
         isQuiet={isQuiet}

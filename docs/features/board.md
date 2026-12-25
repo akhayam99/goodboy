@@ -90,7 +90,7 @@ With no session yet, **No sessions yet** says a session is one goal, its agents 
 
 ### Done and Archived lanes
 
-Finished work stays in view. The sidebar lists them under the others, newest activity first, so a merged session is one click from reopening.
+Finished work stays in view. The sidebar folds it into one row, such as **2 finished**. Click it to see those sessions.
 
 A pull request that was deleted or closed on the host leaves **In review** at the next check and reads "closed" on its card, never "draft". A failed check, such as no network, keeps what the card showed and tries again.
 

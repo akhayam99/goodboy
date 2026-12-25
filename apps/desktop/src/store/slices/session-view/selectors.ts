@@ -20,7 +20,7 @@ import { attentionCountOf, type AttentionCount } from './attentionCountOf';
 import { cachedStageInfoOf } from './cachedStageInfoOf';
 import { stageInfosOf } from './stageInfosOf';
 import { sessionOrderOf, type SessionOrder } from './sessionOrderOf';
-import { openSessionsOf } from './openSessionsOf';
+import { openSessionsOf, type OpenSessionLists } from './openSessionsOf';
 import { lastTurnBySessionOf } from './lastTurnBySessionOf';
 
 export const useSessionViewPrefs = (workspaceId: WorkspaceId | null): SessionViewPrefs => {
@@ -273,19 +273,20 @@ export const useSessionOrder = ({ workspaceId, sessions }: AttentionParams): Ses
   );
 };
 
-type OpenSessionsParams = {
-  readonly workspaceId: WorkspaceId | null;
-  readonly sessions: ReadonlyArray<Session>;
+type OpenSessionsParams = AttentionParams & {
+  readonly shownId: SessionId | null;
 };
 
 export const useOpenSessions = ({
   workspaceId,
   sessions,
-}: OpenSessionsParams): ReadonlyArray<Session> => {
+  shownId,
+}: OpenSessionsParams): OpenSessionLists => {
   const pinnedIds = usePinnedSessionIds({ workspaceId });
+  const { stages } = useStageSources({ workspaceId, sessions, isFilterIgnored: true });
   const lastTurnBySession = useLastTurnBySession(sessions);
   return useMemo(
-    () => openSessionsOf({ sessions, pinnedIds, lastTurnBySession }),
-    [sessions, pinnedIds, lastTurnBySession],
+    () => openSessionsOf({ sessions, pinnedIds, lastTurnBySession, stages, shownId }),
+    [sessions, pinnedIds, lastTurnBySession, stages, shownId],
   );
 };

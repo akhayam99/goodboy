@@ -360,7 +360,7 @@ each case.
 
 ## Session row, hover card and switcher
 
-A session row in Sessions is one line led by one `StatusMark` (the full row is
+A session row in Sessions is one line that ends in one `StatusMark` (the full row is
 below). It has no second line, no `ToneBar`, no age and no cost.
 `sessionNodeOf` picks the node (kind, tone, words, unread) from the stage and,
 under needs you, from the winning reason, and every surface that says why a
@@ -529,10 +529,10 @@ sessions`; the first `Tab` still selects the previous session wherever it sits.
 `ShellRail` and `ShellRailItem` draw the shell's left column. In the `sidebar` form
 (the one the app uses) an item is a 32px row: a 16px icon, its name in `text-ui`
 and one mark at the end. `SidebarSection` heads a group with an `Eyebrow`, and
-`PinnedRow` draws a pinned session as its `StatusMark` and a truncated title; a session on the stage takes the soft fill and a position glyph (`PinnedPlaceGlyph`: left, right, above or below), an Option click opens it beside and a drag lifts it into the stage. The
-current place takes `aria-current="page"` and the selected row, a tool that is
-open takes `aria-pressed` and the same row, and the lit icon takes the caller's
-tone. An item carries at most one mark at its end: a count, a warning
+`PinnedRow` draws a session as a truncated title with its `StatusMark` at the right end; a session on the stage takes the soft fill and a position glyph (`PinnedPlaceGlyph`: left, right, above or below), an Option click opens it beside and a drag lifts it into the stage. The
+current place takes `aria-current="page"` and the light pill (`place-pill`), the one
+row of the column that does, with its icon in the pill's ink. A tool that is
+open takes `aria-pressed`, the selected row and the caller's icon tone. An item carries at most one mark at its end: a count, a warning
 `CountBadge` for what needs you, the quiet `unread` dot, or a download percent. The
 mark's words join the item's name (`Board, 3 need you`). The sidebar is 232px
 wide at every window; its rows keep their name in the row and show a tooltip with

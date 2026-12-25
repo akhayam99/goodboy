@@ -396,10 +396,15 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'key: board from a session, whose Board place stays lit',
+    name: 'key: board from a session, whose own row was the lit one',
     covers: ['navigate'],
     open: async () => {
-      expect(doorIn('board').getAttribute('aria-current')).toBe('page');
+      expect(doorIn('board').getAttribute('aria-current')).toBeNull();
+      expect(
+        doorIn(`session-${useAppStore.getState().currentSessionId ?? ''}`).getAttribute(
+          'aria-current',
+        ),
+      ).toBe('page');
       pressShortcut({ id: 'place.2' });
       await settle();
     },

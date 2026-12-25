@@ -252,19 +252,28 @@ while moving down a list; selected is 13% and 12.5%, so a selected row always
 reads above a hovered one.
 `row-hover-wash.test.ts` holds both floors. `scrim` is reserved for modal backdrops; a drawer over the page draws none.
 
-A selected row has one treatment everywhere: `bg-selected`, foreground text and
+A selected row on the page has one treatment: `bg-selected`, foreground text and
 medium weight, driven by `data-selected` (`selectedRow.ts`, used by
 `SelectableRow`). `SegmentedTabs` is the one exception, because a segment that
 only darkens read as disabled in light mode: a `fill` track, and the active
 segment raised on it (`bg-segment-active`, white in light with a soft
 `segment-edge`, white 13% in dark with no edge). A
 selected nav entry also lights its icon in its own kind color, never the
-label: `selectedIconClass` (`SelectableRow selectedIconTone`, the places
-rail items and the pressed session tool) over one function,
-`navEntryToneOf`, which reads the icon's `CONCEPT_TONE` (Agents and Auto agents
-primary, Artifacts draft, questions warning, files and comments info, checks
-success) and falls back to
-`primary` for an entry with no kind color (Overview, Terminal, Settings).
+label: `selectedIconClass` (`SelectableRow selectedIconTone`, a pressed session
+tool) over one function, `navEntryToneOf`, which reads the icon's `CONCEPT_TONE`
+(Agents and Auto agents primary, Artifacts draft, questions warning, files and
+comments info, checks success) and falls back to `primary` for an entry with no
+kind color (Overview, Terminal, Settings).
+
+**You are here is one light pill.** The left column says where you are with
+`place-pill` (`SelectableRow selectedLook="place"`): a solid light fill (`pill`,
+near white in dark, white with a hairline in light) with dark ink (`on-pill`) and
+no weight change. It is the brightest thing in the window, so there is one, always
+one, and nothing else uses that look (`railRowOf` gives every page one row). The
+pill is light in both themes, so everything inside it reads the light palette:
+`place-pill` swaps the grays and the tones for its subtree
+(`place-pill.test.ts`). Keyboard focus draws the ring inside
+the pill, as on every row of the column, so the scroll edge of the list never cuts it.
 
 A selected row adds no hover wash on top of `bg-selected`
 (`data-[selected=true]:hover:bg-selected`), and faint text inside it reads as
@@ -425,7 +434,7 @@ exception: it says how many sessions need you as a number in its tone (see
 Status marks). Tasks carries the quiet `unread` dot while an item assigned to
 you arrived since you last looked (`taskNewKeys`, its count in the tooltip).
 
-A session row in the left column carries one mark, a `StatusMark` from `sessionMarkOf`, or the empty 16px box when the session has nothing to say, so titles keep one right edge (see Status marks).
+A session row in the left column carries one mark at its right end, a `StatusMark` from `sessionMarkOf`, on the same x as the counts. With nothing to say it draws none, and the name takes the room (see Status marks).
 
 **Marks across pages.** One colour role per meaning on every page: success for done or added, warning for what needs you, danger for what failed or was deleted, info for what runs, neutral for the rest. A mark never takes a role for a second meaning. Counts come in two drawings only.
 
@@ -667,12 +676,9 @@ first, and by colour second.
 
 `text-prose` is the only reading size, and `levels.test.ts` fails on a
 `text-read`. `text-chip` (11/16) stays for tags and moves to 12 later. The sidebar has three
-steps. A door, a session row and a rail entry are one 28px row in `text-ui`
-(13, 400) whatever the glyph, with `ICON_SIZE.row` icons in hint gray at rest
-(only the selected entry's icon takes its kind color), `bg-selected` plus
-foreground for the selected row, and a trailing slot drawn by `countSlotText`
-in faint tabular figures. The selected door keeps `text-ui`: the selected
-surface says it, never a heavier weight. A group
+steps. A door and a session row are one 32px row in `text-ui` (13, 400), with
+`ICON_SIZE.row` icons, and one mark at the right end: a state, or a dot with a
+quiet number. The place you are on is the light pill, never a heavier weight. A group
 label (Projects, Linked) is level 5, `text-meta` in faint, with 16px between
 groups; a project name is level 4, `text-ui` in foreground. A branch row stays
 mono in `text-code` in muted, never louder than the project name.
@@ -747,10 +753,12 @@ gaps and the first row.
 
 The sidebar is `ShellRail` in its `sidebar` form: one fixed 232px column of rows
 (`SidebarRow`, 32px, the icon, the name, one mark at the end), sectioned by
-`SidebarSection` (an `Eyebrow`, never a line). The places sit at one gap. An item's
-tooltip is its name and its one-sentence meaning. A pinned session is a `PinnedRow`:
-the `StatusMark` of its state and a readable title that truncates; the open one is
-selected. The same row lists the open sessions under the Sessions section
+`SidebarSection` (an `Eyebrow`, never a line, and no label for the places:
+`isLabelShown={false}` leaves a 12px gap). Icons, labels and session names start on
+one x. An item's tooltip is its name and its one-sentence meaning. A pinned session
+is a `PinnedRow`: a readable title that truncates, then the `StatusMark` of its state
+at the right end; a session with nothing to say gives that room to its name. The open one is
+the pill. The same row lists the open sessions under the Sessions section
 (`kind="open"`). `SidebarSection` takes `scroll="cap"` for a bounded list and
 `scroll="fill"` for the one region that takes the room left, on `ScrollFade`. The rows draw their hover,
 selection and motion once, from `SelectableRow`; a feature never adds a transition

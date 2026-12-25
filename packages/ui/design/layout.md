@@ -21,10 +21,10 @@ places rail. `StudioFrame` with `placement="content"` draws its band on that
 sheet. Settings keeps its scopes in a page rail beside its detail.
 
 **Sessions open from the sidebar.** `PinnedSessions` and `OpenSessions` list them,
-Pinned first and the open ones below, newest activity first. A row
-opens the session on Overview. Its pages are tabs below the title, replaced
-by one back button on a detail; Projects and Linked live in Context. The places rail
-keeps Board current while a session is open. The session head and cards are
+Pinned first and the open ones below, newest activity first. The finished ones fold into
+one **N finished** row at the end. A row opens the session on Overview. Its pages are tabs below the title, replaced
+by one back button on a detail; Projects and Linked live in Context. While a session is
+open its own row is the light pill, and no place is lit. The session head and cards are
 owned by [the session page tabs](../../../docs/navigation/session-rail.md).
 
 A list that belongs to a studio's page (Chat's chats, Changelog's releases) or

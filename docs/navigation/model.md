@@ -147,13 +147,14 @@ B gets no second copy.
 
 ### One selected sign
 
-Every page lights exactly one control, with `bg-selected`, `cursor-default` and
+Every page lights exactly one row of the column, the light pill with
 `aria-current="page"`: the open studio's door; New session while the draft is open;
-Board on the board; the bell for Notifications; inside a session no door, since the
-session row is the column's sign and the current page tab the tabs' sign.
+Board on the board; the session row inside a session, and the current page tab is
+the tabs' sign; the workspace row on Home and on a page with no row of its own.
 
-- Help lights no rail control (its band names it); New workspace is a flow and
-  lights nothing.
+- Help, Impact, Notifications and New workspace have no row, so they light the
+  workspace row (`railRowOf`). It stands in for them, so it takes
+  `aria-current="true"` and keeps `page` for Home. The bell also shows its page is open.
 - Every control reads the sign from one place (`columnPlaceOf`, through
   `selectColumnPlace` and `useColumnPlace`), so no page leaves two lit. Under any
   page the session row is remembered, never current.

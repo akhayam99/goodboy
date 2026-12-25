@@ -523,7 +523,7 @@ describe('moving across every place keeps one frame', () => {
 
     await click(historyButton('Back'));
     expect(useAppStore.getState().currentSessionId).toBe(sessionId);
-    expect(currentDoors()).toEqual(['board']);
+    expect(currentDoors()).toEqual([`session-${sessionId}`]);
 
     await press('lens.workflows');
     await press('lens.plans');
@@ -569,7 +569,7 @@ describe('moving across every place keeps one frame', () => {
   });
 
   it('lights no rail place for Help and never the open session under it', async () => {
-    await boot({ seed: 'pr' });
+    const { sessionId } = await boot({ seed: 'pr' });
     await openCrumb(/^Artifacts/);
 
     await openPalette(/^Guide/);
@@ -580,7 +580,7 @@ describe('moving across every place keeps one frame', () => {
     await escape();
     expect(studio()).toBeNull();
     expect(lensOf()).toBe('plans');
-    expect(currentDoors()).toEqual(['board']);
+    expect(currentDoors()).toEqual([`session-${sessionId}`]);
     expectHealthy();
   });
 
@@ -862,12 +862,17 @@ describe('moving across every place keeps one frame', () => {
 
       await settle();
       await click(boardCard(sessionId));
-      expectPlace({ session: sessionId, lens: null, studio: null, doors: ['board'] });
+      expectPlace({
+        session: sessionId,
+        lens: null,
+        studio: null,
+        doors: [`session-${sessionId}`],
+      });
       expect(currentPage()).toBe('Overview');
 
       for (const [page, lens] of SESSION_PAGES) {
         await openPage(page);
-        expectPlace({ session: sessionId, lens, studio: null, doors: ['board'] });
+        expectPlace({ session: sessionId, lens, studio: null, doors: [`session-${sessionId}`] });
         expect(currentPage()).toBe(page);
         expectCentredColumns();
         expectAskInToolColumn();
@@ -882,24 +887,44 @@ describe('moving across every place keeps one frame', () => {
         expect(useAppStore.getState().branchTab[sessionId]).toBe(
           tab === 'Changes' ? 'files' : 'comments',
         );
-        expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
+        expectPlace({
+          session: sessionId,
+          lens: 'branch',
+          studio: null,
+          doors: [`session-${sessionId}`],
+        });
       }
 
       act(() => seedSessionAsk({ state: 'answer', session: currentSession(sessionId) }));
       await settle();
       expect(selectIsAskOpen({ state: useAppStore.getState(), sessionId: sessionId })).toBe(true);
       expect(openDrawerKind()).toBe('ask');
-      expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
+      expectPlace({
+        session: sessionId,
+        lens: 'branch',
+        studio: null,
+        doors: [`session-${sessionId}`],
+      });
       const chip = await askChipAwayFrom({ lens: 'branch' });
       await click(chip.button);
       expect(lensOf()).toBe(chip.lens);
       expect(selectIsAskOpen({ state: useAppStore.getState(), sessionId: sessionId })).toBe(true);
       await click(historyButton('Back'));
-      expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
+      expectPlace({
+        session: sessionId,
+        lens: 'branch',
+        studio: null,
+        doors: [`session-${sessionId}`],
+      });
       await escape();
       await openPage('Branch');
       await click(getSection(/^Review/));
-      expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
+      expectPlace({
+        session: sessionId,
+        lens: 'branch',
+        studio: null,
+        doors: [`session-${sessionId}`],
+      });
 
       const edge = leftEdge();
       for (const request of drawerRequests(sessionId)) {
@@ -910,7 +935,12 @@ describe('moving across every place keeps one frame', () => {
         await escape();
         expect(openDrawerKind(), `${request.kind} closes on Esc`).toBeNull();
         expect(leftEdge().main).toBe(edge.main);
-        expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
+        expectPlace({
+          session: sessionId,
+          lens: 'branch',
+          studio: null,
+          doors: [`session-${sessionId}`],
+        });
       }
 
       const other = otherSession(sessionId);
@@ -921,16 +951,26 @@ describe('moving across every place keeps one frame', () => {
       fireEvent.keyUp(window, { key: 'Control', code: 'ControlLeft' });
       await settle();
       expect(screen.queryByRole('listbox', { name: 'Recent sessions' })).toBeNull();
-      expectPlace({ session: other, lens: null, studio: null, doors: ['board'] });
+      expectPlace({ session: other, lens: null, studio: null, doors: [`session-${other}`] });
       await waitFor(() => expect(currentPage()).toBe('Overview'), { timeout: 3000 });
 
       await click(historyButton('Back'));
-      expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
+      expectPlace({
+        session: sessionId,
+        lens: 'branch',
+        studio: null,
+        doors: [`session-${sessionId}`],
+      });
       await click(historyButton('Forward'));
-      expectPlace({ session: other, lens: null, studio: null, doors: ['board'] });
+      expectPlace({ session: other, lens: null, studio: null, doors: [`session-${other}`] });
       await click(historyButton('Back'));
 
-      expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
+      expectPlace({
+        session: sessionId,
+        lens: 'branch',
+        studio: null,
+        doors: [`session-${sessionId}`],
+      });
 
       door('settings').focus();
       await click(door('settings'));
@@ -939,7 +979,12 @@ describe('moving across every place keeps one frame', () => {
       expectColumnBesideStudio();
       screen.getByRole('button', { name: /^Back to app/ }).focus();
       await backToApp();
-      expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
+      expectPlace({
+        session: sessionId,
+        lens: 'branch',
+        studio: null,
+        doors: [`session-${sessionId}`],
+      });
       expectRail();
       expect(document.activeElement).toBe(door('settings'));
       expect(useAppStore.getState().branchTab[sessionId]).toBe('comments');
@@ -949,7 +994,12 @@ describe('moving across every place keeps one frame', () => {
         expectPlace({ session: sessionId, lens: 'branch', studio: kind, doors: lit });
         expectColumnBesideStudio();
         await escape();
-        expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
+        expectPlace({
+          session: sessionId,
+          lens: 'branch',
+          studio: null,
+          doors: [`session-${sessionId}`],
+        });
       }
 
       await press('lens.plans');
@@ -959,7 +1009,12 @@ describe('moving across every place keeps one frame', () => {
       await openPage('Overview');
       expect(useAppStore.getState().focusedArtifactId[sessionId] ?? null).toBeNull();
       await click(historyButton('Back'));
-      expectPlace({ session: sessionId, lens: 'plans', studio: null, doors: ['board'] });
+      expectPlace({
+        session: sessionId,
+        lens: 'plans',
+        studio: null,
+        doors: [`session-${sessionId}`],
+      });
       expect(useAppStore.getState().focusedArtifactId[sessionId]).toBe(JOURNEY_ARTIFACT);
       expectHealthy();
     },
