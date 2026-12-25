@@ -44,7 +44,7 @@ describe('readPageError', () => {
 });
 
 describe('isThirdParty', () => {
-  const pageOrigin = 'https://goodboy-ai.dev';
+  const pageOrigin = 'https://getgoodboy.dev';
 
   it('keeps a source on the checked origin, wherever the site is hosted', () => {
     assert.equal(isThirdParty({ url: `${pageOrigin}/assets/main.js`, pageOrigin }), false);
@@ -66,7 +66,7 @@ describe('isThirdParty', () => {
   });
 
   it('drops a host that only starts like the site', () => {
-    const url = 'https://goodboy-ai.dev.example.com/a.js';
+    const url = 'https://getgoodboy.dev.example.com/a.js';
     assert.equal(isThirdParty({ url, pageOrigin }), true);
   });
 });

@@ -135,44 +135,44 @@ describe('llmsFullTxt', () => {
     body: '### Steps\n\nRun it. See [the board](board.md#lanes), [this part](#steps) and ![a shot](../shot.png).',
   };
   const text = llmsFullTxt({
-    origin: 'https://goodboy-ai.dev',
+    origin: 'https://getgoodboy.dev',
     adePath: '/agentic-development-environment',
     docPath: (area) => `/docs/${area}`,
-    docHref: ({ href }) => `https://goodboy-ai.dev/resolved/${href}`,
+    docHref: ({ href }) => `https://getgoodboy.dev/resolved/${href}`,
     guides: [guide],
     ade,
     docs: [doc],
   });
 
   it('turns every relative link of a doc into an absolute url', () => {
-    assert.match(text, /\[the board\]\(https:\/\/goodboy-ai\.dev\/resolved\/board\.md#lanes\)/);
-    assert.match(text, /\[this part\]\(https:\/\/goodboy-ai\.dev\/docs\/setup#steps\)/);
-    assert.match(text, /!\[a shot\]\(https:\/\/goodboy-ai\.dev\/resolved\/\.\.\/shot\.png\)/);
+    assert.match(text, /\[the board\]\(https:\/\/getgoodboy\.dev\/resolved\/board\.md#lanes\)/);
+    assert.match(text, /\[this part\]\(https:\/\/getgoodboy\.dev\/docs\/setup#steps\)/);
+    assert.match(text, /!\[a shot\]\(https:\/\/getgoodboy\.dev\/resolved\/\.\.\/shot\.png\)/);
   });
 
   it('gives each page its own heading with its canonical url', () => {
     assert.match(
       text,
-      /^# What is an ADE\?\n\nURL: https:\/\/goodboy-ai\.dev\/agentic-development-environment$/m,
+      /^# What is an ADE\?\n\nURL: https:\/\/getgoodboy\.dev\/agentic-development-environment$/m,
     );
     assert.match(
       text,
-      /^# How to test\n\nURL: https:\/\/goodboy-ai\.dev\/how-to-test\nUpdated: 2026-11-02$/m,
+      /^# How to test\n\nURL: https:\/\/getgoodboy\.dev\/how-to-test\nUpdated: 2026-11-02$/m,
     );
-    assert.match(text, /^# Setup\n\nURL: https:\/\/goodboy-ai\.dev\/docs\/setup$/m);
+    assert.match(text, /^# Setup\n\nURL: https:\/\/getgoodboy\.dev\/docs\/setup$/m);
   });
 
   it('carries the definition, sections, steps, links and faq of a guide', () => {
     assert.ok(text.includes('A test is a check.'));
     assert.ok(text.includes('## Run it'));
     assert.ok(text.includes('1. Start it\n   `pnpm test`'));
-    assert.ok(text.includes('- [Docs](https://goodboy-ai.dev/docs/setup)'));
+    assert.ok(text.includes('- [Docs](https://getgoodboy.dev/docs/setup)'));
     assert.ok(text.includes('### Why?\n\nBecause.'));
   });
 
   it('fences a multi-line command so none of its lines becomes a heading', () => {
     const multi = llmsFullTxt({
-      origin: 'https://goodboy-ai.dev',
+      origin: 'https://getgoodboy.dev',
       adePath: '/agentic-development-environment',
       docPath: (area) => `/docs/${area}`,
       docHref: ({ href }) => href,
@@ -204,7 +204,7 @@ describe('llmsFullTxt', () => {
     const command =
       '# payments-api\n\n## Commands\n\n- Test: pnpm test\n\n## Never\n\n- Never edit src/generated/.';
     const out = llmsFullTxt({
-      origin: 'https://goodboy-ai.dev',
+      origin: 'https://getgoodboy.dev',
       adePath: '/agentic-development-environment',
       docPath: (area) => `/docs/${area}`,
       docHref: ({ href }) => href,

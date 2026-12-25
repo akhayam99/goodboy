@@ -1,4 +1,5 @@
 import { SITE } from '../lib/site';
+import { changelogFeedId } from './changelogFeedId';
 import { escapeHtml } from './escapeHtml';
 import type { Release } from './RELEASES';
 
@@ -11,10 +12,11 @@ const timestamp = (date: string) => `${date}T00:00:00Z`;
 export const changelogFeed = ({ releases }: Params) => {
   const feedUrl = `${SITE.origin}${SITE.changelogFeed}`;
   const entries = releases.map((release) => {
-    const url = `${SITE.origin}${SITE.release(release.version)}`;
+    const path = SITE.release(release.version);
+    const url = `${SITE.origin}${path}`;
     return [
       '  <entry>',
-      `    <id>${url}</id>`,
+      `    <id>${changelogFeedId({ path })}</id>`,
       `    <title>Goodboy ${escapeHtml(release.version)}</title>`,
       `    <link href="${url}" />`,
       `    <updated>${timestamp(release.date)}</updated>`,
@@ -25,7 +27,7 @@ export const changelogFeed = ({ releases }: Params) => {
   return [
     '<?xml version="1.0" encoding="utf-8"?>',
     '<feed xmlns="http://www.w3.org/2005/Atom">',
-    `  <id>${feedUrl}</id>`,
+    `  <id>${changelogFeedId({ path: SITE.changelogFeed })}</id>`,
     '  <title>Goodboy changelog</title>',
     `  <link href="${SITE.origin}${SITE.changelog}" />`,
     `  <link rel="self" href="${feedUrl}" />`,

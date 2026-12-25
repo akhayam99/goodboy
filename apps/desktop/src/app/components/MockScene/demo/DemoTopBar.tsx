@@ -71,7 +71,7 @@ export const DemoTopBar = ({
             className={cn(buttonClasses({ variant: 'ghost', size: 'sm' }), 'max-xl:hidden')}
           >
             <ArrowLeft size={ICON_SIZE.control} aria-hidden />
-            goodboy-ai.dev
+            getgoodboy.dev
           </a>
         </div>
       </div>

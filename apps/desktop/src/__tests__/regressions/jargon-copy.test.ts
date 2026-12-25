@@ -41,7 +41,7 @@ describe('on-screen copy writes the product name with its capital', () => {
     'Goodboy stopped it',
     'the ~/.goodboy folder',
     'goodboy:open-settings',
-    'a goodboy-ai.dev link',
+    'a getgoodboy.dev link',
   ])('leaves %s alone', (text) => {
     expect(LOWERCASE_BRAND.test(text)).toBe(false);
   });

@@ -240,7 +240,8 @@ is too long.
   page per release, titled `Goodboy <version>: <summary theme>` in 60 characters or fewer and described by its summary, plus the first note entries when the summary is short: its date and summary from the snapshot in
   `website/src/data/releases/`, and its New, Improved and Fixed notes from the
   `## Goodboy v<version>` entry in `CHANGELOG.md`. `/changelog.xml` is the
-  Atom feed of the same list.
+  Atom feed of the same list. Its ids keep the first domain (`changelogFeedId.ts`),
+  so a domain change never shows old releases as new in a feed reader.
 - `/docs`, the feature guide, and `/docs/<area>`, one page per
   `docs/features/<area>.md`, in `FEATURES.md` index order. The doc's title is
   the h1, its first paragraph the lead, and each `###` an h2 with the same
