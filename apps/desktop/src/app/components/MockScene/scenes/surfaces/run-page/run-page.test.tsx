@@ -143,7 +143,8 @@ describe('the run page scenes', () => {
     expect(within(list).getAllByText('Recommended')).toHaveLength(1);
     within(next).getByRole('button', { name: 'Continue' });
     expect(container.textContent).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}/);
-    screen.getByPlaceholderText('Message Lead, or describe changes to plan v1');
+    expect(screen.queryByRole('button', { name: 'Approve and start Build' })).toBeNull();
+    screen.getByPlaceholderText('Message Lead');
   });
 
   it('run-page-lead-working keeps the one Stop in the message box and says the state once in the head', async () => {
