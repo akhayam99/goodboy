@@ -81,7 +81,9 @@ jobs:
     name: nightly audit
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
+    outputs:
+      message: ${{ steps.audit.outputs.message }}
     steps:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -100,8 +102,13 @@ jobs:
       - name: install
         run: pnpm install --frozen-lockfile
 
+      - name: install the crate audit
+        continue-on-error: true
+        run: cargo install cargo-audit --version 0.23.0 --locked
+
       - name: audit
-        run: node scripts/audit-gate.mjs
+        id: audit
+        run: node scripts/audit-gate.mjs --nightly
 
   report:
     name: report perf failure
@@ -135,7 +142,7 @@ jobs:
   report-audit:
     name: report audit failure
     needs: audit
-    if: ${{ failure() && github.event_name == 'schedule' }}
+    if: ${{ always() && github.event_name == 'schedule' && needs.audit.result != 'success' }}
     concurrency:
       group: perf-report-audit-issue
       cancel-in-progress: false
@@ -157,6 +164,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           LABEL: security
-          TITLE: a production dependency has a known advisory
-          MESSAGE: The nightly pnpm audit found an advisory.
+          TITLE: the nightly dependency audit is red
+          MESSAGE: ${{ needs.audit.outputs.message || 'The nightly audit stopped before it checked anything.' }}
         run: node scripts/report-ci-issue.mjs
