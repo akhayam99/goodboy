@@ -143,7 +143,7 @@ describe('the run page scenes', () => {
     within(next).getByRole('button', { name: 'Continue' });
     expect(container.textContent).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}/);
     expect(screen.queryByRole('button', { name: 'Approve and build' })).toBeNull();
-    screen.getByPlaceholderText('Message Lead');
+    screen.getByPlaceholderText('Message the Lead');
   });
 
   it('run-page-lead-working keeps the one Stop in the message box and says the state once in the head', async () => {
@@ -152,9 +152,9 @@ describe('the run page scenes', () => {
 
     const stops = screen.getAllByRole('button', { name: /^Stop (?:run|Lead)/ });
     expect(stops).toHaveLength(1);
-    expect(stops[0]?.closest('[data-dock-live]')).not.toBeNull();
+    expect(stops[0]?.closest('[data-composer-toolbar]')).not.toBeNull();
     expect(row.querySelectorAll('[data-lead-state]')).toHaveLength(1);
     expect(row.textContent).not.toMatch(/Auto/);
-    screen.getByPlaceholderText('Message Lead');
+    screen.getByPlaceholderText('Message the Lead');
   });
 });

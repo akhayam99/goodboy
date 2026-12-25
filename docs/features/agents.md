@@ -90,7 +90,7 @@ The header never repeats the agent's state or model. The state is the line at th
 
 Open any agent or step on its own page, in every kind of run. The Runs grid, a chat card and a notification all land there.
 
-The page says who the agent is, why it started, what its brief was and what came back. Its composer talks to that agent. The drawer beside a chat reads **Tool calls** and keeps the error that **Failed here** points at. A failed child of a Lead has one **Retry** in the dock, once the run is at rest.
+The page says who the agent is, why it started, what its brief was and what came back. Its composer talks to that agent. The drawer beside a chat reads **Tool calls** and keeps the error that **Failed here** points at. A failed child of a Lead has one **Retry** at the end of its chat, once the run is at rest.
 
 While the Lead works on a failure, the page reads "The Lead is still working on this step." with no button. After a replacement it reads "The Lead replaced this agent with Debugger 2." with **Open Debugger 2**.
 
@@ -144,7 +144,7 @@ Until the runs are read, the state, the view switch and the cost are empty boxes
 
 The cost sits in the message box, right of the level. It shows what the Lead has spent of its limit, such as "$98.84 of $100.00", and only goes up. Click it for the amount left and reserved, this request, the costliest agents, the raise steps and the Change limit field. An agent of the Lead shows the same chip. An agent you started yourself shows its own cost and opens the session limit.
 
-A Lead turns its conversation into notes: the goal, what was decided, what you said binds the work, open questions, and what failed and why. The notes update after every turn, the chat stays whole, and a line says "Notes updated" with **See notes**. **See notes** opens a **Notes** drawer where you can edit each heading and the open questions. Goodboy never overwrites an edit, and editing one heading leaves the others to update.
+A Lead turns its conversation into notes: the goal, what was decided, what you said binds the work, open questions, and what failed and why. The notes update after every turn, and the chat stays whole. **Notes** in the menu of the page opens a drawer where you can edit each heading and the open questions. Goodboy never overwrites an edit, and editing one heading leaves the others to update.
 
 The Lead knows what changed. When its pull request is merged or closed, or a branch is switched, rebased or detached, it reads one plain line about it on its next turn, once.
 
@@ -183,11 +183,11 @@ When an agent recommends another role, its transcript shows **Agent suggests** w
 
 ### Queue or send now
 
-You can keep talking while an agent works. **Enter** queues your message for the agent's next turn. **Send now** (**⌘Enter**) sits beside **Queue** for as long as the turn runs, and it interrupts the turn so the agent reads your message now.
+You can keep talking while an agent works. **Enter** queues your message for the agent's next turn. **⌘Enter** interrupts the turn, so the agent reads your message now. The round button stops the agent while the box is empty, and sends as soon as you type.
 
 The queue survives a restart. A queued message stays saved until the provider accepts it, so a refused send puts it back and a crash doesn't lose it. A message to an agent the Lead started waits there too while that agent finishes its turn, and goes out by itself when it ends.
 
-**Send** to an idle agent saves the message the same way first. When the agent starts at once, you see nothing extra. When it can't start, the message stays above the box:
+**Send** to an idle agent saves the message the same way first. When the agent starts at once, you see nothing extra. When it can't start, the message stays at the end of the chat:
 
 - **Not delivered**: the row shows the reason on hover and **Retry**. Click the row to put the text back in the box. It keeps that state after a reload and waits for **Retry**.
 - **Sends when you Continue**: the agent is stopped.
@@ -208,7 +208,7 @@ Write to an agent the same way everywhere.
 
 ### The Lead page
 
-A Lead run and every agent under it share one page, with one session head and no side column. The chat and its head sit in one centred column. The dock above the message box shows only the action that applies, which is **Stop** while agents run and **Approve** while a plan waits. A push is asked on its row in the chat.
+A Lead run and every agent under it share one page, with one session head and no side column. The chat and its head sit in one centred column. The message box keeps one height. What needs you is a card in the chat, and a push is asked on its row there.
 
 #### Using the page
 
@@ -255,7 +255,7 @@ With an empty message box you can answer from the keyboard, once the card has be
 
 #### Failed and stopped
 
-- A failed turn keeps **Retry** in the dock and **Failed here** in the chat. A failed child of a Lead shows **Retry** only when the run is at rest or stopped. **Failed here** opens its explanation in Tool calls, even after a later success.
+- A failed turn keeps **Retry** at the end of the chat and **Failed here** where it failed. A failed child of a Lead shows **Retry** only when the run is at rest or stopped. **Failed here** opens its explanation in Tool calls, even after a later success.
 - A stopped agent reads **Stopped by you. What it wrote is kept.** with a filled **Continue**. A stopped subagent offers **Continue**, never **Retry**.
 - The Lead's limit, failure and project ask are cards in the chat too: **Raise and continue**, **Retry**, **Use payments-api**.
 - When a run ends with changes, the dock lists each branch it works on. A row reads **hl/reinstall-deps 2 files changed** or **hl/ledger-sync 10 commits**, and opens that branch's changes.
@@ -390,7 +390,7 @@ Every new run from **Start a run** has a Lead, unless you named one role, and th
 - An ask to push, open a pull request, add a dependency or change a protected file appears in the action bar. It has one main answer and one quiet one.
 - With **Close the work** at Lead, a Lead that decides the work is done ends in **Finished**, once no agent is open and nothing waits. A message from you opens it again.
 - ⌘K lists one row per open Lead, and the [Board](board.md#session-card) shows which session waits for you. There is no Work page, and a window left on it opens on the Board.
-- The Lead's state shows once, in the dock, as in **Implementer running, Tester queued**. While any agent waits on you, the run reads **Needs you** everywhere, and the dock keeps only its actions.
+- The Lead's state shows once, at the end of the chat, as in **Waiting for Implementer and Tester**. While any agent waits on you, the run reads **Needs you** everywhere.
 - Each Lead conversation is titled by what you asked it.
 
 #### Its agents in the chat
@@ -449,13 +449,13 @@ A message to the Lead takes the same files as the session chat, a PDF included, 
 
 An image follows its work. A new agent gets the images that are still open, never the whole chat. Once a plan names an image, only the steps that name it get it. An image is done when an agent that changes files finished its work and said it acted on it, or when you mark it done. A run that stopped or failed, or an agent that only read the image, leaves it open. The dock says how many images are still in play, and reads **Show images** once all are done: open it to mark one **done** or **reopen** it.
 
-A message you send while the Lead works waits in one list above the message box, in the order you sent it, until the Lead has read it. Each row reads:
+A message you send while the Lead works waits at the end of the chat as a grey bubble, until the Lead has read it. Several keep the order you sent them. Each one reads:
 
 - **Waits for this reply**
 - **Waits for** the task it waits for
-- **Not delivered**, with the reason on hover
+- **Not delivered**, with the reason
 
-**Send now**, **Retry** or **Change limit** sit on the row. **Edit** or **Remove** take the message back, with its text and files, until the Lead has read it. Once the Lead has, the message shows in the chat before the turn that read it.
+**Send now**, **Retry** or **Change limit** sit under it. **Edit** or **Remove** take the message back, with its text and files, until the Lead has read it. Once the Lead has, the message shows in the chat before the turn that read it.
 
 #### The Next step card
 

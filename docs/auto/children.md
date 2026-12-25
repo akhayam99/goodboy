@@ -158,10 +158,10 @@ leaves no separator. Which fact goes first in a narrow pane is in
    question**, **Failed: <sentence>**, or **Back to the Lead** for a child that
    came back.
 
-A failed child's tail has no recovery: the dock owns **Retry** through Auto
-(`AutoChildEnd`, `ConversationDock/useAutoChildRecovery`,
-`continueStoppedAgent`). A stopped child has no tail line: the dock's
-**Continue** asks Auto to continue it, naming its delegation so Auto sends
+A failed child's tail has no recovery: the end of the chat owns **Retry** through Auto
+(`AutoChildEnd`, `ConversationTail/useAutoChildRecovery`,
+`continueStoppedAgent`). A stopped child has no tail line: the
+**Continue** at the end of the chat asks Auto to continue it, naming its delegation so Auto sends
 `retryOf` on the same agent in its worktree, never a plain turn ([turns/recovery.md](../turns/recovery.md#an-auto-child-never-gets-a-plain-turn)). The end line sits at the
 delegation's `settledAt`, so a later plain turn reads below an older Failed.
 

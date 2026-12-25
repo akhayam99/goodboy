@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { AgentId, SessionId } from '@goodboy/types';
+import { useAppStore } from '../../../../../store';
 import type { TranscriptInsertion } from '../../../../../shared/types/transcriptInsertion';
 import type { ConversationDecision } from '../../../../decisions/conversationDecision';
 import type { DecisionDesk } from '../../../../decisions/decisionDesk';
@@ -30,7 +31,10 @@ export const useConversationDecisions = ({
 }: Params): Result => {
   const desk = useDecisionDesk({ scope: sessionId });
   const decisions = useAskDecisions({ sessionId, agentId, isAskInChat, given });
-  const rows = useDecisionRows({ desk, decisions });
+  const wantedId = useAppStore(({ openQuestionScrollTarget: target }) =>
+    target === null || target.agentId !== agentId ? null : `question:${target.questionId}`,
+  );
+  const rows = useDecisionRows({ desk, decisions, wantedId });
   const shown = useMemo(
     () => (rows.insertions.length === 0 ? insertions : [...(insertions ?? []), ...rows.insertions]),
     [insertions, rows.insertions],

@@ -68,7 +68,7 @@ describe('the plan in the chat follows what happens to it', () => {
       'Plan 1 is on hold. The Planner works on plan 2',
     );
     expect(screen.queryByRole('button', { name: APPROVE })).toBeNull();
-    expect(screen.getByRole('textbox').getAttribute('placeholder')).toBe('Message Lead');
+    expect(screen.getByRole('textbox').getAttribute('placeholder')).toBe('Message the Lead');
   });
 
   it('says plan 2 failed with the reason, Retry and Keep plan 1', async () => {
@@ -108,7 +108,7 @@ describe('the plan in the chat follows what happens to it', () => {
     const card = within(await screen.findByRole('group', { name: 'Approve plan 2?' }, WAIT));
     expect(card.getByRole('button', { name: APPROVE }).hasAttribute('disabled')).toBe(false);
     expect(screen.getByRole('textbox').getAttribute('placeholder')).toBe(
-      'Message Lead, or say what to change',
+      'Message the Lead, or say what to change',
     );
 
     const view = store.getState().autoTreeViews[AUTO_SESSION.id]?.[0];

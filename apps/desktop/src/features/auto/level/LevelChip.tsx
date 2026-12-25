@@ -74,7 +74,7 @@ export const LevelChip = ({
         name={label}
         title={`${LEVEL_TITLE} level`}
         icon={<LevelThermometer level={value} />}
-        value={<span className="tabular-nums">{value}</span>}
+        value={<span className="tabular-nums @max-lg:hidden">{value}</span>}
         isChanged={isChanged}
         tooltip={copy.help}
         {...(hasShortcut && { shortcut: 'session.permissions' as const })}

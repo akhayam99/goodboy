@@ -81,15 +81,18 @@ Until the runs are read the state is a skeleton (`LeadHeadState`).
   (`leadSpendRowsOf`, this request only), then the raise steps
   (`LeadBudgetRaiseForm`) and the **Change limit** form (`LeadLimitForm`). A share
   above a quarter on a request above 0.50 USD reads in the warning tone.
-- Near and at the limit one row above the text says it, with one **Raise**
-  (`LeadBudgetNotice`): [limits.md](limits.md#a-low-budget). The next row holds
-  **Open plan**, **See notes** and **Stop run** (`DockLiveLine`) and never wraps, so the
-  box holds two such rows at most, at any width.
+- The box is the text and one row of settings, at one height in every state. What needs an
+  answer, what stopped, what runs and what waits to be read are in the chat.
+- Its one round button (`SendControl`) is **Stop** while the run is live and the box is empty,
+  and **Send** as soon as there is text. Enter queues, ⌘Enter sends now, and while a
+  permission of this agent waits the button reads **Send and deny**.
+- Under 512px the box leaves out the number of the level, the limit after the amount and the
+  effort. Their full words stay in the names a screen reader gets.
 - The menu holds **Reply length** first (`LeadReplyLength`, `useLeadReplyLength`,
   one write of `setAgentVerbosity` for this Lead that keeps the latest pick and,
   on a failure, keeps the old length and says why), then **Rename** and **Mark
   finished** while Auto rests and its turn is not running. Steps open from a
-  turn's summary line. The **Agents** view has no message box, so there the menu also
+  turn's summary line. The **Agents** view has no message box, and the box shows Send over Stop once there is text, so the menu always
   holds **Stop run** while the run is live (`leadStopEntryOf`, the stop of the box), and a
   stop that fails says why above the graph.
 - The level chip (`LevelSetting`) sits in the composer toolbar; ⌘⇧P opens it
@@ -260,7 +263,9 @@ plan's agents). The trace numbers nothing itself.
   stored).
 - The trace sits where its first agent's batch was launched, as the cards do
   (`traceInsertionOf`), and takes the plan approval line of its replies.
-- While an agent runs, the strip above the composer holds only actions (`DockLiveLine`): **Stop run**, then **Open plan** (a settled plan, never at level 4 or 5) and **See notes** (notes changed) (`ConversationStop.extras`). Below 32rem of strip width (a container rule, not the window) two or more of them take a second line. It says no state text: that lives in the live row at the end of the chat. When nothing runs, **Notes updated** shows alone (`AutoDockNotes`). A plan that needs approval, a question and the next step keep their own block.
+- **Open plan** (once there is a plan) and **Notes** are in the menu of the head
+  (`leadPlaceEntriesOf`), and the images of the chat in the plus menu (`LeadImageList`).
+  Under 512px the switch between Chat and Agents folds into that menu (`runViewEntriesOf`).
 
 ## Decisions
 
@@ -283,6 +288,8 @@ Everything that asks the person has one shape, in `features/decisions`.
 - When a decision leaves the list, its line stays where it was, with the answer given in
   this window, or **not asked any more** when it was answered elsewhere (`DecisionPast`).
   The plan, a question and a permission keep a line of their own, from what is stored.
+- A decision shows while the transcript still loads, and when it could not be read. Being
+  sent to a question from another page opens that one, though an older ask waits.
 - A new decision is read aloud once (`sayDecision`): who asks, the question, how many
   choices, how many wait. `useNeedsYouAnnouncement` leaves the open run to it.
 - The keys live in one place, the decision desk (`createDecisionDesk`, rules in
@@ -369,20 +376,28 @@ or fails, and it asks nothing: those states keep their dock block.
 - The text comes from `autoLiveRowOf`: the tool and thinking phrases from
   `workingPhraseOf` and `livePhraseOf`, the phase phrases from `waitingTextOf`.
   No second phrase mapper.
-- The status is said once. The strip above the composer keeps **Stop run** and
-  its quiet actions, never the sentence or the clock (`autoDockStopOf` returns
-  an empty sentence). It is the one Stop of the page (`DockLiveLine`): the head has
-  none.
-- Stop is one button for the Lead and its agents (`autoDockStopOf`). Esc twice
-  presses it, with **Esc again to stop** beside it. At the limit and on a failed
-  tree Stop stays in the strip and the limit row keeps only the moves.
+- The status is said once, here. `autoDockStopOf` returns an empty sentence for a Lead, so
+  the tail of the chat (`ConversationTail`) adds no second one.
+- Stop is one button for the Lead and its agents (`autoDockStopOf`), in the box and in the
+  menu of the head. Esc twice presses it, with **Esc again to stop** beside the button.
 - Stop shows whenever a delegation is open, a plan that waits for approval and a
   blocked tree included (`openDelegationCountOf`). A tree stopped while the root
   was idle reads **Stopped by you** (`AutoDockLive`).
 - The row follows the end of the chat while the chat is scrolled to the bottom
   (`useScrollPin` watches the content size).
-- The plain agent chat and the chat of an agent the Lead started still show
-  their live phrase in the strip above the composer.
+- An agent on its own page says its live phrase in the same place (`ConversationLiveRow`).
+
+### The end of the chat
+
+`ConversationTail` draws what is about this moment into a slot after the last message
+(`data-chat-tail`, a portal from the composer, so typing never renders the transcript): the
+branches with changes once the run is over, a failure with its Retry, a stopped answer, what
+the agent waits for, the live row, and the messages the Lead has not read.
+
+- `AgentDockChanges` is one line: the row of the branch when there is one, else "9 files
+  changed in 2 projects", which opens the branches. Conflicts are said first.
+- `QueuedBubbles` draws a waiting message as a grey bubble with its state, **Send now**,
+  **Edit** and **Remove**. One that was not delivered says why, with **Retry**.
 
 ### The state
 
@@ -401,7 +416,7 @@ steps of the failed turn open from the **N steps** line of the chat, in the Tool
 
 ## The composer
 
-"Message Lead" at rest and while the Lead waits, or "Message Lead, or say what to
+"Message the Lead" at rest and while the Lead waits, or "Message the Lead, or say what to
 change" while a plan waits, with **Ask first** like any agent composer. The composer of
 Auto and its children hides the session's permission mode picker: a tree member
 runs with its role's access. The composer toolbar holds the level chip and the

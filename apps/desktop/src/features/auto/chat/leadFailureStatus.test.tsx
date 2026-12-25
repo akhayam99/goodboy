@@ -19,7 +19,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../store/storyHarness';
-import { ConversationDock } from '../../chat/components/ConversationDock';
+import { TailUnderTest } from '../../chat/components/ConversationTail/testing/TailUnderTest';
 import { ObjectMenuProvider } from '../../actions/components/ObjectMenuProvider';
 import { WorkTimeProvider } from '../../workTreeModel/components/WorkTimeProvider';
 import { autoGroupOf } from '../autoGroupOf';
@@ -144,14 +144,13 @@ const dockOf = ({ delegations, phase, childKey, status = 'failed' }: DockParams)
     autoTreeViews: { [session.id]: [aView({ phase, delegations: [...delegations] })] },
   });
   render(
-    <ConversationDock
+    <TailUnderTest
       session={session}
       agentId={brandId<AgentId>({ value: `agent-${childKey}` })}
       lead={null}
       hasAsks={false}
       live={null}
       stop={null}
-      isStopArmed={false}
       failure={null}
     />,
   );

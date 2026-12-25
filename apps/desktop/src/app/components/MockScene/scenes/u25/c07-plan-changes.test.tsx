@@ -31,7 +31,7 @@ import { U25_C07_AUTO_SCENES } from './c07-auto';
 
 const WAIT = { timeout: 15_000 };
 const CHANGE = 'Follow the project guidelines and reuse the patterns used elsewhere.';
-const BOX = 'Message Lead, or say what to change';
+const BOX = 'Message the Lead, or say what to change';
 const APPROVE = 'Approve and build';
 const ON_HOLD = 'Plan 1 is on hold. The Lead reads your message';
 const SINCE = brandId<IsoDateTime>({ value: '2026-10-13T12:09:16.000Z' });
@@ -153,7 +153,7 @@ describe('a message to the Lead while its plan waits for approval', () => {
 
     await waitFor(async () => expect((await planPart()).textContent).toContain(ON_HOLD));
     expect(screen.queryByRole('button', { name: APPROVE })).toBeNull();
-    expect(screen.getByRole('textbox').getAttribute('placeholder')).toBe('Message Lead');
+    expect(screen.getByRole('textbox').getAttribute('placeholder')).toBe('Message the Lead');
   });
 
   it('records a bare message without opening an update', async () => {
@@ -220,7 +220,7 @@ describe('a message to the Lead while its plan waits for approval', () => {
     });
 
     fireEvent.change(box, { target: { value: CHANGE } });
-    await userEvent.click(await screen.findByRole('button', { name: /^Queue/ }, WAIT));
+    await userEvent.click(await screen.findByRole('button', { name: 'Send' }, WAIT));
 
     await waitFor(() =>
       expect((store.getState().agentQueue[AUTO_ROOT_ID] ?? []).map((turn) => turn.content)).toEqual(

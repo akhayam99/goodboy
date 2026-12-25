@@ -109,18 +109,16 @@ describe('Auto: every capability keeps a home in Auto', () => {
     if (row === null) {
       throw new Error('no live row');
     }
-    const dock = document.querySelector<HTMLElement>('[data-dock-live]');
-    expect(dock?.textContent ?? '').not.toContain('Implementer');
-    expect(row.closest('[data-dock-live]')).toBeNull();
+    expect(document.querySelector('[data-chat-live]')).toBeNull();
     const stop = await screen.findByRole('button', { name: 'Stop run' }, WAIT);
-    expect(dock?.contains(stop)).toBe(true);
+    expect(stop.closest('[data-composer-toolbar]')).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Change approach' })).toBeNull();
   });
 
-  it('Composer placeholder by state: Message Lead while the Lead waits', async () => {
+  it('Composer placeholder by state: Message the Lead while the Lead waits', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-working'] });
 
-    expect(await screen.findByPlaceholderText('Message Lead', undefined, WAIT)).toBeDefined();
+    expect(await screen.findByPlaceholderText('Message the Lead', undefined, WAIT)).toBeDefined();
   });
 
   it('Revision line: the same producer line says revising v2', async () => {

@@ -1,8 +1,10 @@
 import { useRef } from 'react';
 import type { AgentId, Session } from '@goodboy/types';
 import { ConversationColumn } from '../ConversationColumn';
-import { ConversationDock } from '../ConversationDock';
-import type { ConversationDockSlots } from '../ConversationDock/conversationDockSlots';
+import { NAMES } from '../../../../shared/utils/names';
+import { QueuedBubbles } from '../../queuedMessages/QueuedBubbles';
+import { ConversationTail } from '../ConversationTail';
+import type { ConversationTailSlots } from '../ConversationTail/conversationTailSlots';
 import { useToast, useToastLift } from '../../../../shared/components/Toast';
 import { useAttachments } from './hooks/useAttachments';
 import { useChatPrefix } from './hooks/useChatPrefix';
@@ -41,7 +43,7 @@ type Props = {
   readonly agentId?: AgentId | null;
   readonly providerDisconnected?: boolean;
   readonly placeholderOverride?: string;
-  readonly composerDock?: ConversationDockSlots;
+  readonly composerDock?: ConversationTailSlots;
 };
 
 export const ChatInput = ({
@@ -185,10 +187,27 @@ export const ChatInput = ({
     setValue,
   });
 
-  const hasTray = queued.rows.length > 0 || suggestions.length > 0;
+  const hasTray = suggestions.length > 0;
 
   return (
     <ConversationColumn className="flex flex-col gap-2 pb-4 pt-2">
+      <ConversationTail
+        slot={dock?.slot ?? null}
+        session={session}
+        agentId={selectedAgentId}
+        lead={dock?.lead}
+        hasAsks={dock?.hasAsks === true}
+        live={dock?.live ?? null}
+        stop={stop}
+        failure={dock?.failure ?? null}
+        queued={
+          <QueuedBubbles
+            queued={queued}
+            canEdit={isEmpty}
+            retryLabel={isDenying ? NAMES.sendAndDeny : NAMES.retry}
+          />
+        }
+      />
       <ComposerRoutingHint
         session={session}
         routing={routing}
@@ -196,25 +215,8 @@ export const ChatInput = ({
         onSendAnyway={canSend ? () => void onSendAnyway() : (sendHeldAnyway ?? undefined)}
       />
       <div className="flex flex-col">
-        {hasTray && (
-          <ComposerTray
-            queued={queued}
-            suggestions={suggestions}
-            canEdit={isEmpty}
-            isDenying={isDenying}
-          />
-        )}
+        {hasTray && <ComposerTray suggestions={suggestions} />}
         <ComposerSurface surfaceRef={composerRef} drop={{ isDragging }} isJoinedAbove={hasTray}>
-          <ConversationDock
-            session={session}
-            agentId={selectedAgentId}
-            lead={dock?.lead}
-            hasAsks={dock?.hasAsks === true}
-            live={dock?.live ?? null}
-            stop={stop}
-            isStopArmed={isArmed}
-            failure={dock?.failure ?? null}
-          />
           <ComposerGates sessionId={session.id} agentId={selectedAgentId} routing={routing} />
           <ComposerAttachmentsRow session={session} files={files} />
           <ComposerDenyNote isShown={!isEmpty && isDenying} />
@@ -235,7 +237,7 @@ export const ChatInput = ({
               placeholder={placeholder}
               disabled={isBlocked}
               minRows={1}
-              maxRows={12}
+              maxRows={6}
             />
           </div>
           <ComposerToolbar
@@ -256,7 +258,8 @@ export const ChatInput = ({
             isDenying={isDenying}
             sendDisabledTitle={sendDisabledTitle}
             onSend={() => void onSend()}
-            onSendNow={() => void onSendNow()}
+            stop={stop}
+            isStopArmed={isArmed}
           />
         </ComposerSurface>
       </div>

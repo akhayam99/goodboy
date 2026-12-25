@@ -9,14 +9,14 @@ type Params = {
 
 export const composerPlaceholderOf = ({ view }: Params): string | undefined => {
   if (projectAskOf({ view }) !== null) {
-    return 'Pick a project, or write to Lead';
+    return 'Pick a project, or write to the Lead';
   }
   if (waitingTextOf({ view }) !== null) {
-    return 'Message Lead';
+    return 'Message the Lead';
   }
   const plan = dockPlanOf({ view });
   if (plan?.kind === 'waiting') {
-    return 'Message Lead, or say what to change';
+    return 'Message the Lead, or say what to change';
   }
-  return plan === null ? undefined : 'Message Lead';
+  return plan === null ? undefined : 'Message the Lead';
 };

@@ -1,4 +1,12 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { AgentId, OpenQuestion, ProviderRunId, Session } from '@goodboy/types';
 import { ErrorStrip, PANE_RHYTHM, ScrollFade, appScrollIntoView, appScrollTo } from '@goodboy/ui';
 import {
@@ -14,7 +22,6 @@ import { conversationRows } from '../../utils/conversationRows';
 import { livePhraseOf } from '../../utils/livePhraseOf';
 import { permissionFor, toolStatus } from '../../utils/toolStatus';
 import { turnFootersFor } from '../../utils/turnOutcome';
-import { AuthRequiredCallout } from '../AuthRequiredCallout';
 import { useProviderHealth } from '../../../../shared/hooks/useProviderHealth';
 import { ChatInput } from '../ChatInput';
 import { ConversationColumn } from '../ConversationColumn';
@@ -23,7 +30,8 @@ import { MountSuggestionStack } from './parts/MountSuggestionStack';
 import { useTranscriptMountProposals } from '../../../suggestions/useTranscriptMountProposals';
 import { useMountProposalActions } from '../../../suggestions/useMountProposalActions';
 import { mountProposalsByRun } from '../../../suggestions/transcriptMountProposals';
-import { ChatEmptyState } from './ChatEmptyState';
+import { ChatTailSlot } from './parts/ChatTailSlot';
+import { TranscriptPlaceholder } from './parts/TranscriptPlaceholder';
 import { OtherAgentQuestionButton } from './parts/OtherAgentQuestionButton';
 import { TranscriptRows } from './TranscriptRows';
 import { ChatImageLoaderProvider } from './ChatImageLoaderProvider';
@@ -132,11 +140,8 @@ export const ChatView = ({
     (state) => resolveSessionRepo({ state, sessionId: session.id })?.worktreePath ?? null,
   );
   const isBranchless = useAppStore((s) =>
-    isBranchlessSession({
-      branch: s.sessionBranches[session.id],
-    }),
+    isBranchlessSession({ branch: s.sessionBranches[session.id] }),
   );
-  const authResults = useAppStore((s) => s.authResults);
   const refreshProviders = useAppStore((s) => s.refreshProviders);
   const { openQuestions, answeredQuestions } = useSessionQuestions({ sessionId: session.id });
   const agentQuestionCount = openQuestions.filter(
@@ -144,7 +149,9 @@ export const ChatView = ({
   ).length;
   const isTranscriptReady = !transcriptStale && transcriptLoad.isCached && !loading.transcript;
   const failedLoad = transcriptLoad.failure;
-  const isTranscriptPending = !transcriptLoad.isCached && failedLoad === null;
+  const isLoadingShown =
+    (!transcriptLoad.isCached && failedLoad === null) ||
+    (loading.transcript && deferredItems.length === 0);
   const anchorKey = useMemo(
     () => (isTranscriptReady ? anchorKeyOf({ items: deferredItems }) : undefined),
     [isTranscriptReady, deferredItems],
@@ -160,16 +167,15 @@ export const ChatView = ({
         }
       },
     });
+  const [tailSlot, setTailSlot] = useState<HTMLElement | null>(null);
   const fadeHostRef = useRef<HTMLDivElement>(null);
 
-  const provider = session.providerPreference.defaultProvider;
-  const providerIdentity = authResults?.[provider]?.identity ?? null;
-  const providerHealth = useProviderHealth({ providerId: provider });
-  const isProviderDisconnected = providerHealth.standing === 'signed_out';
+  const providerId = session.providerPreference.defaultProvider;
+  const isProviderDisconnected = useProviderHealth({ providerId }).standing === 'signed_out';
 
-  const agentState = useAppStore((s) => {
-    return selectedAgentId ? (s.agentTurnState[selectedAgentId] ?? null) : null;
-  });
+  const agentState = useAppStore((s) =>
+    selectedAgentId === null ? null : (s.agentTurnState[selectedAgentId] ?? null),
+  );
   const turnStateForRun = turnStateOf({ agentState, selectedAgentId, session });
   const agentKind = turnStateForRun.kind;
   const isEnded = agentKind === 'ended';
@@ -341,6 +347,13 @@ export const ChatView = ({
     return map;
   }, [openQuestions, answeredQuestions, selectedAgentId, isAskInDock]);
 
+  const isBlank =
+    failedLoad === null &&
+    deferredItems.length === 0 &&
+    oqByTurnOrdinal.size === 0 &&
+    slackDrafts.length === 0 &&
+    (insertions ?? []).length === 0;
+
   const waitingHere = useMemo(
     () =>
       openQuestions.filter(
@@ -429,41 +442,26 @@ export const ChatView = ({
             viewportClassName={topInset === 'tight' ? 'pt-2' : 'pt-6'}
           >
             <ConversationColumn className="h-full">
-              {isTranscriptPending || (loading.transcript && deferredItems.length === 0) ? (
+              {isLoadingShown && list.count === 0 ? (
                 <TranscriptSkeleton />
-              ) : failedLoad !== null ? (
-                <ErrorStrip
-                  labels={['this transcript']}
-                  error={failedLoad.error}
-                  onRetry={transcriptLoad.retry}
+              ) : isBlank ? (
+                <TranscriptPlaceholder
+                  session={session}
+                  agentId={selectedAgentId}
+                  phaseRuns={phaseRuns}
+                  isSignedOut={isProviderDisconnected}
+                  slotRef={setTailSlot}
                 />
-              ) : deferredItems.length === 0 &&
-                oqByTurnOrdinal.size === 0 &&
-                slackDrafts.length === 0 &&
-                isProviderDisconnected ? (
-                <div className="flex h-full items-center justify-center">
-                  <div>
-                    <AuthRequiredCallout
-                      providerId={provider}
-                      identity={providerIdentity}
-                      onRefresh={() => void refreshProviders()}
-                    />
-                  </div>
-                </div>
-              ) : deferredItems.length === 0 &&
-                oqByTurnOrdinal.size === 0 &&
-                slackDrafts.length === 0 &&
-                (insertions ?? []).length === 0 ? (
-                <div className="flex h-full items-center justify-center">
-                  <ChatEmptyState
-                    sessionId={session.id}
-                    selectedAgentId={selectedAgentId}
-                    phaseRuns={phaseRuns}
-                    hasWorkflow={session.workflowRuns.length > 0}
-                  />
-                </div>
               ) : (
                 <>
+                  {isLoadingShown ? <TranscriptSkeleton /> : null}
+                  {failedLoad === null ? null : (
+                    <ErrorStrip
+                      labels={['this transcript']}
+                      error={failedLoad.error}
+                      onRetry={transcriptLoad.retry}
+                    />
+                  )}
                   <ul
                     data-find-root
                     data-scroll-content=""
@@ -496,6 +494,7 @@ export const ChatView = ({
                         scrollerRef={scrollerRef}
                       />
                     </ChatImageLoaderProvider>
+                    <ChatTailSlot slotRef={setTailSlot} />
                   </ul>
                   <div
                     ref={tailRef}
@@ -549,6 +548,7 @@ export const ChatView = ({
             providerDisconnected={isProviderDisconnected}
             placeholderOverride={composerPlaceholder}
             composerDock={{
+              slot: tailSlot,
               lead: composerLead,
               hasAsks: isAskInDock,
               live: {

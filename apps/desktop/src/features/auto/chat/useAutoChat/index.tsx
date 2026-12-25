@@ -7,7 +7,6 @@ import { autoTreeOfAgent, type AutoTreeOfAgent } from '../../autoTreeOfAgent';
 import { useAutoTrees } from '../../useAutoTrees';
 import { useAutoChildChat } from '../../hooks/useAutoChildChat';
 import type { ConversationStop } from '../../../../shared/types/conversationStop';
-import { levelGateOf } from '@goodboy/core/auto';
 import { approvedPlanLabelOf } from '../../plan/approvedPlanReply';
 import type { ConversationDecision } from '../../../decisions/conversationDecision';
 import { planInsertionsOf } from '../../decisions/planInsertionsOf';
@@ -17,7 +16,7 @@ import { autoDockStopOf } from '../autoDockStopOf';
 import { isAutoTreeAtRestOf } from '../isAutoTreeAtRestOf';
 import { isRecoveryLeadLine } from '../isRecoveryLeadLine';
 import { isFoldableLeadText } from '../isFoldableLeadText';
-import { AutoDock } from '../AutoDock';
+import { AutoDockLive } from '../AutoDockLive';
 import { AutoTurnCard } from '../AutoTurnCard';
 import { AutoWorkTime } from '../AutoWorkTime';
 import { mountedLineOf } from '../mountedLineOf';
@@ -30,9 +29,6 @@ import { useRunGraph } from '../hooks/useRunGraph';
 import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
 import { SentWorkLine } from '../SentWorkLine';
 import { sentWorkOf } from '../sentWorkOf';
-import { dockPlanOf } from '../../dockPlanOf';
-import { isLeadNotesUpdated } from '../isLeadNotesUpdated';
-import type { ConversationShow } from '../../../../shared/types/conversationStop';
 import { traceInsertionOf } from '../trace/traceInsertionOf';
 import { traceSegmentsOf } from '../trace/traceSegmentsOf';
 
@@ -173,34 +169,6 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
     [insertions, liveRow],
   );
 
-  const summarizerRound = useAppStore((state) => state.summarizerRounds[session.id] ?? null);
-  const hasNotes = isLeadNotesUpdated({ round: summarizerRound });
-  const plan = view === null ? null : dockPlanOf({ view });
-  const isConsumed =
-    view?.level !== undefined &&
-    levelGateOf({ level: view.level, decision: { kind: 'permission', action: 'approvePlan' } }) ===
-      'free';
-  const extras: ReadonlyArray<ConversationShow> = [
-    ...(plan?.kind === 'settled' && !isConsumed
-      ? [
-          {
-            label: 'Open plan',
-            run: () => openArtifact(plan.row.artifact.artifactId),
-          },
-        ]
-      : []),
-    ...(hasNotes
-      ? [
-          {
-            label: 'See notes',
-            run: () =>
-              useAppStore
-                .getState()
-                .openDrawer({ kind: 'lead-notes', sessionId: session.id, payload: null }),
-          },
-        ]
-      : []),
-  ];
   const stop =
     view === null
       ? null
@@ -210,18 +178,11 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
           rootAgent: agent,
           isStopping: actions.isStopping,
           stop: () => void actions.stop({ view }),
-          extras,
         });
 
   const dock =
     view === null ? undefined : (
-      <AutoDock
-        sessionId={session.id}
-        view={view}
-        rootAgent={agent}
-        actions={actions}
-        isInStrip={stop !== null}
-      />
+      <AutoDockLive sessionId={session.id} view={view} rootAgent={agent} actions={actions} />
     );
 
   return {

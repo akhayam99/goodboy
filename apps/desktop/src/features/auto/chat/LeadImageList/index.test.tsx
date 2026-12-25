@@ -10,7 +10,7 @@ import type { AttachmentState } from '@goodboy/core/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { FIXTURE_SESSION, aView } from '../../testing/autoViewFixtures';
-import { AutoDockAttachments } from '.';
+import { LeadImageList } from '.';
 
 afterEach(cleanup);
 
@@ -20,7 +20,7 @@ type ShownParams = {
 
 const shown = ({ attachments }: ShownParams) =>
   render(
-    <AutoDockAttachments
+    <LeadImageList
       sessionId={FIXTURE_SESSION}
       view={{
         ...aView(),
@@ -33,24 +33,16 @@ const shown = ({ attachments }: ShownParams) =>
     />,
   );
 
-describe('the images of a Lead chat in the dock', () => {
-  it('says nothing when the chat has no image', () => {
-    const { container } = shown({ attachments: [] });
-
-    expect(container.textContent).toBe('');
-  });
-
+describe('the images of a Lead chat in the plus menu', () => {
   it('keeps a quiet way to reopen an image once every image is done', () => {
-    const { container } = shown({ attachments: [['acme-receipt.png', 'resolved']] });
+    shown({ attachments: [['acme-receipt.png', 'resolved']] });
 
-    expect(container.textContent).not.toContain('in play');
-    fireEvent.click(screen.getByRole('button', { name: 'Show images' }));
     const list = screen.getByRole('list', { name: 'Images of this chat' });
     expect(list.textContent).toContain('acme-receipt.png');
     expect(list.textContent).toContain('Reopen image');
   });
 
-  it('counts the images still in play and shows each one with its state when opened', () => {
+  it('shows each image with its state and the way to change it', () => {
     shown({
       attachments: [
         ['harborline-nav.png', 'planned'],
@@ -59,7 +51,6 @@ describe('the images of a Lead chat in the dock', () => {
       ],
     });
 
-    fireEvent.click(screen.getByRole('button', { name: '2 of 3 images still in play' }));
     const list = screen.getByRole('list', { name: 'Images of this chat' });
     expect(list.textContent).toContain('harborline-nav.pngplanned');
     expect(list.textContent).toContain('checkout-error.pngopen');
@@ -73,7 +64,6 @@ describe('the images of a Lead chat in the dock', () => {
       attachments: Array.from({ length: 9 }, (_, index) => [`northwind-${index}.png`, 'open']),
     });
 
-    fireEvent.click(screen.getByRole('button', { name: '9 of 9 images still in play' }));
     const list = screen.getByRole('list', { name: 'Images of this chat' });
     expect(list.textContent).toContain('northwind-8.png');
     expect(list.textContent).not.toContain('northwind-2.png');

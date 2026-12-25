@@ -17,7 +17,7 @@ describe('decision cards', () => {
   it('shows no key on a push and on money', () => {
     const Scene = DECISION_CARDS_SCENES['decision-cards-360'];
     render(<Scene />);
-    for (const name of ['Force push', 'Raise and go on']) {
+    for (const name of ['Force push', 'Raise and continue']) {
       expect(screen.getByRole('button', { name }).querySelector('[data-decision-key]')).toBeNull();
     }
   });

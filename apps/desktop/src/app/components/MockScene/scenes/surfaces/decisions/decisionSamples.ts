@@ -94,7 +94,7 @@ export const DECISION_SAMPLES: ReadonlyArray<DecisionSample> = [
     short: 'A permission is needed',
     detail: 'It changes the test database on this Mac.',
     command: 'pnpm db:migrate --env test',
-    main: mainOf({ label: 'Allow once' }),
+    main: mainOf({ label: 'Allow and continue' }),
     quiet: [quietOf({ label: 'Always allow here' }), quietOf({ label: 'Deny' })],
     isKeyAllowed: true,
   },
@@ -129,8 +129,8 @@ export const DECISION_SAMPLES: ReadonlyArray<DecisionSample> = [
       { value: '35', label: 'To $35.00' },
     ],
     preset: '15',
-    main: mainOf({ label: 'Raise and go on' }),
-    quiet: [quietOf({ label: 'Stop here' })],
+    main: mainOf({ label: 'Raise and continue' }),
+    quiet: [quietOf({ label: 'Stop run' })],
     isKeyAllowed: false,
   },
   {
@@ -152,7 +152,7 @@ export const DECISION_SAMPLES: ReadonlyArray<DecisionSample> = [
     question: 'No agent could start. Try again?',
     short: 'Nothing could start',
     detail: 'Both providers are signed out. Sign in to one, or write what to change.',
-    main: mainOf({ label: 'Try again' }),
+    main: mainOf({ label: 'Retry the request' }),
     isKeyAllowed: true,
   },
   {
@@ -162,7 +162,7 @@ export const DECISION_SAMPLES: ReadonlyArray<DecisionSample> = [
     short: 'Your message waits',
     choices: [
       { value: 'new', label: 'A new run, on a new branch' },
-      { value: 'here', label: 'Go on here' },
+      { value: 'here', label: 'Continue here' },
     ],
     preset: 'new',
     main: mainOf({ label: 'Continue' }),

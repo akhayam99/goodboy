@@ -6,7 +6,7 @@ import { useAskDecisions } from '../../chat/askDecisionSurfaces';
 import { DecisionDeskContext } from '../../decisions/decisionDeskContext';
 import { DecisionListContext } from '../../decisions/decisionListContext';
 import { useDecisionDesk, useDecisionRows } from '../../decisions/decisionSurfaces';
-import { AutoDock } from '../chat/AutoDock';
+import { AutoDockLive } from '../chat/AutoDockLive';
 import { autoDockStopOf } from '../chat/autoDockStopOf';
 import { useAutoTreeActions } from '../chat/useAutoTreeActions';
 import { planInsertionsOf } from '../decisions/planInsertionsOf';
@@ -49,7 +49,7 @@ export const LeadChatUnderTest = ({ view, rootAgent, onOpenArtifact }: Props) =>
               </div>
             ),
           )}
-          <AutoDock sessionId={sessionId} view={view} rootAgent={rootAgent} actions={actions} />
+          <AutoDockLive sessionId={sessionId} view={view} rootAgent={rootAgent} actions={actions} />
         </div>
         {stop === null ? null : (
           <>

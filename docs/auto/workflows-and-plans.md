@@ -191,7 +191,7 @@ refresh cannot undo a saved edit. Without this the Next box keeps offering
 ## Confirming
 
 A child that waits for an OK shows one **Next step** card under its line, never a
-Confirm row (`AutoNextAction`, from `nextActionOf`): the proposed child as the primary tile
+Confirm row (`LeadNextStep`, from `nextActionOf`): the proposed child as the primary tile
 ("Start implementer", "Revise Retry-safe credit retries to v3"), the
 alternatives as tiles 2 and 3, and an optional hint field. The button reads
 **Continue** (**Retry** after a failure). Keys 1 to 3 pick a tile while focus is

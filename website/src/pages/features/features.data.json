@@ -1518,7 +1518,7 @@
         },
         {
           "title": "Queue or send now",
-          "text": "Keep talking while an agent works. Enter queues your message for its next turn, and every waiting message sits in one list above the message box with Edit, Remove and Send now.",
+          "text": "Keep talking while an agent works. Enter queues your message for its next turn, and every waiting message sits at the end of the chat with Edit, Remove and Send now.",
           "group": "Agents",
           "also": "queue or send now",
           "shown": true

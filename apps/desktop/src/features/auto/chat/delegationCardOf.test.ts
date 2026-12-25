@@ -522,12 +522,12 @@ describe('waiting text and composer line', () => {
       delegations: [aDelegation({ key: 'b', role: 'implementer', state: 'running' })],
     });
 
-    expect(composerPlaceholderOf({ view: waiting })).toBe('Message Lead');
+    expect(composerPlaceholderOf({ view: waiting })).toBe('Message the Lead');
     expect(
       composerPlaceholderOf({
         view: aView({ phase: 'waiting', artifacts: [aPlanRow({ revision: 2 })] }),
       }),
-    ).toBe('Message Lead, or say what to change');
+    ).toBe('Message the Lead, or say what to change');
     expect(composerPlaceholderOf({ view: aView({ phase: 'answering' }) })).toBeUndefined();
   });
 });

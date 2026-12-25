@@ -68,6 +68,6 @@ describe('the u47 Lead asks scene', () => {
         within(card).queryAllByRole('textbox', { name: 'Your answer' }).length,
     ).toBeGreaterThan(0);
     const composer = document.querySelector<HTMLTextAreaElement>('[data-composer-field] textarea');
-    expect(composer?.placeholder).toBe('Message Lead');
+    expect(composer?.placeholder).toBe('Message the Lead');
   });
 });

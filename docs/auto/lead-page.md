@@ -28,7 +28,7 @@ at the address the Auto page always had (`s/{session}/workflows/agent/{agent}`),
 for its root and every agent under it. `AgentOverlay` draws it whenever the shown
 agent's root (`resolveRootAgent`) is of kind `auto`, keyed by the root, and
 `AgentDetailPane` alone otherwise. The centre is the shown agent's
-`AgentDetailPane`: the chat and `AutoDock` for the root, the transcript for any
+`AgentDetailPane`: the chat and `AutoDockLive` for the root, the transcript for any
 other.
 
 There is no Agents rail: the left slot of the frame stays empty on a Lead page, and

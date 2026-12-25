@@ -551,7 +551,7 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/actions/TerminalTabMenu.tsx': ['terminalTab'],
   'features/actions/WorkflowListMenu.tsx': ['workflowList'],
   'features/artifacts/components/ArtifactShell/ArtifactOverflowMenu.tsx': ['artifact'],
-  'features/auto/chat/AutoDockPlanComments.tsx': ['planComments'],
+  'features/auto/decisions/LeadPlanDecision/PlanCommentsDecision.tsx': ['planComments'],
   'features/branch/components/BranchHeader/BranchOverflow.tsx': ['pullRequest', 'diff'],
   'features/browser/components/BrowserPane/BrowserMoreMenu.tsx': ['browserTab', 'item'],
   'features/capture/components/YourListPage/YourListRow.tsx': ['captureLine'],

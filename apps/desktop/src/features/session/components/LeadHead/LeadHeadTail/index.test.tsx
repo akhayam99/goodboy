@@ -19,7 +19,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../../store/storyHarness';
-import { FIXTURE_SESSION } from '../../../../auto/testing/autoViewFixtures';
+import { FIXTURE_SESSION, aPlanRow } from '../../../../auto/testing/autoViewFixtures';
 import { gRootAgent, gView } from '../../../../auto/testing/runGraphFixtures';
 import type { RunView } from '../../../hooks/useRunView';
 import type { ConversationStop } from '../../../../../shared/types/conversationStop';
@@ -127,7 +127,7 @@ describe('the Lead head tail', () => {
 
   it.each([
     { on: 'the Agents view of a live run', isAgents: true, stop: STOP, count: 1 },
-    { on: 'the Chat view, where the box stops it', isAgents: false, stop: STOP, count: 0 },
+    { on: 'the Chat view of a live run', isAgents: false, stop: STOP, count: 1 },
     { on: 'the Agents view of a run at rest', isAgents: true, stop: null, count: 0 },
   ])('$on: $count Stop run in the menu', async ({ isAgents, stop, count }) => {
     render(
@@ -141,6 +141,7 @@ describe('the Lead head tail', () => {
       />,
     );
 
+    vi.mocked(STOP.stop).mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'More agent actions' }));
     await screen.findByText('Reply length');
     const rows = screen.queryAllByRole('menuitem', { name: 'Stop run' });
@@ -149,5 +150,41 @@ describe('the Lead head tail', () => {
       fireEvent.click(row);
       await waitFor(() => expect(STOP.stop).toHaveBeenCalledTimes(1));
     }
+  });
+
+  it('opens the notes and the plan from the menu, and names no plan when there is none', async () => {
+    const openDrawer = vi.fn();
+    useAppStore.setState({ openDrawer });
+    const { rerender } = render(
+      <LeadHeadTail
+        session={SESSION}
+        agent={ROOT}
+        view={gView({ delegations: [] })}
+        runView={runViewOf({ isAgents: false })}
+        stop={null}
+        onDeleted={() => undefined}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More agent actions' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Notes' }));
+    expect(openDrawer).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'lead-notes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More agent actions' }));
+    await screen.findByRole('menuitem', { name: 'Notes' });
+    expect(screen.queryByRole('menuitem', { name: 'Open plan' })).toBeNull();
+
+    rerender(
+      <LeadHeadTail
+        session={SESSION}
+        agent={ROOT}
+        view={{ ...gView({ delegations: [] }), artifacts: [aPlanRow()] }}
+        runView={runViewOf({ isAgents: false })}
+        stop={null}
+        onDeleted={() => undefined}
+      />,
+    );
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Open plan' }));
+    expect(openDrawer).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: 'artifact-document' }),
+    );
   });
 });

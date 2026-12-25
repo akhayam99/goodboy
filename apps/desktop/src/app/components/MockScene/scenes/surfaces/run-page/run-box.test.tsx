@@ -105,17 +105,10 @@ describe('the message box of a run', () => {
     expect(box.textContent).toContain('Opus 5.5');
   });
 
-  it('keeps the plan, the notes and Stop on one row', async () => {
+  it('holds no plan and no notes, they are in the head menu', async () => {
     const box = await mount({ name: 'run-box-limit-420' });
 
-    const live = box.querySelector<HTMLElement>('[data-dock-live]');
-    if (live === null) {
-      throw new Error('no stop row');
-    }
-    const labels = within(live)
-      .getAllByRole('button')
-      .map((button) => button.textContent);
-    expect(labels).toEqual(['Open plan', 'See notes', 'Stop run']);
+    expect(within(box).queryByRole('button', { name: /plan|notes/i })).toBeNull();
   });
 
   it('draws a skeleton and no amount until the spend is read', async () => {

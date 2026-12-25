@@ -10,6 +10,7 @@ import { ATTACHMENT_LIMIT } from '../../../../../attachments/pendingAttachment';
 import { ComposerAttachmentCount } from '../../../../../../shared/components/ComposerSurface/ComposerAttachmentCount';
 import { ComposerFooter } from '../../../../../../shared/components/ComposerSurface/ComposerFooter';
 import type { useTurnRouting } from '../../../../../../shared/hooks/useTurnRouting';
+import type { ConversationStop } from '../../../../../../shared/types/conversationStop';
 import { ComposerPlusMenu } from '../ComposerPlusMenu';
 import { ComposerRoutingPicker } from '../../../../ComposerRoutingPicker';
 import { SendControl } from '../SendControl';
@@ -30,7 +31,8 @@ type Props = {
   readonly isDenying: boolean;
   readonly sendDisabledTitle: string | undefined;
   readonly onSend: () => void;
-  readonly onSendNow: () => void;
+  readonly stop: ConversationStop | null;
+  readonly isStopArmed: boolean;
 };
 
 export const ComposerToolbar = ({
@@ -48,7 +50,8 @@ export const ComposerToolbar = ({
   isDenying,
   sendDisabledTitle,
   onSend,
-  onSendNow,
+  stop,
+  isStopArmed,
 }: Props) => {
   const autoTree = agentId === null ? null : autoTreeOfAgent({ views, agentId });
   const isTurnRead = useIsTurnRead({ sessionId: session.id, agentId });
@@ -62,6 +65,9 @@ export const ComposerToolbar = ({
               onAttachFiles={() => fileInputRef.current?.click()}
               onInsertPrefix={onInsertPrefix}
               figmaSessionId={session.id}
+              {...(autoTree?.kind === 'root' && {
+                images: { sessionId: session.id, view: autoTree.view },
+              })}
             />
             <input
               ref={fileInputRef}
@@ -99,7 +105,8 @@ export const ComposerToolbar = ({
               isDenying={isDenying}
               sendDisabledTitle={sendDisabledTitle}
               onSend={onSend}
-              onSendNow={onSendNow}
+              stop={stop}
+              isStopArmed={isStopArmed}
             />
           </>
         }

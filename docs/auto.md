@@ -106,7 +106,7 @@ window." on the tail.
 | Page                                                  | Open it when you change                                                             |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | [starting.md](auto/starting.md)                       | **Start a run**, moving an agent to the Lead, rebase conflicts, what a start stores |
-| [messages.md](auto/messages.md)                       | A message to the Lead, the queue above the composer, Send to Lead, files            |
+| [messages.md](auto/messages.md)                       | A message to the Lead, the queue at the end of the chat, Send to Lead, files        |
 | [attachments.md](auto/attachments.md)                 | Which images a child gets: open, planned, resolved, and who moves them              |
 | [limits.md](auto/limits.md)                           | The spend limit, No limit, the session cap, money on screen                         |
 | [chat.md](auto/chat.md)                               | The Lead's page, glance line, dock, cards and Overview row                          |

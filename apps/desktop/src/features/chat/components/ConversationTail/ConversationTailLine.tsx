@@ -7,7 +7,7 @@ type Props = {
   readonly agentId: AgentId;
 };
 
-export const ConversationDockLine = ({ sessionId, agentId }: Props) => {
+export const ConversationTailLine = ({ sessionId, agentId }: Props) => {
   const agent = useAppStore((state) =>
     state.sessionPhaseRuns[sessionId]?.find((candidate) => candidate.id === agentId),
   );

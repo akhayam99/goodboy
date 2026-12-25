@@ -1,8 +1,7 @@
-import { ActionSlotSkeleton, Button } from '@goodboy/ui';
-import { DeliveryActions } from '../../../../../shared/components/DeliveryActions';
+import { ActionSlotSkeleton, IconButton } from '@goodboy/ui';
+import { OctagonX } from '@goodboy/ui/icons';
 import { SendStopControl } from '../../../../../shared/components/SendStopControl';
-import { formatCombo } from '../../../../../shared/keyboard/formatCombo';
-import { shortcutGlyphs } from '../../../../../shared/keyboard/registry';
+import type { ConversationStop } from '../../../../../shared/types/conversationStop';
 import { NAMES } from '../../../../../shared/utils/names';
 
 type Props = {
@@ -11,9 +10,12 @@ type Props = {
   readonly canSend: boolean;
   readonly isDenying?: boolean;
   readonly sendDisabledTitle?: string;
+  readonly stop: ConversationStop | null;
+  readonly isStopArmed: boolean;
   readonly onSend: () => void;
-  readonly onSendNow: () => void;
 };
+
+const QUEUES = 'Send. It waits for this reply';
 
 export const SendControl = ({
   isTurnRead,
@@ -21,34 +23,44 @@ export const SendControl = ({
   canSend,
   isDenying = false,
   sendDisabledTitle,
+  stop,
+  isStopArmed,
   onSend,
-  onSendNow,
 }: Props) => {
   if (!isTurnRead) {
     return <ActionSlotSkeleton gateKey="composer-send" size="sm" words="one" />;
   }
-  if (isRunning) {
-    return canSend ? (
-      <DeliveryActions
-        canSend={canSend}
-        readNowLabel="Send now"
-        readNowHint="Stop and read this now"
-        queueHint="Waits for the reply"
-        queueKeys={formatCombo({ combo: 'Enter' })}
-        readNowKeys={shortcutGlyphs('composer.submit')}
-        onQueue={onSend}
-        onReadNow={onSendNow}
-      />
-    ) : null;
-  }
-
-  if (isDenying && canSend) {
+  if (stop !== null && !canSend) {
     return (
-      <Button variant="primary" size="sm" onClick={onSend}>
-        {NAMES.sendAndDeny}
-      </Button>
+      <>
+        {isStopArmed ? (
+          <span role="status" className="min-w-0 truncate text-meta text-muted-foreground">
+            {NAMES.escAgainToStop}
+          </span>
+        ) : null}
+        {stop.phase === 'stalled' ? (
+          <IconButton icon={OctagonX} label={NAMES.forceStop} onClick={stop.stop} tone="danger" />
+        ) : (
+          <SendStopControl
+            canSend={false}
+            stop={{
+              isStopping: stop.phase === 'stopping',
+              label: stop.label,
+              onStop: stop.stop,
+            }}
+            onSend={onSend}
+          />
+        )}
+      </>
     );
   }
-
-  return <SendStopControl canSend={canSend} disabledReason={sendDisabledTitle} onSend={onSend} />;
+  return (
+    <SendStopControl
+      canSend={canSend}
+      disabledReason={sendDisabledTitle}
+      {...(isDenying && { label: NAMES.sendAndDeny })}
+      {...(isRunning && { hint: QUEUES })}
+      onSend={onSend}
+    />
+  );
 };

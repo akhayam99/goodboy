@@ -21,7 +21,8 @@ import { aView } from '../../../../../auto/testing/autoViewFixtures';
 import { registerSendNowPort, type SendNowPort } from '../../../../../auto/sendNowPort';
 import { registerWithdrawPort, type WithdrawPort } from '../../../../../auto/withdrawPort';
 import { registerTreeRetryPort, type TreeRetryPort } from '../../../../../auto/treeRetryPort';
-import { useQueuedRows, type QueuedRows } from '.';
+import type { QueuedRows } from '../../../../queuedMessages/queuedRows';
+import { useQueuedRows } from '.';
 
 const SESSION = brandId<SessionId>({ value: 'session-harborline' });
 

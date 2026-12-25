@@ -28,7 +28,7 @@ import {
   autoTurnEnds,
   childTurnEnds,
 } from '../../../../store/runtime/auto/testing/runtimeWorld';
-import { ConversationDock } from './index';
+import { TailUnderTest } from './testing/TailUnderTest';
 
 const AGENT_ID = brandId<AgentId>({ value: 'agent-implementer' });
 const RUN_ID = brandId<ProviderRunId>({ value: 'run-ask' });
@@ -56,68 +56,42 @@ afterEach(() => {
 
 const renderDock = ({ hasAsks = true }: { readonly hasAsks?: boolean } = {}) =>
   render(
-    <ConversationDock
+    <TailUnderTest
       session={session}
       agentId={AGENT_ID}
       lead={<p data-dock-row="">Started by Auto.</p>}
       hasAsks={hasAsks}
       live={null}
       stop={null}
-      isStopArmed={false}
       failure={null}
     />,
   );
 
-describe('ConversationDock', () => {
-  it('holds no row when nothing asks and no lead is given', () => {
-    const { container } = render(
-      <ConversationDock
+describe('ConversationTail', () => {
+  it('adds nothing to the chat when there is nothing to say', () => {
+    render(
+      <TailUnderTest
         session={session}
         agentId={AGENT_ID}
         lead={undefined}
         hasAsks
         live={null}
         stop={null}
-        isStopArmed={false}
         failure={null}
       />,
     );
 
-    expect(container.querySelector('[data-dock-row]')).toBeNull();
+    expect(document.querySelector('[data-chat-tail]')?.childElementCount).toBe(0);
   });
 
-  it('keeps Stop outside the scroll, so a long ask never pushes it away', () => {
-    render(
-      <ConversationDock
-        session={session}
-        agentId={AGENT_ID}
-        lead={<p data-dock-row="">A long ask.</p>}
-        hasAsks={false}
-        live={{ phrase: 'Thinking', startedAt: null, waitingFor: null, stepAgentId: null }}
-        stop={{
-          label: 'Stop',
-          phase: 'idle',
-          sentence: null,
-          stop: () => undefined,
-        }}
-        isStopArmed={false}
-        failure={null}
-      />,
-    );
-
-    const ask = screen.getByText('A long ask.');
-    const stop = screen.getByRole('button', { name: 'Stop' });
-    expect(ask.parentElement?.contains(stop)).toBe(false);
-  });
-
-  it('keeps the lead in the dock', () => {
+  it('draws what the page gives at the end of the chat', () => {
     renderDock();
 
     screen.getByText('Started by Auto.');
   });
 });
 
-describe('Auto child recovery through the dock', () => {
+describe('Auto child recovery at the end of the chat', () => {
   it.each(['no_closing_envelope', 'process_error'])(
     'creates an Auto attempt after one Retry for %s',
     async (reason) => {
@@ -182,14 +156,13 @@ describe('Auto child recovery through the dock', () => {
         },
       });
       render(
-        <ConversationDock
+        <TailUnderTest
           session={targetSession}
           agentId={agentId}
           lead={null}
           hasAsks={false}
           live={null}
           stop={null}
-          isStopArmed={false}
           failure={
             reason === 'process_error'
               ? {
@@ -249,7 +222,7 @@ describe('Auto child recovery by outcome', () => {
     readonly reason?: string | null;
     readonly settledAt?: number | null;
     readonly isReplaced?: boolean;
-    readonly failure?: ComponentProps<typeof ConversationDock>['failure'];
+    readonly failure?: ComponentProps<typeof TailUnderTest>['failure'];
   }) => {
     const returned = {
       ...aDelegation({
@@ -281,14 +254,13 @@ describe('Auto child recovery by outcome', () => {
       },
     });
     render(
-      <ConversationDock
+      <TailUnderTest
         session={session}
         agentId={AGENT_ID}
         lead={null}
         hasAsks={false}
         live={null}
         stop={null}
-        isStopArmed={false}
         failure={failure}
       />,
     );

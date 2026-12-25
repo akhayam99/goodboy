@@ -12,6 +12,8 @@ import {
   brandId,
   type AgentId,
   type IsoDateTime,
+  type OpenQuestion,
+  type OpenQuestionId,
   type ProviderRunId,
   type TurnEvent,
 } from '@goodboy/types';
@@ -23,17 +25,11 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import type { ConversationDecision } from '../../../../decisions/conversationDecision';
-import { DecisionDeskContext } from '../../../../decisions/decisionDeskContext';
-import { DecisionListContext } from '../../../../decisions/decisionListContext';
-import {
-  DecisionAsk,
-  useDecisionDesk,
-  useDecisionRows,
-} from '../../../../decisions/decisionSurfaces';
+import { DecisionAsk, DecisionScope } from '../../../../decisions/decisionSurfaces';
 import { useAnnouncementStore } from '../../../../../shared/lib/announcer';
 import { saidDecisions } from '../../../../decisions/saidDecisions';
 import { aDelegation, aView } from '../../../../auto/testing/autoViewFixtures';
-import { useAskDecisions } from '.';
+import { useConversationDecisions } from '.';
 
 const LEAD = brandId<AgentId>({ value: 'agent-lead' });
 const TESTER = brandId<AgentId>({ value: 'agent-tester' });
@@ -110,19 +106,21 @@ type ChatProps = {
 const NONE: ReadonlyArray<ConversationDecision> = [];
 
 const Chat = ({ given = NONE, isAskInChat = true }: ChatProps) => {
-  const desk = useDecisionDesk({ scope: session.id });
-  const decisions = useAskDecisions({ sessionId: session.id, agentId: LEAD, isAskInChat, given });
-  const { list, insertions } = useDecisionRows({ desk, decisions });
+  const { desk, list, insertions } = useConversationDecisions({
+    sessionId: session.id,
+    agentId: LEAD,
+    isAskInChat,
+    given,
+    insertions: undefined,
+  });
   return (
-    <DecisionDeskContext.Provider value={desk}>
-      <DecisionListContext.Provider value={list}>
-        {insertions.map((insertion) => (
-          <div key={insertion.key} data-row={insertion.key} data-before={insertion.beforeMs}>
-            {typeof insertion.node === 'function' ? null : insertion.node}
-          </div>
-        ))}
-      </DecisionListContext.Provider>
-    </DecisionDeskContext.Provider>
+    <DecisionScope desk={desk} list={list}>
+      {(insertions ?? []).map((insertion) => (
+        <div key={insertion.key} data-row={insertion.key} data-before={insertion.beforeMs}>
+          {typeof insertion.node === 'function' ? null : insertion.node}
+        </div>
+      ))}
+    </DecisionScope>
   );
 };
 
@@ -144,6 +142,30 @@ describe('the decisions of a chat', () => {
     fireEvent.click(screen.getByRole('button', { name: /What comes next\? waits after/ }));
     expect(openCards()).toEqual(['What comes next?']);
     screen.getByText('1 of 2');
+  });
+
+  it('opens the question you were sent to, though an older ask waits', () => {
+    leadAsks();
+    const question = {
+      id: brandId<OpenQuestionId>({ value: 'oq-retry' }),
+      sessionId: session.id,
+      createdByAgentId: LEAD,
+      text: 'How many attempts before it stops?',
+      suggestedAnswers: ['Stop after 5'],
+      isBlocking: false,
+      userAnswer: null,
+      status: 'open',
+      createdAt: AT,
+    } as const satisfies OpenQuestion;
+    useAppStore.setState({ sessionOpenQuestions: { [session.id]: [question] } });
+    render(<Chat />);
+    expect(openCards()).toEqual(['Run this command?']);
+
+    act(() => {
+      useAppStore.getState().requestOpenQuestionScroll({ questionId: question.id, agentId: LEAD });
+    });
+
+    expect(openCards()).toEqual(['How many attempts before it stops?']);
   });
 
   it('puts what stops the whole run first, however late it came', () => {

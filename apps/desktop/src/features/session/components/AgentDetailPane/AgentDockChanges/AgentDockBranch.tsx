@@ -12,12 +12,12 @@ export const AgentDockBranch = ({ sessionId, branch }: Props) => {
   const navigate = useAppStore((state) => state.navigate);
   const open = () =>
     navigate({ to: branchPlace({ sessionId, mountPath: branch.worktreePath, tab: 'files' }) });
-  const tint = tintClasses(branch.hasConflicts ? 'warning' : 'success');
+  const hasConflicts = branch.kind === 'conflicts';
+  const tint = tintClasses(hasConflicts ? 'warning' : 'success');
   return (
     <Button
-      data-dock-row=""
       data-dock-line="changes"
-      data-has-conflicts={branch.hasConflicts ? '' : undefined}
+      data-has-conflicts={hasConflicts ? '' : undefined}
       variant="quiet"
       size="sm"
       className="min-h-7 min-w-0 justify-start gap-2 text-ui"
@@ -29,7 +29,7 @@ export const AgentDockBranch = ({ sessionId, branch }: Props) => {
         className={cn('inline-block size-1.5 shrink-0 rounded-full', tint.dot)}
       />
       <span className="min-w-0 truncate text-foreground">{branch.branch}</span>
-      <span className={cn('shrink-0', branch.hasConflicts ? tint.text : 'text-muted-foreground')}>
+      <span className={cn('shrink-0', hasConflicts ? tint.text : 'text-muted-foreground')}>
         {branch.sentence}
       </span>
     </Button>

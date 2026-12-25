@@ -1,7 +1,7 @@
 # Messages to the Lead
 
 > **Read this when** you change what happens to a message typed to the Lead:
-> how it is queued and delivered, the one queue above the composer, Edit,
+> how it is queued and delivered, the one queue at the end of the chat, Edit,
 > Remove, Send now, Send to Lead, the files a message carries, or the reminder
 > a helper gets when it did not close its work. **Not for** a message to a child
 > of the tree ([children.md](children.md#talking-to-a-child)) or the Lead's
@@ -83,8 +83,8 @@ A row written before 0.43.1 has no origin and shows no note.
 
 ## One queue
 
-The chat holds only what Auto has read. Everything not delivered sits above the
-composer in one list in send order (`QueuedMessages`, rows from `queuedRowsOf`):
+The transcript holds only what Auto has read. Everything not delivered sits at the end of
+the chat as grey bubbles in send order (`QueuedBubbles`, rows from `queuedRowsOf`):
 the tree's `user` outbox rows (`pendingMessages`, with images), then the agent
 queue (`store/slices/agentQueue`, used while the root's turn runs).
 
@@ -115,7 +115,7 @@ linked task.
 
 A row reads one status word: "Waits for this reply", "Waits for <task of the
 child>" or "Waits for 2 agents" (`pendingMessageLineOf`, `waitingForOf`), or
-"Not delivered" with the reason in its tooltip.
+"Not delivered" with the reason after it.
 
 **Send now** (`runtime.sendNow`, `registerSendNowPort`, the window bridge)
 delivers one row at once as its own Auto turn and leaves the children running.

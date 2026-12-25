@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event';
 import type { IsoDateTime, ProviderRunId, Session } from '@goodboy/types';
 import { NO_RUN_FACTS } from './testing/noRunFacts';
-import { QUIET_DOCK } from '../ConversationDock/testing/quietDock';
+import { QUIET_DOCK } from '../ConversationTail/testing/quietDock';
 
 vi.mock('../../../suggestions', () => ({ useSessionSuggestions: () => [] }));
 vi.mock('./hooks/useSessionFigmaFrame', () => ({ useSessionFigmaFrame: () => null }));
@@ -423,20 +423,6 @@ describe('ChatInput, input wiring', () => {
           startedAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
         },
       });
-
-    it('shows no send control on an empty box, and the box keeps its place when you type', async () => {
-      const user = userEvent.setup();
-      render(<ChatInput session={runningSession()} composerDock={QUIET_DOCK} />);
-
-      screen.getByRole('button', { name: 'Stop' });
-      await user.type(screen.getByRole('textbox'), 'keep the flag');
-
-      expect(screen.getByRole('button', { name: /^Queue/ })).toBeDefined();
-      expect(screen.getByRole('button', { name: /^Send now/ }).hasAttribute('disabled')).toBe(
-        false,
-      );
-      expect(screen.queryByText(/Queue waits for this turn to end/)).toBeNull();
-    });
 
     it('queues on Enter', async () => {
       const user = userEvent.setup();
@@ -1247,10 +1233,16 @@ describe('ChatInput, composer flows', () => {
       takeQueuedMessage: vi.fn(() => queued),
     });
     const user = userEvent.setup();
-    render(<ChatInput session={runningSession()} />);
+    render(
+      <ChatInput
+        session={runningSession()}
+        composerDock={{ ...QUIET_DOCK, slot: document.body }}
+      />,
+    );
     const textarea = screen.getByRole('textbox') as HTMLTextAreaElement;
 
-    await user.click(screen.getByRole('button', { name: 'queued words' }));
+    screen.getByText('queued words');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
 
     expect(mockStore.getState().takeQueuedMessage).toHaveBeenCalledWith(
       expect.objectContaining({ sessionId: 'session-1', agentId: 'agent-1', itemId: 'q-1' }),
@@ -1283,7 +1275,7 @@ describe('ChatInput, composer flows', () => {
     expect(textarea.getAttribute('placeholder')).toBe(ARCHIVED_SESSION_REASON);
   });
 
-  it('puts one labeled Stop in the dock that stops the turn', async () => {
+  it('puts one labeled Stop in the box that stops the turn', async () => {
     const user = userEvent.setup();
     render(<ChatInput session={runningSession()} composerDock={QUIET_DOCK} />);
 

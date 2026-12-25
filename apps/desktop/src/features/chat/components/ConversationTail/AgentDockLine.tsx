@@ -1,5 +1,5 @@
-import { cn, tintClasses } from '@goodboy/ui';
 import type { Agent, SessionId } from '@goodboy/types';
+import { DockStateLine } from '../../../../shared/components/DockStateLine';
 import type { GlanceState } from '../../../session/glance/glanceOf';
 import { useConversationAsks } from '../../../../store/hooks/useConversationAsks';
 import { useConversationGlance } from '../../../../store/hooks/useConversationGlance';
@@ -21,19 +21,8 @@ export const AgentDockLine = ({ sessionId, agent }: Props) => {
     return null;
   }
   return (
-    <div
-      data-dock-row=""
-      data-dock-line={glance.state}
-      data-dock-word={glance.word}
-      className="flex min-h-7 min-w-0 items-center gap-2 text-ui"
-    >
-      <span
-        aria-hidden="true"
-        className={cn('inline-block size-1.5 shrink-0 rounded-full', tintClasses(glance.tone).dot)}
-      />
-      <span role="status" aria-live="polite" className="min-w-0 truncate text-foreground">
-        {glance.sentence}
-      </span>
+    <div data-dock-word={glance.word}>
+      <DockStateLine state={glance.state} tone={glance.tone} sentence={glance.sentence} />
     </div>
   );
 };

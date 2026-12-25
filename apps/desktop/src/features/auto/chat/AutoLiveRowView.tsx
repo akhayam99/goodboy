@@ -15,7 +15,7 @@ export const AutoLiveRowView = ({ facts }: Props) => (
     data-live-state={facts.state}
     className="flex min-h-7 min-w-0 items-center gap-tight text-ui"
   >
-    <span className="flex size-5 shrink-0 items-center justify-center" aria-hidden>
+    <span className="flex h-5 w-7 shrink-0 items-center justify-center" aria-hidden>
       <TailGlyph state={facts.state} />
     </span>
     <TruncatedText

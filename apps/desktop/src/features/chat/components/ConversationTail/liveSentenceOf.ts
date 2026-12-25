@@ -6,7 +6,7 @@ type Params = {
   readonly stop: ConversationStop;
 };
 
-export const dockLiveSentenceOf = ({ live, stop }: Params): string => {
+export const liveSentenceOf = ({ live, stop }: Params): string => {
   if (stop.phase === 'stopping') {
     return 'Stopping';
   }

@@ -9,6 +9,7 @@ import { DecisionPast } from '../../components/DecisionPast';
 type Params = {
   readonly desk: DecisionDesk;
   readonly decisions: ReadonlyArray<ConversationDecision>;
+  readonly wantedId?: string | null;
 };
 
 type Result = Readonly<{
@@ -31,7 +32,7 @@ const beforeMsOf = ({ decision }: BeforeParams): number | null =>
 
 const NO_PAST: ReadonlyArray<Past> = [];
 
-export const useDecisionRows = ({ desk, decisions }: Params): Result => {
+export const useDecisionRows = ({ desk, decisions, wantedId = null }: Params): Result => {
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [past, setPast] = useState(NO_PAST);
   const shown = useRef<ReadonlyMap<string, number | null>>(new Map());
@@ -56,6 +57,12 @@ export const useDecisionRows = ({ desk, decisions }: Params): Result => {
       return gone.length === 0 && kept.length === current.length ? current : [...kept, ...gone];
     });
   }, [desk, ordered]);
+
+  useLayoutEffect(() => {
+    if (wantedId !== null) {
+      setChosenId(wantedId);
+    }
+  }, [wantedId]);
 
   const openId = ordered.some((decision) => decision.id === chosenId)
     ? chosenId
