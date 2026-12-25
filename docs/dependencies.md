@@ -168,6 +168,12 @@ The website draws the same glyphs: `website/scripts/sync-icons.mjs` copies the
 generated drawings it imports, under the names `@goodboy/ui/icons` exports,
 into the site mocks, so the site has no icon dependency of its own.
 
+`tokio-rustls` 0.26, `rustls` 0.23 (features `ring`, `std` and `tls12`) and
+`webpki-roots` 1 are direct dependencies of `goodboy-desktop` for the mail
+reader (`apps/desktop/src-tauri/src/mail/dial.rs`), which speaks IMAP over TLS. All three were already
+in the lock file through `reqwest`, so this adds zero new crates. The IMAP
+client and the MIME reader are ours.
+
 ## Speech engine helper
 
 The helper in `apps/desktop/src-tauri/helpers/transcribe` is a separate crate

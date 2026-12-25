@@ -1,0 +1,250 @@
+use std::collections::BTreeMap;
+
+use super::authres::verdict_of;
+use super::imap::bodystructure::Leaf;
+use super::mime::address::{domain_of, parse_addresses, Mailbox};
+use super::mime::charset::{decode_charset, decode_unlabelled};
+use super::mime::headers::Headers;
+use super::mime::html::text_of_html;
+use super::mime::invite::{invite_of, method_of};
+use super::mime::links::LinkHosts;
+use super::mime::transfer::decode_transfer;
+use super::mime::words::{decode_words, tidy_line};
+use super::wire::{MailAttachment, MailBoxName, MailFrom, MailInvite, MailMessage};
+
+const HEADER_NAMES: [&str; 5] = [
+    "list-id",
+    "list-unsubscribe",
+    "precedence",
+    "auto-submitted",
+    "x-github-reason",
+];
+const HOST_PREFIX: &str = "x-gitlab-";
+const HOST_SECRET: &str = "x-gitlab-reply-key";
+const MAX_HEADER_CHARS: usize = 500;
+const MAX_HEADERS: usize = 50;
+const MAX_ID_CHARS: usize = 500;
+const MAX_REFS: usize = 50;
+const MAX_ATTACHMENTS: usize = 50;
+
+pub(crate) struct RawMail<'a> {
+    pub account_id: &'a str,
+    pub imap_host: &'a str,
+    pub mailbox: MailBoxName,
+    pub uid: u32,
+    pub at: i64,
+    pub header: &'a [u8],
+    pub leaves: &'a [Leaf],
+    pub body: Option<(&'a Leaf, &'a [u8])>,
+    pub calendar: Option<&'a [u8]>,
+}
+
+pub(crate) struct BodyText {
+    pub text: String,
+    pub is_cut: bool,
+    pub hosts: Vec<String>,
+}
+
+fn clip(mut text: String, max_bytes: usize) -> (String, bool) {
+    if text.len() <= max_bytes {
+        return (text, false);
+    }
+    let end = (0..=max_bytes)
+        .rev()
+        .find(|index| text.is_char_boundary(*index))
+        .unwrap_or_default();
+    text.truncate(end);
+    (text, true)
+}
+
+fn plain_text(decoded: String) -> String {
+    decoded
+        .replace("\r\n", "\n")
+        .chars()
+        .filter(|character| !character.is_control() || matches!(character, '\n' | '\t'))
+        .collect::<String>()
+        .trim_end()
+        .to_string()
+}
+
+pub(crate) fn body_text(leaf: &Leaf, bytes: &[u8], max_bytes: usize) -> BodyText {
+    let is_partial = leaf.size > bytes.len() as u64;
+    let raw = decode_transfer(bytes, &leaf.encoding);
+    let mut decoded = match leaf.param("charset") {
+        Some(label) => decode_charset(&raw, &label),
+        None => decode_unlabelled(&raw),
+    };
+    if is_partial {
+        let whole = decoded.trim_end_matches('\u{fffd}').len();
+        decoded.truncate(whole);
+    }
+    let (text, hosts) = match leaf.mime_type == "text/html" {
+        true => {
+            let page = text_of_html(&decoded);
+            (page.text, page.hosts)
+        }
+        false => {
+            let text = plain_text(decoded);
+            let mut hosts = LinkHosts::default();
+            hosts.scan(&text);
+            (text, hosts)
+        }
+    };
+    let (text, is_clipped) = clip(text, max_bytes);
+    BodyText {
+        text,
+        is_cut: is_partial || is_clipped,
+        hosts: hosts.into_hosts(),
+    }
+}
+
+fn bare_id(text: &str) -> Option<String> {
+    let id: String = text
+        .chars()
+        .filter(|character| !character.is_whitespace() && !character.is_control())
+        .take(MAX_ID_CHARS)
+        .collect();
+    (!id.is_empty()).then_some(id)
+}
+
+fn bracketed_ids(value: &[u8]) -> Vec<String> {
+    String::from_utf8_lossy(value)
+        .split('<')
+        .skip(1)
+        .filter_map(|part| bare_id(part.split_once('>')?.0))
+        .collect()
+}
+
+fn message_id(headers: &Headers) -> Option<String> {
+    let value = headers.first("message-id")?;
+    bracketed_ids(value)
+        .into_iter()
+        .next()
+        .or_else(|| bare_id(&String::from_utf8_lossy(value)))
+}
+
+fn refs_of(headers: &Headers) -> Vec<String> {
+    let mut refs: Vec<String> = Vec::new();
+    for name in ["references", "in-reply-to"] {
+        for id in headers.all(name).flat_map(bracketed_ids) {
+            if !refs.contains(&id) {
+                refs.push(id);
+            }
+        }
+    }
+    if refs.len() > MAX_REFS {
+        refs.drain(1..=refs.len() - MAX_REFS);
+    }
+    refs
+}
+
+fn kept_headers(headers: &Headers) -> BTreeMap<String, String> {
+    let mut kept = BTreeMap::new();
+    for (name, value) in headers.entries() {
+        let is_wanted =
+            HEADER_NAMES.contains(&name) || (name.starts_with(HOST_PREFIX) && name != HOST_SECRET);
+        if !is_wanted || kept.len() >= MAX_HEADERS || kept.contains_key(name) {
+            continue;
+        }
+        let value: String = tidy_line(&decode_words(value))
+            .chars()
+            .take(MAX_HEADER_CHARS)
+            .collect();
+        kept.insert(name.to_string(), value);
+    }
+    kept
+}
+
+fn mailboxes(headers: &Headers, name: &str) -> Vec<Mailbox> {
+    headers.all(name).flat_map(parse_addresses).collect()
+}
+
+fn addresses(headers: &Headers, name: &str) -> Vec<String> {
+    mailboxes(headers, name)
+        .into_iter()
+        .map(|mailbox| mailbox.address)
+        .collect()
+}
+
+fn attachments_of(leaves: &[Leaf], body: Option<&Leaf>) -> Vec<MailAttachment> {
+    leaves
+        .iter()
+        .filter(|leaf| body.is_none_or(|body| body.section != leaf.section))
+        .filter_map(|leaf| {
+            let name = leaf.filename();
+            if name.is_none() && !leaf.is_attached {
+                return None;
+            }
+            let size = match leaf.encoding.as_str() {
+                "base64" => leaf.size.saturating_mul(57) / 78,
+                _ => leaf.size,
+            };
+            Some(MailAttachment {
+                name: name.unwrap_or_else(|| "attachment".to_string()),
+                mime_type: leaf.mime_type.clone(),
+                size,
+            })
+        })
+        .take(MAX_ATTACHMENTS)
+        .collect()
+}
+
+fn invite(leaves: &[Leaf], calendar: Option<&[u8]>) -> Option<MailInvite> {
+    let leaf = leaves.iter().find(|leaf| leaf.is_calendar())?;
+    let raw = decode_transfer(calendar?, &leaf.encoding);
+    let declared = leaf.param("method").and_then(|value| method_of(&value));
+    invite_of(&decode_unlabelled(&raw), declared)
+}
+
+fn box_word(mailbox: MailBoxName) -> &'static str {
+    match mailbox {
+        MailBoxName::Inbox => "inbox",
+        MailBoxName::Sent => "sent",
+    }
+}
+
+pub(crate) fn message_of(raw: RawMail<'_>, max_text_bytes: usize) -> MailMessage {
+    let headers = Headers::parse(raw.header);
+    let senders = mailboxes(&headers, "from");
+    let is_one_sender = senders.len() == 1 && headers.all("from").count() == 1;
+    let from = senders.into_iter().next().unwrap_or_default();
+    let from_domain = domain_of(&from.address)
+        .filter(|_| is_one_sender)
+        .unwrap_or_default();
+    let verdict = verdict_of(&headers, raw.imap_host, &from_domain);
+    let body = raw
+        .body
+        .map(|(leaf, bytes)| body_text(leaf, bytes, max_text_bytes));
+    let (text, is_text_cut, link_hosts) = match body {
+        Some(body) => (body.text, body.is_cut, body.hosts),
+        None => (String::new(), false, Vec::new()),
+    };
+    MailMessage {
+        id: message_id(&headers)
+            .unwrap_or_else(|| format!("uid:{}:{}", box_word(raw.mailbox), raw.uid)),
+        account_id: raw.account_id.to_string(),
+        mailbox: raw.mailbox,
+        uid: raw.uid,
+        from: MailFrom {
+            name: from.name,
+            address: from.address,
+        },
+        to: addresses(&headers, "to"),
+        cc: addresses(&headers, "cc"),
+        reply_to: addresses(&headers, "reply-to").into_iter().next(),
+        subject: headers.text("subject"),
+        at: raw.at,
+        text,
+        is_text_cut,
+        headers: kept_headers(&headers),
+        refs: refs_of(&headers),
+        invite: invite(raw.leaves, raw.calendar),
+        is_verified: verdict.is_verified,
+        signed_by: verdict.signed_by,
+        link_hosts,
+        attachments: attachments_of(raw.leaves, raw.body.map(|(leaf, _)| leaf)),
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -85,6 +85,18 @@ a new range changes both lists.
   request, the one GitHub redirect and the streamed body. A redirect gets what
   is left, and a lookup also stops after 5 s (`DNS_TIMEOUT`).
 
+## From a mail server
+
+Everything an IMAP server sends is written by a stranger. The reader in
+`apps/desktop/src-tauri/src/mail/` caps each line, literal, response and session,
+the depth and count of parsed values and the parts of one mail, and puts a
+deadline on each step and each account. HTML becomes text in Rust, and nothing a
+mail names is fetched. An `Authentication-Results` header is trusted only when
+its server id belongs to the host the mail was read from, and for each check
+only the topmost one counts. The raw header never reaches the webview. A cargo
+test fails on any command that would change or select a mailbox, and on an
+append outside the draft writer.
+
 ## In a browser tab
 
 The page runtime (`browser/page_runtime/`, joined by `console::tab_script`)

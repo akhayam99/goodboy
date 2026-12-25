@@ -61,6 +61,9 @@ portable-pty = "0.9"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "net", "io-util", "sync", "time"] }
 snow = "0.9"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 rand = "0.10"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
