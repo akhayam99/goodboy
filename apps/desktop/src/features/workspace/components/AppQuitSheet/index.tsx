@@ -16,13 +16,12 @@ export const AppQuitSheet = () => {
     let stop: () => void = () => undefined;
     void listenAppQuit({
       onAsk: ({ count: asked }) => setCount(asked),
-      onStop: async () => {
-        await stopWork({
+      onStop: () =>
+        stopWork({
           getState: useAppStore.getState,
           scope: { kind: 'all' },
           reason: 'leave',
-        });
-      },
+        }),
     }).then((off) => {
       if (!isCurrent) {
         off();
