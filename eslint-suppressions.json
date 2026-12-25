@@ -2531,7 +2531,7 @@
   },
   "apps/desktop/src/features/diff/hooks/useSessionDiff/index.ts": {
     "@typescript-eslint/naming-convention": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/desktop/src/features/diff/lib/changeTree.ts": {
@@ -2557,9 +2557,6 @@
   "apps/desktop/src/features/diff/lib/reviewedFiles.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 4
     }
   },
   "apps/desktop/src/features/explore/explore.ts": {

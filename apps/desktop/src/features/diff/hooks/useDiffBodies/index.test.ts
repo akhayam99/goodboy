@@ -85,6 +85,7 @@ const open = (initial: HookProps) =>
         worktreePath: WORKTREE,
         baseBranch: null,
         sourceKey: 'source',
+        isPatchRead: true,
       }),
     { initialProps: initial },
   );

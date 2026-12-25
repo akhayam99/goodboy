@@ -1,3 +1,4 @@
+import { changePrTarget } from './changePrTarget';
 import { clearGithubToken } from './clearGithubToken';
 import { closePr } from './closePr';
 import { convertPrToDraft } from './convertPrToDraft';
@@ -35,6 +36,7 @@ export const createGithubSlice = ({ set, get }: SliceDeps) => {
     reopenPr: reopenPr(set, get),
     editPr: editPr(set, get),
     requestReview: requestReview(set, get),
+    changePrTarget: changePrTarget({ get }),
     refreshDormantPullRequests: refreshDormantPullRequests(get),
   };
 };

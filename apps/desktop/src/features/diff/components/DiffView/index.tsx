@@ -19,6 +19,8 @@ import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { useScrollAnchor } from '../../../../shared/hooks/useScrollAnchor';
 
 import { useDiffWrap } from '../../hooks/useDiffWrap';
+import { useDiffFindSource } from '../../hooks/useDiffFindSource';
+import { useFollowScroll } from '../../hooks/useFollowScroll';
 import { useRequestSeenBodies } from '../../hooks/useRequestSeenBodies';
 import type { FileSidesLoader } from '../../hooks/useFileSides';
 import { PeekHost, type IdentifierPeekConfig } from '../IdentifierPeek/PeekHost';
@@ -36,7 +38,6 @@ export type { DiffComments, DiffThread } from './types';
 const BATCH_SIZE = 20;
 const SETTLE_FRAMES = 30;
 const STABLE_FRAMES = 3;
-const USER_SCROLL_EVENTS = ['wheel', 'touchmove', 'pointerdown', 'keydown'] as const;
 const FILE_CARD_SELECTOR = '[data-file-card]';
 
 type Props = {
@@ -203,35 +204,12 @@ export const DiffView = ({
   const holdForJump = useCallback(() => lockedPath.current !== null, []);
   useScrollAnchor({ viewportRef, rowSelector: FILE_CARD_SELECTOR, shouldHold: holdForJump });
 
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    if (viewport === null) {
-      return;
-    }
-    let frame: number | null = null;
-    const onScroll = () => {
-      if (lockedPath.current !== null || frame !== null) {
-        return;
-      }
-      frame = requestAnimationFrame(() => {
-        frame = null;
-        syncActivePath();
-      });
-    };
-    for (const name of USER_SCROLL_EVENTS) {
-      viewport.addEventListener(name, releaseJump, { passive: true });
-    }
-    viewport.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      for (const name of USER_SCROLL_EVENTS) {
-        viewport.removeEventListener(name, releaseJump);
-      }
-      viewport.removeEventListener('scroll', onScroll);
-      if (frame !== null) {
-        cancelAnimationFrame(frame);
-      }
-    };
-  }, [releaseJump, syncActivePath]);
+  useFollowScroll({
+    viewportRef,
+    lockedPath,
+    onTakeOver: releaseJump,
+    onScrolled: syncActivePath,
+  });
 
   useEffect(() => {
     if (mountedCount >= files.length) {
@@ -427,8 +405,23 @@ export const DiffView = ({
     });
   }, [focusLine, focusPath, focusThreadId, onFocusHandled, pathsKey, scrollToFile]);
 
+  const setBody = useDiffFindSource({
+    isOn: !isPeek,
+    measureRef: inner.ref,
+    fileRefs,
+    files,
+    wholePatch: bodies?.wholePatch,
+    onReveal: ({ line: { path, spot } }) => {
+      setReveal({ path, threadId: null, line: null, spot });
+      bodies?.request({ path });
+      if (!fileRefs.current.has(path)) {
+        scrollToFile(path);
+      }
+    },
+  });
+
   const body = (
-    <div ref={inner.ref} data-reading-region="" className="flex flex-col gap-2 pb-6">
+    <div ref={setBody} data-reading-region="" className="flex flex-col gap-2 pb-6">
       <GoneFileThreads
         comments={shownComments}
         focusThreadId={focusThreadId}
@@ -458,7 +451,7 @@ export const DiffView = ({
         />
       ))}
       {mountedCount < files.length ? (
-        <div className="flex flex-col gap-2" aria-label="Loading more files">
+        <div data-find-skip="" className="flex flex-col gap-2" aria-label="Loading more files">
           <Skeleton className="h-9 w-full rounded-md" />
           <span className="text-center text-meta tabular-nums text-muted-foreground">
             {mountedCount} of {files.length} files

@@ -70,6 +70,7 @@ export type DiffReveal = {
   readonly path: string;
   readonly threadId: string | null;
   readonly line: number | null;
+  readonly spot?: string;
 };
 
 export type DiffLineTarget = {
@@ -86,8 +87,12 @@ export type DiffComments = {
   readonly allowFileLevel: boolean;
   readonly isReadOnly?: boolean;
   readonly fileComposer?: { readonly label: string; readonly submitLabel: string };
-  readonly onSubmit: (filePath: string, anchor: DiffCommentAnchor | null, body: string) => void;
-  readonly onAskAgent?: (target: DiffLineTarget) => void;
+  readonly onSubmit: (
+    filePath: string,
+    anchor: DiffCommentAnchor | null,
+    body: string,
+  ) => Promise<void>;
+  readonly onAskAgent?: (target: DiffLineTarget) => boolean;
   readonly onEdit?: (id: string, body: string) => Promise<void>;
   readonly onReopen?: (id: string) => void;
   readonly onDelete?: (id: string) => void;
@@ -117,6 +122,7 @@ export type DiffBodyTarget = {
 };
 
 export type DiffBodies = {
+  readonly wholePatch: string | null;
   readonly stateOf: (target: DiffBodyTarget) => DiffBodyState;
   readonly request: (target: DiffBodyTarget) => void;
   readonly retry: (target: DiffBodyTarget) => void;

@@ -8,6 +8,7 @@ import type {
 import { fetchMergeQueuePlacements } from '../github/merge-queue';
 import { classifyGhFailure } from '../github/classifyGhFailure';
 import { isGhStaleHead } from '../github/isGhStaleHead';
+import { retargetPullRequest } from '../github/pullRequestBase';
 import { fetchPrReadStates, type PrReadStates } from '../github/details';
 import type { GhResult, GhRunOptions, GhRunner } from '../github/gh';
 import { GhCliError, GhJsonParseError, runJson } from '../github/gh';
@@ -388,6 +389,29 @@ export const githubPullRequestPort = ({
       await write({
         args: ['pr', 'edit', number, '--add-reviewer', clean.join(',')],
       });
+    },
+    changeTarget: async ({ target }) => {
+      requirePullRequestCapability({ capabilities, capability: 'canChangeTarget' });
+      if (slug === '') {
+        throw portError({
+          stderr: '',
+          fallback: 'This pull request has no repository to write to',
+        });
+      }
+      try {
+        await retargetPullRequest({
+          runner,
+          repoSlug: slug,
+          prNumber,
+          base: target,
+          opts: options,
+        });
+      } catch (error) {
+        throw portError({
+          stderr: error instanceof GhCliError ? error.stderr : messageOf({ error }),
+          fallback: messageOf({ error }),
+        });
+      }
     },
     setDraft: async ({ isDraft }) => {
       requirePullRequestCapability({ capabilities, capability: 'canSetDraft' });

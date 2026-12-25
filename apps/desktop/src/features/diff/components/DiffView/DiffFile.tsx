@@ -15,11 +15,12 @@ import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conce
 import { useFileSides, type FileSidesLoader } from '../../hooks/useFileSides';
 import { useDiffTokens } from '../../hooks/useDiffTokens';
 import { useRevealInFile } from '../../hooks/useRevealInFile';
+import { useVisibleLines } from '../../hooks/useVisibleLines';
 import { bodyEstimatePx } from '../../lib/bodyEstimatePx';
 import { isGeneratedPath } from '../../lib/fileStatus';
 import { lineText } from '../../lib/lineText';
 import { BodyNotice } from './BodyNotice';
-import { CommentComposer } from './CommentComposer';
+import { NewCommentComposer } from './NewCommentComposer';
 import { anchorEnd, spotKey, useFileThreads } from '../../hooks/useFileThreads';
 import { CommentThread } from './CommentThread';
 import { scrollWidthScope } from '../../lib/scrollWidthScope';
@@ -27,9 +28,6 @@ import { DiffRows, type LineSelection, type LineSpot } from './DiffRows';
 import { FileHeader } from './FileHeader';
 import type { Composer, Drag, DiffBodyState, DiffBodyTarget } from './types';
 import type { DiffComments, DiffFileActions, DiffReveal, DiffThread, DiffViewed } from './types';
-
-const INITIAL_VISIBLE_LINES = 1000;
-const VISIBLE_LINES_STEP = 2000;
 
 type Props = {
   readonly file: FileDiff;
@@ -101,15 +99,15 @@ const DiffFileView = ({
   }, [context.gaps, file.hunks]);
   const viewedState = isReadOnly ? null : (viewed?.stateOf(file) ?? null);
   const isHeavy = file.binary || isGeneratedPath(file.path);
-  const [collapsed, setCollapsed] = useState(viewedState === 'viewed' || isHeavy);
-  const wasViewed = useRef(viewedState === 'viewed');
+  const isMarked = viewedState === 'viewed' || viewedState === 'checking';
+  const [collapsed, setCollapsed] = useState(isMarked || isHeavy);
+  const wasMarked = useRef(isMarked);
   useEffect(() => {
-    const isViewed = viewedState === 'viewed';
-    if (isViewed !== wasViewed.current) {
-      wasViewed.current = isViewed;
-      setCollapsed(isViewed);
+    if (isMarked !== wasMarked.current) {
+      wasMarked.current = isMarked;
+      setCollapsed(isMarked);
     }
-  }, [viewedState]);
+  }, [isMarked]);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [composer, setComposer] = useState<Composer | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -134,11 +132,15 @@ const DiffFileView = ({
   useRevealInFile({
     sectionRef,
     reveal,
+    isBodyPending: bodyState === 'pending',
     onOpen: () => setCollapsed(false),
     onPlaced: onRevealPlaced,
     onDone: onRevealed,
   });
-  const [visibleLines, setVisibleLines] = useState(INITIAL_VISIBLE_LINES);
+  const { visibleLines, totalLines, nextStep, showMore, showAll } = useVisibleLines({
+    file,
+    reveal,
+  });
   const dragRef = useRef<Drag | null>(null);
   dragRef.current = drag;
 
@@ -227,17 +229,15 @@ const DiffFileView = ({
       <div className="flex flex-col gap-2 font-sans">
         {renderThreads(list)}
         {isComposerHere && comments !== null && composer?.kind === 'line' ? (
-          <CommentComposer
+          <NewCommentComposer
             label={`${comments.composerLabel} on ${rangeLabel(composer.anchor)}`}
             submitLabel={comments.submitLabel}
-            onSubmit={({ body }) => {
-              comments.onSubmit(file.path, composer.anchor, body);
-              closeLine(composer.anchor);
-            }}
-            onCancel={() => closeLine(composer.anchor)}
+            onSave={({ body }) => comments.onSubmit(file.path, composer.anchor, body)}
+            onClose={() => closeLine(composer.anchor)}
+            onAsked={() => setComposer(null)}
             onAskAgent={
               comments.onAskAgent
-                ? ({ body: note }) => {
+                ? ({ body: note }) =>
                     comments.onAskAgent?.({
                       filePath: file.path,
                       anchor: composer.anchor,
@@ -246,9 +246,7 @@ const DiffFileView = ({
                         anchor: composer.anchor,
                       }),
                       ...(note.length > 0 && { note }),
-                    });
-                    setComposer(null);
-                  }
+                    }) === true
                 : undefined
             }
           />
@@ -258,8 +256,6 @@ const DiffFileView = ({
   };
 
   const hasContext = context.gaps.some((gap) => gap.before.length > 0 || gap.after.length > 0);
-  const totalLines = file.hunks.reduce((sum, hunk) => sum + hunk.lines.length, 0);
-  const remaining = Math.max(0, totalLines - visibleLines);
   const isSplit = layout === 'split';
   const bodyPx = useMemo(
     () => bodyEstimatePx({ file, isSplit, visibleLines }),
@@ -271,9 +267,9 @@ const DiffFileView = ({
     if (!hasExpanded) {
       return;
     }
-    setVisibleLines(totalLines);
+    showAll();
     setCollapsed(false);
-  }, [expandContextAll, totalLines]);
+  }, [expandContextAll, showAll]);
   const autoExpanded = useRef<{
     readonly path: string;
     readonly hunks: FileDiff['hunks'];
@@ -338,7 +334,7 @@ const DiffFileView = ({
         }
       />
       {collapsed ? (
-        isHeavy && viewedState !== 'viewed' ? (
+        isHeavy && !isMarked ? (
           <div className="flex items-center gap-2 px-3 py-2 text-meta text-muted-foreground">
             <span>{file.binary ? 'Binary file' : 'Generated file, hidden by default'}</span>
             {file.binary ? null : (
@@ -359,14 +355,11 @@ const DiffFileView = ({
               {renderThreads(outdated)}
               {renderThreads(onFile)}
               {composer?.kind === 'file' && comments !== null ? (
-                <CommentComposer
+                <NewCommentComposer
                   label={comments.fileComposer?.label ?? `${comments.composerLabel} on this file`}
                   submitLabel={comments.fileComposer?.submitLabel ?? comments.submitLabel}
-                  onSubmit={({ body }) => {
-                    comments.onSubmit(file.path, null, body);
-                    closeFile();
-                  }}
-                  onCancel={closeFile}
+                  onSave={({ body }) => comments.onSubmit(file.path, null, body)}
+                  onClose={closeFile}
                 />
               ) : null}
             </div>
@@ -409,17 +402,16 @@ const DiffFileView = ({
               />
             </ScrollFade>
           )}
-          {remaining > 0 ? (
-            <div className="flex items-center justify-center gap-2 py-1 text-meta text-muted-foreground">
+          {nextStep > 0 ? (
+            <div
+              data-find-skip=""
+              className="flex items-center justify-center gap-2 py-1 text-meta text-muted-foreground"
+            >
               <span className="tabular-nums">
                 {Math.min(visibleLines, totalLines)} of {totalLines} lines
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setVisibleLines((value) => value + VISIBLE_LINES_STEP)}
-              >
-                Show {Math.min(VISIBLE_LINES_STEP, remaining)} more lines
+              <Button variant="ghost" size="sm" onClick={showMore}>
+                Show {nextStep} more lines
               </Button>
             </div>
           ) : null}

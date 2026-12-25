@@ -79,7 +79,7 @@
     "apps/desktop/src/features/diff/hooks/useDiffTokens/index.ts": 1,
     "apps/desktop/src/features/diff/hooks/useDiffWrap/index.ts": 2,
     "apps/desktop/src/features/diff/hooks/useReviewState/index.ts": 6,
-    "apps/desktop/src/features/diff/hooks/useSessionDiff/index.ts": 3,
+    "apps/desktop/src/features/diff/hooks/useSessionDiff/index.ts": 2,
     "apps/desktop/src/features/diff/lib/fileOrder.ts": 1,
     "apps/desktop/src/features/explore/explore.ts": 2,
     "apps/desktop/src/features/history/historyEngine.ts": 2,

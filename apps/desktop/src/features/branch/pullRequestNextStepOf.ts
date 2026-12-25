@@ -10,7 +10,7 @@ type Params = {
   readonly facts: Pick<
     MergeReadinessFacts,
     'checks' | 'review' | 'hasConflicts' | 'commentsNeedYou'
-  > & { readonly isOwn?: boolean };
+  > & { readonly isOwn?: boolean; readonly askAgain: ReadonlyArray<string> };
   readonly readiness: PrMergeReadiness;
   readonly hasReviewer: boolean;
   readonly behind: number;
@@ -39,7 +39,7 @@ const openStepOf = ({
     return null;
   }
   if (facts.review === 'changes_requested') {
-    return 'requestReview';
+    return facts.askAgain.length > 0 ? 'requestReview' : null;
   }
   if (mergeIsClear({ readiness })) {
     return 'merge';

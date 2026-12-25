@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { parseUnifiedDiff } from '@goodboy/core/github';
 import { UnderTrailContext } from '@goodboy/ui';
 import type { DiffComment } from '@goodboy/types';
-import { fileSignature, writeReviewedMap } from '../../../../../features/diff/lib/reviewedFiles';
+import { markFilesViewed } from '../markFilesViewed';
 import { useAppStore } from '../../../../../store';
 import { BRAND_PEOPLE } from '../brand/canon';
 import {
@@ -81,15 +81,16 @@ const NOTES: ReadonlyArray<DiffComment> = NOTE_PATHS.map((filePath, index) => ({
   authorKind: 'user',
 }));
 
-const markViewed = (): void => {
-  const viewed = Object.fromEntries(
-    parseUnifiedDiff(PATCH)
+const markViewed = (): void =>
+  markFilesViewed({
+    sessionId: CTX_SESSION_ID,
+    mountId: CTX_PAYMENTS_MOUNT_ID,
+    patch: PATCH,
+    paths: parseUnifiedDiff(PATCH)
       .filter((_, index) => index % VIEWED_EVERY === 0)
       .slice(0, VIEWED_COUNT)
-      .map((file) => [file.path, fileSignature(file)]),
-  );
-  writeReviewedMap(CTX_SESSION_ID, { kind: 'branch' }, viewed, CTX_PAYMENTS_MOUNT_ID);
-};
+      .map((file) => file.path),
+  });
 
 const HANDLERS = handlersFor(PATCH);
 

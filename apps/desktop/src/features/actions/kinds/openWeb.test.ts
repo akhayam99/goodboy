@@ -68,6 +68,7 @@ const pullRequestFacts: PullRequestFacts = {
   failingLogUrl: 'https://ci.harborline.dev/runs/9',
   review: 'approved',
   changesRequestedBy: [],
+  askAgain: [],
   hasConflicts: false,
   openComments: 0,
   isOwn: true,

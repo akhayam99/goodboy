@@ -104,6 +104,7 @@ export const AllFilesRow = ({
       aria-current={isActive ? 'true' : undefined}
       data-tree-row={row.id}
       data-changed={file === null ? 'false' : 'true'}
+      data-find-file={file === null ? undefined : ''}
       className={frame}
     >
       <SelectableRow

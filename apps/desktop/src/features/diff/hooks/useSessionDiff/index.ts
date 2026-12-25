@@ -27,13 +27,7 @@ import { keepUnchangedFiles } from '../../lib/keepUnchangedFiles';
 import { fileOfEntry } from '../../lib/fileOfEntry';
 import { parseDiffAsync } from '../../lib/parseDiffAsync';
 import { useDiffBodies } from '../useDiffBodies';
-import {
-  fileSignature,
-  readReviewedMap,
-  viewedStateOf,
-  writeReviewedMap,
-  type ReviewedMap,
-} from '../../lib/reviewedFiles';
+import { useViewedMarks } from '../useViewedMarks';
 import type { DiffBodies, DiffViewed } from '../../components/DiffView/types';
 
 const DEFAULT_VIEW: DiffView = { kind: 'branch' };
@@ -157,6 +151,7 @@ export const useSessionDiff = ({
   const [entryFiles, setEntryFiles] = useState<ReadonlyArray<FileDiff>>([]);
   const [isLazy, setIsLazy] = useState(false);
   const [patch, setPatch] = useState('');
+  const [patchSource, setPatchSource] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const loadedSource = useRef<string | null>(null);
@@ -180,9 +175,6 @@ export const useSessionDiff = ({
     sessionId === null
       ? null
       : (selectMountForPath({ state: s, sessionId, path: worktreePath })?.mountId ?? null),
-  );
-  const [reviewedMap, setReviewedMap] = useState<ReviewedMap>(() =>
-    readReviewedMap(sessionId, DEFAULT_VIEW, mountId),
   );
   const loadDiffComments = useAppStore((s) => s.loadDiffComments);
   const summarizer = useSummarizerStatus(sessionId);
@@ -344,6 +336,7 @@ export const useSessionDiff = ({
         hasFullDiff = true;
         patchRef.current = raw;
         setPatch(raw);
+        setPatchSource(source);
         if (isListed) {
           flushDirty();
           return;
@@ -482,6 +475,7 @@ export const useSessionDiff = ({
             : nextFiles;
         patchRef.current = raw;
         setPatch(raw);
+        setPatchSource(source);
         if (isListed) {
           setEntryFiles(kept);
         }
@@ -511,6 +505,7 @@ export const useSessionDiff = ({
     () => JSON.stringify([worktreePath, baseBranch, view]),
     [worktreePath, baseBranch, view],
   );
+  const isPatchRead = patchSource === sourceKey;
   const { files, bodies } = useDiffBodies({
     baseFiles,
     isLazy,
@@ -518,6 +513,7 @@ export const useSessionDiff = ({
     baseBranch,
     sourceKey,
     patch,
+    isPatchRead,
   });
   const isEmptyView = !loading && error === null && files.length === 0;
 
@@ -547,31 +543,17 @@ export const useSessionDiff = ({
   }, [isEmptyView, view, status, worktreePath, baseBranch]);
 
   useEffect(() => {
-    setReviewedMap(readReviewedMap(sessionId, view, mountId));
-  }, [sessionId, view, mountId, baseFiles]);
-
-  useEffect(() => {
     if (sessionId !== null) {
       void loadDiffComments(sessionId);
     }
   }, [loadDiffComments, sessionId]);
 
-  const onToggle = useCallback(
-    (file: FileDiff, next: boolean) => {
-      setReviewedMap((previous) => {
-        const { [file.path]: _dropped, ...others } = previous;
-        const updated = next ? { ...others, [file.path]: fileSignature(file) } : others;
-        writeReviewedMap(sessionId, view, updated, mountId);
-        return updated;
-      });
-    },
-    [sessionId, view, mountId],
-  );
-
-  const viewed = useMemo<DiffViewed>(
-    () => ({ stateOf: (file) => viewedStateOf(file, reviewedMap), onToggle }),
-    [onToggle, reviewedMap],
-  );
+  const viewed = useViewedMarks({
+    sessionId,
+    view,
+    mountId,
+    patch: isPatchRead ? patch : null,
+  });
 
   return {
     files,

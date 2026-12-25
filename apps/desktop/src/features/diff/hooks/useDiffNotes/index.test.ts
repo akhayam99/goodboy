@@ -73,6 +73,18 @@ describe('useDiffNotes', () => {
     );
   });
 
+  it('hands the save promise of a new comment back, so the box stays on a failure', async () => {
+    const addDiffComment = vi.fn(async () => {
+      throw new Error('Database is locked');
+    });
+    useAppStore.setState({ addDiffComment });
+    const { result } = read();
+
+    await expect(
+      result.current.onSubmit('src/ledger/ledger.ts', null, 'Split this file'),
+    ).rejects.toThrow('Database is locked');
+  });
+
   it('keeps a note a fixer is working on from being edited', () => {
     const { result } = read();
 

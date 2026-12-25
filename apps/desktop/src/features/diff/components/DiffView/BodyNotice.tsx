@@ -16,7 +16,7 @@ export const BodyNotice = ({ state, path, onRetry }: Props) => {
     );
   }
   return (
-    <div data-slot="diff-file-failed" className="px-3 py-2">
+    <div data-slot="diff-file-failed" data-find-skip="" className="px-3 py-2">
       <ErrorStrip
         labels={['this diff']}
         error={new Error('')}
