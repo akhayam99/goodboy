@@ -22,6 +22,7 @@ describe('the destination list', () => {
       'Tasks',
       'Workflows',
       'Chat',
+      'Mail',
       'Calendar',
       'Workspace',
       'Voice',
@@ -139,7 +140,7 @@ describe('the destination list', () => {
     );
     const places = PLACE_ORDER.flatMap((id) => (id === 'help' ? [] : [destinationOf({ id })]));
 
-    expect(places).toHaveLength(11);
+    expect(places).toHaveLength(12);
     places.forEach((destination) => {
       const hasDoor =
         COLUMN_DOORS.some((door) => door.id === destination.id) ||
@@ -153,6 +154,7 @@ describe('the destination list', () => {
       expect(
         destination.id === 'voice' ||
           destination.id === 'workspacePage' ||
+          destination.id === 'mail' ||
           destination.shortcutId !== undefined ||
           placeShortcutOf({ id: destination.id }) !== undefined,
         `${destination.id} has no shortcut`,
@@ -160,11 +162,12 @@ describe('the destination list', () => {
     });
   });
 
-  it('numbers the place chords in rail order and leaves Workspace, Voice and Help without one', () => {
+  it('numbers the place chords in rail order and leaves Mail, Workspace, Voice and Help without one', () => {
     expect(PLACE_ORDER.map((id) => placeShortcutOf({ id }))).toEqual([
       'place.1',
       'place.2',
       'place.3',
+      undefined,
       'place.4',
       'place.5',
       undefined,
@@ -235,11 +238,12 @@ describe('the destination list', () => {
     expect(destinationOf({ id: 'terminal' }).meaning).toBe('A shell on this branch or workspace.');
   });
 
-  it('orders the rail Home, Board, Tasks, Chat, Calendar, Workspace, Voice, Workflows, Impact, Accounts, Settings, Help', () => {
+  it('orders the rail Home, Board, Tasks, Mail, Chat, Calendar, Workspace, Voice, Workflows, Impact, Accounts, Settings, Help', () => {
     expect(PLACE_ORDER).toEqual([
       'home',
       'board',
       'inbox',
+      'mail',
       'chat',
       'calendar',
       'workspacePage',
@@ -258,6 +262,7 @@ describe('the destination list', () => {
     const groups = PLACE_ORDER.map(groupOf);
 
     expect(groups).toEqual([
+      'daily',
       'daily',
       'daily',
       'daily',

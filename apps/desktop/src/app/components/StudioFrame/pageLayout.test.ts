@@ -41,6 +41,10 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
     files: ['features/calendar/components/CalendarPage/index.tsx'],
   },
   {
+    page: 'mail',
+    files: ['features/mail/components/MailPage/index.tsx'],
+  },
+  {
     page: 'notifications',
     files: ['features/notifications/components/NotificationsStudio/index.tsx'],
   },

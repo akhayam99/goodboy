@@ -1,5 +1,5 @@
 import type { MailMessage, WorkspaceId } from '@goodboy/types';
-import { ScrollFade } from '@goodboy/ui';
+import { PageColumn, ScrollFade } from '@goodboy/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { MailActions } from '../../hooks/useMailActions';
 import { useMailText } from '../../hooks/useMailText';
@@ -60,45 +60,47 @@ export const MailReaderPane = ({
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <MailReaderBar entry={entry} actions={actions} onOpen={onOpen} />
-      <ScrollFade className="min-h-0 flex-1" viewportClassName="px-inset pb-default">
-        <article className="mx-auto flex w-full min-w-0 max-w-[600px] flex-col gap-default">
-          <MailFrom
-            entry={entry}
-            isChecking={check.isRunning}
-            onCheck={() => (check.report === null ? void check.run() : check.close())}
-          />
-          {check.report === null ? null : (
-            <MailSenderPanel
-              report={check.report}
-              shownRows={check.shownRows}
-              onClose={check.close}
+      <ScrollFade className="min-h-0 flex-1" viewportClassName="pb-default">
+        <PageColumn width="measure">
+          <article className="flex w-full min-w-0 max-w-150 flex-col gap-default">
+            <MailFrom
+              entry={entry}
+              isChecking={check.isRunning}
+              onCheck={() => (check.report === null ? void check.run() : check.close())}
             />
-          )}
-          {hasSubject ? (
-            <h2 className="min-w-0 break-words pt-default text-title text-foreground">
-              {entry.subject}
-            </h2>
-          ) : null}
-          {fact === null || isClosed ? null : <MailFactCard fact={fact} />}
-          {isClosed ? (
-            <MailClosedPanel
-              isPrivate={isPrivate}
-              {...(!isPrivate && { onShow: () => setIsTextShown(true) })}
-            />
-          ) : (
-            <>
-              <MailProse text={text} isLinkOff={isImitation} />
-              <MailAttachments attachments={message.attachments} />
-            </>
-          )}
-          {error === null || isClosed ? null : (
-            <p role="alert" className="text-meta text-danger">
-              {`Couldn't read the whole mail. ${error}`}
-            </p>
-          )}
-        </article>
+            {check.report === null ? null : (
+              <MailSenderPanel
+                report={check.report}
+                shownRows={check.shownRows}
+                onClose={check.close}
+              />
+            )}
+            {hasSubject ? (
+              <h2 className="min-w-0 break-words pt-default text-title text-foreground">
+                {entry.subject}
+              </h2>
+            ) : null}
+            {fact === null || isClosed ? null : <MailFactCard fact={fact} />}
+            {isClosed ? (
+              <MailClosedPanel
+                isPrivate={isPrivate}
+                {...(!isPrivate && { onShow: () => setIsTextShown(true) })}
+              />
+            ) : (
+              <>
+                <MailProse text={text} isLinkOff={isImitation} />
+                <MailAttachments attachments={message.attachments} />
+              </>
+            )}
+            {error === null || isClosed ? null : (
+              <p role="alert" className="text-meta text-danger">
+                {`Couldn't read the whole mail. ${error}`}
+              </p>
+            )}
+          </article>
+        </PageColumn>
       </ScrollFade>
-      <div className="mx-auto flex w-full min-w-0 max-w-[648px] shrink-0 flex-col px-inset pb-default empty:hidden">
+      <PageColumn width="measure" className="flex shrink-0 flex-col pb-default empty:hidden">
         <MailDock
           workspaceId={workspaceId}
           entry={entry}
@@ -106,7 +108,7 @@ export const MailReaderPane = ({
           projects={projects}
           actions={actions}
         />
-      </div>
+      </PageColumn>
     </div>
   );
 };

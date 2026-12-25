@@ -171,7 +171,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Places rail',
-        desc: 'The workspace mark, New session, then three groups: Home, Board, Tasks, Chat, Calendar, Workspace and Voice; Workflows and Impact; Accounts, Settings and Help. An amber number on Board says sessions need you; a dot on the tools at the right edge says when a pinned port is down.',
+        desc: 'The workspace mark, New session, then Home, Board, Tasks, Mail, Chat, Calendar, Workspace and Voice; Workflows and Impact; Accounts, Settings and Help. An amber number on Board counts sessions that need you; a dot on the tools means a pinned port is down.',
       },
       {
         term: 'Sessions',
@@ -195,7 +195,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Tools rail',
-        desc: "Terminal, Browser, Monitoring and Ask, at the right edge of every screen. In a session, all four build the Desk beside the overview, and one folds into a neighboring tab when they don't fit. Each panel head can move it to the bottom, maximize it and close it.",
+        desc: "Terminal, Browser, Monitoring and Ask, at the right edge. In a session they build the Desk beside the overview, folding into tabs when they don't fit. Each panel can move to the bottom, maximize or close.",
       },
     ],
     links: [],
@@ -286,11 +286,11 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: NAMES.review,
-        desc: 'Threads and your notes in one list, grouped Needs you, Working and Done. Fixes report on their row. A row opens a drawer with the code, the thread and Fix, Reply and Skip on F, R and S. A rework comment offers Start a run.',
+        desc: 'Threads and notes, grouped Needs you, Working and Done. A row opens a drawer with the code, the thread and Fix, Reply and Skip on F, R and S. A rework comment offers Start a run.',
       },
       {
         term: 'Fix comments',
-        desc: 'In the Branch header, it runs one agent through the comments you check, in its own copy of the branch. Each ends in a fix, a reply or a question, and nothing leaves until Push, which previews first when something needs a decision.',
+        desc: 'In the Branch header, one agent works through the comments you check, in its own copy of the branch. Each ends in a fix, reply or question, and nothing leaves until Push.',
       },
       {
         term: 'Changes',

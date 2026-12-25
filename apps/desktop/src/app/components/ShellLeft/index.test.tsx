@@ -148,6 +148,7 @@ describe('the sidebar', () => {
       'New session',
       'Board',
       'Tasks',
+      'Mail',
       'Chat',
       'Calendar',
       'Workspace',
@@ -180,6 +181,7 @@ describe('the sidebar', () => {
     const routes: ReadonlyArray<readonly [string, keyof ColumnActions]> = [
       ['Board', 'openBoard'],
       ['Tasks', 'openInbox'],
+      ['Mail', 'openMail'],
       ['Chat', 'openChat'],
       ['Calendar', 'openCalendar'],
       ['Workspace', 'openWorkspacePage'],

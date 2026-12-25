@@ -96,6 +96,32 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     ],
   },
   {
+    id: 'mail',
+    group: 'places',
+    place: 'mail',
+    title: NAMES.mail,
+    lead: `${placeMeaning({ id: 'mail' })} Nothing in your mailbox is sent, moved or deleted.`,
+    points: [
+      {
+        term: 'For you',
+        desc: 'A question, review or bill for you, each with its job.',
+      },
+      {
+        term: 'Good to know',
+        desc: 'Cards for a parcel, a payment or a meeting.',
+      },
+      {
+        term: 'Put away',
+        desc: 'Newsletters, receipts and notices in closed groups.',
+      },
+      {
+        term: 'Check sender',
+        desc: 'Who signed it, the domain age and where links go.',
+      },
+    ],
+    links: [],
+  },
+  {
     id: 'chat',
     group: 'places',
     place: 'chat',
@@ -113,32 +139,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Start work from chat',
         desc: 'Drafts a session from an answer. It opens Start a run with the brief.',
-      },
-    ],
-    links: [],
-  },
-  {
-    id: 'mail',
-    group: 'places',
-    place: 'mail',
-    title: NAMES.mail,
-    lead: `${placeMeaning({ id: 'mail' })} Nothing in your mailbox is sent, moved or deleted.`,
-    points: [
-      {
-        term: 'For you',
-        desc: 'Mail that waits for you: a person who asks something, a review, a bill to pay. Each row offers the one job it calls for.',
-      },
-      {
-        term: 'Good to know',
-        desc: 'Cards with the fact in large type: a parcel that arrives, a payment, a meeting.',
-      },
-      {
-        term: 'Put away',
-        desc: 'Newsletters, receipts and notices, each in one closed group.',
-      },
-      {
-        term: 'Check sender',
-        desc: 'Says who signed the mail, how old the domain is and where the links go. It runs when you press it.',
       },
     ],
     links: [],
@@ -343,7 +343,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Settings rail',
-        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens as a page beside the rail, on the page you used last. Its rail lists the pages for this Mac, then the workspace by its name; providers and integrations moved to ${NAMES.accounts}. Search or run finds any setting, and a dot marks a page that needs you.`,
+        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens on the page you used last. Its rail lists this Mac, then the workspace; providers and integrations are in ${NAMES.accounts}. Search or run finds any setting, and a dot marks a page that needs you.`,
       },
       {
         term: 'Copy and restore',
