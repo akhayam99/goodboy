@@ -169,7 +169,8 @@ A side job is stopped after 10 minutes with no output and no CPU used by any
 process in its tree (`SIDE_JOB_IDLE`, checked every 15 seconds). Output alone
 is not enough: the Claude CLI prints its whole answer at the end, so a long
 healthy call is silent. A stopped job returns `isTimedOut: true` (`exitCode` stays
-null) and the caller throws `AuxTimedOutError`.
+null) and `runAuxOneShot` throws a `ProviderRunError`. Its cause is a timeout,
+or no network when the last thing the CLI said was that it lost it.
 
 Turns have no cap. `turn_quiet` answers, per live run, the smaller of the
 output silence (`LiveChild.activity`) and the CPU stillness of its tree, from

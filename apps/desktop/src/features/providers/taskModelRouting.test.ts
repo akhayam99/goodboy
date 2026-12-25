@@ -70,17 +70,6 @@ describe('withFailureCooldown', () => {
     expect(next.codex).toBe(NOW + 60 * 1000);
   });
 
-  it('records a window for an authentication failure', () => {
-    const next = withFailureCooldown({
-      cooldowns: {},
-      provider: 'gemini',
-      failure: { kind: 'authentication' },
-      nowMs: NOW,
-    });
-
-    expect(next.gemini).toBe(NOW + 5 * 60 * 1000);
-  });
-
   it('leaves the cooldowns untouched for a failure the pool cannot help with', () => {
     const cooldowns = { anthropic: NOW + 1_000 };
     const next = withFailureCooldown({

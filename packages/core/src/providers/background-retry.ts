@@ -9,14 +9,13 @@ export const BACKGROUND_SAME_MODEL_BACKOFF_MS = 1500;
 
 const TIMEOUT_PATTERN = /timed out|timeout/i;
 
-export type BackgroundFailure = TurnFailureKind | 'timeout';
-
-const SAME_MODEL_FAILURES: ReadonlyArray<BackgroundFailure> = ['other', 'unreachable'];
+const SAME_MODEL_FAILURES: ReadonlyArray<TurnFailureKind> = ['other', 'unreachable'];
 
 export type BackgroundAttempt = {
   readonly model: TaskModelPreference;
   readonly error: string;
-  readonly failure: BackgroundFailure;
+  readonly failure: TurnFailureKind;
+  readonly cause: unknown;
 };
 
 export type BackgroundPool = {
@@ -40,19 +39,21 @@ type Params<T> = {
   readonly budgetMs?: number;
 };
 
-export type BackgroundResult<T> =
-  | {
-      readonly ok: true;
-      readonly value: T;
-      readonly model: TaskModelPreference;
-      readonly attempts: ReadonlyArray<BackgroundAttempt>;
-    }
-  | {
-      readonly ok: false;
-      readonly error: string;
-      readonly model: TaskModelPreference;
-      readonly attempts: ReadonlyArray<BackgroundAttempt>;
-    };
+export type BackgroundAnswer<T> = {
+  readonly ok: true;
+  readonly value: T;
+  readonly model: TaskModelPreference;
+  readonly attempts: ReadonlyArray<BackgroundAttempt>;
+};
+
+export type BackgroundMiss = {
+  readonly ok: false;
+  readonly error: string;
+  readonly model: TaskModelPreference;
+  readonly attempts: ReadonlyArray<BackgroundAttempt>;
+};
+
+type BackgroundResult<T> = BackgroundAnswer<T> | BackgroundMiss;
 
 type NextParams = {
   readonly first: TaskModelPreference;
@@ -112,6 +113,7 @@ export const runWithModelFallback = async <T>({
         model,
         error,
         failure: TIMEOUT_PATTERN.test(error) ? 'timeout' : classify(error),
+        cause: thrown,
       };
       attempts.push(attempt);
       onFailure?.(attempt);

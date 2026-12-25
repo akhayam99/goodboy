@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { commandWordsOf } from './commandWordsOf';
+import { EVERYDAY_WORDS } from './everydayWords';
 import { COMMAND_MAP } from './map/commandMap';
 
 const MEASURED_WORDS = resolve(
@@ -16,10 +17,10 @@ describe('commandWordsOf', () => {
     expect(words.en?.[0]).toBe('the');
     expect(words.it).not.toContain('branch');
     expect(words.en).not.toContain('branch');
-    expect(words.it?.length).toBeLessThanOrEqual(96);
+    expect(words.it?.length).toBeLessThanOrEqual(128);
   });
 
-  it('holds only words a phrase of the catalog says', () => {
+  it('holds only words a phrase of the catalog says and everyday ones', () => {
     const said = new Set(
       COMMAND_MAP.flatMap((command) => command.phrases.it).flatMap((phrase) =>
         phrase.toLowerCase().split(/[^\p{L}\p{N}]+/u),
@@ -27,7 +28,10 @@ describe('commandWordsOf', () => {
     );
     const words = commandWordsOf({ languages: ['it', 'en'] }).it ?? [];
     expect(words.length).toBeGreaterThan(0);
-    expect(words.every((word) => said.has(word))).toBe(true);
+    expect(words).toEqual(expect.arrayContaining(['sì', 'pure', 'così', 'altrimenti']));
+    expect(words.filter((word) => !said.has(word) && !EVERYDAY_WORDS.it.includes(word))).toEqual(
+      [],
+    );
   });
 
   it('drops a word another offered language also says', () => {

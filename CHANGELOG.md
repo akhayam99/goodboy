@@ -12,6 +12,40 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.66.11
+
+This release makes talking to Goodboy clearer: it shows each step, opens sites by their name, and goes on when a provider is out.
+
+### New
+
+#### See what Goodboy does, step by step
+<!-- gb area=app pr=2946 -->
+
+Ask for more than one thing and you get one short list: done, working, waiting. A question opens at its own step, with **Merge** and **Cancel** and their keys. When you talk, one small word shows what to say, in your language. When all is done the list folds to one line, with **Undo** when every step can be undone.
+
+#### Open a site by its name
+<!-- gb area=app pr=2946 -->
+
+Say "open YouTube in the browser" or "collegati a Linear" and the site opens in Goodboy, also with no session open. If Goodboy does not know the name, it asks for the address.
+
+### Improved
+
+#### The next provider answers when one is out
+<!-- gb area=app pr=2946 -->
+
+If a provider is at its limit or signed out, the next one in your order answers, and one line says so: "Codex is at its limit until 16:00. Claude answered." This works for voice, titles, summaries and other small jobs, also when you picked the model yourself.
+
+#### Italian with English words
+<!-- gb area=app pr=2946 -->
+
+Goodboy hears more English words inside an Italian phrase. A session name that came out a little wrong still finds its session, and "sì, vai" is a yes.
+
+### Fixed
+- Fixed a failed answer that showed a line of the log and hid the true reason. <!-- gb area=app pr=2946 -->
+- Fixed small jobs on Codex that waited for your connectors at each start. <!-- gb area=app pr=2946 -->
+- Fixed a Codex answer that was lost after a short break in the network. <!-- gb area=app pr=2946 -->
+- Fixed a short spoken command that left nothing on the card. <!-- gb area=app pr=2946 -->
+
 ## Goodboy v0.66.10
 
 This release finishes a sign in that opens a second window, keeps files and folders that could go missing, and asks before a project runs programs of its own.

@@ -259,7 +259,7 @@ describe('what is read aloud', () => {
     expect(callsTo('voice_reply_speak')).toHaveLength(1);
     expect(callsTo('voice_reply_speak')[0]).toMatchObject({
       language: 'it',
-      text: "Confermi l'invio?",
+      text: 'Lo mando?',
     });
   });
 

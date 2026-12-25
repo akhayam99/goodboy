@@ -26,6 +26,7 @@ type Deps = {
 export const startPlan =
   ({ set, get, latest, planPorts, runs }: Deps) =>
   async ({
+    planId = crypto.randomUUID(),
     utterance,
     language = null,
     source = 'typed',
@@ -39,7 +40,6 @@ export const startPlan =
     latest.cancel({ key: LOOP_KEY });
     stopLoop({ set, get, text: REPLACED_BY_NEWER });
     void closeLoopTurn({ set, get, text: REPLACED_BY_NEWER });
-    const planId = crypto.randomUUID();
     const meta = {
       threadId: liveThreadIdOf({ thread: get().voiceThread, workspaceId }),
       workspaceId,

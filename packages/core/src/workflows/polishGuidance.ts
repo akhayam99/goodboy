@@ -68,9 +68,6 @@ export const polishWorkflowGuidance = async (
     ...(deps.workingDir != null && { workingDir: deps.workingDir }),
     invokeFn: deps.invokeFn,
   });
-  if ((result.exitCode ?? 0) !== 0) {
-    return null;
-  }
   const text = extractAuxOutput({ providerId: deps.providerId, stdout: result.stdout }).text;
   return parsePolishedGuidance(text);
 };

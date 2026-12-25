@@ -1,7 +1,7 @@
-import { catalogModelForId } from '@goodboy/core/providers';
+import { classifyProviderError, catalogModelForId, withoutCliNoise } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
-import { classifyProviderError } from '../../../features/chat/classifyProviderError';
 import { encodeAuthRequiredMessage, encodeCliTooOldMessage } from '../../../features/chat/turn';
+import { providerFailureLineOf } from '../../../features/providers/failure/providerFailureLineOf';
 import { PROVIDER_LABEL } from '../../../features/providers/providerLabel';
 
 type Params = {
@@ -38,19 +38,28 @@ export const resolveErrorTurnMessage = ({
       return classification.action === 'enable_max_mode'
         ? `The model "${classification.model}" requires Max Mode. Enable Max Mode or choose another model.`
         : `The model "${classification.model}" is not available with this ${PROVIDER_LABEL[providerId]} account. Choose a model supported by your account.`;
-    case 'cli_too_old':
+    case 'cli_too_old': {
+      const { installedVersion, requiredVersion } = classification;
+      if (installedVersion === null || requiredVersion === null) {
+        return message;
+      }
       return encodeCliTooOldMessage({
         providerId,
         modelKey: modelKeyFor({ providerId, model }),
-        installedVersion: classification.installedVersion,
-        requiredVersion: classification.requiredVersion,
+        installedVersion,
+        requiredVersion,
         fallbackModelKey: modelKeyFor({ providerId, model: fallbackModel }),
         detail: message,
       });
+    }
+    case 'other':
+      return withoutCliNoise({ text: message }) === ''
+        ? `${providerFailureLineOf({ cause: classification, providerId, hasReason: false })}\n${message}`
+        : message;
     case 'rate_limit':
     case 'usage_limit':
     case 'unreachable':
-    case 'other':
+    case 'timeout':
       return message;
     default: {
       const exhaustive: never = classification;

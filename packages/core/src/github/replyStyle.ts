@@ -65,9 +65,6 @@ export const learnReplyStyle = async (
     ...(deps.workingDir != null && { workingDir: deps.workingDir }),
     invokeFn: deps.invokeFn,
   });
-  if ((result.exitCode ?? 0) !== 0) {
-    return null;
-  }
   return parseStyleNote(
     extractAuxOutput({ providerId: deps.providerId, stdout: result.stdout }).text,
   );

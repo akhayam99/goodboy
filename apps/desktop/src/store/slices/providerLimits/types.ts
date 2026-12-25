@@ -1,4 +1,4 @@
-import type { ProviderLimits } from '@goodboy/types';
+import type { ProviderLimits, SessionId, TaskModelPreference, WorkspaceId } from '@goodboy/types';
 import type { ProviderLimitsState } from './state';
 
 export type { GetFn, SetFn } from '../../slice-types';
@@ -11,6 +11,18 @@ export type RefreshCodexLimitsParams = {
   readonly withResetDetails?: boolean;
 };
 
+export type RunSideJobParams<T> = {
+  readonly first: TaskModelPreference;
+  readonly workspaceId: WorkspaceId | null;
+  readonly sessionId?: SessionId | null;
+  readonly run: (model: TaskModelPreference) => Promise<T>;
+};
+
+export type SideJobAnswer<T> = {
+  readonly value: T;
+  readonly model: TaskModelPreference;
+};
+
 export type CodexResetResult = 'reset' | 'nothingToReset' | 'noCredit' | 'failed';
 
 export type ProviderLimitsSlice = ProviderLimitsState & {
@@ -20,4 +32,5 @@ export type ProviderLimitsSlice = ProviderLimitsState & {
   refreshClaudeUsage(): Promise<void>;
   probeProviderLimits(): Promise<void>;
   consumeCodexResetCredit(): Promise<CodexResetResult>;
+  runSideJob<T>(params: RunSideJobParams<T>): Promise<SideJobAnswer<T>>;
 };

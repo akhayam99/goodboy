@@ -89,7 +89,7 @@ pub async fn summarize_session(
     args: SummarizeArgs,
 ) -> Result<SummarizeResult, SummarizeError> {
     let registry = Arc::clone(&state.0);
-    tauri::async_runtime::spawn_blocking(move || run_summarize(&registry, args))
+    tauri::async_runtime::spawn_blocking(move || run_without_connectors(&registry, &args))
         .await
         .map_err(|e| SummarizeError::Io(std::io::Error::other(e.to_string())))?
 }
@@ -103,11 +103,27 @@ pub fn summarize_cancel(
     Ok(())
 }
 
+fn run_without_connectors(
+    registry: &ChildRegistry,
+    args: &SummarizeArgs,
+) -> Result<SummarizeResult, SummarizeError> {
+    let off = crate::codex_connectors::args_without_connectors(&args.binary);
+    let result = run_summarize(registry, args, &off)?;
+    let is_refused = crate::codex_connectors::is_config_refused(result.exit_code, &result.stderr);
+    if off.is_empty() || !is_refused {
+        return Ok(result);
+    }
+    crate::codex_connectors::forget();
+    run_summarize(registry, args, &[])
+}
+
 pub(crate) fn run_summarize(
     registry: &ChildRegistry,
-    args: SummarizeArgs,
+    args: &SummarizeArgs,
+    connectors_off: &[String],
 ) -> Result<SummarizeResult, SummarizeError> {
-    let mut cli_args = build_cli_args(&args)?;
+    let mut cli_args =
+        crate::codex_connectors::with_connectors_off(build_cli_args(args)?, connectors_off);
     let trust = crate::providers::cli_probe::workspace_trust_args(
         &args.binary,
         &cli_args,
@@ -126,7 +142,7 @@ pub(crate) fn run_summarize(
         binary: &args.binary,
         cli_args: &cli_args,
         working_dir: args.working_dir.as_deref(),
-        prompt: side_job_stdin(&side_job_of(&args)),
+        prompt: side_job_stdin(&side_job_of(args)),
         run_id: args.run_id.as_deref(),
         idle: SIDE_JOB_IDLE,
         max_stdout_bytes: MAX_SIDE_JOB_STDOUT_BYTES,

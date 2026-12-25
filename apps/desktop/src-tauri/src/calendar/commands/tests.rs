@@ -365,10 +365,10 @@ async fn a_feed_with_letters_where_digits_belong_never_takes_the_good_one_along(
 
 #[tokio::test]
 async fn a_body_that_failed_is_not_read_again_until_the_feed_changes() {
-    let sign_in = || http_response("200 OK", &[], "<html>sign in</html>");
+    let same = || http_response("200 OK", &[], &feed("sync@acme"));
     let (base, server) = serve_sequence(vec![
-        sign_in(),
-        sign_in(),
+        same(),
+        same(),
         http_response("200 OK", &[], &feed("back@acme")),
     ])
     .await;
@@ -381,11 +381,11 @@ async fn a_body_that_failed_is_not_read_again_until_the_feed_changes() {
         counted.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         panic!("a crafted feed");
     });
-    let first = within_bound(events_with(vec![link(&id)], day(), &deps)).await;
-    assert_eq!(first.failed_sources[0].kind, "parse");
+    let first = within_bound(read_link(&id, &deps, &failing)).await;
     let second = within_bound(read_link(&id, &deps, &failing)).await;
-    assert!(matches!(second, Err(CalendarError::Parse(_))));
-    assert_eq!(reads.load(std::sync::atomic::Ordering::SeqCst), 0);
+    assert!(matches!(first, Err(CalendarError::Failed(_))));
+    assert_eq!(first, second);
+    assert_eq!(reads.load(std::sync::atomic::Ordering::SeqCst), 1);
     let third = within_bound(events_with(vec![link(&id)], day(), &deps)).await;
     assert_eq!(third.items[0].uid, "back@acme");
     assert_eq!(server.await.unwrap().len(), 3);

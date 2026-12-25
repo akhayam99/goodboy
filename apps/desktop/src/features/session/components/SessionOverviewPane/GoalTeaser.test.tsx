@@ -263,21 +263,22 @@ describe('GoalTeaser on the real store', () => {
   });
   it('retries a model failure and offers titles when bodies cannot be read', async () => {
     store.setState({ sessionExternalTasks: { [session.id]: TASKS } });
-    let count = 0;
+    let isDown = true;
     stubStoryInvoke({
       linear_fetch_issue: () => {
         throw new Error('unavailable');
       },
       summarize_session: () => {
-        count += 1;
-        return count === 1
-          ? { stdout: '', stderr: 'Model unavailable', exitCode: 1 }
+        return isDown
+          ? { stdout: '', stderr: 'usage limit reached', exitCode: 1 }
           : { stdout: JSON.stringify({ result: JSON.stringify(BRIEF) }), stderr: '', exitCode: 0 };
       },
     });
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Write title and goal' }));
     await screen.findByRole('alert');
+    screen.getByText('Claude is at its limit.');
+    isDown = false;
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(fieldValue({ name: 'Proposed title' })).toBe(BRIEF.title));
     expect(

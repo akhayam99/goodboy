@@ -25,6 +25,7 @@ export { delayReads } from './delayReads';
 export { resolveArgsDouble } from './resolveArgsDouble';
 export { scriptedVoiceModel } from './scriptedVoiceModel';
 export { warmVoiceHandlersOf } from './warmVoiceHandlersOf';
+export { browserTabHandlersOf } from './browserTabHandlersOf';
 export { voiceTestKit } from './voiceTestKit';
 export { githubOf, isoAt, northwindFixture } from './northwindFixture';
 export { storyDbStubs } from './dbStubs';

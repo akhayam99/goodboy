@@ -20,14 +20,10 @@ import { selectTaskModel } from '../../runtime/models/selectTaskModel';
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { isLearningsOn } from '../../../features/context/contextSwitches';
-import { routeTaskModel } from '../../../features/providers/taskModelRouting';
 import { selectResolvedSettings } from '../overrides/selectResolvedSettings';
 import { sessionById } from '../sessions/sessionIndex';
-import { selectBlockedModels } from '../providers/selectBlockedModels';
 import { scheduleIdle } from './turnHelpers';
-import { autoRoutableProviders } from '../../../features/providers/autoRoutableProviders';
 import type { GetFn, SetFn } from './types';
-import { liveEnabledProviders } from '../../runtime/models/liveEnabledProviders';
 
 type LearningEntry = Readonly<{
   role: AgentRole;
@@ -87,30 +83,22 @@ const runLearnings = async ({ set, get, sessionId, agentId, entries }: RunParams
     return;
   }
   const settings = selectResolvedSettings({ state: get(), sessionId });
-  const taskModel = routeTaskModel({
-    taskModel: selectTaskModel({ state: get(), sessionId, task: 'learnings' }),
-    connectedProviders: autoRoutableProviders({ providers: get().providers }),
-    enabledProviders: liveEnabledProviders({ state: get(), sessionId }) ?? null,
-    cooldowns: get().providerCooldowns,
-    hidden: selectBlockedModels({ state: get() }),
-    nowMs: Date.now(),
-  });
-  if (taskModel === null) {
-    return;
-  }
   const merged = mergeLearningEntries(entries);
-  const extractor = new LearningExtractor({
-    providerId: taskModel.providerId,
-    model: taskModel.model,
-    ...(taskModel.effort != null && { effort: taskModel.effort }),
-    ...(merged.latest.workingDir !== null && { workingDir: merged.latest.workingDir }),
-    invokeFn: invokeCommand,
-  });
   const startedAt = isoNow();
-  const result = await extractor.extract({
-    topics: merged.latest.topics,
-    turnInput: merged.turnInput,
-    turnOutput: merged.turnOutput,
+  const { value: result, model: taskModel } = await get().runSideJob({
+    first: selectTaskModel({ state: get(), sessionId, task: 'learnings' }),
+    workspaceId: session.workspaceId,
+    sessionId,
+    run: ({ ...model }) =>
+      new LearningExtractor({
+        ...model,
+        ...(merged.latest.workingDir !== null && { workingDir: merged.latest.workingDir }),
+        invokeFn: invokeCommand,
+      }).extract({
+        topics: merged.latest.topics,
+        turnInput: merged.turnInput,
+        turnOutput: merged.turnOutput,
+      }),
   });
   const runId = crypto.randomUUID() as ProviderRunId;
   await insertProviderRun(tauriDatabase, {

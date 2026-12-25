@@ -193,7 +193,6 @@
     "features/calendar/components/CalendarEventDetail/index.tsx": 1,
     "features/calendar/connect/AccessRefusedNotice.tsx": 1,
     "features/chat/components/ChatView/ChatEmptyState.tsx": 1,
-    "features/chat/formatErrorForHumans.ts": 3,
     "features/companion/components/IphonePage/IphoneIntro.tsx": 2,
     "features/companion/components/IphonePage/PairingPanel.tsx": 1,
     "features/companion/components/IphonePage/PhoneRow.tsx": 2,

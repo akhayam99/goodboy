@@ -4,8 +4,8 @@ import type { AppStore } from '../../../store/store';
 import { ensureVoiceSpare } from '../../../store/slices/voice/warm/ensureVoiceSpare';
 import { voiceListenStart } from '../commands/voiceListenStart';
 import { voiceListenStop } from '../commands/voiceListenStop';
+import { languageHintsOf } from '../languageHintsOf';
 import { loadVoiceEngine } from '../loadVoiceEngine';
-import { offeredLanguagesOf } from '../offeredLanguagesOf';
 import { stopReply } from '../reply/stopReply';
 import { vocabularyOf } from '../vocabularyOf';
 import { warmSpeechEngine } from '../warmSpeechEngine';
@@ -37,14 +37,12 @@ const openListening = async ({ getState, token, windowLabel }: OpenParams): Prom
   if (state.voiceListening?.token !== token) {
     return;
   }
-  const { choice, settled, spoken } = state.voiceLanguage;
   try {
     const { listenId } = await voiceListenStart({
       windowLabel,
-      language: choice,
+      language: state.voiceLanguage.choice,
       vocabulary: vocabularyOf({ state }),
-      offered: offeredLanguagesOf({ spoken }),
-      settled,
+      ...languageHintsOf({ state }),
     });
     const live = getState().voiceListening;
     if (live === null || live.token !== token) {

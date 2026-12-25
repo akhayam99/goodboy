@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { selectTaskModel } from '../../../../store/runtime/models/selectTaskModel';
+import { polishInOrder } from '../../polishInOrder';
 import { polishWorkflowGuidanceText } from '../../workflows';
 
 type Params = {
@@ -20,9 +21,9 @@ export const usePolishGuidance = ({ workspaceId, workingDir = null }: Params) =>
       });
       setIsPolishing(true);
       try {
-        return await polishWorkflowGuidanceText({
-          deps: { ...deps, ...(workingDir !== null && { workingDir }) },
-          guidance,
+        return await polishInOrder({
+          deps: { ...deps, workspaceId, ...(workingDir !== null && { workingDir }) },
+          run: ({ ...model }) => polishWorkflowGuidanceText({ deps: model, guidance }),
         });
       } finally {
         setIsPolishing(false);

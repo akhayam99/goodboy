@@ -9602,7 +9602,7 @@
   },
   "apps/desktop/src/store/slices/workflowStudio/startWorkflowGeneration.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 31
+      "count": 26
     },
     "@typescript-eslint/naming-convention": {
       "count": 2

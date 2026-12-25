@@ -8,7 +8,6 @@ import { isSlotKey, SLOT_KEYS, type SlotKey } from '../context/slots';
 import { activeDecisionsNewestFirst, CONSOLIDATION_OP_KINDS } from '../context/decisions-ledger';
 import { parseDecisionOps, type SummarizerDecisionOp } from './decision-ops';
 import { extractJson } from './extract-json';
-import { cliFailureDetail } from './spawn-failure';
 import { SUMMARIZER_LEAD_SYSTEM_PROMPT } from './leadPrompt';
 import { SUMMARIZER_SYSTEM_PROMPT } from './prompt';
 
@@ -58,19 +57,6 @@ export type SummarizerDeps = {
   readonly invokeFn: InvokeFn;
 };
 
-export class SummarizerSpawnError extends Error {
-  constructor(
-    public readonly exitCode: number | null,
-    public readonly stderr: string,
-    public readonly detail: string = '',
-  ) {
-    super(
-      `summarizer cli exited with code ${exitCode ?? 'null'}${detail === '' ? '' : `: ${detail}`}`,
-    );
-    this.name = 'SummarizerSpawnError';
-  }
-}
-
 export class SummarizerParseError extends Error {
   constructor(
     message: string,
@@ -78,16 +64,6 @@ export class SummarizerParseError extends Error {
   ) {
     super(message);
     this.name = 'SummarizerParseError';
-  }
-}
-
-export class SummarizerCliError extends Error {
-  constructor(
-    message: string,
-    public readonly raw: string,
-  ) {
-    super(`summarizer cli reported an error: ${message}`);
-    this.name = 'SummarizerCliError';
   }
 }
 
@@ -126,22 +102,7 @@ export class Summarizer {
       invokeFn: this.invokeFn,
     });
 
-    if ((result.exitCode ?? 0) !== 0) {
-      throw new SummarizerSpawnError(
-        result.exitCode,
-        result.stderr,
-        cliFailureDetail({
-          providerId: this.providerId,
-          stdout: result.stdout,
-          stderr: result.stderr,
-        }),
-      );
-    }
-
     const output = extractAuxOutput({ providerId: this.providerId, stdout: result.stdout });
-    if (output.isError) {
-      throw new SummarizerCliError(output.errorMessage ?? 'unknown error', result.stdout);
-    }
     const usage: SummarizerUsage = {
       ...output.usage,
       estimatedCostUsd: computeProviderCostUsd({

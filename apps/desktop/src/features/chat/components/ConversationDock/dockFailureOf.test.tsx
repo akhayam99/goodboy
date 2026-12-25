@@ -94,7 +94,7 @@ describe('DockFailureLine', () => {
   };
 
   it('puts the reason on screen with one filled Retry', () => {
-    render(<DockFailureLine failure={failure} />);
+    render(<DockFailureLine agentId={null} failure={failure} />);
 
     screen.getByText('pnpm could not reach the registry. Nothing was installed.');
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
@@ -102,7 +102,7 @@ describe('DockFailureLine', () => {
   });
 
   it('stays busy while the retry runs', () => {
-    render(<DockFailureLine failure={{ ...failure, isRetrying: true }} />);
+    render(<DockFailureLine agentId={null} failure={{ ...failure, isRetrying: true }} />);
 
     expect(screen.getByRole('button', { name: 'Retrying' }).getAttribute('aria-busy')).toBe('true');
   });

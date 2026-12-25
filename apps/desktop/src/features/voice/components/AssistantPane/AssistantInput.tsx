@@ -1,13 +1,20 @@
 import type { AssistantInput as AssistantInputState } from '../../hooks/useAssistantInput';
+import { useBoxEnter } from '../../hooks/useBoxEnter';
 import { AssistantComposer } from './AssistantComposer';
 
 type Props = {
   readonly input: AssistantInputState;
 };
 
-export const AssistantInput = ({ input }: Props) => (
-  <div className="flex min-w-0 flex-col gap-default">
-    <div ref={input.composerRef} data-voice-card="composer" className="flex min-w-0 flex-col">
+export const AssistantInput = ({ input }: Props) => {
+  const onKeyDownCapture = useBoxEnter();
+  return (
+    <div
+      ref={input.composerRef}
+      data-voice-card="composer"
+      onKeyDownCapture={onKeyDownCapture}
+      className="flex min-w-0 flex-col"
+    >
       <AssistantComposer
         text={input.draft}
         isRunning={input.isRunning}
@@ -16,5 +23,5 @@ export const AssistantInput = ({ input }: Props) => (
         onStop={input.stop}
       />
     </div>
-  </div>
-);
+  );
+};

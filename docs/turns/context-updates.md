@@ -18,7 +18,7 @@ the chat's handoff, as the post-step summarizer is a workflow's.
   meanwhile wait together for the next pass; the oldest drop out past 20,000
   characters, with a note saying how many.
 - It runs on the summarizer task model, routed around cooldowns. When every
-  candidate is cooling down it pauses and offers a retry.
+  candidate is cooling down it pauses, says who is out and offers a retry.
 - A consolidation pass waits behind them, at most one per session. It is
   queued when a run finishes, a pull request merges (`pr_merged`), the active
   decisions go over budget after a pass, or you press **Update now** in the
@@ -34,14 +34,12 @@ the chat's handoff, as the post-step summarizer is a workflow's.
   pass.
 - Any failed pass retries through the helper retry chain. The turn never fails
   because its summary did.
-- A summarizer CLI that exits non-zero reports
-  `summarizer cli exited with code 1: <detail>`: the `error` or `result` text
-  of a failed stream-json result event, else the last three lines of stderr
-  (ANSI stripped, 400 characters at most).
+- A summarizer CLI that fails is read by `providerRunFailureOf`, like any other
+  run ([failure-and-fallback.md](failure-and-fallback.md#one-failure-one-reading)).
 - **Summarizer failed** raises only when every allowed model failed, once per
   session (`summarizer-failed:<sessionId>`), and a later success clears it. It
   names the cause in plain words (`Cursor isn't signed in.`), never the raw CLI
-  line, which stays in the session's summarizer status.
+  line.
 - Its spend is summarizer telemetry, apart from turn spend.
 - Each pass stores its round in `summarizerRounds` (turns read, route, tokens,
   cost, which of goal, decisions and summary changed) for the drawer's

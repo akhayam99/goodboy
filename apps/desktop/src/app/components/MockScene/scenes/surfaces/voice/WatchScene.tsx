@@ -48,7 +48,7 @@ export const WatchScene = ({ variant }: Props) => {
               <ConfirmMessage
                 planId={WATCH_PLAN_ID}
                 stepIndex={0}
-                commandId="pr.merge"
+                isInList={false}
                 confirm={{
                   kind: 'confirm',
                   text: 'Merge payments-api #318 with a squash into main',

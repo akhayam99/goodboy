@@ -117,6 +117,10 @@
       "types": "./src/providers/index.ts",
       "default": "./src/providers/index.ts"
     },
+    "./provider-run-ends": {
+      "types": "./src/providers/failure/testing/providerRunEnds.ts",
+      "default": "./src/providers/failure/testing/providerRunEnds.ts"
+    },
     "./review-source": {
       "types": "./src/review-source/index.ts",
       "default": "./src/review-source/index.ts"

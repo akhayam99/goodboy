@@ -17,7 +17,7 @@ export const BriefFailed = ({ source, entry, onRetry }: Props) => (
     placement="inline"
     role="alert"
     title={`Couldn't write a brief for ${source.identifier}`}
-    body={issueBriefFailureText({ failure: entry.failure })}
+    body={issueBriefFailureText(entry)}
     detail={entry.detail}
     actions={
       <Button variant="secondary" size="sm" onClick={onRetry}>

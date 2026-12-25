@@ -1,0 +1,171 @@
+import { parseUsageLimitResetAt } from './parseUsageLimitResetAt';
+import type { ModelUnavailableAction, ProviderErrorClassification } from './types';
+import { withoutCliNoise } from './withoutCliNoise';
+
+type ModelUnavailablePattern = {
+  readonly pattern: RegExp;
+  readonly action: ModelUnavailableAction;
+  readonly isAccountWide?: boolean;
+};
+
+type Params = {
+  readonly message: string;
+};
+
+const AUTH_ERROR_PATTERNS = [
+  /not authenticated/i,
+  /not logged in/i,
+  /auth required/i,
+  /authentication required/i,
+  /please log in/i,
+  /please sign in/i,
+  /unauthenticated/i,
+  /\b401\b/,
+  /unauthorized/i,
+  /login required/i,
+  /not signed in/i,
+  /please run \/login/i,
+  /\boauth token (?:expired|revoked)/i,
+  /\binvalid api key\b/i,
+  /\bprovider ?auth ?error\b/i,
+];
+
+const MODEL_NOT_AVAILABLE_PATTERNS = [
+  {
+    pattern: /The model "([^"]+)" requires Max Mode to be enabled/i,
+    action: 'enable_max_mode',
+  },
+  {
+    pattern: /The '([^']+)' model is not supported when using Codex with a ChatGPT account/i,
+    action: 'choose_supported_model',
+    isAccountWide: true,
+  },
+  {
+    pattern: /\bmodel ["']?([^\s"']+)["']? is not available with this [a-z]+ account/i,
+    action: 'choose_supported_model',
+  },
+  {
+    pattern: /There['’]s an issue with the selected model \(([^\s()]+)\)/i,
+    action: 'choose_supported_model',
+  },
+  {
+    pattern: /\b(Claude [a-z]+) is not available with the Claude [a-z]+ plan/i,
+    action: 'choose_supported_model',
+  },
+  {
+    pattern: /\bModel "([^"]+)" from --model flag is not available/i,
+    action: 'choose_supported_model',
+  },
+  {
+    pattern: /\bThe model "([^"]+)" is not available for this account/i,
+    action: 'choose_supported_model',
+  },
+] satisfies ReadonlyArray<ModelUnavailablePattern>;
+
+const CLI_TOO_OLD_PATTERN =
+  /(\d+(?:\.\d+)+) does not support this model; version (\d+(?:\.\d+)+) or newer is required/i;
+
+const NEWER_CLI_PATTERN = /\brequires a newer version of [a-z]+/i;
+
+const TIMEOUT_PATTERNS = [
+  /went quiet for too long/i,
+  /\bvoice call timed out/i,
+  /\b(?:generation|summarization) timed out/i,
+];
+
+const USAGE_LIMIT_PATTERNS = [
+  /usage limit/i,
+  /\bhit your (?:\w+ ){0,3}limit\b/i,
+  /\bout of extra usage\b/i,
+  /\bquota exceeded\. check your plan\b/i,
+];
+
+const OUT_OF_CREDIT_PATTERN = /\bcredit balance is too low\b/i;
+
+const RATE_LIMIT_PATTERNS = [
+  /rate.?limit/i,
+  /quota exceeded/i,
+  /exceeded your quota/i,
+  /token limit/i,
+  /limit reached/i,
+  /too many requests/i,
+  /\bresource_exhausted\b/i,
+  /\b429\b/,
+];
+
+const UNREACHABLE_PATTERNS = [
+  /ECONNREFUSED/,
+  /ENOTFOUND/,
+  /ETIMEDOUT/,
+  /EAI_AGAIN/,
+  /getaddrinfo/i,
+  /socket hang up/i,
+  /network error/i,
+  /connection refused/i,
+  /bad gateway/i,
+  /service unavailable/i,
+  /gateway timeout/i,
+  /timed out/i,
+  /waiting for network/i,
+  /error sending request/i,
+  /stream disconnected before completion/i,
+  /unable to connect to api/i,
+  /\b50[234]\b/,
+];
+
+export const classifyProviderError = ({ message: said }: Params): ProviderErrorClassification => {
+  const message = withoutCliNoise({ text: said });
+  if (AUTH_ERROR_PATTERNS.some((pattern) => pattern.test(message))) {
+    return { kind: 'authentication' };
+  }
+
+  for (const entry of MODEL_NOT_AVAILABLE_PATTERNS) {
+    const match = entry.pattern.exec(message);
+    const model = match?.[1];
+    if (model != null && model !== '') {
+      return {
+        kind: 'model_not_available',
+        model,
+        action: entry.action,
+        ...(entry.isAccountWide === true && { isAccountWide: true }),
+      };
+    }
+  }
+
+  const cliTooOld = CLI_TOO_OLD_PATTERN.exec(message);
+  const installedVersion = cliTooOld?.[1];
+  const requiredVersion = cliTooOld?.[2];
+  if (installedVersion != null && requiredVersion != null) {
+    return { kind: 'cli_too_old', installedVersion, requiredVersion };
+  }
+
+  if (NEWER_CLI_PATTERN.test(message)) {
+    return { kind: 'cli_too_old', installedVersion: null, requiredVersion: null };
+  }
+
+  if (TIMEOUT_PATTERNS.some((pattern) => pattern.test(message))) {
+    return { kind: 'timeout' };
+  }
+
+  if (OUT_OF_CREDIT_PATTERN.test(message)) {
+    return { kind: 'usage_limit', isOutOfCredit: true };
+  }
+
+  if (USAGE_LIMIT_PATTERNS.some((pattern) => pattern.test(message))) {
+    const resetAtMs = parseUsageLimitResetAt({ message });
+    return {
+      kind: 'usage_limit',
+      ...(resetAtMs !== null && { resetAtMs }),
+    };
+  }
+
+  if (RATE_LIMIT_PATTERNS.some((pattern) => pattern.test(message))) {
+    return { kind: 'rate_limit' };
+  }
+
+  if (UNREACHABLE_PATTERNS.some((pattern) => pattern.test(message))) {
+    return { kind: 'unreachable' };
+  }
+
+  return { kind: 'other' };
+};

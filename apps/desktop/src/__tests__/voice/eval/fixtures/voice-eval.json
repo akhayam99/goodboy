@@ -12244,6 +12244,162 @@
       "risk": "read"
     },
     {
+      "id": "site-name-it",
+      "lang": "it",
+      "on": "board",
+      "said": "mi serve YouTube nel browser",
+      "plan": [
+        {
+          "cmd": "browser.open",
+          "args": {
+            "url": "YouTube"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "A site is opened by its name or its spelled address, in the browser of Goodboy; never an answer that it cannot be done."
+    },
+    {
+      "id": "site-name-en",
+      "lang": "en",
+      "on": "board",
+      "said": "I need YouTube in the browser",
+      "plan": [
+        {
+          "cmd": "browser.open",
+          "args": {
+            "url": "YouTube"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "A site is opened by its name or its spelled address, in the browser of Goodboy; never an answer that it cannot be done."
+    },
+    {
+      "id": "site-signin-it",
+      "lang": "it",
+      "on": "board",
+      "said": "fammi entrare nel mio account di Figma",
+      "plan": [
+        {
+          "cmd": "browser.open",
+          "args": {
+            "url": "Figma"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "A site is opened by its name or its spelled address, in the browser of Goodboy; never an answer that it cannot be done."
+    },
+    {
+      "id": "site-signin-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "I want to log in to my Figma account",
+      "plan": [
+        {
+          "cmd": "browser.open",
+          "args": {
+            "url": "Figma"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "A site is opened by its name or its spelled address, in the browser of Goodboy; never an answer that it cannot be done."
+    },
+    {
+      "id": "site-close-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "via il terminale, poi portami su YouTube",
+      "plan": [
+        {
+          "cmd": "dock.close",
+          "args": {
+            "tool": "terminal"
+          }
+        },
+        {
+          "cmd": "browser.open",
+          "args": {
+            "url": "YouTube"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "A site is opened by its name or its spelled address, in the browser of Goodboy; never an answer that it cannot be done."
+    },
+    {
+      "id": "site-close-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "close the terminal, then bring up GitHub in the browser",
+      "plan": [
+        {
+          "cmd": "dock.close",
+          "args": {
+            "tool": "terminal"
+          }
+        },
+        {
+          "cmd": "browser.open",
+          "args": {
+            "url": "GitHub"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "A site is opened by its name or its spelled address, in the browser of Goodboy; never an answer that it cannot be done."
+    },
+    {
+      "id": "site-cannot-it",
+      "lang": "it",
+      "on": "board",
+      "said": "come mai non riesci a mostrarmi YouTube?",
+      "plan": [
+        {
+          "cmd": "browser.open",
+          "args": {
+            "url": "YouTube"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "A site is opened by its name or its spelled address, in the browser of Goodboy; never an answer that it cannot be done."
+    },
+    {
+      "id": "site-spelled-it",
+      "lang": "it",
+      "on": "board",
+      "said": "apri harborline punto example nel browser",
+      "plan": [
+        {
+          "cmd": "browser.open",
+          "args": {
+            "url": "harborline.example"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "A site is opened by its name or its spelled address, in the browser of Goodboy; never an answer that it cannot be done."
+    },
+    {
+      "id": "site-spelled-en",
+      "lang": "en",
+      "on": "board",
+      "said": "open harborline dot example slash orders",
+      "plan": [
+        {
+          "cmd": "browser.open",
+          "args": {
+            "url": "harborline.example/orders"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "A site is opened by its name or its spelled address, in the browser of Goodboy; never an answer that it cannot be done."
+    },
+    {
       "id": "ask-discard-02",
       "lang": "en",
       "on": "session:S2",

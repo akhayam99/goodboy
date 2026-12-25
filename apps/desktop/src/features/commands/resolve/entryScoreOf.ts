@@ -1,4 +1,5 @@
 import type { IndexEntry } from './indexEntry';
+import { soundScoreOf } from './soundScoreOf';
 import type { SpokenQuery } from './spokenQueryOf';
 import { stemOf } from './stemOf';
 import { wordScoreOf } from './wordScoreOf';
@@ -35,12 +36,15 @@ export const entryScoreOf = ({ query, entry }: Params): number => {
     scoreFieldOf({ text: entry.label, weight: 1 }),
     ...entry.secondary.map((text) => scoreFieldOf({ text, weight: SECONDARY_WEIGHT })),
   ];
+  const hasMore = query.words.length > 1;
   let sum = 0;
   for (const spoken of query.words) {
     let best = 0;
     for (const field of fields) {
       for (const target of field.words) {
-        best = Math.max(best, wordScoreOf({ spoken, target }) * field.weight);
+        const spelled = wordScoreOf({ spoken, target });
+        const score = spelled === 0 && hasMore ? soundScoreOf({ spoken, target }) : spelled;
+        best = Math.max(best, score * field.weight);
       }
     }
     sum += best;

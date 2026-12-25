@@ -33,6 +33,7 @@ type SummaryState = {
   providers: ReadonlyArray<never>;
   providerCooldowns: Record<string, number>;
   helperProviderFailures: Record<string, number>;
+  markProviderFailure: () => void;
 };
 
 const state: SummaryState = {
@@ -42,6 +43,7 @@ const state: SummaryState = {
   providers: [],
   providerCooldowns: {},
   helperProviderFailures: {},
+  markProviderFailure: () => undefined,
 };
 
 const get = (() => state) as unknown as GetFn;

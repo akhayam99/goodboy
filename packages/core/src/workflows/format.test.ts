@@ -178,15 +178,13 @@ describe('formatWorkflowFromNL', () => {
     expect(deps.invokeFn).not.toHaveBeenCalled();
   });
 
-  it('returns null when the backend exits with a non-zero code', async () => {
+  it('throws what the provider said when its run fails', async () => {
     const deps = makeDeps({
       invokeFn: vi.fn().mockResolvedValue({ stdout: '', stderr: 'err', exitCode: 1 }),
     });
-    const result = await formatWorkflowFromNL({
-      deps,
-      input: { description: 'plan and build' },
-    });
-    expect(result).toBeNull();
+    await expect(
+      formatWorkflowFromNL({ deps, input: { description: 'plan and build' } }),
+    ).rejects.toMatchObject({ failure: { providerId: 'gemini', reason: 'err' } });
   });
 
   it('parses the workflow from a valid marker response', async () => {

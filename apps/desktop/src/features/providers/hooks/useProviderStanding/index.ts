@@ -1,6 +1,7 @@
-import { limitsChipOf, providerStanding, type ProviderStanding } from '@goodboy/core/providers';
+import { providerStanding, type ProviderStanding } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { providerOutageOf } from '../../../../store/slices/providerLimits/providerOutageOf';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { formatLimitReset } from '../../limits/formatLimitReset';
 
@@ -30,13 +31,27 @@ export const useProviderStanding = ({ provider }: Params): ProviderStandingNote 
   );
   const limits = useAppStore((state) => state.providerLimits?.[provider]);
   const nowMs = useNow(60_000);
-  const chip = limitsChipOf({ providerId: provider, limits, nowMs });
+  const cooldownUntil = useAppStore((state) => state.providerCooldowns?.[provider]);
+  const availability = useAppStore((state) => state.providerAvailability?.[provider]);
+  const isSignedOut = availability?.failure?.failure === 'authentication';
+  const outage = providerOutageOf({
+    providerId: provider,
+    policy: null,
+    nowMs,
+    state: {
+      ...(limits !== undefined && { providerLimits: { [provider]: limits } }),
+      ...(cooldownUntil !== undefined && { providerCooldowns: { [provider]: cooldownUntil } }),
+      ...(availability !== undefined &&
+        !isSignedOut && { providerAvailability: { [provider]: availability } }),
+    },
+  });
+  const limitCause = outage?.cause.kind === 'usage_limit' ? outage.cause : null;
   const standing = providerStanding({
     provider,
     context: {
       defaultProvider: provider,
       connected: connection === 'connected' ? [provider] : [],
-      atLimit: chip.state === 'out' ? [provider] : [],
+      atLimit: limitCause === null ? [] : [provider],
       policy,
     },
   });
@@ -46,6 +61,10 @@ export const useProviderStanding = ({ provider }: Params): ProviderStandingNote 
   if (standing !== 'at-limit') {
     return { standing, text: STANDING_TEXT[standing] };
   }
-  const until = chip.resetsAt === null ? '' : formatLimitReset({ iso: chip.resetsAt, nowMs });
+  const resetAtMs = limitCause?.resetAtMs;
+  const until =
+    resetAtMs === undefined
+      ? ''
+      : formatLimitReset({ iso: new Date(resetAtMs).toISOString(), nowMs });
   return { standing, text: until === '' ? 'At limit' : `At limit until ${until}` };
 };

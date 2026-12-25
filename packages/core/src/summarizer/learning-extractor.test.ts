@@ -90,6 +90,6 @@ describe('LearningExtractor', () => {
 
     await expect(
       extractor.extract({ topics: TOPICS, turnInput: 'a', turnOutput: 'b' }),
-    ).rejects.toThrow('exited with code 1');
+    ).rejects.toMatchObject({ failure: { providerId: 'anthropic', reason: 'boom' } });
   });
 });

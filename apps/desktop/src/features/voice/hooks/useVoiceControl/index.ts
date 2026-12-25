@@ -19,7 +19,7 @@ import { toggleAssistant } from '../../toggleAssistant';
 import type { FaultParams } from '../../talkHoldOf';
 import { warmCommandWords } from '../../warmCommandWords';
 import { warmSpeechEngine } from '../../warmSpeechEngine';
-import { offeredLanguagesOf } from '../../offeredLanguagesOf';
+import { languageHintsOf } from '../../languageHintsOf';
 import { vocabularyOf } from '../../vocabularyOf';
 import { voiceFaultOf } from '../../voiceFaultOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
@@ -100,10 +100,10 @@ export const useVoiceControl = (): void => {
   const envRef = useRef(env);
   envRef.current = env;
 
-  const getLanguageHints = useCallback(() => {
-    const { settled, spoken } = useAppStore.getState().voiceLanguage;
-    return { offered: offeredLanguagesOf({ spoken }), settled };
-  }, []);
+  const getLanguageHints = useCallback(
+    () => languageHintsOf({ state: useAppStore.getState() }),
+    [],
+  );
 
   const getVocabulary = useCallback(() => vocabularyOf({ state: useAppStore.getState() }), []);
 

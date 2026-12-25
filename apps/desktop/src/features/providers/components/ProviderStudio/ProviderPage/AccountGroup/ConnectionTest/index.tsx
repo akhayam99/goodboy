@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { BAND_ROW_CLASS, cn, ICON_SIZE } from '@goodboy/ui';
+import { BAND_ROW_CLASS, cn, ICON_SIZE, Notice } from '@goodboy/ui';
 import { Check } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../../../../store/store';
 
+import { formatErrorForHumans } from '../../../../../../chat/formatErrorForHumans';
 import type { ProviderDisplayInfo } from '../../../../../providers';
 import type { ConnectionTestResult } from '../../../../../../../store/slices/providers/types';
 import { canTestConnection } from '../../../../../canTestConnection';
@@ -12,8 +13,12 @@ type SentenceParams = {
   readonly result: ConnectionTestResult;
 };
 
-const outcomeSentenceOf = ({ label, result }: SentenceParams): string => {
-  switch (result.outcome) {
+type OutcomeParams = SentenceParams & {
+  readonly outcome: Exclude<ConnectionTestResult['outcome'], 'refused'>;
+};
+
+const outcomeSentenceOf = ({ label, result, outcome }: OutcomeParams): string => {
+  switch (outcome) {
     case 'answered':
       return `${label} answered in ${(result.millis / 1000).toFixed(1)} s.`;
     case 'timed_out':
@@ -22,10 +27,8 @@ const outcomeSentenceOf = ({ label, result }: SentenceParams): string => {
       return `${label} returned no models.`;
     case 'unsupported':
       return `${label} has no account test.`;
-    case 'refused':
-      return `${label} did not accept the call: ${result.detail.split('\n')[0] ?? 'No answer'}.`;
     default: {
-      const unreachable: never = result.outcome;
+      const unreachable: never = outcome;
       return unreachable;
     }
   }
@@ -39,10 +42,24 @@ type Props = {
 export const ConnectionTest = ({ info, children }: Props) => {
   const test = useAppStore((state) => state.providerConnectionTests[info.id]);
   const result = test?.result ?? null;
+  const canTest = canTestConnection({ providerId: info.id });
+  const refusal =
+    result?.outcome === 'refused'
+      ? formatErrorForHumans({ message: result.detail, providerId: info.id })
+      : null;
   return (
     <div className="flex flex-col gap-2">
       <div className={cn(BAND_ROW_CLASS, 'gap-default text-meta')}>{children}</div>
-      {canTestConnection({ providerId: info.id }) && result !== null ? (
+      {canTest && refusal !== null ? (
+        <Notice
+          tone="danger"
+          placement="inline"
+          role="status"
+          title={refusal.body ?? `${info.label} did not accept the call.`}
+          detail={refusal.detail}
+        />
+      ) : null}
+      {canTest && result !== null && result.outcome !== 'refused' ? (
         <div
           role="status"
           className={cn(
@@ -51,7 +68,7 @@ export const ConnectionTest = ({ info, children }: Props) => {
           )}
         >
           {result.isOk ? <Check size={ICON_SIZE.row} aria-hidden /> : null}
-          <span>{outcomeSentenceOf({ label: info.label, result })}</span>
+          <span>{outcomeSentenceOf({ label: info.label, result, outcome: result.outcome })}</span>
         </div>
       ) : null}
     </div>

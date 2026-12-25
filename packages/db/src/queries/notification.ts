@@ -30,6 +30,7 @@ export type NotificationKind =
   | 'provider-connected'
   | 'provider-cli-outdated'
   | 'provider-cli-updated'
+  | 'provider-stand-in'
   | 'orphan-worktrees'
   | 'storage-reclaimable'
   | 'error';

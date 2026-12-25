@@ -18,6 +18,34 @@ export const VOICE_CARD_SCENES = {
   ),
   'voice-card-confirm': () => <VoiceCardScene view={VOICE_CARD_VIEWS.confirm} theme="light" />,
   'voice-card-confirm-dark': () => <VoiceCardScene view={VOICE_CARD_VIEWS.confirm} theme="dark" />,
+  'voice-card-steps': () => <VoiceCardScene view={VOICE_CARD_VIEWS.steps} theme="light" />,
+  'voice-card-steps-dark': () => <VoiceCardScene view={VOICE_CARD_VIEWS.steps} theme="dark" />,
+  'voice-card-steps-running': () => (
+    <VoiceCardScene view={VOICE_CARD_VIEWS.stepsRunning} theme="light" />
+  ),
+  'voice-card-steps-running-dark': () => (
+    <VoiceCardScene view={VOICE_CARD_VIEWS.stepsRunning} theme="dark" />
+  ),
+  'voice-card-doing': () => <VoiceCardScene view={VOICE_CARD_VIEWS.doing} theme="light" />,
+  'voice-card-doing-dark': () => <VoiceCardScene view={VOICE_CARD_VIEWS.doing} theme="dark" />,
+  'voice-card-confirm-spoken': () => (
+    <VoiceCardScene view={VOICE_CARD_VIEWS.confirm} theme="light" talk="spoken" />
+  ),
+  'voice-card-confirm-spoken-dark': () => (
+    <VoiceCardScene view={VOICE_CARD_VIEWS.confirm} theme="dark" talk="spoken" />
+  ),
+  'voice-card-confirm-refused': () => (
+    <VoiceCardScene view={VOICE_CARD_VIEWS.confirm} theme="light" talk="refused" />
+  ),
+  'voice-card-confirm-refused-dark': () => (
+    <VoiceCardScene view={VOICE_CARD_VIEWS.confirm} theme="dark" talk="refused" />
+  ),
+  'voice-card-question-spoken': () => (
+    <VoiceCardScene view={VOICE_CARD_VIEWS.question} theme="light" talk="spoken" />
+  ),
+  'voice-card-question-spoken-dark': () => (
+    <VoiceCardScene view={VOICE_CARD_VIEWS.question} theme="dark" talk="spoken" />
+  ),
   'voice-card-done': () => <VoiceCardScene view={VOICE_CARD_VIEWS.done} theme="light" />,
   'voice-card-done-dark': () => <VoiceCardScene view={VOICE_CARD_VIEWS.done} theme="dark" />,
   'voice-card-answer': () => <VoiceCardScene view={VOICE_CARD_VIEWS.answer} theme="light" />,

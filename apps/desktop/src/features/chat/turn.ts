@@ -2,6 +2,8 @@ import { isNullableString } from '../../shared/utils/isNullableString';
 import { invokeCommand } from '../../shared/lib/invokeCommand';
 import type { LaunchGuardRules, RoleToolFlags } from '@goodboy/core/auto';
 import {
+  extractAuxOutput,
+  classifyProviderError,
   createJsonLineAssembler,
   type AcpRun,
   type CustomRun,
@@ -16,7 +18,6 @@ import {
   type StoppedProcess,
   type TurnEvent,
 } from '@goodboy/types';
-import { classifyProviderError } from './classifyProviderError';
 import { createRunEventRouter } from './createRunEventRouter';
 import { parseProviderLine } from './parseProviderLine';
 import { clearTurnCursor, writeTurnCursor, type TurnCursor, type TurnOwner } from './turnCursor';
@@ -346,11 +347,18 @@ async function* streamTurn({
         for (const line of assembler.flush()) {
           handleLine({ line });
         }
+        const reported = extractAuxOutput({
+          providerId: provider,
+          stdout: unparsedOutput.filter((line) => isJsonProviderFrame({ line })).join('\n'),
+        }).errorMessage;
+        const stdoutMessage = [
+          reported ?? '',
+          ...unparsedOutput.filter((line) => !isJsonProviderFrame({ line })),
+        ]
+          .filter((line) => line !== '')
+          .join('\n');
+        const stderrMessage = envelope.stderr.trim();
         if (!receivedAnyEvent) {
-          const stderrMessage = envelope.stderr.trim();
-          const stdoutMessage = unparsedOutput
-            .filter((line) => !isJsonProviderFrame({ line }))
-            .join('\n');
           const hasFailedExit = envelope.exit_code !== null && envelope.exit_code !== 0;
           const stdoutClassification = classifyProviderError({ message: stdoutMessage });
           const providerMessage = [
@@ -368,10 +376,6 @@ async function* streamTurn({
           envelope.exit_code !== null &&
           envelope.exit_code !== 0
         ) {
-          const stderrMessage = envelope.stderr.trim();
-          const stdoutMessage = unparsedOutput
-            .filter((line) => !isJsonProviderFrame({ line }))
-            .join('\n');
           const providerMessage = [stdoutMessage, stderrMessage]
             .filter((value) => value !== '')
             .join('\n');

@@ -20,6 +20,10 @@ const ITALIAN_FORMS: Readonly<Record<string, ReadonlyArray<string>>> = {
   unmount: ['smonta', 'smontala', 'smontalo'],
   run: ['esegui', 'avvia'],
   rebase: ['rebasa', 'rebasala', 'rebasalo'],
+  update: ['aggiorna', 'aggiornala', 'aggiornalo'],
+  open: ['apri', 'aprila', 'aprilo'],
+  archive: ['archivia', 'archiviala', 'archivialo'],
+  start: ['avvia', 'avviala', 'avvialo', 'lancia'],
   lend: ['presta', 'prestala', 'prestalo'],
 };
 

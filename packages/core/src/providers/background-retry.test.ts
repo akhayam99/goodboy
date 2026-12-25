@@ -228,6 +228,7 @@ describe('runWithModelFallback', () => {
       model: FIRST,
       error: 'Cursor usage limit reached',
       failure: 'usage_limit',
+      cause: new Error('Cursor usage limit reached'),
     });
   });
 });

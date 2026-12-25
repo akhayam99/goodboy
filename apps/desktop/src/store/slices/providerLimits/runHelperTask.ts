@@ -1,27 +1,29 @@
 import {
+  classifyProviderError,
   planAlternateTaskModel,
   runWithModelFallback,
+  type BackgroundAnswer,
   type BackgroundAttempt,
-  type BackgroundPool,
-  type BackgroundResult,
+  type BackgroundMiss,
 } from '@goodboy/core/providers';
 import type { ProviderId, SessionId, TaskModelPreference, WorkspaceId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import { classifyProviderError } from '../../../features/chat/classifyProviderError';
-import {
-  providersCoolingDown,
-  withFailureCooldown,
-  withProviderCooldown,
-} from '../../../features/providers/taskModelRouting';
+import type {
+  HelperFailure,
+  ProviderStandIn,
+} from '../../../features/providers/failure/providerFailureTypes';
+import { withProviderCooldown } from '../../../features/providers/taskModelRouting';
 import type { GetFn, SetFn } from '../../slice-types';
-import { sessionById } from '../sessions/sessionIndex';
-import { autoRoutableProviders } from '../../../features/providers/autoRoutableProviders';
-import { selectBlockedModels } from '../providers/selectBlockedModels';
-import { liveEnabledProviders } from '../../runtime/models/liveEnabledProviders';
+import { helperFailureOf } from './helperFailureOf';
+import { helperOutageOf } from './helperOutageOf';
+import { helperPoolOf } from './helperPoolOf';
+import type { HelperPoolParams } from './helperPoolTypes';
+import { helperStandInOf } from './helperStandInOf';
+import { noteStandIn } from './noteStandIn';
+import { recordHelperFailure } from './recordHelperFailure';
+import { unsteadyProvidersOf } from './unsteadyProvidersOf';
 
 const HELPER_FAILURE_WINDOW_MS = 3 * 60 * 1000;
-
-const COOLDOWN_FAILURES = ['usage_limit', 'authentication', 'rate_limit'];
 
 type Params<T> = {
   readonly set: SetFn;
@@ -33,58 +35,34 @@ type Params<T> = {
   readonly shouldStop?: () => boolean;
   readonly budgetMs?: number;
   readonly avoid?: () => ReadonlyArray<ProviderId>;
+  readonly isStandInShown?: boolean;
 };
 
-type PoolParams = {
-  readonly get: GetFn;
-  readonly sessionId: SessionId | null;
-  readonly workspaceId?: WorkspaceId | null;
-  readonly avoid?: () => ReadonlyArray<ProviderId>;
+type HelperResult<T> =
+  | (BackgroundAnswer<T> & Readonly<{ standIn: ProviderStandIn | null }>)
+  | (BackgroundMiss & Readonly<{ failure: HelperFailure }>);
+
+type StartParams = HelperPoolParams & {
+  readonly first: TaskModelPreference;
 };
 
-const failingProviders = ({
-  get,
-  avoid,
-}: Pick<PoolParams, 'get' | 'avoid'>): ReadonlyArray<ProviderId> => [
-  ...providersCoolingDown({ cooldowns: get().helperProviderFailures ?? {}, nowMs: Date.now() }),
-  ...(avoid?.() ?? []),
-];
-
-const poolFor = ({ get, sessionId, workspaceId = null, avoid }: PoolParams): BackgroundPool => {
-  const session = sessionId == null ? null : sessionById(get().sessions, sessionId);
-  return {
-    connectedProviders: autoRoutableProviders({ providers: get().providers }),
-    enabledProviders: liveEnabledProviders({ state: get(), sessionId, workspaceId }) ?? null,
-    coolingDownProviders: [
-      ...providersCoolingDown({ cooldowns: get().providerCooldowns, nowMs: Date.now() }),
-      ...failingProviders({ get, ...(avoid != null && { avoid }) }),
-    ],
-    hidden: selectBlockedModels({ state: get() }),
-  };
+type AttemptsParams = {
+  readonly attempts: ReadonlyArray<BackgroundAttempt>;
 };
 
-const startModel = ({
-  get,
-  sessionId,
-  workspaceId = null,
-  first,
-  avoid,
-}: PoolParams & { first: TaskModelPreference }) => {
-  const avoided = avoid != null && { avoid };
-  if (!failingProviders({ get, ...avoided }).includes(first.providerId)) {
+const startModel = ({ first, ...pool }: StartParams): TaskModelPreference | null => {
+  const outage = helperOutageOf({ ...pool, providerId: first.providerId });
+  if (outage === null && !unsteadyProvidersOf(pool).includes(first.providerId)) {
     return first;
   }
-  return (
-    planAlternateTaskModel({
-      taskModel: first,
-      ...poolFor({ get, sessionId, workspaceId, ...avoided }),
-    }) ?? first
-  );
+  const alternate = planAlternateTaskModel({ taskModel: first, ...helperPoolOf(pool) });
+  if (alternate !== null) {
+    return alternate;
+  }
+  return outage?.isRefused === true ? null : first;
 };
 
-const providersFailingTwice = (
-  attempts: ReadonlyArray<BackgroundAttempt>,
-): ReadonlyArray<ProviderId> => {
+const providersFailingTwice = ({ attempts }: AttemptsParams): ReadonlyArray<ProviderId> => {
   const counts = new Map<ProviderId, number>();
   for (const attempt of attempts) {
     counts.set(attempt.model.providerId, (counts.get(attempt.model.providerId) ?? 0) + 1);
@@ -102,32 +80,29 @@ export const runHelperTask = async <T>({
   shouldStop,
   budgetMs,
   avoid,
-}: Params<T>): Promise<BackgroundResult<T>> => {
-  const avoided = avoid != null && { avoid };
+  isStandInShown = false,
+}: Params<T>): Promise<HelperResult<T>> => {
+  const pool = { get, sessionId, workspaceId, ...(avoid != null && { avoid }) };
+  const start = startModel({ ...pool, first });
+  if (start === null) {
+    const failure = helperFailureOf({ ...pool, first, attempts: [] });
+    return { ok: false, error: failure.line, failure, model: first, attempts: [] };
+  }
   const result = await runWithModelFallback({
-    first: startModel({ get, sessionId, workspaceId, first, ...avoided }),
+    first: start,
     run,
     classify: (message) => classifyProviderError({ message }).kind,
     describe: formatError,
-    pool: () => poolFor({ get, sessionId, workspaceId, ...avoided }),
-    onFailure: ({ model, error }) => {
-      const failure = classifyProviderError({ message: error });
-      if (!COOLDOWN_FAILURES.includes(failure.kind)) {
-        return;
-      }
-      set((state) => ({
-        providerCooldowns: withFailureCooldown({
-          cooldowns: state.providerCooldowns,
-          provider: model.providerId,
-          failure,
-          nowMs: Date.now(),
-        }),
-      }));
-    },
+    pool: () => helperPoolOf(pool),
+    onFailure: (attempt) => recordHelperFailure({ set, get, attempt }),
     ...(shouldStop != null && { shouldStop }),
     ...(budgetMs != null && { budgetMs }),
   });
-  const flaky = result.ok ? providersFailingTwice(result.attempts) : [];
+  const { attempts } = result;
+  if (!result.ok) {
+    return { ...result, failure: helperFailureOf({ ...pool, first, attempts }) };
+  }
+  const flaky = providersFailingTwice({ attempts });
   if (flaky.length > 0) {
     set((state) => ({
       helperProviderFailures: flaky.reduce(
@@ -141,5 +116,10 @@ export const runHelperTask = async <T>({
       ),
     }));
   }
-  return result;
+  const answeredBy = result.model.providerId;
+  const standIn = helperStandInOf({ ...pool, first, attempts, answeredBy });
+  if (standIn !== null && !isStandInShown) {
+    noteStandIn({ get, standIn });
+  }
+  return { ...result, standIn };
 };

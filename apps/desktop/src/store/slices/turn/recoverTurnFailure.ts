@@ -1,4 +1,5 @@
 import {
+  classifyProviderError,
   fallbackWantsThinker,
   nextRoleModelChoice,
   planTurnFallback,
@@ -22,7 +23,6 @@ import {
   providersCoolingDown,
   withProviderCooldown,
 } from '../../../features/providers/taskModelRouting';
-import { classifyProviderError } from '../../../features/chat/classifyProviderError';
 import {
   createTranscriptOwnedTurnError,
   isTranscriptOwnedTurnError,
@@ -194,7 +194,11 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   const failureClass =
     cancelledBeforeFailure || isOwnFailure ? null : providerFailureOf({ message: rawMessage });
   if (failureClass !== null) {
-    get().markProviderFailure({ providerId: provider, failure: failureClass });
+    get().markProviderFailure({
+      providerId: provider,
+      failure: failureClass,
+      resetAtMs: usageLimitResetAtMs,
+    });
   }
   const fallbackRole = phaseDefinition?.role ?? KIND_TO_ROLE[earlyAgentKind];
   const preferredFallback = nextRoleModelChoice({

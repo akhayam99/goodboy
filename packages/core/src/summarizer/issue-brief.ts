@@ -162,33 +162,17 @@ export const generateIssueBrief = async ({
   }
   const now = deps.nowMs ?? Date.now;
   const startedAt = now();
-  let result: Awaited<ReturnType<typeof runAuxOneShot>>;
-  try {
-    result = await runAuxOneShot({
-      providerId: deps.providerId,
-      model: deps.model,
-      ...(deps.effort != null && { effort: deps.effort }),
-      binary: deps.binary ?? getDefaultBinary(deps.providerId),
-      userMessage: buildIssueBriefUserPrompt(input),
-      systemPrompt: ISSUE_BRIEF_SYSTEM_PROMPT,
-      ...(deps.workingDir != null && { workingDir: deps.workingDir }),
-      invokeFn: deps.invokeFn,
-    });
-  } catch (cause) {
-    return {
-      kind: 'failed',
-      failure: 'provider_failed',
-      detail: cause instanceof Error ? cause.message : String(cause),
-    };
-  }
-  if ((result.exitCode ?? 0) !== 0) {
-    const stderr = result.stderr.trim();
-    return { kind: 'failed', failure: 'provider_failed', detail: stderr === '' ? null : stderr };
-  }
+  const result = await runAuxOneShot({
+    providerId: deps.providerId,
+    model: deps.model,
+    ...(deps.effort != null && { effort: deps.effort }),
+    binary: deps.binary ?? getDefaultBinary(deps.providerId),
+    userMessage: buildIssueBriefUserPrompt(input),
+    systemPrompt: ISSUE_BRIEF_SYSTEM_PROMPT,
+    ...(deps.workingDir != null && { workingDir: deps.workingDir }),
+    invokeFn: deps.invokeFn,
+  });
   const output = extractAuxOutput({ providerId: deps.providerId, stdout: result.stdout });
-  if (output.isError) {
-    return { kind: 'failed', failure: 'provider_failed', detail: output.errorMessage };
-  }
   const parsed = parseIssueBrief({ text: output.text });
   if (parsed.kind === 'failed') {
     return { kind: 'failed', failure: parsed.failure, detail: null };
