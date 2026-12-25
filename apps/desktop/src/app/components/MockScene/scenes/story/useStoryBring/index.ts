@@ -223,7 +223,11 @@ export const useStoryBring = (): SceneStatus => {
           return;
         }
         if (event.target.closest(OPEN_TOOLS) !== null) {
-          window.setTimeout(connectStoryTools, TOOLS_SETTLE_MS);
+          window.setTimeout(() => {
+            if (document.querySelector(TOOLS_STEP) !== null) {
+              connectStoryTools();
+            }
+          }, TOOLS_SETTLE_MS);
           return;
         }
         if (event.target.closest(LINEAR_CONNECT) !== null) {
