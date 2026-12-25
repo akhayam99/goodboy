@@ -19,19 +19,6 @@ describe('doorSignalOf inbox', () => {
   });
 });
 
-describe('doorSignalOf mail', () => {
-  it('counts what waits for you without a warning, and nothing at zero', () => {
-    expect(doorSignalOf({ kind: 'mail', count: 0 })).toBeUndefined();
-    expect(doorSignalOf({ kind: 'mail', count: 4 })).toEqual({
-      count: 4,
-      isWarning: false,
-      isUnread: false,
-      tone: 'neutral',
-      fact: '4 for you',
-    });
-  });
-});
-
 describe('doorSignalOf', () => {
   it('says nothing for the Sessions row when no session needs you', () => {
     expect(

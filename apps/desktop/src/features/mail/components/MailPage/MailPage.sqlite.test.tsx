@@ -214,17 +214,6 @@ describe('the mail page', () => {
     screen.getByRole('button', { name: /^Notices/ });
   });
 
-  it('counts what waits for you beside Mail', async () => {
-    stubMail({ items: [ASK(), CODE()] });
-    await connectBox();
-    render(<Page workspaceId={harborline} />);
-
-    await waitFor(() => expect(useAppStore.getState().mailWaiting[harborline]).toBe(1), WAIT);
-    fireEvent.click(forYou().getByRole('button', { name: 'Done' }));
-
-    await waitFor(() => expect(useAppStore.getState().mailWaiting[harborline]).toBe(0), WAIT);
-  });
-
   it('says when the mailbox holds more than the list', async () => {
     stubMail({ handlers: { mail_list: { ...listed({ items: [ASK()] }), isCut: true } } });
     await connectBox();
@@ -292,7 +281,7 @@ describe('the mail page', () => {
     view.rerender(<Page workspaceId={northwind} />);
     await screen.findByText('Choose the mailboxes this workspace shows.', undefined, WAIT);
     release.forEach((resolve) => resolve());
-    expect(useAppStore.getState().mailWaiting[northwind]).toBeUndefined();
+    expect(useAppStore.getState().mailInboxes[northwind]?.list ?? null).toBeNull();
     await waitFor(
       () => expect(useAppStore.getState().mailInboxes[harborline]?.list?.items).toHaveLength(1),
       WAIT,
@@ -445,10 +434,10 @@ describe('the mail page', () => {
     expect(document.body.innerHTML).not.toContain('482913');
   });
 
-  it('never shows the count of one workspace on another', async () => {
+  it('never shows the mail of one workspace on another', async () => {
     await connectBox();
     render(<Page workspaceId={harborline} />);
-    await waitFor(() => expect(useAppStore.getState().mailWaiting[harborline]).toBe(1), WAIT);
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
     cleanup();
     await useAppStore
       .getState()
@@ -458,9 +447,12 @@ describe('the mail page', () => {
 
     render(<Page workspaceId={northwind} />);
 
-    await waitFor(() => expect(useAppStore.getState().mailWaiting[northwind]).toBe(0), WAIT);
+    await waitFor(
+      () => expect(useAppStore.getState().mailInboxes[northwind]?.list?.items).toEqual([]),
+      WAIT,
+    );
     expect(screen.queryByText('Refund rounding on two invoices')).toBeNull();
-    expect(useAppStore.getState().mailWaiting[harborline]).toBe(1);
+    expect(useAppStore.getState().mailInboxes[harborline]?.list?.items).toHaveLength(1);
   });
 
   it('keeps nothing of a refused sign in, and no password on the page', async () => {

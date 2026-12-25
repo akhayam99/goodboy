@@ -10,6 +10,7 @@ export type ColumnDoorId = Exclude<
   | 'workflows'
   | 'impact'
   | 'voice'
+  | 'mail'
   | FootDestinationId
   | RailDestinationId
 >;
@@ -18,6 +19,7 @@ export type ColumnPlace =
   | ColumnDoorId
   | 'home'
   | 'impact'
+  | 'mail'
   | 'yourList'
   | 'calendarMeeting'
   | 'new'

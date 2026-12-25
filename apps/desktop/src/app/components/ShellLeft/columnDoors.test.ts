@@ -23,11 +23,10 @@ describe('the column doors', () => {
     expect(CONCEPT_ICONS.board).not.toBe(CONCEPT_ICONS.stageRunning);
   });
 
-  it('lists the seven places in rail order, with no Home, Workflows, Impact, tool or Ports door', () => {
+  it('lists the six places in rail order, with no Home, Workflows, Impact, tool or Ports door', () => {
     expect(COLUMN_DOORS.map((entry) => entry.label)).toEqual([
       'Board',
       'Tasks',
-      'Mail',
       'Chat',
       'Calendar',
       'Workspace',
@@ -37,7 +36,6 @@ describe('the column doors', () => {
 
   it('puts every day first, then set up', () => {
     expect(COLUMN_DOORS.map((entry) => entry.group)).toEqual([
-      'daily',
       'daily',
       'daily',
       'daily',
@@ -74,7 +72,6 @@ describe('the column doors', () => {
       openInbox: vi.fn(),
       openChat: vi.fn(),
       openNewChat: vi.fn(),
-      openMail: vi.fn(),
       openCalendar: vi.fn(),
       openWorkspacePage: vi.fn(),
       openConnections: vi.fn(),
@@ -105,7 +102,6 @@ describe('the column doors', () => {
       openInbox: vi.fn(),
       openChat: vi.fn(),
       openNewChat: vi.fn(),
-      openMail: vi.fn(),
       openCalendar: vi.fn(),
       openWorkspacePage: vi.fn(),
       openConnections: vi.fn(),
@@ -137,7 +133,6 @@ describe('the column doors', () => {
     expect(COLUMN_DOORS.map((door) => door.shortcutId)).toEqual([
       'place.2',
       'place.3',
-      undefined,
       'place.4',
       'place.5',
       undefined,

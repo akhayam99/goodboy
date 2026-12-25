@@ -14,7 +14,7 @@ find the same text.
   left, one main slot, and, inside a workspace, the right rail at the window's
   edge. There is no footer, and no surface draws a frame of its own.
 - **Three surfaces, three jobs.** The top bar is now (what happens, where you are,
-  what it costs); the places rail is access (New, Board, Tasks, Mail, Workflows, Chat,
+  what it costs); the places rail is access (New, Board, Tasks, Workflows, Chat,
   Connect, Impact, and Settings at the foot); the ⌘K palette is transit. The right
   rail holds the tools (Terminal, Browser, Ports, Ask), which open in a
   dock beside the page.

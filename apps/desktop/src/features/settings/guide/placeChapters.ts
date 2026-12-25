@@ -100,7 +100,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     group: 'places',
     place: 'mail',
     title: NAMES.mail,
-    lead: `${placeMeaning({ id: 'mail' })} Nothing in your mailbox is sent, moved or deleted.`,
+    lead: `${placeMeaning({ id: 'mail' })} Open it from Search or run. Nothing in your mailbox is sent, moved or deleted.`,
     points: [
       {
         term: 'For you',

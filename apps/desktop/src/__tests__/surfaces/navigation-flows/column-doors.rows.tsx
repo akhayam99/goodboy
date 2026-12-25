@@ -246,17 +246,6 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'column: mail',
-    covers: ['openMail', 'studio:mail', 'palette:Mail'],
-    door: 'visible',
-    open: () => click(doorIn('mail')),
-    lands: both(
-      () => studio('Mail'),
-      () => heading('Mail'),
-      async () => expect(doorIn('mail').getAttribute('aria-current')).toBe('page'),
-    ),
-  },
-  {
     name: 'column: calendar',
     covers: ['openCalendar', 'studio:calendar'],
     door: 'visible',
@@ -277,6 +266,15 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
       () => visible('tab', 'Projects'),
       () => visible('tab', 'Models'),
       async () => expect(doorIn('workspacePage').getAttribute('aria-current')).toBe('page'),
+    ),
+  },
+  {
+    name: 'palette: Go to Mail opens the Mail page',
+    covers: ['studio:mail', 'palette:Mail'],
+    open: () => openPalette(/^Mail$/, 'mail'),
+    lands: both(
+      () => studio('Mail'),
+      () => heading('Mail'),
     ),
   },
   {

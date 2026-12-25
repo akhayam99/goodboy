@@ -19,9 +19,6 @@ export const railMarkOf = ({ id, signal }: Params): ShellRailMark | null => {
       tone: signal.tone === 'danger' ? 'danger' : 'warning',
     };
   }
-  if (id === 'mail') {
-    return { kind: 'count', count: signal.count, name: signal.fact, tone: 'neutral' };
-  }
   if (id === 'inbox' && signal.isUnread) {
     return { kind: 'dot', name: signal.fact };
   }

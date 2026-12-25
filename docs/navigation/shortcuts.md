@@ -19,7 +19,7 @@ Read as four rules, and a new chord has to fit one. ⌘ does something in the ap
 (⌘K, ⌘F, ⌘N). ⌘⇧ is the bigger or other kind of the same thing (⇧⌘F searches
 everywhere where ⌘F finds here). ⌘⌥ opens a page of this session. ⌃ goes to a
 place (⌃1 to ⌃9, and ⌃\` for the Terminal). A plain key acts on the row under you.
-A place has at most one key and a tool list has none: Mail has no chord, Board is ⌃2 only, and the Linear,
+A place has one key and a tool list has none: Board is ⌃2 only, and the Linear,
 GitLab, Jira and Slack lists open from the palette.
 
 ### Find and Search

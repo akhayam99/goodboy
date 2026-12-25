@@ -322,11 +322,11 @@ describe('the palette Go to rows', () => {
       ['Home', 'place.1'],
       ['Board', 'place.2'],
       ['Tasks', 'place.3'],
+      ['Mail', undefined],
       ['Chat', 'place.4'],
       ['Calendar', 'place.5'],
       ['Workspace', undefined],
       ['Voice', undefined],
-      ['Workflows', 'place.6'],
     ]);
   });
 });

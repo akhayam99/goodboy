@@ -12,7 +12,7 @@ Mail sorts the last 30 days into what waits for you, what is worth a glance and 
 
 **Put away** holds newsletters, receipts, notices and what you are waiting for, each in one closed group. **Hide from Mail** hides a group, and you can show it again. You can also hide a sender.
 
-The number beside Mail in the column counts the rows of **For you**. It follows new mail while Goodboy is open.
+Open Mail from Search or run (**⌘K**). The list follows new mail while Goodboy is open.
 
 Zones two and three fold from their title, and Goodboy remembers it. The search button filters the list by sender and subject.
 
@@ -50,7 +50,7 @@ It runs only when you press it. It answers with **This is** a company when the s
 
 Connect a mailbox with its address and an app password, over IMAP.
 
-The page says where to make an app password for Google and Apple. The server name fills itself for Gmail and iCloud addresses. Microsoft accounts and work Google accounts cannot connect this way yet. Choose which mailboxes each workspace shows on the **Mail** tab of Accounts. **Disconnect** removes one, and **Erase mail data** removes all of them with your marks.
+The page says where to make an app password for Google and Apple. The server name fills itself for Gmail and iCloud addresses. Microsoft accounts and work Google accounts cannot connect this way yet. The plug button in Mail opens **Mail accounts**, where you choose which mailboxes each workspace shows. **Disconnect** removes one, and **Erase mail data** removes all of them with your marks.
 
 ## Under the hood
 

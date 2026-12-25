@@ -19,11 +19,6 @@ export const useDoorSignals = ({}: Params): Partial<Record<ColumnDoorId, DoorSig
       ? 0
       : (state.taskNewKeys[state.currentWorkspaceId]?.length ?? 0),
   );
-  const mailWaiting = useAppStore((state) => {
-    const workspaceId = state.currentWorkspaceId;
-    const isShown = state.mailWorkspaceAccounts.some((row) => row.workspaceId === workspaceId);
-    return workspaceId === null || !isShown ? 0 : (state.mailWaiting[workspaceId] ?? 0);
-  });
   const { attention } = useNowSessions({});
   const nowMs = useNow(PROVIDER_CLOCK_MS);
   const currentWorkspaceId = useAppStore((state) => state.currentWorkspaceId);
@@ -41,13 +36,12 @@ export const useDoorSignals = ({}: Params): Partial<Record<ColumnDoorId, DoorSig
         quietReasons: attention.quietReasons,
       }),
       inbox: doorSignalOf({ kind: 'inbox', count: taskNewCount }),
-      mail: doorSignalOf({ kind: 'mail', count: mailWaiting }),
       chat: doorSignalOf({ kind: 'chat', count: runningCount, hasUnread }),
       connections: doorSignalOf({
         kind: 'connections',
         reasons: connectionsAttention === null ? [] : [connectionsAttention],
       }),
     }),
-    [attention, taskNewCount, mailWaiting, runningCount, hasUnread, connectionsAttention],
+    [attention, taskNewCount, runningCount, hasUnread, connectionsAttention],
   );
 };

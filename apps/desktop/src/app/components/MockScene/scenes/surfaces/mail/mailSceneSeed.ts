@@ -398,7 +398,6 @@ export const installMailScene = ({ variant }: VariantParams): void => {
         error: null,
       },
     },
-    mailWaiting: { [WORKSPACE_ID]: variant === 'empty' || variant === 'connect' ? 0 : 4 },
     providers: [READER],
     mailChecks: {},
     mailMarks: [],

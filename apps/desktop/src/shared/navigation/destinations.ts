@@ -85,7 +85,6 @@ export const CHORD_PLACE_ORDER: ReadonlyArray<(typeof PLACE_ORDER)[number]> = PL
 export const RAIL_ORDER = [
   'board',
   'inbox',
-  'mail',
   'chat',
   'calendar',
   'workspacePage',
@@ -137,8 +136,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     id: 'mail',
     label: NAMES.mail,
     icon: CONCEPT_ICONS.mail,
-    menuId: 'menu.mail',
-    home: 'column',
+    home: 'palette',
     scope: 'workspace',
     aliases: ['Email', 'Posta'],
     group: 'daily',

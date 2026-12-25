@@ -21,16 +21,6 @@ type InboxParams = {
   readonly quietReasons?: undefined;
 };
 
-type MailParams = {
-  readonly kind: 'mail';
-  readonly count: number;
-  readonly hasUnread?: undefined;
-  readonly reasons?: undefined;
-  readonly tone?: undefined;
-  readonly quietCount?: undefined;
-  readonly quietReasons?: undefined;
-};
-
 type ChatParams = {
   readonly kind: 'chat';
   readonly count: number;
@@ -61,7 +51,7 @@ type ConnectionsParams = {
   readonly quietReasons?: undefined;
 };
 
-type Params = InboxParams | MailParams | ChatParams | BoardParams | ConnectionsParams;
+type Params = InboxParams | ChatParams | BoardParams | ConnectionsParams;
 
 type FactParams = {
   readonly lead: string;
@@ -124,12 +114,6 @@ export const doorSignalOf = ({
       return undefined;
     }
     return { count, isWarning: false, isUnread: true, fact: `${count} new` };
-  }
-  if (kind === 'mail') {
-    if (count === 0) {
-      return undefined;
-    }
-    return { count, isWarning: false, isUnread: false, tone: 'neutral', fact: `${count} for you` };
   }
   if (count > 0) {
     return { count, isWarning: false, isUnread: false, fact: `${count} running` };

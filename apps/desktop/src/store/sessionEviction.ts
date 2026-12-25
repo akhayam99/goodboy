@@ -473,7 +473,6 @@ export const NON_SESSION_STATE_KEYS = [
   'mailAccounts',
   'mailWorkspaceAccounts',
   'mailInboxes',
-  'mailWaiting',
   'mailMarks',
   'mailHides',
   'mailError',
