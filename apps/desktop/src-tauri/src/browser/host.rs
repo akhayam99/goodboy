@@ -214,7 +214,7 @@ pub(super) fn spawn_webview<R: Runtime>(
 pub(super) fn attach<R: Runtime>(
     window: &Window<R>,
     builder: WebviewBuilder<R>,
-    id: &str,
+    #[cfg_attr(not(target_os = "macos"), allow(unused_variables))] id: &str,
     rect: Rect,
     is_shown: bool,
 ) -> Result<Webview<R>, MessageError> {
