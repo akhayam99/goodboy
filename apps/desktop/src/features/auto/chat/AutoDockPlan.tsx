@@ -10,6 +10,7 @@ import { AUTO_STATE_TONE } from './autoStateTone';
 import { planNeedsApprovalOf } from '../../../shared/utils/planNeedsApprovalOf';
 import { AutoDockPlanComments } from './AutoDockPlanComments';
 import { AutoDockPlanFailed } from './AutoDockPlanFailed';
+import { AutoDockPlanReading } from './AutoDockPlanReading';
 import { AutoDockPlanUpdating } from './AutoDockPlanUpdating';
 import { focusAgentComposer } from './focusAgentComposer';
 import type { DockPlan } from '../dockPlanOf';
@@ -68,22 +69,7 @@ export const AutoDockPlan = ({
     </Button>
   );
   if (dockPlan.kind === 'reading') {
-    return (
-      <div
-        data-dock-plan="reading"
-        className="flex min-h-7 min-w-0 flex-wrap items-center gap-tight text-meta"
-      >
-        <span
-          role="status"
-          aria-live="polite"
-          className={tintClasses(AUTO_STATE_TONE.running).text}
-        >
-          {`Plan v${version} waits. The Lead is reading your message.`}
-        </span>
-        <span className="flex-1" />
-        {openPlan}
-      </div>
-    );
+    return <AutoDockPlanReading version={version} openPlan={openPlan} />;
   }
   if (model.isToldFailed) {
     return (

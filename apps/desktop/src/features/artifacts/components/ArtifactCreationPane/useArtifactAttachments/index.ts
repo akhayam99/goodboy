@@ -10,11 +10,11 @@ import {
 import { readBlobAsBase64 } from '../../../../attachments/pendingAttachment';
 import { deleteAttachment, writeAttachment } from '../../../../chat/turn';
 import type { ArtifactAttachment } from '../../../artifactAttachments';
+import type { ArtifactCreationDraftHandle } from '../useArtifactCreationDraft';
 
 type Params = Readonly<{
   sessionId: SessionId;
-  initial: ReadonlyArray<ArtifactAttachment>;
-  onChange: (attachments: ReadonlyArray<ArtifactAttachment>) => void;
+  draft: Pick<ArtifactCreationDraftHandle, 'attachments' | 'setAttachments'>;
 }>;
 
 export type ArtifactAttachmentsHandle = Readonly<{
@@ -37,16 +37,12 @@ const DROP_NOTICES: AttachmentDropNotices = {
   unavailable: 'File drop is unavailable. Use Add files instead.',
 };
 
-export const useArtifactAttachments = ({
-  sessionId,
-  initial,
-  onChange,
-}: Params): ArtifactAttachmentsHandle => {
+export const useArtifactAttachments = ({ sessionId, draft }: Params): ArtifactAttachmentsHandle => {
   const worktree = useAppStore((s) => s.sessionWorktrees[sessionId]?.[0] ?? null);
   const worktreeRef = useRef<string | null>(worktree);
   worktreeRef.current = worktree;
   const [note, setNote] = useState<string | null>(null);
-  const [kept, setKept] = useState<ReadonlyArray<ArtifactAttachment>>(initial);
+  const [kept, setKept] = useState<ReadonlyArray<ArtifactAttachment>>(draft.attachments);
 
   const persistToDisk = useCallback(async (att: PersistArgs): Promise<string | null> => {
     const dir = worktreeRef.current;
@@ -98,8 +94,8 @@ export const useArtifactAttachments = ({
   }, [hasUnstored, setAttachments]);
 
   const emittedKey = emitted.map((attachment) => attachment.relPath).join('|');
-  const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+  const onChangeRef = useRef(draft.setAttachments);
+  onChangeRef.current = draft.setAttachments;
   const emittedRef = useRef(emitted);
   emittedRef.current = emitted;
 

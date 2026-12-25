@@ -189,30 +189,38 @@ describe('SlackDraftCard inside the transcript', () => {
   });
 
   it('says why a reply did not go out and keeps the draft', async () => {
+    const reportError = vi.fn(async () => undefined);
+    useAppStore.setState({ reportError });
     client.slackPostReply.mockRejectedValueOnce(new Error('channel_not_found'));
     renderTranscript([draft]);
     await screen.findByText('Reply ready for #payments');
 
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
 
-    expect((await screen.findByRole('alert')).textContent).toBe(
-      "Couldn't send the reply. channel_not_found",
+    await waitFor(() =>
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "Couldn't send the Slack reply", sessionId: SESSION_ID }),
+      ),
     );
     expect(drafts.decideSlackDraft).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Send' }));
     await waitFor(() => expect(client.slackPostReply).toHaveBeenCalledTimes(2));
   });
 
   it('never posts a reply twice when only the draft failed to close', async () => {
+    const reportError = vi.fn(async () => undefined);
+    useAppStore.setState({ reportError });
     drafts.decideSlackDraft.mockRejectedValueOnce(new Error('database is locked'));
     renderTranscript([draft]);
     await screen.findByText('Reply ready for #payments');
 
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-    expect((await screen.findByRole('alert')).textContent).toBe(
-      "The reply is in Slack. Couldn't mark it as sent. database is locked",
+    await waitFor(() =>
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "Couldn't mark the Slack reply as sent" }),
+      ),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as sent' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark as sent' }));
 
     await waitFor(() => expect(drafts.decideSlackDraft).toHaveBeenCalledTimes(2));
     expect(client.slackPostReply).toHaveBeenCalledTimes(1);
