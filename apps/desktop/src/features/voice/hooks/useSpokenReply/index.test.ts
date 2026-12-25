@@ -62,7 +62,12 @@ beforeAll(async () => {
   store = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
-const stubVoice = ({ speak }: { readonly speak: () => unknown }): void =>
+type StubParams = {
+  readonly speak: () => unknown;
+  readonly stop?: () => unknown;
+};
+
+const stubVoice = ({ speak, stop = () => null }: StubParams): void =>
   stubStoryInvoke({
     voice_engine_warm: () => null,
     voice_listen_start: () => ({ listenId: LISTEN }),
@@ -70,7 +75,7 @@ const stubVoice = ({ speak }: { readonly speak: () => unknown }): void =>
     voice_listen_resume: () => null,
     voice_listen_stop: () => null,
     voice_reply_speak: speak,
-    voice_reply_stop: () => null,
+    voice_reply_stop: stop,
     voice_reply_status: () => ({ support: 'supported', voices: [] }),
   });
 
@@ -330,6 +335,29 @@ describe('what stops the voice', () => {
 
     await expectStopped();
     expect(store.getState().voiceListening).not.toBeNull();
+  });
+
+  it('can be stopped again when the first stop failed', async () => {
+    renderHook(() => useSpokenReply());
+    renderHook(() => useReplyEscape());
+    await startSpeaking();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const stop = vi.fn().mockRejectedValueOnce(new Error('no answer')).mockResolvedValue(null);
+    stubVoice({ speak: () => null, stop });
+    const pressEsc = () =>
+      act(() => {
+        fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
+      });
+
+    pressEsc();
+    await settle();
+    expect(isSpeaking()).toBe(true);
+    expect(warn).toHaveBeenCalledTimes(1);
+
+    pressEsc();
+    await settle();
+    expect(stop).toHaveBeenCalledTimes(2);
+    expect(isSpeaking()).toBe(false);
   });
 
   it('stops when the card closes', async () => {

@@ -148,6 +148,9 @@ describe('parseVoiceTurn', () => {
       kind: 'notUnderstood',
     });
     expect(
+      parse({ calls: [{ tool: 'say', args: { text: 'Which project? Which branch?' } }] }),
+    ).toEqual({ kind: 'notUnderstood' });
+    expect(
       parse({ calls: [{ tool: 'say', args: { text: 'Merged. Anything else?' } }] }),
     ).toMatchObject({ kind: 'say' });
   });

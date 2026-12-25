@@ -326,25 +326,25 @@ describe('a voice that reads an answer', () => {
     });
   };
 
-  it('stops the moment the talk key goes down', () => {
+  it('stops the moment the talk key goes down', async () => {
     renderBar();
     read();
 
     press();
 
-    expect(store.getState().voiceReplySpeaking).toBeNull();
     expect(callsTo({ command: 'voice_reply_stop' })).toHaveLength(1);
+    await waitFor(() => expect(store.getState().voiceReplySpeaking).toBeNull());
   });
 
-  it('stops when the chat closes', () => {
+  it('stops when the chat closes', async () => {
     act(() => store.getState().openDrawer({ kind: 'assistant', sessionId: null, payload: null }));
     renderBar();
     read();
 
     act(() => store.getState().closeDrawer());
 
-    expect(store.getState().voiceReplySpeaking).toBeNull();
     expect(callsTo({ command: 'voice_reply_stop' })).toHaveLength(1);
+    await waitFor(() => expect(store.getState().voiceReplySpeaking).toBeNull());
   });
 });
 

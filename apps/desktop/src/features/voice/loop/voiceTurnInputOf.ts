@@ -52,7 +52,7 @@ export const voiceTurnInputOf = ({
   language: replyLanguageOf({
     said,
     language,
-    recent: recentLanguagesOf({ state, exceptId: state.voiceLoop?.id ?? null }),
+    recent: recentLanguagesOf({ state, turnId: state.voiceLoop?.id ?? null }),
   }),
   ...(context === undefined ? {} : { context }),
   watches: openWatchLinesOf({ state }),

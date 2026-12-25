@@ -77,7 +77,7 @@ export const replyTargetOf = ({ state }: Params): ReplyTarget | null => {
   const language = replyLanguageOf({
     said: heard.said,
     language: heard.language,
-    recent: recentLanguagesOf({ state, exceptId: heard.id }),
+    recent: recentLanguagesOf({ state, turnId: heard.id }),
   });
   const line = planLineOf({ state, language }) ?? modelLineOf({ state, heard });
   return line === null ? null : { ...line, heardId: heard.id, language };
