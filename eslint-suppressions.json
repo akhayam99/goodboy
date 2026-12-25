@@ -4797,11 +4797,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/session/components/sessionCardShell.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 7
-    }
-  },
   "apps/desktop/src/features/session/followUpMoves.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
@@ -5848,11 +5843,6 @@
     },
     "@typescript-eslint/naming-convention": {
       "count": 6
-    }
-  },
-  "apps/desktop/src/features/workspace/components/StageBoard/boardLanesOf.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
     }
   },
   "apps/desktop/src/features/workspace/components/StageBoard/boardStages.ts": {

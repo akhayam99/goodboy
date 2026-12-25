@@ -70,7 +70,7 @@ The board shows every session of a workspace in lanes by stage, with what waits 
 - **Needs you**: See what waits on you at the top of the Running lane.
 - **Merge train**: Merge several pull requests, across sessions and repositories, with one gesture.
 - **Stage board**: See where each task stands without moving cards around.
-- **Session card**: Read a task at a glance: repository and branch, a two-line title, then its state, last move and one signal.
+- **Session card**: Read a task at a glance: its title in full, its repository and pull request, and one line about what happens now.
 
 [More on the board](docs/features/board.md)
 

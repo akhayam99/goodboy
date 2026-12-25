@@ -80,7 +80,7 @@ between them instead of mixing one surface through opacity.
 | 2    | panel    | `bg-subtle`     | grouped content on the sheet                          |
 | 2b   | nested   | `bg-nested`     | a row inside a panel or a card                        |
 | 3    | inset    | `bg-muted`      | opaque rails, highlighted code rows                   |
-| 4    | raised   | `bg-elevated`   | cards: board cards                                    |
+| 4    | raised   | `bg-elevated`   | a card on a band                                      |
 | 5    | floating | `bg-floating`   | popovers, menus, centred dialogs, toasts, the palette |
 | 6    | tooltip  | `bg-floating`   | the label tooltip, one line on the floating surface   |
 
@@ -389,8 +389,8 @@ state is a `StateDot` or a glyph in a 16px column.
   a row, so a title keeps the width of a column that row leaves blank. The Questions
   grid sets it on the question column: a waiting question has no answer line.
 - `ListGridGroup` takes an optional `mark` drawn right before its name, over
-  the rows' leading glyph column: the Sessions List puts one
-  6px `StatusDot` in the stage tone there (`stageTrackOf`), so rows keep only
+  the rows' leading glyph column: a list can put one
+  6px `StatusDot` in the tone of the group there, so rows keep only
   their state node and no row carries a track.
 - `ListGridGroup` names a group in sentence case with its count right after
   the name, like a Board lane and a sidebar group (a count alone in the last
@@ -893,8 +893,8 @@ together, and there is no arbitrary shadow.
 | ---------- | --------------------------- | ----------- | ----------------------------- | -------------------------- | -------------------------------- |
 | 0 frame    | `chrome`                    | none        | none                          | n/a                        | top bar, left column, rail       |
 | 1 sheet    | `background`                | none        | `frame-edge`                  | `frame` where chrome wraps | content, studio detail           |
-| 2 band     | `subtle` (band card, panel) | none        | none                          | `lg`                       | groups, panels on the sheet      |
-| 3 card     | `elevated`                  | none        | `border-soft`, hover `border` | `lg`                       | board cards                      |
+| 2 band     | `subtle` (band card, panel) | none        | none                          | `lg`                       | groups, panels, board cards      |
+| 3 card     | `elevated`                  | none        | `border-soft`, hover `border` | `lg`                       | a card on a band                 |
 | 4 floating | `floating`                  | `shadow-lg` | `floating-edge`               | `lg`                       | popovers, menus, toasts, dialogs |
 | 5 tooltip  | `floating`                  | `shadow-lg` | `border-soft`                 | `md`                       | label tooltips                   |
 
@@ -1809,8 +1809,8 @@ update only themselves.
   (a `WorkNode`'s ring, and every busy control through `BUSY` in
   `busyStyle.ts`: `Button`, `IconButton`, `GhostActionButton`, `CardAction`,
   `Switch`, `ListboxTrigger`, `MenuTriggerButton`; `spin-border-current` rings
-  a filled primary or danger button in its own text colour). A session card carries its tone in a
-  `ToneBar` instead, a bar inside the surface rather than a border around it,
+  a filled primary or danger button in its own text colour). A Board card carries its tone in the
+  `StatusDot` of its line about now, never in a border or a bar,
   breathing through `soft-pulse` while running. A session row in the column has
   no bar: its `WorkNode` is the sign. Needs you on the Overview, and every move
   that waits on you, takes the same strip: a neutral fill, a warning `ToneBar`
@@ -1820,7 +1820,7 @@ update only themselves.
   a state that holds and is alive: the centre dot of a running
   `WorkNode` that carries no step number, the head of a running `WorkNode`'s
   progress arc (which then replaces the centre dot), a running tool icon or
-  scout dot, a running session's `ToneBar`. On the
+  scout dot, the dot of a running Board card. On the
   rail it sits inside the `spin-border` ring, or on the arc, so the pair reads
   as one running state, not two claims. The bar for another lasting-state
   animation is high.

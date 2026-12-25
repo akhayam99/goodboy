@@ -15,11 +15,11 @@ export const BOARD_LANE_GAP_PX = SPACE_PX.default;
 
 export const PANE_GROUPS_GAP_PX = SPACE_PX.section;
 
-export const BOARD_LANE_MIN_REM = 12.25;
+export const BOARD_LANE_MIN_REM = 10.5;
 
-export const BOARD_LANE_MAX_REM = 20;
+export const BOARD_LANE_MAX_REM = 24;
 
-export const BOARD_LANE_SCROLL_MIN_REM = 11;
+export const BOARD_LANE_SCROLL_MAX_REM = 12.25;
 
 export const BOARD_LANE_FADE_PX = 32;
 
@@ -70,12 +70,10 @@ export const PANE_RHYTHM = {
   board: {
     pad: 'px-inset pb-inset',
     laneGap: 'gap-default',
-    maxWidth: 'max-w-[103rem]',
-    lanesFive: 'grid-cols-[repeat(5,minmax(12.25rem,20rem))]',
-    lanesFour: 'grid-cols-[repeat(4,minmax(12.25rem,20rem))]',
-    lanesScroll: 'w-max grid-cols-[repeat(4,12.25rem)]',
-    lane: 'gap-tight rounded-lg bg-subtle p-2',
-    halves: 'gap-default',
+    maxWidth: 'max-w-[calc(96rem+48px)]',
+    lanes: 'grid-cols-[repeat(4,minmax(10.5rem,24rem))]',
+    lanesScroll: 'w-max grid-cols-[repeat(4,10.5rem)]',
+    lane: 'gap-tight',
     cardGap: 'gap-tight',
   },
 } as const;

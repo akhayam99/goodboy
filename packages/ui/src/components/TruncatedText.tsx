@@ -16,9 +16,15 @@ export type TruncatedTextProps = Omit<ComponentProps<'span'>, 'title'> & {
   as?: TruncatedTextTag;
   tooltip?: string;
   side?: TooltipSide;
-  lines?: 1 | 2;
+  lines?: 1 | 2 | 4;
   isFocusable?: boolean;
 };
+
+const LINES_CLASS = {
+  1: 'truncate',
+  2: 'line-clamp-2 break-words',
+  4: 'line-clamp-4 break-words',
+} as const satisfies Record<1 | 2 | 4, string>;
 
 const isCut = (element: HTMLElement): boolean =>
   element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight;
@@ -91,7 +97,7 @@ export const TruncatedText = ({
           ...rest,
           ref: setRef,
           'data-truncated-text': '',
-          className: cn(lines === 2 ? 'line-clamp-2 break-words' : 'truncate', className),
+          className: cn(LINES_CLASS[lines], className),
           onMouseEnter: measure,
           ...(isFocusable && isTextCut && { tabIndex: 0 }),
         },

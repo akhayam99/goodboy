@@ -169,7 +169,7 @@ as `mergedHold`, and `AutoDockMerged` draws "This branch is merged." (or "This
 pull request is closed.") and "Your message is waiting. Choose where it goes."
 with two buttons. The hold is also an ask: `leadAsksOf` lists it as `branch_ended`,
 `autoTreeWordOf` passes it to `leadStopOf` as held, so the session reads **Needs you**
-with the same title as its reason (`MERGED_HOLD_WORDS`, `mergedHoldWaitWords`,
+with the same title as its reason (`MERGED_HOLD_WORDS`,
 `autoGlanceOf`) and the row opens the Lead. Every caller reads the outcome:
 `routeAutoUserTurn` returns `isBranchHeld` and writes no echo, `deliverToLead` marks
 the entry `waiting` instead of `sent` (it reads "Your message is waiting. Choose where

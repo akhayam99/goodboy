@@ -1,25 +1,22 @@
-import { useCallback, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useCallback, useRef, type ReactNode } from 'react';
 import { BOARD_LANE_FADE_PX, cn, PANE_RHYTHM, ScrollFade, SelectionMarquee } from '@goodboy/ui';
 import type { Session, SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY } from '../../../../store';
 import { useDragLasso } from '../../../../shared/hooks/useDragLasso';
 import { MergeInOrder } from '../../../board/mergeTrain/MergeInOrder';
-import type { BoardLanes as BoardLanesLayout } from './boardLanesOf';
+import type { BoardLayout } from './boardLayoutOf';
 import { laneColumnsOf } from './laneColumnsOf';
-import { BOARD_LANE_SPECS } from './boardLaneSpecs';
+import { BOARD_STAGES } from './boardStages';
 import { StageColumn } from './StageColumn';
 import type { BoardNavigation } from './useBoardNavigation';
 import type { BoardSelection } from './useBoardSelection';
 import { useBoardArrowKeys } from './useBoardArrowKeys';
 import { useLaneTravel } from './useLaneTravel';
 
-const LANE_STAGES = BOARD_LANE_SPECS.flatMap((spec) =>
-  spec.kind === 'stage' && spec.stage !== 'done' ? [spec.stage] : [],
-);
+const LANE_STAGES = BOARD_STAGES.filter((stage) => stage !== 'attention' && stage !== 'done');
 
 type Props = {
-  readonly layout: BoardLanesLayout;
-  readonly laneRem: number;
+  readonly layout: BoardLayout;
   readonly byStage: ReadonlyMap<string, ReadonlyArray<Session>>;
   readonly archived: ReadonlyArray<Session>;
   readonly needsYou: ReactNode;
@@ -40,7 +37,6 @@ type CardHover = {
 
 export const BoardLanes = ({
   layout,
-  laneRem,
   byStage,
   archived,
   needsYou,
@@ -54,16 +50,6 @@ export const BoardLanes = ({
   onCardLeave,
 }: Props) => {
   const columnsRef = useRef<HTMLDivElement | null>(null);
-  const viewportRef = useRef<HTMLDivElement | null>(null);
-  const isScrolling = layout.scrolls;
-
-  useLayoutEffect(() => {
-    const viewport = viewportRef.current;
-    if (!isScrolling || viewport === null) {
-      return;
-    }
-    viewport.scrollLeft = viewport.scrollWidth - viewport.clientWidth;
-  }, [isScrolling]);
   const { selectIds, selectedIds } = selection;
   const onLassoSelect = useCallback(
     (ids: ReadonlyArray<SessionId>, mode: 'replace' | 'add') => selectIds(ids, mode),
@@ -71,8 +57,7 @@ export const BoardLanes = ({
   );
   const onArrowKeyDown = useBoardArrowKeys({ selection });
   const lasso = useDragLasso<SessionId>({ containerRef: columnsRef, onSelect: onLassoSelect });
-  const placement = layout.stacked ? 'half' : 'lane';
-  const columns = laneColumnsOf({ layout, laneRem });
+  const columns = laneColumnsOf({ layout });
   const travelerIds = useLaneTravel({
     byStage,
     resetKey: motionResetKey,
@@ -87,7 +72,6 @@ export const BoardLanes = ({
       selection={selection}
       onClearSelection={selection.clearAll}
       onRestore={onRestore}
-      placement={placement}
       motionResetKey={motionResetKey}
       travelerIds={travelerIds}
       onCardEnter={onCardEnter}
@@ -102,7 +86,6 @@ export const BoardLanes = ({
       selection={selection}
       onClearSelection={selection.clearAll}
       onRestore={onRestore}
-      placement={placement}
       isLoading={isArchivedLoading}
       motionResetKey={motionResetKey}
       onCardEnter={onCardEnter}
@@ -114,8 +97,7 @@ export const BoardLanes = ({
     <ScrollFade
       orientation="horizontal"
       fadeSize={BOARD_LANE_FADE_PX}
-      className="min-h-0 flex-1"
-      viewportRef={viewportRef}
+      className="relative min-h-0 w-[calc(100%+12px)] flex-1"
     >
       <div
         ref={columnsRef}
@@ -124,7 +106,7 @@ export const BoardLanes = ({
         data-selecting={selectedIds.length > 0}
         style={columns.style}
         className={cn(
-          'group/select-list relative grid h-full min-h-0 grid-rows-[minmax(0,1fr)]',
+          'group/select-list relative grid h-full min-h-0 grid-rows-[minmax(0,1fr)] pr-3',
           PANE_RHYTHM.board.laneGap,
           columns.className,
         )}
@@ -148,17 +130,10 @@ export const BoardLanes = ({
             onCardLeave={onCardLeave}
           />
         ))}
-        {layout.stacked ? (
-          <div className={cn('flex min-h-0 min-w-0 flex-col', PANE_RHYTHM.board.halves)}>
-            {done}
-            {archive}
-          </div>
-        ) : (
-          <>
-            {done}
-            {archive}
-          </>
-        )}
+        <div className="flex min-h-0 min-w-0 flex-col">
+          {done}
+          {archive}
+        </div>
         <SelectionMarquee rect={lasso.rect} />
       </div>
     </ScrollFade>

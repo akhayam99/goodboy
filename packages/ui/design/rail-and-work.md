@@ -343,7 +343,7 @@ the pointer is over an inner link or button, and the overlay button that opens
 the row takes the ring. A row that opens nothing carries none of it, and no
 pseudo-element stands in for the layer. The Files tree rows of a
 diff (`ChangeTree`) take the shared string; a Board card washes
-whole through `sessionCardShell` and its title button shows the pointer.
+whole through `boardCardShell` and its title button shows the pointer.
 `row-interactive-is-shared.test.ts` holds the listed rows to the shared string.
 
 A tree indents by one step. `treeIndentPx({ depth })` (12px a level on an 8px base) is the only source: the Changes tree and the All files tree set their row padding with it, so a user moving between them sees the same indent. Arrow keys in the Changes and Files trees are one pure function, `treeKeyMove` in `shared/utils`: Down and Up move a row, Right opens a branch and then enters its first child, Left closes an open branch and then goes to the parent, Enter and Space act on the row, Home and End jump. Each tree maps its rows to that shape and its result back to its own action. `hand-indent.test.ts` counts a `pl-5`, `pl-7` or `pl-9` and an inline `paddingLeft` that does not come from `treeIndentPx`.
