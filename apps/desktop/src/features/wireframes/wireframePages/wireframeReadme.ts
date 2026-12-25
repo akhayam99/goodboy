@@ -1,4 +1,5 @@
 import type { WireframeDocument } from '@goodboy/core/artifacts';
+import { ownValue } from '@goodboy/core/own-value';
 import { screenStateFiles } from './renderWireframePages';
 import { WIREFRAME_SCREENS_DIR } from './wireframeScreenFile';
 
@@ -17,7 +18,7 @@ export const wireframeReadme = ({ title, document, hasVersions }: Params): strin
   const screens = document.screens.flatMap((screen) =>
     screenStateFiles({ screen }).map(
       ({ state, file }) =>
-        `- \`${base}${WIREFRAME_SCREENS_DIR}/${file}\`: ${screen.title}${state === null ? '' : `, ${screen.states?.[state]?.label ?? state}`} (${screen.viewport})`,
+        `- \`${base}${WIREFRAME_SCREENS_DIR}/${file}\`: ${screen.title}${state === null ? '' : `, ${ownValue({ table: screen.states ?? {}, key: state })?.label ?? state}`} (${screen.viewport})`,
     ),
   );
   const layout = hasVersions

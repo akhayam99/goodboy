@@ -1,4 +1,5 @@
 import type { WireframeDocument, WireframeScreen } from '@goodboy/core/artifacts';
+import { ownValue } from '@goodboy/core/own-value';
 import { screenLinks, screenNodeNotes } from '../wireframeNotes';
 import { escapeHtml } from './escapeHtml';
 import {
@@ -152,7 +153,8 @@ export const renderWireframeScreenPage = ({
     target === null
       ? `<span class="wf-step wf-step-off">${label}</span>`
       : `<a class="wf-step" href="${escapeHtml(wireframeScreenFile({ screenId: target.id }))}">${label}: ${escapeHtml(target.title)}</a>`;
-  const stateEntry = state === null ? null : (screen.states?.[state] ?? null);
+  const stateEntry =
+    state === null ? null : (ownValue({ table: screen.states ?? {}, key: state }) ?? null);
   const noteNumbers = new Map(
     screenNodeNotes({ screen }).map((entry) => [entry.nodeId, entry.number]),
   );

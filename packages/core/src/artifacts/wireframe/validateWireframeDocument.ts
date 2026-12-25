@@ -1518,7 +1518,7 @@ const parseStates = ({
     });
     return {};
   }
-  const out: Record<string, WireframeScreenState> = {};
+  const out = new Map<string, WireframeScreenState>();
   for (const name of names) {
     const statePath = `${path}.${name}`;
     if (identifier({ ctx, path: statePath, value: name }) === null) {
@@ -1548,7 +1548,7 @@ const parseStates = ({
             value: raw['label'],
             max: WIREFRAME_LIMITS.maxTextLength,
           });
-    const text: Record<string, string> = {};
+    const text = new Map<string, string>();
     const rawText = raw['text'];
     if (rawText !== undefined && !isRecord(rawText)) {
       fail({ ctx, path: `${statePath}.text`, message: 'expected an object of node ids to text' });
@@ -1570,21 +1570,21 @@ const parseStates = ({
           max: WIREFRAME_LIMITS.maxTextLength,
         });
         if (replaced !== null) {
-          text[nodeId] = replaced;
+          text.set(nodeId, replaced);
         }
       }
     }
     if (label === null) {
       continue;
     }
-    out[name] = {
+    out.set(name, {
       label,
       hide: idList({ ctx, path: `${statePath}.hide`, value: raw['hide'], known }),
       show: idList({ ctx, path: `${statePath}.show`, value: raw['show'], known }),
-      text,
-    };
+      text: Object.fromEntries(text),
+    });
   }
-  return out;
+  return Object.fromEntries(out);
 };
 
 const parseScreens = ({

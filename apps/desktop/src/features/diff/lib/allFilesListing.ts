@@ -74,7 +74,7 @@ export const allFilesListingOf = ({ files, listing }: MergeParams): ExploreListi
     }
   }
 
-  const entriesByPath: Record<string, ReadonlyArray<ExploreEntry>> = {};
+  const entriesByPath: Array<readonly [string, ReadonlyArray<ExploreEntry>]> = [];
   for (const [parent, loaded] of Object.entries(listing.entriesByPath)) {
     const merged = new Map<string, ExploreEntry>(loaded.map((entry) => [entry.relPath, entry]));
     for (const [relPath, entry] of changedChildren.get(parent) ?? []) {
@@ -82,19 +82,19 @@ export const allFilesListingOf = ({ files, listing }: MergeParams): ExploreListi
         merged.set(relPath, entry);
       }
     }
-    entriesByPath[parent] = sortedEntries({ entries: merged.values() });
+    entriesByPath.push([parent, sortedEntries({ entries: merged.values() })]);
   }
   for (const [parent, siblings] of changedChildren) {
-    const isParentLoaded = listing.entriesByPath[parent] !== undefined;
+    const isParentLoaded = Object.hasOwn(listing.entriesByPath, parent);
     const isParentOnDisk = parent === EXPLORE_ROOT_PATH || onDisk.has(parent);
     if (isParentLoaded || isParentOnDisk) {
       continue;
     }
-    entriesByPath[parent] = sortedEntries({ entries: siblings.values() });
+    entriesByPath.push([parent, sortedEntries({ entries: siblings.values() })]);
   }
 
   return {
-    entriesByPath,
+    entriesByPath: Object.fromEntries(entriesByPath),
     loadingByPath: listing.loadingByPath,
     errorByPath: listing.errorByPath,
   };

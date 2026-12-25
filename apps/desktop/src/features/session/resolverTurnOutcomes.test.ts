@@ -5,6 +5,27 @@ import { resolverTurnOutcomes } from './resolverTurnOutcomes';
 const THREAD_ID = 'PRRT_kwDO123';
 
 describe('resolverTurnOutcomes', () => {
+  it.each(['constructor', 'toString', '__proto__'])(
+    'reads a verdict on a thread called %s without throwing',
+    (threadId) => {
+      const resolved = resolverTurnOutcomes({
+        assistantText: `<<comment-resolved threadId="${threadId}" commitSha="abc1234">>`,
+        previousOutcomes: {},
+      });
+      expect(Object.entries(resolved.outcomes)).toEqual([
+        [threadId, { kind: 'resolved', commitSha: 'abc1234' }],
+      ]);
+
+      const wontfix = resolverTurnOutcomes({
+        assistantText: `<<comment-wontfix threadId="${threadId}" reason="by design">>`,
+        previousOutcomes: {},
+      });
+      expect(Object.entries(wontfix.outcomes)).toEqual([
+        [threadId, { kind: 'wontfix', reason: 'by design' }],
+      ]);
+    },
+  );
+
   it('attaches a same-turn reply to the outcome it rode in with', () => {
     const { outcomes, markerCount } = resolverTurnOutcomes({
       assistantText: [

@@ -1,3 +1,4 @@
+import { ownValue } from '@goodboy/core/own-value';
 import type { DiffView, FileDiff, MountId, SessionId } from '@goodboy/types';
 import { STORAGE_PREFIXES, persistedPref } from '../../../shared/lib/storage-keys';
 
@@ -75,7 +76,7 @@ export const writeReviewedMap = (
 };
 
 export const viewedStateOf = (file: FileDiff, map: ReviewedMap): ViewedState => {
-  const saved = map[file.path];
+  const saved = ownValue({ table: map, key: file.path });
   if (!saved) {
     return 'none';
   }

@@ -89,7 +89,7 @@ type AttrsParams = {
 };
 
 const attrsOf = ({ raw }: AttrsParams): Readonly<Record<string, string>> => {
-  const attrs: Record<string, string> = {};
+  const attrs: Array<readonly [string, string]> = [];
   let index = 0;
   while (index < raw.length) {
     const nameEnd = skipName({ raw, from: index });
@@ -110,19 +110,19 @@ const attrsOf = ({ raw }: AttrsParams): Readonly<Record<string, string>> => {
         bareEnd += 1;
       }
       if (bareEnd > quoteAt) {
-        attrs[raw.slice(index, nameEnd)] = raw.slice(quoteAt, bareEnd);
+        attrs.push([raw.slice(index, nameEnd), raw.slice(quoteAt, bareEnd)]);
       }
       index = Math.max(bareEnd, nameEnd);
       continue;
     }
     const closeAt = raw.indexOf(quote, quoteAt + 1);
     if (closeAt === -1) {
-      return attrs;
+      return Object.fromEntries(attrs);
     }
-    attrs[raw.slice(index, nameEnd)] = raw.slice(quoteAt + 1, closeAt);
+    attrs.push([raw.slice(index, nameEnd), raw.slice(quoteAt + 1, closeAt)]);
     index = closeAt + 1;
   }
-  return attrs;
+  return Object.fromEntries(attrs);
 };
 
 type CompletionParams = {

@@ -6,6 +6,7 @@ import {
   extractAllCommentResolved,
   extractAllCommentWontfix,
 } from '@goodboy/core/context';
+import { ownValue } from '@goodboy/core/own-value';
 
 export type ResolverThreadOutcome =
   | { readonly kind: 'resolved'; readonly commitSha: string; readonly reply?: string }
@@ -39,58 +40,58 @@ export const resolverTurnOutcomes = ({
   const resolvedMarkers = extractAllCommentResolved(assistantText);
   const wontfixMarkers = extractAllCommentWontfix(assistantText);
   const analysisMarkers = extractAllCommentAnalysis(assistantText);
-  const turnOutcomes: Record<string, ResolverThreadOutcome> = {};
+  const turnOutcomes = new Map<string, ResolverThreadOutcome>();
   for (const marker of resolvedMarkers) {
-    turnOutcomes[marker.threadId] = { kind: 'resolved', commitSha: marker.commitSha };
+    turnOutcomes.set(marker.threadId, { kind: 'resolved', commitSha: marker.commitSha });
   }
   for (const marker of wontfixMarkers) {
-    if (turnOutcomes[marker.threadId]?.kind === 'resolved') {
+    if (turnOutcomes.get(marker.threadId)?.kind === 'resolved') {
       continue;
     }
-    turnOutcomes[marker.threadId] = { kind: 'wontfix', reason: marker.reason };
+    turnOutcomes.set(marker.threadId, { kind: 'wontfix', reason: marker.reason });
   }
   for (const marker of analysisMarkers) {
-    if (turnOutcomes[marker.threadId]?.kind === 'resolved') {
+    if (turnOutcomes.get(marker.threadId)?.kind === 'resolved') {
       continue;
     }
-    turnOutcomes[marker.threadId] = {
+    turnOutcomes.set(marker.threadId, {
       kind: 'analyzed',
       reply: marker.summary,
       ...(marker.verdict === 'fix' && { verdict: 'fix' }),
-    };
+    });
   }
-  const questions: Record<string, ResolverThreadQuestion> = {};
+  const questions = new Map<string, ResolverThreadQuestion>();
   const askedMarkers = extractAllCommentNeedsInput(assistantText).filter(
-    (marker) => turnOutcomes[marker.threadId] === undefined,
+    (marker) => !turnOutcomes.has(marker.threadId),
   );
   for (const marker of askedMarkers) {
-    questions[marker.threadId] = {
+    questions.set(marker.threadId, {
       question: marker.question,
       options: marker.options,
       recommended: marker.recommended,
-    };
+    });
   }
   const needsRunMarkers = extractAllCommentNeedsRun({ assistantText }).filter(
-    (marker) =>
-      turnOutcomes[marker.threadId] === undefined && questions[marker.threadId] === undefined,
+    (marker) => !turnOutcomes.has(marker.threadId) && !questions.has(marker.threadId),
   );
-  const needsRun: Record<string, string> = {};
-  for (const marker of needsRunMarkers) {
-    needsRun[marker.threadId] = marker.reason;
-  }
+  const needsRun = Object.fromEntries(
+    needsRunMarkers.map((marker) => [marker.threadId, marker.reason]),
+  );
   let reworkedReplies = 0;
   for (const marker of extractAllCommentReplies(assistantText)) {
-    if (questions[marker.threadId] !== undefined) {
+    if (questions.has(marker.threadId)) {
       continue;
     }
-    const outcome = turnOutcomes[marker.threadId] ?? previousOutcomes[marker.threadId];
+    const outcome =
+      turnOutcomes.get(marker.threadId) ??
+      ownValue({ table: previousOutcomes, key: marker.threadId });
     if (outcome === undefined) {
       continue;
     }
-    if (turnOutcomes[marker.threadId] === undefined) {
+    if (!turnOutcomes.has(marker.threadId)) {
       reworkedReplies += 1;
     }
-    turnOutcomes[marker.threadId] = { ...outcome, reply: marker.body };
+    turnOutcomes.set(marker.threadId, { ...outcome, reply: marker.body });
   }
   const markerCount =
     resolvedMarkers.length +
@@ -99,10 +100,11 @@ export const resolverTurnOutcomes = ({
     askedMarkers.length +
     needsRunMarkers.length +
     reworkedReplies;
+  const settled = Object.fromEntries(turnOutcomes);
   return {
-    outcomes: markerCount === 0 ? previousOutcomes : { ...previousOutcomes, ...turnOutcomes },
-    turnOutcomes,
-    questions,
+    outcomes: markerCount === 0 ? previousOutcomes : { ...previousOutcomes, ...settled },
+    turnOutcomes: settled,
+    questions: Object.fromEntries(questions),
     needsRun,
     markerCount,
     analysisVerdicts: Object.fromEntries(
