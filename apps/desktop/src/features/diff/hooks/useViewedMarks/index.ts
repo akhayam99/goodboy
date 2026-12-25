@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { DiffView, FileDiff, MountId, SessionId } from '@goodboy/types';
+import type { DiffView, MountId, SessionId } from '@goodboy/types';
 import type { DiffViewed } from '../../components/DiffView/types';
 import { fileContentsOf } from '../../lib/fileContentsOf';
 import {
@@ -22,6 +22,10 @@ type PathParams = {
   readonly path: string;
 };
 
+type KeyParams = {
+  readonly key: string | null;
+};
+
 type Marks = {
   readonly key: string | null;
   readonly saved: ReviewedMap;
@@ -30,7 +34,7 @@ type Marks = {
 
 const NOTHING_WAITING: ReadonlySet<string> = new Set();
 
-const marksOf = (key: string | null): Marks => ({
+const marksOf = ({ key }: KeyParams): Marks => ({
   key,
   saved: readReviewedMap({ key }),
   waiting: NOTHING_WAITING,
@@ -38,8 +42,8 @@ const marksOf = (key: string | null): Marks => ({
 
 export const useViewedMarks = ({ sessionId, view, mountId, patch }: Params): DiffViewed => {
   const key = reviewedKeyOf({ sessionId, view, mountId });
-  const [held, setMarks] = useState<Marks>(() => marksOf(key));
-  const fresh = useMemo(() => marksOf(key), [key]);
+  const [held, setMarks] = useState<Marks>(() => marksOf({ key }));
+  const fresh = useMemo(() => marksOf({ key }), [key]);
   const marks = held.key === key ? held : fresh;
   const marksRef = useRef(marks);
   marksRef.current = marks;
@@ -54,17 +58,19 @@ export const useViewedMarks = ({ sessionId, view, mountId, patch }: Params): Dif
   }, [key]);
 
   useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === key || event.key === null) {
-        readAgain();
-      }
-    };
-    window.addEventListener('storage', onStorage);
-    window.addEventListener('focus', readAgain);
-    return () => {
-      window.removeEventListener('storage', onStorage);
-      window.removeEventListener('focus', readAgain);
-    };
+    const listening = new AbortController();
+    const { signal } = listening;
+    window.addEventListener(
+      'storage',
+      (event) => {
+        if (event.key === key || event.key === null) {
+          readAgain();
+        }
+      },
+      { signal },
+    );
+    window.addEventListener('focus', readAgain, { signal });
+    return () => listening.abort();
   }, [key, readAgain]);
 
   useEffect(() => {
@@ -94,8 +100,8 @@ export const useViewedMarks = ({ sessionId, view, mountId, patch }: Params): Dif
     [contentOf, marks],
   );
 
-  const onToggle = useCallback(
-    ({ path }: FileDiff, isViewed: boolean) => {
+  const onToggle = useCallback<DiffViewed['onToggle']>(
+    ({ path }, isViewed) => {
       const { waiting, saved } = marksRef.current;
       const content = isViewed ? contentOf({ path }) : null;
       const others = [...waiting].filter((candidate) => candidate !== path);

@@ -335,7 +335,6 @@
     "apps/desktop/src/features/diff/hooks/useFoldState/foldStorage.ts": 2,
     "apps/desktop/src/features/diff/hooks/useReviewState/index.ts": 2,
     "apps/desktop/src/features/diff/hooks/useSessionDiff/index.ts": 2,
-    "apps/desktop/src/features/diff/hooks/useViewedMarks/index.ts": 2,
     "apps/desktop/src/features/diff/lib/changeTree.ts": 18,
     "apps/desktop/src/features/diff/lib/draftThreads.ts": 2,
     "apps/desktop/src/features/diff/lib/fileOrder.ts": 1,
