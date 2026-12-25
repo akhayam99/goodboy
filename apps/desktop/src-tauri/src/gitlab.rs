@@ -1540,6 +1540,8 @@ pub struct GitlabBranches {
     pub is_cut: bool,
 }
 
+const BRANCHES_PER_PAGE: usize = 100;
+
 async fn read_project_branches(
     host: &str,
     token: &str,
@@ -1547,9 +1549,10 @@ async fn read_project_branches(
 ) -> Result<GitlabBranches, GitlabError> {
     let path = format!("/projects/{encoded_project}/repository/branches");
     let paged = get_json_paged_marked::<GitlabBranchRaw>(host, token, &path).await?;
+    let is_last_page_full = !paged.items.is_empty() && paged.items.len() % BRANCHES_PER_PAGE == 0;
     Ok(GitlabBranches {
         names: paged.items.into_iter().map(|branch| branch.name).collect(),
-        is_cut: paged.is_truncated,
+        is_cut: paged.is_truncated || is_last_page_full,
     })
 }
 
@@ -2908,6 +2911,24 @@ mod tests {
             serde_json::to_value(&branches).unwrap(),
             serde_json::json!({ "names": ["main", "release/2.4"], "isCut": false })
         );
+    }
+
+    #[tokio::test]
+    async fn a_full_page_of_branches_with_no_word_of_a_next_one_reads_as_cut() {
+        use crate::integrations::http::test_support::{
+            http_response, serve_sequence, within_bound,
+        };
+        let names: Vec<serde_json::Value> = (0..BRANCHES_PER_PAGE)
+            .map(|index| serde_json::json!({ "name": format!("feat/{index}") }))
+            .collect();
+        let page = serde_json::to_string(&names).unwrap();
+        let (base, server) = serve_sequence(vec![http_response("200 OK", &[], &page)]).await;
+        let branches = within_bound(read_project_branches(&base, "token", "harborline%2Fweb"))
+            .await
+            .unwrap();
+        server.abort();
+        assert_eq!(branches.names.len(), BRANCHES_PER_PAGE);
+        assert!(branches.is_cut);
     }
 
     #[tokio::test]
