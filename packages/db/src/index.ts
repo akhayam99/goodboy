@@ -133,7 +133,6 @@ export {
   type SessionTitleRef,
 } from './queries/session';
 export { getSessionContextSeenAt, setSessionContextSeenAt } from './queries/session-context-seen';
-export { getNewestWorkspaceDockGrid } from './queries/session-dock-grid';
 export * from './queries/work-events';
 export * from './queries/session-context-item';
 export { listSessionDecisions, saveSessionDecisions } from './queries/session-decision';
