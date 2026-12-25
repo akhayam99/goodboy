@@ -22,7 +22,7 @@ export const ReadRetryRow = ({ sessionId, mountId, onRetry }: Props) => {
   return (
     <div
       data-read-retry={mountId}
-      className="flex min-h-8 min-w-0 items-center gap-tight px-2 text-meta text-muted-foreground"
+      className="flex min-h-8 min-w-0 items-center gap-tight text-meta text-muted-foreground"
     >
       <span className="min-w-0 flex-1 truncate">
         {branch === ''

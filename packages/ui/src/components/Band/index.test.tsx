@@ -61,7 +61,7 @@ describe('Band', () => {
 
     const band = bandOf('Scout');
     expect(band.dataset.variant).toBe('card');
-    expect(band.className).toContain('bg-fill');
+    expect(band.className).toContain('bg-subtle');
     expect(band.className).toContain('rounded-lg');
     expect(band.className).toContain('px-default');
     expect(band.className).not.toContain('border');

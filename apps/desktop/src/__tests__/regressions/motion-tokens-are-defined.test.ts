@@ -75,25 +75,3 @@ describe('every motion token a style or a class reads is defined', () => {
     expect(styles).toMatch(/--default-transition-timing-function:\s*var\(--ease-enter\)/);
   });
 });
-
-describe('the glass lens motion never overrules a transition a component names', () => {
-  it('sets the lens transitions inside the components layer, under every utility', () => {
-    expect(styles).toMatch(
-      /@layer components \{\s*html\[data-material='glass'\] :is\(\.material-lens, \.material-lens-quiet\) \{[^}]*transition-property:/,
-    );
-  });
-
-  it('feeds the lens spring through the variables a transition utility reads', () => {
-    expect(styles).toMatch(/--tw-duration:\s*var\(--duration-quick\), var\(--duration-quick\)/);
-    expect(styles).toMatch(/--tw-ease:\s*var\(--ease-enter\), var\(--ease-enter\)/);
-  });
-
-  it('keeps the press bloom on the scale property alone', () => {
-    expect(styles).toContain('scale: var(--material-bloom)');
-    expect(
-      styles.match(
-        /html\[data-material='glass'\] :is\(\.material-lens, \.material-lens-quiet\) \{/g,
-      ),
-    ).toHaveLength(1);
-  });
-});

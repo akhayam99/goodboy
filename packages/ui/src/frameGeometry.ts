@@ -150,7 +150,7 @@ export const PAGE_MEASURE: Readonly<Record<FramePage, PageColumnWidth>> = {
   guide: 'column',
   whatsNew: 'column',
   notifications: 'column',
-  settings: 'column',
+  settings: 'form',
   scripts: 'column',
   explore: 'column',
   storage: 'column',

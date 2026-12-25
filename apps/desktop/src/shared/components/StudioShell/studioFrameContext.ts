@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode, type Ref } from 'react';
-import type { DrawerSizing, Tone } from '@goodboy/ui';
+import type { DrawerSizing, FramePage, Tone } from '@goodboy/ui';
 import type { IconGlyph } from '@goodboy/ui/icons';
 
 export type StudioChrome = {
@@ -7,6 +7,7 @@ export type StudioChrome = {
   readonly tone?: Tone;
   readonly glyph?: ReactNode;
   readonly title: string;
+  readonly page?: FramePage;
   readonly subtitle?: string;
   readonly accessory?: ReactNode;
   readonly isEscapeEnabled: boolean;

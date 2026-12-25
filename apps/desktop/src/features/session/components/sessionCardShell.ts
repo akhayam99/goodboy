@@ -17,6 +17,6 @@ export const sessionCardShell = ({ selected, active, dimmed }: ShellParams): str
   cn(
     'relative rounded-lg border bg-elevated text-foreground transition-colors',
     FOCUS_RING,
-    active === true ? 'border-border shadow-sm' : restBorder({ selected }),
+    active === true ? 'border-border' : restBorder({ selected }),
     dimmed === true && 'opacity-50',
   );

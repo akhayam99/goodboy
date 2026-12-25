@@ -12,7 +12,7 @@ the content sheet over the page it replaces.
 - One studio is open at a time.
 - There is no Close button. A door page leaves by another door, Back or Esc; an
   app page (Settings, Help, New workspace) shows `Back to app` with the Esc chip
-  at the top left of its band (`StudioBackButton`, `close: 'back'` in
+  on the left edge of the page under it (`StudioBackButton`, `close: 'back'` in
   `studioMeta.ts`).
 - On close, `StudioFrame` gives focus back to what opened the studio, or to its
   door when that is gone (Search or run), unless focus already sits outside the

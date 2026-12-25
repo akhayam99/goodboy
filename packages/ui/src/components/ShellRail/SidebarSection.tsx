@@ -7,6 +7,7 @@ type SidebarScroll = 'none' | 'fill' | 'cap';
 
 type Props = {
   readonly label: string;
+  readonly isLabelShown?: boolean;
   readonly scroll?: SidebarScroll;
   readonly viewportRef?: RefObject<HTMLDivElement | null>;
   readonly onViewportScroll?: () => void;
@@ -20,6 +21,7 @@ const SCROLL_ROOT_CLASS: Record<Exclude<SidebarScroll, 'none'>, string> = {
 
 export const SidebarSection = ({
   label,
+  isLabelShown = true,
   scroll = 'none',
   viewportRef,
   onViewportScroll,
@@ -32,9 +34,13 @@ export const SidebarSection = ({
     data-sidebar-scroll={scroll === 'none' ? undefined : scroll}
     className={cn('flex flex-col gap-0.5', scroll === 'fill' && 'min-h-24 flex-1')}
   >
-    <div className="px-2 pb-1 pt-2">
-      <Eyebrow label={label} muted />
-    </div>
+    {isLabelShown ? (
+      <div className="px-3 pb-1 pt-default">
+        <Eyebrow label={label} muted />
+      </div>
+    ) : (
+      <span aria-hidden data-sidebar-gap="" className="h-3 shrink-0" />
+    )}
     {scroll === 'none' ? (
       children
     ) : (

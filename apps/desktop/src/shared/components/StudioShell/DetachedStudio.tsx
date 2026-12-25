@@ -48,7 +48,7 @@ export const DetachedStudio = ({
 
       <div
         className={cn(
-          'flex min-h-0 flex-1 bg-sheet',
+          'flex min-h-0 flex-1 bg-background',
           !isSlot && SHEET_CLASSES.flush,
           !isSlot && 'has-[[data-studio-rail]]:border-y-0',
         )}

@@ -10,12 +10,13 @@ import type {
 } from 'react';
 import { cn } from '../cn';
 import { ROW_INTERACTIVE } from '../rowInteractive';
-import { SELECTED_ROW_CLASSES } from '../selectedRow';
+import { PLACE_ROW_CLASSES, SELECTED_ROW_CLASSES } from '../selectedRow';
 import { selectedIconClass } from '../selectedIcon';
 import type { Tone } from '../tint';
 
 export type SelectableRowProps = {
   readonly selected: boolean;
+  readonly selectedLook?: 'row' | 'place';
   readonly children: ReactNode;
   readonly onClick?: () => void;
   readonly onClickEvent?: (event: MouseEvent<HTMLButtonElement>) => void;
@@ -48,11 +49,16 @@ export type SelectableRowProps = {
 const ROW_CLASSES = cn(
   'flex w-full rounded-md text-left text-muted-foreground hover:text-foreground',
   ROW_INTERACTIVE,
-  SELECTED_ROW_CLASSES,
 );
+
+const SELECTED_LOOK = {
+  row: SELECTED_ROW_CLASSES,
+  place: PLACE_ROW_CLASSES,
+} as const satisfies Record<NonNullable<SelectableRowProps['selectedLook']>, string>;
 
 export const SelectableRow = ({
   selected,
+  selectedLook = 'row',
   children,
   onClick,
   onClickEvent,
@@ -108,6 +114,7 @@ export const SelectableRow = ({
         }}
         className={cn(
           ROW_CLASSES,
+          SELECTED_LOOK[selectedLook],
           selected &&
             selectedIconTone !== undefined &&
             selectedIconClass({ tone: selectedIconTone }),
