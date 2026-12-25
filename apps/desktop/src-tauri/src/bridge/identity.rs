@@ -417,12 +417,13 @@ impl Identity {
         let enc = b64().encode(phone_static_pub);
         let name = clean_phone_name(name);
         let now = crate::util::iso_now_whole_seconds();
-        match self.phones.iter_mut().find(|p| p.key == enc) {
+        let mut next = self.clone();
+        match next.phones.iter_mut().find(|p| p.key == enc) {
             Some(existing) => {
                 existing.name = name;
                 existing.last_seen = Some(now);
             }
-            None => self.phones.push(PairedPhone {
+            None => next.phones.push(PairedPhone {
                 key: enc,
                 name,
                 paired_at: now.clone(),
@@ -432,7 +433,7 @@ impl Identity {
                 rules: Vec::new(),
             }),
         }
-        self.persist()
+        self.commit(next)
     }
 
     pub fn note_rule(&mut self, phone_id: &str, rule_id: &str) -> Result<bool, BridgeError> {
@@ -955,9 +956,11 @@ mod tests {
         assert!(id.set_interfaces(Some(vec!["en0".to_string()])).is_err());
         assert!(id.revoke_one(&key).is_err());
         assert!(id.revoke_all().is_err());
+        assert!(id.enroll(b"other-key", "Northwind phone").is_err());
 
         assert!(id.interfaces.is_none());
         assert_eq!(id.phones.len(), 1);
+        assert!(!id.is_enrolled(b"other-key"));
     }
 
     fn damaged(scratch: &Scratch) {
