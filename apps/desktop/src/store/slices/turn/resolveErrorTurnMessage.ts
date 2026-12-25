@@ -60,6 +60,7 @@ export const resolveErrorTurnMessage = ({
     case 'usage_limit':
     case 'unreachable':
     case 'timeout':
+    case 'read_only_unheld':
       return message;
     default: {
       const exhaustive: never = classification;

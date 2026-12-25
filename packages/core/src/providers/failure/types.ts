@@ -23,6 +23,7 @@ export type ProviderErrorClassification =
     }
   | { readonly kind: 'unreachable' }
   | { readonly kind: 'timeout' }
+  | { readonly kind: 'read_only_unheld' }
   | { readonly kind: 'other' };
 
 export type ProviderFailure = Readonly<{

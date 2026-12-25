@@ -126,6 +126,7 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
     mountRoots: (get().sessionMounts[sessionId] ?? []).flatMap((view) =>
       view.worktreePath === null ? [] : [view.worktreePath],
     ),
+    isReadOnly: claudeFlags.permissionMode === 'plan',
   });
   const childGuard = ctx.childTurn?.guard ?? null;
   const launchGuard = childGuard === null ? null : launchGuardRulesOf({ guard: childGuard });

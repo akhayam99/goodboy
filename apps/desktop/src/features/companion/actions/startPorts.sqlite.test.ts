@@ -11,7 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getSessionById } from '@goodboy/db';
+import { getSessionById, updateSessionPermissionMode } from '@goodboy/db';
 import { AUTO_SEED_SESSION, seedAutoSession } from '@goodboy/db/test-helpers/auto-seeds';
 import {
   brandId,
@@ -34,6 +34,7 @@ import {
 } from '../../../store/storyHarness';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { readAutoLevel } from '../../../store/runtime/auto/level/readAutoLevel';
+import { readSessionReach } from '../../../store/runtime/auto/level/readSessionReach';
 import { writeAutoLevel } from '../../../store/runtime/auto/level/writeAutoLevel';
 import type { StartKind } from '../contract/vocabulary';
 import { startPortsOf } from './startPorts';
@@ -157,6 +158,26 @@ describe('the access a phone start hands the Mac', () => {
       AUTO_SEED_SESSION,
       'plan',
     );
+  });
+
+  it('keeps the initiative the phone picked, so it counts once Read only is lifted', async () => {
+    const db = storySqlite();
+    useAppStore.setState({
+      setSessionPermissionMode: vi.fn<StoryState['setSessionPermissionMode']>(
+        async (sessionId, permissionMode) => {
+          await updateSessionPermissionMode(db, sessionId, permissionMode, NOW);
+        },
+      ),
+    });
+    await writeAutoLevel({ db, target: { sessionId: AUTO_SEED_SESSION }, level: 5 });
+
+    await launchAtSavedLevel({ mode: 'plan' });
+
+    expect(await sessionLevel()).toBe(5);
+    expect(await readSessionReach({ db, sessionId: AUTO_SEED_SESSION })).toEqual({
+      level: 1,
+      mode: 'plan',
+    });
   });
 
   it('lowers the initiative so a run on Edits allowed never gets full access', async () => {

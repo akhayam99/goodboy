@@ -4,6 +4,7 @@ use serde_json::{json, Value};
 
 use super::lines::{self, Denial, ToolUse};
 use super::permission::{self, DecideParams, Decision};
+use crate::providers::read_only_hold::is_read_only;
 
 const INITIALIZE_ID: u64 = 1;
 const NEW_SESSION_ID: u64 = 2;
@@ -161,6 +162,7 @@ impl Machine {
         };
         if let Some(error) = message.get("error") {
             return match id {
+                SET_MODE_ID if self.is_read_only() => self.fail(&self.unheld_error()),
                 SET_MODE_ID => Step::default(),
                 NEW_SESSION_ID => self.fail(&self.session_error(error)),
                 _ => self.fail(&rpc_message(error)),
@@ -170,9 +172,35 @@ impl Machine {
         match id {
             INITIALIZE_ID => self.on_initialized(result),
             NEW_SESSION_ID => self.on_session(result),
+            SET_MODE_ID if self.is_read_only() => Step {
+                send: vec![self.prompt_request()],
+                ..Step::default()
+            },
             PROMPT_ID => self.on_prompt_done(result),
             _ => Step::default(),
         }
+    }
+
+    fn is_read_only(&self) -> bool {
+        is_read_only(&self.turn.permission_mode)
+    }
+
+    fn unheld_error(&self) -> String {
+        format!(
+            "{} has no read only mode, so nothing started. Pick another provider.",
+            self.turn.agent_name
+        )
+    }
+
+    fn prompt_request(&self) -> Value {
+        request(
+            PROMPT_ID,
+            "session/prompt",
+            json!({
+                "sessionId": self.session_id,
+                "prompt": [{ "type": "text", "text": self.turn.prompt }],
+            }),
+        )
     }
 
     fn session_error(&self, error: &Value) -> String {
@@ -213,21 +241,21 @@ impl Machine {
         self.session_id = Some(session_id.to_string());
         let mut send = Vec::new();
         let modes = result.get("modes").unwrap_or(&Value::Null);
-        if let Some(mode_id) = permission::mode_wanted(&self.turn.permission_mode, modes) {
+        if self.is_read_only() && !permission::can_hold_read_only(modes) {
+            return self.fail(&self.unheld_error());
+        }
+        let wanted = permission::mode_wanted(&self.turn.permission_mode, modes);
+        let is_waiting_for_mode = self.is_read_only() && wanted.is_some();
+        if let Some(mode_id) = wanted {
             send.push(request(
                 SET_MODE_ID,
                 "session/set_mode",
                 json!({ "sessionId": session_id, "modeId": mode_id }),
             ));
         }
-        send.push(request(
-            PROMPT_ID,
-            "session/prompt",
-            json!({
-                "sessionId": session_id,
-                "prompt": [{ "type": "text", "text": self.turn.prompt }],
-            }),
-        ));
+        if !is_waiting_for_mode {
+            send.push(self.prompt_request());
+        }
         Step {
             send,
             emit: vec![lines::init_line(session_id, &self.turn.agent_name)],
@@ -434,6 +462,10 @@ mod tests {
         (machine, step)
     }
 
+    fn asking_modes() -> Value {
+        json!({ "currentModeId": "default", "availableModes": [{ "id": "default" }] })
+    }
+
     fn ask(tool_id: &str, title: &str, kind: &str) -> Value {
         json!({
             "jsonrpc": "2.0",
@@ -514,6 +546,41 @@ mod tests {
         let (_, bypass) = started("bypassPermissions", &[], modes);
         assert_eq!(bypass.send.len(), 1);
         assert_eq!(bypass.send[0]["method"], "session/prompt");
+    }
+
+    #[test]
+    fn a_read_only_turn_waits_until_the_agent_took_the_mode() {
+        let modes = json!({
+            "currentModeId": "yolo",
+            "availableModes": [{ "id": "yolo" }, { "id": "plan" }]
+        });
+        let (mut machine, step) = started("plan", &[], modes.clone());
+        assert_eq!(step.send.len(), 1);
+        assert_eq!(step.send[0]["method"], "session/set_mode");
+        let taken = machine.on_message(&response(3, Value::Null));
+        assert_eq!(taken.send[0]["method"], "session/prompt");
+        assert_eq!(taken.send[0]["params"]["sessionId"], "s1");
+
+        let (mut refusing, _) = started("plan", &[], modes);
+        let refused = refusing.on_message(&json!({
+            "jsonrpc": "2.0", "id": 3, "error": { "code": -32602, "message": "unknown mode" }
+        }));
+        assert_eq!(refused.end, Some(End::Stopped));
+        assert!(refused.send.is_empty());
+    }
+
+    #[test]
+    fn a_read_only_turn_does_not_start_on_an_agent_with_no_mode_that_holds_it() {
+        let never = json!({ "currentModeId": "yolo", "availableModes": [{ "id": "yolo" }] });
+        for modes in [Value::Null, never] {
+            let (_, step) = started("plan", &[], modes);
+            assert_eq!(step.end, Some(End::Stopped));
+            assert!(step.send.is_empty());
+            assert_eq!(
+                last_result(&step)["result"],
+                "Northwind agent has no read only mode, so nothing started. Pick another provider."
+            );
+        }
     }
 
     #[test]
@@ -608,7 +675,7 @@ mod tests {
             "yes"
         );
 
-        let (mut plan, _) = started("plan", &[], Value::Null);
+        let (mut plan, _) = started("plan", &[], asking_modes());
         assert_eq!(
             chosen(&plan.on_message(&ask("t1", "Edit lib.rs", "edit"))),
             "no"
@@ -669,7 +736,7 @@ mod tests {
         let running = asked.on_message(&call("t2", "Run ls", "execute", "in_progress"));
         assert_eq!(running.end, None);
 
-        let (mut reading, _) = started("plan", &[], Value::Null);
+        let (mut reading, _) = started("plan", &[], asking_modes());
         let read = reading.on_message(&call("t3", "Read lib.rs", "read", "completed"));
         assert_eq!(read.end, None);
 
