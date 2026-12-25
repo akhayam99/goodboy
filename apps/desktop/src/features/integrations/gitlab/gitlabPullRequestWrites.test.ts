@@ -112,6 +112,12 @@ beforeEach(async () => {
   h.answers.clear();
   h.invoke.mockClear();
   serve({ command: 'gitlab_get_mr', answer: () => MR });
+  serve({ command: 'gitlab_mr_commits', answer: () => [] });
+  serve({ command: 'gitlab_mr_diff', answer: () => '' });
+  serve({
+    command: 'gitlab_project_merge_methods',
+    answer: () => ({ mergeMethod: 'merge', squashOption: 'default_off' }),
+  });
   serve({ command: 'gitlab_update_mr', answer: () => MR });
   serve({ command: 'gitlab_update_mr_state', answer: () => MR });
   serve({ command: 'gitlab_merge_mr', answer: () => MR });
@@ -218,6 +224,31 @@ describe('pull request writes on GitLab, through the store, the port and the com
     expect(sentTo({ command: 'gitlab_update_mr' })).toEqual([
       expect.objectContaining({ mrIid: 42, reviewerIds: [4, 7] }),
     ]);
+  });
+
+  it('changes the target and offers Undo when GitLab answers with the new branch', async () => {
+    serve({ command: 'gitlab_update_mr', answer: () => ({ ...MR, targetBranch: 'release/2.4' }) });
+
+    await useAppStore
+      .getState()
+      .changePrTarget({ sessionId: SESSION_ID, prNumber: 42, target: 'release/2.4' });
+
+    expect(sentTo({ command: 'gitlab_update_mr' })).toEqual([
+      expect.objectContaining({ mrIid: 42, targetBranch: 'release/2.4' }),
+    ]);
+    expect(useAppStore.getState().undoStack).toHaveLength(1);
+  });
+
+  it('says the target did not change when GitLab answers ok with the old branch', async () => {
+    serve({ command: 'gitlab_update_mr', answer: () => MR });
+
+    await expect(
+      useAppStore
+        .getState()
+        .changePrTarget({ sessionId: SESSION_ID, prNumber: 42, target: 'release/2.4' }),
+    ).rejects.toThrow('GitLab kept the target main');
+
+    expect(useAppStore.getState().undoStack).toEqual([]);
   });
 
   it('merges with the chosen method', async () => {

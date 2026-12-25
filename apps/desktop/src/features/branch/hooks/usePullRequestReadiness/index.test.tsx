@@ -315,6 +315,7 @@ describe('usePullRequestReadiness and the action kind read one source of checks'
         failingChecks: facts.failingChecks,
         runningChecks: facts.runningChecks,
       },
+      changesRequestedBy: [],
       reviewers: [],
       readiness,
       hasConflicts: false,

@@ -1,5 +1,5 @@
 import { isShown } from '../../../shared/lib/findSources/isShown';
-import type { FindLine, FindSource } from '../../../shared/lib/findSources/types';
+import type { FindLine, FindRead, FindSource } from '../../../shared/lib/findSources/types';
 import type { ViewFindScope } from '../../../store/slices/search-index/state';
 import { findMatchRanges } from './findMatchRanges';
 import { findTokens } from './foldText';
@@ -17,7 +17,7 @@ export type FindMatch = {
 
 export type FindMatches = {
   readonly matches: ReadonlyArray<FindMatch>;
-  readonly isReading: boolean;
+  readonly read: FindRead['kind'];
 };
 
 type Params = {
@@ -108,7 +108,7 @@ const mergeMatches = ({ ranges, lineMatches, root }: MergeParams): ReadonlyArray
 
 export const collectMatches = ({ query, scope, source }: Params): FindMatches => {
   if (query.trim() === '') {
-    return { matches: [], isReading: false };
+    return { matches: [], read: 'read' };
   }
   const root = source?.root() ?? null;
   const selector = scope === 'panel' ? PANEL_ROOTS : ROOTS;
@@ -118,18 +118,18 @@ export const collectMatches = ({ query, scope, source }: Params): FindMatches =>
   if (scope === 'panel' || roots.length > 0 || source === null || root === null) {
     const scopes = scope === 'panel' || roots.length > 0 ? roots : [document.body];
     const ranges = scopes.flatMap((element) => findMatchRanges({ root: element, query }));
-    return { matches: ranges.map((range) => matchOfRange({ range })), isReading: false };
+    return { matches: ranges.map((range) => matchOfRange({ range })), read: 'read' };
   }
-  const lines = source.lines();
-  if (lines === null) {
-    return { matches: [], isReading: true };
+  const found = source.read();
+  if (found.kind === 'reading') {
+    return { matches: [], read: 'reading' };
   }
   return {
     matches: mergeMatches({
       ranges: findMatchRanges({ root: document.body, query, covered: root }),
-      lineMatches: lineMatchesOf({ query, lines, source }),
+      lineMatches: lineMatchesOf({ query, lines: found.lines, source }),
       root,
     }),
-    isReading: false,
+    read: found.kind,
   };
 };

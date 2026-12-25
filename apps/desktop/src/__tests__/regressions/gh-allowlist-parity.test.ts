@@ -12,6 +12,7 @@ import {
   listOpenPrBranches,
   listOpenPullRequestRefs,
   listPrsForBranch,
+  listRepoBranches,
   readDefaultBranch,
   readPullRequestBase,
   resolvePrForBranch,
@@ -259,6 +260,7 @@ describe('gh allowlist parity', () => {
         base: 'release/2.4',
         opts,
       }),
+      listRepoBranches({ runner, repoSlug: 'acme/ledger-core', opts }),
       readDefaultBranch({ runner, repoSlug: 'acme/ledger-core', opts }),
       listOpenPullRequestRefs({ runner, repoSlug: 'acme/ledger-core', opts }),
       deleteRemoteBranch({

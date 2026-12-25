@@ -34,6 +34,7 @@ type Props = {
 const VIEWED_TIP: Partial<Record<ViewedState, string>> = {
   stale: 'Changed since you viewed it',
   checking: 'Checking if it changed since you viewed it',
+  unread: "Its text couldn't be read, so it can't be marked yet",
 };
 
 const FILE_HEADER_PX = 44;
@@ -115,7 +116,7 @@ export const FileHeader = ({
           <span data-find-skip="" className="inline-flex">
             <Checkbox
               checked={isViewed}
-              disabled={viewed === 'checking'}
+              disabled={viewed === 'checking' || viewed === 'unread'}
               onChange={onToggleViewed}
               label={
                 <>
