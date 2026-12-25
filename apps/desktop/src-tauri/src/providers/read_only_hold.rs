@@ -22,6 +22,12 @@ const OPENCODE_READERS: [&str; 8] = [
     "websearch",
 ];
 
+const OPENCODE_UNPROVEN: &str = "opencode_unproven";
+const ANTIGRAVITY_OLD: &str = "antigravity_old";
+const CURSOR_REPO_RULES: &str = "cursor_repo_rules";
+const CODEX_CONNECTORS_UNKNOWN: &str = "codex_connectors_unknown";
+pub(crate) const ACP_NO_MODE: &str = "acp_no_mode";
+
 pub(crate) const OPENCODE_READ_ONLY_AGENT: &str = "goodboy-read-only";
 
 type Env = Vec<(String, String)>;
@@ -99,7 +105,7 @@ fn holds_opencode(shown: &str) -> bool {
     is_ours && is_only_reading && tools.get("bash") == Some(&json!(false))
 }
 
-fn opencode_hold(params: &HoldParams<'_>) -> Result<Hold, String> {
+fn opencode_hold(params: &HoldParams<'_>) -> Result<Hold, &'static str> {
     let config = opencode_config(params.opencode_config);
     let mut command = crate::path_env::command(params.binary);
     command
@@ -113,7 +119,7 @@ fn opencode_hold(params: &HoldParams<'_>) -> Result<Hold, String> {
         .map(|output| output.stdout)
         .unwrap_or_default();
     if !holds_opencode(&shown) {
-        return Err("OpenCode did not confirm Read only, so nothing started. Update OpenCode or pick another provider.".to_string());
+        return Err(OPENCODE_UNPROVEN);
     }
     Ok(Hold {
         env: vec![(CONFIG_ENV.to_string(), config)],
@@ -121,30 +127,30 @@ fn opencode_hold(params: &HoldParams<'_>) -> Result<Hold, String> {
     })
 }
 
-fn agy_hold(binary: &str) -> Result<Hold, String> {
+fn agy_hold(binary: &str) -> Result<Hold, &'static str> {
     if crate::providers::cli_probe::lists_flag(binary, AGY_SETTINGS_FLAG) {
         return Ok(Hold::default());
     }
-    Err("This Antigravity version can't hold Read only, so nothing started. Update it or pick another provider.".to_string())
+    Err(ANTIGRAVITY_OLD)
 }
 
-fn cursor_hold(working_dir: &str) -> Result<Hold, String> {
+fn cursor_hold(working_dir: &str) -> Result<Hold, &'static str> {
     if !crate::cursor_config::project_config_blocks_mcp_rules(working_dir) {
         return Ok(Hold::default());
     }
-    Err("This repository's .cursor/cli.json replaces the Read only rules, so nothing started. Pick another provider.".to_string())
+    Err(CURSOR_REPO_RULES)
 }
 
-fn codex_hold(params: &HoldParams<'_>) -> Result<Hold, String> {
+fn codex_hold(params: &HoldParams<'_>) -> Result<Hold, &'static str> {
     crate::codex_connectors::all_off_args(params.binary, Path::new(params.working_dir))
         .map(|codex_off| Hold {
             codex_off,
             ..Hold::default()
         })
-        .ok_or_else(|| "Codex did not list its connectors, so Read only can't hold and nothing started. Pick another provider.".to_string())
+        .ok_or(CODEX_CONNECTORS_UNKNOWN)
 }
 
-pub(crate) fn read_only_hold(params: HoldParams<'_>) -> Result<Hold, String> {
+pub(crate) fn read_only_hold(params: HoldParams<'_>) -> Result<Hold, &'static str> {
     if !is_read_only(params.permission_mode) {
         return Ok(Hold::default());
     }
@@ -223,10 +229,10 @@ mod tests {
 
     #[test]
     fn a_cli_that_cannot_prove_the_hold_does_not_start() {
-        for binary in [
-            "/nonexistent/opencode",
-            "/nonexistent/agy",
-            "/nonexistent/codex",
+        for (binary, reason) in [
+            ("/nonexistent/opencode", OPENCODE_UNPROVEN),
+            ("/nonexistent/agy", ANTIGRAVITY_OLD),
+            ("/nonexistent/codex", CODEX_CONNECTORS_UNKNOWN),
         ] {
             let hold = read_only_hold(HoldParams {
                 binary,
@@ -234,7 +240,7 @@ mod tests {
                 working_dir: "/",
                 opencode_config: None,
             });
-            assert!(hold.expect_err("refused").contains("nothing started"));
+            assert_eq!(hold, Err(reason));
         }
     }
 }

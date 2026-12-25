@@ -799,7 +799,10 @@ fn a_read_only_turn_does_not_start_on_a_cli_that_cannot_hold_it() {
             .expect_err("refused");
 
         assert_eq!(refused.kind(), "read_only_unheld", "{binary}");
-        assert!(refused.to_string().contains("nothing started"), "{binary}");
+        assert!(
+            refused.to_string().starts_with("read_only_unheld:"),
+            "{binary}"
+        );
         assert!(
             run.fake.work_file("fake-cli-argv.txt").is_none(),
             "{binary}"

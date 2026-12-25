@@ -258,6 +258,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
                 ? fallbackPlan.model
                 : null,
           });
+  const toldMessage = failure.kind === 'read_only_unheld' ? message : rawMessage;
   const retryTurn = async ({ provider: retryProvider, model: retryModel }: RetryTarget) => {
     const retryState: TurnState = { kind: 'idle', lastActivityAt: now() };
     const retryDerived = applyAgentTurnState(set, sessionId, activeAgentId, retryState, now());
@@ -298,7 +299,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     await updateProviderRunStatus(tauriDatabase, runId, {
       kind: 'failed',
       finishedAt: now(),
-      error: rawMessage,
+      error: toldMessage,
     });
     const isGenericPassthroughFailure =
       failure.kind === 'rate_limit' ||
@@ -344,7 +345,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     await updateProviderRunStatus(tauriDatabase, runId, {
       kind: 'failed',
       finishedAt: now(),
-      error: rawMessage,
+      error: toldMessage,
     });
     return await retryTurn({ provider, model: spawnModel });
   }
@@ -414,7 +415,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   await updateProviderRunStatus(tauriDatabase, runId, {
     kind: 'failed',
     finishedAt: now(),
-    error: rawMessage,
+    error: toldMessage,
   });
   const isRetriedFromItsRow = onWritingUserText !== undefined && !progress.hasSpawned;
   get().appendTurnEvent(activeAgentId, sessionId, {
@@ -444,7 +445,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     }));
     void get().refreshUnreadWorkspaces();
   }
-  progress.lastError = createTranscriptOwnedTurnError({ message: rawMessage, cause: err });
+  progress.lastError = createTranscriptOwnedTurnError({ message: toldMessage, cause: err });
   progress.isCopyMissing = missingFolder?.isCopy === true;
   progress.failureReason = isAppError ? 'app_error' : turnFailureReasonOf({ message: rawMessage });
   progress.providerFailure = failureClass;

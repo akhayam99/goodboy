@@ -4,6 +4,7 @@ import {
   customRunOf,
   providerFlags,
   resolveStoredModelSelection,
+  classifyProviderError,
 } from '@goodboy/core/providers';
 import { turnReducer } from '@goodboy/core/turn';
 import { updateSessionState } from '@goodboy/db';
@@ -154,7 +155,8 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
     const isTerminalStreamFailure =
       rawEvent.kind === 'error' &&
       progress.streamFailure === null &&
-      turnFailureReasonOf({ message: rawEvent.message }) !== null;
+      (turnFailureReasonOf({ message: rawEvent.message }) !== null ||
+        classifyProviderError({ message: rawEvent.message }).kind === 'read_only_unheld');
     if (isTerminalStreamFailure) {
       progress.streamFailure = rawEvent.message;
     }
