@@ -5102,7 +5102,7 @@
   },
   "apps/desktop/src/features/settings/workspaceSettings/fields.ts": {
     "@typescript-eslint/naming-convention": {
-      "count": 5
+      "count": 4
     }
   },
   "apps/desktop/src/features/storage/branches/classifyBranch.test.ts": {
