@@ -409,6 +409,11 @@
           "group": "Mail"
         },
         {
+          "title": "The next step",
+          "text": "The panel at the bottom of a mail offers the one job it calls for.",
+          "group": "Mail"
+        },
+        {
           "title": "Check sender",
           "text": "Check sender says who signed a mail, how old the domain is and where its links go.",
           "group": "Mail"

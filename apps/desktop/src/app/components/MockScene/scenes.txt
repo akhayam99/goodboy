@@ -534,13 +534,16 @@ live-edit-after
 live-edit-conflict
 mail-check
 mail-connect
+mail-draft
 mail-empty
 mail-failed
+mail-finding
 mail-folded
 mail-home
 mail-imitation
 mail-open
 mail-pile
+mail-session
 meeting-notes
 meeting-report
 meeting-transcript

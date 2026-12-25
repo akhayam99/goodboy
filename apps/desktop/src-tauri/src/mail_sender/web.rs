@@ -40,12 +40,12 @@ impl Web for LiveWeb {
 }
 
 async fn read(host: &str, request: Request) -> Result<Reply, SenderFailure> {
-    let unreachable = || SenderFailure::Network(format!("could not reach {host}"));
+    let unreachable = || SenderFailure::Network(format!("no route to {host}"));
     let addresses = resolve_public_addrs(host, request.deadline)
         .await
         .map_err(|_| unreachable())?;
     let client = build_media_client(host, &addresses, request.deadline)
-        .map_err(|_| SenderFailure::Failed("could not start a request".to_string()))?;
+        .map_err(|_| SenderFailure::Failed("the request did not start".to_string()))?;
     let mut response = client
         .get(request.url)
         .header(ACCEPT, request.accept)

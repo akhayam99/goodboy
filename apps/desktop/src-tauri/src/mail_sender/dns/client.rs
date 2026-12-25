@@ -66,7 +66,7 @@ impl Resolve for Resolver {
                 "the DNS server did not answer about {name}"
             )));
         }
-        Err(SenderFailure::Network(format!("could not look up {name}")))
+        Err(SenderFailure::Network(format!("no DNS answer for {name}")))
     }
 }
 

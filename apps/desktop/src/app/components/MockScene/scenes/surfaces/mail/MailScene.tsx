@@ -15,6 +15,9 @@ const CLICK_MS = 300;
 const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
   home: [],
   open: ['Open Nora Vale'],
+  draft: ['Draft a reply'],
+  finding: ['Open Nora Vale'],
+  session: ['Open Dana Ortiz', 'Start a session'],
   check: ['Open Northwind Parcel', 'Check sender'],
   imitation: ['See why', 'Not cascadia'],
   pile: ['Newsletters'],

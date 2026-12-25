@@ -53,7 +53,7 @@ export const MailYouRow = ({ entry, isCursor, actions, onOpen }: Props) => {
             <Button
               variant="secondary"
               intent={actionIntentOf({ verb: entry.action })}
-              onClick={() => onOpen({ entry })}
+              onClick={() => onOpen({ entry, isActing: true })}
             >
               {entry.action}
             </Button>

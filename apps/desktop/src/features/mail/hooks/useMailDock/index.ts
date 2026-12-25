@@ -3,7 +3,7 @@ import { formatError } from '@goodboy/ui';
 import { useEffect, useRef, useState } from 'react';
 import { requestOpenLink } from '../../../../shared/lib/requestOpenLink';
 import { openDestination } from '../../../../shared/navigation/openDestination';
-import { EMPTY_ARRAY, useAppStore } from '../../../../store';
+import { useAppStore } from '../../../../store';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { sessionPlace } from '../../../../store/slices/navigation/place';
 import type { MailProjectRef } from '../../inbox/mailProjectsOf';
@@ -12,16 +12,23 @@ import { lastHostEventOf } from '../../view/lastHostEventOf';
 import type { MailEntry } from '../../view/mailEntryTypes';
 import { mailItemUrlOf } from '../../view/mailItemUrlOf';
 import { mailReminderAtOf } from '../../view/mailReminderAtOf';
+import { mailSessionGoalOf } from '../../view/mailSessionGoalOf';
 import { addMailToList } from '../../work/addMailToList';
-import { mailFreeTimeOf } from '../../work/mailFreeTimeOf';
 import { mailQuestionOf } from '../../work/mailQuestionOf';
 import { mailReaderOf } from '../../work/mailReaderOf';
 import { mailReplyDraftOf } from '../../work/mailReplyDraftOf';
-import type { MailReader } from '../../work/mailWorkTypes';
 import { openMailReview } from '../../work/openMailReview';
 import { startMailCheck } from '../../work/startMailCheck';
 import { startMailSession } from '../../work/startMailSession';
 import type { MailActions } from '../useMailActions';
+import { useMailFreeTime } from '../useMailFreeTime';
+import type {
+  DraftTextParams,
+  MailDockBusy,
+  MailDockState,
+  MailDraft,
+  MailSessionForm,
+} from './mailDockTypes';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -29,35 +36,8 @@ type Params = {
   readonly message: MailMessage;
   readonly projects: ReadonlyArray<MailProjectRef>;
   readonly actions: MailActions;
+  readonly takeAct: () => boolean;
 };
-
-export type MailDraft = {
-  readonly text: string;
-  readonly readBy: MailReader;
-  readonly isPut: boolean;
-};
-
-export type MailDockBusy = 'draft' | 'check' | 'session' | 'job' | 'put';
-
-export type MailDockState = {
-  readonly reader: MailReader | null;
-  readonly busy: MailDockBusy | null;
-  readonly error: string | null;
-  readonly draft: MailDraft | null;
-  readonly question: string;
-  readonly freeLabel: string | null;
-  readonly isChecking: boolean;
-  readonly setQuestion: (question: string) => void;
-  readonly setDraftText: (params: DraftTextParams) => void;
-  readonly discard: () => void;
-  readonly writeDraft: () => Promise<void>;
-  readonly putDraft: () => Promise<void>;
-  readonly check: () => Promise<void>;
-  readonly startSession: () => Promise<void>;
-  readonly runJob: () => Promise<void>;
-};
-
-type DraftTextParams = { readonly text: string };
 
 type RunParams = {
   readonly busy: MailDockBusy;
@@ -70,8 +50,9 @@ export const useMailDock = ({
   message,
   projects: refs,
   actions,
+  takeAct,
 }: Params): MailDockState => {
-  const events = useAppStore((state) => state.calendarDay?.events ?? EMPTY_ARRAY);
+  const checked = useAppStore((state) => state.mailChecks[entry.hash] ?? null);
   const account = useAppStore(
     (state) => state.mailAccounts?.find((item) => item.id === message.accountId) ?? null,
   );
@@ -80,11 +61,12 @@ export const useMailDock = ({
   const [draft, setDraft] = useState<MailDraft | null>(null);
   const [question, setQuestion] = useState('');
   const [projectId, setProjectId] = useState<ProjectId | null>(null);
-  const [isChecking, setIsChecking] = useState(false);
+  const [session, setSession] = useState<MailSessionForm | null>(null);
   const isMounted = useRef(true);
   const { work } = entry.row;
   const reader = mailReaderOf({ workspaceId });
-  const free = work === 'time' ? mailFreeTimeOf({ message, events, now: Date.now() }) : null;
+  const freeLabel = useMailFreeTime({ message, isAsked: work === 'time' });
+  const finding = checked?.status === 'done' ? checked.finding : null;
   const item = lastHostEventOf({ mails: entry.row.mails })?.item ?? null;
   const itemProject = item === null ? undefined : refs.find(({ repo }) => item.startsWith(repo));
   const ownProject = refs.length === 1 ? refs[0] : undefined;
@@ -96,22 +78,6 @@ export const useMailDock = ({
       isMounted.current = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (work !== 'check') {
-      return;
-    }
-    let isCurrent = true;
-    void mailQuestionOf({ workspaceId, message }).then((answer) => {
-      if (isCurrent && answer.isOk) {
-        setQuestion((typed) => (typed === '' ? answer.question : typed));
-        setProjectId(answer.projectId);
-      }
-    });
-    return () => {
-      isCurrent = false;
-    };
-  }, [work, workspaceId, message]);
 
   const run = async ({ busy: next, task }: RunParams): Promise<void> => {
     if (busy !== null) {
@@ -131,6 +97,22 @@ export const useMailDock = ({
     }
   };
 
+  const suggestQuestion = (): Promise<void> =>
+    run({
+      busy: 'question',
+      task: async () => {
+        const answer = await mailQuestionOf({ workspaceId, message });
+        if (!answer.isOk) {
+          return answer.message;
+        }
+        if (isMounted.current) {
+          setQuestion((typed) => (typed === '' ? answer.question : typed));
+          setProjectId(answer.projectId);
+        }
+        return null;
+      },
+    });
+
   const writeDraft = (): Promise<void> =>
     run({
       busy: 'draft',
@@ -138,14 +120,25 @@ export const useMailDock = ({
         const answer = await mailReplyDraftOf({
           workspaceId,
           message,
-          finding: null,
-          freeTime: free?.label ?? null,
+          finding,
+          freeTime: freeLabel,
         });
         if (!answer.isOk) {
           return answer.message;
         }
         if (isMounted.current) {
-          setDraft({ text: answer.text, readBy: answer.readBy, isPut: false });
+          setDraft({
+            text: answer.text,
+            readBy: answer.readBy,
+            sources: [
+              'this mail',
+              ...(finding === null ? [] : ['the check']),
+              ...(freeLabel === null ? [] : ['your calendar']),
+            ].join(' and '),
+            to: message.replyTo ?? message.from.address,
+            message,
+            isPut: false,
+          });
         }
         return null;
       },
@@ -158,13 +151,14 @@ export const useMailDock = ({
         if (draft === null || account === null) {
           return "This mailbox isn't connected.";
         }
+        const { message: answered } = draft;
         const request: MailDraftRequest = {
           account,
-          to: message.replyTo ?? message.from.address,
-          subject: /^re:/i.test(message.subject) ? message.subject : `Re: ${message.subject}`,
+          to: draft.to,
+          subject: /^re:/i.test(answered.subject) ? answered.subject : `Re: ${answered.subject}`,
           text: draft.text,
-          inReplyTo: message.id,
-          refs: [...message.refs, message.id],
+          inReplyTo: answered.id,
+          refs: [...answered.refs, answered.id],
         };
         await mailCommands.putDraft({ request });
         if (isMounted.current) {
@@ -184,13 +178,7 @@ export const useMailDock = ({
           projectId: projectId ?? fallbackProjectId,
           question: question.trim(),
         });
-        if (!answer.isOk) {
-          return answer.message;
-        }
-        if (isMounted.current) {
-          setIsChecking(true);
-        }
-        return null;
+        return answer.isOk ? null : answer.message;
       },
     });
 
@@ -198,23 +186,38 @@ export const useMailDock = ({
     run({
       busy: 'session',
       task: async () => {
-        const goal = work === 'cause' ? `Find the cause: ${entry.subject}` : entry.subject;
+        if (session === null) {
+          return null;
+        }
         const answer = await startMailSession({
           workspaceId,
           projectId: fallbackProjectId,
-          goal,
+          goal: session.goal.trim(),
           message,
-          isQuoted: false,
+          isQuoted: session.isQuoted,
         });
         return answer.isOk ? null : answer.message;
       },
     });
 
+  const openSessionForm = (): void => {
+    setError(null);
+    setSession({ goal: mailSessionGoalOf({ work, item }), isQuoted: false });
+  };
+
+  const openCheck = (): void => {
+    const state = useAppStore.getState();
+    const found = checked === null ? undefined : sessionById(state.sessions, checked.sessionId);
+    if (found !== undefined) {
+      state.navigate({ to: sessionPlace({ sessionId: found.id }) });
+    }
+  };
+
   const addToList = async (): Promise<string | null> => {
     const answer = await addMailToList({
       workspaceId,
       row: entry.row,
-      dueAt: mailReminderAtOf({ due: entry.due, from: message.at }),
+      remindAt: mailReminderAtOf({ due: entry.due, from: message.at }),
     });
     if (!answer.isOk) {
       return answer.message;
@@ -224,12 +227,13 @@ export const useMailDock = ({
     return null;
   };
 
-  const runJob = (): Promise<void> => {
+  const runJob = async (): Promise<void> => {
     if (work === 'reply' || work === 'time') {
       return writeDraft();
     }
     if (work === 'fix' || work === 'cause') {
-      return startSession();
+      openSessionForm();
+      return;
     }
     return run({
       busy: 'job',
@@ -247,9 +251,9 @@ export const useMailDock = ({
         }
         if (work === 'openSession' && entry.row.sessionId !== null) {
           const state = useAppStore.getState();
-          const session = sessionById(state.sessions, entry.row.sessionId);
-          if (session !== undefined) {
-            state.navigate({ to: sessionPlace({ sessionId: session.id }) });
+          const linked = sessionById(state.sessions, entry.row.sessionId);
+          if (linked !== undefined) {
+            state.navigate({ to: sessionPlace({ sessionId: linked.id }) });
           }
           return null;
         }
@@ -262,15 +266,28 @@ export const useMailDock = ({
     });
   };
 
+  useEffect(() => {
+    const isReading = work === 'check' || work === 'reply';
+    if (!takeAct() || work === 'time' || (isReading && reader === null)) {
+      return;
+    }
+    void (work === 'check' ? suggestQuestion() : runJob());
+  });
+
   return {
     reader,
     busy,
     error,
     draft,
+    session,
     question,
-    freeLabel: free?.label ?? null,
-    isChecking,
+    freeLabel,
+    checked,
     setQuestion,
+    setSession,
+    openSessionForm,
+    suggestQuestion,
+    openCheck,
     setDraftText: ({ text }: DraftTextParams) =>
       setDraft((current) => (current === null ? null : { ...current, text, isPut: false })),
     discard: () => setDraft(null),

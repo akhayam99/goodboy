@@ -23,6 +23,7 @@ type Props = {
   readonly projects: ReadonlyArray<MailProjectRef>;
   readonly isCheckAsked: boolean;
   readonly actions: MailActions;
+  readonly takeAct: () => boolean;
   readonly onOpen: MailOpen;
 };
 
@@ -33,6 +34,7 @@ export const MailReaderPane = ({
   projects,
   isCheckAsked,
   actions,
+  takeAct,
   onOpen,
 }: Props) => {
   const message =
@@ -107,6 +109,7 @@ export const MailReaderPane = ({
           message={message}
           projects={projects}
           actions={actions}
+          takeAct={takeAct}
         />
       </PageColumn>
     </div>

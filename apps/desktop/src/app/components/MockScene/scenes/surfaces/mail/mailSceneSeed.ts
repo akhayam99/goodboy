@@ -1,13 +1,16 @@
 import {
   brandId,
+  type AgentId,
   type MailAccount,
   type MailAccountId,
   type MailHide,
   type MailMark,
   type MailMessage,
+  type SessionId,
 } from '@goodboy/types';
 import { SETTING_PROFILE_NAME } from '../../../../../../features/settings/settings';
 import { mailRowHashOf } from '../../../../../../features/mail/view/mailRowHashOf';
+import type { ProviderDisplayInfo } from '../../../../../../features/providers/providers';
 import { useAppStore } from '../../../../../../store';
 import type { CommitResult } from '../../../../../../store/runtime/state-writes/commitAfterConfirm';
 import { WORKSPACE_ID } from '../../BoardScene';
@@ -15,7 +18,18 @@ import { mockSceneIpc } from '../../mockSceneIpc';
 import { payloadString } from '../../audit/ipcPayload';
 
 export type MailSceneVariant =
-  'home' | 'open' | 'check' | 'imitation' | 'pile' | 'folded' | 'empty' | 'connect' | 'failed';
+  | 'home'
+  | 'open'
+  | 'draft'
+  | 'finding'
+  | 'session'
+  | 'check'
+  | 'imitation'
+  | 'pile'
+  | 'folded'
+  | 'empty'
+  | 'connect'
+  | 'failed';
 
 const HOUR_MS = 3_600_000;
 const NOW = Date.now();
@@ -264,6 +278,25 @@ const SEEN_KEYS = [
   'money:cascadiahosting.example:2026-118',
 ];
 
+const READER: ProviderDisplayInfo = {
+  id: 'anthropic',
+  label: 'Claude',
+  binary: 'claude',
+  connection: 'connected',
+  error: null,
+  version: null,
+  identity: null,
+  docsUrl: 'https://harborline.example/docs',
+  capabilities: { models: [] },
+};
+
+const DRAFTED = JSON.stringify({
+  reply:
+    'Hi Dana,\n\nthanks. [12 or 19 January] works for us. I will send you the list of who joins.\n\nRobin',
+  question: 'Does the refund round once per invoice?',
+  project: 'payments-api',
+});
+
 export const installMailScene = async ({ variant }: VariantParams): Promise<void> => {
   mockSceneIpc((command, payload) => {
     if (command === 'mail_sender_logo') {
@@ -276,8 +309,16 @@ export const installMailScene = async ({ variant }: VariantParams): Promise<void
         registeredAt: Date.parse('2014-07-02T10:00:00Z'),
       };
     }
+    if (command === 'summarize_session') {
+      return {
+        stdout: JSON.stringify({ type: 'result', result: DRAFTED }),
+        stderr: '',
+        exitCode: 0,
+      };
+    }
     return null;
   });
+  const checkedHash = await mailRowHashOf({ key: 'talk:scene-mail-1' });
   const marks: ReadonlyArray<MailMark> = await Promise.all(
     SEEN_KEYS.map(async (key): Promise<MailMark> => ({
       rowHash: await mailRowHashOf({ key }),
@@ -319,6 +360,20 @@ export const installMailScene = async ({ variant }: VariantParams): Promise<void
         error: null,
       },
     },
+    mailWaiting: { [WORKSPACE_ID]: variant === 'empty' || variant === 'connect' ? 0 : 4 },
+    providers: [READER],
+    mailChecks:
+      variant === 'finding'
+        ? {
+            [checkedHash]: {
+              status: 'done',
+              finding:
+                'The rounding fix is in payments-api and its checks pass. It is not released yet, so both invoices still show the old total.',
+              sessionId: brandId<SessionId>({ value: 'scene-mail-check' }),
+              agentId: brandId<AgentId>({ value: 'scene-mail-checker' }),
+            },
+          }
+        : {},
     mailMarks: marks,
     mailHides: hides,
     loadMail: async () => undefined,

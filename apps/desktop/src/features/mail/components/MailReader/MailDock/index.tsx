@@ -10,6 +10,7 @@ import { MailDockCheck } from './MailDockCheck';
 import { MailDockDraft } from './MailDockDraft';
 import { MailDockFrame } from './MailDockFrame';
 import { MailDockJob } from './MailDockJob';
+import { MailDockSession } from './MailDockSession';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -17,10 +18,11 @@ type Props = {
   readonly message: MailMessage;
   readonly projects: ReadonlyArray<MailProjectRef>;
   readonly actions: MailActions;
+  readonly takeAct: () => boolean;
 };
 
-export const MailDock = ({ workspaceId, entry, message, projects, actions }: Props) => {
-  const dock = useMailDock({ workspaceId, entry, message, projects, actions });
+export const MailDock = ({ workspaceId, entry, message, projects, actions, takeAct }: Props) => {
+  const dock = useMailDock({ workspaceId, entry, message, projects, actions, takeAct });
   const { imitation, row } = entry;
   const { pressedKey, press } = usePressed();
   if (imitation !== null) {
@@ -50,6 +52,9 @@ export const MailDock = ({ workspaceId, entry, message, projects, actions }: Pro
   }
   if (dock.draft !== null) {
     return <MailDockDraft state={dock} />;
+  }
+  if (dock.session !== null) {
+    return <MailDockSession state={dock} form={dock.session} />;
   }
   if (row.turn !== 'yours') {
     return null;

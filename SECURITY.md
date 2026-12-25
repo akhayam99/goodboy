@@ -49,7 +49,7 @@ Apart from signing in to a provider, Goodboy goes online in seven cases:
 
 - A calendar link you added is read over https from its own host, at most once every 15 minutes while Calendar needs it. See **Your calendar**
 
-- A mailbox you connected is read over TLS from its own server while Mail needs it. See **Your mail**
+- A mailbox you connected is read over TLS from its own server while Goodboy is open on a workspace that shows it. See **Your mail**
 
 - A release build checks for its own updates against a published list of versions (the manifest). This, the speech model download and a mail sender's logo below are the only requests Goodboy makes without you asking, and the update check only when no provider is connected. Goodboy verifies an update before it installs it, and downloads that release's changelog pictures in the background at the same time, cached under `~/.goodboy/cache/changelog` (30 MB cap, oldest release evicted first)
 - Some actions send one request each, and only because you clicked them. These are opening **What's new** (it fetches release dates only, and downloads a picture for the release you are viewing if it is not already cached; the notes themselves are packaged with the app), pressing **Load image** on an image inside rendered Markdown, and sending a bug report. A reviewer's or commenter's picture is the one exception to "only because you clicked": Goodboy fetches it from Rust, never from the page's webview, over https only, from the address your provider's own data names, and only once per address per run. A refused or failed picture shows a letter on a colour instead, and Goodboy does not ask again until the next run. While you type a report with GitHub connected, the sheet also searches the open Goodboy issues for a match, half a second after you stop typing
@@ -68,7 +68,10 @@ Mail is off until you connect a mailbox with an app password. Goodboy signs in o
 - Nothing in your mailbox is sent, moved, flagged or deleted. The one write is a draft, saved to your drafts folder when you ask for it
 - No image, link or attachment of a mail is loaded. A link opens only after you confirm it
 - A mail with a code or a sign-in link stays closed
-- Sorting and the sender check run on your computer. Nothing from a mail goes to a provider unless you press a button that asks an agent for a draft, a check or a session
+- Sorting and the sender check run on your computer. Opening a mail sends nothing to a provider
+- **Draft a reply**, **Check first** and **Suggest a question** send one mail, its sender and its subject to a provider, after Goodboy covers the codes, keys and sign-in links it finds. The call has no tools and no folder. Only providers that can run without tools read a mail: Claude, Copilot, OpenCode and the ones that run through it, in the order you set. Claude gets the text on its standard input and saves no session. The others get it as an argument, which other programs of your user can see while the call runs, and may keep it in their own history
+- **Check** starts an Investigator that only reads your code. It gets the question you see on screen, not the mail
+- **Start session** sends the goal you write. The mail goes with it only when you turn on **Add the text of the mail**, marked as untrusted text, and the session asks before it does something risky
 - A sender logo and the age of a domain send a domain name and nothing else; see **Network requests**
 - **Disconnect** removes a mailbox and its password, and **Erase mail data** removes every mailbox and your marks
 

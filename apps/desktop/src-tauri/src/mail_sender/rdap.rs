@@ -132,7 +132,7 @@ async fn fetch<W: Web>(
 
 fn failed(domain: &Domain) -> SenderFailure {
     SenderFailure::Network(format!(
-        "could not ask the registry about {}",
+        "no answer from the registry about {}",
         domain.as_str()
     ))
 }
@@ -174,7 +174,7 @@ async fn bootstrap<W: Web>(
         return Ok(bootstrap);
     }
     let unreachable =
-        || SenderFailure::Network("could not load the list of registries".to_string());
+        || SenderFailure::Network("no answer from the list of registries".to_string());
     let url = Url::parse(BOOTSTRAP).map_err(|_| unreachable())?;
     let reply = params
         .web

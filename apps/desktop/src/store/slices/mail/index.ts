@@ -6,6 +6,7 @@ import { hideMail } from './hideMail';
 import { loadMail } from './loadMail';
 import { loadMailAccounts } from './loadMailAccounts';
 import { markMailRow } from './markMailRow';
+import { setMailWaiting } from './setMailWaiting';
 import { setWorkspaceMailAccounts } from './setWorkspaceMailAccounts';
 import { startMailCheck } from './startMailCheck';
 import { undoMailMark } from './undoMailMark';
@@ -18,6 +19,7 @@ export const createMailSlice = ({ set, get }: SliceDeps) => ({
   setWorkspaceMailAccounts: setWorkspaceMailAccounts({ set, get }),
   loadMail: loadMail({ set, get }),
   markMailRow: markMailRow({ set, get }),
+  setMailWaiting: setMailWaiting({ set }),
   undoMailMark: undoMailMark({ set, get }),
   hideMail: hideMail({ set, get }),
   unhideMail: unhideMail({ set, get }),

@@ -1,6 +1,6 @@
 import { Button } from '@goodboy/ui';
 import { actionIntentOf } from '../../../../actions/actionIntentOf';
-import type { MailDockState } from '../../../hooks/useMailDock';
+import type { MailDockState } from '../../../hooks/useMailDock/mailDockTypes';
 import type { DockJob } from './dockJobOf';
 import { MailDockFrame } from './MailDockFrame';
 
@@ -14,14 +14,11 @@ export const MailDockJob = ({ job, state: dock }: Props) => {
   return (
     <MailDockFrame error={dock.error}>
       <div className="flex min-w-0 items-center justify-end gap-tight">
-        <span className="min-w-0 flex-1 truncate text-ui text-muted-foreground">{job.line}</span>
+        <span className="min-w-0 flex-1 truncate text-ui text-muted-foreground">
+          {isJobOffered ? job.line : 'Connect Claude, Copilot or OpenCode to draft a reply'}
+        </span>
         {job.isSessionOffered ? (
-          <Button
-            variant="secondary"
-            isBusy={dock.busy === 'session'}
-            busyLabel="Starting"
-            onClick={() => void dock.startSession()}
-          >
+          <Button variant="secondary" onClick={dock.openSessionForm}>
             Start a session
           </Button>
         ) : null}

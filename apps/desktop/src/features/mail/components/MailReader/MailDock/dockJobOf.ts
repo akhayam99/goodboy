@@ -37,7 +37,7 @@ export const dockJobOf = ({ work, name, freeLabel }: Params): DockJob | null => 
     case 'time':
       return job({
         line: freeLabel ?? `${name} asks for a time`,
-        verb: 'Check my calendar',
+        verb: 'Draft a reply',
         isReaderNeeded: true,
       });
     case 'review':

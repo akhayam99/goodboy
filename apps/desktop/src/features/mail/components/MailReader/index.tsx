@@ -16,6 +16,7 @@ type Props = {
   readonly projects: ReadonlyArray<MailProjectRef>;
   readonly isCheckAsked: boolean;
   readonly actions: MailActions;
+  readonly takeAct: () => boolean;
   readonly onOpen: MailOpen;
   readonly onBack: () => void;
 };
@@ -29,6 +30,7 @@ export const MailReader = ({
   projects,
   isCheckAsked,
   actions,
+  takeAct,
   onOpen,
   onBack,
 }: Props) => {
@@ -52,6 +54,7 @@ export const MailReader = ({
         projects={projects}
         isCheckAsked={isCheckAsked}
         actions={actions}
+        takeAct={takeAct}
         onOpen={onOpen}
       />
     </div>

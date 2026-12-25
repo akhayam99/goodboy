@@ -1,6 +1,6 @@
 import { Button, Textarea } from '@goodboy/ui';
 import { actionIntentOf } from '../../../../actions/actionIntentOf';
-import type { MailDockState } from '../../../hooks/useMailDock';
+import type { MailDockState } from '../../../hooks/useMailDock/mailDockTypes';
 import { MailDockFrame } from './MailDockFrame';
 
 type Props = {
@@ -15,7 +15,7 @@ export const MailDockDraft = ({ state: dock }: Props) => {
   return (
     <MailDockFrame error={dock.error}>
       <span className="text-meta text-muted-foreground">
-        {`Draft by ${draft.readBy.label}, from this mail only`}
+        {`Draft by ${draft.readBy.label}, from ${draft.sources}`}
       </span>
       <Textarea
         aria-label="Draft"
@@ -24,7 +24,9 @@ export const MailDockDraft = ({ state: dock }: Props) => {
       />
       <div className="flex min-w-0 items-center justify-end gap-tight">
         <span className="min-w-0 flex-1 truncate text-meta text-faint-foreground">
-          {draft.isPut ? 'It is in your drafts' : 'You send it from your mail app'}
+          {draft.isPut
+            ? `In your drafts, to ${draft.to}`
+            : `To ${draft.to}, you send it from your mail app`}
         </span>
         <Button variant="ghost" intent={actionIntentOf({ verb: 'discard' })} onClick={dock.discard}>
           Discard

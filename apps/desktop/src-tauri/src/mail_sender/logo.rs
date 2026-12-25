@@ -124,7 +124,7 @@ async fn fetch<R: Resolve, W: Web>(
         .await?;
     if reply.status == 429 || reply.status >= 500 {
         return Err(SenderFailure::Network(format!(
-            "could not load the certificate of {domain}"
+            "no certificate file for {domain}"
         )));
     }
     let Some(pem) = reply.body.filter(|_| reply.status == 200) else {

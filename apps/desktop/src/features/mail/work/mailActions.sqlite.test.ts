@@ -106,25 +106,21 @@ const entries = () =>
   });
 
 describe('addMailToList', () => {
-  it('adds who and how much, two days before the date, and can undo', async () => {
+  it('adds who and how much at the time given, and can undo', async () => {
     const result = await addMailToList({
       workspaceId,
       row: rowOf({ message: INVOICE }),
-      dueAt: DUE,
+      remindAt: DUE,
     });
 
     expect(result.isOk).toBe(true);
-    const due = new Date(DUE);
-    due.setDate(due.getDate() - 2);
-    expect(await entries()).toEqual([
-      { text: 'Cascadia Hosting, 340.00 €', due_at: due.getTime() },
-    ]);
+    expect(await entries()).toEqual([{ text: 'Cascadia Hosting, 340.00 €', due_at: DUE }]);
     expect(result.isOk && (await result.undo())).toBe(true);
     expect(await entries()).toEqual([]);
   });
 
   it('refuses a private mail', async () => {
-    const result = await addMailToList({ workspaceId, row: PRIVATE, dueAt: DUE });
+    const result = await addMailToList({ workspaceId, row: PRIVATE, remindAt: DUE });
 
     expect(result.isOk).toBe(false);
     expect(await entries()).toEqual([]);

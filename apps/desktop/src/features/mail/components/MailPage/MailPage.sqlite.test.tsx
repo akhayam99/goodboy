@@ -35,6 +35,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { MAIL_NOW, mailMessageOf } from '../../view/testing/mailMessageOf';
+import { MailBridge } from '../MailBridge';
 import { MailPage } from './index';
 
 const PASSWORD = 'app-password-for-tests';
@@ -143,6 +144,7 @@ type PageParams = { readonly workspaceId: WorkspaceId };
 const Page = ({ workspaceId }: PageParams) => (
   <ToastProvider>
     <UndoToastBridge />
+    <MailBridge />
     <MailPage key={workspaceId} workspaceId={workspaceId} />
   </ToastProvider>
 );
@@ -167,6 +169,7 @@ beforeEach(async () => {
     db,
     workspace: buildStoryWorkspace({ id: northwind, name: 'Northwind', slug: 'northwind' }),
   });
+  useAppStore.setState({ currentWorkspaceId: harborline });
   calls.length = 0;
   stubMail();
 });
@@ -187,6 +190,17 @@ describe('the mail page', () => {
     );
     forYou().getByText(/A mail says it is from cascadia.example/);
     screen.getByRole('button', { name: /^Notices/ });
+  });
+
+  it('counts what waits for you beside Mail', async () => {
+    stubMail({ items: [ASK(), CODE()] });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+
+    await waitFor(() => expect(useAppStore.getState().mailWaiting[harborline]).toBe(1), WAIT);
+    fireEvent.click(forYou().getByRole('button', { name: 'Done' }));
+
+    await waitFor(() => expect(useAppStore.getState().mailWaiting[harborline]).toBe(0), WAIT);
   });
 
   it('takes a mail away with Done and brings it back with Undo', async () => {
@@ -244,6 +258,7 @@ describe('the mail page', () => {
     const view = render(<Page workspaceId={harborline} />);
     await waitFor(() => expect(release.length).toBeGreaterThan(0), WAIT);
 
+    useAppStore.setState({ currentWorkspaceId: northwind });
     view.rerender(<Page workspaceId={northwind} />);
     await screen.findByText('Choose the mailboxes this workspace shows.', undefined, WAIT);
     release.forEach((resolve) => resolve());

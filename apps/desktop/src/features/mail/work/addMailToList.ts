@@ -13,18 +13,17 @@ import type { MailWorkResult } from './mailWorkTypes';
 type Params = {
   readonly workspaceId: WorkspaceId;
   readonly row: MailViewRow;
-  readonly dueAt: number | null;
+  readonly remindAt: number | null;
 };
 
 const MAX_NAME = 80;
 const MAX_SUBJECT = 100;
 const NOTHING_TO_ADD = 'This mail has nothing to add to your list.';
-const AHEAD_DAYS = 2;
 
 export const addMailToList = async ({
   workspaceId,
   row,
-  dueAt,
+  remindAt: wanted,
 }: Params): Promise<MailWorkResult<{ readonly undo: () => Promise<boolean> }>> => {
   if (row.kind === 'private' || row.mails.some((message) => isPrivateMail({ message }))) {
     return { isOk: false, message: MAIL_PRIVATE_LINE };
@@ -40,9 +39,7 @@ export const addMailToList = async ({
       ? mailFactLineOf({ text: message.subject, max: MAX_SUBJECT })
       : amountLabelOf(amount);
   const who = mailFactLineOf({ text: name.trim() === '' ? address : name, max: MAX_NAME });
-  const due = dueAt === null ? null : new Date(dueAt);
-  due?.setDate(due.getDate() - AHEAD_DAYS);
-  const remindAt = due === null ? null : Math.max(due.getTime(), Date.now());
+  const remindAt = wanted === null ? null : Math.max(wanted, Date.now());
   const saved = await useAppStore.getState().addCaptureEntry({
     workspaceId,
     kind: remindAt === null ? 'todo' : 'reminder',

@@ -11,7 +11,7 @@ export const MailDockFrame = ({ error, children }: Props) => {
   return (
     <section
       aria-label="Next step"
-      className="flex min-w-0 flex-col gap-tight rounded-lg border border-border-soft bg-elevated p-default shadow-sm"
+      className="flex w-full min-w-0 max-w-150 flex-col gap-tight rounded-lg border border-border-soft bg-elevated p-default shadow-sm"
     >
       {children}
       <FieldError id={id} error={error} />

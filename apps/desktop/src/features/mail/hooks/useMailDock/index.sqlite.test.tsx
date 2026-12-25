@@ -69,6 +69,7 @@ describe('undo of adding a mail to Your list', () => {
         message,
         projects: [],
         actions: useMailActions(),
+        takeAct: () => false,
       }),
     );
 

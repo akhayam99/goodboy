@@ -125,6 +125,7 @@ export const MailPage = ({ workspaceId }: Props) => {
           projects={read.projects}
           isCheckAsked={selection.isChecking}
           actions={actions}
+          takeAct={selection.takeAct}
           onOpen={selection.open}
           onBack={selection.close}
         />
