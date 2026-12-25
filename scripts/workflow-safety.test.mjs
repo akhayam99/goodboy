@@ -28,3 +28,23 @@ describe('workflow actions', () => {
     assert.deepEqual(loose, []);
   });
 });
+
+describe('the Vercel token', () => {
+  const { text } = sources.find(({ path }) => path.endsWith('vercel.yml'));
+  const [head, ...steps] = text.split(/^ {6}- /m);
+
+  it('is given to steps that talk to Vercel, never to the job or the build', () => {
+    assert.doesNotMatch(head, /VERCEL_TOKEN/);
+    const holders = steps
+      .filter((step) => /^ +VERCEL_TOKEN: /m.test(step))
+      .map((step) => step.match(/^name: (.+)$/m)?.[1]);
+    assert.deepEqual(holders, ['last production deploy', 'pull settings', 'deploy']);
+  });
+
+  it('is never next to a script of the repository', () => {
+    const mixed = steps.filter(
+      (step) => /^ +VERCEL_TOKEN: /m.test(step) && step.includes('matrix.decision'),
+    );
+    assert.deepEqual(mixed, []);
+  });
+});

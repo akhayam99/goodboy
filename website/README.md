@@ -150,7 +150,9 @@ is too long.
   still counts against the Hobby limit of 100 a day. The `vercel` workflow
   (`.github/workflows/vercel.yml`) deploys instead, with the Vercel CLI and the
   `VERCEL_TOKEN` repository secret: production on a push to `main`, a preview on
-  a pull request from this repository. It first runs
+  a pull request from this repository. Only the steps that talk to Vercel get the
+  secret: `vercel build` runs our code on the settings already pulled and needs
+  no token. It first runs
   `scripts/website-ignore-build.mjs`, which deploys only when something the site
   reads changed: `website/`, `CHANGELOG.md`, `FEATURES.md` or `docs/features/`.
   On `main` it diffs against the commit of the last ready production deploy,
