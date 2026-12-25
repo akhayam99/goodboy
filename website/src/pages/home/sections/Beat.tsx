@@ -1,5 +1,6 @@
 import './Beat.css';
 import { Capture } from '../../../components/Capture';
+import { BeatDownload } from './BeatDownload';
 import { SectionHead } from './SectionHead';
 import type { TourBeat } from './TourBeat';
 
@@ -22,10 +23,12 @@ export const Beat = ({ beat }: Props) => (
         lead={beat.lead}
         href={beat.href}
         about={beat.about}
+        guide={beat.guide}
       />
       <div className="beatMedia">
         <Capture capture={beat.capture} />
       </div>
+      {beat.hasDownload === true ? <BeatDownload /> : null}
     </div>
   </section>
 );

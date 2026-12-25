@@ -76,8 +76,8 @@ const run = ({
     sitemap: sitemapPaths.map((path) => `<url><loc>${ORIGIN}${path}</loc></url>`).join(''),
     llms: llmsPaths.map((path) => `- [x](${ORIGIN}${path}): y`).join('\n'),
     feed: [
-      `<id>${ORIGIN}/changelog.xml</id>`,
-      ...feedPaths.map((path) => `<id>${ORIGIN}${path}</id>`),
+      `<link href="${ORIGIN}/changelog" />`,
+      ...feedPaths.map((path) => `<link href="${ORIGIN}${path}" />`),
     ].join('\n'),
     redirects,
     published,

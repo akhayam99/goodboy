@@ -49,7 +49,7 @@ export const STATIC_PAGES = {
     path: SITE.privacy,
     title: 'Privacy policy: how Goodboy handles your data',
     description:
-      'What goodboy-ai.dev collects, why, who processes it, how long it is kept and how to use your rights. The Goodboy app itself sends no telemetry.',
+      'What getgoodboy.dev collects, why, who processes it, how long it is kept and how to use your rights. The Goodboy app itself sends no telemetry.',
     ogType: 'website',
     kind: 'legal',
     crumbs: [HOME, { name: 'Privacy policy', path: SITE.privacy }],
@@ -60,7 +60,7 @@ export const STATIC_PAGES = {
     path: SITE.cookies,
     title: 'Cookie policy: what Goodboy sets and when',
     description:
-      'The cookies and trackers goodboy-ai.dev uses, which load only after you accept, and how to change your choice at any time.',
+      'The cookies and trackers getgoodboy.dev uses, which load only after you accept, and how to change your choice at any time.',
     ogType: 'website',
     kind: 'legal',
     crumbs: [HOME, { name: 'Cookie policy', path: SITE.cookies }],
@@ -70,7 +70,7 @@ export const STATIC_PAGES = {
   notFound: {
     path: '/404',
     title: 'Page not found | Goodboy',
-    description: "This page isn't on goodboy-ai.dev. The home page, the features and the docs are.",
+    description: "This page isn't on getgoodboy.dev. The home page, the features and the docs are.",
     ogType: 'website',
     kind: 'not-found',
     crumbs: [],

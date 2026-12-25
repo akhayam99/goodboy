@@ -372,7 +372,7 @@ const listedPathsOf = ({ text, pattern, origin }) =>
 const listChecks = ({ pages, llms, feed, sitemapPaths, origin }) => {
   const listed = listedPathsOf({ text: llms, pattern: /\]\(([^)\s]+)\)/g, origin });
   const fed = new Set(
-    [...listedPathsOf({ text: feed, pattern: /<id>([^<]*)<\/id>/g, origin })].filter((path) =>
+    [...listedPathsOf({ text: feed, pattern: /<link href="([^"]*)"/g, origin })].filter((path) =>
       RELEASE_PATH.test(path),
     ),
   );

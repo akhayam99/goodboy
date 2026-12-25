@@ -136,7 +136,7 @@ Below, `X` is the new version and `X-1` is the current latest.
    [CONVENTIONS.md](../CONVENTIONS.md). Commit
    `chore(repo): bump version to X`, push, open PR. Before the merge,
    whoever cuts the release owns the demo for X. The release commit is what
-   redeploys `demo.goodboy-ai.dev`, so a broken demo ships with the release.
+   redeploys `demo.getgoodboy.dev`, so a broken demo ships with the release.
    On the release branch:
    - Every new or changed main feature in X is in a chapter or scene of
      `MockScene/demo/demoChapters.ts`, or consciously left out.
@@ -155,7 +155,7 @@ Below, `X` is the new version and `X-1` is the current latest.
    `main` ([AGENTS.md](../AGENTS.md) → Forbidden patterns). Use
    `git fetch origin main` to get the merge SHA, then tag that SHA directly.
    The merge commit's `chore(repo): release X (#N)` subject also redeploys the
-   demo at `demo.goodboy-ai.dev` ([release.md](release.md#how-it-works)).
+   demo at `demo.getgoodboy.dev` ([release.md](release.md#how-it-works)).
 4. rc dry-run (a practice release):
    `git tag vX-rc.1 <merge-sha> && git push origin vX-rc.1`.
    Wait for `release.yml` to finish green. When a job was cancelled in the

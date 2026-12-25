@@ -2,7 +2,7 @@ const REPO = 'https://github.com/akhayam99/goodboy';
 const BLOB = `${REPO}/blob/main`;
 
 export const SITE = {
-  origin: 'https://goodboy-ai.dev',
+  origin: 'https://getgoodboy.dev',
   repo: REPO,
   releases: `${REPO}/releases`,
   releaseDownloads: `${REPO}/releases/download`,
@@ -29,7 +29,7 @@ export const SITE = {
     local: '/run-coding-agents-locally',
     orchestrator: '/coding-agent-orchestrator',
   },
-  demo: 'https://demo.goodboy-ai.dev',
+  demo: 'https://demo.getgoodboy.dev',
   howItWorks: '/#tour',
   issues: `${REPO}/issues`,
   newIssue: `${REPO}/issues/new`,
@@ -47,7 +47,7 @@ export const SITE = {
   license: `${BLOB}/LICENSE.md`,
   privacy: '/privacy',
   cookies: '/cookies',
-  controller: { name: 'Amin Khayam', email: 'privacy@goodboy-ai.dev' },
+  controller: { name: 'Amin Khayam', email: 'privacy@getgoodboy.dev' },
   brew: 'brew install --cask akhayam99/tap/goodboy',
   x: 'https://x.com/GoodboyWorks',
 } as const;

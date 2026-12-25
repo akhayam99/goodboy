@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://goodboy-ai.dev/sitemap.xml
+Sitemap: https://getgoodboy.dev/sitemap.xml
