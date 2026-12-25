@@ -5,22 +5,46 @@ use super::BridgeError;
 
 pub const NOISE_MAX: usize = 65535;
 
-pub async fn read_frame(stream: &mut TcpStream) -> Result<Vec<u8>, BridgeError> {
-    let mut len_buf = [0u8; 4];
-    stream
-        .read_exact(&mut len_buf)
-        .await
-        .map_err(BridgeError::Io)?;
-    let len = u32::from_be_bytes(len_buf) as usize;
-    if len == 0 || len > NOISE_MAX {
-        return Err(BridgeError::Protocol(format!("bad frame length {len}")));
+const LENGTH_BYTES: usize = 4;
+
+#[derive(Default)]
+pub struct FrameReader {
+    held: Vec<u8>,
+}
+
+impl FrameReader {
+    async fn fill_to(&mut self, stream: &mut TcpStream, wanted: usize) -> Result<(), BridgeError> {
+        while self.held.len() < wanted {
+            let missing = (wanted - self.held.len()) as u64;
+            let read = stream
+                .take(missing)
+                .read_buf(&mut self.held)
+                .await
+                .map_err(BridgeError::Io)?;
+            if read == 0 {
+                return Err(BridgeError::Io(std::io::ErrorKind::UnexpectedEof.into()));
+            }
+        }
+        Ok(())
     }
-    let mut body = vec![0u8; len];
-    stream
-        .read_exact(&mut body)
-        .await
-        .map_err(BridgeError::Io)?;
-    Ok(body)
+
+    pub async fn next(&mut self, stream: &mut TcpStream) -> Result<Vec<u8>, BridgeError> {
+        self.fill_to(stream, LENGTH_BYTES).await?;
+        let mut prefix = [0u8; LENGTH_BYTES];
+        prefix.copy_from_slice(&self.held[..LENGTH_BYTES]);
+        let len = u32::from_be_bytes(prefix) as usize;
+        if len == 0 || len > NOISE_MAX {
+            return Err(BridgeError::Protocol(format!("bad frame length {len}")));
+        }
+        self.fill_to(stream, LENGTH_BYTES + len).await?;
+        let body = self.held.split_off(LENGTH_BYTES);
+        self.held.clear();
+        Ok(body)
+    }
+}
+
+pub async fn read_frame(stream: &mut TcpStream) -> Result<Vec<u8>, BridgeError> {
+    FrameReader::default().next(stream).await
 }
 
 pub async fn write_frame(stream: &mut TcpStream, body: &[u8]) -> Result<(), BridgeError> {
@@ -99,6 +123,24 @@ mod tests {
             read_frame(&mut reader).await,
             Err(BridgeError::Io(_))
         ));
+    }
+
+    #[tokio::test]
+    async fn a_frame_that_arrives_in_pieces_survives_a_read_that_was_dropped() {
+        let (mut writer, mut stream) = pair().await;
+        let mut frames = FrameReader::default();
+        let wire: &[u8] = &[0, 0, 0, 5, b'h', b'e', b'l', b'l', b'o'];
+        for piece in [&wire[..2], &wire[2..6]] {
+            writer.write_all(piece).await.unwrap();
+            let read =
+                tokio::time::timeout(Duration::from_millis(100), frames.next(&mut stream)).await;
+            assert!(read.is_err());
+        }
+        writer.write_all(&wire[6..]).await.unwrap();
+        write_frame(&mut writer, b"again").await.unwrap();
+
+        assert_eq!(frames.next(&mut stream).await.unwrap(), b"hello");
+        assert_eq!(frames.next(&mut stream).await.unwrap(), b"again");
     }
 
     #[tokio::test]
