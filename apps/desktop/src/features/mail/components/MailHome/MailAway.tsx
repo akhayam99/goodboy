@@ -34,7 +34,7 @@ export const MailAway = ({
       isFolded={isFolded}
       onToggle={onToggle}
       trailing={
-        <span className="truncate text-meta text-faint-foreground">Nothing here needs you</span>
+        <span className="truncate text-meta text-faint-foreground">All of it can wait</span>
       }
     />
     {isFolded ? null : (

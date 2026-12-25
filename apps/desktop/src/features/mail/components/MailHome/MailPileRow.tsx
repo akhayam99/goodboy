@@ -1,4 +1,4 @@
-import { Button, FOCUS_RING, ICON_SIZE, cn } from '@goodboy/ui';
+import { Button, ICON_SIZE, SelectableRow, cn } from '@goodboy/ui';
 import { ChevronRight, EyeOff } from '@goodboy/ui/icons';
 import { useState } from 'react';
 import type { MailBoardPile } from '../../view/mailEntryTypes';
@@ -22,15 +22,11 @@ export const MailPileRow = ({ pile, isOpen, cursor, onToggle, onHide, onOpen }: 
   const shown = isAll ? pile.entries : pile.entries.slice(0, SHOWN);
   return (
     <li className="flex min-w-0 flex-col">
-      <button
-        type="button"
-        aria-expanded={isOpen}
+      <SelectableRow
+        selected={false}
+        isExpanded={isOpen}
         onClick={onToggle}
-        className={cn(
-          'relative isolate flex h-10 w-full min-w-0 items-center gap-default rounded-md text-left',
-          'before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 before:rounded-md hover:before:bg-hover',
-          FOCUS_RING,
-        )}
+        className="h-10 min-w-0 items-center gap-default px-tight"
       >
         <span className="flex w-20 shrink-0 gap-1">
           {pile.faces.map((face) => (
@@ -47,7 +43,7 @@ export const MailPileRow = ({ pile, isOpen, cursor, onToggle, onHide, onOpen }: 
           aria-hidden
           className={cn('shrink-0 text-faint-foreground', isOpen && 'rotate-90')}
         />
-      </button>
+      </SelectableRow>
       {isOpen ? (
         <div className="flex min-w-0 flex-col gap-1 pb-tight">
           <ul className="flex min-w-0 flex-col">

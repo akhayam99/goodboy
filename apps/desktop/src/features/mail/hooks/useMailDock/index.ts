@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { requestOpenLink } from '../../../../shared/lib/requestOpenLink';
 import { openDestination } from '../../../../shared/navigation/openDestination';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
+import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { sessionPlace } from '../../../../store/slices/navigation/place';
 import type { MailProjectRef } from '../../inbox/mailProjectsOf';
 import { mailCommands } from '../../mailCommands';
@@ -67,7 +68,7 @@ export const useMailDock = ({
   workspaceId,
   entry,
   message,
-  projects,
+  projects: refs,
   actions,
 }: Params): MailDockState => {
   const events = useAppStore((state) => state.calendarDay?.events ?? EMPTY_ARRAY);
@@ -85,9 +86,8 @@ export const useMailDock = ({
   const reader = mailReaderOf({ workspaceId });
   const free = work === 'time' ? mailFreeTimeOf({ message, events, now: Date.now() }) : null;
   const item = lastHostEventOf({ mails: entry.row.mails })?.item ?? null;
-  const itemProject =
-    item === null ? undefined : projects.find(({ repo }) => item.startsWith(repo));
-  const ownProject = projects.length === 1 ? projects[0] : undefined;
+  const itemProject = item === null ? undefined : refs.find(({ repo }) => item.startsWith(repo));
+  const ownProject = refs.length === 1 ? refs[0] : undefined;
   const fallbackProjectId = (itemProject ?? ownProject)?.project.id ?? null;
 
   useEffect(() => {
@@ -156,7 +156,7 @@ export const useMailDock = ({
       busy: 'put',
       task: async () => {
         if (draft === null || account === null) {
-          return 'This mailbox is not connected.';
+          return "This mailbox isn't connected.";
         }
         const request: MailDraftRequest = {
           account,
@@ -247,7 +247,7 @@ export const useMailDock = ({
         }
         if (work === 'openSession' && entry.row.sessionId !== null) {
           const state = useAppStore.getState();
-          const session = state.sessions.find((candidate) => candidate.id === entry.row.sessionId);
+          const session = sessionById(state.sessions, entry.row.sessionId);
           if (session !== undefined) {
             state.navigate({ to: sessionPlace({ sessionId: session.id }) });
           }

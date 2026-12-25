@@ -28,7 +28,7 @@ With the keys, J and K move, Enter opens, E marks done and Esc goes back.
 
 Check sender says who signed a mail, how old the domain is and where its links go.
 
-It runs only when you press it. It answers with **This is** a company when the signature and a certified logo agree, **Nothing looks wrong**, or **This is not** who it says. An answer it cannot find reads as unknown, never as good. A warning row on the page points at a mail that imitates someone.
+It runs only when you press it. It answers with **This is** a company when the signature and a certified logo agree, **Nothing looks wrong**, or **This isn't** who it says. An answer it cannot find reads as unknown, never as good. A warning row on the page points at a mail that imitates someone.
 
 ### Connect a mailbox
 
@@ -41,4 +41,4 @@ The page says where to make an app password for Google and Apple. The server nam
 - **What needs you**: the view comes from `mailViewOf` in `apps/desktop/src/features/mail/view/mailViewOf.ts`, and the page from `apps/desktop/src/features/mail/components/MailPage/index.tsx`. `loadMail` reads 30 days. Marks and hides live in the database, the mail itself only in memory.
 - **Reading a mail**: links go through `apps/desktop/src/features/mail/components/MailReader/MailProseLink.tsx` and `requestOpenLink`. A private mail never draws its text (`MailReaderPane.tsx`).
 - **Check sender**: `senderCheckOf` in `apps/desktop/src/features/mail/view/senderCheckOf.ts`. The logo is asked only for a verified mail (`useSenderLogo`), the domain age only on the press (`useSenderCheck`).
-- **Connect a mailbox**: `apps/desktop/src/features/mail/components/MailConnect/MailConnectForm.tsx`. The password goes to the system password store and is never kept by the page.
+- **Connect a mailbox**: `apps/desktop/src/features/mail/connect/MailConnectForm.tsx`. The password goes to the system password store and is never kept by the page.

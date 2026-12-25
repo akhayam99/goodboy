@@ -2,7 +2,7 @@ const FACTS = [
   {
     title: 'What it does',
     lines: [
-      'Reads your inbox and your sent mail.',
+      'Reads received and sent mail.',
       'Keeps the password in your system password store.',
       'Puts a draft in your mailbox when you ask.',
     ],

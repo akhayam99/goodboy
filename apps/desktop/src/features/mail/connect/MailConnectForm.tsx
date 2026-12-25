@@ -1,7 +1,7 @@
 import type { WorkspaceId } from '@goodboy/types';
-import { Button, Input } from '@goodboy/ui';
+import { Button, FieldError, Input } from '@goodboy/ui';
 import { useId, useRef, useState } from 'react';
-import { useAppStore } from '../../../../store';
+import { useAppStore } from '../../../store';
 import { mailConnectErrorOf } from './mailConnectErrorOf';
 import { mailHostOf } from './mailHostOf';
 import { MailPasswordHelp } from './MailPasswordHelp';
@@ -90,11 +90,7 @@ export const MailConnectForm = ({ workspaceId, onConnected }: Props) => {
         />
       </label>
       <MailPasswordHelp />
-      {error === null ? null : (
-        <p role="alert" className="text-meta text-danger">
-          {error}
-        </p>
-      )}
+      <FieldError id={`${id}-error`} error={error} />
       <div className="flex min-w-0 justify-end">
         <Button type="submit" isBusy={isBusy} busyLabel="Connecting" disabled={!isComplete}>
           Connect mailbox

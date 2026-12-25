@@ -2,7 +2,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { Button, EmptyLine, ICON_SIZE, InlineConfirm } from '@goodboy/ui';
 import { Trash2 } from '@goodboy/ui/icons';
 import { useEffect, useState } from 'react';
-import { useAppStore } from '../../../../store';
+import { useAppStore } from '../../../store';
 import { MailAccountRow } from './MailAccountRow';
 import { MailConnectFacts } from './MailConnectFacts';
 import { MailConnectForm } from './MailConnectForm';
@@ -11,7 +11,7 @@ type Props = {
   readonly workspaceId: WorkspaceId | null;
 };
 
-const NO_MAILBOX = 'See what needs you in your mail. Your mailbox is read, never changed.';
+const NO_MAILBOX = 'See what needs you in your mail.';
 
 export const MailAccounts = ({ workspaceId }: Props) => {
   const accounts = useAppStore((state) => state.mailAccounts);
@@ -22,7 +22,8 @@ export const MailAccounts = ({ workspaceId }: Props) => {
     void useAppStore.getState().loadMailAccounts();
   }, []);
 
-  if (accounts === null) {
+  const isLoaded = accounts !== null;
+  if (!isLoaded) {
     return null;
   }
   const isFormOpen = isAdding || accounts.length === 0;
@@ -59,7 +60,7 @@ export const MailAccounts = ({ workspaceId }: Props) => {
           role="danger"
           icon={<Trash2 size={ICON_SIZE.control} aria-hidden />}
           title="Erase mail data?"
-          description="Removes every mailbox, its password and your marks. Your mail stays where it is."
+          description="Your mail stays where it is."
           confirmLabel="Erase mail data"
           onConfirm={async () => {
             await useAppStore.getState().eraseMailData();

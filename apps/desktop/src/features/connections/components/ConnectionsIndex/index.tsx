@@ -9,7 +9,7 @@ import { useAppStore } from '../../../../store';
 import type { AccountsTab } from '../../accountsTabs';
 import { ACCOUNTS_TABS } from '../../accountsTabs';
 import { CalendarAccounts } from './CalendarAccounts';
-import { MailAccounts } from '../../../mail/components/MailConnect/MailAccounts';
+import { MailAccounts } from '../../../mail/connect/MailAccounts';
 import { useConnectionGroups } from '../../hooks/useConnectionGroups';
 import { useConnectionsRefresh } from '../../hooks/useConnectionsRefresh';
 import { useToolChecks } from '../../hooks/useToolChecks';

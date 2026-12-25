@@ -1,4 +1,4 @@
-import { FOCUS_RING, InlineConfirm, ICON_SIZE, cn } from '@goodboy/ui';
+import { Button, ICON_SIZE, InlineConfirm } from '@goodboy/ui';
 import { SquareArrowOutUpRight } from '@goodboy/ui/icons';
 import { useState } from 'react';
 import { requestOpenLink } from '../../../../shared/lib/requestOpenLink';
@@ -12,13 +12,9 @@ export const MailProseLink = ({ url, host }: Props) => {
   const [isAsking, setIsAsking] = useState(false);
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsAsking(true)}
-        className={cn('break-all rounded-sm text-left underline underline-offset-4', FOCUS_RING)}
-      >
+      <Button variant="fact" size="xs" isFlush onClick={() => setIsAsking(true)}>
         {url}
-      </button>
+      </Button>
       <span className="text-meta text-faint-foreground">{` ${host}`}</span>
       {isAsking ? (
         <InlineConfirm

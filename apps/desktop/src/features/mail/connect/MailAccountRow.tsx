@@ -3,7 +3,7 @@ import { Button, ICON_SIZE, InlineConfirm, Switch } from '@goodboy/ui';
 import { Plug } from '@goodboy/ui/icons';
 import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useAppStore } from '../../../../store';
+import { useAppStore } from '../../../store';
 
 type Props = {
   readonly account: MailAccount;

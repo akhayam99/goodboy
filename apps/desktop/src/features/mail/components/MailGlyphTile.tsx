@@ -43,7 +43,7 @@ export const MailGlyphTile = ({ glyph, size }: Props) => {
       className={cn(
         'inline-flex shrink-0 items-center justify-center',
         BOX[size],
-        glyph === 'warning' ? 'bg-danger-subtle text-danger' : 'bg-fill text-muted-foreground',
+        glyph === 'warning' ? 'bg-fill text-danger' : 'bg-fill text-muted-foreground',
       )}
     >
       <Icon size={MARK[size]} aria-hidden />

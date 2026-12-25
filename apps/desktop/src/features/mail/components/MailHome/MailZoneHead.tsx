@@ -1,4 +1,4 @@
-import { FOCUS_RING, ICON_SIZE, MutedCount, cn } from '@goodboy/ui';
+import { Button, ICON_SIZE, MutedCount, cn } from '@goodboy/ui';
 import { ChevronRight } from '@goodboy/ui/icons';
 import type { ReactNode } from 'react';
 
@@ -22,26 +22,14 @@ export const MailZoneHead = ({ title, count, isFolded = false, onToggle, trailin
       {onToggle === undefined ? (
         name
       ) : (
-        <button
-          type="button"
-          aria-expanded={!isFolded}
-          onClick={onToggle}
-          className={cn(
-            'group/fold flex h-7 shrink-0 items-center gap-tight rounded-md',
-            FOCUS_RING,
-          )}
-        >
+        <Button variant="ghost" isFlush aria-expanded={!isFolded} onClick={onToggle}>
           {name}
           <ChevronRight
             size={ICON_SIZE.mark}
             aria-hidden
-            className={cn(
-              'text-faint-foreground',
-              !isFolded &&
-                'rotate-90 opacity-0 group-hover/fold:opacity-100 group-focus-visible/fold:opacity-100',
-            )}
+            className={cn('text-faint-foreground', !isFolded && 'rotate-90')}
           />
-        </button>
+        </Button>
       )}
       {trailing}
     </div>

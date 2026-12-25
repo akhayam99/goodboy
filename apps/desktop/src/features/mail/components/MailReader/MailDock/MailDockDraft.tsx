@@ -1,4 +1,5 @@
 import { Button, Textarea } from '@goodboy/ui';
+import { actionIntentOf } from '../../../../actions/actionIntentOf';
 import type { MailDockState } from '../../../hooks/useMailDock';
 import { MailDockFrame } from './MailDockFrame';
 
@@ -25,7 +26,7 @@ export const MailDockDraft = ({ state: dock }: Props) => {
         <span className="min-w-0 flex-1 truncate text-meta text-faint-foreground">
           {draft.isPut ? 'It is in your drafts' : 'You send it from your mail app'}
         </span>
-        <Button variant="quiet" onClick={dock.discard}>
+        <Button variant="ghost" intent={actionIntentOf({ verb: 'discard' })} onClick={dock.discard}>
           Discard
         </Button>
         {draft.isPut ? null : (

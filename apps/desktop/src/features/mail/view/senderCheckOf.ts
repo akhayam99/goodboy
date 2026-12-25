@@ -74,7 +74,7 @@ const signatureRowOf = ({ message, facts }: BrandParams): SenderCheckRow => {
     return { label, answer: `Signed by ${signedBy ?? facts.domain}`, tone: 'ok' };
   }
   if (message.isReported) {
-    return { label, answer: 'The signature does not match the sender', tone: 'bad' };
+    return { label, answer: "The signature doesn't match the sender", tone: 'bad' };
   }
   return { label, answer: 'Your mail host says nothing about it', tone: 'unknown' };
 };
@@ -156,7 +156,7 @@ export const senderCheckOf = ({
     linksRowOf(params),
   ];
   if (imitation !== null) {
-    return { tone: 'bad', title: `This is not ${imitation.of}`, rows };
+    return { tone: 'bad', title: `This isn't ${imitation.of}`, rows };
   }
   if (rows.some((row) => row.tone === 'bad')) {
     return { tone: 'bad', title: 'Something looks off', rows };

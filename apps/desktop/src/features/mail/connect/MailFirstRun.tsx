@@ -11,7 +11,7 @@ export const MailFirstRun = ({ workspaceId }: Props) => (
     <div className="flex min-w-0 flex-col gap-1">
       <h2 className="text-heading text-foreground">Connect your mail</h2>
       <p className="text-prose text-muted-foreground">
-        Goodboy puts what needs you first. Nothing in your mailbox changes.
+        What needs you comes first. Nothing in your mailbox changes.
       </p>
     </div>
     <MailConnectForm workspaceId={workspaceId} />

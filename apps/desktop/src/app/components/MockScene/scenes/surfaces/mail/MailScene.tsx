@@ -16,7 +16,7 @@ const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
   home: [],
   open: ['Open Nora Vale'],
   check: ['Open Northwind Parcel', 'Check sender'],
-  imitation: ['A mail says', 'Not cascadia'],
+  imitation: ['See why', 'Not cascadia'],
   pile: ['Newsletters'],
   folded: [],
   empty: [],

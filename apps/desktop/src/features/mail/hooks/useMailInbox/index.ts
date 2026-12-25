@@ -5,11 +5,12 @@ import { useNow } from '../../../../shared/hooks/useNow';
 import { useAppStore } from '../../../../store';
 import { shownMailAccountsOf } from '../../../../store/slices/mail/shownMailAccountsOf';
 import { SETTING_PROFILE_NAME } from '../../../settings/settings';
-import { useIsMainWindow } from '../../../workspace/useIsMainWindow';
+import { isMainOrOnlyWindow } from '../../../workspace/isMainOrOnlyWindow';
 import { mailContextOf } from '../../inbox/mailContextOf';
 import { mailOpenWorkOf } from '../../inbox/mailOpenWorkOf';
 import { mailProjectsOf, type MailProjectRef } from '../../inbox/mailProjectsOf';
 import { mailCommands } from '../../mailCommands';
+import { reportMailWatch } from '../../reportMailWatch';
 import { imitatedMailsOf } from '../../view/imitatedMailsOf';
 import { mailViewOf } from '../../view/mailViewOf';
 import type { MailView } from '../../view/mailViewTypes';
@@ -36,7 +37,7 @@ const NO_MESSAGES: ReadonlyArray<MailMessage> = [];
 
 export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
   const now = useNow(CLOCK_MS);
-  const isMain = useIsMainWindow();
+  const [isMain] = useState(isMainOrOnlyWindow);
   const accounts = useAppStore((state) => state.mailAccounts);
   const shownIds = useAppStore(
     useShallow((state) =>
@@ -86,12 +87,16 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     let isLive = true;
     void shownMailAccountsOf({ workspaceId }).then(async (shown) => {
       if (isLive) {
-        await mailCommands.watch({ accounts: shown }).catch(() => undefined);
+        await mailCommands
+          .watch({ accounts: shown })
+          .catch((error: unknown) => reportMailWatch({ error, workspaceId }));
       }
     });
     return () => {
       isLive = false;
-      void mailCommands.watch({ accounts: [] }).catch(() => undefined);
+      void mailCommands
+        .watch({ accounts: [] })
+        .catch((error: unknown) => reportMailWatch({ error, workspaceId }));
     };
   }, [workspaceId, shownKey, isMain]);
 

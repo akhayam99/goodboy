@@ -8,7 +8,7 @@ type Params = { readonly text: string };
 
 const LINK = /(https?:\/\/[^\s<>"')\]]{1,2000})/;
 
-const hostOf = ({ text }: Params): string | null => {
+const proseHostOf = ({ text }: Params): string | null => {
   try {
     return new URL(text).host;
   } catch {
@@ -26,7 +26,7 @@ export const mailProseOf = ({ text }: Params): ReadonlyArray<ReadonlyArray<MailP
         .split(LINK)
         .filter((part) => part !== '')
         .map((part) => {
-          const host = part.startsWith('http') ? hostOf({ text: part }) : null;
+          const host = part.startsWith('http') ? proseHostOf({ text: part }) : null;
           return { text: part, url: host === null ? null : part, host };
         }),
     );

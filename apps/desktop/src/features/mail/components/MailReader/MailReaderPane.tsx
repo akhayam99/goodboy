@@ -1,6 +1,6 @@
 import type { MailMessage, WorkspaceId } from '@goodboy/types';
-import { PageColumn, ScrollFade } from '@goodboy/ui';
-import { useEffect, useRef, useState } from 'react';
+import { FieldError, PageColumn, ScrollFade } from '@goodboy/ui';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { MailActions } from '../../hooks/useMailActions';
 import { useMailText } from '../../hooks/useMailText';
 import { useSenderCheck } from '../../hooks/useSenderCheck';
@@ -38,6 +38,7 @@ export const MailReaderPane = ({
   const message =
     entry.row.mails.filter((mail) => mail.box === 'inbox').at(-1) ?? entry.row.mails.at(-1) ?? null;
   const [isTextShown, setIsTextShown] = useState(false);
+  const errorId = useId();
   const { text, error } = useMailText({ message });
   const check = useSenderCheck({ message, messages });
   const hasAsked = useRef(false);
@@ -92,11 +93,10 @@ export const MailReaderPane = ({
                 <MailAttachments attachments={message.attachments} />
               </>
             )}
-            {error === null || isClosed ? null : (
-              <p role="alert" className="text-meta text-danger">
-                {`Couldn't read the whole mail. ${error}`}
-              </p>
-            )}
+            <FieldError
+              id={errorId}
+              error={error === null || isClosed ? null : `Couldn't read the whole mail. ${error}`}
+            />
           </article>
         </PageColumn>
       </ScrollFade>

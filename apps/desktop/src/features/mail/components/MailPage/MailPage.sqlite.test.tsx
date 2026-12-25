@@ -288,7 +288,7 @@ describe('the mail page', () => {
     stubMail({ items: [FAKE(), SENT()] });
     await connectBox();
     render(<Page workspaceId={harborline} />);
-    fireEvent.click(await screen.findByRole('button', { name: /A mail says/ }, WAIT));
+    fireEvent.click(await screen.findByRole('button', { name: 'See why' }, WAIT));
     await screen.findByText('The text is closed', undefined, WAIT);
     expect(document.body.textContent).not.toContain('confirm your details');
 
@@ -354,7 +354,7 @@ describe('the mail page', () => {
 
     fireEvent.keyDown(window, { key: 'j', code: 'KeyJ' });
     fireEvent.keyDown(window, { key: 'Enter', code: 'Enter' });
-    await screen.findByRole('button', { name: 'Back to Mail' }, WAIT);
+    await screen.findByRole('button', { name: 'Mail' }, WAIT);
     fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
     await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
     fireEvent.keyDown(window, { key: 'j', code: 'KeyJ' });

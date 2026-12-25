@@ -17,7 +17,7 @@ export const MailClosedPanel = ({ isPrivate, onShow }: Props) => (
       </h3>
       <span className="text-meta text-muted-foreground">
         {isPrivate
-          ? 'Goodboy keeps it closed, and no agent can read it.'
+          ? 'It stays closed, and no agent can read it.'
           : 'It asks for your details. Links stay off, also when you open it.'}
       </span>
     </div>

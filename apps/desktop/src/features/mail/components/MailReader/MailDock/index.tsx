@@ -1,5 +1,6 @@
 import type { MailMessage, WorkspaceId } from '@goodboy/types';
 import { Button } from '@goodboy/ui';
+import { usePressed } from '../../../../../shared/hooks/usePressed';
 import type { MailActions } from '../../../hooks/useMailActions';
 import { useMailDock } from '../../../hooks/useMailDock';
 import type { MailProjectRef } from '../../../inbox/mailProjectsOf';
@@ -21,6 +22,7 @@ type Props = {
 export const MailDock = ({ workspaceId, entry, message, projects, actions }: Props) => {
   const dock = useMailDock({ workspaceId, entry, message, projects, actions });
   const { imitation, row } = entry;
+  const { pressedKey, press } = usePressed();
   if (imitation !== null) {
     return (
       <MailDockFrame error={null}>
@@ -28,7 +30,15 @@ export const MailDock = ({ workspaceId, entry, message, projects, actions }: Pro
           <span className="min-w-0 flex-1 text-ui text-foreground">
             {`Do nothing with it. ${imitation.of} did not write this.`}
           </span>
-          <Button onClick={() => void actions.hideSender({ address: row.sender.address })}>
+          <Button
+            isBusy={pressedKey === 'hide'}
+            onClick={() =>
+              void press({
+                key: 'hide',
+                task: () => actions.hideSender({ address: row.sender.address }),
+              })
+            }
+          >
             Hide this sender
           </Button>
         </div>

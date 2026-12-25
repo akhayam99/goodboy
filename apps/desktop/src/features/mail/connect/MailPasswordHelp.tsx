@@ -1,5 +1,5 @@
 import { Button } from '@goodboy/ui';
-import { requestOpenLink } from '../../../../shared/lib/requestOpenLink';
+import { requestOpenLink } from '../../../shared/lib/requestOpenLink';
 
 const GOOGLE = 'https://myaccount.google.com/apppasswords';
 const APPLE = 'https://account.apple.com/account/manage';

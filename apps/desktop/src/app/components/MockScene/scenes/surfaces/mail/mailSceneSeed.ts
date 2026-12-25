@@ -243,9 +243,9 @@ const messagesOf = ({ variant }: VariantParams) =>
     : [...YOU, WARNING, ...KNOW, ...PILED, ...SENT];
 
 const LOGOS: Readonly<Record<string, string>> = {
-  'northwindparcel.example': '#1d4ed8',
-  'acmepay.example': '#0f766e',
-  'cascadiabank.example': '#7c2d12',
+  'northwindparcel.example': 'royalblue',
+  'acmepay.example': 'teal',
+  'cascadiabank.example': 'sienna',
 };
 
 type DomainParams = { readonly domain: string };
@@ -255,7 +255,7 @@ const logoOf = ({ domain }: DomainParams): string | null => {
   if (color === undefined) {
     return null;
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="${color}"/><path d="M9 27 20 10l11 17z" fill="#fff"/></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="${color}"/><path d="M9 27 20 10l11 17z" fill="white"/></svg>`;
   return `data:image/svg+xml;base64,${btoa(svg)}`;
 };
 

@@ -40,8 +40,7 @@ describe('the mail scenes', () => {
     const Scene = MAIL_PLACE_SCENES['mail-open'];
     render(<Scene />, { wrapper: ToastProvider });
 
-    await screen.findByRole('button', { name: 'Back to Mail' }, WAIT);
-    screen.getByRole('heading', { name: 'Refund rounding on two invoices' });
+    await screen.findByRole('heading', { name: 'Refund rounding on two invoices' }, WAIT);
   });
 
   it('asks to connect in the connect scene', async () => {

@@ -1,6 +1,7 @@
 import type { MailFailureKind, WorkspaceId } from '@goodboy/types';
 import { Button, Notice } from '@goodboy/ui';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
+import { usePressed } from '../../../../shared/hooks/usePressed';
 import { useAppStore } from '../../../../store';
 
 type Props = {
@@ -9,22 +10,26 @@ type Props = {
   readonly onRetry: () => Promise<void>;
 };
 
-const REASONS = {
+const REASONS: Readonly<Partial<Record<MailFailureKind, string>>> = {
   sign_in_refused: 'The server refused the password. Disconnect it and connect it again.',
-  host_refused: "Goodboy can't connect to this server.",
-  network: 'You look offline, or the server is not reachable.',
+  host_refused: "Can't connect to this server.",
+  network: 'You look offline, or the server is unreachable.',
   timeout: 'The server took too long to answer.',
-  keychain: "Goodboy can't read the password from the system password store.",
   refused: 'The server refused the request.',
-  failed: 'Something went wrong while reading it.',
-} as const satisfies Record<MailFailureKind, string>;
+};
 
 export const MailProblems = ({ workspaceId, now, onRetry }: Props) => {
   const inbox = useAppStore((state) => state.mailInboxes[workspaceId]);
   const accounts = useAppStore((state) => state.mailAccounts);
   const failures = inbox?.list?.failedAccounts ?? [];
+  const { pressedKey, press } = usePressed();
   const retry = (
-    <Button variant="secondary" onClick={() => void onRetry()}>
+    <Button
+      variant="secondary"
+      isBusy={pressedKey === 'retry'}
+      busyLabel="Retrying"
+      onClick={() => void press({ key: 'retry', task: onRetry })}
+    >
       Retry
     </Button>
   );
@@ -57,7 +62,7 @@ export const MailProblems = ({ workspaceId, now, onRetry }: Props) => {
           title={`Couldn't read ${
             accounts?.find((account) => account.id === failure.accountId)?.address ?? 'a mailbox'
           }`}
-          body={REASONS[failure.kind]}
+          body={REASONS[failure.kind] ?? failure.message}
           actions={retry}
         />
       ))}

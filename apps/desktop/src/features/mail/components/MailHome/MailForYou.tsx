@@ -1,4 +1,4 @@
-import { ICON_SIZE } from '@goodboy/ui';
+import { EmptyState, ICON_SIZE } from '@goodboy/ui';
 import { CircleCheck } from '@goodboy/ui/icons';
 import type { MailActions } from '../../hooks/useMailActions';
 import type { MailEntry } from '../../view/mailEntryTypes';
@@ -20,10 +20,12 @@ export const MailForYou = ({ entries, warnings, cursor, actions, onOpen }: Props
     <MailZoneHead title="For you" count={entries.length} />
     <div className="flex min-w-0 flex-col rounded-lg bg-subtle p-tight">
       {entries.length === 0 ? (
-        <div className="flex h-36 flex-col items-center justify-center gap-tight text-ui text-muted-foreground">
-          <CircleCheck size={ICON_SIZE.hero} aria-hidden className="text-success" />
-          Nothing needs you
-        </div>
+        <EmptyState
+          size="page"
+          illustration={<CircleCheck size={ICON_SIZE.hero} aria-hidden className="text-success" />}
+          title="Nothing needs you"
+          className="h-36 items-center justify-center"
+        />
       ) : (
         <ul className="flex min-w-0 flex-col">
           {entries.map((entry) => (

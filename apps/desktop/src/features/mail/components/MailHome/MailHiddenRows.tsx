@@ -1,4 +1,5 @@
 import { Button, ICON_SIZE } from '@goodboy/ui';
+import { usePressed } from '../../../../shared/hooks/usePressed';
 import { Eye } from '@goodboy/ui/icons';
 import type { MailActions } from '../../hooks/useMailActions';
 import type { MailBoardPile } from '../../view/mailEntryTypes';
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export const MailHiddenRows = ({ piles, senders, actions }: Props) => {
+  const { pressedKey, press } = usePressed();
   if (piles.length === 0 && senders.length === 0) {
     return null;
   }
@@ -20,7 +22,13 @@ export const MailHiddenRows = ({ piles, senders, actions }: Props) => {
           key={pile.name}
           variant="quiet"
           isFlush
-          onClick={() => void actions.show({ kind: 'pile', value: pile.name })}
+          isBusy={pressedKey === `pile:${pile.name}`}
+          onClick={() =>
+            void press({
+              key: `pile:${pile.name}`,
+              task: () => actions.show({ kind: 'pile', value: pile.name }),
+            })
+          }
         >
           <Eye size={ICON_SIZE.row} aria-hidden />
           {`Show ${pile.label} again`}
@@ -31,7 +39,13 @@ export const MailHiddenRows = ({ piles, senders, actions }: Props) => {
           key={sender}
           variant="quiet"
           isFlush
-          onClick={() => void actions.show({ kind: 'sender', value: sender })}
+          isBusy={pressedKey === `sender:${sender}`}
+          onClick={() =>
+            void press({
+              key: `sender:${sender}`,
+              task: () => actions.show({ kind: 'sender', value: sender }),
+            })
+          }
         >
           <Eye size={ICON_SIZE.row} aria-hidden />
           {`Show ${sender} again`}
