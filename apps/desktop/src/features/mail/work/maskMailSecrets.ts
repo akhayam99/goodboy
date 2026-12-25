@@ -7,7 +7,7 @@ type Params = { readonly text: string };
 
 const MAX_MASKED = 20_000;
 const KEY_BLOCK =
-  /-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY-----[\s\S]{0,8000}?(?:-----END [A-Z0-9 ]{0,40}PRIVATE KEY-----|$)/g;
+  /-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9 ]{0,40}PRIVATE KEY-----|$)/g;
 
 export const maskMailSecrets = ({ text }: Params): string => {
   const keyless = cutText({ text, max: MAX_MASKED }).replace(KEY_BLOCK, '[secret]');

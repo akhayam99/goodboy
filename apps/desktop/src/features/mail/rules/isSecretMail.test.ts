@@ -41,6 +41,8 @@ const HELD: ReadonlyArray<Case> = [
   [SERVICE, 'Sign in to Acme', 'Click the link to sign in. It expires in 15 minutes.'],
   [PERSON, 'Hi', 'G-482913 is your Acme verification code'],
   [SERVICE, 'Hi', 'code\u200b: 48\u200b2913'],
+  [SERVICE, 'Hi', 'Your verification code: ABCDE1'],
+  [PERSON, 'Hi', 'Security code: WXYZ-ABCD'],
 ];
 
 const OPEN: ReadonlyArray<Case> = [
@@ -57,6 +59,7 @@ const OPEN: ReadonlyArray<Case> = [
   [PERSON, 'Date', 'The review is on 25/12/2026 at 10:00.'],
   [PERSON, 'the code you sent', 'Your code is clean, I like it.'],
   [PERSON, 'Codice', 'Ho guardato il codice di notify-relay: bel lavoro.'],
+  [SERVICE, 'Autumn sale', 'Your code: SAVE20. Valid until Friday.'],
   [SERVICE, 'Sconti', 'Usa il codice sconto FESTE20 entro mezzanotte.'],
   [SERVICE, 'Il tuo ordine', 'Ordine n. 482913 spedito. Codice tracking 99281734.'],
   [PERSON, 'Errore', "L'export fallisce con error code 500 su 1200 righe."],

@@ -30,7 +30,7 @@ fn check(
 
 fn refused_as(result: Result<CertificateDer, CertificateRefusal>, reason: &str) {
     let Err(CertificateRefusal::Untrusted(found)) = result else {
-        panic!("expected {reason}, got {result:?}");
+        panic!("expected {reason}, got another answer");
     };
     assert!(found.contains(reason), "expected {reason}, got {found}");
 }

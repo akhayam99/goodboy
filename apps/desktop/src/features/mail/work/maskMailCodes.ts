@@ -15,12 +15,13 @@ const REACH = 80;
 
 export const maskMailCodes = ({ text }: Params): string =>
   text.replace(PASSWORD_VALUE, '$1[secret]').replace(CANDIDATE, (found: string, offset: number) => {
-    if (!isCodeShaped({ found })) {
-      return found;
-    }
     const around = text
       .slice(Math.max(0, offset - REACH), offset + found.length + REACH)
       .replace(MAIL_PLAIN_CODE, ' ');
-    const hasCue = MAIL_CODE_WORDS.strong.test(around) || MAIL_CODE_WORDS.weak.test(around);
+    const isNamed = MAIL_CODE_WORDS.named.test(around) || MAIL_CODE_WORDS.weak.test(around);
+    if (!isCodeShaped({ found, isNamed })) {
+      return found;
+    }
+    const hasCue = isNamed || MAIL_CODE_WORDS.strong.test(around);
     return hasCue ? '[code]' : found;
   });

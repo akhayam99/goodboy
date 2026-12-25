@@ -176,11 +176,7 @@ async fn one_oversize_refused_or_broken_mail_costs_only_itself() {
         let (deps, _) = server.deps();
         let account = connected(&deps).await;
         let list = listed(&account, &deps).await;
-        assert!(
-            list.failed_accounts.is_empty(),
-            "{:?}",
-            list.failed_accounts
-        );
+        assert!(list.failed_accounts.is_empty());
         assert_eq!(uids(&list), vec![1, 3, 4]);
         assert!(!list.is_partial);
     }

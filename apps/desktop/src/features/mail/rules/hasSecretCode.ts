@@ -45,16 +45,16 @@ export const hasSecretCode = ({ text, isAutomatic }: Params): boolean => {
     const found = match[0];
     const at = match.index;
     const before = text.slice(Math.max(0, at - NUMBER_REACH), at);
+    const end = at + found.length;
+    const around = text.slice(Math.max(0, at - reach), end + reach).replace(MAIL_PLAIN_CODE, ' ');
     const isOther =
-      !isCodeShaped({ found }) ||
+      !isCodeShaped({ found, isNamed: MAIL_CODE_WORDS.named.test(around) }) ||
       OTHER_NUMBER.test(before) ||
       (YEAR.test(found) && !STATED.test(before)) ||
       /^\d{3}$/.test(found);
     if (isOther) {
       continue;
     }
-    const end = at + found.length;
-    const around = text.slice(Math.max(0, at - reach), end + reach).replace(MAIL_PLAIN_CODE, ' ');
     const isWeaklyCued = MAIL_CODE_WORDS.weak.test(around);
     const isAlone = isAloneOnLine({ text, found, at });
     if (isAlone && (isWeaklyCued || MAIL_CODE_WORDS.strong.test(around))) {

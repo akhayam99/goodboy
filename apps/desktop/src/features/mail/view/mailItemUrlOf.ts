@@ -1,16 +1,21 @@
+import { mailItemPartsOf } from './mailItemPartsOf';
+
 type Params = { readonly item: string };
 
-const ITEM = /^(github|gitlab):([\w.-]{1,100}\/[\w.-]{1,100})([#!])(\d{1,9})$/;
-
 export const mailItemUrlOf = ({ item }: Params): string | null => {
-  const found = ITEM.exec(item);
-  if (found === null) {
+  const parts = mailItemPartsOf({ item });
+  if (parts === null) {
     return null;
   }
-  const [, host = '', repo = '', mark = '', number = ''] = found;
+  const { host, repo, mark, target } = parts;
   if (host === 'github') {
-    return `https://github.com/${repo}/issues/${number}`;
+    return mark === '@'
+      ? `https://github.com/${repo}/actions?query=${encodeURIComponent(`branch:${target}`)}`
+      : `https://github.com/${repo}/issues/${target}`;
+  }
+  if (mark === '@') {
+    return `https://gitlab.com/${repo}/-/pipelines?ref=${encodeURIComponent(target)}`;
   }
   const path = mark === '!' ? 'merge_requests' : 'issues';
-  return `https://gitlab.com/${repo}/-/${path}/${number}`;
+  return `https://gitlab.com/${repo}/-/${path}/${target}`;
 };

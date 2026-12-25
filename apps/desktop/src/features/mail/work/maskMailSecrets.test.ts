@@ -47,6 +47,26 @@ describe('maskMailSecrets', () => {
     expect(masked).toBe('use [secret] and [secret] thanks');
   });
 
+  it('covers a key block of any length, closed or not', () => {
+    const body = 'MIIEfake'.repeat(1_200);
+
+    expect(mask(`-----BEGIN PRIVATE KEY-----\n${body}\n-----END PRIVATE KEY----- thanks`)).toBe(
+      '[secret] thanks',
+    );
+    expect(mask(`-----BEGIN PRIVATE KEY-----\n${body}`)).toBe('[secret]');
+  });
+
+  it.each(['Your verification code: ABCDE1', 'Codice di accesso: WXYZ-ABCD'])(
+    'covers the code of letters in %s',
+    (text) => {
+      expect(mask(text)).toContain('[code]');
+    },
+  );
+
+  it('keeps a coupon', () => {
+    expect(mask('Use code SAVE20 at checkout.')).toBe('Use code SAVE20 at checkout.');
+  });
+
   it.each([
     [
       'Reset it at https://app.northwind.example/password/reset?u=4 today.',

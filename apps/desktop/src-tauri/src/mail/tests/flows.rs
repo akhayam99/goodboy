@@ -119,11 +119,7 @@ async fn inbox_and_sent_are_listed_newest_first_from_the_flagged_boxes() {
     let (deps, _) = server.deps();
     let account = connected(&deps).await;
     let list = listed(&account, &deps).await;
-    assert!(
-        list.failed_accounts.is_empty(),
-        "{:?}",
-        list.failed_accounts
-    );
+    assert!(list.failed_accounts.is_empty());
     let found: Vec<(MailBoxName, u32, &str)> = list
         .items
         .iter()
@@ -213,11 +209,7 @@ async fn split_packets_and_unknown_untagged_data_change_nothing() {
     let (deps, _) = server.deps();
     let account = connected(&deps).await;
     let list = listed(&account, &deps).await;
-    assert!(
-        list.failed_accounts.is_empty(),
-        "{:?}",
-        list.failed_accounts
-    );
+    assert!(list.failed_accounts.is_empty());
     assert_eq!(list.items.len(), 3);
     assert!(list.items.iter().all(|mail| !mail.text.is_empty()));
 }

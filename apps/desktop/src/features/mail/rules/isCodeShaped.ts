@@ -1,11 +1,17 @@
-type Params = { readonly found: string };
+type Params = {
+  readonly found: string;
+  readonly isNamed: boolean;
+};
 
 const HYPHENATED = /^([A-Z0-9]{2,5})-([A-Z0-9]{2,5})$/;
 const DIGITS = /^\d+$/;
 const LETTERS = /^[A-Z]+$/;
 const COUPON = /^[A-Z]{3,}\d{1,2}$/;
 
-export const isCodeShaped = ({ found }: Params): boolean => {
+export const isCodeShaped = ({ found, isNamed }: Params): boolean => {
+  if (isNamed) {
+    return true;
+  }
   const parts = HYPHENATED.exec(found);
   if (parts === null) {
     return !COUPON.test(found);
