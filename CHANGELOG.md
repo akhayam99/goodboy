@@ -36,6 +36,7 @@ Each mail offers the one job it calls for. Goodboy drafts a reply you edit and s
 <!-- gb area=app pr=2947 -->
 
 Press **Check sender** and Goodboy says who signed a mail, how old the domain is and where its links go. A mail that imitates someone you write to stays closed, and so does a mail with a code until you press **Show text**.
+
 ## Goodboy v0.66.12
 
 This release makes the app keep its word: Read only holds, Quit asks first, and a comment or a tick in a diff is never lost or wrong.

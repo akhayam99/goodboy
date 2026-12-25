@@ -889,7 +889,7 @@
         {
           "id": "limit",
           "title": "Limit",
-          "copy": "Cap what a run or a session can spend, and choose Pause runs or Warn only.",
+          "copy": "Cap what a run or a session can spend.",
           "image": null,
           "isNew": false
         },
@@ -2296,7 +2296,7 @@
         {
           "id": "checks",
           "title": "Checks",
-          "copy": "Lists CI checks in four groups: Failing, Running, Passed and Skipped, each with its count. Rest on a row to see its name, result and time. Analyze on a failing row asks the Debugger why it failed. The work shows under the row's name with one button beside it. Cause found has Review fix, which opens the proposal and Apply fix under the row. Fixed, not pushed has Push, and Failed has Retry. Pushed turns to Fixed once the check passes. A row keeps its group while you stay on the tab. The Checks property, readiness, the activity row and the worktree entry read one word: 2 failing, 1 running or 5 passed.",
+          "copy": "Lists CI checks in four groups: Failing, Running, Passed and Skipped, each with its count. Rest on a row for its details. Run again on a failing GitHub Actions row runs its workflow's failed jobs once more. Analyze on a failing row asks the Debugger why it failed. The work shows under the row's name. Cause found has Review fix, which opens the proposal and Apply fix under the row. Fixed, not pushed has Push, and Failed has Retry. Pushed turns to Fixed once the check passes. A row keeps its group while you stay on the tab. The Checks property, readiness, the activity row and the worktree entry read one word: 2 failing, 1 running or 5 passed.",
           "image": null,
           "isNew": false
         },
