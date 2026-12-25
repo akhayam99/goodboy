@@ -58,8 +58,6 @@ const rowOf = ({ id }: RowParams): BoardRow => ({
   agentIds: [],
   leadIds: [],
   needsYouIds: [],
-  spendUsd: 0,
-  elapsedMs: 0,
 });
 
 describe('boardCardsOf', () => {

@@ -1,10 +1,8 @@
 import { Button, Tooltip } from '@goodboy/ui';
 import type { SessionExternalTask, SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
-import { IntegrationGlyph } from '../../../../shared/components/IntegrationGlyph';
 import { distinctTasks } from '../../../../shared/utils/distinctTasks';
 import { ObjectMenuArea } from '../../../actions/ObjectMenuArea';
-import { ObjectOverflowMenu } from '../../../actions/ObjectOverflowMenu';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { taskKeyOf } from '../../../actions/kinds/task';
 import type { ObjectTarget } from '../../../actions/types';
@@ -17,8 +15,6 @@ type Props = {
 type OriginParams = {
   readonly tasks: ReadonlyArray<SessionExternalTask>;
 };
-
-const MENU_OMIT: ReadonlyArray<string> = ['task.open'];
 
 type TaskParams = {
   readonly task: SessionExternalTask;
@@ -56,43 +52,38 @@ export const OverviewTicket = ({ sessionId }: Props) => {
   const moreLabel = `Open all ${tasks.length} linked tasks`;
 
   return (
-    <span data-overview-ticket="" className="flex min-w-0 items-center gap-1">
+    <span data-overview-ticket="" className="flex shrink-0 items-center gap-1">
       <ObjectMenuArea target={target} anchorKey={`overview:${taskKeyOf(target)}`}>
-        <Button
-          variant="quiet"
-          size="sm"
-          intent={actionIntentOf({ verb: openLabel })}
-          aria-label={openLabel}
-          title={origin.title}
-          onClick={() => openExternalTaskLens(sessionId, origin)}
-          className="min-w-0 font-normal text-muted-foreground"
-        >
-          <IntegrationGlyph provider={origin.provider} size="xs" className="shrink-0" />
-          <span className="shrink-0">{origin.identifier}</span>
-          <span className="min-w-0 truncate">{origin.title}</span>
-        </Button>
+        <Tooltip content={origin.title}>
+          <Button
+            variant="quiet"
+            size="xs"
+            isFlush
+            intent={actionIntentOf({ verb: openLabel })}
+            aria-label={`${openLabel}, ${origin.title}`}
+            onClick={() => openExternalTaskLens(sessionId, origin)}
+            className="h-5 font-normal"
+          >
+            {origin.identifier}
+          </Button>
+        </Tooltip>
       </ObjectMenuArea>
-      <ObjectOverflowMenu
-        target={target}
-        label={`More actions for ${origin.identifier}`}
-        omit={MENU_OMIT}
-        align="left"
-        anchorKey={`overview-menu:${taskKeyOf(target)}`}
-      />
       {moreCount > 0 ? (
         <Tooltip content={moreLabel}>
           <Button
             variant="quiet"
             size="xs"
+            isFlush
             intent={actionIntentOf({ verb: moreLabel })}
             aria-label={moreLabel}
             onClick={() => openLens({ sessionId, lens: 'context' })}
-            className="font-normal tabular-nums"
+            className="h-5 font-normal tabular-nums"
           >
             {`+${moreCount}`}
           </Button>
         </Tooltip>
       ) : null}
+      <span aria-hidden>·</span>
     </span>
   );
 };

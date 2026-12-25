@@ -17,7 +17,6 @@ import { NextSection } from './NextSection';
 import { NowSection } from './NowSection';
 import { OverviewLog } from './OverviewLog';
 import { OverviewNotices } from './OverviewNotices';
-import { OverviewFacts } from './OverviewFacts';
 import { UnassignedNotes } from './UnassignedNotes';
 import { useOverviewModel } from './useOverviewModel';
 
@@ -67,7 +66,6 @@ export const CentralColumn = ({ session }: Props) => {
   useVoiceMoves({ sessionId, moves, actionsFor });
   return (
     <div ref={columnRef} data-central-column className={PANE_RHYTHM.stack}>
-      {isEmpty ? null : <OverviewFacts sessionId={sessionId} elapsedMs={board.kpis.elapsedMs} />}
       {isArchived ? null : (
         <HeightMotion
           isOpen={noticesView.rows.length > 0 || noticesView.isPublishShown}

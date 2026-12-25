@@ -1,24 +1,21 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { Agent, Session, SessionMountView, TelemetryRecord } from '@goodboy/types';
+import type { Agent, Session, SessionMountView } from '@goodboy/types';
 import { useAppStore, useSessionOpenQuestions } from '../../../../../store';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { unreadAgentsOf } from '../../../../../store/slices/agents/unreadAgentsOf';
 import { useNow } from '../../../../../shared/hooks/useNow';
 import { useSessionMountHosts } from '../../../../../shared/hooks/useSessionMountHosts';
-import { useSessionRunHistory } from '../../../../../shared/hooks/useSessionRunHistory';
 import { liveAutoViewsOf } from '../../../../auto/liveAutoViewsOf';
 import type { BranchEntry } from '../../../central/branches/branchStoryOf';
 import { boardInputsOf } from '../../../central/board/boardInputsOf';
 import { branchBoardOf } from '../../../central/board/branchBoardOf';
 import { runningByRowIdOf } from '../../../central/board/runningByRowIdOf';
 import type { BranchBoard } from '../../../central/board/boardTypes';
-import { sessionKpisOf, type SessionKpis } from '../../../central/board/sessionKpisOf';
 import { useEndedRunIds } from '../../../../../shared/hooks/useEndedRunIds';
 import { useTouchedMountIds } from '../../../hooks/useTouchedMountIds';
 import { workedMountIdsOf } from '../../../workedMountIdsOf';
 import { placedAgentsOf } from '../../../placedAgentsOf';
-import { agentOwnSpendById } from '../../../../../shared/utils/agentOwnSpendById';
 
 type Params = {
   readonly session: Session;
@@ -27,7 +24,6 @@ type Params = {
 
 export type BranchBoardView = Readonly<{
   board: BranchBoard;
-  kpis: SessionKpis;
   entryByRowId: ReadonlyMap<string, BranchEntry>;
   settledAtByMountId: ReadonlyMap<string, number>;
   runningByRowId: ReadonlyMap<string, number>;
@@ -41,8 +37,6 @@ const NO_VIEWS: ReadonlyArray<AutoTreeView> = [];
 
 const NO_MOUNTS: ReadonlyArray<SessionMountView> = [];
 
-const NO_TELEMETRY: ReadonlyArray<TelemetryRecord> = [];
-
 const CLOCK_MS = 30_000;
 
 export const useBranchBoard = ({ session, entries }: Params): BranchBoardView => {
@@ -50,9 +44,7 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
   const agents = useAppStore((state) => state.sessionPhaseRuns[sessionId] ?? NO_AGENTS);
   const allViews = useAppStore((state) => state.autoTreeViews[sessionId] ?? NO_VIEWS);
   const mounts = useAppStore((state) => state.sessionMounts[sessionId] ?? NO_MOUNTS);
-  const telemetry = useAppStore((state) => state.sessionTelemetry[sessionId] ?? NO_TELEMETRY);
   const questions = useSessionOpenQuestions(sessionId);
-  const agentRunHistory = useSessionRunHistory({ sessionId });
   const { mountGithub } = useSessionMountHosts({ sessionId });
   const spanMountIds = useTouchedMountIds({ sessionId });
   const touchedMountIds = useMemo(
@@ -67,10 +59,6 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
         views.map((view) => [view.tree.rootAgentId, state.agentTurnState[view.tree.rootAgentId]]),
       ),
     ),
-  );
-  const ownSpendByAgentId = useMemo(
-    () => agentOwnSpendById({ records: telemetry, agents, agentRunHistory }),
-    [agentRunHistory, agents, telemetry],
   );
   const settledAtByMountId = useMemo(() => {
     const byMount = new Map<string, number>();
@@ -96,21 +84,10 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
         questions,
         views,
         rootTurns,
-        ownSpendByAgentId,
         endedAgentIds,
-        now,
         touchedMountIds,
       }),
-    [
-      endedAgentIds,
-      now,
-      ownSpendByAgentId,
-      placedAgents,
-      questions,
-      rootTurns,
-      touchedMountIds,
-      views,
-    ],
+    [endedAgentIds, placedAgents, questions, rootTurns, touchedMountIds, views],
   );
   const board = useMemo(
     () =>
@@ -140,14 +117,12 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
     );
     return new Set<string>(board.rows.filter((row) => unread.has(row.id)).map((row) => row.id));
   }, [agents, board.rows]);
-  const kpis = useMemo(() => sessionKpisOf({ board }), [board]);
   const entryByRowId = useMemo(
     () => new Map<string, BranchEntry>(entries.map((entry) => [entry.fact.mountId, entry])),
     [entries],
   );
   return {
     board,
-    kpis,
     entryByRowId,
     settledAtByMountId,
     runningByRowId,

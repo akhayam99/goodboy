@@ -17,6 +17,7 @@ import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import { useGoalHint } from '../../hooks/useGoalHint';
 import { useGoalFromWork } from '../../hooks/useGoalFromWork';
 import { GoalFromWorkCard } from './GoalFromWorkCard';
+import { isGoalRepeated } from './isGoalRepeated';
 
 type Props = {
   readonly session: Session;
@@ -136,7 +137,8 @@ export const GoalTeaser = ({ session }: Props) => {
     );
   }
 
-  if (text === flatTextOf({ text: sessionTitle({ session }) })) {
+  const title = flatTextOf({ text: sessionTitle({ session }) });
+  if (text === title || isGoalRepeated({ goal: text, said: [title] })) {
     return null;
   }
 

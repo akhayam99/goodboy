@@ -11,9 +11,7 @@ type Params = {
   readonly questions: ReadonlyArray<OpenQuestion>;
   readonly views: ReadonlyArray<AutoTreeView>;
   readonly rootTurns: Readonly<Record<string, TurnState | undefined>>;
-  readonly ownSpendByAgentId: ReadonlyMap<AgentId, number>;
   readonly endedAgentIds: ReadonlySet<AgentId>;
-  readonly now: number;
   readonly touchedMountIds?: TouchedMountIds;
 };
 
@@ -27,29 +25,12 @@ type IdParams = {
   readonly id: AgentId;
 };
 
-type ElapsedParams = {
-  readonly agent: Agent;
-  readonly now: number;
-};
-
-const elapsedOf = ({ agent, now }: ElapsedParams): number => {
-  if (agent.startedAt === undefined) {
-    return 0;
-  }
-  const start = Date.parse(agent.startedAt);
-  const end = agent.completedAt === undefined ? now : Date.parse(agent.completedAt);
-  const span = end - start;
-  return Number.isFinite(span) && span > 0 ? span : 0;
-};
-
 export const boardInputsOf = ({
   agents,
   questions,
   views,
   rootTurns,
-  ownSpendByAgentId,
   endedAgentIds,
-  now,
   touchedMountIds = NO_TOUCHED_MOUNT_IDS,
 }: Params): BoardInputs => {
   const live = agents.filter((agent) => agent.deletedAt === undefined);
@@ -82,8 +63,6 @@ export const boardInputsOf = ({
         id: agent.id,
         leadId: leadIdOf({ id: agent.id }),
         mountId: agent.mountId ?? null,
-        spendUsd: ownSpendByAgentId.get(agent.id) ?? 0,
-        elapsedMs: elapsedOf({ agent, now }),
         isRunning: run === 'running',
         isBlocked: run === 'needsYou' && agent.status !== 'failed',
         isFailed: run === 'needsYou' && agent.status === 'failed',
@@ -111,8 +90,6 @@ export const boardInputsOf = ({
           delegations: view.delegations,
           touchedMountIds,
         }),
-        spendUsd: ownSpendByAgentId.get(root.id) ?? 0,
-        elapsedMs: elapsedOf({ agent: root, now }),
         isRunning: run === 'running',
         isBlocked: run === 'needsYou' && !isFailed,
         isFailed,

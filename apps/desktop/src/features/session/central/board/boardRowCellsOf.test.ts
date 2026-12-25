@@ -82,8 +82,6 @@ const agentOf = ({ id }: IdParams): BoardAgent => ({
   id,
   leadId: null,
   mountId: null,
-  spendUsd: 0,
-  elapsedMs: 1000,
   isRunning: true,
   isBlocked: false,
   isFailed: false,

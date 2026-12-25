@@ -8,10 +8,8 @@
 
 ## Spend and the agent count
 
-- Spend counts each agent once ([limits.md](limits.md#spend-on-screen)). Only
-  `leadSpendByBranchOf` splits it: an agent's spend to its own branch, the Lead's
-  turns to its primary branch or to the group with no branch (`mountId` null). The
-  rows sum to the total.
+- Spend counts each agent once ([limits.md](limits.md#spend-on-screen)). No branch
+  row shows a share of it.
 - The head row says no agent count. The Runs rows read it from
   `agentCountLabelOf`.
 

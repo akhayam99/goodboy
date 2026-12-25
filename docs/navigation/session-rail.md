@@ -86,9 +86,10 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
 
 ### The title row
 
-- The session title, the linked key in gray mono before it
-  (`SessionOverviewPane/OverviewTitle`), then **New**, More session actions and
-  Close. New and Close are icons with a tooltip on every tab.
+- The session title (`SessionOverviewPane/OverviewTitle`), then **New**, More
+  session actions and Close. Under it one details line (`OverviewFacts`): the key of
+  the ticket, the spend, the agent time. It holds its height with nothing to say, so
+  the tabs never move. New and Close are icons with a tooltip on every tab.
 - **New** (`OverviewActions`, ⌘N, named "New in this session") is a menu from the
   `newForm` kind whose pick opens its form in the New drawer.
 - **More session actions** (`⋯` over the `session` kind,
@@ -499,8 +500,8 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
 - **A row's stage comes from that branch only** (`branchFactsFor`, worded by
   `deriveSessionStage`); the session's error state and unread mark never reach a
   row.
-- **Agent time is counted by id.** `sessionKpisOf` reads the board for the
-  Overview facts line. A Lead on two branches is two rows and one Lead.
+- **Agent time counts an agent once.** `sessionAgentTimeOf` adds the time of the
+  agents for the details line of the session head, whatever branches they worked on.
 
 ### The one session filter
 

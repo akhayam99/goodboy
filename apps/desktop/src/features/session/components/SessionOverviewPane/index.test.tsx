@@ -139,8 +139,8 @@ describe('SessionOverviewPane', () => {
     renderPane({ session });
 
     const heading = screen.getByRole('heading', { level: 1 });
-    expect(heading.textContent).toBe('HL-204Stop retried webhooks posting a second credit');
-    expect(screen.getByText('HL-204').hasAttribute('data-session-key')).toBe(true);
+    expect(heading.textContent).toBe('Stop retried webhooks posting a second credit');
+    expect(document.querySelector('[data-session-key]')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Overview' })).toBeNull();
   });
 

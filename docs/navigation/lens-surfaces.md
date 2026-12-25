@@ -64,8 +64,9 @@ Activity.
   quiet action row (link an issue, start a run, attach a workflow), so an empty
   session reads as a young version of the same document. Finished work collapses
   into one summary row per category.
-- **Goal** reads as prose (`GoalTeaser`, opening the Context drawer on Goal). The
-  facts line under it opens on the source ticket (`OverviewTicket`).
+- **Goal** reads as prose (`GoalTeaser`, opening the Context drawer on Goal) and
+  shows only when it says more than the title. Ticket, spend and agent time are the
+  details line of the session head (`OverviewFacts`), not a part of the page.
 - **Notices** (`OverviewNotices`) hold what a worktree asks you to decide
   ([mounts.md](../mounts.md#worktree-rows-and-the-overview-notices)): a closed
   worktree with Reopen, Restore branch or Remove, a failed action with `Retry`, a

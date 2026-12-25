@@ -17,9 +17,7 @@ const leadOf = ({ phase, status }: LeadParams) =>
     questions: [],
     views: [aView({ phase })],
     rootTurns: {},
-    ownSpendByAgentId: new Map(),
     endedAgentIds: new Set(),
-    now: 0,
   }).leads[0];
 
 const HELPER = brandId<AgentId>({ value: 'agent-helper' });
@@ -28,7 +26,7 @@ const LEDGER = brandId<MountId>({ value: 'mount-ledger-core' });
 const NOTIFY = brandId<MountId>({ value: 'mount-notify-relay' });
 
 describe('boardInputsOf', () => {
-  it('gives each agent its own spend, so a helper of a helper counts once', () => {
+  it('files a helper of a helper under the Lead at the top', () => {
     const inputs = boardInputsOf({
       agents: [
         agentFixture({ id: FIXTURE_ROOT, status: 'running' }),
@@ -38,17 +36,14 @@ describe('boardInputsOf', () => {
       questions: [],
       views: [aView({ phase: 'deciding' })],
       rootTurns: {},
-      ownSpendByAgentId: new Map([
-        [FIXTURE_ROOT, 3],
-        [HELPER, 2],
-        [NESTED, 1],
-      ]),
       endedAgentIds: new Set(),
-      now: 0,
     });
 
-    expect(inputs.leads.map((lead) => lead.spendUsd)).toEqual([3]);
-    expect(inputs.agents.map((agent) => agent.spendUsd)).toEqual([2, 1]);
+    expect(inputs.leads.map((lead) => lead.id)).toEqual([FIXTURE_ROOT]);
+    expect(inputs.agents.map((agent) => [agent.id, agent.leadId])).toEqual([
+      [HELPER, FIXTURE_ROOT],
+      [NESTED, FIXTURE_ROOT],
+    ]);
   });
 
   it('reads a Lead root through the Lead stop model, not the agent status', () => {
@@ -92,9 +87,7 @@ describe('boardInputsOf', () => {
       questions: [],
       views: [aView({ phase: 'deciding' })],
       rootTurns: {},
-      ownSpendByAgentId: new Map(),
       endedAgentIds: new Set(),
-      now: 0,
     });
 
     expect(inputs.leads[0]?.mountIds).toEqual([LEDGER, NOTIFY]);
@@ -116,9 +109,7 @@ describe('boardInputsOf', () => {
         }),
       ],
       rootTurns: {},
-      ownSpendByAgentId: new Map(),
       endedAgentIds: new Set(),
-      now: 0,
     });
 
     expect(inputs.leads[0]?.mountIds).toEqual([NOTIFY, LEDGER]);
@@ -133,9 +124,7 @@ describe('boardInputsOf', () => {
       questions: [],
       views: [aView({ phase: 'deciding' })],
       rootTurns: {},
-      ownSpendByAgentId: new Map(),
       endedAgentIds: new Set(),
-      now: 0,
       touchedMountIds: new Map([[HELPER, [brandId<MountId>({ value: LEDGER })]]]),
     });
 

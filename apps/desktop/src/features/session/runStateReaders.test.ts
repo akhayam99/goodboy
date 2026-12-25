@@ -266,9 +266,7 @@ describe('one run state, every reader', () => {
       questions: [],
       views: scene.view === null ? [] : [scene.view],
       rootTurns: {},
-      ownSpendByAgentId: new Map(),
       endedAgentIds: endedOf({ scene }),
-      now: 0,
     });
     const boardRun = [...board.leads, ...board.agents].find(
       (candidate) => candidate.id === scene.agent.id,

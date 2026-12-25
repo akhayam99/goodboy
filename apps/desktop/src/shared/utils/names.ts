@@ -14,7 +14,6 @@ export const NAMES = {
   activityProjectFilter: 'Filter activity by project',
   clearFilters: 'Clear filters',
   noActivityMatches: 'No activity matches these filters.',
-  summaryAge: 'Summary',
   running: 'Running',
   inReview: 'In review',
   building: 'Open',

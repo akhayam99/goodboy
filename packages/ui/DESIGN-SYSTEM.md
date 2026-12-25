@@ -509,7 +509,7 @@ that counts something no row shows (spend, time) has no `onClick` and stays a
 plain tile. `unit` is the quiet word after the number ("of 4 merged"), and
 `valueTone` colors the number (`warning` for what waits, `danger` for what
 fails, `success` for done). A count its tab already shows gets no tile, and
-the session Overview draws none: its spend and time sit in one facts line.
+the session Overview draws none: its spend and time sit in the details line of the session head.
 
 ### Week grid
 

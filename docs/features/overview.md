@@ -8,11 +8,13 @@ Read a session as one page, with its goal, what needs you, what runs and where e
 
 #### The head and the tabs
 
-The tabs of a session share one head. The title row holds the session name, with its linked issue key in gray before it, then **New** and **⋯**, which holds Ask, pin, refresh, archive and delete. A click on the name opens the Overview from another tab. F2 renames it in place. Enter saves and Escape cancels.
+The tabs of a session share one head. The title row holds the session name, then **New** and **⋯**, which holds Ask, pin, refresh, archive and delete. A click on the name opens the Overview from another tab. F2 renames it in place. Enter saves and Escape cancels.
 
 A Lead, agent, branch, pull request, diff, review or artifact page has its own head. It starts with one back button above the title, then the title, state, actions, details and tabs of the page. The button names the page it opens: the one you came from in this session, or the page above it. **Esc** and **⌘↑** do the same.
 
 **Close** at the right end of the title row on a tab, or ⌘W on a tab, leaves the session for Home. It stops nothing and archives nothing, so the session stays on the Board and an agent keeps running. Back opens the session again where you left it. Escape doesn't close it.
+
+One quiet line under the title says where the session came from, what it cost and how long its agents worked. It reads like **HBL-412 · $3.47 of $10.00 · 5h 48m of agent time**. The key opens the task, and a right click on it holds **Open in Linear**, or the tracker the task lives in. With more linked work, **+2** opens the Linked list in Context. The spend opens its limit.
 
 Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**, and Runs, Artifacts and Questions show a count. There is no Changes tab, because changes belong to a branch and its pull request. They open from the pull request row under **Projects**.
 
@@ -20,9 +22,8 @@ Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions*
 
 #### What the Overview shows
 
-The goal sits above the page when it says more than the title. The page opens once what it needs from the session is read, so a section never slides in above Next after you can click. Under the pointer, nothing moves until you leave. The Overview then reads top to bottom, always in this order:
+The goal opens the page when it says more than the title. The page opens once what it needs from the session is read, so a section never slides in above Next after you can click. Under the pointer, nothing moves until you leave. The Overview then reads top to bottom, always in this order:
 
-- **The facts** are one quiet line with the ticket the session came from, the spend, which opens its limit, and the agent time. The ticket opens the task, and its **⋯** holds **Open in Linear**, or the tracker the task lives in. With more linked work, **+2** opens the Linked list in Context. **Summary, 5m ago** opens the written summary in Context.
 - **Notices** appear when a branch needs a decision, for example a branch that moved, a branch off its pull request's commits, a project not yet published or a stopped rebase. A closed worktree shows a notice with **Reopen**. A branch you deleted here leaves the session instead, and Goodboy never suggests a rebase or a push for a folder that is gone.
 - **Needs you** is a yellow dot and one row per item, like Projects. A row says what happened, adds one quiet line with who, where and when, and ends with its verbs. The first verb is filled. An open question sits there too, as a tile you answer in place. It also opens in place wherever it shows: the dock, the chat and a document. A question of an older run with no asker opens on the Overview. A Lead that waits on a permission gets one row, with **Allow and continue**. The row goes once you answer, and **Show full request** reads the whole call before you allow it. The project row of that Lead stays quiet about it.
 - **Now** lists each agent once, with a live turn that shows who, the project, what it's doing right now and for how long. It shows three rows and **N more**, and a click on a row opens that agent.
@@ -47,7 +48,7 @@ You can tell where a task stands from the page alone, without a raw diff or a fi
 1. **The goal.** The page opens on what the task is for, in the words you gave it.
 2. **What waits for you.** **Needs you** comes next, and each move says why in words.
 3. **Where each branch stands.** Every row in a project block names the step its branch is at.
-4. **What it costs.** The facts line adds up the spend and the agent time of every branch.
+4. **What it costs.** The line under the title adds up the spend and the time of every agent.
 
 #### Archived sessions
 
@@ -127,7 +128,7 @@ Every tile has the same **⋯** menu as the branch on the **Projects** card, wit
 
 #### Not on a branch and long lists
 
-A Lead sits on every branch row it worked on, and it counts once in the totals. Its own spend and time go on its branch when it worked on one. With several or none they go on the **Not on a branch** line. Rows and that line add up to the session total.
+A Lead sits on every branch row it worked on, and its time counts once.
 
 The **Not on a branch** tile holds work that has no branch. It takes its name from its next step, such as the open question. A click on it opens the session Overview, never the Lead's page. It shows only while that work runs or needs you. Its second line never repeats the name.
 
@@ -232,9 +233,9 @@ This part is for contributors and agents who change the feature.
 
 - Session head: `SessionHead` (`app/components/SessionHead`) is drawn once by `SessionWorkspace` through `SessionHeadContext`. It draws the tabs on a tab view (`isTabView`) and one `BackButton` otherwise. The button, Esc and ⌘↑ read `backOf`. The `session.ask` verb opens the Ask pane from the palette. `AskFoot` ends `CentralColumn` while `selectIsAskOpen` is false, draws `AskStarters` and `AskComposer`, and sends through `openAsk` then `sendAskQuestion`; `CentralColumn.askFoot.test.tsx` proves it.
 - Close a session: `SessionCloseButton` calls `closeSession` (`store/slices/navigation/`), which runs `upTo` with the Home place; `closePlaceOf` is the parent a session tab takes for ⌘↑ and ⌘W. `closeSession.test.ts` pins Back, no archive and the id it names.
-- Reading order: `CentralColumn` draws `OverviewFacts`, the notices, `NeedsYouSection`, `NowSection`, `NextSection`, `ProjectBlocks` and `OverviewLog`, spaced with `PANE_RHYTHM.stack`. `CentralColumn.readingOrder.test.tsx` pins the order.
-- Facts: `OverviewFacts` leads with `OverviewTicket`. It reads `sessionExternalTasks` with no fetch and no tracker state, and names the first session part-of task. Its menu verb is `task.openInTracker`, and `+N` opens the `context` lens (`OverviewFacts/index.test.tsx`, u50 overview scene). Then `SessionCostChip` (the one spend number), the agent time from `sessionKpisOf`, and the summary age from `summarizerStatus`. The head draws no project state; the pull request state lives on the `ProjectBlocks` rows.
-- Goal: `GoalTeaser` reads the goal as flat text (`inlineMarkdownText`), so a goal of only spaces or markup that renders to nothing offers **Add a goal** instead of an empty row.
+- Reading order: `CentralColumn` draws the notices, `NeedsYouSection`, `NowSection`, `NextSection`, `ProjectBlocks` and `OverviewLog`, spaced with `PANE_RHYTHM.stack`. `CentralColumn.readingOrder.test.tsx` pins the order.
+- Facts: `SessionHead` draws `OverviewFacts` as the details line of the title row, on every tab, so the head keeps one height. `OverviewTicket` reads `sessionExternalTasks` with no fetch and names the first session part-of task. Its menu is the `task` kind, and `+N` opens the `context` lens (`OverviewFacts/index.test.tsx`). Then come `SessionCostChip`, the one spend number, and the agent time of `sessionAgentTimeOf` (`useSessionAgentTime`), which counts each agent once.
+- Goal: `GoalTeaser` reads the goal as flat text (`inlineMarkdownText`), so a goal of only spaces or markup that renders to nothing offers **Add a goal** instead of an empty row. `isGoalRepeated` leaves out a goal that says the title again with other endings.
 - Permission wait: `useSessionPermissionAsk` finds the first agent with an open ask through `openPermissionAsksOf`. `NeedsYouSection` draws it as `NeedsYouPermission`. The button runs `usePermissionAsk().allow`, the `allowAndContinue` of the dock card. `useOverviewModel.hasNeedsYou` counts it. `ProjectBlocks` passes `permissionMount`, so `branchRowOf` drops the permission word on the row of that mount only. A blocked agent with no transcript loads it first. `NeedsYouPermission/index.test.tsx` and the `lead-permission-wait` scene cover it.
 - Moves: `overviewMovesOf` splits the cards once. Band 0 goes to Needs you, the next three to Next, and the rest to the branch rows. An open question no move covers joins Needs you as `NeedsYouQuestion`. `shownAskIds` keeps an **Answer** off a row whose question Needs you already shows. `MoveCard` draws a move in two densities, `needs` for a Needs you row (`needsYouLinesOf` words its title and meta line) and `row` elsewhere. It uses `MoveVerb` and `MoveEvidenceChips`, and reads the reason and evidence of the move (`actionCardsOf`). Tones come from `STAGE_TONE`.
 - Now: `useSessionWork` reads `live_work` through `readLiveWork` and `listenWorkChanged`, at most once a second. `liveGroupsOf` keeps the latest delegation of an agent the Lead retried. `nowRowsOf` places each live agent once under its Lead and caps the list at `NOW_LIMIT`. It turns `agentWriterWait` into a warm wait line. `useNowModel` gathers the agent nouns and waits.
@@ -271,8 +272,8 @@ This part is for contributors and agents who change the feature.
 - Held under the pointer: while the pointer is over Next or Needs you, or within 400 ms of a press, their moves keep order and place. Text still updates. A move that goes away stays, disabled, and a move or a notice that lands waits until the pointer leaves (`useHeldSlots`, `usePointerHold`, `NextSection.held.test.tsx`).
 - Height slots: the notices slot animates its height with `HeightMotion` and `SPACE_PX.section`. Needs you and Now share one `HeightMotion` slot (`data-overview-lead` in `CentralColumn`). An answered question and the work after it change one height. The slot takes its new height in the frame its content changes. Two sections never move one after the other. The Activity log opens its own slot once the session has content (`CentralColumn.renders.test.tsx`).
 - `liveGroupsOf` orders the live groups that feed the board and Now.
-- Branch board model: `branchBoardOf` builds one row per branch in any state, plus a row without a branch. It sorts them into Needs you, In progress, Merged, Closed and Not on a branch. `branchFactsFor` feeds `deriveSessionStage` the facts of one branch only, its Leads included, read through the Lead stop model of `autoTreeWordOf` in `boardInputsOf`. `runningByRowIdOf` counts the running agents and Leads of each row. A question on one branch leaves the others alone. `boardRowCellsOf` names a tile with no branch by its next step. `sessionKpisOf` reads the board for the agent time of the facts line and counts Leads, agents and asks by id. Spend comes from `leadSpendByBranchOf`.
-- Lead mounts: `runMountIdsOf` lists the branches a Lead's run used. They are its own, its children's, the worktrees their turns touched and every delegation target. `primaryMountId` is never read. `leadOwnMountIdOf` says where the Lead's own spend and time sit.
+- Branch board model: `branchBoardOf` builds one row per branch in any state, plus a row without a branch. It sorts them into Needs you, In progress, Merged, Closed and Not on a branch. `branchFactsFor` feeds `deriveSessionStage` the facts of one branch only, its Leads included, read through the Lead stop model of `autoTreeWordOf` in `boardInputsOf`. `runningByRowIdOf` counts the running agents and Leads of each row. A question on one branch leaves the others alone. `boardRowCellsOf` names a tile with no branch by its next step.
+- Lead mounts: `runMountIdsOf` lists the branches a Lead's run used. They are its own, its children's, the worktrees their turns touched and every delegation target. `primaryMountId` is never read.
 - Empty session: `useIsEmptySession` is the one rule for the start form, and `CentralColumn` places `FolderCard` after the project blocks.
 - Activity page: `OverviewLog` draws the Activity section with `OverviewRecentRows`. **Open activity** and `session.openLog` (`sessionActivity.ts`) open the `activity` lens. `SessionLensPane` draws it as `ActivityPage`, which is `LogPane` in its own `PaneShell` with the search, project filter and **Mark as read** in the head.
 - Activity spine: `useActivitySpine` builds the page from `sessionSpineOf`: runs, lane events, request folds, facts and day rules. `spineViewOf` narrows it by search, project and the agent focus of `useAgentFocus` (kept in `Focus.activityAgent`). `ActivitySpine` maps it onto the `run-spine` pieces of `@goodboy/ui`. `activityMountIdsOf` reads a row's project from `mount_id`. `childQuestionEntriesOf` brings the open question of an Auto child into its Lead run, because the timeline hides Auto children.
