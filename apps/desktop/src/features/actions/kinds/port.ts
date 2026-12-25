@@ -17,6 +17,7 @@ import { revealInFileManager } from '../../../shared/lib/reveal';
 import { NAMES } from '../../../shared/utils/names';
 import { revealLabelOf } from '../../../shared/utils/revealLabelOf';
 import { sessionPlace } from '../../../store/slices/navigation/place';
+import { stopProcessesLabelOf } from '../stopProcessesLabelOf';
 import { openWebAction } from '../openWebAction';
 import type { StopProgress } from '../../../store/slices/monitoring/types';
 import type { ActionEnv, ActionRunOutcome, ObjectKindDefinition, PortActionTarget } from '../types';
@@ -155,8 +156,7 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
     },
     {
       id: 'port.stopAll',
-      label: ({ facts }) =>
-        `Stop all ${facts.group?.members.length ?? 0} ${facts.group?.members.length === 1 ? 'process' : 'processes'}`,
+      label: ({ facts }) => stopProcessesLabelOf({ count: facts.group?.members.length ?? 0 }),
       icon: Square,
       group: 'act',
       when: ({ facts }) => (facts.group?.members.length ?? 0) > 0,

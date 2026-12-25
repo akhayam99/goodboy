@@ -251,7 +251,7 @@ describe('port.stopAll', () => {
     const { step } = await runStep({ step: allStep() });
 
     expect(step?.pending?.kind).toBe('confirm');
-    expect(step?.describe).toBe('Stop all 1 process of Retry webhooks');
+    expect(step?.describe).toBe('Stop 1 process of Retry webhooks');
     expect(scheduled).toEqual([]);
 
     await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
