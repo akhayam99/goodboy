@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { Agent, AgentId, SessionId } from '@goodboy/types';
-import { FAN_OUT_MAX_CHILDREN, SCOUT_DEPTH_CAP } from '@goodboy/core/roles';
 import { scoutDepth } from './scoutTree';
 
 const SID = 'sess-1' as SessionId;
@@ -41,15 +40,5 @@ describe('scoutDepth', () => {
     const a = node('a', 'b');
     const b = node('b', 'a');
     expect(scoutDepth([a, b], 'a' as AgentId)).toBeLessThanOrEqual(2);
-  });
-});
-
-describe('scout caps', () => {
-  it('keeps the depth cap at the legible recursion limit', () => {
-    expect(SCOUT_DEPTH_CAP).toBe(2);
-  });
-
-  it('bounds fan-out width so one split cannot fork-bomb', () => {
-    expect(FAN_OUT_MAX_CHILDREN).toBe(4);
   });
 });

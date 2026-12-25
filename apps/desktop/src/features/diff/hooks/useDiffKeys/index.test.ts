@@ -23,9 +23,10 @@ type Setup = {
   readonly activePath: string | null;
   readonly collapsed?: ReadonlyArray<string>;
   readonly viewedPaths?: ReadonlyArray<string>;
+  readonly isReading?: boolean;
 };
 
-const mount = ({ activePath, collapsed = [], viewedPaths = [] }: Setup) => {
+const mount = ({ activePath, collapsed = [], viewedPaths = [], isReading = false }: Setup) => {
   const jumpTo = vi.fn();
   const stepTo = vi.fn();
   const toggleFolder = vi.fn();
@@ -46,7 +47,7 @@ const mount = ({ activePath, collapsed = [], viewedPaths = [] }: Setup) => {
       onToggle,
     },
   } satisfies Parameters<typeof useDiffKeys>[0]['review'];
-  renderHook(() => useDiffKeys({ enabled: true, review, onFocusTree, onFocusFilter }));
+  renderHook(() => useDiffKeys({ enabled: true, isReading, review, onFocusTree, onFocusFilter }));
   return { jumpTo, stepTo, toggleFolder, onToggle, onFocusTree, onFocusFilter };
 };
 
@@ -56,6 +57,15 @@ afterEach(() => {
 });
 
 describe('useDiffKeys', () => {
+  it('marks nothing while an unchanged file covers the diff', () => {
+    const { onToggle, jumpTo } = mount({ activePath: 'api/b.ts', isReading: true });
+
+    pressShortcut({ id: 'diff.markViewed' });
+
+    expect(onToggle).not.toHaveBeenCalled();
+    expect(jumpTo).not.toHaveBeenCalled();
+  });
+
   it('moves to the next and previous file in tree order', () => {
     const { stepTo, jumpTo } = mount({ activePath: 'api/b.ts' });
     pressShortcut({ id: 'diff.fileDown' });

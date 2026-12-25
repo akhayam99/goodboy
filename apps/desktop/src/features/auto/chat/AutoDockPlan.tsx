@@ -10,6 +10,7 @@ import { AUTO_STATE_TONE } from './autoStateTone';
 import { planNeedsApprovalOf } from '../../../shared/utils/planNeedsApprovalOf';
 import { AutoDockPlanComments } from './AutoDockPlanComments';
 import { AutoDockPlanFailed } from './AutoDockPlanFailed';
+import { AutoDockPlanReading } from './AutoDockPlanReading';
 import { AutoDockPlanUpdating } from './AutoDockPlanUpdating';
 import { focusAgentComposer } from './focusAgentComposer';
 import type { DockPlan } from '../dockPlanOf';
@@ -27,6 +28,7 @@ type Props = {
 const SETTLED_COPY = {
   needs_approval: ' · changes asked',
   revising: ' · changes asked',
+  reading: ' waits',
   approved: ' approved',
   used: ' used',
   not_needed: ' · no approval needed',
@@ -66,6 +68,9 @@ export const AutoDockPlan = ({
       Open plan
     </Button>
   );
+  if (dockPlan.kind === 'reading') {
+    return <AutoDockPlanReading version={version} openPlan={openPlan} />;
+  }
   if (model.isToldFailed) {
     return (
       <div

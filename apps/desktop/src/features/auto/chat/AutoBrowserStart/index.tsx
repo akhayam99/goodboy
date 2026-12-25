@@ -11,10 +11,9 @@ type Props = {
   readonly sessionId: SessionId;
   readonly action: NextAction;
   readonly ask: BrowserAsk;
-  readonly isSecondary: boolean;
 };
 
-export const AutoBrowserStart = ({ sessionId, action, ask, isSecondary }: Props) => {
+export const AutoBrowserStart = ({ sessionId, action, ask }: Props) => {
   const model = useBrowserStart({ sessionId, delegationId: action.delegationId, ask });
   return (
     <section
@@ -52,7 +51,7 @@ export const AutoBrowserStart = ({ sessionId, action, ask, isSecondary }: Props)
       >
         {model.label === null ? null : (
           <Button
-            variant={isSecondary ? 'secondary' : 'primary'}
+            variant="primary"
             size="sm"
             className="h-auto min-h-7 min-w-0 py-1 whitespace-normal wrap-anywhere"
             isBusy={model.isStarting}

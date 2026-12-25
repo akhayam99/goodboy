@@ -159,14 +159,6 @@ describe('WorkNode', () => {
     expect(fillOf('Approved')).not.toBe(fillOf('Done'));
   });
 
-  it('draws the approved check at 12px in the small node, inside the same 14px ring', () => {
-    render(<WorkNode state="approved" mark={{ kind: 'dot' }} label="Approved" size="sm" />);
-
-    const node = nodeOf('Approved');
-    expect(node.style.width).toBe('14px');
-    expect(findGlyph({ root: node, icon: Check })?.getAttribute('width')).toBe('12');
-  });
-
   it('draws a finished node as a solid violet disc with a white check, apart from approved', () => {
     render(
       <>

@@ -49,6 +49,17 @@ describe('allFilesListingOf', () => {
     expect(merged.entriesByPath['gone']?.map((item) => item.relPath)).toEqual(['gone/removed.ts']);
   });
 
+  it('lists a folder called constructor that exists only in the diff', () => {
+    const merged = allFilesListingOf({
+      files: [file('constructor/removed.ts', 0, 2, 'deleted')],
+      listing: { entriesByPath: { '': [] }, loadingByPath: {}, errorByPath: {} },
+    });
+
+    expect(merged.entriesByPath['constructor']?.map((item) => item.relPath)).toEqual([
+      'constructor/removed.ts',
+    ]);
+  });
+
   it('leaves an unloaded folder unlisted so it loads when opened', () => {
     const merged = allFilesListingOf({ files: FILES, listing: LISTING });
 

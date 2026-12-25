@@ -1,95 +1,96 @@
 {
+  "mark": "<+>",
   "cases": [
     {
       "name": "github classic token",
-      "input": "push failed for ghp_0123456789abcdefghijABCDEFGHIJ012345 on ledger-core",
-      "leaks": ["ghp_0123456789abcdefghijABCDEFGHIJ012345"],
+      "input": "push failed for ghp_<+>0123456789abcdefghijABCDEFGHIJ012345 on ledger-core",
+      "leaks": ["ghp_<+>0123456789abcdefghijABCDEFGHIJ012345"],
       "keeps": ["ledger-core"]
     },
     {
       "name": "github oauth and server tokens",
-      "input": "gho_0123456789abcdefghijABCDEFGHIJ012345 ghs_0123456789abcdefghijABCDEFGHIJ012345",
+      "input": "gho_<+>0123456789abcdefghijABCDEFGHIJ012345 ghs_<+>0123456789abcdefghijABCDEFGHIJ012345",
       "leaks": [
-        "gho_0123456789abcdefghijABCDEFGHIJ012345",
-        "ghs_0123456789abcdefghijABCDEFGHIJ012345"
+        "gho_<+>0123456789abcdefghijABCDEFGHIJ012345",
+        "ghs_<+>0123456789abcdefghijABCDEFGHIJ012345"
       ],
       "keeps": []
     },
     {
       "name": "github fine grained token",
-      "input": "token github_pat_11ABCDEFG0abcdefghij_ABCDEFGHIJKLMNOPQRSTUV end",
-      "leaks": ["github_pat_11ABCDEFG0abcdefghij_ABCDEFGHIJKLMNOPQRSTUV"],
+      "input": "token github_pat_<+>11ABCDEFG0abcdefghij_ABCDEFGHIJKLMNOPQRSTUV end",
+      "leaks": ["github_pat_<+>11ABCDEFG0abcdefghij_ABCDEFGHIJKLMNOPQRSTUV"],
       "keeps": ["end"]
     },
     {
       "name": "gitlab token",
-      "input": "glpat-abcdefghijklmnopqrstu rejected",
-      "leaks": ["glpat-abcdefghijklmnopqrstu"],
+      "input": "glpat-<+>abcdefghijklmnopqrstu rejected",
+      "leaks": ["glpat-<+>abcdefghijklmnopqrstu"],
       "keeps": ["rejected"]
     },
     {
       "name": "slack bot and user tokens",
-      "input": "xoxb-1234567890-abcdefghijkl xoxp-1234567890-abcdefghijkl",
-      "leaks": ["xoxb-1234567890-abcdefghijkl", "xoxp-1234567890-abcdefghijkl"],
+      "input": "xoxb-<+>1234567890-abcdefghijkl xoxp-<+>1234567890-abcdefghijkl",
+      "leaks": ["xoxb-<+>1234567890-abcdefghijkl", "xoxp-<+>1234567890-abcdefghijkl"],
       "keeps": []
     },
     {
       "name": "slack app token",
-      "input": "socket xapp-1-A0123456789-1234567890-abcdef0123456789 open",
-      "leaks": ["xapp-1-A0123456789-1234567890-abcdef0123456789"],
+      "input": "socket xapp-<+>1-A0123456789-1234567890-abcdef0123456789 open",
+      "leaks": ["xapp-<+>1-A0123456789-1234567890-abcdef0123456789"],
       "keeps": ["socket", "open"]
     },
     {
       "name": "anthropic key",
-      "input": "key sk-ant-api03-abcdefghijklmnopqrstuvwx used",
-      "leaks": ["sk-ant-api03-abcdefghijklmnopqrstuvwx"],
+      "input": "key sk-<+>ant-api03-abcdefghijklmnopqrstuvwx used",
+      "leaks": ["sk-<+>ant-api03-abcdefghijklmnopqrstuvwx"],
       "keeps": ["used"]
     },
     {
       "name": "openai key",
-      "input": "OPENAI sk-abcdefghijklmnopqrstuvwx1234",
-      "leaks": ["sk-abcdefghijklmnopqrstuvwx1234"],
+      "input": "OPENAI sk-<+>abcdefghijklmnopqrstuvwx1234",
+      "leaks": ["sk-<+>abcdefghijklmnopqrstuvwx1234"],
       "keeps": []
     },
     {
       "name": "linear api key",
-      "input": "linear lin_api_abcdefghijklmnopqrstuvwxyz012345 north",
-      "leaks": ["lin_api_abcdefghijklmnopqrstuvwxyz012345"],
+      "input": "linear lin_api_<+>abcdefghijklmnopqrstuvwxyz012345 north",
+      "leaks": ["lin_api_<+>abcdefghijklmnopqrstuvwxyz012345"],
       "keeps": ["north"]
     },
     {
       "name": "sentry org and user tokens",
-      "input": "sntrys_eyJpYXQiOjE2OTkwMDAwMDB sntryu_0123456789abcdef0123456789abcdef",
-      "leaks": ["sntrys_eyJpYXQiOjE2OTkwMDAwMDB", "sntryu_0123456789abcdef0123456789abcdef"],
+      "input": "sntrys_<+>eyJpYXQiOjE2OTkwMDAwMDB sntryu_<+>0123456789abcdef0123456789abcdef",
+      "leaks": ["sntrys_<+>eyJpYXQiOjE2OTkwMDAwMDB", "sntryu_<+>0123456789abcdef0123456789abcdef"],
       "keeps": []
     },
     {
       "name": "atlassian api token",
-      "input": "jira ATATT3xFfGF0abcdefghijklmnopqrstuvwxyz0123456789ABCD1234 ok",
-      "leaks": ["ATATT3xFfGF0abcdefghijklmnopqrstuvwxyz0123456789ABCD1234"],
+      "input": "jira ATATT<+>3xFfGF0abcdefghijklmnopqrstuvwxyz0123456789ABCD1234 ok",
+      "leaks": ["ATATT<+>3xFfGF0abcdefghijklmnopqrstuvwxyz0123456789ABCD1234"],
       "keeps": ["jira", "ok"]
     },
     {
       "name": "bitbucket api token",
-      "input": "bb ATBBabcdefghijklmnopqrstuv0123 ok",
-      "leaks": ["ATBBabcdefghijklmnopqrstuv0123"],
+      "input": "bb ATBB<+>abcdefghijklmnopqrstuv0123 ok",
+      "leaks": ["ATBB<+>abcdefghijklmnopqrstuv0123"],
       "keeps": ["ok"]
     },
     {
       "name": "aws access key",
-      "input": "aws AKIAIOSFODNN7EXAMPLE and ASIAIOSFODNN7EXAMPLE",
-      "leaks": ["AKIAIOSFODNN7EXAMPLE", "ASIAIOSFODNN7EXAMPLE"],
+      "input": "aws AKIA<+>IOSFODNN7EXAMPLE and ASIA<+>IOSFODNN7EXAMPLE",
+      "leaks": ["AKIA<+>IOSFODNN7EXAMPLE", "ASIA<+>IOSFODNN7EXAMPLE"],
       "keeps": ["aws"]
     },
     {
       "name": "json web token",
-      "input": "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhY21lIn0.c2lnbmF0dXJlMTIzNDU2 done",
-      "leaks": ["eyJhbGciOiJIUzI1NiJ9", "eyJzdWIiOiJhY21lIn0", "c2lnbmF0dXJlMTIzNDU2"],
+      "input": "jwt eyJ<+>hbGciOiJIUzI1NiJ9.eyJ<+>zdWIiOiJhY21lIn0.c2lnbmF0dXJlMTIzNDU2 done",
+      "leaks": ["eyJ<+>hbGciOiJIUzI1NiJ9", "eyJ<+>zdWIiOiJhY21lIn0", "c2lnbmF0dXJlMTIzNDU2"],
       "keeps": ["done"]
     },
     {
       "name": "private key block",
-      "input": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEAabcdef0123456789\n-----END RSA PRIVATE KEY----- tail",
+      "input": "-----BEGIN RSA<+> PRIVATE KEY-----\nMIIEowIBAAKCAQEAabcdef0123456789\n-----END RSA<+> PRIVATE KEY----- tail",
       "leaks": ["MIIEowIBAAKCAQEAabcdef0123456789"],
       "keeps": ["tail"]
     },
@@ -284,6 +285,36 @@
       "input": "\"{\\\"password\\\": [\\\"first\\\\\\\"private-value\\\", \\\"second-private-value\\\"], \\\"team\\\": \\\"northwind\\\"}\"",
       "leaks": ["first", "private-value", "second-private-value"],
       "keeps": ["northwind"]
+    },
+    {
+      "name": "google api key",
+      "input": "maps AIza<+>Sy0123456789abcdefghijABCDEFGHIJ-_x used",
+      "leaks": ["AIza<+>Sy0123456789abcdefghijABCDEFGHIJ-_x"],
+      "keeps": ["maps", "used"]
+    },
+    {
+      "name": "google access token",
+      "input": "got ya29.<+>a0abcdefghijklmnopqrstuvwxyz-0123_45 back",
+      "leaks": ["ya29.<+>a0abcdefghijklmnopqrstuvwxyz-0123_45"],
+      "keeps": ["got", "back"]
+    },
+    {
+      "name": "npm token",
+      "input": "publish npm_<+>abcdefghijklmnopqrstuvwxyz0123456789 failed",
+      "leaks": ["npm_<+>abcdefghijklmnopqrstuvwxyz0123456789"],
+      "keeps": ["publish", "failed"]
+    },
+    {
+      "name": "stripe live keys",
+      "input": "pay sk_live_<+>abcdefghijklmnop0123 and rk_live_<+>abcdefghijklmnop0123 done",
+      "leaks": ["sk_live_<+>abcdefghijklmnop0123", "rk_live_<+>abcdefghijklmnop0123"],
+      "keeps": ["pay", "done"]
+    },
+    {
+      "name": "words that only look like a key prefix are kept",
+      "input": "npm_config_registry sk_live_mode ya29 AIzawa",
+      "leaks": [],
+      "keeps": ["npm_config_registry sk_live_mode ya29 AIzawa"]
     }
   ]
 }

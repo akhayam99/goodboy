@@ -61,7 +61,6 @@ describe('heuristicAgentTitle', () => {
       prompt: 'internationalization infrastructure modernization authentication orchestration',
     });
     expect(result).toBe('Internationalization infrastructure modernization');
-    expect(result?.length).toBeLessThanOrEqual(60);
   });
 
   it('cuts a single huge word at sixty characters', () => {

@@ -125,6 +125,7 @@ beforeEach(() => {
     workspaceMatches: [{ bundleId: 'w-1', name: 'Harborline', existingId: null, action: 'add' }],
     projectMatches: [],
     groupStats: [{ group: 'workspaces', adds: 1, updates: 0 }],
+    keptHosts: [],
   });
   h.configImportApply.mockResolvedValue({
     ok: true,
@@ -209,6 +210,7 @@ describe('backup import', () => {
     expect(h.configImportPreview).toHaveBeenCalledWith({
       path: '/tmp/import.json',
       projectParent: '/new/parent',
+      workspaceTargets: { 'w-1': null },
     });
   });
 
@@ -216,9 +218,73 @@ describe('backup import', () => {
     const store = harness();
     await chooseBackupImportFile(store.set, store.get)();
 
-    setBackupImportWorkspaceTarget(store.set, store.get)({ bundleId: 'w-1', targetId: 'existing' });
+    await setBackupImportWorkspaceTarget(
+      store.set,
+      store.get,
+    )({ bundleId: 'w-1', targetId: 'existing' });
 
     expect(store.state.backupImportWorkspaceTargets).toEqual({ 'w-1': 'existing' });
+  });
+
+  const offerMerge = async () => {
+    const preview = await h.configImportPreview();
+    h.configImportPreview.mockResolvedValue({
+      ...preview,
+      workspaceMatches: [
+        { bundleId: 'w-1', name: 'Harborline', existingId: 'here', action: 'merge' },
+      ],
+    });
+    h.configImportPreview.mockClear();
+  };
+
+  it('merges by default when the page offers the merge as chosen', async () => {
+    const store = harness();
+    await offerMerge();
+    await chooseBackupImportFile(store.set, store.get)();
+    expect(store.state.backupImportWorkspaceTargets).toEqual({ 'w-1': 'here' });
+
+    await applyBackupImport(store.set, store.get)();
+
+    expect(h.configImportApply).toHaveBeenCalledWith(
+      expect.objectContaining({ workspaceTargets: { 'w-1': 'here' } }),
+    );
+  });
+
+  it('asks for a new workspace, and previews it, when the person picks Add', async () => {
+    const store = harness();
+    await offerMerge();
+    await chooseBackupImportFile(store.set, store.get)();
+
+    await setBackupImportWorkspaceTarget(store.set, store.get)({ bundleId: 'w-1', targetId: null });
+    expect(h.configImportPreview).toHaveBeenLastCalledWith({
+      path: '/tmp/import.json',
+      projectParent: null,
+      workspaceTargets: { 'w-1': null },
+    });
+    await applyBackupImport(store.set, store.get)();
+
+    expect(h.configImportApply).toHaveBeenCalledWith(
+      expect.objectContaining({ workspaceTargets: { 'w-1': null } }),
+    );
+  });
+
+  it('drops the preview of an older choice that answers late', async () => {
+    const store = harness();
+    await offerMerge();
+    await chooseBackupImportFile(store.set, store.get)();
+    const preview = await h.configImportPreview();
+    let answerFirst: (value: unknown) => void = () => undefined;
+    h.configImportPreview.mockImplementationOnce(
+      () => new Promise((resolve) => (answerFirst = resolve)),
+    );
+    const pick = setBackupImportWorkspaceTarget(store.set, store.get);
+    const first = pick({ bundleId: 'w-1', targetId: null });
+    await pick({ bundleId: 'w-1', targetId: 'here' });
+    answerFirst({ ...preview, sha256: 'sha-late' });
+    await first;
+
+    expect(store.state.backupImportPreview?.sha256).toBe('sha-harborline');
+    expect(store.state.backupImportWorkspaceTargets).toEqual({ 'w-1': 'here' });
   });
 
   it('applies the import and rehydrates workspaces and projects', async () => {
@@ -229,7 +295,7 @@ describe('backup import', () => {
 
     expect(h.configImportApply).toHaveBeenCalledWith({
       path: '/tmp/import.json',
-      workspaceTargets: {},
+      workspaceTargets: { 'w-1': null },
       resolvedProjectPaths: {},
       expectedSha256: 'sha-harborline',
       hasWildcardConsent: false,
@@ -295,7 +361,10 @@ describe('backup import', () => {
   it('retries a failed apply with the same file and choices', async () => {
     const store = harness();
     await chooseBackupImportFile(store.set, store.get)();
-    setBackupImportWorkspaceTarget(store.set, store.get)({ bundleId: 'w-1', targetId: 'existing' });
+    await setBackupImportWorkspaceTarget(
+      store.set,
+      store.get,
+    )({ bundleId: 'w-1', targetId: 'existing' });
     h.configImportApply.mockRejectedValueOnce(new Error('database is locked'));
     await applyBackupImport(store.set, store.get)();
     expect(reportedOf().recovery).toEqual({ clause: 'check-state' });
@@ -311,7 +380,10 @@ describe('backup import', () => {
   it('never imports another file from the Retry of a failed one, and drops that row on a new pick', async () => {
     const store = harness();
     await chooseBackupImportFile(store.set, store.get)();
-    setBackupImportWorkspaceTarget(store.set, store.get)({ bundleId: 'w-1', targetId: 'existing' });
+    await setBackupImportWorkspaceTarget(
+      store.set,
+      store.get,
+    )({ bundleId: 'w-1', targetId: 'existing' });
     h.configImportApply.mockRejectedValueOnce(new Error('database is locked'));
     await applyBackupImport(store.set, store.get)();
     const retryOfFirst = reportedOf().retry;
@@ -319,7 +391,10 @@ describe('backup import', () => {
 
     h.chooseImportFile.mockResolvedValueOnce('/tmp/northwind.json');
     await chooseBackupImportFile(store.set, store.get)();
-    setBackupImportWorkspaceTarget(store.set, store.get)({ bundleId: 'w-1', targetId: 'other' });
+    await setBackupImportWorkspaceTarget(
+      store.set,
+      store.get,
+    )({ bundleId: 'w-1', targetId: 'other' });
     expect(h.resolveNotifications).toHaveBeenLastCalledWith(['backup-import-failed']);
     h.configImportApply.mockClear();
 
@@ -332,12 +407,18 @@ describe('backup import', () => {
   it('retries a failed import with its own choices, not the ones picked since', async () => {
     const store = harness();
     await chooseBackupImportFile(store.set, store.get)();
-    setBackupImportWorkspaceTarget(store.set, store.get)({ bundleId: 'w-1', targetId: 'existing' });
+    await setBackupImportWorkspaceTarget(
+      store.set,
+      store.get,
+    )({ bundleId: 'w-1', targetId: 'existing' });
     setBackupImportWildcardConsent({ set: store.set })({ isAccepted: true });
     h.configImportApply.mockRejectedValueOnce(new Error('database is locked'));
     await applyBackupImport(store.set, store.get)();
 
-    setBackupImportWorkspaceTarget(store.set, store.get)({ bundleId: 'w-1', targetId: 'other' });
+    await setBackupImportWorkspaceTarget(
+      store.set,
+      store.get,
+    )({ bundleId: 'w-1', targetId: 'other' });
     setBackupImportWildcardConsent({ set: store.set })({ isAccepted: false });
     expect(await reportedOf().retry?.()).toBe(true);
 

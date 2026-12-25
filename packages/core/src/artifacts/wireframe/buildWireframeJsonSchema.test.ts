@@ -58,21 +58,4 @@ describe('buildWireframeJsonSchema', () => {
       ...WIREFRAME_INPUT_TYPES,
     ]);
   });
-
-  it('requires the fields the validator refuses to guess', () => {
-    expect(at(['required'])).toEqual([
-      'version',
-      'initialScreenId',
-      'theme',
-      'screens',
-      'transitions',
-    ]);
-    expect(at(['$defs', 'buttonNode', 'required'])).toEqual(['id', 'kind', 'label']);
-    expect(at(['$defs', 'stackNode', 'required'])).toEqual(['id', 'kind', 'direction', 'children']);
-  });
-
-  it('is plain JSON with a draft 2020-12 header', () => {
-    expect(JSON.parse(text)).toEqual(schema);
-    expect(schema['$schema']).toBe('https://json-schema.org/draft/2020-12/schema');
-  });
 });

@@ -600,6 +600,7 @@ impl Core {
         });
         if is_held {
             self.helper = None;
+            self.drive(now);
         }
     }
 

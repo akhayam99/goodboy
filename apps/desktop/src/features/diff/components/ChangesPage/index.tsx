@@ -90,7 +90,8 @@ export const ChangesPage = ({
 
   useDiffKeys({
     enabled: hasTree,
-    review,
+    isReading: openFile !== null,
+    review: openFile === null ? review : { ...review, jumpTo: pickFile, stepTo: pickFile },
     onFocusTree: panel.focus,
     onFocusFilter: panel.focusFilter,
   });

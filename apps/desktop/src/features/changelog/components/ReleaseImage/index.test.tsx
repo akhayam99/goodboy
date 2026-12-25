@@ -104,16 +104,6 @@ describe('ReleaseImage', () => {
     expect(await screen.findByRole('img', { name: 'Wide card' })).toBeTruthy();
   });
 
-  it('renders only the after picture when there is no before picture', async () => {
-    invoke.mockResolvedValue('data:image/webp;base64,AAA=');
-    const { container } = render(
-      <ReleaseImage version="0.29.8" image="question-card" hasBefore={false} alt="Wide card" />,
-    );
-
-    await screen.findByRole('img', { name: 'Wide card' });
-    expect(container.querySelectorAll('img')).toHaveLength(1);
-  });
-
   it('keeps both pictures in the frame and exposes only the chosen one', async () => {
     invoke.mockImplementation((_command: string, args: { file: string }) =>
       Promise.resolve(

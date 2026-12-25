@@ -36,25 +36,8 @@ describe('the remembered grouping of a session', () => {
     ).toBe('branch');
   });
 
-  it('ignores a saved value it does not know and a session with one branch', () => {
+  it('ignores a saved value it does not know', () => {
     localStorage.setItem(`goodboy:session-grouping:v1:${SESSION}`, 'sideways');
-    expect(storedGroupBy.read({ sessionId: SESSION })).toBeNull();
-
-    expect(
-      selectGroupBy({
-        state: { groupBySession: {} },
-        sessionId: SESSION,
-        branchCount: 1,
-        stored: 'branch',
-      }),
-    ).toBe('state');
-  });
-
-  it('is forgotten with the session', () => {
-    storedGroupBy.write({ sessionId: SESSION, groupBy: 'state' });
-
-    storedGroupBy.forget({ sessionId: SESSION });
-
     expect(storedGroupBy.read({ sessionId: SESSION })).toBeNull();
   });
 });

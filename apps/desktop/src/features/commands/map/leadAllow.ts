@@ -1,6 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
+import { onceRefusalOf } from '../../../store/slices/permissions/onceRefusalOf';
 import { agentNameOf } from './agentNameOf';
 import { askLabelOf } from './askLabelOf';
 import { loadBlockedTranscripts } from './loadBlockedTranscripts';
@@ -30,10 +31,20 @@ export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
       en: ['allow it', 'let the lead run that', 'approve the request'],
     },
     prepare: loadBlockedTranscripts,
-    pre: ({ args, state }) =>
-      openAskOfSession({ state, sessionId: args.session, toolUseId: args.request }) === null
-        ? { reason: ANSWERED }
-        : null,
+    pre: ({ args, state }) => {
+      const found = openAskOfSession({ state, sessionId: args.session, toolUseId: args.request });
+      if (found === null) {
+        return { reason: ANSWERED };
+      }
+      const reason = onceRefusalOf({
+        state,
+        sessionId: args.session,
+        agentId: found.agentId,
+        toolName: found.ask.toolName,
+        input: found.ask.input,
+      });
+      return reason === null ? null : { reason };
+    },
     describe: ({ args, state }) => {
       const found = openAskOfSession({ state, sessionId: args.session, toolUseId: args.request });
       if (found === null) {

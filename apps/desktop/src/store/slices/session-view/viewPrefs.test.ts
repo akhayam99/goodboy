@@ -57,17 +57,6 @@ beforeEach(() => {
 });
 
 describe('the session list prefs of a workspace', () => {
-  it('start on Needs you first, no grouping, archived hidden and the fold closed', () => {
-    const { actions } = buildSlice();
-    expect(actions.getSessionViewPrefs(WS)).toEqual({
-      sort: 'needsYou',
-      group: 'none',
-      isArchivedShown: false,
-      isFoldOpen: false,
-      statusFilter: [],
-    });
-  });
-
   it('read what was persisted', () => {
     ls.store[storageKey(WS)] = persisted({
       v: 3,

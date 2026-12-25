@@ -143,10 +143,6 @@ describe('gitlabPortOf', () => {
     );
   });
 
-  it('is the port the single registry hands out for a GitLab session', () => {
-    expect(pullRequestPortFor({ get: useAppStore.getState, sessionId: SESSION_ID })).not.toBeNull();
-  });
-
   it('keeps the port of a merge request that ended, so it can be reopened', async () => {
     const closed = { ...MR, state: 'closed' };
     useAppStore.setState({

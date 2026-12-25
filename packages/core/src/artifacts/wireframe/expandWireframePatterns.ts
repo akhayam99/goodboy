@@ -1,5 +1,6 @@
 import { WIREFRAME_LIMITS, type WireframeIssue } from './schema';
 import { isRecord } from '@goodboy/types/helpers';
+import { ownValue } from '../../ownValue';
 
 type Expansion =
   | Readonly<{ status: 'expanded'; value: unknown }>
@@ -23,7 +24,10 @@ const fill = ({
   readonly values: Readonly<Record<string, string>>;
 }): unknown => {
   if (typeof value === 'string') {
-    return value.replace(PLACEHOLDER, (match, key: string) => values[key] ?? match);
+    return value.replace(
+      PLACEHOLDER,
+      (match, key: string) => ownValue({ table: values, key }) ?? match,
+    );
   }
   if (Array.isArray(value)) {
     return value.map((entry) => fill({ value: entry, values }));
@@ -83,15 +87,15 @@ const withValues = ({
     ctx.issues.push({ path, message: 'expected an object of text values' });
     return {};
   }
-  const out: Record<string, string> = {};
+  const out: Array<readonly [string, string]> = [];
   for (const [key, entry] of Object.entries(value)) {
     if (typeof entry !== 'string' && typeof entry !== 'number') {
       ctx.issues.push({ path: `${path}.${key}`, message: 'expected a text value' });
       continue;
     }
-    out[key] = String(entry);
+    out.push([key, String(entry)]);
   }
-  return out;
+  return Object.fromEntries(out);
 };
 
 const expandNode = ({

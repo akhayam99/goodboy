@@ -26,8 +26,9 @@ jobs:
       a11y: ${{ steps.decide.outputs.a11y }}
     steps:
       - name: checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 2
 
       - name: decide
@@ -40,8 +41,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 2
 
       - name: setup workspace
@@ -49,18 +51,24 @@ jobs:
 
       - name: restore turbo cache
         if: github.ref != 'refs/heads/main'
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .turbo
+          path: |
+            .turbo
+            apps/desktop/tsconfig.tsbuildinfo
+            packages/*/tsconfig.tsbuildinfo
           key: turbo-${{ runner.os }}-${{ github.sha }}
           restore-keys: |
             turbo-${{ runner.os }}-
 
       - name: cache turbo
         if: github.ref == 'refs/heads/main'
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .turbo
+          path: |
+            .turbo
+            apps/desktop/tsconfig.tsbuildinfo
+            packages/*/tsconfig.tsbuildinfo
           key: turbo-${{ runner.os }}-${{ github.sha }}
           restore-keys: |
             turbo-${{ runner.os }}-
@@ -174,8 +182,9 @@ jobs:
     steps:
       - name: checkout
         if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: setup workspace
@@ -208,8 +217,9 @@ jobs:
         shard: ${{ fromJSON(needs.changes.outputs.desktop_shards) }}
     steps:
       - name: checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 2
 
       - name: setup workspace
@@ -236,11 +246,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        zone: [Pacific/Kiritimati, Pacific/Pago_Pago, before-midnight, after-midnight]
+        zone: ${{ fromJSON(github.event_name == 'pull_request' && '["Pacific/Kiritimati","Pacific/Pago_Pago"]' || '["Pacific/Kiritimati","Pacific/Pago_Pago","before-midnight","after-midnight"]') }}
     steps:
       - name: checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 2
 
       - name: setup workspace
@@ -268,7 +279,9 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: setup workspace
         uses: ./.github/actions/setup-workspace
@@ -288,8 +301,9 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: scripts
 
       - name: gate

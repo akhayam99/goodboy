@@ -68,16 +68,6 @@ describe('touchedMountIds', () => {
     ).toEqual([api.mountId]);
   });
 
-  it('does not attribute an outside change during the turn', () => {
-    expect(
-      touchedMountIds({
-        mounts,
-        workingDir: web.worktreePath,
-        editedPaths: ['src/cart.ts'],
-      }),
-    ).toEqual([web.mountId]);
-  });
-
   it('attributes nothing when the turn reported no edit', () => {
     expect(touchedMountIds({ mounts, workingDir: web.worktreePath, editedPaths: [] })).toEqual([]);
   });

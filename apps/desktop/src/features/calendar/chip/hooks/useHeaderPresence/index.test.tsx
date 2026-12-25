@@ -85,13 +85,6 @@ afterEach(() => {
 });
 
 describe('useHeaderPresence', () => {
-  it('tells the chip there is no header on the boot screen', async () => {
-    mount(false);
-    await act(async () => undefined);
-
-    expect(told()).toEqual([{ isShown: false }]);
-  });
-
   it('tells the chip there is no header on the launcher, after the workspace closes', async () => {
     const view = mount(true);
     await act(async () => undefined);

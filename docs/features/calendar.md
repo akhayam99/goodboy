@@ -40,7 +40,7 @@ The page never shows an empty grid for a calendar it can't read. While the first
 
 When every meeting sits in a calendar set to Hide, a notice says so. **Choose calendars** opens the list under **Calendars**.
 
-When macOS has closed access, a notice says so. **Reconnect** asks again, or points to System Settings. When a calendar, a link or the saved connections can't be read, a notice names it. **Retry** reads it once more.
+When macOS has closed access, a notice says so. **Reconnect** asks again, or points to System Settings. When a calendar, a link or the saved connections can't be read, a notice names it. **Retry** reads it once more. The other calendars still show. A link with far too many events counts as one that can't be read.
 
 Calendar links work on every system. Calendars on this Mac are offered on macOS only.
 
@@ -120,6 +120,7 @@ The Calendar page has no reminders section. The pen in the top bar jots a todo, 
 - Empty weeks: `CalendarBody` draws nothing until `calendarDay.range` covers the shown days. `calendarDay.hiddenCount` feeds `CalendarHiddenNotice`; `hiddenCountOf` counts only the events of calendars set to Hide, never cancelled ones. On macOS `new_ready_store` in `apps/desktop/src-tauri/src/platform/event_kit.rs` asks the system once per read. `events` asks a cold store again up to twice through `retry_while_empty`.
 - Connect a calendar: `CalendarBody` draws `CalendarConnect` with no source. `CalendarSourcesButton` in the page head opens `CalendarSources` in an `AnchoredPopover` once one exists; `onConnected` and **Choose calendars** set a request the button takes when it is drawn. Both live in `apps/desktop/src/features/calendar/connect/` and share `CalendarConnectActions`, which the Accounts Calendar tab reuses (`CalendarAccounts`).
 - Connect on a Mac: `connectMacCalendars` is the only call that may show the macOS prompt. `useCalendarAccess` reads the state on open and never asks. `AccessRefusedNotice` opens the Calendars privacy pane (`open_privacy_settings` with `pane: 'calendars'`).
+- A bad link: `read_link` in `apps/desktop/src-tauri/src/calendar/commands/mod.rs` parses and reads each feed off the async worker, so a panic is one failed source. `apps/desktop/src-tauri/src/calendar/ics/work.rs` caps the work of one read and `MAX_EVENTS` the events of one feed. `failure_of` in `calendar/fetch.rs` knows a body that failed, so a reload fetches the link and parses only a new body. Tested in the tests beside them.
 - Connect a link: `CalendarLinkForm` checks https with `calendarLinkErrorOf`. `connectCalendarLink` lets Rust read the link, keep it in the Keychain and save the source. It takes the link off the Keychain again when the row is not saved.
 - A connected source: `ConnectedCalendarSource` lists its calendars through `useCalendarList`, which keeps only the latest answer. The role control offers Show, Busy only and Hide (`CALENDAR_ROLE_OPTIONS`); a calendar already set to focus keeps that role. A role is written through `setCalendarRole`, after the write.
 - Disconnect: `disconnectCalendarSource` clears the Keychain first, then removes the source and its roles. A refusal keeps the source and shows why. There is no undo: the link is gone. Tested in `CalendarConnect.sqlite.test.tsx` and `CalendarPage.sqlite.test.tsx`.

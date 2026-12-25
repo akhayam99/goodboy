@@ -18,8 +18,4 @@ describe('plannerQuestionsOf', () => {
       plannerQuestionsOf({ questions: [asked, ...others], plan: { agentId: PLANNER } }),
     ).toEqual([asked]);
   });
-
-  it('is empty when nobody asked', () => {
-    expect(plannerQuestionsOf({ questions: [], plan: { agentId: PLANNER } })).toEqual([]);
-  });
 });

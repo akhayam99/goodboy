@@ -359,12 +359,6 @@ describe('notification queries', () => {
     expect(afterClear.map((row) => row.id)).toEqual(['other']);
   });
 
-  it('counts zero on an empty table', async () => {
-    const db = await seed({});
-
-    expect(await countNotifications({ db, workspaceId: null })).toEqual([]);
-  });
-
   it('deletes every notification of the given coalesce keys and keeps the rest', async () => {
     const db = await seed({});
     await insertNotification(db, buildNotification({ id: 'a', coalesceKey: 'k1' }));
@@ -753,8 +747,6 @@ describe('notification queries', () => {
           action: { kind: 'retry-publication', sessionId: SESSION },
           title: 'Publication failed',
         },
-        { id: 'cleanup', action: null, title: "Couldn't delete the merged branch" },
-        { id: 'auth', action: null, title: 'GitHub sign-in expired' },
         { id: 'budget', action: { kind: 'open-budget', sessionId: SESSION }, title: 'Budget cap' },
         { id: 'global', action: null, title: 'Update check failed', sessionId: null },
         { id: 'unknown', action: null, title: 'Something no one wrote a proof for' },

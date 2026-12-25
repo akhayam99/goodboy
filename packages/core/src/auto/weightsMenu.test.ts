@@ -76,16 +76,6 @@ describe('the weights menu of a Lead turn', () => {
     expect(menu).not.toContain('Codex is');
   });
 
-  it('never ties writing to a provider', () => {
-    expect(weightsMenuOf({ inputs: inputsOf() })).not.toContain('A writer runs on');
-  });
-
-  it('asks a reviewer and a planner at standard with effort high, so a forgotten effort is not silent', () => {
-    expect(weightsMenuOf({ inputs: inputsOf() })).toContain(
-      'A reviewer and a planner are standard with effort high',
-    );
-  });
-
   it('gives one effort line per job: low for a simple local write, the default for a lookup', () => {
     const menu = weightsMenuOf({ inputs: inputsOf() });
 

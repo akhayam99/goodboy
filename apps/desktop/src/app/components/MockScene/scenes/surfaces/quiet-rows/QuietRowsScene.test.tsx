@@ -15,7 +15,6 @@ import {
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { U26S_QUIET_ROWS_SCENES } from './QuietRowsScene';
 
 const WAIT = { timeout: 15_000 };
@@ -48,16 +47,6 @@ const mount = ({ id }: { readonly id: SceneId }): void => {
 };
 
 describe('the quiet rows scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U26S_QUIET_ROWS_SCENES).sort()).toEqual([
-      'u26s-rows-branches',
-      'u26s-rows-commits',
-      'u26s-rows-menu',
-      'u26s-rows-storage',
-    ]);
-    expect(MOCK_SCENES['u26s-rows-storage']).toBe(U26S_QUIET_ROWS_SCENES['u26s-rows-storage']);
-  });
-
   it('u26s-rows-storage hovers the second worktree and keeps Remove in the header', async () => {
     mount({ id: 'u26s-rows-storage' });
 

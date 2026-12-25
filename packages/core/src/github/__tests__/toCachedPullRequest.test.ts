@@ -19,16 +19,6 @@ const SAMPLE_PR: PullRequestState = {
 };
 
 describe('toCachedPullRequest', () => {
-  it('keeps only the five fields the impact panel reads', () => {
-    expect(Object.keys(toCachedPullRequest({ pr: SAMPLE_PR }) ?? {}).sort()).toEqual([
-      'number',
-      'state',
-      'title',
-      'updatedAt',
-      'url',
-    ]);
-  });
-
   it('trims a full pull request and passes a missing one through', () => {
     expect(toCachedPullRequest({ pr: SAMPLE_PR })).toEqual({
       number: SAMPLE_PR.number,

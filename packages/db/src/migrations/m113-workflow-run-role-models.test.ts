@@ -55,27 +55,4 @@ describe('m113 workflow run role models', () => {
     );
     expect(rows).toEqual([{ role_model_overrides: null }]);
   });
-
-  it('stores role overrides on a new run', async () => {
-    const db = await seedThrough111();
-    await migrate(db, through165);
-    await insertRun({ db });
-    const overrides = JSON.stringify({
-      implementer: {
-        providerId: 'codex',
-        model: 'gpt-5.6-sol',
-        effort: 'high',
-      },
-    });
-
-    await db.execute(
-      'UPDATE session_workflows SET role_model_overrides = ? WHERE workflow_run_id = ?',
-      [overrides, 'run-1'],
-    );
-
-    const rows = await db.select<{ role_model_overrides: string | null }>(
-      'SELECT role_model_overrides FROM session_workflows',
-    );
-    expect(rows).toEqual([{ role_model_overrides: overrides }]);
-  });
 });

@@ -81,4 +81,5 @@ export type BudgetAlert = Readonly<{
   capUsd: number;
   createdAt: IsoDateTime;
   dismissedAt?: IsoDateTime;
+  isWarnOnly?: boolean;
 }>;

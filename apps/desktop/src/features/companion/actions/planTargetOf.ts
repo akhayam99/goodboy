@@ -16,6 +16,8 @@ export type PlanTargetResult =
   | { readonly isFound: true; readonly target: PlanTarget }
   | { readonly isFound: false; readonly result: HandlerResult };
 
+const LEAD_READING = 'The Lead is reading your message about this plan.';
+
 type Params = {
   readonly store: AppStore;
   readonly sessionId: SessionId;
@@ -42,6 +44,12 @@ export const planTargetOf = ({
           code: 'already-decided',
           message: 'This plan was already decided on your Mac.',
         }),
+      };
+    }
+    if (approval?.state === 'reading') {
+      return {
+        isFound: false,
+        result: refusedResult({ code: 'version-changed', message: LEAD_READING }),
       };
     }
     if (approval?.state === 'revising') {

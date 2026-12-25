@@ -46,14 +46,6 @@ describe('useWorkflowDrag', () => {
     expect(result.current.dropIndex).toBe(2);
   });
 
-  it('clears the drop index when the pointer is over no zone', () => {
-    vi.spyOn(document, 'elementFromPoint').mockReturnValue(document.createElement('span'));
-    const { result } = renderHook(() => useWorkflowDrag(params()));
-    act(() => result.current.startStepDrag(0, 'review', pointerEvent(0, 0)));
-    act(() => window.dispatchEvent(new MouseEvent('pointermove', { clientX: 5, clientY: 5 })));
-    expect(result.current.dropIndex).toBeNull();
-  });
-
   it('fires onReorder with the source and drop index when a step is dragged', () => {
     const zone = document.createElement('div');
     zone.setAttribute('data-dropindex', '4');

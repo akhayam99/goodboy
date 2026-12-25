@@ -203,6 +203,31 @@ The needs sign-in line is matched on its words, not read from a real run.
   host exists. Every call the mode doesn't allow is denied, the turn stops, and the
   permission card takes over
 
+## An exact allow on Claude
+
+The CLI reads `*` in a rule as "anything" and documents no escape for it, and
+all rules travel in one comma joined list. So **Allow and continue** never writes
+rule syntax from an agent into a rule. `providers/once_allows.rs` reads the once
+allows apart from the saved rules (`onceAllows` in `turn_spawn`):
+
+- A plain act joins `--allowedTools`. One with rule syntax in it is dropped here
+  too, whatever the caller sent, and so is any saved allow or deny rule that
+  would read as two (`is_one_rule`)
+- The CLI splits a chained command (`&&`, `;`, a pipe) and wants every part
+  allowed, so one rule for the whole chain may match nothing. A plain command
+  therefore also goes through the hook below, and the rule stays for Read only
+- An exact act becomes a hook that runs before a tool call, passed with `--settings` for that
+  turn only. The hook runs the app's own binary (`allow-once-hook`) with one
+  SHA-256 per act. It answers `allow` only when the tool and the whole command or
+  path match, and stays silent otherwise, so the CLI decides as it always does
+- A deny or an ask rule still wins over the hook's allow, so an Auto child still
+  can't push. A reading role keeps only exact reads. In Read only the CLI ignores
+  a hook's allow for anything that isn't a read
+- If hooks are off on the Mac, the call is denied again and the card comes back
+
+The hook's input, its answer and the order of deny, ask and allow are from the
+public hooks and permissions pages of the CLI. No real turn has exercised it.
+
 ## Where the user sees it
 
 - **Workspace › Rules › Permissions** shows the table in words, one column per

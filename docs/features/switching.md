@@ -100,7 +100,7 @@ An error from an action always offers a way out:
 
 You can leave agents working and look away. While no Goodboy window is in front, the app icon shows how many sessions need you across all your workspaces, and the number clears as you answer them.
 
-A system banner also appears when a session starts to wait on a question, a permission, a plan approval, an agent error, a failed push or failing checks. You get one banner per session and reason, titled with the session, and a click opens that session. Three or more within 30 seconds become one banner for the workspace.
+A system banner also appears when a session starts to wait on a question, a permission, a plan approval, a browser tab, an agent error, a failed push or failing checks. You get one banner per session and reason, titled with the session, and a click opens that session. Three or more within 30 seconds become one banner for the workspace.
 
 The first time something waits while you're away, a toast asks once whether to turn banners on. **Settings › This Mac › Look and alerts › Notifications** holds two switches, **Banner when away** and **Dock badge**. Both are local to this Mac, and nothing is sent anywhere.
 

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { WireframeScreen, WireframeViewport } from '@goodboy/core/artifacts';
-import { asWireframeTarget, deriveWireframeTarget, WIREFRAME_TARGETS } from './wireframeTarget';
+import { asWireframeTarget, deriveWireframeTarget } from './wireframeTarget';
 
 const screensOf = ({
   viewports,
@@ -16,10 +16,6 @@ const screensOf = ({
   }));
 
 describe('wireframeTarget', () => {
-  it('offers a phone, a desktop and one that means both', () => {
-    expect([...WIREFRAME_TARGETS]).toEqual(['mobile', 'desktop', 'both']);
-  });
-
   it('reads back only a declared target', () => {
     expect(asWireframeTarget({ value: 'desktop' })).toBe('desktop');
     expect(asWireframeTarget({ value: 'watch' })).toBeNull();

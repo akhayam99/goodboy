@@ -194,7 +194,12 @@ fn client() -> &'static Client {
     })
 }
 
-async fn read_capped(mut response: reqwest::Response, cap: usize) -> Option<Vec<u8>> {
+struct Body {
+    bytes: Vec<u8>,
+    is_whole: bool,
+}
+
+async fn read_capped(mut response: reqwest::Response, cap: usize) -> Option<Body> {
     if response
         .content_length()
         .is_some_and(|length| length as usize > cap)
@@ -202,13 +207,20 @@ async fn read_capped(mut response: reqwest::Response, cap: usize) -> Option<Vec<
         return None;
     }
     let mut bytes = Vec::new();
-    while let Ok(Some(chunk)) = response.chunk().await {
-        bytes.extend_from_slice(&chunk);
+    loop {
+        match response.chunk().await {
+            Ok(Some(chunk)) => bytes.extend_from_slice(&chunk),
+            ended => {
+                return Some(Body {
+                    bytes,
+                    is_whole: ended.is_ok(),
+                })
+            }
+        }
         if bytes.len() > cap {
             return None;
         }
     }
-    Some(bytes)
 }
 
 async fn fetch_icon(icon: &Url) -> Option<String> {
@@ -222,11 +234,11 @@ async fn fetch_icon(icon: &Url) -> Option<String> {
         .and_then(|value| value.to_str().ok())
         .map(str::to_string);
     let mime = mime_of(content_type.as_deref(), icon)?;
-    let bytes = read_capped(response, MAX_ICON_BYTES).await?;
-    if bytes.is_empty() {
+    let body = read_capped(response, MAX_ICON_BYTES).await?;
+    if body.bytes.is_empty() || !body.is_whole {
         return None;
     }
-    Some(data_url(&mime, &bytes))
+    Some(data_url(&mime, &body.bytes))
 }
 
 async fn fetch_page(page: &Url) -> Option<String> {
@@ -234,8 +246,8 @@ async fn fetch_page(page: &Url) -> Option<String> {
     if !response.status().is_success() {
         return None;
     }
-    let bytes = read_capped(response, MAX_PAGE_BYTES).await?;
-    Some(String::from_utf8_lossy(&bytes).into_owned())
+    let body = read_capped(response, MAX_PAGE_BYTES).await?;
+    Some(String::from_utf8_lossy(&body.bytes).into_owned())
 }
 
 pub(crate) async fn find_icon(page: Url) -> Option<String> {
@@ -398,6 +410,36 @@ mod tests {
             },
             serde_json::json!({ "origin": "http://localhost:5173", "src": null }),
         );
+    }
+
+    async fn icon_served_with(declared_length: usize) -> Option<String> {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("binds");
+        let port = listener.local_addr().expect("address").port();
+        let served = tokio::spawn(async move {
+            let (mut stream, _) = listener.accept().await.expect("accepts");
+            let mut request = [0u8; 1024];
+            let _ = stream.read(&mut request).await;
+            let head = format!(
+                "HTTP/1.1 200 OK\r\ncontent-type: image/png\r\ncontent-length: {declared_length}\r\n\r\n"
+            );
+            stream.write_all(head.as_bytes()).await.expect("head");
+            stream.write_all(&[1, 2, 3]).await.expect("body");
+        });
+        let icon = fetch_icon(&url(&format!("http://127.0.0.1:{port}/icon.png"))).await;
+        served.await.expect("served");
+        icon
+    }
+
+    #[tokio::test]
+    async fn an_icon_cut_while_it_downloads_is_not_kept() {
+        assert_eq!(
+            icon_served_with(3).await.as_deref(),
+            Some("data:image/png;base64,AQID")
+        );
+        assert_eq!(icon_served_with(300).await, None);
     }
 
     #[test]

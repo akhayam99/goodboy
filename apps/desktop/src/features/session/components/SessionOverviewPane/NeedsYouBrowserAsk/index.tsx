@@ -2,7 +2,7 @@ import { Button } from '@goodboy/ui';
 import type { BrowserLend } from '../../../../../store/slices/browser-lend/types';
 import { actionButtonLookOf } from '../../../../actions/actionButtonLookOf';
 import { openAskedTab } from '../../../../browser/openAskedTab';
-import { OPEN_TAB, askWaitingTextOf } from '../../../../browser/lendWords';
+import { OPEN_TAB, lendWaitingTextOf } from '../../../../browser/lendWords';
 import { NeedsYouTile } from '../../MoveCard/NeedsYouTile';
 
 type Props = {
@@ -11,17 +11,13 @@ type Props = {
 };
 
 export const NeedsYouBrowserAsk = ({ lend, isPrimary }: Props) => {
-  const { ask } = lend;
-  if (ask === null) {
-    return null;
-  }
   const look = actionButtonLookOf({ verb: OPEN_TAB, variant: isPrimary ? 'primary' : 'quiet' });
   return (
     <NeedsYouTile
-      moveId={`browser-ask:${ask.id}`}
+      moveId={`browser-ask:${lend.ask?.id ?? lend.tabId}`}
       sentKey={null}
       isPrimary={isPrimary}
-      title={askWaitingTextOf({ ask, origin: lend.origin })}
+      title={lendWaitingTextOf({ lend })}
       meta=""
       actions={
         <Button

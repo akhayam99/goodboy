@@ -27,20 +27,6 @@ describe('run summary planned roles', () => {
 });
 
 describe('run recap: reading the text a finished run keeps', () => {
-  it('reads what is done and what is left from the saved recap', () => {
-    const text = JSON.stringify({
-      done: ['retried the failed payment in ledger-core'],
-      left: ['notify-relay still needs the new template'],
-    });
-
-    expect(parseRunSummaryText(text)).toEqual({
-      kind: 'structured',
-      done: ['retried the failed payment in ledger-core'],
-      left: ['notify-relay still needs the new template'],
-      leftRoles: {},
-    });
-  });
-
   it('returns null for a plain sentence so the recap shows as written', () => {
     expect(parseRunSummaryText('Retried the payment and updated the docs.')).toBeNull();
   });

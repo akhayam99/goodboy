@@ -1,6 +1,6 @@
 {
   "name": "@goodboy/desktop",
-  "version": "0.66.9",
+  "version": "0.66.10",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node --max-old-space-size=8192 node_modules/typescript/bin/tsc --noEmit",
     "test": "vitest run --project unit --passWithNoTests",
     "test:perf": "vitest run --project perf --passWithNoTests",
     "test:a11y": "vitest run --project a11y",
@@ -49,10 +49,10 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "axe-core": "^4.14.0",
-    "happy-dom": "^20.14.5",
+    "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.6.3",
     "vite": "8.3.8",
-    "vitest": "4.1.10"
+    "vitest": "4.1.12"
   }
 }

@@ -1,5 +1,7 @@
 use std::collections::HashMap;
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
+
+use sha2::{Digest, Sha256};
 
 use crate::integrations::http::{client, require_secure_scheme, send_retrying, TransportFailure};
 
@@ -84,7 +86,39 @@ pub(crate) async fn fetch_body(url: &reqwest::Url) -> Result<String, CalendarErr
 
 struct Fetched {
     at_ms: i64,
-    body: String,
+    body: Arc<str>,
+}
+
+type BodyDigest = [u8; 32];
+
+fn digest_of(body: &str) -> BodyDigest {
+    Sha256::digest(body.as_bytes()).into()
+}
+
+fn unreadable() -> &'static Mutex<HashMap<String, (BodyDigest, CalendarError)>> {
+    static UNREADABLE: OnceLock<Mutex<HashMap<String, (BodyDigest, CalendarError)>>> =
+        OnceLock::new();
+    UNREADABLE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+pub(crate) fn failure_of(id: &str, body: &str) -> Option<CalendarError> {
+    let unreadable = unreadable().lock().ok()?;
+    let (digest, error) = unreadable.get(id)?;
+    (*digest == digest_of(body)).then(|| error.clone())
+}
+
+pub(crate) fn remember_failure(id: &str, body: &str, error: &CalendarError) {
+    let Ok(mut unreadable) = unreadable().lock() else {
+        return;
+    };
+    unreadable.insert(id.to_string(), (digest_of(body), error.clone()));
+}
+
+fn forget_failure(id: &str) {
+    let Ok(mut unreadable) = unreadable().lock() else {
+        return;
+    };
+    unreadable.remove(id);
 }
 
 fn bodies() -> &'static Mutex<HashMap<String, Fetched>> {
@@ -92,13 +126,14 @@ fn bodies() -> &'static Mutex<HashMap<String, Fetched>> {
     BODIES.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-pub(crate) fn fresh_body(id: &str, now_ms: i64) -> Option<String> {
+pub(crate) fn fresh_body(id: &str, now_ms: i64) -> Option<Arc<str>> {
     let bodies = bodies().lock().ok()?;
     let fetched = bodies.get(id)?;
     (now_ms - fetched.at_ms < FRESH_FOR_MS).then(|| fetched.body.clone())
 }
 
-pub(crate) fn remember_body(id: &str, body: &str, now_ms: i64) {
+pub(crate) fn remember_body(id: &str, body: Arc<str>, now_ms: i64) {
+    forget_failure(id);
     let Ok(mut bodies) = bodies().lock() else {
         return;
     };
@@ -106,12 +141,13 @@ pub(crate) fn remember_body(id: &str, body: &str, now_ms: i64) {
         id.to_string(),
         Fetched {
             at_ms: now_ms,
-            body: body.to_string(),
+            body,
         },
     );
 }
 
 pub(crate) fn forget_body(id: &str) {
+    forget_failure(id);
     let Ok(mut bodies) = bodies().lock() else {
         return;
     };
@@ -189,7 +225,7 @@ mod tests {
     #[test]
     fn a_fetched_body_stays_fresh_for_fifteen_minutes() {
         let id = "fresh-test-0123456789abcdef";
-        remember_body(id, "BODY", 1_000);
+        remember_body(id, "BODY".into(), 1_000);
         assert_eq!(
             fresh_body(id, 1_000 + FRESH_FOR_MS - 1).as_deref(),
             Some("BODY")
@@ -197,5 +233,19 @@ mod tests {
         assert_eq!(fresh_body(id, 1_000 + FRESH_FOR_MS), None);
         forget_body(id);
         assert_eq!(fresh_body(id, 1_001), None);
+    }
+
+    #[test]
+    fn a_body_that_failed_is_known_until_the_feed_sends_another() {
+        let id = "failed-test-0123456789abcdef";
+        let error = CalendarError::Parse("broken".to_string());
+        remember_failure(id, "BAD", &error);
+        assert_eq!(failure_of(id, "BAD"), Some(error.clone()));
+        assert_eq!(failure_of(id, "GOOD"), None);
+        remember_body(id, "GOOD".into(), 1_000);
+        assert_eq!(failure_of(id, "BAD"), None);
+        remember_failure(id, "BAD", &error);
+        forget_body(id);
+        assert_eq!(failure_of(id, "BAD"), None);
     }
 }

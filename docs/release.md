@@ -19,14 +19,32 @@ There are two targets, both attached to the same draft release:
 
 ## How it works
 
-- Pushing a tag `v*` triggers `.github/workflows/release.yml`. It builds the
-  universal `.dmg` with `tauri-action` and creates a **draft** GitHub Release.
-  Signing and notarization run on their own from the six `APPLE_*` secrets. If
-  those secrets were ever removed, the build would still pass and produce an
-  unsigned `.dmg`. Before bundling, Tauri runs `pnpm build:bundle`, which is
-  `vite build` only. The tagged commit already passed the full typecheck, tests
-  included, in CI on its pull request, and a second `tsc` on the release runner
-  ran out of the default Node heap.
+- Pushing a tag `v*` triggers `.github/workflows/release.yml`. macOS takes two
+  jobs on two runners, so the only dependency that runs next to a signing key
+  is the Tauri CLI.
+- The `build` job has no secret and a read-only token. It compiles the two
+  helpers and the universal app, unsigned, and packs `Goodboy.app` in a tar,
+  because a workflow artifact loses file modes. The tar is the artifact
+  `goodboy-unsigned-app`, and its SHA-256 is an output of the job. Before
+  compiling, Tauri runs `pnpm build:bundle`, which is `vite build` only. The
+  tagged commit already passed the full typecheck, tests included, in CI on its
+  pull request, and a second `tsc` on the release runner ran out of the default
+  Node heap.
+- The `sign` job compiles nothing and installs no package. It checks the digest,
+  takes the three binaries out of the tar and signs the helpers. Then
+  `tauri bundle` puts the app together again from the checkout, signs it with
+  `Entitlements.plist`, notarizes and staples it, and makes the `.dmg`, the
+  updater archive and its signature. `scripts/fetch-tauri-cli.mjs` downloads the CLI at the version of
+  `pnpm-lock.yaml` and refuses it when the hash differs. Rust is installed only
+  because the CLI asks `cargo metadata` where the target folder is.
+- `sign` then checks the team and the stapled ticket, and only after that
+  `scripts/release-draft.mjs` creates the **draft** GitHub Release and uploads
+  the four macOS files, `latest.json` last. A missing certificate or ticket stops
+  the job before the draft, so nothing unsigned is ever uploaded.
+- `sign` can run again alone. macOS runners are scarce, so a job can wait 15
+  minutes and end as cancelled. Use **Re-run failed jobs**: it keeps the result
+  of `build`, and the artifact lives for 30 days, as long as GitHub allows a
+  re-run. A second run finds the draft and replaces its own files.
 - The Linux job builds `Goodboy_<version>_amd64.AppImage`,
   `Goodboy_<version>_amd64.deb` and `Goodboy-<version>-1.x86_64.rpm` in parallel
   with macOS and uploads them as the workflow artifact `goodboy-linux-bundles`.
@@ -34,15 +52,15 @@ There are two targets, both attached to the same draft release:
   `dpkg-shlibdeps` reads the binary and builds the deb's dependency list. That
   list includes `libc6 (>= 2.39)`, and that is what sets the minimum above.
   Moving the runner to an older Ubuntu is the way to lower it.
-- The `attach` job runs only when both the macOS and the Linux job succeeded
-  (`needs: [macos, linux]`). It finds the draft macOS created by tag with
+- The `attach` job runs only when both the `sign` and the `linux` job succeeded
+  (`needs: [sign, linux]`). It finds the draft `sign` created by tag with
   `gh release view`, because the REST release list can omit a draft, and it
   counts the releases of that tag with `gh release list`. It refuses to go on
   unless exactly one release has the tag and that release is still a draft.
   It then uploads the three Linux files by release id through the REST asset
   upload endpoint, deleting an asset of the same name first, so nothing
   resolves the draft through the list. It checks that all seven assets are on
-  the draft. macOS alone owns the release: name, body, `latest.json` and the
+  the draft. `sign` alone owns the release: name, body, `latest.json` and the
   signatures. Nothing here publishes the draft, so a red Linux or macOS job
   leaves a draft that is missing assets and never a public partial release. A
   red job means do not publish that draft. Re-run the failed jobs; the attach
@@ -102,6 +120,19 @@ official version number is used up. The rc (release candidate) is a practice
 run that can fail in a place you can throw away. Rc tags and their draft
 pre-releases are the only release artifacts you may delete.
 
+A change to `release.yml`, to a script it runs or to the version of the
+Tauri CLI needs an rc before the next real tag. No pull request check runs the
+`sign` job, because it needs the keys. A red step in `sign` tells where to look:
+
+| Red step                           | Look at                                                                |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| check the digest                   | the artifact, not the code: run all jobs again                         |
+| fetch the tauri cli                | the npm registry, or a lock file without the Apple silicon binary      |
+| sign the helpers                   | the certificate, its password or the identity                          |
+| bundle, sign and notarize          | the last line of the log: codesign, the answer of Apple, or the `.dmg` |
+| check the signature and the ticket | a wrong team, or a ticket that was not stapled                         |
+| write the draft release            | a release of the same tag that is already published or doubled         |
+
 An rc is verified when Gatekeeper accepts the app from a normal double-click,
 `spctl` reports `accepted, source=Notarized Developer ID`, and
 `xcrun stapler validate` passes on the app. The rc proves
@@ -134,13 +165,13 @@ Repo secrets on `akhayam99/goodboy` (already set):
 | `APPLE_PASSWORD`             | app-specific password for that Apple ID (not the login) |
 | `APPLE_TEAM_ID`              | `M3R9H4QX65`                                            |
 
-`tauri-action` reads these env vars, then signs and notarizes with no extra
-workflow logic. To rotate the cert, export the `.p12` again from Keychain
-Access ("My Certificates", right-click the Developer ID cert, Export). Then run
+The `sign` job of `release.yml` gives them to two steps: `sign the helpers` gets
+the certificate, and `bundle, sign and notarize` gets all six and the updater
+key. To rotate the cert, export the `.p12` again from Keychain Access ("My Certificates", right-click the Developer ID cert, Export). Then run
 `base64 -i cert.p12 | gh secret set APPLE_CERTIFICATE --repo akhayam99/goodboy`
 and update `APPLE_CERTIFICATE_PASSWORD`.
 
-The macOS `tauri-action` step and the Linux build step both set `GOODBOY_BUILD_SHA` to the release commit. The
+The macOS `build` job and the Linux build step both set `GOODBOY_BUILD_SHA` to the release commit. The
 `app_platform` command bakes its first 12 characters into the binary, and bug
 reports show them as the build. A local build has no value and reports `dev`.
 
@@ -235,8 +266,11 @@ Homebrew removes the quarantine attribute when it installs the cask.
 
 1. The public repo `akhayam99/homebrew-tap` holds the cask (the `homebrew-`
    prefix is required, and users type `akhayam99/tap`).
-2. On publish, the `homebrew` workflow renders the cask from
-   `packaging/goodboy.rb` and pushes it to `Casks/goodboy.rb` in the tap.
+2. On publish, the `verify` job of the `homebrew` workflow downloads the dmg on
+   a macOS runner. It stops unless the app inside is signed with a Developer ID
+   of the team above and carries a stapled ticket. Only then does the `bump` job,
+   on Linux, render the cask from `packaging/goodboy.rb` with the hash of that
+   same file and push it to `Casks/goodboy.rb` in the tap.
 3. It authenticates with the `HOMEBREW_TAP_TOKEN` secret on `akhayam99/goodboy`
    (fine-grained PAT, `contents: write` on the tap repo).
 4. The `released` event has not always fired when a draft was published (it
@@ -253,9 +287,54 @@ expected skip. Check the run, fix it and re-run it before you call the release
 done. An expired token goes to the owner, because agents are not allowed to
 rotate secrets.
 
+macOS runners are scarce, so `verify` can wait 15 minutes and end as cancelled.
+The tap is untouched then. Start the workflow again with the tag, as in step 4:
+running it twice for one tag is safe, because an unchanged cask makes no commit.
+A `verify` that is red on `codesign` or `stapler` is different: do not run it
+again. Compare the published dmg with the one checked before publishing and
+tell the owner.
+
+## Protect the release
+
+These are settings of the repository on GitHub. No file here can change them and
+only the owner can. All of them start from the **Settings** tab.
+
+1. **Only the owner makes a release tag.** Rules → Rulesets → New ruleset → New
+   tag ruleset. Set it to Active, add the target pattern `v*`, and turn on
+   Restrict creations, Restrict updates and Restrict deletions. In the bypass
+   list put the Repository admin role and nothing else. The rc tags match `v*`
+   too, so whoever cuts a release uses the owner's account.
+2. **Only a release tag reaches the signing keys.** The `sign` job already names
+   the environment `release`. GitHub creates it, empty and with no rule, the
+   first time the job runs, and until you fill it the job gets the repository
+   secrets as before. So the rest is settings, in this order:
+   1. Environments → `release`, or New environment with that name when it is not
+      there yet. Under Deployment branches and tags choose Selected branches and
+      tags, and add the tag rule `v*`. Required reviewers is optional: it asks
+      for one click on each release and each rc.
+   2. Add the six `APPLE_*` secrets and the two `TAURI_*` secrets to that
+      environment. GitHub never shows a stored value, so take them from where you
+      keep the originals. If the original of the updater key is lost, stop here:
+      installed apps accept updates from that key only.
+   3. Cut an rc and check that it is signed and notarized. A secret of the
+      environment wins over a repository secret of the same name.
+   4. Delete the eight secrets under Secrets and variables → Actions →
+      Repository secrets. Until this step any branch can still read them.
+
+   `HOMEBREW_TAP_TOKEN` and `VERCEL_TOKEN` stay repository secrets, because their
+   workflows also run from `main` or from a pull request.
+
+3. **A published file never changes.** General → Releases → Enable release
+   immutability. A draft can still take files, so the release steps stay the same.
+   After publishing, a wrong file means a new version.
+4. **Every action is pinned.** Actions → General → Require actions to be pinned to
+   a full-length commit SHA. Our workflows already are, and
+   `scripts/workflow-safety.test.mjs` keeps them so. Open a pull request right
+   after and read its checks: the rule also covers an action used inside another.
+
 ## Troubleshooting
 
-- **Build fails in the universal step**: most likely the workspace deps were not
+- **`build` fails in `build the unsigned app`**: most likely the workspace deps were not
   built before `tauri build`. The workflow runs
   `pnpm turbo run build --filter=@goodboy/desktop^...` first. So a new
   workspace package must be a dependency of `@goodboy/desktop`.

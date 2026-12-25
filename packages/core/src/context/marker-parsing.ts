@@ -240,13 +240,13 @@ export const extractDecisionOps = (text: string): ReadonlyArray<ExtractedDecisio
 };
 
 function parseQuestionAttrs(raw: string): Record<string, string> {
-  const attrs: Record<string, string> = {};
+  const attrs: Array<readonly [string, string]> = [];
   QUESTION_ATTR_RE.lastIndex = 0;
   let m: RegExpExecArray | null;
   while ((m = QUESTION_ATTR_RE.exec(raw)) !== null) {
-    attrs[m[1]!] = m[2] ?? '';
+    attrs.push([m[1] ?? '', m[2] ?? '']);
   }
-  return attrs;
+  return Object.fromEntries(attrs);
 }
 
 function extractQuestions(rawText: string): ReadonlyArray<ExtractedQuestion> {
@@ -365,20 +365,20 @@ export const extractHandoff = (assistantText: string): ExtractedHandoff | null =
 };
 
 function parseHandoffAttrs(inner: string): Record<string, string> {
-  const out: Record<string, string> = {};
   if (inner.length > 1000) {
-    return out;
+    return {};
   }
+  const pairs: Array<readonly [string, string]> = [];
   HANDOFF_ATTR_RE.lastIndex = 0;
   let m: RegExpExecArray | null;
   while ((m = HANDOFF_ATTR_RE.exec(inner)) !== null) {
     const key = (m[1] ?? '').toLowerCase();
     const value = m[2] ?? m[3] ?? m[4] ?? '';
     if (key.length > 0) {
-      out[key] = value;
+      pairs.push([key, value]);
     }
   }
-  return out;
+  return Object.fromEntries(pairs);
 }
 
 export type ExtractedCommentResolution = {

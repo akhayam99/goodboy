@@ -29,9 +29,8 @@ export const NextStepScene = () => {
         <AutoNextAction
           sessionId={AUTO_SESSION.id}
           rootAgentId={view.tree.rootAgentId}
-          action={nextStep.action}
+          action={nextStep}
           untold={null}
-          isSecondary={false}
           onUntold={() => undefined}
         />
       </div>

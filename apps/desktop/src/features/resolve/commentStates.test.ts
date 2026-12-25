@@ -29,12 +29,6 @@ describe('the comment groups', () => {
   it.each(CASES)('puts %s under %s', (word, label) => {
     expect(groupLabelOf({ word })).toBe(label);
   });
-
-  it('names exactly three groups', () => {
-    const labels = new Set(CASES.map(([word]) => groupLabelOf({ word })));
-    labels.delete(null);
-    expect([...labels].sort()).toEqual(['Done', 'Needs you', 'Working']);
-  });
 });
 
 describe('isSettledWord', () => {

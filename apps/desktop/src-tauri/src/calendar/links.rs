@@ -13,6 +13,8 @@ const SLACK_HOST: &str = "app.slack.com";
 const SLACK_HUDDLE_PATH: &str = "/huddle";
 const LINK_START: &str = "https://";
 const LINK_ENDS: [char; 9] = ['<', '>', '"', '\'', '(', ')', '[', ']', '|'];
+const MAX_LINK_BYTES: usize = 8_192;
+const MAX_NESTED_LINKS: usize = 4;
 const LINK_TRAILERS: [char; 6] = ['.', ',', ';', ':', '!', '?'];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -23,7 +25,7 @@ pub(crate) struct CallLink {
 
 pub(crate) fn https_url(text: &str) -> Option<reqwest::Url> {
     let text = text.trim();
-    if require_secure_scheme(text).is_err() {
+    if text.len() > MAX_LINK_BYTES || require_secure_scheme(text).is_err() {
         return None;
     }
     let url = reqwest::Url::parse(text).ok()?;
@@ -57,13 +59,12 @@ pub(crate) fn is_trusted_call_url(url: &reqwest::Url) -> bool {
 }
 
 fn links_in(text: &str) -> impl Iterator<Item = &str> {
-    text.match_indices(LINK_START).map(move |(index, _)| {
-        let rest = &text[index..];
-        let end = rest
-            .find(|character: char| character.is_whitespace() || LINK_ENDS.contains(&character))
-            .unwrap_or(rest.len());
-        rest[..end].trim_end_matches(LINK_TRAILERS)
-    })
+    text.split(|character: char| character.is_whitespace() || LINK_ENDS.contains(&character))
+        .flat_map(|word| {
+            word.match_indices(LINK_START)
+                .take(MAX_NESTED_LINKS)
+                .map(|(index, _)| word[index..].trim_end_matches(LINK_TRAILERS))
+        })
 }
 
 fn trusted_link_in(text: &str) -> Option<reqwest::Url> {

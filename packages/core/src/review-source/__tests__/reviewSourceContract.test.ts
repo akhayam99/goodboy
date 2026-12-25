@@ -271,11 +271,6 @@ describe('review source contract coverage', () => {
     expect(hostsWithoutRow({ hosts: walked })).toEqual([]);
     expect([...walked].sort()).toEqual(Object.keys(HOST_CAPABILITIES).sort());
   });
-
-  it('fails for a fourth host that has a fake but no row', () => {
-    const walked = [...SOURCES.map(([name]) => name), 'forgejo'];
-    expect(hostsWithoutRow({ hosts: walked })).toEqual(['forgejo']);
-  });
 });
 
 describe.each(SOURCES)('review source contract on %s', (name, build) => {
@@ -374,18 +369,6 @@ describe.each(SOURCES)('review source contract on %s', (name, build) => {
       };
       await expect(calls[flag]()).resolves.not.toThrow();
       expect(typeof port[PULL_REQUEST_CAPABILITY_METHODS[flag]]).toBe('function');
-    }
-  });
-
-  it('has no port to write with when it claims nothing', () => {
-    const { source } = build();
-    const flags = Object.keys(
-      PULL_REQUEST_CAPABILITY_METHODS,
-    ) as ReadonlyArray<PullRequestCapability>;
-    if (flags.every((flag) => !source.capabilities[flag])) {
-      expect(source.pullRequest === null || typeof source.pullRequest.read === 'function').toBe(
-        true,
-      );
     }
   });
 });

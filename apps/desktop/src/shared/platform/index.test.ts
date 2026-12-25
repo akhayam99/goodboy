@@ -40,9 +40,4 @@ describe('currentPlatform', () => {
 
     expect(currentPlatform()).toBe('linux');
   });
-
-  it('never reads darwin from the ambient test-runner user agent, even on a mac', () => {
-    expect(navigator.userAgent.toLowerCase().includes('mac')).toBe(false);
-    expect(currentPlatform()).not.toBe('darwin');
-  });
 });

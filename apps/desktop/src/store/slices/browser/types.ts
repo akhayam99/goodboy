@@ -62,6 +62,10 @@ export type SessionTabParams = {
   readonly tabId: string;
 };
 
+export type CloseTabParams = SessionTabParams & {
+  readonly returnToId?: string | null;
+};
+
 export type LiveTabParams = SessionTabParams & {
   readonly liveId: string;
 };

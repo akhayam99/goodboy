@@ -8,6 +8,7 @@ import type {
   ProviderRunId,
   SessionId,
 } from '@goodboy/types';
+import { ruleRefusalOf } from '@goodboy/core/permissions';
 import { invokePermissionRuleUpsert } from '../../../features/permissions/permissions';
 import { recordPermissionDecision } from './recordPermissionDecision';
 import type { GetFn } from './types';
@@ -44,6 +45,10 @@ export const resolvePermissionRequest = (get: GetFn) => {
       const ruleDecision: PermissionDecisionKind = scope === 'deny' ? 'deny' : 'allow';
       const ruleScope = scope === 'deny' ? 'session' : scope;
       const rulePattern = pattern ?? { tool: toolName };
+      const refusal = ruleRefusalOf({ pattern: rulePattern, decision: ruleDecision });
+      if (refusal !== null) {
+        throw new Error(refusal);
+      }
       const stored = await invokePermissionRuleUpsert({
         scope: ruleScope,
         ...(ruleScope === 'workspace' ? { workspaceId: session.workspaceId } : {}),

@@ -9,6 +9,16 @@ const NON_INTERACTIVE_EDITOR: &str = "true";
 const BATCH_SSH_COMMAND: &str = "ssh -oBatchMode=yes";
 const DENY_EXT_PROTOCOL: [&str; 2] = ["-c", "protocol.ext.allow=never"];
 pub(crate) const END_OF_OPTIONS: &str = "--end-of-options";
+const NO_TEXTCONV: &str = "--no-textconv";
+const NO_DIFF_PROGRAMS: [&str; 2] = ["--no-ext-diff", NO_TEXTCONV];
+const DIFF_VERBS: [&str; 6] = [
+    "diff",
+    "diff-tree",
+    "diff-index",
+    "diff-files",
+    "log",
+    "show",
+];
 const INHERITED_REPO_ENV: [&str; 3] = ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"];
 const NETWORK_VERBS: [&str; 8] = [
     "fetch",
@@ -271,9 +281,13 @@ impl Git {
             .join(" ")
     }
 
-    fn verb(&self) -> Option<String> {
-        let mut args = self.args.iter().map(|arg| arg.to_string_lossy());
-        while let Some(arg) = args.next() {
+    fn verb_index(&self) -> Option<usize> {
+        let mut args = self
+            .args
+            .iter()
+            .map(|arg| arg.to_string_lossy())
+            .enumerate();
+        while let Some((index, arg)) = args.next() {
             if arg == "-c" || arg == "-C" {
                 args.next();
                 continue;
@@ -281,9 +295,29 @@ impl Git {
             if arg.starts_with('-') {
                 continue;
             }
-            return Some(arg.into_owned());
+            return Some(index);
         }
         None
+    }
+
+    fn verb(&self) -> Option<String> {
+        self.verb_index()
+            .map(|index| self.args[index].to_string_lossy().into_owned())
+    }
+
+    fn args_without_diff_programs(&self) -> Vec<OsString> {
+        let mut args = self.args.clone();
+        let Some(index) = self.verb_index() else {
+            return args;
+        };
+        let verb = args[index].to_string_lossy().into_owned();
+        if DIFF_VERBS.contains(&verb.as_str()) {
+            args.splice(index + 1..index + 1, NO_DIFF_PROGRAMS.map(OsString::from));
+        }
+        if verb == "blame" {
+            args.insert(index + 1, OsString::from(NO_TEXTCONV));
+        }
+        args
     }
 
     fn slow_label(&self) -> String {
@@ -334,9 +368,14 @@ impl Git {
         }
         command.args(DENY_EXT_PROTOCOL);
         if let Some(cwd) = &self.cwd {
-            command.args(crate::repo_trust::untrusted_git_config(cwd));
+            let git_use = match self.class() {
+                GitClass::Read => crate::repo_trust::GitUse::Look,
+                _ => crate::repo_trust::GitUse::Write,
+            };
+            let overrides = crate::repo_trust::untrusted_git_config(cwd, git_use);
+            command.args(overrides.args).envs(overrides.envs);
         }
-        command.args(&self.args);
+        command.args(self.args_without_diff_programs());
         if let Some(cwd) = &self.cwd {
             command.current_dir(cwd);
         }
@@ -810,7 +849,7 @@ mod tests {
 
         assert_eq!(
             fake.work_file("fake-git-argv.txt").unwrap(),
-            "-c\nprotocol.ext.allow=never\n-c\ncore.pager=cat\nlog\n"
+            "-c\nprotocol.ext.allow=never\n-c\ncore.pager=cat\nlog\n--no-ext-diff\n--no-textconv\n"
         );
         assert_eq!(recorded_env(&fake, "GH_TOKEN"), "ghp_fixture");
         let cwd = recorded_env(&fake, "cwd");

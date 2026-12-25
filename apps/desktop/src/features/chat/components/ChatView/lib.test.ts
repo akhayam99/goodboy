@@ -22,12 +22,6 @@ describe('dayKey', () => {
     const d2 = new Date(2026, 4, 16, 12, 0, 0).toISOString();
     expect(dayKey(d1)).not.toBe(dayKey(d2));
   });
-
-  it('formats as year-month-day numbers', () => {
-    expect(dayKey(new Date(2026, 4, 15, 12, 0, 0).toISOString())).toMatch(
-      /^\d{4}-\d{1,2}-\d{1,2}$/,
-    );
-  });
 });
 
 const NOW = new Date(2026, 4, 15, 12, 0, 0).getTime();

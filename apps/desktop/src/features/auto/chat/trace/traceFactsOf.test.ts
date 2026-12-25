@@ -49,7 +49,10 @@ describe('traceFactsOf', () => {
   });
 
   it('keeps waiting for approval after you ask for changes or a revision fails', () => {
-    const asked = { ...WAITING, sentChange: { artifactId: 'artifact-plan', revision: 1 } };
+    const asked = {
+      ...WAITING,
+      sentChange: { artifactId: 'artifact-plan', revision: 1, isChange: true },
+    };
     const planner = aDelegation({
       key: 'planner-2',
       role: 'planner',

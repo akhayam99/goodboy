@@ -19,7 +19,6 @@ const EXTERNAL_TARGET = /^[a-z][a-z0-9+.-]*:/;
 const ALLOWLIST_REASON_BY_REF = new Map([
   ['PascalCase', { kind: 'vocabulary', reason: 'naming convention name' }],
   ['SCREAMING_SNAKE_CASE', { kind: 'vocabulary', reason: 'naming convention name' }],
-  ['M3R9H4QX65', { kind: 'vocabulary', reason: 'apple signing team id' }],
   ['UpsertSessionParams', { kind: 'vocabulary', reason: 'illustrative params type' }],
   ['defaultProps', { kind: 'vocabulary', reason: 'react api named as forbidden' }],
   ['source.md', { kind: 'vocabulary', reason: 'file a created artifact holds at run time' }],

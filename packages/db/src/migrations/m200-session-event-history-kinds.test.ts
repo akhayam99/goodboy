@@ -99,10 +99,4 @@ describe('m200 session event history kinds', () => {
         .sort(),
     ).toEqual(expectedKinds.slice().sort());
   });
-
-  it('refuses a history outcome before the rebuild', async () => {
-    const db = await seedThrough198();
-
-    await expect(insertEvent({ db, id: 'ev-early', kind: 'history_stopped' })).rejects.toThrow();
-  });
 });

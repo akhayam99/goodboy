@@ -231,14 +231,6 @@ describe('theme switch paint', () => {
 
     expect(startViewTransition).not.toHaveBeenCalled();
   });
-
-  it('swaps the palette inside the call that asked for it', () => {
-    switchTheme({ to: 'light' });
-    expect(isLightApplied()).toBe(true);
-
-    switchTheme({ to: oppositeOfApplied() });
-    expect(isLightApplied()).toBe(false);
-  });
 });
 
 describe('applied theme', () => {

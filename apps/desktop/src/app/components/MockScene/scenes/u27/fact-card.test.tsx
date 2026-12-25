@@ -1,17 +1,11 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { MOCK_SCENES } from '../../registry';
 import { U27_FACT_CARD_SCENES } from './fact-card';
 
 afterEach(cleanup);
 
 describe('fact card scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U27_FACT_CARD_SCENES)).toEqual(['fact-card']);
-    expect(MOCK_SCENES['fact-card']).toBe(U27_FACT_CARD_SCENES['fact-card']);
-  });
-
   it('opens every card at once with header, state, facts and footnote', () => {
     const Scene = U27_FACT_CARD_SCENES['fact-card'];
     render(<Scene />);

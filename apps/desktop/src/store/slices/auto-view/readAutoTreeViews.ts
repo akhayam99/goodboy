@@ -250,7 +250,7 @@ export const readAutoTreeViews = async ({
         readMessages: readMessagesOf({ tree, accepted, delegations }),
         requests: requestMessagesOf({ tree, accepted }),
         askTimes: askTimesOf({ tree, rows: [...pending, ...accepted] }),
-        sentChange: sentChangeOf({ tree, rows: [...pending, ...accepted] }),
+        sentChange: sentChangeOf({ tree, rows: [...pending, ...claimed, ...accepted] }),
         droppedMessageIds: droppedMessageIdsOf({ tree, pending }),
         deliveredResults: deliveredResultsOf({ accepted }),
         rootAsk,

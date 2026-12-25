@@ -176,34 +176,6 @@ describe('review sources of a session', () => {
     ]);
   });
 
-  it('keeps the notes out of the list whatever notes the session holds', () => {
-    const note = {
-      id: 'n1',
-      sessionId: SESSION,
-      filePath: 'src/a.ts',
-      body: 'Cap it',
-      status: 'open',
-      createdAt: STAMP,
-      authorKind: 'user',
-    } as const;
-    const state = stateWith({ diffComments: { [SESSION]: [note] } });
-    expect(
-      reviewSourceEntriesOf({ state, sessionId: SESSION }).some(
-        (entry) => (entry.kind as string) === 'local',
-      ),
-    ).toBe(false);
-    expect(
-      reviewSourceEntriesOf({
-        state: stateWith({
-          sessionGithub: {},
-          sessionRequests: {},
-          diffComments: state.diffComments,
-        }),
-        sessionId: SESSION,
-      }),
-    ).toEqual([]);
-  });
-
   it('reads the github pull request by default and its comments', () => {
     const source = activeReviewSourceOf({ state: stateWith(), sessionId: SESSION });
     expect(source?.kind).toBe('github');

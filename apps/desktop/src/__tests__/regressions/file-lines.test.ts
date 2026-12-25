@@ -1,7 +1,9 @@
 // @vitest-environment node
-import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
+import { readdirSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { sourceText } from '../helpers/sourceText';
+import { treeFiles } from '../helpers/treeFiles';
 import {
   IS_UPDATING,
   grownEntries,
@@ -17,6 +19,8 @@ const TEST_BASELINE = 'test-file-lines.baseline.json';
 const COMPONENT_CEILING = 250;
 const MODULE_CEILING = 600;
 const TEST_CEILING = 1000;
+
+const UNREAD_DIRECTORIES: ReadonlySet<string> = new Set(['node_modules', 'dist', 'target', 'gen']);
 
 const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([
   'node_modules',
@@ -44,18 +48,8 @@ type PathParams = {
   readonly full: string;
 };
 
-const walk = ({ directory }: WalkParams): ReadonlyArray<string> => {
-  if (!existsSync(directory)) {
-    return [];
-  }
-  return readdirSync(directory).flatMap((entry) => {
-    if (entry === 'node_modules' || entry === 'dist' || entry === 'target' || entry === 'gen') {
-      return [];
-    }
-    const full = join(directory, entry);
-    return statSync(full).isDirectory() ? walk({ directory: full }) : [full];
-  });
-};
+const walk = ({ directory }: WalkParams): ReadonlyArray<string> =>
+  treeFiles({ directory, skipped: UNREAD_DIRECTORIES });
 
 const toPath = ({ full }: PathParams): string => relative(REPO_ROOT, full).split(sep).join('/');
 
@@ -123,7 +117,7 @@ const measureProduct = (): FileCounts =>
       .filter((full) => isProductPath({ full }))
       .flatMap((full) => {
         const path = toPath({ full });
-        const lines = countCodeLines({ text: readFileSync(full, 'utf8') });
+        const lines = countCodeLines({ text: sourceText({ path: full }) });
         return lines > ceilingOf({ path }) ? [[path, lines] as const] : [];
       })
       .sort(([left], [right]) => left.localeCompare(right)),
@@ -135,7 +129,7 @@ const measureTests = (): FileCounts =>
       .flatMap((directory) => walk({ directory }))
       .filter((full) => /\.test\.tsx?$/.test(full))
       .flatMap((full) => {
-        const lines = countCodeLines({ text: readFileSync(full, 'utf8') });
+        const lines = countCodeLines({ text: sourceText({ path: full }) });
         return lines > TEST_CEILING ? [[toPath({ full }), lines] as const] : [];
       })
       .sort(([left], [right]) => left.localeCompare(right)),

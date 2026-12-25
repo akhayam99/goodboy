@@ -7,7 +7,10 @@ use super::event::{
     SourceFailure, SourceKind, SourceRef,
 };
 use super::eventkit::{EventKitSource, EventStore, NativeStore};
-use super::fetch::{checked_link, fetch_body, forget_body, fresh_body, host_of, remember_body};
+use super::fetch::{
+    checked_link, failure_of, fetch_body, forget_body, fresh_body, host_of, remember_body,
+    remember_failure,
+};
 use super::guest_photos::{
     photos_of, request_contacts_access, ContactBook, NativeBook, PhotoCache,
 };
@@ -55,7 +58,29 @@ fn missing_link() -> CalendarError {
     CalendarError::Keychain("the link for this calendar is missing from the Keychain".to_string())
 }
 
-async fn load_ics(id: &str, deps: &Deps) -> Result<IcsSource, CalendarError> {
+type Reader<T> = Arc<dyn Fn(&dyn CalendarSource) -> Result<Vec<T>, CalendarError> + Send + Sync>;
+
+async fn read_body<T: Send + 'static>(
+    id: &str,
+    host: &str,
+    body: &Arc<str>,
+    read: &Reader<T>,
+) -> Result<Vec<T>, CalendarError> {
+    let (id, host, body, read) = (id.to_string(), host.to_string(), body.clone(), read.clone());
+    blocking(move || read(&IcsSource::parse(&id, &host, &body)?))
+        .await
+        .unwrap_or_else(|_| {
+            Err(CalendarError::Failed(
+                "the link sent a broken calendar".to_string(),
+            ))
+        })
+}
+
+async fn read_link<T: Send + 'static>(
+    id: &str,
+    deps: &Deps,
+    read: &Reader<T>,
+) -> Result<Vec<T>, CalendarError> {
     let key = key_of(id)?;
     let vault = deps.vault.clone();
     let link = blocking(move || vault.read(&key))
@@ -65,15 +90,19 @@ async fn load_ics(id: &str, deps: &Deps) -> Result<IcsSource, CalendarError> {
     let host = host_of(&url);
     let now = now_ms();
     if let Some(body) = fresh_body(id, now) {
-        return IcsSource::parse(id, &host, &body);
+        return read_body(id, &host, &body, read).await;
     }
-    let body = fetch_body(&url).await?;
-    let source = IcsSource::parse(id, &host, &body)?;
-    remember_body(id, &body, now);
-    Ok(source)
+    let body: Arc<str> = fetch_body(&url).await?.into();
+    if let Some(error) = failure_of(id, &body) {
+        return Err(error);
+    }
+    let found = read_body(id, &host, &body, read).await;
+    match &found {
+        Ok(_) => remember_body(id, body, now),
+        Err(error) => remember_failure(id, &body, error),
+    }
+    found
 }
-
-type Reader<T> = Arc<dyn Fn(&dyn CalendarSource) -> Result<Vec<T>, CalendarError> + Send + Sync>;
 
 async fn read_one<T: Send + 'static>(
     source: &SourceRef,
@@ -81,8 +110,7 @@ async fn read_one<T: Send + 'static>(
     read: &Reader<T>,
 ) -> Result<Vec<T>, CalendarError> {
     if source.kind == SourceKind::Ics {
-        let ics = load_ics(&source.id, deps).await?;
-        return read(&ics);
+        return read_link(&source.id, deps, read).await;
     }
     let store = deps.store.clone();
     let source_id = source.id.clone();
@@ -187,13 +215,14 @@ pub(crate) async fn add_link_with(
     let url = checked_link(link)?;
     let host = host_of(&url);
     let id = new_link_id();
-    let body = fetch_body(&url).await?;
-    IcsSource::parse(&id, &host, &body)?;
+    let body: Arc<str> = fetch_body(&url).await?.into();
+    let calendars: Reader<CalendarInfo> = Arc::new(|source| source.calendars());
+    read_body(&id, &host, &body, &calendars).await?;
     let key = key_of(&id)?;
     let vault = deps.vault.clone();
     let saved = url.to_string();
     blocking(move || vault.save(&key, &saved)).await??;
-    remember_body(&id, &body, now_ms());
+    remember_body(&id, body, now_ms());
     let label = label.trim();
     Ok(IcsLink {
         label: match label.is_empty() {

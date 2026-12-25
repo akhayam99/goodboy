@@ -429,8 +429,18 @@ Writes name the session and the tab, and wait for the host.
   and never shown; if only its row save is late, the tab is closed and the row
   deleted.
 - A session close forgets the session's live views and its shown pin.
-- A popup the host opened (`browser://tab-opened`) becomes a session tab while
-  the pane is open.
+
+### A window a page opens
+
+- A popup the host opened (`browser://tab-opened`) becomes a session tab beside
+  its opener and shows in front, while the pane is open. A pane that visits the
+  opener visits the popup.
+- When it closes itself (`browser://tab-ended`) its row goes and the opener
+  shows again, a pinned one too. A person who moved to another tab stays there.
+  The app hears this on every page, and a popup that ends before its row was
+  saved leaves none. It does not enter the closed tabs that ⌘⇧T brings back.
+- When it did not open (`browser://popup-refused`) the line under the address
+  says why in one sentence, only while its opener is the shown page.
 
 ## Under the hood
 
@@ -466,6 +476,9 @@ Writes name the session and the tab, and wait for the host.
   (find), `addressOf.test.ts` and `browser/find.rs`.
 - Workspace tabs: `features/browser/workspaceBrowser.test.tsx`,
   `browser/tab_rows/tests.rs`, scene `browser-workspace`.
+- Popups: `showPopupTab.ts`, `endPopupTab.ts` (called by `useEndedPopups` in
+  `NeedsYouAnnouncementBridge`), `popupRefusedText.ts` and `placeAfterClose` in
+  the `browser` slice; `components/BrowserPane/popups.test.tsx`.
 - Scenes, light and dark: `browser-pane`, `browser-pane-tabs`,
   `browser-pane-address`, `browser-pane-field`, `browser-pane-more`,
   `browser-pane-loading`, `browser-pane-find`, `browser-pane-find-missing`.

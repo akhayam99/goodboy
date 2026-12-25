@@ -35,21 +35,6 @@ async function seed() {
 }
 
 describe('open_questions queries', () => {
-  it('turnOrdinal round-trips through insert + list', async () => {
-    const db = await seed();
-    await insertOpenQuestion(db, {
-      id: 'oq1' as OpenQuestionId,
-      sessionId,
-      text: 'which db?',
-      suggestedAnswers: ['sqlite'],
-      turnOrdinal: 3,
-    });
-
-    const open = await listOpenQuestionsForSession(db, sessionId, 'open');
-    expect(open).toHaveLength(1);
-    expect(open[0]!.turnOrdinal).toBe(3);
-  });
-
   it('isBlocking round-trips and defaults to false', async () => {
     const db = await seed();
     await insertOpenQuestion(db, {

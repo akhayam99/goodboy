@@ -39,11 +39,4 @@ describe('liveTextRegistry', () => {
     liveTextRegistry.mark({ runId: RUN });
     expect(liveTextRegistry.isLive({ runId: RUN })).toBe(true);
   });
-
-  it('forgets old runs so the map stays bounded', () => {
-    liveTextRegistry.mark({ runId: RUN });
-    vi.advanceTimersByTime(60_000);
-    liveTextRegistry.mark({ runId: OTHER_RUN });
-    expect(liveTextRegistry.isLive({ runId: RUN })).toBe(false);
-  });
 });

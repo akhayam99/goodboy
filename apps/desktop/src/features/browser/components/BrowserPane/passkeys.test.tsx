@@ -307,7 +307,7 @@ describe('the passkey notice above the tab', () => {
     const notice = await passkeyNotice();
 
     expect(notice.textContent).toContain(
-      "This passkey isn't in Goodboy yet. Sign in another way, then add one here.",
+      "Passkeys saved in iCloud or another app can't open here. Sign in another way, then add one.",
     );
     expect(buttonNamesOf({ notice })).toEqual(['Skip passkey']);
     fireEvent.click(within(notice).getByRole('button', { name: 'Skip passkey' }));

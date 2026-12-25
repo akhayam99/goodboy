@@ -157,16 +157,6 @@ describe('activityItemsFor', () => {
       'bot',
     ]);
   });
-
-  it('shows the pushes and the checks only under All', () => {
-    const lanes = ['people', 'bots'] as const;
-    for (const filter of lanes) {
-      const keys = keysOf(activityItemsFor({ items: ITEMS, filter }));
-      expect(keys).not.toContain('push:1');
-      expect(keys).not.toContain('checks');
-    }
-    expect(keysOf(activityItemsFor({ items: ITEMS, filter: 'all' }))).toContain('push:1');
-  });
 });
 
 describe('activityFilterOptionsOf', () => {

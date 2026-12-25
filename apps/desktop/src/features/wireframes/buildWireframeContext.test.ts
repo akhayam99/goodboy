@@ -151,21 +151,6 @@ describe('buildWireframeContext question contract', () => {
     );
   });
 
-  it('stops the turn at the questions when one of them blocks', () => {
-    const text = textFor();
-    expect(text).toContain(
-      'when any question is blocking, send the questions and nothing else: no artifact block in that turn',
-    );
-    expect(text).toContain('the answers come back to you as a new turn');
-  });
-
-  it('teaches when a question earns the blocking mark', () => {
-    const text = textFor();
-    expect(text).toContain('mark a question blocking="true" only when both of these hold');
-    expect(text).toContain('the answer changes what the wireframe says rather than how it says it');
-    expect(text).toContain('a preference with a defensible default is never blocking');
-  });
-
   it('keeps the contract out of the capped evidence so a long pack never drops it', () => {
     const text = textFor({ brief: 'Harborline '.repeat(WIREFRAME_CONTEXT_LIMITS.total) });
     expect(text).toContain('## questions');

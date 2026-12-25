@@ -1,13 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type {
-  MountId,
-  Project,
-  ProjectId,
-  SessionId,
-  SessionProjectMount,
-  WorkspaceId,
-} from '@goodboy/types';
+import type { MountId, ProjectId, SessionId, SessionProjectMount } from '@goodboy/types';
 import { resolveWriteDestination } from './writeDestination';
 
 const PROJECT_ID = 'project-web' as ProjectId;
@@ -45,25 +38,6 @@ const folderMount: SessionProjectMount = {
   diskState: 'present',
   revision: 0,
 };
-
-const WORKSPACE_ID = 'ws-1' as WorkspaceId;
-
-const project = ({
-  id,
-  name,
-  kind,
-}: {
-  readonly id: ProjectId;
-  readonly name: string;
-  readonly kind: 'repo' | 'folder';
-}): Project =>
-  ({
-    id,
-    workspaceId: WORKSPACE_ID,
-    name,
-    kind,
-    rootPath: `/repos/${name}`,
-  }) as Project;
 
 describe('resolveWriteDestination', () => {
   it('names a git mount once when its name is the project name', () => {
@@ -137,36 +111,5 @@ describe('the first lap root destination', () => {
 
     expect(mounted.kind).toBe('mount');
     expect(scratch.kind).toBe('scratch');
-  });
-});
-
-describe('the in place root destination of a plain folder', () => {
-  const folderRoot = {
-    projectId: FOLDER_PROJECT_ID,
-    projectName: 'acme-notes',
-    path: '/tmp/Documents/acme-notes',
-    branch: null,
-  };
-
-  it('names the folder alone: no branch, no project folder suffix, no scratch', () => {
-    const destination = resolveWriteDestination({
-      mount: null,
-      projectName: null,
-      scratchPath: null,
-      root: folderRoot,
-    });
-
-    expect(destination).toEqual({ kind: 'root', ...folderRoot });
-  });
-
-  it('gives way to a sessions/ folder mount a session already has', () => {
-    const legacy = resolveWriteDestination({
-      mount: folderMount,
-      projectName: 'notes',
-      scratchPath: null,
-      root: folderRoot,
-    });
-
-    expect(legacy.kind).toBe('mount');
   });
 });

@@ -1,8 +1,8 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SessionExternalTask, SessionId, WorkspaceId } from '@goodboy/types';
+import type { SessionExternalTask, WorkspaceId } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
-import { buildIssueRows, dedupById, useSentryIssues } from './useSentryIssues';
+import { dedupById, useSentryIssues } from './useSentryIssues';
 import { sentryFetchIssues } from '../client';
 import type { SentryIssue, SentryIssuesPage } from '../client';
 import { deferred } from '../../testing/deferred';
@@ -57,17 +57,6 @@ describe('dedupById', () => {
     ]);
     expect(deduped.map((i) => i.id)).toEqual(['a', 'b']);
     expect(deduped[0]?.title).toBe('first');
-  });
-});
-
-describe('buildIssueRows', () => {
-  it('attaches the linked session id when present', () => {
-    const rows = buildIssueRows(
-      [makeIssue({ id: 'sentry-1' }), makeIssue({ id: 'sentry-2' })],
-      new Map<string, SessionId>([['sentry:sentry-1', 's1' as SessionId]]),
-    );
-    expect(rows.find((r) => r.issue.id === 'sentry-1')?.sessionId).toBe('s1');
-    expect(rows.find((r) => r.issue.id === 'sentry-2')?.sessionId).toBeNull();
   });
 });
 

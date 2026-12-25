@@ -51,16 +51,6 @@ const CARD_TEXT: ReadonlyArray<readonly [string, string]> = [
 ];
 
 describe('the voice card scenes', () => {
-  it('registers every state with its dark twin, the working row and the picker', () => {
-    const expected = [
-      ...CARD_TEXT.map(([state]) => `voice-card-${state}`),
-      'voice-working-row',
-      'voice-box-picker',
-    ].flatMap((id) => [id, `${id}-dark`]);
-
-    expect(Object.keys(VOICE_CARD_SCENES).sort()).toEqual(expected.sort());
-  });
-
   it.each(
     CARD_TEXT.flatMap(([state, text]) => [`${state}`, `${state}-dark`].map((id) => [id, text])),
   )('draws the %s card over the board', async (id, text) => {

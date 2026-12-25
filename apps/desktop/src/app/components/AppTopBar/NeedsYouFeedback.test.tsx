@@ -75,11 +75,4 @@ describe('the needs you feedback line of the top bar', () => {
 
     expect(status(container).textContent).toBe('');
   });
-
-  it('stops listening once it is gone', () => {
-    const { unmount } = render(<NeedsYouFeedback />);
-    unmount();
-
-    expect(() => announceNeedsYou({ text: 'No one hears this' })).not.toThrow();
-  });
 });

@@ -14,19 +14,22 @@ A tab's facts carry its `state`:
   title and last place, so the tab is still listed.
 
 Hiding frees nothing; only closing frees memory. Two rules close a tab, and
-neither ever closes a shown tab:
+neither ever closes a shown tab or the page behind a shown popup:
 
 - **Ten minutes hidden.** A thread sweeps every 30 seconds and closes each tab
   asleep for 10 minutes or more. Showing and hiding again restarts the clock.
+  A tab waits while a popup it opened is still alive.
 - **More than four live per window.** Opening, showing or hiding a tab that
   leaves a window with more than four live webviews (live and asleep, popups
-  included) closes the tab asleep longest, then the next, until four remain.
+  included) closes the tab asleep longest, then the next, until four remain. A
+  tab with a live popup goes last.
   Hiding one of five shown tabs therefore closes it at once.
 
 A tab the cap or the sweep closes is marked closed first and destroyed second,
 after its live address is stored. If the webview will not close, the tab goes
-back to asleep for the next sweep. A popup opened over the cap can close
-itself; its facts, in the answer and in `browser://tab-opened`, say `closed`.
+back to asleep for the next sweep. On macOS a popup counts for the cap when it
+is shown. Elsewhere one opened over the cap can close itself; its facts, in the
+answer and in `browser://tab-opened`, say `closed`.
 
 Showing a closed tab builds its webview again at the stored address and place,
 under the same id and `browse-` label, and the page loads again (scroll and

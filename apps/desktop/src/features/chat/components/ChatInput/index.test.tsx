@@ -816,7 +816,7 @@ describe('ChatInput, attachment persistence', () => {
     const user = userEvent.setup();
     const { container, unmount } = render(<ChatInput session={makeSession()} />);
 
-    await user.upload(fileInput(container), pngFile());
+    fireEvent.change(fileInput(container), { target: { files: [pngFile()] } });
 
     expect(await screen.findByAltText('pic.png')).toBeTruthy();
     await waitFor(() => {
@@ -837,12 +837,12 @@ describe('ChatInput, attachment persistence', () => {
     expect(readAttachmentMock).toHaveBeenCalledWith('/wt', 'attachments/att-pic.png');
   });
 
-  it('clears stored attachments and deletes the disk file on send', async () => {
+  it('clears the draft on send and keeps the file the message shows', async () => {
     mockStore.setState({ sessionWorktrees: { 'session-1': ['/wt'] } });
     const user = userEvent.setup();
     const { container } = render(<ChatInput session={makeSession()} />);
 
-    await user.upload(fileInput(container), pngFile());
+    fireEvent.change(fileInput(container), { target: { files: [pngFile()] } });
     await screen.findByAltText('pic.png');
     await waitFor(() => {
       expect(mockStore.getState().agentAttachments['agent-1']?.length).toBe(1);
@@ -859,11 +859,9 @@ describe('ChatInput, attachment persistence', () => {
       }),
     );
     await waitFor(() => {
-      expect(deleteAttachmentMock).toHaveBeenCalledWith('/wt', 'attachments/att-pic.png');
-    });
-    await waitFor(() => {
       expect(mockStore.getState().agentAttachments['agent-1']).toBeUndefined();
     });
+    expect(deleteAttachmentMock).not.toHaveBeenCalled();
   });
 });
 
@@ -888,7 +886,7 @@ describe('ChatInput, all providers over budget', () => {
     const user = userEvent.setup();
     const { container } = render(<ChatInput session={makeSession()} />);
 
-    await user.upload(fileInput(container), pngFile());
+    fireEvent.change(fileInput(container), { target: { files: [pngFile()] } });
     await screen.findByAltText('pic.png');
     await waitFor(() => {
       expect(mockStore.getState().agentAttachments['agent-1']?.length).toBe(1);

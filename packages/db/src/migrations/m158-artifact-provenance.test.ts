@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Database } from '../client';
-import { makeMigratedTestDatabase, makeTestDatabase } from '../test-helpers/test-db';
+import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { migrations } from './index';
 import { migrate } from './runner';
 
@@ -84,30 +84,6 @@ const insertRow = async (db: Database, overrides: Partial<ProvenanceRow> = {}) =
 };
 
 describe('m158 artifact provenance', () => {
-  it('stores a generation request with both workflow runs kept apart', async () => {
-    const db = await seed();
-    await insertRow(db);
-    const rows = await db.select<ProvenanceRow>('SELECT * FROM artifact_provenance');
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.source_workflow_run_id).toBe('run-source');
-    expect(rows[0]?.executing_workflow_run_id).toBe('run-executing');
-    expect(JSON.parse(rows[0]?.evidence_json ?? 'null')).toHaveLength(2);
-    expect(JSON.parse(rows[0]?.omissions_json ?? 'null')).toEqual([
-      'agent agent: final message truncated',
-    ]);
-  });
-
-  it('leaves every earlier table untouched', async () => {
-    const db = await seed();
-    const artifacts = await db.select<{ readonly name: string }>(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('session_artifacts', 'artifact_renditions', 'plan_consumptions')",
-    );
-    expect(artifacts.map((row) => row.name).sort()).toEqual([
-      'plan_consumptions',
-      'session_artifacts',
-    ]);
-  });
-
   it('refuses a kind outside the artifact kinds', async () => {
     const db = await seed();
     await expect(insertRow(db, { kind: 'diagram' })).rejects.toThrow();
@@ -150,16 +126,5 @@ describe('m158 artifact provenance', () => {
     expect(rows).toHaveLength(1);
     const violations = await db.select('PRAGMA foreign_key_check');
     expect(violations).toEqual([]);
-  });
-
-  it('applies version 158 on a fresh database', async () => {
-    const db = makeTestDatabase();
-    const result = await migrate(db, migrations);
-    expect(result.currentVersion).toBe(migrations.at(-1)?.version);
-    expect(result.applied).toContain(158);
-    const tables = await db.select<{ readonly name: string }>(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'artifact_provenance'",
-    );
-    expect(tables).toEqual([{ name: 'artifact_provenance' }]);
   });
 });

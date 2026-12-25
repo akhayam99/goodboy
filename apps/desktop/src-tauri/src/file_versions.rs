@@ -65,6 +65,8 @@ pub enum FileVersionsError {
     FolderRefused,
     #[error("a turn is writing in this folder")]
     FolderBusy,
+    #[error("A folder is now at {0}. Move or rename it, then restore again.")]
+    FolderInTheWay(String),
     #[error("that turn has no saved changes")]
     TurnMissing,
     #[error("the first copy was cancelled")]
@@ -101,6 +103,7 @@ impl FileVersionsError {
             FileVersionsError::FolderNotFound => "folder_not_found",
             FileVersionsError::FolderRefused => "folder_refused",
             FileVersionsError::FolderBusy => "folder_busy",
+            FileVersionsError::FolderInTheWay(_) => "folder_in_the_way",
             FileVersionsError::TurnMissing => "turn_missing",
             FileVersionsError::Cancelled => "cancelled",
             FileVersionsError::FolderVersionsExist => "folder_versions_exist",

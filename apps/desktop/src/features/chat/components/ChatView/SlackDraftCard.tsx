@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { IntegrationDraft, SessionId } from '@goodboy/types';
 import { Button, cn, ICON_SIZE, Textarea, tintClasses } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { CHECK_STATE, NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { slackUserNames } from '../../../integrations/slack/nameMaps';
 import { slackThreadFirstLine } from '../../../integrations/slack/threadFormulas';
@@ -23,9 +24,12 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
   const thread = useSlackThread({ workspaceId, channelId, threadTs, isEnabled });
   const threadActions = useSlackThreadActions({ workspaceId, channelId, threadTs, isEnabled });
   const decideSessionSlackDraft = useAppStore((s) => s.decideSessionSlackDraft);
+  const reportError = useAppStore((s) => s.reportError);
   const [body, setBody] = useState(draft.body);
   const [isEditing, setIsEditing] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [postedBody, setPostedBody] = useState<string | null>(null);
+  const isPosted = postedBody !== null;
   const tint = tintClasses('info');
 
   const rootMessage = thread.messages[0] ?? null;
@@ -43,16 +47,47 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
       return;
     }
     setIsSending(true);
+    let sentBody = postedBody;
     try {
-      await threadActions.reply(body);
-      await decideSessionSlackDraft({ sessionId, draftId: draft.id, status: 'sent', body });
+      if (sentBody === null) {
+        await threadActions.reply(body);
+        sentBody = body;
+        setPostedBody(body);
+      }
+      await decideSessionSlackDraft({
+        sessionId,
+        draftId: draft.id,
+        status: 'sent',
+        body: sentBody,
+      });
+    } catch (failure) {
+      void reportError({
+        recovery: CHECK_STATE,
+        title:
+          sentBody === null
+            ? "Couldn't send the Slack reply"
+            : "Couldn't mark the Slack reply as sent",
+        error: failure,
+        sessionId,
+        ...(sentBody === null
+          ? {}
+          : { stays: 'The reply is in Slack. Only its card is still open.' }),
+      });
     } finally {
       setIsSending(false);
     }
   };
 
   const handleDiscard = (): void => {
-    void decideSessionSlackDraft({ sessionId, draftId: draft.id, status: 'discarded' });
+    decideSessionSlackDraft({ sessionId, draftId: draft.id, status: 'discarded' }).catch(
+      (error: unknown) =>
+        reportError({
+          recovery: NOTHING_CHANGED,
+          title: "Couldn't discard the Slack reply",
+          error,
+          sessionId,
+        }),
+    );
   };
 
   return (
@@ -74,7 +109,7 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
           {quote}
         </p>
       )}
-      {isEditing ? (
+      {isEditing && !isPosted ? (
         <Textarea
           autoGrow
           value={body}
@@ -84,9 +119,6 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
       ) : (
         <p className="text-meta text-foreground">{body}</p>
       )}
-      {threadActions.error == null ? null : (
-        <p className="text-meta text-danger">{threadActions.error}</p>
-      )}
       <div className="flex items-center gap-2">
         <Button
           variant="primary"
@@ -95,12 +127,12 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
           busyLabel="Sending…"
           onClick={() => void handleSend()}
         >
-          Send
+          {isPosted ? 'Mark as sent' : 'Send'}
         </Button>
         <Button
           variant="secondary"
           size="sm"
-          disabled={isSending}
+          disabled={isSending || isPosted}
           onClick={() => setIsEditing((value) => !value)}
         >
           Edit
@@ -108,7 +140,7 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
         <Button
           {...actionButtonLookOf({ verb: 'discard', variant: 'ghost' })}
           size="sm"
-          disabled={isSending}
+          disabled={isSending || isPosted}
           onClick={handleDiscard}
         >
           Discard

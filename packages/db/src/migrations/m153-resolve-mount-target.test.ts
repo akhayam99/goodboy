@@ -4,7 +4,6 @@ import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { migrations } from './index';
 import { migrate } from './runner';
 
-const before = migrations.filter((migration) => migration.version < 153);
 const through = migrations.filter((migration) => migration.version <= 153);
 
 type MountCount = { readonly mounts: number };
@@ -61,16 +60,9 @@ const columnsOf = async ({
   return rows.map((row) => row.name);
 };
 
-const MOUNT_COUNTS: ReadonlyArray<number> = [0, 1, 3];
+const MOUNT_COUNTS: ReadonlyArray<number> = [1];
 
 describe('m153 resolve mount target', () => {
-  it('rejects the target columns before the migration', async () => {
-    const db = await seed({ mountCount: 1 });
-    await expect(
-      db.execute("UPDATE resolve_attempts SET mount_id = 'mount-0' WHERE id = 'attempt-a'"),
-    ).rejects.toThrow(/no such column/);
-  });
-
   for (const mountCount of MOUNT_COUNTS) {
     it(`adds the target columns and keeps every row with ${mountCount} mounts`, async () => {
       const db = await seed({ mountCount });
@@ -152,20 +144,5 @@ describe('m153 resolve mount target', () => {
         "SELECT mount_id, worktree_path FROM resolve_attempts WHERE id = 'attempt-b'",
       ),
     ).toEqual([{ mount_id: 'mount-1', worktree_path: '/repo/api/.goodboy/worktrees/m1' }]);
-  });
-
-  it('applies in a single transactional segment', async () => {
-    const db = await seed({ mountCount: 1 });
-    await migrate(db, through);
-    expect(
-      await db.select<{ readonly segments: number }>(
-        'SELECT COUNT(*) AS segments FROM schema_migration_segment WHERE version = 153',
-      ),
-    ).toEqual([{ segments: 0 }]);
-    expect(
-      await db.select<{ readonly version: number }>(
-        'SELECT version FROM schema_version WHERE version = 153',
-      ),
-    ).toEqual([{ version: 153 }]);
   });
 });

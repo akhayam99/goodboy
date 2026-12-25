@@ -28,6 +28,7 @@ import { useFavicon } from '../useFavicon';
 import { useHistoryState } from '../useHistoryState';
 import { useLiveTabFacts } from '../useLiveTabFacts';
 import { useOpenedPopups } from '../useOpenedPopups';
+import { useRefusedPopups } from '../useRefusedPopups';
 import { useSaveLiveAddresses } from '../useSaveLiveAddresses';
 import { useSendPageToAgent } from '../useSendPageToAgent';
 import { useTabLoad } from '../useTabLoad';
@@ -85,7 +86,6 @@ type UrlParams = {
 };
 
 const FIGMA_LINKED_NOTICE = 'Linked this frame to the session.';
-const FIGMA_LINK_FAILED = "Couldn't link the frame to the session.";
 const INSPECT_NOTICE = 'Open the Develop menu in Safari and pick this tab.';
 const NO_TABS: ReadonlyArray<BrowserTab> = [];
 const OWNER_FALLBACK = 'another session';
@@ -272,7 +272,8 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     live: shownLive,
     facts,
   });
-  useOpenedPopups({ sessionId: liveSessionId });
+  useOpenedPopups({ sessionId: liveSessionId, hostSessionId: sessionId });
+  useRefusedPopups({ liveId: shownLiveId, onRefused: ({ text }) => setError(text) });
   useFavicon({ liveId: shownLiveId, url });
   useTabLoad({
     sessionId: liveSessionId,
@@ -611,7 +612,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
           setIsFigmaBusy(false);
           setNotice(result.isSaved ? FIGMA_LINKED_NOTICE : null);
           if (!result.isSaved) {
-            setError(FIGMA_LINK_FAILED);
+            setError(result.message);
           }
         });
       },

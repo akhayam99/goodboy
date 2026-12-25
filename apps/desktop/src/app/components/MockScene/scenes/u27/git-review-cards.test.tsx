@@ -1,17 +1,11 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { MOCK_SCENES } from '../../registry';
 import { U27_GIT_REVIEW_CARDS_SCENES } from './git-review-cards';
 
 afterEach(cleanup);
 
 describe('git and review cards scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U27_GIT_REVIEW_CARDS_SCENES)).toEqual(['git-review-cards']);
-    expect(MOCK_SCENES['git-review-cards']).toBe(U27_GIT_REVIEW_CARDS_SCENES['git-review-cards']);
-  });
-
   it('opens the check, history, conflict, file and artifact cards at once', () => {
     const Scene = U27_GIT_REVIEW_CARDS_SCENES['git-review-cards'];
     render(<Scene />);

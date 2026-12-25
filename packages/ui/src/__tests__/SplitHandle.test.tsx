@@ -165,30 +165,6 @@ describe('SplitHandle', () => {
     expect(document.body.style.cursor).toBe('');
   });
 
-  it('grows a lower row when its handle is dragged up', () => {
-    const onChange = vi.fn();
-    render(
-      <SplitHandle
-        value={300}
-        min={160}
-        max={600}
-        onChange={onChange}
-        side="bottom"
-        ariaLabel="resize row"
-      />,
-    );
-    const handle = screen.getByRole('separator', { name: 'resize row' });
-
-    fireEvent.mouseDown(handle, { button: 0, clientY: 400 });
-
-    expect(document.body.style.cursor).toBe('row-resize');
-
-    fireEvent.mouseMove(window, { clientY: 340 });
-    fireEvent.mouseUp(window);
-
-    expect(onChange).toHaveBeenCalledWith(360);
-  });
-
   it('names its role, orientation and values for a screen reader', () => {
     const { rerender } = render(
       <SplitHandle

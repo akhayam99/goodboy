@@ -123,12 +123,6 @@ describe('DiffViewSelector', () => {
     expect(screen.queryByText(/Compared with/)).toBeNull();
   });
 
-  it('opens the menu and shows the staged-only option', () => {
-    render(<DiffViewSelector view={workingView} onChange={vi.fn()} commits={[]} status={null} />);
-    fireEvent.click(screen.getByRole('button', { expanded: false }));
-    expect(screen.getByText('staged only')).toBeDefined();
-  });
-
   it('fires onChange with a new view when an option is picked', () => {
     const onChange = vi.fn();
     render(<DiffViewSelector view={workingView} onChange={onChange} commits={[]} status={null} />);

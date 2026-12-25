@@ -10,8 +10,6 @@ export const silentReplyLineOf = ({ status }: Params): string | null => {
   }
   const app: unknown = Reflect.get(silence, 'app');
   const reason =
-    typeof app === 'string' && app !== ''
-      ? `${app} was using the microphone`
-      : 'the microphone was in use';
+    typeof app === 'string' && app !== '' ? `you were in a call in ${app}` : 'you were in a call';
   return `The last answer stayed silent because ${reason}.`;
 };

@@ -31,6 +31,8 @@ export const redeliverPermission = async ({ store, pending }: Params): Promise<v
     return;
   }
   const heldAllows = heldOnceAllowsOf({ held });
+  const grant = verdict === 'deny' ? null : oncePatternText({ toolName, input });
+  const allows = [...heldAllows, ...(grant === null ? [] : [grant])];
   throwIfRefused({
     result: await store.sendTurn({
       sessionId,
@@ -41,9 +43,7 @@ export const redeliverPermission = async ({ store, pending }: Params): Promise<v
       }),
       resolvedAsks: NO_RESOLVED_ASKS,
       ...permissionRowOf({ held }),
-      ...(verdict !== 'deny'
-        ? { permissionOnceAllows: [...heldAllows, oncePatternText({ toolName, input })] }
-        : held.length > 0 && { permissionOnceAllows: heldAllows }),
+      ...((verdict !== 'deny' || held.length > 0) && { permissionOnceAllows: allows }),
     }),
   });
 };

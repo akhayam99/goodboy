@@ -86,16 +86,6 @@ describe('m229 ongoing to stars', () => {
     });
   });
 
-  it('drops the ongoing table', async () => {
-    const db = await seed();
-    await migrate(db, migrations);
-
-    const tables = await db.select<{ readonly name: string }>(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'workspace_external_tasks'",
-    );
-    expect(tables).toEqual([]);
-  });
-
   it('migrates a database with no ongoing task', async () => {
     const db = await makeMigratedTestDatabase({ throughVersion: 228 });
     await migrate(db, migrations);

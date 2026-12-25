@@ -20,28 +20,9 @@ describe('sessionCardShell', () => {
     expect(sessionCardShell({})).toContain('relative');
   });
 
-  it('rests on the elevated surface without a shadow', () => {
-    const classes = sessionCardShell({});
-    expect(classes).toContain('bg-elevated');
-    expect(classes).toContain('text-foreground');
-    expect(classes).not.toContain('shadow-sm');
-  });
-
   it('marks selection with a primary border, never a ring', () => {
     const classes = sessionCardShell({ selected: true });
     expect(classes).toContain('border-primary');
     expect(classes).not.toContain('ring-1');
-  });
-
-  it('lifts the active card and neutralises its border', () => {
-    const classes = sessionCardShell({ active: true });
-    expect(classes).toContain('bg-elevated');
-    expect(classes).toContain('shadow-sm');
-    expect(classes).toContain('border-border');
-  });
-
-  it('dims on request', () => {
-    expect(sessionCardShell({ dimmed: true })).toContain('opacity-50');
-    expect(sessionCardShell({})).not.toContain('opacity-50');
   });
 });

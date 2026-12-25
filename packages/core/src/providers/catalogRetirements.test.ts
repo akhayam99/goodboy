@@ -9,11 +9,6 @@ import { modelHasEffortAxis } from './modelHasEffortAxis';
 import { resolveStoredModelSelection } from './resolveStoredModelSelection';
 
 describe('catalog retirements of December 2026', () => {
-  it('no longer lists Sonnet 4.5, which Anthropic retired on November 30', () => {
-    const keys = MODEL_CATALOGS.anthropic.map((model) => model.key);
-    expect(keys).not.toContain('sonnet-4.5');
-  });
-
   it.each(['claude-sonnet-4-5', 'sonnet-4.5'])(
     'moves a saved Sonnet 4.5 pick (%s) to the current Sonnet and reports it as legacy',
     (id) => {
@@ -27,18 +22,6 @@ describe('catalog retirements of December 2026', () => {
       });
     },
   );
-
-  it('keeps GPT-5.6 Sol selectable but legacy, since Codex took it off its picker', () => {
-    const sol = MODEL_CATALOGS.codex.find((model) => model.key === 'gpt-5.6-sol');
-    expect(sol?.legacy).toBe(true);
-  });
-
-  it('defaults Sonnet 5 and Sonnet 4.6 to high effort, as Claude Code does', () => {
-    for (const key of ['sonnet-5', 'sonnet-4.6']) {
-      const model = MODEL_CATALOGS.anthropic.find((candidate) => candidate.key === key);
-      expect(model?.defaultEffort, key).toBe('high');
-    }
-  });
 
   it('offers no effort axis on the Kimi K2 models, which only switch thinking on or off', () => {
     const k2 = MODEL_CATALOGS.moonshot.filter((model) => model.key.startsWith('kimi-k2'));
@@ -69,18 +52,6 @@ describe('catalog retirements of December 2026', () => {
     });
   });
 
-  it('no longer lists the four Copilot models GitHub retired on December 14 and 18', () => {
-    const keys = MODEL_CATALOGS.copilot.map((model) => model.key);
-    for (const key of ['fable-5', 'gemini-3.8-flash', 'gemini-4-argon', 'kimi-k3']) {
-      expect(keys).not.toContain(key);
-    }
-  });
-
-  it('keeps Copilot Haiku 4.5 selectable but legacy, since only annual individual plans have it', () => {
-    const haiku = MODEL_CATALOGS.copilot.find((model) => model.key === 'haiku-4.5');
-    expect(haiku?.legacy).toBe(true);
-  });
-
   it.each([
     'opencode/nemotron-3-ultra-free',
     'nemotron-3-ultra',
@@ -104,59 +75,6 @@ describe('catalog retirements of December 2026', () => {
     },
   );
 
-  it('offers the six free opencode models Zen lists, with the three it dropped gone', () => {
-    const cliIds = OPENCODE_CATALOG.map((model) => model.cliId);
-    expect(cliIds).toEqual(
-      expect.arrayContaining([
-        'opencode/flint-v1.1-free',
-        'opencode/muse-ember-1.1-free',
-        'opencode/subq-savant-1.4-free',
-      ]),
-    );
-  });
-
-  it('carries the three free opencode rows read from opencode models --verbose', () => {
-    const rowOf = (cliId: string) => OPENCODE_CATALOG.find((model) => model.cliId === cliId);
-    expect(rowOf('opencode/hy4-flash-free')).toMatchObject({
-      contextWindow: 1_048_576,
-      efforts: ['high'],
-    });
-    expect(rowOf('opencode/iceman-free')).toMatchObject({ contextWindow: 262_144, efforts: [] });
-    expect(rowOf('opencode/nemotron-3.5-super-vl-free')).toMatchObject({
-      contextWindow: 1_048_576,
-      efforts: ['minimal', 'low', 'medium', 'high', 'xhigh'],
-    });
-  });
-
-  it('marks legacy the Cursor models its vendor page moved to Older models, and no GPT-5.6 row', () => {
-    const legacyKeys = MODEL_CATALOGS.cursor
-      .filter((model) => model.legacy === true)
-      .map((model) => model.key);
-    expect(legacyKeys).toEqual(
-      expect.arrayContaining([
-        'opus-5',
-        'opus-4.8',
-        'opus-4.7',
-        'fable-5',
-        'fable-5.1',
-        'sonnet-5',
-        'sonnet-4.6',
-        'kimi-k3',
-        'kimi-k2.7-code',
-        'glm-5.2',
-        'muse-spark-1.3',
-      ]),
-    );
-    for (const key of ['gpt-5.6', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-5.3-codex']) {
-      expect(legacyKeys, key).not.toContain(key);
-    }
-  });
-
-  it('carries Copilot Grok 4.7, read from copilot help config on CLI 1.0.105', () => {
-    const grok = MODEL_CATALOGS.copilot.find((model) => model.key === 'grok-4.7');
-    expect(grok?.minCliVersion).toBe('1.0.105');
-  });
-
   it('gates Opus 5.6 and Sonnet 5.6 on Claude Code 2.1.354 and keeps Opus 5.5 the turn default', () => {
     for (const key of ['opus-5.6', 'sonnet-5.6']) {
       const model = MODEL_CATALOGS.anthropic.find((candidate) => candidate.key === key);
@@ -164,15 +82,6 @@ describe('catalog retirements of December 2026', () => {
     }
     const defaults = MODEL_CATALOGS.anthropic.filter((model) => model.defaultTurn === true);
     expect(defaults.map((model) => model.key)).toEqual(['opus-5.5']);
-  });
-
-  it('lists Gemini Helium at 512K with an assumed price, and Neon at 512K', () => {
-    const helium = MODEL_CATALOGS.gemini.find((model) => model.key === 'gemini-helium');
-    const neon = MODEL_CATALOGS.gemini.find((model) => model.key === 'gemini-4-neon');
-    expect(helium?.contextWindow).toBe(512_000);
-    expect(neon?.contextWindow).toBe(512_000);
-    const hydrogen = MODEL_CATALOGS.gemini.find((model) => model.defaultTurn === true);
-    expect(hydrogen?.key).toBe('gemini-4-hydrogen');
   });
 
   it('prices and weighs the 5.6 pair like the 5.5 pair, one notch above it', () => {

@@ -8,6 +8,8 @@ use crate::voice::{is_meeting_recording, Captures};
 pub(super) struct SystemMicWatch(pub AppHandle);
 
 #[cfg(target_os = "macos")]
+use crate::meeting_recorder::presence::families;
+#[cfg(target_os = "macos")]
 use crate::platform::audio_process::{
     AudioProcess, CoreAudioSource, ProcessSource, Reading, Running,
 };
@@ -21,33 +23,45 @@ fn app_name_of(process: &AudioProcess) -> Option<String> {
 }
 
 #[cfg(target_os = "macos")]
+fn is_call_app(process: &AudioProcess) -> bool {
+    process.is_ours
+        || families::family_of_process(
+            process.owner_bundle_id.as_deref(),
+            process.bundle_id.as_deref(),
+        )
+        .is_some()
+}
+
+#[cfg(target_os = "macos")]
+fn is_in_call(process: &AudioProcess) -> bool {
+    process.input.is_yes() && (is_call_app(process) || process.output.is_yes())
+}
+
+#[cfg(target_os = "macos")]
+fn may_be_in_call(process: &AudioProcess) -> bool {
+    process.input == Running::Unknown && is_call_app(process)
+}
+
+#[cfg(target_os = "macos")]
 fn mic_in(reading: &Reading, name_of: &dyn Fn(&AudioProcess) -> Option<String>) -> Mic {
     let Reading::Known(processes) = reading else {
         log::info!("[speak] mic_unclear");
         return Mic::Unclear;
     };
-    let holder = processes
-        .iter()
-        .find(|process| process.input.is_yes())
-        .or_else(|| {
-            processes
-                .iter()
-                .find(|process| process.input != Running::No)
-        });
-    let Some(holder) = holder else {
-        return Mic::Free;
-    };
-    log::info!(
-        "[speak] mic_taken app={} input={}",
-        holder.bundle_id.as_deref().unwrap_or("unnamed"),
-        holder.input.label()
-    );
-    if !holder.input.is_yes() {
+    if let Some(caller) = processes.iter().find(|process| is_in_call(process)) {
+        log::info!(
+            "[speak] mic_in_call app={}",
+            caller.bundle_id.as_deref().unwrap_or("unnamed")
+        );
+        return Mic::Taken {
+            app: name_of(caller),
+        };
+    }
+    if processes.iter().any(may_be_in_call) {
+        log::info!("[speak] mic_unclear");
         return Mic::Unclear;
     }
-    Mic::Taken {
-        app: name_of(holder),
-    }
+    Mic::Free
 }
 
 #[cfg(target_os = "macos")]
@@ -79,7 +93,10 @@ impl MicWatch for SystemMicWatch {
             .0
             .try_state::<Arc<Captures>>()
             .is_some_and(|captures| captures.is_holding());
-        if is_held || is_meeting_recording(&self.0) {
+        if is_held {
+            return Mic::Unclear;
+        }
+        if is_meeting_recording(&self.0) {
             return Mic::Taken { app: None };
         }
         mic_of_others()
@@ -108,6 +125,13 @@ mod tests {
         })
     }
 
+    fn on_the_mic(bundle_id: Option<&str>, output: Running) -> AudioProcess {
+        AudioProcess {
+            output,
+            ..process(bundle_id, Running::Yes)
+        }
+    }
+
     #[test]
     fn apps_that_only_play_sound_leave_the_mic_free() {
         let player = process(Some("com.acme.player"), Running::No);
@@ -116,11 +140,18 @@ mod tests {
     }
 
     #[test]
-    fn any_app_on_the_mic_takes_it_known_or_not_and_is_named_when_it_has_a_name() {
+    fn an_app_that_only_listens_is_no_call() {
+        let assistant = on_the_mic(Some("com.apple.CoreSpeech"), Running::No);
+        let recorder = on_the_mic(Some("com.acme.screenrecorder"), Running::No);
+        let unnamed = on_the_mic(None, Running::No);
+        assert_eq!(read(vec![assistant, recorder, unnamed]), Mic::Free);
+    }
+
+    #[test]
+    fn an_app_that_listens_and_plays_is_a_call_named_when_it_has_a_name() {
         for app in [Some("com.acme.callapp"), None] {
-            let caller = process(app, Running::Yes);
             assert_eq!(
-                read(vec![caller]),
+                read(vec![on_the_mic(app, Running::Yes)]),
                 Mic::Taken {
                     app: app.map(str::to_string)
                 }
@@ -129,25 +160,43 @@ mod tests {
     }
 
     #[test]
-    fn a_call_in_a_page_of_goodboy_takes_it_too() {
+    fn a_known_call_app_or_a_browser_on_the_mic_is_a_call_even_when_nobody_speaks() {
+        for app in ["us.zoom.xos", "com.google.Chrome.helper"] {
+            assert_ne!(
+                read(vec![on_the_mic(Some(app), Running::No)]),
+                Mic::Free,
+                "{app}"
+            );
+        }
+        let owned = AudioProcess {
+            owner_bundle_id: Some("com.apple.Safari".to_string()),
+            ..on_the_mic(Some("com.apple.WebKit.GPU"), Running::No)
+        };
+        assert_ne!(read(vec![owned]), Mic::Free);
+    }
+
+    #[test]
+    fn a_call_in_a_page_of_goodboy_is_a_call_too() {
         let page = AudioProcess {
             is_ours: true,
-            ..process(Some("com.apple.WebKit.GPU"), Running::Yes)
+            ..on_the_mic(Some("com.apple.WebKit.GPU"), Running::No)
         };
         assert_eq!(super::app_name_of(&page), None);
         assert_ne!(read(vec![page]), Mic::Free);
     }
 
     #[test]
-    fn a_reading_that_cannot_tell_is_not_free_and_blames_no_app() {
+    fn only_an_app_that_makes_calls_can_leave_the_reading_unclear() {
         assert_eq!(mic_in(&Reading::Unknown, &|_| None), Mic::Unclear);
-        let unclear = process(Some("com.acme.callapp"), Running::Unknown);
-        assert_eq!(read(vec![unclear.clone()]), Mic::Unclear);
-        let caller = process(Some("com.acme.dictate"), Running::Yes);
+        let gone = process(None, Running::Unknown);
+        assert_eq!(read(vec![gone.clone()]), Mic::Free);
+        let unread = process(Some("us.zoom.xos"), Running::Unknown);
+        assert_eq!(read(vec![gone, unread.clone()]), Mic::Unclear);
+        let caller = on_the_mic(Some("com.hnc.Discord"), Running::Yes);
         assert_eq!(
-            read(vec![unclear, caller]),
+            read(vec![unread, caller]),
             Mic::Taken {
-                app: Some("com.acme.dictate".to_string())
+                app: Some("com.hnc.Discord".to_string())
             }
         );
     }

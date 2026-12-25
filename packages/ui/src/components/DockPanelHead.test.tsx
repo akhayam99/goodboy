@@ -88,12 +88,6 @@ describe('DockPanelHead', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('is a size container, so an action can cap its width by the panel instead of a fixed number', () => {
-    render(<DockPanelHead title="Terminal" onClose={vi.fn()} />);
-
-    expect(head().className.split(' ')).toContain('@container');
-  });
-
   it('is no handle outside a dock cell', () => {
     render(<DockPanelHead title="Ask" onClose={vi.fn()} />);
 

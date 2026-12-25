@@ -1,4 +1,7 @@
 import type { PermissionRulePattern } from '@goodboy/types';
+import { exactGrantText } from './exactGrantText';
+import { isPlainRuleText } from './isPlainRuleText';
+import { ruleRefusalOf } from './ruleRefusalOf';
 
 const FILE_PATH_TOOLS: ReadonlySet<string> = new Set([
   'Edit',
@@ -165,25 +168,40 @@ const readScopeOf = ({ toolName, input }: ActionTarget): string | null => {
   return isFile ? scopeText({ path: trimmed }) : `${scopeText({ path: trimmed })}/**`;
 };
 
-export const oncePatternText = ({ toolName, input }: ActionTarget): string => {
+export const oncePatternText = ({ toolName, input }: ActionTarget): string | null => {
   if (toolName === 'Read') {
     const path = filePathOf({ input });
     if (path === '') {
       return toolName;
     }
+    if (!isPlainRuleText({ text: path })) {
+      return exactGrantText({ tool: toolName, field: 'file_path', value: path });
+    }
     return `${toolName}(${path.startsWith('/') ? `/${path}` : path})`;
   }
   if (toolName === 'Grep' || toolName === 'Glob') {
     const scope = readScopeOf({ toolName, input });
-    return scope === null ? toolName : `Read(${scope})`;
+    if (scope === null) {
+      return toolName;
+    }
+    const path = pathFieldOf({ toolName, input });
+    return isPlainRuleText({ text: path })
+      ? `Read(${scope})`
+      : exactGrantText({ tool: toolName, field: 'path', value: path });
   }
   if (toolName === 'Bash') {
     const command = commandOf({ input });
-    return command === '' ? toolName : `${toolName}(${command})`;
+    if (command.trim() === '') {
+      return null;
+    }
+    return isPlainRuleText({ text: command })
+      ? `${toolName}(${command})`
+      : exactGrantText({ tool: toolName, field: 'command', value: command });
   }
   if (FILE_PATH_TOOLS.has(toolName)) {
-    const path = filePathOf({ input });
-    return path === '' ? toolName : `${toolName}(${path})`;
+    const field = toolName === 'NotebookEdit' ? 'notebook_path' : 'file_path';
+    const path = stringField({ input, key: field }) ?? '';
+    return path === '' ? null : exactGrantText({ tool: toolName, field, value: path });
   }
   return toolName;
 };
@@ -194,6 +212,8 @@ export type PrefixRule = {
   readonly label: string;
   readonly sessionPattern: PermissionRulePattern;
   readonly sessionLabel: string;
+  readonly isSavable: boolean;
+  readonly isDeniable: boolean;
 };
 
 type ScopeParams = {
@@ -213,12 +233,16 @@ export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => 
     const command = commandOf({ input });
     const prefix = commandPrefix({ command });
     const subject = `"${prefix.replaceAll('"', '')}"`;
+    const pattern: PermissionRulePattern = { tool: 'Bash', argsMatcher: `${prefix} *` };
+    const isPlain = prefix !== '' && isPlainRuleText({ text: prefix });
     return {
-      pattern: { tool: 'Bash', argsMatcher: `${prefix} *` },
+      pattern,
       subject,
       label: `Always allow ${subject}`,
       sessionPattern: { tool: 'Bash' },
       sessionLabel: 'Allow all commands in this session',
+      isSavable: isPlain && ruleRefusalOf({ pattern, decision: 'allow' }) === null,
+      isDeniable: isPlain,
     };
   }
   if (toolClass === 'read') {
@@ -226,12 +250,17 @@ export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => 
     const pattern: PermissionRulePattern =
       scope === null ? { tool: toolName } : { tool: 'Read', argsMatcher: scope };
     const subject = scope === null ? 'reads' : `reads in ${shortFolderOf({ scope })}`;
+    const isPlain =
+      scope === null ||
+      isPlainRuleText({ text: scope.endsWith('/**') ? scope.slice(0, -3) : scope });
     return {
       pattern,
       subject,
       label: `Always allow ${subject}`,
       sessionPattern: pattern,
       sessionLabel: `Allow ${subject} in this session`,
+      isSavable: isPlain,
+      isDeniable: isPlain,
     };
   }
   if (toolClass === 'edit') {
@@ -241,6 +270,8 @@ export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => 
       label: 'Always allow edits',
       sessionPattern: { tool: toolName },
       sessionLabel: 'Allow all edits in this session',
+      isSavable: true,
+      isDeniable: true,
     };
   }
   return {
@@ -249,6 +280,8 @@ export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => 
     label: `Always allow ${toolName}`,
     sessionPattern: { tool: toolName },
     sessionLabel: `Allow ${toolName} in this session`,
+    isSavable: true,
+    isDeniable: true,
   };
 };
 

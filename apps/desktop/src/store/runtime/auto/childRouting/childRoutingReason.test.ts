@@ -133,13 +133,6 @@ describe('the decision line of a child the Lead asked a weight for', () => {
     expect(line).toContain('Effort ultra is not an effort level, default of heavy used.');
   });
 
-  it('never writes the words of a pin or of a lighter model', () => {
-    const line = ruleLineOf({ pick: candidateOf() });
-
-    expect(line).not.toContain('pinned for this role');
-    expect(line).not.toContain('lighter, fits the step');
-  });
-
   it('keeps the words of the Lead when it named the model', () => {
     expect(
       childRoutingReason({

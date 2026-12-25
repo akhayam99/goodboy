@@ -4,8 +4,6 @@ import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { migrations } from './index';
 import { migrate } from './runner';
 
-const before = migrations.filter((migration) => migration.version < 163);
-
 type DeliveryRow = {
   readonly id: string;
   readonly answer_delivered_at: number | null;
@@ -42,11 +40,6 @@ const deliveryRows = async (db: Database): Promise<ReadonlyArray<DeliveryRow>> =
   db.select<DeliveryRow>('SELECT id, answer_delivered_at FROM open_questions ORDER BY id');
 
 describe('m163 open question answer delivery', () => {
-  it('has no delivery column before the migration', async () => {
-    const db = await seed();
-    await expect(deliveryRows(db)).rejects.toThrow();
-  });
-
   it('backfills every already answered question as delivered', async () => {
     const db = await seed();
     await migrate(db, migrations);

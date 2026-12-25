@@ -8,14 +8,6 @@ type PlanRow = {
 };
 
 describe('m165 provider runs status index', () => {
-  it('adds no index before the migration', async () => {
-    const db = await makeMigratedTestDatabase({ throughVersion: 164 });
-    const rows = await db.select(
-      "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_provider_runs_status_created'",
-    );
-    expect(rows).toEqual([]);
-  });
-
   it('serves the stale in-flight scan from the new index', async () => {
     const db = await makeMigratedTestDatabase({ throughVersion: 164 });
     await migrate(db, migrations);

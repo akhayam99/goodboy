@@ -124,6 +124,8 @@ pub struct SpawnArgs {
     #[serde(default)]
     pub allowed_tools: Vec<String>,
     #[serde(default)]
+    pub once_allows: Vec<String>,
+    #[serde(default)]
     pub disallowed_tools: Vec<String>,
     #[serde(default)]
     pub permission_mode: Option<String>,
@@ -237,6 +239,7 @@ pub(crate) struct SpawnOneArgs<'a> {
     pub prompt: &'a str,
     pub permission_mode: &'a str,
     pub allowed_tools: &'a [String],
+    pub once_allows: &'a [String],
     pub disallowed_tools: &'a [String],
     pub resume_session_id: Option<&'a str>,
     pub system_prompt: Option<&'a str>,
@@ -290,11 +293,7 @@ pub(crate) fn apply_push_block_config(command: &mut Command, url: &str) {
     for prefix in PUSH_REWRITTEN_PREFIXES {
         entries.push((rewrite.clone(), prefix.to_string()));
     }
-    command.env("GIT_CONFIG_COUNT", entries.len().to_string());
-    for (index, (key, value)) in entries.iter().enumerate() {
-        command.env(format!("GIT_CONFIG_KEY_{index}"), key);
-        command.env(format!("GIT_CONFIG_VALUE_{index}"), value);
-    }
+    crate::proc::git_env::append_git_config(command, &entries);
 }
 
 fn remove_host_tokens(command: &mut Command) {
@@ -528,12 +527,8 @@ fn spawn_one<E: TurnEmitter>(
         .ok_or_else(|| TurnError::ConfigWithheld(CURSOR_RUN_CONFIG_UNAVAILABLE.to_string()))?;
         command.env("CURSOR_CONFIG_DIR", directory);
     }
-    crate::providers::cli_probe::ensure_config_withheld(
-        args.binary,
-        &cli_args,
-        Some(args.working_dir),
-    )
-    .map_err(TurnError::ConfigWithheld)?;
+    crate::providers::cli_probe::ensure_config_withheld(program, &cli_args, Some(args.working_dir))
+        .map_err(TurnError::ConfigWithheld)?;
     cli_args.extend(crate::providers::cli_probe::partial_output_args(
         args.binary,
     ));
@@ -818,6 +813,7 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
             prompt: &args.prompt,
             permission_mode: &permission_mode,
             allowed_tools: &args.allowed_tools,
+            once_allows: &args.once_allows,
             disallowed_tools: &args.disallowed_tools,
             resume_session_id: args.resume_session_id.as_deref(),
             system_prompt: args.system_prompt.as_deref(),
@@ -1456,6 +1452,7 @@ mod tests {
             prompt: "hello",
             permission_mode: "default",
             allowed_tools: &allowed,
+            once_allows: &[],
             disallowed_tools: &disallowed,
             resume_session_id: None,
             system_prompt: None,
@@ -1503,6 +1500,7 @@ mod tests {
             prompt: "hi",
             permission_mode: "bypassPermissions",
             allowed_tools: empty,
+            once_allows: empty,
             disallowed_tools: empty,
             resume_session_id: resume,
             system_prompt,

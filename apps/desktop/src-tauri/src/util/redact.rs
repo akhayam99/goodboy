@@ -13,7 +13,7 @@ pub(crate) const SECRET_FLAGS: [&str; 7] = [
     "--auth-token",
 ];
 
-const OPAQUE_PATTERNS: [&str; 13] = [
+const OPAQUE_PATTERNS: [&str; 17] = [
     r"\bgh[pousr]_[A-Za-z0-9]{16,}",
     r"\bgithub_pat_[A-Za-z0-9_]{20,}",
     r"\bxox[abprs]-[A-Za-z0-9-]{10,}",
@@ -27,6 +27,10 @@ const OPAQUE_PATTERNS: [&str; 13] = [
     r"\bATBB[A-Za-z0-9_=+/-]{16,}",
     r"\bey[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}",
     r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b",
+    r"\bAIza[A-Za-z0-9_-]{30,}",
+    r"\bya29\.[A-Za-z0-9_-]{20,}",
+    r"\bnpm_[A-Za-z0-9]{30,}",
+    r"\b[rs]k_live_[A-Za-z0-9]{16,}",
 ];
 
 const PRIVATE_KEY_PATTERN: &str = r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[A-Za-z0-9+/=\s]*(?:-----END [A-Z0-9 ]*PRIVATE KEY-----)?";
@@ -205,6 +209,7 @@ mod tests {
 
     #[derive(Deserialize)]
     struct Corpus {
+        mark: String,
         cases: Vec<Case>,
     }
 
@@ -216,10 +221,23 @@ mod tests {
         keeps: Vec<String>,
     }
 
+    const CORPUS: &str = include_str!("redact_corpus.json");
+
+    fn corpus() -> Corpus {
+        let written: Corpus = serde_json::from_str(CORPUS).expect("shared corpus parses");
+        serde_json::from_str(&CORPUS.replace(&written.mark, "")).expect("joined corpus parses")
+    }
+
+    #[test]
+    fn the_corpus_file_holds_no_whole_key() {
+        for pattern in opaque().iter().chain([private_key()]) {
+            assert!(!pattern.is_match(CORPUS), "{pattern} matches the file");
+        }
+    }
+
     #[test]
     fn corpus_leaves_no_leak_and_keeps_every_keep() {
-        let corpus: Corpus =
-            serde_json::from_str(include_str!("redact_corpus.json")).expect("shared corpus parses");
+        let corpus = corpus();
         assert!(corpus.cases.len() > 20);
         for case in corpus.cases {
             let out = redact_text(&case.input);
@@ -242,10 +260,10 @@ mod tests {
 
     #[test]
     fn output_redaction_masks_credentials_and_home_paths() {
-        let raw = "remote: https://u:ghp_abcdefghijklmnopqrstuvwx@github.com/acme/ledger-core.git\nsh: /Users/mara/code/harborline/ledger-core/.husky/pre-push: failed\n/home/ci/work/payments-api";
+        let raw = concat!("remote: https://u:ghp_", "abcdefghijklmnopqrstuvwx@github.com/acme/ledger-core.git\nsh: /Users/mara/code/harborline/ledger-core/.husky/pre-push: failed\n/home/ci/work/payments-api");
         let out = redact_output(raw);
 
-        assert!(!out.contains("ghp_abcdefghijklmnopqrstuvwx"));
+        assert!(!out.contains("abcdefghijklmnopqrstuvwx"));
         assert!(!out.contains("/Users/mara"));
         assert!(!out.contains("/home/ci"));
         assert!(out.contains("~/code/harborline/ledger-core/.husky/pre-push: failed"));

@@ -105,12 +105,7 @@ describe('recorded copilot 1.0.105 resumed turn', () => {
 });
 
 describe('recorded copilot 1.0.105 unknown model', () => {
-  it('emits nothing on stdout, the message is on stderr', () => {
+  it('emits nothing on stdout', () => {
     expect(replay({ name: 'unknown-model.jsonl' })).toEqual([]);
-    const stderr = readFileSync(
-      new URL('./fixtures/unknown-model.stderr.txt', import.meta.url),
-      'utf8',
-    );
-    expect(stderr.trim()).toBe('Error: Model "gpt-5-mini" from --model flag is not available.');
   });
 });

@@ -133,6 +133,14 @@ describe('workflowAvailabilitySnapshot', () => {
     expect(other.isSessionBudgetBlocked).toBe(false);
   });
 
+  it('blocks nothing when the session limit only warns', () => {
+    const result = snapshot({
+      alerts: [alert({ kind: 'session-exceeded', sessionId: SESSION_ID, isWarnOnly: true })],
+    });
+
+    expect(result.isSessionBudgetBlocked).toBe(false);
+  });
+
   it('carries the run pause state through untouched', () => {
     expect(snapshot({ isRunBudgetBlocked: true }).isRunBudgetBlocked).toBe(true);
   });

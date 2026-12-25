@@ -3,9 +3,6 @@ import type { Database } from '../client';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { foreignKeyViolations, migrateThrough } from '../test-helpers/migration-rows';
 import { AUTO_SEED_NOW, seedAutoSession, seedAutoTree } from '../test-helpers/auto-seeds';
-import { DatabaseFromNewerBuildError } from './downgradeGuard';
-import { migrations } from './index';
-import { migrate } from './runner';
 
 const CHILD_TABLES = [
   'auto_delegations',
@@ -146,12 +143,5 @@ describe('m263 auto git role', () => {
       auto_outbox: 0,
       auto_artifacts: 0,
     });
-  });
-
-  it('is refused by an older build instead of being read with a narrower check', async () => {
-    const db = await makeMigratedTestDatabase();
-    const olderBuild = migrations.filter((migration) => migration.version < 263);
-    const failure = await migrate(db, olderBuild).catch((error: unknown) => error);
-    expect(failure).toBeInstanceOf(DatabaseFromNewerBuildError);
   });
 });

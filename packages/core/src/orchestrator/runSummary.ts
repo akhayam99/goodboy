@@ -56,12 +56,9 @@ export const structuredRunSummary = (value: unknown): StructuredRunSummary | nul
     return null;
   }
   const left = leftEntries({ value: value['left'] });
-  const leftRoles: Partial<Record<string, AgentRole>> = {};
-  for (const entry of left) {
-    if (entry.role !== null) {
-      leftRoles[entry.text] = entry.role;
-    }
-  }
+  const leftRoles = Object.fromEntries(
+    left.flatMap(({ text, role }) => (role === null ? [] : [[text, role] as const])),
+  );
   return {
     kind: 'structured',
     done: stringList(value['done']),

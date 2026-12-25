@@ -143,7 +143,10 @@ describe('a message to the Lead while its plan waits for approval', () => {
     mount({ id: 'c07-auto-plan' });
     within(await dock()).getByRole('button', { name: APPROVE });
 
-    loadView({ sentChange: { artifactId: AUTO_PLAN_ID, revision: 1 }, phase: 'deciding' });
+    loadView({
+      sentChange: { artifactId: AUTO_PLAN_ID, revision: 1, isChange: true },
+      phase: 'deciding',
+    });
 
     const line = await within(await dock()).findByText('Updating plan v1 to v2');
     expect(line.getAttribute('role')).toBe('status');
@@ -154,7 +157,7 @@ describe('a message to the Lead while its plan waits for approval', () => {
     expect(screen.getByRole('textbox').getAttribute('placeholder')).toBe('Message Lead');
   });
 
-  it('records a bare message without opening an update, and keeps Approve open', async () => {
+  it('records a bare message without opening an update', async () => {
     const port = vi.fn<AutoUserTurnPort>(async () => 'queued');
     registerAutoUserTurnPort({ port });
     mount({ id: 'c07-auto-plan' });
@@ -170,11 +173,32 @@ describe('a message to the Lead while its plan waits for approval', () => {
     );
   });
 
+  it('offers no Approve while the Lead reads a message about the plan, then asks again', async () => {
+    mount({ id: 'c07-auto-plan' });
+    await dock();
+
+    loadView({
+      sentChange: { artifactId: AUTO_PLAN_ID, revision: 1, isChange: false },
+      phase: 'deciding',
+    });
+
+    await within(await dock()).findByText('Plan v1 waits. The Lead is reading your message.');
+    expect(screen.queryByRole('button', { name: APPROVE })).toBeNull();
+
+    loadView({ sentChange: null });
+
+    await screen.findByText('Plan v1 needs approval', undefined, WAIT);
+    screen.getByRole('button', { name: APPROVE });
+  });
+
   it('asks again for v2 once it lands, and a late change for v1 says nothing', async () => {
     mount({ id: 'c07-auto-plan' });
     await dock();
 
-    loadView({ sentChange: { artifactId: AUTO_PLAN_ID, revision: 1 }, revision: 2 });
+    loadView({
+      sentChange: { artifactId: AUTO_PLAN_ID, revision: 1, isChange: true },
+      revision: 2,
+    });
 
     await screen.findByText('Plan v2 needs approval', undefined, WAIT);
     expect(screen.queryByText('Updating plan v1 to v2')).toBeNull();

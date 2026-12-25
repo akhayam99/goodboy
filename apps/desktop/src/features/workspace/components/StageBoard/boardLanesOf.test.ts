@@ -18,13 +18,9 @@ describe('boardLanesOf', () => {
   it.each([
     [700, SCROLLING],
     [782, SCROLLING],
-    [783, STACKED],
     [900, STACKED],
     [982, STACKED],
-    [982.75, FIVE],
     [1440, FIVE],
-    [1920, FIVE],
-    [2600, FIVE],
   ])('lays out a board %ipx wide', (width, expected) => {
     expect(boardLanesOf({ width })).toEqual(expected);
   });

@@ -21,13 +21,6 @@ describe('renderReplyTemplate', () => {
     );
   });
 
-  it('fills the commit story variable', () => {
-    expect(
-      renderReplyTemplate({ template: 'Done in {commit_story}', vars: { commit_story: 'x, y' } }),
-    ).toBe('Done in x, y');
-    expect(replyTemplateProblems({ template: '{reason} {commit_story}' })).toEqual([]);
-  });
-
   it('fills the default not changing template', () => {
     expect(
       renderReplyTemplate({

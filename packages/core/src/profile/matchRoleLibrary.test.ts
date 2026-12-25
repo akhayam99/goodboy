@@ -8,10 +8,9 @@ const labels = (query: string, exclude?: ReadonlyArray<string>): ReadonlyArray<s
   );
 
 describe('matchRoleLibrary', () => {
-  it('ships 31 roles with unique ids and labels', () => {
-    expect(ROLE_LIBRARY).toHaveLength(31);
-    expect(new Set(ROLE_LIBRARY.map((entry) => entry.id)).size).toBe(31);
-    expect(new Set(ROLE_LIBRARY.map((entry) => entry.label)).size).toBe(31);
+  it('ships roles with unique ids and labels', () => {
+    expect(new Set(ROLE_LIBRARY.map((entry) => entry.id)).size).toBe(ROLE_LIBRARY.length);
+    expect(new Set(ROLE_LIBRARY.map((entry) => entry.label)).size).toBe(ROLE_LIBRARY.length);
   });
 
   it('matches a substring of the label', () => {

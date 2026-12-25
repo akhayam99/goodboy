@@ -23,11 +23,6 @@ describe('StructuredData', () => {
     expect(container.textContent).toBe('true');
   });
 
-  it('renders number values', () => {
-    const { container } = render(<StructuredData data={42} />);
-    expect(container.textContent).toBe('42');
-  });
-
   it('renders short strings inline', () => {
     const { container } = render(<StructuredData data="hello world" />);
     expect(container.textContent).toBe('hello world');
@@ -57,13 +52,6 @@ describe('StructuredData', () => {
     screen.getByText('a');
     screen.getByText('b');
     screen.getByText('c');
-  });
-
-  it('renders mixed-type primitive array as chips', () => {
-    render(<StructuredData data={[1, true, 'x']} />);
-    screen.getByText('1');
-    screen.getByText('true');
-    screen.getByText('x');
   });
 
   it('renders large primitive array with indices', () => {

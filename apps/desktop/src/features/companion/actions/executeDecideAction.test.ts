@@ -26,7 +26,7 @@ import { executeDecideAction } from './executeDecideAction';
 import { clearLimitUndos } from './limitUndos';
 import { clearSendSequences } from './sendSequence';
 import { parseDecideAction } from './parseDecideAction';
-import { registerDecideScope, resetDecideScope } from './phoneScope';
+import { permissionHashOf } from './versions';
 
 type Fields = Readonly<Record<string, unknown>>;
 
@@ -184,7 +184,6 @@ beforeEach(() => {
   clearRateSlots();
   clearLimitUndos();
   clearSendSequences();
-  resetDecideScope();
 });
 
 describe.each(CASES)('$kind', (kase) => {
@@ -198,16 +197,6 @@ describe.each(CASES)('$kind', (kase) => {
     clearActionLedger();
     const outcome = await run({ kit, kase, now: 1000 });
     expect(outcome.refusal?.code).toBe('rate-limited');
-  });
-
-  it('refuses when the phone may not decide and asks the scope for that phone', async () => {
-    const kit = buildTestStore({ state: kase.state ?? {} });
-    const read = vi.fn(() => false);
-    registerDecideScope({ read });
-    const outcome = await run({ kit, kase, phoneId: 'phone-7' });
-    expect(outcome.refusal?.code).toBe('not-permitted');
-    expect(read).toHaveBeenCalledWith({ phoneId: 'phone-7' });
-    expect(kase.called(kit)).not.toHaveBeenCalled();
   });
 
   it('refuses an id the Mac never minted', async () => {
@@ -276,18 +265,31 @@ describe('answerPermission with allowAlways', () => {
     expect(kit.actions.allowAndContinue).not.toHaveBeenCalled();
   });
 
+  it('refuses to always allow a shell that can run anything, and says so', async () => {
+    const input = { command: 'bash -c ls' };
+    const ask = {
+      kind: 'permission_request',
+      runId: 'provider-run-1',
+      toolUseId: TOOL_USE,
+      toolName: 'Bash',
+      input,
+      at: '2026-11-06T10:00:00.000Z',
+    };
+    const kit = buildTestStore({ state: { transcripts: { [AGENT]: [ask] } } });
+    const outcome = await run({
+      kit,
+      kase: ALWAYS,
+      overrides: { seenInputHash: permissionHashOf({ toolName: 'Bash', input }) },
+    });
+    expect(outcome.refusal?.code).toBe('not-permitted');
+    expect(outcome.refusal?.message).toContain("can't be always allowed");
+    expect(kit.actions.allowWithRule).not.toHaveBeenCalled();
+  });
+
   it('refuses a request that changed while the phone read it', async () => {
     const kit = buildTestStore();
     const outcome = await run({ kit, kase: ALWAYS, overrides: ALWAYS.stale });
     expect(outcome.refusal?.code).toBe('version-changed');
-    expect(kit.actions.allowWithRule).not.toHaveBeenCalled();
-  });
-
-  it('refuses a phone that may not decide, like an allow', async () => {
-    const kit = buildTestStore();
-    registerDecideScope({ read: () => false });
-    const outcome = await run({ kit, kase: ALWAYS, phoneId: 'phone-7' });
-    expect(outcome.refusal?.code).toBe('not-permitted');
     expect(kit.actions.allowWithRule).not.toHaveBeenCalled();
   });
 });

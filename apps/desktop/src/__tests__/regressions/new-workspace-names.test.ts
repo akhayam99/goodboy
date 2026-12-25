@@ -1,5 +1,4 @@
 // @vitest-environment node
-import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
@@ -9,6 +8,7 @@ import {
   importsInSources,
   isTestSource,
 } from '../helpers/sourceImports';
+import { sourceText } from '../helpers/sourceText';
 
 const FORM = 'shared/components/NewWorkspaceForm';
 
@@ -49,7 +49,7 @@ const RETIRED_LABELS: ReadonlyArray<RegExp> = [
 
 const NAME_OWNERS: ReadonlySet<string> = new Set(['shared/utils/names.ts']);
 
-const sourceOf = (path: string): string => readFileSync(join(DESKTOP_SRC, path), 'utf8');
+const sourceOf = (path: string): string => sourceText({ path: join(DESKTOP_SRC, path) });
 
 const productSources = (): ReadonlyArray<string> =>
   desktopSources().filter((path) => !isTestSource(path));

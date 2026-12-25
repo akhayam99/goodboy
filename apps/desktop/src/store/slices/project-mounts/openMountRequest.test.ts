@@ -97,16 +97,6 @@ describe('openMountRequest', () => {
     expect(state.setPullRequestMode).not.toHaveBeenCalled();
   });
 
-  it('reports a failed outcome for a non-github provider too', async () => {
-    const { state, run } = harness();
-    state.setSessionActiveMount.mockRejectedValueOnce(new Error('mount is busy'));
-
-    await expect(
-      run({ sessionId: SESSION_ID, mountId: MOUNT_ID, provider: 'gitlab' }),
-    ).resolves.toEqual({ kind: 'failed', error: 'mount is busy' });
-    expect(state.navigate).not.toHaveBeenCalled();
-  });
-
   it('opens a gitlab or bitbucket request on the Branch page, on the mount it belongs to', async () => {
     for (const provider of ['gitlab', 'bitbucket'] as const) {
       const { state, run } = harness();

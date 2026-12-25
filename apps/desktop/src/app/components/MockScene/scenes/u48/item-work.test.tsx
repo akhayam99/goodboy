@@ -6,7 +6,6 @@ import {
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U48_ITEM_WORK_SCENES } from './item-work';
 
 beforeAll(async () => {
@@ -32,12 +31,6 @@ const rowOf = ({ id }: RowParams): HTMLElement => {
 };
 
 describe('u48 item work scenes', () => {
-  it('registers both themes', () => {
-    for (const [id, scene] of Object.entries(U48_ITEM_WORK_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(scene);
-    }
-  });
-
   it('reads each row in the dictionary words, with the step from the transcript', () => {
     const Scene = U48_ITEM_WORK_SCENES['u48-item-work-line'];
     render(<Scene />);

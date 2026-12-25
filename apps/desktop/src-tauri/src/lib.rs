@@ -187,7 +187,7 @@ pub(crate) fn stop_running_work(app: &tauri::AppHandle) {
 const WINDOW_REVEAL_FALLBACK: std::time::Duration = std::time::Duration::from_secs(3);
 
 pub fn run_query_cli() -> Option<i32> {
-    query_bridge::run_cli()
+    providers::once_allows::dispatch().or_else(query_bridge::run_cli)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

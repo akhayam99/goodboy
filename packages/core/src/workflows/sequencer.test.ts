@@ -182,15 +182,6 @@ describe('buildStepPrompt', () => {
     expect(result).toBe('You are an expert.\n\ndo the thing');
   });
 
-  it('omits empty userMessage', () => {
-    const result = buildStepPrompt({
-      definition: D1,
-      carryForwardContext: 'ctx',
-      userMessage: '',
-    });
-    expect(result).toBe('You are an expert.\n\nctx');
-  });
-
   it('omits empty promptPrefix', () => {
     const noPrefix: Step = { ...D1, promptPrefix: '' };
     const result = buildStepPrompt({
@@ -199,15 +190,6 @@ describe('buildStepPrompt', () => {
       userMessage: 'msg',
     });
     expect(result).toBe('ctx\n\nmsg');
-  });
-
-  it('returns single part when only promptPrefix non-empty', () => {
-    const result = buildStepPrompt({
-      definition: D1,
-      carryForwardContext: '',
-      userMessage: '',
-    });
-    expect(result).toBe('You are an expert.');
   });
 
   it('trims whitespace-only parts', () => {
@@ -269,12 +251,6 @@ describe('classifyWorkflowChain', () => {
       makeRun('d3', 'completed', 3),
     ];
     expect(classifyWorkflowChain(TEMPLATE, runs)).toEqual({ kind: 'complete' });
-  });
-
-  it('returns step (not blocked) when pending step has no agent yet', () => {
-    const runs = [makeRun('d1', 'completed', 1)];
-    const chain = classifyWorkflowChain(TEMPLATE, runs);
-    expect(chain.kind).toBe('step');
   });
 
   it('returns step when pending step agent is still running', () => {

@@ -7,7 +7,8 @@ import { AUTO_STATE_TONE } from './autoStateTone';
 export type ArtifactApprovalView = Readonly<{
   word: string;
   tone: Tone;
-  state: 'needs_approval' | 'approved' | 'revising' | 'used' | 'not_needed' | 'superseded';
+  state:
+    'needs_approval' | 'reading' | 'approved' | 'revising' | 'used' | 'not_needed' | 'superseded';
 }>;
 
 type Params = {

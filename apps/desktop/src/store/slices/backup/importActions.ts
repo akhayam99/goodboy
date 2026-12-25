@@ -1,9 +1,11 @@
 import { open as openDialog } from '@tauri-apps/plugin-dialog';
 import { listProjectsForWorkspace, listWorkspaces } from '@goodboy/db';
+import type { WorkspaceMatch } from '@goodboy/types';
 import {
   chooseImportFile,
   configImportApply,
   configImportPreview,
+  type ImportWorkspaceTargets,
 } from '../../../features/settings/config-export';
 import type { WildcardConsentParams } from '../../../features/backup/wildcardConsent';
 import { SETTING_EDITOR_BINARY } from '../../../features/settings/settings';
@@ -24,6 +26,7 @@ const BACKUP_IMPORT_FAILURE_KEY = 'backup-import-failed';
 type PreviewRequest = {
   readonly path: string;
   readonly projectParent: string | null;
+  readonly workspaceTargets: ImportWorkspaceTargets;
 };
 
 type PreviewParams = {
@@ -32,6 +35,19 @@ type PreviewParams = {
   readonly request: PreviewRequest;
 };
 
+type ChosenTargetsParams = {
+  readonly matches: ReadonlyArray<WorkspaceMatch>;
+  readonly choices: ImportWorkspaceTargets;
+};
+
+const chosenTargetsOf = ({ matches, choices }: ChosenTargetsParams): ImportWorkspaceTargets =>
+  Object.fromEntries(
+    matches.map((match) => [
+      match.bundleId,
+      Object.hasOwn(choices, match.bundleId) ? (choices[match.bundleId] ?? null) : match.existingId,
+    ]),
+  );
+
 type SameParams = {
   readonly get: GetFn;
   readonly request: PreviewRequest;
@@ -39,22 +55,30 @@ type SameParams = {
 
 const isSamePreview = ({ get, request }: SameParams): boolean =>
   get().backupImportPath === request.path &&
-  get().backupImportProjectParent === request.projectParent;
+  get().backupImportProjectParent === request.projectParent &&
+  get().backupImportWorkspaceTargets === request.workspaceTargets;
 
 const previewBackupImport = async ({ set, get, request }: PreviewParams): Promise<boolean> => {
   set({ backupImportPhase: 'previewing' });
   try {
     const preview = await configImportPreview(request);
-    if (get().backupImportPath !== request.path) {
+    if (!isSamePreview({ get, request })) {
       return false;
     }
     set({
       backupImportPreview: preview,
+      backupImportWorkspaceTargets: chosenTargetsOf({
+        matches: preview.workspaceMatches,
+        choices: request.workspaceTargets,
+      }),
       hasBackupImportWildcardConsent: false,
       backupImportPhase: 'idle',
     });
     return true;
   } catch (error: unknown) {
+    if (!isSamePreview({ get, request })) {
+      return false;
+    }
     set({ backupImportPhase: 'idle' });
     const title = importFailureTitleOf({ error, title: "Couldn't open the backup file" });
     void get().reportError({
@@ -82,7 +106,11 @@ export const loadBackupImportPreview = (set: SetFn, get: GetFn) => {
     return previewBackupImport({
       set,
       get,
-      request: { path, projectParent: get().backupImportProjectParent },
+      request: {
+        path,
+        projectParent: get().backupImportProjectParent,
+        workspaceTargets: get().backupImportWorkspaceTargets,
+      },
     });
   };
 };
@@ -119,22 +147,20 @@ export const chooseBackupImportProjectParent = (set: SetFn, get: GetFn) => {
   };
 };
 
+type WorkspaceTargetParams = {
+  readonly bundleId: string;
+  readonly targetId: string | null;
+};
+
 export const setBackupImportWorkspaceTarget = (set: SetFn, get: GetFn) => {
-  return ({
-    bundleId,
-    targetId,
-  }: {
-    readonly bundleId: string;
-    readonly targetId: string | null;
-  }): void => {
-    const current = { ...get().backupImportWorkspaceTargets };
-    if (targetId === null) {
-      delete current[bundleId];
-      set({ backupImportWorkspaceTargets: current });
-      return;
-    }
-    current[bundleId] = targetId;
-    set({ backupImportWorkspaceTargets: current });
+  return async ({ bundleId, targetId }: WorkspaceTargetParams): Promise<void> => {
+    set({
+      backupImportWorkspaceTargets: {
+        ...get().backupImportWorkspaceTargets,
+        [bundleId]: targetId,
+      },
+    });
+    await loadBackupImportPreview(set, get)();
   };
 };
 
@@ -157,7 +183,6 @@ export const setBackupImportWildcardConsent = ({ set }: SetBackupImportWildcardC
 };
 
 type ApplyRequest = PreviewRequest & {
-  readonly workspaceTargets: Readonly<Record<string, string>>;
   readonly resolvedProjectPaths: Readonly<Record<string, string>>;
   readonly expectedSha256: string;
   readonly hasWildcardConsent: boolean;
@@ -219,7 +244,11 @@ const applyImportRequest = async ({ set, get, request }: ApplyParams): Promise<b
     set({ backupImportPhase: 'idle' });
     const title = importFailureTitleOf({ error, title: "Couldn't import the backup" });
     const isMissing = title === "Couldn't find the backup file";
-    const preview = { path: request.path, projectParent: request.projectParent };
+    const preview = {
+      path: request.path,
+      projectParent: request.projectParent,
+      workspaceTargets: request.workspaceTargets,
+    };
     void get().reportError({
       title,
       error,

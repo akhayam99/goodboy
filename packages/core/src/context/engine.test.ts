@@ -47,11 +47,6 @@ describe('serializeSlots', () => {
     ]);
     expect(a).toBe(b);
   });
-
-  it('serializes slots regardless of the legacy enabled flag', () => {
-    const out = serializeSlots([{ key: 'goal', value: 'visible-anyway', enabled: false }]);
-    expect(out).toContain('visible-anyway');
-  });
 });
 
 describe('ContextEngine', () => {

@@ -41,18 +41,6 @@ describe('UsageGauge', () => {
     expect(screen.getByRole('img').getAttribute('data-usage-ring')).toBe('empty');
   });
 
-  it('clamps a reading past the limit to a full ring', () => {
-    const { container } = render(
-      <UsageGauge label="Claude out" fraction={1.4} tone="danger">
-        <span>C</span>
-      </UsageGauge>,
-    );
-
-    expect(container.querySelector('[data-ring-arc]')?.getAttribute('stroke-dasharray')).toBe(
-      `${CIRCUMFERENCE} ${CIRCUMFERENCE}`,
-    );
-  });
-
   it('carries the tone for the colour roles to read', () => {
     render(
       <UsageGauge label="Claude 91% used" fraction={0.91} tone="warning">

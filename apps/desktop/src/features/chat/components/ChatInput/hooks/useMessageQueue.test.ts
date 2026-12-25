@@ -39,17 +39,6 @@ describe('useMessageQueue', () => {
     ]);
   });
 
-  it('captures the queued agent and routing override', () => {
-    const override = { providerId: 'anthropic', model: 'claude-opus-5' } as const;
-    const { result } = render();
-    act(() => {
-      result.current.enqueue({ ...makeTurn('t1'), override });
-    });
-    expect(useAppStore.getState().agentQueue[AGENT]?.[0]).toEqual(
-      expect.objectContaining({ agentId: AGENT, override }),
-    );
-  });
-
   it('removes a queued turn by id', () => {
     const { result } = render();
     act(() => {

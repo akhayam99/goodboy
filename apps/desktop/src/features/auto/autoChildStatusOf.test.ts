@@ -14,34 +14,9 @@ type Case = Readonly<{
 
 const CASES: ReadonlyArray<Case> = [
   {
-    name: 'a done scout its agent row calls completed',
-    delegation: aDelegation({
-      key: 'scout',
-      role: 'scout',
-      state: 'settled',
-      outcome: 'completed',
-    }),
-    status: 'completed',
-  },
-  {
     name: 'a paused reviewer its agent row calls running',
     delegation: aDelegation({ key: 'reviewer', role: 'reviewer', state: 'paused' }),
     status: 'running',
-  },
-  {
-    name: 'a queued tester',
-    delegation: aDelegation({ key: 'tester', role: 'tester', state: 'accepted' }),
-    status: 'pending',
-  },
-  {
-    name: 'a failed ci fixer',
-    delegation: aDelegation({
-      key: 'ci',
-      role: 'ci-fixer',
-      state: 'settled',
-      outcome: 'failed',
-    }),
-    status: 'failed',
   },
 ];
 

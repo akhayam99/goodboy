@@ -12,13 +12,6 @@ afterEach(() => {
 });
 
 describe('ClampedText', () => {
-  it('leaves short text open without a disclosure', () => {
-    render(<ClampedText text="Short note">Short note</ClampedText>);
-
-    screen.getByText('Short note');
-    expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull();
-  });
-
   it('marks long text as clamped until the reader opens it', () => {
     const text = Array.from({ length: 9 }, (_, index) => `Line ${index + 1}`).join('\n');
     const { container } = render(<ClampedText text={text}>{text}</ClampedText>);

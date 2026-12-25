@@ -171,6 +171,7 @@ mod tests {
                         reference: "e1".into(),
                         bound: String::new(),
                         text: None,
+                        unasked: 0,
                         option: None,
                         to: None,
                         label: "Send invoice".into(),

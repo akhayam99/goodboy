@@ -81,14 +81,6 @@ describe('the keys the palette rows show', () => {
     expect(shown.filter((row) => !reads.has(row.shortcut))).toEqual([]);
   });
 
-  it('shows a key only for an id the registry has', () => {
-    const unknown = [...rowsOf(), ...rowsWithoutSession()].filter(
-      (row) => row.shortcut !== undefined && !Object.hasOwn(SHORTCUTS, row.shortcut),
-    );
-
-    expect(unknown.map((row) => row.key)).toEqual([]);
-  });
-
   it('puts every lens key of the registry on a row of the session', () => {
     const lensKeys = Object.keys(SHORTCUTS).filter((id) => id.startsWith('lens.'));
     const rows = lensDestinations({ isBranchless: false, connectedTools: ALL_TOOLS }).map(

@@ -398,6 +398,7 @@ export const configExportModuleMock = () => ({
     workspaceMatches: [],
     projectMatches: [],
     groupStats: [],
+    keptHosts: [],
   })),
   configImportApply: vi.fn(async () => ({
     ok: true,

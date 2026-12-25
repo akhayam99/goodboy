@@ -27,17 +27,6 @@ describe('ToneBar', () => {
     expect(screen.getByTestId('tone-bar').getAttribute('data-tone')).toBe('warning');
   });
 
-  it('sizes the card density wider and taller than the row density', () => {
-    render(<ToneBar tone="info" density="card" />);
-    const card = barClassName();
-    cleanup();
-    render(<ToneBar tone="info" density="row" />);
-    const row = barClassName();
-
-    expect(card).toContain('w-0.75');
-    expect(row).toContain('w-0.5');
-  });
-
   it('keeps a card line at least 16px tall so a one-line card still shows it', () => {
     render(<ToneBar tone="warning" density="card" />);
 

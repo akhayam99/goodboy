@@ -1,4 +1,5 @@
 import type { WireframeDocument, WireframeScreen } from '@goodboy/core/artifacts';
+import { wireframeStateOf } from '@goodboy/core/artifacts';
 import { screenLinks, screenNodeNotes } from '../wireframeNotes';
 import { escapeHtml } from './escapeHtml';
 import {
@@ -132,6 +133,11 @@ const notesPanel = ({
   return `<details class="wf-notes wf-page-chrome" open><summary>Notes</summary>${note}${list}${goes}</details>`;
 };
 
+type StepParams = {
+  readonly target: WireframeScreen | null;
+  readonly label: string;
+};
+
 export const renderWireframeScreenPage = ({
   document,
   screen,
@@ -142,17 +148,11 @@ export const renderWireframeScreenPage = ({
   const index = document.screens.findIndex((entry) => entry.id === screen.id);
   const previous = document.screens[index - 1] ?? null;
   const next = document.screens[index + 1] ?? null;
-  const step = ({
-    target,
-    label,
-  }: {
-    readonly target: WireframeScreen | null;
-    readonly label: string;
-  }): string =>
+  const step = ({ target, label }: StepParams): string =>
     target === null
       ? `<span class="wf-step wf-step-off">${label}</span>`
       : `<a class="wf-step" href="${escapeHtml(wireframeScreenFile({ screenId: target.id }))}">${label}: ${escapeHtml(target.title)}</a>`;
-  const stateEntry = state === null ? null : (screen.states?.[state] ?? null);
+  const stateEntry = wireframeStateOf({ screen, state });
   const noteNumbers = new Map(
     screenNodeNotes({ screen }).map((entry) => [entry.nodeId, entry.number]),
   );

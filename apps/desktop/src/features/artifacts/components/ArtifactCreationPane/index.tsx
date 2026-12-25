@@ -78,7 +78,7 @@ export const ArtifactCreationPane = ({
   const handle = useArtifactCreationDraft({ sessionId, kind, defaultMountIds });
   const { draft, brief, attachments, mountIds, choice, secondChoice, basedOn, routing, isEmpty } =
     handle;
-  const files = useArtifactAttachments({ sessionId, onChange: handle.setAttachments });
+  const files = useArtifactAttachments({ sessionId, draft: handle });
   const [isStarting, setIsStarting] = useState(false);
   const [isDiscardArmed, setIsDiscardArmed] = useState(false);
   const [isContextOpen, setIsContextOpen] = useState(false);
@@ -268,7 +268,7 @@ export const ArtifactCreationPane = ({
               />
             </section>
           )}
-          <ArtifactBasedOnField scopeLine={adapter.scopeCopy.session} />
+          <ArtifactBasedOnField basedOn={basedOn} scopeCopy={adapter.scopeCopy} />
         </ArtifactContextDisclosure>
       </div>
       <Docked node={actionsHost}>

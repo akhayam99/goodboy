@@ -276,18 +276,17 @@ describe('every marker reaches the extractors through every provider stream shap
           });
         }
 
-        it(`${marker.name} split in the middle of the marker`, () => {
-          if (!RUNS[provider].isStreamedInPieces) {
-            return;
-          }
-          const text = `Report ready.\n\n${marker.marker}`;
-          const received = streamedText({
-            provider,
-            chunks: splitInsideMarker({ text, marker: marker.marker }),
+        if (RUNS[provider].isStreamedInPieces) {
+          it(`${marker.name} split in the middle of the marker`, () => {
+            const text = `Report ready.\n\n${marker.marker}`;
+            const received = streamedText({
+              provider,
+              chunks: splitInsideMarker({ text, marker: marker.marker }),
+            });
+            expect(received.replaceAll('\r', '')).toContain(marker.marker);
+            expect(marker.isRead(received)).toBe(true);
           });
-          expect(received.replaceAll('\r', '')).toContain(marker.marker);
-          expect(marker.isRead(received)).toBe(true);
-        });
+        }
       }
     });
   }

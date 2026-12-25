@@ -3,8 +3,10 @@ use tauri::State;
 
 use crate::db::{Db, DbError};
 
+mod alerts;
 mod standing;
 
+use alerts::standing_alerts_at;
 use standing::{classify_spend, spend_pct, SpendClock, Standing, SESSION_WARN_PCT};
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -33,12 +35,17 @@ pub struct SessionBudget {
 pub struct BudgetAlert {
     pub id: String,
     pub kind: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub provider: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub session_id: Option<String>,
     pub current_usd: f64,
     pub cap_usd: f64,
     pub created_at: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub dismissed_at: Option<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub is_warn_only: bool,
 }
 
 fn require_positive_cap(cap_usd: f64) -> Result<(), DbError> {
@@ -200,26 +207,12 @@ pub async fn session_budget_clear(state: State<'_, Db>, session_id: String) -> R
 }
 
 #[tauri::command]
-pub async fn budget_alerts_list(state: State<'_, Db>) -> Result<Vec<BudgetAlert>, DbError> {
+pub async fn budget_alerts_list(
+    state: State<'_, Db>,
+    utc_offset_minutes: i32,
+) -> Result<Vec<BudgetAlert>, DbError> {
     let conn = state.0.lock().map_err(|_| DbError::Poisoned)?;
-    let mut stmt = conn.prepare(
-        "SELECT id, kind, provider, session_id, current_usd, cap_usd, created_at, dismissed_at
-         FROM budget_alerts
-         WHERE dismissed_at IS NULL",
-    )?;
-    let rows = stmt.query_map([], |row| {
-        Ok(BudgetAlert {
-            id: row.get(0)?,
-            kind: row.get(1)?,
-            provider: row.get(2)?,
-            session_id: row.get(3)?,
-            current_usd: row.get(4)?,
-            cap_usd: row.get(5)?,
-            created_at: crate::util::ms_to_iso(row.get(6)?),
-            dismissed_at: crate::util::optional_ms_to_iso(row.get(7)?),
-        })
-    })?;
-    rows.collect::<Result<Vec<_>, _>>().map_err(DbError::Sqlite)
+    standing_alerts_at(&conn, SpendClock::now(utc_offset_minutes))
 }
 
 #[tauri::command]
@@ -324,6 +317,7 @@ fn emit_alerts_at(
 
         if let Some(kind) = alert_kind {
             dismiss_provider_alerts_before(conn, provider, start_ms, now_ms)?;
+            dismiss_alerts_of_another_cap(conn, provider, cap_usd, now_ms)?;
             if !has_open_provider_alert(conn, kind, provider, start_ms)? {
                 let id = crate::util::uuid_v4();
                 conn.execute(
@@ -340,6 +334,7 @@ fn emit_alerts_at(
                     cap_usd,
                     created_at: now.clone(),
                     dismissed_at: None,
+                    is_warn_only: false,
                 });
             }
         }
@@ -356,11 +351,7 @@ fn emit_alerts_at(
     };
 
     if let Some(cap_usd) = session_cap {
-        let spent: f64 = conn.query_row(
-            "SELECT COALESCE(SUM(estimated_cost_usd), 0) FROM telemetry_records WHERE session_id = ?1",
-            rusqlite::params![session_id],
-            |row| row.get(0),
-        )?;
+        let spent = session_spend(conn, session_id)?;
 
         let alert_kind: Option<&str> = match classify_spend(spent, cap_usd, SESSION_WARN_PCT) {
             Standing::Over => Some("session-exceeded"),
@@ -369,6 +360,7 @@ fn emit_alerts_at(
         };
 
         if let Some(kind) = alert_kind {
+            dismiss_alerts_of_another_cap(conn, session_id, cap_usd, now_ms)?;
             let already: i64 = conn.query_row(
                 "SELECT COUNT(*) FROM budget_alerts WHERE kind = ?1 AND session_id = ?2 AND dismissed_at IS NULL",
                 rusqlite::params![kind, session_id],
@@ -390,6 +382,7 @@ fn emit_alerts_at(
                     cap_usd,
                     created_at: now.clone(),
                     dismissed_at: None,
+                    is_warn_only: false,
                 });
             }
         }
@@ -424,6 +417,30 @@ fn dismiss_provider_alerts_before(
           WHERE provider = ?1 AND kind LIKE 'provider-%'
             AND dismissed_at IS NULL AND created_at < ?2",
         rusqlite::params![provider, month_start_ms, now_ms],
+    )
+    .map_err(DbError::Sqlite)
+}
+
+fn dismiss_alerts_of_another_cap(
+    conn: &rusqlite::Connection,
+    owner: &str,
+    cap_usd: f64,
+    now_ms: i64,
+) -> Result<usize, DbError> {
+    conn.execute(
+        "UPDATE budget_alerts SET dismissed_at = ?3
+          WHERE (provider = ?1 OR session_id = ?1)
+            AND cap_usd <> ?2 AND dismissed_at IS NULL",
+        rusqlite::params![owner, cap_usd, now_ms],
+    )
+    .map_err(DbError::Sqlite)
+}
+
+fn session_spend(conn: &rusqlite::Connection, session_id: &str) -> Result<f64, DbError> {
+    conn.query_row(
+        "SELECT COALESCE(SUM(estimated_cost_usd), 0) FROM telemetry_records WHERE session_id = ?1",
+        rusqlite::params![session_id],
+        |row| row.get(0),
     )
     .map_err(DbError::Sqlite)
 }

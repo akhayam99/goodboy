@@ -77,7 +77,12 @@ export const workflowAvailabilitySnapshot = ({
     isSessionBudgetBlocked:
       sessionId === null
         ? false
-        : live.some((alert) => alert.kind === 'session-exceeded' && alert.sessionId === sessionId),
+        : live.some(
+            (alert) =>
+              alert.kind === 'session-exceeded' &&
+              alert.sessionId === sessionId &&
+              alert.isWarnOnly !== true,
+          ),
     isRunBudgetBlocked,
     nowMs,
     ...(hidden !== null && { hiddenModels: hidden }),

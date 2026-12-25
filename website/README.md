@@ -145,12 +145,19 @@ is too long.
   `/features`, and caches `/assets/` and `/fonts/` for a year as immutable. A
   hashed asset changes name when it changes; the font carries its version in
   its name, so a new font file needs a new name.
+- Every path gets the security headers of the demo (`apps/desktop/vercel.json`):
+  no framing by another site, no type guessing, a short referrer and no access
+  to devices. The policy has no script rule, because the head holds inline
+  scripts and Tag Manager loads more after consent.
+  `website/scripts/security-headers.test.mjs` keeps the two files equal.
 - Vercel creates no deployment on a push: `vercel.json` sets
   `git.deploymentEnabled` to false, because a deployment its ignore step cancels
   still counts against the Hobby limit of 100 a day. The `vercel` workflow
   (`.github/workflows/vercel.yml`) deploys instead, with the Vercel CLI and the
   `VERCEL_TOKEN` repository secret: production on a push to `main`, a preview on
-  a pull request from this repository. It first runs
+  a pull request from this repository. Only the steps that talk to Vercel get the
+  secret: `vercel build` runs our code on the settings already pulled and needs
+  no token. It first runs
   `scripts/website-ignore-build.mjs`, which deploys only when something the site
   reads changed: `website/`, `CHANGELOG.md`, `FEATURES.md` or `docs/features/`.
   On `main` it diffs against the commit of the last ready production deploy,
@@ -485,7 +492,9 @@ build-time URL can 404. `useDownloads` closes that gap: once per session it
 reads `api.github.com/repos/akhayam99/goodboy/releases/latest` (no auth, cached
 in `sessionStorage`, failures ignored) and swaps in the real
 `browser_download_url` of each matching asset. With no answer, the build-time
-URL stays. Nothing falls back to the releases page.
+URL stays. Nothing falls back to the releases page. The call runs before any
+choice on the banner, so the privacy page names GitHub and the cookie page names
+the stored list: change them with it.
 
 `usePlatform` picks the primary button: macOS visitors get the DMG
 ("Download for macOS"), Linux visitors the AppImage ("Download for Linux") and

@@ -4,6 +4,7 @@ import { isFilePathTool, prefixRuleFor } from '@goodboy/core/permissions';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { toAttachmentInputs, type PendingAttachment } from '../../../attachments/pendingAttachment';
+import { onceRefusalOf } from '../../../../store/slices/permissions/onceRefusalOf';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
 import { useAskerNoun } from '../../../../store/hooks/useAskerNoun';
@@ -78,6 +79,10 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
   const denyWithReason = useAppStore((state) => state.denyWithReason);
   const reportError = useAppStore((state) => state.reportError);
 
+  const allowRefusal = useAppStore((state) =>
+    onceRefusalOf({ state, sessionId, agentId, toolName: item.toolName, input: item.input }),
+  );
+
   const rule = prefixRuleFor({ toolName: item.toolName, input: item.input });
   const place = workspaceName === null ? rule.label : `${rule.label} in ${workspaceName}`;
   const { toolUseId, toolName, runId } = item;
@@ -121,6 +126,11 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
     resolvedLine:
       resolved === null ? null : resolvedLineOf({ kind: resolved, subject: askedSubject }),
     canAct: resolved === null && target !== null,
+    canAllow: allowRefusal === null,
+    canAlwaysAllow: rule.isSavable,
+    canAllowSession: rule.isSavable || rule.sessionPattern !== rule.pattern,
+    canNeverAllow: rule.isDeniable,
+    allowRefusal,
     askerNoun,
     title: permissionAskTitleOf({ asker: askerNoun ?? 'The agent', toolName }),
     modeLabel: session === null ? null : modeCopyOf({ mode: session.permissionMode }).label,
@@ -129,7 +139,7 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
     alwaysAllowLabel: isFilePathTool({ toolName }) ? place : rule.label,
     neverLabel: `Never allow ${rule.subject} in this session`,
     allow: () => {
-      if (target !== null) {
+      if (target !== null && allowRefusal === null) {
         void withBusy({
           kind: 'allow',
           action: () => allowAndContinue({ ...target, input: item.input }),

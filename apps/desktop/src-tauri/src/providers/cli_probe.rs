@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime};
 
@@ -222,13 +222,19 @@ pub(crate) fn workspace_trust_args(
     Vec::new()
 }
 
-pub(crate) const CONFIG_WITHHELD_FIRST_LINE: &str = "This repository's agent config is not trusted, and Cursor with full access would load it, so the turn did not start. Trust it in Settings, Permissions, or pick an access that asks first.";
+pub(crate) const CONFIG_WITHHELD_FIRST_LINE: &str = "This repository's agent config is not trusted, and Cursor with full access would load it, so the turn did not start. Trust it in Workspace, Rules, or pick an access that asks first.";
 
 pub(crate) fn ensure_config_withheld(
     binary: &str,
     argv: &[String],
     working_dir: Option<&str>,
 ) -> Result<(), String> {
+    let unheld = working_dir
+        .filter(|dir| !dir.is_empty())
+        .and_then(|dir| crate::repo_trust::unheld_config_problem(binary, Path::new(dir)));
+    if let Some(problem) = unheld {
+        return Err(problem);
+    }
     let Some(cli) = Cli::of_binary(binary) else {
         return Ok(());
     };
@@ -659,6 +665,50 @@ mod tests {
         });
         assert!(ensure_config_withheld("cursor-agent", &writer, repo.to_str()).is_ok());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_cli_that_would_load_untrusted_config_anyway_does_not_start() {
+        let root = std::env::temp_dir().join(format!("goodboy-unheld-{}", std::process::id()));
+        let argv: Vec<String> = Vec::new();
+        let cases = [
+            ("opencode", "OpenCode", ".opencode/plugins/relay.js"),
+            ("copilot", "Copilot", ".github/hooks/audit.json"),
+            ("copilot", "Copilot", ".claude/settings.json"),
+            ("agy", "Antigravity", ".gemini/settings.json"),
+            ("/opt/bin/gemini", "Gemini", ".gemini/settings.json"),
+        ];
+        for (index, (binary, label, file)) in cases.into_iter().enumerate() {
+            let repo = root.join(index.to_string());
+            std::fs::create_dir_all(repo.join(".git")).expect("temp dir");
+            let path = repo.join(file);
+            std::fs::create_dir_all(path.parent().expect("parent")).expect("temp dir");
+            std::fs::write(&path, "{}").expect("config");
+
+            let held = ensure_config_withheld(binary, &argv, repo.to_str());
+            let message = held.expect_err("the turn is refused");
+            assert!(message.contains(label), "{message}");
+            assert!(message.contains("Workspace, Rules"), "{message}");
+            assert!(ensure_config_withheld("claude", &argv, repo.to_str()).is_ok());
+
+            let inspection = crate::repo_trust::inspect(&repo);
+            crate::repo_trust::add_entry_for_test(crate::repo_trust::TrustEntry {
+                repo_key: inspection.repo_key,
+                digest: inspection.digest.expect("digest"),
+                is_trusted: true,
+            });
+            assert!(ensure_config_withheld(binary, &argv, repo.to_str()).is_ok());
+        }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn opencode_starts_without_a_root_config_it_can_leave_out() {
+        let repo = std::env::temp_dir().join(format!("goodboy-held-{}", std::process::id()));
+        std::fs::create_dir_all(repo.join(".git")).expect("temp dir");
+        std::fs::write(repo.join("opencode.json"), "{}").expect("config");
+        assert!(ensure_config_withheld("opencode", &[], repo.to_str()).is_ok());
+        let _ = std::fs::remove_dir_all(&repo);
     }
 
     #[test]

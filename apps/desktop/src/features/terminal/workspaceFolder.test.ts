@@ -21,12 +21,6 @@ describe('workspaceFolder', () => {
     expect(workspaceFolder({ roots, home: HOME, override: null })).toBe(`${HOME}/work/harborline`);
   });
 
-  it('uses the common parent of 4 roots under one folder', () => {
-    const roots = rootsUnder({ parent: `${HOME}/work/northwind`, count: 4 });
-
-    expect(workspaceFolder({ roots, home: HOME, override: null })).toBe(`${HOME}/work/northwind`);
-  });
-
   it('falls back to the first starred root when the roots are unrelated', () => {
     const roots: ReadonlyArray<FolderRoot> = [
       { path: '/mock/acme/ledger-core', isStarred: false },

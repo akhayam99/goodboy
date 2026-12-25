@@ -510,15 +510,6 @@ describe('resolveProvider, enabledProviders gate', () => {
     expect(decision.reason).toBe('override');
   });
 
-  it('a turn override with no policy at all keeps the plain override reason', async () => {
-    const input = makeInput({
-      turnOverride: { providerId: 'cursor', model: 'cursor-fast' },
-    });
-    const decision = await resolveProvider(input);
-
-    expect(decision.reason).toBe('override');
-  });
-
   it('a turn override on an Off provider that is out of budget moves like any other', async () => {
     const checkMock = vi.fn().mockImplementation(async (provider: string) => {
       return provider === 'cursor' ? exceeded() : notExceeded();

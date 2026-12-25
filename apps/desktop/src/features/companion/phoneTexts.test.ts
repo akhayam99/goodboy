@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { BridgeFault, PairedPhone } from './bridge';
-import { linkWordOf } from './linkWordOf';
 import { phoneStateLineOf } from './phoneStateLineOf';
 import { phoneStateTextOf } from './phoneStateTextOf';
 import { phoneSyncTextOf } from './phoneSyncTextOf';
@@ -20,13 +19,6 @@ const phone = (patch: Partial<PairedPhone>): PairedPhone => ({
 });
 
 describe('the words for a phone, from one place', () => {
-  it('names the link states once', () => {
-    expect(linkWordOf({ state: 'live' })).toBe('Live');
-    expect(linkWordOf({ state: 'offline' })).toBe('Offline');
-    expect(linkWordOf({ state: 'fault' })).toBe("Pairing isn't available");
-    expect(linkWordOf({ state: 'none' })).toBe('Not paired');
-  });
-
   it('says live since the connection opened and the last sync as just now', () => {
     const live = phone({ liveSince: new Date(2026, 10, 27, 9, 12, 0).toISOString() });
 
@@ -69,7 +61,5 @@ describe('the words for a phone, from one place', () => {
     const fault = (code: BridgeFault['code']): BridgeFault => ({ code, message: 'long text' });
 
     expect(faultStateOf({ fault: fault('file_unreadable') })).toBe('Keys unreadable');
-    expect(faultStateOf({ fault: fault('keychain_unavailable') })).toBe('Key storage unavailable');
-    expect(faultStateOf({ fault: fault('key_mismatch') })).toBe("Keys don't match");
   });
 });

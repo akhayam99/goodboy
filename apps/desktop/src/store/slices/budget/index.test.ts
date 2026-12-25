@@ -301,6 +301,62 @@ describe('store contract', () => {
       expect(store.getState().sessionBudgets[SESSION_ID]?.softCapUsd).toBe(42);
     });
 
+    it('a raised session limit drops the alert that paused its runs', async () => {
+      const store = useAppStore;
+      store.setState({
+        budgetAlerts: [
+          {
+            id: 'a1',
+            kind: 'session-exceeded',
+            sessionId: SESSION_ID,
+            currentUsd: 43,
+            capUsd: 42,
+            createdAt: NOW,
+          },
+        ],
+      });
+      storySpies.invokeBudgetAlertsList.mockResolvedValueOnce([]);
+
+      await store.getState().setSessionBudget(SESSION_ID, 80);
+
+      expect(store.getState().budgetAlerts).toEqual([]);
+    });
+
+    it('a session limit that was saved stays saved when its alerts cannot be read', async () => {
+      const store = useAppStore;
+      storySpies.invokeBudgetAlertsList.mockRejectedValueOnce(new Error('disk full'));
+
+      await store.getState().setSessionBudget(SESSION_ID, 80);
+
+      expect(store.getState().sessionBudgets[SESSION_ID]?.softCapUsd).toBe(80);
+    });
+
+    it('a provider limit that was raised or removed reads its alerts again', async () => {
+      const store = useAppStore;
+      const alert: BudgetAlert = {
+        id: 'a1',
+        kind: 'provider-exceeded',
+        provider: 'openai',
+        currentUsd: 12,
+        capUsd: 10,
+        createdAt: NOW,
+      };
+      storySpies.invokeBudgetAlertsList.mockResolvedValue([]);
+      store.setState({ budgetAlerts: [alert] });
+      await store.getState().saveBudgetRule({
+        provider: 'openai',
+        period: 'monthly',
+        capUsd: 50,
+        alertThresholdPct: 80,
+        extraTokensBudget: null,
+      });
+      expect(store.getState().budgetAlerts).toEqual([]);
+
+      store.setState({ budgetAlerts: [alert] });
+      await store.getState().deleteBudgetRule('rule-1');
+      expect(store.getState().budgetAlerts).toEqual([]);
+    });
+
     it('clearSessionBudget drops the limit and its open alerts', async () => {
       const store = useAppStore;
       await store.getState().setSessionBudget(SESSION_ID, 42);

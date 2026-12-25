@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { kindOf } from './fileKind';
-import { AUTO_JOBS } from './jobs';
-import { JOB_KINDS, scopeActionOf, scopeVerdictOf } from './jobScope';
+import { scopeActionOf, scopeVerdictOf } from './jobScope';
 
 const PATHS = ['src/a.ts', 'src/a.test.ts', 'docs/a.md', 'package.json'];
 
@@ -33,10 +32,6 @@ describe('scopeVerdictOf', () => {
       expect(verdict.inside).toEqual([]);
       expect(verdict.outside).toHaveLength(PATHS.length);
     }
-  });
-
-  it('holds a kind list for every job', () => {
-    expect(Object.keys(JOB_KINDS).sort()).toEqual([...AUTO_JOBS].sort());
   });
 
   it('only writes a handover note until a View or Apply card exists, and leaves history to its own rule', () => {

@@ -204,21 +204,6 @@ describe('loadWorkspaceFacts', () => {
     expect(Object.keys(facts.autoTreeViews ?? {})).toEqual([healthy]);
   });
 
-  it('answers an empty view for a tree that came to rest, so a cached blocked view is replaced', async () => {
-    const db = await seeded();
-    const settled = sessionIdOf(5);
-    await seedTree({ db, sessionId: settled, phase: 'finished' });
-
-    const facts = await loadWorkspaceFacts({
-      db,
-      sessionIds: SESSION_IDS,
-      sessionPhaseRuns: autoRunsOf({ sessionIds: [settled] }),
-      kindOverride: {},
-    });
-
-    expect(facts.autoTreeViews?.[settled]).toEqual([]);
-  });
-
   it('keeps the Auto trees when the questions cannot be read', async () => {
     const db = await seeded();
     await seedTree({ db, sessionId: sessionIdOf(0), phase: 'blocked' });

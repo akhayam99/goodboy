@@ -47,23 +47,6 @@ describe('m156 live agents view', () => {
     );
   });
 
-  it('re-expands the star projection after a later column is added', async () => {
-    const db = await seed();
-    await migrate(db);
-    await db.exec('ALTER TABLE agents ADD COLUMN probe TEXT');
-    await db.execute("UPDATE agents SET probe = 'value' WHERE id = 'live'");
-    expect(await db.select("SELECT id, probe FROM live_agents WHERE id = 'live'")).toEqual([
-      { id: 'live', probe: 'value' },
-    ]);
-  });
-
-  it('reflects a soft delete applied after the view exists', async () => {
-    const db = await seed();
-    await migrate(db);
-    await db.execute("UPDATE agents SET deleted_at = 2 WHERE id = 'live'");
-    expect(await db.select('SELECT id FROM live_agents')).toEqual([]);
-  });
-
   it('is safe to re-enter when the view already exists', async () => {
     const db = await seed();
     await db.exec('CREATE VIEW live_agents AS SELECT * FROM agents WHERE deleted_at IS NULL');

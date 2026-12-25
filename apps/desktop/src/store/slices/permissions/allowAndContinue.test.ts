@@ -302,6 +302,31 @@ describe('allowAndContinue', () => {
   });
 });
 
+describe('allowAndContinue on an act with rule syntax in it', () => {
+  it('sends the shown command as one exact act, never as a rule', async () => {
+    await allow({ toolUseId: 'tu-1', command: 'echo a),Bash(*' });
+    expect(resumed[0]?.permissionOnceAllows).toEqual([
+      'exact:{"tool":"Bash","field":"command","value":"echo a),Bash(*"}',
+    ]);
+  });
+
+  it('refuses it in a Read only session, starts no turn and leaves the ask open', async () => {
+    useAppStore.setState({ sessions: [{ ...session, permissionMode: 'plan' }] });
+    await expect(allow({ toolUseId: 'tu-1', command: 'rm build/*' })).rejects.toThrow(
+      'while the session is Read only',
+    );
+    expect(resumed).toEqual([]);
+    expect(decisionsOf()).toEqual([]);
+  });
+
+  it('refuses a command that names nothing', async () => {
+    await expect(allow({ toolUseId: 'tu-1', command: '' })).rejects.toThrow(
+      "doesn't say what it would act on",
+    );
+    expect(resumed).toEqual([]);
+  });
+});
+
 describe('allowAndContinue on a read tool', () => {
   const GREP_INPUT = { pattern: 'refund', path: '/work/ledger-core/apps/billing' };
 

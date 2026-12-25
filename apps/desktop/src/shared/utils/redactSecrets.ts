@@ -12,6 +12,10 @@ const OPAQUE_SECRET_PATTERNS: ReadonlyArray<RegExp> = [
   /\bATBB[A-Za-z0-9_=+/-]{16,}/g,
   /\bey[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g,
   /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g,
+  /\bAIza[A-Za-z0-9_-]{30,}/g,
+  /\bya29\.[A-Za-z0-9_-]{20,}/g,
+  /\bnpm_[A-Za-z0-9]{30,}/g,
+  /\b[rs]k_live_[A-Za-z0-9]{16,}/g,
 ];
 
 const PRIVATE_KEY_PATTERN =

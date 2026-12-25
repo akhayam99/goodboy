@@ -98,7 +98,7 @@ fn workspace_target_merges_the_bundle_into_an_existing_workspace() {
         app_preferences: AppPreferencesBundle::default(),
     };
     let mut targets = HashMap::new();
-    targets.insert("from-other-mac".to_string(), "existing".to_string());
+    targets.insert("from-other-mac".to_string(), Some("existing".to_string()));
 
     apply_bundle(&conn, bundle, &targets, &HashMap::new(), false).expect("import failed");
 
@@ -533,7 +533,10 @@ fn integration_binding_import_keeps_the_existing_credential_on_merge() {
         app_preferences: AppPreferencesBundle::default(),
     };
     let mut targets = HashMap::new();
-    targets.insert("from-other-mac".to_string(), "existing-ws".to_string());
+    targets.insert(
+        "from-other-mac".to_string(),
+        Some("existing-ws".to_string()),
+    );
 
     apply_bundle(&conn, bundle, &targets, &HashMap::new(), false).expect("import failed");
 

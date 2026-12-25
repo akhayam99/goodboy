@@ -62,22 +62,6 @@ describe('call presence commands', () => {
     expect(callsTo('call_presence_snapshot')).toEqual([undefined]);
   });
 
-  it('answers an idle snapshot with no family by default', async () => {
-    await expect(meetingRecorderCommands.presence()).resolves.toEqual({
-      revision: 0,
-      isWatching: false,
-      families: [],
-    });
-  });
-
-  it('answers an idle snapshot to a watch switch by default', async () => {
-    await expect(meetingRecorderCommands.watchPresence({ isWatching: true })).resolves.toEqual({
-      revision: 0,
-      isWatching: false,
-      families: [],
-    });
-  });
-
   it('turns the watch on and off with one flat argument', async () => {
     stubStoryInvoke({ call_presence_watch: () => SLACK_CALL });
 

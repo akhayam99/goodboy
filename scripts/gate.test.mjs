@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -247,8 +247,18 @@ describe('gate wiring', () => {
     assert.equal(manifest.scripts['gate:quick'], 'bash scripts/gate.sh --quick');
   });
 
-  it('runs this test with the script tests', () => {
-    assert.match(manifest.scripts['test:scripts'], /scripts\/gate\.test\.mjs/);
+  it('runs every script test, this one included', () => {
+    const listed = manifest.scripts['test:scripts'].split(' ');
+    const found = ['scripts', 'scripts/lib', 'scripts/rules'].flatMap((folder) =>
+      readdirSync(resolve(ROOT, folder))
+        .filter((name) => name.endsWith('.test.mjs'))
+        .map((name) => `${folder}/${name}`),
+    );
+    assert.ok(found.includes('scripts/gate.test.mjs'));
+    assert.deepEqual(
+      found.filter((path) => !listed.includes(path)),
+      [],
+    );
   });
 
   it('makes the required gate job wait for commits', () => {

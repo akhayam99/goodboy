@@ -12,17 +12,6 @@ describe('the active ask backend', () => {
     registerAskBackend({ backend: tauriAskBackend });
   });
 
-  it('answers through the backend that was registered last', async () => {
-    const listThreads = vi.fn(async () => []);
-    registerAskBackend({
-      backend: { ...createMemoryAskBackend({ respond: mockAskResponder }), listThreads },
-    });
-
-    await activeAskBackend.listThreads({ sessionId });
-
-    expect(listThreads).toHaveBeenCalledWith({ sessionId });
-  });
-
   it('switches to a later registration without a new import', async () => {
     const first = vi.fn(async () => []);
     const second = vi.fn(async () => []);

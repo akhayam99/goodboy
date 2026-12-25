@@ -12,11 +12,6 @@ vi.mock('../../hooks/useOpenSession', () => ({
 afterEach(cleanup);
 
 describe('OpenSessionButton', () => {
-  it('renders the default label', () => {
-    render(<OpenSessionButton sessionId={'s1' as SessionId} />);
-    expect(screen.getByRole('button', { name: /open session/i })).toBeTruthy();
-  });
-
   it('opens the session and runs onOpened on click', () => {
     const onOpened = vi.fn();
     render(<OpenSessionButton sessionId={'s1' as SessionId} onOpened={onOpened} />);

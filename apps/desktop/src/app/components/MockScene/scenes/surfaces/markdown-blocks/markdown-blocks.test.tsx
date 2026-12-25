@@ -18,7 +18,6 @@ import {
 } from '../../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { U31_MARKDOWN_BLOCKS_SCENES } from './markdown-blocks';
 
 const WAIT = { timeout: 15_000 };
@@ -56,13 +55,6 @@ const mount = () => {
 };
 
 describe('the markdown blocks scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U31_MARKDOWN_BLOCKS_SCENES)).toEqual(['u31-markdown-blocks']);
-    expect(MOCK_SCENES['u31-markdown-blocks']).toBe(
-      U31_MARKDOWN_BLOCKS_SCENES['u31-markdown-blocks'],
-    );
-  });
-
   it('frames the capture on one 680px element', async () => {
     const { container } = mount();
 

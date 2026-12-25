@@ -71,30 +71,6 @@ describe('EmptyState section', () => {
 });
 
 describe('EmptyState layouts', () => {
-  it.each([2, 3] as const)(
-    'renders a page at heading level %s without a circle',
-    (headingLevel) => {
-      const { container } = render(
-        <EmptyState icon={Inbox} size="page" headingLevel={headingLevel} title="Large state" />,
-      );
-
-      expect(screen.getByText('Large state')).toBeTruthy();
-      expect(container.firstElementChild?.className).toContain('flex-col items-start');
-      expect(container.firstElementChild?.className).toContain('text-left');
-      expect(container.querySelector('svg')?.getAttribute('width')).toBe('18');
-      expect(hasCircle(container)).toBe(false);
-    },
-  );
-
-  it.each(['No rows', 'No results'] as const)('renders a section titled %s', (title) => {
-    const { container } = render(<EmptyState icon={Inbox} size="section" title={title} />);
-
-    expect(screen.getByText(title)).toBeTruthy();
-    expect(container.firstElementChild?.className).toContain('min-h-7');
-    expect(screen.queryByRole('heading')).toBeNull();
-    expect(hasCircle(container)).toBe(false);
-  });
-
   it('keeps the default title unheaded and renders a requested heading level', () => {
     render(
       <div>

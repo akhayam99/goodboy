@@ -16,7 +16,6 @@ import {
 import { executeDecideAction } from './executeDecideAction';
 import { clearLimitUndos } from './limitUndos';
 import { parseDecideAction } from './parseDecideAction';
-import { resetDecideScope } from './phoneScope';
 import { transcriptEntriesOf } from './transcriptOf';
 import type { TurnEvent } from '@goodboy/types';
 
@@ -44,7 +43,6 @@ beforeEach(() => {
   clearActionLedger();
   clearRateSlots();
   clearLimitUndos();
-  resetDecideScope();
 });
 
 describe('the amounts a phone may raise a limit to', () => {

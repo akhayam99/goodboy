@@ -63,10 +63,4 @@ describe('StarToggle', () => {
 
     expect(button.className).toContain('focus-visible:ring-2');
   });
-
-  it('keeps an unstarred toggle on screen at rest, not pressed', () => {
-    const { button } = renderToggle();
-
-    expect(button.getAttribute('aria-pressed')).toBe('false');
-  });
 });

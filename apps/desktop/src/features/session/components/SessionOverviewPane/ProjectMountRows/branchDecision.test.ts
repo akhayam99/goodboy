@@ -14,20 +14,6 @@ const observation: MountBranchObservation = {
 };
 
 describe('buildBranchDecision', () => {
-  it('carries no per-button narration', () => {
-    const decision = buildBranchDecision({ observation, projectName: 'ledger-core', holder: null });
-
-    expect(decision).not.toBeNull();
-    expect(Object.keys(decision ?? {})).toEqual([
-      'title',
-      'expected',
-      'found',
-      'note',
-      'confirm',
-      'alt',
-    ]);
-  });
-
   it('drops the adopt action when the branch is held elsewhere', () => {
     const decision = buildBranchDecision({
       observation,

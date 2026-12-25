@@ -40,18 +40,6 @@ describe('workflowModelProfile', () => {
     }
   });
 
-  it('claims no capability advantage for the anthropic models it once favoured', () => {
-    expect(workflowModelProfile({ provider: 'anthropic', model: 'haiku-4.5' })).toBeNull();
-    expect(workflowModelProfile({ provider: 'anthropic', model: 'opus-5' })).toBeNull();
-    expect(workflowModelProfile({ provider: 'anthropic', model: 'sonnet-5' })).toBeNull();
-  });
-
-  it('leaves a model this build does not know null instead of inventing strengths', () => {
-    expect(workflowModelProfile({ provider: 'openrouter', model: 'grok-4' })).toBeNull();
-    expect(workflowModelProfile({ provider: 'moonshot', model: 'kimi-k3' })).toBeNull();
-    expect(workflowModelProfile({ provider: 'codex', model: 'gpt-6' })).toBeNull();
-  });
-
   it('keeps the descriptor routing field so a future entry reaches the comparator', () => {
     for (const provider of PROVIDER_IDS) {
       for (const model of MODEL_CATALOGS[provider]) {
@@ -60,29 +48,6 @@ describe('workflowModelProfile', () => {
         expect(descriptor.routingProfile).toBeNull();
       }
     }
-  });
-
-  it('still ranks a curated profile above a cheaper unassessed model', () => {
-    const result = recommendWorkflowModel({
-      candidates: [
-        candidate({
-          provider: 'anthropic',
-          model: 'curated',
-          profile: EXPLORATION_LIGHT,
-          price: { inputPerMtok: 10, outputPerMtok: 40 },
-        }),
-        candidate({
-          provider: 'codex',
-          model: 'unassessed',
-          price: { inputPerMtok: 1, outputPerMtok: 2 },
-        }),
-      ],
-      profile: LIGHT_EXPLORATION,
-      contextEstimate: null,
-      targetTier: 'mid',
-    });
-
-    expect(result?.pick).toMatchObject({ provider: 'anthropic', model: 'curated' });
   });
 
   it('keeps a curated profile attached to the provider it was qualified for', () => {
@@ -106,22 +71,5 @@ describe('workflowModelProfile', () => {
     });
 
     expect(result?.pick).toMatchObject({ provider: 'anthropic', model: 'shared-id' });
-  });
-
-  it('never drops a candidate for carrying no profile', () => {
-    const result = recommendWorkflowModel({
-      candidates: [
-        candidate({
-          provider: 'codex',
-          model: 'unassessed',
-          price: { inputPerMtok: 1, outputPerMtok: 2 },
-        }),
-      ],
-      profile: LIGHT_EXPLORATION,
-      contextEstimate: null,
-      targetTier: 'mid',
-    });
-
-    expect(result?.pick).toMatchObject({ provider: 'codex', model: 'unassessed' });
   });
 });

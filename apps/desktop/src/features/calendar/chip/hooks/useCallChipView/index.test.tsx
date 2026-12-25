@@ -274,4 +274,26 @@ describe('the call chip view sync', () => {
 
     expect(hides()).toHaveLength(1);
   });
+
+  it('hides a chip whose show lands after the call is gone', async () => {
+    let land: () => void = () => undefined;
+    stubStoryInvoke({
+      calendar_chip_show: () =>
+        new Promise<null>((resolve) => {
+          land = () => resolve(null);
+        }),
+      calendar_chip_hide: null,
+    });
+    const view = mount(liveWith(null));
+    await act(async () => undefined);
+    expect(shows()).toHaveLength(1);
+
+    view.rerender({ transcribe: null });
+    await act(async () => undefined);
+    expect(hides()).toHaveLength(0);
+
+    await act(async () => land());
+
+    expect(hides()).toHaveLength(1);
+  });
 });

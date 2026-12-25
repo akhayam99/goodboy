@@ -5,6 +5,7 @@ import { askBatchAfterAnswer } from './askBatchAfterAnswer';
 import { heldDenialFiles } from './heldDenialFiles';
 import { heldOnceAllowsOf } from './heldOnceAllowsOf';
 import { NO_RESOLVED_ASKS } from './noResolvedAsks';
+import { onceRefusalOf } from './onceRefusalOf';
 import { recordPermissionDecision } from './recordPermissionDecision';
 import type { GetFn } from './types';
 import { withHeldAnswers } from './withHeldAnswers';
@@ -38,6 +39,11 @@ export const allowAndContinue = (get: GetFn) => {
     input,
     runId,
   }: Params): Promise<void> => {
+    const grant = oncePatternText({ toolName, input });
+    const refusal = onceRefusalOf({ state: get(), sessionId, agentId, toolName, input });
+    if (grant === null || refusal !== null) {
+      throw new Error(refusal ?? "This request can't be allowed.");
+    }
     let isAnswered = false;
     const answer = () => {
       if (isAnswered) {
@@ -82,7 +88,7 @@ export const allowAndContinue = (get: GetFn) => {
         sessionId,
         agentId,
         content: withHeldAnswers({ held, prompt: continuePromptOf({ toolName }) }),
-        permissionOnceAllows: [...heldOnceAllowsOf({ held }), oncePatternText({ toolName, input })],
+        permissionOnceAllows: [...heldOnceAllowsOf({ held }), grant],
         resolvedAsks: NO_RESOLVED_ASKS,
         onStarted: answer,
         ...(files.length > 0 && { attachments: files }),

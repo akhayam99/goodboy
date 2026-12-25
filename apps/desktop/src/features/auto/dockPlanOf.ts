@@ -5,6 +5,7 @@ import { delegationClosedOf } from './delegationClosedOf';
 import { delegationReasonTextOf } from './delegationReasonTextOf';
 import { planAwaitsYou } from './planAwaitsYou';
 import { planKeptBaseOf } from './planKeptBaseOf';
+import { sentAboutPlanOf } from './sentAboutPlanOf';
 import { planLineOf, type PlanLineEntry } from './planLineOf';
 
 type Shared = Readonly<{
@@ -16,6 +17,7 @@ export type DockPlan =
   | (Shared & Readonly<{ kind: 'waiting' }>)
   | (Shared &
       Readonly<{ kind: 'updating'; by: 'lead' | 'planner'; planner: AutoDelegation | null }>)
+  | (Shared & Readonly<{ kind: 'reading' }>)
   | (Shared & Readonly<{ kind: 'failed'; planner: AutoDelegation; reason: string | null }>)
   | (Shared & Readonly<{ kind: 'settled' }>);
 
@@ -73,15 +75,15 @@ const stateOf = ({ view, entry }: EntryParams): DockPlan => {
   if (open !== null) {
     return { ...shared, kind: 'updating', by: 'planner', planner: openPlanner };
   }
-  if (attempt !== null && attempt.state !== 'settled' && attempt.state !== 'awaiting_confirm') {
+  if (
+    attempt !== null &&
+    attempt.state !== 'settled' &&
+    (attempt.state !== 'awaiting_confirm' || attempt.reviseOf !== null)
+  ) {
     return { ...shared, kind: 'updating', by: 'planner', planner: attempt };
   }
-  const sent = view.sentChange ?? null;
-  if (
-    sent !== null &&
-    sent.artifactId === row.artifact.artifactId &&
-    sent.revision === row.revision
-  ) {
+  const sent = sentAboutPlanOf({ view, row });
+  if (sent?.isChange === true) {
     return { ...shared, kind: 'updating', by: 'lead', planner: null };
   }
   if (
@@ -97,7 +99,7 @@ const stateOf = ({ view, entry }: EntryParams): DockPlan => {
     };
   }
   if (planAwaitsYou({ row, level: view.level })) {
-    return { ...shared, kind: 'waiting' };
+    return { ...shared, kind: sent === null ? 'waiting' : 'reading' };
   }
   return { ...shared, kind: 'settled' };
 };

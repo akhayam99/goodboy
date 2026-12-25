@@ -1,6 +1,6 @@
 {
   "name": "goodboy",
-  "version": "0.66.9",
+  "version": "0.66.10",
   "private": true,
   "description": "Agentic development environment for your coding agents, built in public",
   "license": "MIT",
@@ -50,7 +50,7 @@
     "demo:walk": "node scripts/demo-walk.mjs",
     "features:check": "node scripts/split-features.mjs --check",
     "features:snapshot": "node scripts/snapshot-features.mjs",
-    "test:scripts": "node --test scripts/lead-eval-dump.test.mjs scripts/snapshot-features.test.mjs scripts/check-feature-anchors.test.mjs scripts/check-figure-versions.test.mjs scripts/features-reshoot.test.mjs scripts/ci-changes.test.mjs scripts/ci-related-tests.test.mjs scripts/ci-gate.test.mjs scripts/report-ci-issue.test.mjs scripts/demo-ignore-build.test.mjs scripts/website-ignore-build.test.mjs scripts/lib/changedSinceBaseOf.test.mjs scripts/check-test-shards.test.mjs scripts/check-doc-refs.test.mjs scripts/rules/forbiddenPatterns.test.mjs scripts/spacing-codemod.test.mjs scripts/check-rules.test.mjs scripts/check-baselines.test.mjs scripts/check-names-lock.test.mjs scripts/check-event-names.test.mjs scripts/check-doc-budget.test.mjs scripts/feature-lines.test.mjs scripts/gate.test.mjs scripts/pr-header.test.mjs scripts/lint-ts.test.mjs scripts/validate-scenes.test.mjs scripts/make-perf-fixture.test.mjs scripts/boot-timing.test.mjs scripts/release-notes.test.mjs scripts/lib/compactPath.test.mjs scripts/lib/carbonPathOf.test.mjs scripts/lib/demoStepProblemOf.test.mjs scripts/lib/demoWalkArgsOf.test.mjs scripts/gen-mobile-contract.test.mjs",
+    "test:scripts": "node --test scripts/lead-eval-dump.test.mjs scripts/snapshot-features.test.mjs scripts/check-feature-anchors.test.mjs scripts/check-figure-versions.test.mjs scripts/features-reshoot.test.mjs scripts/ci-changes.test.mjs scripts/ci-related-tests.test.mjs scripts/ci-gate.test.mjs scripts/workflow-safety.test.mjs scripts/audit-gate.test.mjs scripts/report-ci-issue.test.mjs scripts/demo-ignore-build.test.mjs scripts/website-ignore-build.test.mjs scripts/lib/changedSinceBaseOf.test.mjs scripts/check-test-shards.test.mjs scripts/check-doc-refs.test.mjs scripts/rules/forbiddenPatterns.test.mjs scripts/spacing-codemod.test.mjs scripts/check-rules.test.mjs scripts/check-baselines.test.mjs scripts/check-names-lock.test.mjs scripts/check-event-names.test.mjs scripts/check-doc-budget.test.mjs scripts/feature-lines.test.mjs scripts/gate.test.mjs scripts/pr-header.test.mjs scripts/lint-ts.test.mjs scripts/validate-scenes.test.mjs scripts/make-perf-fixture.test.mjs scripts/boot-timing.test.mjs scripts/release-notes.test.mjs scripts/release-draft.test.mjs scripts/fetch-tauri-cli.test.mjs scripts/lib/compactPath.test.mjs scripts/lib/carbonPathOf.test.mjs scripts/lib/demoStepProblemOf.test.mjs scripts/lib/demoWalkArgsOf.test.mjs scripts/gen-mobile-contract.test.mjs scripts/incremental-typecheck.test.mjs scripts/test-time-zone.test.mjs scripts/scene-backed-tests.test.mjs scripts/check-bundle-budget.test.mjs scripts/check-tauri-commands.test.mjs scripts/ratchets-doc.test.mjs scripts/serveHandoffCommandNames.test.mjs scripts/tauriStubNames.test.mjs scripts/planted-breach.test.mjs scripts/lib/shardsByDuration.test.mjs scripts/slow-tests.test.mjs",
     "codemod:type-roles": "node scripts/codemods/type-roles.mjs",
     "prepare": "lefthook install"
   },
@@ -66,7 +66,7 @@
     "prettier": "^3.10.1",
     "turbo": "^2.11.11",
     "typescript": "^5.6.3",
-    "typescript-eslint": "^8.72.2"
+    "typescript-eslint": "^8.73.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

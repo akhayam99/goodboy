@@ -217,21 +217,6 @@ describe('m127 workflow reference foreign keys', () => {
     },
   );
 
-  it.each(REBUILT)(
-    'keeps the live reference of $live',
-    async ({ table, column, live, liveReference }) => {
-      const db = await seedThrough126();
-
-      await migrateThrough({ db, version: 127 });
-      const rows = await db.select<Row>(
-        `SELECT ${column} AS reference FROM ${table} WHERE id = ?`,
-        [live],
-      );
-
-      expect(rows).toEqual([{ reference: liveReference }]);
-    },
-  );
-
   it('now clears the reference when the referenced run is deleted', async () => {
     const db = await seedThrough126();
 

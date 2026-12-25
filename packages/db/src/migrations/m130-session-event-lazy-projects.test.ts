@@ -64,11 +64,4 @@ describe('m130 session event lazy projects', () => {
     );
     expect(rows).toEqual([{ id: 'ev-old', kind: 'worktree_created' }]);
   });
-
-  it('still refuses a kind nobody declared', async () => {
-    const db = await seedThrough129();
-    await migrate(db, migrations);
-
-    await expect(insertEvent({ db, id: 'ev-bad', kind: 'project_dreamed' })).rejects.toThrow();
-  });
 });

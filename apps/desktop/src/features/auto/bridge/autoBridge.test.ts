@@ -163,6 +163,26 @@ describe('Auto in a window without the runtime', () => {
     expect(main.childTurn).toHaveBeenCalledWith(turn);
   });
 
+  it('brings back the refusal of a file sent to an agent with no words', async () => {
+    const main = mainPorts();
+    main.childTurn.mockResolvedValue({ kind: 'refused', message: 'Send the text alone.' });
+    const client = await windows({ bus: memoryBus(), ports: main.ports, timeoutMs: 20 });
+
+    expect(
+      await client.ports.childTurn({
+        agentId: brandId<AgentId>({ value: 'agent-scout' }),
+        sessionId: brandId<SessionId>({ value: 'session-harborline' }),
+        text: '',
+        from: 'user',
+        hasFiles: true,
+        isBusy: false,
+        deliveryId: null,
+        permissionOnceAllows: [],
+        isPermissionAnswer: false,
+      }),
+    ).toEqual({ kind: 'refused', message: 'Send the text alone.' });
+  });
+
   it('hands a message to the main window, which queues it for Auto', async () => {
     const main = mainPorts();
     const client = await windows({ bus: memoryBus(), ports: main.ports });

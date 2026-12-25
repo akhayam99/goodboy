@@ -12,7 +12,6 @@ vi.mock('../../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MOCK_SCENES } from '../../registry';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -38,11 +37,6 @@ afterEach(() => {
 });
 
 describe('command card scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U28_COMMAND_CARD_SCENES)).toEqual(['command-card']);
-    expect(MOCK_SCENES['command-card']).toBe(U28_COMMAND_CARD_SCENES['command-card']);
-  });
-
   it('opens the failed command to its command, its output and the four verbs', () => {
     const Scene = U28_COMMAND_CARD_SCENES['command-card'];
     render(<Scene />);

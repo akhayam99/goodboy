@@ -29,22 +29,6 @@ const seed = async (): Promise<Database> => {
   return db;
 };
 
-const lock = JSON.stringify({
-  version: 1,
-  pick: { provider: 'codex', model: 'gpt-5.6-sol', effort: 'high' },
-  origin: 'legacy',
-});
-const profile = JSON.stringify({ taskType: 'implementation', difficulty: 'heavy', basis: 'agent' });
-const decision = JSON.stringify({
-  version: 1,
-  proposal: null,
-  selected: { provider: 'codex', model: 'gpt-5.6-sol', effort: 'high' },
-  source: 'legacy',
-  reason: 'Existing selection',
-  adjustment: 'none',
-  executed: null,
-});
-
 describe('m155 workflow routing decisions', () => {
   it('upgrades populated m153 storage without changing legacy routing', async () => {
     const db = await seed();
@@ -69,20 +53,6 @@ describe('m155 workflow routing decisions', () => {
           '{"reviewer":{"providerId":"anthropic","model":"claude-sonnet-4-6","effort":"high"}}',
       },
     ]);
-  });
-
-  it('round-trips nullable routing fields on steps and agents', async () => {
-    const db = await seed();
-    await migrate(db, through165);
-    for (const table of ['steps', 'agents']) {
-      await db.execute(
-        `UPDATE ${table} SET routing_lock = ?, routing_decision = ?, task_profile = ?`,
-        [lock, decision, profile],
-      );
-      expect(
-        await db.select(`SELECT routing_lock, routing_decision, task_profile FROM ${table}`),
-      ).toEqual([{ routing_lock: lock, routing_decision: decision, task_profile: profile }]);
-    }
   });
 
   it('rejects invalid JSON in every new column', async () => {

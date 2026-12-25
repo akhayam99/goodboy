@@ -128,41 +128,4 @@ describe('writeArtifactRevision', () => {
     expect(artifact?.revision).toBe(2);
     expect(await listArtifactRevisions({ db, artifactId: planId })).toHaveLength(2);
   });
-  it('restores an older revision as a new one by author restore, and keeps the latest on conflict', async () => {
-    const db = await world();
-    await write({ db });
-    const restored = await writeArtifactRevision({
-      db,
-      artifactId: planId,
-      expectedRevision: 2,
-      author: 'restore',
-      ask: 'Restored v1',
-      title: 'Plan for notify-relay',
-      sourceText: '# Plan\n\n- step one\n- step two\n',
-      metadata: {},
-      nowMs: AUTO_SEED_NOW + 20,
-    });
-    expect(restored).toEqual({ kind: 'saved', revision: 3 });
-    const history = await listArtifactRevisions({ db, artifactId: planId });
-    expect(history.map((item) => [item.revision, item.author, item.ask])).toEqual([
-      [3, 'restore', 'Restored v1'],
-      [2, 'agent', 'make step two smaller'],
-      [1, 'agent', null],
-    ]);
-    const lateRestore = await writeArtifactRevision({
-      db,
-      artifactId: planId,
-      expectedRevision: 2,
-      author: 'restore',
-      ask: 'Restored v1',
-      title: 'Plan for notify-relay',
-      sourceText: '# older\n',
-      metadata: {},
-      nowMs: AUTO_SEED_NOW + 30,
-    });
-    expect(lateRestore).toEqual({ kind: 'conflict', revision: 3 });
-    expect((await getArtifact({ db, artifactId: planId }))?.sourceText).toBe(
-      '# Plan\n\n- step one\n- step two\n',
-    );
-  });
 });

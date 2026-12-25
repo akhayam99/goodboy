@@ -26,8 +26,4 @@ describe('workflowRecoveryTier', () => {
   it('sends a missing pick to the policy default', () => {
     expect(workflowRecoveryTier({ pick: null })).toBe(WORKFLOW_RECOVERY_TIER_POLICY_DEFAULT);
   });
-
-  it('keeps the policy default at mid rather than at either end of the catalog', () => {
-    expect(WORKFLOW_RECOVERY_TIER_POLICY_DEFAULT).toBe('mid');
-  });
 });

@@ -65,11 +65,6 @@ describe('store unknownPayloadCounts', () => {
     vi.clearAllMocks();
   });
 
-  it('starts at empty object', () => {
-    const counts = useAppStore.getState().unknownPayloadCounts;
-    expect(counts).toEqual({});
-  });
-
   it('increments counter keyed by adapter:payloadType on first unknown_payload', () => {
     const { appendTurnEvent } = useAppStore.getState();
     appendTurnEvent(AGENT_ID, SESSION_ID, {

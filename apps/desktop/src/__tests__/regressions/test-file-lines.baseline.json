@@ -1,9 +1,9 @@
 {
   "apps/desktop/src/__tests__/actions/stateMatrix.test.ts": 1662,
-  "apps/desktop/src/features/chat/components/ChatInput/index.test.tsx": 1123,
+  "apps/desktop/src/features/chat/components/ChatInput/index.test.tsx": 1121,
   "apps/desktop/src/features/companion/commandExecutor.commands.test.ts": 1107,
   "apps/desktop/src/shared/components/RoutingPicker/index.test.tsx": 1044,
-  "apps/desktop/src/store/slices/artifacts/artifactScoutRun.test.ts": 1107,
+  "apps/desktop/src/store/slices/artifacts/artifactScoutRun.test.ts": 1092,
   "apps/desktop/src/store/slices/history/index.test.ts": 1678,
   "apps/desktop/src/store/slices/resolve/candidateIntegration.test.ts": 1593,
   "apps/desktop/src/store/slices/resolve/drainResolveQueue.test.ts": 1475,

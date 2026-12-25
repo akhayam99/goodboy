@@ -67,6 +67,7 @@ mod tests {
                 ..ActView::fresh()
             },
             pending: None,
+            typed: 0,
         }
     }
 
@@ -91,6 +92,7 @@ mod tests {
                     reference: "d1-e4".into(),
                     bound: String::new(),
                     text: None,
+                    unasked: 0,
                     option: None,
                     to: None,
                     label: "Send".into(),

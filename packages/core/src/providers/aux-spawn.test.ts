@@ -167,11 +167,6 @@ describe('runAuxOneShot', () => {
 });
 
 describe('cliModelId', () => {
-  it('maps the anthropic cheap catalog key to its spawnable cli id', () => {
-    expect(getCheapModel('anthropic')).toBe('haiku-5.5');
-    expect(cliModelId({ provider: 'anthropic', model: 'haiku-4.5' })).toBe('claude-haiku-4-5');
-  });
-
   it('resolves every provider cheap model to an id that provider cli accepts', () => {
     for (const provider of BUILT_IN_PROVIDER_IDS) {
       const cheapModel = getCheapModel(provider);

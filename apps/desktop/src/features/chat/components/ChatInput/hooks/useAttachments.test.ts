@@ -189,7 +189,7 @@ describe('useAttachments', () => {
     expect(result.current.attachments).toEqual([]);
   });
 
-  it('deletes the sent files and clears the draft for the sending agent', async () => {
+  it('clears the draft of the sending agent and keeps the files the message shows', async () => {
     const clearAgentAttachments = vi.fn();
     useAppStore.setState({
       selectedAgentId: { [SESSION_ID]: AGENT_A },
@@ -197,16 +197,9 @@ describe('useAttachments', () => {
     } as never);
     const { result } = mount({ worktree: '/tmp/wt' });
     act(() => {
-      result.current.cleanupSentAttachments({
-        agentId: AGENT_A,
-        atts: [
-          { ...draft, blob: new Blob(['ABC']) },
-          { ...draft, id: 'att-2', relPath: null, blob: new Blob(['ABC']) },
-        ],
-      });
+      result.current.clearSentAttachments({ agentId: AGENT_A });
     });
-    expect(deleteAttachmentSpy).toHaveBeenCalledTimes(1);
-    expect(deleteAttachmentSpy).toHaveBeenCalledWith('/tmp/wt', 'attachments/a.png');
+    expect(deleteAttachmentSpy).not.toHaveBeenCalled();
     expect(clearAgentAttachments).toHaveBeenCalledWith(AGENT_A);
   });
 

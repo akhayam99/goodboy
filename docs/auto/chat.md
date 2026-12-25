@@ -281,6 +281,7 @@ read it too.
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Waits    | "Plan v1 needs approval": **Approve and start Build** (the page's one primary), **Ask for changes** (opens the Auto page and focuses the composer), **Open plan**              |
 | Updating | "Updating plan v1 to v2" with the planner's state and Open plan; no Approve in the dock, Ask for changes is disabled                                                           |
+| Reading  | "Plan v1 waits. The Lead is reading your message." with Open plan; no Approve in the dock until the Lead's turn ends (`sentAboutPlanOf`)                                       |
 | Failed   | "Plan v2 failed" with the reason, **Retry plan v2**, **Keep plan v1**                                                                                                          |
 | Approved | "Plan v1 approved" with **Open plan**, artifact colour (`AUTO_STATE_TONE.artifact`), never green                                                                               |
 | Used     | "Plan v1 used"                                                                                                                                                                 |
@@ -315,8 +316,8 @@ a filled **Send to planner**; **Approve anyway** and **Discard your comments**
 are in its menu (`AutoDockPlanComments`, rule from `planPrimaryOf`); Discard
 asks first inside the menu and names a failure. Review
 changes stays out while a project ask, a next step or a plan waits
-(`isAutoTreeAtRestOf`). While a plan waits the dock owns the one filled button
-and the next step's **Continue** is secondary.
+(`isAutoTreeAtRestOf`). The dock shows one decision at a time: a next step
+waits behind a plan, and the revise of that plan replaces its Approve.
 
 ### The live row
 

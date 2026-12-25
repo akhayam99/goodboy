@@ -559,11 +559,8 @@ export const useSessionDiff = ({
   const onToggle = useCallback(
     (file: FileDiff, next: boolean) => {
       setReviewedMap((previous) => {
-        const updated: Record<string, string> = { ...previous };
-        delete updated[file.path];
-        if (next) {
-          updated[file.path] = fileSignature(file);
-        }
+        const { [file.path]: _dropped, ...others } = previous;
+        const updated = next ? { ...others, [file.path]: fileSignature(file) } : others;
         writeReviewedMap(sessionId, view, updated, mountId);
         return updated;
       });

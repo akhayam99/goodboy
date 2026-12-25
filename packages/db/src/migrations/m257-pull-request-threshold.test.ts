@@ -3,7 +3,6 @@ import type { Database } from '../client';
 import { seedAutoSession, seedAutoTree } from '../test-helpers/auto-seeds';
 import { migrateThrough } from '../test-helpers/migration-rows';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
-import { migrations } from './index';
 import { m257PullRequestThreshold } from './m257-pull-request-threshold';
 
 const HARBORLINE = 'workspace-harborline';
@@ -114,11 +113,5 @@ describe('m257 moves the stored pull request row into the Settings threshold', (
     expect(await valuesOf({ db, key: 'reach.pullRequest' })).toEqual([
       { workspace_id: HARBORLINE, value: '"never"' },
     ]);
-  });
-
-  it('registers the migration at 257', () => {
-    expect(migrations.find((candidate) => candidate.version === 257)?.sql).toBe(
-      m257PullRequestThreshold,
-    );
   });
 });

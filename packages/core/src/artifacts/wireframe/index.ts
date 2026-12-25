@@ -61,6 +61,7 @@ export {
   wireframeNodeChildren,
   wireframeNodeItemIds,
 } from './wireframeNodeChildren';
+export { wireframeStateOf } from './wireframeStateOf';
 export {
   diffWireframeDocuments,
   type WireframeDiff,

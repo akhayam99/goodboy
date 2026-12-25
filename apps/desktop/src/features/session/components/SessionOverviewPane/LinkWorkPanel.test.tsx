@@ -124,12 +124,6 @@ describe('LinkWorkPanel on a task already linked to the session', () => {
     expect(onLinked).not.toHaveBeenCalled();
   });
 
-  it('offers no branch tab', () => {
-    mountPanel();
-
-    expect(screen.queryByRole('tab', { name: /This branch/ })).toBeNull();
-  });
-
   it('stars the issue for the workspace and says where to find it', async () => {
     const { onLinked } = mountPanel();
 

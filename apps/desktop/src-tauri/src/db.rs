@@ -386,21 +386,48 @@ pub(crate) fn move_if_present(from: &std::path::Path, to: &std::path::Path) -> R
         .map_err(|error| DbError::MigrationSnapshotFilesystem(error.to_string()))
 }
 
+fn move_database(from: &std::path::Path, to: &std::path::Path) -> Result<(), DbError> {
+    let mut moved: Vec<(PathBuf, PathBuf)> = Vec::new();
+    for suffix in ["", "-wal", "-shm"] {
+        let pair = (with_suffix(from, suffix), with_suffix(to, suffix));
+        if let Err(error) = move_if_present(&pair.0, &pair.1) {
+            for (home, away) in moved.iter().rev() {
+                move_if_present(away, home)?;
+            }
+            return Err(error);
+        }
+        moved.push(pair);
+    }
+    Ok(())
+}
+
+fn put_in_place(
+    copy_path: &std::path::Path,
+    db_path: &std::path::Path,
+    kept_path: &std::path::Path,
+) -> Result<(), DbError> {
+    move_database(db_path, kept_path)?;
+    if let Err(error) = std::fs::rename(copy_path, db_path) {
+        move_database(kept_path, db_path)?;
+        return Err(DbError::MigrationSnapshotFilesystem(error.to_string()));
+    }
+    Ok(())
+}
+
 fn swap_in_snapshot(
     db_path: &std::path::Path,
     snapshot_path: &std::path::Path,
     stamp: u128,
 ) -> Result<PathBuf, DbError> {
     let kept_path = with_suffix(db_path, &format!(".newer-build-{stamp}.bak"));
-    move_if_present(db_path, &kept_path)?;
-    for suffix in ["-wal", "-shm"] {
-        move_if_present(
-            &with_suffix(db_path, suffix),
-            &with_suffix(&kept_path, suffix),
-        )?;
+    let copy_path = with_suffix(db_path, &format!(".restoring-{stamp}.tmp"));
+    let swapped = std::fs::copy(snapshot_path, &copy_path)
+        .map_err(|error| DbError::MigrationSnapshotFilesystem(error.to_string()))
+        .and_then(|_| put_in_place(&copy_path, db_path, &kept_path));
+    if let Err(error) = swapped {
+        let _ = std::fs::remove_file(&copy_path);
+        return Err(error);
     }
-    std::fs::copy(snapshot_path, db_path)
-        .map_err(|error| DbError::MigrationSnapshotFilesystem(error.to_string()))?;
     Ok(kept_path)
 }
 
@@ -415,9 +442,10 @@ fn restore_migration_snapshot(
         return Err(DbError::InvalidSnapshotPath);
     }
     let previous = std::mem::replace(conn, Connection::open_in_memory()?);
-    previous
-        .close()
-        .map_err(|(_, error)| DbError::Sqlite(error))?;
+    if let Err((still_open, error)) = previous.close() {
+        *conn = still_open;
+        return Err(DbError::Sqlite(error));
+    }
     let swapped = swap_in_snapshot(db_path, &snapshot_path, stamp);
     *conn = open_connection(db_path)?;
     Ok(swapped?.to_string_lossy().into_owned())
@@ -1141,6 +1169,84 @@ mod tests {
         assert!(kept.ends_with("data.db.newer-build-42.bak"));
         assert_eq!(marker(&Connection::open(&kept).unwrap()), "newer");
         assert!(snapshot_path.is_file());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn database_to_restore(name: &str) -> (PathBuf, PathBuf, PathBuf, Connection) {
+        let dir = scratch_dir(name);
+        let db_path = dir.join("data.db");
+        let snapshot_path = dir.join("data.db.pre-m9-from-m8-20260901T120000000Z.bak");
+        let snapshot = Connection::open(&snapshot_path).unwrap();
+        seed_marker(&snapshot, "older");
+        drop(snapshot);
+        let conn = open_connection(&db_path).unwrap();
+        seed_marker(&conn, "newer");
+        (dir, db_path, snapshot_path, conn)
+    }
+
+    fn file_names(dir: &std::path::Path) -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .filter(|name| !name.ends_with("-wal") && !name.ends_with("-shm"))
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_snapshot_that_cannot_be_copied_leaves_the_database_in_place() {
+        use std::os::unix::fs::PermissionsExt;
+        let (dir, db_path, snapshot_path, mut conn) = database_to_restore("copy-fails");
+        let before = file_names(&dir);
+        std::fs::set_permissions(&snapshot_path, std::fs::Permissions::from_mode(0o000)).unwrap();
+        if std::fs::File::open(&snapshot_path).is_ok() {
+            let _ = std::fs::remove_dir_all(&dir);
+            return;
+        }
+
+        let outcome = restore_migration_snapshot(
+            &mut conn,
+            &db_path,
+            snapshot_path.to_string_lossy().into_owned(),
+            42,
+        );
+
+        assert!(matches!(
+            outcome,
+            Err(DbError::MigrationSnapshotFilesystem(_))
+        ));
+        assert_eq!(marker(&conn), "newer");
+        drop(conn);
+        assert_eq!(marker(&open_connection(&db_path).unwrap()), "newer");
+        assert_eq!(file_names(&dir), before);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_restore_that_stops_half_way_puts_the_database_back() {
+        let (dir, db_path, snapshot_path, mut conn) = database_to_restore("move-fails");
+        let reader = open_connection(&db_path).unwrap();
+        assert_eq!(marker(&reader), "newer");
+        let taken = with_suffix(&db_path, ".newer-build-42.bak-wal");
+        std::fs::create_dir_all(taken.join("full")).unwrap();
+
+        let outcome = restore_migration_snapshot(
+            &mut conn,
+            &db_path,
+            snapshot_path.to_string_lossy().into_owned(),
+            42,
+        );
+
+        assert!(matches!(
+            outcome,
+            Err(DbError::MigrationSnapshotFilesystem(_))
+        ));
+        assert_eq!(marker(&conn), "newer");
+        assert!(!with_suffix(&db_path, ".newer-build-42.bak").exists());
+        assert!(!with_suffix(&db_path, ".restoring-42.tmp").exists());
+        drop(reader);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

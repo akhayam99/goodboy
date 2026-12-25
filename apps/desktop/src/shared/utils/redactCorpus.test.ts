@@ -1,8 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import corpus from '../../../src-tauri/src/util/redact_corpus.json';
+import written from '../../../src-tauri/src/util/redact_corpus.json';
 import { redactReport } from './redactReport';
 import { redactSecrets } from './redactSecrets';
+
+const corpus: typeof written = JSON.parse(JSON.stringify(written).replaceAll(written.mark, ''));
 
 describe('shared redaction corpus', () => {
   it('holds the same cases the Rust module is tested against', () => {

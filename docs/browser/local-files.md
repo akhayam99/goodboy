@@ -54,6 +54,10 @@ that one handle, so a swap for a link after the check answers 404. On Windows
 the open handle's final path must equal the checked path, so a junction swap
 answers 404 too. A platform with neither open serves nothing.
 
+On macOS a window that a page opened asks under the label of that page
+([host.md](host.md#popups)). It reads what its opener can read, and only with
+the token, until the opener closes. It still cannot navigate to the address.
+
 Anything else answers 404, and nothing lists a folder. Responses carry
 `no-store`, `nosniff`, `no-referrer` and
 `Cross-Origin-Resource-Policy: same-origin`.

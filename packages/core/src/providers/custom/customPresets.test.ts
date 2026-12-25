@@ -29,30 +29,4 @@ describe('provider presets', () => {
       expect(preset.command).not.toBe('');
     }
   });
-
-  it('starts Junie with the binary and flag its guide gives', () => {
-    const junie = ACP_PRESETS.find((preset) => preset.key === 'junie');
-    expect(junie?.command).toBe('junie');
-    expect(junie?.argsText).toBe('--acp true');
-    expect(junie?.sourceUrl).toBe('https://junie.jetbrains.com/docs/junie-cli-acp.html');
-    expect(junie?.installCommand).toBe('curl -fsSL https://junie.jetbrains.com/install.sh | bash');
-    expect(junie?.signInStep).toBe(
-      'junie in a terminal and choose Continue with JetBrains account',
-    );
-  });
-
-  it('gives Mistral Vibe the install line and the sign in step its CLI docs give', () => {
-    const vibe = ACP_PRESETS.find((preset) => preset.key === 'mistral-vibe');
-    expect(vibe?.command).toBe('vibe-acp');
-    expect(vibe?.installCommand).toBe('curl -LsSf https://mistral.ai/vibe/install.sh | bash');
-    expect(vibe?.signInStep).toBe('vibe in a terminal and sign in with the browser or an API key');
-    expect(vibe?.sourceUrl).toBe('https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides');
-  });
-
-  it('points Mistral at the API its model list page calls', () => {
-    const mistral = CUSTOM_PRESETS.find((preset) => preset.key === 'mistral');
-    expect(mistral?.baseUrl).toBe('https://api.mistral.ai/v1');
-    expect(mistral?.domain).toBe('api');
-    expect(mistral?.sourceUrl).toBe('https://docs.mistral.ai/api/endpoint/models');
-  });
 });

@@ -248,9 +248,9 @@ describe('required contexts in CONVENTIONS.md', () => {
     }
   });
 
-  it('keeps rust and website next to the gate as required', () => {
+  it('keeps rust next to the gate as required, and nothing else', () => {
     const required = rows.filter((row) => row.kind === 'required').map((row) => row.file);
-    assert.deepEqual(required.sort(), ['ci.yml', 'rust.yml', 'website.yml']);
+    assert.deepEqual(required.sort(), ['ci.yml', 'rust.yml']);
   });
 
   it('lists a workflow once', () => {

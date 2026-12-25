@@ -6,8 +6,8 @@ use crate::config_export::bundle::{
 };
 use crate::config_export::groups::{ExportCounts, ExportGroups, ExportPreview, LeftOutFinding};
 use crate::config_export::preview::{
-    AllowRulePreview, ImportGroupStat, ImportManifest, ImportPreview, ProjectMatch, ScriptPreview,
-    WorkspaceMatch,
+    AllowRulePreview, ImportGroupStat, ImportManifest, ImportPreview, KeptHostPreview,
+    ProjectMatch, ScriptPreview, WorkspaceMatch,
 };
 use crate::config_export::validate::ValidationError;
 use serde::Serialize;
@@ -331,10 +331,16 @@ fn import_preview_wire_json_is_pinned() {
             head: "v_head".to_string(),
             is_update: true,
         }],
+        kept_hosts: vec![KeptHostPreview {
+            workspace_name: "v_workspaceName".to_string(),
+            provider: "v_provider".to_string(),
+            kept_host: "v_keptHost".to_string(),
+            imported_host: "v_importedHost".to_string(),
+        }],
     };
     assert_eq!(
         serde_json::to_string(&value).unwrap(),
-        r#"{"sha256":"v_sha256","manifest":{"schemaVersion":7,"exportedAt":"v_exportedAt","workspaceCount":7,"projectCount":7,"workflowCount":7},"workspaceMatches":[{"bundleId":"v_bundleId","name":"v_name","existingId":"v_existingId","action":"v_action"}],"projectMatches":[{"bundleProjectId":"v_bundleProjectId","name":"v_name","hasPath":true,"resolvedPath":"v_resolvedPath","verdict":"v_verdict"}],"groupStats":[{"group":"v_group","adds":7,"updates":7}],"allowRules":[{"id":"v_id","scope":"v_scope","patternTool":"v_patternTool","patternArgsMatcher":"v_patternArgsMatcher","isWildcard":true,"replacesDecision":"v_replacesDecision"}],"scripts":[{"id":"v_id","projectId":"v_projectId","name":"v_name","head":"v_head","isUpdate":true}]}"#
+        r#"{"sha256":"v_sha256","manifest":{"schemaVersion":7,"exportedAt":"v_exportedAt","workspaceCount":7,"projectCount":7,"workflowCount":7},"workspaceMatches":[{"bundleId":"v_bundleId","name":"v_name","existingId":"v_existingId","action":"v_action"}],"projectMatches":[{"bundleProjectId":"v_bundleProjectId","name":"v_name","hasPath":true,"resolvedPath":"v_resolvedPath","verdict":"v_verdict"}],"groupStats":[{"group":"v_group","adds":7,"updates":7}],"allowRules":[{"id":"v_id","scope":"v_scope","patternTool":"v_patternTool","patternArgsMatcher":"v_patternArgsMatcher","isWildcard":true,"replacesDecision":"v_replacesDecision"}],"scripts":[{"id":"v_id","projectId":"v_projectId","name":"v_name","head":"v_head","isUpdate":true}],"keptHosts":[{"workspaceName":"v_workspaceName","provider":"v_provider","keptHost":"v_keptHost","importedHost":"v_importedHost"}]}"#
     );
 }
 

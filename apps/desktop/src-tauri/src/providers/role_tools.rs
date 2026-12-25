@@ -26,7 +26,7 @@ fn listable_bin(exe: Option<&str>) -> Option<&str> {
     exe.filter(|path| !path.is_empty() && !path.contains([',', '(', ')', '\n']))
 }
 
-fn shell_quoted(bin: &str) -> String {
+pub(crate) fn shell_quoted(bin: &str) -> String {
     format!("'{}'", bin.replace('\'', "'\\''"))
 }
 

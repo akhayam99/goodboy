@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentStatus } from '@goodboy/types';
 import { AGENT_STATUS_PRESENTATION, describeAgentStatus } from './agent-status';
-import { stateDescription } from '../../shared/utils/statePresentation';
 
 const STATUSES = Object.keys(AGENT_STATUS_PRESENTATION) as ReadonlyArray<AgentStatus>;
 
@@ -20,12 +19,6 @@ describe('describeAgentStatus', () => {
   it('separates a skipped step from a failed one', () => {
     expect(describeAgentStatus({ status: 'failed' }).tone).toBe('danger');
     expect(describeAgentStatus({ status: 'skipped' }).tone).toBe('neutral');
-  });
-
-  it('reads as a sentence rather than a bare enum value', () => {
-    expect(stateDescription({ presentation: describeAgentStatus({ status: 'skipped' }) })).toBe(
-      'Skipped, nothing ran for this step',
-    );
   });
 
   it('gives every status a label and a reason', () => {

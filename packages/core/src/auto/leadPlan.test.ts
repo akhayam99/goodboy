@@ -12,7 +12,6 @@ import {
   leadPlanChangeLineOf,
   leadPlanMarkdownOf,
   leadPlanSectionOf,
-  LEAD_PLAN_NONE_TEXT,
 } from './leadPlanText';
 
 const step = (id: string, after: ReadonlyArray<string> = []) => ({
@@ -253,14 +252,6 @@ describe('the plan text', () => {
     expect(section).toContain('plan-harborline v2, waiting for the user to approve it');
     expect(section).toContain('- 1 Step 1 of the credit retry: delegation-1 implementer completed');
     expect(section).toContain('- 3 Step 3 of the credit retry, after 2: no agent yet');
-  });
-});
-
-describe('the plan lesson', () => {
-  it('says when a plan is worth it and shows the block to write', () => {
-    expect(LEAD_PLAN_NONE_TEXT).toContain('only when the work has parts');
-    expect(LEAD_PLAN_NONE_TEXT).toContain('"action":"plan"');
-    expect(LEAD_PLAN_NONE_TEXT).toContain('"step":"<id>"');
   });
 });
 

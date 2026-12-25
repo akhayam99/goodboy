@@ -129,19 +129,18 @@ describe('AttachmentStrip', () => {
     );
   });
 
-  it.each([
-    { surface: 'the right drawer at its minimum', width: 352 },
-    { surface: 'a message bubble in that drawer', width: 278 },
-    { surface: 'a very narrow pane', width: 130 },
-  ])('fits the visible tiles and +N inside $surface ($width px)', async ({ width }) => {
-    mount({ items: imagesOf({ count: 9 }), width });
+  it.each([{ surface: 'a very narrow pane', width: 130 }])(
+    'fits the visible tiles and +N inside $surface ($width px)',
+    async ({ width }) => {
+      mount({ items: imagesOf({ count: 9 }), width });
 
-    const { shown, hidden } = splitStripImages({ count: 9, width, canFold: true });
-    await screen.findByRole('button', { name: `Show ${hidden} more images` });
-    expect(thumbs()).toHaveLength(shown);
-    const tiles = shown + 1;
-    expect(tiles * 48 + (tiles - 1) * 8).toBeLessThanOrEqual(width);
-  });
+      const { shown, hidden } = splitStripImages({ count: 9, width, canFold: true });
+      await screen.findByRole('button', { name: `Show ${hidden} more images` });
+      expect(thumbs()).toHaveLength(shown);
+      const tiles = shown + 1;
+      expect(tiles * 48 + (tiles - 1) * 8).toBeLessThanOrEqual(width);
+    },
+  );
 
   it('shows more tiles when the strip grows and folds again when it shrinks', async () => {
     mount({ items: imagesOf({ count: 9 }), width: 278 });

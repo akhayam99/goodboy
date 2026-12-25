@@ -80,14 +80,18 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-const show = () =>
+type ShowParams = {
+  readonly lend?: BrowserLend;
+};
+
+const show = ({ lend = LEND }: ShowParams = {}) =>
   render(
     <NeedsYouSection
       sessionId={SESSION_ID}
       slots={[]}
       questions={[]}
       permission={null}
-      browserAsk={LEND}
+      browserAsk={lend}
       actionsFor={() => {
         throw new Error('no card');
       }}
@@ -105,6 +109,13 @@ describe('a browser ask in the Needs you section', () => {
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Open the tab',
     ]);
+  });
+
+  it('asks for the sign in with the same door', () => {
+    show({ lend: { ...LEND, ask: null, isAtSignIn: true } });
+
+    screen.getByText('The Scout waits for you to sign in to acme.test');
+    screen.getByRole('button', { name: 'Open the tab' });
   });
 
   it('opens the browser on the tab that asks', () => {

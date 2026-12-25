@@ -18,19 +18,20 @@ permissions:
   contents: read
 
 jobs:
-  bump:
-    name: bump cask
-    runs-on: ubuntu-latest
+  verify:
+    name: verify the published dmg
+    runs-on: macos-15
     timeout-minutes: 10
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      sha256: ${{ steps.meta.outputs.sha256 }}
     steps:
-      - name: checkout (template)
-        uses: actions/checkout@v7.0.1
-
       - name: resolve version and sha256
         id: meta
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          SIGNED_BY_US: '=anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "M3R9H4QX65"'
         run: |
           set -euo pipefail
           if ! [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+)+$ ]]; then
@@ -46,20 +47,35 @@ jobs:
           asset="Goodboy_${version}_universal.dmg"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir .
           sha="$(shasum -a 256 "$asset" | cut -d' ' -f1)"
+          hdiutil attach "$asset" -readonly -nobrowse -mountpoint "$RUNNER_TEMP/dmg"
+          app="$RUNNER_TEMP/dmg/Goodboy.app"
+          codesign --verify --deep --strict --verbose=2 -R"$SIGNED_BY_US" "$app"
+          xcrun stapler validate "$app"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "sha256=$sha" >> "$GITHUB_OUTPUT"
 
+  bump:
+    name: bump cask
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: checkout (template)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: render cask
         env:
-          VERSION: ${{ steps.meta.outputs.version }}
-          SHA256: ${{ steps.meta.outputs.sha256 }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          SHA256: ${{ needs.verify.outputs.sha256 }}
         run: |
           sed -e "s/:VERSION/\"$VERSION\"/" \
               -e "s/:SHA256/\"$SHA256\"/" \
               packaging/goodboy.rb > goodboy.rb
 
       - name: checkout tap
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: akhayam99/homebrew-tap
           token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
@@ -68,7 +84,7 @@ jobs:
       - name: commit cask
         working-directory: tap
         env:
-          VERSION: ${{ steps.meta.outputs.version }}
+          VERSION: ${{ needs.verify.outputs.version }}
         run: |
           mkdir -p Casks
           cp ../goodboy.rb Casks/goodboy.rb

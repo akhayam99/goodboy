@@ -11,12 +11,19 @@ type DiffKeysReview = Pick<
 
 type Params = {
   readonly enabled: boolean;
+  readonly isReading: boolean;
   readonly review: DiffKeysReview;
   readonly onFocusTree: () => void;
   readonly onFocusFilter: () => void;
 };
 
-export const useDiffKeys = ({ enabled, review, onFocusTree, onFocusFilter }: Params): void => {
+export const useDiffKeys = ({
+  enabled,
+  isReading,
+  review,
+  onFocusTree,
+  onFocusFilter,
+}: Params): void => {
   const { tree, activePath, collapsed, toggleFolder, jumpTo, stepTo, viewed } = review;
   const order = useMemo(() => tree.files.map((file) => file.path), [tree.files]);
 
@@ -48,12 +55,15 @@ export const useDiffKeys = ({ enabled, review, onFocusTree, onFocusFilter }: Par
   }, [activePath, jumpTo, tree.files, viewed.stateOf]);
 
   const markViewed = useCallback(() => {
+    if (isReading) {
+      return;
+    }
     const current = tree.files.find((file) => file.path === activePath);
     if (current !== undefined && viewed.stateOf(current) !== 'viewed') {
       viewed.onToggle(current, true);
     }
     goToUnviewed();
-  }, [activePath, goToUnviewed, tree.files, viewed]);
+  }, [activePath, goToUnviewed, isReading, tree.files, viewed]);
 
   const closeFolder = useCallback(() => {
     if (activePath === null) {

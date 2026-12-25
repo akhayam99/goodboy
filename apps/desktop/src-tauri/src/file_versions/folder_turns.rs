@@ -5,10 +5,10 @@ use std::sync::PoisonError;
 use serde::{Deserialize, Serialize};
 
 use super::folder_store::{
-    copy_file_into, derived_uuid, folder_lock, has_staging, is_cancelled, load_index,
-    locate_folder, mirror_hash, open_folder, read_json, remove_if_present, stored_name_for,
-    sync_mirror, walk_folder, write_index, write_json_atomic, CopyMethod, FolderPaths, FolderSkip,
-    IndexEntry, Store,
+    copy_file_into, copy_into_mirror, derived_uuid, folder_lock, has_staging, is_cancelled,
+    load_index, locate_folder, mirror_hash, open_folder, read_json, remove_if_present,
+    stored_name_for, sync_mirror, walk_folder, write_index, write_json_atomic, CopyMethod,
+    FolderPaths, FolderSkip, IndexEntry, Store,
 };
 use super::{FileVersionsError, FinalizedVersion, DEFAULT_SIZE_CAP_BYTES};
 
@@ -488,7 +488,7 @@ fn finalize_locked(
             index.entries.remove(&relative);
             continue;
         };
-        match copy_file_into(&source, &folder.mirror_path(&relative), true) {
+        match copy_into_mirror(folder, &source, &relative) {
             Ok(_) => {
                 index.entries.insert(relative, entry);
             }

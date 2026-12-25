@@ -40,6 +40,23 @@ workspace, project or session, and the most specific rule that fits wins.
   time, and the label drops the shell quotes), the whole tool
   for an edit, a scoped read of the folder for Read, Grep and Glob
   (`Read(//dir/**)`, the only form a read-only role keeps).
+- The grant covers the act on the card and nothing more (`oncePatternText`). A
+  command or a read path with none of `*`, `?`, `(`, `)`, `[`, `]`, `,`, a
+  backslash or a line break is a plain CLI rule. Any other one, and every edit,
+  is an exact act that no rule text can say, so it goes through a hook that
+  compares the whole text
+  ([permission-modes.md](../providers/permission-modes.md#an-exact-allow-on-claude)).
+  A Bash call with no command or an edit with no path is never granted.
+- When an act can't be allowed (`onceRefusalOf`: it names no target, or the
+  session is Read only, where a hook can't allow a change), the card has no
+  Allow and says in one sentence what to do instead. The phone and the voice
+  command get the same sentence.
+- No rule is saved for `bash`, `sh`, `zsh`, `env`, `sudo`, `xargs`, `eval`,
+  `exec`, `nohup` or `time`, for a command that starts by setting a variable, or
+  with a bracket, a comma or a line break in it, since each would allow far more
+  than it says (`ruleRefusalOf`). The card leaves out **Always allow** there, and
+  the Add rule form says why. A rule saved before this stays until you remove it,
+  unless it would split the CLI's list.
 - On an agent that Auto started, the grant travels with the continue into the
   retried child's start (`permissionOnceAllows`), and the answer counts as a
   retry: after `returnsPerDelegation` it is refused and the card stays with the

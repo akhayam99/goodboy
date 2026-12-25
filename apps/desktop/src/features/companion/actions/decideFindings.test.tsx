@@ -45,7 +45,12 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { workspaceIdOf } from './ids';
-import { FIXTURE_ROOT, FIXTURE_TREE as TREE, aView } from '../../auto/testing/autoViewFixtures';
+import {
+  FIXTURE_ROOT,
+  FIXTURE_TREE as TREE,
+  aPlanRow,
+  aView,
+} from '../../auto/testing/autoViewFixtures';
 import { clearActionLedger } from './actionLedger';
 import { clearRateSlots } from './actionLimits';
 import { expectedActionIdOf } from './actionIds';
@@ -55,7 +60,7 @@ import type { DecidePorts } from './handlerTypes';
 import { clearLimitUndos } from './limitUndos';
 import { parseDecideAction } from './parseDecideAction';
 import { clearPosted } from './postedSlackDrafts';
-import { registerDecideScope, resetDecideScope } from './phoneScope';
+import { planTargetOf } from './planTargetOf';
 import { registerTreeStopPort } from '../../auto/treeStopPort';
 import { agentFactsOf } from '../projections/agentFactsOf';
 import { preloadAskTranscripts } from '../projections/preloadAskTranscripts';
@@ -163,10 +168,10 @@ beforeEach(async () => {
   clearSendSequences();
   clearPosted();
   clearUndelivered();
-  resetDecideScope();
   vi.mocked(ports.setTreeCap).mockClear();
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   stubStoryInvoke({
+    budget_alerts_list: () => [],
     session_budget_set: (args: { sessionId: string; softCapUsd: number; onExceed: string }) => ({
       ...args,
       warnRatio: 0.8,
@@ -177,16 +182,6 @@ beforeEach(async () => {
   });
 });
 describe('the ledger', () => {
-  it('does not hand a stored outcome to a phone that may no longer decide', async () => {
-    seed({ budget: 10 });
-    const raise = { runId: RUN, seenLimit: 10, offeredAmount: 15 };
-    expect((await act({ kind: 'raiseLimit', fields: raise })).result).toBe('done');
-    registerDecideScope({ read: () => false });
-    const replay = await act({ kind: 'raiseLimit', fields: raise });
-    expect(replay.refusal?.code).toBe('not-permitted');
-    expect(replay.isReplay).toBe(false);
-  });
-
   it('refuses fields that do not match a stored action id instead of replaying done', async () => {
     seed({ budget: 10 });
     const raise = { runId: RUN, seenLimit: 10, offeredAmount: 15 };
@@ -531,6 +526,29 @@ describe('transcript pages', () => {
       Array.from({ length: 10 }, (_, index) => `e${110 + index}`),
     );
     expect(page?.hasEarlier).toBe(true);
+  });
+});
+
+describe('a plan the Lead is still answering about', () => {
+  it('refuses an approve from the phone and says why', async () => {
+    seed();
+    const view = {
+      ...aView({ artifacts: [aPlanRow()] }),
+      sentChange: { artifactId: 'artifact-plan', revision: 1, isChange: false },
+    };
+    useAppStore.setState({ autoTreeViews: { [SESSION]: [view] } });
+
+    const target = planTargetOf({
+      store: useAppStore.getState(),
+      sessionId: SESSION,
+      planId: 'artifact-plan',
+      seenPlanVersion: 1,
+    });
+
+    expect(target).toMatchObject({
+      isFound: false,
+      result: { refusal: { message: 'The Lead is reading your message about this plan.' } },
+    });
   });
 });
 

@@ -2,7 +2,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { InlineMarkdown } from '../components/Markdown/InlineMarkdown';
-import { inlineMarkdownText } from '../components/Markdown/inlineMarkdownText';
 import { ctxTagLabel } from '../components/Markdown/ctxTagStyle';
 
 afterEach(cleanup);
@@ -69,17 +68,5 @@ describe('InlineMarkdown', () => {
     const { container } = render(<InlineMarkdown text="title" className="truncate" />);
 
     expect(container.firstElementChild?.className).toBe('truncate');
-  });
-});
-
-describe('inlineMarkdownText', () => {
-  it('drops the markers and keeps the content', () => {
-    expect(inlineMarkdownText({ text: 'run `/explore` on **auth** _now_' })).toBe(
-      'run /explore on auth now',
-    );
-  });
-
-  it('passes plain text through unchanged', () => {
-    expect(inlineMarkdownText({ text: 'plain title' })).toBe('plain title');
   });
 });

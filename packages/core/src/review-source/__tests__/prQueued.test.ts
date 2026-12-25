@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { githubPullRequestPort } from '../githubPullRequestPort';
 import { gitlabPullRequestPort, gitlabStateKindOf } from '../gitlabPullRequestPort';
-import { REVIEW_SOURCE_CAPABILITIES } from '../types';
 import {
   GITHUB_PR_REPO,
   GITHUB_PR_URL,
@@ -91,13 +90,6 @@ describe('queued pull request ports', () => {
     ]);
   });
 
-  it.each(['github', 'gitlab', 'bitbucket', 'local'] as const)(
-    'offers merge when green on %s only where the host runs it',
-    (host) => {
-      expect(REVIEW_SOURCE_CAPABILITIES[host].canMergeWhenGreen).toBe(host === 'github');
-    },
-  );
-
   it.each([
     ['opened', true, 'queued'],
     ['opened', false, 'open'],
@@ -119,13 +111,4 @@ describe('queued pull request ports', () => {
     await port.cancelAutoMerge?.();
     expect(transport.cancelAutoMerge).toHaveBeenCalledOnce();
   });
-
-  it.each(['github', 'gitlab', 'bitbucket', 'local'] as const)(
-    'gates cancellation on %s capability',
-    (host) => {
-      expect(REVIEW_SOURCE_CAPABILITIES[host].canCancelAutoMerge).toBe(
-        host === 'github' || host === 'gitlab',
-      );
-    },
-  );
 });

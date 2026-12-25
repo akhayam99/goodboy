@@ -96,6 +96,29 @@ const renderPane = async () => {
   await waitFor(() => expect(handlers.has(LOAD_EVENT)).toBe(true));
 };
 
+type HostParams = {
+  readonly shown: BrowserTab;
+  readonly live: BrowserTabFacts;
+};
+
+const stubHost = ({ shown, live }: HostParams): void => {
+  stubStoryInvoke({
+    browser_tab_rows_list: [shown],
+    browser_workspace_tab_rows_list: [shown],
+    browser_tab_list: [live],
+    browser_tab_place: null,
+    browser_tab_show: live,
+    browser_tab_hide: live,
+    browser_tab_reload: null,
+    browser_tab_back: null,
+    browser_tab_forward: null,
+    browser_tab_stop: null,
+    browser_history_state: () => history,
+    browser_console_read: { doc: null, entries: [], watermark: 0, isHeard: false },
+    browser_favicon: () => favicon,
+  });
+};
+
 beforeAll(async () => {
   store = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
@@ -118,21 +141,7 @@ beforeEach(async () => {
     browserShownPin: { [SESSION_ID]: null },
     browserLiveTabs: { [SESSION_ID]: { [row.id]: facts.id } },
   });
-  stubStoryInvoke({
-    browser_tab_rows_list: [row],
-    browser_workspace_tab_rows_list: [row],
-    browser_tab_list: [facts],
-    browser_tab_place: null,
-    browser_tab_show: facts,
-    browser_tab_hide: facts,
-    browser_tab_reload: null,
-    browser_tab_back: null,
-    browser_tab_forward: null,
-    browser_tab_stop: null,
-    browser_history_state: () => history,
-    browser_console_read: { doc: null, entries: [], watermark: 0, isHeard: false },
-    browser_favicon: () => favicon,
-  });
+  stubHost({ shown: row, live: facts });
 });
 
 afterEach(() => {
@@ -286,5 +295,28 @@ describe('the browser pane host facts', () => {
     expect(pill.querySelector('img')).toBeNull();
     expect(pill.textContent).toContain('L');
     expect(callsOf({ command: 'browser_favicon' })).toHaveLength(1);
+  });
+
+  it('says why a Figma frame was not linked', async () => {
+    const url = 'https://www.figma.com/design/ledgerKey/Orders?node-id=12-7';
+    const setSessionFigmaFrame = vi.fn(async () => {
+      throw new Error('database is locked');
+    });
+    const shown = { ...row, url, title: 'Orders' };
+    store.setState({ setSessionFigmaFrame, browserSessionTabs: { [SESSION_ID]: [shown] } });
+    stubHost({ shown, live: { ...facts, url, title: 'Orders' } });
+    render(
+      <ToastProvider>
+        <BrowserPane sessionId={SESSION_ID} onClose={() => undefined} />
+      </ToastProvider>,
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Page menu' }));
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: 'Link this frame to the session' }),
+    );
+
+    await screen.findByText("Couldn't save the Figma link. database is locked");
+    expect(setSessionFigmaFrame).toHaveBeenCalledTimes(1);
   });
 });

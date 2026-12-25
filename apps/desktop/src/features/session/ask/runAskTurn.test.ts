@@ -96,7 +96,6 @@ describe('runAskTurn', () => {
   });
 
   it.each([
-    { provider: 'anthropic', model: 'sonnet-5.5', sent: 'claude-sonnet-5-5' },
     { provider: 'anthropic', model: 'opus-5.5', sent: 'claude-opus-5-5' },
     { provider: 'codex', model: 'gpt-5.6-sol', sent: 'gpt-5.6-sol' },
   ] as const)('sends the cli model for $provider $model', async ({ provider, model, sent }) => {

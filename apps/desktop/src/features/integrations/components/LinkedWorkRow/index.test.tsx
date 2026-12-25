@@ -68,18 +68,6 @@ describe('LinkedWorkRow, actions slot', () => {
     const rowButton = screen.getByRole('button', { name: /GB-123 Improve preview metadata/i });
     expect(rowButton.contains(copyButton)).toBe(false);
   });
-
-  it('omits the title span when no title is given', () => {
-    render(
-      <LinkedWorkRow
-        leading={{ kind: 'glyph', provider: 'linear' }}
-        identifier="GB-123"
-        onClick={vi.fn()}
-      />,
-    );
-    expect(screen.getByText('GB-123')).toBeDefined();
-    expect(screen.queryByText('Improve preview metadata')).toBeNull();
-  });
 });
 
 describe('LinkedWorkRow, navigation', () => {

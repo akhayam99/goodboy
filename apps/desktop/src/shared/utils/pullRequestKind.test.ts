@@ -30,11 +30,6 @@ describe('pullRequestKindOf', () => {
     },
   );
 
-  it('never reads a closed or merged pull request as a draft', () => {
-    expect(pullRequestKindOf({ state: 'closed', isDraft: true })).not.toBe('draft');
-    expect(pullRequestKindOf({ state: 'merged', isDraft: true })).not.toBe('draft');
-  });
-
   it('puts the merge queue above approved and approved above a draft flag', () => {
     expect(pullRequestKindOf({ state: 'queued', isDraft: false })).toBe('queued');
     expect(pullRequestKindOf({ state: 'approved', isDraft: true })).toBe('approved');

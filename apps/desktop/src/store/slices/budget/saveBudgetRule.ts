@@ -1,5 +1,6 @@
 import type { BudgetRule, IsoDateTime } from '@goodboy/types';
 import { invokeBudgetRuleList, invokeBudgetRuleUpsert } from '../../../features/budget/budget';
+import { loadBudgetAlerts } from './loadBudgetAlerts';
 import { refreshProviderBudgetStatus } from './refreshProviderBudgetStatus';
 import type { SetFn } from './types';
 
@@ -19,5 +20,6 @@ export const saveBudgetRule = (set: SetFn) => {
     const rules = await invokeBudgetRuleList();
     set({ budgetRules: rules });
     await refreshProviderBudgetStatus(set)();
+    await loadBudgetAlerts(set)();
   };
 };

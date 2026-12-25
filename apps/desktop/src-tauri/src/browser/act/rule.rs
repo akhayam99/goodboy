@@ -147,6 +147,37 @@ fn type_asks(control: &Control) -> bool {
     !has_submit_form(control)
 }
 
+const MAX_UNASKED_CHARS: usize = 200;
+const MAX_UNASKED_CHARS_IN_LEND: usize = 1_000;
+
+fn is_search_box(control: &Control) -> bool {
+    is_search(control) && !control.is_multiline
+}
+
+pub(crate) fn unasked_chars(control: &Control, text: &str) -> usize {
+    match is_search_box(control) {
+        true => 0,
+        false => text.chars().count(),
+    }
+}
+
+fn is_over_the_lend(chars: usize, typed_before: usize) -> bool {
+    chars > 0 && typed_before.saturating_add(chars) > MAX_UNASKED_CHARS_IN_LEND
+}
+
+pub(crate) fn is_long_typing(control: &Control, text: &str, typed_before: usize) -> bool {
+    let chars = unasked_chars(control, text);
+    chars > MAX_UNASKED_CHARS || is_over_the_lend(chars, typed_before)
+}
+
+pub(crate) fn typed_after(typed_before: usize, chars: usize, is_asked: bool) -> usize {
+    match (is_asked, is_over_the_lend(chars, typed_before)) {
+        (true, true) => 0,
+        (true, false) => typed_before,
+        (false, _) => typed_before.saturating_add(chars),
+    }
+}
+
 fn choose_asks(control: &Control) -> bool {
     !has_name(control) || control.has_hook || !has_submit_form(control)
 }

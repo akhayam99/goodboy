@@ -1,10 +1,13 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::fs::{self, File};
 use std::io::{self, Read};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::{Duration, SystemTime};
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine as _;
+use rusqlite::Connection;
 use tauri::State;
 use thiserror::Error;
 
@@ -13,6 +16,7 @@ use crate::dropped_paths::DroppedPaths;
 use crate::util::scoped_path::{open_file_within, resolve_within, ScopedPathError};
 
 const ATTACH_SUBDIR: &str = ".goodboy/attachments";
+const SETTLED_AFTER: Duration = Duration::from_secs(24 * 60 * 60);
 
 pub(crate) const MAX_BYTES: usize = 15 * 1024 * 1024;
 
@@ -320,70 +324,146 @@ fn attachment_delete_blocking(
 
 #[tauri::command(async)]
 pub fn attachment_cleanup_orphans(state: State<'_, Db>) -> Result<u64, AttachmentError> {
-    let worktree_references = {
-        let conn = state.0.lock().map_err(|_| AttachmentError::Poisoned)?;
-        let mut stmt = conn.prepare(
-            "SELECT sw.worktree_path, ga.rel_path
+    cleanup_orphans(&state.0, crate::util::system_now())
+}
+
+fn cleanup_orphans(db: &Mutex<Connection>, now: SystemTime) -> Result<u64, AttachmentError> {
+    let worktrees = {
+        let conn = db.lock().map_err(|_| AttachmentError::Poisoned)?;
+        attached_worktrees(&conn)?
+    };
+    let mut removed = 0;
+    for worktree_path in worktrees {
+        let stored = settled_files(Path::new(&worktree_path), now)?;
+        if stored.is_empty() {
+            continue;
+        }
+        let referenced = {
+            let conn = db.lock().map_err(|_| AttachmentError::Poisoned)?;
+            referenced_paths(&conn, &worktree_path)?
+        };
+        removed += remove_unreferenced(stored, &referenced)?;
+    }
+    Ok(removed)
+}
+
+fn attached_worktrees(conn: &Connection) -> Result<Vec<String>, rusqlite::Error> {
+    conn.prepare(
+        "SELECT DISTINCT sw.worktree_path
+         FROM session_worktrees sw
+         JOIN sessions s ON s.id = sw.session_id
+         WHERE s.deleted_at IS NULL AND sw.worktree_path IS NOT NULL AND sw.is_attached = 1",
+    )?
+    .query_map([], |row| row.get(0))?
+    .collect()
+}
+
+fn referenced_paths(
+    conn: &Connection,
+    worktree_path: &str,
+) -> Result<HashSet<String>, rusqlite::Error> {
+    let mut paths: HashSet<String> = conn
+        .prepare(
+            "SELECT ga.rel_path
              FROM session_worktrees sw
-             JOIN sessions s ON s.id = sw.session_id
-             LEFT JOIN goal_attachments ga
+             JOIN goal_attachments ga
                ON ga.session_id = sw.session_id
                OR ga.workflow_run_id IN (
                  SELECT workflow_run_id
                  FROM session_workflows
                  WHERE session_id = sw.session_id
                )
-             WHERE s.deleted_at IS NULL AND sw.worktree_path IS NOT NULL AND sw.is_attached = 1",
-        )?;
-        let rows = stmt.query_map([], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?))
-        })?;
-        let mut references = HashMap::<String, HashSet<String>>::new();
-        for row in rows {
-            let (worktree_path, rel_path) = row?;
-            let paths = references.entry(worktree_path).or_default();
-            if let Some(rel_path) = rel_path {
-                paths.insert(rel_path);
-            }
-        }
-        references
-    };
-
-    let mut removed = 0;
-    for (worktree_path, referenced_paths) in worktree_references {
-        removed += cleanup_orphans_for_worktree(Path::new(&worktree_path), &referenced_paths)?;
+             WHERE sw.worktree_path = ?1 OR sw.last_worktree_path = ?1",
+        )?
+        .query_map([worktree_path], |row| row.get(0))?
+        .collect::<Result<_, _>>()?;
+    let mut messages = conn.prepare(
+        "SELECT payload FROM turn_events
+         WHERE session_id IN (
+             SELECT session_id FROM session_worktrees
+             WHERE worktree_path = ?1 OR last_worktree_path = ?1
+           )
+           AND payload LIKE '%\"attachments\"%.goodboy/attachments/%'",
+    )?;
+    let mut rows = messages.query([worktree_path])?;
+    while let Some(row) = rows.next()? {
+        paths.extend(message_attachment_paths(&row.get::<_, String>(0)?));
     }
-
-    Ok(removed)
+    Ok(paths)
 }
 
-fn cleanup_orphans_for_worktree(
+fn message_attachment_paths(payload: &str) -> Vec<String> {
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Stored {
+        rel_path: String,
+    }
+    #[derive(serde::Deserialize)]
+    struct Message {
+        attachments: Vec<Stored>,
+    }
+    serde_json::from_str::<Message>(payload)
+        .map(|message| {
+            message
+                .attachments
+                .into_iter()
+                .map(|stored| stored.rel_path)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+struct StoredFile {
+    path: PathBuf,
+    rel_path: String,
+}
+
+fn settled_files(
     worktree_path: &Path,
-    referenced_paths: &HashSet<String>,
-) -> Result<u64, AttachmentError> {
+    now: SystemTime,
+) -> Result<Vec<StoredFile>, AttachmentError> {
     let attachment_dir = worktree_path.join(ATTACH_SUBDIR);
     if !attachment_dir.is_dir() {
-        return Ok(0);
+        return Ok(Vec::new());
     }
     let entries = match fs::read_dir(&attachment_dir) {
         Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(0),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(error) => return Err(AttachmentError::Io(error)),
     };
-    let mut removed = 0;
+    let mut files = Vec::new();
     for entry in entries {
         let entry = entry?;
-        if !entry.file_type()?.is_file() {
+        let metadata = entry.metadata()?;
+        let is_settled = metadata
+            .modified()
+            .ok()
+            .and_then(|written| now.duration_since(written).ok())
+            .is_some_and(|age| age >= SETTLED_AFTER);
+        if !metadata.is_file() || !is_settled {
             continue;
         }
-        let rel_path = Path::new(ATTACH_SUBDIR)
-            .join(entry.file_name())
-            .to_string_lossy()
-            .to_string();
-        if referenced_paths.contains(&rel_path) {
+        files.push(StoredFile {
+            path: entry.path(),
+            rel_path: Path::new(ATTACH_SUBDIR)
+                .join(entry.file_name())
+                .to_string_lossy()
+                .into_owned(),
+        });
+    }
+    Ok(files)
+}
+
+fn remove_unreferenced(
+    stored: Vec<StoredFile>,
+    referenced: &HashSet<String>,
+) -> Result<u64, AttachmentError> {
+    let mut removed = 0;
+    for file in stored {
+        if referenced.contains(&file.rel_path) {
             continue;
         }
-        fs::remove_file(entry.path())?;
+        fs::remove_file(file.path)?;
         removed += 1;
     }
     Ok(removed)
@@ -414,8 +494,8 @@ mod tests {
         ));
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join(".goodboy"), b"{}").unwrap();
-        let removed = cleanup_orphans_for_worktree(&dir, &HashSet::new()).unwrap();
-        assert_eq!(removed, 0);
+        let files = settled_files(&dir, a_week_from_now()).unwrap();
+        assert!(files.is_empty());
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -500,22 +580,109 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
     }
 
+    fn a_week_from_now() -> SystemTime {
+        crate::util::system_now() + Duration::from_secs(7 * 24 * 60 * 60)
+    }
+
+    fn session_in(worktree: &Path) -> Mutex<Connection> {
+        let conn = crate::test_support::migrated_connection();
+        conn.execute_batch("PRAGMA foreign_keys = OFF").unwrap();
+        conn.execute_batch(
+            "INSERT INTO workspaces (id, name, slug, created_at, updated_at)
+             VALUES ('harborline', 'Harborline', 'harborline', 1, 1);
+             INSERT INTO sessions (id, workspace_id, goal, state_kind, created_at, updated_at)
+             VALUES ('s1', 'harborline', 'Fix the retry', 'idle', 1, 1);",
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO session_worktrees (id, session_id, worktree_path, branch, created_at)
+             VALUES ('w1', 's1', ?1, 'fix/retry', 1)",
+            [worktree.to_string_lossy()],
+        )
+        .unwrap();
+        Mutex::new(conn)
+    }
+
+    fn store(worktree: &Path, name: &str) -> String {
+        fs::write(worktree.join(ATTACH_SUBDIR).join(name), b"pixels").unwrap();
+        format!("{ATTACH_SUBDIR}/{name}")
+    }
+
+    fn write_event(db: &Mutex<Connection>, id: &str, payload: &str) {
+        db.lock()
+            .unwrap()
+            .execute(
+                "INSERT INTO turn_events (id, session_id, agent_id, payload, created_at)
+                 VALUES (?1, 's1', 'a1', ?2, 1)",
+                [id, payload],
+            )
+            .unwrap();
+    }
+
     #[test]
-    fn cleanup_removes_only_unreferenced_attachment_files() {
-        let dir =
-            std::env::temp_dir().join(format!("goodboy-attach-cleanup-{}", std::process::id()));
+    fn cleanup_keeps_the_files_of_goals_and_of_sent_messages() {
+        let dir = scoped_worktree("cleanup");
+        let db = session_in(&dir);
+        let of_goal = store(&dir, "goal.png");
+        let of_message = store(&dir, "message.png");
+        let orphan = store(&dir, "orphan.png");
+        db.lock()
+            .unwrap()
+            .execute(
+                "INSERT INTO goal_attachments (id, session_id, rel_path, kind, file_name, mime_type, created_at)
+                 VALUES ('g1', 's1', ?1, 'image', 'goal.png', 'image/png', 1)",
+                [&of_goal],
+            )
+            .unwrap();
+        write_event(
+            &db,
+            "e1",
+            &serde_json::json!({
+                "kind": "user_text",
+                "text": "look at this",
+                "attachments": [{ "id": "m1", "relPath": of_message }],
+            })
+            .to_string(),
+        );
+        write_event(
+            &db,
+            "e2",
+            &format!("{{\"attachments\": broken {ATTACH_SUBDIR}/"),
+        );
+
+        assert_eq!(cleanup_orphans(&db, a_week_from_now()).unwrap(), 1);
+
+        assert!(dir.join(of_goal).is_file());
+        assert!(dir.join(of_message).is_file());
+        assert!(!dir.join(orphan).exists());
         let _ = fs::remove_dir_all(&dir);
-        let attachment_dir = dir.join(ATTACH_SUBDIR);
-        fs::create_dir_all(&attachment_dir).unwrap();
-        fs::write(attachment_dir.join("keep.png"), b"keep").unwrap();
-        fs::write(attachment_dir.join("orphan.png"), b"orphan").unwrap();
-        let referenced = HashSet::from([format!("{ATTACH_SUBDIR}/keep.png")]);
+    }
 
-        let removed = cleanup_orphans_for_worktree(&dir, &referenced).unwrap();
+    #[test]
+    fn cleanup_leaves_a_file_written_today_for_a_later_launch() {
+        let dir = scoped_worktree("cleanup-fresh");
+        let db = session_in(&dir);
+        let fresh = store(&dir, "just-attached.png");
 
-        assert_eq!(removed, 1);
-        assert!(attachment_dir.join("keep.png").is_file());
-        assert!(!attachment_dir.join("orphan.png").exists());
+        assert_eq!(cleanup_orphans(&db, crate::util::system_now()).unwrap(), 0);
+
+        assert!(dir.join(fresh).is_file());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn cleanup_removes_nothing_when_the_messages_cannot_be_read() {
+        let dir = scoped_worktree("cleanup-broken");
+        let db = session_in(&dir);
+        let stored = store(&dir, "message.png");
+        db.lock()
+            .unwrap()
+            .execute_batch("DROP TABLE turn_events")
+            .unwrap();
+
+        assert!(cleanup_orphans(&db, a_week_from_now()).is_err());
+
+        assert!(dir.join(stored).is_file());
         let _ = fs::remove_dir_all(&dir);
     }
 

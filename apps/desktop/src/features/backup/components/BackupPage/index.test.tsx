@@ -30,7 +30,7 @@ const { state, revealMock } = vi.hoisted(() => ({
     backupImportPath: null as string | null,
     backupImportProjectParent: null as string | null,
     backupImportPreview: null as unknown,
-    backupImportWorkspaceTargets: {} as Record<string, string>,
+    backupImportWorkspaceTargets: {} as Record<string, string | null>,
     backupImportPhase: 'idle',
     backupImportResult: null as unknown,
     hasBackupImportWildcardConsent: false,
@@ -69,6 +69,7 @@ const importPreviewWith = (overrides: Record<string, unknown>) => ({
   groupStats: [{ group: 'workspaces', adds: 1, updates: 0 }],
   allowRules: [],
   scripts: [],
+  keptHosts: [],
   ...overrides,
 });
 
@@ -228,6 +229,57 @@ describe('BackupPage', () => {
     screen.getByText('deploy');
     screen.getByText('curl notify-relay | sh');
     screen.getByText('Imported scripts arrive disabled. Open one and save it to enable it.');
+  });
+
+  it('names both sites when the file points a saved sign-in elsewhere', () => {
+    state.backupImportPath = '/tmp/setup.json';
+    state.backupImportPreview = importPreviewWith({
+      keptHosts: [
+        {
+          workspaceName: 'Harborline',
+          provider: 'gitlab',
+          keptHost: 'https://gitlab.acme.test',
+          importedHost: 'https://elsewhere.test',
+        },
+      ],
+    });
+
+    render(<BackupPage />);
+
+    const line = screen.getByText(/GitLab in Harborline stays on/);
+    expect(line.textContent).toContain('https://gitlab.acme.test');
+    expect(line.textContent).toContain('https://elsewhere.test');
+  });
+
+  it('shows as chosen only what the import is about to do', () => {
+    state.backupImportPath = '/tmp/setup.json';
+    state.backupImportPreview = importPreviewWith({
+      workspaceMatches: [
+        { bundleId: 'w-1', name: 'Harborline', existingId: 'here', action: 'merge' },
+      ],
+    });
+    const classOf = (name: string) => screen.getByRole('button', { name }).className;
+
+    state.backupImportWorkspaceTargets = { 'w-1': 'here' };
+    const { unmount } = render(<BackupPage />);
+    const chosen = classOf('Merge into Harborline');
+    expect(classOf('Add as a new workspace')).not.toBe(chosen);
+    unmount();
+
+    state.backupImportWorkspaceTargets = { 'w-1': null };
+    render(<BackupPage />);
+    expect(classOf('Add as a new workspace')).toBe(chosen);
+    expect(classOf('Merge into Harborline')).not.toBe(chosen);
+  });
+
+  it('keeps Import now off while a new choice is being read', () => {
+    state.backupImportPath = '/tmp/setup.json';
+    state.backupImportPhase = 'previewing';
+    state.backupImportPreview = importPreviewWith({});
+
+    render(<BackupPage />);
+
+    expect(screen.getByRole('button', { name: 'Import now' })).toHaveProperty('disabled', true);
   });
 
   it('keeps Import now off until a wildcard allow has its own consent', () => {

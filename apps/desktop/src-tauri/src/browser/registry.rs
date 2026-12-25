@@ -11,7 +11,8 @@ use super::lend::{EndReason, LendChange, LendRead, LendWhat, TabLend};
 use super::local::{self, LocalFile, LocalGrant};
 use super::page_read::place_of;
 use super::profile::ProfileId;
-use crate::util::lock_or_recover;
+use super::reason::{self, PROFILE_BUSY, SESSION_CLOSING, TAB_GONE};
+use crate::util::{lock_or_recover, MessageError};
 
 const TRAIL_HOSTS: usize = 20;
 const TRAIL_DEPTH: usize = 5;
@@ -144,6 +145,7 @@ impl Tabs {
                 ..ActView::fresh()
             },
             pending: None,
+            typed: 0,
         };
         self.lends.insert(request.tab_id.to_string(), lend.clone());
         lend
@@ -185,6 +187,14 @@ impl Tabs {
             opener = self.opener_of(next);
         }
         false
+    }
+
+    fn openers_of(&self, is_wanted: impl Fn(&Tab) -> bool) -> HashSet<&str> {
+        self.by_id
+            .values()
+            .filter(|tab| is_wanted(tab))
+            .filter_map(|tab| tab.facts.opener_id.as_deref())
+            .collect()
     }
 
     fn ids_of(&self, session_id: &str) -> Vec<String> {
@@ -229,6 +239,25 @@ pub(crate) struct PopupSeat {
 pub(crate) enum SeatRefusal {
     OpenerGone,
     Full,
+}
+
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum PopupRefusal {
+    SessionClosing,
+    OpenerGone,
+    Clearing,
+}
+
+impl PopupRefusal {
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    pub(crate) fn reason(&self) -> MessageError {
+        match self {
+            Self::SessionClosing => reason::refused(SESSION_CLOSING),
+            Self::OpenerGone => reason::failed(TAB_GONE),
+            Self::Clearing => reason::refused(PROFILE_BUSY),
+        }
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -377,6 +406,29 @@ impl BrowserRegistry {
             return None;
         }
         Some(Self::insert_locked(&mut tabs, tab))
+    }
+
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    pub(crate) fn insert_popup(
+        &self,
+        tab: NewTab<'_>,
+        generation: u64,
+    ) -> Result<TabFacts, PopupRefusal> {
+        let mut tabs = lock_or_recover(&self.tabs);
+        if tabs.generation(tab.session_id, tab.window_label) != generation {
+            return Err(PopupRefusal::SessionClosing);
+        }
+        let has_opener = tab
+            .opener_id
+            .and_then(|opener| tabs.by_id.get(opener))
+            .is_some_and(|opener| !opener.is_closed());
+        if !has_opener {
+            return Err(PopupRefusal::OpenerGone);
+        }
+        if tabs.clearing.contains(&tab.profile) {
+            return Err(PopupRefusal::Clearing);
+        }
+        Ok(Self::insert_locked(&mut tabs, tab))
     }
 
     #[cfg(test)]
@@ -649,11 +701,13 @@ impl BrowserRegistry {
 
     pub(crate) fn expired(&self, now_ms: i64, limit_ms: i64) -> Vec<String> {
         let tabs = lock_or_recover(&self.tabs);
+        let held = tabs.openers_of(|tab| !tab.is_closed());
         let mut found: Vec<&Tab> = tabs
             .by_id
             .values()
             .filter(|tab| {
                 tab.facts.state == TabState::Asleep
+                    && !held.contains(tab.facts.id.as_str())
                     && tab
                         .facts
                         .hidden_since_ms
@@ -672,8 +726,15 @@ impl BrowserRegistry {
                 .filter(|tab| tab.window_label == window_label && !tab.is_closed())
         };
         let excess = in_window().count().saturating_sub(limit);
-        let mut hidden: Vec<&Tab> = in_window().filter(|tab| !tab.facts.is_shown).collect();
-        hidden.sort_by_key(|tab| (tab.facts.hidden_since_ms, tab.opened));
+        let behind_shown = tabs.openers_of(|tab| tab.facts.is_shown);
+        let held = tabs.openers_of(|tab| !tab.is_closed());
+        let mut hidden: Vec<&Tab> = in_window()
+            .filter(|tab| !tab.facts.is_shown && !behind_shown.contains(tab.facts.id.as_str()))
+            .collect();
+        hidden.sort_by_key(|tab| {
+            let is_held = held.contains(tab.facts.id.as_str());
+            (is_held, tab.facts.hidden_since_ms, tab.opened)
+        });
         hidden
             .into_iter()
             .take(excess)
@@ -1423,6 +1484,81 @@ mod tests {
         registry.set_shown("a", true, 3_000);
         assert_eq!(registry.state_of("a"), Some(TabState::Live));
         assert_eq!(registry.state_of("gone"), None);
+    }
+
+    fn popup_of<'a>(id: &'a str, opener_id: &'a str) -> NewTab<'a> {
+        NewTab {
+            id,
+            session_id: "harborline",
+            window_label: "main",
+            profile: profile(),
+            url: "https://example.com/",
+            rect: rect(),
+            is_shown: false,
+            opener_id: Some(opener_id),
+            now_ms: 2_000,
+        }
+    }
+
+    #[test]
+    fn a_popup_enters_only_beside_a_live_opener_of_a_session_that_stays() {
+        let registry = BrowserRegistry::default();
+        open(&registry, "opener", "harborline", true);
+        let generation = registry.generation("harborline", "main");
+
+        assert!(registry
+            .insert_popup(popup_of("a", "opener"), generation)
+            .is_ok());
+        assert_eq!(
+            registry.insert_popup(popup_of("b", "gone"), generation),
+            Err(PopupRefusal::OpenerGone)
+        );
+        registry.begin_clear(&profile()).expect("clears");
+        assert_eq!(
+            registry.insert_popup(popup_of("b", "opener"), generation),
+            Err(PopupRefusal::Clearing)
+        );
+        registry.end_clear(&profile());
+        registry.mark_switched("opener", 3_000);
+        assert_eq!(
+            registry.insert_popup(popup_of("b", "opener"), generation),
+            Err(PopupRefusal::OpenerGone)
+        );
+        registry.close_session("harborline", &["main".to_string()]);
+        assert_eq!(
+            registry.insert_popup(popup_of("b", "opener"), generation),
+            Err(PopupRefusal::SessionClosing)
+        );
+        assert_eq!(registry.facts("b"), None);
+    }
+
+    #[test]
+    fn the_cap_spares_the_page_behind_a_shown_popup_and_takes_other_openers_last() {
+        let registry = BrowserRegistry::default();
+        open(&registry, "root", "harborline", false);
+        registry.insert(popup_of("middle", "root"));
+        registry.insert(popup_of("front", "middle"));
+        registry.set_shown("front", true, 3_000);
+        open(&registry, "other", "harborline", false);
+
+        assert_eq!(registry.over_cap("main", 3), vec!["other"]);
+        assert_eq!(registry.over_cap("main", 0), vec!["other", "root"]);
+        registry.set_shown("front", false, 4_000);
+        assert_eq!(
+            registry.over_cap("main", 0),
+            vec!["other", "front", "root", "middle"]
+        );
+    }
+
+    #[test]
+    fn a_page_sleeps_on_while_a_popup_it_opened_is_alive() {
+        let registry = BrowserRegistry::default();
+        open(&registry, "opener", "harborline", false);
+        registry.insert(popup_of("popup", "opener"));
+        let late = 2_000 + LIMIT_MS;
+        assert_eq!(registry.expired(late, LIMIT_MS), vec!["popup"]);
+        registry.mark_closed("popup");
+        assert_eq!(registry.expired(late, LIMIT_MS), vec!["opener"]);
     }
 
     #[test]

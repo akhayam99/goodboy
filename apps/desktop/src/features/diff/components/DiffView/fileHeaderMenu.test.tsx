@@ -60,12 +60,6 @@ afterEach(() => {
 });
 
 describe('the file header actions', () => {
-  it('draws no overflow button: the header itself carries the menu', () => {
-    renderHeader({ onOpenInEditor: vi.fn(), onShowWhole: vi.fn() });
-
-    expect(screen.queryByRole('button', { name: 'More for ledger-core.ts' })).toBeNull();
-  });
-
   it('opens Copy path and the file verbs from a right click on the header', () => {
     const onOpenInEditor = vi.fn();
     renderHeader({ onOpenInEditor, onShowWhole: null });

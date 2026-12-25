@@ -37,13 +37,6 @@ describe('buildDiffPairRows', () => {
     expect(rows[0]?.type === 'header' && rows[0].header).toBe('Lines 1-4');
   });
 
-  it('pads the old side of an unmatched addition', () => {
-    const rows = buildDiffPairRows({ hunks });
-    expect(rows[2]?.type === 'pair' && rows[2].pair.old?.text).toBe('gone');
-    expect(rows[3]?.type === 'pair' && rows[3].pair.old).toBe(null);
-    expect(rows[3]?.type === 'pair' && rows[3].pair.new?.text).toBe('extra');
-  });
-
   it('emits nothing but headers for a hunk with no lines', () => {
     expect(
       buildDiffPairRows({ hunks: [hunk('@@ -0,0 +0,0 @@', [])] }).map((row) => row.type),

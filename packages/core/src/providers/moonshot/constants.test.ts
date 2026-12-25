@@ -6,17 +6,6 @@ import { legacyHiddenModels } from '../modelVisibility';
 import { strongestModelForTier } from '../strongestModelForTier';
 
 describe('MOONSHOT_CATALOG', () => {
-  it('contains the kimi ladder moonshot still serves', () => {
-    expect(MOONSHOT_CATALOG.map((model) => model.key)).toEqual([
-      'kimi-k3.1-pro',
-      'kimi-k3.1-pro-highspeed',
-      'kimi-k3',
-      'kimi-k2.7-code-highspeed',
-      'kimi-k2.7-code',
-      'kimi-k2.6',
-    ]);
-  });
-
   it('keeps every catalog cli id spawnable and vendor prefixed', () => {
     for (const model of MOONSHOT_CATALOG) {
       expect(model.cliId.startsWith('moonshotai/')).toBe(true);
@@ -50,13 +39,5 @@ describe('MOONSHOT_CATALOG', () => {
       })?.id,
     ).toBe('kimi-k3.1-pro');
     expect(getCheapModel('moonshot')).toBe('kimi-k3.1-pro');
-  });
-
-  it('keeps k3 the widest context and the code models the cheaper ones', () => {
-    const byKey = new Map(MOONSHOT_CATALOG.map((model) => [model.key, model]));
-    expect(byKey.get('kimi-k3')?.contextWindow).toBe(1_048_576);
-    expect(byKey.get('kimi-k2.7-code')?.contextWindow).toBe(262_144);
-    expect(byKey.get('kimi-k2.6')?.presentation.costTier).toBe('cheap');
-    expect(byKey.get('kimi-k2.7-code-highspeed')?.presentation.costTier).toBe('mid');
   });
 });

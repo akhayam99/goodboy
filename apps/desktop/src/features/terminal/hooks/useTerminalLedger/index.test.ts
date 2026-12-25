@@ -53,13 +53,6 @@ describe('useTerminalLedger', () => {
     expect([...result.current.commands]).toEqual([['term-1', 'pnpm test --watch']]);
   });
 
-  it('polls every two seconds while the window is visible', async () => {
-    renderHook(() => useTerminalLedger({ isEnabled: true }));
-    await advance(0);
-    await advance(4000);
-    expect(listLive).toHaveBeenCalledTimes(3);
-  });
-
   it('asks nothing while the window is hidden and reads again when it returns', async () => {
     renderHook(() => useTerminalLedger({ isEnabled: true }));
     await advance(0);

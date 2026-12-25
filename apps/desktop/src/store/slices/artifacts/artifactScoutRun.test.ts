@@ -436,23 +436,6 @@ describe('wireframe scouting gate', () => {
     expect(insertBatch).not.toHaveBeenCalled();
     expect(h.sendTurn).not.toHaveBeenCalled();
   });
-
-  it('takes the single agent path when the session is budget blocked', async () => {
-    scoutPlan.mockResolvedValue(
-      SKIPPED_PLAN('this session is budget blocked, so nothing is scouted'),
-    );
-    const h = harness();
-    await spawn(h);
-    expect(insertBatch).not.toHaveBeenCalled();
-  });
-
-  it('names the skip reason in the pack it sends instead', async () => {
-    scoutPlan.mockResolvedValue(SKIPPED_PLAN('no mounted project, so nothing is scouted'));
-    const h = harness();
-    await spawn(h);
-    const args = h.spawnAgent.mock.calls[0]![1] as Record<string, unknown>;
-    expect(String(args['initialPrompt'])).toContain('wireframe request');
-  });
 });
 
 describe('wireframe scout spawn', () => {

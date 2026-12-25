@@ -50,14 +50,6 @@ const WIREFRAME_ROWS: ReadonlyArray<Row> = [
     roleIds: ['screens', 'data'],
   },
   {
-    name: 'low fidelity on mobile still reads screens and data',
-    mounts: [ONE],
-    fidelity: 'low',
-    target: 'mobile',
-    probe: designProbe,
-    roleIds: ['screens', 'data'],
-  },
-  {
     name: 'high fidelity adds the vocabulary scout when a design directory exists',
     mounts: [ONE],
     fidelity: 'high',

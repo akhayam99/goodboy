@@ -23,11 +23,10 @@ const WITH_OUTCOME =
 
 describe('AssistantText with an outcome marker', () => {
   it('draws the outcome line first and keeps the marker out of the text', () => {
-    const { container } = render(<AssistantText text={WITH_OUTCOME} sessionId={null} />);
+    render(<AssistantText text={WITH_OUTCOME} sessionId={null} />);
 
     const outcome = screen.getByTestId('outcome-line');
     expect(outcome.textContent).toBe('Done: 2 packages changed in ledger-core.');
-    expect(container.querySelector('[data-testid="outcome-line"]')).toBe(outcome);
     screen.getByText('Both packages build.');
     expect(screen.queryByText(/<<outcome>>/)).toBeNull();
   });

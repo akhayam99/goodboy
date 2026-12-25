@@ -255,7 +255,7 @@ describe('AutoDock', () => {
     screen.getByRole('menuitem', { name: 'Discard your comments' });
   });
 
-  it('keeps Approve beside the next step that revises that plan', () => {
+  it('offers the next step that revises a plan as the one decision, with no Approve', () => {
     renderDock({
       view: aView({
         phase: 'waiting',
@@ -264,13 +264,17 @@ describe('AutoDock', () => {
           {
             ...aDelegation({ key: 'plan', role: 'planner', state: 'awaiting_confirm' }),
             reviseOf: 'artifact-plan',
+            baseRevision: 1,
           },
         ],
       }),
     });
 
-    screen.getByRole('button', { name: 'Approve and start Build' });
     screen.getByRole('region', { name: 'Next step' });
+    expect(screen.queryByRole('button', { name: 'Approve and start Build' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Continue' }).getAttribute('data-variant')).toBe(
+      'primary',
+    );
   });
 
   it('says Stopped by you when the tree was stopped while the root agent was idle', () => {

@@ -7,6 +7,7 @@ import type {
   WireframeScreenState,
   WireframeTransition,
 } from '@goodboy/core/artifacts';
+import { ownValue } from '@goodboy/core/own-value';
 import { escapeHtml } from './escapeHtml';
 import { wireframeScreenFile } from './wireframeScreenFile';
 
@@ -127,15 +128,14 @@ const isShown = ({
   return true;
 };
 
-const textOf = ({
-  id,
-  value,
-  ctx,
-}: {
+type TextParams = {
   readonly id: string;
   readonly value: string;
   readonly ctx: WireframeRenderContext;
-}): string => escapeHtml(ctx.state?.text[id] ?? value);
+};
+
+const textOf = ({ id, value, ctx }: TextParams): string =>
+  escapeHtml(ownValue({ table: ctx.state?.text ?? {}, key: id }) ?? value);
 
 const renderInput = ({
   node,

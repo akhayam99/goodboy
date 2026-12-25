@@ -26,6 +26,7 @@ import {
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import { makeAutoRuntime } from '../../../store/runtime/auto/makeAutoRuntime';
 import { followArtifactAnnouncements } from '../../../store/runtime/auto/followArtifactAnnouncements';
+import { submitUserMessage } from '../../../store/runtime/auto/submitUserMessage';
 import { startAutoTree } from '../../../store/runtime/auto/startAutoTrees';
 import { AUTO_BRIDGE_EVENT, type AutoBridgeBus } from '../bridge/autoBridgeProtocol';
 import { tauriAutoBridgeBus } from '../bridge/tauriAutoBridgeBus';
@@ -100,6 +101,7 @@ type World = Readonly<{
   rootAgent: Agent;
   treeId: AutoTreeId;
   told: Array<string>;
+  ctx: ReturnType<typeof makeAutoRuntime>['ctx'];
 }>;
 
 const boot = async (): Promise<World> => {
@@ -177,7 +179,7 @@ const boot = async (): Promise<World> => {
   });
   await useAppStore.getState().loadAutoTrees({ sessionId: session.id });
   const rootAgent = useAppStore.getState().sessionPhaseRuns[session.id]?.[0] ?? agent;
-  return { sessionId: session.id, rootAgent, treeId: started.tree.id, told };
+  return { sessionId: session.id, rootAgent, treeId: started.tree.id, told, ctx: runtime.ctx };
 };
 
 beforeEach(async () => {
@@ -416,6 +418,28 @@ describe('approving an Auto plan, on the real store and database', () => {
 
     await waitFor(() => expect(screen.queryByText(WAITING)).toBeNull());
     delivery.release();
+  });
+
+  it('takes the approve away from the dock once a message about the plan is sent', async () => {
+    const world = await boot();
+    render(
+      <AutoDockFromStore
+        sessionId={world.sessionId}
+        rootAgent={world.rootAgent}
+        onOpenArtifact={vi.fn()}
+      />,
+    );
+    await screen.findByText(WAITING);
+
+    await submitUserMessage({
+      ctx: world.ctx,
+      treeId: world.treeId,
+      text: 'Leave the export column out.',
+    });
+    await useAppStore.getState().loadAutoTrees({ sessionId: world.sessionId });
+
+    await screen.findByText('Plan v1 waits. The Lead is reading your message.');
+    expect(screen.queryByRole('button', APPROVE)).toBeNull();
   });
 
   it('follows an approve made in another window without a poll', async () => {

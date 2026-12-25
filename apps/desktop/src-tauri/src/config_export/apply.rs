@@ -1,3 +1,4 @@
+use crate::config_export::binding_host::{binding_plan, BindingPlan, BindingScope};
 use crate::config_export::bundle::{
     editor_binary_to_import, is_supported_schema_version, json_value_to_text, ConfigBundle,
     SCHEMA_VERSION,
@@ -7,11 +8,11 @@ use crate::config_export::convert::{
 };
 use crate::config_export::error::ConfigExportError;
 use crate::config_export::file::read_bundle_file;
+use crate::config_export::retarget::{retarget_bundle, RetargetParams, WorkspaceTargets};
 use crate::config_export::validate::{validate_bundle, ValidationError};
 use crate::settings_overrides::{
     override_excluded_assignments, override_placeholders, override_select_list,
 };
-use rusqlite::OptionalExtension;
 use serde::Serialize;
 use std::collections::HashMap;
 
@@ -38,7 +39,7 @@ pub struct ImportResult {
 pub(super) struct ApplyFileRequest<'a> {
     pub path: &'a str,
     pub expected_sha256: &'a str,
-    pub workspace_targets: &'a HashMap<String, String>,
+    pub workspace_targets: &'a WorkspaceTargets,
     pub resolved_project_paths: &'a HashMap<String, String>,
     pub accept_wildcard_allow: bool,
 }
@@ -77,7 +78,7 @@ fn workspace_upsert_sql() -> String {
 pub(super) fn apply_bundle(
     conn: &rusqlite::Connection,
     mut bundle: ConfigBundle,
-    workspace_targets: &HashMap<String, String>,
+    workspace_targets: &WorkspaceTargets,
     resolved_project_paths: &HashMap<String, String>,
     accept_wildcard_allow: bool,
 ) -> Result<ImportResult, ConfigExportError> {
@@ -88,11 +89,14 @@ pub(super) fn apply_bundle(
         });
     }
 
-    for workspace in &mut bundle.workspaces {
-        if let Some(target) = workspace_targets.get(&workspace.id) {
-            workspace.id = target.clone();
-        }
-    }
+    retarget_bundle(
+        &mut bundle,
+        RetargetParams {
+            conn,
+            targets: workspace_targets,
+            resolved_project_paths,
+        },
+    )?;
 
     let errors = validate_bundle(&bundle, accept_wildcard_allow);
     if !errors.is_empty() {
@@ -406,11 +410,9 @@ pub(super) fn apply_bundle(
         }
 
         let mut credential_counter: u64 = 0;
+        let mut written_bindings = 0usize;
         for t in &bundle.tool_bindings {
-            let workspace_id = workspace_targets
-                .get(&t.workspace_id)
-                .cloned()
-                .unwrap_or_else(|| t.workspace_id.clone());
+            let workspace_id = &t.workspace_id;
             let project_id = t.project_id.as_ref().map(|id| {
                 project_id_remap
                     .get(id)
@@ -418,17 +420,14 @@ pub(super) fn apply_bundle(
                     .unwrap_or_else(|| id.clone())
             });
 
-            let existing_credential_id: Option<String> = conn
-                .query_row(
-                    "SELECT credential_id FROM integration_bindings
-                     WHERE workspace_id = ?1 AND COALESCE(project_id, '') = COALESCE(?2, '') AND provider = ?3",
-                    rusqlite::params![workspace_id, project_id, t.provider],
-                    |row| row.get(0),
-                )
-                .optional()?;
-            let credential_id = match existing_credential_id {
-                Some(id) => id,
-                None => {
+            let scope = BindingScope {
+                workspace_id: &t.workspace_id,
+                project_id: project_id.as_deref(),
+            };
+            let credential_id = match binding_plan(conn, &scope, t)? {
+                BindingPlan::KeepHost(_) => continue,
+                BindingPlan::Update { credential_id } => credential_id,
+                BindingPlan::Create => {
                     credential_counter += 1;
                     let id = format!("integration-credential-import-{now_ms}-{credential_counter}");
                     conn.execute(
@@ -464,6 +463,7 @@ pub(super) fn apply_bundle(
                     now_ms,
                 ],
             )?;
+            written_bindings += 1;
         }
 
         let setting_pairs: &[(&str, Option<&str>)] = &[
@@ -494,7 +494,7 @@ pub(super) fn apply_bundle(
             permission_rules: bundle.permission_rules.len(),
             budget_rules: bundle.budget_rules.len(),
             scripts: bundle.scripts.len(),
-            tool_bindings: bundle.tool_bindings.len(),
+            tool_bindings: written_bindings,
             unresolved_projects,
         })
     })();

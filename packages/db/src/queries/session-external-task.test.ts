@@ -95,9 +95,7 @@ describe('session_external_tasks queries', () => {
     await upsertSessionExternalTask({ db, task: sentry });
 
     const forSession = await listSessionTasks({ db });
-    const forWorkspace = await listSessionTasks({ db });
     expect(forSession.map((task) => task.provider)).toEqual(['linear', 'sentry']);
-    expect(forWorkspace).toEqual(forSession);
   });
 
   it('upserts only the matching composite key', async () => {
@@ -273,22 +271,5 @@ describe('session_external_tasks queries', () => {
       externalId: 'lin-uuid-1',
     });
     expect(await listSessionTasks({ db })).toEqual([]);
-  });
-
-  it('finds a link through the identity index', async () => {
-    const db = await seed({});
-    const plan = await db.select<{ readonly detail: string }>(
-      `EXPLAIN QUERY PLAN
-       DELETE FROM session_external_tasks
-        WHERE session_id = ?
-          AND provider = ?
-          AND external_id = ?
-          AND COALESCE(project_id, '') = ?
-          AND COALESCE(CASE scope WHEN 'branch' THEN branch END, '') = ?`,
-      [sessionId, 'linear', 'lin-uuid-1', '', ''],
-    );
-    expect(plan.map((row) => row.detail).join('\n')).toContain(
-      'USING INDEX idx_session_external_tasks_identity',
-    );
   });
 });

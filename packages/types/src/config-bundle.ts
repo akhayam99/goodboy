@@ -284,6 +284,13 @@ export type ScriptPreview = Readonly<{
   isUpdate: boolean;
 }>;
 
+export type KeptHostPreview = Readonly<{
+  workspaceName: string;
+  provider: string;
+  keptHost: string;
+  importedHost: string;
+}>;
+
 export type ImportPreview = Readonly<{
   sha256: string;
   manifest: ImportManifest;
@@ -292,4 +299,5 @@ export type ImportPreview = Readonly<{
   groupStats: ReadonlyArray<ImportGroupStat>;
   allowRules: ReadonlyArray<AllowRulePreview>;
   scripts: ReadonlyArray<ScriptPreview>;
+  keptHosts: ReadonlyArray<KeptHostPreview>;
 }>;

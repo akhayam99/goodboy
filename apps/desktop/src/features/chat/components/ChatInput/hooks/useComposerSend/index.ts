@@ -1,4 +1,5 @@
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
+import { formatError } from '@goodboy/ui';
 import type { AgentId, Session, TurnProviderOverride } from '@goodboy/types';
 import { resolveStoredModelSelection } from '@goodboy/core/providers';
 import { useAppStore } from '../../../../../../store';
@@ -69,16 +70,29 @@ export const useComposerSend = ({
               }).selection,
             }
         : undefined;
+      if (selectedAgentId == null) {
+        return;
+      }
+      const putBack = (): void => {
+        const current = useAppStore.getState().agentDraft[selectedAgentId] ?? '';
+        setValue(restoreDraftOnFailedSend({ sent: content, current }));
+        restoreFailedAttachments({ agentId: selectedAgentId, sent: atts, setAttachments });
+      };
 
       if (isRunning) {
-        if (selectedAgentId == null) {
+        let stored: QueuedTurn['attachments'];
+        try {
+          stored = await Promise.all(atts.map(toStoredAttachment));
+        } catch (cause) {
+          dispatch.setError(formatError(cause));
+          putBack();
           return;
         }
         const turn = {
           id: crypto.randomUUID(),
           agentId: selectedAgentId,
           content,
-          attachments: await Promise.all(atts.map(toStoredAttachment)),
+          attachments: stored,
           override,
         };
         if (delivery === 'now') {
@@ -89,9 +103,6 @@ export const useComposerSend = ({
         return;
       }
 
-      if (selectedAgentId == null) {
-        return;
-      }
       const outcome = await dispatch.dispatchTurn({
         content,
         atts,
@@ -103,9 +114,7 @@ export const useComposerSend = ({
       if (outcome !== 'unwritten') {
         return;
       }
-      const current = useAppStore.getState().agentDraft[selectedAgentId] ?? '';
-      setValue(restoreDraftOnFailedSend({ sent: content, current }));
-      restoreFailedAttachments({ agentId: selectedAgentId, sent: atts, setAttachments });
+      putBack();
     },
     [
       routing.allowOverride,
@@ -117,6 +126,7 @@ export const useComposerSend = ({
       enqueue,
       sendNow,
       dispatch.dispatchTurn,
+      dispatch.setError,
       setValue,
       setAttachments,
     ],

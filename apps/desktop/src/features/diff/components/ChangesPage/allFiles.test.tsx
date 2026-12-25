@@ -47,6 +47,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import type { SessionDiff } from '../../hooks/useSessionDiff';
 import { ChangesPage } from './index';
@@ -315,6 +316,21 @@ describe('Changes with its files mode', () => {
     expect((await screen.findByText(/Unchanged against/)).textContent).toContain('3 lines');
     fireEvent.click(screen.getByRole('button', { name: /Back to the changes/ }));
     expect(screen.queryByText(/Unchanged against/)).toBeNull();
+  });
+
+  it('leaves the unchanged file when a key moves to another changed one', async () => {
+    render(<Host />);
+    showAllFiles();
+    await pressRow('ledger-core');
+    await pressRow('ledger-core/README.md');
+    await screen.findByText(/Unchanged against/);
+
+    act(() => {
+      pressShortcut({ id: 'diff.nextUnviewed' });
+    });
+
+    await waitFor(() => expect(screen.queryByText(/Unchanged against/)).toBeNull());
+    await waitFor(() => expect(scrolled.length).toBeGreaterThan(0));
   });
 
   it('says it could not read a file and retries in place', async () => {

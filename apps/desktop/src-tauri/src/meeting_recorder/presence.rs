@@ -1,5 +1,5 @@
 pub(crate) mod commands;
-mod families;
+pub(crate) mod families;
 mod machine;
 mod reader;
 #[cfg(test)]

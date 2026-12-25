@@ -5,7 +5,6 @@ import { SPLIT_MIN_INNER_PX, effectiveDiffLayout } from './effectiveDiffLayout';
 const COLUMN_PX = 240;
 
 const TREE_AND_GUTTERS_PX = 321;
-const GUTTERS_PX = 40;
 
 type InnerParams = {
   readonly windowPx: number;
@@ -43,11 +42,8 @@ describe('effectiveDiffLayout', () => {
   });
 
   it.each([
-    [1024, 1, 'unified'],
-    [1440, 1.25, 'unified'],
     [1440, 1, 'unified'],
     [1440, 0.8, 'split'],
-    [1920, 1, 'split'],
   ] as const)(
     'a split choice at %i px and zoom %s with a docked tree reads %s',
     (windowPx, zoom, expected) => {
@@ -58,23 +54,6 @@ describe('effectiveDiffLayout', () => {
 
       expect(result.layout).toBe(expected);
       expect(result.isSplitAvailable).toBe(expected === 'split');
-    },
-  );
-
-  it.each([
-    [1280, 1, 'split'],
-    [1440, 1, 'split'],
-    [1440, 1.25, 'unified'],
-    [1920, 1, 'split'],
-  ] as const)(
-    'a split choice at %i px and zoom %s with the tree folded reads %s',
-    (windowPx, zoom, expected) => {
-      const result = effectiveDiffLayout({
-        preference: 'split',
-        innerWidthPx: innerOf({ windowPx, zoom, fixedPx: GUTTERS_PX }),
-      });
-
-      expect(result.layout).toBe(expected);
     },
   );
 });

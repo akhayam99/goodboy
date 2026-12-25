@@ -3,8 +3,8 @@ use std::collections::HashSet;
 use serde::{Deserialize, Serialize};
 use tauri::webview::NewWindowResponse;
 use tauri::{
-    AppHandle, Emitter, EventTarget, LogicalPosition, LogicalSize, Manager, Position, Rect,
-    Runtime, Size, Url, Webview, WebviewBuilder, WebviewUrl, Window,
+    AppHandle, LogicalPosition, LogicalSize, Manager, Position, Rect, Runtime, Size, Url, Webview,
+    WebviewBuilder, WebviewUrl, Window,
 };
 
 use super::console;
@@ -15,14 +15,14 @@ use super::local::{self, LocalFile};
 use super::page_keys;
 #[cfg(target_os = "macos")]
 use super::passkey;
+use super::popup;
 use super::profile::{self, ProfileId};
 #[cfg(target_os = "macos")]
 use super::reason::HISTORY_UNAVAILABLE;
 use super::reason::{
-    self, INVALID_ADDRESS, NOT_WEB_ADDRESS, SESSION_CLOSING, TAB_GONE, TOO_MANY_POPUPS,
-    UNSUPPORTED_PLATFORM, WINDOW_GONE,
+    self, INVALID_ADDRESS, NOT_WEB_ADDRESS, SESSION_CLOSING, TAB_GONE, UNSUPPORTED_PLATFORM,
 };
-use super::registry::{BrowserRegistry, NewTab, PopupSeat, SeatRefusal, TabFacts, TabState};
+use super::registry::{BrowserRegistry, NewTab, TabFacts, TabState};
 use super::visit_rows;
 use crate::platform::web_history::{HistoryState, HistoryStep};
 use crate::platform::web_user_agent::DevicePreset;
@@ -32,9 +32,6 @@ const MIN_SIDE: f64 = 1.0;
 
 #[cfg(target_os = "macos")]
 const HISTORY_READ_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(1);
-
-pub(crate) const MAX_HIDDEN_POPUPS: usize = 4;
-pub(crate) const TAB_OPENED_EVENT: &str = "browser://tab-opened";
 
 #[cfg(target_os = "macos")]
 pub(crate) const TAB_USER_AGENT: &str = crate::platform::web_user_agent::DESKTOP_AGENT;
@@ -118,7 +115,7 @@ pub(crate) struct SessionClosed {
     pub(crate) failed: Vec<TabCloseFailure>,
 }
 
-fn failed(error: tauri::Error) -> MessageError {
+pub(super) fn failed(error: tauri::Error) -> MessageError {
     MessageError::Failed(error.to_string())
 }
 
@@ -211,11 +208,23 @@ pub(super) fn spawn_webview<R: Runtime>(
     let app = window.app_handle();
     let builder = builder_for(app, id, url, AppOrigins::of_app(app));
     let builder = profile::scope(app, builder, profile)?;
+    attach(window, builder, id, rect, is_shown)
+}
+
+pub(super) fn attach<R: Runtime>(
+    window: &Window<R>,
+    builder: WebviewBuilder<R>,
+    #[cfg_attr(not(target_os = "macos"), allow(unused_variables))] id: &str,
+    rect: Rect,
+    is_shown: bool,
+) -> Result<Webview<R>, MessageError> {
     let webview = window
         .add_child(builder, rect.position, rect.size)
         .map_err(failed)?;
     #[cfg(target_os = "macos")]
     watch_passkeys(&webview, id);
+    #[cfg(target_os = "macos")]
+    popup::watch(&webview, id);
     #[cfg(target_os = "macos")]
     round_corners(&webview);
     page_keys::mark_tab_view(&webview);
@@ -282,7 +291,7 @@ pub(crate) fn refresh_with(
         .collect()
 }
 
-fn builder_for<R: Runtime>(
+pub(super) fn builder_for<R: Runtime>(
     app: &AppHandle<R>,
     id: &str,
     url: &Url,
@@ -315,9 +324,7 @@ fn builder_for<R: Runtime>(
             guard::check_navigation(target, &navigation_origins)
         })
         .on_new_window(move |target, _features| {
-            if let Some(target) = guard::popup_target(&target, &origins) {
-                open_popup(&popup_app, &popup_opener, target);
-            }
+            popup::open_apart(&popup_app, &popup_opener, &target);
             NewWindowResponse::Deny
         })
         .on_download(|_webview, _event| false)
@@ -364,74 +371,6 @@ pub(crate) fn titled_address(
         return None;
     }
     live.map(|url| local::shown_address(&url))
-}
-
-fn open_popup<R: Runtime>(app: &AppHandle<R>, opener_id: &str, url: Url) {
-    let seat = match reserve_popup(app, opener_id) {
-        Ok(seat) => seat,
-        Err(error) => {
-            log::warn!("[browser] popup_refused reason={error}");
-            return;
-        }
-    };
-    let app = app.clone();
-    tauri::async_runtime::spawn(async move {
-        if let Err(error) = fill_popup(&app, &seat, url) {
-            log::warn!("[browser] popup_open_failed reason={error}");
-        }
-    });
-}
-
-pub(crate) fn reserve_popup<R: Runtime>(
-    app: &AppHandle<R>,
-    opener_id: &str,
-) -> Result<PopupSeat, MessageError> {
-    app.state::<BrowserRegistry>()
-        .reserve_popup(opener_id, MAX_HIDDEN_POPUPS)
-        .map_err(|refusal| match refusal {
-            SeatRefusal::OpenerGone => reason::failed(TAB_GONE),
-            SeatRefusal::Full => reason::refused(TOO_MANY_POPUPS),
-        })
-}
-
-pub(crate) fn fill_popup<R: Runtime>(
-    app: &AppHandle<R>,
-    seat: &PopupSeat,
-    url: Url,
-) -> Result<TabFacts, MessageError> {
-    let opened = open_beside(app, seat, url);
-    app.state::<BrowserRegistry>().release_popup(seat);
-    let facts = opened?;
-    let _ = app.emit_to(
-        EventTarget::webview_window(&seat.window_label),
-        TAB_OPENED_EVENT,
-        &facts,
-    );
-    Ok(facts)
-}
-
-fn open_beside<R: Runtime>(
-    app: &AppHandle<R>,
-    seat: &PopupSeat,
-    url: Url,
-) -> Result<TabFacts, MessageError> {
-    let window = app
-        .get_window(&seat.window_label)
-        .ok_or_else(|| reason::failed(WINDOW_GONE))?;
-    let bounds = webview_of(app, &seat.opener_id)?.bounds().map_err(failed)?;
-    open_tab(
-        &window,
-        OpenTab {
-            session_id: &seat.session_id,
-            profile: seat.profile,
-            url,
-            position: bounds.position,
-            size: bounds.size,
-            is_shown: false,
-            opener_id: Some(&seat.opener_id),
-            generation: Some(seat.generation),
-        },
-    )
 }
 
 pub(crate) fn webview_of<R: Runtime>(

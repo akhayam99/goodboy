@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { offsetHoursFor, posixZoneFor, timeZoneFor } from './test-time-zone.mjs';
 
@@ -55,5 +56,24 @@ describe('timeZoneFor', () => {
     const after = timeZoneFor({ name: 'after-midnight', utcHour: 1 });
     assert.equal(localHourIn({ zone: before, at }), 23);
     assert.equal(localHourIn({ zone: after, at }), 0);
+  });
+});
+
+describe('ci.yml time zones', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  const [, pullRequest, everyOther] =
+    workflow.match(/zone: .*'pull_request' && '(\[.*?\])' \|\| '(\[.*?\])'/) ?? [];
+
+  it('runs the two far zones on a pull request, a day apart from each other', () => {
+    assert.deepEqual(JSON.parse(pullRequest), ['Pacific/Kiritimati', 'Pacific/Pago_Pago']);
+  });
+
+  it('adds both sides of midnight on main and in the merge queue', () => {
+    assert.deepEqual(JSON.parse(everyOther), [
+      'Pacific/Kiritimati',
+      'Pacific/Pago_Pago',
+      'before-midnight',
+      'after-midnight',
+    ]);
   });
 });
