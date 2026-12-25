@@ -59,6 +59,9 @@ pub(crate) fn iso_to_ms(value: &str) -> Option<i64> {
     let year: i64 = value.get(0..4)?.parse().ok()?;
     let month: u32 = value.get(5..7)?.parse().ok()?;
     let day: u32 = value.get(8..10)?.parse().ok()?;
+    if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
+        return None;
+    }
     let hour: i64 = value.get(11..13)?.parse().ok()?;
     let minute: i64 = value.get(14..16)?.parse().ok()?;
     let second: i64 = value.get(17..19)?.parse().ok()?;
@@ -170,6 +173,20 @@ mod tests {
     use super::*;
 
     const DAY_MS: i64 = 86_400_000;
+
+    #[test]
+    fn a_date_with_no_such_month_or_day_is_refused() {
+        for value in [
+            "2026-14-01T00:00:00Z",
+            "2026-99-01T00:00:00Z",
+            "2026-00-01T00:00:00Z",
+            "2026-01-00T00:00:00Z",
+            "2026-01-32T00:00:00Z",
+        ] {
+            assert_eq!(iso_to_ms(value), None, "{value}");
+        }
+        assert_eq!(iso_to_ms("1970-01-02T00:00:00Z"), Some(DAY_MS));
+    }
 
     #[test]
     fn ms_to_iso_matches_known_calendar_dates() {
