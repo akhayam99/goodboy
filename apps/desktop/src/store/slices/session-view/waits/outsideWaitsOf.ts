@@ -1,6 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import type { AppState } from '../../../types';
-import { pendingAsksOf } from '../../browser-lend/pendingAsksOf';
+import { waitingLendsOf } from '../../browser-lend/waitingLendsOf';
 
 export type OutsideWaitsState = Partial<Pick<AppState, 'sessionSlackDrafts' | 'browserLends'>>;
 
@@ -23,11 +23,11 @@ export const outsideWaitsOf = ({ state, sessionId }: Params): OutsideWaits => {
   const times = drafts
     .map((draft) => Date.parse(draft.createdAt))
     .filter((time) => !Number.isNaN(time));
-  const asks = pendingAsksOf({ lends: state.browserLends?.[sessionId] });
+  const waiting = waitingLendsOf({ lends: state.browserLends?.[sessionId] });
   return {
     hasSlackReplyWaiting: drafts.length > 0,
     slackReplySince: times.length === 0 ? null : Math.min(...times),
-    hasBrowserAsk: asks.length > 0,
-    browserAskSince: asks[0]?.ask.askedAt ?? null,
+    hasBrowserAsk: waiting.length > 0,
+    browserAskSince: waiting[0]?.ask?.askedAt ?? null,
   };
 };

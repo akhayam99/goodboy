@@ -23,13 +23,14 @@ const ALL = Object.keys(ATTENTION_REASON_META).filter(
 );
 
 describe('the reasons that raise a banner', () => {
-  it('lists a question, an approval, a plan approval, an agent error, a push failure and failing checks', () => {
+  it('lists a question, an approval, a plan approval, a browser tab, an agent error, a push failure and failing checks', () => {
     const blocking = ALL.filter(
       (reason) => blockingReasonsOf({ info: infoOf(reason) }).length === 1,
     );
 
     expect(blocking.sort()).toEqual([
       'agent-error',
+      'browser-ask',
       'ci-failed',
       'needs-approval',
       'open-question',

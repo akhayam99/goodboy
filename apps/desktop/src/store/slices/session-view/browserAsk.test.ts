@@ -23,6 +23,8 @@ import {
 import { READ_ONLY_FACTS } from '../../../__tests__/helpers/lendFixtures';
 import { needsYouOf } from '../../../features/board/needsYou/needsYouOf';
 import { seedColumn, sessionOf } from '../../../features/workspace/testing/sessionColumn';
+import { blockingReasonsOf } from '../../../features/notifications/away/blockingReasonsOf';
+import { attentionCountOf } from './attentionCountOf';
 import type { BrowserLend } from '../browser-lend/types';
 import { stageInfoOf } from './stageInfoOf';
 
@@ -104,6 +106,33 @@ describe('a browser ask in the attention registry', () => {
 
     expect(needsYou.sessionCount).toBe(1);
     expect(needsYou.moves[0]?.reason).toBe('browser-ask');
+  });
+
+  it('lifts a session whose tab waits on a sign-in page, and lets go once it is over', () => {
+    const session = seeded({ session: sessionOf({ goal: 'Invoice Northwind' }) });
+    const atSignIn = lendOf({ session, patch: { ask: null, isAtSignIn: true } });
+    putLend({ session, lend: atSignIn });
+
+    const info = stageInfoOf(useAppStore.getState(), session);
+    expect(info).toMatchObject({
+      stage: 'attention',
+      attention: 'browser-ask',
+      attentionSince: null,
+    });
+    expect(blockingReasonsOf({ info })).toEqual(['browser-ask']);
+    expect(attentionCountOf({ items: [{ id: session.id, info }] }).count).toBe(1);
+
+    const event = { state: 'lent' as const, endReason: null, lastRead: null };
+    useAppStore.getState().applyBrowserLendEvent({
+      event: { ...atSignIn, ...event, isAtSignIn: false },
+    });
+    expect(stageInfoOf(useAppStore.getState(), session).attention).toBeNull();
+
+    putLend({ session, lend: atSignIn });
+    useAppStore.getState().applyBrowserLendEvent({
+      event: { ...atSignIn, ...event, state: 'ended', endReason: 'taken' },
+    });
+    expect(stageInfoOf(useAppStore.getState(), session).attention).toBeNull();
   });
 
   it('drops the ask once an event cleared it, or a lend that ended', () => {

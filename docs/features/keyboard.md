@@ -253,7 +253,7 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 
 - Ask the Lead for something in the browser. Its card opens the site beside the chat with one click, and a Scout starts there by itself. This works on macOS.
 - The line under the address says whose turn it is and what the Scout did last, with **Take back**.
-- On a sign-in page it says "Your turn: sign in or open another page". You sign in, the Scout never does.
+- On a sign-in page it says "Your turn: sign in or open another page". You sign in, the Scout never does. Until then the session needs you, as it does for a question.
 - Before a press, text or choice that can send, buy or delete, the line asks you. The buttons read **Let it press** or **Don't press**, **Let it write** or **Don't write**, **Let it pick** or **Don't pick**. The line shows the page's own words and fields as plain text.
 - While an ask waits, the control keeps an outline in the page. The ask also shows in Needs you, on the session, in the Home widget and in the sidebar count, with **Open the tab**.
 - When your yes could not press, the line says why. When the Scout stops waiting, it says that nothing was pressed.
