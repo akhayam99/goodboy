@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { READ_ONLY_UNHELD_REASONS } from './READ_ONLY_UNHELD_REASONS';
 import { classifyProviderError } from './classifyProviderError';
 
 const BASE_NOW = new Date(2026, 6, 30, 9, 0, 0);
@@ -59,20 +60,21 @@ describe('classifyProviderError', () => {
     });
   });
 
-  it.each([
-    'OpenCode did not confirm Read only, so nothing started. Update OpenCode or pick another provider.',
-    "This Antigravity version can't hold Read only, so nothing started. Update it or pick another provider.",
-    "This repository's .cursor/cli.json replaces the Read only rules, so nothing started. Pick another provider.",
-    "Codex did not list its connectors, so Read only can't hold and nothing started. Pick another provider.",
-    'Northwind agent has no read only mode, so nothing started. Pick another provider.',
-  ])('knows a provider that cannot hold Read only: %s', (message) => {
-    expect(classifyProviderError({ message })).toEqual({ kind: 'read_only_unheld' });
+  it.each(READ_ONLY_UNHELD_REASONS)('reads the code of a refused Read only run: %s', (reason) => {
+    expect(classifyProviderError({ message: `read_only_unheld:${reason}` })).toEqual({
+      kind: 'read_only_unheld',
+      reason,
+    });
   });
 
-  it('leaves a repository whose config is not trusted alone', () => {
-    const message =
-      "This repository's agent config is not trusted, and OpenCode would load it, so nothing started. Trust it in Workspace, Rules, or pick another provider.";
-    expect(classifyProviderError({ message })).toEqual({ kind: 'other' });
+  it('never reads the words of a refused Read only run', () => {
+    expect(
+      classifyProviderError({ message: "Cursor can't hold Read only, so nothing started." }),
+    ).toEqual({ kind: 'other' });
+    expect(classifyProviderError({ message: 'read_only_unheld:harborline' })).toEqual({
+      kind: 'read_only_unheld',
+      reason: null,
+    });
   });
 
   it('distinguishes authentication and other failures', () => {

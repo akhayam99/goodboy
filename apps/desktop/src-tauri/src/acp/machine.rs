@@ -4,7 +4,8 @@ use serde_json::{json, Value};
 
 use super::lines::{self, Denial, ToolUse};
 use super::permission::{self, DecideParams, Decision};
-use crate::providers::read_only_hold::is_read_only;
+use crate::providers::read_only_hold::{is_read_only, ACP_NO_MODE};
+use crate::turn::TurnError;
 
 const INITIALIZE_ID: u64 = 1;
 const NEW_SESSION_ID: u64 = 2;
@@ -186,10 +187,7 @@ impl Machine {
     }
 
     fn unheld_error(&self) -> String {
-        format!(
-            "{} has no read only mode, so nothing started. Pick another provider.",
-            self.turn.agent_name
-        )
+        TurnError::ReadOnlyUnheld(ACP_NO_MODE).to_string()
     }
 
     fn prompt_request(&self) -> Value {
@@ -576,10 +574,7 @@ mod tests {
             let (_, step) = started("plan", &[], modes);
             assert_eq!(step.end, Some(End::Stopped));
             assert!(step.send.is_empty());
-            assert_eq!(
-                last_result(&step)["result"],
-                "Northwind agent has no read only mode, so nothing started. Pick another provider."
-            );
+            assert_eq!(last_result(&step)["result"], "read_only_unheld:acp_no_mode");
         }
     }
 

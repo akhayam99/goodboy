@@ -3,6 +3,7 @@ import type { ProviderId } from '@goodboy/types';
 import { CLI_LABEL } from '../cliLabel';
 import { formatLimitReset } from '../limits/formatLimitReset';
 import { PROVIDER_LABEL } from '../providerLabel';
+import { readOnlyUnheldLineOf } from './readOnlyUnheldLineOf';
 
 type Params = {
   readonly cause: ProviderErrorClassification;
@@ -45,7 +46,7 @@ export const providerFailureLineOf = ({
     case 'timeout':
       return `${name} took too long to answer.`;
     case 'read_only_unheld':
-      return `${name} can't hold Read only here.`;
+      return readOnlyUnheldLineOf({ name, reason: cause.reason });
     case 'other':
       return hasReason ? `${name} stopped with an error.` : `${name} stopped without a reason.`;
     default: {

@@ -1669,7 +1669,6 @@
     "apps/desktop/src/store/slices/workspaces/reconnectWorkspaceById.ts": 1,
     "apps/desktop/src/store/slices/workspaces/selectors.ts": 3,
     "apps/desktop/src/store/slices/workspaces/setCurrentWorkspace.ts": 1,
-    "apps/desktop/src/store/slices/workspaces/setWorkspacePermissionDefault.ts": 1,
     "apps/desktop/src/store/slices/workspaces/updateWorkspaceProfile.ts": 1,
     "apps/desktop/src/store/slices/workspaces/wipeLocalDatabase.ts": 1,
     "apps/desktop/src/store/slices/worktrees/reconcileOrphanWorktrees.ts": 2,

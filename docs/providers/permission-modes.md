@@ -23,9 +23,9 @@ flags. A mode a CLI can't honor runs as the next stricter one, never a looser on
 
 A session in Read only sends `plan`, and so does a mode that falls back to it.
 `providers/read_only_hold.rs` adds what the CLI needs to hold it. A CLI that can't
-prove it does not start: the turn fails with `read_only_unheld` and one line that
-says why. The turn then moves to another provider (`classifyProviderError` reads
-the line, `planTurnFallback` picks). For an agent of a Lead it counts as a failed
+prove it does not start: the turn fails with `read_only_unheld:<reason>`, and the
+page writes the line (`readOnlyUnheldLineOf`). The turn then moves to another
+provider (`classifyProviderError` reads the code, `planTurnFallback` picks). For an agent of a Lead it counts as a failed
 start, so the Lead's next pick for that role leaves the provider out.
 
 | Provider                               | What enforces it                                                                                                                                                                                       | When it does not start                                                              |

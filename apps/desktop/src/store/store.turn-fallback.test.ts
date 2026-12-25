@@ -557,9 +557,7 @@ describe('sendTurn, provider failure fallback', () => {
     setup();
     useAppStore.setState({ providerCooldowns: {}, ...connectedCodexState() });
     storySpies.runTurn.mockImplementationOnce(async function* () {
-      throw new Error(
-        "This repository's .cursor/cli.json replaces the Read only rules, so nothing started. Pick another provider.",
-      );
+      throw new Error('read_only_unheld:cursor_repo_rules');
     });
 
     await useAppStore
@@ -572,6 +570,25 @@ describe('sendTurn, provider failure fallback', () => {
     );
     expect(notes.join(' ')).toContain("anthropic can't hold Read only here. retrying on codex");
     expect(useAppStore.getState().providerCooldowns.anthropic).toBeUndefined();
+  });
+
+  it('says in words why nothing started when no other provider is left', async () => {
+    setup();
+    storySpies.runTurn.mockImplementationOnce(async function* () {
+      throw new Error('read_only_unheld:cursor_repo_rules');
+    });
+
+    const line =
+      'Nothing started. The .cursor/cli.json of this repository replaces the Read only rules. Pick another provider.';
+    await expect(
+      useAppStore.getState().sendTurn({ sessionId: SESSION_ID, agentId: AGENT_A, content: 'go' }),
+    ).rejects.toThrow(line);
+
+    expect(storySpies.runTurn).toHaveBeenCalledTimes(1);
+    expect(useAppStore.getState().agentTurnState[AGENT_A]).toMatchObject({
+      kind: 'error',
+      message: line,
+    });
   });
 
   it('drops the offer when the person sends a new message to the same agent', async () => {

@@ -39,8 +39,8 @@ pub enum TurnError {
     AdmissionLost(String),
     #[error("{0}")]
     ConfigWithheld(String),
-    #[error("{0}")]
-    ReadOnlyUnheld(String),
+    #[error("read_only_unheld:{0}")]
+    ReadOnlyUnheld(&'static str),
     #[error("the working folder is missing: {0}")]
     WorkingDirMissing(String),
 }
