@@ -1,5 +1,6 @@
 import { useAutoBoardWatch } from '../../features/auto/hooks/useAutoBoardWatch';
 import { useBrowserAskWatch } from '../../features/browser/hooks/useBrowserAskWatch';
+import { useEndedPopups } from '../../features/browser/hooks/useEndedPopups';
 import { useAttentionTargets } from '../../features/session/hooks/useAttentionTargets';
 import { useReminderBanners } from '../../features/calendar/reminders/hooks/useReminderBanners';
 import { useReminderTriggers } from '../../features/calendar/reminders/hooks/useReminderTriggers';
@@ -12,5 +13,6 @@ export const NeedsYouAnnouncementBridge = () => {
   useAutoBoardWatch();
   useAttentionTargets();
   useBrowserAskWatch();
+  useEndedPopups();
   return null;
 };

@@ -8,6 +8,7 @@ type Params = {
   readonly ownerSessionId: SessionId;
   readonly tabId: string | null;
   readonly end?: BrowserVisitEnd;
+  readonly returnToId?: string | null;
 };
 
 export const visitsAfterClose = ({
@@ -15,6 +16,7 @@ export const visitsAfterClose = ({
   ownerSessionId,
   tabId,
   end = 'closed',
+  returnToId = null,
 }: Params): Visits =>
   Object.fromEntries(
     Object.entries(visits).map(([hostId, visit]) => {
@@ -25,6 +27,9 @@ export const visitsAfterClose = ({
       if (!isHit) {
         return [hostId, visit];
       }
-      return [hostId, tabId === null ? { ...visit, end } : null];
+      if (tabId === null) {
+        return [hostId, { ...visit, end }];
+      }
+      return [hostId, returnToId === null ? null : { ...visit, tabId: returnToId }];
     }),
   );

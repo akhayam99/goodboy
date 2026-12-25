@@ -339,9 +339,10 @@ Each error shows once, with how many times it happened, when first and when last
 
 - Tabs belong to the session. Pin a tab to keep it in every session of the project. Tabs close when the session is archived.
 - **⌘K** lists the tabs of every session in the workspace and the pins. Pick one to show it.
+- A window a page opens, like the one of **Continue with Google**, is a tab in front, beside the page. On macOS it closes by itself when you finish there, and the page is back, signed in. When a page asks for a window Goodboy can't open, the line under the address says why.
 - Each workspace keeps its own cookies and site data, so a sign-in never shows in another workspace. Switching workspace closes the other one's tabs, and they reopen at their address when you show them.
 - On a Mac with Touch ID, a site can make a passkey in a tab: the Mac asks for a touch and names the site. Later a touch signs you in. With more than one account, the line above the tab asks which one. A site that asks again after you cancelled twice gets no system prompt: the line above the tab offers **Ask again**.
-- A passkey made here stays on this Mac and works in every workspace. A passkey from another browser, a phone or a security key does not work here: the line above the tab says so. Press **Skip passkey**, sign in another way on the page, then add a passkey in Goodboy.
+- A passkey made here stays on this Mac and works in every workspace. A passkey saved in iCloud, another browser, a phone or a security key does not work here: the line above the tab says so. Press **Skip passkey**, sign in another way on the page, then add a passkey in Goodboy.
 - **Develop › Show site data** lists the passkeys made here, with the site, the account and the date. **Remove** asks on that row. The site still lists the passkey, so keep another way to sign in there.
 - A tab hidden for 10 minutes closes its page and keeps its address and title in the list. A window keeps four live tabs, and a fifth closes the one hidden longest. A tab you are looking at never closes.
 

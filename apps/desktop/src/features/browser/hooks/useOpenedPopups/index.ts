@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
 import type { SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../../store';
-import { closeOrphanTab } from '../../closeOrphanTab';
 import { listenTabOpened } from '../../listenTabOpened';
+import { showPopupTab } from '../../showPopupTab';
 
 type Params = {
   readonly sessionId: SessionId;
+  readonly hostSessionId: SessionId;
 };
 
-export const useOpenedPopups = ({ sessionId }: Params): void => {
+export const useOpenedPopups = ({ sessionId, hostSessionId }: Params): void => {
   useEffect(() => {
     let isLive = true;
     let unlisten: (() => void) | null = null;
@@ -17,18 +17,7 @@ export const useOpenedPopups = ({ sessionId }: Params): void => {
         if (facts.sessionId !== sessionId) {
           return;
         }
-        void useAppStore
-          .getState()
-          .openBrowserTab({ sessionId, tabId: facts.id, url: facts.url, title: facts.title })
-          .then((isSaved) => {
-            if (!isSaved) {
-              return closeOrphanTab({ sessionId, liveId: facts.id });
-            }
-            useAppStore
-              .getState()
-              .bindBrowserLiveTab({ sessionId, tabId: facts.id, liveId: facts.id });
-            return undefined;
-          });
+        void showPopupTab({ facts, hostSessionId });
       },
     }).then((stop) => {
       if (!isLive) {
@@ -41,5 +30,5 @@ export const useOpenedPopups = ({ sessionId }: Params): void => {
       isLive = false;
       unlisten?.();
     };
-  }, [sessionId]);
+  }, [sessionId, hostSessionId]);
 };

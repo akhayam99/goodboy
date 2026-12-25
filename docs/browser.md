@@ -76,6 +76,12 @@ rule and live tabs ([pane.md](browser/pane.md)); the overlay rule is in
 workspace's own tabs, which no agent is handed
 ([pane.md](browser/pane.md)).
 
+## Popups
+
+A window a page opens becomes a tab in front, and on macOS the two pages can
+talk, so a sign in by popup finishes, closes itself and gives the page back
+([host.md](browser/host.md#popups)).
+
 ## Doors
 
 A door opens a page in a session's browser through `openInBrowser`, and Send to

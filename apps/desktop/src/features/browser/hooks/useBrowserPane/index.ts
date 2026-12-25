@@ -28,6 +28,7 @@ import { useFavicon } from '../useFavicon';
 import { useHistoryState } from '../useHistoryState';
 import { useLiveTabFacts } from '../useLiveTabFacts';
 import { useOpenedPopups } from '../useOpenedPopups';
+import { useRefusedPopups } from '../useRefusedPopups';
 import { useSaveLiveAddresses } from '../useSaveLiveAddresses';
 import { useSendPageToAgent } from '../useSendPageToAgent';
 import { useTabLoad } from '../useTabLoad';
@@ -272,7 +273,8 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     live: shownLive,
     facts,
   });
-  useOpenedPopups({ sessionId: liveSessionId });
+  useOpenedPopups({ sessionId: liveSessionId, hostSessionId: sessionId });
+  useRefusedPopups({ liveId: shownLiveId, onRefused: ({ text }) => setError(text) });
   useFavicon({ liveId: shownLiveId, url });
   useTabLoad({
     sessionId: liveSessionId,
