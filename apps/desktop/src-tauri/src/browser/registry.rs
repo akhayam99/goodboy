@@ -144,6 +144,7 @@ impl Tabs {
                 ..ActView::fresh()
             },
             pending: None,
+            typed: 0,
         };
         self.lends.insert(request.tab_id.to_string(), lend.clone());
         lend

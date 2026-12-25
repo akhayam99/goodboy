@@ -2,6 +2,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, EventTarget, Manager, Runtime, Webview};
 
 use super::act::desk::{DeskRef, Pending};
+use super::act::rule::typed_after;
 use super::act::wire::ActView;
 use super::commands::{check_owner, owned_tab, refuse_browser_caller};
 use super::guard::AppOrigins;
@@ -44,11 +45,17 @@ pub(crate) struct TabLend {
     pub(crate) act: ActView,
     #[serde(skip)]
     pub(crate) pending: Option<Pending>,
+    #[serde(skip)]
+    pub(crate) typed: usize,
 }
 
 impl TabLend {
     pub(crate) fn is_asking(&self) -> bool {
         super::act::desk::is_open(&self.pending)
+    }
+
+    pub(crate) fn count_typed(&mut self, chars: usize, is_asked: bool) {
+        self.typed = typed_after(self.typed, chars, is_asked);
     }
 
     pub(crate) fn desk(&mut self) -> DeskRef<'_> {
@@ -301,6 +308,7 @@ mod tests {
             }),
             act: ActView::fresh(),
             pending: None,
+            typed: 0,
         }
     }
 

@@ -358,3 +358,104 @@ fn an_unfinished_ask_resolution_is_not_a_done_act() {
 
     assert_eq!(rig.lend().expect("lent").act.last_act, None);
 }
+
+fn field_in_a_form(tag: &str, kind: &str, is_multiline: bool) -> serde_json::Value {
+    with(
+        control("Comment"),
+        &[
+            ("tag", json!(tag)),
+            ("type", json!(kind)),
+            ("isEditable", json!(true)),
+            ("isMultiline", json!(is_multiline)),
+            ("form", form("post", "https://acme.test/x", true, json!([]))),
+        ],
+    )
+}
+
+fn say_yes(rig: &Rig) {
+    rig.run(|env| {
+        answer(
+            env,
+            Answering {
+                tab_id: "t1",
+                session_id: "s1",
+                ask_id: "ask-1",
+                is_allowed: true,
+            },
+        )
+    })
+    .expect("answers");
+    rig.registry.update_lend("t1", |lend| lend.pending = None);
+}
+
+#[test]
+fn a_long_text_asks_even_in_a_form_with_a_submit_control() {
+    let rig = Rig::new(true, field_in_a_form("textarea", "", true));
+
+    let short = rig.act(Verb::Type, Some(&"é".repeat(200))).expect("types");
+    assert!(matches!(short, Answer::Done(_)));
+
+    let long = rig.act(Verb::Type, Some(&"é".repeat(201))).expect("asks");
+    assert_eq!(long, Answer::Asked("ask-1".into()));
+    let ask = rig.lend().expect("lent").act.ask.expect("an ask");
+    assert_eq!(ask.label, "Comment");
+    assert_eq!(ask.text.map(|text| text.chars().count()), Some(201));
+}
+
+#[test]
+fn many_short_texts_ask_once_they_pass_a_thousand_characters_in_one_lend() {
+    let rig = Rig::new(true, field_in_a_form("input", "text", false));
+    let text = "a".repeat(200);
+    for _ in 0..5 {
+        let answer = rig.act(Verb::Type, Some(&text)).expect("types");
+        assert!(matches!(answer, Answer::Done(_)));
+    }
+
+    let sixth = rig.act(Verb::Type, Some("b")).expect("asks");
+    assert_eq!(sixth, Answer::Asked("ask-1".into()));
+
+    say_yes(&rig);
+    let after = rig.act(Verb::Type, Some(&text)).expect("types");
+    assert!(matches!(after, Answer::Done(_)));
+}
+
+#[test]
+fn a_yes_to_another_question_does_not_restart_the_count() {
+    let rig = Rig::new(true, field_in_a_form("input", "text", false));
+    let text = "a".repeat(200);
+    for _ in 0..4 {
+        rig.act(Verb::Type, Some(&text)).expect("types");
+    }
+    *rig.page.control.borrow_mut() = Some(with(
+        field_in_a_form("input", "text", false),
+        &[("name", json!("")), ("form", json!(null))],
+    ));
+    assert_eq!(
+        rig.act(Verb::Type, Some("c")).expect("asks"),
+        Answer::Asked("ask-1".into())
+    );
+    say_yes(&rig);
+
+    *rig.page.control.borrow_mut() = Some(field_in_a_form("input", "text", false));
+    rig.act(Verb::Type, Some(&text)).expect("types");
+    assert_eq!(
+        rig.act(Verb::Type, Some("d")).expect("asks"),
+        Answer::Asked("ask-1".into())
+    );
+}
+
+#[test]
+fn a_search_box_never_asks_for_length_and_a_long_field_that_says_search_does() {
+    let rig = Rig::new(true, field_in_a_form("input", "search", false));
+    for _ in 0..8 {
+        let answer = rig.act(Verb::Type, Some(&"a".repeat(200))).expect("types");
+        assert!(matches!(answer, Answer::Done(_)));
+    }
+
+    *rig.page.control.borrow_mut() = Some(with(
+        field_in_a_form("textarea", "", true),
+        &[("role", json!("searchbox"))],
+    ));
+    let long = rig.act(Verb::Type, Some(&"a".repeat(201))).expect("asks");
+    assert_eq!(long, Answer::Asked("ask-1".into()));
+}
