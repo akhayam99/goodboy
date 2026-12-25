@@ -12,6 +12,31 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.67.0
+
+This release adds Mail: a page that shows the mail that needs you, apart from the rest, with the next step ready.
+
+This version updates your data in one direction. To go back to 0.66, restore the backup Goodboy made before updating.
+
+### New
+
+#### Mail
+<!-- gb area=app image=mail pr=2947 -->
+
+You can now read your mailbox in Goodboy. Press ⌘K, type Mail and connect Gmail or iCloud with an app password. **For you** holds what waits for you, **Good to know** the facts of the day, and **Put away** newsletters and notices, in groups you can hide.
+
+We wanted your mail to say what to do, not how much there is. Goodboy never sends, moves or deletes a mail.
+
+#### The next step of a mail
+<!-- gb area=app pr=2947 -->
+
+Each mail offers the one job it calls for. Goodboy drafts a reply you edit and saves it in your drafts, reviews a GitHub pull request, checks your code before you answer, or adds a bill to Your list with a reminder.
+
+#### Check sender
+<!-- gb area=app pr=2947 -->
+
+Press **Check sender** and Goodboy says who signed a mail, how old the domain is and where its links go. A mail that imitates someone you write to stays closed, and so does a mail with a code until you press **Show text**.
+
 ## Goodboy v0.66.11
 
 This release makes talking to Goodboy clearer: it shows each step, opens sites by their name, and goes on when a provider is out.
