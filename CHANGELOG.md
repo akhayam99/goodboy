@@ -29,6 +29,7 @@ Some projects carry plugins, tools or hooks that an agent's command line tool ru
 When a backup names another GitLab or Jira address, your saved sign-in stays with the address you use today. The preview shows both.
 
 ### Fixed
+- Fixed answers that stayed silent because Siri or a screen recorder had the microphone. <!-- gb area=app pr=2933 -->
 - Fixed an import that added a new workspace while the page said it would merge into yours. <!-- gb area=app pr=2933 -->
 - Fixed text printed in the terminal that could reach the clipboard without you. <!-- gb area=app pr=2933 -->
 - Fixed Google, npm and Stripe keys that stayed readable in saved output and reports. <!-- gb area=app pr=2933 -->

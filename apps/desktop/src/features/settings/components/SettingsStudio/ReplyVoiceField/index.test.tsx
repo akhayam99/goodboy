@@ -295,10 +295,10 @@ describe('the reply voice in Settings', () => {
 
   it.each([
     [
-      { app: 'Acme Dictate' },
-      'The last answer stayed silent because Acme Dictate was using the microphone.',
+      { app: 'Acme Meet' },
+      'The last answer stayed silent because you were in a call in Acme Meet.',
     ],
-    [{ app: null }, 'The last answer stayed silent because the microphone was in use.'],
+    [{ app: null }, 'The last answer stayed silent because you were in a call.'],
   ])('says why the last answer stayed silent, until one plays', async (silence, line) => {
     let status: Readonly<Record<string, unknown>> = { support: 'supported', voices, silence };
     stubStoryInvoke({ voice_reply_status: () => status });
