@@ -163,6 +163,16 @@ fn a_refusal_is_told_apart_from_a_host_that_said_nothing() {
     let silent = "Authentication-Results: mx.google.com; spf=none\r\n";
     assert!(verdict(refused, GMAIL, "acme.example").is_reported);
     assert!(!verdict(silent, GMAIL, "acme.example").is_reported);
+    for unsure in [
+        "Authentication-Results: mx.google.com; dmarc=none header.from=acme.example\r\n",
+        "Authentication-Results: mx.google.com; dmarc=temperror header.from=acme.example\r\n",
+        "Authentication-Results: mx.google.com; odd words; dmarc=pass header.from=acme.example\r\n",
+    ] {
+        assert!(
+            !verdict(unsure, GMAIL, "acme.example").is_reported,
+            "{unsure}"
+        );
+    }
 }
 
 #[test]
@@ -194,7 +204,7 @@ fn a_line_that_is_not_well_formed_passes_nothing() {
     ] {
         let raw = format!("Authentication-Results: mx.google.com; {tail}\r\n");
         let found = verdict(&raw, GMAIL, "acme.example");
-        assert!(found.is_reported && !found.is_verified, "{tail}");
+        assert!(!found.is_reported && !found.is_verified, "{tail}");
     }
 }
 

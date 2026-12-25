@@ -607,7 +607,7 @@ mod tests {
             .enumerate()
             .filter_map(|(index, row)| (*row == SEPARATOR).then_some(index))
             .collect();
-        assert_eq!(separators, vec![2, 14]);
+        assert_eq!(separators, vec![2, 15]);
     }
 
     #[test]

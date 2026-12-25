@@ -256,6 +256,13 @@ fn has_passed(segment: &[String]) -> bool {
         .is_some_and(|(_, result)| result.eq_ignore_ascii_case("pass"))
 }
 
+fn has_failed(segment: &[String]) -> bool {
+    segment
+        .first()
+        .and_then(|token| token.split_once('='))
+        .is_some_and(|(_, result)| result.eq_ignore_ascii_case("fail"))
+}
+
 fn signer_of(segment: &[String]) -> Option<String> {
     property(segment, "header.d").or_else(|| {
         let identity = property(segment, "header.i")?;
@@ -307,7 +314,7 @@ pub(crate) fn verdict_of(headers: &Headers, imap_host: &str, from: &str) -> Verd
     .filter_map(|segment| signer_of(segment))
     .find(|signer| is_aligned(signer, from));
     Verdict {
-        is_reported: !dmarc.is_empty(),
+        is_reported: is_verified || dmarc.iter().any(|segment| has_failed(segment)),
         is_verified,
         signed_by,
     }
