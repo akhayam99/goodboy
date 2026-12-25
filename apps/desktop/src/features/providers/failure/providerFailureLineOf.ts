@@ -44,6 +44,8 @@ export const providerFailureLineOf = ({
       return `${name} couldn't be reached. Check your connection, then retry.`;
     case 'timeout':
       return `${name} took too long to answer.`;
+    case 'read_only_unheld':
+      return `${name} can't hold Read only here.`;
     case 'other':
       return hasReason ? `${name} stopped with an error.` : `${name} stopped without a reason.`;
     default: {

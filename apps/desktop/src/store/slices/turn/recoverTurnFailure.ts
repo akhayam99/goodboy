@@ -304,6 +304,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
       failure.kind === 'rate_limit' ||
       failure.kind === 'usage_limit' ||
       failure.kind === 'unreachable' ||
+      failure.kind === 'read_only_unheld' ||
       failure.kind === 'other';
     if (!isGenericPassthroughFailure) {
       get().appendTurnEvent(activeAgentId, sessionId, {

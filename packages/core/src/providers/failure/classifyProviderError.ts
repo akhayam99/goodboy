@@ -113,8 +113,14 @@ const UNREACHABLE_PATTERNS = [
   /\b50[234]\b/,
 ];
 
+const isReadOnlyUnheld = ({ message }: Params): boolean =>
+  message.toLowerCase().includes('read only') && message.includes('nothing started');
+
 export const classifyProviderError = ({ message: said }: Params): ProviderErrorClassification => {
   const message = withoutCliNoise({ text: said });
+  if (isReadOnlyUnheld({ message })) {
+    return { kind: 'read_only_unheld' };
+  }
   if (AUTH_ERROR_PATTERNS.some((pattern) => pattern.test(message))) {
     return { kind: 'authentication' };
   }

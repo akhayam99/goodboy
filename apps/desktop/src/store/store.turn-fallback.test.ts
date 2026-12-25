@@ -140,6 +140,27 @@ describe('sendTurn, provider failure fallback', () => {
     });
   };
 
+  const connectedCodexState = () => ({
+    authResults: {
+      anthropic: { state: 'connected' as const, identity: 'test' },
+      codex: { state: 'connected' as const, identity: 'test' },
+    },
+    providers: [
+      ...connectedAnthropicState().providers,
+      {
+        id: 'codex' as const,
+        binary: 'codex',
+        capabilities: { models: [] },
+        connection: 'connected' as const,
+        version: '1.0.0',
+        identity: 'test',
+        label: 'Codex',
+        error: null,
+        docsUrl: '',
+      },
+    ],
+  });
+
   it('retries a usage-limit failure once on a cheaper model of the same provider', async () => {
     setup();
     storySpies.runTurn.mockImplementationOnce(async function* () {
@@ -518,24 +539,7 @@ describe('sendTurn, provider failure fallback', () => {
     useAppStore.setState({
       providerCooldowns: {},
       limitStops: {},
-      authResults: {
-        anthropic: { state: 'connected', identity: 'test' },
-        codex: { state: 'connected', identity: 'test' },
-      },
-      providers: [
-        ...connectedAnthropicState().providers,
-        {
-          id: 'codex',
-          binary: 'codex',
-          capabilities: { models: [] },
-          connection: 'connected',
-          version: '1.0.0',
-          identity: 'test',
-          label: 'Codex',
-          error: null,
-          docsUrl: '',
-        },
-      ],
+      ...connectedCodexState(),
     });
     storySpies.runTurn.mockImplementationOnce(async function* () {
       throw new Error(USAGE_LIMIT_MESSAGE);
@@ -547,6 +551,27 @@ describe('sendTurn, provider failure fallback', () => {
 
     expect(storySpies.runTurn).toHaveBeenCalledTimes(2);
     expect(Object.values(useAppStore.getState().limitStops)).toHaveLength(0);
+  });
+
+  it('moves to another provider when one cannot hold Read only, and says why', async () => {
+    setup();
+    useAppStore.setState({ providerCooldowns: {}, ...connectedCodexState() });
+    storySpies.runTurn.mockImplementationOnce(async function* () {
+      throw new Error(
+        "This repository's .cursor/cli.json replaces the Read only rules, so nothing started. Pick another provider.",
+      );
+    });
+
+    await useAppStore
+      .getState()
+      .sendTurn({ sessionId: SESSION_ID, agentId: AGENT_A, content: 'go' });
+
+    expect(storySpies.runTurn).toHaveBeenCalledTimes(2);
+    const notes = (useAppStore.getState().transcripts[AGENT_A] ?? []).flatMap((event) =>
+      event.kind === 'decision_note' ? [event.message] : [],
+    );
+    expect(notes.join(' ')).toContain("anthropic can't hold Read only here. retrying on codex");
+    expect(useAppStore.getState().providerCooldowns.anthropic).toBeUndefined();
   });
 
   it('drops the offer when the person sends a new message to the same agent', async () => {
