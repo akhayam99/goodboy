@@ -293,18 +293,19 @@ export const useAutoPlanApproval = ({
   const shownVersion =
     planLineOf({ view: found.view }).find((entry) => entry.row.artifact.artifactId === artifactId)
       ?.version ?? version;
+  const blockedReason = dock !== null && isDocked ? planBlockedReasonOf({ plan: dock }) : null;
   return {
     approval,
     version,
     shownVersion,
-    blockedReason: dock !== null && isDocked ? planBlockedReasonOf({ plan: dock }) : null,
+    blockedReason,
     approveBlockedReason:
       dock !== null && isDocked && dock.kind === 'failed'
         ? planBlockedReasonOf({ plan: dock })
         : null,
     rootAgentId,
     isBusy,
-    isToldFailed,
+    isToldFailed: isToldFailed && blockedReason === null,
     approve,
     tellAuto,
     askForChanges,

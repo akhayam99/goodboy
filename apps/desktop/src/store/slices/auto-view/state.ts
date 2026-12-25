@@ -129,6 +129,7 @@ export type AutoPendingMessage = Readonly<{
 export type AutoSentChange = Readonly<{
   artifactId: string;
   revision: number;
+  isChange: boolean;
 }>;
 
 export type AutoReadMessage = Readonly<{

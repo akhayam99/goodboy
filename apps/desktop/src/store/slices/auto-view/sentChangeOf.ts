@@ -16,6 +16,7 @@ const isUnread = ({ tree, row }: OpenParams): boolean =>
   row.kind === 'user' &&
   row.generation === tree.generation &&
   (row.state === 'pending' ||
+    row.state === 'claimed' ||
     (row.state === 'accepted' &&
       row.acceptedRunId !== null &&
       row.acceptedRunId === tree.activeRunId));
@@ -25,12 +26,21 @@ export const sentChangeOf = ({ tree, rows }: Params): AutoSentChange | null => {
     if (!isUnread({ tree, row }) || !isUserPayload(row.payload)) {
       return [];
     }
-    const change = row.payload.facts.explicitChange;
-    if (change == null) {
+    const { explicitChange, waitingPlan } = row.payload.facts;
+    if (explicitChange != null) {
+      const { artifactId, baseRevision } = explicitChange;
+      return [{ at: row.createdAt, artifactId, revision: baseRevision, isChange: true }];
+    }
+    if (waitingPlan == null) {
       return [];
     }
-    return [{ at: row.createdAt, artifactId: change.artifactId, revision: change.baseRevision }];
+    const { artifactId, revision } = waitingPlan;
+    return [{ at: row.createdAt, artifactId, revision, isChange: false }];
   });
   const latest = [...changes].sort((a, b) => b.at - a.at)[0];
-  return latest === undefined ? null : { artifactId: latest.artifactId, revision: latest.revision };
+  if (latest === undefined) {
+    return null;
+  }
+  const { artifactId, revision, isChange } = latest;
+  return { artifactId, revision, isChange };
 };

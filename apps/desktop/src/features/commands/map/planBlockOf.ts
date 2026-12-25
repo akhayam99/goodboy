@@ -1,3 +1,4 @@
+import { planApprovalInViewOf } from '../../auto/chat/planApprovalInViewOf';
 import type { Blocked } from '../blocked';
 import { leadOfOtherSession } from './leadOfOtherSession';
 import { pendingPlanOf } from './pendingPlanOf';
@@ -10,7 +11,14 @@ export const planBlockOf = ({ args, state }: PlanParams): Blocked | null => {
   }
   const plans = pendingPlanOf({ state, sessionId: args.session, lead: args.lead });
   if (plans.length === 0) {
-    return { reason: 'No plan is waiting for approval.' };
+    const isLeadReading = (state.autoTreeViews?.[args.session] ?? []).some((view) =>
+      view.artifacts.some((row) => planApprovalInViewOf({ view, row })?.state === 'reading'),
+    );
+    return {
+      reason: isLeadReading
+        ? 'The Lead is reading your message about the plan. Wait for its answer.'
+        : 'No plan is waiting for approval.',
+    };
   }
   if (plans.length === 1) {
     return null;

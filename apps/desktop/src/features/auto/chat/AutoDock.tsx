@@ -61,13 +61,9 @@ export const AutoDock = ({
     autoTreeWordOf({ view, rootTurn, isEnded: endedAgentIds.has(rootAgent.id) }).lead.stop ===
       'waitsForYou';
   const plan = dockPlanOf({ view });
-  const isPlanWaiting = plan?.kind === 'waiting';
+  const isPlanWaiting = plan?.kind === 'waiting' || plan?.kind === 'reading';
   const nextStep = dockNextStepOf({ view, agents, untold });
-  const isRevisionAsked = nextStep !== null && nextStep.reviseOf === plan?.row.artifact.artifactId;
-  const isPlanApproveShown =
-    plan !== null && !isHoldShown && (plan.kind === 'waiting' || plan.kind === 'updating');
-  const isNextShown =
-    !hasAskAbove && !isHoldShown && nextStep !== null && (!isPlanWaiting || isRevisionAsked);
+  const isNextShown = !hasAskAbove && !isHoldShown && nextStep !== null && !isPlanWaiting;
   const projectAsk =
     hasAskAbove || isHoldShown || isPlanWaiting || isNextShown ? null : projectAskOf({ view });
   const asks = askBarsOf({ view });
@@ -103,28 +99,26 @@ export const AutoDock = ({
           discardAsk={planDiscardAskOf({ view, row: plan.row })}
         />
       )}
-      {!isNextShown ? null : nextStep.action.browser !== null ? (
+      {!isNextShown ? null : nextStep.browser !== null ? (
         <AutoBrowserStart
-          key={nextStep.action.delegationId}
+          key={nextStep.delegationId}
           sessionId={sessionId}
-          action={nextStep.action}
-          ask={nextStep.action.browser}
-          isSecondary={isPlanApproveShown}
+          action={nextStep}
+          ask={nextStep.browser}
         />
       ) : (
         <AutoNextAction
-          key={nextStep.action.delegationId}
+          key={nextStep.delegationId}
           sessionId={sessionId}
           rootAgentId={view.tree.rootAgentId}
-          action={nextStep.action}
-          untold={untold[nextStep.action.delegationId] ?? null}
-          isSecondary={isPlanApproveShown}
+          action={nextStep}
+          untold={untold[nextStep.delegationId] ?? null}
           onUntold={(content) =>
             setUntold((current) => {
               const rest = Object.fromEntries(
-                Object.entries(current).filter(([id]) => id !== nextStep.action.delegationId),
+                Object.entries(current).filter(([id]) => id !== nextStep.delegationId),
               );
-              return content === null ? rest : { ...rest, [nextStep.action.delegationId]: content };
+              return content === null ? rest : { ...rest, [nextStep.delegationId]: content };
             })
           }
         />

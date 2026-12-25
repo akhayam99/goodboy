@@ -25,7 +25,6 @@ export const BrowserStartScene = ({ state }: Props) => {
           sessionId={card.sessionId}
           action={card.action}
           ask={card.action.browser}
-          isSecondary={false}
         />
       </div>
     </div>

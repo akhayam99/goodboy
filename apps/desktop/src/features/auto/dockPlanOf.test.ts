@@ -135,11 +135,24 @@ describe('dockPlanOf', () => {
   });
 
   it('reads a change sent for v1 as updating, and drops it once v2 is there', () => {
-    const sent = { artifactId: 'artifact-plan', revision: 1 };
+    const sent = { artifactId: 'artifact-plan', revision: 1, isChange: true };
     const atOne = { ...aView({ artifacts: [aPlanRow()] }), sentChange: sent };
     const atTwo = { ...aView({ artifacts: [aPlanRow({ revision: 2 })] }), sentChange: sent };
 
     expect(dockPlanOf({ view: atOne })).toMatchObject({ kind: 'updating', by: 'lead' });
+    expect(dockPlanOf({ view: atTwo })).toMatchObject({ kind: 'waiting', version: 2 });
+  });
+
+  it('holds the approval while the Lead reads a message about v1, not one about another version', () => {
+    const sent = { artifactId: 'artifact-plan', revision: 1, isChange: false };
+    const atOne = { ...aView({ artifacts: [aPlanRow()] }), sentChange: sent };
+    const atTwo = { ...aView({ artifacts: [aPlanRow({ revision: 2 })] }), sentChange: sent };
+    const plan = dockPlanOf({ view: atOne });
+
+    expect(plan).toMatchObject({ kind: 'reading', version: 1 });
+    expect(plan === null ? null : planBlockedReasonOf({ plan })).toBe(
+      'The Lead is reading your message',
+    );
     expect(dockPlanOf({ view: atTwo })).toMatchObject({ kind: 'waiting', version: 2 });
   });
 

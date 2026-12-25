@@ -305,7 +305,7 @@ export const seedC07 = ({
         view: {
           ...blocked.view,
           tree: { ...blocked.view.tree, phase: 'deciding' as const },
-          sentChange: { artifactId: AUTO_PLAN.id, revision: 1 },
+          sentChange: { artifactId: AUTO_PLAN.id, revision: 1, isChange: true },
         },
       }
     : blocked;
