@@ -9,9 +9,12 @@ use std::sync::Mutex;
 
 mod config_files;
 mod file_stamp;
+mod git_config;
+mod git_program;
 mod unheld_config;
 
 use config_files::ConfigFiles;
+pub use git_program::GitUse;
 pub use unheld_config::unheld_config_problem;
 
 pub const ENTRIES_KEY: &str = "repo_trust.entries";
@@ -56,30 +59,40 @@ pub struct Inspection {
 
 static ENTRIES: Mutex<Vec<TrustEntry>> = Mutex::new(Vec::new());
 
-fn git_dir_of(dir: &Path) -> Option<PathBuf> {
-    for ancestor in dir.ancestors() {
-        let dot_git = ancestor.join(".git");
-        if dot_git.is_dir() {
-            return Some(dot_git);
-        }
-        if dot_git.is_file() {
-            let text = std::fs::read_to_string(&dot_git).ok()?;
-            let target = text.trim().strip_prefix("gitdir:")?.trim();
-            return Some(ancestor.join(target));
-        }
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GitOverrides {
+    pub args: Vec<String>,
+    pub envs: Vec<(String, String)>,
+}
+
+fn git_folder_in(folder: &Path) -> Option<PathBuf> {
+    let dot_git = folder.join(".git");
+    if dot_git.is_dir() {
+        return Some(dot_git);
     }
-    None
+    let text = std::fs::read_to_string(&dot_git).ok()?;
+    let target = text.trim().strip_prefix("gitdir:")?.trim();
+    Some(folder.join(target))
+}
+
+fn git_dir_of(dir: &Path) -> Option<PathBuf> {
+    let holder = dir
+        .ancestors()
+        .find(|ancestor| ancestor.join(".git").exists())?;
+    git_folder_in(holder)
+}
+
+fn common_folder_of(git_dir: PathBuf) -> PathBuf {
+    match std::fs::read_to_string(git_dir.join("commondir")) {
+        Ok(relative) => git_dir.join(relative.trim()),
+        Err(_) => git_dir,
+    }
 }
 
 pub fn repo_key_of(dir: &Path) -> String {
-    let common =
-        git_dir_of(dir).map(
-            |git_dir| match std::fs::read_to_string(git_dir.join("commondir")) {
-                Ok(relative) => git_dir.join(relative.trim()),
-                Err(_) => git_dir,
-            },
-        );
-    let chosen = common.unwrap_or_else(|| dir.to_path_buf());
+    let chosen = git_dir_of(dir)
+        .map(common_folder_of)
+        .unwrap_or_else(|| dir.to_path_buf());
     std::fs::canonicalize(&chosen)
         .unwrap_or(chosen)
         .to_string_lossy()
@@ -162,14 +175,49 @@ pub fn withholds_git_config(dir: &Path) -> bool {
     !entry_for(&repo_key_of(dir), &digest).is_some_and(|entry| entry.is_trusted)
 }
 
-pub fn untrusted_git_config(dir: &Path) -> &'static [&'static str] {
-    match withholds_git_config(dir) {
-        true => &UNTRUSTED_GIT_CONFIG,
-        false => &[],
+pub fn untrusted_git_config(dir: &Path, git_use: GitUse) -> GitOverrides {
+    let mut overrides = GitOverrides {
+        args: Vec::new(),
+        envs: Vec::new(),
+    };
+    if !withholds_git_config(dir) {
+        return overrides;
+    }
+    overrides
+        .args
+        .extend(UNTRUSTED_GIT_CONFIG.map(str::to_string));
+    for (index, (key, value)) in git_config::settings_without_programs(dir, git_use)
+        .into_iter()
+        .enumerate()
+    {
+        if !key.contains('=') {
+            overrides
+                .args
+                .extend(["-c".to_string(), format!("{key}={value}")]);
+            continue;
+        }
+        let name = format!("GOODBOY_GIT_VALUE_{index}");
+        overrides.args.push(format!("--config-env={key}={name}"));
+        overrides.envs.push((name, value));
+    }
+    overrides
+}
+
+fn withhold_git_programs(command: &mut Command, dir: &str) {
+    let dir = Path::new(dir);
+    if !withholds_git_config(dir) {
+        return;
+    }
+    let settings = git_config::settings_without_programs(dir, GitUse::Write);
+    if !settings.is_empty() {
+        crate::proc::git_env::append_git_config(command, &settings);
     }
 }
 
 pub fn withhold_config_env(command: &mut Command, binary: &str, dir: Option<&str>) {
+    if let Some(dir) = dir.filter(|dir| !dir.is_empty()) {
+        withhold_git_programs(command, dir);
+    }
     if Cli::of_binary(binary) != Some(Cli::Opencode) {
         return;
     }

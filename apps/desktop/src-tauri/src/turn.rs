@@ -290,11 +290,7 @@ pub(crate) fn apply_push_block_config(command: &mut Command, url: &str) {
     for prefix in PUSH_REWRITTEN_PREFIXES {
         entries.push((rewrite.clone(), prefix.to_string()));
     }
-    command.env("GIT_CONFIG_COUNT", entries.len().to_string());
-    for (index, (key, value)) in entries.iter().enumerate() {
-        command.env(format!("GIT_CONFIG_KEY_{index}"), key);
-        command.env(format!("GIT_CONFIG_VALUE_{index}"), value);
-    }
+    crate::proc::git_env::append_git_config(command, &entries);
 }
 
 fn remove_host_tokens(command: &mut Command) {

@@ -4,6 +4,7 @@ pub(crate) mod engine_helper;
 #[cfg(windows)]
 pub(crate) mod final_path;
 pub(crate) mod git;
+pub(crate) mod git_env;
 pub(crate) mod git_head;
 pub(crate) mod helper_frames;
 pub(crate) mod kernel;

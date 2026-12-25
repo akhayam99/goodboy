@@ -46,8 +46,10 @@ working folder and in every folder above it up to the top of the repository:
 - `opencode.json` and `opencode.jsonc`, at the root or in `.opencode/`, and every
   file under `.opencode/plugin`, `plugins`, `tool` and `tools`, which opencode
   loads as code without a question
-- `.gemini/settings.json`, `.github/copilot/settings.json` and
-  `.github/hooks/*.json`, which can name hooks
+- `.gemini/settings.json`, and in `.github`, `copilot/settings.json` and every
+  JSON file in `hooks`, which can name hooks
+- the local git config, when it
+  [names a program](#a-git-config-that-runs-programs)
 
 What they contain does not matter: a file that names no hook today counts too.
 
@@ -85,12 +87,32 @@ What they contain does not matter: a file that names no hook today counts too.
 - **It never changes the level.** Trust only decides whether the config loads.
   The permission mode, the allow rules and the confinement of a role are the same
   either way
-- **Git too.** `proc::git::Git` adds `-c core.fsmonitor=false`,
-  `-c core.sshCommand=ssh` and `-c core.hooksPath=/dev/null` to a call whose
-  folder ships config that is not trusted, so a pinned ssh key of a trusted
-  repository keeps working ([git.md](../architecture/git.md#launching-git))
+- **Git too.** While the config is not trusted, `proc::git::Git` turns off every
+  program the local git config names, so a pinned ssh key of a trusted
+  repository keeps working ([git.md](../architecture/git.md#launching-git)). A
+  CLI started there gets the same through `GIT_CONFIG_COUNT`
 - **The user sees it** in Workspace, Rules, Repository agent config, and as
   a note at the start of a turn whose config was held back
+
+### A git config that runs programs
+
+A folder that was copied, not cloned, brings its own `.git/config`, and git runs
+what it names during a plain `git status`. `repo_trust/git_config.rs` reads that
+file with `git config --file`, which starts nothing, and again only when its
+size, time or inode changes. It also reads the config of each submodule kept in
+`.git/modules`, `config.worktree`, and every file an `include` names, whatever
+its condition. `repo_trust/git_program.rs` holds the list of keys.
+
+Only those keys and their values enter the digest, so a new branch or remote
+never asks again. These exact values do not ask, because a normal clone has them:
+
+- `core.hooksPath` that ends in `.husky` or `.husky/_` inside the work tree
+- the `filter.lfs` lines git lfs writes, with or without `--skip`
+- a true or false `core.fsmonitor`, which is git's own daemon
+- `user.signingKey`, `gpg.format` and `commit.gpgSign`, which name no program
+
+Not covered: a script already in `.git/hooks` or in `.husky`, and the config of
+a repository nested in the work tree with its own `.git` folder.
 
 ## Cursor CLI
 

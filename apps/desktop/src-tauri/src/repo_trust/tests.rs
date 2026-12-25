@@ -224,9 +224,12 @@ fn a_branch_that_tracks_a_named_remote_is_not_a_fork() {
 #[test]
 fn an_untrusted_repository_runs_git_with_the_safe_config_and_a_trusted_one_does_not() {
     let dir = repo(&[(".claude/settings.json", HOOKS)]);
-    assert_eq!(untrusted_git_config(&dir), UNTRUSTED_GIT_CONFIG);
+    assert_eq!(
+        untrusted_git_config(&dir, GitUse::Look).args,
+        UNTRUSTED_GIT_CONFIG
+    );
     decide(&dir, true);
-    assert!(untrusted_git_config(&dir).is_empty());
+    assert!(untrusted_git_config(&dir, GitUse::Look).args.is_empty());
 }
 
 #[test]

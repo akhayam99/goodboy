@@ -19,12 +19,17 @@ finds one.
   `GIT_INDEX_FILE`, so git always reads the repository the call names. It also
   passes `-c protocol.ext.allow=never`, so a remote URL can never run a command
   through the `ext::` transport.
-- **A folder that ships untrusted agent config** also gets
-  `-c core.fsmonitor=false`, `-c core.sshCommand=ssh` and
-  `-c core.hooksPath=/dev/null` (`repo_trust::untrusted_git_config`), so the
-  repository's own config cannot run a program through git. A trusted repository
-  keeps its own, a pinned ssh key included
-  ([cli-flags.md](../providers/cli-flags.md#repository-agent-config)).
+- **A diff runs no program.** `diff`, `log`, `show` and the `diff-*` verbs get
+  `--no-ext-diff --no-textconv`, and `blame` gets `--no-textconv`, trusted or
+  not.
+- **A folder whose config is not trusted** also gets
+  `-c core.fsmonitor=false`, `-c core.sshCommand=ssh`,
+  `-c core.hooksPath=/dev/null` and a harmless value for every program its local
+  git config names (`repo_trust::untrusted_git_config`). A content filter that
+  is off fails a write, such as `git add`, so a file that the filter encrypts is
+  never stored in the clear. A trusted repository keeps its own config, a pinned
+  ssh key included
+  ([cli-flags.md](../providers/cli-flags.md#a-git-config-that-runs-programs)).
 - **A branch name that comes from outside** is checked by
   `ref_argument_problem` (no leading dash, no whitespace, no revision syntax)
   and sits after `END_OF_OPTIONS` (`--end-of-options`) in `git worktree add`, so

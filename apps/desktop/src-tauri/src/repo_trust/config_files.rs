@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 
 use super::file_stamp::FileStamp;
+use super::git_config::program_configs;
 
 const CONFIG_FILES: [&str; 13] = [
     ".claude/settings.json",
@@ -37,6 +38,7 @@ const FILES_THAT_RUN_NOTHING: [&str; 3] = [".DS_Store", ".gitignore", ".gitkeep"
 enum Source {
     File(FileStamp),
     LinkOutside(PathBuf),
+    GitPrograms(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -168,8 +170,25 @@ impl ConfigFiles {
         }
     }
 
+    fn add_git_programs(&mut self, dir: &Path) {
+        for config in program_configs(dir) {
+            let programs = config
+                .settings
+                .iter()
+                .map(|setting| format!("{}\n{}\0", setting.key, setting.value))
+                .collect();
+            self.shown.push(config.name.clone());
+            self.counted.push(Counted {
+                name: config.name,
+                path: config.path,
+                source: Source::GitPrograms(programs),
+            });
+        }
+    }
+
     pub(super) fn find(dir: &Path) -> Self {
         let mut files = Self::default();
+        files.add_git_programs(dir);
         let folders = repository_folders(dir);
         let root = folders.last().map_or(dir, |(_, folder)| folder);
         let mut walk = Walk {
@@ -218,6 +237,7 @@ impl ConfigFiles {
             let content = match &file.source {
                 Source::File(_) => std::fs::read(&file.path).unwrap_or_default(),
                 Source::LinkOutside(target) => target.to_string_lossy().into_owned().into_bytes(),
+                Source::GitPrograms(programs) => programs.clone().into_bytes(),
             };
             hasher.update(file.name.as_bytes());
             hasher.update([0]);
