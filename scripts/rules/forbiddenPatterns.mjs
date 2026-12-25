@@ -128,8 +128,7 @@ export const collectSources = () => {
     join(REPO_ROOT, 'packages', name, 'src'),
   );
   const directories = [
-    join(REPO_ROOT, 'apps', 'desktop', 'src'),
-    join(REPO_ROOT, 'apps', 'desktop', 'e2e'),
+    ...['src', 'e2e'].map((name) => join(REPO_ROOT, 'apps', 'desktop', name)),
     join(REPO_ROOT, 'apps', 'desktop', 'src-tauri', 'src'),
     join(REPO_ROOT, 'apps', 'desktop', 'src-tauri', 'examples'),
     join(REPO_ROOT, 'website', 'src'),
