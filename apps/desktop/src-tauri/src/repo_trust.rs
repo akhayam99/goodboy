@@ -3,28 +3,18 @@ use crate::util::lock_or_recover;
 use crate::util::MessageError;
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Mutex;
 
+mod config_files;
+mod file_stamp;
+mod unheld_config;
+
+use config_files::ConfigFiles;
+pub use unheld_config::unheld_config_problem;
+
 pub const ENTRIES_KEY: &str = "repo_trust.entries";
-
-const ALWAYS_CONFIG_FILES: [&str; 7] = [
-    ".claude/settings.json",
-    ".claude/settings.local.json",
-    ".codex/config.toml",
-    ".cursor/cli.json",
-    ".cursor/hooks.json",
-    ".cursor/mcp.json",
-    ".mcp.json",
-];
-
-const MCP_CONFIG_FILES: [&str; 3] = [
-    ".gemini/settings.json",
-    ".opencode/opencode.json",
-    "opencode.json",
-];
 
 const OPENCODE_DISABLE_PROJECT_CONFIG: &str = "OPENCODE_DISABLE_PROJECT_CONFIG";
 const UNTRUSTED_GIT_CONFIG: [&str; 6] = [
@@ -65,49 +55,6 @@ pub struct Inspection {
 }
 
 static ENTRIES: Mutex<Vec<TrustEntry>> = Mutex::new(Vec::new());
-
-fn declares_mcp(path: &Path) -> bool {
-    std::fs::read_to_string(path)
-        .map(|text| text.to_ascii_lowercase().contains("mcp"))
-        .unwrap_or(false)
-}
-
-fn config_files(dir: &Path) -> Vec<String> {
-    let mut found: Vec<String> = ALWAYS_CONFIG_FILES
-        .iter()
-        .filter(|name| dir.join(name).is_file())
-        .map(|name| name.to_string())
-        .collect();
-    found.extend(
-        MCP_CONFIG_FILES
-            .iter()
-            .filter(|name| declares_mcp(&dir.join(name)))
-            .map(|name| name.to_string()),
-    );
-    found.sort();
-    found
-}
-
-fn digest_of(dir: &Path, files: &[String]) -> Option<String> {
-    if files.is_empty() {
-        return None;
-    }
-    let mut hasher = Sha256::new();
-    for name in files {
-        let content = std::fs::read(dir.join(name)).unwrap_or_default();
-        hasher.update(name.as_bytes());
-        hasher.update([0]);
-        hasher.update(content.len().to_le_bytes());
-        hasher.update(&content);
-    }
-    Some(
-        hasher
-            .finalize()
-            .iter()
-            .map(|byte| format!("{byte:02x}"))
-            .collect(),
-    )
-}
 
 fn git_dir_of(dir: &Path) -> Option<PathBuf> {
     for ancestor in dir.ancestors() {
@@ -173,9 +120,10 @@ fn entry_for(repo_key: &str, digest: &str) -> Option<TrustEntry> {
 }
 
 pub fn inspect(dir: &Path) -> Inspection {
-    let files = config_files(dir);
+    let found = ConfigFiles::find(dir);
+    let files = found.shown();
     let repo_key = repo_key_of(dir);
-    let Some(digest) = digest_of(dir, &files) else {
+    let Some(digest) = found.digest(dir) else {
         return Inspection {
             repo_key,
             state: TrustState::None,
@@ -208,8 +156,7 @@ pub fn loads_config(dir: &str) -> bool {
 }
 
 pub fn withholds_git_config(dir: &Path) -> bool {
-    let files = config_files(dir);
-    let Some(digest) = digest_of(dir, &files) else {
+    let Some(digest) = ConfigFiles::find(dir).digest(dir) else {
         return false;
     };
     !entry_for(&repo_key_of(dir), &digest).is_some_and(|entry| entry.is_trusted)

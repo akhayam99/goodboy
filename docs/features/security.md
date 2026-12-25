@@ -15,7 +15,7 @@ Catch a token pasted into a saved script before it travels. Each time you save a
 
 ### Repository agent config
 
-Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. A Cursor agent on Full access waits too, because it would load that config. **Workspace › Rules › Trust › Repository agent config** lists each repository that ships one, with **Trust this config** and **Stop trusting**. If the config changes, Goodboy asks again, and it never loads the config of a branch from a fork. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
+Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. An agent that would load that config anyway doesn't start: Cursor on Full access, or OpenCode, Copilot and Antigravity when the repository ships plugins or hooks for them. **Workspace › Rules › Trust › Repository agent config** lists each repository that ships one, with **Trust this config** and **Stop trusting**. If the config changes, Goodboy asks again, and it never loads the config of a branch from a fork. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
 
 ### Pull requests and merging
 

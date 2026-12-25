@@ -38,16 +38,25 @@ subscription and keychain sign-in, and the arg builders check it is never added.
 ## Repository agent config
 
 A repository's own agent config can run code (hooks, tool servers), so it loads
-only after you trust it. `repo_trust.rs` reads these files in the working folder:
-`.claude/settings.json`, `.claude/settings.local.json`, `.mcp.json`,
-`.cursor/mcp.json`, `.cursor/hooks.json`, `.cursor/cli.json`,
-`.codex/config.toml`, and `opencode.json`, `.opencode/opencode.json` and
-`.gemini/settings.json` when they declare MCP servers.
+only after you trust it. `repo_trust/config_files.rs` counts these, in the
+working folder and in every folder above it up to the top of the repository:
+
+- `.claude/settings.json`, `.claude/settings.local.json`, `.mcp.json`
+- `.cursor/mcp.json`, `.cursor/hooks.json`, `.cursor/cli.json`, `.codex/config.toml`
+- `opencode.json` and `opencode.jsonc`, at the root or in `.opencode/`, and every
+  file under `.opencode/plugin`, `plugins`, `tool` and `tools`, which opencode
+  loads as code without a question
+- `.gemini/settings.json`, `.github/copilot/settings.json` and
+  `.github/hooks/*.json`, which can name hooks
+
+What they contain does not matter: a file that names no hook today counts too.
 
 - **The key is the content.** The SHA-256 of those files, per repository (the
   common git folder, so a worktree shares its repository). A changed file is a
   new key and asks again; a file put back to a trusted content is trusted again.
-  No such file means nothing to trust, and everything loads as before
+  A link to a folder outside the repository counts by its target. The files are
+  read again only when their size, time or inode changes. No such file means
+  nothing to trust, and everything loads as before
 - **Records live in the `settings` table** under `repo_trust.entries`, written by
   `saveTrustEntries` with a compare and swap, so a window never writes over a
   decision another window saved meanwhile. `repo_trust_apply` then makes the
@@ -59,12 +68,18 @@ only after you trust it. `repo_trust.rs` reads these files in the working folder
 - **A fork's branch never loads it.** A branch whose `branch.<name>.remote` is a
   URL (what a fork pull request checkout sets) is `fork`, trusted or not
 - **Held back, per CLI:** Claude gets `--setting-sources ""` and
-  `--strict-mcp-config`; opencode gets `OPENCODE_DISABLE_PROJECT_CONFIG=1`;
+  `--strict-mcp-config`; opencode gets `OPENCODE_DISABLE_PROJECT_CONFIG=1`, for
+  a root `opencode.json` or `opencode.jsonc`;
   Cursor gets no `--trust`, and a Full access Cursor turn does not start,
   because `--force` would load the config anyway (`ensure_config_withheld` in
   `providers/cli_probe.rs`, its error is the first line). Codex keeps its own
-  project trust, and Antigravity its own folder trust (no flag of it was
-  checked here)
+  project trust
+- **Refused, when nothing holds it back.** No flag is proven to stop opencode
+  from loading `.opencode/`, Copilot from loading `.github/`, `.claude/` or
+  `.mcp.json`, or Antigravity from loading `.gemini/`. While such a file is not
+  trusted, a turn or a side job of that CLI in that folder does not start, and
+  the error says to trust the config or pick another provider
+  (`repo_trust/unheld_config.rs`). An agent you run counts by its command
 - **Claude side jobs** always get `--disable-slash-commands`, and the summarizer
   gets `--strict-mcp-config` on a trusted repository too
 - **It never changes the level.** Trust only decides whether the config loads.

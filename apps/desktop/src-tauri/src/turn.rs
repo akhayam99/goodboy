@@ -528,12 +528,8 @@ fn spawn_one<E: TurnEmitter>(
         .ok_or_else(|| TurnError::ConfigWithheld(CURSOR_RUN_CONFIG_UNAVAILABLE.to_string()))?;
         command.env("CURSOR_CONFIG_DIR", directory);
     }
-    crate::providers::cli_probe::ensure_config_withheld(
-        args.binary,
-        &cli_args,
-        Some(args.working_dir),
-    )
-    .map_err(TurnError::ConfigWithheld)?;
+    crate::providers::cli_probe::ensure_config_withheld(program, &cli_args, Some(args.working_dir))
+        .map_err(TurnError::ConfigWithheld)?;
     cli_args.extend(crate::providers::cli_probe::partial_output_args(
         args.binary,
     ));
