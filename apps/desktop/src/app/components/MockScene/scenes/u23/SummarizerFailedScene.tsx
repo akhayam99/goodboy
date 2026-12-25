@@ -60,7 +60,7 @@ const NOTIFICATIONS: ReadonlyArray<Notification> = [
     minutesAgo: 4,
     kind: 'error',
     title: 'Summarizer failed',
-    body: 'Cursor reached the usage limit for this account.',
+    body: 'Cursor is at its limit until 16:00.',
     severity: 'error',
     action: { kind: 'retry-summarizer', sessionId: SESSION_ID },
     coalesceKey: `summarizer-failed:${SESSION_ID}`,
@@ -115,7 +115,7 @@ const seedSummarizerFailures = (): void => {
       [SESSION_ID]: {
         status: 'error',
         lastUpdate: new Date(NOW_MS - 4 * 60_000).toISOString() as IsoDateTime,
-        error: 'Cursor reached the usage limit for this account.',
+        error: 'Cursor is at its limit until 16:00.',
         lastAttempt: {
           turnInput: 'Export the refunds as a ledger report.',
           turnOutput: 'The refunds export is written.',

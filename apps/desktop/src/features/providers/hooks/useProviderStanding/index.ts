@@ -33,6 +33,7 @@ export const useProviderStanding = ({ provider }: Params): ProviderStandingNote 
   const nowMs = useNow(60_000);
   const cooldownUntil = useAppStore((state) => state.providerCooldowns?.[provider]);
   const availability = useAppStore((state) => state.providerAvailability?.[provider]);
+  const isSignedOut = availability?.failure?.failure === 'authentication';
   const outage = providerOutageOf({
     providerId: provider,
     policy: null,
@@ -40,7 +41,8 @@ export const useProviderStanding = ({ provider }: Params): ProviderStandingNote 
     state: {
       ...(limits !== undefined && { providerLimits: { [provider]: limits } }),
       ...(cooldownUntil !== undefined && { providerCooldowns: { [provider]: cooldownUntil } }),
-      ...(availability !== undefined && { providerAvailability: { [provider]: availability } }),
+      ...(availability !== undefined &&
+        !isSignedOut && { providerAvailability: { [provider]: availability } }),
     },
   });
   const limitCause = outage?.cause.kind === 'usage_limit' ? outage.cause : null;
