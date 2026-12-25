@@ -2,7 +2,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { PANE_RHYTHM, TYPE_ROLES } from '@goodboy/ui';
+import { PAGE_TITLE_CLASS, PANE_RHYTHM, TYPE_ROLES } from '@goodboy/ui';
 import { productSources } from './scanControls';
 
 const css = readFileSync(join(__dirname, '..', '..', 'styles.css'), 'utf8');
@@ -12,7 +12,7 @@ const GRID_SURFACE = /<ListGrid\b|from '\.\/listGridTemplate'/;
 const OFF_LEVEL_ROLE = /(?<![\w-])text-(?:display|body|read)(?![\w-])/g;
 
 const LEVELS = [
-  { level: 1, role: 'title', size: 18, lineHeight: 28 },
+  { level: 1, role: 'page', size: 22, lineHeight: 28 },
   { level: 2, role: 'heading', size: 15, lineHeight: 24 },
   { level: 3, role: 'prose', size: 15, lineHeight: 24 },
   { level: 4, role: 'ui', size: 13, lineHeight: 20 },
@@ -45,16 +45,32 @@ describe('the five text levels', () => {
     expect(tokenPx({ token: `--text-${entry.role}--line-height` })).toBe(entry.lineHeight);
   });
 
-  it('steps down from title to meta: 18, 15, 15, 13, 12', () => {
-    const sizes = ['title', 'prose', 'heading', 'ui', 'meta'].map((role) =>
+  it('steps down from the page title to meta: 22, 15, 15, 13, 12', () => {
+    const sizes = ['page', 'prose', 'heading', 'ui', 'meta'].map((role) =>
       tokenPx({ token: `--text-${role}` }),
     );
-    expect(sizes).toEqual([18, 15, 15, 13, 12]);
+    expect(sizes).toEqual([22, 15, 15, 13, 12]);
   });
 
-  it('tightens the title by 0.012em and weighs it 600', () => {
+  it('keeps the title of a narrow pane at 18 on the same 28px line, so no head changes height', () => {
+    expect(tokenPx({ token: '--text-title' })).toBe(18);
+    expect(tokenPx({ token: '--text-title--line-height' })).toBe(28);
+    expect(PAGE_TITLE_CLASS).toBe('text-title @min-page-title/title:text-page');
+    expect(css).toMatch(/--container-page-title:\s*560px;/);
+  });
+
+  it('tightens both titles and weighs them 600', () => {
+    expect(css).toContain('--text-page--letter-spacing: -0.018em;');
+    expect(css).toContain('--text-page--font-weight: 600;');
     expect(css).toContain('--text-title--letter-spacing: -0.012em;');
     expect(css).toContain('--text-title--font-weight: 600;');
+  });
+
+  it('lets one place size the title of a page', () => {
+    const owners = productSources()
+      .filter(({ text }) => /(?<![\w-])text-page(?![\w-])/.test(text))
+      .map(({ path }) => path);
+    expect(owners).toEqual(['packages/ui/src/pageTitleClass.ts']);
   });
 
   it('keeps one reading level: text-read is merged into text-prose', () => {

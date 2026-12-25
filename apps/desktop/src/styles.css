@@ -235,6 +235,10 @@
   --text-display--line-height: 32px;
   --text-display--font-weight: 600;
   --text-display--letter-spacing: -0.01em;
+  --text-page: 22px;
+  --text-page--line-height: 28px;
+  --text-page--font-weight: 600;
+  --text-page--letter-spacing: -0.018em;
   --text-title: 18px;
   --text-title--line-height: 28px;
   --text-title--font-weight: 600;
@@ -262,6 +266,7 @@
   --measure-frame: calc(var(--measure) + 48px);
 
   --container-chrome-wide: 1280px;
+  --container-page-title: 560px;
   --container-chrome-labels: 960px;
 
   --radius-sm: 4px;

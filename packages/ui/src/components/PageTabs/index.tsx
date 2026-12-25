@@ -56,7 +56,7 @@ export const PageTabs = <T extends string>({ options, value, onChange, ariaLabel
       scrollbar="none"
       viewportRef={viewportRef}
       isPageScroller={false}
-      className="h-9 min-w-0"
+      className="relative -left-3 h-9 w-[calc(100%+12px)] min-w-0"
     >
       <div
         ref={tablistRef}

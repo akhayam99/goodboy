@@ -182,10 +182,16 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   wireframe) draws its title in the page head only. The document below starts
   with its kind and date, and never repeats the title, a footer line or a raw id.
   The exported file has no head, so it carries the title once at the top.
-- **One left edge and one centred column per page.** The head, the
-  page header and the content share one left edge and sit in one centred column.
-  A page picks its width from the four tiers (measure, reading, column, full),
-  never its own.
+- **The title leads.** The page title is 22px, clearly the biggest text on the
+  page, on the same line height as before, so no head grows. In a narrow pane it
+  is 18px.
+- **One left edge and one centred column per page.** The title, the tab labels,
+  the headings and the rows start on one left edge, and a hover or tab fill grows
+  outward from it. All of it sits in one centred column. A page picks its width
+  from the tiers (form, measure, reading, column, full), never its own.
+- **A setting is one group.** The help sits right under its label, more space
+  separates it from the next one, and the control stays near its name, in a
+  column of 600px.
 - **Side rails on the left drive the centre.** A list that changes what the
   centre shows (the Files of a pull request) is a rail on
   the left of the content, with its own first row, scroll and remembered width.

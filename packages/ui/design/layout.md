@@ -99,7 +99,7 @@ owns the gap below the header, and children add no top margins. The root is
 **One header grid.** Every page, sub-page, studio and the Board draws its header
 through `PageHeader` (`packages/ui/src/components/PaneShell/PageHeader.tsx`): the
 8px header inset (`PANE_RHYTHM.headerInset`), or a 40px studio band where the band
-still holds Close, a 32px title row (`PaneTitleRow`) with the page's `h1` at `text-title` and the
+still holds Close, a 32px title row (`PaneTitleRow`) with the page's `h1` at `text-page` (22px, 18 under 560px) and the
 actions at its right, 32px under the row (16px on a tool page), and an optional 16px muted meta line in the row's
 block, so the band is 72px (88px with the meta line, 56px on a tool page). The
 title's centre is therefore 24px under the pane top (56px under a band) and its left

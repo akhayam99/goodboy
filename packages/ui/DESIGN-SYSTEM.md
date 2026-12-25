@@ -302,7 +302,8 @@ hidden tablist owns the plain tabs through `aria-owns`, and the node owns its ta
 so no button or status dot ever sits inside a tablist.
 
 `PageTabs` is the page tab row. It draws its own 36px row (no `SegmentedTabs`, no underline, no
-hairline): 28px pill tabs, each a label with its count beside it as a quiet number, and one
+hairline): 28px pill tabs, each a label with its count beside it as a quiet number. The row reaches
+12px out to the left, so the first label starts on the edge of the title and the fill grows outward. One
 `bg-selected` fill under the selected tab that slides there in 200ms (it follows
 the tab's box through a resize observer, so a count or a live dot that changes a width moves it
 too, it never slides on first paint, and reduced motion swaps it at once). The row is a
@@ -402,9 +403,10 @@ state is a `StateDot` or a glyph in a 16px column.
   the heading row; a
   grouped grid (`isGrouped`) spaces its groups 32px apart, never with a divider.
   The label is level 2 (`text-heading`, 14/600, foreground) on a 20px row with
-  8px under it, and its count is `text-ui` faint. The heading starts on the
-  grid's first track, the left edge of the page title row; the rows' hover fill
-  starts there too and their first glyph sits one gap in. Every list heading on a
+  8px under it, and its count is `text-ui` faint. The heading and the first glyph
+  of a row both start on the left edge of the page title, and the last cell ends
+  on its right edge: the grid reaches 12px out on both sides, so a hover fill
+  grows outward (24px at the left of a selectable grid, for its checkbox). Every list heading on a
   session or branch page (the Artifacts groups, the Checks groups, the commit
   count) carries `data-list-heading` and keeps that one edge, which the row-start
   probe measures.
@@ -622,7 +624,8 @@ stylesheet loads, and the exported report embeds the same file as a data URI.
 | role           | measure              | used for                                                                                                                  |
 | -------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `text-display` | 24/32, 600, -0.01em  | onboarding titles and the Impact title                                                                                    |
-| `text-title`   | 18/28, 600, -0.012em | level 1: the one pane title (h1) of a surface                                                                             |
+| `text-page`    | 22/28, 600, -0.018em | level 1: the title (h1) of a page, through `PAGE_TITLE_CLASS`                                                             |
+| `text-title`   | 18/28, 600, -0.012em | the same title in a pane under 560px, and the title of a drawer or a question                                             |
 | `text-heading` | 15/24, 600           | level 2: a group title (`SectionLabel`), the title of a list surface, a popover title, h1 to h3 inside a message          |
 | `text-prose`   | 15/24                | level 3, the one reading size: what a person or an agent says, markdown, artifacts, goals, comments                       |
 | `text-body`    | 14/20                | running text; text with no class inherits it from the body                                                                |
@@ -640,7 +643,7 @@ no shadow. `SectionHeader` shows its `hint` as a tooltip on the title, never as
 a line. A `FieldRow` reads label `text-ui` in foreground over help `text-meta` in muted,
 and every control ends on the right edge of one fixed-width trailing cell.
 
-Nine roles, no more. What an agent says is `text-prose`; what the machine
+Ten roles, no more. What an agent says is `text-prose`; what the machine
 reports about it is one `text-meta` line under it. The names `text-lead`,
 `text-comment`, `text-row`, `text-row-strong`, `text-control`, `text-eyebrow`,
 `text-rail` and `text-code-row` are retired: `retired-type-role` in
@@ -666,11 +669,13 @@ first, and by colour second.
 
 | level | role           | measure    | colour                              |
 | ----- | -------------- | ---------- | ----------------------------------- |
-| 1     | `text-title`   | 18/28, 600 | foreground                          |
+| 1     | `text-page`    | 22/28, 600 | foreground                          |
 | 2     | `text-heading` | 15/24, 600 | foreground                          |
 | 3     | `text-prose`   | 15/24, 400 | foreground                          |
 | 4     | `text-ui`      | 13/20, 400 | foreground                          |
 | 5     | `text-meta`    | 12/16, 400 | muted, or faint for time and counts |
+
+`PaneTitleRow` owns level 1 for every page. It draws `PAGE_TITLE_CLASS`: 22px, and 18 (`text-title`) when the row is under 560px wide, as in a split cell or a side panel. The line is 28px in both, so no head changes height, and a field that edits the title takes the same class.
 
 `text-strong` is the one weight modifier, 600, owned by the type system (`TYPE_WEIGHTS` in `typeRoles.ts`): `text-ui text-strong` is a name that leads its row, such as the author of an activity or the host of a stand-in. It sets no size, `cn` keeps it beside a role and a colour, and the font-weight guards do not count it. A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.stack` spaces the groups of a page 32px apart.
 
@@ -1204,28 +1209,21 @@ from the edge of the pane.
 
 | Token                | px  | Who uses it                                                                                            |
 | -------------------- | --- | ------------------------------------------------------------------------------------------------------ |
-| `EDGE_PX.text`       | 24  | the x of the head title, a section heading, the text of a row, the content of a card (`px-inset`)      |
+| `EDGE_PX.text`       | 24  | the x of the head title, the first tab label, a section heading and the text of a row (`px-inset`)     |
 | `EDGE_PX.actionsEnd` | 24  | the right edge of the actions column of a head, a row or a card, from the right edge of the pane       |
-| `EDGE_PX.cardBleed`  | 16  | how far a card fill reaches past the text x: the card padding (`p-default`), so the fill starts at x 8 |
 | `EDGE_PX.rowBleed`   | 12  | how far a row hover fill reaches past the text x: the row padding (`px-3`), so the fill starts at x 12 |
 
-The rule is one sentence: text sits on the page inset, and a surface paints
-outward from the text by its own padding. A card whose content starts at 24 has
-its fill start at 8, which is on the 8px grid. A row hover is a state, not a
-block, so its edge at 12 is the one place the grid does not apply.
+The rule is one sentence: text starts on the page edge, and a hover fill or a tab
+fill grows outward from it. A filled block (a notice, the question tile, a card)
+starts on the same edge and holds its text inside its own padding.
 
-A surface bleeds with an inset layer, `before:absolute before:-inset-x-4` for a
-card and `before:-inset-x-3` for a row. It never bleeds with a margin, because
+`PageTabs` and `ListGrid` do this themselves, with `relative`, a negative `left`
+and the width to match. A row outside a grid bleeds with an inset layer,
+`before:absolute before:-inset-x-3`. Nothing bleeds with a margin, because
 `sibling-margin` counts a negative margin like any other. The row height stays
-28, 32 or 48, and every block still ends on the 8px grid.
-
-How the numbers were chosen. The session Overview column was read from its
-classes: the page body sits on the 24 inset, a `SectionHeader` starts at the
-column edge, and a card (`p-4`) fills from the column
-edge, so its text starts 16 in. The heading and the card text are on two x
-today, which this table removes. No browser was available to measure the demo
-scene, and jsdom has no layout, so no test measures pixels. Re-measure the
-column in the demo with `?scene=overview-full` when a page unit lands.
+28, 32 or 48, and every block still ends on the 8px grid. In the title row, icon
+buttons sit 8px out so the glyph ends on the edge; a filled button at the end
+stops on the edge itself.
 
 `column-edges.test.ts` reads source for each folder that holds a `<PaneShell`.
 It counts the side padding a page file sets that is not `px-inset`, and a `px-3`,
