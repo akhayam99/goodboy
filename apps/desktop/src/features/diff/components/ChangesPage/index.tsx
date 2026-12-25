@@ -12,7 +12,7 @@ import { useReviewState } from '../../hooks/useReviewState';
 import type { SessionDiff } from '../../hooks/useSessionDiff';
 import { useTreeFocus } from '../../hooks/useTreeFocus';
 import { useNextUnviewed } from '../../hooks/useNextUnviewed';
-import { viewedCountOf } from '../../lib/viewedCountOf';
+import { checkedViewedCountOf } from '../../lib/checkedViewedCountOf';
 import { TreeLoading } from '../ChangeTree/TreeLoading';
 import { FileReader } from '../FileReader';
 import { DiffView } from '../DiffView';
@@ -117,7 +117,7 @@ export const ChangesPage = ({
   };
   const filesTotal = filesHead.count ?? review.allFiles.length;
   const viewedCount = useMemo(
-    () => viewedCountOf({ files: review.allFiles, stateOf: review.viewed.stateOf }),
+    () => checkedViewedCountOf({ files: review.allFiles, stateOf: review.viewed.stateOf }),
     [review.allFiles, review.viewed.stateOf],
   );
 

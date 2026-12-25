@@ -114,7 +114,12 @@ const build = ({
     state,
     lifecycle: pullRequestNextStepOf({
       state,
-      facts: merged,
+      facts: {
+        ...merged,
+        askAgain: reviewers.flatMap((entry) =>
+          entry.state === 'changes_requested' ? [entry.person.login] : [],
+        ),
+      },
       readiness,
       hasReviewer: reviewers.length > 0,
       behind: behind ?? 0,
@@ -239,6 +244,17 @@ describe('mergeBoxOf', () => {
     expect(boxOf({ runs: FAILING, facts: { checks: 'failing' }, unpushed: 2 }).verdict.line).toBe(
       'Push your commits, then fix the failing check.',
     );
+  });
+
+  it('waits for the person who asked for changes once they were asked again', () => {
+    const { box, header } = build({
+      reviewers: [reviewer({ login: 'omar-t', state: 'pending' })],
+      facts: { review: 'changes_requested', changesRequestedBy: ['omar-t'] },
+    });
+
+    expect(header.step).toBeNull();
+    expect(linesOf({ box })).toEqual(['Waiting on omar-t (info)']);
+    expect(box.verdict).toMatchObject({ kind: 'waiting', word: 'Waiting for a review' });
   });
 
   it('does not repeat the comments when answering then fixing them', () => {

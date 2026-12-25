@@ -21,7 +21,7 @@ import { isMergedWaivedOf } from './branchFacts/isMergedWaivedOf';
 import type { PullRequestEnd } from './branchFacts/pullRequestEnd';
 import { liftRunHoldStatement } from '../runGuide/liftRunHoldStatement';
 import { isArtifactReferenced } from './ambiguity/isArtifactReferenced';
-import { readAutoLevel } from './level/readAutoLevel';
+import { readSessionReach } from './level/readSessionReach';
 import { treeArtifacts } from './treeArtifacts';
 import type { AgentVerbContext } from './verbContext';
 
@@ -113,7 +113,7 @@ const factsOf = async ({ ctx, tree, given, origin, text }: FactsParams): Promise
     isBare && explicit === null && isOwnerWords
       ? waitingPlanOf({
           entries,
-          level: await readAutoLevel({ db: ctx.db, target: { sessionId: tree.sessionId } }),
+          level: (await readSessionReach({ db: ctx.db, sessionId: tree.sessionId })).level,
         })
       : null;
   const hasFact = focus !== null || attached.length > 0 || explicit !== null || waiting !== null;

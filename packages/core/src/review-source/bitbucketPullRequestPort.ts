@@ -207,6 +207,9 @@ export const bitbucketPullRequestPort = ({
     ];
     await transport.updatePullRequest({ reviewerUuids });
   },
+  changeTarget: async () => {
+    throw new PullRequestPortUnsupported({ capability: 'canChangeTarget' });
+  },
   setDraft: async () => {
     throw new PullRequestPortUnsupported({ capability: 'canSetDraft' });
   },

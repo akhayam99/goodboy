@@ -74,7 +74,6 @@ const renderShape = () =>
         settleLimit: () => undefined,
         model: { clear: () => undefined, pinFor: () => null },
         level: null,
-        toolMode: 'default',
         files: { attachments: [], onRemove: () => undefined },
       }),
     { wrapper, initialProps: { workspaceId: WORKSPACE.id } },

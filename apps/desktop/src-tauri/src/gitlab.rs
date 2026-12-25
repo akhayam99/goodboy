@@ -1245,6 +1245,7 @@ fn mr_update_payload(
     title: Option<&str>,
     description: Option<&str>,
     reviewer_ids: Option<&[i64]>,
+    target_branch: Option<&str>,
 ) -> serde_json::Value {
     let mut payload = serde_json::Map::new();
     if let Some(event) = state_event {
@@ -1258,6 +1259,9 @@ fn mr_update_payload(
     }
     if let Some(ids) = reviewer_ids {
         payload.insert("reviewer_ids".to_string(), serde_json::json!(ids));
+    }
+    if let Some(branch) = target_branch {
+        payload.insert("target_branch".to_string(), serde_json::json!(branch));
     }
     serde_json::Value::Object(payload)
 }
@@ -1284,7 +1288,7 @@ pub async fn gitlab_update_mr_state(
 ) -> Result<GitlabMergeRequest, GitlabError> {
     let token = read_bound_token(&workspace_id, project_id.as_deref(), &host, &cache)?;
     let encoded = encode_project_path(&project_path);
-    let payload = mr_update_payload(state_event.as_deref(), title.as_deref(), None, None);
+    let payload = mr_update_payload(state_event.as_deref(), title.as_deref(), None, None, None);
     if is_empty_payload(&payload) {
         return Err(GitlabError::InvalidInput(
             "merge request update needs a state event or a title".to_string(),
@@ -1311,6 +1315,7 @@ pub async fn gitlab_update_mr(
     title: Option<String>,
     description: Option<String>,
     reviewer_ids: Option<Vec<i64>>,
+    target_branch: Option<String>,
     cache: State<'_, GitlabTokenCache>,
 ) -> Result<GitlabMergeRequest, GitlabError> {
     let token = read_bound_token(&workspace_id, project_id.as_deref(), &host, &cache)?;
@@ -1320,10 +1325,11 @@ pub async fn gitlab_update_mr(
         title.as_deref(),
         description.as_deref(),
         reviewer_ids.as_deref(),
+        target_branch.as_deref(),
     );
     if is_empty_payload(&payload) {
         return Err(GitlabError::InvalidInput(
-            "merge request update needs a title, a description or reviewers".to_string(),
+            "merge request update needs a title, a description, reviewers or a target".to_string(),
         ));
     }
     send_json(
@@ -2105,43 +2111,59 @@ mod tests {
 
     #[test]
     fn mr_update_payload_carries_only_the_supplied_fields() {
-        let closing = mr_update_payload(Some("close"), None, None, None);
+        let closing = mr_update_payload(Some("close"), None, None, None, None);
         assert_eq!(closing["state_event"], "close");
         assert!(closing.get("title").is_none());
 
-        let retitle = mr_update_payload(None, Some("Draft: ship it"), None, None);
+        let retitle = mr_update_payload(None, Some("Draft: ship it"), None, None, None);
         assert_eq!(retitle["title"], "Draft: ship it");
         assert!(retitle.get("state_event").is_none());
 
         assert_eq!(
-            mr_update_payload(None, None, None, None),
+            mr_update_payload(None, None, None, None, None),
             serde_json::json!({})
         );
     }
 
     #[test]
     fn mr_update_payload_carries_a_description_and_reviewers_only_when_supplied() {
-        let described = mr_update_payload(None, None, Some("Key the guard on the event id"), None);
+        let described = mr_update_payload(
+            None,
+            None,
+            Some("Key the guard on the event id"),
+            None,
+            None,
+        );
         assert_eq!(described["description"], "Key the guard on the event id");
         assert!(described.get("title").is_none());
         assert!(described.get("reviewer_ids").is_none());
 
-        let reviewed = mr_update_payload(None, None, None, Some(&[7, 9]));
+        let reviewed = mr_update_payload(None, None, None, Some(&[7, 9]), None);
         assert_eq!(reviewed["reviewer_ids"], serde_json::json!([7, 9]));
         assert!(reviewed.get("description").is_none());
     }
 
     #[test]
+    fn mr_update_payload_names_only_the_new_target() {
+        assert_eq!(
+            mr_update_payload(None, None, None, None, Some("release/2.4")),
+            serde_json::json!({ "target_branch": "release/2.4" })
+        );
+    }
+
+    #[test]
     fn mr_update_payload_with_an_empty_reviewer_list_clears_the_reviewers() {
-        let cleared = mr_update_payload(None, None, None, Some(&[]));
+        let cleared = mr_update_payload(None, None, None, Some(&[]), None);
         assert_eq!(cleared, serde_json::json!({ "reviewer_ids": [] }));
         assert!(!is_empty_payload(&cleared));
-        assert!(is_empty_payload(&mr_update_payload(None, None, None, None)));
+        assert!(is_empty_payload(&mr_update_payload(
+            None, None, None, None, None
+        )));
     }
 
     #[test]
     fn mr_update_payload_keeps_an_empty_description_so_it_can_be_cleared() {
-        let cleared = mr_update_payload(None, None, Some(""), None);
+        let cleared = mr_update_payload(None, None, Some(""), None, None);
         assert_eq!(cleared, serde_json::json!({ "description": "" }));
     }
 

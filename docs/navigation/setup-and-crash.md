@@ -92,7 +92,10 @@ wizard })`; `nav` (`WizardNav` in `wizardSteps.ts`) carries `goNext`, `goBack`,
    when a sign-in or install terminal ends and on Check now, one agent at a time
    (`useAgentDetection`, `probeAgent`), dropping an older check's answer. Continue
    needs one ready agent (`readyAgents()`) and saves the default (`agents.default`),
-   which the new workspace takes as its default provider. API key providers sit
+   which the new workspace takes as its default provider. The default is your pick,
+   the saved one, the first ready agent in the workspace's provider order, or the
+   agent that was ready alone. With several ready and none of these, Continue waits
+   until you press Make default. API key providers sit
    behind Use an API key instead.
 2. **Workspace** is `NewWorkspaceForm` in first-run mode
    ([home-and-drawer.md](home-and-drawer.md#starting-a-project-from-nothing)). There

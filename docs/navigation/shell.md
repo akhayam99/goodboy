@@ -357,8 +357,10 @@ On macOS the app has seven menus:
 | Help    | Guide, What's New, Keyboard Shortcuts, Report a Bug                                                        |
 
 One table lays them out (`SECTIONS` in `src-tauri/src/app_menu.rs`). A row is a
-native item (About, Quit, Undo, Cut, Copy, Paste, Select All, Full Screen,
-Minimize, Zoom) or a command with an id, a title-case label and an optional combo.
+native item (About, Undo, Cut, Copy, Paste, Select All, Full Screen,
+Minimize, Zoom), a command with an id, a title-case label and an optional combo,
+or `Row::Quit`, which Rust answers itself (`app_quit.rs`,
+[traps/rust.md](../traps/rust.md)).
 
 1. A command row emits `goodboy://menu` with `{ id }` to the focused window.
 2. `useMenuCommands`, mounted by `useAppShortcuts`, is the one listener;

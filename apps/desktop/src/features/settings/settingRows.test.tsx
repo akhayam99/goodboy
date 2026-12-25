@@ -251,7 +251,6 @@ const RULES_SECTIONS: ReadonlyArray<RulesSection> = [
 const NOT_SHOWN_AT_REST: ReadonlySet<string> = new Set([
   'reply-template-fixed',
   'reply-template-no-change',
-  'parallel-agents',
 ]);
 
 describe('setting rows that live on the Rules tab', () => {

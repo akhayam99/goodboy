@@ -9,7 +9,7 @@ import {
   Notice,
   useEscapeLayer,
 } from '@goodboy/ui';
-import type { ProviderId } from '@goodboy/types';
+import type { ProviderId, ProviderPolicy } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
@@ -35,16 +35,25 @@ type DefaultParams = {
   readonly chosen: ProviderId | null;
   readonly saved: ProviderId | null;
   readonly ready: ReadonlyArray<ProviderId>;
+  readonly policy: ProviderPolicy | null;
+  readonly first: ProviderId | null;
 };
 
-const defaultOf = ({ chosen, saved, ready }: DefaultParams): ProviderId | null => {
+const defaultOf = ({ chosen, saved, ready, policy, first }: DefaultParams): ProviderId | null => {
   if (chosen !== null && ready.includes(chosen)) {
     return chosen;
   }
   if (saved !== null && ready.includes(saved)) {
     return saved;
   }
-  return ready[0] ?? null;
+  const ordered = policy?.find((entry) => entry.state === 'on' && ready.includes(entry.id));
+  if (ordered !== undefined) {
+    return ordered.id;
+  }
+  if (first !== null && ready.includes(first)) {
+    return first;
+  }
+  return ready.length === 1 ? (ready[0] ?? null) : null;
 };
 
 type LeadParams = {
@@ -65,12 +74,19 @@ export const AgentsStep = ({ mode, isLocked, onBack, onDone, setBusy }: Props) =
   const { rows, ready, detection } = useAgentRows();
   const connectProvider = useAppStore((state) => state.connectProvider);
   const cancelProviderConnect = useAppStore((state) => state.cancelProviderConnect);
+  const policy = useAppStore((state) =>
+    state.currentWorkspaceId === null
+      ? null
+      : (state.workspaceOverrides[state.currentWorkspaceId]?.providerPool ?? null),
+  );
   const [saved, setSaved] = useState<ProviderId | null>(null);
   const [chosen, setChosen] = useState<ProviderId | null>(null);
   const [openId, setOpenId] = useState<AgentProviderId | null | undefined>(undefined);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const reasonId = useId();
+
+  const [first, setFirst] = useState<ProviderId | null>(null);
 
   useEffect(() => {
     let isDisposed = false;
@@ -86,8 +102,13 @@ export const AgentsStep = ({ mode, isLocked, onBack, onDone, setBusy }: Props) =
   }, []);
 
   const readyCount = ready.length;
-  const defaultId = defaultOf({ chosen, saved, ready });
+  const defaultId = defaultOf({ chosen, saved, ready, policy, first });
   const isAnswered = rows.every((row) => row.state !== 'looking');
+  const [only] = ready;
+  const alone = isAnswered && readyCount === 1 && only !== undefined ? only : null;
+  useEffect(() => {
+    setFirst((known) => known ?? alone);
+  }, [alone]);
   const firstMissing = rows.find((row) => row.state === 'missing')?.id ?? null;
   const autoOpen = isAnswered && readyCount === 0 ? firstMissing : null;
   const effectiveOpen = openId === undefined ? autoOpen : openId;
@@ -97,6 +118,7 @@ export const AgentsStep = ({ mode, isLocked, onBack, onDone, setBusy }: Props) =
     mode,
     readyCount,
     hasFailed: error !== null,
+    isDefaultOpen: defaultId === null,
   });
   const isBlocked = isLocked || isSaving;
   const canContinue = readyCount > 0 && defaultId !== null && !isBlocked;

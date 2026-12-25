@@ -52,6 +52,23 @@ describe('githubPullRequestPort writes', () => {
     expect(calls).toEqual([['pr', 'edit', '318', '--add-reviewer', 'kenji-w,omar-t']]);
   });
 
+  it('changes the target through the api and refuses an answer that kept the old one', async () => {
+    const answer =
+      (ref: string): RunnerOverride =>
+      (args) =>
+        args.includes('PATCH') ? jsonOk({ base: { ref } }) : null;
+    const { port, calls } = portOf({ override: answer('release/2.4') });
+    await port.changeTarget({ target: 'release/2.4' });
+    expect(calls).toEqual([
+      ['api', `repos/${GITHUB_PR_REPO}/pulls/318`, '-X', 'PATCH', '-f', 'base=release/2.4'],
+    ]);
+
+    const kept = portOf({ override: answer('main') });
+    await expect(kept.port.changeTarget({ target: 'release/2.4' })).rejects.toBeInstanceOf(
+      PullRequestPortError,
+    );
+  });
+
   it('marks ready and converts to a draft with gh pr ready', async () => {
     const { port, calls } = portOf();
     await port.setDraft({ isDraft: false });

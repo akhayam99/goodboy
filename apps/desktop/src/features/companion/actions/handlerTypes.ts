@@ -59,7 +59,7 @@ export type StoreHandlerParams<Action> = {
 
 export type StartLaunchParams = {
   readonly sessionId: SessionId;
-  readonly mode: ClaudePermissionMode;
+  readonly mode: ClaudePermissionMode | null;
   readonly startKind: StartKind;
   readonly preset: Workflow | null;
   readonly ask: string;

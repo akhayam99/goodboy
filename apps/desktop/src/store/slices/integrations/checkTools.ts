@@ -30,7 +30,11 @@ const TOOL_CHECKS = createLatestOnly();
 
 const isFresh = ({ get, credentialId, nowMs }: FreshParams): boolean => {
   const check = get().integrationKeyChecks[credentialId];
-  return check !== undefined && nowMs - check.checkedAt < CHECK_INTERVAL_MS;
+  return (
+    check !== undefined &&
+    check.status !== 'unanswered' &&
+    nowMs - check.checkedAt < CHECK_INTERVAL_MS
+  );
 };
 
 const withCheckError = ({
@@ -62,7 +66,7 @@ export const checkTools = ({ set, get }: SliceDeps) => {
       request: async (): Promise<CheckResult> => {
         const results = await Promise.allSettled([
           get().refreshGithubConnection({ workspaceId }),
-          ...due.map((credentialId) => get().checkIntegrationKey({ credentialId })),
+          ...due.map((credentialId) => get().checkIntegrationKey({ workspaceId, credentialId })),
         ]);
         const failure = results.find(
           (result): result is PromiseRejectedResult => result.status === 'rejected',

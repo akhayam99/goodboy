@@ -141,7 +141,7 @@ describe('ToolsStep', () => {
   it('names Connections, not Settings, as the page for later', () => {
     render(step({ workspaceId: ACME, projects: [ACME_WEB] }));
 
-    expect(screen.queryByText(/Connections has the same page for later\./)).not.toBeNull();
+    expect(screen.queryByText(/Accounts has the same page for later\./)).not.toBeNull();
     expect(screen.queryByText(/Settings has the same page/)).toBeNull();
   });
 

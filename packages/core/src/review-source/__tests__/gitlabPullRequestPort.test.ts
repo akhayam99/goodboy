@@ -444,6 +444,12 @@ describe('gitlabPullRequestPort writes', () => {
     expect(fake.updates).toEqual([{ reviewerIds: [7] }]);
   });
 
+  it('sends only the new target branch', async () => {
+    const { port, fake } = portOf();
+    await port.changeTarget({ target: 'release/2.4' });
+    expect(fake.updates).toEqual([{ targetBranch: 'release/2.4' }]);
+  });
+
   it('skips an empty request', async () => {
     const { port, fake } = portOf();
     await port.requestReviewers({ logins: [' '] });

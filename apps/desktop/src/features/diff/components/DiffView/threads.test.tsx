@@ -512,6 +512,22 @@ describe('the file header', () => {
     expect(onToggle).toHaveBeenCalledWith(FILE, true);
   });
 
+  it('keeps a marked file folded and its box off while its content is being read', () => {
+    const onToggle = vi.fn();
+    const { rerender } = renderWithMenu(
+      <DiffView files={[FILE]} viewed={{ stateOf: () => 'checking', onToggle }} />,
+    );
+
+    const box = within(headerOf()).getByRole('checkbox', { name: 'Viewed' });
+    expect(box.matches(':checked')).toBe(false);
+    expect(box.hasAttribute('disabled')).toBe(true);
+    within(headerOf()).getByRole('button', { name: /^Expand/ });
+
+    rerender(<DiffView files={[FILE]} viewed={{ stateOf: () => 'stale', onToggle }} />);
+
+    within(headerOf()).getByRole('button', { name: /^Collapse/ });
+  });
+
   it('shows the whole file in place from its icon when the page gives no drawer', async () => {
     const loadFileSides = vi.fn(async () => ({
       old: 'a\nb\nc',

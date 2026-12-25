@@ -96,6 +96,7 @@ export type GitlabPullRequestTransport = Readonly<{
     readonly title?: string;
     readonly description?: string;
     readonly reviewerIds?: ReadonlyArray<number>;
+    readonly targetBranch?: string;
   }) => Promise<void>;
   setState: (params: { readonly stateEvent: GitlabMergeStateEvent }) => Promise<void>;
   merge: (params: {
@@ -467,6 +468,10 @@ export const gitlabPullRequestPort = ({
       await write(() =>
         transport.updateMergeRequest({ reviewerIds: [...new Set([...current, ...added])] }),
       );
+    },
+    changeTarget: async ({ target }) => {
+      requirePullRequestCapability({ capabilities, capability: 'canChangeTarget' });
+      await write(() => transport.updateMergeRequest({ targetBranch: target }));
     },
     setDraft: async ({ isDraft }) => {
       requirePullRequestCapability({ capabilities, capability: 'canSetDraft' });

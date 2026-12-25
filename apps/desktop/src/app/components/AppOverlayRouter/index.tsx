@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import type { Session, Workspace } from '@goodboy/types';
 import { DeleteSessionOverlay } from './DeleteSessionOverlay';
 import { WorkspaceLauncher } from '../../../features/workspace/components/WorkspaceLauncher';
+import { AppQuitSheet } from '../../../features/workspace/components/AppQuitSheet';
 import { WindowCloseSheet } from '../../../features/workspace/components/WindowCloseSheet';
 import { BrowserLinkDoors } from '../../../features/browser/components/BrowserLinkDoors';
 import type { SettingsScopeChange } from '../../../features/settings/settingsFocus';
@@ -72,6 +73,7 @@ export const AppOverlayRouter = ({
         <AppScopeOverlays studio={launcherStudio} palette={palette} closePalette={closePalette} />
         <OnboardingWizard isMainWindow={isInMainWindow} />
         <WindowCloseSheet />
+        <AppQuitSheet />
       </Suspense>
     );
   }
@@ -88,6 +90,7 @@ export const AppOverlayRouter = ({
       ) : null}
       <OnboardingWizard isMainWindow={isInMainWindow} />
       <WindowCloseSheet />
+      <AppQuitSheet />
       <BrowserLinkDoors />
     </Suspense>
   );

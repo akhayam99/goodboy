@@ -71,13 +71,14 @@ export const gitlabPullRequestTransport = ({
       guarded(() => gitlabMrDiff(workspaceId, host, projectPath, mrIid, projectId)),
     readApprovals: () => guarded(() => gitlabMrApprovalState(target)),
     readPipelineJobs: () => guarded(() => gitlabMrPipelineJobs(target)),
-    updateMergeRequest: ({ title, description, reviewerIds }) =>
+    updateMergeRequest: ({ title, description, reviewerIds, targetBranch }) =>
       guarded(async () => {
         await gitlabUpdateMr({
           ...target,
           ...(title === undefined ? {} : { title }),
           ...(description === undefined ? {} : { description }),
           ...(reviewerIds === undefined ? {} : { reviewerIds }),
+          ...(targetBranch === undefined ? {} : { targetBranch }),
         });
       }),
     setState: ({ stateEvent }) =>

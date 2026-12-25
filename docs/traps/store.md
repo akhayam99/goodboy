@@ -33,7 +33,7 @@ Rust decides `safe`, `dirty`, `writing`, `operation`, `not-tracked` and `unavail
 
 ### A tool's health has one author
 
-An integration's tile word, door dot, page head and Key missing chip all read `integrationKeyChecks`, written by `checkIntegrationKey`; a reader of the keychain drifts. A tool page's Disconnect is the header menu verb, so `IntegrationConnectedRow` takes `hasHeaderDisconnect` there and keeps its own icon only where no page menu exists (the onboarding step, GitHub's account rows). A provider page's `providerAccountChip` reads `providerRailStatus` with the usage window ignored, so the chip stays `Working` while the dot warns of a nearly used window.
+An integration's tile word, door dot, page head and the Key missing or Key refused chip all read `integrationKeyChecks`, written by `checkIntegrationKey`; a reader of the keychain drifts, because a key that ended is still in the keychain. A tool page's Disconnect is the header menu verb, so `IntegrationConnectedRow` takes `hasHeaderDisconnect` there and keeps its own icon only where no page menu exists (the onboarding step, GitHub's account rows). A provider page's `providerAccountChip` reads `providerRailStatus` with the usage window ignored, so the chip stays `Working` while the dot warns of a nearly used window.
 
 ### `RoutingPicker` hands the whole route in one call
 

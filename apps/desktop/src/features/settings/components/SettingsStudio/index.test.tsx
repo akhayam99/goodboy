@@ -217,13 +217,13 @@ describe('SettingsStudio', () => {
     render(
       <SettingsStudio
         onScopeChange={vi.fn()}
-        focus={{ scope: 'workspace', section: 'general', row: 'parallel-agents' }}
+        focus={{ scope: 'workspace', section: 'general', row: 'stops-for-ok' }}
         onClose={vi.fn()}
       />,
     );
 
     expect(state.navigate).toHaveBeenCalledWith({
-      studio: { kind: 'workspace', tab: 'rules', section: 'initiative', row: 'parallel-agents' },
+      studio: { kind: 'workspace', tab: 'rules', section: 'initiative', row: 'stops-for-ok' },
       mode: 'replace',
     });
   });

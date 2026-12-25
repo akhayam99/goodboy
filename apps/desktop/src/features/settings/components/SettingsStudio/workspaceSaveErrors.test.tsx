@@ -28,7 +28,6 @@ import { LevelBand } from '../../../workflows/components/WorkflowRulesPanel/Leve
 import { ReplyLengthBand } from '../../../workflows/components/WorkflowRulesPanel/ReplyLengthBand';
 import { SpendBand } from '../../../workflows/components/WorkflowRulesPanel/SpendBand';
 import { EveryRunModels } from '../../../workflows/components/EveryRun/EveryRunModels';
-import { RunsAdvancedBand } from './RunsAdvancedBand';
 
 import type { WorkspaceId } from '@goodboy/types';
 
@@ -43,7 +42,6 @@ const EveryRun = ({ workspaceId }: EveryRunProps) => (
     <ReplyLengthBand workspaceId={workspaceId} />
     <EveryRunModels workspaceId={workspaceId} />
     <GuidanceBand workspaceId={workspaceId} />
-    <RunsAdvancedBand workspaceId={workspaceId} />
   </>
 );
 import { WorkspaceReviewRepliesSection } from './WorkspaceReviewRepliesSection';
@@ -209,19 +207,17 @@ describe('workspace page save errors', () => {
 
   it('keeps only the latest change when an older one fails after it', async () => {
     render(<Pages />);
-    fireEvent.click(screen.getByRole('button', { name: 'Advanced' }));
-    const parallel = screen.getByRole('switch', { name: 'Parallel agents' });
 
-    fireEvent.click(parallel);
-    fireEvent.click(parallel);
-    expect(parallel.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(attribution());
+    fireEvent.click(attribution());
+    expect(attribution().getAttribute('aria-checked')).toBe('true');
 
     await answer({ index: 0, isOk: false });
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(parallel.getAttribute('aria-checked')).toBe('false');
+    expect(attribution().getAttribute('aria-checked')).toBe('true');
 
     await answer({ index: 1, isOk: true });
-    expect(calls[1]?.patch.patch).toEqual({ parallelAgents: false });
+    expect(calls[1]?.patch.patch).toEqual({ attributionFooter: true });
     expect(screen.queryByRole('alert')).toBeNull();
     expect(reportError).not.toHaveBeenCalled();
   });

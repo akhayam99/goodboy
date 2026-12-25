@@ -124,10 +124,10 @@ describe('createSession permission mode', () => {
   });
 
   it('falls back to Ask first when the workspace names no default', async () => {
-    const session = await startSession({
-      workspaceId: WORKSPACE_ID,
-      workspace: buildStoryWorkspace({ id: WORKSPACE_ID }),
+    const { defaultPermissionMode: _unset, ...workspace } = buildStoryWorkspace({
+      id: WORKSPACE_ID,
     });
+    const session = await startSession({ workspaceId: WORKSPACE_ID, workspace });
 
     expect(session.permissionMode).toBe('default');
     expectPersisted({ permissionMode: 'default' });

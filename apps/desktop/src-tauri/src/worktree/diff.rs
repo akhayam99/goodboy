@@ -336,6 +336,13 @@ fn untracked_new_file_diffs(p: &Path) -> String {
     out
 }
 
+fn untracked_binary_lines(p: &Path, rel: &str) -> String {
+    let index = git_plain_paths(p, &["hash-object", "--", rel])
+        .map(|oid| format!("index 0000000..{}\n", oid.trim()))
+        .unwrap_or_default();
+    format!("{index}Binary files /dev/null and b/{rel} differ\n")
+}
+
 fn untracked_new_file_diff_for(p: &Path, rel: &str) -> String {
     let listed = git_plain_paths(
         p,
@@ -357,13 +364,13 @@ fn untracked_new_file_diff_for(p: &Path, rel: &str) -> String {
         }
     };
     if bytes.contains(&0) {
-        out.push_str(&format!("Binary files /dev/null and b/{rel} differ\n"));
+        out.push_str(&untracked_binary_lines(p, rel));
         return out;
     }
     let content = match String::from_utf8(bytes) {
         Ok(s) => s,
         Err(_) => {
-            out.push_str(&format!("Binary files /dev/null and b/{rel} differ\n"));
+            out.push_str(&untracked_binary_lines(p, rel));
             return out;
         }
     };

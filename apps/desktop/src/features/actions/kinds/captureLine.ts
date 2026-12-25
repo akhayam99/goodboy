@@ -64,12 +64,12 @@ export const CAPTURE_LINE_KIND: ObjectKindDefinition<CaptureLineActionTarget, Ca
     {
       id: 'captureLine.snoozeTomorrow',
       label: ({ facts }) =>
-        `Snooze to tomorrow ${formatClock({ at: facts.snooze.tomorrowMorning })}`,
+        `Snooze to ${facts.snooze.nextMorningName} ${formatClock({ at: facts.snooze.nextMorning })}`,
       icon: Clock,
       group: 'act',
       isUndoable: true,
       when: ({ facts }) => isSnoozable({ facts }),
-      run: ({ facts, env }) => snooze({ facts, env, until: facts.snooze.tomorrowMorning }),
+      run: ({ facts, env }) => snooze({ facts, env, until: facts.snooze.nextMorning }),
     },
     {
       id: 'captureLine.edit',

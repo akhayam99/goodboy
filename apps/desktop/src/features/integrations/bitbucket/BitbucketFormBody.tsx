@@ -86,8 +86,17 @@ export const BitbucketFormBody = ({
       }}
       isConfigComplete={normalizedSlug !== '' && trimmedEmail !== ''}
       note={{
-        label: 'Bitbucket Cloud only',
-        body: <p>Bitbucket Cloud only. An app password works too.</p>,
+        label: 'Which token',
+        body: (
+          <>
+            <p>Press Create API token with scopes, then pick Bitbucket.</p>
+            <p>
+              Tick read for user, workspace, repository and pull request, and write for pull
+              request.
+            </p>
+            <p>It works with Bitbucket Cloud only.</p>
+          </>
+        ),
       }}
       shouldAutoFocus={shouldAutoFocus}
       onCredentialSelect={(credential) => {

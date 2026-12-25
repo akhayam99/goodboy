@@ -40,6 +40,13 @@ pub struct LiveTurns {
 }
 
 impl LiveTurns {
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    pub fn count(&self) -> usize {
+        let mut runs = lock_or_recover(&self.spawning.0).clone();
+        runs.extend(lock_or_recover(&self.live).keys().cloned());
+        runs.len()
+    }
+
     pub fn is_live(&self, run_id: &str) -> bool {
         lock_or_recover(&self.spawning.0).contains(run_id)
             || lock_or_recover(&self.live).contains_key(run_id)

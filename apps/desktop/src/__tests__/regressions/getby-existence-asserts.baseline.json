@@ -148,7 +148,7 @@
   "apps/desktop/src/features/inbox/components/InboxStudio/index.test.tsx": 24,
   "apps/desktop/src/features/inbox/components/InboxStudio/TaskGroupRows.test.tsx": 3,
   "apps/desktop/src/features/inbox/hooks/useRecordFrame/index.test.tsx": 2,
-  "apps/desktop/src/features/integrations/bitbucket/BitbucketFormBody.test.tsx": 6,
+  "apps/desktop/src/features/integrations/bitbucket/BitbucketFormBody.test.tsx": 5,
   "apps/desktop/src/features/integrations/bitbucket/BitbucketStudio/usePrVerbs/index.test.tsx": 1,
   "apps/desktop/src/features/integrations/components/ConnectForm/index.test.tsx": 7,
   "apps/desktop/src/features/integrations/components/ConnectSteps/index.test.tsx": 3,

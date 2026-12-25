@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type {
   MountId,
@@ -8,12 +8,11 @@ import type {
   SessionId,
 } from '@goodboy/types';
 import { openLink } from '../../../open/openLink';
-import { useAppStore } from '../../../../store';
+import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { captureStartHint } from '../../../../store/slices/startHints/captureStartHint';
 import { START_HINT_SCOPES } from '../../../../store/slices/startHints/startHintScopes';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { modelLabel } from '../../../chat/utils/chat-constants';
-import type { ItemWorkState } from '../../../live-state/itemWork/itemWorkWords';
 import { analyzeFailingChecks } from '../../checks/analyzeFailingChecks';
 import { causeSentenceOf } from '../../checks/causeSentenceOf';
 import { checkAnalysisOf } from '../../checks/checkAnalysisOf';
@@ -24,13 +23,17 @@ import { checkRowResultOf } from '../../checks/checkRowResultOf';
 import { startCheckFix } from '../../checks/startCheckFix';
 import { useCheckChain } from '../../hooks/useCheckChain';
 import { useCheckFixPush } from '../../hooks/useCheckFixPush';
+import { useCheckRerun } from '../../hooks/useCheckRerun';
 import { useCheckWorkLock } from '../../hooks/useCheckWorkLock';
 import { AnalyzedCheckWork } from '../AnalyzedCheckWork';
 import { CheckAnalysisHint } from '../CheckAnalysisHint';
 import type { StartParams } from '../CheckAnalysisDrawer/ProposedFix';
 import { CheckProposalInline } from '../CheckProposalInline';
+import { CheckRerunButton } from '../CheckRerunButton';
+import { CheckRerunFailure } from '../CheckRerunFailure';
 import { CheckResultAction } from '../CheckResultAction';
 import { CheckLogInline } from './CheckLogInline';
+import type { RenderRow, ResultParams } from './rowParts';
 import { useCheckLog } from './useCheckLog';
 
 type Props = {
@@ -41,25 +44,6 @@ type Props = {
   readonly url: string;
   readonly renderRow: RenderRow;
 };
-
-type RowParts = {
-  readonly footnote?: string;
-  readonly work: ReactNode;
-  readonly isAgentWorking: boolean;
-  readonly action: ReactNode;
-  readonly hint: ReactNode;
-  readonly isExpanded?: boolean;
-  readonly controlsId?: string;
-  readonly onOpen: () => void;
-};
-
-type RenderRow = (parts: RowParts) => ReactNode;
-
-type ResultParams = {
-  readonly state: ItemWorkState;
-};
-
-const NO_EVENTS = [] as const;
 
 export const AnalyzedCheckRow = ({
   sessionId,
@@ -89,6 +73,7 @@ export const AnalyzedCheckRow = ({
     check,
     isUnanalyzed: chain.state === 'none',
   });
+  const rerun = useCheckRerun({ sessionId, mountId, check, pullRequest });
   const logId = useId();
   const pending = usePendingAction({ sessionId });
   const analyzeKey = `check.analyze:${mountId}:${url}`;
@@ -148,7 +133,7 @@ export const AnalyzedCheckRow = ({
   const analysis =
     chain.debugger === null
       ? null
-      : checkAnalysisOf({ agent: chain.debugger, events: events ?? NO_EVENTS, turnState });
+      : checkAnalysisOf({ agent: chain.debugger, events: events ?? EMPTY_ARRAY, turnState });
   const facts = {
     chain: chain.state,
     fixStatus: chain.fix?.status ?? null,
@@ -184,6 +169,41 @@ export const AnalyzedCheckRow = ({
     }
     log.toggle();
   };
+  const work = isLogInline ? (
+    <CheckLogInline
+      id={logId}
+      sessionId={sessionId}
+      url={check.detailsUrl ?? url}
+      reading={log.reading}
+    />
+  ) : workState === null ? null : (
+    <div className="flex min-w-0 flex-col gap-tight">
+      <AnalyzedCheckWork
+        sessionId={sessionId}
+        chain={chain}
+        state={workState}
+        detail={result?.detail ?? null}
+      />
+      {!isProposalShown || analysis === null || proposal === null ? null : (
+        <CheckProposalInline
+          sessionId={sessionId}
+          hintScope={hintScope}
+          checkName={check.name}
+          finding={analysis.finding}
+          proposal={proposal}
+          options={analysis.options}
+          isStarting={isFixStarting}
+          onStart={startFix}
+          onDismiss={() => {
+            if (chain.debugger !== null) {
+              dismissCheckProposal({ sessionId, agentId: chain.debugger.id });
+            }
+            setIsReviewOpen(false);
+          }}
+        />
+      )}
+    </div>
+  );
   return renderRow({
     ...(chain.state !== 'none'
       ? { footnote: 'Click to open the Debugger' }
@@ -193,56 +213,32 @@ export const AnalyzedCheckRow = ({
     ...(chain.state === 'none' && log.isReadable && { isExpanded: isLogInline }),
     ...(isLogInline && { controlsId: logId }),
     onOpen: openRow,
-    work: isLogInline ? (
-      <CheckLogInline
-        id={logId}
-        sessionId={sessionId}
-        url={check.detailsUrl ?? url}
-        reading={log.reading}
-      />
-    ) : workState === null ? null : (
-      <div className="flex min-w-0 flex-col gap-tight">
-        <AnalyzedCheckWork
-          sessionId={sessionId}
-          chain={chain}
-          state={workState}
-          detail={result?.detail ?? null}
-        />
-        {!isProposalShown || analysis === null || proposal === null ? null : (
-          <CheckProposalInline
-            sessionId={sessionId}
-            hintScope={hintScope}
-            checkName={check.name}
-            finding={analysis.finding}
-            proposal={proposal}
-            options={analysis.options}
-            isStarting={isFixStarting}
-            onStart={startFix}
-            onDismiss={() => {
-              if (chain.debugger !== null) {
-                dismissCheckProposal({ sessionId, agentId: chain.debugger.id });
-              }
-              setIsReviewOpen(false);
-            }}
-          />
-        )}
-      </div>
-    ),
+    work:
+      rerun.failure === null ? (
+        work
+      ) : (
+        <CheckRerunFailure reason={rerun.failure}>{work}</CheckRerunFailure>
+      ),
     isAgentWorking: workState === 'analyzing' || workState === 'fixing',
     action: isDrawerOpen ? null : (
-      <CheckResultAction
-        action={settled === null ? 'none' : resultOf({ state: settled }).action}
-        lock={lock}
-        analyzeTooltip={`Start a Debugger on this failure with ${modelLabel(routing.model, routing.provider)} at ${routing.effort} effort`}
-        isAnalyzeStarting={isAnalyzeStarting}
-        isFixStarting={isFixStarting}
-        isPushing={checkFixPush.isPushing}
-        isReviewOpen={isProposalShown}
-        onAnalyze={analyze}
-        onToggleReview={() => setIsReviewOpen((isOpen) => !isOpen)}
-        onPush={() => void checkFixPush.push()}
-        onRetryFix={() => startFix({ optionKey: undefined })}
-      />
+      <>
+        {result !== null && result.action === null ? null : (
+          <CheckRerunButton checkName={check.name} rerun={rerun} />
+        )}
+        <CheckResultAction
+          action={settled === null ? 'none' : resultOf({ state: settled }).action}
+          lock={lock}
+          analyzeTooltip={`Start a Debugger on this failure with ${modelLabel(routing.model, routing.provider)} at ${routing.effort} effort`}
+          isAnalyzeStarting={isAnalyzeStarting}
+          isFixStarting={isFixStarting}
+          isPushing={checkFixPush.isPushing}
+          isReviewOpen={isProposalShown}
+          onAnalyze={analyze}
+          onToggleReview={() => setIsReviewOpen((isOpen) => !isOpen)}
+          onPush={() => void checkFixPush.push()}
+          onRetryFix={() => startFix({ optionKey: undefined })}
+        />
+      </>
     ),
     hint: (
       <CheckAnalysisHint

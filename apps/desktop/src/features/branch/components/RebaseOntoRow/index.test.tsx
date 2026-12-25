@@ -18,8 +18,8 @@ vi.mock('../../../worktree/worktree', async () => {
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { brandId, type MountId, type SessionId } from '@goodboy/types';
-import { aSession } from '@goodboy/types/testing';
+import { brandId, type MountId, type ProjectId, type SessionId } from '@goodboy/types';
+import { aProject, aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -31,6 +31,8 @@ import { RebaseOntoRow } from '.';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-ledger-export' });
 const MOUNT_ID = brandId<MountId>({ value: 'mount-payments-api' });
+
+const PROJECT_ID = brandId<ProjectId>({ value: 'project-payments-api' });
 
 let store: StoryStore;
 const rebaseBranch = vi.fn(async (_params: unknown) => 'rebased' as const);
@@ -79,6 +81,36 @@ describe('RebaseOntoRow', () => {
       }),
     );
     expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts on the base of the branch, so the usual rebase needs no pick', async () => {
+    store.setState({
+      projects: [aProject({ id: PROJECT_ID, baseBranch: 'main' })],
+      sessionProjectMounts: {
+        [SESSION_ID]: [
+          {
+            mountId: MOUNT_ID,
+            sessionId: SESSION_ID,
+            projectId: PROJECT_ID,
+            mountName: 'payments-api',
+            worktreePath: '/worktrees/payments-api',
+            lastWorktreePath: null,
+            repoRoot: '/repos/payments-api',
+            branch: 'feat/export',
+            baseBranch: null,
+            parallelIndex: 0,
+            isAttached: true,
+            diskState: 'present',
+            revision: 1,
+          },
+        ],
+      },
+    });
+    renderRow();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Rebase on main' }));
+    screen.getByRole('dialog', { name: 'Rebase onto main?' });
+    expect(rebaseBranch).not.toHaveBeenCalled();
   });
 
   it('starts nothing before a branch is picked', async () => {

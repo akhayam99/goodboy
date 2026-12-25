@@ -11,6 +11,7 @@ const PROVIDER: &str = "linear";
 
 integration_credentials::token_cache!(LinearTokenCache);
 
+const AUTHENTICATION_ERROR_TYPE: &str = "\"authentication error\"";
 const API_URL: &str = "https://api.linear.app/graphql";
 
 #[derive(Debug, Error)]
@@ -54,6 +55,11 @@ impl LinearError {
 
     fn failure(&self) -> Option<HostFailure> {
         match self {
+            LinearError::Http { body, .. } | LinearError::GraphQl(body)
+                if is_authentication_error(body) =>
+            {
+                Some(HostFailure::of_kind(HostFailureKind::BadCredentials, body))
+            }
             LinearError::Http { status, body } => {
                 Some(failure::failure_of_status(*status, None, body))
             }
@@ -74,6 +80,10 @@ impl LinearError {
             | LinearError::Secret(_) => None,
         }
     }
+}
+
+fn is_authentication_error(body: &str) -> bool {
+    body.contains(AUTHENTICATION_ERROR_TYPE)
 }
 
 fn http_failure(status: u16, retry_after_seconds: Option<u64>, body: String) -> LinearError {
@@ -1174,6 +1184,19 @@ mod tests {
         assert_eq!(limited["retryAfterSeconds"], 9);
         let graphql = serde_json::to_value(LinearError::GraphQl("x".into())).unwrap();
         assert!(graphql.get("failureKind").is_none());
+    }
+
+    #[test]
+    fn an_ended_key_reads_as_bad_credentials_whatever_status_carries_it() {
+        let body = r#"{"errors":[{"message":"Authentication required, not authenticated","extensions":{"type":"authentication error","userError":true}}]}"#;
+        for error in [
+            http_failure(400, None, body.into()),
+            http_failure(401, None, body.into()),
+            LinearError::GraphQl(body.into()),
+        ] {
+            let wire = serde_json::to_value(error).unwrap();
+            assert_eq!(wire["failureKind"], "bad_credentials");
+        }
     }
 
     #[tokio::test]

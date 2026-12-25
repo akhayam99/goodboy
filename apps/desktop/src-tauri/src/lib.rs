@@ -1,6 +1,7 @@
 mod acp;
 mod app_paths;
 mod app_platform;
+mod app_quit;
 mod artifact_folder;
 mod artifact_mirror;
 mod artifacts;
@@ -340,6 +341,7 @@ pub fn run() {
         .manage(frame_protocol::FrameStages::default())
         .manage(dropped_paths::DroppedPaths::default())
         .manage(window_close::CloseClaims::default())
+        .manage(app_quit::QuitState::default())
         .manage(window_heartbeat::Heartbeats::default())
         .manage(browser::BrowserRegistry::default())
         .manage(browser::BrowserFavicons::default())
@@ -718,6 +720,9 @@ pub fn run() {
             live_work::live_work,
             overlap::overlap_read,
             window_close::window_close_claim,
+            app_quit::app_quit_claim,
+            app_quit::app_quit_confirm,
+            app_quit::app_quit_stopped,
             window_heartbeat::window_heartbeat,
             turn::turn_delivery_lookup,
             chat::chat_turn,

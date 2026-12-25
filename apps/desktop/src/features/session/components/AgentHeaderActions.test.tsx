@@ -92,7 +92,7 @@ describe('AgentHeaderActions', () => {
   it('asks before delete in a popover anchored to the overflow, deletes through the registry and leaves the page', async () => {
     const { onDeleted } = renderFor(agentFixture({ status: 'completed' }));
     openDeleteConfirm();
-    const confirm = screen.getByRole('dialog', { name: 'Delete agent?' });
+    const confirm = screen.getByRole('dialog', { name: /^Delete the / });
     expect(confirm.closest('[data-dropdown-portal]')).not.toBeNull();
     await act(async () => {
       fireEvent.click(within(confirm).getByRole('button', { name: 'Delete' }));
@@ -109,18 +109,18 @@ describe('AgentHeaderActions', () => {
     renderFor(agentFixture({ status: 'completed' }));
     expect(screen.queryByRole('button', { name: 'Delete agent' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
-    expect(screen.queryByRole('dialog', { name: 'Delete agent?' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: /^Delete the / })).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('closes the delete confirm on Escape and returns focus to the overflow trigger', () => {
     renderFor(agentFixture({ status: 'completed' }));
     openDeleteConfirm();
-    expect(screen.getByRole('dialog', { name: 'Delete agent?' })).toBeDefined();
+    expect(screen.getByRole('dialog', { name: /^Delete the / })).toBeDefined();
 
     fireEvent.keyDown(screen.getByRole('button', { name: 'Cancel' }), { key: 'Escape' });
 
-    expect(screen.queryByRole('dialog', { name: 'Delete agent?' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: /^Delete the / })).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'More agent actions' }));
   });
 
@@ -130,7 +130,7 @@ describe('AgentHeaderActions', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.queryByRole('dialog', { name: 'Delete agent?' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: /^Delete the / })).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'More agent actions' }));
   });
 

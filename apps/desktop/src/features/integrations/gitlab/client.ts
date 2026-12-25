@@ -628,29 +628,17 @@ type UpdateMrParams = MrTarget & {
   readonly title?: string;
   readonly description?: string;
   readonly reviewerIds?: ReadonlyArray<number>;
+  readonly targetBranch?: string;
 };
 
 export const gitlabUpdateMr = async ({
-  workspaceId,
   projectId,
-  host,
-  projectPath,
-  mrIid,
-  title,
-  description,
-  reviewerIds,
-}: UpdateMrParams): Promise<GitlabMergeRequest> => {
-  return invokeCommand<GitlabMergeRequest>('gitlab_update_mr', {
-    workspaceId,
+  ...change
+}: UpdateMrParams): Promise<GitlabMergeRequest> =>
+  invokeCommand<GitlabMergeRequest>('gitlab_update_mr', {
+    ...change,
     ...(projectId != null ? { projectId } : {}),
-    host,
-    projectPath,
-    mrIid,
-    ...(title !== undefined && { title }),
-    ...(description !== undefined && { description }),
-    ...(reviewerIds !== undefined && { reviewerIds }),
   });
-};
 
 export type GitlabMergeSettings = {
   mergeMethod: string;

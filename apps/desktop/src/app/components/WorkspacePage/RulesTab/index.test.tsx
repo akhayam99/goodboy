@@ -35,7 +35,7 @@ const WAIT = { timeout: 15_000 };
 const BANDS_OF: Readonly<Record<RulesSection, ReadonlyArray<string>>> = {
   'about-you': ['About you', NAMES.howAgentsAnswer],
   guidance: ['Guidance', 'Projects'],
-  initiative: ['New runs', NAMES.pullRequestsAndMerging, 'Advanced'],
+  initiative: ['New runs', NAMES.pullRequestsAndMerging],
   permissions: [DEFAULT_MODE_COPY.band, 'Rules', 'Recent decisions'],
   spending: [NAMES.spendEachRun, PROVIDER_LIMITS_COPY.band],
   trust: ['Repository agent config', 'Secrets in saved scripts'],

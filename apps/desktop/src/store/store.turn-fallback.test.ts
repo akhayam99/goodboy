@@ -339,6 +339,7 @@ describe('sendTurn, provider failure fallback', () => {
     vi.mocked(dbMod.getSessionById).mockResolvedValue(
       buildStorySession({ id: SESSION_ID, workspaceId: WORKSPACE_ID, goal: 'lead fallback' }),
     );
+    vi.mocked(dbMod.getWorkspaceById).mockResolvedValue(buildStoryWorkspace({ id: WORKSPACE_ID }));
     vi.mocked(dbMod.getWorkspaceValue).mockResolvedValue(null);
     storySpies.runTurn.mockImplementationOnce(async function* () {
       throw new Error('rate limit exceeded for this account');
@@ -373,6 +374,7 @@ describe('sendTurn, provider failure fallback', () => {
     vi.mocked(dbMod.getSessionById).mockResolvedValue(
       buildStorySession({ id: SESSION_ID, workspaceId: WORKSPACE_ID, goal: 'lead resume' }),
     );
+    vi.mocked(dbMod.getWorkspaceById).mockResolvedValue(buildStoryWorkspace({ id: WORKSPACE_ID }));
     vi.mocked(dbMod.getWorkspaceValue).mockResolvedValue(null);
   };
 
