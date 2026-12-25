@@ -180,7 +180,7 @@
   "apps/desktop/src/features/integrations/slack/SlackFormBody.test.tsx": 11,
   "apps/desktop/src/features/integrations/slack/SlackThreadDetail/index.test.tsx": 2,
   "apps/desktop/src/features/notifications/components/NotificationCenter/index.test.tsx": 9,
-  "apps/desktop/src/features/notifications/components/NotificationsStudio/index.test.tsx": 29,
+  "apps/desktop/src/features/notifications/components/NotificationsStudio/index.test.tsx": 18,
   "apps/desktop/src/features/onboarding/OnboardingWizard/index.test.tsx": 9,
   "apps/desktop/src/features/onboarding/OnboardingWizard/Stepper.test.tsx": 1,
   "apps/desktop/src/features/onboarding/OnboardingWizard/steps/AgentsStep.test.tsx": 6,

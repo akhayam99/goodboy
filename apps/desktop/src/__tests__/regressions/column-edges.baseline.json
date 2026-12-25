@@ -4,7 +4,7 @@
     "controlSidePadding": 0
   },
   "apps/desktop/src/features/notifications/components/NotificationsStudio": {
-    "pageSidePadding": 3,
+    "pageSidePadding": 2,
     "controlSidePadding": 0
   },
   "apps/desktop/src/features/session/components/SessionOverviewPane": {
