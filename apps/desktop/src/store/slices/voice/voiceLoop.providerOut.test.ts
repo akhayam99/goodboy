@@ -195,7 +195,7 @@ describe('a phrase whose hand picked provider is out', () => {
     expect(store.getState().voiceHeard).toMatchObject({
       verdict: 'failed',
       error: 'Codex stopped without a reason.',
-      failure: { cause: { kind: 'other' } },
+      failure: { signIn: null },
     });
     expect(store.getState().providerAvailability.codex?.failure ?? null).toBeNull();
     expect(store.getState().providerHealth.codex.standing).not.toBe('signed_out');
@@ -214,7 +214,21 @@ describe('a phrase whose hand picked provider is out', () => {
 
     expect(store.getState().voiceHeard).toMatchObject({
       error: "Codex isn't signed in.",
-      failure: { providerId: 'codex', cause: { kind: 'authentication' } },
+      failure: { signIn: 'codex' },
+    });
+  });
+
+  it('names both reasons when they differ, and offers the one sign-in that helps', async () => {
+    ends = {
+      ...ends,
+      anthropic: { stdout: 'Not logged in · Please run /login', stderr: '', exitCode: 1 },
+    };
+
+    await say('what is running right now');
+
+    expect(store.getState().voiceHeard).toMatchObject({
+      error: "Codex is at its limit until 16:00. Claude isn't signed in.",
+      failure: { signIn: 'anthropic' },
     });
   });
 });

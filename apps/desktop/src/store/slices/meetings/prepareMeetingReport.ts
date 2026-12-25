@@ -17,11 +17,8 @@ import {
 } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { autoRoutableProviders } from '../../../features/providers/autoRoutableProviders';
-import { HelperTaskError } from '../../../features/providers/failure/HelperTaskError';
-import { providerFailureLineOf } from '../../../features/providers/failure/providerFailureLineOf';
 import { providersOutLineOf } from '../../../features/providers/failure/providersOutLineOf';
 import { helperOutageOf } from '../providerLimits/helperOutageOf';
-import { redactSecrets } from '../../../shared/utils/redactSecrets';
 import { REPORT_COPY } from '../../../features/meetings/report/reportCopy';
 import { reportCommands } from '../../../features/meetings/report/reportCommands';
 import { reportMergeOf, type ReportPart } from '../../../features/meetings/report/reportMergeOf';
@@ -98,10 +95,7 @@ const runPart = async ({
   }
   const failure = providerRunFailureOf({ providerId: provider, ...result });
   if (failure !== null) {
-    const { cause, providerId, reason, raw } = failure;
-    const line = providerFailureLineOf({ cause, providerId, hasReason: reason !== null });
-    const detail = raw === '' ? null : redactSecrets({ text: raw });
-    throw new HelperTaskError({ failure: { providerId, cause, line, detail } });
+    throw new Error(providersOutLineOf({ outs: [failure] }));
   }
   const first = lines[0];
   return {
@@ -151,9 +145,7 @@ export const prepareMeetingReport = ({ get }: SliceDeps) => {
       }
       const out = helperOutageOf({ get, sessionId: null, providerId: provider });
       if (out?.isRefused === true) {
-        const line = providersOutLineOf({ outs: [out] });
-        const { cause, providerId } = out;
-        throw new HelperTaskError({ failure: { providerId, cause, line, detail: null } });
+        throw new Error(providersOutLineOf({ outs: [out] }));
       }
       const names = speakerNamesOf({ speakers });
       const parts: Array<ReportPart> = [];

@@ -55,7 +55,7 @@
   "partsOf": 3,
   "personOf": 5,
   "primaryOf": 3,
-  "providerName": 4,
+  "providerName": 3,
   "publish": 3,
   "put": 3,
   "questionTextOf": 3,
@@ -91,7 +91,6 @@
   "verbOf": 3,
   "whereOf": 4,
   "windowOf": 3,
-  "withDetail": 3,
   "wordOf": 4,
   "wordsOf": 3
 }

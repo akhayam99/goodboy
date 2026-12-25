@@ -201,8 +201,7 @@
   "raw-open": {},
   "stringified-error": {
     "packages/core/src/github/gh.ts": 1,
-    "packages/core/src/summarizer/client.ts": 1,
-    "packages/core/src/summarizer/issue-brief.ts": 1
+    "packages/core/src/summarizer/client.ts": 1
   },
   "raw-font-weight": {
     "apps/desktop/src/app/components/AppTopBar/NowChip/index.tsx": 1,

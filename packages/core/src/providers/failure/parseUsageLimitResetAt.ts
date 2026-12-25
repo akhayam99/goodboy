@@ -37,7 +37,7 @@ const ZONED_PATTERN = /\bresets\s+([^()\n]{1,40}\([^()\n]{1,40}\))/i;
 const SPAN_PATTERN =
   /\breset in\s+(?:(\d{1,3})\s+days?)?\s*(?:(\d{1,3})\s+hours?)?\s*(?:(\d{1,3})\s+minutes?)?/i;
 
-const clockOf = ({ hourText, minuteText, meridiem }: HourParams): Clock | null => {
+const resetClockOf = ({ hourText, minuteText, meridiem }: HourParams): Clock | null => {
   const rawHour = Number(hourText);
   const minute = Number(minuteText);
   if (Number.isNaN(rawHour) || Number.isNaN(minute) || minute > 59) {
@@ -54,7 +54,11 @@ const clockOf = ({ hourText, minuteText, meridiem }: HourParams): Clock | null =
 const datedResetOf = ({ message }: TextParams): number | null => {
   const match = DATED_PATTERN.exec(message);
   const month = match?.[1] === undefined ? null : monthNumberOf({ name: match[1] });
-  const clock = clockOf({ hourText: match?.[4], minuteText: match?.[5], meridiem: match?.[6] });
+  const clock = resetClockOf({
+    hourText: match?.[4],
+    minuteText: match?.[5],
+    meridiem: match?.[6],
+  });
   if (match === null || month === null || clock === null) {
     return null;
   }
@@ -83,7 +87,11 @@ const clockResetOf = ({ message, nowMs }: TextParams): number | null => {
   const match = CLOCK_PATTERNS.map((pattern) => pattern.exec(message)).find(
     (found) => found !== null,
   );
-  const clock = clockOf({ hourText: match?.[1], minuteText: match?.[2], meridiem: match?.[3] });
+  const clock = resetClockOf({
+    hourText: match?.[1],
+    minuteText: match?.[2],
+    meridiem: match?.[3],
+  });
   if (match == null || clock === null) {
     return null;
   }

@@ -6,7 +6,7 @@ type Params = {
 
 const NO_REASON = 'The CLI stopped without a reason.';
 
-const messageOf = ({ failure }: Params): string => {
+const runMessageOf = ({ failure }: Params): string => {
   if (failure.cause.kind === 'timeout') {
     return 'The model CLI went quiet for too long and was stopped';
   }
@@ -17,7 +17,7 @@ export class ProviderRunError extends Error {
   readonly failure: ProviderFailure;
 
   constructor({ failure }: Params) {
-    super(messageOf({ failure }));
+    super(runMessageOf({ failure }));
     this.name = 'ProviderRunError';
     this.failure = failure;
   }

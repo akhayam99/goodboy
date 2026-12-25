@@ -1,6 +1,6 @@
 import { formatError } from '@goodboy/ui';
-import { HelperTaskError } from '../../../features/providers/failure/HelperTaskError';
-import type { UtteranceRoute } from './utteranceRoute';
+import { HelperTaskError } from '../../../../features/providers/failure/HelperTaskError';
+import type { UtteranceRoute } from '../utteranceRoute';
 
 type Params = {
   readonly error: unknown;

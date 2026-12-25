@@ -198,7 +198,7 @@
   "apps/desktop/src/features/providers/components/ProviderStudio/CliUpdateNotice/index.test.tsx": 11,
   "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/SavedModelsNotice.test.tsx": 2,
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/AccountGroup/ConnectionHistory/index.test.tsx": 1,
-  "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/AccountGroup/ConnectionTest/index.test.tsx": 3,
+  "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/AccountGroup/ConnectionTest/index.test.tsx": 2,
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/AccountGroup/index.test.tsx": 5,
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/cliRow.test.tsx": 7,
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/ModelsGroup/index.test.tsx": 1,

@@ -8,7 +8,7 @@ type ValueParams = {
   readonly value: unknown;
 };
 
-const textAt = ({ value }: ValueParams): string | null =>
+const writtenReasonOf = ({ value }: ValueParams): string | null =>
   typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
 
 export const reasonInJson = ({ text }: Params): string => {
@@ -24,10 +24,10 @@ export const reasonInJson = ({ text }: Params): string => {
   const record = asRecord({ value: parsed });
   const error = asRecord({ value: record?.['error'] });
   return (
-    textAt({ value: error?.['message'] }) ??
-    textAt({ value: record?.['error'] }) ??
-    textAt({ value: record?.['detail'] }) ??
-    textAt({ value: record?.['message'] }) ??
+    writtenReasonOf({ value: error?.['message'] }) ??
+    writtenReasonOf({ value: record?.['error'] }) ??
+    writtenReasonOf({ value: record?.['detail'] }) ??
+    writtenReasonOf({ value: record?.['message'] }) ??
     text
   );
 };

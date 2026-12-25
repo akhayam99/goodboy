@@ -31,7 +31,7 @@ import { appendPlanSteps } from './planSteps/appendPlanSteps';
 import { lookOnce } from './looks/lookOnce';
 import { planInputOf } from './planSteps/planInputOf';
 import { LOOP_KEY } from './loopKey';
-import { failedRouteOf } from './failedRouteOf';
+import { failedRouteOf } from './call/failedRouteOf';
 import type { LoopRuns } from './loopRuns';
 import { patchHeard } from './patchHeard';
 import { patchLoop } from './patchLoop';

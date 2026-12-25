@@ -21,9 +21,8 @@ export const helperFailureOf = ({ first, attempts, ...pool }: HelperChainParams)
     .filter((raw) => raw !== '')
     .join('\n');
   return {
-    providerId: outs[0]?.providerId ?? first.providerId,
-    cause: outs[0]?.cause ?? { kind: 'other' },
     line: providersOutLineOf({ outs }),
     detail: detail === '' ? null : redactSecrets({ text: detail }),
+    signIn: outs.find(({ cause }) => cause.kind === 'authentication')?.providerId ?? null,
   };
 };

@@ -66,10 +66,10 @@ it('shows a failure in plain words with the raw text one click away, then the an
   await act(async () => {
     await store.getState().testProviderConnection({ providerId: 'cursor' });
   });
-  expect(screen.getByText("Cursor isn't signed in.")).toBeDefined();
+  screen.getByText("Cursor isn't signed in.");
   expect(screen.queryByText(/Private diagnostic/)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Details' }));
-  expect(screen.getByText(/Private diagnostic/)).toBeDefined();
+  screen.getByText(/Private diagnostic/);
 
   stubStoryInvoke({
     provider_test_connection: {

@@ -49,7 +49,7 @@ const plainStdoutOf = ({ text }: TextParams): string =>
     .filter((line) => !line.trim().startsWith('{'))
     .join('\n');
 
-const causeOf = ({ reason, isTimedOut }: CauseParams): ProviderErrorClassification => {
+const endCauseOf = ({ reason, isTimedOut }: CauseParams): ProviderErrorClassification => {
   const cause: ProviderErrorClassification =
     reason === null ? { kind: 'other' } : classifyProviderError({ message: reason });
   return isTimedOut && cause.kind === 'other' ? { kind: 'timeout' } : cause;
@@ -74,7 +74,7 @@ export const providerRunFailureOf = ({
     reasonIn({ text: plainStdoutOf({ text: stdout }) });
   return {
     providerId,
-    cause: causeOf({ reason, isTimedOut }),
+    cause: endCauseOf({ reason, isTimedOut }),
     reason,
     raw: [output.errorMessage ?? plainStdoutOf({ text: stdout }), stderr]
       .map((part) => part.trim())

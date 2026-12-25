@@ -12,18 +12,15 @@ import type {
   HelperFailure,
   ProviderStandIn,
 } from '../../../features/providers/failure/providerFailureTypes';
-import {
-  withFailureCooldown,
-  withProviderCooldown,
-} from '../../../features/providers/taskModelRouting';
+import { withProviderCooldown } from '../../../features/providers/taskModelRouting';
 import type { GetFn, SetFn } from '../../slice-types';
-import { attemptFailureOf } from './attemptFailureOf';
 import { helperFailureOf } from './helperFailureOf';
 import { helperOutageOf } from './helperOutageOf';
 import { helperPoolOf } from './helperPoolOf';
 import type { HelperPoolParams } from './helperPoolTypes';
 import { helperStandInOf } from './helperStandInOf';
 import { noteStandIn } from './noteStandIn';
+import { recordHelperFailure } from './recordHelperFailure';
 import { unsteadyProvidersOf } from './unsteadyProvidersOf';
 
 const HELPER_FAILURE_WINDOW_MS = 3 * 60 * 1000;
@@ -49,12 +46,6 @@ type StartParams = HelperPoolParams & {
   readonly first: TaskModelPreference;
 };
 
-type RecordParams = {
-  readonly set: SetFn;
-  readonly get: GetFn;
-  readonly attempt: BackgroundAttempt;
-};
-
 type AttemptsParams = {
   readonly attempts: ReadonlyArray<BackgroundAttempt>;
 };
@@ -69,30 +60,6 @@ const startModel = ({ first, ...pool }: StartParams): TaskModelPreference | null
     return alternate;
   }
   return outage?.isRefused === true ? null : first;
-};
-
-const recordFailure = ({ set, get, attempt }: RecordParams): void => {
-  const { cause, providerId } = attemptFailureOf({ attempt });
-  if (cause.kind === 'authentication') {
-    get().markProviderFailure({ providerId, failure: cause.kind });
-    return;
-  }
-  if (cause.kind !== 'usage_limit' && cause.kind !== 'rate_limit') {
-    return;
-  }
-  set((state) => ({
-    providerCooldowns: withFailureCooldown({
-      cooldowns: state.providerCooldowns,
-      provider: providerId,
-      failure: cause,
-      nowMs: Date.now(),
-    }),
-  }));
-  get().markProviderFailure({
-    providerId,
-    failure: cause.kind,
-    ...(cause.kind === 'usage_limit' && { resetAtMs: cause.resetAtMs ?? null }),
-  });
 };
 
 const providersFailingTwice = ({ attempts }: AttemptsParams): ReadonlyArray<ProviderId> => {
@@ -127,7 +94,7 @@ export const runHelperTask = async <T>({
     classify: (message) => classifyProviderError({ message }).kind,
     describe: formatError,
     pool: () => helperPoolOf(pool),
-    onFailure: (attempt) => recordFailure({ set, get, attempt }),
+    onFailure: (attempt) => recordHelperFailure({ set, get, attempt }),
     ...(shouldStop != null && { shouldStop }),
     ...(budgetMs != null && { budgetMs }),
   });

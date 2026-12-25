@@ -737,10 +737,9 @@ describe('the Goodboy pane in the dock', () => {
         verdict: 'failed',
         error: line,
         failure: {
-          providerId: 'codex',
-          cause: { kind: 'authentication' },
           line,
           detail: 'unexpected status 401 Unauthorized',
+          signIn: 'codex',
         },
       },
     });

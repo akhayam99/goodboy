@@ -21,9 +21,7 @@ export const VoiceFailureNotice = ({ failure, isRetrying, onRetry }: Props) => (
     detail={failure.detail}
     actions={
       <>
-        {failure.cause.kind === 'authentication' ? (
-          <VoiceSignInButton providerId={failure.providerId} />
-        ) : null}
+        {failure.signIn === null ? null : <VoiceSignInButton providerId={failure.signIn} />}
         {onRetry === null ? null : (
           <Button
             variant="quiet"

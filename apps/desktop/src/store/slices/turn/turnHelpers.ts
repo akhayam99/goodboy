@@ -86,8 +86,7 @@ import { sessionAwaitsPullRequest } from '../github/sessionAwaitsPullRequest';
 import { selectMountById } from '../project-mounts/selectors';
 import { mountContinuationRefusal, queueMountContinuation } from './mountContinuations';
 import { summarizerFailureNotice, summarizerNoticeKey } from './summarizerFailureNotice';
-import { providersOutLineOf } from '../../../features/providers/failure/providersOutLineOf';
-import { helperProvidersOutOf } from '../providerLimits/helperProvidersOutOf';
+import { helperPausedLineOf } from '../providerLimits/helperPausedLineOf';
 import { runHelperTask } from '../providerLimits/runHelperTask';
 import { sessionById } from '../sessions/sessionIndex';
 import { autoRoutableProviders } from '../../../features/providers/autoRoutableProviders';
@@ -381,24 +380,19 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
     });
 
   if (taskModel === null) {
-    const outs = helperProvidersOutOf({ get, sessionId });
-    const pausedLine =
-      outs.length === 0 ? 'No provider can summarize right now.' : providersOutLineOf({ outs });
+    const pausedLine = helperPausedLineOf({ get, sessionId });
     const windowEnd = cooldownWindowEnd({ cooldowns: get().providerCooldowns, nowMs: Date.now() });
-    set((state) => {
-      const prev = state.summarizerStatus[sessionId];
-      return {
-        summarizerStatus: {
-          ...state.summarizerStatus,
-          [sessionId]: {
-            status: 'error',
-            lastUpdate: now(),
-            error: pausedLine,
-            lastAttempt: { turnInput, turnOutput, workingDir },
-          },
+    set((state) => ({
+      summarizerStatus: {
+        ...state.summarizerStatus,
+        [sessionId]: {
+          status: 'error',
+          lastUpdate: now(),
+          error: pausedLine,
+          lastAttempt: { turnInput, turnOutput, workingDir },
         },
-      };
-    });
+      },
+    }));
     void get().emitNotification({
       kind: 'error',
       severity: 'error',

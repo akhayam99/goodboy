@@ -306,7 +306,7 @@
     "apps/desktop/src/store/slices/workflows/autoContinue.test.ts": 2,
     "apps/desktop/src/store/slices/workflows/budgetBlock.test.ts": 1,
     "apps/desktop/src/store/slices/workflows/setWorkflowRunSpendLimit.test.ts": 2,
-    "apps/desktop/src/store/slices/workflowStudio/startWorkflowGeneration.test.ts": 19,
+    "apps/desktop/src/store/slices/workflowStudio/startWorkflowGeneration.test.ts": 14,
     "apps/desktop/src/store/slices/workspaces/projects.test.ts": 2,
     "apps/desktop/src/store/slices/worktrees/reconcileOrphanWorktrees.test.ts": 4,
     "apps/desktop/src/store/slices/worktrees/reconcileSessionBranch.test.ts": 3,

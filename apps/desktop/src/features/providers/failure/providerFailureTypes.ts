@@ -13,8 +13,7 @@ export type ProviderStandIn = Readonly<{
 }>;
 
 export type HelperFailure = Readonly<{
-  providerId: ProviderId;
-  cause: ProviderErrorClassification;
   line: string;
   detail: string | null;
+  signIn: ProviderId | null;
 }>;

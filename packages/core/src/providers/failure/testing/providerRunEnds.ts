@@ -102,7 +102,7 @@ export const PROVIDER_RUN_ENDS: ReadonlyArray<RecordedEnd> = [
     name: 'codex older than the model',
     end: codexFailedEnd({
       message:
-        '{"error": {"type": "invalid_request_error", "message": "The \'gpt-9\' model requires a newer version of Codex. Please upgrade to the latest app or CLI and try again."}}',
+        '{"error": {"type": "invalid_request_error", "message": "The \'harborline-model\' model requires a newer version of Codex. Please upgrade to the latest app or CLI and try again."}}',
     }),
     kind: 'cli_too_old',
   },
@@ -110,7 +110,7 @@ export const PROVIDER_RUN_ENDS: ReadonlyArray<RecordedEnd> = [
     name: 'codex without the model in the plan',
     end: codexFailedEnd({
       message:
-        '{"detail": "The \'gpt-9\' model is not supported when using Codex with a ChatGPT account."}',
+        '{"detail": "The \'harborline-model\' model is not supported when using Codex with a ChatGPT account."}',
     }),
     kind: 'model_not_available',
   },
@@ -202,7 +202,7 @@ export const PROVIDER_RUN_ENDS: ReadonlyArray<RecordedEnd> = [
     name: 'claude without the model',
     end: claudeFailedEnd({
       result:
-        "There's an issue with the selected model (claude-opus-9). It may not exist or you may not have access to it. Run /model to pick a different model.",
+        "There's an issue with the selected model (harborline-model). It may not exist or you may not have access to it. Run /model to pick a different model.",
     }),
     kind: 'model_not_available',
   },
@@ -247,7 +247,7 @@ export const PROVIDER_RUN_ENDS: ReadonlyArray<RecordedEnd> = [
         type: 'result',
         subtype: 'error',
         is_error: true,
-        result: 'The model "composer-2.5" is not available for this account',
+        result: 'The model "harborline-model" is not available for this account',
       }),
       stderr: '',
     },
@@ -265,7 +265,7 @@ export const PROVIDER_RUN_ENDS: ReadonlyArray<RecordedEnd> = [
     name: 'copilot without the model',
     end: stderrEnd({
       providerId: 'copilot',
-      stderr: 'Error: Model "gpt-5-mini" from --model flag is not available.',
+      stderr: 'Error: Model "harborline-model" from --model flag is not available.',
     }),
     kind: 'model_not_available',
   },

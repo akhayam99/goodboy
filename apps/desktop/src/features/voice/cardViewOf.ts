@@ -231,7 +231,7 @@ const heardCardOf = ({ heard, mic, turn }: HeardParams): CardView => {
       id: heard.id,
       reason: heard.error ?? turn?.outcome ?? 'It did not work.',
       retry: turn !== null && canRepeatTurnOf({ entry: turn }) ? 'turn' : null,
-      ...(heard.failure?.cause.kind === 'authentication' && { signIn: heard.failure.providerId }),
+      ...(heard.failure?.signIn != null && { signIn: heard.failure.signIn }),
     };
   }
   if (heard.verdict === 'notUnderstood') {

@@ -18,7 +18,7 @@ type Return = Readonly<{
   resetAtMs: number;
 }>;
 
-const namesOf = ({ providerIds }: NamesParams): string => {
+const labelsInLine = ({ providerIds }: NamesParams): string => {
   const names = providerIds.map((providerId) => PROVIDER_LABEL[providerId]);
   const last = names[names.length - 1] ?? '';
   return names.length < 2 ? last : `${names.slice(0, -1).join(', ')} and ${last}`;
@@ -49,7 +49,7 @@ const togetherOf = ({ outs }: Pick<Params, 'outs'>): string | null => {
   const isShared = ({ cause }: ProviderOut): boolean =>
     cause.kind === kind && !(cause.kind === 'usage_limit' && cause.isOutOfCredit === true);
   return outs.every((out) => isShared(out))
-    ? `${namesOf({ providerIds: outs.map(({ providerId }) => providerId) })} ${TOGETHER[kind]}`
+    ? `${labelsInLine({ providerIds: outs.map(({ providerId }) => providerId) })} ${TOGETHER[kind]}`
     : null;
 };
 
