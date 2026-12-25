@@ -35,7 +35,7 @@ type ListenParams = {
 const entries = new Map<string, Entry>();
 const listeners = new Set<() => void>();
 
-const announce = (): void => {
+const tellRows = (): void => {
   for (const listener of listeners) {
     listener();
   }
@@ -49,10 +49,10 @@ const mark = ({ urls, entry }: MarkParams): void => {
     }
     entries.set(url, entry);
   }
-  announce();
+  tellRows();
 };
 
-const phaseOf = ({ url }: UrlParams): CheckRerunPhase => {
+const rerunPhaseOf = ({ url }: UrlParams): CheckRerunPhase => {
   const entry = entries.get(url);
   if (entry === undefined) {
     return 'idle';
@@ -64,7 +64,7 @@ const phaseOf = ({ url }: UrlParams): CheckRerunPhase => {
 
 export const checkReruns = {
   ask: async ({ urls, runId, mountId, ...place }: AskParams): Promise<void> => {
-    if (urls.some((url) => phaseOf({ url }) !== 'idle')) {
+    if (urls.some((url) => rerunPhaseOf({ url }) !== 'idle')) {
       return;
     }
     mark({ urls, entry: { phase: 'asking', at: Date.now() } });
@@ -76,9 +76,9 @@ export const checkReruns = {
     }
     mark({ urls, entry: { phase: 'asked', at: Date.now() } });
     rerunNotes.note({ mountId, at: Date.now() });
-    setTimeout(announce, WATCH.rerunGraceMs + 1);
+    setTimeout(tellRows, WATCH.rerunGraceMs + 1);
   },
-  phaseOf,
+  phaseOf: rerunPhaseOf,
   listen: ({ onChange }: ListenParams): (() => void) => {
     listeners.add(onChange);
     return () => {
@@ -87,6 +87,6 @@ export const checkReruns = {
   },
   reset: (): void => {
     entries.clear();
-    announce();
+    tellRows();
   },
 };

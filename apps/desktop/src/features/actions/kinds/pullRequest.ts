@@ -357,7 +357,7 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
     doneLabel: ({ facts }) => `${numberLabel({ facts })} merges when its checks pass.`,
     confirm: ({ facts }) => ({
       title: `Merge ${numberLabel({ facts })} when its checks pass?`,
-      description: 'GitHub merges it once every check passes. Cancel auto-merge stops it.',
+      description: 'GitHub merges once checks pass. Cancel auto-merge stops it.',
       confirmLabel: NAMES.mergeWhenGreen,
       role: 'primary',
       choice: {

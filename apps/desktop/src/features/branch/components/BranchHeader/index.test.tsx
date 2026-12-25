@@ -769,7 +769,7 @@ describe('BranchHeader overflow', () => {
   });
 });
 
-describe('Merge when checks pass', () => {
+describe('Merge when green, in the header', () => {
   const waiting: PullRequestState = {
     ...PR,
     isDraft: false,
@@ -777,7 +777,7 @@ describe('Merge when checks pass', () => {
     reviewDecision: 'approved',
     headSha: 'a41c9e2b7d3',
   };
-  const button = () => screen.queryByRole('button', { name: 'Merge when checks pass' });
+  const button = () => screen.queryByRole('button', { name: 'Merge when green' });
 
   it('is the second button while the checks are all that is missing', async () => {
     withRequest(waiting);
@@ -785,7 +785,7 @@ describe('Merge when checks pass', () => {
     renderHeader({ pr: waiting });
 
     expect(primaries()).toHaveLength(0);
-    expect(secondaries().map((node) => node.textContent)).toEqual(['Merge when checks pass']);
+    expect(secondaries().map((node) => node.textContent)).toEqual(['Merge when green']);
     fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
     expect(screen.queryByRole('menuitem', { name: /Merge when/ })).toBeNull();
   });
@@ -802,7 +802,7 @@ describe('Merge when checks pass', () => {
     fireEvent.click(press);
 
     screen.getByText('Merge #318 when its checks pass?');
-    screen.getByText(/GitHub merges it once every check passes/);
+    screen.getByText(/GitHub merges once checks pass/);
   });
 
   it.each([

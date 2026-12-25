@@ -1,15 +1,17 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
+import { FieldError } from '@goodboy/ui';
 
 type Props = {
   readonly reason: string;
   readonly children: ReactNode;
 };
 
-export const CheckRerunFailure = ({ reason, children }: Props) => (
-  <div className="flex min-w-0 flex-col gap-tight">
-    <p role="alert" className="text-meta text-danger">
-      Couldn't run it again. {reason}
-    </p>
-    {children}
-  </div>
-);
+export const CheckRerunFailure = ({ reason, children }: Props) => {
+  const id = useId();
+  return (
+    <div className="flex min-w-0 flex-col gap-tight">
+      <FieldError id={id} error={`Couldn't run it again. ${reason}`} />
+      {children}
+    </div>
+  );
+};

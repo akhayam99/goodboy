@@ -57,7 +57,7 @@ export const useCheckRerun = ({ sessionId, mountId, check, pullRequest }: Params
       return;
     }
     if (repo === null || workspaceId === undefined) {
-      setFailure('The project of this branch is not in this session any more.');
+      setFailure("This branch's project isn't in the session any more.");
       return;
     }
     const checks = branchGithubOf({ state, sessionId, mountId })?.detail?.checks ?? [];

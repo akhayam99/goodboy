@@ -132,7 +132,7 @@ describe('merge when green', () => {
     'appears while checks run only where %s runs it',
     (host) => {
       expect(visibleOf({ host })?.label ?? null).toBe(
-        host === 'github' ? 'Merge when checks pass' : null,
+        host === 'github' ? 'Merge when green' : null,
       );
     },
   );

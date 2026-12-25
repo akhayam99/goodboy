@@ -12,7 +12,7 @@ type SubscribeParams = {
   readonly listener: () => void;
 };
 
-const announce = (): void => {
+const tellListeners = (): void => {
   for (const listener of listeners) {
     listener();
   }
@@ -20,12 +20,12 @@ const announce = (): void => {
 
 const register = ({ source }: RegisterParams): (() => void) => {
   sources.push(source);
-  announce();
+  tellListeners();
   return () => {
     const index = sources.indexOf(source);
     if (index !== -1) {
       sources.splice(index, 1);
-      announce();
+      tellListeners();
     }
   };
 };

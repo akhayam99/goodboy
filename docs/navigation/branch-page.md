@@ -202,7 +202,7 @@ you is on it (counted for the shown request only, `pullRequestThreadsOf`), on a
 queued or merged one, or while a banner holds the next action. On someone else's
 open request the step is `Review` (`pullRequest.writeReview`).
 
-The second button is `Merge when checks pass` (`pullRequest.mergeWhenGreen`) while the
+The second button is `Merge when green` (`pullRequest.mergeWhenGreen`) while the
 running checks are the one thing missing, on GitHub only: its tooltip and its question
 say that GitHub does the merge. While it is on, the same place holds `Cancel
 auto-merge` (`autoMergeOf`).
