@@ -7,6 +7,7 @@ import { unreadAgentsOf } from '../../../../../store/slices/agents/unreadAgentsO
 import { useNow } from '../../../../../shared/hooks/useNow';
 import { useSessionMountHosts } from '../../../../../shared/hooks/useSessionMountHosts';
 import { useSessionRunHistory } from '../../../../../shared/hooks/useSessionRunHistory';
+import { runTurnsOf } from '../../../../auto/runTurnsOf';
 import { liveAutoViewsOf } from '../../../../auto/liveAutoViewsOf';
 import type { BranchEntry } from '../../../central/branches/branchStoryOf';
 import { boardInputsOf } from '../../../central/board/boardInputsOf';
@@ -61,12 +62,8 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
   );
   const now = useNow(CLOCK_MS, true);
   const views = useMemo(() => liveAutoViewsOf({ views: allViews, agents }), [agents, allViews]);
-  const rootTurns = useAppStore(
-    useShallow((state) =>
-      Object.fromEntries(
-        views.map((view) => [view.tree.rootAgentId, state.agentTurnState[view.tree.rootAgentId]]),
-      ),
-    ),
+  const runTurns = useAppStore(
+    useShallow((state) => runTurnsOf({ views, turns: state.agentTurnState })),
   );
   const ownSpendByAgentId = useMemo(
     () => agentOwnSpendById({ records: telemetry, agents, agentRunHistory }),
@@ -95,7 +92,7 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
         agents: placedAgents,
         questions,
         views,
-        rootTurns,
+        runTurns,
         ownSpendByAgentId,
         endedAgentIds,
         now,
@@ -107,7 +104,7 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
       ownSpendByAgentId,
       placedAgents,
       questions,
-      rootTurns,
+      runTurns,
       touchedMountIds,
       views,
     ],

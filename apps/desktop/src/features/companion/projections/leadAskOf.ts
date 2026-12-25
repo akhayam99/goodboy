@@ -41,7 +41,7 @@ export const leadAskOf = ({ scope, sessionId }: Params): string | null => {
     const rootId = view.tree.rootAgentId;
     const rootTurn = scope.turnStates[rootId] ?? null;
     const isEnded = scope.endedAgentIds.includes(rootId);
-    if (autoTreeWordOf({ view, rootTurn, isEnded }).state !== 'asking') {
+    if (autoTreeWordOf({ view, rootTurn, isEnded, isAgentAsking: false }).state !== 'asking') {
       continue;
     }
     const question = blockedQuestionOf({

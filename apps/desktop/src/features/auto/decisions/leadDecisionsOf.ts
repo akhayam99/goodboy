@@ -10,7 +10,8 @@ import { leadBudgetNoticeOf, type LeadBudgetNotice } from '../chat/leadBudgetNot
 import type { NextAction } from '../chat/nextActionOf';
 import { planApprovalInViewOf } from '../chat/planApprovalInViewOf';
 import { projectAskOf, type ProjectAsk } from '../chat/projectAskOf';
-import { publishRowsOf } from '../chat/publishRowsOf';
+import { pushDecisionIdOf } from '../chat/pushDecisionIdOf';
+import { waitingPushesOf } from '../chat/waitingPushesOf';
 import { dockPlanOf, type DockPlan } from '../dockPlanOf';
 import { planAskedAtOf } from './planAskedAtOf';
 
@@ -128,19 +129,17 @@ export const leadDecisionsOf = ({
   isWaitingForYou,
 }: Params): ReadonlyArray<LeadDecision> => {
   const blockers = leadBlockersOf({ view, rootTurn, rootAgent, isWaitingForYou });
-  const pushes = publishRowsOf({ delegations: view.delegations })
-    .filter((row) => row.line.state === 'awaiting_confirm')
-    .map((row): LeadDecision => {
-      const settledAt =
-        view.delegations.find((delegation) => delegation.id === row.delegationId)?.settledAt ??
-        null;
-      return {
-        id: `push:${row.delegationId}`,
-        kind: 'push',
-        askedAtMs: settledAt,
-        isBlocking: false,
-      };
-    });
+  const pushes = waitingPushesOf({ view }).map((rows): LeadDecision => {
+    const delegationIds = rows.map((row) => row.delegationId);
+    return {
+      id: pushDecisionIdOf({ delegationIds }),
+      kind: 'push',
+      askedAtMs:
+        view.delegations.find((delegation) => delegationIds.includes(delegation.id))?.settledAt ??
+        null,
+      isBlocking: false,
+    };
+  });
   if (blockers.some((blocker) => blocker.kind === 'hold')) {
     return [...blockers, ...pushes];
   }

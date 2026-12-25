@@ -1,11 +1,9 @@
 import type { Agent } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
-import { DockStopButton } from '../../../shared/components/DockStopButton';
-import { useAskDecisions } from '../../chat/askDecisionSurfaces';
-import { DecisionDeskContext } from '../../decisions/decisionDeskContext';
-import { DecisionListContext } from '../../decisions/decisionListContext';
-import { useDecisionDesk, useDecisionRows } from '../../decisions/decisionSurfaces';
+import { SendStopControl } from '../../../shared/components/SendStopControl';
+import { useAskDecisions } from '../../chat/testing/askDecisionSurfaces';
+import { DecisionScope, useDecisionDesk, useDecisionRows } from '../../decisions/decisionSurfaces';
 import { AutoDockLive } from '../chat/AutoDockLive';
 import { autoDockStopOf } from '../chat/autoDockStopOf';
 import { useAutoTreeActions } from '../chat/useAutoTreeActions';
@@ -39,25 +37,31 @@ export const LeadChatUnderTest = ({ view, rootAgent, onOpenArtifact }: Props) =>
     stop: () => void actions.stop({ view }),
   });
   return (
-    <DecisionDeskContext.Provider value={desk}>
-      <DecisionListContext.Provider value={rows.list}>
-        <div data-lead-chat="">
-          {[...planInsertionsOf({ sessionId, view, onOpenArtifact }), ...rows.insertions].map(
-            (insertion) => (
-              <div key={insertion.key} data-insertion={insertion.key}>
-                {typeof insertion.node === 'function' ? null : insertion.node}
-              </div>
-            ),
-          )}
-          <AutoDockLive sessionId={sessionId} view={view} rootAgent={rootAgent} actions={actions} />
-        </div>
-        {stop === null ? null : (
-          <>
-            <p data-stop-sentence="">{stop.sentence}</p>
-            <DockStopButton stop={stop} />
-          </>
+    <DecisionScope desk={desk} list={rows.list}>
+      <div data-lead-chat="">
+        {[...planInsertionsOf({ sessionId, view, onOpenArtifact }), ...rows.insertions].map(
+          (insertion) => (
+            <div key={insertion.key} data-insertion={insertion.key}>
+              {typeof insertion.node === 'function' ? null : insertion.node}
+            </div>
+          ),
         )}
-      </DecisionListContext.Provider>
-    </DecisionDeskContext.Provider>
+        <AutoDockLive sessionId={sessionId} view={view} rootAgent={rootAgent} actions={actions} />
+      </div>
+      {stop === null ? null : (
+        <>
+          <p data-stop-sentence="">{stop.sentence}</p>
+          <SendStopControl
+            canSend={false}
+            stop={{
+              isStopping: stop.phase === 'stopping',
+              label: stop.label,
+              onStop: stop.stop,
+            }}
+            onSend={() => undefined}
+          />
+        </>
+      )}
+    </DecisionScope>
   );
 };

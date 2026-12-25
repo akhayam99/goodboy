@@ -27,7 +27,12 @@ export const AutoDockLive = ({ sessionId, view, rootAgent, actions }: Props) => 
   if (!isStoppedUnannounced && failure === null) {
     return null;
   }
-  const glance = autoGlanceOf({ view, rootTurn, isEnded: endedAgentIds.has(rootAgent.id) });
+  const glance = autoGlanceOf({
+    view,
+    rootTurn,
+    isEnded: endedAgentIds.has(rootAgent.id),
+    isAgentAsking: false,
+  });
   return (
     <div data-dock-state="" className="flex min-w-0 flex-col gap-1">
       {isStoppedUnannounced ? (

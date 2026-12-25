@@ -44,6 +44,7 @@ export const autoTreeStatesOf = ({
       view,
       rootTurn: state.agentTurnState[root.id] ?? null,
       isEnded: endedAgentIds.has(root.id),
+      isAgentAsking: false,
     });
     return [
       {

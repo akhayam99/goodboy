@@ -278,6 +278,9 @@ Everything that asks the person has one shape, in `features/decisions`.
   one line each at their own place (`DecisionWaiting`), and a click opens that one.
 - `DecisionLine` is what an answer folds to, and what a decision that is on hold or
   gone says.
+- Pushes that wait in one group are one card and one entry (`waitingPushesOf`,
+  `pushDecisionIdOf`). The pill over the box names only a question of an agent outside this
+  run (`decisionIds`).
 - `leadDecisionsOf` lists what the Lead asks: a merged branch, nothing started, a block with
   Retry, a held run, the limit, the plan, the next step, a project, a grant, a push.
   `useAskDecisions` adds the permissions and the questions of the Lead, of its agents and of

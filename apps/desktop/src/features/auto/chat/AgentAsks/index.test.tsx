@@ -27,7 +27,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
-import { useAskDecisions } from '../../../chat/askDecisionSurfaces';
+import { useAskDecisions } from '../../../chat/testing/askDecisionSurfaces';
 import {
   DecisionScope,
   useDecisionDesk,

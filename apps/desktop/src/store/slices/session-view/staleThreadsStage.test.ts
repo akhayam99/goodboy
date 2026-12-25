@@ -262,7 +262,7 @@ describe('a session whose only requests are closed or merged', () => {
         agents,
         questions: [],
         views: [],
-        rootTurns: {},
+        runTurns: {},
         ownSpendByAgentId: new Map(),
         endedAgentIds,
         now: 0,

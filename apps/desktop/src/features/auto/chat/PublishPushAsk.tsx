@@ -1,8 +1,7 @@
-import { useContext } from 'react';
-import { DecisionListContext } from '../../decisions/decisionListContext';
 import { DecisionAsk } from '../../decisions/decisionSurfaces';
 import { joinNouns } from '../joinNouns';
 import type { PublishAct } from '../publishPort';
+import { pushDecisionIdOf } from './pushDecisionIdOf';
 import type { PublishRow } from './publishRowsOf';
 
 type ActParams = {
@@ -63,7 +62,6 @@ const askerOf = ({ rows }: LineParams): string => {
 };
 
 export const PublishPushAsk = ({ rows, busyIds, isForce, look = 'row', onAct }: Props) => {
-  const list = useContext(DecisionListContext);
   const ids = rows.map((row) => row.delegationId);
   const isBusy = ids.some((id) => busyIds.includes(id));
   const [only] = rows;
@@ -72,12 +70,11 @@ export const PublishPushAsk = ({ rows, busyIds, isForce, look = 'row', onAct }: 
   const details = [factsLineOf({ rows }), endLineOf({ rows, isForce })]
     .filter((line) => line !== null)
     .join(' ');
-  const openId = ids.find((id) => list?.openId === `push:${id}`) ?? ids[0] ?? '';
   const label = isForce ? 'Force push' : 'Push';
   return (
     <div data-push-ask={isForce ? 'force' : 'push'} className="min-w-0">
       <DecisionAsk
-        id={`push:${openId}`}
+        id={pushDecisionIdOf({ delegationIds: ids })}
         asker={askerOf({ rows })}
         question={pushAskTitleOf({ rows, isForce })}
         short={isForce ? 'A force push waits for you' : 'A push waits for you'}

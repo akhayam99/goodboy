@@ -19,6 +19,7 @@ type Params = {
 type Result = Readonly<{
   desk: DecisionDesk;
   list: DecisionList;
+  decisionIds: ReadonlySet<string>;
   insertions: ReadonlyArray<TranscriptInsertion> | undefined;
 }>;
 
@@ -31,6 +32,7 @@ export const useConversationDecisions = ({
 }: Params): Result => {
   const desk = useDecisionDesk({ scope: sessionId });
   const decisions = useAskDecisions({ sessionId, agentId, isAskInChat, given });
+  const decisionIds = useMemo(() => new Set(decisions.map((decision) => decision.id)), [decisions]);
   const wantedId = useAppStore(({ openQuestionScrollTarget: target }) =>
     target === null || target.agentId !== agentId ? null : `question:${target.questionId}`,
   );
@@ -39,5 +41,5 @@ export const useConversationDecisions = ({
     () => (rows.insertions.length === 0 ? insertions : [...(insertions ?? []), ...rows.insertions]),
     [insertions, rows.insertions],
   );
-  return { desk, list: rows.list, insertions: shown };
+  return { desk, list: rows.list, decisionIds, insertions: shown };
 };

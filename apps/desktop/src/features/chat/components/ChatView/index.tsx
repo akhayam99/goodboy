@@ -187,7 +187,7 @@ export const ChatView = ({
   const isConversation = mode === 'conversation';
   const isTurnLive = activeRunId !== null;
   const isAskInDock = isConversation && hasComposer && !isEnded && selectedAgentId != null;
-  const { desk, list, insertions } = useConversationDecisions({
+  const { desk, list, decisionIds, insertions } = useConversationDecisions({
     sessionId: session.id,
     agentId: selectedAgentId,
     isAskInChat: isAskInDock,
@@ -243,12 +243,11 @@ export const ChatView = ({
           isLastClusterRunning: lastClusterRunning,
         });
   const thinkingStartedAt = turnStateForRun.kind === 'running' ? turnStateForRun.startedAt : null;
-  const selectedMountId = phaseRuns.find((agent) => agent.id === selectedAgentId)?.mountId;
   const projectName = useAppStore((s) =>
-    selectedMountId === undefined
+    selectedRun?.mountId === undefined
       ? null
       : ((s.sessionProjectMounts[session.id] ?? []).find(
-          (mount) => mount.mountId === selectedMountId,
+          (mount) => mount.mountId === selectedRun?.mountId,
         )?.mountName ?? null),
   );
   const thinkingPhrase = useMemo(
@@ -376,9 +375,10 @@ export const ChatView = ({
             (question) =>
               question.createdByAgentId != null &&
               question.createdByAgentId !== selectedAgentId &&
-              !resolverAgentIds.has(question.createdByAgentId),
+              !resolverAgentIds.has(question.createdByAgentId) &&
+              !decisionIds.has(`question:${question.id}`),
           ) ?? null),
-    [isResolverChat, openQuestions, resolverAgentIds, selectedAgentId],
+    [decisionIds, isResolverChat, openQuestions, resolverAgentIds, selectedAgentId],
   );
   const otherAgentQuestionCount = useMemo(() => {
     if (otherAgentQuestion?.createdByAgentId == null) {

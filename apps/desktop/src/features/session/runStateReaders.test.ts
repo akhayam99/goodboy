@@ -265,7 +265,7 @@ describe('one run state, every reader', () => {
       agents: agentsOf({ scene }),
       questions: [],
       views: scene.view === null ? [] : [scene.view],
-      rootTurns: {},
+      runTurns: {},
       ownSpendByAgentId: new Map(),
       endedAgentIds: endedOf({ scene }),
       now: 0,
@@ -300,7 +300,12 @@ describe('one run state, every reader', () => {
     if (scene.view === null) {
       return;
     }
-    const glance = autoGlanceOf({ view: scene.view, rootTurn: null, isEnded });
+    const glance = autoGlanceOf({
+      view: scene.view,
+      rootTurn: null,
+      isEnded,
+      isAgentAsking: false,
+    });
     expect(GLANCE_OF[scene.run]).toContain(glance.state);
     const work = workRowsOf({
       leads: [
@@ -315,7 +320,7 @@ describe('one run state, every reader', () => {
           view: scene.view,
         },
       ],
-      rootTurns: {},
+      runTurns: {},
       endedAgentIds: endedOf({ scene }),
       filter: 'open',
     });
@@ -340,6 +345,7 @@ describe('one run state, every reader', () => {
         view,
         rootTurn: null,
         isEnded: endedOf({ scene }).has(scene.agent.id),
+        isAgentAsking: false,
       });
       const history = runHistoryState({
         run: aRunHistoryRow({ overrides: { lead: leadFactsOf({ view }) } }),

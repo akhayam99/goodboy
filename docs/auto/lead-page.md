@@ -73,6 +73,10 @@ A message to it reopens it.
    Needs you), the dock, the glance, `runHistoryState` and the phone. Its
    `isEnded` is required: every reader passes the fact from `endedRunIdsOf`, so a
    Lead that failed or stopped and was replaced reads **Done** everywhere.
+   `isAgentAsking` is required too: an agent of the run that is held on a permission
+   (`isAgentAskingOf`) makes the head, the Runs list, the Work page, the Board and the glance
+   read **Needs you**. The sidebar has its own reason for a permission, and the phone keeps
+   the Lead's own state, because it offers Stop only on a run that reads running.
 
 A Lead at rest with an open ask reads **Needs you**, and its glance says **The
 Lead asks**.
