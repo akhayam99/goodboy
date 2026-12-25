@@ -205,6 +205,7 @@ The overview is one set of cards with one reader per fact, and it must open fast
 - [Materialize needs the saved copy](traps/folders.md#the-materialize-bridge-needs-the-folders-saved-copy)
 - [Unlinking waits for the open turn](traps/folders.md#unlinking-a-folder-waits-for-its-open-turn)
 - [Attachments are checked twice](traps/folders.md#attachments-are-checked-twice)
+- [A sent file outlives its message box](traps/folders.md#a-sent-file-outlives-its-message-box)
 - [A dropped file is read through its handle](traps/folders.md#a-dropped-file-is-read-through-its-handle)
 - [Attachments never need a worktree](traps/folders.md#attachments-never-need-a-worktree)
 

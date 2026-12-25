@@ -12,7 +12,7 @@ use tokio::sync::{broadcast, oneshot, watch, Mutex, Semaphore};
 use super::action_guard::{action_id_of, correlation_of, stamp_phone, InFlight};
 use super::advertise::Presence;
 use super::commands::{CmdResult, CommandEvent, MobileAction, Origin, PendingMap, ACK_TIMEOUT};
-use super::frame::{read_frame, write_frame, NOISE_MAX};
+use super::frame::{write_frame, FrameReader, NOISE_MAX};
 use super::gate::{HandshakeGate, HandshakePermit, Refusal, MAX_UNAUTHENTICATED};
 use super::handshake::{
     authorize_within, refuse_within, Authorized, Forced, RefusalCode, OP_REFUSED,
@@ -347,6 +347,7 @@ async fn talk(
     let mut freshness = tokio::time::interval(FRESHNESS_INTERVAL);
     freshness.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     let mut last_heard = tokio::time::Instant::now();
+    let mut frames = FrameReader::default();
     loop {
         tokio::select! {
             _ = shutdown.changed() => {
@@ -384,7 +385,7 @@ async fn talk(
                     Err(broadcast::error::RecvError::Closed) => return Ok(()),
                 }
             }
-            frame = read_frame(&mut stream) => {
+            frame = frames.next(&mut stream) => {
                 let frame = frame?;
                 last_heard = tokio::time::Instant::now();
                 let mut buf = vec![0u8; NOISE_MAX];

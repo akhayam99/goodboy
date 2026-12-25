@@ -97,6 +97,7 @@ beforeEach(async () => {
   budgetSets.length = 0;
   budgetClears.length = 0;
   stubStoryInvoke({
+    budget_alerts_list: () => [],
     session_budget_set: (args: unknown) => {
       budgetSets.push(args);
       return { ...LIMIT, softCapUsd: capOf({ args }) };

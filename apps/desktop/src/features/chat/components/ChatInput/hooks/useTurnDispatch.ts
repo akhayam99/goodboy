@@ -7,11 +7,11 @@ import {
   type PendingAttachment,
   type StoredAttachment,
 } from '../../../../attachments/pendingAttachment';
-import type { CleanupSentParams } from './useAttachments';
+import type { ClearSentParams } from './useAttachments';
 
 type UseTurnDispatchArgs = {
   readonly sessionId: SessionId;
-  readonly cleanupSentAttachments: (params: CleanupSentParams) => void;
+  readonly clearSentAttachments: (params: ClearSentParams) => void;
 };
 
 export type DispatchTurnParams = {
@@ -27,7 +27,7 @@ export type DispatchOutcome = 'sent' | 'kept' | 'unwritten';
 
 const NOT_DELIVERED = 'The message was not delivered. It is back in the box.';
 
-export const useTurnDispatch = ({ sessionId, cleanupSentAttachments }: UseTurnDispatchArgs) => {
+export const useTurnDispatch = ({ sessionId, clearSentAttachments }: UseTurnDispatchArgs) => {
   const sendAgentMessage = useAppStore((s) => s.sendAgentMessage);
   const takeQueuedMessage = useAppStore((s) => s.takeQueuedMessage);
 
@@ -56,7 +56,7 @@ export const useTurnDispatch = ({ sessionId, cleanupSentAttachments }: UseTurnDi
         isForced: force,
       });
       if (delivery.isDelivered) {
-        cleanupSentAttachments({ atts, agentId: draftAgentId });
+        clearSentAttachments({ agentId: draftAgentId });
         return 'sent';
       }
       if (delivery.failure !== null) {
@@ -75,7 +75,7 @@ export const useTurnDispatch = ({ sessionId, cleanupSentAttachments }: UseTurnDi
       setError(delivery.failure ?? parked.hold?.reason ?? NOT_DELIVERED);
       return 'unwritten';
     },
-    [sendAgentMessage, takeQueuedMessage, sessionId, cleanupSentAttachments],
+    [sendAgentMessage, takeQueuedMessage, sessionId, clearSentAttachments],
   );
 
   return { dispatchTurn, error, setError };

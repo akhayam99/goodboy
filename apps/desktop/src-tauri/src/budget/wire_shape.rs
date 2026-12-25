@@ -41,6 +41,27 @@ fn wire_shape_budget_alert() {
 }
 
 #[test]
+fn an_open_alert_leaves_out_what_it_does_not_hold() {
+    assert_wire_roundtrip::<BudgetAlert>(json!({
+        "id": "a1",
+        "kind": "session-exceeded",
+        "sessionId": "s1",
+        "currentUsd": 6.0,
+        "capUsd": 5.0,
+        "createdAt": "2026-01-01T00:00:00Z",
+    }));
+    assert_wire_roundtrip::<BudgetAlert>(json!({
+        "id": "a2",
+        "kind": "session-exceeded",
+        "sessionId": "s1",
+        "currentUsd": 6.0,
+        "capUsd": 5.0,
+        "createdAt": "2026-01-01T00:00:00Z",
+        "isWarnOnly": true,
+    }));
+}
+
+#[test]
 fn wire_shape_budget_check_result() {
     assert_wire_value(
         &BudgetCheckResult {

@@ -57,6 +57,9 @@ vi.mock('@tauri-apps/api/core', () => ({
       rust.rules = [];
       return undefined;
     }
+    if (command === 'budget_alerts_list') {
+      return [];
+    }
     throw new Error(`unexpected command ${command}`);
   }),
 }));
