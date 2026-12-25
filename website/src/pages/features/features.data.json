@@ -183,6 +183,7 @@
         "Search and navigation",
         "The board",
         "Calendar and reminders",
+        "Mail",
         "Capture and Your list",
         "Meetings",
         "Meeting report",
@@ -210,6 +211,10 @@
         {
           "area": "calendar",
           "label": "Calendar and reminders"
+        },
+        {
+          "area": "mail",
+          "label": "Mail"
         },
         {
           "area": "capture",
@@ -392,6 +397,26 @@
           "group": "The board",
           "also": "bulk select",
           "shown": true
+        },
+        {
+          "title": "What needs you",
+          "text": "Mail sorts the last 30 days into what waits for you, what is worth a glance and what can wait.",
+          "group": "Mail"
+        },
+        {
+          "title": "Reading a mail",
+          "text": "A mail opens beside the group it came from, as plain text, with attachments listed and never opened.",
+          "group": "Mail"
+        },
+        {
+          "title": "Check sender",
+          "text": "Check sender says who signed a mail, how old the domain is and where its links go.",
+          "group": "Mail"
+        },
+        {
+          "title": "Connect a mailbox",
+          "text": "Connect a mailbox with its address and an app password, over IMAP.",
+          "group": "Mail"
         },
         {
           "title": "Your day and your week",

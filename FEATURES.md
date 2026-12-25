@@ -264,6 +264,19 @@ See your meetings next to your agents. Goodboy only reads your calendar, and nev
 
 [More on calendar](docs/features/calendar.md)
 
+<a id="what-needs-you"></a><a id="reading-a-mail"></a><a id="check-sender"></a><a id="connect-a-mailbox"></a>
+
+## Mail
+
+The mail that needs you, apart from the rest. Goodboy never sends, moves, flags or deletes a mail.
+
+- **What needs you**: Mail sorts the last 30 days into what waits for you, what is worth a glance and what can wait.
+- **Reading a mail**: A mail opens beside the group it came from, as plain text, with attachments listed and never opened.
+- **Check sender**: Check sender says who signed a mail, how old the domain is and where its links go.
+- **Connect a mailbox**: Connect a mailbox with its address and an app password, over IMAP.
+
+[More on mail](docs/features/mail.md)
+
 <a id="the-meetings-page"></a><a id="the-meeting-page"></a><a id="notes"></a><a id="transcript"></a><a id="copy-and-delete"></a><a id="settings"></a>
 
 ## Meetings

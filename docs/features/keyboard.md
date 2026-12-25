@@ -182,7 +182,7 @@ On a Mac the menu bar carries the same keys.
 - File: New Session, New Chat, New Terminal, New Workspace, Close (**⌘W**) and Close the panel (**⌘⇧W**).
 - File: Search Everything (**⌘⇧F**). Edit: Find (**⌘F**).
 - View: Show or Hide the Sidebar (**⌘B**), Search or Run, Reset Panel Layout, zoom, Reload (**⌘R**) and Reload Goodboy.
-- Go: Back and Forward, then Home, Board, Tasks, Workflows, Chat, Calendar, Workspace, Accounts, Impact and Notifications. After a separator, Show or Hide Terminal and Show or Hide Browser.
+- Go: Back and Forward, then Home, Board, Tasks, Workflows, Chat, Mail, Calendar, Workspace, Accounts, Impact and Notifications. After a separator, Show or Hide Terminal and Show or Hide Browser.
 - Help: Guide, What's New, Keyboard Shortcuts and Report a Bug.
 
 <picture>
