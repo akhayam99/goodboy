@@ -48,7 +48,12 @@ export const listenAppQuit = async ({ onAsk, onStop }: ListenParams): Promise<()
     }),
     page.listen(QUIT_STOP_EVENT, () => void stopThenAnswer({ onStop })),
   ]);
-  return () => stops.forEach((stop) => stop());
+  return () => {
+    if (!isTauriRuntime()) {
+      return;
+    }
+    stops.forEach((stop) => stop());
+  };
 };
 
 export const confirmAppQuit = (): Promise<void> => invokeCommand<void>('app_quit_confirm');

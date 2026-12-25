@@ -1,3 +1,4 @@
+import { InlineMarkdown } from '@goodboy/ui';
 import type { ChangelogFeature } from '../../parseChangelog';
 import type { ChangelogScreen } from '../../changelogScreens';
 import { ReleaseImage } from '../ReleaseImage';
@@ -29,7 +30,7 @@ export const FeatureBlock = ({
       <Heading className="text-ui text-foreground">{feature.title}</Heading>
       {feature.paragraphs.map((paragraph, index) => (
         <p key={index} className="text-prose text-foreground">
-          {paragraph}
+          <InlineMarkdown text={paragraph} />
         </p>
       ))}
       {feature.image !== null ? (

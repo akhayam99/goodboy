@@ -110,7 +110,7 @@ describe('useReviewState on sqlite, with a pull request open', () => {
     expect(result.current.comments.fileComposer).toBeUndefined();
 
     await act(async () => {
-      result.current.comments.onSubmit('src/ledger/ledger.ts', null, 'Split this file');
+      await result.current.comments.onSubmit('src/ledger/ledger.ts', null, 'Split this file');
     });
 
     await waitFor(async () => {
