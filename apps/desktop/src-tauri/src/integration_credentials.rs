@@ -495,32 +495,51 @@ where
     Ok(())
 }
 
-fn delete_credential_if_unbound<C>(
+fn github_credentials_of(
     conn: &Connection,
-    credential_id: &str,
-    clear: &mut C,
-) -> Result<(), IntegrationCredentialError>
-where
-    C: FnMut(&str) -> Result<(), secrets::SecretError>,
-{
-    let bound: Option<i64> = conn
-        .query_row(
-            "SELECT 1 FROM integration_bindings WHERE credential_id = ?1 LIMIT 1",
-            rusqlite::params![credential_id],
-            |row| row.get(0),
+    workspace_id: &str,
+) -> Result<Vec<String>, IntegrationCredentialError> {
+    let mut stmt = conn
+        .prepare(
+            "SELECT DISTINCT credential_id FROM integration_bindings
+             WHERE workspace_id = ?1 AND provider = 'github'",
         )
-        .optional()
         .map_err(store_err)?;
-    if bound.is_some() {
-        return Ok(());
+    let rows = stmt
+        .query_map(rusqlite::params![workspace_id], |row| row.get(0))
+        .map_err(store_err)?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(store_err)
+}
+
+fn drop_github_bindings(
+    conn: &Connection,
+    workspace_id: &str,
+) -> Result<Vec<String>, IntegrationCredentialError> {
+    let transaction = conn.unchecked_transaction().map_err(store_err)?;
+    let held = github_credentials_of(&transaction, workspace_id)?;
+    transaction
+        .execute(
+            "DELETE FROM integration_bindings
+             WHERE workspace_id = ?1 AND provider = 'github'",
+            rusqlite::params![workspace_id],
+        )
+        .map_err(store_err)?;
+    let mut dropped = Vec::new();
+    for credential_id in held {
+        let removed = transaction
+            .execute(
+                "DELETE FROM integration_credentials
+                 WHERE id = ?1
+                   AND NOT EXISTS (SELECT 1 FROM integration_bindings WHERE credential_id = ?1)",
+                rusqlite::params![credential_id],
+            )
+            .map_err(store_err)?;
+        if removed > 0 {
+            dropped.push(credential_id);
+        }
     }
-    conn.execute(
-        "DELETE FROM integration_credentials WHERE id = ?1",
-        rusqlite::params![credential_id],
-    )
-    .map_err(store_err)?;
-    clear(&secret_key(credential_id))?;
-    Ok(())
+    transaction.commit().map_err(store_err)?;
+    Ok(dropped)
 }
 
 pub(crate) fn github_clear_token(
@@ -541,19 +560,15 @@ where
 {
     match workspace_id.filter(|id| !id.is_empty()) {
         Some(ws) => {
-            let Some(credential_id) = credential_id_for_binding(conn, GITHUB_PROVIDER, ws, None)?
-            else {
-                clear(&github_legacy_key(ws))?;
-                return Ok(());
-            };
-            evict(cache, &credential_id);
-            conn.execute(
-                "DELETE FROM integration_bindings
-                 WHERE workspace_id = ?1 AND provider = 'github'",
-                rusqlite::params![ws],
-            )
-            .map_err(store_err)?;
-            delete_credential_if_unbound(conn, &credential_id, &mut clear)?;
+            let dropped = drop_github_bindings(conn, ws)?;
+            for credential_id in &dropped {
+                evict(cache, credential_id);
+            }
+            let mut cleared = Ok(());
+            for credential_id in &dropped {
+                cleared = cleared.and(clear(&secret_key(credential_id)));
+            }
+            cleared?;
             clear(&github_legacy_key(ws))?;
         }
         None => {
@@ -929,6 +944,53 @@ mod tests {
         github_clear_token_with(&conn, Some("w1"), &cache, |_| Ok(())).unwrap();
 
         assert!(cached(&cache, &credential_id).is_none());
+    }
+
+    #[test]
+    fn clearing_a_workspace_github_token_leaves_no_key_of_its_projects_behind() {
+        let conn = test_conn();
+        let cache = cache();
+        for (id, workspace, project) in [
+            ("of-workspace", "w1", None),
+            ("of-project", "w1", Some("ledger-core")),
+            ("of-other", "w2", None),
+        ] {
+            seed_credential(&conn, id, GITHUB_PROVIDER);
+            seed_binding(&conn, id, workspace, project, GITHUB_PROVIDER, id);
+            remember(&cache, id, "ghp_harborline");
+        }
+        let cleared = RefCell::new(Vec::<String>::new());
+
+        github_clear_token_with(&conn, Some("w1"), &cache, |key| {
+            cleared.borrow_mut().push(key.to_string());
+            Ok(())
+        })
+        .unwrap();
+
+        assert_eq!(global_credential_id(&conn, GITHUB_PROVIDER).unwrap(), None);
+        assert!(cached(&cache, "of-project").is_none());
+        assert!(cached(&cache, "of-other").is_some());
+        let cleared = cleared.into_inner();
+        assert!(cleared.contains(&secret_key("of-workspace")));
+        assert!(cleared.contains(&secret_key("of-project")));
+        assert!(!cleared.contains(&secret_key("of-other")));
+    }
+
+    #[test]
+    fn a_github_key_the_keychain_keeps_never_becomes_the_shared_one() {
+        let conn = test_conn();
+        let cache = cache();
+        for (id, project) in [("of-workspace", None), ("of-project", Some("ledger-core"))] {
+            seed_credential(&conn, id, GITHUB_PROVIDER);
+            seed_binding(&conn, id, "w1", project, GITHUB_PROVIDER, id);
+        }
+
+        let outcome = github_clear_token_with(&conn, Some("w1"), &cache, |_| {
+            Err(secrets::SecretError::InvalidKey)
+        });
+
+        assert!(outcome.is_err());
+        assert_eq!(global_credential_id(&conn, GITHUB_PROVIDER).unwrap(), None);
     }
 
     #[test]
