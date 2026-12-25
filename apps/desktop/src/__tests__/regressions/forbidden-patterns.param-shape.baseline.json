@@ -919,7 +919,6 @@
     "apps/desktop/src/shared/lib/highlight/tokenize.ts": 2,
     "apps/desktop/src/shared/lib/invokeCommand.ts": 3,
     "apps/desktop/src/shared/lib/mergedThen.ts": 1,
-    "apps/desktop/src/shared/lib/parse-cap.ts": 1,
     "apps/desktop/src/shared/lib/projectName.ts": 2,
     "apps/desktop/src/shared/lib/repo.ts": 3,
     "apps/desktop/src/shared/lib/scrollerStyle.ts": 1,
