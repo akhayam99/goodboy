@@ -5,7 +5,9 @@ import type { MailActions } from '../../hooks/useMailActions';
 import { useMailText } from '../../hooks/useMailText';
 import { useSenderCheck } from '../../hooks/useSenderCheck';
 import type { MailProjectRef } from '../../inbox/mailProjectsOf';
+import { knownMailPeopleOf } from '../../view/knownMailPeopleOf';
 import type { MailEntry } from '../../view/mailEntryTypes';
+import { namesakeOf } from '../../view/namesakeOf';
 import type { MailOpen } from '../mailOpenTypes';
 import { MailAttachments } from './MailAttachments';
 import { MailClosedPanel } from './MailClosedPanel';
@@ -39,14 +41,18 @@ export const MailReaderPane = ({
 }: Props) => {
   const message =
     entry.row.mails.filter((mail) => mail.box === 'inbox').at(-1) ?? entry.row.mails.at(-1) ?? null;
-  const [isTextShown, setIsTextShown] = useState(false);
+  const [shownId, setShownId] = useState<string | null>(null);
   const errorId = useId();
   const { text, error } = useMailText({ message });
   const check = useSenderCheck({ message, messages });
   const hasAsked = useRef(false);
   const isPrivate = entry.row.kind === 'private';
   const isImitation = entry.imitation !== null;
-  const isClosed = isPrivate || (isImitation && !isTextShown);
+  const isTextShown = message !== null && shownId === message.id;
+  const isClosed = (isPrivate || isImitation) && !isTextShown;
+  const isOtherAddress =
+    message !== null &&
+    namesakeOf({ message, knownPeople: knownMailPeopleOf({ messages }) }) !== null;
   const fact = entry.row.turn === 'yours' ? null : entry.fact;
   const hasSubject = fact === null;
 
@@ -69,6 +75,7 @@ export const MailReaderPane = ({
             <MailFrom
               entry={entry}
               isChecking={check.isRunning}
+              isOtherAddress={isOtherAddress}
               onCheck={() => (check.report === null ? void check.run() : check.close())}
             />
             {check.report === null ? null : (
@@ -80,14 +87,15 @@ export const MailReaderPane = ({
             )}
             {hasSubject ? (
               <h2 className="min-w-0 break-words pt-default text-title text-foreground">
-                {entry.subject}
+                {isPrivate && !isClosed ? message.subject || entry.subject : entry.subject}
               </h2>
             ) : null}
             {fact === null || isClosed ? null : <MailFactCard fact={fact} />}
             {isClosed ? (
               <MailClosedPanel
                 isPrivate={isPrivate}
-                {...(!isPrivate && { onShow: () => setIsTextShown(true) })}
+                isUnsigned={entry.imitation?.reason === 'unsigned'}
+                onShow={() => setShownId(message.id)}
               />
             ) : (
               <>

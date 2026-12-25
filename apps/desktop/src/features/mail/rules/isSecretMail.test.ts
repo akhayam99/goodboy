@@ -10,6 +10,7 @@ const LIST = { 'list-unsubscribe': '<https://acme.example/u>' };
 type Case = readonly [from: string, subject: string, text: string];
 
 const HELD: ReadonlyArray<Case> = [
+  [PERSON, 'Hi', 'Code: 482913'],
   [PERSON, 'Welcome', 'Use 482913 to verify your email address'],
   [PERSON, 'Verify your email address', 'https://acme.example/e?t=9f8a7b6c5d4e'],
   [PERSON, 'Your account', 'Your PIN is 4829'],
@@ -43,6 +44,7 @@ const HELD: ReadonlyArray<Case> = [
 ];
 
 const OPEN: ReadonlyArray<Case> = [
+  [PERSON, 'Door', 'The door code is 914 220, see you there.'],
   [SERVICE, 'Your statement', 'Log in to your account to view your statement'],
   [SERVICE, 'Your statement', 'Log in to your account: https://bank.example/login'],
   [SERVICE, 'Log in to read more', 'Log in to read more https://acme.example/signin'],

@@ -16,8 +16,10 @@ import { MailAccounts } from '../../connect/MailAccounts';
 import { MailAccountsButton } from '../../connect/MailAccountsButton';
 import { MailFirstRun } from '../../connect/MailFirstRun';
 import { MailHome } from '../MailHome';
+import { MailWrittenDomainsContext } from '../MailWrittenDomainsContext';
 import { MailReader } from '../MailReader';
 import { mailGroupsOf } from '../../view/mailGroupsOf';
+import { mailWrittenDomainsOf } from '../../view/mailWrittenDomainsOf';
 import { MailProblems } from './MailProblems';
 
 type Props = {
@@ -39,6 +41,10 @@ export const MailPage = ({ workspaceId }: Props) => {
         ? null
         : mailBoardOf({ view: read.view, hides, search: search ?? '', now: read.now }),
     [read.view, hides, search, read.now],
+  );
+  const writtenDomains = useMemo(
+    () => mailWrittenDomainsOf({ messages: read.messages }),
+    [read.messages],
   );
   const groups = useMemo(() => (board === null ? [] : mailGroupsOf({ board })), [board]);
   const selection = useMailSelection({
@@ -116,19 +122,21 @@ export const MailPage = ({ workspaceId }: Props) => {
   if (selection.entry !== null && selection.group !== null) {
     return (
       <StudioDetail>
-        <MailReader
-          workspaceId={workspaceId}
-          label={selection.group.label}
-          entries={selection.group.entries}
-          entry={selection.entry}
-          messages={read.messages}
-          projects={read.projects}
-          isCheckAsked={selection.isChecking}
-          actions={actions}
-          takeAct={selection.takeAct}
-          onOpen={selection.open}
-          onBack={selection.close}
-        />
+        <MailWrittenDomainsContext.Provider value={writtenDomains}>
+          <MailReader
+            workspaceId={workspaceId}
+            label={selection.group.label}
+            entries={selection.group.entries}
+            entry={selection.entry}
+            messages={read.messages}
+            projects={read.projects}
+            isCheckAsked={selection.isChecking}
+            actions={actions}
+            takeAct={selection.takeAct}
+            onOpen={selection.open}
+            onBack={selection.close}
+          />
+        </MailWrittenDomainsContext.Provider>
       </StudioDetail>
     );
   }
@@ -181,18 +189,20 @@ export const MailPage = ({ workspaceId }: Props) => {
               {board === null ? (
                 <SkeletonRows label="Reading your mail" count={4} />
               ) : (
-                <MailHome
-                  board={board}
-                  folded={folded}
-                  openPile={openPile}
-                  cursor={cursor}
-                  actions={actions}
-                  onOpen={selection.open}
-                  onToggleZone={toggleZone}
-                  onTogglePile={(name) =>
-                    setOpenPile((current) => (current === name ? null : name))
-                  }
-                />
+                <MailWrittenDomainsContext.Provider value={writtenDomains}>
+                  <MailHome
+                    board={board}
+                    folded={folded}
+                    openPile={openPile}
+                    cursor={cursor}
+                    actions={actions}
+                    onOpen={selection.open}
+                    onToggleZone={toggleZone}
+                    onTogglePile={(name) =>
+                      setOpenPile((current) => (current === name ? null : name))
+                    }
+                  />
+                </MailWrittenDomainsContext.Provider>
               )}
             </>
           )}

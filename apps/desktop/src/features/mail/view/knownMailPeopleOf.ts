@@ -13,9 +13,10 @@ export const knownMailPeopleOf = ({ messages }: Params): ReadonlyArray<MailSende
   const people = new Map<string, MailSender>(
     [...written].map((address) => [address, { name: '', address }]),
   );
-  for (const { box, from } of messages) {
+  for (const { box, from, isReported, isVerified } of messages) {
     const address = from.address.toLowerCase();
-    if (box === 'inbox' && written.has(address) && from.name !== '') {
+    const isRefuted = isReported && !isVerified;
+    if (box === 'inbox' && !isRefuted && written.has(address) && from.name !== '') {
       people.set(address, { name: from.name, address });
     }
   }

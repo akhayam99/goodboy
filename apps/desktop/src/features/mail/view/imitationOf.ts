@@ -4,6 +4,7 @@ import { isImitatingLabel } from './isImitatingLabel';
 import { mailDomainOf } from './mailDomainOf';
 import { mailNameWordsOf } from './mailNameWordsOf';
 import { mailSkeletonOf } from './mailSkeletonOf';
+import { namesakeOf } from './namesakeOf';
 import type { MailBrand, MailImitation, MailSender } from './mailViewTypes';
 import { punycodeLabelOf } from './punycodeLabelOf';
 import { registrableDomainOf } from './registrableDomainOf';
@@ -95,15 +96,8 @@ const peopleImitationOf = ({
   if (message.isVerified || !message.isReported) {
     return null;
   }
-  const words = mailNameWordsOf({ name: message.from.name });
-  if (words.length < 2) {
-    return null;
-  }
-  const shown = mailSkeletonOf({ text: words.join(' ') });
-  const person = knownPeople.find(
-    ({ name }) => mailSkeletonOf({ text: mailNameWordsOf({ name }).join(' ') }) === shown,
-  );
-  return person === undefined ? null : { of: person.name, reason: 'name' };
+  const person = namesakeOf({ message, knownPeople });
+  return person === null ? null : { of: person, reason: 'name' };
 };
 
 export const imitationOf = ({
@@ -120,8 +114,10 @@ export const imitationOf = ({
   if (brand !== null) {
     return brand;
   }
-  if (knownPeople.some((person) => person.address.toLowerCase() === address)) {
-    return null;
+  const known = knownPeople.find((person) => person.address.toLowerCase() === address);
+  if (known !== undefined) {
+    const isRefuted = message.isReported && !message.isVerified;
+    return isRefuted ? { of: known.name || known.address, reason: 'unsigned' } : null;
   }
   return peopleImitationOf({ message, domain, knownPeople });
 };

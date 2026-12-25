@@ -53,18 +53,19 @@ export const hasSecretCode = ({ text, isAutomatic }: Params): boolean => {
     if (isOther) {
       continue;
     }
-    if (isAutomatic && isAloneOnLine({ text, found, at })) {
-      return true;
-    }
     const end = at + found.length;
     const around = text.slice(Math.max(0, at - reach), end + reach).replace(MAIL_PLAIN_CODE, ' ');
-    if (MAIL_CODE_WORDS.strong.test(around)) {
+    const isWeaklyCued = MAIL_CODE_WORDS.weak.test(around);
+    const isAlone = isAloneOnLine({ text, found, at });
+    if (isAlone && (isWeaklyCued || MAIL_CODE_WORDS.strong.test(around))) {
+      return true;
+    }
+    const cue = isAutomatic ? MAIL_CODE_WORDS.strong : MAIL_CODE_WORDS.personal;
+    if (cue.test(around)) {
       return true;
     }
     const after = text.slice(end, end + NUMBER_REACH);
-    const isHanded =
-      HANDED.test(before) || NAMED_AFTER.test(after) || isAloneOnLine({ text, found, at });
-    if (isHanded && MAIL_CODE_WORDS.weak.test(around)) {
+    if (isWeaklyCued && (HANDED.test(before) || NAMED_AFTER.test(after))) {
       return true;
     }
   }

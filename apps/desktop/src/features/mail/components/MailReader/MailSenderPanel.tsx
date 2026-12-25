@@ -1,8 +1,14 @@
 import { ICON_SIZE, IconButton, cn } from '@goodboy/ui';
-import { ShieldCheck, TriangleAlert, X } from '@goodboy/ui/icons';
+import { CircleHelp, ShieldCheck, TriangleAlert, X } from '@goodboy/ui/icons';
 import { currentPlatform } from '../../../../shared/platform';
 import type { SenderCheckReport } from '../../view/senderCheckOf';
 import { MailCheckRow } from './MailCheckRow';
+
+const VERDICTS = {
+  ok: { Icon: ShieldCheck, color: 'text-success' },
+  bad: { Icon: TriangleAlert, color: 'text-danger' },
+  unknown: { Icon: CircleHelp, color: 'text-muted-foreground' },
+} as const;
 
 type Props = {
   readonly report: SenderCheckReport;
@@ -11,7 +17,7 @@ type Props = {
 };
 
 export const MailSenderPanel = ({ report, shownRows, onClose }: Props) => {
-  const Icon = report.tone === 'ok' ? ShieldCheck : TriangleAlert;
+  const { Icon, color } = VERDICTS[report.tone];
   const computer = currentPlatform() === 'darwin' ? 'Mac' : 'computer';
   return (
     <section
@@ -19,11 +25,7 @@ export const MailSenderPanel = ({ report, shownRows, onClose }: Props) => {
       className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default"
     >
       <div className="flex min-w-0 items-center gap-tight">
-        <Icon
-          size={ICON_SIZE.hero}
-          aria-hidden
-          className={cn('shrink-0', report.tone === 'ok' ? 'text-success' : 'text-danger')}
-        />
+        <Icon size={ICON_SIZE.hero} aria-hidden className={cn('shrink-0', color)} />
         <h3 className="min-w-0 flex-1 truncate text-heading text-foreground">{report.title}</h3>
         <IconButton icon={X} label="Close the check" onClick={onClose} />
       </div>

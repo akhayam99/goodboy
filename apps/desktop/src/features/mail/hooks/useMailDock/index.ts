@@ -14,6 +14,7 @@ import { mailItemUrlOf } from '../../view/mailItemUrlOf';
 import { mailReminderAtOf } from '../../view/mailReminderAtOf';
 import { mailSessionGoalOf } from '../../view/mailSessionGoalOf';
 import { addMailToList } from '../../work/addMailToList';
+import { mailDraftRefsOf } from '../../work/mailDraftRefsOf';
 import { mailQuestionOf } from '../../work/mailQuestionOf';
 import { mailReaderOf } from '../../work/mailReaderOf';
 import { mailReplyDraftOf } from '../../work/mailReplyDraftOf';
@@ -158,7 +159,7 @@ export const useMailDock = ({
           subject: /^re:/i.test(answered.subject) ? answered.subject : `Re: ${answered.subject}`,
           text: draft.text,
           inReplyTo: answered.id,
-          refs: [...answered.refs, answered.id],
+          refs: mailDraftRefsOf({ refs: [...answered.refs, answered.id] }),
         };
         await mailCommands.putDraft({ request });
         if (isMounted.current) {

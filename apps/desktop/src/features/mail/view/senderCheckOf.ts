@@ -16,7 +16,7 @@ export type SenderCheckRow = {
 };
 
 export type SenderCheckReport = {
-  readonly tone: 'ok' | 'bad';
+  readonly tone: SenderCheckTone;
   readonly title: string;
   readonly rows: ReadonlyArray<SenderCheckRow>;
 };
@@ -37,6 +37,8 @@ type AgeParams = {
 
 type BrandParams = Pick<Params, 'message' | 'facts'>;
 
+type FactsParams = Pick<Params, 'facts'>;
+
 type ImitationParams = {
   readonly reason: MailImitationReason;
   readonly of: string;
@@ -45,12 +47,11 @@ type ImitationParams = {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const YOUNG_DAYS = 90;
 
-const brandOf = ({ message, facts }: BrandParams): string => {
+const brandOf = ({ facts }: FactsParams): string => {
   const brand = MAIL_BRANDS.find((entry) =>
     entry.domains.some((parent) => isDomainWithin({ domain: facts.domain, parent })),
   );
-  const name = message.from.name === '' ? facts.domain : message.from.name;
-  return brand?.label ?? name;
+  return brand?.label ?? facts.domain;
 };
 
 const nameAnswerOf = ({ reason, of }: ImitationParams): string => {
@@ -63,6 +64,11 @@ const nameAnswerOf = ({ reason, of }: ImitationParams): string => {
 const signatureRowOf = ({ message, facts }: BrandParams): SenderCheckRow => {
   const label = 'Signature';
   const { signedBy, imitation } = facts;
+  if (imitation?.reason === 'unsigned') {
+    const answer =
+      signedBy === null ? 'Not signed by their host' : `Signed by ${signedBy}, not by their host`;
+    return { label, answer, tone: 'bad' };
+  }
   if (imitation !== null) {
     const answer =
       signedBy === null
@@ -86,7 +92,7 @@ const logoRowOf = ({ message, facts, logo }: Params): SenderCheckRow => {
   }
   return logo === null
     ? { label, answer: 'No certified logo', tone: 'unknown' }
-    : { label, answer: `Certified for ${brandOf({ message, facts })}`, tone: 'ok' };
+    : { label, answer: `Certified for ${brandOf({ facts })}`, tone: 'ok' };
 };
 
 const domainRowOf = ({ age, now }: AgeParams): SenderCheckRow => {
@@ -148,23 +154,35 @@ export const senderCheckOf = ({
     imitation === null
       ? logoRowOf(params)
       : { label: 'Name', answer: nameAnswerOf(imitation), tone: 'bad' };
+  const address: ReadonlyArray<SenderCheckRow> =
+    facts.namesake === null || imitation !== null
+      ? []
+      : [{ label: 'Address', answer: 'Not the address you write to', tone: 'bad' }];
   const rows = [
     signatureRowOf({ message, facts }),
+    ...address,
     second,
     domainRowOf({ age, now }),
     historyRowOf(params),
     linksRowOf(params),
   ];
   if (imitation !== null) {
-    return { tone: 'bad', title: `This isn't ${imitation.of}`, rows };
+    const title =
+      imitation.reason === 'unsigned'
+        ? `Can't confirm this is ${imitation.of}`
+        : `This isn't ${imitation.of}`;
+    return { tone: 'bad', title, rows };
   }
   if (rows.some((row) => row.tone === 'bad')) {
     return { tone: 'bad', title: 'Something looks off', rows };
   }
-  const isCertified = logo !== null && message.isVerified;
+  if (!message.isVerified) {
+    return { tone: 'unknown', title: "Can't tell who sent this", rows };
+  }
+  const isCertified = logo !== null;
   return {
     tone: 'ok',
-    title: isCertified ? `This is ${brandOf({ message, facts })}` : 'Nothing looks wrong',
+    title: isCertified ? `This is ${brandOf({ facts })}` : 'Nothing looks wrong',
     rows,
   };
 };

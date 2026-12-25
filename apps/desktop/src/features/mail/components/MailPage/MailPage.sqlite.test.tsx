@@ -93,6 +93,23 @@ const FAKE = () =>
     hoursAgo: ago({ hours: 3 }),
   });
 
+type PaymentParams = {
+  readonly domain: string;
+  readonly isVerified: boolean;
+  readonly uid: number;
+};
+
+const payment = ({ domain, isVerified, uid }: PaymentParams) =>
+  mailMessageOf({
+    uid,
+    from: `receipts@${domain}`,
+    name: domain,
+    subject: 'You paid 24.90 € to Acme Cloud',
+    text: 'You paid 24.90 € to Acme Cloud.',
+    isVerified,
+    hoursAgo: ago({ hours: uid }),
+  });
+
 type ListParams = { readonly items: ReadonlyArray<MailMessage> };
 
 const listed = ({ items }: ListParams): MailList => ({ items, failedAccounts: [] });
@@ -262,6 +279,7 @@ describe('the mail page', () => {
     view.rerender(<Page workspaceId={northwind} />);
     await screen.findByText('Choose the mailboxes this workspace shows.', undefined, WAIT);
     release.forEach((resolve) => resolve());
+    expect(useAppStore.getState().mailWaiting[northwind]).toBeUndefined();
     await waitFor(
       () => expect(useAppStore.getState().mailInboxes[harborline]?.list?.items).toHaveLength(1),
       WAIT,
@@ -312,33 +330,108 @@ describe('the mail page', () => {
     screen.getByText(/confirm your details/);
   });
 
-  it('asks for a logo only for a verified company, and for a domain age only on the click', async () => {
-    const payment = (domain: string, isVerified: boolean, uid: number) =>
-      mailMessageOf({
-        uid,
-        from: `receipts@${domain}`,
-        name: domain,
-        subject: 'You paid 24.90 € to Acme Cloud',
-        text: 'You paid 24.90 € to Acme Cloud.',
-        isVerified,
-        hoursAgo: ago({ hours: uid }),
-      });
-    stubMail({ items: [payment('unsigned-pay.example', false, 1)] });
+  it('asks for the logo of a company never written to only on Check sender', async () => {
+    stubMail({ items: [payment({ domain: 'unsigned-pay.example', isVerified: false, uid: 1 })] });
     await connectBox();
     const first = render(<Page workspaceId={harborline} />);
     await screen.findByRole('button', { name: /^Open unsigned-pay/ }, WAIT);
     expect(calls).not.toContain('mail_sender_logo');
     first.unmount();
-    stubMail({ items: [payment('signed-pay.example', true, 2)] });
+    stubMail({ items: [payment({ domain: 'signed-pay.example', isVerified: true, uid: 2 })] });
     render(<Page workspaceId={harborline} />);
     fireEvent.click(await screen.findByRole('button', { name: /^Open signed-pay/ }, WAIT));
-    await waitFor(() => expect(calls).toContain('mail_sender_logo'), WAIT);
+    expect(calls).not.toContain('mail_sender_logo');
     expect(calls).not.toContain('mail_domain_age');
 
     fireEvent.click(screen.getByRole('button', { name: 'Check sender' }));
 
     await screen.findByText('Nothing looks wrong', undefined, WAIT);
+    expect(calls.filter((name) => name === 'mail_sender_logo')).toHaveLength(1);
     expect(calls.filter((name) => name === 'mail_domain_age')).toHaveLength(1);
+  });
+
+  it.each([
+    ['a listed brand', 'paypal.com', []],
+    ['a domain written to', 'written-pay.example', ['desk@written-pay.example']],
+  ])('asks for the logo of %s by itself', async (_case, domain, to) => {
+    stubMail({
+      items: [
+        payment({ domain, isVerified: true, uid: 4 }),
+        mailMessageOf({ uid: 8, box: 'sent', from: BOX.address, to, hoursAgo: ago({ hours: 90 }) }),
+      ],
+    });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+
+    await waitFor(() => expect(calls).toContain('mail_sender_logo'), WAIT);
+  });
+
+  it('cannot tell who sent a mail the host says nothing about', async () => {
+    const silent = payment({ domain: 'silent-pay.example', isVerified: false, uid: 5 });
+    stubMail({ items: [{ ...silent, isReported: false }] });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Open silent-pay/ }, WAIT));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Check sender' }, WAIT));
+
+    await screen.findByText("Can't tell who sent this", undefined, WAIT);
+  });
+
+  it('closes a refused mail of a written address and offers only Done', async () => {
+    const refused = mailMessageOf({
+      uid: 6,
+      from: 'dana@cascadia.example',
+      name: 'Dana Ortiz',
+      subject: 'New bank details',
+      text: 'Please pay the next invoice to the new account.',
+      isVerified: false,
+      hoursAgo: ago({ hours: 2 }),
+    });
+    stubMail({ items: [refused, SENT()] });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    await screen.findByText(/and it isn't signed by their host/, undefined, WAIT);
+
+    fireEvent.click(screen.getByRole('button', { name: 'See why' }));
+
+    await screen.findByText('The text is closed', undefined, WAIT);
+    expect(screen.queryByRole('button', { name: 'Hide this sender' })).toBeNull();
+    screen.getAllByRole('button', { name: 'Done' });
+  });
+
+  it('shows a mail with a code to the person and to nobody else', async () => {
+    stubMail({ items: [CODE()] });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Notices/ }, WAIT));
+    fireEvent.click(screen.getByRole('button', { name: /A code or a sign-in link/ }));
+    await screen.findByText('This mail holds a code', undefined, WAIT);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show text' }));
+
+    screen.getByText('Your sign-in code is 482913.');
+    screen.getByRole('heading', { name: 'Your sign-in code is 482913' });
+    expect(screen.queryByRole('button', { name: 'Draft a reply' })).toBeNull();
+    expect(calls).not.toContain('summarize_session');
+  });
+
+  it('never shows the count of one workspace on another', async () => {
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    await waitFor(() => expect(useAppStore.getState().mailWaiting[harborline]).toBe(1), WAIT);
+    cleanup();
+    await useAppStore
+      .getState()
+      .setWorkspaceMailAccounts({ workspaceId: northwind, accountIds: [BOX.id] });
+    stubMail({ items: [] });
+    useAppStore.setState({ currentWorkspaceId: northwind });
+
+    render(<Page workspaceId={northwind} />);
+
+    await waitFor(() => expect(useAppStore.getState().mailWaiting[northwind]).toBe(0), WAIT);
+    expect(screen.queryByText('Refund rounding on two invoices')).toBeNull();
+    expect(useAppStore.getState().mailWaiting[harborline]).toBe(1);
   });
 
   it('keeps nothing of a refused sign in, and no password on the page', async () => {

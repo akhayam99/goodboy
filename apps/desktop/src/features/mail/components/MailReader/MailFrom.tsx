@@ -6,14 +6,17 @@ import { MailAvatar } from '../MailAvatar';
 type Props = {
   readonly entry: MailEntry;
   readonly isChecking: boolean;
+  readonly isOtherAddress: boolean;
   readonly onCheck: () => void;
 };
 
-export const MailFrom = ({ entry, isChecking, onCheck }: Props) => {
+export const MailFrom = ({ entry, isChecking, isOtherAddress, onCheck }: Props) => {
   const { sender } = entry.row;
   const isBad = entry.imitation !== null;
   const Icon = isBad ? TriangleAlert : ShieldCheck;
-  const idle = isBad ? `Not ${entry.imitation?.of ?? ''}` : 'Check sender';
+  const refusal =
+    entry.imitation?.reason === 'unsigned' ? 'Not signed' : `Not ${entry.imitation?.of ?? ''}`;
+  const idle = isBad ? refusal : 'Check sender';
   return (
     <div className="flex min-w-0 items-center gap-default">
       <MailAvatar face={entry.face} size="3xl" />
@@ -25,6 +28,9 @@ export const MailFrom = ({ entry, isChecking, onCheck }: Props) => {
           <span className="min-w-0 truncate">{`${sender.address},`}</span>
           <span className="shrink-0">{entry.ago}</span>
         </span>
+        {isOtherAddress ? (
+          <span className="text-meta text-danger">Not the address you write to</span>
+        ) : null}
       </div>
       <Button
         variant="secondary"

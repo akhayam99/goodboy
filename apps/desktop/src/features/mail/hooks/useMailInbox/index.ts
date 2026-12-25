@@ -7,6 +7,7 @@ import { SETTING_PROFILE_NAME } from '../../../settings/settings';
 import { mailContextOf } from '../../inbox/mailContextOf';
 import { mailOpenWorkOf } from '../../inbox/mailOpenWorkOf';
 import { mailProjectsOf, type MailProjectRef } from '../../inbox/mailProjectsOf';
+import { trustedHostMailsOf } from '../../inbox/trustedHostMailsOf';
 import { imitatedMailsOf } from '../../view/imitatedMailsOf';
 import { mailViewOf } from '../../view/mailViewOf';
 import type { MailView } from '../../view/mailViewTypes';
@@ -63,7 +64,11 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     () => mailProjectsOf({ projects: workspaceProjects }),
     [workspaceProjects],
   );
-  const messages = inbox?.list?.items ?? NO_MESSAGES;
+  const items = inbox?.list?.items ?? NO_MESSAGES;
+  const messages = useMemo(
+    () => trustedHostMailsOf({ messages: items, projects: workspaceProjects }),
+    [items, workspaceProjects],
+  );
   const isListRead = inbox !== undefined && inbox.list !== null;
 
   const [computed, setComputed] = useState<Computed | null>(null);

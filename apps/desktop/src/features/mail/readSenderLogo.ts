@@ -1,11 +1,10 @@
 import { mailCommands } from './mailCommands';
+import { SENDER_LOGO_ANSWERS } from './SENDER_LOGO_ANSWERS';
 
 type Params = { readonly domain: string };
 
-const asked = new Map<string, Promise<string | null>>();
-
 export const readSenderLogo = ({ domain }: Params): Promise<string | null> => {
-  const known = asked.get(domain);
+  const known = SENDER_LOGO_ANSWERS.get(domain);
   if (known !== undefined) {
     return known;
   }
@@ -13,6 +12,6 @@ export const readSenderLogo = ({ domain }: Params): Promise<string | null> => {
     ({ logo }) => logo,
     () => null,
   );
-  asked.set(domain, answer);
+  SENDER_LOGO_ANSWERS.set(domain, answer);
   return answer;
 };

@@ -25,6 +25,23 @@ export const MailDock = ({ workspaceId, entry, message, projects, actions, takeA
   const dock = useMailDock({ workspaceId, entry, message, projects, actions, takeAct });
   const { imitation, row } = entry;
   const { pressedKey, press } = usePressed();
+  if (imitation?.reason === 'unsigned') {
+    return (
+      <MailDockFrame error={null}>
+        <div className="flex min-w-0 items-center gap-tight">
+          <span className="min-w-0 flex-1 text-ui text-foreground">
+            Check with them another way before you act on it.
+          </span>
+          <Button
+            isBusy={pressedKey === 'done'}
+            onClick={() => void press({ key: 'done', task: () => actions.done({ entry }) })}
+          >
+            Done
+          </Button>
+        </div>
+      </MailDockFrame>
+    );
+  }
   if (imitation !== null) {
     return (
       <MailDockFrame error={null}>

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { imitatedMailsOf } from './imitatedMailsOf';
 import { imitationOf } from './imitationOf';
 import { MAIL_BRANDS } from './MAIL_BRANDS';
+import { senderCheckOf } from './senderCheckOf';
 import { senderFactsOf } from './senderFactsOf';
 import { MAIL_NOW, mailMessageOf } from './testing/mailMessageOf';
 
@@ -72,6 +73,16 @@ describe('imitationOf', () => {
     expect(judge({ from: 'n.vale@gmail.com', name: 'Nora Vale' })).toBeNull();
   });
 
+  it('refuses a written address whose signature the host refused', () => {
+    expect(judge({ from: 'nora@northwind.example', isVerified: false })).toEqual({
+      of: 'Nora Vale',
+      reason: 'unsigned',
+    });
+    expect(
+      judge({ from: 'nora@northwind.example', isVerified: false, isReported: false }),
+    ).toBeNull();
+  });
+
   it('learns who the person writes with from what they sent', () => {
     const messages = [
       mailMessageOf({ uid: 1, box: 'sent', to: ['sam@acme.example'] }),
@@ -102,6 +113,7 @@ describe('senderFactsOf', () => {
       mailCount: 2,
       foreignLinkHosts: ['login-secure.example'],
       imitation: null,
+      namesake: null,
     });
   });
 
@@ -109,5 +121,71 @@ describe('senderFactsOf', () => {
     const silent = { isVerified: false, isReported: false };
     expect(judge({ from: 'service@paypal.com', ...silent })).toBeNull();
     expect(judge({ from: 'n.vale@gmail.com', name: 'Nora Vale', ...silent })).toBeNull();
+  });
+});
+
+type CheckParams = CaseParams & { readonly logo?: string | null };
+
+const verdictOf = ({
+  from,
+  name = '',
+  isVerified = true,
+  isReported = true,
+  logo = null,
+}: CheckParams) => {
+  const message = mailMessageOf({ uid: 2, from, name, isVerified, isReported });
+  const messages = [
+    mailMessageOf({ uid: 1, box: 'sent', to: ['nora@northwind.example'] }),
+    mailMessageOf({ uid: 3, from: 'nora@northwind.example', name: 'Nora Vale' }),
+    message,
+  ];
+  const facts = senderFactsOf({ message, messages });
+  const report = senderCheckOf({
+    message,
+    facts,
+    logo,
+    age: null,
+    isWrittenTo: false,
+    now: MAIL_NOW,
+  });
+  return { facts, report };
+};
+
+describe('senderCheckOf', () => {
+  it('says the same name from another address looks off', () => {
+    const { facts, report } = verdictOf({ from: 'n.vale@gmail.com', name: 'Nora Vale' });
+
+    expect(facts.namesake).toBe('Nora Vale');
+    expect(report.title).toBe('Something looks off');
+    expect(report.rows).toContainEqual({
+      label: 'Address',
+      answer: 'Not the address you write to',
+      tone: 'bad',
+    });
+  });
+
+  it('cannot tell when the host says nothing', () => {
+    const { report } = verdictOf({
+      from: 'a@unknown.example',
+      isVerified: false,
+      isReported: false,
+    });
+
+    expect(report).toMatchObject({ tone: 'unknown', title: "Can't tell who sent this" });
+  });
+
+  it('names a listed brand by its label and another company by its domain', () => {
+    const svg = 'data:image/svg+xml;base64,AA==';
+    const listed = verdictOf({ from: 'service@paypal.com', name: 'Robin', logo: svg });
+    const other = verdictOf({ from: 'a@acme.example', name: 'PayPal Inc Team', logo: svg });
+
+    expect(listed.report.title).toBe('This is PayPal');
+    expect(other.report.title).not.toContain('This is PayPal');
+  });
+
+  it('cannot confirm a written address whose signature failed', () => {
+    const { report } = verdictOf({ from: 'nora@northwind.example', isVerified: false });
+
+    expect(report).toMatchObject({ tone: 'bad', title: "Can't confirm this is Nora Vale" });
   });
 });
