@@ -98,4 +98,16 @@ describe('useProviderStanding', () => {
     expect(noteFor({ provider: 'opencode' })?.text).toBe('Not connected');
     expect(noteFor({ provider: 'codex' })?.text).toMatch(/^At limit until \S+/);
   });
+
+  it('says when a provider that refused is back, before any reading says so', () => {
+    const resetAtMs = Date.now() + 90 * 60 * 1000;
+    useAppStore.setState({ providerCooldowns: { anthropic: resetAtMs } });
+    useAppStore.getState().markProviderFailure({
+      providerId: 'anthropic',
+      failure: 'usage_limit',
+      resetAtMs,
+    });
+
+    expect(noteFor({ provider: 'anthropic' })?.text).toMatch(/^At limit until \S+/);
+  });
 });

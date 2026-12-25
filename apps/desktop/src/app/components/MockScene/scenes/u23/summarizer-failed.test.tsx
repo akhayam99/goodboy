@@ -65,7 +65,7 @@ describe('the summarizer failed scene', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(SETTLE_MS);
     });
-    expect(document.body.textContent).toContain('Cursor reached the usage limit for this account.');
+    expect(document.body.textContent).toContain('Cursor is at its limit until 16:00.');
     expect(document.body.textContent).toContain('Step summary unavailable');
     expect(document.body.textContent).toContain("Couldn't read the orchestrator's reply");
     expect(document.body.textContent).toContain('Orchestrated run blocked');

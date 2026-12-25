@@ -33,7 +33,7 @@ export const VOICE_CARD_VIEWS = {
   failed: {
     kind: 'failed',
     id: 'scene-turn',
-    reason: 'No model answered in time.',
+    reason: 'Claude and Codex took too long to answer.',
     retry: 'turn',
   },
   unheard: { kind: 'unheard', id: 'scene-turn', line: 'I did not catch that. Say it again.' },

@@ -45,7 +45,7 @@ const CARD_TEXT: ReadonlyArray<readonly [string, string]> = [
   ['confirm', 'Merge payments-api into main?'],
   ['done', 'Filtered board by payments-api'],
   ['answer', 'Two sessions wait on you'],
-  ['failed', 'No model answered in time.'],
+  ['failed', 'Claude and Codex took too long to answer.'],
   ['unheard', 'I did not catch that. Say it again.'],
   ['notice', 'macOS is blocking the microphone for Goodboy.'],
 ];
