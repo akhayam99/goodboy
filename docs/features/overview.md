@@ -247,7 +247,7 @@ This part is for contributors and agents who change the feature.
 - Permission says **Needs approval** or **Needs permission**, with **Open**. Blocked says the failing check, **Conflicts**, **Changes requested** or **Branch gone**. Its button is the card of that state, **Open check** or **Open comments**.
 - Waiting says **Checks running**, **In review**, **In merge queue** or **PR open**. Ready says **Ready to merge** or **Approved**, with the merge card. Your move says **Not pushed**, **No pull request**, **Draft** or **N behind main**, with its card.
 - `BoardTile` calls it once. It hands the word to `BoardTileFacts` (`data-board-word`) and the action to `BoardTileAction`.
-- `branch-row-has-one-owner.test.ts` fails when a second picker of the word or the button comes back. `branchRowOf.test.ts` and the `u50-branch-rows` scene cover the rungs.
+- `branchRowOf.test.ts` and the `u50-branch-rows` scene cover the rungs.
 - Activity: `OverviewRecentRows` draws the newest three top-level rows of `useActivitySpine` (`recentRowsOf`, lanes shut) through `ActivitySpine`, deferred like `LogPane`.
   - A long branch name is cut in the middle (`splitMiddleOf`, `BoardBranchName`) so its end stays readable.
   - A card with a branch verb and no branch (`cardRowIdOf`) never sits on the **Not on a branch** row. A rebase with one target belongs to that branch's row.
