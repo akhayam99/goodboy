@@ -1,7 +1,7 @@
 import { NAMES } from '../../../../shared/utils/names';
 import { useEffect, useRef, useState } from 'react';
 import { Button, FormActions, formatError, formatUsd, Input, SectionHeader } from '@goodboy/ui';
-import { parseCap } from '../../../../shared/lib/parse-cap';
+import { parseSpendLimit } from '../../parseSpendLimit';
 import { undoable } from '../../../../shared/utils/undoable';
 
 export type SaveLimitParams = {
@@ -69,7 +69,7 @@ export const CapEditor = ({
   useFollowedDraft({ current: currentCapUsd, setDraft: setCapDraft });
   useFollowedDraft({ current: effectiveThresholdPct, setDraft: setThresholdDraft });
 
-  const parsedCap = parseCap(capDraft);
+  const parsedCap = parseSpendLimit(capDraft);
   const parsedThreshold = parseThresholdPct(thresholdDraft);
   const isThresholdInvalid = thresholdDraft.trim().length > 0 && parsedThreshold === null;
   const isChanged = parsedCap !== currentCapUsd || parsedThreshold !== effectiveThresholdPct;
