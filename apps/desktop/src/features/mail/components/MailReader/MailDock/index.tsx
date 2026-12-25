@@ -1,0 +1,56 @@
+import type { MailMessage, WorkspaceId } from '@goodboy/types';
+import { Button } from '@goodboy/ui';
+import type { MailActions } from '../../../hooks/useMailActions';
+import { useMailDock } from '../../../hooks/useMailDock';
+import type { MailProjectRef } from '../../../inbox/mailProjectsOf';
+import type { MailEntry } from '../../../view/mailEntryTypes';
+import { dockJobOf } from './dockJobOf';
+import { MailDockCheck } from './MailDockCheck';
+import { MailDockDraft } from './MailDockDraft';
+import { MailDockFrame } from './MailDockFrame';
+import { MailDockJob } from './MailDockJob';
+
+type Props = {
+  readonly workspaceId: WorkspaceId;
+  readonly entry: MailEntry;
+  readonly message: MailMessage;
+  readonly projects: ReadonlyArray<MailProjectRef>;
+  readonly actions: MailActions;
+};
+
+export const MailDock = ({ workspaceId, entry, message, projects, actions }: Props) => {
+  const dock = useMailDock({ workspaceId, entry, message, projects, actions });
+  const { imitation, row } = entry;
+  if (imitation !== null) {
+    return (
+      <MailDockFrame error={null}>
+        <div className="flex min-w-0 items-center gap-tight">
+          <span className="min-w-0 flex-1 text-ui text-foreground">
+            {`Do nothing with it. ${imitation.of} did not write this.`}
+          </span>
+          <Button onClick={() => void actions.hideSender({ address: row.sender.address })}>
+            Hide this sender
+          </Button>
+        </div>
+      </MailDockFrame>
+    );
+  }
+  if (row.kind === 'private') {
+    return null;
+  }
+  if (dock.draft !== null) {
+    return <MailDockDraft state={dock} />;
+  }
+  if (row.turn !== 'yours') {
+    return null;
+  }
+  if (row.work === 'check') {
+    return <MailDockCheck state={dock} />;
+  }
+  const job = dockJobOf({
+    work: row.work,
+    name: entry.title.split(' ')[0] ?? entry.title,
+    freeLabel: dock.freeLabel,
+  });
+  return job === null ? null : <MailDockJob job={job} state={dock} />;
+};

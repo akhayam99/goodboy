@@ -1,0 +1,13 @@
+import { MailScene } from './MailScene';
+
+export const MAIL_PLACE_SCENES = {
+  'mail-home': () => <MailScene variant="home" />,
+  'mail-open': () => <MailScene variant="open" />,
+  'mail-check': () => <MailScene variant="check" />,
+  'mail-imitation': () => <MailScene variant="imitation" />,
+  'mail-pile': () => <MailScene variant="pile" />,
+  'mail-folded': () => <MailScene variant="folded" />,
+  'mail-empty': () => <MailScene variant="empty" />,
+  'mail-connect': () => <MailScene variant="connect" />,
+  'mail-failed': () => <MailScene variant="failed" />,
+};

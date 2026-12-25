@@ -9,6 +9,7 @@ import { useAppStore } from '../../../../store';
 import type { AccountsTab } from '../../accountsTabs';
 import { ACCOUNTS_TABS } from '../../accountsTabs';
 import { CalendarAccounts } from './CalendarAccounts';
+import { MailAccounts } from '../../../mail/components/MailConnect/MailAccounts';
 import { useConnectionGroups } from '../../hooks/useConnectionGroups';
 import { useConnectionsRefresh } from '../../hooks/useConnectionsRefresh';
 import { useToolChecks } from '../../hooks/useToolChecks';
@@ -126,6 +127,7 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
           </>
         ) : null}
         {tab === 'calendar' ? <CalendarAccounts /> : null}
+        {tab === 'mail' ? <MailAccounts workspaceId={workspaceId} /> : null}
         {tab === 'integrations' ? (
           <ConnectionsSection
             id="tools"

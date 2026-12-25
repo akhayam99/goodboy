@@ -1,0 +1,43 @@
+import { Button, Textarea } from '@goodboy/ui';
+import type { MailDockState } from '../../../hooks/useMailDock';
+import { MailDockFrame } from './MailDockFrame';
+
+type Props = {
+  readonly state: MailDockState;
+};
+
+export const MailDockDraft = ({ state: dock }: Props) => {
+  const { draft } = dock;
+  if (draft === null) {
+    return null;
+  }
+  return (
+    <MailDockFrame error={dock.error}>
+      <span className="text-meta text-muted-foreground">
+        {`Draft by ${draft.readBy.label}, from this mail only`}
+      </span>
+      <Textarea
+        aria-label="Draft"
+        value={draft.text}
+        onChange={(event) => dock.setDraftText({ text: event.target.value })}
+      />
+      <div className="flex min-w-0 items-center justify-end gap-tight">
+        <span className="min-w-0 flex-1 truncate text-meta text-faint-foreground">
+          {draft.isPut ? 'It is in your drafts' : 'You send it from your mail app'}
+        </span>
+        <Button variant="quiet" onClick={dock.discard}>
+          Discard
+        </Button>
+        {draft.isPut ? null : (
+          <Button
+            isBusy={dock.busy === 'put'}
+            busyLabel="Saving"
+            onClick={() => void dock.putDraft()}
+          >
+            Put it in drafts
+          </Button>
+        )}
+      </div>
+    </MailDockFrame>
+  );
+};

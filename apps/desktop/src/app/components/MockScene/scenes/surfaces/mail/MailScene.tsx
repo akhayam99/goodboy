@@ -1,0 +1,57 @@
+import { useEffect, useState } from 'react';
+import { useAppStore } from '../../../../../../store';
+import { AppFrame } from '../../audit/AppFrame';
+import { seedFrameChromeStubs } from '../../audit/frameSeed';
+import { useSceneClicks } from '../../audit/useSceneClicks';
+import { seedBoardScene, WORKSPACE_ID } from '../../BoardScene';
+import { installMailScene, type MailSceneVariant } from './mailSceneSeed';
+
+type Props = {
+  readonly variant: MailSceneVariant;
+};
+
+const CLICK_MS = 300;
+
+const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
+  home: [],
+  open: ['Open Nora Vale'],
+  check: ['Open Northwind Parcel', 'Check sender'],
+  imitation: ['A mail says', 'Not cascadia'],
+  pile: ['Newsletters'],
+  folded: [],
+  empty: [],
+  connect: [],
+  failed: [],
+};
+
+export const MailScene = ({ variant }: Props) => {
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    seedBoardScene();
+    seedFrameChromeStubs();
+    useAppStore.setState({ currentWorkspaceId: WORKSPACE_ID });
+    void installMailScene({ variant }).then(() => {
+      useAppStore.getState().navigate({ studio: { kind: 'mail' } });
+      setIsReady(true);
+    });
+  }, [variant]);
+
+  useSceneClicks({
+    isReady,
+    labels: CLICKS[variant],
+    selector: 'button',
+    match: 'contains',
+    intervalMs: CLICK_MS,
+  });
+
+  if (!isReady) {
+    return null;
+  }
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-background text-foreground">
+      <AppFrame view="mail" />
+    </div>
+  );
+};

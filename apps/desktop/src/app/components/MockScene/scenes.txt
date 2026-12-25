@@ -532,6 +532,15 @@ linkwork-star
 listbox
 live-edit-after
 live-edit-conflict
+mail-check
+mail-connect
+mail-empty
+mail-failed
+mail-folded
+mail-home
+mail-imitation
+mail-open
+mail-pile
 meeting-notes
 meeting-report
 meeting-transcript

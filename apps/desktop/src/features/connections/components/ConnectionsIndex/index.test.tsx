@@ -388,6 +388,7 @@ describe('ConnectionsIndex', () => {
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Providers',
       'Calendar',
+      'Mail',
       'Integrations',
     ]);
     openTab({ name: 'Calendar' });

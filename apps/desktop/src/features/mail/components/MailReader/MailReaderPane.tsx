@@ -1,0 +1,112 @@
+import type { MailMessage, WorkspaceId } from '@goodboy/types';
+import { ScrollFade } from '@goodboy/ui';
+import { useEffect, useRef, useState } from 'react';
+import type { MailActions } from '../../hooks/useMailActions';
+import { useMailText } from '../../hooks/useMailText';
+import { useSenderCheck } from '../../hooks/useSenderCheck';
+import type { MailProjectRef } from '../../inbox/mailProjectsOf';
+import type { MailEntry } from '../../view/mailEntryTypes';
+import type { MailOpen } from '../mailOpenTypes';
+import { MailAttachments } from './MailAttachments';
+import { MailClosedPanel } from './MailClosedPanel';
+import { MailDock } from './MailDock';
+import { MailFactCard } from './MailFactCard';
+import { MailFrom } from './MailFrom';
+import { MailProse } from './MailProse';
+import { MailReaderBar } from './MailReaderBar';
+import { MailSenderPanel } from './MailSenderPanel';
+
+type Props = {
+  readonly workspaceId: WorkspaceId;
+  readonly entry: MailEntry;
+  readonly messages: ReadonlyArray<MailMessage>;
+  readonly projects: ReadonlyArray<MailProjectRef>;
+  readonly isCheckAsked: boolean;
+  readonly actions: MailActions;
+  readonly onOpen: MailOpen;
+};
+
+export const MailReaderPane = ({
+  workspaceId,
+  entry,
+  messages,
+  projects,
+  isCheckAsked,
+  actions,
+  onOpen,
+}: Props) => {
+  const message =
+    entry.row.mails.filter((mail) => mail.box === 'inbox').at(-1) ?? entry.row.mails.at(-1) ?? null;
+  const [isTextShown, setIsTextShown] = useState(false);
+  const { text, error } = useMailText({ message });
+  const check = useSenderCheck({ message, messages });
+  const hasAsked = useRef(false);
+  const isPrivate = entry.row.kind === 'private';
+  const isImitation = entry.imitation !== null;
+  const isClosed = isPrivate || (isImitation && !isTextShown);
+  const fact = entry.row.turn === 'yours' ? null : entry.fact;
+  const hasSubject = fact === null;
+
+  useEffect(() => {
+    if (isCheckAsked && !hasAsked.current) {
+      hasAsked.current = true;
+      void check.run();
+    }
+  }, [isCheckAsked, check]);
+
+  if (message === null) {
+    return null;
+  }
+  return (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <MailReaderBar entry={entry} actions={actions} onOpen={onOpen} />
+      <ScrollFade className="min-h-0 flex-1" viewportClassName="px-inset pb-default">
+        <article className="mx-auto flex w-full min-w-0 max-w-[600px] flex-col gap-default">
+          <MailFrom
+            entry={entry}
+            isChecking={check.isRunning}
+            onCheck={() => (check.report === null ? void check.run() : check.close())}
+          />
+          {check.report === null ? null : (
+            <MailSenderPanel
+              report={check.report}
+              shownRows={check.shownRows}
+              onClose={check.close}
+            />
+          )}
+          {hasSubject ? (
+            <h2 className="min-w-0 break-words pt-default text-title text-foreground">
+              {entry.subject}
+            </h2>
+          ) : null}
+          {fact === null || isClosed ? null : <MailFactCard fact={fact} />}
+          {isClosed ? (
+            <MailClosedPanel
+              isPrivate={isPrivate}
+              {...(!isPrivate && { onShow: () => setIsTextShown(true) })}
+            />
+          ) : (
+            <>
+              <MailProse text={text} isLinkOff={isImitation} />
+              <MailAttachments attachments={message.attachments} />
+            </>
+          )}
+          {error === null || isClosed ? null : (
+            <p role="alert" className="text-meta text-danger">
+              {`Couldn't read the whole mail. ${error}`}
+            </p>
+          )}
+        </article>
+      </ScrollFade>
+      <div className="mx-auto flex w-full min-w-0 max-w-[648px] shrink-0 flex-col px-inset pb-default empty:hidden">
+        <MailDock
+          workspaceId={workspaceId}
+          entry={entry}
+          message={message}
+          projects={projects}
+          actions={actions}
+        />
+      </div>
+    </div>
+  );
+};

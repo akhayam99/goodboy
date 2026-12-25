@@ -1,0 +1,40 @@
+import { Button, ICON_SIZE } from '@goodboy/ui';
+import { ShieldCheck, TriangleAlert } from '@goodboy/ui/icons';
+import type { MailEntry } from '../../view/mailEntryTypes';
+import { MailAvatar } from '../MailAvatar';
+
+type Props = {
+  readonly entry: MailEntry;
+  readonly isChecking: boolean;
+  readonly onCheck: () => void;
+};
+
+export const MailFrom = ({ entry, isChecking, onCheck }: Props) => {
+  const { sender } = entry.row;
+  const isBad = entry.imitation !== null;
+  const Icon = isBad ? TriangleAlert : ShieldCheck;
+  const idle = isBad ? `Not ${entry.imitation?.of ?? ''}` : 'Check sender';
+  return (
+    <div className="flex min-w-0 items-center gap-default">
+      <MailAvatar face={entry.face} size="3xl" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-heading text-foreground">
+          {sender.name === '' ? sender.address : sender.name}
+        </span>
+        <span className="break-all text-meta text-muted-foreground">
+          {`${sender.address}, ${entry.ago}`}
+        </span>
+      </div>
+      <Button
+        variant="secondary"
+        {...(isBad && { intent: 'destructive' })}
+        isBusy={isChecking}
+        busyLabel="Checking"
+        onClick={onCheck}
+      >
+        <Icon size={ICON_SIZE.control} aria-hidden />
+        {idle}
+      </Button>
+    </div>
+  );
+};
