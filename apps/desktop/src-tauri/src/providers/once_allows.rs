@@ -68,6 +68,15 @@ fn exact_of(allow: &str) -> Option<ExactGrant> {
         .then_some(grant)
 }
 
+fn plain_command_of(rule: &str) -> Option<ExactGrant> {
+    let command = rule.strip_prefix("Bash(")?.strip_suffix(')')?;
+    Some(ExactGrant {
+        tool: "Bash".to_string(),
+        field: "command".to_string(),
+        value: command.to_string(),
+    })
+}
+
 pub(crate) fn once_allows_of(allows: &[String]) -> OnceAllows {
     let mut out = OnceAllows::default();
     for allow in allows {
@@ -76,6 +85,7 @@ pub(crate) fn once_allows_of(allows: &[String]) -> OnceAllows {
             continue;
         }
         if is_plain_act(allow) {
+            out.exact.extend(plain_command_of(allow));
             out.rules.push(allow.clone());
         }
     }
@@ -229,6 +239,24 @@ mod tests {
             "Read",
         ]);
         assert_eq!(once_allows_of(&plain).rules, plain);
+    }
+
+    #[test]
+    fn a_plain_command_is_also_compared_whole_so_a_chain_is_allowed() {
+        let chain = "pnpm build && pnpm test | tail -5; git status";
+        let allows = once_allows_of(&strings(&[&format!("Bash({chain})")]));
+        assert_eq!(allows.rules.len(), 1);
+        let digests = digests_in(
+            &allows
+                .hook_settings(Some("/opt/goodboy"))
+                .expect("settings"),
+        );
+        let answer = |command: &str| {
+            hook_answer(&call("Bash", json!({ "command": command })), &digests).is_some()
+        };
+        assert!(answer(chain));
+        assert!(!answer("pnpm build && pnpm test"));
+        assert!(!answer(&format!("{chain} && rm x")));
     }
 
     #[test]

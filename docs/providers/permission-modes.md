@@ -213,6 +213,9 @@ allows apart from the saved rules (`onceAllows` in `turn_spawn`):
 - A plain act joins `--allowedTools`. One with rule syntax in it is dropped here
   too, whatever the caller sent, and so is any saved allow or deny rule that
   would read as two (`is_one_rule`)
+- The CLI splits a chained command (`&&`, `;`, a pipe) and wants every part
+  allowed, so one rule for the whole chain may match nothing. A plain command
+  therefore also goes through the hook below, and the rule stays for Read only
 - An exact act becomes a hook that runs before a tool call, passed with `--settings` for that
   turn only. The hook runs the app's own binary (`allow-once-hook`) with one
   SHA-256 per act. It answers `allow` only when the tool and the whole command or

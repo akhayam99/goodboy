@@ -1301,10 +1301,12 @@ mod tests {
         let mut args = spawn_args("default", None, &saved, &denied, &[]);
         args.once_allows = &once;
         let argv = turn_args("claude", &args);
+        let settings = value_after(&argv, "--settings").expect("hook settings");
+        assert!(settings.contains(r#""matcher":"Bash""#));
+        assert!(!settings.contains("build"));
         let mut expected = strings(&["Bash(pnpm test *)", "Bash(pnpm build)"]);
         expected.extend(mcp_grants());
         assert_eq!(allowed_of(&argv), expected);
-        assert!(!argv.iter().any(|arg| arg == "--settings"));
         let deny_list = value_after(&argv, "--disallowedTools").expect("deny list");
         assert!(!deny_list.contains("foo("));
         assert!(deny_list.contains("Bash(git push *)"));
