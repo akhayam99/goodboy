@@ -57,10 +57,36 @@ helper of the Lead gets no fallback of its own here: the Lead engine moves it
 ([providers.md](../auto/providers.md#a-provider-that-stops-mid-work)).
 
 A fallback marks the failed run, posts the original error plus a notice naming
-the move, and reruns the same input on the same mount target. An agent pinned
+the move, and reruns the same input on the same mount target, with a notice of
+the work already done ([below](#a-retry-of-work-already-started)). An agent pinned
 to a signed-out provider tries it on every turn, so the transcript keeps the
 first error banner and notice and drops a later identical pair (same provider,
 same move). A different move shows again.
+
+### A retry of work already started
+
+A turn with `retry` sends a request again: a fallback, the one retry of an
+unreachable provider or of a failed Lead resume, or **Continue at** after a
+usage limit. `startTurnRun` then reads the agent's stored transcript, joined with
+the live events not stored yet, after the last `user_text`
+(`readEarlierWorkNotice`), so a chain of attempts adds up. If the stored rows
+cannot be read, the notice says what the window still holds.
+
+- When an earlier attempt used a tool, edited a file or wrote text, the prompt
+  gains "this request was already started" after the request. When it did
+  nothing, the request goes out unchanged.
+- The notice lists only recorded events: the files, the commands and other tool
+  calls with how each ended ("no result recorded" when none came), a count of
+  the reads and searches, and the end of the text. All of it sits in one
+  `untrustedBlock`, and commands and text pass through `redactSecrets`.
+- A provider that gets the prior turns as text already has the earlier text, so
+  the notice leaves it out.
+- Markers and blocks count only in a finished reply, so the notice asks for
+  them again.
+- A Lead child gets the notice when it retries on its own route. When the Lead
+  engine moves it, `composeFailoverKickoff` says the same in its own words.
+
+`store.fallback-tells-progress.test.ts` holds these paths.
 
 ### Usage limit with no fallback
 

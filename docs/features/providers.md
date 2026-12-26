@@ -30,7 +30,7 @@ Spend a free Codex reset at the right moment. When Codex offers one, its page sh
 
 ### Fallback when a limit is hit
 
-Keep a task moving when a provider runs out. With another eligible provider connected, the turn can move there, and the chat records where it went.
+Keep a task moving when a provider runs out. With another eligible provider connected, the turn can move there, and the chat records where it went. If the first model had already started, the next one is told which files, commands and text came before it, and asked to go on from there.
 
 Small jobs, such as titles, summaries and briefs, move to the next provider in your order too. A provider that is out is skipped until it is back, and the notification list says who answered.
 
