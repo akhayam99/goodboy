@@ -26,9 +26,9 @@ export const LeadModelRow = ({ workspaceId, connectedProviderIds }: Props) => {
 
   return (
     <SettingRow
-      label={`${NAMES.lead} model`}
+      label={`The ${NAMES.lead}`}
       rowKey="lead-model"
-      help="Answers, then hands the work to agents by weight."
+      help="Plans, and hands work to agents."
     >
       <RoutingPicker
         availability="setup"

@@ -31,6 +31,7 @@ import type { TaskListFacts } from './kinds/taskList';
 import type { MailFacts } from './kinds/mail';
 import type { VoiceChatFacts } from './kinds/voiceChat';
 import type { EventFacts } from './kinds/event';
+import type { ModelFacts } from './kinds/model';
 import type { WorkflowFacts } from './kinds/workflow';
 import type { WorkflowListFacts } from './kinds/workflowList';
 import type { NotificationsFacts } from './kinds/notifications';
@@ -579,6 +580,11 @@ export type WorkflowActionTarget = {
   readonly facts: WorkflowFacts;
 };
 
+export type ModelActionTarget = {
+  readonly kind: 'model';
+  readonly facts: ModelFacts;
+};
+
 export type MeetingActionTarget = {
   readonly kind: 'meeting';
   readonly canCopy: boolean;
@@ -669,6 +675,7 @@ export type ObjectTarget =
   | MeetingActionTarget
   | EventActionTarget
   | WorkflowActionTarget
+  | ModelActionTarget
   | SavedCommandActionTarget
   | TranscriptLineActionTarget
   | ReportActionTarget;

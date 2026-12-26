@@ -31,6 +31,7 @@ import { TASK_LIST_KIND } from './kinds/taskList';
 import { MAIL_KIND } from './kinds/mail';
 import { VOICE_CHAT_KIND } from './kinds/voiceChat';
 import { EVENT_KIND } from './kinds/event';
+import { MODEL_KIND } from './kinds/model';
 import { WORKFLOW_KIND } from './kinds/workflow';
 import { WORKFLOW_LIST_KIND } from './kinds/workflowList';
 import { NOTIFICATIONS_KIND } from './kinds/notifications';
@@ -247,6 +248,8 @@ const bindKind = ({ state, target }: TargetParams): BoundObject | null => {
       return bind({ definition: VOICE_CHAT_KIND, state, target });
     case 'event':
       return bind({ definition: EVENT_KIND, state, target });
+    case 'model':
+      return bind({ definition: MODEL_KIND, state, target });
     case 'workflow':
       return bind({ definition: WORKFLOW_KIND, state, target });
     case 'workflowList':

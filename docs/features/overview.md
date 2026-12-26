@@ -114,7 +114,7 @@ When Goodboy can't read the pull requests, one line above the rows says so, with
 
 #### The branch menu
 
-A right click on a row, or its **⋯**, opens the menu of the branch: open its pull request, open it in your editor or in the terminal, copy its name or its path, close it. Rebase, Push and Create PR are buttons on the row. The entry with the name of the project holds **New branch**, **Worktrees** and **Unmount**.
+A right click on a row, or its **⋯**, opens the menu of the branch. From there you open its pull request, or open the branch in your editor or in the terminal. You also copy its name or its path, or close it. Rebase, Push and Create PR are buttons on the row. The entry with the name of the project holds **New branch**, **Worktrees** and **Unmount**.
 
 **Unmount** stays off while a branch of the project is attached. It says "You can't unmount a project while branches are attached. Close them first."
 

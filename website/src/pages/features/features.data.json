@@ -1391,7 +1391,7 @@
           "also": "revisions"
         },
         {
-          "title": "Save a copy and New variant",
+          "title": "Save as and Draw again",
           "text": "Export a wireframe as a folder of pages, or redraw it at the other fidelity.",
           "group": "Plans, reports and wireframes",
           "also": "variants"

@@ -273,7 +273,7 @@ Open **Workspace** in **Places**, after Calendar, to see the workspace you are i
 - **Projects** holds the name, the folders of the workspace and the way to disconnect it.
 - **Workflows** holds the Lead, the saved steps and the workflows of the workspace.
 - **Rules** holds what agents know, may do and follow, in a list on the left.
-- **Models** holds the providers, the weights and the Lead and chats model.
+- **Models** says who works with what, the order of the providers and the weight of each model.
 
 Each section of **Rules** opens with the question it answers. It shows the bands of Settings, moved and not rewritten.
 

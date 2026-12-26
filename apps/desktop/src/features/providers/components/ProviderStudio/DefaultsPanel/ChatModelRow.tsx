@@ -37,7 +37,7 @@ export const ChatModelRow = ({ workspaceId, connectedProviderIds, disabled }: Pr
   );
 
   return (
-    <SettingRow label="New chats" rowKey="new-chats" help="The model a new chat starts with.">
+    <SettingRow label="New chats" rowKey="new-chats">
       <RoutingPicker
         availability="setup"
         ariaLabel="New chats routing"

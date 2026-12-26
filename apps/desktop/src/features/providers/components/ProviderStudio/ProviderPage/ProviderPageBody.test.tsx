@@ -62,8 +62,8 @@ vi.mock('./UsageGroup', () => ({
     <section aria-label={`Usage for ${providerId}`} />
   ),
 }));
-vi.mock('./ModelsGroup', () => ({
-  ModelsGroup: () => <section aria-label="Models" />,
+vi.mock('./ModelsLine', () => ({
+  ModelsLine: () => <section aria-label="Models" />,
 }));
 vi.mock('./McpGroup', () => ({ McpGroup: () => null }));
 
@@ -113,7 +113,6 @@ describe('ProviderPage', () => {
         <ProviderDetailBody
           info={info}
           shouldAutoConnect={false}
-          isModelsFocused={false}
           workspaceId={null}
           shouldAutoUpdate={false}
         />,
@@ -132,7 +131,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -146,7 +144,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -160,7 +157,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -177,7 +173,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={codex}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -195,7 +190,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -217,7 +211,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -235,7 +228,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -259,7 +251,6 @@ describe('ProviderPage', () => {
         <ProviderDetailBody
           info={info}
           shouldAutoConnect={false}
-          isModelsFocused={false}
           workspaceId={null}
           shouldAutoUpdate={false}
         />,
@@ -282,7 +273,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -302,7 +292,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={{ ...info, connection: 'missing' } as ProviderDisplayInfo}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -317,7 +306,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -335,7 +323,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -355,7 +342,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={codex}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -377,7 +363,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,

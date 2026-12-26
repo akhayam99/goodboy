@@ -15,7 +15,7 @@ type Props = {
   readonly isChanged?: boolean;
   readonly onReset?: () => void;
   readonly save?: Pick<SettingSave<unknown>, 'error' | 'isSaving' | 'retry'>;
-  readonly children: ReactNode;
+  readonly children?: ReactNode;
 };
 
 export const SettingRow = ({

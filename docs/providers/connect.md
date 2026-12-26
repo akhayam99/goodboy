@@ -110,7 +110,7 @@ To disconnect, remove the key. Goodboy keeps a key while a workspace uses it.
 
 The key goes to your system keychain under `provider_credential.<id>` and nowhere else. The database keeps the name, the address and the models. The mark on its replies is the first letter of the name. Remove the provider to delete the key and its models.
 
-A provider you add is off for Auto until you turn it on in **Provider order**.
+A provider you add is off for Auto until you turn it on in **Order** on Workspace, Models.
 
 ## An agent you run
 
@@ -123,7 +123,7 @@ A provider you add is off for Auto until you turn it on in **Provider order**.
 
 The database keeps the name, the command and the arguments in `acp_agents`; no key is stored. Sign in to the agent in its own tool first. Remove the agent to take it out of the picker. A running turn is stopped, not resumed, when the agent exits.
 
-An agent you add is off for Auto until you turn it on in **Provider order**.
+An agent you add is off for Auto until you turn it on in **Order** on Workspace, Models.
 
 ## Grok Build
 

@@ -46,23 +46,23 @@ A pinned model is never moved on its own, and a helper moves at most twice. When
 
 ### Provider order and weights
 
-Choose which providers a workspace uses and in what order, and which models count as heavy, standard or light. Open **Workspace › Models**. The page has three bands.
+Choose which providers a workspace uses and in what order, and which models count as heavy, standard or light. Open **Workspace › Models**. The page starts with who works with what, then the order, then the models.
 
-#### Providers
+#### Order
 
-**Providers** lists the providers the Lead can work on, in order. Set each one to **On**, **Backup only** or **Off**, and drag a row, or press Alt and an arrow, to move it. The first provider that is On is the default for new work, and each On row after it says its place: **Second**, **Third** and so on. A Backup row says it takes over when none of your On providers can run the work. One whose usage reading is 80% or more goes after the others. A provider with no usage reading keeps its place. A provider that only chats sits under **Chat only**, and one you haven't connected sits under **Not connected**, with **Open Connections**.
+**Order** lists the providers the Lead can work on. The first one with room gets the work. Set each one to **On**, **Backup** or **Off**, and drag a row, or press Alt and an arrow, to move it. Each row says how much of its limit is used. A backup takes over when none of your On providers can run the work. One whose usage reading is 80% or more goes after the others. One you haven't connected sits under **Not connected**.
 
 The **Overview** tab of the **Workspace** page repeats what each provider spent against its limit this month, with its role and when the limits reset. The figures are the ones **Impact › Spend** shows.
 
 #### Models by weight
 
-**Models by weight** has three columns, **Heavy**, **Standard** and **Light**. Each model sits in the column of its weight, grouped by provider and line, newest first. A line above the column says how many of its models have room. Only the newest version of each line is on. Older versions sit under **Older versions**, off, and you turn them on one by one. A model that is off here is off in every picker.
+**Models by weight** lists the models that are on in three columns, **Heavy**, **Standard** and **Light**. The menu of a model moves it to another column or turns it off, and **Back to its own weight** undoes a move. A move counts in this workspace. **Turn off** counts in every workspace and in every picker.
 
-Move a model with **Move to Heavy**, **Move to Standard** or **Move to Light** in its menu. **Back to shipped weight** undoes one move and **Reset to shipped weights** undoes them all. A filter above the columns shows **All** or only the providers you choose, and models of a provider that isn't connected never show.
+The models that are off sit under **Off**, with **Turn on**. Only the newest version of each line starts on, so older versions are there too. The last model of a provider stays on.
 
-#### Lead and chats
+#### Who works with what
 
-**Lead model** is the model the Lead runs on, and **New chats** is the model a new chat starts with. Both end in **Back to Auto**.
+**The Lead** is the model the Lead runs on, and **New chats** is the model a new chat starts with. **Goodboy, when you speak** is the model that answers your voice. Each one ends in **Back to Auto**.
 
 #### How the Lead picks
 
