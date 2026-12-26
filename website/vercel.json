@@ -7,6 +7,7 @@
   "git": { "deploymentEnabled": false },
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [{ "source": "/og-image.png", "destination": "/og-image.jpg", "permanent": true }],
   "headers": [
     {
       "source": "/assets/(.*)",
