@@ -36,12 +36,28 @@ A command that depends on the state it finds can also ask at run time
 `afterMerge` or `resolveOnGithub` always asks, and its undo does not
 (`canUndoUnasked`).
 
-One command can skip the question it would ask: `canRunWhenSaid`, on
-`session.start` and `session.startRun` only. `saidStepOf` confirms the step by
+A command can skip the question it would ask: `canRunWhenSaid`, on
+`session.start`, `session.startRun` and `home.answer` only. `saidStepOf` confirms the step by
 the phrase itself when the phrase was held or typed (`isOpenMic` is false) and
 `isSaid` finds the goal in the words of the person. A goal with words nobody
 said, an open microphone or a plan with no phrase asks as before. Never set it
-on a command that merges, pushes, sends, deletes or allows.
+on a command that merges, pushes, deletes or allows.
+
+`home.answer` is the only command that sends and may skip the question. All of
+these must hold:
+
+- The talk key was held. `isHeldKeyOnly` makes `saidStepOf` ask for
+  `isHeldKey`, which `startPlan` sets for a held phrase only. A typed phrase, an
+  open microphone and a step the model chose all ask.
+- The words are one answer of the card, all of it, or its place
+  (`replyOptionOf`). Part of one answer asks for a yes, and part of two asks
+  which one.
+- The card was in view for `DECISION_KEYS_AFTER_MS` before the words began
+  (`inViewSinceMs` and the `startedAtMs` of the phrase).
+- The answer goes to `holdAnswer`, so Undo works for five seconds.
+
+`homeRouteOf` matches the words on this Mac before any model reads them.
+`lead.answer`, `lead.allow` and `plan.approve` ask as before.
 
 A command can hand its step to another command once the arguments are resolved
 (`movesTo`, applied by `settledCommandOf` before `pre`). `record.launch` on an

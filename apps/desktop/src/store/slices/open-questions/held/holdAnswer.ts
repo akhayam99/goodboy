@@ -9,6 +9,7 @@ import { writtenAnswers } from './writtenAnswers';
 export type HoldAnswerParams = {
   readonly sessionId: SessionId;
   readonly question: OpenQuestion;
+  readonly answer?: string;
 };
 
 const SHOWN_LETTERS = 60;
@@ -16,9 +17,11 @@ const SHOWN_LETTERS = 60;
 const TOO_LATE = 'The agent already started on your answer';
 
 export const holdAnswer = ({ set, get }: SliceDeps) => {
-  return ({ sessionId, question }: HoldAnswerParams): boolean => {
+  return ({ sessionId, question, answer: chosen }: HoldAnswerParams): boolean => {
     const questionId = question.id;
-    const { answer, ownText } = answerDraft.of({ questionId });
+    const draft = answerDraft.of({ questionId });
+    const answer = chosen ?? draft.answer;
+    const ownText = chosen === undefined ? draft.ownText : '';
     const { heldAnswers } = get();
     if (answer === '' || heldAnswers.some((entry) => entry.questionId === questionId)) {
       return false;

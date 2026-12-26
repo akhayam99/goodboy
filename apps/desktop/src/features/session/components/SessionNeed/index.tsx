@@ -20,6 +20,7 @@ import { useOverviewModel } from '../SessionOverviewPane/useOverviewModel';
 import { firstNeedOf } from './firstNeedOf';
 import { heldNeedOf } from './heldNeedOf';
 import { needsOfReason } from './needsOfReason';
+import type { ShownNeed } from './shownNeed';
 import { undoneNeedOf } from './undoneNeedOf';
 import type { PressNeedKey } from './pressNeedKey';
 
@@ -32,6 +33,7 @@ type Props = {
   readonly keysRef: RefObject<PressNeedKey | null>;
   readonly onOpen: () => void;
   readonly onLeave: () => void;
+  readonly onShown: (params: ShownNeed) => () => void;
 };
 
 type NodeParams = {
@@ -53,6 +55,7 @@ export const SessionNeed = ({
   keysRef,
   onOpen,
   onLeave,
+  onShown,
 }: Props) => {
   const sessionId = session.id;
   const { entryRead } = useSessionEntryReads({ sessionId });
@@ -86,12 +89,16 @@ export const SessionNeed = ({
     setBackAtMs(undone.atMs);
     setHeld(back);
   }
+  const shownBefore = back ?? held;
+  const isHeldNow =
+    shownBefore?.kind === 'question' &&
+    heldAnswers.some((entry) => entry.questionId === shownBefore.question.id);
   const need = heldNeedOf({
     held: back ?? held,
     first: firstNeedOf({ items, stagedIds, reason, isRead }),
     items,
     stagedIds,
-    actedId,
+    actedId: isHeldNow ? (shownBefore?.id ?? actedId) : actedId,
     isAway,
   });
   if (back === null && need.held !== held) {
@@ -119,6 +126,17 @@ export const SessionNeed = ({
       keysRef.current = null;
     };
   }, [desk, keysRef]);
+  const openQuestion = state === 'open' && item?.kind === 'question' ? item.question : null;
+  const shownKind = state === 'open' ? (item?.kind ?? 'none') : 'none';
+  useEffect(
+    () =>
+      onShown({
+        kind: shownKind,
+        question: openQuestion,
+        inViewSinceMs: () => desk.inViewSinceMs(),
+      }),
+    [desk, onShown, openQuestion, shownKind],
+  );
   const list = useMemo((): DecisionList => ({ openId: null, count: 1, choose: stayOpen }), []);
 
   const nodeOf = ({ item: shown }: NodeParams) => {

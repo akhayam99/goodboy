@@ -4,6 +4,8 @@ import { spokenTokenOf } from './spokenTokenOf';
 
 const MAX_SENTENCES = 2;
 const MAX_CHARS = 240;
+const WHOLE_SENTENCES = 12;
+const WHOLE_CHARS = 1_200;
 const FENCE = /^\s*(?:```|~~~)/;
 const SILENT_LINE = /^\s*(?:[-*+]\s|\d+[.)]\s|#|\||>)/;
 const LINK = /!?\[([^[\]]*)\]\([^()\s]*\)/g;
@@ -18,6 +20,7 @@ const WORD_CHAR = /[\p{L}\p{N}]/u;
 
 type Params = {
   readonly markdown: string;
+  readonly isWhole?: boolean;
 };
 
 type TextParams = {
@@ -116,16 +119,16 @@ const cutToFit = ({ text }: TextParams): string => {
   return words.length === 0 ? text.slice(0, MAX_CHARS) : words.join(' ');
 };
 
-export const spokenReplyOf = ({ markdown }: Params): string | null => {
+export const spokenReplyOf = ({ markdown, isWhole = false }: Params): string | null => {
   const text = plainTextOf({ text: markdown }) ?? '';
   const spoken = paragraphsOf({ markdown: text })
     .flatMap((paragraph) => writtenSentencesOf({ text: unmarkedOf({ text: paragraph }) }))
     .flatMap((sentence) => speakableOf({ text: sentence }) ?? [])
-    .slice(0, MAX_SENTENCES);
+    .slice(0, isWhole ? WHOLE_SENTENCES : MAX_SENTENCES);
   const [first] = spoken;
   if (first === undefined) {
     return null;
   }
   const whole = spoken.join(' ');
-  return whole.length <= MAX_CHARS ? whole : cutToFit({ text: first });
+  return whole.length <= (isWhole ? WHOLE_CHARS : MAX_CHARS) ? whole : cutToFit({ text: first });
 };

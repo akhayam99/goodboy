@@ -1,5 +1,6 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { ASK_BUDGET } from './askBudget';
+import { ASK_HAPPENED } from './askHappened';
 import { HELP_ASK } from './helpAsk';
 import { ASK_LAST_CHANGE } from './askLastChange';
 import { ASK_MY_TASKS } from './askMyTasks';
@@ -20,5 +21,6 @@ export const ASK_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   ASK_TODAY,
   ASK_BUDGET,
   ASK_LAST_CHANGE,
+  ASK_HAPPENED,
   HELP_ASK,
 ];

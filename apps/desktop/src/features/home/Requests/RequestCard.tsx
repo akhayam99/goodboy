@@ -1,8 +1,9 @@
-import type { RefObject } from 'react';
+import { useCallback, useRef, type RefObject } from 'react';
 import type { Session } from '@goodboy/types';
-import { SessionNeed, type PressNeedKey } from '../../session/sessionNeedSurfaces';
+import { SessionNeed, type PressNeedKey, type ShownNeed } from '../../session/sessionNeedSurfaces';
 import type { WaitingItem } from '../model/waitingOf';
 import { openAttention } from '../openAttention';
+import { homeDeck, type HomeCard } from '../voice/homeDeck';
 import { RequestHead } from './RequestHead';
 
 type Props = {
@@ -12,10 +13,29 @@ type Props = {
   readonly hasOther: boolean;
   readonly keysRef: RefObject<PressNeedKey | null>;
   readonly onLeave: () => void;
+  readonly onStep: HomeCard['step'];
 };
 
-export const RequestCard = ({ item, session, isAway, hasOther, keysRef, onLeave }: Props) => {
+export const RequestCard = ({
+  item,
+  session,
+  isAway,
+  hasOther,
+  keysRef,
+  onLeave,
+  onStep,
+}: Props) => {
   const openWhereItWaits = (): void => openAttention({ session, reason: item.reason });
+  const stepRef = useRef(onStep);
+  stepRef.current = onStep;
+  const { sessionId, headline } = item;
+  const onShown = useCallback(
+    (need: ShownNeed) =>
+      homeDeck.show({
+        card: { ...need, sessionId, headline, step: ({ by }) => stepRef.current({ by }) },
+      }),
+    [headline, sessionId],
+  );
   return (
     <section
       aria-label="Request"
@@ -32,6 +52,7 @@ export const RequestCard = ({ item, session, isAway, hasOther, keysRef, onLeave 
         keysRef={keysRef}
         onOpen={openWhereItWaits}
         onLeave={onLeave}
+        onShown={onShown}
       />
     </section>
   );

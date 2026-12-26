@@ -164,6 +164,7 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
                       hasOther={pager.hasOther}
                       keysRef={keysRef}
                       onLeave={pager.leave}
+                      onStep={pager.step}
                     />
                   ) : (
                     <HomeStart workspaceId={workspaceId} />

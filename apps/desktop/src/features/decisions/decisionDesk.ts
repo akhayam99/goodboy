@@ -96,6 +96,7 @@ export type DecisionDesk = Readonly<{
   forget: (params: RecallParams) => void;
   recall: (params: RecallParams) => RecalledDecision | null;
   setInView: (params: InViewParams) => void;
+  inViewSinceMs: () => number | null;
   view: () => DeskView | null;
   isFieldEmpty: () => boolean;
   notify: () => void;
@@ -215,6 +216,8 @@ export const createDecisionDesk = ({ scope = '' }: CreateParams = {}): DecisionD
       }
       inViewSince = inViewSince ?? performance.now();
     },
+    inViewSinceMs: () =>
+      inViewSince === null ? null : Date.now() - (performance.now() - inViewSince),
     view: () => current()?.view ?? null,
     isFieldEmpty,
     notify,

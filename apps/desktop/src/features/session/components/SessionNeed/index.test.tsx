@@ -67,6 +67,7 @@ const show = ({ reason }: ShowParams) =>
         keysRef={{ current: null }}
         onOpen={onOpen}
         onLeave={onLeave}
+        onShown={() => () => undefined}
       />
     </ToastProvider>,
   );

@@ -22,6 +22,9 @@ Home is where a workspace opens, and it shows only while nothing else is open: o
 - If the question ends elsewhere in those seconds, your answer is not sent. Goodboy says so and offers **Copy your answer**.
 - If the app closes in those seconds, the answer goes out when it opens again.
 - **Allow**, a merge and a plan act at once and have no Undo.
+- By voice, hold the talk key and say an answer of the card, or "the first one". It goes out without a question, with the same five seconds of Undo. If the words fit only in part, Goodboy asks.
+- "Next" and "previous" go through the requests, and "read it to me" reads the open one aloud. "What happened since yesterday" says the sentence of Home, from any page.
+- In the answer box and in the start box, hold the talk key to dictate.
 
 #### Go through the requests
 
@@ -173,6 +176,8 @@ This part is for contributors and agents who change the feature.
 - Home, the counts: `askedQuestionsOf` leaves a held question out. `stageInfoOf` counts with it, so the lanes, the badge, the sidebar, the Dock badge and the banners agree. What decides about agents, such as `holdForUserQuestion`, still reads `sessionOpenQuestions`.
 - Home, two windows: `markOpenQuestionAnswered` writes only while the question is open and says whether it did. The window that comes second gets `QuestionNotAskedError` and delivers nothing. A read that no longer holds the question drops the held answer (`dropAnswersNotAsked`).
 - Home, closing: `HeldAnswerBridge` settles on close and calls `sendWrittenAnswers` once the board is ready. A window takes its own written answers, and the main window takes those older than 15 seconds. Tested in `heldAnswers.test.ts`.
+- Home, voice: the open card registers in `homeDeck`, which answers only while Home is on screen. `screenOf` reads it as "this one", and `lookScreen` gives the model its kind and the number of answers, never the text. `HomePage/voice.test.tsx` covers it.
+- Home, read aloud: `homeAloudOf` writes the text for the voice of the Mac. It goes to no model and to no history.
 - Home, drafts: `useOpenQuestions` keeps a draft for each question and `storedQuestionDrafts` writes it to local storage.
 - Home, what happened: `listWorkspaceTrace` (`packages/db`) reads the pull request events, the merged links, the failed runs and the reports of a workspace since a time, 200 at most. Its plan is tested with 500 sessions. `traceOf` keeps the last step of each pull request and leaves out a failed run that waits for you. `sinceOf` picks the start from the last day before today: `homeDays` keeps it in local storage for each workspace, and `openedDayOf` adds the last day a session was opened.
 - Home, the day: `aheadOf` joins `nextMeetingsOf`, the reminders and `providerReturnsOf`. `useNextUpEvents` reads the events of the next three days, keeps only the latest answer and never writes the Calendar page's `calendarDay`. `useProviderOutages` asks `providerOutageOf` for every connected account.

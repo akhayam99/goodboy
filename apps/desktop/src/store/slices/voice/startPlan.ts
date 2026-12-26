@@ -54,6 +54,7 @@ export const startPlan =
       focus,
       workspaceId,
       isOpenMic,
+      isHeldKey: source === 'voice' && !isOpenMic,
       threadId: workspaceId === null ? null : get().ensureVoiceTopic({ workspaceId }),
       ...(origin === 'user' ? { said: utterance } : {}),
     };

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Button, useEscapeLayer } from '@goodboy/ui';
 import type { OpenQuestionId } from '@goodboy/types';
 import { AgentComposer } from '../../../../../shared/components/AgentComposer';
+import { withTalkHint } from '../../../../../shared/dictation/withTalkHint';
 import { DICTATION_TARGETS } from '../../../../../shared/dictation/dictationTargets';
 import { useAnswerFiles } from '../../../hooks/useAnswerFiles';
 
@@ -43,7 +44,13 @@ export const OwnAnswer = ({
         fieldRef={fieldRef}
         dictationTarget={DICTATION_TARGETS.agentAnswer}
         label="Your own answer"
-        placeholder={isOnly ? 'Write your answer' : 'Or write your own answer'}
+        placeholder={
+          isWriting
+            ? withTalkHint({ text: 'Write your own answer' })
+            : isOnly
+              ? 'Write your answer'
+              : 'Or write your own answer'
+        }
         text={text}
         attach="files"
         files={files}

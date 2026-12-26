@@ -19,6 +19,7 @@ import { restSentenceOf } from '../../model/restSentenceOf';
 import { sinceOf } from '../../model/sinceOf';
 import { openedDayOf } from '../../model/openedDayOf';
 import { homeDays } from '../../homeDays';
+import { TRANSCRIPT_LIMIT } from '../../model/transcriptLimit';
 import { traceOf } from '../../model/traceOf';
 import { waitingHeadlineOf } from '../../model/waitingHeadlineOf';
 import { waitingOf, type WaitingItem } from '../../model/waitingOf';
@@ -42,7 +43,6 @@ type ItemParams = {
 const CLOCK_MS = 60_000;
 const TRACE_READ_MS = 5 * CLOCK_MS;
 const MEETING_LIMIT = 24;
-const TRANSCRIPT_LIMIT = 24;
 const NO_RETURNS: ReadonlyArray<ProviderReturn> = [];
 const NO_QUESTION: OpenQuestion | null = null;
 
