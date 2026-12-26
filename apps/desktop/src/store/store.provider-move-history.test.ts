@@ -244,6 +244,21 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
     expect(lastPrompt()).toContain(GO_AHEAD);
   });
 
+  it('tells the earlier turns and the work of the stopped attempt once each', async () => {
+    await planOn({ provider: 'codex', sessionId: 'codex-thread' });
+    failOnce({
+      message: USAGE_LIMIT,
+      reply: { sessionId: 'codex-thread', text: 'The cap is in, now the jitter.' },
+    });
+
+    await sendOn({ provider: 'codex', content: GO_AHEAD });
+
+    expect(lastSpawn()).toMatchObject({ provider: 'anthropic' });
+    expect(lastPrompt().split(PLAN_REPLY)).toHaveLength(2);
+    expect(lastPrompt().split('The cap is in, now the jitter.')).toHaveLength(2);
+    expect(lastPrompt()).toContain('## this request was already started');
+  });
+
   it('carries the turns another provider ran before it comes back to the first one', async () => {
     await planOn({ provider: 'anthropic', sessionId: 'claude-old' });
     answerOnce({ sessionId: 'codex-thread', text: 'The cap is in place.' });

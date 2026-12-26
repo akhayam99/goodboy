@@ -10,6 +10,7 @@ import {
 import {
   brandId,
   type OpenQuestionId,
+  type ProviderId,
   type StepId,
   type TurnEvent,
   type Workflow,
@@ -137,17 +138,26 @@ const reattach = () =>
     },
   });
 
-const useCodex = async (): Promise<void> => {
+const MODELS = {
+  anthropic: 'claude-sonnet-5',
+  codex: 'gpt-6-astra',
+} satisfies Partial<Record<ProviderId, string>>;
+
+type RunOnParams = {
+  readonly provider: keyof typeof MODELS;
+};
+
+const runOn = async ({ provider }: RunOnParams): Promise<void> => {
   useAppStore.setState({
     providers: [
       {
-        id: 'codex',
-        binary: 'codex',
-        capabilities: getCapabilities({ id: 'codex' }),
+        id: provider,
+        binary: provider,
+        capabilities: getCapabilities({ id: provider }),
         connection: 'connected',
         version: null,
         identity: null,
-        label: 'Codex',
+        label: provider,
         error: null,
         docsUrl: '',
       },
@@ -155,8 +165,8 @@ const useCodex = async (): Promise<void> => {
   });
   const routing = await import('../features/providers/routing');
   vi.mocked(routing.resolveProviderForTurn).mockResolvedValue({
-    selectedProvider: 'codex',
-    selectedModel: 'gpt-6-astra',
+    selectedProvider: provider,
+    selectedModel: MODELS[provider],
     reason: 'preferred',
     fallbackUsed: false,
   });
@@ -279,7 +289,7 @@ beforeEach(async () => {
     selectedAgentId: {},
     transcripts: {},
   });
-  await useCodex();
+  await runOn({ provider: 'codex' });
 });
 
 describe('the prompt of a provider that keeps no history', () => {
@@ -340,6 +350,35 @@ describe('the prompt of a provider that keeps no history', () => {
     );
 
     expect(storySpies.runTurn).not.toHaveBeenCalled();
+  });
+});
+
+describe('a chat that moves to a provider with a session of its own', () => {
+  it('carries the stored turns after a restart, with the chat never opened', async () => {
+    await runOn({ provider: 'anthropic' });
+
+    await send({ label: LAST_REQUEST });
+
+    expect(storySpies.runTurn.mock.calls[0]?.[0]).toMatchObject({ provider: 'anthropic' });
+    expect(sentPrompt()).toContain(FIRST_REQUEST);
+    expect(occurrencesOf({ label: 'settlement batch 118 for Northwind' })).toBe(1);
+    expect(sentPrompt()).not.toContain(`user: ${LAST_REQUEST}`);
+  });
+
+  it('reads no stored turns when it resumes its own session', async () => {
+    await runOn({ provider: 'anthropic' });
+    await storySqlite().execute(
+      'UPDATE agents SET provider_session_id = ?, provider_session_provider_id = ? WHERE id = ?',
+      ['claude-session', 'anthropic', seeded.agentId],
+    );
+    beforeTranscriptRead({ nth: 1, run: () => Promise.reject(new Error('database is locked')) });
+
+    await send({ label: LAST_REQUEST });
+
+    expect(storySpies.runTurn.mock.calls[0]?.[0]).toMatchObject({
+      resumeSessionId: 'claude-session',
+    });
+    expect(sentPrompt()).not.toContain(FIRST_REQUEST);
   });
 });
 
