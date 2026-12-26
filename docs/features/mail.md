@@ -48,9 +48,17 @@ It runs only when you press it. It answers with **This is** a company when the s
 
 ### Connect a mailbox
 
-Connect a mailbox with its address and an app password, over IMAP.
+Connect a mailbox with one button on a Mac, from the accounts you already have in the Mail app.
 
-The page says where to make an app password for Google and Apple. The server name fills itself for Gmail and iCloud addresses. Microsoft accounts and work Google accounts cannot connect this way yet. The plug button in Mail opens **Mail accounts**, where you choose which mailboxes each workspace shows. **Disconnect** removes one, and **Erase mail data** removes all of them with your marks.
+Press **Use the mail of this Mac**. macOS asks once if Goodboy can control Mail, and you press OK. Every account that is on in Mail shows up, work accounts included, with no password to type.
+
+If Mail has no account yet, **Open Internet Accounts** takes you to System Settings. Turn on Mail next to your account, and Goodboy goes on by itself. If you said no to macOS, **Open System Settings** opens the right page and **Retry** asks again.
+
+Mail has to be open for new mail to arrive. When it is closed and you open this page, Goodboy opens it in the background, with no window.
+
+**Connect another way** is for Linux, or for an account that is not in Mail. It takes the address, an app password and the server, over IMAP. The page says where to make an app password for Google and Apple, and fills in the server for Gmail and iCloud. Microsoft accounts and work Google accounts connect through Mail only.
+
+The plug button in Mail opens **Mail accounts**, where you choose which mailboxes each workspace shows. **Disconnect** removes one from Goodboy, and an account of the Mac stays in Mail. **Erase mail data** removes all of them with your marks.
 
 ## Under the hood
 
@@ -58,4 +66,5 @@ The page says where to make an app password for Google and Apple. The server nam
 - **Reading a mail**: links go through `apps/desktop/src/features/mail/components/MailReader/MailProseLink.tsx` and `requestOpenLink`. A private mail draws its text only after **Show text** (`MailReaderPane.tsx`). `isSecretMail` in `apps/desktop/src/features/mail/rules/isSecretMail.ts` decides which mail is private.
 - **The next step**: `useMailDock` in `apps/desktop/src/features/mail/hooks/useMailDock/index.ts` over the functions in `apps/desktop/src/features/mail/work/`. `readMailAnswer` is the only way a mail reaches a model.
 - **Check sender**: `senderCheckOf` in `apps/desktop/src/features/mail/view/senderCheckOf.ts`. The logo is asked only for a verified mail, and by itself only for a listed brand or a domain written to (`useSenderLogo`). The domain age is asked only on the press (`useSenderCheck`).
-- **Connect a mailbox**: `apps/desktop/src/features/mail/connect/MailConnectForm.tsx`. The password goes to the system password store and is never kept by the page.
+- **Connect a mailbox**: `apps/desktop/src/features/mail/connect/MailMacConnect.tsx` over `connectMacMail`. The Mac side is `apps/desktop/src-tauri/src/mail/mac/`: five fixed scripts talk to the Mail app through `osascript`. A test fails if one of them learns to send, move, flag or remove a mail. `mail_mac_state` reads the permission without a question, and only the button makes macOS ask.
+- **Connect a mailbox**, IMAP: `apps/desktop/src/features/mail/connect/MailConnectForm.tsx`. The password goes to the system password store and is never kept by the page.
