@@ -27,6 +27,7 @@ import { TabEnd } from '../../../../shared/components/TabEnd';
 import { LayoutButton } from '../LayoutButton';
 import { PeekHost, type IdentifierPeekConfig } from '../IdentifierPeek/PeekHost';
 import { readOnlyCommentsOf } from '../../lib/readOnlyComments';
+import { LineDraftsContext, type LineDrafts } from '../../lineDraftsContext';
 import { DiffFile } from './DiffFile';
 import { GoneFileThreads } from './GoneFileThreads';
 import { PaneFrame } from './PaneFrame';
@@ -122,6 +123,7 @@ export const DiffView = ({
   const trackExpandAll = useCallback((path: string, expand: (() => Promise<void>) | null) => {
     registerExpandAllRef.current?.(path, expand);
   }, []);
+  const lineDrafts = useRef<LineDrafts>(new Map());
   const filesRef = useRef(files);
   filesRef.current = files;
   const pathsKey = useMemo(() => files.map((file) => file.path).join('\n'), [files]);
@@ -420,49 +422,51 @@ export const DiffView = ({
   });
 
   const body = (
-    <div ref={setBody} data-reading-region="" className="flex flex-col gap-default pb-6">
-      <GoneFileThreads
-        comments={shownComments}
-        focusThreadId={focusThreadId}
-        onFocusHandled={onFocusHandled}
-      />
-      {files.slice(0, mountedCount).map((file) => (
-        <DiffFile
-          key={file.path}
-          file={file}
-          loadFileSides={loadFileSides}
-          registerExpandAll={trackExpandAll}
-          layout={layout}
-          threads={threadsByFile.get(file.path) ?? EMPTY_THREADS}
+    <LineDraftsContext.Provider value={lineDrafts.current}>
+      <div ref={setBody} data-reading-region="" className="flex flex-col gap-default pb-6">
+        {files.slice(0, mountedCount).map((file) => (
+          <DiffFile
+            key={file.path}
+            file={file}
+            loadFileSides={loadFileSides}
+            registerExpandAll={trackExpandAll}
+            layout={layout}
+            threads={threadsByFile.get(file.path) ?? EMPTY_THREADS}
+            comments={shownComments}
+            viewedState={viewed?.stateOf(file) ?? null}
+            onToggleViewed={viewed?.onToggle ?? null}
+            fileActions={fileActions}
+            registerRef={registerRef(file.path)}
+            isVisible={seen.has(file.path)}
+            bodyState={bodies?.stateOf({ path: file.path }) ?? 'loaded'}
+            onRetryBody={bodies?.retry ?? null}
+            isReadOnly={isReadOnly}
+            isWhole={isWholeFile}
+            reveal={reveal?.path === file.path ? reveal : null}
+            onRevealPlaced={releaseJump}
+            onRevealed={clearReveal}
+          />
+        ))}
+        {mountedCount < files.length ? (
+          <div
+            data-find-skip=""
+            className="flex flex-col gap-default"
+            aria-label="Loading more files"
+          >
+            <Skeleton className="h-9 w-full rounded-md" />
+            <span className="text-center text-meta tabular-nums text-muted-foreground">
+              {mountedCount} of {files.length} files
+            </span>
+          </div>
+        ) : null}
+        <GoneFileThreads
           comments={shownComments}
-          viewedState={viewed?.stateOf(file) ?? null}
-          onToggleViewed={viewed?.onToggle ?? null}
-          fileActions={fileActions}
-          registerRef={registerRef(file.path)}
-          isVisible={seen.has(file.path)}
-          bodyState={bodies?.stateOf({ path: file.path }) ?? 'loaded'}
-          onRetryBody={bodies?.retry ?? null}
-          isReadOnly={isReadOnly}
-          isWhole={isWholeFile}
-          reveal={reveal?.path === file.path ? reveal : null}
-          onRevealPlaced={releaseJump}
-          onRevealed={clearReveal}
+          focusThreadId={focusThreadId}
+          onFocusHandled={onFocusHandled}
         />
-      ))}
-      {mountedCount < files.length ? (
-        <div
-          data-find-skip=""
-          className="flex flex-col gap-default"
-          aria-label="Loading more files"
-        >
-          <Skeleton className="h-9 w-full rounded-md" />
-          <span className="text-center text-meta tabular-nums text-muted-foreground">
-            {mountedCount} of {files.length} files
-          </span>
-        </div>
-      ) : null}
-      {footer}
-    </div>
+        {footer}
+      </div>
+    </LineDraftsContext.Provider>
   );
 
   const content =

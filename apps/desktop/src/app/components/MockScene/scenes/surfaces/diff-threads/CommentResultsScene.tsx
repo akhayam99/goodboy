@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react';
-import type { ResolveCandidate, ResolveThread } from '@goodboy/types';
+import {
+  brandId,
+  type Agent,
+  type IsoDateTime,
+  type ProviderRunId,
+  type ResolveAttempt,
+  type ResolveCandidate,
+  type ResolveThread,
+  type TurnEvent,
+} from '@goodboy/types';
 import { useAppStore } from '../../../../../../store';
 import type { ResolveCandidateWithItems } from '../../../../../../store/slices/resolve/state';
 import { ShellFrame } from '../../shellChrome';
 import { NOTE_IDS, resolveNotesFor, type NotePlace } from '../../resolveNotesSeed';
-import { MOUNT_TARGET, msAgo } from '../../resolveSeed';
+import { isoAgo, MOUNT_TARGET, msAgo } from '../../resolveSeed';
 import { BRAND_SESSION } from '../../brand/canon';
 import {
   CTX_PAYMENTS_ID,
@@ -21,7 +30,7 @@ import { DiffStage, handlersFor } from '../../brand/DiffStage';
 import type { FakeHandlers } from '../../brand/fakeTauri';
 
 export type CommentResultsVariant =
-  'fix-ready' | 'answered' | 'applied' | 'failed' | 'question' | 'gone';
+  'fix-ready' | 'answered' | 'applied' | 'failed' | 'question' | 'at-work' | 'waits' | 'gone';
 
 type NoteKey = keyof typeof NOTE_IDS;
 
@@ -44,6 +53,17 @@ type Story = {
 const RETIRED_PATH = 'src/webhooks/retryQueue.ts';
 const FIX_SHA = 'e37b92c05a1f8d4e6b27c90a3f5d81e402b7c96a';
 const BASE_SHA = 'c81f4a20d95e73b6f10c8a4d29e75b3f60c19d84';
+
+const STARTED_AT = brandId<IsoDateTime>({ value: isoAgo({ minutes: 1 }) });
+
+const WRITING: ReadonlyArray<TurnEvent> = [
+  {
+    kind: 'assistant_text',
+    runId: brandId<ProviderRunId>({ value: 'mock-fix-run' }),
+    delta: 'Writes the event id into the warning',
+    at: STARTED_AT,
+  },
+];
 
 const HOLD_MS = 60_000;
 
@@ -133,13 +153,30 @@ const SHAPES: Readonly<Record<CommentResultsVariant, Shape>> = {
   },
   failed: { keys: ['failed'], patch: {}, candidate: null, story: RETRY },
   question: { keys: ['needs'], patch: { question: QUESTION }, candidate: null, story: REPLAY },
+  'at-work': { keys: ['working'], patch: {}, candidate: null, story: RETHROW },
+  waits: { keys: ['working'], patch: {}, candidate: null, story: RETHROW },
   gone: { keys: ['open', 'openSecond'], patch: {}, candidate: null, story: null },
 };
 
 const HANDLERS: FakeHandlers = {
   ...handlersFor(BRANCH_FILES_PATCH),
   worktree_diff_range: () => FIX_PATCH,
+  'plugin:event|listen': () => new Promise<never>(() => undefined),
 };
+
+type AttemptParams = {
+  readonly attempt: ResolveAttempt;
+};
+
+const resolverOf = ({ attempt }: AttemptParams): Agent => ({
+  id: attempt.agentId,
+  sessionId: CTX_SESSION_ID,
+  ordinal: 1,
+  name: 'Fix: applyWebhook.ts',
+  kind: 'resolver',
+  status: 'running',
+  startedAt: STARTED_AT,
+});
 
 type CandidateParams = {
   readonly state: ResolveCandidate['state'];
@@ -189,6 +226,11 @@ export const CommentResultsScene = ({ variant }: Props) => {
       .filter((entry) => wanted.has(entry.thread.diffCommentId ?? ''))
       .map((entry) => ({ item: entry.item, thread: { ...entry.thread, ...shape.patch } }));
     const threadIds = new Set(entries.map((entry) => entry.thread.threadId));
+    const attempts = seeded.attempts
+      .filter((attempt) => attempt.threadIds.some((threadId) => threadIds.has(threadId)))
+      .map((attempt) =>
+        variant === 'waits' ? { ...attempt, phase: 'queued' as const, startedAt: null } : attempt,
+      );
     useAppStore.setState({
       diffComments: {
         [CTX_SESSION_ID]: seeded.notes
@@ -202,9 +244,7 @@ export const CommentResultsScene = ({ variant }: Props) => {
       },
       sessionResolveQueueItems: { [CTX_SESSION_ID]: entries },
       sessionResolveAttempts: {
-        [CTX_SESSION_ID]: seeded.attempts.filter((attempt) =>
-          attempt.threadIds.some((threadId) => threadIds.has(threadId)),
-        ),
+        [CTX_SESSION_ID]: attempts,
       },
       sessionResolveCandidates: {
         [CTX_SESSION_ID]:
@@ -217,7 +257,11 @@ export const CommentResultsScene = ({ variant }: Props) => {
                 }),
               ],
       },
-      sessionPhaseRuns: { [CTX_SESSION_ID]: [] },
+      sessionPhaseRuns: {
+        [CTX_SESSION_ID]:
+          variant === 'at-work' ? attempts.map((attempt) => resolverOf({ attempt })) : [],
+      },
+      transcripts: Object.fromEntries(attempts.map((attempt) => [attempt.agentId, WRITING])),
       diffFocus: {},
       branchTab: { [CTX_SESSION_ID]: 'files' },
       branchThreadId: {},

@@ -90,7 +90,6 @@ describe('an inline comment', () => {
     render(<DiffView files={[FILE]} comments={commentsWith([THREAD])} />);
     const cell = document.querySelector<HTMLElement>('[data-slot="diff-line-block"]');
     expect(cell?.getAttribute('data-span')).toBe('code');
-    expect(cell?.className).not.toContain('sticky');
   });
 });
 

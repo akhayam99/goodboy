@@ -1,8 +1,13 @@
-import { listResolveAttempts } from '@goodboy/db';
-import type { AgentId, SessionId } from '@goodboy/types';
+import { listResolveAttempts, listResolveCandidates } from '@goodboy/db';
+import type { AgentId, ResolveAttempt, SessionId } from '@goodboy/types';
 import { classifyAgent } from '../../../features/session/agent-kind';
 import { tauriDatabase } from '../../../shared/lib/db';
-import { attemptLanePathOf, laneHolderOf } from './resolveLane';
+import {
+  attemptLanePathOf,
+  attemptOfCandidate,
+  laneHolderOf,
+  readyFixBlocking,
+} from './resolveLane';
 import { resumableResolveThreadIds } from './resumableResolveThreadIds';
 import type { AppStore } from '../../store';
 
@@ -22,6 +27,29 @@ type Params = {
 
 const ATTACHMENTS_REFUSED =
   "Attachments can't wait in line. Send this again when the agent ahead has finished.";
+
+type ReadyParams = Pick<Params, 'sessionId' | 'agentId'> & {
+  readonly attempts: ReadonlyArray<ResolveAttempt>;
+  readonly worktreePath: string;
+  readonly threadIds: ReadonlyArray<string>;
+};
+
+const waitsForDecision = async ({
+  sessionId,
+  agentId,
+  attempts,
+  worktreePath,
+  threadIds,
+}: ReadyParams): Promise<boolean> => {
+  const candidates = await listResolveCandidates({ db: tauriDatabase, sessionId });
+  const others = candidates
+    .filter(
+      (candidate) =>
+        attemptOfCandidate({ attempts, candidateId: candidate.id })?.agentId !== agentId,
+    )
+    .map((candidate) => ({ candidate }));
+  return readyFixBlocking({ candidates: others, attempts, worktreePath, threadIds }) !== null;
+};
 
 export const queueTurnInLane = async ({
   get,
@@ -48,7 +76,21 @@ export const queueTurnInLane = async ({
     return false;
   }
   const holder = laneHolderOf({ attempts, agents, worktreePath });
-  if (holder === null || holder.agentId === agentId) {
+  if (holder?.agentId === agentId) {
+    return false;
+  }
+  const canWait = latest.batchId !== null && (threadIds !== undefined || latest.copyPath === null);
+  const isHeld =
+    holder !== null ||
+    (canWait &&
+      (await waitsForDecision({
+        sessionId,
+        agentId,
+        attempts,
+        worktreePath,
+        threadIds: threadIds ?? latest.threadIds,
+      })));
+  if (!isHeld) {
     return false;
   }
   if (hasAttachments) {

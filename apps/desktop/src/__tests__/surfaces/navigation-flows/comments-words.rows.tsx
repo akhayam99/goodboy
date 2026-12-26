@@ -388,7 +388,7 @@ export const COMMENTS_WORDS_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'comments: fixing three raises one Follow toast and Follow lands on the transcript drawer',
+    name: 'comments: Fix 3 comments starts one run for the three at once, with no window and no notice',
     covers: ['navigate'],
     open: async (ctx) => {
       installComments({ sessionId: ctx.sessionId, seeds: OPEN_SEEDS });
@@ -401,17 +401,13 @@ export const COMMENTS_WORDS_ROWS: ReadonlyArray<Row> = [
       await openComments(ctx);
 
       await click(await screen.findByRole('button', { name: 'Fix 3 comments' }));
-      const drawer = await screen.findByRole('region', { name: 'Fix comments' }, WAIT);
-      await click(within(drawer).getByRole('button', { name: 'Start fix for 3' }));
       await settle();
     },
     lands: async (ctx) => {
-      expect(await screen.findByText('Fix run started', undefined, WAIT)).toBeDefined();
-      expect(screen.getByText(/^3 comments on /)).toBeDefined();
-      const follow = screen.getAllByRole('button', { name: 'Follow' });
-      expect(follow).toHaveLength(1);
-      await clickButton('Follow');
-      await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('transcript'), WAIT);
+      const { spawnAgent } = useAppStore.getState();
+      await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1), WAIT);
+      expect(useAppStore.getState().drawer).toBeNull();
+      expect(screen.queryByText('Fix run started')).toBeNull();
       await branchTab('comments')(ctx);
     },
   },

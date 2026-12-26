@@ -17,8 +17,8 @@ import { useDiffTokens } from '../../hooks/useDiffTokens';
 import { useRevealInFile } from '../../hooks/useRevealInFile';
 import { useVisibleLines } from '../../hooks/useVisibleLines';
 import { bodyEstimatePx } from '../../lib/bodyEstimatePx';
+import { isWaitingThread } from '../../lib/isWaitingThread';
 import { isGeneratedPath } from '../../lib/fileStatus';
-import { lineText } from '../../lib/lineText';
 import { BodyNotice } from './BodyNotice';
 import { NewCommentComposer } from './NewCommentComposer';
 import { anchorEnd, spotKey, useFileThreads } from '../../hooks/useFileThreads';
@@ -27,6 +27,7 @@ import { lineInViewOf } from '../../lib/lineInViewOf';
 import type { ViewedState } from '../../lib/reviewedFiles';
 import { DiffRows, type LineSelection, type LineSpot } from './DiffRows';
 import { FileHeader } from './FileHeader';
+import { OutdatedThreads } from './OutdatedThreads';
 import type { Composer, Drag, DiffBodyState, DiffBodyTarget } from './types';
 import type { DiffComments, DiffFileActions, DiffReveal, DiffThread, DiffViewed } from './types';
 
@@ -50,11 +51,6 @@ type Props = {
   readonly onRevealPlaced: () => void;
   readonly onRevealed: () => void;
 };
-
-const rangeLabel = (anchor: DiffCommentAnchor): string =>
-  anchor.endLineNumber && anchor.endLineNumber !== anchor.lineNumber
-    ? `lines ${anchor.lineNumber} to ${anchor.endLineNumber}`
-    : `line ${anchor.lineNumber}`;
 
 const DiffFileView = ({
   file,
@@ -100,7 +96,8 @@ const DiffFileView = ({
   }, [context.gaps, file.hunks]);
   const viewedState = isReadOnly ? null : savedViewedState;
   const isHeavy = file.binary || isGeneratedPath(file.path);
-  const isMarked = viewedState === 'viewed' || viewedState === 'checking';
+  const isHeldOpen = threads.some((thread) => isWaitingThread({ thread }));
+  const isMarked = !isHeldOpen && (viewedState === 'viewed' || viewedState === 'checking');
   const [collapsed, setCollapsed] = useState(isMarked || isHeavy);
   const wasMarked = useRef(isMarked);
   useEffect(() => {
@@ -237,25 +234,10 @@ const DiffFileView = ({
         {renderThreads(list)}
         {isComposerHere && comments !== null && composer?.kind === 'line' ? (
           <NewCommentComposer
-            label={`${comments.composerLabel} on ${rangeLabel(composer.anchor)}`}
-            submitLabel={comments.submitLabel}
-            onSave={({ body }) => comments.onSubmit(file.path, composer.anchor, body)}
+            comments={comments}
+            filePath={file.path}
+            anchor={composer.anchor}
             onClose={() => closeLine(composer.anchor)}
-            onAsked={() => setComposer(null)}
-            onAskAgent={
-              comments.onAskAgent
-                ? ({ body: note }) =>
-                    comments.onAskAgent?.({
-                      filePath: file.path,
-                      anchor: composer.anchor,
-                      text: lineText({
-                        file: { ...file, hunks: tokenHunks },
-                        anchor: composer.anchor,
-                      }),
-                      ...(note.length > 0 && { note }),
-                    }) === true
-                : undefined
-            }
           />
         ) : null}
       </div>
@@ -362,15 +344,14 @@ const DiffFileView = ({
           className="flex min-w-0 flex-col gap-2 pb-2 [content-visibility:auto]"
           style={{ containIntrinsicSize: `auto ${bodyPx}px` }}
         >
-          {outdated.length > 0 || onFile.length > 0 || composer?.kind === 'file' ? (
+          {onFile.length > 0 || composer?.kind === 'file' ? (
             <div className="flex flex-col gap-2 py-1">
-              {renderThreads(outdated)}
               {renderThreads(onFile)}
               {composer?.kind === 'file' && comments !== null ? (
                 <NewCommentComposer
-                  label={comments.fileComposer?.label ?? `${comments.composerLabel} on this file`}
-                  submitLabel={comments.fileComposer?.submitLabel ?? comments.submitLabel}
-                  onSave={({ body }) => comments.onSubmit(file.path, null, body)}
+                  comments={comments}
+                  filePath={file.path}
+                  anchor={null}
                   onClose={closeFile}
                 />
               ) : null}
@@ -406,6 +387,14 @@ const DiffFileView = ({
                 onLeave={() => focusIn('[data-slot="diff-file-header"] button')}
               />
             </div>
+          )}
+          {outdated.length === 0 || comments === null ? null : (
+            <OutdatedThreads
+              threads={outdated}
+              comments={comments}
+              place="on lines that are gone"
+              shownThreadId={reveal?.threadId ?? null}
+            />
           )}
           {nextStep > 0 ? (
             <div

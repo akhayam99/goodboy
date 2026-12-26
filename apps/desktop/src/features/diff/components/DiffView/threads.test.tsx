@@ -119,14 +119,13 @@ const hostCard = (): HTMLElement =>
   screen.getByRole('article', { name: /^On GitHub from Cascadia Ops/ });
 
 describe('a note and a host thread on one file', () => {
-  it('draw different chips and are both reachable by role', () => {
+  it('say where a host thread lives, and are both reachable by role', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([NOTE, HOST])} />);
 
-    expect(within(noteCard()).queryByText('Draft')).toBeNull();
-    expect(within(hostCard()).getByText('On GitHub')).toBeDefined();
-    expect(within(noteCard()).queryByText('On GitHub')).toBeNull();
-    expect(within(hostCard()).queryByText('Draft')).toBeNull();
-    expect(within(hostCard()).getByText('Open')).toBeDefined();
+    within(hostCard()).getByText(/ on GitHub$/);
+    expect(within(noteCard()).queryByText(/GitHub/)).toBeNull();
+    expect(noteCard().querySelectorAll('[data-slot="chip"]')).toHaveLength(0);
+    expect(hostCard().querySelectorAll('[data-slot="chip"]')).toHaveLength(0);
   });
 
   it('give a note Edit and Delete and no Close, Reply, Resolve or Open in Review', () => {
@@ -153,11 +152,10 @@ describe('a note and a host thread on one file', () => {
     }
   });
 
-  it('say how many replies a host thread has and show them', () => {
+  it('show the replies of a host thread', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([HOST])} />);
 
     const card = hostCard();
-    expect(within(card).getByText('2 replies')).toBeDefined();
     const replies = within(card).getByRole('list', { name: 'Replies' });
     expect(within(replies).getAllByRole('listitem')).toHaveLength(2);
     expect(within(replies).getByText(/the credit note needs the extra line/)).toBeDefined();
@@ -173,24 +171,27 @@ describe('a host thread whose line left the diff', () => {
     statusLabel: 'Open',
   };
 
-  it('shows as outdated above the first line of its file', () => {
+  it('folds at the end of its file, and one press shows it', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([GONE])} />);
 
+    expect(screen.queryByRole('article')).toBeNull();
+    showGone();
     const card = hostCard();
-    within(card).getByText('Outdated');
     const body = card.closest('[data-slot="diff-file-body"]');
-    expect(body?.firstElementChild?.contains(card)).toBe(true);
+    expect(body?.lastElementChild?.contains(card)).toBe(true);
   });
 
   it('stays on its line while the line is still in the diff', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([HOST])} />);
 
-    expect(within(hostCard()).queryByText('Outdated')).toBeNull();
+    expect(hostCard()).toBeDefined();
+    expect(screen.queryByText(/lines that are gone/)).toBeNull();
   });
 
   it('keeps Reply and Resolve on an outdated thread', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([GONE])} />);
 
+    showGone();
     const card = hostCard();
     within(card).getByRole('button', { name: 'Reply' });
     within(card).getByRole('button', { name: 'Resolve' });
@@ -355,7 +356,7 @@ describe('a note in Files', () => {
     expect(box instanceof HTMLTextAreaElement && box.value).toBe('Half a reply');
   });
 
-  it('keeps a comment that closes during this visit open with its body', () => {
+  it('folds a comment to one line as soon as it is applied, with its first line', () => {
     const { rerender } = render(<CommentThread thread={NOTE} comments={commentsWith([NOTE])} />);
 
     const closed = { ...NOTE, isResolved: true, statusLabel: 'Applied', canEdit: false };
@@ -402,6 +403,10 @@ describe('a note in Files', () => {
     expect(screen.queryByRole('button', { name: /^Fix/ })).toBeNull();
   });
 });
+
+const showGone = (): void => {
+  fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+};
 
 const renderWithMenu = (ui: ReactElement) => render(<ObjectMenuProvider>{ui}</ObjectMenuProvider>);
 

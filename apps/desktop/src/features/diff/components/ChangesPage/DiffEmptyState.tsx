@@ -53,7 +53,7 @@ const blurbOf = ({ view, baseBranch, alternate }: CopyParams): string => {
   if (view.kind === 'branch') {
     return alternate === null
       ? `Every commit on this branch is already reachable from ${base}, nothing extra to review.`
-      : `No commits differ from ${base}, but some edits are not committed.`;
+      : `No commits differ from ${base}, but some edits aren't committed.`;
   }
   return alternate === null
     ? 'No uncommitted edits, and no commits ahead of its base branch.'
@@ -67,7 +67,7 @@ const switchLabelOf = ({ alternate, baseBranch }: SwitchParams): string | null =
   const count = filesWord({ count: alternate.fileCount });
   return alternate.view.kind === 'branch'
     ? `Show everything against ${baseWord({ baseBranch })} (${count})`
-    : `Show what is not committed (${count})`;
+    : `Show what isn't committed (${count})`;
 };
 
 export const DiffEmptyState = ({

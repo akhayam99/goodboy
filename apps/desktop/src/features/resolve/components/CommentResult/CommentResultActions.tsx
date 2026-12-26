@@ -1,6 +1,7 @@
 import { Button } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
+import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import type { FixRunActionTarget } from '../../../actions/types';
 import type { CommentRowResultKind } from '../../commentRowResultOf';
@@ -21,6 +22,7 @@ type Props = {
   readonly isReplyOpen: boolean;
   readonly onToggleReply: () => void;
   readonly isOnDiff: boolean;
+  readonly isInCode: boolean;
   readonly onShowInDiff: (() => void) | null;
 };
 
@@ -33,6 +35,7 @@ export const CommentResultActions = ({
   isReplyOpen,
   onToggleReply,
   isOnDiff,
+  isInCode,
   onShowInDiff,
 }: Props) => {
   const openDrawer = useAppStore((s) => s.openDrawer);
@@ -53,6 +56,7 @@ export const CommentResultActions = ({
     <Button
       variant="ghost"
       size="sm"
+      data-thread-verb="reply"
       aria-expanded={isReplyOpen}
       disabled={row.isApplying || row.isDiscarding || row.isStarting || isBusy}
       onClick={onToggleReply}
@@ -66,6 +70,7 @@ export const CommentResultActions = ({
         <Button
           variant="secondary"
           size="sm"
+          data-thread-verb="apply"
           isBusy={row.isApplying}
           disabled={row.isDiscarding}
           onClick={row.apply}
@@ -88,30 +93,44 @@ export const CommentResultActions = ({
     );
   }
   if (kind === 'failed') {
+    const openTranscript =
+      agentId === null
+        ? null
+        : () => openDrawer({ kind: 'transcript', sessionId, payload: { agentId } });
     const target: FixRunActionTarget = {
       kind: 'fixRun',
       facts: {
         stop: null,
         transcriptNote: null,
-        onOpenTranscript:
-          agentId === null
-            ? null
-            : () => openDrawer({ kind: 'transcript', sessionId, payload: { agentId } }),
+        onOpenTranscript: openTranscript,
         startOverNote: OUTCOME_ACTION.startOverNote,
         onStartOver: row.fix,
       },
     };
     return (
       <div className="flex min-w-0 flex-wrap items-center gap-tight">
-        <Button variant="secondary" size="sm" isBusy={row.isStarting} onClick={row.retry}>
+        <Button
+          variant="secondary"
+          size="sm"
+          data-thread-verb="fix"
+          isBusy={row.isStarting}
+          onClick={row.retry}
+        >
           {OUTCOME_ACTION.retry}
         </Button>
         {reply}
-        <ThreadOverflowMenu
-          label={OUTCOME_ACTION.failedMenu}
-          isDisabled={row.isStarting}
-          target={target}
-        />
+        {isInCode ? null : (
+          <ThreadOverflowMenu
+            label={OUTCOME_ACTION.failedMenu}
+            isDisabled={row.isStarting}
+            target={target}
+          />
+        )}
+        {isInCode && openTranscript !== null ? (
+          <Button variant="ghost" size="sm" onClick={openTranscript}>
+            {NAMES.openTranscript}
+          </Button>
+        ) : null}
       </div>
     );
   }

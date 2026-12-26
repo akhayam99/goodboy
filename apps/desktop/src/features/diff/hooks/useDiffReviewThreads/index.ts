@@ -131,6 +131,7 @@ export const useDiffReviewThreads = ({ sessionId, mountId }: Params): DiffReview
           ...(row !== null && { fixTarget: { sessionId, threadId: head.threadId } }),
           hasResult: status.hasResult,
           waiting: status.waiting,
+          work: status.work,
           replies: thread.replies.map((reply) => ({
             id: reply.id,
             author: reply.author,

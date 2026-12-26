@@ -1395,12 +1395,7 @@ const GIT_STATES: ReadonlyArray<readonly [string, ObjectTarget, ReadonlyArray<st
     'diff file in the drawer',
     {
       kind: 'diffFile',
-      facts: {
-        path: 'src/importer.ts',
-        onOpenInEditor: null,
-        onShowWhole: null,
-        onComment: null,
-      },
+      facts: { path: 'src/importer.ts', onOpenInEditor: null, onShowWhole: null, onComment: null },
     },
     ['diffFile.copyPath'],
   ],

@@ -143,7 +143,7 @@ of `BranchPageHead`), and they stay while the title goes away:
 
 Over the code stand only facts: the branch's worktree setup offer as a slim row
 (`WorktreeSetupOffer layout="row"`), a failed read of the commits and, when the page
-shows only a part, `ScopeNote` (`Only what is not committed`, `Only this commit:
+shows only a part, `ScopeNote` (`Only what isn't committed`, `Only this commit:
 <subject>`) with `Show everything`. The note stays when the rail is folded, so a
 part is never read as the whole.
 
@@ -229,7 +229,7 @@ over 100ms).
 An empty scope drops the tree for one centred empty state on the
 page column (`DiffEmptyState`): what is empty in plain words, the compare
 menu over it and, when the other scope has files, one button to it (`Show everything against
-main (6 files)`, `Show what is not committed (2 files)`; `alternate` on `useSessionDiff` counts
+main (6 files)`, `Show what isn't committed (2 files)`; `alternate` on `useSessionDiff` counts
 them). Changes opens on the branch against its base when the working tree is clean
 and the branch has commits ahead, unless a scope was picked. The `brand-diff-large`
 scene is the 512-file case, `brand-diff-many` the 40-file one, `brand-diff-empty`

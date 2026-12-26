@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   insertResolveAttempt,
   insertResolveBatch,
+  insertResolveCandidate,
   listResolveAttempts,
   type Database,
 } from '@goodboy/db';
@@ -206,6 +207,61 @@ describe('queueTurnInLane', () => {
 
     expect(isQueued).toBe(false);
     expect(recorded).toHaveLength(0);
+  });
+
+  const readyFixOfHolder = async (): Promise<void> => {
+    await seed([
+      attemptOf({
+        id: 'a-1',
+        agentId: HOLDER,
+        phase: 'finished',
+        path: PATH_A,
+        createdAt: 1,
+        threadIds: ['note:1'],
+      }),
+      attemptOf({
+        id: 'a-2',
+        agentId: RETRIER,
+        phase: 'finished',
+        path: PATH_A,
+        createdAt: 2,
+        threadIds: ['note:2'],
+      }),
+    ]);
+    await insertResolveCandidate({
+      db,
+      candidate: {
+        id: 'a-1',
+        sessionId: SESSION,
+        revision: 1,
+        baseSha: 'base-sha',
+        candidateSha: '90b1d57',
+        worktreePath: PATH_A,
+        mountTarget: null,
+        state: 'ready',
+        integratedSha: null,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+    });
+  };
+
+  it.each([
+    ['queues a reply while the fix of another comment waits for a decision', RETRIER, 1],
+    ['lets the agent of the ready fix itself continue', HOLDER, 0],
+  ] as const)('%s', async (_name, agentId, count) => {
+    await readyFixOfHolder();
+
+    const isQueued = await queueTurnInLane({
+      get: getOf({ agents: [resolver({ id: HOLDER }), resolver({ id: RETRIER })] }),
+      sessionId: SESSION,
+      agentId,
+      content: 'also cap the retries',
+      threadIds: [agentId === RETRIER ? 'note:2' : 'note:1'],
+    });
+
+    expect(isQueued).toBe(count === 1);
+    expect(recorded).toHaveLength(count);
   });
 
   it('does not queue behind a run on another branch', async () => {

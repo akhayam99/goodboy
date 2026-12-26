@@ -33,7 +33,7 @@ type SpotParams = {
   readonly spot: GutterSpot | null;
 };
 
-const rangeOf = ({ side, line }: GutterSpot): LineRange => ({ side, start: line, end: line });
+const lineRangeAt = ({ side, line }: GutterSpot): LineRange => ({ side, start: line, end: line });
 
 export const LineGrid = ({
   label,
@@ -55,7 +55,7 @@ export const LineGrid = ({
   };
   const comment = ({ spot }: SpotParams): void => {
     if (spot !== null) {
-      onComment(range.current ?? rangeOf(spot));
+      onComment(range.current ?? lineRangeAt(spot));
       setRange({ next: null });
     }
   };
@@ -127,7 +127,7 @@ export const LineGrid = ({
       return;
     }
     setRange({
-      next: event.shiftKey ? { ...(range.current ?? rangeOf(spot)), end: reached.line } : null,
+      next: event.shiftKey ? { ...(range.current ?? lineRangeAt(spot)), end: reached.line } : null,
     });
     target.focus();
     target.scrollIntoView?.({ block: 'nearest' });

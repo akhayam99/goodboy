@@ -184,24 +184,26 @@ describe('the results of comments on Changes', () => {
     );
   });
 
-  it('lists a comment whose file left the diff first, with its path', async () => {
+  it('folds a comment whose file left the diff at the end, and Next opens it with its path', async () => {
     noteComments = commentsOf([threadOf({ id: 'gone-1', filePath: GONE, waiting: 'fix' })]);
     mount({ files: [FILE] });
 
-    const block = screen.getByRole('region', { name: 'No longer in this diff' });
-    within(block).getByText(GONE);
-    within(block).getByText('Comment gone-1');
+    const block = screen.getByRole('region', { name: 'Comments on files that are gone' });
+    within(block).getByText('1 comment on files that are gone, 1 waiting for you');
+    expect(within(block).queryByText('Comment gone-1')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-thread-id')).toBe('gone-1'),
     );
+    within(block).getByText(GONE);
   });
 
   it('still shows the comments when the diff has no file left', () => {
     noteComments = commentsOf([threadOf({ id: 'gone-1', filePath: GONE, waiting: null })]);
     mount({ files: [] });
 
-    const block = screen.getByRole('region', { name: 'No longer in this diff' });
+    const block = screen.getByRole('region', { name: 'Comments on files that are gone' });
+    fireEvent.click(within(block).getByRole('button', { name: 'Show' }));
     within(block).getByText('Comment gone-1');
   });
 
@@ -209,6 +211,6 @@ describe('the results of comments on Changes', () => {
     noteComments = commentsOf([threadOf({ id: 'gone-1', filePath: GONE, waiting: 'fix' })]);
     mount({ files: [FILE], view: { kind: 'commit', sha: 'e37b92c05a1f' } });
 
-    expect(screen.queryByRole('region', { name: 'No longer in this diff' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Comments on files that are gone' })).toBeNull();
   });
 });

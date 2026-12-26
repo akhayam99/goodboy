@@ -320,6 +320,7 @@ export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
       when: ({ facts }) =>
         isMissing({ facts }) && !facts.isChecking && facts.verdict?.kind !== 'fixed_elsewhere',
       slot: ({ facts }) => (facts.verdict?.kind === 'refix' ? 'primary' : 'secondary'),
+      pendingLabel: () => 'Starting',
       run: startCommentFix,
     },
     {

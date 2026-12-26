@@ -426,10 +426,12 @@ design-scale
 design-scale-ladders
 diff-comment-answered
 diff-comment-applied
+diff-comment-at-work
 diff-comment-failed
 diff-comment-fix-ready
 diff-comment-gone
 diff-comment-question
+diff-comment-waits
 diff-gaps
 diff-gaps-expanded
 diff-gaps-toolarge

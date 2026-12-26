@@ -11,9 +11,10 @@ type Props = {
   readonly sessionId: SessionId;
   readonly entry: ReviewEntry;
   readonly isEditable: boolean;
+  readonly isPlain: boolean;
 };
 
-export const CommentResultAnswer = ({ sessionId, entry, isEditable }: Props) => {
+export const CommentResultAnswer = ({ sessionId, entry, isEditable, isPlain }: Props) => {
   const draft = useResolveItemDraft({
     sessionId,
     threadId: entry.threadId,
@@ -29,6 +30,13 @@ export const CommentResultAnswer = ({ sessionId, entry, isEditable }: Props) => 
   const answer = entry.row.thread.replyDraft ?? '';
   if (answer.trim() === '') {
     return null;
+  }
+  if (isPlain) {
+    return (
+      <div data-comment-answer="" className="min-w-0 [&_p]:text-muted-foreground">
+        <CommentBody body={answer} sessionId={sessionId} />
+      </div>
+    );
   }
   return (
     <div

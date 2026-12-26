@@ -11,7 +11,7 @@ type ThreadParams = {
   readonly thread: DiffThread;
 };
 
-const lineOf = ({ thread }: ThreadParams): number => thread.anchor?.lineNumber ?? 0;
+const anchorLineOf = ({ thread }: ThreadParams): number => thread.anchor?.lineNumber ?? 0;
 
 export const waitingThreadsOf = ({
   threads,
@@ -24,6 +24,8 @@ export const waitingThreadsOf = ({
     .filter((thread) => isWaitingThread({ thread }) && (isWholeDiff || order.has(thread.filePath)))
     .sort((left, right) => {
       const byFile = placeOf({ thread: left }) - placeOf({ thread: right });
-      return byFile === 0 ? lineOf({ thread: left }) - lineOf({ thread: right }) : byFile;
+      return byFile === 0
+        ? anchorLineOf({ thread: left }) - anchorLineOf({ thread: right })
+        : byFile;
     });
 };

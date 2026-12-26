@@ -1,14 +1,12 @@
-import type { ReactNode } from 'react';
-import type { DiffCommentAnchor, DiffCommentSide, FileDiff, SessionId } from '@goodboy/types';
+import type {
+  AgentId,
+  DiffCommentAnchor,
+  DiffCommentSide,
+  FileDiff,
+  SessionId,
+} from '@goodboy/types';
 import type { Tone } from '@goodboy/ui';
 import type { ViewedState } from '../../lib/reviewedFiles';
-
-export type DiffThreadAction = {
-  readonly id: string;
-  readonly label: string;
-  readonly isPrimary: boolean;
-  readonly onClick: () => void;
-};
 
 type DiffThreadSource = 'note' | 'host';
 
@@ -21,6 +19,13 @@ type DiffThreadReply = {
 export type DiffThreadFixTarget = {
   readonly sessionId: SessionId;
   readonly threadId: string;
+};
+
+export type WaitingResult = 'fix' | 'answer' | 'question' | 'failed';
+
+export type ThreadWork = {
+  readonly agentId: AgentId | null;
+  readonly isQueued: boolean;
 };
 
 export type DiffThreadHost = 'github' | 'gitlab' | 'bitbucket';
@@ -46,15 +51,13 @@ export type DiffThread = {
   readonly isOutdated?: boolean;
   readonly fixTarget?: DiffThreadFixTarget;
   readonly hasResult?: boolean;
-  readonly waiting?: 'fix' | 'answer' | null;
-  readonly footer?: ReactNode;
+  readonly waiting?: WaitingResult | null;
+  readonly work?: ThreadWork | null;
+  readonly error?: string | null;
   readonly canEdit: boolean;
   readonly canReopen: boolean;
   readonly canDelete?: boolean;
   readonly canRestore?: boolean;
-  readonly actions?: ReadonlyArray<DiffThreadAction>;
-  readonly lockReason?: string | null;
-  readonly meta?: string | null;
 };
 
 export type DiffThreadTarget = {
@@ -73,13 +76,6 @@ export type DiffReveal = {
   readonly spot?: string;
 };
 
-export type DiffLineTarget = {
-  readonly filePath: string;
-  readonly anchor: DiffCommentAnchor;
-  readonly text: string;
-  readonly note?: string;
-};
-
 export type DiffComments = {
   readonly threads: ReadonlyArray<DiffThread>;
   readonly submitLabel: string;
@@ -92,7 +88,8 @@ export type DiffComments = {
     anchor: DiffCommentAnchor | null,
     body: string,
   ) => Promise<void>;
-  readonly onAskAgent?: (target: DiffLineTarget) => boolean;
+  readonly hasPreview?: boolean;
+  readonly onFixNow?: DiffComments['onSubmit'];
   readonly onEdit?: (id: string, body: string) => Promise<void>;
   readonly onReopen?: (id: string) => void;
   readonly onDelete?: (id: string) => void;

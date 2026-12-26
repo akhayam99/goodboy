@@ -104,6 +104,7 @@ export const REVIEW_COMMENT_RUN_ACTIONS: ObjectKindDefinition<
       facts.state === 'new' &&
       (isFree({ facts }) || (isRunFinished({ facts }) && !hasOverlay({ facts }))),
     slot: ({ facts }) => (isRunFirst({ facts }) || isRunFinished({ facts }) ? 'menu' : 'primary'),
+    pendingLabel: () => 'Starting',
     run: startCommentFix,
   },
   {

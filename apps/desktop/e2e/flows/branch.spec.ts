@@ -23,6 +23,42 @@ test('leave a comment on a line of the diff, delete it and undo', async ({ page 
   await expect(comment).toContainText(COMMENT);
 });
 
+test('press Fix now, and keep the comment with the reason when no fix can start', async ({
+  page,
+}) => {
+  await openScene({ page, scene: 'story-review', isPlayed: true });
+  await page.getByRole('tab', { name: /^Changes/ }).click();
+  await page
+    .getByRole('button', { name: /^Comment on new line/ })
+    .first()
+    .click();
+  await page.getByRole('textbox', { name: /^Comment on/ }).fill(COMMENT);
+  await page.getByRole('button', { name: 'Fix now' }).click();
+
+  const comment = page.getByRole('article', { name: 'Comment from You' });
+  await expect(comment).toContainText(COMMENT);
+  await expect(comment.getByRole('alert')).toContainText(
+    "The comment is saved, but the fix didn't start",
+  );
+  await expect(comment.getByRole('button', { name: 'Edit' })).toBeVisible();
+});
+
+test('go to the fix that waits with Next, and keep it open when its file is viewed', async ({
+  page,
+}) => {
+  await openScene({ page, scene: 'diff-comment-fix-ready' });
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+
+  const comment = page.getByRole('article', { name: 'Comment from You' });
+  await expect(comment.getByRole('button', { name: 'Apply' })).toBeVisible();
+  await expect(comment).toBeFocused();
+  await page
+    .getByRole('region', { name: 'src/webhooks/applyWebhook.ts' })
+    .getByRole('checkbox', { name: 'Viewed' })
+    .check();
+  await expect(comment.getByRole('button', { name: 'Apply' })).toBeVisible();
+});
+
 test('fix a review comment, apply it and push the branch', async ({ page }) => {
   await openScene({ page, scene: 'story-review', isPlayed: true });
   await page

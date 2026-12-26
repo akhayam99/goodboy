@@ -4,7 +4,6 @@ import type { PrReviewDraft, Session, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { DiffView, type DiffComments } from '../../../diff/components/DiffView';
-import { useAskAgent } from '../../../diff/hooks/useAskAgent';
 import { FILE_LEVEL_LINE } from '../../../../store/slices/review-drafts/fileLevel';
 import { FILE_DRAFT_COMPOSER, draftThread } from '../../../diff/lib/draftThreads';
 import { selectDisplayedMount } from '../../../../store/slices/project-mounts/selectors';
@@ -41,7 +40,6 @@ export const WriteReview = ({ session }: Props) => {
   const addReviewDraft = useAppStore((s) => s.addReviewDraft);
   const updateReviewDraft = useAppStore((s) => s.updateReviewDraft);
   const discardReviewDraft = useAppStore((s) => s.discardReviewDraft);
-  const askAgent = useAskAgent({ sessionId, preferKind: 'pr-reviewer' });
   const { files, loading, error, refresh } = useReviewDiff({ session, mountId });
   const drafts = useMemo(
     () =>
@@ -79,19 +77,11 @@ export const WriteReview = ({ session }: Props) => {
           body,
         });
       },
-      onAskAgent: askAgent,
+      hasPreview: true,
       onEdit: (id, body) => updateReviewDraft(id, body),
       onDelete: (id) => void discardReviewDraft(id),
     }),
-    [
-      addReviewDraft,
-      askAgent,
-      discardReviewDraft,
-      drafts,
-      reviewTarget,
-      sessionId,
-      updateReviewDraft,
-    ],
+    [addReviewDraft, discardReviewDraft, drafts, reviewTarget, sessionId, updateReviewDraft],
   );
 
   if (review.kind === 'onHost') {

@@ -410,33 +410,6 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     />
   );
 
-  const detail = (
-    <BranchDetail>
-      <PaneShell
-        page={isChanges ? 'branchChanges' : 'branch'}
-        scroll="self"
-        revealKey={tab}
-        lead={
-          <PushBanner sessionId={sessionId} mountId={historyMountId} push={branchReview.push} />
-        }
-        {...(isFramed ? {} : { header: head, headerRhythm: 'section' as const })}
-      >
-        <PageHeadFill>{head}</PageHeadFill>
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <BranchBodyTop
-            session={session}
-            worktreePath={identity.mountPath}
-            controls={controls}
-            isStepHidden={isStepHidden}
-            isSetupOfferShown={!isChanges}
-            baseRow={baseRow}
-          />
-          {body()}
-        </div>
-      </PaneShell>
-    </BranchDetail>
-  );
-
   return (
     <BranchPaneRoot
       isActive={isActive}
@@ -444,7 +417,30 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
       tabActionsSlot={tabActionsSlot}
       tabEndSlot={tabEndSlot}
     >
-      {detail}
+      <BranchDetail>
+        <PaneShell
+          page={isChanges ? 'branchChanges' : 'branch'}
+          scroll="self"
+          revealKey={tab}
+          lead={
+            <PushBanner sessionId={sessionId} mountId={historyMountId} push={branchReview.push} />
+          }
+          {...(isFramed ? {} : { header: head, headerRhythm: 'section' as const })}
+        >
+          <PageHeadFill>{head}</PageHeadFill>
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <BranchBodyTop
+              session={session}
+              worktreePath={identity.mountPath}
+              controls={controls}
+              isStepHidden={isStepHidden}
+              isSetupOfferShown={!isChanges}
+              baseRow={baseRow}
+            />
+            {body()}
+          </div>
+        </PaneShell>
+      </BranchDetail>
     </BranchPaneRoot>
   );
 };

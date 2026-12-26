@@ -53,7 +53,7 @@ const FIX: NoteFix = {
   hasResult: false,
   isClosed: false,
   canReopen: false,
-  isLocked: false,
+  work: null,
 };
 
 let useAppStore: StoryStore;

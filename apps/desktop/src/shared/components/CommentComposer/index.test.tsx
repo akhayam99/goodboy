@@ -10,7 +10,7 @@ afterEach(cleanup);
 type HarnessProps = {
   readonly onSubmit?: (params: CommentComposerBody) => void | Promise<void>;
   readonly onCancel?: () => void;
-  readonly onAskAgent?: (params: CommentComposerBody) => void;
+  readonly onNow?: (params: CommentComposerBody) => void;
   readonly isEmptyAllowed?: boolean;
   readonly error?: string | null;
   readonly initial?: string;
@@ -20,7 +20,7 @@ type HarnessProps = {
 const Harness = ({
   onSubmit = () => undefined,
   onCancel = () => undefined,
-  onAskAgent,
+  onNow,
   isEmptyAllowed = false,
   error = null,
   initial = '',
@@ -35,7 +35,7 @@ const Harness = ({
       onChange={setValue}
       onSubmit={onSubmit}
       onCancel={onCancel}
-      onAskAgent={onAskAgent}
+      {...(onNow !== undefined && { now: { label: 'Fix now', onSend: onNow } })}
       onKeep={onKeep}
       isEmptyAllowed={isEmptyAllowed}
       error={error}
@@ -109,19 +109,21 @@ describe('CommentComposer', () => {
     expect(field()).toHaveProperty('value', 'Keep me');
   });
 
-  it('hands the trimmed body to Ask agent', () => {
-    const onAskAgent = vi.fn();
-    render(<Harness onAskAgent={onAskAgent} initial="  Why a second credit?  " />);
+  it('hands the trimmed body to Fix now, and never adds it too', () => {
+    const onNow = vi.fn();
+    const onSubmit = vi.fn();
+    render(<Harness onNow={onNow} onSubmit={onSubmit} initial="  Why a second credit?  " />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ask agent' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fix now' }));
 
-    expect(onAskAgent).toHaveBeenCalledWith({ body: 'Why a second credit?' });
+    expect(onNow).toHaveBeenCalledWith({ body: 'Why a second credit?' });
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('shows no Ask agent button without a handler', () => {
+  it('shows no Fix now without a handler', () => {
     render(<Harness />);
 
-    expect(screen.queryByRole('button', { name: 'Ask agent' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Fix now' })).toBeNull();
   });
 
   it('cancels on the Cancel button', () => {

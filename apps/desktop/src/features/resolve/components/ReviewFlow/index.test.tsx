@@ -444,7 +444,7 @@ describe('Review as one flow', () => {
       ?.querySelector('[data-row-work]');
     expect(work?.textContent).toContain('Queued');
     expect(row(/idempotency\.ts/).textContent).not.toContain('Queued');
-    expect(within(comment()).getByText('Queued, after the current fix')).toBeDefined();
+    expect(within(comment()).getByText('Goes next, after the fix that runs now')).toBeDefined();
   });
 
   it('holds a note fix until the ready fix on the branch is applied or skipped', async () => {
@@ -479,10 +479,11 @@ describe('Review as one flow', () => {
     await settle();
 
     const pane = within(comment());
-    expect(pane.getByRole('status').textContent).toContain('Apply or skip the ready fix first');
-    expect(pane.getByRole('button', { name: /^Apply/ }).textContent).toMatch(/^Apply/);
-    expect(pane.getByRole('button', { name: 'Skip' }).textContent).toBe('Skip');
-    expect(pane.queryByText('Queued, after the current fix')).toBeNull();
+    expect(pane.getByRole('status').textContent).toContain(
+      'Goes next, after you decide on the fix before it',
+    );
+    pane.getByRole('button', { name: 'Show that fix' });
+    expect(pane.queryByText('Goes next, after the fix that runs now')).toBeNull();
   });
 
   it('accepts with A: marks it, publishes nothing, and moves to the next open comment', async () => {

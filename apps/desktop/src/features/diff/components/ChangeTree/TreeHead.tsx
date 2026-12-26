@@ -1,7 +1,6 @@
 import { useState, type RefObject } from 'react';
 import { cn, FOCUS_RING, IconButton, SearchField, useEscapeLayer } from '@goodboy/ui';
 import { Search } from '@goodboy/ui/icons';
-import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { NAMES } from '../../../../shared/utils/names';
 import type { FileFind } from '../../hooks/useFileFind';
 import { ModeControl, type FilesShown, type ShownParams } from './ModeControl';
@@ -49,7 +48,7 @@ export const TreeHead = ({
             icon={Search}
             size="xs"
             label={FIND_A_FILE}
-            tooltip={`${FIND_A_FILE}  ${shortcutGlyphs('diff.focusFilter')}`}
+            shortcut="diff.focusFilter"
             onClick={find.open}
           />
         )}

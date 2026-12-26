@@ -280,7 +280,7 @@ describe('ChangesPage empty states', () => {
     const alternate = { view: { kind: 'working', scope: 'all' } as const, fileCount: 1 };
     renderPage({ diff: { ...diffOf(), alternate, setView } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show what is not committed (1 file)' }));
+    fireEvent.click(screen.getByRole('button', { name: "Show what isn't committed (1 file)" }));
 
     expect(setView).toHaveBeenCalledWith({ kind: 'working', scope: 'all' });
   });
@@ -351,7 +351,7 @@ describe('ChangesPage as two columns', () => {
       diff: { ...diffOf(FILES), view: { kind: 'working', scope: 'all' }, setView },
     });
 
-    within(screen.getByTestId('diff-head')).getByText('Only what is not committed');
+    within(screen.getByTestId('diff-head')).getByText("Only what isn't committed");
     fireEvent.click(screen.getByRole('button', { name: 'Show everything' }));
     expect(setView).toHaveBeenCalledWith({ kind: 'branch' });
   });

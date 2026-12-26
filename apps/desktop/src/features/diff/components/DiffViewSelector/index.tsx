@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   AnchoredPopover,
+  Button,
   cn,
-  FOCUS_RING,
   ICON_SIZE,
   PopoverPin,
   SearchField,
@@ -34,7 +34,7 @@ const MENU_LABEL = 'What the changes are compared with';
 const SEARCH_FROM_COMMITS = 10;
 const SHORT_SHA_LENGTH = 7;
 
-const labelOf = ({ view, baseBranch }: LabelParams): string => {
+const compareLabelOf = ({ view, baseBranch }: LabelParams): string => {
   if (view.kind === 'branch') {
     return `Against ${baseWordOf({ baseBranch })}`;
   }
@@ -95,8 +95,9 @@ export const DiffViewSelector = ({
       dropdown={dropdown}
       anchorClassName="min-w-0"
       trigger={
-        <button
-          type="button"
+        <Button
+          size="sm"
+          variant="quiet"
           onClick={() => {
             setQuery('');
             dropdown.toggle();
@@ -104,19 +105,15 @@ export const DiffViewSelector = ({
           aria-haspopup="menu"
           aria-expanded={dropdown.open}
           data-diff-scope=""
-          className={cn(
-            'inline-flex h-7 min-w-0 items-center gap-tight rounded-full px-2 text-ui text-foreground hover:bg-hover',
-            FOCUS_RING,
-            dropdown.open && 'bg-hover',
-          )}
+          className={cn('min-w-0 text-foreground', dropdown.open && 'bg-hover')}
         >
-          <span className="min-w-0 truncate">{labelOf({ view, baseBranch })}</span>
+          <span className="min-w-0 truncate">{compareLabelOf({ view, baseBranch })}</span>
           <ChevronDown
             size={ICON_SIZE.row}
             aria-hidden
             className="shrink-0 text-faint-foreground"
           />
-        </button>
+        </Button>
       }
     >
       {hasSearch ? (

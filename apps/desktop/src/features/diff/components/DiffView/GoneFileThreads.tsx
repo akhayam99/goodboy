@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { goneThreadsOf } from '../../lib/goneThreads';
 import { placeInView } from '../../lib/placeInView';
-import { CommentThread } from './CommentThread';
+import { OutdatedThreads } from './OutdatedThreads';
 import type { DiffComments, DiffThread } from './types';
 
 type Props = {
@@ -10,7 +10,7 @@ type Props = {
   readonly onFocusHandled?: (() => void) | undefined;
 };
 
-const GONE_FILE_LABEL = 'No longer in this diff';
+const GONE_FILE_LABEL = 'Comments on files that are gone';
 const NO_THREADS: ReadonlyArray<DiffThread> = [];
 
 export const GoneFileThreads = ({ comments, focusThreadId, onFocusHandled }: Props) => {
@@ -22,43 +22,47 @@ export const GoneFileThreads = ({ comments, focusThreadId, onFocusHandled }: Pro
     [allPaths, allThreads],
   );
 
+  const [shownThreadId, setShownThreadId] = useState<string | null>(null);
+
   useEffect(() => {
     if (focusThreadId === null || !threads.some((thread) => thread.id === focusThreadId)) {
       return;
     }
-    const target =
-      host.current?.querySelector<HTMLElement>(`[data-thread-id="${CSS.escape(focusThreadId)}"]`) ??
-      null;
-    if (target === null) {
-      return;
-    }
-    placeInView({ element: target, section: null });
-    target.focus({ preventScroll: true });
+    setShownThreadId(focusThreadId);
     onFocusHandled?.();
   }, [focusThreadId, onFocusHandled, threads]);
+
+  useEffect(() => {
+    if (shownThreadId === null) {
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      const target =
+        host.current?.querySelector<HTMLElement>(
+          `[data-thread-id="${CSS.escape(shownThreadId)}"]`,
+        ) ?? null;
+      if (target !== null) {
+        placeInView({ element: target, section: null });
+        target.focus({ preventScroll: true });
+      }
+      setShownThreadId(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [shownThreadId]);
 
   if (comments === null || threads.length === 0) {
     return null;
   }
 
   return (
-    <section
-      ref={host}
-      aria-label={GONE_FILE_LABEL}
-      data-slot="diff-gone-threads"
-      className="flex min-w-0 flex-col gap-tight rounded-md bg-subtle p-default"
-    >
-      <h3 className="text-meta text-muted-foreground">{GONE_FILE_LABEL}</h3>
-      <ul className="flex min-w-0 flex-col gap-tight">
-        {threads.map((thread) => (
-          <li key={thread.id} className="flex min-w-0 list-none flex-col gap-1">
-            <span className="min-w-0 truncate text-meta text-muted-foreground">
-              {thread.filePath}
-            </span>
-            <CommentThread thread={thread} comments={comments} />
-          </li>
-        ))}
-      </ul>
+    <section ref={host} aria-label={GONE_FILE_LABEL} data-slot="diff-gone-threads">
+      <OutdatedThreads
+        threads={threads}
+        comments={comments}
+        place="on files that are gone"
+        shownThreadId={shownThreadId}
+        hasPath
+      />
     </section>
   );
 };

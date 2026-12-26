@@ -9,19 +9,19 @@ type Props = {
 
 type TextParams = Pick<Props, 'view' | 'commits'>;
 
-const textOf = ({ view, commits }: TextParams): string | null => {
+const scopeTextOf = ({ view, commits }: TextParams): string | null => {
   if (view.kind === 'branch') {
     return null;
   }
   if (view.kind === 'working') {
-    return 'Only what is not committed';
+    return "Only what isn't committed";
   }
   const subject = commits.find((commit) => commit.sha === view.sha)?.subject ?? null;
   return subject === null ? 'Only one commit' : `Only this commit: ${subject}`;
 };
 
 export const ScopeNote = ({ view, commits, onChange }: Props) => {
-  const text = textOf({ view, commits });
+  const text = scopeTextOf({ view, commits });
   return text === null ? null : (
     <div
       data-diff-scope-note=""

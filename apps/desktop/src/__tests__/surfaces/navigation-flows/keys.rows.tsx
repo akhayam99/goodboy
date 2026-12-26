@@ -1586,11 +1586,22 @@ export const WORLD_ROWS: ReadonlyArray<WorldRow> = [
   worldRow({
     id: 'review.fix',
     world: 'resolve',
+    note: 'starts the fix with no window in between',
     open: reviewKey('review.fix', THREADS.constant),
     lands: async () => {
       await waitFor(() =>
-        expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('fix-comments'),
+        expect(
+          vi.mocked(invoke).mock.calls.some(([command, args]) => {
+            const sent = JSON.stringify(args ?? null);
+            return (
+              command === 'db_execute' &&
+              sent.includes('INSERT INTO resolve_batches') &&
+              sent.includes(THREADS.constant)
+            );
+          }),
+        ).toBe(true),
       );
+      expect(selectOpenDrawer(useAppStore.getState())?.kind).not.toBe('fix-comments');
     },
   }),
   worldRow({
@@ -1806,7 +1817,7 @@ const startFind = async (text: string): Promise<void> => {
 
 const openDiff = async (): Promise<void> => {
   await press('lens.files')();
-  expect(await screen.findByRole('button', { name: /Compared with / })).toBeDefined();
+  expect(await screen.findByRole('button', { name: /^Against / })).toBeDefined();
 };
 
 const activeTreeFile = async (): Promise<string> =>

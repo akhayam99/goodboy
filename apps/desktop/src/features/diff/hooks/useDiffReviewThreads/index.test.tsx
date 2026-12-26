@@ -132,7 +132,7 @@ describe('useDiffReviewThreads', () => {
       host: 'github',
       filePath: 'src/webhooks.ts',
       anchor: { side: 'new', lineNumber: 42 },
-      statusLabel: 'Open',
+      statusLabel: '',
       isResolved: false,
       canReply: true,
       canResolve: true,

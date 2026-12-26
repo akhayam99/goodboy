@@ -4,17 +4,28 @@ import { useAppStore } from '../../../../store';
 import { attemptLanePathOf, readyFixBlocking } from '../../../../store/slices/resolve/resolveLane';
 
 type Params = {
-  readonly attempt: ResolveAttempt;
+  readonly attempt: ResolveAttempt | null;
 };
 
 export const useReadyFixFirst = ({ attempt }: Params): string | null => {
-  const sessionId = attempt.sessionId;
-  const candidates = useAppStore((s) => s.sessionResolveCandidates[sessionId]);
-  const attempts = useAppStore((s) => s.sessionResolveAttempts[sessionId]);
-  const queue = useAppStore((s) => s.sessionResolveQueueItems[sessionId]);
+  const sessionId = attempt?.sessionId ?? null;
+  const candidates = useAppStore((s) =>
+    sessionId === null ? undefined : s.sessionResolveCandidates[sessionId],
+  );
+  const attempts = useAppStore((s) =>
+    sessionId === null ? undefined : s.sessionResolveAttempts[sessionId],
+  );
+  const queue = useAppStore((s) =>
+    sessionId === null ? undefined : s.sessionResolveQueueItems[sessionId],
+  );
   return useMemo(() => {
-    const worktreePath = attemptLanePathOf({ attempt });
-    if (attempt.phase !== 'queued' || worktreePath === null || candidates === undefined) {
+    const worktreePath = attempt === null ? null : attemptLanePathOf({ attempt });
+    if (
+      attempt === null ||
+      attempt.phase !== 'queued' ||
+      worktreePath === null ||
+      candidates === undefined
+    ) {
       return null;
     }
     const blocker = readyFixBlocking({

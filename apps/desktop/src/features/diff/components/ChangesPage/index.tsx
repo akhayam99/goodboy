@@ -8,6 +8,7 @@ import { TabEnd } from '../../../../shared/components/TabEnd';
 import type { BranchRailSlot } from '../../../branch/branchRailSlotContext';
 import { CHANGES_RAIL_SURFACE } from '../../changesRailSurface';
 import type { FilesFact } from '../../filesFact';
+import { useAnnounceWaiting } from '../../hooks/useAnnounceWaiting';
 import { useChangesBranches } from '../../hooks/useChangesBranches';
 import { useDiffFileActions } from '../../hooks/useDiffFileActions';
 import { useDiffKeys } from '../../hooks/useDiffKeys';
@@ -65,6 +66,7 @@ export const ChangesPage = ({
   const baseBranch = useAppStore((s) =>
     selectMountBaseBranch({ state: s, sessionId, path: worktreePath }),
   );
+  useAnnounceWaiting({ threads: review.comments.threads });
   const isFramed = railSlot !== null;
   const { isCollapsed, setFolded, canDock } = useStudioRailFold({
     surface: CHANGES_RAIL_SURFACE,
