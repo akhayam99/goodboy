@@ -1,7 +1,7 @@
 use super::owner_tree::{diff_of, TempIndex};
-use crate::proc::git::Git;
 use crate::worktree::error::WorktreeError;
 use crate::worktree::git::git;
+use crate::worktree::signed_commit::{commit_as_person, Committed, TreeCommit};
 use std::path::Path;
 
 struct Authored {
@@ -41,33 +41,42 @@ fn commit_onto(
     index: &TempIndex,
     parent: &str,
     fix: &str,
-) -> Result<String, WorktreeError> {
+) -> Result<Committed, WorktreeError> {
     let patch = diff_of(cwd, &format!("{fix}^"), fix)?;
     if patch.trim().is_empty() {
-        return Ok(parent.to_string());
+        return Ok(Committed::Made(parent.to_string()));
     }
     index.apply(cwd, &patch)?;
     let tree = index.write_tree(cwd)?;
     let authored = authored_of(cwd, fix)?;
-    let created = Git::new()
-        .cwd(cwd)
-        .args(["commit-tree", &tree, "-p", parent])
-        .env("GIT_AUTHOR_NAME", &authored.name)
-        .env("GIT_AUTHOR_EMAIL", &authored.email)
-        .env("GIT_AUTHOR_DATE", &authored.date)
-        .input(authored.message.into_bytes())
-        .stdout()?;
-    Ok(created.trim().to_string())
+    commit_as_person(
+        cwd,
+        &TreeCommit {
+            tree: &tree,
+            parent,
+            message: &authored.message,
+            author_name: &authored.name,
+            author_email: &authored.email,
+            author_date: &authored.date,
+        },
+    )
 }
 
-fn build(cwd: &Path, head: &str, fixes: &[String]) -> Result<String, WorktreeError> {
+fn build(cwd: &Path, head: &str, fixes: &[String]) -> Result<Committed, WorktreeError> {
     let index = TempIndex::new(cwd, "fix-commits")?;
     index.run(cwd, &["read-tree", head])?;
-    fixes.iter().try_fold(head.to_string(), |parent, fix| {
-        commit_onto(cwd, &index, &parent, fix)
-    })
+    let mut tip = head.to_string();
+    for fix in fixes {
+        match commit_onto(cwd, &index, &tip, fix)? {
+            Committed::Made(sha) => tip = sha,
+            refused => return Ok(refused),
+        }
+    }
+    Ok(Committed::Made(tip))
 }
 
-pub(super) fn commits_of(cwd: &Path, head: &str, fixes: &[String]) -> Option<String> {
-    build(cwd, head, fixes).ok().filter(|tip| tip != head)
+pub(super) fn commits_of(cwd: &Path, head: &str, fixes: &[String]) -> Option<Committed> {
+    build(cwd, head, fixes)
+        .ok()
+        .filter(|made| *made != Committed::Made(head.to_string()))
 }

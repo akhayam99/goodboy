@@ -1,7 +1,12 @@
-import type { ResolveCandidate } from '@goodboy/types';
+import type { ResolveCandidate, SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import type { IntegratedWorktreeCandidate } from '../../../../features/worktree/integrateTypes';
 import { integrateWorktreeCandidate } from '../../../../features/worktree/worktree';
+import { CommandError } from '../../../../shared/lib/invokeCommand';
+import type { GetFn } from '../../../slice-types';
+import { ensureFolderFree } from '../../folder-writes/ensureFolderFree';
+import { FolderBusyError } from '../../folder-writes/folderBusyError';
+import { writerOfHolder } from '../../folder-writes/writerOfHolder';
 import { withCandidateLock } from '../candidateLock';
 
 const NO_LONGER_APPLIES = 'the fix no longer applies on the branch';
@@ -12,16 +17,22 @@ export type IntegrationAttempt =
   | { readonly kind: 'conflict'; readonly isMoved: boolean };
 
 type Params = {
+  readonly get: GetFn;
+  readonly sessionId: SessionId;
   readonly candidate: ResolveCandidate;
   readonly expectedHead: string;
   readonly shouldRebase?: boolean;
 };
 
 const integrateOnce = async ({
+  get,
+  sessionId,
   candidate,
   expectedHead,
   shouldRebase = false,
 }: Params): Promise<IntegrationAttempt> => {
+  const { worktreePath } = candidate;
+  ensureFolderFree({ get, sessionId, mountId: null, worktreePath });
   try {
     const value = await withCandidateLock({
       worktreePath: candidate.worktreePath,
@@ -37,6 +48,11 @@ const integrateOnce = async ({
     });
     return { kind: 'landed', value };
   } catch (error) {
+    if (error instanceof CommandError && error.kind === 'folder_busy') {
+      throw new FolderBusyError({
+        writer: writerOfHolder({ state: get(), holder: error.message }),
+      });
+    }
     const text = formatError(error);
     const isMoved = text.includes(BRANCH_MOVED);
     if (!isMoved && !text.includes(NO_LONGER_APPLIES)) {
@@ -47,12 +63,11 @@ const integrateOnce = async ({
 };
 
 export const integrateFollowingTheBranch = async ({
-  candidate,
-  expectedHead,
+  ...params
 }: Params): Promise<IntegrationAttempt> => {
-  const first = await integrateOnce({ candidate, expectedHead });
+  const first = await integrateOnce(params);
   if (first.kind === 'conflict' && first.isMoved) {
-    const second = await integrateOnce({ candidate, expectedHead, shouldRebase: true });
+    const second = await integrateOnce({ ...params, shouldRebase: true });
     return second.kind === 'conflict' ? { kind: 'conflict', isMoved: true } : second;
   }
   return first;

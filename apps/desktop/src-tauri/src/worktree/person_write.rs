@@ -17,6 +17,7 @@ pub(super) fn write_alone<T>(
     registry: &WriterLeaseRegistry,
     path: &str,
     holder: &str,
+    agent_in: impl FnOnce() -> Option<String>,
     run: impl FnOnce() -> Result<T, WorktreeError>,
 ) -> Result<PersonWrite<T>, WorktreeError> {
     let lease = acquire_lease(registry, path, holder, None);
@@ -31,6 +32,12 @@ pub(super) fn write_alone<T>(
     if guard.is_none() {
         return Ok(PersonWrite::Busy { holder: None });
     }
+    if let Some(agent) = agent_in() {
+        release_lease(registry, path, holder, Some(token));
+        return Ok(PersonWrite::Busy {
+            holder: Some(agent),
+        });
+    }
     let outcome = run();
     release_lease(registry, path, holder, Some(token));
     Ok(PersonWrite::Done { outcome: outcome? })
@@ -44,7 +51,8 @@ pub(super) async fn write_in_background<T: Send + 'static>(
     run: impl FnOnce() -> Result<T, WorktreeError> + Send + 'static,
 ) -> Result<PersonWrite<T>, WorktreeError> {
     tauri::async_runtime::spawn_blocking(move || {
-        let written = write_alone(&registry, &path, holder, run);
+        let agent_in = || crate::turn::folder_writer(&app, &path);
+        let written = write_alone(&registry, &path, holder, agent_in, run);
         if !matches!(written, Ok(PersonWrite::Busy { .. })) {
             emit_lease_event(&app, &path, holder, "released");
         }

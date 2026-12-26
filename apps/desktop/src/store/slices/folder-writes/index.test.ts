@@ -10,8 +10,16 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brandId, type AgentId, type MountId, type SessionId } from '@goodboy/types';
+import {
+  brandId,
+  type AgentId,
+  type MountId,
+  type ResolveAttempt,
+  type SessionId,
+} from '@goodboy/types';
 import { anAgent } from '@goodboy/types/testing';
+import { nowIso } from '../project-mounts/nowIso';
+import { stopFolderWriter } from './stopFolderWriter';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -33,7 +41,36 @@ const COMMIT = {
   files: [FILE],
   message: 'Restore pnpm-lock.yaml from main',
 };
-const RESTORE = { ...TARGET, path: FILE.path, baseBranch: 'main', base: 'main' };
+const RESTORE = {
+  ...TARGET,
+  path: FILE.path,
+  branch: 'hl/retry-cap',
+  head: '7c41e0a',
+  baseBranch: 'main',
+  base: 'main',
+};
+const AT = nowIso({});
+const IN_A_COPY: ResolveAttempt = {
+  id: 'attempt-1',
+  sessionId,
+  agentId,
+  prNumber: null,
+  threadIds: ['note:1'],
+  provider: 'anthropic',
+  model: 'claude-sonnet-5',
+  effort: null,
+  instructions: null,
+  phase: 'running',
+  mountTarget: null,
+  startedAt: null,
+  endedAt: null,
+  error: null,
+  createdAt: 1,
+  batchId: null,
+  copyPath: '/copies/fix',
+  launchChoice: null,
+};
+const WRITER = { sessionId, agentId, name: 'The Implementer' };
 const RESTORED = {
   kind: 'done',
   outcome: {
@@ -98,7 +135,11 @@ describe('commitMountFiles', () => {
   it.each([
     [
       { kind: 'busy', holder: 'agent-1' },
-      { kind: 'blocked', reason: 'The Implementer writes here. Wait or stop it.' },
+      {
+        kind: 'blocked',
+        reason: 'The Implementer works in this folder. Stop it or wait.',
+        writer: WRITER,
+      },
     ],
     [
       { kind: 'done', outcome: { kind: 'filesChanged', paths: ['pnpm-lock.yaml'] } },
@@ -139,6 +180,7 @@ describe('restoreMountFile', () => {
     expect(putBack).toHaveBeenCalledWith({
       args: {
         worktreePath: '/repo/payments-api',
+        branch: 'hl/retry-cap',
         path: 'pnpm-lock.yaml',
         before: { oid: 'b0', mode: '100644' },
         after: { oid: 'a1', mode: '100644' },
@@ -172,9 +214,133 @@ describe('restoreMountFile', () => {
     stubStoryInvoke({ worktree_restore_file: { kind: 'busy', holder: 'agent-1' } });
 
     await expect(useAppStore.getState().restoreMountFile(RESTORE)).rejects.toThrow(
-      'The Implementer writes here. Wait or stop it.',
+      'The Implementer works in this folder. Stop it or wait.',
     );
 
+    expect(useAppStore.getState().undoStack).toEqual([]);
+  });
+});
+
+describe('an ordinary agent at work in the folder', () => {
+  type WorkParams = {
+    readonly kind: 'implementer' | 'resolver';
+  };
+
+  const work = ({ kind }: WorkParams) =>
+    useAppStore.setState({
+      sessionPhaseRuns: {
+        [sessionId]: [
+          {
+            ...anAgent({
+              id: agentId,
+              sessionId,
+              name: 'The Implementer',
+              status: 'running',
+              kind,
+            }),
+            mountId,
+          },
+        ],
+      },
+    });
+
+  it('stops a commit and a restore before the folder is asked, and names the agent', async () => {
+    const commit = vi.fn();
+    const restore = vi.fn();
+    stubStoryInvoke({ worktree_commit_files: commit, worktree_restore_file: restore });
+    work({ kind: 'implementer' });
+
+    expect(await useAppStore.getState().commitMountFiles(COMMIT)).toEqual({
+      kind: 'blocked',
+      reason: 'The Implementer works in this folder. Stop it or wait.',
+      writer: WRITER,
+    });
+    await expect(useAppStore.getState().restoreMountFile(RESTORE)).rejects.toMatchObject({
+      writer: WRITER,
+    });
+
+    expect(commit).not.toHaveBeenCalled();
+    expect(restore).not.toHaveBeenCalled();
+  });
+
+  it.each(['commit', 'restore'] as const)(
+    'stops the Undo of a %s, offers Stop, and the Undo works once it is stopped',
+    async (kind) => {
+      const undo = vi.fn(() => ({ kind: 'done', outcome: { kind: 'undone' } }));
+      const putBack = vi.fn(() => RESTORED);
+      stubStoryInvoke({
+        worktree_commit_files: { kind: 'done', outcome: { kind: 'committed', sha: '9f1' } },
+        worktree_undo_commit: undo,
+        worktree_restore_file: RESTORED,
+        worktree_put_back_file: putBack,
+      });
+      const { commitMountFiles, restoreMountFile } = useAppStore.getState();
+      await (kind === 'commit' ? commitMountFiles(COMMIT) : restoreMountFile(RESTORE));
+      const write = kind === 'commit' ? undo : putBack;
+      const emitNotification = vi.fn(async () => undefined);
+      const cancelCurrentTurn = vi.fn(async () =>
+        useAppStore.setState({
+          agentTurnState: { [agentId]: { kind: 'idle', lastActivityAt: AT } },
+        }),
+      );
+      useAppStore.setState({ emitNotification, cancelCurrentTurn });
+      work({ kind: 'implementer' });
+
+      expect(await useAppStore.getState().undoLastOperation()).toBe(false);
+      expect(write).not.toHaveBeenCalled();
+      expect(emitNotification).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: expect.objectContaining({ kind: 'retry-action', label: 'Stop The Implementer' }),
+        }),
+      );
+
+      await stopFolderWriter({ get: useAppStore.getState, writer: WRITER });
+      expect(cancelCurrentTurn).toHaveBeenCalledWith(sessionId, agentId, 'user');
+      expect(await useAppStore.getState().undoLastOperation()).toBe(true);
+      expect(write).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('does not wait for an agent whose turn ended or that works in a copy', async () => {
+    const restore = vi.fn(() => RESTORED);
+    stubStoryInvoke({ worktree_restore_file: restore });
+    work({ kind: 'implementer' });
+    useAppStore.setState({
+      agentTurnState: { [agentId]: { kind: 'idle', lastActivityAt: AT } },
+    });
+    expect(await useAppStore.getState().restoreMountFile(RESTORE)).toBe(true);
+
+    work({ kind: 'resolver' });
+    useAppStore.setState({
+      agentTurnState: {},
+      sessionResolveAttempts: {
+        [sessionId]: [IN_A_COPY],
+      },
+    });
+    expect(await useAppStore.getState().restoreMountFile(RESTORE)).toBe(true);
+    expect(restore).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('a folder that moved since the page was read', () => {
+  it.each([
+    ['branchMoved', 'The folder is on another branch or commit now. Nothing was restored.'],
+    ['midOperation', 'A merge or a rebase is open in this folder. Finish it first.'],
+  ])('restores nothing on %s and says why', async (kind, expected) => {
+    const restore = vi.fn(() => ({ kind: 'done', outcome: { kind } }));
+    stubStoryInvoke({ worktree_restore_file: restore });
+
+    await expect(useAppStore.getState().restoreMountFile(RESTORE)).rejects.toThrow(expected);
+
+    expect(restore).toHaveBeenCalledWith({
+      args: {
+        worktreePath: '/repo/payments-api',
+        branch: 'hl/retry-cap',
+        head: '7c41e0a',
+        baseBranch: 'main',
+        path: 'pnpm-lock.yaml',
+      },
+    });
     expect(useAppStore.getState().undoStack).toEqual([]);
   });
 });

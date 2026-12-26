@@ -1,4 +1,4 @@
-import { deleteSetting, getSetting, setSetting } from '@goodboy/db';
+import { getSetting, setSetting } from '@goodboy/db';
 import { parseJsonOrNull } from '../../../../shared/utils/parseJsonOrNull';
 import { tauriDatabase } from '../../../../shared/lib/db';
 
@@ -19,7 +19,7 @@ type RawParams = {
   readonly raw: string;
 };
 
-const settingKeyOf = ({ candidateId }: CandidateParams): string =>
+export const landingRecordKeyOf = ({ candidateId }: CandidateParams): string =>
   `resolve.landing_record.${candidateId}`;
 
 type ShasParams = {
@@ -50,16 +50,12 @@ const landingRecordOf = ({ raw }: RawParams): LandingRecord | null => {
 };
 
 export const saveLandingRecord = async ({ candidateId, record }: SaveParams): Promise<void> => {
-  await setSetting(tauriDatabase, settingKeyOf({ candidateId }), JSON.stringify(record));
-};
-
-export const clearLandingRecord = async ({ candidateId }: CandidateParams): Promise<void> => {
-  await deleteSetting(tauriDatabase, settingKeyOf({ candidateId }));
+  await setSetting(tauriDatabase, landingRecordKeyOf({ candidateId }), JSON.stringify(record));
 };
 
 export const readLandingRecord = async ({
   candidateId,
 }: CandidateParams): Promise<LandingRecord | null> => {
-  const raw = await getSetting(tauriDatabase, settingKeyOf({ candidateId }));
+  const raw = await getSetting(tauriDatabase, landingRecordKeyOf({ candidateId }));
   return raw === null ? null : landingRecordOf({ raw });
 };

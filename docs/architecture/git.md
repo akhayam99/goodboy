@@ -171,8 +171,19 @@ its Undo, Restore a file and its Undo. The commands live in
 - `write_alone` takes the writer lease of the folder for the whole act. When somebody
   holds it, an agent or a second window, nothing runs and the answer names the holder.
   It never waits in line.
+- An ordinary agent takes no lease. `folder_runs.rs` therefore records the folder of
+  every run that can write (`isFolderWriter` at the spawn), and `write_alone` asks it
+  after it has the lease. Applying a fix asks it too. The record is in the app, not in a
+  window, so it knows an agent of another window and one that started a moment ago.
+- An agent that starts while a press still writes waits for it, at most two minutes.
+- The store asks first, in `writeInFolder` (`store/slices/folder-writes/`), so the
+  refusal comes at once. It throws `FolderBusyError` with the agent, and every place that
+  shows it offers **Stop**. An agent whose turn ended or that works in a copy never counts.
 - The caller names the folder, the branch and the commit it saw. Each act checks them
-  again right before it writes, and a merge or a rebase in progress stops it.
+  again right before it writes, and a merge, a rebase or a file in conflict stops it.
+- Goodboy builds some commits without `git commit`: a fix that lands and the commits of
+  a rewriter. `signed_commit.rs` signs them when `commit.gpgSign` is on. A fix that cannot
+  be signed stays in the files with the reason, and a rewrite is refused.
 - `worktree_uncommitted_files` lists the files with the hash of their text.
   `worktree_commit_files` (`person_commit.rs`) takes only the files it is given and
   only when each still has that hash. It runs `git commit --only` with the hooks and
@@ -188,7 +199,8 @@ its Undo, Restore a file and its Undo. The commands live in
   fix in the files goes back from the tree after it to the tree before it, on the paths
   of the fix only, and only while they are what the fix wrote. A fix that landed as
   commits moves the branch back. The two trees are kept 30 days
-  (`refs/goodboy/recovery`).
+  (`refs/goodboy/recovery`). The journal then says `taken-back`, so the same Undo can be
+  asked again when the database failed after git was done.
 - `worktree_candidate_landings` says which fixes can still be taken back.
 
 Tests on real repositories sit beside each file, with a second window and an agent at

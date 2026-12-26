@@ -4,6 +4,8 @@ import { Button, EmptyLine, FormActions, Textarea, useEscapeLayer } from '@goodb
 import { isSubmitChord } from '../../../../shared/keyboard/isSubmitChord';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
+import { busyLineOf } from '../../../../store/slices/folder-writes/folderBusyError';
+import { StopWriterButton } from '../../../../shared/components/StopWriterButton';
 import { useCommitPanel } from '../../hooks/useCommitPanel';
 import { CommitFileList } from './CommitFileList';
 import { CommitRefusal } from './CommitRefusal';
@@ -24,7 +26,7 @@ export const CommitPanel = ({ sessionId, mountId, worktreePath }: Props) => {
   const panel = useCommitPanel({ sessionId, mountId, worktreePath });
   const messageRef = useRef<HTMLTextAreaElement | null>(null);
   const { branch, rows, isReading, writer, refusal } = panel;
-  const problem = writer === null ? panel.problem : `${writer} writes here. Wait or stop it.`;
+  const problem = writer === null ? panel.problem : busyLineOf({ writer });
   const isLoaded = !isReading;
 
   useEffect(() => {
@@ -79,6 +81,9 @@ export const CommitPanel = ({ sessionId, mountId, worktreePath }: Props) => {
         }
         error={problem}
       >
+        {writer === null ? null : (
+          <StopWriterButton writer={writer} onStopped={panel.forgetWriter} />
+        )}
         <Button variant="ghost" onClick={closeCommitPanel}>
           Cancel
         </Button>

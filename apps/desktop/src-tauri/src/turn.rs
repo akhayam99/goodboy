@@ -41,6 +41,8 @@ pub enum TurnError {
     ConfigWithheld(String),
     #[error("read_only_unheld:{0}")]
     ReadOnlyUnheld(&'static str),
+    #[error("your commit still runs in this folder. Start the agent again when it ends")]
+    FolderBusy,
     #[error("the working folder is missing: {0}")]
     WorkingDirMissing(String),
 }
@@ -58,6 +60,7 @@ impl TurnError {
             TurnError::AdmissionLost(_) => "admission_lost",
             TurnError::ConfigWithheld(_) => "config_withheld",
             TurnError::ReadOnlyUnheld(_) => "read_only_unheld",
+            TurnError::FolderBusy => "folder_busy",
             TurnError::WorkingDirMissing(_) => "working_dir_missing",
         }
     }
@@ -72,6 +75,7 @@ pub struct TurnRegistry(
     pub DeliveryRegistry,
     pub QuietTracker,
     pub SpawningRuns,
+    pub crate::folder_runs::FolderRuns,
 );
 
 impl TurnRegistry {
@@ -85,6 +89,35 @@ impl TurnRegistry {
             spawning: self.4.clone(),
         }
     }
+}
+
+const PERSON_WRITE_WAIT: std::time::Duration = std::time::Duration::from_secs(120);
+
+pub fn folder_writer(app: &AppHandle, folder: &str) -> Option<String> {
+    let state = app.try_state::<TurnRegistry>()?;
+    let turns = state.live_turns();
+    state.5.writer_in(folder, |run_id| turns.is_live(run_id))
+}
+
+fn enter_folder(
+    state: &TurnRegistry,
+    leases: &crate::worktree_writer::WriterLeaseRegistry,
+    args: &SpawnArgs,
+) -> Result<(), TurnError> {
+    if !args.is_folder_writer {
+        return Ok(());
+    }
+    let mut folders = vec![args.working_dir.as_str()];
+    if args.mount_id.is_none() {
+        folders.extend(args.writable_roots.iter().map(String::as_str));
+    }
+    state
+        .5
+        .hold(&args.run_id, args.agent_id.as_deref(), &folders);
+    if crate::folder_runs::wait_for_person(leases, &folders, PERSON_WRITE_WAIT) {
+        return Ok(());
+    }
+    Err(TurnError::FolderBusy)
 }
 
 static IS_EXITING: AtomicBool = AtomicBool::new(false);
@@ -182,6 +215,8 @@ pub struct SpawnArgs {
     pub delivery_id: Option<String>,
     #[serde(default)]
     pub has_admission: bool,
+    #[serde(default)]
+    pub is_folder_writer: bool,
 }
 
 #[derive(Debug, Deserialize, Clone)]
@@ -831,6 +866,7 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
         _ => None,
     };
     let _spawning = admit_spawn(app, &state, &args)?;
+    enter_folder(&state, &leases.0, &args)?;
     claim_delivery(&state, &args)?;
     let spawned = spawn_one(
         app,

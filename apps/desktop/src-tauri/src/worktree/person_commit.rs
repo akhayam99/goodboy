@@ -123,7 +123,7 @@ fn literal(cwd: &Path, args: &[&str]) -> Result<String, WorktreeError> {
     git(cwd, &argv)
 }
 
-fn branch_name(cwd: &Path) -> Option<String> {
+pub(super) fn branch_name(cwd: &Path) -> Option<String> {
     git(cwd, &["symbolic-ref", "-q", "--short", "HEAD"])
         .ok()
         .map(|name| name.trim().to_string())
@@ -200,7 +200,11 @@ pub(super) fn uncommitted_files(cwd: &Path) -> Result<UncommittedFiles, Worktree
     })
 }
 
-fn is_at(cwd: &Path, branch: &str, head: &str) -> bool {
+pub(super) fn is_mid_operation(cwd: &Path) -> Result<bool, WorktreeError> {
+    Ok(in_progress_operation(cwd).is_some() || status_of(cwd)?.has_unmerged)
+}
+
+pub(super) fn is_at(cwd: &Path, branch: &str, head: &str) -> bool {
     branch_name(cwd).as_deref() == Some(branch)
         && resolve_commit(cwd, "HEAD").ok().as_deref() == Some(head)
 }

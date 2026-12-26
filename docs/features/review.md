@@ -380,9 +380,10 @@ Read the branch against its base in **Changes**, in one column or two. The chang
 - The menu over the list says what you compare with. Choose everything against your base, only what is **Not committed**, one commit or another branch of the session. **Copy as patch** is there too.
 - The size of the change stands over the code, such as **6 files +53 −24**. Every folder and file in the list has its own.
 - **Commit 1 file** in the header opens the open files with a tick each and a message. Only what you tick is committed, and your hooks run. A file goes back to your base with **Restore from main** in its menu. Both have an **Undo**.
+- While an agent works in the folder, nothing is committed, restored, applied or undone. The line names the agent and offers **Stop**.
 - Press a line number to comment, or drag for a range. **Add comment** keeps it for later. **Fix now** saves it and starts an agent. The agent changes the code, or answers you on that line.
 - Your comments and the reviewers' threads sit under their line. While an agent works there, the line says who, what it does and since when, with **Stop**. A fix that has to wait says it goes next.
-- A ready fix shows only the lines it changes, with **Apply**, **Reply** and **Discard**. A question asks you there, and a failed fix gives its reason with **Retry**. An applied or closed comment becomes one line.
+- A ready fix shows only the lines it changes, with **Apply**, **Reply** and **Discard**. A question asks you there, and a failed fix gives its reason with **Retry**. An applied or closed comment becomes one line. The fix is signed when you sign your commits.
 - Over 60 files, the list is sorted by what matters, with the code first. The same edit in many files shows once, and one **Viewed** marks them all. **Show folders** gives the folders back.
 - A file you viewed that changed later comes back with only the new lines, under **New since you looked**. **Show the whole change** gives you the rest.
 - A file with a comment that waits for you never folds. Comments on lines that are gone fold at the end of their file, and those on files that are gone at the end of the page. Each fold says how many wait for you.

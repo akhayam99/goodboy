@@ -125,6 +125,8 @@ export const ChangesPage = ({
     worktreePath,
     view: diff.view,
     baseBranch,
+    branch: diff.status?.branch ?? null,
+    head: diff.status?.head ?? null,
     isReadOnly,
   });
 

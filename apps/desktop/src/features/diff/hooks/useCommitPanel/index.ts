@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { formatError } from '@goodboy/ui';
 import type { MountId, SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { subscribeWorktreeFiles } from '../../../../shared/lib/worktreeFiles/subscribeWorktreeFiles';
+import type { FolderWriter } from '../../../../store/slices/folder-writes/folderWriter';
 import { folderWriterOf } from '../../../branch/folderWriterOf';
 import {
   uncommittedFiles,
@@ -42,7 +44,8 @@ export type CommitPanelState = {
   readonly message: string;
   readonly isReading: boolean;
   readonly isCommitting: boolean;
-  readonly writer: string | null;
+  readonly writer: FolderWriter | null;
+  readonly forgetWriter: () => void;
   readonly canCommit: boolean;
   readonly problem: string | null;
   readonly refusal: string | null;
@@ -76,7 +79,9 @@ const fileNoteOf = ({ file, base, isNew }: NoteParams): string | null => {
 export const useCommitPanel = ({ sessionId, mountId, worktreePath }: Params): CommitPanelState => {
   const commitMountFiles = useAppStore((s) => s.commitMountFiles);
   const restored = useAppStore((s) => s.mountRestoredFiles[mountId] ?? EMPTY_ARRAY);
-  const writer = useAppStore((s) => folderWriterOf({ state: s, sessionId, mountId }));
+  const atWork = useAppStore(useShallow((s) => folderWriterOf({ state: s, sessionId, mountId })));
+  const [refusedBy, setRefusedBy] = useState<FolderWriter | null>(null);
+  const writer = atWork ?? refusedBy;
   const [list, setList] = useState<UncommittedFiles | null>(null);
   const draft = useAppStore((s) => s.commitDraft);
   const amendCommitDraft = useAppStore((s) => s.amendCommitDraft);
@@ -126,13 +131,14 @@ export const useCommitPanel = ({ sessionId, mountId, worktreePath }: Params): Co
     ticked.length > 0 &&
     message.trim() !== '' &&
     !isCommitting &&
-    writer === null;
+    atWork === null;
 
   const commit = (): void => {
     if (!canCommit || list.branch === null) {
       return;
     }
     setIsCommitting(true);
+    setRefusedBy(null);
     setProblem(null);
     setRefusal(null);
     const { branch, head } = list;
@@ -147,6 +153,9 @@ export const useCommitPanel = ({ sessionId, mountId, worktreePath }: Params): Co
         }
         if (result.kind === 'committed') {
           return;
+        }
+        if (result.kind === 'blocked') {
+          setRefusedBy(result.writer ?? null);
         }
         setProblem(result.kind === 'changed' ? CHANGED_NOTE : result.reason);
         await read();
@@ -171,6 +180,10 @@ export const useCommitPanel = ({ sessionId, mountId, worktreePath }: Params): Co
     isReading: list === null && problem === null,
     isCommitting,
     writer,
+    forgetWriter: () => {
+      setRefusedBy(null);
+      setProblem(null);
+    },
     canCommit,
     problem,
     refusal,

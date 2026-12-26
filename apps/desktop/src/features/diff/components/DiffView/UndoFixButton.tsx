@@ -1,5 +1,6 @@
 import { Button } from '@goodboy/ui';
 import { useUndoFix } from '../../hooks/useUndoFix';
+import { StopWriterButton } from '../../../../shared/components/StopWriterButton';
 import type { DiffComments, DiffThread } from './types';
 
 type Props = {
@@ -8,7 +9,7 @@ type Props = {
 };
 
 export const UndoFixButton = ({ thread, comments }: Props) => {
-  const { undo, isUndoing, error } = useUndoFix({ thread, comments });
+  const { undo, isUndoing, error, writer, forget } = useUndoFix({ thread, comments });
   return (
     <>
       {undo === null ? null : (
@@ -21,6 +22,7 @@ export const UndoFixButton = ({ thread, comments }: Props) => {
           {error}
         </p>
       )}
+      {writer === null ? null : <StopWriterButton writer={writer} onStopped={forget} />}
     </>
   );
 };

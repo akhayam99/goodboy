@@ -275,9 +275,12 @@ pub enum IntegrationLanding {
 }
 
 #[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct IntegratedCandidate {
     pub sha: String,
     pub landing: IntegrationLanding,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub not_signed: Option<String>,
 }
 
 #[derive(Debug, Serialize)]

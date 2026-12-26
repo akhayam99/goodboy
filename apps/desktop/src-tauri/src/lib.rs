@@ -40,6 +40,7 @@ mod fake_cli;
 mod figma_reach;
 mod file_versions;
 mod folder_git;
+mod folder_runs;
 mod folder_signals;
 mod frame_protocol;
 mod gh_allowlist;

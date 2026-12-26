@@ -191,12 +191,16 @@ describe('CommitPanel', () => {
         })),
       },
     }));
+    const cancelCurrentTurn = vi.fn(async () => undefined);
+    useAppStore.setState({ cancelCurrentTurn });
     await draw();
     write('Round each row');
 
     expect(screen.getByRole('alert').textContent).toContain(
-      'The Implementer writes here. Wait or stop it.',
+      'The Implementer works in this folder. Stop it or wait.',
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Stop The Implementer' }));
+    expect(cancelCurrentTurn).toHaveBeenCalledWith(sessionId, 'agent-1', 'user');
     expect(commitButton().disabled).toBe(true);
   });
 

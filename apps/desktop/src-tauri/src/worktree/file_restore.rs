@@ -2,7 +2,8 @@ use super::base::{normalized_base, resolve_base};
 use super::candidates::TempIndex;
 use super::error::WorktreeError;
 use super::file_sides::confined_path;
-use super::git::git;
+use super::git::{git, resolve_commit};
+use super::person_commit::{branch_name, is_at, is_mid_operation};
 use super::person_write::{write_in_background, PersonWrite};
 use crate::bootstrap::hash_paths;
 use crate::proc::git::Git;
@@ -29,6 +30,8 @@ pub enum FileRestoreOutcome {
     },
     SameAlready,
     ChangedSince,
+    BranchMoved,
+    MidOperation,
 }
 
 #[derive(Debug, Deserialize)]
@@ -36,6 +39,8 @@ pub enum FileRestoreOutcome {
 pub struct RestoreFileArgs {
     pub worktree_path: String,
     pub base_branch: Option<String>,
+    pub branch: String,
+    pub head: String,
     pub path: String,
 }
 
@@ -43,6 +48,7 @@ pub struct RestoreFileArgs {
 #[serde(rename_all = "camelCase")]
 pub struct PutBackFileArgs {
     pub worktree_path: String,
+    pub branch: String,
     pub path: String,
     pub before: Option<FileVersion>,
     pub after: Option<FileVersion>,
@@ -177,6 +183,13 @@ fn replace(
 pub(super) fn restore_file(args: &RestoreFileArgs) -> Result<FileRestoreOutcome, WorktreeError> {
     let root = root_of(&args.worktree_path)?;
     let rel = confined_path(&root, &args.path)?;
+    if is_mid_operation(&root)? {
+        return Ok(FileRestoreOutcome::MidOperation);
+    }
+    let head = resolve_commit(&root, &args.head).unwrap_or_default();
+    if !is_at(&root, &args.branch, &head) {
+        return Ok(FileRestoreOutcome::BranchMoved);
+    }
     let (_, base) = resolve_base(&root, normalized_base(args.base_branch.as_deref()))
         .ok_or_else(|| refused("no merge base with the base branch"))?;
     let after = version_at(&root, &base, &rel)?;
@@ -186,6 +199,12 @@ pub(super) fn restore_file(args: &RestoreFileArgs) -> Result<FileRestoreOutcome,
 pub(super) fn put_back_file(args: &PutBackFileArgs) -> Result<FileRestoreOutcome, WorktreeError> {
     let root = root_of(&args.worktree_path)?;
     let rel = confined_path(&root, &args.path)?;
+    if is_mid_operation(&root)? {
+        return Ok(FileRestoreOutcome::MidOperation);
+    }
+    if branch_name(&root).as_deref() != Some(args.branch.as_str()) {
+        return Ok(FileRestoreOutcome::BranchMoved);
+    }
     if version_on_disk(&root, &rel)? != args.after {
         return Ok(FileRestoreOutcome::ChangedSince);
     }

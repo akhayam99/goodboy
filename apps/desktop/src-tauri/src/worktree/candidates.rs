@@ -25,6 +25,7 @@ fn landed_on_branch(path: &Path, sha: String) -> Result<IntegratedCandidate, Wor
     Ok(IntegratedCandidate {
         sha,
         landing: IntegrationLanding::Commits,
+        not_signed: None,
     })
 }
 
@@ -65,11 +66,17 @@ fn ensure_integrable_tree(cwd: &Path) -> Result<(), WorktreeError> {
 
 #[tauri::command]
 pub async fn worktree_integrate_candidate(
+    app: tauri::AppHandle,
     args: IntegrateCandidateArgs,
 ) -> Result<IntegratedCandidate, WorktreeError> {
-    tauri::async_runtime::spawn_blocking(move || worktree_integrate_candidate_blocking(args))
-        .await
-        .map_err(|error| WorktreeError::Io(std::io::Error::other(error.to_string())))?
+    tauri::async_runtime::spawn_blocking(move || {
+        if let Some(holder) = crate::turn::folder_writer(&app, &args.worktree_path) {
+            return Err(WorktreeError::FolderBusy { holder });
+        }
+        worktree_integrate_candidate_blocking(args)
+    })
+    .await
+    .map_err(|error| WorktreeError::Io(std::io::Error::other(error.to_string())))?
 }
 
 fn worktree_integrate_candidate_blocking(

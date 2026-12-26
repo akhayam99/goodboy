@@ -3,9 +3,10 @@ import { commitFiles } from '../../../features/worktree/commitFiles';
 import { undoCommit } from '../../../features/worktree/undoCommit';
 import type { SliceDeps } from '../../slice-types';
 import { loadResolveCandidatesInto } from '../resolve/loadResolveCandidatesInto';
-import { busyFolderLineOf } from './busyFolderLineOf';
+import { FolderBusyError } from './folderBusyError';
 import { refreshFolder } from './refreshFolder';
 import type { CommitMountFilesParams, CommitMountResult, FolderTarget } from './types';
+import { writeInFolder } from './writeInFolder';
 
 type Params = SliceDeps & CommitMountFilesParams;
 
@@ -30,20 +31,19 @@ const refreshAfter = async ({ set, get, ...target }: AfterParams): Promise<void>
 
 const undoOf = async ({ set, get, branch, sha, ...target }: UndoParams): Promise<boolean> => {
   const { worktreePath } = target;
-  const write = await undoCommit({ worktreePath, branch, sha });
-  if (write.kind === 'busy') {
-    throw new Error(
-      busyFolderLineOf({ holder: write.holder, sessionPhaseRuns: get().sessionPhaseRuns }),
-    );
-  }
-  if (write.outcome.kind !== 'undone') {
-    throw new Error(UNDO_REFUSED[write.outcome.kind]);
+  const outcome = await writeInFolder({
+    get,
+    ...target,
+    write: () => undoCommit({ worktreePath, branch, sha }),
+  });
+  if (outcome.kind !== 'undone') {
+    throw new Error(UNDO_REFUSED[outcome.kind]);
   }
   await refreshAfter({ set, get, ...target });
   return true;
 };
 
-export const commitMountFiles = async ({
+const commitWhenFree = async ({
   set,
   get,
   sessionId,
@@ -55,17 +55,11 @@ export const commitMountFiles = async ({
   message,
 }: Params): Promise<CommitMountResult> => {
   const target = { sessionId, mountId, worktreePath };
-  const write = await commitFiles({ worktreePath, branch, head, files, message });
-  if (write.kind === 'busy') {
-    return {
-      kind: 'blocked',
-      reason: busyFolderLineOf({
-        holder: write.holder,
-        sessionPhaseRuns: get().sessionPhaseRuns,
-      }),
-    };
-  }
-  const { outcome } = write;
+  const outcome = await writeInFolder({
+    get,
+    ...target,
+    write: () => commitFiles({ worktreePath, branch, head, files, message }),
+  });
   switch (outcome.kind) {
     case 'committed': {
       get().undoable({
@@ -91,5 +85,16 @@ export const commitMountFiles = async ({
       const unexpected: never = outcome;
       return unexpected;
     }
+  }
+};
+
+export const commitMountFiles = async ({ ...params }: Params): Promise<CommitMountResult> => {
+  try {
+    return await commitWhenFree(params);
+  } catch (error) {
+    if (error instanceof FolderBusyError) {
+      return { kind: 'blocked', reason: error.message, writer: error.writer };
+    }
+    throw error;
   }
 };

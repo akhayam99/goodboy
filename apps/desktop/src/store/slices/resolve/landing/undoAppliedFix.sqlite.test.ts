@@ -28,9 +28,12 @@ import {
 import {
   brandId,
   type AgentId,
+  type MountId,
+  type ProjectId,
   type ResolveQueueItem,
   type ResolveThread,
   type SessionId,
+  type SessionProjectMount,
 } from '@goodboy/types';
 import { anAgent } from '@goodboy/types/testing';
 import {
@@ -44,6 +47,22 @@ import {
 
 const sessionId = brandId<SessionId>({ value: 'session' });
 const WORKTREE = '/repo/payments-api';
+const mountId = brandId<MountId>({ value: 'mount-payments' });
+const MOUNT: SessionProjectMount = {
+  mountId,
+  sessionId,
+  projectId: brandId<ProjectId>({ value: 'payments-api' }),
+  mountName: 'payments-api',
+  worktreePath: WORKTREE,
+  lastWorktreePath: WORKTREE,
+  repoRoot: '/repo/payments-api',
+  branch: 'hl/retry-cap',
+  baseBranch: null,
+  parallelIndex: 0,
+  isAttached: true,
+  diskState: 'present',
+  revision: 1,
+};
 
 const thread: ResolveThread = {
   id: 'thread-row',
@@ -217,8 +236,66 @@ describe('taking an applied fix back', () => {
     });
     stubStoryInvoke({ worktree_undo_candidate: { kind: 'busy', holder: agentId } });
 
-    await expect(undo()).rejects.toThrow('The Implementer writes here. Wait or stop it.');
+    await expect(undo()).rejects.toThrow('The Implementer works in this folder. Stop it or wait.');
 
     expect(await candidateState()).toBe('integrated');
+  });
+
+  it('never asks git while an ordinary agent runs in the folder of the fix', async () => {
+    const undoCandidate = vi.fn();
+    stubStoryInvoke({ worktree_undo_candidate: undoCandidate });
+    const agentId = brandId<AgentId>({ value: 'agent-1' });
+    useAppStore.setState({
+      sessionProjectMounts: {
+        [sessionId]: [MOUNT],
+      },
+      sessionPhaseRuns: {
+        [sessionId]: [
+          {
+            ...anAgent({
+              id: agentId,
+              sessionId,
+              name: 'The Implementer',
+              status: 'running',
+              kind: 'implementer',
+            }),
+            mountId,
+          },
+        ],
+      },
+    });
+
+    await expect(undo()).rejects.toMatchObject({
+      message: 'The Implementer works in this folder. Stop it or wait.',
+      writer: { sessionId, agentId, name: 'The Implementer' },
+    });
+
+    expect(undoCandidate).not.toHaveBeenCalled();
+    expect(await candidateState()).toBe('integrated');
+  });
+
+  it('says what is left when the comment cannot be saved, and a second Undo finishes it', async () => {
+    const undoCandidate = vi.fn(() => ({ kind: 'done', outcome: { kind: 'undone' } }));
+    stubStoryInvoke({
+      worktree_undo_candidate: undoCandidate,
+      worktree_candidate_landings: { candidate: 'commit' },
+    });
+    const transaction = vi
+      .spyOn(db, 'transaction')
+      .mockRejectedValueOnce(new Error('database is locked'));
+
+    await expect(undo()).rejects.toThrow(
+      "The lines of the fix are out, but the comment couldn't be saved. Press Undo again.",
+    );
+    expect(await candidateState()).toBe('integrated');
+    expect(await getSetting(db, 'resolve.landing_record.candidate')).not.toBeNull();
+    expect(useAppStore.getState().sessionResolveCandidates[sessionId]?.[0]?.undo).toBe('commit');
+
+    await undo();
+    transaction.mockRestore();
+    expect(undoCandidate).toHaveBeenCalledTimes(2);
+    expect(await candidateState()).toBe('ready');
+    expect((await listResolveThreads({ db, sessionId }))[0]?.stage).toBe('proposed');
+    expect(await getSetting(db, 'resolve.landing_record.candidate')).toBeNull();
   });
 });

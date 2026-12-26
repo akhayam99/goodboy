@@ -11,6 +11,7 @@ import {
   setResolveQueueItemApproval,
 } from '@goodboy/db';
 import type { ResolveCandidate, ResolveQueueItemWithThread, ResolveThread } from '@goodboy/types';
+import { CHECK_STATE } from '../notifications/errorRecovery';
 import { worktreeCommitRange, worktreeIsAncestor } from '../../../features/worktree/worktree';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
@@ -325,6 +326,8 @@ const acceptDecidedItem = async ({
   const claim = acceptRequests.claim({ key: candidate.id });
   const startedAt = Date.now();
   const attempt = await integrateFollowingTheBranch({
+    get,
+    sessionId,
     candidate,
     expectedHead,
   });
@@ -445,6 +448,16 @@ const acceptDecidedItem = async ({
     ),
   }).catch(() => undefined);
   await clearFixNotApplied({ candidateId: candidate.id });
+  if (attempt.value.notSigned !== undefined) {
+    void get().reportError({
+      recovery: CHECK_STATE,
+      stays: 'Commit it from Changes.',
+      severity: 'warning',
+      title: 'The fix is in the folder, not committed',
+      error: `Git couldn't sign the commit. ${attempt.value.notSigned}`,
+      sessionId,
+    });
+  }
   await advanceResolveStage({
     set,
     sessionId,

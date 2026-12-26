@@ -31,6 +31,7 @@ mod remove;
 mod restore;
 mod scratch;
 mod setup_proposal;
+pub(crate) mod signed_commit;
 mod slug;
 mod snapshot;
 mod status;

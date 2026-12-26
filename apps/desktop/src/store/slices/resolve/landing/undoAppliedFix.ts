@@ -1,5 +1,4 @@
 import {
-  deleteSetting,
   listResolveAttempts,
   listResolveCandidateItems,
   listResolveCandidates,
@@ -15,13 +14,13 @@ import {
   type UndoCandidateOutcome,
 } from '../../../../features/worktree/undoCandidate';
 import { tauriDatabase } from '../../../../shared/lib/db';
-import { busyFolderLineOf } from '../../folder-writes/busyFolderLineOf';
 import { refreshFolder } from '../../folder-writes/refreshFolder';
+import { writeInFolder } from '../../folder-writes/writeInFolder';
 import { loadResolveCandidatesInto } from '../loadResolveCandidatesInto';
 import { loadResolveQueueItemsInto } from '../loadResolveQueueItemsInto';
 import { projectResolveRows } from '../projectResolveRows';
 import type { SessionParams, SliceParams, ThreadParams } from '../types';
-import { clearLandingRecord, readLandingRecord, type LandingRecord } from './landingRecord';
+import { landingRecordKeyOf, readLandingRecord, type LandingRecord } from './landingRecord';
 import { workingTreeLandingKeyOf } from './workingTreeLanding';
 
 type Params = SliceParams & ThreadParams;
@@ -35,8 +34,10 @@ type Landed = {
 type RefusedKind = Exclude<UndoCandidateOutcome['kind'], 'undone'>;
 
 const NOT_APPLIED = 'This fix is not applied any more. Nothing was changed.';
-const FILES_ONLY =
-  'The lines are back, but the comment changed in the meantime. Reopen it to work on it again.';
+const COMMENT_CHANGED =
+  'The lines of the fix are out, but the comment changed meanwhile. Press Undo again.';
+const NOT_SAVED =
+  "The lines of the fix are out, but the comment couldn't be saved. Press Undo again.";
 
 const REFUSED: Readonly<Record<RefusedKind, string>> = {
   changedSince: 'You changed these lines after the fix, so Undo would lose them.',
@@ -101,19 +102,22 @@ export const undoAppliedFix = async ({ set, get, sessionId, threadId }: Params):
   const together = landed.filter(
     ({ candidate, record }) => (record?.landedWith ?? candidate.id) === landedWith,
   );
-  const write = await undoCandidate({ worktreePath, candidateId: landedWith });
-  if (write.kind === 'busy') {
-    throw new Error(
-      busyFolderLineOf({ holder: write.holder, sessionPhaseRuns: get().sessionPhaseRuns }),
-    );
-  }
-  if (write.outcome.kind !== 'undone') {
+  const outcome = await writeInFolder({
+    get,
+    ...{ sessionId, mountId: null, worktreePath },
+    write: () => undoCandidate({ worktreePath, candidateId: landedWith }),
+  });
+  if (outcome.kind !== 'undone') {
     await loadResolveCandidatesInto({ set, sessionId });
-    throw new Error(REFUSED[write.outcome.kind]);
+    throw new Error(REFUSED[outcome.kind]);
   }
   const now = Date.now();
   const isReopened = await undoResolveFix({
     db,
+    clearedSettings: together.flatMap(({ candidate }) => [
+      landingRecordKeyOf({ candidateId: candidate.id }),
+      workingTreeLandingKeyOf({ candidateId: candidate.id }),
+    ]),
     candidates: together.map(({ candidate, record, itemIds }) => ({
       candidateId: candidate.id,
       threads: entries
@@ -133,14 +137,16 @@ export const undoAppliedFix = async ({ set, get, sessionId, threadId }: Params):
           noteId: noteIdOf({ thread }),
         })),
     })),
+  }).catch(async (cause: unknown) => {
+    await Promise.allSettled([
+      refreshFolder({ get, sessionId, mountId: null, worktreePath }),
+      loadResolveCandidatesInto({ set, sessionId }),
+    ]);
+    throw new Error(NOT_SAVED, { cause });
   });
-  for (const { candidate } of together) {
-    await clearLandingRecord({ candidateId: candidate.id });
-    await deleteSetting(db, workingTreeLandingKeyOf({ candidateId: candidate.id }));
-  }
-  await reloadSession({ set, get, sessionId });
   await refreshFolder({ get, sessionId, mountId: null, worktreePath });
+  await reloadSession({ set, get, sessionId });
   if (!isReopened) {
-    throw new Error(FILES_ONLY);
+    throw new Error(COMMENT_CHANGED);
   }
 };

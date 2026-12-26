@@ -13,6 +13,8 @@ type Params = {
   readonly worktreePath: string;
   readonly view: DiffView;
   readonly baseBranch: string | null;
+  readonly branch: string | null;
+  readonly head: string | null;
   readonly isReadOnly: boolean;
 };
 
@@ -33,6 +35,8 @@ export const useDiffFileActions = ({
   worktreePath,
   view,
   baseBranch,
+  branch,
+  head,
   isReadOnly,
 }: Params): DiffFileActions => {
   const openDrawer = useAppStore((s) => s.openDrawer);
@@ -87,6 +91,8 @@ export const useDiffFileActions = ({
     mountId,
     worktreePath,
     baseBranch,
+    branch,
+    head,
     view,
     isReadOnly,
   });

@@ -3,8 +3,8 @@ use super::branch_move::{
 };
 use super::journal_path;
 use super::owner_tree::{
-    branch_of, drop_recovery_trees, owner_tree_now, parse_journal, paths_between, Journal, APPLIED,
-    COMMITTED,
+    branch_of, drop_recovery_trees, owner_tree_now, parse_journal, paths_between, write_journal,
+    Journal, APPLIED, COMMITTED, TAKEN_BACK,
 };
 use crate::worktree::error::WorktreeError;
 use crate::worktree::git::{git, is_ancestor, resolve_commit};
@@ -70,11 +70,16 @@ struct Undo<'a> {
     cwd: &'a Path,
     id: &'a str,
     journal: PathBuf,
+    candidate: String,
     entry: Journal,
 }
 
 fn settle(undo: &Undo<'_>) -> Result<UndoLandingOutcome, WorktreeError> {
-    std::fs::remove_file(&undo.journal)?;
+    let entry = Journal {
+        state: TAKEN_BACK.to_string(),
+        ..undo.entry.clone()
+    };
+    write_journal(&undo.journal, &undo.candidate, &entry)?;
     drop_recovery_trees(undo.cwd, undo.id);
     Ok(UndoLandingOutcome::Undone)
 }
@@ -148,11 +153,18 @@ pub(super) fn undo_landing(cwd: &Path, id: &str) -> Result<UndoLandingOutcome, W
         cwd,
         id,
         journal,
+        candidate: recorded
+            .lines()
+            .next()
+            .unwrap_or_default()
+            .trim()
+            .to_string(),
         entry,
     };
     match (undo.entry.state.as_str(), undo.entry.tip.as_deref()) {
         (COMMITTED, Some(tip)) => undo_commits(&undo, tip),
         (APPLIED, _) => undo_files(&undo),
+        (TAKEN_BACK, _) => Ok(UndoLandingOutcome::Undone),
         _ => Ok(UndoLandingOutcome::NotKept),
     }
 }
@@ -164,6 +176,12 @@ fn landing_now(
 ) -> Result<Option<LandingNow>, WorktreeError> {
     if entry.branch != branch_of(cwd) {
         return Ok(None);
+    }
+    if entry.state == TAKEN_BACK {
+        return Ok(Some(match entry.tip {
+            Some(_) => LandingNow::Commit,
+            None => LandingNow::Files,
+        }));
     }
     if let (COMMITTED, Some(tip)) = (entry.state.as_str(), entry.tip.as_deref()) {
         let is_here = is_ancestor(cwd, tip, head) && !is_online(cwd, tip)?;

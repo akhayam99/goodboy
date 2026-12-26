@@ -7,6 +7,10 @@ use crate::history::reservation::{copy_path_of, discard_copy};
 use crate::history::runner::git_run;
 use crate::history::trial::trial;
 use crate::history::types::{HistoryVerb, ShaMove};
+use crate::worktree::signed_commit::tests::{
+    sign_with_a_key_of_the_test, sign_with_a_missing_key, SIGNATURE,
+};
+use crate::worktree::WorktreeError;
 use std::path::{Path, PathBuf};
 
 #[test]
@@ -493,4 +497,74 @@ fn accepting_a_changed_review_never_returns_a_head() {
     git_ok(copy, &["commit", "--amend", "--no-verify", "--no-edit"]);
     assert!(collect_rewrite(&args).is_err());
     discard_copy(&args.copy_path);
+}
+
+fn agent_rewrite(name: &str) -> (crate::history::fixtures::Branch, RewriterCollectArgs) {
+    let b = branch(name);
+    let mut reword = step(&b.a, HistoryVerb::Reword);
+    reword.message = Some("A edits the policy, reworded".to_string());
+    let args = plan(
+        &b.root,
+        &b.base,
+        &b.c,
+        vec![
+            reword,
+            step(&b.b, HistoryVerb::Pick),
+            step(&b.c, HistoryVerb::Pick),
+        ],
+    );
+    let copy = copy_path_of(&slug(name)).unwrap();
+    let mut guard = create_copy(&b.root, &copy, &b.base).unwrap();
+    guard.is_kept = true;
+    for sha in [&b.a, &b.b, &b.c] {
+        git_ok(&copy, &["cherry-pick", sha]);
+        git_ok(
+            &copy,
+            &[
+                "commit",
+                "--amend",
+                "--no-verify",
+                "-m",
+                "typed by the agent",
+            ],
+        );
+    }
+    let collected = RewriterCollectArgs {
+        plan: args,
+        copy_path: copy.to_string_lossy().into_owned(),
+        skipped: Vec::new(),
+        keeps_copy: false,
+        conflict_files: Vec::new(),
+        reviewed_head: None,
+    };
+    (b, collected)
+}
+
+#[test]
+fn the_rebuilt_commits_are_signed_for_a_person_who_signs() {
+    let (b, args) = agent_rewrite("rewriter-signed");
+    sign_with_a_key_of_the_test(&b.root);
+
+    let head = collect_rewrite(&args).unwrap().head.unwrap();
+
+    let made = git_ok(&b.root, &["rev-list", &format!("{}..{head}", b.base)]);
+    assert_eq!(made.lines().count(), 3);
+    for sha in made.lines() {
+        assert!(git_ok(&b.root, &["cat-file", "commit", sha]).contains(SIGNATURE));
+    }
+}
+
+#[test]
+fn a_rewrite_that_cannot_be_signed_is_refused_and_keeps_the_copy_and_the_branch() {
+    let (b, args) = agent_rewrite("rewriter-unsigned");
+    sign_with_a_missing_key(&b.root);
+
+    let refused = collect_rewrite(&args).unwrap_err();
+
+    assert!(
+        matches!(&refused, WorktreeError::NotSigned { reason } if !reason.is_empty()),
+        "{refused}"
+    );
+    assert!(Path::new(&args.copy_path).exists());
+    assert_eq!(git_ok(&b.root, &["rev-parse", "HEAD"]), b.c);
 }

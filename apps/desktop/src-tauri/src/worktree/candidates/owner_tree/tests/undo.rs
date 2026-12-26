@@ -2,6 +2,9 @@ use super::super::super::undo_landing::{
     landings_now, undo_landing, LandingNow, UndoLandingOutcome,
 };
 use super::*;
+use crate::worktree::signed_commit::tests::{
+    sign_with_a_key_of_the_test, sign_with_a_missing_key, SIGNATURE,
+};
 
 const LOCAL_LEDGER: &str = "export const round = 'up';\nexport const header = 'Harborline';\n";
 
@@ -39,8 +42,11 @@ fn undo_takes_a_fix_out_of_the_open_files_and_leaves_the_owner_work() {
     assert_eq!(status(root), before);
     assert_eq!(
         undo_landing(root, "two-files").unwrap(),
-        UndoLandingOutcome::NotKept
+        UndoLandingOutcome::Undone,
+        "an undo that could not be saved elsewhere cannot be tried again"
     );
+    assert_eq!(landing(root, "two-files"), Some(LandingNow::Files));
+    assert_eq!(status(root), before);
     integrate(root, "two-files", &landed.candidate, &landed.owner.base).unwrap();
     assert_eq!(read(root, "payments-api.ts"), "export const api = 2;\n");
 }
@@ -165,4 +171,54 @@ fn a_second_accept_of_a_committed_fix_answers_the_same_commit() {
         "2",
         "the fix was committed twice"
     );
+}
+
+#[test]
+fn undo_of_a_commit_can_be_repeated_and_never_takes_out_a_second_one() {
+    let landed = clean_note_fix("undo-twice");
+    let root = &landed.owner.root;
+    integrate(root, "note", &landed.candidate, &landed.owner.base).unwrap();
+    assert_eq!(
+        undo_landing(root, "note").unwrap(),
+        UndoLandingOutcome::Undone
+    );
+    git_ok(
+        root,
+        &["commit", "--no-verify", "--allow-empty", "-m", "after"],
+    );
+    let head = git_ok(root, &["rev-parse", "HEAD"]);
+
+    assert_eq!(landing(root, "note"), Some(LandingNow::Commit));
+    assert_eq!(
+        undo_landing(root, "note").unwrap(),
+        UndoLandingOutcome::Undone
+    );
+    assert_eq!(git_ok(root, &["rev-parse", "HEAD"]), head);
+}
+
+#[test]
+fn a_fix_lands_signed_for_a_person_who_signs() {
+    let landed = clean_note_fix("landing-signed");
+    let root = &landed.owner.root;
+    sign_with_a_key_of_the_test(root);
+
+    let made = integrate_with(root, "note", &landed.candidate, &landed.owner.base, false).unwrap();
+
+    assert_eq!(made.landing, IntegrationLanding::Commits);
+    assert_eq!(made.not_signed, None);
+    assert!(git_ok(root, &["cat-file", "commit", "HEAD"]).contains(SIGNATURE));
+}
+
+#[test]
+fn a_fix_that_cannot_be_signed_stays_in_the_folder_with_the_reason() {
+    let landed = clean_note_fix("landing-unsigned");
+    let root = &landed.owner.root;
+    sign_with_a_missing_key(root);
+
+    let made = integrate_with(root, "note", &landed.candidate, &landed.owner.base, false).unwrap();
+
+    assert_eq!(made.landing, IntegrationLanding::WorkingTree);
+    assert!(made.not_signed.is_some_and(|reason| !reason.is_empty()));
+    assert_eq!(git_ok(root, &["rev-parse", "HEAD"]), landed.owner.base);
+    assert_eq!(read(root, "payments-api.ts"), "export const api = 2;\n");
 }

@@ -9,17 +9,26 @@ type Params = {
   readonly mountId: MountId | null;
   readonly worktreePath: string;
   readonly baseBranch: string | null;
+  readonly branch: string | null;
+  readonly head: string | null;
   readonly view: DiffView;
   readonly isReadOnly: boolean;
 };
 
+type PathParams = {
+  readonly path: string;
+};
+
 const FALLBACK_BASE = 'the base branch';
+const BRANCH_UNKNOWN = "The branch of this folder couldn't be read.";
 
 export const useFileRestore = ({
   sessionId,
   mountId,
   worktreePath,
   baseBranch,
+  branch,
+  head,
   view,
   isReadOnly,
 }: Params): DiffFileRestore | null => {
@@ -31,13 +40,19 @@ export const useFileRestore = ({
       return null;
     }
     const base = baseBranch ?? FALLBACK_BASE;
+    const restore = async ({ path }: PathParams): Promise<boolean> => {
+      if (branch === null || head === null) {
+        throw new Error(BRANCH_UNKNOWN);
+      }
+      return restoreMountFile({
+        ...{ sessionId, mountId, worktreePath, baseBranch, base, branch, head },
+        path,
+      });
+    };
     return {
       base,
       run: ({ path }) =>
-        void restoreMountFile({
-          ...{ sessionId, mountId, worktreePath, baseBranch, base },
-          path,
-        }).catch((error: unknown) =>
+        void restore({ path }).catch((error: unknown) =>
           reportError({
             recovery: NOTHING_CHANGED,
             title: `Couldn't restore ${path}`,
@@ -46,5 +61,15 @@ export const useFileRestore = ({
           }),
         ),
     };
-  }, [baseBranch, canRestore, mountId, reportError, restoreMountFile, sessionId, worktreePath]);
+  }, [
+    baseBranch,
+    branch,
+    canRestore,
+    head,
+    mountId,
+    reportError,
+    restoreMountFile,
+    sessionId,
+    worktreePath,
+  ]);
 };

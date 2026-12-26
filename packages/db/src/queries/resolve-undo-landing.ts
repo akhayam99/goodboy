@@ -17,6 +17,7 @@ type UndoneCandidate = {
 type Params = {
   readonly db: Database;
   readonly candidates: ReadonlyArray<UndoneCandidate>;
+  readonly clearedSettings?: ReadonlyArray<string>;
 };
 
 type CandidateParams = UndoneCandidate & {
@@ -85,10 +86,20 @@ const candidateStatementsOf = ({
   ...threads.flatMap((thread) => threadStatementsOf({ ...thread, candidateId, now })),
 ];
 
-export const undoResolveFix = async ({ db, candidates }: Params): Promise<boolean> => {
+export const undoResolveFix = async ({
+  db,
+  candidates,
+  clearedSettings = [],
+}: Params): Promise<boolean> => {
   const now = Date.now();
   const outcome = await db.transaction({
-    statements: candidates.flatMap((candidate) => candidateStatementsOf({ ...candidate, now })),
+    statements: [
+      ...candidates.flatMap((candidate) => candidateStatementsOf({ ...candidate, now })),
+      ...clearedSettings.map((key) => ({
+        sql: 'DELETE FROM settings WHERE key = ?',
+        params: [key],
+      })),
+    ],
   });
   return outcome.status === 'committed';
 };

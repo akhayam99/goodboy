@@ -5,6 +5,7 @@ use super::fix_commits::commits_of;
 use crate::proc::git::Git;
 use crate::worktree::error::WorktreeError;
 use crate::worktree::git::{git, is_ancestor, resolve_commit};
+use crate::worktree::signed_commit::Committed;
 use crate::worktree::slug::sanitize_slug;
 use crate::worktree::status::in_progress_operation;
 use crate::worktree::types::{IntegratedCandidate, IntegrationLanding};
@@ -20,6 +21,7 @@ const APPLYING: &str = "applying-to-working-tree";
 const COMMITTING: &str = "applying-as-commits";
 pub(super) const COMMITTED: &str = "applied-as-commits";
 pub(super) const APPLIED: &str = "applied-to-working-tree";
+pub(super) const TAKEN_BACK: &str = "taken-back";
 const GITLINK_MODE: &str = "160000";
 const NO_LONGER_APPLIES: &str = "the fix no longer applies on the branch";
 const READY_FIX_FIRST: &str =
@@ -302,6 +304,7 @@ pub(super) fn drop_recovery_trees(cwd: &Path, id: &str) {
     }
 }
 
+#[derive(Clone)]
 pub(super) struct Journal {
     pub(super) state: String,
     pub(super) pre: String,
@@ -342,7 +345,11 @@ pub(super) fn parse_journal(recorded: &str) -> Result<Journal, WorktreeError> {
     })
 }
 
-fn write_journal(journal: &Path, candidate: &str, entry: &Journal) -> Result<(), WorktreeError> {
+pub(super) fn write_journal(
+    journal: &Path,
+    candidate: &str,
+    entry: &Journal,
+) -> Result<(), WorktreeError> {
     let dir = journal
         .parent()
         .ok_or_else(|| git_failure("the integration journal has no parent directory"))?;
@@ -491,6 +498,7 @@ fn finish(
         return Ok(IntegratedCandidate {
             sha: tip,
             landing: IntegrationLanding::Commits,
+            not_signed: None,
         });
     }
     entry.state = APPLIED.to_string();
@@ -498,6 +506,7 @@ fn finish(
     Ok(IntegratedCandidate {
         sha: plan.candidate.to_string(),
         landing: IntegrationLanding::WorkingTree,
+        not_signed: None,
     })
 }
 
@@ -551,7 +560,8 @@ fn resume(
 pub(super) fn integrate_onto_owner_tree(
     plan: OwnerTreeIntegration<'_>,
 ) -> Result<IntegratedCandidate, WorktreeError> {
-    if let Some(entry) = read_journal(plan.journal, plan.candidate)? {
+    let earlier = read_journal(plan.journal, plan.candidate)?;
+    if let Some(entry) = earlier.filter(|entry| entry.state != TAKEN_BACK) {
         return resume(&plan, entry);
     }
     if !is_ancestor(plan.path, plan.expected, plan.candidate) {
@@ -597,17 +607,23 @@ pub(super) fn integrate_onto_owner_tree(
     if entry.pre == entry.post {
         return finish(&plan, entry);
     }
-    if is_nothing_open(&plan)? {
-        if let Some(tip) = commits_of(plan.path, actual, &fixes) {
+    let built = match is_nothing_open(&plan)? {
+        true => commits_of(plan.path, actual, &fixes),
+        false => None,
+    };
+    let not_signed = match built {
+        Some(Committed::Made(tip)) => {
             return land_as_commits(
                 &plan,
                 Journal {
                     tip: Some(tip),
                     ..entry
                 },
-            );
+            )
         }
-    }
+        Some(Committed::NotSigned { reason }) => Some(reason),
+        None => None,
+    };
     guard(&plan, &owner, &entry)?;
     if !plan.target.is_current(plan.path) {
         return Err(git_failure(MOVED_WHILE_LANDING));
@@ -618,7 +634,11 @@ pub(super) fn integrate_onto_owner_tree(
         return settle_failed_landing(&plan, &entry);
     }
     ensure_landed(&plan, &entry)?;
-    finish(&plan, entry)
+    let landed = finish(&plan, entry)?;
+    Ok(IntegratedCandidate {
+        not_signed,
+        ..landed
+    })
 }
 
 fn is_nothing_open(plan: &OwnerTreeIntegration<'_>) -> Result<bool, WorktreeError> {

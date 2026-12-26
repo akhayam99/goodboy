@@ -25,7 +25,7 @@ fn an_agent_at_work_in_the_folder_stops_the_write_and_is_named_and_leaves_no_one
     };
 
     assert_eq!(
-        write_alone(&registry, &path, "person-commit", run).unwrap(),
+        write_alone(&registry, &path, "person-commit", || None, run).unwrap(),
         PersonWrite::Busy {
             holder: Some("agent-1".into())
         }
@@ -35,7 +35,7 @@ fn an_agent_at_work_in_the_folder_stops_the_write_and_is_named_and_leaves_no_one
 
     release_lease(&registry, &path, "agent-1", agent.token.as_deref());
     assert_eq!(
-        write_alone(&registry, &path, "person-commit", || Ok(1)).unwrap(),
+        write_alone(&registry, &path, "person-commit", || None, || Ok(1)).unwrap(),
         PersonWrite::Done { outcome: 1 }
     );
 }
@@ -44,12 +44,18 @@ fn an_agent_at_work_in_the_folder_stops_the_write_and_is_named_and_leaves_no_one
 fn a_second_window_and_an_agent_both_wait_out_a_write_that_runs() {
     let registry = WriterLeases::new().0;
     let path = folder("window");
-    let written = write_alone(&registry, &path, "person-commit", || {
-        let second = write_alone(&registry, &path, "person-commit", || Ok(2)).unwrap();
-        assert!(matches!(second, PersonWrite::Busy { .. }));
-        assert!(!acquire_lease(&registry, &path, "agent-1", None).is_granted);
-        Ok(1)
-    })
+    let written = write_alone(
+        &registry,
+        &path,
+        "person-commit",
+        || None,
+        || {
+            let second = write_alone(&registry, &path, "person-commit", || None, || Ok(2)).unwrap();
+            assert!(matches!(second, PersonWrite::Busy { .. }));
+            assert!(!acquire_lease(&registry, &path, "agent-1", None).is_granted);
+            Ok(1)
+        },
+    )
     .unwrap();
 
     assert_eq!(written, PersonWrite::Done { outcome: 1 });
@@ -60,12 +66,45 @@ fn a_second_window_and_an_agent_both_wait_out_a_write_that_runs() {
 fn a_write_that_fails_gives_the_folder_back() {
     let registry = WriterLeases::new().0;
     let path = folder("failed");
-    let failed = write_alone(&registry, &path, "person-commit", || {
-        Err::<(), _>(WorktreeError::Git {
-            message: "no".into(),
-        })
-    });
+    let failed = write_alone(
+        &registry,
+        &path,
+        "person-commit",
+        || None,
+        || {
+            Err::<(), _>(WorktreeError::Git {
+                message: "no".into(),
+            })
+        },
+    );
 
     assert!(failed.is_err());
     assert!(acquire_lease(&registry, &path, "agent-1", None).is_granted);
+}
+
+#[test]
+fn an_ordinary_agent_that_took_no_lease_stops_the_write_too_and_the_folder_is_given_back() {
+    let registry = WriterLeases::new().0;
+    let path = folder("ordinary");
+    let was_run = Cell::new(false);
+    let written = write_alone(
+        &registry,
+        &path,
+        "person-restore",
+        || Some("agent-7".to_string()),
+        || {
+            was_run.set(true);
+            Ok::<(), WorktreeError>(())
+        },
+    )
+    .unwrap();
+
+    assert_eq!(
+        written,
+        PersonWrite::Busy {
+            holder: Some("agent-7".into())
+        }
+    );
+    assert!(!was_run.get(), "the folder was written under the agent");
+    assert!(lease_status(&registry, &path).holder.is_none());
 }

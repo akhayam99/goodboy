@@ -1,22 +1,48 @@
 import type { Agent, MountId, SessionId } from '@goodboy/types';
+import type { FolderWriter } from '../../store/slices/folder-writes/folderWriter';
 import type { AppState } from '../../store/types';
+import { isAgentRunningOf } from '../chat/isAgentRunningOf';
 import { isReadOnlyAgent } from '../session/isReadOnlyAgent';
 
+type WriterState = Pick<
+  AppState,
+  'sessionPhaseRuns' | 'sessionProjectMounts' | 'agentTurnState' | 'sessionResolveAttempts'
+>;
+
 type Params = {
-  readonly state: Pick<AppState, 'sessionPhaseRuns' | 'sessionProjectMounts'>;
+  readonly state: WriterState;
   readonly sessionId: SessionId;
   readonly mountId: MountId;
 };
 
+type AgentParams = Pick<Params, 'state' | 'sessionId'> & {
+  readonly agent: Agent;
+};
+
 const NO_AGENTS: ReadonlyArray<Agent> = [];
 
-export const folderWriterOf = ({ state, sessionId, mountId }: Params): string | null => {
+const isInCopy = ({ state, sessionId, agent }: AgentParams): boolean =>
+  (state.sessionResolveAttempts[sessionId] ?? []).some(
+    (attempt) => attempt.agentId === agent.id && attempt.copyPath != null,
+  );
+
+const isAtWork = ({ state, sessionId, agent }: AgentParams): boolean =>
+  isAgentRunningOf({ turn: state.agentTurnState[agent.id] ?? null, status: agent.status }) &&
+  !isReadOnlyAgent({ agent }) &&
+  !isInCopy({ state, sessionId, agent });
+
+const writerInMountOf = ({ state, sessionId, mountId }: Params): Agent | null => {
   const isOnlyFolder = (state.sessionProjectMounts[sessionId] ?? []).length === 1;
-  const writer = (state.sessionPhaseRuns[sessionId] ?? NO_AGENTS).find((agent) => {
-    if (agent.status !== 'running' || isReadOnlyAgent({ agent })) {
-      return false;
-    }
-    return 'mountId' in agent && agent.mountId != null ? agent.mountId === mountId : isOnlyFolder;
-  });
-  return writer?.name ?? null;
+  return (
+    (state.sessionPhaseRuns[sessionId] ?? NO_AGENTS).find(
+      (agent) =>
+        ('mountId' in agent && agent.mountId != null ? agent.mountId === mountId : isOnlyFolder) &&
+        isAtWork({ state, sessionId, agent }),
+    ) ?? null
+  );
+};
+
+export const folderWriterOf = ({ state, sessionId, mountId }: Params): FolderWriter | null => {
+  const writer = writerInMountOf({ state, sessionId, mountId });
+  return writer === null ? null : { sessionId, agentId: writer.id, name: writer.name };
 };

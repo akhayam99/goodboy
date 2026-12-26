@@ -3,6 +3,8 @@ import type { PersonWrite } from './personWrite';
 
 type Params = {
   readonly worktreePath: string;
+  readonly branch: string;
+  readonly head: string;
   readonly baseBranch: string | null;
   readonly path: string;
 };
@@ -20,13 +22,17 @@ export type RestoredFile = {
 export type FileRestoreOutcome =
   | (RestoredFile & { readonly kind: 'restored' })
   | { readonly kind: 'sameAlready' }
-  | { readonly kind: 'changedSince' };
+  | { readonly kind: 'changedSince' }
+  | { readonly kind: 'branchMoved' }
+  | { readonly kind: 'midOperation' };
 
 export const restoreFile = ({
   worktreePath,
+  branch,
+  head,
   baseBranch,
   path,
 }: Params): Promise<PersonWrite<FileRestoreOutcome>> =>
   invokeCommand<PersonWrite<FileRestoreOutcome>>('worktree_restore_file', {
-    args: { worktreePath, baseBranch, path },
+    args: { worktreePath, branch, head, baseBranch, path },
   });
