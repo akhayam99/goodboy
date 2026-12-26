@@ -100,6 +100,8 @@ const seed = ({ look }: Props): void => {
         }))
       : state.providers.map((provider) => ({
           ...provider,
+          ...(look === 'works' &&
+            provider.id === 'codex' && { connection: 'connected' as const, error: null }),
           version: look === 'works' ? '99.0.0' : provider.version,
         })),
     integrationKeyChecks: {

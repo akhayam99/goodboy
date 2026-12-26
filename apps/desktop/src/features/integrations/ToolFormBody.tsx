@@ -23,6 +23,8 @@ export const ToolFormBody = ({ tool, workspaceId, shouldAutoFocus = false }: Pro
       <ConnectTool
         workspaceId={workspaceId}
         tool={tool}
+        hasHead={false}
+        isFlat
         shouldTakeFocus={shouldAutoFocus}
         onDone={release}
       />
