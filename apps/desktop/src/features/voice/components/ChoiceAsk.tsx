@@ -1,7 +1,9 @@
-import { Kbd, SelectableRow, cn } from '@goodboy/ui';
+import { ICON_SIZE, Kbd, SelectableRow, cn } from '@goodboy/ui';
+import { X } from '@goodboy/ui/icons';
 import type { VoicePorts } from '../../commands/voicePorts';
 import { useAppStore } from '../../../store';
 import { isSpokenControlOn } from '../isSpokenControlOn';
+import { NONE_OF_THESE } from '../noneOfThese';
 import { ordinalWordOf } from '../ordinalWordOf';
 import { phraseLanguageOf } from '../phraseLanguageOf';
 import { FLUSH_ROW } from './flushRow';
@@ -24,6 +26,7 @@ type Props = {
   readonly isFloating?: boolean;
   readonly ports: VoicePorts;
   readonly onPick: (params: PickParams) => void;
+  readonly onRefuse: () => void;
 };
 
 export const ChoiceAsk = ({
@@ -34,6 +37,7 @@ export const ChoiceAsk = ({
   isFloating = false,
   ports,
   onPick,
+  onRefuse,
 }: Props) => {
   const word = useAppStore((state) => {
     const plan = state.voicePlan?.id === turnId ? state.voicePlan : null;
@@ -74,6 +78,19 @@ export const ChoiceAsk = ({
             )}
           </SelectableRow>
         ))}
+        <SelectableRow
+          selected={false}
+          {...(isFloating ? {} : { role: 'option' as const, ariaSelected: false })}
+          onClick={onRefuse}
+          className={cn(FLUSH_ROW, 'h-8 min-w-0 items-center gap-tight')}
+        >
+          <span className="flex w-5 shrink-0 justify-center text-muted-foreground">
+            <X size={ICON_SIZE.row} aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1 truncate text-ui text-muted-foreground">
+            {NONE_OF_THESE}
+          </span>
+        </SelectableRow>
       </div>
       {more > 0 ? (
         <p className="text-meta text-faint-foreground">{`${more} more in Search or run`}</p>

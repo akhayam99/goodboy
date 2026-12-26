@@ -2,6 +2,7 @@ import type { SessionId } from '@goodboy/types';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { MAX_GOAL_LENGTH } from '../../companion/actions/startState';
 import { phoneStartLimitOf } from '../../companion/actions/phoneStartLimitOf';
+import { areWordsSaid } from '../areWordsSaid';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import type { LaunchPorts } from './launchNewSession';
@@ -38,6 +39,8 @@ export const sessionStartRunOf = ({ ports }: Params): AnyVoiceCommand =>
       risk: 'confirm',
       undo: 'none',
       verb: 'Start',
+      canRunWhenSaid: true,
+      isSaid: ({ args, said }) => areWordsSaid({ text: args.goal, said }),
       phrases: {
         it: [
           'fai partire un run qui per aggiungere i test della guardia',

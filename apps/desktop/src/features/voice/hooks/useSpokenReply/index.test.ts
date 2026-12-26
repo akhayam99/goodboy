@@ -263,6 +263,59 @@ describe('what is read aloud', () => {
     });
   });
 
+  it('reads the answer that comes after its own question', async () => {
+    renderHook(() => useSpokenReply());
+    await answer({
+      id: 'one',
+      markdown: '',
+      items: [
+        { kind: 'choice', question: 'Which one?', options: ['Acme', 'Northwind'], picked: null },
+      ],
+    });
+    tell('finished');
+    act(() => writeAnswer({ id: 'one', markdown: 'Acme has two open pull requests.' }));
+    await settle();
+
+    expect(spokenTexts()).toEqual(['Which one?', 'Acme has two open pull requests.']);
+  });
+
+  it('reads the answer of the turn that a spoken yes let through', async () => {
+    renderHook(() => useSpokenReply());
+    act(() => {
+      writeAnswer({ id: 'asked', markdown: 'There are 14 worktrees.' });
+      hearPhrase({ id: 'yes' });
+      store.setState((state) => ({
+        voiceHeard:
+          state.voiceHeard === null ? null : { ...state.voiceHeard, answersTurnId: 'asked' },
+      }));
+    });
+    await settle();
+
+    expect(spokenTexts()).toEqual(['There are 14 worktrees.']);
+  });
+
+  it('says in the language of the phrase that it failed or was not understood', async () => {
+    renderHook(() => useSpokenReply());
+    act(() => {
+      hearPhrase({ id: 'one', language: 'it' });
+      store.setState((state) => ({
+        voiceHeard:
+          state.voiceHeard === null ? null : { ...state.voiceHeard, verdict: 'notUnderstood' },
+      }));
+    });
+    await settle();
+    tell('finished');
+    act(() => {
+      hearPhrase({ id: 'two' });
+      store.setState((state) => ({
+        voiceHeard: state.voiceHeard === null ? null : { ...state.voiceHeard, verdict: 'failed' },
+      }));
+    });
+    await settle();
+
+    expect(spokenTexts()).toEqual(['Non ho capito.', "That didn't work."]);
+  });
+
   it('stays silent for a confirm in a language with no voice, and never borrows another', async () => {
     const kit = voiceTestKit({ store });
     renderHook(() => useSpokenReply());

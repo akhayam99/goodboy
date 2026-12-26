@@ -8,7 +8,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'settings.open': 'Open the settings page, optionally on a named section such as models.',
   'palette.open': 'Open Search or run to find or run anything.',
   'assistant.open': 'Open the Goodboy chat pane beside the page; it stays open until closed.',
-  'search.run': 'Search the app or the code for the spoken text.',
+  'search.run':
+    'Search the app or the code for the spoken text, never a website: that is browser.open.',
   'nav.up': 'Go up from this page, to the page of the session it was opened from or to its parent.',
   'workspace.open': 'Switch to another workspace by name.',
   'session.nextNeedsYou':
@@ -47,7 +48,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'session.pinnedDown':
     'Move the pinned session on screen one place down: move the pinned one down is "this".',
   'session.maximize':
-    'Make a session pane fill the whole stage; offered when it is on stage and not maximized.',
+    'Full screen for a session: it fills the stage; offered when it is on stage and not maximized.',
   'session.closePane': 'Close this pane of the split stage, without archiving its session.',
   'session.moveLeft': 'Move a session pane to the left on the stage.',
   'session.moveRight': 'Move a session pane to the right on the stage.',
@@ -82,7 +83,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Send the Lead a request to change its pending plan instead of approving it.',
   'agent.moveToAuto':
     'Hand an agent over to the Lead so the Lead runs it; offered only when it can move.',
-  'agent.open': 'Open the transcript of an agent; not offered when already viewing it.',
+  'agent.open':
+    'Open an agent and what it writes, by its role: the reviewer. The Lead is {"spoken":"the lead"}.',
   'agent.stop': 'Stop an agent that is working on a turn right now.',
   'agent.continue': 'Resume an agent that stopped while working.',
   'agent.message':
@@ -284,7 +286,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Start a new session for an issue or task by key or title: a session for NW-42. No project needed.',
   'chat.send': 'Send a message in a chat, a new one unless a chat is named.',
   'browser.open':
-    'Open any website in the browser by name or address, also to sign in: Figma, localhost:3000; not a bare port.',
+    'Open a website said by name or address, localhost:3000 too, also to sign in. search: words to search in it.',
   'project.detach': 'Remove a project from a session without deleting the project.',
   'chat.new': 'Start a new chat.',
   'chat.rename': 'Change the title of a chat.',

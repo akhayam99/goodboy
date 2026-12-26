@@ -1,17 +1,22 @@
 import type { VoiceHeard } from '../../../store/slices/voice/state';
 import type { AppStore } from '../../../store/store';
+import { isAnsweredAfterAsk } from '../isAnsweredAfterAsk';
 import { isTurnHere } from '../isTurnHere';
 import { openChoiceOf } from '../openChoiceOf';
 import { planHereOf } from '../planHereOf';
 import { recentLanguagesOf } from '../thread/recentLanguagesOf';
 import { replyLanguageOf } from '../thread/replyLanguageOf';
+import { answerHeadlineOf } from '../answerHeadlineOf';
+import { heardTurnIdOf } from '../heardTurnIdOf';
 import { appSentenceOf } from './appSentenceOf';
+import { appSentencesOf } from './appSentencesOf';
 
 export type ReplyTarget = {
   readonly heardId: string;
   readonly key: string;
   readonly markdown: string;
   readonly language: string | null;
+  readonly isAsk: boolean;
 };
 
 type Params = {
@@ -20,13 +25,16 @@ type Params = {
 
 type HeardParams = Params & {
   readonly heard: VoiceHeard;
+  readonly language: string | null;
 };
 
 type LanguageParams = Params & {
   readonly language: string | null;
 };
 
-type Line = Pick<ReplyTarget, 'key' | 'markdown'>;
+type Line = Pick<ReplyTarget, 'key' | 'markdown' | 'isAsk'>;
+
+const RUN_STARTS: ReadonlySet<string> = new Set(['session.start', 'session.startRun']);
 
 const planLineOf = ({ state, language }: LanguageParams): Line | null => {
   const plan = planHereOf({ state });
@@ -37,29 +45,50 @@ const planLineOf = ({ state, language }: LanguageParams): Line | null => {
   return {
     key: `plan:${plan.id}:${step.index}:${step.pending.kind}`,
     markdown: appSentenceOf({ pending: step.pending, args: step.resolved, language }) ?? '',
+    isAsk: true,
   };
 };
 
-const turnLineOf = ({ state, heard }: HeardParams): Line | null => {
-  const turn = state.voiceTurns[heard.id];
-  if (turn === undefined || turn.status === 'running' || !isTurnHere({ state, turnId: heard.id })) {
+const turnLineOf = ({ state, heard, language }: HeardParams): Line | null => {
+  const turnId = heardTurnIdOf({ heard });
+  const turn = state.voiceTurns[turnId];
+  if (turn === undefined || turn.status === 'running' || !isTurnHere({ state, turnId })) {
     return null;
   }
   const open = openChoiceOf({ items: turn.items });
   if (open !== null) {
-    return { key: `choice:${turn.id}:${open.at}`, markdown: open.choice.question };
+    return { key: `choice:${turn.id}:${open.at}`, markdown: open.choice.question, isAsk: true };
   }
   const answer = [...turn.items].reverse().find((item) => item.kind === 'answer');
-  return answer?.kind === 'answer' ? { key: `answer:${turn.id}`, markdown: answer.markdown } : null;
+  const line = { key: `answer:${turn.id}`, isAsk: false };
+  if (answer?.kind === 'answer') {
+    return { ...line, markdown: answer.markdown };
+  }
+  const sentences = appSentencesOf({ language });
+  if (turn.status === 'failed') {
+    return { ...line, markdown: sentences?.failed ?? '' };
+  }
+  if (turn.status !== 'done') {
+    return null;
+  }
+  if (turn.steps.some((step) => step.status === 'done' && RUN_STARTS.has(step.commandId))) {
+    return { ...line, markdown: sentences?.started ?? '' };
+  }
+  const headline = language === 'en' ? answerHeadlineOf({ turn }) : null;
+  return headline === null ? null : { ...line, markdown: headline };
 };
 
-const modelLineOf = ({ state, heard }: HeardParams): Line | null => {
+const modelLineOf = ({ state, heard, language }: HeardParams): Line | null => {
+  const sentences = appSentencesOf({ language });
   if (heard.verdict === 'notUnderstood') {
     return heard.question === undefined
-      ? null
-      : { key: `asked:${heard.id}`, markdown: heard.question };
+      ? { key: `missed:${heard.id}`, markdown: sentences?.missed ?? '', isAsk: false }
+      : { key: `asked:${heard.id}`, markdown: heard.question, isAsk: true };
   }
-  return heard.verdict === 'planned' ? turnLineOf({ state, heard }) : null;
+  if (heard.verdict === 'failed') {
+    return { key: `failed:${heard.id}`, markdown: sentences?.failed ?? '', isAsk: false };
+  }
+  return heard.verdict === 'planned' ? turnLineOf({ state, heard, language }) : null;
 };
 
 export const replyTargetOf = ({ state }: Params): ReplyTarget | null => {
@@ -79,6 +108,9 @@ export const replyTargetOf = ({ state }: Params): ReplyTarget | null => {
     language: heard.language,
     recent: recentLanguagesOf({ state, turnId: heard.id }),
   });
-  const line = planLineOf({ state, language }) ?? modelLineOf({ state, heard });
+  const turn = state.voiceTurns[heardTurnIdOf({ heard })] ?? null;
+  const isAnswered = isAnsweredAfterAsk({ plan: planHereOf({ state }), turn });
+  const asked = isAnswered ? null : planLineOf({ state, language });
+  const line = asked ?? modelLineOf({ state, heard, language });
   return line === null ? null : { ...line, heardId: heard.id, language };
 };

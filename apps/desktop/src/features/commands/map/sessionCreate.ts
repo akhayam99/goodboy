@@ -1,5 +1,6 @@
 import type { ProjectId } from '@goodboy/types';
 import { projectById } from '../../../store/slices/projects/projectIndex';
+import { lensPlace } from '../../../store/slices/navigation/canonicalLocation';
 import { draftGoalText } from '../../../store/slices/sessionDraft/draftGoalText';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
@@ -69,6 +70,10 @@ export const SESSION_CREATE: AnyVoiceCommand = commandFromStoreWrite<CreateArgs>
       });
       if (goal !== '') {
         env.getState().setSessionStartDraft({ sessionId: session.id, text: goal });
+      }
+      const after = env.getState();
+      if (after.currentWorkspaceId === project.workspaceId) {
+        after.navigate({ to: lensPlace({ state: after, sessionId: session.id, lens: null }) });
       }
       return {
         isOk: true,

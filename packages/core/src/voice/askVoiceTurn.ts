@@ -1,6 +1,6 @@
 import { buildVoiceTurn } from './buildVoiceTurn';
 import { parseVoiceTurn } from './parseVoiceTurn';
-import type { VoiceTurnAnswer, VoiceTurnInput } from './voiceTurnTypes';
+import type { VoiceTurnAnswer, VoiceTurnInput, VoiceTurnParsed } from './voiceTurnTypes';
 import type { VoiceComplete, VoicePrompt } from './voiceTypes';
 
 type Params = {
@@ -13,6 +13,9 @@ type RetryParams = {
   readonly prompt: VoicePrompt;
   readonly error: string;
 };
+
+const MEANT_FOR_YOU =
+  'the developer spoke or typed to you on purpose, so the sentence is for you. Answer it, small talk too, with a say call.';
 
 const retryPromptOf = ({ prompt, error }: RetryParams): VoicePrompt => {
   const rejection = [
@@ -29,24 +32,38 @@ const retryPromptOf = ({ prompt, error }: RetryParams): VoicePrompt => {
   };
 };
 
+type AskParams = {
+  readonly prompt: VoicePrompt;
+};
+
+type RejectionParams = {
+  readonly parsed: VoiceTurnParsed;
+  readonly isOpenMic: boolean;
+};
+
+const rejectionOf = ({ parsed, isOpenMic }: RejectionParams): string | null => {
+  if (parsed.kind === 'invalid') {
+    return parsed.error;
+  }
+  return parsed.kind === 'notForMe' && !isOpenMic ? MEANT_FOR_YOU : null;
+};
+
 export const askVoiceTurn = async ({
   input,
   complete,
   doOffset,
 }: Params): Promise<VoiceTurnAnswer> => {
   const prompt = buildVoiceTurn(input);
-  const first = parseVoiceTurn({
-    text: await complete({ prompt }),
-    tools: input.tools,
-    doOffset,
-  });
-  if (first.kind !== 'invalid') {
-    return first;
+  const isOpenMic = input.isOpenMic === true;
+  const ask = async ({ prompt: asked }: AskParams): Promise<VoiceTurnParsed> =>
+    parseVoiceTurn({ text: await complete({ prompt: asked }), tools: input.tools, doOffset });
+  let parsed = await ask({ prompt });
+  let triesLeft = parsed.kind === 'notForMe' ? 2 : 1;
+  let error = rejectionOf({ parsed, isOpenMic });
+  while (error !== null && triesLeft > 0) {
+    parsed = await ask({ prompt: retryPromptOf({ prompt, error }) });
+    error = rejectionOf({ parsed, isOpenMic });
+    triesLeft -= 1;
   }
-  const second = parseVoiceTurn({
-    text: await complete({ prompt: retryPromptOf({ prompt, error: first.error }) }),
-    tools: input.tools,
-    doOffset,
-  });
-  return second.kind === 'invalid' ? { kind: 'notUnderstood' } : second;
+  return parsed.kind === 'invalid' ? { kind: 'notUnderstood' } : parsed;
 };

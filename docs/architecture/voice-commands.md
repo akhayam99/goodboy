@@ -36,6 +36,13 @@ A command that depends on the state it finds can also ask at run time
 `afterMerge` or `resolveOnGithub` always asks, and its undo does not
 (`canUndoUnasked`).
 
+One command can skip the question it would ask: `canRunWhenSaid`, on
+`session.start` and `session.startRun` only. `saidStepOf` confirms the step by
+the phrase itself when the phrase was held or typed (`isOpenMic` is false) and
+`isSaid` finds the goal in the words of the person. A goal with words nobody
+said, an open microphone or a plan with no phrase asks as before. Never set it
+on a command that merges, pushes, sends, deletes or allows.
+
 A command can hand its step to another command once the arguments are resolved
 (`movesTo`, applied by `settledCommandOf` before `pre`). `record.launch` on an
 issue that has a session becomes `record.openSession`, which opens at once.

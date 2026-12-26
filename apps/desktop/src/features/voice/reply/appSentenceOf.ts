@@ -1,7 +1,8 @@
 import type { PendingConfirm, PendingStep } from '../../commands/plan';
 import type { ResolvedArgs } from '../../commands/resolvedArgs';
 import { wordsOf } from '../../commands/resolve/wordsOf';
-import { APP_SENTENCES, type AppSentences } from './appSentences';
+import type { AppSentences } from './appSentences';
+import { appSentencesOf } from './appSentencesOf';
 
 type Params = {
   readonly pending: PendingStep;
@@ -18,8 +19,6 @@ type MergeParams = {
   readonly sentences: AppSentences;
   readonly numbers: ReadonlyArray<number>;
 };
-
-const SENTENCES: ReadonlyMap<string, AppSentences> = new Map(Object.entries(APP_SENTENCES));
 
 const pullRequestNumbersOf = ({ pending, args }: NumbersParams): ReadonlyArray<number> | null => {
   const all = [args, ...(pending.covers ?? []).map((covered) => covered.args)];
@@ -38,8 +37,8 @@ const mergeSentenceOf = ({ sentences, numbers }: MergeParams): string => {
 };
 
 export const appSentenceOf = ({ pending, args, language }: Params): string | null => {
-  const sentences = language === null ? undefined : SENTENCES.get(language);
-  if (sentences === undefined) {
+  const sentences = appSentencesOf({ language });
+  if (sentences === null) {
     return null;
   }
   if (pending.kind === 'clarify') {
