@@ -42,10 +42,9 @@ export type SpineRowData = SpineNode & {
   readonly number: string;
   readonly stateWord: string;
   readonly title: string;
-  readonly model: string | null;
-  readonly time: ReactNode;
-  readonly glyph: ReactNode;
-  readonly provider: ReactNode;
+  readonly mark: ReactNode;
+  readonly head: ReactNode;
+  readonly news: ReactNode;
   readonly action: ReactNode;
   readonly story: ReactNode;
 };

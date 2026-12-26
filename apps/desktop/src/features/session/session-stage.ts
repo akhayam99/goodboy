@@ -7,6 +7,7 @@ import { couldntFixWords, needsYouWords, pushFailedWords } from '../resolve/note
 import { NAMES } from '../../shared/utils/names';
 import { PULL_REQUEST_PRESENTATION } from '../../shared/utils/pullRequestPresentation';
 import type { StatePresentation } from '../../shared/utils/statePresentation';
+import { WORK_STATE_TONE } from '../../shared/utils/workStateTone';
 
 export type AttentionMark = '!' | '?' | 'approval' | 'queue' | 'approved' | 'none';
 
@@ -94,7 +95,7 @@ export const ATTENTION_REASON_META: Record<SessionAttentionReason, AttentionEntr
   }),
   'pr-queued': entryOf({
     icon: 'merge',
-    tone: 'primary',
+    tone: WORK_STATE_TONE.queued,
     mark: 'queue',
     words: NAMES.inMergeQueue,
   }),
@@ -248,11 +249,11 @@ const SESSION_STAGE_ICON: Record<SessionStage, IconGlyph> = {
 };
 
 export const STAGE_TONE: Record<SessionStage, Tone> = {
-  attention: 'warning',
-  running: 'info',
-  review: 'success',
-  building: 'neutral',
-  done: 'merged',
+  attention: WORK_STATE_TONE['needs-you'],
+  running: WORK_STATE_TONE.running,
+  review: WORK_STATE_TONE['in-review'],
+  building: WORK_STATE_TONE.idle,
+  done: WORK_STATE_TONE.merged,
 };
 
 export const ARCHIVED_LANE: StatePresentation = {

@@ -50,10 +50,9 @@ const rowOf = ({
   number: id,
   stateWord: WORDS[state],
   title: `Step ${id}`,
-  model: 'Sonnet 5.5',
-  time: '2m',
-  glyph: null,
-  provider: null,
+  mark: null,
+  head: <span>{`Step ${id}`}</span>,
+  news: <span>{WORDS[state]}</span>,
   action: state === 'needsYou' ? <button type="button">Answer</button> : null,
   story: <p>{`Story of ${id}`}</p>,
 });
@@ -249,10 +248,21 @@ describe('RunSpine', () => {
     expect(answer.closest('[data-spine-head]')).toBeNull();
   });
 
-  it('draws the rail on a row that asks you, without a warm fill', () => {
+  it('draws no side bar and no warm fill on a row that asks you', () => {
     const { container } = render(<Harness />);
-    expect(container.querySelectorAll('[data-spine-rail]')).toHaveLength(1);
-    expect(container.innerHTML).not.toContain('bg-warning/');
+    expect(container.querySelector('[data-spine-rail]')).toBeNull();
+    expect(container.innerHTML).not.toContain('bg-warning');
+  });
+
+  it('keeps the mark of a row and of a message on one line, and a helper one step in', () => {
+    const marker: SpineRowData = { ...rowOf({ id: 'you' }), isMarker: true, title: 'You, 21:12' };
+    const { container } = render(<Harness rows={[...ROWS, marker]} />);
+    const insetOf = (id: string) =>
+      container.querySelector<HTMLElement>(`[data-spine-row="${id}"]`)?.style.paddingLeft;
+    expect([insetOf('3'), insetOf('2.1'), insetOf('you')]).toEqual(['0px', '36px', '']);
+    for (const node of container.querySelectorAll('[data-spine-node]')) {
+      expect(node.parentElement?.className).toContain('grid-cols-[28px_minmax(0,1fr)]');
+    }
   });
 
   it('moves focus with the arrow keys, Home and End, one tab stop', () => {

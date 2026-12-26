@@ -4,6 +4,7 @@ import { useEscapeLayer } from '../../useEscapeLayer';
 import { SpineRow } from './SpineRow';
 import { SpineLanes } from './SpineLanes';
 import { spineGeometryOf } from './spineGeometryOf';
+import { RUN_LANE_X_PX } from './spineLayout';
 import { spineHeadOf } from './spineHeadOf';
 import { spineKeyTargetOf } from './spineKeyTargetOf';
 import type { SpineMenuWrap, SpineOpenParams, SpineRowData } from './spineTypes';
@@ -56,7 +57,7 @@ export const RunSpine = ({
             },
           ];
     });
-    return spineGeometryOf({ nodes });
+    return spineGeometryOf({ nodes, laneXs: RUN_LANE_X_PX });
   }, [rows, ys]);
   const tabStopId =
     currentId !== null && headIds.includes(currentId) ? currentId : (headIds[0] ?? null);
@@ -104,7 +105,7 @@ export const RunSpine = ({
       <ul
         aria-label={label}
         onKeyDown={(event) => handleKeyDown({ event })}
-        className="flex flex-col"
+        className="flex flex-col gap-default"
       >
         {rows.map((row) => (
           <SpineRow

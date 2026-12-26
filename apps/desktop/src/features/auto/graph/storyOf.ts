@@ -1,6 +1,9 @@
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent } from '@goodboy/types';
 import type { AgentRouting } from '../../../store/slices/turn/agentRouting/agentRoutingOf';
+import { closedSentenceOf } from '../closedSentenceOf';
+import { delegationClosedOf } from '../delegationClosedOf';
+import { delegationSentenceOf } from '../delegationSentenceOf';
 import { delegationResultOf } from '../chat/delegationResultOf';
 import { madeOf } from './madeOf';
 import type { RunGraphStartedBy, RunGraphStory } from './runGraphTypes';
@@ -54,8 +57,15 @@ export const storyOf = ({
   const view = delegationResultOf({ result: latest.result });
   const said = view?.envelope?.said ?? '';
   const verdict = view?.envelope?.verdict ?? null;
+  const closed = delegationClosedOf({ delegation: latest });
+  const told =
+    said.trim() === ''
+      ? (view?.summary ??
+        (closed === null ? null : closedSentenceOf({ mark: closed })) ??
+        delegationSentenceOf({ delegation: latest }))
+      : said.trim();
   return {
-    firstLine: said.trim() !== '' ? said.trim() : (view?.summary ?? stateWord),
+    firstLine: told ?? stateWord,
     verdict,
     made: madeOf({ result: latest.result, view, gitlabHosts }),
     startedBy,
