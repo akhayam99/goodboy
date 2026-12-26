@@ -18,8 +18,11 @@ export const isTaskOnBranch = ({ task, projectId, branch }: Params): boolean => 
     return false;
   }
   const taskProjectId = task.projectId ?? null;
+  if (NUMBERED_PER_REPOSITORY.has(task.provider)) {
+    return taskProjectId !== null && taskProjectId === projectId;
+  }
   if (taskProjectId === null || projectId === null || taskProjectId === projectId) {
     return true;
   }
-  return task.scope !== 'branch' && !NUMBERED_PER_REPOSITORY.has(task.provider);
+  return task.scope !== 'branch';
 };

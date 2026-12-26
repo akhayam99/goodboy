@@ -20,9 +20,13 @@ import {
 } from '../testing/runtimeWorld';
 import { createAskAnswerer } from './createAskAnswerer';
 import { leadAsksOf, type LeadAsk } from './leadAsksOf';
-import { AUTO_MERGE_ON } from './runAutoMergeNoteOf';
+import {
+  AUTO_MERGE_ON,
+  MERGE_ASKED,
+  MERGE_SAID_NO,
+  MERGE_WAS_OFF,
+} from './mergeHold/mergeMessageOf';
 import { AUTO_MERGE_REFUSED } from './runMergeOf';
-import { MERGE_ASKED, MERGE_SAID_NO, MERGE_WAS_OFF } from './runMergeResultOf';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const URL = 'https://github.com/harborline/ledger-core/pull/421';
@@ -237,7 +241,11 @@ describe('a goal that asks for a merge in a workspace that never chose', () => {
     await pushNextCommit({ world });
 
     expect(world.state.ports.autoMergesOff).toEqual([
-      { sessionId: AUTO_SEED_SESSION, mountId: LEDGER_MOUNT.id, number: 421 },
+      expect.objectContaining({
+        sessionId: AUTO_SEED_SESSION,
+        mountId: LEDGER_MOUNT.id,
+        number: 421,
+      }),
     ]);
     expect(world.state.ports.pushes.at(-1)?.sha).toBe(NEXT);
     expect(world.state.ports.autoMerges).toHaveLength(1);
@@ -266,7 +274,7 @@ describe('a goal that asks for a merge in a workspace that never chose', () => {
     await runScribe({ world });
     await answerIt({ world, answer: 'allow' });
     const pushed = world.state.ports.pushes.length;
-    world.state.ports.setAutoMergeOffOutcome(new Error('GitHub did not answer.'));
+    world.state.ports.setAutoMergeReadFailure(new Error('GitHub did not answer.'));
     await pushNextCommit({ world });
 
     expect(world.state.ports.pushes).toHaveLength(pushed);
@@ -282,7 +290,7 @@ describe('a goal that asks for a merge in a workspace that never chose', () => {
     const world = await worldOf();
     await runScribe({ world });
     await answerIt({ world, answer: 'allow' });
-    world.state.ports.setAutoMergeOffOutcome('was_off');
+    world.state.ports.setAutoMergeNow({ isOn: false, enabledAt: null });
     await pushNextCommit({ world });
 
     expect(world.state.ports.pushes.at(-1)?.sha).toBe(NEXT);

@@ -15,6 +15,7 @@ use crate::live_child::{
 };
 use crate::proc::spawn::{spawn_command, StdinMode};
 use crate::providers::cli_args::{turn_args, turn_stdin};
+use crate::providers::once_allows::UsedFolder;
 use crate::turn_backlog::{AttachSnapshot, TurnBacklog};
 use crate::turn_delivery::{DeliveryClaim, DeliveryRegistry, DeliveryRun};
 use crate::turn_live::{LiveTurns, SpawningGuard, SpawningRuns};
@@ -540,6 +541,14 @@ fn spawn_one<E: TurnEmitter>(
     args: SpawnOneArgs<'_>,
 ) -> Result<String, TurnError> {
     ensure_working_dir(args.working_dir)?;
+    let used_folder = match args.once_allows.is_empty() {
+        true => None,
+        false => UsedFolder::for_run(&std::env::temp_dir(), args.run_id),
+    };
+    let args = SpawnOneArgs {
+        once_allows: used_folder.as_ref().map_or(&[], |_| args.once_allows),
+        ..args
+    };
     let program = args.acp_run.map_or(args.binary, |run| run.command.as_str());
     let mut command = crate::path_env::command(program);
     command.current_dir(args.working_dir);
@@ -758,6 +767,7 @@ fn spawn_one<E: TurnEmitter>(
             backlog_clone.finish(&run_id_owned);
         }
         crate::live_work::end_run(&run_id_owned);
+        drop(used_folder);
         drop(lease_guards);
         drop(turn_process);
     });

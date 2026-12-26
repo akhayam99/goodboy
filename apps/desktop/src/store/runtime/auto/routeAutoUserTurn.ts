@@ -1,5 +1,6 @@
 import { CHECK_STATE, READ_FAILED } from '../../slices/notifications/errorRecovery';
 import type { UserOrigin } from '@goodboy/core/auto';
+import { oncePatternText } from '@goodboy/core/permissions';
 import { brandId } from '@goodboy/types';
 import type {
   Agent,
@@ -15,7 +16,6 @@ import type {
 import { askDenialEventOf } from '../../slices/permissions/askDenialEventOf';
 import { deniedPromptOf } from '../../slices/permissions/deniedPromptOf';
 import type { AnsweredAsk } from '../../../features/permissions/askBatchOf';
-import { heldOnceAllowsOf } from '../../slices/permissions/heldOnceAllowsOf';
 import { heldReasonsOf } from '../../slices/permissions/heldReasonsOf';
 import { resolvedAsksAtWrite } from '../../slices/permissions/resolvedAsksAtWrite';
 import { scopedReadGrantsOf } from '../../slices/permissions/scopedReadGrantsOf';
@@ -102,7 +102,14 @@ const askDenialOf = ({ get, input, agentId }: DeniedParams) => {
     held,
     text: withHeldAnswers({ held, prompt: denied }),
     grants: scopedReadGrantsOf({
-      grants: [...(input.permissionOnceAllows ?? []), ...heldOnceAllowsOf({ held })],
+      grants: [
+        ...(input.permissionOnceAllows ?? []),
+        ...held
+          .filter((ask) => ask.decision === 'allow' && ask.scope === 'once')
+          .flatMap(
+            ({ toolName, input: asked }) => oncePatternText({ toolName, input: asked }) ?? [],
+          ),
+      ],
     }),
   };
 };

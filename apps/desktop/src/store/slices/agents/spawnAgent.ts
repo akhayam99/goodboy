@@ -399,7 +399,7 @@ const runSpawn = async ({ set, get, sessionId, session, args }: Params): Promise
     planToConsume = null;
     let hasStarted = false;
     let planUse: Promise<void> | null = null;
-    const usePlan = (): Promise<void> => {
+    const takePlan = (): Promise<void> => {
       if (kickoffPlan === null) {
         return Promise.resolve();
       }
@@ -438,7 +438,7 @@ const runSpawn = async ({ set, get, sessionId, session, args }: Params): Promise
         ...(args.mountId !== undefined && { mountId: args.mountId }),
         onStarted: () => {
           hasStarted = true;
-          void usePlan().finally(releasePlan);
+          void takePlan().finally(releasePlan);
           args.onKickoffAccepted?.();
         },
         handoff:
@@ -463,7 +463,7 @@ const runSpawn = async ({ set, get, sessionId, session, args }: Params): Promise
           args.onKickoffAccepted?.();
         }
         if (hasStarted || result?.isLaneQueued === true) {
-          await usePlan();
+          await takePlan();
           releasePlan();
           return;
         }
@@ -472,7 +472,7 @@ const runSpawn = async ({ set, get, sessionId, session, args }: Params): Promise
       })
       .catch(async (error: unknown) => {
         if (hasStarted) {
-          await usePlan();
+          await takePlan();
         }
         releasePlan();
         if (isReportedError(error)) {

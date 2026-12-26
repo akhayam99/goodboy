@@ -46,6 +46,7 @@ export const lintTsConfig = ({ files, tsconfigRootDir }) =>
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
       'react-hooks/exhaustive-deps': 'error',
+      'react-hooks/rules-of-hooks': 'error',
       'regexp/no-super-linear-backtracking': 'error',
     },
   });

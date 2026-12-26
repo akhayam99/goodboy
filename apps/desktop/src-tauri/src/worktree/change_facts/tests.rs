@@ -169,3 +169,73 @@ fn a_file_that_acts_by_itself_is_not_kept() {
         assert!(!keeps_change(&repo, Path::new(path)), "{path}");
     }
 }
+
+#[test]
+fn a_text_git_does_not_have_is_told_apart_for_every_change() {
+    let (_, repo) = repository("saved");
+    let edited = |path: &str| change_facts(&repo, Path::new(path), false);
+    assert!(edited("src/refund.ts").is_kept);
+    assert!(!edited("src/refund.ts").is_saved);
+    commit(&repo);
+    assert!(edited("src/refund.ts").is_saved);
+    std::fs::write(repo.join("src/refund.ts"), "not saved\n").unwrap();
+    assert!(!edited("src/refund.ts").is_saved);
+    assert!(edited("src/new.ts").is_saved);
+}
+
+#[test]
+fn the_first_hook_of_a_folder_that_is_set_and_not_there_yet_acts_by_itself() {
+    let (_, repo) = repository("new-hooks");
+    git(&repo, &["config", "core.hooksPath", "tools/hooks"]).unwrap();
+    assert!(!keeps_change(&repo, Path::new("tools/hooks/pre-commit")));
+    assert!(!keeps_change(&repo, Path::new("Tools/Hooks/pre-commit")));
+    assert!(keeps_change(&repo, Path::new("tools/hooks-old/pre-commit")));
+}
+
+#[cfg(unix)]
+#[test]
+fn the_file_such_a_path_links_to_acts_by_itself() {
+    use std::os::unix::fs::symlink;
+    let (_, repo) = repository("links");
+    write(&repo, "config/claude.json");
+    write(&repo, "config/other.json");
+    write(&repo, "scripts/pre-commit");
+    write(&repo, "shared/after.sh");
+    write(&repo, "agents/settings.json");
+    std::fs::create_dir_all(repo.join(".claude")).unwrap();
+    std::fs::create_dir_all(repo.join(".git/hooks")).unwrap();
+    symlink("../config/claude.json", repo.join(".claude/settings.json")).unwrap();
+    symlink("../shared", repo.join(".claude/hooks")).unwrap();
+    symlink("agents", repo.join(".codex")).unwrap();
+    symlink(
+        "../../scripts/pre-commit",
+        repo.join(".git/hooks/pre-commit"),
+    )
+    .unwrap();
+    for path in [
+        "config/claude.json",
+        "shared/after.sh",
+        "shared/new.sh",
+        "agents/settings.json",
+        "scripts/pre-commit",
+        ".claude/settings.json",
+    ] {
+        assert!(!keeps_change(&repo, Path::new(path)), "{path}");
+    }
+    assert!(keeps_change(&repo, Path::new("config/other.json")));
+}
+
+#[test]
+fn a_name_the_disk_reads_as_such_a_file_acts_by_itself() {
+    let (_, repo) = repository("folding");
+    for path in [
+        ".mcp.j\u{17f}on",
+        ".hu\u{17f}ky/pre-commit",
+        ".hus\u{212a}y/pre-push",
+        ".MCP.JSON",
+        "./.claude//settings.json",
+    ] {
+        assert!(!keeps_change(&repo, Path::new(path)), "{path}");
+    }
+    assert!(keeps_change(&repo, Path::new("docs/città.md")));
+}

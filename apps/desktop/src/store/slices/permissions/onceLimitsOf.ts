@@ -5,16 +5,18 @@ import type { AppState } from '../../types';
 import { sessionById } from '../sessions/sessionIndex';
 import { shownToolModeOf } from './shownToolModeOf';
 
+export type OnceLimitsState = Pick<
+  AppState,
+  | 'sessions'
+  | 'sessionPhaseRuns'
+  | 'workspaces'
+  | 'workspaceValues'
+  | 'autoTreeViews'
+  | 'runRouting'
+>;
+
 type Params = {
-  readonly state: Pick<
-    AppState,
-    | 'sessions'
-    | 'sessionPhaseRuns'
-    | 'workspaces'
-    | 'workspaceValues'
-    | 'autoTreeViews'
-    | 'runRouting'
-  >;
+  readonly state: OnceLimitsState;
   readonly sessionId: SessionId | null;
   readonly agentId: AgentId | null;
   readonly runId: ProviderRunId;

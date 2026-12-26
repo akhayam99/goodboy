@@ -1,21 +1,15 @@
 import type { ResultMergeAsk } from '@goodboy/core/auto';
 import { listAutoDelegations, type AutoDelegation } from '@goodboy/db';
 import type { SessionId } from '@goodboy/types';
-import { formatError } from '@goodboy/ui';
 import type { AgentVerbContext } from '../verbContext';
 import { latestMergeOf } from './latestMergeOf';
+import { MERGE_ASKED, mergeMessageOf } from './mergeHold/mergeMessageOf';
+import { placeOfDelegation } from './mergeHold/placeOfDelegation';
+import { withMergeHeld } from './mergeHold/withMergeHeld';
 import { runAutoMergeNoteOf } from './runAutoMergeNoteOf';
 import type { RunMerge } from './runMergeOf';
 
-export const MERGE_ASKED =
-  'The user is asked once in the chat whether it merges when its checks pass. Wait for the answer.';
-
-export const MERGE_SAID_NO = 'It does not merge by itself: the user said no for this pull request.';
-
 const MERGE_SAID_YES = 'The user already said yes to the merge of this commit.';
-
-export const MERGE_WAS_OFF =
-  'It does not merge by itself: its auto-merge was turned off after the user said yes.';
 
 const IS_DRAFT = 'It does not merge by itself: it is a draft.';
 
@@ -59,32 +53,28 @@ export const runMergeResultOf = async ({
     const note = await runAutoMergeNoteOf({ ctx, method, sessionId, mountId, number, sha });
     return { note, ask: null };
   }
+  const heldBack = await withMergeHeld<string | null>({
+    ctx,
+    place: placeOfDelegation({ delegation, sessionId, mountId }),
+    sha,
+    push: async () => null,
+    isOnline: () => true,
+    refused: ({ reason }) => reason,
+  });
+  if (heldBack !== null) {
+    return { note: heldBack, ask: null };
+  }
   const delegations = await listAutoDelegations({ db: ctx.db, treeId: delegation.treeId });
   const before = latestMergeOf({
     delegations: delegations.filter((candidate) => candidate.id !== delegation.id),
     mountId,
     number,
-  });
-  if (before?.merge.state === 'declined') {
-    return { note: MERGE_SAID_NO, ask: { state: 'declined', method, sha } };
+  })?.merge;
+  if (before?.state === 'declined' || before?.state === 'off' || before?.state === 'turning_off') {
+    return { note: mergeMessageOf({ state: before.state }), ask: { ...before, sha } };
   }
-  if (before?.merge.state === 'off') {
-    return { note: MERGE_WAS_OFF, ask: { state: 'off', method, sha } };
-  }
-  if (before?.merge.state === 'on' && before.merge.sha === sha) {
-    return { note: MERGE_SAID_YES, ask: { state: 'on', method, sha } };
-  }
-  if (before?.merge.state === 'on') {
-    try {
-      if ((await ctx.ports.turnOffAutoMerge({ sessionId, mountId, number })) === 'was_off') {
-        return { note: MERGE_WAS_OFF, ask: { state: 'off', method, sha } };
-      }
-    } catch (error) {
-      return {
-        note: `Its auto-merge for an older commit is still on: ${formatError(error)}`,
-        ask: null,
-      };
-    }
+  if (before?.state === 'on' || before?.state === 'turning_on') {
+    return { note: MERGE_SAID_YES, ask: before };
   }
   if (isDraft) {
     return { note: IS_DRAFT, ask: null };

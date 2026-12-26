@@ -5622,7 +5622,7 @@
       "count": 1
     },
     "@typescript-eslint/naming-convention": {
-      "count": 5
+      "count": 4
     }
   },
   "apps/desktop/src/features/workspace/components/StageBoard/lanes.test.tsx": {

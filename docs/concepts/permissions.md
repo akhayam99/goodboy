@@ -42,17 +42,21 @@ workspace, project or session, and the most specific rule that fits wins.
   (`Read(//dir/**)`, the only form a read-only role keeps).
 - The grant covers the act on the card and nothing more (`oncePatternText`). A
   command or a read path with none of `*`, `?`, `(`, `)`, `[`, `]`, `,`, a
-  backslash or a line break is a plain CLI rule. Any other one is an exact act
-  that no rule text can say, so it goes through a hook that compares the whole
-  text ([permission-modes.md](../providers/permission-modes.md#an-exact-allow-on-claude)).
+  backslash or a line break has a plain text. Any other one is an exact act
+  that no rule text can say. Both go through a hook that compares the whole
+  text and says yes once ([permission-modes.md](../providers/permission-modes.md#an-exact-allow-on-claude)).
   An edit and a call of any other tool are named by their whole input the same
   way, so another change to the same file asks again.
 - Where no rule names the call, the allow lasts until the turn ends, and the
   button, the voice and the phone say so with the same words, from `onceWordsOf`:
   "Allow reads in apps/billing until this turn ends". That is a search in a
-  folder, a tool with an odd name, in Read only any tool that is not a read, since
+  folder, a tool with an odd name, in Read only a command or any other tool, since
   the CLI ignores the hook there, and every tool of an ACP agent, whose turn only
   compares names (`onceLimitsOf`).
+- A yes is for the agent that asked (`onceGrantOf`). If the next turn runs on
+  another one, another ACP agent included, `grantsForTurnOf` drops it and the card
+  asks again. For an ACP agent it covers that one title and no longer or shorter
+  one.
 - An agent that only reads throws away a yes for anything but a read. Its card has
   no Allow and says why (`isReadingAgentOf`).
 - After an allowed edit the agent is told to make exactly that change, since
@@ -146,7 +150,8 @@ An `Edit`, `Write` or `MultiEdit` is drawn as its changed lines under the path
 (`editChangesOf`), not as JSON. One of another shape shows its whole input.
 
 - A change that Changes can take back shows up to 40 changed lines, then how many
-  are not shown with **Show all**, and Allow is there without it.
+  are not shown with **Show all**, and Allow is there without it. Over a text Git
+  doesn't have as it is now, Allow waits until no changed line is hidden.
 - Any other change follows the rule of a command, whole first. So does every
   change until the answer came, and one whose check failed.
 - `worktree_change_facts` says which it is. Changes can't take back a file outside
@@ -155,8 +160,10 @@ An `Edit`, `Write` or `MultiEdit` is drawn as its changed lines under the path
   Git doesn't have as it is now.
 - It says so too of a file that acts by itself: the settings and hooks of the
   agents, git hooks and pipelines. The list is `acts_by_itself.rs`, on top of the
-  files the trust of a repository counts. A script of `package.json` is ordinary
-  code.
+  files the trust of a repository counts. It holds for a hooks folder that is not
+  there yet, for the file or folder such a path links to, and for a name the disk
+  reads as one of them (`as_the_disk_reads`). A script of `package.json` is
+  ordinary code.
 - A `Write` over a file shows the lines that go away. Where the text there can't
   be read, or may hold secrets, the card says that they aren't shown.
 - Lines far from a change fold to how many stay the same. A screen reader hears
@@ -204,7 +211,8 @@ refused (a writer timeout, say), the decisions are saved and the next turn of
 any origin carries them (`resolvedAsksAtWrite`), after a reload too. The answers
 read at the write are `resolvedAsks`, which the fallback and limit retries of
 `recoverTurnFailure` and Retry on a failed turn (`retryAsksOf`) resend with the
-once grants. The answer paths and the Lead's delivered turn pass
+once grants. If the failed attempt already called a tool, the once grants stay
+behind and the card asks again (`answersLeftOf`). The answer paths and the Lead's delivered turn pass
 `NO_RESOLVED_ASKS`, since their text already says it.
 
 ## The Permissions page

@@ -1,4 +1,5 @@
 import { onceWordsOf, toolClassOf, type OnceLimits } from '@goodboy/core/permissions';
+import { changeCountsOf } from '../../permissions/commandText/changeCountsOf';
 import { hasUnknownBashField } from '../../permissions/commandText/hasUnknownBashField';
 import { hasUnseenCharacters } from '../../permissions/commandText/hasUnseenCharacters';
 import { isOutsideSandbox } from '../../permissions/commandText/isOutsideSandbox';
@@ -36,6 +37,8 @@ export type PhoneRequest = Readonly<{
   text: string;
   isWhole: boolean;
 }>;
+
+const UNDO_RULE = 'You can allow it here only if you can undo it in Changes.';
 
 const READ_FIELDS: ReadonlySet<string> = new Set(['file_path', 'offset', 'limit', 'pages']);
 
@@ -83,9 +86,18 @@ const sentOf = ({ toolName, input, folder }: Params): Sent => {
     sentFieldOf({ input, key: 'file_path' }) ?? sentFieldOf({ input, key: 'notebook_path' });
   if (file !== null && (toolClass === 'edit' || toolName === 'Read')) {
     const sent = sentPathOf({ path: file, folder });
-    const isAllSaid =
-      toolClass === 'edit' || Object.keys(Object(input)).every((key) => READ_FIELDS.has(key));
-    return { ...sent, text: `${toolName} ${sent.text}`, isExact: sent.isExact && isAllSaid };
+    const named = `${toolName} ${sent.text}`;
+    if (toolClass === 'edit') {
+      const counts = changeCountsOf({ toolName, input });
+      return counts === null
+        ? { ...sent, text: named, isExact: false }
+        : {
+            ...sent,
+            text: `${named}, ${counts.added} ${counts.added === 1 ? 'line' : 'lines'} added, ${counts.removed} removed. ${UNDO_RULE}`,
+          };
+    }
+    const isAllSaid = Object.keys(Object(input)).every((key) => READ_FIELDS.has(key));
+    return { ...sent, text: named, isExact: sent.isExact && isAllSaid };
   }
   if (toolClass === 'read' && typeof input === 'object' && input !== null) {
     const { path: _path, ...rest }: Record<string, unknown> = { ...input };

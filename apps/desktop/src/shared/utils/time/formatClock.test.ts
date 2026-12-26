@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { usePinnedTimeZone } from '../../../test/usePinnedTimeZone';
+import { pinTimeZone } from '../../../test/pinTimeZone';
 import { formatClock } from './formatClock';
 
-usePinnedTimeZone({ timeZone: 'Asia/Kolkata' });
+pinTimeZone({ timeZone: 'Asia/Kolkata' });
 
 describe('formatClock', () => {
   it('shows a 24 hour clock with no marker and no seconds', () => {
