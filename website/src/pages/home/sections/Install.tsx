@@ -3,6 +3,7 @@ import './SectionHead.css';
 import { useEffect, useRef, useState } from 'react';
 import { CtaNote } from '../../../components/CtaNote';
 import { DownloadLink } from '../../../components/DownloadLink';
+import { Landscape } from '../../../components/Landscape';
 import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
 import { SITE } from '../../../lib/site';
@@ -42,7 +43,8 @@ export const Install = () => {
   };
 
   return (
-    <section className="install" id="install" aria-labelledby="install-title">
+    <section className="install scape" id="install" aria-labelledby="install-title">
+      <Landscape time="dawn" />
       <div className="shell installShell">
         <div className="installHead">
           <h2 id="install-title" className="sectionTitle" data-reveal="">
@@ -143,6 +145,12 @@ export const Install = () => {
                 Download for Linux
               </DownloadLink>
             )}
+            <a
+              href={SITE.demo}
+              {...trackAttributes({ event: 'demo_click', params: { cta_location: 'install' } })}
+            >
+              Try it in your browser
+            </a>
           </p>
         </div>
       </div>

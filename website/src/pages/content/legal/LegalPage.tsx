@@ -15,6 +15,7 @@ type Props = {
 
 export const LegalPage = ({ crumbs, title, lead, updated, sections }: Props) => (
   <ContentPage
+    time="night"
     crumbs={crumbs}
     title={title}
     lead={lead}

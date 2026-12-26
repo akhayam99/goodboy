@@ -150,6 +150,7 @@ const docPages = (): readonly ContentPageEntry[] =>
         <DocArticle
           crumbs={crumbs}
           doc={doc}
+          docs={FEATURE_DOCS}
           bodyHtml={renderMarkdown({ source: doc.body, directory: 'docs/features' })}
           clusterId={CLUSTER_OF_AREA.get(doc.area) ?? null}
           previous={FEATURE_DOCS[index - 1] ?? null}

@@ -3,7 +3,7 @@ import { trackAttributes } from './trackAttributes';
 type Params = {
   readonly os: 'macos' | 'linux';
   readonly packageName: 'dmg' | 'appimage' | 'deb' | 'rpm';
-  readonly location: 'hero' | 'models' | 'install';
+  readonly location: 'nav' | 'hero' | 'models' | 'install';
   readonly version: string;
 };
 

@@ -3,6 +3,7 @@ import { ContentPage } from './ContentPage';
 
 export const NotFound = () => (
   <ContentPage
+    time="night"
     crumbs={[]}
     title="This page isn't here"
     lead="The link may be old, or the page has moved. Try one of these instead."
