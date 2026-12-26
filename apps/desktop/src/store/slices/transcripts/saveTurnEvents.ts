@@ -4,6 +4,7 @@ import {
   type PendingTurnEventInsert,
 } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { waitMs } from '../../../shared/utils/waitMs';
 
 const RETRY_DELAYS_MS = [100, 400, 1600];
 const SPLIT_LIMIT_MS = 5000;
@@ -23,19 +24,10 @@ type SplitParams = {
   readonly error: unknown;
 };
 
-type WaitParams = {
-  readonly ms: number;
-};
-
 export type TurnEventsSaveResult = {
   readonly lost: Rows;
   readonly error: unknown;
 };
-
-const wait = ({ ms }: WaitParams): Promise<void> =>
-  new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
 
 const withoutDeletedAgents = async ({ rows }: RowsParams): Promise<Rows> => {
   const agentIds = [...new Set(rows.map((row) => row.agentId))];
@@ -88,7 +80,7 @@ export const saveTurnEvents = async ({
     error = caught;
   }
   for (const ms of RETRY_DELAYS_MS) {
-    await wait({ ms });
+    await waitMs({ ms });
     try {
       await insertLate({ rows });
       return { lost: [], error };
