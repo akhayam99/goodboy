@@ -6,9 +6,11 @@ import type {
   ResolveAttemptPhase,
   SessionId,
   WorktreeRemovalMode,
+  WorktreeRemovalReason,
 } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { terminalsInFolder } from '../../../features/terminal/terminalsInFolder';
+import { IGNORED_FILES_REASON } from '../../../features/worktree/ignoredFilesReason';
 import { removeWorktreeChecked } from '../../../features/worktree/worktree';
 import type { AppState } from '../../types';
 import { trimTrailingSeparators } from '../terminal/terminalOwner';
@@ -132,6 +134,13 @@ export const mountCleanupBlockers = ({
   return blockers;
 };
 
+type RemovalReasonParams = {
+  readonly reasons: ReadonlyArray<WorktreeRemovalReason>;
+};
+
+const removalReasonOf = ({ reasons }: RemovalReasonParams): string =>
+  reasons.map((reason) => (reason === 'ignored-files' ? IGNORED_FILES_REASON : reason)).join(', ');
+
 export const cleanupMountDirectory = async ({
   get,
   target,
@@ -166,7 +175,7 @@ export const cleanupMountDirectory = async ({
     });
     if (result.kind === 'kept') {
       return {
-        decision: { kind: 'kept', path, reason: result.reasons.join(', ') },
+        decision: { kind: 'kept', path, reason: removalReasonOf({ reasons: result.reasons }) },
         diskState: 'present',
       };
     }

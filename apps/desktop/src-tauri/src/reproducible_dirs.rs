@@ -96,6 +96,33 @@ pub(crate) fn is_reproducible_at_top(name: &str) -> bool {
     scope_of(name).is_some()
 }
 
+const TOOL_CACHE_DIRS: &[&str] = &[
+    ".cache",
+    ".parcel-cache",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".svelte-kit",
+    ".nuxt",
+    ".angular",
+];
+
+const REBUILT_FILES: &[&str] = &[".DS_Store", ".eslintcache"];
+
+const REBUILT_EXTENSION: &str = ".tsbuildinfo";
+
+pub(crate) fn is_rebuilt_dir(name: &str) -> bool {
+    scope_of(name).is_some() || TOOL_CACHE_DIRS.contains(&name)
+}
+
+pub(crate) fn is_rebuilt_at_any_depth(name: &str) -> bool {
+    is_dependency(name) || TOOL_CACHE_DIRS.contains(&name)
+}
+
+pub(crate) fn is_rebuilt_file(name: &str) -> bool {
+    REBUILT_FILES.contains(&name) || name.ends_with(REBUILT_EXTENSION)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -138,6 +165,8 @@ mod tests {
             ".gradle",
         ] {
             assert!(is_output_at_top(name), "{name}");
+            assert!(is_rebuilt_dir(name), "{name}");
+            assert!(!is_rebuilt_at_any_depth(name), "{name}");
             assert!(is_skipped_in_walk(name), "{name}");
             assert!(!is_dependency(name), "{name}");
         }
@@ -152,12 +181,29 @@ mod tests {
     }
 
     #[test]
+    fn a_tool_cache_counts_as_rebuilt_and_changes_no_other_reader() {
+        for name in TOOL_CACHE_DIRS {
+            assert!(is_rebuilt_dir(name), "{name}");
+            assert!(is_rebuilt_at_any_depth(name), "{name}");
+            assert!(!is_reproducible_at_top(name), "{name}");
+            assert!(!is_skipped_in_walk(name), "{name}");
+        }
+        for name in [".DS_Store", ".eslintcache", "tsconfig.tsbuildinfo"] {
+            assert!(is_rebuilt_file(name), "{name}");
+        }
+        for name in [".env.local", "local.db", "notes.txt", "server.log"] {
+            assert!(!is_rebuilt_file(name), "{name}");
+        }
+    }
+
+    #[test]
     fn a_name_that_is_not_listed_is_never_reproducible() {
         for name in ["src", "notes", "Coverage", ".git", ".goodboy"] {
             assert!(!is_dependency(name), "{name}");
             assert!(!is_output_at_top(name), "{name}");
             assert!(!is_skipped_in_walk(name), "{name}");
             assert!(!is_reproducible_at_top(name), "{name}");
+            assert!(!is_rebuilt_dir(name), "{name}");
         }
     }
 }

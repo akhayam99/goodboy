@@ -101,6 +101,7 @@ export type WorktreeRemovalReason =
   | 'staged-changes'
   | 'unstaged-changes'
   | 'untracked-files'
+  | 'ignored-files'
   | 'unmerged-conflicts'
   | 'operation-in-progress'
   | 'writer-lease-held'

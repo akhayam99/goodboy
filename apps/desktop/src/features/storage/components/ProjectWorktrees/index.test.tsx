@@ -113,6 +113,8 @@ const factsFor = ({ requests }: FactsRequest): ReadonlyArray<WorktreeFolderFacts
       localOnlyCommits: 0,
       changedFiles: isDirty ? 2 : 0,
       changedSample: isDirty ? 'src/rounding.rs' : null,
+      ignoredFiles: 0,
+      ignoredSample: null,
       reasons: isDirty ? ['unstaged-changes'] : [],
       verdict: isDirty ? 'dirty' : 'safe',
     };
