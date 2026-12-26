@@ -1665,12 +1665,9 @@ describe('actions run against the real store', () => {
     seed({ agents: [], branch: '' });
     useAppStore.setState({ sessionArtifacts: {} });
     expect(placementOf()).toBe('palette');
-    useAppStore.setState({
-      sessionPhaseRuns: { [SESSION]: [] },
-      sessionArtifacts: { [SESSION]: [] },
-      sessionPlans: { [SESSION]: [] },
-      sessionProjectMounts: { [SESSION]: [] },
-    });
+    const none = { [SESSION]: [] };
+    useAppStore.setState({ sessionPhaseRuns: none, sessionArtifacts: none });
+    useAppStore.setState({ sessionPlans: none, sessionProjectMounts: none });
     expect(placementOf()).toBe('everywhere');
   });
 
