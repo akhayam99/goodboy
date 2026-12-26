@@ -225,7 +225,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
       setNotice(null);
     },
     onCleared: ({ tabId, cleared }) => {
-      end({ kind: 'busy' });
+      end({ kinds: ['busy'] });
       refresh();
       if (shownLiveIdRef.current === tabId) {
         setNotice(recordsClearedText({ cleared, workspace: workspaceName }));
@@ -460,7 +460,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
         .then(
           (cleared) => {
             refresh();
-            end({ kind: 'busy' });
+            end({ kinds: ['busy'] });
             if (shownLiveIdRef.current === tabId) {
               setNotice(dataClearedText({ cleared, workspace: workspaceName }));
             }
@@ -621,10 +621,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     lends,
     showError: ({ error: failure }) => fail({ error: failure }),
     failView: ({ error: failure }) => fail({ error: failure, isFromView: true }),
-    settleView: () => {
-      end({ kind: 'view' });
-      end({ kind: 'busy' });
-    },
+    settleView: () => end({ kinds: ['view', 'busy'] }),
     shownLiveId:
       shownLiveId === undefined || isLiveAsleep({ liveId: shownLiveId }) ? null : shownLiveId,
   };

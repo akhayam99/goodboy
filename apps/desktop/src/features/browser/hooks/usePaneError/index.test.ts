@@ -30,7 +30,7 @@ describe('usePaneError', () => {
   it('takes the busy line away at once when the clear answers', () => {
     const { result } = renderHook(() => usePaneError());
     act(() => result.current.fail({ error: BUSY }));
-    act(() => result.current.end({ kind: 'busy' }));
+    act(() => result.current.end({ kinds: ['busy'] }));
 
     expect(result.current.error).toBeNull();
   });
@@ -38,8 +38,8 @@ describe('usePaneError', () => {
   it('keeps an error that is not over', () => {
     const { result } = renderHook(() => usePaneError());
     act(() => result.current.fail({ error: GONE }));
-    act(() => result.current.end({ kind: 'busy' }));
-    act(() => result.current.end({ kind: 'view' }));
+    act(() => result.current.end({ kinds: ['busy'] }));
+    act(() => result.current.end({ kinds: ['view'] }));
     act(() => {
       vi.advanceTimersByTime(60_000);
     });

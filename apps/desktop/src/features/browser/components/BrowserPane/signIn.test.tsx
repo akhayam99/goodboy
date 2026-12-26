@@ -171,11 +171,7 @@ describe('the sign-in notice of the browser', () => {
   it('stays silent on a public page whose own calls are refused', async () => {
     shownUrl = 'https://www.search.example/results?q=northwind';
     await renderPane();
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Edit address, Start, search.example' }),
-      ).toBeTruthy(),
-    );
+    await screen.findByRole('button', { name: 'Edit address, Start, search.example' });
     await waitFor(() =>
       expect(storySpies.tauriInvoke.mock.calls.some(([name]) => name === READ)).toBe(true),
     );

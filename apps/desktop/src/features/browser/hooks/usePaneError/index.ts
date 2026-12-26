@@ -15,7 +15,7 @@ type FailParams = {
 };
 
 type EndParams = {
-  readonly kind: PaneErrorKind;
+  readonly kinds: ReadonlyArray<PaneErrorKind>;
 };
 
 type PaneError = {
@@ -40,8 +40,8 @@ export const usePaneError = (): PaneError => {
     setState({ text: browserFailureText({ error }), kind });
   }, []);
 
-  const end = useCallback(({ kind }: EndParams) => {
-    setState((current) => (current?.kind === kind ? null : current));
+  const end = useCallback(({ kinds }: EndParams) => {
+    setState((current) => (current !== null && kinds.includes(current.kind) ? null : current));
   }, []);
 
   useEffect(() => {
