@@ -458,13 +458,13 @@ describe('StoragePage', () => {
     Object.assign(state, { storageFolders: [ignored] });
     render(<StoragePage />);
     const row = screen.getByTestId('storage-folder-row');
-    expect(within(row).getByText('2 ignored files only here')).toBeDefined();
+    within(row).getByText('2 ignored files only here');
 
     fireEvent.click(within(row).getByRole('button', { name: 'More actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /Remove anyway/ }));
 
     const confirm = screen.getByRole('group', { name: /2 ignored files will be lost/ });
-    expect(within(confirm).getByText(/^\.env\.local and 1 more are ignored by git/)).toBeDefined();
+    within(confirm).getByText(/^\.env\.local and 1 more are ignored by git/);
     fireEvent.click(within(confirm).getByRole('button', { name: 'Remove folder' }));
 
     expect(state.removeStorageFolders).toHaveBeenCalledWith({

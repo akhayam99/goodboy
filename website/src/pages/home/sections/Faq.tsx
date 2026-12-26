@@ -1,6 +1,7 @@
 import './Faq.css';
 import './SectionHead.css';
 import { SITE } from '../../../lib/site';
+import { FaqItem } from './FaqItem';
 import { HOME_FAQ } from './HOME_FAQ';
 
 export const Faq = () => (
@@ -11,37 +12,19 @@ export const Faq = () => (
           {HOME_FAQ.heading}
         </h2>
         <p className="faqContact" data-reveal="">
-          Or ask us at <a href={`mailto:${SITE.controller.email}`}>{SITE.controller.email}</a>
+          Or ask us at <a href={`mailto:${SITE.contact}`}>{SITE.contact}</a>
         </p>
       </div>
       <div className="faqList">
         {HOME_FAQ.items.map((item) => (
-          <details key={item.question} className="faqItem">
-            <summary>
-              <h3>{item.question}</h3>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="M8 3v10M3 8h10" />
-              </svg>
-            </summary>
-            <div className="faqAnswer">
-              <p>{item.answer}</p>
-              {item.link === undefined ? null : (
-                <a className="refLink" href={item.link.href}>
-                  {item.link.label}
-                </a>
-              )}
-            </div>
-          </details>
+          <FaqItem key={item.question} question={item.question}>
+            <p>{item.answer}</p>
+            {item.link === undefined ? null : (
+              <a className="refLink" href={item.link.href}>
+                {item.link.label}
+              </a>
+            )}
+          </FaqItem>
         ))}
       </div>
     </div>

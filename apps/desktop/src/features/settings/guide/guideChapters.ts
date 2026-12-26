@@ -278,7 +278,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Pull request',
-        desc: 'The line under the title says whether it can merge. A short list says what is left, next step first, with a button on each row. Add reviewers or merge the ways the host allows; with none yet, a create form offers Write with Scribe.',
+        desc: 'One line says if it can merge, a list what is left, next step first. Add reviewers or merge the ways the host allows; with none yet, a create form offers Write with Scribe.',
       },
       {
         term: 'Runs',

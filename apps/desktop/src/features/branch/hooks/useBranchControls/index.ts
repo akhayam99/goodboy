@@ -84,6 +84,11 @@ const NO_FACTS: Pick<PullRequestFacts, 'checks' | 'hasConflicts'> = {
   hasConflicts: false,
 };
 
+const SAID_ON_PAGE: ReadonlySet<string> = new Set([
+  'pullRequest.mergeWhenGreen',
+  'diff.removeWorktree',
+]);
+
 const NO_PATHS: ReadonlyArray<string> = [];
 
 const NO_ONLINE: ReadonlyArray<OnlineCommit> = [];
@@ -473,7 +478,10 @@ export const useBranchControls = ({
         });
         return;
       }
-      controlsOf(action)?.trigger({ actionId: action.actionId });
+      controlsOf(action)?.trigger({
+        actionId: action.actionId,
+        isSaidOnPage: SAID_ON_PAGE.has(action.actionId),
+      });
     },
     [busyStepId, controlsOf, runStep, sessionId],
   );

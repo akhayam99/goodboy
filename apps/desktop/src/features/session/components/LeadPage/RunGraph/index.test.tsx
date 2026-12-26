@@ -356,7 +356,7 @@ describe('RunGraph', () => {
   it('folds a big finished request, says who was in it and opens it on a click', () => {
     render(<Harness view={seedFinished({ count: 5 })} />);
 
-    const fold = screen.getByRole('button', { name: '5 agents, 5 done' });
+    const fold = screen.getByRole('button', { name: /^5 agents, \S+ to \S+, 5 done$/ });
     expect(fold.textContent).toContain('5 Scouts');
     expect(rowButtons()).toHaveLength(1);
 

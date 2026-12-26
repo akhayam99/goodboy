@@ -1,5 +1,5 @@
 .footer {
-  background: var(--band);
+  background: var(--bg);
 }
 
 .footerInner {
@@ -32,8 +32,8 @@
 .footerBrand p {
   max-width: 30ch;
   margin-top: 2px;
-  font: 400 14px/22px var(--sans);
-  color: var(--t3);
+  font: 400 15px/23px var(--sans);
+  color: var(--t2);
 }
 
 .footerBrand p a {
@@ -59,13 +59,13 @@
 
 .footerTitle {
   margin-bottom: 12px;
-  font: 600 16px/24px var(--sans);
+  font: 580 15px/24px var(--sans);
   color: var(--t1);
 }
 
 .footerColumn a {
-  font: 400 16px/44px var(--sans);
-  color: var(--t3);
+  font: 450 15px/36px var(--sans);
+  color: var(--t2);
   transition: color 0.16s ease-out;
 }
 

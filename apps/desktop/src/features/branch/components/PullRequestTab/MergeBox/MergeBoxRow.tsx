@@ -76,7 +76,14 @@ export const MergeBoxRow = ({ row, verbs, note = null, onOpen }: Props) => {
           className={cn('shrink-0', tintClasses(row.tone).icon)}
         />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="min-w-0 text-ui text-foreground">{row.title}</span>
+          <span
+            className={cn(
+              'min-w-0 text-ui',
+              row.tone === 'neutral' ? 'text-foreground' : tintClasses(row.tone).text,
+            )}
+          >
+            {row.title}
+          </span>
           {detail === null || detail === '' ? null : (
             <span className="min-w-0 text-meta text-muted-foreground">{detail}</span>
           )}

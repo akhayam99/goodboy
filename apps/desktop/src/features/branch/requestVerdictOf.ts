@@ -6,6 +6,7 @@ import { countNoun } from '../../shared/utils/countNoun';
 import { namedListOf } from '../../shared/utils/namedListOf';
 import { onlineAheadLineOf } from './onlineAheadLineOf';
 import { ordinalOf } from '../../shared/utils/ordinalOf';
+import { NAMES } from '../../shared/utils/names';
 import type { PullRequestPresentationState } from '../../shared/utils/pullRequestPresentation';
 import type { BranchStep, BranchStepKind } from './branchStepOf';
 
@@ -368,17 +369,17 @@ const VERDICT_WORDS: Readonly<Record<RequestVerdictKind, (params: FactsParams) =
     short: 'Merged',
   }),
   closed: ({ facts }) => ({
-    tone: 'neutral',
+    tone: 'danger',
     long: withAgeOf({ facts, word: 'Closed without merging', link: ', ' }),
     short: 'Closed',
   }),
   queued: ({ facts }) => ({
-    tone: 'info',
+    tone: 'warning',
     long:
       facts.queuePosition === null
-        ? 'In the merge queue'
-        : `In the merge queue, ${ordinalOf({ n: facts.queuePosition })}`,
-    short: 'In the queue',
+        ? NAMES.inMergeQueue
+        : `${NAMES.inMergeQueue}, ${ordinalOf({ n: facts.queuePosition })}`,
+    short: NAMES.inMergeQueue,
   }),
   armed: ({ facts }) => ({
     tone: 'info',
@@ -402,13 +403,13 @@ const VERDICT_WORDS: Readonly<Record<RequestVerdictKind, (params: FactsParams) =
     short: `${countNoun({ count: Math.max(facts.waitingFixes, 1), one: 'fix', many: 'fixes' })} ready`,
   }),
   draft: ({ facts }) => ({
-    tone: 'neutral',
+    tone: 'draft',
     long: draftLongOf({ facts }),
     short:
       failingCountOf({ facts }) > 0 ? `Draft, ${failedWordOf({ facts }).toLowerCase()}` : 'Draft',
   }),
   toFix: ({ facts }) => ({
-    tone: 'warning',
+    tone: failingCountOf({ facts }) > 0 ? 'danger' : 'warning',
     long: `Can't merge yet: ${namedListOf({ items: thingsToFixOf({ facts }) })}`,
     short: toFixShortOf({ facts }),
   }),
@@ -418,7 +419,7 @@ const VERDICT_WORDS: Readonly<Record<RequestVerdictKind, (params: FactsParams) =
     short: notCommittedOf({ facts }),
   }),
   toPush: ({ facts }) => ({
-    tone: 'warning',
+    tone: facts.step === 'retryPush' ? 'danger' : 'warning',
     long: toPushLongOf({ facts }),
     short: facts.step === 'retryPush' ? 'Push failed' : 'Not pushed',
   }),
@@ -457,13 +458,13 @@ const VERDICT_WORDS: Readonly<Record<RequestVerdictKind, (params: FactsParams) =
     long: `${askedForChangesOf({ facts })} asked for changes, and they are in`,
     short: 'Ask again',
   }),
-  notAsked: () => ({
-    tone: 'neutral',
+  notAsked: ({ facts }) => ({
+    tone: facts.review === 'review_required' ? 'warning' : 'neutral',
     long: 'Nobody has been asked to review it',
     short: 'No review yet',
   }),
   waiting: ({ facts }) => ({
-    tone: 'info',
+    tone: isWaitingOnChecks({ facts }) ? 'info' : 'success',
     long: waitingLongOf({ facts }),
     short: waitingShortOf({ facts }),
   }),

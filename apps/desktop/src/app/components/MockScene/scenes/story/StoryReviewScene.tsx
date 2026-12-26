@@ -3,7 +3,8 @@ import { useAppStore } from '../../../../../store';
 import { branchPlace } from '../../../../../store/slices/navigation/place';
 import { WorkspaceFrame } from '../audit/WorkspaceFrame';
 import { MOUNT_TARGET } from '../resolveSeed';
-import { STORY_REVIEW_SESSION, openStoryFixDrawer, seedStoryReview } from './storyReviewSeed';
+import { showStoryBranch } from './storyBranchWorld';
+import { STORY_REVIEW_SESSION, seedStoryReview } from './storyReviewSeed';
 
 export const StoryReviewScene = () => {
   const [isReady, setIsReady] = useState(false);
@@ -11,6 +12,7 @@ export const StoryReviewScene = () => {
   useEffect(() => {
     const { navigate } = useAppStore.getInitialState();
     seedStoryReview();
+    showStoryBranch({ phase: 'asked' });
     useAppStore.setState({ navigate });
     navigate({
       to: branchPlace({
@@ -19,7 +21,6 @@ export const StoryReviewScene = () => {
         tab: 'comments',
       }),
     });
-    openStoryFixDrawer();
     setIsReady(true);
   }, []);
 

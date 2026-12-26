@@ -1,4 +1,5 @@
 import { countNoun } from '../../shared/utils/countNoun';
+import { MERGE_NOW_WORD } from '../review/prMergeReadiness';
 import { NAMES } from '../../shared/utils/names';
 import type { IconGlyph } from '@goodboy/ui/icons';
 import {
@@ -335,7 +336,10 @@ const stepPrimaryOf = ({
     case 'bringIn':
       return diffAction({ id: 'diff.bringOriginIn' });
     case 'openRequest':
-      return diffAction({ id: 'diff.createPullRequest' });
+      return (
+        diffAction({ id: 'diff.createPullRequest' }) ??
+        (canDiffPush({ diff, hasOpenRebaseStop }) ? diffAction({ id: BRANCH_PUSH_ROW }) : null)
+      );
     case 'resolve':
       return diffAction({ id: 'diff.resolveConflicts' });
     case 'markReady':
@@ -472,7 +476,10 @@ const stepActionsOf = ({ ...facts }: Params): HeadActions => {
   if (primary === null) {
     return { steps, step, primary: null, secondary: null };
   }
-  if (step === 'removeWorktree' && primary.blockedReason !== null) {
+  if (step === 'removeWorktree' || step === 'archiveSession') {
+    return { steps, step, primary: null, secondary: null };
+  }
+  if (step === 'reopen') {
     return { steps, step, primary: null, secondary: primary };
   }
   const isPushStep = step === 'push' || (step === 'retryPush' && facts.state === 'queued');
@@ -502,24 +509,36 @@ const byStepOf = ({ steps, facts }: ByStepParams): BranchStepVerbs =>
         }),
   );
 
-type AutoMergeParams = DiffStopParams & Pick<Params, 'pullRequest'>;
+type AutoMergeParams = DiffStopParams & Pick<Params, 'pullRequest' | 'mergeLabel'>;
 
-const autoMergeOf = ({ pullRequest, ...stop }: AutoMergeParams): BranchPrimary | null => {
+const autoMergeOf = ({
+  pullRequest,
+  mergeLabel,
+  ...stop
+}: AutoMergeParams): BranchPrimary | null => {
   const cancel = find({ actions: pullRequest, id: 'pullRequest.cancelAutoMerge' });
   if (cancel !== null) {
     return fromAction({ source: 'pullRequest', action: cancel });
   }
   const merge = find({ actions: pullRequest, id: 'pullRequest.mergeWhenGreen' });
-  if (merge === null || merge.blockedReason !== null || isRebaseStopped(stop)) {
+  if (isRebaseStopped(stop)) {
     return null;
   }
-  return { ...fromAction({ source: 'pullRequest', action: merge }), note: AUTO_MERGE_NOTE };
+  if (merge === null) {
+    const early = find({ actions: pullRequest, id: 'pullRequest.merge' });
+    return early !== null && early.blockedReason === null && early.description === MERGE_NOW_WORD
+      ? fromAction({ source: 'pullRequest', action: early, label: mergeLabel, icon: GitMerge })
+      : null;
+  }
+  return merge.blockedReason === null
+    ? { ...fromAction({ source: 'pullRequest', action: merge }), note: AUTO_MERGE_NOTE }
+    : null;
 };
 
 export const branchActionsOf = ({ ...facts }: Params): BranchActions => {
   const actions = stepActionsOf(facts);
   const byStep = byStepOf({ steps: actions.steps, facts });
-  const secondary = actions.secondary ?? autoMergeOf(facts);
+  const secondary = actions.secondary ?? (actions.step === null ? autoMergeOf(facts) : null);
   return { ...actions, secondary, byStep };
 };
 

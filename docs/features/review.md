@@ -11,7 +11,7 @@ Turn review comments into commits without writing the fixes yourself. Check the 
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-light.webp" alt="The Review tab of the Branch page for PR #318 with Open 8 and Resolved 1, the Fixing 4 of 4 chip and the Answer button, and the comments grouped as Needs you 5, Working and Done, each with its state at the right">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Bulk actions
 
@@ -71,10 +71,10 @@ To give an open Lead on the same branch one more open comment, pick **Send to Le
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-comment-states-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-comment-states-light.webp" width="532" alt="The comment list of the Branch page grouped as Needs you 6, Working, Done and Left open on GitHub, each row with its author, age, file and line, and its state at the right: Question, Push failed, Fix ready or Open">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-comment-states-light.webp" width="656" alt="The comment list of the Branch page grouped as Needs you 6, Working, Done and Left open on GitHub, each row with its author, age, file and line, and its state at the right: Question, Push failed, Fix ready or Open">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Run from a comment
 
@@ -190,7 +190,7 @@ If the worktree has no dependencies installed or reads them from another folder,
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-light.webp" alt="The Review tab of the Branch page with the Push confirm open above its header: Push 2 commits to hl/fix-duplicate-credit?, 1 fix in 1 new commit, 1 reply, 1 thread resolved on GitHub, the two commits, 1 comment needs you first, with Cancel and Push buttons, next to the comment the fix answers">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Replies in your voice
 
@@ -235,7 +235,7 @@ Click a branch under **Projects** in a session, and the Branch page opens on **P
 
 #### Tabs
 
-The tabs under the title are **Pull request**, **Changes**, **Comments**, **Checks**, **Commits** and **Runs**. Each tab shows its count in gray, and uses color only for what needs you, such as the comments that need you and the checks that fail.
+The tabs under the title are **Pull request**, **Changes**, **Comments**, **Checks**, **Commits** and **Runs**. Each tab shows its count, with added lines in green and removed lines in red. Color also marks what needs you, such as the comments that need you and the checks that fail.
 
 A branch row on the Overview opens the tab its state names:
 
@@ -270,7 +270,9 @@ What passes stands on one line at the end: **6 checks passed · Approved by kenj
 
 Under the list, the description is a card with its author and age. A long description folds behind **Show the full description**, and it also folds after five lines behind **Show all**. It sits in a column of comfortable width beside the reviewers and the issues it closes. You can rename the pull request, edit the description and ask for reviewers there.
 
-The activity is one timeline, with each item's age at the right. A person's item shows their face. Every other item shows the same quiet mark as the session logs: red for failing checks, amber for threads that need you and a plain check for passing ones. Pushes by one person in a row fold into one line, such as **nadia-p pushed 5 commits in 2 pushes**. Each review app folds into one row.
+**Conversation** is one timeline with what people wrote, in full, on GitHub, GitLab and Bitbucket. Pushes and check results between two comments fold into one line, and each review app keeps one row. A dot marks what is new since your last visit.
+
+Write in the box at the end and press **⌘Enter**. The line under it says where it goes and as who. If the host refuses, your text stays and the button reads **Retry**, and Goodboy never sends it twice. **Reply** answers that person, and **Start a run** hands the comment to an agent.
 
 Beside it stand two things:
 
@@ -316,6 +318,17 @@ While commits are only on your machine and no comment waits, **Push 3 commits** 
 
 The page shows the pull request of the branch you opened, even while a rebase runs on it or the session writes to another branch. The form for a new pull request appears only when the host reports none for that branch.
 
+#### After the merge
+
+The page goes to the **Pull request** tab and says **What is left**:
+
+- **Delete folder and branch**, with the size it frees. When a file isn't committed, a commit is nowhere else or an agent works there, it says so and keeps everything. **Undo** brings the branch back in a fresh folder.
+- **Move to Done** for the ticket.
+- The next pull request of a series.
+- **Archive session**, when no other branch is open.
+
+**Merge when checks pass** takes one press, with the way you merged last in that repository. It becomes **Cancel auto-merge**. In a menu it still asks.
+
 #### A branch with no pull request
 
 A branch with no pull request gets its own page. It shows the branch name, whether it's pushed, a declined pre-push hook when there is one, and then the form.
@@ -330,10 +343,10 @@ A branch with no pull request gets its own page. It shows the branch name, wheth
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-pr-page-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-pr-page-light.webp" alt="The Conversation tab of the Branch page for hl/fix-duplicate-credit under the session Stop retried webhooks posting a second credit, between the tabs Conversation, Changes, Review 9, Checks 1, Commits and Runs, with #318 into main by nadia-p and the Fix checks button, the Not ready to merge card listing 1 check failing, Changes requested by omar-t and 3 commits behind main, the reviewers, the checks, the author, the linked issue, the description with its Edit button and the start of the activity">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-pr-page-light.webp" width="749" alt="The Conversation tab of the Branch page for hl/fix-duplicate-credit, titled Stop retried webhooks posting a second credit, with the tabs Conversation, Changes, Review 9, Checks 1, Commits and Runs, #318 into main by nadia-p and the Fix checks button, the Not ready to merge card listing 1 check failing, Changes requested by omar-t and 3 commits behind main, the reviewers, the checks, the author, the linked issue, the description with its Edit button and the start of the activity">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Work behind a branch
 
@@ -382,7 +395,7 @@ Read the branch against its base in **Changes**, in one column or two. The chang
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-diff-light.webp" alt="The Changes tab of the Branch page for hl/fix-duplicate-credit with a diff of ledgerClient.ts and postCredit.ts, each file header with Viewed and Comment, Viewed 0 of 6 and Next above the diff, and on the left a filter box and the changed files in a tree with their added and removed lines">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 Switch the list from **Changed** to **All files** to see the whole worktree in the same tree, with the changed files marked. An unchanged file opens in place, with **Back to the changes**, and it's still open on that project after a window reload. The project and branch chip at the start of the toolbar picks another branch.
 
@@ -402,7 +415,7 @@ The review goes to the pull request of the branch on screen, or the one you pick
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-write-light.webp" alt="The Changes diff with the Review panel open: Line comments 1 for src/webhooks/applyWebhook.ts:26, a Verdict of Comment, Approve or Request changes, an optional Summary, GitHub shows it as one review, and a Submit comments button" width="800">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 **Also in this area**
 
@@ -437,7 +450,7 @@ This part is for contributors and agents who change the feature.
 - Run end actions: `reviewComment.resolveRunNote` closes a note with `closeResolvedNote`, and `reviewComment.reopenRunNote` reopens it. `reviewComment.replyFromRun` calls `replyFromCommentRun`. It reads the mount's worktree status, refuses while commits wait to be pushed, then calls `replyAndResolveThread` (`replyFromCommentRun.test.ts`). `reviewComment.keepOpen` leaves the comment open. `sendChangeToCommentRun` queues the new text and only then settles the change (`sendChangeToCommentRun.sqlite.test.ts`, scenes `u47-comment-run-finished`, `-stopped`, `-changed`).
 - Send to Lead: `reviewComment.addToRun` offers the newest open Lead on the comment's mount (`joinableCommentRunsOf`, `commentMountIdOf`). `addToCommentRun` appends the thread with `addAgentSourceThread`, a single SQL statement that skips a known id and refuses a stopped or done run. It then queues the quote for the Lead and drains the queue, so an idle Lead reads it now. The queued message carries the thread, and removing it before the Lead reads it frees the comment (`releaseSourceThread`). A queue that cannot be saved removes the thread again (`addToCommentRun.sqlite.test.ts`).
 - Needs a run: the fixer ends a thread with `<<comment-needs-run threadId="..." reason="...">>`, parsed in `packages/core/src/context/marker-parsing.ts`. `resolveTurnPatchOf` fails only that thread with a `needs_run:` reason, `persistResolveTurn` records the cause `needs_a_run`, and `reconcileResolveAttempts` never files it as `app_closed`. `failureSentence` reads the thread reason first, `isFixableThread` keeps it out of the bulk counts, `NeedsRunNote` draws the line and `runGoalOf` ends the goal with the finding.
-- Activity marks: `activityRowOf` gives a person's item a face and every other item a `WorkNode` state. `ActivityLeadMark` draws it with `look="quiet"`. `PullRequestActivity` puts the age in the `ActivityMeta` time column, on a 1px `border-soft` spine.
+- Conversation marks: `activityRowOf` gives a person's item a face and every other item a `WorkNode` state. `ActivityLeadMark` draws it with `look="quiet"`. `EventsRow` puts the age in the `ActivityMeta` time column, on a 1px `border-soft` spine.
 - The list: `mergeBoxOf` builds the rows from `RequestVerdictFacts` and orders them by `branchStepsOf`, the list whose first entry is the header step.
 - Next step: `branchStepOf` picks the Branch header step on every tab, from the comment facts of `useBranchReview` and the check chain of `useBranchCheckStep`. `checkChainActionOf` runs Fix checks, Apply fix and Push fix for the header and the Overview row alike. `AnalyzedCheckWork` draws a check agent on its row with `ItemWorkLine`, `checkTabLiveOf` names the dot on Checks. `commentWorkOf` gives a comment Fixing or Queued with its place, and `CommentWorkLine` draws it on the row. `FixRunCount` counts a batch in the comments bar and `commentTabLiveOf` names the dot on Review. `useHeldReviewGroups` keeps each comment in its group while the tab stays open.
 - Landing: every row of a run that landed in the working tree carries `isInWorkingTree` and no sha, a pull request comment of a mixed run included. `markWorkingTreeLanding` keeps the head the fix landed on, and `isWorkingTreeLanding` drops the mark once the worktree head moved past it (`noteAndCommentLane.test.ts`). The sha link of a landed fix opens the Commits tab. `isNotApplied` on a candidate swaps the row to **Apply again**, and `notAppliedWhy` picks the sentence for a moved branch or for lines of yours that changed.

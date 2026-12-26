@@ -416,7 +416,7 @@ describe('deriveSessionStage', () => {
       reason: 'draft PR #1',
       attention: null,
       addsFact: true,
-      prState: 'open',
+      prState: 'draft',
     });
   });
 

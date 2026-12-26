@@ -15,8 +15,10 @@ export const addDemoOverlay = ({ answers }: Params): void => {
   const isDispatcher = Reflect.get(internals, 'isGoodboyDemo') === true;
   const fallback: Invoke | null = typeof previous === 'function' && !isDispatcher ? previous : null;
   Reflect.set(internals, 'invoke', async (command: string, ...rest: ReadonlyArray<unknown>) => {
-    if (command in answers) {
-      return answers[command];
+    const answer = answers[command];
+    const given = typeof answer === 'function' ? answer({ payload: rest[0] }) : answer;
+    if (command in answers && (typeof answer !== 'function' || given !== undefined)) {
+      return given;
     }
     return fallback === null ? undefined : fallback(command, ...rest);
   });

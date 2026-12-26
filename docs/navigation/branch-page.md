@@ -100,7 +100,7 @@ names the repository when the session has several.
 1. **The title**, the one h1, on one line and the same on every tab, Changes with a file
    open included: the name of the pull request, or the branch name without one.
 2. **The answer** (`BranchHeadLine`). With a pull request the line starts with the
-   verdict ([below](#the-verdict)), then the number, the branch and `into` the base.
+   icon of its state and the verdict ([below](#the-verdict)), then the number, the branch and `into` the base.
    Under 720px the branch leaves first, then the number. Without a pull request it reads
    `3 commits, only on this Mac`, `Up to date with origin` or `Rebasing`. `into
 main` is a button (`BranchTarget`) on your own live request where the host can
@@ -117,6 +117,13 @@ On a pull request you can edit, a click on the title, or `E` on the first tab (s
 is an inline notice with Retry (`BranchTitleNote`).
 
 ### The verdict
+
+Calm is no decoration, not no colour. A state shows its colour on the icon and on its
+word, never on a box or a border: the icon from `pullRequestStateToneOf`, the word from
+the tone of the verdict. Draft is gray, in review, approved and ready green, in the
+queue amber, merged purple, closed or failed red, running blue, and what waits for you
+yellow. The rows of the first tab, the reviewers and the conversation follow the same
+rule.
 
 `requestVerdictOf` gives one answer: a kind, a tone, a long sentence for the line and a
 short one for every other place. The Overview row, the Projects row and the Workspace
@@ -228,13 +235,14 @@ you is on it (counted for the shown request only, `pullRequestThreadsOf`), on a
 queued or merged one, or while a banner holds the next action. On someone else's
 open request the step is `Write a review` (`pullRequest.writeReview`).
 
-The second button is `Merge when checks pass` (`pullRequest.mergeWhenGreen`) while the
+The second button is `Merge when checks pass` (`pullRequest.mergeWhenGreen`), one press
+with the last way to merge and only when nothing else is left, while the
 running checks are the one thing missing, on GitHub only: its tooltip and its question
 say that GitHub does the merge. While it is on, the same place holds `Cancel
 auto-merge` (`autoMergeOf`).
 
 Without a pull request the comment steps come first, then `Open pull request`
-(`diff.createPullRequest`), or `Resolve N conflicts` when the prediction finds one. On the
+(`diff.createPullRequest`), or `Push` when no connected host can open one, or `Resolve N conflicts` when the prediction finds one. On the
 first tab the form's own button leads, and the header steps down, unless a text waits.
 
 **`openBranchRequest` is the one store action that opens a request.** The caller names
@@ -247,19 +255,29 @@ other commits, it changes nothing and answers `needs-form`.
 
 ### After the merge
 
-1. `Delete folder and branch` while the folder is there (`diff.removeWorktree`); its confirm
-   shares `mountCleanUpWordsOf` with Clean up: the folder and local branch go, the
-   pull request stays, and the branch on origin stays unless the after-merge setting
-   removes it.
-2. Undo on its toast brings the branch back from the keep ref (on origin too if it
-   was there), and `attachMount` rebuilds the worktree in a fresh folder, so ignored
-   files do not return.
-3. A blocker such as an open terminal draws it disabled in the secondary with the
-   reason, and a refusal keeps the step; `Archive session` then waits in `⋯`.
-4. Once the last folder is gone the step is `Archive session` on the session
-   (`session.archive`, `hasRemovedMergedMountOf`, every host), unless another open
-   branch keeps it away. `diff.archiveSession` confirms only while agents run, else
-   it offers Undo.
+The header has no button after a merge. The page goes to the first tab when you merged
+here (`useFirstTabAfterMerge`), and `WhatIsLeft` takes the place of the list. Each row
+shows only while it is true:
+
+1. **The folder and the branch**: `Delete folder and branch` (`diff.removeWorktree`). It
+   asks nothing here, because the row says the size and that installed packages and build output go too, and
+   that the branch on origin goes when the after-merge setting says so. In a row menu the
+   question stays (`mount.cleanUp`).
+2. **The ticket**: `HL-204 is still In progress`, with `Move to Done` (`moveTrackerAction`).
+3. **The next one of the series**: `#331 comes next` (`nextInSeriesOf`).
+4. **The session**: `Archive session`, only when no other branch is open
+   (`hasOtherOpenBranchOf`).
+
+- The delete is `runAfterMergeCleanup`. It refuses, says why and keeps everything when a
+  file isn't committed, a file git ignores exists only there (it names it), a commit is not in the base, an agent works there, the branch
+  moved, or Goodboy did not create the branch. The other rows still work.
+- `DeletedLine` says what went, with `Undo` (`restoreFolderAndBranch`): the branch comes
+  back from the keep ref and the folder is made again, so ignored files do not return.
+  When it was not pressed here and the after-merge setting is on, the line names the setting.
+- The page stays on the merged branch once its folder is gone (`removedMountOf`).
+- With no row it reads `Nothing. This branch is done.`
+- A closed request keeps `Reopen` as a grey button in the header, and `Close branch` with
+  its question on the page (`ClosedBranch`).
 
 ### Merge readiness
 
@@ -275,8 +293,9 @@ One rule decides the step, the line, the list and the merge action
 - Caveats: comments that need you and a live fix run. The companion's `mergePr`
   asks the same function and refuses on a caveat too, with the same unpushed count.
 - The merge confirm is an inline panel with a method picker (`ActionConfirm.choice`,
-  `ChoiceCards`): `Squash and merge` (`One commit on main`), `Merge commit`,
-  `Rebase and merge`; squash by default when allowed, and a forbidden method
+  `ChoiceCards`): `Squash and merge` (`5 commits become one commit on main`), `Merge with a
+merge commit`, `Rebase and merge`. The last way is kept per repository
+  (`mergeMethodMemory`, browser storage), else the first one allowed, and a forbidden method
   disabled with its reason (`Turned off in payments-api`). Merging raises one plain
   `info` toast with no Follow. The box is in
   [branch-conversation.md](branch-conversation.md#the-list).
@@ -344,7 +363,8 @@ door resolver drops a section the state lacks.
 
 ## The counts on the tabs
 
-Each tab carries its count in faint ink, colour only for what wants you, computed
+Each tab carries its count in faint ink, with added lines green, removed lines red
+and colour for what wants you, computed
 once (`branchTabFactsOf`, on `worktreeEntryFactsOf`, for the tab and its page head).
 
 - A slot reads nothing until the current branch's data arrives, and nothing at

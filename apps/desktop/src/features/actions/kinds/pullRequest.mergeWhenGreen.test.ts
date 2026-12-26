@@ -9,6 +9,8 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { branchActionsOf } from '../../branch/branchPrimary';
+import { NO_COMMENT_FACTS } from '../../branch/branchStepOf';
 import { PULL_REQUEST_KIND } from './pullRequest';
 import { pullRequestFacts } from './pullRequestFacts';
 import { resolveActions } from '../resolveActions';
@@ -80,9 +82,10 @@ beforeEach(async () => {
 type FactsParams = {
   readonly host?: PullRequestHost;
   readonly pr?: Partial<PullRequestState>;
+  readonly canMergeAtOnce?: boolean;
 };
 
-const factsOf = ({ host = 'github', pr = {} }: FactsParams = {}) =>
+const factsOf = ({ host = 'github', pr = {}, canMergeAtOnce = false }: FactsParams = {}) =>
   pullRequestFacts({
     sessionId: SESSION.id,
     host,
@@ -100,13 +103,37 @@ const factsOf = ({ host = 'github', pr = {} }: FactsParams = {}) =>
     viewer: null,
     writeInFlight: null,
     isScribeWriting: false,
+    canMergeAtOnce,
   });
 
-const visibleOf = ({ host, pr }: FactsParams = {}) =>
-  resolveActions({
-    definitions: PULL_REQUEST_KIND.actions,
-    facts: factsOf({ host, pr }),
-  }).find((action) => action.id === ACTION_ID);
+const actionsOf = ({ ...params }: FactsParams = {}) =>
+  resolveActions({ definitions: PULL_REQUEST_KIND.actions, facts: factsOf(params) });
+
+const visibleOf = ({ ...params }: FactsParams = {}) =>
+  actionsOf(params).find((action) => action.id === ACTION_ID);
+
+const headOf = ({ ...params }: FactsParams = {}) =>
+  branchActionsOf({
+    diff: [],
+    pullRequest: actionsOf(params),
+    session: [],
+    review: {
+      accepted: 0,
+      failed: 0,
+      replies: 0,
+      isPushing: false,
+      push: { state: 'idle', count: 0 },
+    },
+    comments: NO_COMMENT_FACTS,
+    checks: { isFailing: false, isAwaitingRun: false, chain: 'none' },
+    checkNote: null,
+    hasPullRequest: true,
+    state: 'open',
+    nextStep: null,
+    hasConflicts: false,
+    hasOpenRebaseStop: false,
+    mergeLabel: 'Squash and merge',
+  }).secondary;
 
 const ACTION = PULL_REQUEST_KIND.actions.find((action) => action.id === ACTION_ID);
 
@@ -157,6 +184,30 @@ describe('merge when green', () => {
     expect(visibleOf({ pr: { checks: 'success' } })).toBeUndefined();
     expect(visibleOf({ pr: { isAutoMerge: true } })).toBeUndefined();
     expect(visibleOf({ pr: { isDraft: true, state: 'draft' } })).toBeUndefined();
+  });
+
+  it('offers auto-merge in the head only where GitHub waits for the checks', () => {
+    expect(headOf()).toMatchObject({ actionId: ACTION_ID, label: 'Merge when checks pass' });
+    expect(headOf({ canMergeAtOnce: true })).toMatchObject({
+      actionId: 'pullRequest.merge',
+      label: 'Squash and merge',
+      note: "The checks still run, and GitHub doesn't wait for them",
+    });
+    expect(visibleOf({ canMergeAtOnce: true })).toBeUndefined();
+  });
+
+  it('asks before a merge that the running checks do not hold', () => {
+    const merge = actionsOf({ canMergeAtOnce: true }).find(({ id }) => id === 'pullRequest.merge');
+
+    expect(merge?.blockedReason).toBeNull();
+    expect(merge?.confirm).toMatchObject({
+      description:
+        "The checks still run, and GitHub doesn't wait for them. This can't be undone here.",
+      confirmLabel: 'Merge anyway',
+    });
+    expect(actionsOf().find(({ id }) => id === 'pullRequest.merge')?.blockedReason).toContain(
+      'still running',
+    );
   });
 
   it('is blocked by changes requested, never by the running checks', () => {

@@ -16,12 +16,12 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { sceneInvoke } from '../../../../../test/sceneInvoke';
+import { STORY_BRANCH } from '../../scenes/story/storyBranch';
 import { STORY_REVIEW } from '../../scenes/story/storyContent';
 import {
   STORY_REVIEW_MOUNT_ID,
   STORY_REVIEW_SESSION_ID,
   STORY_REVIEW_THREAD,
-  openStoryFixDrawer,
   seedStoryReview,
 } from '../../scenes/story/storyReviewSeed';
 import { demoRuns } from './demoRunRegistry';
@@ -41,14 +41,15 @@ beforeEach(async () => {
   vi.useFakeTimers({
     toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
   });
+  Reflect.set(window, '__TAURI_INTERNALS__', internals);
   seedStoryReview();
   installStoryReview({ store });
-  store.setState({ historyRuns: {} });
 });
 
 afterEach(() => {
   demoRuns.cancelAll();
   vi.useRealTimers();
+  Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
 });
 
 const entryOf = () =>
@@ -76,14 +77,6 @@ const fixAndApply = async () => {
   });
 };
 
-const forcePush = () =>
-  store.getState().pushBranch({
-    sessionId: STORY_REVIEW_SESSION_ID,
-    mountId: STORY_REVIEW_MOUNT_ID,
-    mode: 'lease',
-    guard: { kind: 'confirmed', confirmedOnlyOnline: null, confirmedRemoteSha: null },
-  });
-
 describe('the review checkpoint', () => {
   it('shows one comment from nadia-p on a pull request dana-r opened', () => {
     const queue = store.getState().sessionResolveQueueItems[STORY_REVIEW_SESSION_ID] ?? [];
@@ -94,8 +87,6 @@ describe('the review checkpoint', () => {
     const comments =
       store.getState().sessionGithub[STORY_REVIEW_SESSION_ID]?.detail?.comments ?? [];
     expect(comments.map((comment) => comment.body)).toEqual([STORY_REVIEW.comment]);
-    openStoryFixDrawer();
-    expect(store.getState().drawer?.kind).toBe('fix-comments');
     expect(entryOf()?.thread.stage).toBe('new');
   });
 
@@ -126,97 +117,97 @@ describe('the review checkpoint', () => {
   });
 });
 
-describe('rebasing and pushing the reviewed fix', () => {
-  const rebase = () =>
-    store.getState().rebaseBranch({
+const requestOf = () => store.getState().sessionGithub[STORY_REVIEW_SESSION_ID]?.pr ?? null;
+
+const push = async () => {
+  const pushed = store.getState().pushBranch({
+    sessionId: STORY_REVIEW_SESSION_ID,
+    mountId: STORY_REVIEW_MOUNT_ID,
+    mode: 'plain',
+  });
+  await vi.advanceTimersByTimeAsync(1500);
+  return pushed;
+};
+
+const internals = { invoke: async (_command: string, _args: unknown): Promise<unknown> => null };
+
+const armAutoMerge = () =>
+  internals.invoke('gh_run', { args: ['pr', 'merge', '318', '--auto', '--squash'] });
+
+const cleanUp = () =>
+  store.getState().runAfterMergeCleanup({
+    sessionId: STORY_REVIEW_SESSION_ID,
+    mountId: STORY_REVIEW_MOUNT_ID,
+    expectedBranch: STORY_BRANCH,
+    isRequested: true,
+  });
+
+const mountsOf = () => store.getState().sessionProjectMounts[STORY_REVIEW_SESSION_ID] ?? [];
+
+describe('from the fix to a clean Mac', () => {
+  it('answers and closes the comment only when the push lands', async () => {
+    await fixAndApply();
+    expect(entryOf()?.thread.replyPostedAt).toBeNull();
+    expect(requestOf()).toMatchObject({ state: 'open', reviewDecision: 'review_required' });
+
+    expect((await push()).ok).toBe(true);
+
+    expect(entryOf()?.thread).toMatchObject({ state: 'closed', stage: 'resolved' });
+    expect(requestOf()).toMatchObject({
+      state: 'open',
+      reviewDecision: 'approved',
+      checks: 'pending',
+    });
+  });
+
+  it('merges by itself after auto-merge is on, never before', async () => {
+    await fixAndApply();
+    await push();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(requestOf()?.state).toBe('open');
+
+    await armAutoMerge();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(requestOf()).toMatchObject({ state: 'open', isAutoMerge: true });
+    await vi.advanceTimersByTimeAsync(2400);
+
+    expect(requestOf()?.state).toBe('merged');
+  });
+
+  it('keeps the folder until the last press, and Undo brings it back', async () => {
+    await fixAndApply();
+    await push();
+    expect(await cleanUp()).toEqual({ kind: 'skipped' });
+    await armAutoMerge();
+    await vi.advanceTimersByTimeAsync(2700);
+    expect(mountsOf()).toHaveLength(1);
+
+    const deleting = cleanUp();
+    await vi.advanceTimersByTimeAsync(1300);
+
+    expect(await deleting).toMatchObject({ kind: 'deleted', deleted: { branch: STORY_BRANCH } });
+    expect(mountsOf()).toEqual([]);
+
+    await store.getState().attachMount({
       sessionId: STORY_REVIEW_SESSION_ID,
       mountId: STORY_REVIEW_MOUNT_ID,
     });
+    expect(mountsOf()).toHaveLength(1);
+    expect(requestOf()?.state).toBe('merged');
+  });
 
-  it('records the rebased run in the move that applies the fix, so the page lands with it', async () => {
-    expect(store.getState().historyRuns[STORY_REVIEW_MOUNT_ID]).toBeUndefined();
+  it('pushes nothing when the demo restarts while it works', async () => {
     await fixAndApply();
-    expect(store.getState().historyRuns[STORY_REVIEW_MOUNT_ID]).toMatchObject({
-      origin: 'rebase',
-      phase: 'applied',
-      stop: null,
+    const pushed = store.getState().pushBranch({
+      sessionId: STORY_REVIEW_SESSION_ID,
+      mountId: STORY_REVIEW_MOUNT_ID,
+      mode: 'plain',
     });
-    expect(store.getState().drawer).toBeNull();
-  });
-
-  it('works on the rebase for 1.5 s, then records a run that still sits ahead of origin', async () => {
-    expect(store.getState().historyRuns[STORY_REVIEW_MOUNT_ID]).toBeUndefined();
-    const pending = rebase();
-    await vi.advanceTimersByTimeAsync(1499);
-    expect(store.getState().historyRuns[STORY_REVIEW_MOUNT_ID]).toBeUndefined();
-    await vi.advanceTimersByTimeAsync(1);
-    expect(await pending).toBe('rebased');
-    expect(store.getState().historyRuns[STORY_REVIEW_MOUNT_ID]).toMatchObject({
-      origin: 'rebase',
-      phase: 'applied',
-      stop: null,
-    });
-    expect(store.getState().historyRuns[STORY_REVIEW_MOUNT_ID]?.rebaseConflict).toBeUndefined();
-    expect(entryOf()?.thread.state).not.toBe('closed');
-  });
-
-  it('drops the rebase when the demo restarts while it works', async () => {
-    const pending = rebase();
     await vi.advanceTimersByTimeAsync(700);
     demoRuns.cancelAll();
     await vi.advanceTimersByTimeAsync(1000);
-    expect(await pending).toBe('stopped');
-    expect(store.getState().historyRuns[STORY_REVIEW_MOUNT_ID]).toBeUndefined();
-  });
 
-  it('closes the thread only when the force push lands after 1.5 s, publishing the drafted reply', async () => {
-    await fixAndApply();
-    const rebased = rebase();
-    await vi.advanceTimersByTimeAsync(1500);
-    await rebased;
-    expect(entryOf()?.thread.replyPostedAt).toBeNull();
-    const pushed = forcePush();
-    await vi.advanceTimersByTimeAsync(1499);
+    expect((await pushed).ok).toBe(false);
     expect(entryOf()?.thread.state).not.toBe('closed');
-    await vi.advanceTimersByTimeAsync(1);
-    const result = await pushed;
-    expect(result.ok).toBe(true);
-    expect(entryOf()?.thread).toMatchObject({ state: 'closed', stage: 'resolved' });
-    expect(entryOf()?.thread.replyPostedAt).not.toBeNull();
-    expect(entryOf()?.item.deliveredAt).not.toBeNull();
-  });
-
-  it('resolves the accepted threads one by one, 300 ms apart', async () => {
-    await fixAndApply();
-    const first = entryOf();
-    if (first === undefined) {
-      throw new Error('no comment');
-    }
-    store.setState((current) => ({
-      sessionResolveQueueItems: {
-        ...current.sessionResolveQueueItems,
-        [STORY_REVIEW_SESSION_ID]: [
-          ...(current.sessionResolveQueueItems[STORY_REVIEW_SESSION_ID] ?? []),
-          {
-            item: { ...first.item, id: 'demo-second-item' },
-            thread: { ...first.thread, threadId: 'demo-second-thread' },
-          },
-        ],
-      },
-    }));
-    const closedCount = (): number =>
-      (store.getState().sessionResolveQueueItems[STORY_REVIEW_SESSION_ID] ?? []).filter(
-        (entry) => entry.thread.state === 'closed',
-      ).length;
-    const pushed = forcePush();
-    await vi.advanceTimersByTimeAsync(1499);
-    expect(closedCount()).toBe(0);
-    await vi.advanceTimersByTimeAsync(1);
-    expect(closedCount()).toBe(1);
-    await vi.advanceTimersByTimeAsync(299);
-    expect(closedCount()).toBe(1);
-    await vi.advanceTimersByTimeAsync(1);
-    expect(closedCount()).toBe(2);
-    expect((await pushed).ok).toBe(true);
   });
 });

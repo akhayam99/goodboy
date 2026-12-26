@@ -36,6 +36,11 @@ type ConfirmParams = {
   readonly insteadId?: string;
 };
 
+type TriggerParams = {
+  readonly actionId: string;
+  readonly isSaidOnPage?: boolean;
+};
+
 type ExecuteParams = {
   readonly actionId: string;
   readonly choice?: string | null;
@@ -51,7 +56,7 @@ export type ActionControls = {
   readonly confirming: ResolvedAction | null;
   readonly failure: ActionFailure | null;
   readonly outcome: ActionOutcome | null;
-  readonly trigger: (params: { readonly actionId: string }) => void;
+  readonly trigger: (params: TriggerParams) => void;
   readonly confirm: (params?: ConfirmParams) => Promise<void>;
   readonly cancel: () => void;
   readonly retry: () => void;
@@ -162,12 +167,12 @@ export const useActionControls = ({
   }, [runKey]);
 
   const trigger = useCallback(
-    ({ actionId }: { readonly actionId: string }) => {
+    ({ actionId, isSaidOnPage = false }: TriggerParams) => {
       const action = actions.find((candidate) => candidate.id === actionId);
       if (action === undefined || action.blockedReason !== null || isPendingNow()) {
         return;
       }
-      if (action.confirm !== null) {
+      if (action.confirm !== null && !isSaidOnPage) {
         dismiss();
         setConfirmingId(actionId);
         return;

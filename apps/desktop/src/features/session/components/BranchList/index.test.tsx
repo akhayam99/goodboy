@@ -442,7 +442,7 @@ describe('the branches on the Overview', () => {
     within(rowOf({ branch: TENANT })).getByRole('link', { name: `Open #${number}` });
   });
 
-  it('names each branch before Delete folders and branches acts, deletes each, and offers one Undo', async () => {
+  it('names each branch before the delete acts, deletes each, and offers one Undo', async () => {
     seedCentralColumn({ kind: 'branches' });
     setRequestState({ state: 'merged' });
     const runAfterMergeCleanup = vi.fn();

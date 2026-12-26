@@ -3,6 +3,7 @@ import { PullRequestPortError, STALE_HEAD_MESSAGE } from '../pullRequestPort';
 import type { BitbucketPullRequestTransport } from '../bitbucketPullRequestPort';
 import type {
   BitbucketMergeStrategy,
+  BitbucketPortComment,
   BitbucketPortCommit,
   BitbucketPortParticipant,
   BitbucketPortPullRequest,
@@ -108,6 +109,27 @@ export const DIFF = FILE_NAMES.map((path) =>
   ].join('\n'),
 ).join('');
 
+const commentOf = (
+  comment: Partial<BitbucketPortComment> & { readonly id: number },
+): BitbucketPortComment => ({
+  body: 'Does this also cover refunds?',
+  user: OMAR,
+  createdOn: '2026-10-05T10:00:00Z',
+  isDeleted: false,
+  parentId: null,
+  inline: null,
+  webUrl: null,
+  ...comment,
+});
+
+const COMMENTS: ReadonlyArray<BitbucketPortComment> = [
+  commentOf({ id: 11 }),
+  commentOf({ id: 12, parentId: 11, body: 'It does.', user: KENJI }),
+  commentOf({ id: 13, inline: { path: 'src/ledger/postCredit.ts' }, body: 'Cap this retry' }),
+  commentOf({ id: 14, parentId: 13, body: 'Done.' }),
+  commentOf({ id: 15, isDeleted: true }),
+];
+
 export const MEMBERS: ReadonlyArray<BitbucketPortUser> = [NADIA, KENJI, OMAR, PRIYA];
 
 export type FakeBitbucketCalls = {
@@ -120,6 +142,7 @@ export type FakeBitbucketCalls = {
   }>;
   declines: number;
   readonly searches: Array<string>;
+  readonly comments: Array<Parameters<BitbucketPullRequestTransport['createComment']>[0]>;
 };
 
 export type FakeBitbucketOptions = Readonly<{
@@ -148,6 +171,7 @@ export const fakeBitbucketTransport = (
     updates: [],
     declines: 0,
     searches: [],
+    comments: [],
   };
   const write = async (): Promise<void> => {
     if (options.failWrites !== undefined) {
@@ -188,6 +212,12 @@ export const fakeBitbucketTransport = (
       }
       calls.merges.push(strategy);
       calls.mergeHeads.push(expectedHeadSha);
+    },
+    readComments: async () => COMMENTS,
+    createComment: async (params) => {
+      await write();
+      calls.comments.push(params);
+      return 9001;
     },
     decline: async () => {
       await write();

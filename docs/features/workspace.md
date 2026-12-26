@@ -40,10 +40,10 @@ The **+** on the card adds another workspace folder, or connects a new repo or f
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-several-projects-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-several-projects-light.webp" alt="A Harborline session on its Overview: HBL-391 Ledger reconciliation rewrite with $10.29 and 4h 24m agent time, the notice that fix/ledger-reconciliation-statement-backfill in ledger-core is closed with Reopen, Next with Open pull request for fix/ledger-reconciliation-audit-trail and Merge in order for 2 parts, then Projects with ledger-core and its branches, each with its pull request state">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-several-projects-light.webp" alt="A Harborline session on its Overview: Split the ledger reconciliation rewrite with $10.29 and 4h 24m of agent time, Next with Open pull request for fix/ledger-reconciliation-audit-trail and Merge in order for 2 parts, then Branches across ledger-core, notify-relay and payments-api, each with its pull request state and a closed one with Reopen">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Starred folders, descriptions and base branch
 
@@ -51,10 +51,10 @@ Point agents at the right repo without naming it. Star a folder and give it a on
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-starred-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-starred-light.webp" alt="The Projects page of the Harborline workspace settings: the Workspace name and Terminal folder, Starred 2 with ledger-core and payments-api, each with a one line description and the base branch main, Other projects 2 with notify-relay and runbooks, an Add project button and Disconnect workspace with Disconnect">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-starred-light.webp" alt="The Projects tab of the Harborline workspace: the Terminal folder with Change, a Search projects field, Starred 4 with cascadia-web, ledger-core, notify-relay and payments-api, Other projects 6, each repository with its base branch main, an Add project button and Disconnect workspace at the foot">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Worktrees
 
@@ -76,10 +76,10 @@ The branch menu opens from the dots on the row, a right click or ⇧F10, and hol
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-worktrees-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-worktrees-light.webp" alt="A session on its Overview: the notice that hl/payout-hold-warning in notify-relay is closed and its files are still on disk, with Reopen, Next with Open pull request for hl/settlement-rounding in ledger-core, then Projects with payments-api (hl/dedupe-load-test with no pull request, hl/fix-duplicate-credit with PR #318 open) and ledger-core (hl/reconcile-settlement-export, draft PR #90), each project with Worktrees and New branch">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-worktrees-light.webp" alt="A session on its Overview: Next with Open pull request for hl/settlement-rounding in ledger-core, then Branches with hl/dedupe-load-test with no pull request, hl/fix-duplicate-credit with PR #318 open, hl/reconcile-settlement-export with draft PR #90, and hl/payout-hold-warning closed with its folder kept and Reopen, plus Mount a project">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Several branches per repo
 
@@ -87,10 +87,10 @@ Work on several branches of one repo in the same session, each in its own worktr
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-branches-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-branches-light.webp" alt="The Projects card of one session where two branches are not the ones recorded: ledger-core is on another branch and offers Check again and Not now, and notify-relay offers Use this branch here, Keep both branches and Not now">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-branches-light.webp" alt="The Next list of one session where two branches are not the ones recorded: ledger-core is on another branch and offers Check again and Not now, and notify-relay offers Use this branch here, Keep both branches and Not now">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Name, what it is and who it is for
 
@@ -191,10 +191,10 @@ A pull leaves a checkout on a feature branch where it is. A base branch with unc
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-light.webp" width="420" alt="The Harborline workspace menu: Projects Checked 4m ago with Pull all, payments-api 3 behind and ledger-core 1 behind each with Pull, notify-relay Diverged with the reason in words, and risk-models Couldn't reach origin with Retry">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-light.webp" width="408" alt="The Harborline workspace menu: Projects Checked 4m ago with Pull all, payments-api 3 behind and ledger-core 1 behind each with Pull, notify-relay Diverged with the reason in words, and risk-models Couldn't reach origin with Retry">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Locate moved folders
 
@@ -205,7 +205,7 @@ If you moved your repos to a new folder, the workspace settings name the folders
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-locate-light.webp" alt="The Locate moved folders form: Confirm the folders to reconnect, ledger-core and notify-relay moved to ~/code/harborline as the same repository, payments-api left unchecked with Same name, can't confirm, and the buttons Cancel, Choose another folder and Move 2 folders">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Keep .goodboy out of git
 

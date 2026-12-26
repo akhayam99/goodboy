@@ -412,7 +412,7 @@ describe('Branch page sections by state', () => {
 
     expect(document.querySelectorAll('[data-branch-primary]')).toHaveLength(0);
     expect(document.querySelector('[data-slot="pane-meta"]')?.textContent).toContain(
-      'In the merge queue, 3rd',
+      'In merge queue, 3rd',
     );
   });
 

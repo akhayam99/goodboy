@@ -135,7 +135,7 @@ const openMergeRequestPage = async (ctx: Ctx): Promise<void> => {
 };
 
 const activity = (): Promise<HTMLElement> =>
-  screen.findByRole('region', { name: 'Activity' }, WAIT);
+  screen.findByRole('region', { name: 'Conversation' }, WAIT);
 
 const selectedBranchTab = (ctx: Ctx): string | undefined =>
   useAppStore.getState().branchTab[ctx.sessionId];

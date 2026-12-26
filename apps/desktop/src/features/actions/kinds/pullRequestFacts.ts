@@ -53,6 +53,7 @@ export type PullRequestFacts = {
   readonly commitCount: number | null;
   readonly isRebaseStopOpen: boolean;
   readonly unpushed: number;
+  readonly canMergeAtOnce?: boolean;
   readonly isRemindedWhenGreen?: boolean;
   readonly commentsRead?: FactRead;
   readonly read?: FactRead;
@@ -123,6 +124,7 @@ type Params = {
   readonly commitCount?: number | null;
   readonly isRebaseStopOpen?: boolean;
   readonly unpushed?: number;
+  readonly canMergeAtOnce?: boolean;
   readonly read?: FactRead;
   readonly commentsRead?: FactRead;
 };
@@ -209,6 +211,7 @@ export const pullRequestFacts = ({
   commitCount = null,
   isRebaseStopOpen = false,
   unpushed = 0,
+  canMergeAtOnce = false,
   read = 'read',
   commentsRead,
 }: Params): PullRequestFacts => {
@@ -243,6 +246,7 @@ export const pullRequestFacts = ({
     commitCount,
     isRebaseStopOpen,
     unpushed,
+    canMergeAtOnce,
     read,
     ...(commentsRead === undefined ? {} : { commentsRead }),
   };

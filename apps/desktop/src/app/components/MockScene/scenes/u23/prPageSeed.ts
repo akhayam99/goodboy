@@ -588,6 +588,16 @@ const ghArgsOf = ({ payload }: { readonly payload: unknown }): ReadonlyArray<str
 
 const BASE_BRANCHES = ['main', 'release/2026-q3'];
 
+const PLAIN_COMMENTS = [
+  {
+    id: 9001,
+    user: { login: 'dana-r', avatar_url: null },
+    body: 'Support asked: does this also cover refunds? If not, one line in the description would help them.',
+    created_at: isoAgo({ minutes: 20 }),
+    html_url: 'https://github.com/harborline/payments-api/pull/318#issuecomment-9001',
+  },
+];
+
 export const prPageGhStdout = ({ payload }: { readonly payload: unknown }): string => {
   const args = ghArgsOf({ payload });
   if (args.includes('graphql')) {
@@ -598,6 +608,9 @@ export const prPageGhStdout = ({ payload }: { readonly payload: unknown }): stri
   }
   if (args.some((arg) => arg.includes('/branches'))) {
     return BASE_BRANCHES.join('\n');
+  }
+  if (args.some((arg) => arg.endsWith('/issues/318/comments')) && !args.includes('POST')) {
+    return JSON.stringify(PLAIN_COMMENTS);
   }
   return '[]';
 };

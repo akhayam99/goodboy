@@ -12,6 +12,7 @@ import type {
   PullRequestState,
   PullRequestView,
   Session,
+  SessionProjectMount,
 } from '@goodboy/types';
 import type { PullRequestEdit } from '../../../../store/slices/pull-request-view/state';
 import type { BranchTab } from '../../../../store/slices/navigation/types';
@@ -27,10 +28,13 @@ import { pullRequestActivityOf } from './activityOf';
 import { MergeBox } from './MergeBox';
 import { mergeBoxOf } from './MergeBox/mergeBoxOf';
 import { PullRequestActivity } from '../../../../shared/components/PullRequestActivity/PullRequestActivity';
+import { Conversation } from './Conversation';
 import { PullRequestActivitySkeleton } from './PullRequestActivitySkeleton';
 import { PullRequestDescription } from './PullRequestDescription';
 import { PullRequestProperties } from './PullRequestProperties';
 import type { ReviewerRequest } from './ReviewersProperty';
+import { ClosedBranch } from './WhatIsLeft/ClosedBranch';
+import { WhatIsLeft } from './WhatIsLeft';
 import { ViewErrorNotice } from './ViewErrorNotice';
 
 export type PullRequestPageProps = {
@@ -39,6 +43,7 @@ export type PullRequestPageProps = {
   readonly pr: PullRequestState;
   readonly mountId: MountId | null;
   readonly readiness: PullRequestReadiness;
+  readonly mount: SessionProjectMount | null;
   readonly controls: BranchControls;
   readonly facts: RequestVerdictFacts | null;
   readonly work: BranchLiveWork;
@@ -55,7 +60,7 @@ export type PullRequestPageProps = {
   readonly onSelectTab: (tab: BranchTab) => void;
 };
 
-const ACTIVITY_LOADING = 'Reading the activity';
+const ACTIVITY_LOADING = 'Reading the conversation';
 
 export const PullRequestPage = ({
   session,
@@ -63,6 +68,7 @@ export const PullRequestPage = ({
   pr,
   mountId,
   readiness: prReadiness,
+  mount,
   controls,
   facts: verdictFacts,
   work,
@@ -122,14 +128,13 @@ export const PullRequestPage = ({
           }),
     [detail, edits, entries, hostCounts, runs, view],
   );
-  const nouns = port?.nouns ?? PULL_REQUEST_NOUNS[host];
 
   return (
     <div
       data-slot="overview-grid"
       className="@container grid min-w-0 grid-cols-1 gap-section @[880px]:grid-cols-[minmax(0,1fr)_17.5rem]"
     >
-      <div className="order-2 min-w-0 @[880px]:col-start-2 @[880px]:row-start-1">
+      <div className="min-w-0 @[880px]:col-start-2 @[880px]:row-start-1">
         <PullRequestProperties
           sessionId={sessionId}
           mountId={mountId}
@@ -145,8 +150,12 @@ export const PullRequestPage = ({
       </div>
       <div
         data-slot="reading-column"
-        className="order-1 flex min-w-0 flex-col gap-section @[880px]:col-start-1 @[880px]:row-start-1 @[880px]:max-w-170"
+        className="flex min-w-0 flex-col gap-section @[880px]:col-start-1 @[880px]:row-start-1 @[880px]:max-w-170"
       >
+        {pr.state === 'merged' && (
+          <WhatIsLeft session={session} mount={mount} controls={controls} />
+        )}
+        {pr.state === 'closed' && <ClosedBranch controls={controls} />}
         <MergeBox
           sessionId={sessionId}
           mountId={mountId}
@@ -174,11 +183,23 @@ export const PullRequestPage = ({
             isLoaded={view !== null}
             skeleton={<PullRequestActivitySkeleton label={ACTIVITY_LOADING} />}
           >
-            {view === null ? null : (
+            {view !== null && mountId === null ? (
               <PullRequestActivity
                 items={items}
-                nouns={nouns}
+                nouns={PULL_REQUEST_NOUNS[host]}
                 baseBranch={pr.baseBranch}
+                onOpenComments={() => onSelectTab('comments')}
+                onOpenChecks={() => onSelectTab('checks')}
+              />
+            ) : null}
+            {view === null || mountId === null ? null : (
+              <Conversation
+                session={session}
+                mountId={mountId}
+                host={host}
+                pr={pr}
+                activity={items}
+                isOffline={verdictFacts?.isReachable === false}
                 onOpenComments={() => onSelectTab('comments')}
                 onOpenChecks={() => onSelectTab('checks')}
               />

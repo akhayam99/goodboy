@@ -62,7 +62,7 @@ An archived session keeps the same overview, read only. Its branches and their p
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-session-light.webp" alt="The overview of Stop retried webhooks posting a second credit: the goal, that payments-api credits a redelivered event once and ledger-core shows one posting per event id, the facts line with HBL-412, $3.47 and 5h 48m agent time, Needs you with a blocking question, Which failures should count toward a stuck delivery, with six choices and Answer, then Next with Review the payments-api worktree and Open Storage">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Refresh a session
 
@@ -89,10 +89,10 @@ Follow what happened in a session in one list. **Activity** on the Overview show
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-activity-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-activity-light.webp" alt="The Overview of Per-tenant limits on payouts with its Activity and a search box: under Today, now, Harden retries in payments-api running with its Implementer and Reviewer, Fix the duplicate credit on retried webhooks waiting on its agents with each step and a refused Tester, then Add the limit check to payout creation running and two steps done, each row with a link to open it">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-activity-light.webp" alt="The Overview of Per-tenant limits on payouts with its Activity and a search box: under Today, now, Harden retries in payments-api running with its Implementer and Reviewer, Fix the duplicate credit on retried webhooks waiting on its agents with each step and a refused Tester, then Add the limit check to payout creation running and Write the tests first done, with links to open them">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Cards
 

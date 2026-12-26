@@ -1,37 +1,28 @@
-.ftPage {
-  display: grid;
-  gap: 48px;
-  padding: 56px 0 96px;
+.ftIntro {
+  padding-block: 56px 40px;
 }
 
 .ftHeadLinks {
   gap: 12px 24px;
-  margin-top: 32px;
-}
-
-.ftBody {
-  display: grid;
-  gap: 48px;
-  min-width: 0;
-}
-
-.ftClusters {
-  display: grid;
-  gap: 96px;
-  min-width: 0;
+  margin-top: 28px;
 }
 
 @media (min-width: 760px) {
-  .ftPage {
-    gap: 64px;
-    padding: 96px 0 160px;
+  .ftIntro {
+    padding-block: 104px 72px;
   }
+}
 
-  .ftBody {
-    gap: 64px;
-  }
+.featuresPage .ftRail {
+  margin-bottom: 72px;
+}
 
-  .ftClusters {
-    gap: 160px;
+@media (min-width: 760px) {
+  .featuresPage .ftRail {
+    margin-bottom: 120px;
   }
+}
+
+.featuresPage .land[data-kind='band'] {
+  max-height: 100%;
 }

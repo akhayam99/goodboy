@@ -374,7 +374,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.restoreBranch',
-    label: 'Restore branch',
+    label: 'Reopen branch',
     icon: RotateCcw,
     group: 'act',
     when: ({ facts }) => facts.canRestoreBranch,

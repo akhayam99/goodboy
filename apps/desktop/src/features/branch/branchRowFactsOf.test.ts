@@ -42,7 +42,7 @@ const BASE = {
 } satisfies Parameters<typeof branchRowFactsOf>[0];
 
 const STATES: ReadonlyArray<readonly [PullRequestStateKind, string]> = [
-  ['queued', 'In the queue'],
+  ['queued', 'In merge queue'],
   ['approved', 'Ready to merge'],
   ['open', 'No review yet'],
   ['draft', 'Draft'],

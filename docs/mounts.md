@@ -791,7 +791,7 @@ the Overview (`OverviewNotices`, one `MountNotices` per open mount, the first la
 - **A closed worktree** keeps its row under Branches. `useClosedBranch` words its state:
   `Closed, folder kept`, `Folder removed` or, when its branch was deleted locally and
   on origin, `Branch deleted` (`checkMountBranchGone`). `ReopenBranch` offers `Reopen`
-  or `Restore branch` (only when Goodboy kept a saved copy, `restoreGoneBranch`), and
+  or `Reopen branch` (only when Goodboy kept a saved copy, `restoreGoneBranch`), and
   the row menu holds `Remove` for a deleted branch (`removeGoneMount`, after the
   dirty-files guard).
 - **A failed action** of that mount raises `MountActionFailureNotice`
@@ -890,7 +890,7 @@ The Branches section draws the branch facts, read by `useBranchFacts`
   - A branch with both skipped reads Ready to merge ("No checks or review
     required"). A failing check is never skipped.
   - A queued pull request (merge queue or auto merge, `queued` in
-    `PullRequestStateKind`) shows In the queue on the Merge stage as the
+    `PullRequestStateKind`) shows In merge queue on the Merge stage as the
     current step.
   - Every stage names itself and its state in the shared Tooltip ("Checks
     skipped" for a dash), the track's accessible name lists every stage with

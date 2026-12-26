@@ -1169,7 +1169,7 @@ const DIFF_STATES: ReadonlyArray<
     'diverged',
     'open',
     gitStatus({ unpushed: 1, originAhead: 1 }),
-    [...DIFF_HEAD, 'diff.push menu', 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
+    [...DIFF_HEAD, 'diff.push primary', 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
   ],
   [
     'rebase stopped',

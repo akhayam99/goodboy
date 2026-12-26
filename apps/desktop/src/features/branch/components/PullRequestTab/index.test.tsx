@@ -199,7 +199,7 @@ describe('the description', () => {
     typeBody('A new description.');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    const activity = screen.getByRole('region', { name: 'Activity' });
+    const activity = screen.getByRole('region', { name: 'Conversation' });
     expect(await within(activity).findByText(/edited the description/)).toBeDefined();
   });
 
@@ -525,7 +525,7 @@ describe('the Overview grid', () => {
     expect(within(properties).queryByRole('button', { name: /Rebase/ })).toBeNull();
   });
 
-  it('gives each bot one activity row on the spine, with no filter over it', async () => {
+  it('gives each bot one row in the conversation, with no filter over it', async () => {
     await show();
     act(() => {
       useAppStore.setState((state) => {
@@ -561,7 +561,7 @@ describe('the Overview grid', () => {
       });
     });
 
-    const activity = screen.getByRole('region', { name: 'Activity' });
+    const activity = screen.getByRole('region', { name: 'Conversation' });
     await waitFor(() => expect(activity.querySelectorAll('[data-activity="bot"]')).toHaveLength(3));
     const botRows = [...activity.querySelectorAll('[data-activity="bot"]')];
     expect(botRows[0]?.textContent).toContain('portal-preview[bot]');
@@ -570,7 +570,6 @@ describe('the Overview grid', () => {
     expect(within(activity).queryByText(/bots commented/)).toBeNull();
     const rows = activity.querySelectorAll('[data-activity]');
     expect(rows.length).toBeGreaterThan(3);
-    expect(activity.querySelectorAll('[data-slot="activity-spine"]')).toHaveLength(1);
 
     expect(within(activity).queryByRole('tablist')).toBeNull();
   });
@@ -583,7 +582,7 @@ describe('the Overview grid', () => {
     async ({ variant, state, label }) => {
       await show({ variant });
 
-      const activity = screen.getByRole('region', { name: 'Activity' });
+      const activity = screen.getByRole('region', { name: 'Conversation' });
       const checks = await waitFor(() => {
         const row = activity.querySelector<HTMLElement>('[data-activity="checks"]');
         if (row === null) {
@@ -632,7 +631,7 @@ describe('the Overview grid', () => {
       });
     });
 
-    const activity = screen.getByRole('region', { name: 'Activity' });
+    const activity = screen.getByRole('region', { name: 'Conversation' });
     const who = await within(activity).findByText('northwind-scan');
     const row = within(who.closest<HTMLElement>('[data-activity]') ?? activity);
     expect(row.queryByText(/Dependency audit clean/)).toBeNull();

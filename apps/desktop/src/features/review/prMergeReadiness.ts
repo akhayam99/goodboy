@@ -33,12 +33,14 @@ export type MergeReadinessFacts = {
   readonly isRebaseStopOpen?: boolean;
   readonly unpushed?: number;
   readonly commentsRead?: FactRead;
+  readonly canMergeAtOnce?: boolean;
 };
 
 const MERGE_CHECKED_BY_HOST = 'Bitbucket checks this when you merge';
 
 const UNKNOWN_REASON = 'GitHub has not finished checking whether this branch merges.';
 const FIX_RUN_LIVE = 'A run is live on this branch';
+export const MERGE_NOW_WORD = "The checks still run, and GitHub doesn't wait for them";
 const COMMENTS_UNREAD = 'Comments not read yet';
 const COMMENTS_FAILED = "Couldn't read the comments";
 
@@ -75,7 +77,7 @@ const checksBlocker = ({ facts }: { readonly facts: MergeReadinessFacts }): stri
   if (facts.checks === 'failing') {
     return `${failingWord({ facts })}.`;
   }
-  if (facts.checks === 'pending') {
+  if (facts.checks === 'pending' && facts.canMergeAtOnce !== true) {
     return facts.runningChecks > 0
       ? `${countNoun({ count: facts.runningChecks, one: 'check', many: 'checks' })} still running.`
       : 'Checks are still running.';
@@ -155,6 +157,9 @@ const unreadCaveat = ({ facts }: FactsParams): string | null => {
   return facts.commentsRead === 'failed' ? COMMENTS_FAILED : COMMENTS_UNREAD;
 };
 
+const canMergeEarly = ({ facts }: FactsParams): boolean =>
+  facts.checks === 'pending' && facts.canMergeAtOnce === true;
+
 const caveatsOf = ({ facts }: { readonly facts: MergeReadinessFacts }): ReadonlyArray<string> => {
   const comments = commentsCaveat({ facts });
   const unread = unreadCaveat({ facts });
@@ -162,11 +167,12 @@ const caveatsOf = ({ facts }: { readonly facts: MergeReadinessFacts }): Readonly
     ...(comments === null ? [] : [comments]),
     ...(facts.isFixRunLive ? [FIX_RUN_LIVE] : []),
     ...(unread === null ? [] : [unread]),
+    ...(canMergeEarly({ facts }) ? [MERGE_NOW_WORD] : []),
   ];
 };
 
 const waitingWord = ({ facts }: { readonly facts: MergeReadinessFacts }): string | null => {
-  const isWaitingOnChecks = facts.checks === 'pending';
+  const isWaitingOnChecks = facts.checks === 'pending' && !canMergeEarly({ facts });
   const isWaitingOnReview = facts.review === 'review_required';
   if (isWaitingOnChecks && isWaitingOnReview) {
     return 'Waiting on checks and review';
@@ -224,7 +230,11 @@ const wordOf = ({ facts }: { readonly facts: MergeReadinessFacts }): string => {
   if (facts.isFixRunLive) {
     return FIX_RUN_LIVE;
   }
-  return unreadCaveat({ facts }) ?? 'Ready to merge';
+  const unread = unreadCaveat({ facts });
+  if (unread !== null) {
+    return unread;
+  }
+  return canMergeEarly({ facts }) ? MERGE_NOW_WORD : 'Ready to merge';
 };
 
 const toneOf = ({

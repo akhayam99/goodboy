@@ -1,5 +1,6 @@
 import './ClusterRail.css';
 import { useEffect, useRef, useState } from 'react';
+import { usePushedNav } from '../../hooks/usePushedNav';
 
 type RailItem = {
   readonly id: string;
@@ -12,7 +13,8 @@ type Props = {
 
 export const ClusterRail = ({ items }: Props) => {
   const [activeId, setActiveId] = useState<string>(items[0]?.id ?? '');
-  const railRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const markRef = usePushedNav();
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') {
@@ -45,33 +47,46 @@ export const ClusterRail = ({ items }: Props) => {
   }, [items]);
 
   useEffect(() => {
-    const rail = railRef.current;
-    const chip = rail?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (rail === null || chip === null || chip === undefined) {
+    const list = listRef.current;
+    if (list === null) {
       return;
     }
-    if (rail.scrollWidth <= rail.clientWidth) {
+    const place = () => {
+      const chip = list.querySelector<HTMLElement>('[aria-current="true"]');
+      if (chip === null) {
+        return;
+      }
+      list.style.setProperty('--chip-left', `${chip.offsetLeft}px`);
+      list.style.setProperty('--chip-width', `${chip.offsetWidth}px`);
+      list.scrollTo({ left: chip.offsetLeft - (list.clientWidth - chip.offsetWidth) / 2 });
+    };
+    place();
+    if (typeof ResizeObserver === 'undefined') {
       return;
     }
-    const left = chip.offsetLeft - (rail.clientWidth - chip.offsetWidth) / 2;
-    rail.scrollTo({ left, behavior: 'auto' });
+    const observer = new ResizeObserver(place);
+    observer.observe(list);
+    return () => observer.disconnect();
   }, [activeId]);
 
   return (
-    <nav className="ftRail" aria-label="Feature groups" ref={railRef}>
-      <ul className="ftRailList">
-        {items.map((item) => (
-          <li key={item.id}>
-            <a
-              className="ftRailLink"
-              href={`#${item.id}`}
-              aria-current={item.id === activeId ? 'true' : undefined}
-            >
-              {item.title}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <>
+      <div ref={markRef} aria-hidden="true" />
+      <nav className="ftRail" aria-label="Feature groups">
+        <ul className="ftRailList" ref={listRef}>
+          {items.map((item) => (
+            <li key={item.id}>
+              <a
+                className="ftRailLink"
+                href={`#${item.id}`}
+                aria-current={item.id === activeId ? 'true' : undefined}
+              >
+                {item.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
   );
 };

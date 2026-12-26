@@ -1,0 +1,50 @@
+.shot {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-shot);
+  background: var(--shot-bg);
+  box-shadow: var(--shot-shadow);
+}
+
+.shot img {
+  width: 100%;
+  height: auto;
+}
+
+.heroShot .shot,
+.scape .shot {
+  padding: 6px;
+  border-radius: calc(var(--r-shot) + 6px);
+  background: var(--glass-clear);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--shot-drop);
+}
+
+.heroShot .shot img,
+.scape .shot img {
+  border-radius: var(--r-shot);
+}
+
+.heroShot .shot {
+  background: rgb(9 14 20 / 0.16);
+  -webkit-backdrop-filter: blur(28px) saturate(2);
+  backdrop-filter: blur(28px) saturate(2);
+}
+
+@media (min-width: 760px) {
+  .heroShot .shot,
+  .scape .shot {
+    padding: 10px;
+    border-radius: calc(var(--r-shot) + 10px);
+  }
+}
+
+@media (max-width: 759px) {
+  .heroShot .shot,
+  .scape .shot {
+    background: rgb(150 172 200 / 0.24);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

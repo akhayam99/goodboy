@@ -5,7 +5,6 @@ import type { PullRequestHost, Session, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { branchRequestTextOf } from '../../../../store/slices/github/openBranchRequest/branchRequestTextOf';
 import { branchGithubOf } from '../../../../store/slices/github/branchGithubOf';
-import { pullRequestViewOf } from '../../../../store/slices/pull-request-view/pullRequestViewOf';
 import { refreshActiveRequest } from '../../../../store/slices/review-source/refreshActiveRequest';
 import { useSessionRepo } from '../../../../store/slices/worktrees/useSessionRepo';
 import { useSessionDiff } from '../../../diff/hooks/useSessionDiff';
@@ -16,6 +15,7 @@ import { PushBanner } from '../../../resolve/components/ReviewFlow/PushBanner';
 import { ReviewFlowVisit } from '../../../resolve/components/ReviewFlow/ReviewFlowVisit';
 import { useActiveReviewSource } from '../../../resolve/hooks/useActiveReviewSource';
 import { useBranchReview } from '../../../resolve/hooks/useBranchReview';
+import { useFirstTabAfterMerge } from '../../hooks/useFirstTabAfterMerge';
 import { usePushRequest } from '../../hooks/usePushRequest';
 import { useBranchControls } from '../../hooks/useBranchControls';
 import { useBitbucketRemote } from '../../hooks/useBitbucketRemote';
@@ -28,7 +28,7 @@ import { branchStartHeaderOf } from '../../branchNextStepOf';
 import { pullRequestNextStepOf } from '../../pullRequestNextStepOf';
 import { pushPhaseYieldsOf } from '../../pushPhaseYieldsOf';
 import { hasOpenRebaseStopOf } from '../../hasOpenRebaseStopOf';
-import { MERGE_METHOD_LABEL } from '../../../actions/kinds/mergeMethods';
+import { MERGE_METHOD_LABEL, defaultMergeMethod } from '../../../actions/kinds/mergeMethods';
 import { useBranchTab } from '../../hooks/useBranchTab';
 import { useSelectBranchTab } from '../../hooks/useSelectBranchTab';
 import { useBranchTabFacts } from '../../hooks/useBranchTabFacts';
@@ -152,16 +152,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     isRebaseStopOpen: hasOpenRebaseStop,
     unpushed: start.step.unpushed,
   });
-  const mergeMethod = useAppStore(
-    (s) =>
-      pullRequestViewOf({
-        state: s,
-        sessionId,
-        mountId: historyMountId,
-        prNumber: pr?.number ?? null,
-      })?.view?.mergeMethods[0],
-  );
-  const mergeWord = MERGE_METHOD_LABEL[mergeMethod ?? 'squash'];
+  const mergeWord = MERGE_METHOD_LABEL[defaultMergeMethod({ facts: prReadiness.facts })];
   const nextStep = isBranchStart
     ? branchStartHeaderOf({ state: start.step.state })
     : pullRequestNextStepOf({
@@ -200,6 +191,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     [sessionId, setPullRequestMode],
   );
 
+  useFirstTabAfterMerge({ controls, onSelectTab: selectTab });
   usePushRequest({ sessionId, push: branchReview.push, hasPushFailure });
 
   const pullRequestView = usePullRequestView({
@@ -236,7 +228,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   const isFormLeading =
     isBranchStart &&
     tab === 'pr' &&
-    controls.step === 'openRequest' &&
+    controls.primary?.actionId === 'diff.createPullRequest' &&
     !hasRequestText &&
     !bitbucketRemote.isBitbucket &&
     (sources.entries.length > 0 || repo !== null);
@@ -304,6 +296,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
               hasHeadStep={controls.primary !== null && !isFormLeading}
               mountId={historyMountId}
               readiness={prReadiness}
+              mount={identity.mount}
               controls={controls}
               facts={verdictFacts}
               work={{ run, lane }}
