@@ -500,11 +500,13 @@ describe('brand mark is centered in its tile', () => {
     expect(margins.top).toBe(margins.bottom);
   });
 
-  it('centers the site mark with the box model and the shared tile ratios', () => {
+  it('centers the site mark with the box model inside a circle', () => {
     expect(LOGO_SOURCE).not.toContain('absolute');
     expect(LOGO_SOURCE).not.toMatch(/MARK_(LEFT|TOP)/);
-    expect(ratioOf({ source: LOGO_SOURCE, name: 'MARK_SCALE' })).toBe(MARK_SCALE);
-    expect(ratioOf({ source: LOGO_SOURCE, name: 'TILE_RADIUS' })).toBe(TILE_RADIUS);
+    expect(ratioOf({ source: LOGO_SOURCE, name: 'MARK_SCALE' })).toBeLessThan(MARK_SCALE);
+    expect(readFileSync(SITE_STYLES, 'utf8')).toMatch(
+      /\.logoMark \{[^}]*place-items: center;[^}]*border-radius: 50%;/,
+    );
   });
 
   it('centers the app tile with the box model and the shared tile ratios', () => {
