@@ -18,7 +18,7 @@
 - **Board geometry.** Header and lanes share one frame centred in the pane, so the
   title starts on the first lane's edge. `boardLayoutOf` gives the one lane width and says
   when the four lanes scroll. A card's line about now is `cardNowOf`.
-- Repository state lives in the Projects section of the workspace selector
+- Repository state lives on the Projects tab of the Workspace page
   (`RepoEntry`), and New session is the row under that selector on the places rail. The Board door works from every place, the
   draft included.
 - **An archived session is read only until Restore.** Its Overview header holds
@@ -95,12 +95,12 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
 A thing that must exist in state A and can exist in state B lives where it must, and
 B gets no second copy.
 
-- Workspace identity is the selector at the top of the places rail, and repository
-  state is part of it: a quiet count on the selector row while a base branch is
-  behind or diverged on origin, and a Projects section in its popover. The count
-  comes from `repoEntryFactsOf`, each row's facts from `repoRowFactsOf`; the
-  background check is `useRepoDivergenceCheck` over `checkRepoDivergence`, mounted by
-  the selector row.
+- Workspace identity is the name at the top of the places rail. Repository state is
+  not part of it: a quiet count sits on the **Workspace** row while a base branch is
+  behind or diverged on origin, and **Updates to pull** on the Projects tab lists
+  them. The count comes from `repoEntryFactsOf`, each row's facts from
+  `repoRowFactsOf`; the background check is `useRepoDivergenceCheck` over
+  `checkRepoDivergence`, mounted by `FolderGitWatch`.
 - Neither the column nor a studio header repeats the workspace name. A studio
   subtitle is a one-line purpose or the installed version, never the workspace.
 

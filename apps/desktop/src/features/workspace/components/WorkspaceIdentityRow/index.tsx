@@ -16,9 +16,6 @@ import {
 } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
 import { folderCountLabel } from '../../folderCountLabel';
-import { useRepoEntries } from '../../hooks/useRepoEntries';
-import { RepoEntry } from '../RepoEntry';
-import { repoEntryFactsOf } from '../RepoEntry/repoEntryFactsOf';
 import { WorkspaceSwitcher } from '../WorkspaceSwitcher';
 import { useWorkspaceSwitchState } from './useWorkspaceSwitchState';
 import { WorkspaceDoorRows } from './WorkspaceDoorRows';
@@ -38,8 +35,6 @@ export const WorkspaceIdentityRow = ({ isCurrent, onOpenImpact }: Props) => {
   const { switchingToName, failure, retry } = useWorkspaceSwitchState();
   const hasUnreadElsewhere = useHasUnreadElsewhere(currentWorkspace?.id ?? null);
   const elsewhere = useAttentionElsewhere({ currentId: currentWorkspace?.id ?? null });
-  const entries = useRepoEntries({ workspaceId: currentWorkspace?.id ?? null });
-  const behind = repoEntryFactsOf({ entries });
   const dropdown = useDropdown({
     ...SHELL_RAIL_POPOVER,
     width: 'w-96',
@@ -56,7 +51,6 @@ export const WorkspaceIdentityRow = ({ isCurrent, onOpenImpact }: Props) => {
     count: elsewhere.count,
     tone: elsewhere.tone,
     hasUnreadElsewhere,
-    behind,
   });
 
   return (
@@ -89,12 +83,7 @@ export const WorkspaceIdentityRow = ({ isCurrent, onOpenImpact }: Props) => {
       >
         <WorkspaceSwitcher
           onClose={dropdown.close}
-          sections={
-            <>
-              <WorkspaceDoorRows onOpenImpact={onOpenImpact} onClose={dropdown.close} />
-              <RepoEntry workspaceId={currentWorkspace.id} />
-            </>
-          }
+          sections={<WorkspaceDoorRows onOpenImpact={onOpenImpact} onClose={dropdown.close} />}
         />
       </AnchoredPopover>
       {failure !== null ? (

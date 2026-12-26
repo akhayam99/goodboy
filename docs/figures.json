@@ -269,7 +269,7 @@
   },
   "features/workspace-repo-status": {
     "version": "0.67.1",
-    "recipe": "--scene 'r4-repos-mix&brand=1' --window 1280x900 --selector '[role=\"dialog\"]' --pad 0 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'r4-repos-mix&brand=1' --window 1280x900 --selector '[data-repo-section]' --pad 0 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workspace-several-projects": {
     "version": "0.67.1",

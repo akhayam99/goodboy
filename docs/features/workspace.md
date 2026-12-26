@@ -168,15 +168,15 @@ When a session creates a worktree, the overview shows **Worktree payments-api/re
 
 ### Repo status across folders
 
-See which repos have something to pull, in the workspace switcher at the top of the sidebar.
+See which repos have something to pull, on **Workspace › Projects**.
 
 Every 5 minutes Goodboy fetches origin for each repo. It compares the local base branch (the folder's base branch, else the remote default branch) with its upstream. Fetching never moves a local branch.
 
-- A repo that is behind adds to a small count on the workspace switcher. Its row in the **Projects** section reads **3 behind**.
+- A repo that is behind adds to a small count on **Workspace** in the sidebar. The **Projects** card of the Overview says it too. Its row under **Updates to pull** reads **3 behind**.
 - A repo whose base branch has commits of its own reads **Diverged**. Goodboy only fast-forwards, so you merge or rebase it yourself.
 - When origin can't be reached, its row has **Retry**, and there is no toast.
 
-Click the workspace switcher to open **Projects**. Its header row says when origin was last checked. It shows **Pull all** once two or more repos can pull, and a refresh icon. A pull says **Pulling** on its own button, and **Pull all** stays and says it until every pull ends. From seven repos a filter field sits under it. The list scrolls inside the popover, with the repos that need attention first.
+Open **Workspace › Projects** to find **Updates to pull** on top. Its header row says when origin was last checked. It shows **Pull all** once two or more repos can pull, and a refresh icon. A pull says **Pulling** on its own button, and **Pull all** stays and says it until every pull ends. From seven repos a filter field sits under it. The repos that need attention come first.
 
 - A behind repo has **Pull**.
 - A diverged repo has the reason in words.

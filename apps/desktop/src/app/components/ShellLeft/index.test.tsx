@@ -14,6 +14,7 @@ vi.mock('../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { brandId, type Session, type SessionId } from '@goodboy/types';
+import { aProject } from '@goodboy/types/testing';
 import { SETTING_PROFILE_NAME } from '../../../features/settings/settings';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -288,6 +289,31 @@ describe('the sidebar', () => {
     screen.getByRole('dialog', { name: 'Switch or open a workspace' });
     expect(screen.queryByTestId('workspace-door-home')).toBeNull();
     expect(actions.openHome).not.toHaveBeenCalled();
+  });
+
+  it('counts the projects to pull on the Workspace row, never on the name', () => {
+    mount({});
+    const project = aProject({ workspaceId: harborline.id, name: 'payments-api', kind: 'repo' });
+    act(() => {
+      useAppStore.setState({
+        projects: [project],
+        repoDivergence: {
+          [project.id]: {
+            state: 'behind',
+            base: 'main',
+            upstream: 'origin/main',
+            ahead: 0,
+            behind: 3,
+            checkoutBranch: 'main',
+            uncommitted: 0,
+            message: null,
+          },
+        },
+      });
+    });
+
+    within(rail()).getByRole('button', { name: 'Workspace, 1 project to pull' });
+    within(rail()).getByRole('button', { name: 'Switch workspace: Harborline' });
   });
 
   it('reaches Impact from the workspace head', () => {

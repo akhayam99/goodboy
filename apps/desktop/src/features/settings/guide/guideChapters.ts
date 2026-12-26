@@ -70,7 +70,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Repositories',
-        desc: 'Beside the workspace name in the top bar, it says which repos have something to pull, such as 3 behind or Diverged. Repos are fetched every 5 minutes, no local branch ever moves.',
+        desc: 'On Workspace, Projects, it says which repos have something to pull, such as 3 behind or Diverged, and pulls them. A small count on Workspace in the sidebar says how many. Repos are fetched every 5 minutes, no local branch ever moves.',
       },
       {
         term: 'About you',

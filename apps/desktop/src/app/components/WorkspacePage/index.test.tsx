@@ -33,6 +33,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { ToastProvider } from '../../../shared/components/Toast';
 import { WorkspacePage } from './index';
 import { aGitStatusOf } from '../../../features/workspace/testing/aGitStatusOf';
 import { aSecurityFindingIn } from '../../../features/workspace/testing/aSecurityFindingIn';
@@ -106,6 +107,58 @@ describe('the Workspace page', () => {
       .getAllByRole('tab')
       .map((tab) => tab.textContent);
     expect(tabs).toEqual(['Overview', 'Projects', 'Workflows', 'Rules', 'Models']);
+  });
+
+  it('pulls a project that is behind from Projects, in this workspace', async () => {
+    const project = aProject({
+      workspaceId: WORKSPACE_ID,
+      name: 'payments-api',
+      kind: 'repo',
+      rootPath: '/work/payments-api',
+      baseBranch: 'main',
+    });
+    const pullRepoBases = vi.fn(async () => []);
+    stubStoryInvoke({
+      budget_rule_list: () => [],
+      budget_alerts_list: () => [],
+      folder_git_probe: null,
+      goodboy_ignore_status: { source: 'unknown', path: null, line: null },
+    });
+    useAppStore.setState({
+      projects: [project],
+      checkRepoDivergence: async () => 'skipped',
+      loadProjectGitStatus: async () => undefined,
+      pullRepoBases,
+      repoDivergence: {
+        [project.id]: {
+          state: 'behind',
+          base: 'main',
+          upstream: 'origin/main',
+          ahead: 0,
+          behind: 3,
+          checkoutBranch: 'main',
+          uncommitted: 0,
+          message: null,
+        },
+      },
+    });
+    open({ tab: 'projects' });
+    render(
+      <ToastProvider>
+        <Harness />
+      </ToastProvider>,
+    );
+
+    const updates = await screen.findByRole('region', { name: 'Updates to pull' }, WAIT);
+    within(updates).getByText('3 behind');
+    fireEvent.click(within(updates).getByRole('button', { name: 'Pull main in payments-api' }));
+
+    await waitFor(() =>
+      expect(pullRepoBases).toHaveBeenCalledWith({
+        workspaceId: WORKSPACE_ID,
+        projectIds: [project.id],
+      }),
+    );
   });
 
   it('opens on Overview when the address names no tab', async () => {

@@ -142,7 +142,7 @@ const mount = async ({ projects, answers, status, extra = {} }: MountParams): Pr
 };
 
 const open = async (): Promise<HTMLElement> => {
-  const section = await screen.findByRole('region', { name: 'Projects' });
+  const section = await screen.findByRole('region', { name: 'Updates to pull' });
   await waitFor(() =>
     expect(within(section).queryByRole('status', { name: 'Loading projects' })).toBeNull(),
   );
@@ -430,7 +430,7 @@ describe('the projects section of the workspace selector', () => {
 
     const dialog = await open();
     const header = dialog.querySelector<HTMLElement>('[data-repo-header]');
-    expect(header?.textContent).toMatch(/^ProjectsChecked /);
+    expect(header?.textContent).toMatch(/^Updates to pullChecked /);
     expect(
       header === null ? null : within(header).getByRole('button', { name: 'Check now' }),
     ).not.toBeNull();
@@ -482,7 +482,7 @@ describe('the projects section of the workspace selector', () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.queryByRole('region', { name: 'Projects' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Updates to pull' })).toBeNull();
   });
 });
 

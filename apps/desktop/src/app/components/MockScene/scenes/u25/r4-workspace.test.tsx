@@ -102,24 +102,24 @@ describe('the round 4 workspace scenes', () => {
     expect(within(dialog).getByRole('button', { name: 'Reconnect Cascadia' })).toBeDefined();
   });
 
-  it('r4-repos-mix lists attention first and folds the 18 up to date', async () => {
+  it('r4-repos-mix lists attention first and folds the rest', async () => {
     await mount({ name: 'r4-repos-mix' });
 
-    const dialog = screen.getByRole('region', { name: 'Projects' });
+    const dialog = screen.getByRole('region', { name: 'Updates to pull' });
     expect(rowNames({ dialog })).toEqual([
-      'payments-api',
       'ledger-core',
+      'payments-api',
       'notify-relay',
       'risk-models',
     ]);
     const line = dialog.querySelector<HTMLElement>('[data-testid="repo-quiet"] > button');
-    expect(line?.textContent).toBe('18 up to date');
+    expect(line?.textContent).toBe('18 up to date · 5 checking');
     expect(within(dialog).getByRole('button', { name: 'Pull all' })).toBeDefined();
     if (line === null) {
       throw new Error('no quiet line');
     }
     fireEvent.click(line);
-    expect(rowNames({ dialog })).toHaveLength(22);
+    expect(rowNames({ dialog })).toHaveLength(27);
   });
 
   it.each(NAMES)('%s has no accessibility violation', async (name) => {

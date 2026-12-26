@@ -51,7 +51,17 @@ type ConnectionsParams = {
   readonly quietReasons?: undefined;
 };
 
-type Params = InboxParams | ChatParams | BoardParams | ConnectionsParams;
+type WorkspaceParams = {
+  readonly kind: 'workspacePage';
+  readonly count: number;
+  readonly reasons: ReadonlyArray<string>;
+  readonly hasUnread?: undefined;
+  readonly tone?: undefined;
+  readonly quietCount?: undefined;
+  readonly quietReasons?: undefined;
+};
+
+type Params = InboxParams | ChatParams | BoardParams | ConnectionsParams | WorkspaceParams;
 
 type FactParams = {
   readonly lead: string;
@@ -94,6 +104,11 @@ export const doorSignalOf = ({
       countText: countTextOf({ count }),
       fact: factOf({ lead: needsYouText({ count, unit: 'sessions' }), reasons }),
     };
+  }
+  if (kind === 'workspacePage') {
+    return count === 0
+      ? undefined
+      : { count, isWarning: false, isUnread: false, tone: 'neutral', fact: reasons.join(', ') };
   }
   if (kind === 'connections') {
     const [onlyReason] = reasons;

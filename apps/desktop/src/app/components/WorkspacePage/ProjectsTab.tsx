@@ -8,6 +8,7 @@ import {
 } from '../../../features/workspace/workspaceAddressOf';
 import { projectIdOfSection } from '../../../features/workspace/projectSection';
 import { useSettingRowAnchor } from '../../../features/settings/settingRowAnchor';
+import { RepoEntry } from '../../../features/workspace/components/RepoEntry';
 import { WorkspaceDetailsForm } from '../../../shared/components/WorkspaceDetailsForm';
 import type { WorkspaceTabProps } from './tabProps';
 
@@ -25,6 +26,7 @@ export const ProjectsTab = ({ workspaceId, section, requestClose }: WorkspaceTab
           onClose={closeDetails}
         />
       ) : null}
+      <RepoEntry workspaceId={workspaceId} />
       <WorkspaceProjectsSection
         workspaceId={workspaceId}
         isTrackWithGit={isTrackWithGitSection({ section })}

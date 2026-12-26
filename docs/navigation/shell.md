@@ -112,7 +112,7 @@ anywhere (`SidebarToggle`).
   workspace, and **Pin session** is in the session's **⋯** menu and in ⌘K.
 - A row shows the title and, at its right end, the status mark (a quiet session in review takes a dot in the colour of its pull request, `columnMarkOf`), like a pinned row
   ([session-rail.md](session-rail.md#a-sessions-row)).
-- Repositories moved into the workspace selector ([below](#workspace-popover-and-theme)).
+- Repositories are on the Workspace page ([below](#workspace-popover-and-theme)).
 
 ### Centre: movement and the command center
 
@@ -245,20 +245,19 @@ window, so words only drop under zoom.
 - The popover reads top to bottom: the current workspace in its own row (its
   folder count (`folderCountLabel`), the only gear into Workspace settings,
   **Add project** (the folder picker, then an undo toast) and **Manage folders**),
-  the Impact door, the **Projects** section, then **Switch
+  the Impact door, then **Switch
   workspace** with `Search workspaces` (name and folder path) over the other
   workspaces. The foot holds one **New workspace**, which opens the one form.
-- **Projects** (`RepoEntry`, drawn by `RepoEntryPanel`) is where repositories live,
-  not the top bar. The selector row carries a quiet chip, a blue dot, a pull arrow and the
-  number of projects behind or diverged, named "N projects to pull"
-  (`repoEntryFactsOf`, `workspaceMarkOf`), only when there is one; another workspace that needs you takes the one mark slot first. The
-  section lists the repos that need attention first, each with its state, **Pull**
-  or **Retry**, plus **Pull all** once two or more can pull and a **Check now**
-  icon. The ones with nothing to pull fold into one line. From 7 projects a
-  `Filter projects` field shows, and the list scrolls in a bounded `ScrollFade`
-  that draws at most 40 rows. The arrows move between the filter and the rows; Escape
-  closes the popover and returns focus to the selector. It is a popover, never a
-  modal.
+- **Updates to pull** (`RepoEntry`, drawn by `RepoEntryPanel`) stands on the Projects
+  tab of the Workspace page, over the list of projects. The **Workspace** row of the
+  sidebar carries a quiet chip, a blue dot, a pull arrow and the number of projects
+  behind or diverged, named "N projects to pull" (`repoEntryFactsOf`,
+  `doorSignalOf`, `railMarkOf`), only when there is one, and the Projects card of the
+  Overview says the same and leads there. The section lists the repos that need
+  attention first, each with its state, **Pull** or **Retry**, plus **Pull all** once
+  two or more can pull and a **Check now** icon. The ones with nothing to pull fold
+  into one line. From 7 projects a `Filter projects` field shows, and at most 40 rows
+  are drawn. The arrows move between the filter and the rows.
 - Every other workspace shows one verb, `Open`, replacing the workspace in this
   window; `⌘Enter` opens a new window, and a row open elsewhere says `In another
 window`. Open over running agents asks first, inline under the row: the primary

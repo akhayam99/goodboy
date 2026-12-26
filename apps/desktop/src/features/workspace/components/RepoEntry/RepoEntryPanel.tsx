@@ -1,15 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Check, RefreshCw } from '@goodboy/ui/icons';
-import {
-  Button,
-  Disclosure,
-  EmptyLine,
-  ICON_SIZE,
-  IconButton,
-  ScrollFade,
-  SearchField,
-} from '@goodboy/ui';
+import { Button, Disclosure, EmptyLine, ICON_SIZE, IconButton, SearchField } from '@goodboy/ui';
 import type { BaseDivergence, Project, ProjectId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useToast } from '../../../../shared/components/Toast';
@@ -52,6 +44,7 @@ type ProjectParams = {
   readonly project: Project;
 };
 
+const TITLE = 'Updates to pull';
 const PULL_ALL_KEY = 'pull-all';
 const FILTER_FROM = 6;
 const SHOWN_MAX = 40;
@@ -189,13 +182,13 @@ export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
   return (
     <section
       ref={sectionRef}
-      aria-label="Projects"
+      aria-label={TITLE}
       data-repo-section=""
-      className="flex flex-col gap-tight p-2"
+      className="flex flex-col gap-tight"
       onKeyDown={(event) => onKeyDown({ event })}
     >
-      <div data-repo-header="" className="flex h-7 shrink-0 items-center gap-tight px-1">
-        <span className="shrink-0 text-meta text-foreground">Projects</span>
+      <div data-repo-header="" className="flex h-7 shrink-0 items-center gap-tight">
+        <h2 className="shrink-0 text-heading text-foreground">{TITLE}</h2>
         <span className="min-w-0 flex-1 truncate text-meta text-muted-foreground">
           {statusLineOf({ isChecking, checkedAt })}
         </span>
@@ -234,10 +227,11 @@ export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
             onChange={setQuery}
             placeholder="Filter projects"
             ariaLabel="Filter projects"
+            className="w-64 max-w-full"
           />
         </div>
       ) : null}
-      <ScrollFade className="max-h-60" viewportClassName="flex flex-col gap-tight">
+      <div className="flex min-w-0 flex-col gap-tight">
         {shown.map((row) => rowOf({ row }))}
         {listed.length > shown.length ? (
           <span className="px-2 text-meta text-muted-foreground">
@@ -261,7 +255,7 @@ export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
             {groups.quiet.slice(0, SHOWN_MAX).map((row) => rowOf({ row }))}
           </Disclosure>
         )}
-      </ScrollFade>
+      </div>
     </section>
   );
 };

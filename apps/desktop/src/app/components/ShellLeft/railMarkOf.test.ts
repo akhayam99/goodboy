@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ArrowDownToLine } from '@goodboy/ui/icons';
 import { railMarkOf } from './railMarkOf';
 
 const signal = {
@@ -28,6 +29,18 @@ describe('railMarkOf', () => {
     expect(
       railMarkOf({ id: 'board', signal: { ...signal, isWarning: false, tone: 'neutral' } }),
     ).toBeNull();
+  });
+
+  it('counts the projects to pull on Workspace, quietly and with the pull arrow', () => {
+    const behind = { ...signal, count: 2, isWarning: false, fact: '2 projects to pull' };
+    expect(railMarkOf({ id: 'workspacePage', signal: behind })).toEqual({
+      kind: 'count',
+      count: 2,
+      name: '2 projects to pull',
+      tone: 'neutral',
+      icon: ArrowDownToLine,
+    });
+    expect(railMarkOf({ id: 'workspacePage', signal: undefined })).toBeNull();
   });
 
   it('dots Tasks for new tasks and marks no other place', () => {
