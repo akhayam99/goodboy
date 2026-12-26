@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import type { DemoStep } from './demoStep';
+import { stepLabelOf } from './stepLabelOf';
 import { outlinedControl, type OutlinedControl } from './outlinedControl';
 
 type Params = {
@@ -13,7 +14,6 @@ type SpotParams = {
 
 const HINT_LIMIT_MS = 15_000;
 const STILL_LIMIT_MS = 6_000;
-const BOLD = /\*\*([^*]+)\*\*/;
 
 const problemOf = ({ control }: SpotParams): string => {
   if (control === null) {
@@ -29,13 +29,14 @@ const problemOf = ({ control }: SpotParams): string => {
 };
 
 export const stepControl = async ({ page, step }: Params): Promise<OutlinedControl> => {
-  const note = page.getByRole('note', { name: 'Hint' });
-  await expect(note, `step ${step.id}: no hint, so its control is not on the page`).toContainText(
-    step.copy,
-    {
-      timeout: HINT_LIMIT_MS,
-    },
-  );
+  await expect(
+    page.getByText(stepLabelOf({ step }), { exact: true }),
+    `step ${step.id}: the guide does not reach it`,
+  ).toBeVisible({ timeout: HINT_LIMIT_MS });
+  await expect(
+    page.getByText(step.instruction, { exact: true }),
+    `step ${step.id}: the guide does not say what to press`,
+  ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Show control' }),
     `step ${step.id}: its control is off the screen`,
@@ -58,10 +59,9 @@ export const stepControl = async ({ page, step }: Params): Promise<OutlinedContr
   if (control === null) {
     throw new Error(`step ${step.id}: its control went away`);
   }
-  const [, word] = BOLD.exec(step.instruction) ?? [];
-  if (word !== undefined) {
+  if (step.word !== null) {
     expect(control.name, `step ${step.id}: the words and the outline name one control`).toContain(
-      word,
+      step.word,
     );
   }
   return control;

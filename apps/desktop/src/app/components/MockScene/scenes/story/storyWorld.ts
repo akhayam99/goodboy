@@ -1,3 +1,4 @@
+import { AUTO_RESULTS_HEADING } from '@goodboy/core/auto';
 import {
   brandId,
   type Agent,
@@ -14,34 +15,29 @@ import {
   type TurnEvent,
 } from '@goodboy/types';
 import { useOpenQuestions } from '../../../../../features/context/components/QuestionsTab/useOpenQuestions';
-import { agentPlace, sessionPlace, useAppStore } from '../../../../../store';
+import { agentPlace, useAppStore } from '../../../../../store';
 import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
-import { castAutoScene } from '../../demo/director/castAutoScene';
-import { AUTO_STORY, GUARD_BRANCH } from '../../demo/director/autoStory';
 import { writeInboxFilters } from '../../../../../features/inbox/kindFilterStorage';
 import { writeTaskListView } from '../../../../../features/inbox/taskListViewStorage';
 import { storyBindingsOf } from './storyBindings';
 import { storyKnownTaskKeys } from './storyTasks';
 import { storyMountIdOf } from './storyMountIdOf';
 import { seedActivityRunScene } from '../activityRunSeed';
-import {
-  AUTO_PLAN_ID,
-  AUTO_ROOT_ID,
-  AUTO_SESSION,
-  PLANNER_ID,
-  autoSceneOf,
-} from '../u24/autoSceneSeed';
-import { STORY_ISSUE, STORY_PLANNER, STORY_QUESTION } from './storyContent';
+import { AUTO_PLAN_ID, AUTO_ROOT_ID, PLANNER_ID, autoSceneOf } from '../u24/autoSceneSeed';
+import { STORY_ISSUE, STORY_LEAD, STORY_QUESTION } from './storyContent';
+import { STORY_BRANCH } from './storyBranch';
+import { storyAgentOf } from './storyAgentOf';
+import { storyDelegationOf } from './storyDelegationOf';
+import { STORY_SESSION_ID } from './storySessionId';
 
 export type StoryStage = 'tasks' | 'asking';
 
-export const STORY_SESSION_ID = AUTO_SESSION.id;
 export const STORY_PLANNER_ID = PLANNER_ID;
 export const STORY_PLAN_ID = AUTO_PLAN_ID;
 export const STORY_ROOT_ID = AUTO_ROOT_ID;
 
 const QUESTION_ID = brandId<OpenQuestionId>({ value: 'demo-story-question-repeat' });
-export const STORY_PLANNER_RUN = brandId<ProviderRunId>({ value: 'demo-story-planner-run-claude' });
+const STORY_ASK_RUN = brandId<ProviderRunId>({ value: 'demo-story-ask-run' });
 export const STORY_ROOT_RUN = brandId<ProviderRunId>({ value: 'demo-story-root-run' });
 
 export const STORY_BRIEF = [STORY_ISSUE.title, '', STORY_ISSUE.description].join('\n');
@@ -133,30 +129,25 @@ type EventsParams = {
   readonly at: IsoDateTime;
 };
 
-const plannerEventsOf = ({ at }: EventsParams): ReadonlyArray<TurnEvent> => [
+const rootEventsOf = ({ at }: EventsParams): ReadonlyArray<TurnEvent> => [
+  { kind: 'user_text', runId: STORY_ROOT_RUN, text: STORY_BRIEF, at },
+  { kind: 'assistant_text', runId: STORY_ROOT_RUN, delta: STORY_LEAD.first, at },
+  { kind: 'done', runId: STORY_ROOT_RUN, at },
   {
     kind: 'user_text',
-    runId: STORY_PLANNER_RUN,
-    text: STORY_BRIEF,
-    provider: 'anthropic',
-    model: 'claude-opus-5-5',
+    runId: STORY_ASK_RUN,
+    text: `${AUTO_RESULTS_HEADING}\nEvery agent of this step returned.`,
+    deliveredBy: 'auto',
     at,
   },
-  { kind: 'assistant_text', runId: STORY_PLANNER_RUN, delta: STORY_PLANNER.intro, at },
-  { kind: 'done', runId: STORY_PLANNER_RUN, at },
+  { kind: 'assistant_text', runId: STORY_ASK_RUN, delta: STORY_LEAD.asking, at },
+  { kind: 'done', runId: STORY_ASK_RUN, at },
 ];
-
-const rootEventsOf = ({ at }: EventsParams): ReadonlyArray<TurnEvent> => {
-  return [
-    { kind: 'user_text', runId: STORY_ROOT_RUN, text: STORY_BRIEF, at },
-    { kind: 'assistant_text', runId: STORY_ROOT_RUN, delta: AUTO_STORY.first, at },
-  ];
-};
 
 export const storyQuestionOf = ({ at }: EventsParams): OpenQuestion => ({
   id: QUESTION_ID,
   sessionId: STORY_SESSION_ID,
-  createdByAgentId: PLANNER_ID,
+  createdByAgentId: AUTO_ROOT_ID,
   turnOrdinal: 1,
   text: STORY_QUESTION.text,
   suggestedAnswers: [...STORY_QUESTION.options],
@@ -168,29 +159,12 @@ export const storyQuestionOf = ({ at }: EventsParams): OpenQuestion => ({
   createdAt: at,
 });
 
-type AgentsParams = {
-  readonly agents: ReadonlyArray<Agent>;
-};
-
-const plannerAgentsOf = ({ agents }: AgentsParams): ReadonlyArray<Agent> =>
-  agents.map((agent) =>
-    agent.id === PLANNER_ID
-      ? {
-          ...agent,
-          status: 'completed',
-          providerOverride: 'anthropic',
-          modelOverride: 'claude-opus-5-5',
-        }
-      : agent,
-  );
-
 type ShellParams = {
   readonly agents: ReadonlyArray<Agent>;
   readonly selectedId: AgentId;
   readonly transcripts: Readonly<Record<AgentId, ReadonlyArray<TurnEvent>>>;
   readonly questions: ReadonlyArray<OpenQuestion>;
   readonly hasDelegation: boolean;
-  readonly isOverview: boolean;
 };
 
 const seedSession = ({
@@ -199,7 +173,6 @@ const seedSession = ({
   transcripts,
   questions,
   hasDelegation,
-  isOverview,
 }: ShellParams): Session | null => {
   const workspaceProjects = useAppStore.getState().projects;
   const at = nowIso({});
@@ -209,9 +182,9 @@ const seedSession = ({
     return null;
   }
   const { navigate } = useAppStore.getInitialState();
-  const scene = castAutoScene({ scene: autoSceneOf({ state: 'delegating' }) });
+  const { view } = autoSceneOf({ state: 'delegating' });
   const mounts = [
-    mountOf({ project: payments, branch: GUARD_BRANCH }),
+    mountOf({ project: payments, branch: STORY_BRANCH }),
     mountOf({ project: ledger, branch: 'main' }),
   ];
   const session = sessionOf({ at, project: payments });
@@ -225,14 +198,26 @@ const seedSession = ({
     autoTreeViews: {
       [STORY_SESSION_ID]: [
         {
-          ...scene.view,
-          tree: { ...scene.view.tree, turnsUsed: 1 },
+          ...view,
+          tree: {
+            ...view.tree,
+            phase: 'answering',
+            turnsUsed: 1,
+            createdAt: Date.parse(at),
+            updatedAt: Date.parse(at),
+            primaryMountId: storyMountIdOf({ name: payments.name }),
+          },
           delegations: hasDelegation
-            ? scene.view.delegations.map((delegation) => ({
-                ...delegation,
-                state: 'paused' as const,
-                createdAt: Date.parse(at) + 1,
-              }))
+            ? [
+                storyDelegationOf({
+                  part: 'look',
+                  treeId: view.tree.id,
+                  state: 'settled',
+                  provider: 'anthropic',
+                  createdAt: Date.parse(at),
+                  settledAt: Date.parse(at),
+                }),
+              ]
             : [],
           artifacts: [],
         },
@@ -254,7 +239,7 @@ const seedSession = ({
     sessionActiveProject: { [STORY_SESSION_ID]: payments.id },
     sessionActiveMount: { [STORY_SESSION_ID]: mounts[0]?.mountId ?? null },
     sessionWorktrees: { [STORY_SESSION_ID]: mounts.map((mount) => mount.worktreePath) },
-    sessionBranches: { [STORY_SESSION_ID]: GUARD_BRANCH },
+    sessionBranches: { [STORY_SESSION_ID]: STORY_BRANCH },
     sessionEvents: { [STORY_SESSION_ID]: [] },
     sessionDecisions: { [STORY_SESSION_ID]: [] },
     sessionContextItems: { [STORY_SESSION_ID]: [] },
@@ -265,13 +250,23 @@ const seedSession = ({
     openSessionDraftWorkspaceId: null,
   });
   useAppStore.getState().navigate({
-    to: isOverview
-      ? sessionPlace({ sessionId: STORY_SESSION_ID })
-      : agentPlace({ sessionId: STORY_SESSION_ID, agentId: selectedId }),
+    to: agentPlace({ sessionId: STORY_SESSION_ID, agentId: selectedId }),
     drawer: null,
   });
   return session;
 };
+
+const storyLeadOf = ({ at }: EventsParams): Agent => ({
+  id: AUTO_ROOT_ID,
+  sessionId: STORY_SESSION_ID,
+  ordinal: 0,
+  name: 'Lead',
+  kind: 'auto',
+  status: 'completed',
+  startedAt: at,
+  lastViewedAt: at,
+  mountId: storyMountIdOf({ name: 'payments-api' }),
+});
 
 export const pickStoryAnswer = (): void => {
   useOpenQuestions.getState().toggleSuggestion(QUESTION_ID, STORY_QUESTION.recommended, 'one');
@@ -280,32 +275,30 @@ export const pickStoryAnswer = (): void => {
 export const seedStoryAsking = (): Session | null => {
   pickStoryAnswer();
   const at = nowIso({});
-  const scene = castAutoScene({ scene: autoSceneOf({ state: 'delegating' }) });
   return seedSession({
-    agents: plannerAgentsOf({ agents: scene.agents }),
-    selectedId: PLANNER_ID,
+    agents: [
+      storyLeadOf({ at }),
+      storyAgentOf({ part: 'look', provider: 'anthropic', status: 'completed', at }),
+    ],
+    selectedId: AUTO_ROOT_ID,
     transcripts: {
       [AUTO_ROOT_ID]: rootEventsOf({ at }),
-      [PLANNER_ID]: plannerEventsOf({ at }),
     },
     questions: [storyQuestionOf({ at })],
     hasDelegation: true,
-    isOverview: true,
   });
 };
 
 export const seedStoryShell = (): Session | null => {
   const at = nowIso({});
-  const scene = castAutoScene({ scene: autoSceneOf({ state: 'delegating' }) });
   return seedSession({
-    agents: scene.agents.filter((agent) => agent.id === AUTO_ROOT_ID),
+    agents: [storyLeadOf({ at })],
     selectedId: AUTO_ROOT_ID,
     transcripts: {
       [AUTO_ROOT_ID]: [{ kind: 'user_text', runId: STORY_ROOT_RUN, text: STORY_BRIEF, at }],
     },
     questions: [],
     hasDelegation: false,
-    isOverview: false,
   });
 };
 

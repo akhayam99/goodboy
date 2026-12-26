@@ -69,5 +69,10 @@ describe('the u47 Lead asks scene', () => {
     ).toBeGreaterThan(0);
     const composer = document.querySelector<HTMLTextAreaElement>('[data-composer-field] textarea');
     expect(composer?.placeholder).toBe('Message the Lead');
+    const chat = document.querySelector('[data-scroll-content]')?.textContent ?? '';
+    expect(chat.indexOf('Why does the ledger retry')).toBeGreaterThan(-1);
+    expect(chat.indexOf('Where should the payment retry live?')).toBeGreaterThan(
+      chat.indexOf('Why does the ledger retry'),
+    );
   });
 });

@@ -1,6 +1,6 @@
 import type { MountId, SessionId, WorktreeStatus } from '@goodboy/types';
 import type { HistoryRun } from '../../../../../store/slices/history/types';
-import { GUARD_BRANCH } from './autoStory';
+import { STORY_BRANCH } from '../../scenes/story/storyBranch';
 
 export type StoryGitPhase = 'behind' | 'rebased' | 'pushed';
 
@@ -13,10 +13,10 @@ const REBASED_HEAD = 'c7d20f4e915';
 const BACKUP_REF = 'refs/goodboy/backup/hl-fix-duplicate-credit/1';
 
 export const storyStatusOf = ({ phase }: StatusParams): WorktreeStatus => ({
-  branch: GUARD_BRANCH,
+  branch: STORY_BRANCH,
   head: phase === 'behind' ? HEAD : REBASED_HEAD,
   headSubject: 'Return the original credit for a repeated webhook',
-  upstream: `origin/${GUARD_BRANCH}`,
+  upstream: `origin/${STORY_BRANCH}`,
   upstreamDistance:
     phase === 'rebased'
       ? { kind: 'known', ahead: 2, behind: 2 }

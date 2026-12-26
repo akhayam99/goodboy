@@ -1,6 +1,6 @@
 import type { Agent, AgentId, OpenQuestion, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
-import { isAgentAskingOf } from '../../../auto/isAgentAskingOf';
+import { isRunAskingOf } from '../../../auto/isRunAskingOf';
 import { autoTreeWordOf } from '../../../auto/autoTreeWordOf';
 import { runMountIdsOf } from '../../runMountIdsOf';
 import { NO_TOUCHED_MOUNT_IDS, type TouchedMountIds } from '../../touchedMountIdsOf';
@@ -99,7 +99,7 @@ export const boardInputsOf = ({
       view,
       rootTurn: runTurns[root.id] ?? null,
       isEnded: endedAgentIds.has(root.id),
-      isAgentAsking: isAgentAskingOf({ view, turnOf: ({ agentId }) => runTurns[agentId] }),
+      isRunAsking: isRunAskingOf({ view, turnOf: ({ agentId }) => runTurns[agentId], questions }),
     });
     const isFailed = lead.reason === 'failed' && run === 'needsYou';
     return [

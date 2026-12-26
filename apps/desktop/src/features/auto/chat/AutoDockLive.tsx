@@ -31,7 +31,7 @@ export const AutoDockLive = ({ sessionId, view, rootAgent, actions }: Props) => 
     view,
     rootTurn,
     isEnded: endedAgentIds.has(rootAgent.id),
-    isAgentAsking: false,
+    isRunAsking: false,
   });
   return (
     <div data-dock-state="" className="flex min-w-0 flex-col gap-1">

@@ -1,7 +1,6 @@
 import type { DemoHint } from './hints/demoHintTypes';
 import { BRING_HINTS } from './hints/bringHints';
-import { DIRECTION_HINTS } from './hints/directionHints';
-import { GUIDE_HINTS } from './hints/guideHints';
+import { RUN_HINTS } from './hints/runHints';
 import { SETUP_HINTS } from './hints/setupHints';
 import { SHIP_HINTS } from './hints/shipHints';
 import { DEMO_GROUPS, type DemoGroup } from './demoGroups';
@@ -29,15 +28,9 @@ export const DEMO_CHAPTERS: readonly [DemoChapter, ...ReadonlyArray<DemoChapter>
     beats: [{ scene: 'story-start' }],
   },
   {
-    ...DEMO_GROUPS.direction,
-    hints: DIRECTION_HINTS,
-    beats: [{ scene: 'story-direction' }],
-    isContinuation: true,
-  },
-  {
-    ...DEMO_GROUPS.guide,
-    hints: GUIDE_HINTS,
-    beats: [{ scene: 'story-plan' }],
+    ...DEMO_GROUPS.run,
+    hints: RUN_HINTS,
+    beats: [{ scene: 'story-run' }],
     isContinuation: true,
   },
   {

@@ -73,10 +73,12 @@ A message to it reopens it.
    Needs you), the dock, the glance, `runHistoryState` and the phone. Its
    `isEnded` is required: every reader passes the fact from `endedRunIdsOf`, so a
    Lead that failed or stopped and was replaced reads **Done** everywhere.
-   `isAgentAsking` is required too: an agent of the run that is held on a permission
-   (`isAgentAskingOf`) makes the head, the Runs list, the Work page, the Board and the glance
-   read **Needs you**. The sidebar has its own reason for a permission, and the phone keeps
-   the Lead's own state, because it offers Stop only on a run that reads running.
+   `isRunAsking` is required too (`isRunAskingOf`): an agent held on a permission, or an open
+   question of the Lead or of its agents. With what `leadAsksOf` lists (a push, a pull
+   request, a next step, a merged branch) it makes every reader say **Needs you**, also while
+   other agents go on. The sidebar counts a permission and a question under their own reasons.
+   On the phone the word and Stop are two facts: `canStop` stays while an agent of the run
+   works (`scopeAgentStateOf`, `isLeadAtWorkOf`).
 
 A Lead at rest with an open ask reads **Needs you**, and its glance says **The
 Lead asks**.

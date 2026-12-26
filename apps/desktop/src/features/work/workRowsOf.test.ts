@@ -59,7 +59,7 @@ const LEADS = [
 ];
 
 const read = (filter: 'open' | 'needsYou' | 'working' | 'finished') =>
-  workRowsOf({ leads: LEADS, runTurns: {}, endedAgentIds: new Set(), filter });
+  workRowsOf({ leads: LEADS, runTurns: {}, questions: [], endedAgentIds: new Set(), filter });
 
 describe('workRowsOf', () => {
   it('shows one row for a Lead on two branches and keeps both branches on it', () => {
@@ -88,10 +88,17 @@ describe('workRowsOf', () => {
     const failed = leadOf({ key: 'f', phase: 'blocked' });
     const endedAgentIds = new Set([failed.view.tree.rootAgentId]);
 
-    const open = workRowsOf({ leads: [failed], runTurns: {}, endedAgentIds, filter: 'open' });
+    const open = workRowsOf({
+      leads: [failed],
+      runTurns: {},
+      questions: [],
+      endedAgentIds,
+      filter: 'open',
+    });
     const finished = workRowsOf({
       leads: [failed],
       runTurns: {},
+      questions: [],
       endedAgentIds,
       filter: 'finished',
     });

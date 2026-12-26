@@ -28,7 +28,7 @@ type Params = {
   readonly view: AutoTreeView;
   readonly rootTurn: TurnState | null;
   readonly isEnded: boolean;
-  readonly isAgentAsking: boolean;
+  readonly isRunAsking: boolean;
 };
 
 const LIVE_CHILD_STATES: ReadonlySet<string> = new Set(['accepted', 'starting', 'running']);
@@ -74,12 +74,7 @@ const autoStateOf = ({ lead }: FaceParams): AutoTreeState => {
   }
 };
 
-export const autoTreeWordOf = ({
-  view,
-  rootTurn,
-  isEnded,
-  isAgentAsking,
-}: Params): AutoTreeWord => {
+export const autoTreeWordOf = ({ view, rootTurn, isEnded, isRunAsking }: Params): AutoTreeWord => {
   const lead = leadStopOf({
     phase: view.tree.phase,
     isRootTurnLive: rootTurn?.kind === 'running' || rootTurn?.kind === 'starting',
@@ -91,7 +86,7 @@ export const autoTreeWordOf = ({
     isHeld: view.hold != null || view.mergedHold != null,
     isBlockRecovered: isAutoBlockRecovered({ delegations: view.delegations }),
     hasOpenAsk: leadAsksOf({ view }).length > 0,
-    isAgentAsking,
+    isRunAsking,
     isChildLive: view.delegations.some((delegation) => LIVE_CHILD_STATES.has(delegation.state)),
   });
   const run = runStateOf({

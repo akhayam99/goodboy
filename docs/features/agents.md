@@ -412,7 +412,7 @@ The plan waits in the chat, after the Planner, with its steps, **Approve and bui
 - While the plan waits, a message to the Lead is a request for changes, and the Lead reads it at once. With two plans waiting, the Lead asks which one you mean.
 - While the Lead reads a message you sent about the plan, the card becomes the line **Plan 1 is on hold**, with no Approve. If the Lead only answers you, the card comes back.
 - While a Planner writes a new plan, plan 1 stays on hold. To keep plan 1, open it and approve it there.
-- Then the chat asks **Approve plan 2?**, and plan 1 reads **replaced by plan 2**. When you ask for a new plan, the Lead makes the next version of the same plan.
+- Then the chat asks **Approve plan 2?**, and plan 1 reads **replaced by plan 2**. A step reads **New** or **Changed** when plan 1 did not have it like that. When you ask for a new plan, the Lead makes the next version of the same plan.
 - When the Planner fails, the chat asks **Plan 2 failed. Try again?** with **Retry plan 2** and **Keep plan 1**.
 - The Lead can drop a plan it replaced. When you approve plans, the chat asks first, as in **Drop the plan?**, with **Drop plan 1** beside **Approve and build**. Otherwise the plan goes at once. A dropped plan no longer asks for approval.
 

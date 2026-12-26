@@ -4,6 +4,7 @@ import type { TranscriptInsertion } from '../../../shared/types/transcriptInsert
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { DecisionLine } from '../../decisions/decisionSurfaces';
 import { dockPlanOf, type DockPlan } from '../dockPlanOf';
+import { isPlanAnnouncedIn } from '../plan/approvedPlanReply';
 import { planDiscardAskOf } from '../planDiscardAskOf';
 import { planLineOf, type PlanLineEntry } from '../planLineOf';
 import { LeadPlanDecision } from './LeadPlanDecision';
@@ -34,6 +35,7 @@ const replacedOf = ({ view, entry }: ReplacedParams): ReadonlyArray<TranscriptIn
         delegationId: planAuthorOf({ view, row: entry.row, revision: index + 1 })?.id ?? null,
         askedAtMs: planAskedAtOf({ view, row: entry.row, revision: index + 1 }),
       }),
+      isAnnouncedIn: isPlanAnnouncedIn,
       node: (
         <DecisionLine
           id={`plan:${id}:${version}`}
@@ -75,6 +77,7 @@ export const planInsertionsOf = ({
           delegationId: planAuthorOf({ view, row })?.id ?? null,
           askedAtMs: planAskedAtOf({ view, row }),
         }),
+        isAnnouncedIn: isPlanAnnouncedIn,
         node: entry.isSuperseded ? (
           <DecisionLine
             id={id}
