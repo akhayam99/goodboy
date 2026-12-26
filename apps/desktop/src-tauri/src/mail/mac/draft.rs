@@ -1,0 +1,46 @@
+use std::time::Duration;
+
+use super::accounts::wake_with;
+use super::boxes::{mailboxes, pick};
+use super::bridge::{MacAsk, MacScript};
+use super::records::Mark;
+use crate::mail::account::{mac_id_of, mac_run, Deps};
+use crate::mail::error::MailError;
+use crate::mail::wire::{MailBoxName, MailDraftRequest};
+
+const LIMIT: Duration = Duration::from_secs(30);
+
+async fn answered_uid(deps: &Deps, request: &MailDraftRequest) -> u32 {
+    let Some(id) = request.in_reply_to.as_deref() else {
+        return 0;
+    };
+    let slot = deps.cache.slot(&request.account.id);
+    let mut cache = slot.state.lock().await;
+    cache.mailbox(MailBoxName::Inbox).uid_of(id).unwrap_or(0)
+}
+
+pub(crate) async fn put_draft(deps: &Deps, request: &MailDraftRequest) -> Result<(), MailError> {
+    wake_with(deps).await?;
+    let mac_id = mac_id_of(&request.account)?;
+    let names = mailboxes(deps, mac_id).await?;
+    let inbox = pick(&names, MailBoxName::Inbox).unwrap_or_default();
+    let uid = match inbox.is_empty() {
+        true => 0,
+        false => answered_uid(deps, request).await,
+    };
+    let ask = MacAsk {
+        script: MacScript::Draft,
+        args: vec![
+            Mark::fresh().word(),
+            mac_id.to_string(),
+            inbox,
+            uid.to_string(),
+            request.to.trim().to_string(),
+            request.account.address.clone(),
+            request.subject.clone(),
+            request.text.replace("\r\n", "\n"),
+        ],
+        limit: LIMIT,
+    };
+    mac_run(deps, ask).await.map(|_| ())
+}

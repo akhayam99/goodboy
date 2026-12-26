@@ -4,7 +4,7 @@ use super::error::MailError;
 use super::imap::session::{Part, Session};
 use super::imap::value::Value;
 
-const SENT_NAMES: [&str; 8] = [
+pub(crate) const SENT_NAMES: [&str; 8] = [
     "sent",
     "sent mail",
     "sent messages",

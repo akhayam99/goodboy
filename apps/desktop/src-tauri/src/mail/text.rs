@@ -5,8 +5,9 @@ use super::boxes::find_boxes;
 use super::error::MailError;
 use super::imap::bodystructure::{leaves, text_leaf};
 use super::imap::fetch::fetch;
+use super::mac::text::mac_text;
 use super::message::body_text;
-use super::wire::{MailAccount, MailBoxName};
+use super::wire::{MailAccount, MailBoxName, MailSource};
 
 const MAX_TEXT_BYTES: usize = 200 * 1024;
 const MAX_PART_BYTES: usize = 1024 * 1024;
@@ -51,10 +52,13 @@ pub(crate) async fn text_with(
     uid: u32,
     deps: &Deps,
 ) -> Result<String, MailError> {
-    let endpoint = checked_account(account)?;
     if uid == 0 {
         return Err(gone());
     }
+    if account.source == MailSource::Mac {
+        return mac_text(deps, account, mailbox, uid, MAX_TEXT_BYTES).await;
+    }
+    let endpoint = checked_account(account)?;
     timeout(deps.limits.account, read(account, mailbox, uid, deps))
         .await
         .map_err(|_| MailError::Timeout(endpoint.host))?

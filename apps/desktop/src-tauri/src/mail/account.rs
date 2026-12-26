@@ -8,11 +8,14 @@ use super::dial::{BoxStream, Dialer, TlsDialer};
 use super::endpoint::{checked_endpoint, Endpoint};
 use super::error::MailError;
 use super::imap::session::Session;
+use super::mac::bridge::{MacAsk, MacMail};
+use super::mac::native::NativeMail;
 use super::vault::{key_of, read_secret, Keychain, PasswordVault};
-use super::wire::MailAccount;
+use super::wire::{MailAccount, MailSource};
 
 const STEP: Duration = Duration::from_secs(10);
 const ACCOUNT: Duration = Duration::from_secs(30);
+const MAC_ACCOUNT: Duration = Duration::from_secs(60);
 const SLICE: Duration = Duration::from_millis(2_000);
 const CACHE_BYTES: usize = 48 * 1024 * 1024;
 
@@ -20,6 +23,7 @@ const CACHE_BYTES: usize = 48 * 1024 * 1024;
 pub(crate) struct Limits {
     pub step: Duration,
     pub account: Duration,
+    pub mac_account: Duration,
     pub slice: Duration,
     pub cache_bytes: usize,
 }
@@ -29,6 +33,7 @@ impl Default for Limits {
         Self {
             step: STEP,
             account: ACCOUNT,
+            mac_account: MAC_ACCOUNT,
             slice: SLICE,
             cache_bytes: CACHE_BYTES,
         }
@@ -39,6 +44,7 @@ impl Default for Limits {
 pub(crate) struct Deps {
     pub vault: Arc<dyn PasswordVault>,
     pub dialer: Arc<dyn Dialer>,
+    pub mac: Arc<dyn MacMail>,
     pub limits: Limits,
     pub cache: Arc<MailCache>,
 }
@@ -48,6 +54,7 @@ impl Deps {
         Self {
             vault: Arc::new(Keychain),
             dialer: Arc::new(TlsDialer),
+            mac: Arc::new(NativeMail),
             limits: Limits::default(),
             cache: MailCache::shared(),
         }
@@ -62,6 +69,20 @@ where
     tauri::async_runtime::spawn_blocking(work)
         .await
         .map_err(|_| MailError::Failed("the mail task stopped".to_string()))?
+}
+
+pub(crate) async fn mac_run(deps: &Deps, ask: MacAsk) -> Result<String, MailError> {
+    let mac = deps.mac.clone();
+    blocking(move || mac.run(&ask)).await
+}
+
+pub(crate) fn mac_id_of(account: &MailAccount) -> Result<&str, MailError> {
+    key_of(&account.id)?;
+    account
+        .mac_id
+        .as_deref()
+        .filter(|id| account.source == MailSource::Mac && !id.is_empty())
+        .ok_or_else(|| MailError::Refused("this account is not one of the Mail app".to_string()))
 }
 
 pub(crate) async fn sign_in(
@@ -81,6 +102,11 @@ pub(crate) async fn sign_in(
 
 pub(crate) fn checked_account(account: &MailAccount) -> Result<Endpoint, MailError> {
     key_of(&account.id)?;
+    if account.source == MailSource::Mac {
+        return Err(MailError::Refused(
+            "this account is read through the Mail app".to_string(),
+        ));
+    }
     checked_endpoint(&account.host, account.port)
 }
 

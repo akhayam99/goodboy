@@ -7,8 +7,9 @@ use super::boxes::find_boxes;
 use super::endpoint::checked_address;
 use super::error::MailError;
 use super::imap::session::{Part, Status};
+use super::mac::draft::put_draft;
 use super::mime::address::domain_of;
-use super::wire::{MailAccount, MailDraftRequest};
+use super::wire::{MailAccount, MailDraftRequest, MailSource};
 use crate::util::now_ms;
 
 const MAX_TEXT_BYTES: usize = 200 * 1024;
@@ -179,13 +180,17 @@ pub(crate) async fn put_draft_with(
     request: MailDraftRequest,
     deps: &Deps,
 ) -> Result<(), MailError> {
-    let endpoint = checked_account(&request.account)?;
+    let is_mac = request.account.source == MailSource::Mac;
     let id = format!("{:032x}", rand::random::<u128>());
     let stamp = Stamp {
         id: &id,
         now: now_ms(),
     };
     let message = composed(&request.account.address, &request, &stamp)?;
+    if is_mac {
+        return put_draft(deps, &request).await;
+    }
+    let endpoint = checked_account(&request.account)?;
     timeout(
         deps.limits.account,
         append(&request.account, &message, deps),

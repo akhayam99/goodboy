@@ -1,0 +1,322 @@
+use std::collections::{HashMap, HashSet};
+use std::time::Duration;
+
+use chrono::{Local, NaiveDateTime, TimeZone};
+use tokio::time::Instant;
+
+use super::accounts::wake_with;
+use super::boxes::{mailboxes, pick};
+use super::bridge::{MacAsk, MacScript};
+use super::records::Mark;
+use crate::mail::account::{mac_id_of, mac_run, Deps};
+use crate::mail::cache::AccountCache;
+use crate::mail::error::MailError;
+use crate::mail::imap::bodystructure::{text_leaf, Leaf};
+use crate::mail::message::{message_of, RawMail};
+use crate::mail::mime::parts::{parts_of, Part};
+use crate::mail::wire::{MailAccount, MailBoxName, MailMessage};
+
+const LIMIT: Duration = Duration::from_secs(30);
+const MAX_PER_BOX: usize = 500;
+const BATCH: usize = 10;
+const SOURCE_BYTES: usize = 400 * 1000;
+const PART_BYTES: usize = 16 * 1024;
+const UNKNOWN_HOST: &str = "mail.invalid";
+
+#[derive(Default)]
+pub(crate) struct Gained {
+    pub count: usize,
+    pub is_complete: bool,
+}
+
+struct Listed {
+    dates: HashMap<u32, i64>,
+    order: Vec<u32>,
+    is_cut: bool,
+}
+
+pub(crate) struct Place<'a> {
+    pub mac_id: &'a str,
+    pub name: &'a str,
+}
+
+fn local_ms(moment: &str) -> Option<i64> {
+    let naive = NaiveDateTime::parse_from_str(moment.trim(), "%Y-%m-%dT%H:%M:%S").ok()?;
+    Local
+        .from_local_datetime(&naive)
+        .earliest()
+        .map(|found| found.timestamp_millis())
+}
+
+pub(crate) fn receiver_of(host: &str) -> &str {
+    if host.is_empty() {
+        return UNKNOWN_HOST;
+    }
+    if host.ends_with(".mail.me.com") || host.ends_with("-imap.mail.me.com") {
+        return "imap.mail.me.com";
+    }
+    host
+}
+
+fn listed_of(records: &[Vec<&str>], since: i64) -> Result<Listed, MailError> {
+    let total: usize = records
+        .first()
+        .and_then(|fields| fields.first())
+        .and_then(|count| count.trim().parse().ok())
+        .ok_or_else(super::bridge::silent)?;
+    let mut found: Vec<(u32, i64)> = records
+        .iter()
+        .skip(1)
+        .filter_map(|fields| {
+            let [uid, moment] = fields.as_slice() else {
+                return None;
+            };
+            Some((uid.trim().parse().ok()?, local_ms(moment)?))
+        })
+        .collect();
+    if found.is_empty() && total > 0 {
+        return Err(super::bridge::silent());
+    }
+    let is_cut = total > found.len() && found.iter().all(|(_, at)| *at >= since);
+    found.retain(|(_, at)| *at >= since);
+    found.sort_by_key(|(uid, at)| std::cmp::Reverse((*at, *uid)));
+    Ok(Listed {
+        order: found.iter().map(|(uid, _)| *uid).collect(),
+        dates: found.into_iter().collect(),
+        is_cut,
+    })
+}
+
+async fn newest(deps: &Deps, place: &Place<'_>, since: i64) -> Result<Listed, MailError> {
+    let mark = Mark::fresh();
+    let ask = MacAsk {
+        script: MacScript::Newest,
+        args: vec![
+            mark.word(),
+            place.mac_id.to_string(),
+            place.name.to_string(),
+            MAX_PER_BOX.to_string(),
+        ],
+        limit: LIMIT,
+    };
+    let answer = mac_run(deps, ask).await?;
+    listed_of(&mark.records(&answer), since)
+}
+
+fn capped(part: &Part) -> &[u8] {
+    &part.bytes[..part.bytes.len().min(PART_BYTES)]
+}
+
+fn plain_leaf(size: usize) -> Leaf {
+    Leaf {
+        section: "1".to_string(),
+        mime_type: "text/plain".to_string(),
+        params: vec![("charset".to_string(), b"utf-8".to_vec())],
+        encoding: "8bit".to_string(),
+        size: size as u64,
+        is_attached: false,
+        disposition_params: Vec::new(),
+    }
+}
+
+fn file_leaf(index: usize, name: &str) -> Leaf {
+    Leaf {
+        section: format!("{}", index + 2),
+        mime_type: "application/octet-stream".to_string(),
+        params: Vec::new(),
+        encoding: "8bit".to_string(),
+        size: 0,
+        is_attached: true,
+        disposition_params: vec![("filename".to_string(), name.as_bytes().to_vec())],
+    }
+}
+
+pub(crate) fn parts_from(fields: &[&str]) -> Option<(Vec<u8>, Vec<Part>)> {
+    match fields {
+        [_, "source", source] => {
+            let (header, parts) = parts_of(source.as_bytes());
+            Some((header.to_vec(), parts))
+        }
+        [_, "parts", header, text, files @ ..] => {
+            let mut parts = vec![Part {
+                leaf: plain_leaf(text.len()),
+                bytes: text.as_bytes().to_vec(),
+            }];
+            parts.extend(files.iter().enumerate().map(|(index, name)| Part {
+                leaf: file_leaf(index, name),
+                bytes: Vec::new(),
+            }));
+            Some((header.as_bytes().to_vec(), parts))
+        }
+        _ => None,
+    }
+}
+
+struct Frame<'a> {
+    account: &'a MailAccount,
+    mailbox: MailBoxName,
+    uid: u32,
+    at: i64,
+}
+
+fn mail_of(frame: &Frame<'_>, fields: &[&str]) -> Option<MailMessage> {
+    let (header, parts) = parts_from(fields)?;
+    let leaves: Vec<Leaf> = parts.iter().map(|part| part.leaf.clone()).collect();
+    let bytes_of = |section: &str| {
+        parts
+            .iter()
+            .find(|part| part.leaf.section == section)
+            .map(capped)
+    };
+    let body = text_leaf(&leaves).and_then(|leaf| Some((leaf, bytes_of(&leaf.section)?)));
+    let calendar = leaves
+        .iter()
+        .find(|leaf| leaf.is_calendar())
+        .and_then(|leaf| bytes_of(&leaf.section));
+    let raw = RawMail {
+        account_id: &frame.account.id,
+        imap_host: receiver_of(&frame.account.host),
+        mailbox: frame.mailbox,
+        uid: frame.uid,
+        at: frame.at,
+        header: &header,
+        leaves: &leaves,
+        body,
+        calendar,
+    };
+    Some(message_of(raw, PART_BYTES))
+}
+
+pub(crate) async fn mails_ask(
+    deps: &Deps,
+    place: &Place<'_>,
+    uids: &[u32],
+) -> Result<(Mark, String), MailError> {
+    let mark = Mark::fresh();
+    let mut args = vec![
+        mark.word(),
+        place.mac_id.to_string(),
+        place.name.to_string(),
+        SOURCE_BYTES.to_string(),
+    ];
+    args.extend(uids.iter().map(u32::to_string));
+    let ask = MacAsk {
+        script: MacScript::Mails,
+        args,
+        limit: LIMIT,
+    };
+    let answer = mac_run(deps, ask).await?;
+    Ok((mark, answer))
+}
+
+struct Plan {
+    mailbox: MailBoxName,
+    name: String,
+    dates: HashMap<u32, i64>,
+    wanted: Vec<u32>,
+}
+
+pub(crate) struct Reading<'a> {
+    pub deps: &'a Deps,
+    pub account: &'a MailAccount,
+    pub cache: &'a mut AccountCache,
+    pub gained: &'a mut Gained,
+    pub since: i64,
+}
+
+impl Reading<'_> {
+    async fn plans(&mut self, mac_id: &str) -> Result<Vec<Plan>, MailError> {
+        let names = mailboxes(self.deps, mac_id).await?;
+        let mut plans = Vec::new();
+        for mailbox in [MailBoxName::Inbox, MailBoxName::Sent] {
+            let Some(name) = pick(&names, mailbox) else {
+                self.cache.mailbox(mailbox).renew(None);
+                continue;
+            };
+            let place = Place {
+                mac_id,
+                name: &name,
+            };
+            let listed = newest(self.deps, &place, self.since).await?;
+            let cache = self.cache.mailbox(mailbox);
+            cache.renew(Some(1));
+            cache.retain(&listed.order);
+            cache.is_cut = listed.is_cut;
+            let wanted = listed
+                .order
+                .into_iter()
+                .filter(|uid| cache.is_wanted(*uid))
+                .collect();
+            plans.push(Plan {
+                mailbox,
+                name,
+                dates: listed.dates,
+                wanted,
+            });
+        }
+        if plans.is_empty() {
+            return Err(MailError::MacMail(
+                "Mail has no inbox for this account yet".to_string(),
+            ));
+        }
+        Ok(plans)
+    }
+
+    async fn take(&mut self, mac_id: &str, plan: &Plan, uids: &[u32]) -> Result<(), MailError> {
+        let place = Place {
+            mac_id,
+            name: &plan.name,
+        };
+        let (mark, answer) = mails_ask(self.deps, &place, uids).await?;
+        let mut missing: HashSet<u32> = uids.iter().copied().collect();
+        for fields in mark.records(&answer) {
+            let uid = fields.first().and_then(|uid| uid.trim().parse().ok());
+            let Some((uid, at)) = uid.and_then(|uid| Some((uid, *plan.dates.get(&uid)?))) else {
+                continue;
+            };
+            let frame = Frame {
+                account: self.account,
+                mailbox: plan.mailbox,
+                uid,
+                at,
+            };
+            let Some(mail) = mail_of(&frame, &fields) else {
+                continue;
+            };
+            if missing.remove(&uid) {
+                self.cache.mailbox(plan.mailbox).keep(mail);
+            }
+        }
+        for uid in missing {
+            self.cache.mailbox(plan.mailbox).skip(uid);
+        }
+        self.gained.count += uids.len();
+        Ok(())
+    }
+
+    pub(crate) async fn run(&mut self) -> Result<(), MailError> {
+        let started = Instant::now();
+        let mac_id = mac_id_of(self.account)?;
+        wake_with(self.deps).await?;
+        let plans = self.plans(mac_id).await?;
+        let most = plans
+            .iter()
+            .map(|plan| plan.wanted.len().div_ceil(BATCH))
+            .max()
+            .unwrap_or_default();
+        for round in 0..most {
+            for plan in &plans {
+                let Some(uids) = plan.wanted.chunks(BATCH).nth(round) else {
+                    continue;
+                };
+                if self.gained.count > 0 && started.elapsed() >= self.deps.limits.slice {
+                    return Ok(());
+                }
+                self.take(mac_id, plan, uids).await?;
+                self.cache.trim(self.deps.limits.cache_bytes);
+            }
+        }
+        self.gained.is_complete = true;
+        Ok(())
+    }
+}
