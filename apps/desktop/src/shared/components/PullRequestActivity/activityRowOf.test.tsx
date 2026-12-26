@@ -39,7 +39,7 @@ describe('the checks node of the activity', () => {
         kind: 'checks',
         key: 'checks',
         at: '',
-        text: 'Checks 2 skipped',
+        text: '2 checks skipped',
         isRunning: false,
         isFailing: false,
         isSkipped: true,

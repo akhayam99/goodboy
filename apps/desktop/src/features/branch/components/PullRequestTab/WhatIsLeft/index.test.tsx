@@ -245,6 +245,24 @@ describe('what is left after a merge', () => {
     expect(onSize).toHaveBeenCalledWith({ path: '/w/ledger-core', bytes: 412 * 1024 * 1024 });
   });
 
+  it('never blames the after-merge setting for a press of the person', async () => {
+    await show({ variant: 'merged' });
+    stubs.runAfterMergeCleanup.mockImplementation(async () => {
+      detach();
+      const deleted = Object.values(useAppStore.getState().deletedBranches).flat()[0];
+      if (deleted === undefined) {
+        throw new Error('nothing was deleted');
+      }
+      return { kind: 'deleted', deleted };
+    });
+    fireEvent.click(
+      await within(await left()).findByRole('button', { name: 'Delete folder and branch' }),
+    );
+
+    const line = await screen.findByText(/^Deleted the folder and/);
+    expect(line.textContent).not.toContain('after-merge setting');
+  });
+
   it('keeps everything and says why when an agent works there', async () => {
     await show({ variant: 'merged' });
     const block = await left();
@@ -264,12 +282,14 @@ describe('what is left after a merge', () => {
   it('stays on the branch once its folder is gone, and Undo brings both back', async () => {
     await show({ variant: 'merged' });
     await left();
+    await screen.findByText(/412 MB/);
     const { mountId, branch } = shownMount();
 
     detach();
 
     const line = await screen.findByText(new RegExp(`Deleted the folder and ${branch}`));
     expect(line.textContent).toContain('Your after-merge setting does this');
+    expect(line.textContent).toContain('free again.');
     fireEvent.click(within(await left()).getByRole('button', { name: 'Undo' }));
     await waitFor(() =>
       expect(stubs.attachMount).toHaveBeenCalledWith({ sessionId: SESSION.id, mountId }),

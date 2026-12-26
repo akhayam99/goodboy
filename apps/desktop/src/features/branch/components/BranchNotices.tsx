@@ -20,6 +20,8 @@ type Props = {
   readonly isSetupOfferShown: boolean;
 };
 
+const TOLD_BY_THE_HEAD = ['pullRequest.mergeWhenGreen', 'pullRequest.cancelAutoMerge'];
+
 export const BranchNotices = ({ sessionId, controls, isStepHidden, isSetupOfferShown }: Props) => {
   const isPushNext = !isStepHidden && controls.primary?.actionId === 'diff.push';
   const shownIds = isStepHidden ? [] : branchShownIdsOf(controls);
@@ -64,6 +66,7 @@ export const BranchNotices = ({ sessionId, controls, isStepHidden, isSetupOfferS
         controls={controls.pullRequestControls}
         shownIds={shownIds}
         showReasons={false}
+        toldElsewhereIds={TOLD_BY_THE_HEAD}
       />
       <ActionConfirmPanel controls={controls.pullRequestControls} />
       <ActionStatusLine

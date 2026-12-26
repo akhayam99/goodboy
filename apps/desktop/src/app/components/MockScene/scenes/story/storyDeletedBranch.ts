@@ -16,7 +16,7 @@ export const storyDeletedBranch = ({ at }: Params): DeletedBranch => ({
   branch: FIX_RUN_MOUNT.branch,
   sha: 'c7d20f4e915',
   keepRef: 'refs/goodboy/deleted/hl-fix-duplicate-credit/1',
-  onOrigin: true,
+  onOrigin: false,
   deletedAt: at,
   restoredAt: null,
 });

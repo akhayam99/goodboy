@@ -1,6 +1,6 @@
 import { isBotLogin } from '@goodboy/core/review-source';
 import type { PrCheckRun, PrDetail, PullRequestView } from '@goodboy/types';
-import { checksCountsOf, checksWordOf } from '../../../integrations/github/checksRollup';
+import { checksCountsOf, checksLineOf } from '../../../integrations/github/checksRollup';
 import type { PullRequestEdit } from '../../../../store/slices/pull-request-view/state';
 import { entriesInScopeOf, type ThreadEntry } from '../../../resolve/commentGroupsView';
 import { foldPushes } from '../../../../shared/components/PullRequestActivity/foldPushes';
@@ -190,8 +190,8 @@ const checksOf = ({
   readonly view: PullRequestView;
   readonly runs: ReadonlyArray<PrCheckRun> | null;
 }): ReadonlyArray<ActivityItem> => {
-  const word = checksWordOf({ runs });
-  if (runs === null || word === null) {
+  const line = checksLineOf({ runs });
+  if (runs === null || line === null) {
     return [];
   }
   const counts = checksCountsOf({ checks: runs });
@@ -200,7 +200,7 @@ const checksOf = ({
       kind: 'checks',
       key: 'checks',
       at: view.updatedAt,
-      text: `Checks ${word}`,
+      text: line,
       isRunning: counts.running > 0 && counts.failing === 0,
       isFailing: counts.failing > 0,
       isSkipped: counts.failing === 0 && counts.running === 0 && counts.passed === 0,

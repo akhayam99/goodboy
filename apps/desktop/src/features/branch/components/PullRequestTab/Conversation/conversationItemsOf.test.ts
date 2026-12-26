@@ -46,7 +46,7 @@ const CHECKS: ActivityItem = {
   kind: 'checks',
   key: 'checks',
   at: '2026-09-23T09:00:00Z',
-  text: 'Checks 7 passed',
+  text: '7 checks passed',
   isRunning: false,
   isFailing: false,
   isSkipped: false,

@@ -1,5 +1,6 @@
 import type { DeletedBranch, MountId, SessionId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
+import { handDeletedMounts } from './handDeletedMounts';
 
 type Params = {
   readonly getState: () => Pick<
@@ -25,4 +26,5 @@ export const restoreFolderAndBranch = async ({
   }
   await getState().restoreDeletedBranch({ id: deletedId });
   await getState().attachMount({ sessionId, mountId });
+  handDeletedMounts.delete(mountId);
 };

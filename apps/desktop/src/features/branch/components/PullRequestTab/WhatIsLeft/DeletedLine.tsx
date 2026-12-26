@@ -5,7 +5,7 @@ import type { DeletedBranch, MountId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { NAMES } from '../../../../../shared/utils/names';
 import { formatBytes } from '../../../../../shared/utils/formatBytes';
-import { handDeletedBranches } from '../../../../actions/kinds/handDeletedBranches';
+import { handDeletedMounts } from '../../../../actions/kinds/handDeletedMounts';
 import { restoreFolderAndBranch } from '../../../../actions/kinds/restoreFolderAndBranch';
 
 type Props = {
@@ -34,9 +34,7 @@ export const DeletedLine = ({ sessionId, mountId, deleted, freedBytes, isAutomat
   const isBranchBack = deleted.restoredAt !== null;
   const freed = freedBytes === null ? '' : ` ${formatBytes({ bytes: freedBytes })} free again.`;
   const how =
-    isAutomatic && !handDeletedBranches.has(deleted.id)
-      ? ' Your after-merge setting does this.'
-      : '';
+    isAutomatic && !handDeletedMounts.has(mountId) ? ' Your after-merge setting does this.' : '';
   const where = deleted.onOrigin ? 'on this Mac and on origin' : 'on this Mac';
   const line = isBranchBack
     ? `${deleted.branch} is back. Its folder isn't on this Mac.`

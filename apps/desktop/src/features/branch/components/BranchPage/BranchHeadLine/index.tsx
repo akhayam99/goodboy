@@ -20,7 +20,7 @@ export const BranchHeadLine = ({ state, verdict, number, branch, target }: Props
       data-request-state={state}
       data-branch-verdict={verdict.kind}
       data-tone={verdict.tone}
-      className="flex min-w-0 items-center gap-tight"
+      className="flex min-h-6 min-w-0 items-center gap-tight"
     >
       <Glyph size={ICON_SIZE.control} aria-hidden className={cn('shrink-0', iconClass)} />
       <span
