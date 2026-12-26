@@ -48,7 +48,7 @@
 .heroNotes {
   display: grid;
   justify-items: center;
-  gap: 4px;
+  gap: 8px;
 }
 
 .hero .ctaNote {
@@ -60,10 +60,16 @@
   --r-shot: 14px;
 }
 
+@media (max-width: 600px) {
+  .heroCtas.onlyCoarse {
+    justify-self: stretch;
+  }
+}
+
 @media (min-width: 760px) {
   .heroShell {
-    gap: 40px;
-    padding-top: 80px;
+    gap: 28px;
+    padding-top: 64px;
   }
 
   .heroHead {

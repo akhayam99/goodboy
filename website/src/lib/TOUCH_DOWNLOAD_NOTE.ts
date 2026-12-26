@@ -1,1 +1,1 @@
-export const TOUCH_DOWNLOAD_NOTE = 'Then download Goodboy on your computer.';
+export const TOUCH_DOWNLOAD_NOTE = 'Download it later on your computer.';

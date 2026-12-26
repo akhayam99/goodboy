@@ -1,0 +1,27 @@
+.starProof {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 20px;
+  font: 560 15px/20px var(--sans);
+  color: var(--t1);
+}
+
+.starProof a {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.4);
+  text-underline-offset: 4px;
+}
+
+.starProof a:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .starProof a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

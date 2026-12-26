@@ -4,6 +4,7 @@ import { DownloadLink } from '../../../components/DownloadLink';
 import { Landscape } from '../../../components/Landscape';
 import { Shot } from '../../../components/Shot';
 import { StarButton } from '../../../components/StarButton';
+import { StarProof } from '../../../components/StarProof';
 import { useDownloads } from '../../../hooks/useDownloads';
 import { TOUCH_DOWNLOAD_NOTE } from '../../../lib/TOUCH_DOWNLOAD_NOTE';
 
@@ -53,6 +54,7 @@ export const Hero = () => {
           </div>
           <div className="heroNotes">
             <CtaNote text={TOUCH_DOWNLOAD_NOTE} isTouchOnly />
+            <StarProof />
             <CtaNote text={PRIVACY_NOTE} />
           </div>
         </div>

@@ -45,6 +45,12 @@
   width: 100%;
 }
 
+@media (max-width: 600px) {
+  .installActions .installCtas {
+    justify-self: stretch;
+  }
+}
+
 .installMore {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

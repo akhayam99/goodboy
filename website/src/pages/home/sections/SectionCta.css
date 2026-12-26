@@ -1,0 +1,28 @@
+.sectionCtaBlock {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.storyCta .sectionCtaBlock {
+  justify-items: center;
+}
+
+.sectionCta .btn {
+  height: 48px;
+  padding-inline: 24px;
+}
+
+.sectionCta .ctaNote {
+  color: var(--t2);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .sectionCta {
+    justify-self: stretch;
+  }
+
+  .sectionCtaBlock {
+    justify-items: center;
+  }
+}
