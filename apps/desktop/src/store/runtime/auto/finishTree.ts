@@ -1,4 +1,5 @@
-import { listAutoOutbox, listOpenAutoDelegations } from '@goodboy/db';
+import { listAutoDelegations, listAutoOutbox, listOpenAutoDelegations } from '@goodboy/db';
+import { openMergeNumberOf } from './asks/openMergeNumberOf';
 import type { AgentCommand, BridgeOutcome } from './ports';
 import { refuseOutcome } from './refuseOutcome';
 import type { AgentVerbContext } from './verbContext';
@@ -26,6 +27,16 @@ export const finishTree = async ({ ctx, command }: FinishTreeParams): Promise<Br
     return refuseOutcome({
       code: 'tree_busy',
       message: 'Results or questions from your agents are still waiting for you. Read them first.',
+    });
+  }
+  const mergeNumber = openMergeNumberOf({
+    delegations: await listAutoDelegations({ db: ctx.db, treeId: command.grant.treeId }),
+    generation: command.grant.generation,
+  });
+  if (mergeNumber !== null) {
+    return refuseOutcome({
+      code: 'tree_busy',
+      message: `The user has not said yet whether #${mergeNumber} merges when its checks pass. Tell them it waits, end your turn, and finish after the answer.`,
     });
   }
   return {

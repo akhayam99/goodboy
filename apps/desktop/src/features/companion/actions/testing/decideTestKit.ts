@@ -101,6 +101,7 @@ export const buildTestStore = ({ state = {} }: BuildParams = {}): TestStore => {
       {
         id: SESSION,
         workspaceId: WORKSPACE,
+        providerPreference: { defaultProvider: 'anthropic' },
         workflowRuns: [{ id: RUN, workflowId: 'wf-1', orchestrationOutcome: 'blocked' }],
       },
     ],
@@ -108,7 +109,7 @@ export const buildTestStore = ({ state = {} }: BuildParams = {}): TestStore => {
     sessionAnsweredQuestions: {},
     sessionDismissedQuestions: {},
     sessionPhaseRuns: {
-      [SESSION]: [{ id: AGENT, status: 'running', workflowRunId: RUN }],
+      [SESSION]: [{ id: AGENT, kind: 'implementer', status: 'running', workflowRunId: RUN }],
     },
     agentTurnState: { [AGENT]: { kind: 'blocked', runId: 'provider-run-1', blockedAt: AT } },
     transcripts: {
@@ -149,6 +150,17 @@ export const buildTestStore = ({ state = {} }: BuildParams = {}): TestStore => {
     sessionBudgets: { [SESSION]: { softCapUsd: 10, onExceed: 'pause' } },
     sessionSlackDrafts: { [SESSION]: [DRAFT] },
     pendingOpenQuestionDeliveries: {},
+    agentKindOverride: {},
+    historyRewriters: {},
+    sessionMounts: {},
+    sessionProjectMounts: {},
+    sessionActiveMount: {},
+    sessionActiveProject: {},
+    projects: [],
+    bootstrapPhase: {},
+    workspaces: [],
+    runRouting: {},
+    workspaceValues: {},
     ...state,
   });
   return { store, actions, ports: { approvePlan, setTreeCap }, approvePlan, setTreeCap };

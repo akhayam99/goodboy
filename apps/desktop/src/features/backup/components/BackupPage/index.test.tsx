@@ -346,7 +346,7 @@ describe('BackupPage', () => {
     state.backupImportPreview = importPreviewWith({ workspaceMatches: [match] });
     state.backupImportWorkspaceTargets = { 'w-1': null };
     const { unmount } = render(<BackupPage />);
-    screen.getByText('A workspace here has the same name.');
+    screen.getByText('A workspace here has the same name. New sessions start with Full access.');
     screen.getByRole('button', { name: 'Merge into Harborline' });
     unmount();
 

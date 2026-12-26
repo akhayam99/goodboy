@@ -26,6 +26,7 @@ const leadAskTitleOf = ({ ask }: AskParams): string => {
       return 'Push this branch?';
     case 'branch_ended':
       return 'The branch of this run is over';
+    case 'merge':
     case 'pull_request':
     case 'branch_delete':
     case 'dependency':

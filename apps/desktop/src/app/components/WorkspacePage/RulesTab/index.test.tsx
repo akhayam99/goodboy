@@ -27,6 +27,7 @@ import {
 } from '../../../../features/workspace/rulesSection';
 import { LEVEL_SETTING_COPY } from '../../../../features/workflows/levelSettingCopy';
 import { pickFromListbox } from '../../../../test/pickFromListbox';
+import { DEFAULT_MODE_COPY } from '../../../../shared/copy/defaultModeCopy';
 import { NAMES } from '../../../../shared/utils/names';
 import { WorkspacePageScene } from '../../MockScene/scenes/surfaces/workspace-page/WorkspacePageScene';
 

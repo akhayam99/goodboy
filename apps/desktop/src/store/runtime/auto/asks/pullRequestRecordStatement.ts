@@ -1,4 +1,4 @@
-import type { ResultPullRequest } from '@goodboy/core/auto';
+import type { ResultMergeAsk, ResultPullRequest } from '@goodboy/core/auto';
 import type { AutoDelegation, GuardedStatement } from '@goodboy/db';
 
 const ABORT_RECORD = 'pull_request_record';
@@ -8,6 +8,7 @@ type Params = {
   readonly record: ResultPullRequest;
   readonly fromState: ResultPullRequest['state'];
   readonly staleBefore?: number;
+  readonly fromMerge?: ResultMergeAsk['state'];
 };
 
 export const pullRequestRecordStatement = ({
@@ -15,6 +16,7 @@ export const pullRequestRecordStatement = ({
   record,
   fromState,
   staleBefore,
+  fromMerge,
 }: Params): GuardedStatement => ({
   sql: `UPDATE auto_delegations
     SET result_json = json_set(result_json, '$.verified.pullRequest', json(?))
@@ -24,6 +26,10 @@ export const pullRequestRecordStatement = ({
         staleBefore === undefined
           ? ''
           : " AND coalesce(json_extract(result_json, '$.verified.pullRequest.startedAt'), 0) < ?"
+      }${
+        fromMerge === undefined
+          ? ''
+          : " AND json_extract(result_json, '$.verified.pullRequest.merge.state') = ?"
       }`,
   params: [
     JSON.stringify(record),
@@ -32,6 +38,7 @@ export const pullRequestRecordStatement = ({
     record.textVersion,
     fromState,
     ...(staleBefore === undefined ? [] : [staleBefore]),
+    ...(fromMerge === undefined ? [] : [fromMerge]),
   ],
   abortWhen: 'noChanges',
   abortCode: ABORT_RECORD,

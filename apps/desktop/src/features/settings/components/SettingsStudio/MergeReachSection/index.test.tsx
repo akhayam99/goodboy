@@ -12,7 +12,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { getWorkspaceValue } from '@goodboy/db';
+import { getWorkspaceValue, setWorkspaceValue } from '@goodboy/db';
 import { aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -94,11 +94,23 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('what a goal may reach', () => {
-  it('starts on the goal or the workflow', () => {
+  it('starts on asking once', () => {
     render(<MergeReachSection workspaceId={WORKSPACE.id} />);
 
-    expect(chosen()).toContain('When the goal says so');
+    expect(chosen()).toContain('Ask in the chat');
     expect(screen.queryByRole('tablist', { name: 'Merge method' })).toBeNull();
+  });
+
+  it('keeps a choice of the goal or the workflow saved before the app asked', async () => {
+    await setWorkspaceValue({
+      db: storySqlite(),
+      workspaceId: WORKSPACE.id,
+      key: 'reach.merging',
+      value: '{"merging":"goal","method":"squash"}',
+    });
+    render(<MergeReachSection workspaceId={WORKSPACE.id} />);
+
+    await waitFor(() => expect(chosen()).toContain('When the goal says so'));
   });
 
   it('saves each choice at once, with the merge method of When checks pass', async () => {
@@ -129,9 +141,9 @@ describe('what a goal may reach', () => {
     expect(chosen()).toContain('Never');
     await answer({ index: 0, isOk: false });
 
-    expect(chosen()).toContain('When the goal says so');
+    expect(chosen()).toContain('Ask in the chat');
     expect(screen.getByRole('alert').textContent).toContain(
-      "Couldn't save. Still When the goal says so.",
+      "Couldn't save. Still Ask in the chat.",
     );
     expect(await stored()).toBeNull();
 

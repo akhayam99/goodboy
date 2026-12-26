@@ -11,7 +11,7 @@ Go from install to a merged pull request in one session. The steps use Harborlin
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-workspace-light.webp" alt="The first launch asks where to work: Harborline is marked, with Acme web and Cascadia below, and the button Use Harborline">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.3</sub>
+<sub>Screenshot from Goodboy 0.67.5</sub>
 
 ### 2. Write the ask
 

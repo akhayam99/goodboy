@@ -20,8 +20,8 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { MODE_COPY } from '../../../../features/permissions/modeCopy';
-import { DEFAULT_MODE_COPY } from '../../../../features/permissions/defaultModeCopy';
+import { MODE_COPY } from '../../../../shared/copy/modeCopy';
+import { DEFAULT_MODE_COPY } from '../../../../shared/copy/defaultModeCopy';
 import { SETTINGS_WORKSPACE_ID } from '../../MockScene/scenes/audit/settingsSeed';
 import { WorkspacePageScene } from '../../MockScene/scenes/surfaces/workspace-page/WorkspacePageScene';
 import { pickFromListbox } from '../../../../test/pickFromListbox';

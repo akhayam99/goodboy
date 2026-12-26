@@ -223,7 +223,7 @@ Each Lead can change its own level from its page. No level merges, releases or d
 
 #### Default for new sessions
 
-**Default for new sessions**, on the same page, picks the mode a new session in this workspace starts with: Read only, Ask first, Edits allowed or Full access. A new workspace starts with Full access. A session already open keeps its own mode. For a Lead and the agents it starts, the stricter of this mode and the initiative wins.
+**Default for new sessions**, on the same page, picks the mode a new session in this workspace starts with: Read only, Ask first, Edits allowed or Full access. A new workspace starts with the mode shown in the form that makes it, Full access unless you change it. A session already open keeps its own mode. For a Lead and the agents it starts, the stricter of this mode and the initiative wins.
 
 With Read only here, a run changes nothing at any level, and Start says so in one line. A provider that can't hold Read only does not start, and the run says why. On Claude, a command your own Claude settings allow still runs. That also holds for a session already open that has a Lead. Raising the level there changes nothing until you loosen this mode.
 
@@ -261,7 +261,7 @@ With nothing running the page says **Nothing is running**. It works on macOS and
 
 ### Copy settings from another workspace
 
-Set up a new workspace by copying another one. **Copy settings from a workspace**, in the menu of the Workspace page, takes them all. **Put every rule back to default** undoes your changes to the rules. You see what changes before anything is saved, with the permissions and the first words of the instructions always open. All of it is saved, or none of it. **Undo** stays in the notice after the box closes, and says so if those settings changed again. Folders and accounts are never copied.
+Set up a new workspace by copying another one. **Copy settings from a workspace**, in the menu of the Workspace page, takes them all. **Put every rule back to default** undoes your changes to the rules. Your instructions are text you wrote, so they stay unless you tick them. You see what changes before anything is saved, with the permissions always open. All of it is saved, or none of it. **Undo** stays in the notice after the box closes, and says so if those settings changed again. Folders and accounts are never copied.
 
 #### Opening another workspace
 

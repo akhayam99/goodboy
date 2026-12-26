@@ -243,6 +243,21 @@ describe('createPrForSession, issue references', () => {
     expect(bodyArg()).toBe('Closes #41\nCloses #52');
   });
 
+  it('never closes the issue of another project that has a branch with the same name', async () => {
+    const state = buildState({
+      sessionExternalTasks: {
+        [SESSION_ID]: [
+          githubIssue({ projectId: OTHER_PROJECT_ID, scope: 'branch' }),
+          githubIssue({ externalId: '52', identifier: '#52', projectId: PROJECT_ID }),
+        ],
+      },
+    });
+
+    await buildCreate(state)({ sessionId: SESSION_ID, title: 'Fix cards', body: '' });
+
+    expect(bodyArg()).toBe('Closes #52');
+  });
+
   it('leaves out an issue linked on another branch', async () => {
     const state = buildState({
       sessionExternalTasks: {

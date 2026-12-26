@@ -37,11 +37,11 @@ export const LAYOUTS = {
   },
   'X header': {
     ...COVER,
-    sky: { file: 'sky-card', y: 88, shade: 90 },
-    words: { left: 92, top: 84 },
-    text: 62,
-    logos: { left: 770, top: 44, width: 638 },
-    window: { left: 770, top: 92, width: 776 },
+    sky: { file: 'sky-card', y: 78, shade: 90 },
+    words: { left: 92, top: 122 },
+    text: 66,
+    logos: { left: 740, top: 66, width: 668 },
+    window: { left: 740, top: 120, width: 900 },
   },
   'X post': {
     ...CARD,
@@ -53,10 +53,10 @@ export const LAYOUTS = {
   'LinkedIn company cover': {
     ...COVER,
     sky: { file: 'sky-card', y: 74, shade: 90 },
-    words: { left: 230, top: 38 },
+    words: { left: 318, top: 38 },
     text: 36,
-    logos: { left: 664, top: 24, width: 420 },
-    window: { left: 664, top: 58, width: 680 },
+    logos: { left: 676, top: 24, width: 412 },
+    window: { left: 676, top: 58, width: 714 },
   },
   'LinkedIn profile background': {
     ...COVER,

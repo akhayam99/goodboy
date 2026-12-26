@@ -408,7 +408,7 @@ fn write_ignore(root: &Path, lines: &[String]) -> Result<(), FolderGitError> {
     Ok(())
 }
 
-fn is_ignored(root: &Path, path: &str) -> Result<bool, FolderGitError> {
+pub(crate) fn is_ignored(root: &Path, path: &str) -> Result<bool, FolderGitError> {
     let output = Git::new()
         .cwd(root)
         .args(["check-ignore", "--no-index", "-q", "--", path])

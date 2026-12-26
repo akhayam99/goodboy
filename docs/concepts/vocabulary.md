@@ -72,7 +72,9 @@ folder` as labels.
   reason ("Needs your answer in step 2"). "Waiting on you" is retired. A tool asks for **permission** (Allow,
   Deny); only a plan waits for **approval**.
 - **Initiative** is one level from 1 to 5: how much a run does on its own
-  inside its goal. No level merges, releases or deploys. A plain agent keeps its
+  inside its goal. No level merges, releases or deploys. Merging is a choice of
+  the workspace, and until you make it a run asks once. **Auto-merge** is always
+  written with the hyphen. A plain agent keeps its
   permission mode, with **Ask first** as its asking word.
 - **Reply length** is **Short**, **Normal** or **Long**; the stored keys
   (`brief`, `normal`, `verbose`) and the provider directive do not change.

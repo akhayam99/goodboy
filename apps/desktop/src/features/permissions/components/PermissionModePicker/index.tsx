@@ -19,7 +19,7 @@ import {
   PICKER_MODES,
   modeCopyOf,
   pickerModeOf,
-} from '../../modeCopy';
+} from '../../../../shared/copy/modeCopy';
 import { MakeDefaultLine } from '../../../../shared/components/MakeDefaultLine';
 import { NAMES } from '../../../../shared/utils/names';
 import { FactButton } from '../../../../shared/components/SettingChip/FactButton';

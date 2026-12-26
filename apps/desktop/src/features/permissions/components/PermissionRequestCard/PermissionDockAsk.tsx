@@ -1,15 +1,19 @@
 import type { ReactNode } from 'react';
-import { DecisionAsk, DecisionCommand } from '../../../decisions/decisionSurfaces';
+import { DecisionAsk } from '../../../decisions/decisionSurfaces';
+import type { CommandReading } from '../../hooks/useCommandReading';
 import type { AskAction } from '../../hooks/usePermissionAsk';
+import { CommandToAllow } from '../CommandToAllow';
 
 type Props = {
   readonly id: string;
   readonly asker: string;
   readonly question: string;
   readonly look: 'page' | 'row';
-  readonly command: string | null;
+  readonly allowLabel: string;
+  readonly reading: CommandReading;
   readonly canAct: boolean;
   readonly isBusy: boolean;
+  readonly isAllowHeld: boolean;
   readonly pending: AskAction | null;
   readonly alwaysAllowLabel: string | null;
   readonly allowRefusal: string | null;
@@ -20,16 +24,16 @@ type Props = {
   readonly onDeny: () => void;
 };
 
-const ALLOW = 'Allow and continue';
-
 export const PermissionDockAsk = ({
   id,
   asker,
   question,
   look,
-  command,
+  allowLabel,
+  reading,
   canAct,
   isBusy,
+  isAllowHeld,
   pending,
   alwaysAllowLabel,
   allowRefusal,
@@ -45,20 +49,24 @@ export const PermissionDockAsk = ({
     question={question}
     short="A permission is needed"
     look={look}
-    status={allowRefusal}
+    status={allowRefusal ?? reading.note}
     main={
-      canAct && allowRefusal === null
+      canAct && allowRefusal === null && reading.isWhole
         ? {
-            label: ALLOW,
+            label: allowLabel,
             verb: 'allow',
             isBusy: pending === 'allow',
-            isDisabled: isBusy,
+            isDisabled: isAllowHeld,
+            isGray: reading.hasUnseen,
           }
         : null
     }
     quiet={
       canAct
         ? [
+            ...(reading.showAllLabel === null || allowRefusal !== null
+              ? []
+              : [{ label: reading.showAllLabel, isFilled: true, onSelect: reading.showAll }]),
             ...(alwaysAllowLabel === null
               ? []
               : [
@@ -66,7 +74,7 @@ export const PermissionDockAsk = ({
                     label: alwaysAllowLabel,
                     verb: 'always allow',
                     isBusy: pending === 'alwaysAllow',
-                    isDisabled: isBusy,
+                    isDisabled: isAllowHeld,
                     onSelect: onAlwaysAllow,
                   },
                 ]),
@@ -82,10 +90,10 @@ export const PermissionDockAsk = ({
         : []
     }
     menu={canAct ? moreActions : null}
-    isKeyAllowed
+    isKeyAllowed={reading.isKeyAllowed}
     hasOwnFold
     onAnswer={onAllow}
   >
-    {command === null ? null : <DecisionCommand command={command} />}
+    <CommandToAllow reading={reading} />
   </DecisionAsk>
 );

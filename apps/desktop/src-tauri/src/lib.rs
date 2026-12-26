@@ -582,6 +582,7 @@ pub fn run() {
             scratch_dir::scratch_dir_remove,
             worktree::worktree_create,
             worktree::worktree_inspect,
+            worktree::worktree_change_facts,
             worktree::worktree_list_registered,
             worktree::worktree_git_common_dir,
             cursor_mcp_auth::cursor_mcp_status,

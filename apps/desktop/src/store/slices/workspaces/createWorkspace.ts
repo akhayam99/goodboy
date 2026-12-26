@@ -1,5 +1,6 @@
 import {
   NEW_WORKSPACE_PERMISSION_MODE,
+  type ClaudePermissionMode,
   type IsoDateTime,
   type OverrideSettings,
   type Workspace,
@@ -16,6 +17,7 @@ import type { GetFn, SetFn } from './types';
 
 type Input = {
   readonly name: string;
+  readonly defaultPermissionMode?: ClaudePermissionMode;
 };
 
 const EMPTY_OVERRIDES: OverrideSettings = {
@@ -39,7 +41,10 @@ const EMPTY_OVERRIDES: OverrideSettings = {
 };
 
 export const createWorkspace = (set: SetFn, get: GetFn) => {
-  return async ({ name }: Input): Promise<Workspace> => {
+  return async ({
+    name,
+    defaultPermissionMode = NEW_WORKSPACE_PERMISSION_MODE,
+  }: Input): Promise<Workspace> => {
     const trimmed = name.trim();
     if (trimmed === '') {
       throw new Error('workspace name is required');
@@ -52,7 +57,7 @@ export const createWorkspace = (set: SetFn, get: GetFn) => {
       name: trimmed,
       slug: workspaceSlug({ name: trimmed, id: workspaceId }),
       overrides: EMPTY_OVERRIDES,
-      defaultPermissionMode: NEW_WORKSPACE_PERMISSION_MODE,
+      defaultPermissionMode,
       createdAt: now,
       updatedAt: now,
       lastAccessedAt: now,

@@ -1,8 +1,18 @@
+import { type PrMergeMethod } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
 import { sha256Hex } from '../slug/sha256';
+import { MERGE_REACH_METHODS } from './mergeReach';
 
 type PullRequestAskState =
   'awaiting_confirm' | 'awaiting_push' | 'opening' | 'opened' | 'declined' | 'failed';
+
+const MERGE_ASK_STATES = ['asked', 'on', 'declined', 'off'] as const;
+
+export type ResultMergeAsk = Readonly<{
+  state: (typeof MERGE_ASK_STATES)[number];
+  method: PrMergeMethod;
+  sha: string;
+}>;
 
 export type ResultPullRequest = Readonly<{
   state: PullRequestAskState;
@@ -15,6 +25,7 @@ export type ResultPullRequest = Readonly<{
   url: string | null;
   message: string | null;
   startedAt: number | null;
+  merge?: ResultMergeAsk;
 }>;
 
 const STATES: ReadonlyArray<PullRequestAskState> = [
@@ -45,6 +56,19 @@ const exactTextOf = ({ value }: ValueParams): string | null =>
 const finiteOf = ({ value }: ValueParams): number | null =>
   typeof value === 'number' && Number.isFinite(value) ? value : null;
 
+const mergeAskOf = ({ value }: ValueParams): ResultMergeAsk | null => {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const state = MERGE_ASK_STATES.find((candidate) => candidate === value['state']);
+  const method = MERGE_REACH_METHODS.find((candidate) => candidate === value['method']);
+  const sha = exactTextOf({ value: value['sha'] });
+  if (state === undefined || method === undefined || sha === null) {
+    return null;
+  }
+  return { state, method, sha };
+};
+
 type ResultParams = {
   readonly result: unknown;
 };
@@ -63,6 +87,7 @@ export const pullRequestOfResult = ({ result }: ResultParams): ResultPullRequest
   if (state === undefined || mountId === null || textVersion === null) {
     return null;
   }
+  const merge = mergeAskOf({ value: raw['merge'] });
   return {
     state,
     mountId,
@@ -74,6 +99,7 @@ export const pullRequestOfResult = ({ result }: ResultParams): ResultPullRequest
     url: exactTextOf({ value: raw['url'] }),
     message: exactTextOf({ value: raw['message'] }),
     startedAt: finiteOf({ value: raw['startedAt'] }),
+    ...(merge !== null && { merge }),
   };
 };
 

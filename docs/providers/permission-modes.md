@@ -262,6 +262,10 @@ allows apart from the saved rules (`onceAllows` in `turn_spawn`):
   turn only. The hook runs the app's own binary (`allow-once-hook`) with one
   SHA-256 per act. It answers `allow` only when the tool and the whole command or
   path match, and stays silent otherwise, so the CLI decides as it always does
+- An edit, and a call of a tool that is no command and no read, is compared by its
+  whole input (`field` is `*`), whatever the order of its fields. In Read only the
+  hook's allow is ignored, so such a call widens to its tool for that turn
+  (`turn_wide_tools`) and the card says so
 - A deny or an ask rule still wins over the hook's allow, so an Auto child still
   can't push. A reading role keeps only exact reads. In Read only the CLI ignores
   a hook's allow for anything that isn't a read
@@ -286,8 +290,13 @@ public hooks and permissions pages of the CLI. No real turn has exercised it.
 
 ## Default mode
 
-- Every workspace starts on Full access (`workspaces.default_permission_mode`),
-  written when the workspace is created (`NEW_WORKSPACE_PERMISSION_MODE`)
+- A new workspace writes the mode picked in `NewWorkspaceForm`
+  (`workspaces.default_permission_mode`), preselected on Full access
+  (`NEW_WORKSPACE_PERMISSION_MODE`). `createWorkspaceWithFolders`, `addWorkspace`,
+  `createWorkspace` and `createNewProject` take it as `defaultPermissionMode` and
+  write Full access when no mode is given. A reconnected workspace keeps its own.
+  An import that adds a workspace writes no mode, so it takes the column default, and
+  the import says it (`importWorkspaceLineOf`)
 - A read with no workspace, no default or an unknown mode falls back to Ask first
   (`FAIL_CLOSED_PERMISSION_MODE`), resolved per provider through `resolveModeFor`,
   never to Full access

@@ -6,9 +6,13 @@ type ReachCopy = Readonly<{
 }>;
 
 export const MERGE_REACH_COPY = {
+  ask: {
+    label: 'Ask in the chat',
+    hint: 'When your goal or workflow asks for a merge.',
+  },
   goal: {
     label: 'When the goal says so',
-    hint: 'Only when your goal or its workflow asks in words.',
+    hint: 'The Lead reads your goal or its workflow and decides.',
   },
   never: {
     label: 'Never',

@@ -581,7 +581,11 @@ fn claude_allowed_tools(
         }
         return grants;
     }
-    granted.cloned().collect()
+    let mut grants: Vec<String> = granted.cloned().collect();
+    if is_held {
+        grants.extend(once.turn_wide_tools());
+    }
+    grants
 }
 
 fn role_tools_of<'a>(args: &SpawnOneArgs<'a>) -> Option<&'a RoleToolsArgs> {
@@ -1351,6 +1355,20 @@ mod tests {
         let settings =
             value_after(&turn_args("claude", &reading), "--settings").expect("hook settings");
         assert!(settings.contains(r#""matcher":"Read""#));
+    }
+
+    #[test]
+    fn a_named_call_widens_to_its_tool_only_where_the_hook_is_ignored() {
+        let grant =
+            r#"exact:{"tool":"WebFetch","field":"*","value":"{\"url\":\"https://acme.test\"}"}"#;
+        let once = strings(&[grant]);
+        let allowed_in = |mode: &str| {
+            let mut args = spawn_args(mode, None, &[], &[], &[]);
+            args.once_allows = &once;
+            allowed_of(&turn_args("claude", &args))
+        };
+        assert_eq!(allowed_in("default"), mcp_grants());
+        assert!(allowed_in("plan").contains(&"WebFetch".to_string()));
     }
 
     #[test]

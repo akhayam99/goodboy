@@ -1,15 +1,18 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
-import { useEffect, useRef, useState } from 'react';
-import { isFilePathTool, prefixRuleFor } from '@goodboy/core/permissions';
+import { useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import { isFilePathTool, onceWordsOf, prefixRuleFor } from '@goodboy/core/permissions';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { toAttachmentInputs, type PendingAttachment } from '../../../attachments/pendingAttachment';
-import { onceRefusalOf } from '../../../../store/slices/permissions/onceRefusalOf';
+import { isCutInput } from '../../../../store/slices/permissions/isCutInput';
+import { onceLimitsOf } from '../../../../store/slices/permissions/onceLimitsOf';
+import { READS_ONLY, onceRefusalOf } from '../../../../store/slices/permissions/onceRefusalOf';
 import { shownToolModeOf } from '../../../../store/slices/permissions/shownToolModeOf';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
 import { useAskerNoun } from '../../../../store/hooks/useAskerNoun';
-import { modeCopyOf } from '../../modeCopy';
+import { modeCopyOf } from '../../../../shared/copy/modeCopy';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
 import { permissionSubjectOf } from '../../permissionSubjectOf';
 import { permissionAskTitleOf } from '../../permissionAskTitleOf';
@@ -18,7 +21,8 @@ type Params = {
   readonly item: OpenPermissionAsk;
   readonly sessionId: SessionId | null;
   readonly agentId: AgentId | null;
-  readonly isDocked: boolean;
+  readonly isWhole: boolean;
+  readonly isSettling: boolean;
   readonly onAnswered: () => void;
 };
 
@@ -33,6 +37,8 @@ type ReasonParams = {
 
 export type AskAction = 'allow' | 'alwaysAllow' | 'deny' | 'neverAllow';
 
+const ALLOWS: ReadonlySet<AskAction> = new Set(['allow', 'alwaysAllow']);
+
 type BusyParams = {
   readonly kind: AskAction;
   readonly action: () => Promise<unknown>;
@@ -42,8 +48,6 @@ type ResolvedLineParams = {
   readonly kind: AskAction;
   readonly subject: string;
 };
-
-const ASK_SETTLE_MS = 400;
 
 const RESOLVED_VERB: Readonly<Record<AskAction, string>> = {
   allow: 'Allowed',
@@ -55,18 +59,17 @@ const RESOLVED_VERB: Readonly<Record<AskAction, string>> = {
 const resolvedLineOf = ({ kind, subject }: ResolvedLineParams): string =>
   `${RESOLVED_VERB[kind]}: ${subject}`;
 
-export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswered }: Params) => {
-  const [isSettling, setIsSettling] = useState(isDocked);
+export const usePermissionAsk = ({
+  item,
+  sessionId,
+  agentId,
+  isWhole,
+  isSettling,
+  onAnswered,
+}: Params) => {
   const [resolved, setResolved] = useState<AskAction | null>(null);
   const [pending, setPending] = useState<AskAction | null>(null);
   const isInFlight = useRef(false);
-  useEffect(() => {
-    if (!isDocked) {
-      return;
-    }
-    const timer = setTimeout(() => setIsSettling(false), ASK_SETTLE_MS);
-    return () => clearTimeout(timer);
-  }, [isDocked]);
   const session = useAppStore((state) =>
     sessionId === null ? null : (sessionById(state.sessions, sessionId) ?? null),
   );
@@ -87,6 +90,10 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
     onceRefusalOf({ state, sessionId, agentId, toolName: item.toolName, input: item.input }),
   );
 
+  const limits = useAppStore(
+    useShallow((state) => onceLimitsOf({ state, sessionId, agentId, runId: item.runId })),
+  );
+
   const rule = prefixRuleFor({ toolName: item.toolName, input: item.input });
   const place = workspaceName === null ? rule.label : `${rule.label} in ${workspaceName}`;
   const { toolUseId, toolName, runId } = item;
@@ -94,7 +101,7 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
     permissionSubjectOf({ toolName, input: item.input })?.replace(/\s+/g, ' ') ?? rule.subject;
 
   const withBusy = async ({ kind, action }: BusyParams): Promise<void> => {
-    if (isInFlight.current || isSettling) {
+    if (isInFlight.current || (isSettling && ALLOWS.has(kind))) {
       return;
     }
     isInFlight.current = true;
@@ -118,32 +125,38 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
     }
   };
 
+  const canSaveRule = isWhole && !isCutInput({ input: item.input }) && allowRefusal !== READS_ONLY;
+
+  const { allowLabel } = onceWordsOf({ toolName, input: item.input, limits });
+
   const target =
     sessionId === null || agentId === null
       ? null
       : { sessionId, agentId, toolUseId, toolName, runId };
 
   return {
-    isBusy: pending !== null || isSettling,
+    isBusy: pending !== null,
+    isAllowHeld: pending !== null || isSettling,
     pending,
     isResolved: resolved !== null,
     resolvedLine:
       resolved === null ? null : resolvedLineOf({ kind: resolved, subject: askedSubject }),
     canAct: resolved === null && target !== null,
-    canAllow: allowRefusal === null,
-    canAlwaysAllow: rule.isSavable,
-    canAllowSession: rule.isSavable || rule.sessionPattern !== rule.pattern,
+    canAllow: allowRefusal === null && isWhole,
+    canAlwaysAllow: rule.isSavable && canSaveRule,
+    canAllowSession: canSaveRule && (rule.isSavable || rule.sessionPattern !== rule.pattern),
     canNeverAllow: rule.isDeniable,
     allowRefusal,
     askerNoun,
     title: permissionAskTitleOf({ asker: askerNoun ?? 'The agent', toolName }),
     modeLabel: toolMode === null ? null : modeCopyOf({ mode: toolMode }).label,
+    allowLabel,
     ruleLabel: rule.label,
     sessionLabel: rule.sessionLabel,
     alwaysAllowLabel: isFilePathTool({ toolName }) ? place : rule.label,
     neverLabel: `Never allow ${rule.subject} in this session`,
     allow: () => {
-      if (target !== null && allowRefusal === null) {
+      if (target !== null && allowRefusal === null && isWhole) {
         void withBusy({
           kind: 'allow',
           action: () => allowAndContinue({ ...target, input: item.input }),
@@ -151,7 +164,7 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
       }
     },
     alwaysAllow: async ({ scope }: ScopeParams): Promise<void> => {
-      if (target !== null) {
+      if (target !== null && canSaveRule) {
         await withBusy({
           kind: 'alwaysAllow',
           action: () => allowWithRule({ ...target, scope, pattern: rule.pattern }),
@@ -159,7 +172,7 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
       }
     },
     allowSession: () => {
-      if (target !== null) {
+      if (target !== null && canSaveRule) {
         void withBusy({
           kind: 'alwaysAllow',
           action: () =>

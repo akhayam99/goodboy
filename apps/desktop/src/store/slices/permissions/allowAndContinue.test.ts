@@ -362,7 +362,7 @@ describe('allowAndContinue on a read tool', () => {
     expect(resumed).toEqual([
       expect.objectContaining({
         permissionOnceAllows: ['Read(//work/ledger-core/apps/billing/**)'],
-        content: expect.stringContaining('that read'),
+        content: expect.stringMatching(/reads in .* until this turn ends/),
       }),
     ]);
     expect(resumed[0]?.content).not.toContain('command');

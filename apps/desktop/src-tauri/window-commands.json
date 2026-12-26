@@ -520,6 +520,7 @@
     "worktree_carry_candidates",
     "worktree_carry_into",
     "worktree_change_branch",
+    "worktree_change_facts",
     "worktree_changed_files",
     "worktree_cleanup_discard",
     "worktree_cleanup_restore",

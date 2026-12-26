@@ -43,9 +43,15 @@ export const BranchStartPage = ({
   onCreated,
 }: Props) => {
   const tasks = useAppStore((state) => state.sessionExternalTasks[session.id] ?? NO_TASKS);
+  const projectId = useAppStore(
+    (state) =>
+      (state.sessionProjectMounts[session.id] ?? []).find(
+        (mount) => mount.worktreePath === mountPath,
+      )?.projectId ?? null,
+  );
   const prefill = useMemo(
-    () => pullRequestPrefillOf({ commits, tasks, branch }),
-    [branch, commits, tasks],
+    () => pullRequestPrefillOf({ commits, tasks, projectId, branch }),
+    [branch, commits, projectId, tasks],
   );
   const isStatusLoaded = step.ahead !== null;
   const noun = PULL_REQUEST_NOUNS[host].long;

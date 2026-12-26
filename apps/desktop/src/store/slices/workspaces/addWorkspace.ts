@@ -1,5 +1,6 @@
 import {
   NEW_WORKSPACE_PERMISSION_MODE,
+  type ClaudePermissionMode,
   type IsoDateTime,
   type OverrideSettings,
   type Project,
@@ -31,6 +32,7 @@ import type { GetFn, SetFn } from './types';
 type Input = {
   readonly rootPath: string;
   readonly name?: string;
+  readonly defaultPermissionMode?: ClaudePermissionMode;
 };
 
 const EMPTY_OVERRIDES: OverrideSettings = {
@@ -54,7 +56,11 @@ const EMPTY_OVERRIDES: OverrideSettings = {
 };
 
 export const addWorkspace = (set: SetFn, get: GetFn) => {
-  return async ({ rootPath, name }: Input): Promise<Workspace> => {
+  return async ({
+    rootPath,
+    name,
+    defaultPermissionMode = NEW_WORKSPACE_PERMISSION_MODE,
+  }: Input): Promise<Workspace> => {
     const check = await validateGitRepo(rootPath);
     const isRepo = check.isRepo && check.rootPath != null && check.rootPath !== '';
     const resolvedRoot = isRepo ? check.rootPath : check.resolvedPath;
@@ -144,7 +150,7 @@ export const addWorkspace = (set: SetFn, get: GetFn) => {
       name: workspaceName,
       slug: workspaceSlug({ name: workspaceName, id: workspaceId }),
       overrides: EMPTY_OVERRIDES,
-      defaultPermissionMode: NEW_WORKSPACE_PERMISSION_MODE,
+      defaultPermissionMode,
       createdAt: now,
       updatedAt: now,
       lastAccessedAt: now,

@@ -2,6 +2,15 @@ export { PermissionEngine, type PermissionEngineDeps } from './engine';
 export { formatToolPattern, parseToolPattern, type ToolMatcher } from './matcher';
 export { ruleRefusalOf } from './ruleRefusalOf';
 export { exactGrantOf } from './exactGrantOf';
+export {
+  ALLOW_ONCE_LABEL,
+  NO_ONCE_LIMITS,
+  onceReachOf,
+  onceWordsOf,
+  type OnceLimits,
+  type OnceReach,
+  type OnceWords,
+} from './onceReachOf';
 export { buildClaudeFlags, type ClaudeFlagSet } from './claude-flags';
 export {
   modeSupportFor,
