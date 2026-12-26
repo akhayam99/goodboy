@@ -40,6 +40,13 @@ describe('pageLinkOf', () => {
     expect(pageLinkOf({ links, position: 9 })).toBeNull();
   });
 
+  it('keeps counting below the fold from the first title on screen, never from the top', () => {
+    const scrolled = [{ ...retries, isInView: false }, signing, rounding];
+
+    expect(pageLinkOf({ links: scrolled, position: 2 })).toBe(rounding);
+    expect(pageLinkOf({ links: scrolled, position: 3 })).toBeNull();
+  });
+
   it('counts the long links on a page with no headings', () => {
     expect(pageLinkOf({ links: [home, channel], position: 1 })).toBe(channel);
   });
