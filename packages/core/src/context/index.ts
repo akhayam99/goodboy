@@ -7,11 +7,11 @@ export {
   LEAD_SLOT_KEYS,
   LEAD_SUMMARY_HEADINGS,
   serializeSlots,
-  serializeSlotsBudgeted,
   SLOT_KEYS,
   SLOT_LABELS,
   type SlotKey,
 } from './slots';
+export { budgetedSlotsOf, type SentPart } from './budgetedSlotsOf';
 export { LEAD_NOTES_BUDGETS, PREAMBLE_SLOT_TOTAL_BUDGET, SLOT_BUDGETS } from './budgets';
 export { keepLockedHeadings } from './keepLockedHeadings';
 export { leadNotesBlockOf } from './leadNotes';

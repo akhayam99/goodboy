@@ -81,16 +81,17 @@ describe('sendRowsOf', () => {
     );
   });
 
-  it('caps a long part at its own budget', () => {
+  it('weighs a long part with the room the other parts leave it', () => {
     const long = FULL_SLOTS.map((slot) =>
       slot.key === 'decisions' ? { ...slot, value: 'Keep the retry queue.\n'.repeat(400) } : slot,
     );
     const planner = rowOf({ rows: sendRowsOf({ slots: long }).rows, label: ROLE_LABEL.planner });
     const decisions = planner.parts.find((part) => part.key === 'decisions');
+    const room = estimateTokens(' '.repeat(PREAMBLE_SLOT_TOTAL_BUDGET));
 
-    expect(decisions?.tokens).toBeLessThanOrEqual(
-      estimateTokens(' '.repeat(SLOT_BUDGETS.decisions + 20)),
-    );
+    expect(decisions?.tokens).toBeGreaterThan(estimateTokens(' '.repeat(SLOT_BUDGETS.decisions)));
+    expect(decisions?.tokens).toBeLessThan(planner.tokens);
+    expect(planner.tokens).toBeLessThanOrEqual(room);
   });
 
   it('shows an empty or switched off part without a weight', () => {

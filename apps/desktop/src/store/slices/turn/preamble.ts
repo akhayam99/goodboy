@@ -1,10 +1,7 @@
 import {
-  isSlotKey,
+  budgetedSlotsOf,
   leadNotesBlockOf,
   PREAMBLE_SLOT_TOTAL_BUDGET,
-  serializeSlotsBudgeted,
-  SLOT_KEYS,
-  SLOT_LABELS,
   type SlotKey,
 } from '@goodboy/core/context';
 import type { LeadDeliveryPart } from '@goodboy/core/auto';
@@ -68,36 +65,12 @@ export const contextPreambleParts = ({
       { name: 'markers', text: CONTEXT_MARKER_HINT },
     ];
   }
-  const rendered = filtered.length > 0 ? serializeSlotsBudgeted({ slots: filtered }) : '';
+  const { text: rendered, parts } =
+    filtered.length > 0 ? budgetedSlotsOf({ slots: filtered }) : { text: '', parts: [] };
   if (import.meta.env.DEV && rendered.length > PREAMBLE_SLOT_TOTAL_BUDGET * 0.8) {
-    const byKey = new Map<SlotKey, ContextSlot>();
-    for (const slot of filtered) {
-      if (isSlotKey(slot.key)) {
-        byKey.set(slot.key, slot);
-      }
-    }
-    const emptySerialized = serializeSlotsBudgeted({ slots: [] });
-    const slotChars: Record<SlotKey, number> = {
-      goal: 0,
-      files_touched: 0,
-      decisions: 0,
-      open_questions: 0,
-      last_output_summary: 0,
-    };
-    for (const key of SLOT_KEYS) {
-      const emptySection = `## ${SLOT_LABELS[key]}\n·`;
-      const omittedSection = `## ${SLOT_LABELS[key]}\n(omitted, over budget)`;
-      if (rendered.includes(omittedSection)) {
-        slotChars[key] = omittedSection.length;
-        continue;
-      }
-      const slot = byKey.get(key);
-      const isolated = serializeSlotsBudgeted({ slots: slot == null ? [] : [slot] });
-      slotChars[key] = emptySection.length + isolated.length - emptySerialized.length;
-    }
     console.debug('[context-preamble] serialized slot budget usage', {
       totalChars: rendered.length,
-      slotChars,
+      slotChars: Object.fromEntries(parts.map((part) => [part.key, part.text.length])),
     });
   }
   const shared =

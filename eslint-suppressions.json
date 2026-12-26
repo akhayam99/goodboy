@@ -10007,11 +10007,6 @@
       "count": 1
     }
   },
-  "packages/core/src/context/slots.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
   "packages/core/src/dev-log.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1

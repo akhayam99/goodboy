@@ -114,12 +114,13 @@ describe('buildContextPreamble', () => {
 
   it('budget-compacts oversized slots before rendering the preamble, keeping the newest', () => {
     const decisions = Array.from(
-      { length: 20 },
-      (_, index) => `- D${20 - index} decision-${19 - index}-${'x'.repeat(80)}`,
+      { length: 90 },
+      (_, index) => `- D${90 - index} decision-${89 - index}-${'x'.repeat(80)}`,
     ).join('\n');
     const out = buildContextPreamble({ sharedSlots: [slot('decisions', decisions)] });
     expect(out).toContain('- ...');
-    expect(out).toContain('decision-19');
+    expect(out).toContain('decision-89-');
+    expect(out).toContain('decision-60-');
     expect(out).not.toContain('decision-0-');
   });
 

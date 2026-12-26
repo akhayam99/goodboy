@@ -1,10 +1,10 @@
 import { AUTO_BRIEF_VERSION } from '@goodboy/core/auto';
 import {
+  budgetedSlotsOf,
   isSlotKey,
   PREAMBLE_SLOT_TOTAL_BUDGET,
-  serializeSlotsBudgeted,
   SLOT_KEYS,
-  SLOT_LABELS,
+  type SentPart,
   type SlotKey,
 } from '@goodboy/core/context';
 import type { AgentRole, ContextSlot } from '@goodboy/types';
@@ -39,14 +39,9 @@ type Params = {
   readonly slots: ReadonlyArray<ContextSlot>;
 };
 
-type SectionParams = {
-  readonly key: SlotKey;
-  readonly slot: ContextSlot;
-};
-
 type PartParams = {
   readonly key: SlotKey;
-  readonly slot: ContextSlot | undefined;
+  readonly part: SentPart | undefined;
 };
 
 type RowParams = {
@@ -69,8 +64,6 @@ const PART_LABEL: Readonly<Record<SlotKey, string>> = {
   last_output_summary: CONTEXT_SECTION_LABEL.summary,
 };
 
-const EMPTY_RENDERED = serializeSlotsBudgeted({ slots: [] });
-
 const LEAD_CHILD_KEYS: ReadonlyArray<SlotKey> =
   briefSlotsOf({
     input: { origin: 'delegation', briefVersion: AUTO_BRIEF_VERSION },
@@ -79,35 +72,27 @@ const LEAD_CHILD_KEYS: ReadonlyArray<SlotKey> =
     slots: undefined,
   }) ?? [];
 
-const sectionTextOf = ({ key, slot }: SectionParams): string => {
-  const emptySection = `## ${SLOT_LABELS[key]}\n·`;
-  const start = EMPTY_RENDERED.indexOf(emptySection);
-  const tailLength = EMPTY_RENDERED.length - start - emptySection.length;
-  const isolated = serializeSlotsBudgeted({ slots: [slot] });
-  return isolated.slice(start, isolated.length - tailLength);
-};
-
-const sendPartOf = ({ key, slot }: PartParams): SendPart => {
-  if (slot === undefined || slot.value.trim() === '') {
-    return { key, label: PART_LABEL[key], tokens: 0, isEmpty: true };
-  }
+const sendPartOf = ({ key, part }: PartParams): SendPart => {
+  const isEmpty = part === undefined || part.sent.length === 0;
   return {
     key,
     label: PART_LABEL[key],
-    tokens: estimateTokens(sectionTextOf({ key, slot })),
-    isEmpty: false,
+    tokens: isEmpty ? 0 : estimateTokens(part.text),
+    isEmpty,
   };
 };
 
 const sendRowOf = ({ key, label, keys, sent }: RowParams): SendRow => {
-  const byKey = new Map(sent.map((slot) => [slot.key, slot]));
   const routed = sent.filter((slot) => isSlotKey(slot.key) && keys.includes(slot.key));
-  const rendered = routed.length > 0 ? serializeSlotsBudgeted({ slots: routed }) : '';
+  const { text, parts } =
+    routed.length > 0 ? budgetedSlotsOf({ slots: routed }) : { text: '', parts: [] };
   return {
     key,
     label,
-    parts: keys.map((part) => sendPartOf({ key: part, slot: byKey.get(part) })),
-    tokens: estimateTokens(rendered),
+    parts: keys.map((slotKey) =>
+      sendPartOf({ key: slotKey, part: parts.find((part) => part.key === slotKey) }),
+    ),
+    tokens: estimateTokens(text),
   };
 };
 
