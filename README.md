@@ -61,7 +61,7 @@ Agents started by the Lead can read, comment and reply. They can't push or merge
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-parts-dark.svg"><img src="./docs/readme/readme-parts-light.svg" width="100%" alt="Goodboy runs on your computer: interface, engine, system layer and database. Prompts go to your agents, pushes and replies to your tools"></picture></p>
 
-[Every request the app can make](./SECURITY.md#your-data) is listed on one page. To read the code, start from the [architecture](./docs/architecture.md).
+Goodboy has no server, no account and no telemetry. [Every request the app can make](./SECURITY.md#your-data) is listed on one page. To read the code, start from the [architecture](./docs/architecture.md).
 
 <br>
 
