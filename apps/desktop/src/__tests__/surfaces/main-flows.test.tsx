@@ -188,6 +188,7 @@ describe('main flows on the real store', () => {
     await waitFor(() => expect(startSessionFromDraft).toHaveBeenCalledOnce());
     expect(startSessionFromDraft).toHaveBeenCalledWith({
       workspaceId: SETTINGS_WORKSPACE.id,
+      shouldKeepOtherText: true,
       start: expect.objectContaining({
         kind: 'workflow-run',
         goal: expect.stringContaining('Retry failed payouts'),
