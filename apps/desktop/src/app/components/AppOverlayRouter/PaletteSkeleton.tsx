@@ -11,6 +11,7 @@ export const PaletteSkeleton = () => (
   >
     <Scrim />
     <div
+      data-floating-layer=""
       className={cn(
         FLOATING_SURFACE,
         'relative flex w-full max-w-[720px] flex-col gap-tight overflow-hidden p-default',

@@ -23,6 +23,7 @@ type Params = {
   readonly attempt: number;
   readonly maxWidth: number | null;
   readonly onError: (params: ErrorParams) => void;
+  readonly onRecovered?: () => void;
 };
 
 export const useNativePlacement = ({
@@ -33,6 +34,7 @@ export const useNativePlacement = ({
   attempt,
   maxWidth,
   onError,
+  onRecovered,
 }: Params): CoverReason | null => {
   const tabRef = useRef(tab);
   tabRef.current = tab;
@@ -40,6 +42,9 @@ export const useNativePlacement = ({
   maxWidthRef.current = maxWidth;
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
+  const onRecoveredRef = useRef(onRecovered);
+  onRecoveredRef.current = onRecovered;
+  const hasFailedRef = useRef(false);
   const placementRef = useRef<ReturnType<typeof createNativePlacement> | null>(null);
   const [cover, setCover] = useState<CoverReason | null>(null);
   const coverRef = useRef<CoverReason | null>(null);
@@ -64,8 +69,17 @@ export const useNativePlacement = ({
     };
     const placement = createNativePlacement({
       sessionId,
-      onError: ({ error, tabId }) => onErrorRef.current({ error, tabId }),
-      onShown: uncover,
+      onError: ({ error, tabId }) => {
+        hasFailedRef.current = true;
+        onErrorRef.current({ error, tabId });
+      },
+      onShown: () => {
+        uncover();
+        if (hasFailedRef.current) {
+          hasFailedRef.current = false;
+          onRecoveredRef.current?.();
+        }
+      },
     });
     placementRef.current = placement;
     const overlays = createOverlayWatch();

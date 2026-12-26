@@ -1,6 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../store';
 import { browserHost } from './browserHost';
+import { isProfileBusy } from './isProfileBusy';
 import { isTabGone } from './isTabGone';
 import { sameBounds } from './sameBounds';
 import type { BrowserBounds, WantedView } from './types';
@@ -51,6 +52,10 @@ const STOP_RETRIES = 5;
 
 const STOP_RETRY_MS = 120;
 
+const BUSY_RETRIES = 30;
+
+const BUSY_RETRY_MS = 400;
+
 export const createNativePlacement = ({ sessionId, onError, onShown }: Params) => {
   const owner = {};
   const isOwner = ({ liveId }: OwnerParams): boolean => VIEW_OWNERS.get(liveId) === owner;
@@ -62,7 +67,10 @@ export const createNativePlacement = ({ sessionId, onError, onShown }: Params) =
   };
   let wanted: WantedView | null = null;
   let shown: ShownView | null = null;
+  let unsureLiveId: string | null = null;
   let blockedTabId: string | null = null;
+  let busyRetries = 0;
+  let busyTimer: ReturnType<typeof setTimeout> | undefined;
   let isRunning = false;
   let isStopped = false;
   let stopRetries = 0;
@@ -78,7 +86,7 @@ export const createNativePlacement = ({ sessionId, onError, onShown }: Params) =
       return false;
     }
     if (wanted === null) {
-      return shown === null;
+      return shown === null && unsureLiveId === null;
     }
     if (wanted.tab.id === blockedTabId) {
       return true;
@@ -93,6 +101,10 @@ export const createNativePlacement = ({ sessionId, onError, onShown }: Params) =
   };
 
   const retire = (): void => {
+    if (unsureLiveId !== null) {
+      stuck.set(unsureLiveId, stuck.get(unsureLiveId) ?? false);
+      unsureLiveId = null;
+    }
     if (shown === null) {
       return;
     }
@@ -154,7 +166,10 @@ export const createNativePlacement = ({ sessionId, onError, onShown }: Params) =
     VIEW_OWNERS.set(liveId, owner);
     retire();
     stuck.delete(liveId);
+    unsureLiveId = liveId;
     await browserHost.show({ tabId: liveId });
+    unsureLiveId = null;
+    busyRetries = 0;
     shown = { liveId, tabId: target.tab.id, bounds: target.bounds };
     onShown?.();
     return hideStuck();
@@ -169,6 +184,12 @@ export const createNativePlacement = ({ sessionId, onError, onShown }: Params) =
       return true;
     }
     blockedTabId = target?.tab.id ?? null;
+    if (target !== null && isProfileBusy({ error }) && busyRetries < BUSY_RETRIES) {
+      busyRetries += 1;
+      clearTimeout(busyTimer);
+      busyTimer = setTimeout(retry, BUSY_RETRY_MS);
+      return false;
+    }
     onError({ error, tabId: target?.tab.id ?? null });
     return false;
   };
@@ -195,30 +216,39 @@ export const createNativePlacement = ({ sessionId, onError, onShown }: Params) =
     }
   };
 
+  const retry = (): void => {
+    clearTimeout(busyTimer);
+    if (isStopped) {
+      return;
+    }
+    blockedTabId = null;
+    if (isSettled()) {
+      return;
+    }
+    void drain();
+  };
+
   return {
     want: ({ view }: WantParams): void => {
       const isSameTab = view !== null && wanted !== null && view.tab.id === wanted.tab.id;
       if (!isSameTab) {
+        clearTimeout(busyTimer);
+        busyRetries = 0;
         blockedTabId = null;
       }
       wanted = view;
       if (isSettled()) {
-        if (shown !== null) {
+        if (shown !== null && blockedTabId === null) {
           onShown?.();
         }
         return;
       }
       void drain();
     },
-    retry: (): void => {
-      blockedTabId = null;
-      if (isSettled()) {
-        return;
-      }
-      void drain();
-    },
+    retry,
     stop: (): void => {
       isStopped = true;
+      clearTimeout(busyTimer);
       wanted = null;
       blockedTabId = null;
       void drain();

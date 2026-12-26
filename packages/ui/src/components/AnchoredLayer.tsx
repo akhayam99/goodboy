@@ -3,11 +3,13 @@ import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../cn';
 import { SHELL_GUTTER_PX } from '../frameGeometry';
-import type { FloatingAlign } from '../placeFloating';
+import type { FloatingAlign, FloatingRect } from '../placeFloating';
 import { usePopoverPortalTarget } from '../PopoverPortalContext';
 import { useFloatingPlace } from '../useFloatingPlace';
 
 const LAYER_GAP_PX = 4;
+
+const HELD_BY_ITS_FIELD: ReadonlyArray<FloatingRect> = [];
 
 type Props = {
   readonly side: 'top' | 'bottom' | 'right';
@@ -66,6 +68,7 @@ export const AnchoredLayer = ({
     alignment,
     crossInset: 0,
     contentKey: sizeKey,
+    views: HELD_BY_ITS_FIELD,
   });
 
   const target = layerTarget ?? anchor?.closest('dialog[open]') ?? document.body;
@@ -80,6 +83,7 @@ export const AnchoredLayer = ({
             <div
               ref={layerRef}
               data-anchored-layer=""
+              data-floating-layer=""
               style={{
                 position: 'fixed',
                 top: place === null ? 0 : place.top,

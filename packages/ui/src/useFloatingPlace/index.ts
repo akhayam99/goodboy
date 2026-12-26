@@ -19,6 +19,7 @@ type Params = {
   readonly clearOf?: HTMLElement | null;
   readonly contentKey?: string | number;
   readonly crossInset?: number;
+  readonly views?: ReadonlyArray<FloatingRect>;
 };
 
 type SameParams = {
@@ -72,6 +73,7 @@ export const useFloatingPlace = ({
   clearOf = null,
   contentKey,
   crossInset,
+  views,
 }: Params): FloatingCoords | null => {
   const [place, setPlace] = useState<FloatingCoords | null>(null);
 
@@ -88,8 +90,9 @@ export const useFloatingPlace = ({
       edge,
       alignment,
       crossInset: crossInset ?? (alignment === 'start' ? gap : 0),
+      ...(views !== undefined && { views }),
     });
-  }, [anchor, tipRef, isActive, clearOf, side, gap, edge, alignment, crossInset]);
+  }, [anchor, tipRef, isActive, clearOf, side, gap, edge, alignment, crossInset, views]);
 
   const remeasure = useCallback(() => {
     const next = measure();

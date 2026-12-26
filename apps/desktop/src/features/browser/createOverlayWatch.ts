@@ -3,16 +3,18 @@ import { OVERLAY_SELECTOR } from '../../shared/keyboard/overlaySelector';
 
 const PANEL_OVER_PAGE = '[data-panel-over-page], [data-rail-over-page]';
 
-const COVER_SELECTOR = [
+export const COVER_SELECTOR = [
   OVERLAY_SELECTOR,
   '[data-dropdown-portal] > *',
+  '[data-floating-layer]',
+  'dialog[open]',
   '[role="tooltip"]',
   '[data-studio-slot]',
   PANEL_OVER_PAGE,
   '[data-toast-cover]',
 ].join(', ');
 
-const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"]';
+const DIALOG_SELECTOR = 'dialog[open], [role="dialog"], [role="alertdialog"]';
 
 export type CoverReason = 'menu' | 'dialog' | 'tooltip' | 'page' | 'drag';
 
@@ -71,6 +73,8 @@ export const createOverlayWatch = () => {
     attributes: true,
     attributeFilter: [
       'role',
+      'open',
+      'data-floating-layer',
       'data-dropdown-portal',
       'aria-multiselectable',
       'data-studio-slot',

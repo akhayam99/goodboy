@@ -15,7 +15,7 @@ type Props = {
 export const AppScopeOverlays = ({ studio, palette, closePalette }: Props) => (
   <>
     {studio !== null && (
-      <div className="fixed inset-0 z-studio flex flex-col bg-background">
+      <div data-floating-layer="" className="fixed inset-0 z-studio flex flex-col bg-background">
         <Suspense fallback={<StudioSkeleton />}>{studio}</Suspense>
       </div>
     )}

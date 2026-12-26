@@ -15,7 +15,7 @@ use super::page_read::{
 };
 use super::passkey_desk::PasskeyRow;
 use super::pick::{self, PickOp, PickRead, PickRect};
-use super::profile::{self, Isolation, ProfileId};
+use super::profile::{self, ClearLease, Isolation, ProfileId};
 use super::reason::{
     self, BROWSER_CALLER, INVALID_ADDRESS, INVALID_PRESET, NOT_WEB_ADDRESS, OTHER_SESSION,
     OTHER_WINDOW, PAGE_MOVED, PAGE_TEXT_UNAVAILABLE, PROFILE_SHARED, TAB_CLOSED, TAB_GONE,
@@ -352,7 +352,11 @@ fn reopen_targets<R: Runtime>(
         .collect()
 }
 
-fn close_for_reopen<R: Runtime>(caller: &Webview<R>, targets: &[String]) -> Vec<String> {
+fn close_for_reopen<R: Runtime>(
+    caller: &Webview<R>,
+    targets: &[String],
+    lease: ClearLease<R>,
+) -> Vec<String> {
     let app = caller.app_handle();
     let registry = app.state::<BrowserRegistry>();
     let label = caller.window().label().to_string();
@@ -368,6 +372,7 @@ fn close_for_reopen<R: Runtime>(caller: &Webview<R>, targets: &[String]) -> Vec<
     if let Err(error) = lifecycle::close_for_switch(app, targets, &gate) {
         log::warn!("[browser] data_clear_close_failed reason={error}");
     }
+    drop(lease);
     drop(gate);
     was_shown
 }
@@ -401,9 +406,8 @@ pub async fn browser_data_clear(
     let mut was_shown: Vec<String> = Vec::new();
     if site_data::needs_reopen(removed) {
         targets = reopen_targets(&webview, &lease.open, &names);
-        was_shown = close_for_reopen(&webview, &targets);
+        was_shown = close_for_reopen(&webview, &targets, lease);
     }
-    drop(lease);
     for id in &was_shown {
         if let Err(error) = lifecycle::show_tab(&webview.window(), id, now_ms()) {
             log::warn!("[browser] data_clear_reopen_failed reason={error}");
@@ -949,7 +953,6 @@ mod tests {
             .expect("lease");
         let cleared = body.find("clear_data(&tab").expect("clear");
         let closed = body.find("close_for_reopen(").expect("close");
-        let released = body.find("drop(lease)").expect("release");
         let reopened = body.find("lifecycle::show_tab(").expect("reopen");
         assert!(
             shared < site
@@ -957,13 +960,23 @@ mod tests {
                 && trail < leased
                 && leased < cleared
                 && cleared < closed
-                && closed < released
-                && released < reopened,
+                && closed < reopened,
             "{body}"
         );
         assert!(!body.contains("reload_from_origin"), "{body}");
         let read = command_body("browser_tab_trail");
         assert!(!read.contains("begin_"), "{read}");
+    }
+
+    #[test]
+    fn a_clear_ends_before_a_waiting_show_gets_its_turn() {
+        let source = include_str!("commands.rs");
+        let start = source.find("fn close_for_reopen<").expect("the close");
+        let body = &source[start..start + source[start..].find("\n}\n").expect("end")];
+        let closed = body.find("close_for_switch(").expect("close");
+        let ended = body.find("drop(lease)").expect("lease");
+        let opened = body.find("drop(gate)").expect("gate");
+        assert!(closed < ended && ended < opened, "{body}");
     }
 
     fn command_body(name: &str) -> &'static str {

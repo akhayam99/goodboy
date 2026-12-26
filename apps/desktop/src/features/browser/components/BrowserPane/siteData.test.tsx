@@ -541,7 +541,7 @@ describe('clear browser data', () => {
 
     await confirmClear();
     expect((await screen.findByRole('alert')).textContent).toBe(
-      'Browser data is already clearing. Try again in a moment.',
+      'Browser data is still clearing. Retry in a moment.',
     );
 
     await confirmClear();
@@ -655,9 +655,7 @@ describe('clear browser data', () => {
 
     await confirmClear();
 
-    expect((await screen.findByRole('status')).textContent).toBe(
-      'Cleared the data of app.harborline.dev in Harborline.',
-    );
+    await screen.findByText('Cleared the data of app.harborline.dev in Harborline.');
   });
 
   it('clears the line on Dismiss', async () => {
@@ -865,7 +863,7 @@ describe('show site data', () => {
     fireEvent.click(within(ask).getByRole('button', { name: 'Clear' }));
 
     expect((await screen.findByRole('alert')).textContent).toBe(
-      'Browser data is already clearing. Try again in a moment.',
+      'Browser data is still clearing. Retry in a moment.',
     );
     await waitFor(() =>
       expect(within(panel).queryByRole('group', { name: 'Clear harborline.dev?' })).toBeNull(),
