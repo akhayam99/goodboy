@@ -11,18 +11,19 @@ describe('the u34 skeleton scenes', () => {
     const Scene = U34_T33_SCENES['u34-t33-overview-loading'];
     const { container } = render(<Scene />);
 
-    expect(container.querySelectorAll('[data-skeleton-block]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-skeleton-section]').length).toBeGreaterThan(0);
     expect(screen.queryAllByRole('heading')).toHaveLength(0);
     expect(screen.queryAllByRole('region')).toHaveLength(0);
   });
 
-  it('draws only a title bar and one meta line above the blocks, no pills or banners', () => {
+  it('draws plain rows and no filled block, since nothing is known to wait', () => {
     const Scene = U34_T33_SCENES['u34-t33-overview-loading'];
     const { container } = render(<Scene />);
 
-    const stack = container.querySelector('[data-central-column-skeleton]')?.parentElement;
-    expect(stack?.children).toHaveLength(2);
-    expect(stack?.firstElementChild?.querySelectorAll('.bg-skeleton')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-skeleton-row]').length).toBeGreaterThan(0);
+    expect(
+      container.querySelector('[data-central-column-skeleton] :is(.bg-subtle, .bg-nested)'),
+    ).toBeNull();
   });
 
   it('draws the column skeleton as one status with card-height blocks', () => {

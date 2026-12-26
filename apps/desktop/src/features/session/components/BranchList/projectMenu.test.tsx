@@ -153,7 +153,7 @@ const show = async () => {
 const openProjectMenu = async (): Promise<HTMLElement> => {
   fireEvent.click(await screen.findByRole('button', { name: /goodboy\/ledger-export actions$/ }));
   fireEvent.click(await screen.findByRole('menuitem', { name: 'ledger-core' }));
-  return screen.findByRole('menuitem', { name: 'New branch in ledger-core' });
+  return screen.findByRole('menuitem', { name: 'New branch' });
 };
 
 const attachedMounts = () =>

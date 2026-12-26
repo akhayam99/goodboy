@@ -216,7 +216,8 @@ GitHub`, read by the menu row, the bar verb, the button and the palette. The hos
 
 ## Pointer, keys and focus
 
-- The menu opens at the pointer and flips to stay 8px inside the window. ⇧F10
+- The menu opens at the pointer and flips to stay 8px inside the window. It takes
+  the focus once it is placed, since a hidden menu refuses it (`ContextMenu`). ⇧F10
   (`menu.open`) and the Menu key open it on the focused row; Control-click is a
   right click.
 - Arrows, Home and End move, typing jumps to the first match, Enter runs,

@@ -69,6 +69,7 @@ export const PROJECT_KIND: ObjectKindDefinition<ProjectActionTarget, ProjectFact
     {
       id: 'project.newBranch',
       label: ({ facts }) => `${NAMES.newBranch} in ${facts.projectName}`,
+      shortLabel: () => NAMES.newBranch,
       icon: Plus,
       group: 'act',
       slot: () => 'inline',

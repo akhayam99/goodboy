@@ -19,9 +19,16 @@ export const useRelatedEntry = ({ related, env }: Params): ReadonlyArray<MenuEnt
   const label = related?.label ?? null;
   const blockedReasons = related?.blockedReasons ?? NOTHING_BLOCKED;
   return useMemo(() => {
+    const shortLabels = new Map(actions.map((action) => [action.id, action.shortLabel]));
     const children = toMenuEntries({ actions, env, run }).flatMap((entry) =>
       entry.kind === 'item'
-        ? [{ ...entry, blockedReason: blockedReasons[entry.key] ?? entry.blockedReason }]
+        ? [
+            {
+              ...entry,
+              label: shortLabels.get(entry.key) ?? entry.label,
+              blockedReason: blockedReasons[entry.key] ?? entry.blockedReason,
+            },
+          ]
         : [],
     );
     const [first] = children;
