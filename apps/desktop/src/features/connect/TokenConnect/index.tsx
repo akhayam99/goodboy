@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type {
   IntegrationCredential,
   IntegrationCredentialId,
-  WorkspaceIntegrationProvider,
+  IntegrationBindingProvider,
 } from '@goodboy/types';
 import { IntegrationGlyph } from '../../../shared/components/IntegrationGlyph';
 import { openLink } from '../../open/openLink';
@@ -48,7 +48,7 @@ type PreviousAccount = {
 };
 
 type Props<P extends ConnectProof> = {
-  readonly tool: WorkspaceIntegrationProvider;
+  readonly tool: IntegrationBindingProvider;
   readonly owner: TokenOwner | null;
   readonly words: TokenWords;
   readonly rights: ReadonlyArray<ConnectRight>;

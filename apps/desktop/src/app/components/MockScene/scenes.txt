@@ -401,6 +401,12 @@ confirm-session-delete
 confirm-signout
 confirm-worktree-remove
 confirmpopover
+connect-github-code
+connect-github-done
+connect-github-install
+connect-github-right
+connect-github-unseen
+connect-github-waiting
 connect-gitlab-done
 connect-gitlab-ended
 connect-gitlab-offline

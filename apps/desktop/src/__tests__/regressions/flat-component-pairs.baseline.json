@@ -64,7 +64,6 @@
   "apps/desktop/src/features/integrations/components/CreateReviewForm/CreateReviewForm.tsx": 1,
   "apps/desktop/src/features/integrations/components/CreateReviewForm/ReviewSettings.tsx": 1,
   "apps/desktop/src/features/integrations/components/LaunchSessionPanel/LaunchMountRow.tsx": 1,
-  "apps/desktop/src/features/integrations/github/GithubFormBody.tsx": 1,
   "apps/desktop/src/features/integrations/github/components/PullRequest/CheckRunRow.tsx": 1,
   "apps/desktop/src/features/integrations/github/components/PullRequest/PrChecks.tsx": 1,
   "apps/desktop/src/features/integrations/jira/AssigneePicker.tsx": 1,

@@ -2,12 +2,12 @@ import { useShallow } from 'zustand/react/shallow';
 import type {
   IntegrationCredential,
   IntegrationCredentialId,
-  WorkspaceIntegrationProvider,
+  IntegrationBindingProvider,
 } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 
 type Params = {
-  readonly provider: WorkspaceIntegrationProvider;
+  readonly provider: IntegrationBindingProvider;
   readonly heldId: IntegrationCredentialId | null;
 };
 
@@ -18,7 +18,8 @@ export const useSavedAccounts = ({
   useAppStore(
     useShallow((state) =>
       state.integrationCredentials.filter(
-        (credential) => credential.provider === provider && credential.id !== heldId,
+        (credential) =>
+          provider !== 'github' && credential.provider === provider && credential.id !== heldId,
       ),
     ),
   );

@@ -68,7 +68,40 @@ GitLab says what a token may do and when it ends
 ([`GET /personal_access_tokens/self`](https://docs.gitlab.com/api/personal_access_tokens/),
 in `gitlab_token_proof`). When it doesn't say, the proof says so.
 
+## GitHub signs in by itself
+
+GitHub needs no token. `GithubConnect` looks at this Mac first (`useGithubSignIn`):
+
+1. `gh` is missing: it installs with Homebrew when that is there, else its page
+   opens (`gh_install_way`, `gh_install`). The frame looks again when the window
+   comes back.
+2. `gh` is signed in: nothing is asked, the proof shows at once.
+3. Nobody is signed in: Goodboy runs `gh auth login --web` with no terminal, so
+   `gh` asks nothing about git and writes nothing in the git settings. It reads the
+   code `gh` prints. **Copy and open GitHub** copies it and opens
+   github.com/login/device.
+
+One sign in runs at a time in the app. A second window joins it with the same code,
+and it stops when the last frame that holds it closes (`SignInDesk` in
+`github/sign_in.rs`). The code lives
+[15 minutes](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps).
+The page gets the kind of the end (`SignInOutcome`), never the words of `gh`. The
+sign in stays with `gh`: Goodboy never sees that token.
+
+A missing right (`right="workflow"`) runs `gh auth refresh --scopes workflow`. Rust
+refuses any other right. **Use a token** is the quiet way, and the only one for a
+second account in one workspace.
+
+`gh_account_proof` reads who it is and the rights from the `X-OAuth-Scopes` header,
+then the repository and the open issues. When a door names a repository the account
+can't see, the frame says so and doesn't go on.
+
+A clone of a private repository opens this frame under its line
+(`GithubDoorContext`, filled in `App.tsx`) and goes on by itself. GitLab and
+Bitbucket clones still name the command to run.
+
 ## Scenes
 
 `?scene=connect-gitlab-open`, `-paste`, `-wrong`, `-refused`, `-offline`, `-weak`,
-`-ended`, `-other` and `-done`.
+`-ended`, `-other` and `-done`. `?scene=connect-github-install`, `-code`, `-waiting`,
+`-right`, `-unseen` and `-done`.

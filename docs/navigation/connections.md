@@ -30,7 +30,7 @@ in ⌘K. It is the one home of providers and integrations.
   kept in the keychain.
 - Only workspace bindings count as connected tools, on the index, the door and
   the tool page alike (`workspaceBindingsOf`).
-- GitHub has no key: whether it is connected comes from `isGithubConnected`
+- GitHub signs in through its own tool ([the connect frame](connect-frame.md#github-signs-in-by-itself)). It has no key: whether it is connected comes from `isGithubConnected`
   alone.
 - The Calendar tab lists the connected calendars and the ways to add one
   (`CalendarAccounts`, built from the calendar connect parts). The Calendar

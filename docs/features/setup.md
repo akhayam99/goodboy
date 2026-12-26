@@ -68,7 +68,7 @@ A repository that isn't on this Mac clones from the same step. **Clone it** take
 - The destination starts as `~/Developer/<name>` and stays editable.
 - The clone shows its progress with **Cancel**, and a cancel removes the partial folder.
 - A folder that already holds files is never overwritten. Setup offers the next free name, such as `name-2`.
-- A private repository clones with the login `gh`, `glab` or git already holds. With none, the line names the command to run in a terminal. A key saved in Accounts doesn't sign in a clone. A public repository needs no login.
+- A private repository clones with the login `gh`, `glab` or git already holds. With none, **Sign in to GitHub** opens under the line and the clone goes on by itself. For GitLab and Bitbucket the line names the command to run.
 - A network failure offers **Retry**.
 - On success the folder is added exactly like a ticked one.
 
@@ -133,7 +133,7 @@ Goodboy asks each tool whether your key still works. A key that ended or was rem
 
 GitLab connects in three steps: a page with the name and the right filled in, a paste, and the proof with your name and your open issues. It asks to read first. **Let it open merge requests too** asks for both.
 
-The other forms name what the token needs. Bitbucket needs an API token with scopes. GitHub needs `gh` on this Mac, and says so before it asks for a token.
+The other forms name what the token needs. Bitbucket needs an API token with scopes. GitHub needs no token: you give a short code to github.com and come back signed in. A Mac without the GitHub CLI installs it in the same place.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-dark.webp">

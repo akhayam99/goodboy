@@ -2894,16 +2894,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/integrations/github/GithubFormBody.rejection.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/integrations/github/GithubFormBody.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
-    }
-  },
   "apps/desktop/src/features/integrations/github/GithubIssueDetail/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1

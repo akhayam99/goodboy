@@ -170,6 +170,7 @@ pub(crate) fn drain_child_processes(app: &tauri::AppHandle, is_app_exit: bool) {
     ended_work::persist(app);
     stop_running_work(app);
     provider_lifecycle::shutdown(&app.state::<provider_lifecycle::ProviderLifecycleRegistry>());
+    github::sign_in::shutdown();
     query_bridge::shutdown();
 }
 
@@ -896,6 +897,12 @@ pub fn run() {
             sentry::sentry_fetch_issue_detail,
             gitlab::gitlab_validate_connection,
             gitlab::gitlab_token_proof,
+            github::account_proof::gh_account_proof,
+            github::install::gh_install,
+            github::install::gh_install_way,
+            github::sign_in::gh_sign_in_start,
+            github::sign_in::gh_sign_in_wait,
+            github::sign_in::gh_sign_in_cancel,
             gitlab::gitlab_connect,
             gitlab::gitlab_fetch_assigned_issues,
             gitlab::gitlab_fetch_issue,

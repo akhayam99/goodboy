@@ -1,11 +1,13 @@
-import { SquareArrowOutUpRight } from '@goodboy/ui/icons';
+import { useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
+import { Button, ICON_SIZE } from '@goodboy/ui';
+import { IntegrationGlyph } from '../../../shared/components/IntegrationGlyph';
 import { useAppStore } from '../../../store';
-import { ConnectForm } from '../components/ConnectForm';
+import { GithubConnect } from '../../connect/tools/GithubConnect';
+import { GithubTokenConnect } from '../../connect/tools/GithubTokenConnect';
 import { IntegrationConnectedRow } from '../components/IntegrationConnectedRow';
-import { GhMissingNotice } from './GithubAccountRows/GhMissingNotice';
+import { isGithubConnected } from './isGithubConnected';
 import { useGithubConnection } from './useGithubConnection';
-import { ICON_SIZE } from '@goodboy/ui';
 
 type Props = {
   readonly workspaceId: WorkspaceId | null;
@@ -13,23 +15,63 @@ type Props = {
   readonly shouldAutoFocus?: boolean;
 };
 
-const TOKEN_CREATE_URL = 'https://github.com/settings/tokens/new?scopes=repo&description=Goodboy';
-const TOKEN_LIST_URL = 'https://github.com/settings/tokens';
-
 export const GithubFormBody = ({ workspaceId, onConnected, shouldAutoFocus = false }: Props) => {
-  const { status, refresh } = useGithubConnection({ workspaceId });
-  const globalStatus = useAppStore((s) => s.githubStatus);
-  const refreshGithubStatus = useAppStore((s) => s.refreshGithubStatus);
-  const isGhMissing = (status ?? globalStatus)?.available === false;
-  const setGithubToken = useAppStore((s) => s.setGithubToken);
-  const clearGithubToken = useAppStore((s) => s.clearGithubToken);
+  const { status } = useGithubConnection({ workspaceId });
+  const globalStatus = useAppStore((state) => state.githubStatus);
+  const clearGithubToken = useAppStore((state) => state.clearGithubToken);
+  const isConnected = isGithubConnected({ statuses: [status, globalStatus] });
+  const [isConnecting, setIsConnecting] = useState(!isConnected);
+  const [isOther, setIsOther] = useState(false);
+
+  if (!isConnected && !isConnecting) {
+    setIsConnecting(true);
+  }
+
+  const done = () => {
+    setIsConnecting(false);
+    setIsOther(false);
+    onConnected?.();
+  };
+
+  if (isOther) {
+    return (
+      <GithubTokenConnect
+        workspaceId={workspaceId}
+        repo={null}
+        need="read"
+        why="Another account, for this workspace only"
+        hasHead
+        isFlat={false}
+        shouldTakeFocus
+        onDone={done}
+        onClose={() => setIsOther(false)}
+      />
+    );
+  }
+
+  if (isConnecting) {
+    return (
+      <GithubConnect
+        workspaceId={workspaceId}
+        repo={null}
+        right={null}
+        why={null}
+        hasHead
+        isFlat={false}
+        shouldTakeFocus={shouldAutoFocus}
+        shouldAskAtOnce={shouldAutoFocus}
+        onDone={done}
+        onClose={null}
+      />
+    );
+  }
 
   if (status?.scoped === true) {
     return (
       <IntegrationConnectedRow
         provider="github"
         primary={`Connected as ${status.user ?? 'an unknown user'}`}
-        badge="Workspace key"
+        badge="This workspace"
         disconnectDescription="Deletes this workspace's key. The gh CLI stays signed in."
         onDisconnect={async () => {
           await clearGithubToken({ workspaceId });
@@ -38,52 +80,17 @@ export const GithubFormBody = ({ workspaceId, onConnected, shouldAutoFocus = fal
     );
   }
 
-  if (isGhMissing) {
-    return (
-      <GhMissingNotice
-        onCheck={() => {
-          refresh();
-          void refreshGithubStatus();
-        }}
-      />
-    );
-  }
-
   return (
-    <ConnectForm
-      tokenLabel="Personal access token"
-      tokenPlaceholder="ghp_…"
-      tokenLink={{ label: 'Get one from GitHub', href: TOKEN_CREATE_URL }}
-      guide={
-        status?.user != null ? (
-          <p className="text-meta text-muted-foreground">
-            Already covered by the all-workspaces connection as {status.user}. A key pasted here
-            overrides it for this workspace only.
-          </p>
-        ) : null
-      }
-      note={{
-        label: 'Scopes needed',
-        body: (
-          <>
-            The repo scope is enough.{' '}
-            <a
-              href={TOKEN_LIST_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
-            >
-              Configure SSO <SquareArrowOutUpRight size={ICON_SIZE.mark} aria-hidden />
-            </a>{' '}
-            if your org requires it.
-          </>
-        ),
-      }}
-      shouldAutoFocus={shouldAutoFocus}
-      onSubmit={async ({ token }) => {
-        await setGithubToken({ token, workspaceId });
-        onConnected?.();
-      }}
-    />
+    <div className="flex min-w-0 items-center gap-tight rounded-lg bg-subtle px-default py-2">
+      <IntegrationGlyph provider="github" size={ICON_SIZE.control} />
+      <span className="min-w-0 flex-1 truncate text-ui text-foreground">
+        {status?.user ?? globalStatus?.user ?? 'Signed in'}
+      </span>
+      {workspaceId === null ? null : (
+        <Button size="sm" variant="quiet" onClick={() => setIsOther(true)}>
+          Use another account here
+        </Button>
+      )}
+    </div>
   );
 };

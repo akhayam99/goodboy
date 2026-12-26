@@ -161,7 +161,6 @@
   "apps/desktop/src/features/integrations/github/components/PullRequest/CheckRunRow.test.tsx": 3,
   "apps/desktop/src/features/integrations/github/components/PullRequest/PrChecks.test.tsx": 4,
   "apps/desktop/src/features/integrations/github/components/PullRequestChip/index.test.tsx": 5,
-  "apps/desktop/src/features/integrations/github/GithubFormBody.test.tsx": 3,
   "apps/desktop/src/features/integrations/github/GithubIssueDetail/index.test.tsx": 8,
   "apps/desktop/src/features/integrations/github/GithubPrDetail/index.test.tsx": 7,
   "apps/desktop/src/features/integrations/gitlab/GitlabIssueDetail/index.test.tsx": 11,
