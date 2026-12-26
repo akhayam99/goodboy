@@ -539,6 +539,12 @@ export type {
 export type { LinkedRemote, PublishOutcome, PublishStep } from './publish';
 export type { RemoteProbe } from './remote-probe';
 export type { ChildRepo, GitRepoCheck, GitRepoErrorKind } from './repo-check';
+export type {
+  CodeFolderSearch,
+  CodeFolderSearchCut,
+  FoundCodeFolder,
+  FoundRepository,
+} from './code-folders';
 export type { FolderCodeMarker, FolderFileKind, FolderPurpose, FolderSignals } from './folder';
 export type {
   FirstCommit,

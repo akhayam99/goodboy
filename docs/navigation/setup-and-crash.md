@@ -65,75 +65,53 @@ computer before you press Report it.
 
 ## First-run setup
 
-A full-screen wizard in one shell that never moves: a header with the lockup (a 22
-px `BrandTile` and the word), a labelled three-step stepper (Agents, Workspace,
-First session) and Set up later; one 600 px column whose title starts on the same
-line every step; the step's own actions inline at its end (Back and the primary,
-right-aligned, no divider; Skip on First session only).
+One full-screen page (`features/onboarding/OnboardingWizard/FirstLaunch.tsx`): a bar
+with the name and Set up later, and on the sheet a 640 px column with three steps
+(`LaunchStep`: a node, a line, a title). A done step is one line with its proof and
+Change, one step is open, a later one is its name.
 
-- Steps crossfade in one grid cell (240 ms, 80 ms of opacity with reduced motion),
-  actions disabled meanwhile. Bodies render through `WizardStepBody({ step, nav,
-wizard })`; `nav` (`WizardNav` in `wizardSteps.ts`) carries `goNext`, `goBack`,
-  `goTo`, `finish`, `later` and `setBusy`.
-- Escape goes through the escape stack: an inner layer first, else one step back; on
-  Agents and on a resume's first step it does nothing, and it never ends setup.
-- Set up later writes `onboarding.wizard = later`; entering a step writes
-  `onboarding.step`. A relaunch with setup open reopens there, in the main window
-  only, on Workspaces (`resumeStep` falls back to Workspace when the step needs a workspace
-  that is gone). The palette offers Resume setup while paused.
+- **The step is derived, never stored** (`currentStepOf`): no agent, then the agent;
+  no folder in the workspace, then the code; else the first task. Change opens a done
+  step until it is answered. `onboarding.step` is written for the words of a stopped
+  setup only, and old ids map on (`savedWizardStepOf`).
+- It opens in the main window on a first run, on a relaunch with setup unfinished, and
+  on `goodboy:open-onboarding-wizard`. Set up later writes `onboarding.wizard = later`,
+  Start writes `done`. A second window shows no setup.
+- Enter on the page presses the one filled button (`data-launch-primary`). Arrows move
+  in a list (`PickRows`), and Enter on a row uses it.
+- Escape closes an inner layer (a frame, a field). It never ends setup.
 
 ### The steps
 
-1. **Agents**, headed "Welcome to Goodboy" with one sentence and the trust line; no
-   splash step, and agent detection starts here. One row per sign-in CLI (Claude,
-   Codex, Cursor, Gemini) with its real state: Ready with version and account, Not
-   signed in with Sign in, Not installed with the exact install command and Run,
-   Can't start with the CLI's output and Check again. Rows recheck on window focus,
-   when a sign-in or install terminal ends and on Check now, one agent at a time
-   (`useAgentDetection`, `probeAgent`), dropping an older check's answer. Continue
-   needs one ready agent (`readyAgents()`) and saves the default (`agents.default`),
-   which the new workspace takes as its default provider. The default is your pick,
-   the saved one, the first ready agent in the workspace's provider order, or the
-   agent that was ready alone. With several ready and none of these, Continue waits
-   until you press Make default. API key providers sit
-   behind Use an API key instead.
-2. **Workspace** is `NewWorkspaceForm` in first-run mode
+1. **The agent** (`AgentStep`, `useLaunchAgent`). Every CLI is asked at once
+   (`useAgentDetection`, `probeAgent`), again on window focus and when a sign in ends,
+   dropping an older check's answer. A CLI silent for 5 seconds no longer holds the
+   page. Who works first is `defaultAgentOf`: your pick, the saved one
+   (`agents.default`), the first ready agent in the workspace's provider order, or the
+   only ready one. With several ready and none of these the page asks, sorted by name.
+   With none it lists accounts, and a row opens the [agent's frame](../providers/connect.md)
+   (`ProviderConnect`) or, for a key, `KeyConnect`. A plan without the agent
+   (`canPlanRunAgent`) is never ready.
+2. **The code** (`CodeStep`) is the body of `NewWorkspaceForm` in first-run mode
    ([home-and-drawer.md](home-and-drawer.md#starting-a-project-from-nothing)). There
-   is no permissions question: every workspace starts on Full access.
-3. **First session** is Write your first task: the `StartRun` field with `isQuiet`,
-   empty, which starts a Lead session from a draft (`startSessionFromDraft`). The step
-   seeds `startRunAs` with the forced Lead (`autoAgent`), so a question-shaped goal
-   still starts a Lead. Setup is
-   done only once that resolves; a failure keeps the prompt and reads Retry. With a
-   task source connected, `HandOff` lists assigned issues while they load (a skeleton
-   holds the height) and picking one links it to the draft in place (`pickedIssuePatchOf`).
-   It writes the issue goal only when the field is empty or still holds the previous
-   issue goal, and pressing the picked row again drops it; there is no second form.
-   When the load fails, `IssuesFailure` shows the reason and Open Tools. The draft
-   carries the first folder, so the session lands in it.
+   is no permissions question: every workspace starts on Full access. Change makes the
+   new workspace first, takes over folders the old one held, then disconnects the old
+   one if it has no session.
+3. **The first task** (`FirstTask`, also the empty Board): assigned issues of the
+   connected sources, the explain task, and the field. A pick links the issue to the
+   draft and writes its goal. While the field holds the explain text the run starts Read
+   only (`holdSessionMode`), and the line under it says so; an edit lifts it. Level,
+   limit and model are the defaults. A failed start keeps the page and the text.
 
-**Tools** holds Code and Tasks on an unnumbered step, reached from First session's
-Connect Linear or Jira row (`goTo` tools); Back, Continue and Escape return to First
-session (`numberedStepOf` keeps it current). The host the first repository pushes to
-leads, the others fold under Other code hosts; with no repository Code says why
-while Tasks still works. Continue with nothing connected is the skip, and every form
-binds to the workspace the step opened for. Sentry, Slack and the rest live in
-Settings › Integrations.
+**Open your backup** (`BackupStep`, only while there is no workspace) is the import of
+Settings with the same preview, then the tool accounts of the backup, each repaired in
+place with `RenewAccount`.
 
-### The setup card
+### A setup that stopped
 
-The Board's setup card (`features/onboarding/SetupCard`, on the board and the empty
-board until setup is finished or hidden) has the stepper's three rows, counted by
-`setupProgress()` (`features/onboarding/setupProgress.ts`), the one function it reads
-("Setup · 2 of 3").
-
-- About you is not counted; it is suggested under Next after the first session.
-- While setup is open or paused a row resumes it at its step.
-- The first session ticks when an agent finishes a turn, not when a session row
-  exists.
-- Old checklist ids map on hydrate (`savedWizardStepOf`): a saved Tools step resumes
-  at First session, a Welcome step at Agents, and a stored tools entry counts for
-  nothing.
+`SetupLine` on the empty Board and the card on Workspaces say it in one sentence
+(`setupStopLineOf`, `useSetupResume`): "Setup stopped at your code. Claude is ready."
+Go on opens the page. The × hides the line for good.
 
 ## Boot
 
@@ -150,7 +128,7 @@ the first still loading and never steps back.
    is its own chunk (`LazyWorkspaceBoard`), asked for as `App` mounts and loaded once. A
    failed load draws the page fallback, and Retry loads it again.
 3. The cards replace their skeletons in the one commit that sets `boardReady`; no
-   empty state ("No sessions yet", "Add a folder first") draws before it
+   empty state ("What should get done first?", "Add a folder first") draws before it
    (`empty-before-loaded.test.ts`).
 4. The last session opens in place, its parts swapping from their skeletons; idle
    loads come last.

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../../store';
-import type { AgentProviderId } from '../../../../store/slices/providers/probeAgent';
 import {
   ACTIVE_CONNECT_PHASES,
   ACTIVE_LIFECYCLE_PHASES,
@@ -9,15 +8,8 @@ import {
 import { AGENT_ROW_IDS } from '../agentRowIds';
 import { agentCheckEngine, type AgentChecks } from './agentChecks';
 
-type CheckParams = {
-  readonly providerId: AgentProviderId;
-};
-
 export type AgentDetection = {
   readonly checks: AgentChecks;
-  readonly isChecking: boolean;
-  readonly check: (params: CheckParams) => void;
-  readonly checkNow: () => void;
 };
 
 export const useAgentDetection = (): AgentDetection => {
@@ -64,10 +56,5 @@ export const useAgentDetection = (): AgentDetection => {
     });
   }, [engine, running]);
 
-  return {
-    checks,
-    isChecking: AGENT_ROW_IDS.some((id) => checks[id].isChecking),
-    check: engine.check,
-    checkNow: () => AGENT_ROW_IDS.forEach((providerId) => engine.check({ providerId })),
-  };
+  return { checks };
 };

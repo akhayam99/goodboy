@@ -4,37 +4,37 @@ Get from install to a first agent. Check the agents on this Mac, make a workspac
 
 ### Your agents
 
-Setup opens on your agents, step one of three from install to a first agent reading your code. The three steps are **Agents**, **Workspace** and **First session**, and the first opens with the welcome and the line that Goodboy pushes nothing until you say so.
+The first launch is one page that fills itself in with what it finds on this Mac: the agents, your code and a first task. A step that is already true is one line with its proof, and **Change** opens it again.
 
-#### Check your agents
+#### Who works first
 
-Goodboy runs the coding agents already on this Mac, and one ready agent is enough. Claude, Codex, Cursor, Gemini and Copilot each have a row. Each row says where its CLI stands:
+Goodboy runs the coding agents already on this Mac, and one ready agent is enough.
 
-- **Ready**, with its version and account.
-- **Not signed in**, with **Sign in**.
-- **Not installed**, with **Install** and the exact command.
-- **Can't start**, with the CLI's output and **Check again**.
-- **Update needed**, with **Update**, when the CLI is too old to report its sign in.
+- With one agent ready there is no question. The line says who is signed in and with which plan.
+- With several, you press the one that works first. They are sorted by name and none is suggested. The others step in when it reaches its limit.
+- With none, you say which account you have: Claude, Codex, Copilot, Cursor, Gemini, an API key, or none of these.
 
-Rows check again when you come back to the window. The agent marked **Default** becomes the default of your first workspace. Providers billed by API key sit behind **Use an API key instead**.
+#### Install and sign in
 
-#### Leave and resume setup
+An agent connects in three steps, in the page: install it, sign in, see the proof.
 
-Nothing is saved until you create a workspace.
+- **Install** shows the official command first and runs it only when you press. No agent needs Node on a Mac.
+- **Sign in** opens your browser. Goodboy never sees your password. **Open the page again** shows after four seconds, a terminal after two minutes.
+- The proof is your name, your plan and how much of the week is left. A plan without the agent says so, with **Use another account**.
+- Copilot can't say who is signed in, so its line says that.
 
-- **Set up later** sits in the header. The next launch opens at the step you left.
-- Escape goes back one step and never ends setup.
+#### Your first task
+
+The last step asks what should get done first. Your open issues are there, and **Explain how payments-api works** is always there: it only reads and changes nothing. A pick writes the task into the field, and you can edit it. Enter starts.
+
+Your tasks live somewhere else? **Linear**, **Jira** and **GitLab** connect right there.
+
+#### Leave and come back
+
+- **Set up later** sits in the header. The Board and the empty Workspaces page then say where setup stopped, with **Go on**.
+- **Open your backup** brings back the setup of another Mac: what is in it, then the accounts to connect again. Keys never travel in a backup.
 - If one step of the launch takes ten seconds, the splash says so and offers **Restart**.
-- If making the workspace fails, the reason shows in the action row of the Workspace step and the buttons stay.
-- A setup card on the Board counts the three steps, **Setup · 2 of 3** beside a small meter. It folds finished steps into one line, gives the open step the one button, and offers **Resume setup** while setup is paused.
-
-#### First session
-
-The last step is **Write your first task**: the same **Start a run** field a session uses, empty. A Lead plans the task in its own branch, and nothing is pushed. Under the field one line says who works, and **Change** opens the rest.
-
-- With a task tool connected and an open issue, the issues appear above the field. Picking one writes its goal into the field, and you can edit it. **Start** starts the Lead on it, with the issue linked. No second form opens.
-- With no tool, a **Connect Linear or Jira** link opens the tools and brings you back.
-- **Skip** ends setup and keeps what you wrote.
+- If making the workspace fails, the reason shows beside the button and nothing is lost.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-agents-dark.webp">
@@ -45,34 +45,37 @@ The last step is **Write your first task**: the same **Start a run** field a ses
 
 ### Your first workspace
 
-A workspace is what you work on: one repository, or a folder that holds several. Nothing is saved until **Create**.
+A workspace is what you work on: one repository, or a folder that holds several.
+
+#### Found on this Mac
+
+Goodboy looks for repositories in the folders people keep for code, such as ~/Code, ~/Developer and ~/work. The one you used last comes first, and **Use Harborline** makes the workspace. The same list opens in **New workspace**, without what another workspace already holds.
+
+- It reads names and dates only, never a file, and nothing leaves this Mac.
+- It never looks in Documents, Desktop, Downloads or iCloud, and never follows a link.
+- It goes two folders deep, and stops at 200 folders or after a second and a half. The page says so when it stops.
+- **Skip some of its repositories** lists them. Press one to leave it out, and press it again to take it.
 
 #### Add a folder
 
-Drop a folder or press **Choose folder** (⌘O). The workspace takes the folder's name, so acme-web becomes Acme web, which you can edit in place.
+**Choose a folder** (⌘O), or drop one anywhere on the page. The workspace takes the folder's name, so acme-web becomes Acme web, which you can edit in place.
 
 - A folder of repositories shows them all checked.
-- A plain folder asks whether it is a **Code project** or **Documents**. The answer is preselected from what the folder holds, with git offered at **Create** for code.
+- A plain folder asks whether it is a **Code project** or **Documents**. The answer is preselected from what the folder holds, with git offered for code.
 - A folder another workspace holds asks whether to move it here.
-
-#### Find folders
-
-Under the drop area, **Likely folders** lists the places code usually lives, as boxes to tick. It shows only the ones this Mac has: ~/code, ~/dev, ~/Developer, ~/work and the like, plus ~/Documents on macOS.
-
-A tick reads nothing. **Look in 2 folders** reads the ticked ones, and their repositories appear checked.
 
 #### Clone a repository
 
-A repository that isn't on this Mac clones from the same step. **Clone it** takes a GitHub, GitLab or Bitbucket address: `https://github.com/owner/name`, `git@github.com:owner/name.git` or `owner/name`, which asks for the host.
+**Clone** takes a GitHub, GitLab or Bitbucket address: `https://github.com/owner/name`, `git@github.com:owner/name.git` or `owner/name`, which asks for the host.
 
 - The destination starts as `~/Developer/<name>` and stays editable.
 - The clone shows its progress with **Cancel**, and a cancel removes the partial folder.
 - A folder that already holds files is never overwritten. Setup offers the next free name, such as `name-2`.
 - A private repository clones with the login `gh`, `glab` or git already holds. With none, **Sign in to GitHub** opens under the line and the clone goes on by itself. For GitLab and Bitbucket the line names the command to run.
 - A network failure offers **Retry**.
-- On success the folder is added exactly like a ticked one.
+- When it is done the workspace is made by itself.
 
-**Start from scratch** makes a new repository instead.
+**Start a new one** makes an empty repository instead.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-workspace-dark.webp">
@@ -83,7 +86,7 @@ A repository that isn't on this Mac clones from the same step. **Clone it** take
 
 ### Workspaces
 
-Each workspace has one page in Places, with an Overview, then tabs for its projects, workflows, rules and models. A window with no workspace open lists your workspaces with their folder count and where their folders live. It also holds the Goodboy tile with the version. **New workspace** (⌘N) opens the same form in place. With no workspace yet, the page says where setup paused and offers **Resume setup**. **Reopen the last workspace on launch** opens your last workspace at launch instead.
+Each workspace has one page in Places, with an Overview, then tabs for its projects, workflows, rules and models. A window with no workspace open lists your workspaces with their folder count and where their folders live. It also holds the Goodboy tile with the version. **New workspace** (⌘N) opens the same form in place. With no workspace yet, the page says where setup stopped and offers **Resume setup**. **Reopen the last workspace on launch** opens your last workspace at launch instead.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-home-dark.webp">

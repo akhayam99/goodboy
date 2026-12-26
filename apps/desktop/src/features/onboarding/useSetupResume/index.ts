@@ -1,6 +1,6 @@
 import { useOnboardingProgress } from '../hooks/useOnboardingProgress';
-import { getWizardStep, resumeSetup } from '../onboardingSettings';
-import { WIZARD_STEP_LABEL, resumeStep } from '../OnboardingWizard/wizardSteps';
+import { resumeSetup } from '../onboardingSettings';
+import { setupStopLineOf } from '../setupStopLineOf';
 
 type Params = {
   readonly isMainWindow: boolean;
@@ -12,13 +12,9 @@ export type SetupResume = {
 };
 
 export const useSetupResume = ({ isMainWindow }: Params): SetupResume | null => {
-  const progress = useOnboardingProgress();
-  if (!isMainWindow || progress.isWizardDone || progress.setup.isDone) {
+  const { stoppedAt, agentName } = useOnboardingProgress();
+  if (!isMainWindow || stoppedAt === null) {
     return null;
   }
-  const step = resumeStep({ saved: getWizardStep(), hasWorkspace: progress.hasWorkspace });
-  return {
-    label: `Setup paused at ${WIZARD_STEP_LABEL[step]} · ${progress.setup.count} done`,
-    resume: () => resumeSetup({ hasWorkspace: progress.hasWorkspace }),
-  };
+  return { label: setupStopLineOf({ stoppedAt, agentName }), resume: resumeSetup };
 };

@@ -38,18 +38,6 @@ import {
   resumeSetup,
 } from './onboardingSettings';
 
-const listeners: Array<(event: Event) => void> = [];
-
-const openDetails = (): Array<unknown> => {
-  const details: Array<unknown> = [];
-  const listener = (event: Event) => {
-    details.push(event instanceof CustomEvent ? event.detail : null);
-  };
-  listeners.push(listener);
-  window.addEventListener(OPEN_WIZARD_EVENT, listener);
-  return details;
-};
-
 beforeEach(async () => {
   db.settings.clear();
   db.failing.clear();
@@ -57,9 +45,6 @@ beforeEach(async () => {
   await hydrateOnboardingFromDb();
 });
 afterEach(() => {
-  listeners
-    .splice(0)
-    .forEach((listener) => window.removeEventListener(OPEN_WIZARD_EVENT, listener));
   vi.restoreAllMocks();
 });
 
@@ -92,13 +77,13 @@ describe('onboarding settings wizard flag', () => {
   it('resuming setup resets the done flag and persists the cleared value', async () => {
     await finishWizard();
     db.setSetting.mockClear();
-    resumeSetup({ hasWorkspace: true });
+    resumeSetup();
     await vi.waitFor(() => expect(getWizardState()).not.toBe('done'));
     expect(db.setSetting).toHaveBeenCalledWith('onboarding.wizard', '');
   });
 
   it('resuming setup skips the db write when the wizard was never finished', () => {
-    resumeSetup({ hasWorkspace: true });
+    resumeSetup();
     expect(db.setSetting).not.toHaveBeenCalled();
   });
 });
@@ -146,28 +131,17 @@ describe('onboarding settings setup progress', () => {
     expect(getWizardState()).not.toBe('done');
   });
 
-  it('resumes from the last written step', async () => {
+  it('opens a paused setup again and remembers its step', async () => {
     await enterWizardStep({ step: 'first-session' });
     await pauseWizard();
     await hydrateOnboardingFromDb();
-    const details = openDetails();
-    resumeSetup({ hasWorkspace: true });
-    expect(details).toEqual([{ mode: 'setup', step: 'first-session' }]);
+    const opened = vi.fn();
+    window.addEventListener(OPEN_WIZARD_EVENT, opened, { once: true });
+    resumeSetup();
+    expect(opened).toHaveBeenCalledOnce();
     await vi.waitFor(() => expect(getWizardState()).toBe('open'));
     expect(db.settings.get('onboarding.wizard')).toBe('');
-  });
-
-  it('resumes at Workspace when the saved step needs a workspace that is gone', async () => {
-    await enterWizardStep({ step: 'first-session' });
-    const details = openDetails();
-    resumeSetup({ hasWorkspace: false });
-    expect(details).toEqual([{ mode: 'setup', step: 'workspace' }]);
-  });
-
-  it('resumes at the row the user picked', () => {
-    const details = openDetails();
-    resumeSetup({ step: 'agents', hasWorkspace: true });
-    expect(details).toEqual([{ mode: 'setup', step: 'agents' }]);
+    expect(getWizardStep()).toBe('first-session');
   });
 
   it('keeps the last written step when a later write fails, so resume falls back to it', async () => {

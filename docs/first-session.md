@@ -4,7 +4,7 @@ Go from install to a merged pull request in one session. The steps use Harborlin
 
 ### 1. Install and open a folder
 
-[Install Goodboy](../README.md#install) and open it. Setup first checks the agents on your computer, and one signed-in agent is enough. On the Workspace step, drop the payments-api folder or press **Choose folder** (⌘O), then press **Create**. Nothing is saved before **Create**.
+[Install Goodboy](../README.md#install) and open it. One page finds the agents on your computer, and one signed-in agent is enough. It lists the repositories in your folders for code: press **Use Harborline**. If yours isn't there, drop its folder on the page or press **Choose a folder** (⌘O).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-workspace-dark.webp">

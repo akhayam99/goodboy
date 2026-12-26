@@ -54,8 +54,7 @@ It is always the whole tile. Empty states inside a workspace and agent kinds
 use a concept tile (`ConceptTile`), the stage chips or
 the kind chip. `dog-mascot-only-marks-the-brand.test.ts` keeps `DogMascot`
 inside `BrandTile` alone and pins the importers of `BrandTile` to
-`BootBrand.tsx`, `WizardHeader.tsx` and
-`WorkspaceLauncher/index.tsx`.
+`BootBrand.tsx` and `WorkspaceLauncher/index.tsx`.
 
 The tile has one shape everywhere except the two exceptions below:
 

@@ -218,6 +218,7 @@
     "file_versions_list_staged_snapshots",
     "file_versions_purge_session",
     "file_versions_restore",
+    "find_code_folders",
     "find_moved_projects",
     "folder_git_first_commit_plan",
     "folder_git_make_first_commit",

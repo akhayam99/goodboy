@@ -20,6 +20,7 @@ mod calendar;
 mod changelog_images;
 mod chat;
 mod chat_images;
+mod code_folders;
 mod codex_app_server;
 mod codex_connectors;
 mod codex_mcp;
@@ -797,6 +798,7 @@ pub fn run() {
             repo::repo_init,
             project_folder::project_folder_create,
             repo::scan_child_repos,
+            code_folders::find_code_folders,
             repo_clone::clone_probe,
             repo_clone::clone_repository,
             repo_clone::clone_cancel,
