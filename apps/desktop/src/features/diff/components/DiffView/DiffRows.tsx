@@ -13,7 +13,6 @@ import {
   GUTTER_FILL,
   LINE_FILL,
   SELECTED_FILL,
-  SELECTED_RAIL,
   SIGN_TEXT,
 } from '../../lib/lineTone';
 import { CodeText } from './CodeText';
@@ -196,8 +195,7 @@ export const DiffRows = ({
             (newLine !== null && isRangeCommented('new', newLine));
           const oldBlocks = oldLine === null ? null : blocksAfter({ side: 'old', line: oldLine });
           const newBlocks = newLine === null ? null : blocksAfter({ side: 'new', line: newLine });
-          const gutterFill = selected ? '' : GUTTER_FILL[line.kind];
-          const oldGutterFill = cn(gutterFill, commented && SELECTED_RAIL);
+          const gutterFill = selected ? '' : cn(GUTTER_FILL[line.kind], commented && SELECTED_FILL);
           return (
             <Fragment key={`l${row.hunkIndex}-${row.rowIndex}`}>
               <div
@@ -209,10 +207,9 @@ export const DiffRows = ({
                   UNIFIED_COLUMNS,
                   LINE_FILL[line.kind],
                   selected && SELECTED_FILL,
-                  (selected || commented) && SELECTED_RAIL,
                 )}
               >
-                {gutter('old', oldLine, line.kind === 'del', oldGutterFill)}
+                {gutter('old', oldLine, line.kind === 'del', gutterFill)}
                 {gutter('new', newLine, true, gutterFill)}
                 <div role="gridcell" aria-hidden className={cn(SIGN_CELL, SIGN_TEXT[line.kind])}>
                   {LINE_PREFIX[line.kind]}
@@ -242,12 +239,7 @@ export const DiffRows = ({
           const commented = spot !== null && isRangeCommented(side, spot);
           return (
             <>
-              {gutter(
-                side,
-                spot,
-                true,
-                cn(gutterFill, selected && SELECTED_FILL, (selected || commented) && SELECTED_RAIL),
-              )}
+              {gutter(side, spot, true, cn(gutterFill, (selected || commented) && SELECTED_FILL))}
               <div
                 role="gridcell"
                 className={cn(CODE_CLASS, 'flex', fill, selected && SELECTED_FILL)}

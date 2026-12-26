@@ -70,6 +70,8 @@ all N lines`. Another file of the same fix is one row that opens in the side pan
   reason (`fix`, `answer`, `question`, `failed`). Its file stays open even when it is
   marked viewed, `Next` goes to it first, and a screen reader hears it once
   (`useAnnounceWaiting`).
+- The line numbers of the commented lines have the fill of a selected line. No bar stands
+  beside the code.
 - An applied fix whose lines are not in a commit yet reads `Applied, not committed`. Undo
   goes away once the fix is committed with other work or pushed (`useFixLandings`), and a
   refusal says why on the line.

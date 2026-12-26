@@ -223,7 +223,9 @@ describe('the branches on the Overview', () => {
     seedCentralColumn({ kind: 'branches' });
     await show();
 
-    await vi.waitFor(() => expect(stateOf({ branch: TENANT })).toBe('#309 · 1 check failed'));
+    await vi.waitFor(() =>
+      expect(stateOf({ branch: TENANT })).toBe('#309 · 1 check failed · 6 behind main'),
+    );
     for (const word of [NAMES.asksYou, NAMES.running, NAMES.waitingForPermission]) {
       expect(branches().textContent).not.toContain(word);
     }

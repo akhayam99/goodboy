@@ -38,7 +38,7 @@ test('press Fix now, and keep the comment with the reason when no fix can start'
   const comment = page.getByRole('article', { name: 'Comment from You' });
   await expect(comment).toContainText(COMMENT);
   await expect(comment.getByRole('alert')).toContainText(
-    "The comment is saved, but the fix didn't start",
+    "The comment is saved, but the fix didn't start. In the app, an agent starts on it at once.",
   );
   await expect(comment.getByRole('button', { name: 'Edit' })).toBeVisible();
 });

@@ -19,6 +19,7 @@ import { showDemoNotice } from './showDemoNotice';
 import { startAgentTurn } from './startAgentTurn';
 import { finishAgentTurn } from './finishAgentTurn';
 import { patchAgent } from './patchAgent';
+import { refuseNoteFix } from './refuseNoteFix';
 import { patchResolveThreads } from './patchResolveThreads';
 import { installDemoWorld } from './installDemoWorld';
 import { STORY_REVIEW } from '../../scenes/story/storyContent';
@@ -216,6 +217,7 @@ export const installResolveActions = ({ store }: Params): void => {
     threadIds,
     launchChoice,
   }) => {
+    refuseNoteFix({ threadIds });
     const batch = {
       id: `demo-batch-${crypto.randomUUID()}`,
       sessionId,
