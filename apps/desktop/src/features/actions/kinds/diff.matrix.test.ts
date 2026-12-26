@@ -256,7 +256,7 @@ describe('diff, the rebase label', () => {
     );
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.label).toBe('Push 2 commits');
     expect(push({ overrides: { ahead: 5, unpushed: 83, isDiverged: true } })?.description).toBe(
-      'Replaces the copy on origin. A backup is kept here.',
+      'Replaces the copy on origin. A backup is kept.',
     );
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.description).toBeNull();
   });

@@ -8,7 +8,7 @@ import type {
 import { CONFIRM_REFUSED_REASON } from '../../../../features/auto/CONFIRM_REFUSED_REASON';
 import { currentAskAnswerPort } from '../../../../features/auto/askAnswerPort';
 import { AUTO_STARTING_SENTENCE } from '../../../../features/auto/autoStartingSentence';
-import { worktreeStatus } from '../../../../features/worktree/worktree';
+import { readWorktreeStatusNow } from '../../../runtime/worktreeStatuses/cache';
 import { branchPushFactsOf } from '../../../../shared/lib/branchPushState';
 import { sessionPullRequestOf } from '../../review-source/sessionPullRequestOf';
 import { scribeKeyOf } from '../../scribe/scribeKeyOf';
@@ -39,6 +39,7 @@ export type OpenBranchRequestOutcome =
 
 const BRANCH_CHANGED = 'The branch changed since you were asked. Nothing went online. Try again.';
 const NO_BRANCH = 'No branch is linked to this folder yet. Nothing went online.';
+const NOT_READ = "The branch can't be read now. Nothing went online. Try again.";
 const NOT_OPENED = 'The branch is online, but the pull request did not open.';
 
 const running = new Set<MountId>();
@@ -64,7 +65,10 @@ const readSameBranch = async ({
   if (repo == null || repo.branch === '') {
     throw new Error(NO_BRANCH);
   }
-  const status = await worktreeStatus({ worktreePath: repo.worktreePath });
+  const status = await readWorktreeStatusNow({ worktreePath: repo.worktreePath, baseBranch: null });
+  if (status === null) {
+    throw new Error(NOT_READ);
+  }
   if (
     repo.branch !== seen.branch ||
     status.branch !== seen.branch ||
@@ -164,7 +168,7 @@ const openOnGitlab = async ({
   return { kind: 'opened', ...created };
 };
 
-type RunParams = OpenBranchRequestParams & {
+type SeenOpenParams = OpenBranchRequestParams & {
   readonly get: GetFn;
 };
 
@@ -180,7 +184,7 @@ const givenTextOf = ({ text }: Pick<OpenBranchRequestParams, 'text'>): BranchReq
         base: null,
       };
 
-const run = async ({
+const openSeenBranch = async ({
   get,
   sessionId,
   mountId,
@@ -188,7 +192,7 @@ const run = async ({
   seen,
   text: given,
   isDraft,
-}: RunParams): Promise<OpenBranchRequestOutcome> => {
+}: SeenOpenParams): Promise<OpenBranchRequestOutcome> => {
   const live = liveRequestOf({ get, sessionId, mountId });
   if (live !== null) {
     return { kind: 'already-open', number: live.number, url: live.url };
@@ -222,7 +226,7 @@ export const openBranchRequest =
     }
     running.add(mountId);
     try {
-      return await run({ get, mountId, ...rest });
+      return await openSeenBranch({ get, mountId, ...rest });
     } finally {
       running.delete(mountId);
     }

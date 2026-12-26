@@ -9,6 +9,7 @@ import {
   type MenuEntry,
   useDropdown,
 } from '@goodboy/ui';
+import { Wrench } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { ANOTHER_ACTION_RUNNING } from '../../../actions/anotherActionRunning';
 import { runObjectActionWithOutcome } from '../../../actions/registry';
@@ -23,9 +24,11 @@ type Props = {
   readonly shownIds: ReadonlyArray<string>;
   readonly isRebaseStopOpen: boolean;
   readonly onPush: () => void;
+  readonly onChooseComments?: (() => void) | null;
 };
 
 const MENU_LABEL = 'Branch actions';
+const CHOOSE_COMMENTS = 'Choose the comments to fix…';
 
 export const BranchOverflow = ({
   diffControls,
@@ -33,6 +36,7 @@ export const BranchOverflow = ({
   shownIds,
   isRebaseStopOpen,
   onPush,
+  onChooseComments = null,
 }: Props) => {
   const dropdown = useDropdown({
     align: 'end',
@@ -84,10 +88,33 @@ export const BranchOverflow = ({
         });
       }),
     ).filter((group) => group.length > 0);
-    return groups.flatMap((group, index) =>
+    const shown =
+      onChooseComments === null
+        ? groups
+        : [
+            [
+              {
+                kind: 'item' as const,
+                key: 'choose-comments',
+                label: CHOOSE_COMMENTS,
+                icon: Wrench,
+                onSelect: onChooseComments,
+              },
+            ],
+            ...groups,
+          ];
+    return shown.flatMap((group, index) =>
       index === 0 ? group : [{ kind: 'separator' as const, key: `separator-${index}` }, ...group],
     );
-  }, [diffControls, env, onPush, pullRequestControls, shownIds, isRebaseStopOpen]);
+  }, [
+    diffControls,
+    env,
+    onChooseComments,
+    onPush,
+    pullRequestControls,
+    shownIds,
+    isRebaseStopOpen,
+  ]);
 
   const isRunning = [diffControls.pendingId, pullRequestControls.pendingId].some(
     (id) => id !== null && !shownIds.includes(id),

@@ -27,7 +27,8 @@ import { SCRIBE_WRITING_REASON } from '../../../../store/slices/scribe/scribeWri
 import { useSessionRepo } from '../../../../store/slices/worktrees/useSessionRepo';
 import type { PushFixFollowUp } from '../../../../store/slices/history/types';
 import { CreateNotices } from './CreateNotices';
-import { NewerBaseLine } from './NewerBaseLine';
+import { NewerBaseLine } from '../../../history/NewerBaseLine';
+import { createLabelOf } from './createLabelOf';
 import { openedSentenceOf } from './openedSentenceOf';
 import { requestReviewersOrWarn } from './requestReviewersOrWarn';
 import { ReviewSettings } from './ReviewSettings';
@@ -342,16 +343,14 @@ export const CreateReviewForm = ({
     }
   };
 
-  const isDraftRequested = canSetDraft && isDraft;
-  const draft = { title, body, base, isDraft: isDraftRequested };
+  const draft = { title, body, base, isDraft: canSetDraft && isDraft };
 
   const onReferenceRemove = (reference: ClosingIssueReference) =>
     setDismissed((current) => [...current, reference.number]);
 
-  const draftLabel = canSetDraft && isDraft ? nouns.createDraft : nouns.create;
-  const lowerDraftLabel = `${draftLabel.charAt(0).toLowerCase()}${draftLabel.slice(1)}`;
-  const createLabel =
-    canForce || (hasPushStep && unpushed > 0) ? `Push and ${lowerDraftLabel}` : draftLabel;
+  const draftLabel = draft.isDraft ? nouns.createDraft : nouns.create;
+  const isPushing = canForce || (hasPushStep && unpushed > 0);
+  const createLabel = createLabelOf({ label: draftLabel, isPushing });
   const shouldAsk = canForce && (onlyOnline === null || onlyOnline.length > 0);
   const forceConfirm = forcePushConfirm({ onlyOnline });
   const forcePush = canForce
@@ -407,9 +406,7 @@ export const CreateReviewForm = ({
           </p>
         )}
         <div data-slot="create-actions" className="flex items-center justify-end gap-2">
-          {repo === null ? null : (
-            <NewerBaseLine worktreePath={repo.worktreePath} base={base} status={status} />
-          )}
+          <NewerBaseLine worktreePath={repo?.worktreePath ?? ''} base={base} status={status} />
           {hasText && (
             <Button
               {...actionButtonLookOf({ verb: 'discard', variant: 'ghost' })}

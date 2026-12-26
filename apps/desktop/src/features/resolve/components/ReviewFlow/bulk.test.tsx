@@ -164,7 +164,7 @@ describe('the fixable set', () => {
 });
 
 describe('Fix comments', () => {
-  it('puts one Fix comments with the count in the page header and starts nothing', async () => {
+  it('puts one Fix comments with the count in the page header, which starts them all at once', async () => {
     const { spawnAgent, createResolveBatch } = stubAgents();
     await mount({ stage: 'launch', isAsking: false });
 
@@ -174,14 +174,15 @@ describe('Fix comments', () => {
       screen.getAllByRole('button', { name: /^Fix \d+ (?:threads?|comments?)$/ }),
     ).toHaveLength(1);
     expect(screen.queryByRole('button', { name: /^Fix \d+ open comments?/ })).toBeNull();
+    expect(spawnAgent).not.toHaveBeenCalled();
+    createResolveBatch.mockRejectedValueOnce(new Error('No provider is connected'));
     fireEvent.click(header);
 
-    expect(useAppStore.getState().drawer).toMatchObject({
-      kind: 'fix-comments',
-      sessionId: SESSION.id,
-    });
-    expect(spawnAgent).not.toHaveBeenCalled();
-    expect(createResolveBatch).not.toHaveBeenCalled();
+    await waitFor(() => expect(createResolveBatch).toHaveBeenCalledTimes(1));
+    expect([...(createResolveBatch.mock.calls[0]?.[0].threadIds ?? [])].sort()).toEqual(
+      [...BULK_LAUNCH_THREAD_IDS].sort(),
+    );
+    expect(useAppStore.getState().drawer).toBeNull();
   });
 
   it('is replaced by the run actions once a run exists', async () => {

@@ -73,11 +73,14 @@ type Params = {
   readonly mergeLabel: string;
 };
 
+export type BranchStepVerbs = ReadonlyMap<BranchDueStep, BranchPrimary>;
+
 export type BranchActions = {
   readonly steps: ReadonlyArray<BranchDueStep>;
   readonly step: BranchStep;
   readonly primary: BranchPrimary | null;
   readonly secondary: BranchPrimary | null;
+  readonly byStep: BranchStepVerbs;
 };
 
 const AUTO_MERGE_NOTE = 'GitHub merges it by itself once every check passes';
@@ -444,7 +447,9 @@ const secondaryOf = ({ step, facts }: SecondaryParams): BranchPrimary | null => 
     : null;
 };
 
-const stepActionsOf = ({ ...facts }: Params): BranchActions => {
+type HeadActions = Omit<BranchActions, 'byStep'>;
+
+const stepActionsOf = ({ ...facts }: Params): HeadActions => {
   const steps = stepsFor(facts);
   const step = steps[0] ?? null;
   if (step === null || step === 'working') {
@@ -469,6 +474,21 @@ const stepActionsOf = ({ ...facts }: Params): BranchActions => {
   return { steps, step, primary, secondary: secondaryOf({ step, facts }) };
 };
 
+type ByStepParams = {
+  readonly steps: ReadonlyArray<BranchDueStep>;
+  readonly facts: Params;
+};
+
+const byStepOf = ({ steps, facts }: ByStepParams): BranchStepVerbs =>
+  new Map(
+    isRebaseStopped(facts)
+      ? []
+      : steps.flatMap((step): ReadonlyArray<readonly [BranchDueStep, BranchPrimary]> => {
+          const action = step === 'working' ? null : stepPrimaryOf({ ...facts, step });
+          return action === null ? [] : [[step, action]];
+        }),
+  );
+
 type AutoMergeParams = DiffStopParams & Pick<Params, 'pullRequest'>;
 
 const autoMergeOf = ({ pullRequest, ...stop }: AutoMergeParams): BranchPrimary | null => {
@@ -485,7 +505,9 @@ const autoMergeOf = ({ pullRequest, ...stop }: AutoMergeParams): BranchPrimary |
 
 export const branchActionsOf = ({ ...facts }: Params): BranchActions => {
   const actions = stepActionsOf(facts);
-  return actions.secondary === null ? { ...actions, secondary: autoMergeOf(facts) } : actions;
+  const byStep = byStepOf({ steps: actions.steps, facts });
+  const secondary = actions.secondary ?? autoMergeOf(facts);
+  return { ...actions, secondary, byStep };
 };
 
 export type BranchMenuSource = 'pullRequest' | 'diff';

@@ -13,7 +13,6 @@ const CAUTION_VERBS: ReadonlySet<string> = new Set([
   'mount.rewriteHistory',
   'rebase',
   'rebase all',
-  'replace',
   'force push',
   'push over origin',
   'reset',

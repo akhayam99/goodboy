@@ -16,7 +16,7 @@ type RunParams = FactsParams & {
   readonly env: ActionEnv;
 };
 
-const NOT_READ = 'The branch is not read yet. Try again in a moment.';
+const NOT_READ = "The branch isn't read yet. Try again in a moment.";
 
 const openForm = async ({ facts, env }: RunParams): Promise<ActionRunOutcome> => {
   if (facts.createProvider === null) {
@@ -64,12 +64,12 @@ const open = async ({ facts, env }: RunParams): Promise<ActionRunOutcome> => {
   }
 };
 
-const nounOf = ({ facts }: FactsParams): string =>
+const requestNounOf = ({ facts }: FactsParams): string =>
   PULL_REQUEST_NOUNS[facts.createProvider ?? 'github'].long;
 
 export const OPEN_REQUEST_ACTION: ActionDefinition<DiffFacts> = {
   id: 'diff.createPullRequest',
-  label: ({ facts }) => `Open ${nounOf({ facts })}`,
+  label: ({ facts }) => `Open ${requestNounOf({ facts })}`,
   icon: GitPullRequestCreate,
   group: 'act',
   when: ({ facts }) =>

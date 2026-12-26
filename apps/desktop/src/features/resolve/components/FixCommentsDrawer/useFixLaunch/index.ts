@@ -1,17 +1,13 @@
 import { useState } from 'react';
 import { formatError } from '@goodboy/ui';
-import type { MountId, ResolveCommitStyle, ResolveLaunchMode, SessionId } from '@goodboy/types';
+import type { MountId, ResolveLaunchMode, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { captureStartHint } from '../../../../../store/slices/startHints/captureStartHint';
-import { sessionResolveStyle } from '../../../../../store/sessionReplySettings';
 import { isReportedError } from '../../../../../store/slices/notifications/reportedError';
 import type { AgentKindRouting } from '../../../../session/agent-kind';
 import { checkWorkLockOf } from '../../../../branch/checks/checkWorkLockOf';
-import { launchChoiceOf } from '../../../launchChoice';
-import { parentResolverOf } from '../../../parentResolverOf';
-import { startBatch } from '../../../startBatch';
+import { startFixNow } from '../../../startFixNow';
 import { useFixStartedToast } from '../../../hooks/useFixStartedToast';
-import { fixCommentsAgentName } from '../fixCommentsCopy';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -29,16 +25,6 @@ export type FixLaunch = {
   readonly startedMode: ResolveLaunchMode | null;
   readonly error: string | null;
   readonly start: (mode: ResolveLaunchMode) => Promise<void>;
-};
-
-const storedCommitStyle = ({
-  sessionId,
-}: {
-  readonly sessionId: SessionId;
-}): ResolveCommitStyle => {
-  const state = useAppStore.getState();
-  const last = state.sessionResolveBatches[sessionId]?.at(-1)?.launchChoice.commitStyle ?? null;
-  return last ?? sessionResolveStyle({ state, sessionId }).commitStyle;
 };
 
 export const useFixLaunch = ({
@@ -71,24 +57,14 @@ export const useFixLaunch = ({
     setStartedMode(mode);
     setError(null);
     try {
-      const parentAgentId = parentResolverOf({
-        attempts: state.sessionResolveAttempts[sessionId] ?? [],
-        agents: state.sessionPhaseRuns[sessionId] ?? [],
-        threadIds,
-      });
-      const started = await startBatch({
+      const started = await startFixNow({
         getState: useAppStore.getState,
         sessionId,
+        mountId,
         threadIds,
-        ...(mountId !== null && { mountId }),
-        name: fixCommentsAgentName({ count }),
-        ...(parentAgentId !== undefined && { parentAgentId }),
-        launchChoice: launchChoiceOf({
-          routing,
-          commitStyle: storedCommitStyle({ sessionId }),
-          hint: capture === null ? hint : capture.text,
-          mode,
-        }),
+        routing,
+        hint: capture === null ? hint : capture.text,
+        mode,
       });
       if (capture !== null) {
         state.settleStartHint({ capture });

@@ -20,8 +20,8 @@ type Props = {
   readonly baseBranch: string;
   readonly onOpenComments: () => void;
   readonly onOpenChecks: () => void;
-  readonly chosen: ActivityFilter;
-  readonly onChoose: (filter: ActivityFilter) => void;
+  readonly chosen?: ActivityFilter;
+  readonly onChoose?: (filter: ActivityFilter) => void;
   readonly isHeadingShown?: boolean;
 };
 
@@ -35,7 +35,7 @@ export const PullRequestActivity = ({
   baseBranch,
   onOpenComments,
   onOpenChecks,
-  chosen,
+  chosen = 'all',
   onChoose,
   isHeadingShown = true,
 }: Props) => {
@@ -50,7 +50,7 @@ export const PullRequestActivity = ({
     >
       <div className="flex min-h-5 min-w-0 items-center justify-between gap-2">
         {isHeadingShown ? <h2 className="text-ui text-muted-foreground">Activity</h2> : <span />}
-        {options.length > 2 ? (
+        {onChoose !== undefined && options.length > 2 ? (
           <SegmentedTabs
             size="xs"
             ariaLabel="Activity filter"

@@ -3,7 +3,6 @@ import type { PrCheckRun, PrDetail, PullRequestView } from '@goodboy/types';
 import { checksCountsOf, checksWordOf } from '../../../integrations/github/checksRollup';
 import type { PullRequestEdit } from '../../../../store/slices/pull-request-view/state';
 import { entriesInScopeOf, type ThreadEntry } from '../../../resolve/commentGroupsView';
-import type { MergeBoxThreads } from './MergeBox/mergeBoxOf';
 import { foldPushes } from '../../../../shared/components/PullRequestActivity/foldPushes';
 import type { ActivityItem } from '../../../../shared/components/PullRequestActivity/activityItem';
 import { groupBotActivity } from './groupBotActivity';
@@ -12,7 +11,7 @@ type Params = {
   readonly view: PullRequestView;
   readonly detail: PrDetail | null;
   readonly runs: ReadonlyArray<PrCheckRun> | null;
-  readonly threads: Pick<MergeBoxThreads, 'needYou'> & { readonly open: number };
+  readonly threads: { readonly needYou: number; readonly open: number };
   readonly entries: ReadonlyArray<ThreadEntry>;
   readonly edits: ReadonlyArray<PullRequestEdit>;
 };

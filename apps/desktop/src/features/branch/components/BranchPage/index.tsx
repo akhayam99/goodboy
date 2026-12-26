@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { REVIEW_SOURCE_CAPABILITIES } from '@goodboy/core/review-source';
 import { PageColumn, PaneShell } from '@goodboy/ui';
 import type { PullRequestHost, Session, SessionId } from '@goodboy/types';
@@ -161,15 +161,6 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
       })?.view?.mergeMethods[0],
   );
   const mergeWord = MERGE_METHOD_LABEL[mergeMethod ?? 'squash'];
-  const branchFacts = useMemo(
-    () => ({
-      ahead: start.step.ahead ?? 0,
-      behind: start.step.behind,
-      onlineAhead: start.step.originOnly ?? 0,
-      isRebasing: start.step.state === 'conflict',
-    }),
-    [start.step.originOnly, start.step.ahead, start.step.behind, start.step.state],
-  );
   const nextStep = isBranchStart
     ? branchStartHeaderOf({ state: start.step.state })
     : pullRequestNextStepOf({
@@ -312,9 +303,9 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
               hasHeadStep={controls.primary !== null && !isStepHidden}
               mountId={historyMountId}
               readiness={prReadiness}
-              branchFacts={branchFacts}
-              steps={controls.steps}
-              mergeWord={mergeWord}
+              controls={controls}
+              facts={verdictFacts}
+              work={{ run, lane }}
               entries={branchReview.branchEntries}
               commits={diff.commits}
               canEdit={canEditBody}
@@ -394,7 +385,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   const isWritingReview = isReviewWriting && pr !== null && pr.state === 'open';
   const isChanges = tab === 'files' && identity.mountPath !== null && !isWritingReview;
 
-  const verdict = useRequestVerdict({
+  const { verdict, facts: verdictFacts } = useRequestVerdict({
     ...{ pr, host, controls, review, run, github, readiness: prReadiness },
     read: pullRequestView,
     comments: branchReview.comments.facts,

@@ -153,11 +153,11 @@ mountId, threadIds: [first comment that waits on you] }`. A `threads` destinatio
   one left open on the host included; `need you` the asking, proposed, failed and
   fixable ones.
 - **The Comments tab count** is those two over every branch thread, notes included,
-  read by `pullRequestThreadCountsOf`, which the merge box reads too; until the queue
+  read by `pullRequestThreadCountsOf`, which the list reads too; until the queue
   loads both show the unresolved host thread heads. Its open count is the switch's
   `Open` under `All`; under `Notes` or `On GitHub` the switch counts that source while
   the tab keeps every branch thread.
-- **The pull request page** counts the `On GitHub` source (the merge box, the
+- **The pull request page** counts the `On GitHub` source (the list, the
   Activity line, the review apps;
   [branch-conversation.md](branch-conversation.md#the-activity)).
 - `commentsCountOf` counts the same open threads for the merge label and actions,

@@ -3,6 +3,8 @@ import type { Tone } from '@goodboy/ui';
 import { REVIEW_SOURCE_LABEL } from '@goodboy/core/review-source';
 import type { FactRead } from '../../shared/lib/factRead';
 import { countNoun } from '../../shared/utils/countNoun';
+import { namedListOf } from '../../shared/utils/namedListOf';
+import { onlineAheadLineOf } from './onlineAheadLineOf';
 import { ordinalOf } from '../../shared/utils/ordinalOf';
 import type { PullRequestPresentationState } from '../../shared/utils/pullRequestPresentation';
 import type { BranchStep, BranchStepKind } from './branchStepOf';
@@ -217,32 +219,13 @@ const verdictKindOf = ({ facts }: FactsParams): RequestVerdictKind => {
     return 'unread';
   }
   if (facts.step !== null) {
-    return facts.state === 'queued' && facts.step !== 'push' && facts.step !== 'retryPush'
-      ? 'queued'
-      : stepKindOf({ step: facts.step, facts });
+    return facts.state === 'queued' ? 'queued' : stepKindOf({ step: facts.step, facts });
   }
   if (facts.state === 'queued') {
     return facts.isAutoMerge && facts.queuePosition === null ? 'armed' : 'queued';
   }
   return facts.state === 'draft' ? 'draft' : openKindOf({ facts });
 };
-
-type ListParams = {
-  readonly items: ReadonlyArray<string>;
-};
-
-const sentenceListOf = ({ items }: ListParams): string =>
-  items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
-
-const MOST_NAMED = 2;
-
-const namedOf = ({ items }: ListParams): string =>
-  sentenceListOf({
-    items:
-      items.length > MOST_NAMED
-        ? [...items.slice(0, MOST_NAMED), `${items.length - MOST_NAMED} more`]
-        : items,
-  });
 
 const commentsWordOf = ({ facts }: FactsParams): string =>
   countNoun({ count: facts.comments, one: 'comment' });
@@ -270,7 +253,7 @@ const checksProgressOf = ({ facts }: FactsParams): string =>
 
 const reviewWaitOf = ({ facts }: FactsParams): string | null => {
   if (facts.waitsFor.length > 0) {
-    return namedOf({ items: facts.waitsFor });
+    return namedListOf({ items: facts.waitsFor });
   }
   return facts.review === 'review_required' ? 'a review' : null;
 };
@@ -294,7 +277,7 @@ const waitingShortOf = ({ facts }: FactsParams): string =>
     : `Waits for ${reviewWaitOf({ facts }) ?? 'a review'}`;
 
 const askedForChangesOf = ({ facts }: FactsParams): string =>
-  facts.changesBy.length === 0 ? 'A reviewer' : namedOf({ items: facts.changesBy });
+  facts.changesBy.length === 0 ? 'A reviewer' : namedListOf({ items: facts.changesBy });
 
 const draftLongOf = ({ facts }: FactsParams): string => {
   const failing = failingCountOf({ facts });
@@ -304,7 +287,7 @@ const draftLongOf = ({ facts }: FactsParams): string => {
   ];
   return things.length === 0
     ? "Draft. Reviewers aren't told yet"
-    : `Draft, with ${sentenceListOf({ items: things })}`;
+    : `Draft, with ${namedListOf({ items: things })}`;
 };
 
 const commitsWordOf = ({ facts }: FactsParams): string =>
@@ -357,14 +340,6 @@ const checkingLongOf = ({ facts }: FactsParams): string =>
   facts.commentsRead === 'reading'
     ? 'Reading the comments'
     : `${REVIEW_SOURCE_LABEL[facts.host]} still checks if it can merge`;
-
-const onlineAheadLongOf = ({ facts }: FactsParams): string => {
-  const authors = facts.onlineCommits.flatMap(({ author = '' }) => (author === '' ? [] : [author]));
-  const names = [...new Set(authors)];
-  const who = names.length === 0 ? 'Somebody' : namedOf({ items: names });
-  const count = Math.max(facts.onlineCommits.length, 1);
-  return `${who} pushed ${countNoun({ count, one: 'commit' })} you don't have`;
-};
 
 type Words = Omit<RequestVerdict, 'kind'>;
 
@@ -421,7 +396,7 @@ const VERDICT_WORDS: Readonly<Record<RequestVerdictKind, (params: FactsParams) =
   }),
   toFix: ({ facts }) => ({
     tone: 'warning',
-    long: `Can't merge yet: ${namedOf({ items: thingsToFixOf({ facts }) })}`,
+    long: `Can't merge yet: ${namedListOf({ items: thingsToFixOf({ facts }) })}`,
     short: toFixShortOf({ facts }),
   }),
   toPush: ({ facts }) => ({
@@ -431,7 +406,7 @@ const VERDICT_WORDS: Readonly<Record<RequestVerdictKind, (params: FactsParams) =
   }),
   onlineAhead: ({ facts }) => ({
     tone: 'warning',
-    long: onlineAheadLongOf({ facts }),
+    long: onlineAheadLineOf({ commits: facts.onlineCommits }),
     short: 'New commits online',
   }),
   stopped: () => ({

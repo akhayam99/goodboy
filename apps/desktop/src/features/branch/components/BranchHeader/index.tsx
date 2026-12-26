@@ -11,11 +11,11 @@ import {
 } from '@goodboy/ui';
 import { NAMES } from '../../../../shared/utils/names';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
-import { actionButtonStateOf } from '../../../actions/actionButtonStateOf';
 import type { BranchControls } from '../../hooks/useBranchControls';
 import { branchShownIdsOf, type BranchPrimary } from '../../branchPrimary';
 import type { LostHost } from '../../lostHostOf';
-import type { BranchStep } from '../../branchStepOf';
+import { branchVerbStateOf } from '../../branchVerbStateOf';
+import { isLocalStep } from '../../isLocalStep';
 import { BranchOverflow } from './BranchOverflow';
 
 type Props = {
@@ -27,18 +27,6 @@ type Props = {
   readonly line?: ReactNode;
   readonly lostHost?: LostHost | null;
 };
-
-const REBASE_IDS: ReadonlySet<string> = new Set(['diff.rebase', 'diff.resolveConflicts']);
-
-const LOCAL_STEPS: ReadonlySet<BranchStep> = new Set<BranchStep>([
-  'answer',
-  'apply',
-  'fixComments',
-  'suggestRun',
-  'fixChecks',
-  'startCheckFix',
-  'resolve',
-]);
 
 type ButtonParams = {
   readonly action: BranchPrimary;
@@ -55,19 +43,12 @@ export const BranchHeader = ({
   line = null,
   lostHost = null,
 }: Props) => {
-  const isStepAway = isStepHidden || (lostHost !== null && !LOCAL_STEPS.has(controls.step));
+  const isStepAway = isStepHidden || (lostHost !== null && !isLocalStep({ step: controls.step }));
   const primary = isStepAway ? null : controls.primary;
   const secondary = isStepAway || lostHost !== null ? null : controls.secondary;
 
   const buttonOf = ({ action, slot, variant }: ButtonParams) => {
-    const rebaseWork = REBASE_IDS.has(action.actionId) ? controls.rebaseWork : null;
-    const state = actionButtonStateOf({
-      controls: rebaseWork === null ? controls.controlsOf(action) : null,
-      actionId: action.actionId,
-      label: rebaseWork?.label ?? action.label,
-      pendingLabel: action.pendingLabel,
-      isBusy: action.isBusy || isPushBusy || rebaseWork !== null,
-    });
+    const state = branchVerbStateOf({ action, controls, isPushBusy });
     const tip = action.blockedReason ?? action.note;
     const look = actionButtonLookOf({
       verb: action.actionId,
@@ -144,6 +125,7 @@ export const BranchHeader = ({
               shownIds={shownIds}
               isRebaseStopOpen={controls.hasOpenRebaseStop}
               onPush={controls.pushFromMenu}
+              onChooseComments={controls.chooseComments}
             />
           }
         />

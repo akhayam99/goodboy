@@ -72,7 +72,7 @@ export const forcePushConfirm = ({ onlyOnline }: ForceConfirmParams): ActionConf
     description:
       onlyOnline === null
         ? "This machine hasn't checked origin yet. Anything pushed there since is lost."
-        : 'Nothing of others is there. A backup of your old commits stays here.',
+        : 'Nothing of others is there. A backup of your old commits stays.',
     confirmLabel: 'Replace it',
     role: 'danger',
   };
@@ -94,7 +94,7 @@ export const pushDoneLabel = ({ facts }: PushParams): string => {
 };
 
 export const pushDescription = ({ facts }: PushParams): string | null =>
-  facts.isDiverged ? 'Replaces the copy on origin. A backup is kept here.' : null;
+  facts.isDiverged ? 'Replaces the copy on origin. A backup is kept.' : null;
 
 const refreshWorktreeStatus = async ({ worktreePath, baseBranch }: StatusParams): Promise<void> => {
   await ensure({

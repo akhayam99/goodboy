@@ -46,7 +46,7 @@ export const OriginCheckAsk = ({ check, phase, onForcePush, onRebase }: Props) =
         <Button
           size="sm"
           variant="secondary"
-          intent={actionIntentOf({ verb: 'replace' })}
+          intent={actionIntentOf({ verb: 'push over origin' })}
           isBusy={phase === 'pushing'}
           disabled={isBusy}
           onClick={onForcePush}

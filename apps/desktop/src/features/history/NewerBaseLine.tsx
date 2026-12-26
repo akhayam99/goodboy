@@ -1,7 +1,7 @@
 import type { WorktreeStatus } from '@goodboy/types';
-import { distanceBehind } from '../../../../shared/lib/gitStatus';
-import { countNoun } from '../../../../shared/utils/countNoun';
-import { useRebasePrediction } from '../../../history/useRebasePrediction';
+import { distanceBehind } from '../../shared/lib/gitStatus';
+import { countNoun } from '../../shared/utils/countNoun';
+import { useRebasePrediction } from './useRebasePrediction';
 
 type Props = {
   readonly worktreePath: string;
@@ -15,7 +15,7 @@ export const NewerBaseLine = ({ worktreePath, base, status }: Props) => {
     worktreePath,
     baseBranch: base === '' ? null : base,
     head: status?.head ?? null,
-    isEnabled: newer > 0,
+    isEnabled: newer > 0 && worktreePath !== '',
   });
   const isFitting = prediction?.isClean === true && prediction.conflictFiles.length === 0;
   if (newer === 0 || !isFitting) {

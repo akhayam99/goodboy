@@ -11,10 +11,11 @@ import type {
 import type { PullRequestEdit } from '../../../../store/slices/pull-request-view/state';
 import type { BranchTab } from '../../../../store/slices/navigation/types';
 import type { ThreadEntry } from '../../../resolve/commentGroupsView';
-import type { BranchDueStep } from '../../branchStepOf';
+import type { BranchControls } from '../../hooks/useBranchControls';
+import type { BranchLiveWork } from '../../hooks/useBranchWorkStop';
+import type { RequestVerdictFacts } from '../../requestVerdictOf';
 import type { BranchStart } from '../../hooks/useBranchStart';
 import type { PullRequestReadiness } from '../../hooks/usePullRequestReadiness';
-import type { PullRequestBranchFacts } from './MergeBox/mergeBoxOf';
 import { BitbucketNoPullRequest } from './BitbucketNoPullRequest';
 import { BranchStartPage } from './BranchStartPage';
 import { PullRequestPage } from './PullRequestPage';
@@ -38,9 +39,9 @@ type Props = {
   readonly hasHeadStep: boolean;
   readonly mountId: MountId | null;
   readonly readiness: PullRequestReadiness;
-  readonly branchFacts: PullRequestBranchFacts;
-  readonly steps: ReadonlyArray<BranchDueStep>;
-  readonly mergeWord: string;
+  readonly controls: BranchControls;
+  readonly facts: RequestVerdictFacts | null;
+  readonly work: BranchLiveWork;
   readonly entries: ReadonlyArray<ThreadEntry>;
   readonly commits: ReadonlyArray<BranchCommit>;
   readonly canEdit: boolean;
@@ -71,9 +72,9 @@ export const PullRequestTab = ({
   hasHeadStep,
   mountId,
   readiness,
-  branchFacts,
-  steps,
-  mergeWord,
+  controls,
+  facts,
+  work,
   entries,
   commits,
   canEdit,
@@ -115,9 +116,9 @@ export const PullRequestTab = ({
       pr={pr}
       mountId={mountId}
       readiness={readiness}
-      branch={branchFacts}
-      steps={steps}
-      mergeWord={mergeWord}
+      controls={controls}
+      facts={facts}
+      work={work}
       entries={entries}
       detail={detail}
       view={view}

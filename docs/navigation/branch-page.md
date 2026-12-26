@@ -161,7 +161,8 @@ match wins:
 3. no fill while an agent works on the branch;
 4. `Apply N fixes`;
 5. `Retry push`;
-6. `Fix N comments`, opening the Fix comments drawer;
+6. `Fix N comments`, which starts at once (`Choose the comments to fix…` in `⋯` opens the
+   Fix comments drawer);
 7. `Push fix` for a check fix not yet on origin;
 8. `Add it under yours` when origin holds a commit of somebody else (`diff.bringOriginIn`),
    with `Replace it` as the second button;
@@ -207,7 +208,7 @@ push`) in the secondary alone, no primary beside it; `Publish N replies` stays i
   the mount's status cache, the write destination's when no mount is named) leaves
   the header with no primary and no push; `Abort rebase` sits in the rebase banner
   only.
-- A blocked `Merge`, `Mark ready` or `Reopen` draws no primary. The merge box says
+- A blocked `Merge`, `Mark ready` or `Reopen` draws no primary. The line says
   why a merge can't run; `Mark ready` waits in `⋯`, disabled with its reason. The
   header never repeats its primary in `⋯`.
 - A base that moved is no step: `Rebase…` waits in `⋯`, its one home.
@@ -258,13 +259,13 @@ other commits, it changes nothing and answers `needs-form`.
 
 ### Merge readiness
 
-One rule decides the step, the merge box and the merge action
+One rule decides the step, the line, the list and the merge action
 (`evaluatePrMergeReadiness`, `features/review`).
 
 - Blockers: a merged, closed, queued or draft pull request, conflicts, checks
   unknown, failing or running, changes requested, a required review, a write
   already running, and commits not on origin (`unpushed` in `MergeReadinessFacts`,
-  from the push's status: the merge box reads `3 commits not pushed` and `⋯` shows
+  from the push's status: the list reads `3 commits are only on this Mac` and `⋯` shows
   the reason). `useSessionDiff` follows the status cache (`subscribe`), so a push
   reopens the merge without a reload.
 - Caveats: comments that need you and a live fix run. The companion's `mergePr`
@@ -274,7 +275,7 @@ One rule decides the step, the merge box and the merge action
   `Rebase and merge`; squash by default when allowed, and a forbidden method
   disabled with its reason (`Turned off in payments-api`). Merging raises one plain
   `info` toast with no Follow. The box is in
-  [branch-conversation.md](branch-conversation.md#the-merge-box).
+  [branch-conversation.md](branch-conversation.md#the-list).
 
 ### The `⋯` menu
 
@@ -290,8 +291,9 @@ for another. An own open pull request always holds seven:
 - `Rebase…` opens `RebaseOntoRow` with the branch's own base picked, or pick another.
 - The push joins the second group only while the header does not draw it
   (`branchShownIdsOf`), for example while a comment leads.
+- `Choose the comments to fix…` comes first while a comment can be fixed.
 - `Cancel auto-merge` joins it only while the header can't draw it.
-- A merge that is blocked has no row: the merge box says why. Edit title and
+- A merge that is blocked has no row: the line says why. Edit title and
   description is a click on the text, Request review is `+` at Reviewers, Change base
   is the target in the line, and Copy patch is in the palette.
 

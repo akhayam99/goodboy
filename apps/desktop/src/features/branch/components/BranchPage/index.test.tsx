@@ -402,20 +402,18 @@ describe('Branch page sections by state', () => {
     expect(document.querySelector('[data-slot="pane-meta"]')?.textContent).toContain(
       'Merged into main',
     );
-    expect(document.querySelector('[data-merge-box] [data-verdict]')?.textContent).toContain(
-      'Merged',
-    );
+    expect(document.querySelector('[data-merge-box]')).toBeNull();
   });
 
-  it('shows the queue in the merge box of a queued pull request and no primary', async () => {
+  it('shows the queue in the line of a queued pull request and no primary', async () => {
     await mount();
     patchRequest({ state: 'queued', isDraft: false, mergeQueue: { position: 3 } });
     await visit(/^Pull request/);
 
     expect(document.querySelectorAll('[data-branch-primary]')).toHaveLength(0);
-    const merge = document.querySelector('[data-merge-box] [data-verdict]');
-    expect(merge?.textContent).toContain('Queued');
-    expect(merge?.textContent).toContain('Queued to merge, 3rd in line');
+    expect(document.querySelector('[data-slot="pane-meta"]')?.textContent).toContain(
+      'In the merge queue, 3rd',
+    );
   });
 
   it('shows no Rebase and no Apply in the Commits of a merged pull request', async () => {

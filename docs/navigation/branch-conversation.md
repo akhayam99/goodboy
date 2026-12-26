@@ -1,49 +1,49 @@
 # The Pull request tab
 
-> **Read this when** you change the first tab of the Branch page: the merge box, the side column, the description, the Activity, the branch start page or the create pull request form, on any host. **Not for** the header step ([branch-page.md](branch-page.md#the-one-step)) or the Comments tab ([branch-comments.md](branch-comments.md)).
+> **Read this when** you change the first tab of the Branch page: the list of what to do, the side column, the description, the Activity, the branch start page or the create pull request form, on any host. **Not for** the header step ([branch-page.md](branch-page.md#the-one-step)) or the Comments tab ([branch-comments.md](branch-comments.md)).
 
 The pull request itself, on the 960px column
-(`features/branch/components/PullRequestTab`): the merge box, then the reading column
-(description and Activity, at most `max-w-prose`) beside a 224px side column, which
-moves above as one wrapping row below an 880px page container.
+(`features/branch/components/PullRequestTab`): the list of what to do, then the reading
+column (description and Activity, at most `max-w-prose`) beside a 224px side column,
+which moves above as one wrapping row below an 880px page container.
 
-## The merge box
+## The list
 
-`MergeBox` (every word and count from `mergeBoxOf`) answers "can this merge?" from
-the merge action's readiness result (`evaluatePrMergeReadiness`,
-[branch-page.md](branch-page.md#merge-readiness)).
+`MergeBox` (every word from `mergeBoxOf`) is a short list named `What to do`. It has no
+verdict of its own: the line under the title says that
+([branch-page.md](branch-page.md#the-verdict)), and both read the same
+`RequestVerdictFacts`. A merged or closed pull request has no list.
 
-- It waits only when running checks or a required review are the sole blockers; a
-  blocker readiness names (`Checks unknown.`) outranks waiting, and the checks it
-  knows stay visible while the runs load.
-- A reviewer asked but not required, with no `review_required` decision, shows as
-  `Waiting on dana-r` with `Not required to merge`, never as the verdict.
-- It never holds a button that acts; the header keeps the one primary. A merged or
-  closed pull request keeps the verdict alone.
+The rows stand in the order of the header's button (`branchStepsOf`), so the first row
+with a verb is the next step. A row with nothing to press comes after them.
 
-**The verdict**: `Not ready to merge` with the next two steps in the header's order
-(`Answer omar-t, then fix the failing check.`: the first two entries of
-`branchStepsOf`, whose first entry is the header's step, worded by
-`verdictStepTextOf`; a draft whose first step is not `markReady` names them too),
-`Waiting for checks`, `Waiting for a review`, `Checking`, `Ready to merge` with what
-the header button does (`Squash and merge into main. Nothing is waiting.`), `Draft`,
-`Queued to merge` with the queue line, `Merged into main` or `Closed without
-merging`.
+| Row       | Reads                                                                                | Opens    | Verbs                                    |
+| --------- | ------------------------------------------------------------------------------------ | -------- | ---------------------------------------- |
+| work      | `An agent fixes 2 comments` (`branchWorkSentenceOf`)                                 | Comments | `Stop`                                   |
+| comments  | `omar-t asked for changes`, `2 fixes are ready`, `An agent asks you something`       | Comments | `Fix`, `Read them` and `Apply`, `Answer` |
+| online    | `omar-t pushed 1 commit you don't have`                                              | Commits  | `Replace it`, `Add it under yours`       |
+| push      | `2 commits are only on this Mac`                                                     | Commits  | `Push`                                   |
+| conflicts | `main changed the same lines`, with the files                                        | Commits  | `Resolve`                                |
+| checks    | `lint failed`, `2 checks failed`, `Checks run`                                       | Checks   | `Run again`, `Fix`                       |
+| review    | `omar-t has to look again`, `dana-r was asked`, `Nobody has been asked to review it` | Comments | `Ask again`, `Ask for a review`          |
 
-**The rows** under it, one per thing that holds the merge, worst first (danger,
-warning, info, neutral), each opening where it is fixed:
+- A verb of a row is the header's own action (`byStep` from `branchActionsOf`, pressed
+  through `press`), so its question, its busy word and its refusal are the same.
+- The row is one button that opens its tab. Its verbs are buttons of their own, with the
+  full name for a screen reader: `Fix lint`, `Run lint again`.
+- `Run again` shows when every failed check belongs to one GitHub Actions run
+  (`rerunnableCheckOf`). Else each check has its own on the Checks tab.
+- Where the host can't ask the same person again, the row says `They see your push on
+GitLab` and has no verb.
+- While the host does not answer, only the verbs that work on this machine stay
+  (`isLocalStep`).
+- `Fix` starts at once with the last model of the session, and the row becomes the work
+  row with `Stop`. `Choose the comments to fix…` in `⋯` opens the Fix comments drawer.
+- Below a 560px list the verbs go under the text.
 
-| Row       | Reads                                                                                                         | Opens                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| checks    | `1 check failing` with names, `Checks running, 2 of 3 done` (`checksCountsOf`, as the rail), `Checks unknown` | Checks                                                         |
-| conflicts | conflicts with the base                                                                                       | Changes                                                        |
-| push      | commits not pushed                                                                                            | Commits                                                        |
-| review    | `Changes requested by omar-t` with the `openThreadsLineOf` line, `Waiting on dana-r`, `No approval yet`       | the reviewer picker when nobody was asked and the host can ask |
-| threads   | `2 threads need you`, then `5 open threads · 1 unread`                                                        | Comments                                                       |
-| branch    | `Rebasing onto main`, `Diverged from the online branch`, `3 commits behind main`                              | Commits                                                        |
-
-Everything that passes (`7 checks passed`, `No conflicts`, `Approved by kenji-w`,
-`Up to date with main`) folds into one quiet line that opens in place.
+What passes is one plain line at the end: `6 checks passed · Approved by kenji-w · Fits
+on main`. `Fits on main` shows only when it is known: main did not move, the prediction
+is clean, or the host says it can merge and nothing waits to be pushed.
 
 ## The side column
 
@@ -51,18 +51,14 @@ Everything that passes (`7 checks passed`, `No conflicts`, `Approved by kenji-w`
 
 - **Reviewers**: people only, the asked ones first, each verdict after the name
   (`Asked`, `Changes`, `Approved`); `+` opens a picker over the host's
-  collaborators. A short skeleton shows until they are read, never `Nobody asked
+  collaborators. `Ask again` shows on the row of a reviewer who answered. A short skeleton shows until they are read, never `Nobody asked
 yet` before.
-- **Bots**: every bot apart, whatever its verdict (`pullRequestReviewerGroupsOf` in
-  core), each with one word from `botWordOf`: `1 issue` for the open threads it
-  started among the queue's threads (the host thread heads until the queue loads),
-  `2 resolved`, or its review state. A bot is known by the host's author type
-  (`isBotLogin`, [hosts.md](../hosts.md)); the `[bot]`, `-bot` or `_bot` suffix
-  applies only when the host gives no type, so a user named `northwind-bot` stays a
-  reviewer. One author is one kind in every row.
-- **Checks** `4 passed · 1 failing` (`Checks unknown` on a failed read); **Linked
-  issues** with their relation (`Closes #412`; `Link issue` opens the popover);
-  **Author**. No Rebase.
+- **Closes**: the issues it closes; `Linked issues` when it also mentions one
+  (`Link issue` opens the popover).
+- A bot is no reviewer: it speaks in the Activity, with one word from `botWordOf`. A
+  bot is known by the host's author type (`isBotLogin`, [hosts.md](../hosts.md)); the
+  `[bot]`, `-bot` or `_bot` suffix applies only when the host gives no type, so a user
+  named `northwind-bot` stays a reviewer.
 
 ## The description
 
@@ -100,14 +96,9 @@ for 120 ms, then at least 160 ms).
 - **Review apps** get one row with their `botWordOf` verdict (`1 issue`, `3
 resolved`) and summaries folded behind `Show summary` (`groupBotActivity`); a
   bot's approval stays its own review row.
-- **Filters** `All`, `People`, `Bots`, `Pushes` and `Checks` carry the counts
-  `activityFilterOptionsOf` gives, and an empty one is hidden. The comments line sits
-  under `People` when a person left a finding, never under `Bots`, which counts only
-  the review apps' rows. On GitLab and Bitbucket with no detail loaded the line is
-  built from the loaded host threads (`hostCommentsOf`) under `People`; GitHub shows
-  none until its detail loads. The choice belongs to the pull request: it survives a
-  visit to Comments and a reload, and another request starts on `All`
-  (`activityFilter` on the `pullRequestViews` entry).
+- It has no filter. On GitLab and Bitbucket with no detail loaded the comments line is
+  built from the loaded host threads (`hostCommentsOf`); GitHub shows none until its
+  detail loads.
 - Faces and quiet nodes (`ActivityLeadMark`, `WorkNode look="quiet"`: failing checks
   on the solid danger node, threads that need you on the solid amber one, passing
   checks a bare check, the rest neutral) sit on a 1px `border-soft` spine; ages sit in

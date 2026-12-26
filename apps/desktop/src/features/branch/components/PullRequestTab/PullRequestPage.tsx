@@ -13,23 +13,19 @@ import type {
   PullRequestView,
   Session,
 } from '@goodboy/types';
-import { useAppStore } from '../../../../store';
-import { pullRequestViewOf } from '../../../../store/slices/pull-request-view/pullRequestViewOf';
 import type { PullRequestEdit } from '../../../../store/slices/pull-request-view/state';
 import type { BranchTab } from '../../../../store/slices/navigation/types';
-import { pullRequestKindOf } from '../../../../shared/utils/pullRequestKind';
-import { checksSummaryOf } from '../../../integrations/github/checksRollup';
-import type { BranchDueStep } from '../../branchStepOf';
+import type { RequestVerdictFacts } from '../../requestVerdictOf';
+import type { BranchControls } from '../../hooks/useBranchControls';
+import { useBranchWorkStop, type BranchLiveWork } from '../../hooks/useBranchWorkStop';
 import { usePullRequestPort } from '../../hooks/usePullRequestPort';
 import { pullRequestRunsOf } from '../../pullRequestRunsOf';
 import { pullRequestThreadCountsOf } from '../../pullRequestThreadCountsOf';
-import { queueLineOf } from '../../queueLineOf';
 import type { PullRequestReadiness } from '../../hooks/usePullRequestReadiness';
-import { PR_REQUEST_REVIEW_EVENT, pullRequestEventName } from '../../../actions/kinds/pullRequest';
 import type { ThreadEntry } from '../../../resolve/commentGroupsView';
 import { pullRequestActivityOf } from './activityOf';
 import { MergeBox } from './MergeBox';
-import { mergeBoxOf, type PullRequestBranchFacts } from './MergeBox/mergeBoxOf';
+import { mergeBoxOf } from './MergeBox/mergeBoxOf';
 import { PullRequestActivity } from '../../../../shared/components/PullRequestActivity/PullRequestActivity';
 import { PullRequestActivitySkeleton } from './PullRequestActivitySkeleton';
 import { PullRequestDescription } from './PullRequestDescription';
@@ -43,9 +39,9 @@ export type PullRequestPageProps = {
   readonly pr: PullRequestState;
   readonly mountId: MountId | null;
   readonly readiness: PullRequestReadiness;
-  readonly branch: PullRequestBranchFacts;
-  readonly steps: ReadonlyArray<BranchDueStep>;
-  readonly mergeWord: string;
+  readonly controls: BranchControls;
+  readonly facts: RequestVerdictFacts | null;
+  readonly work: BranchLiveWork;
   readonly entries: ReadonlyArray<ThreadEntry>;
   readonly detail: PrDetail | null;
   readonly view: PullRequestView | null;
@@ -67,9 +63,9 @@ export const PullRequestPage = ({
   pr,
   mountId,
   readiness: prReadiness,
-  branch,
-  steps,
-  mergeWord,
+  controls,
+  facts: verdictFacts,
+  work,
   entries,
   detail,
   view,
@@ -84,48 +80,33 @@ export const PullRequestPage = ({
 }: PullRequestPageProps) => {
   const sessionId = session.id;
   const port = usePullRequestPort({ sessionId, mountId });
-  const { readiness, commentsUnread, facts, reviewers } = prReadiness;
+  const { commentsUnread, facts, reviewers } = prReadiness;
   const runs = pullRequestRunsOf({ pr, detail, view });
-  const checks = useMemo(() => checksSummaryOf({ runs }), [runs]);
   const matched = detail !== null && detail.prNumber === pr.number ? detail : null;
-  const comments = matched?.comments ?? null;
   const hostCounts = useMemo(
     () => pullRequestThreadCountsOf({ pr, detail, entries, isWithNotes: false }),
     [detail, entries, pr],
   );
-  const threads = useMemo(
-    () => ({
-      unresolved: facts.commentsUnresolved,
-      needYou: facts.commentsNeedYou,
-      unread: commentsUnread,
-    }),
-    [commentsUnread, facts.commentsNeedYou, facts.commentsUnresolved],
-  );
-  const box = mergeBoxOf({
-    state: pullRequestKindOf({ state: pr.state, isDraft: pr.isDraft }),
-    pr,
-    runs,
-    isChecksUnread:
-      pr.checksUnknown === true ||
-      (matched?.checksRead ?? 'ok') !== 'ok' ||
-      (view !== null && view.checks.read !== 'ok'),
-    checks: {
-      checks: facts.checks,
-      failingChecks: facts.failingChecks,
-      runningChecks: facts.runningChecks,
-    },
-    reviewers: [...reviewers.people, ...reviewers.bots.filter((bot) => bot.state !== 'commented')],
-    changesRequestedBy: facts.changesRequestedBy,
-    readiness,
-    hasConflicts: facts.hasConflicts,
-    mergeWord,
-    queueLine: queueLineOf({ pr }),
-    branch,
-    steps,
-    threads,
-    unpushed: facts.unpushed,
-    canRequestReview: request.kind === 'allowed',
-  });
+  const box =
+    verdictFacts === null
+      ? null
+      : mergeBoxOf({
+          facts: verdictFacts,
+          steps: controls.steps,
+          runs,
+          failingNames: facts.failingChecks,
+          isChecksUnread:
+            pr.checksUnknown === true ||
+            (matched?.checksRead ?? 'ok') !== 'ok' ||
+            (view !== null && view.checks.read !== 'ok'),
+          reviewers: reviewers.people,
+          unresolved: facts.commentsUnresolved,
+          unread: commentsUnread,
+          conflictPaths: controls.conflictPaths,
+          isFitting: controls.isFitting || (pr.mergeable === true && verdictFacts.unpushed === 0),
+          canAskAgain: request.kind === 'allowed' && request.canAskAgain,
+        });
+  const onStop = useBranchWorkStop({ sessionId, checkWork: controls.checkWork, ...work });
 
   const items = useMemo(
     () =>
@@ -141,10 +122,6 @@ export const PullRequestPage = ({
           }),
     [detail, edits, entries, hostCounts, runs, view],
   );
-  const viewEntry = useAppStore((state) =>
-    pullRequestViewOf({ state, sessionId, mountId, prNumber: pr.number }),
-  );
-  const setActivityFilter = useAppStore((state) => state.setPullRequestActivityFilter);
   const nouns = port?.nouns ?? PULL_REQUEST_NOUNS[host];
 
   return (
@@ -161,9 +138,6 @@ export const PullRequestPage = ({
           port={port}
           request={request}
           reviewers={reviewers}
-          checks={checks}
-          comments={comments}
-          reviews={matched?.reviews ?? []}
           isLoaded={matched !== null || view !== null}
           canEdit={canEdit}
           onMutated={onMutated}
@@ -174,16 +148,14 @@ export const PullRequestPage = ({
         className="order-1 flex min-w-0 flex-col gap-section @[880px]:col-start-1 @[880px]:row-start-1 @[880px]:max-w-170"
       >
         <MergeBox
+          sessionId={sessionId}
+          mountId={mountId}
+          pr={pr}
           box={box}
-          onOpen={(target) => {
-            if (target === 'reviewers') {
-              window.dispatchEvent(
-                new Event(pullRequestEventName({ name: PR_REQUEST_REVIEW_EVENT, sessionId })),
-              );
-              return;
-            }
-            onSelectTab(target);
-          }}
+          controls={controls}
+          isOffline={verdictFacts?.isReachable === false}
+          onStop={onStop}
+          onOpen={({ tab }) => onSelectTab(tab)}
         />
         <PullRequestDescription
           sessionId={sessionId}
@@ -209,15 +181,6 @@ export const PullRequestPage = ({
                 baseBranch={pr.baseBranch}
                 onOpenComments={() => onSelectTab('comments')}
                 onOpenChecks={() => onSelectTab('checks')}
-                chosen={viewEntry?.activityFilter ?? 'all'}
-                onChoose={(next) =>
-                  setActivityFilter({
-                    sessionId,
-                    prNumber: pr.number,
-                    mountId: viewEntry?.mountId ?? null,
-                    filter: next,
-                  })
-                }
               />
             )}
           </SkeletonSwap>
