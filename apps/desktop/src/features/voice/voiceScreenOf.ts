@@ -1,9 +1,12 @@
 import type { VoiceScreen } from '@goodboy/core/voice';
 import type { SessionId } from '@goodboy/types';
+import { siteHostOf } from '../browser/siteHostOf';
+import { browserLiveTabOf } from '../commands/map/browserLiveTabOf';
 import { threadRowsOf } from '../resolve/reviewRows';
 import { railPlaceOf } from '../../shared/navigation/railPlaceOf';
 import { selectColumnPlace } from '../../shared/navigation/selectColumnPlace';
 import { sessionTitle } from '../../shared/utils/sessionTitle';
+import { selectGridTool } from '../../store/slices/drawer/selectGridTool';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import type { AppStore } from '../../store/store';
 
@@ -32,7 +35,7 @@ const titlesOf = ({ state, sessionId }: Params): ReadonlyArray<string> => {
     const agents = state.sessionPhaseRuns[sessionId] ?? [];
     const tasks = state.sessionExternalTasks[sessionId] ?? [];
     return [
-      sessionTitle({ session }),
+      `Session open now: ${sessionTitle({ session })}`,
       ...tasks.map((task) => `Linked task ${task.identifier}: ${task.title}`),
       ...agents.map((agent) => agent.name),
     ];
@@ -91,9 +94,17 @@ const reviewCommentsOf = ({ state, sessionId }: Params): ReadonlyArray<string> =
     });
 };
 
+const browserPageOf = ({ state }: RemindersParams): ReadonlyArray<string> => {
+  const target =
+    selectGridTool({ state, kind: 'browser' }) === null ? null : browserLiveTabOf({ state });
+  const host = target === null ? null : siteHostOf({ url: target.tab.url });
+  return host === null ? [] : [`Browser panel shows a page of ${host}`];
+};
+
 export const voiceScreenOf = ({ state, sessionId }: Params): VoiceScreen => ({
   place: railPlaceOf({ place: selectColumnPlace({ state }) }),
   titles: [
+    ...browserPageOf({ state }),
     ...titlesOf({ state, sessionId }),
     ...reviewCommentsOf({ state, sessionId }),
     ...remindersOf({ state }),

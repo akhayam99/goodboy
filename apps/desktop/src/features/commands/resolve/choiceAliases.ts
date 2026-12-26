@@ -1,3 +1,5 @@
+import { ASSISTANT_NAME } from '../../voice/ASSISTANT_NAME';
+
 export const CHOICE_ALIASES: Readonly<Record<string, ReadonlyArray<string>>> = {
   home: ['casa', 'inicio', 'accueil', 'startseite'],
   board: ['bacheca', 'tablero', 'tableau', 'brett', 'sessioni'],
@@ -47,6 +49,7 @@ export const CHOICE_ALIASES: Readonly<Record<string, ReadonlyArray<string>>> = {
   hide: ['nascondi', 'togli', 'oculta', 'masque'],
   system: ['sistema', 'automatico', 'automatic', 'auto'],
   ask: ['chiedi', 'domanda', 'pannello ask'],
+  assistant: [ASSISTANT_NAME.toLowerCase(), 'voice control', 'controllo vocale'],
   monitoring: ['monitoraggio', 'monitor', 'monitoreo', 'surveillance'],
   pullRequest: ['pr', 'pull request', 'richiesta di merge'],
   activity: ['attivita della sessione', 'cronologia', 'actividad', 'activite'],

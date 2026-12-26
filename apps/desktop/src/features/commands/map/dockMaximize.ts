@@ -15,8 +15,8 @@ export const DOCK_MAXIMIZE: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
     area: 'look',
     page: 'anywhere',
     args: { tool: { kind: 'choice', choices: DOCK_TOOLS } },
-    effect: 'write',
-    risk: 'act',
+    effect: 'navigate',
+    risk: 'read',
     undo: 'none',
     phrases: {
       it: ['massimizza il browser', 'ingrandisci il pannello'],
