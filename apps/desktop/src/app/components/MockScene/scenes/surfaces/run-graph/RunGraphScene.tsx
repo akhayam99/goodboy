@@ -25,6 +25,7 @@ const EXTENDS = {
   long: extendOf({ variant: 'long' }),
   refused: extendOf({ variant: 'refused' }),
   retry: extendOf({ variant: 'retry' }),
+  old: extendOf({ variant: 'old' }),
 } as const;
 
 const SPANS = {
@@ -32,6 +33,7 @@ const SPANS = {
   long: runGraphSpansOf({ variant: 'long' }),
   refused: runGraphSpansOf({ variant: 'refused' }),
   retry: runGraphSpansOf({ variant: 'retry' }),
+  old: runGraphSpansOf({ variant: 'old' }),
 } as const;
 
 const CLOSED_VIEW = { openKey: null };
@@ -60,7 +62,7 @@ type Props = {
 
 export const RunGraphScene = ({ variant, theme = 'dark', shownAgentKey }: Props) => (
   <RunPageScene
-    state="working"
+    state={variant === 'old' ? 'done' : 'working'}
     theme={theme}
     {...(shownAgentKey === undefined
       ? {}

@@ -751,6 +751,8 @@ run-graph-agent-light
 run-graph-light
 run-graph-long
 run-graph-long-light
+run-graph-old
+run-graph-old-light
 run-graph-refused
 run-graph-refused-light
 run-graph-retry
