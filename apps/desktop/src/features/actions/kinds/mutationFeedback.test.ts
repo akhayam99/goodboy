@@ -14,6 +14,7 @@ const MUTATING: ReadonlyArray<string> = [
   'diff.push',
   'diff.abortRebase',
   'diff.removeWorktree',
+  'diff.closeBranch',
   'pullRequest.markReady',
   'pullRequest.merge',
   'pullRequest.reopen',

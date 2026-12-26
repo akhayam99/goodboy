@@ -1,0 +1,250 @@
+// @vitest-environment happy-dom
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { brandId, type IsoDateTime } from '@goodboy/types';
+import { SESSION } from '../../../../../app/components/MockScene/scenes/resolveSeed';
+import { PrPageScene } from '../../../../../app/components/MockScene/scenes/u23/PrPageScene';
+import {
+  prPageGhStdout,
+  prPageHandlers,
+  type PrPageVariant,
+} from '../../../../../app/components/MockScene/scenes/u23/prPageSeed';
+import { ToastProvider } from '../../../../../shared/components/Toast';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  openStorySqlite,
+  resetStoryStore,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../../../../store/storyHarness';
+
+let useAppStore: StoryStore;
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+type StoreState = ReturnType<StoryStore['getState']>;
+
+type AnswerParams = {
+  readonly behind: number;
+  readonly unpushed?: number;
+};
+
+const answerWith = ({ behind, unpushed = 0 }: AnswerParams): void => {
+  const handlers = prPageHandlers({ behind, unpushed });
+  stubStoryInvoke({
+    monitor_watched_ports: [],
+    monitor_snapshot: null,
+    process_ledger_list: [],
+    worktree_remote_url: 'https://github.com/harborline/payments-api.git',
+    worktree_diff_files: [],
+    worktree_changed_files: null,
+    history_graph: null,
+    history_plan_predict: null,
+    worktree_directory_size: {
+      path: '/w',
+      sizeBytes: 412 * 1024 * 1024,
+      isPartial: false,
+      exists: true,
+    },
+    ...handlers,
+    gh_run: (args: unknown) => ({
+      stdout: prPageGhStdout({ payload: args }),
+      stderr: '',
+      exitCode: 0,
+    }),
+  });
+};
+
+type Stubs = {
+  readonly runAfterMergeCleanup: ReturnType<typeof vi.fn<StoreState['runAfterMergeCleanup']>>;
+  readonly restoreDeletedBranch: ReturnType<typeof vi.fn<StoreState['restoreDeletedBranch']>>;
+  readonly attachMount: ReturnType<typeof vi.fn<StoreState['attachMount']>>;
+};
+
+let stubs: Stubs;
+
+beforeEach(async () => {
+  await resetStoryStore();
+  await openStorySqlite();
+  answerWith({ behind: 0 });
+  stubs = {
+    runAfterMergeCleanup: vi.fn<StoreState['runAfterMergeCleanup']>(async () => ({
+      kind: 'ask',
+      keptBecause: 'Kept hl/fix-duplicate-credit: an agent works in its folder.',
+    })),
+    restoreDeletedBranch: vi.fn<StoreState['restoreDeletedBranch']>(async () => undefined),
+    attachMount: vi.fn<StoreState['attachMount']>(async () => {
+      const [view] = useAppStore.getState().sessionMounts[SESSION.id] ?? [];
+      if (view === undefined) {
+        throw new Error('no branch to bring back');
+      }
+      return { ...view, isAttached: true };
+    }),
+  };
+});
+
+afterEach(cleanup);
+
+type ShowParams = {
+  readonly variant: PrPageVariant;
+};
+
+const show = async ({ variant }: ShowParams) => {
+  render(
+    <ToastProvider>
+      <PrPageScene variant={variant} />
+    </ToastProvider>,
+  );
+  await screen.findByRole('heading', { level: 1 });
+  act(() => {
+    useAppStore.setState(stubs);
+  });
+};
+
+const left = () => screen.findByRole('region', { name: 'What is left' });
+
+const shownMount = () => {
+  const mount = useAppStore.getState().sessionProjectMounts[SESSION.id]?.[0];
+  if (mount === undefined) {
+    throw new Error('the scene shows no branch');
+  }
+  return mount;
+};
+
+const DELETED_ID = 'deleted-credit';
+const DELETED_AT = brandId<IsoDateTime>({ value: '2026-09-28T10:00:00.000Z' });
+
+const detach = (): void => {
+  const { mountId, projectId, branch, repoRoot, worktreePath, mountName } = shownMount();
+  act(() => {
+    useAppStore.setState((state) => ({
+      diffMountPath: { ...state.diffMountPath, [SESSION.id]: worktreePath },
+      sessionProjectMounts: {
+        ...state.sessionProjectMounts,
+        [SESSION.id]: (state.sessionProjectMounts[SESSION.id] ?? []).filter(
+          (mount) => mount.mountId !== mountId,
+        ),
+      },
+      sessionMounts: {
+        ...state.sessionMounts,
+        [SESSION.id]: [
+          {
+            id: mountId,
+            sessionId: SESSION.id,
+            projectId,
+            worktreePath: null,
+            lastWorktreePath: worktreePath,
+            branch,
+            baseBranch: 'main',
+            parallelIndex: 0,
+            mountName,
+            repoSlug: null,
+            repoRoot,
+            isAttached: false,
+            diskState: 'removed',
+            revision: 2,
+            createdAt: DELETED_AT,
+            updatedAt: DELETED_AT,
+          },
+        ],
+      },
+      deletedBranches: {
+        [SESSION.workspaceId]: [
+          {
+            id: DELETED_ID,
+            workspaceId: SESSION.workspaceId,
+            projectId,
+            sessionId: SESSION.id,
+            repoRoot,
+            branch,
+            sha: 'c9a2f5e',
+            keepRef: 'refs/goodboy/deleted/credit',
+            onOrigin: false,
+            deletedAt: DELETED_AT,
+            restoredAt: null,
+          },
+        ],
+      },
+    }));
+  });
+};
+
+describe('what is left after a merge', () => {
+  it('says the size and what goes, and deletes in one press with no question', async () => {
+    await show({ variant: 'merged' });
+    const block = await left();
+    await within(block).findByText(/Files that git ignores go too/);
+    await within(block).findByText(/412 MB/);
+    expect(document.querySelector('[data-branch-primary]')).toBeNull();
+
+    fireEvent.click(within(block).getByRole('button', { name: 'Delete folder and branch' }));
+
+    await waitFor(() => expect(stubs.runAfterMergeCleanup).toHaveBeenCalledTimes(1));
+    expect(stubs.runAfterMergeCleanup.mock.calls[0]?.[0]).toMatchObject({
+      sessionId: SESSION.id,
+      mountId: shownMount().mountId,
+      expectedBranch: shownMount().branch,
+      isRequested: true,
+    });
+  });
+
+  it('keeps everything and says why when an agent works there', async () => {
+    await show({ variant: 'merged' });
+    const block = await left();
+
+    fireEvent.click(await within(block).findByRole('button', { name: 'Delete folder and branch' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'an agent works in its folder',
+    );
+    expect(
+      within(block).getByRole<HTMLButtonElement>('button', { name: 'Delete folder and branch' })
+        .disabled,
+    ).toBe(false);
+    expect(useAppStore.getState().undoStack).toEqual([]);
+  });
+
+  it('stays on the branch once its folder is gone, and Undo brings both back', async () => {
+    await show({ variant: 'merged' });
+    await left();
+    const { mountId, branch } = shownMount();
+
+    detach();
+
+    const line = await screen.findByText(new RegExp(`Deleted the folder and ${branch}`));
+    expect(line.textContent).toContain('Your after-merge setting does this');
+    fireEvent.click(within(await left()).getByRole('button', { name: 'Undo' }));
+    await waitFor(() =>
+      expect(stubs.attachMount).toHaveBeenCalledWith({ sessionId: SESSION.id, mountId }),
+    );
+    expect(stubs.restoreDeletedBranch).toHaveBeenCalledWith({ id: DELETED_ID });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('keeps the line and the reason when Undo fails', async () => {
+    stubs.restoreDeletedBranch.mockRejectedValueOnce(new Error('the name is taken again'));
+    await show({ variant: 'merged' });
+    await left();
+    detach();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('the name is taken again');
+    expect(stubs.attachMount).not.toHaveBeenCalled();
+    screen.getByRole('button', { name: 'Undo' });
+  });
+});

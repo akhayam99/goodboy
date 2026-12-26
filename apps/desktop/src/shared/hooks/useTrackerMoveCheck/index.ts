@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import type { SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../../store';
-import { isSessionShipped } from '../../../../store/slices/tracker-moves/isSessionShipped';
-import { trackerTasksOf } from '../../../../store/slices/tracker-moves/trackerTasksOf';
+import { useAppStore } from '../../../store';
+import { isSessionShipped } from '../../../store/slices/tracker-moves/isSessionShipped';
+import { trackerTasksOf } from '../../../store/slices/tracker-moves/trackerTasksOf';
 
 type Params = {
   readonly sessionId: SessionId;

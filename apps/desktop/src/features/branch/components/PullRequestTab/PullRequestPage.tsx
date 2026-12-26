@@ -12,6 +12,7 @@ import type {
   PullRequestState,
   PullRequestView,
   Session,
+  SessionProjectMount,
 } from '@goodboy/types';
 import type { PullRequestEdit } from '../../../../store/slices/pull-request-view/state';
 import type { BranchTab } from '../../../../store/slices/navigation/types';
@@ -31,6 +32,8 @@ import { PullRequestActivitySkeleton } from './PullRequestActivitySkeleton';
 import { PullRequestDescription } from './PullRequestDescription';
 import { PullRequestProperties } from './PullRequestProperties';
 import type { ReviewerRequest } from './ReviewersProperty';
+import { ClosedBranch } from './WhatIsLeft/ClosedBranch';
+import { WhatIsLeft } from './WhatIsLeft';
 import { ViewErrorNotice } from './ViewErrorNotice';
 
 export type PullRequestPageProps = {
@@ -39,6 +42,7 @@ export type PullRequestPageProps = {
   readonly pr: PullRequestState;
   readonly mountId: MountId | null;
   readonly readiness: PullRequestReadiness;
+  readonly mount: SessionProjectMount | null;
   readonly controls: BranchControls;
   readonly facts: RequestVerdictFacts | null;
   readonly work: BranchLiveWork;
@@ -63,6 +67,7 @@ export const PullRequestPage = ({
   pr,
   mountId,
   readiness: prReadiness,
+  mount,
   controls,
   facts: verdictFacts,
   work,
@@ -147,6 +152,10 @@ export const PullRequestPage = ({
         data-slot="reading-column"
         className="order-1 flex min-w-0 flex-col gap-section @[880px]:col-start-1 @[880px]:row-start-1 @[880px]:max-w-170"
       >
+        {pr.state === 'merged' && (
+          <WhatIsLeft session={session} mount={mount} controls={controls} />
+        )}
+        {pr.state === 'closed' && <ClosedBranch controls={controls} />}
         <MergeBox
           sessionId={sessionId}
           mountId={mountId}

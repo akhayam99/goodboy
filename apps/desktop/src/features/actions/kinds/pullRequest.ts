@@ -64,6 +64,7 @@ import {
 import { pullRequestDetailOf } from './pullRequestDetailOf';
 import { pullRequestReadOf } from './pullRequestReadOf';
 import { numberedPullRequestOf } from './numberedPullRequestOf';
+import { mergeMethodMemory } from './mergeMethodMemory';
 import { defaultMergeMethod, mergeMethodOf, mergeOptions } from './mergeMethods';
 import { ASK_AGAIN_ACTION } from './askAgainAction';
 import { requestReviewersOf } from './requestReviewersOf';
@@ -254,8 +255,8 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
         title: `Merge ${numberLabel({ facts })} into ${baseOf({ facts })}?`,
         description:
           readiness.caveats.length > 0
-            ? `${readiness.word}. Choose how ${facts.pr?.headBranch ?? 'the branch'} lands on ${baseOf({ facts })}.`
-            : `Choose how ${facts.pr?.headBranch ?? 'the branch'} lands on ${baseOf({ facts })}. ${
+            ? `${readiness.word}. This can't be undone here.`
+            : `This can't be undone here. ${
                 mergeabilityNoteOf({ host: facts.host, mergeable: facts.pr?.mergeable ?? null }) ??
                 `${hostLabel({ facts })} closes the ${nounsOf({ facts }).long}`
               }.`,
@@ -269,15 +270,17 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
       };
     },
     run: async ({ facts, env, choice }) => {
+      const method = mergeMethodOf({ choice, facts });
       await writePullRequest({
         env,
         facts,
         task: ({ number, options }) =>
-          env.getState().mergePr(facts.sessionId, number, mergeMethodOf({ choice, facts }), {
+          env.getState().mergePr(facts.sessionId, number, method, {
             ...options,
             expectedHeadSha: facts.pr?.headSha ?? null,
           }),
       });
+      mergeMethodMemory.write({ url: facts.pr?.url ?? null, method });
       if (env.isOutcomeShown === true) {
         return;
       }
@@ -315,17 +318,17 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
         defaultId: defaultMergeMethod({ facts }),
       },
     }),
-    run: ({ facts, env, choice }) =>
-      writeAutoMerge({
+    run: async ({ facts, env, choice }) => {
+      const method = mergeMethodOf({ choice, facts });
+      await writeAutoMerge({
         facts,
         env,
         unsupported: "This pull request can't merge by itself",
         write: ({ port }) =>
-          port.mergeWhenGreen?.({
-            method: mergeMethodOf({ choice, facts }),
-            expectedHeadSha: facts.pr?.headSha ?? '',
-          }) ?? null,
-      }),
+          port.mergeWhenGreen?.({ method, expectedHeadSha: facts.pr?.headSha ?? '' }) ?? null,
+      });
+      mergeMethodMemory.write({ url: facts.pr?.url ?? null, method });
+    },
   },
   {
     id: 'pullRequest.writeReview',

@@ -22,6 +22,7 @@ vi.mock('../../../worktree/useMountRemoteHostKind', () => ({
 }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { invoke } from '@tauri-apps/api/core';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { brandId } from '@goodboy/types';
 import type {
@@ -366,20 +367,20 @@ describe('BranchHeader actions by state', () => {
     expect(primaries()[0]?.textContent).toBe('Squash and merge');
   });
 
-  it('offers Reopen as the one primary of a closed pull request and no Merge', () => {
+  it('offers Reopen in grey on a closed pull request and no Merge', () => {
     const closed: PullRequestState = { ...PR, isDraft: false, state: 'closed' };
     withRequest(closed);
     status = statusOf({});
     renderHeader({ pr: closed, nextStep: 'reopen' });
 
-    expect(primaries()).toHaveLength(1);
-    expect(primaries()[0]?.textContent).toBe('Reopen');
+    expect(primaries()).toHaveLength(0);
+    expect(secondaries().map((node) => node.textContent)).toEqual(['Reopen']);
     expect(screen.queryByRole('button', { name: /Merge/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
     expect(screen.queryByRole('menuitem', { name: /Reopen/ })).toBeNull();
   });
 
-  it('draws Delete folder and branch and no push for a merged pull request', () => {
+  it('has no button on a merged pull request, whose rest waits on the page', () => {
     const merged: PullRequestState = { ...PR, isDraft: false, state: 'merged' };
     withRequest(merged);
     status = statusOf({});
@@ -388,50 +389,24 @@ describe('BranchHeader actions by state', () => {
       review: { accepted: 2, replies: 0, failed: 0, isPushing: false, push: IDLE_PUSH },
     });
 
-    expect(primaries().map((button) => button.textContent)).toEqual(['Delete folder and branch']);
+    expect(primaries().map((button) => button.textContent)).toEqual([]);
     expect(secondaries()).toHaveLength(0);
     expect(screen.queryByRole('button', { name: /^Push/ })).toBeNull();
   });
 
-  it('asks before it deletes the folder and the branch and says what stays', () => {
+  it('keeps Archive session in the menu of a merged pull request', async () => {
     const merged: PullRequestState = { ...PR, isDraft: false, state: 'merged' };
-    withRequest(merged);
-    status = statusOf({});
-    renderHeader({ pr: merged });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Delete folder and branch' }));
-
-    const confirm = screen.getByText('Delete the folder and the branch?').closest('[role]');
-    expect(confirm?.textContent ?? '').toContain('Its folder and the local branch feat/export');
-    expect(confirm?.textContent ?? '').toContain('unless your after-merge setting removes it');
-  });
-
-  it('keeps Remove and offers Archive session in the menu when Remove refuses', async () => {
-    const merged: PullRequestState = { ...PR, isDraft: false, state: 'merged' };
-    const runAfterMergeCleanup = vi.fn<StoreState['runAfterMergeCleanup']>(async () => ({
-      kind: 'ask',
-      keptBecause: "Kept feat/export: it isn't one of the branches a session made here.",
-    }));
     const bulkArchiveTask = vi.fn<StoreState['bulkArchiveTask']>(async () => ({
       succeeded: [SESSION_ID],
       failed: [],
     }));
     act(() => {
-      useAppStore.setState({ runAfterMergeCleanup, bulkArchiveTask });
+      useAppStore.setState({ bulkArchiveTask });
     });
     withRequest(merged);
     status = statusOf({});
     renderHeader({ pr: merged });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete folder and branch' }));
-    const confirm = screen.getByText('Delete the folder and the branch?').closest('[role]');
-    if (!(confirm instanceof HTMLElement)) {
-      throw new Error('the confirm panel is missing');
-    }
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Delete folder and branch' }));
-
-    await screen.findByText(/it isn't one of the branches a session made here/);
-    expect(primaries().map((button) => button.textContent)).toEqual(['Delete folder and branch']);
     fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: /Archive session/ }));
 
@@ -791,19 +766,25 @@ describe('Merge when checks pass, in the header', () => {
     expect(screen.queryByRole('menuitem', { name: /Merge when/ })).toBeNull();
   });
 
-  it('asks first and says who merges', async () => {
+  it('asks nothing: one press sends it once, with the way to merge and this commit', async () => {
     withRequest(waiting);
     status = statusOf({});
     renderHeader({ pr: waiting });
+    vi.mocked(invoke).mockClear();
 
-    const press = button();
-    if (press === null) {
-      throw new Error('no button');
-    }
+    const press = screen.getByRole('button', { name: 'Merge when checks pass' });
+    fireEvent.click(press);
     fireEvent.click(press);
 
-    screen.getByText('Merge #318 when its checks pass?');
-    screen.getByText(/GitHub merges once checks pass/);
+    const sent = () =>
+      vi
+        .mocked(invoke)
+        .mock.calls.map(([, args]) => JSON.stringify(args ?? null))
+        .filter((args) => args.includes('--auto'));
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    expect(sent()[0]).toContain('--squash');
+    expect(sent()[0]).toContain('a41c9e2b7d3');
+    expect(screen.queryByText(/when its checks pass\?/)).toBeNull();
   });
 
   it.each([

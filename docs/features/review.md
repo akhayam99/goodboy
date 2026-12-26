@@ -315,6 +315,17 @@ While commits are only on your machine and no comment waits, **Push 3 commits** 
 
 The page shows the pull request of the branch you opened, even while a rebase runs on it or the session writes to another branch. The form for a new pull request appears only when the host reports none for that branch.
 
+#### After the merge
+
+The page goes to the **Pull request** tab and says **What is left**:
+
+- **Delete folder and branch**, with the size it frees. When a file isn't committed, a commit is nowhere else or an agent works there, it says so and keeps everything. **Undo** brings the branch back in a fresh folder.
+- **Move to Done** for the ticket.
+- The next pull request of a series.
+- **Archive session**, when no other branch is open.
+
+**Merge when checks pass** takes one press, with the way you merged last in that repository. It becomes **Cancel auto-merge**. In a menu it still asks.
+
 #### A branch with no pull request
 
 A branch with no pull request gets its own page. It shows the branch name, whether it's pushed, a declined pre-push hook when there is one, and then the form.

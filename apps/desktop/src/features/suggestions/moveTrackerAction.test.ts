@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { brandId, type SessionId } from '@goodboy/types';
-import { aTrackerMove } from '../../../store/slices/tracker-moves/testing/aTrackerMove';
-import type { MoveTrackerItemResult } from '../../../store/slices/tracker-moves/types';
-import type { AppStore } from '../../../store/store';
+import { aTrackerMove } from '../../store/slices/tracker-moves/testing/aTrackerMove';
+import type { MoveTrackerItemResult } from '../../store/slices/tracker-moves/types';
+import type { AppStore } from '../../store/store';
 import { moveTrackerAction } from './moveTrackerAction';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });

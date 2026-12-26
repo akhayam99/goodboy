@@ -253,7 +253,8 @@ export const NOTES_ROWS: ReadonlyArray<Row> = [
     lands: async (ctx) => {
       await branchTab('comments')(ctx);
       await hasFixComments(2);
-      await clickButton('Fix 2 comments');
+      await clickButton('Branch actions');
+      await click(await screen.findByRole('menuitem', { name: 'Choose the comments to fix…' }));
       await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('fix-comments'), WAIT);
       useAppStore.getState().closeDrawer();
       expect(

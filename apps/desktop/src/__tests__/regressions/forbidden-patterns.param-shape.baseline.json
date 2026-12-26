@@ -158,7 +158,7 @@
     "apps/desktop/src/features/actions/resolveActions.ts": 2,
     "apps/desktop/src/features/actions/toMenuEntries.ts": 3,
     "apps/desktop/src/features/actions/types.ts": 1,
-    "apps/desktop/src/features/actions/useActionControls/index.ts": 4,
+    "apps/desktop/src/features/actions/useActionControls/index.ts": 2,
     "apps/desktop/src/features/actions/useObjectActions/index.ts": 1,
     "apps/desktop/src/features/actions/useObjectMenuTrigger/index.ts": 1,
     "apps/desktop/src/features/actions/useSelectRequest/index.ts": 2,

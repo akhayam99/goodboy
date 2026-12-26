@@ -160,7 +160,7 @@ export const PULL_REQUEST_PAGE_ROWS: ReadonlyArray<Row> = [
       const methods = await screen.findByRole('tablist', { name: 'Merge method' }, WAIT);
       expect(
         within(methods)
-          .getByRole('tab', { name: /Merge commit/ })
+          .getByRole('tab', { name: /Merge with a merge commit/ })
           .hasAttribute('disabled'),
       ).toBe(true);
       await click(within(methods).getByRole('tab', { name: /Rebase and merge/ }));

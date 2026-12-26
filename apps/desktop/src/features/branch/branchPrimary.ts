@@ -459,7 +459,10 @@ const stepActionsOf = ({ ...facts }: Params): HeadActions => {
   if (primary === null) {
     return { steps, step, primary: null, secondary: null };
   }
-  if (step === 'removeWorktree' && primary.blockedReason !== null) {
+  if (step === 'removeWorktree' || step === 'archiveSession') {
+    return { steps, step, primary: null, secondary: null };
+  }
+  if (step === 'reopen') {
     return { steps, step, primary: null, secondary: primary };
   }
   const isPushStep = step === 'push' || (step === 'retryPush' && facts.state === 'queued');
@@ -506,7 +509,7 @@ const autoMergeOf = ({ pullRequest, ...stop }: AutoMergeParams): BranchPrimary |
 export const branchActionsOf = ({ ...facts }: Params): BranchActions => {
   const actions = stepActionsOf(facts);
   const byStep = byStepOf({ steps: actions.steps, facts });
-  const secondary = actions.secondary ?? autoMergeOf(facts);
+  const secondary = actions.secondary ?? (actions.step === null ? autoMergeOf(facts) : null);
   return { ...actions, secondary, byStep };
 };
 

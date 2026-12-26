@@ -12,7 +12,8 @@ which moves above as one wrapping row below an 880px page container.
 `MergeBox` (every word from `mergeBoxOf`) is a short list named `What to do`. It has no
 verdict of its own: the line under the title says that
 ([branch-page.md](branch-page.md#the-verdict)), and both read the same
-`RequestVerdictFacts`. A merged or closed pull request has no list.
+`RequestVerdictFacts`. A merged or closed pull request has no list: see
+[after the merge](branch-page.md#after-the-merge).
 
 The rows stand in the order of the header's button (`branchStepsOf`), so the first row
 with a verb is the next step. A row with nothing to press comes after them.

@@ -24,7 +24,9 @@ import { abortRebase, rebaseMount } from './gitRuns';
 import { REBASE_RUNNING_REASON } from './rebaseRunningReason';
 import { mountFactsFor } from './mount';
 import type { MountFacts } from './mountFacts';
+import { MOUNT_CLOSE_ACTION } from './mountCloseAction';
 import { MOUNT_CLEAN_UP_ACTION } from './mountCleanUpAction';
+import { deleteFolderAndBranch } from './deleteFolderAndBranch';
 import { mountCleanUpWordsOf } from './mountCleanUpWordsOf';
 import { BRING_ORIGIN_IN_ACTION } from './bringOriginInAction';
 import { OPEN_REQUEST_ACTION } from './openRequestAction';
@@ -214,6 +216,16 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
       role: 'danger',
       ...mountCleanUpWordsOf({ facts }),
     }),
+    run: ({ facts, env }) =>
+      deleteFolderAndBranch({ facts, env, isOnItsPage: env.origin === 'button' }),
+  },
+  {
+    ...MOUNT_CLOSE_ACTION,
+    id: 'diff.closeBranch',
+    when: ({ facts }) => facts.pr === 'closed' && MOUNT_CLOSE_ACTION.when({ facts }),
+    slot: () => 'section',
+    placement: 'everywhere',
+    doneLabel: () => 'Branch closed.',
   },
   {
     id: 'diff.archiveSession',

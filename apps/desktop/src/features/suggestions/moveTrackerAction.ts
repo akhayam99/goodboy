@@ -1,8 +1,8 @@
-import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
+import { CHECK_STATE } from '../../store/slices/notifications/errorRecovery';
 import type { SessionId } from '@goodboy/types';
-import type { ShowToast } from '../../../shared/components/Toast';
-import type { AppStore } from '../../../store/store';
-import type { TrackerMove } from '../../../store/slices/tracker-moves/types';
+import type { ShowToast } from '../../shared/components/Toast';
+import type { AppStore } from '../../store/store';
+import type { TrackerMove } from '../../store/slices/tracker-moves/types';
 
 type Params = {
   readonly sessionId: SessionId;

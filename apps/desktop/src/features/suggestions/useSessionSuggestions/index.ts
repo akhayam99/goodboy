@@ -64,7 +64,7 @@ import { SUGGESTION_KINDS, type NextMove, type SuggestionKind } from '../types';
 import { projectById } from '../../../store/slices/projects/projectIndex';
 import { askingAutoRootOf } from '../../auto/askingAutoRootOf';
 import type { TrackerMove } from '../../../store/slices/tracker-moves/types';
-import { useTrackerMoveCheck } from '../hooks/useTrackerMoveCheck';
+import { useTrackerMoveCheck } from '../../../shared/hooks/useTrackerMoveCheck';
 import { useSeriesStrips } from '../../../shared/hooks/useSeriesStrips';
 
 type Params = {

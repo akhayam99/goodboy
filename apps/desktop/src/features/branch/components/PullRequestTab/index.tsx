@@ -7,6 +7,7 @@ import type {
   PullRequestState,
   PullRequestView,
   Session,
+  SessionProjectMount,
 } from '@goodboy/types';
 import type { PullRequestEdit } from '../../../../store/slices/pull-request-view/state';
 import type { BranchTab } from '../../../../store/slices/navigation/types';
@@ -39,6 +40,7 @@ type Props = {
   readonly hasHeadStep: boolean;
   readonly mountId: MountId | null;
   readonly readiness: PullRequestReadiness;
+  readonly mount: SessionProjectMount | null;
   readonly controls: BranchControls;
   readonly facts: RequestVerdictFacts | null;
   readonly work: BranchLiveWork;
@@ -72,6 +74,7 @@ export const PullRequestTab = ({
   hasHeadStep,
   mountId,
   readiness,
+  mount,
   controls,
   facts,
   work,
@@ -116,6 +119,7 @@ export const PullRequestTab = ({
       pr={pr}
       mountId={mountId}
       readiness={readiness}
+      mount={mount}
       controls={controls}
       facts={facts}
       work={work}

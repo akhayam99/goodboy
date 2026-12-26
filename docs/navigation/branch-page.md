@@ -224,7 +224,8 @@ you is on it (counted for the shown request only, `pullRequestThreadsOf`), on a
 queued or merged one, or while a banner holds the next action. On someone else's
 open request the step is `Write a review` (`pullRequest.writeReview`).
 
-The second button is `Merge when checks pass` (`pullRequest.mergeWhenGreen`) while the
+The second button is `Merge when checks pass` (`pullRequest.mergeWhenGreen`), one press
+with the last way to merge and only when nothing else is left, while the
 running checks are the one thing missing, on GitHub only: its tooltip and its question
 say that GitHub does the merge. While it is on, the same place holds `Cancel
 auto-merge` (`autoMergeOf`).
@@ -243,19 +244,29 @@ other commits, it changes nothing and answers `needs-form`.
 
 ### After the merge
 
-1. `Delete folder and branch` while the folder is there (`diff.removeWorktree`); its confirm
-   shares `mountCleanUpWordsOf` with Clean up: the folder and local branch go, the
-   pull request stays, and the branch on origin stays unless the after-merge setting
-   removes it.
-2. Undo on its toast brings the branch back from the keep ref (on origin too if it
-   was there), and `attachMount` rebuilds the worktree in a fresh folder, so ignored
-   files do not return.
-3. A blocker such as an open terminal draws it disabled in the secondary with the
-   reason, and a refusal keeps the step; `Archive session` then waits in `⋯`.
-4. Once the last folder is gone the step is `Archive session` on the session
-   (`session.archive`, `hasRemovedMergedMountOf`, every host), unless another open
-   branch keeps it away. `diff.archiveSession` confirms only while agents run, else
-   it offers Undo.
+The header has no button after a merge. The page goes to the first tab when you merged
+here (`useFirstTabAfterMerge`), and `WhatIsLeft` takes the place of the list. Each row
+shows only while it is true:
+
+1. **The folder and the branch**: `Delete folder and branch` (`diff.removeWorktree`). It
+   asks nothing here, because the row says the size and that files git ignores go too, and
+   that the branch on origin goes when the after-merge setting says so. In a row menu the
+   question stays (`mount.cleanUp`).
+2. **The ticket**: `HL-204 is still In progress`, with `Move to Done` (`moveTrackerAction`).
+3. **The next one of the series**: `#331 comes next` (`nextInSeriesOf`).
+4. **The session**: `Archive session`, only when no other branch is open
+   (`hasOtherOpenBranchOf`).
+
+- The delete is `runAfterMergeCleanup`. It refuses, says why and keeps everything when a
+  file isn't committed, a commit is not in the base, an agent works there, the branch
+  moved, or Goodboy did not create the branch. The other rows still work.
+- `DeletedLine` says what went, with `Undo` (`restoreFolderAndBranch`): the branch comes
+  back from the keep ref and the folder is made again, so ignored files do not return.
+  When it was not pressed here and the after-merge setting is on, the line names the setting.
+- The page stays on the merged branch once its folder is gone (`removedMountOf`).
+- With no row it reads `Nothing. This branch is done.`
+- A closed request keeps `Reopen` as a grey button in the header, and `Close branch` with
+  its question on the page (`ClosedBranch`).
 
 ### Merge readiness
 
@@ -271,8 +282,9 @@ One rule decides the step, the line, the list and the merge action
 - Caveats: comments that need you and a live fix run. The companion's `mergePr`
   asks the same function and refuses on a caveat too, with the same unpushed count.
 - The merge confirm is an inline panel with a method picker (`ActionConfirm.choice`,
-  `ChoiceCards`): `Squash and merge` (`One commit on main`), `Merge commit`,
-  `Rebase and merge`; squash by default when allowed, and a forbidden method
+  `ChoiceCards`): `Squash and merge` (`5 commits become one commit on main`), `Merge with a
+merge commit`, `Rebase and merge`. The last way is kept per repository
+  (`mergeMethodMemory`, browser storage), else the first one allowed, and a forbidden method
   disabled with its reason (`Turned off in payments-api`). Merging raises one plain
   `info` toast with no Follow. The box is in
   [branch-conversation.md](branch-conversation.md#the-list).
