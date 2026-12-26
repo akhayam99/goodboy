@@ -1,3 +1,4 @@
+import { MailBridge } from '../../features/mail/components/MailBridge';
 import { NotificationToastBridge } from '../../features/notifications/components/NotificationToastBridge';
 import { ReportSheetHost } from '../../features/bug-report/components/ReportSheetHost';
 import { LastCrashBridge } from '../../features/bug-report/components/LastCrashBridge';
@@ -11,6 +12,7 @@ export const ShellBridges = () => (
     <NotificationToastBridge />
     <VoiceControlBridge />
     <VoiceCardHost />
+    <MailBridge />
     <TrackerFeed />
     <AwayChipBridges />
     <ReportSheetHost />

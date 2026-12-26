@@ -114,6 +114,7 @@ describe('PAGE_FRAME', () => {
         'chat',
         'guide',
         'inbox',
+        'mail',
         'notifications',
         'settings',
         'whatsNew',

@@ -68,17 +68,14 @@ read in the code, then delete the row.
 A new row uses the columns State, Old shape, New shape written since and Old
 shape read until (excluded).
 
-| State                             | Old shape                                   | New shape written since                                            | Old shape read until (excluded) |
-| --------------------------------- | ------------------------------------------- | ------------------------------------------------------------------ | ------------------------------- |
-| Dock layout of a workspace window | One row per session in `session_dock_grids` | 0.65.0: one value `shell.dock` per workspace in `workspace_values` | 0.67.0                          |
-
-The dock of a window takes the shape of the newest saved session row of its workspace on its first
-launch (`readWindowDock`), writes it as `shell.dock` and never reads the rows again. The rows stay in
-the database, so an older build still finds them. `windowDockReload.sqlite.test.ts` boots from an old
-row and finds the same layout in the new value.
+| State | Old shape | New shape written since | Old shape read until (excluded) |
+| ----- | --------- | ----------------------- | ------------------------------- |
 
 Gone already, listed because their rows or keys stay behind:
 
+- The dock rows of a session (`session_dock_grids`, written until 0.64.x) no longer seed the dock of a
+  window since 0.67.0. A window with no `shell.dock` value opens with the default layout, and the rows
+  stay in the database.
 - A saved window layout whose studio is `terminal`, `browser` or `monitoring` (a page of a tool,
   written until 0.57.x) is not read since 0.58.0, and neither is one whose studio is `workflow`
   (the old Workflows page). Open the tool as a panel, and find the Lead and workflows page in Settings.

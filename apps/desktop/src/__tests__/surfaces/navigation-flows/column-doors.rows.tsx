@@ -269,6 +269,16 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
+    name: 'palette: Go to Mail opens the Mail page',
+    covers: ['studio:mail', 'palette:Mail'],
+    door: 'palette',
+    open: () => openPalette(/^Mail$/, 'mail'),
+    lands: both(
+      () => studio('Mail'),
+      () => heading('Mail'),
+    ),
+  },
+  {
     name: 'palette: Go to Voice opens the Goodboy chat, wide',
     covers: ['palette:Voice'],
     open: () => openPalette(/^Voice$/, 'voice'),

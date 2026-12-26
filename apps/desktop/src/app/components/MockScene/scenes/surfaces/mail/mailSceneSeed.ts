@@ -1,0 +1,410 @@
+import {
+  brandId,
+  type AgentId,
+  type MailAccount,
+  type MailAccountId,
+  type MailHide,
+  type MailMark,
+  type MailMessage,
+  type SessionId,
+} from '@goodboy/types';
+import { SETTING_PROFILE_NAME } from '../../../../../../features/settings/settings';
+import { mailRowHashOf } from '../../../../../../features/mail/view/mailRowHashOf';
+import type { ProviderDisplayInfo } from '../../../../../../features/providers/providers';
+import { useAppStore } from '../../../../../../store';
+import type { CommitResult } from '../../../../../../store/runtime/state-writes/commitAfterConfirm';
+import { WORKSPACE_ID } from '../../BoardScene';
+import { mockSceneIpc } from '../../mockSceneIpc';
+import { payloadString } from '../../audit/ipcPayload';
+
+export type MailSceneVariant =
+  | 'home'
+  | 'open'
+  | 'draft'
+  | 'finding'
+  | 'session'
+  | 'check'
+  | 'imitation'
+  | 'unsigned'
+  | 'pile'
+  | 'folded'
+  | 'empty'
+  | 'connect'
+  | 'failed';
+
+const HOUR_MS = 3_600_000;
+const NOW = Date.now();
+
+const ACCOUNT: MailAccount = {
+  id: brandId<MailAccountId>({ value: 'scene-mailbox' }),
+  address: 'robin@harborline.example',
+  host: 'imap.harborline.example',
+  port: 993,
+  createdAt: NOW - 1000 * HOUR_MS,
+};
+
+type MailParams = Partial<Omit<MailMessage, 'from' | 'at' | 'uid'>> & {
+  readonly uid: number;
+  readonly from: string;
+  readonly name?: string;
+  readonly hoursAgo: number;
+};
+
+const mail = ({ uid, from, name = '', hoursAgo, ...rest }: MailParams): MailMessage => ({
+  id: `scene-mail-${uid}`,
+  accountId: ACCOUNT.id,
+  box: 'inbox',
+  uid,
+  from: { name, address: from },
+  to: [ACCOUNT.address],
+  cc: [],
+  replyTo: null,
+  subject: '',
+  at: NOW - hoursAgo * HOUR_MS,
+  text: '',
+  isTextCut: false,
+  headers: {},
+  refs: [],
+  invite: null,
+  isReported: true,
+  isVerified: true,
+  signedBy: from.slice(from.indexOf('@') + 1),
+  linkHosts: [],
+  attachments: [],
+  ...rest,
+});
+
+const UNSUBSCRIBE = { 'list-unsubscribe': '<mailto:leave@news.example>' };
+
+type SentParams = {
+  readonly uid: number;
+  readonly to: string;
+};
+
+const sent = ({ uid, to }: SentParams): MailMessage =>
+  mail({ uid, from: ACCOUNT.address, box: 'sent', to: [to], subject: 'Notes', hoursAgo: 300 });
+
+const YOU: ReadonlyArray<MailMessage> = [
+  mail({
+    uid: 1,
+    from: 'nora@northwind.example',
+    name: 'Nora Vale',
+    subject: 'Refund rounding on two invoices',
+    hoursAgo: 0.2,
+    text: 'Hi Robin,\n\ntwo invoices of last week are off by one cent after a refund. Our accountant closes the month on Friday and asked me about it.\n\nCan you tell me if the fix lands by Friday, or if we should correct them by hand?\n\nThanks, Nora',
+    attachments: [{ name: 'invoices.pdf', mimeType: 'application/pdf', size: 84 * 1024 }],
+  }),
+  mail({
+    uid: 2,
+    from: 'dana@cascadia.example',
+    name: 'Dana Ortiz',
+    subject: 'Dates for the rollout',
+    hoursAgo: 1,
+    text: 'Hello Robin,\n\nI have two dates free, 12 and 19 January. Which one works for your team?\n\nDana',
+  }),
+  mail({
+    uid: 3,
+    from: 'notifications@github.com',
+    name: 'Sam Keller',
+    subject: '[harborline/payments-api] Round once per invoice (PR #412)',
+    hoursAgo: 2,
+    headers: {
+      'x-github-reason': 'review_requested',
+      'list-id': 'harborline/payments-api <payments-api.harborline.github.com>',
+    },
+    refs: ['<harborline/payments-api/pull/412@github.com>'],
+    text: 'Sam Keller requested your review on this pull request.\n\nhttps://github.com/harborline/payments-api/pull/412',
+    linkHosts: ['github.com'],
+  }),
+  mail({
+    uid: 4,
+    from: 'billing@cascadiahosting.example',
+    name: 'Cascadia Hosting',
+    subject: 'Invoice 2026-118',
+    hoursAgo: 26,
+    text: 'Your invoice 2026-118 is ready.\n\nTotal 340.00 €, due on 4 January.',
+  }),
+];
+
+const WARNING = mail({
+  uid: 5,
+  from: 'alert@cascad1a.example',
+  name: 'Cascadia Security',
+  subject: 'Your account is limited',
+  hoursAgo: 3,
+  isVerified: false,
+  signedBy: 'cascad1a.example',
+  linkHosts: ['login-secure.example'],
+  text: 'Dear customer, we limited your account. Confirm your details within 24 hours at https://login-secure.example/confirm',
+});
+
+const UNSIGNED = mail({
+  uid: 40,
+  from: 'dana@cascadia.example',
+  name: 'Dana Ortiz',
+  subject: 'New bank details for our invoices',
+  hoursAgo: 2.5,
+  isVerified: false,
+  signedBy: null,
+  text: 'Hello Robin,\n\nour bank changed. Please pay the next invoice to the new account, I will send the number today.\n\nDana',
+});
+
+const KNOW: ReadonlyArray<MailMessage> = [
+  mail({
+    uid: 6,
+    from: 'tracking@northwindparcel.example',
+    name: 'Northwind Parcel',
+    subject: 'Your parcel is out for delivery',
+    hoursAgo: 1.5,
+    text: 'Your parcel is out for delivery. It arrives today between 9:00 and 13:00.\n\nDesk lamp, and 1 more item. Order total 54.80 €.',
+  }),
+  mail({
+    uid: 7,
+    from: 'receipts@acmepay.example',
+    name: 'Acme Pay',
+    subject: 'You paid 24.90 € to Acme Cloud',
+    hoursAgo: 4,
+    text: 'You sent a payment of 24.90 € to Acme Cloud.',
+  }),
+  mail({
+    uid: 8,
+    from: 'alerts@cascadiabank.example',
+    name: 'Cascadia Bank',
+    subject: 'Payment received',
+    hoursAgo: 5,
+    text: 'Luca Berti sent you 48.00 €.',
+  }),
+  mail({
+    uid: 9,
+    from: 'dana@cascadia.example',
+    name: 'Dana Ortiz',
+    subject: 'Rollout check',
+    hoursAgo: 6,
+    invite: { uid: 'rollout-check', method: 'REQUEST' },
+    text: 'Rollout check on Tuesday, 16:00 to 16:30.',
+  }),
+];
+
+const NEWS_FROM = [
+  ['news@northwind.example', 'Northwind Weekly', 'What changed in December'],
+  ['news@acme.example', 'Acme Cloud', 'Two new regions are open'],
+  ['news@cascadianotes.example', 'Cascadia Notes', 'The year in ten charts'],
+  ['news@harborlinedigest.example', 'Harborline Digest', 'Five stories from the team'],
+] as const;
+
+const PILED: ReadonlyArray<MailMessage> = [
+  ...NEWS_FROM.map(([from, name, subject], index) =>
+    mail({
+      uid: 20 + index,
+      from,
+      name,
+      subject,
+      hoursAgo: 6 + index * 3,
+      headers: UNSUBSCRIBE,
+      text: 'The monthly notes, in short.',
+    }),
+  ),
+  mail({
+    uid: 30,
+    from: 'receipts@acmepay.example',
+    name: 'Acme Pay',
+    subject: 'Receipt for 12.00 €',
+    hoursAgo: 96,
+    text: 'You paid 12.00 € to Acme Cloud.',
+  }),
+  mail({
+    uid: 31,
+    from: 'receipts@northwindparcel.example',
+    name: 'Northwind Parcel',
+    subject: 'Receipt for your order, 31.90 €',
+    hoursAgo: 144,
+    text: 'You paid 31.90 €.',
+  }),
+  mail({
+    uid: 33,
+    from: 'notifications@ledger.example',
+    name: 'ledger-core',
+    subject: 'Nightly run finished',
+    hoursAgo: 8,
+    text: 'The nightly run finished.',
+  }),
+  mail({
+    uid: 34,
+    from: 'no-reply@harborline.example',
+    name: 'Harborline sign in',
+    subject: 'Your sign-in code is 482913',
+    hoursAgo: 0.7,
+    text: 'Your sign-in code is 482913.',
+  }),
+  mail({
+    uid: 35,
+    from: 'sam@acme.example',
+    name: 'Sam Keller',
+    subject: 'Access to notify-relay',
+    hoursAgo: 50,
+    text: 'Sure, I will look.',
+  }),
+  mail({
+    uid: 36,
+    from: ACCOUNT.address,
+    box: 'sent',
+    to: ['sam@acme.example'],
+    subject: 'Re: Access to notify-relay',
+    refs: ['scene-mail-35'],
+    hoursAgo: 48,
+    text: 'Can you open it today?',
+  }),
+];
+
+const SENT: ReadonlyArray<MailMessage> = [
+  sent({ uid: 90, to: 'dana@cascadia.example' }),
+  sent({ uid: 91, to: 'nora@northwind.example' }),
+  sent({ uid: 92, to: 'help@northwindparcel.example' }),
+  sent({ uid: 93, to: 'help@acmepay.example' }),
+  sent({ uid: 94, to: 'help@cascadiabank.example' }),
+];
+
+type VariantParams = { readonly variant: MailSceneVariant };
+
+const messagesOf = ({ variant }: VariantParams) => {
+  if (variant === 'empty') {
+    return [WARNING, ...PILED, ...SENT];
+  }
+  const suspect = variant === 'unsigned' ? UNSIGNED : WARNING;
+  return [...YOU, suspect, ...KNOW, ...PILED, ...SENT];
+};
+
+const LOGOS: Readonly<Record<string, string>> = {
+  'northwindparcel.example': 'royalblue',
+  'acmepay.example': 'teal',
+  'cascadiabank.example': 'sienna',
+};
+
+type DomainParams = { readonly domain: string };
+
+const logoOf = ({ domain }: DomainParams): string | null => {
+  const color = LOGOS[domain];
+  if (color === undefined) {
+    return null;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="${color}"/><path d="M9 27 20 10l11 17z" fill="white"/></svg>`;
+  return `data:image/svg+xml;base64,${btoa(svg)}`;
+};
+
+const SEEN_KEYS = [
+  'code:github:harborline/payments-api#412',
+  'money:cascadiahosting.example:2026-118',
+];
+
+const READER: ProviderDisplayInfo = {
+  id: 'anthropic',
+  label: 'Claude',
+  binary: 'claude',
+  connection: 'connected',
+  error: null,
+  version: null,
+  identity: null,
+  docsUrl: 'https://harborline.example/docs',
+  capabilities: { models: [] },
+};
+
+const DRAFTED = JSON.stringify({
+  reply:
+    'Hi Dana,\n\nthanks. [12 or 19 January] works for us. I will send you the list of who joins.\n\nRobin',
+  question: 'Does the refund round once per invoice?',
+  project: 'payments-api',
+});
+
+const seedHashedRows = async ({ variant }: VariantParams): Promise<void> => {
+  const checkedHash = await mailRowHashOf({ key: 'talk:scene-mail-1' });
+  const marks: ReadonlyArray<MailMark> = await Promise.all(
+    SEEN_KEYS.map(async (key): Promise<MailMark> => ({
+      rowHash: await mailRowHashOf({ key }),
+      kind: 'seen',
+      lastMailAt: NOW,
+      until: null,
+      createdAt: NOW,
+    })),
+  );
+  useAppStore.setState({
+    mailMarks: marks,
+    mailChecks:
+      variant === 'finding'
+        ? {
+            [checkedHash]: {
+              status: 'done',
+              finding:
+                'The rounding fix is in payments-api and its checks pass. It is not released yet, so both invoices still show the old total.',
+              sessionId: brandId<SessionId>({ value: 'scene-mail-check' }),
+              agentId: brandId<AgentId>({ value: 'scene-mail-checker' }),
+            },
+          }
+        : {},
+  });
+};
+
+export const installMailScene = ({ variant }: VariantParams): void => {
+  mockSceneIpc((command, payload) => {
+    if (command === 'mail_sender_logo') {
+      const domain = payloadString({ payload, key: 'domain' }) ?? '';
+      return { domain, logo: logoOf({ domain }) };
+    }
+    if (command === 'mail_domain_age') {
+      return {
+        domain: payloadString({ payload, key: 'domain' }) ?? '',
+        registeredAt: Date.parse('2014-07-02T10:00:00Z'),
+      };
+    }
+    if (command === 'summarize_session') {
+      return {
+        stdout: JSON.stringify({ type: 'result', result: DRAFTED }),
+        stderr: '',
+        exitCode: 0,
+      };
+    }
+    return null;
+  });
+  const hides: ReadonlyArray<MailHide> =
+    variant === 'folded'
+      ? [
+          { kind: 'zone', value: 'know', createdAt: NOW },
+          { kind: 'zone', value: 'away', createdAt: NOW },
+        ]
+      : [];
+  const isConnected = variant !== 'connect';
+  useAppStore.setState((state) => ({
+    settings: { ...state.settings, [SETTING_PROFILE_NAME]: 'Robin Hale' },
+    projects: state.projects.map((project) =>
+      project.name === 'payments-api'
+        ? { ...project, remoteUrl: 'https://github.com/harborline/payments-api.git' }
+        : project,
+    ),
+    mailAccounts: isConnected ? [ACCOUNT] : [],
+    mailWorkspaceAccounts: isConnected
+      ? [{ workspaceId: WORKSPACE_ID, accountId: ACCOUNT.id }]
+      : [],
+    mailInboxes: {
+      [WORKSPACE_ID]: {
+        list: {
+          items: messagesOf({ variant }),
+          failedAccounts:
+            variant === 'failed'
+              ? [{ accountId: ACCOUNT.id, kind: 'network', message: 'The host did not answer' }]
+              : [],
+          isCut: false,
+          isPartial: false,
+        },
+        readAt: NOW - 2 * HOUR_MS,
+        error: null,
+      },
+    },
+    providers: [READER],
+    mailChecks: {},
+    mailMarks: [],
+    mailHides: hides,
+    loadMail: async () => undefined,
+    loadMailAccounts: async () => undefined,
+    markMailRow: async (): Promise<CommitResult<void>> => ({ isOk: true, value: undefined }),
+  }));
+  void seedHashedRows({ variant });
+};
