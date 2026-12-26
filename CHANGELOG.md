@@ -42,6 +42,7 @@ When an agent changes provider, or Goodboy restarts, the next message carries th
 - Fixed the size of a change on a card when one of its folders could not be read. <!-- gb area=sessions pr=2969 -->
 - Fixed a card that stayed in its old lane for a moment when you came back to the Board. <!-- gb area=sessions pr=2969 -->
 - Fixed the last words of an agent that could be lost when you quit. <!-- gb area=sessions pr=2969 -->
+- Fixed a chat stuck on an error after its provider lost the session: the message goes out again in a new one. <!-- gb area=agents pr=2969 -->
 
 ## Goodboy v0.67.2
 
