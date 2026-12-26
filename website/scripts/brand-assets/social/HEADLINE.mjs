@@ -1,1 +1,1 @@
-export const HEADLINE = 'Hand over a task and get back a branch you can merge';
+export const HEADLINE = 'Run your coding agents as one team';

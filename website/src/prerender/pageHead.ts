@@ -6,9 +6,9 @@ import type { PageMeta } from './PageMeta';
 import { pageType } from './pageType';
 import { pageTypeScript } from './pageTypeScript';
 
-const OG_IMAGE = `${SITE.origin}/og-image.jpg?v=6`;
+const OG_IMAGE = `${SITE.origin}/og-image.jpg?v=7`;
 const OG_IMAGE_ALT =
-  'The Goodboy card says Hand over a task and get back a branch you can merge, above the app with agents at work in front of mountains at sunrise';
+  'The Goodboy card says Run your coding agents as one team, above three agents at work on three models, in front of mountains at sunrise';
 const X_HANDLE = '@GoodboyWorks';
 
 type Params = {
@@ -43,8 +43,8 @@ export const pageHead = ({ page }: Params) => {
     property({ key: 'og:title', value: page.title }),
     property({ key: 'og:description', value: page.description }),
     property({ key: 'og:image', value: OG_IMAGE }),
-    property({ key: 'og:image:width', value: '1200' }),
-    property({ key: 'og:image:height', value: '630' }),
+    property({ key: 'og:image:width', value: '2400' }),
+    property({ key: 'og:image:height', value: '1260' }),
     property({ key: 'og:image:alt', value: OG_IMAGE_ALT }),
     property({ key: 'og:locale', value: 'en_US' }),
     named({ key: 'twitter:card', value: 'summary_large_image' }),

@@ -158,24 +158,26 @@ suggests. Every one of these is generated, never cropped by hand.
 | Surface                     | Size                     | Keep clear                                                                          |
 | --------------------------- | ------------------------ | ----------------------------------------------------------------------------------- |
 | X avatar                    | 1024x1024                | The corners, because of the circle crop                                             |
-| X header                    | 1500x500                 | Bottom left, where the avatar overlaps, and the top and bottom edges, cut on mobile |
+| X header                    | 1500x500, rendered at 2x | Bottom left, where the avatar overlaps, and the top and bottom edges, cut on mobile |
 | LinkedIn company cover      | 1128x191, rendered at 2x | Bottom left, under the company logo                                                 |
-| LinkedIn profile background | 1584x396                 | The left third, under the profile photo                                             |
-| og-image                    | 1200x630                 | The bottom 100 px, where X lays the page title over the card                        |
-| GitHub social preview       | 1280x640                 | The outer 40 px, which some apps cut                                                |
+| LinkedIn profile background | 1584x396, rendered at 2x | The left third, under the profile photo                                             |
+| og-image                    | 1200x630, rendered at 2x | The bottom 100 px, where X lays the page title over the card                        |
+| GitHub social preview       | 1280x640, rendered at 2x | The outer 40 px, which some apps cut                                                |
 
 Every one of them sits on the website's sunrise, the landscape drawn by
 `website/scripts/draw-landscape.mjs`, with the same headline (`HEADLINE.mjs`).
 The og-image and the GitHub social preview are one card in two sizes: the
-lockup, the headline and the app with agents at work, cut by the bottom edge.
-They carry no domain, date or logo row. The app picture is
-`website/scripts/brand-assets/source/window.avif`: retake it when the run page
-changes, and leave the account name out of the crop. The X header and the
+lockup, the headline and three real agents from the app, large enough to read
+in a feed. They carry no domain, date or logo row. The pictures live in
+`website/scripts/brand-assets/source/`: `agents.avif` is the run page shot at 4x,
+to retake when that page changes, without the account name; the two skies are
+drawn at the size of the card and of the covers, so nothing is enlarged. The X header and the
 LinkedIn company cover have no mascot, because the avatar next to them already
 shows it. The X avatar is the white dog on the black tile.
 
-The og-image and the covers are JPEG, because some chat apps skip a preview
-over 300 KB. The URL in the page heads (`website/src/prerender/pageHead.ts`)
+The card and the covers are JPEG at twice their size: at 1x the text looks soft
+on the screens people have. Keep the og-image under 600 KB, some chat apps skip
+a heavier one, and the GitHub one under its 1 MB limit. The URL in the page heads (`website/src/prerender/pageHead.ts`)
 carries a `?v=` suffix. Bump it whenever the file changes, because scrapers
 cache by URL. `/og-image.png`, the address before the JPEG, redirects to it. The
 GitHub preview is uploaded by hand in the repository settings, under Social

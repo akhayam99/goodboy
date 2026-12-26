@@ -20,14 +20,15 @@ export const createCardHtml = ({ format, tileColor, mascotBase64 }) => {
         ${createWordmark({ size: 52 * unit, tileColor, mascotBase64 })}
         <h1>${HEADLINE}</h1>
       </div>
-      <div class="window"><img src="${pictureUrl('scripts/brand-assets/source/window.avif')}" alt=""></div>`,
+      <div class="glass"><div class="agents"><img src="${pictureUrl('scripts/brand-assets/source/agents.avif')}" alt=""></div></div>`,
     extraCss: `
       ${SKY_CSS}
-      .sky { background-image: linear-gradient(180deg, rgb(8 14 26 / 0.5), rgb(8 14 26 / 0.1) 62%), url(${pictureUrl('src/pictures/files/hero-dawn-2400.avif')}); background-size: 118%; background-position: 50% 12% }
-      .words { position: absolute; inset: 0; display: grid; justify-items: center; align-content: start; gap: ${px(26)}; padding-top: ${px(44)}; text-align: center }
-      h1 { max-width: ${px(1000)}; font-size: ${px(76)}; line-height: ${px(78)} }
-      .window { position: absolute; left: ${px(100)}; top: ${px(338)}; width: ${px(1000)}; overflow: hidden; border-radius: ${px(16)}; background: rgb(9 14 20 / 0.2); backdrop-filter: blur(${px(26)}) saturate(1.9); box-shadow: 0 0 0 ${px(1)} rgb(255 255 255 / 0.3), 0 ${px(40)} ${px(90)} ${px(-20)} rgb(4 10 20 / 0.7) }
-      .window img { display: block; width: 100% }
+      .sky { background-image: linear-gradient(180deg, rgb(8 14 26 / 0.44), rgb(8 14 26 / 0.3) 48%, transparent 74%), url(${pictureUrl('scripts/brand-assets/source/sky-card.avif')}); background-size: cover, 109%; background-position: 50% 100% }
+      .words { position: absolute; inset: 0; display: grid; justify-items: center; align-content: start; gap: ${px(18)}; padding-top: ${px(38)}; text-align: center }
+      h1 { max-width: ${px(940)}; font-size: ${px(97)}; line-height: ${px(94)} }
+      .glass { position: absolute; left: ${px(92)}; top: ${px(328)}; width: ${px(1016)}; padding: ${px(10)}; border-radius: ${px(30)}; background: rgb(255 255 255 / 0.14); backdrop-filter: blur(${px(20)}) saturate(1.8); box-shadow: inset 0 0 0 ${px(1)} rgb(255 255 255 / 0.36), 0 ${px(40)} ${px(80)} ${px(-24)} rgb(4 10 20 / 0.7) }
+      .agents { overflow: hidden; border-radius: ${px(20)}; background: #111215 }
+      .agents img { display: block; width: 100%; margin-top: ${px(-9)} }
     `,
   });
 };
