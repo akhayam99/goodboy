@@ -1,4 +1,4 @@
-import type { ProjectId, WorkspaceId } from '@goodboy/types';
+import type { PrCheckRun, ProjectId, WorkspaceId } from '@goodboy/types';
 import { NAMES } from '../../../shared/utils/names';
 import { checkReruns } from '../../integrations/github/checkReruns';
 import type { SessionSuggestion } from '../types';
@@ -10,12 +10,14 @@ type Params = {
   readonly payload: Payload;
   readonly workspaceId: WorkspaceId;
   readonly projectId: ProjectId | null;
+  readonly checks?: ReadonlyArray<PrCheckRun>;
 };
 
 export const rerunCheckAction = ({
   payload,
   workspaceId,
   projectId,
+  checks = [],
 }: Params): SuggestionActions['primary'] => ({
   label: NAMES.rerunCheck,
   isDisabled: projectId === null,
@@ -25,8 +27,8 @@ export const rerunCheckAction = ({
       return;
     }
     await checkReruns.ask({
-      urls: [payload.detailsUrl],
-      runId: payload.runId,
+      url: payload.detailsUrl,
+      checks,
       mountId: payload.mountId,
       cwd: payload.cwd,
       workspaceId,

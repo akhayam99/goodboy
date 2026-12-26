@@ -68,7 +68,8 @@ runs on an old value, and gives the level and the tool mode the run really has:
   gives nothing while the chosen mode holds, and the menu says so
   (`modeHoldLineOf`). Loosen the mode and the picked level counts again.
 - In Read only the Lead prompt says that no agent can write, and `applyLeadEdit`
-  refuses the Lead's own small edits.
+  refuses the Lead's own small edits. What holds it on each provider is in
+  [permission-modes.md](../providers/permission-modes.md#what-holds-read-only).
 
 The Lead's composer shows the mode picker only while a chosen mode holds the run
 back (`LeadModePicker`). An agent you started beside a Lead shows the mode it

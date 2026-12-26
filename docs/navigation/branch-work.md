@@ -17,8 +17,9 @@ The checks of the pull request.
   ([branch-page.md](branch-page.md#every-verb-does-the-work-where-you-stand)).
 - **`Run again`** sits on a failed or timed out GitHub Actions row of a live request
   (`useCheckRerun`, `checkReruns`). It runs every failed job of that workflow run
-  (`gh run rerun --failed`), so each row of the run reads `Runs again` until GitHub
-  answers or 90 seconds pass, and a second press asks nothing. A refusal shows its
+  (`gh run rerun --failed`). The state is kept per repository and workflow run, so
+  each failed row of the run reads `Runs again` until GitHub answers or 90 seconds
+  pass, and a second press asks nothing. A newer job of the same run is a new failure. A refusal shows its
   reason on the row, which stays red. Next's Rerun goes through the same door.
 - **Other hosts.** A GitLab or Bitbucket session reads its checks through the same
   five states once its host's `canReadChecks` is on (GitLab: the jobs of the head

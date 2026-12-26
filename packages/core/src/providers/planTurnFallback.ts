@@ -278,6 +278,7 @@ export const planTurnFallback = ({
     cliVersions: cliVersions ?? {},
     learned: learned ?? [],
   });
+  const shouldLeaveProvider = failure === 'usage_limit' || failure === 'read_only_unheld';
   if (attempt === 0) {
     const picked = preferredPlan({
       preferred,
@@ -287,7 +288,7 @@ export const planTurnFallback = ({
       candidateProviders,
       gated: mergeHidden({ hidden: refused ?? null, gated }) ?? {},
     });
-    if (picked != null && (failure !== 'usage_limit' || picked.provider !== provider)) {
+    if (picked != null && (!shouldLeaveProvider || picked.provider !== provider)) {
       return picked;
     }
   }
@@ -299,7 +300,7 @@ export const planTurnFallback = ({
   const failedKey = descriptorKey({ provider, model });
   const tier = failed?.costTier ?? 'mid';
   const weight = failed?.weight ?? null;
-  if (failure === 'usage_limit') {
+  if (shouldLeaveProvider) {
     return otherProviderPlan({ provider, candidateProviders, tier, wantsThinker, hidden });
   }
   if (failure === 'authentication') {

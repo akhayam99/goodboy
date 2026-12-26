@@ -25,11 +25,13 @@ lost it once on load (`Identity::drop_merge_once`, guarded by `permissions_rev`)
 and its row shows a notice until `bridge_dismiss_merge_notice` clears it or the
 merge switch is touched.
 A session the phone starts with Read only or Edits allowed never does more than
-that: Read only holds the session, Edits allowed lowers its level to 2 at most.
+that. Read only holds the session and keeps the level you picked, which counts
+once you lift the mode. Edits allowed saves level 2 at most, because on a session
+with a Lead that mode can also come from a level, so it holds nothing by itself.
 Ask first is the value the phone form opens with, and the action doesn't say
 whether a person picked it, so it changes nothing: that session follows the
 default mode and the level of the workspace, and can run with permissions
-bypassed.
+bypassed. The form says so under the choice.
 A session started the older way (spawn, create from an issue) runs with
 permissions bypassed, and so does any session a phone may message, so a phone
 that may send or start can end in any command the agent chooses to run. Treat a paired

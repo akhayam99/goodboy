@@ -90,6 +90,7 @@ const Host = ({ initialFocus = null }: HostProps) => {
       isRefreshing: false,
       bodies: null,
       error: null,
+      patchError: null,
       view: { kind: 'branch' },
       setView: vi.fn(),
       alternate: null,

@@ -23,21 +23,41 @@ const LINES = [
   ['new:9', 'const after = 2;'],
 ];
 
-const spotsOf = (params: Parameters<typeof findLinesOf>[0]) =>
-  findLinesOf(params)?.map(({ spot, text }) => [spot, text]) ?? null;
+const spotsOf = (params: Parameters<typeof findLinesOf>[0]) => {
+  const found = findLinesOf(params);
+  return found.kind === 'reading'
+    ? found
+    : { kind: found.kind, lines: found.lines.map(({ spot, text }) => [spot, text]) };
+};
 
 describe('findLinesOf', () => {
   it('reads the files that hold their own lines', () => {
-    expect(spotsOf({ files: FILES, wholePatch: undefined })).toEqual(LINES);
+    expect(spotsOf({ files: FILES, bodies: null })).toEqual({ kind: 'read', lines: LINES });
   });
 
   it('reads the patch for a file whose lines were never loaded', () => {
     const files = FILES.map((file) => ({ ...file, hunks: [] }));
 
-    expect(spotsOf({ files, wholePatch: PATCH })).toEqual(LINES);
+    expect(spotsOf({ files, bodies: { patchRead: 'read', wholePatch: PATCH } })).toEqual({
+      kind: 'read',
+      lines: LINES,
+    });
   });
 
   it('knows nothing while the patch is not read', () => {
-    expect(spotsOf({ files: FILES, wholePatch: null })).toBeNull();
+    expect(spotsOf({ files: FILES, bodies: { patchRead: 'reading', wholePatch: null } })).toEqual({
+      kind: 'reading',
+    });
+  });
+
+  it('gives the names and the loaded lines when the patch could not be read', () => {
+    const bodies = { patchRead: 'failed', wholePatch: null } as const;
+    const unloaded = FILES.map((file) => ({ ...file, hunks: [] }));
+
+    expect(spotsOf({ files: FILES, bodies })).toEqual({ kind: 'partial', lines: LINES });
+    expect(spotsOf({ files: unloaded, bodies })).toEqual({
+      kind: 'partial',
+      lines: [['path', 'src/refunds.ts']],
+    });
   });
 });

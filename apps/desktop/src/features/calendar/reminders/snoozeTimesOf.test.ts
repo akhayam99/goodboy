@@ -23,6 +23,7 @@ describe('snoozeTimesOf', () => {
     expect(snoozeTimesOf({ now: at({ day, hour: 16 }) })).toMatchObject({
       nextMorning: at({ day: expected, hour: 9 }),
       nextMorningName: name,
+      tomorrowMorning: at({ day: day + 1, hour: 9 }),
     });
   });
 });
