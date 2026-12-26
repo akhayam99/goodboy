@@ -13,7 +13,6 @@ import {
   loadBackupImportPreview,
   resetBackupImport,
   setBackupImportWildcardConsent,
-  setBackupImportResolvedPath,
   setBackupImportWorkspaceTarget,
 } from './importActions';
 import type { SliceDeps } from '../../slice-types';
@@ -29,7 +28,6 @@ export const createBackupSlice = ({ set, get }: SliceDeps) => ({
   loadBackupImportPreview: loadBackupImportPreview(set, get),
   chooseBackupImportProjectParent: chooseBackupImportProjectParent(set, get),
   setBackupImportWorkspaceTarget: setBackupImportWorkspaceTarget(set, get),
-  setBackupImportResolvedPath: setBackupImportResolvedPath(set, get),
   setBackupImportWildcardConsent: setBackupImportWildcardConsent({ set }),
   applyBackupImport: applyBackupImport(set, get),
   resetBackupImport: resetBackupImport(set),

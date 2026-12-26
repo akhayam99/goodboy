@@ -13,7 +13,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
 import type { ComponentProps } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { brandId, type IsoDateTime } from '@goodboy/types';
+import { brandId, type IsoDateTime, type ProjectId } from '@goodboy/types';
 import { SESSION } from '../../../../../app/components/MockScene/scenes/resolveSeed';
 import { PrPageScene } from '../../../../../app/components/MockScene/scenes/u23/PrPageScene';
 import {
@@ -296,6 +296,36 @@ describe('what is left after a merge', () => {
     );
     expect(stubs.restoreDeletedBranch).toHaveBeenCalledWith({ id: DELETED_ID });
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('Undo brings back the branch of this project, not one with the same name in another', async () => {
+    await show({ variant: 'merged' });
+    await left();
+    detach();
+    act(() => {
+      useAppStore.setState((state) => ({
+        deletedBranches: Object.fromEntries(
+          Object.entries(state.deletedBranches).map(([id, list]) => [
+            id,
+            [
+              ...list.map((entry) => ({
+                ...entry,
+                id: 'deleted-elsewhere',
+                projectId: brandId<ProjectId>({ value: 'project-notify-relay' }),
+                repoRoot: '/work/notify-relay',
+              })),
+              ...list,
+            ],
+          ]),
+        ),
+      }));
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    await waitFor(() =>
+      expect(stubs.restoreDeletedBranch).toHaveBeenCalledExactlyOnceWith({ id: DELETED_ID }),
+    );
   });
 
   it('keeps the line and the reason when Undo fails', async () => {

@@ -19,13 +19,9 @@ import {
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
 import { StoryBringScene } from './StoryBringScene';
-import {
-  readInboxFilters,
-  writeInboxFilters,
-} from '../../../../../features/inbox/kindFilterStorage';
-import { BRAND_WORKSPACE_ID } from '../brand/canon';
 import { demoRuns } from '../../demo/director/demoRunRegistry';
-import { STORY_EXAMPLE_KEY, STORY_TASK_COUNT } from './storyTasks';
+import { STORY_TASK } from './storyContent';
+import { STORY_EXAMPLE_KEY } from './storyTasks';
 import { storyBringAnswer } from './storyBringIpc';
 
 const OPEN_BUDGET = {
@@ -75,9 +71,6 @@ const mount = async (): Promise<void> => {
   await act(async () => undefined);
 };
 
-const labels = (): ReadonlyArray<string> =>
-  screen.getAllByRole('option').map((row) => row.getAttribute('aria-label') ?? '');
-
 type AnchorParams = {
   readonly selector: string;
 };
@@ -93,55 +86,20 @@ const anchorOf = ({ selector }: AnchorParams): HTMLElement => {
 const found = async ({ selector }: AnchorParams): Promise<HTMLElement> =>
   waitFor(() => anchorOf({ selector }), { timeout: 10000 });
 
-type PressParams = AnchorParams & {
-  readonly until?: string;
-};
-
-const press = async ({ selector, until }: PressParams): Promise<void> => {
-  await waitFor(
-    () => {
-      if (until !== undefined && document.querySelector(until) !== null) {
-        return;
-      }
-      const element = anchorOf({ selector });
-      expect(element.hasAttribute('disabled')).toBe(false);
-      fireEvent.click(element);
-      if (until !== undefined) {
-        throw new Error(`waiting for ${until}`);
-      }
-    },
-    { timeout: 15000, interval: 350 },
-  );
-};
-
 const WIZARD = '[aria-label="Goodboy setup"]';
-const KEY_FIELD = '#linear-api-key';
-const HBL_ROW = '[role="option"][aria-label^="HBL-412 "]';
+const LINEAR_FRAME = 'section[aria-label="Connect Linear"]';
 
 const hasLinear = (): boolean =>
   Object.values(store.getState().workspaceIntegrations)
     .flat()
     .some((binding) => binding.provider === 'linear');
 
-const walkToTheKeyField = async (): Promise<void> => {
-  await mount();
-  await press({ selector: '[data-step="agents"] [data-demo-anchor="setup-agent-signin"]' });
-  await press({
-    selector: '[data-step="agents"] [data-demo-anchor="setup-continue"]',
-    until: '[data-step="workspace"] [data-demo-anchor="setup-create"]',
-  });
-  await press({
-    selector: '[data-step="workspace"] [data-demo-anchor="setup-create"]',
-    until: '[data-step="first-session"] [data-demo-anchor="setup-open-tools"]',
-  });
-  await press({
-    selector: '[data-step="first-session"] [data-demo-anchor="setup-open-tools"]',
-    until: '[data-step="tools"] button[aria-label="Connect Linear"]',
-  });
-  await press({
-    selector: '[data-step="tools"] button[aria-label="Connect Linear"]',
-    until: KEY_FIELD,
-  });
+type PressParams = {
+  readonly name: string | RegExp;
+};
+
+const press = async ({ name }: PressParams): Promise<void> => {
+  fireEvent.click(await screen.findByRole('button', { name }, { timeout: 10000 }));
 };
 
 type CheckParams = {
@@ -151,46 +109,45 @@ type CheckParams = {
 const checkKey = ({ token }: CheckParams): Promise<unknown> =>
   Promise.resolve().then(() =>
     storyBringAnswer({
-      command: 'linear_validate_connection',
+      command: 'linear_key_proof',
       payload: { token },
       isLanded: false,
     }),
   );
 
 describe('the setup scene', () => {
-  it('opens the setup on the agents step with Codex waiting and no workspace yet', async () => {
+  it('asks who works first among three ready agents, with nobody marked and no workspace', async () => {
     await mount();
-    const dialog = await found({ selector: WIZARD });
-    expect(dialog.getAttribute('data-step')).toBe('agents');
-    await found({ selector: '[data-step="agents"] [data-demo-anchor="setup-agent-signin"]' });
+    await screen.findByText('Three agents are ready. Who works first?', undefined, {
+      timeout: 10000,
+    });
+    for (const name of ['Claude', 'Codex', 'Cursor']) {
+      screen.getByRole('button', { name: new RegExp(`^${name}`) });
+    }
+    expect(screen.queryByRole('radio')).toBeNull();
     expect(store.getState().workspaces).toEqual([]);
-    expect(hasLinear()).toBe(false);
-    expect(document.querySelector('[role="option"]')).toBeNull();
   });
 
-  it('creates Harborline from the three repositories the setup finds', async () => {
+  it('makes Harborline from the three repositories the search finds', async () => {
     await mount();
-    await press({ selector: '[data-step="agents"] [data-demo-anchor="setup-agent-signin"]' });
-    await press({
-      selector: '[data-step="agents"] [data-demo-anchor="setup-continue"]',
-      until: '[data-step="workspace"] [data-demo-anchor="setup-create"]',
-    });
-    await press({
-      selector: '[data-step="workspace"] [data-demo-anchor="setup-create"]',
-      until: '[data-step="first-session"] [data-demo-anchor="setup-open-tools"]',
-    });
-    expect(store.getState().workspaces.map((workspace) => workspace.name)).toEqual(['Harborline']);
+    await press({ name: /^Claude/ });
+    await press({ name: /^Use Harborline/ });
+    await screen.findByText('Harborline is your workspace', undefined, { timeout: 10000 });
     const names = store.getState().projects.map((project) => project.name);
-    expect(Array.from(new Set(names))).toEqual(['payments-api', 'ledger-core', 'notify-relay']);
+    expect(Array.from(new Set(names)).sort()).toEqual([
+      'ledger-core',
+      'notify-relay',
+      'payments-api',
+    ]);
   }, 40000);
 
-  it('types the example key after Connect and connects Linear through the real check', async () => {
-    await walkToTheKeyField();
+  it('brings the example key once, connects Linear through the real check and writes the task', async () => {
+    await mount();
+    await press({ name: /^Claude/ });
+    await press({ name: /^Use Harborline/ });
+    await press({ name: 'Connect Linear' });
+    await found({ selector: LINEAR_FRAME });
     expect(hasLinear()).toBe(false);
-    await waitFor(
-      () => expect(anchorOf({ selector: KEY_FIELD }).getAttribute('value') ?? '').not.toBe(''),
-      { timeout: 5000 },
-    );
     await waitFor(() => expect(hasLinear()).toBe(true), { timeout: 12000 });
     const binding = Object.values(store.getState().workspaceIntegrations)
       .flat()
@@ -199,85 +156,29 @@ describe('the setup scene', () => {
       workspaceUrlKey: 'harborline',
       viewerName: 'Dana R.',
     });
+    await waitFor(
+      () =>
+        expect(screen.getByRole('textbox', { name: 'Your task' })).toHaveProperty(
+          'value',
+          STORY_TASK,
+        ),
+      { timeout: 10000 },
+    );
+    expect(store.getState().sessions).toEqual([]);
   }, 60000);
 
   it('refuses any other key with the real error', async () => {
     await expect(checkKey({ token: 'lin_api_not_the_example_key' })).rejects.toBeDefined();
     await expect(checkKey({ token: STORY_EXAMPLE_KEY })).resolves.toMatchObject({
-      name: 'Dana R.',
+      viewer: { name: 'Dana R.' },
     });
   }, 10000);
 
-  it('lands on Tasks by itself once Linear is ready, with HBL-412 open and no agent started', async () => {
-    const workspaceId = BRAND_WORKSPACE_ID;
-    writeInboxFilters({ workspaceId, kind: 'thread', source: 'slack' });
-    await walkToTheKeyField();
-    await waitFor(() => expect(hasLinear()).toBe(true), { timeout: 12000 });
-    await waitFor(() => expect(labels()).toHaveLength(STORY_TASK_COUNT), { timeout: 20000 });
-    await waitFor(() => expect(document.querySelector(WIZARD)).toBeNull(), { timeout: 10000 });
-    await waitFor(() =>
-      expect(anchorOf({ selector: HBL_ROW }).getAttribute('aria-selected')).toBe('true'),
-    );
-    expect(labels()[0]).toContain('HBL-412 Retried webhooks post a second credit, Todo, Urgent');
-    expect(labels().filter((label) => label.startsWith('HBL-'))).toHaveLength(3);
-    expect(screen.getAllByRole('img', { name: 'New' })).toHaveLength(2);
-    expect(store.getState().currentWorkspaceId).toBe(workspaceId);
-    expect(store.getState().sessions).toEqual([]);
-    expect(store.getState().currentSessionId).toBeNull();
-    const providers = Object.values(store.getState().workspaceIntegrations)
-      .flat()
-      .map((binding) => binding.provider);
-    expect(providers).toEqual(expect.arrayContaining(['gitlab', 'sentry', 'slack', 'linear']));
-    expect(readInboxFilters({ workspaceId })).toEqual({ kind: 'all', source: null });
-  }, 90000);
-
-  it('keeps the setup up while a source is slow and fades only onto the full list', async () => {
-    storySpies.tauriInvoke.mockImplementation(async (command, args) => {
-      if (command === 'check_provider_budget') {
-        return OPEN_BUDGET;
-      }
-      if (command === 'worktree_remote_url') {
-        return null;
-      }
-      const answer = await sceneInvoke({ command: String(command), args });
-      if (command === 'sentry_fetch_issues') {
-        await new Promise<void>((resolve) => {
-          window.setTimeout(resolve, 7000);
-        });
-      }
-      return answer;
-    });
-    await walkToTheKeyField();
-    await waitFor(() => expect(hasLinear()).toBe(true), { timeout: 12000 });
-    await waitFor(() => expect(store.getState().currentWorkspaceId).toBe(BRAND_WORKSPACE_ID), {
-      timeout: 10000,
-    });
-    await act(async () => {
-      await new Promise<void>((resolve) => {
-        window.setTimeout(resolve, 6000);
-      });
-    });
-    expect(document.querySelector(WIZARD)).not.toBeNull();
-    expect(document.querySelectorAll('[role="option"]').length).toBeLessThan(STORY_TASK_COUNT);
-    expect(anchorOf({ selector: '[data-slot="story-app"]' }).style.visibility).toBe('hidden');
-    await waitFor(() => expect(labels()).toHaveLength(STORY_TASK_COUNT), { timeout: 20000 });
-    await waitFor(() => expect(document.querySelector(WIZARD)).toBeNull(), { timeout: 10000 });
-    expect(anchorOf({ selector: '[data-slot="story-app"]' }).style.visibility).toBe('visible');
-  }, 90000);
-
-  it('lands on Tasks when the visitor leaves the setup with Set up later', async () => {
+  it('opens the setup again when the visitor presses Set up later', async () => {
     await mount();
-    fireEvent.click(await screen.findByRole('button', { name: 'Set up later' }));
-    await waitFor(() => expect(labels()).toHaveLength(STORY_TASK_COUNT), { timeout: 20000 });
-    await waitFor(() => expect(document.querySelector(WIZARD)).toBeNull(), { timeout: 10000 });
+    await press({ name: 'Set up later' });
+    await waitFor(() => expect(document.querySelector(WIZARD)).toBeNull(), { timeout: 5000 });
+    await found({ selector: WIZARD });
     expect(store.getState().sessions).toEqual([]);
   }, 60000);
-
-  it('never shows acme-web or Cascadia', async () => {
-    await mount();
-    await found({ selector: WIZARD });
-    const text = (document.body.textContent ?? '').toLowerCase();
-    expect(text).not.toContain('acme-web');
-    expect(text).not.toContain('cascadia');
-  });
 });

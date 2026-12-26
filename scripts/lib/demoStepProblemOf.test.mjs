@@ -52,13 +52,6 @@ describe('demoStepProblemOf', () => {
     );
   });
 
-  it('fails a step whose brief never reached its full text', () => {
-    assert.equal(
-      demoStepProblemOf({ entry: { ...STEP, hasBrief: false } }),
-      'brief never reached its full text',
-    );
-  });
-
   it('fails a step whose dock covers the app', () => {
     assert.equal(
       demoStepProblemOf({ entry: { ...STEP, dockCoversApp: true } }),

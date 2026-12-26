@@ -330,7 +330,12 @@ export const startTurnRun = async ({ set, get, ctx }: Params) => {
         permissionOnceAllows: [
           ...new Set([
             ...(ctx.input.permissionOnceAllows ?? []),
-            ...heldOnceAllowsOf({ held: resolvedAsks.held }),
+            ...heldOnceAllowsOf({
+              state: get(),
+              sessionId: ctx.input.sessionId,
+              agentId: resolvedAgentId,
+              held: resolvedAsks.held,
+            }),
           ]),
         ],
       },

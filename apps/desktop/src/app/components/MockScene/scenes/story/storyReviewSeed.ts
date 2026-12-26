@@ -1,4 +1,4 @@
-import type { SessionExternalTask, SessionId } from '@goodboy/types';
+import type { ProviderId, SessionExternalTask, SessionId } from '@goodboy/types';
 import type { AppStore } from '../../../../../store/store';
 import { useAppStore } from '../../../../../store';
 import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
@@ -10,13 +10,18 @@ export const STORY_REVIEW_SESSION_ID = SESSION_ID;
 export const STORY_REVIEW_MOUNT_ID = MOUNT_TARGET.mountId;
 export const STORY_REVIEW_SESSION = { ...SESSION, goal: STORY_ISSUE.title };
 
+const OPENED_MS_AGO = 6 * 60_000;
+
+const STORY_AGENTS: ReadonlySet<ProviderId> = new Set<ProviderId>(['anthropic', 'codex', 'cursor']);
+
 const PR_AUTHOR = { login: 'dana-r', name: 'Dana R.', avatarUrl: null };
 
 type ViewsParams = {
   readonly views: AppStore['pullRequestViews'][SessionId];
+  readonly at: string;
 };
 
-const reviewViewsOf = ({ views }: ViewsParams): AppStore['pullRequestViews'][SessionId] =>
+const reviewViewsOf = ({ views, at }: ViewsParams): AppStore['pullRequestViews'][SessionId] =>
   Object.fromEntries(
     Object.entries(views).map(([key, entry]) => [
       key,
@@ -27,8 +32,13 @@ const reviewViewsOf = ({ views }: ViewsParams): AppStore['pullRequestViews'][Ses
             view: {
               ...entry.view,
               author: PR_AUTHOR,
+              createdAt: at,
               title: STORY_REVIEW.prTitle,
-              commits: entry.view.commits.map((commit) => ({ ...commit, author: PR_AUTHOR.login })),
+              commits: entry.view.commits.map((commit) => ({
+                ...commit,
+                author: PR_AUTHOR.login,
+                committedAt: at,
+              })),
             },
           },
     ]),
@@ -50,6 +60,9 @@ export const seedStoryReview = (): void => {
       createdAt: at,
     };
     return {
+      providers: state.providers.map((provider) =>
+        STORY_AGENTS.has(provider.id) ? { ...provider, connection: 'connected' } : provider,
+      ),
       projects:
         workspace === undefined ? [] : [storyReviewProject({ at, overrides: workspace.overrides })],
       sessions: state.sessions.map((session) =>
@@ -94,7 +107,10 @@ export const seedStoryReview = (): void => {
             },
       pullRequestViews: {
         ...state.pullRequestViews,
-        [SESSION_ID]: reviewViewsOf({ views: state.pullRequestViews[SESSION_ID] ?? {} }),
+        [SESSION_ID]: reviewViewsOf({
+          at: new Date(Date.now() - OPENED_MS_AGO).toISOString(),
+          views: state.pullRequestViews[SESSION_ID] ?? {},
+        }),
       },
       branchThreadId: { ...state.branchThreadId, [SESSION_ID]: null },
     };

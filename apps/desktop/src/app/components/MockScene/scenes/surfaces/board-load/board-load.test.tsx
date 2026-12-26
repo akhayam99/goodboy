@@ -60,10 +60,10 @@ const lane = ({ name }: LaneParams): Promise<HTMLElement> =>
   screen.findByRole('group', { name }, WAIT);
 
 describe('the Board at three loads', () => {
-  it('offers one start and no filter with no session', async () => {
+  it('asks for the first task and offers no filter with no session', async () => {
     show({ id: 'board-load-none' });
 
-    await screen.findByText('No sessions yet', undefined, WAIT);
+    await screen.findByRole('heading', { name: 'What should get done first?' }, WAIT);
     expect(screen.queryByRole('button', { name: 'Filter sessions' })).toBeNull();
   });
 

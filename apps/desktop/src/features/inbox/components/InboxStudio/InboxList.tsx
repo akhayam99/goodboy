@@ -1,32 +1,37 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import type { WorkspaceId } from '@goodboy/types';
 import { Button, EmptyLine, EmptyState, ListGrid, Skeleton } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
 import { TASK_COLUMNS } from './taskColumns';
+import { TaskToolRows } from './TaskToolRows';
 
 type Props = {
+  readonly workspaceId: WorkspaceId;
   readonly totalCount: number;
   readonly visibleCount: number;
   readonly connectedCount: number;
   readonly failureCount: number;
   readonly isLoading: boolean;
   readonly hasFiltersActive: boolean;
-  readonly onOpenSettings: () => void;
   readonly onClearFilters: () => void;
   readonly children: ReactNode;
 };
 
 export const InboxList = ({
+  workspaceId,
   totalCount,
   visibleCount,
   connectedCount,
   failureCount,
   isLoading,
   hasFiltersActive,
-  onOpenSettings,
   onClearFilters,
   children,
 }: Props) => {
-  const isShowingSkeleton = isLoading && totalCount === 0;
+  const [isToolOpen, setIsToolOpen] = useState(false);
+  const isShowingSkeleton = isLoading && totalCount === 0 && !isToolOpen;
+  const isAsking = isToolOpen || (!isShowingSkeleton && connectedCount === 0 && totalCount === 0);
   return (
     <div className="flex flex-col gap-section">
       {isShowingSkeleton ? (
@@ -40,20 +45,28 @@ export const InboxList = ({
           ))}
         </div>
       ) : null}
-      {!isShowingSkeleton && connectedCount === 0 && totalCount === 0 ? (
+      {isAsking ? (
+        <TaskToolRows
+          workspaceId={workspaceId}
+          onOpenChange={({ isOpen }) => setIsToolOpen(isOpen)}
+        />
+      ) : null}
+      {!isAsking &&
+      !isShowingSkeleton &&
+      connectedCount > 0 &&
+      totalCount === 0 &&
+      failureCount === 0 ? (
         <EmptyState
           size="page"
           icon={CONCEPT_ICONS.inbox}
-          title="Nothing connected"
+          title="No tasks yet"
+          description="Nothing open is assigned to you."
           action={
-            <Button variant="primary" size="sm" onClick={onOpenSettings}>
-              Connect a tool
+            <Button size="sm" onClick={() => dispatchWindowEvent({ name: 'goodboy:new-session' })}>
+              New session
             </Button>
           }
         />
-      ) : null}
-      {!isShowingSkeleton && connectedCount > 0 && totalCount === 0 && failureCount === 0 ? (
-        <EmptyState size="page" icon={CONCEPT_ICONS.inbox} title="No tasks yet" />
       ) : null}
       {totalCount > 0 && visibleCount === 0 ? (
         <EmptyLine
@@ -68,9 +81,11 @@ export const InboxList = ({
           No tasks match.
         </EmptyLine>
       ) : null}
-      <ListGrid label="Task items" columns={TASK_COLUMNS} isGrouped>
-        {children}
-      </ListGrid>
+      {isToolOpen ? null : (
+        <ListGrid label="Task items" columns={TASK_COLUMNS} isGrouped>
+          {children}
+        </ListGrid>
+      )}
     </div>
   );
 };

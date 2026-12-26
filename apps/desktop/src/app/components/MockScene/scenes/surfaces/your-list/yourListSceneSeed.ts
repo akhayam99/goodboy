@@ -103,14 +103,39 @@ const ROWS: ReadonlyArray<Row> = [
   }),
 ];
 
-export const installYourListScene = (): void => {
+const LONG_ROWS: ReadonlyArray<Row> = [
+  rowOf({
+    id: 'scene-list-long-note',
+    createdAt: '2026-11-27T10:12:00.000Z',
+    kind: 'note',
+    text: `Harborline rollout, what nadia-p said on the call:
+1. The settlement export runs at 02:00. Nobody reads it before 08:30, so a late file isn't a problem, a wrong one is.
+2. ledger-core rounds each credit, notify-relay rounds the total. Two cents of difference on 4,000 rows.
+
+Ask omar-t for the file of November, then compare the totals per merchant. ${'Write down every merchant with a difference above one cent and what kind of credit it had. '.repeat(18)}`,
+    dueAt: null,
+  }),
+  rowOf({
+    id: 'scene-list-long-reminder',
+    createdAt: '2026-11-27T10:10:00.000Z',
+    kind: 'reminder',
+    text: 'Send dana-r the list of merchants with a rounding difference, with the November totals beside it, and ask if finance can close the month without the three that are still open',
+    dueAt: todayAt({ afterMs: 49 * MINUTE_MS, marginMinutes: 1 }),
+  }),
+];
+
+type InstallParams = {
+  readonly isLong?: boolean;
+};
+
+export const installYourListScene = ({ isLong = false }: InstallParams = {}): void => {
   mockSceneIpc((command, payload) => {
     if (command !== 'db_select') {
       return null;
     }
     const sql = (payloadString({ payload, key: 'sql' }) ?? '').replace(/\s+/g, ' ');
     if (sql.includes('FROM reminders')) {
-      return ROWS;
+      return isLong ? [...LONG_ROWS, ...ROWS] : ROWS;
     }
     return null;
   });

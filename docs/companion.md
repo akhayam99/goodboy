@@ -342,10 +342,17 @@ it on the Mac.
   that already holds the label.
 - `/dev`, `/tmp`, `/usr`, `/bin`, `/etc`, `/opt` and `/var` are sent as they are.
   Any other absolute path is cut to its file name and refuses.
-- An edit is sent as "Edit" and its path, on purpose without its content, and a
-  read as "Read" and its path. A path outside the folder refuses, and so does a
-  change that Changes doesn't keep. Any other tool sends its whole input.
-- Over 400 characters, a character nobody sees, a command outside the sandbox and
+- An edit is sent as its path and how many lines it adds and removes, on purpose
+  without its content, and says that it can be allowed there only if you can undo
+  it in Changes. The numbers come from the request, which the hash covers whole
+  (`changeCountsOf`). It refuses when they can't be known: a Write, whose old text
+  isn't in the request, a notebook, and a change of every match.
+- A read is sent as "Read" and its path. A path outside the folder refuses, and so
+  does a change that Changes doesn't keep, or one over a text Git doesn't have.
+  Any other tool sends its whole input.
+- When a yes lasts until the turn ends, the text says so in the words of the Mac.
+  It is part of the hash too, so a yes for one call never becomes a longer one.
+- Over 400 characters with those lines, a character nobody sees, a command outside the sandbox and
   a field the text leaves out refuse too.
 - The folder is part of the hash the phone sends back, so a run that moved is
   refused with `version-changed`.

@@ -7,7 +7,7 @@ use std::sync::{LazyLock, Mutex};
 use super::file_stamp::FileStamp;
 use super::git_config::program_configs;
 
-const CONFIG_FILES: [&str; 13] = [
+pub(super) const CONFIG_FILES: [&str; 13] = [
     ".claude/settings.json",
     ".claude/settings.local.json",
     ".codex/config.toml",

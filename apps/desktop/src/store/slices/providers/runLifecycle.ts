@@ -264,13 +264,21 @@ export const runLifecycle = async (
       void get().refreshProviders({ isFresh: true });
     });
 
-    await invokeProviderLifecycleRun({
+    const ran = await invokeProviderLifecycleRun({
       providerId,
       action,
       runId,
       cols,
       rows,
     });
+    if (ran !== null && ran !== command && get().providerLifecycle[providerId].runId === runId) {
+      set((state) => ({
+        providerLifecycle: {
+          ...state.providerLifecycle,
+          [providerId]: { ...state.providerLifecycle[providerId], command: ran },
+        },
+      }));
+    }
   } catch (err) {
     unlistenExit();
     unlistenOutput();

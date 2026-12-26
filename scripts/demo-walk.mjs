@@ -13,10 +13,6 @@ const ADVANCE_WAIT_MS = 10_000;
 const EVALUATE_WAIT_MS = 15_000;
 const SETTLE_WAIT_MS = 12_000;
 const ANCHOR_FALLBACK_MS = 3_000;
-const BRIEF_WAIT_MS = 6_000;
-const BRIEF_POLL_MS = 40;
-const BRIEF_STEP = 'bring-start';
-const STORY_CONTENT_MODULE = '/src/app/components/MockScene/scenes/story/storyContent.ts';
 const LOAD_ATTEMPTS = 4;
 const WALK_LIMIT_MS = 8 * 60 * 1000;
 
@@ -176,15 +172,6 @@ const controlInRingSource = ({ ring, anchor }) => `(() => {
   return centers.length === 0 ? null : { x: Math.round(centers[0].x), y: Math.round(centers[0].y) };
 })()`;
 
-const briefTextSource = `(() => {
-  const frame = [...document.querySelectorAll('iframe')].find((item) => item.dataset.shown === 'true' && item.title === 'Goodboy app');
-  if (frame === undefined || frame.contentDocument === null) {
-    return null;
-  }
-  const field = frame.contentDocument.querySelector('textarea[placeholder^="Describe the goal"]');
-  return field === null ? null : field.value;
-})()`;
-
 const perfInstallSource = `(() => {
   try {
     const top = window.top;
@@ -309,16 +296,6 @@ const createPage = ({ send }) => {
     }
     return { state, ms: -1 };
   };
-  const waitForBrief = async ({ brief }) => {
-    const start = Date.now();
-    while (Date.now() - start < BRIEF_WAIT_MS) {
-      if ((await evaluate({ expression: briefTextSource })) === brief) {
-        return true;
-      }
-      await sleep(BRIEF_POLL_MS);
-    }
-    return false;
-  };
   const sameRing = ({ left, right }) =>
     left !== null &&
     right !== null &&
@@ -363,10 +340,10 @@ const createPage = ({ send }) => {
     const state = latest.state ?? (await evaluate({ expression: stateSource }));
     return { ...latest, state };
   };
-  return { evaluate, click, waitFor, waitForBrief, settle, trace };
+  return { evaluate, click, waitFor, settle, trace };
 };
 
-const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
+const walkStep = async ({ page, chapter, hint, index, shoot }) => {
   const entry = { group: chapter.title, id: hint.id };
   const instruction = hint.instruction.replace(/\*\*/g, '');
   await page.evaluate({ expression: perfTakeSource });
@@ -403,9 +380,6 @@ const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
   entry.clickAt = Math.round(
     (await page.evaluate({ expression: 'performance.timeOrigin + performance.now()' })) ?? -1,
   );
-  if (hint.id === BRIEF_STEP) {
-    entry.hasBrief = await page.waitForBrief({ brief });
-  }
   const isLast = index === chapter.hints.length - 1;
   const hasMoved = ({ state }) => state.hash !== '' && state.hash !== `#${chapter.id}`;
   const done = await page.waitFor({
@@ -475,13 +449,6 @@ const main = async () => {
     chrome.close();
     throw new Error(`no demo chapters at ${base}; start the mock dev server first`);
   }
-  const brief = await page.evaluate({
-    expression: `import('${STORY_CONTENT_MODULE}').then((module) => ['[' + module.STORY_ISSUE.identifier + '] ' + module.STORY_ISSUE.title, '', module.STORY_ISSUE.description].join('\\n'))`,
-  });
-  if (typeof brief !== 'string') {
-    chrome.close();
-    throw new Error(`no story brief at ${base}`);
-  }
   const log = [];
   const save = ({ closing = null }) =>
     writeFileSync(
@@ -512,7 +479,7 @@ const main = async () => {
           Buffer.from(shot.result.data, 'base64'),
         );
       };
-      const entry = { n: step, ...(await walkStep({ page, chapter, hint, index, shoot, brief })) };
+      const entry = { n: step, ...(await walkStep({ page, chapter, hint, index, shoot })) };
       log.push(entry);
       save({});
       console.log(

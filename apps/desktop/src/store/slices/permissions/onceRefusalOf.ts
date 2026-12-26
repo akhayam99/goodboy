@@ -2,6 +2,7 @@ import { exactGrantOf, oncePatternText, toolClassOf } from '@goodboy/core/permis
 import type { AgentId, SessionId } from '@goodboy/types';
 import type { AppStore } from '../../store';
 import { isCutInput } from './isCutInput';
+import { isReadingAgentOf } from './isReadingAgentOf';
 import { shownToolModeOf } from './shownToolModeOf';
 
 type ReadOnlyParams = {
@@ -26,6 +27,9 @@ const CUT =
 
 const READ_ONLY =
   "You can't allow this one while the session is Read only. Run it in the terminal, or switch the session to Ask first.";
+
+export const READS_ONLY =
+  "This agent only reads, so your yes wouldn't reach it. Deny it, or give the work to an agent that writes.";
 
 const isReadOnlyAgent = ({ state, sessionId, agentId }: ReadOnlyParams): boolean => {
   if (sessionId === null) {
@@ -53,6 +57,9 @@ export const onceRefusalOf = ({
     return NO_TARGET;
   }
   const toolClass = toolClassOf({ toolName });
+  if (toolClass !== 'read' && isReadingAgentOf({ state, sessionId, agentId })) {
+    return READS_ONLY;
+  }
   if (exactGrantOf({ grant }) === null || toolClass === 'read' || toolClass === 'other') {
     return null;
   }

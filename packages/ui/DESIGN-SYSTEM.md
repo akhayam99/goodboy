@@ -1316,6 +1316,10 @@ of [feedback.md](./design/feedback.md) → Action feedback: `aria-busy` and
 | `caution`     | rebase, force push, reset, rewrite history    | only inside a confirm                  | default | yes   |
 | `destructive` | remove worktree, delete branch, discard, stop | only inside a confirm                  | default | yes   |
 
+A word that deletes (`isDestroyingLabel`: Delete, Remove, Discard, Erase, Forget,
+Drop) is destructive with no entry in a list: `actionIntentOf` reads it for a
+button and `MenuRow` for every menu row, so a new one can't be gray.
+
 A new action verb is added to the sets in `actionIntentOf.ts` in the same change
 as its label, and its label follows the rule in
 [docs/concepts.md](../../docs/concepts.md) (a verb and an object, never a

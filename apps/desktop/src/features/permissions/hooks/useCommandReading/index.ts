@@ -60,6 +60,7 @@ type Params = {
   readonly place: string | null;
   readonly folder?: string | null;
   readonly isChangeKept?: boolean;
+  readonly isTextSaved?: boolean;
 };
 
 type ChangesParams = {
@@ -79,7 +80,7 @@ type RowsParams = {
 const shownRowsOf = ({ lines }: RowsParams): number => {
   let changed = 0;
   const end = lines.findIndex((line) => {
-    changed += line.change === 'same' ? 0 : 1;
+    changed += line.change === 'add' || line.change === 'del' ? 1 : 0;
     return changed > CHANGES_UP_TO;
   });
   return end === -1 ? lines.length : end;
@@ -94,7 +95,7 @@ const pathInsideOf = ({ path, folder }: PathParams): string =>
   folder !== null && path.startsWith(`${folder}/`) ? path.slice(folder.length + 1) : path;
 
 const hasUnseenLine = ({ lines }: ChangesParams): boolean =>
-  lines.some((line) => hasUnseenCharacters({ text: line.text }));
+  lines.some((line) => line.kind !== 'note' && hasUnseenCharacters({ text: line.text }));
 
 export const useCommandReading = ({
   id,
@@ -102,6 +103,7 @@ export const useCommandReading = ({
   place,
   folder = null,
   isChangeKept = false,
+  isTextSaved = true,
 }: Params): CommandReading => {
   const { text, edit, runNote, isOutsideSandbox } = request;
   const [columns, setColumns] = useState(COLUMNS_BEFORE_MEASURE);
@@ -137,7 +139,8 @@ export const useCommandReading = ({
   const isHidden = isLong && !isRevealed;
   const isScrolling = isRevealed && lines.length > SCROLLS_FROM;
   const isEndUnread = isScrolling && endKey !== key;
-  const isWhole = !shouldReadAll || (!isHidden && !isEndUnread);
+  const canSkipTheRest = !shouldReadAll && isTextSaved;
+  const isWhole = canSkipTheRest || (!isHidden && !isEndUnread);
   const drawnKey = isInView && isWhole ? key : null;
   const isSettled = useSettledKey({ key: drawnKey });
   const setInView = useCallback(
@@ -164,7 +167,7 @@ export const useCommandReading = ({
     isKeyAllowed: !isLong && !hasUnseen && !isOutsideSandbox,
     isRevealed,
     hasUnseen,
-    note: shouldReadAll ? readNote : null,
+    note: canSkipTheRest ? null : readNote,
     showAllLabel: isHidden ? `Show all ${lines.length} lines` : null,
     showAll: () => setShownKey(key),
     reachEnd: () => setEndKey(key),

@@ -1,3 +1,4 @@
+import type { AutoMergeNow } from '@goodboy/core/review-source';
 import type { PullRequestEnd } from './branchFacts/pullRequestEnd';
 import type { RangeCommit } from '../../../features/worktree/rangeCommit';
 import type {
@@ -350,6 +351,11 @@ export type PerformHostActionParams = Readonly<{
   isConfirmed?: boolean;
 }>;
 
+export type AutoMergeRefusalParams = Readonly<{
+  sessionId: SessionId;
+  mountId: string;
+}>;
+
 export type TurnOnAutoMergeParams = Readonly<{
   sessionId: SessionId;
   mountId: string;
@@ -360,6 +366,14 @@ export type TurnOnAutoMergeParams = Readonly<{
 
 export type TurnOnAutoMergeOutcome =
   Readonly<{ kind: 'on' }> | Readonly<{ kind: 'off'; message: string }>;
+
+export type AutoMergeTargetParams = Readonly<{
+  sessionId: SessionId;
+  mountId: string;
+  number: number;
+  projectId: string | null;
+  url: string | null;
+}>;
 
 export type ScribePublication =
   | Readonly<{
@@ -578,7 +592,10 @@ export type AutoPorts = Readonly<{
   readRunOutcome: (params: ReadRunOutcomeParams) => Promise<RunOutcome | null>;
   publishScribePullRequest: (params: PublishScribeParams) => Promise<ScribePublication>;
   performHostAction: (params: PerformHostActionParams) => Promise<HostActionOutcome>;
+  autoMergeRefusalOf: (params: AutoMergeRefusalParams) => string | null;
   turnOnAutoMerge: (params: TurnOnAutoMergeParams) => Promise<TurnOnAutoMergeOutcome>;
+  readAutoMerge: (params: AutoMergeTargetParams) => Promise<AutoMergeNow>;
+  cancelAutoMerge: (params: AutoMergeTargetParams) => Promise<void>;
   pushBranch: (params: PushBranchParams) => Promise<PushBranchOutcome>;
   createBackup: (params: CreateBackupParams) => Promise<string>;
   restoreBackup: (params: RestoreBackupParams) => Promise<RestoreBackupOutcome>;

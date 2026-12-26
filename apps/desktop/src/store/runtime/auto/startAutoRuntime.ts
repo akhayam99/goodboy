@@ -1,46 +1,29 @@
 import { activeLeadOnMount, mountsOfLeadOf } from './mountGuard/activeLeadOnMount';
 import { withMountsReserved } from './mountGuard/withMountsReserved';
 import { CHECK_STATE } from '../../slices/notifications/errorRecovery';
-import { listAutoTreesToRecover, type Database } from '@goodboy/db';
+import { listAutoTreesToRecover, type AutoTree, type Database } from '@goodboy/db';
+import { sessionById } from '../../slices/sessions/sessionIndex';
+import { isSessionGone } from './close/closeOrphanTree';
 import { brandId, type AutoDelegationId, type AutoTreeId, type WorkspaceId } from '@goodboy/types';
 import { registerAutoDrivePort } from '../../../features/auto/autoDrivePort';
-import {
-  currentAutoChildTurnPort,
-  registerAutoChildTurnPort,
-} from '../../../features/auto/autoChildTurnPort';
-import {
-  currentAutoUserTurnPort,
-  registerAutoUserTurnPort,
-} from '../../../features/auto/autoUserTurnPort';
+import { registerAutoChildTurnPort } from '../../../features/auto/autoChildTurnPort';
+import { registerAutoUserTurnPort } from '../../../features/auto/autoUserTurnPort';
 import { startAutoLimitFold } from '../../../features/auto/startAutoLimitFold';
 import { runDefaultLimitOf } from '../../slices/workflows/runLimit/runDefaultLimitOf';
 import { pausingSessionCapOf } from '../../../features/budget/pausingSessionCapOf';
-import {
-  currentChecksRerunPort,
-  registerChecksRerunPort,
-} from '../../../features/auto/checksRerunPort';
-import {
-  currentDelegationDecisionPort,
-  registerDelegationDecisionPort,
-} from '../../../features/auto/delegationDecisionPort';
-import { currentPublishPort, registerPublishPort } from '../../../features/auto/publishPort';
-import {
-  currentAskAnswerPort,
-  registerAskAnswerPort,
-  type AskAnswerParams,
-} from '../../../features/auto/askAnswerPort';
-import { currentSendNowPort, registerSendNowPort } from '../../../features/auto/sendNowPort';
-import { currentTreeRetryPort, registerTreeRetryPort } from '../../../features/auto/treeRetryPort';
-import { currentWithdrawPort, registerWithdrawPort } from '../../../features/auto/withdrawPort';
-import { currentTreeStopPort, registerTreeStopPort } from '../../../features/auto/treeStopPort';
+import { registerChecksRerunPort } from '../../../features/auto/checksRerunPort';
+import { registerDelegationDecisionPort } from '../../../features/auto/delegationDecisionPort';
+import { registerPublishPort } from '../../../features/auto/publishPort';
+import { registerAskAnswerPort } from '../../../features/auto/askAnswerPort';
+import { registerSendNowPort } from '../../../features/auto/sendNowPort';
+import { registerTreeRetryPort } from '../../../features/auto/treeRetryPort';
+import { registerWithdrawPort } from '../../../features/auto/withdrawPort';
+import { registerTreeStopPort } from '../../../features/auto/treeStopPort';
 import {
   AUTO_BRIDGE_EVENT,
   type AutoArtifactsChanged,
   type AutoBridgeBus,
-  type AutoBridgePorts,
 } from '../../../features/auto/bridge/autoBridgeProtocol';
-import { createAutoBridgeClient } from '../../../features/auto/bridge/createAutoBridgeClient';
-import { serveAutoBridge } from '../../../features/auto/bridge/serveAutoBridge';
 import { tauriAutoBridgeBus } from '../../../features/auto/bridge/tauriAutoBridgeBus';
 import { isMainWindow } from '../../../features/workspace/window';
 import { tauriDatabase } from '../../../shared/lib/db';
@@ -53,10 +36,14 @@ import { makeAutoRuntime } from './makeAutoRuntime';
 import type { SleepParams } from './startDeliveredTurn';
 import { createPushSweep, type PushSweepErrorParams } from './settledPush/createPushSweep';
 import { createAskAnswerer } from './asks/createAskAnswerer';
+import { registerMergeGuardPort } from '../../../features/auto/mergeGuardPort';
+import { guardBranchPush } from './asks/mergeHold/guardBranchPush';
+import { createMergeCheck } from './asks/mergeHold/createMergeCheck';
 import {
   startAutoTree,
   startAutoTrees,
   type SessionCapParams,
+  type SessionHereParams,
   type WorkspaceLimitParams,
 } from './startAutoTrees';
 
@@ -64,91 +51,6 @@ const AUTO_TICK_MS = 15_000;
 
 const LEAD_BUSY_TEXT =
   'Another Lead is running on this folder. Your message was not sent: go to the running Lead, or wait until it rests.';
-
-const NO_RUNTIME = "The Lead isn't running in the main window.";
-
-type PortParams<Port> = {
-  readonly port: Port | null;
-};
-
-const requirePort = <Port>({ port }: PortParams<Port>): Port => {
-  if (port === null) {
-    throw new Error(NO_RUNTIME);
-  }
-  return port;
-};
-
-const REGISTERED_PORTS: AutoBridgePorts = {
-  stop: (params) => requirePort({ port: currentTreeStopPort() })(params),
-  retry: (params) => requirePort({ port: currentTreeRetryPort() })(params),
-  sendNow: ({ treeId, rowId }) => requirePort({ port: currentSendNowPort() })({ treeId, rowId }),
-  withdraw: ({ treeId, rowId }) => requirePort({ port: currentWithdrawPort() })({ treeId, rowId }),
-  userTurn: (params) => requirePort({ port: currentAutoUserTurnPort() })(params),
-  childTurn: ({
-    agentId,
-    sessionId,
-    text,
-    from,
-    hasFiles,
-    isBusy,
-    deliveryId,
-    permissionOnceAllows,
-    isPermissionAnswer,
-  }) =>
-    requirePort({ port: currentAutoChildTurnPort() })({
-      agentId,
-      sessionId,
-      text,
-      from,
-      hasFiles,
-      isBusy,
-      deliveryId,
-      permissionOnceAllows,
-      isPermissionAnswer,
-    }),
-  decision: (params) => requirePort({ port: currentDelegationDecisionPort() })(params),
-  answerAsk: ({ askId, answer }: AskAnswerParams) =>
-    requirePort({ port: currentAskAnswerPort() })({ askId, answer }),
-  rerunChecks: (params) => requirePort({ port: currentChecksRerunPort() })(params),
-  publish: (params) => requirePort({ port: currentPublishPort() })(params),
-};
-
-type ForwardParams = {
-  readonly bus: AutoBridgeBus;
-};
-
-const forwardToMain = async ({ bus }: ForwardParams): Promise<() => void> => {
-  const client = await createAutoBridgeClient({ bus, newId: () => crypto.randomUUID() });
-  registerTreeStopPort({ port: client.ports.stop });
-  registerTreeRetryPort({ port: client.ports.retry });
-  registerSendNowPort({ port: client.ports.sendNow });
-  registerWithdrawPort({ port: client.ports.withdraw });
-  registerChecksRerunPort({ port: client.ports.rerunChecks });
-  registerPublishPort({ port: client.ports.publish });
-  registerDelegationDecisionPort({ port: client.ports.decision });
-  registerAskAnswerPort({ port: client.ports.answerAsk });
-  registerAutoUserTurnPort({ port: client.ports.userTurn });
-  registerAutoChildTurnPort({ port: client.ports.childTurn });
-  const unfollow = await followArtifactAnnouncements({
-    bus,
-    get: useAppStore.getState,
-    set: useAppStore.setState,
-  });
-  return () => {
-    unfollow();
-    client.close();
-    registerTreeStopPort({ port: null });
-    registerTreeRetryPort({ port: null });
-    registerSendNowPort({ port: null });
-    registerWithdrawPort({ port: null });
-    registerChecksRerunPort({ port: null });
-    registerPublishPort({ port: null });
-    registerDelegationDecisionPort({ port: null });
-    registerAskAnswerPort({ port: null });
-    registerAutoUserTurnPort({ port: null });
-    registerAutoChildTurnPort({ port: null });
-  };
-};
 
 const sleep = ({ ms }: SleepParams): Promise<void> =>
   new Promise((resolve) => {
@@ -171,11 +73,8 @@ export const startAutoRuntime = async ({
   isMain = isMainWindow(),
 }: StartAutoRuntimeParams = {}): Promise<() => void> => {
   await readLaunchId();
-  if (!isMain) {
-    return forwardToMain({ bus });
-  }
   const getState = useAppStore.getState;
-  const stopLimitFold = startAutoLimitFold();
+  const stopLimitFold = isMain ? startAutoLimitFold() : () => undefined;
   const holder: { runtime: AutoRuntime | null } = { runtime: null };
   const runtimeOf = (): AutoRuntime => {
     holder.runtime ??= makeAutoRuntime({
@@ -200,6 +99,7 @@ export const startAutoRuntime = async ({
       }),
   });
   registerAskAnswerPort({ port: createAskAnswerer({ runtimeOf }) });
+  registerMergeGuardPort({ port: guardBranchPush({ ctxOf: () => runtimeOf().ctx }) });
   registerTreeStopPort({
     port: async ({ treeId }) => {
       const outcome = await runtimeOf().stop(brandId<AutoTreeId>({ value: treeId }));
@@ -268,17 +168,6 @@ export const startAutoRuntime = async ({
         delegationIds: delegationIds.map((value) => brandId<AutoDelegationId>({ value })),
       }),
   });
-  const unserve = await serveAutoBridge({
-    bus,
-    ports: REGISTERED_PORTS,
-    onError: (error) => {
-      void getState().reportError({
-        recovery: CHECK_STATE,
-        title: "The Lead couldn't answer another window",
-        error,
-      });
-    },
-  });
   const unfollow = await followArtifactAnnouncements({
     bus,
     get: getState,
@@ -286,7 +175,6 @@ export const startAutoRuntime = async ({
   });
   const unregister = (): void => {
     stopLimitFold();
-    unserve();
     unfollow();
     registerChecksRerunPort({ port: null });
     registerPublishPort({ port: null });
@@ -298,6 +186,7 @@ export const startAutoRuntime = async ({
     registerAutoDrivePort({ port: null });
     registerDelegationDecisionPort({ port: null });
     registerAskAnswerPort({ port: null });
+    registerMergeGuardPort({ port: null });
     registerTreeStopPort({ port: null });
     holder.runtime = null;
   };
@@ -375,7 +264,7 @@ export const startAutoRuntime = async ({
             agent: { agentId, sessionId, workspaceId },
             ...treeCaps,
           });
-          return runtime.say({
+          const said = await runtime.say({
             treeId: started.tree.id,
             text,
             ...(images !== undefined && { images }),
@@ -385,6 +274,7 @@ export const startAutoRuntime = async ({
             ...(origin !== undefined && { origin }),
             ...(userText !== undefined && { userText }),
           });
+          return { said, treeId: started.tree.id };
         },
       });
       if ('rootAgentId' in turn) {
@@ -396,7 +286,7 @@ export const startAutoRuntime = async ({
         });
         return 'busy';
       }
-      const outcome = turn;
+      const outcome = turn.said;
       if (outcome.kind !== 'queued') {
         return 'lost';
       }
@@ -408,14 +298,23 @@ export const startAutoRuntime = async ({
       return 'queued';
     },
   });
-  const recovered = new Set<string>();
-  const tickTree = async (treeId: AutoTreeId): Promise<void> => {
-    if (recovered.has(treeId)) {
-      await runtime.drive(treeId);
+  const recovered = new Set<AutoTreeId>();
+  const isSessionHere = ({ sessionId }: SessionHereParams): boolean =>
+    sessionById(getState().sessions, sessionId) !== undefined;
+  const tickTree = async (tree: AutoTree): Promise<void> => {
+    if (!isSessionHere({ sessionId: tree.sessionId })) {
+      recovered.delete(tree.id);
+      if (isMain && (await isSessionGone({ ctx: runtime.ctx, tree }))) {
+        await runtime.recover(tree.id);
+      }
       return;
     }
-    if (await runtime.recover(treeId)) {
-      recovered.add(treeId);
+    if (recovered.has(tree.id)) {
+      await runtime.drive(tree.id);
+      return;
+    }
+    if (await runtime.recover(tree.id)) {
+      recovered.add(tree.id);
     }
   };
   const sweepPushes = createPushSweep({
@@ -428,11 +327,24 @@ export const startAutoRuntime = async ({
       });
     },
   });
+  const checkMerges = createMergeCheck({
+    ctx: runtime.ctx,
+    isTreeHere: ({ sessionId }) => isMain || isSessionHere({ sessionId }),
+  });
   const tick = async (): Promise<void> => {
-    void sweepPushes();
-    await startAutoTrees({ ctx: runtime.ctx, ...treeCaps });
+    void checkMerges().catch((error: unknown) => {
+      void getState().reportError({
+        recovery: CHECK_STATE,
+        title: 'The Lead hit a problem',
+        error,
+      });
+    });
+    if (isMain) {
+      void sweepPushes();
+    }
+    await startAutoTrees({ ctx: runtime.ctx, isSessionHere, ...treeCaps });
     const trees = await listAutoTreesToRecover({ db });
-    await Promise.all(trees.map((tree) => tickTree(tree.id)));
+    await Promise.all(trees.map((tree) => tickTree(tree)));
   };
   let isTicking = false;
   const run = (): void => {
@@ -453,9 +365,15 @@ export const startAutoRuntime = async ({
       });
   };
   run();
+  const stopFollowingBoard = useAppStore.subscribe((now, before) => {
+    if (now.boardReady && !before.boardReady) {
+      run();
+    }
+  });
   const stopPoll = startPoll({ run, everyMs: tickMs, gate: 'always', isImmediate: false });
   return () => {
     stopPoll();
+    stopFollowingBoard();
     unregister();
   };
 };

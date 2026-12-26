@@ -1,15 +1,15 @@
 import { createBaseHtml } from '../html/createBaseHtml.mjs';
 import { createMascot } from '../html/createMascot.mjs';
 
-export const createAvatarHtml = ({ format, accent, mascotBase64 }) =>
+export const createAvatarHtml = ({ format, tileColor, mascotBase64 }) =>
   createBaseHtml({
     width: format.width,
     height: format.height,
-    accent,
+    accent: '#fff',
     bodyClass: 'avatar',
     content: createMascot({ className: 'mascot', mascotBase64 }),
     extraCss: `
-    body { display: grid; place-items: center; padding: 18% }
-    .mascot { width: 60vh; height: 60vh }
+    body { display: grid; place-items: center; background: ${tileColor} }
+    .mascot { width: 70vh; height: 70vh }
   `,
   });

@@ -70,6 +70,7 @@ export {
   isPullRequestPortError,
   isPullRequestPortUnsupported,
   requirePullRequestCapability,
+  type AutoMergeNow,
   type PullRequestCapability,
   type PullRequestComment,
   type PullRequestFailureKind,

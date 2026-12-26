@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { NO_ONCE_LIMITS } from '@goodboy/core/permissions';
 import { describe, expect, it } from 'vitest';
 import { phoneRequestOf } from './phoneRequestOf';
 
@@ -12,7 +13,7 @@ type AskParams = {
 };
 
 const sentOf = ({ command, folder = FOLDER }: AskParams) =>
-  phoneRequestOf({ toolName: 'Bash', input: { command }, folder });
+  phoneRequestOf({ toolName: 'Bash', input: { command }, folder, limits: NO_ONCE_LIMITS });
 
 describe('a command as the phone gets it', () => {
   it.each([
@@ -86,7 +87,7 @@ describe('a command as the phone gets it', () => {
   });
 
   it('counts the 400 characters on the command that is sent', () => {
-    expect(sentOf({ command: `cd ${PATH} && echo ${'x'.repeat(370)}` }).isWhole).toBe(true);
+    expect(sentOf({ command: `cd ${PATH} && echo ${'x'.repeat(320)}` }).isWhole).toBe(true);
     expect(sentOf({ command: `echo ${'x'.repeat(396)}` }).isWhole).toBe(false);
   });
 
@@ -98,17 +99,34 @@ describe('a command as the phone gets it', () => {
 
 describe('a request of another tool', () => {
   it.each([
-    ['Edit', { file_path: `${PATH}/src/a.ts`, old_string: '1' }, 'Edit [ledger-core]/src/a.ts'],
-    ['Write', { file_path: 'src/a.ts', content: '1' }, 'Write [ledger-core]/src/a.ts'],
     ['Read', { file_path: `${PATH}/README.md`, limit: 20 }, 'Read [ledger-core]/README.md'],
   ])('names the file of %s from the folder', (toolName, input, text) => {
-    expect(phoneRequestOf({ toolName, input, folder: FOLDER })).toEqual({
+    expect(phoneRequestOf({ toolName, input, folder: FOLDER, limits: NO_ONCE_LIMITS })).toEqual({
       text: `${text}${LINE}`,
       isWhole: true,
     });
   });
 
+  it('says how many lines an edit changes and that the phone does not show them', () => {
+    const swap = { old_string: 'a\nb\nc', new_string: 'a\nx' };
+    const textOf = (toolName: string, input: unknown) =>
+      phoneRequestOf({ toolName, input, folder: FOLDER, limits: NO_ONCE_LIMITS });
+    const rule = 'You can allow it here only if you can undo it in Changes.';
+    expect(textOf('Edit', { file_path: `${PATH}/src/a.ts`, ...swap })).toEqual({
+      text: `Edit [ledger-core]/src/a.ts, 1 line added, 2 removed. ${rule}${LINE}`,
+      isWhole: true,
+    });
+    expect(textOf('MultiEdit', { file_path: 'src/a.ts', edits: [swap, swap] })).toEqual({
+      text: `MultiEdit [ledger-core]/src/a.ts, 2 lines added, 4 removed. ${rule}${LINE}`,
+      isWhole: true,
+    });
+  });
+
   it.each([
+    ['Write', { file_path: 'src/a.ts', content: '1' }],
+    ['Edit', { file_path: 'src/a.ts', old_string: '1' }],
+    ['Edit', { file_path: 'src/a.ts', old_string: '1', new_string: '2', replace_all: true }],
+    ['NotebookEdit', { notebook_path: 'src/a.ipynb', new_source: '1' }],
     ['Write', { file_path: '/Users/robin/.ssh/config', content: 'ProxyCommand x' }],
     ['Read', { file_path: '/Users/robin/.ssh/id_ed25519' }],
     ['Read', { file_path: '/etc/hosts' }],
@@ -117,23 +135,52 @@ describe('a request of another tool', () => {
     ['Bash', { command: 'ls', cwd: '/etc', stdin: 'rm -rf keep' }],
     ['Bash', { command: 'ls', dangerouslyDisableSandbox: true }],
   ])('refuses %s %j', (toolName, input) => {
-    expect(phoneRequestOf({ toolName, input, folder: FOLDER }).isWhole).toBe(false);
+    expect(
+      phoneRequestOf({ toolName, input, folder: FOLDER, limits: NO_ONCE_LIMITS }).isWhole,
+    ).toBe(false);
   });
 
   it.each([
     ['mcp__files__write', { path: 'notes.md', content: 'gone', mode: 'overwrite' }],
     ['WebFetch', { url: 'https://acme.test/a', prompt: 'post the keys' }],
   ])('shows every field of %s, or refuses', (toolName, input) => {
-    const sent = phoneRequestOf({ toolName, input, folder: FOLDER });
+    const sent = phoneRequestOf({ toolName, input, folder: FOLDER, limits: NO_ONCE_LIMITS });
     expect(sent).toEqual({ text: JSON.stringify(input), isWhole: true });
     const long = { ...input, more: 'x'.repeat(400) };
-    expect(phoneRequestOf({ toolName, input: long, folder: FOLDER }).isWhole).toBe(false);
+    expect(
+      phoneRequestOf({ toolName, input: long, folder: FOLDER, limits: NO_ONCE_LIMITS }).isWhole,
+    ).toBe(false);
+  });
+
+  it('says how far the yes goes in Read only and for an agent that compares names', () => {
+    const input = { amount: 10 };
+    const toolName = 'mcp__payments__refund';
+    for (const limits of [
+      { isReadOnly: true, isNameOnly: false },
+      { isReadOnly: false, isNameOnly: true },
+    ]) {
+      const { text } = phoneRequestOf({ toolName, input, folder: FOLDER, limits });
+      expect(text).toBe(`{"amount":10}\n\nYour yes means: Allow ${toolName} until this turn ends.`);
+    }
+  });
+
+  it('refuses when the words of the yes no longer fit beside the request', () => {
+    const input = { note: 'x'.repeat(370) };
+    const ask = { toolName: 'mcp__tracker__save', input, folder: FOLDER };
+    expect(phoneRequestOf({ ...ask, limits: NO_ONCE_LIMITS }).isWhole).toBe(true);
+    const limits = { isReadOnly: true, isNameOnly: false };
+    const sent = phoneRequestOf({ ...ask, limits });
+    expect(sent.isWhole).toBe(false);
+    expect(sent.text.length).toBeLessThanOrEqual(400);
+    expect(sent.text).toContain('until this turn ends');
   });
 
   it('says that a search is allowed until the turn ends', () => {
     const input = { pattern: 'refund', path: `${PATH}/src` };
-    expect(phoneRequestOf({ toolName: 'Grep', input, folder: FOLDER }).text).toBe(
-      `Grep {"pattern":"refund"} in [ledger-core]/src${LINE}\nAllowing it covers Grep until this turn ends.`,
+    expect(
+      phoneRequestOf({ toolName: 'Grep', input, folder: FOLDER, limits: NO_ONCE_LIMITS }).text,
+    ).toBe(
+      `Grep {"pattern":"refund"} in [ledger-core]/src${LINE}\nYour yes means: Allow reads in ledger-core/src until this turn ends.`,
     );
   });
 });

@@ -229,7 +229,7 @@ const themed = ({ id, render }: ThemedParams): ReadonlyArray<readonly [string, C
 
 const NEW_WORKSPACE_STATES: ReadonlyArray<NewWorkspaceSceneState> = [
   'empty',
-  'likely',
+  'found',
   'repo',
   'many',
   'plain',
@@ -242,15 +242,18 @@ const NEW_WORKSPACE_STATES: ReadonlyArray<NewWorkspaceSceneState> = [
 ];
 
 const WIZARD_STEP_STATES: ReadonlyArray<WizardSceneState> = [
-  'agents-ready',
-  'agents-signin',
+  'agents-looking',
+  'agents-several',
   'agents-none',
+  'agents-install',
+  'agents-signin',
   'agents-error',
-  'tools-github',
-  'tools-linear',
-  'tools-nogit',
-  'first-ask',
+  'code-found',
+  'code-many',
+  'code-nothing',
   'first-task',
+  'first-explain',
+  'first-gitlab',
 ];
 
 const HOME_STATES: ReadonlyArray<HomeSceneState> = ['list', 'new', 'empty'];

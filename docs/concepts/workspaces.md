@@ -16,7 +16,7 @@ if you want, its own connection to a tool.
 ## Create a workspace
 
 Every door says **New workspace** (Home, the switcher, Search or run, the menu
-bar) and opens one form, with **Start from scratch** inside it. The form sets up
+bar) and opens one form, with **Start a new one** inside it. The form sets up
 the folders of one workspace; they are not kinds of workspace, and a workspace
 never links to another one ([ADR 001](../adr/001-workspace-project-rename.md)).
 
@@ -45,7 +45,7 @@ the form made beforehand, the name, the folders and the folders to move here:
    other workspace), and a folder another workspace holds, before touching the
    disk.
 2. It runs `git init` for a plain folder you chose to track, or creates the
-   folder for Start from scratch, before any database write. A git failure
+   folder for Start a new one, before any database write. A git failure
    writes nothing and shows git's message.
 3. It writes the workspace, every folder, a new folder's first-lap phase and a
    plain folder's face in one transaction (`insertWorkspaceWithProjects`). A

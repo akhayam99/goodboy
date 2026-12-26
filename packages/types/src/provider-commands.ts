@@ -9,6 +9,7 @@ export type ProviderPlatformCommands = {
 };
 
 export type ProviderLifecycleCommands = {
+  readonly installSourceUrl: string;
   readonly install: ProviderPlatformCommands;
   readonly update?: ProviderPlatformCommands;
   readonly login?: string;

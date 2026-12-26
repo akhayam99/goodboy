@@ -308,6 +308,36 @@ describe('a press right after an answer', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull(), WAIT);
   });
 
+  it('turns the open card into the answer that is not sent, never into a request that is over', async () => {
+    seed();
+    mount();
+    const card = await armed(ROUND);
+    const [question] = store.getState().sessionOpenQuestions[older.id] ?? [];
+    if (question === undefined) {
+      throw new Error('the seed holds no question');
+    }
+
+    act(() =>
+      store.setState((state) => ({
+        sessionOpenQuestions: { ...state.sessionOpenQuestions, [older.id]: [] },
+        pendingOpenQuestionDeliveries: {
+          [older.id]: {
+            attemptId: 'attempt-1',
+            pairs: [{ id: question.id, text: question.text, answer: 'Only the total' }],
+            askingAgentIds: [null],
+            error: 'The agent did not start. What you answered is kept.',
+          },
+        },
+      })),
+    );
+
+    await screen.findByRole('button', { name: 'Send again' }, WAIT);
+    expect(screen.queryByText('This no longer waits for you.')).toBeNull();
+    screen.getByText('Answer not sent');
+    expect(sentence()).toBe('Home. Two things wait for you.');
+    expect(card.isConnected).toBe(true);
+  });
+
   it('shows an answer that never reached the agent, counts it, and sends it again', async () => {
     seed();
     const retryOpenQuestionDelivery = vi.fn(async () => {
@@ -327,7 +357,7 @@ describe('a press right after an answer', () => {
             },
           ],
           askingAgentIds: [null],
-          error: 'The agent did not start. Your answers are kept.',
+          error: 'The agent did not start. What you answered is kept.',
         },
       },
     });

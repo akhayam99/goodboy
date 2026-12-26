@@ -1,3 +1,4 @@
+import type { AutoMergeNow } from '@goodboy/core/review-source';
 import type { RangeCommit } from '../../../../features/worktree/rangeCommit';
 import { isPullRequestLive } from '@goodboy/core/auto';
 import type {
@@ -36,6 +37,7 @@ import type {
   ListChecksParams,
   PerformHostActionParams,
   PublishScribeParams,
+  AutoMergeTargetParams,
   TurnOnAutoMergeOutcome,
   TurnOnAutoMergeParams,
   PushBranchOutcome,
@@ -248,6 +250,11 @@ export type FakePorts = AutoPorts &
     setHostActionOutcome: (next: (params: PerformHostActionParams) => HostActionOutcome) => void;
     autoMerges: Array<TurnOnAutoMergeParams>;
     setAutoMergeOutcome: (next: TurnOnAutoMergeOutcome | Error) => void;
+    setAutoMergeRefusal: (next: string | null) => void;
+    autoMergesOff: Array<AutoMergeTargetParams>;
+    autoMergeNow: () => AutoMergeNow;
+    setAutoMergeNow: (next: Partial<AutoMergeNow>) => void;
+    setAutoMergeReadFailure: (next: Error | null) => void;
     setPublications: (next: ReadonlyArray<ScribePublication>) => void;
     pushes: Array<PushBranchParams>;
     setPushOutcomes: (next: ReadonlyArray<PushBranchOutcome | Error>) => void;
@@ -349,6 +356,10 @@ export const makeFakePorts = ({
     line: `Did ${action.kind}`,
   });
   const autoMerges: Array<TurnOnAutoMergeParams> = [];
+  const autoMergesOff: Array<AutoMergeTargetParams> = [];
+  let autoMergeNow: AutoMergeNow = { isOpen: true, isOn: false, headSha: null, enabledAt: null };
+  let autoMergeReadFailure: Error | null = null;
+  let autoMergeRefusal: string | null = null;
   let autoMergeOutcome: TurnOnAutoMergeOutcome | Error = { kind: 'on' };
   const publicationQueue: Array<ScribePublication> = [];
   const pushes: Array<PushBranchParams> = [];
@@ -730,12 +741,42 @@ export const makeFakePorts = ({
     setAutoMergeOutcome: (next) => {
       autoMergeOutcome = next;
     },
+    setAutoMergeRefusal: (next) => {
+      autoMergeRefusal = next;
+    },
+    autoMergeRefusalOf: () => autoMergeRefusal,
     turnOnAutoMerge: async (params) => {
       autoMerges.push(params);
       if (autoMergeOutcome instanceof Error) {
         throw autoMergeOutcome;
       }
+      if (autoMergeOutcome.kind === 'on') {
+        autoMergeNow = {
+          ...autoMergeNow,
+          isOn: true,
+          headSha: params.sha,
+          enabledAt: `2026-10-07T08:00:0${autoMerges.length}Z`,
+        };
+      }
       return autoMergeOutcome;
+    },
+    autoMergesOff,
+    autoMergeNow: () => autoMergeNow,
+    setAutoMergeNow: (next) => {
+      autoMergeNow = { ...autoMergeNow, ...next };
+    },
+    setAutoMergeReadFailure: (next) => {
+      autoMergeReadFailure = next;
+    },
+    readAutoMerge: async () => {
+      if (autoMergeReadFailure !== null) {
+        throw autoMergeReadFailure;
+      }
+      return autoMergeNow;
+    },
+    cancelAutoMerge: async (params) => {
+      autoMergesOff.push(params);
+      autoMergeNow = { ...autoMergeNow, isOn: false, enabledAt: null };
     },
     pushes,
     setPushOutcomes: (next) => {

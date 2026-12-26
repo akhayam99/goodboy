@@ -340,15 +340,3 @@ export const rewriteDraftWithAgent = (_set: SetFn, get: GetFn) => {
     });
   };
 };
-
-export const dismissHistoryRun = (set: SetFn, _get: GetFn) => {
-  return ({ mountId }: HistoryMountInput): void => {
-    set((state) => {
-      if (state.historyRuns[mountId] === undefined) {
-        return state;
-      }
-      const { [mountId]: _dropped, ...rest } = state.historyRuns;
-      return { historyRuns: rest };
-    });
-  };
-};

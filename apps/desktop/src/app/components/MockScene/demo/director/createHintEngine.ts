@@ -84,6 +84,7 @@ const DWELL_SLACK_MS = 30;
 const POLL_MS = 250;
 const STABLE_FRAMES = 2;
 const ARRIVAL_CAP_MS = 1200;
+const PAGE_SETTLE_MS = 2000;
 
 const WATCHED_EVENTS = ['resize', 'scroll', 'transitionend', 'animationend'] as const;
 
@@ -240,10 +241,10 @@ export const createHintEngine = ({
   const clicked = new Set<string>();
   const clickedElements = new Map<string, Element>();
   const spent = new Set<string>();
-  const chained = new Set<string>();
-  let chainTimer: number | null = null;
   let settling: ReadonlyArray<DemoHint> = [];
-  const scrolled = new Set<string>();
+  const scrolledAt = new Map<string, number>();
+  const shown = new Set<string>();
+  let hasVisitorScrolled = false;
   const baselines = new Map<string, AppStore>();
   let lastSignature = '';
   let shownId: string | null = null;
@@ -343,12 +344,25 @@ export const createHintEngine = ({
       });
     const placement = place();
     const isScrollNeeded = placement.isOffscreen || placement.isCut;
-    if (anchor === null || !isScrollNeeded || scrolled.has(hint.id) || results.isOpen()) {
+    const now = Date.now();
+    const firstAt = scrolledAt.get(hint.id);
+    const hasPageMovedAway =
+      firstAt !== undefined &&
+      shown.has(hint.id) &&
+      placement.isOffscreen &&
+      !hasVisitorScrolled &&
+      now - firstAt < PAGE_SETTLE_MS;
+    const canScroll = firstAt === undefined || hasPageMovedAway;
+    if (anchor === null || !isScrollNeeded || !canScroll || results.isOpen()) {
       return placement;
     }
-    scrolled.add(hint.id);
+    scrolledAt.set(hint.id, firstAt ?? now);
     anchor.scrollIntoView({ block: 'center', inline: 'nearest' });
-    return place();
+    const arrived = place();
+    if (!arrived.isOffscreen) {
+      shown.add(hint.id);
+    }
+    return arrived;
   };
 
   const currentOf = ({ state }: StateParams): Current | undefined => {
@@ -457,26 +471,6 @@ export const createHintEngine = ({
       spent.delete(hintId);
     }
     const isClicked = hintId !== null && clicked.has(hintId);
-    const chain = current?.hint.chain;
-    const isChaining =
-      hintId !== null &&
-      chain !== undefined &&
-      isClicked &&
-      !chained.has(hintId) &&
-      root.querySelector(chain.selector) !== null;
-    if (isChaining && chainTimer === null) {
-      chainTimer = view.setTimeout(() => {
-        chainTimer = null;
-        const target = root.querySelector(chain.selector);
-        const isReady =
-          target instanceof HTMLElement && target.getAttribute('aria-disabled') !== 'true';
-        if (isReady && !(target instanceof HTMLButtonElement && target.disabled)) {
-          chained.add(hintId);
-          target.click();
-        }
-        schedule();
-      }, chain.delayMs);
-    }
     const isPressed =
       hintId !== null &&
       (spent.has(hintId) || (element !== null && clickedElements.get(hintId) === element));
@@ -655,6 +649,15 @@ export const createHintEngine = ({
   for (const type of WATCHED_EVENTS) {
     view.addEventListener(type, schedule, { capture: true, passive: true });
   }
+  for (const type of ['wheel', 'touchmove'] as const) {
+    view.addEventListener(
+      type,
+      () => {
+        hasVisitorScrolled = true;
+      },
+      { capture: true, passive: true, signal: clickListener.signal },
+    );
+  }
   view.addEventListener(
     'click',
     (event) => {
@@ -689,7 +692,9 @@ export const createHintEngine = ({
       isFocusing: isFocusOn = false,
     }) => {
       if (trackedId !== track) {
-        scrolled.clear();
+        scrolledAt.clear();
+        shown.clear();
+        hasVisitorScrolled = false;
       }
       trackedId = track;
       isGuarding = isGuardOn;
@@ -720,14 +725,11 @@ export const createHintEngine = ({
       clicked.clear();
       clickedElements.clear();
       spent.clear();
-      chained.clear();
       hasActedSinceShown = false;
-      if (chainTimer !== null) {
-        view.clearTimeout(chainTimer);
-        chainTimer = null;
-      }
       settling = [];
-      scrolled.clear();
+      scrolledAt.clear();
+      shown.clear();
+      hasVisitorScrolled = false;
       baselines.clear();
       lastSignature = '';
       shownId = null;
@@ -750,9 +752,6 @@ export const createHintEngine = ({
       }
       if (pollTimer !== null) {
         view.clearTimeout(pollTimer);
-      }
-      if (chainTimer !== null) {
-        view.clearTimeout(chainTimer);
       }
       results.dispose();
       unsubscribe();

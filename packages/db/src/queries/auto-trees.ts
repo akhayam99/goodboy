@@ -182,6 +182,10 @@ export const listAutoTreesToRecover = async ({
   const rows = await db.select<TreeRow>(
     `${TREE_SELECT}
      WHERE phase NOT IN ('answering', 'done', 'finished', 'stopped') OR stop_state IN ('requested', 'confirming')
+       OR (phase IN ('answering', 'done') AND EXISTS (
+         SELECT 1 FROM auto_outbox
+         WHERE auto_outbox.tree_id = auto_trees.id AND auto_outbox.generation = auto_trees.generation
+           AND auto_outbox.kind = 'user' AND auto_outbox.state = 'pending'))
      ORDER BY created_at`,
   );
   return rows.map((row) => toTree({ row }));

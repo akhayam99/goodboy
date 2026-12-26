@@ -161,10 +161,6 @@ const GOODBOY_SUBJECT_ALLOWED_SENTENCES: ReadonlyArray<{
   readonly sentence: string;
 }> = [
   {
-    path: 'features/onboarding/OnboardingWizard/steps/AgentsStep.tsx',
-    sentence: 'Goodboy pushes nothing until you say so.',
-  },
-  {
     path: 'features/session/agent-kind.ts',
     sentence: 'a Goodboy plan is a short document',
   },
@@ -439,10 +435,10 @@ describe('on-screen copy stays short and plain', () => {
     );
   });
 
-  it('allows one sentence in the Agents step and no other Goodboy subject there', () => {
+  it('allows one sentence in the brief of an agent and no other Goodboy subject there', () => {
     const rule = RULES.find(({ id }) => id === 'goodboy-subject');
-    const path = 'features/onboarding/OnboardingWizard/steps/AgentsStep.tsx';
-    const allowed = 'One goal in, a reviewed branch out. Goodboy pushes nothing until you say so.';
+    const path = 'features/session/agent-kind.ts';
+    const allowed = 'Keep it short: a Goodboy plan is a short document.';
     expect(rule?.matches({ path, line: 1, prop: 'line', text: allowed })).toBe(false);
     expect(
       rule?.matches({ path, line: 2, prop: 'line', text: 'Goodboy reads every file you open.' }),

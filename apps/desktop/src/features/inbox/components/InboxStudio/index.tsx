@@ -511,13 +511,13 @@ export const InboxStudio = ({
       }
     >
       <InboxList
+        workspaceId={workspaceId}
         totalCount={scopedRecords.length}
         visibleCount={allListed.length + lookupRecords.length}
         connectedCount={connected.length}
         failureCount={failingProviders.length}
         isLoading={isLoading}
         hasFiltersActive={hasFiltersActive}
-        onOpenSettings={openSettings}
         onClearFilters={clearFilters}
       >
         <InboxLookupGroup

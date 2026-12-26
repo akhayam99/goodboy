@@ -1,16 +1,22 @@
-import type { SessionExternalTask } from '@goodboy/types';
+import type { ProjectId, SessionExternalTask } from '@goodboy/types';
+import { isTaskOnBranch } from './isTaskOnBranch';
 
 type Params = {
   readonly tasks: ReadonlyArray<SessionExternalTask>;
+  readonly projectId: ProjectId | null;
   readonly branch: string | null;
   readonly body: string;
 };
 
-export const partOfReferences = ({ tasks, branch, body }: Params): ReadonlyArray<string> => {
+export const partOfReferences = ({
+  tasks,
+  projectId,
+  branch,
+  body,
+}: Params): ReadonlyArray<string> => {
   const lines: Array<string> = [];
   for (const task of tasks) {
-    const taskBranch = task.branch ?? null;
-    if (taskBranch !== null && branch !== null && taskBranch !== branch) {
+    if (!isTaskOnBranch({ task, projectId, branch })) {
       continue;
     }
     const identifier = task.identifier.trim();

@@ -29,6 +29,7 @@ export type SessionDraft = {
   readonly guidance: string | null;
   readonly pickedIssues: ReadonlyArray<IssueCandidate>;
   readonly workflowGoal: string;
+  readonly heldGoal: string;
   readonly workflowId: WorkflowId | null;
   readonly agentPrompt: string;
   readonly projectIds: ReadonlyArray<ProjectId>;
@@ -47,6 +48,7 @@ export const EMPTY_SESSION_DRAFT: SessionDraft = {
   guidance: null,
   pickedIssues: [],
   workflowGoal: '',
+  heldGoal: '',
   workflowId: null,
   agentPrompt: '',
   projectIds: [],

@@ -10,5 +10,5 @@ export type CommandPart = Readonly<{ kind: 'text'; text: string }> | CommandMark
 export type DrawnLine = Readonly<{
   parts: ReadonlyArray<CommandPart>;
   isWrapped: boolean;
-  change?: 'same' | 'add' | 'del';
+  change?: 'same' | 'add' | 'del' | 'note';
 }>;

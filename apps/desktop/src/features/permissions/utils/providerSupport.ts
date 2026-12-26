@@ -1,7 +1,7 @@
 import { modeSupportFor } from '@goodboy/core/permissions';
 import type { ClaudePermissionMode, PermissionRule, ProviderId } from '@goodboy/types';
 import type { Tone } from '@goodboy/ui';
-import { modeCopyOf } from '../modeCopy';
+import { modeCopyOf } from '../../../shared/copy/modeCopy';
 
 export type SupportCell = {
   readonly glyph: '✓' | '≈' | '✕' | '⚠';

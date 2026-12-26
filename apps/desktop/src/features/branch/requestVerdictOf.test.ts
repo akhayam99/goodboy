@@ -233,7 +233,23 @@ const ROWS: ReadonlyArray<Row> = [
 
 describe('requestVerdictOf says one answer for every kind', () => {
   it.each(ROWS)('$name', ({ facts, kind, long, short, tone }) => {
-    expect(verdictOf(facts)).toEqual({ kind, long, short, tone });
+    expect(verdictOf(facts)).toMatchObject({ kind, long, short, tone });
+  });
+
+  it('speaks new words of the same kind, and stays silent when a check ends or time passes', () => {
+    const waiting = { checks: 'pending', checksTotal: 6 } as const;
+    const early = verdictOf({ ...waiting, checksDone: 2 });
+    const late = verdictOf({ ...waiting, checksDone: 5 });
+    const withReview = verdictOf({ ...waiting, checksDone: 5, waitsFor: ['rio-k'] });
+
+    expect(early.long).not.toBe(late.long);
+    expect(late.spoken).toBe(early.spoken);
+    expect(withReview.kind).toBe(late.kind);
+    expect(withReview.spoken).not.toBe(late.spoken);
+    expect(withReview.spoken).toContain('rio-k');
+    expect(verdictOf({ state: 'merged', settledAge: '2h ago' }).spoken).toBe(
+      verdictOf({ state: 'merged', settledAge: '3h ago' }).spoken,
+    );
   });
 
   it('never says ready while the comments are not read', () => {

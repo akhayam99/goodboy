@@ -1,41 +1,18 @@
 import { getSetting, setSetting } from '@goodboy/db';
 import { tauriDatabase } from '../../shared/lib/db';
-import {
-  resumeStep,
-  savedWizardStepOf,
-  type NumberedWizardStepId,
-  type WizardMode,
-  type WizardStepId,
-} from './OnboardingWizard/wizardSteps';
-import type { SetupItemId } from './setupProgress';
+import { savedWizardStepOf, type WizardStepId } from './OnboardingWizard/wizardSteps';
 
-export type OnboardingStepId = SetupItemId | 'profile';
+export type OnboardingStepId = WizardStepId | 'profile';
 
 export type WizardState = 'open' | 'later' | 'done';
 
-export const PROFILE_SUGGESTION = {
-  id: 'profile',
-  title: 'Tell agents about you',
-  why: 'Your role and how much to explain. Optional.',
-} as const satisfies {
-  readonly id: OnboardingStepId;
-  readonly title: string;
-  readonly why: string;
-};
-
 const SETTING_PROGRESS = 'onboarding.progress';
-const SETTING_COLLAPSED = 'onboarding.collapsed';
 const SETTING_FINISHED = 'onboarding.finished';
 const SETTING_WIZARD = 'onboarding.wizard';
 const SETTING_STEP = 'onboarding.step';
 
 export const ONBOARDING_PROGRESS_EVENT = 'goodboy:onboarding-progress';
 export const OPEN_WIZARD_EVENT = 'goodboy:open-onboarding-wizard';
-
-export type OpenWizardDetail = {
-  readonly mode: WizardMode;
-  readonly step?: WizardStepId;
-};
 
 const STEP_IDS: ReadonlyArray<OnboardingStepId> = [
   'agents',
@@ -58,15 +35,13 @@ const WIZARD_VALUE: Readonly<Record<WizardState, string>> = {
 
 type OnboardingCache = {
   completed: ReadonlyArray<OnboardingStepId>;
-  collapsed: boolean;
   finished: boolean;
   wizard: WizardState;
-  step: NumberedWizardStepId | null;
+  step: WizardStepId | null;
 };
 
 const cache: OnboardingCache = {
   completed: [],
-  collapsed: false,
   finished: false,
   wizard: 'open',
   step: null,
@@ -124,15 +99,13 @@ const parseCompleted = (raw: string | null): ReadonlyArray<OnboardingStepId> => 
 };
 
 export const hydrateOnboardingFromDb = async (): Promise<void> => {
-  const [rawProgress, rawCollapsed, rawFinished, rawWizard, rawStep] = await Promise.all([
+  const [rawProgress, rawFinished, rawWizard, rawStep] = await Promise.all([
     getSetting(tauriDatabase, SETTING_PROGRESS),
-    getSetting(tauriDatabase, SETTING_COLLAPSED),
     getSetting(tauriDatabase, SETTING_FINISHED),
     getSetting(tauriDatabase, SETTING_WIZARD),
     getSetting(tauriDatabase, SETTING_STEP),
   ]);
   cache.completed = parseCompleted(rawProgress);
-  cache.collapsed = rawCollapsed === '1';
   cache.finished = rawFinished === '1';
   cache.wizard = parseWizard(rawWizard);
   cache.step = savedWizardStepOf({ raw: rawStep });
@@ -159,8 +132,6 @@ export const markStepComplete = (id: OnboardingStepId): void => {
   announce();
 };
 
-export const isCollapsed = (): boolean => cache.collapsed;
-
 export const isFinished = (): boolean => cache.finished;
 
 export const finish = (): void => {
@@ -174,7 +145,7 @@ export const finish = (): void => {
 
 export const getWizardState = (): WizardState => cache.wizard;
 
-export const getWizardStep = (): NumberedWizardStepId | null => cache.step;
+export const getWizardStep = (): WizardStepId | null => cache.step;
 
 type WizardWriteParams = {
   readonly next: WizardState;
@@ -191,7 +162,7 @@ const writeWizard = async ({ next }: WizardWriteParams): Promise<void> => {
 };
 
 type EnterParams = {
-  readonly step: NumberedWizardStepId;
+  readonly step: WizardStepId;
 };
 
 export const enterWizardStep = async ({ step }: EnterParams): Promise<void> => {
@@ -203,19 +174,9 @@ export const pauseWizard = (): Promise<void> => writeWizard({ next: 'later' });
 
 export const finishWizard = (): Promise<void> => writeWizard({ next: 'done' });
 
-const reopenWizard = (mode: WizardMode, step?: WizardStepId): void => {
+export const resumeSetup = (): void => {
   if (cache.wizard !== 'open') {
     void writeWizard({ next: 'open' });
   }
-  const detail: OpenWizardDetail = step === undefined ? { mode } : { mode, step };
-  window.dispatchEvent(new CustomEvent(OPEN_WIZARD_EVENT, { detail }));
-};
-
-type ResumeSetupParams = {
-  readonly step?: NumberedWizardStepId;
-  readonly hasWorkspace: boolean;
-};
-
-export const resumeSetup = ({ step, hasWorkspace }: ResumeSetupParams): void => {
-  reopenWizard('setup', step ?? resumeStep({ saved: cache.step, hasWorkspace }));
+  window.dispatchEvent(new CustomEvent(OPEN_WIZARD_EVENT));
 };

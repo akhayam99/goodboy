@@ -32,7 +32,7 @@ export type ApplyAutoBlockOutcome =
   | Readonly<{ kind: 'applied'; action: AutoBlock['action'] }>
   | Readonly<{ kind: 'refused'; action: string; code: string }>;
 
-const SILENT_CODES: ReadonlyArray<string> = ['tree_stopped', 'generation_changed'];
+const SILENT_CODES: ReadonlyArray<string> = ['tree_stopped', 'generation_changed', 'not_owner'];
 const INVALID_BLOCK_CODE: AutoRefusalCode = 'spec_invalid';
 
 type GrantParams = {

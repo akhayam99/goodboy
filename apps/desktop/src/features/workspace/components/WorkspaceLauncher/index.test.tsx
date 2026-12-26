@@ -37,7 +37,6 @@ import {
   enterWizardStep,
   finishWizard,
   hydrateOnboardingFromDb,
-  markStepComplete,
   pauseWizard,
 } from '../../../onboarding/onboardingSettings';
 import { WorkspaceLauncher } from './index';
@@ -112,6 +111,7 @@ beforeEach(async () => {
       return { workspace, projects, movedSessionCount: 0 };
     });
   stubStoryInvoke({
+    find_code_folders: { lookedIn: [], cut: null, folders: [] },
     validate_git_repo: NOTES_CHECK,
     scan_child_repos: [],
     repo_identity: { rootCommits: [], remoteUrl: null },
@@ -298,9 +298,9 @@ describe('Workspaces', () => {
     renderHome({ isCreating: true, onCloseCreate });
 
     dialog.picks = [NOTES];
-    fireEvent.click(await screen.findByRole('button', { name: /choose folder/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Choose a folder/ }));
     await screen.findByRole('list', { name: 'Projects' });
-    fireEvent.click(screen.getByRole('button', { name: /create workspace/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Create workspace/ }));
 
     await waitFor(() => expect(onCloseCreate).toHaveBeenCalledOnce());
     expect(onOpenWizard).not.toHaveBeenCalled();
@@ -323,9 +323,9 @@ describe('Workspaces', () => {
     renderHome({ isCreating: true, onCloseCreate });
 
     dialog.picks = [NOTES];
-    fireEvent.click(await screen.findByRole('button', { name: /choose folder/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Choose a folder/ }));
     await screen.findByRole('list', { name: 'Projects' });
-    fireEvent.click(screen.getByRole('button', { name: /create workspace/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Create workspace/ }));
 
     await waitFor(() => expect(onCloseCreate).toHaveBeenCalledOnce());
   });
@@ -401,8 +401,7 @@ describe('Workspaces with no workspace yet', () => {
     useAppStore.setState({ workspaces: [], projects: [] });
   });
 
-  it('says so and offers Resume setup at the step setup paused on', async () => {
-    markStepComplete('agents');
+  it('says so and offers Resume setup, with where it stopped', async () => {
     await enterWizardStep({ step: 'workspace' });
     await act(async () => {
       await pauseWizard();
@@ -410,14 +409,11 @@ describe('Workspaces with no workspace yet', () => {
     renderHome();
 
     expect(screen.getByRole('heading', { name: 'No workspace yet' })).toBeDefined();
-    expect(screen.getByText('Setup paused at Workspace · 1 of 3 done')).toBeDefined();
+    expect(screen.getByText('Setup stopped at your agent.')).toBeDefined();
 
     fireEvent.click(screen.getByRole('button', { name: 'Resume setup' }));
 
     expect(onOpenWizard).toHaveBeenCalledOnce();
-    expect(onOpenWizard.mock.lastCall?.[0]).toMatchObject({
-      detail: { mode: 'setup', step: 'workspace' },
-    });
   });
 
   it('offers only New workspace once setup is done', async () => {

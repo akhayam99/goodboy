@@ -39,6 +39,7 @@ const copilotRowOf = ({ status, auth = null }: Params) => {
     connect: INITIAL_CONNECT_MAP.copilot,
     check: CHECK,
     authReason: auth?.reason ?? null,
+    plan: null,
   });
 };
 
@@ -59,8 +60,7 @@ describe('statusOfInfo for an agent row', () => {
     const row = copilotRowOf({ status: found, auth: { state: 'unknown', identity: null } });
 
     expect(row.state).not.toBe('looking');
-    expect(row.isFound).toBe(true);
-    expect(row.line).toContain('1.4.2');
+    expect(row.product).toBe('Copilot 1.4.2');
   });
 
   it('shows a failure when the CLI timed out or exited on start', () => {
@@ -76,7 +76,6 @@ describe('statusOfInfo for an agent row', () => {
       });
 
       expect(row.state).toBe('broken');
-      expect(row.output).toBe('copilot did not answer');
     }
   });
 

@@ -58,7 +58,13 @@ export const needsYouItemsOf = ({
   })),
   ...(unsent === null
     ? []
-    : [{ kind: 'unsent' as const, id: `unsent:${unsent.attemptId}`, delivery: unsent }]),
+    : [
+        {
+          kind: 'unsent' as const,
+          id: `unsent:${unsent.pairs.map((pair) => pair.id).join(',')}`,
+          delivery: unsent,
+        },
+      ]),
   ...(permission === null
     ? []
     : [

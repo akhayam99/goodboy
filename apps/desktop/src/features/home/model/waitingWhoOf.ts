@@ -11,6 +11,8 @@ type Params = {
 
 const AN_AGENT = 'An agent';
 
+const ANSWER_NOT_SENT = 'Answer not sent';
+
 const askerNounOf = ({ state, item }: Params): string => {
   const agents = state.sessionPhaseRuns[item.sessionId] ?? EMPTY_ARRAY;
   const question = (state.sessionOpenQuestions[item.sessionId] ?? EMPTY_ARRAY).find(
@@ -36,6 +38,11 @@ const isSignInWait = ({ state, item }: Params): boolean => {
 };
 
 export const waitingWhoOf = ({ state, item }: Params): string => {
+  const isUnsent =
+    item.questionId === null && state.pendingOpenQuestionDeliveries[item.sessionId] !== undefined;
+  if (item.reason === 'open-question' && isUnsent) {
+    return ANSWER_NOT_SENT;
+  }
   if (item.reason === 'open-question') {
     return `${askerNounOf({ state, item })} asks`;
   }

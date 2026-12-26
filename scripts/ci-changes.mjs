@@ -56,7 +56,7 @@ const BASELINES_READ_BY_DOC_REFS = [
 ];
 
 export const MAX_RELATED_PATHS = 40;
-export const DESKTOP_SHARDS = 6;
+export const DESKTOP_SHARDS = 8;
 
 export const isInertPath = ({ path }) =>
   !WEBSITE_PATHS_READ_BY_TESTS.includes(path) &&

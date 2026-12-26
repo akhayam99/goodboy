@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { EmptyLine, SelectableRow, cn } from '@goodboy/ui';
 import { ContextExpander } from '../../../../features/session/components/ContextDrawer/ContextExpander';
 import type { Session, SessionExternalTaskProvider } from '@goodboy/types';
@@ -10,7 +10,7 @@ import { gitlabSessionOf } from '../../../../store/slices/mount-request/requestO
 import { useSessionRepo } from '../../../../store/slices/worktrees/useSessionRepo';
 import { externalTaskLinkKey } from '../../../../store/slices/sessions/externalTaskLinkKey';
 import { taskIdentityKey } from '../../../../shared/utils/taskIdentityKey';
-import { distinctTasks } from '../../../../shared/utils/distinctTasks';
+import { distinctTasks, type DistinctTask } from '../../../../shared/utils/distinctTasks';
 import { IntegrationGlyph } from '../../../../shared/components/IntegrationGlyph';
 import { ObjectMenuArea } from '../../../../features/actions/components/ObjectMenuArea';
 import { LinkIssueAction } from '../../../../features/session/components/SessionOverviewPane/LinkIssueAction';
@@ -56,7 +56,8 @@ export const LevelLinked = ({ session, isActive }: Props) => {
   const isLinkedLoaded = useAppStore((s) => s.sessionExternalTasks[sessionId] !== undefined);
   const groups = useMountRows({ sessionId });
   const [isHistoryShown, setIsHistoryShown] = useState(false);
-  const currentBranch = useSessionRepo({ sessionId })?.branch ?? null;
+  const currentRepo = useSessionRepo({ sessionId });
+  const currentBranch = currentRepo?.branch ?? null;
   const branchPrs = useAppStore((state) => selectActiveProjectPrs({ state, sessionId }));
   const mr = useAppStore((state) => gitlabSessionOf({ state, sessionId })?.mr ?? null);
   const ownedRefs = useMemo(
@@ -99,6 +100,7 @@ export const LevelLinked = ({ session, isActive }: Props) => {
   );
   const workItems = buildWorkItems({
     tasks: externalTasks,
+    currentProjectId: currentRepo?.projectId ?? null,
     currentBranch,
     branchPrs: branchRequests({ prs: branchPrs, mr, branch: currentBranch }),
     mountBranches,
@@ -109,10 +111,25 @@ export const LevelLinked = ({ session, isActive }: Props) => {
   );
   const currentTasks = allTasks.filter(({ task }) => currentKeys.has(taskIdentityKey({ task })));
   const historyTasks = allTasks.filter(({ task }) => !currentKeys.has(taskIdentityKey({ task })));
-  const tasks = [...currentTasks, ...(isHistoryShown ? historyTasks : [])];
   const isArchived = session.archivedAt != null;
   const fold = useLevelCardFold({ card: 'linked' });
+  const historyId = useId();
   const count = linkedIssues.length + currentTasks.length + historyTasks.length;
+  const taskRow = ({ task, branches }: DistinctTask) => (
+    <li key={externalTaskLinkKey({ task: { ...task, scope: 'session' } })}>
+      <LinkedTaskRow
+        sessionId={sessionId}
+        task={task}
+        branches={branches}
+        isShown={
+          isActive &&
+          shownTask !== null &&
+          shownTask.provider === task.provider &&
+          shownTask.externalId === task.externalId
+        }
+      />
+    </li>
+  );
 
   return (
     <LevelCard
@@ -150,21 +167,7 @@ export const LevelLinked = ({ session, isActive }: Props) => {
             </li>
           );
         })}
-        {tasks.map(({ task, branches }) => (
-          <li key={externalTaskLinkKey({ task: { ...task, scope: 'session' } })}>
-            <LinkedTaskRow
-              sessionId={sessionId}
-              task={task}
-              branches={branches}
-              isShown={
-                isActive &&
-                shownTask !== null &&
-                shownTask.provider === task.provider &&
-                shownTask.externalId === task.externalId
-              }
-            />
-          </li>
-        ))}
+        {currentTasks.map(taskRow)}
       </ul>
       {isLinkedLoaded && count === 0 ? (
         <div className={CARD_ROW_INSET}>
@@ -172,13 +175,21 @@ export const LevelLinked = ({ session, isActive }: Props) => {
         </div>
       ) : null}
       {historyTasks.length === 0 ? null : (
-        <div className={cn('flex', CARD_ROW_INSET)}>
-          <ContextExpander
-            label="History"
-            count={historyTasks.length}
-            isOpen={isHistoryShown}
-            onToggle={() => setIsHistoryShown((isShown) => !isShown)}
-          />
+        <div className="flex flex-col">
+          <div className={cn('flex', CARD_ROW_INSET)}>
+            <ContextExpander
+              label="History"
+              count={historyTasks.length}
+              isOpen={isHistoryShown}
+              controlsId={historyId}
+              onToggle={() => setIsHistoryShown((isShown) => !isShown)}
+            />
+          </div>
+          {isHistoryShown ? (
+            <ul id={historyId} aria-label="Linked history" className="flex flex-col">
+              {historyTasks.map(taskRow)}
+            </ul>
+          ) : null}
         </div>
       )}
     </LevelCard>

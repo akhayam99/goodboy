@@ -90,7 +90,7 @@ A lane is its name, its count and its cards, with no box around them. An empty l
 
 **⌥⌘↓** goes to the next session that needs you. If the read of the sessions fails, one line says so above the lanes, with **Retry**.
 
-With no session yet, **No sessions yet** says a session is one goal, its agents and its branch. Its one button is **New session**, and there is no **Filter** yet.
+With no session yet, the Board asks **What should get done first?** Your open issues and one task that changes nothing are there, with a field for your own words. There is no **Filter** yet.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-dark.webp">

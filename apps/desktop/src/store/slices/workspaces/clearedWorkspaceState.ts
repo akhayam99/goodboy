@@ -35,6 +35,7 @@ export const clearedWorkspaceState = () => ({
   runRouting: {},
   agentTurnState: {},
   sessionBudgets: {},
+  contextUpdatedAt: {},
   summarizerStatus: {},
   budgetAlerts: [],
   unknownPayloadCounts: {},

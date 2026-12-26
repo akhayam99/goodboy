@@ -345,7 +345,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
         kind: 'action',
         group: 'action',
         icon: RotateCcw,
-        run: () => resumeSetup({ hasWorkspace: workspaces.length > 0 }),
+        run: resumeSetup,
       });
     }
 

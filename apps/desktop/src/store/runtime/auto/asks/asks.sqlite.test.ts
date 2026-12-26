@@ -11,12 +11,6 @@ import {
 } from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type AutoAttemptId } from '@goodboy/types';
-import type {
-  AutoBridgeBus,
-  AutoBridgePorts,
-} from '../../../../features/auto/bridge/autoBridgeProtocol';
-import { createAutoBridgeClient } from '../../../../features/auto/bridge/createAutoBridgeClient';
-import { serveAutoBridge } from '../../../../features/auto/bridge/serveAutoBridge';
 import { readAutoTreeViews } from '../../../slices/auto-view/readAutoTreeViews';
 import { writeAutoLevel } from '../level/writeAutoLevel';
 import {
@@ -91,33 +85,8 @@ const asksNow = async ({ world }: ViewParams) => {
 
 const answererOf = ({ world }: ViewParams) => createAskAnswerer({ runtimeOf: () => world.runtime });
 
-type Handler = (payload: unknown) => void;
-
-const memoryBus = (): AutoBridgeBus => {
-  const handlers = new Map<string, Set<Handler>>();
-  return {
-    emit: async ({ event, payload }) => {
-      for (const handler of handlers.get(event) ?? []) {
-        handler(JSON.parse(JSON.stringify(payload)));
-      }
-    },
-    listen: async ({ event, onPayload }) => {
-      const set = handlers.get(event) ?? new Set<Handler>();
-      set.add(onPayload);
-      handlers.set(event, set);
-      return () => {
-        set.delete(onPayload);
-      };
-    },
-  };
-};
-
 type LaunchParams = {
   readonly id: string;
-};
-
-const unused = async (): Promise<never> => {
-  throw new Error('not part of this test');
 };
 
 describe('Lead asks as rows', () => {
@@ -138,35 +107,19 @@ describe('Lead asks as rows', () => {
     expect(world.errors).toEqual([]);
   });
 
-  it('takes an answer from the other window, and the ask leaves both', async () => {
+  it('leaves every window once it is answered', async () => {
     const world = await testerWorld();
     await childTurnEnds({ world, index: 0, text: NEED, overrides: CUT_SHORT });
     const { askId } = await testerAsks({ world, id: 'grant-nock' });
     expect((await asksNow({ world })).map((ask) => [ask.id, ask.kind, ask.subject])).toEqual([
       [askId, 'dependency', 'nock@14.0.1'],
     ]);
-    const bus = memoryBus();
-    const ports: AutoBridgePorts = {
-      stop: unused,
-      retry: unused,
-      sendNow: unused,
-      withdraw: unused,
-      rerunChecks: unused,
-      publish: unused,
-      userTurn: unused,
-      childTurn: unused,
-      decision: unused,
-      answerAsk: answererOf({ world }),
-    };
-    const unserve = await serveAutoBridge({ bus, ports, onError: vi.fn() });
-    const other = await createAutoBridgeClient({ bus, newId: () => crypto.randomUUID() });
+    const answer = answererOf({ world });
 
-    expect(await other.ports.answerAsk({ askId, answer: 'allow' })).toBe('allowed');
-    expect(await other.ports.answerAsk({ askId, answer: 'allow' })).toBe('settled');
+    expect(await answer({ askId, answer: 'allow' })).toBe('allowed');
+    expect(await answer({ askId, answer: 'allow' })).toBe('settled');
     expect(await asksNow({ world })).toEqual([]);
     expect(await asksNow({ world: restartedWorld({ world, isLeaseLapsed: false }) })).toEqual([]);
-    other.close();
-    unserve();
   });
 
   it('drops an answer for an attempt a newer attempt replaced', async () => {

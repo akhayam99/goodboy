@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { usePinnedTimeZone } from '../../../test/usePinnedTimeZone';
+import { pinTimeZone } from '../../../test/pinTimeZone';
 import { formatWeekday } from './formatWeekday';
 
-usePinnedTimeZone({ timeZone: 'Europe/Rome' });
+pinTimeZone({ timeZone: 'Europe/Rome' });
 
 describe('formatWeekday', () => {
   it('spells the weekday out by default', () => {

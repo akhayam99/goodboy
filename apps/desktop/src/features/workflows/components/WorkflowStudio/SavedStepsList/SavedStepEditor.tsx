@@ -7,6 +7,7 @@ import type { StepDraft } from '../../../engine';
 
 import { StepEditorFields } from '../../StepTree/StepEditorFields';
 import { actionButtonLookOf } from '../../../../actions/actionButtonLookOf';
+import { actionIntentOf } from '../../../../actions/actionIntentOf';
 
 type Mode = 'builtin' | 'saved' | 'new';
 
@@ -81,11 +82,11 @@ export const SavedStepEditor = ({
         ) : null}
         {mode === 'saved' ? (
           <Button
+            intent={actionIntentOf({ verb: 'remove' })}
             variant="ghost"
             size="sm"
             onClick={onRemove}
             isBusy={isBusy}
-            className="text-danger"
           >
             Remove
           </Button>

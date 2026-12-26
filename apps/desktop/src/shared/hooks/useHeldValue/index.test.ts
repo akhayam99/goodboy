@@ -8,11 +8,11 @@ type Props = {
   readonly isHeld: boolean;
 };
 
-const hookOf = ({ stage, isHeld }: Props) => useHeldValue({ value: stage, isHeld });
+const useStage = ({ stage, isHeld }: Props) => useHeldValue({ value: stage, isHeld });
 
 describe('useHeldValue', () => {
   it('follows the value while nothing holds it', () => {
-    const view = renderHook(hookOf, { initialProps: { stage: 'a', isHeld: false } });
+    const view = renderHook(useStage, { initialProps: { stage: 'a', isHeld: false } });
 
     view.rerender({ stage: 'b', isHeld: false });
 
@@ -20,7 +20,7 @@ describe('useHeldValue', () => {
   });
 
   it('keeps the value of the start of the hold until it ends', () => {
-    const view = renderHook(hookOf, { initialProps: { stage: 'a', isHeld: true } });
+    const view = renderHook(useStage, { initialProps: { stage: 'a', isHeld: true } });
 
     view.rerender({ stage: 'b', isHeld: true });
     expect(view.result.current).toBe('a');

@@ -284,16 +284,16 @@ generation and no newer text was asked for the subject, so Stop makes it stale.
 
 ### Answering
 
-`answerAsk` (`store/runtime/auto/asks/answerAsk.ts`) answers an ask by id in the
-main window: a start goes to `confirmDelegation`, a push to the publish act once
+`answerAsk` (`store/runtime/auto/asks/answerAsk.ts`) answers an ask by id in
+its window: a start goes to `confirmDelegation`, a push to the publish act once
 it still waits for that commit, a grant to `answerGrant` (guards the tree: not
 stopped, owner lease; moves the row, bumps the phase revision, drives the tree), and a pull request grant on
 to `answerPullRequest` ([publish.md](publish.md#pull-request)).
 
 It returns allowed, declined or settled (dropped). `createAskAnswerer` runs one
 answer per id at a time: the same answer shares the result, a different one is
-settled. Another window answers through the bridge
-(`features/auto/askAnswerPort.ts`).
+settled. The screens answer through
+`features/auto/askAnswerPort.ts`.
 
 ### A tool ask of a child
 
@@ -373,7 +373,7 @@ The scenes are `work-lead-push` and `work-lead-dependency`.
 - `PullRequestFromRow/index.test.tsx`, `pullRequestFrom.sqlite.test.ts`: the open
   choice saves at once, a failed save and Retry, ask or open per level and goal.
 - `MergeReachSection/index.test.tsx`, `mergeReach.sqlite.test.ts`: the merging choice
-  saves at once, a failed save and Retry, the host auto merge per choice.
+  saves at once, a failed save and Retry, the host auto-merge per choice.
 - `publishGates.sqlite.test.ts`: force push on the run's own branch per level.
 - `admission/admissionRows.sqlite.test.ts`,
   `level/admissionLevels.sqlite.test.ts`,

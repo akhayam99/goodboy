@@ -579,7 +579,9 @@ describe('Context drawer sections', () => {
     screen.getByText('The summary starts after the first agent reply.');
     screen.getByText('Agents record a decision each time they settle a choice.');
     screen.getByText('Agents explain the topics you follow, in plain words.');
-    for (const line of document.querySelectorAll('[data-context-section] p')) {
+    for (const line of document.querySelectorAll(
+      '[data-context-section] p:not([data-sends-limit])',
+    )) {
       expect(line.closest('[data-slot="empty-line"]')).not.toBeNull();
     }
     expect(screen.queryByRole('region', { name: 'State' })).toBeNull();

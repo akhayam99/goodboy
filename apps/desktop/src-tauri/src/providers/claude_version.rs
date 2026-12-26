@@ -23,12 +23,15 @@ pub(crate) fn version_number(output: &str) -> Option<String> {
         .map(str::to_string)
 }
 
-pub(crate) fn has_auth_subcommand(version: &str) -> bool {
-    let (Some(found), Some(minimum)) = (semver_of(version), semver_of(CLAUDE_AUTH_MIN_VERSION))
-    else {
+pub(crate) fn is_at_least(version: &str, minimum: &str) -> bool {
+    let (Some(found), Some(minimum)) = (semver_of(version), semver_of(minimum)) else {
         return false;
     };
     found >= minimum
+}
+
+pub(crate) fn has_auth_subcommand(version: &str) -> bool {
+    is_at_least(version, CLAUDE_AUTH_MIN_VERSION)
 }
 
 pub(crate) fn too_old_reason(version: Option<String>) -> AuthReason {
@@ -94,6 +97,7 @@ pub(crate) fn local_auth(version: Option<String>, config: Option<&Path>) -> Auth
         state: AuthStateKind::Connected,
         identity: Some(identity),
         plan: None,
+        ends_at: None,
         verified: false,
         reason: Some(reason),
     }

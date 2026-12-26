@@ -110,6 +110,7 @@ export const createMrForSession = (_set: SetFn, get: GetFn) => {
       mode === 'part-of'
         ? partOfReferences({
             tasks: get().sessionExternalTasks[sessionId] ?? [],
+            projectId: mount.projectId,
             branch: mount.branch,
             body: filledDescription,
           }).filter((line) => !seriesLines.includes(line))

@@ -25,6 +25,9 @@ import type {
 } from '../../../features/auto/publishPort';
 import { releaseHeldPullRequests } from './asks/releaseHeldPullRequests';
 import { delegationRoleOf } from './attemptEnvelope';
+import { placeOfDelegation } from './asks/mergeHold/placeOfDelegation';
+import { withMergeHeld } from './asks/mergeHold/withMergeHeld';
+import { onlineShaOf } from './onlineShaOf';
 import { executePublish } from './executePublish';
 import { readChangeRules } from './launchGuard/readChangeRules';
 import { readIsForceRemembered } from './level/readIsForceRemembered';
@@ -252,7 +255,8 @@ const pushRow = async ({
     return saved;
   }
   const executed = await executePublish({
-    ports: ctx.ports,
+    ctx,
+    delegation,
     sessionId,
     mountId,
     worktreePath,
@@ -420,25 +424,6 @@ const retryRow = async (params: RowParams): Promise<PublishRowResult> => {
   return pushRow({ ...params, toPush: planned, fromState: record.state });
 };
 
-type OnlineParams = {
-  readonly ports: AgentVerbContext['ports'];
-  readonly worktreePath: string;
-  readonly branch: string;
-};
-
-const onlineShaOf = async ({
-  ports,
-  worktreePath,
-  branch,
-}: OnlineParams): Promise<string | null> => {
-  try {
-    const read = await ports.readRemoteHead({ worktreePath, branch });
-    return read.kind === 'sha' ? read.sha : null;
-  } catch {
-    return null;
-  }
-};
-
 type RestoreLocalParams = {
   readonly ctx: AgentVerbContext;
   readonly worktreePath: string;
@@ -469,7 +454,7 @@ const restoreLocal = async ({
     }));
 };
 
-const putBackRow = async ({
+const putBackNow = async ({
   ctx,
   delegation,
   sessionId,
@@ -521,6 +506,29 @@ const putBackRow = async ({
       message: local.kind === 'restored' ? null : `${LOCAL_LEFT} ${local.message}`,
       isRetryable: false,
     },
+  });
+};
+
+const putBackRow = async ({
+  ctx,
+  delegation,
+  sessionId,
+  mountId,
+  worktreePath,
+  record,
+}: RowParams): Promise<PublishRowResult> => {
+  const { branch, leaseSha } = record;
+  if (leaseSha === null) {
+    return refused({ delegationId: delegation.id, message: CANNOT_PUT_BACK });
+  }
+  return withMergeHeld({
+    ctx,
+    place: { ...placeOfDelegation({ delegation, sessionId, mountId }), worktreePath, branch },
+    sha: leaseSha,
+    push: () => putBackNow({ ctx, delegation, sessionId, mountId, worktreePath, record }),
+    isOnline: ({ outcome }) => outcome.state === 'put_back',
+    refused: ({ reason }) =>
+      refused({ delegationId: delegation.id, message: `${NOTHING_CHANGED} ${reason}` }),
   });
 };
 

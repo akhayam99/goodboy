@@ -33,6 +33,15 @@ export const heldNeedOf = ({
   if (live !== undefined && !isStaged) {
     return { state: 'open', item: live, held, next: null };
   }
+  const unsent = items.find(
+    (item) =>
+      item.kind === 'unsent' &&
+      held.kind === 'question' &&
+      item.delivery.pairs.some((pair) => pair.id === held.question.id),
+  );
+  if (unsent !== undefined) {
+    return { state: 'open', item: unsent, held: unsent, next: null };
+  }
   if (isStaged || actedId === held.id) {
     return first === null
       ? { state: 'sent', item: null, held, next: null }

@@ -30,7 +30,11 @@ pub(crate) fn sweep_stale_turn_dirs(
     max_age: std::time::Duration,
 ) -> usize {
     let mut removed = 0;
-    for base in [crate::chat_images::TURN_DIR, crate::chat::ASK_DIR] {
+    for base in [
+        crate::chat_images::TURN_DIR,
+        crate::chat::ASK_DIR,
+        crate::providers::once_allows::USED_DIR,
+    ] {
         let Ok(entries) = std::fs::read_dir(temp.join(base)) else {
             continue;
         };

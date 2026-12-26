@@ -20,6 +20,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { agentCheckEngine } from './agentChecks';
 import { useAgentDetection } from './index';
 
 let useAppStore: StoryStore;
@@ -90,7 +91,9 @@ describe('useAgentDetection', () => {
 
     const { result } = renderHook(() => useAgentDetection());
     await waitFor(() => expect(calls).toBe(1));
-    act(() => result.current.checkNow());
+    act(() =>
+      agentCheckEngine({ probe: useAppStore.getState().probeAgent }).check({ providerId: 'codex' }),
+    );
 
     await act(async () => {
       answers[0]?.resolve(found({ id: 'codex', binary: 'codex', version: 'codex-cli 0.61.0' }));
@@ -124,7 +127,9 @@ describe('useAgentDetection', () => {
         throw new Error('the login shell timed out');
       },
     });
-    act(() => result.current.check({ providerId: 'codex' }));
+    act(() =>
+      agentCheckEngine({ probe: useAppStore.getState().probeAgent }).check({ providerId: 'codex' }),
+    );
 
     await waitFor(() =>
       expect(result.current.checks.codex.failure).toContain('the login shell timed out'),

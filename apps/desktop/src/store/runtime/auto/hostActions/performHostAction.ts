@@ -37,7 +37,7 @@ export const performHostAction = async ({
 }: Params): Promise<HostActionOutcome> => {
   const { action, key, sessionId } = params;
   if (action.kind === 'renameBranch' || action.kind === 'dropArea') {
-    return performAreaAction({ getState, sessionId, action });
+    return performAreaAction({ getState, sessionId, action, workMountId: params.mountId });
   }
   const label = hostActionLabelOf({ action });
   const mountId = brandId<MountId>({ value: params.mountId });

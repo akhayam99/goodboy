@@ -37,7 +37,7 @@ type DeliverParams = {
 
 const askingAgentOf = (question: OpenQuestion): AskingAgentId => question.createdByAgentId ?? null;
 
-const NOT_STARTED = 'The agent did not start. Your answers are kept.';
+const NOT_STARTED = 'The agent did not start. What you answered is kept.';
 
 const AFTER_START_FAILURE = 'The agent failed after it got your answers';
 

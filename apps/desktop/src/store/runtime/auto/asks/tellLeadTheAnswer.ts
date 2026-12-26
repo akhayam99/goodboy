@@ -1,4 +1,5 @@
-import { getAutoDelegation, getAutoGrant } from '@goodboy/db';
+import { pullRequestOfResult } from '@goodboy/core/auto';
+import { getAutoDelegation, getAutoGrant, type AutoDelegation } from '@goodboy/db';
 import type { AskAnswer } from '../../../../features/auto/askAnswerPort';
 import type { AutoRuntime } from '../createAutoRuntime';
 import { leadAskIdOf, type LeadAskRef } from './leadAskIdOf';
@@ -30,6 +31,19 @@ const grantNoteOf = ({ isAllowed, kind, subject }: GrantNoteParams): string => {
   return isAllowed ? `The user allowed ${what}.` : `The user did not allow ${what}.`;
 };
 
+type MergeNoteParams = {
+  readonly delegation: AutoDelegation;
+  readonly isAllowed: boolean;
+};
+
+const mergeNoteOf = ({ delegation, isAllowed }: MergeNoteParams): string => {
+  const number = pullRequestOfResult({ result: delegation.result })?.number ?? null;
+  const name = number === null ? 'the pull request' : `pull request #${number}`;
+  return isAllowed
+    ? `The user said yes: ${name} merges once reviews and checks pass.`
+    : `The user said no: ${name} stays open and they merge it. Do not ask for the merge again.`;
+};
+
 export const tellLeadTheAnswer = async ({ runtime, ref, answer }: Params): Promise<void> => {
   const { db } = runtime.ctx;
   const isAllowed = answer === 'allow';
@@ -49,6 +63,15 @@ export const tellLeadTheAnswer = async ({ runtime, ref, answer }: Params): Promi
   }
   const delegation = await getAutoDelegation({ db, delegationId: ref.delegationId });
   if (delegation === null) {
+    return;
+  }
+  if (ref.kind === 'merge') {
+    await runtime.say({
+      treeId: delegation.treeId,
+      text: mergeNoteOf({ delegation, isAllowed }),
+      origin: 'permission',
+      deliveryId,
+    });
     return;
   }
   const text =

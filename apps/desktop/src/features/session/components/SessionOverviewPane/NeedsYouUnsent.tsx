@@ -33,13 +33,15 @@ export const NeedsYouUnsent = ({ sessionId, delivery, isPrimary, look = 'row' }:
       title={pairs.length === 1 ? "Your answer isn't sent yet" : "Your answers aren't sent yet"}
       meta={error}
       below={
-        <ul className="flex min-w-0 flex-col gap-tight">
+        <ul className="flex min-w-0 flex-col gap-default">
           {pairs.map((pair) => (
-            <li key={pair.id} dir="auto" className="flex min-w-0 flex-col">
-              <span className="min-w-0 text-meta wrap-anywhere text-muted-foreground">
+            <li key={pair.id} dir="auto" className="flex min-w-0 flex-col gap-tight">
+              <span className="min-w-0 text-ui wrap-anywhere text-muted-foreground">
                 {questionParts({ text: pair.text }).title}
               </span>
-              <span className="min-w-0 text-ui wrap-anywhere text-foreground">{pair.answer}</span>
+              <span className="min-w-0 rounded-md bg-fill px-3 py-2 text-ui wrap-anywhere text-foreground">
+                {pair.answer}
+              </span>
             </li>
           ))}
         </ul>

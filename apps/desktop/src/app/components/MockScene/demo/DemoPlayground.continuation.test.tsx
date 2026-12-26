@@ -7,10 +7,7 @@ import { DemoPlayground } from './DemoPlayground';
 import { DEMO_CHAPTERS } from './demoChapters';
 import { DEMO_PROTOCOL } from './director/demoProtocol';
 import { HINT_PROGRESS_KEY } from './hints/hintProgressKey';
-import { DEFAULT_GROUP_ID } from './defaultGroupId';
 import { dwellOf } from './hints/dwellOf';
-
-const SETUP_ID = DEFAULT_GROUP_ID;
 
 const STAGE_BOX = new DOMRect(0, 0, 1440, 900);
 
@@ -79,7 +76,7 @@ const seedProgress = ({ ids }: SeedParams) => {
     HINT_PROGRESS_KEY,
     JSON.stringify(
       Object.fromEntries(
-        [SETUP_ID, ...ids].map((id) => [
+        ids.map((id) => [
           id,
           { tried: chapterOf({ id }).hints.map((entry) => entry.id), epoch: 0 },
         ]),
@@ -124,7 +121,7 @@ describe('moving on from a group the visitor just finished', () => {
     render(<DemoPlayground />);
     const frame = visibleFrame();
     const src = frame.getAttribute('src');
-    finishGroup({ id: 'bring', frame });
+    finishGroup({ id: 'setup', frame });
     expect(window.location.hash).toBe('#run');
     expect(visibleFrame()).toBe(frame);
     expect(frame.getAttribute('src')).toBe(src);
@@ -132,7 +129,7 @@ describe('moving on from a group the visitor just finished', () => {
   });
 
   it('opens the review on its own scene, which is another world', () => {
-    seedProgress({ ids: ['bring'] });
+    seedProgress({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     const frame = visibleFrame();
@@ -145,7 +142,7 @@ describe('moving on from a group the visitor just finished', () => {
   });
 
   it('seeds the next group fresh on a direct entry', () => {
-    seedProgress({ ids: ['bring'] });
+    seedProgress({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     expect(visibleFrame().getAttribute('src')).toContain('scene=story-run&');

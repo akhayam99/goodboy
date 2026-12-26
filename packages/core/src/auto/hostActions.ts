@@ -14,7 +14,7 @@ export type HostAction =
   | Readonly<{ kind: 'retarget'; base: string }>
   | Readonly<{ kind: 'close' }>
   | Readonly<{ kind: 'deleteBranch'; name: string }>
-  | Readonly<{ kind: 'renameBranch'; from: string; to: string }>
+  | Readonly<{ kind: 'renameBranch'; from: string; to: string; mount?: string }>
   | Readonly<{ kind: 'dropArea'; mount: string }>;
 
 export type HostActionOutcome = Readonly<{
@@ -131,9 +131,10 @@ const readHostActions = ({ text: rawText, max }: ReadParams): ReadonlyArray<Host
       tag === 'branch-rename' &&
       isHostBranchName({ name: from }) &&
       isHostBranchName({ name: to }) &&
-      from !== to
+      from !== to &&
+      (mount === '' || isHostMountRef({ value: mount }))
     ) {
-      actions.push({ kind: 'renameBranch', from, to });
+      actions.push({ kind: 'renameBranch', from, to, ...(mount === '' ? {} : { mount }) });
     }
     if (tag === 'area-drop' && isHostMountRef({ value: mount })) {
       actions.push({ kind: 'dropArea', mount });
@@ -159,7 +160,8 @@ const keyTargetOf = ({ action }: ActionParams): string => {
     return action.name;
   }
   if (action.kind === 'renameBranch') {
-    return `${action.from}>${action.to}`;
+    const names = `${action.from}>${action.to}`;
+    return action.mount === undefined ? names : `${names}@${action.mount}`;
   }
   if (action.kind === 'dropArea') {
     return action.mount;
@@ -202,7 +204,8 @@ export const hostActionLabelOf = ({ action }: ActionParams): string => {
     return 'close the pull request and keep its branch';
   }
   if (action.kind === 'renameBranch') {
-    return `rename the branch ${action.from} to ${action.to}`;
+    const names = `rename the branch ${action.from} to ${action.to}`;
+    return action.mount === undefined ? names : `${names} in ${action.mount}`;
   }
   if (action.kind === 'dropArea') {
     return `drop the area ${action.mount}`;

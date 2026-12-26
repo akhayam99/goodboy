@@ -12,7 +12,7 @@ Most pictures follow one team and one task. Harborline keeps three repos, paymen
 
 Get from install to a first agent. Check the agents on this Mac, make a workspace from your folders, link your tools and tell agents who you are.
 
-- **Your agents**: Setup opens on your agents, step one of three from install to a first agent reading your code.
+- **Your agents**: The first launch is one page that fills itself in with what it finds on this Mac: the agents, your code and a first task.
 - **Your first workspace**: A workspace is what you work on: one repository, or a folder that holds several.
 - **Workspaces**: Each workspace has one page in Places, with an Overview, then tabs for its projects, workflows, rules and models.
 - **Integrations**: Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from Accounts, and see the account behind each.

@@ -504,7 +504,7 @@ describe('a plain comment that got an answer', () => {
   const note = {
     isSystem: false,
     position: null,
-    author: NADIA,
+    author: { ...NADIA, avatarUrl: null },
     createdAt: '2026-10-06T09:30:00Z',
   };
 
