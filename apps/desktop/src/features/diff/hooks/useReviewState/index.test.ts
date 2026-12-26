@@ -219,8 +219,8 @@ describe('useReviewState', () => {
     ];
     const { result } = run();
 
-    expect(result.current.commentCountOf('src/ledger/ledger.ts')).toBe(2);
-    expect(result.current.commentCountOf('src/ledger/export/page.tsx')).toBe(0);
+    expect(result.current.kindsOf('src/ledger/ledger.ts').notes).toBe(2);
+    expect(result.current.kindsOf('src/ledger/export/page.tsx').notes).toBe(0);
   });
 
   it('counts the open threads of both kinds on one file and names each kind', () => {
@@ -241,7 +241,6 @@ describe('useReviewState', () => {
     ];
     const { result } = run();
 
-    expect(result.current.commentCountOf('src/ledger/ledger.ts')).toBe(2);
     expect(result.current.kindsOf('src/ledger/ledger.ts')).toEqual({
       notes: 1,
       host: 1,
@@ -252,22 +251,6 @@ describe('useReviewState', () => {
       host: 0,
       hostLabel: null,
     });
-  });
-
-  it('shows a file with only a host thread under the Commented filter', () => {
-    h.hostThreads = [
-      threadAt({
-        id: 'review:1',
-        filePath: 'src/ledger/ledger.ts',
-        isResolved: false,
-        source: 'host',
-      }),
-    ];
-    const { result } = run();
-
-    act(() => result.current.setCommentedOnly(true));
-
-    expect(result.current.tree.files.map((file) => file.path)).toEqual(['src/ledger/ledger.ts']);
   });
 
   it('merges the verbs of both kinds into one set of comments', () => {
@@ -327,21 +310,9 @@ describe('useReviewState filters', () => {
   it('keeps only files that are not viewed when Unviewed is on', () => {
     const { result } = runStable();
 
-    act(() => result.current.setUnviewedOnly(true));
+    act(() => result.current.setIsLeftOnly(true));
 
     expect(shown(result)).toEqual(['src/ledger/export/page.tsx', 'pnpm-lock.yaml']);
-  });
-
-  it('keeps only files with open notes when With notes is on', () => {
-    h.threads = [
-      threadAt({ id: 'a', filePath: 'src/ledger/ledger.ts', isResolved: false }),
-      threadAt({ id: 'b', filePath: 'src/ledger/export/page.tsx', isResolved: true }),
-    ];
-    const { result } = runStable();
-
-    act(() => result.current.setCommentedOnly(true));
-
-    expect(shown(result)).toEqual(['src/ledger/ledger.ts']);
   });
 
   it('combines the chips with the query and drops all of them on clear', () => {
@@ -349,7 +320,7 @@ describe('useReviewState filters', () => {
 
     act(() => {
       result.current.setQuery('ledger');
-      result.current.setUnviewedOnly(true);
+      result.current.setIsLeftOnly(true);
     });
     expect(shown(result)).toEqual(['src/ledger/export/page.tsx']);
 
@@ -369,16 +340,6 @@ describe('useReviewState filters', () => {
 
     act(() => result.current.jumpTo('pnpm-lock.yaml'));
     expect(result.current.collapsed.has('group:generated')).toBe(false);
-  });
-
-  it('regroups the tree by kind', () => {
-    const { result } = runStable();
-
-    act(() => result.current.setGroup('kind'));
-
-    expect(
-      result.current.tree.rows.filter((row) => row.kind === 'folder').map((row) => row.label),
-    ).toEqual(['Source', 'Generated']);
   });
 
   describe('tree.files identity with no filter on', () => {
@@ -425,12 +386,12 @@ describe('useReviewState filters', () => {
       rerender({ diff: STABLE });
 
       expect(result.current.tree.files).toBe(before);
-      expect(result.current.commentCountOf('pnpm-lock.yaml')).toBe(1);
+      expect(result.current.kindsOf('pnpm-lock.yaml').notes).toBe(1);
     });
 
     it('builds a new array only when a filter is on', () => {
       const { result, rerender } = runWith();
-      act(() => result.current.setUnviewedOnly(true));
+      act(() => result.current.setIsLeftOnly(true));
       const before = result.current.tree.files;
 
       rerender({
@@ -548,7 +509,7 @@ describe('useReviewState file-level comments', () => {
       body: 'Split this file',
       canEdit: true,
     });
-    expect(result.current.commentCountOf('src/ledger/ledger.ts')).toBe(1);
+    expect(result.current.kindsOf('src/ledger/ledger.ts').notes).toBe(1);
   });
 
   it('leaves line drafts to the Write review view', () => {

@@ -31,16 +31,10 @@ export type FoldState = {
 export const useFoldState = ({ sessionId, mountId, files }: Params): FoldState => {
   const key = foldKeyOf({ sessionId, mountId });
   const folderTree = useMemo(() => buildChangeTree({ files }), [files]);
-  const kindTree = useMemo(() => buildChangeTree({ files, group: 'kind' }), [files]);
   const defaults = useMemo(() => defaultCollapsed({ tree: folderTree }), [folderTree]);
   const validIds = useMemo(
-    () =>
-      new Set(
-        [...folderTree.rows, ...kindTree.rows]
-          .filter((row) => row.kind === 'folder')
-          .map((row) => row.id),
-      ),
-    [folderTree, kindTree],
+    () => new Set(folderTree.rows.filter((row) => row.kind === 'folder').map((row) => row.id)),
+    [folderTree],
   );
   const stored = useMemo(() => readFolds({ key }), [key]);
   const [edit, setEdit] = useState<Edit | null>(null);

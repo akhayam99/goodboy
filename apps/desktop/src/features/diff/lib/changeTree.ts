@@ -27,20 +27,11 @@ type TreeFileRow = {
 
 export type TreeRow = TreeFolderRow | TreeFileRow;
 
-export type TreeGroup = 'folders' | 'kind';
-
 const GENERATED_GROUP_ID = 'group:generated';
 
 const FOLDER_ID_PREFIX = 'dir:';
 
 const folderIdOf = (path: string): string => `${FOLDER_ID_PREFIX}${path}`;
-
-const KIND_GROUPS: ReadonlyArray<{ readonly kind: FileKind; readonly label: string }> = [
-  { kind: 'source', label: 'Source' },
-  { kind: 'test', label: 'Tests' },
-  { kind: 'config', label: 'Config' },
-  { kind: 'docs', label: 'Docs' },
-];
 
 export type ChangeTree = {
   readonly rows: ReadonlyArray<TreeRow>;
@@ -209,27 +200,14 @@ const buildFolderRows = (
 
 export const buildChangeTree = ({
   files,
-  group = 'folders',
 }: {
   readonly files: ReadonlyArray<FileDiff>;
-  readonly group?: TreeGroup;
 }): ChangeTree => {
   const rows: TreeRow[] = [];
   const ordered: FileDiff[] = [];
   const generated = files.filter((file) => isGeneratedPath(file.path));
   const authored = files.filter((file) => !isGeneratedPath(file.path));
-  if (group === 'folders') {
-    buildFolderRows(authored, rows, ordered);
-  }
-  for (const { kind, label } of group === 'kind' ? KIND_GROUPS : []) {
-    emitFlatGroup({
-      id: `group:${kind}`,
-      label,
-      files: authored.filter((file) => fileKindOf(file.path) === kind),
-      rows,
-      ordered,
-    });
-  }
+  buildFolderRows(authored, rows, ordered);
   emitFlatGroup({ id: GENERATED_GROUP_ID, label: 'Generated', files: generated, rows, ordered });
   return { rows, files: ordered };
 };

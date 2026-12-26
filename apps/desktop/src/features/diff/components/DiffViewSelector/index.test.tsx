@@ -1,248 +1,152 @@
 // @vitest-environment happy-dom
 
+import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { BranchCommit, DiffView } from '@goodboy/types';
+import type { BranchCommit, WorktreeStatus } from '@goodboy/types';
 import { DiffViewSelector } from './index';
 
 afterEach(cleanup);
 
-const workingView: DiffView = { kind: 'working', scope: 'all' };
-const commits: ReadonlyArray<BranchCommit> = [
-  {
-    sha: 'abc123456789',
-    shortSha: 'abc1234',
-    subject: 'local change',
-    author: 'Ada',
-    timestamp: Date.now() / 1000 - 60,
-    pushed: false,
-    parentSha: null,
-  },
-  {
-    sha: 'def567856789',
-    shortSha: 'def5678',
-    subject: 'origin change',
-    author: 'Lin',
-    timestamp: Date.now() / 1000 - 120,
-    pushed: true,
-    parentSha: 'abc123456789',
-  },
-];
+type Props = ComponentProps<typeof DiffViewSelector>;
 
-describe('DiffViewSelector', () => {
-  it('renders the current label in the trigger', () => {
-    render(<DiffViewSelector view={workingView} onChange={vi.fn()} commits={[]} status={null} />);
-    expect(screen.getByText('Working tree')).toBeDefined();
+type CommitParams = {
+  readonly index: number;
+};
+
+const commitOf = ({ index }: CommitParams): BranchCommit => ({
+  sha: `${index}bc123456789`,
+  shortSha: `${index}bc1234`,
+  subject: `change number ${index}`,
+  author: 'Ada',
+  timestamp: Date.now() / 1000 - 60,
+  pushed: false,
+  parentSha: null,
+});
+
+const DIRTY: WorktreeStatus = {
+  branch: 'hl/credit-once',
+  head: null,
+  headSubject: null,
+  upstream: null,
+  mainDistance: { kind: 'known', ahead: 2, behind: 0 },
+  upstreamDistance: { kind: 'known', ahead: 2, behind: 0 },
+  workingTree: { kind: 'known', staged: 1, unstaged: 1, untracked: 0, unmerged: 0, changed: 2 },
+  inProgress: null,
+};
+
+const draw = (overrides: Partial<Props> = {}): Props => {
+  const props: Props = {
+    view: { kind: 'branch' },
+    onChange: vi.fn(),
+    commits: [commitOf({ index: 1 }), commitOf({ index: 2 })],
+    status: DIRTY,
+    baseBranch: 'develop',
+    fileCount: 6,
+    branches: [],
+    onCopyPatch: vi.fn(),
+    ...overrides,
+  };
+  render(<DiffViewSelector {...props} />);
+  return props;
+};
+
+const openMenu = (): void => {
+  fireEvent.click(screen.getByRole('button', { expanded: false }));
+};
+
+const rows = (): ReadonlyArray<string | null> =>
+  screen
+    .getAllByRole('menuitemradio')
+    .map((row) => row.getAttribute('data-menu-label') ?? row.textContent);
+
+describe('what the changes are compared with', () => {
+  it.each([
+    [{ kind: 'branch' }, 'Against develop'],
+    [{ kind: 'working', scope: 'staged' }, 'Not committed'],
+    [{ kind: 'commit', sha: '1bc123456789' }, 'Commit 1bc1234'],
+  ] as const)('names %o', (view, label) => {
+    draw({ view });
+    screen.getByRole('button', { name: label });
   });
 
-  it('reads the real base above a branch diff, with its commit count', () => {
-    render(
-      <DiffViewSelector
-        view={{ kind: 'branch' }}
-        onChange={vi.fn()}
-        commits={commits}
-        status={null}
-        baseBranch="develop"
-      />,
+  it('never says main when no base is known', () => {
+    draw({ baseBranch: null });
+    screen.getByRole('button', { name: 'Against its base branch' });
+  });
+
+  it('lists everything, what is not committed with its count, and each commit', () => {
+    draw();
+    openMenu();
+
+    expect(screen.getByRole('menuitemradio', { name: /^Everything/ }).textContent).toBe(
+      'Everything against develop6 files',
     );
-
-    expect(screen.getByText('Compared with develop')).toBeDefined();
-    expect(screen.getByText('· All 2 commits')).toBeDefined();
-    expect(screen.queryByText(/\bmain\b/)).toBeNull();
-  });
-
-  it('says 137 for a branch of 137 commits when the list is capped at 100', () => {
-    const capped = Array.from({ length: 100 }, (_, index) => ({
-      ...commits[0]!,
-      sha: `sha${index}`,
-      shortSha: `s${index}`,
-    }));
-    render(
-      <DiffViewSelector
-        view={{ kind: 'branch' }}
-        onChange={vi.fn()}
-        commits={capped}
-        status={null}
-        baseBranch="develop"
-        commitTotal={137}
-      />,
+    expect(screen.getByRole('menuitemradio', { name: /^Not committed/ }).textContent).toContain(
+      '2 files',
     );
-
-    screen.getByText('· All 137 commits');
-    fireEvent.click(screen.getByRole('button', { name: /Compared with/ }));
-    screen.getByText('Showing latest 100');
+    screen.getByRole('menuitemradio', { name: /change number 2/ });
+    expect(screen.queryByText(/staged/i)).toBeNull();
+    expect(screen.queryByRole('searchbox')).toBeNull();
   });
 
-  it('keeps the scope as All commits and notes the cap when no total is known', () => {
-    const capped = Array.from({ length: 100 }, (_, index) => ({
-      ...commits[0]!,
-      sha: `sha${index}`,
-      shortSha: `s${index}`,
-    }));
-    render(
-      <DiffViewSelector
-        view={{ kind: 'branch' }}
-        onChange={vi.fn()}
-        commits={capped}
-        status={null}
-        baseBranch="develop"
-      />,
-    );
-
-    screen.getByText('· All commits');
+  it.each([
+    [/^Everything/, { kind: 'branch' }],
+    [/^Not committed/, { kind: 'working', scope: 'all' }],
+    [/change number 1/, { kind: 'commit', sha: '1bc123456789' }],
+  ] as const)('picks %s', (name, view) => {
+    const { onChange } = draw({ view: { kind: 'commit', sha: 'other' } });
+    openMenu();
+    fireEvent.click(screen.getByRole('menuitemradio', { name }));
+    expect(onChange).toHaveBeenCalledWith(view);
   });
 
-  it('names the base branch in the branch option of the picker, never main by default', () => {
-    render(
-      <DiffViewSelector
-        view={{ kind: 'branch' }}
-        onChange={vi.fn()}
-        commits={[]}
-        status={null}
-        baseBranch="release/2026.10"
-      />,
-    );
-    fireEvent.click(screen.getByRole('button', { expanded: false }));
+  it('searches the commits from ten up, and gives the arrows to the list', () => {
+    const { onChange } = draw({
+      commits: Array.from({ length: 10 }, (_, index) => commitOf({ index })),
+    });
+    openMenu();
+    const field = screen.getByRole('searchbox');
 
-    expect(screen.getByText('branch vs release/2026.10')).toBeDefined();
-    screen.getByText('Uncommitted edits included');
+    fireEvent.change(field, { target: { value: 'number 7' } });
+    expect(rows()).toEqual(['change number 7']);
+    fireEvent.keyDown(field, { key: 'ArrowDown' });
+    expect(document.activeElement?.textContent).toContain('change number 7');
+    fireEvent.change(field, { target: { value: 'nothing like it' } });
+    screen.getByText('No commit matches');
+    fireEvent.change(field, { target: { value: 'number 3' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onChange).toHaveBeenCalledWith({ kind: 'commit', sha: '3bc123456789' });
   });
 
-  it('shows the commit, not a comparison, for a single commit view', () => {
-    render(
-      <DiffViewSelector
-        view={{ kind: 'commit', sha: 'abc123456789' }}
-        onChange={vi.fn()}
-        commits={commits}
-        status={null}
-        baseBranch="main"
-      />,
-    );
-
-    expect(screen.getByText('Commit abc1234')).toBeDefined();
-    expect(screen.queryByText(/Compared with/)).toBeNull();
-  });
-
-  it('fires onChange with a new view when an option is picked', () => {
-    const onChange = vi.fn();
-    render(<DiffViewSelector view={workingView} onChange={onChange} commits={[]} status={null} />);
-    fireEvent.click(screen.getByRole('button', { expanded: false }));
-    fireEvent.click(screen.getByText('staged only'));
-    expect(onChange).toHaveBeenCalledWith({ kind: 'working', scope: 'staged' });
-  });
-
-  it('keeps commit details and section semantics in the portaled picker', () => {
-    render(
-      <DiffViewSelector view={workingView} onChange={vi.fn()} commits={commits} status={null} />,
-    );
-    fireEvent.click(screen.getByRole('button', { expanded: false }));
-
-    expect(screen.getByText('ready to push')).toBeDefined();
-    expect(screen.getByText('abc1234')).toBeDefined();
-    expect(screen.getByText('origin change')).toBeDefined();
-    expect(screen.getByText('pushed')).toBeDefined();
-  });
-
-  it('preserves arrow and enter keyboard selection from the filter, branch preset first', () => {
-    const onChange = vi.fn();
-    render(
-      <DiffViewSelector
-        view={{ kind: 'working', scope: 'all' }}
-        onChange={onChange}
-        commits={[]}
-        status={null}
-      />,
-    );
-    fireEvent.click(screen.getByRole('button', { expanded: false }));
-    const filter = screen.getByRole('searchbox', { name: 'Search commits' });
-    fireEvent.keyDown(filter, { key: 'ArrowDown' });
-    fireEvent.keyDown(filter, { key: 'Enter' });
-
-    expect(onChange).toHaveBeenCalledWith({ kind: 'branch' });
-  });
-
-  it('reads top-down as branch, currently editing, ready to push, on origin', () => {
-    render(
-      <DiffViewSelector view={workingView} onChange={vi.fn()} commits={commits} status={null} />,
-    );
-    fireEvent.click(screen.getByRole('button', { expanded: false }));
-
-    const labels = ['compare', 'currently editing', 'ready to push', 'on origin'].map(
-      (label) => screen.getByText(label) as HTMLElement,
-    );
-    for (let index = 1; index < labels.length; index += 1) {
-      const position = labels[index - 1]!.compareDocumentPosition(labels[index]!);
-      expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    }
-    const firstOption = screen
-      .getAllByRole('button')
-      .find((button) => button.getAttribute('aria-pressed') != null);
-    expect(firstOption?.textContent).toContain('branch vs its base branch');
-  });
-
-  it('shows one quiet empty line when the filter matches no commits', () => {
-    render(
-      <DiffViewSelector view={workingView} onChange={vi.fn()} commits={commits} status={null} />,
-    );
-    fireEvent.click(screen.getByRole('button', { expanded: false }));
-    const filter = screen.getByRole('searchbox', { name: 'Search commits' });
-    fireEvent.change(filter, { target: { value: 'zzz-no-such-commit' } });
-
-    expect(screen.getByText('no commits match')).toBeDefined();
-    expect(screen.queryByText('ready to push')).toBeNull();
-    expect(screen.queryByText('on origin')).toBeNull();
-    expect(screen.getByText('branch vs its base branch')).toBeDefined();
-    expect(screen.getByText('staged only')).toBeDefined();
-  });
-
-  it('keeps the filter scoped to commits and drops only the unmatched commit section', () => {
-    render(
-      <DiffViewSelector view={workingView} onChange={vi.fn()} commits={commits} status={null} />,
-    );
-    fireEvent.click(screen.getByRole('button', { expanded: false }));
-    const filter = screen.getByRole('searchbox', { name: 'Search commits' });
-    fireEvent.change(filter, { target: { value: 'origin change' } });
-
-    expect(screen.getByText('on origin')).toBeDefined();
-    expect(screen.getByText('origin change')).toBeDefined();
-    expect(screen.queryByText('ready to push')).toBeNull();
-    expect(screen.queryByText('no commits match')).toBeNull();
-  });
-
-  it('picks the branch and the compare choice from one menu', () => {
+  it('puts the branches of the session first, by repository', () => {
     const onSelect = vi.fn();
-    const onChange = vi.fn();
-    render(
-      <DiffViewSelector
-        place={{
-          project: 'payments-api',
-          branches: [
-            {
-              id: 'notify-relay',
-              label: 'notify-relay',
-              rows: [
-                {
-                  id: '/w/relay',
-                  label: 'hl/surface-retry-state',
-                  isCurrent: false,
-                  onSelect,
-                },
-              ],
-            },
-          ],
-        }}
-        view={{ kind: 'branch' }}
-        onChange={onChange}
-        commits={[]}
-        status={null}
-        baseBranch="main"
-      />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: /payments-api.*Compared with main/ }));
-    screen.getByText('branches in notify-relay');
-    fireEvent.click(screen.getByText('hl/surface-retry-state'));
+    draw({
+      branches: [
+        {
+          id: 'ledger-core',
+          label: 'ledger-core',
+          rows: [{ id: '/w/ledger-core', label: 'hl/round-cents', isCurrent: false, onSelect }],
+        },
+      ],
+    });
+    openMenu();
 
-    expect(onSelect).toHaveBeenCalledTimes(1);
-    expect(onChange).not.toHaveBeenCalled();
+    expect(rows()[0]).toBe('hl/round-cents');
+    screen.getByRole('group', { name: 'Branch in ledger-core' });
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'hl/round-cents' }));
+    expect(onSelect).toHaveBeenCalled();
+  });
+
+  it('copies what it shows as a patch, once there is one', () => {
+    const { onCopyPatch } = draw();
+    openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Copy as patch' }));
+    expect(onCopyPatch).toHaveBeenCalled();
+    cleanup();
+
+    draw({ onCopyPatch: null });
+    openMenu();
+    expect(screen.queryByRole('menuitem', { name: 'Copy as patch' })).toBeNull();
   });
 });

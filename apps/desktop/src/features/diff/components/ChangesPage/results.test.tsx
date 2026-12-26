@@ -29,8 +29,8 @@ vi.mock('../../hooks/useDiffTokens', () => ({
   tokensForLine: () => null,
 }));
 
-vi.mock('../../hooks/useChangesPlace', () => ({
-  useChangesPlace: () => ({ project: '', branches: [] }),
+vi.mock('../../hooks/useChangesBranches', () => ({
+  useChangesBranches: () => [],
 }));
 
 vi.mock('../DiffViewSelector', () => ({
@@ -165,7 +165,7 @@ afterEach(() => {
 });
 
 describe('the results of comments on Changes', () => {
-  it('counts the waiting results in the toolbar and jumps to the next one', async () => {
+  it('goes to each comment that waits first, one after another', async () => {
     noteComments = commentsOf([
       threadOf({ id: 'fix-1', filePath: LEDGER, waiting: 'fix' }),
       threadOf({ id: 'answer-1', filePath: LEDGER, waiting: 'answer' }),
@@ -173,7 +173,7 @@ describe('the results of comments on Changes', () => {
     ]);
     mount({ files: [FILE] });
 
-    const button = screen.getByRole('button', { name: '1 fix ready, 1 answer' });
+    const button = screen.getByRole('button', { name: 'Next' });
     fireEvent.click(button);
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-thread-id')).toBe('fix-1'),
@@ -184,13 +184,6 @@ describe('the results of comments on Changes', () => {
     );
   });
 
-  it('draws no results button when nothing waits', () => {
-    noteComments = commentsOf([threadOf({ id: 'open-1', filePath: LEDGER, waiting: null })]);
-    mount({ files: [FILE] });
-
-    expect(document.querySelector('[data-diff-results]')).toBeNull();
-  });
-
   it('lists a comment whose file left the diff first, with its path', async () => {
     noteComments = commentsOf([threadOf({ id: 'gone-1', filePath: GONE, waiting: 'fix' })]);
     mount({ files: [FILE] });
@@ -198,7 +191,7 @@ describe('the results of comments on Changes', () => {
     const block = screen.getByRole('region', { name: 'No longer in this diff' });
     within(block).getByText(GONE);
     within(block).getByText('Comment gone-1');
-    fireEvent.click(screen.getByRole('button', { name: '1 fix ready' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-thread-id')).toBe('gone-1'),
     );
@@ -217,6 +210,5 @@ describe('the results of comments on Changes', () => {
     mount({ files: [FILE], view: { kind: 'commit', sha: 'e37b92c05a1f' } });
 
     expect(screen.queryByRole('region', { name: 'No longer in this diff' })).toBeNull();
-    expect(document.querySelector('[data-diff-results]')).toBeNull();
   });
 });

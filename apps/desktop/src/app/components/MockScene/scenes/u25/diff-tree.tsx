@@ -1,4 +1,4 @@
-import { createRef, useMemo, useState } from 'react';
+import { createRef, useMemo, useState, type ComponentProps } from 'react';
 import type { FileDiff } from '@goodboy/types';
 import { ChangeTree } from '../../../../../features/diff/components/ChangeTree';
 import { buildChangeTree } from '../../../../../features/diff/lib/changeTree';
@@ -28,26 +28,19 @@ const FILES = [
   fileAt({ path: 'package.json', additions: 1, deletions: 1 }),
 ];
 
-const NO_FILTER = {
+const HEAD = {
+  shown: 'changed',
+  onShown: () => undefined,
+  left: FILES.length,
+  find: { isShown: false, isByHand: false, open: () => undefined, close: () => undefined },
   query: '',
   onQuery: () => undefined,
-  unviewedOnly: false,
-  onUnviewedOnly: () => undefined,
-  commentedOnly: false,
-  onCommentedOnly: () => undefined,
-  group: 'folders' as const,
-  onGroup: () => undefined,
-  isFiltering: false,
-  onClear: () => undefined,
-};
-
-const FILTER_REF = createRef<HTMLInputElement>();
+  filterRef: createRef<HTMLInputElement>(),
+} satisfies ComponentProps<typeof ChangeTree>['head'];
 
 const NO_COLLAPSED: ReadonlySet<string> = new Set();
 
 const NO_STATE = () => 'none' as const;
-
-const NO_COUNT = () => 0;
 
 const NO_KINDS_OF = () => NO_KINDS;
 
@@ -61,14 +54,13 @@ const DiffTreeScene = () => {
       <ChangeTree
         tree={tree}
         allFiles={FILES}
-        filter={NO_FILTER}
-        filterRef={FILTER_REF}
+        head={HEAD}
+        onClear={NOTHING}
         activePath={activePath}
         collapsed={NO_COLLAPSED}
         onToggleFolder={NOTHING}
         onPick={setActivePath}
         stateOf={NO_STATE}
-        commentCountOf={NO_COUNT}
         kindsOf={NO_KINDS_OF}
         isReadOnly={false}
         onToggleViewed={NOTHING}

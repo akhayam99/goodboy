@@ -31,7 +31,7 @@ describe('the diff file actions scenes', () => {
     }
   });
 
-  it('puts Comment on the header and the other file actions in its right click menu', () => {
+  it('puts every file action behind one button, and the same list on a right click', () => {
     const Scene = U25_B_DIFF_FILE_ACTIONS_SCENES['file-actions-header'];
     render(
       <ObjectMenuProvider>
@@ -42,32 +42,19 @@ describe('the diff file actions scenes', () => {
     const element =
       document.querySelector<HTMLElement>('[data-slot="diff-file-header"]') ?? document.body;
     const header = within(element);
-    header.getByRole('button', { name: 'Comment' });
-    expect(header.queryByRole('button', { name: /^More for / })).toBeNull();
+    header.getByRole('button', { name: /^More for / });
     fireEvent.contextMenu(element);
-    for (const name of ['Open in editor', 'Copy path', 'Show whole file']) {
+    for (const name of ['Open in editor', 'Copy path', 'Show whole file', 'Comment on this file']) {
       screen.getByRole('menuitem', { name });
     }
   });
 
-  it('opens the drawer unified while the page is unified', async () => {
+  it('shows the whole file in one column, with nothing to choose', async () => {
     const Scene = U25_B_DIFF_FILE_ACTIONS_SCENES['file-whole-drawer-unified'];
     render(<Scene />);
 
-    expect(
-      (await screen.findByRole('tab', { name: 'Unified' })).getAttribute('aria-selected'),
-    ).toBe('true');
     await waitFor(() => expect(document.body.textContent).toContain('retryLimit'));
-  });
-
-  it('switches the drawer to split and leaves the page setting alone', async () => {
-    const Scene = U25_B_DIFF_FILE_ACTIONS_SCENES['file-whole-drawer-split'];
-    render(<Scene />);
-
-    await waitFor(() =>
-      expect(screen.getByRole('tab', { name: 'Split' }).getAttribute('aria-selected')).toBe('true'),
-    );
-    expect(localStorage.getItem('goodboy:diff-layout-mode')).toBeNull();
+    expect(screen.queryByRole('tab')).toBeNull();
   });
 
   it('focuses the filter field with its search glyph and shortcut hint inside it', () => {

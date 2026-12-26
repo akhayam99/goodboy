@@ -42,13 +42,7 @@ const titleOf = ({ view, baseBranch, alternate }: CopyParams): string => {
   if (view.kind === 'branch') {
     return `Branch matches ${baseWord({ baseBranch })}`;
   }
-  if (view.scope === 'staged') {
-    return 'No staged changes';
-  }
-  if (view.scope === 'unstaged') {
-    return 'No unstaged changes';
-  }
-  return alternate === null ? 'No changes on this branch yet' : 'Working tree clean';
+  return alternate === null ? 'No changes on this branch yet' : 'Everything is committed';
 };
 
 const blurbOf = ({ view, baseBranch, alternate }: CopyParams): string => {
@@ -59,13 +53,7 @@ const blurbOf = ({ view, baseBranch, alternate }: CopyParams): string => {
   if (view.kind === 'branch') {
     return alternate === null
       ? `Every commit on this branch is already reachable from ${base}, nothing extra to review.`
-      : `No commits differ from ${base}, but the working tree has edits.`;
-  }
-  if (view.scope === 'staged') {
-    return 'Nothing has been staged for the next commit yet.';
-  }
-  if (view.scope === 'unstaged') {
-    return 'No uncommitted edits in the working tree.';
+      : `No commits differ from ${base}, but some edits are not committed.`;
   }
   return alternate === null
     ? 'No uncommitted edits, and no commits ahead of its base branch.'
@@ -78,8 +66,8 @@ const switchLabelOf = ({ alternate, baseBranch }: SwitchParams): string | null =
   }
   const count = filesWord({ count: alternate.fileCount });
   return alternate.view.kind === 'branch'
-    ? `Show branch vs ${baseWord({ baseBranch })} (${count})`
-    : `Show working tree (${count})`;
+    ? `Show everything against ${baseWord({ baseBranch })} (${count})`
+    : `Show what is not committed (${count})`;
 };
 
 export const DiffEmptyState = ({

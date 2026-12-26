@@ -142,7 +142,7 @@ export const WriteReview = ({ session }: Props) => {
       files={files}
       comments={comments}
       columnWidth="full"
-      toolbarEnd={
+      controls={
         <>
           <ReviewPanelButton sessionId={sessionId} review={review} drafts={drafts} />
           <ObjectOverflowMenu target={menuTarget} label={WRITE_REVIEW_ACTIONS_LABEL} />

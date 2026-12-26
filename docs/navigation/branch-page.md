@@ -44,9 +44,10 @@ width="column"`, bodies in `PageColumn width="column"`), so nothing moves betwee
   (`BranchBodyTop`, `BranchNotices`), out of the pinned header.
 - **The header steps aside while you read** (`PaneShell`, `revealKey` the tab):
   24px of scroll down keeps only the session head pinned; 8px up, the top of the
-  section, focus in the header or another tab brings it back. On Changes, whose
-  toolbar sits above the diff, the toolbar rides up and stays under the session
-  head.
+  section, focus in the header or another tab brings it back. On Changes in
+  the session frame the back button and the title leave past 40px and come back at the
+  top, and the tab row stays with its two controls
+  ([branch-changes.md](branch-changes.md#around-the-code)).
 
 ### Every door to the changes lands here
 
@@ -329,12 +330,9 @@ once (`branchTabFactsOf`, on `worktreeEntryFactsOf`, for the tab and its page he
 | Checks       | failing (danger) or running (info), else passed                                                                                              |
 | Work         | [branch-work.md](branch-work.md#the-count)                                                                                                   |
 
-- Inside Changes the rail head and `Viewed N of M` count the loaded diff
-  (`filesHeadFactOf`), while the tab keeps the polled summary.
-- The diff selector says `All N commits` with the Commits total and cuts its list
-  at the same base (`listBranchCommits` passes `baseBranch` to `worktree_commits`);
-  `All commits` when a capped list has no total, and `Showing latest 100` whenever
-  capped (`branchCommitsLabel`).
+- Inside Changes the rail head counts the loaded diff (`filesHeadFactOf`), while the tab keeps the polled summary.
+- The compare menu cuts its commit list at the same base (`listBranchCommits` passes
+  `baseBranch` to `worktree_commits`).
 - **The unpushed count** is `branchPushFactsOf(...).toPush`: the history draft's
   unpushed commits once the branch has an upstream, else the upstream's ahead count
   (a diverged `2 ahead, 3 behind` reads `↑2`), and for a branch never pushed its

@@ -75,12 +75,6 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-const turnWrapOff = (): void => {
-  fireEvent.click(screen.getByRole('button', { name: /Display/ }));
-  fireEvent.click(screen.getByRole('switch', { name: /Wrap/ }));
-  fireEvent.keyDown(document.body, { key: 'Escape' });
-};
-
 const openComposer = (): HTMLElement => {
   fireEvent.pointerDown(screen.getByRole('button', { name: 'Comment on new line 11' }), {
     button: 0,
@@ -91,36 +85,18 @@ const openComposer = (): HTMLElement => {
   return screen.getByRole('textbox', { name: 'Comment on line 11' });
 };
 
-describe('an inline comment with the code wrap off', () => {
-  it('pins the composer to the scroller width and forces its text to wrap', () => {
-    render(<DiffView files={[FILE]} comments={commentsWith([])} />);
-    turnWrapOff();
-    const box = openComposer();
-    fireEvent.change(box, { target: { value: LONG } });
-    const cell = box.closest<HTMLElement>('[data-slot="diff-line-block"]');
-    expect(cell?.getAttribute('data-pinned')).toBe('true');
-    expect(cell?.getAttribute('data-text-wrap')).toBe('always');
-  });
-
-  it('pins a posted thread the same way', () => {
-    render(<DiffView files={[FILE]} comments={commentsWith([THREAD])} />);
-    turnWrapOff();
-    const cell = document.querySelector<HTMLElement>('[data-slot="diff-line-block"]');
-    expect(cell?.getAttribute('data-pinned')).toBe('true');
-    expect(cell?.getAttribute('data-text-wrap')).toBe('always');
-  });
-
-  it('keeps the thread in normal flow while the code wraps', () => {
+describe('an inline comment', () => {
+  it('sits in the code column under its line, in normal flow', () => {
     render(<DiffView files={[FILE]} comments={commentsWith([THREAD])} />);
     const cell = document.querySelector<HTMLElement>('[data-slot="diff-line-block"]');
-    expect(cell?.getAttribute('data-pinned')).toBe('false');
+    expect(cell?.getAttribute('data-span')).toBe('code');
+    expect(cell?.className).not.toContain('sticky');
   });
 });
 
 describe('typing in the inline comment composer', () => {
   it('does not render the diff file again on any keystroke', () => {
     render(<DiffView files={[FILE]} comments={commentsWith([])} />);
-    turnWrapOff();
     const box = openComposer();
     const before = fileRenders.current;
     let text = '';

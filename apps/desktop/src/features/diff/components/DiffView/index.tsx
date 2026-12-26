@@ -18,18 +18,18 @@ import { effectiveDiffLayout } from '../../hooks/useDiffLayoutMode/effectiveDiff
 import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { useScrollAnchor } from '../../../../shared/hooks/useScrollAnchor';
 
-import { useDiffWrap } from '../../hooks/useDiffWrap';
 import { useDiffFindSource } from '../../hooks/useDiffFindSource';
 import { useFollowScroll } from '../../hooks/useFollowScroll';
 import { useRequestSeenBodies } from '../../hooks/useRequestSeenBodies';
 import type { FileSidesLoader } from '../../hooks/useFileSides';
+import { useCondensedHead } from '../../hooks/useCondensedHead';
+import { TabEnd } from '../../../../shared/components/TabEnd';
+import { LayoutButton } from '../LayoutButton';
 import { PeekHost, type IdentifierPeekConfig } from '../IdentifierPeek/PeekHost';
 import { readOnlyCommentsOf } from '../../lib/readOnlyComments';
 import { DiffFile } from './DiffFile';
-import { DisplayMenu } from './DisplayMenu';
 import { GoneFileThreads } from './GoneFileThreads';
 import { PaneFrame } from './PaneFrame';
-import { ToolbarRow } from './ToolbarRow';
 import type { DiffBodies, DiffComments, DiffFileActions, DiffThread, DiffViewed } from './types';
 import type { DiffReveal } from './types';
 
@@ -56,14 +56,12 @@ type Props = {
   readonly registerScroller?: (scroll: ((path: string) => void) | null) => void;
   readonly registerFileFocus?: (focus: ((path: string) => void) | null) => void;
   readonly onActivePathChange?: (path: string) => void;
-  readonly presentation?: 'pane' | 'peek' | 'inline' | 'split';
+  readonly presentation?: 'pane' | 'peek' | 'inline';
   readonly footer?: ReactNode;
   readonly isReadOnly?: boolean;
   readonly isWholeFile?: boolean;
-  readonly layoutOverride?: DiffLayoutMode | null;
-  readonly toolbarStart?: ReactNode;
-  readonly toolbarEnd?: ReactNode;
-  readonly belowToolbar?: ReactNode;
+  readonly head?: ReactNode;
+  readonly controls?: ReactNode;
   readonly columnWidth?: 'column' | 'full';
   readonly identifierPeek?: IdentifierPeekConfig | null;
 };
@@ -95,20 +93,16 @@ export const DiffView = ({
   footer,
   isReadOnly = false,
   isWholeFile = false,
-  layoutOverride = null,
-  toolbarStart,
-  toolbarEnd,
-  belowToolbar = null,
+  head = null,
+  controls = null,
   columnWidth = 'column',
   identifierPeek = null,
 }: Props) => {
   const isPeek = presentation === 'peek';
   const [savedLayout, setLayout] = useDiffLayoutMode();
-  const [savedWrap, setWrap] = useDiffWrap();
   const inner = useElementWidth();
   const fit = effectiveDiffLayout({ preference: savedLayout, innerWidthPx: inner.width });
-  const layout: DiffLayoutMode = isPeek ? (layoutOverride ?? 'unified') : fit.layout;
-  const wrap = isPeek || savedWrap;
+  const layout: DiffLayoutMode = isPeek ? 'unified' : fit.layout;
   const [mountedCount, setMountedCount] = useState(BATCH_SIZE);
   const setActivePath = useActivePathNotice({ onActivePathChange });
   const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
@@ -202,7 +196,12 @@ export const DiffView = ({
   }, [cancelSettle]);
 
   const holdForJump = useCallback(() => lockedPath.current !== null, []);
-  useScrollAnchor({ viewportRef, rowSelector: FILE_CARD_SELECTOR, shouldHold: holdForJump });
+  useScrollAnchor({
+    viewportRef,
+    rowSelector: FILE_CARD_SELECTOR,
+    shouldHold: holdForJump,
+  });
+  useCondensedHead({ viewportRef, isOn: presentation === 'pane' });
 
   useFollowScroll({
     viewportRef,
@@ -421,7 +420,7 @@ export const DiffView = ({
   });
 
   const body = (
-    <div ref={setBody} data-reading-region="" className="flex flex-col gap-2 pb-6">
+    <div ref={setBody} data-reading-region="" className="flex flex-col gap-default pb-6">
       <GoneFileThreads
         comments={shownComments}
         focusThreadId={focusThreadId}
@@ -434,10 +433,10 @@ export const DiffView = ({
           loadFileSides={loadFileSides}
           registerExpandAll={trackExpandAll}
           layout={layout}
-          wrap={wrap}
           threads={threadsByFile.get(file.path) ?? EMPTY_THREADS}
           comments={shownComments}
-          viewed={viewed}
+          viewedState={viewed?.stateOf(file) ?? null}
+          onToggleViewed={viewed?.onToggle ?? null}
           fileActions={fileActions}
           registerRef={registerRef(file.path)}
           isVisible={seen.has(file.path)}
@@ -451,7 +450,11 @@ export const DiffView = ({
         />
       ))}
       {mountedCount < files.length ? (
-        <div data-find-skip="" className="flex flex-col gap-2" aria-label="Loading more files">
+        <div
+          data-find-skip=""
+          className="flex flex-col gap-default"
+          aria-label="Loading more files"
+        >
           <Skeleton className="h-9 w-full rounded-md" />
           <span className="text-center text-meta tabular-nums text-muted-foreground">
             {mountedCount} of {files.length} files
@@ -479,38 +482,29 @@ export const DiffView = ({
     );
   }
 
-  const isSplit = presentation === 'split';
-  const end = (
-    <>
-      <DisplayMenu fit={fit} onLayout={setLayout} wrap={wrap} onWrap={setWrap} />
-      {toolbarEnd}
-    </>
+  const ends = (
+    <TabEnd>
+      <LayoutButton fit={fit} onLayout={setLayout} />
+      {controls}
+    </TabEnd>
   );
-  const toolbar = <ToolbarRow start={toolbarStart} end={end} isRow={isSplit} />;
 
   if (presentation === 'inline') {
     return (
       <div data-slot="diff-view" className="flex min-w-0 flex-col gap-default">
-        {toolbar}
-        {belowToolbar}
+        {ends}
+        {head}
         {content}
       </div>
     );
   }
 
   return (
-    <PaneFrame
-      isSplit={isSplit}
-      columnWidth={columnWidth}
-      viewportRef={viewportRef}
-      head={
-        <>
-          {toolbar}
-          {belowToolbar}
-        </>
-      }
-    >
-      {content}
-    </PaneFrame>
+    <>
+      {ends}
+      <PaneFrame columnWidth={columnWidth} viewportRef={viewportRef} head={head}>
+        {content}
+      </PaneFrame>
+    </>
   );
 };

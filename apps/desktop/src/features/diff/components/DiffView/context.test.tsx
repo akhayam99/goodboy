@@ -185,6 +185,6 @@ describe('diff context interaction', () => {
       throw new Error('editor action missing');
     }
     fireEvent.click(button);
-    expect(open).toHaveBeenCalledWith(FILE.path);
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ path: FILE.path }));
   });
 });

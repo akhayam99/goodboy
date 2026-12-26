@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { FileDiff, IsoDateTime } from '@goodboy/types';
+import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import { tooltipTextOf } from '../../../../__tests__/helpers/tooltip';
 import { installFakeIntersectionObserver } from '../../../../__tests__/helpers/fakeIntersectionObserver';
 import { DiffView } from '.';
@@ -110,6 +111,24 @@ const codeCells = () =>
     .filter((row) => row.getAttribute('data-line-kind') !== null)
     .map((row) => row.lastElementChild as HTMLElement);
 
+const focused = (): HTMLElement => {
+  const node = document.activeElement;
+  if (!(node instanceof HTMLElement)) {
+    throw new Error('nothing has the focus');
+  }
+  return node;
+};
+
+const commentOnFile = (): void => {
+  const [more = document.body] = screen.getAllByRole('button', { name: /^More for/ });
+  fireEvent.click(more);
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Comment on this file' }));
+};
+
+const showTwoColumns = (): void => {
+  fireEvent.click(screen.getByRole('button', { name: 'Show old and new side by side' }));
+};
+
 describe('DiffView rendering', () => {
   it('draws rows as a grid, not a table', () => {
     render(<DiffView files={[LEDGER]} />);
@@ -141,42 +160,37 @@ describe('DiffView rendering', () => {
     expect(viewport?.style.overflowAnchor).toBe('none');
   });
 
-  it('wraps by default and remembers turning it off', () => {
+  it('always wraps long lines, whatever was saved before', () => {
+    localStorage.setItem('goodboy:diff-wrap', '0');
     render(<DiffView files={[LEDGER]} />);
     expect(codeCells()[0]?.className).toContain('whitespace-pre-wrap');
-    fireEvent.click(screen.getByRole('button', { name: /Display/ }));
-    expect(screen.getByRole('switch', { name: /Wrap/ }).getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(screen.getByRole('switch', { name: /Wrap/ }));
-    expect(screen.getByRole('switch', { name: /Wrap/ }).getAttribute('aria-checked')).toBe('false');
-    expect(codeCells()[0]?.className).toContain('whitespace-pre');
-    expect(codeCells()[0]?.className).not.toContain('whitespace-pre-wrap');
-    expect(localStorage.getItem('goodboy:diff-wrap')).toBe('0');
   });
 
-  it('pairs old and new lines side by side in split view', () => {
+  it('pairs old and new lines side by side from one button, and back', () => {
     render(<DiffView files={[LEDGER]} />);
-    fireEvent.click(screen.getByRole('button', { name: /Display/ }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Split' }));
-    const grid = screen.getByRole('grid');
-    expect(grid.innerHTML).toContain('grid-cols-[44px_minmax(0,1fr)_44px_minmax(0,1fr)]');
-    expect(screen.getByRole('switch', { name: /Wrap/ }).hasAttribute('disabled')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Show old and new side by side' }));
+    expect(screen.getByRole('grid').innerHTML).toContain(
+      'grid-cols-[44px_minmax(0,1fr)_44px_minmax(0,1fr)]',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Show in one column' }));
+    expect(screen.getByRole('grid').innerHTML).toContain('grid-cols-[48px_48px_16px');
   });
 
-  it('keeps layout and wrap in one Display menu and the toolbar on one line', () => {
+  it('puts the column button and the controls it is given together, and the head over the code', () => {
     render(
       <DiffView
         files={[LEDGER]}
-        toolbarStart={<span>Comparing main ← feat/ledger-export</span>}
-        toolbarEnd={<button type="button">Write review</button>}
+        head={<p>Only what is not committed</p>}
+        controls={<button type="button">Next</button>}
       />,
     );
-
-    expect(screen.queryByRole('tab', { name: 'Split' })).toBeNull();
-    expect(screen.queryByRole('switch')).toBeNull();
-    const toolbar = document.querySelector('[data-slot="diff-toolbar"]') as HTMLElement;
-    expect(within(toolbar).getByText('Comparing main ← feat/ledger-export')).toBeDefined();
-    expect(within(toolbar).getByRole('button', { name: /Display/ })).toBeDefined();
-    expect(within(toolbar).getByRole('button', { name: 'Write review' })).toBeDefined();
+    const columns = screen.getByRole('button', { name: 'Show old and new side by side' });
+    const controls = screen.getByRole('button', { name: 'Next' });
+    expect(columns.closest('div')?.contains(controls)).toBe(true);
+    const head = screen.getByText('Only what is not committed');
+    expect(
+      head.compareDocumentPosition(screen.getByRole('grid')) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('collapses a file once viewed', () => {
@@ -270,6 +284,35 @@ describe('DiffView comments', () => {
     );
   });
 
+  it('is one tab stop per file, moves by line and marks lines with Shift', () => {
+    render(<DiffView files={[LEDGER]} comments={commentsWith([])} />);
+    const grid = screen.getByRole('grid');
+    expect(within(grid).queryAllByRole('button', { name: /^Comment on/ })).not.toHaveLength(0);
+    expect(grid.querySelectorAll('[data-gutter][tabindex="0"]')).toHaveLength(0);
+
+    act(() => grid.focus());
+    const first = focused();
+    expect(first.dataset.gutter).toMatch(/^new:/);
+    expect(grid.tabIndex).toBe(-1);
+    fireEvent.keyDown(first, { key: 'ArrowDown' });
+    fireEvent.keyDown(focused(), { key: 'ArrowDown', shiftKey: true });
+    pressShortcut({ id: 'diff.comment' });
+
+    screen.getByRole('textbox', { name: /^Comment on lines \d+ to \d+$/ });
+  });
+
+  it('leaves the code with Escape, to the header of the file', () => {
+    render(<DiffView files={[LEDGER]} comments={commentsWith([])} />);
+    act(() => screen.getByRole('grid').focus());
+
+    fireEvent.keyDown(focused(), { key: 'Escape', code: 'Escape' });
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: `Collapse ${LEDGER.path}` }),
+    );
+    expect(screen.getByRole('grid').tabIndex).toBe(0);
+  });
+
   it('extends the selection with shift-click', () => {
     render(<DiffView files={[LEDGER]} comments={commentsWith([])} />);
     fireEvent.keyDown(screen.getByRole('button', { name: 'Comment on new line 39' }), {
@@ -329,57 +372,50 @@ describe('DiffView comments', () => {
     );
   });
 
-  it('gives focus back to the Comment control when the file composer closes', () => {
+  it('gives focus back to the file header when the file composer closes', () => {
     render(<DiffView files={[LEDGER]} comments={commentsWith([])} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Comment' }));
+    commentOnFile();
     fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' });
 
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Comment' }));
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: `Collapse ${LEDGER.path}` }),
+    );
   });
 
   it.each([
-    [700, false],
-    [1000, true],
-  ] as const)(
-    'with %ipx for the code, the Split segment is open: %s, and no sentence says otherwise',
-    (width, isSplitOpen) => {
-      vi.stubGlobal(
-        'ResizeObserver',
-        class {
-          private readonly callback: WidthCallback;
-          constructor(callback: WidthCallback) {
-            this.callback = callback;
-          }
-          observe() {
-            this.callback([{ contentRect: { width } }]);
-          }
-          unobserve() {}
-          disconnect() {}
-        },
-      );
-      render(<DiffView files={[LEDGER]} />);
-      fireEvent.click(screen.getByRole('button', { name: /Display/ }));
-      const split = screen.getByRole('tab', { name: 'Split' });
-      expect(split.hasAttribute('disabled')).toBe(!isSplitOpen);
-      fireEvent.click(split);
+    [600, false],
+    [700, true],
+  ] as const)('with %ipx for the code, two columns can be chosen: %s', (width, canSplit) => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        private readonly callback: WidthCallback;
+        constructor(callback: WidthCallback) {
+          this.callback = callback;
+        }
+        observe() {
+          this.callback([{ contentRect: { width } }]);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    render(<DiffView files={[LEDGER]} />);
+    const button = screen.getByRole('button', { name: 'Show old and new side by side' });
+    expect(button.hasAttribute('disabled')).toBe(!canSplit);
+    fireEvent.click(button);
 
-      const grid = screen.getByRole('grid');
-      expect(grid.innerHTML.includes('grid-cols-[44px_minmax(0,1fr)_44px_minmax(0,1fr)]')).toBe(
-        isSplitOpen,
-      );
-      expect(screen.queryByText('Split needs a wider window')).toBeNull();
-      expect(split.getAttribute('aria-selected')).toBe(String(isSplitOpen));
-      expect(screen.getByRole('tab', { name: 'Unified' }).getAttribute('aria-selected')).toBe(
-        String(!isSplitOpen),
-      );
-      vi.unstubAllGlobals();
-    },
-  );
+    expect(
+      screen
+        .getByRole('grid')
+        .innerHTML.includes('grid-cols-[44px_minmax(0,1fr)_44px_minmax(0,1fr)]'),
+    ).toBe(canSplit);
+    vi.unstubAllGlobals();
+  });
 
   it('spans both halves with the composer in split view', () => {
     render(<DiffView files={[LEDGER]} comments={commentsWith([])} />);
-    fireEvent.click(screen.getByRole('button', { name: /Display/ }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Split' }));
+    showTwoColumns();
     fireEvent.keyDown(screen.getByRole('button', { name: 'Comment on old line 39' }), {
       key: 'Enter',
     });
@@ -481,7 +517,7 @@ describe('DiffView comments', () => {
         .fn<DiffComments['onSubmit']>()
         .mockRejectedValue(new Error('The database is locked'));
       render(<DiffView files={[LEDGER]} comments={{ ...commentsWith([]), onSubmit }} />);
-      fireEvent.click(screen.getByRole('button', { name: 'Comment' }));
+      commentOnFile();
       fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Split this file' } });
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'Add comment' }));
@@ -555,9 +591,8 @@ describe('DiffView comments', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'Delete this comment?' });
     expect(dialog.closest('[data-dropdown-portal]')).not.toBeNull();
-    expect(container.innerHTML.replace(/ aria-expanded="true"/g, '')).toBe(
-      before.replace(/ aria-expanded="true"/g, ''),
-    );
+    const still = (html: string): string => html.replace(/ (aria-expanded|tabindex)="[^"]*"/g, '');
+    expect(still(container.innerHTML)).toBe(still(before));
     expect(comments.onDelete).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete comment' }));
     expect(comments.onDelete).toHaveBeenCalledWith('n1');
@@ -677,7 +712,7 @@ describe('DiffView navigation', () => {
 
   it('keeps the peek free of the toolbar', () => {
     render(<DiffView files={[LEDGER, RELAY]} presentation="peek" />);
-    expect(screen.queryByRole('button', { name: /Display/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /side by side/ })).toBeNull();
   });
 });
 
@@ -685,17 +720,19 @@ describe('DiffView file-level comments', () => {
   const fileThread = (): DiffThread =>
     thread({ id: 'file-note', anchor: null, body: 'Split this file before it grows' });
 
-  it('shows a visible Comment action on every file header', () => {
+  it('has Comment on this file in the menu of every file', () => {
     render(<DiffView files={[LEDGER, RELAY]} comments={commentsWith([])} />);
 
-    expect(screen.getAllByRole('button', { name: 'Comment' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /^More for/ })).toHaveLength(2);
+    commentOnFile();
+    screen.getByRole('textbox', { name: 'Comment on this file' });
   });
 
   it('opens a composer under the header and saves the text against the file with no anchor', () => {
     const comments = commentsWith([]);
     render(<DiffView files={[LEDGER]} comments={comments} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Comment' }));
+    commentOnFile();
     expect(screen.getByText('Comment on this file')).toBeDefined();
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Split this file' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add comment' }));
@@ -714,7 +751,7 @@ describe('DiffView file-level comments', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Comment' }));
+    commentOnFile();
 
     expect(screen.getByText('Draft on this file')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Add draft' })).toBeDefined();
@@ -729,24 +766,24 @@ describe('DiffView file-level comments', () => {
     render(<DiffView files={[LEDGER]} viewed={viewed} comments={commentsWith([])} />);
     expect(screen.queryByRole('grid')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Comment' }));
+    commentOnFile();
 
     expect(screen.getByText('Comment on this file')).toBeDefined();
     screen.getByRole('grid');
   });
 
-  it('shows a file-level note under the header and counts it in the header', () => {
+  it('shows a file-level note under the header', () => {
     render(<DiffView files={[LEDGER]} comments={commentsWith([fileThread()])} />);
 
     const section = screen.getByRole('region', { name: LEDGER.path });
     expect(within(section).getByText('Split this file before it grows')).toBeDefined();
-    expect(within(section).getByRole('button', { name: 'Comment' })).toBeDefined();
   });
 
   it('has no Comment on file action when the comments do not allow file level', () => {
     render(<DiffView files={[LEDGER]} comments={{ ...commentsWith([]), allowFileLevel: false }} />);
 
-    expect(screen.queryByRole('button', { name: 'Comment' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^More for/ }));
+    expect(screen.queryByRole('menuitem', { name: 'Comment on this file' })).toBeNull();
   });
 });
 

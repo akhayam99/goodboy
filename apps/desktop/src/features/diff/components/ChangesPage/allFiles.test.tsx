@@ -29,8 +29,8 @@ vi.mock('../../hooks/useDiffTokens', () => ({
   tokensForLine: () => null,
 }));
 
-vi.mock('../../hooks/useChangesPlace', () => ({
-  useChangesPlace: () => ({ project: '', branches: [] }),
+vi.mock('../../hooks/useChangesBranches', () => ({
+  useChangesBranches: () => [],
 }));
 
 vi.mock('../DiffViewSelector', () => ({
@@ -230,9 +230,7 @@ describe('Changes with its files mode', () => {
   it('opens in Changed with the diff count and the same files as before', () => {
     render(<Host />);
 
-    expect(screen.getByRole('tab', { name: 'Changed 3' }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
+    expect(screen.getByRole('tab', { name: 'Changed' }).getAttribute('aria-selected')).toBe('true');
     const tree = screen.getByRole('tree', { name: 'Changed files' });
     expect(within(tree).getByRole('treeitem', { name: /ledger\.ts/ }).textContent).toContain(
       'ledger.ts',
@@ -275,15 +273,15 @@ describe('Changes with its files mode', () => {
     ).toBeNull();
   });
 
-  it('keeps the count and the totals of Changed while All files is shown', async () => {
+  it('keeps the count of what is left while All files is shown', async () => {
     render(<Host />);
-    const before = screen.getByRole('tab', { name: 'Changed 3' });
+    screen.getByRole('tab', { name: '3 left' });
 
     showAllFiles();
     await allTree();
 
-    expect(before.textContent).toBe('Changed 3');
-    expect(screen.getByText('Viewed 0 of 3').textContent).toBe('Viewed 0 of 3');
+    screen.getByRole('tab', { name: '3 left' });
+    screen.getByRole('button', { name: 'Next' });
   });
 
   it('scrolls to the diff when a changed file is clicked', async () => {

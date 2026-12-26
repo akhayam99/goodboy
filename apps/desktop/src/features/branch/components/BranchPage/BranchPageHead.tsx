@@ -1,6 +1,7 @@
-import type { ComponentProps } from 'react';
+import { useContext, type ComponentProps } from 'react';
 import { PANE_RHYTHM, cn } from '@goodboy/ui';
 import type { PullRequestHost, PullRequestState } from '@goodboy/types';
+import { CondensedHeadContext } from '../../../session/condensedHeadContext';
 import { branchFocusOf } from '../../branchFocusOf';
 import { BranchHeader } from '../BranchHeader';
 import { BranchStartLine } from '../BranchStartLine';
@@ -18,6 +19,7 @@ type Props = {
   readonly header: Omit<ComponentProps<typeof BranchHeader>, 'title' | 'isPath' | 'line'>;
   readonly strip: ComponentProps<typeof BranchTabStrip>;
   readonly onSlot: ComponentProps<typeof BranchTabActionsSlot>['onSlot'];
+  readonly onEndSlot: (node: HTMLElement | null) => void;
 };
 
 const CHANGE_BASE_ID = 'diff.changeBase';
@@ -31,7 +33,9 @@ export const BranchPageHead = ({
   header,
   strip,
   onSlot,
+  onEndSlot,
 }: Props) => {
+  const isCondensed = useContext(CondensedHeadContext)?.isCondensed ?? false;
   const branchName = names.find((name) => name != null && name !== '') ?? '';
   const { diffControls } = header.controls;
   const branchLine = (
@@ -50,13 +54,24 @@ export const BranchPageHead = ({
   );
   return (
     <div className={cn('flex min-w-0 flex-col', PANE_RHYTHM.head.rows)}>
-      <BranchHeader
-        {...header}
-        title={focused?.title ?? branchName}
-        isPath={focused?.kind === 'file'}
-        line={focused === null ? branchLine : focused.line}
-      />
-      <BranchTabStrip {...strip} />
+      <div className={cn('flex min-w-0 flex-col', isCondensed && 'hidden')}>
+        <BranchHeader
+          {...header}
+          title={focused?.title ?? branchName}
+          isPath={focused?.kind === 'file'}
+          line={focused === null ? branchLine : focused.line}
+        />
+      </div>
+      <div className="flex min-w-0 items-center gap-tight">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <BranchTabStrip {...strip} />
+        </div>
+        <div
+          ref={onEndSlot}
+          data-slot="branch-tab-end"
+          className="flex shrink-0 items-center gap-tight empty:hidden"
+        />
+      </div>
       <BranchTabActionsSlot onSlot={onSlot} />
     </div>
   );

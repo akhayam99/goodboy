@@ -29,8 +29,8 @@ vi.mock('../../hooks/useDiffTokens', () => ({
   tokensForLine: () => null,
 }));
 
-vi.mock('../../hooks/useChangesPlace', () => ({
-  useChangesPlace: () => ({ project: '', branches: [] }),
+vi.mock('../../hooks/useChangesBranches', () => ({
+  useChangesBranches: () => [],
 }));
 
 vi.mock('../DiffViewSelector', () => ({

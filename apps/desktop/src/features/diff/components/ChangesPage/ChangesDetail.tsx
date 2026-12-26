@@ -5,7 +5,7 @@ import { ThreadVisitHold } from '../DiffView/threadVisitHold';
 type Props = {
   readonly isFramed: boolean;
   readonly isDiffShown: boolean;
-  readonly toolbar: ReactNode;
+  readonly head: ReactNode;
   readonly diffView: ReactNode;
   readonly plainBody: ReactNode;
   readonly fileReader: ReactNode | null;
@@ -18,7 +18,7 @@ type ColumnParams = {
 export const ChangesDetail = ({
   isFramed,
   isDiffShown,
-  toolbar,
+  head,
   diffView,
   plainBody,
   fileReader,
@@ -35,7 +35,7 @@ export const ChangesDetail = ({
     );
   return (
     <div data-changes-diff="" className="flex h-full min-h-0 min-w-0 flex-col">
-      {isDiffShown && !isReading ? null : toolbar}
+      {isDiffShown && !isReading ? null : head}
       <div className={cn('flex min-h-0 min-w-0 flex-1 flex-col', isReading && 'hidden')}>
         {isDiffShown ? (
           <ThreadVisitHold.Provider value={visitHold.current}>{diffView}</ThreadVisitHold.Provider>

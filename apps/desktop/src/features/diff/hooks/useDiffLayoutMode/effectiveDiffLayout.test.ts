@@ -27,7 +27,7 @@ describe('effectiveDiffLayout', () => {
     });
   });
 
-  it('splits from 880px of inner width and falls back to unified under it', () => {
+  it('splits from 640px of inner width and falls back to unified under it', () => {
     expect(effectiveDiffLayout({ preference: 'split', innerWidthPx: SPLIT_MIN_INNER_PX })).toEqual({
       layout: 'split',
       isSplitAvailable: true,
@@ -42,8 +42,8 @@ describe('effectiveDiffLayout', () => {
   });
 
   it.each([
-    [1440, 1, 'unified'],
-    [1440, 0.8, 'split'],
+    [1440, 1, 'split'],
+    [1000, 1, 'unified'],
   ] as const)(
     'a split choice at %i px and zoom %s with a docked tree reads %s',
     (windowPx, zoom, expected) => {

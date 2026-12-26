@@ -540,6 +540,7 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/branch/components/BranchHeader/BranchOverflow.tsx': ['pullRequest', 'diff'],
   'features/browser/components/BrowserPane/BrowserMoreMenu.tsx': ['browserTab', 'item'],
   'features/capture/components/YourListPage/YourListRow.tsx': ['captureLine'],
+  'features/diff/components/DiffView/FileHeader.tsx': ['diffFile'],
   'features/history/components/CommitsHistory/HistoryRowActions.tsx': ['commit'],
   'features/meetings/components/MeetingActions.tsx': ['meeting'],
   'features/meetings/report/ReportActionRow.tsx': ['reportAction'],

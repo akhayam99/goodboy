@@ -422,7 +422,7 @@ describe('the file header', () => {
     return header;
   };
 
-  it('is 44 high and shows Viewed and the four file actions as icons at rest, each a 28 control', () => {
+  it('is 36 high, shows Viewed and one menu with every action of the file', () => {
     renderWithMenu(
       <DiffView
         files={[FILE]}
@@ -434,39 +434,15 @@ describe('the file header', () => {
     );
 
     const header = headerOf();
-    expect(header.style.height).toBe('44px');
+    expect(header.querySelector<HTMLElement>('[style]')?.style.height).toBe('36px');
     expect(within(header).getByRole('checkbox', { name: 'Viewed' })).toBeDefined();
-    expect(within(header).getByRole('button', { name: 'Comment' }).getAttribute('data-size')).toBe(
-      'sm',
-    );
-    for (const name of ['Open in editor', 'Show whole file', 'Copy path']) {
+    for (const name of ['Comment on this file', 'Open in editor', 'Show whole file', 'Copy path']) {
       expect(within(header).queryByRole('button', { name })).toBeNull();
     }
     openFileMenu();
-    for (const name of ['Open in editor', 'Show whole file', 'Copy path']) {
+    for (const name of ['Comment on this file', 'Open in editor', 'Show whole file', 'Copy path']) {
       expect(screen.getByRole('menuitem', { name })).toBeDefined();
     }
-  });
-
-  it('counts the open threads of both kinds in the Comment tooltip and not the resolved ones', async () => {
-    vi.useFakeTimers();
-    renderWithMenu(
-      <DiffView
-        files={[FILE]}
-        comments={commentsWith([
-          NOTE,
-          HOST,
-          { ...HOST, id: 'review:PRRT_2', isResolved: true, statusLabel: 'Resolved' },
-        ])}
-      />,
-    );
-
-    fireEvent.mouseEnter(within(headerOf()).getByRole('button', { name: 'Comment' }));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(600);
-    });
-
-    expect(screen.getByRole('tooltip').textContent).toBe('Comment, 2 open');
   });
 
   it('leaves the path to a fact card and carries no native title', async () => {
@@ -561,7 +537,7 @@ describe('the file header', () => {
     openFileMenu();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Open in editor' }));
 
-    expect(onOpenInEditor).toHaveBeenCalledWith(FILE.path);
+    expect(onOpenInEditor).toHaveBeenCalledWith(expect.objectContaining({ path: FILE.path }));
     expect(screen.queryByRole('button', { name: 'Open in a drawer' })).toBeNull();
   });
 

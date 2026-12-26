@@ -839,8 +839,8 @@ describe('Branch page entries in the sidebar', () => {
       headerColumnElement().compareDocumentPosition(rail) & Node.DOCUMENT_POSITION_PRECEDING,
     ).toBe(Node.DOCUMENT_POSITION_PRECEDING);
     expect(rail.closest('[data-branch-lead]')).not.toBeNull();
-    within(rail).getByRole('searchbox', { name: 'Search files' });
-    screen.getByRole('button', { name: /^Next unviewed/ });
+    within(rail).getByRole('button', { name: 'Find a file' });
+    screen.getByRole('button', { name: 'Next' });
 
     for (const name of [/^Review/, /^Commits/, /^Checks/]) {
       await visit(name);
@@ -1037,11 +1037,10 @@ describe('Branch page tab and head facts', () => {
       '[data-changes-rail] aside[aria-label="Files"]',
     );
     expect(rail).not.toBeNull();
-    screen.getByText(/Viewed 0 of 2/);
-    screen.getByText('· All 3 commits');
+    screen.getByRole('tab', { name: '2 left' });
+    screen.getByRole('button', { name: /^Against/ });
     expect(stripCount(/^Changes/)).toBe('2+2 -0');
-    const head = rail?.querySelector('[data-grid-row="1"]')?.textContent ?? '';
-    expect(head.replace(/^Changed /, '').replace('All files', '')).toBe(stripCount(/^Changes/));
+    expect(rail?.querySelector('[data-diff-stat]')?.textContent).toBe('+2-0');
   });
 
   it('keeps the rail on the loaded diff when the polled summary disagrees', async () => {
@@ -1066,7 +1065,7 @@ describe('Branch page tab and head facts', () => {
     expect(
       document.querySelector<HTMLElement>('[data-changes-rail] aside[aria-label="Files"]'),
     ).not.toBeNull();
-    screen.getByText(/Viewed 0 of 2/);
+    screen.getByRole('tab', { name: '2 left' });
   });
 
   it('keeps the Changes tab on the branch when the summary fails and the scope changes', async () => {
@@ -1100,16 +1099,18 @@ describe('Branch page tab and head facts', () => {
     await settle();
     expect(stripCount(/^Changes/)).toBe('2');
 
-    const pick = async (label: string): Promise<void> => {
-      fireEvent.click(screen.getByRole('button', { name: /^(Compared with|Working tree|Commit)/ }));
-      fireEvent.click(screen.getByText(label));
+    const pick = async (label: RegExp): Promise<void> => {
+      fireEvent.click(
+        screen.getByRole('button', { name: /^(Against|Not committed|Commit \w{7})/ }),
+      );
+      fireEvent.click(screen.getByRole('menuitemradio', { name: label }));
       await settle();
     };
-    await pick('Commit 1');
+    await pick(/^Commit 1/);
     expect(stripCount(/^Changes/)).toBe('');
-    await pick('working tree');
+    await pick(/^Not committed/);
     expect(stripCount(/^Changes/)).toBe('');
-    await pick('branch vs main');
+    await pick(/^Everything against main/);
     expect(stripCount(/^Changes/)).toBe('2');
   });
 });

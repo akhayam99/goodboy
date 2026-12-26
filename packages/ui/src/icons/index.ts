@@ -60,6 +60,7 @@ export { Code as CodeXml } from './generated/Code';
 export { ShapeUnite as Combine } from './generated/ShapeUnite';
 export { Compass } from './generated/Compass';
 export { Contrast } from './generated/Contrast';
+export { SplitScreen as Columns2 } from './generated/SplitScreen';
 export { Copy } from './generated/Copy';
 export { CopyFile as CopyPlus } from './generated/CopyFile';
 export { Return as CornerDownLeft } from './generated/Return';

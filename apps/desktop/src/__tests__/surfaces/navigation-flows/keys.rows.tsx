@@ -2047,32 +2047,14 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
     },
   }),
   keyRow({
-    id: 'diff.closeFolder',
+    id: 'diff.comment',
     open: async () => {
       await openDiff();
-      await pressed('diff.fileDown', document.body);
-      await pressed('diff.closeFolder', document.body);
+      const [grid] = await screen.findAllByRole('grid', { name: /^Changes in/ });
+      act(() => grid?.focus());
+      await pressed('diff.comment', document.activeElement ?? document.body);
     },
-    lands: async () =>
-      waitFor(() =>
-        expect(
-          within(screen.getByRole('navigation', { name: 'Changed files' })).queryByText(
-            'ledger.ts',
-          ),
-        ).toBeNull(),
-      ),
-  }),
-  keyRow({
-    id: 'diff.openFolder',
-    open: async () => {
-      await openDiff();
-      await pressed('diff.fileDown', document.body);
-      await pressed('diff.closeFolder', document.body);
-      await pressed('diff.openFolder', document.body);
-    },
-    lands: async () => {
-      within(screen.getByRole('navigation', { name: 'Changed files' })).getByText('ledger.ts');
-    },
+    lands: async () => visible('textbox', /^Comment on line/),
   }),
   keyRow({
     id: 'diff.focusTree',

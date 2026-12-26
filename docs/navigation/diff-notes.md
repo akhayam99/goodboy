@@ -104,7 +104,7 @@ mode lives in the store per session and drops back when the page closes.
   at rest (Delete offers Undo), the verdict, the summary, and one primary that says
   the verdict (`Approve`, `Request changes`, `Submit comments`), ⌘↵ from the
   summary.
-- The form's `⋯` in the diff toolbar holds Discard review, which confirms.
+- The form's `⋯` at the end of the tab row holds Discard review, which confirms.
 - The actions are the `writeReview` kind of the action registry.
 
 ## Unchanged context

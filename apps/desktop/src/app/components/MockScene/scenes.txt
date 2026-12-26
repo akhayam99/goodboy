@@ -488,7 +488,6 @@ field-error
 figma-read-failed
 figma-read-sign-in
 file-actions-header
-file-whole-drawer-split
 file-whole-drawer-unified
 filter-files-focused
 first-lap

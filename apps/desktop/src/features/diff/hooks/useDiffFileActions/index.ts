@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import type { DiffView, FileDiff, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { worktreeFileSides } from '../../../worktree/worktree';
+import type { DiffPlace } from '../../components/DiffView/types';
 import { useOpenDiffFileInEditor } from '../useOpenDiffFileInEditor';
 
 type Params = {
@@ -14,7 +15,7 @@ type Params = {
 
 type FileActions = {
   readonly onShowWhole: (file: FileDiff) => void;
-  readonly onOpenInEditor?: (path: string) => void;
+  readonly onOpenInEditor?: (place: DiffPlace) => void;
 };
 
 type DiffFileActions = {
@@ -72,7 +73,7 @@ export const useDiffFileActions = ({
       }),
     [baseBranch, openDrawer, revs, sessionId, worktreePath],
   );
-  const openPath = useCallback((path: string) => void openInEditor(path), [openInEditor]);
+  const openPath = useCallback((place: DiffPlace) => void openInEditor(place), [openInEditor]);
   const fileActions = useMemo(
     () => ({
       onShowWhole: showWhole,

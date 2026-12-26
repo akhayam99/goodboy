@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type RefCallback,
 } from 'react';
-import { Button, cn, EmptyState, ScrollFade } from '@goodboy/ui';
+import { Button, cn, EmptyState } from '@goodboy/ui';
 import type { DiffLayoutMode } from '../../hooks/useDiffLayoutMode/diffLayoutMode';
 import type { DiffCommentAnchor, DiffCommentSide, FileDiff } from '@goodboy/types';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
@@ -23,7 +23,8 @@ import { BodyNotice } from './BodyNotice';
 import { NewCommentComposer } from './NewCommentComposer';
 import { anchorEnd, spotKey, useFileThreads } from '../../hooks/useFileThreads';
 import { CommentThread } from './CommentThread';
-import { scrollWidthScope } from '../../lib/scrollWidthScope';
+import { lineInViewOf } from '../../lib/lineInViewOf';
+import type { ViewedState } from '../../lib/reviewedFiles';
 import { DiffRows, type LineSelection, type LineSpot } from './DiffRows';
 import { FileHeader } from './FileHeader';
 import type { Composer, Drag, DiffBodyState, DiffBodyTarget } from './types';
@@ -34,10 +35,10 @@ type Props = {
   readonly loadFileSides: FileSidesLoader | null;
   readonly registerExpandAll: ((path: string, expand: (() => Promise<void>) | null) => void) | null;
   readonly layout: DiffLayoutMode;
-  readonly wrap: boolean;
   readonly threads: ReadonlyArray<DiffThread>;
   readonly comments: DiffComments | null;
-  readonly viewed: DiffViewed | null;
+  readonly viewedState: ViewedState | null;
+  readonly onToggleViewed: DiffViewed['onToggle'] | null;
   readonly fileActions: DiffFileActions | null;
   readonly registerRef: RefCallback<HTMLElement>;
   readonly isVisible: boolean;
@@ -60,10 +61,10 @@ const DiffFileView = ({
   loadFileSides,
   registerExpandAll,
   layout,
-  wrap,
   threads,
   comments,
-  viewed,
+  viewedState: savedViewedState,
+  onToggleViewed,
   fileActions,
   registerRef,
   isVisible,
@@ -97,7 +98,7 @@ const DiffFileView = ({
       return [contextHunk, hunk];
     });
   }, [context.gaps, file.hunks]);
-  const viewedState = isReadOnly ? null : (viewed?.stateOf(file) ?? null);
+  const viewedState = isReadOnly ? null : savedViewedState;
   const isHeavy = file.binary || isGeneratedPath(file.path);
   const isMarked = viewedState === 'viewed' || viewedState === 'checking';
   const [collapsed, setCollapsed] = useState(isMarked || isHeavy);
@@ -109,6 +110,7 @@ const DiffFileView = ({
     }
   }, [isMarked]);
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [keyRange, setKeyRange] = useState<Drag | null>(null);
   const [composer, setComposer] = useState<Composer | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const setSection = useCallback(
@@ -127,7 +129,7 @@ const DiffFileView = ({
   };
   const closeFile = (): void => {
     setComposer(null);
-    focusIn('[data-file-comment-trigger]');
+    focusIn('[data-slot="diff-file-header"] button');
   };
   useRevealInFile({
     sectionRef,
@@ -151,11 +153,20 @@ const DiffFileView = ({
   });
 
   const canComment = comments !== null && !isReadOnly;
-  const { onLines, onFile, outdated, commentedSpots, openCount } = useFileThreads({
+  const { onLines, onFile, outdated, commentedSpots } = useFileThreads({
     threads,
     hunks: tokenHunks,
     isBodyLoaded,
   });
+
+  const openOn = useCallback(({ side, start, end }: Drag): void => {
+    const lo = Math.min(start, end);
+    const hi = Math.max(start, end);
+    setComposer({
+      kind: 'line',
+      anchor: { side, lineNumber: lo, ...(hi > lo ? { endLineNumber: hi } : {}) },
+    });
+  }, []);
 
   useEffect(() => {
     if (drag === null) {
@@ -166,20 +177,20 @@ const DiffFileView = ({
       if (current === null) {
         return;
       }
-      const lo = Math.min(current.start, current.end);
-      const hi = Math.max(current.start, current.end);
-      setComposer({
-        kind: 'line',
-        anchor: { side: current.side, lineNumber: lo, ...(hi > lo ? { endLineNumber: hi } : {}) },
-      });
+      openOn(current);
       setDrag(null);
     };
     window.addEventListener('pointerup', onUp);
     return () => window.removeEventListener('pointerup', onUp);
-  }, [drag]);
+  }, [drag, openOn]);
 
-  const selection: LineSelection | null = drag
-    ? { side: drag.side, lo: Math.min(drag.start, drag.end), hi: Math.max(drag.start, drag.end) }
+  const marked = drag ?? keyRange;
+  const selection: LineSelection | null = marked
+    ? {
+        side: marked.side,
+        lo: Math.min(marked.start, marked.end),
+        hi: Math.max(marked.start, marked.end),
+      }
     : composer?.kind === 'line'
       ? {
           side: composer.anchor.side,
@@ -205,10 +216,6 @@ const DiffFileView = ({
     setDrag((current) =>
       current === null || current.side !== side ? current : { ...current, end: line },
     );
-  };
-
-  const onActivate = (side: DiffCommentSide, line: number) => {
-    setComposer({ kind: 'line', anchor: { side, lineNumber: line } });
   };
 
   const renderThreads = (list: ReadonlyArray<DiffThread>) =>
@@ -297,7 +304,15 @@ const DiffFileView = ({
   }, [expandAll, file.path, registerExpandAll]);
 
   const toggleViewed =
-    viewed === null || isReadOnly ? null : () => viewed.onToggle(file, viewedState !== 'viewed');
+    onToggleViewed === null || isReadOnly
+      ? null
+      : () => onToggleViewed(file, viewedState !== 'viewed');
+  const openInEditor = fileActions?.onOpenInEditor;
+  const openHere =
+    openInEditor === undefined
+      ? null
+      : () =>
+          openInEditor({ path: file.path, line: lineInViewOf({ section: sectionRef.current }) });
 
   return (
     <section
@@ -305,18 +320,15 @@ const DiffFileView = ({
       data-file-path={file.path}
       aria-label={file.path}
       data-file-card=""
-      className="flex min-w-0 flex-col rounded-lg border border-border-soft bg-background"
+      className="flex min-w-0 flex-col"
     >
       <FileHeader
         file={file}
         isCollapsed={collapsed}
         onToggleCollapsed={() => setCollapsed((value) => !value)}
-        commentCount={openCount}
         viewed={viewedState}
         onToggleViewed={toggleViewed}
-        onOpenInEditor={
-          fileActions?.onOpenInEditor ? () => fileActions.onOpenInEditor?.(file.path) : null
-        }
+        onOpenInEditor={openHere}
         onShowWhole={
           file.binary || loadFileSides === null
             ? null
@@ -375,21 +387,12 @@ const DiffFileView = ({
               className="justify-center"
             />
           ) : (
-            <ScrollFade
-              orientation="horizontal"
-              className={cn('min-w-0', drag !== null && 'select-none')}
-              viewportClassName={scrollWidthScope({ isWide: !wrap && layout === 'unified' })}
-            >
+            <div className={cn('min-w-0', drag !== null && 'select-none')}>
               <DiffRows
                 file={file}
                 context={context}
-                onOpenInEditor={
-                  fileActions?.onOpenInEditor === undefined
-                    ? null
-                    : () => fileActions.onOpenInEditor?.(file.path)
-                }
+                onOpenInEditor={openHere}
                 layout={layout}
-                wrap={wrap}
                 tokens={tokens}
                 visibleLines={visibleLines}
                 canComment={canComment}
@@ -398,9 +401,11 @@ const DiffFileView = ({
                 blocksAfter={blocksAfter}
                 onPress={onPress}
                 onHover={onHover}
-                onActivate={onActivate}
+                onRange={setKeyRange}
+                onComment={openOn}
+                onLeave={() => focusIn('[data-slot="diff-file-header"] button')}
               />
-            </ScrollFade>
+            </div>
           )}
           {nextStep > 0 ? (
             <div

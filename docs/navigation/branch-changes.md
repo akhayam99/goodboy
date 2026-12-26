@@ -1,6 +1,6 @@
 # The Changes tab
 
-> **Read this when** you change the Changes tab of the Branch page: its file rail and tree, All files, the toolbar, how the diff loads and scrolls, the file cards or the keys. **Not for** notes, threads and review in the diff ([diff-notes.md](diff-notes.md)) or the Explore file drawer ([lens-surfaces.md](lens-surfaces.md#files-of-a-project)).
+> **Read this when** you change the Changes tab of the Branch page: its file rail and tree, All files, Next, how the diff loads and scrolls, the file cards or the keys. **Not for** notes, threads and review in the diff ([diff-notes.md](diff-notes.md)) or the Explore file drawer ([lens-surfaces.md](lens-surfaces.md#files-of-a-project)).
 
 Changes is the branch against its base as one two-column page under the Branch
 header (`ChangesPage` in `features/diff/components`, mounted by `BranchFiles`, the
@@ -24,9 +24,12 @@ outside a session frame) and hands it to `ChangesPage` (`BranchRailSlotContext`)
 - The rail, a page `StudioRailLayout` (`surface` `changes-files`), is portaled there
   only while the page is on screen (`HeadSlotsGate` gives a hidden layer no slot),
   with a border on its right.
-- Its first row (Hide files, then `Changed N | All files` with the totals,
-  `ModeControl`) sits on the session title line; under it the filter field (`/`)
-  with the filter menu, then the tree. Rail and diff scroll on their own.
+- Its first row (`RailHead`) sits on the session title line: Hide files, the compare
+  menu ([What it compares with](#what-it-compares-with)) and the totals `+N -N`.
+- Under it `Changed | N left | All files` (`ModeControl`) and the button Find a file
+  (`/`). `N left` counts the files you did not view, once on the page, and a click
+  keeps only those. The find field opens on that button, and by itself from 13
+  changed files (`useFileFind`). Rail and diff scroll on their own.
 - It opens at 340px, resizes from 220 to 560 and remembers width and fold per
   surface ([studios.md](studios.md#page-rails)). Hide files folds it to the Show
   files strip; `F` or `/` reopen it. Under a 1060px frame (rail included) it folds
@@ -66,20 +69,16 @@ outside a session frame) and hands it to `ChangesPage` (`BranchRailSlotContext`)
   toggles viewed (or folds a folder); `Esc` returns to the diff (folding a rail
   opened on a narrow pane).
 
-### Filter and grouping
+### Finding a file
 
-- The filter field (`/` and `T` focus it, `Esc` clears) matches a subsequence of the
-  path.
-- One menu beside it (`Filter and group files`, a count of 1 while a scope is on)
-  holds `Show: All | Unviewed N | Commented N` and `Group by: Folders | Kind`, which
-  regroups under Source, Tests, Config and Docs with each file's folder beside its
-  name.
-- The filter narrows the diff too, with `Showing n of N` and `Clear`. A filter that
-  hides everything leaves `No files match.` in both panes, `Clear` on the tree and
-  `Clear filter` on the page (`filterFiles` in `changeTree.ts`).
+- The find field (`/` opens and focuses it, `Esc` clears, then closes it) matches a
+  subsequence of the path. It narrows the diff too, with `Showing n of N` and
+  `Clear`.
+- A search that hides everything leaves `No files match.` in both panes. With
+  `N left` on and nothing left both say `You looked at every file.` with `Show all
+changes`.
 - Generated files (lockfiles, `dist`, `build`, `vendor`, minified and map files) sit
-  in a closed `Generated` row at the bottom in both groupings and at the end of the
-  diff.
+  in a closed `Generated` row at the bottom and at the end of the diff.
 
 ### Viewed marks, folds and scroll
 
@@ -89,7 +88,7 @@ outside a session frame) and hands it to `ChangesPage` (`BranchRailSlotContext`)
   rebase that leaves the change as it was does not. A binary file is told apart by
   the object names in its `index` line.
 - The list never waits for the content. Until the patch is read a marked file is
-  `checking`: folded, its box off, no `Viewed N of M` yet. A mark made meanwhile is
+  `checking`: folded, its box off, no `N left` yet. A mark made meanwhile is
   saved when the patch is there.
 - A mark saved before 0.66.12 holds the counts only. It can't say what was read, so
   the file is not viewed.
@@ -98,14 +97,14 @@ outside a session frame) and hands it to `ChangesPage` (`BranchRailSlotContext`)
 - Folds are remembered per session and project in `localStorage`
   (`goodboy:diff-folds:v1:<session>:<mount>`, only your changes, at most 500
   entries, `useFoldState`).
-- A tree click, next unviewed, `Viewed` and a link from another page open the
+- A tree click, `Next`, `V` and a link from another page open the
   folders above their file; `J`/`K` walk every file in diff order, closed folders
   included, and leave the folds.
 - Click a file and the diff scrolls to it. Scrolling the diff highlights the file in
   view but never opens a folder: the outermost closed folder holding it shows a
   small primary dot (`contains the file in view`). The tree scrolls only when the
   file in view changes, just enough to show it; a data refresh never moves it.
-- A click, `J`/`K`, next unviewed and `Viewed` call the diff's scroller directly
+- A click, `J`/`K`, `Next` and `V` call the diff's scroller directly
   (`registerScroller` on `DiffView`); `focusPath` is only for a link from another
   page such as `Open in Changes`.
 
@@ -123,47 +122,67 @@ the worktree in the same tree, 28 high rows.
   `FileReader` in place of the diff (`Unchanged against main`, the line count, `Open
 in editor`, `Back to the changes`); a failed read says `Couldn't read this file`
   with Retry.
-- The filter searches the loaded and changed files; viewed, next and the keys count
+- The find field searches the loaded and changed files; `N left`, `Next` and the keys count
   changed files only.
 - The mode is kept per session and folder in `exploreChangedView`;
   `PLACE_ROWS.changesMode` opens it on `All files`. With no change, `No changes
 against main` offers `All files`.
 
-## The toolbar
+## Around the code
 
-One line above the code (`ToolbarRow`, 40 high, its own inset, so the view menu,
-the file headers and the Branch title start on one x):
+There is no toolbar. The end of the tab row holds two controls (`TabEnd`, a slot
+of `BranchPageHead`), and they stay while the title goes away:
 
-- **`<project> Compared with <base> · All N commits ⌄`** (`DiffViewSelector`): one menu
-  for the branch and the compare choice. On the session's Changes page, with two
-  branches or more, it starts with the branches of each project (`useChangesPlace`).
-  The base is the mount's own, never a fixed `main`. A commit view reads `Commit abc1234`; the working tree `Working tree`,
-  `Staged only` or `Unstaged only`.
-- **`Display ⌄`** on the right, since the view decides which files you see:
-  `Unified | Split` and `Wrap long lines` (on by default, `goodboy:diff-wrap`; split
-  always wraps). Split needs 880 of column content, otherwise its segment is
-  disabled with `Needs 880px`.
-- `Viewed N of M`, `Next` and the keyboard button (`ReviewProgress`; the viewed
-  count from `viewedCountOf`, as the filter's Unviewed count). The keyboard button
-  lists the keys once from the registry (`keyHelp.ts`).
+- **One or two columns** (`LayoutButton`), one icon button. Two columns need 640 of
+  column content, otherwise the button is disabled and says so. Lines always wrap.
+- **`Next`** (`useNextStop`, key `N`). It goes first to a comment that waits for you,
+  then to a file that changed since you viewed it, then to the next file you did not
+  view, and wraps (`nextStopOf`). It marks the file in view as viewed when it leaves
+  it, never a file with a comment that waits. When nothing is left the button
+  becomes the text `All viewed`. On a merged or closed branch it only moves.
 
-The file count and `+N -M` sums live in the tree only. File headers stick under the
-toolbar. The branch's worktree setup offer is a slim row under it (`WorktreeSetupOffer
-layout="row"`), never a card; every other branch notice stays above the diff.
+Over the code stand only facts: the branch's worktree setup offer as a slim row
+(`WorktreeSetupOffer layout="row"`), a failed read of the commits and, when the page
+shows only a part, `ScopeNote` (`Only what is not committed`, `Only this commit:
+<subject>`) with `Show everything`. The note stays when the rail is folded, so a
+part is never read as the whole.
+
+Scrolled down, the back button and the title leave and the tab row stays
+(`useCondensedHead`, `CondensedHeadContext` of the session frame). At the top they
+come back. A change shorter than about half a page keeps them.
+
+### What it compares with
+
+`DiffViewSelector` in the rail head, one menu (`compareEntriesOf`):
+
+- With two branches or more in the session, the branches by repository come first. A
+  pick opens Changes of that branch.
+- `Everything against <base>` with its file count and `Not committed` with its own.
+  The base is the mount's own, never a fixed `main`. Goodboy has no staging, so an old
+  address with a staged or unstaged scope reads `Not committed`.
+- One commit, by subject and age. A search field stands over the list from ten
+  commits.
+- `Copy as patch` copies what the page shows.
+
+With no change there is no rail, and the menu stands over the empty page.
 
 ### Diff keys
 
 `useDiffKeys` in `ChangesPage`, in tree order, never while typing in a field:
 
-| Key      | Does                                                                                     |
-| -------- | ---------------------------------------------------------------------------------------- |
-| `J`, `K` | next and previous file, skipping closed folders                                          |
-| `H`, `L` | close and open the folder of the file in view                                            |
-| `V`      | mark the file viewed and go to the next unviewed                                         |
-| `N`      | next unviewed file, wrapping                                                             |
-| `F`      | focus the tree                                                                           |
-| `/`      | `diff.focusFilter`: focus the rail's one `data-diff-filter` input, opening a folded rail |
-| ⌥⌘B      | fold and open the rail                                                                   |
+| Key      | Does                                                         |
+| -------- | ------------------------------------------------------------ |
+| `J`, `K` | next and previous file                                       |
+| `V`      | mark the file viewed and go to the next one you did not view |
+| `N`      | `Next`, as above                                             |
+| `C`      | comment on the line, or on the lines you marked              |
+| `F`      | focus the tree                                               |
+| `/`      | `diff.focusFilter`: open the find field, and a folded rail   |
+| ⌥⌘B      | fold and open the rail                                       |
+
+The code of a file is one Tab stop (`LineGrid`). Up and Down move by line, Shift
+marks lines on the same side, `C` or Enter opens the comment, Esc goes back to the
+file's header. Line numbers are never Tab stops.
 
 ## Loading
 
@@ -207,10 +226,10 @@ over 100ms).
 
 ### An empty scope
 
-An empty scope drops the tree and the toolbar for one centred empty state on the
-page column (`DiffEmptyState`): what is empty in plain words, the scope picker
-inline and, when the other scope has files, one button to it (`Show branch vs main
-(6 files)`, `Show working tree (2 files)`; `alternate` on `useSessionDiff` counts
+An empty scope drops the tree for one centred empty state on the
+page column (`DiffEmptyState`): what is empty in plain words, the compare
+menu over it and, when the other scope has files, one button to it (`Show everything against
+main (6 files)`, `Show what is not committed (2 files)`; `alternate` on `useSessionDiff` counts
 them). Changes opens on the branch against its base when the working tree is clean
 and the branch has commits ahead, unless a scope was picked. The `brand-diff-large`
 scene is the 512-file case, `brand-diff-many` the 40-file one, `brand-diff-empty`
@@ -228,20 +247,18 @@ until you scroll, so `J` and `K` start from it.
 
 ## File cards
 
-Cards sit 8 apart on the 960 column (never the pane's width), each with a sticky
-44px header on the panel surface:
+Files sit 16 apart on the 960 column (never the pane's width), each with a sticky
+36px header and its code under it, with no frame around them:
 
-- the fold chevron, the status square, the path (folders faint, the name whole, cut
-  from the left, with a real tooltip), `from <old path>` on a rename, `+N −N`;
+- the fold chevron, the status letter, the path (folders faint, the name whole, cut
+  from the left, with a fact card that names the old path of a rename), `+N −N`;
 - `Viewed`, a checkbox with the word: checked folds the file, tooltip `Changed since
 you viewed it` when stale. Unmarking reopens it from anywhere; generated and binary
   files start collapsed;
-- `Comment` with the count of both kinds ([diff-notes.md](diff-notes.md#notes-on-a-file));
-- one `⋯` from the `diffFile` kind: `Open in editor`, `Show whole file`, `Copy path`.
-  When only one applies, the header draws it as a quiet word (`ObjectMenuOrVerb`). A
-  right click on the header lists the same.
+- one `⋯` from the `diffFile` kind: `Open in editor`, `Show whole file`, `Comment on
+this file`, `Copy path`. A right click on the header lists the same. Open in editor
+  goes to the first line of the file in view (`lineInViewOf`).
 
 `Show whole file` opens a right drawer (`FileWholeDrawer`) with the full file and
-the change marked, for the page's view (branch, working tree or commit). It starts
-in the page's Display layout with its own Unified and Split toggle, local state that
-never changes the page's setting.
+the change marked, for the page's view (branch, not committed or commit). It is
+always one column.

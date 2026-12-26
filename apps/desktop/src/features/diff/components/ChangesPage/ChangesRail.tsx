@@ -1,10 +1,11 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import type { FileDiff } from '@goodboy/types';
 import type { FilesReading } from '../../hooks/useFilesReading';
 import type { ReviewState } from '../../hooks/useReviewState';
-import { useTreeFilter } from '../../hooks/useTreeFilter';
+import type { FileFind } from '../../hooks/useFileFind';
 import { ChangeTree } from '../ChangeTree';
 import { AllFilesTree } from '../ChangeTree/AllFilesTree';
+import type { ShownParams } from '../ChangeTree/ModeControl';
 import type { DiffFileActions } from '../DiffView/types';
 
 type Props = {
@@ -12,6 +13,8 @@ type Props = {
   readonly reading: FilesReading;
   readonly worktreePath: string;
   readonly total: number;
+  readonly left: number | null;
+  readonly find: FileFind;
   readonly isReadOnly: boolean;
   readonly fileActions: DiffFileActions | null;
   readonly onLeave: () => void;
@@ -22,12 +25,30 @@ export const ChangesRail = ({
   reading,
   worktreePath,
   total,
+  left,
+  find,
   isReadOnly,
   fileActions,
   onLeave,
 }: Props) => {
   const filterRef = useRef<HTMLInputElement | null>(null);
-  const filter = useTreeFilter({ review });
+  const { query, setQuery, isLeftOnly, setIsLeftOnly, clearFilters } = review;
+  const { isAll, selectMode } = reading;
+  const head = useMemo(
+    () => ({
+      shown: isAll ? ('all' as const) : isLeftOnly ? ('left' as const) : ('changed' as const),
+      onShown: ({ shown }: ShownParams) => {
+        selectMode(shown === 'all' ? 'all' : 'changed');
+        setIsLeftOnly(shown === 'left');
+      },
+      left: isReadOnly ? null : left,
+      find,
+      query,
+      onQuery: setQuery,
+      filterRef,
+    }),
+    [find, isAll, isReadOnly, left, query, selectMode, setQuery, setIsLeftOnly, isLeftOnly],
+  );
   const { viewed } = review;
   const toggleViewed = useCallback(
     (file: FileDiff) => viewed.onToggle(file, viewed.stateOf(file) !== 'viewed'),
@@ -38,14 +59,13 @@ export const ChangesRail = ({
       tree={review.tree}
       allFiles={review.allFiles}
       total={total}
-      filter={filter}
-      filterRef={filterRef}
+      head={head}
+      onClear={clearFilters}
       activePath={review.activePath}
       collapsed={review.collapsed}
       onToggleFolder={review.toggleFolder}
       onPick={reading.pickFile}
       stateOf={viewed.stateOf}
-      commentCountOf={review.commentCountOf}
       kindsOf={review.kindsOf}
       isReadOnly={isReadOnly}
       onToggleViewed={toggleViewed}

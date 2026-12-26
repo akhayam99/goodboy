@@ -111,7 +111,7 @@ export type DiffViewed = {
 };
 
 export type DiffFileActions = {
-  readonly onOpenInEditor?: (path: string) => void;
+  readonly onOpenInEditor?: (place: DiffPlace) => void;
   readonly onShowWhole?: (file: FileDiff) => void;
 };
 

@@ -86,10 +86,9 @@ describe('the comment result scenes on the diff', () => {
     for (const name of ['Apply', 'Reply', 'Discard']) {
       within(block).getByRole('button', { name });
     }
-    screen.getByRole('button', { name: '1 fix ready' });
   });
 
-  it('shows an answer with Reply and Close comment and counts it in the toolbar', async () => {
+  it('shows an answer with Reply and Close comment', async () => {
     mount({ id: 'diff-comment-answered' });
 
     const block = await result();
@@ -97,7 +96,6 @@ describe('the comment result scenes on the diff', () => {
     within(block).getByRole('button', { name: 'Reply' });
     within(block).getByRole('button', { name: 'Close comment' });
     expect(within(block).queryByRole('button', { name: /^Apply/ })).toBeNull();
-    screen.getByRole('button', { name: '1 answer' });
   });
 
   it('shows an applied comment as one line that opens the answer and the folded change', async () => {

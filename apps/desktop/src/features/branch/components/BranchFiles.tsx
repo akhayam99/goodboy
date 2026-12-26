@@ -20,7 +20,6 @@ type Props = {
   readonly diff: SessionDiff;
   readonly hasPullRequest: boolean;
   readonly isReadOnly: boolean;
-  readonly commitTotal: number | null;
 };
 
 export const BranchFiles = ({
@@ -30,7 +29,6 @@ export const BranchFiles = ({
   diff,
   hasPullRequest,
   isReadOnly,
-  commitTotal,
 }: Props) => {
   const sessionId = session.id as SessionId;
   const railSlot = useContext(BranchRailSlotContext);
@@ -66,7 +64,6 @@ export const BranchFiles = ({
         isReadOnly={isReadOnly}
         railSlot={railSlot}
         filesFact={filesHeadFactOf({ files: diff.files })}
-        commitTotal={commitTotal}
         notice={
           activeMountId === null ? null : (
             <BranchSetupOffer sessionId={sessionId} mountId={activeMountId} layout="row" />

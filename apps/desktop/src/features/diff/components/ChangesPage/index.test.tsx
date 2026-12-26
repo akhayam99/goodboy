@@ -24,13 +24,13 @@ vi.mock('../../hooks/useDiffNotes', () => ({
   useDiffNotes: () => ({ threads: [], allowFileLevel: false }),
 }));
 
-vi.mock('../../hooks/useChangesPlace', () => ({
-  useChangesPlace: () => ({ project: '', branches: [] }),
+vi.mock('../../hooks/useChangesBranches', () => ({
+  useChangesBranches: () => [],
 }));
 
 vi.mock('../DiffViewSelector', () => ({
   DiffViewSelector: ({ baseBranch }: { readonly baseBranch: string | null }) => (
-    <button type="button">Compared with {baseBranch ?? 'its base branch'}</button>
+    <button type="button">Against {baseBranch ?? 'its base branch'}</button>
   ),
 }));
 
@@ -38,19 +38,16 @@ const scroll = vi.hoisted(() => ({ calls: new Array<string>() }));
 
 vi.mock('../DiffView', async () => {
   const { useEffect } = await import('react');
-  const { ToolbarRow } = await import('../DiffView/ToolbarRow');
   return {
     DiffView: ({
       files,
-      toolbarStart,
-      toolbarEnd,
-      belowToolbar,
+      head,
+      controls,
       registerScroller,
     }: {
       readonly files: ReadonlyArray<FileDiff>;
-      readonly toolbarStart?: ReactNode;
-      readonly toolbarEnd?: ReactNode;
-      readonly belowToolbar?: ReactNode;
+      readonly head?: ReactNode;
+      readonly controls?: ReactNode;
       readonly registerScroller?: (scroll: ((path: string) => void) | null) => void;
     }) => {
       useEffect(() => {
@@ -59,8 +56,8 @@ vi.mock('../DiffView', async () => {
       }, [registerScroller]);
       return (
         <div data-testid="diff-view" data-files={files.map((file) => file.path).join(',')}>
-          <ToolbarRow start={toolbarStart} end={toolbarEnd} isRow />
-          {belowToolbar}
+          <div data-testid="diff-controls">{controls}</div>
+          <div data-testid="diff-head">{head}</div>
         </div>
       );
     },
@@ -190,7 +187,6 @@ const renderPage = ({
       isReadOnly={isReadOnly}
       filesFact={filesFact}
       notice={notice}
-      toolbarEnd={<button type="button">Fix comments 2</button>}
     />,
   );
   if (pageWidth !== null) {
@@ -205,12 +201,10 @@ const queryRail = (): HTMLElement | null => screen.queryByRole('complementary', 
 
 const treeOf = (): HTMLElement => screen.getByRole('navigation', { name: 'Changed files' });
 
-const toolbarOf = (): HTMLElement => {
-  const toolbar = document.querySelector<HTMLElement>('[data-slot="diff-toolbar"]');
-  if (toolbar === null) {
-    throw new Error('no diff toolbar');
-  }
-  return toolbar;
+const nextButton = (): HTMLElement => screen.getByRole('button', { name: 'Next' });
+
+const openFind = (): void => {
+  pressShortcut({ id: 'diff.focusFilter' });
 };
 
 const filterField = (): HTMLElement => screen.getByRole('searchbox', { name: 'Search files' });
@@ -256,13 +250,12 @@ describe('ChangesPage empty states', () => {
     screen.getByText(/already reachable from its base branch/);
   });
 
-  it('keeps one comparison in the toolbar and draws no rail when nothing changed', () => {
+  it('keeps the compare menu over the page and draws no rail when nothing changed', () => {
     renderPage({});
 
     expect(queryRail()).toBeNull();
     expect(screen.queryByRole('navigation', { name: 'Changed files' })).toBeNull();
-    expect(screen.getAllByRole('button', { name: /Compared with/ })).toHaveLength(1);
-    expect(toolbarOf().contains(screen.getByRole('button', { name: /Compared with/ }))).toBe(true);
+    expect(screen.getAllByRole('button', { name: /^Against/ })).toHaveLength(1);
     expect(screen.queryByTestId('diff-view')).toBeNull();
   });
 
@@ -274,8 +267,10 @@ describe('ChangesPage empty states', () => {
       diff: { ...diffOf(), view: { kind: 'working', scope: 'all' }, alternate, setView },
     });
 
-    screen.getByText('Working tree clean');
-    fireEvent.click(screen.getByRole('button', { name: 'Show branch vs develop (6 files)' }));
+    screen.getByText('Everything is committed');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Show everything against develop (6 files)' }),
+    );
 
     expect(setView).toHaveBeenCalledWith({ kind: 'branch' });
   });
@@ -285,7 +280,7 @@ describe('ChangesPage empty states', () => {
     const alternate = { view: { kind: 'working', scope: 'all' } as const, fileCount: 1 };
     renderPage({ diff: { ...diffOf(), alternate, setView } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show working tree (1 file)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show what is not committed (1 file)' }));
 
     expect(setView).toHaveBeenCalledWith({ kind: 'working', scope: 'all' });
   });
@@ -310,64 +305,61 @@ describe('ChangesPage as two columns', () => {
     expect(screen.getByTestId('diff-view').contains(treeOf())).toBe(false);
   });
 
-  it('starts the rail and the diff with a first row of the same grid row', () => {
-    renderPage({ diff: diffOf(FILES) });
-
-    const railRow = railOf().querySelector('[data-grid-row="1"]');
-    expect(railRow?.contains(screen.getByRole('tab', { name: /^Changed/ }))).toBe(true);
-    expect(toolbarOf().getAttribute('data-grid-row')).toBe('1');
-  });
-
-  it('heads the rail with Changed N and All files, then the filter, then the tree', () => {
-    renderPage({ diff: diffOf(FILES) });
-
-    within(railOf()).getByRole('tab', { name: 'Changed 2' });
-    within(railOf()).getByRole('tab', { name: 'All files' });
-    within(railOf()).getByRole('button', { name: 'Filter and group files' });
-    expect(railOf().contains(filterField())).toBe(true);
-    expect(within(railOf()).queryByRole('button', { name: 'Next unviewed file' })).toBeNull();
-  });
-
-  it('ends the toolbar with Viewed N of M, Next, the keys and the entry it is given', () => {
-    renderPage({ diff: withFirstViewed(FILES) });
-
-    within(toolbarOf()).getByText('Viewed 1 of 2');
-    const labels = within(toolbarOf())
-      .getAllByRole('button')
-      .map((button) => button.getAttribute('aria-label') ?? button.textContent);
-    expect(labels.slice(-3)).toEqual([
-      'Next unviewed file',
-      'Keyboard shortcuts',
-      'Fix comments 2',
-    ]);
-  });
-
-  it('jumps to the next unviewed file from Next and keeps the rail in place', () => {
-    renderPage({ diff: withFirstViewed(FILES) });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Next unviewed file' }));
-
-    expect(scroll.calls).toContain('src/ledger/export.ts');
-    expect(railOf().contains(treeOf())).toBe(true);
-  });
-
-  it('puts the setup notice in a row under the toolbar', () => {
-    renderPage({ diff: diffOf(FILES), notice: <p>Worktree ledger-core is ready.</p> });
-
-    const notice = screen.getByText('Worktree ledger-core is ready.');
-    expect(toolbarOf().contains(notice)).toBe(false);
-    expect(toolbarOf().compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-  });
-
-  it('gives the rail and the toolbar the same total from the files fact', () => {
+  it('heads the rail with what it compares with and the totals', () => {
     const fact: FilesFact = { text: '2', diff: { additions: 6, deletions: 2 }, count: 2 };
     renderPage({ diff: diffOf(FILES), filesFact: fact });
 
-    within(railOf()).getByRole('tab', { name: 'Changed 2' });
-    expect(railOf().querySelector('[data-grid-row="1"]')?.textContent).toContain('+6');
-    within(toolbarOf()).getByText('Viewed 0 of 2');
+    const railRow = railOf().querySelector('[data-grid-row="1"]');
+    expect(railRow?.contains(screen.getByRole('button', { name: /^Against/ }))).toBe(true);
+    expect(railRow?.textContent).toContain('+6');
+    expect(railRow?.textContent).toContain('-2');
+  });
+
+  it('counts once what is left, over the tree', () => {
+    renderPage({ diff: withFirstViewed(FILES) });
+
+    within(railOf()).getByRole('tab', { name: 'Changed' });
+    within(railOf()).getByRole('tab', { name: '1 left' });
+    within(railOf()).getByRole('tab', { name: 'All files' });
+    expect(screen.getByTestId('diff-controls').textContent).toBe('Next');
+  });
+
+  it('marks the file in view viewed on Next, goes to the next one and keeps the rail', () => {
+    const diff = withFirstViewed(FILES);
+    renderPage({ diff });
+
+    fireEvent.click(nextButton());
+
+    expect(scroll.calls).toContain('src/ledger/export.ts');
+    expect(railOf().contains(treeOf())).toBe(true);
+    fireEvent.click(nextButton());
+    expect(diff.viewed.onToggle).toHaveBeenCalledWith(OTHER, true);
+  });
+
+  it('says All viewed when nothing is left', () => {
+    renderPage({
+      diff: { ...diffOf(FILES), viewed: { stateOf: () => 'viewed', onToggle: vi.fn() } },
+    });
+
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+    screen.getByText('All viewed');
+  });
+
+  it('says over the code when it shows only a part, with the way back', () => {
+    const setView = vi.fn();
+    renderPage({
+      diff: { ...diffOf(FILES), view: { kind: 'working', scope: 'all' }, setView },
+    });
+
+    within(screen.getByTestId('diff-head')).getByText('Only what is not committed');
+    fireEvent.click(screen.getByRole('button', { name: 'Show everything' }));
+    expect(setView).toHaveBeenCalledWith({ kind: 'branch' });
+  });
+
+  it('puts the setup notice over the code', () => {
+    renderPage({ diff: diffOf(FILES), notice: <p>Worktree ledger-core is ready.</p> });
+
+    within(screen.getByTestId('diff-head')).getByText('Worktree ledger-core is ready.');
   });
 
   it('carries no Push, Rewrite, PR or Open in Review control of its own', () => {
@@ -403,10 +395,11 @@ describe('ChangesPage selection and keys', () => {
     expect(treeOf().contains(document.activeElement)).toBe(true);
   });
 
-  it('focuses the filter with the slash', () => {
+  it('opens and focuses the find field with the slash', () => {
     renderPage({ diff: diffOf(FILES) });
+    expect(screen.queryByRole('searchbox')).toBeNull();
 
-    pressShortcut({ id: 'diff.focusFilter' });
+    openFind();
     expect(document.activeElement).toBe(filterField());
   });
 });
@@ -415,6 +408,7 @@ describe('ChangesPage filter', () => {
   it('filters the tree and the diff together, then restores both on Clear', () => {
     renderPage({ diff: diffOf(FILES) });
 
+    openFind();
     fireEvent.change(filterField(), { target: { value: 'export' } });
 
     screen.getByText('Showing 1 of 2');
@@ -429,28 +423,25 @@ describe('ChangesPage filter', () => {
     expect(screen.queryByText(/Showing/)).toBeNull();
   });
 
-  it('keeps only unviewed files when Unviewed is on, counted from the whole review', () => {
+  it('keeps only the files that are left when N left is on', () => {
     renderPage({ diff: withFirstViewed(FILES) });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Filter and group files' }));
-    const unviewed = screen.getByRole('menuitemradio', { name: /^Unviewed/ });
-    expect(unviewed.textContent).toContain('1');
-    fireEvent.click(unviewed);
+    fireEvent.click(screen.getByRole('tab', { name: '1 left' }));
 
     expect(screen.getByTestId('diff-view').getAttribute('data-files')).toBe('src/ledger/export.ts');
-    screen.getByText('Showing 1 of 2');
-    within(toolbarOf()).getByText('Viewed 1 of 2');
+    screen.getByRole('tab', { name: '1 left' });
   });
 
   it('says no file matches and offers Clear when the filter hides everything', () => {
     renderPage({ diff: diffOf([FILE]) });
 
+    openFind();
     fireEvent.change(filterField(), { target: { value: 'zzz' } });
 
     expect(screen.getAllByText('No files match.').length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: 'Clear filter' }).length).toBeGreaterThan(0);
     expect(screen.queryByTestId('diff-view')).toBeNull();
-    expect(screen.getAllByRole('button', { name: /Compared with/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Against/ })).toHaveLength(1);
   });
 });
 

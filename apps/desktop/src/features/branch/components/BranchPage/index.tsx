@@ -74,6 +74,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   );
   const refreshSessionPrDetail = useAppStore((s) => s.refreshSessionPrDetail);
   const [tabActionsSlot, setTabActionsSlot] = useState<HTMLElement | null>(null);
+  const [tabEndSlot, setTabEndSlot] = useState<HTMLElement | null>(null);
   const historyCommits = useAppStore((s) =>
     historyMountId === null ? null : (s.historyDrafts[historyMountId]?.commits ?? null),
   );
@@ -338,7 +339,6 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
           diff={diff}
           hasPullRequest={pr !== null && pr.state === 'open'}
           isReadOnly={isReadOnly}
-          commitTotal={entryFacts.commits.count}
         />
       );
     }
@@ -406,6 +406,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
       header={{ controls, isPushBusy, isPrimaryYielding, isStepHidden }}
       strip={{ tabs, facts: entryFacts, live: tabLive, value: tab, onSelect: selectTab }}
       onSlot={setTabActionsSlot}
+      onEndSlot={setTabEndSlot}
     />
   );
 
@@ -441,6 +442,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
       isActive={isActive}
       diff={identity.mountPath === null ? null : diff}
       tabActionsSlot={tabActionsSlot}
+      tabEndSlot={tabEndSlot}
     >
       {detail}
     </BranchPaneRoot>

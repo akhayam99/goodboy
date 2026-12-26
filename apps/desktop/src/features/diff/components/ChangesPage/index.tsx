@@ -1,35 +1,37 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { cn, PageColumn, useStudioRailFold } from '@goodboy/ui';
+import { PageColumn, useStudioRailFold } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { selectMountBaseBranch } from '../../../../store/slices/project-mounts/selectors';
-import { DiffViewSelector } from '../DiffViewSelector';
-import { useChangesPlace } from '../../hooks/useChangesPlace';
-import { useDiffKeys } from '../../hooks/useDiffKeys';
+import { useCopyText } from '../../../../shared/hooks/useCopyText';
+import { TabEnd } from '../../../../shared/components/TabEnd';
+import type { BranchRailSlot } from '../../../branch/branchRailSlotContext';
+import { CHANGES_RAIL_SURFACE } from '../../changesRailSurface';
+import type { FilesFact } from '../../filesFact';
+import { useChangesBranches } from '../../hooks/useChangesBranches';
 import { useDiffFileActions } from '../../hooks/useDiffFileActions';
+import { useDiffKeys } from '../../hooks/useDiffKeys';
+import { useFileFind } from '../../hooks/useFileFind';
 import { useFilesReading } from '../../hooks/useFilesReading';
+import { useIdentifierPeek } from '../../hooks/useIdentifierPeek';
+import { useNextStop } from '../../hooks/useNextStop';
 import { useResultJump } from '../../hooks/useResultJump';
 import { useReviewState } from '../../hooks/useReviewState';
 import type { SessionDiff } from '../../hooks/useSessionDiff';
 import { useTreeFocus } from '../../hooks/useTreeFocus';
-import { useNextUnviewed } from '../../hooks/useNextUnviewed';
-import { checkedViewedCountOf } from '../../lib/checkedViewedCountOf';
 import { TreeLoading } from '../ChangeTree/TreeLoading';
-import { FileReader } from '../FileReader';
 import { DiffView } from '../DiffView';
-import { ToolbarRow } from '../DiffView/ToolbarRow';
-import type { FilesFact } from '../../filesFact';
-import { CHANGES_RAIL_SURFACE } from '../../changesRailSurface';
-import { useIdentifierPeek } from '../../hooks/useIdentifierPeek';
+import { DiffViewSelector } from '../DiffViewSelector';
+import { FileReader } from '../FileReader';
 import { BranchCommitsNotice } from './BranchCommitsNotice';
 import { ChangesDetail } from './ChangesDetail';
 import { ChangesFrame } from './ChangesFrame';
-import { ChangesRailLayout } from './ChangesRailLayout';
-import type { BranchRailSlot } from '../../../branch/branchRailSlotContext';
 import { ChangesPlainBody } from './ChangesPlainBody';
 import { ChangesRail } from './ChangesRail';
-import { ReviewProgress } from './ReviewProgress';
-import { ResultsButton } from './ResultsButton';
+import { ChangesRailLayout } from './ChangesRailLayout';
+import { NextStopButton } from './NextStopButton';
+import { RailHead } from './RailHead';
+import { ScopeNote } from './ScopeNote';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -37,18 +39,16 @@ type Props = {
   readonly worktreePath: string;
   readonly diff: SessionDiff;
   readonly isReadOnly?: boolean;
-  readonly toolbarEnd?: ReactNode;
   readonly filesFact?: FilesFact;
-  readonly commitTotal?: number | null;
   readonly notice?: ReactNode;
   readonly railSlot?: BranchRailSlot | null;
 };
 
-const FRAME_FOLD_BELOW_PX = 1060;
-
 type LayoutParams = {
   readonly shown: ReactNode;
 };
+
+const FRAME_FOLD_BELOW_PX = 1060;
 
 export const ChangesPage = ({
   sessionId,
@@ -56,9 +56,7 @@ export const ChangesPage = ({
   worktreePath,
   diff,
   isReadOnly = false,
-  toolbarEnd,
   filesFact,
-  commitTotal = null,
   notice = null,
   railSlot = null,
 }: Props) => {
@@ -67,13 +65,12 @@ export const ChangesPage = ({
   const baseBranch = useAppStore((s) =>
     selectMountBaseBranch({ state: s, sessionId, path: worktreePath }),
   );
-  const fold = useStudioRailFold({
+  const isFramed = railSlot !== null;
+  const { isCollapsed, setFolded, canDock } = useStudioRailFold({
     surface: CHANGES_RAIL_SURFACE,
     pane: railSlot?.pane ?? null,
-    ...(railSlot !== null && { foldBelow: FRAME_FOLD_BELOW_PX }),
+    ...(isFramed && { foldBelow: FRAME_FOLD_BELOW_PX }),
   });
-  const { setFolded, canDock } = fold;
-  const isFramed = railSlot !== null;
   const [railBody, setRailBody] = useState<HTMLDivElement | null>(null);
   const openRail = useCallback(() => setFolded(false), [setFolded]);
   const dismissRail = useCallback(() => {
@@ -87,13 +84,32 @@ export const ChangesPage = ({
   const isFilteredOut = hasTree && review.tree.files.length === 0;
   const reading = useFilesReading({ sessionId, worktreePath, review, dismissTree: panel.dismiss });
   const { isAll, openFile, pickFile } = reading;
+  const stop = useNextStop({
+    review,
+    waiting: jump.waiting,
+    isReadOnly,
+    pickFile,
+    onThread: jump.goToThread,
+  });
+
+  const find = useFileFind({ fileCount: review.allFiles.length, query: review.query });
+  const focusFind = (): void => {
+    if (find.isShown) {
+      panel.focusFilter();
+      return;
+    }
+    find.open();
+    openRail();
+  };
 
   useDiffKeys({
     enabled: hasTree,
     isReading: openFile !== null,
+    isReadOnly,
     review: openFile === null ? review : { ...review, jumpTo: pickFile, stepTo: pickFile },
+    onNext: stop.next,
     onFocusTree: panel.focus,
-    onFocusFilter: panel.focusFilter,
+    onFocusFilter: focusFind,
   });
 
   const identifierPeek = useIdentifierPeek({
@@ -101,7 +117,6 @@ export const ChangesPage = ({
     worktreePath,
     isCommitView: diff.view.kind === 'commit',
   });
-
   const { fileActions, loadFileSides } = useDiffFileActions({
     sessionId,
     workingDir,
@@ -110,58 +125,49 @@ export const ChangesPage = ({
     baseBranch,
   });
 
-  const filesHead = filesFact ?? {
-    text: String(review.allFiles.length),
-    count: review.allFiles.length,
-    diff: null,
-  };
-  const filesTotal = filesHead.count ?? review.allFiles.length;
-  const viewedCount = useMemo(
-    () => checkedViewedCountOf({ files: review.allFiles, stateOf: review.viewed.stateOf }),
-    [review.allFiles, review.viewed.stateOf],
+  const fact = filesFact ?? { text: null, count: null, diff: null };
+  const total = fact.count ?? review.allFiles.length;
+  const copyText = useCopyText();
+  const { patch } = diff;
+  const copyPatch = useMemo(
+    () => (patch === '' ? null : () => void copyText({ text: patch })),
+    [copyText, patch],
   );
-
-  const nextUnviewed = useNextUnviewed({ review, pickFile });
-
-  const place = useChangesPlace({ sessionId, worktreePath });
-  const selector = (
+  const branches = useChangesBranches({ sessionId, worktreePath });
+  const scope = (
     <DiffViewSelector
-      place={place}
       view={diff.view}
       onChange={diff.setView}
       commits={diff.commits}
       status={diff.status}
       baseBranch={baseBranch}
-      loading={diff.loading}
-      commitTotal={commitTotal}
+      fileCount={diff.view.kind === 'branch' && !diff.loading ? total : null}
+      branches={branches}
+      onCopyPatch={copyPatch}
     />
   );
-  const end = (
+  const next = hasTree ? <NextStopButton stop={stop} isReadOnly={isReadOnly} /> : null;
+  const hasRail = hasTree || (isAll && !diff.loading && diff.error === null);
+  const isRailless = !hasRail && !diff.loading;
+  const head = (
     <>
-      {jump.label === '' ? null : <ResultsButton label={jump.label} onNext={jump.next} />}
-      {hasTree ? (
-        <ReviewProgress viewedCount={viewedCount} total={filesTotal} onNext={nextUnviewed} />
-      ) : null}
-      {toolbarEnd}
-    </>
-  );
-  const belowToolbar = (
-    <>
-      {notice === null ? null : (
-        <div className={cn('shrink-0 pb-2 empty:hidden', !isFramed && 'pl-4 pr-6')}>{notice}</div>
-      )}
+      {isRailless ? <div className="flex min-w-0">{scope}</div> : null}
       {diff.metaError === null ? null : <BranchCommitsNotice error={diff.metaError} />}
+      {notice}
+      {isRailless ? null : (
+        <ScopeNote view={diff.view} commits={diff.commits} onChange={diff.setView} />
+      )}
     </>
   );
-  const ownToolbar = isFramed ? (
-    <PageColumn width="column" className="flex shrink-0 flex-col gap-default pb-default">
-      <ToolbarRow start={selector} end={end} isRow={false} />
-      {belowToolbar}
-    </PageColumn>
-  ) : (
+  const plainHead = (
     <>
-      <ToolbarRow start={selector} end={end} isRow />
-      {belowToolbar}
+      <TabEnd>{next}</TabEnd>
+      <PageColumn
+        width="column"
+        className="flex shrink-0 flex-col gap-tight pb-default empty:hidden"
+      >
+        {head}
+      </PageColumn>
     </>
   );
   const plainBody = (
@@ -169,17 +175,16 @@ export const ChangesPage = ({
       diff={diff}
       baseBranch={baseBranch}
       isAll={isAll}
+      isEveryFileViewed={review.isLeftOnly && review.query === ''}
       onShowAllFiles={() => reading.selectMode('all')}
       onClearFilters={review.clearFilters}
     />
   );
-
-  const isDiffShown = (hasTree && !isFilteredOut) || jump.hasGoneThreads;
   const detail = (
     <ChangesDetail
       isFramed={isFramed}
-      isDiffShown={isDiffShown}
-      toolbar={ownToolbar}
+      isDiffShown={(hasTree && !isFilteredOut) || jump.hasGoneThreads}
+      head={plainHead}
       plainBody={plainBody}
       fileReader={
         openFile === null ? null : (
@@ -209,45 +214,41 @@ export const ChangesPage = ({
           registerFileFocus={review.registerFileFocus}
           onActivePathChange={review.setActivePath}
           isReadOnly={isReadOnly}
-          presentation={isFramed ? 'pane' : 'split'}
           identifierPeek={identifierPeek}
-          toolbarStart={selector}
-          toolbarEnd={end}
-          belowToolbar={belowToolbar}
+          head={head}
+          controls={next}
         />
       }
     />
   );
 
+  const leaveTree = (): void => {
+    if (review.activePath !== null) {
+      review.focusFile(review.activePath);
+    }
+    panel.dismiss();
+  };
   const railContent = diff.loading ? (
     <TreeLoading />
-  ) : hasTree || (isAll && diff.error === null) ? (
+  ) : hasRail ? (
     <ChangesRail
       review={review}
       reading={reading}
       worktreePath={worktreePath}
-      total={filesTotal}
+      total={total}
+      left={stop.left}
+      find={find}
       isReadOnly={isReadOnly}
       fileActions={fileActions}
-      onLeave={() => {
-        if (review.activePath !== null) {
-          review.focusFile(review.activePath);
-        }
-        panel.dismiss();
-      }}
+      onLeave={leaveTree}
     />
   ) : null;
-
   const layoutOf = ({ shown }: LayoutParams) => (
     <ChangesRailLayout
       isFramed={isFramed}
-      isCollapsed={fold.isCollapsed}
+      isCollapsed={isCollapsed}
       onCollapsedChange={setFolded}
-      hasHeader={railContent !== null && !diff.loading}
-      mode={isAll ? 'all' : 'changed'}
-      onMode={reading.selectMode}
-      count={filesTotal}
-      fact={filesHead}
+      header={hasRail ? <RailHead scope={scope} fact={fact} /> : null}
       rail={railContent}
       onRailBody={setRailBody}
       detail={shown}

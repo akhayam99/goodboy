@@ -9,13 +9,7 @@ import { mountReviewOf } from '../../../review/mountReviewOf';
 import { draftThread } from '../../lib/draftThreads';
 import { NO_KINDS, type CommentKinds } from '../../lib/commentKinds';
 import type { DiffComments, DiffThread, DiffViewed } from '../../components/DiffView/types';
-import {
-  ancestorIds,
-  buildChangeTree,
-  filterFiles,
-  type ChangeTree,
-  type TreeGroup,
-} from '../../lib/changeTree';
+import { ancestorIds, buildChangeTree, filterFiles, type ChangeTree } from '../../lib/changeTree';
 import type { SessionDiff } from '../useSessionDiff';
 import { useDiffNotes } from '../useDiffNotes';
 import { useDiffReviewThreads } from '../useDiffReviewThreads';
@@ -32,17 +26,12 @@ export type ReviewState = {
   readonly allFiles: ReadonlyArray<FileDiff>;
   readonly query: string;
   readonly setQuery: (query: string) => void;
-  readonly unviewedOnly: boolean;
-  readonly setUnviewedOnly: (next: boolean) => void;
-  readonly commentedOnly: boolean;
-  readonly setCommentedOnly: (next: boolean) => void;
-  readonly group: TreeGroup;
-  readonly setGroup: (group: TreeGroup) => void;
+  readonly isLeftOnly: boolean;
+  readonly setIsLeftOnly: (next: boolean) => void;
   readonly isFiltering: boolean;
   readonly clearFilters: () => void;
   readonly comments: DiffComments;
   readonly viewed: DiffViewed;
-  readonly commentCountOf: (path: string) => number;
   readonly kindsOf: (path: string) => CommentKinds;
   readonly activePath: string | null;
   readonly setActivePath: (path: string) => void;
@@ -132,11 +121,9 @@ export const useReviewState = ({ sessionId, worktreePath, diff }: Params): Revie
     updateReviewDraft,
   ]);
   const [query, setQuery] = useState('');
-  const [unviewedOnly, setUnviewedOnly] = useState(false);
-  const [commentedOnly, setCommentedOnly] = useState(false);
-  const [group, setGroup] = useState<TreeGroup>('folders');
+  const [isLeftOnly, setIsLeftOnly] = useState(false);
   const { stateOf } = diff.viewed;
-  const isFiltering = query.trim() !== '' || unviewedOnly || commentedOnly;
+  const isFiltering = query.trim() !== '' || isLeftOnly;
   const [activePath, setActivePath] = useState<string | null>(null);
   const { collapsed, toggleFolder, openFolders } = useFoldState({
     sessionId,
@@ -175,32 +162,21 @@ export const useReviewState = ({ sessionId, worktreePath, diff }: Params): Revie
     return counts;
   }, [comments.threads]);
   const kindsOf = useCallback((path: string) => kindCounts.get(path) ?? NO_KINDS, [kindCounts]);
-  const commentCountOf = useCallback(
-    (path: string) => {
-      const kinds = kindCounts.get(path) ?? NO_KINDS;
-      return kinds.notes + kinds.host;
-    },
-    [kindCounts],
-  );
-
   const shownFiles = useMemo(() => {
     if (!isFiltering) {
       return diff.files;
     }
     return filterFiles({ files: diff.files, query }).filter(
-      (file) =>
-        (!unviewedOnly || stateOf(file) !== 'viewed') &&
-        (!commentedOnly || commentCountOf(file.path) > 0),
+      (file) => !isLeftOnly || stateOf(file) !== 'viewed',
     );
-  }, [commentCountOf, commentedOnly, diff.files, isFiltering, query, stateOf, unviewedOnly]);
-  const tree = useMemo(() => buildChangeTree({ files: shownFiles, group }), [group, shownFiles]);
+  }, [diff.files, isFiltering, query, stateOf, isLeftOnly]);
+  const tree = useMemo(() => buildChangeTree({ files: shownFiles }), [shownFiles]);
   const rowsRef = useRef(tree.rows);
   rowsRef.current = tree.rows;
 
   const clearFilters = useCallback(() => {
     setQuery('');
-    setUnviewedOnly(false);
-    setCommentedOnly(false);
+    setIsLeftOnly(false);
   }, []);
 
   const reveal = useCallback(
@@ -236,17 +212,12 @@ export const useReviewState = ({ sessionId, worktreePath, diff }: Params): Revie
     allFiles: diff.files,
     query,
     setQuery,
-    unviewedOnly,
-    setUnviewedOnly,
-    commentedOnly,
-    setCommentedOnly,
-    group,
-    setGroup,
+    isLeftOnly,
+    setIsLeftOnly,
     isFiltering,
     clearFilters,
     comments,
     viewed: diff.viewed,
-    commentCountOf,
     kindsOf,
     activePath,
     setActivePath,

@@ -589,6 +589,6 @@ The `footer-cta-bar` rule in
 `apps/desktop/src/__tests__/regressions/forbidden-patterns.test.ts` counts
 those shapes per file and fails on a new one. The only pinned row left is a
 chat composer (`dock={conversation.composer}`). A review surface that lives
-over a long diff puts its submit in the diff toolbar instead (Write review's
+over a long diff puts its submit at the end of the tab row instead (Write review's
 Submit review, the diff lens notes), the way a code host puts Review changes at
 the top.

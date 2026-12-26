@@ -206,7 +206,7 @@ Tidy the fix commits before reviewers see them, in the **Commits** section. You 
 
 ### Notes before a pull request
 
-Review your own diff before anyone else does. Leave notes on lines or whole files in the **Changes** section. Each file header has **Viewed**, **Comment** and one menu to open the file in your editor, copy the path or show the whole file in a drawer. Hover the path for a card with the file name, its status, its folder and, for a rename, where it came from.
+Review your own diff before anyone else does. Leave notes on lines or whole files in the **Changes** section. Each file header has **Viewed** and one menu to open the file in your editor at the line you see, show the whole file, comment on the file or copy its path. Hover the path for a card with the file name, its status, its folder and, for a rename, where it came from.
 
 Then hand the open notes to an agent with **Fix comments**, or move one into your GitHub review with **Post to GitHub**. Notes stay on their branch, and notes with no branch wait on the Session overview.
 
@@ -274,7 +274,7 @@ A rail beside it holds four sections:
 - **People** lists the author and the bots. Every bot has its own **Bots** group with one word, such as **1 issue** for the open threads it started.
 - **Linked issues** closes the rail.
 
-The tabs hold the rest. **Changes** and **Commits** show their count on the tab, and the same count heads their list.
+The tabs hold the rest. **Changes** and **Commits** show their count on the tab.
 
 #### Unread threads
 
@@ -358,15 +358,15 @@ After a history push, Goodboy updates a description it wrote, so it keeps matchi
 
 ### Read the code
 
-Read the branch against its base in **Changes**, unified or split. The changed files sit in a list on the left that tracks what you marked **Viewed**, with a filter and **All**, **Unviewed** and **Commented** in one menu. The diff scrolls beside it, with **Viewed 2 of 6** and **Next** in its toolbar.
+Read the branch against its base in **Changes**, in one column or two. The changed files sit in a list on the left, and **6 left** over it says how many you did not mark **Viewed**. Press **Next** to go on: first to a comment that waits for you, then to a file that changed since you looked, then to the next file.
 
 - Drag the list's edge to widen it or hide it, and **Show files** brings it back.
+- The menu over the list says what you compare with. Choose everything against your base, only what is **Not committed**, one commit or another branch of the session. **Copy as patch** is there too.
 - Quote lines into a note, or choose **Ask agent** to send them to an agent with your question.
 - Your notes and the reviewers' threads sit under their line, with the same state Review shows. A thread whose line left the diff, or whose file was deleted, sits at the top of its file as **Outdated**, your own notes included. Comments on a file that left the diff come first, under **No longer in this diff**, each with its path. A file in the list shows the count of its open threads. **Reply**, **Resolve** and **Fix** work from the thread.
 - A comment with a result shows it under the comment: the answer, the change, then **Apply**, **Reply** and **Discard**. An answer reads **Answered**, with **Reply** and **Close comment**. An applied or closed comment stays open for the visit. Afterwards it is one line such as **Applied**, and a click opens it again.
-- The toolbar counts the results that wait for you, such as **2 fixes ready, 1 answer**. A click goes to the next one.
 - The diff follows the files on disk. It updates by itself after a fix you apply, an undo, a commit, a rebase, a pull, a branch switch or an agent turn. An edit in your editor or terminal shows within a few seconds. Your place, the open files, your **Viewed** marks and a comment you are writing stay as they are. Nothing changes when the files did not.
-- With **Wrap** off, a long line scrolls sideways but a comment stays as wide as the diff on screen and wraps its own text, so a long comment never widens the scroll.
+- With the keyboard, the arrows move by line in a file, Shift marks lines and **C** comments.
 - The Branch header refreshes after a local commit edit. **Force push** waits in **⋯** behind its confirm.
 
 <picture>
@@ -408,9 +408,9 @@ The review goes to the pull request of the branch on screen, or the one you pick
 
 This part is for contributors and agents who change the feature.
 
-- Threads in Changes: `useDiffReviewThreads` reads the host threads of the branch on screen. It asks for them with `refreshSessionPrDetail` when the detail is not loaded. Each state word comes from `hostThreadStatusOf`, which asks `reviewCommentStateOf`. `placeThreads` splits the threads into line, file and outdated ones (`threadPlacement.test.ts`, scene `diff-threads`). A thread draws `ThreadFixVerb`, the `reviewComment.draft` verb of `ObjectActionVerb`. A thread with a result draws `ThreadCommentResult`, and `ThreadVisitHold` keeps a closed one open for the visit (`threads.test.tsx`). `GoneFileThreads` lists the comments of files that left the whole diff, and `diffResultsOf` owns the count of `ResultsButton` (`ChangesPage/results.test.tsx`, `diffResults.test.ts`).
+- Threads in Changes: `useDiffReviewThreads` reads the host threads of the branch on screen. It asks for them with `refreshSessionPrDetail` when the detail is not loaded. Each state word comes from `hostThreadStatusOf`, which asks `reviewCommentStateOf`. `placeThreads` splits the threads into line, file and outdated ones (`threadPlacement.test.ts`, scene `diff-threads`). A thread draws `ThreadFixVerb`, the `reviewComment.draft` verb of `ObjectActionVerb`. A thread with a result draws `ThreadCommentResult`, and `ThreadVisitHold` keeps a closed one open for the visit (`threads.test.tsx`). `GoneFileThreads` lists the comments of files that left the whole diff, and `waitingThreadsOf` gives **Next** the ones that wait (`ChangesPage/results.test.tsx`, `nextStopOf.test.ts`).
 - Diff reload: `invokeCommand` raises `raiseWorktreeFilesChanged` after each command listed in `worktreeWritePathsOf`. `finalizeTurnStream` raises it when a turn ends. `subscribeWorktreeFiles` adds a visible-only tick every 5 seconds. `useSessionDiff` reads the patch again quietly and applies it only when the text differs. `useDiffBodies` reads a body again when `changedPathsOf` says its file changed. A poll waits 20 times the last read, at least 5 seconds. A new command that writes a worktree joins `worktreeWritePathsOf`. `watchPath` lets a drawer that reads through a loader follow a worktree.
-- Comment width: with wrap off, `DiffBlockRow` pins each block cell with `sticky`, `w-[calc(100cqw-112px)]` and `[contain:inline-size]`, and `scrollWidthScope` makes the scroller the container `cqw` reads. The cell adds nothing to the grid's `w-max` width, which keeps typing in the composer from re-measuring every code line.
+- Lines: `LineGrid` makes the code of a file one Tab stop, and `gutterStepOf` finds the line above or below.
 - Comment door: `threadMountIdOf` is the one owner of the mount a thread sits on. A note matches the mount of its project and branch. A host thread matches the mount that carries its request in `reviewSourceEntriesOf`. A project with a single mount is the last resort. `commentBranchPlaceOf` turns that into the place of every door (`openReviewComment`, `attentionPlace`, `requestReview`, `openReviewTarget`). With no owner it keeps the branch on screen (`commentOpensItsBranch.test.ts`).
 - Review list: `ReviewList`, `ReviewListRow` and `commentsCountOf` draw the list and the count on **Fix N threads**.
 - Unread threads: `unreadThreadsOf` is the one function. It joins the threads to the comments of the selected source, keeps the threads `rowBelongsToSource` lists, and returns null while the reads or the viewer identity are not loaded. `useUnreadThreads` feeds it to `usePullRequestReadiness` (the line) and to `useThreadVisit` (the dots). `ReviewFlowVisit` mounts `useThreadVisit` above `ReviewFlow` and gives the visit snapshot to `ReviewList` through `ThreadVisitContext`, so it survives the Resolved switch and an empty list. A write is deduped only while it is in flight.
