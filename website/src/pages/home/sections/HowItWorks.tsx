@@ -6,11 +6,13 @@ import { RunDiagram } from './RunDiagram';
 import { SectionHead } from './SectionHead';
 
 const HOLD_MS = 2600;
+const PLAY_FROM_PX = 760;
 
 export const HowItWorks = () => {
   const { ref, index, choose, hold, release } = usePlayThrough<HTMLDivElement>({
     count: RUN_STEPS.length,
     holdMs: HOLD_MS,
+    fromPx: PLAY_FROM_PX,
   });
 
   return (
@@ -28,7 +30,7 @@ export const HowItWorks = () => {
         <div ref={ref} className="howStage" onMouseEnter={hold} onMouseLeave={release}>
           <ol className="howSteps">
             {RUN_STEPS.map((step, position) => (
-              <li key={step.id}>
+              <li key={step.id} data-passed={position <= index ? '' : undefined}>
                 <button
                   type="button"
                   className="howStep"

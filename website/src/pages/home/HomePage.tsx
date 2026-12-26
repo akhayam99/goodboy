@@ -6,7 +6,7 @@ import { HowItWorks } from './sections/HowItWorks';
 import { Team } from './sections/Team';
 import { Levels } from './sections/Levels';
 import { Models } from './sections/Models';
-import { AppCards } from './sections/AppCards';
+import { AppStage } from './sections/AppStage';
 import { Local } from './sections/Local';
 import { More } from './sections/More';
 import { AdeIntro } from './sections/AdeIntro';
@@ -27,7 +27,7 @@ export const HomePage = () => {
         <Team />
         <Levels />
         <Models />
-        <AppCards />
+        <AppStage />
         <Local />
         <More />
         <AdeIntro />

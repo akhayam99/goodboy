@@ -176,18 +176,17 @@ is too long.
 
 - `/`, the landing page, from `website/index.html` and `website/src/pages/home/HomePage.tsx`.
   Its sections live in `website/src/pages/home/sections/`, in this order: Nav, Hero,
-  Rings, HowItWorks, Team, Levels, Models, AppCards, Local, More, AdeIntro, Faq, Install, Footer. The hero
-  holds HeroTour, nine pages of the app in tabs (`website/src/lib/APP_VIEWS.ts`). Only the first picture is in the
-  HTML; the next one loads just before it shows. On a computer the tour runs once and stops at a click,
-  under the pointer and with reduced motion (`usePlayThrough`, which HowItWorks shares). On a phone it moves only at a tap.
+  Rings, HowItWorks, Team, Levels, Models, AppStage, Local, More, AdeIntro, Faq, Install, Footer. The hero
+  holds `run/LiveRun.tsx`, a run drawn in HTML that the visitor can play: a Scout finds the cause, the plan waits for a click
+  (or six seconds), three agents work, and the branch ends in a pull request. `useLiveRun` moves it from one phase to the next
+  (`RunPhase.ts`, `RUN_HOLDS.ts`), only while it is on screen, and it stops at the finished branch. With reduced motion it starts there.
   Rings orbit the coding agents on the outer
   ring and the tools on the inner one, with CSS alone; `useIsOnScreen` pauses them
   off screen and `prefers-reduced-motion` stops them. HowItWorks is `id="tour"`,
   which `SITE.howItWorks` points at: six steps (`RUN_STEPS.ts`) beside a drawing of the run, which a phone leaves out.
   Agents of one task share its branch, so no line may say that each agent has its own worktree. Team lists the ten agents
   by what they may change, and Levels shows what each of the five levels asks you (`RUN_LEVELS.ts`); both follow
-  `docs/features/start.md` and the root README. Models keeps the second download button, AppCards shows eight pages up close
-  (a swipe row on a phone) and Local says what stays on the computer. A section links to a `/features#<cluster>` anchor and, when a guide goes deeper, to that guide.
+  `docs/features/start.md` and the root README. Models keeps the second download button. AppStage shows eight pages up close: a list beside one frame from 1024 px, two columns on a tablet and a swipe row on a phone (`APP_SCENES.ts`). Local says what stays on the computer. A section links to a `/features#<cluster>` anchor and, when a guide goes deeper, to that guide.
   The header shows Download on a computer, on the home page only once the hero buttons are out of sight.
   AdeIntro says in a few lines when you need an ADE instead of an editor and links the ADE guide, which owns the full answer.
   Install is the close band, `id="install"`, right after Faq, so its button is also the one that follows the questions. Faq holds the questions about Goodboy
@@ -307,9 +306,9 @@ tokens as the page, so it is sharp at any zoom and ships no raster file.
 - A mock that plays runs once, when it scrolls into view, through
   `usePlayOnce`. It rests on its final state under `prefers-reduced-motion`.
 - The home page shows the app through `Capture`: a crop of a capture of the app,
-  never a React mock. The hero pictures are whole windows (`APP_VIEWS.ts`), the cards of AppCards are close-ups
-  (`APP_CARDS.ts`) and guides use `GUIDE_CAPTURES.ts`. The set of the hero and the cards shows the calmer look of the app, the same as the root README,
-  and is shot again when that look ships. Each entry is a
+  never a React mock. The frames of AppStage (`APP_SCENES.ts`) and Models are close-ups that
+  run out of their frame on purpose, and guides use `GUIDE_CAPTURES.ts`. The close-ups show the calmer look of the app, the same as the root README,
+  and are shot again when that look ships. An entry with a `phone` picture sends a phone a file cut to its frame, so text stays near the size it has in the app. Each entry is a
   `CaptureImage`: the file name, its pixel size, the alt text and the crop (`x`,
   `y`, `w`, `h` and the width `bw` the crop is measured against, the width of the shot in CSS pixels). On a phone the
   frame shows that crop; from 760 px the whole capture shows. The files are
@@ -321,12 +320,8 @@ tokens as the page, so it is sharp at any zoom and ships no raster file.
   `website/scripts/capture-files.test.mjs` fails on one that does.
   `pnpm site:shots` shoots all of them from the mock dev server and `pnpm
 site:hero` only the hero, see [docs/mock-screenshots.md](../docs/mock-screenshots.md).
-  A new window size changes the `width`, `height` and `bw` of its entry, and its widths. The hero is the
-  one `Capture` with `isHero`: it sets `data-hero-capture`, loads eagerly with
-  `fetchpriority="high"`, and the head of `/` carries one
-  `<link rel="preload" as="image" fetchpriority="high">` with the same AVIF `srcset` and
-  `sizes`, so the `img` reuses the request. At least 240 px of it must show in the
-  first 900 px at 1440. Every other capture loads lazily.
+  A new window size changes the `width`, `height` and `bw` of its entry, and its widths. The hero holds no picture, so the title is the first thing painted. At least 240 px of the run (`data-hero-capture`) must show in the
+  first 900 px at 1440. Every capture loads lazily, and AppStage asks for the next one before it shows.
 - A guide shows one capture, in the section about Goodboy, through the same
   `Capture`: a section's `figure` names one of
   `website/src/lib/GUIDE_CAPTURES.ts`. A guide capture is the content panels of
@@ -350,6 +345,13 @@ one raised surface for controls, hairlines instead of shadows, four text
 tiers (`--t1` to `--t4`) and a teal `--accent` that marks text links and focus
 rings only. The logo is always the dark tile with the white dog.
 
+## Motion
+
+Motion uses transform and opacity only, never blur, glow or a library. An entrance lasts 0.6 to 1.5 seconds on `--ease-settle`
+and plays once: a title rises with its second half a beat later, a frame settles while its picture lifts, the lines of a list draw
+from the left. The run in the hero, the steps of HowItWorks and the list of AppStage move by themselves once, wait under the pointer and stop at a click.
+Nothing loops but the small ring of an agent at work and the slow orbits. `prefers-reduced-motion` shows every end state at once.
+
 ## Type
 
 The site is set in Inter, the same 72,920 byte Latin variable file the app
@@ -365,7 +367,7 @@ OG image renders in Inter on a machine without it installed.
 ## Cookie consent
 
 The consent card is `vanilla-cookieconsent` (MIT, pinned in `website/package.json`), bundled
-into every page by `website/src/lib/mountRoot.tsx`, so no consent script comes from a CDN.
+into the site and loaded by `website/src/lib/consent/loadConsent.ts` when the browser is idle, so it never delays the first paint and no consent script comes from a CDN.
 `website/src/lib/consent/CONSENT_CONFIG.ts` holds its English text, the
 `goodboy_consent` cookie (180 days) and two categories: necessary, read only, and
 `analytics`, the Measurement choice. The card sits at the bottom left, and

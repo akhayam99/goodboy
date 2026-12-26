@@ -1,9 +1,13 @@
 import './Levels.css';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { SITE } from '../../../lib/site';
 import type { LevelAnswer } from './Level';
 import { LEVEL_MOMENTS, RUN_LEVELS } from './RUN_LEVELS';
 import { SectionHead } from './SectionHead';
+
+type PickStyle = CSSProperties & {
+  readonly '--pick': number;
+};
 
 const FIRST_LEVEL = 2;
 const PANEL_ID = 'level-panel';
@@ -18,6 +22,7 @@ const ANSWER_LABELS = {
 export const Levels = () => {
   const [index, setIndex] = useState(FIRST_LEVEL);
   const level = RUN_LEVELS[index];
+  const pickStyle: PickStyle = { '--pick': index };
 
   return (
     <section className="levels" id="levels" aria-labelledby="levels-title">
@@ -31,7 +36,12 @@ export const Levels = () => {
           about="levels and limits"
         />
         <div className="levelsBoard" data-reveal="">
-          <div className="levelsPick" role="tablist" aria-label="How much Goodboy asks you">
+          <div
+            className="levelsPick"
+            role="tablist"
+            style={pickStyle}
+            aria-label="How much Goodboy asks you"
+          >
             {RUN_LEVELS.map((entry, position) => (
               <button
                 key={entry.name}
@@ -49,14 +59,16 @@ export const Levels = () => {
           </div>
           {level === undefined ? null : (
             <div className="levelsPanel" id={PANEL_ID} role="tabpanel" aria-label={level.name}>
-              <p className="levelsText">{level.text}</p>
+              <p className="levelsText" key={level.name}>
+                {level.text}
+              </p>
               <dl className="levelsRows">
                 {LEVEL_MOMENTS.map((moment, position) => {
                   const answer = level.answers[position] ?? 'ask';
                   return (
                     <div key={moment} className="levelsRow" data-answer={answer}>
                       <dt>{moment}</dt>
-                      <dd>{ANSWER_LABELS[answer]}</dd>
+                      <dd key={answer}>{ANSWER_LABELS[answer]}</dd>
                     </div>
                   );
                 })}

@@ -23,7 +23,7 @@ export const AppTopBar = ({
         Sessions
         <ChevronDown size={12} className="gkTopChevron" />
       </span>
-      <span className="gkTopRepos" aria-label="Repositories">
+      <span className="gkTopRepos" role="img" aria-label="Repositories">
         <GitGraph size={13} />
       </span>
     </div>

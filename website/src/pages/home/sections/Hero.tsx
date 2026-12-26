@@ -7,7 +7,7 @@ import { useDownloads } from '../../../hooks/useDownloads';
 import { SITE } from '../../../lib/site';
 import { TOUCH_DOWNLOAD_NOTE } from '../../../lib/TOUCH_DOWNLOAD_NOTE';
 import { trackAttributes } from '../../../lib/trackAttributes';
-import { HeroTour } from './HeroTour';
+import { LiveRun } from './run/LiveRun';
 
 const PRIVACY_NOTE =
   'Your code stays on your computer, except for what goes to the providers you connect.';
@@ -67,7 +67,9 @@ export const Hero = () => {
             </p>
           </div>
         </div>
-        <HeroTour />
+        <div className="heroStage">
+          <LiveRun />
+        </div>
       </div>
     </section>
   );

@@ -7,10 +7,11 @@ import { SectionHead } from './SectionHead';
 
 const MODELS_CAPTURE = {
   name: 'app-models',
-  width: 2452,
-  height: 1440,
+  width: 2160,
+  height: 1328,
   alt: 'Models by weight: heavy, standard and light columns with the Claude, Codex, Cursor and Gemini models that are on',
-  crop: { x: 50, y: 0, w: 350, h: 420, bw: 1090 },
+  crop: { x: 0, y: 0, w: 312, h: 390, bw: 960 },
+  phone: { name: 'app-models-phone', width: 702, height: 878 },
 } as const satisfies CaptureImage;
 
 export const Models = () => (
@@ -25,7 +26,7 @@ export const Models = () => (
         about="models by weight"
         guide={{ label: 'How to control coding agent costs', href: SITE.guides.costs }}
       />
-      <Capture capture={MODELS_CAPTURE} maxPx={1090} />
+      <Capture capture={MODELS_CAPTURE} maxPx={1120} />
       <ModelsDownload />
     </div>
   </section>

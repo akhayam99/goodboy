@@ -4,7 +4,6 @@ import { startTocSpy } from './startTocSpy';
 import type { NavSection } from '../../lib/NavSection';
 import { Nav } from '../home/sections/Nav';
 import '../../styles/base.css';
-import '../../styles/consent.css';
 import '../../components/Capture.css';
 import '../../components/Statement.css';
 import '../../components/StarButton.css';

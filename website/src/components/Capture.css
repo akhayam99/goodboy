@@ -27,6 +27,13 @@
   margin-left: calc(-100% * var(--cx) / var(--cw));
 }
 
+@media (max-width: 759px) {
+  .captureShot[data-phone] img {
+    width: 100%;
+    margin: 0;
+  }
+}
+
 @media (min-width: 760px) {
   .capture {
     padding: 0;

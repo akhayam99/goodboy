@@ -1,5 +1,5 @@
 .team {
-  padding-top: 72px;
+  padding-top: 64px;
 }
 
 .teamShell {
@@ -30,8 +30,17 @@
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr);
   gap: 16px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
+  position: relative;
+  padding: 6px 0;
+}
+
+.teamAgent::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+  transform-origin: left;
 }
 
 .teamAgent dt {
@@ -74,5 +83,29 @@
   .teamShell .sectionHead {
     position: sticky;
     top: 128px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveals .teamGroup[data-shown=''] .teamAgent {
+    animation: reveal-fade 0.6s ease-out backwards;
+    animation-delay: calc(var(--row, 0) * 80ms);
+  }
+
+  .reveals .teamGroup[data-shown=''] .teamAgent::before {
+    animation: reveal-line 1s var(--ease-settle) backwards;
+    animation-delay: calc(var(--row, 0) * 80ms);
+  }
+
+  .teamAgent:nth-child(2) {
+    --row: 1;
+  }
+
+  .teamAgent:nth-child(3) {
+    --row: 2;
+  }
+
+  .teamAgent:nth-child(4) {
+    --row: 3;
   }
 }

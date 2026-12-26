@@ -7,25 +7,34 @@ const VISIBLE_SHARE = 0.25;
 type Params = {
   readonly count: number;
   readonly holdMs: number;
+  readonly fromPx: number;
 };
 
 type ChooseParams = {
   readonly position: number;
 };
 
-export const usePlayThrough = <T extends Element = HTMLElement>({ count, holdMs }: Params) => {
+export const usePlayThrough = <T extends Element = HTMLElement>({
+  count,
+  holdMs,
+  fromPx,
+}: Params) => {
   const ref = useRef<T | null>(null);
   const [index, setIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
   const [isHeld, setIsHeld] = useState(false);
   const [isDone, setIsDone] = useState(false);
+  const [isManual, setIsManual] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
-    const isQuiet =
-      window.matchMedia(REDUCED_QUERY).matches || window.matchMedia(COARSE_QUERY).matches;
-    if (node === null || isQuiet || typeof IntersectionObserver === 'undefined') {
+    const isByHand =
+      window.matchMedia(COARSE_QUERY).matches || window.matchMedia(`(width < ${fromPx}px)`).matches;
+    setIsManual(isByHand);
+    if (isByHand || window.matchMedia(REDUCED_QUERY).matches) {
       setIsDone(true);
+    }
+    if (node === null || typeof IntersectionObserver === 'undefined') {
       return;
     }
     const observer = new IntersectionObserver(
@@ -34,7 +43,7 @@ export const usePlayThrough = <T extends Element = HTMLElement>({ count, holdMs 
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [fromPx]);
 
   const isPlaying = isVisible && !isHeld && !isDone;
 
@@ -56,6 +65,8 @@ export const usePlayThrough = <T extends Element = HTMLElement>({ count, holdMs 
     ref,
     index,
     isPlaying,
+    isManual,
+    hasStarted: isVisible || index > 0,
     choose: ({ position }: ChooseParams) => {
       setIndex(position);
       setIsDone(true);

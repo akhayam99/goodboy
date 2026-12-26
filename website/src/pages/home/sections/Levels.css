@@ -1,5 +1,5 @@
 .levels {
-  padding-top: 72px;
+  padding-top: 64px;
 }
 
 .levelsShell,
@@ -10,6 +10,7 @@
 }
 
 .levelsPick {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
@@ -18,7 +19,21 @@
   background: var(--raise);
 }
 
+.levelsPick::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 24px) / 5);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.1);
+  transform: translateX(calc(var(--pick) * (100% + 4px)));
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .levelsOption {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 44px;
@@ -36,7 +51,6 @@
 }
 
 .levelsOption[aria-selected='true'] {
-  background: rgb(255 255 255 / 0.1);
   color: var(--t1);
 }
 
@@ -139,6 +153,13 @@
     background: none;
   }
 
+  .levelsPick::before {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 56px;
+    transform: translateY(calc(var(--pick) * 58px));
+  }
+
   .levelsOption {
     grid-template-columns: 28px minmax(0, 1fr);
     justify-items: start;
@@ -150,5 +171,35 @@
     display: block;
     font: 500 18px/26px var(--sans);
     letter-spacing: -0.01em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .levelsText,
+  .levelsRow dd {
+    animation: level-swap 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .levelsRow:nth-child(2) dd {
+    animation-delay: 0.04s;
+  }
+
+  .levelsRow:nth-child(3) dd {
+    animation-delay: 0.08s;
+  }
+
+  .levelsRow:nth-child(4) dd {
+    animation-delay: 0.12s;
+  }
+
+  .levelsRow:nth-child(5) dd {
+    animation-delay: 0.16s;
+  }
+}
+
+@keyframes level-swap {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }

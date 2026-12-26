@@ -1,7 +1,7 @@
 import { StrictMode, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import { startConsent } from './consent/startConsent';
+import { loadConsent } from './consent/loadConsent';
 import { startTracking } from './startTracking';
 import { syncDemoLinks } from './syncDemoLinks';
 
@@ -23,9 +23,9 @@ export const mountRoot = ({ container = document.getElementById('root'), childre
     flushSync(() => {
       root.render(element);
     });
-    startConsent();
+    loadConsent();
     return;
   }
-  startConsent();
+  loadConsent();
   hydrateRoot(container, element);
 };

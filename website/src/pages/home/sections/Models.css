@@ -1,5 +1,5 @@
 .models {
-  padding-top: 72px;
+  padding-top: 64px;
 }
 
 .modelsShell {
@@ -11,6 +11,12 @@
 .modelsShell .capture {
   width: 100%;
   max-width: none;
+  padding: 20px 0 0 20px;
+  border-radius: 16px;
+}
+
+.modelsShell .captureShot {
+  border-radius: 12px 0 0;
 }
 
 .modelsCta .btn {
@@ -32,7 +38,7 @@
   }
 
   .modelsShell .capture {
-    padding: 32px 32px 0;
+    padding: 40px 40px 0;
     border-radius: 20px;
   }
 
@@ -42,8 +48,8 @@
   }
 }
 
-@media (min-width: 1200px) {
-  .modelsShell .capture {
-    padding: 56px 56px 0;
+@media (max-width: 759px) {
+  .modelsShell .captureShot {
+    aspect-ratio: 312 / 340;
   }
 }

@@ -2,7 +2,6 @@ import { SITE } from '../../lib/site';
 import type { Crumb } from '../../lib/Crumb';
 import { ContentPage } from './ContentPage';
 import type { DocSummary } from './DocSummary';
-import { firstSentence } from './firstSentence';
 import { groupDocs } from './groupDocs';
 import { IndexGroup } from './IndexGroup';
 
@@ -37,7 +36,7 @@ export const DocsIndex = ({ crumbs, docs }: Props) => (
           items={group.docs.map((doc) => ({
             href: SITE.doc(doc.area),
             title: doc.title,
-            text: firstSentence({ text: doc.intro }),
+            text: doc.intro,
           }))}
         />
       ))}

@@ -1,0 +1,278 @@
+.appStage {
+  padding-top: 64px;
+}
+
+.appStageShell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  min-width: 0;
+}
+
+.appScenes {
+  display: grid;
+  grid-auto-columns: min(82%, 340px);
+  grid-auto-flow: column;
+  gap: 16px;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--shell-pad));
+  padding-inline: var(--shell-pad);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--shell-pad);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.appScenes::-webkit-scrollbar {
+  display: none;
+}
+
+.appScene {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.appSceneText {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  order: 1;
+}
+
+.appSceneText h3 {
+  font: 500 18px/26px var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--t1);
+}
+
+.appSceneText button {
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+
+.appSceneText p {
+  font: 400 16px/24px var(--sans);
+  color: var(--t2);
+  text-wrap: pretty;
+}
+
+.appSceneMore > div {
+  display: grid;
+  gap: 4px;
+}
+
+.appSceneLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.appSceneLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 15px/20px var(--sans);
+  color: var(--t2);
+  transition: color 0.16s ease-out;
+}
+
+.appSceneLink:hover {
+  color: var(--t1);
+}
+
+.appSceneFrame {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--g-stage-gradient);
+  box-shadow: inset 0 0 0 1px var(--stage-line);
+}
+
+.appSceneFrame .capture {
+  max-width: none;
+  padding: 20px 0 0 20px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.appSceneFrame .captureShot {
+  border-radius: 12px 0 0;
+  background: #0f1114;
+  box-shadow: 0 0 0 1px var(--win-edge);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .appSceneText button,
+  .appSceneLink,
+  .appSceneLinks .sectionGuide {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 759px) {
+  .appSceneLink {
+    display: none;
+  }
+}
+
+@media (min-width: 760px) and (max-width: 1023px) {
+  .appScenes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 48px 24px;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+
+@media (min-width: 760px) {
+  .appStage {
+    padding-top: 160px;
+  }
+
+  .appStageShell {
+    gap: 48px;
+  }
+
+  .appSceneFrame .captureShot {
+    aspect-ratio: 620 / 474;
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 1024px) {
+  .appScenes {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-template-rows: repeat(7, auto) 1fr;
+    grid-auto-flow: row;
+    align-content: center;
+    gap: 0 56px;
+    min-height: 592px;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+
+  .appScene {
+    display: contents;
+  }
+
+  .appSceneText {
+    position: relative;
+    grid-column: 1;
+    gap: 0;
+    padding: 0 0 0 20px;
+  }
+
+  .appSceneText::before,
+  .appSceneText::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background: var(--line);
+  }
+
+  .appSceneText::after {
+    background: var(--t1);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  .appScene[data-active] .appSceneText::after {
+    transform: none;
+  }
+
+  .appSceneText h3 {
+    font: 500 18px/26px var(--sans);
+  }
+
+  .appSceneText button {
+    width: 100%;
+    min-height: 44px;
+    color: var(--t3);
+    transition: color 0.24s ease-out;
+  }
+
+  .appSceneText button:hover,
+  .appScene[data-active] button {
+    color: var(--t1);
+  }
+
+  .appSceneMore {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease-out,
+      visibility 0s linear 0.44s;
+  }
+
+  .appSceneMore > div {
+    gap: 8px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .appScene[data-active] .appSceneMore {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+    transition:
+      grid-template-rows 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.4s ease-out 0.08s,
+      visibility 0s;
+  }
+
+  .appSceneLinks {
+    gap: 4px 24px;
+    padding-bottom: 16px;
+  }
+
+  .appSceneFrame {
+    display: none;
+    grid-row: 1 / -1;
+    grid-column: 2;
+    align-self: center;
+  }
+
+  .appScene[data-active] .appSceneFrame {
+    display: block;
+  }
+
+  .appSceneFrame .capture {
+    padding: 40px 0 0 40px;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .appScenes[data-playing] .appScene[data-active] .appSceneText::after {
+    animation: scene-time 4.2s linear;
+  }
+
+  .appScene[data-active][data-moved] .captureShot {
+    animation: scene-in 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes scene-time {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes scene-in {
+  from {
+    opacity: 0;
+    transform: translate(28px, 20px);
+  }
+}

@@ -6,6 +6,10 @@ type Props = {
   readonly index: number;
 };
 
+const CHECK_STEP = 2;
+const WORK_STEP = 3;
+const LAST_STEP = 5;
+
 type NodeParams = {
   readonly node: RunNode;
 };
@@ -83,7 +87,11 @@ export const RunDiagram = ({ index }: Props) => {
           Goodboy
         </text>
         {CHECKS.map((check, position) => (
-          <g key={check}>
+          <g
+            key={check}
+            className="runCheckRow"
+            data-ticking={index === CHECK_STEP ? '' : undefined}
+          >
             <path className="runCheck" d={`M227 ${264 + position * 28}l3.6 3.6l6.6-7.4`} />
             <text className="runCardLine" x="248" y={269 + position * 28}>
               {check}
@@ -103,7 +111,7 @@ export const RunDiagram = ({ index }: Props) => {
           height={62}
           title={agent.title}
           lines={[agent.line]}
-          tag={agent.tag}
+          tag={index === WORK_STEP ? 'working' : agent.tag}
           isActive={isActive({ node: 'agents' })}
         />
       ))}
@@ -116,9 +124,17 @@ export const RunDiagram = ({ index }: Props) => {
         width={150}
         height={66}
         title="Your branch"
-        lines={['ready to merge']}
+        lines={[index === LAST_STEP ? 'online' : 'on your computer']}
         isActive={isActive({ node: 'branch' })}
       />
+      {active === undefined ? null : (
+        <circle
+          key={active.id}
+          className="runPulse"
+          r="4"
+          style={{ offsetPath: `path('${active.path}')` }}
+        />
+      )}
       {RUN_STEPS.map((step, position) => (
         <g key={step.id} className="runEdge" data-active={position === index ? '' : undefined}>
           <path
