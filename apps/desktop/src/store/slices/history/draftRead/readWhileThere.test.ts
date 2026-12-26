@@ -5,19 +5,24 @@ import {
   stubStoryInvoke,
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
-} from '../../storyHarness';
-import { seedLiveHistory } from '../../../features/history/testing/seedLiveHistory';
-import { createHistorySlice } from '.';
+} from '../../../storyHarness';
+import { seedLiveHistory } from '../../../../features/history/testing/seedLiveHistory';
+import { LEDGER_COMMITS } from '../../../../features/history/testing/ledgerFixture';
+import { createHistorySlice } from '..';
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../storyHarness')).tauriEventModuleMock(),
+  (await import('../../../storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () => (await import('../../storyHarness')).dbModuleMock());
-vi.mock('../../../shared/lib/db', async () =>
-  (await import('../../storyHarness')).dbLibModuleMock(),
+vi.mock('@goodboy/db', async () =>
+  (await import('../../../storyHarness')).dbModuleMock({
+    getDraftHistoryPlan: vi.fn(async () => null),
+  }),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../storyHarness')).dbLibModuleMock(),
 );
 
 const GONE = 'This branch is no longer in the session.';
@@ -53,6 +58,23 @@ describe('the history a page reads when it opens', () => {
     await expect(read).resolves.toBeUndefined();
 
     expect(commits).not.toHaveBeenCalled();
+  });
+
+  it('predicts nothing when the branch goes away right after the read', async () => {
+    const predict = vi.fn();
+    stubStoryInvoke({
+      worktree_commits: () => LEDGER_COMMITS,
+      history_graph: () => null,
+      history_plan_predict: predict,
+    });
+    await freshSlice().loadHistoryDraft(fixture.input);
+    const draft = () => store.getState().historyDrafts[fixture.input.mountId];
+    expect(draft()?.isPredicting).toBe(true);
+
+    takeBranchAway();
+
+    await vi.waitFor(() => expect(draft()?.isPredicting).toBe(false));
+    expect(predict).not.toHaveBeenCalled();
   });
 
   it('tells when the branch was already gone', async () => {
