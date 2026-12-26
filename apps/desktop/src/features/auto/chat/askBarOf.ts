@@ -74,7 +74,10 @@ const pullRequestBarOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar => 
 const mergeBarOf = ({ ask, delegation }: AskParams): AskBar => {
   const record = delegation === null ? null : pullRequestOfResult({ result: delegation.result });
   const sha = record?.merge?.sha ?? null;
-  const when = 'GitHub merges it once reviews and checks pass.';
+  const when =
+    record?.merge?.state === 'turning_off'
+      ? 'You said no. Auto-merge goes off when GitHub answers.'
+      : 'GitHub merges it once reviews and checks pass.';
   return {
     askId: ask.id,
     kind: 'merge',

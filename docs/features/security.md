@@ -27,7 +27,7 @@ Choose from which level the Lead opens a pull request by itself, and when that p
 
 Merging is set separately:
 
-- **Ask in the chat** is the default. When your goal or the workflow asks for a merge, the run opens the pull request and asks you once in the chat, for the commit you see. A yes holds for that commit: when the run pushes a newer one it asks again. A no leaves the pull request to you.
+- **Ask in the chat** is the default. When your goal or the workflow asks for a merge, the run opens the pull request and asks you once in the chat, for the commit you see. A yes counts for that commit only: before a newer one is pushed, Goodboy takes the yes back, and then asks again. **Stop** takes it back too. A no leaves the pull request to you.
 - **When the goal or the workflow says so** merges without asking, only when your goal or the workflow asks for it in words.
 - **Never merge** keeps every merge yours, even when a goal asks.
 - **Merge when checks pass** merges each pull request a run opens once reviews and checks pass. You pick the merge method and can cancel it on the pull request.

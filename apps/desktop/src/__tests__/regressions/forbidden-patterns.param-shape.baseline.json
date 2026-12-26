@@ -912,7 +912,6 @@
     "apps/desktop/src/store/runtime/auto/admit.ts": 1,
     "apps/desktop/src/store/runtime/auto/createAutoRuntime.ts": 11,
     "apps/desktop/src/store/runtime/auto/createRealAutoPorts.ts": 17,
-    "apps/desktop/src/store/runtime/auto/executePublish.ts": 1,
     "apps/desktop/src/store/runtime/auto/finishAttempt.ts": 2,
     "apps/desktop/src/store/runtime/auto/followArtifactAnnouncements.ts": 1,
     "apps/desktop/src/store/runtime/auto/landRevision.ts": 3,
