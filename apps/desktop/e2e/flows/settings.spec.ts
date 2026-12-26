@@ -55,3 +55,20 @@ test('write the instructions once, for every agent', async ({ page }) => {
   await rail.getByRole('button', { name: 'Instructions' }).click();
   await expect(text).toHaveValue('Ask before touching a migration.');
 });
+
+test('make the level of one Lead the default, and take it back', async ({ page }) => {
+  await openScene({ page, scene: 'story-run', isPlayed: true });
+  const chip = page.getByRole('button', { name: /^Initiative level/ });
+
+  await chip.click();
+  await page.getByRole('button', { name: /Asks before risky steps/ }).click();
+  await expect(chip).toHaveAccessibleName(/^Initiative level 2/);
+
+  await chip.click();
+  await page.getByRole('button', { name: 'Make it the default in Harborline' }).click();
+  await expect(page.getByText('The default in Harborline is now', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Make it the default in Harborline' }),
+  ).toBeVisible();
+});
