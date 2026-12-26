@@ -50,7 +50,7 @@ export const useLeadDecisions = ({
       return NO_DECISIONS;
     }
     const isWaitingForYou =
-      autoTreeWordOf({ view, rootTurn, isEnded, isAgentAsking: false }).lead.stop === 'waitsForYou';
+      autoTreeWordOf({ view, rootTurn, isEnded, isRunAsking: false }).lead.stop === 'waitsForYou';
     return leadDecisionsOf({ view, agents, untold, rootTurn, rootAgent, isWaitingForYou }).map(
       (decision) => ({
         id: decision.id,

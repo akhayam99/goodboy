@@ -24,7 +24,7 @@ const isAskingLead = ({ state, agent }: AskParams): boolean => {
         view,
         rootTurn: state.agentTurnState[agent.id] ?? null,
         isEnded,
-        isAgentAsking: false,
+        isRunAsking: false,
       }).state === 'asking',
   );
 };

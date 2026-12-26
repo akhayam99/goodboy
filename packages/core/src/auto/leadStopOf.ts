@@ -19,7 +19,7 @@ export type LeadStopFacts = Readonly<{
   isBlockRecovered?: boolean;
   isChildLive?: boolean;
   hasOpenAsk?: boolean;
-  isAgentAsking?: boolean;
+  isRunAsking?: boolean;
 }>;
 
 type StateParams = {
@@ -42,7 +42,7 @@ export const leadStopOf = ({
   isBlockRecovered = false,
   isChildLive = false,
   hasOpenAsk = false,
-  isAgentAsking = false,
+  isRunAsking = false,
 }: LeadStopFacts): LeadStopState => {
   if (phase === 'stopping') {
     return stopStateOf({ stop: 'stopped', reason: 'stopping' });
@@ -59,7 +59,7 @@ export const leadStopOf = ({
     }
     return stopStateOf({ stop: 'waitsForYou', reason: isPausedAtLimit ? 'limit' : 'failed' });
   }
-  if (isAgentAsking && !isPlanReady) {
+  if (isRunAsking && !isPlanReady) {
     return stopStateOf({ stop: 'waitsForYou', reason: 'ask' });
   }
   if (isHeld && (phase === 'done' || phase === 'answering' || phase === 'waiting')) {
@@ -67,12 +67,12 @@ export const leadStopOf = ({
       ? stopStateOf({ stop: 'working' })
       : stopStateOf({ stop: 'waitsForYou', reason: 'ask' });
   }
+  if (hasOpenAsk && !isPlanReady) {
+    return stopStateOf({ stop: 'waitsForYou', reason: 'ask' });
+  }
   if (phase === 'done' || phase === 'answering') {
-    if (isRootTurnLive || isChildLive) {
-      return stopStateOf({ stop: 'working' });
-    }
-    return hasOpenAsk
-      ? stopStateOf({ stop: 'waitsForYou', reason: 'ask' })
+    return isRootTurnLive || isChildLive
+      ? stopStateOf({ stop: 'working' })
       : stopStateOf({ stop: 'resting' });
   }
   if (isPlanReady) {

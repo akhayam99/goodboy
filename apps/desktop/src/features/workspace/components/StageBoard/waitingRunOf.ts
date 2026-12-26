@@ -73,7 +73,7 @@ const leadRunsOf = ({ state, session, roots, fallback }: RootsParams): ReadonlyA
       view,
       rootTurn: state.agentTurnState[root.id] ?? null,
       isEnded: endedAgentIds.has(root.id),
-      isAgentAsking: false,
+      isRunAsking: false,
     });
     const wait = waitWordsOf({ view, lead });
     const title = autoRunTitleOf({ state, sessionId: session.id, agentId: root.id });

@@ -18,7 +18,8 @@ export const sessionLeadOf = ({ state, sessionId }: Params): LeadCandidate | nul
   const leads = state.workLeads;
   const endedAgentIds = new Set(endedLeadIdsOf({ state, leads }));
   const choice = leadCandidatesOf({
-    rows: workRowsOf({ leads, runTurns: NO_TURNS, endedAgentIds, filter: 'open' }).rows,
+    rows: workRowsOf({ leads, runTurns: NO_TURNS, questions: [], endedAgentIds, filter: 'open' })
+      .rows,
     item: { sessionId, projectId: null, branch: null, holderAgentId: null, holdReason: '' },
   });
   switch (choice.kind) {

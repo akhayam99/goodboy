@@ -293,6 +293,7 @@ describe('one run state, every reader', () => {
       agent: scene.agent,
       view: scene.view ?? undefined,
       isEnded,
+      isRunAsking: false,
     });
     expect(phone).toBe(
       scene.run === 'needsYou' && scene.agent.status === 'failed' ? 'failed' : PHONE_OF[scene.run],
@@ -304,7 +305,7 @@ describe('one run state, every reader', () => {
       view: scene.view,
       rootTurn: null,
       isEnded,
-      isAgentAsking: false,
+      isRunAsking: false,
     });
     expect(GLANCE_OF[scene.run]).toContain(glance.state);
     const work = workRowsOf({
@@ -321,6 +322,7 @@ describe('one run state, every reader', () => {
         },
       ],
       runTurns: {},
+      questions: [],
       endedAgentIds: endedOf({ scene }),
       filter: 'open',
     });
@@ -345,7 +347,7 @@ describe('one run state, every reader', () => {
         view,
         rootTurn: null,
         isEnded: endedOf({ scene }).has(scene.agent.id),
-        isAgentAsking: false,
+        isRunAsking: false,
       });
       const history = runHistoryState({
         run: aRunHistoryRow({ overrides: { lead: leadFactsOf({ view }) } }),
