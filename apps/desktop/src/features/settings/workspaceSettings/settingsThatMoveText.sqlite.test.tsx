@@ -36,7 +36,7 @@ import { ToastProvider } from '../../../shared/components/Toast';
 import { MakeDefaultLine } from '../../../shared/components/MakeDefaultLine';
 import { workspaceInstructionsOf } from '../../../shared/utils/workspaceInstructionsOf';
 import { saveWorkspaceInstructions } from '../../session/startRun/saveWorkspaceInstructions';
-import { modeCopyOf } from '../../permissions/modeCopy';
+import { modeCopyOf } from '../../../shared/copy/modeCopy';
 import { WorkspaceSettingsFlow } from '../components/SettingsStudio/WorkspaceSettingsFlow';
 import { SQLITE_OVERRIDES_HOST } from '../testing/sqliteOverridesHost';
 import { applyWorkspaceSettings } from './plan';
@@ -160,21 +160,36 @@ describe('Put every rule back', () => {
     }));
   });
 
-  it('shows, before the press, that agents get full access and the instructions go', () => {
+  const instructionsBox = () =>
+    screen.getByRole<HTMLInputElement>('checkbox', { name: 'Include Instructions' });
+
+  it('names Full access before the press, and says the instructions stay', () => {
     render(<Flow />);
 
-    const row = screen.getByRole('checkbox', { name: 'Include Instructions' }).closest('li');
-    expect(row?.textContent).toContain('Ask before touching');
-    const permission = within(screen.getByRole('list')).getAllByText('Full access', {
-      exact: false,
-    });
-    expect(permission.length).toBeGreaterThan(0);
-    expect(row?.textContent).not.toContain('more');
+    within(screen.getByRole('list')).getByText('Full access');
+    expect(instructionsBox().checked).toBe(false);
+    expect(instructionsBox().closest('li')?.textContent).toContain('You wrote it, so it stays');
+
+    fireEvent.click(instructionsBox());
+
+    expect(instructionsBox().closest('li')?.textContent).toContain('Ask before touching');
+  });
+
+  it('leaves the text I wrote when I do not tick it', async () => {
+    const before = instructions();
+    render(<Flow />);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Restore \d settings$/ }));
+    await screen.findByRole('button', { name: 'Undo' });
+
+    expect(instructions()).toBe(before);
+    expect(store.getState().workspaces[0]?.defaultPermissionMode).toBe('bypassPermissions');
   });
 
   it('brings everything back from Undo after the box is closed', async () => {
     const before = instructions();
     render(<Flow />);
+    fireEvent.click(instructionsBox());
 
     fireEvent.click(screen.getByRole('button', { name: /^Restore \d settings$/ }));
     const undo = await screen.findByRole('button', { name: 'Undo' });
@@ -191,6 +206,7 @@ describe('Put every rule back', () => {
 
   it('says so and undoes nothing once those settings changed again', async () => {
     render(<Flow />);
+    fireEvent.click(instructionsBox());
     fireEvent.click(screen.getByRole('button', { name: /^Restore \d settings$/ }));
     const undo = await screen.findByRole('button', { name: 'Undo' });
     await saveWorkspaceInstructions({ workspaceId: HARBORLINE.id, text: 'Use pnpm.', base: '' });

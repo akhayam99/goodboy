@@ -122,7 +122,7 @@ pub(super) fn land_instructions(
         return Ok(());
     }
     let is_in_guidance = write_guidance(conn, &workspace.id, &text)?;
-    let working_rules = Some(text).filter(|_| !is_in_guidance);
+    let working_rules = (!is_in_guidance).then_some(text);
     conn.execute(
         "UPDATE workspace_profiles SET working_rules = ?2 WHERE workspace_id = ?1",
         rusqlite::params![workspace.id, working_rules],

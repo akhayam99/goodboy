@@ -37,6 +37,8 @@ type PlanParams = {
   readonly plan: ReadonlyArray<PagePlan>;
 };
 
+const KEPT_ON_RESTORE: ReadonlySet<string> = new Set(['instructions']);
+
 const openPagesOf = ({ plan }: PlanParams): ReadonlySet<string> =>
   new Set(
     plan
@@ -73,9 +75,11 @@ export const WorkspaceSettingsFlow = ({ workspaceId, scope, mode, onClose }: Pro
         })
       : [],
   );
-  const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
+  const [skipped, setSkipped] = useState<ReadonlySet<string>>(
+    mode === 'restore' ? KEPT_ON_RESTORE : new Set(),
+  );
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() =>
-    openPagesOf({ plan: restore }),
+    openPagesOf({ plan: restore.filter(({ page }) => !KEPT_ON_RESTORE.has(page)) }),
   );
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
