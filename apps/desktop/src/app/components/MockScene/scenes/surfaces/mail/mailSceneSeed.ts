@@ -40,6 +40,8 @@ const ACCOUNT: MailAccount = {
   address: 'robin@harborline.example',
   host: 'imap.harborline.example',
   port: 993,
+  source: 'imap',
+  macId: null,
   createdAt: NOW - 1000 * HOUR_MS,
 };
 

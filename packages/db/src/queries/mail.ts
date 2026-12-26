@@ -1,9 +1,11 @@
 import {
   brandId,
+  MAIL_ACCOUNT_SOURCES,
   MAIL_HIDE_KINDS,
   MAIL_MARK_KINDS,
   type MailAccount,
   type MailAccountId,
+  type MailAccountSource,
   type MailHide,
   type MailHideKind,
   type MailMark,
@@ -26,6 +28,8 @@ type AccountRow = {
   readonly address: string;
   readonly host: string;
   readonly port: number;
+  readonly source: string;
+  readonly mac_id: string | null;
   readonly created_at: number;
 };
 
@@ -54,6 +58,9 @@ type ValueParams = {
   readonly value: string;
 };
 
+const mailSourceOf = ({ value }: ValueParams): MailAccountSource =>
+  MAIL_ACCOUNT_SOURCES.find((source) => source === value) ?? 'imap';
+
 const markKindOf = ({ value }: ValueParams): MailMarkKind | null =>
   MAIL_MARK_KINDS.find((kind) => kind === value) ?? null;
 
@@ -64,13 +71,16 @@ export const listMailAccounts = async ({
   db,
 }: DatabaseParams): Promise<ReadonlyArray<MailAccount>> => {
   const rows = await db.select<AccountRow>(
-    'SELECT id, address, host, port, created_at FROM mail_accounts ORDER BY created_at, id',
+    `SELECT id, address, host, port, source, mac_id, created_at
+     FROM mail_accounts ORDER BY created_at, id`,
   );
   return rows.map((row) => ({
     id: brandId<MailAccountId>({ value: row.id }),
     address: row.address,
     host: row.host,
     port: row.port,
+    source: mailSourceOf({ value: row.source }),
+    macId: row.mac_id,
     createdAt: row.created_at,
   }));
 };
@@ -87,26 +97,28 @@ export const listMailWorkspaceAccounts = async ({
   }));
 };
 
-type AddAccountParams = DatabaseParams & {
-  readonly account: MailAccount;
+type AddAccountsParams = DatabaseParams & {
+  readonly accounts: ReadonlyArray<MailAccount>;
   readonly workspaceId: WorkspaceId;
 };
 
-export const addMailAccount = async ({
+export const addMailAccounts = async ({
   db,
-  account,
+  accounts,
   workspaceId,
-}: AddAccountParams): Promise<void> => {
+}: AddAccountsParams): Promise<void> => {
   await db.transaction({
-    statements: [
+    statements: accounts.flatMap((account) => [
       {
-        sql: `INSERT INTO mail_accounts (id, address, host, port, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?)`,
+        sql: `INSERT INTO mail_accounts (id, address, host, port, source, mac_id, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         params: [
           account.id,
           account.address,
           account.host,
           account.port,
+          account.source,
+          account.macId,
           account.createdAt,
           account.createdAt,
         ],
@@ -122,9 +134,17 @@ export const addMailAccount = async ({
           account.createdAt,
         ],
       },
-    ],
+    ]),
   });
 };
+
+type AddAccountParams = DatabaseParams & {
+  readonly account: MailAccount;
+  readonly workspaceId: WorkspaceId;
+};
+
+export const addMailAccount = ({ db, account, workspaceId }: AddAccountParams): Promise<void> =>
+  addMailAccounts({ db, accounts: [account], workspaceId });
 
 type AccountParams = DatabaseParams & {
   readonly accountId: MailAccountId;
