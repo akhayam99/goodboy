@@ -16,9 +16,8 @@ A **review conversation** is Goodboy's saved record of one review, issue or note
 its state, its verdict, its draft reply and the commits that answer it. Every
 open review thread gets one as soon as Goodboy reads the pull request.
 
-Review exists with or without a pull request. Without one, the Review tab reads
-`No pull request yet` with `Create pull
-request`. On GitLab the nouns come from the
+The Review tab shows once the branch has a pull request or a note of yours.
+Before that, **Conversation** holds the form that creates the pull request. On GitLab the nouns come from the
 host (`PULL_REQUEST_NOUNS`: `merge request`, `MR`, `!42`).
 
 - The Review tab lists the pull request threads and your notes together, told apart

@@ -9,7 +9,7 @@ A connection to a tool lives on the **workspace** as a **binding**: one login an
 one set of options, shared by every project. A project that needs another
 account gets its own override, used first. GitHub works the same way: a
 workspace with no key of its own uses the key for all workspaces, then your
-`gh` login, both set in **Accounts › GitHub**. Secrets stay inside
+`gh` login, both set in **Accounts › Integrations › GitHub**. Secrets stay inside
 Goodboy; agents reach tools only through the
 [query bridge](../query-bridge.md).
 

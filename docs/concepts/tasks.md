@@ -79,7 +79,7 @@ GitHub, GitLab) and a record there belongs to one.
   its repo. A tracker record never belongs to a project; its row shows the
   tracker's own project or team.
 - A Sentry error belongs to every project linked to its Sentry project in
-  **Accounts › Sentry**, many to many (`project_sentry_links`, m191). Links can
+  **Accounts › Integrations › Sentry**, many to many (`project_sentry_links`, m191). Links can
   be
   suggested from Sentry code mappings and wait for your Link. A project that
   reads Sentry shows the Sentry glyph in Settings.

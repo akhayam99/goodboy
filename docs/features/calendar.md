@@ -4,7 +4,7 @@ See your meetings next to your agents. Goodboy only reads your calendar, and nev
 
 ### Your day and your week
 
-Calendar in the places rail shows your meetings from today onward on an hour axis, with a line at the time now. **Week** shows seven days that start today and **Day** shows today. You step back to see earlier days. Each workspace remembers Day or Week.
+Calendar in the places rail shows your meetings from today onward on an hour axis, with a line at the time now. **Week** shows up to seven days, from today unless you move, and **Day** shows one. You step back to see earlier days. Each workspace remembers Day or Week.
 
 #### Connect a calendar
 
@@ -18,7 +18,7 @@ The grid opens at your working hours, or an hour before the first meeting. Each 
 
 A meeting shows its state without you opening it:
 
-- A meeting that is on pulses, and one that starts within ten minutes says how long is left. Both offer **Join call** when Goodboy knows the link
+- A meeting that is on pulses, and one that starts within ten minutes says how long is left. Both offer **Join call** when Goodboy knows the link and the block has room for the button. For a short meeting, open it: the drawer has the button too
 - A meeting that waits for your answer has a dashed blue edge and a **Reply** mark, and a maybe has a dashed grey edge
 - A declined meeting is struck through, and a cancelled one is struck through and says Cancelled
 - A transcript and a report show as small icons after the time
@@ -61,6 +61,8 @@ Five minutes before a meeting, Goodboy shows a toast in front or a small window 
 
 #### Reminders
 
+These reminders are about calls. [Capture](capture.md#reminders) tells about the ones you write.
+
 While Goodboy is the window in front, the toast names the meeting and the time left, with **Join call**. A meeting with no link only reminds you, and **Open event** shows it. When another app is in front, a small window opens in the bottom right corner of your screen instead. The reminder moves between the two when you switch apps.
 
 A calendar toast stays until you dismiss or act on it, or the meeting ends, is cancelled or moves. Cancelled and declined meetings, all day events and those in a hidden or busy only calendar show nothing.
@@ -69,7 +71,7 @@ A calendar toast stays until you dismiss or act on it, or the meeting ends, is c
 
 In the last minute before a call, the window adds **Transcribe call** beside **Join call**. It offers it too once you join, or once Goodboy hears a call. That works for a call with no calendar event, which reads for example **Call in Slack**. Goodboy recognises the call apps and browsers it knows.
 
-**Transcribe call** starts the transcript, for this call only. The first time, a short message asks you to tell the others, with **Copy message** and **Start transcribing**. Goodboy remembers that it showed the message, and records nothing about anyone's consent. Later starts take one press, and **Copy message** stays available for a minute.
+**Transcribe call** starts the transcript, for this call only. The first time, a short message asks you to tell the others, with **Copy message** and **Start transcribing**. Once you start from that message, Goodboy doesn't show it again. If you close it, it comes back the next time. Goodboy records nothing about anyone's consent. Later starts take one press, and **Copy message** stays available for a minute.
 
 If the speech model isn't on this Mac yet, it downloads first. The transcript then starts if the call is still on and nothing else is being transcribed. A start that fails says why, with **Retry**.
 
@@ -87,7 +89,7 @@ When the text is saved, the card says **Transcript saved** for eight seconds, wi
 
 #### What it listens to
 
-While **Call prompt** is on and this Mac can transcribe, Goodboy asks macOS once a second which apps use sound. It keeps only the call apps and browsers it knows, and reads no audio. Once you join a call or start a transcript, Goodboy holds your other notifications until the meeting ends. A failed check or a failed push still shows.
+While **Call prompt** is on and this Mac can transcribe, Goodboy asks macOS once a second which apps use sound. It keeps only the call apps and browsers it knows, and reads no audio. When you join a meeting of your calendar through Goodboy, or transcribe one, Goodboy holds the system banners of your sessions until the meeting ends. A failed check or a failed push still shows. A call with no event holds nothing.
 
 ## Under the hood
 
@@ -102,6 +104,6 @@ While **Call prompt** is on and this Mac can transcribe, Goodboy asks macOS once
 - The call chip, detection: `apps/desktop/src-tauri/src/meeting_recorder/presence/families.rs` lists the call apps and browsers. A browser counts as in a call only with input and output both active. `rule_of` in `presence/machine.rs` holds the rules.
 - The call chip, offers: `useCallOffer` picks the call to offer. A call that was accepted or dismissed is written to `callOfferStore.ts` and is not offered again.
 - The call chip, transcript: `runTranscribeAction` starts it, `resumeTranscribeAfterModel` starts it after a download only if the call is still on, and `endChipCall` releases the held notifications.
-- The call chip, traps: a reminder decision stays hidden while the main window is in front, because the toast shows it. A chip that is due and can't open is tried five times. A window near the middle keeps the side it was dragged to, so it doesn't jump when a card becomes a pill. A call with no event is known by its key (`isAdHocMeetingOf`), since a missing link doesn't prove it.
+- The call chip, traps: a reminder decision stays hidden while the main window is in front, because the toast shows it. A transcript needs a visible sign that it runs, so after five failed tries to open the chip the capture stops. Closing the chip yourself doesn't stop it. A window near the middle keeps the side it was dragged to, so it doesn't jump when a card becomes a pill. A call with no event is known by its key (`isAdHocMeetingOf`), since a missing link doesn't prove it.
 - Permissions: `useCalendarAccess` and `useGuestPhotos` read the macOS state when a page opens and never ask. Goodboy never asks the system for an email field, and `guestOf` reads the name out of an address.
 - Your day and your week, notes: `NotesDrawer` shows `MeetingsDrawerList` and `YourListDrawerList`, and the count reads `useDueReminders`. The drawer kinds are in [drawer-kinds.md](../navigation/drawer-kinds.md#calendar-drawers).

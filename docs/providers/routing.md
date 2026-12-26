@@ -204,8 +204,8 @@ an `adjustment` word an older build reads, so a stored decision stays a patch.
 - Every routing read takes `selectBlockedModels`; `blocked-models-imports.test.ts`
   fails on another import of `selectHiddenModels`
 
-- `bestCandidate` takes the pinned model when there is one. Otherwise it takes a
-  row at the asked rung, and a lighter one only when no row at that rung is valid.
+- `bestCandidate` takes the first pinned model that can run. When no pin can run, or
+  the request asks for a weight, it takes a row at the asked rung, and a lighter one only when no row at that rung is valid.
   A provider with a real reading of 80% or more goes after the others (an estimate
   never does this), and then the provider order decides
 - `checkPick` keeps a pick, moves it to the best row with its cause, or refuses it

@@ -5,9 +5,9 @@
 > **Not for** what the Usage group shows ([provider-page.md](provider-page.md))
 > or how routing uses the room ([routing.md](routing.md)).
 
-Goodboy asks each provider's own CLI for your usage. The CLI uses its own stored
-credentials, and Goodboy starts it and reads what it prints, without reading your
-sign-in. Antigravity, Copilot and Cursor report nothing
+Goodboy gets your usage from each provider's own CLI, without reading your
+sign-in. It starts the CLI, which uses its own stored credentials, and reads what
+it prints. For Codex it reads the session files the CLI already wrote first. Antigravity, Copilot and Cursor report nothing
 Goodboy can read.
 
 ## Claude

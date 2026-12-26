@@ -16,7 +16,7 @@ A report written before this kit keeps its summary, decisions and actions. You c
 
 In a second window the first report saved wins. A late answer is dropped. Undo does nothing if the report changed meanwhile.
 
-The request goes to the agent you picked, as one question with no tools. It gets no folder to read and it doesn't appear in your chats. The picker lists only agents that can run with no tools. Today that is Claude, with its models and effort levels. Another provider has no such mode. If the agent you picked isn't connected, the click says so and sends nothing.
+The request goes to the agent you picked, with no tools. A long call goes in parts, one question each. It gets no folder to read and it doesn't appear in your chats. The picker lists the models and effort levels of Claude, the provider reports run on today. If the agent you picked isn't connected, the click says so and sends nothing.
 
 The transcript travels as quoted text. A line in a call may tell the model to read a file. It is only a line of the call, because the request has no tool to act on it.
 
