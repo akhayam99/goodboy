@@ -166,10 +166,10 @@ suggests. Every one of these is generated, never cropped by hand.
 
 Every one of them sits on the website's sunrise, the landscape drawn by
 `website/scripts/draw-landscape.mjs`, and says what Goodboy is in words
-(`HEADLINES.mjs`). The og-image and the GitHub social preview are one card in
+(`website/scripts/brand-assets/social/HEADLINES.mjs`). The og-image and the GitHub social preview are one card in
 two sizes: the lockup, the headline with one line under it, and the whole app
 in perspective, on a sky with the sun behind the window (the `card` hour of
-`HOURS.mjs`). They carry no domain and no date. The pictures live in
+`website/scripts/landscape/HOURS.mjs`). They carry no domain and no date. The pictures live in
 `website/scripts/brand-assets/source/`: `window.avif` is the Agents view shot
 with a transparent shell and no account name, to retake when that view changes;
 the two skies are drawn at the size of the card and of the covers, so nothing
