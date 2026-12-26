@@ -9,6 +9,7 @@ import { ContentPage } from './ContentPage';
 import { GuideCta } from './GuideCta';
 import { GuideByline } from './GuideByline';
 import { GuideFaq } from './GuideFaq';
+import { ADE_TOC } from './ADE_TOC';
 
 type Props = {
   readonly crumbs: readonly Crumb[];
@@ -20,6 +21,7 @@ export const AdePage = ({ crumbs }: Props) => (
     title={ADE_GUIDE.title}
     lead={ADE_GUIDE.definition}
     links={<GuideByline updated={ADE_GUIDE.updated} />}
+    toc={ADE_TOC}
   >
     <AdeNames />
     <AdeCompare />

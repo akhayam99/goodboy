@@ -1,12 +1,13 @@
 import './Hero.css';
-import { Capture } from '../../../components/Capture';
 import { CtaNote } from '../../../components/CtaNote';
 import { DownloadLink } from '../../../components/DownloadLink';
 import { Eyebrow } from '../../../components/Eyebrow';
 import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
-import { HOME_HERO } from '../../../lib/HOME_HERO';
+import { SITE } from '../../../lib/site';
 import { TOUCH_DOWNLOAD_NOTE } from '../../../lib/TOUCH_DOWNLOAD_NOTE';
+import { trackAttributes } from '../../../lib/trackAttributes';
+import { HeroTour } from './HeroTour';
 
 const PRIVACY_NOTE =
   'Your code stays on your computer, except for what goes to the providers you connect.';
@@ -24,8 +25,8 @@ export const Hero = () => {
               The agentic development environment for your coding agents
             </h1>
             <p className="homeLead" data-reveal="">
-              Free ADE for developers on macOS and Linux. Run them side by side and let Goodboy pick
-              the right model and effort for every step.
+              Free ADE for developers on macOS and Linux. Hand over a task and get back a branch you
+              can merge.
             </p>
           </div>
           <div className="heroActions" data-reveal="">
@@ -40,26 +41,33 @@ export const Hero = () => {
                 {primary.label}
               </DownloadLink>
               <StarButton location="hero" variant="ghost" />
-              {platform === 'other' ? (
-                <DownloadLink
-                  packageName="appimage"
-                  location="hero"
-                  urls={urls}
-                  versions={versions}
-                  className="heroAlt"
-                >
-                  Download for Linux
-                </DownloadLink>
-              ) : null}
             </div>
             <div className="ctaRow onlyCoarse heroCtas">
               <StarButton location="hero" variant="touch" />
             </div>
             <CtaNote text={TOUCH_DOWNLOAD_NOTE} isTouchOnly />
             <CtaNote text={PRIVACY_NOTE} />
+            <p className="heroAlts onlyFine">
+              <a
+                href={SITE.demo}
+                {...trackAttributes({ event: 'demo_click', params: { cta_location: 'hero' } })}
+              >
+                Try it in your browser
+              </a>
+              {platform === 'other' ? (
+                <DownloadLink
+                  packageName="appimage"
+                  location="hero"
+                  urls={urls}
+                  versions={versions}
+                >
+                  Download for Linux
+                </DownloadLink>
+              ) : null}
+            </p>
           </div>
         </div>
-        <Capture capture={HOME_HERO} isHero />
+        <HeroTour />
       </div>
     </section>
   );

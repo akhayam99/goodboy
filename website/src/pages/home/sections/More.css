@@ -1,5 +1,5 @@
 .more {
-  padding-block: 96px;
+  padding-block: 72px;
 }
 
 .moreShell {
@@ -10,7 +10,7 @@
 .moreGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 32px 24px;
+  gap: 24px;
   list-style: none;
 }
 

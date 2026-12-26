@@ -1,10 +1,14 @@
 import './Nav.css';
 import { BrandMark } from '../../../components/BrandIcons';
 import { Logo } from '../../../components/Logo';
+import { NavDownload } from '../../../components/NavDownload';
 import { NavMenu, type NavMenuLink } from '../../../components/NavMenu';
+import { useIsPast } from '../../../hooks/useIsPast';
 import { useScrolled } from '../../../hooks/useScrolled';
 import { SITE } from '../../../lib/site';
 import type { NavSection } from '../../../lib/NavSection';
+
+const HERO_BUTTONS_PX = 420;
 
 type NavLink = {
   readonly label: string;
@@ -26,6 +30,7 @@ const NAV_LINKS: readonly NavLink[] = [
 
 export const Nav = ({ current }: Props) => {
   const isScrolled = useScrolled();
+  const isPastHero = useIsPast({ px: HERO_BUTTONS_PX });
   const menuLinks: readonly NavMenuLink[] = NAV_LINKS.map((link) => ({
     label: link.label,
     href: link.href,
@@ -53,6 +58,7 @@ export const Nav = ({ current }: Props) => {
             <a className="iconButton navGithub" href={SITE.repo} aria-label="Goodboy on GitHub">
               <BrandMark brand="github" size={18} />
             </a>
+            <NavDownload isHidden={current === 'home' && !isPastHero} />
           </div>
           <NavMenu links={menuLinks} />
         </div>

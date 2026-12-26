@@ -1,12 +1,10 @@
 import { SITE } from '../../lib/site';
 import type { Crumb } from '../../lib/Crumb';
 import { ContentPage } from './ContentPage';
-
-export type DocSummary = {
-  readonly area: string;
-  readonly title: string;
-  readonly intro: string;
-};
+import type { DocSummary } from './DocSummary';
+import { firstSentence } from './firstSentence';
+import { groupDocs } from './groupDocs';
+import { IndexGroup } from './IndexGroup';
 
 type Props = {
   readonly crumbs: readonly Crumb[];
@@ -19,20 +17,30 @@ export const DocsIndex = ({ crumbs, docs }: Props) => (
     title="Feature guide"
     lead="Each page explains how one part of Goodboy works."
     links={
-      <a className="refLink" href={SITE.featureGuide}>
-        Docs on GitHub
-      </a>
+      <>
+        <a className="refLink" href={SITE.doc('setup')}>
+          Start with the setup
+        </a>
+        <a className="refLink" href={SITE.featureGuide}>
+          Docs on GitHub
+        </a>
+      </>
     }
+    isWide
   >
-    <ol className="cpList">
-      {docs.map((doc) => (
-        <li key={doc.area} className="cpItem">
-          <h2 className="cpItemTitle">
-            <a href={SITE.doc(doc.area)}>{doc.title}</a>
-          </h2>
-          {doc.intro === '' ? null : <p className="cpItemText">{doc.intro}</p>}
-        </li>
+    <div className="ixGroups">
+      {groupDocs({ docs }).map((group) => (
+        <IndexGroup
+          key={group.id}
+          id={group.id}
+          title={group.title}
+          items={group.docs.map((doc) => ({
+            href: SITE.doc(doc.area),
+            title: doc.title,
+            text: firstSentence({ text: doc.intro }),
+          }))}
+        />
       ))}
-    </ol>
+    </div>
   </ContentPage>
 );

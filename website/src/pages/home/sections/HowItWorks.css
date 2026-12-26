@@ -1,0 +1,217 @@
+.how {
+  padding-top: 72px;
+}
+
+.howShell {
+  display: grid;
+  gap: 24px;
+}
+
+.howStage {
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+}
+
+.howPicture {
+  display: none;
+}
+
+.howSteps {
+  display: grid;
+  list-style: none;
+}
+
+.howStep {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 2px 12px;
+  width: 100%;
+  padding: 8px 0;
+  text-align: left;
+}
+
+.howStepNumber {
+  display: grid;
+  grid-row: 1 / span 2;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font: 500 13px/24px var(--sans);
+  color: var(--t2);
+}
+
+.howStepTitle {
+  font: 500 16px/24px var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--t1);
+}
+
+.howStepText {
+  font: 400 15px/22px var(--sans);
+  color: var(--t3);
+}
+
+.howNote {
+  max-width: 640px;
+  font: 400 15px/24px var(--sans);
+  color: var(--t3);
+  text-wrap: pretty;
+}
+
+.runDiagram {
+  width: 100%;
+  height: auto;
+  font-family: var(--sans);
+  overflow: visible;
+}
+
+.runCard rect {
+  fill: var(--raise);
+  stroke: var(--line);
+  transition:
+    fill 0.4s ease-out,
+    stroke 0.4s ease-out;
+}
+
+.runCard .runLogoTile {
+  fill: var(--brand-tile);
+  stroke: none;
+}
+
+.runCard text {
+  fill: var(--t3);
+  transition: fill 0.4s ease-out;
+}
+
+.runCardTitle {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.runCardLine {
+  font-size: 13px;
+}
+
+.runCard .runCardNote,
+.runCardNote,
+.runCardTag {
+  font-size: 12px;
+  fill: var(--t4);
+}
+
+.runCard[data-active] rect:first-child {
+  fill: #1d2126;
+  stroke: var(--line-strong);
+}
+
+.runCard[data-active] .runCardTitle {
+  fill: var(--t1);
+}
+
+.runCard[data-active] .runCardLine {
+  fill: var(--t2);
+}
+
+.runCheck,
+.runArrow,
+.runLine {
+  fill: none;
+  stroke: var(--t4);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.4s ease-out;
+}
+
+.runCard[data-active] .runCheck {
+  stroke: var(--t1);
+}
+
+.runEdge circle {
+  fill: var(--bg);
+  stroke: var(--line-strong);
+  transition: fill 0.4s ease-out;
+}
+
+.runEdge text {
+  font-size: 12px;
+  font-weight: 500;
+  fill: var(--t3);
+  transition: fill 0.4s ease-out;
+}
+
+.runEdge[data-active] .runLine {
+  stroke: var(--t1);
+}
+
+.runEdge[data-active] circle {
+  fill: var(--t1);
+  stroke: var(--t1);
+}
+
+.runEdge[data-active] text {
+  fill: var(--bg);
+}
+
+@media (max-width: 759px) {
+  .howNote {
+    display: none;
+  }
+}
+
+@media (min-width: 760px) {
+  .how {
+    padding-top: 128px;
+  }
+
+  .howShell {
+    gap: 48px;
+  }
+
+  .howPicture {
+    display: block;
+    min-width: 0;
+  }
+
+  .howStep {
+    padding: 12px 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .howStepTitle {
+    font-size: 17px;
+  }
+
+  .howStep[aria-pressed='false'] {
+    opacity: 0.56;
+  }
+
+  .howStep:hover {
+    opacity: 1;
+    transition: none;
+  }
+
+  .howStep[aria-pressed='true'] .howStepNumber {
+    background: var(--t1);
+    color: var(--bg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .howStage {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
+    align-items: center;
+    gap: 64px;
+  }
+}
+
+.runArrowOn {
+  stroke: var(--t1);
+}
+
+.runLogo {
+  clip-path: inset(0 round 8px);
+}

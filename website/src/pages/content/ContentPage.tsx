@@ -5,21 +5,42 @@ import { Statement } from '../../components/Statement';
 import type { Crumb } from '../../lib/Crumb';
 import { Breadcrumbs } from './Breadcrumbs';
 import { splitLead } from './splitLead';
+import { Toc } from './Toc';
+import type { TocItem } from './TocItem';
+
+const MIN_TOC_ITEMS = 3;
 
 type Props = {
   readonly crumbs: readonly Crumb[];
   readonly title: string;
   readonly lead?: ReactNode;
   readonly links?: ReactNode;
+  readonly sideNav?: ReactNode;
+  readonly toc?: readonly TocItem[];
+  readonly isWide?: boolean;
   readonly children?: ReactNode;
 };
 
-export const ContentPage = ({ crumbs, title, lead, links, children }: Props) => {
+export const ContentPage = ({
+  crumbs,
+  title,
+  lead,
+  links,
+  sideNav,
+  toc = [],
+  isWide = false,
+  children,
+}: Props) => {
   const parts = typeof lead === 'string' ? splitLead({ text: lead }) : null;
+  const hasToc = toc.length >= MIN_TOC_ITEMS;
 
   return (
     <main id="main" className="contentPage">
-      <div className="shell">
+      <div
+        className="shell cpLayout"
+        data-nav={sideNav === undefined ? undefined : ''}
+        data-wide={isWide ? '' : undefined}
+      >
         <div className="cpPage">
           <div className="cpHead">
             {crumbs.length > 1 ? <Breadcrumbs crumbs={crumbs} /> : null}
@@ -35,6 +56,12 @@ export const ContentPage = ({ crumbs, title, lead, links, children }: Props) => 
           </div>
           {children}
         </div>
+        {sideNav === undefined ? null : <aside className="cpSide cpSideStart">{sideNav}</aside>}
+        {hasToc ? (
+          <aside className="cpSide cpSideEnd">
+            <Toc items={toc} />
+          </aside>
+        ) : null}
       </div>
     </main>
   );

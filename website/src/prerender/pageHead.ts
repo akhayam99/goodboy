@@ -1,6 +1,7 @@
 import { AUTHOR } from '../lib/AUTHOR';
 import { captureSources } from '../lib/captureSources';
-import { HOME_HERO } from '../lib/HOME_HERO';
+import { APP_VIEWS } from '../lib/APP_VIEWS';
+import { HERO_VIEW_PX } from '../lib/HERO_VIEW_PX';
 import { SITE } from '../lib/site';
 import { escapeHtml } from './escapeHtml';
 import { jsonLd } from './jsonLd';
@@ -11,7 +12,7 @@ import { pageTypeScript } from './pageTypeScript';
 const OG_IMAGE = `${SITE.origin}/og-image.png?v=5`;
 const OG_IMAGE_ALT =
   'The Goodboy card, a free desktop ADE built in public, says Stop re-explaining yourself above the coding agents and tools it works with';
-const HERO_SOURCES = captureSources({ capture: HOME_HERO });
+const HERO_SOURCES = captureSources({ capture: APP_VIEWS[0].capture, maxPx: HERO_VIEW_PX });
 const X_HANDLE = '@GoodboyWorks';
 
 type Params = {

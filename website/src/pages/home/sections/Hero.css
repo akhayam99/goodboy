@@ -9,18 +9,19 @@
 
 .heroTop {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: 32px;
 }
 
 .heroText {
+  text-align: center;
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: 16px;
 }
 
 .heroTitle {
-  max-width: 820px;
+  max-width: 860px;
   font: 500 40px/44px var(--display);
   letter-spacing: -0.03em;
   text-wrap: balance;
@@ -28,7 +29,7 @@
 
 .heroActions {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: 12px;
 }
 
@@ -42,16 +43,34 @@
   border-radius: 10px;
 }
 
-.heroAlt {
-  font: var(--t-caption);
-  color: var(--t3);
+.heroActions {
+  text-align: center;
+}
+
+.heroCtas {
+  justify-content: center;
+}
+
+.heroAlts {
+  display: flex;
+  gap: 16px;
+  font: 400 14px/20px var(--sans);
+  color: var(--t2);
+}
+
+.heroAlts a {
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+
+.heroAlts a:hover {
+  color: var(--t1);
 }
 
 @media (min-width: 760px) {
   .hero {
-    padding-top: 112px;
+    padding-top: 80px;
   }
 
   .heroShell {

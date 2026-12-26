@@ -1,0 +1,70 @@
+import './Levels.css';
+import { useState } from 'react';
+import { SITE } from '../../../lib/site';
+import type { LevelAnswer } from './Level';
+import { LEVEL_MOMENTS, RUN_LEVELS } from './RUN_LEVELS';
+import { SectionHead } from './SectionHead';
+
+const FIRST_LEVEL = 2;
+const PANEL_ID = 'level-panel';
+
+const ANSWER_LABELS = {
+  ask: 'Asks you',
+  unsure: 'Asks you if unsure',
+  go: 'Goes on',
+  you: 'Always yours',
+} as const satisfies Record<LevelAnswer, string>;
+
+export const Levels = () => {
+  const [index, setIndex] = useState(FIRST_LEVEL);
+  const level = RUN_LEVELS[index];
+
+  return (
+    <section className="levels" id="levels" aria-labelledby="levels-title">
+      <div className="shell levelsShell">
+        <SectionHead
+          headingId="levels-title"
+          title="You decide how much it asks you"
+          rest="and you can change it for every task"
+          lead="Pick one of five levels, and a spending limit if you want one. The work pauses when it gets there."
+          href={`${SITE.features}#workflows`}
+          about="levels and limits"
+        />
+        <div className="levelsBoard" data-reveal="">
+          <div className="levelsPick" role="tablist" aria-label="How much Goodboy asks you">
+            {RUN_LEVELS.map((entry, position) => (
+              <button
+                key={entry.name}
+                type="button"
+                role="tab"
+                className="levelsOption"
+                aria-selected={position === index}
+                aria-controls={PANEL_ID}
+                onClick={() => setIndex(position)}
+              >
+                <span className="levelsNumber">{position + 1}</span>
+                <span className="levelsName">{entry.name}</span>
+              </button>
+            ))}
+          </div>
+          {level === undefined ? null : (
+            <div className="levelsPanel" id={PANEL_ID} role="tabpanel" aria-label={level.name}>
+              <p className="levelsText">{level.text}</p>
+              <dl className="levelsRows">
+                {LEVEL_MOMENTS.map((moment, position) => {
+                  const answer = level.answers[position] ?? 'ask';
+                  return (
+                    <div key={moment} className="levelsRow" data-answer={answer}>
+                      <dt>{moment}</dt>
+                      <dd>{ANSWER_LABELS[answer]}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};

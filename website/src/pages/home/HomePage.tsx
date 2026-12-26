@@ -2,7 +2,12 @@ import { Analytics } from '@vercel/analytics/react';
 import { Nav } from './sections/Nav';
 import { Hero } from './sections/Hero';
 import { Rings } from './sections/Rings';
-import { Tour } from './sections/Tour';
+import { HowItWorks } from './sections/HowItWorks';
+import { Team } from './sections/Team';
+import { Levels } from './sections/Levels';
+import { Models } from './sections/Models';
+import { AppCards } from './sections/AppCards';
+import { Local } from './sections/Local';
 import { More } from './sections/More';
 import { AdeIntro } from './sections/AdeIntro';
 import { Faq } from './sections/Faq';
@@ -18,7 +23,12 @@ export const HomePage = () => {
       <main id="main">
         <Hero />
         <Rings />
-        <Tour />
+        <HowItWorks />
+        <Team />
+        <Levels />
+        <Models />
+        <AppCards />
+        <Local />
         <More />
         <AdeIntro />
         <Faq />

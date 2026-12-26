@@ -6,7 +6,7 @@
 
 .sectionTitle {
   max-width: 720px;
-  font: 500 30px/36px var(--display);
+  font: 500 28px/34px var(--display);
   letter-spacing: -0.022em;
   text-wrap: balance;
 }
@@ -44,6 +44,12 @@
 .sectionGuide:hover {
   color: var(--t1);
   transition: none;
+}
+
+@media (max-width: 759px) {
+  .sectionLinks:has(.sectionGuide) .readMore {
+    display: none;
+  }
 }
 
 @media (hover: none) and (pointer: coarse) {

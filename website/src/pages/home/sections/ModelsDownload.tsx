@@ -3,11 +3,11 @@ import { useDownloads } from '../../../hooks/useDownloads';
 
 const LABEL = 'Download Goodboy and sign in with your own plans';
 
-export const BeatDownload = () => {
+export const ModelsDownload = () => {
   const { platform, urls, versions, primary } = useDownloads();
 
   return (
-    <div className="ctaRow onlyFine beatCta" data-reveal="">
+    <div className="ctaRow onlyFine modelsCta" data-reveal="">
       {platform === 'other' ? (
         <a className="btn" href="#install">
           {LABEL}

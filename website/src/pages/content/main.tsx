@@ -1,5 +1,6 @@
 import { inject } from '@vercel/analytics';
 import { mountRoot } from '../../lib/mountRoot';
+import { startTocSpy } from './startTocSpy';
 import type { NavSection } from '../../lib/NavSection';
 import { Nav } from '../home/sections/Nav';
 import '../../styles/base.css';
@@ -28,4 +29,5 @@ if (navRoot !== null) {
   });
 }
 
+startTocSpy();
 inject();

@@ -81,3 +81,31 @@
     padding: 0;
   }
 }
+
+.navDownload {
+  display: inline-flex;
+  justify-content: flex-end;
+  max-width: 120px;
+  overflow: clip;
+  transition:
+    max-width 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.2s ease-out,
+    visibility 0s;
+}
+
+.navDownload[data-hidden] {
+  max-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    max-width 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.2s ease-out,
+    visibility 0s linear 0.3s;
+}
+
+.navDownload .btn {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
