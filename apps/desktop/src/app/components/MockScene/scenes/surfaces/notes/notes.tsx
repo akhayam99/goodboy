@@ -10,6 +10,8 @@ export const NOTES_SCENES = {
   'notes-correct': () => <NotesScene kind="day" text="call the bank at 5" press={['Day']} />,
   'notes-repeat': () => <NotesScene kind="day" text="every Monday at 9 check the backups" />,
   'notes-missed': () => <NotesScene kind="life" entryId={MISSED_NOTE_ID} />,
+  'notes-elsewhere': () => <NotesScene kind="elsewhere" />,
+  'notes-late-dot': () => <NotesScene kind="elsewhere" isClosed />,
   'notes-find': () => <NotesScene kind="life" text="settlement" />,
   'notes-open': () => <NotesScene kind="day" entryId="scene-note-mara" press={['Later']} />,
   'notes-long': () => <NotesScene kind="life" entryId={LONG_NOTE_ID} />,

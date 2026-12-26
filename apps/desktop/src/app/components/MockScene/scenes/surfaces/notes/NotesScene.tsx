@@ -6,19 +6,26 @@ import { useAppStore, useSessions } from '../../../../../../store';
 import { useSceneClicks } from '../../audit/useSceneClicks';
 import { seedBoardScene, WORKSPACE_ID } from '../../BoardScene';
 import { StudioFrame } from '../../StudioFrame';
-import { installNotesScene, type NotesSceneCase } from './notesSceneSeed';
+import { installNotesScene, OTHER_WORKSPACE_ID, type NotesSceneCase } from './notesSceneSeed';
 
 type Props = {
   readonly kind: NotesSceneCase;
   readonly text?: string;
   readonly entryId?: string;
   readonly press?: ReadonlyArray<string>;
+  readonly isClosed?: boolean;
 };
 
 const CLICK_MS = 300;
 const NO_PRESS: ReadonlyArray<string> = [];
 
-export const NotesScene = ({ kind, text = '', entryId, press = NO_PRESS }: Props) => {
+export const NotesScene = ({
+  kind,
+  text = '',
+  entryId,
+  press = NO_PRESS,
+  isClosed = false,
+}: Props) => {
   const [isReady, setIsReady] = useState(false);
   const sessions = useSessions();
 
@@ -26,16 +33,34 @@ export const NotesScene = ({ kind, text = '', entryId, press = NO_PRESS }: Props
     installNotesScene({ kind });
     seedBoardScene();
     const store = useAppStore.getState();
-    useAppStore.setState({ currentWorkspaceId: WORKSPACE_ID });
+    useAppStore.setState((state) => ({
+      currentWorkspaceId: WORKSPACE_ID,
+      workspaces: [
+        ...state.workspaces.filter((workspace) => workspace.id !== OTHER_WORKSPACE_ID),
+        ...state.workspaces
+          .filter((workspace) => kind === 'elsewhere' && workspace.id === WORKSPACE_ID)
+          .map((workspace) => ({
+            ...workspace,
+            id: OTHER_WORKSPACE_ID,
+            name: 'Northwind',
+            slug: 'northwind',
+          })),
+      ],
+    }));
+    for (const workspaceId of [WORKSPACE_ID, OTHER_WORKSPACE_ID]) {
+      void store.loadCaptureEntries({ workspaceId, doneSince: 0 });
+    }
     store.setNoteDraft({
       workspaceId: WORKSPACE_ID,
       draft: text === '' ? null : { text, choice: NO_NOTE_CHOICE, savedAt: Date.now() },
     });
-    store.openNotes({
-      entryId: entryId === undefined ? null : brandId<ReminderId>({ value: entryId }),
-    });
+    if (!isClosed) {
+      store.openNotes({
+        entryId: entryId === undefined ? null : brandId<ReminderId>({ value: entryId }),
+      });
+    }
     setIsReady(true);
-  }, [kind, text, entryId]);
+  }, [kind, text, entryId, isClosed]);
 
   useSceneClicks({
     isReady,

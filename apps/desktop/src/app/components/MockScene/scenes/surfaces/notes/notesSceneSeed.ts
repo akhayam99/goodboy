@@ -1,10 +1,11 @@
 import { mockWindows } from '@tauri-apps/api/mocks';
+import { brandId, type WorkspaceId } from '@goodboy/types';
 import { mockSceneIpc } from '../../mockSceneIpc';
-import { payloadString } from '../../audit/ipcPayload';
+import { payloadParams, payloadString } from '../../audit/ipcPayload';
 import { WORKSPACE_ID } from '../../BoardScene';
 import { dayStartOf } from '../../../../../../features/calendar/dayStartOf';
 
-export type NotesSceneCase = 'day' | 'life' | 'empty';
+export type NotesSceneCase = 'day' | 'life' | 'empty' | 'elsewhere';
 
 type CaseParams = {
   readonly kind: NotesSceneCase;
@@ -12,6 +13,7 @@ type CaseParams = {
 
 type RowParams = {
   readonly id: string;
+  readonly workspaceId?: WorkspaceId;
   readonly text: string;
   readonly body?: string;
   readonly kind?: 'todo' | 'reminder' | 'note';
@@ -27,6 +29,8 @@ type AtParams = {
   readonly hour?: number;
 };
 
+export const OTHER_WORKSPACE_ID = brandId<WorkspaceId>({ value: 'scene-workspace-northwind' });
+
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 const NOW = Date.now();
@@ -41,6 +45,7 @@ const at = ({ days, hour = 9 }: AtParams): number =>
 
 const rowOf = ({
   id,
+  workspaceId = WORKSPACE_ID,
   text,
   body = '',
   kind = 'todo',
@@ -51,7 +56,7 @@ const rowOf = ({
   createdAt = NOW - 3 * HOUR_MS,
 }: RowParams) => ({
   id,
-  workspace_id: WORKSPACE_ID,
+  workspace_id: workspaceId,
   kind,
   text,
   body,
@@ -224,10 +229,37 @@ const LIFE_ROWS: ReadonlyArray<Row> = [
   ),
 ];
 
+const ELSEWHERE_ROWS: ReadonlyArray<Row> = [
+  ...DAY_ROWS,
+  rowOf({
+    id: 'scene-note-late-here',
+    kind: 'reminder',
+    text: LATE_TEXTS[1] ?? '',
+    dueAt: at({ days: -1 }),
+  }),
+  ...LATE_TEXTS.map((text, index) =>
+    rowOf({
+      id: `scene-note-there-${index}`,
+      workspaceId: OTHER_WORKSPACE_ID,
+      kind: 'reminder',
+      text,
+      dueAt: at({ days: -1 - index }),
+    }),
+  ),
+  rowOf({
+    id: 'scene-note-there-today',
+    workspaceId: OTHER_WORKSPACE_ID,
+    kind: 'reminder',
+    text: 'Send Northwind the signed offer',
+    dueAt: Math.min(NOW + 50 * MINUTE_MS, TONIGHT),
+  }),
+];
+
 const ROWS: Readonly<Record<NotesSceneCase, ReadonlyArray<Row>>> = {
   day: DAY_ROWS,
   life: LIFE_ROWS,
   empty: [],
+  elsewhere: ELSEWHERE_ROWS,
 };
 
 export const installNotesScene = ({ kind }: CaseParams): void => {
@@ -237,6 +269,9 @@ export const installNotesScene = ({ kind }: CaseParams): void => {
       return null;
     }
     const sql = payloadString({ payload, key: 'sql' }) ?? '';
-    return /FROM\s+reminders/.test(sql) ? ROWS[kind] : null;
+    const [first] = payloadParams({ payload });
+    return /FROM\s+reminders/.test(sql)
+      ? ROWS[kind].filter((row) => row.workspace_id === first)
+      : null;
   });
 };

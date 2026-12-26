@@ -6,14 +6,18 @@ import { NoteRow } from './NoteRow';
 import { NoteSection } from './NoteSection';
 
 type Props = {
+  readonly when: 'late' | 'today';
   readonly entries: ReadonlyArray<ReminderEntry>;
   readonly now: number;
 };
 
-const LABEL = 'Late in other workspaces';
+const LABELS = {
+  late: 'Late in other workspaces',
+  today: 'Today in other workspaces',
+} as const satisfies Record<Props['when'], string>;
 const SHOWN = 3;
 
-export const NoteElsewhere = ({ entries, now }: Props) => {
+export const NoteElsewhere = ({ when, entries, now }: Props) => {
   const [isAll, setIsAll] = useState(false);
   const workspaces = useAppStore((state) => state.workspaces);
   if (entries.length === 0) {
@@ -21,8 +25,8 @@ export const NoteElsewhere = ({ entries, now }: Props) => {
   }
   const shown = isAll ? entries : entries.slice(0, SHOWN);
   return (
-    <NoteSection id="elsewhere" label={LABEL} isLate>
-      <ul aria-label={LABEL} className="flex min-w-0 flex-col">
+    <NoteSection id={`elsewhere-${when}`} label={LABELS[when]} isLate={when === 'late'}>
+      <ul aria-label={LABELS[when]} className="flex min-w-0 flex-col">
         {shown.map((entry) => (
           <NoteRow
             key={entry.id}
@@ -35,7 +39,7 @@ export const NoteElsewhere = ({ entries, now }: Props) => {
       {shown.length === entries.length ? null : (
         <NoteMore
           count={entries.length - shown.length}
-          what="late in other workspaces"
+          what={`${when} in other workspaces`}
           onShow={() => setIsAll(true)}
         />
       )}

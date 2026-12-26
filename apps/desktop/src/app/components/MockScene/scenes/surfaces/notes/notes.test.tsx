@@ -78,6 +78,16 @@ describe('the notes scenes', () => {
     await panel.findByText('Write anything. A date in it becomes a reminder.', {}, WAIT);
   });
 
+  it('shows what is late and due today in another workspace, with its name', async () => {
+    const panel = within(await mount({ id: 'notes-elsewhere' }));
+
+    const late = within(
+      await panel.findByRole('region', { name: 'Late in other workspaces' }, WAIT),
+    );
+    expect(late.getAllByText('Northwind')).toHaveLength(3);
+    panel.getByRole('region', { name: 'Today in other workspaces' });
+  });
+
   it('opens a long note whole', async () => {
     const panel = within(await mount({ id: 'notes-long' }));
 

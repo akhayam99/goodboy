@@ -10,7 +10,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { insertReminderEntry, insertWorkspace, listReminderEntries } from '@goodboy/db';
 import { REMINDER_KINDS, type WorkspaceId } from '@goodboy/types';
 import { nextWorkspaceId } from '@goodboy/types/testing';
@@ -302,7 +302,7 @@ describe('the list', () => {
     await seed({
       entries: [
         { id: 'other', text: 'Not mine', workspaceId: other },
-        { id: 'ahead', text: 'Ahead', workspaceId: other, dueAt: Date.now() + 3_600_000 },
+        { id: 'ahead', text: 'Ahead', workspaceId: other, dueAt: Date.now() + 172_800_000 },
         ...[1, 2, 3, 4].map((day) => ({
           id: `late-${day}`,
           text: `Late ${day}`,
@@ -329,6 +329,70 @@ describe('the list', () => {
     expect(screen.queryByText('Ahead')).toBeNull();
     await write({ text: 'mine' });
     expect(titlesIn({ element: await section('Already in your notes') })).toHaveLength(2);
+  });
+});
+
+describe('the dot on the pen', () => {
+  const MINUTE = 60_000;
+  const dot = (): Element | null => document.querySelector('[data-late-notes]');
+  const pen = (): HTMLElement => screen.getByRole('button', { name: /^Notes/ });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows while something is late in any workspace, and says how many', async () => {
+    const other = nextWorkspaceId();
+    await insertWorkspace({
+      db: storySqlite(),
+      workspace: buildStoryWorkspace({ id: other, slug: 'northwind', name: 'Northwind' }),
+    });
+    const now = new Date(2026, 11, 26, 16, 40).getTime();
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], now });
+    await seed({
+      entries: [
+        { id: 'here', dueAt: now - MINUTE },
+        { id: 'there', dueAt: now - MINUTE, workspaceId: other },
+        { id: 'tonight', dueAt: now + 60 * MINUTE },
+        { id: 'plain' },
+      ],
+    });
+    const { loadCaptureEntries, markCaptureDone, snoozeCapture } = useAppStore.getState();
+    render(<PenButton />);
+    expect(dot()).toBeNull();
+    expect(pen().getAttribute('aria-label')).not.toContain('late');
+
+    await act(async () => {
+      await loadCaptureEntries({ workspaceId, doneSince: 0 });
+      await loadCaptureEntries({ workspaceId: other, doneSince: 0 });
+    });
+    expect(dot()).not.toBeNull();
+    expect(pen().getAttribute('aria-label')).toContain(', 2 reminders are late');
+
+    const [here, there] = ['here', 'there'].map((id) =>
+      useAppStore.getState().captureEntries.find((entry) => entry.id.startsWith(`${id}-`)),
+    );
+    if (here === undefined || there === undefined) {
+      throw new Error('the notes were not loaded');
+    }
+    await act(async () => {
+      await markCaptureDone({ workspaceId: other, entryId: there.id });
+    });
+    expect(pen().getAttribute('aria-label')).toContain(', 1 reminder is late');
+
+    await act(async () => {
+      await snoozeCapture({ workspaceId, entryId: here.id, snoozedUntil: now + 10 * MINUTE });
+    });
+    expect(dot()).toBeNull();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(9 * MINUTE);
+    });
+    expect(dot()).toBeNull();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2 * MINUTE);
+    });
+    expect(dot()).not.toBeNull();
+    expect(pen().getAttribute('aria-label')).toContain(', 1 reminder is late');
   });
 });
 
