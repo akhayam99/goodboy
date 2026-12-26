@@ -92,7 +92,8 @@ new one can't skip it.
 
 - The text is the one that runs (`askTextOf`): the command for Bash, the whole
   input for any other tool. Nothing is trimmed. Above it stand the folder and
-  the branch (`runPlaceOf`).
+  the branch (`runSpotOf`). Under it one line says that a Bash command runs in the
+  background or with a timeout (`bashNoteOf`).
 - `drawnLinesOf` cuts the text into lines as drawn, so one line of 1,200
   characters is long too. A wrapped line has a mark at its start.
 - Up to 12 drawn lines show whole. A longer request shows its first 5 lines, how

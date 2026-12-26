@@ -1,6 +1,7 @@
 import type { AgentId, SessionId, SessionProjectMount } from '@goodboy/types';
+import { classifyAgent } from '../../../features/session/agent-kind';
 import { isBranchlessSession } from '../../../shared/utils/isBranchlessSession';
-import type { AppStore } from '../../store';
+import type { AppState } from '../../types';
 import { selectFirstLapProject } from '../../slices/bootstrap/firstLap';
 import { rewriterCopyFor } from '../../slices/history/rewriterCopyFor';
 import { inPlaceFoldersOf } from '../../slices/project-mounts/inPlaceFoldersOf';
@@ -9,7 +10,7 @@ import { selectAutomaticTurnMount } from '../../slices/project-mounts/selectAuto
 import { pinnedMountIdOf } from '../../slices/workflows/runMount/pinnedMountIdOf';
 
 type Params = {
-  readonly state: AppStore;
+  readonly state: AppState;
   readonly sessionId: SessionId | null;
   readonly agentId: AgentId | null;
 };
@@ -20,12 +21,14 @@ type MountParams = {
 
 const SESSION_FOLDER = "In the session's own folder";
 
+export type RunSpot = Readonly<{ place: string; folder: string | null }>;
+
 const mountPlaceOf = ({ mount }: MountParams): string =>
   isBranchlessSession({ branch: mount.branch })
     ? `In ${mount.mountName}`
     : `In ${mount.mountName}, branch ${mount.branch}`;
 
-export const runPlaceOf = ({ state, sessionId, agentId }: Params): string | null => {
+export const runSpotOf = ({ state, sessionId, agentId }: Params): RunSpot | null => {
   if (sessionId === null || agentId === null) {
     return null;
   }
@@ -33,6 +36,8 @@ export const runPlaceOf = ({ state, sessionId, agentId }: Params): string | null
   if (agent === undefined) {
     return null;
   }
+  const isInCopy =
+    classifyAgent({ agent, override: state.agentKindOverride[agentId] ?? null }) === 'resolver';
   const copy = rewriterCopyFor({ state, sessionId, agentId });
   const pinnedId = copy?.mountId ?? pinnedMountIdOf({ state, sessionId, agent });
   if (pinnedId !== null) {
@@ -41,14 +46,18 @@ export const runPlaceOf = ({ state, sessionId, agentId }: Params): string | null
       return null;
     }
     const place = mountPlaceOf({ mount: pinned });
-    return copy === null ? place : place.replace('In ', 'In a copy of ');
+    return copy === null
+      ? { place, folder: isInCopy ? null : pinned.worktreePath }
+      : { place: place.replace('In ', 'In a copy of '), folder: copy.copyPath };
   }
   const mount =
     selectActiveMount({ state, sessionId }) ?? selectAutomaticTurnMount({ state, sessionId });
   if (mount !== null) {
-    return mountPlaceOf({ mount });
+    return { place: mountPlaceOf({ mount }), folder: isInCopy ? null : mount.worktreePath };
   }
   const folder =
     selectFirstLapProject({ state, sessionId }) ?? inPlaceFoldersOf({ state, sessionId })[0];
-  return folder === undefined ? SESSION_FOLDER : `In ${folder.name}`;
+  return folder === undefined
+    ? { place: SESSION_FOLDER, folder: null }
+    : { place: `In ${folder.name}`, folder: folder.rootPath };
 };

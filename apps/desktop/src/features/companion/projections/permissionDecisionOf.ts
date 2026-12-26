@@ -31,9 +31,10 @@ export const permissionDecisionOf = ({ scope, sessionId }: Params): PermissionDe
     if (ask === undefined) {
       continue;
     }
-    const inputHash = permissionHashOf({ toolName: ask.toolName, input: ask.input });
+    const folder = scope.runFolders?.[agent.id] ?? null;
+    const inputHash = permissionHashOf({ toolName: ask.toolName, input: ask.input, folder });
     const rule = prefixRuleFor({ toolName: ask.toolName, input: ask.input });
-    const command = phoneCommandOf({ input: ask.input });
+    const command = phoneCommandOf({ toolName: ask.toolName, input: ask.input, folder });
     return {
       kind: 'permission',
       actionId: actionIdOf({

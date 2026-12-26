@@ -71,6 +71,7 @@ export type WorkspaceScope = Readonly<{
   slackDrafts: Readonly<Record<string, ReadonlyArray<IntegrationDraft>>>;
   trees: Readonly<Record<string, ReadonlyArray<AutoTreeView>>>;
   transcripts: Readonly<Record<string, ReadonlyArray<TurnEvent>>>;
+  runFolders?: Readonly<Record<string, string | null>>;
   turnStates: Readonly<Record<string, TurnState | undefined>>;
   endedAgentIds: ReadonlyArray<string>;
   decisions: Readonly<Record<string, ReadonlyArray<SessionDecision>>>;

@@ -4,6 +4,7 @@ import { isCutInput } from '../../../../../store/slices/permissions/isCutInput';
 import { useRunPlace } from '../../../../../store/hooks/useRunPlace';
 import { actionButtonLookOf } from '../../../../actions/actionButtonLookOf';
 import { askTextOf } from '../../../../permissions/commandText/askTextOf';
+import { bashNoteOf } from '../../../../permissions/commandText/bashNoteOf';
 import { useCommandReading } from '../../../../permissions/commandReading';
 import type { OpenPermissionAsk } from '../../../../permissions/openPermissionAsksOf';
 import { usePermissionAsk } from '../../../../permissions/permissionAsk';
@@ -31,6 +32,7 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props
       ? null
       : askTextOf({ toolName: ask.toolName, input: ask.input }),
     place,
+    runNote: bashNoteOf({ toolName: ask.toolName, input: ask.input }),
   });
   const permission = usePermissionAsk({
     item: ask,

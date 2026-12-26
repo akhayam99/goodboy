@@ -1,4 +1,5 @@
 import { prefixRuleFor } from '@goodboy/core/permissions';
+import { runSpotOf } from '../../../store/hooks/useRunPlace/runSpotOf';
 import { onceRefusalOf } from '../../../store/slices/permissions/onceRefusalOf';
 import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
 import type { HandlerParams, HandlerResult } from './handlerTypes';
@@ -15,6 +16,7 @@ import {
   type UndeliveredPermission,
 } from './undeliveredPermissions';
 import { isShownWholeOnPhone } from '../projections/phoneCommandOf';
+import { safeTextOf } from '../projections/safeTextOf';
 import { permissionHashOf } from './versions';
 import { sessionIdOf, agentIdOf } from './ids';
 
@@ -23,8 +25,7 @@ type DeliverParams = {
   readonly pending: UndeliveredPermission;
 };
 
-const NOT_WHOLE =
-  "Your phone doesn't show all of this request exactly as it runs. Read it and allow it on your Mac.";
+const NOT_WHOLE = "Look at it on your Mac. The phone can't show it exactly as it runs.";
 
 const NOT_SAVABLE =
   "This request can't be always allowed. Allow it once, or answer it on your Mac.";
@@ -75,7 +76,8 @@ export const answerPermission = async ({
       ? refusedResult({ code: 'already-decided', message: 'Decided on your Mac.' })
       : refusedResult({ code: 'unknown-target', message: "This request isn't on your Mac." });
   }
-  const hash = permissionHashOf({ toolName: ask.toolName, input: ask.input });
+  const folder = runSpotOf({ state: store, sessionId, agentId })?.folder ?? null;
+  const hash = permissionHashOf({ toolName: ask.toolName, input: ask.input, folder });
   if (hash !== action.seenInputHash) {
     return refusedResult({
       code: 'version-changed',
@@ -91,12 +93,14 @@ export const answerPermission = async ({
     runId: ask.runId,
   };
   const rule = prefixRuleFor({ toolName: ask.toolName, input: ask.input });
-  const unread = isShownWholeOnPhone({ toolName: ask.toolName, input: ask.input })
+  const unread = isShownWholeOnPhone({ toolName: ask.toolName, input: ask.input, folder })
     ? null
     : NOT_WHOLE;
+  const isRuleExact =
+    ask.toolName !== 'Bash' || safeTextOf({ text: rule.label, max: 160 }) === rule.label;
   const refusal = {
     allow: onceRefusalOf({ state: store, ...target, input: ask.input }) ?? unread,
-    allowAlways: rule.isSavable ? unread : NOT_SAVABLE,
+    allowAlways: rule.isSavable ? (isRuleExact ? unread : NOT_WHOLE) : NOT_SAVABLE,
     deny: null,
   }[action.verdict];
   if (refusal !== null) {

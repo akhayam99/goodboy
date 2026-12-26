@@ -330,10 +330,16 @@ role still starts an agent. A v2 phone sends no `spawnAgent` at all, so only a
 v1 phone that still offers the role picker sees the refusal.
 
 An allow, once or always, is refused with `not-permitted` when the phone can't
-have shown the request as it runs (`isShownWholeOnPhone`): over 400 characters, a
-path cut to its file name, or a character nobody sees. The message says to allow
-it on the Mac. A file edit or a read is named by its file, so its path alone
-doesn't refuse it. Deny always works.
+have shown the request as it runs (`isShownWholeOnPhone`). The message says to
+look at it on the Mac. A Bash command is sent with the paths of the folder it
+runs in written from that folder: `.` for the folder, `./dist` for one inside
+(`ownPathsOf`). Only a whole word or a whole quoted word counts, with no `..`,
+variable, escape or brace in it, and only before the command goes to another
+folder or machine. Any other absolute path is cut to its file name, and then the
+Mac refuses. So it does over 400 characters sent and for a character nobody
+sees. The folder is part of the hash the phone sends back, so a run that moved is
+refused with `version-changed`. A file edit or a read is named by its file, so
+its path alone doesn't refuse it. Deny always works.
 
 ## Listener lifetime
 

@@ -1,6 +1,6 @@
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../index';
-import { runPlaceOf } from './runPlaceOf';
+import { runSpotOf } from './runSpotOf';
 
 type Params = {
   readonly sessionId: SessionId | null;
@@ -8,4 +8,4 @@ type Params = {
 };
 
 export const useRunPlace = ({ sessionId, agentId }: Params): string | null =>
-  useAppStore((state) => runPlaceOf({ state, sessionId, agentId }));
+  useAppStore((state) => runSpotOf({ state, sessionId, agentId })?.place ?? null);

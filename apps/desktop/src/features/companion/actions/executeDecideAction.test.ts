@@ -60,6 +60,14 @@ const RUNNING_TREE = {
   },
 };
 
+const LEDGER = {
+  mountId: 'mount-ledger-core',
+  mountName: 'ledger-core',
+  branch: 'hl/replay-november',
+  worktreePath: '/work/harborline/ledger-core',
+  parallelIndex: 0,
+};
+
 const CASES: ReadonlyArray<Case> = [
   {
     kind: 'answerQuestion',
@@ -330,6 +338,44 @@ describe('answerPermission with allowAlways', () => {
     expect(kit.actions.allowWithRule).not.toHaveBeenCalled();
     const denied = await run({ kit, kase: ALWAYS, overrides: { seenInputHash, verdict: 'deny' } });
     expect(denied.result).toBe('done');
+  });
+
+  it('allows a command that names its own folder, and refuses it once the folder is another', async () => {
+    const input = { command: `cd ${LEDGER.worktreePath} && pnpm test` };
+    const ask = {
+      kind: 'permission_request',
+      runId: 'provider-run-1',
+      toolUseId: TOOL_USE,
+      toolName: 'Bash',
+      input,
+      at: '2026-11-06T10:00:00.000Z',
+    };
+    const overrides = {
+      verdict: 'allow',
+      seenInputHash: permissionHashOf({
+        toolName: 'Bash',
+        input,
+        folder: LEDGER.worktreePath,
+      }),
+    };
+    const state = {
+      transcripts: { [AGENT]: [ask] },
+      sessionProjectMounts: { [SESSION]: [LEDGER] },
+    };
+    const kit = buildTestStore({ state });
+    expect((await run({ kit, kase: ALWAYS, overrides })).result).toBe('done');
+    expect(kit.actions.allowAndContinue).toHaveBeenCalledWith(expect.objectContaining({ input }));
+
+    clearActionLedger();
+    const moved = buildTestStore({
+      state: {
+        ...state,
+        sessionProjectMounts: { [SESSION]: [{ ...LEDGER, worktreePath: '/work/acme/other' }] },
+      },
+    });
+    const outcome = await run({ kit: moved, kase: ALWAYS, overrides });
+    expect(outcome.refusal?.code).toBe('version-changed');
+    expect(moved.actions.allowAndContinue).not.toHaveBeenCalled();
   });
 
   it('refuses a request that changed while the phone read it', async () => {

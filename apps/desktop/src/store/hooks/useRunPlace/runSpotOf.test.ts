@@ -17,7 +17,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../storyHarness';
-import { runPlaceOf } from './runPlaceOf';
+import { runSpotOf } from './runSpotOf';
 
 let useAppStore: StoryStore;
 
@@ -48,10 +48,11 @@ const other = aMountView({
 type PlaceParams = {
   readonly mountId?: typeof view.id;
   readonly views?: ReadonlyArray<typeof view>;
+  readonly kind?: 'implementer' | 'resolver';
 };
 
-const placeOf = ({ mountId, views = [view, other] }: PlaceParams): string | null => {
-  const agent = anAgent({ sessionId: session.id, ...(mountId !== undefined && { mountId }) });
+const spotOf = ({ mountId, views = [view, other], kind = 'implementer' }: PlaceParams) => {
+  const agent = anAgent({ sessionId: session.id, kind, ...(mountId !== undefined && { mountId }) });
   useAppStore.setState({
     sessions: [session],
     sessionPhaseRuns: { [session.id]: [agent] },
@@ -59,12 +60,20 @@ const placeOf = ({ mountId, views = [view, other] }: PlaceParams): string | null
       [session.id]: views.map((mount) => aProjectMountOf({ view: mount })),
     },
   });
-  return runPlaceOf({ state: useAppStore.getState(), sessionId: session.id, agentId: agent.id });
+  return runSpotOf({ state: useAppStore.getState(), sessionId: session.id, agentId: agent.id });
 };
 
-describe('runPlaceOf', () => {
+const placeOf = (params: PlaceParams): string | null => spotOf(params)?.place ?? null;
+
+describe('runSpotOf', () => {
   it('names the folder and the branch the agent is pinned to', () => {
     expect(placeOf({ mountId: other.id })).toBe('In notify-relay, branch hl/retry-window');
+  });
+
+  it('gives the folder of that branch, and none for an agent that works in a copy', () => {
+    const path = aProjectMountOf({ view: other }).worktreePath;
+    expect(spotOf({ mountId: other.id })?.folder).toBe(path);
+    expect(spotOf({ mountId: other.id, kind: 'resolver' })?.folder).toBeNull();
   });
 
   it('names the only branch when the agent has no pin', () => {
@@ -78,7 +87,7 @@ describe('runPlaceOf', () => {
   it('says nothing when the branch of the agent is gone, or the agent is not known', () => {
     expect(placeOf({ mountId: other.id, views: [view] })).toBeNull();
     expect(
-      runPlaceOf({
+      runSpotOf({
         state: useAppStore.getState(),
         sessionId: session.id,
         agentId: brandId<AgentId>({ value: 'agent-gone' }),

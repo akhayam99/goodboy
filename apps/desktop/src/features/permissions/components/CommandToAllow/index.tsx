@@ -111,6 +111,11 @@ export const CommandToAllow = ({ reading }: Props) => {
         ) : (
           rows
         )}
+        {reading.runNote === null ? null : (
+          <p data-command-run-note="" className="font-sans text-meta text-muted-foreground">
+            {reading.runNote}
+          </p>
+        )}
       </div>
       {reading.hasUnseen ? (
         <p className="flex min-w-0 items-center gap-tight text-ui text-foreground">

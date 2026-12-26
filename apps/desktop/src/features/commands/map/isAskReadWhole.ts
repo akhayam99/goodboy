@@ -1,4 +1,5 @@
 import { askTextOf } from '../../permissions/commandText/askTextOf';
+import { bashNoteOf } from '../../permissions/commandText/bashNoteOf';
 import { hasUnseenCharacters } from '../../permissions/commandText/hasUnseenCharacters';
 import { wholeOnPage } from '../../permissions/commandText/wholeOnPage';
 import type { OpenPermissionAsk } from '../../permissions/openPermissionAsksOf';
@@ -15,6 +16,9 @@ export const isAskReadWhole = ({ ask }: Params): boolean => {
     return true;
   }
   const isWholeWhenSaid =
-    toolName === 'Bash' && askInputText({ input }) === text && !hasUnseenCharacters({ text });
+    toolName === 'Bash' &&
+    askInputText({ input }) === text &&
+    bashNoteOf({ toolName, input }) === null &&
+    !hasUnseenCharacters({ text });
   return isWholeWhenSaid || wholeOnPage.has({ id: toolUseId, text });
 };

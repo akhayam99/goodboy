@@ -15,6 +15,7 @@ import { AppMenuList } from '../../../actions/AppMenuList';
 import { useAgentFiles } from '../../../../shared/hooks/useAgentFiles';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
+import { bashNoteOf } from '../../commandText/bashNoteOf';
 import { askTextOf } from '../../commandText/askTextOf';
 import { useCommandReading } from '../../hooks/useCommandReading';
 import { CommandToAllow } from '../CommandToAllow';
@@ -65,6 +66,7 @@ export const PermissionRequestCard = ({
       ? null
       : askTextOf({ toolName: item.toolName, input: item.input }),
     place,
+    runNote: bashNoteOf({ toolName: item.toolName, input: item.input }),
   });
   const ask = usePermissionAsk({
     item,

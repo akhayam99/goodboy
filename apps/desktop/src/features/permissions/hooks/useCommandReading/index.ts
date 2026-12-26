@@ -21,6 +21,7 @@ export type CommandReading = Readonly<{
   id: string;
   text: string | null;
   place: string | null;
+  runNote: string | null;
   lineCount: number;
   first: ReadonlyArray<DrawnLine>;
   last: ReadonlyArray<DrawnLine>;
@@ -41,6 +42,7 @@ type Params = {
   readonly id: string;
   readonly text: string | null;
   readonly place: string | null;
+  readonly runNote?: string | null;
 };
 
 const NO_LINES: ReadonlyArray<DrawnLine> = [];
@@ -49,11 +51,11 @@ const READ_ALL = 'You can allow it once all of it is shown.';
 
 const READ_TO_THE_END = 'Scroll to the last line to allow it.';
 
-export const useCommandReading = ({ id, text, place }: Params): CommandReading => {
+export const useCommandReading = ({ id, text, place, runNote = null }: Params): CommandReading => {
   const [columns, setColumns] = useState(COLUMNS_BEFORE_MEASURE);
   const [shownKey, setShownKey] = useState<string | null>(null);
   const [endKey, setEndKey] = useState<string | null>(null);
-  const key = `${id}\n${text ?? ''}`;
+  const key = `${id}\n${runNote ?? ''}\n${text ?? ''}`;
   const lines = useMemo(
     () => (text === null ? NO_LINES : drawnLinesOf({ text, columns })),
     [columns, text],
@@ -68,6 +70,7 @@ export const useCommandReading = ({ id, text, place }: Params): CommandReading =
     id,
     text,
     place,
+    runNote,
     lineCount: lines.length,
     first: isHidden ? lines.slice(0, FIRST) : lines,
     last: isHidden ? lines.slice(-LAST) : NO_LINES,

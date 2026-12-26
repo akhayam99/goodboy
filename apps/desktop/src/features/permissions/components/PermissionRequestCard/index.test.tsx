@@ -631,6 +631,21 @@ describe('PermissionRequestCard', () => {
     });
   });
 
+  it('says under the command that it runs in the background and with a timeout', () => {
+    render(
+      <PermissionRequestCard
+        item={makeItem({
+          over: { input: { command: 'pnpm replay', run_in_background: true, timeout: 600_000 } },
+        })}
+        sessionId={SESSION_ID}
+        agentId={AGENT_ID}
+      />,
+    );
+    expect(screen.getByRole('group', { name: 'What will run' }).textContent).toContain(
+      'Runs in the background, with a timeout of 10m.',
+    );
+  });
+
   it('gives no loud Allow to a command with characters nobody sees', () => {
     render(
       <PermissionRequestCard
