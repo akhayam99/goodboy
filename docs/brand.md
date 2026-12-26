@@ -162,7 +162,7 @@ suggests. Every one of these is generated, never cropped by hand.
 | GitHub social preview       | 1280x640, rendered at 2x  | The top and bottom 80 px, which GitHub cuts in its lists                   |
 | X header                    | 1500x500, rendered at 2x  | Bottom left, under the avatar, and the top and bottom edges, cut on mobile |
 | X post                      | 1600x900, rendered at 2x  | Nothing, X shows all of it                                                 |
-| LinkedIn company cover      | 1128x191, rendered at 2x  | Bottom left, under the company logo                                        |
+| LinkedIn company cover      | 1128x191, rendered at 2x  | The left 270 px, under the company logo                                    |
 | LinkedIn profile background | 1584x396, rendered at 2x  | The left third, under the profile photo                                    |
 | LinkedIn post               | 1080x1350, rendered at 2x | Nothing, it also fits an Instagram post                                    |
 | Story                       | 1080x1920, rendered at 2x | The top 250 px and the bottom 300 px, under the buttons of the app         |

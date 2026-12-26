@@ -53,10 +53,10 @@ export const LAYOUTS = {
   'LinkedIn company cover': {
     ...COVER,
     sky: { file: 'sky-card', y: 74, shade: 90 },
-    words: { left: 230, top: 38 },
+    words: { left: 318, top: 38 },
     text: 36,
-    logos: { left: 664, top: 24, width: 420 },
-    window: { left: 664, top: 58, width: 680 },
+    logos: { left: 676, top: 24, width: 412 },
+    window: { left: 676, top: 58, width: 714 },
   },
   'LinkedIn profile background': {
     ...COVER,
