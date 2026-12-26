@@ -42,7 +42,7 @@ describe('describeSessionStage', () => {
       reason: 'PR #327 in the merge queue',
       tone: 'primary',
     });
-    expect(attentionWordsOf({ reason: 'pr-queued' })).toBe('In merge queue');
+    expect(attentionWordsOf({ reason: 'pr-queued' })).toBe('In the queue');
     expect(ATTENTION_REASON_META['pr-queued']).toMatchObject({ mark: 'queue', tone: 'primary' });
     expect(queued.tone).not.toBe(
       describeSessionStage(info({ stage: 'attention', attention: 'pr-approved' })).tone,

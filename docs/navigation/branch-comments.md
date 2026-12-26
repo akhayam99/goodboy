@@ -138,13 +138,13 @@ activity`), Fix in warning when waiting questions grew (`Question waiting`). Arr
   transcript** on a failure.
 - The Needs you row for the pull request calls `openReview` with `{ kind: 'threads',
 mountId, threadIds: [first comment that waits on you] }`. A `threads` destination
-  needs no mount or pull request: Review focuses the set's first thread, and the set
+  needs no mount or pull request: Comments focuses the set's first thread, and the set
   stays in `reviewSelections[sessionId]`.
 - `{ kind: 'notes', threadIds }` lands on the first note (`noteLandingPlace`): the
   Changes card, scrolled to it, without a pull request; its thread in Comments with
   one. No drawer opens.
-- Back, or Up when Review is below, returns to Review with that comment focused; Up
-  from a page reached otherwise opens Review on it. No return pills: the Diff and a
+- Back, or Up when Comments is below, returns to Comments with that comment focused; Up
+  from a page reached otherwise opens Comments on it. No return pills: the Diff and a
   fix run transcript come back through Back.
 
 ## One function per number

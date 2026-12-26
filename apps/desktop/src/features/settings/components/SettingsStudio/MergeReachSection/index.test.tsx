@@ -100,10 +100,10 @@ describe('what a goal may reach', () => {
     expect(screen.queryByRole('tablist', { name: 'Merge method' })).toBeNull();
   });
 
-  it('saves each choice at once, with the merge method of Merge when green', async () => {
+  it('saves each choice at once, with the merge method of Merge when checks pass', async () => {
     render(<MergeReachSection workspaceId={WORKSPACE.id} />);
 
-    fireEvent.click(choice(/^Merge when green/));
+    fireEvent.click(choice(/^Merge when checks pass/));
     await waitFor(async () =>
       expect(JSON.parse((await stored()) ?? '{}')).toEqual({ merging: 'green', method: 'squash' }),
     );
@@ -149,11 +149,11 @@ describe('what a goal may reach', () => {
     render(<MergeReachSection workspaceId={WORKSPACE.id} />);
 
     fireEvent.click(choice(/^Never merge/));
-    fireEvent.click(choice(/^Merge when green/));
+    fireEvent.click(choice(/^Merge when checks pass/));
     await answer({ index: 0, isOk: true });
     await answer({ index: 1, isOk: true });
 
-    expect(choice(/^Merge when green/).getAttribute('aria-selected')).toBe('true');
+    expect(choice(/^Merge when checks pass/).getAttribute('aria-selected')).toBe('true');
     expect(JSON.parse((await stored()) ?? '{}')).toMatchObject({ merging: 'green' });
   });
 });

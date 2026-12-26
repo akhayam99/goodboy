@@ -149,7 +149,7 @@ const rowFor = ({
 };
 
 describe('branchRowOf', () => {
-  it('rung 1: says Merged with Remove worktree, and Closed with nothing', () => {
+  it('rung 1: says Merged with Delete folder and branch, and Closed with nothing', () => {
     expect(rowFor({ branch: branchOf({ state: 'merged', checks: 'success' }) })).toMatchObject({
       rung: 'settled',
       word: { word: 'Merged', tone: 'merged' },

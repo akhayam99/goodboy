@@ -33,7 +33,7 @@ describe('rerunCheckAction', () => {
 
   it('reruns the failed jobs of the named run in the named worktree', async () => {
     const action = rerunCheckAction({ payload, workspaceId, projectId });
-    expect(action?.label).toBe('Rerun');
+    expect(action?.label).toBe('Run again');
     await action?.run();
     expect(rerunFailedJobs).toHaveBeenCalledWith({
       runId: '9001',

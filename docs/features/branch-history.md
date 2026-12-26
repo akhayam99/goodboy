@@ -232,7 +232,7 @@ Choose what happens to a merged branch: **Ask first**, **Delete on this Mac** or
 
 A merged branch is done. It shows no behind count, no warning dot, no rebase offer and no rebase conflict, and says "Merged, work complete".
 
-**Delete local branch…** deletes the local branch and its folder after one inline confirmation. The pull request stays, and the branch on origin stays unless the after-merge setting removes it. The delete stops and says why when the folder holds uncommitted or unpushed work.
+**Delete folder and branch…** deletes the local branch and its folder after one inline confirmation. The pull request stays, and the branch on origin stays unless the after-merge setting removes it. The delete stops and says why when the folder holds uncommitted or unpushed work.
 
 - The confirmation offers **Close branch** instead, which keeps the local branch and removes the folder, and counts the files that aren't committed.
 - **Undo** brings the branch back in a fresh folder.

@@ -95,7 +95,7 @@ describe('Branch page capabilities from the branch tree', () => {
   it('section keys stay on the entries: Pull request, Comments and Files carry their shortcut', async () => {
     await mount('c04-worktree-pr-behind');
 
-    for (const name of [/^Conversation/, /^Review/, /^Changes/]) {
+    for (const name of [/^(?:Pull|Merge) request/, /^Comments/, /^Changes/]) {
       expect(stripTab({ name })).toBeDefined();
     }
     expect(BRANCH_TAB_REGISTRY.pr.shortcut).toBe('lens.pr');
@@ -111,12 +111,10 @@ describe('Branch page capabilities from the branch tree', () => {
     expect(document.querySelector('[data-testid="branch-switcher"]')).toBeNull();
   });
 
-  it('the pull request title edits in place at the top of the Conversation', async () => {
+  it('the pull request title edits in place in the title of the branch', async () => {
     await mount('c04-worktree-pr-draft');
 
-    const trigger = document.querySelector<HTMLElement>(
-      '[data-pr-heading] button[aria-keyshortcuts="E"]',
-    );
+    const trigger = document.querySelector<HTMLElement>('h1 button[aria-keyshortcuts="E"]');
     expect(trigger).not.toBeNull();
     if (trigger !== null) {
       fireEvent.click(trigger);

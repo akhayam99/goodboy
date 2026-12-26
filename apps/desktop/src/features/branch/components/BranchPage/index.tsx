@@ -120,7 +120,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   const scope = {
     state:
       pr === null ? ('none' as const) : pullRequestKindOf({ state: pr.state, isDraft: pr.isDraft }),
-    hasComments,
+    ...{ hasComments, host },
   };
   const tabs = branchTabsOf(scope);
   const tab = resolveBranchTab({ tab: useBranchTab({ sessionId }), scope });

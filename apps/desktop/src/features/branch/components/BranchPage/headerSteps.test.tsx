@@ -107,7 +107,7 @@ describe('Branch page header', () => {
     await openPage();
 
     const tabs = document.querySelectorAll('[role="tablist"] [role="tab"]');
-    expect(tabs[0]?.textContent).toContain('Conversation');
+    expect(tabs[0]?.textContent).toContain('Pull request');
     expect(
       document.querySelector('[data-branch-verdict]')?.getAttribute('data-branch-verdict'),
     ).toBe('toFix');

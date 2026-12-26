@@ -129,23 +129,23 @@ describe('a note and a host thread on one file', () => {
     expect(within(hostCard()).getByText('Open')).toBeDefined();
   });
 
-  it('give a note Edit and Delete and no Close, Reply, Resolve or Open in Review', () => {
+  it('give a note Edit and Delete and no Close, Reply, Resolve or Open in Comments', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([NOTE])} />);
 
     const card = noteCard();
     for (const name of ['Edit', 'Delete']) {
       expect(within(card).getByRole('button', { name })).toBeDefined();
     }
-    for (const name of ['Close comment', 'Reply', 'Resolve', 'Open in Review']) {
+    for (const name of ['Close comment', 'Reply', 'Resolve', 'Open in Comments']) {
       expect(within(card).queryByRole('button', { name })).toBeNull();
     }
   });
 
-  it('give a host thread Reply, Resolve and Open in Review and no Edit, Close or Delete', () => {
+  it('give a host thread Reply, Resolve and Open in Comments and no Edit, Close or Delete', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([HOST])} />);
 
     const card = hostCard();
-    for (const name of ['Reply', 'Resolve', 'Open in Review']) {
+    for (const name of ['Reply', 'Resolve', 'Open in Comments']) {
       expect(within(card).getByRole('button', { name })).toBeDefined();
     }
     for (const name of ['Edit', 'Close comment', 'Delete']) {
@@ -237,11 +237,11 @@ describe('a host thread in Files', () => {
     await waitFor(() => expect(comments.onResolve).toHaveBeenCalledWith('review:PRRT_1'));
   });
 
-  it('opens its thread in Review', () => {
+  it('opens its thread in Comments', () => {
     const comments = commentsWith([HOST]);
     renderWithMenu(<DiffView files={[FILE]} comments={comments} />);
 
-    fireEvent.click(within(hostCard()).getByRole('button', { name: 'Open in Review' }));
+    fireEvent.click(within(hostCard()).getByRole('button', { name: 'Open in Comments' }));
 
     expect(comments.onOpenInComments).toHaveBeenCalledWith('review:PRRT_1');
   });
@@ -256,7 +256,7 @@ describe('a host thread in Files', () => {
 
     expect(within(hostCard()).queryByRole('button', { name: 'Reply' })).toBeNull();
     expect(within(hostCard()).queryByRole('button', { name: 'Resolve' })).toBeNull();
-    expect(within(hostCard()).getByRole('button', { name: 'Open in Review' })).toBeDefined();
+    expect(within(hostCard()).getByRole('button', { name: 'Open in Comments' })).toBeDefined();
   });
 
   it('names a resolved thread by its host and keeps it to one line', () => {
@@ -279,7 +279,7 @@ describe('a host thread in Files', () => {
     expect(screen.queryByRole('button', { name: 'Resolve' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
-    expect(within(hostCard()).getByRole('button', { name: 'Open in Review' })).toBeDefined();
+    expect(within(hostCard()).getByRole('button', { name: 'Open in Comments' })).toBeDefined();
   });
 });
 

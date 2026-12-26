@@ -25,7 +25,7 @@ Handle many comments at once.
 
 The Review section lists pull request comments and your own notes together. Each row is a button that shows the author and age, then `path:line`, then the comment. A **Draft** chip and the source switch show only while the list mixes notes and host threads.
 
-The Open and Resolved switch shows a count on each side, and its Open count is the one the Review tab shows. A bot comment shows as its first plain line, without headings, HTML comments, severity badges or boilerplate.
+The Open and Resolved switch shows a count on each side, and its Open count is the one the Comments tab shows. A bot comment shows as its first plain line, without headings, HTML comments, severity badges or boilerplate.
 
 One header button follows the state: **Fix N threads**, **Apply N fixes**, **Push N commits**, **Request review** or, on GitHub, **Ask omar-t again**. A line at the end of the list counts unpushed commits.
 
@@ -230,28 +230,28 @@ Notes take one fix at a time. While a fix waits for review on the branch, a note
 
 ### Pull request on the Branch page
 
-Click a branch under **Projects** in a session, and the Branch page opens on **Conversation**. A branch with no pull request yet opens on its own branch page. The Session pages stay on the session, so any other branch is one click away.
+Click a branch under **Projects** in a session, and the Branch page opens on **Pull request**. A branch with no pull request yet opens on its own branch page. The Session pages stay on the session, so any other branch is one click away.
 
 #### Tabs
 
-The tabs under the title are **Conversation**, **Changes**, **Review**, **Checks**, **Commits** and **Runs**. Each tab shows its count in gray, and uses color only for what needs you, such as the comments that need you and the checks that fail.
+The tabs under the title are **Pull request**, **Changes**, **Comments**, **Checks**, **Commits** and **Runs**. Each tab shows its count in gray, and uses color only for what needs you, such as the comments that need you and the checks that fail.
 
 A branch row on the Overview opens the tab its state names:
 
 - A failing or running check opens **Checks**.
-- Requested changes open **Review**.
+- Requested changes open **Comments**.
 - A conflict, a rebase or commits not pushed open **Commits**.
-- Anything else opens **Conversation**, and so do Search, Activity and Tasks.
+- Anything else opens **Pull request**, and so do Search, Activity and Tasks.
 
-A comment opens on its own branch, whether you come from a notification, Needs you, Next, the session or the Review tab, on GitHub, GitLab and Bitbucket. A sibling branch of the same project never takes its place.
+A comment opens on its own branch, whether you come from a notification, Needs you, Next, the session or the Comments tab, on GitHub, GitLab and Bitbucket. A sibling branch of the same project never takes its place.
 
 #### Checks tab
 
 On **Checks**, a failing GitHub Actions row shows the end of its log under its name, and **Open on GitHub** opens the rest. The first failing check opens with its log, and a click on the row hides or shows it. A check from another service opens on its host.
 
-#### Conversation tab
+#### Pull request tab
 
-The **Conversation** tab is the pull request. The title shows its state, and the line under it gives the number, the branch, the base, who opened it and when.
+The **Pull request** tab is the pull request. The title shows its state, and the line under it gives the number, the branch, the base, who opened it and when.
 
 A merge box comes first and tells you whether the pull request can merge:
 
@@ -278,7 +278,7 @@ The tabs hold the rest. **Changes** and **Commits** show their count on the tab,
 
 #### Unread threads
 
-When review threads are open, a row of the merge box such as **2 threads need you** with **6 open threads · 2 unread** opens Review. A thread is unread when you never saw it in Review, or when someone else wrote in it after you last saw it. A reply you wrote never makes a thread unread.
+When review threads are open, a row of the merge box such as **2 threads need you** with **6 open threads · 2 unread** opens Comments. A thread is unread when you never saw it in Review, or when someone else wrote in it after you last saw it. A reply you wrote never makes a thread unread.
 
 When you open Review, a small dot in the left margin marks each unread thread. The dots stay while Review is open, even when you switch between Open and Resolved or a reply arrives, and they are gone on your next visit.
 

@@ -192,7 +192,7 @@ the one door (`navigate`, or the opener the rest of the app uses). When an artif
 | Decision                | The Context drawer on its number, highlighted                                                                | The decision is gone                       |
 | Question                | The Questions lens with the question focused                                                                 | The session is archived                    |
 | Issue                   | The issue lens of its session, or the Tasks record when it is starred                                        | Nothing to open                            |
-| Pull request            | Its Branch page on Conversation (**Open pull request**), or its page on the code host when no session has it | No session and no link                     |
+| Pull request            | Its Branch page on Pull request (**Open pull request**), or its page on the code host when no session has it | No session and no link                     |
 | Branch                  | The Branch page of its mount                                                                                 | The branch left the session                |
 | Workflow                | The Lead and workflows page of Settings with that workflow open (a step hit opens its workflow)              | Its workspace is gone                      |
 | Comment                 | The Comments tab of the Branch page                                                                          | The session is archived                    |

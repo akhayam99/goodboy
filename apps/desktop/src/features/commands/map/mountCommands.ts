@@ -1,3 +1,4 @@
+import { NAMES } from '../../../shared/utils/names';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { frontCommand } from './frontCommand';
 import { mountActionCommand } from './mountActionCommand';
@@ -111,7 +112,7 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   mountActionCommand({
     actionId: 'mount.cleanUp',
-    verb: 'Delete local branch',
+    verb: NAMES.deleteFolderAndBranch,
     effect: 'delete',
     risk: 'confirm',
     phrases: {

@@ -684,8 +684,8 @@ export const lens = (lensName: string | null) => async (ctx: Ctx) => {
 type BranchTabName = 'pr' | 'comments' | 'files' | 'commits' | 'checks';
 
 const BRANCH_TAB_LABEL: Readonly<Record<BranchTabName, RegExp>> = {
-  pr: /^Conversation/,
-  comments: /^Review/,
+  pr: /^(?:Pull|Merge) request/,
+  comments: /^Comments/,
   files: /^Changes/,
   commits: /^Commits/,
   checks: /^Checks/,
@@ -730,7 +730,7 @@ export const both =
 const FOREIGN_CONTROLS: ReadonlyArray<RegExp> = [
   /^Edit commits/,
   /^PR #\d+/,
-  /^Open in Review/,
+  /^Open in Comments/,
   /^Fix \d+ notes?$/,
   /^Rewrite and push/,
 ];
@@ -774,7 +774,7 @@ export const LENS_ROWS: ReadonlyArray<LensRow> = [
   { label: 'Overview', lens: null, lands: overviewLands },
   { label: 'Runs', lens: 'workflows', lands: tabSelected('Runs') },
   { label: 'Artifacts', lens: 'plans', lands: tabSelected('Artifacts') },
-  { label: 'Review', lens: 'branch', lands: branchTab('comments') },
+  { label: 'Comments', lens: 'branch', lands: branchTab('comments') },
   { label: 'Changes', lens: 'branch', lands: changesTab },
   {
     label: 'Pull request',

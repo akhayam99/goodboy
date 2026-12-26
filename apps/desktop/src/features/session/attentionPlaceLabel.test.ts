@@ -9,8 +9,8 @@ const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
 describe('attentionPlaceLabelOf', () => {
   it.each([
     ['ci-failed', 'Open Checks'],
-    ['push-failed', 'Open Review'],
-    ['fix-needs-you', 'Open Review'],
+    ['push-failed', 'Open Comments'],
+    ['fix-needs-you', 'Open Comments'],
     ['pr-opened', 'Open pull request'],
     ['pr-approved', 'Open pull request'],
     ['history-stopped', 'Open branch'],
@@ -37,8 +37,10 @@ describe('attentionPlaceLabelOf', () => {
 
     expect(attentionPlaceLabelOf({ reason: 'fix-needs-you', place: files })).toBe('Open Changes');
     expect(attentionPlaceLabelOf({ reason: 'fix-couldnt-fix', place: files })).toBe('Open Changes');
-    expect(attentionPlaceLabelOf({ reason: 'fix-needs-you', place: comments })).toBe('Open Review');
-    expect(attentionPlaceLabelOf({ reason: 'push-failed', place: files })).toBe('Open Review');
+    expect(attentionPlaceLabelOf({ reason: 'fix-needs-you', place: comments })).toBe(
+      'Open Comments',
+    );
+    expect(attentionPlaceLabelOf({ reason: 'push-failed', place: files })).toBe('Open Comments');
   });
 
   it('falls back to the session for no reason and for one it does not know', () => {

@@ -34,7 +34,7 @@ A session with no agent, no run and no branch shows the start form and nothing e
 
 #### Projects
 
-The head of a project block shows the project name, one door, the worktrees and their size, **New branch** and **Unmount**. The door is **Merge in order** for a series, or else **Delete local branches** for two or more merged ones. One merged branch has its own **Delete local branch** on its row and no door. It asks first, and the branch leaves the session in the same step. The toast offers Undo, which brings the branch, its row and its folder back.
+The head of a project block shows the project name, one door, the worktrees and their size, **New branch** and **Unmount**. The door is **Merge in order** for a series, or else **Delete folders and branches** for two or more merged ones. One merged branch has its own **Delete local branch** on its row and no door. It asks first, and the branch leaves the session in the same step. The toast offers Undo, which brings the branch, its row and its folder back.
 
 **Unmount** stays off while a branch of the project is attached. Its tooltip says "You can't unmount a project while branches are attached. Close them first."
 
@@ -107,7 +107,7 @@ Each branch is one tile, like a pull request in a list.
 - A merged or closed branch says **Merged** or **Closed** in the same place. The pull request number there opens the pull request, even after the branch is removed. When a check fails, the word names the check, such as **integration-tests failed**.
 - The right side holds one button, or nothing, and the button always belongs to the word.
 - **Answer** goes with **Asks you**. **Open rebase** goes with **Rebase stopped**, **Open** with **Needs permission**, **Rebase** with **Conflicts**, **Merge** with **Ready to merge**, and **Push** with **Not pushed**.
-- A branch that only waits or runs has no button. A merged branch offers **Remove worktree** once its cleanup is proposed.
+- A branch that only waits or runs has no button. A merged branch offers **Delete folder and branch** once its cleanup is proposed.
 - The word on the second line opens a card with what else is true of the branch.
 - When another session changes the same file, the card lists the branches in a suggested merge order and names the shared files. It offers **Message the Implementers** and **Open in Changes**. The row menu holds **Merge order** with the count, which opens the same card.
 - **Merge** carries a caution when another branch that shares files is ready, approved or queued. It reads "3 shared files. Merge Northwind invoice cleanup first." It warns and never blocks.
@@ -242,7 +242,7 @@ This part is for contributors and agents who change the feature.
 - Branch row: `branchRowOf` owns the word and the button of a tile. It returns the rung, the word with its tone, the action and the hover facts.
 - The first rung that matches wins, so the word and the action never come from two rungs.
 - The rungs, in order: settled, asked, stopped, permission, blocked, running, waiting, ready, your move, and a tile with no branch.
-- Settled says Merged or Closed, with **Remove worktree** on a merged tile. Asked says **Asks you**, with **Answer**.
+- Settled says Merged or Closed, with **Delete folder and branch** on a merged tile. Asked says **Asks you**, with **Answer**.
 - Stopped says **Rebase stopped**, with **Open rebase**. `BoardTile` reads it from `hasOpenRebaseStopOf`, so a stop with a pull request or a saved stop counts. The button opens the tab its fact names (`tabForFactOf`), as **Open check** and **Open comments** do.
 - Permission says **Needs approval** or **Needs permission**, with **Open**. Blocked says how many checks failed, **Conflicts**, **Changes requested** or **Branch gone**. Its button is the card of that state, **Open check** or **Open comments**.
 - Waiting says **Checks run**, **Waits for a review**, **In the queue** or **No review yet**. Ready says **Ready to merge**, with the merge card. Your move says **Not pushed**, **No pull request**, **Draft** or **N behind main**, with its card.
@@ -262,7 +262,7 @@ This part is for contributors and agents who change the feature.
 - `mount.mergeOrder` is the row menu item. It calls `requestOverlapCard`, and the card of that mount opens.
 - Tested in `ProjectBlocks/overlapCard.test.tsx`, `OverlapCard/index.test.tsx`, `overlapCautionOf.test.ts`, `overlapGroupOf.test.ts` and the u50 overlap scene.
 - Tile facts: `BoardTileFacts` leads with the request number (`requestShortOf`, PR or MR) and reads the lines from `useMountDiffStats`, the Changes tab owner. Runs come from `branchWorkCountsOf`, the Runs tab badge. The rail's Terminal, Browser and Monitoring tools and the Runs tab hold the doors, so a tile needs none.
-- Tile button: `cardsByRowId` gives each tile the cards of its branch; `cardRowIdOf` puts a question card with no branch on the tile that holds its ask. `branchRowOf` picks one from the rung. For an ask it is the answer card, or **Answer** on the first open question that Needs you does not show (it opens the question's own run). Otherwise it is the card of the rung's state. A closed tile takes no button. A merged tile takes **Remove worktree** (`BoardRemoveButton` for its one mount). `BoardTileAction` draws it through `BoardRowAction`, with its confirm and its failure.
+- Tile button: `cardsByRowId` gives each tile the cards of its branch; `cardRowIdOf` puts a question card with no branch on the tile that holds its ask. `branchRowOf` picks one from the rung. For an ask it is the answer card, or **Answer** on the first open question that Needs you does not show (it opens the question's own run). Otherwise it is the card of the rung's state. A closed tile takes no button. A merged tile takes **Delete folder and branch** (`BoardRemoveButton` for its one mount). `BoardTileAction` draws it through `BoardRowAction`, with its confirm and its failure.
 - Tile cleanup: a card that fits no tile sits in Next. `BoardMergeInOrder` is the series merge verb. `useRemoveWorktrees` deletes the merged local branches one by one through `deleteMergedBranches`. It keeps a failed one with its reason and offers a retry for what is left. The worktree itself leaves through the Cleanup list in Storage.
 - Archive: lives only in the session menu, with its guards. The head draws no Archive button.
 - Loading skeleton: `SessionOverviewSkeleton` draws plain blocks and names no section, since it can't know yet which ones the session has. `OverviewEntryGate` shows it through `SkeletonSwap`: nothing for the first 120 ms, then at least 160 ms, with a retry after ten seconds.

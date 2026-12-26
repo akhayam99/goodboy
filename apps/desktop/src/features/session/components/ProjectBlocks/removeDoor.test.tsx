@@ -8,7 +8,7 @@ import type { IsoDateTime, MountId, Session, SessionId, WorkspaceId } from '@goo
 vi.mock('./BoardTile', () => ({ BoardTile: () => null }));
 vi.mock('./BoardMergeInOrder', () => ({ BoardMergeInOrder: () => null }));
 vi.mock('./BoardRemoveButton', () => ({
-  BoardRemoveButton: () => <button type="button">Delete local branches</button>,
+  BoardRemoveButton: () => <button type="button">Delete folders and branches</button>,
 }));
 vi.mock('./BoardProjectHead', () => ({
   BoardProjectHead: ({ door }: { readonly door: ReactNode }) => <div>{door}</div>,
@@ -105,12 +105,12 @@ describe('the delete door in a project head', () => {
   it('is absent when one branch is left to delete, since its row already has the button', () => {
     renderBlock({ branches: ['hl/ledger-export'] });
 
-    expect(screen.queryByRole('button', { name: 'Delete local branches' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete folders and branches' })).toBeNull();
   });
 
   it('is offered once two branches can go together', () => {
     renderBlock({ branches: ['hl/ledger-export', 'hl/notify-relay'] });
 
-    screen.getByRole('button', { name: 'Delete local branches' });
+    screen.getByRole('button', { name: 'Delete folders and branches' });
   });
 });

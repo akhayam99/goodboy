@@ -405,7 +405,7 @@ export const SHORTCUTS = {
   'lens.review': {
     combo: 'cmd+alt+KeyR',
     offMacCombo: 'ctrl+shift+alt+KeyR',
-    label: NAMES.review,
+    label: NAMES.comments,
     plane: 'lens',
     group: 'views',
   },

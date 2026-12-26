@@ -191,12 +191,12 @@ const proposalsOf = ({ sizeBytes }: ProposalsParams): ReadonlyArray<MountCleanup
   }));
 
 const deleteButtons = (): ReadonlyArray<HTMLElement> =>
-  screen.queryAllByRole('button', { name: /^Delete local branch(?:es)?/ });
+  screen.queryAllByRole('button', { name: /^Delete folders? and branch(?:es)?/ });
 
 const groupDeleteButton = (): HTMLElement => {
   const [first] = deleteButtons();
   if (first === undefined) {
-    throw new Error('The board must offer Delete local branch.');
+    throw new Error('The board must offer Delete folder and branch.');
   }
   return first;
 };
@@ -628,9 +628,9 @@ describe('the project blocks on the Overview', () => {
     expect(closed.querySelector('[data-board-facts]')?.textContent).toContain('Closed');
     expect(closed.querySelector('[data-board-facts]')?.textContent).not.toContain('Merged');
     expect(verbsOf({ tile: closed })).toHaveLength(0);
-    expect(screen.queryAllByRole('button', { name: /^Delete local branch(?:es)?/ })).toHaveLength(
-      0,
-    );
+    expect(
+      screen.queryAllByRole('button', { name: /^Delete folders? and branch(?:es)?/ }),
+    ).toHaveLength(0);
 
     setRequestState({ state: 'open' });
     await settle();
@@ -653,7 +653,7 @@ describe('the project blocks on the Overview', () => {
     }
   });
 
-  it('names each branch before Delete local branches acts, deletes each, and offers one Undo', async () => {
+  it('names each branch before Delete folders and branches acts, deletes each, and offers one Undo', async () => {
     seedCentralColumn({ kind: 'branches' });
     setRequestState({ state: 'merged' });
     const runAfterMergeCleanup = vi.fn();
@@ -686,7 +686,7 @@ describe('the project blocks on the Overview', () => {
     await act(async () => {
       fireEvent.click(
         within(screen.getByRole('dialog')).getByRole('button', {
-          name: /^Delete local branch(?:es)?$/,
+          name: /^Delete folders? and branch(?:es)?$/,
         }),
       );
       await Promise.resolve();
@@ -722,7 +722,7 @@ describe('the project blocks on the Overview', () => {
     await act(async () => {
       fireEvent.click(
         within(screen.getByRole('dialog')).getByRole('button', {
-          name: /^Delete local branch(?:es)?$/,
+          name: /^Delete folders? and branch(?:es)?$/,
         }),
       );
       await Promise.resolve();

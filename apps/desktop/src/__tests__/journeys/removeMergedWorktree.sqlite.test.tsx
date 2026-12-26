@@ -263,7 +263,7 @@ const mountOf = () => {
   return mount;
 };
 
-const REMOVE_NOTE = 'Delete local branch';
+const REMOVE_NOTE = 'Delete folder and branch';
 
 const mergeThePr = async (view: RenderResult) => {
   await useAppStore.getState().loadSessionMounts({ sessionId });
@@ -284,7 +284,7 @@ const clickLastButton = ({ name }: { readonly name: string }) => {
 
 const confirmRemoval = (view: RenderResult) => {
   fireEvent.click(within(nextCard(view)).getByRole('button', { name: REMOVE_NOTE }));
-  clickLastButton({ name: 'Delete local branch' });
+  clickLastButton({ name: 'Delete folder and branch' });
 };
 
 describe('journey: delete the local branch of a merged pull request from the board', () => {
@@ -306,9 +306,9 @@ describe('journey: delete the local branch of a merged pull request from the boa
     expect(storySpies.removeWorktreeChecked).not.toHaveBeenCalled();
 
     fireEvent.click(within(nextCard(view)).getByRole('button', { name: REMOVE_NOTE }));
-    expect(screen.getByText('Delete local branch?')).toBeDefined();
+    expect(screen.getByText('Delete folder and branch?')).toBeDefined();
     expect(storySpies.removeWorktreeChecked).not.toHaveBeenCalled();
-    clickLastButton({ name: 'Delete local branch' });
+    clickLastButton({ name: 'Delete folder and branch' });
 
     await vi.waitFor(() =>
       expect(useAppStore.getState().mountCleanupProposals[sessionId]).toEqual([]),

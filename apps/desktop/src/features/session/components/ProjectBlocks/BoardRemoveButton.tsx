@@ -23,8 +23,8 @@ export const BoardRemoveButton = ({ mountIds, variant }: Props) => {
   const size = removal.sizeLabel === null ? '' : ` · ${removal.sizeLabel}`;
   const label =
     wanted !== null
-      ? NAMES.deleteLocalBranch
-      : `${isOne ? NAMES.deleteLocalBranch : NAMES.deleteLocalBranches}${size}`;
+      ? NAMES.deleteFolderAndBranch
+      : `${isOne ? NAMES.deleteFolderAndBranch : NAMES.deleteFoldersAndBranches}${size}`;
   const button = (
     <Button
       size="sm"
@@ -41,11 +41,13 @@ export const BoardRemoveButton = ({ mountIds, variant }: Props) => {
     <ConfirmPopover
       role="danger"
       icon={<Trash2 size={ICON_SIZE.row} aria-hidden />}
-      title={isOne ? `${NAMES.deleteLocalBranch}?` : `Delete ${targets.length} local branches?`}
+      title={
+        isOne ? `${NAMES.deleteFolderAndBranch}?` : `Delete ${targets.length} folders and branches?`
+      }
       description={`${targets.map((target) => target.branch).join(', ')}. ${
         isOne ? 'Its folder goes too.' : 'Each folder goes too.'
       } ${PULL_REQUESTS_STAY}`}
-      confirmLabel={isOne ? NAMES.deleteLocalBranch : NAMES.deleteLocalBranches}
+      confirmLabel={isOne ? NAMES.deleteFolderAndBranch : NAMES.deleteFoldersAndBranches}
       isOpen={isConfirming}
       anchorClassName="flex min-w-0 items-center"
       onConfirm={() => {

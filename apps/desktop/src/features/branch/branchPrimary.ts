@@ -345,7 +345,11 @@ const stepPrimaryOf = ({
     case 'reopen':
       return requestAction({ id: 'pullRequest.reopen', label: 'Reopen', icon: RotateCcw });
     case 'removeWorktree':
-      return closeAction({ id: 'diff.removeWorktree', label: NAMES.removeWorktree, icon: Trash2 });
+      return closeAction({
+        id: 'diff.removeWorktree',
+        label: NAMES.deleteFolderAndBranch,
+        icon: Trash2,
+      });
     case 'archiveSession':
       return (
         closeAction({ id: 'diff.archiveSession', label: 'Archive session', icon: Archive }) ??

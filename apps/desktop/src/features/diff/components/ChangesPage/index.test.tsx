@@ -370,11 +370,11 @@ describe('ChangesPage as two columns', () => {
     within(toolbarOf()).getByText('Viewed 0 of 2');
   });
 
-  it('carries no Push, Rewrite, PR or Open in Review control of its own', () => {
+  it('carries no Push, Rewrite, PR or Open in Comments control of its own', () => {
     renderPage({ diff: diffOf([FILE]) });
 
     const names = screen.getAllByRole('button').map((button) => button.textContent ?? '');
-    expect(names.filter((name) => /Push|Rewrite|PR #|Open in Review/.test(name))).toEqual([]);
+    expect(names.filter((name) => /Push|Rewrite|PR #|Open in Comments/.test(name))).toEqual([]);
   });
 
   it('draws no viewed toggle in the rail of a merged or closed pull request', () => {

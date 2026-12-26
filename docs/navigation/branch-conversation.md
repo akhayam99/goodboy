@@ -1,6 +1,6 @@
-# The Conversation tab
+# The Pull request tab
 
-> **Read this when** you change the Conversation tab of the Branch page: the merge box, the side column, the description, the Activity, the branch start page or the create pull request form, on any host. **Not for** the header step ([branch-page.md](branch-page.md#the-one-step)) or the Comments tab ([branch-comments.md](branch-comments.md)).
+> **Read this when** you change the first tab of the Branch page: the merge box, the side column, the description, the Activity, the branch start page or the create pull request form, on any host. **Not for** the header step ([branch-page.md](branch-page.md#the-one-step)) or the Comments tab ([branch-comments.md](branch-comments.md)).
 
 The pull request itself, on the 960px column
 (`features/branch/components/PullRequestTab`): the merge box, then the reading column

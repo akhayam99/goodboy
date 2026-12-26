@@ -55,7 +55,11 @@ describe('appSentenceOf', () => {
 
   it('never says it merges now when it only turns on the merge for later', () => {
     expect(
-      appSentenceOf({ pending: confirmOf('Merge when green'), args: prOf(318), language: 'it' }),
+      appSentenceOf({
+        pending: confirmOf('Merge when checks pass'),
+        args: prOf(318),
+        language: 'it',
+      }),
     ).toBe('Procedo?');
   });
 

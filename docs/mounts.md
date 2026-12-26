@@ -480,7 +480,7 @@ the Trash (`worktree_cleanup_trash`), and Undo moves both back and registers
 the worktree again (`worktree_cleanup_restore`). A proposal settles when its
 worktree is removed (`settleMountCleanup`). The list never offers a worktree
 that has unpushed commits, changes, an open terminal, a running process or an
-agent still using it (`isMountInUse`, shared with Delete local branch). A live
+agent still using it (`isMountInUse`, shared with Delete folder and branch). A live
 Lead holds the folder it works in and every folder a child of its current
 generation worked on, settled or not, also with no primary mount; a Lead that
 only talked holds nothing. The primary mount is never read. The hold is read
@@ -773,7 +773,7 @@ Commits, Checks) are the tab strip of the Branch page. Its row menu (the `⋯`, 
 is an explicit list per state (`features/session/mountRowMenuOf.ts`): an open
 branch has Open pull request, Open (Editor, Terminal, External terminal),
 Copy (Branch name, Path) and Close branch; a merged one has
-Open pull request, Open, Copy and Delete local branch…, whose confirm offers
+Open pull request, Open, Copy and Delete folder and branch…, whose confirm offers
 Close branch instead (`altActionId`), and Close branch is hidden on a merged
 branch (`placement`); a closed one has Reopen, Copy and Unmount. Close branch
 is a danger row. Its Keep the folder outcome is `mount.closeKeepFolder`, kept
@@ -894,7 +894,7 @@ The Now block closes with the branch facts, read by `useBranchFacts`
   - A branch with both skipped reads Ready to merge ("No checks or review
     required"). A failing check is never skipped.
   - A queued pull request (merge queue or auto merge, `queued` in
-    `PullRequestStateKind`) shows In merge queue on the Merge stage as the
+    `PullRequestStateKind`) shows In the queue on the Merge stage as the
     current step.
   - Every stage names itself and its state in the shared Tooltip ("Checks
     skipped" for a dash), the track's accessible name lists every stage with

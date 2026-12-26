@@ -16,11 +16,11 @@ quote, a backslash or a tab shows its new text too (`changedPathsOf.test.ts`).
 
 | Tab          | Page                                                                      |
 | ------------ | ------------------------------------------------------------------------- |
-| Conversation | [branch-conversation.md](branch-conversation.md)                          |
+| Pull request | [branch-conversation.md](branch-conversation.md)                          |
 | Changes      | [branch-changes.md](branch-changes.md) and [diff-notes.md](diff-notes.md) |
 | Commits      | [branch-commits.md](branch-commits.md)                                    |
 | Checks, Work | [branch-work.md](branch-work.md)                                          |
-| Review       | [branch-comments.md](branch-comments.md)                                  |
+| Comments     | [branch-comments.md](branch-comments.md)                                  |
 
 Pushing, the push fix agent and stale dependencies are in
 [branch-push.md](branch-push.md).
@@ -62,10 +62,10 @@ A move on a branch opens the tab the fact names (`tabForFactOf`):
 | Fact                                      | Tab          |
 | ----------------------------------------- | ------------ |
 | a failing or running check                | Checks       |
-| requested changes, open threads           | Review       |
+| requested changes, open threads           | Comments     |
 | a diff to check                           | Changes      |
 | a conflict, a rebase, commits not pushed  | Commits      |
-| anything else; Search, Activity and Tasks | Conversation |
+| anything else; Search, Activity and Tasks | Pull request |
 
 ## The Branch address
 
@@ -87,7 +87,7 @@ A move on a branch opens the tab the fact names (`tabForFactOf`):
 The page resolves one shown mount (`useBranchIdentity`: the address' mount, else
 the active one), and every widget reads it: the host word and new-request link
 (`useBitbucketRemote({ mountId })`), the readiness (`usePullRequestReadiness`,
-through `pullRequestViewOf`), the checks, the Review tab and its count
+through `pullRequestViewOf`), the checks, the Comments tab and its count
 (`branchScopeOf`), the review entries and `Push N fixes` (`useReviewEntries`,
 `useReviewPush`). So a workspace with a GitHub and a GitLab repository shows the
 nouns, links and checks of the repository on screen. The write destination is a
@@ -180,7 +180,7 @@ before the checks, since a host may not re-run a conflicting request.
   tooltip naming the model and effort.
 - No line under the tabs says what runs. A comment fix works on its comment row
   (`CommentWorkLine`) and a check agent on its check row
-  ([branch-work.md](branch-work.md#checks)); the Review and Checks tabs carry a
+  ([branch-work.md](branch-work.md#checks)); the Comments and Checks tabs carry a
   live dot on every tab (`commentTabLiveOf`, `checkTabLiveOf`).
 - **One agent works per branch.** A check agent live on any check of the mount
   (`liveCheckWorkOf`, from the agent rows, so a second window sees it; a fixer that
@@ -222,7 +222,7 @@ you is on it (counted for the shown request only, `pullRequestThreadsOf`), on a
 queued or merged one, or while a banner holds the next action. On someone else's
 open request the step is `Write a review` (`pullRequest.writeReview`).
 
-The second button is `Merge when green` (`pullRequest.mergeWhenGreen`) while the
+The second button is `Merge when checks pass` (`pullRequest.mergeWhenGreen`) while the
 running checks are the one thing missing, on GitHub only: its tooltip and its question
 say that GitHub does the merge. While it is on, the same place holds `Cancel
 auto-merge` (`autoMergeOf`).
@@ -234,7 +234,7 @@ one primary.
 
 ### After the merge
 
-1. `Remove worktree` while the folder is there (`diff.removeWorktree`); its confirm
+1. `Delete folder and branch` while the folder is there (`diff.removeWorktree`); its confirm
    shares `mountCleanUpWordsOf` with Clean up: the folder and local branch go, the
    pull request stays, and the branch on origin stays unless the after-merge setting
    removes it.
@@ -295,32 +295,32 @@ fixed seven.
 
 `branchTabsOf({ state, hasComments })` (`features/branch/branchTabs.ts`):
 
-| State                                         | Tabs                                                 |
-| --------------------------------------------- | ---------------------------------------------------- |
-| no pull request, no comment                   | Conversation, Changes, Commits, Runs                 |
-| no pull request, a local note or a thread     | Conversation, Changes, Review, Commits, Runs         |
-| Draft, Open, Approved, Queued, Merged, Closed | Conversation, Changes, Review, Checks, Commits, Runs |
+| State                                         | Tabs                                                   |
+| --------------------------------------------- | ------------------------------------------------------ |
+| no pull request, no comment                   | Pull request, Changes, Commits, Runs                   |
+| no pull request, a local note or a thread     | Pull request, Changes, Comments, Commits, Runs         |
+| Draft, Open, Approved, Queued, Merged, Closed | Pull request, Changes, Comments, Checks, Commits, Runs |
 
-- Review stays its own tab: it holds the review flow (pick threads, fix them,
-  resolve, push) and the notes of a branch with no pull request. Conversation shows
+- Comments stays its own tab: it holds the review flow (pick threads, fix them,
+  resolve, push) and the notes of a branch with no pull request. The first tab shows
   the threads in its activity and links there.
-- The first tab is `Conversation` on every host, so `Overview` names only the
-  session overview. Keys: ⌥⌘1, Review ⌥⌘R, Changes ⌥⌘F, in the row's tooltip.
+- The first tab is `Pull request`, `Merge request` on GitLab, so `Overview` names only the
+  session overview. Keys: ⌥⌘1, Comments ⌥⌘R, Changes ⌥⌘F, in the row's tooltip.
   Checks never appears without a pull request. A pick replaces the address.
 - Merged and Closed make the page read only (`isBranchReadOnly`).
 
 Every "go to the branch" door lands through `branchLandingTabOf`
 (`features/branch/branchLandingTab.ts`): an explicit section wins, else
-`Conversation` when the active mount has a pull request, else `Changes`; then the
+`Pull request` when the active mount has a pull request, else `Changes`; then the
 door resolver drops a section the state lacks.
 
 - A Projects tree row, `⌥⌘1`, a mount's `Open PR`, the Board's
   pull request chip, an approved or changes-requested mark and `Create PR` land on
-  `Conversation`.
+  `Pull request`.
 - A comment, a thread, a fix run, a note, ⌥⌘R and a draft comments chip name
-  `Review` (with no pull request and no comment, `Changes`); `Changes` and
+  `Comments` (with no pull request and no comment, `Changes`); `Changes` and
   `Commits` doors name theirs; a CI failure names `Checks` (with no pull request,
-  `Conversation`).
+  `Pull request`).
 - The chosen section is stored per session and read through `branchTabOf`
   (`useBranchTab`), never `branchTab[sessionId]` directly, so a section is only
   remembered once chosen. When the stored one is gone the page shows one the state
@@ -338,13 +338,13 @@ once (`branchTabFactsOf`, on `worktreeEntryFactsOf`, for the tab and its page he
 - `BranchPage` loads the mount's history draft (`loadHistoryDraft`) once on open,
   so Commits has a number on every section.
 
-| Tab     | Count                                                                                                                                        |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Review  | the open entries of the branch scope (`useBranchReview().branchEntries`), warning when some need you; the notes alone without a pull request |
-| Changes | the file count and `+added -removed` of the branch                                                                                           |
-| Commits | the commit total (the ahead count); `↑N` (`N not pushed`) only when no total is known                                                        |
-| Checks  | failing (danger) or running (info), else passed                                                                                              |
-| Work    | [branch-work.md](branch-work.md#the-count)                                                                                                   |
+| Tab      | Count                                                                                                                                        |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Comments | the open entries of the branch scope (`useBranchReview().branchEntries`), warning when some need you; the notes alone without a pull request |
+| Changes  | the file count and `+added -removed` of the branch                                                                                           |
+| Commits  | the commit total (the ahead count); `↑N` (`N not pushed`) only when no total is known                                                        |
+| Checks   | failing (danger) or running (info), else passed                                                                                              |
+| Work     | [branch-work.md](branch-work.md#the-count)                                                                                                   |
 
 - Inside Changes the rail head and `Viewed N of M` count the loaded diff
   (`filesHeadFactOf`), while the tab keeps the polled summary.
@@ -358,5 +358,5 @@ once (`branchTabFactsOf`, on `worktreeEntryFactsOf`, for the tab and its page he
   commits over main. `branchPushFactsOf` in `shared/lib/branchPushState.ts` is the
   one owner of `{ state, toPush, canForce }`, read by the strip, the form, the step,
   the registry and the rail, so a diverged branch never reads `Pushed`.
-- The Review counts are in
+- The Comments counts are in
   [branch-comments.md](branch-comments.md#one-function-per-number).

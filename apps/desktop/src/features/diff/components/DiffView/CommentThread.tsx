@@ -201,7 +201,7 @@ export const CommentThread = ({ thread, comments }: Props) => {
           ) : null}
           {verbs.canOpenInComments ? (
             <button type="button" className={ACTION_CLASS} onClick={verbs.openInComments}>
-              Open in Review
+              Open in Comments
             </button>
           ) : null}
           {thread.canEdit && comments.onEdit ? (
