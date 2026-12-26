@@ -23,12 +23,13 @@ type TurnParams = {
   readonly id: string;
   readonly workspaceId: string | null;
   readonly language: string;
+  readonly said?: string;
 };
 
-const turnOf = ({ id, workspaceId, language }: TurnParams) =>
+const turnOf = ({ id, workspaceId, language, said = 'ledger-core' }: TurnParams) =>
   turnEntryOf({
     id,
-    said: 'what waits for me',
+    said,
     source: 'voice',
     languages: [language],
     outcome: 'Answered',
@@ -70,5 +71,17 @@ describe('recentLanguagesOf', () => {
     expect(recentLanguagesOf({ state, turnId: 'now' })).toEqual(['es']);
     expect(recentLanguagesOf({ state, turnId: 'elsewhere' })).toEqual([]);
     expect(recentLanguagesOf({ state, turnId: null })).toEqual(['en', 'es']);
+  });
+
+  it('trusts the words of an old phrase over the language it was marked with', () => {
+    const marked = turnOf({
+      id: 'marked',
+      workspaceId: here.workspaceId,
+      language: 'en',
+      said: 'cosa devo fare adesso',
+    });
+    store.setState({ voiceTurns: { marked }, voiceTurnIds: ['marked'] });
+
+    expect(recentLanguagesOf({ state: store.getState(), turnId: null })).toEqual(['it']);
   });
 });

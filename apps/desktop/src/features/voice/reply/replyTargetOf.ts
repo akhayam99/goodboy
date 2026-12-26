@@ -6,6 +6,7 @@ import { openChoiceOf } from '../openChoiceOf';
 import { planHereOf } from '../planHereOf';
 import { recentLanguagesOf } from '../thread/recentLanguagesOf';
 import { replyLanguageOf } from '../thread/replyLanguageOf';
+import { textLanguageOf } from '../thread/textLanguageOf';
 import { answerHeadlineOf } from '../answerHeadlineOf';
 import { heardTurnIdOf } from '../heardTurnIdOf';
 import { appSentenceOf } from './appSentenceOf';
@@ -112,5 +113,9 @@ export const replyTargetOf = ({ state }: Params): ReplyTarget | null => {
   const isAnswered = isAnsweredAfterAsk({ plan: planHereOf({ state }), turn });
   const asked = isAnswered ? null : planLineOf({ state, language });
   const line = asked ?? modelLineOf({ state, heard, language });
-  return line === null ? null : { ...line, heardId: heard.id, language };
+  if (line === null) {
+    return null;
+  }
+  const written = textLanguageOf({ text: line.markdown });
+  return { ...line, heardId: heard.id, language: written ?? language };
 };
