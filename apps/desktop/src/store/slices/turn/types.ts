@@ -103,6 +103,7 @@ export type TurnLease = {
 
 export type TurnProgress = {
   hasSpawned: boolean;
+  hasCalledTool: boolean;
   assistantText: string;
   providerThreadId: string | null;
   receivedProviderError: boolean;

@@ -1,5 +1,6 @@
 import { toolClassOf } from '@goodboy/core/permissions';
-import { worktreeKeepsChange } from '../../worktree/worktreeKeepsChange';
+import { editPathOf } from '../../permissions/commandText/editPathOf';
+import { worktreeChangeFacts } from '../../worktree/worktreeChangeFacts';
 import type { RunFolder } from '../projections/folderLabelled';
 
 type Params = {
@@ -12,13 +13,18 @@ export const isKeptChange = async ({ toolName, input, folder }: Params): Promise
   if (toolClassOf({ toolName }) !== 'edit') {
     return true;
   }
-  const fields = Object(input);
-  const path: unknown = Reflect.get(fields, 'file_path') ?? Reflect.get(fields, 'notebook_path');
-  if (folder === null || typeof path !== 'string') {
+  const path = editPathOf({ toolName, input });
+  if (folder === null || path === null) {
     return false;
   }
   try {
-    return await worktreeKeepsChange({ worktreePath: folder.path, path });
+    const isReplaced = toolName === 'Write';
+    const { isKept, isSaved } = await worktreeChangeFacts({
+      worktreePath: folder.path,
+      path,
+      isReplaced,
+    });
+    return isKept && isSaved;
   } catch (error) {
     console.error('[bridge] reading if a change is kept failed', error);
     return false;

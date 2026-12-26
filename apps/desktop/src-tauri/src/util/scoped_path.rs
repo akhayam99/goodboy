@@ -29,6 +29,20 @@ fn canonical_pair(root: &Path, path: &Path) -> Result<(PathBuf, PathBuf), Scoped
     Ok((canonical_root, canonical_path))
 }
 
+pub(crate) fn nearest_real(path: &Path) -> Option<PathBuf> {
+    let mut left = path.to_path_buf();
+    let mut below: Vec<std::ffi::OsString> = Vec::new();
+    loop {
+        if std::fs::symlink_metadata(&left).is_ok() {
+            let mut real = std::fs::canonicalize(&left).ok()?;
+            real.extend(below.iter().rev());
+            return Some(real);
+        }
+        below.push(left.file_name()?.to_os_string());
+        left = left.parent()?.to_path_buf();
+    }
+}
+
 pub(crate) fn resolve_within(root: &Path, path: &Path) -> Result<PathBuf, ScopedPathError> {
     canonical_pair(root, path).map(|(_, canonical_path)| canonical_path)
 }

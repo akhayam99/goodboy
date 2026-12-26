@@ -327,6 +327,51 @@ describe('allowAndContinue on an act with rule syntax in it', () => {
   });
 });
 
+type NameParams = {
+  readonly toolUseId: string;
+  readonly toolName: string;
+};
+
+describe('allowAndContinue for an agent that compares names only', () => {
+  it('gives the name of the tool to that kind of agent, one ask or two', async () => {
+    const request = ({ toolUseId, toolName }: NameParams) => ({
+      kind: 'permission_request' as const,
+      runId: RUN_ID,
+      toolUseId,
+      toolName,
+      input: { command: 'pnpm test' },
+      at: ASKED_AT,
+    });
+    const asks = [
+      { toolUseId: 'tu-a', toolName: 'execute' },
+      { toolUseId: 'tu-b', toolName: 'Shell(ls)' },
+    ];
+    useAppStore.setState({
+      transcripts: { [AGENT_ID]: asks.map(request) },
+      agentTurnState: { [AGENT_ID]: { kind: 'blocked', runId: RUN_ID, blockedAt: ASKED_AT } },
+      runRouting: {
+        [AGENT_ID]: {
+          [RUN_ID]: { provider: 'acp', model: 'mock-model', effort: null, route: null },
+        },
+      },
+    });
+    for (const ask of asks) {
+      await useAppStore.getState().allowAndContinue({
+        ...ask,
+        sessionId: SESSION_ID,
+        agentId: AGENT_ID,
+        input: { command: 'pnpm test' },
+        runId: RUN_ID,
+      });
+    }
+    expect(resumed[0]?.permissionOnceAllows).toEqual([
+      'name:"mock-model":execute',
+      'name:"mock-model":Shell(ls)',
+    ]);
+    expect(resumed[0]?.content).toContain('until this turn ends');
+  });
+});
+
 describe('allowAndContinue on a read tool', () => {
   const GREP_INPUT = { pattern: 'refund', path: '/work/ledger-core/apps/billing' };
 

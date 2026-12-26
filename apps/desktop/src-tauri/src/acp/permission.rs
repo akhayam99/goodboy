@@ -178,6 +178,31 @@ mod tests {
     }
 
     #[test]
+    fn a_yes_covers_the_title_it_was_given_for_and_nothing_else() {
+        let answer = |allowed: &str, tool_name: &str| {
+            decide(DecideParams {
+                mode: "default",
+                kind: "execute",
+                tool_name,
+                allowed_tools: &[allowed.to_string()],
+            })
+        };
+        assert_eq!(answer("execute", "execute"), Decision::Allow);
+        assert_eq!(answer("Shell(ls)", "Shell(ls)"), Decision::Allow);
+        for (allowed, title) in [
+            ("Shell(ls)", "Shell"),
+            ("Shell", "Shell(ls)"),
+            ("Bash(ls)", "Bash"),
+            (
+                r#"exact:{"tool":"execute","field":"*","value":"{}"}"#,
+                "execute",
+            ),
+        ] {
+            assert_eq!(answer(allowed, title), Decision::Reject, "{allowed}");
+        }
+    }
+
+    #[test]
     fn only_default_and_accept_edits_show_a_denial_to_the_user() {
         assert!(surfaces_denials("default"));
         assert!(surfaces_denials("acceptEdits"));

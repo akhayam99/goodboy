@@ -6,6 +6,7 @@ import type { AutoRuntime } from '../createAutoRuntime';
 import { restartAfterGrant } from '../launchGuard/restartAfterGrant';
 import { answerBranchDelete } from './answerBranchDelete';
 import { answerGrant } from './answerGrant';
+import { answerMerge } from './answerMerge';
 import { answerPullRequest } from './answerPullRequest';
 import type { LeadAskRef } from './leadAskIdOf';
 import { parseLeadAskId } from './parseLeadAskId';
@@ -73,6 +74,14 @@ const settleAsk = async ({ runtime, ref, answer }: SettleParams): Promise<AskAns
   }
   if (ref.kind === 'push') {
     return answerPush({ runtime, delegationId: ref.delegationId, sha: ref.sha, answer });
+  }
+  if (ref.kind === 'merge') {
+    return answerMerge({
+      ctx: runtime.ctx,
+      delegationId: ref.delegationId,
+      sha: ref.sha,
+      answer,
+    });
   }
   const grant = await getAutoGrant({ db: runtime.ctx.db, grantId: ref.grantId });
   if (grant?.kind === 'pull_request') {

@@ -13,6 +13,7 @@ import { WaysIn } from './CodeSources/WaysIn';
 import { DropZone } from './DropZone';
 import { FolderRows } from './FolderRows';
 import { NameField } from './NameField';
+import { PermissionLine } from './PermissionLine';
 import { ReconnectNotice } from './ReconnectNotice';
 import { ScratchFields } from './ScratchFields';
 import type { NewWorkspace } from './useNewWorkspace';
@@ -92,6 +93,8 @@ export const NewWorkspaceBody = ({
   const hasActions =
     action !== null || onBack !== null || shownError !== null || stage === 'folders';
 
+  const hasPermissionLine = !draft.hasTarget && stage !== 'looking' && stage !== 'drop';
+
   return (
     <form
       ref={formRef}
@@ -169,6 +172,10 @@ export const NewWorkspaceBody = ({
             isBusy={isBusy}
           />
         </div>
+      ) : null}
+
+      {hasPermissionLine ? (
+        <PermissionLine draft={draft} canChange={mode === 'new'} isBusy={isBusy} />
       ) : null}
 
       {hasActions ? (

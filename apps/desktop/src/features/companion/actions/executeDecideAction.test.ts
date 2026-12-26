@@ -216,10 +216,10 @@ describe.each(CASES)('$kind', (kase) => {
 });
 
 const keeping = vi.hoisted(() => ({
-  ask: vi.fn<(params: { worktreePath: string; path: string }) => Promise<boolean>>(),
+  ask: vi.fn<(params: unknown) => Promise<{ isKept: boolean; isSaved: boolean }>>(),
 }));
 
-vi.mock('../../worktree/worktreeKeepsChange', () => ({ worktreeKeepsChange: keeping.ask }));
+vi.mock('../../worktree/worktreeChangeFacts', () => ({ worktreeChangeFacts: keeping.ask }));
 
 const tagging = vi.hoisted(() => ({
   note: vi.fn<(params: { phoneId: string; ruleId: string }) => Promise<boolean>>(),
@@ -346,7 +346,7 @@ describe('answerPermission with allowAlways', () => {
     expect(denied.result).toBe('done');
   });
 
-  it('allows a change by its path only when Changes keeps it, and always denies it', async () => {
+  it('allows a change by its path only when Changes can give the old text back, and always denies it', async () => {
     const input = {
       file_path: `${LEDGER.worktreePath}/src/refund.ts`,
       old_string: '1',
@@ -374,15 +374,50 @@ describe('answerPermission with allowAlways', () => {
       const kit = buildTestStore({ state });
       return run({ kit, kase: ALWAYS, overrides: { seenInputHash, verdict } });
     };
-    keeping.ask.mockResolvedValue(true);
+    keeping.ask.mockResolvedValue({ isKept: true, isSaved: true });
     expect((await answer({ verdict: 'allow' })).result).toBe('done');
     expect(keeping.ask).toHaveBeenCalledWith({
       worktreePath: LEDGER.worktreePath,
       path: input.file_path,
+      isReplaced: false,
     });
-    keeping.ask.mockResolvedValue(false);
+    keeping.ask.mockResolvedValue({ isKept: true, isSaved: false });
+    expect((await answer({ verdict: 'allow' })).refusal?.message).toContain('on your Mac');
+    keeping.ask.mockResolvedValue({ isKept: false, isSaved: true });
     expect((await answer({ verdict: 'allow' })).refusal?.message).toContain('on your Mac');
     expect((await answer({ verdict: 'deny' })).result).toBe('done');
+  });
+
+  it('refuses a yes for one call once it would last until the turn ends', async () => {
+    const input = { amount: 10 };
+    const toolName = 'mcp__payments__refund';
+    const ask = {
+      kind: 'permission_request',
+      runId: 'provider-run-1',
+      toolUseId: TOOL_USE,
+      toolName,
+      input,
+      at: '2026-11-06T10:00:00.000Z',
+    };
+    const kit = buildTestStore({
+      state: {
+        transcripts: { [AGENT]: [ask] },
+        autoTreeViews: {},
+        sessions: [
+          {
+            id: SESSION,
+            workspaceId: WORKSPACE,
+            permissionMode: 'plan',
+            providerPreference: { defaultProvider: 'anthropic' },
+          },
+        ],
+      },
+    });
+    const overrides = { verdict: 'allow', seenInputHash: permissionHashOf({ toolName, input }) };
+    expect((await run({ kit, kase: ALWAYS, overrides })).refusal?.code).toBe('version-changed');
+    const limits = { isReadOnly: true, isNameOnly: false };
+    const seen = { verdict: 'allow', seenInputHash: permissionHashOf({ toolName, input, limits }) };
+    expect((await run({ kit, kase: ALWAYS, overrides: seen })).result).toBe('done');
   });
 
   it('allows a command that names its own folder, and refuses it once the folder is another', async () => {

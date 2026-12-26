@@ -8,11 +8,11 @@ type Props = {
   readonly stage: string;
 };
 
-const hookOf = ({ key, stage }: Props) => useAtFirstPaint({ key, value: stage });
+const useStage = ({ key, stage }: Props) => useAtFirstPaint({ key, value: stage });
 
 describe('useAtFirstPaint', () => {
   it('keeps the value of the first paint while the same key stays', () => {
-    const view = renderHook(hookOf, { initialProps: { key: 'session-1', stage: 'draft' } });
+    const view = renderHook(useStage, { initialProps: { key: 'session-1', stage: 'draft' } });
 
     view.rerender({ key: 'session-1', stage: 'ready' });
 
@@ -20,7 +20,7 @@ describe('useAtFirstPaint', () => {
   });
 
   it('takes the new value when the key changes', () => {
-    const view = renderHook(hookOf, { initialProps: { key: 'session-1', stage: 'draft' } });
+    const view = renderHook(useStage, { initialProps: { key: 'session-1', stage: 'draft' } });
 
     view.rerender({ key: 'session-2', stage: 'ready' });
 

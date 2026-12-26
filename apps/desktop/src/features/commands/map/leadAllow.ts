@@ -1,8 +1,8 @@
 import type { SessionId } from '@goodboy/types';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
-import { onceReachOf } from '@goodboy/core/permissions';
-import { shownToolModeOf } from '../../../store/slices/permissions/shownToolModeOf';
+import { onceWordsOf } from '@goodboy/core/permissions';
+import { onceLimitsOf } from '../../../store/slices/permissions/onceLimitsOf';
 import { onceRefusalOf } from '../../../store/slices/permissions/onceRefusalOf';
 import { agentNameOf } from './agentNameOf';
 import { isAskReadWhole } from './isAskReadWhole';
@@ -61,13 +61,13 @@ export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
       const who = agentNameOf({ state, agentId: found.agentId });
       const forWho = who === null ? '' : ` for ${who}`;
       const where = sessionLabelOf({ state, sessionId: args.session });
-      const mode = shownToolModeOf({ state, sessionId: args.session });
-      const reach = onceReachOf({
-        toolName: found.ask.toolName,
-        input: found.ask.input,
-        isReadOnly: mode === 'plan',
+      const { ask, agentId } = found;
+      const { isForTurn } = onceWordsOf({
+        toolName: ask.toolName,
+        input: ask.input,
+        limits: onceLimitsOf({ state, sessionId: args.session, agentId, runId: ask.runId }),
       });
-      const span = reach === 'turn' ? ' until this turn ends' : '';
+      const span = isForTurn ? ' until this turn ends' : '';
       return `Allow ${askLabelOf({ ask: found.ask })}${forWho} in ${where}${span}`;
     },
     run: async ({ args, env }) => {

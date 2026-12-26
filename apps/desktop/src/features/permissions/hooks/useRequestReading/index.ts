@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useRunPlace } from '../../../../store/hooks/useRunPlace';
+import { editPathOf } from '../../commandText/editPathOf';
 import { requestToReadOf } from '../../commandText/requestToReadOf';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
+import { useChangeFacts } from '../useChangeFacts';
 import { useCommandReading, type CommandReading } from '../useCommandReading';
-import { useIsChangeKept } from '../useIsChangeKept';
 
 type Params = {
   readonly item: OpenPermissionAsk;
@@ -16,13 +17,21 @@ export const useRequestReading = ({ item, sessionId, agentId }: Params): Command
   const { toolUseId, toolName, input } = item;
   const spot = useRunPlace({ sessionId, agentId });
   const folder = spot?.folder ?? null;
-  const request = useMemo(() => requestToReadOf({ toolName, input }), [input, toolName]);
-  const isChangeKept = useIsChangeKept({ folder, path: request.edit?.path ?? null });
+  const { isKept, isSaved, present } = useChangeFacts({
+    folder,
+    path: editPathOf({ toolName, input }),
+    isReplaced: toolName === 'Write',
+  });
+  const request = useMemo(
+    () => requestToReadOf({ toolName, input, present }),
+    [input, present, toolName],
+  );
   return useCommandReading({
     id: toolUseId,
     request,
     place: spot?.place ?? null,
     folder,
-    isChangeKept,
+    isChangeKept: isKept,
+    isTextSaved: isSaved,
   });
 };

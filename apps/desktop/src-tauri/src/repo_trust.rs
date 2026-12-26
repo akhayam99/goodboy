@@ -7,12 +7,14 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Mutex;
 
+mod acts_by_itself;
 mod config_files;
 mod file_stamp;
 mod git_config;
 mod git_program;
 mod unheld_config;
 
+pub(crate) use acts_by_itself::acts_by_itself;
 use config_files::ConfigFiles;
 pub use git_program::GitUse;
 pub use unheld_config::unheld_config_problem;

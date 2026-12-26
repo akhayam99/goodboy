@@ -41,7 +41,7 @@ Your tasks live somewhere else? **Linear**, **Jira** and **GitLab** connect righ
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-agents-light.webp" alt="The first launch asks who works first: Claude, Codex and Cursor, each with its account, plan and how much of the week is left">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.3</sub>
+<sub>Screenshot from Goodboy 0.67.5</sub>
 
 ### Your first workspace
 
@@ -64,6 +64,12 @@ Goodboy looks for repositories in the folders people keep for code, such as ~/Co
 - A plain folder asks whether it is a **Code project** or **Documents**. The answer is preselected from what the folder holds, with git offered for code.
 - A folder another workspace holds asks whether to move it here.
 
+#### What a new session may do
+
+One line above the button says it: **New sessions start with Full access**. In New workspace, **Change** opens the four modes: **Read only**, **Ask first**, **Edits allowed** and **Full access**. Under them you read what the picked mode does, and what it becomes on an agent you connected that can't hold it: on Codex, **Ask first** runs as **Read only**. A failed **Create** keeps your pick. A workspace you reconnect comes back with the permissions it had.
+
+The first launch only says the line. You can change the mode later in **Workspace › Rules**.
+
 #### Clone a repository
 
 **Clone** takes a GitHub, GitLab or Bitbucket address: `https://github.com/owner/name`, `git@github.com:owner/name.git` or `owner/name`, which asks for the host.
@@ -82,7 +88,7 @@ Goodboy looks for repositories in the folders people keep for code, such as ~/Co
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-workspace-light.webp" alt="The first launch asks where to work: Harborline is marked, with Acme web and Cascadia below, and the button Use Harborline">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.3</sub>
+<sub>Screenshot from Goodboy 0.67.5</sub>
 
 ### Workspaces
 

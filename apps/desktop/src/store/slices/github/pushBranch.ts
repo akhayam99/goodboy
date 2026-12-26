@@ -3,7 +3,9 @@ import type { MountId, SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { ONLINE_COPY_CHANGED_MESSAGE } from '../../../features/history/onlineCopyChangedMessage';
 import { ORIGIN_MOVED_MESSAGE } from '../../../features/history/originMovedMessage';
+import { currentMergeGuardPort } from '../../../features/auto/mergeGuardPort';
 import type { SliceDeps } from '../../slice-types';
+import { getSessionRepo } from '../worktrees/getSessionRepo';
 import { settleHistoryPush } from '../history/settleHistoryPush';
 import type { BranchPushResult } from './branchPushResult';
 import { forcePushSessionBranch } from './forcePushSessionBranch';
@@ -74,6 +76,17 @@ type RunParams = {
   readonly push: PlainGuard | LeaseMode;
 };
 
+type PinnedParams = {
+  readonly push: PlainGuard | LeaseMode;
+};
+
+const pinnedShaOf = ({ push }: PinnedParams): string | null => {
+  if (push.mode === 'plain') {
+    return push.sha ?? null;
+  }
+  return push.guard.kind === 'expected' ? (push.guard.sha ?? null) : null;
+};
+
 export const pushBranch = ({ set, get }: SliceDeps) => {
   const run = async ({ sessionId, mountId, push }: RunParams): Promise<BranchPushResult> => {
     if (push.mode === 'plain') {
@@ -116,10 +129,26 @@ export const pushBranch = ({ set, get }: SliceDeps) => {
       ...(guard.branch !== undefined && { branch: guard.branch }),
     });
   };
+  const guarded = async ({ sessionId, mountId, push }: RunParams): Promise<BranchPushResult> => {
+    const guard = currentMergeGuardPort();
+    const repo = getSessionRepo({ get, sessionId, mountId });
+    if (guard === null || repo === null) {
+      return run({ sessionId, mountId, push });
+    }
+    return guard({
+      sessionId,
+      mountId,
+      worktreePath: repo.worktreePath,
+      branch: repo.branch,
+      projectId: repo.projectId,
+      sha: pinnedShaOf({ push }),
+      push: () => run({ sessionId, mountId, push }),
+    });
+  };
   return async ({ sessionId, mountId, ...push }: BranchPushParams): Promise<BranchPushResult> => {
     let result: BranchPushResult;
     try {
-      result = await run({ sessionId, mountId, push });
+      result = await guarded({ sessionId, mountId, push });
     } catch (error) {
       return { ok: false, error: formatError(error), reason: 'failed' };
     }

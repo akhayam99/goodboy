@@ -1,3 +1,4 @@
+import { NO_ONCE_LIMITS, onceReachOf, type OnceLimits } from '@goodboy/core/permissions';
 import type { IntegrationDraft } from '@goodboy/types';
 
 const FNV_OFFSET = 0xcbf29ce484222325n;
@@ -38,12 +39,23 @@ type PermissionParams = {
   readonly toolName: string;
   readonly input: unknown;
   readonly folder?: string | null;
+  readonly limits?: OnceLimits;
 };
 
-export const permissionHashOf = ({ toolName, input, folder = null }: PermissionParams): string =>
-  digestOf({
-    text: `${toolName}\u0000${stableJsonOf({ value: input })}${folder === null ? '' : `\u0000${folder}`}`,
-  });
+export const permissionHashOf = ({
+  toolName,
+  input,
+  folder = null,
+  limits = NO_ONCE_LIMITS,
+}: PermissionParams): string => {
+  const parts = [
+    toolName,
+    stableJsonOf({ value: input }),
+    ...(folder === null ? [] : [folder]),
+    ...(onceReachOf({ toolName, input, limits }) === 'turn' ? ['until this turn ends'] : []),
+  ];
+  return digestOf({ text: parts.join('\u0000') });
+};
 
 type QuestionParams = {
   readonly question: { readonly createdAt: string };

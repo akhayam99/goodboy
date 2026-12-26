@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { usePinnedTimeZone } from '../../../test/usePinnedTimeZone';
+import { pinTimeZone } from '../../../test/pinTimeZone';
 import { formatIntl } from './formatIntl';
 
-usePinnedTimeZone({ timeZone: 'Europe/Rome' });
+pinTimeZone({ timeZone: 'Europe/Rome' });
 
 const AT = '2026-09-29T14:30:00Z';
 

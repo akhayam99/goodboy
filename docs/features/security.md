@@ -27,11 +27,12 @@ Choose from which level the Lead opens a pull request by itself, and when that p
 
 Merging is set separately:
 
-- **When the goal or the workflow says so** is the default. A pull request merges only when your goal or the workflow asks for it in words.
+- **Ask in the chat** is the default. When your goal or the workflow asks for a merge, the run opens the pull request and asks you once in the chat, for the commit you see. A yes counts for that commit only: before a newer one is pushed, Goodboy takes the yes back, and then asks again. **Stop** takes it back too. A no leaves the pull request to you.
+- **When the goal or the workflow says so** merges without asking, only when your goal or the workflow asks for it in words.
 - **Never merge** keeps every merge yours, even when a goal asks.
 - **Merge when checks pass** merges each pull request a run opens once reviews and checks pass. You pick the merge method and can cancel it on the pull request.
 
-Every merge goes through the host's own auto merge, so only GitHub pull requests merge this way. On GitLab and Bitbucket the pull request waits for you. A run never releases or deploys on its own. If a save fails, the old choice stays and the page says why. Goodboy never force pushes to the default branch of a repository or to the base branch of a mount, from a button, a run or an agent's request. If it cannot tell which branch is the default, it refuses force pushes and still allows plain ones.
+Every merge goes through the host's own auto-merge, so only GitHub pull requests merge this way. On GitLab and Bitbucket the pull request waits for you. A run never releases or deploys on its own. If a save fails, the old choice stays and the page says why. Goodboy never force pushes to the default branch of a repository or to the base branch of a mount, from a button, a run or an agent's request. If it cannot tell which branch is the default, it refuses force pushes and still allows plain ones.
 
 ### Findings kept out of the export
 
@@ -50,7 +51,7 @@ A finished export says **Saved** with the file name and a button to show the fil
 #### Import
 
 - **Import** shows what it adds and what it replaces before writing, and never deletes.
-- **Merge into** adds to a workspace you have. **Add as a new workspace** leaves that one alone. **Reconnect** brings back one you disconnected, with its folders.
+- **Merge into** adds to a workspace you have. **Add as a new workspace** leaves that one alone, and its new sessions start with Full access. **Reconnect** brings back one you disconnected, with its folders.
 - A folder another workspace holds stays there, and the preview names that workspace. A workspace you didn't choose is never touched.
 - A value the backup doesn't have never erases yours.
 - A saved GitLab or Jira sign-in stays on its own address. If the backup names another one, the preview shows both and keeps yours.

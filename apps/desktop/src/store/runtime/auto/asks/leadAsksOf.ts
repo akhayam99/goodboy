@@ -2,9 +2,11 @@ import { publishOfResult, pullRequestOfResult } from '@goodboy/core/auto';
 import type { AutoGrantKind } from '@goodboy/db';
 import type { AutoDelegationId, AutoTreeId } from '@goodboy/types';
 import type { AutoTreeView } from '../../../slices/auto-view/state';
+import { latestMergeOf } from './latestMergeOf';
 import { leadAskIdOf } from './leadAskIdOf';
+import { isMergeUnanswered } from './mergeHold/isMergeUnanswered';
 
-export type LeadAskKind = 'start' | 'push' | 'branch_ended' | AutoGrantKind;
+export type LeadAskKind = 'start' | 'push' | 'merge' | 'branch_ended' | AutoGrantKind;
 
 export type LeadAsk = Readonly<{
   id: string;
@@ -56,6 +58,34 @@ export const leadAsksOf = ({ view }: Params): ReadonlyArray<LeadAsk> => {
       },
     ];
   });
+  const fromMerges = view.delegations.flatMap((delegation): ReadonlyArray<LeadAsk> => {
+    const record = pullRequestOfResult({ result: delegation.result });
+    if (
+      view.mergedHold != null ||
+      delegation.generation !== tree.generation ||
+      record?.merge === undefined ||
+      !isMergeUnanswered({ merge: record.merge }) ||
+      record.number === null
+    ) {
+      return [];
+    }
+    const { mountId, number, merge } = record;
+    const latest = latestMergeOf({ delegations: view.delegations, mountId, number });
+    if (latest?.delegation.id !== delegation.id) {
+      return [];
+    }
+    return [
+      {
+        id: leadAskIdOf({
+          ref: { kind: 'merge', delegationId: delegation.id, sha: merge.sha },
+        }),
+        kind: 'merge',
+        treeId: tree.id,
+        delegationId: delegation.id,
+        subject: `#${number}`,
+      },
+    ];
+  });
   const heldRecords = view.delegations
     .filter(
       (delegation) => delegation.state === 'settled' && delegation.generation === tree.generation,
@@ -97,7 +127,7 @@ export const leadAsksOf = ({ view }: Params): ReadonlyArray<LeadAsk> => {
           },
         ];
   const seen = new Set<string>();
-  return [...fromDelegations, ...fromGrants, ...fromHold].filter((ask) => {
+  return [...fromDelegations, ...fromMerges, ...fromGrants, ...fromHold].filter((ask) => {
     if (seen.has(ask.id)) {
       return false;
     }

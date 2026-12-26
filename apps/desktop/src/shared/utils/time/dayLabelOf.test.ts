@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { usePinnedTimeZone } from '../../../test/usePinnedTimeZone';
+import { pinTimeZone } from '../../../test/pinTimeZone';
 import { dayLabelOf } from './dayLabelOf';
 
-usePinnedTimeZone({ timeZone: 'Europe/Rome' });
+pinTimeZone({ timeZone: 'Europe/Rome' });
 
 const at = (year: number, month: number, day: number, hour: number, minute = 0) =>
   new Date(year, month - 1, day, hour, minute).getTime();

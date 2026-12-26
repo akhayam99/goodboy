@@ -1,4 +1,4 @@
-import { prefixRuleFor } from '@goodboy/core/permissions';
+import { NO_ONCE_LIMITS, prefixRuleFor } from '@goodboy/core/permissions';
 import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
 import type { PermissionDecision } from '../contract/decisions';
 import { permissionHashOf } from '../actions/versions';
@@ -32,16 +32,19 @@ export const permissionDecisionOf = ({ scope, sessionId }: Params): PermissionDe
       continue;
     }
     const folder = scope.runFolders?.[agent.id] ?? null;
+    const limits = scope.onceLimits?.[agent.id] ?? NO_ONCE_LIMITS;
     const inputHash = permissionHashOf({
       toolName: ask.toolName,
       input: ask.input,
       folder: folder?.path,
+      limits,
     });
     const rule = prefixRuleFor({ toolName: ask.toolName, input: ask.input });
     const command = phoneRequestOf({
       toolName: ask.toolName,
       input: ask.input,
       folder,
+      limits,
     }).text;
     return {
       kind: 'permission',

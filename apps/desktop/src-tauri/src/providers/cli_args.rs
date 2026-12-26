@@ -1,4 +1,4 @@
-use super::once_allows::{is_one_rule, once_allows_of, OnceAllows};
+use super::once_allows::{is_one_rule, once_allows_of, used_folder_in, OnceAllows};
 use super::read_only_hold::{agy_settings_args, is_read_only, OPENCODE_READ_ONLY_AGENT};
 use super::role_tools::{grant_only, prompt_with_query_bin, with_query_bin, RoleToolsArgs};
 use super::spec::{cli_of_binary_name, spec_of};
@@ -567,10 +567,14 @@ fn claude_allowed_tools(
         .iter()
         .filter(|rule| is_one_rule(rule) && (!is_held || is_reading_rule(rule)))
         .collect();
+    let once_rules = match is_held {
+        true => once.rules.iter().collect(),
+        false => once.turn_wide_rules(),
+    };
     let granted = saved
         .iter()
         .copied()
-        .chain(once.rules.iter().filter(|rule| !saved.contains(rule)));
+        .chain(once_rules.into_iter().filter(|rule| !saved.contains(rule)));
     if access == Some(RoleAccess::ReadOnly) {
         let mut grants: Vec<String> = granted
             .filter(|grant| is_scoped_read_grant(grant))
@@ -898,7 +902,8 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                 });
             }
             let once = claude_once_allows(args, access);
-            if let Some(settings) = once.hook_settings(query_bin()) {
+            let used = used_folder_in(&std::env::temp_dir(), args.run_id);
+            if let Some(settings) = once.hook_settings(query_bin(), &used) {
                 v.push("--settings".to_string());
                 v.push(settings);
             }
@@ -1329,7 +1334,7 @@ mod tests {
         let settings = value_after(&argv, "--settings").expect("hook settings");
         assert!(settings.contains(r#""matcher":"Bash""#));
         assert!(!settings.contains("build"));
-        let mut expected = strings(&["Bash(pnpm test *)", "Bash(pnpm build)"]);
+        let mut expected = strings(&["Bash(pnpm test *)"]);
         expected.extend(mcp_grants());
         assert_eq!(allowed_of(&argv), expected);
         let deny_list = value_after(&argv, "--disallowedTools").expect("deny list");
@@ -1369,6 +1374,14 @@ mod tests {
         };
         assert_eq!(allowed_in("default"), mcp_grants());
         assert!(allowed_in("plan").contains(&"WebFetch".to_string()));
+        let once = strings(&["Bash(git status)"]);
+        let has_rule = |mode: &str| {
+            let mut args = spawn_args(mode, None, &[], &[], &[]);
+            args.once_allows = &once;
+            allowed_of(&turn_args("claude", &args)).contains(&once[0])
+        };
+        assert!(!has_rule("default"));
+        assert!(has_rule("plan"));
     }
 
     #[test]
