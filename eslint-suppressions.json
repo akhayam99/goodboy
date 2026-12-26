@@ -4907,7 +4907,7 @@
   },
   "apps/desktop/src/features/settings/components/SettingsStudio/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 27
+      "count": 26
     }
   },
   "apps/desktop/src/features/settings/components/SettingsStudio/resolveSettingsFocus.ts": {

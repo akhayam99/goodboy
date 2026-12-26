@@ -1,6 +1,6 @@
 import { open as openDialog } from '@tauri-apps/plugin-dialog';
 import { listProjectsForWorkspace, listWorkspaces } from '@goodboy/db';
-import type { WorkspaceMatch } from '@goodboy/types';
+import type { ProjectMatch, WorkspaceMatch } from '@goodboy/types';
 import {
   chooseImportFile,
   configImportApply,
@@ -46,6 +46,19 @@ const chosenTargetsOf = ({ matches, choices }: ChosenTargetsParams): ImportWorks
       match.bundleId,
       Object.hasOwn(choices, match.bundleId) ? (choices[match.bundleId] ?? null) : match.existingId,
     ]),
+  );
+
+type FoundPathsParams = {
+  readonly matches: ReadonlyArray<ProjectMatch>;
+};
+
+const foundPathsOf = ({ matches }: FoundPathsParams): Readonly<Record<string, string>> =>
+  Object.fromEntries(
+    matches.flatMap((match) =>
+      match.hasPath || match.resolvedPath === null
+        ? []
+        : [[match.bundleProjectId, match.resolvedPath]],
+    ),
   );
 
 type SameParams = {
@@ -125,7 +138,6 @@ export const chooseBackupImportFile = (set: SetFn, get: GetFn) => {
       backupImportPath: path,
       backupImportPreview: null,
       backupImportWorkspaceTargets: {},
-      backupImportResolvedPaths: {},
       hasBackupImportWildcardConsent: false,
       backupImportResult: null,
       backupExportPhase: 'idle',
@@ -161,14 +173,6 @@ export const setBackupImportWorkspaceTarget = (set: SetFn, get: GetFn) => {
       },
     });
     await loadBackupImportPreview(set, get)();
-  };
-};
-
-export const setBackupImportResolvedPath = (set: SetFn, get: GetFn) => {
-  return ({ projectId, path }: { readonly projectId: string; readonly path: string }): void => {
-    set({
-      backupImportResolvedPaths: { ...get().backupImportResolvedPaths, [projectId]: path },
-    });
   };
 };
 
@@ -281,7 +285,7 @@ export const applyBackupImport = (set: SetFn, get: GetFn) => {
         path,
         projectParent: state.backupImportProjectParent,
         workspaceTargets: state.backupImportWorkspaceTargets,
-        resolvedProjectPaths: state.backupImportResolvedPaths,
+        resolvedProjectPaths: foundPathsOf({ matches: preview.projectMatches }),
         expectedSha256: preview.sha256,
         hasWildcardConsent: state.hasBackupImportWildcardConsent,
       },
@@ -296,7 +300,6 @@ export const resetBackupImport = (set: SetFn) => {
       backupImportProjectParent: null,
       backupImportPreview: null,
       backupImportWorkspaceTargets: {},
-      backupImportResolvedPaths: {},
       hasBackupImportWildcardConsent: false,
       backupImportPhase: 'idle',
       backupImportResult: null,

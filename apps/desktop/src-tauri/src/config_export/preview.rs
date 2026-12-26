@@ -368,7 +368,9 @@ pub(super) fn build_import_preview(
                 bundle_project_id: p.id.clone(),
                 name: p.name.clone(),
                 has_path: false,
-                resolved_path: found.and_then(|m| m.path.clone()),
+                resolved_path: found
+                    .filter(|m| m.verdict != MovedProjectVerdict::DifferentRepository)
+                    .and_then(|m| m.path.clone()),
                 verdict: found
                     .map(|m| verdict_label(&m.verdict))
                     .unwrap_or_else(|| "not_found".to_string()),

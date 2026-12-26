@@ -56,4 +56,10 @@ Import is a read-only preview followed by an explicit apply, never one step.
 4. `config_import_apply` writes the import in one transaction.
 
 Import only inserts and updates; it never deletes a row. A project it cannot
-resolve a folder for is skipped and counted, not dropped from the file.
+resolve a folder for is skipped and counted, with its scripts and its linked
+integrations, not dropped from the file.
+
+- `read_bundle_file` forgets a folder path that is not a folder on this Mac, so a
+  backup with the paths of another Mac asks for them like one without
+- `applyBackupImport` sends the folders the preview found (`resolvedPath`). Another
+  repository with the same name is shown as different and never taken

@@ -117,7 +117,7 @@ export const ImportPreviewSection = ({
       {preview.projectMatches.filter((project) => !project.hasPath).length > 0 && (
         <div className="flex flex-col gap-2">
           <p className="text-meta text-muted-foreground">
-            This file has no folder paths. Choose where your folders are on this Mac.
+            Choose where these folders are on this Mac.
           </p>
           <ul className="flex flex-col gap-1">
             {preview.projectMatches
@@ -139,7 +139,7 @@ export const ImportPreviewSection = ({
           </Button>
           {hasUnresolvedProjects && (
             <p className="text-meta text-faint-foreground">
-              Folders left unresolved are skipped, nothing is deleted.
+              Folders that aren't found are skipped, nothing is deleted.
             </p>
           )}
         </div>

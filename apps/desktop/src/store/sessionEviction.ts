@@ -237,7 +237,6 @@ export const NON_SESSION_STATE_KEYS = [
   'backupImportProjectParent',
   'backupImportPreview',
   'backupImportWorkspaceTargets',
-  'backupImportResolvedPaths',
   'hasBackupImportWildcardConsent',
   'backupImportPhase',
   'backupImportResult',

@@ -14,7 +14,7 @@ use crate::settings_overrides::{
     override_excluded_assignments, override_placeholders, override_select_list,
 };
 use serde::Serialize;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Debug, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -113,6 +113,7 @@ pub(super) fn apply_bundle(
         let now_ms = crate::util::now_ms();
         let mut unresolved_projects = 0usize;
         let mut project_id_remap: HashMap<String, String> = HashMap::new();
+        let mut skipped_projects: HashSet<String> = HashSet::new();
         let workspace_upsert_sql = workspace_upsert_sql();
 
         for w in &bundle.workspaces {
@@ -178,6 +179,12 @@ pub(super) fn apply_bundle(
                 };
                 let Some(root_path) = root_path else {
                     unresolved_projects += 1;
+                    let is_here = conn
+                        .prepare_cached("SELECT 1 FROM projects WHERE id = ?1")?
+                        .exists([&p.id])?;
+                    if !is_here {
+                        skipped_projects.insert(p.id);
+                    }
                     continue;
                 };
                 let target_root_path = normalized_root_path(&root_path);
@@ -379,7 +386,12 @@ pub(super) fn apply_bundle(
             )?;
         }
 
-        for s in &bundle.scripts {
+        let scripts: Vec<_> = bundle
+            .scripts
+            .iter()
+            .filter(|s| !skipped_projects.contains(&s.project_id))
+            .collect();
+        for s in &scripts {
             let project_id = project_id_remap
                 .get(&s.project_id)
                 .cloned()
@@ -411,7 +423,15 @@ pub(super) fn apply_bundle(
 
         let mut credential_counter: u64 = 0;
         let mut written_bindings = 0usize;
-        for t in &bundle.tool_bindings {
+        let has_folder = |id: &Option<String>| match id {
+            Some(id) => !skipped_projects.contains(id),
+            None => true,
+        };
+        for t in bundle
+            .tool_bindings
+            .iter()
+            .filter(|t| has_folder(&t.project_id))
+        {
             let workspace_id = &t.workspace_id;
             let project_id = t.project_id.as_ref().map(|id| {
                 project_id_remap
@@ -493,7 +513,7 @@ pub(super) fn apply_bundle(
             phase_templates: bundle.phase_templates.len(),
             permission_rules: bundle.permission_rules.len(),
             budget_rules: bundle.budget_rules.len(),
-            scripts: bundle.scripts.len(),
+            scripts: scripts.len(),
             tool_bindings: written_bindings,
             unresolved_projects,
         })

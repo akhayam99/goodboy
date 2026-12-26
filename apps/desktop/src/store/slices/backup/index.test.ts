@@ -305,6 +305,38 @@ describe('backup import', () => {
     expect(h.listWorkspaces).toHaveBeenCalled();
   });
 
+  it('sends the folders it found, and only those', async () => {
+    const store = harness();
+    const preview = await h.configImportPreview();
+    const missing = { name: 'folder', hasPath: false, resolvedPath: null };
+    h.configImportPreview.mockResolvedValue({
+      ...preview,
+      projectMatches: [
+        {
+          ...missing,
+          bundleProjectId: 'p-found',
+          resolvedPath: '/mock/Code/payments-api',
+          verdict: 'same_repository',
+        },
+        { ...missing, bundleProjectId: 'p-gone', verdict: 'not_found' },
+        {
+          bundleProjectId: 'p-here',
+          name: 'ledger-core',
+          hasPath: true,
+          resolvedPath: '/mock/Code/ledger-core',
+          verdict: 'same_repository',
+        },
+      ],
+    });
+    await chooseBackupImportFile(store.set, store.get)();
+
+    await applyBackupImport(store.set, store.get)();
+
+    expect(h.configImportApply).toHaveBeenCalledWith(
+      expect.objectContaining({ resolvedProjectPaths: { 'p-found': '/mock/Code/payments-api' } }),
+    );
+  });
+
   it('sends the wildcard consent only after the person gives it', async () => {
     const store = harness();
     await chooseBackupImportFile(store.set, store.get)();
