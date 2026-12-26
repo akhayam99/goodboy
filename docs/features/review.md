@@ -272,7 +272,7 @@ Under the list, the description is a card with its author and age. A long descri
 
 **Conversation** is one timeline with what people wrote, in full, on GitHub, GitLab and Bitbucket. Pushes and check results between two comments fold into one line, and each review app keeps one row. A dot marks what is new since your last visit.
 
-Write in the box at the end and press **⌘Enter**. The line under it says where it goes and as who. If the host refuses, your text stays and the button reads **Retry**, and Goodboy never sends it twice. **Reply** answers that person, and **Start a run** hands the comment to an agent.
+Write in the box at the end and press **⌘Enter**. The line under it says where it goes and as who. If the host refuses, your text stays and the button reads **Retry**, and Goodboy never sends it twice. **Reply** answers that person, and **Start a run** hands the comment to an agent, which reads it but takes no orders from it. Text a comment hides shows under it.
 
 Beside it stand two things:
 
