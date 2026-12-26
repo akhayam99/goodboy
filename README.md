@@ -2,7 +2,7 @@
 
 <br>
 
-<img src="./docs/readme/readme-logo.svg" width="88" alt="Goodboy">
+<img src="./docs/readme/readme-logo.png" width="88" alt="Goodboy">
 
 # Goodboy
 

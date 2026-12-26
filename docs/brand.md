@@ -99,7 +99,8 @@ value on the site, in the favicon and in the app icon: `--brand-tile` in
 The generator refuses to run when those two disagree.
 
 The tile is the same `#0b0b0d` square with the white dog in the dark and the
-light theme, drawn flat on the background. The boot splash, Workspaces and the
+light theme, drawn flat on the background. Only the social pictures and the README
+logo give it a glass top ([Social formats](#social-formats)). The boot splash, Workspaces and the
 setup header show it alone, where it reads as the app icon. The working chrome
 (top bar, sidebar) draws no mark.
 On the site, the favicon and the dock the tile stands alone.
@@ -163,13 +164,15 @@ suggests. Every one of these is generated, never cropped by hand.
 | X header                    | 1500x600, rendered at 2x  | Bottom left, under the avatar. X asks for 1500x500 but crops to this shape |
 | X post                      | 1600x900, rendered at 2x  | Nothing, X shows all of it                                                 |
 | LinkedIn company cover      | 1128x191, rendered at 2x  | The left 270 px, under the company logo                                    |
-| LinkedIn logo               | 800x800                   | The top half sits over the cover, the corners are rounded                  |
+| X logo                      | 800x800, rendered at 2x   | The corners, because of the circle crop                                    |
+| README logo                 | 176x176, rendered at 2x   | Nothing, it is drawn at 88 px with its own rounded corners                 |
+| LinkedIn logo               | 800x800, rendered at 2x   | The top half sits over the cover, the corners are rounded                  |
 | LinkedIn profile background | 1584x396, rendered at 2x  | The left third, under the profile photo                                    |
 | LinkedIn post               | 1080x1350, rendered at 2x | Nothing, it also fits an Instagram post                                    |
 | Story                       | 1080x1920, rendered at 2x | The top 250 px and the bottom 300 px, under the buttons of the app         |
 | Product Hunt gallery        | 1270x760, rendered at 2x  | Nothing                                                                    |
 
-Every picture but the avatar and the LinkedIn logo is one card with its own layout, never a crop of
+Every picture but the avatar and the three logos is one card with its own layout, never a crop of
 another: `website/scripts/brand-assets/social/LAYOUTS.mjs` places the words and
 the window for each surface. They share the same words, which say what Goodboy
 is, and the whole app, flat and never tilted, on the website's sunrise. The X
@@ -181,15 +184,23 @@ a real desk. The model names fall outside the picture, so a white row above it s
 every agent and tool with a mark (`website/scripts/brand-assets/readers/readLogoPaths.mjs` reads them from the README
 row `docs/readme/readme-logos-dark.svg`).
 
-The LinkedIn logo is the avatar with a glass top: the piece of the company cover
-behind it, blurred, fading to the black tile. It only fits the current cover, so
-draw it again after the cover changes. Everywhere else the avatar stays black.
+The X, LinkedIn and README logos are the avatar with a glass top: a blurred piece
+of a cover, fading to the black tile, with a light rim that follows the shape
+each page cuts. X shows a circle, LinkedIn rounds the corners to 13% of the
+width, and the README logo carries its own corners.
+`website/scripts/brand-assets/social/GLASS_LOGOS.mjs` holds the piece and the
+rim of each one. They only fit the current covers, so draw them again after a
+cover changes. The logo next to the name on the cards is the same glass, over
+the sky of the card itself. The avatar stays black, for every place where
+nothing sits behind it.
 
 The pictures live in `website/scripts/brand-assets/source/`: `window.avif` is
 the Agents view shot at 1280x640 with a transparent shell, to retake when that
 view changes. `sky-card.avif` and `sky-tall.avif` come from
 `website/scripts/draw-landscape.mjs` with the `card` hour of
-`website/scripts/landscape/HOURS.mjs`, the sun behind the window.
+`website/scripts/landscape/HOURS.mjs`, the sun behind the window. `mascot-large.png`
+is the outline of `packages/ui/src/assets/mascot.png` redrawn at 2048 px, because
+the original looks soft at the size of a logo.
 
 They are JPEG at twice their size: at 1x the text looks soft
 on the screens people have. Keep the og-image under 600 KB, some chat apps skip
