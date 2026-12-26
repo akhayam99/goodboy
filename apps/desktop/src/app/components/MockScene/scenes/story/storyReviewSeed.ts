@@ -34,7 +34,11 @@ const reviewViewsOf = ({ views, at }: ViewsParams): AppStore['pullRequestViews']
               author: PR_AUTHOR,
               createdAt: at,
               title: STORY_REVIEW.prTitle,
-              commits: entry.view.commits.map((commit) => ({ ...commit, author: PR_AUTHOR.login })),
+              commits: entry.view.commits.map((commit) => ({
+                ...commit,
+                author: PR_AUTHOR.login,
+                committedAt: at,
+              })),
             },
           },
     ]),

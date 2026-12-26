@@ -672,6 +672,32 @@ describe('the hint engine', () => {
       engine.dispose();
     });
 
+    it('brings the control back when the page moves it away, never when the visitor does', async () => {
+      const below = `100,${window.innerHeight + 400},40,24`;
+      document.body.innerHTML = `<button id="go" data-box="${below}"></button>`;
+      const button = document.querySelector('#go');
+      const scrolled = vi.fn(() => button?.setAttribute('data-box', '100,100,40,24'));
+      Element.prototype.scrollIntoView = scrolled;
+      boxed();
+      const { engine, reports } = engineFor({ hints: [probeHint({})] });
+      engine.setTrack({ chapterId: 'test', settledIds: [] });
+      await frame();
+      expect(scrolled).toHaveBeenCalledTimes(1);
+
+      button?.setAttribute('data-box', below);
+      document.body.dispatchEvent(new Event('scroll'));
+      await frame();
+      expect(scrolled).toHaveBeenCalledTimes(2);
+
+      window.dispatchEvent(new Event('wheel'));
+      button?.setAttribute('data-box', below);
+      document.body.dispatchEvent(new Event('scroll'));
+      await frame();
+      expect(scrolled).toHaveBeenCalledTimes(2);
+      expect(lastAnchor(reports)).toMatchObject({ hintId: 'go', isOffscreen: true });
+      engine.dispose();
+    });
+
     it('scrolls a control below the fold in before offering Show control', async () => {
       document.body.innerHTML = `<button id="go" data-box="100,${window.innerHeight + 400},40,24"></button>`;
       const scrolled = vi.fn();
