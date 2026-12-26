@@ -9,6 +9,6 @@ export const TrimmedTranscriptNotice = ({ title }: Props) => (
     tone="info"
     placement="transcript"
     title={title}
-    body="Goodboy deletes the transcript of an archived session after a while, to save space."
+    body="Archived transcripts are deleted after 90 days."
   />
 );
