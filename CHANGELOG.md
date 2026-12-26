@@ -19,21 +19,25 @@ This release brings back the colours that say how your work stands, and the trac
 ### Improved
 
 #### State at a glance
-<!-- gb area=app image=state-colours pr=0000 -->
+<!-- gb area=app image=state-colours pr=2966 -->
 
 A draft is gray, a pull request in review green, one in the merge queue amber, a merged one purple and a closed one red, everywhere in the app. Board cards show the size of the change, the checks and who is at work. The buttons for theme and glass are back in the top bar.
 
 #### The trace of a session
-<!-- gb area=sessions image=session-trace pr=0000 -->
+<!-- gb area=sessions image=session-trace pr=2966 -->
 
 Activity shows again each thing that was done: runs, commits, pushes, reviews and merges, when, by whom and with what result. Each branch says its state and how many lines it adds and removes.
 
 ### Fixed
-- Fixed updates that failed with "403 Forbidden" on a shared network. <!-- gb area=app pr=0000 -->
-- Fixed Merge when green, which merged at once on a branch with no required check. <!-- gb area=review pr=0000 -->
-- Fixed questions and menus that opened under a browser page. <!-- gb area=app pr=0000 -->
-- Fixed the Agents tab of a run: same width as the chat, and each row says who did what. <!-- gb area=agents pr=0000 -->
-- Fixed the corners of calendar events and Home cards that covered each other. <!-- gb area=app pr=0000 -->
+- Fixed updates that failed with "403 Forbidden" on a shared network. <!-- gb area=app pr=2966 -->
+- Fixed Merge when green, which merged at once on a branch with no required check. <!-- gb area=review pr=2966 -->
+- Fixed questions and menus that opened under a browser page. <!-- gb area=app pr=2966 -->
+- Fixed the Agents tab of a run: same width as the chat, and each row says who did what. <!-- gb area=agents pr=2966 -->
+- Fixed the corners of calendar events and Home cards that covered each other. <!-- gb area=app pr=2966 -->
+- Fixed a folder cleanup that could delete the only copy of a file Git ignores, such as a local settings file. <!-- gb area=storage pr=2954 -->
+- Fixed agents that kept working after you deleted their session. <!-- gb area=sessions pr=2955 -->
+- Fixed old open sessions that lost their chat, and lines lost while the database was busy. <!-- gb area=sessions pr=2958,2961 -->
+- Fixed numbers inside an error that read as signed out or as a limit reached. <!-- gb area=providers pr=2956 -->
 
 ## Goodboy v0.67.1
 
