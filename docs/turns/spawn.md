@@ -121,10 +121,12 @@ with reason `leave` and scope `all`.
 - `stopPlanOf` is the one list of what a stop reaches (agents, runs without an
   agent, deciding runs, minus the kept asks). The close sheet's number
   (`liveWorkCountOf`) reads it and closes on zero.
-- A deciding run that did not stop counts as still running.
+- A deciding run that did not stop counts as still running. A run without an
+  agent counts as stopped once it has left `turn_list_live`, also when the cancel
+  found nothing to stop.
 
 Anything still running keeps the caller where it is, since leaving would drop
-the state a later Stop needs: archive keeps the session, a disconnect keeps the
+the state a later Stop needs: archive and delete keep the session, a disconnect keeps the
 workspace and rejects, and a switch stays and says so
 (`refuseWorkspaceSwitch`; Retry stops again).
 

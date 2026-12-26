@@ -3,6 +3,7 @@ import type { AgentId, ProviderRunId } from '@goodboy/types';
 import { cancelTurn } from '../../../features/chat/turn';
 import type { AppStore } from '../../store';
 import type { EndedRunIdsState } from '../../slices/session-view/settle/endedRunIdsOf';
+import { awaitRunStopped } from '../../slices/agents/awaitRunStopped';
 import { cancelledRunIds } from '../../slices/sessions/sessionMutators';
 import type { CancelTurnReason } from '../../slices/turn/cancelCurrentTurn';
 import { cancelTurnStartWindow } from '../../slices/turn/turnStartWindow';
@@ -33,13 +34,17 @@ type OrphanCancelParams = Readonly<{
 
 const cancelOrphanRun = async ({ runId }: OrphanCancelParams): Promise<boolean> => {
   cancelledRunIds.add(runId);
+  let isCancelSent = true;
   try {
     await cancelTurn(runId);
-    return true;
   } catch {
-    cancelledRunIds.delete(runId);
-    return false;
+    isCancelSent = false;
   }
+  const hasStopped = await awaitRunStopped({ runId }).catch(() => false);
+  if (!hasStopped && !isCancelSent) {
+    cancelledRunIds.delete(runId);
+  }
+  return hasStopped;
 };
 
 export const stopWork = async ({ getState, scope, reason }: Params): Promise<StopWorkResult> => {
