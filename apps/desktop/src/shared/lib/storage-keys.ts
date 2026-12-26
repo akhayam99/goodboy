@@ -49,6 +49,8 @@ export const STORAGE_PREFIXES = {
   scriptsGroupsCollapsed: `${PREFIX}scripts-groups-collapsed:v1:`,
   scriptsPackagesCollapsed: `${PREFIX}scripts-packages-collapsed:v1:`,
   turnCursor: `${PREFIX}turn-cursor:`,
+  noteDraft: `${PREFIX}note-draft:v1:`,
+  noteEdit: `${PREFIX}note-edit:v1:`,
 } as const;
 
 export const wipeLocalStorage = (): void => {

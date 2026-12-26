@@ -62,7 +62,7 @@ const mount = ({ id }: MountParams): void => {
 
 describe('the Your list scenes', () => {
   it('registers every scene for the capture', () => {
-    expect(Object.keys(YOUR_LIST_SCENES).sort()).toEqual(['your-list', 'your-list-pen']);
+    expect(Object.keys(YOUR_LIST_SCENES).sort()).toEqual(['your-list']);
   });
 
   it('shows a todo, a reminder and a note, each in its own section', async () => {
@@ -73,7 +73,6 @@ describe('the Your list scenes', () => {
     screen.getByText('Dov wants the rollback steps posted in the channel');
     screen.getByRole('region', { name: 'Notes' });
     screen.getByRole('region', { name: 'Today' });
-    expect(screen.queryByRole('dialog', { name: /Jot a todo/ })).toBeNull();
   });
 
   it('mounts in the app frame and keeps the page in the body of its page', async () => {
@@ -85,22 +84,5 @@ describe('the Your list scenes', () => {
     const body = screen.getByRole('region', { name: 'Today' }).closest('[data-slot="pane-body"]');
     expect(body).not.toBeNull();
     expect(frame?.contains(body ?? null)).toBe(true);
-  });
-
-  it('opens the pen capture without a width pinned to the pen button', async () => {
-    mount({ id: 'your-list-pen' });
-
-    const dialog = await screen.findByRole('dialog', { name: /Jot a todo/ }, WAIT);
-    expect(dialog.style.width).toBe('');
-  });
-
-  it('opens the pen capture over the list', async () => {
-    mount({ id: 'your-list-pen' });
-
-    await screen.findByRole('dialog', { name: /Jot a todo/ }, WAIT);
-    await screen.findByRole('textbox', { name: 'Jot a todo, a note or a reminder' }, WAIT);
-    expect(
-      screen.getAllByText('Reply to Mara about the payments-api rollout').length,
-    ).toBeGreaterThan(0);
   });
 });

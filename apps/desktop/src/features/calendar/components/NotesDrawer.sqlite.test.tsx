@@ -166,7 +166,7 @@ describe('the Notes drawer', () => {
     expect(await headCount()).toBeNull();
     expect(drawerCount()).toBeNull();
 
-    expect(screen.queryByRole('button', { name: /Undo/ })).toBeNull();
+    screen.getByRole('button', { name: /Undo/ });
     await act(async () => {
       await useAppStore.getState().undoLastOperation();
     });

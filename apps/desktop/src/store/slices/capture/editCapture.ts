@@ -59,7 +59,6 @@ export const editCapture = ({ set, get }: SliceDeps) => {
               updatedAt: Date.now(),
             });
             if (isRestored) {
-              captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
               replaceCaptureEntry({
                 set,
                 workspaceId,

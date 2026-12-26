@@ -43,7 +43,7 @@ A notice names a calendar or a link that can't be read, and **Retry** reads it a
 
 #### Notes and your list
 
-The pen in the top bar jots a todo, a note or a reminder. **Notes** in the Calendar head opens a drawer beside the week with two tabs. **Your list** shows your lines and how many are due, and a box checks a line off, with **Undo**. **Meetings** lists the meetings that hold notes, a transcript or a report. [Capture](capture.md) says how to write them.
+The pen in the top bar writes notes and reminders. **Notes** in the Calendar head opens a drawer beside the week with two tabs. **Your list** shows your lines and how many are due, and a box checks a line off, with **Undo**. **Meetings** lists the meetings that hold notes, a transcript or a report. [Capture](capture.md) says how to write them.
 
 ### Before a call
 

@@ -282,7 +282,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   }),
   pressRow({
     id: 'capture.open',
-    lands: () => visible('dialog', /^Jot a todo, note or reminder/),
+    lands: () => visible('dialog', 'Notes'),
   }),
   pressRow({
     id: 'search.open',

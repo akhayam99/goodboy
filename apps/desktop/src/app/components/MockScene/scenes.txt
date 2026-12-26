@@ -620,6 +620,13 @@ mount-mismatch
 mounts
 new-drawer-write
 new-drawer-write-wireframe
+notes
+notes-empty
+notes-find
+notes-life
+notes-long
+notes-open
+notes-write
 notifications
 notifications-light
 notifications-rail
@@ -1184,4 +1191,3 @@ workspace-projects
 workspace-rules
 workspace-states
 your-list
-your-list-pen

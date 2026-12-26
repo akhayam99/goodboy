@@ -1,4 +1,5 @@
 import type { ReminderEntry } from '@goodboy/types';
+import { captureAtOf } from './captureAtOf';
 
 type Params = {
   readonly entry: ReminderEntry;
@@ -6,9 +7,6 @@ type Params = {
 };
 
 export const isCaptureOverdue = ({ entry, now }: Params): boolean => {
-  if (entry.kind === 'note' || entry.doneAt !== null) {
-    return false;
-  }
-  const at = entry.snoozedUntil ?? entry.dueAt;
-  return at !== null && at < now;
+  const at = captureAtOf({ entry });
+  return entry.doneAt === null && at !== null && at <= now;
 };

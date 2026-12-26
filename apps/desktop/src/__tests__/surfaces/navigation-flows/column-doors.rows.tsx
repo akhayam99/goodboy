@@ -324,17 +324,22 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'top bar: the pen opens Your list',
-    covers: ['openYourList', 'studio:yourList'],
+    name: 'calendar head: Your list opens its page from the drawer',
+    covers: ['studio:yourList'],
     door: 'visible',
     open: async () => {
-      await clickButton(/^Jot a todo, note or reminder/);
-      await clickButton('Open your list');
+      await click(doorIn('calendar'));
+      await clickButton(/^Your list/);
+      await clickButton('Open Your list');
     },
-    lands: both(
-      () => studio('Your list'),
-      () => heading('Your list'),
-    ),
+    lands: () => studio('Your list'),
+  },
+  {
+    name: 'top bar: the pen opens Notes',
+    covers: ['openNotes'],
+    door: 'visible',
+    open: () => clickButton(/^Notes/),
+    lands: () => visible('dialog', 'Notes'),
   },
   {
     name: 'palette: Go to Workspace',

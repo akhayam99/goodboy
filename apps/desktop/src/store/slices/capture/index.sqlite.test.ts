@@ -254,7 +254,7 @@ describe('the capture slice', () => {
 
     expect(await useAppStore.getState().undoLastOperation()).toBe(true);
     await useAppStore.getState().loadCaptureEntries({ workspaceId, doneSince: 0 });
-    expect(useAppStore.getState().captureEntries[0]?.snoozedUntil).toBe(0);
+    expect(useAppStore.getState().captureEntries[0]?.snoozedUntil).toBeNull();
   });
 
   it('edits a line, undoes the edit and refuses empty text', async () => {

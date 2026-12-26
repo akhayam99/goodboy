@@ -456,7 +456,7 @@ describe('reminders that land in needs you', () => {
     });
   });
 
-  it('falls back to plain text and opens Your list when the target is gone', async () => {
+  it('falls back to plain text and opens the note under the pen when the target is gone', async () => {
     const reminder = await add({
       text: 'Read the ledger-core plan',
       trigger: 'agent_done',
@@ -469,7 +469,7 @@ describe('reminders that land in needs you', () => {
     screen.getByRole('button', { name: 'Open Read the ledger-core plan, reminder' }).click();
 
     await vi.waitFor(() =>
-      expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'yourList' }),
+      expect(useAppStore.getState().notesPanel).toEqual({ isOpen: true, entryId: reminder.id }),
     );
   });
 

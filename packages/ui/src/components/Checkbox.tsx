@@ -4,6 +4,8 @@ import { cn } from '../cn';
 import { FOCUS_RING } from '../focusRing';
 import { ICON_SIZE, ICON_WEIGHT } from '../iconSize';
 
+export type CheckboxLook = 'square' | 'round';
+
 export type CheckboxProps = {
   readonly label?: ReactNode;
   readonly checked: boolean;
@@ -13,7 +15,15 @@ export type CheckboxProps = {
   readonly ariaLabel?: string;
   readonly id?: string;
   readonly className?: string;
+  readonly look?: CheckboxLook;
 };
+
+const LOOK_CLASSES = {
+  square:
+    'size-4 rounded-sm border-border-control bg-background checked:border-primary-solid checked:bg-primary-solid',
+  round:
+    'size-4.5 border-faint-foreground bg-transparent hover:border-success checked:border-success-solid checked:bg-success-solid rounded-full',
+} as const satisfies Record<CheckboxLook, string>;
 
 export const Checkbox = ({
   label,
@@ -24,6 +34,7 @@ export const Checkbox = ({
   ariaLabel,
   id,
   className,
+  look = 'square',
 }: CheckboxProps) => (
   <label
     className={cn(
@@ -49,7 +60,8 @@ export const Checkbox = ({
           }
         }}
         className={cn(
-          'peer size-4 cursor-pointer appearance-none rounded-sm border border-border-control bg-background transition-colors checked:border-primary-solid checked:bg-primary-solid',
+          'peer cursor-pointer appearance-none border transition-colors',
+          LOOK_CLASSES[look],
           FOCUS_RING,
           'disabled:cursor-not-allowed',
           indeterminate === true && 'border-primary-solid bg-primary-solid',

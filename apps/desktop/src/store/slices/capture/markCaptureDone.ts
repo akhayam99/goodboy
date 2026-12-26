@@ -6,6 +6,8 @@ import {
 } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
 import { captureWrites } from './captureWrites';
+import { CAPTURE_CHANGED } from './CAPTURE_CHANGED';
+import { captureNoticeOf } from './captureNoticeOf';
 import { replaceCaptureEntry } from './replaceCaptureEntry';
 import type { CaptureEntryParams } from './types';
 
@@ -13,6 +15,9 @@ const GONE = 'This line is gone.';
 
 export const markCaptureDone = ({ set, get }: SliceDeps) => {
   return async ({ workspaceId, entryId }: CaptureEntryParams): Promise<CommitResult<number>> => {
+    const before = get().captureEntries.find(
+      (entry) => entry.id === entryId && entry.workspaceId === workspaceId,
+    );
     captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
     const result = await commitAfterConfirm({
       get,
@@ -47,9 +52,8 @@ export const markCaptureDone = ({ set, get }: SliceDeps) => {
     const doneAt = result.value;
     replaceCaptureEntry({ set, workspaceId, entryId, patch: { doneAt } });
     get().undoable({
-      isSilent: true,
-      message: 'Marked done',
-      conflictMessage: 'This line changed. Nothing changed.',
+      ...captureNoticeOf({ title: 'Done', text: before?.text ?? '' }),
+      conflictMessage: CAPTURE_CHANGED,
       undo: async () => {
         const isReopened = await reopenReminder({
           db: tauriDatabase,
@@ -58,7 +62,6 @@ export const markCaptureDone = ({ set, get }: SliceDeps) => {
           doneAt,
         });
         if (isReopened) {
-          captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
           replaceCaptureEntry({ set, workspaceId, entryId, patch: { doneAt: null } });
         }
         return isReopened;

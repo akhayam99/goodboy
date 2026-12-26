@@ -383,7 +383,7 @@ A probe proves that nothing scrolls under a reader, in a real browser, because h
 
 ### Work surface probe
 
-`work-surfaces` (`scripts/validateScenesWorkSurfaces.mjs`) measures three scenes. `meeting-transcript` fails when a speaker name does not start on the left edge of its line. `your-list-pen` opens the pen capture at 1280 and 1440 and fails when it is under 400px wide, comes within 12px of the window edge or clips any text. `calendar-week-1440` fails when a block cuts its own content, a shown time is clipped, or a `+N` chip leaves its day, overlaps a block or sits off the top line of its overlap. `workSurfaceFailures` has fixtures in `scripts/validate-scenes.test.mjs`. The page column probe also measures the Meetings, meeting and Your list scenes.
+`work-surfaces` (`scripts/validateScenesWorkSurfaces.mjs`) measures three scenes. `meeting-transcript` fails when a speaker name does not start on the left edge of its line. `notes` opens the notes panel at 1280 and 1440 and fails when it is under 400px wide, comes within 12px of the window edge or clips any text. `calendar-week-1440` fails when a block cuts its own content, a shown time is clipped, or a `+N` chip leaves its day, overlaps a block or sits off the top line of its overlap. `workSurfaceFailures` has fixtures in `scripts/validate-scenes.test.mjs`. The page column probe also measures the Meetings, meeting and Your list scenes.
 
 ### Popover scroll probe
 

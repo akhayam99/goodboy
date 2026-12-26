@@ -947,7 +947,10 @@ form in a popover), 360 when it is a toast, 320 when it is the hover card and
 `expectedWidth` from them instead of writing a pixel value. A popover never
 carries a hand-measured height: `useDropdown` measures the open panel and caps
 it with `maxHeight`, so a row or header that changes height cannot leave a gap
-or clip. Any other wide panel is the exception, listed in
+or clip. A popover that other places open too (the notes under the pen) passes
+`control` with `isOpen` and `onChange`, so its owner holds the state and `useDropdown`
+only asks; a press on a toast never closes it, so **Undo** works beside it. Any other
+wide panel is the exception, listed in
 `regressions/popover-widths.baseline.json`, which counts the off-scale widths
 per file and never lets one grow. A suggestion list that sits on top of a composer is
 bounded to the studio width and never runs the width of the composer. A popover opens

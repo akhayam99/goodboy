@@ -4,7 +4,7 @@ export const CAPTURE_SHORTCUTS = {
   'capture.open': {
     combo: 'cmd+shift+KeyK',
     offMacCombo: 'ctrl+shift+KeyK',
-    label: 'Jot a todo, note or reminder',
+    label: 'Notes',
     plane: 'session',
     group: 'general',
   },

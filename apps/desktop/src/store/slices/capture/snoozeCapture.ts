@@ -1,4 +1,5 @@
 import { snoozeReminder } from '@goodboy/db';
+import { captureWhenOf } from '../../../features/capture/captureWhenOf';
 import { tauriDatabase } from '../../../shared/lib/db';
 import {
   commitAfterConfirm,
@@ -6,11 +7,12 @@ import {
 } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
 import { captureWrites } from './captureWrites';
+import { CAPTURE_CHANGED } from './CAPTURE_CHANGED';
+import { captureNoticeOf } from './captureNoticeOf';
 import { replaceCaptureEntry } from './replaceCaptureEntry';
 import type { SnoozeCaptureParams } from './types';
 
 const NOT_OPEN = 'This line is done or gone.';
-const NOT_SNOOZED = 0;
 
 export const snoozeCapture = ({ set, get }: SliceDeps) => {
   return ({
@@ -18,10 +20,10 @@ export const snoozeCapture = ({ set, get }: SliceDeps) => {
     entryId,
     snoozedUntil,
   }: SnoozeCaptureParams): Promise<CommitResult<number>> => {
-    const previous =
-      get().captureEntries.find(
-        (entry) => entry.id === entryId && entry.workspaceId === workspaceId,
-      )?.snoozedUntil ?? null;
+    const before = get().captureEntries.find(
+      (entry) => entry.id === entryId && entry.workspaceId === workspaceId,
+    );
+    const previous = before?.snoozedUntil ?? null;
     captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
     return commitAfterConfirm({
       get,
@@ -42,19 +44,19 @@ export const snoozeCapture = ({ set, get }: SliceDeps) => {
       commit: () => {
         replaceCaptureEntry({ set, workspaceId, entryId, patch: { snoozedUntil } });
         get().undoable({
-          isSilent: true,
-          message: 'Snoozed',
-          conflictMessage: 'This line changed. Nothing changed.',
+          ...captureNoticeOf({
+            title: `Reminds you ${captureWhenOf({ at: snoozedUntil, now: Date.now(), isInSentence: true })}`,
+            text: before?.text ?? '',
+          }),
+          conflictMessage: CAPTURE_CHANGED,
           undo: async () => {
-            const restored = previous ?? NOT_SNOOZED;
             const isRestored = await snoozeReminder({
               db: tauriDatabase,
               workspaceId,
               reminderId: entryId,
-              snoozedUntil: restored,
+              snoozedUntil: previous,
             });
             if (isRestored) {
-              captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
               replaceCaptureEntry({
                 set,
                 workspaceId,

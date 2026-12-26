@@ -36,7 +36,10 @@ export const tauriCoreModuleMock = () => ({
   invoke: storySpies.tauriInvoke,
 });
 
-export const tauriEventModuleMock = () => ({ listen: vi.fn(async () => () => undefined) });
+export const tauriEventModuleMock = () => ({
+  emit: vi.fn(async () => undefined),
+  listen: vi.fn(async () => () => undefined),
+});
 
 export const dbLibModuleMock = () => ({
   tauriDatabase: {

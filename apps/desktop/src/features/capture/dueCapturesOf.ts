@@ -1,5 +1,5 @@
 import type { ReminderEntry } from '@goodboy/types';
-import { dueSinceOf } from './dueSinceOf';
+import { captureAtOf } from './captureAtOf';
 
 type Params = {
   readonly entries: ReadonlyArray<ReminderEntry>;
@@ -12,19 +12,14 @@ type EntryParams = {
 };
 
 const isDue = ({ entry, now }: EntryParams): boolean => {
-  if (entry.kind !== 'reminder' || entry.doneAt !== null) {
-    return false;
-  }
-  if (entry.dueAt === null || entry.dueAt > now) {
-    return false;
-  }
-  return entry.snoozedUntil === null || entry.snoozedUntil <= now;
+  const at = captureAtOf({ entry });
+  return entry.doneAt === null && at !== null && at <= now;
 };
 
 export const dueCapturesOf = ({ entries, now }: Params): ReadonlyArray<ReminderEntry> =>
   entries
     .filter((entry) => isDue({ entry, now }))
     .sort((left, right) => {
-      const gap = dueSinceOf({ entry: left }) - dueSinceOf({ entry: right });
+      const gap = (captureAtOf({ entry: left }) ?? 0) - (captureAtOf({ entry: right }) ?? 0);
       return gap === 0 ? left.id.localeCompare(right.id) : gap;
     });

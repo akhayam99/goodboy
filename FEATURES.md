@@ -320,17 +320,20 @@ Turn a call into text on your own Mac, with a speech model that downloads once.
 
 [More on transcription](docs/features/transcription.md)
 
-<a id="the-pen"></a><a id="your-list"></a><a id="reminders"></a>
+<a id="the-pen"></a><a id="find-a-note"></a><a id="your-notes"></a><a id="an-open-note"></a><a id="your-list"></a><a id="reminders"></a>
 
-## Capture and Your list
+## Notes and reminders
 
-Jot a todo, a note or a reminder from the top bar, and find it again on one page.
+Write a note from the top bar, and find it again in the same box.
 
-- **The pen**: The pen sits right of the search in the top bar.
-- **Your list**: Your list opens from Notes in the Calendar head, in a drawer that shows how many reminders are due.
+- **The pen**: The pen sits right of the search in the top bar and opens your notes, with one box to write and to find.
+- **Find a note**: Type in the same box, and what you already wrote about it shows below, also from inside a long note.
+- **Your notes**: With the box empty you see your notes: Late, Today, Later, Notes and what is done.
+- **An open note**: Press a note to read all of it in the same place and change it, and it saves while you type.
+- **Your list**: Your list opens from the Calendar head, in a drawer that shows how many reminders are due.
 - **Reminders**: A reminder comes due once, at its time, in any workspace, even when you are looking at another one.
 
-[More on capture](docs/features/capture.md)
+[More on notes](docs/features/capture.md)
 
 <a id="one-chat"></a><a id="click-and-it-listens"></a><a id="hold-to-talk"></a><a id="dictate-into-a-field"></a><a id="from-any-page"></a><a id="longer-phrases"></a><a id="follow-up-phrases"></a><a id="ask-a-question"></a><a id="answers-read-aloud"></a><a id="confirm-and-undo"></a><a id="settings-the-board-filter-reminders-and-the-browser"></a><a id="the-terminal-changed-files-and-help"></a><a id="goodboy-in-the-dock"></a><a id="when-something-happens-do-this"></a>
 

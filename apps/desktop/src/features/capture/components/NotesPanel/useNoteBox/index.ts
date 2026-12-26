@@ -1,12 +1,12 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { CalendarEvent, ReminderKind, WorkspaceId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
 import { useCallQuietStore } from '../../../../notifications/away/callQuietStore';
 import { captureDraftOf, type CaptureDraft } from '../../../captureDraftOf';
 import { captureLinksOf, type ResolvedLinks } from '../../../captureLinksOf';
 import { captureSaveOf } from '../../../captureSaveOf';
-import { nextCaptureKindOf } from '../../../nextCaptureKindOf';
+import { noteWordsOf } from '../../../noteWordsOf';
 import { parseCapture } from '../../../parse/parseCapture';
 
 type Params = {
@@ -14,19 +14,15 @@ type Params = {
   readonly onSaved: () => void;
 };
 
-export type CaptureComposer = Readonly<{
+export type NoteBoxModel = Readonly<{
   text: string;
   now: number;
   draft: CaptureDraft;
   links: ResolvedLinks;
-  call: CalendarEvent | null;
-  isCallLinked: boolean;
   error: string | null;
   isSaving: boolean;
   setText: (next: string) => void;
-  setKind: (next: ReminderKind) => void;
-  cycleKind: () => void;
-  setCallLinked: (isLinked: boolean) => void;
+  unlinkCall: () => void;
   save: () => Promise<void>;
 }>;
 
@@ -34,17 +30,17 @@ type ErrorParams = {
   readonly error: unknown;
 };
 
-const FAILED = "Couldn't save the line. Your text is still here.";
+const FAILED = "Couldn't save the note. Your text is still here.";
 
 const failureTextOf = ({ error }: ErrorParams): string =>
-  error instanceof Error && error.message !== '' ? error.message : FAILED;
+  error instanceof Error && error.message !== '' ? `${FAILED} ${error.message}` : FAILED;
 
-export const useCaptureComposer = ({ workspaceId, onSaved }: Params): CaptureComposer => {
-  const [text, setTextState] = useState('');
-  const [kindOverride, setKindOverride] = useState<ReminderKind | null>(null);
+export const useNoteBox = ({ workspaceId, onSaved }: Params): NoteBoxModel => {
+  const text = useAppStore((state) => state.noteDrafts[workspaceId]?.text ?? '');
   const [isCallLinked, setCallLinked] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const isSavingRef = useRef(false);
   const [now, setNow] = useState(() => Date.now());
   const events = useAppStore((state) => state.calendarDay?.events ?? EMPTY_ARRAY);
   const projects = useAppStore(
@@ -55,10 +51,11 @@ export const useCaptureComposer = ({ workspaceId, onSaved }: Params): CaptureCom
     () => (quiet === null ? null : (events.find((event) => event.id === quiet.eventId) ?? null)),
     [quiet, events],
   );
-  const parsed = useMemo(() => parseCapture({ text, now }), [text, now]);
+  const words = useMemo(() => noteWordsOf({ full: text }), [text]);
   const draft = useMemo(
-    () => captureDraftOf({ parsed, kindOverride, now }),
-    [parsed, kindOverride, now],
+    () =>
+      captureDraftOf({ parsed: parseCapture({ text: words.text, now }), kindOverride: null, now }),
+    [words.text, now],
   );
   const links = useMemo(
     () =>
@@ -73,52 +70,54 @@ export const useCaptureComposer = ({ workspaceId, onSaved }: Params): CaptureCom
     [draft.meetingWord, draft.repoWord, events, projects, call, isCallLinked],
   );
 
-  const setText = useCallback((next: string) => {
-    setNow(Date.now());
-    setTextState(next);
-    setError(null);
-  }, []);
+  useEffect(() => {
+    void useAppStore.getState().loadNoteDraft({ workspaceId });
+  }, [workspaceId]);
 
-  const setKind = useCallback((next: ReminderKind) => {
-    setKindOverride(next);
-  }, []);
-
-  const cycleKind = useCallback(() => {
-    setKindOverride(nextCaptureKindOf({ kind: draft.kind }));
-  }, [draft.kind]);
+  const setText = useCallback(
+    (next: string) => {
+      setNow(Date.now());
+      setError(null);
+      useAppStore.getState().setNoteDraft({
+        workspaceId,
+        draft: next === '' ? null : { text: next, savedAt: Date.now() },
+      });
+    },
+    [workspaceId],
+  );
 
   const save = useCallback(async (): Promise<void> => {
-    if (isSaving || draft.text === '') {
+    if (isSavingRef.current || words.text === '') {
       return;
     }
+    isSavingRef.current = true;
     setIsSaving(true);
     const result = await useAppStore
       .getState()
-      .addCaptureEntry(captureSaveOf({ workspaceId, draft, links }));
+      .addCaptureEntry({ ...captureSaveOf({ workspaceId, draft, links }), body: words.body });
+    isSavingRef.current = false;
     setIsSaving(false);
     if (!result.isOk) {
       setError(failureTextOf({ error: result.error }));
       return;
     }
-    setTextState('');
-    setKindOverride(null);
     setError(null);
+    if (useAppStore.getState().noteDrafts[workspaceId]?.text !== text) {
+      return;
+    }
+    useAppStore.getState().setNoteDraft({ workspaceId, draft: null });
     onSaved();
-  }, [isSaving, draft, links, workspaceId, onSaved]);
+  }, [draft, links, words, text, workspaceId, onSaved]);
 
   return {
     text,
     now,
     draft,
     links,
-    call,
-    isCallLinked,
     error,
     isSaving,
     setText,
-    setKind,
-    cycleKind,
-    setCallLinked,
+    unlinkCall: () => setCallLinked(false),
     save,
   };
 };

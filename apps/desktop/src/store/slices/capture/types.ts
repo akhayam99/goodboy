@@ -28,6 +28,7 @@ export type AddCaptureEntryParams = {
   readonly workspaceId: WorkspaceId;
   readonly kind: ReminderKind;
   readonly text: string;
+  readonly body?: string;
   readonly trigger: ReminderStoredTrigger;
   readonly dueAt: number | null;
   readonly target: ReminderTarget | null;
@@ -45,6 +46,25 @@ export type SnoozeCaptureParams = CaptureEntryParams & {
   readonly snoozedUntil: number;
 };
 
+export type SnoozeCapturesParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly entryIds: ReadonlyArray<ReminderId>;
+  readonly snoozedUntil: number;
+};
+
+export type ScheduleCaptureParams = CaptureEntryParams & {
+  readonly dueAt: number | null;
+};
+
+export type SaveCaptureWordsParams = CaptureEntryParams & {
+  readonly expected: Pick<ReminderEntry, 'text' | 'body'>;
+  readonly next: Pick<ReminderEntry, 'text' | 'body'>;
+};
+
+export type SavedCaptureWords =
+  | { readonly kind: 'saved' | 'gone'; readonly entry: null }
+  | { readonly kind: 'changed'; readonly entry: ReminderEntry };
+
 export type EditCaptureParams = CaptureEntryParams & {
   readonly text: string;
 };
@@ -54,5 +74,5 @@ export type FireCaptureParams = CaptureEntryParams & {
 };
 
 export type CapturePatch = Partial<
-  Pick<ReminderEntry, 'doneAt' | 'snoozedUntil' | 'dueAt' | 'text' | 'body'>
+  Pick<ReminderEntry, 'kind' | 'trigger' | 'doneAt' | 'snoozedUntil' | 'dueAt' | 'text' | 'body'>
 >;

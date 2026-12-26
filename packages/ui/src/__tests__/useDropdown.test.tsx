@@ -166,3 +166,58 @@ describe('useDropdown on the escape stack', () => {
     expect(screen.queryByRole('menu')).not.toBeNull();
   });
 });
+
+const Controlled = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdown = useDropdown({
+    width: 'w-52',
+    control: { isOpen, onChange: (change) => setIsOpen(change.isOpen) },
+  });
+  return (
+    <div>
+      <button type="button" onClick={() => setIsOpen(true)}>
+        Open from the menu
+      </button>
+      <output>{isOpen ? 'owner says open' : 'owner says closed'}</output>
+      <div data-toast-stack="">
+        <button type="button">Undo</button>
+      </div>
+      <AnchoredPopover
+        dropdown={dropdown}
+        role="dialog"
+        ariaLabel="Notes"
+        trigger={
+          <button type="button" onClick={dropdown.toggle}>
+            Pen
+          </button>
+        }
+      >
+        <span>body</span>
+      </AnchoredPopover>
+    </div>
+  );
+};
+
+describe('useDropdown held by its owner', () => {
+  it('opens and closes with the owner, and tells the owner when it closes itself', () => {
+    render(<Controlled />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open from the menu' }));
+    expect(screen.queryByRole('dialog', { name: 'Notes' })).not.toBeNull();
+
+    press();
+    expect(screen.queryByRole('dialog', { name: 'Notes' })).toBeNull();
+    screen.getByText('owner says closed');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pen' }));
+    screen.getByText('owner says open');
+  });
+
+  it('stays open while Undo is pressed on a toast', () => {
+    render(<Controlled />);
+    fireEvent.click(screen.getByRole('button', { name: 'Pen' }));
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'Undo' }));
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Notes' })).not.toBeNull();
+  });
+});
