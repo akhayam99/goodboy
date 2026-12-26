@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 import {
   pullRequestReviewerGroupsOf,
-  pullRequestReviewersOf,
   type PullRequestReviewerGroups,
 } from '@goodboy/core/review-source';
-import type { MountId, PullRequestReviewer, SessionId } from '@goodboy/types';
+import type { MountId, SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { pullRequestViewOf } from '../../../../store/slices/pull-request-view/pullRequestViewOf';
 import { branchGithubOf } from '../../../../store/slices/github/branchGithubOf';
@@ -20,6 +19,7 @@ import {
   sessionMergeFacts,
   type PullRequestFacts,
 } from '../../../actions/kinds/pullRequestFacts';
+import { requestReviewersOf } from '../../../actions/kinds/requestReviewersOf';
 import { reviewCounts } from '../../../resolve/reviewCounts';
 import { evaluatePrMergeReadiness, type PrMergeReadiness } from '../../../review/prMergeReadiness';
 
@@ -37,8 +37,6 @@ export type PullRequestReadiness = {
   readonly commentsUnread: number;
   readonly reviewers: PullRequestReviewerGroups;
 };
-
-const NO_REVIEWERS: ReadonlyArray<PullRequestReviewer> = [];
 
 export const usePullRequestReadiness = ({
   sessionId,
@@ -81,8 +79,8 @@ export const usePullRequestReadiness = ({
     const detail = github?.detail ?? null;
     const reviewers =
       detail !== null && detail.prNumber === github?.pr?.number
-        ? pullRequestReviewersOf({ reviews: detail.reviews, requests: detail.reviewRequests })
-        : (view?.reviewers ?? NO_REVIEWERS);
+        ? requestReviewersOf({ detail, view })
+        : requestReviewersOf({ detail: null, view });
     return {
       readiness: evaluatePrMergeReadiness({ facts }),
       facts,

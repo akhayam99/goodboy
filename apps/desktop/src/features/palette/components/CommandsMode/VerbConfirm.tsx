@@ -1,4 +1,4 @@
-import { ICON_SIZE, InlineConfirm } from '@goodboy/ui';
+import { ConfirmGoesStays, ICON_SIZE, InlineConfirm } from '@goodboy/ui';
 
 import type { ActionConfirm } from '../../../actions/types';
 import type { PaletteEntry } from '../../types';
@@ -39,6 +39,12 @@ export const VerbConfirm = ({
           {subject}
         </p>
       )}
+      <ConfirmGoesStays goes={confirm.goes} stays={confirm.stays} />
+      {(confirm.notes ?? []).map((note) => (
+        <p key={note} className="text-meta text-muted-foreground">
+          {note}
+        </p>
+      ))}
     </InlineConfirm>
   );
 };

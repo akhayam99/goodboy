@@ -173,7 +173,7 @@ pub(crate) fn ensure_auto_child(binary: &str, role: Option<&str>) -> Verdict {
     Ok(())
 }
 
-fn lists_flag(binary: &str, flag: &'static str) -> bool {
+pub(crate) fn lists_flag(binary: &str, flag: &'static str) -> bool {
     let id = binary_id(binary);
     if let Some(known) = id
         .as_ref()

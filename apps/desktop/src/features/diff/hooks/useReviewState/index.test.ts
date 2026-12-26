@@ -90,6 +90,7 @@ const diffOf = (): SessionDiff => ({
   isRefreshing: false,
   bodies: null,
   error: null,
+  patchError: null,
   view: { kind: 'branch' },
   setView: vi.fn(),
   alternate: null,
@@ -493,23 +494,27 @@ describe('useReviewState file-level comments', () => {
     h.noteDelete.mockClear();
   });
 
-  it('keeps a file comment as a local note when the branch has no pull request', () => {
+  it('keeps a file comment as a local note when the branch has no pull request', async () => {
     const drafts = stubDrafts();
     const { result } = run();
 
-    act(() => result.current.comments.onSubmit('src/ledger/ledger.ts', null, 'Split this file'));
+    await act(async () => {
+      await result.current.comments.onSubmit('src/ledger/ledger.ts', null, 'Split this file');
+    });
 
     expect(h.noteSubmit).toHaveBeenCalledWith('src/ledger/ledger.ts', null, 'Split this file');
     expect(drafts.addReviewDraft).not.toHaveBeenCalled();
     expect(result.current.comments.fileComposer).toBeUndefined();
   });
 
-  it('keeps a file comment a local note when the branch has a pull request too', () => {
+  it('keeps a file comment a local note when the branch has a pull request too', async () => {
     const drafts = stubDrafts();
     withPullRequest();
     const { result } = run();
 
-    act(() => result.current.comments.onSubmit('src/ledger/ledger.ts', null, 'Split this file'));
+    await act(async () => {
+      await result.current.comments.onSubmit('src/ledger/ledger.ts', null, 'Split this file');
+    });
 
     expect(h.noteSubmit).toHaveBeenCalledWith('src/ledger/ledger.ts', null, 'Split this file');
     expect(drafts.addReviewDraft).not.toHaveBeenCalled();
@@ -518,13 +523,15 @@ describe('useReviewState file-level comments', () => {
     expect(result.current.comments.submitLabel).toBe('Add note');
   });
 
-  it('still saves a line comment as a note when the branch has a pull request', () => {
+  it('still saves a line comment as a note when the branch has a pull request', async () => {
     stubDrafts();
     withPullRequest();
     const { result } = run();
     const anchor = { side: 'new' as const, lineNumber: 12 };
 
-    act(() => result.current.comments.onSubmit('src/ledger/ledger.ts', anchor, 'Guard this'));
+    await act(async () => {
+      await result.current.comments.onSubmit('src/ledger/ledger.ts', anchor, 'Guard this');
+    });
 
     expect(h.noteSubmit).toHaveBeenCalledWith('src/ledger/ledger.ts', anchor, 'Guard this');
   });

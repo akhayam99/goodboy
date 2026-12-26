@@ -1,9 +1,11 @@
+import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { addWorkspace } from './addWorkspace';
 import { checkReconnectCandidate } from './checkReconnectCandidate';
 import { createWorkspace } from './createWorkspace';
 import { createWorkspaceWithFolders } from './createWorkspaceWithFolders';
 import { disconnectWorkspace } from './disconnectWorkspace';
 import { loadDisconnectedWorkspaces } from './loadDisconnectedWorkspaces';
+import { loadWorkspacePermissionDefault } from './loadWorkspacePermissionDefault';
 import { mergeWorkspaces } from './mergeWorkspaces';
 import { reconnectMovedProject } from './reconnectMovedProject';
 import { reconnectWorkspaceById } from './reconnectWorkspaceById';
@@ -22,6 +24,7 @@ type WorkspacesDeps = SliceDeps & {
 };
 
 export const createWorkspacesSlice = ({ set, get, initialState }: WorkspacesDeps) => {
+  const permissionReads = createLatestOnly();
   return {
     addWorkspace: addWorkspace(set, get),
     checkReconnectCandidate: checkReconnectCandidate(get),
@@ -29,6 +32,7 @@ export const createWorkspacesSlice = ({ set, get, initialState }: WorkspacesDeps
     createWorkspaceWithFolders: createWorkspaceWithFolders(set, get),
     disconnectWorkspace: disconnectWorkspace(set, get),
     loadDisconnectedWorkspaces: loadDisconnectedWorkspaces(set),
+    loadWorkspacePermissionDefault: loadWorkspacePermissionDefault({ set, reads: permissionReads }),
     reconnectMovedProject: reconnectMovedProject(set, get),
     reconnectWorkspaceById: reconnectWorkspaceById(set, get),
     mergeWorkspaces: mergeWorkspaces(set, get),
@@ -37,7 +41,11 @@ export const createWorkspacesSlice = ({ set, get, initialState }: WorkspacesDeps
     reloadWorkspace: reloadWorkspace({ set, get }),
     retryWorkspaceFacts: retryWorkspaceFacts({ set, get }),
     setCurrentWorkspace: setCurrentWorkspace(set, get),
-    setWorkspacePermissionDefault: setWorkspacePermissionDefault(set, get),
+    setWorkspacePermissionDefault: setWorkspacePermissionDefault({
+      set,
+      get,
+      reads: permissionReads,
+    }),
     wipeLocalDatabase: wipeLocalDatabase(set, get, initialState),
   };
 };

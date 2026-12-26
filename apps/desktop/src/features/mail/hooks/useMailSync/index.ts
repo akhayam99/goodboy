@@ -1,0 +1,71 @@
+import type { WorkspaceId } from '@goodboy/types';
+import { useEffect, useState } from 'react';
+import { useAppStore } from '../../../../store';
+import { shownMailAccountsOf } from '../../../../store/slices/mail/shownMailAccountsOf';
+import { isMainOrOnlyWindow } from '../../../workspace/isMainOrOnlyWindow';
+import { mailCommands } from '../../mailCommands';
+import { reportMailWatch } from '../../reportMailWatch';
+
+const FOCUS_EVERY_MS = 30 * 1000;
+
+type Params = {
+  readonly workspaceId: WorkspaceId;
+  readonly shownKey: string;
+};
+
+export const useMailSync = ({ workspaceId, shownKey }: Params): void => {
+  const [isMain] = useState(isMainOrOnlyWindow);
+
+  useEffect(() => {
+    void useAppStore.getState().loadMail({ workspaceId });
+  }, [workspaceId, shownKey]);
+
+  useEffect(() => {
+    if (!isMain || shownKey === '') {
+      return;
+    }
+    let isLive = true;
+    void shownMailAccountsOf({ workspaceId }).then(async (shown) => {
+      if (isLive) {
+        await mailCommands
+          .watch({ accounts: shown })
+          .catch((error: unknown) => reportMailWatch({ error, workspaceId }));
+      }
+    });
+    return () => {
+      isLive = false;
+      void mailCommands
+        .watch({ accounts: [] })
+        .catch((error: unknown) => reportMailWatch({ error, workspaceId }));
+    };
+  }, [workspaceId, shownKey, isMain]);
+
+  useEffect(() => {
+    let isLive = true;
+    let unlisten: (() => void) | null = null;
+    const reload = (): void => void useAppStore.getState().loadMail({ workspaceId });
+    void mailCommands.listenChanged({ onChanged: reload }).then((stop) => {
+      if (!isLive) {
+        stop();
+        return;
+      }
+      unlisten = stop;
+    });
+    let focusReadAt = 0;
+    const reloadOnFocus = (): void => {
+      const readAt = useAppStore.getState().mailInboxes[workspaceId]?.readAt ?? 0;
+      const now = Date.now();
+      if (now - Math.max(readAt, focusReadAt) < FOCUS_EVERY_MS) {
+        return;
+      }
+      focusReadAt = now;
+      reload();
+    };
+    window.addEventListener('focus', reloadOnFocus);
+    return () => {
+      isLive = false;
+      unlisten?.();
+      window.removeEventListener('focus', reloadOnFocus);
+    };
+  }, [workspaceId]);
+};

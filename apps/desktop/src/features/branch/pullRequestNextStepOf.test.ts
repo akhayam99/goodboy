@@ -23,6 +23,7 @@ type RowParams = {
   readonly behind?: number;
   readonly isStopOpen?: boolean;
   readonly isOwn?: boolean;
+  readonly askAgain?: ReadonlyArray<string>;
 };
 
 const stepOf = ({
@@ -32,11 +33,12 @@ const stepOf = ({
   behind = 0,
   isStopOpen = false,
   isOwn = true,
+  askAgain = [],
 }: RowParams) => {
   const merged = { ...OPEN, ...facts };
   return pullRequestNextStepOf({
     state,
-    facts: { ...merged, isOwn },
+    facts: { ...merged, isOwn, askAgain },
     readiness: evaluatePrMergeReadiness({ facts: merged }),
     hasReviewer,
     behind,
@@ -52,8 +54,17 @@ describe('pullRequestNextStepOf walks every state of the plan', () => {
     { name: 'waiting on a reviewer', row: { hasReviewer: true }, step: null },
     {
       name: 'changes requested and nothing left to fix, ask for a new look',
-      row: { hasReviewer: true, facts: { review: 'changes_requested' as const } },
+      row: {
+        hasReviewer: true,
+        askAgain: ['omar-t'],
+        facts: { review: 'changes_requested' as const },
+      },
       step: 'requestReview',
+    },
+    {
+      name: 'changes requested, asked again already or a host that has no way to ask',
+      row: { hasReviewer: true, facts: { review: 'changes_requested' as const } },
+      step: null,
     },
     {
       name: 'changes requested while comments still need you, the comment steps own it',

@@ -212,6 +212,28 @@ describe('store contract', () => {
       expect(store.getState().diffComments[SESSION_ID]?.[0]?.id).toBe('fresh');
     });
 
+    it('addDiffComment is done once the comment is saved, also when the list read fails', async () => {
+      const store = useAppStore;
+      const reportError = vi.fn(async () => undefined);
+      const restore = store.getState().reportError;
+      store.setState({ reportError });
+      storySpies.listDiffCommentsForSession.mockRejectedValueOnce(new Error('disk is busy'));
+
+      await store.getState().addDiffComment(SESSION_ID, 'file.ts', 'lgtm');
+
+      expect(storySpies.insertDiffComment).toHaveBeenCalledTimes(1);
+      expect(reportError).toHaveBeenCalledTimes(1);
+      store.setState({ reportError: restore });
+    });
+
+    it('addDiffComment rejects when the comment was not saved', async () => {
+      storySpies.insertDiffComment.mockRejectedValueOnce(new Error('disk is full'));
+
+      await expect(
+        useAppStore.getState().addDiffComment(SESSION_ID, 'file.ts', 'lgtm'),
+      ).rejects.toThrow('disk is full');
+    });
+
     it('deleteDiffComment writes through then refreshes', async () => {
       const store = useAppStore;
       storySpies.listDiffCommentsForSession.mockResolvedValueOnce([]);

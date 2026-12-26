@@ -112,6 +112,8 @@ Rust sends these to the webview with `AppHandle::emit`. A rename in Rust compile
 | `orphans-swept`                                        | `{ count }`                                                                                           | lib.rs                     | monitoring/listenOrphansSwept.ts                   |
 | `clone-progress`                                       | `{ requestId, phase, percent }` of a running clone                                                    | repo_clone.rs              | shared/lib/repoClone/onCloneProgress.ts            |
 | `goodboy://menu`                                       | `{ id }`, to the focused window only                                                                  | app_menu.rs                | app/hooks/useMenuCommands                          |
+| `goodboy://quit-ask`                                   | `{ id, count }` of the agents at work, to the window in front                                         | app_quit.rs                | workspace/appQuit.ts (`AppQuitSheet`)              |
+| `goodboy://quit-stop`                                  | every window stops its agents and answers `app_quit_stopped`                                          | app_quit.rs                | workspace/appQuit.ts (`AppQuitSheet`)              |
 | `query-bridge://mount-command`                         | `{ id, ... }`, answered by `mount_command_result`                                                     | query_bridge/mount.rs      | session/mountQueryBridge                           |
 | `query-bridge://project-materialize`                   | `{ id, runId, sessionId, projectId, projectName, reason }`                                            | query_bridge/project.rs    | session/projectMaterializeBridge.ts                |
 | `bridge://command`                                     | a phone command to run                                                                                | bridge/server.rs           | companion/commandExecutor.ts                       |
@@ -137,6 +139,7 @@ Rust sends these to the webview with `AppHandle::emit`. A rename in Rust compile
 | `transcribe-speakers`                                  | `{ captureId, speakers }` once a call's lines got their speaker labels                                | transcribe/events.rs       | shared/speechModel/transcribeEvents.ts             |
 | `voice-reply-state`                                    | `{ replyId, state, reason? }` of a spoken reply, to the window that asked                             | speak/events.rs            | voice/reply/listenReplyEvents.ts                   |
 | `voice-reply-model`                                    | `{ language, voice, model }`, a voice's download status after every change, to every window           | speak/events.rs            | voice/reply/listenReplyEvents.ts                   |
+| `mail://changed`                                       | `{ accountId }`, at most one every 2 seconds per watched account                                      | mail/commands.rs           | features/mail/mailCommands.ts                      |
 
 ## Git and request state is not on the bus
 

@@ -22,7 +22,7 @@ Goodboy is an agentic development environment (ADE): a desktop app<br>that runs 
 
 <br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-hero-dark.webp"><img src="./docs/readme/readme-hero-light.webp" width="100%" alt="The app page by page: agents, a plan, the changes, a pull request, the board, tasks, the browser, voice and the calendar"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/readme/readme-hero-still-dark.webp"><source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/readme-hero-still-light.webp"><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-hero-dark.webp"><img src="./docs/readme/readme-hero-light.webp" width="100%" alt="The app page by page: agents, a plan, the changes, a pull request, the board, tasks, the browser, voice and the calendar"></picture>
 
 </div>
 

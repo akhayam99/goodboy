@@ -222,6 +222,20 @@ rewrites the DOM of the view it reads. A view opts in by putting
 `ArtifactProse` and `ArtifactDocument` do. `data-find-skip` leaves a region
 out.
 
+A diff draws its files in batches and their code only near the view, so the DOM
+can't be counted there. `DiffView` (outside a drawer) registers a find source
+(`shared/lib/findSources`, `useDiffFindSource`): the names, the hunk headings and
+the lines of every file it lists, read from the whole patch when the bodies load on
+demand (`findLinesOf`). `collectMatches` counts those lines once, in both layouts,
+and adds the text the DOM alone holds: the page around the files, comments and
+unfolded context. A comment counts once its file is drawn. Drawn code carries
+`data-find-line`, a changed file in the rail `data-find-file`, and both are left to
+the source. A jump to a match that isn't drawn mounts the file, opens it, asks for
+its body and shows the line (`DiffReveal.spot`); the marks follow as the diff draws.
+Until the patch is read the bar says "Reading files" and gives no count. If it could
+not be read, the count covers the names and the loaded code and says "not all files
+read".
+
 ## Find in the terminal
 
 A focused terminal keeps ⌘F (`find.view`) for itself: `GenericTerminalPanel` claims the

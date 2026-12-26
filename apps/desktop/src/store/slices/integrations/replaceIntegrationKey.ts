@@ -1,10 +1,12 @@
 import type { WorkspaceId, WorkspaceIntegrationProvider } from '@goodboy/types';
 import { integrationBindingReplaceSecret } from '../../../features/integrations/credentials';
 import { integrationLabel } from '../../../shared/utils/integrationLabel';
+import { toCommandError } from '../../../shared/lib/invokeCommand';
 import { INTEGRATION_KEY_READS } from './integrationKeyReads';
+import { keyFailureLineOf } from './keyFailureLineOf';
 import { markIntegrationKey } from './markIntegrationKey';
 import type { SliceDeps } from '../../slice-types';
-import { verifyReplacementKey, type KeyBinding } from './verifyReplacementKey';
+import { verifyKey, type KeyBinding } from './verifyKey';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -28,9 +30,11 @@ export const replaceIntegrationKey = ({ set, get }: SliceDeps) => {
     const { credentialId } = binding;
     INTEGRATION_KEY_READS.cancel({ key: credentialId });
     try {
-      await verifyReplacementKey({ binding, secret: typed });
-    } catch {
-      throw new Error(`${label} didn't accept this key. Check it and try again.`);
+      await verifyKey({ binding, secret: typed });
+    } catch (error) {
+      throw new Error(keyFailureLineOf({ label, failure: toCommandError(error).failure }), {
+        cause: error,
+      });
     }
     try {
       await integrationBindingReplaceSecret({ workspaceId, provider, credentialId, secret: typed });
@@ -38,6 +42,6 @@ export const replaceIntegrationKey = ({ set, get }: SliceDeps) => {
       throw new Error(`Couldn't save the key in your Mac's keychain. Try again.`);
     }
     INTEGRATION_KEY_READS.cancel({ key: credentialId });
-    markIntegrationKey({ set, credentialId, isPresent: true });
+    markIntegrationKey({ set, credentialId, status: 'works' });
   };
 };

@@ -2,11 +2,12 @@
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type WorkspaceId } from '@goodboy/types';
+import { aWorkspace } from '@goodboy/types/testing';
 
 type WorkspaceChange = {
   readonly kind: 'workspace';
   readonly workspaceId: WorkspaceId;
-  readonly key: 'auto.level' | 'overrides';
+  readonly key: 'auto.level' | 'overrides' | 'permissionDefault';
 };
 
 type BusChange = { readonly kind: 'setting'; readonly key: string } | WorkspaceChange;
@@ -143,6 +144,31 @@ describe('a setting saved in another window', () => {
     await vi.waitFor(() => expect(loadWorkspaceOverrides).toHaveBeenCalledWith(HARBORLINE));
     expect(loadWorkspaceValue).toHaveBeenCalledWith({ workspaceId: HARBORLINE, key: 'auto.level' });
     expect(storySpies.getSetting).not.toHaveBeenCalled();
+  });
+
+  it('tells the other window that new sessions are Read only now, and that window shows it', async () => {
+    const workspace = aWorkspace({ id: HARBORLINE, defaultPermissionMode: 'bypassPermissions' });
+    useAppStore.setState({ workspaces: [workspace] });
+    await useAppStore
+      .getState()
+      .setWorkspacePermissionDefault({ workspaceId: HARBORLINE, mode: 'plan' });
+    expect(bus.announced).toEqual([
+      { kind: 'workspace', workspaceId: HARBORLINE, key: 'permissionDefault' },
+    ]);
+
+    useAppStore.setState({ workspaces: [workspace] });
+    storySpies.getWorkspaceById.mockResolvedValueOnce({
+      ...workspace,
+      defaultPermissionMode: 'plan',
+    });
+    await listenSettingChanges();
+    bus.handlers.forEach((handler) =>
+      handler({ kind: 'workspace', workspaceId: HARBORLINE, key: 'permissionDefault' }),
+    );
+
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().workspaces[0]?.defaultPermissionMode).toBe('plan'),
+    );
   });
 
   it('stops following once the listener is removed', async () => {

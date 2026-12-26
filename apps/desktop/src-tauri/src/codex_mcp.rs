@@ -1,3 +1,4 @@
+use std::path::Path;
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
@@ -39,15 +40,22 @@ pub(crate) fn parse_codex_list(text: &str) -> Option<Vec<McpServer>> {
 }
 
 pub(crate) fn status_of() -> McpStatus {
+    status_in("codex", None)
+}
+
+pub(crate) fn status_in(binary: &str, dir: Option<&Path>) -> McpStatus {
     let reason_only = |reason| McpStatus {
         servers: Vec::new(),
         reason: Some(reason),
     };
-    if crate::path_env::which("codex").is_none() {
+    if crate::path_env::which(binary).is_none() {
         return reason_only("not_installed");
     }
-    let mut command = crate::path_env::command("codex");
+    let mut command = crate::path_env::command(binary);
     command.args(["mcp", "list", "--json"]);
+    if let Some(dir) = dir {
+        command.current_dir(dir);
+    }
     let Ok(output) = crate::proc::probe::run(command, Instant::now() + LIST_TIMEOUT) else {
         return reason_only("spawn_failed");
     };

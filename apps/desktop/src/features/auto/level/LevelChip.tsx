@@ -10,6 +10,8 @@ import {
 import { ComposerSetting } from '../../../shared/components/ComposerSurface/ComposerSetting';
 import { FactButton } from '../../../shared/components/SettingChip/FactButton';
 import { useIsSettingFact } from '../../../shared/components/SettingChip/settingLookContext';
+import type { ModeHold } from '../../../shared/hooks/useModeHold';
+import { modeHoldLineOf } from '../../permissions/modeHoldLineOf';
 import { LevelMenu } from './LevelMenu';
 import { LevelThermometer } from './LevelThermometer';
 import { LEVEL_COPY, LEVEL_TITLE, levelLabelOf } from './levelCopy';
@@ -22,6 +24,7 @@ type Props = {
   readonly value: AutoLevel;
   readonly reach: string | null;
   readonly pullRequestFrom?: PullRequestFrom | null;
+  readonly hold?: ModeHold | null;
   readonly isDisabled: boolean;
   readonly hasShortcut: boolean;
   readonly isChanged?: boolean;
@@ -35,6 +38,7 @@ export const LevelChip = ({
   value,
   reach,
   pullRequestFrom = null,
+  hold = null,
   isDisabled,
   hasShortcut,
   isChanged = false,
@@ -50,11 +54,14 @@ export const LevelChip = ({
   const isFact = useIsSettingFact();
   const copy = LEVEL_COPY[value];
   const label = levelLabelOf({ level: value });
+  const holdLine = hold === null ? null : modeHoldLineOf({ level: value, hold });
+  const tooltip = holdLine ?? copy.help;
   const menu = (
     <LevelMenu
       value={value}
       reach={reach}
       pullRequestFrom={pullRequestFrom}
+      hold={hold}
       isDisabled={isDisabled}
       hasShortcut={hasShortcut}
       notice={notice}
@@ -76,7 +83,7 @@ export const LevelChip = ({
         icon={<LevelThermometer level={value} />}
         value={<span className="tabular-nums">{value}</span>}
         isChanged={isChanged}
-        tooltip={copy.help}
+        tooltip={tooltip}
         {...(hasShortcut && { shortcut: 'session.permissions' as const })}
       >
         {menu}
@@ -102,7 +109,7 @@ export const LevelChip = ({
       className="rounded-lg border-0 bg-subtle ring-1 ring-border-soft"
       trigger={
         hasShortcut ? (
-          <Tooltip content={copy.help} shortcut="session.permissions" isSuppressed={dropdown.open}>
+          <Tooltip content={tooltip} shortcut="session.permissions" isSuppressed={dropdown.open}>
             {trigger}
           </Tooltip>
         ) : (

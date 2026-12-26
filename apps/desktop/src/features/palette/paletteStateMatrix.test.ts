@@ -68,6 +68,9 @@ const AGENT: AgentFacts = {
   hiddenModels: null,
   canMoveToAuto: true,
   isAdopted: false,
+  noun: 'Implementer',
+  isRun: false,
+  liveCount: 0,
   autoRest: null,
 };
 

@@ -18,7 +18,7 @@ import {
   seedAutoSession,
   seedAutoTree,
 } from '@goodboy/db/test-helpers/auto-seeds';
-import { insertSettingIfAbsent, upsertWorkflow } from '@goodboy/db';
+import { insertSettingIfAbsent, setWorkspacePermissionDefault, upsertWorkflow } from '@goodboy/db';
 import { anAgent } from '@goodboy/types/testing';
 import {
   brandId,
@@ -98,6 +98,20 @@ describe('autoSystemPromptOf', () => {
 
     expect(first).toContain('Initiative 1 of 5');
     expect(second).toContain('Initiative 4 of 5');
+  });
+
+  it('tells the Lead that nothing can be written when new sessions are Read only', async () => {
+    const free = await promptOf({ sessionId: AUTO_SEED_SESSION });
+    await setWorkspacePermissionDefault({
+      db: storySqlite(),
+      id: brandId<WorkspaceId>({ value: 'workspace-harborline' }),
+      mode: 'plan',
+    });
+    const held = await promptOf({ sessionId: AUTO_SEED_SESSION });
+
+    expect(free).not.toContain('READ ONLY.');
+    expect(held).toContain('READ ONLY.');
+    expect(held).toContain('Initiative 1 of 5');
   });
 
   it('fails the prompt instead of guessing a level for a session it cannot read', async () => {

@@ -30,3 +30,17 @@ export const windowCloseCopyOf = ({ count, isStuck }: Params): WindowCloseCopy =
     confirmLabel: `Stop ${work}`,
   };
 };
+
+type QuitParams = Pick<Params, 'count'>;
+
+export const appQuitCopyOf = ({ count }: QuitParams): WindowCloseCopy => {
+  const work = count === 1 ? '1 agent' : `${count} agents`;
+  return {
+    title: `${work} still at work`,
+    description:
+      count === 1
+        ? 'Quit stops it. What it wrote is kept, and Continue picks it up when you are back.'
+        : 'Quit stops them. What they wrote is kept, and Continue picks them up when you are back.',
+    confirmLabel: `Stop ${work} and quit`,
+  };
+};

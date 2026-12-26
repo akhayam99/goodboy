@@ -38,7 +38,10 @@ Rows are a CSS grid with `role="grid"`, never a table.
 
 1. Click a line number to comment; drag or shift-click to cover a range. The
    composer and the threads sit under the last line of the range.
-2. ⌘Enter saves, Escape cancels.
+2. ⌘Enter saves, Escape cancels. The composer closes when the save is done, not
+   before: a failed save keeps the box and the text with the reason under it
+   (`NewCommentComposer`). A box closed during the save tells a failure in a notice.
+   `Ask agent` closes it only when an agent got the question.
 3. `+ Add note` on a line saves the note with the project and branch of the active
    mount (`diff_comments.project_id` and `branch`, m223).
 

@@ -28,6 +28,12 @@ describe('wizardCta', () => {
     );
   });
 
+  it('asks for the default while several agents are ready and none is picked', () => {
+    expect(ctaOf({ step: 'agents', readyCount: 2, isDefaultOpen: true }).reason).toBe(
+      'Make one agent the default to continue.',
+    );
+  });
+
   it('relabels the primary Retry after a failure', () => {
     expect(ctaOf({ step: 'agents', hasFailed: true }).primary).toBe('Retry');
   });

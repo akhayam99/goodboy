@@ -1,5 +1,5 @@
 import { MODE_COPY } from '../../permissions/modeCopy';
-import { startLimitAmountsOf } from '../actions/startOptions';
+import { DEFAULT_START_ACCESS, startLimitAmountsOf } from '../actions/startOptions';
 import { START_STOPS_CHOICES, stopsOfAutoLevel } from '../actions/startStops';
 import { startActionIdOf } from '../actions/phoneActionIds';
 import { MAX_GOAL_LENGTH, startsLeftToday } from '../actions/startState';
@@ -15,7 +15,7 @@ const ACCESS_CHOICES: ReadonlyArray<StartAccessChoice> = [
   {
     access: 'askFirst',
     label: MODE_COPY.default.label,
-    promise: MODE_COPY.default.promise,
+    promise: 'Follows the mode and level of the workspace.',
   },
   {
     access: 'editsAllowed',
@@ -46,7 +46,7 @@ export const startOfferOf = ({ scope, now }: Params): StartOffer => {
     projects: scope.projects,
     kinds,
     accessChoices: ACCESS_CHOICES,
-    defaultAccess: 'askFirst',
+    defaultAccess: DEFAULT_START_ACCESS,
     stopsChoices: START_STOPS_CHOICES,
     defaultStops: stopsOfAutoLevel({ level: scope.defaultLevel }),
     limitAmounts: startLimitAmountsOf({ defaultUsd: scope.defaultLimitUsd }),

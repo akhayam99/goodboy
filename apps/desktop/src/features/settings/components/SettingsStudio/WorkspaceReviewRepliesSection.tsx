@@ -20,7 +20,12 @@ import {
   REPLY_TEMPLATE_NO_CHANGE_DEFAULT,
   replySettingsOf,
 } from '../../../resolve/replySettings';
-import { COMMIT_STYLE_LABEL, VOICE_LABEL, VOICE_SAMPLE } from '../../../resolve/replySettingsCopy';
+import {
+  COMMIT_STYLE_LABEL,
+  REPLY_TONE_LABEL,
+  VOICE_LABEL,
+  VOICE_SAMPLE,
+} from '../../../resolve/replySettingsCopy';
 import { ReplyPreview } from './ReplyPreview';
 import { ReplyStyleNoteField } from './ReplyStyleNoteField';
 import { ReplyTemplatesBand } from './ReplyTemplatesBand';
@@ -132,7 +137,7 @@ export const WorkspaceReviewRepliesSection = ({ workspaceId }: Props) => {
       <Band inset="content" label="How replies read" ariaLabel="How replies read" headingLevel={2}>
         <WorkspaceFieldRow workspaceId={workspaceId} field="replyVoice">
           <SegmentedTabs
-            ariaLabel={NAMES.replyVoice}
+            ariaLabel={REPLY_TONE_LABEL}
             size="sm"
             value={voiceSave.value}
             options={REPLY_VOICES.map((voice) => ({

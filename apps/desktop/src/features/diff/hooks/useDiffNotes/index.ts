@@ -63,15 +63,7 @@ export const useDiffNotes = ({ sessionId }: Params): DiffComments => {
       composerLabel: 'Comment',
       allowFileLevel: true,
       onSubmit: (filePath, anchor, body) =>
-        void addDiffComment(sessionId, filePath, body, anchor ?? undefined).catch(
-          (error: unknown) =>
-            reportError({
-              recovery: CHECK_STATE,
-              title: "Couldn't save the comment",
-              error,
-              sessionId,
-            }),
-        ),
+        addDiffComment(sessionId, filePath, body, anchor ?? undefined),
       onAskAgent: askAgent,
       onReopen: (id) =>
         void reopenDiffComment(sessionId, id).catch((error: unknown) =>

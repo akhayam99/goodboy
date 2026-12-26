@@ -32,7 +32,7 @@ describe('modeCell', () => {
   it('gives the reason when a mode only partly holds', () => {
     expect(modeCell({ provider: 'opencode', mode: 'plan' })).toMatchObject({
       glyph: '≈',
-      detail: 'Edits are blocked, shell commands still run',
+      detail: 'Reads and searches only, no shell commands',
     });
   });
 });

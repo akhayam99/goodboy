@@ -252,7 +252,10 @@ describe('integration commands', () => {
     });
 
     expect(step?.status).toBe('done');
-    expect(checkIntegrationKey).toHaveBeenCalledExactlyOnceWith({ credentialId: CREDENTIAL });
+    expect(checkIntegrationKey).toHaveBeenCalledExactlyOnceWith({
+      workspaceId: store.getState().currentWorkspaceId,
+      credentialId: CREDENTIAL,
+    });
   });
 
   it('refuses a tool that is not connected', async () => {

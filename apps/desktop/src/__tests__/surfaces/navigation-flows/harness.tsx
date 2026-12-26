@@ -134,7 +134,6 @@ const BRIDGE: Readonly<Record<string, unknown>> = {
 
 const SELECTS: ReadonlyArray<readonly [RegExp, unknown]> = [
   [/FROM history_plans /, []],
-  [/FROM session_dock_grids /, []],
   [/^SELECT value FROM workspace_values WHERE workspace_id = \? AND key = \?$/, []],
   [/FROM voice_(threads|history) /, []],
   [/SELECT MAX\(ordinal\) as max_ordinal FROM session_workflows/, [{ max_ordinal: null }]],
@@ -808,6 +807,7 @@ export const installNavigationHooks = (): void => {
     configure({ asyncUtilTimeout: WAIT.timeout });
     useAppStore = await importStore();
     await Promise.all([
+      import('../../../features/branch/components/BranchPage'),
       import('../../../features/settings/components/SettingsStudio'),
       import('../../../app/components/HelpStudio'),
       import('../../../features/workspace/components/WorkspaceLinkStudio'),

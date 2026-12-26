@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Input, SegmentedTabs, formatError } from '@goodboy/ui';
-import type { WorkflowRules, WorkflowSpendLimitMode, WorkspaceId } from '@goodboy/types';
+import { Input, formatError } from '@goodboy/ui';
+import type { WorkflowRules, WorkspaceId } from '@goodboy/types';
 import { SettingRow } from '../../../settings/settingRow';
 import { useLimitAmountDraft } from '../../../../shared/hooks/useLimitAmountDraft';
 import { NAMES } from '../../../../shared/utils/names';
@@ -17,21 +17,11 @@ type ApplyParams = {
   readonly usd: number | null;
 };
 
-type ModeParams = {
-  readonly mode: WorkflowSpendLimitMode;
-};
-
-const MODE_OPTIONS = [
-  { value: 'pause', label: 'Pause the run' },
-  { value: 'notify', label: 'Warn only' },
-] as const;
-
 const LABEL = NAMES.spendCap;
-const HELP = 'For each new run.';
+const HELP = 'A new run pauses at this amount.';
 
 export const DefaultLimitSetting = ({ workspaceId, rules, patch }: Props) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [modeError, setModeError] = useState<string | null>(null);
   const apply = async ({ usd }: ApplyParams): Promise<string | null> => {
     try {
       await patch({ spendLimitUsd: usd });
@@ -47,15 +37,7 @@ export const DefaultLimitSetting = ({ workspaceId, rules, patch }: Props) => {
     failureTitle: "Couldn't change the limit for new runs",
     apply,
   });
-  const setMode = async ({ mode }: ModeParams) => {
-    setModeError(null);
-    try {
-      await patch({ spendLimitMode: mode });
-    } catch (error) {
-      setModeError(`Couldn't change it. ${formatError(error)}`);
-    }
-  };
-  const error = draft.error ?? modeError;
+  const { error } = draft;
   const stored = rules.spendLimitUsd === null ? '' : String(rules.spendLimitUsd);
   return (
     <SettingRow
@@ -96,13 +78,6 @@ export const DefaultLimitSetting = ({ workspaceId, rules, patch }: Props) => {
             className="w-20"
           />
         </form>
-        <SegmentedTabs
-          size="sm"
-          ariaLabel="At the limit"
-          options={MODE_OPTIONS}
-          value={rules.spendLimitMode}
-          onChange={(mode) => void setMode({ mode })}
-        />
       </div>
     </SettingRow>
   );

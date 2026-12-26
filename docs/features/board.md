@@ -61,7 +61,7 @@ Merge several pull requests, across sessions and repositories, with one gesture.
 
 Nothing merges until you start the train, and it stops when you say so.
 
-**Merge when green**, in the branch page menu while checks run, hands the merge to GitHub: it merges the reviewed head once every check passes. **Cancel auto-merge** takes it back.
+**Merge when green**, a button on the branch page while only checks are missing, hands the merge to GitHub: it merges the reviewed head once every check passes. **Cancel auto-merge** takes it back.
 
 ### Stage board
 

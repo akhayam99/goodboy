@@ -4,6 +4,9 @@ case "$1" in
   --version)
     fake_version "agy 1.1.9"
     ;;
+  --help)
+    printf 'Usage of agy:\n  --mode\n  --sandbox\n  --settings\n'
+    ;;
   models)
     case "$fake_mode" in
       empty-models)

@@ -4,6 +4,7 @@ import {
   customRunOf,
   providerFlags,
   resolveStoredModelSelection,
+  classifyProviderError,
 } from '@goodboy/core/providers';
 import { turnReducer } from '@goodboy/core/turn';
 import { updateSessionState } from '@goodboy/db';
@@ -126,6 +127,7 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
     mountRoots: (get().sessionMounts[sessionId] ?? []).flatMap((view) =>
       view.worktreePath === null ? [] : [view.worktreePath],
     ),
+    isReadOnly: claudeFlags.permissionMode === 'plan',
   });
   const childGuard = ctx.childTurn?.guard ?? null;
   const launchGuard = childGuard === null ? null : launchGuardRulesOf({ guard: childGuard });
@@ -153,7 +155,8 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
     const isTerminalStreamFailure =
       rawEvent.kind === 'error' &&
       progress.streamFailure === null &&
-      turnFailureReasonOf({ message: rawEvent.message }) !== null;
+      (turnFailureReasonOf({ message: rawEvent.message }) !== null ||
+        classifyProviderError({ message: rawEvent.message }).kind === 'read_only_unheld');
     if (isTerminalStreamFailure) {
       progress.streamFailure = rawEvent.message;
     }

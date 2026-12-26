@@ -66,6 +66,8 @@ import {
 import { pullRequestDetailOf } from './pullRequestDetailOf';
 import { pullRequestReadOf } from './pullRequestReadOf';
 import { numberedPullRequestOf } from './numberedPullRequestOf';
+import { ASK_AGAIN_ACTION } from './askAgainAction';
+import { requestReviewersOf } from './requestReviewersOf';
 import { writeAutoMerge } from './writeAutoMerge';
 import { writePullRequest } from './writePullRequest';
 import { VERBS } from '../../../shared/utils/verbs';
@@ -355,7 +357,7 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
     doneLabel: ({ facts }) => `${numberLabel({ facts })} merges when its checks pass.`,
     confirm: ({ facts }) => ({
       title: `Merge ${numberLabel({ facts })} when its checks pass?`,
-      description: 'Merges once every check passes. Cancel auto-merge stops it.',
+      description: 'GitHub merges once checks pass. Cancel auto-merge stops it.',
       confirmLabel: NAMES.mergeWhenGreen,
       role: 'primary',
       choice: {
@@ -368,7 +370,7 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
       writeAutoMerge({
         facts,
         env,
-        unsupported: "This pull request can't merge when green",
+        unsupported: "This pull request can't merge by itself",
         write: ({ port }) =>
           port.mergeWhenGreen?.({
             method: isMergeMethod(choice) ? choice : defaultMergeMethod({ facts }),
@@ -438,6 +440,7 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
       });
     },
   },
+  ASK_AGAIN_ACTION,
   {
     id: 'pullRequest.convertToDraft',
     label: 'Convert to draft',
@@ -586,6 +589,7 @@ export const PULL_REQUEST_KIND: ObjectKindDefinition<PullRequestActionTarget, Pu
       ...pullRequestChecksOf({ host, detail, view }),
       comments: detail?.comments ?? [],
       reviews: detail?.reviews ?? [],
+      reviewers: requestReviewersOf({ detail, view }),
       viewer: pullRequestViewerOf({ host, state }),
       writeInFlight:
         claim === null || pr === null

@@ -322,25 +322,27 @@ describe('the palette Go to rows', () => {
       ['Home', 'place.1'],
       ['Board', 'place.2'],
       ['Tasks', 'place.3'],
+      ['Mail', undefined],
       ['Chat', 'place.4'],
       ['Calendar', 'place.5'],
       ['Workspace', undefined],
       ['Voice', undefined],
-      ['Workflows', 'place.6'],
     ]);
   });
 });
 
 describe('the palette rows that name the voice', () => {
-  it('give the Voice destination and the reply voice setting different labels', () => {
+  it('never give two rows the same label, and call the tone of replies a tone', () => {
     const { result } = renderHook(() => useCommandEntries(), { wrapper });
 
     const labels = result.current
       .map((entry) => entry.label)
       .filter((label) => label.toLowerCase().includes('voice'));
 
-    expect(labels).toEqual(expect.arrayContaining(['Voice', 'Reply voice']));
+    expect(labels).toEqual(expect.arrayContaining(['Voice']));
+    expect(labels).not.toContain('Reply voice');
     expect(new Set(labels).size).toBe(labels.length);
+    expect(result.current.map((entry) => entry.label)).toContain('Reply tone');
   });
 });
 

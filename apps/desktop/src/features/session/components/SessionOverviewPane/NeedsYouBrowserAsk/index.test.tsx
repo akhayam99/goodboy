@@ -25,6 +25,7 @@ const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
 const IDLE_HOLD: PointerHold = {
   isHeld: false,
   handlers: {
+    ref: () => undefined,
     onPointerEnter: () => undefined,
     onPointerLeave: () => undefined,
     onPointerDown: () => undefined,

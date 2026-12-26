@@ -8,6 +8,8 @@ import {
 import { ICON_SIZE, SelectableRow, cn } from '@goodboy/ui';
 import { GitPullRequestArrow } from '@goodboy/ui/icons';
 import { shortcutGlyphs } from '../../../shared/keyboard/registry';
+import type { ModeHold } from '../../../shared/hooks/useModeHold';
+import { modeHoldLineOf } from '../../permissions/modeHoldLineOf';
 import { LevelThermometer } from './LevelThermometer';
 import { LEVEL_COPY, LEVEL_TITLE } from './levelCopy';
 
@@ -19,6 +21,7 @@ type Props = {
   readonly value: AutoLevel;
   readonly reach: string | null;
   readonly pullRequestFrom?: PullRequestFrom | null;
+  readonly hold?: ModeHold | null;
   readonly isDisabled: boolean;
   readonly hasShortcut: boolean;
   readonly notice?: ReactNode;
@@ -29,6 +32,7 @@ export const LevelMenu = ({
   value,
   reach,
   pullRequestFrom = null,
+  hold = null,
   isDisabled,
   hasShortcut,
   notice,
@@ -37,6 +41,7 @@ export const LevelMenu = ({
   const [hovered, setHovered] = useState<AutoLevel | null>(null);
   const shown = hovered ?? value;
   const isPreview = shown !== value;
+  const holdLine = hold === null ? null : modeHoldLineOf({ level: shown, hold });
   return (
     <div className="flex flex-col gap-2 p-2">
       <div className="flex items-center justify-between px-2 pt-1 text-meta text-faint-foreground">
@@ -82,6 +87,7 @@ export const LevelMenu = ({
       >
         {LEVEL_COPY[shown].help}
       </p>
+      {holdLine === null ? null : <p className="px-2 text-meta text-foreground">{holdLine}</p>}
       {pullRequestFrom === null ? null : (
         <p
           data-level-pull-request={shown}

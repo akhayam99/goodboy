@@ -11,6 +11,7 @@ import {
 } from '@goodboy/ui';
 import type { FileDiff } from '@goodboy/types';
 import { splitPath } from '../../lib/fileStatus';
+import { PATH_SPOT } from '../../lib/findSpotOf';
 import { FileStatusMark } from '../FileStatusMark';
 import { fileCardOf } from '../../lib/fileCardOf';
 import type { ViewedState } from '../../lib/reviewedFiles';
@@ -30,7 +31,11 @@ type Props = {
   readonly isCompact?: boolean;
 };
 
-const STALE_TIP = 'Changed since you viewed it';
+const VIEWED_TIP: Partial<Record<ViewedState, string>> = {
+  stale: 'Changed since you viewed it',
+  checking: 'Checking if it changed since you viewed it',
+  unread: "Its text couldn't be read, so it can't be marked yet",
+};
 
 const FILE_HEADER_PX = 44;
 
@@ -51,6 +56,7 @@ export const FileHeader = ({
   const { dir, name } = splitPath(file.path);
   const isViewed = viewed === 'viewed';
   const isStale = viewed === 'stale';
+  const viewedTip = viewed === null ? undefined : VIEWED_TIP[viewed];
   const target: DiffFileActionTarget = {
     kind: 'diffFile',
     facts: { path: file.path, onOpenInEditor, onShowWhole },
@@ -89,23 +95,28 @@ export const FileHeader = ({
         <FileStatusMark status={file.status} />
         <FactCard card={fileCardOf({ file })}>
           <span dir="rtl" className="min-w-0 flex-1 truncate text-left text-code">
-            <bdi dir="ltr">
+            <bdi dir="ltr" data-find-line={PATH_SPOT}>
               <span className="text-faint-foreground">{dir}</span>
               <span className="text-foreground">{name}</span>
             </bdi>
           </span>
         </FactCard>
-        <span className="shrink-0 text-meta tabular-nums">
+        <span data-find-skip="" className="shrink-0 text-meta tabular-nums">
           {file.additions > 0 ? <span className="text-success">+{file.additions}</span> : null}
           {file.additions > 0 && file.deletions > 0 ? ' ' : null}
           {file.deletions > 0 ? <span className="text-danger">−{file.deletions}</span> : null}
         </span>
       </button>
       {onToggleViewed === null ? null : (
-        <Tooltip content={STALE_TIP} isSuppressed={!isStale} anchorClassName="shrink-0">
-          <span className="inline-flex">
+        <Tooltip
+          content={viewedTip ?? ''}
+          isSuppressed={viewedTip === undefined}
+          anchorClassName="shrink-0"
+        >
+          <span data-find-skip="" className="inline-flex">
             <Checkbox
               checked={isViewed}
+              disabled={viewed === 'checking' || viewed === 'unread'}
               onChange={onToggleViewed}
               label={
                 <>
@@ -123,7 +134,13 @@ export const FileHeader = ({
           content={commentCount > 0 ? `Comment, ${commentCount} open` : 'Comment'}
           anchorClassName="shrink-0"
         >
-          <Button size="sm" variant="ghost" data-file-comment-trigger="" onClick={onCommentOnFile}>
+          <Button
+            size="sm"
+            variant="ghost"
+            data-file-comment-trigger=""
+            data-find-skip=""
+            onClick={onCommentOnFile}
+          >
             Comment
           </Button>
         </Tooltip>

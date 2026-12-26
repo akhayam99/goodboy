@@ -21,6 +21,7 @@ const slots: ReadonlyArray<ContextSlot> = [
 const createTask = vi.fn<LeadStartPorts['createTask']>(async () => NEW);
 const carryOf = vi.fn<LeadStartPorts['carryOf']>(async () => ({
   level: null,
+  mode: 'plan',
   limitUsd: 4,
   guidance: 'Keep it small.',
 }));
@@ -89,11 +90,12 @@ describe('startLeadFromNotes', () => {
     expect(openTask).toHaveBeenCalledWith({ sessionId: NEW });
   });
 
-  it('carries the cap and the guidance to the new Lead', async () => {
+  it('carries the cap, the guidance and Read only to the new Lead', async () => {
     await startLeadFromNotes({ sessionId: OLD, goal: 'Ship Northwind exports.', ports });
 
     expect(startLead.mock.calls[0]?.[0].carry).toEqual({
       level: null,
+      mode: 'plan',
       limitUsd: 4,
       guidance: 'Keep it small.',
     });

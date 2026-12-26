@@ -12,6 +12,75 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.67.0
+
+This release adds Mail: a page that shows the mail that needs you, apart from the rest, with the next step ready.
+
+This version updates your data in one direction. To go back to 0.66, restore the backup Goodboy made before updating.
+
+### New
+
+#### Mail
+<!-- gb area=app image=mail pr=2948 -->
+
+You can now read your mailbox in Goodboy. Press ⌘K, type Mail and connect Gmail or iCloud with an app password. For you holds what waits for you, Good to know the facts of the day, and Put away newsletters and notices, in groups you can hide.
+
+We wanted your mail to say what to do, not how much there is. Goodboy never sends, moves or deletes a mail.
+
+#### The next step of a mail
+<!-- gb area=app pr=2948 -->
+
+Each mail offers the one job it calls for. Goodboy drafts a reply you edit and saves it in your drafts, reviews a GitHub pull request, checks your code before you answer, or adds a bill to Your list with a reminder.
+
+#### Check sender
+<!-- gb area=app pr=2948 -->
+
+Press Check sender and Goodboy says who signed a mail, how old the domain is and where its links go. A mail that imitates someone you write to stays closed, and so does a mail with a code until you press Show text.
+
+## Goodboy v0.66.12
+
+This release makes the app keep its word: Read only holds, Quit asks first, and a comment or a tick in a diff is never lost or wrong.
+
+### New
+
+#### Quit asks when agents are at work
+<!-- gb area=agents pr=2947 -->
+
+Press ⌘Q while agents work and Goodboy says how many. Stop them and quit, or cancel. What they wrote is kept, and **Continue** picks them up when you are back. With no agent at work it closes at once. Quit from the Dock does not ask.
+
+#### Ask a reviewer to look again
+<!-- gb area=review pr=2947 -->
+
+After you fix what a reviewer asked for, press **Ask again** at the top of the pull request or beside that person's name. A failed GitHub check has **Run again** on its row. Both work on GitHub.
+
+#### Change where a pull request goes
+<!-- gb area=review pr=2947 -->
+
+The words "into main" under the title are a button on your own pull request. Pick another branch, and **Undo** takes it back. This works on GitHub and GitLab.
+
+### Improved
+
+#### Read only holds at every level
+<!-- gb area=agents pr=2947 -->
+
+Pick Read only for new sessions and no run writes files or runs commands, whatever its level. Each provider now has to hold it: one that can't does not start, and the next in your order takes over. One exception stays: a command you always allow in Claude's own settings. If you never picked a mode, nothing changes.
+
+#### Accounts tell the truth
+<!-- gb area=integrations pr=2947 -->
+
+A key that ended shows **Key refused** in red and its page takes a new one. With no network the last answer stays. A new key that fails says why, and each form asks for the rights Goodboy needs.
+
+### Fixed
+- Fixed files that stayed marked as viewed after they changed, so old marks go away once. <!-- gb area=review pr=2947 -->
+- Fixed the text of a comment that was lost when it could not be saved. <!-- gb area=review pr=2947 -->
+- Fixed find in a diff, which skipped files further down the page. <!-- gb area=review pr=2947 -->
+- Fixed a delete question that did not say a whole run stops and its chat goes. <!-- gb area=agents pr=2947 -->
+- Fixed the first agent in setup, which was always Claude when it was ready. <!-- gb area=providers pr=2947 -->
+- Fixed a reminder moved to the next morning on a Friday, which rang on Saturday. <!-- gb area=app pr=2947 -->
+- Fixed settings that had no effect in a new run: they are gone from the page. <!-- gb area=settings pr=2947 -->
+- Fixed a session page that did not show the next thing to do after you answered the last question. <!-- gb area=sessions pr=2947 -->
+- Fixed release notes in the app that showed asterisks around the name of a button. <!-- gb area=app pr=2947 -->
+
 ## Goodboy v0.66.11
 
 This release makes talking to Goodboy clearer: it shows each step, opens sites by their name, and goes on when a provider is out.

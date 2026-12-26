@@ -13,7 +13,6 @@ enum Native {
     Hide,
     HideOthers,
     ShowAll,
-    Quit,
     Undo,
     Redo,
     Cut,
@@ -37,6 +36,7 @@ struct Command {
 enum Row {
     Command(Command),
     Native(Native),
+    Quit,
     Separator,
 }
 
@@ -62,6 +62,10 @@ const fn native(item: Native) -> Row {
 
 const SEPARATOR: Row = Row::Separator;
 
+const QUIT_ID: &str = "app.quit";
+
+const QUIT_COMBO: &str = "cmd+KeyQ";
+
 const APP_ROWS: &[Row] = &[
     native(Native::About),
     command("menu.checkForUpdates", "Check for Updates…", None),
@@ -74,7 +78,7 @@ const APP_ROWS: &[Row] = &[
     native(Native::HideOthers),
     native(Native::ShowAll),
     SEPARATOR,
-    native(Native::Quit),
+    Row::Quit,
 ];
 
 const FILE_ROWS: &[Row] = &[
@@ -252,7 +256,6 @@ fn native_item<R: Runtime>(
         Native::Hide => PredefinedMenuItem::hide(app, None),
         Native::HideOthers => PredefinedMenuItem::hide_others(app, None),
         Native::ShowAll => PredefinedMenuItem::show_all(app, None),
-        Native::Quit => PredefinedMenuItem::quit(app, None),
         Native::Undo => PredefinedMenuItem::undo(app, None),
         Native::Redo => PredefinedMenuItem::redo(app, None),
         Native::Cut => PredefinedMenuItem::cut(app, None),
@@ -276,6 +279,13 @@ fn append_row<R: Runtime>(app: &AppHandle<R>, submenu: &Submenu<R>, row: Row) ->
             command.combo,
         )?),
         Row::Native(item) => submenu.append(&native_item(app, item)?),
+        Row::Quit => submenu.append(&MenuItem::with_id(
+            app,
+            QUIT_ID,
+            format!("Quit {}", app.package_info().name),
+            true,
+            Some(QUIT_COMBO),
+        )?),
         Row::Separator => submenu.append(&PredefinedMenuItem::separator(app)?),
     }
 }
@@ -307,9 +317,13 @@ pub fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     Ok(menu)
 }
 
-pub fn install<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+pub fn install(app: &AppHandle) -> tauri::Result<()> {
     app.set_menu(build_menu(app)?)?;
     app.on_menu_event(|app, event| {
+        if event.id().as_ref() == QUIT_ID {
+            crate::app_quit::request(app);
+            return;
+        }
         let Some(id) = command_id(event.id().as_ref()) else {
             return;
         };
@@ -499,7 +513,14 @@ mod tests {
             .collect();
         let unique: HashSet<Native> = natives.iter().copied().collect();
         assert_eq!(natives.len(), unique.len());
-        assert!(natives.contains(&Native::Quit));
+    }
+
+    #[test]
+    fn quits_through_the_ask_and_never_through_the_native_item() {
+        assert_eq!(APP_ROWS.last(), Some(&Row::Quit));
+        assert!(is_valid_combo(QUIT_COMBO));
+        assert_eq!(command_id(QUIT_ID), None);
+        assert!(commands().all(|command| command.combo != Some(QUIT_COMBO)));
     }
 
     #[test]

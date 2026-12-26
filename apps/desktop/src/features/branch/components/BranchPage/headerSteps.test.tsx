@@ -8,8 +8,8 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, waitFor } from '@testing-library/react';
-import type { PullRequestState } from '@goodboy/types';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import type { PrReview, PrReviewRequest, PullRequestState } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -142,5 +142,91 @@ describe('Branch header on a pull request somebody else wrote', () => {
     await openPage();
 
     expect(primaryId()).not.toBe('pullRequest.writeReview');
+  });
+});
+
+describe('Branch header after somebody asked for changes', () => {
+  const OMAR: PrReview = {
+    id: 'review-omar',
+    author: 'omar-t',
+    authorAvatarUrl: null,
+    state: 'changes_requested',
+    body: 'Guard the retry.',
+    submittedAt: '2026-10-06T09:30:00Z',
+  };
+
+  type AnsweredParams = { readonly requests?: ReadonlyArray<PrReviewRequest> };
+
+  const seedAnswered = ({ requests = [] }: AnsweredParams = {}) => {
+    seedQuietRequest({
+      patch: {
+        state: 'open',
+        isDraft: false,
+        mergeable: true,
+        checks: 'success',
+        reviewDecision: 'changes_requested',
+        author: { login: 'harborline-dev', avatarUrl: null },
+      },
+      viewer: 'harborline-dev',
+    });
+    const requestReview = vi.fn(async () => undefined);
+    useAppStore.setState((state) => {
+      const github = state.sessionGithub[SESSION.id];
+      if (github?.detail == null || github.pr === null) {
+        throw new Error('the scene has no detail');
+      }
+      return {
+        requestReview,
+        sessionGithub: {
+          ...state.sessionGithub,
+          [SESSION.id]: {
+            ...github,
+            detail: {
+              ...github.detail,
+              prNumber: github.pr.number,
+              reviews: [OMAR],
+              reviewRequests: requests,
+              checks: [],
+              comments: [],
+            },
+          },
+        },
+      };
+    });
+    return requestReview;
+  };
+
+  const primaryButton = () =>
+    document.querySelector<HTMLButtonElement>('[data-branch-primary="pullRequest.askAgain"]');
+
+  it('asks that person with one press, the picker closed, and once for a double press', async () => {
+    const requestReview = seedAnswered();
+    await openPage();
+    await waitFor(() => expect(primaryButton()?.textContent).toBe('Ask omar-t again'));
+
+    const button = primaryButton();
+    if (button === null) {
+      throw new Error('no button');
+    }
+    await act(async () => {
+      fireEvent.click(button);
+      fireEvent.click(button);
+    });
+
+    expect(requestReview).toHaveBeenCalledTimes(1);
+    expect(requestReview).toHaveBeenCalledWith(
+      SESSION.id,
+      expect.any(Number),
+      ['omar-t'],
+      expect.anything(),
+    );
+    expect(document.querySelector('[data-dropdown-portal]')).toBeNull();
+  });
+
+  it('offers nothing more once that person was asked again', async () => {
+    seedAnswered({ requests: [{ login: 'omar-t', kind: 'user', avatarUrl: null }] });
+    await openPage();
+
+    expect(primaryId()).toBeNull();
   });
 });

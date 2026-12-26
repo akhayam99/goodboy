@@ -32,6 +32,7 @@ export const LineGutter = ({
     return (
       <div
         role="gridcell"
+        data-find-skip=""
         data-line={lineNumber === null ? undefined : `${side}:${lineNumber}`}
         className={cn(base, className)}
       >
@@ -47,7 +48,12 @@ export const LineGutter = ({
     onPress(side, lineNumber, event.shiftKey);
   };
   return (
-    <div role="gridcell" data-line={`${side}:${lineNumber}`} className={cn('relative', className)}>
+    <div
+      role="gridcell"
+      data-find-skip=""
+      data-line={`${side}:${lineNumber}`}
+      className={cn('relative', className)}
+    >
       <button
         type="button"
         aria-label={`Comment on ${side} line ${lineNumber}`}

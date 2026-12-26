@@ -97,6 +97,7 @@ const actionsFor: ActionCardActions['actionsFor'] = () => ({
 const IDLE_HOLD: PointerHold = {
   isHeld: false,
   handlers: {
+    ref: () => undefined,
     onPointerEnter: () => undefined,
     onPointerLeave: () => undefined,
     onPointerDown: () => undefined,

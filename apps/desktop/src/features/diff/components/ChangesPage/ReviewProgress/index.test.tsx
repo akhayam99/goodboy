@@ -20,6 +20,15 @@ describe('ReviewProgress', () => {
     expect(onNext).toHaveBeenCalledTimes(1);
   });
 
+  it('gives no count while the marks are still being checked', () => {
+    render(<ReviewProgress viewedCount={null} total={4} onNext={vi.fn()} />);
+
+    expect(screen.queryByText(/Viewed/)).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Next unviewed file' }).hasAttribute('disabled'),
+    ).toBe(false);
+  });
+
   it('disables Next once every file is viewed', () => {
     render(<ReviewProgress viewedCount={4} total={4} onNext={vi.fn()} />);
 

@@ -289,6 +289,25 @@ fn the_file_list_marks_a_tracked_binary_and_an_untracked_file() {
 }
 
 #[test]
+fn an_untracked_binary_names_its_content_in_the_diff() {
+    let root = repo_with("untracked-binary", "base.ts");
+    let diff_with = |bytes: &[u8]| {
+        std::fs::write(root.join("logo.bin"), bytes).unwrap();
+        worktree_diff_working_blocking(root.to_string_lossy().into_owned(), "all".into()).unwrap()
+    };
+
+    let first = diff_with(&[0u8, 1, 2, 0]);
+    let second = diff_with(&[0u8, 1, 3, 0]);
+
+    let oid = git_ok(&root, &["hash-object", "logo.bin"]);
+    assert!(second.contains(&format!(
+        "new file mode 100644\nindex 0000000..{oid}\nBinary files /dev/null and b/logo.bin differ"
+    )));
+    assert_ne!(first, second);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn the_file_list_agrees_with_the_full_diff_on_which_files_changed() {
     let root = repo_with("list-agree", "a.ts");
     git_ok(&root, &["checkout", "-b", "feat"]);

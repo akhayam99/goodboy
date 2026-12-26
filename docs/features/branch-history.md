@@ -98,7 +98,7 @@ If someone pushed after you applied, Goodboy lists their new commits and offers 
 
 #### Start a rebase
 
-- The Branch header owns **Rebase on main**, and the branch **⋯** menu adds **Rebase on another branch…**: pick a branch, confirm, and the rebase runs onto it. The Commits page has no Rebase button. Its base row reads `Based on main 9d4b1f7`.
+- The Branch header owns **Rebase on main**, and the branch **⋯** menu has **Rebase…**. It starts on the base of your branch, and you can pick another. Confirm, and the rebase runs. The Commits page has no Rebase button. Its base row reads `Based on main 9d4b1f7`.
 - A branch with no commit of its own that is behind moves forward the same way.
 - A base branch that exists only on origin is fetched first. If it is gone from both places, the card says so and you pick another base in the Rebase picker. If origin could not be reached, the card shows that fetch failure instead.
 - If your uncommitted files are in the way, Goodboy asks once to set them aside. It brings them back after the move.
