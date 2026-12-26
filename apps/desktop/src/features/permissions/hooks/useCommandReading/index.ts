@@ -61,6 +61,7 @@ type Params = {
   readonly place: string | null;
   readonly folder?: string | null;
   readonly isChangeKept?: boolean;
+  readonly isTextSaved?: boolean;
 };
 
 type ChangesParams = {
@@ -103,6 +104,7 @@ export const useCommandReading = ({
   place,
   folder = null,
   isChangeKept = false,
+  isTextSaved = true,
 }: Params): CommandReading => {
   const { text, edit, runNote, isOutsideSandbox } = request;
   const [columns, setColumns] = useState(COLUMNS_BEFORE_MEASURE);
@@ -139,7 +141,8 @@ export const useCommandReading = ({
   const isHidden = isLong && !isRevealed;
   const isScrolling = isRevealed && lines.length > SCROLLS_FROM;
   const isEndUnread = isScrolling && endKey !== key;
-  const isWhole = !shouldReadAll || (!isHidden && !isEndUnread);
+  const canSkipTheRest = !shouldReadAll && isTextSaved;
+  const isWhole = canSkipTheRest || (!isHidden && !isEndUnread);
   const drawnKey = isInView && isWhole ? key : null;
   useEffect(() => {
     if (drawnKey === null) {
@@ -173,7 +176,7 @@ export const useCommandReading = ({
     isKeyAllowed: !isLong && !hasUnseen && !isOutsideSandbox,
     isRevealed,
     hasUnseen,
-    note: shouldReadAll ? readNote : null,
+    note: canSkipTheRest ? null : readNote,
     showAllLabel: isHidden ? `Show all ${lines.length} lines` : null,
     showAll: () => setShownKey(key),
     reachEnd: () => setEndKey(key),

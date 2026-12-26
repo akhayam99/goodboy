@@ -19,7 +19,12 @@ export const isKeptChange = async ({ toolName, input, folder }: Params): Promise
   }
   try {
     const isReplaced = toolName === 'Write';
-    return (await worktreeChangeFacts({ worktreePath: folder.path, path, isReplaced })).isKept;
+    const { isKept, isSaved } = await worktreeChangeFacts({
+      worktreePath: folder.path,
+      path,
+      isReplaced,
+    });
+    return isKept && isSaved;
   } catch (error) {
     console.error('[bridge] reading if a change is kept failed', error);
     return false;

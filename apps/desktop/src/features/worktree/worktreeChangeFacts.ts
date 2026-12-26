@@ -7,6 +7,7 @@ export type PresentText =
 
 export type ChangeFacts = Readonly<{
   isKept: boolean;
+  isSaved: boolean;
   present: PresentText;
 }>;
 
@@ -16,7 +17,11 @@ type Params = {
   readonly isReplaced: boolean;
 };
 
-export const NO_CHANGE_FACTS: ChangeFacts = { isKept: false, present: { kind: 'unread' } };
+export const NO_CHANGE_FACTS: ChangeFacts = {
+  isKept: false,
+  isSaved: false,
+  present: { kind: 'unread' },
+};
 
 export const worktreeChangeFacts = async ({
   worktreePath,

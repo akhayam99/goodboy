@@ -18,7 +18,7 @@ vi.mock('../../../worktree/worktreeChangeFacts', async (load) => ({
 import { useChangeFacts } from './index';
 
 const FOLDER = '/work/ledger-core';
-const KEPT: ChangeFacts = { isKept: true, present: { kind: 'none' } };
+const KEPT: ChangeFacts = { isKept: true, isSaved: true, present: { kind: 'none' } };
 
 describe('useChangeFacts', () => {
   it('says not kept until the answer came, and drops a late answer for another file', async () => {
@@ -27,7 +27,7 @@ describe('useChangeFacts', () => {
         useChangeFacts({ folder: FOLDER, path, isReplaced: true }),
       { initialProps: { path: 'a.ts' } },
     );
-    expect(result.current).toEqual({ isKept: false, present: { kind: 'unread' } });
+    expect(result.current).toEqual({ isKept: false, isSaved: false, present: { kind: 'unread' } });
     rerender({ path: '.env' });
     await act(async () => answers.get('a.ts')?.(KEPT));
     expect(result.current.isKept).toBe(false);

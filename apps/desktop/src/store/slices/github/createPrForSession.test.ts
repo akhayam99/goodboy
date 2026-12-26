@@ -65,6 +65,7 @@ const CREATED_URL = 'https://github.com/acme/web/pull/7';
 
 const githubIssue = (overrides: Partial<SessionExternalTask> = {}): SessionExternalTask => ({
   sessionId: SESSION_ID,
+  projectId: PROJECT_ID,
   provider: 'github',
   externalId: '41',
   identifier: '#41',

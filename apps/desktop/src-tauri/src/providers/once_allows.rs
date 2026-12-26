@@ -2,11 +2,13 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::io::Read;
+use std::path::{Path, PathBuf};
 
 use super::role_tools::shell_quoted;
 
 const EXACT_PREFIX: &str = "exact:";
 const HOOK_SUBCOMMAND: &str = "allow-once-hook";
+pub(crate) const USED_DIR: &str = "goodboy-once";
 const HOOK_TIMEOUT_SECS: u32 = 10;
 const HOOK_INPUT_LIMIT: u64 = 32 * 1024 * 1024;
 const ALLOW_REASON: &str = "You allowed this exact call in Goodboy.";
@@ -38,6 +40,42 @@ struct ExactGrant {
 pub(crate) struct OnceAllows {
     pub rules: Vec<String>,
     exact: Vec<ExactGrant>,
+}
+
+pub(crate) struct UsedFolder(PathBuf);
+
+impl UsedFolder {
+    pub(crate) fn for_run(temp: &Path, run_id: &str) -> Option<Self> {
+        let is_plain = !run_id.is_empty()
+            && run_id
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+        if !is_plain {
+            return None;
+        }
+        let folder = used_folder_in(temp, run_id);
+        std::fs::create_dir_all(temp.join(USED_DIR)).ok()?;
+        std::fs::create_dir(&folder).ok()?;
+        Some(Self(folder))
+    }
+}
+
+impl Drop for UsedFolder {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+pub(crate) fn used_folder_in(temp: &Path, run_id: &str) -> PathBuf {
+    temp.join(USED_DIR).join(run_id)
+}
+
+fn is_first_use(used: &Path, digest: &str) -> bool {
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(used.join(digest))
+        .is_ok()
 }
 
 fn inner_of(rule: &str) -> Option<&str> {
@@ -120,13 +158,6 @@ fn exact_of(allow: &str) -> Option<ExactGrant> {
         .then_some(grant)
 }
 
-pub(crate) fn is_grant_of(allow: &str, tool: &str) -> bool {
-    let is_rule_of_it = allow
-        .strip_prefix(tool)
-        .is_some_and(|rest| rest.starts_with('(') && rest.ends_with(')'));
-    allow == tool || is_rule_of_it || exact_of(allow).is_some_and(|grant| grant.tool == tool)
-}
-
 fn plain_command_of(rule: &str) -> Option<ExactGrant> {
     let command = rule.strip_prefix("Bash(")?.strip_suffix(')')?;
     Some(ExactGrant {
@@ -167,8 +198,16 @@ impl OnceAllows {
             .collect()
     }
 
-    pub(crate) fn hook_settings(&self, exe: Option<&str>) -> Option<String> {
+    pub(crate) fn turn_wide_rules(&self) -> Vec<&String> {
+        self.rules
+            .iter()
+            .filter(|rule| plain_command_of(rule).is_none())
+            .collect()
+    }
+
+    pub(crate) fn hook_settings(&self, exe: Option<&str>, used: &Path) -> Option<String> {
         let exe = exe.filter(|_| !self.exact.is_empty())?;
+        let used = used.to_str()?;
         let mut tools: Vec<&str> = self.exact.iter().map(|grant| grant.tool.as_str()).collect();
         tools.sort_unstable();
         tools.dedup();
@@ -178,8 +217,9 @@ impl OnceAllows {
             .map(|grant| digest_of(&grant.tool, &grant.value))
             .collect();
         let command = format!(
-            "{} {HOOK_SUBCOMMAND} {}",
+            "{} {HOOK_SUBCOMMAND} {} {}",
             shell_quoted(exe),
+            shell_quoted(used),
             digests.join(" ")
         );
         let settings = json!({
@@ -226,7 +266,7 @@ fn whole_texts_of(call: &Value, tool: &str) -> Vec<String> {
     texts
 }
 
-fn is_field_granted(call: &Value, tool: &str, digests: &[String]) -> Option<bool> {
+fn field_texts_of(call: &Value, tool: &str) -> Option<Vec<String>> {
     let field = FIELDS.iter().find(|(name, _)| *name == tool)?.1;
     let value = call.get("tool_input")?.get(field)?.as_str()?;
     let relative = (tool != "Bash")
@@ -237,17 +277,21 @@ fn is_field_granted(call: &Value, tool: &str, digests: &[String]) -> Option<bool
     Some(
         std::iter::once(value)
             .chain(relative)
-            .any(|candidate| digests.contains(&digest_of(tool, candidate))),
+            .map(str::to_string)
+            .collect(),
     )
 }
 
-fn hook_answer(input: &str, digests: &[String]) -> Option<String> {
+fn hook_answer(input: &str, used: &Path, digests: &[String]) -> Option<String> {
     let call: Value = serde_json::from_str(input).ok()?;
     let tool = call.get("tool_name")?.as_str()?;
+    let is_read = READ_TOOLS.contains(&tool);
     let is_granted = whole_texts_of(&call, tool)
-        .iter()
-        .any(|text| digests.contains(&digest_of(tool, text)))
-        || is_field_granted(&call, tool, digests).unwrap_or(false);
+        .into_iter()
+        .chain(field_texts_of(&call, tool).unwrap_or_default())
+        .map(|text| digest_of(tool, &text))
+        .filter(|digest| digests.contains(digest))
+        .any(|digest| is_read || is_first_use(used, &digest));
     is_granted.then(|| {
         json!({
             "hookSpecificOutput": {
@@ -265,13 +309,14 @@ pub(crate) fn dispatch() -> Option<i32> {
     if tokens.next().as_deref() != Some(HOOK_SUBCOMMAND) {
         return None;
     }
+    let used = PathBuf::from(tokens.next().unwrap_or_default());
     let digests: Vec<String> = tokens.collect();
     let mut input = String::new();
     let read = std::io::stdin()
         .lock()
         .take(HOOK_INPUT_LIMIT)
         .read_to_string(&mut input);
-    if let Some(answer) = read.ok().and_then(|_| hook_answer(&input, &digests)) {
+    if let Some(answer) = read.ok().and_then(|_| hook_answer(&input, &used, &digests)) {
         println!("{answer}");
     }
     Some(0)
@@ -305,8 +350,17 @@ mod tests {
             .expect("the subcommand")
             .1
             .split_whitespace()
+            .skip(1)
             .map(str::to_string)
             .collect()
+    }
+
+    fn used_folder() -> UsedFolder {
+        UsedFolder::for_run(&std::env::temp_dir(), &crate::util::uuid_v4()).expect("a folder")
+    }
+
+    fn hook_answer(input: &str, digests: &[String]) -> Option<String> {
+        super::hook_answer(input, &used_folder().0, digests)
     }
 
     #[test]
@@ -346,7 +400,7 @@ mod tests {
         assert_eq!(allows.rules.len(), 1);
         let digests = digests_in(
             &allows
-                .hook_settings(Some("/opt/goodboy"))
+                .hook_settings(Some("/opt/goodboy"), Path::new("/tmp/used"))
                 .expect("settings"),
         );
         let answer = |command: &str| {
@@ -383,10 +437,10 @@ mod tests {
         let shown = "rm -rf build/*";
         let allows = once_allows_of(&[exact("Bash", "command", shown)]);
         let settings = allows
-            .hook_settings(Some("/Apps/Good boy.app/goodboy"))
+            .hook_settings(Some("/Apps/Good boy.app/goodboy"), Path::new("/tmp/used"))
             .expect("settings");
         assert!(!settings.contains("rm -rf"));
-        assert!(settings.contains("'/Apps/Good boy.app/goodboy' allow-once-hook "));
+        assert!(settings.contains("'/Apps/Good boy.app/goodboy' allow-once-hook '/tmp/used' "));
         let digests = digests_in(&settings);
         let answer = hook_answer(&call("Bash", json!({ "command": shown })), &digests)
             .expect("the shown command is allowed");
@@ -423,7 +477,7 @@ mod tests {
         assert_eq!(allows.turn_wide_tools(), strings(&[tool]));
         let digests = digests_in(
             &allows
-                .hook_settings(Some("/opt/goodboy"))
+                .hook_settings(Some("/opt/goodboy"), Path::new("/tmp/used"))
                 .expect("settings"),
         );
         let answer = |tool: &str, input: Value| hook_answer(&call(tool, input), &digests).is_some();
@@ -452,7 +506,7 @@ mod tests {
         assert!(allows.turn_wide_tools().is_empty());
         let digests = digests_in(
             &allows
-                .hook_settings(Some("/opt/goodboy"))
+                .hook_settings(Some("/opt/goodboy"), Path::new("/tmp/used"))
                 .expect("settings"),
         );
         let edit = |path: &str, new: &str, all: bool| {
@@ -473,7 +527,7 @@ mod tests {
         let allows = once_allows_of(&[exact("Edit", "file_path", "app/(auth)/page.tsx")]);
         let digests = digests_in(
             &allows
-                .hook_settings(Some("/opt/goodboy"))
+                .hook_settings(Some("/opt/goodboy"), Path::new("/tmp/used"))
                 .expect("settings"),
         );
         let edit = |path: &str| hook_answer(&call("Edit", json!({ "file_path": path })), &digests);
@@ -493,7 +547,10 @@ mod tests {
         ] {
             let allows = once_allows_of(&[allow]);
             assert_eq!(allows, OnceAllows::default());
-            assert_eq!(allows.hook_settings(Some("/opt/goodboy")), None);
+            assert_eq!(
+                allows.hook_settings(Some("/opt/goodboy"), Path::new("/tmp/used")),
+                None
+            );
         }
     }
 
@@ -505,10 +562,72 @@ mod tests {
         ]);
         allows.keep_reads();
         let settings = allows
-            .hook_settings(Some("/opt/goodboy"))
+            .hook_settings(Some("/opt/goodboy"), Path::new("/tmp/used"))
             .expect("settings");
         let parsed: Value = serde_json::from_str(&settings).expect("json");
         assert_eq!(parsed["hooks"]["PreToolUse"][0]["matcher"], json!("Read"));
         assert_eq!(digests_in(&settings).len(), 1);
+    }
+
+    #[test]
+    fn a_yes_is_used_up_by_the_first_call_even_when_two_come_at_once() {
+        let command = "echo refund >> ledger.txt";
+        let allows = once_allows_of(&strings(&[&format!("Bash({command})")]));
+        assert!(allows.turn_wide_rules().is_empty());
+        let settings = allows
+            .hook_settings(Some("/opt/goodboy"), Path::new("/tmp/used"))
+            .expect("settings");
+        let digests = digests_in(&settings);
+        let input = call("Bash", json!({ "command": command }));
+        let used = used_folder();
+        let gate = std::sync::Barrier::new(8);
+        let allowed = std::thread::scope(|scope| {
+            let calls: Vec<_> = (0..8)
+                .map(|_| {
+                    scope.spawn(|| {
+                        gate.wait();
+                        super::hook_answer(&input, &used.0, &digests).is_some()
+                    })
+                })
+                .collect();
+            calls
+                .into_iter()
+                .filter_map(|call| call.join().ok())
+                .filter(|is_allowed| *is_allowed)
+                .count()
+        });
+        assert_eq!(allowed, 1);
+        assert_eq!(super::hook_answer(&input, &used.0, &digests), None);
+    }
+
+    #[test]
+    fn a_yes_that_cannot_be_marked_as_used_allows_nothing() {
+        let digests = [digest_of("Bash", "ls")];
+        let input = call("Bash", json!({ "command": "ls" }));
+        let missing = std::env::temp_dir().join(crate::util::uuid_v4());
+        assert_eq!(super::hook_answer(&input, &missing, &digests), None);
+        assert_eq!(super::hook_answer(&input, Path::new(""), &[]), None);
+    }
+
+    #[test]
+    fn a_file_that_was_allowed_can_be_read_again_in_the_turn() {
+        let digests = [digest_of("Read", "/work/[id]/page.tsx")];
+        let input = call("Read", json!({ "file_path": "/work/[id]/page.tsx" }));
+        let used = used_folder();
+        for _ in 0..2 {
+            assert!(super::hook_answer(&input, &used.0, &digests).is_some());
+        }
+    }
+
+    #[test]
+    fn the_marks_of_a_turn_are_its_own_and_go_with_it() {
+        let temp = std::env::temp_dir();
+        let run_id = crate::util::uuid_v4();
+        let used = UsedFolder::for_run(&temp, &run_id).expect("a folder");
+        assert!(UsedFolder::for_run(&temp, &run_id).is_none());
+        assert!(UsedFolder::for_run(&temp, "../x").is_none());
+        assert!(is_first_use(&used.0, "mark"));
+        drop(used);
+        assert!(!used_folder_in(&temp, &run_id).exists());
     }
 }

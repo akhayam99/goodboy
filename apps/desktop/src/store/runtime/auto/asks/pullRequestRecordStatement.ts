@@ -8,7 +8,7 @@ type Params = {
   readonly record: ResultPullRequest;
   readonly fromState: ResultPullRequest['state'];
   readonly staleBefore?: number;
-  readonly fromMerge?: ResultMergeAsk['state'];
+  readonly fromMerge?: Pick<ResultMergeAsk, 'state' | 'sha'>;
 };
 
 export const pullRequestRecordStatement = ({
@@ -29,7 +29,8 @@ export const pullRequestRecordStatement = ({
       }${
         fromMerge === undefined
           ? ''
-          : " AND json_extract(result_json, '$.verified.pullRequest.merge.state') = ?"
+          : ` AND json_extract(result_json, '$.verified.pullRequest.merge.state') = ?
+      AND json_extract(result_json, '$.verified.pullRequest.merge.sha') = ?`
       }`,
   params: [
     JSON.stringify(record),
@@ -38,7 +39,7 @@ export const pullRequestRecordStatement = ({
     record.textVersion,
     fromState,
     ...(staleBefore === undefined ? [] : [staleBefore]),
-    ...(fromMerge === undefined ? [] : [fromMerge]),
+    ...(fromMerge === undefined ? [] : [fromMerge.state, fromMerge.sha]),
   ],
   abortWhen: 'noChanges',
   abortCode: ABORT_RECORD,

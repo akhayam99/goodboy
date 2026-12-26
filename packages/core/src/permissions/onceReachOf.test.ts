@@ -39,6 +39,14 @@ describe('an allow once', () => {
     expect(onceReachOf({ toolName: 'Read', input, limits: READ_ONLY })).toBe('call');
   });
 
+  it('of a command is one call, and lasts the turn where only a rule can carry it', () => {
+    const ask = { toolName: 'Bash', input: { command: 'git status' } };
+    expect(onceReachOf({ ...ask, limits: NO_ONCE_LIMITS })).toBe('call');
+    expect(onceWordsOf({ ...ask, limits: READ_ONLY }).allowLabel).toBe(
+      'Allow this command until this turn ends',
+    );
+  });
+
   it('of an agent that compares names only lasts until the turn ends, and says so', () => {
     const limits = { isReadOnly: false, isNameOnly: true };
     const words = onceWordsOf({ toolName: 'execute', input: { command: 'pnpm test' }, limits });

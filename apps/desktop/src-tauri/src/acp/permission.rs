@@ -1,4 +1,3 @@
-use crate::providers::once_allows::is_grant_of;
 use serde_json::Value;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,9 +32,7 @@ pub(crate) fn decide(
         allowed_tools,
     }: DecideParams<'_>,
 ) -> Decision {
-    let is_granted = allowed_tools
-        .iter()
-        .any(|grant| is_grant_of(grant, tool_name));
+    let is_granted = allowed_tools.iter().any(|tool| tool == tool_name);
     match mode {
         "bypassPermissions" => Decision::Allow,
         "plan" => Decision::Reject,
@@ -181,21 +178,28 @@ mod tests {
     }
 
     #[test]
-    fn a_call_named_by_its_input_is_granted_by_the_name_of_its_tool() {
-        let allowed = vec![
-            r#"exact:{"tool":"execute","field":"*","value":"{\"command\":\"pnpm test\"}"}"#
-                .to_string(),
-        ];
-        let answer = |tool_name: &str| {
+    fn a_yes_covers_the_title_it_was_given_for_and_nothing_else() {
+        let answer = |allowed: &str, tool_name: &str| {
             decide(DecideParams {
                 mode: "default",
                 kind: "execute",
                 tool_name,
-                allowed_tools: &allowed,
+                allowed_tools: &[allowed.to_string()],
             })
         };
-        assert_eq!(answer("execute"), Decision::Allow);
-        assert_eq!(answer("edit"), Decision::Reject);
+        assert_eq!(answer("execute", "execute"), Decision::Allow);
+        assert_eq!(answer("Shell(ls)", "Shell(ls)"), Decision::Allow);
+        for (allowed, title) in [
+            ("Shell(ls)", "Shell"),
+            ("Shell", "Shell(ls)"),
+            ("Bash(ls)", "Bash"),
+            (
+                r#"exact:{"tool":"execute","field":"*","value":"{}"}"#,
+                "execute",
+            ),
+        ] {
+            assert_eq!(answer(allowed, title), Decision::Reject, "{allowed}");
+        }
     }
 
     #[test]

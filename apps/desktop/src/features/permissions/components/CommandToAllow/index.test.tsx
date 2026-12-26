@@ -149,9 +149,10 @@ describe('CommandToAllow', () => {
 type EditProps = {
   readonly count: number;
   readonly isChangeKept: boolean;
+  readonly isTextSaved?: boolean;
 };
 
-const EditProbe = ({ count, isChangeKept }: EditProps) => {
+const EditProbe = ({ count, isChangeKept, isTextSaved = true }: EditProps) => {
   const request = useMemo(
     () =>
       requestToReadOf({
@@ -166,6 +167,7 @@ const EditProbe = ({ count, isChangeKept }: EditProps) => {
     place: 'In ledger-core',
     folder: '/work/ledger-core',
     isChangeKept,
+    isTextSaved,
   });
   return (
     <>
@@ -202,6 +204,15 @@ describe('a change to a file', () => {
     screen.getByText('no key');
     fireEvent.click(screen.getByRole('button', { name: 'Show all 52 lines' }));
     expect(change().querySelectorAll('[data-change="add"]')).toHaveLength(52);
+  });
+
+  it('over a text Git does not have is allowed only once no changed line is hidden', () => {
+    const { rerender } = render(<EditProbe count={40} isChangeKept isTextSaved={false} />);
+    screen.getByRole('button', { name: 'Allow' });
+    rerender(<EditProbe count={52} isChangeKept isTextSaved={false} />);
+    expect(screen.queryByRole('button', { name: 'Allow' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 52 lines' }));
+    screen.getByRole('button', { name: 'Allow' });
   });
 
   it('that nothing keeps follows the rule of a command: whole first', () => {

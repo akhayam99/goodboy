@@ -37,8 +37,11 @@ export const onceReachOf = ({ toolName, input, limits }: Params): OnceReach => {
     return 'turn';
   }
   const grant = oncePatternText({ toolName, input });
-  if (grant === null || toolName === 'Bash') {
+  if (grant === null) {
     return 'call';
+  }
+  if (toolName === 'Bash') {
+    return limits.isReadOnly && exactGrantOf({ grant }) === null ? 'turn' : 'call';
   }
   const exact = exactGrantOf({ grant });
   if (exact === null) {
@@ -53,7 +56,8 @@ export const onceReachOf = ({ toolName, input, limits }: Params): OnceReach => {
 export const onceWordsOf = ({ toolName, input, limits }: Params): OnceWords => {
   const isForTurn = onceReachOf({ toolName, input, limits }) === 'turn';
   const isFolderRead = !limits.isNameOnly && toolClassOf({ toolName }) === 'read';
-  const named = isFolderRead ? prefixRuleFor({ toolName, input }).subject : toolName;
+  const ownName = !limits.isNameOnly && toolName === 'Bash' ? 'this command' : toolName;
+  const named = isFolderRead ? prefixRuleFor({ toolName, input }).subject : ownName;
   const subject = named.length > SUBJECT_LIMIT ? `${named.slice(0, SUBJECT_LIMIT - 1)}…` : named;
   return {
     isForTurn,

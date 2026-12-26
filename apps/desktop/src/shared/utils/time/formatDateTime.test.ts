@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { usePinnedTimeZone } from '../../../test/usePinnedTimeZone';
+import { pinTimeZone } from '../../../test/pinTimeZone';
 import { formatDateTime } from './formatDateTime';
 
-usePinnedTimeZone({ timeZone: 'Europe/Rome' });
+pinTimeZone({ timeZone: 'Europe/Rome' });
 
 describe('formatDateTime', () => {
   it('shows the day, month and a 24 hour clock', () => {

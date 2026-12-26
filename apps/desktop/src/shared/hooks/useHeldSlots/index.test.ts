@@ -14,7 +14,7 @@ type Props = {
   readonly mode: HeldMode;
 };
 
-const hookOf = ({ items, mode }: Props) =>
+const useRows = ({ items, mode }: Props) =>
   useHeldSlots({ items, keyOf: ({ item }) => item.id, mode });
 
 const REBASE: Row = { id: 'rebase', title: 'Rebase payments-api' };
@@ -23,7 +23,7 @@ const OPEN: ReadonlyArray<Row> = [REBASE, PUSH];
 
 describe('useHeldSlots', () => {
   it('follows the items while nothing holds them', () => {
-    const view = renderHook(hookOf, { initialProps: { items: OPEN, mode: 'free' } });
+    const view = renderHook(useRows, { initialProps: { items: OPEN, mode: 'free' } });
 
     view.rerender({
       items: [{ id: 'notify', title: 'Open notify-relay' }, ...OPEN],
@@ -38,7 +38,7 @@ describe('useHeldSlots', () => {
   });
 
   it('keeps the order and defers a slot that lands during the hold', () => {
-    const view = renderHook(hookOf, { initialProps: { items: OPEN, mode: 'frozen' } });
+    const view = renderHook(useRows, { initialProps: { items: OPEN, mode: 'frozen' } });
 
     view.rerender({
       items: [{ id: 'notify', title: 'Open notify-relay' }, ...OPEN],
@@ -50,7 +50,7 @@ describe('useHeldSlots', () => {
   });
 
   it('lets the text of a held slot update', () => {
-    const view = renderHook(hookOf, { initialProps: { items: OPEN, mode: 'frozen' } });
+    const view = renderHook(useRows, { initialProps: { items: OPEN, mode: 'frozen' } });
 
     view.rerender({
       items: [{ id: 'rebase', title: 'Rebase payments-api onto main' }, PUSH],
@@ -61,7 +61,7 @@ describe('useHeldSlots', () => {
   });
 
   it('keeps a slot that went away, marked gone, until the hold ends', () => {
-    const view = renderHook(hookOf, { initialProps: { items: OPEN, mode: 'frozen' } });
+    const view = renderHook(useRows, { initialProps: { items: OPEN, mode: 'frozen' } });
 
     view.rerender({ items: [PUSH], mode: 'frozen' });
 
@@ -72,7 +72,7 @@ describe('useHeldSlots', () => {
   });
 
   it('draws the live items again once the hold ends', () => {
-    const view = renderHook(hookOf, { initialProps: { items: OPEN, mode: 'frozen' } });
+    const view = renderHook(useRows, { initialProps: { items: OPEN, mode: 'frozen' } });
     view.rerender({ items: [{ id: 'notify', title: 'Open notify-relay' }], mode: 'frozen' });
 
     view.rerender({ items: [{ id: 'notify', title: 'Open notify-relay' }], mode: 'free' });
@@ -84,7 +84,7 @@ describe('useHeldSlots', () => {
   });
 
   it('puts an arrival last while the pointer is in the list itself, and never defers it', () => {
-    const view = renderHook(hookOf, { initialProps: { items: OPEN, mode: 'own' } });
+    const view = renderHook(useRows, { initialProps: { items: OPEN, mode: 'own' } });
 
     view.rerender({ items: [{ id: 'notify', title: 'Open notify-relay' }, ...OPEN], mode: 'own' });
 
@@ -97,7 +97,7 @@ describe('useHeldSlots', () => {
   });
 
   it('keeps an arrival it already drew when a press freezes the list', () => {
-    const view = renderHook(hookOf, { initialProps: { items: OPEN, mode: 'own' } });
+    const view = renderHook(useRows, { initialProps: { items: OPEN, mode: 'own' } });
     const grown = [{ id: 'notify', title: 'Open notify-relay' }, ...OPEN];
     view.rerender({ items: grown, mode: 'own' });
 

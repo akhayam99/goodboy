@@ -29,7 +29,8 @@ describe('a linked task and the branch of a pull request', () => {
     ['a ticket put on this name in another project', 'linear', 'branch', NOTIFY, BRANCH, false],
     ['a ticket of the whole session', 'linear', 'session', NOTIFY, BRANCH, true],
     ['a ticket on another branch', 'linear', 'branch', LEDGER, 'hl/other', false],
-    ['an older link with no project', 'github', 'branch', undefined, BRANCH, true],
+    ['an older issue number with no project', 'github', 'branch', undefined, BRANCH, false],
+    ['an older ticket with no project', 'linear', 'branch', undefined, BRANCH, true],
   ] as const)('%s', (_name, provider, scope, projectId, branch, isOn) => {
     const task = {
       provider,
@@ -39,5 +40,16 @@ describe('a linked task and the branch of a pull request', () => {
     };
 
     expect(isTaskOnBranch({ task, projectId: LEDGER, branch: BRANCH })).toBe(isOn);
+  });
+
+  it('does not take an issue number when the project of the pull request is not known', () => {
+    const task = {
+      provider: 'github',
+      scope: 'branch',
+      projectId: LEDGER,
+      branch: BRANCH,
+    } as const;
+
+    expect(isTaskOnBranch({ task, projectId: null, branch: BRANCH })).toBe(false);
   });
 });

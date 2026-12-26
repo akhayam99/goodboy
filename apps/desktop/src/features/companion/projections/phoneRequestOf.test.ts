@@ -99,8 +99,6 @@ describe('a command as the phone gets it', () => {
 
 describe('a request of another tool', () => {
   it.each([
-    ['Edit', { file_path: `${PATH}/src/a.ts`, old_string: '1' }, 'Edit [ledger-core]/src/a.ts'],
-    ['Write', { file_path: 'src/a.ts', content: '1' }, 'Write [ledger-core]/src/a.ts'],
     ['Read', { file_path: `${PATH}/README.md`, limit: 20 }, 'Read [ledger-core]/README.md'],
   ])('names the file of %s from the folder', (toolName, input, text) => {
     expect(phoneRequestOf({ toolName, input, folder: FOLDER, limits: NO_ONCE_LIMITS })).toEqual({
@@ -109,7 +107,26 @@ describe('a request of another tool', () => {
     });
   });
 
+  it('says how many lines an edit changes and that the phone does not show them', () => {
+    const swap = { old_string: 'a\nb\nc', new_string: 'a\nx' };
+    const textOf = (toolName: string, input: unknown) =>
+      phoneRequestOf({ toolName, input, folder: FOLDER, limits: NO_ONCE_LIMITS });
+    const rule = 'You can allow it here only if you can undo it in Changes.';
+    expect(textOf('Edit', { file_path: `${PATH}/src/a.ts`, ...swap })).toEqual({
+      text: `Edit [ledger-core]/src/a.ts, 1 line added, 2 removed. ${rule}${LINE}`,
+      isWhole: true,
+    });
+    expect(textOf('MultiEdit', { file_path: 'src/a.ts', edits: [swap, swap] })).toEqual({
+      text: `MultiEdit [ledger-core]/src/a.ts, 2 lines added, 4 removed. ${rule}${LINE}`,
+      isWhole: true,
+    });
+  });
+
   it.each([
+    ['Write', { file_path: 'src/a.ts', content: '1' }],
+    ['Edit', { file_path: 'src/a.ts', old_string: '1' }],
+    ['Edit', { file_path: 'src/a.ts', old_string: '1', new_string: '2', replace_all: true }],
+    ['NotebookEdit', { notebook_path: 'src/a.ipynb', new_source: '1' }],
     ['Write', { file_path: '/Users/robin/.ssh/config', content: 'ProxyCommand x' }],
     ['Read', { file_path: '/Users/robin/.ssh/id_ed25519' }],
     ['Read', { file_path: '/etc/hosts' }],

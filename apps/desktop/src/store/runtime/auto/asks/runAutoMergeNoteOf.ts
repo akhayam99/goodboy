@@ -1,8 +1,7 @@
 import type { PrMergeMethod, SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import type { AgentVerbContext } from '../verbContext';
-
-export const AUTO_MERGE_ON = 'It merges once reviews and checks pass.';
+import { AUTO_MERGE_ON } from './mergeHold/mergeMessageOf';
 
 type Params = {
   readonly ctx: AgentVerbContext;

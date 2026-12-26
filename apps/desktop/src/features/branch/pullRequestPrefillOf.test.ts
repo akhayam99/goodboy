@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { aProject } from '@goodboy/types/testing';
 import { pullRequestPrefillOf } from './pullRequestPrefillOf';
 
+const PROJECT_ID = aProject({ name: 'ledger-core' }).id;
 const BRANCH = 'hl/member-nav-copy';
 
 type CommitParams = {
@@ -63,8 +65,16 @@ describe('pullRequestPrefillOf', () => {
   it('leaves GitHub issues to the closing references the form adds', () => {
     const prefill = pullRequestPrefillOf({
       commits: COMMITS,
-      tasks: [{ provider: 'github', identifier: '#412', title: 'Nav overflow', branch: BRANCH }],
-      projectId: null,
+      tasks: [
+        {
+          provider: 'github',
+          projectId: PROJECT_ID,
+          identifier: '#412',
+          title: 'Nav overflow',
+          branch: BRANCH,
+        },
+      ],
+      projectId: PROJECT_ID,
       branch: BRANCH,
     });
 

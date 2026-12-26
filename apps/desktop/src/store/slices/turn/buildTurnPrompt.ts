@@ -1,10 +1,15 @@
-import { providerFlags } from '@goodboy/core/providers';
+import { acpAgentIdOf, providerFlags } from '@goodboy/core/providers';
 import {
   composeHandoffBody,
   renderCurrentPlan,
   type HandoffBodyLayers,
 } from '@goodboy/core/handoff';
-import { buildClaudeFlags, resolveModeFor, type ClaudeFlagSet } from '@goodboy/core/permissions';
+import {
+  buildClaudeFlags,
+  grantsForTurnOf,
+  resolveModeFor,
+  type ClaudeFlagSet,
+} from '@goodboy/core/permissions';
 import type { PermissionRule } from '@goodboy/types';
 import { invokePermissionRuleList } from '../../../features/permissions/permissions';
 import { tauriDatabase } from '../../../shared/lib/db';
@@ -59,8 +64,14 @@ type Params = Readonly<{
 
 export const buildTurnPrompt = async ({ get, ctx }: Params) => {
   let resolvedPrompt = ctx.resolvedPrompt;
-  const { sessionId, permissionOnceAllows = [] } = ctx.input;
+  const { sessionId } = ctx.input;
   const { session, activeAgentId, phaseDefinition, provider, model, turnAgentKind } = ctx;
+  const permissionOnceAllows = grantsForTurnOf({
+    grants: ctx.input.permissionOnceAllows ?? [],
+    nameOnlyAgent: providerFlags({ id: provider }).hasAcpAgent
+      ? acpAgentIdOf({ model: ctx.spawnModel })
+      : null,
+  });
   const providerInfo = get().providers.find((p) => p.id === provider);
 
   const permissionMode = resolveModeFor({

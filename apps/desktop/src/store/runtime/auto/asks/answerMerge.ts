@@ -1,30 +1,32 @@
-import { pullRequestOfResult } from '@goodboy/core/auto';
 import {
   AUTO_OWNER_GUARD_SQL,
   autoOwnerGuardParams,
   getAutoDelegation,
-  listAutoDelegations,
+  getAutoTree,
   type AutoDelegation,
   type GuardedStatement,
 } from '@goodboy/db';
-import { brandId, type AutoDelegationId, type SessionId } from '@goodboy/types';
+import type { AutoDelegationId } from '@goodboy/types';
+import { formatError } from '@goodboy/ui';
 import type { AskAnswer, AskAnswerResult } from '../../../../features/auto/askAnswerPort';
 import { publishQueue } from '../publishQueue';
 import type { AgentVerbContext } from '../verbContext';
-import { bumpTreeStatement } from './bumpTreeStatement';
-import { isStatementsWritten } from './isStatementsWritten';
-import { latestMergeOf } from './latestMergeOf';
-import { pullRequestRecordStatement } from './pullRequestRecordStatement';
-import { AUTO_MERGE_ON } from './runAutoMergeNoteOf';
-import { MERGE_SAID_NO } from './runMergeResultOf';
+import { hostTargetOf } from './mergeHold/hostTargetOf';
+import { isMergeUnanswered } from './mergeHold/isMergeUnanswered';
+import { mergeChoiceNowOf } from './mergeHold/mergeChoiceNowOf';
+import { mergeHoldsOf, type MergeHold } from './mergeHold/mergeHoldsOf';
+import { mergeQueueKeyOf } from './mergeHold/mergeQueueKeyOf';
+import { turnOffOnHost } from './mergeHold/turnOffOnHost';
+import { writeMerge } from './mergeHold/writeMerge';
+import { AUTO_MERGE_REFUSED } from './runMergeOf';
 
 const ABORT_TREE = 'merge_tree';
+const NEWER_COMMIT = 'A newer commit is online, so nothing merges. Read it and answer again.';
+const NEVER_NOW = 'This workspace never merges now, so nothing merges. You can change it in Rules.';
 
-type Params = {
+type HoldParams = {
   readonly ctx: AgentVerbContext;
-  readonly delegationId: AutoDelegationId;
-  readonly sha: string;
-  readonly answer: AskAnswer;
+  readonly hold: MergeHold;
 };
 
 type LiveParams = {
@@ -45,74 +47,148 @@ const liveTreeGuard = ({ ctx, delegation }: LiveParams): GuardedStatement => ({
   abortCode: ABORT_TREE,
 });
 
-const settleMerge = async ({
-  ctx,
-  delegationId,
-  sha,
-  answer,
-}: Params): Promise<AskAnswerResult> => {
-  const delegation = await getAutoDelegation({ db: ctx.db, delegationId });
-  const record = delegation === null ? null : pullRequestOfResult({ result: delegation.result });
-  const sessionId = delegation?.target['sessionId'];
-  if (
-    delegation === null ||
-    record === null ||
-    record.number === null ||
-    record.merge?.state !== 'asked' ||
-    record.merge.sha !== sha ||
-    typeof sessionId !== 'string'
-  ) {
+const sayNo = async ({ ctx, hold }: HoldParams): Promise<AskAnswerResult> => {
+  const { method, sha } = hold.merge;
+  const leaving: MergeHold = { ...hold, merge: { state: 'turning_off', method, sha } };
+  const guards = [liveTreeGuard({ ctx, delegation: hold.delegation })];
+  if (!(await writeMerge({ ctx, hold, next: leaving.merge, guards }))) {
     return 'settled';
   }
-  const { merge, mountId, number } = record;
-  const latest = latestMergeOf({
-    delegations: await listAutoDelegations({ db: ctx.db, treeId: delegation.treeId }),
-    mountId,
-    number,
-  });
-  const isOpen =
-    latest?.delegation.id === delegation.id &&
-    (await isStatementsWritten({ ctx, statements: [liveTreeGuard({ ctx, delegation })] }));
-  if (!isOpen) {
-    return 'settled';
-  }
-  if (answer === 'allow') {
-    const outcome = await ctx.ports.turnOnAutoMerge({
-      sessionId: brandId<SessionId>({ value: sessionId }),
-      mountId,
-      number,
-      method: merge.method,
-      sha: merge.sha,
-    });
-    if (outcome.kind === 'off') {
-      throw new Error(outcome.message);
-    }
-  }
-  const isSaved = await isStatementsWritten({
-    ctx,
-    statements: [
-      pullRequestRecordStatement({
-        delegation,
-        record: {
-          ...record,
-          message: answer === 'allow' ? AUTO_MERGE_ON : MERGE_SAID_NO,
-          merge: { ...merge, state: answer === 'allow' ? 'on' : 'declined' },
-        },
-        fromState: 'opened',
-        fromMerge: 'asked',
-      }),
-      bumpTreeStatement({ delegation, nowMs: ctx.now() }),
-    ],
-  });
-  if (isSaved) {
-    return answer === 'allow' ? 'allowed' : 'declined';
-  }
-  if (answer === 'allow') {
+  const turned = await turnOffOnHost({ ctx, hold: leaving, isAnyones: true }).catch(
+    (error: unknown) => {
+      throw new Error(
+        `Your no is saved, but Goodboy could not check #${hold.number} on GitHub. It keeps trying. ${formatError(error)}`,
+      );
+    },
+  );
+  const state = turned === 'ended' ? 'ended' : 'declined';
+  await writeMerge({ ctx, hold: leaving, next: { state, method, sha } });
+  return 'declined';
+};
+
+type FailedParams = HoldParams & {
+  readonly reason: string;
+};
+
+const settleFailedYes = async ({ ctx, hold, reason }: FailedParams): Promise<string | null> => {
+  const { number, merge } = hold;
+  const { method, sha } = merge;
+  const now = await ctx.ports.readAutoMerge(hostTargetOf({ hold })).catch((): null => null);
+  if (now === null) {
     throw new Error(
-      `Auto-merge is on for #${number}, but that could not be saved, so the chat still asks.`,
+      `${reason} Goodboy can't tell yet whether #${number} merges by itself. It keeps checking.`,
     );
   }
+  if (!now.isOpen) {
+    await writeMerge({ ctx, hold, next: { state: 'ended', method, sha } });
+    throw new Error(`#${number} is merged or closed already.`);
+  }
+  const online = now.headSha ?? sha;
+  if (now.isOn && online === sha) {
+    return now.enabledAt;
+  }
+  if (now.isOn) {
+    await turnOffOnHost({ ctx, hold });
+  }
+  await writeMerge({ ctx, hold, next: { state: 'asked', method, sha: online } });
+  throw new Error(online === sha ? reason : NEWER_COMMIT);
+};
+
+const turnOnFor = async ({ ctx, hold }: HoldParams): Promise<string | null> => {
+  const { sessionId, mountId, number, merge } = hold;
+  const failure = await ctx.ports
+    .turnOnAutoMerge({ sessionId, mountId, number, method: merge.method, sha: merge.sha })
+    .then((outcome) => (outcome.kind === 'off' ? outcome.message : null))
+    .catch((error: unknown) => formatError(error));
+  if (failure !== null) {
+    return settleFailedYes({ ctx, hold, reason: failure });
+  }
+  const now = await ctx.ports.readAutoMerge(hostTargetOf({ hold })).catch((): null => null);
+  const isMoved = now !== null && now.isOn && now.headSha !== null && now.headSha !== merge.sha;
+  if (isMoved) {
+    return settleFailedYes({ ctx, hold, reason: NEWER_COMMIT });
+  }
+  return now?.enabledAt ?? null;
+};
+
+const sayYes = async ({ ctx, hold }: HoldParams): Promise<AskAnswerResult> => {
+  const { delegation, merge, number } = hold;
+  const { method, sha } = merge;
+  if ((await mergeChoiceNowOf({ ctx, delegation })) === 'off') {
+    await turnOffOnHost({ ctx, hold });
+    await writeMerge({
+      ctx,
+      hold,
+      next: { state: 'off', method, sha },
+      message: AUTO_MERGE_REFUSED,
+    });
+    throw new Error(NEVER_NOW);
+  }
+  const leaving: MergeHold = {
+    ...hold,
+    merge: { state: 'turning_on', method, sha, startedAt: ctx.now() },
+  };
+  const isStarted = await writeMerge({
+    ctx,
+    hold,
+    next: leaving.merge,
+    guards: [liveTreeGuard({ ctx, delegation })],
+  });
+  if (!isStarted) {
+    return 'settled';
+  }
+  const enabledAt = await turnOnFor({ ctx, hold: leaving });
+  const isSaved = await writeMerge({
+    ctx,
+    hold: leaving,
+    next: { state: 'on', method, sha, ...(enabledAt !== null && { enabledAt }) },
+    guards: [liveTreeGuard({ ctx, delegation })],
+  }).catch((error: unknown) => {
+    throw new Error(
+      `Auto-merge is on for #${number}, but that could not be saved. Goodboy checks it again. ${formatError(error)}`,
+    );
+  });
+  if (isSaved) {
+    return 'allowed';
+  }
+  await turnOffOnHost({ ctx, hold: leaving }).catch(async (error: unknown) => {
+    await writeMerge({
+      ctx,
+      hold: leaving,
+      next: { state: 'turning_off', method, sha },
+      isForced: true,
+    });
+    throw error;
+  });
   return 'settled';
+};
+
+type FindParams = {
+  readonly ctx: AgentVerbContext;
+  readonly delegation: AutoDelegation;
+  readonly sha: string;
+};
+
+const waitingHoldOf = async ({ ctx, delegation, sha }: FindParams): Promise<MergeHold | null> => {
+  const tree = await getAutoTree({ db: ctx.db, treeId: delegation.treeId });
+  if (tree === null) {
+    return null;
+  }
+  const holds = await mergeHoldsOf({ db: ctx.db, trees: [tree] });
+  const hold = holds.find((candidate) => candidate.delegation.id === delegation.id);
+  const isWaiting =
+    hold !== undefined &&
+    hold.isLive &&
+    hold.merge.sha === sha &&
+    isMergeUnanswered({ merge: hold.merge });
+  return isWaiting ? hold : null;
+};
+
+type Params = {
+  readonly ctx: AgentVerbContext;
+  readonly delegationId: AutoDelegationId;
+  readonly sha: string;
+  readonly answer: AskAnswer;
 };
 
 export const answerMerge = async ({
@@ -122,9 +198,17 @@ export const answerMerge = async ({
   answer,
 }: Params): Promise<AskAnswerResult> => {
   const delegation = await getAutoDelegation({ db: ctx.db, delegationId });
-  const worktreePath = delegation?.target['worktreePath'];
+  if (delegation === null) {
+    return 'settled';
+  }
   return publishQueue.run({
-    key: typeof worktreePath === 'string' ? worktreePath : delegationId,
-    task: () => settleMerge({ ctx, delegationId, sha, answer }),
+    key: mergeQueueKeyOf({ delegation }),
+    task: async () => {
+      const hold = await waitingHoldOf({ ctx, delegation, sha });
+      if (hold === null) {
+        return 'settled';
+      }
+      return answer === 'allow' ? sayYes({ ctx, hold }) : sayNo({ ctx, hold });
+    },
   });
 };

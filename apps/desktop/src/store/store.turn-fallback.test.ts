@@ -299,6 +299,30 @@ describe('sendTurn, provider failure fallback', () => {
       expect(decisions).toHaveLength(2);
     });
 
+    it('drops the once grants when the failed attempt already called a tool', async () => {
+      setup();
+      hold();
+      storySpies.runTurn.mockImplementationOnce(async function* () {
+        yield {
+          kind: 'tool_call_start',
+          runId: ASK_RUN,
+          toolUseId: 'tool-seed-again',
+          toolName: 'Bash',
+          input: { command: 'pnpm db:seed' },
+          at: NOW,
+        };
+        throw new Error('rate limit exceeded for this account');
+      });
+
+      await sendAndDeny();
+
+      expect(storySpies.runTurn).toHaveBeenCalledTimes(2);
+      const retried = storySpies.runTurn.mock.calls[1]?.[0];
+      expect(retried?.prompt).toContain('Denied Edit. Leave the seed alone');
+      expect(retried?.prompt).not.toContain('Permission for Bash is granted');
+      expect(JSON.stringify(retried)).not.toContain('Bash(pnpm db:seed)');
+    });
+
     it('keeps them on the input a usage limit stop will resend', async () => {
       setup();
       hold();

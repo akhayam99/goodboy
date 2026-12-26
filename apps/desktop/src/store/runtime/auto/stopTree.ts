@@ -11,6 +11,7 @@ import {
   type AutoTree,
   type Statement,
 } from '@goodboy/db';
+import { takeBackMergesStatement } from './asks/mergeHold/takeBackMergesStatement';
 import type { CancelRunOutcome } from './ports';
 import { repeatReturnStatements } from './returns/repeatReturnStatements';
 import { undecidedReturnsOf } from './returns/undecidedReturnsOf';
@@ -97,6 +98,7 @@ const requestStop = async ({ ctx, treeId, tree }: RequestParams): Promise<boolea
         reason: 'stopped',
       }),
       ...carried.carry,
+      takeBackMergesStatement({ treeId }),
     ],
   });
   return outcome.status === 'committed';

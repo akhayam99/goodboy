@@ -45,14 +45,14 @@ const scriptSession = {
 const record = { kind: 'turn', estimatedCostUsd: 0.4 } as TelemetryRecord;
 
 type CountedParams<T> = {
-  readonly hook: () => T;
+  readonly useValue: () => T;
 };
 
-const renderCounted = <T,>({ hook }: CountedParams<T>) => {
+const renderCounted = <T,>({ useValue }: CountedParams<T>) => {
   const counter = { renders: 0 };
   const rendered = renderHook(() => {
     counter.renders += 1;
-    return hook();
+    return useValue();
   });
   return { ...rendered, counter };
 };
@@ -64,7 +64,7 @@ describe('whole-map store keys stay out of consumers that render a few sessions'
     useAppStore.setState({ sessionProjectMounts: { [viewSession.id]: [mount] } });
     const sessions = [viewSession];
     const { counter, result } = renderCounted({
-      hook: () => useProjectFilteredSessions({ workspaceId: null, sessions }),
+      useValue: () => useProjectFilteredSessions({ workspaceId: null, sessions }),
     });
     const first = result.current;
     const before = counter.renders;
@@ -89,7 +89,7 @@ describe('whole-map store keys stay out of consumers that render a few sessions'
     useAppStore.setState({ sessionTelemetry: { [viewSession.id]: [record] } });
     const sessions = [viewSession];
     const { counter, result } = renderCounted({
-      hook: () => useTelemetryForSessions({ sessions }),
+      useValue: () => useTelemetryForSessions({ sessions }),
     });
     const first = result.current;
     const before = counter.renders;
@@ -109,7 +109,7 @@ describe('whole-map store keys stay out of consumers that render a few sessions'
       sessions: [scriptSession],
       scriptRuns: { [viewSession.id]: { 'script-test': pending } },
     });
-    const { counter, result } = renderCounted({ hook: () => useRunningScripts() });
+    const { counter, result } = renderCounted({ useValue: () => useRunningScripts() });
     const first = result.current;
     const before = counter.renders;
     expect(first).toEqual([expect.objectContaining({ scriptId: 'script-test', startedAt: 10 })]);
@@ -149,7 +149,7 @@ describe('lookups by id hand back the row the store holds', () => {
 
   it('keeps the same session and skips the render when another session is written', () => {
     useAppStore.setState({ sessions: [ledger, notify], archivedSessions: {} });
-    const { counter, result } = renderCounted({ hook: () => useSessionById(ledger.id) });
+    const { counter, result } = renderCounted({ useValue: () => useSessionById(ledger.id) });
     expect(result.current).toBe(ledger);
     const before = counter.renders;
 
@@ -163,7 +163,7 @@ describe('lookups by id hand back the row the store holds', () => {
 
   it('renders again with the new row when that session is replaced', () => {
     useAppStore.setState({ sessions: [ledger, notify], archivedSessions: {} });
-    const { counter, result } = renderCounted({ hook: () => useSessionById(ledger.id) });
+    const { counter, result } = renderCounted({ useValue: () => useSessionById(ledger.id) });
     const before = counter.renders;
     const renamed = { ...ledger, goal: 'ledger-core audit' };
 
@@ -176,7 +176,7 @@ describe('lookups by id hand back the row the store holds', () => {
   it('keeps the same project and skips the render when another project is written', () => {
     useAppStore.setState({ projects: [ledgerProject, notifyProject] });
     const { counter, result } = renderCounted({
-      hook: () => useAppStore((state) => selectProjectById(state, ledgerProject.id)),
+      useValue: () => useAppStore((state) => selectProjectById(state, ledgerProject.id)),
     });
     expect(result.current).toBe(ledgerProject);
     const before = counter.renders;
