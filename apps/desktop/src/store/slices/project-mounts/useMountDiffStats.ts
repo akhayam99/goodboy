@@ -30,7 +30,7 @@ const loadMountDiffStat = async ({
 }: LoadMountDiffStatParams): Promise<MountDiffStat> => {
   const mocked = readMockMountDiffStat({ worktreePath });
   if (mocked !== null) {
-    return { ...mocked, files: null };
+    return { ...mocked, files: mocked.files ?? null };
   }
   const summary = await loadMountChangedFiles({ worktreePath, baseBranch, revision });
   if (summary === null) {

@@ -32,6 +32,9 @@ export type SpineFold = Readonly<{
   hidden: ReadonlyArray<SpineEvent>;
 }>;
 
+export type SpineResult =
+  'files' | 'plan' | 'report' | 'wireframe' | 'learning' | 'history' | 'refused';
+
 export type SpineEvent = Readonly<{
   id: string;
   atMs: number;
@@ -46,6 +49,7 @@ export type SpineEvent = Readonly<{
   openLabel: string | null;
   answer: TimelineQuestionEntry | null;
   isAsk: boolean;
+  result: SpineResult | null;
   fold: SpineFold | null;
   details: ReadonlyArray<string>;
 }>;

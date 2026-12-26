@@ -1093,6 +1093,7 @@ One size per place, so a column never mixes sizes:
 | Tools rail (Terminal, Browser, Scripts, Ask, Monitor) | `notice`  | icon over its caption, both centred on the rail |
 | Page and session header actions                       | `control` | `IconButton` `sm` and `md`                      |
 | List and table rows                                   | `row`     | leading and trailing glyphs                     |
+| State icon of an Overview row                         | `notice`  | Next, Branches and the marks of Activity        |
 
 ## Status marks
 
