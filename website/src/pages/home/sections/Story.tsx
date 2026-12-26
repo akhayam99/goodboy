@@ -15,7 +15,7 @@ export const Story = () => {
       <div className="shell storyHead">
         <SectionHead
           headingId="tour-title"
-          title="Follow one task"
+          title="How agents take one task"
           rest="from the issue to the merge"
         />
       </div>
