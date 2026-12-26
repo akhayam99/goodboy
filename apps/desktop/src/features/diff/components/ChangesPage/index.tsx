@@ -4,7 +4,6 @@ import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { selectMountBaseBranch } from '../../../../store/slices/project-mounts/selectors';
 import { useCopyText } from '../../../../shared/hooks/useCopyText';
-import { TabEnd } from '../../../../shared/components/TabEnd';
 import type { BranchRailSlot } from '../../../branch/branchRailSlotContext';
 import { CHANGES_RAIL_SURFACE } from '../../changesRailSurface';
 import type { FilesFact } from '../../filesFact';
@@ -31,7 +30,6 @@ import { ChangesFrame } from './ChangesFrame';
 import { ChangesPlainBody } from './ChangesPlainBody';
 import { ChangesRail } from './ChangesRail';
 import { ChangesRailLayout } from './ChangesRailLayout';
-import { NextStopButton } from './NextStopButton';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -150,7 +148,6 @@ export const ChangesPage = ({
       onCopyPatch={copyPatch}
     />
   );
-  const next = hasTree ? <NextStopButton stop={stop} isReadOnly={isReadOnly} /> : null;
   const hasRail = hasTree || (isAll && !diff.loading && diff.error === null);
   const isRailless = !hasRail && !diff.loading;
   const head = (
@@ -160,15 +157,9 @@ export const ChangesPage = ({
     />
   );
   const plainHead = (
-    <>
-      <TabEnd>{next}</TabEnd>
-      <PageColumn
-        width="column"
-        className="flex shrink-0 flex-col gap-tight pb-default empty:hidden"
-      >
-        {head}
-      </PageColumn>
-    </>
+    <PageColumn width="column" className="flex shrink-0 flex-col gap-tight pb-default empty:hidden">
+      {head}
+    </PageColumn>
   );
   const plainBody = (
     <ChangesPlainBody
@@ -217,7 +208,6 @@ export const ChangesPage = ({
           isReadOnly={isReadOnly}
           identifierPeek={identifierPeek}
           head={head}
-          controls={next}
         />
       }
     />

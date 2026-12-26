@@ -37,6 +37,7 @@ vi.mock('../DiffViewSelector', () => ({
   DiffViewSelector: () => <button type="button">Comparing</button>,
 }));
 
+import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { brandId, type FileDiff, type SessionId } from '@goodboy/types';
@@ -174,25 +175,24 @@ describe('the results of comments on Changes', () => {
     ]);
     mount({ files: [FILE] });
 
-    const button = screen.getByRole('button', { name: 'Next' });
-    fireEvent.click(button);
+    pressShortcut({ id: 'diff.nextUnviewed' });
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-thread-id')).toBe('fix-1'),
     );
-    fireEvent.click(button);
+    pressShortcut({ id: 'diff.nextUnviewed' });
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-thread-id')).toBe('answer-1'),
     );
   });
 
-  it('folds a comment whose file left the diff at the end, and Next opens it with its path', async () => {
+  it('folds a comment whose file left the diff at the end, and the key N opens it with its path', async () => {
     noteComments = commentsOf([threadOf({ id: 'gone-1', filePath: GONE, waiting: 'fix' })]);
     mount({ files: [FILE] });
 
     const block = screen.getByRole('region', { name: 'Comments on files that are gone' });
     within(block).getByText('1 comment on files that are gone, 1 waiting for you');
     expect(within(block).queryByText('Comment gone-1')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    pressShortcut({ id: 'diff.nextUnviewed' });
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-thread-id')).toBe('gone-1'),
     );

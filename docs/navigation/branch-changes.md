@@ -1,6 +1,6 @@
 # The Changes tab
 
-> **Read this when** you change the Changes tab of the Branch page: its file rail and tree, All files, Next, how the diff loads and scrolls, the file cards or the keys. **Not for** notes, threads and review in the diff ([diff-notes.md](diff-notes.md)) or the Explore file drawer ([lens-surfaces.md](lens-surfaces.md#files-of-a-project)).
+> **Read this when** you change the Changes tab of the Branch page: its file rail and tree, All files, how the diff loads and scrolls, the file cards or the keys. **Not for** notes, threads and review in the diff ([diff-notes.md](diff-notes.md)) or the Explore file drawer ([lens-surfaces.md](lens-surfaces.md#files-of-a-project)).
 
 Changes is the branch against its base as one two-column page under the Branch
 header (`ChangesPage` in `features/diff/components`, mounted by `BranchFiles`, the
@@ -96,7 +96,7 @@ edited, Generated. Only Code starts open.
   (`changeGroupsOf`). The diff draws it once, as one card with `Viewed, all 212`. `Show the
 212 files` draws each of them.
 - Files that only moved are one card with their old and new paths.
-- A card is one stop (`diffStepsOf`): J, K, V, `Next` and its tick act on all its files.
+- A card is one stop (`diffStepsOf`): J, K, V, N and its tick act on all its files.
 - A file of a card is drawn on its own when it has an open comment or you pick it in the
   list. When the groups appear while you read, the file in view stays where it is.
 
@@ -131,14 +131,14 @@ ago`, with `Show the whole change` and the count of the comments that stay in it
 - Folds are remembered per session and project in `localStorage`
   (`goodboy:diff-folds:v1:<session>:<mount>`, only your changes, at most 500
   entries, `useFoldState`).
-- A tree click, `Next`, `V` and a link from another page open the
+- A tree click, `N`, `V` and a link from another page open the
   folders above their file; `J`/`K` walk every file in diff order, closed folders
   included, and leave the folds.
 - Click a file and the diff scrolls to it. Scrolling the diff highlights the file in
   view but never opens a folder: the outermost closed folder holding it shows a
   small primary dot (`contains the file in view`). The tree scrolls only when the
   file in view changes, just enough to show it; a data refresh never moves it.
-- A click, `J`/`K`, `Next` and `V` call the diff's scroller directly
+- A click, `J`/`K`, `N` and `V` call the diff's scroller directly
   (`registerScroller` on `DiffView`); `focusPath` is only for a link from another
   page such as `Open in Changes`.
 
@@ -156,7 +156,7 @@ the worktree in the same tree, 28 high rows.
   `FileReader` in place of the diff (`Unchanged against main`, the line count, `Open
 in editor`, `Back to the changes`); a failed read says `Couldn't read this file`
   with Retry.
-- The find field searches the loaded and changed files; `N left`, `Next` and the keys count
+- The find field searches the loaded and changed files; `N left` and the keys count
   changed files only.
 - The mode is kept per session and folder in `exploreChangedView`;
   `PLACE_ROWS.changesMode` opens it on `All files`. With no change, `No changes
@@ -164,16 +164,11 @@ against main` offers `All files`.
 
 ## Around the code
 
-There is no toolbar. The end of the tab row holds two controls (`TabEnd`, a slot
-of `BranchPageHead`), and they stay while the title goes away:
+There is no toolbar and no Next button, the person scrolls. The end of the tab row holds one control (`TabEnd`, a slot
+of `BranchPageHead`), and it stays while the title goes away:
 
 - **One or two columns** (`LayoutButton`), one icon button. Two columns need 640 of
   column content, otherwise the button is disabled and says so. Lines always wrap.
-- **`Next`** (`useNextStop`, key `N`). It goes first to a comment that waits for you,
-  then to a file that changed since you viewed it, then to the next file you did not
-  view, and wraps (`nextStopOf`). It marks the file in view as viewed when it leaves
-  it, never a file with a comment that waits. When nothing is left the button
-  becomes the text `All viewed`. On a merged or closed branch it only moves.
 
 Over the code stand only facts: the branch's worktree setup offer as a slim row
 (`WorktreeSetupOffer layout="row"`), a failed read of the commits and, when the page
@@ -228,11 +223,16 @@ agent`. That agent fixes the files and never commits.
 | -------- | ------------------------------------------------------------ |
 | `J`, `K` | next and previous file                                       |
 | `V`      | mark the file viewed and go to the next one you did not view |
-| `N`      | `Next`, as above                                             |
+| `N`      | what waits for you, then the files left                      |
 | `C`      | comment on the line, or on the lines you marked              |
 | `F`      | focus the tree                                               |
 | `/`      | `diff.focusFilter`: open the find field, and a folded rail   |
 | ⌥⌘B      | fold and open the rail                                       |
+
+`N` (`useNextStop`) goes first to a comment that waits for you, then to a file that
+changed since you viewed it, then to the next file you did not view, and wraps
+(`nextStopOf`). It marks the file in view as viewed when it leaves it, never a file with
+a comment that waits. On a merged or closed branch it only moves.
 
 The code of a file is one Tab stop (`LineGrid`). Up and Down move by line, Shift
 marks lines on the same side, `C` or Enter opens the comment, Esc goes back to the

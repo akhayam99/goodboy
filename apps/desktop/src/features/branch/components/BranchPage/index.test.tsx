@@ -842,7 +842,7 @@ describe('Branch page entries in the sidebar', () => {
     ).toBe(Node.DOCUMENT_POSITION_PRECEDING);
     expect(rail.closest('[data-branch-lead]')).not.toBeNull();
     within(rail).getByRole('button', { name: 'Find a file' });
-    screen.getByRole('button', { name: 'Next' });
+    screen.getByRole('tab', { name: /left$/ });
 
     for (const name of [/^Comments/, /^Commits/, /^Checks/]) {
       await visit(name);

@@ -202,7 +202,9 @@ const queryRail = (): HTMLElement | null => screen.queryByRole('complementary', 
 
 const treeOf = (): HTMLElement => screen.getByRole('navigation', { name: 'Changed files' });
 
-const nextButton = (): HTMLElement => screen.getByRole('button', { name: 'Next' });
+const pressNext = (): void => {
+  pressShortcut({ id: 'diff.nextUnviewed' });
+};
 
 const openFind = (): void => {
   pressShortcut({ id: 'diff.focusFilter' });
@@ -324,28 +326,27 @@ describe('ChangesPage as two columns', () => {
     within(railOf()).getByRole('tab', { name: 'Changed' });
     within(railOf()).getByRole('tab', { name: '1 left' });
     within(railOf()).getByRole('tab', { name: 'All files' });
-    expect(screen.getByTestId('diff-controls').textContent).toBe('Next');
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
   });
 
-  it('marks the file in view viewed on Next, goes to the next one and keeps the rail', () => {
+  it('marks the file in view viewed on the key N, goes to the next one and keeps the rail', () => {
     const diff = withFirstViewed(FILES);
     renderPage({ diff });
 
-    fireEvent.click(nextButton());
+    pressNext();
 
     expect(scroll.calls).toContain('src/ledger/export.ts');
     expect(railOf().contains(treeOf())).toBe(true);
-    fireEvent.click(nextButton());
+    pressNext();
     expect(diff.viewed.onToggle).toHaveBeenCalledWith(OTHER, true);
   });
 
-  it('says All viewed when nothing is left', () => {
+  it('says that nothing is left once every file is viewed', () => {
     renderPage({
       diff: { ...diffOf(FILES), viewed: { stateOf: () => 'viewed', onToggle: vi.fn() } },
     });
 
-    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
-    screen.getByText('All viewed');
+    within(railOf()).getByRole('tab', { name: '0 left' });
   });
 
   it('says over the code when it shows only a part, with the way back', () => {

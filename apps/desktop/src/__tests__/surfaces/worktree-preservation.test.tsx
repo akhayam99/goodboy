@@ -191,8 +191,7 @@ describe('Branch page capabilities from the branch tree', () => {
     const rail = within(screen.getByRole('complementary', { name: 'Files' }));
     expect(rail.getByRole('navigation', { name: 'Changed files' })).toBeDefined();
     rail.getByRole('tab', { name: /left$/ });
-    expect(rail.queryByRole('button', { name: 'Next' })).toBeNull();
-    screen.getByRole('button', { name: 'Next' });
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
     expect(document.querySelector('[data-level-layer="session"]')).toBeNull();
   });
 

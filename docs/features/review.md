@@ -376,7 +376,7 @@ After a history push, Goodboy updates a description it wrote, so it keeps matchi
 
 ### Read the code
 
-Read the branch against its base in **Changes**, in one column or two. The changed files sit in a list on the left, and **6 left** over it says how many you did not mark **Viewed**. Press **Next** to go on: first to a comment that waits for you, then to a file that changed since you looked, then to the next file.
+Read the branch against its base in **Changes**, in one column or two. The changed files sit in a list on the left, and **6 left** over it says how many you did not mark **Viewed**. Scroll to read. The key **N** goes to a comment that waits for you first, then to a file you have left.
 
 - Drag the list's edge to widen it or hide it, and **Show files** brings it back.
 - The menu over the list says what you compare with. Choose everything against your base, only what is **Not committed**, one commit or another branch of the session. **Copy as patch** is there too.
@@ -404,7 +404,7 @@ Switch the list from **Changed** to **All files** to see the whole worktree in t
 
 ### Write review
 
-Review someone else's pull request from its diff. The file list, **Viewed** and **Next** work as on **Changes**, with marks of their own. Click a line number and press **Add to review**, then press **Review** to choose **Comment**, **Approve** or **Request changes** and add a summary.
+Review someone else's pull request from its diff. The file list, **Viewed** and the keys work as on **Changes**, with marks of their own. Click a line number and press **Add to review**, then press **Review** to choose **Comment**, **Approve** or **Request changes** and add a summary.
 
 The review goes to the pull request of the branch on screen, or the one you picked when the branch has several. The line under the form names it: **GitHub shows it on payments-api #318 as one review.** A comment stays on the request you wrote it on, even if you switch projects before you submit. **Write review** and **Create pull request** wait until the app has read the request and who you are. Neither shows up and then goes away.
 

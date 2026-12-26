@@ -17,7 +17,6 @@ type Params = {
 
 export type NextStopState = {
   readonly left: number | null;
-  readonly isDone: boolean;
   readonly next: () => void;
 };
 
@@ -64,5 +63,5 @@ export const useNextStop = ({
       : new Set([...kept, stop.thread.id]);
     onThread({ thread: stop.thread });
   }, [activePath, isReadOnly, onThread, onToggle, pickFile, stateOf, steps, waiting]);
-  return { left, isDone: left === 0 && waiting.length === 0, next };
+  return { left, next };
 };

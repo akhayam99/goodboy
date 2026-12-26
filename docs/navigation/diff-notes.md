@@ -68,7 +68,7 @@ There is no kind chip, no colour bar and no `Open` word (`CommentThread`).
 all N lines`. Another file of the same fix is one row that opens in the side panel.
 - **A comment that waits for you never folds away.** `waiting` on a thread names the
   reason (`fix`, `answer`, `question`, `failed`). Its file stays open even when it is
-  marked viewed, `Next` goes to it first, and a screen reader hears it once
+  marked viewed, the key N goes to it first, and a screen reader hears it once
   (`useAnnounceWaiting`).
 - The line numbers of the commented lines have the fill of a selected line. No bar stands
   beside the code.
@@ -108,7 +108,7 @@ The diff draws both under their line with the same block (`CommentThread`).
 - Bitbucket has no `Resolve` and takes no comment on a file.
 - A comment on a line that is gone folds at the end of its file (`1 comment on lines
 that are gone`), and one on a file that is gone at the end of the page. The fold says
-  how many wait for you, and `Next` or a door opens it (`OutdatedThreads`).
+  how many wait for you, and the key N or a door opens it (`OutdatedThreads`).
 - Threads of every host show, not only GitHub's (`useDiffReviewThreads`).
 - There is no Notes drawer: a note's home is its line, and Comments lists every
   thread.
@@ -124,7 +124,7 @@ that are gone`), and one on a file that is gone at the end of the page. The fold
 review` action: it swaps the tab body for the review form with line drafts. The
 mode lives in the store per session and drops back when the page closes.
 
-- It is the page of Changes (`FilesDiff`): the file list, `Viewed`, `Next` and the same
+- It is the page of Changes (`FilesDiff`): the file list, `Viewed` and the same
   keys. Its marks are kept per request, apart from the ones of Changes, because it reads
   the diff of the host. There is no `All files`, and the box says `Add to review`.
 - The form sits under the last file: the line comments with Edit and Delete visible

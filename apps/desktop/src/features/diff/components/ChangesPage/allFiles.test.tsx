@@ -282,7 +282,6 @@ describe('Changes with its files mode', () => {
     await allTree();
 
     screen.getByRole('tab', { name: '3 left' });
-    screen.getByRole('button', { name: 'Next' });
   });
 
   it('scrolls to the diff when a changed file is clicked', async () => {

@@ -180,11 +180,11 @@ describe('DiffView rendering', () => {
       <DiffView
         files={[LEDGER]}
         head={<p>Only what is not committed</p>}
-        controls={<button type="button">Next</button>}
+        controls={<button type="button">Review</button>}
       />,
     );
     const columns = screen.getByRole('button', { name: 'Show old and new side by side' });
-    const controls = screen.getByRole('button', { name: 'Next' });
+    const controls = screen.getByRole('button', { name: 'Review' });
     expect(columns.closest('div')?.contains(controls)).toBe(true);
     const head = screen.getByText('Only what is not committed');
     expect(

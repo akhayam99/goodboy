@@ -12,7 +12,6 @@ import { useViewedMarks } from './hooks/useViewedMarks';
 import { ChangesFrame } from './components/ChangesPage/ChangesFrame';
 import { ChangesRail } from './components/ChangesPage/ChangesRail';
 import { ChangesRailLayout } from './components/ChangesPage/ChangesRailLayout';
-import { NextStopButton } from './components/ChangesPage/NextStopButton';
 import { ChangeSize } from './components/ChangesPage/ChangeSize';
 import { DiffView } from './components/DiffView';
 import type { DiffComments, DiffThread } from './components/DiffView/types';
@@ -150,12 +149,7 @@ export const FilesDiff = ({
       registerFileFocus={review.registerFileFocus}
       onActivePathChange={review.setActivePath}
       head={<ChangeSize fact={fact} />}
-      controls={
-        <>
-          <NextStopButton stop={stop} isReadOnly={false} />
-          {controls}
-        </>
-      }
+      controls={controls}
     />
   );
   return <ChangesFrame railSlot={railSlot} detail={detail} layoutOf={layoutOf} />;

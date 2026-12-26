@@ -45,11 +45,12 @@ test('press Fix now, and keep the comment with the reason when no fix can start'
   await expect(comment.getByRole('button', { name: 'Edit' })).toBeVisible();
 });
 
-test('go to the fix that waits with Next, and keep it open when its file is viewed', async ({
+test('go to the fix that waits with the key N, and keep it open when its file is viewed', async ({
   page,
 }) => {
   await openScene({ page, scene: 'diff-comment-fix-ready' });
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('region', { name: 'src/webhooks/applyWebhook.ts' }).waitFor();
+  await page.keyboard.press('n');
 
   const comment = page.getByRole('article', { name: 'Comment from You' });
   await expect(comment.getByRole('button', { name: 'Apply' })).toBeVisible();
@@ -142,7 +143,7 @@ test('restore a file and bring its text back with Undo', async ({ page }) => {
 test('keep the message and see why when a hook refuses the commit', async ({ page }) => {
   await openScene({ page, scene: 'changes-commit-refused' });
   const panel = page.getByRole('region', { name: 'Commit' });
-  await page.getByRole('button', { name: 'Next', exact: true }).waitFor();
+  await page.getByRole('tab', { name: /left$/ }).waitFor();
   await panel.getByRole('textbox', { name: 'Commit message' }).fill('Put the lock file back');
   await page.keyboard.press('ControlOrMeta+Enter');
 
