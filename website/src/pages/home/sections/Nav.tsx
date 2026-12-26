@@ -43,7 +43,7 @@ export const Nav = ({ current }: Props) => {
       <NavVeil isShown={isScrolled} />
       <header className={isScrolled ? 'nav scrolled' : 'nav'} id="top">
         <div className="shell navInner">
-          <div className="navPill navBrand">
+          <div className="navBrand">
             <Logo />
           </div>
           <nav className="navPill navLinks" aria-label="Primary">
